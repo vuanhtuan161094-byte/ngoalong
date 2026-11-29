@@ -80235,7 +80235,47 @@
       "rate": 12,
       "category": "",
       "stats": [],
-      "binding": null
+      "binding": {
+        "kind": "material-pool",
+        "poolId": "mobile-stone-crate-materials-v1",
+        "materialIds": [
+          "553",
+          "550",
+          "551",
+          "552",
+          "573",
+          "574",
+          "575",
+          "576",
+          "662",
+          "663",
+          "664",
+          "665",
+          "729",
+          "726",
+          "727",
+          "728",
+          "793",
+          "794",
+          "795",
+          "796",
+          "1026",
+          "1027",
+          "1028",
+          "1029",
+          "1117",
+          "1118",
+          "1119",
+          "1120",
+          "1205",
+          "1206",
+          "1207",
+          "1208"
+        ],
+        "classification": "SIMULATED_GENERIC_CAMPAIGN_MATERIAL_POOL",
+        "selectionClassification": "SIMULATED_UNIFORM_FROM_32_SOURCE_EXACT_STONE_CRATE_OPTIONS",
+        "quantityClassification": "SIMULATED_DEFAULT_ONE"
+      }
     },
     {
       "mapId": "80",
@@ -80246,7 +80286,47 @@
       "rate": 12,
       "category": "",
       "stats": [],
-      "binding": null
+      "binding": {
+        "kind": "material-pool",
+        "poolId": "mobile-stone-crate-materials-v1",
+        "materialIds": [
+          "553",
+          "550",
+          "551",
+          "552",
+          "573",
+          "574",
+          "575",
+          "576",
+          "662",
+          "663",
+          "664",
+          "665",
+          "729",
+          "726",
+          "727",
+          "728",
+          "793",
+          "794",
+          "795",
+          "796",
+          "1026",
+          "1027",
+          "1028",
+          "1029",
+          "1117",
+          "1118",
+          "1119",
+          "1120",
+          "1205",
+          "1206",
+          "1207",
+          "1208"
+        ],
+        "classification": "SIMULATED_GENERIC_CAMPAIGN_MATERIAL_POOL",
+        "selectionClassification": "SIMULATED_UNIFORM_FROM_32_SOURCE_EXACT_STONE_CRATE_OPTIONS",
+        "quantityClassification": "SIMULATED_DEFAULT_ONE"
+      }
     },
     {
       "mapId": "80",
@@ -80257,7 +80337,47 @@
       "rate": 12,
       "category": "",
       "stats": [],
-      "binding": null
+      "binding": {
+        "kind": "material-pool",
+        "poolId": "mobile-stone-crate-materials-v1",
+        "materialIds": [
+          "553",
+          "550",
+          "551",
+          "552",
+          "573",
+          "574",
+          "575",
+          "576",
+          "662",
+          "663",
+          "664",
+          "665",
+          "729",
+          "726",
+          "727",
+          "728",
+          "793",
+          "794",
+          "795",
+          "796",
+          "1026",
+          "1027",
+          "1028",
+          "1029",
+          "1117",
+          "1118",
+          "1119",
+          "1120",
+          "1205",
+          "1206",
+          "1207",
+          "1208"
+        ],
+        "classification": "SIMULATED_GENERIC_CAMPAIGN_MATERIAL_POOL",
+        "selectionClassification": "SIMULATED_UNIFORM_FROM_32_SOURCE_EXACT_STONE_CRATE_OPTIONS",
+        "quantityClassification": "SIMULATED_DEFAULT_ONE"
+      }
     },
     {
       "mapId": "80",
@@ -80268,7 +80388,47 @@
       "rate": 12,
       "category": "",
       "stats": [],
-      "binding": null
+      "binding": {
+        "kind": "material-pool",
+        "poolId": "mobile-stone-crate-materials-v1",
+        "materialIds": [
+          "553",
+          "550",
+          "551",
+          "552",
+          "573",
+          "574",
+          "575",
+          "576",
+          "662",
+          "663",
+          "664",
+          "665",
+          "729",
+          "726",
+          "727",
+          "728",
+          "793",
+          "794",
+          "795",
+          "796",
+          "1026",
+          "1027",
+          "1028",
+          "1029",
+          "1117",
+          "1118",
+          "1119",
+          "1120",
+          "1205",
+          "1206",
+          "1207",
+          "1208"
+        ],
+        "classification": "SIMULATED_GENERIC_CAMPAIGN_MATERIAL_POOL",
+        "selectionClassification": "SIMULATED_UNIFORM_FROM_32_SOURCE_EXACT_STONE_CRATE_OPTIONS",
+        "quantityClassification": "SIMULATED_DEFAULT_ONE"
+      }
     },
     {
       "mapId": "81",
@@ -81434,6 +81594,44 @@
         "runtimeId": "mobile-vng-item-538",
         "classification": "SOURCE_EXACT"
       }
+    }
+  ],
+  "simulatedCampaignDrops": [
+    {
+      "mapId": "80",
+      "npcId": "1678",
+      "sourceId": "0",
+      "name": "Nguyên liệu",
+      "category": "",
+      "rate": 12,
+      "reason": "SOURCE_IDENTITY_UNPUBLISHED_SIMULATED_POOL_AND_QUANTITY"
+    },
+    {
+      "mapId": "80",
+      "npcId": "1679",
+      "sourceId": "0",
+      "name": "Nguyên liệu",
+      "category": "",
+      "rate": 12,
+      "reason": "SOURCE_IDENTITY_UNPUBLISHED_SIMULATED_POOL_AND_QUANTITY"
+    },
+    {
+      "mapId": "80",
+      "npcId": "1680",
+      "sourceId": "0",
+      "name": "Nguyên liệu",
+      "category": "",
+      "rate": 12,
+      "reason": "SOURCE_IDENTITY_UNPUBLISHED_SIMULATED_POOL_AND_QUANTITY"
+    },
+    {
+      "mapId": "80",
+      "npcId": "1681",
+      "sourceId": "0",
+      "name": "Nguyên liệu",
+      "category": "",
+      "rate": 12,
+      "reason": "SOURCE_IDENTITY_UNPUBLISHED_SIMULATED_POOL_AND_QUANTITY"
     }
   ],
   "equipmentUsageDropCrosswalk": [
@@ -125843,6 +126041,7 @@
     "dropBoundMaterials": 30,
     "dropBoundResourceCurrencies": 3,
     "campaignDropWalletRows": 8,
+    "campaignDropSimulatedMaterialPoolRows": 4,
     "currencyWithUnresolvedEarningRoute": 1
   },
   "refinementRateSums": {
@@ -125882,40 +126081,7 @@
       "dacKy": 1.0
     }
   },
-  "unresolvedCampaignDrops": [
-    {
-      "mapId": "80",
-      "npcId": 1678,
-      "sourceId": "0",
-      "name": "Nguyên liệu",
-      "category": "",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    },
-    {
-      "mapId": "80",
-      "npcId": 1679,
-      "sourceId": "0",
-      "name": "Nguyên liệu",
-      "category": "",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    },
-    {
-      "mapId": "80",
-      "npcId": 1680,
-      "sourceId": "0",
-      "name": "Nguyên liệu",
-      "category": "",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    },
-    {
-      "mapId": "80",
-      "npcId": 1681,
-      "sourceId": "0",
-      "name": "Nguyên liệu",
-      "category": "",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    }
-  ],
+  "unresolvedCampaignDrops": [],
   "runtimeAdapters": {
     "equipmentSlotMap": {
       "1": "weapon",
@@ -125944,10 +126110,11 @@
     "reinforcementDiscount": "Wiki client text: account level >=200 reduces Bạc by 5%; >=300 reduces Bạc by 10%. Save v5 uses simulated mobileCommanderLevel as the account-level adapter; per-destination-level floor and that adapter are not source verified. Building/technology discounts have no published coefficients and are not applied.",
     "runtimeDropRoll": "SOURCE_EXACT per-NPC item and rate; DERIVED_FROM_SOURCE independent P2 seeded roll using rate/100. Quantity is omitted by the source and defaults to one (SIMULATED).",
     "campaignDropWallets": {
-      "book-exp": "Exact campaign drop name 'Sách Vạn Năng' and category 'Quân Đoàn' map to the existing Save-v5 bookExp progression wallet. Source item ID and quantity are not published; the wallet mapping is DERIVED_FROM_SOURCE and quantity one is SIMULATED. Generic 'Nguyên liệu' labels remain unresolved."
+      "book-exp": "Exact campaign drop name 'Sách Vạn Năng' and category 'Quân Đoàn' map to the existing Save-v5 bookExp progression wallet. Source item ID and quantity are not published; the wallet mapping is DERIVED_FROM_SOURCE and quantity one is SIMULATED."
     },
+    "campaignDropMaterialPool": "Four map 80 generic 'Nguyên liệu' rows preserve their published 12% rate but have no source item ID. Successful rolls select uniformly from the 32 named material identities in eight source-listed stone chests; pool selection and quantity one are SIMULATED.",
     "equipmentSale": "Sell amount is SOURCE_EXACT. Source field omits the currency; runtime pays Bạc as SIMULATED currency mapping.",
     "refinementActivation": "UNRESOLVED: raw exact property pools are retained. Mobile Wiki client says rates are chances per roll, but slot 6 'so' sums to 1.10 and slot 7 'cao' sums to 1.08; runtime activation/cost and combat semantics require a source-consistent rule.",
-    "unresolvedCampaignDrops": "4 generic 'Nguyên liệu' rows have no public item identity and remain ungranted. Eight id-0 'Sách Vạn Năng' rows bind by exact source name/category to the existing Save-v5 bookExp wallet; the source omits quantity, so one per successful roll is SIMULATED."
+    "unresolvedCampaignDrops": "No campaign drop row is left unbound. Four map 80 generic 'Nguyên liệu' rows retain their published 12% rate and use the explicitly simulated 32-material pool described in campaignDropMaterialPool; their source item identity remains unpublished. Eight id-0 'Sách Vạn Năng' rows bind by exact source name/category to the existing Save-v5 bookExp wallet; the source omits quantity, so one per successful roll is SIMULATED."
   }
 }

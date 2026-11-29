@@ -40,17 +40,28 @@ test('Mobile Wiki inventory source rows are exact, stable and separately playabl
     runtimeSellValues:114,runtimeCurrency:'silver',currencyClassification:'SIMULATED'});
   assert.deepEqual(source.runtimeCounts,{activeSourceEquipment:114,activeSourceMaterials:34,
     campaignDropEquipment:36,sourceExactShopEquipment:96,dropBoundMaterials:30,
-    dropBoundResourceCurrencies:3,campaignDropWalletRows:8,currencyWithUnresolvedEarningRoute:1});
+    dropBoundResourceCurrencies:3,campaignDropWalletRows:8,campaignDropSimulatedMaterialPoolRows:4,
+    currencyWithUnresolvedEarningRoute:1});
   assert.deepEqual(source.equipmentPurchaseCostCounts,{total:118,sourceExactShopRows:96,
     unresolvedCostRows:22,byCostType:{'0':22,'1':50,'2':20,'15':10,'16':16}});
   const walletDrops=source.campaignDropBindings.filter(row=>row.binding?.kind==='wallet');
   assert.equal(walletDrops.length,8);
   assert.ok(walletDrops.every(row=>row.sourceId==='0'&&row.name==='Sách Vạn Năng'&&row.category==='Quân Đoàn'&&
     row.binding.wallet==='book-exp'&&row.binding.quantityClassification==='SIMULATED_DEFAULT_ONE'));
-  assert.equal(source.unresolvedCampaignDrops.length,4);
-  assert.ok(source.unresolvedCampaignDrops.every(row=>row.name==='Nguyên liệu'));
+  assert.equal(source.unresolvedCampaignDrops.length,0);
+  assert.equal(source.simulatedCampaignDrops.length,4);
+  assert.ok(source.simulatedCampaignDrops.every(row=>row.mapId==='80'&&row.sourceId==='0'&&
+    row.name==='Nguyên liệu'&&row.rate===12&&row.reason==='SOURCE_IDENTITY_UNPUBLISHED_SIMULATED_POOL_AND_QUANTITY'));
+  const materialPoolRows=source.campaignDropBindings.filter(row=>row.binding?.kind==='material-pool');
+  assert.equal(materialPoolRows.length,4);
+  assert.ok(materialPoolRows.every(row=>row.mapId==='80'&&row.rate===12&&row.binding.materialIds.length===32&&
+    row.binding.classification==='SIMULATED_GENERIC_CAMPAIGN_MATERIAL_POOL'&&
+    row.binding.selectionClassification==='SIMULATED_UNIFORM_FROM_32_SOURCE_EXACT_STONE_CRATE_OPTIONS'&&
+    row.binding.materialIds.every(id=>source.items.some(item=>String(item.id)===id&&item.typeName==='Vật Liệu'))));
   assert.equal(crosswalk.runtimeBinding.campaignDropsBoundToProgressionWallet,8);
-  assert.equal(crosswalk.runtimeBinding.campaignDropRowsUnresolved,4);
+  assert.equal(crosswalk.runtimeBinding.campaignDropRowsSimulatedMaterialPool,4);
+  assert.equal(crosswalk.runtimeBinding.campaignDropRowsUnresolved,0);
+  assert.equal(crosswalk.simulatedCampaignDrops.length,4);
   const rows=validateCatalogue(pack);
   assert.equal(rows['mobile-vng-equipment-1'].sourceEdition,'CURRENT_VNG_MOBILE_WIKI');
   assert.equal(rows['mobile-vng-resource-res_16'].name,'Tranh ngọc');

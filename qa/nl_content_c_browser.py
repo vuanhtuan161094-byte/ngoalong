@@ -618,6 +618,18 @@ def main():
           checks.mobileCampaignDrop=mobileDrop?.status==='SOURCE_DROP_ROLLED'&&mobileDrop?.rate===100&&
             mobileDrop?.runtimeId==='mobile-vng-equipment-34'&&s.items.some(x=>x.base==='mobile-vng-equipment-34')&&
             report?.nlContentC?.mobileDropRolls?.sourceEdition==='CURRENT_VNG_MOBILE_WIKI_VIETNAMESE';
+          const genericBattle=q.debugBattle();if(genericBattle)genericBattle.seed=1972;
+          const genericMaterialRoll=c.mobileCampaignDrops({map:{sourceId:'80'},n:{source:{ident:'1678',drops:[{id:0,name:'Nguyên liệu',category:'',rate:12}]}}});
+          const genericMaterial=genericMaterialRoll?.rows?.[0],materialSettle=genericMaterialRoll&&window.__NL_ITEM_QA__?.settleMobileDrops(genericMaterialRoll,'qa:generic-material-drop');
+          const materialState=q.getGame();
+          checks.mobileGenericMaterialDiagnostics={row:genericMaterial,settlement:genericMaterialRoll?.settlement||null,
+            settleResult:materialSettle,stack:genericMaterial?.runtimeId?materialState.nlItemsV1?.stacks?.[genericMaterial.runtimeId]||0:null,
+            saveVersion:materialState.version};
+          checks.mobileGenericMaterialDrop=genericMaterial?.status==='SIMULATED_MATERIAL_POOL_DROP'&&genericMaterial?.hit===true&&
+            genericMaterial?.rate===12&&genericMaterial?.sourceIdentityStatus==='SOURCE_GENERIC_ITEM_ID_UNPUBLISHED'&&
+            genericMaterial?.selectionClassification==='SIMULATED_UNIFORM_FROM_32_SOURCE_EXACT_STONE_CRATE_OPTIONS'&&
+            /^mobile-vng-item-\\d+$/.test(genericMaterial?.runtimeId||'')&&materialSettle===true&&
+            materialState.nlItemsV1?.stacks?.[genericMaterial.runtimeId]===1&&materialState.version===5&&genericMaterialRoll.settlement?.granted===1;
           const mobileGear=s.items.find(x=>x.base==='mobile-vng-equipment-34');
           const unarmed=c.p2Unit(id,'p',0,1),equipResult=mobileGear&&window.__NL_ITEM_QA__?.equipOwned(id,mobileGear.uid),armed=c.p2Unit(id,'p',0,1);
           checks.mobileGearLiveCombat=!!equipResult?.ok&&equipResult.detail?.slot==='armor'&&armed.def>unarmed.def&&armed.hp>unarmed.hp&&
@@ -1528,6 +1540,8 @@ def main():
             summary["mobileSourceLastStandNativeDiagnostics"]=out.get("mobileSourceLastStandNativeDiagnostics")
         if "mobileSourceStoneChoices" in failed:
             summary["mobileSourceStoneChoicesDiagnostics"]=out.get("mobileSourceStoneChoicesDiagnostics")
+        if "mobileGenericMaterialDrop" in failed:
+            summary["mobileGenericMaterialDiagnostics"]=out.get("mobileGenericMaterialDiagnostics")
         if "mobileSourceEffectInNativeCombat" in failed:
             summary["mobileSourceEffectDiagnostics"]=out.get("mobileSourceEffectDiagnostics")
         if any(key in failed for key in ("mobileSourcePhaDichDescriptor", "mobileSourceThinhTheDescriptor")):

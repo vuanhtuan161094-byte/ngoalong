@@ -2209,11 +2209,19 @@ function rollMobileCampaignDrops(row){
   const key=[String(row.map.sourceId||''),String(source.ident),sourceId,category,name].join('|'),binding=MOBILE_DROP_BINDINGS.get(key);
   if(!binding){rows.push({sourceId,name,category,rate:drop?.rate??null,hit:false,runtimeId:null,status:'UNRESOLVED_SOURCE_ITEM_BINDING'});continue;}
   const rate=Math.max(0,Math.min(100,Number(drop?.rate)||0)),roll=p2Random(),hit=roll<rate/100;
-  rows.push({sourceId,name,category,rate,roll,hit,runtimeId:hit&&binding.kind!=='wallet'?binding.runtimeId:null,
+  const simulatedPool=binding.kind==='material-pool';
+  const pool=simulatedPool?binding.materialIds:[];
+  if(simulatedPool&&(!Array.isArray(pool)||pool.length!==32||pool.some(id=>!/^\d+$/.test(String(id)))))throw Error('MOBILE_GENERIC_MATERIAL_POOL_DRIFT');
+  const choiceRoll=hit&&simulatedPool?p2Random():null;
+  const selectedMaterialId=choiceRoll===null?null:String(pool[Math.min(pool.length-1,Math.floor(choiceRoll*pool.length))]||'');
+  rows.push({sourceId,name,category,rate,roll,hit,
+   runtimeId:hit?(simulatedPool?'mobile-vng-item-'+selectedMaterialId:binding.kind!=='wallet'?binding.runtimeId:null):null,
    bindingKind:binding.kind,wallet:binding.kind==='wallet'?binding.wallet:null,
    bindingClassification:binding.classification||null,quantity:hit?1:0,
    quantityClassification:binding.quantityClassification||'SIMULATED_DEFAULT_ONE',
-   status:hit?'SOURCE_DROP_ROLLED':'SOURCE_DROP_MISSED'});
+   ...(simulatedPool?{sourceIdentityStatus:'SOURCE_GENERIC_ITEM_ID_UNPUBLISHED',poolId:binding.poolId,
+     selectedMaterialId,choiceRoll,selectionClassification:binding.selectionClassification}:{}),
+   status:hit?(simulatedPool?'SIMULATED_MATERIAL_POOL_DROP':'SOURCE_DROP_ROLLED'):'SOURCE_DROP_MISSED'});
  }
  return {sourceEdition:'CURRENT_VNG_MOBILE_WIKI_VIETNAMESE',classification:'SOURCE_EXACT_RATE_WITH_DERIVED_SEEDED_ROLL',
   sourceRateUnit:'percent',independentRolls:true,rows};
