@@ -4,7 +4,12 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const between=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b));
 const itemCode=between(read('tools/nl_item_integration_v1.js'),'// === WIKI-TYPED-ITEMS ===','// === END WIKI-TYPED-ITEMS ===');
 const eliteCode=between(read('tools/nl_content_c_runtime.js'),'// === WIKI-ELITE-SKILLS ===','// === END WIKI-ELITE-SKILLS ===');
-const typed=new Function(itemCode+'\nreturn nlTypedWikiFallback')();
+// The production builder injects these exact tables into the source module.
+// Keep the extracted adapter fixture wired to the same dependencies so tests
+// exercise the real route without evaluating an incomplete module fragment.
+const eventCollections=JSON.parse(read('data/ngoalong/modules/inventory/mobile_event_collections_v1.json'));
+const eventRewardTables=JSON.parse(read('data/ngoalong/modules/inventory/mobile_event_reward_tables_v1.json'));
+const typed=new Function('NL_MOBILE_EVENT_COLLECTIONS','NL_MOBILE_EVENT_REWARD_TABLES',itemCode+'\nreturn nlTypedWikiFallback')(eventCollections,eventRewardTables);
 const eliteRuntime=new Function("const mobileTextKey=x=>String(x).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d');"+eliteCode+'\nreturn {plan:mobileElitePlan,conditionalBonuses:mobileEliteConditionalBonuses}')();
 const plan=eliteRuntime.plan;
 const source=JSON.parse(read('data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/item-detail.json')),elite=JSON.parse(read('data/ngoalong/modules/troops/mobile_elite_v1.json'));
