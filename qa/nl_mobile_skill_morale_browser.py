@@ -160,7 +160,7 @@ def main() -> None:
                   out.statusApplications=statusApplications;
                   const extendedNames=['Bạo Nộ Chiến Hống','Khu Đuổi','Uy Dương','Phản Kế','Bát Trận Đồ','Kiêu Tướng','Kính Độ Chúng Sinh','Thái Bình Yếu Thuật'],extendedApplications={};
                   for(const name of extendedNames){const probe=c.skillProbe(name);if(!probe){out.extendedApplications={error:'missing source scope skill '+name};return out;}
-                    extendedApplications[name]=c.mobileSourceApplications(probe.skill,probe.effects).map(app=>({sourceId:app.sourceId,sourceName:app.sourceName,scope:app.scope,mechanic:app.mechanic,turns:app.turns,chance:app.chance,values:app.values,pvpMax:app.pvpMax,pvpDisabled:!!app.pvpDisabled,pvpLimitClassification:app.pvpLimitClassification,formulaClassification:app.formulaClassification}));}
+                    extendedApplications[name]=c.mobileSourceApplications(probe.skill,probe.effects).map(app=>({sourceId:app.sourceId,sourceName:app.sourceName,scope:app.scope,mechanic:app.mechanic,turns:app.turns,chance:app.chance,values:app.values,pvpMax:app.pvpMax,pvpDisabled:!!app.pvpDisabled,pvpLimitClassification:app.pvpLimitClassification,targetMetricClassification:app.targetMetricClassification,formulaClassification:app.formulaClassification}));}
                   out.extendedApplications=extendedApplications;
                   const poisonProbe=c.skillProbe('Kịch Độc');
                   q.closeBattle('city');
@@ -259,7 +259,7 @@ def main() -> None:
                   const chaosEvent=b8.events.at(-1),chaosExpected=c.mobileSourceApplicationTargets(actor8,{actorTeam:'e',hits:[]},chaosApp,actor8.nlCDescriptor),
                     chaosActual=b8.p.filter(unit=>unit.effects.some(effect=>effect.kind==='mobile-source-control')),
                     replayChaos=chaosEvent?.state?.p?.filter(unit=>unit.effects?.some(effect=>effect.kind==='mobile-source-control'))||[];
-                  out.chaosBattle={npcId:chaosProbe.npcId,sourceApplication:chaosApp&&{scope:chaosApp.scope,turns:chaosApp.turns,kind:chaosApp.kind},
+                  out.chaosBattle={npcId:chaosProbe.npcId,sourceApplication:chaosApp&&{scope:chaosApp.scope,turns:chaosApp.turns,kind:chaosApp.kind,targetMetricClassification:chaosApp.targetMetricClassification},
                     expectedTarget:chaosExpected[0]?.id,actualTargets:chaosActual.map(unit=>({id:unit.id,turns:unit.effects.find(effect=>effect.kind==='mobile-source-control')?.turns})),
                     replayTargets:replayChaos.map(unit=>({id:unit.id,turns:unit.effects.find(effect=>effect.kind==='mobile-source-control')?.turns})),eventMode:chaosEvent?.mode};
                   q.closeBattle('city');return out;
@@ -356,6 +356,8 @@ def main() -> None:
     assert find_app("Kính Độ Chúng Sinh", "12").get("scope") == "highest-ally", result
     assert find_app("Kính Độ Chúng Sinh", "37").get("scope") == "lowest-ally", result
     assert find_app("Thái Bình Yếu Thuật", "2").get("scope") == "highest-enemy", result
+    for skill_name, source_id in [("Bát Trận Đồ", "33"), ("Kiêu Tướng", "37"), ("Kính Độ Chúng Sinh", "12"), ("Thái Bình Yếu Thuật", "2")]:
+        assert find_app(skill_name, source_id).get("targetMetricClassification") == "SIMULATED_CURRENT_HP_PROXY_FOR_SOURCE_TROOP_RANKING", result
     dispel_battle = result.get("dispelBattle") or {}
     assert dispel_battle.get("application", {}).get("scope") == "enemies", result
     assert dispel_battle.get("application", {}).get("mechanic") == "instant-dispel-all", result
@@ -372,6 +374,7 @@ def main() -> None:
     assert targets and all(row.get("actual") == row.get("expected") and row.get("actual") for row in targets.values()), result
     chaos = result.get("chaosBattle") or {}
     assert chaos.get("sourceApplication", {}).get("scope") == "highest-enemy", result
+    assert chaos.get("sourceApplication", {}).get("targetMetricClassification") == "SIMULATED_CURRENT_HP_PROXY_FOR_SOURCE_TROOP_RANKING", result
     assert chaos.get("actualTargets") == [{"id": chaos.get("expectedTarget"), "turns": 1}], result
     assert chaos.get("replayTargets") == chaos.get("actualTargets"), result
     print("PASS P2 morale/stat, cross-team damage, self-heal, source target scopes, PvE/PvP dispel caps, chaos control, periodic status, replay and Save v5")

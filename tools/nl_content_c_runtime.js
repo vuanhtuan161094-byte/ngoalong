@@ -1401,6 +1401,8 @@ function mobileSourceApplications(skill,effects){
     kind:rule.kind,mechanic:rule.mechanic,scope,turns:instant?0:Number(duration[1]),chance,values:{},
     trigger:perHit?'EACH_HIT_TO_TARGET':'ONCE_PER_TARGET',
     triggerClassification:perHit?'SOURCE_EXACT_TEXT':'SIMULATED_DEFAULT_ACTION_TRIGGER'};
+  if(['highest-ally','self-and-highest-ally','lowest-ally','highest-enemy','least-enemy'].includes(scope)&&/(?:linh nhieu nhat|linh it nhat)/.test(fold))
+    app.targetMetricClassification='SIMULATED_CURRENT_HP_PROXY_FOR_SOURCE_TROOP_RANKING';
   if(id==='47'){
     const pveText=fold.replace(/\([^)]*khi chien dau voi nguoi choi[^)]*\)/g,' '),limited=pveText.match(/(?:giai tru|xoa bo)\s+(?:toi da\s+)?(\d+)\s+hieu qua co loi/);
     const pvpClause=(fold.match(/\([^)]*chien dau voi nguoi choi[^)]*\)/)||[])[0]||'',pvpLimit=pvpClause.match(/(?:giai tru|xoa bo)\s+toi da\s+(\d+)\s+hieu qua/);
