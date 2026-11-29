@@ -7,6 +7,7 @@ No test bypass in release code. Tests use a localhost origin and real localStora
 from __future__ import annotations
 import argparse
 import json
+import shutil
 import threading
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -46,7 +47,7 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+            browser = p.chromium.launch(headless=True, executable_path=shutil.which("chromium"), args=["--no-sandbox"])
             try:
                 page = browser.new_page(viewport={"width": 390, "height": 844})
                 page.add_init_script("window.__P2_ENABLE_QA__=true")
@@ -54,8 +55,12 @@ def main():
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.goto(f"http://127.0.0.1:{server.server_port}/{src.name}", wait_until="domcontentloaded", timeout=180_000)
                 page.wait_for_timeout(350)
-                labels = page.locator("#resources .res span").all_text_contents()
+                labels = page.locator("#resources .res:not([data-nlc-wallet]) span").all_text_contents()
                 check(len(labels) == 5, "exactly five Ngọa Long WEB main resources")
+                mobile_wallets = page.locator("#resources .res[data-nlc-wallet] span").all_text_contents()
+                check(len(mobile_wallets) == 3 and all(any(name in x for x in mobile_wallets)
+                      for name in ["Vàng", "Chiến Tích", "Hổ Phù"]),
+                      "Mobile Vàng/Chiến Tích/Hổ Phù wallets remain separately scoped")
                 check(all(any(name in x for x in labels) for name in
                           ["Bạc", "Lương", "Uy danh", "Chiến công", "Quân lệnh"]),
                       "Bạc/Lương/Uy danh/Chiến công/Quân lệnh visible")
@@ -67,6 +72,10 @@ def main():
                       "three starting heroes, initial SIMULATED strategy merit")
                 check(page.locator("[data-nla-tax]").count() == 1, "single Thành Chính tax control")
                 page.locator('.nav[data-tab="heroes"]').click()
+                recruit_system = page.locator('[data-nlh-action="system"][data-nlh-target="recruit"]')
+                check(recruit_system.count() == 1, "premium hero screen exposes the Tửu Quán system")
+                recruit_system.click()
+                page.wait_for_selector('[data-nla-recruit="zhao"]', timeout=10_000)
                 button = select_visible_pane(page, '[data-nla-recruit="zhao"]')
                 check(button.is_enabled(), "explicit starter recruitment available")
                 check(page.locator('[data-recruit="1"]').count() == 0,
