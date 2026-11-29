@@ -64,17 +64,17 @@ def main():
           const counts=plans.map(p=>p?.units.length),keys=plans.map(p=>p?.id);
           const planDiversity=new Set(plans.map(p=>JSON.stringify([p?.aiStyle,p?.boss,p?.units?.map(u=>[u.slot,u.role,u.skill])]))).size;
           const skillAudit=c.skillAudit();
-          const sourceStatusSamples={};
+          const sourceStatusSamples={},sourceStatus121Magnitudes={};
           for(let mapId=1;mapId<=400;mapId++){
             const map=c.map('wiki-map-'+mapId);if(!map)continue;
             for(let npcIndex=0;npcIndex<(map.npcs||[]).length;npcIndex++){
               const npc=map.npcs[npcIndex];
               for(const unit of npc.units||[]){
-                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','124','127','152']){
+                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','124','127','121','152']){
                   const effect=(unit.effects||[]).find(row=>String(row.id)===id);if(!effect||!unit.skill?.desc)continue;
                   const descriptor=c.describeSkill(unit.skill,unit.role||'infantry',npc.boss,unit.effects);
                   const app=descriptor?.sourceApplications?.find(row=>row.sourceId===id);
-                  if(app){const sample={mapId,npcId:npc.id,npcIndex,slot:unit.slot,skill:unit.skill,effect,app};sourceStatusSamples[id]||=sample;sourceStatusSamples[id+'-'+app.scope]||=sample;if(id==='58'&&app.scope==='lowest-ally')sourceStatusSamples['58-lowest']||=sample;if(id==='108'&&Number.isFinite(app.sourceMagnitude))sourceStatusSamples['108-exact']||=sample;}
+                  if(app){const sample={mapId,npcId:npc.id,npcIndex,slot:unit.slot,skill:unit.skill,effect,app};sourceStatusSamples[id]||=sample;sourceStatusSamples[id+'-'+app.scope]||=sample;if(id==='58'&&app.scope==='lowest-ally')sourceStatusSamples['58-lowest']||=sample;if(id==='108'&&Number.isFinite(app.sourceMagnitude))sourceStatusSamples['108-exact']||=sample;if(id==='121'&&Number.isFinite(app.sourceMagnitude))sourceStatus121Magnitudes[String(app.sourceMagnitude)]=app;}
                 }
               }
             }
@@ -805,6 +805,48 @@ def main():
               cast:{skill:critCast?.skill,status:critStatus},hits:{plain:plainCritHit,buffed:buffedCritHit,ratio:critRatio,expected:2/1.42}};
           }else {checks.mobileSourceCritDamageInNativeCombat=false;checks.mobileSourceCritDamageDiagnostics={battle:!!critDamageBattle,caster:!!critDamageCaster,probe:critDamageProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const diKeProbe=sourceStatusSamples['121'],diKeBattle=launchStatusProbe(diKeProbe,true),diKeCaster=diKeBattle?.e?.find(unit=>unit.slot===diKeProbe?.slot);
+          checks.mobileSourceDiKeDescriptor=diKeProbe?.app?.scope==='self'&&diKeProbe.app.turns===30&&diKeProbe.app.stack===true&&
+            diKeProbe.app.stackLimit===99&&diKeProbe.app.values?.tacticMultiplierPerStack===.54&&diKeProbe.app.dispelPolicy==='undispellable'&&
+            diKeProbe.app.triggerClassification==='SOURCE_EXACT_ONE_STACK_PER_SKILL_CAST'&&
+            diKeProbe.app.formulaClassification==='SIMULATED_SOURCE_DETAIL_AS_TACTIC_ATTACK_PERCENT_PER_STACK'&&
+            diKeProbe.app.unresolvedMechanics?.includes('SOURCE_DI_KE_DETAIL_UNIT_NOT_PUBLISHED');
+          checks.mobileSourceDiKeMagnitudeVariants=[54,160,240].every(value=>sourceStatus121Magnitudes[String(value)]?.values?.tacticMultiplierPerStack===value/100&&
+            sourceStatus121Magnitudes[String(value)]?.unresolvedMechanics?.includes('SOURCE_DI_KE_DETAIL_UNIT_NOT_PUBLISHED'));
+          if(diKeBattle&&diKeCaster){
+            for(const unit of [...diKeBattle.p,...diKeBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            diKeCaster.morale=100;q.perform(diKeCaster);const firstDiKeCast=diKeBattle.events.at(-1);
+            diKeCaster.morale=100;q.perform(diKeCaster);const secondDiKeCast=diKeBattle.events.at(-1),diKeStatus=diKeCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='121');
+            for(const unit of diKeBattle.e)if(unit!==diKeCaster){unit.hp=0;unit.alive=false;}
+            diKeCaster.hp=1;diKeCaster.alive=true;
+            for(const unit of diKeBattle.p)unit.effects=[];
+            const diKeFinisher=diKeBattle.p.find(unit=>unit.hp>0);diKeFinisher.morale=0;diKeFinisher.atk=diKeFinisher.catk=diKeFinisher.matk=1000000000;
+            diKeFinisher.crit=0;diKeCaster.dodge=0;q.perform(diKeFinisher);
+            const diKeDeathEvent=diKeBattle.events.at(-1),diKeProc=diKeDeathEvent?.mobileSourceDeathProcs?.[0],diKeDeathHits=(diKeDeathEvent?.hits||[]).filter(hit=>hit.mobileSourceDeathStack),diKeLivingTargets=diKeBattle.p.filter(unit=>unit.hp>0);
+            checks.mobileSourceDiKeNativeP2=firstDiKeCast?.skill==='Thần Mưu Kế'&&secondDiKeCast?.skill==='Thần Mưu Kế'&&diKeStatus?.stacks===2&&
+              diKeDeathEvent?.actor===diKeFinisher.name&&diKeProc?.sourceEffectId==='121'&&diKeProc.stacks===2&&diKeProc.damage>0&&
+              diKeDeathHits.length===diKeLivingTargets.length&&diKeDeathHits.every(hit=>hit.amount>0&&hit.kind==='tactic'&&hit.mobileSourceNoCounter&&hit.mobileSourceStackCount===2)&&
+              diKeStatus.mobileSourceValues?.deathTriggered===true&&diKeDeathEvent.description.includes('SIMULATED')&&
+              diKeProc.unresolvedMechanics.includes('SOURCE_DI_KE_DETAIL_UNIT_NOT_PUBLISHED');
+            const chainHolder=diKeBattle.p.find(unit=>unit!==diKeFinisher&&unit.hp>0),chainWitness={...structuredClone(diKeCaster),
+              id:'qa-di-ke-chain-witness',name:'QA Di Kế chain witness',slot:Math.max(...diKeBattle.e.map(unit=>unit.slot))+1,hp:1,maxHp:1000000000000,effects:[]};
+            if(chainWitness)diKeBattle.e.push(chainWitness);
+            let diKeCascade=[];if(chainHolder&&chainWitness){chainHolder.hp=1;chainHolder.alive=true;chainWitness.hp=1;chainWitness.alive=true;
+              c.applyMobileSourceStatus(chainHolder,diKeProbe.app);c.applyMobileSourceStatus(chainHolder,diKeProbe.app);c.applyMobileSourceStatus(chainWitness,diKeProbe.app);
+              chainHolder.hp=0;chainHolder.alive=false;
+              const fakeCascadeHit=(attacker,target,kind,mult)=>{const amount=Math.max(1,Math.round(mult*100));target.hp=Math.max(0,target.hp-amount);if(target.hp===0)target.alive=false;return {team:target.team,slot:target.slot,amount,number:'-'+amount,kind};};
+              const chainEvent={hits:[{team:chainHolder.team,slot:chainHolder.slot,amount:1,kind:'physical'}],description:'QA Di Kế cascade',state:null};
+              const priorDiKeMode=diKeBattle.mode;diKeBattle.mode='cltq';diKeCascade=c.mobileAppendSourceDeathHits(chainEvent,fakeCascadeHit);diKeBattle.mode=priorDiKeMode;
+              checks.mobileSourceDiKeCascadeOnce=diKeCascade.length===2&&new Set(diKeCascade.map(row=>row.team+':'+row.slot)).size===2&&
+                chainHolder.effects.find(effect=>effect.mobileSource?.sourceEffectId==='121')?.mobileSourceValues?.deathTriggered===true&&
+                chainWitness.effects.find(effect=>effect.mobileSource?.sourceEffectId==='121')?.mobileSourceValues?.deathTriggered===true&&
+                chainEvent.hits.filter(hit=>hit.mobileSourceDeathStack).length===diKeCascade.reduce((sum,row)=>sum+row.targetSlots.length,0)&&
+                c.mobileAppendSourceDeathHits(chainEvent,fakeCascadeHit).length===0&&chainEvent.mobileSourceDeathProcs.length===2;
+            }else checks.mobileSourceDiKeCascadeOnce=false;
+            checks.mobileSourceDiKeDiagnostics={probe:{mapId:diKeProbe.mapId,npcId:diKeProbe.npcId,skill:diKeProbe.skill,effect:diKeProbe.effect,app:diKeProbe.app},
+              casts:[firstDiKeCast?.skill,secondDiKeCast?.skill],magnitudes:Object.keys(sourceStatus121Magnitudes),status:diKeStatus,death:{actor:diKeDeathEvent?.actor,proc:diKeProc,hits:diKeDeathHits,description:diKeDeathEvent?.description},cascade:diKeCascade};
+          }else {checks.mobileSourceDiKeNativeP2=false;checks.mobileSourceDiKeDiagnostics={battle:!!diKeBattle,caster:!!diKeCaster,probe:diKeProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           const fearPvpBattle=launchStatusProbe(fearProbe,true),fearPvpCaster=fearPvpBattle?.e?.find(unit=>unit.slot===fearProbe?.slot);
           if(fearPvpBattle&&fearPvpCaster){
             fearPvpBattle.mode='cltq';fearPvpCaster.morale=100;q.perform(fearPvpCaster);
@@ -1469,6 +1511,8 @@ def main():
             summary["mobileSourceFireGodDiagnostics"]=out.get("mobileSourceFireGodDiagnostics")
         if any(key in failed for key in ("mobileSourceCritDamageDescriptor","mobileSourceCritDamageInNativeCombat")):
             summary["mobileSourceCritDamageDiagnostics"]=out.get("mobileSourceCritDamageDiagnostics")
+        if any(key in failed for key in ("mobileSourceDiKeDescriptor","mobileSourceDiKeMagnitudeVariants","mobileSourceDiKeNativeP2","mobileSourceDiKeCascadeOnce")):
+            summary["mobileSourceDiKeDiagnostics"]=out.get("mobileSourceDiKeDiagnostics")
         print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
     server.shutdown();server.server_close();server_thread.join(timeout=1)

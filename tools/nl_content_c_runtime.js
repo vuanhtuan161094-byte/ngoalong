@@ -411,7 +411,7 @@ const MOBILE_CONTROL_STATUS='mobile-source-control',MOBILE_SLEEP_STATUS='mobile-
  MOBILE_P2_BASE_CRIT_DAMAGE_MULTIPLIER=1.42,
  MOBILE_MORALE_LOCK_STATUS='mobile-source-morale-lock',MOBILE_INCOMING_STATUS='mobile-source-incoming',
  MOBILE_ATTACK_UP_STATUS='mobile-source-attack-up',MOBILE_ATTACK_STACK_STATUS='mobile-source-attack-stack-up',
- MOBILE_CRIT_UP_STATUS='mobile-source-crit-up',MOBILE_SOURCE_CRIT_DAMAGE='mobile-source-crit-damage',MOBILE_DEFENSE_DOWN_STATUS='mobile-source-defense-down',
+ MOBILE_CRIT_UP_STATUS='mobile-source-crit-up',MOBILE_SOURCE_CRIT_DAMAGE='mobile-source-crit-damage',MOBILE_SOURCE_DI_KE='mobile-source-di-ke',MOBILE_DEFENSE_DOWN_STATUS='mobile-source-defense-down',
  MOBILE_PHYSICAL_ATTACK_UP_STATUS='mobile-source-physical-attack-up',MOBILE_MAGIC_ATTACK_UP_STATUS='mobile-source-magic-attack-up',
  MOBILE_TACTIC_ATTACK_UP_STATUS='mobile-source-tactic-attack-up',MOBILE_PHYSICAL_ATTACK_DOWN_STATUS='mobile-source-physical-attack-down',
  MOBILE_MAGIC_ATTACK_DOWN_STATUS='mobile-source-magic-attack-down',MOBILE_TACTIC_ATTACK_DOWN_STATUS='mobile-source-tactic-attack-down',
@@ -472,6 +472,8 @@ for(const [kind,spec] of Object.entries({
   provenance:{classification:'SOURCE_EXACT_ADAPTER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'5'}},
  [MOBILE_SOURCE_CRIT_DAMAGE]:{duration:3,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_EXACT_TARGET_WITH_DERIVED_P2_BASELINE',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'127',behavior:'sets critical damage to the published source target; conversion uses the simulated P2 base critical multiplier'}},
+ [MOBILE_SOURCE_DI_KE]:{duration:30,polarity:'beneficial',dispelPolicy:'undispellable',stackingPolicy:'add-stack',stackLimit:99,expirePhase:'round-end',removeAfterOwnAction:false,
+  provenance:{classification:'SOURCE_EXACT_DEATH_AND_STACK_TRIGGER_WITH_SIMULATED_DAMAGE_COEFFICIENT',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'121'}},
  [MOBILE_PHYSICAL_ATTACK_UP_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false},
  [MOBILE_MAGIC_ATTACK_UP_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false},
  [MOBILE_TACTIC_ATTACK_UP_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false},
@@ -585,6 +587,7 @@ const MOBILE_SOURCE_STATUS_RULES=Object.freeze({
  '124':{kind:MOBILE_SOURCE_FIRE_GOD,mechanic:'fire-god'},
  '213':{kind:MOBILE_SOURCE_FIRE_GOD,mechanic:'fire-god'},
  '127':{kind:MOBILE_SOURCE_CRIT_DAMAGE,mechanic:'critical-damage-target'},
+ '121':{kind:MOBILE_SOURCE_DI_KE,mechanic:'death-stack'},
  '88':{kind:'mobile-source-death-scaling',mechanic:'attack-defense-per-ally-withdrawal'},
  '143':{kind:'mobile-source-defense-per-buff',mechanic:'defense-per-beneficial-effect'},
  '192':{kind:'mobile-source-lure-morale',mechanic:'morale-on-normal-or-counter'},
@@ -1463,6 +1466,7 @@ function mobileSourceApplications(skill,effects){
   else if(id==='12'&&/muc tieu|doi phuong/.test(context))scope='targets';
   else if(id==='3'&&/toan phe ta.{0,60}(?:nhan|nhan duoc)\s*$/.test(context))scope='allies';
   else if(id==='3'&&/ban than.{0,100}thiet bich/.test(fold))scope='self';
+  if(!scope&&rule.mechanic==='death-stack'&&/(?:ban than|tu than).{0,45}\[di ke\]/.test(fold))scope='self';
   if(!scope)continue;
   const detail=String(sourceEffect.detail||''),detailFold=mobileTextKey(detail);
   const following=['18','21','108'].includes(id)?fold.slice(at,at+260):fold.slice(at+markerLength,at+markerLength+140);
@@ -1566,6 +1570,18 @@ function mobileSourceApplications(skill,effects){
     app.values.damageBlockCharges=1;app.formulaClassification='SOURCE_EXACT_ONE_HIT_REDIRECT_WITH_SIMULATED_UNIFORM_RANDOM_TARGET';
     app.targetSelectionClassification='SIMULATED_UNIFORM_RANDOM_LIVING_ENEMY';app.dispelPolicy='unknown';
     app.stackingClassification='SIMULATED_REPLACE_DURATION';app.unresolvedMechanics=['SOURCE_MAGNITUDE_SEMANTICS_UNPUBLISHED','SOURCE_DISPELLABILITY_UNPUBLISHED','SOURCE_STACKING_RULE_UNPUBLISHED'];
+  }
+  if(rule.mechanic==='death-stack'){
+    const raw=detailFold.match(/^(-?\d+(?:[.,]\d+)?)/),sourceValue=raw?Number(raw[1].replace(',','.')):54,
+      noDispel=/khong the giai tru/.test(fold.slice(at+markerLength,at+markerLength+90));
+    app.kind=MOBILE_SOURCE_DI_KE;app.scope='self';app.stack=true;app.stackLimit=99;app.dispelPolicy=noDispel?'undispellable':'removable';
+    app.values={tacticMultiplierPerStack:Math.max(0,sourceValue/100)};app.sourceMagnitude=raw?sourceValue:null;
+    app.trigger='ON_SKILL_CAST_STACK';app.triggerClassification='SOURCE_EXACT_ONE_STACK_PER_SKILL_CAST';
+    app.formulaClassification=raw?'SIMULATED_SOURCE_DETAIL_AS_TACTIC_ATTACK_PERCENT_PER_STACK':'SIMULATED_COMMON_54_PERCENT_TACTIC_ATTACK_PER_STACK';
+    app.stackingClassification='SOURCE_EXACT_ADD_ONE_LAYER_PER_SKILL_CAST_WITH_SIMULATED_SAFETY_CAP_99';
+    app.valueEvidence=raw?{classification:'SOURCE_DETAIL_WITH_SIMULATED_UNIT_INTERPRETATION',sourceDetail:detail,sourceValue,sourceUnit:'unpublished',simulatedTacticAttackMultiplierPerStack:app.values.tacticMultiplierPerStack}:
+      {classification:'SIMULATED_DEFAULT_FROM_COMMON_SOURCE_DETAIL',sourceEffectId:'121',sourceValue:54,sourceUnit:'unpublished',defaultTacticAttackMultiplierPerStack:app.values.tacticMultiplierPerStack};
+    app.unresolvedMechanics=['SOURCE_DI_KE_DETAIL_UNIT_NOT_PUBLISHED','SOURCE_DI_KE_CRITICAL_RULE_NOT_PUBLISHED','SOURCE_DI_KE_STACK_CAP_NOT_PUBLISHED'];
   }
   if(id==='152'){
     const rawHeal=detailFold.match(/^(\d+(?:[.,]\d+)?)\s*[·x*]\s*\d+\s*luot/),rawValue=rawHeal?Number(rawHeal[1].replace(',','.')):null,
@@ -2039,7 +2055,7 @@ function mobileSkillAudit(){
    if(String(d.skillFieldProvenance?.secondaryEffects||'').startsWith('UNRESOLVED'))rows.unresolvedSecondaryEffects++;
  }
  return {...rows,skillNames:rows.skillNames.size,sourceExactSkillNames:rows.sourceExactSkillNames.size,
-   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).sort(),
+   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).sort(),
    sourceEdition:NL_CONTENT_C.sourceEdition};
 }
 function skillProbe(name){
@@ -2120,7 +2136,7 @@ function applyMobileSourceStatus(unit,app){
  const status=unit.effects.find(effect=>effect.kind===app.kind);
  if(!status)return false;
  status.mobileSourceValues=values;
- if(app.stack)status.stacks=Math.min(10,priorWikiStacks+1);
+ if(app.stack)status.stacks=Math.min(Math.max(1,nat(app.stackLimit)||10),priorWikiStacks+1);
  if(app.kind===MOBILE_SOURCE_PROGRESSIVE_VULNERABILITY){
    const limit=Math.min(5,nat(app.simulatedStackLimit)||5),added=nat(app.progressiveStackAdd);
    status.stacks=clamp((Number.isInteger(priorProgressiveStacks)?priorProgressiveStacks:0)+Math.max(0,added),1,limit);
@@ -2683,6 +2699,42 @@ function mobileAppendSourceRevivalHits(event){
  event.hits.push(...healing);event.description+=' · Hồi Xuân hồi quân '+healing.map(hit=>hit.amount).join(', ');
  event.state=p2Snapshot();battle.log=event.description;return healing.length;
 }
+function mobileAppendSourceDeathHits(event,applyHit=p2Hit){
+ if(!battle||battle.replay||!event?.hits?.length)return [];
+ const queue=event.hits.flatMap(hit=>Array.isArray(hit.mobileSourceHits)&&hit.mobileSourceHits.length?hit.mobileSourceHits:[hit]),procs=[];
+ // Resolve cascading Di Kế deaths in the same event. Each holder is marked
+ // before its native P2 hits are applied, so even a lethal chain can fire once.
+ for(let cursor=0;cursor<queue.length;cursor++){
+  const hit=queue[cursor];
+  if(!(Number(hit?.amount)>0)||hit.heal)continue;
+  const side=hit.team==='e'?battle.e:hit.team==='p'?battle.p:null,unit=side?.find(row=>row.slot===hit.slot);
+  if(!unit||unit.hp>0)continue;
+  const effect=unit.effects?.find(row=>row.kind===MOBILE_SOURCE_DI_KE&&row.turns>0&&nat(row.stacks)>0&&!row.mobileSourceValues?.deathTriggered);
+  if(!effect)continue;
+  const targets=(unit.team==='e'?battle.p:battle.e).filter(target=>target.hp>0),values=effect.mobileSourceValues||{},
+    stacks=Math.max(1,nat(effect.stacks)||1),perStack=Number(values.tacticMultiplierPerStack);
+  if(!targets.length||!Number.isFinite(perStack)||perStack<=0)continue;
+  values.deathTriggered=true;
+  const hits=[];
+  for(const target of targets){
+   const deathHit=applyHit(unit,target,'tactic',perStack*stacks,{});
+   if(deathHit){deathHit.mobileSourceDeathStack=true;deathHit.mobileSourceNoCounter=true;deathHit.mobileSourceEffectId='121';deathHit.mobileSourceStackCount=stacks;
+    hits.push(deathHit);event.hits.push(deathHit);queue.push(deathHit);}
+  }
+  procs.push({sourceEffectId:'121',unit:unit.name,team:unit.team,slot:unit.slot,stacks,sourceDetail:effect.mobileSource?.sourceDetail||'',
+   sourceMagnitude:effect.mobileSource?.valueEvidence?.sourceValue??null,tacticMultiplierPerStack:perStack,damageMultiplier:perStack*stacks,
+   damage:hits.reduce((sum,row)=>sum+(Number(row.amount)||0),0),targetSlots:hits.map(row=>row.slot),
+   classification:effect.mobileSource?.formulaClassification||'SIMULATED_SOURCE_DETAIL_AS_TACTIC_ATTACK_PERCENT_PER_STACK',
+   unresolvedMechanics:effect.mobileSource?.unresolvedMechanics||['SOURCE_DI_KE_DETAIL_UNIT_NOT_PUBLISHED','SOURCE_DI_KE_CRITICAL_RULE_NOT_PUBLISHED','SOURCE_DI_KE_STACK_CAP_NOT_PUBLISHED']});
+ }
+ if(!procs.length)return [];
+ event.mobileSourceDeathProcs=procs;
+ event.description+=' · Di Kế bùng nổ: '+procs.map(row=>row.unit+' ×'+row.stacks+' tầng, '+row.damage+' sát thương chiến thuật').join(' · ')+'.';
+ event.description+=' SIMULATED: diễn giải chi tiết nguồn thành phần trăm Mưu Công mỗi tầng; đơn vị gốc chưa công bố.';
+ event.state=p2Snapshot();battle.log=event.description;
+ const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
+ return procs;
+}
 p2Heal=function(attacker,target,mult){
  if(mobileBookHas(target,MOBILE_SOURCE_NO_HEAL))return {team:target.team,slot:target.slot,amount:0,number:'+0',heal:true,kind:'heal'};
  if((attacker?.team==='e'&&battle?.nlContentC&&attacker.nlCDescriptor?.sourceNoHealing)||(attacker?.team==='p'&&attacker.nlMobileSourceSkillAction&&mobileHeroSkill(attacker.id)?.sourceNoHealing))
@@ -3039,7 +3091,7 @@ function mobileResolveCounters(actor,event){
  const enemies=actor.team==='p'?battle.e:battle.p,seen=new Set(),out=[];
  for(const hit of (event.hits||[]).slice()){
   if(actor.hp<=0)break;
-  if(hit.team===actor.team||!(hit.amount>0)||hit.heal||hit.mobileSourceRedirect||seen.has(hit.slot))continue;
+  if(hit.team===actor.team||!(hit.amount>0)||hit.heal||hit.mobileSourceRedirect||hit.mobileSourceNoCounter||seen.has(hit.slot))continue;
   seen.add(hit.slot);
   const u=enemies.find(x=>x.slot===hit.slot&&x.hp>0),chance=Math.min(1,(event.mode==='normal'?mobileCounterChance(u):0)+wikiValue(u,'wikiCounterAny'));
   if(!u||!chance||mobileBookHas(u,MOBILE_CONTROL_STATUS)||mobileBookHas(u,MOBILE_SLEEP_STATUS)||mobileBookHas(u,'mobile-source-freeze')||p2Random()>=chance)continue;
@@ -3145,6 +3197,7 @@ p2Perform=function(actor){
    if(elitePreActionCleanse&&event?.actor===actor.name){event.description+=' · Tỏ Chí: giải '+elitePreActionCleanse+' hiệu ứng bất lợi trước hành động';event.state=p2Snapshot();battle.log=event.description;}
    mobileAppendSourceRedirectHits(event);
    mobileAppendSourceRevivalHits(event);
+   mobileAppendSourceDeathHits(event);
    if(confusionActive&&event?.actor===actor.name){event.mobileSourceConfusionRedirected=true;event.description+=' · Mê Hoặc: đánh nhầm đồng minh';event.state=p2Snapshot();battle.log=event.description;}
    if(appliedFateMultiplier&&event?.actor===actor.name){event.mobileSourceFateDamageMultiplier=appliedFateMultiplier;event.description+=' · Thiên Vận ×'+appliedFateMultiplier;event.state=p2Snapshot();battle.log=event.description;}
    if(locked&&silenced&&event){event.description+=' · Thanh Lĩnh';event.state=p2Snapshot();battle.log=event.description;}
@@ -3182,6 +3235,7 @@ p2Perform=function(actor){
      if(label){event.description+=' · '+label;event.state=p2Snapshot();battle.log=event.description;}
    }
    mobileResolveCounters(actor,event);
+   mobileAppendSourceDeathHits(event);
    const fireGodTriggers=(event?.hits||[]).map(hit=>hit.mobileSourceFireGodMorale).filter(Boolean);
    if(fireGodTriggers.length){
      const morale=fireGodTriggers.reduce((sum,row)=>sum+row.appliedDelta,0),units=[...new Set((event.hits||[]).filter(hit=>hit.mobileSourceFireGodMorale).map(hit=>hit.target||battle[hit.team]?.find(unit=>unit.slot===hit.slot)?.name).filter(Boolean))];
@@ -3194,6 +3248,7 @@ p2Perform=function(actor){
    if(event?.actor===actor?.name&&event.mode==='normal')mobileApplySourceLureMorale(actor,event,'normal');
    mobileTickPeriodic(actor,event,priorPeriodic);
    mobileApplyPoisonTransmission(actor,event);
+   mobileAppendSourceDeathHits(event);
    mobileAdvanceProgressiveVulnerability(actor,event);
    if(synthesizedElitePreAction&&battle&&!battle.finished)finishBattle();
    return result;
@@ -3647,7 +3702,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-nlc-acti
  if(a==='npc-page')npcPage=Math.max(0,npcPage+delta);else if(a==='hero-page')heroPage=Math.max(0,heroPage+delta);else if(a==='book-page')bookPage=Math.max(0,bookPage+delta);else if(a==='horse-page')horsePage=Math.max(0,horsePage+delta);else if(a==='etch-page')etchPage=Math.max(0,etchPage+delta);else if(a==='child-skill-page')childSkillPage=Math.max(0,childSkillPage+delta);else if(a==='beauty-page')beautyPage=Math.max(0,beautyPage+delta);else if(a==='mobile-troop-page')mobileTroopPage=Math.max(0,mobileTroopPage+delta);else if(a==='unit-page')unitPage=Math.max(0,unitPage+delta);else if(a==='seal-page')sealPage=Math.max(0,sealPage+delta);else {const fn={npc:startNpc,'npc-repeat':id=>startNpc(id,true),recruit,'mobile-troop':tid=>mobileTroopChoose(heroId,tid),'mobile-troop-trial':startTroopTrial,'mobile-trait':tid=>mobileTraitChoose(heroId,tid),'mobile-tech':id=>mobileTechUpgrade(id,mobileTechLevel(id)+1),'mobile-elite-upgrade':mobileEliteUpgrade,'mobile-elite-reset':mobileEliteReset,'mobile-elite-assign':id=>mobileEliteAssign(mobileEliteHeroId,id),'mobile-elite-unassign':mobileEliteUnassign,'mobile-elite-skill-upgrade':key=>{const [eid,pos]=key.split(':');return mobileEliteSkillUpgrade(eid,Number(pos));},'mobile-elite-buy':key=>{const [mid,qty]=key.split(':');return mobileEliteBuyMaterial(mid,Number(qty));},'beauty-pendant':()=>mobileBeautyBuyPendants(1),'beauty-gift':key=>{const [id,n]=key.split(':');return mobileBeautyGift(id,'fam_9',Number(n));},'beauty-gift-owned':id=>mobileBeautyGiftOwned(id,beautyGiftId,1),'beauty-level':mobileBeautyUpgrade,'beauty-assign':id=>mobileBeautyAssign(beautyHero,id),'book-step':bookStep,'book-up':bookUpgrade,'book-equip':id=>trainingAssign('book',trainHero,id),'horse-step':horseStep,'horse-up':horseUpgrade,'horse-equip':id=>trainingAssign('horse',trainHero,id),'training-claim':id=>trainingClaim(Number(id)),'training-buy':id=>{const [k,n]=id.split(':');return trainingBuy(k,Number(n));},'etch-buy':etchBuy,'etch-up':id=>etchChange(id,'upgrade'),'etch-mix':id=>etchChange(id,'mix'),'etch-equip':id=>etchEquip(trainHero,id),'etch-remove':id=>etchRemove(trainHero,id),'child-start':id=>childStart(id),'child-birth':()=>childBirth(childName),'child-train':id=>childTrain(Number(id)),'child-train-safe':id=>childTrain(Number(id),true),'child-reroll':()=>childReroll(),'child-second':id=>childSecond(id),'child-graduate':childGraduate,'child-promote':id=>{const ok=childPromote(id);if(ok)childSkillPage=0;return ok;},tier4:tid=>choose4(heroId,tid),tower:startTower,'upgrade-seal':id=>upgradeSeal(id,sealTo),'activate-seal':activateSeal}[a];if(fn&&!fn(id))toast('Chưa đủ điều kiện hoặc tài nguyên.');return;}render();});
 const style=document.createElement('style');style.textContent='.nlc-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #665e43}.nlc-row b,.nlc-row small{display:block}.nlc-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;max-width:57%}.nlc-actions button{white-space:normal!important;text-align:center}.nlc-row small,.nlc-pane p{font-size:10px}.nlc-row button,.nlc-nav button{font-size:11px;padding:5px 8px;white-space:nowrap}.nlc-nav{display:flex;align-items:center;gap:6px;margin:4px 0}.nlc-pane input,.nlc-pane select{max-width:100%;font-size:12px}.nlc-pane h3{margin:4px 0}.nlc-seal-wallet{padding:6px 8px;margin:4px 0;background:#102d28;border:1px solid #927849;border-radius:5px;font-size:11px}.nlc-seal-wallet b{color:#f0d18a}.nlc-seal-detail{margin-top:7px;padding:8px;border:1px solid #91764a;background:linear-gradient(140deg,#172c28,#17221f);border-radius:6px}.nlc-seal-detail h4{font-size:14px;margin:0 0 3px;color:#f1dcaa}.nlc-seal-detail h4 small{font-size:10px;color:#b9aa83}.nlc-seal-attr{display:grid;grid-template-columns:minmax(100px,1fr) auto;gap:2px 8px;padding:3px 0;border-bottom:1px solid #554d39;font-size:10px}.nlc-seal-attr b{color:#e7cf94}.nlc-seal-attr small{grid-column:1/-1;color:#aeb4a6;font-size:9px}.nlc-seal-attr i{font-style:normal;color:#87cdb0}.nlc-seal-calc{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:6px;padding-top:6px;border-top:1px solid #746342;font-size:10px}.nlc-seal-calc>b{flex-basis:100%;color:#edd59d}.nlc-seal-calc label{white-space:nowrap}.nlc-seal-calc input{width:48px;padding:3px;border:1px solid #806e49;border-radius:4px;background:#0b1c19;color:#fff;text-align:center}.nlc-seal-calc span{color:#e5d3a4}.nlc-seal-calc button{font-size:10px;padding:5px 7px}.nlc-tower-plan{margin:8px 0;padding:9px 11px;border:1px solid #786a47;border-radius:6px;background:linear-gradient(135deg,#29362f,#172522)}.nlc-tower-plan>b{display:block;color:#f1d797}.nlc-tower-plan>small{display:block;margin-top:3px;color:#c5b68e;font-size:10px}.nlc-tower-plan p{line-height:1.55;margin:6px 0;color:#c4cdc0}.nlc-tower-lineup{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:3px 10px;color:#e0d4b4;font-size:10px}.nlc-tower-reward{padding:7px 9px;background:#172c27;border-left:3px solid #c3a262;color:#e5d4a9;line-height:1.6}@media(max-width:560px){.nlc-tower-lineup{grid-template-columns:1fr}}';document.head.appendChild(style);
 nlMobileHeroApi=Object.freeze({quality:mobileHeroQuality,record:mobileHeroRecord,next:mobileHeroNext,materialQuote:mobileHeroMaterialQuote,buyMaterial:mobileHeroBuyMaterial,canAwaken:mobileHeroCanAwaken,awaken:mobileHeroAwaken,resetQuote:mobileHeroResetQuote,reset:mobileHeroReset,skill:mobileHeroSkill});
-if(window.__P2_ENABLE_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({counts:NL_CONTENT_C.counts,state:()=>structuredClone(state()),map:id=>MAP.get(id),npc:id=>NPC.get(id)?.n,readyNpc,startNpc,nextNpc:()=>structuredClone(nextNpc()),skillProbe,awakeningDescriptor:id=>structuredClone(awakeningDescriptor(id)),canReplayNpc,npcRepeatCount,npcDifficulty:id=>NPC.has(id)?npcDifficulty(NPC.get(id)):null,npcBaseStage,enemyScale,npcMerit:id=>NPC.has(id)?npcMerit(NPC.get(id)):null,npcReward:id=>{const r=NPC.get(id);return r?npcReward(r,true):null;},mapBonus:id=>MAP.has(id)?mapBonus(MAP.get(id)):null,startTower,towerPlan,towerRewards,navalQuote,startNaval,navalState:()=>structuredClone(navalState()),towerTarget:p2Target,recruit,choose4,upgradeSeal,activateSeal,sealReady:id=>sealReady(SEAL_BY_ID.get(sealKey(id))),sealActive:id=>sealActive(SEAL_BY_ID.get(sealKey(id))),sealActivation:id=>sealActivation(state(),id),sealActivationValue:(id,rank)=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealActivationValue(r,rank):0;},sealActivationCost,sealLevel:id=>sealLevel(state(),id),sealValue:id=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealValue(r,state()):null;},sealStatsForRuntime,sealQuote,sealMigration:legacySealStats,p2Unit,p2Hit,p2Heal,p2Morale,p2Status,p2StatusValue,p2StatusFactor,mobileSourceApplications,applyMobileSourceStatus,mobileSourceApplicationTargets,mobileSourceHitAttempts,mobileApplyPoisonTransmission,mobileBookCleanse,mobileBookDispel,mobileTechLevel,mobileTechValue,mobileTechQuote,mobileTechUpgrade,mobileTechCombat,mobileTechDamage,mobileTechCount:()=>MOBILE_TECH.length,mobileBeautyLevel,mobileBeautyQuote,mobileBeautyGift,mobileBeautyGiftOwned,mobileBeautyBuyPendants,mobileBeautyUpgrade,mobileBeautyAssign,mobileBeautyBonus,mobileBeautyCount:()=>Object.keys(MOBILE_BEAUTIES.beauties).length,bookGrade,bookLevel,bookQuote,bookStepQuote,bookStep,bookUpgrade,horseTier,horseStar,horseGate,horseQuote,horseStepQuote,horseStep,horseUpgrade,trainingAssign,trainingBuy,etchCount,etchBuy,etchQuote,etchChange,etchEquip,etchRemove,trainingModifiers,trainingCombat,trainingDaily:()=>structuredClone(trainingDaily()),trainingClaim,trainingCounts:()=>[MOBILE_BOOKS.length,MOBILE_HORSES.length,MOBILE_ETCH.length],childStart,childBirth,childCards,childGrowthBonus,childTrain,childReroll,childSecond,childGraduate,childNextPhase,childPromote,childSyncRoster,childSkillDescriptor,childAllowance,childSkills,childState:()=>structuredClone(childState()),mobileHeroRecord,mobileHeroQuality,mobileHeroNext,mobileHeroMaterialQuote,mobileHeroBuyMaterial,mobileHeroCanAwaken,mobileHeroAwaken,mobileHeroSkill,mobileHeroTroopAllowed,applyMobileTroopProfile,mobileTroopSourceId,mobileTroopProfile,mobileTroopRuntimeCoverage:()=>({...MOBILE_TROOP_RUNTIME_COVERAGE}),mobileTroopRuntimeProfileAudit,mobileEliteRuntimeAudit,mobileEliteConditionalBonuses,mobileElitePlan,wikiEliteApply,mobileEliteUpgradeQuote,mobileEliteLevel,mobileEliteSkillLevels,mobileEliteSkillQuote,mobileEliteUpgrade,mobileEliteSkillUpgrade,mobileEliteBuyMaterial,mobileEliteAssign,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteInventoryCount,mobileTroopAssigned,mobileTraitChoose,mobileTraitChoice,mobileTraitFactors,mobileTraitSupported:()=>[...MOBILE_TRAIT_SUPPORTED],mobileTroopChoose,mobileTroopCanSelect,mobileTroopQuote,mobileTroopCoefficients,mobileTroopPlayable:()=>MOBILE_TROOP_PLAYABLE.map(r=>r.id),mobileTroopCount:()=>Object.keys(MOBILE_TROOPS.units).length,mobileBuffCount:()=>Object.keys(MOBILE_BUFFS.records).length,mobileBuffSourceInfo:id=>({rule:MOBILE_SOURCE_STATUS_RULES[String(id)]||null,catalog:MOBILE_BUFFS.records?.[String(id)]||null}),credit,days:()=>dayId(),floor,descriptor,describeSkill:descriptor,skillAudit:mobileSkillAudit,mobileRepeatHit,mobilePassivePlan,mobileApplyTurnPassives,mobileBookAction,family,tiers:()=>NL_C_TIER4.length,seals:()=>SEALS.length,sealCatalog:()=>structuredClone(SEALS),panels:()=>[campaignPanel(),heroPanel(),mobileTroopPanel(),mobileElitePanel(),troopPanel(),towerPanel(),sealPanel()]});
+if(window.__P2_ENABLE_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({counts:NL_CONTENT_C.counts,state:()=>structuredClone(state()),map:id=>MAP.get(id),npc:id=>NPC.get(id)?.n,readyNpc,startNpc,nextNpc:()=>structuredClone(nextNpc()),skillProbe,awakeningDescriptor:id=>structuredClone(awakeningDescriptor(id)),canReplayNpc,npcRepeatCount,npcDifficulty:id=>NPC.has(id)?npcDifficulty(NPC.get(id)):null,npcBaseStage,enemyScale,npcMerit:id=>NPC.has(id)?npcMerit(NPC.get(id)):null,npcReward:id=>{const r=NPC.get(id);return r?npcReward(r,true):null;},mapBonus:id=>MAP.has(id)?mapBonus(MAP.get(id)):null,startTower,towerPlan,towerRewards,navalQuote,startNaval,navalState:()=>structuredClone(navalState()),towerTarget:p2Target,recruit,choose4,upgradeSeal,activateSeal,sealReady:id=>sealReady(SEAL_BY_ID.get(sealKey(id))),sealActive:id=>sealActive(SEAL_BY_ID.get(sealKey(id))),sealActivation:id=>sealActivation(state(),id),sealActivationValue:(id,rank)=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealActivationValue(r,rank):0;},sealActivationCost,sealLevel:id=>sealLevel(state(),id),sealValue:id=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealValue(r,state()):null;},sealStatsForRuntime,sealQuote,sealMigration:legacySealStats,p2Unit,p2Hit,p2Heal,p2Morale,p2Status,p2StatusValue,p2StatusFactor,mobileSourceApplications,applyMobileSourceStatus,mobileAppendSourceDeathHits,mobileSourceApplicationTargets,mobileSourceHitAttempts,mobileApplyPoisonTransmission,mobileBookCleanse,mobileBookDispel,mobileTechLevel,mobileTechValue,mobileTechQuote,mobileTechUpgrade,mobileTechCombat,mobileTechDamage,mobileTechCount:()=>MOBILE_TECH.length,mobileBeautyLevel,mobileBeautyQuote,mobileBeautyGift,mobileBeautyGiftOwned,mobileBeautyBuyPendants,mobileBeautyUpgrade,mobileBeautyAssign,mobileBeautyBonus,mobileBeautyCount:()=>Object.keys(MOBILE_BEAUTIES.beauties).length,bookGrade,bookLevel,bookQuote,bookStepQuote,bookStep,bookUpgrade,horseTier,horseStar,horseGate,horseQuote,horseStepQuote,horseStep,horseUpgrade,trainingAssign,trainingBuy,etchCount,etchBuy,etchQuote,etchChange,etchEquip,etchRemove,trainingModifiers,trainingCombat,trainingDaily:()=>structuredClone(trainingDaily()),trainingClaim,trainingCounts:()=>[MOBILE_BOOKS.length,MOBILE_HORSES.length,MOBILE_ETCH.length],childStart,childBirth,childCards,childGrowthBonus,childTrain,childReroll,childSecond,childGraduate,childNextPhase,childPromote,childSyncRoster,childSkillDescriptor,childAllowance,childSkills,childState:()=>structuredClone(childState()),mobileHeroRecord,mobileHeroQuality,mobileHeroNext,mobileHeroMaterialQuote,mobileHeroBuyMaterial,mobileHeroCanAwaken,mobileHeroAwaken,mobileHeroSkill,mobileHeroTroopAllowed,applyMobileTroopProfile,mobileTroopSourceId,mobileTroopProfile,mobileTroopRuntimeCoverage:()=>({...MOBILE_TROOP_RUNTIME_COVERAGE}),mobileTroopRuntimeProfileAudit,mobileEliteRuntimeAudit,mobileEliteConditionalBonuses,mobileElitePlan,wikiEliteApply,mobileEliteUpgradeQuote,mobileEliteLevel,mobileEliteSkillLevels,mobileEliteSkillQuote,mobileEliteUpgrade,mobileEliteSkillUpgrade,mobileEliteBuyMaterial,mobileEliteAssign,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteInventoryCount,mobileTroopAssigned,mobileTraitChoose,mobileTraitChoice,mobileTraitFactors,mobileTraitSupported:()=>[...MOBILE_TRAIT_SUPPORTED],mobileTroopChoose,mobileTroopCanSelect,mobileTroopQuote,mobileTroopCoefficients,mobileTroopPlayable:()=>MOBILE_TROOP_PLAYABLE.map(r=>r.id),mobileTroopCount:()=>Object.keys(MOBILE_TROOPS.units).length,mobileBuffCount:()=>Object.keys(MOBILE_BUFFS.records).length,mobileBuffSourceInfo:id=>({rule:MOBILE_SOURCE_STATUS_RULES[String(id)]||null,catalog:MOBILE_BUFFS.records?.[String(id)]||null}),credit,days:()=>dayId(),floor,descriptor,describeSkill:descriptor,skillAudit:mobileSkillAudit,mobileRepeatHit,mobilePassivePlan,mobileApplyTurnPassives,mobileBookAction,family,tiers:()=>NL_C_TIER4.length,seals:()=>SEALS.length,sealCatalog:()=>structuredClone(SEALS),panels:()=>[campaignPanel(),heroPanel(),mobileTroopPanel(),mobileElitePanel(),troopPanel(),towerPanel(),sealPanel()]});
 })();
 if(window.__P2_ENABLE_QA__&&window.__NL_CONTENT_C_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({...window.__NL_CONTENT_C_QA__,perform:(...args)=>p2Perform(...args)});
 // === end NL-CONTENT-C-V1 ===
