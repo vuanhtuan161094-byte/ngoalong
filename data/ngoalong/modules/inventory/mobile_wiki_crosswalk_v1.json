@@ -29,7 +29,8 @@
     "campaignDropsBoundToEquipment": 36,
     "campaignDropsBoundToItemMaterials": 30,
     "campaignDropsBoundToResourceMaterials": 3,
-    "campaignDropRowsUnresolved": 12,
+    "campaignDropsBoundToProgressionWallet": 8,
+    "campaignDropRowsUnresolved": 4,
     "equipmentReverseDropRows": {
       "total": 680,
       "matchedNpcAndDrop": 618,
@@ -247,75 +248,14 @@
     "reinforcementFormula": "For each destination level e: G=1/600; floor(inc*coef*e*(0.22+e*e*G)*qualityCoef*G + 5*e + 3*inc); double Bạc when e>=200. Sum e=current+1..target. Tranh Ngọc: 0 through e=200; 40*ceil((e-200)/10) through 260; e above 260.",
     "reinforcementDiscount": "Wiki client text: account level >=200 reduces Bạc by 5%; >=300 reduces Bạc by 10%. Save v5 uses simulated mobileCommanderLevel as the account-level adapter; per-destination-level floor and that adapter are not source verified. Building/technology discounts have no published coefficients and are not applied.",
     "runtimeDropRoll": "SOURCE_EXACT per-NPC item and rate; DERIVED_FROM_SOURCE independent P2 seeded roll using rate/100. Quantity is omitted by the source and defaults to one (SIMULATED).",
+    "campaignDropWallets": {
+      "book-exp": "Exact campaign drop name 'Sách Vạn Năng' and category 'Quân Đoàn' map to the existing Save-v5 bookExp progression wallet. Source item ID and quantity are not published; the wallet mapping is DERIVED_FROM_SOURCE and quantity one is SIMULATED. Generic 'Nguyên liệu' labels remain unresolved."
+    },
     "equipmentSale": "Sell amount is SOURCE_EXACT. Source field omits the currency; runtime pays Bạc as SIMULATED currency mapping.",
     "refinementActivation": "UNRESOLVED: raw exact property pools are retained. Mobile Wiki client says rates are chances per roll, but slot 6 'so' sums to 1.10 and slot 7 'cao' sums to 1.08; runtime activation/cost and combat semantics require a source-consistent rule.",
-    "unresolvedCampaignDrops": "12 rows have no unique item detail/resource binding (including id 0 'Sách Vạn Năng' and generic 'Nguyên liệu'); preserved but not granted."
+    "unresolvedCampaignDrops": "4 generic 'Nguyên liệu' rows have no public item identity and remain ungranted. Eight id-0 'Sách Vạn Năng' rows bind by exact source name/category to the existing Save-v5 bookExp wallet; the source omits quantity, so one per successful roll is SIMULATED."
   },
   "unresolvedCampaignDrops": [
-    {
-      "mapId": "298",
-      "npcId": 5525,
-      "sourceId": "0",
-      "name": "Sách Vạn Năng",
-      "category": "Quân Đoàn",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    },
-    {
-      "mapId": "300",
-      "npcId": 5568,
-      "sourceId": "0",
-      "name": "Sách Vạn Năng",
-      "category": "Quân Đoàn",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    },
-    {
-      "mapId": "302",
-      "npcId": 5610,
-      "sourceId": "0",
-      "name": "Sách Vạn Năng",
-      "category": "Quân Đoàn",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    },
-    {
-      "mapId": "304",
-      "npcId": 5652,
-      "sourceId": "0",
-      "name": "Sách Vạn Năng",
-      "category": "Quân Đoàn",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    },
-    {
-      "mapId": "307",
-      "npcId": 5716,
-      "sourceId": "0",
-      "name": "Sách Vạn Năng",
-      "category": "Quân Đoàn",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    },
-    {
-      "mapId": "311",
-      "npcId": 5779,
-      "sourceId": "0",
-      "name": "Sách Vạn Năng",
-      "category": "Quân Đoàn",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    },
-    {
-      "mapId": "312",
-      "npcId": 5821,
-      "sourceId": "0",
-      "name": "Sách Vạn Năng",
-      "category": "Quân Đoàn",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    },
-    {
-      "mapId": "315",
-      "npcId": 5884,
-      "sourceId": "0",
-      "name": "Sách Vạn Năng",
-      "category": "Quân Đoàn",
-      "reason": "NO_PUBLIC_ITEM_ID_OR_UNIQUE_RESOURCE_INDEX_MATCH"
-    },
     {
       "mapId": "80",
       "npcId": 1678,

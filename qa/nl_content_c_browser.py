@@ -1476,6 +1476,22 @@ def main():
           checks.sealActivation=Array.from({length:25},()=>c.activateSeal('1002')).every(Boolean)&&c.sealActivation('1002')===25&&c.sealActivationValue('1002',25)===2071&&c.state().chienTich===6250&&!c.activateSeal('1002');
           q.setGame(JSON.parse(JSON.stringify(q.getGame())));
           checks.activationSave=c.sealActivation('1002')===25&&q.getGame().version===5;
+          if(q.debugBattle())q.closeBattle('city');
+          const startMap=c.map('wiki-map-1'),startNpc=startMap?.npcs?.[0],dropFixture=q.getGame();
+          dropFixture.nlContentC={...(dropFixture.nlContentC||{}),cleared:{},bookExp:7,mobileCommanderLevel:100};
+          dropFixture.nlClassicA.orders=60;
+          const dropHero=dropFixture.roster?.find(hero=>dropFixture.hero?.[hero]);if(dropHero)dropFixture.hero[dropHero].troops=3000;
+          dropFixture.nlItemsV1={stacks:{},receipts:{},serial:0,actionNonce:0,rewardBaseline:[],pendingAwards:{}};q.setGame(dropFixture);
+          const dropBattleStarted=!!startNpc&&c.startNpc(startNpc.id),bookDrop=dropBattleStarted?
+            c.mobileCampaignDrops({map:{sourceId:'298'},n:{source:{ident:'5525',drops:[{id:0,name:'Sách Vạn Năng',category:'Quân Đoàn',rate:100}]}}}):null;
+          const bookDropRow=bookDrop?.rows?.[0],bookDropSettled=itemQa.settleMobileDrops(bookDrop,'qa:campaign-book-drop');
+          const bookDropSaved=structuredClone(q.getGame());q.setGame(JSON.parse(JSON.stringify(bookDropSaved)));
+          const bookDropDuplicate=itemQa.settleMobileDrops(bookDrop,'qa:campaign-book-drop');
+          checks.mobileCampaignBookDropSave=dropBattleStarted&&bookDropRow?.hit===true&&bookDropRow.wallet==='book-exp'&&bookDropRow.runtimeId===null&&
+            bookDropRow.quantityClassification==='SIMULATED_DEFAULT_ONE'&&bookDropSettled===true&&bookDropSaved.nlContentC.bookExp===8&&
+            bookDropSaved.version===5&&bookDropSaved.nlItemsV1.receipts['nli:mobile-drop:qa:campaign-book-drop:wallet']!==undefined&&
+            bookDropDuplicate===true&&bookDrop.settlement?.duplicate===true&&q.getGame().nlContentC.bookExp===8;
+          if(q.debugBattle())q.closeBattle('city');
           return checks;
         }""")
         check_keys=[key for key in out if not key.endswith("Diagnostics")]

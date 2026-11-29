@@ -352,6 +352,24 @@
         const previous=own(owner,key)?owner[key]:0;requireOk(safe(previous)&&safe(previous+qty),'SOURCE_BUNDLE_OVERFLOW');owner[key]=previous+qty;
       }
     }
+    // The campaign Wiki has eight ID-0 “Sách Vạn Năng” drop rows. They bind
+    // by exact captured name/category to this existing Save-v5 progression
+    // wallet; source quantity is absent, so callers must label the one-per-roll
+    // quantity as simulated. Keep the award in the shared receipt ledger.
+    function grantCampaignDropWallets(state,outputs,receipt){
+      const normalized=Array.isArray(outputs)?outputs.map(x=>({...x})):outputs;
+      return execute(state,'GRANT_CAMPAIGN_DROP_WALLETS','mobile-campaign',normalized,receipt,(next,m)=>{
+        requireOk(Array.isArray(normalized)&&normalized.length>0&&normalized.length<=64,'INVALID_CAMPAIGN_DROP_WALLETS');
+        requireOk(normalized.every(x=>x&&x.wallet==='book-exp'&&x.name==='Sách Vạn Năng'&&
+          safe(x.qty)&&x.qty>0&&
+          x.classification==='DERIVED_FROM_EXACT_SOURCE_NAME_TO_SAVE_V5_WALLET'&&
+          x.quantityClassification==='SIMULATED_DEFAULT_ONE_PER_SUCCESSFUL_DROP'),
+          'INVALID_CAMPAIGN_DROP_WALLET_BINDING');
+        grantSourceBundle(next,m,{outputs:normalized,minCommander:0,randomOne:false,requiredKey:null,
+          levelGift:null},receipt,null);
+        return {wallets:normalized.map(x=>({...x})),classification:'DERIVED_FROM_EXACT_CAMPAIGN_DROP_NAME'};
+      });
+    }
     function claimSourceCollection(next,m,row,receipt,heroId){
       const rule=row.effectRule;
       const c=next.nlContentC||(next.nlContentC={});
@@ -590,7 +608,7 @@
         effect:row.integration==='PLAYABLE'?copy(row.effectRule):null,
         provenance:row.provenance.classification};
     }
-    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
+    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,grantCampaignDropWallets,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
   }
   return {createModule,validatePack};
 });

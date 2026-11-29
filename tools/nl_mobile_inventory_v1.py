@@ -30,6 +30,13 @@ SOURCE_RESOURCES = {
     "tranh ngọc": ("res_16", "Tranh Ngọc"),
     "đá tôi luyện": ("res_62", "Đá Tôi Luyện"),
 }
+# The campaign capture uses source ID 0 for this progression item. Its drop
+# rate/name are captured, but Wiki publishes neither a standalone item ID nor
+# a per-drop quantity. Bind only this exact name/category to the existing
+# Save-v5 wallet, and keep quantity=1 explicitly SIMULATED at runtime.
+SOURCE_DROP_WALLETS = {
+    ("sách vạn năng", "quân đoàn"): ("book-exp", "Sách Vạn Năng"),
+}
 SOURCE_SHOP_TYPES = {
     1: {"resourceId": "res_1", "name": "Bạc", "currency": "silver"},
     2: {"resourceId": "res_2", "name": "Vàng", "currency": "gold"},
@@ -89,6 +96,7 @@ def normalize(root: Path = ROOT) -> tuple[dict, dict]:
     matched_gear: set[str] = set()
     matched_items: set[str] = set()
     matched_resources: set[str] = set()
+    matched_wallets: set[str] = set()
     unresolved = []
     campaign_hashes = []
     campaign_npcs_by_ident: dict[str, list[dict]] = {}
@@ -141,6 +149,15 @@ def normalize(root: Path = ROOT) -> tuple[dict, dict]:
                             bound = {"kind": "resource", "runtimeId": runtime_id,
                                      "sourceResourceId": resource_id, "classification": "SOURCE_EXACT"}
                             matched_resources.add(resource_id)
+                    wallet = SOURCE_DROP_WALLETS.get((norm_name(name), norm_name(category)))
+                    if not bound and wallet:
+                        wallet_id, canonical = wallet
+                        if norm_name(name) == norm_name(canonical):
+                            bound = {"kind": "wallet", "wallet": wallet_id,
+                                     "sourceName": canonical,
+                                     "classification": "DERIVED_FROM_EXACT_SOURCE_NAME_TO_SAVE_V5_WALLET",
+                                     "quantityClassification": "SIMULATED_DEFAULT_ONE"}
+                            matched_wallets.add(wallet_id)
                     if not bound:
                         unresolved.append({"mapId": str(doc.get("key")), "npcId": npc.get("ident"),
                                            "sourceId": ident, "name": name, "category": category,
@@ -364,7 +381,9 @@ def normalize(root: Path = ROOT) -> tuple[dict, dict]:
         raise ValueError(f"MOBILE_CAMPAIGN_DROP_BINDING_DRIFT: gear={len(matched_gear)} items={len(matched_items)} resources={matched_resources}")
     if len(runtime_equipment) != 114 or len(runtime_materials) != 34:
         raise ValueError(f"MOBILE_ACTIVE_INVENTORY_ROUTE_DRIFT: equipment={len(runtime_equipment)} materials={len(runtime_materials)}")
-    if len(drop_rows) != 893 or len(unresolved) != 12:
+    wallet_drop_rows = [row for row in drop_rows if (row.get("binding") or {}).get("kind") == "wallet"]
+    if (len(drop_rows) != 893 or len(unresolved) != 4 or len(wallet_drop_rows) != 8 or
+            matched_wallets != {"book-exp"}):
         raise ValueError(f"MOBILE_CAMPAIGN_DROP_ROW_DRIFT: rows={len(drop_rows)} unresolved={len(unresolved)}")
     # Source rates are preserved verbatim. Two refinement tables exceed 100%;
     # the static page does not establish whether they are weights or independent chances.
@@ -413,6 +432,7 @@ def normalize(root: Path = ROOT) -> tuple[dict, dict]:
                           "sourceExactShopEquipment": len(equipment_shop_costs),
                           "dropBoundMaterials": len(matched_items),
                           "dropBoundResourceCurrencies": len(matched_resources),
+                          "campaignDropWalletRows": len(wallet_drop_rows),
                           "currencyWithUnresolvedEarningRoute": 1},
         "refinementRateSums": refine_sums,
         "unresolvedCampaignDrops": unresolved,
@@ -424,9 +444,10 @@ def normalize(root: Path = ROOT) -> tuple[dict, dict]:
             "reinforcementFormula": "For each destination level e: G=1/600; floor(inc*coef*e*(0.22+e*e*G)*qualityCoef*G + 5*e + 3*inc); double Bạc when e>=200. Sum e=current+1..target. Tranh Ngọc: 0 through e=200; 40*ceil((e-200)/10) through 260; e above 260.",
             "reinforcementDiscount": "Wiki client text: account level >=200 reduces Bạc by 5%; >=300 reduces Bạc by 10%. Save v5 uses simulated mobileCommanderLevel as the account-level adapter; per-destination-level floor and that adapter are not source verified. Building/technology discounts have no published coefficients and are not applied.",
             "runtimeDropRoll": "SOURCE_EXACT per-NPC item and rate; DERIVED_FROM_SOURCE independent P2 seeded roll using rate/100. Quantity is omitted by the source and defaults to one (SIMULATED).",
+            "campaignDropWallets": {"book-exp": "Exact campaign drop name 'Sách Vạn Năng' and category 'Quân Đoàn' map to the existing Save-v5 bookExp progression wallet. Source item ID and quantity are not published; the wallet mapping is DERIVED_FROM_SOURCE and quantity one is SIMULATED. Generic 'Nguyên liệu' labels remain unresolved."},
             "equipmentSale": "Sell amount is SOURCE_EXACT. Source field omits the currency; runtime pays Bạc as SIMULATED currency mapping.",
             "refinementActivation": "UNRESOLVED: raw exact property pools are retained. Mobile Wiki client says rates are chances per roll, but slot 6 'so' sums to 1.10 and slot 7 'cao' sums to 1.08; runtime activation/cost and combat semantics require a source-consistent rule.",
-        "unresolvedCampaignDrops": "12 rows have no unique item detail/resource binding (including id 0 'Sách Vạn Năng' and generic 'Nguyên liệu'); preserved but not granted.",
+        "unresolvedCampaignDrops": "4 generic 'Nguyên liệu' rows have no public item identity and remain ungranted. Eight id-0 'Sách Vạn Năng' rows bind by exact source name/category to the existing Save-v5 bookExp wallet; the source omits quantity, so one per successful roll is SIMULATED.",
         },
     }
     fields = []
@@ -467,6 +488,7 @@ def normalize(root: Path = ROOT) -> tuple[dict, dict]:
         "runtimeBinding": {"campaignDropsBoundToEquipment": len(matched_gear),
                            "campaignDropsBoundToItemMaterials": len(matched_items),
                            "campaignDropsBoundToResourceMaterials": len(matched_resources),
+                           "campaignDropsBoundToProgressionWallet": len(wallet_drop_rows),
                            "campaignDropRowsUnresolved": len(unresolved),
                            "equipmentReverseDropRows": usage_drop_counts,
                            "equipmentShopCostRows": {"total": len(equipment_cost_crosswalk),
@@ -500,7 +522,9 @@ def write(check: bool = False) -> None:
           f"{costs['sourceExactShopRows']} source-exact shop costs, {costs['unresolvedCostRows']} unresolved costs, " +
           f"{module['runtimeCounts']['activeSourceEquipment']} active source gear, " +
           f"{module['runtimeCounts']['activeSourceMaterials']} source materials, " +
-          f"{module['equipmentSellAudit']['runtimeSellValues']} source sell values, 12 unresolved drops.")
+          f"{module['equipmentSellAudit']['runtimeSellValues']} source sell values, "
+          f"{module['runtimeCounts']['campaignDropWalletRows']} progression-wallet drops, "
+          f"{len(module['unresolvedCampaignDrops'])} unresolved drops.")
 
 
 def main() -> int:

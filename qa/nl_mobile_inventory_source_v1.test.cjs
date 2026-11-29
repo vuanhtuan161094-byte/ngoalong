@@ -5,6 +5,7 @@ const { createModule, validateCatalogue } = require('../data/ngoalong/modules/in
 const base = require('../data/ngoalong/modules/inventory/catalogue.json');
 const rules = require('../data/ngoalong/modules/inventory/rules.json');
 const source = require('../data/ngoalong/modules/inventory/mobile_wiki_v1.json');
+const crosswalk = require('../data/ngoalong/modules/inventory/mobile_wiki_crosswalk_v1.json');
 const { createModule: createConsumables } = require('../data/ngoalong/modules/inventory/consumables_engine.js');
 const pack = structuredClone(base);
 pack.equipment.push(...source.runtimeEquipment);
@@ -39,14 +40,45 @@ test('Mobile Wiki inventory source rows are exact, stable and separately playabl
     runtimeSellValues:114,runtimeCurrency:'silver',currencyClassification:'SIMULATED'});
   assert.deepEqual(source.runtimeCounts,{activeSourceEquipment:114,activeSourceMaterials:34,
     campaignDropEquipment:36,sourceExactShopEquipment:96,dropBoundMaterials:30,
-    dropBoundResourceCurrencies:3,currencyWithUnresolvedEarningRoute:1});
+    dropBoundResourceCurrencies:3,campaignDropWalletRows:8,currencyWithUnresolvedEarningRoute:1});
   assert.deepEqual(source.equipmentPurchaseCostCounts,{total:118,sourceExactShopRows:96,
     unresolvedCostRows:22,byCostType:{'0':22,'1':50,'2':20,'15':10,'16':16}});
-  assert.equal(source.unresolvedCampaignDrops.length,12);
+  const walletDrops=source.campaignDropBindings.filter(row=>row.binding?.kind==='wallet');
+  assert.equal(walletDrops.length,8);
+  assert.ok(walletDrops.every(row=>row.sourceId==='0'&&row.name==='Sách Vạn Năng'&&row.category==='Quân Đoàn'&&
+    row.binding.wallet==='book-exp'&&row.binding.quantityClassification==='SIMULATED_DEFAULT_ONE'));
+  assert.equal(source.unresolvedCampaignDrops.length,4);
+  assert.ok(source.unresolvedCampaignDrops.every(row=>row.name==='Nguyên liệu'));
+  assert.equal(crosswalk.runtimeBinding.campaignDropsBoundToProgressionWallet,8);
+  assert.equal(crosswalk.runtimeBinding.campaignDropRowsUnresolved,4);
   const rows=validateCatalogue(pack);
   assert.equal(rows['mobile-vng-equipment-1'].sourceEdition,'CURRENT_VNG_MOBILE_WIKI');
   assert.equal(rows['mobile-vng-resource-res_16'].name,'Tranh ngọc');
   assert.equal(rows['mobile-vng-resource-res_15'].name,'Tử Long Ngọc');
+});
+
+test('named Mobile campaign book drop settles once into the existing Save-v5 book EXP wallet',()=>{
+  const api=createConsumables({items:pack.items},{limits:{stacksKinds:800,quantityEach:999,receipts:10000}});
+  const state=fresh();state.nlItemsV1={stacks:{},receipts:{},serial:0,actionNonce:0};
+  state.nlContentC.bookExp=7;
+  const output={name:'Sách Vạn Năng',wallet:'book-exp',qty:1,
+    classification:'DERIVED_FROM_EXACT_SOURCE_NAME_TO_SAVE_V5_WALLET',
+    quantityClassification:'SIMULATED_DEFAULT_ONE_PER_SUCCESSFUL_DROP'};
+  const first=api.grantCampaignDropWallets(state,[output],'qa:campaign-book-drop');
+  assert.equal(first.ok,true,first.code);
+  assert.equal(first.state.nlContentC.bookExp,8);
+  assert.equal(first.state.version,5);
+  assert.equal(first.detail.classification,'DERIVED_FROM_EXACT_CAMPAIGN_DROP_NAME');
+  const saved=JSON.parse(JSON.stringify(first.state));
+  assert.equal(saved.nlContentC.bookExp,8);
+  const duplicate=api.grantCampaignDropWallets(saved,[output],'qa:campaign-book-drop');
+  assert.equal(duplicate.ok,true,duplicate.code);
+  assert.equal(duplicate.duplicate,true);
+  assert.equal(duplicate.state.nlContentC.bookExp,8);
+  const invalid=api.grantCampaignDropWallets(saved,[{...output,name:'Nguyên liệu'}],'qa:bad-campaign-drop');
+  assert.equal(invalid.ok,false);
+  assert.equal(invalid.code,'INVALID_CAMPAIGN_DROP_WALLET_BINDING');
+  assert.deepEqual(invalid.state,saved);
 });
 
 test('source shop purchases debit exact Bạc, Vàng and material prices atomically',()=>{

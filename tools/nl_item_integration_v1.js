@@ -663,10 +663,13 @@ renderEquipment=function(){
     (game.roster||[]).filter(id=>game.hero?.[id]).map(id=>
       '<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+
         esc(HEROES[id]?.name||id)+'</option>').join('')+'</select></label>';
-  const pending=Object.entries(nlItemHydrate().pendingAwards).map(([stage,drop])=>
-    '<div class="nli-pending">'+(drop.source==='mobile-campaign'?'Chiến dịch Wiki':'Ải '+esc(stage))+' · Chờ nhận '+
-    esc(EQUIPMENT[drop.id]?.name||drop.entries?.map(x=>NL_ITEM_CATALOGUE.equipment.find(e=>e.id===x.id)?.name||NL_ITEM_CATALOGUE.items.find(i=>i.id===x.id)?.name||x.id).join(', ')||drop.id)+
-    ' <button data-nli-pending="'+esc(stage)+'">Nhận thưởng</button></div>').join('');
+  const pending=Object.entries(nlItemHydrate().pendingAwards).map(([stage,drop])=>{
+    const names=[...(drop.entries||[]).map(x=>NL_ITEM_CATALOGUE.equipment.find(e=>e.id===x.id)?.name||NL_ITEM_CATALOGUE.items.find(i=>i.id===x.id)?.name||x.id),
+      ...(drop.walletOutputs||[]).map(x=>x.name)];
+    return '<div class="nli-pending">'+(drop.source==='mobile-campaign'?'Chiến dịch Wiki':'Ải '+esc(stage))+' · Chờ nhận '+
+    esc(names.join(', ')||EQUIPMENT[drop.id]?.name||drop.id||'Vật phẩm')+
+    ' <button data-nli-pending="'+esc(stage)+'">Nhận thưởng</button></div>';
+  }).join('');
   return previous+'<div data-nl-item-bridge="1">'+selector+pending+
     window.NLItemEquipmentUI.makeView(NL_ITEM_CATALOGUE,nlItemApi,game,heroId,nlItemSelected)+
     '</div><div data-nl-consumables-bridge="1">'+
@@ -727,7 +730,9 @@ function nlItemClaimPending(stage){
   const m=nlItemHydrate();
   const record=m.pendingAwards[stage];
   if(!record)return false;
-  const result=nlItemApi.grant(game,record.entries||[{id:record.id,quantity:1}],record.receipt);
+  const result=Array.isArray(record.walletOutputs)?
+    nlItemMobileDropGrant(game,record.entries||[],record.walletOutputs,record.receipt):
+    nlItemApi.grant(game,record.entries||[{id:record.id,quantity:1}],record.receipt);
   if(!result.ok)return false;
   Object.assign(game,result.state);
   delete game.nlItemsV1.pendingAwards[stage];
@@ -735,24 +740,50 @@ function nlItemClaimPending(stage){
   if(typeof render==='function')render();
   return true;
 }
-function nlItemSettleMobileDrops(record){
+function nlItemMobileDropGrant(start,entries,walletOutputs,receipt){
+  let next=start,itemResult=null,walletResult=null;
+  if(entries.length){
+    itemResult=nlItemApi.grant(next,entries,receipt+':items');
+    if(!itemResult.ok)return {...itemResult,state:start,itemResult,walletResult};
+    next=itemResult.state;
+  }
+  if(walletOutputs.length){
+    walletResult=nlItemConsumableApi.grantCampaignDropWallets(next,walletOutputs,receipt+':wallet');
+    if(!walletResult.ok)return {...walletResult,state:start,itemResult,walletResult};
+    next=walletResult.state;
+  }
+  return {ok:true,state:next,itemResult,walletResult,
+    duplicate:(!itemResult||itemResult.duplicate)&&(!walletResult||walletResult.duplicate)};
+}
+function nlItemSettleMobileDrops(record,receiptOverride=null){
   if(!record||!Array.isArray(record.rows))return false;
-  const entries=record.rows.filter(x=>x.hit&&x.runtimeId).map(x=>({id:x.runtimeId,quantity:x.quantity||1}));
-  if(!entries.length){record.settlement={granted:0,unresolved:record.rows.filter(x=>x.status==='UNRESOLVED_SOURCE_ITEM_BINDING').length};return true;}
-  const reportId=String(battle?.report?.id||('seed-'+(battle?.seed||0)+'-'+Date.now()));
+  const entries=record.rows.filter(x=>x.hit&&x.runtimeId&&x.bindingKind!=='wallet').map(x=>({id:x.runtimeId,quantity:x.quantity||1}));
+  const walletTotals=new Map();
+  for(const row of record.rows.filter(x=>x.hit&&x.bindingKind==='wallet'&&x.wallet)){
+    const key=row.wallet+'|'+row.name,prior=walletTotals.get(key)||{name:row.name,wallet:row.wallet,qty:0,
+      classification:row.bindingClassification,quantityClassification:'SIMULATED_DEFAULT_ONE_PER_SUCCESSFUL_DROP'};
+    prior.qty+=row.quantity||1;walletTotals.set(key,prior);
+  }
+  const walletOutputs=[...walletTotals.values()];
+  if(!entries.length&&!walletOutputs.length){record.settlement={granted:0,unresolved:record.rows.filter(x=>x.status==='UNRESOLVED_SOURCE_ITEM_BINDING').length};return true;}
+  const reportId=String(receiptOverride||record.reportId||battle?.report?.id||('seed-'+(battle?.seed||0)+'-'+Date.now()));
   const receipt='nli:mobile-drop:'+reportId;
-  const result=nlItemApi.grant(game,entries,receipt);
+  const result=nlItemMobileDropGrant(game,entries,walletOutputs,receipt);
   if(result.ok){
-    if(!result.duplicate)Object.assign(game,result.state);
+    Object.assign(game,result.state);
     const nonce=nlItemHydrate().actionNonce+1;game.nlItemsV1.actionNonce=nonce;
-    record.settlement={granted:result.duplicate?0:entries.reduce((n,x)=>n+x.quantity,0),duplicate:!!result.duplicate,
-      receipt,quantities:result.detail?.quantities||{},unresolved:record.rows.filter(x=>x.status==='UNRESOLVED_SOURCE_ITEM_BINDING').length};
+    const itemDuplicate=!!result.itemResult?.duplicate,walletDuplicate=!!result.walletResult?.duplicate;
+    record.settlement={granted:(itemDuplicate?0:entries.reduce((n,x)=>n+x.quantity,0))+
+        (walletDuplicate?0:walletOutputs.reduce((n,x)=>n+x.qty,0)),duplicate:!!result.duplicate,
+      receipt,subReceipts:[entries.length?receipt+':items':null,walletOutputs.length?receipt+':wallet':null].filter(Boolean),
+      quantities:result.itemResult?.detail?.quantities||{},wallets:walletDuplicate?[]:walletOutputs.map(x=>({...x})),
+      unresolved:record.rows.filter(x=>x.status==='UNRESOLVED_SOURCE_ITEM_BINDING').length};
     if(typeof save==='function')save();
     return true;
   }
   const m=nlItemHydrate(),pendingKey='mobile:'+reportId;
   if(['EQUIPMENT_CAPACITY','STACK_CAPACITY','STACK_KIND_CAPACITY'].includes(result.code)){
-    m.pendingAwards[pendingKey]={source:'mobile-campaign',entries,receipt};
+    m.pendingAwards[pendingKey]={source:'mobile-campaign',id:entries[0]?.id||null,entries,walletOutputs,receipt};
     record.settlement={granted:0,pending:true,code:result.code,receipt,
       unresolved:record.rows.filter(x=>x.status==='UNRESOLVED_SOURCE_ITEM_BINDING').length};
     if(typeof save==='function')save();
