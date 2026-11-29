@@ -418,6 +418,12 @@ def build(source: str) -> str:
     data_json = json.dumps(pack, ensure_ascii=False, separators=(",", ":"))
     source = prepare_combat_data_bindings(source)
     source = prepare_progression_bindings(source)
+    base_morale = "function p2Morale(u,delta){u.morale=p2Clamp((u.morale||0)+delta,0,130);}"
+    source_morale = "function p2Morale(u,delta){const cap=Math.max(130,Math.min(200,Number(u?.nlSourceMoraleCap)||0));u.morale=p2Clamp((u.morale||0)+delta,0,cap);}"
+    if base_morale in source:
+        source = replace_once(source, base_morale, source_morale, "source morale cap adapter")
+    elif source_morale not in source:
+        raise ValueError("Cannot find canonical P2 morale cap owner")
     # B2 modifies ONLY the original P2 implementation before extension adapters.
     source = apply_b2_native(source)
     portal = PORTAL.replace("__NL_DATA_PACK__", data_json)

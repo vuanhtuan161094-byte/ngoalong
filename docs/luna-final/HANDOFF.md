@@ -1,7 +1,54 @@
-# One prompt — local Codex Luna Max
-Tiếp tục Mưu Định Tam Quốc vuanhtuan161094-byte/ngoalong, feature/ngoalong-v1-complete, Draft PR #1. Đồng bộ HEAD an toàn, bảo toàn công việc chưa commit và phối hợp writer. Bắt buộc đọc AGENTS, PRODUCT_AUTHORITY và .agents/skills/ngoalong-luna-final/SKILL.md, docs/luna-final/START.md. Dùng công cụ tra cứu/audit theo ID, source, edition, asset; selftest trước. Không nạp index 84MB/catalog 31MB vào context.
-Hoàn thiện game thật theo Ngọa Long Mobile VNG, một HTML offline, native P2 3x3 tối đa 5 tướng, Save v5. Ưu tiên lỗi CI fixture và luồng giao diện thực, G01–G09: combat/AI, tướng, binh chủng/Tinh Nhuệ, vật phẩm/trang bị, thành trì/kinh tế, phát triển, 249 map/5063 NPC runtime, tower, quest/event/nation/world/save. Đối chiếu source theo từng edition; không bịa parity, không làm lại phần có sẵn, không tạo engine hoặc game thứ hai. Dùng code hiện có, sửa nguồn generator đúng thứ tự.
-Mỗi màn riêng toàn màn hình, không dashboard, ưu tiên ngang, không thanh cuộn toàn trang; UI chọn tướng, binh chủng, trang bị và thành trì rõ, chiến đấu thực có đội hình/sĩ khí/hiệu ứng/contact/replay. Tận dụng art đúng ID, giữ V5/V6 và ART HOLD; thiếu art ghi gap và làm phần độc lập, không tạo ảnh mới khi HOLD. Xem ảnh/video runtime trước/sau. Không lấy screenshot làm bằng chứng chức năng đã hoàn thiện.
-Làm lô lớn, QA vừa đủ, giữ tất cả gate, sửa lỗi thật không nới assertion. Đóng lô chạy canonical build/check, focused và full bắt buộc đúng SHA, actual browser/offline/Save/replay, earned-only khi ảnh hưởng progression. Không merge, không force, không tự mở Cloud hay mua credit, không bật Pages từ feature branch. Bàn giao một game chơi được, HTML offline, artifact được xác minh, ảnh/video thật, commit và thiếu hụt thật; checkpoint ngắn khi hết usage. Không chỉ báo cáo kế hoạch.
+# Ngoalong Luna FINAL handoff
 
-Checkpoint hiện tại mở rộng pushed parent `2d83b11` trên `feature/ngoalong-v1-complete`: G01 58 Tử Thủ chọn đồng minh ít quân; 7.922 biến morale được gắn quy tắc SIMULATED 10% fixed amount (min 1, cap 20), log trận có nhãn SIMULATED, audit unresolved=0, Content C 234/234 và adapter 30/30. Còn 1.788 skill records có secondary-effect provenance chưa hoàn chỉnh, cùng các gap G01–G09. Audio và B3 browser gates hiện 10/10 mỗi gate; B3 so tên skill trên UI với skill unit P2. HTML local mới 84,114,615 bytes, SHA-256 `8a7cf2e674f45bdbc7845baf7b46ec0839aea3214e210d210e9432a9125ae462`; screenshot 30/30 và video P2 52 frames gắn cùng SHA. CI exact `2d83b11` có 90-day gate pass nhưng full, WLY2 và One Link fail (audio helper NameError; B3 assertion stale) — đã sửa local, cần workflow exact SHA tiếp theo. G04 còn 585 fallback rows, sáu runtime hero thiếu art đúng ID. `ART HOLD`, Save v5, ONE GAME, không merge/force; tiếp tục G01–G09.
+## Active task
+
+Continue total product finalization for Mưu Định Tam Quốc in `/workspace/ngoalong`, branch `feature/ngoalong-v1-complete`. The user's full request is in the conversation. Complete gameplay in large practical batches, preserve ONE GAME, native P2, Save v5 and ART HOLD. Do not merge, force-push, use Codex Cloud, generate art, or claim completion while the known gaps remain.
+
+The required authority docs and `.agents/skills/ngoalong-luna-final/SKILL.md` were read this session. Use the source lookup/audit tools by ID and module; do not load the 84 MB generated HTML or large catalogs into model context. Canonical builder sequence remains in `AGENTS.md`.
+
+## Branch and current workspace
+
+- Local starting commit: `cae492f1df4c528823309d6eea59fe529d96c666`.
+- Last fetched `origin/feature/ngoalong-v1-complete`: `ecfac7b8c57689f93d724434868270a40afd7ceb`, an ancestor of the local branch.
+- This gameplay/UI/evidence batch is still uncommitted. Check `git status` and fetch the target branch before commit/push. Preserve all prior local commits and changes.
+- No merge or main-branch push has occurred.
+
+## Latest completed batch
+
+G01 source-skill/P2 work:
+
+- Source skill parsing preserves independent target clauses: Phá Địch Tiên Phong damages the lowest-HP enemy and its separate dispel selects the least-troop enemy.
+- Added source coverage for repeated all-enemy hits, exact ordered multi-hit ratios, random/all-ally healing waves, effects 88/143/192/238/279/117, source morale effects and bracketed morale cost.
+- Bracketed 200-morale cost is enforced in native P2. Only units with a published source skill cost above 130 receive a runtime morale cap up to that cost. Skill expenditure bypasses negative-morale protection; other units retain the 130 cap. No Save-v5 schema change or second combat engine.
+- Corrected the Content C launch fixture to reset the already-cleared first NPC before opening a real native battle.
+- Fixed A2 and R04 browser QA navigation to use visible live window controls.
+
+Canonical one-file build is 84,139,056 bytes, SHA-256 `8b6ebcaae2a579dfa16ba26a4dac148267d456b8609e25568c4a0e5f58a5733c`. `qa/finalization-evidence/screenshots/results.json`, 30 desktop/mobile screen captures, the P2 combat MP4 and its receipt bind to this hash. Video SHA-256: `79bed441d16d364507d640501ca1d486490d25cd6b2b2587730692a32c483b21`.
+
+## Focused evidence on this build
+
+- Data validation and hero manifest check passed.
+- All canonical build `--check` gates passed.
+- Content C Chromium browser: 224/224, zero page errors.
+- Classic A2 Chromium browser passed, including recruit/Save-v5 paths.
+- R04 Chromium runtime pilot: 20/20 desktop/mobile, zero browser errors.
+- Final Kit audit/build/selftests and visual selftest ran. The static source audit still reports `gameplayReady: 0`; it is not a runtime-completion claim.
+- 30/30 runtime screen captures passed at 1280×720 and 390×844 with zero browser errors and live recruit/formations Save-v5 interactions.
+- Video contains 52 frames from four actual native P2 events, including Quan Vũ's skill hit; zero browser errors.
+
+Hosted workflows for the new commit have not been observed yet. Earlier exact-SHA CI failed A2 because it did not open the recruitment pane through the visible Heroes UI, and failed R04 because it selected a hidden stage action. Both fixes pass locally. Do not wait for CI before continuing independent implementation and do not rerun the same SHA.
+
+## Open product gaps
+
+- Product is **NOT COMPLETE**. Continue G01–G09 and verify live state changes, Save/load, battle and replay.
+- Current NPC skill audit: 25,195 units; 8,087 morale variables simulated, zero unresolved morale variables; 90 source-status IDs, 39 legacy IDs; 1,311 unresolved secondary-effect records.
+- G04 still has 585 generic fallback rows (353 typed, 232 untyped), plus unresolved item-acquisition and development-material routes.
+- Six exact-ID hero portrait/full-body assets are missing: Mã Hưu, Vương Nguyên Cơ, Phục Thọ, Tào Tiết, Trương Tinh Thái, Bộ Luyện Sư. Preserve ART HOLD.
+- Source parity, economy balance and owner/device acceptance remain open. Static source-reference audit reports `gameplayReady: 0`.
+
+## Immediate continuation
+
+1. Review the diff and exact current status; remove only generated `__pycache__` files, and distinguish canonical evidence images from incidental QA captures.
+2. Commit the built HTML, generator/runtime fixes, focused QA, evidence and checkpoint updates on this branch; push without force after verifying remote compatibility.
+3. Inspect CI for the new exact SHA. Continue gameplay work while it runs; fix real failures, retain assertions and run only affected focused gates per batch.
+4. Choose the next high-value unresolved G01–G09 gameplay subsystem from `docs/NGOA_LONG_G01_G09_COMPLETION_CHECKLIST.md`; update this checkpoint after concrete implementation and evidence.

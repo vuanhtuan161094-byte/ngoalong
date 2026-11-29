@@ -309,6 +309,22 @@ def main():
           checks.mobileTraitCatalog=c.mobileTraitSupported().length===21;
           const multiDesc=c.describeSkill({name:'Kiểm tra liên kích',desc:'[C.Pháp] Địch trên hàng dọc chịu 2 lần 12800% Pháp Công.'},'spear',false,[]);
           checks.mobileMultiHitDescriptor=multiDesc.sourceHitCount===2&&multiDesc.mult===128&&multiDesc.pattern==='column';
+          const randomHealProbe=c.skillProbe('Thầy lang'),randomHealDescriptor=randomHealProbe&&c.describeSkill(randomHealProbe.skill,randomHealProbe.role||'strategist',false,randomHealProbe.effects),
+            orderedHealProbe=c.skillProbe('Cam Lộ'),orderedHealDescriptor=orderedHealProbe&&c.describeSkill(orderedHealProbe.skill,orderedHealProbe.role||'strategist',false,orderedHealProbe.effects),
+            orderedHitProbe=c.skillProbe('Loạn Vũ'),orderedHitDescriptor=orderedHitProbe&&c.describeSkill(orderedHitProbe.skill,orderedHitProbe.role||'strategist',false,orderedHitProbe.effects);
+          const sevenStepProbe=c.skillProbe('Thất Bộ Thành Thi'),sevenStepDescriptor=sevenStepProbe&&c.describeSkill(sevenStepProbe.skill,sevenStepProbe.role||'support',false,sevenStepProbe.effects),
+            hoangThienProbe=c.skillProbe('Hoàng Thiên Thịnh Thế'),hoangThienDescriptor=hoangThienProbe&&c.describeSkill(hoangThienProbe.skill,hoangThienProbe.role||'strategist',false,hoangThienProbe.effects),
+            phaDichProbe=c.skillProbe('Phá Địch Tiên Phong'),phaDichDescriptor=phaDichProbe&&c.describeSkill(phaDichProbe.skill,phaDichProbe.role||'strategist',false,phaDichProbe.effects),
+            nhieuLoanProbe=c.skillProbe('Nhiễu Loạn Quân Tâm'),nhieuLoanDescriptor=nhieuLoanProbe&&c.describeSkill(nhieuLoanProbe.skill,nhieuLoanProbe.role||'support',false,nhieuLoanProbe.effects),
+            thinhTheProbe=c.skillProbe('Thịnh Thế Vương Quyền'),thinhTheDescriptor=thinhTheProbe&&c.describeSkill(thinhTheProbe.skill,thinhTheProbe.role||'support',false,thinhTheProbe.effects);
+          checks.mobileSourceRandomHealDescriptor=randomHealDescriptor?.sourceHealTargetMode==='RANDOM_ALLY'&&randomHealDescriptor.mult===.75&&
+            randomHealDescriptor.healCount===1&&randomHealDescriptor.sourceSkillClassification==='SOURCE_HEAL_COEFFICIENT_ADAPTED';
+          checks.mobileSourceOrderedHealWavesDescriptor=orderedHealDescriptor?.sourceHealTargetMode==='ALL_ALLIES'&&
+            JSON.stringify(orderedHealDescriptor.sourceHealWaves?.map(w=>w.mult))===JSON.stringify([.46,.36])&&
+            orderedHealDescriptor.skillFieldProvenance?.target==='SOURCE_EXACT';
+          checks.mobileSourceOrderedHitDescriptor=orderedHitDescriptor?.sourceTargetMode==='RANDOM_ENEMY'&&
+            orderedHitDescriptor.sourceHitCount===5&&JSON.stringify(orderedHitDescriptor.sourceHitMultipliers)===JSON.stringify([1,3.5/3,4/3,1.5,5/3])&&
+            orderedHitDescriptor.skillFieldProvenance?.target==='SOURCE_RANDOM_ENEMY';
           const perHitApps=c.mobileSourceApplications({name:'Liên kích thử nghiệm',desc:'[Kế Sách] Địch trên hàng ngang chịu 2 lần sát thương. Mỗi lần sát thương, 25% khiến mục tiêu bị [Hỗn Loạn], duy trì 1 lượt.'},
             [{id:'2',name:'Hỗn Loạn',desc:'',detail:'1 lượt'}]);
           const perHitEvent={hits:[{team:'e',slot:2,mobileSourceHits:[{team:'e',slot:2},{team:'e',slot:2}]},
@@ -408,6 +424,32 @@ def main():
             lifestealProbe=c.skillProbe('Thị Chiến'),lifestealDescriptor=lifestealProbe&&c.describeSkill(lifestealProbe.skill,'infantry',false,lifestealProbe.effects),
             shieldProbe=c.skillProbe('Bích Lũy'),shieldDescriptor=shieldProbe&&c.describeSkill(shieldProbe.skill,'support',false,shieldProbe.effects);
           const appOf=(descriptor,id)=>descriptor?.sourceApplications?.find(app=>app.sourceId===id);
+          const moraleOf=(descriptor,scope,amount,mode)=>descriptor?.sourceMoraleEffects?.find(effect=>effect.scope===scope&&
+            (mode?effect.mode===mode:effect.delta===amount)&&(mode||effect.delta===amount));
+          checks.mobileSourceSevenStepDescriptor=moraleOf(sevenStepDescriptor,'allies',75)&&moraleOf(sevenStepDescriptor,'self',145)&&
+            ['33','49','50','25'].every(id=>appOf(sevenStepDescriptor,id)?.scope==='allies'&&appOf(sevenStepDescriptor,id)?.turns===2)&&
+            ['29','77','117'].every(id=>appOf(sevenStepDescriptor,id)?.scope==='enemies'&&appOf(sevenStepDescriptor,id)?.turns===2);
+          checks.mobileSourceHoangThienDescriptor=hoangThienDescriptor?.sourceTargetMode==='ALL_ENEMIES'&&
+            hoangThienDescriptor?.sourceHitCount===5&&hoangThienDescriptor?.sourceHitMultipliers?.length===5&&
+            appOf(hoangThienDescriptor,'88')?.scope==='self'&&appOf(hoangThienDescriptor,'29')?.scope==='enemies'&&
+            moraleOf(hoangThienDescriptor,'self',145);
+          checks.mobileSourcePhaDichDescriptor=phaDichDescriptor?.sourceTargetMode==='LOWEST_HP_ENEMY'&&
+            appOf(phaDichDescriptor,'47')?.scope==='least-troops-enemy'&&appOf(phaDichDescriptor,'47')?.mechanic==='instant-dispel-all'&&
+            appOf(phaDichDescriptor,'3')?.scope==='self'&&appOf(phaDichDescriptor,'33')?.scope==='self'&&
+            phaDichDescriptor?.skillFieldProvenance?.coefficient?.startsWith('SIMULATED_');
+          checks.mobileSourceNhieuLoanDescriptor=appOf(nhieuLoanDescriptor,'47')?.scope==='enemies'&&
+            appOf(nhieuLoanDescriptor,'47')?.mechanic==='instant-dispel-all'&&appOf(nhieuLoanDescriptor,'184')?.scope==='enemies'&&
+            moraleOf(nhieuLoanDescriptor,'highest-morale-enemy',null,'DRAIN_CURRENT_MORALE')&&moraleOf(nhieuLoanDescriptor,'allies',65);
+          const thinhHealWaves=thinhTheDescriptor?.sourceHealWaves||[],thinhAttribute=appOf(thinhTheDescriptor,'238'),thinhDrum=appOf(thinhTheDescriptor,'192');
+          checks.mobileSourceThinhTheDescriptor=thinhTheDescriptor?.sourceHealTargetMode==='ALL_ALLIES'&&thinhHealWaves.length===2&&
+            thinhHealWaves.every(wave=>wave.targetMode==='ALL_ALLIES'&&wave.mult===.2&&wave.classification.startsWith('SIMULATED_'))&&
+            appOf(thinhTheDescriptor,'143')?.scope==='allies'&&appOf(thinhTheDescriptor,'143')?.values.defenseBonusPerBeneficialEffect===.1&&
+            thinhAttribute?.scope==='allies'&&thinhAttribute?.values.attributeFlat===77&&thinhAttribute?.values.attributeFlatFixed===70&&
+            thinhAttribute?.values.attributeFlatSimulatedVariable===7&&thinhDrum?.scope==='self'&&thinhDrum?.values.moraleOnNormalOrCounter===20&&
+            thinhTheDescriptor?.sourceMoraleCost===200&&thinhTheDescriptor?.sourceMoraleCostClassification==='SOURCE_EXACT_BRACKETED_SKILL_COST'&&
+            thinhTheDescriptor?.sourceMoraleEffects?.length===0;
+          checks.mobileSourceNPCSkillDiagnostics={sevenStep:sevenStepDescriptor,hoangThien:hoangThienDescriptor,phaDich:phaDichDescriptor,
+            nhieuLoan:nhieuLoanDescriptor,thinhThe:thinhTheDescriptor};
           checks.mobileSourceControlDescriptor=controlDescriptor?.sourceApplications?.some(app=>app.sourceId==='2'&&app.kind==='mobile-source-control'&&app.scope==='targets'&&app.chance===.75&&app.turns===1);
           checks.mobileSourceGuardDescriptor=guardDescriptor?.sourceApplications?.some(app=>app.sourceId==='4'&&app.kind==='mobile-source-incoming'&&app.scope==='allies'&&app.values.incomingDamageMultiplier===.65&&app.turns===2);
           checks.mobileSourceNoBuffDescriptor=noBuffDescriptor?.sourceApplications?.some(app=>app.sourceId==='77'&&app.kind==='mobile-source-no-buffs'&&app.scope==='targets'&&app.turns===5&&app.condition==='TARGET_SURVIVES')&&
@@ -636,6 +678,58 @@ def main():
             delete g.nlContentC.cleared[probe.npcId];q.setGame(g);
             return c.startNpc(probe.npcId)?q.debugBattle():null;
           }
+          function launchNativeSkillFixture(probe){
+            if(!probe)return null;const g=JSON.parse(JSON.stringify(beforeStatusProbe)),first=c.map('wiki-map-1')?.npcs?.[0],fixtureHero=g.roster?.[0];
+            if(!fixtureHero||!g.hero?.[fixtureHero])return null;
+            g.cleared=[1];g.slots=[fixtureHero,...Array(8).fill(null)];g.hero[fixtureHero]={...g.hero[fixtureHero],troops:3000};
+            g.nlContentC={...(g.nlContentC||{}),mobileCommanderLevel:440};g.nlClassicA={...(g.nlClassicA||{}),orders:60};q.setGame(g);
+            if(first){const fixtureState=q.getGame();fixtureState.nlContentC.cleared={...(fixtureState.nlContentC.cleared||{})};delete fixtureState.nlContentC.cleared[first.id];q.setGame(fixtureState);}
+            if(!first||!c.startNpc(first.id))return null;const b=q.debugBattle(),actor=b?.e?.[0];
+            if(!actor)return null;actor.nlCDescriptor=c.describeSkill(probe.skill,probe.role||'strategist',false,probe.effects);
+            actor.nlMobileSource={sourceSkillName:probe.skill.name};actor.skill=probe.skill.name;return b;
+          }
+          const randomHealBattle=launchNativeSkillFixture(randomHealProbe),randomHealCaster=randomHealBattle?.e?.[0];
+          if(randomHealBattle&&randomHealCaster){for(const unit of randomHealBattle.e){unit.maxHp=1000000;unit.hp=500000;}randomHealCaster.morale=100;q.perform(randomHealCaster);}
+          const randomHealEvent=randomHealBattle?.events?.at(-1),randomHealHits=(randomHealEvent?.hits||[]).filter(hit=>hit.heal&&hit.team===randomHealCaster?.team);
+          checks.mobileSourceRandomHealNative=!!randomHealBattle&&!!randomHealCaster&&randomHealEvent?.actor===randomHealCaster.name&&
+            randomHealHits.length===1&&randomHealBattle.e.some(unit=>unit.slot===randomHealHits[0]?.slot)&&randomHealHits[0]?.amount>0;
+          checks.mobileSourceRandomHealDiagnostics={probe:randomHealProbe?.skill,descriptor:randomHealDescriptor,battle:!!randomHealBattle,caster:randomHealCaster?.name,
+            event:randomHealEvent&&{mode:randomHealEvent.mode,skill:randomHealEvent.skill,description:randomHealEvent.description,hits:randomHealEvent.hits}};
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const orderedHealBattle=launchNativeSkillFixture(orderedHealProbe),orderedHealCaster=orderedHealBattle?.e?.[0];
+          const orderedHealSlots=(orderedHealBattle?.e||[]).filter(unit=>unit.hp>0).map(unit=>unit.slot);
+          if(orderedHealBattle&&orderedHealCaster){for(const unit of orderedHealBattle.e){unit.maxHp=1000000;unit.hp=500000;}orderedHealCaster.morale=100;q.perform(orderedHealCaster);}
+          const orderedHealEvent=orderedHealBattle?.events?.at(-1),orderedHealHits=(orderedHealEvent?.hits||[]).filter(hit=>hit.heal&&hit.team===orderedHealCaster?.team),orderedHealCounts=Object.fromEntries(orderedHealSlots.map(slot=>[slot,orderedHealHits.filter(hit=>hit.slot===slot).length]));
+          checks.mobileSourceOrderedHealWavesNative=!!orderedHealBattle&&!!orderedHealCaster&&orderedHealEvent?.actor===orderedHealCaster.name&&
+            orderedHealSlots.length>0&&orderedHealHits.length===orderedHealSlots.length*2&&Object.values(orderedHealCounts).every(count=>count===2)&&orderedHealHits.every(hit=>hit.amount>0);
+          checks.mobileSourceOrderedHealWavesDiagnostics={probe:orderedHealProbe?.skill,descriptor:orderedHealDescriptor,battle:!!orderedHealBattle,caster:orderedHealCaster?.name,
+            slots:orderedHealSlots,event:orderedHealEvent&&{mode:orderedHealEvent.mode,skill:orderedHealEvent.skill,description:orderedHealEvent.description,hits:orderedHealEvent.hits}};
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const orderedHitBattle=launchNativeSkillFixture(orderedHitProbe),orderedHitCaster=orderedHitBattle?.e?.[0];
+          if(orderedHitBattle&&orderedHitCaster){for(const unit of orderedHitBattle.p){unit.maxHp=1000000000;unit.hp=unit.maxHp;unit.alive=true;}orderedHitCaster.morale=100;q.perform(orderedHitCaster);}
+          const orderedHitEvent=orderedHitBattle?.events?.at(-1),orderedHit=orderedHitEvent?.hits?.find(hit=>hit.team==='p'&&!hit.heal),orderedHitParts=orderedHit?.mobileSourceHits||[];
+          checks.mobileSourceOrderedHitNative=!!orderedHitBattle&&!!orderedHitCaster&&orderedHitEvent?.actor===orderedHitCaster.name&&
+            orderedHit?.mobileSourceHitCount===5&&orderedHitParts.length===5&&new Set(orderedHitParts.map(hit=>hit.slot)).size===1&&
+            orderedHitParts.every((hit,index)=>hit.amount>0&&(!index||hit.amount>=orderedHitParts[index-1].amount));
+          checks.mobileSourceOrderedHitDiagnostics={probe:orderedHitProbe?.skill,descriptor:orderedHitDescriptor,battle:!!orderedHitBattle,caster:orderedHitCaster?.name,
+            event:orderedHitEvent&&{mode:orderedHitEvent.mode,skill:orderedHitEvent.skill,description:orderedHitEvent.description,hits:orderedHitEvent.hits}};
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const thinhBattle=launchNativeSkillFixture(thinhTheProbe),thinhCaster=thinhBattle?.e?.[0];
+          let thinhCostGuardApplied=false;
+          if(thinhBattle&&thinhCaster){for(const unit of thinhBattle.e){unit.maxHp=1000000;unit.hp=500000;}thinhCaster.troop='infantry';thinhCaster.type='infantry';thinhCaster.nlSourceMoraleCap=200;thinhCostGuardApplied=!!moonSoul33?.app&&c.applyMobileSourceStatus(thinhCaster,moonSoul33.app);thinhCaster.morale=150;q.perform(thinhCaster);}
+          const thinhBelowCostEvent=thinhBattle?.events?.at(-1),thinhBelowCostMorale=thinhCaster?.morale,
+            thinhBelowCostStatus=thinhCaster?.effects?.some(effect=>effect.kind==='mobile-source-defense-per-buff');
+          if(thinhBattle&&thinhCaster){thinhCaster.morale=200;const eventCount=thinhBattle.events.length;q.perform(thinhCaster);thinhBattle._thinhSkillEventCount=eventCount;}
+          const thinhSkillEvent=thinhBattle?.events?.at(-1);
+          checks.mobileSourceThinhTheMoraleCostNative=!!thinhBattle&&!!thinhCaster&&thinhCostGuardApplied&&thinhBelowCostEvent?.mode==='normal'&&
+            thinhBelowCostMorale>150&&!thinhBelowCostStatus&&thinhSkillEvent?.skill==='Thịnh Thế Vương Quyền'&&
+            thinhSkillEvent?.mobileSourceMoraleCost===200&&thinhSkillEvent?.hits?.filter(hit=>hit.heal&&hit.team===thinhCaster.team).length===thinhBattle.e.length*2&&
+            thinhCaster.morale===13&&thinhCaster.effects?.some(effect=>effect.kind==='mobile-source-defense-per-buff');
+          checks.mobileSourceThinhTheMoraleCostDiagnostics={sourceCost:thinhTheDescriptor?.sourceMoraleCost,cap:thinhCaster?.nlSourceMoraleCap,
+            belowCost:{mode:thinhBelowCostEvent?.mode,morale:thinhBelowCostMorale,hasDefenseStatus:thinhBelowCostStatus},
+            skillEvent:thinhSkillEvent&&{mode:thinhSkillEvent.mode,skill:thinhSkillEvent.skill,cost:thinhSkillEvent.mobileSourceMoraleCost,
+              healing:thinhSkillEvent.hits?.filter(hit=>hit.heal).length,morale:thinhCaster?.morale},effects:thinhCaster?.effects};
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           const lastStandBattle=launchStatusProbe(lastStandTarget58,true),lastStandCaster=lastStandBattle?.e?.find(unit=>unit.slot===lastStandTarget58?.slot),
             lastStandAllies=lastStandBattle?.e?.filter(unit=>unit.hp>0)||[],lastStandExpected=lastStandAllies.find(unit=>unit!==lastStandCaster);
           let lastStandEvent=null,lastStandAffected=[];
@@ -1206,9 +1300,10 @@ def main():
           checks.activationSave=c.sealActivation('1002')===25&&q.getGame().version===5;
           return checks;
         }""")
-        failed=[key for key,value in out.items() if not value]
+        check_keys=[key for key in out if not key.endswith("Diagnostics")]
+        failed=[key for key in check_keys if not out[key]]
         summary={"result":"PASS" if not failed and not errors else "FAIL",
-                 "passed":len(out)-len(failed),"total":len(out),"failed":failed,
+                 "passed":len(check_keys)-len(failed),"total":len(check_keys),"failed":failed,
                  "pageErrors":errors}
         audit=out.get("mobileNpcSkillAuditStats") or {}
         summary["skillAudit"]={key:audit.get(key) for key in (
@@ -1221,11 +1316,18 @@ def main():
             summary["mobileSourceLastStandNativeDiagnostics"]=out.get("mobileSourceLastStandNativeDiagnostics")
         if "mobileSourceEffectInNativeCombat" in failed:
             summary["mobileSourceEffectDiagnostics"]=out.get("mobileSourceEffectDiagnostics")
+        if any(key in failed for key in ("mobileSourcePhaDichDescriptor", "mobileSourceThinhTheDescriptor")):
+            summary["mobileSourceNPCSkillDiagnostics"]=out.get("mobileSourceNPCSkillDiagnostics")
+        if "mobileSourceThinhTheMoraleCostNative" in failed:
+            summary["mobileSourceThinhTheMoraleCostDiagnostics"]=out.get("mobileSourceThinhTheMoraleCostDiagnostics")
+        for key in ("mobileSourceRandomHealNative", "mobileSourceOrderedHealWavesNative", "mobileSourceOrderedHitNative"):
+            if key in failed:
+                summary[key + "Diagnostics"] = out.get(key.replace("Native", "Diagnostics"))
         if any(key in failed for key in ("mobileMoraleVariableDescriptor","mobileMoraleVariableNative")):
             summary["mobileMoraleVariableDiagnostics"]=out.get("mobileMoraleVariableDiagnostics")
         print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
     server.shutdown();server.server_close();server_thread.join(timeout=1)
-    assert out and all(out.values()) and not errors, summary
+    assert out and not failed and not errors, summary
 if __name__=="__main__":
     main()
