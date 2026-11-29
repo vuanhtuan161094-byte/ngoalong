@@ -158,6 +158,10 @@ def main() -> None:
                   for(const name of statusNames){const statusProbe=c.skillProbe(name);if(!statusProbe){out.statusApplications={error:'missing source status skill '+name};return out;}
                     statusApplications[name]=c.mobileSourceApplications(statusProbe.skill,statusProbe.effects).map(app=>({sourceId:app.sourceId,sourceName:app.sourceName,kind:app.kind,scope:app.scope,turns:app.turns,chance:app.chance,values:app.values,formulaClassification:app.formulaClassification,valueEvidence:app.valueEvidence,unresolvedMechanics:app.unresolvedMechanics||[]}));}
                   out.statusApplications=statusApplications;
+                  const extendedNames=['Bạo Nộ Chiến Hống','Khu Đuổi','Uy Dương','Phản Kế','Bát Trận Đồ','Kiêu Tướng','Kính Độ Chúng Sinh','Thái Bình Yếu Thuật'],extendedApplications={};
+                  for(const name of extendedNames){const probe=c.skillProbe(name);if(!probe){out.extendedApplications={error:'missing source scope skill '+name};return out;}
+                    extendedApplications[name]=c.mobileSourceApplications(probe.skill,probe.effects).map(app=>({sourceId:app.sourceId,sourceName:app.sourceName,scope:app.scope,mechanic:app.mechanic,turns:app.turns,chance:app.chance,values:app.values,pvpMax:app.pvpMax,pvpDisabled:!!app.pvpDisabled,pvpLimitClassification:app.pvpLimitClassification,formulaClassification:app.formulaClassification}));}
+                  out.extendedApplications=extendedApplications;
                   const poisonProbe=c.skillProbe('Kịch Độc');
                   q.closeBattle('city');
                   const g6=q.getGame(),cleared6={};
@@ -197,6 +201,67 @@ def main() -> None:
                     shieldHit=c.p2Hit(actor6,poisonTarget,'physical',1);
                   out.shieldBattle={statusApplied:shieldApplied,hpBefore:hpBeforeShieldHit,hpAfter:poisonTarget.hp,hit:shieldHit,
                     source:poisonTarget.effects.find(effect=>effect.kind==='mobile-damage-one')?.mobileSource};
+                  q.closeBattle('city');
+                  const dispelProbe=c.skillProbe('Khu Đuổi'),g7=q.getGame(),cleared7={};
+                  for(let i=1;i<=400;i++){const map=c.map('wiki-map-'+i);if(!map)continue;
+                    for(const npc of map.npcs||[])if(npc.id!==dispelProbe.npcId)cleared7[npc.id]=true;}
+                  g7.nlContentC={...(g7.nlContentC||{}),mobileCommanderLevel:1000,cleared:cleared7};
+                  g7.cleared=[...new Set([...(g7.cleared||[]),1])];g7.nlClassicA={...(g7.nlClassicA||{}),orders:10};
+                  const lineup7=(g7.roster||[]).filter(id=>g7.hero?.[id]).slice(0,3);
+                  for(const id of lineup7)g7.hero[id].troops=Math.max(30,g7.hero[id].troops||0);
+                  g7.slots=[...lineup7,...Array(9-lineup7.length).fill(null)];q.setGame(g7);
+                  if(!c.startNpc(dispelProbe.npcId)){out.dispelBattle={error:'dispel source NPC failed prerequisites',npcId:dispelProbe.npcId};return out;}
+                  const b7=q.debugBattle();if(!b7){out.dispelBattle={error:'dispel native P2 battle did not start'};return out;}
+                  b7.next=Date.now()+999999;
+                  const actor7=b7.e.find(unit=>unit.hp>0&&(unit.skill==='Khu Đuổi'||unit.nlCDescriptor?.tag==='Khu Đuổi'));
+                  if(!actor7){out.dispelBattle={error:'dispel source unit missing',npcId:dispelProbe.npcId};q.closeBattle('city');return out;}
+                  const dispelApp=actor7.nlCDescriptor?.sourceApplications?.find(app=>app.sourceId==='47');
+                  for(const unit of b7.p.filter(unit=>unit.hp>0))c.applyMobileSourceStatus(unit,{sourceId:'smoke-beneficial',sourceName:'Smoke beneficial',kind:'mobile-source-attack-up',turns:2,values:{outgoingDamageMultiplier:1.2},formulaClassification:'SMOKE_SETUP'});
+                  const buffsBefore=b7.p.filter(unit=>unit.effects.some(effect=>effect.kind==='mobile-source-attack-up')).length;
+                  actor7.morale=100;c.perform(actor7);const dispelEvent=b7.events.at(-1);
+                  out.dispelBattle={npcId:dispelProbe.npcId,application:dispelApp&&{scope:dispelApp.scope,mechanic:dispelApp.mechanic,formulaClassification:dispelApp.formulaClassification},
+                    buffsBefore,buffsAfter:b7.p.filter(unit=>unit.effects.some(effect=>effect.kind==='mobile-source-attack-up')).length,
+                    replayBuffsAfter:(dispelEvent?.state?.p||[]).filter(unit=>unit.effects?.some(effect=>effect.kind==='mobile-source-attack-up')).length,
+                    sourceHits:dispelEvent?.hits,description:dispelEvent?.description};
+                  const pvpKinds=['mobile-source-attack-up','mobile-source-physical-attack-up','mobile-source-magic-attack-up'];
+                  for(const unit of b7.p.filter(unit=>unit.hp>0))for(const [index,kind] of pvpKinds.entries())c.applyMobileSourceStatus(unit,{sourceId:'smoke-pvp-'+index,sourceName:'Smoke PvP buff '+index,kind,turns:2,values:{},formulaClassification:'SMOKE_SETUP'});
+                  const pvpBuffCount=unit=>unit.effects.filter(effect=>pvpKinds.includes(effect.kind)).length,pvpBefore=b7.p.filter(unit=>unit.hp>0).map(unit=>({id:unit.id,count:pvpBuffCount(unit)}));
+                  b7.mode='cltq';actor7.morale=100;c.perform(actor7);const pvpDispelEvent=b7.events.at(-1);
+                  out.pvpDispelBattle={classification:'LOCAL_CLTQ_P2_MODE_SMOKE',application:dispelApp&&{scope:dispelApp.scope,mechanic:dispelApp.mechanic,pvpMax:dispelApp.pvpMax,pvpLimitClassification:dispelApp.pvpLimitClassification},
+                    before:pvpBefore,after:b7.p.filter(unit=>unit.hp>0).map(unit=>({id:unit.id,count:pvpBuffCount(unit)})),
+                    replay:(pvpDispelEvent?.state?.p||[]).map(unit=>({id:unit.id,count:(unit.effects||[]).filter(effect=>pvpKinds.includes(effect.kind)).length}))};
+                  const highestProbe=c.skillProbe('Thái Bình Yếu Thuật'),highestApp=c.mobileSourceApplications(highestProbe.skill,highestProbe.effects).find(app=>app.sourceId==='2'),
+                    lowProbe=c.skillProbe('Kiêu Tướng'),lowApp=c.mobileSourceApplications(lowProbe.skill,lowProbe.effects).find(app=>app.sourceId==='37'),
+                    selfTopProbe=c.skillProbe('Bát Trận Đồ'),selfTopApp=c.mobileSourceApplications(selfTopProbe.skill,selfTopProbe.effects).find(app=>app.sourceId==='33'),
+                    topBuffProbe=c.skillProbe('Kính Độ Chúng Sinh'),topBuffApp=c.mobileSourceApplications(topBuffProbe.skill,topBuffProbe.effects).find(app=>app.sourceId==='12');
+                  if(!highestApp||!lowApp||!selfTopApp||!topBuffApp){out.sourceTargetApplications={highestEnemy:{skill:highestProbe.skill.desc,effects:highestProbe.effects},lowestAlly:{skill:lowProbe.skill.desc,effects:lowProbe.effects},selfAndHighestAlly:{skill:selfTopProbe.skill.desc,effects:selfTopProbe.effects},highestAlly:{skill:topBuffProbe.skill.desc,effects:topBuffProbe.effects}};q.closeBattle('city');return out;}
+                  const highestEnemyTargets=c.mobileSourceApplicationTargets(actor7,{actorTeam:'e',hits:[]},highestApp,actor7.nlCDescriptor),lowestAllyTargets=c.mobileSourceApplicationTargets(actor7,{actorTeam:'e',hits:[]},lowApp,actor7.nlCDescriptor),
+                    selfTopTargets=c.mobileSourceApplicationTargets(actor7,{actorTeam:'e',hits:[]},selfTopApp,actor7.nlCDescriptor),highestAllyTargets=c.mobileSourceApplicationTargets(actor7,{actorTeam:'e',hits:[]},topBuffApp,actor7.nlCDescriptor);
+                  out.sourceTargets={highestEnemy:{actual:highestEnemyTargets.map(unit=>unit.id),expected:[...b7.p].filter(unit=>unit.hp>0).sort((a,b)=>b.hp-a.hp||a.slot-b.slot).slice(0,1).map(unit=>unit.id)},
+                    lowestAlly:{actual:lowestAllyTargets.map(unit=>unit.id),expected:[...b7.e].filter(unit=>unit.hp>0).sort((a,b)=>a.hp-b.hp||a.slot-b.slot).slice(0,1).map(unit=>unit.id)},
+                    selfAndHighestAlly:{actual:selfTopTargets.map(unit=>unit.id),expected:[actor7.id,...[...b7.e].filter(unit=>unit!==actor7&&unit.hp>0).sort((a,b)=>b.hp-a.hp||a.slot-b.slot).slice(0,1).map(unit=>unit.id)]},
+                    highestAlly:{actual:highestAllyTargets.map(unit=>unit.id),expected:[...b7.e].filter(unit=>unit.hp>0).sort((a,b)=>b.hp-a.hp||a.slot-b.slot).slice(0,1).map(unit=>unit.id)}};
+                  q.closeBattle('city');
+                  const chaosProbe=c.skillProbe('Thái Bình Yếu Thuật'),g8=q.getGame(),cleared8={};
+                  for(let i=1;i<=400;i++){const map=c.map('wiki-map-'+i);if(!map)continue;
+                    for(const npc of map.npcs||[])if(npc.id!==chaosProbe.npcId)cleared8[npc.id]=true;}
+                  g8.nlContentC={...(g8.nlContentC||{}),mobileCommanderLevel:1000,cleared:cleared8};
+                  g8.cleared=[...new Set([...(g8.cleared||[]),1])];g8.nlClassicA={...(g8.nlClassicA||{}),orders:10};
+                  const lineup8=(g8.roster||[]).filter(id=>g8.hero?.[id]).slice(0,3);
+                  for(const id of lineup8)g8.hero[id].troops=Math.max(30,g8.hero[id].troops||0);
+                  g8.slots=[...lineup8,...Array(9-lineup8.length).fill(null)];q.setGame(g8);
+                  if(!c.startNpc(chaosProbe.npcId)){out.chaosBattle={error:'chaos source NPC failed prerequisites',npcId:chaosProbe.npcId};return out;}
+                  const b8=q.debugBattle();if(!b8){out.chaosBattle={error:'chaos native P2 battle did not start'};return out;}
+                  b8.next=Date.now()+999999;
+                  const actor8=b8.e.find(unit=>unit.hp>0&&(unit.skill==='Thái Bình Yếu Thuật'||unit.nlCDescriptor?.tag==='Thái Bình Yếu Thuật'));
+                  if(!actor8){out.chaosBattle={error:'chaos source unit missing',npcId:chaosProbe.npcId};q.closeBattle('city');return out;}
+                  const chaosApp=actor8.nlCDescriptor?.sourceApplications?.find(app=>app.sourceId==='2');actor8.morale=100;c.perform(actor8);
+                  const chaosEvent=b8.events.at(-1),chaosExpected=c.mobileSourceApplicationTargets(actor8,{actorTeam:'e',hits:[]},chaosApp,actor8.nlCDescriptor),
+                    chaosActual=b8.p.filter(unit=>unit.effects.some(effect=>effect.kind==='mobile-source-control')),
+                    replayChaos=chaosEvent?.state?.p?.filter(unit=>unit.effects?.some(effect=>effect.kind==='mobile-source-control'))||[];
+                  out.chaosBattle={npcId:chaosProbe.npcId,sourceApplication:chaosApp&&{scope:chaosApp.scope,turns:chaosApp.turns,kind:chaosApp.kind},
+                    expectedTarget:chaosExpected[0]?.id,actualTargets:chaosActual.map(unit=>({id:unit.id,turns:unit.effects.find(effect=>effect.kind==='mobile-source-control')?.turns})),
+                    replayTargets:replayChaos.map(unit=>({id:unit.id,turns:unit.effects.find(effect=>effect.kind==='mobile-source-control')?.turns})),eventMode:chaosEvent?.mode};
                   q.closeBattle('city');return out;
                 }"""
             )
@@ -269,7 +334,47 @@ def main() -> None:
     shield_battle = result.get("shieldBattle") or {}
     assert shield_battle.get("statusApplied") and shield_battle.get("source", {}).get("formulaClassification") == "SOURCE_DAMAGE_CAPPED_TO_ONE", result
     assert shield_battle.get("hit", {}).get("amount") == 1 and shield_battle.get("hpAfter") == shield_battle.get("hpBefore") - 1, result
-    print("PASS P2 morale/stat, cross-team damage, self-heal, least-troop scaling, periodic status, replay and Save v5")
+    applications = result.get("extendedApplications") or {}
+    assert not applications.get("error"), result
+    def find_app(skill_name: str, source_id: str) -> dict:
+        return next((row for row in applications.get(skill_name, []) if row.get("sourceId") == source_id), {})
+    rage = find_app("Bạo Nộ Chiến Hống", "47")
+    assert rage.get("scope") == "targets" and rage.get("mechanic") == "instant-dispel-limited", result
+    assert rage.get("values", {}).get("count") == 1 and abs(rage.get("chance", 0) - 0.8) < 1e-6, result
+    assert rage.get("pvpDisabled") is True, result
+    assert find_app("Khu Đuổi", "47").get("scope") == "enemies", result
+    assert find_app("Khu Đuổi", "47").get("mechanic") == "instant-dispel-all", result
+    assert find_app("Khu Đuổi", "47").get("pvpMax") == 2, result
+    uy_duong = find_app("Uy Dương", "43")
+    phan_ke = find_app("Phản Kế", "43")
+    assert uy_duong.get("scope") == "allies" and abs(uy_duong.get("chance", 0) - 0.25) < 1e-6, result
+    assert uy_duong.get("pvpMax") == 2, result
+    assert phan_ke.get("scope") == "allies" and phan_ke.get("chance") == 1, result
+    assert phan_ke.get("pvpMax") == 2, result
+    assert find_app("Bát Trận Đồ", "33").get("scope") == "self-and-highest-ally", result
+    assert find_app("Kiêu Tướng", "37").get("scope") == "lowest-ally", result
+    assert find_app("Kính Độ Chúng Sinh", "12").get("scope") == "highest-ally", result
+    assert find_app("Kính Độ Chúng Sinh", "37").get("scope") == "lowest-ally", result
+    assert find_app("Thái Bình Yếu Thuật", "2").get("scope") == "highest-enemy", result
+    dispel_battle = result.get("dispelBattle") or {}
+    assert dispel_battle.get("application", {}).get("scope") == "enemies", result
+    assert dispel_battle.get("application", {}).get("mechanic") == "instant-dispel-all", result
+    assert dispel_battle.get("buffsBefore", 0) > 0 and dispel_battle.get("buffsAfter") == 0, result
+    assert dispel_battle.get("replayBuffsAfter") == 0, result
+    pvp_dispel = result.get("pvpDispelBattle") or {}
+    assert pvp_dispel.get("classification") == "LOCAL_CLTQ_P2_MODE_SMOKE", result
+    assert pvp_dispel.get("application", {}).get("pvpMax") == 2, result
+    assert pvp_dispel.get("before") and all(row.get("count") == 3 for row in pvp_dispel["before"]), result
+    assert pvp_dispel.get("after") and all(row.get("count") == 1 for row in pvp_dispel["after"]), result
+    assert pvp_dispel.get("replay") and all(row.get("count") == 1 for row in pvp_dispel["replay"] if row.get("id") in {x["id"] for x in pvp_dispel["after"]}), result
+    targets = result.get("sourceTargets") or {}
+    assert targets, result
+    assert targets and all(row.get("actual") == row.get("expected") and row.get("actual") for row in targets.values()), result
+    chaos = result.get("chaosBattle") or {}
+    assert chaos.get("sourceApplication", {}).get("scope") == "highest-enemy", result
+    assert chaos.get("actualTargets") == [{"id": chaos.get("expectedTarget"), "turns": 1}], result
+    assert chaos.get("replayTargets") == chaos.get("actualTargets"), result
+    print("PASS P2 morale/stat, cross-team damage, self-heal, source target scopes, PvE/PvP dispel caps, chaos control, periodic status, replay and Save v5")
     print(json.dumps(result, ensure_ascii=False))
 
 

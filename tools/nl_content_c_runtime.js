@@ -1340,6 +1340,8 @@ function mobileSourceApplications(skill,effects){
   else if(id==='16'&&/tan cong.{0,90}giam\s+\d+(?:[.,]\d+)?\s*%/.test(fold)){at=fold.search(/tan cong.{0,90}giam\s+\d+(?:[.,]\d+)?\s*%/);context=fold.slice(Math.max(0,at-45),at+110);}
   else if(id==='12'&&/tang.{0,60}(?:tan cong|cong)/.test(fold)){at=fold.search(/tang.{0,60}(?:tan cong|cong)/);context=fold.slice(Math.max(0,at-45),at+100);}
   else if(id==='108'&&/(?:ho thuan|de khang)/.test(fold)){at=fold.search(/(?:ho thuan|de khang)/);context=fold.slice(Math.max(0,at-130),at+100);}
+  else if(['43','47'].includes(id)&&/(?:giai tru|xoa bo).{0,120}hieu qua (?:bat loi|co loi)/.test(fold)){at=fold.search(/(?:giai tru|xoa bo)/);context=fold.slice(Math.max(0,at-110),at+180);}
+  else if(id==='12'&&/tat ca tan cong cua (?:don vi )?linh nhieu nhat phe ta tang/.test(fold)){at=fold.search(/tat ca tan cong cua (?:don vi )?linh nhieu nhat phe ta tang/);context=fold.slice(Math.max(0,at-25),at+160);}
   if(at<0)continue;
   let scope=null;
   if(/(?:ban than|tu than)\s+nhan(?:\s+hieu qua)?(?:\s+\[[^\]]+\]\s*,?)*\s*$/.test(context))scope='self';
@@ -1348,7 +1350,11 @@ function mobileSourceApplications(skill,effects){
   else if(['9','10','11','13','14','15'].includes(id)&&/ban than|tu than/.test(context))scope='self';
   else if(['9','10','11','13','14','15'].includes(id)&&/toan phe dich|\bdich\b/.test(context))scope='enemies';
   else if(['9','10','11','13','14','15'].includes(id)&&/muc tieu|doi phuong/.test(context))scope='targets';
-  else if(id==='58'&&/(?:dong doi|tuong phe ta).{0,80}(?:linh it nhat|it linh nhat|linh thap nhat)/.test(fold))scope='lowest-ally';
+  else if(id==='2'&&/(?:don vi\d*|tuong|ke)\s+dich.{0,90}linh nhieu nhat/.test(fold))scope='highest-enemy';
+  else if(id==='12'&&/linh nhieu nhat phe ta/.test(fold))scope='highest-ally';
+  else if(id==='33'&&/ban than.{0,80}dong doi linh nhieu nhat(?: phe ta)?/.test(fold))scope='self-and-highest-ally';
+  else if(['37','58'].includes(id)&&/(?:don vi|dong doi|tuong) linh it nhat phe ta/.test(fold))scope='lowest-ally';
+  else if(['12','37'].includes(id)&&/(?:don vi|dong doi|tuong) linh nhieu nhat phe ta/.test(fold))scope='highest-ally';
   else if(id==='123'&&/tuong linh it nhat phe ta/.test(context))scope='lowest-ally';
   else if(id==='152'&&/(?:tuong linh it nhat phe ta|dong doi linh it nhat phe ta)/.test(context))scope='lowest-ally';
   else if(id==='152'&&/(?:ban than|tu than).{0,65}(?:nhan|duoc)\s+\d+\s+tang/.test(context))scope='self';
@@ -1360,6 +1366,11 @@ function mobileSourceApplications(skill,effects){
   else if(id==='54'&&/\d+ ke dich ngau nhien/.test(context))scope='random-enemies';
   else if(id==='54'&&/toan phe dich/.test(context))scope='enemies';
   else if(id==='54'&&/(?:muc tieu|doi phuong)\s+(?:bi|nhan)\s*$/.test(context))scope='targets';
+  else if(id==='43'&&/toan phe ta/.test(fold)&&/(?:giai tru|xoa bo).{0,120}hieu qua bat loi/.test(fold))scope='allies';
+  else if(id==='43'&&/(?:muc tieu|doi phuong)/.test(fold)&&/(?:giai tru|xoa bo).{0,120}hieu qua bat loi/.test(fold))scope='targets';
+  else if(id==='47'&&/muc tieu/.test(fold)&&/(?:giai tru|xoa bo).{0,120}hieu qua co loi/.test(fold))scope='targets';
+  else if(id==='47'&&/toan phe dich/.test(fold)&&/(?:giai tru|xoa bo).{0,120}hieu qua co loi/.test(fold))scope='enemies';
+  else if(id==='77'&&/(?:ke dich|don vi dich|muc tieu|doi phuong)/.test(context)&&/(?:bi|nhan)\s*$/.test(context))scope='targets';
   else if(id==='21'&&/toan phe dich|\bdich\b/.test(context))scope='enemies';
   else if(id==='21'&&/muc tieu|doi phuong/.test(context))scope='targets';
   else if(id==='18'&&/vat phong\s+toan phe dich/.test(context))scope='enemies';
@@ -1379,9 +1390,10 @@ function mobileSourceApplications(skill,effects){
   const instant=['instant-cleanse','instant-dispel'].includes(rule.mechanic);
   if(!duration&&!instant)continue;
   const chanceText=detailFold.match(/(?:ti le|xac suat)\s*(\d+(?:[.,]\d+)?)\s*%/);
-  const contextualChance=context.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:khien|co hoi|ti le)/);
+  const contextualChance=context.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:khien|co hoi|ti le)/),directActionChance=['43','47'].includes(id)?fold.slice(Math.max(0,at-30),at).match(/(\d+(?:[.,]\d+)?)\s*%\s*$/):null;
   const chance=chanceText?Number(chanceText[1].replace(',','.'))/100:
-      contextualChance?Number(contextualChance[1].replace(',','.'))/100:1;
+      contextualChance?Number(contextualChance[1].replace(',','.'))/100:
+      directActionChance?Number(directActionChance[1].replace(',','.'))/100:1;
   const magnitude=detailFold.match(/(\d+(?:[.,]\d+)?)\s*%/);
   const percent=magnitude?Number(magnitude[1].replace(',','.'))/100:null;
   const perHit=/moi lan\s+(?:gay\s+)?sat thuong/.test(fold);
@@ -1389,6 +1401,23 @@ function mobileSourceApplications(skill,effects){
     kind:rule.kind,mechanic:rule.mechanic,scope,turns:instant?0:Number(duration[1]),chance,values:{},
     trigger:perHit?'EACH_HIT_TO_TARGET':'ONCE_PER_TARGET',
     triggerClassification:perHit?'SOURCE_EXACT_TEXT':'SIMULATED_DEFAULT_ACTION_TRIGGER'};
+  if(id==='47'){
+    const pveText=fold.replace(/\([^)]*khi chien dau voi nguoi choi[^)]*\)/g,' '),limited=pveText.match(/(?:giai tru|xoa bo)\s+(?:toi da\s+)?(\d+)\s+hieu qua co loi/);
+    const pvpClause=(fold.match(/\([^)]*chien dau voi nguoi choi[^)]*\)/)||[])[0]||'',pvpLimit=pvpClause.match(/(?:giai tru|xoa bo)\s+toi da\s+(\d+)\s+hieu qua/);
+    if(pvpLimit){app.pvpMax=Number(pvpLimit[1]);app.pvpLimitClassification='SOURCE_EXACT_PVP_DISPEL_CAP_PER_TARGET';}
+    if(/khong co hieu qua giai tru/.test(pvpClause)){app.pvpDisabled=true;app.pvpLimitClassification='SOURCE_EXACT_NO_PVP_DISPEL_EFFECT';}
+    if(limited){app.mechanic='instant-dispel-limited';app.values.count=Number(limited[1]);app.formulaClassification='SOURCE_EXACT_BENEFICIAL_DISPEL_COUNT';}
+    else if(/(?:giai tru|xoa bo).{0,100}(?:tat ca|toan bo) hieu qua co loi/.test(pveText)||/hieu qua co loi toan phe dich/.test(pveText)){
+      app.mechanic='instant-dispel-all';app.formulaClassification='SOURCE_EXACT_REMOVE_ALL_BENEFICIAL_EFFECTS';
+    }else if(/toan phe dich/.test(pveText)&&/(?:giai tru|xoa bo).{0,100}hieu qua co loi/.test(pveText)){
+      app.mechanic='instant-dispel-all';app.formulaClassification='SOURCE_EXACT_REMOVE_ALL_BENEFICIAL_EFFECTS';
+    }else app.formulaClassification='SOURCE_EXACT_REMOVE_ONE_BENEFICIAL_EFFECT';
+  }
+  if(id==='43'){
+    app.formulaClassification='SOURCE_EXACT_CLEANSE_HARMFUL_EFFECTS';
+    const pvpClause=(fold.match(/\([^)]*chien dau voi nguoi choi[^)]*\)/)||[])[0]||'',pvpLimit=pvpClause.match(/(?:giai tru|xoa bo)\s+toi da\s+(\d+)\s+hieu qua/);
+    if(pvpLimit){app.pvpMax=Number(pvpLimit[1]);app.pvpLimitClassification='SOURCE_EXACT_PVP_CLEANSE_CAP_PER_TARGET';}
+  }
   if(id==='54'&&scope==='random-enemies')app.targetCount=Number(context.match(/(\d+)\s+ke dich ngau nhien/)?.[1])||1;
   if(id==='54'&&scope==='highest-troops-and-random')app.additionalRandomTargets=1;
   const afterMarker=fold.slice(at+marker.length,at+marker.length+180);
@@ -2320,8 +2349,20 @@ function mobileSourceApplicationTargets(actor,event,app,descriptor){
  const same=event.actorTeam==='e'?battle.e:battle.p,opposite=event.actorTeam==='e'?battle.p:battle.e;
  if(app.scope==='self')return [actor];
  if(app.scope==='allies')return same.filter(unit=>unit.hp>0);
+ if(app.scope==='highest-ally'){
+   const living=same.filter(unit=>unit.hp>0).sort((a,b)=>b.hp-a.hp||a.slot-b.slot);
+   return living.length?[living[0]]:[];
+ }
+ if(app.scope==='self-and-highest-ally'){
+   const living=same.filter(unit=>unit!==actor&&unit.hp>0).sort((a,b)=>b.hp-a.hp||a.slot-b.slot);
+   return [actor,...(living.length?[living[0]]:[])];
+ }
  if(app.scope==='lowest-ally'){
-   const living=same.filter(unit=>unit.hp>0).sort((a,b)=>a.hp/Math.max(1,a.maxHp)-b.hp/Math.max(1,b.maxHp));
+   const living=same.filter(unit=>unit.hp>0).sort((a,b)=>a.hp-b.hp||a.slot-b.slot);
+   return living.length?[living[0]]:[];
+ }
+ if(app.scope==='highest-enemy'){
+   const living=opposite.filter(unit=>unit.hp>0).sort((a,b)=>b.hp-a.hp||a.slot-b.slot);
    return living.length?[living[0]]:[];
  }
  if(app.scope==='least-enemy'){
@@ -2357,13 +2398,16 @@ function applyMobileSourceApplications(actor,event,descriptor){
  if(!battle||(!battle.nlContentC&&!descriptor?.nlMobileHeroSkill)||event?.actor!==actor?.name||event.mode==='stunned'||!descriptor?.sourceApplications?.length)return;
  const applied=[],checks=[];
  for(const app of descriptor.sourceApplications){
+  if(battle.mode==='cltq'&&app.pvpDisabled)continue;
   for(const target of new Set(mobileSourceApplicationTargets(actor,event,app,descriptor))){
    if(app.condition==='TARGET_SURVIVES'&&target.hp<=0)continue;
    const attempts=app.trigger==='EACH_HIT_TO_TARGET'?mobileSourceHitAttempts(event,target):1;
    for(let hitIndex=0;hitIndex<attempts;hitIndex++){
     const roll=app.chance<1?p2Random():null,passed=roll===null||roll<app.chance;
-    const accepted=passed&&(app.mechanic==='instant-cleanse'?mobileBookCleanse(target,Infinity)>0:
+    const pvpCap=battle.mode==='cltq'&&Number.isSafeInteger(app.pvpMax)?app.pvpMax:null;
+    const accepted=passed&&(app.mechanic==='instant-cleanse'?mobileBookCleanse(target,pvpCap??Infinity)>0:
       app.mechanic==='instant-dispel'?mobileBookDispel(target,1)>0:
+      app.mechanic==='instant-dispel-all'?mobileBookDispel(target,pvpCap??Infinity)>0:
       app.mechanic==='instant-cleanse-limited'?mobileBookCleanse(target,app.values.count)>0:
       app.mechanic==='instant-dispel-limited'?mobileBookDispel(target,app.values.count)>0:applyMobileSourceStatus(target,app));
     if(app.trigger==='EACH_HIT_TO_TARGET')checks.push({targetId:target.id,sourceEffectId:app.sourceId,trigger:app.trigger,
