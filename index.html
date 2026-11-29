@@ -41572,7 +41572,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
         ['MOBILE_DROP','SOURCE_CURRENCY'].includes(row.acquisitionRule?.kind)&&
         row.category==='material'&&row.effectRule==null;
       const mobileExchange=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='material'&&(row.acquisitionRule?.kind==='MATERIAL_EXCHANGE'||row.acquisitionRule?.kind==='SHOP'&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK')&&(row.effectRule==null||row.effectRule.kind==='CRAFT_REAGENT');
-      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK'].includes(row.effectRule?.kind)&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
+      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','DIVORCE_BEAUTY'].includes(row.effectRule?.kind)&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
       requireOk(['VERIFIED','SIMULATED','SOURCE_EXACT'].includes(row.provenance?.classification),'BAD_PROVENANCE');
       if(row.integration==='REFERENCE_ONLY'){
         requireOk(row.effectRule==null,'REFERENCE_EFFECT_FORBIDDEN');
@@ -41580,7 +41580,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
         requireOk(row.provenance.classification==='SIMULATED'||mobileSourceMaterial||mobileSourceBundle||mobileExchange,'ACTIVE_NOT_PROJECT_ORIGINAL');
         requireOk(row.category==='consumable'||row.category==='material','BAD_PLAYABLE_KIND');
         if(row.category==='consumable')requireOk(row.effectRule&&
-          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','TRAIN_HERO_XP'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
+          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','TRAIN_HERO_XP','DIVORCE_BEAUTY'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
         else if(!mobileSourceMaterial&&!mobileExchange)requireOk(row.effectRule?.kind==='CRAFT_REAGENT'||
           row.effectRule?.kind==='REFINEMENT_REAGENT','BAD_MATERIAL_RULE');
       }
@@ -41594,6 +41594,13 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
           Array.isArray(rule.taskOptions)&&rule.taskOptions.length>0,'INVALID_WEEKLY_TASK_TOKEN');
         requireOk(new Set(rule.taskOptions).size===rule.taskOptions.length&&
           rule.taskOptions.every(id=>WEEKLY_TASK_BY_ID.has(id)),'INVALID_WEEKLY_TASK_OPTIONS');
+      }
+      if(row.integration==='PLAYABLE'&&rule?.kind==='DIVORCE_BEAUTY'){
+        requireOk(row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.sourceId==='res_101'&&
+          row.category==='consumable'&&row.provenance?.classification==='SOURCE_EXACT'&&
+          row.sourceDesc?.includes('hoàn trả 100% quà')&&
+          rule.classification==='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET',
+          'INVALID_DIVORCE_BEAUTY_TOKEN');
       }
       if(row.integration==='PLAYABLE'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE'].includes(rule?.kind)){
         requireOk(Array.isArray(rule.outputs)&&rule.outputs.length>0&&rule.outputs.length<=64,'INVALID_SOURCE_BUNDLE');
@@ -41739,7 +41746,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
       return execute(state,'BUY_SOURCE_BUNDLE',id,null,receipt,(next,m)=>{
         const row=get(id),q=row.acquisitionRule;
         const rule=row.effectRule;
-        requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
+        requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','DIVORCE_BEAUTY'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
         if(rule.kind==='SOURCE_EVENT_COLLECTION'){
           requireOk(!next.nlContentC?.sourceEventCollections?.[rule.collectionId],'COLLECTION_ALREADY_CLAIMED');
@@ -41795,6 +41802,83 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
         const have=own(wallet,beautyId)?wallet[beautyId]:0,added=gift.effect*qty;
         requireOk(safe(have)&&safe(added)&&safe(have+added),'BEAUTY_EXP_OVERFLOW');
         debitStack(m,id,qty);wallet[beautyId]=have+added;return {beautyId,qty,added};
+      });
+    }
+    function giveBeautyGiftForSilver(state,id,receipt,beautyId,qty,score,silverPerExp){
+      return execute(state,'GIFT_BEAUTY_SIMULATED_SILVER',id,[beautyId,qty,score,silverPerExp],receipt,(next)=>{
+        const row=get(id),gift=row.sourceGift;
+        requireOk(gift&&safe(gift.effect)&&gift.effect>0&&safe(gift.needScore)&&goodId(beautyId)&&
+          safe(qty)&&qty>0&&qty<=1000&&safe(score)&&safe(silverPerExp)&&silverPerExp>0,'BAD_BEAUTY_GIFT');
+        requireOk(score>=gift.needScore,'BEAUTY_SCORE_REQUIRED');
+        requireOk(next.nlCity?.levels?.nl_city_manor>=1,'MANOR_REQUIRED');
+        const wallet=next.nlContentC?.mobileBeautyExp;
+        requireOk(wallet&&typeof wallet==='object'&&!Array.isArray(wallet),'BEAUTY_STATE_REQUIRED');
+        const have=own(wallet,beautyId)?wallet[beautyId]:0,added=gift.effect*qty,cost=added*silverPerExp;
+        requireOk(safe(have)&&safe(added)&&safe(have+added)&&safe(cost)&&safe(next.silver)&&next.silver>=cost,'INSUFFICIENT_RESOURCES');
+        next.silver-=cost;wallet[beautyId]=have+added;return {beautyId,qty,added,silver:cost,classification:'SIMULATED_SILVER_GIFT'};
+      });
+    }
+    function quoteBeautyDivorce(state,id,heroId,beautyId,levelExpSpent,pendantRefund){
+      try{
+        const row=get(id),c=state?.nlContentC,m=state?.nlItemsV1;
+        requireOk(row.sourceId==='res_101'&&row.effectRule?.kind==='DIVORCE_BEAUTY'&&
+          row.effectRule.classification==='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET','INVALID_DIVORCE_BEAUTY_TOKEN');
+        requireOk(goodId(heroId)&&state.roster?.includes(heroId)&&state.hero?.[heroId]&&goodId(beautyId)&&
+          c?.mobileBeautyAssigned?.[heroId]===beautyId,'BEAUTY_NOT_ASSIGNED');
+        requireOk(state.nlCity?.levels?.nl_city_manor>=1,'MANOR_REQUIRED');
+        requireOk(safe(levelExpSpent)&&safe(pendantRefund),'BEAUTY_REFUND_QUOTE_INVALID');
+        requireOk(c.mobileBeautyLevels&&c.mobileBeautyExp&&m?.receipts&&m.stacks,'BEAUTY_STATE_REQUIRED');
+        const refunded=c.mobileBeautyGiftRefundedReceipts?.[beautyId]||{},receiptIds=[],items=Object.create(null);
+        let recordedExp=0,silverRefund=0;
+        for(const [receipt,fingerprint] of Object.entries(m.receipts)){
+          if(refunded[receipt])continue;
+          let entry;try{entry=JSON.parse(fingerprint)}catch{continue}
+          if(!Array.isArray(entry)||entry.length!==3||!Array.isArray(entry[2]))continue;
+          const [action,giftId,args]=entry;if(!['GIFT_BEAUTY','GIFT_BEAUTY_SIMULATED_SILVER'].includes(action)||args[0]!==beautyId)continue;
+          const gift=get(giftId),qty=args[1];
+          requireOk(gift.sourceGift&&safe(gift.sourceGift.effect)&&gift.sourceGift.effect>0&&safe(qty)&&qty>0&&qty<=1000,'BEAUTY_GIFT_RECEIPT_INVALID');
+          const exp=gift.sourceGift.effect*qty;requireOk(safe(exp)&&safe(recordedExp+exp),'BEAUTY_GIFT_RECEIPT_INVALID');recordedExp+=exp;
+          if(action==='GIFT_BEAUTY'){
+            requireOk(gift.category==='material'&&safe((items[giftId]||0)+qty),'BEAUTY_GIFT_RECEIPT_INVALID');items[giftId]=(items[giftId]||0)+qty;
+          }else{
+            const silverPerExp=args[3];requireOk(safe(silverPerExp)&&silverPerExp>0,'BEAUTY_GIFT_RECEIPT_INVALID');
+            const cost=exp*silverPerExp;requireOk(safe(cost)&&safe(silverRefund+cost),'BEAUTY_GIFT_RECEIPT_INVALID');silverRefund+=cost;
+          }
+          receiptIds.push(receipt);
+        }
+        const untrackedExp=(c.mobileBeautyExp[beautyId]||0)+levelExpSpent-recordedExp;
+        requireOk(safe(c.mobileBeautyExp[beautyId]||0)&&Number.isSafeInteger(untrackedExp)&&untrackedExp>=0,'BEAUTY_HISTORY_UNVERIFIABLE');
+        let legacyExp=0;
+        if(untrackedExp){
+          const defaultGift=get('mobile-vng-item-fam_9');
+          requireOk(defaultGift.sourceGift&&safe(defaultGift.sourceGift.effect)&&defaultGift.sourceGift.effect>0&&
+            untrackedExp%defaultGift.sourceGift.effect===0,'BEAUTY_HISTORY_UNVERIFIABLE');
+          legacyExp=untrackedExp;
+          const legacySilver=legacyExp*2;
+          requireOk(safe(legacySilver)&&safe(silverRefund+legacySilver),'BEAUTY_REFUND_OVERFLOW');
+          silverRefund+=legacySilver;
+        }
+        return {ok:true,heroId,beautyId,items:Object.entries(items).map(([itemId,quantity])=>({itemId,quantity})),silverRefund,
+          pendantRefund,levelExpSpent,legacyExp,receiptIds,classification:'SOURCE_EXACT_GIFT_RECEIPTS_WITH_SIMULATED_RESET',
+          legacySilverClassification:legacyExp?'SIMULATED_LEGACY_SILVER_GIFT_REFUND':null};
+      }catch(error){return {ok:false,code:error.code||'BEAUTY_DIVORCE_UNAVAILABLE'};}
+    }
+    function divorceBeauty(state,id,receipt,heroId,beautyId,levelExpSpent,pendantRefund){
+      return execute(state,'DIVORCE_BEAUTY',id,[heroId,beautyId,levelExpSpent,pendantRefund],receipt,(next,m)=>{
+        const quote=quoteBeautyDivorce(next,id,heroId,beautyId,levelExpSpent,pendantRefund);
+        requireOk(quote.ok,quote.code||'BEAUTY_DIVORCE_UNAVAILABLE');
+        const c=next.nlContentC;
+        debitStack(m,id,1);
+        for(const item of quote.items)addStack(m,item.itemId,item.quantity);
+        if(quote.silverRefund)addResource(next,'silver',quote.silverRefund);
+        requireOk(safe(c.mobileBeautyPendants||0)&&safe((c.mobileBeautyPendants||0)+quote.pendantRefund),'BEAUTY_REFUND_OVERFLOW');
+        c.mobileBeautyPendants=(c.mobileBeautyPendants||0)+quote.pendantRefund;
+        c.mobileBeautyGiftRefundedReceipts=c.mobileBeautyGiftRefundedReceipts||{};
+        const prior=c.mobileBeautyGiftRefundedReceipts[beautyId]||{};
+        for(const giftReceipt of quote.receiptIds)prior[giftReceipt]=true;
+        c.mobileBeautyGiftRefundedReceipts[beautyId]=prior;
+        delete c.mobileBeautyAssigned[heroId];delete c.mobileBeautyLevels[beautyId];delete c.mobileBeautyExp[beautyId];
+        return {...quote,detailClassification:'SIMULATED_DINH_PHU_RELATIONSHIP_RESET'};
       });
     }
     function resetMobileQuality(state,id,receipt,heroId,sourceId,from,to){
@@ -42139,7 +42223,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
         effect:row.integration==='PLAYABLE'?copy(row.effectRule):null,
         provenance:row.provenance.classification};
     }
-    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,grantCampaignDropWallets,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
+    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,giveBeautyGiftForSilver,quoteBeautyDivorce,divorceBeauty,grantCampaignDropWallets,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
   }
   return {createModule,validatePack};
 });
@@ -42179,7 +42263,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
    const stacks=state?.nlItemsV1?.stacks||{};
    const mode=['wiki','shop'].includes(options.mode)?options.mode:'bag';
    const rows=pack.items.filter(row=>mode==='wiki'?row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI':
-     row.integration==='PLAYABLE'&&(mode==='shop'?(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','COMPLETE_WEEKLY_TASK'].includes(row.effectRule?.kind)&&row.acquisitionRule?.kind==='SHOP'&&(!row.effectRule.levelGift||row.effectRule.levelGift===1&&!state.nlContentC?.levelGiftClaims?.['1']&&!(stacks[row.id]>0))||row.effectRule?.kind==='SOURCE_EVENT_COLLECTION'&&row.acquisitionRule?.kind==='SHOP'&&!state.nlContentC?.sourceEventCollections?.[row.effectRule.collectionId]&&!(stacks[row.id]>0)||row.category==='material'&&row.acquisitionRule?.kind==='SHOP'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'):(stacks[row.id]||0)>0));
+     row.integration==='PLAYABLE'&&(mode==='shop'?(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','COMPLETE_WEEKLY_TASK','DIVORCE_BEAUTY'].includes(row.effectRule?.kind)&&row.acquisitionRule?.kind==='SHOP'&&(!row.effectRule.levelGift||row.effectRule.levelGift===1&&!state.nlContentC?.levelGiftClaims?.['1']&&!(stacks[row.id]>0))||row.effectRule?.kind==='SOURCE_EVENT_COLLECTION'&&row.acquisitionRule?.kind==='SHOP'&&!state.nlContentC?.sourceEventCollections?.[row.effectRule.collectionId]&&!(stacks[row.id]>0)||row.category==='material'&&row.acquisitionRule?.kind==='SHOP'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'):(stacks[row.id]||0)>0));
    const filtered=rows.filter(row=>(category==='all'||row.sourceCategory===category)&&
      (!search||[row.name,row.sourceId,row.sourceDesc,row.sourceReference?.typeName].some(value=>String(value||'').toLocaleLowerCase('vi-VN').includes(search))));
    const pages=Math.max(1,Math.ceil(filtered.length/perPage)),current=Math.min(page,pages-1);
@@ -42202,7 +42286,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
      const gemBlocked=!!(gemReward&&gemLevel>=gemReward.qty);
      const gemSlotName=gemReward?({bao:'Bạo',ne:'Né',phan:'Phản'}[gemReward.gem]||''):'';
      const weeklyTasks=rule.kind==='COMPLETE_WEEKLY_TASK'&&typeof engine.weeklyTasks==='function'?engine.weeklyTasks(state):[];
-     const action=mode==='shop'?'<button data-nli-item-action="'+(row.category==='material'?'buy-source-material':'buy-source-bundle')+'" data-nli-item-id="'+esc(row.id)+'" '+((sourceLocked||(state.silver||0)<row.acquisitionRule.shopCost.silver||gemBlocked)?'disabled':'')+'>'+(gemBlocked?'Đã đạt cấp ngọc':'Mua · '+esc(row.acquisitionRule.shopCost.silver)+' Bạc'+(sourceLocked?' · Chỉ huy '+sourceGate:''))+'</button>':mode==='wiki'||row.integration!=='PLAYABLE'||(sourceMaterial&&!['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','CRAFT_REAGENT'].includes(rule.kind))?'':rule.kind==='SOURCE_CHOICE_EXCHANGE'?
+     const action=mode==='shop'?'<button data-nli-item-action="'+(row.category==='material'?'buy-source-material':'buy-source-bundle')+'" data-nli-item-id="'+esc(row.id)+'" '+((sourceLocked||(state.silver||0)<row.acquisitionRule.shopCost.silver||gemBlocked)?'disabled':'')+'>'+(gemBlocked?'Đã đạt cấp ngọc':'Mua · '+esc(row.acquisitionRule.shopCost.silver)+' Bạc'+(sourceLocked?' · Chỉ huy '+sourceGate:''))+'</button>':mode==='wiki'||row.integration!=='PLAYABLE'||rule.kind==='DIVORCE_BEAUTY'||(sourceMaterial&&!['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','CRAFT_REAGENT'].includes(rule.kind))?'':rule.kind==='SOURCE_CHOICE_EXCHANGE'?
        (rule.outputs||[]).map((output,index)=>'<button data-nli-item-action="exchange-source-choice" data-nli-item-id="'+esc(row.id)+'" data-nli-item-index="'+index+'">'+(rule.sourceChoiceKind==='MATERIAL_SELECTION'?'Chọn nhận: ':'Đổi: ')+esc(output.name)+' ×'+esc(output.qty)+'</button>').join(''):rule.kind==='COMPLETE_WEEKLY_TASK'?
        (rule.taskOptions||[]).map((taskId,index)=>{const task=weeklyTasks.find(x=>x.id===taskId),blocked=!task||task.complete||task.claimed;return '<button data-nli-item-action="complete-weekly-task" data-nli-item-id="'+esc(row.id)+'" data-nli-item-index="'+index+'" '+(blocked?'disabled':'')+'>Hoàn tất: '+esc(task?.name||taskId)+' '+esc(task?.progress||0)+'/'+esc(task?.target||0)+'</button>'}).join(''):rule.kind==='CRAFT_REAGENT'?
        '<button data-nli-item-action="process" data-nli-item-id="'+esc(row.id)+'" '+(!canProcess?'disabled':'')+'>Gia công ×'+needs+'</button>':
@@ -42213,6 +42297,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
      const eventParts=rule.kind==='SOURCE_EVENT_COLLECTION'?(rule.members||[]).map(id=>{const member=pack.items.find(x=>x.id===id);return {name:member?.name||id,owned:stacks[id]||0}}):[];
      const eventClaimed=!!state.nlContentC?.sourceEventCollections?.[rule.collectionId]?.claimed;
      const effect=mode==='wiki'?(wikiText?esc(wikiText):'Wiki không ghi mô tả')+' · '+(row.sourceFallback?'Có lối dùng dự phòng SIMULATED':row.integration==='PLAYABLE'?'Đã nối route: '+esc(rule.kind||'xem tham chiếu'):'Chưa có thao tác gameplay nối nguồn'):
+       rule.kind==='DIVORCE_BEAUTY'?'Dùng tại Dinh Phủ cho Tri Kỷ đang gán · giá mua SIMULATED; hoàn quà có giao dịch ghi nhận; hoàn Long Phượng Bội và đặt lại cấp là phần mô phỏng.':
        rule.kind==='COMPLETE_WEEKLY_TASK'?'Hoàn tất nhanh 1 nhiệm vụ Chinh Chiến tuần. Nhiệm vụ, phần thưởng và giá mua SIMULATED.':
        rule.kind==='SOURCE_EVENT_COLLECTION'?'Bộ '+esc(rule.collectionName)+' · '+eventParts.filter(x=>x.owned>0).length+'/'+eventParts.length+' loại vật phẩm · '+eventParts.map(x=>esc(x.name)+' '+x.owned+'/'+1).join(' · ')+' · Quy đổi '+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · ')+' · '+(eventClaimed?'Đã nhận':'Phần thưởng và giá mua SIMULATED'):
        rule.kind==='SOURCE_CHOICE_EXCHANGE'?(rule.sourceChoiceKind==='MATERIAL_SELECTION'?'Wiki liệt kê các loại đá chính xác; mỗi lần chọn nhận 1 viên và giá mua SIMULATED: ':rule.optionBasis==='SOURCE_EXACT_CATEGORIES'?'Wiki nêu loại tài nguyên có thể đổi; lượng nhận SIMULATED: ':'Danh sách đầu ra và lượng nhận của hoạt động này đều SIMULATED: ')+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · '):
@@ -42536,6 +42621,8 @@ function nlTypedWikiFallback(row,source,tier){
  // Missing quantities and lottery probabilities are explicitly simulated, never source claims.
  const id=String(row.id),keys={'1233':'res_125'};
  const all=Array.isArray(source?.items)?source.items:[];
+ if(id==='res_101'&&group==='Tài Nguyên'&&/Dùng ở Dinh Phủ có thể khiến Đường Ai Nấy Đi hoàn trả 100% quà/u.test(String(row.desc||'')))
+  return {route:'divorce-beauty',effect:'SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'};
  const collection=NL_MOBILE_EVENT_COLLECTIONS.collections.find(c=>c.members.some(x=>String(x.sourceId)===id));
  if(collection){
   return {route:'source-event-collection-'+collection.id,eventCollection:{
@@ -42824,6 +42911,12 @@ function nlExposeMobileWikiCatalogue(source){
     fieldProvenance:{...common.fieldProvenance,effectRule:'SIMULATED_WEEKLY_TASK_SKIP',acquisitionRule:'SIMULATED_WEEKLY_TASK_MERCHANT'},
     effectRule:{kind:'COMPLETE_WEEKLY_TASK',taskOptions:typed.taskOptions,classification:'SIMULATED_WEEKLY_TASK_SKIP'}};
   }
+  if(typed?.route==='divorce-beauty')return {...common,category:'consumable',sourceTypedRoute:typed.route,
+   acquisitionRule:{...common.acquisitionRule,minCommander:10},
+   sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+    reason:'Wiki xác nhận Đơn Ly Dị tại Dinh Phủ hoàn lại quà; giá mua, hoàn EXP/Long Phượng Bội và đặt lại Tri Kỷ là phần mô phỏng.'},
+   fieldProvenance:{...common.fieldProvenance,effectRule:'SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET',acquisitionRule:'SIMULATED_MOBILE_MERCHANT'},
+   effectRule:{kind:'DIVORCE_BEAUTY',classification:'SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'}};
   if(typed?.route==='source-choice-exchange'){
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
     acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0},
@@ -42868,7 +42961,7 @@ function nlExposeMobileWikiCatalogue(source){
   if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
  }
  if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
- if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
  return {added,genericFallbacks};
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);
@@ -43242,6 +43335,8 @@ if(window.__P2_ENABLE_QA__){
       eventCollectionTokens:NL_MOBILE_EVENT_COLLECTION_ROWS.length,
       references:NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='REFERENCE_ONLY').length
     }),
+    getSourceFallbackAudit:()=>NL_MOBILE_WIKI_GENERIC_FALLBACKS.map(x=>({sourceId:String(x.sourceId),name:x.name,category:x.sourceCategory||'',description:x.sourceDesc||'',route:x.sourceTypedRoute||null,kind:x.effectRule?.kind||null})),
+    quoteBeautyDivorce:(id,heroId,beautyId,levelExpSpent,pendantRefund)=>nlItemConsumableApi.quoteBeautyDivorce(game,id,heroId,beautyId,levelExpSpent,pendantRefund),
     eventCollectionProbe:()=>{
       const collection=NL_MOBILE_EVENT_COLLECTIONS.collections[0];
       if(!collection)return {ok:false,code:'EVENT_COLLECTION_FIXTURE_MISSING'};
@@ -44535,9 +44630,8 @@ function mobileBeautyGift(id,giftId,qty){
  // Wiki provides gift EXP and score requirements, not a public earned-only price.
  const have=nat(s.mobileBeautyExp[id]),lv=mobileBeautyLevel(id),score=MOBILE_BEAUTIES.exp[String(b.tier)].exp.slice(1,lv+1).reduce((a,v)=>a+v,0)+have;
  if(score<gift.needScore)return false;
- const added=gift.effect*qty,silver=added*2;
- if(!Number.isSafeInteger(have+added)||!payment({silver}))return false;
- s.mobileBeautyExp[id]=have+added;save();render();return true;
+ const nonce=nlItemHydrate().actionNonce+1,receipt='nli:ui:'+nonce;
+ return nlItemApply(nlItemConsumableApi.giveBeautyGiftForSilver(game,'mobile-vng-item-'+giftId,receipt,id,qty,score,2),{actionNonce:nonce});
 }
 function mobileBeautyGiftOwned(id,giftId,qty){
  const b=MOBILE_BEAUTIES.beauties[id],gift=MOBILE_BEAUTIES.gifts.find(g=>g.id===giftId&&[0,1].includes(g.famousType)),s=state();
@@ -44563,6 +44657,20 @@ function mobileBeautyBonus(id){
  const selected=state().mobileBeautyAssigned[id],b=MOBILE_BEAUTIES.beauties[selected],level=mobileBeautyLevel(selected);
  if(!b||!level||!BEAUTY_STAT[b.statName])return null;
  return {id:selected,name:b.name,level,stat:BEAUTY_STAT[b.statName],raw:b.growth[level],flat:b.growth[level]*.001};
+}
+function mobileBeautyRefundQuote(id){
+ const b=MOBILE_BEAUTIES.beauties[id],level=mobileBeautyLevel(id),growth=b&&MOBILE_BEAUTIES.exp[String(b.tier)];
+ if(!b||!growth||!Array.isArray(growth.exp)||!Array.isArray(growth.material))return null;
+ const expSpent=growth.exp.slice(1,level+1).reduce((n,x)=>n+nat(x),0),pendantsSpent=growth.material.slice(1,level+1).reduce((n,x)=>n+nat(x),0);
+ return {level,expSpent,pendantsSpent,classification:'SOURCE_GROWTH_TABLE'};
+}
+function mobileBeautyDivorce(heroId,beautyId){
+ if(battle||!(game.nlCity?.levels?.nl_city_manor>=1)||!owned(heroId)||state().mobileBeautyAssigned[heroId]!==beautyId)return false;
+ const growth=mobileBeautyRefundQuote(beautyId),itemId='mobile-vng-item-res_101';
+ if(!growth||!(game.nlItemsV1?.stacks?.[itemId]>0))return false;
+ const nonce=nlItemHydrate().actionNonce+1,receipt='nli:ui:'+nonce;
+ const result=nlItemConsumableApi.divorceBeauty(game,itemId,receipt,heroId,beautyId,growth.expSpent,growth.pendantsSpent);
+ return nlItemApply(result,{actionNonce:nonce});
 }
 // Quý Tử: first two school phases. Source caps and daily allowance are retained;
  // offline season clock, probability bands, and mastery gate are explicitly simulated.
@@ -48136,13 +48244,18 @@ function mobileBeautyPanel(){
    const lv=mobileBeautyLevel(id),q=mobileBeautyQuote(id),exp=nat(s.mobileBeautyExp[id]),gift=MOBILE_BEAUTIES.gifts.find(g=>g.id==='fam_9');
    const selectedGift=MOBILE_BEAUTIES.gifts.find(g=>g.id===beautyGiftId&&[0,1].includes(g.famousType)),ownedGift=nat(game.nlItemsV1?.stacks?.['mobile-vng-item-'+beautyGiftId]),giftScore=MOBILE_BEAUTIES.exp[String(b.tier)].exp.slice(1,lv+1).reduce((a,v)=>a+v,0)+exp;
    const assigned=s.mobileBeautyAssigned[beautyHero]===id,used=Object.entries(s.mobileBeautyAssigned).some(([h,v])=>h!==beautyHero&&v===id);
+   const refundQuote=mobileBeautyRefundQuote(id),divorceToken='mobile-vng-item-res_101',divorceOwned=nat(game.nlItemsV1?.stacks?.[divorceToken]);
+   const divorcePreview=assigned&&refundQuote?nlItemConsumableApi.quoteBeautyDivorce(game,divorceToken,beautyHero,id,refundQuote.expSpent,refundQuote.pendantsSpent):null;
+   const divorceDetail=assigned?(divorcePreview?.ok?' · Hoàn '+divorcePreview.items.reduce((n,x)=>n+x.quantity,0)+' quà, '+fmt(divorcePreview.silverRefund)+' Bạc'+(divorcePreview.pendantRefund?' và '+fmt(divorcePreview.pendantRefund)+' Bội':'')+(divorcePreview.legacySilverClassification?' (phần bạc cũ mô phỏng)':''):' · Chưa thể đối soát lịch sử quà'):
+     used?' · Đã gán cho tướng khác':'';
    const giftQty=q&&gift?Math.max(1,Math.min(1000,Math.ceil(Math.max(0,q.exp-exp)/gift.effect))):0;
-   return row(b.name,'Lv '+lv+'/'+(b.growth.length-1)+' · '+b.statName+' '+fmt(b.growth[lv])+(q?' → '+fmt(q.value)+' · EXP '+fmt(exp)+'/'+fmt(q.exp)+' · Bội '+q.material:' · MAX'),
+   return row(b.name,'Lv '+lv+'/'+(b.growth.length-1)+' · '+b.statName+' '+fmt(b.growth[lv])+(q?' → '+fmt(q.value)+' · EXP '+fmt(exp)+'/'+fmt(q.exp)+' · Bội '+q.material:' · MAX')+divorceDetail,
    (q&&gift&&exp<q.exp?btn('beauty-gift',id+':'+giftQty,'Tơ lụa ×'+giftQty+' · '+fmt(giftQty*gift.effect*2)+' Bạc',!!battle||!manor):'')+
    (q&&selectedGift?btn('beauty-gift-owned',id,'Tặng 1 quà trong kho',!!battle||!manor||!ownedGift||giftScore<selectedGift.needScore):'')+
    (q?btn('beauty-level',id,'Tăng cấp',!!battle||!manor||exp<q.exp||s.mobileBeautyPendants<q.material):'')+
-   btn('beauty-assign',id,assigned?'Đang dùng':used?'Đã gán':'Gán tri kỷ',!!battle||!lv||assigned||used));
- },'beauty-page')+'<p class="tiny">Giữ bảng EXP, vật liệu, quà và tăng trưởng nguồn đến 220. Mỗi tướng chọn một tri kỷ, giá đổi và cách áp dụng chỉ số vào P2 là mô phỏng. Chưa áp dụng thiên tính, tỷ lệ phụ trợ hoặc Quý tử.</p>');
+   btn('beauty-assign',id,assigned?'Đang dùng':used?'Đã gán':'Gán tri kỷ',!!battle||!lv||assigned||used)+
+   (assigned?btn('beauty-divorce',id,'Đường Ai Nấy Đi · '+(divorceOwned?'Hoàn quà':'cần Đơn Ly Dị'),!!battle||!manor||!divorceOwned||!divorcePreview?.ok):''));
+ },'beauty-page')+'<p class="tiny">Giữ bảng EXP, vật liệu, quà và tăng trưởng nguồn đến 220. Mỗi tướng chọn một tri kỷ, giá đổi và cách áp dụng chỉ số vào P2 là mô phỏng. Khi chia tay, receipt ghi nhận quà để hoàn đúng số; bảng Wiki tính lại EXP/Bội đã dùng. Đặt lại cấp và hoàn phần Bội là mô phỏng. Chưa áp dụng thiên tính, tỷ lệ phụ trợ hoặc Quý tử.</p>');
 }
 let childName='Quý Tử',childSkillPage=0;
 function childPanel(){
@@ -48208,10 +48321,10 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-nlc-acti
  if(a==='map-page'){mapPage=Math.max(0,mapPage+delta);const list=MAPS.filter(x=>x.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));if(list[mapPage*20]){mapId=list[mapPage*20].id;npcPage=0;}render();return;}
  if(a==='mobile-elite-force'){mobileEliteForceId=id;const f=MOBILE_ELITE_FORCES.get(id);mobileEliteAppearanceId=String(f?.appearances?.[0]?.id||'');render();return;}
  if(a==='mobile-elite-force-page'){mobileEliteForcePage=Math.max(0,mobileEliteForcePage+delta);render();return;}
- if(a==='npc-page')npcPage=Math.max(0,npcPage+delta);else if(a==='hero-page')heroPage=Math.max(0,heroPage+delta);else if(a==='book-page')bookPage=Math.max(0,bookPage+delta);else if(a==='horse-page')horsePage=Math.max(0,horsePage+delta);else if(a==='etch-page')etchPage=Math.max(0,etchPage+delta);else if(a==='child-skill-page')childSkillPage=Math.max(0,childSkillPage+delta);else if(a==='beauty-page')beautyPage=Math.max(0,beautyPage+delta);else if(a==='mobile-troop-page')mobileTroopPage=Math.max(0,mobileTroopPage+delta);else if(a==='unit-page')unitPage=Math.max(0,unitPage+delta);else if(a==='seal-page')sealPage=Math.max(0,sealPage+delta);else {const fn={npc:startNpc,'npc-repeat':id=>startNpc(id,true),recruit,'mobile-troop':tid=>mobileTroopChoose(heroId,tid),'mobile-troop-trial':startTroopTrial,'mobile-trait':tid=>mobileTraitChoose(heroId,tid),'mobile-tech':id=>mobileTechUpgrade(id,mobileTechLevel(id)+1),'mobile-elite-upgrade':mobileEliteUpgrade,'mobile-elite-reset':mobileEliteReset,'mobile-elite-assign':id=>mobileEliteAssign(mobileEliteHeroId,id),'mobile-elite-unassign':mobileEliteUnassign,'mobile-elite-skill-upgrade':key=>{const [eid,pos]=key.split(':');return mobileEliteSkillUpgrade(eid,Number(pos));},'mobile-elite-buy':key=>{const [mid,qty]=key.split(':');return mobileEliteBuyMaterial(mid,Number(qty));},'beauty-pendant':()=>mobileBeautyBuyPendants(1),'beauty-gift':key=>{const [id,n]=key.split(':');return mobileBeautyGift(id,'fam_9',Number(n));},'beauty-gift-owned':id=>mobileBeautyGiftOwned(id,beautyGiftId,1),'beauty-level':mobileBeautyUpgrade,'beauty-assign':id=>mobileBeautyAssign(beautyHero,id),'book-step':bookStep,'book-up':bookUpgrade,'book-equip':id=>trainingAssign('book',trainHero,id),'horse-step':horseStep,'horse-up':horseUpgrade,'horse-equip':id=>trainingAssign('horse',trainHero,id),'training-claim':id=>trainingClaim(Number(id)),'training-buy':id=>{const [k,n]=id.split(':');return trainingBuy(k,Number(n));},'etch-buy':etchBuy,'etch-up':id=>etchChange(id,'upgrade'),'etch-mix':id=>etchChange(id,'mix'),'etch-equip':id=>etchEquip(trainHero,id),'etch-remove':id=>etchRemove(trainHero,id),'child-start':id=>childStart(id),'child-birth':()=>childBirth(childName),'child-train':id=>childTrain(Number(id)),'child-train-safe':id=>childTrain(Number(id),true),'child-reroll':()=>childReroll(),'child-second':id=>childSecond(id),'child-graduate':childGraduate,'child-promote':id=>{const ok=childPromote(id);if(ok)childSkillPage=0;return ok;},tier4:tid=>choose4(heroId,tid),tower:startTower,'upgrade-seal':id=>upgradeSeal(id,sealTo),'activate-seal':activateSeal}[a];if(fn&&!fn(id))toast('Chưa đủ điều kiện hoặc tài nguyên.');return;}render();});
+ if(a==='npc-page')npcPage=Math.max(0,npcPage+delta);else if(a==='hero-page')heroPage=Math.max(0,heroPage+delta);else if(a==='book-page')bookPage=Math.max(0,bookPage+delta);else if(a==='horse-page')horsePage=Math.max(0,horsePage+delta);else if(a==='etch-page')etchPage=Math.max(0,etchPage+delta);else if(a==='child-skill-page')childSkillPage=Math.max(0,childSkillPage+delta);else if(a==='beauty-page')beautyPage=Math.max(0,beautyPage+delta);else if(a==='mobile-troop-page')mobileTroopPage=Math.max(0,mobileTroopPage+delta);else if(a==='unit-page')unitPage=Math.max(0,unitPage+delta);else if(a==='seal-page')sealPage=Math.max(0,sealPage+delta);else {const fn={npc:startNpc,'npc-repeat':id=>startNpc(id,true),recruit,'mobile-troop':tid=>mobileTroopChoose(heroId,tid),'mobile-troop-trial':startTroopTrial,'mobile-trait':tid=>mobileTraitChoose(heroId,tid),'mobile-tech':id=>mobileTechUpgrade(id,mobileTechLevel(id)+1),'mobile-elite-upgrade':mobileEliteUpgrade,'mobile-elite-reset':mobileEliteReset,'mobile-elite-assign':id=>mobileEliteAssign(mobileEliteHeroId,id),'mobile-elite-unassign':mobileEliteUnassign,'mobile-elite-skill-upgrade':key=>{const [eid,pos]=key.split(':');return mobileEliteSkillUpgrade(eid,Number(pos));},'mobile-elite-buy':key=>{const [mid,qty]=key.split(':');return mobileEliteBuyMaterial(mid,Number(qty));},'beauty-pendant':()=>mobileBeautyBuyPendants(1),'beauty-gift':key=>{const [id,n]=key.split(':');return mobileBeautyGift(id,'fam_9',Number(n));},'beauty-gift-owned':id=>mobileBeautyGiftOwned(id,beautyGiftId,1),'beauty-level':mobileBeautyUpgrade,'beauty-assign':id=>mobileBeautyAssign(beautyHero,id),'beauty-divorce':id=>mobileBeautyDivorce(beautyHero,id),'book-step':bookStep,'book-up':bookUpgrade,'book-equip':id=>trainingAssign('book',trainHero,id),'horse-step':horseStep,'horse-up':horseUpgrade,'horse-equip':id=>trainingAssign('horse',trainHero,id),'training-claim':id=>trainingClaim(Number(id)),'training-buy':id=>{const [k,n]=id.split(':');return trainingBuy(k,Number(n));},'etch-buy':etchBuy,'etch-up':id=>etchChange(id,'upgrade'),'etch-mix':id=>etchChange(id,'mix'),'etch-equip':id=>etchEquip(trainHero,id),'etch-remove':id=>etchRemove(trainHero,id),'child-start':id=>childStart(id),'child-birth':()=>childBirth(childName),'child-train':id=>childTrain(Number(id)),'child-train-safe':id=>childTrain(Number(id),true),'child-reroll':()=>childReroll(),'child-second':id=>childSecond(id),'child-graduate':childGraduate,'child-promote':id=>{const ok=childPromote(id);if(ok)childSkillPage=0;return ok;},tier4:tid=>choose4(heroId,tid),tower:startTower,'upgrade-seal':id=>upgradeSeal(id,sealTo),'activate-seal':activateSeal}[a];if(fn&&!fn(id))toast('Chưa đủ điều kiện hoặc tài nguyên.');return;}render();});
 const style=document.createElement('style');style.textContent='.nlc-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #665e43}.nlc-row b,.nlc-row small{display:block}.nlc-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;max-width:57%}.nlc-actions button{white-space:normal!important;text-align:center}.nlc-row small,.nlc-pane p{font-size:10px}.nlc-row button,.nlc-nav button{font-size:11px;padding:5px 8px;white-space:nowrap}.nlc-nav{display:flex;align-items:center;gap:6px;margin:4px 0}.nlc-pane input,.nlc-pane select{max-width:100%;font-size:12px}.nlc-pane h3{margin:4px 0}.nlc-seal-wallet{padding:6px 8px;margin:4px 0;background:#102d28;border:1px solid #927849;border-radius:5px;font-size:11px}.nlc-seal-wallet b{color:#f0d18a}.nlc-seal-detail{margin-top:7px;padding:8px;border:1px solid #91764a;background:linear-gradient(140deg,#172c28,#17221f);border-radius:6px}.nlc-seal-detail h4{font-size:14px;margin:0 0 3px;color:#f1dcaa}.nlc-seal-detail h4 small{font-size:10px;color:#b9aa83}.nlc-seal-attr{display:grid;grid-template-columns:minmax(100px,1fr) auto;gap:2px 8px;padding:3px 0;border-bottom:1px solid #554d39;font-size:10px}.nlc-seal-attr b{color:#e7cf94}.nlc-seal-attr small{grid-column:1/-1;color:#aeb4a6;font-size:9px}.nlc-seal-attr i{font-style:normal;color:#87cdb0}.nlc-seal-calc{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:6px;padding-top:6px;border-top:1px solid #746342;font-size:10px}.nlc-seal-calc>b{flex-basis:100%;color:#edd59d}.nlc-seal-calc label{white-space:nowrap}.nlc-seal-calc input{width:48px;padding:3px;border:1px solid #806e49;border-radius:4px;background:#0b1c19;color:#fff;text-align:center}.nlc-seal-calc span{color:#e5d3a4}.nlc-seal-calc button{font-size:10px;padding:5px 7px}.nlc-tower-plan{margin:8px 0;padding:9px 11px;border:1px solid #786a47;border-radius:6px;background:linear-gradient(135deg,#29362f,#172522)}.nlc-tower-plan>b{display:block;color:#f1d797}.nlc-tower-plan>small{display:block;margin-top:3px;color:#c5b68e;font-size:10px}.nlc-tower-plan p{line-height:1.55;margin:6px 0;color:#c4cdc0}.nlc-tower-lineup{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:3px 10px;color:#e0d4b4;font-size:10px}.nlc-tower-reward{padding:7px 9px;background:#172c27;border-left:3px solid #c3a262;color:#e5d4a9;line-height:1.6}@media(max-width:560px){.nlc-tower-lineup{grid-template-columns:1fr}}';document.head.appendChild(style);
 nlMobileHeroApi=Object.freeze({quality:mobileHeroQuality,record:mobileHeroRecord,next:mobileHeroNext,materialQuote:mobileHeroMaterialQuote,buyMaterial:mobileHeroBuyMaterial,canAwaken:mobileHeroCanAwaken,awaken:mobileHeroAwaken,resetQuote:mobileHeroResetQuote,reset:mobileHeroReset,skill:mobileHeroSkill});
-if(window.__P2_ENABLE_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({counts:NL_CONTENT_C.counts,state:()=>structuredClone(state()),map:id=>MAP.get(id),npc:id=>NPC.get(id)?.n,readyNpc,startNpc,nextNpc:()=>structuredClone(nextNpc()),skillProbe,awakeningDescriptor:id=>structuredClone(awakeningDescriptor(id)),canReplayNpc,npcRepeatCount,npcDifficulty:id=>NPC.has(id)?npcDifficulty(NPC.get(id)):null,npcBaseStage,enemyScale,npcMerit:id=>NPC.has(id)?npcMerit(NPC.get(id)):null,npcReward:id=>{const r=NPC.get(id);return r?npcReward(r,true):null;},mapBonus:id=>MAP.has(id)?mapBonus(MAP.get(id)):null,startTower,towerPlan,towerRewards,navalQuote,startNaval,navalState:()=>structuredClone(navalState()),towerTarget:p2Target,recruit,choose4,upgradeSeal,activateSeal,sealReady:id=>sealReady(SEAL_BY_ID.get(sealKey(id))),sealActive:id=>sealActive(SEAL_BY_ID.get(sealKey(id))),sealActivation:id=>sealActivation(state(),id),sealActivationValue:(id,rank)=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealActivationValue(r,rank):0;},sealActivationCost,sealLevel:id=>sealLevel(state(),id),sealValue:id=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealValue(r,state()):null;},sealStatsForRuntime,sealQuote,sealMigration:legacySealStats,p2Unit,p2Hit,p2Heal,p2Morale,p2Status,p2StatusValue,p2StatusFactor,mobileSourceApplications,applyMobileSourceStatus,mobileAppendSourceDeathHits,mobileSourceApplicationTargets,mobileSourceHitAttempts,mobileApplyPoisonTransmission,mobileBookCleanse,mobileBookDispel,mobileTechLevel,mobileTechValue,mobileTechQuote,mobileTechUpgrade,mobileTechCombat,mobileTechDamage,mobileTechCount:()=>MOBILE_TECH.length,mobileBeautyLevel,mobileBeautyQuote,mobileBeautyGift,mobileBeautyGiftOwned,mobileBeautyBuyPendants,mobileBeautyUpgrade,mobileBeautyAssign,mobileBeautyBonus,mobileBeautyCount:()=>Object.keys(MOBILE_BEAUTIES.beauties).length,bookGrade,bookLevel,bookQuote,bookStepQuote,bookStep,bookUpgrade,horseTier,horseStar,horseGate,horseQuote,horseStepQuote,horseStep,horseUpgrade,trainingAssign,trainingBuy,etchCount,etchBuy,etchQuote,etchChange,etchEquip,etchRemove,trainingModifiers,trainingCombat,trainingDaily:()=>structuredClone(trainingDaily()),trainingClaim,trainingCounts:()=>[MOBILE_BOOKS.length,MOBILE_HORSES.length,MOBILE_ETCH.length],childStart,childBirth,childCards,childGrowthBonus,childTrain,childReroll,childSecond,childGraduate,childNextPhase,childPromote,childSyncRoster,childSkillDescriptor,childAllowance,childSkills,childState:()=>structuredClone(childState()),mobileHeroRecord,mobileHeroQuality,mobileHeroNext,mobileHeroMaterialQuote,mobileHeroBuyMaterial,mobileHeroCanAwaken,mobileHeroAwaken,mobileHeroSkill,mobileHeroTroopAllowed,applyMobileTroopProfile,mobileTroopSourceId,mobileTroopProfile,mobileTroopRuntimeCoverage:()=>({...MOBILE_TROOP_RUNTIME_COVERAGE}),mobileTroopRuntimeProfileAudit,mobileEliteRuntimeAudit,mobileEliteConditionalBonuses,mobileElitePlan,wikiEliteApply,mobileEliteUpgradeQuote,mobileEliteLevel,mobileEliteSkillLevels,mobileEliteSkillQuote,mobileEliteUpgrade,mobileEliteSkillUpgrade,mobileEliteBuyMaterial,mobileEliteAssign,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteInventoryCount,mobileTroopAssigned,mobileTraitChoose,mobileTraitChoice,mobileTraitFactors,mobileTraitSupported:()=>[...MOBILE_TRAIT_SUPPORTED],mobileTroopChoose,mobileTroopCanSelect,mobileTroopQuote,mobileTroopCoefficients,mobileTroopPlayable:()=>MOBILE_TROOP_PLAYABLE.map(r=>r.id),mobileTroopCount:()=>Object.keys(MOBILE_TROOPS.units).length,mobileBuffCount:()=>Object.keys(MOBILE_BUFFS.records).length,mobileBuffSourceInfo:id=>({rule:MOBILE_SOURCE_STATUS_RULES[String(id)]||null,catalog:MOBILE_BUFFS.records?.[String(id)]||null}),credit,days:()=>dayId(),floor,descriptor,describeSkill:descriptor,skillAudit:mobileSkillAudit,mobileRepeatHit,mobilePassivePlan,mobileApplyTurnPassives,mobileBookAction,mobileCampaignDrops:rollMobileCampaignDrops,family,tiers:()=>NL_C_TIER4.length,seals:()=>SEALS.length,sealCatalog:()=>structuredClone(SEALS),panels:()=>[campaignPanel(),heroPanel(),mobileTroopPanel(),mobileElitePanel(),troopPanel(),towerPanel(),sealPanel()]});
+if(window.__P2_ENABLE_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({counts:NL_CONTENT_C.counts,state:()=>structuredClone(state()),map:id=>MAP.get(id),npc:id=>NPC.get(id)?.n,readyNpc,startNpc,nextNpc:()=>structuredClone(nextNpc()),skillProbe,awakeningDescriptor:id=>structuredClone(awakeningDescriptor(id)),canReplayNpc,npcRepeatCount,npcDifficulty:id=>NPC.has(id)?npcDifficulty(NPC.get(id)):null,npcBaseStage,enemyScale,npcMerit:id=>NPC.has(id)?npcMerit(NPC.get(id)):null,npcReward:id=>{const r=NPC.get(id);return r?npcReward(r,true):null;},mapBonus:id=>MAP.has(id)?mapBonus(MAP.get(id)):null,startTower,towerPlan,towerRewards,navalQuote,startNaval,navalState:()=>structuredClone(navalState()),towerTarget:p2Target,recruit,choose4,upgradeSeal,activateSeal,sealReady:id=>sealReady(SEAL_BY_ID.get(sealKey(id))),sealActive:id=>sealActive(SEAL_BY_ID.get(sealKey(id))),sealActivation:id=>sealActivation(state(),id),sealActivationValue:(id,rank)=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealActivationValue(r,rank):0;},sealActivationCost,sealLevel:id=>sealLevel(state(),id),sealValue:id=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealValue(r,state()):null;},sealStatsForRuntime,sealQuote,sealMigration:legacySealStats,p2Unit,p2Hit,p2Heal,p2Morale,p2Status,p2StatusValue,p2StatusFactor,mobileSourceApplications,applyMobileSourceStatus,mobileAppendSourceDeathHits,mobileSourceApplicationTargets,mobileSourceHitAttempts,mobileApplyPoisonTransmission,mobileBookCleanse,mobileBookDispel,mobileTechLevel,mobileTechValue,mobileTechQuote,mobileTechUpgrade,mobileTechCombat,mobileTechDamage,mobileTechCount:()=>MOBILE_TECH.length,mobileBeautyLevel,mobileBeautyQuote,mobileBeautyGift,mobileBeautyGiftOwned,mobileBeautyBuyPendants,mobileBeautyUpgrade,mobileBeautyAssign,mobileBeautyBonus,mobileBeautyRefundQuote,mobileBeautyDivorce,mobileBeautyCount:()=>Object.keys(MOBILE_BEAUTIES.beauties).length,bookGrade,bookLevel,bookQuote,bookStepQuote,bookStep,bookUpgrade,horseTier,horseStar,horseGate,horseQuote,horseStepQuote,horseStep,horseUpgrade,trainingAssign,trainingBuy,etchCount,etchBuy,etchQuote,etchChange,etchEquip,etchRemove,trainingModifiers,trainingCombat,trainingDaily:()=>structuredClone(trainingDaily()),trainingClaim,trainingCounts:()=>[MOBILE_BOOKS.length,MOBILE_HORSES.length,MOBILE_ETCH.length],childStart,childBirth,childCards,childGrowthBonus,childTrain,childReroll,childSecond,childGraduate,childNextPhase,childPromote,childSyncRoster,childSkillDescriptor,childAllowance,childSkills,childState:()=>structuredClone(childState()),mobileHeroRecord,mobileHeroQuality,mobileHeroNext,mobileHeroMaterialQuote,mobileHeroBuyMaterial,mobileHeroCanAwaken,mobileHeroAwaken,mobileHeroSkill,mobileHeroTroopAllowed,applyMobileTroopProfile,mobileTroopSourceId,mobileTroopProfile,mobileTroopRuntimeCoverage:()=>({...MOBILE_TROOP_RUNTIME_COVERAGE}),mobileTroopRuntimeProfileAudit,mobileEliteRuntimeAudit,mobileEliteConditionalBonuses,mobileElitePlan,wikiEliteApply,mobileEliteUpgradeQuote,mobileEliteLevel,mobileEliteSkillLevels,mobileEliteSkillQuote,mobileEliteUpgrade,mobileEliteSkillUpgrade,mobileEliteBuyMaterial,mobileEliteAssign,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteAppearanceCount:()=>MOBILE_ELITE_APPEARANCES.size,mobileEliteInventoryCount,mobileTroopAssigned,mobileTraitChoose,mobileTraitChoice,mobileTraitFactors,mobileTraitSupported:()=>[...MOBILE_TRAIT_SUPPORTED],mobileTroopChoose,mobileTroopCanSelect,mobileTroopQuote,mobileTroopCoefficients,mobileTroopPlayable:()=>MOBILE_TROOP_PLAYABLE.map(r=>r.id),mobileTroopCount:()=>Object.keys(MOBILE_TROOPS.units).length,mobileBuffCount:()=>Object.keys(MOBILE_BUFFS.records).length,mobileBuffSourceInfo:id=>({rule:MOBILE_SOURCE_STATUS_RULES[String(id)]||null,catalog:MOBILE_BUFFS.records?.[String(id)]||null}),credit,days:()=>dayId(),floor,descriptor,describeSkill:descriptor,skillAudit:mobileSkillAudit,mobileRepeatHit,mobilePassivePlan,mobileApplyTurnPassives,mobileBookAction,mobileCampaignDrops:rollMobileCampaignDrops,family,tiers:()=>NL_C_TIER4.length,seals:()=>SEALS.length,sealCatalog:()=>structuredClone(SEALS),panels:()=>[campaignPanel(),heroPanel(),mobileTroopPanel(),mobileElitePanel(),troopPanel(),towerPanel(),sealPanel()]});
 })();
 if(window.__P2_ENABLE_QA__&&window.__NL_CONTENT_C_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({...window.__NL_CONTENT_C_QA__,perform:(...args)=>p2Perform(...args)});
 // === end NL-CONTENT-C-V1 ===

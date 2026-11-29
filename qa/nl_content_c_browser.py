@@ -366,6 +366,21 @@ def main():
           checks.mobileBeautySource=c.mobileBeautyCount()===47&&c.mobileBeautyGift('55','fam_9',1)&&c.mobileBeautyUpgrade('55')&&c.mobileBeautyAssign(mobileOwner,'55')&&c.mobileBeautyBonus(mobileOwner)?.raw===3;
           q.setGame(JSON.parse(JSON.stringify(q.getGame())));
           checks.mobileBeautySave=c.mobileBeautyLevel('55')===1&&c.mobileBeautyBonus(mobileOwner)?.raw===3;
+          const divorceToken='mobile-vng-item-res_101',beautyRefund=c.mobileBeautyRefundQuote('55'),preDivorce=q.getGame();
+          const beautySilverBefore=preDivorce.silver,beautyPendantsBefore=preDivorce.nlContentC.mobileBeautyPendants;
+          preDivorce.nlItemsV1.stacks[divorceToken]=1;q.setGame(preDivorce);
+          const quote=beautyRefund&&itemQa.quoteBeautyDivorce(divorceToken,mobileOwner,'55',beautyRefund.expSpent,beautyRefund.pendantsSpent);
+          document.querySelector('.nav[data-tab="city"]')?.click();
+          const divorceButton=[...document.querySelectorAll('[data-nlc-action="beauty-divorce"]')].find(button=>button.dataset.nlcId==='55');
+          const divorceButtonReady=!!divorceButton&&!divorceButton.disabled;
+          divorceButton?.click();
+          const divorced=q.getGame(),refunded=divorced.nlContentC?.mobileBeautyGiftRefundedReceipts?.['55']||{};
+          checks.mobileBeautyDivorceQuote=quote?.ok===true&&quote.silverRefund>0&&quote.pendantRefund===beautyRefund.pendantsSpent;
+          checks.mobileBeautyDivorceUI=divorceButtonReady&&!divorced.nlContentC.mobileBeautyAssigned?.[mobileOwner]&&divorced.nlContentC.mobileBeautyLevels?.['55']===undefined&&
+            divorced.nlContentC.mobileBeautyExp?.['55']===undefined&&divorced.nlContentC.mobileBeautyPendants===beautyPendantsBefore+beautyRefund.pendantsSpent&&
+            divorced.silver===beautySilverBefore+(quote?.silverRefund||0)&&Number(divorced.nlItemsV1.stacks[divorceToken]||0)===0&&
+            Object.keys(refunded).length===1&&divorced.version===5&&c.mobileBeautyBonus(mobileOwner)===null&&
+            !document.querySelector('[data-nlc-action="beauty-divorce"][data-nlc-id="55"]');
           const trainBefore=q.getGame(),trainFixture=q.getGame();
           trainFixture.nlContentC.mobileCommanderLevel=440;
           trainFixture.nlContentC.bookFragments=100000;trainFixture.nlContentC.bookExp=10000000;trainFixture.nlContentC.horsePoints=1000000000;

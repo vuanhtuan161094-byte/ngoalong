@@ -244,6 +244,8 @@ function nlTypedWikiFallback(row,source,tier){
  // Missing quantities and lottery probabilities are explicitly simulated, never source claims.
  const id=String(row.id),keys={'1233':'res_125'};
  const all=Array.isArray(source?.items)?source.items:[];
+ if(id==='res_101'&&group==='Tài Nguyên'&&/Dùng ở Dinh Phủ có thể khiến Đường Ai Nấy Đi hoàn trả 100% quà/u.test(String(row.desc||'')))
+  return {route:'divorce-beauty',effect:'SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'};
  const collection=NL_MOBILE_EVENT_COLLECTIONS.collections.find(c=>c.members.some(x=>String(x.sourceId)===id));
  if(collection){
   return {route:'source-event-collection-'+collection.id,eventCollection:{
@@ -532,6 +534,12 @@ function nlExposeMobileWikiCatalogue(source){
     fieldProvenance:{...common.fieldProvenance,effectRule:'SIMULATED_WEEKLY_TASK_SKIP',acquisitionRule:'SIMULATED_WEEKLY_TASK_MERCHANT'},
     effectRule:{kind:'COMPLETE_WEEKLY_TASK',taskOptions:typed.taskOptions,classification:'SIMULATED_WEEKLY_TASK_SKIP'}};
   }
+  if(typed?.route==='divorce-beauty')return {...common,category:'consumable',sourceTypedRoute:typed.route,
+   acquisitionRule:{...common.acquisitionRule,minCommander:10},
+   sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+    reason:'Wiki xác nhận Đơn Ly Dị tại Dinh Phủ hoàn lại quà; giá mua, hoàn EXP/Long Phượng Bội và đặt lại Tri Kỷ là phần mô phỏng.'},
+   fieldProvenance:{...common.fieldProvenance,effectRule:'SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET',acquisitionRule:'SIMULATED_MOBILE_MERCHANT'},
+   effectRule:{kind:'DIVORCE_BEAUTY',classification:'SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'}};
   if(typed?.route==='source-choice-exchange'){
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
     acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0},
@@ -576,7 +584,7 @@ function nlExposeMobileWikiCatalogue(source){
   if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
  }
  if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
- if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
  return {added,genericFallbacks};
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);
@@ -950,6 +958,8 @@ if(window.__P2_ENABLE_QA__){
       eventCollectionTokens:NL_MOBILE_EVENT_COLLECTION_ROWS.length,
       references:NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='REFERENCE_ONLY').length
     }),
+    getSourceFallbackAudit:()=>NL_MOBILE_WIKI_GENERIC_FALLBACKS.map(x=>({sourceId:String(x.sourceId),name:x.name,category:x.sourceCategory||'',description:x.sourceDesc||'',route:x.sourceTypedRoute||null,kind:x.effectRule?.kind||null})),
+    quoteBeautyDivorce:(id,heroId,beautyId,levelExpSpent,pendantRefund)=>nlItemConsumableApi.quoteBeautyDivorce(game,id,heroId,beautyId,levelExpSpent,pendantRefund),
     eventCollectionProbe:()=>{
       const collection=NL_MOBILE_EVENT_COLLECTIONS.collections[0];
       if(!collection)return {ok:false,code:'EVENT_COLLECTION_FIXTURE_MISSING'};

@@ -41,7 +41,7 @@
         ['MOBILE_DROP','SOURCE_CURRENCY'].includes(row.acquisitionRule?.kind)&&
         row.category==='material'&&row.effectRule==null;
       const mobileExchange=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='material'&&(row.acquisitionRule?.kind==='MATERIAL_EXCHANGE'||row.acquisitionRule?.kind==='SHOP'&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK')&&(row.effectRule==null||row.effectRule.kind==='CRAFT_REAGENT');
-      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK'].includes(row.effectRule?.kind)&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
+      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','DIVORCE_BEAUTY'].includes(row.effectRule?.kind)&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
       requireOk(['VERIFIED','SIMULATED','SOURCE_EXACT'].includes(row.provenance?.classification),'BAD_PROVENANCE');
       if(row.integration==='REFERENCE_ONLY'){
         requireOk(row.effectRule==null,'REFERENCE_EFFECT_FORBIDDEN');
@@ -49,7 +49,7 @@
         requireOk(row.provenance.classification==='SIMULATED'||mobileSourceMaterial||mobileSourceBundle||mobileExchange,'ACTIVE_NOT_PROJECT_ORIGINAL');
         requireOk(row.category==='consumable'||row.category==='material','BAD_PLAYABLE_KIND');
         if(row.category==='consumable')requireOk(row.effectRule&&
-          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','TRAIN_HERO_XP'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
+          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','TRAIN_HERO_XP','DIVORCE_BEAUTY'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
         else if(!mobileSourceMaterial&&!mobileExchange)requireOk(row.effectRule?.kind==='CRAFT_REAGENT'||
           row.effectRule?.kind==='REFINEMENT_REAGENT','BAD_MATERIAL_RULE');
       }
@@ -63,6 +63,13 @@
           Array.isArray(rule.taskOptions)&&rule.taskOptions.length>0,'INVALID_WEEKLY_TASK_TOKEN');
         requireOk(new Set(rule.taskOptions).size===rule.taskOptions.length&&
           rule.taskOptions.every(id=>WEEKLY_TASK_BY_ID.has(id)),'INVALID_WEEKLY_TASK_OPTIONS');
+      }
+      if(row.integration==='PLAYABLE'&&rule?.kind==='DIVORCE_BEAUTY'){
+        requireOk(row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.sourceId==='res_101'&&
+          row.category==='consumable'&&row.provenance?.classification==='SOURCE_EXACT'&&
+          row.sourceDesc?.includes('hoàn trả 100% quà')&&
+          rule.classification==='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET',
+          'INVALID_DIVORCE_BEAUTY_TOKEN');
       }
       if(row.integration==='PLAYABLE'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE'].includes(rule?.kind)){
         requireOk(Array.isArray(rule.outputs)&&rule.outputs.length>0&&rule.outputs.length<=64,'INVALID_SOURCE_BUNDLE');
@@ -208,7 +215,7 @@
       return execute(state,'BUY_SOURCE_BUNDLE',id,null,receipt,(next,m)=>{
         const row=get(id),q=row.acquisitionRule;
         const rule=row.effectRule;
-        requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
+        requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','DIVORCE_BEAUTY'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
         if(rule.kind==='SOURCE_EVENT_COLLECTION'){
           requireOk(!next.nlContentC?.sourceEventCollections?.[rule.collectionId],'COLLECTION_ALREADY_CLAIMED');
@@ -264,6 +271,83 @@
         const have=own(wallet,beautyId)?wallet[beautyId]:0,added=gift.effect*qty;
         requireOk(safe(have)&&safe(added)&&safe(have+added),'BEAUTY_EXP_OVERFLOW');
         debitStack(m,id,qty);wallet[beautyId]=have+added;return {beautyId,qty,added};
+      });
+    }
+    function giveBeautyGiftForSilver(state,id,receipt,beautyId,qty,score,silverPerExp){
+      return execute(state,'GIFT_BEAUTY_SIMULATED_SILVER',id,[beautyId,qty,score,silverPerExp],receipt,(next)=>{
+        const row=get(id),gift=row.sourceGift;
+        requireOk(gift&&safe(gift.effect)&&gift.effect>0&&safe(gift.needScore)&&goodId(beautyId)&&
+          safe(qty)&&qty>0&&qty<=1000&&safe(score)&&safe(silverPerExp)&&silverPerExp>0,'BAD_BEAUTY_GIFT');
+        requireOk(score>=gift.needScore,'BEAUTY_SCORE_REQUIRED');
+        requireOk(next.nlCity?.levels?.nl_city_manor>=1,'MANOR_REQUIRED');
+        const wallet=next.nlContentC?.mobileBeautyExp;
+        requireOk(wallet&&typeof wallet==='object'&&!Array.isArray(wallet),'BEAUTY_STATE_REQUIRED');
+        const have=own(wallet,beautyId)?wallet[beautyId]:0,added=gift.effect*qty,cost=added*silverPerExp;
+        requireOk(safe(have)&&safe(added)&&safe(have+added)&&safe(cost)&&safe(next.silver)&&next.silver>=cost,'INSUFFICIENT_RESOURCES');
+        next.silver-=cost;wallet[beautyId]=have+added;return {beautyId,qty,added,silver:cost,classification:'SIMULATED_SILVER_GIFT'};
+      });
+    }
+    function quoteBeautyDivorce(state,id,heroId,beautyId,levelExpSpent,pendantRefund){
+      try{
+        const row=get(id),c=state?.nlContentC,m=state?.nlItemsV1;
+        requireOk(row.sourceId==='res_101'&&row.effectRule?.kind==='DIVORCE_BEAUTY'&&
+          row.effectRule.classification==='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET','INVALID_DIVORCE_BEAUTY_TOKEN');
+        requireOk(goodId(heroId)&&state.roster?.includes(heroId)&&state.hero?.[heroId]&&goodId(beautyId)&&
+          c?.mobileBeautyAssigned?.[heroId]===beautyId,'BEAUTY_NOT_ASSIGNED');
+        requireOk(state.nlCity?.levels?.nl_city_manor>=1,'MANOR_REQUIRED');
+        requireOk(safe(levelExpSpent)&&safe(pendantRefund),'BEAUTY_REFUND_QUOTE_INVALID');
+        requireOk(c.mobileBeautyLevels&&c.mobileBeautyExp&&m?.receipts&&m.stacks,'BEAUTY_STATE_REQUIRED');
+        const refunded=c.mobileBeautyGiftRefundedReceipts?.[beautyId]||{},receiptIds=[],items=Object.create(null);
+        let recordedExp=0,silverRefund=0;
+        for(const [receipt,fingerprint] of Object.entries(m.receipts)){
+          if(refunded[receipt])continue;
+          let entry;try{entry=JSON.parse(fingerprint)}catch{continue}
+          if(!Array.isArray(entry)||entry.length!==3||!Array.isArray(entry[2]))continue;
+          const [action,giftId,args]=entry;if(!['GIFT_BEAUTY','GIFT_BEAUTY_SIMULATED_SILVER'].includes(action)||args[0]!==beautyId)continue;
+          const gift=get(giftId),qty=args[1];
+          requireOk(gift.sourceGift&&safe(gift.sourceGift.effect)&&gift.sourceGift.effect>0&&safe(qty)&&qty>0&&qty<=1000,'BEAUTY_GIFT_RECEIPT_INVALID');
+          const exp=gift.sourceGift.effect*qty;requireOk(safe(exp)&&safe(recordedExp+exp),'BEAUTY_GIFT_RECEIPT_INVALID');recordedExp+=exp;
+          if(action==='GIFT_BEAUTY'){
+            requireOk(gift.category==='material'&&safe((items[giftId]||0)+qty),'BEAUTY_GIFT_RECEIPT_INVALID');items[giftId]=(items[giftId]||0)+qty;
+          }else{
+            const silverPerExp=args[3];requireOk(safe(silverPerExp)&&silverPerExp>0,'BEAUTY_GIFT_RECEIPT_INVALID');
+            const cost=exp*silverPerExp;requireOk(safe(cost)&&safe(silverRefund+cost),'BEAUTY_GIFT_RECEIPT_INVALID');silverRefund+=cost;
+          }
+          receiptIds.push(receipt);
+        }
+        const untrackedExp=(c.mobileBeautyExp[beautyId]||0)+levelExpSpent-recordedExp;
+        requireOk(safe(c.mobileBeautyExp[beautyId]||0)&&Number.isSafeInteger(untrackedExp)&&untrackedExp>=0,'BEAUTY_HISTORY_UNVERIFIABLE');
+        let legacyExp=0;
+        if(untrackedExp){
+          const defaultGift=get('mobile-vng-item-fam_9');
+          requireOk(defaultGift.sourceGift&&safe(defaultGift.sourceGift.effect)&&defaultGift.sourceGift.effect>0&&
+            untrackedExp%defaultGift.sourceGift.effect===0,'BEAUTY_HISTORY_UNVERIFIABLE');
+          legacyExp=untrackedExp;
+          const legacySilver=legacyExp*2;
+          requireOk(safe(legacySilver)&&safe(silverRefund+legacySilver),'BEAUTY_REFUND_OVERFLOW');
+          silverRefund+=legacySilver;
+        }
+        return {ok:true,heroId,beautyId,items:Object.entries(items).map(([itemId,quantity])=>({itemId,quantity})),silverRefund,
+          pendantRefund,levelExpSpent,legacyExp,receiptIds,classification:'SOURCE_EXACT_GIFT_RECEIPTS_WITH_SIMULATED_RESET',
+          legacySilverClassification:legacyExp?'SIMULATED_LEGACY_SILVER_GIFT_REFUND':null};
+      }catch(error){return {ok:false,code:error.code||'BEAUTY_DIVORCE_UNAVAILABLE'};}
+    }
+    function divorceBeauty(state,id,receipt,heroId,beautyId,levelExpSpent,pendantRefund){
+      return execute(state,'DIVORCE_BEAUTY',id,[heroId,beautyId,levelExpSpent,pendantRefund],receipt,(next,m)=>{
+        const quote=quoteBeautyDivorce(next,id,heroId,beautyId,levelExpSpent,pendantRefund);
+        requireOk(quote.ok,quote.code||'BEAUTY_DIVORCE_UNAVAILABLE');
+        const c=next.nlContentC;
+        debitStack(m,id,1);
+        for(const item of quote.items)addStack(m,item.itemId,item.quantity);
+        if(quote.silverRefund)addResource(next,'silver',quote.silverRefund);
+        requireOk(safe(c.mobileBeautyPendants||0)&&safe((c.mobileBeautyPendants||0)+quote.pendantRefund),'BEAUTY_REFUND_OVERFLOW');
+        c.mobileBeautyPendants=(c.mobileBeautyPendants||0)+quote.pendantRefund;
+        c.mobileBeautyGiftRefundedReceipts=c.mobileBeautyGiftRefundedReceipts||{};
+        const prior=c.mobileBeautyGiftRefundedReceipts[beautyId]||{};
+        for(const giftReceipt of quote.receiptIds)prior[giftReceipt]=true;
+        c.mobileBeautyGiftRefundedReceipts[beautyId]=prior;
+        delete c.mobileBeautyAssigned[heroId];delete c.mobileBeautyLevels[beautyId];delete c.mobileBeautyExp[beautyId];
+        return {...quote,detailClassification:'SIMULATED_DINH_PHU_RELATIONSHIP_RESET'};
       });
     }
     function resetMobileQuality(state,id,receipt,heroId,sourceId,from,to){
@@ -608,7 +692,7 @@
         effect:row.integration==='PLAYABLE'?copy(row.effectRule):null,
         provenance:row.provenance.classification};
     }
-    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,grantCampaignDropWallets,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
+    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,giveBeautyGiftForSilver,quoteBeautyDivorce,divorceBeauty,grantCampaignDropWallets,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
   }
   return {createModule,validatePack};
 });
