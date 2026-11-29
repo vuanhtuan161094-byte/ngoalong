@@ -38565,7 +38565,7 @@ const nlCityHook=NLCityRuntimeHook.createIntegration({
     if(nativeBtn){nativeBtn.click();return;}
     if(typeof toast==='function')toast('Công trình cũ này chưa có nút điều hướng riêng.');
   },
-  onResult:result=>{if(!result.ok&&typeof toast==='function')toast('Thao tác công trình chưa thành công: '+result.code);}
+  onResult:result=>{if(typeof nlContentCRecordCityResult==='function')nlContentCRecordCityResult(result);if(!result.ok&&typeof toast==='function')toast('Thao tác công trình chưa thành công: '+result.code);}
 });
 renderCity=nlCityHook.wrapRenderCity(renderCity);
 render=nlCityHook.wrapRender(render);
@@ -45574,6 +45574,10 @@ if(typeof countTask==='function'&&typeof nlItemConsumableApi!=='undefined'&&
   const result=nlItemConsumableApi.recordWeeklyTask(game,key,n);
   if(result?.ok&&!result.duplicate)Object.assign(game,result.state);
  };
+}
+function nlContentCRecordCityResult(result){
+ if(!result?.ok||result.duplicate||result.kind!=='build'||typeof countTask!=='function')return false;
+ countTask('upgrade');save();return true;
 }
 const floor=()=>Math.max(0,Math.min(NL_CONTENT_C_TOWER.nativeFloors,nat(game.towerFloor)))+state().extraFloor;
 function heroReady(h){return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:game.cleared.includes(h.gate);}

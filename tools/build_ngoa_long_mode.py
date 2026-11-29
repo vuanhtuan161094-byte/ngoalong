@@ -511,7 +511,7 @@ const nlCityHook=NLCityRuntimeHook.createIntegration({
     if(nativeBtn){nativeBtn.click();return;}
     if(typeof toast==='function')toast('Công trình cũ này chưa có nút điều hướng riêng.');
   },
-  onResult:result=>{if(!result.ok&&typeof toast==='function')toast('Thao tác công trình chưa thành công: '+result.code);}
+  onResult:result=>{if(typeof nlContentCRecordCityResult==='function')nlContentCRecordCityResult(result);if(!result.ok&&typeof toast==='function')toast('Thao tác công trình chưa thành công: '+result.code);}
 });
 renderCity=nlCityHook.wrapRenderCity(renderCity);
 render=nlCityHook.wrapRender(render);

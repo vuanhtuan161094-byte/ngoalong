@@ -1179,6 +1179,10 @@ if(typeof countTask==='function'&&typeof nlItemConsumableApi!=='undefined'&&
   if(result?.ok&&!result.duplicate)Object.assign(game,result.state);
  };
 }
+function nlContentCRecordCityResult(result){
+ if(!result?.ok||result.duplicate||result.kind!=='build'||typeof countTask!=='function')return false;
+ countTask('upgrade');save();return true;
+}
 const floor=()=>Math.max(0,Math.min(NL_CONTENT_C_TOWER.nativeFloors,nat(game.towerFloor)))+state().extraFloor;
 function heroReady(h){return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:game.cleared.includes(h.gate);}
 function recruit(id){

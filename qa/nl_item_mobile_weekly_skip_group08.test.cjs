@@ -128,3 +128,20 @@ test('Content C routes real task counters into the same weekly Save-v5 state and
   assert.match(renderPanel(),/data-nlc-action="claim-weekly-task"/);
   assert.match(renderPanel(),/data-nlc-action="claim-weekly-task" data-nlc-id="battle" >Nhận thưởng/);
 });
+
+test('successful city construction records a weekly upgrade once and saves it',()=>{
+  const content=fs.readFileSync(path.join(root,'tools/nl_content_c_runtime.js'),'utf8');
+  const hookStart=content.indexOf('function nlContentCRecordCityResult(result){');
+  const hookEnd=content.indexOf('\n}',hookStart)+2;
+  assert.ok(hookStart>=0&&hookEnd>hookStart);
+  const counts=[],saved=[];
+  const handle=new Function('countTask','save',`${content.slice(hookStart,hookEnd)};return nlContentCRecordCityResult;`)
+    ((key,n=1)=>counts.push([key,n]),()=>saved.push(true));
+  assert.equal(handle({ok:true,duplicate:false,kind:'build'}),true);
+  assert.deepEqual(counts,[['upgrade',1]]);assert.equal(saved.length,1);
+  assert.equal(handle({ok:true,duplicate:true,kind:'build'}),false);
+  assert.equal(handle({ok:true,duplicate:false,kind:'operate'}),false);
+  assert.deepEqual(counts,[['upgrade',1]]);assert.equal(saved.length,1);
+  const builder=fs.readFileSync(path.join(root,'tools/build_ngoa_long_mode.py'),'utf8');
+  assert.match(builder,/onResult:result=>\{if\(typeof nlContentCRecordCityResult==='function'\)nlContentCRecordCityResult\(result\)/);
+});
