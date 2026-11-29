@@ -1,10 +1,10 @@
 # Runtime evidence
 
-Captured from the canonical one-file build (`index.html` SHA-256 `c9e31cc0515fd4d5fa8fc305aafb7cbf832ac75b56f25a171fabc1a3e1ae5b09`). The 30 desktop/mobile screen captures and P2 video were generated from this exact HTML. These files document actual Chromium runtime behavior; they do not establish full product completion or device acceptance.
+Captured from the canonical one-file build (`index.html`: 84,114,615 bytes, SHA-256 `8a7cf2e674f45bdbc7845baf7b46ec0839aea3214e210d210e9432a9125ae462`). The screenshot results and P2 video receipts bind to this exact HTML hash. These files document actual Chromium runtime behavior; they do not establish full product completion or device acceptance.
 
 ## Runtime screens
 
-The browser capture passed 30/30 screens at desktop `1280×720` and mobile `390×844`, including fixed-page overflow, navigation and visible subwindows. Full machine-readable results are in [screenshots/results.json](screenshots/results.json). The focused gameplay gates separately cover formation selection, Save-v5 reload and replay.
+The browser capture passed 30/30 screens at desktop `1280×720` and mobile `390×844`, including fixed-page overflow, navigation and visible subwindows. Full machine-readable results and canonical HTML SHA are in [screenshots/results.json](screenshots/results.json). The focused gameplay gates separately cover formation selection, Save-v5 reload and replay.
 
 ### Desktop 1280×720
 
@@ -20,4 +20,4 @@ The browser capture passed 30/30 screens at desktop `1280×720` and mobile `390�
 
 ## P2 combat video
 
-[Download the 1280×720 MP4](p41-combat-1280x720.mp4). It contains 52 Chromium frames sampled at 12 fps from four actual P2 engine events, including Quan Vũ’s skill hit. The [event receipt and SHA-256](p41-video-report.json) identify the actors, targets, hit values and empty browser-error list; this capture SHA-256 is `daaf95894052e62305f15993da9449f0b3aa6e554dde394a5b832f27894f036c`. This is a controlled visual-clock capture, not a live-speed screen recording.
+[Download the 1280×720 MP4](p41-combat-1280x720.mp4). It contains 52 Chromium frames sampled at 12 fps from four actual P2 engine events, including Quan Vũ’s skill hit. The [event receipt and SHA-256](p41-video-report.json) identify the exact HTML, actors, targets, hit values and empty browser-error list; video SHA-256 is `104683f88bc82d24282b0980f8e7a0695500fa65763c38b4d3f3ae6d02c87255`. This is a controlled visual-clock capture, not a live-speed screen recording.

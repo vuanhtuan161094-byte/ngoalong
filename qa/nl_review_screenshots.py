@@ -6,6 +6,7 @@ Run where local URLs are permitted (for example, a standard GitHub Actions runne
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -35,7 +36,10 @@ def main() -> int:
     t = threading.Thread(target=server.serve_forever, daemon=True)
     t.start()
     url = f"http://127.0.0.1:{server.server_port}/{path.name}"
-    results = {"html": path.name, "screens": [], "errors": [], "status": "PENDING"}
+    html_bytes = path.read_bytes()
+    results = {"html": path.name, "htmlBytes": len(html_bytes),
+               "htmlSha256": hashlib.sha256(html_bytes).hexdigest(),
+               "screens": [], "errors": [], "status": "PENDING"}
     try:
         with sync_playwright() as pw:
             opts = {"headless": True, "args": ["--no-sandbox", "--disable-dev-shm-usage"]}

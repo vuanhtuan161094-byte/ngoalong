@@ -367,7 +367,8 @@ function nlhProfile(heroId){
  const bg=art.splash?'style="--nlh-splash:url(\''+art.splash+'\')"':'';
  const awake=typeof NL_CONTENT_C!=='undefined'?NL_CONTENT_C.awakeningSkills?.[heroId]?.stages:null;
  const chosen=dev.awakening.gold?(awake?.GOLD||awake?.ORANGE||awake?.PURPLE):dev.awakening.orange?(awake?.ORANGE||awake?.PURPLE):null;
- const skill=(chosen?.descriptor?.tag||P2_SKILLS?.[heroId]?.tag||P2_SKILLS?.[heroId]?.name||h.skill||'Chiến pháp riêng');
+ const mobileSkill=typeof nlMobileHeroApi!=='undefined'?nlMobileHeroApi?.skill(heroId):null;
+ const skill=(chosen?.descriptor?.tag||mobileSkill?.tag||P2_SKILLS?.[heroId]?.tag||P2_SKILLS?.[heroId]?.name||h.skill||'Chiến pháp riêng');
  const level=d.level;
  return '<div class="nlh-profile" '+bg+'><div class="nlh-hero-art">'+img+'<div class="nlh-art-tabs" role="group" aria-label="Chọn tranh nhân vật">'+artTabs+'</div><span class="nlh-grade-badge">Bậc '+hsEsc(dev.ancientLevel?'Thượng Cổ '+dev.ancientLevel:dev.awakening.gold?'Vàng':dev.awakening.orange?'Cam':h.rarity||h.grade||'Tướng')+'</span></div><div class="nlh-profile-info"><div class="nlh-name-plate"><span class="nlh-kicker">'+hsEsc(h.faction||game.nation||'Tam Quốc')+' · '+hsEsc(h.role||h.type||'Võ tướng')+'</span><h2>'+hsEsc(h.name)+'</h2><span class="nlh-rank-ribbon">Cấp '+level+' · Lực chiến '+nlhFmt(d.power)+'</span></div><div class="nlh-profile-stats"><div class="nlh-stat"><small>Võ</small><b>'+nlhFmt(d.atk)+'</b></div><div class="nlh-stat"><small>Trí</small><b>'+nlhFmt(d.int)+'</b></div><div class="nlh-stat"><small>Thủ</small><b>'+nlhFmt(d.def)+'</b></div><div class="nlh-stat"><small>Tốc</small><b>'+nlhFmt(d.speed)+'</b></div><div class="nlh-stat"><small>Binh</small><b>'+nlhFmt(d.troops)+'</b></div><div class="nlh-stat"><small>Binh chủng</small><b>'+hsEsc(troop.name)+'</b></div></div><div class="nlh-skill-strip"><span class="nlh-kicker">CHIẾN PHÁP</span><b>'+hsEsc(skill)+'</b></div><div class="nlh-profile-actions"><button class="nlh-button" data-nlh-action="trainBatch" data-nlh-count="1" '+(level>=nlhHeroCap(heroId)||battle||!nlhCanPay(nlhTrainQuote(heroId).cost,{})?'disabled':'')+'>Huấn luyện</button><button class="nlh-button secondary" data-nlh-action="system" data-nlh-target="commander">Thống Soái</button><button class="nlh-button secondary" data-tab="formation">Bày Trận</button></div></div></div>';
 }
@@ -496,7 +497,9 @@ function nlhMobileSourcePanel(id){
 }
 function nlhSkillPanel(id){
  const exact=typeof nlMobileHeroApi!=='undefined'?nlMobileHeroApi?.skill(id):null;
- if(exact)return '<div class="nlh-feature-panel"><b>Chiến pháp · '+hsEsc(exact.tag)+'</b><p class="nlh-copy">'+hsEsc(exact.sourceDescription||'')+'</p><p>Phát triển qua Giác Ngộ.</p></div>';
+ if(exact){const sourceDescription=exact.sourceDescription||'',simulatedMoraleVariable=/(?:phục hồi|hồi|tăng|giảm|mất)\s+\d+\s*\+\s*\{[^}]+\}\s*sĩ khí/i.test(sourceDescription);
+  return '<div class="nlh-feature-panel"><b>Chiến pháp · '+hsEsc(exact.tag)+'</b><p class="nlh-copy">'+hsEsc(sourceDescription)+'</p><p>Phát triển qua Giác Ngộ.</p>'+
+   (simulatedMoraleVariable?'<p class="nlh-source-note">{X} chưa có công thức nguồn; phần biến được dùng theo SIMULATED: 10% trị số cố định, tối thiểu 1, tối đa 20.</p>':'')+'</div>';}
  const h=nlhsHero(id),level=h.skillLevel,next=level+1,cost=nlhSkillQuote(next),base=P2_SKILLS[id],skill=nlhSkillDescriptor(id,base);
  const can=nlhStage()>=3&&(game.hero[id]?.level||0)>=next*4&&next<=SKILL_MAX&&!battle&&nlhCanPay(cost,{});
  return '<div class="nlh-feature-panel"><b>Chiến pháp · Cấp '+level+'/'+SKILL_MAX+'</b><p class="nlh-copy">'+hsEsc(skill?.tag||nlhHero(id).skill||'Chiến pháp')+' · '+(Number.isFinite(skill?.mult)?'Hệ số '+Math.round(skill.mult*100)+'% · ':'')+'Mỗi cấp +3,5% hệ số gốc, cải thiện hiệu ứng có sẵn. SIMULATED.</p><button class="nlh-button" data-nlh-action="skillUpgrade" '+(can?'':'disabled')+'>'+(next>SKILL_MAX?'Tối đa':'Nâng cấp · '+hsEsc(nlhCostText(cost,{}))+' · cần tướng cấp '+next*4)+'</button></div>';

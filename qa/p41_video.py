@@ -43,6 +43,9 @@ with sync_playwright() as p:
 cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-framerate','12','-i',str(FRAMES/'frame_%04d.png'),'-vf','format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','25','-movflags','+faststart',str(OUTPUT)]
 subprocess.run(cmd,check=True)
 assert OUTPUT.stat().st_size>10000
-report={'sha256':hashlib.sha256(OUTPUT.read_bytes()).hexdigest(),'size':OUTPUT.stat().st_size,'width':1280,'height':720,'fps':12,'frames':index,'kind':'Chromium viewport capture of actual engine events, sampled visual clock; not live full-speed screen recording','events':receipts,'browserErrors':errors}
+html_path=ROOT/'index.html'
+report={'sha256':hashlib.sha256(OUTPUT.read_bytes()).hexdigest(),'size':OUTPUT.stat().st_size,
+        'canonicalHtmlBytes':html_path.stat().st_size,'canonicalHtmlSha256':hashlib.sha256(html_path.read_bytes()).hexdigest(),
+        'width':1280,'height':720,'fps':12,'frames':index,'kind':'Chromium viewport capture of actual engine events, sampled visual clock; not live full-speed screen recording','events':receipts,'browserErrors':errors}
 (ROOT/'qa/p41-video-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps(report,ensure_ascii=False))

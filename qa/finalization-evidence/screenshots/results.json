@@ -1,5 +1,7 @@
 {
   "html": "index.html",
+  "htmlBytes": 84114615,
+  "htmlSha256": "8a7cf2e674f45bdbc7845baf7b46ec0839aea3214e210d210e9432a9125ae462",
   "screens": [
     {
       "viewport": "1280x720",
@@ -119,7 +121,7 @@
         "textOverflow": []
       },
       "pageCounter": "1/1",
-      "contentLen": 1193,
+      "contentLen": 1194,
       "active": "heroes",
       "windowTitle": "Võ Tướng",
       "screenControl": true,
@@ -599,7 +601,7 @@
         "textOverflow": []
       },
       "pageCounter": "1/1",
-      "contentLen": 1193,
+      "contentLen": 1194,
       "active": "heroes",
       "windowTitle": "Võ Tướng",
       "screenControl": true,

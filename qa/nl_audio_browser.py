@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
+import copy
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-from nl_native_pve_a1_browser import STUB, errors
+from nl_native_pve_a1_browser import ROOT, STUB, errors
 
 AUDIO_KEY = "muu_dinh_tam_quoc_audio_v1"
 
@@ -14,9 +17,10 @@ def open_audio_page(browser, local_store: dict[str, str], width: int):
     page = browser.new_page(viewport={"width": width, "height": 720 if width > 600 else 844})
     page.on("pageerror", lambda error: errors.append(str(error)))
     stub = STUB.replace("__NL_STORE__", json.dumps(local_store, ensure_ascii=False))
-    from pathlib import Path
     page.add_init_script(stub.removeprefix('<script>').removesuffix('</script>'))
-    page.goto((Path(__file__).resolve().parents[1]/'index.html').as_uri(),wait_until='domcontentloaded',timeout=180000)
+    base_url = os.environ.get("NL_BROWSER_HTTP_BASE")
+    target = f"{base_url.rstrip('/')}/index.html" if base_url else (ROOT / "index.html").as_uri()
+    page.goto(target,wait_until='domcontentloaded',timeout=180000)
     return page
 
 
@@ -25,16 +29,26 @@ def check(name: str, value: bool) -> None:
     assert value, name
 
 
+def stable_save(game: dict) -> dict:
+    """Ignore only the city engine's passive wall-clock checkpoint."""
+    snapshot = copy.deepcopy(game)
+    if isinstance(snapshot.get("nlCity"), dict):
+        snapshot["nlCity"].pop("lastAt", None)
+    return snapshot
+
+
 def main() -> None:
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
-        page = open_page(browser, width=1280)
+        browser = p.chromium.launch(headless=True,
+            executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"),
+            args=["--no-sandbox", "--disable-dev-shm-usage"])
+        page = open_audio_page(browser, {}, width=1280)
         check("settings has a dedicated navigation entry", page.locator('.nav[data-tab="settings"]').count() == 1)
         page.locator('.nav[data-tab="settings"]').click()
         check("audio controls render inside the settings screen", page.locator("[data-nl-audio-settings]").is_visible())
 
         before = page.evaluate("""() => ({
-          save:JSON.stringify(window.__P2_QA__.getGame()),
+          save:window.__P2_QA__.getGame(),
           saveVersion:window.__P2_QA__.getGame().version,
           audioAvailable:window.__NL_AUDIO_QA__?.available()===true
         })""")
@@ -50,14 +64,20 @@ def main() -> None:
           settings:window.__NL_AUDIO_QA__.settings(),
           stored:JSON.parse(localStorage.getItem('muu_dinh_tam_quoc_audio_v1')),
           state:window.__NL_AUDIO_QA__.contextState(),
-          save:JSON.stringify(window.__P2_QA__.getGame()),
+          save:window.__P2_QA__.getGame(),
           output:document.querySelector('[data-nlaudio-effects-value]')?.textContent
         })""")
         check("effects and music levels persist independently", state["stored"] == state["settings"] and
               state["settings"]["effects"] == 0.43 and state["settings"]["music"] is True)
         check("mute blocks playback and preview resumes audio on user action", muted_play is False and
               state["state"] in ("running", "suspended") and state["output"] == "43%")
-        check("audio settings do not alter the game Save v5", before["saveVersion"] == 5 and state["save"] == before["save"])
+        before_stable, after_stable = stable_save(before["save"]), stable_save(state["save"])
+        same_save = before_stable == after_stable
+        if not same_save:
+            print("AUDIO_SAVE_NON_CLOCK_DIFF", json.dumps({key: {"before": before_stable.get(key), "after": after_stable.get(key)}
+                  for key in set(before_stable) | set(after_stable)
+                  if before_stable.get(key) != after_stable.get(key)}, ensure_ascii=False), flush=True)
+        check("audio settings do not alter the game Save v5", before["saveVersion"] == 5 and same_save)
 
         battle_cues = page.evaluate("""() => {
           const q=window.__P2_QA__,Ctor=window.AudioContext||window.webkitAudioContext;

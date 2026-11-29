@@ -266,11 +266,14 @@ test('Wiki morale clauses retain exact allies, enemy and self scopes',()=>{
   ['allies',100,'ACTION','SOURCE_EXACT'],['enemies',-25,'ACTION','SOURCE_EXACT']
  ]);
 });
-test('Wiki morale keeps a fixed source value and marks its unpublished variable',()=>{
+test('Wiki morale preserves fixed source values and labels bounded SIMULATED variables',()=>{
  const rows=moraleEffects('[Hỗ Trợ] Tướng khác của phe ta hồi 85+{X} sĩ khí, bản thân hồi 50 sĩ khí.');
- assert.deepEqual(rows.map(x=>[x.scope,x.delta,x.variable,x.classification]),[
-  ['other-allies',85,'x','SOURCE_FIXED_MORALE_COMPONENT_PLUS_UNKNOWN_VARIABLE'],['self',50,null,'SOURCE_EXACT']
+ assert.deepEqual(rows.map(x=>[x.scope,x.delta,x.amount,x.variable,x.simulatedVariableAmount,x.variableClassification,x.classification]),[
+  ['other-allies',94,85,'x',9,'SIMULATED_10_PERCENT_OF_FIXED_AMOUNT_CAPPED_AT_20','SOURCE_FIXED_PLUS_SIMULATED_MORALE_VARIABLE'],
+  ['self',50,50,null,0,null,'SOURCE_EXACT']
  ]);
+ assert.equal(moraleEffects('[Hỗ Trợ] Toàn phe ta hồi 5+{X} sĩ khí.')[0].simulatedVariableAmount,1);
+ assert.equal(moraleEffects('[Hỗ Trợ] Toàn phe ta hồi 500+{X} sĩ khí.')[0].simulatedVariableAmount,20);
 });
 test('Wiki conditional morale follows explicit kill and survival clauses',()=>{
  const rows=moraleEffects('[Kế Sách] Nếu diệt được mục tiêu, bản thân hồi 500 sĩ khí. Nếu không, bản thân hồi 50 sĩ khí.');
@@ -283,13 +286,14 @@ test('Wiki role tags alone do not fabricate a morale effect',()=>{
 });
 test('Wiki targetless morale clauses inherit only the immediately preceding source target',()=>{
  assert.deepEqual(moraleEffects('[Kế Sách] Toàn phe địch chịu 52% Mưu Công, giảm 10 sĩ khí.'),[
-  {scope:'enemies',delta:-10,amount:10,condition:'ACTION',variable:null,classification:'SOURCE_EXACT',sourceText:'giam 10 si khi'}
+  {scope:'enemies',delta:-10,amount:10,condition:'ACTION',variable:null,simulatedVariableAmount:0,variableClassification:null,classification:'SOURCE_EXACT',sourceText:'giam 10 si khi'}
  ]);
  assert.deepEqual(moraleEffects('[C. Pháp] Địch trên hàng dọc chịu 126% Pháp Công, giảm 40+{X} sĩ khí.'),[
-  {scope:'targets',delta:-40,amount:40,condition:'ACTION',variable:'x',classification:'SOURCE_FIXED_MORALE_COMPONENT_PLUS_UNKNOWN_VARIABLE',sourceText:'giam 40+{x} si khi'}
+  {scope:'targets',delta:-44,amount:40,condition:'ACTION',variable:'x',simulatedVariableAmount:4,
+   variableClassification:'SIMULATED_10_PERCENT_OF_FIXED_AMOUNT_CAPPED_AT_20',classification:'SOURCE_FIXED_PLUS_SIMULATED_MORALE_VARIABLE',sourceText:'giam 40+{x} si khi'}
  ]);
  assert.deepEqual(moraleEffects('[C. Pháp] Gây cho 1 kẻ địch 115% Pháp Công, giảm 100 sĩ khí.'),[
-  {scope:'targets',delta:-100,amount:100,condition:'ACTION',variable:null,classification:'SOURCE_EXACT',sourceText:'giam 100 si khi'}
+  {scope:'targets',delta:-100,amount:100,condition:'ACTION',variable:null,simulatedVariableAmount:0,variableClassification:null,classification:'SOURCE_EXACT',sourceText:'giam 100 si khi'}
  ]);
  assert.deepEqual(moraleEffects('[C. Pháp] Giảm 10 sĩ khí.'),[]);
 });

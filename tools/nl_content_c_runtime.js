@@ -1214,9 +1214,17 @@ function inferredDescriptor(label,role,boss){
  return {tag:s,pattern:'single',kind:role==='strategist'?'magic':role==='cavalry'?'tactic':'physical',mult};
 }
 function mobileTextKey(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d');}
-// Parse only literal Mobile skill morale clauses. A fixed `25+{X}` component
-// is applied as 25 while the unpublished variable remains explicitly marked.
+// Parse literal Mobile skill morale clauses. Where the Wiki publishes `n+{X}`
+// but not X's formula, preserve n and label the bounded project estimate.
 // === WIKI-SKILL-MORALE-ADAPTER ===
+// The Mobile Wiki exposes fixed morale plus an unresolved {X} in some skills.
+// Preserve the fixed source value and apply one bounded, explicitly simulated
+// contribution instead of silently dropping the variable component.
+const MOBILE_SOURCE_MORALE_VARIABLE_RULE=Object.freeze({classification:'SIMULATED_10_PERCENT_OF_FIXED_AMOUNT_CAPPED_AT_20',rate:.10,cap:20,minimum:1});
+function mobileSourceMoraleVariableAmount(amount){
+ return Math.min(MOBILE_SOURCE_MORALE_VARIABLE_RULE.cap,Math.max(MOBILE_SOURCE_MORALE_VARIABLE_RULE.minimum,
+   Math.round(Math.max(0,amount)*MOBILE_SOURCE_MORALE_VARIABLE_RULE.rate)));
+}
 function mobileSourceMoraleEffects(description){
  const text=mobileTextKey(description),rows=[],seen=new Set(),explicitRanges=[];
  const subject='(tuong khac(?: cua)? phe ta|cac tuong khac(?: cua)? phe ta|toan phe ta|ban than|toan phe dich|muc tieu(?: dich)?)';
@@ -1229,8 +1237,10 @@ function mobileSourceMoraleEffects(description){
   const start=Math.max(text.lastIndexOf('.',at-1),text.lastIndexOf(';',at-1))+1,context=text.slice(start,at);
   explicitRanges.push([at,at+String(match[0]||'').length]);
   const condition=/neu khong(?:\s|,)/.test(context)?'TARGET_SURVIVES':/neu (?:diet|ha) duoc muc tieu/.test(context)?'TARGET_KILLED':'ACTION';
-  rows.push({scope:scopeOf(subjectLabel),delta:(verb==='giam'||verb==='mat'?-1:1)*amount,amount,condition,
-   variable:variable||null,classification:variable?'SOURCE_FIXED_MORALE_COMPONENT_PLUS_UNKNOWN_VARIABLE':'SOURCE_EXACT',sourceText:match[0]});
+  const simulatedVariableAmount=variable?mobileSourceMoraleVariableAmount(amount):0;
+  rows.push({scope:scopeOf(subjectLabel),delta:(verb==='giam'||verb==='mat'?-1:1)*(amount+simulatedVariableAmount),amount,condition,
+   variable:variable||null,simulatedVariableAmount,variableClassification:variable?MOBILE_SOURCE_MORALE_VARIABLE_RULE.classification:null,
+   classification:variable?'SOURCE_FIXED_PLUS_SIMULATED_MORALE_VARIABLE':'SOURCE_EXACT',sourceText:match[0]});
  };
  for(const m of text.matchAll(direct))add(m,m[1],m[2],m[3],m[4]);
  for(const m of text.matchAll(grant))add(m,m[1],'tang',m[2],m[3]);
@@ -1258,8 +1268,10 @@ function mobileSourceMoraleEffects(description){
    const prefix=text.slice(Math.max(text.lastIndexOf('.',at-1),text.lastIndexOf(';',at-1))+1,at);
    const condition=/neu khong(?:\s|,)/.test(prefix)?'TARGET_SURVIVES':/neu (?:diet|ha) duoc muc tieu/.test(prefix)?'TARGET_KILLED':'ACTION';
    const key=at+':'+inheritedScope+':'+m[1]+':'+m[2];if(seen.has(key))continue;seen.add(key);
-   rows.push({scope:inheritedScope,delta:(m[1]==='giam'||m[1]==='mat'?-1:1)*amount,amount:Number(m[2]),condition,
-    variable:m[3]||null,classification:m[3]?'SOURCE_FIXED_MORALE_COMPONENT_PLUS_UNKNOWN_VARIABLE':'SOURCE_EXACT',sourceText:m[0]});
+   const simulatedVariableAmount=m[3]?mobileSourceMoraleVariableAmount(amount):0;
+   rows.push({scope:inheritedScope,delta:(m[1]==='giam'||m[1]==='mat'?-1:1)*(amount+simulatedVariableAmount),amount:Number(m[2]),condition,
+    variable:m[3]||null,simulatedVariableAmount,variableClassification:m[3]?MOBILE_SOURCE_MORALE_VARIABLE_RULE.classification:null,
+    classification:m[3]?'SOURCE_FIXED_PLUS_SIMULATED_MORALE_VARIABLE':'SOURCE_EXACT',sourceText:m[0]});
   }
  }
  return rows;
@@ -1637,6 +1649,8 @@ function descriptor(skill,role,boss,effects=[]){
  }
  out.sourceApplications=mobileSourceApplications(source,effects);
  out.sourceMoraleEffects=mobileSourceMoraleEffects(text);
+ const sourceMoraleHasVariable=out.sourceMoraleEffects.some(effect=>effect.variable),
+   sourceMoraleVariableUnresolved=out.sourceMoraleEffects.some(effect=>effect.variable&&!Number.isFinite(effect.simulatedVariableAmount));
  const roleTags=new Set(['vat ly','thuong','c. phap','c.phap','ke sach','ho tro']);
  const appliedSourceTags=new Set(out.sourceApplications.map(app=>mobileTextKey(app.sourceName)));
  const unresolvedSourceTags=[...sourceFold.matchAll(/\[([^\]]+)\]/g)].map(match=>mobileTextKey(match[1]))
@@ -1655,19 +1669,21 @@ function descriptor(skill,role,boss,effects=[]){
  const pureMorale=out.sourceMoraleEffects.length&&!/(?:gây|chịu|tấn công|trị liệu|hồi phục)\b/i.test(text);
  if(pureMorale){
    const ally=out.sourceMoraleEffects.find(effect=>effect.delta>0&&['allies','other-allies','self'].includes(effect.scope));
-   out.pattern='morale';out.kind='tactic';out.mult=0;out.bonusMorale=ally?.amount||0;
+   out.pattern='morale';out.kind='tactic';out.mult=0;out.bonusMorale=ally?.delta||0;
    out.sourceMoraleOnly=true;out.sourceMoraleScope=ally?.scope==='other-allies'?'OTHER_ALLIES':ally?.scope==='allies'?'ALL_ALLIES':'SOURCE_SCOPED';
    out.sourceSkillClassification='SOURCE_MORALE_ONLY_ADAPTED';
    out.skillFieldProvenance.coefficient='NOT_APPLICABLE_MORALE_ONLY';
    out.skillFieldProvenance.target='DERIVED_FROM_SOURCE';
-   out.skillFieldProvenance.secondaryEffects=out.sourceMoraleEffects.some(effect=>effect.variable)?'UNRESOLVED_SOURCE_MORALE_VARIABLE':'SOURCE_MORALE_EFFECTS_ADAPTED';
+   out.skillFieldProvenance.secondaryEffects=sourceMoraleVariableUnresolved?'UNRESOLVED_SOURCE_MORALE_VARIABLE':
+     sourceMoraleHasVariable?'SIMULATED_SOURCE_MORALE_VARIABLE':'SOURCE_MORALE_EFFECTS_ADAPTED';
    return out;
  }
  const selfHeal=sourceFold.match(/ban than nhan tri lieu\s*\(\s*muc tri lieu bang\s*(\d+(?:[.,]\d+)?)\s*%\s*muu cong\s*\)/);
  if(selfHeal){
    out.pattern='heal';out.kind='magic';out.mult=Number(selfHeal[1].replace(',','.'))/100;out.healCount=1;out.sourceHealTargetMode='SELF';
    out.sourceSkillClassification='SOURCE_HEAL_COEFFICIENT_ADAPTED';out.skillFieldProvenance.coefficient='DERIVED_FROM_SOURCE';
-   out.skillFieldProvenance.target='SOURCE_EXACT';out.skillFieldProvenance.secondaryEffects=out.sourceMoraleEffects.length?'SOURCE_HEAL_AND_MORALE_ADAPTED':out.sourceApplications.length?'SOURCE_HEAL_AND_STATUS_ADAPTED':'SOURCE_TEXT_RETAINED';
+   out.skillFieldProvenance.target='SOURCE_EXACT';out.skillFieldProvenance.secondaryEffects=sourceMoraleVariableUnresolved?'UNRESOLVED_SOURCE_MORALE_VARIABLE':
+     sourceMoraleHasVariable?'SIMULATED_SOURCE_MORALE_VARIABLE':out.sourceMoraleEffects.length?'SOURCE_HEAL_AND_MORALE_ADAPTED':out.sourceApplications.length?'SOURCE_HEAL_AND_STATUS_ADAPTED':'SOURCE_TEXT_RETAINED';
    return out;
  }
  const damageStart=fold.search(/(?:gây|chịu|tấn công)\s+(?:cho\s+)?/);
@@ -1709,7 +1725,8 @@ function descriptor(skill,role,boss,effects=[]){
    else if(sourceDamageOne)out.skillFieldProvenance.secondaryEffects=out.sourceApplications.length?'SOURCE_DAMAGE_ONE_AND_CATALOG_STATUSES_ADAPTED':'PARTIAL_SOURCE_DAMAGE_ONE_STATUS_ADAPTED';
    else if(out.sourceLowTroopScaling)out.skillFieldProvenance.secondaryEffects='SIMULATED_LOW_TROOP_DAMAGE_SCALING_WITH_SOURCE_TARGET_ADAPTED';
    else if(hasUnresolvedSecondary)out.skillFieldProvenance.secondaryEffects='UNRESOLVED_SECONDARY_EFFECTS';
-   else if(out.sourceMoraleEffects.some(effect=>effect.variable))out.skillFieldProvenance.secondaryEffects='UNRESOLVED_SOURCE_MORALE_VARIABLE';
+   else if(sourceMoraleVariableUnresolved)out.skillFieldProvenance.secondaryEffects='UNRESOLVED_SOURCE_MORALE_VARIABLE';
+   else if(sourceMoraleHasVariable)out.skillFieldProvenance.secondaryEffects='SIMULATED_SOURCE_MORALE_VARIABLE';
    else if(out.sourceApplications.length&&out.sourceMoraleEffects.length)out.skillFieldProvenance.secondaryEffects='SOURCE_STATUS_AND_MORALE_ADAPTED';
    else if(out.sourceApplications.length)out.skillFieldProvenance.secondaryEffects='SOURCE_EFFECT_CATALOG_ADAPTED';
    else if(out.sourceMoraleEffects.length)out.skillFieldProvenance.secondaryEffects='SOURCE_MORALE_EFFECTS_ADAPTED';
@@ -1729,7 +1746,7 @@ function descriptor(skill,role,boss,effects=[]){
 function mobileSkillAudit(){
  const rows={totalUnits:0,sourceExactUnits:0,sourceExactWithNameAndDescription:0,withNameAndDescription:0,
    sourceExactDamageAdapted:0,sourceExactHealAdapted:0,sourceDamageAdapted:0,sourceHealAdapted:0,
-   sourceExactMoraleAdapted:0,sourceMoraleEffectUnits:0,sourceMoraleEffectRows:0,sourceMoraleVariablesUnresolved:0,
+   sourceExactMoraleAdapted:0,sourceMoraleEffectUnits:0,sourceMoraleEffectRows:0,sourceMoraleVariablesSimulated:0,sourceMoraleVariablesUnresolved:0,
    sourceEffectUnits:0,sourceEffectRows:0,sourceEffectIds:new Set(),sourceEffectNames:new Set(),
    sourceStatusAdapted:0,sourceStatusAdaptedUnits:0,sourceStatusIds:new Set(),sourceStatusOnlyAdapted:0,
    sourceLeastTroopsTargets:0,sourceLowTroopScaledSkills:0,sourceConditionalMoraleBranches:0,
@@ -1750,7 +1767,8 @@ function mobileSkillAudit(){
    if(d.sourceConditionalMorale)rows.sourceConditionalMoraleBranches++;
    if(d.sourceMoraleEffects?.length){rows.sourceMoraleEffectUnits++;rows.sourceMoraleEffectRows+=d.sourceMoraleEffects.length;
      if(sourceExact)rows.sourceExactMoraleAdapted++;
-     rows.sourceMoraleVariablesUnresolved+=d.sourceMoraleEffects.filter(effect=>effect.variable).length;
+   rows.sourceMoraleVariablesSimulated+=d.sourceMoraleEffects.filter(effect=>effect.variable&&Number.isFinite(effect.simulatedVariableAmount)).length;
+   rows.sourceMoraleVariablesUnresolved+=d.sourceMoraleEffects.filter(effect=>effect.variable&&!Number.isFinite(effect.simulatedVariableAmount)).length;
    }
    if(d.sourceApplications?.length){rows.sourceStatusAdapted+=d.sourceApplications.length;rows.sourceStatusAdaptedUnits++;
      for(const effect of d.sourceApplications)rows.sourceStatusIds.add(effect.sourceId);}
@@ -2469,12 +2487,16 @@ function applyMobileSourceMoraleEffects(actor,event,descriptor,applyMorale=p2Mor
   for(const target of new Set(targets)){
    const before=Number(target.morale)||0;applyMorale(target,effect.delta);const after=Number(target.morale)||0;
    rows.push({scope:effect.scope,targetId:target.id,target:target.name,requestedDelta:effect.delta,appliedDelta:after-before,
-    condition:effect.condition,variable:effect.variable||null,classification:effect.classification});
+    sourceAmount:effect.amount,condition:effect.condition,variable:effect.variable||null,
+    simulatedVariableAmount:effect.simulatedVariableAmount||0,variableClassification:effect.variableClassification||null,
+    classification:effect.classification});
   }
  }
  if(!rows.length)return;
  event.mobileSourceMoraleChanges=rows;
- event.description+=' Sĩ khí nguồn: '+rows.map(row=>row.target+' '+(row.appliedDelta>=0?'+':'')+row.appliedDelta).join(' · ')+'.';
+ const variableRows=rows.filter(row=>row.simulatedVariableAmount>0),variableNote=variableRows.length?
+  ' SIMULATED {X}: '+variableRows.map(row=>{const delta=Math.sign(row.requestedDelta)*row.simulatedVariableAmount;return row.target+' '+(delta>=0?'+':'')+delta;}).join(' · '):'';
+ event.description+=' Sĩ khí nguồn: '+rows.map(row=>row.target+' '+(row.appliedDelta>=0?'+':'')+row.appliedDelta).join(' · ')+'.'+variableNote+(variableNote?'.':'');
  event.state=p2Snapshot();battle.log=event.description;
  const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
 }

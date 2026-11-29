@@ -86,7 +86,7 @@ def main():
             mobileNpcSkillAudit:skillAudit.totalUnits===25195&&skillAudit.sourceExactUnits===23944&&
               skillAudit.sourceExactWithNameAndDescription===23944&&skillAudit.sourceExactSkillNames===694&&
               skillAudit.sourceExactDamageAdapted>5000&&skillAudit.sourceExactHealAdapted>1000&&
-              skillAudit.sourceExactMoraleAdapted>0&&skillAudit.sourceEffectUnits===18250&&
+              skillAudit.sourceExactMoraleAdapted>0&&skillAudit.sourceMoraleVariablesSimulated>0&&skillAudit.sourceMoraleVariablesUnresolved===0&&skillAudit.sourceEffectUnits===18250&&
               skillAudit.sourceEffectRows===36480&&skillAudit.sourceEffectIds===134&&skillAudit.sourceEffectNames===134&&
               skillAudit.sourceStatusAdapted>3000&&skillAudit.sourceStatusAdaptedUnits>3000&&skillAudit.legacySourceStatusIds<=39&&skillAudit.sourceStatusIds>=24&&
               skillAudit.simulatedFallback>0&&skillAudit.sourceEdition==='CURRENT_VNG_MOBILE_WIKI_VIETNAMESE'};
@@ -596,6 +596,35 @@ def main():
               allies.every(unit=>unit.morale===45)&&moraleUnit.morale===0&&moraleEvent.description.includes('45 sĩ khí');
             q.closeBattle('city');q.setGame(beforeMoraleProbe);
           }else checks.mobileMoraleInNativeCombat=false;
+          const variableMoraleProbe=c.skillProbe('Thiên Chinh'),variableMoraleDescriptor=variableMoraleProbe&&
+            c.describeSkill(variableMoraleProbe.skill,variableMoraleProbe.role||'strategist',false),variableMoraleEffect=variableMoraleDescriptor?.sourceMoraleEffects?.find(effect=>effect.variable);
+          checks.mobileMoraleVariableDescriptor=variableMoraleEffect?.amount===85&&variableMoraleEffect?.simulatedVariableAmount===9&&
+            variableMoraleEffect?.delta===94&&variableMoraleEffect?.variableClassification==='SIMULATED_10_PERCENT_OF_FIXED_AMOUNT_CAPPED_AT_20'&&
+            variableMoraleDescriptor?.skillFieldProvenance?.secondaryEffects==='SIMULATED_SOURCE_MORALE_VARIABLE';
+          if(variableMoraleProbe){
+            const variableMap=c.map(variableMoraleProbe.mapId),variableState=JSON.parse(JSON.stringify(beforeMoraleProbe));
+            variableState.nlContentC.mobileCommanderLevel=440;
+            for(const previous of variableMap.npcs.slice(0,variableMoraleProbe.npcIndex))variableState.nlContentC.cleared[previous.id]=true;
+            delete variableState.nlContentC.cleared[variableMoraleProbe.npcId];q.setGame(variableState);
+            const variableLaunched=c.startNpc(variableMoraleProbe.npcId),variableBattle=q.debugBattle(),variableCaster=variableBattle?.e?.find(unit=>unit.slot===variableMoraleProbe.slot&&unit.nlMobileSource?.sourceSkillName==='Thiên Chinh'),
+              variableRecipient=variableBattle?.e?.find(unit=>unit!==variableCaster&&unit.hp>0),variableEnemy=variableBattle?.p?.find(unit=>unit.hp>0);
+            for(const unit of variableBattle?.e||[])unit.morale=0;for(const unit of variableBattle?.p||[])unit.morale=100;
+            if(variableCaster)variableCaster.morale=100;
+            const variableEventCount=variableBattle?.events?.length||0;if(variableCaster)q.perform(variableCaster);
+            const variableEvent=variableBattle?.events?.at(-1),variableAllyChange=variableEvent?.mobileSourceMoraleChanges?.find(change=>change.targetId===variableRecipient?.id),
+              variableEnemyChange=variableEvent?.mobileSourceMoraleChanges?.find(change=>change.targetId===variableEnemy?.id);
+            checks.mobileMoraleVariableNative=!!variableLaunched&&!!variableCaster&&!!variableRecipient&&!!variableEnemy&&
+              variableBattle.events.length===variableEventCount+1&&variableEvent?.actor===variableCaster.name&&
+              variableAllyChange?.sourceAmount===85&&variableAllyChange?.simulatedVariableAmount===9&&
+              variableAllyChange?.requestedDelta===94&&variableAllyChange?.appliedDelta===94&&
+              variableAllyChange?.classification==='SOURCE_FIXED_PLUS_SIMULATED_MORALE_VARIABLE'&&
+              variableEnemyChange?.requestedDelta===-20&&variableEnemyChange?.appliedDelta===-20&&
+              variableRecipient.morale===94&&variableEnemy.morale===80&&
+              variableEvent?.description.includes('SIMULATED {X}')&&variableEvent.description.includes('+9');
+            checks.mobileMoraleVariableDiagnostics={skill:variableCaster?.skill,effect:variableMoraleEffect,
+              ally:variableAllyChange,enemy:variableEnemyChange,allyMorale:variableRecipient?.morale,enemyMorale:variableEnemy?.morale};
+            q.closeBattle('city');q.setGame(beforeMoraleProbe);
+          }else checks.mobileMoraleVariableNative=false;
           // Source Hỗn Loạn and Thủ Hộ are applied by the real native P2 event/status/hit path.
           q.closeBattle('city');
           const beforeStatusProbe=q.getGame();
@@ -1184,7 +1213,7 @@ def main():
         audit=out.get("mobileNpcSkillAuditStats") or {}
         summary["skillAudit"]={key:audit.get(key) for key in (
             "totalUnits","sourceStatusIds","legacySourceStatusIds",
-            "unresolvedSecondaryEffects","sourceMoraleVariablesUnresolved") if key in audit}
+            "unresolvedSecondaryEffects","sourceMoraleVariablesSimulated","sourceMoraleVariablesUnresolved") if key in audit}
         if "mobileNpcSkillAudit" in failed:
             summary["mobileNpcSkillAuditStats"]=audit
         if "mobileSourceLastStandLowestAllyTarget" in failed:
@@ -1192,6 +1221,8 @@ def main():
             summary["mobileSourceLastStandNativeDiagnostics"]=out.get("mobileSourceLastStandNativeDiagnostics")
         if "mobileSourceEffectInNativeCombat" in failed:
             summary["mobileSourceEffectDiagnostics"]=out.get("mobileSourceEffectDiagnostics")
+        if any(key in failed for key in ("mobileMoraleVariableDescriptor","mobileMoraleVariableNative")):
+            summary["mobileMoraleVariableDiagnostics"]=out.get("mobileMoraleVariableDiagnostics")
         print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
     server.shutdown();server.server_close();server_thread.join(timeout=1)
