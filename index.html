@@ -45976,19 +45976,27 @@ function wikiExtraSourceApplications(skill,effects,existing){
   if(!rule||!source||done.has(id))continue;
   const detail=mobileTextKey(ef.detail||''),name=mobileTextKey(source.name),at=f.indexOf('['+name+']'),context=at>=0?f.slice(Math.max(0,at-110),at+150):'';
   const pct=detail.match(/(\d+(?:[.,]\d+)?)\s*%/)||context.match(/(?:tang|giam|toi da|thap hon|khong vuot qua)\s*(\d+(?:[.,]\d+)?)\s*%/),n=pct?clamp(Number(pct[1].replace(',','.'))/100,0,.95):.15;
+  const sourceUndispellable=!!source.und||/khong the giai tru/.test(context);
   const fearChance=id==='85'?(detail.match(/(?:ti le|xac suat)\s*(\d+(?:[.,]\d+)?)\s*%/)||context.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:khien|co hoi|ti le)/)):null,
     fearPvpChance=id==='85'?f.match(/chien dau voi nguoi choi khac[^)]*?xac suat la\s*(\d+(?:[.,]\d+)?)\s*%/):null,
     fearApplicationChance=fearChance?clamp(Number(fearChance[1].replace(',','.'))/100,0,1):1,
     fearPvpApplicationChance=fearPvpChance?clamp(Number(fearPvpChance[1].replace(',','.'))/100,0,1):fearApplicationChance;
+  const stackedConfusion=id==='75'?f.match(/cong don\s+(\d+)\s+tang[\s\S]{0,80}?\[hon loan\]\s*(\d+)\s*luot/):null,
+    stackTrigger=stackedConfusion?{sourceId:'2',sourceName:MOBILE_BUFFS.records?.['2']?.name||'Hỗn Loạn',
+      kind:MOBILE_CONTROL_STATUS,turns:clamp(Number(stackedConfusion[2])||1,1,31),
+      dispelPolicy:MOBILE_BUFFS.records?.['2']?.und?'unremovable':'removable',
+      formulaClassification:'SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL'}:null;
   const turns=clamp(Number((detail.match(/(\d+)\s*luot/)||context.match(/duy tri\s*(\d+)\s*luot/))?.[1])||2,1,31);
   const polarity=source.type==='debuff'?'harmful':'beneficial',scope=/toan phe ta/.test(context)?'allies':/toan phe dich/.test(context)?'enemies':/ban than|tu than/.test(context)?'self':polarity==='harmful'?'targets':'self';
   const kind=rule.kind||'mobile-wiki-source-'+id;
-  if(!NL_GAME_DATA.statusEffects.effects[kind])NL_GAME_DATA.statusEffects.effects[kind]={duration:1,polarity,dispelPolicy:source.und?'undispellable':'removable',stackingPolicy:'replace-duration',expirePhase:rule.control?'owner-action':'round-end',removeAfterOwnAction:!!rule.control,...(rule.control?{skipActionChance:1}:{})};
+  if(!NL_GAME_DATA.statusEffects.effects[kind])NL_GAME_DATA.statusEffects.effects[kind]={duration:1,polarity,dispelPolicy:sourceUndispellable?'undispellable':'removable',stackingPolicy:'replace-duration',expirePhase:rule.control?'owner-action':'round-end',removeAfterOwnAction:!!rule.control,...(rule.control?{skipActionChance:1}:{})};
   rows.push({sourceId:id,sourceName:source.name,sourceDescription:source.ing,detail:ef.detail||'',kind,mechanic:rule.instant||'wiki-shared',scope:rule.instant==='instant-dispel-limited'?'targets':id==='96'?'self':scope,turns,
     chance:id==='85'?fearApplicationChance:1,chanceClassification:id==='85'?(fearChance?'SOURCE_EXACT_EFFECT_CHANCE':'SIMULATED_DEFAULT_100_PERCENT_APPLICATION_CHANCE'):null,
     pvpChance:id==='85'?fearPvpApplicationChance:null,pvpChanceClassification:id==='85'?(fearPvpChance?'SOURCE_EXACT_PVP_CHANCE_OVERRIDE':'SIMULATED_INHERIT_PVE_APPLICATION_CHANCE'):null,
-    clearOnDamage:!!rule.clearOnDamage,stack:!!rule.stack,values:typeof rule.values==='function'?rule.values(n):rule.values,dispelPolicy:source.und?'undispellable':'removable',
-    formulaClassification:id==='85'?'SOURCE_EXACT_RANDOM_ALLY_CONTROL_WITH_CLEAR_ON_DAMAGE':'SIMULATED_SOURCE_SEMANTICS_SCOPE_AND_MISSING_MAGNITUDE',
+    clearOnDamage:!!rule.clearOnDamage,stack:!!rule.stack,values:typeof rule.values==='function'?rule.values(n):rule.values,dispelPolicy:sourceUndispellable?'undispellable':'removable',
+    stackThreshold:stackTrigger?Number(stackedConfusion[1]):null,stackTrigger,stackTriggerClassification:stackTrigger?'SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL':null,
+    stackResetClassification:stackTrigger?'SIMULATED_RESET_AFTER_TRIGGER':null,
+    formulaClassification:id==='85'?'SOURCE_EXACT_RANDOM_ALLY_CONTROL_WITH_CLEAR_ON_DAMAGE':stackTrigger?'SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL_WITH_SIMULATED_RESET':'SIMULATED_SOURCE_SEMANTICS_SCOPE_AND_MISSING_MAGNITUDE',
     unresolvedMechanics:id==='85'?[...(!fearChance?['SOURCE_FEAR_APPLICATION_CHANCE_NOT_PUBLISHED']:[]),...(!fearPvpChance?['SOURCE_FEAR_PVP_CHANCE_NOT_PUBLISHED']:[])]:[]});
   done.add(id);
  }
@@ -46487,6 +46495,7 @@ function descriptor(skill,role,boss,effects=[]){
  const appliedSourceTags=new Set(out.sourceApplications.flatMap(app=>[
    mobileTextKey(app.sourceName),mobileTextKey(MOBILE_BUFFS.records?.[String(app.sourceId)]?.name),
   mobileTextKey(app.conditionSourceName),
+   mobileTextKey(app.stackTrigger?.sourceName),
    ...(MOBILE_SOURCE_SKILL_TAG_ALIASES[String(app.sourceId)]||[]).map(mobileTextKey)
  ]).filter(Boolean));
  const unresolvedSourceTags=[...sourceFold.matchAll(/\[([^\]]+)\]/g)].map(match=>mobileTextKey(match[1]))
@@ -46791,11 +46800,22 @@ function applyMobileSourceStatus(unit,app){
    sourceName:app.sourceName,sourceDescription:app.sourceDescription,sourceDetail:app.detail,
    transmittedBySourceEffectId:app.transmittedBySourceEffectId||null,
    clearOnDamage:!!app.clearOnDamage,
+   triggeredBySourceEffectId:app.triggeredBySourceEffectId||null,sourceStackThreshold:app.sourceStackThreshold||null,
+   stackOutcomeSourceEffectId:app.stackTrigger?.sourceId||app.stackOutcomeSourceEffectId||null,stackResetClassification:app.stackResetClassification||null,
    applicationChanceClassification:app.chanceClassification||null,pvpChanceClassification:app.pvpChanceClassification||null,
    dispelPolicy:app.dispelPolicy||NL_GAME_DATA.statusEffects.effects[app.kind]?.dispelPolicy||'removable',
    formulaClassification:app.formulaClassification||'SOURCE_EXACT_BEHAVIOR_WITH_P2_ADAPTER',wikiStack:!!app.stack,valueEvidence:app.valueEvidence||null,
    unresolvedMechanics:app.unresolvedMechanics||[]};
- if(app.sourceId==='75'&&status.stacks>=3){unit.effects=unit.effects.filter(e=>e!==status);const kind='mobile-wiki-source-76';NL_GAME_DATA.statusEffects.effects[kind]={duration:1,polarity:'harmful',dispelPolicy:'undispellable',stackingPolicy:'replace-duration',expirePhase:'owner-action',removeAfterOwnAction:true,skipActionChance:1};applyMobileSourceStatus(unit,{sourceId:'76',sourceName:'Hôn Mê',kind,turns:1,values:{},dispelPolicy:'undispellable'});}
+ if(app.sourceId==='75'&&status.stacks>=(nat(app.stackThreshold)||3)){
+   unit.effects=unit.effects.filter(effect=>effect!==status);
+   const trigger=app.stackTrigger||{sourceId:'76',sourceName:'Hôn Mê',kind:'mobile-wiki-source-76',turns:1,dispelPolicy:'undispellable',formulaClassification:'SOURCE_EXACT_STACKED_STUN_ADAPTER'};
+   if(trigger.sourceId==='76')NL_GAME_DATA.statusEffects.effects[trigger.kind]={duration:1,polarity:'harmful',dispelPolicy:'undispellable',stackingPolicy:'replace-duration',expirePhase:'owner-action',removeAfterOwnAction:true,skipActionChance:1};
+   applyMobileSourceStatus(unit,{sourceId:String(trigger.sourceId),sourceName:trigger.sourceName,sourceDescription:MOBILE_BUFFS.records?.[String(trigger.sourceId)]?.ing||'',
+     kind:trigger.kind,turns:trigger.turns,values:{},dispelPolicy:trigger.dispelPolicy,triggeredBySourceEffectId:'75',
+     sourceStackThreshold:nat(app.stackThreshold)||3,stackOutcomeSourceEffectId:String(trigger.sourceId),
+     stackResetClassification:app.stackResetClassification||'SIMULATED_RESET_AFTER_TRIGGER',
+     formulaClassification:trigger.formulaClassification});
+ }
  return true;
 }
 function awakeningDescriptor(id){
@@ -49849,6 +49869,13 @@ setInterval(tick,1000);setInterval(save,15000);window.addEventListener('beforeun
      chooser.replaceChildren(...pages.map((p,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=`${i+1} · ${p.label}`;opt.title=p.label;return opt}));
      let idx=Math.min(Math.max(0,pageIndex[tab]||0),pages.length-1);
      const stable=pageKey[tab]?pages.findIndex(p=>p.key===pageKey[tab]):-1;if(stable>=0)idx=stable;
+     else if(tab==='city'&&pageKey[tab]){
+       // Building detail panes are conditional: an action can remove the detail
+       // root during render. If its page key disappears, return to the playable
+       // city map instead of clamping the old page index to an unrelated screen.
+       const mapFallback=pages.findIndex(p=>p.root?.querySelector?.('.city-visual'));
+       if(mapFallback>=0)idx=mapFallback;
+     }
      if(requestedCityDetail&&tab==='city'){
        const detail=document.querySelector('#detail-building');
        const hit=pages.findIndex(p=>detail&&p.root?.contains(detail)&&!(p.choices||[]).some(c=>c.items.some(x=>!c.allowed.includes(x)&&(x===detail||x.contains(detail)))));

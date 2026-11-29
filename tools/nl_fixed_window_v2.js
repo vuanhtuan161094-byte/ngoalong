@@ -186,6 +186,13 @@
      chooser.replaceChildren(...pages.map((p,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=`${i+1} · ${p.label}`;opt.title=p.label;return opt}));
      let idx=Math.min(Math.max(0,pageIndex[tab]||0),pages.length-1);
      const stable=pageKey[tab]?pages.findIndex(p=>p.key===pageKey[tab]):-1;if(stable>=0)idx=stable;
+     else if(tab==='city'&&pageKey[tab]){
+       // Building detail panes are conditional: an action can remove the detail
+       // root during render. If its page key disappears, return to the playable
+       // city map instead of clamping the old page index to an unrelated screen.
+       const mapFallback=pages.findIndex(p=>p.root?.querySelector?.('.city-visual'));
+       if(mapFallback>=0)idx=mapFallback;
+     }
      if(requestedCityDetail&&tab==='city'){
        const detail=document.querySelector('#detail-building');
        const hit=pages.findIndex(p=>detail&&p.root?.contains(detail)&&!(p.choices||[]).some(c=>c.items.some(x=>!c.allowed.includes(x)&&(x===detail||x.contains(detail)))));

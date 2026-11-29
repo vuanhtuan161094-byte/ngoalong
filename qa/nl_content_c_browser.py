@@ -328,7 +328,9 @@ def main():
             phaDichProbe=c.skillProbe('Phá Địch Tiên Phong'),phaDichDescriptor=phaDichProbe&&c.describeSkill(phaDichProbe.skill,phaDichProbe.role||'strategist',false,phaDichProbe.effects),
             nhieuLoanProbe=c.skillProbe('Nhiễu Loạn Quân Tâm'),nhieuLoanDescriptor=nhieuLoanProbe&&c.describeSkill(nhieuLoanProbe.skill,nhieuLoanProbe.role||'support',false,nhieuLoanProbe.effects),
             thinhTheProbe=c.skillProbe('Thịnh Thế Vương Quyền'),thinhTheDescriptor=thinhTheProbe&&c.describeSkill(thinhTheProbe.skill,thinhTheProbe.role||'support',false,thinhTheProbe.effects),
-            moonSoulProbe=c.skillProbe('Hổ Tiếu Sơn Lâm'),moonSoulDescriptor=moonSoulProbe&&c.describeSkill(moonSoulProbe.skill,moonSoulProbe.role||'strategist',false,moonSoulProbe.effects);
+            moonSoulProbe=c.skillProbe('Hổ Tiếu Sơn Lâm'),moonSoulDescriptor=moonSoulProbe&&c.describeSkill(moonSoulProbe.skill,moonSoulProbe.role||'strategist',false,moonSoulProbe.effects),
+            tramplingProbe=c.skillProbe('Man Ngưu Khai Sơn'),tramplingDescriptor=tramplingProbe&&c.describeSkill(tramplingProbe.skill,tramplingProbe.role||'strategist',false,tramplingProbe.effects),
+            tramplingVariantProbe=c.skillProbe('Hỏa Ngưu'),tramplingVariantDescriptor=tramplingVariantProbe&&c.describeSkill(tramplingVariantProbe.skill,tramplingVariantProbe.role||'strategist',false,tramplingVariantProbe.effects);
           checks.mobileSourceRandomHealDescriptor=randomHealDescriptor?.sourceHealTargetMode==='RANDOM_ALLY'&&randomHealDescriptor.mult===.75&&
             randomHealDescriptor.healCount===1&&randomHealDescriptor.sourceSkillClassification==='SOURCE_HEAL_COEFFICIENT_ADAPTED';
           checks.mobileSourceOrderedHealWavesDescriptor=orderedHealDescriptor?.sourceHealTargetMode==='ALL_ALLIES'&&
@@ -476,7 +478,7 @@ def main():
             thinhTheDescriptor?.sourceMoraleCost===200&&thinhTheDescriptor?.sourceMoraleCostClassification==='SOURCE_EXACT_BRACKETED_SKILL_COST'&&
             thinhTheDescriptor?.sourceMoraleEffects?.length===0;
           checks.mobileSourceNPCSkillDiagnostics={sevenStep:sevenStepDescriptor,hoangThien:hoangThienDescriptor,phaDich:phaDichDescriptor,
-            nhieuLoan:nhieuLoanDescriptor,thinhThe:thinhTheDescriptor,moonSoul:moonSoulDescriptor};
+            nhieuLoan:nhieuLoanDescriptor,thinhThe:thinhTheDescriptor,moonSoul:moonSoulDescriptor,trampling:tramplingDescriptor,tramplingVariant:tramplingVariantDescriptor};
           const moonSoulApp=appOf(moonSoulDescriptor,'2');
           checks.mobileSourceMoonSoulConditionalDescriptor=!!moonSoulProbe&&moonSoulApp?.requiresSourceEffectId==='33'&&
             moonSoulApp.conditionSourceName==='Nguyệt Hồn'&&moonSoulApp.turns===1&&moonSoulApp.chance===1&&
@@ -487,6 +489,14 @@ def main():
             moonSoulDescriptor?.sourceMoraleEffects?.some(effect=>effect.scope==='targets'&&effect.delta===-165&&effect.amount===150&&
               effect.simulatedVariableAmount===15&&effect.variableClassification==='SIMULATED_10_PERCENT_OF_FIXED_AMOUNT_CAPPED_AT_20')&&
             moonSoulDescriptor?.skillFieldProvenance?.secondaryEffects==='SIMULATED_SOURCE_MORALE_DAMAGE_SCALING';
+          const trampleApp=appOf(tramplingDescriptor,'75'),trampleVariantApp=appOf(tramplingVariantDescriptor,'75');
+          checks.mobileSourceTrampleStackDescriptor=!!tramplingProbe&&!!tramplingVariantProbe&&
+            [trampleApp,trampleVariantApp].every(app=>app?.stack===true&&app.stackThreshold===3&&
+              app.stackTrigger?.sourceId==='2'&&app.stackTrigger?.turns===1&&
+              app.dispelPolicy==='undispellable'&&
+              app.stackTriggerClassification==='SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL'&&
+              app.stackResetClassification==='SIMULATED_RESET_AFTER_TRIGGER'&&
+              app.formulaClassification==='SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL_WITH_SIMULATED_RESET');
           checks.mobileSourceControlDescriptor=controlDescriptor?.sourceApplications?.some(app=>app.sourceId==='2'&&app.kind==='mobile-source-control'&&app.scope==='targets'&&app.chance===.75&&app.turns===1);
           checks.mobileSourceGuardDescriptor=guardDescriptor?.sourceApplications?.some(app=>app.sourceId==='4'&&app.kind==='mobile-source-incoming'&&app.scope==='allies'&&app.values.incomingDamageMultiplier===.65&&app.turns===2);
           checks.mobileSourceNoBuffDescriptor=noBuffDescriptor?.sourceApplications?.some(app=>app.sourceId==='77'&&app.kind==='mobile-source-no-buffs'&&app.scope==='targets'&&app.turns===5&&app.condition==='TARGET_SURVIVES')&&
@@ -973,6 +983,36 @@ def main():
             moonSoulNoMarkerMorale.simulatedVariableAmount===15;
           checks.mobileSourceMoonSoulConditionRequiredDiagnostics={event:moonSoulNoMarkerEvent&&{actor:moonSoulNoMarkerEvent.actor,hits:moonSoulNoMarkerEvent.hits,checks:moonSoulNoMarkerChecks},
             moraleBefore:moonSoulNoMarkerMoraleBefore,moraleChange:moonSoulNoMarkerMorale,targetEffects:moonSoulNoMarkerTarget?.effects};
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const trampleBattle=launchNativeSkillFixture(tramplingProbe),trampleCaster=trampleBattle?.e?.[0],trampleTarget=trampleBattle?.p?.find(unit=>unit.hp>0),
+            trampleStatus=trampleApp,preloadTrampleOne=trampleBattle&&trampleTarget&&trampleStatus&&c.applyMobileSourceStatus(trampleTarget,trampleStatus),
+            preloadTrampleTwo=trampleBattle&&trampleTarget&&trampleStatus&&c.applyMobileSourceStatus(trampleTarget,trampleStatus);
+          const trampleDispelCount=trampleTarget?c.mobileBookCleanse(trampleTarget,10):null,
+            tramplePreloadedStatus=trampleTarget?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='75'),
+            tramplePreloadedStackCount=tramplePreloadedStatus?.stacks;
+          if(trampleBattle&&trampleTarget){for(const unit of trampleBattle.p){unit.maxHp=1000000000;unit.hp=unit.maxHp;unit.alive=true;}}
+          if(trampleBattle&&trampleCaster){trampleCaster.morale=100;q.perform(trampleCaster);}
+          const trampleEvent=trampleBattle?.events?.at(-1),trampleStatusAfter=trampleTarget?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='2'),
+            trampleReplayTarget=trampleEvent?.state?.p?.find(unit=>unit.slot===trampleTarget?.slot),trampleReplayConfusion=trampleReplayTarget?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='2');
+          checks.mobileSourceTrampleConditionalInNativeP2=!!trampleBattle&&!!trampleCaster&&!!trampleTarget&&preloadTrampleOne&&preloadTrampleTwo&&
+            trampleDispelCount===0&&tramplePreloadedStackCount===2&&tramplePreloadedStatus.mobileSource?.dispelPolicy==='undispellable'&&
+            trampleEvent?.actor===trampleCaster.name&&trampleEvent?.skill==='Man Ngưu Khai Sơn'&&
+            trampleEvent?.hits?.some(hit=>hit.team==='p'&&hit.slot===trampleTarget.slot)&&trampleStatusAfter?.turns===1&&
+            trampleStatusAfter.mobileSource?.triggeredBySourceEffectId==='75'&&trampleStatusAfter.mobileSource?.sourceStackThreshold===3&&
+            trampleStatusAfter.mobileSource?.stackOutcomeSourceEffectId==='2'&&trampleStatusAfter.mobileSource?.stackResetClassification==='SIMULATED_RESET_AFTER_TRIGGER'&&
+            !trampleTarget.effects.some(effect=>['75','76'].includes(effect.mobileSource?.sourceEffectId))&&
+            trampleReplayConfusion?.turns===1&&trampleReplayConfusion.mobileSource?.triggeredBySourceEffectId==='75';
+          checks.mobileSourceTrampleConditionalDiagnostics={skill:tramplingProbe?.skill,descriptor:tramplingDescriptor,preloaded:[preloadTrampleOne,preloadTrampleTwo],dispelCount:trampleDispelCount,
+            preloadedStatus:tramplePreloadedStatus&&{stacksBeforeAction:tramplePreloadedStackCount,stacksAfterAction:tramplePreloadedStatus.stacks,sourceId:tramplePreloadedStatus.mobileSource?.sourceEffectId,dispelPolicy:tramplePreloadedStatus.mobileSource?.dispelPolicy},
+            assertions:{battle:!!trampleBattle,caster:!!trampleCaster,target:!!trampleTarget,preload:!!preloadTrampleOne&&!!preloadTrampleTwo,
+              blockedDispel:trampleDispelCount===0&&tramplePreloadedStatus?.mobileSource?.dispelPolicy==='undispellable',
+              thirdStack:tramplePreloadedStackCount===2,actor:trampleEvent?.actor===trampleCaster?.name,skill:trampleEvent?.skill==='Man Ngưu Khai Sơn',
+              targetHit:!!trampleEvent?.hits?.some(hit=>hit.team==='p'&&hit.slot===trampleTarget?.slot),outcome:trampleStatusAfter?.turns===1,
+              outcomeSource:trampleStatusAfter?.mobileSource?.triggeredBySourceEffectId==='75'&&trampleStatusAfter?.mobileSource?.sourceStackThreshold===3&&trampleStatusAfter?.mobileSource?.stackOutcomeSourceEffectId==='2',
+              reset:trampleStatusAfter?.mobileSource?.stackResetClassification==='SIMULATED_RESET_AFTER_TRIGGER',
+              cleared:!trampleTarget?.effects?.some(effect=>['75','76'].includes(effect.mobileSource?.sourceEffectId)),
+              replay:trampleReplayConfusion?.turns===1&&trampleReplayConfusion?.mobileSource?.triggeredBySourceEffectId==='75'},
+            event:trampleEvent&&{actor:trampleEvent.actor,skill:trampleEvent.skill,hits:trampleEvent.hits},targetEffects:trampleTarget?.effects,replayTarget:trampleReplayTarget};
           q.closeBattle('city');q.setGame(beforeStatusProbe);
           const thinhBattle=launchNativeSkillFixture(thinhTheProbe),thinhCaster=thinhBattle?.e?.[0];
           let thinhCostGuardApplied=false;
@@ -1607,6 +1647,10 @@ def main():
             summary["mobileSourceMoonSoulNativeDiagnostics"]=out.get("mobileSourceMoonSoulConditionalDiagnostics")
         if "mobileSourceMoonSoulConditionRequired" in failed:
             summary["mobileSourceMoonSoulNoMarkerDiagnostics"]=out.get("mobileSourceMoonSoulConditionRequiredDiagnostics")
+        if "mobileSourceTrampleStackDescriptor" in failed:
+            summary["mobileSourceTrampleDescriptors"]=out.get("mobileSourceNPCSkillDiagnostics", {}).get("trampling")
+        if "mobileSourceTrampleConditionalInNativeP2" in failed:
+            summary["mobileSourceTrampleNativeDiagnostics"]=out.get("mobileSourceTrampleConditionalDiagnostics")
         if "mobileSourceThinhTheMoraleCostNative" in failed:
             summary["mobileSourceThinhTheMoraleCostDiagnostics"]=out.get("mobileSourceThinhTheMoraleCostDiagnostics")
         for key in ("mobileSourceRandomHealNative", "mobileSourceOrderedHealWavesNative", "mobileSourceOrderedHitNative"):
