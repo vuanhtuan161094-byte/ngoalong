@@ -327,7 +327,8 @@ def main():
             hoangThienProbe=c.skillProbe('Hoàng Thiên Thịnh Thế'),hoangThienDescriptor=hoangThienProbe&&c.describeSkill(hoangThienProbe.skill,hoangThienProbe.role||'strategist',false,hoangThienProbe.effects),
             phaDichProbe=c.skillProbe('Phá Địch Tiên Phong'),phaDichDescriptor=phaDichProbe&&c.describeSkill(phaDichProbe.skill,phaDichProbe.role||'strategist',false,phaDichProbe.effects),
             nhieuLoanProbe=c.skillProbe('Nhiễu Loạn Quân Tâm'),nhieuLoanDescriptor=nhieuLoanProbe&&c.describeSkill(nhieuLoanProbe.skill,nhieuLoanProbe.role||'support',false,nhieuLoanProbe.effects),
-            thinhTheProbe=c.skillProbe('Thịnh Thế Vương Quyền'),thinhTheDescriptor=thinhTheProbe&&c.describeSkill(thinhTheProbe.skill,thinhTheProbe.role||'support',false,thinhTheProbe.effects);
+            thinhTheProbe=c.skillProbe('Thịnh Thế Vương Quyền'),thinhTheDescriptor=thinhTheProbe&&c.describeSkill(thinhTheProbe.skill,thinhTheProbe.role||'support',false,thinhTheProbe.effects),
+            moonSoulProbe=c.skillProbe('Hổ Tiếu Sơn Lâm'),moonSoulDescriptor=moonSoulProbe&&c.describeSkill(moonSoulProbe.skill,moonSoulProbe.role||'strategist',false,moonSoulProbe.effects);
           checks.mobileSourceRandomHealDescriptor=randomHealDescriptor?.sourceHealTargetMode==='RANDOM_ALLY'&&randomHealDescriptor.mult===.75&&
             randomHealDescriptor.healCount===1&&randomHealDescriptor.sourceSkillClassification==='SOURCE_HEAL_COEFFICIENT_ADAPTED';
           checks.mobileSourceOrderedHealWavesDescriptor=orderedHealDescriptor?.sourceHealTargetMode==='ALL_ALLIES'&&
@@ -475,7 +476,17 @@ def main():
             thinhTheDescriptor?.sourceMoraleCost===200&&thinhTheDescriptor?.sourceMoraleCostClassification==='SOURCE_EXACT_BRACKETED_SKILL_COST'&&
             thinhTheDescriptor?.sourceMoraleEffects?.length===0;
           checks.mobileSourceNPCSkillDiagnostics={sevenStep:sevenStepDescriptor,hoangThien:hoangThienDescriptor,phaDich:phaDichDescriptor,
-            nhieuLoan:nhieuLoanDescriptor,thinhThe:thinhTheDescriptor};
+            nhieuLoan:nhieuLoanDescriptor,thinhThe:thinhTheDescriptor,moonSoul:moonSoulDescriptor};
+          const moonSoulApp=appOf(moonSoulDescriptor,'2');
+          checks.mobileSourceMoonSoulConditionalDescriptor=!!moonSoulProbe&&moonSoulApp?.requiresSourceEffectId==='33'&&
+            moonSoulApp.conditionSourceName==='Nguyệt Hồn'&&moonSoulApp.turns===1&&moonSoulApp.chance===1&&
+            moonSoulApp.formulaClassification==='SOURCE_EXACT_CONDITIONAL_CONTROL_AND_DURATION'&&
+            moonSoulDescriptor?.sourceHitCount===2&&JSON.stringify(moonSoulDescriptor?.sourceHitMultipliers)===JSON.stringify([1,1])&&
+            moonSoulDescriptor?.sourceHitCoefficientClassification==='SOURCE_EXACT_TWO_COLUMN_CLAUSE_COEFFICIENTS'&&
+            moonSoulDescriptor?.sourceMoraleDamageScaling?.classification==='SIMULATED_LINEAR_50_PERCENT_FROM_MORALE_DRAIN_AND_POST_DRAIN_MORALE'&&
+            moonSoulDescriptor?.sourceMoraleEffects?.some(effect=>effect.scope==='targets'&&effect.delta===-165&&effect.amount===150&&
+              effect.simulatedVariableAmount===15&&effect.variableClassification==='SIMULATED_10_PERCENT_OF_FIXED_AMOUNT_CAPPED_AT_20')&&
+            moonSoulDescriptor?.skillFieldProvenance?.secondaryEffects==='SIMULATED_SOURCE_MORALE_DAMAGE_SCALING';
           checks.mobileSourceControlDescriptor=controlDescriptor?.sourceApplications?.some(app=>app.sourceId==='2'&&app.kind==='mobile-source-control'&&app.scope==='targets'&&app.chance===.75&&app.turns===1);
           checks.mobileSourceGuardDescriptor=guardDescriptor?.sourceApplications?.some(app=>app.sourceId==='4'&&app.kind==='mobile-source-incoming'&&app.scope==='allies'&&app.values.incomingDamageMultiplier===.65&&app.turns===2);
           checks.mobileSourceNoBuffDescriptor=noBuffDescriptor?.sourceApplications?.some(app=>app.sourceId==='77'&&app.kind==='mobile-source-no-buffs'&&app.scope==='targets'&&app.turns===5&&app.condition==='TARGET_SURVIVES')&&
@@ -918,6 +929,50 @@ def main():
             orderedHitParts.every((hit,index)=>hit.amount>0&&(!index||hit.amount>=orderedHitParts[index-1].amount));
           checks.mobileSourceOrderedHitDiagnostics={probe:orderedHitProbe?.skill,descriptor:orderedHitDescriptor,battle:!!orderedHitBattle,caster:orderedHitCaster?.name,
             event:orderedHitEvent&&{mode:orderedHitEvent.mode,skill:orderedHitEvent.skill,description:orderedHitEvent.description,hits:orderedHitEvent.hits}};
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const moonSoulBattle=launchNativeSkillFixture(moonSoulProbe),moonSoulCaster=moonSoulBattle?.e?.[0],moonSoulTarget=moonSoulBattle?.p?.find(unit=>unit.hp>0);
+          let moonSoulMarkerApplied=false;
+          let moonSoulTargetMoraleBefore=null;
+          if(moonSoulBattle&&moonSoulCaster&&moonSoulTarget){
+            for(const unit of moonSoulBattle.p){unit.maxHp=1000000000;unit.hp=unit.maxHp;unit.alive=true;}
+            moonSoulMarkerApplied=c.applyMobileSourceStatus(moonSoulTarget,{sourceId:'33',sourceName:'Nguyệt Hồn',kind:'mobile-source-morale-immunity',turns:3,
+              values:{moraleLossMultiplier:0},formulaClassification:'SOURCE_EXACT_CONDITION_FIXTURE'});
+            moonSoulTargetMoraleBefore=moonSoulTarget.morale;
+            moonSoulCaster.morale=100;q.perform(moonSoulCaster);
+          }
+          const moonSoulEvent=moonSoulBattle?.events?.at(-1),moonSoulConditional=moonSoulEvent?.mobileSourceConditionalChecks||[],moonSoulStatus=moonSoulTarget?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='2'),
+            moonSoulMoraleChange=moonSoulEvent?.mobileSourceMoraleChanges?.find(row=>row.targetId===moonSoulTarget?.id),
+            moonSoulNativeHit=moonSoulEvent?.hits?.find(hit=>hit.team==='p'&&hit.slot===moonSoulTarget?.slot),moonSoulNativeParts=moonSoulNativeHit?.mobileSourceHits||[];
+          checks.mobileSourceMoonSoulConditionalInNativeP2=!!moonSoulBattle&&!!moonSoulCaster&&!!moonSoulTarget&&moonSoulMarkerApplied&&
+            moonSoulEvent?.actor===moonSoulCaster.name&&moonSoulNativeHit?.mobileSourceHitCount===2&&moonSoulNativeParts.length===2&&
+            moonSoulNativeParts.every(hit=>hit.mobileSourceMoraleDamageScaling?.classification==='SIMULATED_LINEAR_50_PERCENT_FROM_MORALE_DRAIN_AND_POST_DRAIN_MORALE')&&
+            moonSoulConditional.some(row=>row.targetId===moonSoulTarget.id&&row.requiredSourceEffectId==='33'&&row.conditionMet)&&
+            moonSoulStatus?.turns===1&&moonSoulStatus.mobileSource?.formulaClassification==='SOURCE_EXACT_CONDITIONAL_CONTROL_AND_DURATION'&&
+            moonSoulMoraleChange?.requestedDelta===-165&&moonSoulMoraleChange.appliedDelta===0&&moonSoulTargetMoraleBefore>0&&
+            moonSoulMoraleChange.simulatedVariableAmount===15;
+          checks.mobileSourceMoonSoulConditionalDiagnostics={probe:moonSoulProbe?.skill,descriptor:moonSoulDescriptor,markerApplied:moonSoulMarkerApplied,
+            event:moonSoulEvent&&{actor:moonSoulEvent.actor,hits:moonSoulEvent.hits,checks:moonSoulConditional,moraleChanges:moonSoulEvent.mobileSourceMoraleChanges,
+              moraleDamageScaling:moonSoulNativeParts.map(hit=>hit.mobileSourceMoraleDamageScaling)},
+            targetMoraleBefore:moonSoulTargetMoraleBefore,status:moonSoulStatus};
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const moonSoulNoMarkerBattle=launchNativeSkillFixture(moonSoulProbe),moonSoulNoMarkerCaster=moonSoulNoMarkerBattle?.e?.[0],moonSoulNoMarkerTarget=moonSoulNoMarkerBattle?.p?.find(unit=>unit.hp>0);
+          let moonSoulNoMarkerMoraleBefore=null;
+          if(moonSoulNoMarkerBattle&&moonSoulNoMarkerCaster&&moonSoulNoMarkerTarget){
+            for(const unit of moonSoulNoMarkerBattle.p){unit.maxHp=1000000000;unit.hp=unit.maxHp;unit.alive=true;}
+            moonSoulNoMarkerMoraleBefore=moonSoulNoMarkerTarget.morale;
+            moonSoulNoMarkerCaster.morale=100;q.perform(moonSoulNoMarkerCaster);
+          }
+          const moonSoulNoMarkerEvent=moonSoulNoMarkerBattle?.events?.at(-1),moonSoulNoMarkerChecks=moonSoulNoMarkerEvent?.mobileSourceConditionalChecks||[],
+            moonSoulNoMarkerMorale=moonSoulNoMarkerEvent?.mobileSourceMoraleChanges?.find(row=>row.targetId===moonSoulNoMarkerTarget?.id);
+          checks.mobileSourceMoonSoulConditionRequired=!!moonSoulNoMarkerBattle&&!!moonSoulNoMarkerCaster&&!!moonSoulNoMarkerTarget&&
+            moonSoulNoMarkerEvent?.actor===moonSoulNoMarkerCaster.name&&moonSoulNoMarkerEvent?.hits?.some(hit=>hit.team==='p'&&hit.slot===moonSoulNoMarkerTarget.slot)&&
+            moonSoulNoMarkerChecks.some(row=>row.targetId===moonSoulNoMarkerTarget.id&&!row.conditionMet)&&
+            !moonSoulNoMarkerTarget.effects.some(effect=>effect.mobileSource?.sourceEffectId==='2')&&
+            moonSoulNoMarkerMorale?.requestedDelta===-165&&
+            moonSoulNoMarkerMorale.appliedDelta<0&&moonSoulNoMarkerTarget.morale===0&&
+            moonSoulNoMarkerMorale.simulatedVariableAmount===15;
+          checks.mobileSourceMoonSoulConditionRequiredDiagnostics={event:moonSoulNoMarkerEvent&&{actor:moonSoulNoMarkerEvent.actor,hits:moonSoulNoMarkerEvent.hits,checks:moonSoulNoMarkerChecks},
+            moraleBefore:moonSoulNoMarkerMoraleBefore,moraleChange:moonSoulNoMarkerMorale,targetEffects:moonSoulNoMarkerTarget?.effects};
           q.closeBattle('city');q.setGame(beforeStatusProbe);
           const thinhBattle=launchNativeSkillFixture(thinhTheProbe),thinhCaster=thinhBattle?.e?.[0];
           let thinhCostGuardApplied=false;
@@ -1546,6 +1601,12 @@ def main():
             summary["mobileSourceEffectDiagnostics"]=out.get("mobileSourceEffectDiagnostics")
         if any(key in failed for key in ("mobileSourcePhaDichDescriptor", "mobileSourceThinhTheDescriptor")):
             summary["mobileSourceNPCSkillDiagnostics"]=out.get("mobileSourceNPCSkillDiagnostics")
+        if "mobileSourceMoonSoulConditionalDescriptor" in failed:
+            summary["mobileSourceMoonSoulConditionalDiagnostics"]=out.get("mobileSourceNPCSkillDiagnostics", {}).get("moonSoul")
+        if "mobileSourceMoonSoulConditionalInNativeP2" in failed:
+            summary["mobileSourceMoonSoulNativeDiagnostics"]=out.get("mobileSourceMoonSoulConditionalDiagnostics")
+        if "mobileSourceMoonSoulConditionRequired" in failed:
+            summary["mobileSourceMoonSoulNoMarkerDiagnostics"]=out.get("mobileSourceMoonSoulConditionRequiredDiagnostics")
         if "mobileSourceThinhTheMoraleCostNative" in failed:
             summary["mobileSourceThinhTheMoraleCostDiagnostics"]=out.get("mobileSourceThinhTheMoraleCostDiagnostics")
         for key in ("mobileSourceRandomHealNative", "mobileSourceOrderedHealWavesNative", "mobileSourceOrderedHitNative"):
