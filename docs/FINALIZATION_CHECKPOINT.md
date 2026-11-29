@@ -18,7 +18,7 @@ Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest gameplay commit
 
 - Focused item, weekly, classic-world and city integration suites passed 65/65 Node tests. Gem tests buy and apply all 27 Wiki identities across three hero slots. EXP tests cover both Wiki items, simulated amounts, commander level/leftover EXP, UI action, Save-v5 persistence and duplicate receipts. Weekly tests cover progress, token skip, simulated reward claim, duplicate receipts, local-week rollover, UI routing, patrol counter wiring and successful/duplicate city construction. Campaign source contracts passed 33/33; Content C projection verified 249 maps / 5,063 NPCs.
 - Item builder reproducibility, mode builder check, data validator, JavaScript syntax checks and `git diff --check` passed.
-- Content C Chromium smoke passed through an ephemeral local HTTP server because this environment blocks Playwright navigation to `file://`. Checks included runtime coverage, P2 NPC start/settlement, last-map clear and once-only reward, weekly-untouched Save v5, plus Save-v5 persistence and tower 420/500. This is a focused smoke, not owner/device acceptance.
+- Content C Chromium smoke passed through an ephemeral local HTTP server because this environment blocks Playwright navigation to `file://`. Checks included runtime coverage, P2 NPC start/settlement, last-map clear and once-only reward, Save-v5 persistence, and tower 420/500. This is a focused smoke, not owner/device acceptance.
 - `qa/nl_item_consumables_ui_group08.test.cjs` still has three stale fixture assertions expecting archived `VNG_WIKI_MOBILE_CURRENT` records in the current-edition-only Wiki view; no test was weakened. The new exchange and gem UI paths have focused coverage.
 
 ## Remaining work
