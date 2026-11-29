@@ -1,0 +1,56 @@
+{
+  "sha256": "32c81492e178d7ce5522847d7803a4836e8ac9cba9889c4007b9f2864d808e8e",
+  "size": 285802,
+  "width": 1280,
+  "height": 720,
+  "fps": 12,
+  "frames": 52,
+  "kind": "Chromium viewport capture of actual engine events, sampled visual clock; not live full-speed screen recording",
+  "events": [
+    {
+      "engineStep": 0,
+      "mode": "skill",
+      "actor": "Quan Vũ",
+      "hits": [
+        {
+          "target": "Trương Bảo",
+          "number": "-156"
+        }
+      ]
+    },
+    {
+      "engineStep": 1,
+      "mode": "normal",
+      "actor": "Trương Bảo",
+      "hits": [
+        {
+          "target": "Lưu Bị",
+          "number": "-44"
+        }
+      ]
+    },
+    {
+      "engineStep": 3,
+      "mode": "normal",
+      "actor": "Trương Phi",
+      "hits": [
+        {
+          "target": "Trương Bảo",
+          "number": "-99"
+        }
+      ]
+    },
+    {
+      "engineStep": 5,
+      "mode": "normal",
+      "actor": "Tiền Quân",
+      "hits": [
+        {
+          "target": "Lưu Bị",
+          "number": "-38"
+        }
+      ]
+    }
+  ],
+  "browserErrors": []
+}
