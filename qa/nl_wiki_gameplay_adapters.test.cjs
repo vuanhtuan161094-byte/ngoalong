@@ -4,12 +4,16 @@ const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const between=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b));
 const itemCode=between(read('tools/nl_item_integration_v1.js'),'// === WIKI-TYPED-ITEMS ===','// === END WIKI-TYPED-ITEMS ===');
 const eliteCode=between(read('tools/nl_content_c_runtime.js'),'// === WIKI-ELITE-SKILLS ===','// === END WIKI-ELITE-SKILLS ===');
+const moraleCode=between(read('tools/nl_content_c_runtime.js'),'// === WIKI-SKILL-MORALE-ADAPTER ===','// === END WIKI-SKILL-MORALE-ADAPTER ===');
+const statCode=between(read('tools/nl_content_c_runtime.js'),'// === WIKI-SKILL-STAT-ADAPTER ===','// === END WIKI-SKILL-STAT-ADAPTER ===');
 // The production builder injects these exact tables into the source module.
 // Keep the extracted adapter fixture wired to the same dependencies so tests
 // exercise the real route without evaluating an incomplete module fragment.
 const eventCollections=JSON.parse(read('data/ngoalong/modules/inventory/mobile_event_collections_v1.json'));
 const eventRewardTables=JSON.parse(read('data/ngoalong/modules/inventory/mobile_event_reward_tables_v1.json'));
 const typed=new Function('NL_MOBILE_EVENT_COLLECTIONS','NL_MOBILE_EVENT_REWARD_TABLES',itemCode+'\nreturn nlTypedWikiFallback')(eventCollections,eventRewardTables);
+const moraleEffects=new Function('mobileTextKey',moraleCode+'\nreturn mobileSourceMoraleEffects')(x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d'));
+const statEffects=new Function('mobileTextKey','clamp',statCode+'\nreturn mobileSourceStatApplications')(x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d'),(x,min,max)=>Math.max(min,Math.min(max,x)));
 const eliteRuntime=new Function("const mobileTextKey=x=>String(x).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d');"+eliteCode+'\nreturn {plan:mobileElitePlan,conditionalBonuses:mobileEliteConditionalBonuses}')();
 const plan=eliteRuntime.plan;
 const source=JSON.parse(read('data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/item-detail.json')),elite=JSON.parse(read('data/ngoalong/modules/troops/mobile_elite_v1.json'));
@@ -252,4 +256,51 @@ test('Wiki troop descriptions compile normal attacks, literal control chances an
  assert.equal(compile(units['164']).pattern,'row');assert.equal(compile(units['164']).burn,2);
  assert.equal(compile(units['172']).poison,2);assert.equal(compile(units['172']).control,.10);
  assert.equal(compile(units['228']).teamMorale,30);
+});
+
+test('Wiki morale clauses retain exact allies, enemy and self scopes',()=>{
+ const rows=moraleEffects('[Hỗ Trợ] Toàn phe ta hồi 100 sĩ khí, toàn phe địch giảm 25 sĩ khí.');
+ assert.deepEqual(rows.map(x=>[x.scope,x.delta,x.condition,x.classification]),[
+  ['allies',100,'ACTION','SOURCE_EXACT'],['enemies',-25,'ACTION','SOURCE_EXACT']
+ ]);
+});
+test('Wiki morale keeps a fixed source value and marks its unpublished variable',()=>{
+ const rows=moraleEffects('[Hỗ Trợ] Tướng khác của phe ta hồi 85+{X} sĩ khí, bản thân hồi 50 sĩ khí.');
+ assert.deepEqual(rows.map(x=>[x.scope,x.delta,x.variable,x.classification]),[
+  ['other-allies',85,'x','SOURCE_FIXED_MORALE_COMPONENT_PLUS_UNKNOWN_VARIABLE'],['self',50,null,'SOURCE_EXACT']
+ ]);
+});
+test('Wiki conditional morale follows explicit kill and survival clauses',()=>{
+ const rows=moraleEffects('[Kế Sách] Nếu diệt được mục tiêu, bản thân hồi 500 sĩ khí. Nếu không, bản thân hồi 50 sĩ khí.');
+ assert.deepEqual(rows.map(x=>[x.scope,x.delta,x.condition]),[
+  ['self',500,'TARGET_KILLED'],['self',50,'TARGET_SURVIVES']
+ ]);
+});
+test('Wiki role tags alone do not fabricate a morale effect',()=>{
+ assert.deepEqual(moraleEffects('[C. Pháp] Gây cho 1 kẻ địch 250% Pháp Công.'),[]);
+});
+test('Wiki targetless morale clauses inherit only the immediately preceding source target',()=>{
+ assert.deepEqual(moraleEffects('[Kế Sách] Toàn phe địch chịu 52% Mưu Công, giảm 10 sĩ khí.'),[
+  {scope:'enemies',delta:-10,amount:10,condition:'ACTION',variable:null,classification:'SOURCE_EXACT',sourceText:'giam 10 si khi'}
+ ]);
+ assert.deepEqual(moraleEffects('[C. Pháp] Địch trên hàng dọc chịu 126% Pháp Công, giảm 40+{X} sĩ khí.'),[
+  {scope:'targets',delta:-40,amount:40,condition:'ACTION',variable:'x',classification:'SOURCE_FIXED_MORALE_COMPONENT_PLUS_UNKNOWN_VARIABLE',sourceText:'giam 40+{x} si khi'}
+ ]);
+ assert.deepEqual(moraleEffects('[C. Pháp] Gây cho 1 kẻ địch 115% Pháp Công, giảm 100 sĩ khí.'),[
+  {scope:'targets',delta:-100,amount:100,condition:'ACTION',variable:null,classification:'SOURCE_EXACT',sourceText:'giam 100 si khi'}
+ ]);
+ assert.deepEqual(moraleEffects('[C. Pháp] Giảm 10 sĩ khí.'),[]);
+});
+test('Wiki literal attack modifiers preserve source targets, duration and unresolved percent variables',()=>{
+ const kinds={all:'all-status',physical:'physical-status',magic:'magic-status',tactic:'tactic-status'};
+ const all=statEffects({name:'Kiêu Hùng',desc:'[Hỗ Trợ] Tất cả tấn công của toàn phe ta tăng 20%, duy trì 2 lượt.'},kinds);
+ assert.deepEqual(all.map(x=>[x.scope,x.kind,x.turns,x.values.outgoingDamageMultiplier,x.formulaClassification]),[
+  ['allies','all-status',2,1.2,'SOURCE_EXACT_LITERAL_PERCENT_AND_DURATION']
+ ]);
+ const physical=statEffects({name:'Giáng Công',desc:'[C. Pháp] Vật Công của mục tiêu giảm 35%, duy trì 3 lượt.'},kinds);
+ assert.deepEqual(physical.map(x=>[x.scope,x.values.physicalDamageMultiplier,x.turns]),[['targets',.65,3]]);
+ const partial=statEffects({name:'Bá Thiên',desc:'[Hỗ Trợ] Tất cả tấn công của toàn phe ta tăng 25+{8%}%, duy trì 2 lượt.'},kinds);
+ assert.equal(partial[0].values.outgoingDamageMultiplier,1.25);
+ assert.deepEqual(partial[0].unresolvedMechanics,['SOURCE_STAT_PERCENT_VARIABLE_UNRESOLVED']);
+ assert.deepEqual(statEffects({name:'Unknown',desc:'[Hỗ Trợ] Toàn phe ta tăng 20%.'},kinds),[]);
 });

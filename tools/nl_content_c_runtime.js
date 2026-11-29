@@ -1214,6 +1214,57 @@ function inferredDescriptor(label,role,boss){
  return {tag:s,pattern:'single',kind:role==='strategist'?'magic':role==='cavalry'?'tactic':'physical',mult};
 }
 function mobileTextKey(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d');}
+// Parse only literal Mobile skill morale clauses. A fixed `25+{X}` component
+// is applied as 25 while the unpublished variable remains explicitly marked.
+// === WIKI-SKILL-MORALE-ADAPTER ===
+function mobileSourceMoraleEffects(description){
+ const text=mobileTextKey(description),rows=[],seen=new Set(),explicitRanges=[];
+ const subject='(tuong khac(?: cua)? phe ta|cac tuong khac(?: cua)? phe ta|toan phe ta|ban than|toan phe dich|muc tieu(?: dich)?)';
+ const direct=new RegExp(subject+'\\s+(?:se\\s+)?(hoi|tang|giam|mat)\\s+(\\d+)(?:\\s*\\+\\s*\\{([^}]+)\\})?\\s+si\\s+khi','g');
+ const grant=new RegExp('tang\\s+cho\\s+'+subject+'\\s+(\\d+)(?:\\s*\\+\\s*\\{([^}]+)\\})?\\s+si\\s+khi','g');
+ const scopeOf=label=>label.includes('tuong khac')?'other-allies':label==='toan phe ta'?'allies':label==='ban than'?'self':label==='toan phe dich'?'enemies':'targets';
+ const add=(match,subjectLabel,verb,rawAmount,variable)=>{
+  const at=match.index||0,key=at+':'+subjectLabel+':'+verb+':'+rawAmount;if(seen.has(key))return;seen.add(key);
+  const amount=Number(rawAmount);if(!Number.isSafeInteger(amount)||amount<0||amount>10000)return;
+  const start=Math.max(text.lastIndexOf('.',at-1),text.lastIndexOf(';',at-1))+1,context=text.slice(start,at);
+  explicitRanges.push([at,at+String(match[0]||'').length]);
+  const condition=/neu khong(?:\s|,)/.test(context)?'TARGET_SURVIVES':/neu (?:diet|ha) duoc muc tieu/.test(context)?'TARGET_KILLED':'ACTION';
+  rows.push({scope:scopeOf(subjectLabel),delta:(verb==='giam'||verb==='mat'?-1:1)*amount,amount,condition,
+   variable:variable||null,classification:variable?'SOURCE_FIXED_MORALE_COMPONENT_PLUS_UNKNOWN_VARIABLE':'SOURCE_EXACT',sourceText:match[0]});
+ };
+ for(const m of text.matchAll(direct))add(m,m[1],m[2],m[3],m[4]);
+ for(const m of text.matchAll(grant))add(m,m[1],'tang',m[2],m[3]);
+ // Mobile Wiki often omits the subject on the clause immediately following a
+ // damage clause (for example, “toàn phe địch chịu 52% Mưu Công, giảm 10 sĩ
+ // khí”). Inherit only an explicit target phrase from the closest preceding
+ // comma-delimited source clause; never guess a team from the skill role tag.
+ const scopeCue=clause=>{
+  if(/toan phe dich/.test(clause))return 'enemies';
+  if(/dich tren hang|muc tieu|cac muc tieu|ke dich|tuong dich/.test(clause))return 'targets';
+  if(/cac tuong khac(?: cua)? phe ta|tuong khac(?: cua)? phe ta/.test(clause))return 'other-allies';
+  if(/toan phe ta/.test(clause))return 'allies';
+  if(/ban than/.test(clause))return 'self';
+  return null;
+ };
+ let inheritedScope=null;
+ for(const clause of text.matchAll(/[^,.;]+/g)){
+  const cue=scopeCue(clause[0]);if(cue)inheritedScope=cue;
+  if(!inheritedScope)continue;
+  const bare=/(hoi|tang|giam|mat)\s+(\d+)(?:\s*\+\s*\{([^}]+)\})?\s+si\s+khi/g;
+  for(const m of clause[0].matchAll(bare)){
+   const at=clause.index+m.index;
+   if(explicitRanges.some(([from,to])=>at>=from&&at<to))continue;
+   const amount=Number(m[2]);if(!Number.isSafeInteger(amount)||amount<0||amount>10000)continue;
+   const prefix=text.slice(Math.max(text.lastIndexOf('.',at-1),text.lastIndexOf(';',at-1))+1,at);
+   const condition=/neu khong(?:\s|,)/.test(prefix)?'TARGET_SURVIVES':/neu (?:diet|ha) duoc muc tieu/.test(prefix)?'TARGET_KILLED':'ACTION';
+   const key=at+':'+inheritedScope+':'+m[1]+':'+m[2];if(seen.has(key))continue;seen.add(key);
+   rows.push({scope:inheritedScope,delta:(m[1]==='giam'||m[1]==='mat'?-1:1)*amount,amount:Number(m[2]),condition,
+    variable:m[3]||null,classification:m[3]?'SOURCE_FIXED_MORALE_COMPONENT_PLUS_UNKNOWN_VARIABLE':'SOURCE_EXACT',sourceText:m[0]});
+  }
+ }
+ return rows;
+}
+// === END WIKI-SKILL-MORALE-ADAPTER ===
 // === WIKI-SHARED-STATUS-ADAPTER ===
 function wikiExtraSourceApplications(skill,effects,existing){
  const rows=[],done=new Set(existing.map(x=>x.sourceId)),f=mobileTextKey(skill?.desc||'');
@@ -1471,8 +1522,43 @@ function mobileSourceApplications(skill,effects){
   if(needsValue&&percent===null&&!['random-maximum-damage','spreading-burn'].includes(rule.mechanic))continue;
   rows.push(app);
  }
- return rows.concat(wikiExtraSourceApplications(skill,effects,rows));
+ const extra=wikiExtraSourceApplications(skill,effects,rows),statusKinds={
+  all:MOBILE_ATTACK_UP_STATUS,physical:MOBILE_PHYSICAL_ATTACK_UP_STATUS,magic:MOBILE_MAGIC_ATTACK_UP_STATUS,tactic:MOBILE_TACTIC_ATTACK_UP_STATUS
+ };
+ return rows.concat(extra,mobileSourceStatApplications(skill,statusKinds,[...rows,...extra]));
 }
+// === WIKI-SKILL-STAT-ADAPTER ===
+function mobileSourceStatApplications(skill,statusKinds,existing=[]){
+ const text=mobileTextKey(skill?.desc||''),rows=[],seen=new Set();
+ const pattern=/(tat ca tan cong|vat cong|phap cong|muu cong)\s+(?:cua\s+)?(toan phe ta|toan phe dich|ban than|muc tieu|doi phuong)\s+(tang|giam)\s+(\d+(?:[.,]\d+)?)(?:\s*\+\s*\{([^}]+)\})?\s*%/g;
+ const specs={
+  'tat ca tan cong':['all','outgoingDamageMultiplier'],'vat cong':['physical','physicalDamageMultiplier'],
+  'phap cong':['magic','magicDamageMultiplier'],'muu cong':['tactic','tacticDamageMultiplier']
+ };
+ const scopes={'toan phe ta':'allies','toan phe dich':'enemies','ban than':'self','muc tieu':'targets','doi phuong':'targets'};
+ for(const match of text.matchAll(pattern)){
+  const [kindKey,field]=specs[match[1]],scope=scopes[match[2]],kind=statusKinds?.[kindKey];
+  if(!kind||!scope)continue;
+  const value=Number(match[4].replace(',','.')),end=match.index+match[0].length;
+  if(!Number.isFinite(value)||value<0||value>1000)continue;
+  const tail=text.slice(end,end+80),duration=tail.match(/^\s*,?\s*duy tri\s+(\d+)\s+luot/);
+  if(!duration)continue;
+  const duplicate=existing.some(app=>app.kind===kind&&app.scope===scope&&Number.isFinite(app.values?.[field]));
+  if(duplicate)continue;
+  const key=match.index+':'+field+':'+scope;if(seen.has(key))continue;seen.add(key);
+  const pct=value/100,sign=match[3]==='giam'?-1:1;
+  const percentFactor=Math.max(0,1+sign*pct),variable=match[5]||null;
+  const prefix=text.slice(Math.max(0,match.index-70),match.index),chanceMatch=[...prefix.matchAll(/(\d+(?:[.,]\d+)?)\s*%\s*(?:khien|giup)/g)].at(-1);
+  const chance=chanceMatch?clamp(Number(chanceMatch[1].replace(',','.'))/100,0,1):1;
+  const displayName={'tat ca tan cong':'Toàn bộ tấn công','vat cong':'Vật Công','phap cong':'Pháp Công','muu cong':'Mưu Công'}[match[1]];
+  rows.push({sourceId:'skill-stat:'+String(skill?.name||'unnamed')+':'+field,sourceName:displayName,
+   sourceDescription:String(skill?.desc||''),kind,mechanic:'source-literal-stat-modifier',scope,turns:clamp(Number(duration[1]),1,31),chance,values:{[field]:percentFactor},
+   formulaClassification:variable?'SOURCE_FIXED_PERCENT_COMPONENT_WITH_UNKNOWN_VARIABLE':'SOURCE_EXACT_LITERAL_PERCENT_AND_DURATION',
+   unresolvedMechanics:variable?['SOURCE_STAT_PERCENT_VARIABLE_UNRESOLVED']:[]});
+ }
+ return rows;
+}
+// === END WIKI-SKILL-STAT-ADAPTER ===
 function descriptor(skill,role,boss,effects=[]){
  const source=skill&&typeof skill==='object'&&!Array.isArray(skill)?skill:null;
  if(!source)return inferredDescriptor(skill,role,boss);
@@ -1493,6 +1579,14 @@ function descriptor(skill,role,boss,effects=[]){
      kind:MOBILE_CONTROL_STATUS,turns:Number(survivalControl[1]),chance:1,values:{skipActionChance:1},classification:'SOURCE_EXACT'};
  }
  out.sourceApplications=mobileSourceApplications(source,effects);
+ out.sourceMoraleEffects=mobileSourceMoraleEffects(text);
+ const roleTags=new Set(['vat ly','thuong','c. phap','c.phap','ke sach','ho tro']);
+ const appliedSourceTags=new Set(out.sourceApplications.map(app=>mobileTextKey(app.sourceName)));
+ const unresolvedSourceTags=[...sourceFold.matchAll(/\[([^\]]+)\]/g)].map(match=>mobileTextKey(match[1]))
+   .filter(tag=>!roleTags.has(tag)&&!appliedSourceTags.has(tag));
+ const unresolvedMoraleText=/(?:hoi|tang|giam|mat)\s+\d+(?:\s*\+\s*\{[^}]+\})?\s+si\s+khi/.test(sourceFold)&&!out.sourceMoraleEffects.length;
+ const unresolvedDuration=/duy tri\s+\d+\s+luot/.test(sourceFold)&&!out.sourceApplications.length;
+ const hasUnresolvedSecondary=unresolvedSourceTags.length>0||unresolvedMoraleText||unresolvedDuration;
  if(out.sourceApplications.length){out.sourceSkillClassification='SOURCE_TEXT_AND_EFFECT_ADAPTER';
    out.skillFieldProvenance={name:'SOURCE_EXACT',description:'SOURCE_EXACT',coefficient:'UNRESOLVED',target:'UNRESOLVED',secondaryEffects:'SOURCE_EFFECT_CATALOG_ADAPTED'};
    if(/^\s*\[Hỗ Trợ\]/i.test(text)&&!/trị liệu|hồi phục.{0,12}(?:binh|lính)/i.test(text)){
@@ -1501,13 +1595,15 @@ function descriptor(skill,role,boss,effects=[]){
  }
  if(!out.skillFieldProvenance)out.skillFieldProvenance={name:'SOURCE_EXACT',description:'SOURCE_EXACT',coefficient:'UNRESOLVED',target:'UNRESOLVED',secondaryEffects:'UNRESOLVED'};
  if(!out.sourceSkillClassification)out.sourceSkillClassification='SOURCE_TEXT_WITH_P2_ADAPTER';
- const simpleMorale=text.match(/^\s*\[Hỗ Trợ\]\s*(tướng khác của phe ta|toàn phe ta)\s+hồi\s+(\d+)\s+sĩ khí[.,]?\s*$/i);
- if(simpleMorale){
-   out.pattern='morale';out.kind='tactic';out.mult=0;out.bonusMorale=Number(simpleMorale[2]);
-   out.sourceMoraleOnly=true;out.sourceMoraleScope=/tướng khác/i.test(simpleMorale[1])?'OTHER_ALLIES':'ALL_ALLIES';
+ const pureMorale=out.sourceMoraleEffects.length&&!/(?:gây|chịu|tấn công|trị liệu|hồi phục)\b/i.test(text);
+ if(pureMorale){
+   const ally=out.sourceMoraleEffects.find(effect=>effect.delta>0&&['allies','other-allies','self'].includes(effect.scope));
+   out.pattern='morale';out.kind='tactic';out.mult=0;out.bonusMorale=ally?.amount||0;
+   out.sourceMoraleOnly=true;out.sourceMoraleScope=ally?.scope==='other-allies'?'OTHER_ALLIES':ally?.scope==='allies'?'ALL_ALLIES':'SOURCE_SCOPED';
    out.sourceSkillClassification='SOURCE_MORALE_ONLY_ADAPTED';
    out.skillFieldProvenance.coefficient='NOT_APPLICABLE_MORALE_ONLY';
-   out.skillFieldProvenance.target='DERIVED_FROM_SOURCE';out.skillFieldProvenance.secondaryEffects='SOURCE_TEXT_RETAINED';
+   out.skillFieldProvenance.target='DERIVED_FROM_SOURCE';
+   out.skillFieldProvenance.secondaryEffects=out.sourceMoraleEffects.some(effect=>effect.variable)?'UNRESOLVED_SOURCE_MORALE_VARIABLE':'SOURCE_MORALE_EFFECTS_ADAPTED';
    return out;
  }
  const damageStart=fold.search(/(?:gây|chịu|tấn công)\s+(?:cho\s+)?/);
@@ -1547,8 +1643,12 @@ function descriptor(skill,role,boss,effects=[]){
    if(repeated&&Number(repeated[1])>1&&Number(repeated[1])<=20){out.sourceHitCount=Number(repeated[1]);out.skillFieldProvenance.secondaryEffects='PRIMARY_MULTI_HIT_ADAPTED_OTHER_CLAUSES_UNRESOLVED';}
    else if(sourceDamageOne)out.skillFieldProvenance.secondaryEffects=out.sourceApplications.length?'SOURCE_DAMAGE_ONE_AND_CATALOG_STATUSES_ADAPTED':'PARTIAL_SOURCE_DAMAGE_ONE_STATUS_ADAPTED';
    else if(out.sourceTargetMode==='LEAST_TROOPS'&&/càng ít.{0,50}càng cao/i.test(text))out.skillFieldProvenance.secondaryEffects='UNRESOLVED_LOW_TROOP_DAMAGE_SCALING_WITH_SOURCE_STATUS_ADAPTED';
+   else if(hasUnresolvedSecondary)out.skillFieldProvenance.secondaryEffects='UNRESOLVED_SECONDARY_EFFECTS';
+   else if(out.sourceMoraleEffects.some(effect=>effect.variable))out.skillFieldProvenance.secondaryEffects='UNRESOLVED_SOURCE_MORALE_VARIABLE';
+   else if(out.sourceApplications.length&&out.sourceMoraleEffects.length)out.skillFieldProvenance.secondaryEffects='SOURCE_STATUS_AND_MORALE_ADAPTED';
    else if(out.sourceApplications.length)out.skillFieldProvenance.secondaryEffects='SOURCE_EFFECT_CATALOG_ADAPTED';
-   else out.skillFieldProvenance.secondaryEffects=/\[|duy trì|giảm \d+ sĩ khí|hồi \d+ sĩ khí/.test(fold)?'UNRESOLVED_SECONDARY_EFFECTS':'SOURCE_TEXT_RETAINED';
+   else if(out.sourceMoraleEffects.length)out.skillFieldProvenance.secondaryEffects='SOURCE_MORALE_EFFECTS_ADAPTED';
+   else out.skillFieldProvenance.secondaryEffects='SOURCE_TEXT_RETAINED';
    return out;
  }
  if(out.sourceApplications.length&&out.sourceNoHealing){
@@ -1564,7 +1664,8 @@ function descriptor(skill,role,boss,effects=[]){
 function mobileSkillAudit(){
  const rows={totalUnits:0,sourceExactUnits:0,sourceExactWithNameAndDescription:0,withNameAndDescription:0,
    sourceExactDamageAdapted:0,sourceExactHealAdapted:0,sourceDamageAdapted:0,sourceHealAdapted:0,
-   sourceExactMoraleAdapted:0,sourceEffectUnits:0,sourceEffectRows:0,sourceEffectIds:new Set(),sourceEffectNames:new Set(),
+   sourceExactMoraleAdapted:0,sourceMoraleEffectUnits:0,sourceMoraleEffectRows:0,sourceMoraleVariablesUnresolved:0,
+   sourceEffectUnits:0,sourceEffectRows:0,sourceEffectIds:new Set(),sourceEffectNames:new Set(),
    sourceStatusAdapted:0,sourceStatusAdaptedUnits:0,sourceStatusIds:new Set(),sourceStatusOnlyAdapted:0,
    sourceLeastTroopsTargets:0,sourceConditionalMoraleBranches:0,
    simulatedFallback:0,skillNames:new Set(),sourceExactSkillNames:new Set(),unresolvedSecondaryEffects:0};
@@ -1581,14 +1682,16 @@ function mobileSkillAudit(){
    const d=descriptor(skill,unit.role||'infantry',npc.boss,unit.effects);
    if(d.sourceTargetMode==='LEAST_TROOPS')rows.sourceLeastTroopsTargets++;
    if(d.sourceConditionalMorale)rows.sourceConditionalMoraleBranches++;
+   if(d.sourceMoraleEffects?.length){rows.sourceMoraleEffectUnits++;rows.sourceMoraleEffectRows+=d.sourceMoraleEffects.length;
+     if(sourceExact)rows.sourceExactMoraleAdapted++;
+     rows.sourceMoraleVariablesUnresolved+=d.sourceMoraleEffects.filter(effect=>effect.variable).length;
+   }
    if(d.sourceApplications?.length){rows.sourceStatusAdapted+=d.sourceApplications.length;rows.sourceStatusAdaptedUnits++;
      for(const effect of d.sourceApplications)rows.sourceStatusIds.add(effect.sourceId);}
    if(d.sourceSkillClassification==='SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED'){
      rows.sourceDamageAdapted++;if(sourceExact)rows.sourceExactDamageAdapted++;
    }else if(d.sourceSkillClassification==='SOURCE_HEAL_COEFFICIENT_ADAPTED'){
      rows.sourceHealAdapted++;if(sourceExact)rows.sourceExactHealAdapted++;
-   }else if(d.sourceSkillClassification==='SOURCE_MORALE_ONLY_ADAPTED'){
-     if(sourceExact)rows.sourceExactMoraleAdapted++;
    }else if(d.sourceSkillClassification==='SOURCE_EFFECT_STATUS_ONLY_ADAPTED'){
      if(sourceExact)rows.sourceStatusOnlyAdapted++;
    }else rows.simulatedFallback++;
@@ -2248,10 +2351,37 @@ function applyMobileSourceConditionalMorale(actor,event,descriptor){
  if(!killed&&branch.onSurvivalStatus){
    for(const target of hitUnits.filter(unit=>unit.hp>0))applyMobileSourceStatus(target,branch.onSurvivalStatus);
  }
+ if(descriptor.sourceMoraleEffects?.some(effect=>effect.scope==='self'))return;
  if(Number.isFinite(branch.onAction))p2Morale(actor,branch.onAction);
  p2Morale(actor,requested);
  const gained=actor.morale-moraleBefore;
  event.description+=' '+(killed?'Diệt mục tiêu':'Mục tiêu sống sót')+', sĩ khí '+(gained>=0?'+':'')+gained+'.';
+ event.state=p2Snapshot();battle.log=event.description;
+ const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
+}
+function applyMobileSourceMoraleEffects(actor,event,descriptor,applyMorale=p2Morale){
+ if(!battle||(!battle.nlContentC&&!descriptor?.nlMobileHeroSkill)||battle.replay||event?.actor!==actor?.name||event.mode==='stunned'||!descriptor?.sourceMoraleEffects?.length)return;
+ const same=actor.team==='e'?battle.e:battle.p,opposite=actor.team==='e'?battle.p:battle.e;
+ const hitUnits=(event.hits||[]).map(hit=>(hit.team==='e'?battle.e:battle.p).find(unit=>unit.slot===hit.slot)).filter(Boolean);
+ const killed=hitUnits.some(unit=>unit.hp<=0),rows=[];
+ for(const effect of descriptor.sourceMoraleEffects){
+  if(effect.condition==='TARGET_KILLED'&&!killed)continue;
+  if(effect.condition==='TARGET_SURVIVES'&&(!hitUnits.length||killed))continue;
+  let targets=[];
+  if(effect.scope==='self')targets=[actor];
+  else if(effect.scope==='allies')targets=same.filter(unit=>unit.hp>0);
+  else if(effect.scope==='other-allies')targets=same.filter(unit=>unit!==actor&&unit.hp>0);
+  else if(effect.scope==='enemies')targets=opposite.filter(unit=>unit.hp>0);
+  else if(effect.scope==='targets')targets=hitUnits.filter(unit=>unit.hp>0);
+  for(const target of new Set(targets)){
+   const before=Number(target.morale)||0;applyMorale(target,effect.delta);const after=Number(target.morale)||0;
+   rows.push({scope:effect.scope,targetId:target.id,target:target.name,requestedDelta:effect.delta,appliedDelta:after-before,
+    condition:effect.condition,variable:effect.variable||null,classification:effect.classification});
+  }
+ }
+ if(!rows.length)return;
+ event.mobileSourceMoraleChanges=rows;
+ event.description+=' Sĩ khí nguồn: '+rows.map(row=>row.target+' '+(row.appliedDelta>=0?'+':'')+row.appliedDelta).join(' · ')+'.';
  event.state=p2Snapshot();battle.log=event.description;
  const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
 }
@@ -2453,10 +2583,11 @@ p2Perform=function(actor){
   actor.troop='drum';
   p2Morale=function(unit,delta){
     if(unit?.team===actor.team&&delta>0){
+      if(d.sourceMoraleEffects?.length)return originalMorale(unit,0);
       if(unit===actor&&d.sourceMoraleScope==='OTHER_ALLIES')return originalMorale(unit,0);
       return originalMorale(unit,d.bonusMorale);
     }
-    if(unit?.team!==actor.team&&delta<0)return originalMorale(unit,0);
+    if(unit?.team!==actor.team&&delta<0)return originalMorale(unit,d.sourceMoraleEffects?.length?0:delta);
     return originalMorale(unit,delta);
   };
  }
@@ -2501,17 +2632,17 @@ p2Perform=function(actor){
    if(appliedFateMultiplier&&event?.actor===actor.name){event.mobileSourceFateDamageMultiplier=appliedFateMultiplier;event.description+=' · Thiên Vận ×'+appliedFateMultiplier;event.state=p2Snapshot();battle.log=event.description;}
    if(locked&&silenced&&event){event.description+=' · Thanh Lĩnh';event.state=p2Snapshot();battle.log=event.description;}
    const multi=(event?.hits||[]).filter(h=>h.mobileSourceHitCount>1);if(multi.length){event.description+=' · '+multi.map(h=>h.mobileSourceHitCount+' đòn').join(' / ');event.state=p2Snapshot();battle.log=event.description;}
-   if(moraleOnly&&event?.actor===actor.name&&event.mode==='drum'){
+   if(moraleOnly&&!d.sourceMoraleEffects?.length&&event?.actor===actor.name&&event.mode==='drum'){
      const audience=d.sourceMoraleScope==='OTHER_ALLIES'?'các tướng đồng minh khác':'toàn phe ta';
      event.description='🥁 '+actor.name+' thi triển '+actor.skill+': '+audience+' hồi '+d.bonusMorale+' sĩ khí.';
      event.state=p2Snapshot();battle.log=event.description;
      const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
    }
-   if(moraleOnly&&d.nlMobileHeroSkill&&event?.actor===actor.name&&event.mode==='drum'&&d.sourceEnemyMorale){
+   if(moraleOnly&&!d.sourceMoraleEffects?.length&&d.nlMobileHeroSkill&&event?.actor===actor.name&&event.mode==='drum'&&d.sourceEnemyMorale){
      for(const target of (actor.team==='p'?battle.e:battle.p).filter(u=>u.hp>0))originalMorale(target,-d.sourceEnemyMorale);
      event.description+=' · giảm '+d.sourceEnemyMorale+' sĩ khí toàn địch.';event.state=p2Snapshot();battle.log=event.description;
    }
-   if(moraleOnly||sourceSkillAction){applyMobileSourceApplications(actor,event,d);applyMobileSourceConditionalMorale(actor,event,d);}
+   if(moraleOnly||sourceSkillAction){applyMobileSourceApplications(actor,event,d);applyMobileSourceConditionalMorale(actor,event,d);applyMobileSourceMoraleEffects(actor,event,d,originalMorale);}
    // Restore the native morale function before independent per-turn passives.
    p2Morale=originalMorale;wikiTroopAction(actor,event,savedMorale);if(actor)delete actor.nlWikiTroopNormal;mobileApplyTurnPassives(actor,event);mobileBookAction(actor,event);wikiEliteApply(actor,event);
    if(actor?.nlMobileTrait&&event&&event.mode!=='stunned'&&actor.hp>0){
@@ -2979,4 +3110,5 @@ const style=document.createElement('style');style.textContent='.nlc-row{display:
 nlMobileHeroApi=Object.freeze({quality:mobileHeroQuality,record:mobileHeroRecord,next:mobileHeroNext,materialQuote:mobileHeroMaterialQuote,buyMaterial:mobileHeroBuyMaterial,canAwaken:mobileHeroCanAwaken,awaken:mobileHeroAwaken,resetQuote:mobileHeroResetQuote,reset:mobileHeroReset,skill:mobileHeroSkill});
 if(window.__P2_ENABLE_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({counts:NL_CONTENT_C.counts,state:()=>structuredClone(state()),map:id=>MAP.get(id),npc:id=>NPC.get(id)?.n,readyNpc,startNpc,nextNpc:()=>structuredClone(nextNpc()),skillProbe,awakeningDescriptor:id=>structuredClone(awakeningDescriptor(id)),canReplayNpc,npcRepeatCount,npcDifficulty:id=>NPC.has(id)?npcDifficulty(NPC.get(id)):null,npcBaseStage,enemyScale,npcMerit:id=>NPC.has(id)?npcMerit(NPC.get(id)):null,npcReward:id=>{const r=NPC.get(id);return r?npcReward(r,true):null;},mapBonus:id=>MAP.has(id)?mapBonus(MAP.get(id)):null,startTower,towerPlan,towerRewards,navalQuote,startNaval,navalState:()=>structuredClone(navalState()),towerTarget:p2Target,recruit,choose4,upgradeSeal,activateSeal,sealReady:id=>sealReady(SEAL_BY_ID.get(sealKey(id))),sealActive:id=>sealActive(SEAL_BY_ID.get(sealKey(id))),sealActivation:id=>sealActivation(state(),id),sealActivationValue:(id,rank)=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealActivationValue(r,rank):0;},sealActivationCost,sealLevel:id=>sealLevel(state(),id),sealValue:id=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealValue(r,state()):null;},sealStatsForRuntime,sealQuote,sealMigration:legacySealStats,p2Unit,p2Hit,p2Heal,p2Morale,p2Status,p2StatusValue,p2StatusFactor,mobileSourceApplications,applyMobileSourceStatus,mobileSourceApplicationTargets,mobileSourceHitAttempts,mobileBookCleanse,mobileBookDispel,mobileTechLevel,mobileTechValue,mobileTechQuote,mobileTechUpgrade,mobileTechCombat,mobileTechDamage,mobileTechCount:()=>MOBILE_TECH.length,mobileBeautyLevel,mobileBeautyQuote,mobileBeautyGift,mobileBeautyGiftOwned,mobileBeautyBuyPendants,mobileBeautyUpgrade,mobileBeautyAssign,mobileBeautyBonus,mobileBeautyCount:()=>Object.keys(MOBILE_BEAUTIES.beauties).length,bookGrade,bookLevel,bookQuote,bookStepQuote,bookStep,bookUpgrade,horseTier,horseStar,horseGate,horseQuote,horseStepQuote,horseStep,horseUpgrade,trainingAssign,trainingBuy,etchCount,etchBuy,etchQuote,etchChange,etchEquip,etchRemove,trainingModifiers,trainingCombat,trainingDaily:()=>structuredClone(trainingDaily()),trainingClaim,trainingCounts:()=>[MOBILE_BOOKS.length,MOBILE_HORSES.length,MOBILE_ETCH.length],childStart,childBirth,childCards,childGrowthBonus,childTrain,childReroll,childSecond,childGraduate,childNextPhase,childPromote,childSyncRoster,childSkillDescriptor,childAllowance,childSkills,childState:()=>structuredClone(childState()),mobileHeroRecord,mobileHeroQuality,mobileHeroNext,mobileHeroMaterialQuote,mobileHeroBuyMaterial,mobileHeroCanAwaken,mobileHeroAwaken,mobileHeroSkill,mobileHeroTroopAllowed,applyMobileTroopProfile,mobileTroopSourceId,mobileTroopProfile,mobileTroopRuntimeCoverage:()=>({...MOBILE_TROOP_RUNTIME_COVERAGE}),mobileTroopRuntimeProfileAudit,mobileEliteRuntimeAudit,mobileEliteConditionalBonuses,mobileElitePlan,wikiEliteApply,mobileEliteUpgradeQuote,mobileEliteLevel,mobileEliteSkillLevels,mobileEliteSkillQuote,mobileEliteUpgrade,mobileEliteSkillUpgrade,mobileEliteBuyMaterial,mobileEliteAssign,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteInventoryCount,mobileTroopAssigned,mobileTraitChoose,mobileTraitChoice,mobileTraitFactors,mobileTraitSupported:()=>[...MOBILE_TRAIT_SUPPORTED],mobileTroopChoose,mobileTroopCanSelect,mobileTroopQuote,mobileTroopCoefficients,mobileTroopPlayable:()=>MOBILE_TROOP_PLAYABLE.map(r=>r.id),mobileTroopCount:()=>Object.keys(MOBILE_TROOPS.units).length,mobileBuffCount:()=>Object.keys(MOBILE_BUFFS.records).length,credit,days:()=>dayId(),floor,descriptor,describeSkill:descriptor,skillAudit:mobileSkillAudit,mobileRepeatHit,mobilePassivePlan,mobileApplyTurnPassives,mobileBookAction,family,tiers:()=>NL_C_TIER4.length,seals:()=>SEALS.length,sealCatalog:()=>structuredClone(SEALS),panels:()=>[campaignPanel(),heroPanel(),mobileTroopPanel(),mobileElitePanel(),troopPanel(),towerPanel(),sealPanel()]});
 })();
+if(window.__P2_ENABLE_QA__&&window.__NL_CONTENT_C_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({...window.__NL_CONTENT_C_QA__,perform:(...args)=>p2Perform(...args)});
 // === end NL-CONTENT-C-V1 ===

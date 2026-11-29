@@ -172,6 +172,9 @@ jobs:
           node --test qa/nl_item_inventory_group08.test.cjs qa/nl_item_equipment_ui_group08.test.cjs
           python qa/nl_classic_phase_a3_browser.py
 
+      - name: Native P2 source morale effect and replay smoke
+        run: python qa/nl_mobile_skill_morale_browser.py
+
       - name: Content C focused native P2 smoke
         run: python qa/nl_content_c_browser.py
 
