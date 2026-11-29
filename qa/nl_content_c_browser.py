@@ -70,7 +70,7 @@ def main():
             for(let npcIndex=0;npcIndex<(map.npcs||[]).length;npcIndex++){
               const npc=map.npcs[npcIndex];
               for(const unit of npc.units||[]){
-                for(const id of ['33','34','50','58','74','184','54','55','51','108','29','65','68','123','152']){
+                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','152']){
                   const effect=(unit.effects||[]).find(row=>String(row.id)===id);if(!effect||!unit.skill?.desc)continue;
                   const descriptor=c.describeSkill(unit.skill,unit.role||'infantry',npc.boss,unit.effects);
                   const app=descriptor?.sourceApplications?.find(row=>row.sourceId===id);
@@ -731,6 +731,36 @@ def main():
               spread:poisonSpreadTargets.map(unit=>({slot:unit.slot,effect:unit.effects.find(row=>row.mobileSource?.transmittedBySourceEffectId==='34')}))};
           }else {checks.mobileSourcePoisonTransmissionInP2=false;checks.mobileSourcePoisonTransmissionDiagnostics={battle:!!poisonTransmissionBattle,caster:!!poisonTransmissionCaster,probe:poisonTransmissionProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const fearProbe=sourceStatusSamples['85'],fearBattle=launchStatusProbe(fearProbe,true),fearCaster=fearBattle?.e?.find(unit=>unit.slot===fearProbe?.slot);
+          checks.mobileSourceFearDescriptor=fearProbe?.app?.scope==='enemies'&&fearProbe.app.turns===2&&fearProbe.app.chance===.18&&
+            fearProbe.app.chanceClassification==='SOURCE_EXACT_EFFECT_CHANCE'&&fearProbe.app.clearOnDamage===true&&
+            fearProbe.app.formulaClassification==='SOURCE_EXACT_RANDOM_ALLY_CONTROL_WITH_CLEAR_ON_DAMAGE';
+          if(fearBattle&&fearCaster){
+            for(const unit of [...fearBattle.p,...fearBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            const fearApplication=fearCaster.nlCDescriptor.sourceApplications.find(app=>app.sourceId==='85');if(fearApplication)fearApplication.chance=1;
+            fearCaster.morale=100;q.perform(fearCaster);
+            const fearCastEvent=fearBattle.events.at(-1),fearCarrier=fearBattle.p.find(unit=>unit.effects.some(effect=>effect.mobileSource?.sourceEffectId==='85')),
+              fearStatus=fearCarrier?.effects.find(effect=>effect.mobileSource?.sourceEffectId==='85');
+            if(fearCarrier)fearCarrier.morale=100;
+            if(fearCarrier)q.perform(fearCarrier);
+            const fearTurnEvent=fearBattle.events.at(-1),fearAllyHit=(fearTurnEvent?.hits||[]).find(hit=>hit.team==='p'&&hit.slot!==fearCarrier?.slot&&hit.amount>0),
+              fearSurvivedSelfAction=!!fearCarrier?.effects.some(effect=>effect.mobileSource?.sourceEffectId==='85');
+            const fearDamageHit=fearCarrier?c.p2Hit(fearCaster,fearCarrier,'physical',.01):null,
+              fearCleared=!fearCarrier?.effects.some(effect=>effect.mobileSource?.sourceEffectId==='85');
+            const fearSibling=fearBattle.p.find(unit=>unit!==fearCarrier&&unit.hp>0),siblingApplied=fearSibling&&c.applyMobileSourceStatus(fearSibling,{sourceId:'51',sourceName:'Mê Hoặc',
+              sourceDescription:'Tấn công ngẫu nhiên vào chính đồng đội của mình.',detail:'',kind:'mobile-source-confusion',turns:2,values:{},formulaClassification:'SOURCE_EXACT_RANDOM_ALLY_ATTACK'}),
+              siblingHit=fearSibling?c.p2Hit(fearCaster,fearSibling,'physical',.01):null,
+              fear51SurvivesDamage=!!siblingApplied&&!!siblingHit?.amount&&fearSibling.effects.some(effect=>effect.mobileSource?.sourceEffectId==='51');
+            checks.mobileSourceFearClearsOnDamageInP2=fearCastEvent?.actor===fearCaster.name&&fearCarrier&&fearStatus?.turns===2&&
+              fearStatus.mobileSource?.clearOnDamage===true&&fearTurnEvent?.actor===fearCarrier.name&&fearTurnEvent.mode==='normal'&&
+              !!fearAllyHit&&fearSurvivedSelfAction&&fearDamageHit?.amount>0&&fearDamageHit.mobileSourceFearCleared==='85'&&fearCleared&&fear51SurvivesDamage;
+            checks.mobileSourceFearDiagnostics={sample:{mapId:fearProbe.mapId,npcId:fearProbe.npcId,skill:fearProbe.skill,app:fearProbe.app},
+              cast:{skill:fearCastEvent?.skill,mode:fearCastEvent?.mode,carrier:fearCarrier?.name,status:fearStatus},
+              ownAction:{mode:fearTurnEvent?.mode,skill:fearTurnEvent?.skill,hit:fearAllyHit,stillFeared:fearSurvivedSelfAction},
+              damage:{amount:fearDamageHit?.amount,cleared:fearDamageHit?.mobileSourceFearCleared,stillPresent:fearCarrier?.effects.some(effect=>effect.mobileSource?.sourceEffectId==='85')},
+              id51:{applied:!!siblingApplied,hit:siblingHit?.amount,stillPresent:fear51SurvivesDamage}};
+          }else {checks.mobileSourceFearClearsOnDamageInP2=false;checks.mobileSourceFearDiagnostics={battle:!!fearBattle,caster:!!fearCaster,probe:fearProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           function launchNativeSkillFixture(probe){
             if(!probe)return null;const g=JSON.parse(JSON.stringify(beforeStatusProbe)),first=c.map('wiki-map-1')?.npcs?.[0],fixtureHero=g.roster?.[0];
             if(!fixtureHero||!g.hero?.[fixtureHero])return null;
@@ -1378,6 +1408,8 @@ def main():
                 summary[key + "Diagnostics"] = out.get(key.replace("Native", "Diagnostics"))
         if any(key in failed for key in ("mobileMoraleVariableDescriptor","mobileMoraleVariableNative")):
             summary["mobileMoraleVariableDiagnostics"]=out.get("mobileMoraleVariableDiagnostics")
+        if any(key in failed for key in ("mobileSourceFearDescriptor","mobileSourceFearClearsOnDamageInP2")):
+            summary["mobileSourceFearDiagnostics"]=out.get("mobileSourceFearDiagnostics")
         print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
     server.shutdown();server.server_close();server_thread.join(timeout=1)
