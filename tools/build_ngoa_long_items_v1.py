@@ -63,6 +63,65 @@ def payload(private_wly2=None) -> str:
             raise ValueError(f"Invalid simulated event collection reward: {cid}")
     if len(listed_event_ids)!=len(set(listed_event_ids)) or sorted(listed_event_ids)!=sorted(map(str,event_collections.get("sourceItemIds",[]))):
         raise ValueError("Mobile event collection item IDs are missing or duplicated")
+    event_reward_tables=json.loads((DATA / "mobile_event_reward_tables_v1.json").read_text(encoding="utf-8"))
+    def fold_source(value: str) -> str:
+        import unicodedata
+        text=unicodedata.normalize("NFD", str(value or "")).casefold()
+        return "".join(ch for ch in text if unicodedata.category(ch)!="Mn").replace("đ","d")
+    if (event_reward_tables.get("schemaVersion")!=1 or
+        event_reward_tables.get("sourceEdition")!="CURRENT_VNG_MOBILE_WIKI" or
+        event_reward_tables.get("drawClassification")!="SIMULATED_EQUAL_WEIGHT" or
+        event_reward_tables.get("merchantClassification")!="SIMULATED_EVENT_MERCHANT" or
+        not isinstance(event_reward_tables.get("shopCostSilver"),int) or event_reward_tables["shopCostSilver"]<=0 or
+        not isinstance(event_reward_tables.get("minimumCommander"),int) or event_reward_tables["minimumCommander"]<0):
+        raise ValueError("Invalid Mobile event reward table metadata")
+    event_reward_ids=[]
+    shared_rewards=event_reward_tables.get("sharedRewards",[])
+    zodiac_rewards=event_reward_tables.get("zodiacRewards",[])
+    anniversary_rewards=event_reward_tables.get("anniversary9Rewards",[])
+    allowed_reward_wallets={"book-exp","gold","book-fragment","seal-credit","merit","hero-soul","stack","mobile-ngoc","orders","avatar"}
+    def validate_reward(output: dict, desc: str, *, target_avatar: bool=False) -> None:
+        if (not isinstance(output,dict) or output.get("wallet") not in allowed_reward_wallets or
+            not isinstance(output.get("qty"),int) or output["qty"]<=0 or
+            not output.get("name") or fold_source(output["name"]) not in fold_source(desc)):
+            raise ValueError(f"Invalid or unbound event reward: {output}")
+        if output.get("sourceQty") is not None and output["sourceQty"]!=output["qty"]:
+            raise ValueError(f"Event reward quantity differs from Wiki: {output}")
+        if output["wallet"]=="stack":
+            target=source_items.get(str(output.get("itemId","" )).removeprefix("mobile-vng-item-"))
+            if not target or target.get("typeName")!="Vật Liệu":
+                raise ValueError(f"Event reward material target is missing: {output}")
+        if output["wallet"]=="mobile-ngoc" and output.get("itemId")!="mobile-vng-resource-res_16":
+            raise ValueError(f"Unexpected equipment currency target: {output}")
+        if target_avatar and output["wallet"]!="avatar":
+            raise ValueError(f"Event portrait outcome is not an avatar unlock: {output}")
+    for box in event_reward_tables.get("rewardBoxes",[]):
+        source_id=str(box.get("sourceId") or "")
+        raw=source_items.get(source_id)
+        avatar=source_items.get(str(box.get("avatarId") or ""))
+        if (not raw or raw.get("name")!=box.get("name") or raw.get("typeName")!="Túi Phúc" or
+            fold_source(box.get("sourceCue")) not in fold_source(raw.get("desc")) or
+            not avatar or avatar.get("name")!=box.get("avatarName") or avatar.get("typeName")!="Rương"):
+            raise ValueError(f"Event loot box identity differs from Mobile Wiki: {source_id}")
+        rewards=[{"name":box["avatarName"],"qty":1,"sourceQty":None,"wallet":"avatar",
+                  "avatarId":"mobile-vng-item-"+str(box["avatarId"]),"mapping":"SIMULATED_AVATAR_COLLECTION"}]
+        rewards += shared_rewards
+        rewards += anniversary_rewards if box.get("set")=="anniversary9" else zodiac_rewards
+        for output in rewards: validate_reward(output,raw.get("desc") or "",target_avatar=output["wallet"]=="avatar")
+        if box.get("set") not in {"anniversary9","zodiac"}:
+            raise ValueError(f"Unknown event reward table family: {source_id}")
+        event_reward_ids.append(source_id)
+    for box in event_reward_tables.get("avatarBoxes",[]):
+        source_id=str(box.get("sourceId") or "")
+        raw=source_items.get(source_id)
+        if (not raw or raw.get("name")!=box.get("name") or raw.get("typeName")!="Rương" or
+            fold_source(box.get("sourceCue")) not in fold_source(raw.get("desc")) or
+            str(box.get("avatarId"))!=source_id):
+            raise ValueError(f"Avatar box identity differs from Mobile Wiki: {source_id}")
+        event_reward_ids.append(source_id)
+    if (not event_reward_tables.get("rewardBoxes") or not event_reward_tables.get("avatarBoxes") or
+        len(event_reward_ids)!=len(set(event_reward_ids))):
+        raise ValueError("Mobile event reward identities are missing or duplicated")
     catalogue["mobileSource"]=mobile_source
     playable = [e for e in catalogue["equipment"] if e["integration"] == "PLAYABLE"]
     reference = [e for e in catalogue["equipment"] if e["integration"] == "REFERENCE_ONLY"]
@@ -143,12 +202,14 @@ def payload(private_wly2=None) -> str:
     if classic_a2.count("// === NL-CLASSIC-A2-V1:") != 1 or "</script" in classic_a2.lower():
         raise ValueError("Invalid A2 module")
     if (bridge.count("__NL_ITEMS_CATALOGUE__") != 1 or bridge.count("__NL_ITEMS_RULES__") != 1 or
-        bridge.count("__NL_ITEM_GROUP_RULES__") != 1 or bridge.count("__NL_MOBILE_EVENT_COLLECTIONS__") != 1):
+        bridge.count("__NL_ITEM_GROUP_RULES__") != 1 or bridge.count("__NL_MOBILE_EVENT_COLLECTIONS__") != 1 or
+        bridge.count("__NL_MOBILE_EVENT_REWARD_TABLES__") != 1):
         raise ValueError("Bridge JSON placeholders out of sync")
     bridge = bridge.replace("__NL_ITEMS_CATALOGUE__", js_json(catalogue)).replace(
         "__NL_ITEMS_RULES__", js_json(rules)).replace(
         "__NL_ITEM_GROUP_RULES__", js_json(item_group_rules)).replace(
-        "__NL_MOBILE_EVENT_COLLECTIONS__", js_json(event_collections))
+        "__NL_MOBILE_EVENT_COLLECTIONS__", js_json(event_collections)).replace(
+        "__NL_MOBILE_EVENT_REWARD_TABLES__", js_json(event_reward_tables))
     if "</script" in (engine + ui + balance_engine + item_engine + item_ui + bridge).lower():
         raise ValueError("Unexpected script terminator in injected inline source")
     world_a4 = (TOOLS / "nl_classic_world_a4.js").read_text(encoding="utf-8")

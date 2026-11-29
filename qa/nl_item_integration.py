@@ -251,6 +251,50 @@ def main() -> None:
               event_claimed["grain"] >= event_bought["grain"] + 500 and
               all(item_id not in event_claimed["nlItemsV1"]["stacks"] for item_id in event_ids) and
               event_claimed["nlContentC"]["sourceEventCollections"]["mobile-anniversary-8"]["claimed"] is True)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("743")
+        reward_purchase = visible_window(
+            mobile, '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+            '[data-nli-item-id="mobile-vng-item-743"]')
+        reward_price = reward_purchase.inner_text() if reward_purchase.count() == 1 else ""
+        silver_before_reward_box = state(mobile)["silver"]
+        if reward_purchase.count() == 1:
+            reward_purchase.click()
+        reward_box_bought = state(mobile)
+        check("event reward box is purchasable at its disclosed simulated price",
+              reward_price == "Mua · 10000 Bạc" and reward_box_bought["silver"] <= silver_before_reward_box - 10000 and
+              reward_box_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-743") == 1)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("743")
+        reward_open = visible_window(
+            mobile, '[data-nl-consumables-bridge] [data-nli-item-action="use"]'
+            '[data-nli-item-id="mobile-vng-item-743"]')
+        check("event box lists receipt-seeded simulated outcomes in inventory",
+              reward_open.count() == 1 and
+              "SIMULATED" in reward_open.evaluate("el => el.closest('[data-nl-art-item]').innerText"))
+        reward_before = state(mobile)
+        if reward_open.count() == 1:
+            reward_open.click()
+        reward_after = state(mobile)
+        before_content = reward_before.get("nlContentC", {})
+        after_content = reward_after.get("nlContentC", {})
+        before_stacks = reward_before.get("nlItemsV1", {}).get("stacks", {})
+        after_stacks = reward_after.get("nlItemsV1", {}).get("stacks", {})
+        reward_deltas = [
+            ("gold", reward_before.get("gold", 0), reward_after.get("gold", 0)),
+            ("bookExp", before_content.get("bookExp", 0), after_content.get("bookExp", 0)),
+            ("bookFragments", before_content.get("bookFragments", 0), after_content.get("bookFragments", 0)),
+            ("chienTich", before_content.get("chienTich", 0), after_content.get("chienTich", 0)),
+            ("soul", before_content.get("soul", 0), after_content.get("soul", 0)),
+            ("merit", reward_before.get("nlClassicA", {}).get("merit", 0), reward_after.get("nlClassicA", {}).get("merit", 0)),
+            ("orders", reward_before.get("nlClassicA", {}).get("orders", 0), reward_after.get("nlClassicA", {}).get("orders", 0)),
+            ("mat_63", before_stacks.get("mobile-vng-item-mat_63", 0), after_stacks.get("mobile-vng-item-mat_63", 0)),
+            ("res_16", before_stacks.get("mobile-vng-resource-res_16", 0), after_stacks.get("mobile-vng-resource-res_16", 0)),
+            ("avatar", len(before_content.get("mobileAvatarUnlocks", {})), len(after_content.get("mobileAvatarUnlocks", {})))
+        ]
+        changed_rewards = [name for name, before, after in reward_deltas if before != after]
+        check("event box consumes once and applies exactly one existing gameplay reward",
+              reward_after["version"] == 5 and "mobile-vng-item-743" not in after_stacks and len(changed_rewards) == 1)
         overflow = mobile.evaluate("""() => ({
             viewport: innerWidth,
             document: document.documentElement.scrollWidth,
