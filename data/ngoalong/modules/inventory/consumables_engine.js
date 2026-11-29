@@ -28,7 +28,7 @@
         ['MOBILE_DROP','SOURCE_CURRENCY'].includes(row.acquisitionRule?.kind)&&
         row.category==='material'&&row.effectRule==null;
       const mobileExchange=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='material'&&(row.acquisitionRule?.kind==='MATERIAL_EXCHANGE'||row.acquisitionRule?.kind==='SHOP'&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK')&&(row.effectRule==null||row.effectRule.kind==='CRAFT_REAGENT');
-      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&['OPEN_SOURCE_BUNDLE','SOURCE_EVENT_COLLECTION'].includes(row.effectRule?.kind)&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
+      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION'].includes(row.effectRule?.kind)&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
       requireOk(['VERIFIED','SIMULATED','SOURCE_EXACT'].includes(row.provenance?.classification),'BAD_PROVENANCE');
       if(row.integration==='REFERENCE_ONLY'){
         requireOk(row.effectRule==null,'REFERENCE_EFFECT_FORBIDDEN');
@@ -36,7 +36,7 @@
         requireOk(row.provenance.classification==='SIMULATED'||mobileSourceMaterial||mobileSourceBundle||mobileExchange,'ACTIVE_NOT_PROJECT_ORIGINAL');
         requireOk(row.category==='consumable'||row.category==='material','BAD_PLAYABLE_KIND');
         if(row.category==='consumable')requireOk(row.effectRule&&
-          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_EVENT_COLLECTION','TRAIN_HERO_XP'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
+          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','TRAIN_HERO_XP'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
         else if(!mobileSourceMaterial&&!mobileExchange)requireOk(row.effectRule?.kind==='CRAFT_REAGENT'||
           row.effectRule?.kind==='REFINEMENT_REAGENT','BAD_MATERIAL_RULE');
       }
@@ -44,11 +44,12 @@
     }
     for(const row of pack.items){
       const rule=row.effectRule;
-      if(row.integration==='PLAYABLE'&&rule?.kind==='OPEN_SOURCE_BUNDLE'){
+      if(row.integration==='PLAYABLE'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE'].includes(rule?.kind)){
         requireOk(Array.isArray(rule.outputs)&&rule.outputs.length>0&&rule.outputs.length<=64,'INVALID_SOURCE_BUNDLE');
+        if(rule.kind==='SOURCE_CHOICE_EXCHANGE')requireOk(rule.outputs.length>=2&&String(rule.classification||'').startsWith('SIMULATED_'),'INVALID_SOURCE_EXCHANGE');
         for(const output of rule.outputs){
           requireOk(output&&goodId(output.name)&&safe(output.qty)&&output.qty>0&&
-            ['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar'].includes(output.wallet),
+            ['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar'].includes(output.wallet),
             'INVALID_SOURCE_BUNDLE_OUTPUT');
           if(output.wallet==='stack')requireOk(goodId(output.itemId)&&own(lookup,output.itemId)&&lookup[output.itemId].integration==='PLAYABLE','INVALID_SOURCE_BUNDLE_STACK');
           if(output.wallet==='mobile-ngoc')requireOk(output.itemId==='mobile-vng-resource-res_16','INVALID_MOBILE_NGOC_TARGET');
@@ -128,7 +129,7 @@
       return execute(state,'BUY_SOURCE_BUNDLE',id,null,receipt,(next,m)=>{
         const row=get(id),q=row.acquisitionRule;
         const rule=row.effectRule;
-        requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_EVENT_COLLECTION'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
+        requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
         if(rule.kind==='SOURCE_EVENT_COLLECTION'){
           requireOk(!next.nlContentC?.sourceEventCollections?.[rule.collectionId],'COLLECTION_ALREADY_CLAIMED');
@@ -222,7 +223,7 @@
         let hash=2166136261;for(const ch of receipt)hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0;outputs=[outputs[hash%outputs.length]];
       }
       for(const x of outputs){
-        requireOk(safe(x.qty)&&x.qty>0&&goodId(x.name)&&['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar'].includes(x.wallet),'INVALID_SOURCE_BUNDLE_OUTPUT');
+        requireOk(safe(x.qty)&&x.qty>0&&goodId(x.name)&&['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar'].includes(x.wallet),'INVALID_SOURCE_BUNDLE_OUTPUT');
         if(x.wallet==='avatar'){
           requireOk(goodId(x.avatarId)&&x.qty===1,'INVALID_AVATAR_REWARD');
           if(!c.mobileAvatarUnlocks||typeof c.mobileAvatarUnlocks!=='object'||Array.isArray(c.mobileAvatarUnlocks))c.mobileAvatarUnlocks={};
@@ -234,7 +235,7 @@
           requireOk(safe(prior)&&safe(prior+x.qty)&&prior+x.qty<=limit.quantityEach,'SOURCE_BUNDLE_OVERFLOW');
           keys.add(x.itemId);requireOk(keys.size<=limit.stacksKinds,'STACK_KIND_CAPACITY');m.stacks[x.itemId]=prior+x.qty;continue;
         }
-        if(['silver','grain','gold'].includes(x.wallet)){addResource(next,x.wallet,x.qty);continue;}
+        if(['silver','grain','gold','prestige'].includes(x.wallet)){addResource(next,x.wallet,x.qty);continue;}
         if(x.wallet==='hero-gem'){
           requireOk(goodId(heroId)&&next.hero?.[heroId]&&['bao','ne','phan'].includes(x.gem)&&x.qty<=9,'HERO_GEM_REQUIRED');
           c.mobileGemSlots=c.mobileGemSlots||{};const slots=c.mobileGemSlots[heroId]||(c.mobileGemSlots[heroId]={});
@@ -323,6 +324,18 @@
           }
         }else error('UNSUPPORTED_ACTION');
         return {used:id,action:rule.kind,heroId};
+      });
+    }
+    function exchangeSourceChoice(state,id,option,receipt){
+      return execute(state,'EXCHANGE_SOURCE_OPTION',id,[option],receipt,(next,m)=>{
+        const row=get(id),rule=row.effectRule;
+        requireOk(row.category==='consumable'&&rule?.kind==='SOURCE_CHOICE_EXCHANGE'&&
+          Array.isArray(rule.outputs)&&Number.isSafeInteger(option)&&option>=0&&option<rule.outputs.length,
+          'INVALID_SOURCE_EXCHANGE_OPTION');
+        const output=rule.outputs[option];
+        debitStack(m,id,1);
+        grantSourceBundle(next,m,{...rule,outputs:[output],randomOne:false,requiredKey:null,levelGift:null},receipt,null);
+        return {exchanged:id,option,output:{...output},classification:rule.classification||'SIMULATED_SOURCE_EXCHANGE'};
       });
     }
     function process(state,id,receipt){
@@ -497,7 +510,7 @@
         effect:row.integration==='PLAYABLE'?copy(row.effectRule):null,
         provenance:row.provenance.classification};
     }
-    return {use,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
+    return {use,exchangeSourceChoice,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
   }
   return {createModule,validatePack};
 });

@@ -34,7 +34,7 @@
    const stacks=state?.nlItemsV1?.stacks||{};
    const mode=['wiki','shop'].includes(options.mode)?options.mode:'bag';
    const rows=pack.items.filter(row=>mode==='wiki'?row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI':
-     row.integration==='PLAYABLE'&&(mode==='shop'?(row.effectRule?.kind==='OPEN_SOURCE_BUNDLE'&&row.acquisitionRule?.kind==='SHOP'&&(!row.effectRule.levelGift||row.effectRule.levelGift===1&&!state.nlContentC?.levelGiftClaims?.['1']&&!(stacks[row.id]>0))||row.effectRule?.kind==='SOURCE_EVENT_COLLECTION'&&row.acquisitionRule?.kind==='SHOP'&&!state.nlContentC?.sourceEventCollections?.[row.effectRule.collectionId]&&!(stacks[row.id]>0)||row.category==='material'&&row.acquisitionRule?.kind==='SHOP'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'):(stacks[row.id]||0)>0));
+     row.integration==='PLAYABLE'&&(mode==='shop'?(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE'].includes(row.effectRule?.kind)&&row.acquisitionRule?.kind==='SHOP'&&(!row.effectRule.levelGift||row.effectRule.levelGift===1&&!state.nlContentC?.levelGiftClaims?.['1']&&!(stacks[row.id]>0))||row.effectRule?.kind==='SOURCE_EVENT_COLLECTION'&&row.acquisitionRule?.kind==='SHOP'&&!state.nlContentC?.sourceEventCollections?.[row.effectRule.collectionId]&&!(stacks[row.id]>0)||row.category==='material'&&row.acquisitionRule?.kind==='SHOP'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'):(stacks[row.id]||0)>0));
    const filtered=rows.filter(row=>(category==='all'||row.sourceCategory===category)&&
      (!search||[row.name,row.sourceId,row.sourceDesc,row.sourceReference?.typeName].some(value=>String(value||'').toLocaleLowerCase('vi-VN').includes(search))));
    const pages=Math.max(1,Math.ceil(filtered.length/perPage)),current=Math.min(page,pages-1);
@@ -51,7 +51,8 @@
      const sourceGate=Number(row.acquisitionRule?.minCommander||rule.minCommander||0),sourceLocked=(state.nlContentC?.mobileCommanderLevel||0)<sourceGate;
      const avatarReward=rule.kind==='OPEN_SOURCE_BUNDLE'?(rule.outputs||[]).find(x=>x.wallet==='avatar'):null;
      const avatarOwned=!!(avatarReward&&state.nlContentC?.mobileAvatarUnlocks?.[avatarReward.avatarId]);
-     const action=mode==='shop'?'<button data-nli-item-action="'+(row.category==='material'?'buy-source-material':'buy-source-bundle')+'" data-nli-item-id="'+esc(row.id)+'" '+((sourceLocked||(state.silver||0)<row.acquisitionRule.shopCost.silver)?'disabled':'')+'>Mua · '+esc(row.acquisitionRule.shopCost.silver)+' Bạc'+(sourceLocked?' · Chỉ huy '+sourceGate:'')+'</button>':mode==='wiki'||row.integration!=='PLAYABLE'||(sourceMaterial&&!['OPEN_SOURCE_BUNDLE','SOURCE_EVENT_COLLECTION','CRAFT_REAGENT'].includes(rule.kind))?'':rule.kind==='CRAFT_REAGENT'?
+     const action=mode==='shop'?'<button data-nli-item-action="'+(row.category==='material'?'buy-source-material':'buy-source-bundle')+'" data-nli-item-id="'+esc(row.id)+'" '+((sourceLocked||(state.silver||0)<row.acquisitionRule.shopCost.silver)?'disabled':'')+'>Mua · '+esc(row.acquisitionRule.shopCost.silver)+' Bạc'+(sourceLocked?' · Chỉ huy '+sourceGate:'')+'</button>':mode==='wiki'||row.integration!=='PLAYABLE'||(sourceMaterial&&!['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','CRAFT_REAGENT'].includes(rule.kind))?'':rule.kind==='SOURCE_CHOICE_EXCHANGE'?
+       (rule.outputs||[]).map((output,index)=>'<button data-nli-item-action="exchange-source-choice" data-nli-item-id="'+esc(row.id)+'" data-nli-item-index="'+index+'">Đổi: '+esc(output.name)+' ×'+esc(output.qty)+'</button>').join(''):rule.kind==='CRAFT_REAGENT'?
        '<button data-nli-item-action="process" data-nli-item-id="'+esc(row.id)+'" '+(!canProcess?'disabled':'')+'>Gia công ×'+needs+'</button>':
        rule.kind==='REFINEMENT_REAGENT'?'':'<button data-nli-item-action="use" data-nli-item-id="'+esc(row.id)+'" '+((sourceLocked||avatarOwned&&!rule.randomOne)?'disabled':'')+'>'+
        (rule.kind==='SOURCE_EVENT_COLLECTION'?'Ghép bộ':(['OPEN_BUNDLE','OPEN_SOURCE_BUNDLE'].includes(rule.kind)?'Mở rương':'Sử dụng'))+'</button>';
@@ -61,6 +62,7 @@
      const eventClaimed=!!state.nlContentC?.sourceEventCollections?.[rule.collectionId]?.claimed;
      const effect=mode==='wiki'?(wikiText?esc(wikiText):'Wiki không ghi mô tả')+' · '+(row.sourceFallback?'Có lối dùng dự phòng SIMULATED':row.integration==='PLAYABLE'?'Đã nối route: '+esc(rule.kind||'xem tham chiếu'):'Chưa có thao tác gameplay nối nguồn'):
        rule.kind==='SOURCE_EVENT_COLLECTION'?'Bộ '+esc(rule.collectionName)+' · '+eventParts.filter(x=>x.owned>0).length+'/'+eventParts.length+' loại vật phẩm · '+eventParts.map(x=>esc(x.name)+' '+x.owned+'/'+1).join(' · ')+' · Quy đổi '+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · ')+' · '+(eventClaimed?'Đã nhận':'Phần thưởng và giá mua SIMULATED'):
+       rule.kind==='SOURCE_CHOICE_EXCHANGE'?'Chọn một hướng đổi từ các đầu ra có tên trong Wiki; lượng nhận là SIMULATED: '+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · '):
        rule.kind==='OPEN_SOURCE_BUNDLE'?(rule.classification==='SIMULATED_AVATAR_UNLOCK'?'Mở khóa Avatar '+esc(avatarReward?.name||'')+(avatarOwned?' · Đã sở hữu':''):
          (rule.randomOne?'Ngẫu nhiên · tỉ lệ đồng đều SIMULATED: ':'Mở nhận ')+(rule.outputs||[]).map(x=>x.wallet==='avatar'?'Avatar · '+esc(x.name):esc(x.name)+' ×'+esc(x.qty)).join(' · ')+(avatarOwned?' · Avatar đã sở hữu, phần thưởng trùng bị loại':'')+' · '+esc(rule.classification||'SIMULATED')):
        rule.classification==='SIMULATED_GENERIC_RECYCLING'?'Đổi '+needs+' '+esc(row.name)+' → '+esc(rule.outputQuantity||1)+' '+esc(outputName)+' · Công thức chuyển đổi SIMULATED':
@@ -114,11 +116,11 @@
      if(t.hasAttribute('data-nli-item-mode')){filters.mode=t.getAttribute('data-nli-item-mode');filters.page=0;render();return}
      if(t.hasAttribute('data-nli-item-category')){filters.category=t.getAttribute('data-nli-item-category');filters.page=0;render();return}
      if(t.hasAttribute('data-nli-item-page')){filters.page=Math.max(0,Number(t.getAttribute('data-nli-item-page'))||0);render();return}
-     const action=t.getAttribute('data-nli-item-action'),id=t.getAttribute('data-nli-item-id');
+     const action=t.getAttribute('data-nli-item-action'),id=t.getAttribute('data-nli-item-id'),option=Number(t.getAttribute('data-nli-item-index'));
      const heroId=typeof options.getHeroId==='function'?options.getHeroId():null;
-     const rid=receiptId(action,{id,heroId});
+     const rid=receiptId(action,{id,heroId,option});
      if(typeof rid!=='string'||!rid)throw Error('RECEIPT_REQUIRED');
-     const result=action==='buy-source-material'?engine.buySourceMaterial(getState(),id,rid):action==='buy-source-bundle'?engine.buySourceBundle(getState(),id,rid):action==='use'?engine.use(getState(),id,rid,heroId):
+     const result=action==='buy-source-material'?engine.buySourceMaterial(getState(),id,rid):action==='buy-source-bundle'?engine.buySourceBundle(getState(),id,rid):action==='exchange-source-choice'?engine.exchangeSourceChoice(getState(),id,option,rid):action==='use'?engine.use(getState(),id,rid,heroId):
        action==='process'?engine.process(getState(),id,rid):
        {ok:false,code:'UNKNOWN_ACTION'};
      if(result.ok&&!result.duplicate){setState(result.state,{receiptId:rid,detail:result.detail});render()}
