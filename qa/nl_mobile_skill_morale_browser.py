@@ -154,6 +154,49 @@ def main() -> None:
                   out.lowTroop={npcId:targetProbe.npcId,targetMode:actor5.nlCDescriptor?.sourceTargetMode,
                     scaling:actor5.nlCDescriptor?.sourceLowTroopScaling,expectedTarget:{id:expected5.id,slot:expected5.slot},expectedHpBefore:beforeExpectedHp,
                     expectedMultiplier,targetHit,targets:candidates5.map(unit=>({id:unit.id,slot:unit.slot,hp:unit.hp,maxHp:unit.maxHp,troops:unit.troops}))};
+                  const statusNames=['Kịch Độc','Phản Kích','Khôi Hồi','Đồng Tường'],statusApplications={};
+                  for(const name of statusNames){const statusProbe=c.skillProbe(name);if(!statusProbe){out.statusApplications={error:'missing source status skill '+name};return out;}
+                    statusApplications[name]=c.mobileSourceApplications(statusProbe.skill,statusProbe.effects).map(app=>({sourceId:app.sourceId,sourceName:app.sourceName,kind:app.kind,scope:app.scope,turns:app.turns,chance:app.chance,values:app.values,formulaClassification:app.formulaClassification,valueEvidence:app.valueEvidence,unresolvedMechanics:app.unresolvedMechanics||[]}));}
+                  out.statusApplications=statusApplications;
+                  const poisonProbe=c.skillProbe('Kịch Độc');
+                  q.closeBattle('city');
+                  const g6=q.getGame(),cleared6={};
+                  for(let i=1;i<=400;i++){const map=c.map('wiki-map-'+i);if(!map)continue;
+                    for(const npc of map.npcs||[])if(npc.id!==poisonProbe.npcId)cleared6[npc.id]=true;}
+                  g6.nlContentC={...(g6.nlContentC||{}),mobileCommanderLevel:1000,cleared:cleared6};
+                  g6.cleared=[...new Set([...(g6.cleared||[]),1])];g6.nlClassicA={...(g6.nlClassicA||{}),orders:10};
+                  const lineup6=(g6.roster||[]).filter(id=>g6.hero?.[id]).slice(0,3);
+                  for(const id of lineup6)g6.hero[id].troops=Math.max(30,g6.hero[id].troops||0);
+                  g6.slots=[...lineup6,...Array(9-lineup6.length).fill(null)];q.setGame(g6);
+                  if(!c.startNpc(poisonProbe.npcId)){const check=q.getGame();out.poisonBattle={error:'poison source NPC failed prerequisites',npcId:poisonProbe.npcId,mapId:poisonProbe.mapId,ready:c.readyNpc(poisonProbe.npcId),orders:check.nlClassicA?.orders,clearedOne:check.cleared?.includes(1),playerLineup:(check.slots||[]).filter(Boolean).map(id=>({id,troops:check.hero?.[id]?.troops})),battleActive:!!q.debugBattle()};return out;}
+                  const b6=q.debugBattle();if(!b6){out.poisonBattle={error:'poison native P2 battle did not start'};return out;}
+                  b6.next=Date.now()+999999;
+                  const actor6=b6.e.find(unit=>unit.hp>0&&(unit.skill==='Kịch Độc'||unit.nlCDescriptor?.tag==='Kịch Độc'));
+                  if(!actor6){out.poisonBattle={error:'poison source unit missing',npcId:poisonProbe.npcId};q.closeBattle('city');return out;}
+                  actor6.morale=100;c.perform(actor6);const poisonEvent=b6.events.at(-1),poisonHit=(poisonEvent?.hits||[]).find(hit=>hit.team==='p'),poisonTarget=poisonHit&&b6.p.find(unit=>unit.slot===poisonHit.slot),poisonStatus=poisonTarget?.effects.find(effect=>effect.kind==='mobile-source-poison');
+                  const replayPoison=poisonEvent?.state?.p?.find(unit=>unit.id===poisonTarget?.id)?.effects?.find(effect=>effect.kind==='mobile-source-poison');
+                  const hpBeforeTick=poisonTarget?.hp;if(poisonTarget)poisonTarget.morale=0;if(poisonTarget)c.perform(poisonTarget);
+                  const tickEvent=b6.events.at(-1),tickHit=(tickEvent?.hits||[]).find(hit=>hit.team==='p'&&hit.slot===poisonTarget?.slot&&hit.mobilePeriodic);
+                  out.poisonBattle={npcId:poisonProbe.npcId,sourceApplication:actor6.nlCDescriptor?.sourceApplications?.find(app=>app.sourceId==='1'),targetId:poisonTarget?.id,
+                    targetHpAfterSkill:poisonTarget?.hp,poisonStatus:poisonStatus&&{turns:poisonStatus.turns,values:poisonStatus.mobileSourceValues,source:poisonStatus.mobileSource},
+                    replayStatus:replayPoison&&{turns:replayPoison.turns,values:replayPoison.mobileSourceValues,source:replayPoison.mobileSource},hpBeforeTick,tickHit,tickEventSnapshotHp:tickEvent?.state?.p?.find(unit=>unit.id===poisonTarget?.id)?.hp};
+                  const counterProbe=c.skillProbe('Phản Kích'),counterApp=c.mobileSourceApplications(counterProbe.skill,counterProbe.effects).find(app=>app.sourceId==='6');
+                  actor6.nlMobileTroop={...(actor6.nlMobileTroop||{}),strikeBack:.75};const counterApplied=c.applyMobileSourceStatus(actor6,counterApp);
+                  for(const unit of b6.e)if(unit!==actor6)unit.hp=0;
+                  actor6.morale=0;poisonTarget.morale=0;const hpBeforeCounter=poisonTarget.hp;c.perform(poisonTarget);const counterEvent=b6.events.at(-1);
+                  out.counterBattle={statusApplied:counterApplied,source:actor6.effects.find(effect=>effect.kind==='mobile-source-counter-up')?.mobileSource,
+                    values:actor6.effects.find(effect=>effect.kind==='mobile-source-counter-up')?.mobileSourceValues,hpBefore:hpBeforeCounter,hpAfter:poisonTarget.hp,
+                    counterHits:(counterEvent?.hits||[]).filter(hit=>hit.mobileCounter),replayCounterHits:(counterEvent?.state?.p||[]).map(unit=>({id:unit.id,hp:unit.hp}))};
+                  const regenProbe=c.skillProbe('Khôi Hồi'),regenApp=c.mobileSourceApplications(regenProbe.skill,regenProbe.effects).find(app=>app.sourceId==='25');
+                  actor6.hp=Math.max(1,actor6.maxHp-Math.max(20,Math.floor(actor6.maxHp/2)));const hpBeforeRegen=actor6.hp,regenApplied=c.applyMobileSourceStatus(actor6,regenApp);
+                  actor6.morale=0;c.perform(actor6);const regenEvent=b6.events.at(-1),regenHit=(regenEvent?.hits||[]).find(hit=>hit.team==='e'&&hit.slot===actor6.slot&&hit.heal&&hit.mobilePeriodic);
+                  out.regenBattle={statusApplied:regenApplied,hpBefore:hpBeforeRegen,hpAfter:actor6.hp,tickHit:regenHit,
+                    replayHp:regenEvent?.state?.e?.find(unit=>unit.id===actor6.id)?.hp,source:actor6.effects.find(effect=>effect.kind==='mobile-source-regen')?.mobileSource};
+                  const shieldProbe=c.skillProbe('Đồng Tường'),shieldApp=c.mobileSourceApplications(shieldProbe.skill,shieldProbe.effects).find(app=>app.sourceId==='3');
+                  poisonTarget.hp=poisonTarget.maxHp;const shieldApplied=c.applyMobileSourceStatus(poisonTarget,shieldApp),hpBeforeShieldHit=poisonTarget.hp,
+                    shieldHit=c.p2Hit(actor6,poisonTarget,'physical',1);
+                  out.shieldBattle={statusApplied:shieldApplied,hpBefore:hpBeforeShieldHit,hpAfter:poisonTarget.hp,hit:shieldHit,
+                    source:poisonTarget.effects.find(effect=>effect.kind==='mobile-damage-one')?.mobileSource};
                   q.closeBattle('city');return out;
                 }"""
             )
@@ -201,7 +244,32 @@ def main() -> None:
     assert low_troop.get("targetHit", {}).get("slot") == low_troop.get("expectedTarget", {}).get("slot"), result
     assert low_troop.get("targetHit", {}).get("mobileSourceLowTroopScaling") == low_troop.get("scaling"), result
     assert abs(low_troop.get("targetHit", {}).get("mobileSourceLowTroopMultiplier", 0)-low_troop.get("expectedMultiplier", 0)) < 1e-6, result
-    print("PASS P2 morale/stat, cross-team damage, self-heal, least-troop scaling, replay and Save v5")
+    status_apps = result.get("statusApplications") or {}
+    poison_app = next((app for app in status_apps.get("Kịch Độc", []) if app.get("sourceId") == "1"), None)
+    counter_app = next((app for app in status_apps.get("Phản Kích", []) if app.get("sourceId") == "6"), None)
+    regen_app = next((app for app in status_apps.get("Khôi Hồi", []) if app.get("sourceId") == "25"), None)
+    shield_app = next((app for app in status_apps.get("Đồng Tường", []) if app.get("sourceId") == "3"), None)
+    assert poison_app and poison_app.get("scope") == "targets" and poison_app.get("values", {}).get("currentTroopLossRatio") == 0.05, result
+    assert str(poison_app.get("formulaClassification", "")).startswith("SIMULATED_DEFAULT_"), result
+    assert counter_app and counter_app.get("values", {}).get("counterChanceAdd") == 0.25, result
+    assert counter_app.get("unresolvedMechanics") == ["SOURCE_COUNTER_CHANCE_MAGNITUDE_SEMANTICS_NOT_PUBLISHED"], result
+    assert regen_app and regen_app.get("scope") == "allies" and regen_app.get("values", {}).get("maxTroopHealRatio") == 0.05, result
+    assert shield_app and shield_app.get("scope") == "allies" and shield_app.get("turns") == 2 and abs(shield_app.get("chance", 0)-0.35) < 1e-6, result
+    poison_battle = result.get("poisonBattle") or {}
+    assert poison_battle.get("poisonStatus", {}).get("values", {}).get("currentTroopLossRatio") == 0.05, result
+    assert poison_battle.get("replayStatus", {}).get("source", {}).get("formulaClassification", "").startswith("SIMULATED_DEFAULT_"), result
+    assert poison_battle.get("tickHit", {}).get("mobilePeriodic") and poison_battle.get("tickHit", {}).get("amount", 0) > 0, result
+    assert poison_battle.get("tickEventSnapshotHp", 0) < poison_battle.get("hpBeforeTick", 0), result
+    counter_battle = result.get("counterBattle") or {}
+    assert counter_battle.get("statusApplied") and counter_battle.get("values", {}).get("counterChanceAdd") == 0.25, result
+    assert counter_battle.get("counterHits") and counter_battle["counterHits"][0].get("mobileCounter"), result
+    regen_battle = result.get("regenBattle") or {}
+    assert regen_battle.get("statusApplied") and regen_battle.get("tickHit", {}).get("mobilePeriodic"), result
+    assert regen_battle.get("tickHit", {}).get("amount", 0) > 0 and regen_battle.get("replayHp", 0) > regen_battle.get("hpBefore", 0), result
+    shield_battle = result.get("shieldBattle") or {}
+    assert shield_battle.get("statusApplied") and shield_battle.get("source", {}).get("formulaClassification") == "SOURCE_DAMAGE_CAPPED_TO_ONE", result
+    assert shield_battle.get("hit", {}).get("amount") == 1 and shield_battle.get("hpAfter") == shield_battle.get("hpBefore") - 1, result
+    print("PASS P2 morale/stat, cross-team damage, self-heal, least-troop scaling, periodic status, replay and Save v5")
     print(json.dumps(result, ensure_ascii=False))
 
 

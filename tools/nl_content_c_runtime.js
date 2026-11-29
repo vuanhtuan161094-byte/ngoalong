@@ -1324,10 +1324,10 @@ function mobileSourceApplications(skill,effects){
   '13':/vat cong[\s\S]{0,130}(?:tang|giam)/,'14':/phap cong[\s\S]{0,130}(?:tang|giam)/,'15':/muu cong[\s\S]{0,130}(?:tang|giam)/
  };
  for(const sourceEffect of Array.isArray(effects)?effects:[]){
-  const id=String(sourceEffect?.id??'');if(id==='3')continue; // Dedicated one-point damage adapter below owns this source status.
+  const id=String(sourceEffect?.id??'');
   const rule=MOBILE_SOURCE_STATUS_RULES[id],catalog=MOBILE_BUFFS.records?.[id];
   if(!rule||!catalog||!sourceEffect?.name)continue;
-  const name=mobileTextKey(sourceEffect.name),marker='['+name+']';let at=fold.indexOf(marker),context='';
+  const name=mobileTextKey(sourceEffect.name),catalogName=mobileTextKey(catalog.name),markers=[...new Set([name,catalogName])].map(value=>'['+value+']'),marker=markers.find(value=>fold.includes(value))||markers[0];let at=fold.indexOf(marker),context='';
   if(at>=0)context=fold.slice(Math.max(0,at-110),at);
   else if(statPattern[id]?.test(fold)){at=fold.search(statPattern[id]);context=fold.slice(at,at+200);}
   else if(id==='21'&&/(?:tat ca phong|tat ca nang luc phong thu)/.test(fold)){
@@ -1371,6 +1371,7 @@ function mobileSourceApplications(skill,effects){
   else if(id==='12'&&/toan phe ta/.test(context))scope='allies';
   else if(id==='12'&&/(?:ban than|tu than)/.test(context))scope='self';
   else if(id==='12'&&/muc tieu|doi phuong/.test(context))scope='targets';
+  else if(id==='3'&&/toan phe ta.{0,60}(?:nhan|nhan duoc)\s*$/.test(context))scope='allies';
   if(!scope)continue;
   const detail=String(sourceEffect.detail||''),detailFold=mobileTextKey(detail);
   const following=['18','21','108'].includes(id)?fold.slice(at,at+260):fold.slice(at+marker.length,at+marker.length+140);
@@ -1501,25 +1502,48 @@ function mobileSourceApplications(skill,effects){
   }
   if(rule.mechanic==='lifesteal'&&percent!==null){app.values.lifestealDamageMultiplier=percent;app.formulaClassification='DERIVED_FROM_SOURCE_DAMAGE_RATIO';}
   if(rule.mechanic==='one-hit-shield')app.values.damageBlockCharges=1;
+  if(rule.mechanic==='damage-to-one'){
+    app.formulaClassification='SOURCE_DAMAGE_CAPPED_TO_ONE';
+    app.valueEvidence={classification:'SOURCE_EFFECT_DESCRIPTION',sourceDetail:detail,sourceEffectDescription:sourceEffect.desc||'',sourceValue:1,unit:'damage_per_hit'};
+  }
   if(rule.mechanic==='attack-reduction'&&percent!==null)app.values.outgoingDamageMultiplier=Math.max(0,1-percent);
   if(rule.mechanic==='one-action-control'||rule.mechanic==='sleep-wakes-on-damage')app.values.skipActionChance=1;
   if(rule.mechanic==='no-morale-gain')app.values.moraleGainMultiplier=0;
   if(rule.mechanic==='half-morale-gain')app.values.moraleGainMultiplier=.5;
-  if(rule.mechanic==='counter-increase'&&percent!==null)app.values.counterChanceAdd=percent;
+  if(rule.mechanic==='counter-increase'){
+    if(percent!==null){app.values.counterChanceAdd=percent;app.formulaClassification='SOURCE_COUNTER_CHANCE_PERCENT';}
+    else{
+      const rawCounter=detailFold.match(/^(-?\d+(?:[.,]\d+)?)\s*[·x*]\s*\d+\s*luot/),sourceValue=rawCounter?Number(rawCounter[1].replace(',','.')):null;
+      app.values.counterChanceAdd=.25;app.formulaClassification='SIMULATED_DEFAULT_25_PERCENTAGE_POINT_COUNTER_CHANCE';
+      app.valueEvidence={classification:'SIMULATED_DEFAULT_WITH_UNPUBLISHED_SOURCE_SEMANTICS',sourceDetail:detail,sourceValue,unit:'unknown',defaultPercentagePoints:25};
+      app.unresolvedMechanics=['SOURCE_COUNTER_CHANCE_MAGNITUDE_SEMANTICS_NOT_PUBLISHED'];
+    }
+  }
   if(rule.mechanic==='damage-per-harmful'&&percent!==null){app.values.damagePerHarmful=Math.min(1,percent);app.formulaClassification='SIMULATED_DISTINCT_ACTIVE_STATUS_TYPES';}
   if(rule.mechanic==='debuff-resistance'&&percent!==null)app.values.debuffResistance=Math.min(1,percent);
   if(['periodic-poison','periodic-burn'].includes(rule.mechanic)){
    const m=detailFold.match(/(?:sat thuong|mat|giam)\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:linh|binh luc|sinh luc|hp)/)||following.match(/(?:sat thuong|mat|giam)\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:linh|binh luc|sinh luc|hp)/);
-   if(!m)continue;app.values.currentTroopLossRatio=Math.min(1,Number(m[1].replace(',','.'))/100);app.formulaClassification='SIMULATED_CURRENT_HP_RATIO';
+   if(m){app.values.currentTroopLossRatio=Math.min(1,Number(m[1].replace(',','.'))/100);app.formulaClassification='SIMULATED_SOURCE_MAGNITUDE_AS_CURRENT_HP_TICK_RATIO';
+    app.valueEvidence={classification:'SOURCE_MAGNITUDE_WITH_SIMULATED_CURRENT_HP_INTERPRETATION',sourceDetail:detail,sourceValue:Number(m[1].replace(',','.')),unit:'percent_current_hp_per_turn'};
+   }else{app.values.currentTroopLossRatio=.05;app.formulaClassification='SIMULATED_DEFAULT_5_PERCENT_CURRENT_HP_TICK_SOURCE_MAGNITUDE_UNKNOWN';
+    app.valueEvidence={classification:'SIMULATED_DEFAULT_FROM_EXISTING_MOBILE_PERIODIC_TICK',sourceEffectId:id,sourceDetail:detail,defaultPercentCurrentHpPerTurn:5};
+    app.unresolvedMechanics=['SOURCE_PERIODIC_DAMAGE_MAGNITUDE_NOT_PUBLISHED'];}
   }
   if(rule.mechanic==='periodic-desertion'&&percent!==null){app.values.currentTroopLossRatio=Math.min(1,percent);app.formulaClassification='SIMULATED_CURRENT_HP_RATIO';}
-  if(rule.mechanic==='periodic-healing'&&percent!==null){app.values.maxTroopHealRatio=Math.min(1,percent);app.formulaClassification='SIMULATED_MAX_HP_RATIO';}
+  if(rule.mechanic==='periodic-healing'){
+    if(percent!==null){app.values.maxTroopHealRatio=Math.min(1,percent);app.formulaClassification='SIMULATED_SOURCE_MAGNITUDE_AS_MAX_HP_TICK_RATIO';
+      app.valueEvidence={classification:'SOURCE_MAGNITUDE_WITH_SIMULATED_MAX_HP_INTERPRETATION',sourceDetail:detail,sourceValue:percent*100,unit:'percent_max_hp_per_turn'};
+    }else{const rawHeal=detailFold.match(/^(-?\d+(?:[.,]\d+)?)\s*[·x*]\s*\d+\s*luot/);
+      app.values.maxTroopHealRatio=.05;app.formulaClassification='SIMULATED_DEFAULT_5_PERCENT_MAX_HP_TICK_SOURCE_MAGNITUDE_UNKNOWN';
+      app.valueEvidence={classification:'SIMULATED_DEFAULT_WITH_UNPUBLISHED_SOURCE_SEMANTICS',sourceDetail:detail,sourceValue:rawHeal?Number(rawHeal[1].replace(',','.')):null,unit:'unknown',defaultPercentMaxHpPerTurn:5};
+      app.unresolvedMechanics=['SOURCE_PERIODIC_HEALING_MAGNITUDE_SEMANTICS_NOT_PUBLISHED'];}
+  }
   if(rule.mechanic==='morale-on-damage'){const m=detailFold.match(/(\d+)\s*si khi/)||following.match(/(?:tang|hoi)\s+(\d+)\s*si khi/);if(!m)continue;app.values.moraleOnDamage=Math.min(130,Number(m[1]));}
   if(rule.mechanic==='periodic-morale-loss'){const m=detailFold.match(/(\d+)\s*si khi/)||following.match(/(?:giam|mat)\s+(\d+)\s*si khi/);if(!m)continue;app.values.periodicMoraleLoss=Math.min(130,Number(m[1]));}
   const needsValue=['damage-per-harmful','debuff-resistance','periodic-desertion','periodic-healing','counter-increase','damage-reduction','attack-increase','stackable-attack-increase','attack-reduction','critical-increase','defense-reduction','magic-defense-reduction','tactic-defense-reduction','all-defense-reduction','dragon-attack-increase',
    'physical-attack-increase','magic-attack-increase','tactic-attack-increase','physical-attack-reduction','magic-attack-reduction','tactic-attack-reduction','progressive-vulnerability','random-maximum-damage','spreading-burn',
    'skill-damage-per-beneficial-buff','healing-reduction','healing-received-increase','lifesteal'].includes(rule.mechanic);
-  if(needsValue&&percent===null&&!['random-maximum-damage','spreading-burn'].includes(rule.mechanic))continue;
+  if(needsValue&&percent===null&&!['random-maximum-damage','spreading-burn','periodic-healing','counter-increase'].includes(rule.mechanic))continue;
   rows.push(app);
  }
  const extra=wikiExtraSourceApplications(skill,effects,rows),statusKinds={
