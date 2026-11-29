@@ -1,8 +1,8 @@
 {
-  "sha256": "93d8c8cd38de7104492b4995385b5c45c8f76436360774489b7286eedf51d56f",
-  "size": 289012,
-  "canonicalHtmlBytes": 84140625,
-  "canonicalHtmlSha256": "c9e6fca24e8c8f9c59aa8af503f37eb2ec3c5d68efa850986e9299c7b0e581e2",
+  "sha256": "609ff4d64d621184c47ab9b7d667fa7e656a62cec379fb201f1964afd82ddfed",
+  "size": 289749,
+  "canonicalHtmlBytes": 84145429,
+  "canonicalHtmlSha256": "477432e70c3c14ea58f032fb150ec4c81d469986516fbaa91ba70593fc05902f",
   "width": 1280,
   "height": 720,
   "fps": 12,
@@ -16,7 +16,7 @@
       "hits": [
         {
           "target": "Trương Bảo",
-          "number": "-163"
+          "number": "-143"
         }
       ]
     },
@@ -27,7 +27,7 @@
       "hits": [
         {
           "target": "Lưu Bị",
-          "number": "-44"
+          "number": "-48"
         }
       ]
     },
@@ -38,7 +38,7 @@
       "hits": [
         {
           "target": "Trương Bảo",
-          "number": "-100"
+          "number": "-97"
         }
       ]
     },
@@ -49,7 +49,7 @@
       "hits": [
         {
           "target": "Lưu Bị",
-          "number": "-40"
+          "number": "-39"
         }
       ]
     }

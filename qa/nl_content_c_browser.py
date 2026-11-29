@@ -70,7 +70,7 @@ def main():
             for(let npcIndex=0;npcIndex<(map.npcs||[]).length;npcIndex++){
               const npc=map.npcs[npcIndex];
               for(const unit of npc.units||[]){
-                for(const id of ['33','50','58','74','184','54','55','51','108','29','65','68','123','152']){
+                for(const id of ['33','34','50','58','74','184','54','55','51','108','29','65','68','123','152']){
                   const effect=(unit.effects||[]).find(row=>String(row.id)===id);if(!effect||!unit.skill?.desc)continue;
                   const descriptor=c.describeSkill(unit.skill,unit.role||'infantry',npc.boss,unit.effects);
                   const app=descriptor?.sourceApplications?.find(row=>row.sourceId===id);
@@ -689,6 +689,48 @@ def main():
             delete g.nlContentC.cleared[probe.npcId];q.setGame(g);
             return c.startNpc(probe.npcId)?q.debugBattle():null;
           }
+          const poisonTransmissionProbe=sourceStatusSamples['34'],poisonTransmissionBattle=launchStatusProbe(poisonTransmissionProbe,true),
+            poisonTransmissionCaster=poisonTransmissionBattle?.e?.find(unit=>unit.slot===poisonTransmissionProbe?.slot);
+          checks.mobileSourcePoisonTransmissionDescriptor=poisonTransmissionProbe?.app?.scope==='targets'&&
+            poisonTransmissionProbe.app.turns===2&&poisonTransmissionProbe.app.chance===.8&&
+            poisonTransmissionProbe.app.values.poisonDamageRatio===.035&&
+            poisonTransmissionProbe.app.formulaClassification.includes('SIMULATED')&&
+            poisonTransmissionProbe.app.unresolvedMechanics.includes('SOURCE_POISON_MAGNITUDE_SEMANTICS_UNPUBLISHED')&&
+            poisonTransmissionProbe.app.unresolvedMechanics.includes('SOURCE_POISON_TRANSFER_TEAM_REFERENCE_UNPUBLISHED')&&
+            poisonTransmissionProbe.app.unresolvedMechanics.includes('SOURCE_TRANSFERRED_POISON_DURATION_UNPUBLISHED');
+          if(poisonTransmissionBattle&&poisonTransmissionCaster){
+            for(const unit of [...poisonTransmissionBattle.p,...poisonTransmissionBattle.e]){
+              unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;
+            }
+            const poisonApplication=poisonTransmissionCaster.nlCDescriptor.sourceApplications.find(app=>app.sourceId==='34');
+            if(poisonApplication)poisonApplication.chance=1;
+            poisonTransmissionCaster.morale=100;q.perform(poisonTransmissionCaster);
+            const poisonSourceEvent=poisonTransmissionBattle.events.at(-1),poisonCarrier=poisonTransmissionBattle.p.find(unit=>unit.effects.some(effect=>effect.mobileSource?.sourceEffectId==='34')),
+              poisonDidNotSpreadOnApplyingHit=poisonTransmissionBattle.p.every(unit=>!unit.effects.some(effect=>effect.mobileSource?.transmittedBySourceEffectId==='34'));
+            let poisonIncomingEvent=null,poisonTransmissions=[];
+            if(poisonCarrier){
+              const poisonHit=c.p2Hit(poisonTransmissionCaster,poisonCarrier,'physical',.01);
+              poisonIncomingEvent={actor:poisonTransmissionCaster.name,mode:'normal',hits:poisonHit?[poisonHit]:[],description:'QA native P2 hit'};
+              poisonTransmissionBattle.events.push(poisonIncomingEvent);
+              poisonTransmissions=c.mobileApplyPoisonTransmission(poisonTransmissionCaster,poisonIncomingEvent);
+            }
+            const poisonSpreadTargets=poisonTransmissionBattle.p.filter(unit=>unit.effects.some(effect=>effect.mobileSource?.transmittedBySourceEffectId==='34')),
+              poisonLivingTargets=poisonTransmissionBattle.p.filter(unit=>unit.hp>0);
+            checks.mobileSourcePoisonTransmissionInP2=poisonSourceEvent?.actor===poisonTransmissionCaster.name&&poisonCarrier?.effects.some(effect=>effect.mobileSource?.sourceEffectId==='34'&&effect.turns===2)&&
+              poisonDidNotSpreadOnApplyingHit&&poisonIncomingEvent?.hits?.[0]?.amount>0&&poisonTransmissions.length===1&&
+              poisonSpreadTargets.length===poisonLivingTargets.length&&poisonSpreadTargets.every(unit=>{
+                const effect=unit.effects.find(row=>row.mobileSource?.transmittedBySourceEffectId==='34');
+                return effect?.mobileSource?.sourceEffectId==='1'&&effect.turns===2&&effect.mobileSourceValues?.currentTroopLossRatio===.035&&
+                  effect.mobileSource?.unresolvedMechanics?.includes('SOURCE_POISON_MAGNITUDE_SEMANTICS_UNPUBLISHED')&&
+                  effect.mobileSource?.unresolvedMechanics?.includes('SOURCE_POISON_TRANSFER_TEAM_REFERENCE_UNPUBLISHED')&&
+                  effect.mobileSource?.unresolvedMechanics?.includes('SOURCE_TRANSFERRED_POISON_DURATION_UNPUBLISHED');
+              });
+            checks.mobileSourcePoisonTransmissionDiagnostics={probe:{mapId:poisonTransmissionProbe.mapId,npcId:poisonTransmissionProbe.npcId,skill:poisonTransmissionProbe.skill,app:poisonTransmissionProbe.app},
+              sourceEvent:poisonSourceEvent&&{skill:poisonSourceEvent.skill,mode:poisonSourceEvent.mode},carrier:poisonCarrier?.slot,poisonDidNotSpreadOnApplyingHit,
+              incoming:poisonIncomingEvent&&{amount:poisonIncomingEvent.hits?.[0]?.amount,transmissions:poisonIncomingEvent.mobileSourcePoisonTransmissions},
+              spread:poisonSpreadTargets.map(unit=>({slot:unit.slot,effect:unit.effects.find(row=>row.mobileSource?.transmittedBySourceEffectId==='34')}))};
+          }else {checks.mobileSourcePoisonTransmissionInP2=false;checks.mobileSourcePoisonTransmissionDiagnostics={battle:!!poisonTransmissionBattle,caster:!!poisonTransmissionCaster,probe:poisonTransmissionProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           function launchNativeSkillFixture(probe){
             if(!probe)return null;const g=JSON.parse(JSON.stringify(beforeStatusProbe)),first=c.map('wiki-map-1')?.npcs?.[0],fixtureHero=g.roster?.[0];
             if(!fixtureHero||!g.hero?.[fixtureHero])return null;
