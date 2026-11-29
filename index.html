@@ -42389,7 +42389,7 @@ function nlTypedWikiFallback(row,source,tier){
  const name=fold(row.name),desc=fold(row.desc),both=name+' '+desc,group=row.typeName;
  const output=(wallet,qty,extra={})=>({name:row.name,qty,wallet,...extra});
  const resource={
-  'bac':'silver','vang':'gold','lua':'grain','quan luong':'grain','chien cong':'merit','hon tuong':'hero-soul','chien tich':'seal-credit','quan lenh':'orders','linh':'reserve','ho phu':'tiger-token','diem khoa ky':'science','long phuong boi':'beauty-pendant','exp chua cong':'commander-xp','menh hon luyen ngoc':'destiny-jade','da toi luyen':'tempering-stone','manh binh thu ngau nhien':'book-fragment','manh phoi van nang ngau nhien':'blank'
+  'bac':'silver','vang':'gold','lua':'grain','quan luong':'grain','chien cong':'merit','quan cong':'merit','hon tuong':'hero-soul','chien tich':'seal-credit','quan lenh':'orders','thuong lenh':'orders','linh':'reserve','ho phu':'tiger-token','diem khoa ky':'science','huan dinh':'tripod','long phuong boi':'beauty-pendant','exp chua cong':'commander-xp','menh hon luyen ngoc':'destiny-jade','da toi luyen':'tempering-stone','phoi van nang':'blank','manh binh thu ngau nhien':'book-fragment','manh phoi van nang ngau nhien':'blank','lenh phai vu khi db':'weapon-core'
  };
 
  // Parse complete named loot tables, preserving actual stack identities and all options.
@@ -42481,19 +42481,35 @@ function nlTypedWikiFallback(row,source,tier){
   const qty=Number(horse[1])*(horse[2]?1000:1),gate=Number(desc.match(/thanh chinh lv(\d+)/)?.[1])||0;
   return {route:'horse-growth-source-quantity',outputs:[output('horse-points',qty)],minCommander:gate};
  }
- const rawDesc=String(row.desc||''),colon=rawDesc.indexOf(':');
- if(colon>=0&&/mo|nhan/.test(fold(rawDesc.slice(0,colon)))&&/x\s*\d/i.test(rawDesc.slice(colon+1))){
-  const text=rawDesc.slice(colon+1).trim().replace(/[.。]$/,'');
+ const rawDesc=String(row.desc||''),lootStart=rawDesc.match(/(?:^|[,;]\s*|\s)(?:mở|dùng|sử dụng)(?=\s)[\s\S]*?(?:nhận(?:\s+được)?|được\s+nhận|thu\s+được)(?=\s|[:：])\s*[:：]?\s*/iu);
+ if(lootStart){
+  let text=rawDesc.slice(lootStart.index+lootStart[0].length).trim().replace(/[.。]$/,'');
+  text=text.replace(/^(?:(?:ngẫu nhiên|ngay)\s*)?(?:(?:một|1)\s+(?:trong(?:\s+(?:số|các|những))?|loại|món)(?:\s+(?:các\s+)?(?:món|đạo cụ))?(?:\s+sau)?\s*[:：]?\s*)/iu,'');
   const rows=Array.isArray(source?.items)?source.items:[];
-  const parts=text.split(/,\s+(?=[^\d])/),loot=[];
+  const parts=text.split(/,\s+(?=[^\d])|\s+hoặc\s+/iu).map(x=>x.trim()).filter(Boolean),loot=[];
+  const random=/ngau nhien|co hoi|mot trong|xac suat|mot mon|hoac/.test(desc);
+  const awakeningNames=new Set(['bánh bao','thịt','rượu','trân châu','ngọc bôi','kim lô','hổ phách','lam bảo thạch','lang nha ngọc','băng tuyết liên','linh chi rừng','hà thủ ô trăm năm','thanh liên','bàn đào','nhân sâm quả','quỳnh tương','chu quả','thiên mai','hoàng trung lý'].map(fold));
   for(const part of parts){
-   const m=part.trim().match(/^(.+?)\s*[x×]\s*(\d+(?:[.,]\d{3})*)\s*(Vạn|Triệu|Nghìn|Ngàn|K)?$/iu);
-   if(!m){loot.length=0;break;}
-   const k=fold(m[1].trim()),unit=fold(m[3]),qty=Number(m[2].replace(/[.,]/g,''))*({'van':10000,'trieu':1000000,'nghin':1000,'ngan':1000,'k':1000}[unit]||1);
+   const entry=part.replace(/^\[|\]$/g,'').trim();
+   let match=entry.match(/^(.+?)\s*[x×*]\s*(\d+(?:[.,]\d{3})*)\s*(Vạn|Triệu|Nghìn|Ngàn|K)?$/iu),label,qty;
+   if(match){label=match[1].trim();const unit=fold(match[3]);qty=Number(match[2].replace(/[.,]/g,''))*({'van':10000,'trieu':1000000,'nghin':1000,'ngan':1000,'k':1000}[unit]||1);}
+   else{
+    match=entry.match(/^(\d+)\s+(.+?)(?:\s+ngẫu nhiên)?$/iu);
+    if(match){qty=Number(match[1]);label=match[2].trim();}
+    else{label=entry.replace(/\s+ngẫu nhiên$/iu,'').trim();qty=1;}
+   }
+   const k=fold(label);
    if(!Number.isSafeInteger(qty)||qty<1||qty>100000000){loot.length=0;break;}
+   if(awakeningNames.has(k)){loot.push({name:label,qty,wallet:'awakening'});continue;}
+   const cosmeticName=label.replace(/^quà\s+(?=(?:avatar|hình)(?:\s|$))/iu,'').trim();
+   if(/^(?:avatar|hình)(?:\s|$)/iu.test(cosmeticName)){
+    const cosmeticKey='mobile-cosmetic-'+fold(cosmeticName).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,110);
+    loot.push({name:cosmeticName,qty:1,wallet:'avatar',avatarId:cosmeticKey,mapping:'SIMULATED_COSMETIC_COLLECTION'});continue;
+   }
+   if(k==='tranh long ngoc'){loot.push({name:label,qty,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'});continue;}
    const wallet=resource[k];
-   if(wallet&&wallet!=='commander-xp'){loot.push({name:m[1].trim(),qty,wallet});continue;}
-   if(wallet==='commander-xp'&&qty<=1000000){loot.push({name:m[1].trim(),qty,wallet,maxQty:qty});continue;}
+   if(wallet&&wallet!=='commander-xp'){loot.push({name:label,qty,wallet});continue;}
+   if(wallet==='commander-xp'&&qty<=1000000){loot.push({name:label,qty,wallet,maxQty:qty});continue;}
    const matches=rows.filter(r=>fold(r.name)===k&&String(r.id)!==id);
    const canonical=matches.filter(r=>String(r.id).startsWith('res_'));
    const target=matches.length===1?matches[0]:canonical.length===1?canonical[0]:null;
@@ -42501,7 +42517,6 @@ function nlTypedWikiFallback(row,source,tier){
    loot.push({name:target.name,qty,wallet:'stack',itemId:'mobile-vng-item-'+target.id});
   }
   if(loot.length===parts.length&&loot.length>0&&loot.length<=64){
-   const random=/ngau nhien|co hoi|mot trong|xac suat|mot mon/.test(desc);
    return {route:random?'named-loot-random':'named-loot-all',outputs:loot,random,requiredKey:keys[id]?'mobile-vng-item-'+keys[id]:null};
   }
  }
