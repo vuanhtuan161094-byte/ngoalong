@@ -27,6 +27,16 @@ def main():
         out=page.evaluate("""()=>{
           const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,itemQa=window.__NL_ITEM_QA__,itemCounts=itemQa?.getItemCounts(),itemFallbackProbe=itemQa?.genericFallbackProbe();
           if(!q||!c)return {loaded:false};
+          const exactItemBase=q.getGame(),exactItemFixture=structuredClone(exactItemBase);exactItemFixture.cleared=[];exactItemFixture.silver=1000000;
+          exactItemFixture.nlContentC={...(exactItemFixture.nlContentC||{}),mobileCommanderLevel:10,mobileCommanderXp:800,mobileHeroMaterials:{}};
+          exactItemFixture.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{'mobile-vng-item-458':1}};q.setGame(exactItemFixture);
+          const exactAwakeningUse=itemQa.useItem('mobile-vng-item-458'),exactAwakeningState=q.getGame(),exactAwakening=exactAwakeningState.nlContentC.mobileHeroMaterials||{};
+          const exactXpFixture=structuredClone(exactAwakeningState);exactXpFixture.nlItemsV1.stacks['mobile-vng-item-1105']=1;q.setGame(exactXpFixture);
+          const exactXpUse=itemQa.useItem('mobile-vng-item-1105'),exactXpState=structuredClone(q.getGame());q.setGame(exactXpState);
+          const exactSourceItemPass=exactAwakeningUse?.ok===true&&exactAwakening['Trân Châu']===20&&exactAwakening['Ngọc Bôi']===10&&exactAwakening['Kim Lô']===3&&
+            exactXpUse?.ok===true&&exactXpState.nlContentC.mobileCommanderLevel===11&&exactXpState.nlContentC.mobileCommanderXp===800&&
+            exactXpState.version===5&&!exactXpState.nlItemsV1.stacks['mobile-vng-item-458']&&!exactXpState.nlItemsV1.stacks['mobile-vng-item-1105']&&Object.keys(exactXpState.nlItemsV1.receipts).length===2;
+          q.setGame(exactItemBase);
           const heroBase=q.getGame(),extraIds=['3488','3531','3972','3973','3974','3975'].map(id=>'mobile-vng-hero-'+id),heroFixture=structuredClone(heroBase);
           heroFixture.cleared=Array.from({length:28},(_,i)=>i+1);heroFixture.silver=1000000;q.setGame(heroFixture);
           const extraBought=extraIds.map(id=>c.recruit(id)),extraRows=extraIds.map(id=>({id,record:c.mobileHeroRecord(id),quality:c.mobileHeroQuality(id)}));
@@ -78,6 +88,7 @@ def main():
             mobileItemSourceCatalogue:itemCounts?.mobileSourceCatalogueIds===746&&wikiResults===746,
             mobileItemRuntimeCount:itemCounts?.mobilePlayable===itemCounts?.sourceSpecificActive+itemCounts?.sourceGenericFallbacks&&itemCounts?.mobilePlayable===746&&itemCounts?.sourceSpecificActive===itemCounts?.sourceRouteMaterials+itemCounts?.sourceEliteMaterials+itemCounts?.sourceBundles+itemCounts?.sourceExchangeMaterials+itemCounts?.sourceGifts+itemCounts?.sourceResetItems+itemCounts?.sourceCraftNewMaterials+itemCounts?.sourceSeriesNewMaterials&&itemCounts?.sourceRouteMaterials===34&&itemCounts?.sourceEliteMaterials===6&&itemCounts?.sourceGenericFallbacks===585&&itemCounts?.mobileSourceReferenceOnly===0,
             mobileItemGenericFallback:itemFallbackProbe?.ok&&itemFallbackProbe?.duplicateOpen&&itemFallbackProbe?.processed,
+            mobileItemSourceExactBundlesRuntime:exactSourceItemPass,
             mobileItemCatalogueUI:wikiResults===746&&wikiPageCards===25,
             towerPlanCoverage:planCoverage&&new Set(keys).size===480&&arcs.size===48&&styles.size===4&&planCounts&&planDiversity>=400,
             towerPlanDiversity:planDiversity>=400,
@@ -706,7 +717,7 @@ def main():
             slots:orderedHealSlots,event:orderedHealEvent&&{mode:orderedHealEvent.mode,skill:orderedHealEvent.skill,description:orderedHealEvent.description,hits:orderedHealEvent.hits}};
           q.closeBattle('city');q.setGame(beforeStatusProbe);
           const orderedHitBattle=launchNativeSkillFixture(orderedHitProbe),orderedHitCaster=orderedHitBattle?.e?.[0];
-          if(orderedHitBattle&&orderedHitCaster){for(const unit of orderedHitBattle.p){unit.maxHp=1000000000;unit.hp=unit.maxHp;unit.alive=true;}orderedHitCaster.morale=100;q.perform(orderedHitCaster);}
+          if(orderedHitBattle&&orderedHitCaster){for(const unit of orderedHitBattle.p){unit.maxHp=1000000000;unit.hp=unit.maxHp;unit.alive=true;}orderedHitCaster.morale=100;orderedHitBattle.seed=123456789;q.perform(orderedHitCaster);}
           const orderedHitEvent=orderedHitBattle?.events?.at(-1),orderedHit=orderedHitEvent?.hits?.find(hit=>hit.team==='p'&&!hit.heal),orderedHitParts=orderedHit?.mobileSourceHits||[];
           checks.mobileSourceOrderedHitNative=!!orderedHitBattle&&!!orderedHitCaster&&orderedHitEvent?.actor===orderedHitCaster.name&&
             orderedHit?.mobileSourceHitCount===5&&orderedHitParts.length===5&&new Set(orderedHitParts.map(hit=>hit.slot)).size===1&&

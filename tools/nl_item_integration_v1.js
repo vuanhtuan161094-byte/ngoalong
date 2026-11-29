@@ -238,6 +238,7 @@ function nlTypedWikiFallback(row,source,tier){
  const resource={
   'bac':'silver','vang':'gold','lua':'grain','quan luong':'grain','chien cong':'merit','quan cong':'merit','hon tuong':'hero-soul','chien tich':'seal-credit','quan lenh':'orders','thuong lenh':'orders','linh':'reserve','ho phu':'tiger-token','diem khoa ky':'science','huan dinh':'tripod','long phuong boi':'beauty-pendant','exp chua cong':'commander-xp','menh hon luyen ngoc':'destiny-jade','da toi luyen':'tempering-stone','phoi van nang':'blank','manh binh thu ngau nhien':'book-fragment','manh phoi van nang ngau nhien':'blank','lenh phai vu khi db':'weapon-core'
  };
+ const exactAwakeningNames=new Set(['banh bao','thit','ruou','tran chau','ngoc boi','kim lo','ho phach','lam bao thach','lang nha ngoc','bang tuyet lien','linh chi rung','ha thu o tram nam','thanh lien','ban dao','nhan sam qua','quynh tuong','chu qua','thien mai','hoang trung ly']);
 
  // Parse complete named loot tables, preserving actual stack identities and all options.
  // Missing quantities and lottery probabilities are explicitly simulated, never source claims.
@@ -347,12 +348,28 @@ function nlTypedWikiFallback(row,source,tier){
    {name:'Lính',qty:1000,wallet:'reserve'},{name:'Chiến Tích',qty:10000,wallet:'seal-credit'},stack('res_36',150)
   ]};
  }
+ const rawDesc=String(row.desc||'');
+ const exactCampaignXp=group==='Rương'&&rawDesc.match(/^Mở nhận ngay\s+([\d.,]+)\s+Kinh Nghiệm Chinh Chiến\.?$/iu);
+ if(exactCampaignXp){
+  const qty=Number(exactCampaignXp[1].replace(/[.,]/g,''));
+  if(Number.isSafeInteger(qty)&&qty>0&&qty<=1000000)return {route:'source-campaign-xp-chest',outputs:[{name:'Kinh Nghiệm Chinh Chiến',qty,wallet:'commander-xp',maxQty:qty}],classification:'SOURCE_EXACT_QUANTITIES'};
+ }
+ const exactContents=rawDesc.match(/^Chứa\s+(.+?)\.?$/iu);
+ if(exactContents){
+  const parts=exactContents[1].split(/,\s*/),outputs=[];
+  for(const part of parts){
+   const match=part.match(/^(.+?)\s*[x×]\s*([\d.,]+)$/iu),name=match?.[1]?.trim(),qty=Number(match?.[2]?.replace(/[.,]/g,''));
+   if(!name||!exactAwakeningNames.has(fold(name))||!Number.isSafeInteger(qty)||qty<1||qty>100000000){outputs.length=0;break;}
+   outputs.push({name,qty,wallet:'awakening'});
+  }
+  if(outputs.length===parts.length&&outputs.length>0)return {route:'source-contained-awakening-materials',outputs,classification:'SOURCE_EXACT_QUANTITIES'};
+ }
  const horse=desc.match(/tang\s+(\d+)\s*(k)?\s*diem truong thanh/);
  if(group==='Tài Nguyên'&&horse&&/chien ma/.test(desc)){
   const qty=Number(horse[1])*(horse[2]?1000:1),gate=Number(desc.match(/thanh chinh lv(\d+)/)?.[1])||0;
   return {route:'horse-growth-source-quantity',outputs:[output('horse-points',qty)],minCommander:gate};
  }
- const rawDesc=String(row.desc||''),lootStart=rawDesc.match(/(?:^|[,;]\s*|\s)(?:mở|dùng|sử dụng)(?=\s)[\s\S]*?(?:nhận(?:\s+được)?|được\s+nhận|thu\s+được)(?=\s|[:：])\s*[:：]?\s*/iu);
+ const lootStart=rawDesc.match(/(?:^|[,;]\s*|\s)(?:mở|dùng|sử dụng)(?=\s)[\s\S]*?(?:nhận(?:\s+được)?|được\s+nhận|thu\s+được)(?=\s|[:：])\s*[:：]?\s*/iu);
  if(lootStart){
   let text=rawDesc.slice(lootStart.index+lootStart[0].length).trim().replace(/[.。]$/,'');
   text=text.replace(/^(?:(?:ngẫu nhiên|ngay)\s*)?(?:(?:một|1)\s+(?:trong(?:\s+(?:số|các|những))?|loại|món)(?:\s+(?:các\s+)?(?:món|đạo cụ))?(?:\s+sau)?\s*[:：]?\s*)/iu,'');
@@ -541,7 +558,7 @@ function nlExposeMobileWikiCatalogue(source){
   if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
  }
  if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
- if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
  return {added,genericFallbacks};
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);

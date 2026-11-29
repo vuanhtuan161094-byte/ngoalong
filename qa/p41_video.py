@@ -3,22 +3,29 @@ Screen frames are sampled using a controlled VISUAL clock; combat event/hit data
 No gameplay rewards are fabricated; no detached mock animation is rendered.
 """
 from pathlib import Path
+from functools import partial
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from threading import Thread
 from playwright.sync_api import sync_playwright
-from nl_browser_navigation import navigate_markup
 import subprocess,json,os,hashlib
 ROOT=Path(__file__).resolve().parents[1]
-HTML=(ROOT/'index.html').read_text(encoding='utf-8')
 OUTPUT=ROOT/'qa/p41-combat-1280x720.mp4'
 FRAMES=ROOT/'qa/p41_video_frames'
 FRAMES.mkdir(parents=True,exist_ok=True)
 SHIM="""<script>window.__P2_ENABLE_QA__=true;const __store={};Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>__store[k]??null,setItem:(k,v)=>__store[k]=String(v),removeItem:k=>delete __store[k]}});</script>"""
 segments=[0,1,3,5] # step 0 is a real engine skill from a skill-ready test fixture.
 receipts=[];index=0
-with sync_playwright() as p:
-    browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_BIN') or None,args=['--no-sandbox'])
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self,*_args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=str(ROOT)))
+Thread(target=server.serve_forever,daemon=True).start()
+try:
+ with sync_playwright() as p:
+    browser=p.chromium.launch(headless=True,executable_path=os.environ.get('CHROMIUM_BIN') or None,args=['--no-sandbox','--disable-dev-shm-usage'])
     page=browser.new_page(viewport={'width':1280,'height':720},device_scale_factor=1)
     errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
-    navigate_markup(page, HTML.replace('<script>',SHIM+'<script>',1),wait_until='domcontentloaded')
+    page.add_init_script(SHIM.removeprefix('<script>').removesuffix('</script>'))
+    page.goto(f'http://127.0.0.1:{server.server_port}/index.html',wait_until='domcontentloaded',timeout=180000)
     page.wait_for_function('window.__P41_QA__?.image?.complete && __P41_QA__.image.naturalWidth===800',timeout=30000)
     page.evaluate("__P2_QA__.beginBattle(1,'campaign')")
     # Guarantee a real skill event in the visual sample despite counter/timing balance changes.
@@ -40,6 +47,8 @@ with sync_playwright() as p:
     print('P4.1 real engine event receipts:',json.dumps(receipts,ensure_ascii=False),flush=True)
     assert not errors,errors
     browser.close()
+finally:
+ server.shutdown();server.server_close()
 cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-framerate','12','-i',str(FRAMES/'frame_%04d.png'),'-vf','format=yuv420p','-c:v','libx264','-preset','veryfast','-crf','25','-movflags','+faststart',str(OUTPUT)]
 subprocess.run(cmd,check=True)
 assert OUTPUT.stat().st_size>10000

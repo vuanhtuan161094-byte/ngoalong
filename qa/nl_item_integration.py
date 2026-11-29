@@ -311,6 +311,58 @@ def main() -> None:
         changed_rewards = [name for name, before, after in reward_deltas if before != after]
         check("event box consumes once and applies exactly one existing gameplay reward",
               reward_after["version"] == 5 and "mobile-vng-item-743" not in after_stacks and len(changed_rewards) == 1)
+        mobile.evaluate("""() => {
+          const q=window.__P2_QA__,game=q.getGame();
+          game.cleared=[];game.silver=100000;
+          game.nlContentC={...(game.nlContentC||{}),mobileCommanderLevel:10,mobileCommanderXp:800,mobileHeroMaterials:{}};
+          game.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};q.setGame(game);
+        }""")
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("458")
+        exact_material_buy = visible_window(
+            mobile, '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+            '[data-nli-item-id="mobile-vng-item-458"]')
+        if exact_material_buy.count() == 1 and exact_material_buy.is_enabled():
+            exact_material_buy.click()
+        exact_material_bought = state(mobile)
+        check("source-exact awakening bundle is purchasable in the live item shop",
+              exact_material_buy.count() == 1 and exact_material_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-458") == 1)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("458")
+        exact_material_card = visible_window(mobile, '[data-nl-consumables-bridge] [data-nl-art-item="mobile-vng-item-458"]')
+        exact_material_use = visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-action="use"][data-nli-item-id="mobile-vng-item-458"]')
+        exact_material_label = exact_material_card.inner_text() if exact_material_card.count() == 1 else ""
+        if exact_material_use.count() == 1:
+            exact_material_use.click()
+        exact_material_after = state(mobile)
+        check("source-exact awakening bundle grants Wiki quantities through the live inventory UI",
+              "Trân Châu ×20" in exact_material_label and "Ngọc Bôi ×10" in exact_material_label and
+              "Kim Lô ×3" in exact_material_label and "Số lượng theo Wiki" in exact_material_label and
+              exact_material_after["nlContentC"]["mobileHeroMaterials"] == {"Trân Châu": 20, "Ngọc Bôi": 10, "Kim Lô": 3} and
+              exact_material_after["version"] == 5 and "mobile-vng-item-458" not in exact_material_after["nlItemsV1"]["stacks"])
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("1105")
+        exact_xp_buy = visible_window(
+            mobile, '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+            '[data-nli-item-id="mobile-vng-item-1105"]')
+        if exact_xp_buy.count() == 1 and exact_xp_buy.is_enabled():
+            exact_xp_buy.click()
+        exact_xp_bought = state(mobile)
+        check("source-exact campaign experience bundle is purchasable in the live item shop",
+              exact_xp_buy.count() == 1 and exact_xp_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-1105") == 1)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("1105")
+        exact_xp_card = visible_window(mobile, '[data-nl-consumables-bridge] [data-nl-art-item="mobile-vng-item-1105"]')
+        exact_xp_use = visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-action="use"][data-nli-item-id="mobile-vng-item-1105"]')
+        exact_xp_label = exact_xp_card.inner_text() if exact_xp_card.count() == 1 else ""
+        if exact_xp_use.count() == 1:
+            exact_xp_use.click()
+        exact_xp_after = state(mobile)
+        check("source-exact campaign experience raises the live commander progression state",
+              "EXP Chinh Chiến +1000" in exact_xp_label and "Số lượng theo Wiki" in exact_xp_label and
+              exact_xp_after["nlContentC"]["mobileCommanderLevel"] == 11 and
+              exact_xp_after["nlContentC"]["mobileCommanderXp"] == 800 and
+              exact_xp_after["version"] == 5 and "mobile-vng-item-1105" not in exact_xp_after["nlItemsV1"]["stacks"])
         overflow = mobile.evaluate("""() => ({
             viewport: innerWidth,
             document: document.documentElement.scrollWidth,

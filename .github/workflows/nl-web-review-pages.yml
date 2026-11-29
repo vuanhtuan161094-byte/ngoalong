@@ -169,7 +169,7 @@ jobs:
           python qa/nl_native_pve_a1_browser.py
           python qa/nl_premerge_hero207_items.py
           python qa/nl_item_integration.py
-          node --test qa/nl_item_inventory_group08.test.cjs qa/nl_item_equipment_ui_group08.test.cjs
+          node --test qa/nl_item_inventory_group08.test.cjs qa/nl_item_equipment_ui_group08.test.cjs qa/nl_item_mobile_exact_bundles_group04.test.cjs
           python qa/nl_classic_phase_a3_browser.py
 
       - name: Native P2 source morale effect and replay smoke
