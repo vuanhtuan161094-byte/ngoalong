@@ -41533,6 +41533,19 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
 })(typeof globalThis==='object'?globalThis:this,function(){
   'use strict';
   const RESOURCE=new Set(['silver','gold','iron','grain','prestige']);
+  const WEEKLY_TASKS=Object.freeze([
+    {id:'battle',name:'Thắng 5 trận',target:5,reward:{silver:1600,grain:450}},
+    {id:'upgrade',name:'Nâng 2 công trình',target:2,reward:{silver:1200,prestige:35}},
+    {id:'train',name:'Huấn luyện 6 lần',target:6,reward:{grain:900,iron:250}},
+    {id:'recruit',name:'Chiêu mộ 1 tướng',target:1,reward:{silver:900,prestige:25}},
+    {id:'patrol',name:'Tuần tra 4 lần',target:4,reward:{grain:800,iron:180}}
+  ]);
+  const WEEKLY_TASK_BY_ID=new Map(WEEKLY_TASKS.map(row=>[row.id,row]));
+  function weeklyPeriod(at=Date.now()){
+    const d=new Date(at);if(!Number.isFinite(d.getTime()))return null;
+    d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   const safe=n=>Number.isSafeInteger(n)&&n>=0;
   const goodId=id=>typeof id==='string'&&id.length>0&&id.length<=160&&!['__proto__','prototype','constructor'].includes(id);
@@ -41552,7 +41565,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
         ['MOBILE_DROP','SOURCE_CURRENCY'].includes(row.acquisitionRule?.kind)&&
         row.category==='material'&&row.effectRule==null;
       const mobileExchange=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='material'&&(row.acquisitionRule?.kind==='MATERIAL_EXCHANGE'||row.acquisitionRule?.kind==='SHOP'&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK')&&(row.effectRule==null||row.effectRule.kind==='CRAFT_REAGENT');
-      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION'].includes(row.effectRule?.kind)&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
+      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK'].includes(row.effectRule?.kind)&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
       requireOk(['VERIFIED','SIMULATED','SOURCE_EXACT'].includes(row.provenance?.classification),'BAD_PROVENANCE');
       if(row.integration==='REFERENCE_ONLY'){
         requireOk(row.effectRule==null,'REFERENCE_EFFECT_FORBIDDEN');
@@ -41560,7 +41573,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
         requireOk(row.provenance.classification==='SIMULATED'||mobileSourceMaterial||mobileSourceBundle||mobileExchange,'ACTIVE_NOT_PROJECT_ORIGINAL');
         requireOk(row.category==='consumable'||row.category==='material','BAD_PLAYABLE_KIND');
         if(row.category==='consumable')requireOk(row.effectRule&&
-          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','TRAIN_HERO_XP'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
+          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','TRAIN_HERO_XP'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
         else if(!mobileSourceMaterial&&!mobileExchange)requireOk(row.effectRule?.kind==='CRAFT_REAGENT'||
           row.effectRule?.kind==='REFINEMENT_REAGENT','BAD_MATERIAL_RULE');
       }
@@ -41568,6 +41581,13 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
     }
     for(const row of pack.items){
       const rule=row.effectRule;
+      if(row.integration==='PLAYABLE'&&rule?.kind==='COMPLETE_WEEKLY_TASK'){
+        requireOk(row.category==='consumable'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&
+          row.provenance?.classification==='SOURCE_EXACT'&&rule.classification==='SIMULATED_WEEKLY_TASK_SKIP'&&
+          Array.isArray(rule.taskOptions)&&rule.taskOptions.length>0,'INVALID_WEEKLY_TASK_TOKEN');
+        requireOk(new Set(rule.taskOptions).size===rule.taskOptions.length&&
+          rule.taskOptions.every(id=>WEEKLY_TASK_BY_ID.has(id)),'INVALID_WEEKLY_TASK_OPTIONS');
+      }
       if(row.integration==='PLAYABLE'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE'].includes(rule?.kind)){
         requireOk(Array.isArray(rule.outputs)&&rule.outputs.length>0&&rule.outputs.length<=64,'INVALID_SOURCE_BUNDLE');
         if(rule.kind==='SOURCE_CHOICE_EXCHANGE')requireOk(rule.outputs.length>=2&&String(rule.classification||'').startsWith('SIMULATED_'),'INVALID_SOURCE_EXCHANGE');
@@ -41648,12 +41668,71 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
       requireOk(safe(old)&&Number.isSafeInteger(old+qty),'RESOURCE_OVERFLOW');
       next[name]=old+qty;
     }
+    function ensureWeeklyCampaign(state,at){
+      requireOk(state&&typeof state==='object','BAD_WEEKLY_STATE');
+      if(!state.nlContentC||typeof state.nlContentC!=='object')state.nlContentC={};
+      const key=weeklyPeriod(at);requireOk(key,'BAD_WEEKLY_PERIOD');
+      let week=state.nlContentC.weeklyCampaign;
+      if(!week||week.weekKey!==key||typeof week!=='object'||Array.isArray(week))
+        state.nlContentC.weeklyCampaign=week={weekKey:key,counts:{},claimed:[],skipped:[]};
+      if(!week.counts||typeof week.counts!=='object'||Array.isArray(week.counts))week.counts={};
+      if(!Array.isArray(week.claimed))week.claimed=[];
+      if(!Array.isArray(week.skipped))week.skipped=[];
+      return week;
+    }
+    function weeklyTasks(state,at=Date.now()){
+      const key=weeklyPeriod(at),stored=state?.nlContentC?.weeklyCampaign;
+      const week=stored?.weekKey===key?stored:{counts:{},claimed:[],skipped:[]};
+      return WEEKLY_TASKS.map(task=>({id:task.id,name:task.name,weekKey:key,target:task.target,
+        progress:Math.min(task.target,safe(week.counts?.[task.id])?week.counts[task.id]:0),
+        claimed:week.claimed?.includes(task.id)||false,skipped:week.skipped?.includes(task.id)||false,
+        reward:{...task.reward},rewardClassification:'SIMULATED_WEEKLY_TASK_REWARD',
+        complete:Math.min(task.target,safe(week.counts?.[task.id])?week.counts[task.id]:0)>=task.target}));
+    }
+    function recordWeeklyTask(state,id,quantity=1,at=Date.now()){
+      try{
+        requireOk(goodId(id)&&safe(quantity)&&quantity>0,'BAD_WEEKLY_PROGRESS');
+        const task=WEEKLY_TASK_BY_ID.get(id);if(!task)return {ok:true,duplicate:true,state};
+        const next=state,week=ensureWeeklyCampaign(next,at),prior=week.counts[id]||0;
+        requireOk(safe(prior),'BAD_WEEKLY_PROGRESS');
+        week.counts[id]=Math.min(task.target,prior+quantity);
+        return {ok:true,duplicate:false,state:next,detail:{taskId:id,progress:week.counts[id],target:task.target}};
+      }catch(e){return {ok:false,state,code:e.code||'BAD_WEEKLY_PROGRESS'};}
+    }
+    function claimWeeklyTask(state,id,receipt,at=Date.now()){
+      const key=weeklyPeriod(at);
+      return execute(state,'CLAIM_WEEKLY_TASK',id,[key],receipt,(next)=>{
+        const task=WEEKLY_TASK_BY_ID.get(id),week=ensureWeeklyCampaign(next,at);
+        requireOk(task,'UNKNOWN_WEEKLY_TASK');
+        requireOk(!week.claimed.includes(id),'WEEKLY_TASK_ALREADY_CLAIMED');
+        requireOk((week.counts[id]||0)>=task.target,'WEEKLY_TASK_INCOMPLETE');
+        for(const [resource,amount] of Object.entries(task.reward))addResource(next,resource,amount);
+        week.claimed.push(id);
+        return {taskId:id,reward:{...task.reward},classification:'SIMULATED_WEEKLY_TASK_REWARD'};
+      });
+    }
+    function completeWeeklyTask(state,id,option,receipt,at=Date.now()){
+      const key=weeklyPeriod(at);
+      return execute(state,'COMPLETE_WEEKLY_TASK',id,[option,key],receipt,(next,m)=>{
+        const row=get(id),rule=row.effectRule;
+        requireOk(row.category==='consumable'&&rule?.kind==='COMPLETE_WEEKLY_TASK'&&
+          Number.isSafeInteger(option)&&option>=0&&option<rule.taskOptions.length,'INVALID_WEEKLY_TASK_OPTION');
+        const taskId=rule.taskOptions[option],task=WEEKLY_TASK_BY_ID.get(taskId),week=ensureWeeklyCampaign(next,at);
+        requireOk(task,'UNKNOWN_WEEKLY_TASK');
+        requireOk(!week.claimed.includes(taskId),'WEEKLY_TASK_ALREADY_CLAIMED');
+        requireOk((week.counts[taskId]||0)<task.target,'WEEKLY_TASK_ALREADY_COMPLETE');
+        debitStack(m,id,1);week.counts[taskId]=task.target;
+        if(!week.skipped.includes(taskId))week.skipped.push(taskId);
+        return {taskId,taskName:task.name,progress:task.target,target:task.target,
+          classification:'SIMULATED_WEEKLY_TASK_SKIP'};
+      });
+    }
     // Purchases and opening use the same receipt-protected inventory ledger.
     function buySourceBundle(state,id,receipt){
       return execute(state,'BUY_SOURCE_BUNDLE',id,null,receipt,(next,m)=>{
         const row=get(id),q=row.acquisitionRule;
         const rule=row.effectRule;
-        requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
+        requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
         if(rule.kind==='SOURCE_EVENT_COLLECTION'){
           requireOk(!next.nlContentC?.sourceEventCollections?.[rule.collectionId],'COLLECTION_ALREADY_CLAIMED');
@@ -41814,6 +41893,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
         const row=get(id),rule=row.effectRule;
         requireOk(row.category==='consumable','MATERIAL_MUST_BE_PROCESSED');
         requireOk(rule&&rule.kind,'NO_ACTION_RULE');
+        if(rule.kind==='COMPLETE_WEEKLY_TASK')error('WEEKLY_TASK_SELECTION_REQUIRED');
         if(rule.kind==='TRAIN_HERO_XP'){
           requireOk(goodId(heroId)&&next.hero?.[heroId],'HERO_REQUIRED');
           const hero=next.hero[heroId];
@@ -42034,7 +42114,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
         effect:row.integration==='PLAYABLE'?copy(row.effectRule):null,
         provenance:row.provenance.classification};
     }
-    return {use,exchangeSourceChoice,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
+    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
   }
   return {createModule,validatePack};
 });
@@ -42074,7 +42154,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
    const stacks=state?.nlItemsV1?.stacks||{};
    const mode=['wiki','shop'].includes(options.mode)?options.mode:'bag';
    const rows=pack.items.filter(row=>mode==='wiki'?row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI':
-     row.integration==='PLAYABLE'&&(mode==='shop'?(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE'].includes(row.effectRule?.kind)&&row.acquisitionRule?.kind==='SHOP'&&(!row.effectRule.levelGift||row.effectRule.levelGift===1&&!state.nlContentC?.levelGiftClaims?.['1']&&!(stacks[row.id]>0))||row.effectRule?.kind==='SOURCE_EVENT_COLLECTION'&&row.acquisitionRule?.kind==='SHOP'&&!state.nlContentC?.sourceEventCollections?.[row.effectRule.collectionId]&&!(stacks[row.id]>0)||row.category==='material'&&row.acquisitionRule?.kind==='SHOP'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'):(stacks[row.id]||0)>0));
+     row.integration==='PLAYABLE'&&(mode==='shop'?(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','COMPLETE_WEEKLY_TASK'].includes(row.effectRule?.kind)&&row.acquisitionRule?.kind==='SHOP'&&(!row.effectRule.levelGift||row.effectRule.levelGift===1&&!state.nlContentC?.levelGiftClaims?.['1']&&!(stacks[row.id]>0))||row.effectRule?.kind==='SOURCE_EVENT_COLLECTION'&&row.acquisitionRule?.kind==='SHOP'&&!state.nlContentC?.sourceEventCollections?.[row.effectRule.collectionId]&&!(stacks[row.id]>0)||row.category==='material'&&row.acquisitionRule?.kind==='SHOP'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'):(stacks[row.id]||0)>0));
    const filtered=rows.filter(row=>(category==='all'||row.sourceCategory===category)&&
      (!search||[row.name,row.sourceId,row.sourceDesc,row.sourceReference?.typeName].some(value=>String(value||'').toLocaleLowerCase('vi-VN').includes(search))));
    const pages=Math.max(1,Math.ceil(filtered.length/perPage)),current=Math.min(page,pages-1);
@@ -42096,8 +42176,10 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
      const gemLevel=gemReward&&options.heroId?Number(state.nlContentC?.mobileGemSlots?.[options.heroId]?.[gemReward.gem]||0):0;
      const gemBlocked=!!(gemReward&&gemLevel>=gemReward.qty);
      const gemSlotName=gemReward?({bao:'Bạo',ne:'Né',phan:'Phản'}[gemReward.gem]||''):'';
-   const action=mode==='shop'?'<button data-nli-item-action="'+(row.category==='material'?'buy-source-material':'buy-source-bundle')+'" data-nli-item-id="'+esc(row.id)+'" '+((sourceLocked||(state.silver||0)<row.acquisitionRule.shopCost.silver||gemBlocked)?'disabled':'')+'>'+(gemBlocked?'Đã đạt cấp ngọc':'Mua · '+esc(row.acquisitionRule.shopCost.silver)+' Bạc'+(sourceLocked?' · Chỉ huy '+sourceGate:''))+'</button>':mode==='wiki'||row.integration!=='PLAYABLE'||(sourceMaterial&&!['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','CRAFT_REAGENT'].includes(rule.kind))?'':rule.kind==='SOURCE_CHOICE_EXCHANGE'?
-       (rule.outputs||[]).map((output,index)=>'<button data-nli-item-action="exchange-source-choice" data-nli-item-id="'+esc(row.id)+'" data-nli-item-index="'+index+'">Đổi: '+esc(output.name)+' ×'+esc(output.qty)+'</button>').join(''):rule.kind==='CRAFT_REAGENT'?
+     const weeklyTasks=rule.kind==='COMPLETE_WEEKLY_TASK'&&typeof engine.weeklyTasks==='function'?engine.weeklyTasks(state):[];
+     const action=mode==='shop'?'<button data-nli-item-action="'+(row.category==='material'?'buy-source-material':'buy-source-bundle')+'" data-nli-item-id="'+esc(row.id)+'" '+((sourceLocked||(state.silver||0)<row.acquisitionRule.shopCost.silver||gemBlocked)?'disabled':'')+'>'+(gemBlocked?'Đã đạt cấp ngọc':'Mua · '+esc(row.acquisitionRule.shopCost.silver)+' Bạc'+(sourceLocked?' · Chỉ huy '+sourceGate:''))+'</button>':mode==='wiki'||row.integration!=='PLAYABLE'||(sourceMaterial&&!['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','CRAFT_REAGENT'].includes(rule.kind))?'':rule.kind==='SOURCE_CHOICE_EXCHANGE'?
+       (rule.outputs||[]).map((output,index)=>'<button data-nli-item-action="exchange-source-choice" data-nli-item-id="'+esc(row.id)+'" data-nli-item-index="'+index+'">Đổi: '+esc(output.name)+' ×'+esc(output.qty)+'</button>').join(''):rule.kind==='COMPLETE_WEEKLY_TASK'?
+       (rule.taskOptions||[]).map((taskId,index)=>{const task=weeklyTasks.find(x=>x.id===taskId),blocked=!task||task.complete||task.claimed;return '<button data-nli-item-action="complete-weekly-task" data-nli-item-id="'+esc(row.id)+'" data-nli-item-index="'+index+'" '+(blocked?'disabled':'')+'>Hoàn tất: '+esc(task?.name||taskId)+' '+esc(task?.progress||0)+'/'+esc(task?.target||0)+'</button>'}).join(''):rule.kind==='CRAFT_REAGENT'?
        '<button data-nli-item-action="process" data-nli-item-id="'+esc(row.id)+'" '+(!canProcess?'disabled':'')+'>Gia công ×'+needs+'</button>':
        rule.kind==='REFINEMENT_REAGENT'?'':'<button data-nli-item-action="use" data-nli-item-id="'+esc(row.id)+'" '+((sourceLocked||avatarOwned&&!rule.randomOne||gemBlocked)?'disabled':'')+'>'+
        (commanderXpReward?'Dùng EXP Chinh Chiến':gemReward?(gemBlocked?'Đã đạt cấp ngọc':'Gắn / nâng ngọc'):rule.kind==='SOURCE_EVENT_COLLECTION'?'Ghép bộ':(['OPEN_BUNDLE','OPEN_SOURCE_BUNDLE'].includes(rule.kind)?'Mở rương':'Sử dụng'))+'</button>';
@@ -42106,6 +42188,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
      const eventParts=rule.kind==='SOURCE_EVENT_COLLECTION'?(rule.members||[]).map(id=>{const member=pack.items.find(x=>x.id===id);return {name:member?.name||id,owned:stacks[id]||0}}):[];
      const eventClaimed=!!state.nlContentC?.sourceEventCollections?.[rule.collectionId]?.claimed;
      const effect=mode==='wiki'?(wikiText?esc(wikiText):'Wiki không ghi mô tả')+' · '+(row.sourceFallback?'Có lối dùng dự phòng SIMULATED':row.integration==='PLAYABLE'?'Đã nối route: '+esc(rule.kind||'xem tham chiếu'):'Chưa có thao tác gameplay nối nguồn'):
+       rule.kind==='COMPLETE_WEEKLY_TASK'?'Hoàn tất nhanh 1 nhiệm vụ Chinh Chiến tuần. Nhiệm vụ, phần thưởng và giá mua SIMULATED.':
        rule.kind==='SOURCE_EVENT_COLLECTION'?'Bộ '+esc(rule.collectionName)+' · '+eventParts.filter(x=>x.owned>0).length+'/'+eventParts.length+' loại vật phẩm · '+eventParts.map(x=>esc(x.name)+' '+x.owned+'/'+1).join(' · ')+' · Quy đổi '+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · ')+' · '+(eventClaimed?'Đã nhận':'Phần thưởng và giá mua SIMULATED'):
        rule.kind==='SOURCE_CHOICE_EXCHANGE'?(rule.optionBasis==='SOURCE_EXACT_CATEGORIES'?'Wiki nêu loại tài nguyên có thể đổi; lượng nhận SIMULATED: ':'Danh sách đầu ra và lượng nhận của hoạt động này đều SIMULATED: ')+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · '):
        rule.kind==='OPEN_SOURCE_BUNDLE'?(commanderXpReward?'Dùng '+esc(row.name)+' · EXP Chinh Chiến +'+esc(commanderXpReward.qty)+' · Lượng nhận SIMULATED':gemReward?(gemBlocked?'Ô ngọc '+esc(gemSlotName)+' của tướng đang chọn đã đạt cấp '+esc(gemLevel):'Gắn '+esc(gemReward.name)+' vào ô ngọc '+esc(gemSlotName)+' của tướng đang chọn · Cấp '+esc(gemReward.qty))+' · Lối mua và ánh xạ chỉ số SIMULATED':rule.classification==='SIMULATED_AVATAR_UNLOCK'?'Mở khóa Avatar '+esc(avatarReward?.name||'')+(avatarOwned?' · Đã sở hữu':''):
@@ -42165,7 +42248,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
      const heroId=typeof options.getHeroId==='function'?options.getHeroId():null;
      const rid=receiptId(action,{id,heroId,option});
      if(typeof rid!=='string'||!rid)throw Error('RECEIPT_REQUIRED');
-     const result=action==='buy-source-material'?engine.buySourceMaterial(getState(),id,rid):action==='buy-source-bundle'?engine.buySourceBundle(getState(),id,rid):action==='exchange-source-choice'?engine.exchangeSourceChoice(getState(),id,option,rid):action==='use'?engine.use(getState(),id,rid,heroId):
+     const result=action==='buy-source-material'?engine.buySourceMaterial(getState(),id,rid):action==='buy-source-bundle'?engine.buySourceBundle(getState(),id,rid):action==='exchange-source-choice'?engine.exchangeSourceChoice(getState(),id,option,rid):action==='complete-weekly-task'?engine.completeWeeklyTask(getState(),id,option,rid):action==='use'?engine.use(getState(),id,rid,heroId):
        action==='process'?engine.process(getState(),id,rid):
        {ok:false,code:'UNKNOWN_ACTION'};
      if(result.ok&&!result.duplicate){setState(result.state,{receiptId:rid,detail:result.detail});render()}
@@ -42580,6 +42663,8 @@ function nlTypedWikiFallback(row,source,tier){
   const m=name.match(/ngoc (bao|ne|phan)\s*lv\s*(\d+)/);
   if(m)return {route:'gem-'+m[1],outputs:[output('hero-gem',Number(m[2]),{gem:m[1]})]};
  }
+ if(group==='Tài Nguyên'&&name==='kim qua mat lenh')
+  return {route:'weekly-task-skip',taskOptions:['battle','upgrade','train','recruit','patrol'],classification:'SIMULATED_WEEKLY_TASK_SKIP'};
  if(group==='Tài Nguyên'&&desc.includes('dung co the tang cap chinh chien')){
   // Wiki states this item raises campaign level but omits the XP amount.
   // Grant a stable simulated 100×fallback-tier amount through the existing commander progression wallet.
@@ -42672,6 +42757,13 @@ function nlExposeMobileWikiCatalogue(source){
     effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:typed.outputs,randomOne:false,minCommander:0,
      classification:typed.classification}};
   }
+  if(typed?.route==='weekly-task-skip'){
+   return {...common,category:'consumable',sourceTypedRoute:typed.route,
+    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+     reason:'Wiki xác nhận Kim Qua Mật Lệnh hoàn tất nhanh nhiệm vụ Chinh Chiến tuần; danh sách nhiệm vụ và phần thưởng của game offline được mô phỏng.'},
+    fieldProvenance:{...common.fieldProvenance,effectRule:'SIMULATED_WEEKLY_TASK_SKIP',acquisitionRule:'SIMULATED_WEEKLY_TASK_MERCHANT'},
+    effectRule:{kind:'COMPLETE_WEEKLY_TASK',taskOptions:typed.taskOptions,classification:'SIMULATED_WEEKLY_TASK_SKIP'}};
+  }
   if(typed?.route==='source-choice-exchange'){
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
     acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0},
@@ -42716,7 +42808,7 @@ function nlExposeMobileWikiCatalogue(source){
   if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
  }
  if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
- if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
  return {added,genericFallbacks};
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);
@@ -43025,7 +43117,7 @@ document.addEventListener('click',function(ev){
   const nonce=nlItemHydrate().actionNonce+1,receipt='nli:ui:'+nonce;
   if(battle)return;
   const choice=Number(control.getAttribute('data-nli-item-index'));
-  const result=action==='buy-source-material'?nlItemConsumableApi.buySourceMaterial(game,id,receipt):action==='buy-source-bundle'?nlItemConsumableApi.buySourceBundle(game,id,receipt):action==='exchange-source-choice'?nlItemConsumableApi.exchangeSourceChoice(game,id,choice,receipt):action==='use'?nlItemConsumableApi.use(game,id,receipt,nlItemHeroId()):
+  const result=action==='buy-source-material'?nlItemConsumableApi.buySourceMaterial(game,id,receipt):action==='buy-source-bundle'?nlItemConsumableApi.buySourceBundle(game,id,receipt):action==='exchange-source-choice'?nlItemConsumableApi.exchangeSourceChoice(game,id,choice,receipt):action==='complete-weekly-task'?nlItemConsumableApi.completeWeeklyTask(game,id,choice,receipt):action==='use'?nlItemConsumableApi.use(game,id,receipt,nlItemHeroId()):
     action==='process'?nlItemConsumableApi.process(game,id,receipt):
     {ok:false,code:'UNKNOWN_ITEM_ACTION'};
   nlItemApply(result,{actionNonce:nonce});
@@ -43826,7 +43918,7 @@ function patrol(){
  const level=Math.max(1,nat(game.buildings.palace)),type=n%3,delta=type===0?{silver:level*110}:type===1?{prestige:level*8}:{merit:level*20};
  for(const [k,v] of Object.entries(delta)){const o=k==='merit'?nlAState():game;if(!Number.isSafeInteger(o[k]+v))return false;}
  for(const [k,v] of Object.entries(delta)){const o=k==='merit'?nlAState():game;o[k]+=v;}
- s.progress.patrol++;return done(s,'patrol:'+s.day+':'+n,delta);
+ s.progress.patrol++;countTask('patrol');return done(s,'patrol:'+s.day+':'+n,delta);
 }
 function trade(direction){
  const s=state();if(battle||!completed(2)||s.progress.trade>=10||!['buy','sell'].includes(direction))return false;
@@ -45472,6 +45564,17 @@ function state(){
  s.extraFloor=clamp(nat(s.extraFloor),0,NL_CONTENT_C_TOWER.maxFloor-NL_CONTENT_C_TOWER.nativeFloors);s.soul=nat(s.soul);
  return s;
 }
+// Keep offline Chinh Chiến weeklies in the same Save-v5 content state and
+// advance them from existing gameplay actions; task definitions/rewards are SIMULATED.
+if(typeof countTask==='function'&&typeof nlItemConsumableApi!=='undefined'&&
+   typeof nlItemConsumableApi.recordWeeklyTask==='function'){
+ const nlContentCPriorCountTask=countTask;
+ countTask=function(key,n=1){
+  nlContentCPriorCountTask(key,n);
+  const result=nlItemConsumableApi.recordWeeklyTask(game,key,n);
+  if(result?.ok&&!result.duplicate)Object.assign(game,result.state);
+ };
+}
 const floor=()=>Math.max(0,Math.min(NL_CONTENT_C_TOWER.nativeFloors,nat(game.towerFloor)))+state().extraFloor;
 function heroReady(h){return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:game.cleared.includes(h.gate);}
 function recruit(id){
@@ -47000,11 +47103,22 @@ function nextNpc(){
 function jumpNextNpc(){if(battle)return false;const x=nextNpc();if(!x)return false;
  search='';mapId=x.map.id;mapPage=Math.floor(MAP_INDEX.get(mapId)/20);npcPage=Math.floor(NPC.get(x.n.id).index/4);save();render();return true;
 }
+function weeklyCampaignPanel(){
+ if(typeof nlItemConsumableApi==='undefined'||typeof nlItemConsumableApi.weeklyTasks!=='function')return '';
+ const tasks=nlItemConsumableApi.weeklyTasks(game);
+ const resourceName={silver:'Bạc',grain:'Lương',iron:'Sắt',prestige:'Uy danh'};
+ const body=tasks.map(task=>{
+  const status=task.claimed?'Đã nhận thưởng':task.complete?'Đã hoàn thành · chưa nhận':task.progress+'/'+task.target;
+  const action=task.claimed?'<small>Đã nhận</small>':btn('claim-weekly-task',task.id,'Nhận thưởng',!!battle||!task.complete);
+  return row(task.name,status+' · SIMULATED · Thưởng '+Object.entries(task.reward).map(([k,v])=>(resourceName[k]||k)+' '+fmt(v)).join(' / '),action);
+ }).join('');
+ return '<div class="panel mini-box nlc-weekly-campaign"><h3>📅 Chinh Chiến tuần · SIMULATED</h3><p>Tuần từ '+esc(tasks[0]?.weekKey||'')+' · Tiến độ làm mới vào thứ Hai theo giờ thiết bị. Nhiệm vụ và thưởng tuần chưa có bảng công khai trong nguồn Wiki.</p>'+body+'</div>';
+}
 function campaignPanel(){const s=state(),m=MAP.get(mapId)||MAPS[0],list=MAPS.filter(x=>x.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));
  const options=list.slice(mapPage*20,mapPage*20+20).map(x=>'<option value="'+esc(x.id)+'" '+(x.id===m.id?'selected':'')+'>'+esc(x.name)+' · '+x.npcs.length+' NPC · Cấp mở Wiki '+fmt(x.sourceUnlockLevel)+'</option>').join('');
  if(!list.length)return pane('campaign','Thiên Hạ Wiki','<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><p>Không tìm thấy phó bản.</p>');
  const progress=m.npcs.filter(n=>s.cleared[n.id]).length,bonus=mapBonus(m),next=nextNpc();
- return pane('campaign','Thiên Hạ Wiki · 249 phó bản / 5.063 NPC','<p>Đã vượt '+Object.keys(s.cleared).length+' NPC · '+Object.keys(s.mapsCleared).length+' bản đồ · Cấp Chỉ huy '+s.mobileCommanderLevel+' · EXP '+s.mobileCommanderXp+'/1000 · '+s.soul+' Tướng Hồn. Cấp chỉ huy tăng theo nhịp mô phỏng; ngưỡng mở bản đồ dùng đúng Cấp mở Wiki.</p>'+(next?row('Mục tiêu tiếp theo',next.map.name+' · '+next.n.name,btn('next-objective','','Đi tới',!!battle)):'<p>Không còn NPC đang mở. Tăng Cấp Chỉ huy qua chiến dịch để mở bản đồ theo Wiki.</p>')+'<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><select data-nlc-map>'+options+'</select><div class="nlc-nav">'+btn('map-page','prev','Bản đồ trước',mapPage===0)+btn('map-page','next','Bản đồ sau',mapPage>=Math.ceil(list.length/20)-1)+'</div><b>'+esc(m.name)+' · '+progress+'/'+m.npcs.length+' · Cấp mở '+fmt(m.sourceUnlockLevel)+'</b><p>Thành tựu Wiki: '+fmt(bonus.silver)+' Bạc · '+fmt(bonus.gold)+' Vàng · '+fmt(bonus.soul)+' Tướng Hồn '+(bonus.sourceExact?'(Bạc/Vàng theo nguồn; Tướng Hồn mô phỏng)':'(mô phỏng)')+'</p>'+pages(m.npcs,npcPage,n=>row(n.name,(n.boss?'Boss · ':'')+n.units.length+' đội · Wiki Lv '+fmt(n.source?.level||n.level)+' · '+fmt(n.source?.troops||0)+' quân · lực '+fmt(n.source?.power||0)+' · '+fmt(npcReward(NPC.get(n.id),!!s.cleared[n.id]).silver)+' Bạc mô phỏng · '+npcMerit(NPC.get(n.id),!!s.cleared[n.id])+' Chiến công Wiki · '+(n.sourceFormationIncomplete?'ngoại suy đội hình':'đội hình nguồn 3×3'),s.cleared[n.id]?btn('npc-repeat',n.id,'Tái chiến '+npcRepeatCount(n.id)+'/'+REPEAT_LIMIT,!!battle||!canReplayNpc(n.id)):btn('npc',n.id,'Xuất chiến',!readyNpc(n.id)||!!battle)),'npc-page'));
+ return pane('campaign','Thiên Hạ Wiki · 249 phó bản / 5.063 NPC','<p>Đã vượt '+Object.keys(s.cleared).length+' NPC · '+Object.keys(s.mapsCleared).length+' bản đồ · Cấp Chỉ huy '+s.mobileCommanderLevel+' · EXP '+s.mobileCommanderXp+'/1000 · '+s.soul+' Tướng Hồn. Cấp chỉ huy tăng theo nhịp mô phỏng; ngưỡng mở bản đồ dùng đúng Cấp mở Wiki.</p>'+weeklyCampaignPanel()+(next?row('Mục tiêu tiếp theo',next.map.name+' · '+next.n.name,btn('next-objective','','Đi tới',!!battle)):'<p>Không còn NPC đang mở. Tăng Cấp Chỉ huy qua chiến dịch để mở bản đồ theo Wiki.</p>')+'<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><select data-nlc-map>'+options+'</select><div class="nlc-nav">'+btn('map-page','prev','Bản đồ trước',mapPage===0)+btn('map-page','next','Bản đồ sau',mapPage>=Math.ceil(list.length/20)-1)+'</div><b>'+esc(m.name)+' · '+progress+'/'+m.npcs.length+' · Cấp mở '+fmt(m.sourceUnlockLevel)+'</b><p>Thành tựu Wiki: '+fmt(bonus.silver)+' Bạc · '+fmt(bonus.gold)+' Vàng · '+fmt(bonus.soul)+' Tướng Hồn '+(bonus.sourceExact?'(Bạc/Vàng theo nguồn; Tướng Hồn mô phỏng)':'(mô phỏng)')+'</p>'+pages(m.npcs,npcPage,n=>row(n.name,(n.boss?'Boss · ':'')+n.units.length+' đội · Wiki Lv '+fmt(n.source?.level||n.level)+' · '+fmt(n.source?.troops||0)+' quân · lực '+fmt(n.source?.power||0)+' · '+fmt(npcReward(NPC.get(n.id),!!s.cleared[n.id]).silver)+' Bạc mô phỏng · '+npcMerit(NPC.get(n.id),!!s.cleared[n.id])+' Chiến công Wiki · '+(n.sourceFormationIncomplete?'ngoại suy đội hình':'đội hình nguồn 3×3'),s.cleared[n.id]?btn('npc-repeat',n.id,'Tái chiến '+npcRepeatCount(n.id)+'/'+REPEAT_LIMIT,!!battle||!canReplayNpc(n.id)):btn('npc',n.id,'Xuất chiến',!readyNpc(n.id)||!!battle)),'npc-page'));
 }
 function heroPanel(){const s=state(),query=heroSearch.trim().toLocaleLowerCase('vi'),rows=[...HERO.values()].filter(h=>[h.name,h.faction,h.skill].some(v=>String(v||'').toLocaleLowerCase('vi').includes(query)));heroPage=Math.max(0,Math.min(heroPage,Math.ceil(rows.length/4)-1));return pane('heroes','Danh tướng mở rộng · '+HERO.size,'<p>Wiki index 364 danh tính; nguồn client có 373 hồ sơ. Ba ID Lưu Bị/Tôn Quyền/Tào Tháo nối vào tướng nền, sáu võ tướng ngoài index đã thêm theo ID detail. Điều kiện chiêu mộ và dạng kỹ năng P2 của sáu tướng này là mô phỏng; chỉ số, phe và mô tả kỹ năng lấy từ nguồn.</p><input data-nlc-hero-search placeholder="Tìm tên, phe hoặc kỹ năng" value="'+esc(heroSearch)+'"><p>Kết quả: '+rows.length+' · '+NL_CONTENT_C.counts.runtimeHeroes+' danh tính runtime</p>'+pages(rows,heroPage,h=>row(h.name,(h.faction||'')+' · '+h.skill+' · '+(h.towerGate?'Tháp '+h.towerGate+' · '+h.soulCost+' Tướng Hồn':'ải '+h.gate)+' · '+h.silver+' Bạc',btn('recruit',h.id,owned(h.id)?'Đã có':'Chiêu mộ',owned(h.id)||!!battle||!heroReady(h)||game.silver<h.silver)),'hero-page'));}
 let mobileTroopSearch='',mobileTroopType='all',mobileTroopPage=0;
@@ -47237,6 +47351,13 @@ renderCampaign=function(){return c0()+campaignPreparationPanel()+campaignPanel()
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-nlc-map]')&&MAP.has(e.target.value)){mapId=e.target.value;npcPage=0;render();}else if(e.target.matches?.('[data-nlc-train-hero]')){trainHero=e.target.value;render();}else if(e.target.matches?.('[data-nlc-child-name]')){childName=e.target.value;}else if(e.target.matches?.('[data-nlc-beauty-gift]')){beautyGiftId=e.target.value;render();}else if(e.target.matches?.('[data-nlc-beauty-hero]')){beautyHero=e.target.value;render();}else if(e.target.matches?.('[data-nlc-mobile-troop-search]')){mobileTroopSearch=e.target.value;mobileTroopPage=0;render();}else if(e.target.matches?.('[data-nlc-mobile-troop-type]')){mobileTroopType=e.target.value;mobileTroopPage=0;render();}else if(e.target.matches?.('[data-nlc-elite-force]')){mobileEliteForceId=e.target.value;const f=MOBILE_ELITE_FORCES.get(mobileEliteForceId);mobileEliteAppearanceId=String(f?.appearances?.[0]?.id||'');render();}else if(e.target.matches?.('[data-nlc-elite-appearance]')){mobileEliteAppearanceId=e.target.value;render();}else if(e.target.matches?.('[data-nlc-elite-hero]')){mobileEliteHeroId=e.target.value;render();}else if(e.target.matches?.('[data-nlc-elite-mode]')){state().mobileEliteNationMode=e.target.value;save();render();}else if(e.target.matches?.('[data-nlc-hero-search]')){heroSearch=e.target.value;heroPage=0;render();}else if(e.target.matches?.('[data-nlc-hero]')){heroId=e.target.value;render();}else if(e.target.matches?.('[data-nlc-search]')){search=e.target.value;mapPage=0;const match=MAPS.find(x=>x.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));if(match){mapId=match.id;npcPage=0;}render();}else if(e.target.matches?.('[data-nlc-seal-search]')){sealSearch=e.target.value;sealPage=0;render();}else if(e.target.matches?.('[data-nlc-seal-from]')){sealFrom=clamp(Math.trunc(Number(e.target.value)||1),1,SEAL_MAX);render();}else if(e.target.matches?.('[data-nlc-seal-to]')){sealTo=clamp(Math.trunc(Number(e.target.value)||1),1,SEAL_MAX);render();}});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-nlc-action]');if(!b||b.disabled)return;const a=b.dataset.nlcAction,id=b.dataset.nlcId,delta=id==='next'?1:-1;
  if(a==='next-objective'){jumpNextNpc();return;}
+ if(a==='claim-weekly-task'){
+  if(battle)return;
+  const nonce=nlItemHydrate().actionNonce+1,receipt='nli:ui:'+nonce;
+  const result=nlItemConsumableApi.claimWeeklyTask(game,id,receipt);
+  if(!result.ok){toast('Chưa hoàn thành nhiệm vụ tuần.');return;}
+  nlItemApply(result,{actionNonce:nonce});return;
+ }
  if(a==='prepare-enlist'){if(!battle)enlist();return;}
  if(a==='prepare-recruit'){if(!battle&&id==='huang')nlARecruitHero(id);return;}
  if(a==='prepare-garrison'){if(!battle&&owned(id))giveTroops(id);return;}

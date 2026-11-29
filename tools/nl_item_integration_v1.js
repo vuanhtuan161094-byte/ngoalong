@@ -396,6 +396,8 @@ function nlTypedWikiFallback(row,source,tier){
   const m=name.match(/ngoc (bao|ne|phan)\s*lv\s*(\d+)/);
   if(m)return {route:'gem-'+m[1],outputs:[output('hero-gem',Number(m[2]),{gem:m[1]})]};
  }
+ if(group==='Tài Nguyên'&&name==='kim qua mat lenh')
+  return {route:'weekly-task-skip',taskOptions:['battle','upgrade','train','recruit','patrol'],classification:'SIMULATED_WEEKLY_TASK_SKIP'};
  if(group==='Tài Nguyên'&&desc.includes('dung co the tang cap chinh chien')){
   // Wiki states this item raises campaign level but omits the XP amount.
   // Grant a stable simulated 100×fallback-tier amount through the existing commander progression wallet.
@@ -488,6 +490,13 @@ function nlExposeMobileWikiCatalogue(source){
     effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:typed.outputs,randomOne:false,minCommander:0,
      classification:typed.classification}};
   }
+  if(typed?.route==='weekly-task-skip'){
+   return {...common,category:'consumable',sourceTypedRoute:typed.route,
+    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+     reason:'Wiki xác nhận Kim Qua Mật Lệnh hoàn tất nhanh nhiệm vụ Chinh Chiến tuần; danh sách nhiệm vụ và phần thưởng của game offline được mô phỏng.'},
+    fieldProvenance:{...common.fieldProvenance,effectRule:'SIMULATED_WEEKLY_TASK_SKIP',acquisitionRule:'SIMULATED_WEEKLY_TASK_MERCHANT'},
+    effectRule:{kind:'COMPLETE_WEEKLY_TASK',taskOptions:typed.taskOptions,classification:'SIMULATED_WEEKLY_TASK_SKIP'}};
+  }
   if(typed?.route==='source-choice-exchange'){
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
     acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0},
@@ -532,7 +541,7 @@ function nlExposeMobileWikiCatalogue(source){
   if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
  }
  if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
- if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
  return {added,genericFallbacks};
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);
@@ -841,7 +850,7 @@ document.addEventListener('click',function(ev){
   const nonce=nlItemHydrate().actionNonce+1,receipt='nli:ui:'+nonce;
   if(battle)return;
   const choice=Number(control.getAttribute('data-nli-item-index'));
-  const result=action==='buy-source-material'?nlItemConsumableApi.buySourceMaterial(game,id,receipt):action==='buy-source-bundle'?nlItemConsumableApi.buySourceBundle(game,id,receipt):action==='exchange-source-choice'?nlItemConsumableApi.exchangeSourceChoice(game,id,choice,receipt):action==='use'?nlItemConsumableApi.use(game,id,receipt,nlItemHeroId()):
+  const result=action==='buy-source-material'?nlItemConsumableApi.buySourceMaterial(game,id,receipt):action==='buy-source-bundle'?nlItemConsumableApi.buySourceBundle(game,id,receipt):action==='exchange-source-choice'?nlItemConsumableApi.exchangeSourceChoice(game,id,choice,receipt):action==='complete-weekly-task'?nlItemConsumableApi.completeWeeklyTask(game,id,choice,receipt):action==='use'?nlItemConsumableApi.use(game,id,receipt,nlItemHeroId()):
     action==='process'?nlItemConsumableApi.process(game,id,receipt):
     {ok:false,code:'UNKNOWN_ITEM_ACTION'};
   nlItemApply(result,{actionNonce:nonce});

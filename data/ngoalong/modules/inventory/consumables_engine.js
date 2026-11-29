@@ -9,6 +9,19 @@
 })(typeof globalThis==='object'?globalThis:this,function(){
   'use strict';
   const RESOURCE=new Set(['silver','gold','iron','grain','prestige']);
+  const WEEKLY_TASKS=Object.freeze([
+    {id:'battle',name:'Thắng 5 trận',target:5,reward:{silver:1600,grain:450}},
+    {id:'upgrade',name:'Nâng 2 công trình',target:2,reward:{silver:1200,prestige:35}},
+    {id:'train',name:'Huấn luyện 6 lần',target:6,reward:{grain:900,iron:250}},
+    {id:'recruit',name:'Chiêu mộ 1 tướng',target:1,reward:{silver:900,prestige:25}},
+    {id:'patrol',name:'Tuần tra 4 lần',target:4,reward:{grain:800,iron:180}}
+  ]);
+  const WEEKLY_TASK_BY_ID=new Map(WEEKLY_TASKS.map(row=>[row.id,row]));
+  function weeklyPeriod(at=Date.now()){
+    const d=new Date(at);if(!Number.isFinite(d.getTime()))return null;
+    d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   const safe=n=>Number.isSafeInteger(n)&&n>=0;
   const goodId=id=>typeof id==='string'&&id.length>0&&id.length<=160&&!['__proto__','prototype','constructor'].includes(id);
@@ -28,7 +41,7 @@
         ['MOBILE_DROP','SOURCE_CURRENCY'].includes(row.acquisitionRule?.kind)&&
         row.category==='material'&&row.effectRule==null;
       const mobileExchange=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='material'&&(row.acquisitionRule?.kind==='MATERIAL_EXCHANGE'||row.acquisitionRule?.kind==='SHOP'&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK')&&(row.effectRule==null||row.effectRule.kind==='CRAFT_REAGENT');
-      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION'].includes(row.effectRule?.kind)&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
+      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK'].includes(row.effectRule?.kind)&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
       requireOk(['VERIFIED','SIMULATED','SOURCE_EXACT'].includes(row.provenance?.classification),'BAD_PROVENANCE');
       if(row.integration==='REFERENCE_ONLY'){
         requireOk(row.effectRule==null,'REFERENCE_EFFECT_FORBIDDEN');
@@ -36,7 +49,7 @@
         requireOk(row.provenance.classification==='SIMULATED'||mobileSourceMaterial||mobileSourceBundle||mobileExchange,'ACTIVE_NOT_PROJECT_ORIGINAL');
         requireOk(row.category==='consumable'||row.category==='material','BAD_PLAYABLE_KIND');
         if(row.category==='consumable')requireOk(row.effectRule&&
-          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','TRAIN_HERO_XP'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
+          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','TRAIN_HERO_XP'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
         else if(!mobileSourceMaterial&&!mobileExchange)requireOk(row.effectRule?.kind==='CRAFT_REAGENT'||
           row.effectRule?.kind==='REFINEMENT_REAGENT','BAD_MATERIAL_RULE');
       }
@@ -44,6 +57,13 @@
     }
     for(const row of pack.items){
       const rule=row.effectRule;
+      if(row.integration==='PLAYABLE'&&rule?.kind==='COMPLETE_WEEKLY_TASK'){
+        requireOk(row.category==='consumable'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&
+          row.provenance?.classification==='SOURCE_EXACT'&&rule.classification==='SIMULATED_WEEKLY_TASK_SKIP'&&
+          Array.isArray(rule.taskOptions)&&rule.taskOptions.length>0,'INVALID_WEEKLY_TASK_TOKEN');
+        requireOk(new Set(rule.taskOptions).size===rule.taskOptions.length&&
+          rule.taskOptions.every(id=>WEEKLY_TASK_BY_ID.has(id)),'INVALID_WEEKLY_TASK_OPTIONS');
+      }
       if(row.integration==='PLAYABLE'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE'].includes(rule?.kind)){
         requireOk(Array.isArray(rule.outputs)&&rule.outputs.length>0&&rule.outputs.length<=64,'INVALID_SOURCE_BUNDLE');
         if(rule.kind==='SOURCE_CHOICE_EXCHANGE')requireOk(rule.outputs.length>=2&&String(rule.classification||'').startsWith('SIMULATED_'),'INVALID_SOURCE_EXCHANGE');
@@ -124,12 +144,71 @@
       requireOk(safe(old)&&Number.isSafeInteger(old+qty),'RESOURCE_OVERFLOW');
       next[name]=old+qty;
     }
+    function ensureWeeklyCampaign(state,at){
+      requireOk(state&&typeof state==='object','BAD_WEEKLY_STATE');
+      if(!state.nlContentC||typeof state.nlContentC!=='object')state.nlContentC={};
+      const key=weeklyPeriod(at);requireOk(key,'BAD_WEEKLY_PERIOD');
+      let week=state.nlContentC.weeklyCampaign;
+      if(!week||week.weekKey!==key||typeof week!=='object'||Array.isArray(week))
+        state.nlContentC.weeklyCampaign=week={weekKey:key,counts:{},claimed:[],skipped:[]};
+      if(!week.counts||typeof week.counts!=='object'||Array.isArray(week.counts))week.counts={};
+      if(!Array.isArray(week.claimed))week.claimed=[];
+      if(!Array.isArray(week.skipped))week.skipped=[];
+      return week;
+    }
+    function weeklyTasks(state,at=Date.now()){
+      const key=weeklyPeriod(at),stored=state?.nlContentC?.weeklyCampaign;
+      const week=stored?.weekKey===key?stored:{counts:{},claimed:[],skipped:[]};
+      return WEEKLY_TASKS.map(task=>({id:task.id,name:task.name,weekKey:key,target:task.target,
+        progress:Math.min(task.target,safe(week.counts?.[task.id])?week.counts[task.id]:0),
+        claimed:week.claimed?.includes(task.id)||false,skipped:week.skipped?.includes(task.id)||false,
+        reward:{...task.reward},rewardClassification:'SIMULATED_WEEKLY_TASK_REWARD',
+        complete:Math.min(task.target,safe(week.counts?.[task.id])?week.counts[task.id]:0)>=task.target}));
+    }
+    function recordWeeklyTask(state,id,quantity=1,at=Date.now()){
+      try{
+        requireOk(goodId(id)&&safe(quantity)&&quantity>0,'BAD_WEEKLY_PROGRESS');
+        const task=WEEKLY_TASK_BY_ID.get(id);if(!task)return {ok:true,duplicate:true,state};
+        const next=state,week=ensureWeeklyCampaign(next,at),prior=week.counts[id]||0;
+        requireOk(safe(prior),'BAD_WEEKLY_PROGRESS');
+        week.counts[id]=Math.min(task.target,prior+quantity);
+        return {ok:true,duplicate:false,state:next,detail:{taskId:id,progress:week.counts[id],target:task.target}};
+      }catch(e){return {ok:false,state,code:e.code||'BAD_WEEKLY_PROGRESS'};}
+    }
+    function claimWeeklyTask(state,id,receipt,at=Date.now()){
+      const key=weeklyPeriod(at);
+      return execute(state,'CLAIM_WEEKLY_TASK',id,[key],receipt,(next)=>{
+        const task=WEEKLY_TASK_BY_ID.get(id),week=ensureWeeklyCampaign(next,at);
+        requireOk(task,'UNKNOWN_WEEKLY_TASK');
+        requireOk(!week.claimed.includes(id),'WEEKLY_TASK_ALREADY_CLAIMED');
+        requireOk((week.counts[id]||0)>=task.target,'WEEKLY_TASK_INCOMPLETE');
+        for(const [resource,amount] of Object.entries(task.reward))addResource(next,resource,amount);
+        week.claimed.push(id);
+        return {taskId:id,reward:{...task.reward},classification:'SIMULATED_WEEKLY_TASK_REWARD'};
+      });
+    }
+    function completeWeeklyTask(state,id,option,receipt,at=Date.now()){
+      const key=weeklyPeriod(at);
+      return execute(state,'COMPLETE_WEEKLY_TASK',id,[option,key],receipt,(next,m)=>{
+        const row=get(id),rule=row.effectRule;
+        requireOk(row.category==='consumable'&&rule?.kind==='COMPLETE_WEEKLY_TASK'&&
+          Number.isSafeInteger(option)&&option>=0&&option<rule.taskOptions.length,'INVALID_WEEKLY_TASK_OPTION');
+        const taskId=rule.taskOptions[option],task=WEEKLY_TASK_BY_ID.get(taskId),week=ensureWeeklyCampaign(next,at);
+        requireOk(task,'UNKNOWN_WEEKLY_TASK');
+        requireOk(!week.claimed.includes(taskId),'WEEKLY_TASK_ALREADY_CLAIMED');
+        requireOk((week.counts[taskId]||0)<task.target,'WEEKLY_TASK_ALREADY_COMPLETE');
+        debitStack(m,id,1);week.counts[taskId]=task.target;
+        if(!week.skipped.includes(taskId))week.skipped.push(taskId);
+        return {taskId,taskName:task.name,progress:task.target,target:task.target,
+          classification:'SIMULATED_WEEKLY_TASK_SKIP'};
+      });
+    }
     // Purchases and opening use the same receipt-protected inventory ledger.
     function buySourceBundle(state,id,receipt){
       return execute(state,'BUY_SOURCE_BUNDLE',id,null,receipt,(next,m)=>{
         const row=get(id),q=row.acquisitionRule;
         const rule=row.effectRule;
-        requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
+        requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
         if(rule.kind==='SOURCE_EVENT_COLLECTION'){
           requireOk(!next.nlContentC?.sourceEventCollections?.[rule.collectionId],'COLLECTION_ALREADY_CLAIMED');
@@ -290,6 +369,7 @@
         const row=get(id),rule=row.effectRule;
         requireOk(row.category==='consumable','MATERIAL_MUST_BE_PROCESSED');
         requireOk(rule&&rule.kind,'NO_ACTION_RULE');
+        if(rule.kind==='COMPLETE_WEEKLY_TASK')error('WEEKLY_TASK_SELECTION_REQUIRED');
         if(rule.kind==='TRAIN_HERO_XP'){
           requireOk(goodId(heroId)&&next.hero?.[heroId],'HERO_REQUIRED');
           const hero=next.hero[heroId];
@@ -510,7 +590,7 @@
         effect:row.integration==='PLAYABLE'?copy(row.effectRule):null,
         provenance:row.provenance.classification};
     }
-    return {use,exchangeSourceChoice,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
+    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
   }
   return {createModule,validatePack};
 });

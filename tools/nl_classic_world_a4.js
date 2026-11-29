@@ -77,7 +77,7 @@ function patrol(){
  const level=Math.max(1,nat(game.buildings.palace)),type=n%3,delta=type===0?{silver:level*110}:type===1?{prestige:level*8}:{merit:level*20};
  for(const [k,v] of Object.entries(delta)){const o=k==='merit'?nlAState():game;if(!Number.isSafeInteger(o[k]+v))return false;}
  for(const [k,v] of Object.entries(delta)){const o=k==='merit'?nlAState():game;o[k]+=v;}
- s.progress.patrol++;return done(s,'patrol:'+s.day+':'+n,delta);
+ s.progress.patrol++;countTask('patrol');return done(s,'patrol:'+s.day+':'+n,delta);
 }
 function trade(direction){
  const s=state();if(battle||!completed(2)||s.progress.trade>=10||!['buy','sell'].includes(direction))return false;
