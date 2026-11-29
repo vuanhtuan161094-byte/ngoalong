@@ -734,6 +734,7 @@ def main():
           const fearProbe=sourceStatusSamples['85'],fearBattle=launchStatusProbe(fearProbe,true),fearCaster=fearBattle?.e?.find(unit=>unit.slot===fearProbe?.slot);
           checks.mobileSourceFearDescriptor=fearProbe?.app?.scope==='enemies'&&fearProbe.app.turns===2&&fearProbe.app.chance===.18&&
             fearProbe.app.chanceClassification==='SOURCE_EXACT_EFFECT_CHANCE'&&fearProbe.app.clearOnDamage===true&&
+            fearProbe.app.pvpChance===.045&&fearProbe.app.pvpChanceClassification==='SOURCE_EXACT_PVP_CHANCE_OVERRIDE'&&
             fearProbe.app.formulaClassification==='SOURCE_EXACT_RANDOM_ALLY_CONTROL_WITH_CLEAR_ON_DAMAGE';
           if(fearBattle&&fearCaster){
             for(const unit of [...fearBattle.p,...fearBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
@@ -760,6 +761,15 @@ def main():
               damage:{amount:fearDamageHit?.amount,cleared:fearDamageHit?.mobileSourceFearCleared,stillPresent:fearCarrier?.effects.some(effect=>effect.mobileSource?.sourceEffectId==='85')},
               id51:{applied:!!siblingApplied,hit:siblingHit?.amount,stillPresent:fear51SurvivesDamage}};
           }else {checks.mobileSourceFearClearsOnDamageInP2=false;checks.mobileSourceFearDiagnostics={battle:!!fearBattle,caster:!!fearCaster,probe:fearProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const fearPvpBattle=launchStatusProbe(fearProbe,true),fearPvpCaster=fearPvpBattle?.e?.find(unit=>unit.slot===fearProbe?.slot);
+          if(fearPvpBattle&&fearPvpCaster){
+            fearPvpBattle.mode='cltq';fearPvpCaster.morale=100;q.perform(fearPvpCaster);
+            const fearPvpEvent=fearPvpBattle.events.at(-1),fearPvpChecks=(fearPvpEvent?.mobileSourceEffectChecks||[]).filter(row=>row.sourceEffectId==='85');
+            checks.mobileSourceFearPvpChance=fearPvpEvent?.actor===fearPvpCaster.name&&fearPvpChecks.length>0&&
+              fearPvpChecks.every(row=>row.mode==='cltq'&&row.chance===.045&&row.pvpChanceClassification==='SOURCE_EXACT_PVP_CHANCE_OVERRIDE');
+            checks.mobileSourceFearPvpDiagnostics={skill:fearPvpCaster.skill,event:{actor:fearPvpEvent?.actor,mode:fearPvpEvent?.mode},checks:fearPvpChecks};
+          }else {checks.mobileSourceFearPvpChance=false;checks.mobileSourceFearPvpDiagnostics={battle:!!fearPvpBattle,caster:!!fearPvpCaster,probe:fearProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
           function launchNativeSkillFixture(probe){
             if(!probe)return null;const g=JSON.parse(JSON.stringify(beforeStatusProbe)),first=c.map('wiki-map-1')?.npcs?.[0],fixtureHero=g.roster?.[0];
@@ -1410,6 +1420,8 @@ def main():
             summary["mobileMoraleVariableDiagnostics"]=out.get("mobileMoraleVariableDiagnostics")
         if any(key in failed for key in ("mobileSourceFearDescriptor","mobileSourceFearClearsOnDamageInP2")):
             summary["mobileSourceFearDiagnostics"]=out.get("mobileSourceFearDiagnostics")
+        if "mobileSourceFearPvpChance" in failed:
+            summary["mobileSourceFearPvpDiagnostics"]=out.get("mobileSourceFearPvpDiagnostics")
         print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
     server.shutdown();server.server_close();server_thread.join(timeout=1)

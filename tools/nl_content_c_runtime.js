@@ -1351,16 +1351,19 @@ function wikiExtraSourceApplications(skill,effects,existing){
   const detail=mobileTextKey(ef.detail||''),name=mobileTextKey(source.name),at=f.indexOf('['+name+']'),context=at>=0?f.slice(Math.max(0,at-110),at+150):'';
   const pct=detail.match(/(\d+(?:[.,]\d+)?)\s*%/)||context.match(/(?:tang|giam|toi da|thap hon|khong vuot qua)\s*(\d+(?:[.,]\d+)?)\s*%/),n=pct?clamp(Number(pct[1].replace(',','.'))/100,0,.95):.15;
   const fearChance=id==='85'?(detail.match(/(?:ti le|xac suat)\s*(\d+(?:[.,]\d+)?)\s*%/)||context.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:khien|co hoi|ti le)/)):null,
-    fearApplicationChance=fearChance?clamp(Number(fearChance[1].replace(',','.'))/100,0,1):1;
+    fearPvpChance=id==='85'?f.match(/chien dau voi nguoi choi khac[^)]*?xac suat la\s*(\d+(?:[.,]\d+)?)\s*%/):null,
+    fearApplicationChance=fearChance?clamp(Number(fearChance[1].replace(',','.'))/100,0,1):1,
+    fearPvpApplicationChance=fearPvpChance?clamp(Number(fearPvpChance[1].replace(',','.'))/100,0,1):fearApplicationChance;
   const turns=clamp(Number((detail.match(/(\d+)\s*luot/)||context.match(/duy tri\s*(\d+)\s*luot/))?.[1])||2,1,31);
   const polarity=source.type==='debuff'?'harmful':'beneficial',scope=/toan phe ta/.test(context)?'allies':/toan phe dich/.test(context)?'enemies':/ban than|tu than/.test(context)?'self':polarity==='harmful'?'targets':'self';
   const kind=rule.kind||'mobile-wiki-source-'+id;
   if(!NL_GAME_DATA.statusEffects.effects[kind])NL_GAME_DATA.statusEffects.effects[kind]={duration:1,polarity,dispelPolicy:source.und?'undispellable':'removable',stackingPolicy:'replace-duration',expirePhase:rule.control?'owner-action':'round-end',removeAfterOwnAction:!!rule.control,...(rule.control?{skipActionChance:1}:{})};
   rows.push({sourceId:id,sourceName:source.name,sourceDescription:source.ing,detail:ef.detail||'',kind,mechanic:rule.instant||'wiki-shared',scope:rule.instant==='instant-dispel-limited'?'targets':id==='96'?'self':scope,turns,
     chance:id==='85'?fearApplicationChance:1,chanceClassification:id==='85'?(fearChance?'SOURCE_EXACT_EFFECT_CHANCE':'SIMULATED_DEFAULT_100_PERCENT_APPLICATION_CHANCE'):null,
+    pvpChance:id==='85'?fearPvpApplicationChance:null,pvpChanceClassification:id==='85'?(fearPvpChance?'SOURCE_EXACT_PVP_CHANCE_OVERRIDE':'SIMULATED_INHERIT_PVE_APPLICATION_CHANCE'):null,
     clearOnDamage:!!rule.clearOnDamage,stack:!!rule.stack,values:typeof rule.values==='function'?rule.values(n):rule.values,dispelPolicy:source.und?'undispellable':'removable',
     formulaClassification:id==='85'?'SOURCE_EXACT_RANDOM_ALLY_CONTROL_WITH_CLEAR_ON_DAMAGE':'SIMULATED_SOURCE_SEMANTICS_SCOPE_AND_MISSING_MAGNITUDE',
-    unresolvedMechanics:id==='85'&&!fearChance?['SOURCE_FEAR_APPLICATION_CHANCE_NOT_PUBLISHED']:[]});
+    unresolvedMechanics:id==='85'?[...(!fearChance?['SOURCE_FEAR_APPLICATION_CHANCE_NOT_PUBLISHED']:[]),...(!fearPvpChance?['SOURCE_FEAR_PVP_CHANCE_NOT_PUBLISHED']:[])]:[]});
   done.add(id);
  }
  return rows;
@@ -2085,6 +2088,7 @@ function applyMobileSourceStatus(unit,app){
    sourceName:app.sourceName,sourceDescription:app.sourceDescription,sourceDetail:app.detail,
    transmittedBySourceEffectId:app.transmittedBySourceEffectId||null,
    clearOnDamage:!!app.clearOnDamage,
+   applicationChanceClassification:app.chanceClassification||null,pvpChanceClassification:app.pvpChanceClassification||null,
    dispelPolicy:app.dispelPolicy||NL_GAME_DATA.statusEffects.effects[app.kind]?.dispelPolicy||'removable',
    formulaClassification:app.formulaClassification||'SOURCE_EXACT_BEHAVIOR_WITH_P2_ADAPTER',wikiStack:!!app.stack,valueEvidence:app.valueEvidence||null,
    unresolvedMechanics:app.unresolvedMechanics||[]};
@@ -2692,7 +2696,8 @@ function applyMobileSourceApplications(actor,event,descriptor){
    if(app.condition==='TARGET_SURVIVES'&&target.hp<=0)continue;
    const attempts=app.trigger==='EACH_HIT_TO_TARGET'?mobileSourceHitAttempts(event,target):1;
    for(let hitIndex=0;hitIndex<attempts;hitIndex++){
-    const roll=app.chance<1?p2Random():null,passed=roll===null||roll<app.chance;
+    const applicationChance=battle.mode==='cltq'&&Number.isFinite(app.pvpChance)?app.pvpChance:app.chance,
+      roll=applicationChance<1?p2Random():null,passed=roll===null||roll<applicationChance;
     const pvpCap=battle.mode==='cltq'&&Number.isSafeInteger(app.pvpMax)?app.pvpMax:null;
     const accepted=passed&&(app.mechanic==='instant-cleanse'?mobileBookCleanse(target,pvpCap??Infinity)>0:
       app.mechanic==='instant-dispel'?mobileBookDispel(target,1)>0:
@@ -2703,8 +2708,9 @@ function applyMobileSourceApplications(actor,event,descriptor){
       const transmission=target.effects?.find(effect=>effect.kind===MOBILE_SOURCE_POISON_TRANSMISSION);
       if(transmission)transmission.mobileSourceAppliedEventIndex=battle.events.indexOf(event);
     }
-    if(app.trigger==='EACH_HIT_TO_TARGET')checks.push({targetId:target.id,sourceEffectId:app.sourceId,trigger:app.trigger,
-      hitIndex:hitIndex+1,attempts,chance:app.chance,roll,passed,accepted,classification:app.triggerClassification});
+    if(app.trigger==='EACH_HIT_TO_TARGET'||app.sourceId==='85')checks.push({targetId:target.id,sourceEffectId:app.sourceId,trigger:app.trigger||'ONCE_PER_TARGET',
+      hitIndex:hitIndex+1,attempts,chance:applicationChance,roll,passed,accepted,mode:battle.mode,
+      classification:app.sourceId==='85'?app.chanceClassification:app.triggerClassification,pvpChanceClassification:app.pvpChanceClassification||null});
     if(accepted)applied.push({target:target.name,name:app.sourceName,turns:app.turns,hitIndex:hitIndex+1,
       attempts,trigger:app.trigger||'ONCE_PER_TARGET'});
    }
