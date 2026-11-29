@@ -408,9 +408,10 @@ NL_GAME_DATA.statusEffects.effects[MOBILE_DAMAGE_ONE_STATUS]={duration:1,polarit
  dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false,
  provenance:{classification:'DERIVED_FROM_SOURCE',sourceEdition:'CURRENT_VNG_MOBILE_WIKI_VIETNAMESE',sourceEffectId:'3'}};
 const MOBILE_CONTROL_STATUS='mobile-source-control',MOBILE_SLEEP_STATUS='mobile-source-sleep',
+ MOBILE_P2_BASE_CRIT_DAMAGE_MULTIPLIER=1.42,
  MOBILE_MORALE_LOCK_STATUS='mobile-source-morale-lock',MOBILE_INCOMING_STATUS='mobile-source-incoming',
  MOBILE_ATTACK_UP_STATUS='mobile-source-attack-up',MOBILE_ATTACK_STACK_STATUS='mobile-source-attack-stack-up',
- MOBILE_CRIT_UP_STATUS='mobile-source-crit-up',MOBILE_DEFENSE_DOWN_STATUS='mobile-source-defense-down',
+ MOBILE_CRIT_UP_STATUS='mobile-source-crit-up',MOBILE_SOURCE_CRIT_DAMAGE='mobile-source-crit-damage',MOBILE_DEFENSE_DOWN_STATUS='mobile-source-defense-down',
  MOBILE_PHYSICAL_ATTACK_UP_STATUS='mobile-source-physical-attack-up',MOBILE_MAGIC_ATTACK_UP_STATUS='mobile-source-magic-attack-up',
  MOBILE_TACTIC_ATTACK_UP_STATUS='mobile-source-tactic-attack-up',MOBILE_PHYSICAL_ATTACK_DOWN_STATUS='mobile-source-physical-attack-down',
  MOBILE_MAGIC_ATTACK_DOWN_STATUS='mobile-source-magic-attack-down',MOBILE_TACTIC_ATTACK_DOWN_STATUS='mobile-source-tactic-attack-down',
@@ -469,6 +470,8 @@ for(const [kind,spec] of Object.entries({
   provenance:{classification:'DERIVED_FROM_SOURCE_WITH_SIMULATED_STACK_SCALING',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'49'}},
  [MOBILE_CRIT_UP_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_EXACT_ADAPTER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'5'}},
+ [MOBILE_SOURCE_CRIT_DAMAGE]:{duration:3,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
+  provenance:{classification:'SOURCE_EXACT_TARGET_WITH_DERIVED_P2_BASELINE',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'127',behavior:'sets critical damage to the published source target; conversion uses the simulated P2 base critical multiplier'}},
  [MOBILE_PHYSICAL_ATTACK_UP_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false},
  [MOBILE_MAGIC_ATTACK_UP_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false},
  [MOBILE_TACTIC_ATTACK_UP_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false},
@@ -581,6 +584,7 @@ const MOBILE_SOURCE_STATUS_RULES=Object.freeze({
  '68':{kind:MOBILE_SOURCE_HEAVENLY_FIRE,mechanic:'spreading-burn'},
  '124':{kind:MOBILE_SOURCE_FIRE_GOD,mechanic:'fire-god'},
  '213':{kind:MOBILE_SOURCE_FIRE_GOD,mechanic:'fire-god'},
+ '127':{kind:MOBILE_SOURCE_CRIT_DAMAGE,mechanic:'critical-damage-target'},
  '88':{kind:'mobile-source-death-scaling',mechanic:'attack-defense-per-ally-withdrawal'},
  '143':{kind:'mobile-source-defense-per-buff',mechanic:'defense-per-beneficial-effect'},
  '192':{kind:'mobile-source-lure-morale',mechanic:'morale-on-normal-or-counter'},
@@ -1743,7 +1747,7 @@ function mobileSourceApplications(skill,effects){
  const extra=wikiExtraSourceApplications(skill,effects,rows),statusKinds={
   all:MOBILE_ATTACK_UP_STATUS,physical:MOBILE_PHYSICAL_ATTACK_UP_STATUS,magic:MOBILE_MAGIC_ATTACK_UP_STATUS,tactic:MOBILE_TACTIC_ATTACK_UP_STATUS
  };
- return rows.concat(extra,mobileSourceStatApplications(skill,statusKinds,[...rows,...extra]));
+ return rows.concat(extra,mobileSourceStatApplications(skill,statusKinds,[...rows,...extra]),mobileSourceCriticalDamageApplications(skill,effects));
 }
 // === WIKI-SKILL-STAT-ADAPTER ===
 function mobileSourceStatApplications(skill,statusKinds,existing=[]){
@@ -1775,6 +1779,25 @@ function mobileSourceStatApplications(skill,statusKinds,existing=[]){
    unresolvedMechanics:variable?['SOURCE_STAT_PERCENT_VARIABLE_UNRESOLVED']:[]});
  }
  return rows;
+}
+function mobileSourceCriticalDamageApplications(skill,effects=[]){
+ const text=mobileTextKey(skill?.desc||''),effect=(effects||[]).find(row=>String(row?.id)==='127');
+ if(!effect)return [];
+ const target=text.match(/(?:sat thuong bao kich cua ban than|ban than.{0,35}sat thuong bao kich).{0,45}(?:tang den|tang len)\s*(\d+(?:[.,]\d+)?)\s*%/);
+ if(!target)return [];
+ const detailText=mobileTextKey(effect.detail||''),turns=detailText.match(/(\d+)\s*luot/)||text.slice(target.index+target[0].length).match(/^\s*,?\s*duy tri\s+(\d+)\s*luot/);
+ if(!turns)return [];
+ const targetMultiplier=Number(target[1].replace(',','.'))/100,detailPercent=detailText.match(/(\d+(?:[.,]\d+)?)\s*%/);
+ if(!Number.isFinite(targetMultiplier)||targetMultiplier<1||targetMultiplier>10)return [];
+ return [{sourceId:'127',sourceName:MOBILE_BUFFS.records?.['127']?.name||effect.name||'Bạo Thương',
+   sourceDescription:MOBILE_BUFFS.records?.['127']?.ing||'Sát thương bạo kích tăng.',sourceEffectDescription:effect.desc||'',detail:effect.detail||'',
+   kind:MOBILE_SOURCE_CRIT_DAMAGE,mechanic:'critical-damage-target',scope:'self',turns:clamp(Number(turns[1]),1,31),chance:1,
+   values:{criticalDamageTargetMultiplier:targetMultiplier,sourceEffectDetailBonus:detailPercent?Number(detailPercent[1].replace(',','.'))/100:null},
+   trigger:'ON_CRITICAL_HIT',triggerClassification:'SOURCE_EXACT_TARGET_TEXT',
+   formulaClassification:'SOURCE_EXACT_CRITICAL_DAMAGE_TARGET_DERIVED_FROM_SIMULATED_P2_BASE',
+   valueEvidence:{classification:'SOURCE_EXACT_TARGET_WITH_SIMULATED_BASELINE_CONVERSION',sourceTargetCriticalDamageMultiplier:targetMultiplier,
+     sourceEffectDetailBonus:detailPercent?Number(detailPercent[1].replace(',','.'))/100:null,simulatedP2BaseCriticalDamageMultiplier:MOBILE_P2_BASE_CRIT_DAMAGE_MULTIPLIER},
+   unresolvedMechanics:['P2_BASE_CRITICAL_DAMAGE_MULTIPLIER_SIMULATED_AS_142_PERCENT']}];
 }
 // === END WIKI-SKILL-STAT-ADAPTER ===
 function descriptor(skill,role,boss,effects=[]){
@@ -2016,7 +2039,7 @@ function mobileSkillAudit(){
    if(String(d.skillFieldProvenance?.secondaryEffects||'').startsWith('UNRESOLVED'))rows.unresolvedSecondaryEffects++;
  }
  return {...rows,skillNames:rows.skillNames.size,sourceExactSkillNames:rows.sourceExactSkillNames.size,
-   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).sort(),
+   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).sort(),
    sourceEdition:NL_CONTENT_C.sourceEdition};
 }
 function skillProbe(name){
@@ -2539,7 +2562,19 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  }
  const damageReduction=(target?.effects||[]).filter(effect=>effect.kind===MOBILE_INCOMING_STATUS&&effect.turns>0)
    .reduce((factor,effect)=>factor*(Number.isFinite(effect.mobileSourceValues?.incomingDamageMultiplier)?effect.mobileSourceValues.incomingDamageMultiplier:1),1);
- let damage=Math.min(beforeHp,Math.floor(rawDamage*damageReduction*(hit.critical===true||hit.crit===true?1+(ar?.critDamage||0)+(ab?.critDamage||0)+wikiValue(attacker,'wikiCritDamage'):1)));
+ const sourceCritEffect=(attacker?.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_CRIT_DAMAGE&&effect.turns>0),
+   sourceCritTarget=Number(sourceCritEffect?.mobileSourceValues?.criticalDamageTargetMultiplier),
+   otherCritDamageAdd=(ar?.critDamage||0)+(ab?.critDamage||0)+wikiValue(attacker,'wikiCritDamage'),
+   sourceCritScale=Number.isFinite(sourceCritTarget)?sourceCritTarget/MOBILE_P2_BASE_CRIT_DAMAGE_MULTIPLIER+otherCritDamageAdd:null,
+   criticalHit=hit.critical===true||hit.crit===true,
+   criticalDamageScale=sourceCritScale??(1+otherCritDamageAdd);
+ let damage=Math.min(beforeHp,Math.floor(rawDamage*damageReduction*(criticalHit?criticalDamageScale:1)));
+ if(sourceCritEffect&&criticalHit)hit.mobileSourceCriticalDamage={sourceEffectId:sourceCritEffect.mobileSource?.sourceEffectId||'127',
+   sourceTargetMultiplier:sourceCritTarget,simulatedP2BaseMultiplier:MOBILE_P2_BASE_CRIT_DAMAGE_MULTIPLIER,
+   relativeDamageMultiplier:sourceCritTarget/MOBILE_P2_BASE_CRIT_DAMAGE_MULTIPLIER,
+   sourceEffectDetailBonus:sourceCritEffect.mobileSourceValues?.sourceEffectDetailBonus??null,
+   classification:sourceCritEffect.mobileSource?.formulaClassification||'SOURCE_EXACT_CRITICAL_DAMAGE_TARGET_DERIVED_FROM_SIMULATED_P2_BASE',
+   unresolvedMechanics:sourceCritEffect.mobileSource?.unresolvedMechanics||['P2_BASE_CRITICAL_DAMAGE_MULTIPLIER_SIMULATED_AS_142_PERCENT']};
  if((protectedBySource||mobileBookBroken(attacker))&&rawDamage>0)damage=Math.min(damage||1,1);
  let mobileSourceShieldAbsorbed=0;
  const hpShield=(target?.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_MAX_HP_SHIELD&&effect.turns>0&&Number(effect.mobileSourceValues?.shieldRemaining)>0);

@@ -70,7 +70,7 @@ def main():
             for(let npcIndex=0;npcIndex<(map.npcs||[]).length;npcIndex++){
               const npc=map.npcs[npcIndex];
               for(const unit of npc.units||[]){
-                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','124','152']){
+                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','124','127','152']){
                   const effect=(unit.effects||[]).find(row=>String(row.id)===id);if(!effect||!unit.skill?.desc)continue;
                   const descriptor=c.describeSkill(unit.skill,unit.role||'infantry',npc.boss,unit.effects);
                   const app=descriptor?.sourceApplications?.find(row=>row.sourceId===id);
@@ -781,6 +781,30 @@ def main():
               cast:{skill:fireGodCast?.skill,status:fireGodStatus},trigger:{skill:fireGodHitEvent?.skill,hit:fireGodHit,receipt:fireGodReceipt,description:fireGodHitEvent?.description}};
           }else {checks.mobileSourceFireGodInNativeCombat=false;checks.mobileSourceFireGodDiagnostics={battle:!!fireGodBattle,caster:!!fireGodCaster,probe:fireGodProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const critDamageProbe=sourceStatusSamples['127'],critDamageBattle=launchStatusProbe(critDamageProbe,true),critDamageCaster=critDamageBattle?.e?.find(unit=>unit.slot===critDamageProbe?.slot);
+          checks.mobileSourceCritDamageDescriptor=critDamageProbe?.app?.scope==='self'&&critDamageProbe.app.turns===3&&
+            critDamageProbe.app.values?.criticalDamageTargetMultiplier===2&&critDamageProbe.app.values?.sourceEffectDetailBonus===.5&&
+            critDamageProbe.app.formulaClassification==='SOURCE_EXACT_CRITICAL_DAMAGE_TARGET_DERIVED_FROM_SIMULATED_P2_BASE';
+          if(critDamageBattle&&critDamageCaster){
+            for(const unit of [...critDamageBattle.p,...critDamageBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            critDamageCaster.morale=100;q.perform(critDamageCaster);
+            const critCast=critDamageBattle.events.at(-1),critStatus=critDamageCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='127'),
+              plainCritActor=structuredClone(critDamageCaster),buffedCritActor=structuredClone(critDamageCaster),critTarget=critDamageBattle.p.find(unit=>unit.hp>0);
+            plainCritActor.effects=plainCritActor.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='127');plainCritActor.crit=buffedCritActor.crit=1;
+            plainCritActor.atk=buffedCritActor.atk=1000000;
+            const plainCritTarget=structuredClone(critTarget),buffedCritTarget=structuredClone(critTarget);plainCritTarget.hp=plainCritTarget.maxHp=100000000;buffedCritTarget.hp=buffedCritTarget.maxHp=100000000;
+            const priorCritSeed=critDamageBattle.seed;critDamageBattle.seed=123456;
+            const plainCritHit=c.p2Hit(plainCritActor,plainCritTarget,'physical',.01);critDamageBattle.seed=123456;
+            const buffedCritHit=c.p2Hit(buffedCritActor,buffedCritTarget,'physical',.01);critDamageBattle.seed=priorCritSeed;
+            const critRatio=plainCritHit?.amount?buffedCritHit?.amount/plainCritHit.amount:0;
+            checks.mobileSourceCritDamageInNativeCombat=critCast?.actor===critDamageCaster.name&&critStatus?.turns===3&&
+              plainCritHit?.crit===true&&buffedCritHit?.crit===true&&Math.abs(critRatio-2/1.42)<.03&&
+              buffedCritHit.mobileSourceCriticalDamage?.sourceTargetMultiplier===2&&buffedCritHit.mobileSourceCriticalDamage?.simulatedP2BaseMultiplier===1.42&&
+              buffedCritHit.mobileSourceCriticalDamage?.unresolvedMechanics?.includes('P2_BASE_CRITICAL_DAMAGE_MULTIPLIER_SIMULATED_AS_142_PERCENT');
+            checks.mobileSourceCritDamageDiagnostics={probe:{mapId:critDamageProbe.mapId,npcId:critDamageProbe.npcId,skill:critDamageProbe.skill,app:critDamageProbe.app},
+              cast:{skill:critCast?.skill,status:critStatus},hits:{plain:plainCritHit,buffed:buffedCritHit,ratio:critRatio,expected:2/1.42}};
+          }else {checks.mobileSourceCritDamageInNativeCombat=false;checks.mobileSourceCritDamageDiagnostics={battle:!!critDamageBattle,caster:!!critDamageCaster,probe:critDamageProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           const fearPvpBattle=launchStatusProbe(fearProbe,true),fearPvpCaster=fearPvpBattle?.e?.find(unit=>unit.slot===fearProbe?.slot);
           if(fearPvpBattle&&fearPvpCaster){
             fearPvpBattle.mode='cltq';fearPvpCaster.morale=100;q.perform(fearPvpCaster);
@@ -1443,6 +1467,8 @@ def main():
             summary["mobileSourceFearPvpDiagnostics"]=out.get("mobileSourceFearPvpDiagnostics")
         if any(key in failed for key in ("mobileSourceFireGodDescriptor","mobileSourceFireGodInNativeCombat")):
             summary["mobileSourceFireGodDiagnostics"]=out.get("mobileSourceFireGodDiagnostics")
+        if any(key in failed for key in ("mobileSourceCritDamageDescriptor","mobileSourceCritDamageInNativeCombat")):
+            summary["mobileSourceCritDamageDiagnostics"]=out.get("mobileSourceCritDamageDiagnostics")
         print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
     server.shutdown();server.server_close();server_thread.join(timeout=1)
