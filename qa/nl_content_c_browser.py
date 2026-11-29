@@ -70,7 +70,7 @@ def main():
             for(let npcIndex=0;npcIndex<(map.npcs||[]).length;npcIndex++){
               const npc=map.npcs[npcIndex];
               for(const unit of npc.units||[]){
-                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','152']){
+                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','124','152']){
                   const effect=(unit.effects||[]).find(row=>String(row.id)===id);if(!effect||!unit.skill?.desc)continue;
                   const descriptor=c.describeSkill(unit.skill,unit.role||'infantry',npc.boss,unit.effects);
                   const app=descriptor?.sourceApplications?.find(row=>row.sourceId===id);
@@ -762,6 +762,25 @@ def main():
               id51:{applied:!!siblingApplied,hit:siblingHit?.amount,stillPresent:fear51SurvivesDamage}};
           }else {checks.mobileSourceFearClearsOnDamageInP2=false;checks.mobileSourceFearDiagnostics={battle:!!fearBattle,caster:!!fearCaster,probe:fearProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const fireGodProbe=sourceStatusSamples['124'],fireGodBattle=launchStatusProbe(fireGodProbe,true),fireGodCaster=fireGodBattle?.e?.find(unit=>unit.slot===fireGodProbe?.slot);
+          checks.mobileSourceFireGodDescriptor=fireGodProbe?.app?.scope==='self'&&fireGodProbe.app.turns===4&&
+            fireGodProbe.app.values?.moraleOnBurningHit===25&&fireGodProbe.app.formulaClassification==='SOURCE_EXACT_EFFECT_DETAIL_WITH_BURNING_HIT_MORALE_TRIGGER'&&
+            fireGodProbe.app.unresolvedMechanics?.includes('SOURCE_FIRE_GOD_EXTRA_DAMAGE_MULTIPLIER_NOT_PUBLISHED');
+          if(fireGodBattle&&fireGodCaster){
+            for(const unit of [...fireGodBattle.p,...fireGodBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            fireGodCaster.morale=100;q.perform(fireGodCaster);
+            const fireGodCast=fireGodBattle.events.at(-1),fireGodStatus=fireGodCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='124');
+            for(const target of fireGodBattle.p.filter(unit=>unit.hp>0))c.applyMobileSourceStatus(target,{sourceId:'22',sourceName:'Thiêu Đốt',kind:'mobile-source-burn',turns:2,
+              values:{currentTroopLossRatio:.05},formulaClassification:'QA_NATIVE_P2_FIRE_GOD_FIXTURE'});
+            fireGodCaster.morale=0;q.perform(fireGodCaster);
+            const fireGodHitEvent=fireGodBattle.events.at(-1),fireGodHit=(fireGodHitEvent?.hits||[]).find(hit=>hit.mobileSourceFireGodMorale),fireGodReceipt=fireGodHitEvent?.mobileSourceFireGodTriggers?.[0];
+            checks.mobileSourceFireGodInNativeCombat=fireGodCast?.actor===fireGodCaster.name&&fireGodStatus?.turns===4&&fireGodHitEvent?.actor===fireGodCaster.name&&
+              fireGodHit?.amount>0&&fireGodReceipt?.sourceAmount===25&&fireGodReceipt?.appliedDelta===25&&fireGodReceipt?.targetEffectIds?.includes('22')&&
+              fireGodReceipt?.unresolvedMechanics?.includes('SOURCE_FIRE_GOD_EXTRA_DAMAGE_MULTIPLIER_NOT_PUBLISHED')&&fireGodHitEvent.description.includes('SIMULATED');
+            checks.mobileSourceFireGodDiagnostics={probe:{mapId:fireGodProbe.mapId,npcId:fireGodProbe.npcId,skill:fireGodProbe.skill,app:fireGodProbe.app},
+              cast:{skill:fireGodCast?.skill,status:fireGodStatus},trigger:{skill:fireGodHitEvent?.skill,hit:fireGodHit,receipt:fireGodReceipt,description:fireGodHitEvent?.description}};
+          }else {checks.mobileSourceFireGodInNativeCombat=false;checks.mobileSourceFireGodDiagnostics={battle:!!fireGodBattle,caster:!!fireGodCaster,probe:fireGodProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           const fearPvpBattle=launchStatusProbe(fearProbe,true),fearPvpCaster=fearPvpBattle?.e?.find(unit=>unit.slot===fearProbe?.slot);
           if(fearPvpBattle&&fearPvpCaster){
             fearPvpBattle.mode='cltq';fearPvpCaster.morale=100;q.perform(fearPvpCaster);
@@ -1422,6 +1441,8 @@ def main():
             summary["mobileSourceFearDiagnostics"]=out.get("mobileSourceFearDiagnostics")
         if "mobileSourceFearPvpChance" in failed:
             summary["mobileSourceFearPvpDiagnostics"]=out.get("mobileSourceFearPvpDiagnostics")
+        if any(key in failed for key in ("mobileSourceFireGodDescriptor","mobileSourceFireGodInNativeCombat")):
+            summary["mobileSourceFireGodDiagnostics"]=out.get("mobileSourceFireGodDiagnostics")
         print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
     server.shutdown();server.server_close();server_thread.join(timeout=1)

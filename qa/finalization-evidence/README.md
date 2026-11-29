@@ -1,6 +1,6 @@
 # Runtime evidence
 
-Captured from the canonical one-file build (`index.html`: 84,147,350 bytes, SHA-256 `d2a4754f7ffb64de1398f978b695d27b29f4821ba9bddfd12fe868f163df56ac`). The screenshot results and P2 video receipts bind to this exact HTML hash. These files document actual Chromium runtime behavior; they do not establish full product completion or device acceptance.
+Captured from the canonical one-file build (`index.html`: 84,151,030 bytes, SHA-256 `ef3ad83463303657f95b7ed7c1b2bcaefd9f4568b8a4265c0c3a57c8dcf1c5b6`). The screenshot results and P2 video receipts bind to this exact HTML hash. These files document actual Chromium runtime behavior; they do not establish full product completion or device acceptance.
 
 ## Runtime screens
 
@@ -20,6 +20,6 @@ The browser capture passed 30/30 screens at desktop `1280×720` and mobile `390�
 
 ## P2 combat video
 
-[Download the 1280×720 MP4](p41-combat-1280x720.mp4). It contains 52 Chromium frames sampled at 12 fps from four actual P2 engine events, including Quan Vũ’s skill hit. The [event receipt and SHA-256](p41-video-report.json) identify the exact HTML, actors, targets, hit values and empty browser-error list; video SHA-256 is `9f49523bbbec05e29d2d968a9dd5699738b58e4f33f1c85aa7388fec168cff3b`. This is a controlled visual-clock capture, not a live-speed screen recording.
+[Download the 1280×720 MP4](p41-combat-1280x720.mp4). It contains 52 Chromium frames sampled at 12 fps from four actual P2 engine events, including Quan Vũ’s skill hit. The [event receipt and SHA-256](p41-video-report.json) identify the exact HTML, actors, targets, hit values and empty browser-error list; video SHA-256 is `3850c95d76dca848e87be46dc949572545061d1b4715feaad0257f902b19fdb8`. This is a controlled visual-clock capture, not a live-speed screen recording.
 
 R04's actual stage 25/26 fight scenes are also available: [desktop battle](../nl-r04-pilot-desktop.png), [scout contact pose](../nl-r04-pilot-attack-contact-desktop.png), [mobile contact pose](../nl-r04-pilot-attack-contact-mobile-390.png), and [tactician callout](../nl-r04-pilot-ember-desktop.png).

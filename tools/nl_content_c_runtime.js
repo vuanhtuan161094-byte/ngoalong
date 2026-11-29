@@ -423,6 +423,7 @@ const MOBILE_CONTROL_STATUS='mobile-source-control',MOBILE_SLEEP_STATUS='mobile-
  MOBILE_SOURCE_PROGRESSIVE_VULNERABILITY='mobile-source-progressive-vulnerability',
  MOBILE_SOURCE_FORTUNE='mobile-source-fortune',
  MOBILE_SOURCE_HEAVENLY_FIRE='mobile-source-heavenly-fire',
+ MOBILE_SOURCE_FIRE_GOD='mobile-source-fire-god',
  MOBILE_SOURCE_POISON_TRANSMISSION='mobile-source-poison-transmission',
  MOBILE_SOURCE_OCTAGRAM='mobile-source-octagram-redirect',
  MOBILE_SOURCE_REVIVAL='mobile-source-revival',
@@ -495,6 +496,8 @@ for(const [kind,spec] of Object.entries({
   provenance:{classification:'SOURCE_MAX_DAMAGE_MULTIPLIER_WITH_SIMULATED_UNIFORM_INTEGER_PICK',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'65',behavior:'each action draws one integer damage multiplier from 1 through the source maximum'}},
  [MOBILE_SOURCE_HEAVENLY_FIRE]:{duration:2,polarity:'harmful',dispelPolicy:'unremovable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_UNREMOVABLE_SPREADING_BURN_WITH_SIMULATED_TICK_AND_SPREAD',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'68',behavior:'burns current HP each affected action and may spread using a simulated chance'}},
+ [MOBILE_SOURCE_FIRE_GOD]:{duration:4,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
+  provenance:{classification:'SOURCE_EXACT_BURN_HIT_TRIGGER_WITH_UNRESOLVED_EXTRA_DAMAGE_MULTIPLIER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'124',behavior:'on hit against a target carrying ID 22 Thiêu Đốt or ID 68 Thiên Hỏa, grants the source morale from its effect detail; the additional damage multiplier remains unresolved'}},
  [MOBILE_SOURCE_POISON_TRANSMISSION]:{duration:2,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_DAMAGE_TRIGGER_WITH_SIMULATED_TRANSFER_SIDE_MAGNITUDE_AND_DURATION',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'34',behavior:'on damage, applies Trúng Độc to living units on the affected unit’s side; side reference, tick magnitude and transferred duration are simulated'}},
  [MOBILE_SOURCE_OCTAGRAM]:{duration:2,polarity:'beneficial',dispelPolicy:'unknown',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false,
@@ -576,6 +579,8 @@ const MOBILE_SOURCE_STATUS_RULES=Object.freeze({
  '29':{kind:MOBILE_SOURCE_PROGRESSIVE_VULNERABILITY,mechanic:'progressive-vulnerability'},
  '65':{kind:MOBILE_SOURCE_FORTUNE,mechanic:'random-maximum-damage'},
  '68':{kind:MOBILE_SOURCE_HEAVENLY_FIRE,mechanic:'spreading-burn'},
+ '124':{kind:MOBILE_SOURCE_FIRE_GOD,mechanic:'fire-god'},
+ '213':{kind:MOBILE_SOURCE_FIRE_GOD,mechanic:'fire-god'},
  '88':{kind:'mobile-source-death-scaling',mechanic:'attack-defense-per-ally-withdrawal'},
  '143':{kind:'mobile-source-defense-per-buff',mechanic:'defense-per-beneficial-effect'},
  '192':{kind:'mobile-source-lure-morale',mechanic:'morale-on-normal-or-counter'},
@@ -1696,6 +1701,20 @@ function mobileSourceApplications(skill,effects){
         defaultMoralePerNormalOrCounter:15};app.unresolvedMechanics=['SOURCE_MORALE_AMOUNT_NOT_PUBLISHED'];
     }
   }
+  if(rule.mechanic==='fire-god'){
+    const raw=detailFold.match(/^(\d+(?:[.,]\d+)?)/),description=mobileTextKey(catalog.ing||sourceEffect.desc||'');
+    if(raw&&/hoi.{0,35}si khi/.test(description)){
+      app.values={moraleOnBurningHit:Math.max(0,Number(raw[1].replace(',','.')))};
+      app.formulaClassification='SOURCE_EXACT_EFFECT_DETAIL_WITH_BURNING_HIT_MORALE_TRIGGER';
+      app.valueEvidence={classification:'SOURCE_EXACT_EFFECT_DETAIL_AND_CATALOG_DESCRIPTION',sourceDetail:detail,
+        sourceMoralePerHitAgainstBurningTarget:app.values.moraleOnBurningHit,requiredTargetEffectIds:['22','68']};
+    }else{
+      app.values={moraleOnBurningHit:15};app.formulaClassification='SIMULATED_15_MORALE_ON_HIT_AGAINST_BURNING_TARGET';
+      app.valueEvidence={classification:'SIMULATED_WITH_UNPUBLISHED_SOURCE_MAGNITUDE',sourceEffectId:id,sourceDescription:catalog.ing,
+        defaultMoralePerHitAgainstBurningTarget:15};app.unresolvedMechanics=['SOURCE_FIRE_GOD_MORALE_AMOUNT_NOT_PUBLISHED'];
+    }
+    if(id==='124')app.unresolvedMechanics=[...(app.unresolvedMechanics||[]),'SOURCE_FIRE_GOD_EXTRA_DAMAGE_MULTIPLIER_NOT_PUBLISHED'];
+  }
   if(rule.mechanic==='attribute-increase'){
     const amountMatch=fold.match(/(?:tang\s+)?toan bo chi huy,\s*vo,\s*tri cua ta\s*(\d+)(?:\s*\+\s*\{([^}]+)\})?\s*diem/)||
       detailFold.match(/^(\d+)(?:\s*\+\s*\{?([^}]+)\}?)?/);
@@ -1997,7 +2016,7 @@ function mobileSkillAudit(){
    if(String(d.skillFieldProvenance?.secondaryEffects||'').startsWith('UNRESOLVED'))rows.unresolvedSecondaryEffects++;
  }
  return {...rows,skillNames:rows.skillNames.size,sourceExactSkillNames:rows.sourceExactSkillNames.size,
-   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).sort(),
+   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).sort(),
    sourceEdition:NL_CONTENT_C.sourceEdition};
 }
 function skillProbe(name){
@@ -2542,6 +2561,15 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
    if(revival){const stacks=nat(revival.stacks),heal=mobileSourceRestoreFlat(target,Number(revival.mobileSourceValues?.healPerConsumedStack)||0);
      revival.stacks=stacks-1;hit.mobileSourceRevivalStackConsumed=1;hit.mobileSourceRevivalHealing=heal;
      if(revival.stacks<=0)target.effects=target.effects.filter(effect=>effect!==revival);}}
+ const fireGod=hit.amount>0?(attacker?.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_FIRE_GOD&&effect.turns>0):null,
+   burningEffects=fireGod?(target?.effects||[]).filter(effect=>effect.turns>0&&['22','68'].includes(String(effect.mobileSource?.sourceEffectId))):[];
+ if(fireGod&&burningEffects.length){
+   const requested=Number(fireGod.mobileSourceValues?.moraleOnBurningHit)||0,before=Number(attacker.morale)||0;
+   if(requested>0)p2Morale(attacker,requested);
+   hit.mobileSourceFireGodMorale={sourceEffectId:fireGod.mobileSource?.sourceEffectId||null,targetEffectIds:[...new Set(burningEffects.map(effect=>String(effect.mobileSource.sourceEffectId)))],
+     sourceAmount:requested,appliedDelta:(Number(attacker.morale)||0)-before,classification:fireGod.mobileSource?.formulaClassification||'SOURCE_EXACT_EFFECT_DETAIL_WITH_BURNING_HIT_MORALE_TRIGGER',
+     unresolvedMechanics:fireGod.mobileSource?.unresolvedMechanics||[]};
+ }
  const fear=hit.amount>0?(target.effects||[]).find(effect=>effect.turns>0&&effect.kind===MOBILE_SOURCE_CONFUSION&&
    effect.mobileSource?.sourceEffectId==='85'&&effect.mobileSource?.clearOnDamage===true):null;
  if(fear){target.effects=target.effects.filter(effect=>effect!==fear);hit.mobileSourceFearCleared='85';}
@@ -3119,6 +3147,15 @@ p2Perform=function(actor){
      if(label){event.description+=' · '+label;event.state=p2Snapshot();battle.log=event.description;}
    }
    mobileResolveCounters(actor,event);
+   const fireGodTriggers=(event?.hits||[]).map(hit=>hit.mobileSourceFireGodMorale).filter(Boolean);
+   if(fireGodTriggers.length){
+     const morale=fireGodTriggers.reduce((sum,row)=>sum+row.appliedDelta,0),units=[...new Set((event.hits||[]).filter(hit=>hit.mobileSourceFireGodMorale).map(hit=>hit.target||battle[hit.team]?.find(unit=>unit.slot===hit.slot)?.name).filter(Boolean))];
+     event.mobileSourceFireGodTriggers=fireGodTriggers;
+     event.description+=' · Hỏa Thần: +'+morale+' sĩ khí khi đánh trúng '+(units.length?units.join(', '):'địch')+' mang Thiên Hỏa/Thiêu Đốt';
+     if(fireGodTriggers.some(row=>row.unresolvedMechanics.includes('SOURCE_FIRE_GOD_EXTRA_DAMAGE_MULTIPLIER_NOT_PUBLISHED')))
+       event.description+=' · SIMULATED chưa định lượng bội số sát thương cộng thêm';
+     event.state=p2Snapshot();battle.log=event.description;
+   }
    if(event?.actor===actor?.name&&event.mode==='normal')mobileApplySourceLureMorale(actor,event,'normal');
    mobileTickPeriodic(actor,event,priorPeriodic);
    mobileApplyPoisonTransmission(actor,event);
