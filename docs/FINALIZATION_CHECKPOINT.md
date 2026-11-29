@@ -1,6 +1,6 @@
 # Finalization checkpoint
 
-Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest product commit: `6bd3774e10a9b13bb2d76efb031b51cba3cb859d`.
+Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest product commit: `ddfcd96d48c23307278c7f1618cd303b6f3984f3`.
 
 ## Completed
 
@@ -11,7 +11,7 @@ Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest product commit:
 
 ## Current batch
 
-G04 event collections are implemented and locally verified: focused engine/UI tests 2/2, real Chromium item integration 24/24, canonical data/build checks passed. Ready to commit and push; no new CI run has been awaited.
+G04 event collections are committed as `ddfcd96d48c23307278c7f1618cd303b6f3984f3` and locally verified: focused engine/UI tests 2/2, real Chromium item integration 24/24, canonical data/build checks passed. Remote is still at parent `6bd3774e10a9b13bb2d76efb031b51cba3cb859d`; push is next. No new CI run has been awaited.
 
 ## Remaining work
 
