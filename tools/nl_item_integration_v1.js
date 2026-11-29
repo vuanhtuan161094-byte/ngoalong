@@ -273,15 +273,30 @@ function nlTypedWikiFallback(row,source,tier){
   outputs:[{name:avatarBox.name,qty:1,wallet:'avatar',avatarId:'mobile-vng-item-'+avatarBox.avatarId,
    mapping:'SIMULATED_AVATAR_COLLECTION'}],random:false,minCommander:0,
   classification:'SIMULATED_AVATAR_UNLOCK'};
- if(id==='mat_53'&&name==='ngoa long chuong'&&
-    ['chien tich','danh pham','sach ky nang','quan cong'].every(option=>desc.includes(option)))
-  return {route:'source-choice-exchange',minCommander:10,classification:'SIMULATED_MOBILE_RESOURCE_EXCHANGE',
-   outputs:[
-    {name:'Chiến Tích',qty:100,wallet:'seal-credit'},
-    {name:'Danh Phẩm',qty:10,wallet:'prestige'},
-    {name:'Sách Kỹ Năng',qty:1,wallet:'book-fragment'},
-    {name:'Quân Công',qty:100,wallet:'merit'}
-   ]};
+ const exchangeSpecs={
+  mat_53:{name:'ngoa long chuong',cues:['chien tich','danh pham','sach ky nang','quan cong'],minCommander:10,optionBasis:'SOURCE_EXACT_CATEGORIES',outputs:[
+   {name:'Chiến Tích',qty:100,wallet:'seal-credit'},
+   {name:'Danh Phẩm',qty:10,wallet:'prestige'},
+   {name:'Sách Kỹ Năng',qty:1,wallet:'book-fragment'},
+   {name:'Quân Công',qty:100,wallet:'merit'}
+  ]},
+  mat_62:{name:'bach khu lenh',cues:['dung doi tai nguyen hiem'],minCommander:80,optionBasis:'SIMULATED_ACTIVITY_RESOURCE_POOL',outputs:[
+   {name:'Hổ Phù',qty:1,wallet:'tiger-token'},
+   {name:'Mệnh Hồn Luyện Ngọc',qty:1,wallet:'destiny-jade'},
+   {name:'Tranh Long Ngọc',qty:10,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'},
+   {name:'Chiến Tích',qty:250,wallet:'seal-credit'}
+  ]},
+  res_126:{name:'long van kim thu',cues:['mo kho bau ngoa long','doi cac loai tai nguyen quy'],minCommander:50,optionBasis:'SIMULATED_ACTIVITY_RESOURCE_POOL',outputs:[
+   {name:'Ngọc Chiến Hồn',qty:1,wallet:'stack',itemId:'mobile-vng-item-res_100'},
+   {name:'Tranh Long Ngọc',qty:50,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'},
+   {name:'Chiến Tích',qty:1000,wallet:'seal-credit'},
+   {name:'Mệnh Hồn Luyện Ngọc',qty:2,wallet:'destiny-jade'}
+  ]}
+ };
+ const exchange=exchangeSpecs[id];
+ if(exchange&&name===exchange.name&&exchange.cues.every(cue=>desc.includes(cue)))
+  return {route:'source-choice-exchange',minCommander:exchange.minCommander,optionBasis:exchange.optionBasis,
+   classification:'SIMULATED_MOBILE_RESOURCE_EXCHANGE',outputs:exchange.outputs.map(x=>({...x}))};
  const levelGift=name.match(/^qua cap (\d+)$/);
  if(levelGift){
   const rank=Number(levelGift[1]),chain=all.filter(x=>/^qua cap \d+$/.test(fold(x.name)));
@@ -471,10 +486,10 @@ function nlExposeMobileWikiCatalogue(source){
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
     acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0},
     sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
-     reason:'Wiki nêu bốn tài nguyên có thể đổi; số lượng mỗi lựa chọn và giá vào cửa được mô phỏng.'},
+     reason:typed.optionBasis==='SOURCE_EXACT_CATEGORIES'?'Wiki nêu các loại tài nguyên có thể đổi; lượng nhận và giá vào cửa được mô phỏng.':'Wiki nêu hoạt động đổi tài nguyên hiếm nhưng không liệt kê đầu ra; pool, lượng nhận và giá vào cửa được mô phỏng.'},
     fieldProvenance:{...common.fieldProvenance,effectRule:typed.classification,acquisitionRule:'SIMULATED_EXCHANGE_ACCESS'},
     effectRule:{kind:'SOURCE_CHOICE_EXCHANGE',outputs:typed.outputs,minCommander:typed.minCommander||0,
-     classification:typed.classification}};
+     optionBasis:typed.optionBasis||'SIMULATED_ACTIVITY_RESOURCE_POOL',classification:typed.classification}};
   }
   if(typed?.material)return {...common,category:'material',sourceTypedRoute:typed.route,sourceFallback:{...common.sourceFallback,classification:'SIMULATED_TYPED_WIKI_ADAPTER'},effectRule:null};
   if(typed){

@@ -18,43 +18,54 @@ assert.ok(parserStart>=0&&parserEnd>parserStart,'Mobile source item adapter mark
 const parse=new Function('NL_MOBILE_EVENT_COLLECTIONS','NL_MOBILE_EVENT_REWARD_TABLES',
   `${integration.slice(parserStart,parserEnd)};return nlTypedWikiFallback;`)(collections,tables);
 const groupRules=JSON.parse(fs.readFileSync(path.join(root,'data/ngoalong/modules/inventory/item_groups_v1.json'),'utf8'));
-const raw=source.items.find(row=>String(row.id)==='mat_53');
-assert.ok(raw,'source Ngọa Long Chương must exist');
-const route=parse(raw,source,3);
-assert.equal(route?.route,'source-choice-exchange');
+const sourceIds=['mat_53','mat_62','res_126'];
+const rawById=new Map(source.items.filter(row=>sourceIds.includes(String(row.id))).map(row=>[String(row.id),row]));
+for(const id of sourceIds)assert.ok(rawById.has(id),`source exchange item ${id} must exist`);
+const routeById=new Map(sourceIds.map(id=>[id,parse(rawById.get(id),source,3)]));
+for(const route of routeById.values())assert.equal(route?.route,'source-choice-exchange');
 const id='mobile-vng-item-mat_53';
 const recordStart=integration.indexOf('function nlMobileWikiRecord(');
 const fallbackStart=integration.indexOf('function nlExposeMobileWikiCatalogue(');
 const fallbackEnd=integration.indexOf('\nconst NL_MOBILE_WIKI_CATALOGUE=',fallbackStart);
 assert.ok(recordStart>=0&&parserStart>recordStart&&fallbackStart>parserEnd&&fallbackEnd>fallbackStart,
   'canonical Mobile catalogue adapter markers must exist');
-const seedIds=source.items.filter(row=>String(row.id)!=='mat_53').slice(0,161).map(row=>String(row.id));
+const choiceIdSet=new Set(sourceIds);
+const seedIds=source.items.filter(row=>!choiceIdSet.has(String(row.id))).slice(0,161).map(row=>String(row.id));
 const seededItems=seedIds.map(sourceId=>({id:'qa-source:'+sourceId,sourceId,sourceEdition:'CURRENT_VNG_MOBILE_WIKI',integration:'PLAYABLE'}));
 const runtimeCatalogue={items:seededItems};
 const runtimeFallbacks=new Function('NL_ITEM_CATALOGUE','NL_MOBILE_INVENTORY','nlTypedWikiFallback',
   `${integration.slice(recordStart,parserStart)}${integration.slice(fallbackStart,fallbackEnd)};return nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);`)
   (runtimeCatalogue,source,parse);
-const generated=runtimeFallbacks.genericFallbacks.find(row=>row.id===id);
-assert.ok(generated,'canonical fallback builder must create the source exchange item');
-assert.equal(generated.sourceTypedRoute,'source-choice-exchange');
-assert.equal(generated.category,'consumable');
-assert.equal(generated.effectRule.kind,'SOURCE_CHOICE_EXCHANGE');
+const generatedBySourceId=new Map(runtimeFallbacks.genericFallbacks.filter(row=>choiceIdSet.has(String(row.sourceId))).map(row=>[String(row.sourceId),row]));
+assert.equal(generatedBySourceId.size,sourceIds.length,'canonical fallback builder must create every source exchange item');
+for(const generated of generatedBySourceId.values()){
+  assert.equal(generated.sourceTypedRoute,'source-choice-exchange');
+  assert.equal(generated.category,'consumable');
+  assert.equal(generated.effectRule.kind,'SOURCE_CHOICE_EXCHANGE');
+}
+const generated=generatedBySourceId.get('mat_53');
 const item=generated;
 const shopPrice=item.acquisitionRule.shopCost.silver;
-const pack={items:[item]};
+const stackTarget={id:'mobile-vng-item-res_100',sourceId:'res_100',name:'Ngọc Chiến Hồn',category:'material',
+  integration:'PLAYABLE',sourceEdition:'CURRENT_VNG_MOBILE_WIKI',provenance:{classification:'SOURCE_EXACT'},
+  acquisitionRule:{kind:'MOBILE_DROP',classification:'SOURCE_EXACT'},effectRule:null};
+const pack={items:[...generatedBySourceId.values(),stackTarget]};
 const engine=engineModule.createModule(pack,groupRules);
-const baseState=(stack=1)=>({version:5,silver:5000,prestige:0,nlClassicA:{merit:0},
-  nlContentC:{mobileCommanderLevel:10,mobileHeroMaterials:{}},
-  nlItemsV1:{stacks:stack?{[id]:stack}:{},receipts:{},serial:0}});
+const baseState=(stack=1,itemId=id,level=100)=>({version:5,silver:5000,prestige:0,nlClassicA:{merit:0},
+  nlContentC:{mobileCommanderLevel:level,mobileHeroMaterials:{}},
+  nlItemsV1:{stacks:stack?{[itemId]:stack}:{},receipts:{},serial:0}});
 
 test('Mobile Wiki names the four Ngọa Long Chương exchanges; only the quantities are simulated',()=>{
-  assert.deepEqual(route.outputs.map(({name,wallet})=>({name,wallet})),[
+  assert.deepEqual(routeById.get('mat_53').outputs.map(({name,wallet})=>({name,wallet})),[
     {name:'Chiến Tích',wallet:'seal-credit'},
     {name:'Danh Phẩm',wallet:'prestige'},
     {name:'Sách Kỹ Năng',wallet:'book-fragment'},
     {name:'Quân Công',wallet:'merit'}
   ]);
-  assert.equal(route.classification,'SIMULATED_MOBILE_RESOURCE_EXCHANGE');
+  assert.equal(routeById.get('mat_53').classification,'SIMULATED_MOBILE_RESOURCE_EXCHANGE');
+  assert.equal(routeById.get('mat_53').optionBasis,'SOURCE_EXACT_CATEGORIES');
+  assert.equal(routeById.get('mat_62').optionBasis,'SIMULATED_ACTIVITY_RESOURCE_POOL');
+  assert.equal(routeById.get('res_126').optionBasis,'SIMULATED_ACTIVITY_RESOURCE_POOL');
 });
 
 test('purchasing and choosing each option consume one token and credit its existing Save-v5 wallet',()=>{
@@ -64,7 +75,7 @@ test('purchasing and choosing each option consume one token and credit its exist
     state=>state.nlContentC.bookFragments,
     state=>state.nlClassicA.merit
   ];
-  for(let option=0;option<route.outputs.length;option++){
+  for(let option=0;option<routeById.get('mat_53').outputs.length;option++){
     const bought=engine.buySourceBundle(baseState(0),id,`qa:choice-buy:${option}`);
     assert.equal(bought.ok,true,bought.code);
     assert.equal(bought.state.silver,5000-shopPrice);
@@ -72,11 +83,21 @@ test('purchasing and choosing each option consume one token and credit its exist
     assert.equal(exchanged.ok,true,exchanged.code);
     assert.equal(exchanged.state.version,5);
     assert.equal(exchanged.state.nlItemsV1.stacks[id],undefined);
-    assert.equal(wallets[option](exchanged.state),route.outputs[option].qty);
+    assert.equal(wallets[option](exchanged.state),routeById.get('mat_53').outputs[option].qty);
     const duplicate=engine.exchangeSourceChoice(exchanged.state,id,option,`qa:choice-exchange:${option}`);
     assert.equal(duplicate.ok,true);
     assert.equal(duplicate.duplicate,true);
     assert.equal(duplicate.state,exchanged.state);
+  }
+  for(const sourceId of ['mat_62','res_126']){
+    const tokenId='mobile-vng-item-'+sourceId;
+    const bought=engine.buySourceBundle(baseState(0,tokenId),tokenId,`qa:activity-choice-buy:${sourceId}`);
+    assert.equal(bought.ok,true,bought.code);
+    const exchanged=engine.exchangeSourceChoice(bought.state,tokenId,0,`qa:activity-choice:${sourceId}`);
+    assert.equal(exchanged.ok,true,exchanged.code);
+    assert.equal(exchanged.state.nlItemsV1.stacks[tokenId],undefined);
+    if(sourceId==='mat_62')assert.equal(exchanged.state.nlContentC.hoPhu,1);
+    else assert.equal(exchanged.state.nlItemsV1.stacks['mobile-vng-item-res_100'],1);
   }
 });
 
@@ -96,7 +117,10 @@ test('invalid choice and insufficient token leave state untouched',()=>{
 test('warehouse UI exposes the named options and routes a selected button through the ledger',()=>{
   const state=baseState(1);
   const html=ui.view(pack,engine,state);
-  for(const output of route.outputs)assert.ok(html.includes(`Đổi: ${output.name}`));
+  for(const output of routeById.get('mat_53').outputs)assert.ok(html.includes(`Đổi: ${output.name}`));
+  const simulatedState=baseState(1,'mobile-vng-item-mat_62');
+  const simulatedHtml=ui.view(pack,engine,simulatedState);
+  assert.match(simulatedHtml,/Danh sách đầu ra và lượng nhận của hoạt động này đều SIMULATED/);
   const bag=ui.view(pack,engine,baseState(0),{mode:'shop'});
   assert.ok(bag.includes(`Mua · ${shopPrice} Bạc`));
   const events={};
