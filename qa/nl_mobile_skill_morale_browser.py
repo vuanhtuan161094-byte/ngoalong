@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Focused native P2 smoke for source-literal Mobile morale clauses."""
+"""Focused native P2 smoke for source-literal Mobile skill side effects."""
 from __future__ import annotations
 
 import json
@@ -94,6 +94,42 @@ def main() -> None:
                     sourceApplications:actor2.nlCDescriptor?.sourceApplications,
                     allies:allies2.map(unit=>({id:unit.id,name:unit.name,effects:unit.effects.filter(effect=>effect.mobileSource?.sourceName==='Toàn bộ tấn công').map(effect=>({kind:effect.kind,turns:effect.turns,values:effect.mobileSourceValues,source:effect.mobileSource}))})),
                     replayEffects:event2?.state?.e?.map(unit=>({id:unit.id,effects:unit.effects.filter(effect=>effect.mobileSource?.sourceName==='Toàn bộ tấn công').map(effect=>({turns:effect.turns,values:effect.mobileSourceValues}))}))};
+                  q.closeBattle('city');
+                  const crossProbe=c.skillProbe('Vô Song');
+                  if(!crossProbe){out.crossBattle={error:'missing all-field target skill'};return out;}
+                  const g3=q.getGame(),cleared3={};
+                  for(let i=1;i<=400;i++){const map=c.map('wiki-map-'+i);if(!map)continue;
+                    for(const npc of map.npcs||[])if(npc.id!==crossProbe.npcId)cleared3[npc.id]=true;}
+                  g3.nlContentC={...(g3.nlContentC||{}),mobileCommanderLevel:1000,cleared:cleared3};
+                  g3.cleared=[...new Set([...(g3.cleared||[]),1])];g3.nlClassicA={...(g3.nlClassicA||{}),orders:10};q.setGame(g3);
+                  if(!c.startNpc(crossProbe.npcId)){out.crossBattle={error:'all-field source NPC failed prerequisites',npcId:crossProbe.npcId};return out;}
+                  const b3=q.debugBattle();if(!b3){out.crossBattle={error:'all-field native P2 battle did not start'};return out;}
+                  b3.next=Date.now()+999999;
+                  const actor3=b3.e.find(unit=>unit.hp>0&&(unit.skill==='Vô Song'||unit.nlCDescriptor?.tag==='Vô Song'));
+                  if(!actor3){out.crossBattle={error:'all-field skill unit missing',npcId:crossProbe.npcId};q.closeBattle('city');return out;}
+                  actor3.morale=100;const team3=b3.e.filter(unit=>unit.hp>0),actorHp3=actor3.hp,targets3=team3.filter(unit=>unit!==actor3).map(unit=>({id:unit.id,hp:unit.hp}));
+                  c.perform(actor3);const event3=b3.events.at(-1);
+                  out.crossBattle={npcId:crossProbe.npcId,targetMode:actor3.nlCDescriptor?.sourceTargetMode,actorId:actor3.id,actorHpBefore:actorHp3,actorHpAfter:actor3.hp,
+                    targetsBefore:targets3,allyHits:(event3?.hits||[]).filter(hit=>hit.team===actor3.team&&hit.slot!==actor3.slot),
+                    snapshot:event3?.state?.e?.map(unit=>({id:unit.id,hp:unit.hp}))};
+                  q.closeBattle('city');
+                  const healProbe=c.skillProbe('Tử Sanh');
+                  if(!healProbe){out.selfHeal={error:'missing source self-heal skill'};return out;}
+                  const g4=q.getGame(),cleared4={};
+                  for(let i=1;i<=400;i++){const map=c.map('wiki-map-'+i);if(!map)continue;
+                    for(const npc of map.npcs||[])if(npc.id!==healProbe.npcId)cleared4[npc.id]=true;}
+                  g4.nlContentC={...(g4.nlContentC||{}),mobileCommanderLevel:1000,cleared:cleared4};
+                  g4.cleared=[...new Set([...(g4.cleared||[]),1])];g4.nlClassicA={...(g4.nlClassicA||{}),orders:10};q.setGame(g4);
+                  if(!c.startNpc(healProbe.npcId)){out.selfHeal={error:'self-heal NPC failed prerequisites',npcId:healProbe.npcId};return out;}
+                  const b4=q.debugBattle();if(!b4){out.selfHeal={error:'self-heal native P2 battle did not start'};return out;}
+                  b4.next=Date.now()+999999;
+                  const actor4=b4.e.find(unit=>unit.hp>0&&(unit.skill==='Tử Sanh'||unit.nlCDescriptor?.tag==='Tử Sanh'));
+                  if(!actor4){out.selfHeal={error:'self-heal skill unit missing',npcId:healProbe.npcId};q.closeBattle('city');return out;}
+                  actor4.morale=100;actor4.hp=Math.max(1,actor4.maxHp-Math.min(1000,Math.floor(actor4.maxHp/2)));
+                  const healBefore=actor4.hp,healSlot=actor4.slot,healTeam=actor4.team;c.perform(actor4);const event4=b4.events.at(-1);
+                  out.selfHeal={npcId:healProbe.npcId,mode:actor4.nlCDescriptor?.pattern,targetMode:actor4.nlCDescriptor?.sourceHealTargetMode,
+                    coefficient:actor4.nlCDescriptor?.mult,hpBefore:healBefore,hpAfter:actor4.hp,healHits:(event4?.hits||[]).filter(hit=>hit.heal&&hit.slot===healSlot&&hit.team===healTeam),
+                    snapshot:event4?.state?.e?.find(unit=>unit.id===actor4.id)?.hp};
                   q.closeBattle('city');return out;
                 }"""
             )
@@ -123,7 +159,19 @@ def main() -> None:
     assert len(buff_allies) >= 2 and all(any(effect.get("values", {}).get("outgoingDamageMultiplier") == 1.2 and effect.get("turns") == 2 for effect in ally.get("effects", [])) for ally in buff_allies), result
     replay_buff_allies = buff.get("replayEffects") or []
     assert all(any(effect.get("values", {}).get("outgoingDamageMultiplier") == 1.2 and effect.get("turns") == 2 for effect in ally.get("effects", [])) for ally in replay_buff_allies if any(effect.get("values", {}).get("outgoingDamageMultiplier") == 1.2 for effect in ally.get("effects", []))), result
-    print("PASS native P2 applies source morale and stat effects, preserves replay snapshots and Save v5")
+    cross = result.get("crossBattle") or {}
+    assert not cross.get("error") and cross.get("targetMode") == "ALL_UNITS_EXCEPT_SELF", result
+    cross_targets = cross.get("targetsBefore") or []
+    cross_hits = cross.get("allyHits") or []
+    assert len(cross_targets) >= 1 and len(cross_hits) == len(cross_targets), result
+    assert all(hit.get("mobileSourceCrossTeam") and hit.get("amount", 0) > 0 for hit in cross_hits), result
+    assert all((row.get("hp", 0) < next(target["hp"] for target in cross_targets if target["id"] == row["id"]))
+               for row in (cross.get("snapshot") or []) if row["id"] in {target["id"] for target in cross_targets}), result
+    self_heal = result.get("selfHeal") or {}
+    assert not self_heal.get("error") and self_heal.get("mode") == "heal" and self_heal.get("targetMode") == "SELF", result
+    assert self_heal.get("coefficient") == 2.94 and self_heal.get("hpAfter", 0) > self_heal.get("hpBefore", 0), result
+    assert any(hit.get("amount", 0) > 0 for hit in self_heal.get("healHits", [])), result
+    print("PASS P2 source morale/stat effects, cross-team damage, self-healing, replay snapshots and Save v5")
     print(json.dumps(result, ensure_ascii=False))
 
 

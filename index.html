@@ -45961,6 +45961,7 @@ function descriptor(skill,role,boss,effects=[]){
  const name=String(source.name||'Chiến pháp'),text=String(source.desc||''),fold=text.toLocaleLowerCase('vi');
  const out=inferredDescriptor(name,role,boss),sourceFold=mobileTextKey(text);
  out.tag=name;out.sourceSkillName=name;out.sourceDescription=text;
+ if(/tat ca don vi tren san ngoai tru ban than/.test(sourceFold))out.sourceTargetMode='ALL_UNITS_EXCEPT_SELF';
  if(/(?:don vi dich|dich).{0,40}(?:linh it nhat|it quan nhat)/.test(sourceFold))out.sourceTargetMode='LEAST_TROOPS';
  const moraleBranch=sourceFold.match(/neu diet duoc muc tieu[\s\S]{0,160}?hoi\s+(\d+)\s+si khi/);
  if(moraleBranch){
@@ -46002,6 +46003,13 @@ function descriptor(skill,role,boss,effects=[]){
    out.skillFieldProvenance.secondaryEffects=out.sourceMoraleEffects.some(effect=>effect.variable)?'UNRESOLVED_SOURCE_MORALE_VARIABLE':'SOURCE_MORALE_EFFECTS_ADAPTED';
    return out;
  }
+ const selfHeal=sourceFold.match(/ban than nhan tri lieu\s*\(\s*muc tri lieu bang\s*(\d+(?:[.,]\d+)?)\s*%\s*muu cong\s*\)/);
+ if(selfHeal){
+   out.pattern='heal';out.kind='magic';out.mult=Number(selfHeal[1].replace(',','.'))/100;out.healCount=1;out.sourceHealTargetMode='SELF';
+   out.sourceSkillClassification='SOURCE_HEAL_COEFFICIENT_ADAPTED';out.skillFieldProvenance.coefficient='DERIVED_FROM_SOURCE';
+   out.skillFieldProvenance.target='SOURCE_EXACT';out.skillFieldProvenance.secondaryEffects=out.sourceMoraleEffects.length?'SOURCE_HEAL_AND_MORALE_ADAPTED':out.sourceApplications.length?'SOURCE_HEAL_AND_STATUS_ADAPTED':'SOURCE_TEXT_RETAINED';
+   return out;
+ }
  const damageStart=fold.search(/(?:gây|chịu|tấn công)\s+(?:cho\s+)?/);
  const damageClause=damageStart>=0?text.slice(damageStart,damageStart+240).split(/[;。]/,1)[0]:'';
  const targetContext=damageStart>=0?fold.slice(0,Math.min(fold.length,damageStart+120)):fold;
@@ -46014,7 +46022,8 @@ function descriptor(skill,role,boss,effects=[]){
    /\[kế sách\]/i.test(text)?'tactic':
    /\[vật lý\]|\[thường\]/i.test(text)?'physical':out.kind;
  let sourcePattern=null,targetProvenance='SOURCE_TARGET_TEXT_NOT_MAPPED';
- if(/toàn phe địch/.test(targetContext)){sourcePattern='all';targetProvenance='DERIVED_FROM_SOURCE';}
+ if(/tat ca don vi tren san ngoai tru ban than/.test(mobileTextKey(targetContext))){sourcePattern='all';targetProvenance='SOURCE_ALL_FIELD_ENTITIES_EXCEPT_SELF_WITH_NATIVE_P2_CROSS_TEAM_ADAPTER';}
+ else if(/toàn phe địch/.test(targetContext)){sourcePattern='all';targetProvenance='DERIVED_FROM_SOURCE';}
  else if(/hàng ngang/.test(targetContext)){sourcePattern='row';targetProvenance='DERIVED_FROM_SOURCE';}
  else if(/hàng dọc|hàng thẳng/.test(targetContext)){sourcePattern='column';targetProvenance='DERIVED_FROM_SOURCE';}
  else if(/hàng sau/.test(targetContext)){sourcePattern='back';targetProvenance='DERIVED_FROM_SOURCE';}
@@ -46781,6 +46790,22 @@ function applyMobileSourceMoraleEffects(actor,event,descriptor,applyMorale=p2Mor
  event.state=p2Snapshot();battle.log=event.description;
  const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
 }
+function applyMobileSourceCrossTeamDamage(actor,event,descriptor,applyHit=p2Hit){
+ if(!battle||battle.replay||!battle.nlContentC||event?.actor!==actor?.name||event.mode==='stunned'||descriptor?.sourceTargetMode!=='ALL_UNITS_EXCEPT_SELF'||!descriptor?.sourceSkillClassification?.startsWith('SOURCE_DAMAGE_'))return 0;
+ const same=actor.team==='e'?battle.e:battle.p,alreadyHit=new Set((event.hits||[]).filter(hit=>hit.team===actor.team).map(hit=>hit.slot));
+ const targets=same.filter(unit=>unit!==actor&&unit.hp>0&&!alreadyHit.has(unit.slot));if(!targets.length)return 0;
+ const hadSkill=Object.hasOwn(actor,'nlMobileSourceSkillAction'),priorSkill=actor.nlMobileSourceSkillAction,
+  hadPattern=Object.hasOwn(actor,'nlMobileActionPattern'),priorPattern=actor.nlMobileActionPattern;
+ actor.nlMobileSourceSkillAction=true;actor.nlMobileActionPattern=descriptor.pattern;
+ const hits=[];
+ try{for(const target of targets){const hit=applyHit(actor,target,descriptor.kind,descriptor.mult);if(hit)hits.push({...hit,mobileSourceCrossTeam:true,mobileSourceTargetMode:'ALL_UNITS_EXCEPT_SELF'});}}
+ finally{if(hadSkill)actor.nlMobileSourceSkillAction=priorSkill;else delete actor.nlMobileSourceSkillAction;if(hadPattern)actor.nlMobileActionPattern=priorPattern;else delete actor.nlMobileActionPattern;}
+ if(!hits.length)return 0;
+ event.hits.push(...hits);event.mobileSourceCrossTeamTargets=hits.map(hit=>({team:hit.team,slot:hit.slot,amount:hit.amount}));
+ event.description+=' · Ảnh hưởng toàn chiến trường: '+hits.map(hit=>hit.unit||same.find(unit=>unit.slot===hit.slot)?.name||'đồng minh').join(', ');
+ event.state=p2Snapshot();battle.log=event.description;const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
+ return hits.length;
+}
 // Only documented per-turn clauses that can be parsed without guessing.
 function mobilePassivePlan(passive){
  const text=mobileTextKey(passive?.desc),plan={name:passive?.name,limit:0,allyMorale:0,selfMorale:0,enemyMorale:0,dispel:0,line:false};
@@ -47021,6 +47046,7 @@ p2Perform=function(actor){
      event.hits=[...elitePreActionHits,...(event.hits||[])];event.mobileSourceElitePreAction=true;
      event.description='Tinh Nhuệ: Pháo Xạ trước hành động · '+event.description;event.state=p2Snapshot();battle.log=event.description;
    }
+   if(sourceSkillAction)applyMobileSourceCrossTeamDamage(actor,event,d);
    if(elitePreActionCleanse&&event?.actor===actor.name){event.description+=' · Tỏ Chí: giải '+elitePreActionCleanse+' hiệu ứng bất lợi trước hành động';event.state=p2Snapshot();battle.log=event.description;}
    mobileAppendSourceRedirectHits(event);
    mobileAppendSourceRevivalHits(event);
@@ -47070,6 +47096,7 @@ p2Perform=function(actor){
 const nlContentCBaseTarget=p2Target;
 p2Target=function(actor,mode){
  const plan=battle?.nlContentC;
+ if(actor?.team==='e'&&plan&&actor.nlCDescriptor?.sourceHealTargetMode==='SELF')return actor;
  if(actor?.nlMobileConfusionRedirect&&battle&&!battle.replay){
    const allies=(actor.team==='p'?battle.p:battle.e).filter(unit=>unit!==actor&&unit.hp>0);
    if(allies.length)return allies[Math.floor(p2Random()*allies.length)];
