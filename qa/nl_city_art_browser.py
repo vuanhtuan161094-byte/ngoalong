@@ -29,6 +29,8 @@ def read_scene(page):
       return {ready:true,cssReady:q.cssReady(),source:q.source,width:image.naturalWidth,height:image.naturalHeight,sourceBuildings:q.sourceBuildings?.()||[],
         label:view.querySelector('.p4-tag')?.textContent,
         buildings:[...view.querySelectorAll('[data-focus-building]')].map(button=>button.dataset.focusBuilding),
+        buildingBoxes:[...view.querySelectorAll('[data-focus-building]')].map(button=>button.getBoundingClientRect().toJSON()),
+        backgroundSize:getComputedStyle(view).backgroundSize,
         box:view.getBoundingClientRect().toJSON(),pageWidth:document.documentElement.clientWidth,
         pageScrollWidth:document.documentElement.scrollWidth};
     }""")
@@ -55,6 +57,8 @@ def main() -> None:
         check("city scene retains all seven interactive buildings and updated art credit",
               {"palace","farm","market","mine","barracks","academy","tavern"}.issubset(set(scene["buildings"])) and
               scene["label"] == "THÀNH TRÌ · CẢNH THÀNH V1")
+        if expected_source=="MatrixHan/WLY2":
+            check("desktop source city map fully visible",scene["backgroundSize"]=="contain")
         desktop.locator(".city-visual").scroll_into_view_if_needed()
         desktop.screenshot(path=str(OUT / "nl-city-art-desktop.png"), full_page=False)
         desktop.locator('[data-focus-building="palace"]').click()
@@ -67,6 +71,9 @@ def main() -> None:
               small["ready"] and {"palace","farm","market","mine","barracks","academy","tavern"}.issubset(set(small["buildings"])) and
               small["box"]["left"] >= 0 and
               small["box"]["right"] <= small["pageWidth"] + 1 and small["pageScrollWidth"] <= small["pageWidth"] + 1)
+        if expected_source=="MatrixHan/WLY2":
+            check("mobile source city map fully visible",small["backgroundSize"]=="contain")
+            check("mobile building buttons stay inside scene",all(b["left"]>=small["box"]["left"]-1 and b["right"]<=small["box"]["right"]+1 and b["top"]>=small["box"]["top"]-1 and b["bottom"]<=small["box"]["bottom"]+1 for b in small["buildingBoxes"]))
         mobile.locator(".city-visual").scroll_into_view_if_needed()
         mobile.screenshot(path=str(OUT / "nl-city-art-mobile.png"), full_page=False)
         check("no browser runtime errors", not errors)
