@@ -32,6 +32,37 @@ def payload(private_wly2=None) -> str:
     expected_mobile_source,_=normalize_mobile_inventory(ROOT)
     if mobile_source!=expected_mobile_source:
         raise ValueError("Stale Mobile Wiki equipment/item source model")
+    event_collections=json.loads((DATA / "mobile_event_collections_v1.json").read_text(encoding="utf-8"))
+    if (event_collections.get("schemaVersion")!=1 or
+        event_collections.get("sourceEdition")!="CURRENT_VNG_MOBILE_WIKI" or
+        event_collections.get("acquisitionClassification")!="SIMULATED_EVENT_MERCHANT" or
+        event_collections.get("rewardClassification")!="SIMULATED_EVENT_REWARD"):
+        raise ValueError("Invalid Mobile event collection data")
+    source_items={str(row["id"]):row for row in mobile_source["items"]}
+    collection_ids=set()
+    listed_event_ids=[]
+    for collection in event_collections.get("collections",[]):
+        cid=str(collection.get("id") or "")
+        if not cid or cid in collection_ids or len(collection.get("members",[]))<2:
+            raise ValueError("Duplicate or incomplete Mobile event collection")
+        collection_ids.add(cid)
+        if not isinstance(collection.get("shopCostSilverEach"),int) or collection["shopCostSilverEach"]<=0:
+            raise ValueError(f"Invalid simulated event-token price: {cid}")
+        for member in collection["members"]:
+            source_id=str(member.get("sourceId") or "")
+            raw=source_items.get(source_id)
+            if (not raw or raw.get("typeName")!="Đạo Cụ" or raw.get("name")!=member.get("name") or
+                collection.get("sourceText","").casefold() not in str(raw.get("desc") or "").casefold()):
+                raise ValueError(f"Event collection identity differs from Mobile Wiki: {cid}/{source_id}")
+            listed_event_ids.append(source_id)
+        if not collection.get("outputs") or not all(
+            out.get("wallet") in {"silver","grain","gold"} and
+            isinstance(out.get("qty"),int) and out["qty"]>0
+            for out in collection["outputs"]
+        ):
+            raise ValueError(f"Invalid simulated event collection reward: {cid}")
+    if len(listed_event_ids)!=len(set(listed_event_ids)) or sorted(listed_event_ids)!=sorted(map(str,event_collections.get("sourceItemIds",[]))):
+        raise ValueError("Mobile event collection item IDs are missing or duplicated")
     catalogue["mobileSource"]=mobile_source
     playable = [e for e in catalogue["equipment"] if e["integration"] == "PLAYABLE"]
     reference = [e for e in catalogue["equipment"] if e["integration"] == "REFERENCE_ONLY"]
@@ -111,11 +142,13 @@ def payload(private_wly2=None) -> str:
         raise ValueError("Invalid Phase A3 module")
     if classic_a2.count("// === NL-CLASSIC-A2-V1:") != 1 or "</script" in classic_a2.lower():
         raise ValueError("Invalid A2 module")
-    if bridge.count("__NL_ITEMS_CATALOGUE__") != 1 or bridge.count("__NL_ITEMS_RULES__") != 1 or bridge.count("__NL_ITEM_GROUP_RULES__") != 1:
+    if (bridge.count("__NL_ITEMS_CATALOGUE__") != 1 or bridge.count("__NL_ITEMS_RULES__") != 1 or
+        bridge.count("__NL_ITEM_GROUP_RULES__") != 1 or bridge.count("__NL_MOBILE_EVENT_COLLECTIONS__") != 1):
         raise ValueError("Bridge JSON placeholders out of sync")
     bridge = bridge.replace("__NL_ITEMS_CATALOGUE__", js_json(catalogue)).replace(
         "__NL_ITEMS_RULES__", js_json(rules)).replace(
-        "__NL_ITEM_GROUP_RULES__", js_json(item_group_rules))
+        "__NL_ITEM_GROUP_RULES__", js_json(item_group_rules)).replace(
+        "__NL_MOBILE_EVENT_COLLECTIONS__", js_json(event_collections))
     if "</script" in (engine + ui + balance_engine + item_engine + item_ui + bridge).lower():
         raise ValueError("Unexpected script terminator in injected inline source")
     world_a4 = (TOOLS / "nl_classic_world_a4.js").read_text(encoding="utf-8")

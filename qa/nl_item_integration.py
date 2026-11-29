@@ -92,6 +92,13 @@ def main() -> None:
               counts.get("playable") == 810 and counts.get("projectPlayable") == 411 and
               counts.get("mobilePlayable") == 399 and counts.get("sourceRouteGear") == 114 and
               counts.get("fallbackRouteGear") == 285 and counts.get("references") == 392)
+        item_counts = page.evaluate("window.__NL_ITEM_QA__.getItemCounts()")
+        event_probe = page.evaluate("window.__NL_ITEM_QA__.eventCollectionProbe()")
+        print("NL_ITEM_EVENT_COLLECTION_PROBE " + json.dumps(event_probe, ensure_ascii=False), flush=True)
+        check("Mobile event collection has nine runtime tokens and receipt-protected simulated rewards",
+              item_counts.get("eventCollectionTokens") == 9 and event_probe.get("ok") is True and
+              event_probe.get("tokenCount") == 5 and event_probe.get("classification") == "SIMULATED_EVENT_REWARD" and
+              event_probe.get("silverReward") == 2000 and event_probe.get("grainReward") == 500)
         original = state(page)
         check("Save schema v5 preserved and new item ledger exists",
               original["version"] == 5 and
@@ -211,6 +218,39 @@ def main() -> None:
         check("mobile warehouse Wiki browser search remains read-only",
               mobile.locator('[data-nli-items-results="0"]').count() == 1 and
               mobile.locator('[data-nli-item-action]').count() == 0)
+        mobile.evaluate("""() => {
+          const game=window.__P2_QA__.getGame();game.silver=Math.max(game.silver||0,10000);
+          game.nlContentC=game.nlContentC||{};game.nlContentC.mobileCommanderLevel=10;
+        }""")
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        event_price_labels = []
+        for source_id in ("687", "688", "689", "690", "691"):
+            visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill(source_id)
+            token_purchase = visible_window(
+                mobile, '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+                '[data-nli-item-id="mobile-vng-item-' + source_id + '"]')
+            if token_purchase.count() == 1 and token_purchase.is_enabled():
+                event_price_labels.append(token_purchase.inner_text())
+                token_purchase.click()
+        event_bought = state(mobile)
+        event_ids = [f"mobile-vng-item-{source_id}" for source_id in ("687", "688", "689", "690", "691")]
+        check("mobile event merchant sells all five named anniversary tokens once",
+              event_price_labels == ["Mua · 250 Bạc"] * 5 and
+              all(event_bought["nlItemsV1"]["stacks"].get(item_id) == 1 for item_id in event_ids))
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("687")
+        event_claim = visible_window(
+            mobile, '[data-nl-consumables-bridge] [data-nli-item-action="use"][data-nli-item-id="mobile-vng-item-687"]')
+        check("owned anniversary token exposes the Ghép bộ action in the real inventory UI",
+              event_claim.count() == 1 and "Ghép bộ" in event_claim.inner_text())
+        if event_claim.count() == 1:
+            event_claim.click()
+        event_claimed = state(mobile)
+        check("real inventory claim consumes the collection and grants its simulated reward once",
+              event_claimed["version"] == 5 and event_claimed["silver"] >= event_bought["silver"] + 2000 and
+              event_claimed["grain"] >= event_bought["grain"] + 500 and
+              all(item_id not in event_claimed["nlItemsV1"]["stacks"] for item_id in event_ids) and
+              event_claimed["nlContentC"]["sourceEventCollections"]["mobile-anniversary-8"]["claimed"] is True)
         overflow = mobile.evaluate("""() => ({
             viewport: innerWidth,
             document: document.documentElement.scrollWidth,

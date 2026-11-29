@@ -6,6 +6,7 @@ const NL_ITEM_CATALOGUE = window.NLItemBalanceV1.apply(__NL_ITEMS_CATALOGUE__);
 // Balance B2 changes only 667 project-origin item rules, not Wiki reference rows.
 window.NLItemBalanceV1.economicAudit(NL_ITEM_CATALOGUE);
 const NL_MOBILE_INVENTORY=NL_ITEM_CATALOGUE.mobileSource;
+const NL_MOBILE_EVENT_COLLECTIONS=__NL_MOBILE_EVENT_COLLECTIONS__;
 if(NL_MOBILE_INVENTORY?.sourceCounts?.equipment!==399||NL_MOBILE_INVENTORY?.sourceCounts?.items!==746||
    NL_MOBILE_INVENTORY.runtimeCounts?.activeSourceEquipment!==114||
    NL_MOBILE_INVENTORY.runtimeCounts?.activeSourceMaterials!==34||
@@ -240,6 +241,16 @@ function nlTypedWikiFallback(row,source,tier){
  // Parse complete named loot tables, preserving actual stack identities and all options.
  // Missing quantities and lottery probabilities are explicitly simulated, never source claims.
  const id=String(row.id),keys={'1233':'res_125'};
+ const collection=NL_MOBILE_EVENT_COLLECTIONS.collections.find(c=>c.members.some(x=>String(x.sourceId)===id));
+ if(collection){
+  return {route:'source-event-collection-'+collection.id,eventCollection:{
+   id:collection.id,name:collection.name,sourceActivity:collection.sourceActivity,
+   members:collection.members.map(x=>'mobile-vng-item-'+x.sourceId),outputs:collection.outputs.map(x=>({...x})),
+   shopCostSilverEach:collection.shopCostSilverEach,sourceItemIdentity:'SOURCE_EXACT',
+   acquisitionClassification:NL_MOBILE_EVENT_COLLECTIONS.acquisitionClassification,
+   rewardClassification:NL_MOBILE_EVENT_COLLECTIONS.rewardClassification
+  }};
+ }
  const all=Array.isArray(source?.items)?source.items:[];
  const levelGift=name.match(/^qua cap (\d+)$/);
  if(levelGift){
@@ -390,6 +401,18 @@ function nlExposeMobileWikiCatalogue(source){
    fieldProvenance:{name:'SOURCE_EXACT',sourceDescription:'SOURCE_EXACT',sourceCategory:'SOURCE_EXACT',effectRule:'SIMULATED_GENERIC_FALLBACK',acquisitionRule:'SIMULATED_GENERIC_FALLBACK'},
    acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',minCommander:0,shopCost:{silver:price}}};
   const typed=nlTypedWikiFallback(row,source,tier);
+  if(typed?.eventCollection){
+   const event=typed.eventCollection;
+   return {...common,category:'consumable',sourceTypedRoute:typed.route,
+    acquisitionRule:{...common.acquisitionRule,minCommander:10,shopCost:{silver:event.shopCostSilverEach}},
+    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+     reason:'Tên và hoạt động bộ sưu tập khớp dữ liệu Wiki; giá mua và phần thưởng quy đổi được mô phỏng.'},
+    fieldProvenance:{...common.fieldProvenance,effectRule:'SIMULATED_EVENT_REWARD',acquisitionRule:'SIMULATED_EVENT_MERCHANT'},
+    effectRule:{kind:'SOURCE_EVENT_COLLECTION',collectionId:event.id,collectionName:event.name,sourceActivity:event.sourceActivity,
+     members:event.members,outputs:event.outputs,sourceItemIdentity:'SOURCE_EXACT',
+     acquisitionClassification:event.acquisitionClassification,rewardClassification:event.rewardClassification,
+     classification:'SIMULATED_EVENT_REWARD'}};
+  }
   if(typed?.material)return {...common,category:'material',sourceTypedRoute:typed.route,sourceFallback:{...common.sourceFallback,classification:'SIMULATED_TYPED_WIKI_ADAPTER'},effectRule:null};
   if(typed){
    // Source identity and UI search remain unchanged; use existing bundle transaction.
@@ -425,11 +448,15 @@ function nlExposeMobileWikiCatalogue(source){
   if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
  }
  if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
- if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
  return {added,genericFallbacks};
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);
 const NL_MOBILE_WIKI_GENERIC_FALLBACKS=NL_MOBILE_WIKI_CATALOGUE.genericFallbacks;
+const NL_MOBILE_EVENT_COLLECTION_ROWS=NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.effectRule?.kind==='SOURCE_EVENT_COLLECTION');
+const NL_MOBILE_EVENT_MEMBER_IDS=NL_MOBILE_EVENT_COLLECTIONS.collections.flatMap(x=>x.members.map(m=>'mobile-vng-item-'+m.sourceId));
+if(NL_MOBILE_EVENT_COLLECTION_ROWS.length!==NL_MOBILE_EVENT_MEMBER_IDS.length||
+   NL_MOBILE_EVENT_COLLECTION_ROWS.some(x=>!NL_MOBILE_EVENT_MEMBER_IDS.includes(x.id)))throw Error('MOBILE_EVENT_COLLECTION_RUNTIME_DRIFT');
 const NL_ITEM_RULES = __NL_ITEMS_RULES__;
 // UI-only access to upgrade costs; authoritative mechanics remain in engine.js.
 NL_ITEM_CATALOGUE.rules=NL_ITEM_RULES;
@@ -758,8 +785,39 @@ if(window.__P2_ENABLE_QA__){
       sourceUntypedFallbacks:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>!x.sourceTypedRoute).length,
       sourceSpecificActive:NL_ITEM_CATALOGUE.items.filter(x=>x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&x.integration==='PLAYABLE'&&!x.sourceFallback).length,
       mobileSourceReferenceOnly:NL_ITEM_CATALOGUE.items.filter(x=>x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&x.integration==='REFERENCE_ONLY').length,
+      eventCollectionTokens:NL_MOBILE_EVENT_COLLECTION_ROWS.length,
       references:NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='REFERENCE_ONLY').length
     }),
+    eventCollectionProbe:()=>{
+      const collection=NL_MOBILE_EVENT_COLLECTIONS.collections[0];
+      if(!collection)return {ok:false,code:'EVENT_COLLECTION_FIXTURE_MISSING'};
+      const ids=collection.members.map(x=>'mobile-vng-item-'+x.sourceId);
+      nlItemHydrate();
+      const fixture=structuredClone(game);fixture.silver=Math.max(fixture.silver||0,10000);
+      if(!fixture.nlContentC)fixture.nlContentC={};fixture.nlContentC.mobileCommanderLevel=10;
+      let current=fixture;
+      const firstBuy=nlItemConsumableApi.buySourceBundle(current,ids[0],'qa:event:first-buy');
+      if(firstBuy.ok)current=firstBuy.state;
+      const incomplete=firstBuy.ok?nlItemConsumableApi.use(current,ids[0],'qa:event:incomplete'):firstBuy;
+      let buysOk=firstBuy.ok;
+      for(let i=1;i<ids.length;i++){
+        const buy=nlItemConsumableApi.buySourceBundle(current,ids[i],'qa:event:buy:'+i);
+        buysOk=buysOk&&buy.ok;if(buy.ok)current=buy.state;
+      }
+      const originalSilver=current.silver,originalGrain=current.grain||0;
+      const claim=buysOk?nlItemConsumableApi.use(current,ids[0],'qa:event:claim',nlItemHeroId()):firstBuy;
+      const duplicate=claim.ok?nlItemConsumableApi.use(claim.state,ids[0],'qa:event:claim',nlItemHeroId()):claim;
+      const secondClaim=claim.ok?nlItemConsumableApi.use(claim.state,ids[1],'qa:event:claim:again',nlItemHeroId()):claim;
+      return {ok:buysOk&&incomplete.code==='COLLECTION_INCOMPLETE'&&!incomplete.ok&&claim.ok&&
+        claim.detail?.classification==='SIMULATED_EVENT_REWARD'&&duplicate.ok&&duplicate.duplicate&&
+        !secondClaim.ok&&secondClaim.code==='COLLECTION_ALREADY_CLAIMED'&&claim.state.version===5&&
+        claim.state.silver===originalSilver+2000&&claim.state.grain===originalGrain+500&&
+        ids.every(id=>claim.state.nlItemsV1.stacks[id]===undefined),
+        collectionId:collection.id,tokenCount:ids.length,classification:claim.detail?.classification||null,
+        duplicate:!!duplicate.duplicate,incompleteCode:incomplete.code||null,
+        repeatCode:secondClaim.code||null,saveVersion:claim.state.version,
+        silverReward:claim.state.silver-originalSilver,grainReward:claim.state.grain-originalGrain};
+    },
     genericFallbackProbe:()=>{
       const bundle=NL_MOBILE_WIKI_GENERIC_FALLBACKS.find(x=>x.effectRule?.classification==='SIMULATED_GENERIC_BUNDLE');
       const material=NL_MOBILE_WIKI_GENERIC_FALLBACKS.find(x=>x.effectRule?.classification==='SIMULATED_GENERIC_RECYCLING');

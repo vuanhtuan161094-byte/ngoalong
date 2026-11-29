@@ -28,7 +28,7 @@
         ['MOBILE_DROP','SOURCE_CURRENCY'].includes(row.acquisitionRule?.kind)&&
         row.category==='material'&&row.effectRule==null;
       const mobileExchange=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='material'&&(row.acquisitionRule?.kind==='MATERIAL_EXCHANGE'||row.acquisitionRule?.kind==='SHOP'&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK')&&(row.effectRule==null||row.effectRule.kind==='CRAFT_REAGENT');
-      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&row.effectRule?.kind==='OPEN_SOURCE_BUNDLE'&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
+      const mobileSourceBundle=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.category==='consumable'&&['OPEN_SOURCE_BUNDLE','SOURCE_EVENT_COLLECTION'].includes(row.effectRule?.kind)&&row.acquisitionRule?.classification==='SIMULATED_FALLBACK';
       requireOk(['VERIFIED','SIMULATED','SOURCE_EXACT'].includes(row.provenance?.classification),'BAD_PROVENANCE');
       if(row.integration==='REFERENCE_ONLY'){
         requireOk(row.effectRule==null,'REFERENCE_EFFECT_FORBIDDEN');
@@ -36,11 +36,28 @@
         requireOk(row.provenance.classification==='SIMULATED'||mobileSourceMaterial||mobileSourceBundle||mobileExchange,'ACTIVE_NOT_PROJECT_ORIGINAL');
         requireOk(row.category==='consumable'||row.category==='material','BAD_PLAYABLE_KIND');
         if(row.category==='consumable')requireOk(row.effectRule&&
-          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','TRAIN_HERO_XP'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
+          ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_EVENT_COLLECTION','TRAIN_HERO_XP'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
         else if(!mobileSourceMaterial&&!mobileExchange)requireOk(row.effectRule?.kind==='CRAFT_REAGENT'||
           row.effectRule?.kind==='REFINEMENT_REAGENT','BAD_MATERIAL_RULE');
       }
       lookup[row.id]=row;
+    }
+    for(const row of pack.items){
+      const rule=row.effectRule;
+      if(row.integration!=='PLAYABLE'||rule?.kind!=='SOURCE_EVENT_COLLECTION')continue;
+      requireOk(row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&row.provenance?.classification==='SOURCE_EXACT'&&
+        rule.rewardClassification==='SIMULATED_EVENT_REWARD'&&rule.acquisitionClassification==='SIMULATED_EVENT_MERCHANT'&&
+        goodId(rule.collectionId)&&goodId(rule.collectionName)&&Array.isArray(rule.members)&&rule.members.length>=2&&
+        rule.members.includes(row.id)&&Array.isArray(rule.outputs)&&rule.outputs.length>0,'INVALID_SOURCE_EVENT_COLLECTION');
+      for(const memberId of rule.members){
+        const member=lookup[memberId],other=member?.effectRule;
+        requireOk(member?.integration==='PLAYABLE'&&member.category==='consumable'&&member.sourceEdition===row.sourceEdition&&
+          other?.kind==='SOURCE_EVENT_COLLECTION'&&other.collectionId===rule.collectionId&&
+          JSON.stringify(other.members)===JSON.stringify(rule.members)&&JSON.stringify(other.outputs)===JSON.stringify(rule.outputs),
+          'INCONSISTENT_SOURCE_EVENT_COLLECTION');
+      }
+      for(const output of rule.outputs)requireOk(safe(output.qty)&&output.qty>0&&goodId(output.name)&&
+        ['silver','grain','gold'].includes(output.wallet),'INVALID_SOURCE_EVENT_REWARD');
     }
     return lookup;
   }
@@ -99,9 +116,14 @@
     function buySourceBundle(state,id,receipt){
       return execute(state,'BUY_SOURCE_BUNDLE',id,null,receipt,(next,m)=>{
         const row=get(id),q=row.acquisitionRule;
-        requireOk(row.effectRule?.kind==='OPEN_SOURCE_BUNDLE'&&q?.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
+        const rule=row.effectRule;
+        requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_EVENT_COLLECTION'].includes(rule?.kind)&&q?.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
-        if(row.effectRule.levelGift){requireOk(row.effectRule.levelGift===1&&!next.nlContentC?.levelGiftClaims?.['1']&&!(m.stacks[id]>0),'LEVEL_GIFT_CHAIN_ONLY');}
+        if(rule.kind==='SOURCE_EVENT_COLLECTION'){
+          requireOk(!next.nlContentC?.sourceEventCollections?.[rule.collectionId],'COLLECTION_ALREADY_CLAIMED');
+          requireOk(!(m.stacks[id]>0),'COLLECTION_TOKEN_ALREADY_OWNED');
+        }
+        if(rule.levelGift){requireOk(rule.levelGift===1&&!next.nlContentC?.levelGiftClaims?.['1']&&!(m.stacks[id]>0),'LEVEL_GIFT_CHAIN_ONLY');}
         requireOk(safe(next.silver)&&next.silver>=q.shopCost.silver,'INSUFFICIENT_RESOURCES');
         next.silver-=q.shopCost.silver;addStack(m,id,1);return {id,quantity:1,silver:q.shopCost.silver};
       });
@@ -224,6 +246,18 @@
         const previous=own(owner,key)?owner[key]:0;requireOk(safe(previous)&&safe(previous+qty),'SOURCE_BUNDLE_OVERFLOW');owner[key]=previous+qty;
       }
     }
+    function claimSourceCollection(next,m,row,receipt,heroId){
+      const rule=row.effectRule;
+      const c=next.nlContentC||(next.nlContentC={});
+      c.sourceEventCollections=c.sourceEventCollections||{};
+      requireOk(!c.sourceEventCollections[rule.collectionId],'COLLECTION_ALREADY_CLAIMED');
+      for(const memberId of rule.members)requireOk(safe(m.stacks[memberId])&&m.stacks[memberId]>=1,'COLLECTION_INCOMPLETE');
+      for(const memberId of rule.members)debitStack(m,memberId,1);
+      grantSourceBundle(next,m,{...rule,minCommander:0,randomOne:false,requiredKey:null,levelGift:null},receipt,heroId);
+      c.sourceEventCollections[rule.collectionId]={claimed:true,classification:'SIMULATED_EVENT_REWARD'};
+      return {used:row.id,action:rule.kind,collectionId:rule.collectionId,collectionName:rule.collectionName,
+        memberCount:rule.members.length,classification:rule.rewardClassification};
+    }
     function use(state,id,receipt,heroId=null){
       return execute(state,'USE_ITEM',id,heroId,receipt,(next,m)=>{
         const row=get(id),rule=row.effectRule;
@@ -245,6 +279,7 @@
             get(item);
           }
         }
+        if(rule.kind==='SOURCE_EVENT_COLLECTION')return claimSourceCollection(next,m,row,receipt,heroId);
         debitStack(m,id,1);
         if(rule.kind==='GRANT_RESOURCE')addResource(next,rule.resource,rule.amount);
         else if(rule.kind==='OPEN_SOURCE_BUNDLE')grantSourceBundle(next,m,rule,receipt,heroId);

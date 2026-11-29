@@ -1,16 +1,17 @@
 # Finalization checkpoint
 
-Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Remote baseline: `9f4ad6294a924240fea9c899ccada618f3cbc41b`.
+Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest product commit: `6bd3774e10a9b13bb2d76efb031b51cba3cb859d`.
 
 ## Completed
 
 - Corrected the P2 test fixture to use Chu Du's source q3 `Hỏa Thần` and fixed the city building anchors and mobile hitbox overlap.
 - Added reproducible WebP runtime derivatives from preserved PNG masters. All 773 embedded hero assets are hash-checked; the standalone offline `index.html` is 84,053,850 bytes.
 - Focused checks passed: data validation, canonical build checks, P2 advanced combat/replay 12/12, and city desktop/mobile 9/9.
+- G04: connected nine Mobile Wiki event tokens across the 8th-anniversary and Cửu Ngũ Chí Tôn collections. The real inventory UI supports merchant purchase, set progress, one-time claiming, and simulated rewards through the Save-v5 receipt ledger.
 
 ## Current batch
 
-P0 and offline bundle-size fixes are ready for commit and push. The local changes have not yet been committed; no exact-SHA CI run exists for them.
+G04 event collections are implemented and locally verified: focused engine/UI tests 2/2, real Chromium item integration 24/24, canonical data/build checks passed. Ready to commit and push; no new CI run has been awaited.
 
 ## Remaining work
 
