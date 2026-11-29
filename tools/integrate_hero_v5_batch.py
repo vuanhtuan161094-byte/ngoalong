@@ -15,6 +15,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from nl_hero_runtime_assets import save_runtime_webp
+
 ROOT = Path(__file__).resolve().parents[1]
 ART_DIR = ROOT / "assets/ngoalong/nl_v1/portraits"
 MANIFEST = ART_DIR / "hero_art_v5.json"
@@ -45,9 +47,9 @@ def asset_record(hero: dict, kind: str, source: Path, output_id: str, prompt: st
     if png_path.exists() or webp_path.exists():
         raise FileExistsError(f"Refusing to overwrite existing art asset: {stem}")
     shutil.copy2(source, png_path)
-    with Image.open(png_path) as image:
-        image.save(webp_path, "WEBP", quality=90, method=6)
+    save_runtime_webp(png_path, webp_path, "v5", kind)
     dimensions = image_size(png_path)
+    runtime_dimensions = image_size(webp_path)
     source_hash = sha256(png_path)
     runtime_hash = sha256(webp_path)
     source_rel = png_path.relative_to(ROOT).as_posix()
@@ -79,7 +81,8 @@ def asset_record(hero: dict, kind: str, source: Path, output_id: str, prompt: st
         "runtimePath": runtime_rel,
         "runtimeSizeBytes": webp_path.stat().st_size,
         "runtimeSha256": runtime_hash,
-        "runtimeDerivative": "Pillow WebP quality=90 method=6; same pixel dimensions",
+        "runtimeDimensions": runtime_dimensions,
+        "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
         "cost": "unknown; provider did not return an estimate",
         "image_created": True,
         "file_exported": True,
@@ -94,7 +97,7 @@ def asset_record(hero: dict, kind: str, source: Path, output_id: str, prompt: st
         "status": "GENERATED_V5_REVIEWABLE",
         "sourceSha256": source_hash,
         "runtimeSha256": runtime_hash,
-        "runtimeSize": dimensions,
+        "runtimeSize": runtime_dimensions,
         "classification": f"RECREATED_V5_{kind.upper()}_CANDIDATE",
         "provenance": provenance,
     }
@@ -110,6 +113,11 @@ def main() -> int:
     prompt_version = batch.get("promptVersion", "NL_CHARACTER_ART_V5_BOLD_SHEER_BATCH_1")
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     prompts = json.loads(PROMPTS.read_text(encoding="utf-8"))
+    manifest["runtimePolicy"] = {
+        "format": "WebP", "quality": 78, "method": 6, "resampling": "Lanczos",
+        "bounds": {"character": [512, 768], "portrait": [320, 320], "splash": [1024, 576]},
+        "sourceMastersPreserved": True,
+    }
     seen = set()
     for hero in batch["heroes"]:
         hero_id = hero["heroId"]

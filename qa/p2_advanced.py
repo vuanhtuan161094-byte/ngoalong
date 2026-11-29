@@ -44,16 +44,17 @@ def main():
   }''')
   check('three defense categories independently change output',route['physical']>route['tactic']>route['magic'])
   page.evaluate('window.__P2_QA__.closeBattle()')
-  # spin fresh scenario with Zhou Yu skill burn and same recorded result replay
-  page.evaluate('''() => {let g=__P2_QA__.getGame();g.roster.push('zhou');g.hero.zhou={level:1,xp:0,troops:320};g.slots=[null,null,null,null,null,null,null,null,'zhou'];__P2_QA__.setGame(g);__P2_QA__.beginBattle(1,'campaign');let b=__P2_QA__.debugBattle();b.p[0].morale=100;}''')
+  # Chu Du's source quality q3 skill is Hỏa Thần; q1 correctly remains Binh Tiển.
+  page.evaluate('''() => {let g=__P2_QA__.getGame();g.roster.push('zhou');g.hero.zhou={level:1,xp:0,troops:320};g.slots=[null,null,null,null,null,null,null,null,'zhou'];g.nlContentC=g.nlContentC||{};g.nlContentC.mobileHeroRanks={...(g.nlContentC.mobileHeroRanks||{}),zhou:3};__P2_QA__.setGame(g);__P2_QA__.beginBattle(1,'campaign');let b=__P2_QA__.debugBattle();b.p.find(u=>u.id==='zhou').morale=100;b.seed=1;}''')
   page.evaluate('window.__P2_QA__.stepBattle()')
   first=page.evaluate('window.__P2_QA__.getBattle()')
-  check('Zhou Yu casts personalized magic row skill', bool(first['events']) and first['events'][0]['skill']=='Hỏa Thiêu Xích Bích' and first['events'][0]['kind']=='magic')
-  check('burn status assigned to target',any(any(s['kind']=='burn' for s in e.get('effects',[])) for e in first['e']))
+  opening=first['events'][0] if first['events'] else {}
+  check('Chu Du uses the source q3 all-enemy Hỏa Thần skill', opening.get('skill')=='Hỏa Thần' and opening.get('mode')=='skill' and opening.get('kind')=='tactic' and len(opening.get('hits',[]))==3)
+  check('Hỏa Thần applies the source two-round burn status',any(s['kind']=='burn' and s['turns']==2 for e in first['e'] for s in e.get('effects',[])))
   page.evaluate('''() => {for(let i=0;i<30;i++){const b=__P2_QA__.getBattle();if(b.finished||b.events.some(e=>e.mode==='dot'))break;__P2_QA__.stepBattle()}}''')
   b=page.evaluate('window.__P2_QA__.getBattle()')
   dots=[i for i,e in enumerate(b['events']) if e['mode']=='dot']
-  check('damage over time produces first-class timeline event',len(dots)>0)
+  check('burn produces a first-class damage-over-time timeline event',bool(dots) and any(h.get('kind')=='burn' for i in dots for h in b['events'][i].get('hits',[])))
   page.evaluate('window.__P2_QA__.skipBattle()')
   visible_window(page,'[data-replay-last]').click()
   check('replay seek control visibly rendered',page.locator('#replay-slider').count()==1)

@@ -22,6 +22,7 @@
 
   ```bash
   python tools/validate_ngoalong_data.py
+  python tools/nl_hero_runtime_assets.py --check
   python tools/build_ngoa_long_mode.py
   python tools/build_ngoa_long_r03.py
   python tools/build_ngoa_long_r04.py

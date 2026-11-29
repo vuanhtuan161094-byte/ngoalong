@@ -37,7 +37,7 @@ style.textContent=`
 }
 `;
 if(sourceCity){
- const placements={palace:[50,18],farm:[12,68],market:[27,39],mine:[88,68],barracks:[50,75],academy:[74,39],tavern:[73,76],lumberyard:[12,40],warehouse:[28,76],wall:[88,40],walls:[88,40]};
+ const placements={palace:[50,18],farm:[12,68],market:[27,39],mine:[88,68],barracks:[50,75],academy:[74,39],tavern:[73,76],lumberyard:[12,32],warehouse:[28,76],wall:[88,32],walls:[88,32]};
  let extra=`
   #app #view .city-visual{container-type:size;background-size:contain!important;background-repeat:no-repeat;background-color:#17282d!important;background-position:center!important;isolation:isolate}
  #app #view .city-visual:before,#app #view .city-visual:after{display:none!important}
@@ -100,7 +100,7 @@ if(sourceCity){
    #app #view .city-visual .building .symbol{height:clamp(25px,calc(min(100cqw,150.6cqh)*.10),80px)!important}
    #app>.topbar .res span:before{content:"";display:inline-block;width:16px;height:16px;vertical-align:middle;margin-right:4px;background-repeat:no-repeat;background-size:contain;background-position:center}
    ${['resourceSilver','resourceGrain','resourcePrestige','resourceMerit','resourceOrder','resourceGold','resourceScore','resourceToken'].map((key,i)=>`#app>.topbar .res:nth-child(${i+1}) span:before{background-image:url("${ui[key]}")}`).join('')}
-   
+
    @media(min-width:1000px){
     #app #view>.grid-2:has(.city-visual){grid-template-columns:minmax(0,1fr)!important;align-items:start}
     #app #view .city-visual{height:clamp(360px,calc(100dvh - 187px),570px)!important;background-size:contain!important}
@@ -108,6 +108,23 @@ if(sourceCity){
    @media(max-width:600px){#app #view .city-visual{height:320px!important}}
   `;
  }
+}else{
+ // The default 1400×788 painting is letterboxed by contain on tall views.
+ // Anchor clickable buildings to the painted rectangle, not the blurred fill.
+ const placements={palace:[50,18],farm:[12,68],market:[27,39],mine:[88,68],barracks:[50,75],academy:[74,39],tavern:[73,76],lumberyard:[12,32],warehouse:[28,76],wall:[88,32],walls:[88,32]};
+ const aspect=1400/788,axis=(pct,horizontal)=>{const d=pct-50,abs=Math.abs(d),factor=horizontal?aspect:1/aspect;
+  return `calc(50% ${d<0?'-':'+'} min(${abs}${horizontal?'cqw':'cqh'},${abs*factor}${horizontal?'cqh':'cqw'}))`;};
+ let extra=`#app #view .city-visual{container-type:size}
+ #app #view .city-visual .building{width:clamp(30px,min(11cqw,14.5cqh),74px)!important;min-width:0!important;padding:0!important}
+ #app #view .city-visual .building .symbol{height:clamp(25px,min(9cqw,10.5cqh),52px)!important}
+ #app #view .city-visual .building b,#app #view .city-visual .building small{display:block!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;line-height:1.05!important;font-size:clamp(7px,2.1cqw,10px)!important}
+ @media(max-width:600px){#app #view .city-visual .building{width:clamp(30px,min(11cqw,14.5cqh),50px)!important;min-width:0!important;padding:0!important}
+ #app #view .city-visual .building .symbol{height:clamp(24px,min(9cqw,10.5cqh),38px)!important}}`;
+ for(const [id,[x,y]] of Object.entries(placements)){
+  const selector='#app #view .city-visual .building[data-focus-building="'+id+'"]';
+  extra+=`${selector}{left:${axis(x,true)}!important;top:${axis(y,false)}!important;right:auto!important;bottom:auto!important}`;
+ }
+ style.textContent+=extra;
 }
 if(env.presentation){
  const p=env.presentation;

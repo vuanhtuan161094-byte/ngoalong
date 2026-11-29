@@ -11,6 +11,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from nl_hero_runtime_assets import save_runtime_webp
+
 ROOT = Path(__file__).resolve().parents[1]
 ART_DIR = ROOT / "assets/ngoalong/nl_v1/portraits"
 MANIFEST = ART_DIR / "hero_art_v6.json"
@@ -31,9 +33,8 @@ def image_size(path: Path) -> list[int]:
         return [image.width, image.height]
 
 
-def webp(png: Path, output: Path) -> None:
-    with Image.open(png) as image:
-        image.save(output, "WEBP", quality=90, method=6)
+def webp(png: Path, output: Path, kind: str) -> None:
+    save_runtime_webp(png, output, "v6", kind)
 
 
 def asset_record(png: Path, webp_path: Path, kind: str, classification: str,
@@ -44,7 +45,7 @@ def asset_record(png: Path, webp_path: Path, kind: str, classification: str,
         "status": "GENERATED_V6_REVIEWABLE" if kind == "character" else "DERIVED_V6_REVIEWABLE",
         "sourceSha256": sha256(png),
         "runtimeSha256": sha256(webp_path),
-        "runtimeSize": image_size(png),
+        "runtimeSize": image_size(webp_path),
         "classification": classification,
         "provenance": {
             **provenance,
@@ -55,7 +56,8 @@ def asset_record(png: Path, webp_path: Path, kind: str, classification: str,
             "runtimePath": webp_path.relative_to(ROOT).as_posix(),
             "runtimeSizeBytes": webp_path.stat().st_size,
             "runtimeSha256": sha256(webp_path),
-            "runtimeDerivative": "Pillow WebP quality=90 method=6",
+            "runtimeDimensions": image_size(webp_path),
+            "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
             "image_created": kind == "character",
             "file_exported": True,
             "asset_qc_pass": qc_passed,
@@ -84,6 +86,11 @@ def main() -> int:
     }
     if manifest.get("schemaVersion") != 1 or not manifest.get("offlineEmbedded"):
         raise ValueError("Invalid V6 hero-art manifest")
+    manifest["runtimePolicy"] = {
+        "format": "WebP", "quality": 78, "method": 6, "resampling": "Lanczos",
+        "bounds": {"character": [384, 576], "portrait": [256, 256]},
+        "sourceMastersPreserved": True,
+    }
 
     seen: set[str] = set()
     records = []
@@ -121,8 +128,8 @@ def main() -> int:
             left = 0
             portrait = image.crop((left, crop_y, left + side, crop_y + side))
             portrait.save(portrait_png, "PNG", optimize=True)
-        webp(character_png, character_webp)
-        webp(portrait_png, portrait_webp)
+        webp(character_png, character_webp, "character")
+        webp(portrait_png, portrait_webp, "portrait")
         prompt_path.write_text(prompt.strip() + "\n", encoding="utf-8")
 
         output_id = str(hero["generationOutputId"])

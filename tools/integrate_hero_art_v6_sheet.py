@@ -10,6 +10,8 @@ from pathlib import Path
 
 from PIL import Image
 
+from nl_hero_runtime_assets import save_runtime_webp
+
 ROOT = Path(__file__).resolve().parents[1]
 ART_DIR = ROOT / "assets/ngoalong/nl_v1/portraits"
 MANIFEST = ART_DIR / "hero_art_v6.json"
@@ -31,9 +33,8 @@ def dimensions(path: Path) -> list[int]:
         return [image.width, image.height]
 
 
-def webp(source: Path, output: Path) -> None:
-    with Image.open(source) as image:
-        image.save(output, "WEBP", quality=90, method=6)
+def webp(source: Path, output: Path, kind: str) -> None:
+    save_runtime_webp(source, output, "v6", kind)
 
 
 def asset_record(png: Path, webp_path: Path, kind: str, classification: str,
@@ -45,7 +46,7 @@ def asset_record(png: Path, webp_path: Path, kind: str, classification: str,
                    else "DERIVED_V6_REVIEWABLE"),
         "sourceSha256": sha256(png),
         "runtimeSha256": sha256(webp_path),
-        "runtimeSize": dimensions(png),
+        "runtimeSize": dimensions(webp_path),
         "classification": classification,
         "provenance": {
             **provenance,
@@ -56,7 +57,8 @@ def asset_record(png: Path, webp_path: Path, kind: str, classification: str,
             "runtimePath": webp_path.relative_to(ROOT).as_posix(),
             "runtimeSizeBytes": webp_path.stat().st_size,
             "runtimeSha256": sha256(webp_path),
-            "runtimeDerivative": "Pillow WebP quality=90 method=6",
+            "runtimeDimensions": dimensions(webp_path),
+            "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
             "image_created": kind == "character",
             "file_exported": True,
             "asset_qc_pass": qc_passed,
@@ -93,6 +95,11 @@ def main() -> int:
     v5 = json.loads(V5_MANIFEST.read_text(encoding="utf-8"))
     if manifest.get("schemaVersion") != 1 or not manifest.get("offlineEmbedded"):
         raise ValueError("Invalid V6 hero-art manifest")
+    manifest["runtimePolicy"] = {
+        "format": "WebP", "quality": 78, "method": 6, "resampling": "Lanczos",
+        "bounds": {"character": [384, 576], "portrait": [256, 256]},
+        "sourceMastersPreserved": True,
+    }
     if not batch.get("generationOutputId") or not batch.get("batchId"):
         raise ValueError("Missing generation output ID or batch ID")
     ids: set[str] = set()
@@ -129,8 +136,8 @@ def main() -> int:
             tile = rgb.crop(tuple(cell_box))
             tile.save(char_png, "PNG", optimize=True)
             tile.crop(tuple(portrait_box)).save(portrait_png, "PNG", optimize=True)
-        webp(char_png, char_webp)
-        webp(portrait_png, portrait_webp)
+        webp(char_png, char_webp, "character")
+        webp(portrait_png, portrait_webp, "portrait")
 
         row_col = [row, col]
         base = {
