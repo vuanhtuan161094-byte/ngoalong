@@ -37385,6 +37385,17 @@ document.addEventListener('click',event=>{
   if(switching)game.troopModes[id]='spear';else delete game.troopModes[id];
   save();render();
 });
+// The original compact P2 roster had a fixed Shu label even when another nation
+// was selected. Keep P2 unit state and rendering intact; localize that heading
+// from the existing Save-v5 nation selection after each roster render.
+function nlBattleMobileNationLabel(name){return name?`${name} quân`:'Quân ta';}
+const nlBaseBattleMobileRoster=renderBattleMobileRoster;
+renderBattleMobileRoster=function(){
+  nlBaseBattleMobileRoster();
+  if(!battle||battle.mode==='cltq')return;
+  const heading=document.querySelector('#battle-mobile-roster .mobile-roster-side h3');
+  if(heading)heading.textContent=heading.textContent.replace(/^[^·]+(?= ·)/,nlBattleMobileNationLabel(NATIONS[game.nation]?.name));
+};
 // === NL-HERO207-V1: stage-gated project-original hero runtime adapter ===
 // Chat08 integration authority. Source fields are SIMULATED, never VNG Mobile 2026 facts.
 // The old 14-hero recruit pool stays unchanged; new heroes are exposed to HEROES/P2_SKILLS only when owned.
@@ -40302,7 +40313,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_CLASSIC_A_QA__=Object.freeze({
 });
 // === end NL-CLASSIC-A-V1 ===
 
-if(window.__P2_ENABLE_QA__&&window.__P2_QA__)Object.assign(window.__P2_QA__,{p2Hit,p2Target,perform:p2Perform,morale:p2Morale,status:p2Status,cleanse:p2Cleanse,statusFactor:p2StatusFactor,roundEnd:p2BuffRound,registerStatusSpec:(id,spec)=>{NL_GAME_DATA.statusEffects.effects[id]=spec;},setEncounterPower:(stage,value)=>{const encounter=NL_GAME_DATA.campaign.encounters.find(row=>row.stage===stage);if(encounter)encounter.enemyPower=value;},encounters:NL_R02_ENCOUNTERS.map(item=>({...item,troops:[...item.troops]})),counters:{...NL_R02_COUNTERS},moraleSealSkill:nlSimaSkill.apply,data:structuredClone(NL_GAME_DATA)});
+if(window.__P2_ENABLE_QA__&&window.__P2_QA__)Object.assign(window.__P2_QA__,{p2Hit,p2Target,perform:p2Perform,morale:p2Morale,status:p2Status,cleanse:p2Cleanse,statusFactor:p2StatusFactor,roundEnd:p2BuffRound,registerStatusSpec:(id,spec)=>{NL_GAME_DATA.statusEffects.effects[id]=spec;},setEncounterPower:(stage,value)=>{const encounter=NL_GAME_DATA.campaign.encounters.find(row=>row.stage===stage);if(encounter)encounter.enemyPower=value;},encounters:NL_R02_ENCOUNTERS.map(item=>({...item,troops:[...item.troops]})),counters:{...NL_R02_COUNTERS},moraleSealSkill:nlSimaSkill.apply,data:structuredClone(NL_GAME_DATA),mobileRosterNationLabel:nlBattleMobileNationLabel});
 if(window.__P2_ENABLE_QA__&&window.__P3_QA__)Object.assign(window.__P3_QA__,{target:p2Target,counter:p3CounterFactor,unit:p2Unit});
 // === end NL-REBUILD-01 ===
 
