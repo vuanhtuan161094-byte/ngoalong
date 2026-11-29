@@ -8,10 +8,11 @@ Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest product commit:
 - Added reproducible WebP runtime derivatives from preserved PNG masters. All 773 embedded hero assets are hash-checked; the standalone offline `index.html` is 84,053,850 bytes.
 - Focused checks passed: data validation, canonical build checks, P2 advanced combat/replay 12/12, and city desktop/mobile 9/9.
 - G04: connected nine Mobile Wiki event tokens across the 8th-anniversary and Cửu Ngũ Chí Tôn collections. The real inventory UI supports merchant purchase, set progress, one-time claiming, and simulated rewards through the Save-v5 receipt ledger.
+- G05 city rendering: raised the WLY2 city-map sizing rule above the shared hero stylesheet so the 2000×1328 map remains contained and its building anchors stay aligned.
 
 ## Current batch
 
-G04 event collections are committed as `ddfcd96d48c23307278c7f1618cd303b6f3984f3` and locally verified: focused engine/UI tests 2/2, real Chromium item integration 24/24, canonical data/build checks passed. Remote is still at parent `6bd3774e10a9b13bb2d76efb031b51cba3cb859d`; push is next. No new CI run has been awaited.
+G04 event collections are pushed through `b5816a822c316a6fd26e247c0ce36b94462e1922`. G05 city sizing fix is locally verified: canonical data/build checks passed, city browser gate 9/9, and the downloaded WLY2 build reproduced `cover, cover` then passed the source-map containment check with the new higher-specificity selector. The city fix is ready to commit and push; no full regression is being awaited.
 
 ## Remaining work
 

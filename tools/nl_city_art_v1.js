@@ -39,7 +39,7 @@ style.textContent=`
 if(sourceCity){
  const placements={palace:[50,18],farm:[12,68],market:[27,39],mine:[88,68],barracks:[50,75],academy:[74,39],tavern:[73,76],lumberyard:[12,32],warehouse:[28,76],wall:[88,32],walls:[88,32]};
  let extra=`
-  #app #view .city-visual{container-type:size;background-size:contain!important;background-repeat:no-repeat;background-color:#17282d!important;background-position:center!important;isolation:isolate}
+  #app #view .nl-city-map-root .city-visual{container-type:size;background-size:contain!important;background-repeat:no-repeat;background-color:#17282d!important;background-position:center!important;isolation:isolate}
  #app #view .city-visual:before,#app #view .city-visual:after{display:none!important}
  #view .city-visual .building{
   position:absolute!important;transform:translate(-50%,-50%)!important;
@@ -103,7 +103,7 @@ if(sourceCity){
 
    @media(min-width:1000px){
     #app #view>.grid-2:has(.city-visual){grid-template-columns:minmax(0,1fr)!important;align-items:start}
-    #app #view .city-visual{height:clamp(360px,calc(100dvh - 187px),570px)!important;background-size:contain!important}
+    #app #view .nl-city-map-root .city-visual{height:clamp(360px,calc(100dvh - 187px),570px)!important;background-size:contain!important}
    }
    @media(max-width:600px){#app #view .city-visual{height:320px!important}}
   `;
