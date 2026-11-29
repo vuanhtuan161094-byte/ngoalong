@@ -7,7 +7,6 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
-HTML=(ROOT/"index.html").read_text(encoding="utf-8")
 SAVE_KEY="muu_dinh_tam_quoc_v1"
 STUB="""<script>window.__P2_ENABLE_QA__=true;
 const __store=__NL_STORE__;Object.defineProperty(window,'localStorage',{configurable:true,value:{
@@ -20,7 +19,7 @@ def check(name,value):
     ok=bool(value);checks.append({"name":name,"pass":ok})
     print(("PASS " if ok else "FAIL ")+name,flush=True)
 
-def open_page(browser,stored=None,width=1280):
+def open_page(browser,stored=None,width=1280,base_url=None):
     page=browser.new_page(viewport={"width":width,"height":720 if width>600 else 844})
     page.on("pageerror",lambda e:errors.append(str(e)))
     data={} if stored is None else {SAVE_KEY:stored}
@@ -28,7 +27,8 @@ def open_page(browser,stored=None,width=1280):
     # protocol. Install the same isolated storage stub before native navigation.
     init=STUB.replace("__NL_STORE__",json.dumps(data,ensure_ascii=False))
     page.add_init_script(init.removeprefix("<script>").removesuffix("</script>"))
-    page.goto((ROOT/"index.html").as_uri(),wait_until="domcontentloaded",timeout=180000)
+    target=(f"{base_url.rstrip('/')}/index.html" if base_url else (ROOT/"index.html").as_uri())
+    page.goto(target,wait_until="domcontentloaded",timeout=180000)
     return page
 
 def main():

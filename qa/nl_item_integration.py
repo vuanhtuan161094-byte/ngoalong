@@ -219,8 +219,13 @@ def main() -> None:
               mobile.locator('[data-nli-items-results="0"]').count() == 1 and
               mobile.locator('[data-nli-item-action]').count() == 0)
         mobile.evaluate("""() => {
-          const game=window.__P2_QA__.getGame();game.silver=Math.max(game.silver||0,10000);
+          const q=window.__P2_QA__,game=q.getGame();
+          // getGame() deliberately returns a defensive clone. Commit this QA
+          // seed through the supported setter so the event merchant receives
+          // the same known starting wallet/level on every CI workflow.
+          game.silver=Math.max(game.silver||0,10000);
           game.nlContentC=game.nlContentC||{};game.nlContentC.mobileCommanderLevel=10;
+          q.setGame(game);
         }""")
         visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
         event_price_labels = []
@@ -257,12 +262,23 @@ def main() -> None:
             mobile, '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
             '[data-nli-item-id="mobile-vng-item-743"]')
         reward_price = reward_purchase.inner_text() if reward_purchase.count() == 1 else ""
+        reward_purchase_enabled = reward_purchase.count() == 1 and reward_purchase.is_enabled()
         silver_before_reward_box = state(mobile)["silver"]
-        if reward_purchase.count() == 1:
+        if reward_purchase_enabled:
             reward_purchase.click()
         reward_box_bought = state(mobile)
+        reward_box_purchase_state = {
+            "price": reward_price,
+            "enabledBeforePurchase": reward_purchase_enabled,
+            "commanderLevel": reward_box_bought.get("nlContentC", {}).get("mobileCommanderLevel"),
+            "silverBefore": silver_before_reward_box,
+            "silverAfter": reward_box_bought["silver"],
+            "owned": reward_box_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-743", 0),
+        }
+        print("NL_ITEM_EVENT_BOX_PURCHASE " + json.dumps(reward_box_purchase_state, ensure_ascii=False), flush=True)
         check("event reward box is purchasable at its disclosed simulated price",
-              reward_price == "Mua · 10000 Bạc" and reward_box_bought["silver"] <= silver_before_reward_box - 10000 and
+              reward_purchase_enabled and reward_price == "Mua · 10000 Bạc" and
+              reward_box_bought["silver"] <= silver_before_reward_box - 10000 and
               reward_box_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-743") == 1)
         visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
         visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("743")

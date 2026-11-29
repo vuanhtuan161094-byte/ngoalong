@@ -1353,7 +1353,7 @@ function mobileSourceApplications(skill,effects){
   else if(id==='2'&&/(?:don vi\d*|tuong|ke)\s+dich.{0,90}linh nhieu nhat/.test(fold))scope='highest-enemy';
   else if(id==='12'&&/linh nhieu nhat phe ta/.test(fold))scope='highest-ally';
   else if(id==='33'&&/ban than.{0,80}dong doi linh nhieu nhat(?: phe ta)?/.test(fold))scope='self-and-highest-ally';
-  else if(['37','58'].includes(id)&&/(?:don vi|dong doi|tuong) linh it nhat phe ta/.test(fold))scope='lowest-ally';
+  else if(['37','58'].includes(id)&&/(?:don vi|dong doi|tuong) linh it nhat(?: phe ta)?/.test(fold))scope='lowest-ally';
   else if(['12','37'].includes(id)&&/(?:don vi|dong doi|tuong) linh nhieu nhat phe ta/.test(fold))scope='highest-ally';
   else if(id==='123'&&/tuong linh it nhat phe ta/.test(context))scope='lowest-ally';
   else if(id==='152'&&/(?:tuong linh it nhat phe ta|dong doi linh it nhat phe ta)/.test(context))scope='lowest-ally';

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from playwright.sync_api import sync_playwright
 
-from nl_native_pve_a1_browser import HTML, STUB, errors, open_page
+from nl_native_pve_a1_browser import STUB, errors
 
 AUDIO_KEY = "muu_dinh_tam_quoc_audio_v1"
 

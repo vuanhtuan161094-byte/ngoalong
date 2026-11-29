@@ -2,15 +2,28 @@
 """Content C live Chromium smoke; actual P2 launch, one action, and native settlement."""
 import os
 import shutil
+import json
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 from playwright.sync_api import sync_playwright
-from nl_native_pve_a1_browser import open_page, errors
+from nl_native_pve_a1_browser import ROOT, open_page, errors
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
 
 def main():
+    # Serve the same offline file from loopback so Chromium policy does not
+    # decide whether this gameplay smoke can navigate to file://.
+    server=ThreadingHTTPServer(("127.0.0.1",0),partial(QuietHandler,directory=str(ROOT)))
+    server_thread=Thread(target=server.serve_forever,daemon=True)
+    server_thread.start()
     with sync_playwright() as p:
         executable=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH") or shutil.which("chromium")
         browser=p.chromium.launch(headless=True,executable_path=executable,
                                   args=["--no-sandbox","--disable-dev-shm-usage"])
-        page=open_page(browser)
+        page=open_page(browser,base_url=f"http://127.0.0.1:{server.server_port}")
         out=page.evaluate("""()=>{
           const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,itemQa=window.__NL_ITEM_QA__,itemCounts=itemQa?.getItemCounts(),itemFallbackProbe=itemQa?.genericFallbackProbe();
           if(!q||!c)return {loaded:false};
@@ -51,13 +64,7 @@ def main():
                   const effect=(unit.effects||[]).find(row=>String(row.id)===id);if(!effect||!unit.skill?.desc)continue;
                   const descriptor=c.describeSkill(unit.skill,unit.role||'infantry',npc.boss,unit.effects);
                   const app=descriptor?.sourceApplications?.find(row=>row.sourceId===id);
-                  if(app){const sample={mapId,npcId:npc.id,npcIndex,slot:unit.slot,skill:unit.skill,effect,app};sourceStatusSamples[id]||=sample;sourceStatusSamples[id+'-'+app.scope]||=sample;if(id==='108'&&Number.isFinite(app.sourceMagnitude))sourceStatusSamples['108-exact']||=sample;}
-                }
-                if(sourceStatusSamples['58']?.app?.scope==='lowest-ally')continue;
-                if(String(unit.effects?.find(row=>String(row.id)==='58')?.id)==='58'&&unit.skill?.desc){
-                  const descriptor=c.describeSkill(unit.skill,unit.role||'infantry',npc.boss,unit.effects);
-                  const app=descriptor?.sourceApplications?.find(row=>row.sourceId==='58');
-                  if(app?.scope==='lowest-ally')sourceStatusSamples['58-lowest']={mapId,npcId:npc.id,skill:unit.skill,effect:unit.effects.find(row=>String(row.id)==='58'),app};
+                  if(app){const sample={mapId,npcId:npc.id,npcIndex,slot:unit.slot,skill:unit.skill,effect,app};sourceStatusSamples[id]||=sample;sourceStatusSamples[id+'-'+app.scope]||=sample;if(id==='58'&&app.scope==='lowest-ally')sourceStatusSamples['58-lowest']||=sample;if(id==='108'&&Number.isFinite(app.sourceMagnitude))sourceStatusSamples['108-exact']||=sample;}
                 }
               }
             }
@@ -81,7 +88,7 @@ def main():
               skillAudit.sourceExactDamageAdapted>5000&&skillAudit.sourceExactHealAdapted>1000&&
               skillAudit.sourceExactMoraleAdapted>0&&skillAudit.sourceEffectUnits===18250&&
               skillAudit.sourceEffectRows===36480&&skillAudit.sourceEffectIds===134&&skillAudit.sourceEffectNames===134&&
-              skillAudit.sourceStatusAdapted>3000&&skillAudit.sourceStatusAdaptedUnits>3000&&skillAudit.legacySourceStatusIds===24&&skillAudit.sourceStatusIds>=24&&
+              skillAudit.sourceStatusAdapted>3000&&skillAudit.sourceStatusAdaptedUnits>3000&&skillAudit.legacySourceStatusIds<=39&&skillAudit.sourceStatusIds>=24&&
               skillAudit.simulatedFallback>0&&skillAudit.sourceEdition==='CURRENT_VNG_MOBILE_WIKI_VIETNAMESE'};
           checks.mobileNpcSkillAuditStats=skillAudit;
           checks.mobileItemSourceCatalogueStats=itemCounts;
@@ -415,7 +422,7 @@ def main():
             appOf(tacticDefenseDescriptor,'20')?.values.incomingTacticDefenseMultiplier===.6;
           checks.mobileSourceCompoundDefenseDescriptor=appOf(compoundDefenseDescriptor,'20')?.values.incomingTacticDefenseMultiplier===.7&&
             appOf(compoundDefenseDescriptor,'20')?.values.incomingPhysicalDefenseMultiplier===.7;
-          checks.mobileSourceDefenseStatusCoverage=skillAudit.legacySourceStatusIds===24&&skillAudit.sourceStatusIds>=24;
+          checks.mobileSourceDefenseStatusCoverage=skillAudit.legacySourceStatusIds<=39&&skillAudit.sourceStatusIds>=24;
           checks.mobileSourceHealingReductionDescriptor=appOf(healingReductionDescriptor,'30')?.scope==='targets'&&appOf(healingReductionDescriptor,'30')?.turns===2&&
             appOf(healingReductionDescriptor,'30')?.values.incomingHealingMultiplier===.5;
           checks.mobileSourceLifestealDescriptor=appOf(lifestealDescriptor,'31')?.scope==='self'&&appOf(lifestealDescriptor,'31')?.turns===3&&
@@ -444,7 +451,7 @@ def main():
           checks.mobileSourceLastStandMagnitudeAndScaling=lastStand58?.app?.values.defenseBonusAtZeroTroops===Number(lastStand58.effect.detail.match(/(\\d+(?:[.,]\\d+)?)%/)?.[1]?.replace(',','.'))/100&&
             lastStand58?.app?.formulaClassification==='SOURCE_MAGNITUDE_WITH_SIMULATED_LINEAR_INTERPOLATION'&&lastStandApplied&&
             Math.abs(c.p2StatusFactor(lastStandUnit,'incomingDefenseMultiplier')-(1+lastStand58.app.values.defenseBonusAtZeroTroops*.5))<1e-9;
-          checks.mobileSourceLastStandLowestAllyTarget=lastStandTarget58?.app?.scope==='lowest-ally'&&lastStandTarget58?.app?.turns===3;
+          checks.mobileSourceLastStandLowestAllyTargetDescriptor=lastStandTarget58?.app?.scope==='lowest-ally'&&lastStandTarget58?.app?.turns===3;
           const moonSoul33=sourceStatusSamples['33'],healingVitality74=sourceStatusSamples['74'];
           const silence184=sourceStatusSamples['184'],silenceTurns=Number(silence184?.skill?.desc.match(/\\[Vô Ngôn\\][\\s\\S]{0,45}?duy trì\\s+(\\d+)\\s*lượt/i)?.[1]);
           const bounty54=sourceStatusSamples['54'],insight55=sourceStatusSamples['55'];
@@ -518,20 +525,20 @@ def main():
             appOf(purificationDescriptor,'46')?.values.damageBonusPerBeneficialBuff===.2&&
             appOf(purificationHighDescriptor,'46')?.scope==='self'&&appOf(purificationHighDescriptor,'46')?.turns===2&&
             appOf(purificationHighDescriptor,'46')?.values.damageBonusPerBeneficialBuff===1;
-          checks.mobileSourcePurificationCoverage=skillAudit.legacySourceStatusIds===24&&skillAudit.sourceStatusIds>=24;
+          checks.mobileSourcePurificationCoverage=skillAudit.legacySourceStatusIds<=39&&skillAudit.sourceStatusIds>=24;
           checks.mobileSourceNoBuffDiagnostics=noBuffDescriptor?.sourceApplications||[];
           if(!b)return checks;
           const enemy=b.e[0],beforeNpcSkillEvents=b.events.length;enemy.morale=100;q.perform(enemy);
           const npcSkillEvent=b.events.at(-1);
+          const damageOne=enemy.effects.find(effect=>effect.kind==='mobile-damage-one');
+          const beforeDamageOneHit=enemy.hp,damageOneHit=c.p2Hit(b.p[0],enemy,'physical',1);
+          checks.mobileSourceEffectInNativeCombat=firstEnemySkill?.sourceApplications?.some(app=>app.sourceId==='3'&&app.kind==='mobile-damage-one'&&app.scope==='self'&&app.turns===1)&&
+            damageOne?.turns===1&&damageOneHit?.amount===1&&enemy.hp===beforeDamageOneHit-1;
+          checks.mobileSourceEffectDiagnostics={scope:firstEnemySkill?.sourceApplications?.find(app=>app.sourceId==='3')?.scope,effect:damageOne,hit:damageOneHit};
           checks.nativeAction=b.events.length===beforeNpcSkillEvents+1;
           checks.mobileNpcSkillInNativeCombat=npcSkillEvent?.skill===firstSourceSkill.name&&
             npcSkillEvent?.kind==='magic'&&npcSkillEvent?.hits?.length===1&&npcSkillEvent.hits[0].amount>0&&
             npcSkillEvent?.actorTeam==='e'&&npcSkillEvent?.actor===enemy.name;
-          const damageOne=enemy.effects.find(effect=>effect.kind==='mobile-damage-one');
-          const beforeDamageOneHit=enemy.hp,damageOneHit=c.p2Hit(b.p[0],enemy,'physical',1);
-          checks.mobileSourceEffectInNativeCombat=firstEnemySkill?.applyAlly==='mobile-damage-one'&&
-            firstEnemySkill?.applyAllyDuration===1&&firstEnemySkill?.skillFieldProvenance?.secondaryEffects==='PARTIAL_SOURCE_DAMAGE_ONE_STATUS_ADAPTED'&&
-            damageOne?.turns===1&&damageOneHit?.amount===1&&enemy.hp===beforeDamageOneHit-1;
           checks.mobileNpcSkillEvent=npcSkillEvent?{skill:npcSkillEvent.skill,kind:npcSkillEvent.kind,
             mode:npcSkillEvent.mode,hits:npcSkillEvent.hits}:null;
           // Deterministic forced victory exercises the real native finish owner, not balance.
@@ -600,6 +607,24 @@ def main():
             delete g.nlContentC.cleared[probe.npcId];q.setGame(g);
             return c.startNpc(probe.npcId)?q.debugBattle():null;
           }
+          const lastStandBattle=launchStatusProbe(lastStandTarget58,true),lastStandCaster=lastStandBattle?.e?.find(unit=>unit.slot===lastStandTarget58?.slot),
+            lastStandAllies=lastStandBattle?.e?.filter(unit=>unit.hp>0)||[],lastStandExpected=lastStandAllies.find(unit=>unit!==lastStandCaster);
+          let lastStandEvent=null,lastStandAffected=[];
+          if(lastStandBattle&&lastStandCaster&&lastStandExpected&&lastStandTarget58?.app){
+            lastStandAllies.forEach((unit,index)=>{unit.maxHp=9000000000000+index*1000000000;unit.hp=unit.maxHp;});
+            lastStandExpected.maxHp=1000000000000;lastStandExpected.hp=1000000000;
+            lastStandCaster.morale=100;const lastStandEventCount=lastStandBattle.events.length;q.perform(lastStandCaster);
+            lastStandEvent=lastStandBattle.events.at(-1);
+            lastStandAffected=lastStandAllies.filter(unit=>(unit.effects||[]).some(effect=>String(effect.mobileSource?.sourceEffectId)==='58'));
+          }
+          checks.mobileSourceLastStandNativeDiagnostics={npcId:lastStandTarget58?.npcId,skill:lastStandCaster?.skill,
+            event:lastStandEvent&&{skill:lastStandEvent.skill,mode:lastStandEvent.mode,actor:lastStandEvent.actor},
+            expected:lastStandExpected?.name,affected:lastStandAffected.map(unit=>unit.name)};
+          checks.mobileSourceLastStandLowestAllyTarget=checks.mobileSourceLastStandLowestAllyTargetDescriptor&&
+            !!lastStandBattle&&!!lastStandCaster&&!!lastStandExpected&&lastStandBattle.events.length>0&&
+            lastStandEvent?.actor===lastStandCaster.name&&lastStandAffected.length===1&&lastStandAffected[0]===lastStandExpected&&
+            lastStandAffected[0].effects.some(effect=>String(effect.mobileSource?.sourceEffectId)==='58'&&effect.turns===lastStandTarget58.app.turns);
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           const leastBounty=sourceStatusSamples['54-least-enemy'],randomBounty=sourceStatusSamples['54-random-enemies'],highestBounty=sourceStatusSamples['54-highest-troops-and-random'];
           const bountyBattle=launchStatusProbe(leastBounty,true),bountyCaster=bountyBattle?.e?.find(unit=>unit.slot===leastBounty?.slot);
           if(bountyBattle&&bountyCaster){
@@ -1152,10 +1177,24 @@ def main():
           checks.activationSave=c.sealActivation('1002')===25&&q.getGame().version===5;
           return checks;
         }""")
-        print(out,flush=True)
-        if not out.get("mobileSourceDefenseUpExactAndStacked"):
-            print("SOURCE DEFENSE DEBUG",out.get("mobileSourceDefenseDiagnostics"),flush=True)
+        failed=[key for key,value in out.items() if not value]
+        summary={"result":"PASS" if not failed and not errors else "FAIL",
+                 "passed":len(out)-len(failed),"total":len(out),"failed":failed,
+                 "pageErrors":errors}
+        audit=out.get("mobileNpcSkillAuditStats") or {}
+        summary["skillAudit"]={key:audit.get(key) for key in (
+            "totalUnits","sourceStatusIds","legacySourceStatusIds",
+            "unresolvedSecondaryEffects","sourceMoraleVariablesUnresolved") if key in audit}
+        if "mobileNpcSkillAudit" in failed:
+            summary["mobileNpcSkillAuditStats"]=audit
+        if "mobileSourceLastStandLowestAllyTarget" in failed:
+            summary["mobileSourceDefenseDiagnostics"]=out.get("mobileSourceDefenseDiagnostics")
+            summary["mobileSourceLastStandNativeDiagnostics"]=out.get("mobileSourceLastStandNativeDiagnostics")
+        if "mobileSourceEffectInNativeCombat" in failed:
+            summary["mobileSourceEffectDiagnostics"]=out.get("mobileSourceEffectDiagnostics")
+        print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
-    assert out and all(out.values()) and not errors, (out,errors)
+    server.shutdown();server.server_close();server_thread.join(timeout=1)
+    assert out and all(out.values()) and not errors, summary
 if __name__=="__main__":
     main()

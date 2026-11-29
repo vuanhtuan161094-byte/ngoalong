@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-from nl_native_pve_a1_browser import HTML, STUB
+from nl_native_pve_a1_browser import STUB
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "qa"
