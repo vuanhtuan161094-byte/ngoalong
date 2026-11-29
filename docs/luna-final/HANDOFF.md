@@ -8,9 +8,9 @@ The required authority docs and `.agents/skills/ngoalong-luna-final/SKILL.md` we
 
 ## Branch and current workspace
 
-- Current worktree follows pushed parent `d17efb90524dd094a1758923a8b650d875fa1956` on `feature/ngoalong-v1-complete`; no merge or main-branch push has occurred. Parent WLY2 build run `46309516229` and UI review run `46309534022` passed; full regression run `46309516307` was in progress at checkpoint.
+- Current worktree follows pushed parent `f75648319c6c7028b7f11b9520ee677e20c114d5` on `feature/ngoalong-v1-complete`; no merge or main-branch push has occurred. Parent WLY2 build run `46312390831` and UI review run `46312408856` passed; full regression run `46312390849` was still in progress at the last check.
 - The exact-SHA full regression and One Link UI review for `2593367` both passed. The full regression failure at parent `f822148` was a missing production helper in the test fixture; that fixture now includes `mobileApplySourceLureMorale` and asserts both normal-action and counter morale events.
-- The preceding gameplay batch adds source effect 121 Di Kế to the sole native P2 path; its per-row 54/160/240 interpretation and 99-layer cap are explicitly SIMULATED. This uncommitted G04 batch additionally connects eight exact-name/category `Sách Vạn Năng` campaign drops to the existing Save-v5 `bookExp` wallet through the shared inventory receipts. Quantity one is SIMULATED; four generic `Nguyên liệu` drops remain unresolved and ungranted. The current canonical HTML is 84,163,915 bytes, SHA-256 `2b603dc7ca73cbcb465a30b7d49cdf3c20636667293e91fe72d39bc344866384`.
+- The preceding gameplay batch adds source effect 121 Di Kế to the sole native P2 path; its per-row 54/160/240 interpretation and 99-layer cap are explicitly SIMULATED. Pushed G04 work connects eight `Sách Vạn Năng` drops to the Save-v5 `bookExp` wallet. The current batch adds eight source-described stone-choice chests with 32 exact material identities. Quantity one and merchant cost are SIMULATED; four generic `Nguyên liệu` drops remain unresolved. The live item UI gate is 34/34, Content C is 240/240, and source Node tests are 9/9 for this candidate. The canonical HTML is 84,167,610 bytes, SHA-256 `d6bb47ad936a969f5c712c9392ba4673b4f4bf23ab9df3618b3481ea0bc0cc12`.
 
 ## Latest completed batch
 
@@ -26,27 +26,27 @@ G04 extension: item 458 grants its Wiki quantities of Trân Châu ×20, Ngọc B
 
 G01 effects 85/124/127: Sợ Hãi uses the source 4.5% PvP chance and clears on damage; Hỏa Thần grants the source-listed 25 morale on a positive hit against Thiêu Đốt/Thiên Hỏa targets, with the unpublished extra damage multiplier left unresolved; Bạo Thương sets the critical-damage target to the source-published 200% for three turns. P2's 1.42 base critical multiplier is a local simulated baseline and is explicitly carried in the combat receipt.
 
-Canonical one-file build is 84,163,915 bytes, SHA-256 `2b603dc7ca73cbcb465a30b7d49cdf3c20636667293e91fe72d39bc344866384`. `qa/finalization-evidence/screenshots/results.json`, 30 desktop/mobile screen captures, the P2 combat MP4 and its receipt bind to this hash. Video SHA-256: `1e4fb0bbbf7d720efa937bbad6e1bc16f134b9360bf94726aa93415b088b1856`.
+Canonical one-file build is 84,167,610 bytes, SHA-256 `d6bb47ad936a969f5c712c9392ba4673b4f4bf23ab9df3618b3481ea0bc0cc12`. `qa/finalization-evidence/screenshots/results.json`, 30 desktop/mobile screen captures, the P2 combat MP4 and its receipt bind to this hash. Video SHA-256: `fd9cef650bf59f233bc766d1d0eb057dbfdd20ae3478bcde305160b5e8bde3b0`.
 
 ## Focused evidence on this build
 
 - Data validation and hero manifest check passed.
 - All canonical build `--check` gates passed.
-- Content C Chromium browser: 239/239, zero page errors; includes source ID121 54/160/240 adapters, a native two-stack death trigger, source ID127 critical-damage behavior and campaign book-wallet settlement. The new Mobile inventory source Node tests pass 9/9.
-- Item integration browser: 31/31; focused item Node suites: 34/34.
+- Content C Chromium browser: 240/240, zero page errors; includes source ID121 54/160/240 adapters, a native two-stack death trigger, source ID127 critical-damage behavior, campaign book-wallet settlement and all 32 stone-material choice paths. The live Mobile item UI gate passes 34/34 and the new Mobile inventory source Node tests pass 9/9.
+- Mobile item UI Chromium: 34/34; Mobile inventory source Node tests: 9/9; earlier focused item Node suites: 34/34.
 - Classic A2 Chromium browser passed, including recruit/Save-v5 paths.
 - R04 Chromium runtime pilot: 20/20 desktop/mobile, zero browser errors.
 - Final Kit audit/build/selftests and visual selftest ran. The static source audit still reports `gameplayReady: 0`; it is not a runtime-completion claim.
 - 30/30 current-candidate runtime screen captures passed at 1280×720 and 390×844 with zero browser errors and live recruit/formations Save-v5 interactions.
 - Video contains 52 frames from four actual native P2 events, including Quan Vũ's skill hit; zero browser errors.
 
-Parent d17efb9 exact-SHA WLY2 build ([run 46309516229](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46309516229)) and One Link UI review ([run 46309534022](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46309534022)) passed; full regression ([run 46309516307](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46309516307)) was still running at checkpoint. This G04 candidate follows d17efb9 and needs exact-SHA CI.
+Parent f756483 exact-SHA WLY2 build ([run 46312390831](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46312390831)) and One Link review ([run 46312408856](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46312390856)) passed; full regression ([run 46312390849](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46312390849)) status was still in progress at the last check. The current stone-choice candidate needs exact-SHA CI.
 
 ## Open product gaps
 
 - Product is **NOT COMPLETE**. Continue G01–G09 and verify live state changes, Save/load, battle and replay.
 - Current NPC skill audit: 25,195 units; 8,087 morale variables simulated, zero unresolved morale variables; 94 source-status IDs, 39 legacy IDs; 1,062 unresolved secondary-effect records.
-- G04 still has 585 fallback rows (355 typed, 230 untyped), 22 unresolved equipment shop costs, 37 non-forward/same-slot gear relations, four generic `Nguyên liệu` drops, and unresolved item-acquisition/development-material routes.
+- G04 still has 585 fallback rows (362 typed, 223 untyped), 22 unresolved equipment shop costs, 37 non-forward/same-slot gear relations, four generic `Nguyên liệu` drops, and unresolved item-acquisition/development-material routes.
 - Six exact-ID hero portrait/full-body assets are missing: Mã Hưu, Vương Nguyên Cơ, Phục Thọ, Tào Tiết, Trương Tinh Thái, Bộ Luyện Sư. Preserve ART HOLD.
 - Source parity, economy balance and owner/device acceptance remain open. Static source-reference audit reports `gameplayReady: 0`.
 

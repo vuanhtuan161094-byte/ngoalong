@@ -349,6 +349,17 @@ function nlTypedWikiFallback(row,source,tier){
   ]};
  }
  const rawDesc=String(row.desc||'');
+ const mineralChoice=rawDesc.match(/^Quà Đá thần bí,\s*dùng được chọn 1 loại đá:\s*(.+?)\.?$/iu);
+ if(group==='Rương'&&mineralChoice){
+  const choices=mineralChoice[1].split(/,\s*/u).map(label=>label.trim()).filter(Boolean);
+  const outputs=choices.map(label=>{
+   const matches=all.filter(x=>fold(x.name)===fold(label)&&x.typeName==='Vật Liệu');
+   return matches.length===1?{name:matches[0].name,qty:1,wallet:'stack',itemId:'mobile-vng-item-'+matches[0].id}:null;
+  });
+  if(choices.length===4&&outputs.every(Boolean))return {route:'source-choice-material',sourceChoiceKind:'MATERIAL_SELECTION',
+   optionBasis:'SOURCE_EXACT_MATERIAL_NAMES',quantityClassification:'SIMULATED_DEFAULT_ONE',
+   classification:'SIMULATED_SOURCE_CHOICE_MATERIAL',outputs};
+ }
  const exactCampaignXp=group==='Rương'&&rawDesc.match(/^Mở nhận ngay\s+([\d.,]+)\s+Kinh Nghiệm Chinh Chiến\.?$/iu);
  if(exactCampaignXp){
   const qty=Number(exactCampaignXp[1].replace(/[.,]/g,''));
@@ -486,6 +497,13 @@ function nlExposeMobileWikiCatalogue(source){
    fieldProvenance:{name:'SOURCE_EXACT',sourceDescription:'SOURCE_EXACT',sourceCategory:'SOURCE_EXACT',effectRule:'SIMULATED_GENERIC_FALLBACK',acquisitionRule:'SIMULATED_GENERIC_FALLBACK'},
    acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',minCommander:0,shopCost:{silver:price}}};
   const typed=nlTypedWikiFallback(row,source,tier);
+  if(typed?.route==='source-choice-material')return {...common,category:'consumable',sourceTypedRoute:typed.route,
+   acquisitionRule:{...common.acquisitionRule,minCommander:Math.max(10,Number(row.level)||10)},
+   sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+    reason:'Wiki nêu chính xác bốn loại đá có thể chọn; lượng nhận một viên và giá mua là SIMULATED.'},
+   fieldProvenance:{...common.fieldProvenance,effectRule:'SOURCE_EXACT_MATERIAL_CHOICES_WITH_SIMULATED_QUANTITY',acquisitionRule:'SIMULATED_MOBILE_MERCHANT'},
+   effectRule:{kind:'SOURCE_CHOICE_EXCHANGE',sourceChoiceKind:typed.sourceChoiceKind,optionBasis:typed.optionBasis,
+    outputs:typed.outputs,classification:typed.classification}};
   if(typed?.eventCollection){
    const event=typed.eventCollection;
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
@@ -558,7 +576,7 @@ function nlExposeMobileWikiCatalogue(source){
   if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
  }
  if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
- if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
  return {added,genericFallbacks};
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);
@@ -925,6 +943,8 @@ if(window.__P2_ENABLE_QA__){
       sourceGenericFallbacks:NL_MOBILE_WIKI_GENERIC_FALLBACKS.length,
       sourceTypedFallbacks:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute).length,
       sourceUntypedFallbacks:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>!x.sourceTypedRoute).length,
+      sourceChoiceMaterialCrates:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute==='source-choice-material').length,
+      sourceChoiceMaterialOptions:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute==='source-choice-material').reduce((n,x)=>n+(x.effectRule?.outputs?.length||0),0),
       sourceSpecificActive:NL_ITEM_CATALOGUE.items.filter(x=>x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&x.integration==='PLAYABLE'&&!x.sourceFallback).length,
       mobileSourceReferenceOnly:NL_ITEM_CATALOGUE.items.filter(x=>x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&x.integration==='REFERENCE_ONLY').length,
       eventCollectionTokens:NL_MOBILE_EVENT_COLLECTION_ROWS.length,
@@ -979,6 +999,23 @@ if(window.__P2_ENABLE_QA__){
         processed:processMaterial.detail?.outputCount===1,saveVersion:fixture.version,
         buyBundleCode:buyBundle.code||null,openBundleCode:openBundle.code||null,duplicateCode:duplicateOpen.code||null,
         buyMaterialCode:buyMaterial.code||null,processMaterialCode:processMaterial.code||null};
+    },
+    sourceChoiceMaterialsProbe:()=>{
+      const rows=NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute==='source-choice-material'),fixture=structuredClone(game);
+      fixture.silver=Math.max(fixture.silver||0,1000000);if(!fixture.nlContentC)fixture.nlContentC={};fixture.nlContentC.mobileCommanderLevel=440;
+      fixture.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};
+      let passed=rows.length===8&&rows.every(x=>x.effectRule?.outputs?.length===4&&x.effectRule.outputs.every(o=>o.wallet==='stack'&&o.qty===1));
+      let receipts=0;
+      for(const row of rows)for(let i=0;i<(row.effectRule?.outputs?.length||0);i++){
+        const buy=nlItemConsumableApi.buySourceBundle(fixture,row.id,'qa:stone-box:buy:'+row.sourceId+':'+i);
+        const open=buy.ok?nlItemConsumableApi.exchangeSourceChoice(buy.state,row.id,i,'qa:stone-box:open:'+row.sourceId+':'+i):buy;
+        const duplicate=open.ok?nlItemConsumableApi.exchangeSourceChoice(open.state,row.id,i,'qa:stone-box:open:'+row.sourceId+':'+i):open;
+        const output=row.effectRule.outputs[i];
+        passed=passed&&buy.ok&&open.ok&&open.state.version===5&&open.state.nlItemsV1.stacks[output.itemId]===1&&
+          !open.state.nlItemsV1.stacks[row.id]&&duplicate.ok&&duplicate.duplicate&&duplicate.state.nlItemsV1.stacks[output.itemId]===1;
+        if(open.ok)receipts++;
+      }
+      return {ok:passed,crates:rows.length,options:rows.reduce((n,x)=>n+(x.effectRule?.outputs?.length||0),0),settled:receipts,saveVersion:fixture.version};
     },
     useItem:(id,heroId)=>{
       const nonce=nlItemHydrate().actionNonce+1;

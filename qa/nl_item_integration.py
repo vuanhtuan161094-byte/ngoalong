@@ -99,6 +99,11 @@ def main() -> None:
               item_counts.get("eventCollectionTokens") == 9 and event_probe.get("ok") is True and
               event_probe.get("tokenCount") == 5 and event_probe.get("classification") == "SIMULATED_EVENT_REWARD" and
               event_probe.get("silverReward") == 2000 and event_probe.get("grainReward") == 500)
+        print("NL_ITEM_WIKI_FALLBACK_COUNTS " + json.dumps({key:item_counts.get(key) for key in (
+            "sourceGenericFallbacks","sourceTypedFallbacks","sourceUntypedFallbacks",
+            "sourceChoiceMaterialCrates","sourceChoiceMaterialOptions")},ensure_ascii=False),flush=True)
+        check("eight Mobile Wiki stone chests expose all 32 named material choices",
+              item_counts.get("sourceChoiceMaterialCrates") == 8 and item_counts.get("sourceChoiceMaterialOptions") == 32)
         original = state(page)
         check("Save schema v5 preserved and new item ledger exists",
               original["version"] == 5 and
@@ -363,6 +368,33 @@ def main() -> None:
               exact_xp_after["nlContentC"]["mobileCommanderLevel"] == 11 and
               exact_xp_after["nlContentC"]["mobileCommanderXp"] == 800 and
               exact_xp_after["version"] == 5 and "mobile-vng-item-1105" not in exact_xp_after["nlItemsV1"]["stacks"])
+        mobile.evaluate("""() => {
+          const q=window.__P2_QA__,game=q.getGame();game.silver=1000000;
+          game.nlContentC={...(game.nlContentC||{}),mobileCommanderLevel:20};
+          game.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{},rewardBaseline:[],pendingAwards:{}};q.setGame(game);
+        }""")
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("707")
+        stone_box_buy = visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"][data-nli-item-id="mobile-vng-item-707"]')
+        if stone_box_buy.count() == 1 and stone_box_buy.is_enabled():
+            stone_box_buy.click()
+        stone_box_bought = state(mobile)
+        check("Wiki-listed stone selection crate is purchasable in the live item shop",
+              stone_box_buy.count() == 1 and stone_box_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-707") == 1)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("707")
+        stone_box_card = visible_window(mobile, '[data-nl-consumables-bridge] [data-nl-art-item="mobile-vng-item-707"]')
+        stone_box_label = stone_box_card.inner_text() if stone_box_card.count() == 1 else ""
+        stone_choice = visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-action="exchange-source-choice"][data-nli-item-id="mobile-vng-item-707"][data-nli-item-index="0"]')
+        stone_choice_label = stone_choice.inner_text() if stone_choice.count() == 1 else ""
+        if stone_choice.count() == 1:
+            stone_choice.click()
+        stone_box_after = state(mobile)
+        check("stone crate choice grants the exact Wiki material through live UI and Save v5",
+              "Diệt Độ Thạch ×1" in stone_box_label and "giá mua SIMULATED" in stone_box_label and
+              stone_choice_label.startswith("Chọn nhận: Diệt Độ Thạch") and
+              "mobile-vng-item-707" not in stone_box_after["nlItemsV1"]["stacks"] and
+              stone_box_after["nlItemsV1"]["stacks"].get("mobile-vng-item-573") == 1 and stone_box_after["version"] == 5)
         overflow = mobile.evaluate("""() => ({
             viewport: innerWidth,
             document: document.documentElement.scrollWidth,

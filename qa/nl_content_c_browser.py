@@ -1492,6 +1492,9 @@ def main():
             bookDropSaved.version===5&&bookDropSaved.nlItemsV1.receipts['nli:mobile-drop:qa:campaign-book-drop:wallet']!==undefined&&
             bookDropDuplicate===true&&bookDrop.settlement?.duplicate===true&&q.getGame().nlContentC.bookExp===8;
           if(q.debugBattle())q.closeBattle('city');
+          const stoneChoice=itemQa.sourceChoiceMaterialsProbe?.();
+          checks.mobileSourceStoneChoices=stoneChoice?.ok===true&&stoneChoice.crates===8&&stoneChoice.options===32&&stoneChoice.settled===32&&stoneChoice.saveVersion===5;
+          checks.mobileSourceStoneChoicesDiagnostics=stoneChoice;
           return checks;
         }""")
         check_keys=[key for key in out if not key.endswith("Diagnostics")]
@@ -1508,6 +1511,8 @@ def main():
         if "mobileSourceLastStandLowestAllyTarget" in failed:
             summary["mobileSourceDefenseDiagnostics"]=out.get("mobileSourceDefenseDiagnostics")
             summary["mobileSourceLastStandNativeDiagnostics"]=out.get("mobileSourceLastStandNativeDiagnostics")
+        if "mobileSourceStoneChoices" in failed:
+            summary["mobileSourceStoneChoicesDiagnostics"]=out.get("mobileSourceStoneChoicesDiagnostics")
         if "mobileSourceEffectInNativeCombat" in failed:
             summary["mobileSourceEffectDiagnostics"]=out.get("mobileSourceEffectDiagnostics")
         if any(key in failed for key in ("mobileSourcePhaDichDescriptor", "mobileSourceThinhTheDescriptor")):

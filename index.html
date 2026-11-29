@@ -42203,7 +42203,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
      const gemSlotName=gemReward?({bao:'Bạo',ne:'Né',phan:'Phản'}[gemReward.gem]||''):'';
      const weeklyTasks=rule.kind==='COMPLETE_WEEKLY_TASK'&&typeof engine.weeklyTasks==='function'?engine.weeklyTasks(state):[];
      const action=mode==='shop'?'<button data-nli-item-action="'+(row.category==='material'?'buy-source-material':'buy-source-bundle')+'" data-nli-item-id="'+esc(row.id)+'" '+((sourceLocked||(state.silver||0)<row.acquisitionRule.shopCost.silver||gemBlocked)?'disabled':'')+'>'+(gemBlocked?'Đã đạt cấp ngọc':'Mua · '+esc(row.acquisitionRule.shopCost.silver)+' Bạc'+(sourceLocked?' · Chỉ huy '+sourceGate:''))+'</button>':mode==='wiki'||row.integration!=='PLAYABLE'||(sourceMaterial&&!['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','CRAFT_REAGENT'].includes(rule.kind))?'':rule.kind==='SOURCE_CHOICE_EXCHANGE'?
-       (rule.outputs||[]).map((output,index)=>'<button data-nli-item-action="exchange-source-choice" data-nli-item-id="'+esc(row.id)+'" data-nli-item-index="'+index+'">Đổi: '+esc(output.name)+' ×'+esc(output.qty)+'</button>').join(''):rule.kind==='COMPLETE_WEEKLY_TASK'?
+       (rule.outputs||[]).map((output,index)=>'<button data-nli-item-action="exchange-source-choice" data-nli-item-id="'+esc(row.id)+'" data-nli-item-index="'+index+'">'+(rule.sourceChoiceKind==='MATERIAL_SELECTION'?'Chọn nhận: ':'Đổi: ')+esc(output.name)+' ×'+esc(output.qty)+'</button>').join(''):rule.kind==='COMPLETE_WEEKLY_TASK'?
        (rule.taskOptions||[]).map((taskId,index)=>{const task=weeklyTasks.find(x=>x.id===taskId),blocked=!task||task.complete||task.claimed;return '<button data-nli-item-action="complete-weekly-task" data-nli-item-id="'+esc(row.id)+'" data-nli-item-index="'+index+'" '+(blocked?'disabled':'')+'>Hoàn tất: '+esc(task?.name||taskId)+' '+esc(task?.progress||0)+'/'+esc(task?.target||0)+'</button>'}).join(''):rule.kind==='CRAFT_REAGENT'?
        '<button data-nli-item-action="process" data-nli-item-id="'+esc(row.id)+'" '+(!canProcess?'disabled':'')+'>Gia công ×'+needs+'</button>':
        rule.kind==='REFINEMENT_REAGENT'?'':'<button data-nli-item-action="use" data-nli-item-id="'+esc(row.id)+'" '+((sourceLocked||avatarOwned&&!rule.randomOne||gemBlocked)?'disabled':'')+'>'+
@@ -42215,7 +42215,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_R04_QA__={art:NL_R04_PILOT_ART,poseEligib
      const effect=mode==='wiki'?(wikiText?esc(wikiText):'Wiki không ghi mô tả')+' · '+(row.sourceFallback?'Có lối dùng dự phòng SIMULATED':row.integration==='PLAYABLE'?'Đã nối route: '+esc(rule.kind||'xem tham chiếu'):'Chưa có thao tác gameplay nối nguồn'):
        rule.kind==='COMPLETE_WEEKLY_TASK'?'Hoàn tất nhanh 1 nhiệm vụ Chinh Chiến tuần. Nhiệm vụ, phần thưởng và giá mua SIMULATED.':
        rule.kind==='SOURCE_EVENT_COLLECTION'?'Bộ '+esc(rule.collectionName)+' · '+eventParts.filter(x=>x.owned>0).length+'/'+eventParts.length+' loại vật phẩm · '+eventParts.map(x=>esc(x.name)+' '+x.owned+'/'+1).join(' · ')+' · Quy đổi '+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · ')+' · '+(eventClaimed?'Đã nhận':'Phần thưởng và giá mua SIMULATED'):
-       rule.kind==='SOURCE_CHOICE_EXCHANGE'?(rule.optionBasis==='SOURCE_EXACT_CATEGORIES'?'Wiki nêu loại tài nguyên có thể đổi; lượng nhận SIMULATED: ':'Danh sách đầu ra và lượng nhận của hoạt động này đều SIMULATED: ')+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · '):
+       rule.kind==='SOURCE_CHOICE_EXCHANGE'?(rule.sourceChoiceKind==='MATERIAL_SELECTION'?'Wiki liệt kê các loại đá chính xác; mỗi lần chọn nhận 1 viên và giá mua SIMULATED: ':rule.optionBasis==='SOURCE_EXACT_CATEGORIES'?'Wiki nêu loại tài nguyên có thể đổi; lượng nhận SIMULATED: ':'Danh sách đầu ra và lượng nhận của hoạt động này đều SIMULATED: ')+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · '):
        rule.kind==='OPEN_SOURCE_BUNDLE'?(commanderXpReward?'Dùng '+esc(row.name)+' · EXP Chinh Chiến +'+esc(commanderXpReward.qty)+' · '+(rule.classification==='SOURCE_EXACT_QUANTITIES'?'Số lượng theo Wiki':'Lượng nhận SIMULATED'):gemReward?(gemBlocked?'Ô ngọc '+esc(gemSlotName)+' của tướng đang chọn đã đạt cấp '+esc(gemLevel):'Gắn '+esc(gemReward.name)+' vào ô ngọc '+esc(gemSlotName)+' của tướng đang chọn · Cấp '+esc(gemReward.qty))+' · Lối mua và ánh xạ chỉ số SIMULATED':rule.classification==='SIMULATED_AVATAR_UNLOCK'?'Mở khóa Avatar '+esc(avatarReward?.name||'')+(avatarOwned?' · Đã sở hữu':''):
           (rule.randomOne?'Ngẫu nhiên · tỉ lệ đồng đều SIMULATED: ':'Mở nhận ')+(rule.outputs||[]).map(x=>x.wallet==='avatar'?'Avatar · '+esc(x.name):esc(x.name)+' ×'+esc(x.qty)).join(' · ')+(avatarOwned?' · Avatar đã sở hữu, phần thưởng trùng bị loại':'')+' · '+(rule.classification==='SOURCE_EXACT_QUANTITIES'?'Số lượng theo Wiki':esc(rule.classification||'SIMULATED'))):
        rule.classification==='SIMULATED_GENERIC_RECYCLING'?'Đổi '+needs+' '+esc(row.name)+' → '+esc(rule.outputQuantity||1)+' '+esc(outputName)+' · Công thức chuyển đổi SIMULATED':
@@ -42641,6 +42641,17 @@ function nlTypedWikiFallback(row,source,tier){
   ]};
  }
  const rawDesc=String(row.desc||'');
+ const mineralChoice=rawDesc.match(/^Quà Đá thần bí,\s*dùng được chọn 1 loại đá:\s*(.+?)\.?$/iu);
+ if(group==='Rương'&&mineralChoice){
+  const choices=mineralChoice[1].split(/,\s*/u).map(label=>label.trim()).filter(Boolean);
+  const outputs=choices.map(label=>{
+   const matches=all.filter(x=>fold(x.name)===fold(label)&&x.typeName==='Vật Liệu');
+   return matches.length===1?{name:matches[0].name,qty:1,wallet:'stack',itemId:'mobile-vng-item-'+matches[0].id}:null;
+  });
+  if(choices.length===4&&outputs.every(Boolean))return {route:'source-choice-material',sourceChoiceKind:'MATERIAL_SELECTION',
+   optionBasis:'SOURCE_EXACT_MATERIAL_NAMES',quantityClassification:'SIMULATED_DEFAULT_ONE',
+   classification:'SIMULATED_SOURCE_CHOICE_MATERIAL',outputs};
+ }
  const exactCampaignXp=group==='Rương'&&rawDesc.match(/^Mở nhận ngay\s+([\d.,]+)\s+Kinh Nghiệm Chinh Chiến\.?$/iu);
  if(exactCampaignXp){
   const qty=Number(exactCampaignXp[1].replace(/[.,]/g,''));
@@ -42778,6 +42789,13 @@ function nlExposeMobileWikiCatalogue(source){
    fieldProvenance:{name:'SOURCE_EXACT',sourceDescription:'SOURCE_EXACT',sourceCategory:'SOURCE_EXACT',effectRule:'SIMULATED_GENERIC_FALLBACK',acquisitionRule:'SIMULATED_GENERIC_FALLBACK'},
    acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',minCommander:0,shopCost:{silver:price}}};
   const typed=nlTypedWikiFallback(row,source,tier);
+  if(typed?.route==='source-choice-material')return {...common,category:'consumable',sourceTypedRoute:typed.route,
+   acquisitionRule:{...common.acquisitionRule,minCommander:Math.max(10,Number(row.level)||10)},
+   sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+    reason:'Wiki nêu chính xác bốn loại đá có thể chọn; lượng nhận một viên và giá mua là SIMULATED.'},
+   fieldProvenance:{...common.fieldProvenance,effectRule:'SOURCE_EXACT_MATERIAL_CHOICES_WITH_SIMULATED_QUANTITY',acquisitionRule:'SIMULATED_MOBILE_MERCHANT'},
+   effectRule:{kind:'SOURCE_CHOICE_EXCHANGE',sourceChoiceKind:typed.sourceChoiceKind,optionBasis:typed.optionBasis,
+    outputs:typed.outputs,classification:typed.classification}};
   if(typed?.eventCollection){
    const event=typed.eventCollection;
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
@@ -42850,7 +42868,7 @@ function nlExposeMobileWikiCatalogue(source){
   if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
  }
  if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
- if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
  return {added,genericFallbacks};
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);
@@ -43217,6 +43235,8 @@ if(window.__P2_ENABLE_QA__){
       sourceGenericFallbacks:NL_MOBILE_WIKI_GENERIC_FALLBACKS.length,
       sourceTypedFallbacks:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute).length,
       sourceUntypedFallbacks:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>!x.sourceTypedRoute).length,
+      sourceChoiceMaterialCrates:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute==='source-choice-material').length,
+      sourceChoiceMaterialOptions:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute==='source-choice-material').reduce((n,x)=>n+(x.effectRule?.outputs?.length||0),0),
       sourceSpecificActive:NL_ITEM_CATALOGUE.items.filter(x=>x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&x.integration==='PLAYABLE'&&!x.sourceFallback).length,
       mobileSourceReferenceOnly:NL_ITEM_CATALOGUE.items.filter(x=>x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&x.integration==='REFERENCE_ONLY').length,
       eventCollectionTokens:NL_MOBILE_EVENT_COLLECTION_ROWS.length,
@@ -43271,6 +43291,23 @@ if(window.__P2_ENABLE_QA__){
         processed:processMaterial.detail?.outputCount===1,saveVersion:fixture.version,
         buyBundleCode:buyBundle.code||null,openBundleCode:openBundle.code||null,duplicateCode:duplicateOpen.code||null,
         buyMaterialCode:buyMaterial.code||null,processMaterialCode:processMaterial.code||null};
+    },
+    sourceChoiceMaterialsProbe:()=>{
+      const rows=NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute==='source-choice-material'),fixture=structuredClone(game);
+      fixture.silver=Math.max(fixture.silver||0,1000000);if(!fixture.nlContentC)fixture.nlContentC={};fixture.nlContentC.mobileCommanderLevel=440;
+      fixture.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};
+      let passed=rows.length===8&&rows.every(x=>x.effectRule?.outputs?.length===4&&x.effectRule.outputs.every(o=>o.wallet==='stack'&&o.qty===1));
+      let receipts=0;
+      for(const row of rows)for(let i=0;i<(row.effectRule?.outputs?.length||0);i++){
+        const buy=nlItemConsumableApi.buySourceBundle(fixture,row.id,'qa:stone-box:buy:'+row.sourceId+':'+i);
+        const open=buy.ok?nlItemConsumableApi.exchangeSourceChoice(buy.state,row.id,i,'qa:stone-box:open:'+row.sourceId+':'+i):buy;
+        const duplicate=open.ok?nlItemConsumableApi.exchangeSourceChoice(open.state,row.id,i,'qa:stone-box:open:'+row.sourceId+':'+i):open;
+        const output=row.effectRule.outputs[i];
+        passed=passed&&buy.ok&&open.ok&&open.state.version===5&&open.state.nlItemsV1.stacks[output.itemId]===1&&
+          !open.state.nlItemsV1.stacks[row.id]&&duplicate.ok&&duplicate.duplicate&&duplicate.state.nlItemsV1.stacks[output.itemId]===1;
+        if(open.ok)receipts++;
+      }
+      return {ok:passed,crates:rows.length,options:rows.reduce((n,x)=>n+(x.effectRule?.outputs?.length||0),0),settled:receipts,saveVersion:fixture.version};
     },
     useItem:(id,heroId)=>{
       const nonce=nlItemHydrate().actionNonce+1;
