@@ -130,6 +130,30 @@ def main() -> None:
                   out.selfHeal={npcId:healProbe.npcId,mode:actor4.nlCDescriptor?.pattern,targetMode:actor4.nlCDescriptor?.sourceHealTargetMode,
                     coefficient:actor4.nlCDescriptor?.mult,hpBefore:healBefore,hpAfter:actor4.hp,healHits:(event4?.hits||[]).filter(hit=>hit.heal&&hit.slot===healSlot&&hit.team===healTeam),
                     snapshot:event4?.state?.e?.find(unit=>unit.id===actor4.id)?.hp};
+                  q.closeBattle('city');
+                  const targetProbe=c.skillProbe('Tập Kích');
+                  if(!targetProbe){out.lowTroop={error:'missing least-troop source skill'};return out;}
+                  const g5=q.getGame(),cleared5={};
+                  for(let i=1;i<=400;i++){const map=c.map('wiki-map-'+i);if(!map)continue;
+                    for(const npc of map.npcs||[])if(npc.id!==targetProbe.npcId)cleared5[npc.id]=true;}
+                  g5.nlContentC={...(g5.nlContentC||{}),mobileCommanderLevel:1000,cleared:cleared5};
+                  g5.cleared=[...new Set([...(g5.cleared||[]),1])];g5.nlClassicA={...(g5.nlClassicA||{}),orders:10};
+                  const lineup=(g5.roster||[]).filter(id=>g5.hero?.[id]).slice(0,3);
+                  for(const id of lineup)g5.hero[id].troops=Math.max(30,g5.hero[id].troops||0);
+                  g5.slots=[...lineup,...Array(9-lineup.length).fill(null)];q.setGame(g5);
+                  if(!c.startNpc(targetProbe.npcId)){out.lowTroop={error:'least-troop source NPC failed prerequisites',npcId:targetProbe.npcId};return out;}
+                  const b5=q.debugBattle();if(!b5){out.lowTroop={error:'least-troop native P2 battle did not start'};return out;}
+                  b5.next=Date.now()+999999;
+                  const actor5=b5.e.find(unit=>unit.hp>0&&(unit.skill==='Tập Kích'||unit.nlCDescriptor?.tag==='Tập Kích'));
+                  if(!actor5){out.lowTroop={error:'least-troop source unit missing',npcId:targetProbe.npcId};q.closeBattle('city');return out;}
+                  actor5.morale=100;const candidates5=b5.p.filter(unit=>unit.hp>0);
+                  candidates5.forEach((unit,index)=>{unit.troops=999;unit.hp=Math.max(1,Math.floor(unit.maxHp*[.25,.5,.75][index]));});
+                  const expected5=[...candidates5].sort((a,b)=>a.hp-b.hp||a.slot-b.slot)[0],beforeExpectedHp=expected5.hp,
+                    expectedMultiplier=1+.5*(1-beforeExpectedHp/Math.max(1,expected5.maxHp));
+                  c.perform(actor5);const event5=b5.events.at(-1),targetHit=(event5?.hits||[]).find(hit=>hit.team==='p');
+                  out.lowTroop={npcId:targetProbe.npcId,targetMode:actor5.nlCDescriptor?.sourceTargetMode,
+                    scaling:actor5.nlCDescriptor?.sourceLowTroopScaling,expectedTarget:{id:expected5.id,slot:expected5.slot},expectedHpBefore:beforeExpectedHp,
+                    expectedMultiplier,targetHit,targets:candidates5.map(unit=>({id:unit.id,slot:unit.slot,hp:unit.hp,maxHp:unit.maxHp,troops:unit.troops}))};
                   q.closeBattle('city');return out;
                 }"""
             )
@@ -171,7 +195,13 @@ def main() -> None:
     assert not self_heal.get("error") and self_heal.get("mode") == "heal" and self_heal.get("targetMode") == "SELF", result
     assert self_heal.get("coefficient") == 2.94 and self_heal.get("hpAfter", 0) > self_heal.get("hpBefore", 0), result
     assert any(hit.get("amount", 0) > 0 for hit in self_heal.get("healHits", [])), result
-    print("PASS P2 source morale/stat effects, cross-team damage, self-healing, replay snapshots and Save v5")
+    low_troop = result.get("lowTroop") or {}
+    assert not low_troop.get("error") and low_troop.get("targetMode") == "LEAST_TROOPS", result
+    assert low_troop.get("scaling") == "SIMULATED_LINEAR_50_PERCENT_AT_ZERO_CURRENT_HP", result
+    assert low_troop.get("targetHit", {}).get("slot") == low_troop.get("expectedTarget", {}).get("slot"), result
+    assert low_troop.get("targetHit", {}).get("mobileSourceLowTroopScaling") == low_troop.get("scaling"), result
+    assert abs(low_troop.get("targetHit", {}).get("mobileSourceLowTroopMultiplier", 0)-low_troop.get("expectedMultiplier", 0)) < 1e-6, result
+    print("PASS P2 morale/stat, cross-team damage, self-heal, least-troop scaling, replay and Save v5")
     print(json.dumps(result, ensure_ascii=False))
 
 

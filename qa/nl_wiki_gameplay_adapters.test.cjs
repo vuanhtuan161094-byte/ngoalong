@@ -6,6 +6,7 @@ const itemCode=between(read('tools/nl_item_integration_v1.js'),'// === WIKI-TYPE
 const eliteCode=between(read('tools/nl_content_c_runtime.js'),'// === WIKI-ELITE-SKILLS ===','// === END WIKI-ELITE-SKILLS ===');
 const moraleCode=between(read('tools/nl_content_c_runtime.js'),'// === WIKI-SKILL-MORALE-ADAPTER ===','// === END WIKI-SKILL-MORALE-ADAPTER ===');
 const statCode=between(read('tools/nl_content_c_runtime.js'),'// === WIKI-SKILL-STAT-ADAPTER ===','// === END WIKI-SKILL-STAT-ADAPTER ===');
+const lowTroopCode=between(read('tools/nl_content_c_runtime.js'),'// === WIKI-SKILL-LOW-TROOP-DAMAGE ===','// === END WIKI-SKILL-LOW-TROOP-DAMAGE ===');
 // The production builder injects these exact tables into the source module.
 // Keep the extracted adapter fixture wired to the same dependencies so tests
 // exercise the real route without evaluating an incomplete module fragment.
@@ -14,6 +15,7 @@ const eventRewardTables=JSON.parse(read('data/ngoalong/modules/inventory/mobile_
 const typed=new Function('NL_MOBILE_EVENT_COLLECTIONS','NL_MOBILE_EVENT_REWARD_TABLES',itemCode+'\nreturn nlTypedWikiFallback')(eventCollections,eventRewardTables);
 const moraleEffects=new Function('mobileTextKey',moraleCode+'\nreturn mobileSourceMoraleEffects')(x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d'));
 const statEffects=new Function('mobileTextKey','clamp',statCode+'\nreturn mobileSourceStatApplications')(x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d'),(x,min,max)=>Math.max(min,Math.min(max,x)));
+const lowTroopMultiplier=new Function(lowTroopCode+'\nreturn mobileSourceLowTroopDamageMultiplier')();
 const eliteRuntime=new Function("const mobileTextKey=x=>String(x).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d');"+eliteCode+'\nreturn {plan:mobileElitePlan,conditionalBonuses:mobileEliteConditionalBonuses}')();
 const plan=eliteRuntime.plan;
 const source=JSON.parse(read('data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/item-detail.json')),elite=JSON.parse(read('data/ngoalong/modules/troops/mobile_elite_v1.json'));
@@ -303,4 +305,11 @@ test('Wiki literal attack modifiers preserve source targets, duration and unreso
  assert.equal(partial[0].values.outgoingDamageMultiplier,1.25);
  assert.deepEqual(partial[0].unresolvedMechanics,['SOURCE_STAT_PERCENT_VARIABLE_UNRESOLVED']);
  assert.deepEqual(statEffects({name:'Unknown',desc:'[Hỗ Trợ] Toàn phe ta tăng 20%.'},kinds),[]);
+});
+test('Wiki low-troop skill keeps least-current-HP target selection and marks its multiplier simulated',()=>{
+ const descriptor={sourceTargetMode:'LEAST_TROOPS',sourceLowTroopScaling:'SIMULATED_LINEAR_50_PERCENT_AT_ZERO_CURRENT_HP'};
+ assert.equal(lowTroopMultiplier(descriptor,{hp:1000,maxHp:1000}),1);
+ assert.equal(lowTroopMultiplier(descriptor,{hp:500,maxHp:1000}),1.25);
+ assert.equal(lowTroopMultiplier(descriptor,{hp:0,maxHp:1000}),1.5);
+ assert.equal(lowTroopMultiplier({sourceTargetMode:'LEAST_TROOPS'},{hp:0,maxHp:1000}),1);
 });

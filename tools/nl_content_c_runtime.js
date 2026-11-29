@@ -1567,6 +1567,7 @@ function descriptor(skill,role,boss,effects=[]){
  out.tag=name;out.sourceSkillName=name;out.sourceDescription=text;
  if(/tat ca don vi tren san ngoai tru ban than/.test(sourceFold))out.sourceTargetMode='ALL_UNITS_EXCEPT_SELF';
  if(/(?:don vi dich|dich).{0,40}(?:linh it nhat|it quan nhat)/.test(sourceFold))out.sourceTargetMode='LEAST_TROOPS';
+ if(/cang it.{0,55}cang cao/.test(sourceFold))out.sourceLowTroopScaling='SIMULATED_LINEAR_50_PERCENT_AT_ZERO_CURRENT_HP';
  const moraleBranch=sourceFold.match(/neu diet duoc muc tieu[\s\S]{0,160}?hoi\s+(\d+)\s+si khi/);
  if(moraleBranch){
    const tail=sourceFold.slice(moraleBranch.index+moraleBranch[0].length),survivalMorale=tail.match(/neu khong[\s\S]{0,360}?ban than hoi\s+(\d+)\s+si khi/);
@@ -1651,7 +1652,7 @@ function descriptor(skill,role,boss,effects=[]){
    if(sourceDamageOne){out.applyAlly=MOBILE_DAMAGE_ONE_STATUS;if(duration)out.applyAllyDuration=Number(duration[1]);}
    if(repeated&&Number(repeated[1])>1&&Number(repeated[1])<=20){out.sourceHitCount=Number(repeated[1]);out.skillFieldProvenance.secondaryEffects='PRIMARY_MULTI_HIT_ADAPTED_OTHER_CLAUSES_UNRESOLVED';}
    else if(sourceDamageOne)out.skillFieldProvenance.secondaryEffects=out.sourceApplications.length?'SOURCE_DAMAGE_ONE_AND_CATALOG_STATUSES_ADAPTED':'PARTIAL_SOURCE_DAMAGE_ONE_STATUS_ADAPTED';
-   else if(out.sourceTargetMode==='LEAST_TROOPS'&&/càng ít.{0,50}càng cao/i.test(text))out.skillFieldProvenance.secondaryEffects='UNRESOLVED_LOW_TROOP_DAMAGE_SCALING_WITH_SOURCE_STATUS_ADAPTED';
+   else if(out.sourceLowTroopScaling)out.skillFieldProvenance.secondaryEffects='SIMULATED_LOW_TROOP_DAMAGE_SCALING_WITH_SOURCE_TARGET_ADAPTED';
    else if(hasUnresolvedSecondary)out.skillFieldProvenance.secondaryEffects='UNRESOLVED_SECONDARY_EFFECTS';
    else if(out.sourceMoraleEffects.some(effect=>effect.variable))out.skillFieldProvenance.secondaryEffects='UNRESOLVED_SOURCE_MORALE_VARIABLE';
    else if(out.sourceApplications.length&&out.sourceMoraleEffects.length)out.skillFieldProvenance.secondaryEffects='SOURCE_STATUS_AND_MORALE_ADAPTED';
@@ -1676,7 +1677,7 @@ function mobileSkillAudit(){
    sourceExactMoraleAdapted:0,sourceMoraleEffectUnits:0,sourceMoraleEffectRows:0,sourceMoraleVariablesUnresolved:0,
    sourceEffectUnits:0,sourceEffectRows:0,sourceEffectIds:new Set(),sourceEffectNames:new Set(),
    sourceStatusAdapted:0,sourceStatusAdaptedUnits:0,sourceStatusIds:new Set(),sourceStatusOnlyAdapted:0,
-   sourceLeastTroopsTargets:0,sourceConditionalMoraleBranches:0,
+   sourceLeastTroopsTargets:0,sourceLowTroopScaledSkills:0,sourceConditionalMoraleBranches:0,
    simulatedFallback:0,skillNames:new Set(),sourceExactSkillNames:new Set(),unresolvedSecondaryEffects:0};
  for(const map of MAPS)for(const npc of map.npcs)for(const unit of npc.units||[]){
    rows.totalUnits++;const skill=unit.skill;
@@ -1690,6 +1691,7 @@ function mobileSkillAudit(){
    if(sourceExact){rows.sourceExactWithNameAndDescription++;rows.sourceExactSkillNames.add(skill.name);}
    const d=descriptor(skill,unit.role||'infantry',npc.boss,unit.effects);
    if(d.sourceTargetMode==='LEAST_TROOPS')rows.sourceLeastTroopsTargets++;
+   if(d.sourceLowTroopScaling)rows.sourceLowTroopScaledSkills++;
    if(d.sourceConditionalMorale)rows.sourceConditionalMoraleBranches++;
    if(d.sourceMoraleEffects?.length){rows.sourceMoraleEffectUnits++;rows.sourceMoraleEffectRows+=d.sourceMoraleEffects.length;
      if(sourceExact)rows.sourceExactMoraleAdapted++;
@@ -2227,6 +2229,15 @@ function mobileRepeatHit(single,attacker,target,kind,mult,opts,count){
  if(hits.length===1&&count===1)return last;
  return {...last,amount,number:'-'+amount,mobileSourceHitCount:hits.length,mobileSourceRequestedHits:count,mobileSourceHits:hits};
 }
+// Wiki states the direction of low-troop scaling but publishes no formula.
+// Use current P2 HP as the troop proxy and disclose a linear 0–50% bonus.
+// === WIKI-SKILL-LOW-TROOP-DAMAGE ===
+function mobileSourceLowTroopDamageMultiplier(descriptor,target,clampRatio=(value,min,max)=>Math.min(max,Math.max(min,value))){
+ if(descriptor?.sourceTargetMode!=='LEAST_TROOPS'||descriptor?.sourceLowTroopScaling!=='SIMULATED_LINEAR_50_PERCENT_AT_ZERO_CURRENT_HP')return 1;
+ const maximum=Math.max(1,Number(target?.maxHp)||1),current=clampRatio((Number(target?.hp)||0)/maximum,0,1);
+ return 1+.5*(1-current);
+}
+// === END WIKI-SKILL-LOW-TROOP-DAMAGE ===
 function mobileAppendSourceRedirectHits(event){
  if(!event?.hits?.length)return 0;
  const sourceHits=event.hits.flatMap(hit=>hit.mobileSourceHits||[hit]),redirected=[];
@@ -2241,8 +2252,11 @@ function mobileAppendSourceRedirectHits(event){
 p2Hit=function(attacker,target,kind,mult=1,opts={}){
  const d=attacker?.nlMobileSourceSkillAction?(attacker.team==='e'?attacker.nlCDescriptor:mobileHeroSkill(attacker.id)):null;
  const count=clamp((Number.isSafeInteger(d?.sourceHitCount)?d.sourceHitCount:1)+(!battle?.replay&&battle?.mode!=='cltq'?Math.floor(wikiValue(attacker,'wikiExtraHits')):0),1,20);
+ const lowTroopMultiplier=mobileSourceLowTroopDamageMultiplier(d,target),adjustedMult=mult*lowTroopMultiplier;
  // Each hit is the existing P2 hit path; no additional action, reward or skill settlement.
- return count>1&&!battle?.replay?mobileRepeatHit(mobileSingleHit,attacker,target,kind,mult,opts,count):mobileSingleHit(attacker,target,kind,mult,opts);
+ const hit=count>1&&!battle?.replay?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,opts,count):mobileSingleHit(attacker,target,kind,adjustedMult,opts);
+ if(hit&&lowTroopMultiplier>1){hit.mobileSourceLowTroopMultiplier=lowTroopMultiplier;hit.mobileSourceLowTroopScaling=d.sourceLowTroopScaling;}
+ return hit;
 };
 const nlContentCBaseHeal=p2Heal;
 function mobileSourceHealingMultiplier(target){
@@ -2709,7 +2723,7 @@ p2Target=function(actor,mode){
  if(actor?.nlWikiTroopNormal&&actor.nlMobileTroop?.plan?.pattern==='back'&&!actor.nlMobileElite?.plans?.some(p=>p.pos===0)){const targets=(actor.team==='p'?battle.e:battle.p).filter(u=>u.hp>0).sort((a,b)=>Math.floor(b.slot/3)-Math.floor(a.slot/3)||a.hp-b.hp);if(targets.length)return targets[0];}
  if(actor?.team!=='e'||!plan)return nlContentCBaseTarget(actor,mode);
  if(actor.nlCDescriptor?.sourceTargetMode==='LEAST_TROOPS')
-   return battle.p.filter(unit=>unit.hp>0).sort((a,b)=>(Number(a.troops)||Number(a.hp)||0)-(Number(b.troops)||Number(b.hp)||0)||a.slot-b.slot)[0]||null;
+   return battle.p.filter(unit=>unit.hp>0).sort((a,b)=>(Number(a.hp)||0)-(Number(b.hp)||0)||a.slot-b.slot)[0]||null;
  const style=plan.kind==='tower'?plan.aiStyle:({cavalry:'pressure',spear:'counter',archer:'finish',strategist:'finish',support:'protect',drum:'protect',dancer:'protect'}[actor.troop]||'counter');
  const stage=battle.stage,styleStage={pressure:0,counter:1,finish:2,protect:3}[style]??1;
  try{battle.stage=styleStage;return nlContentCBaseTarget(actor,mode);}finally{battle.stage=stage;}
