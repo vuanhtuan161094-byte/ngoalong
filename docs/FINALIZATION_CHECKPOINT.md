@@ -12,7 +12,7 @@ Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest product commit:
 
 ## Current batch
 
-G04 event collections are pushed through `b5816a822c316a6fd26e247c0ce36b94462e1922`. G05 city sizing fix is committed as `c11a5520b5c2046232e0b24bcad9d6bc72e0c8ee`; canonical data/build checks and city browser gate 9/9 passed. A downloaded WLY2 build reproduced `cover, cover` and the new higher-specificity selector changed it to `contain, contain` with building anchors still aligned. The branch was at `b5816a822c316a6fd26e247c0ce36b94462e1922` before this push; no full regression is being awaited.
+G04 event collections are pushed through `b5816a822c316a6fd26e247c0ce36b94462e1922`. G05 city sizing fix is pushed in `a77fc64bdeff65ad8feb932367fb6185356fc05a`; canonical data/build checks and city browser gate 9/9 passed. A downloaded WLY2 build reproduced `cover, cover`; the higher-specificity selector changed it to `contain, contain` with building anchors aligned, and the source-city browser gate passed 13/13 on the patched WLY2 fixture. The earlier UI review failure came from sweeping windows after hero controls mutated the pane list. The sweep now runs before those interactions, preserving every assertion; against the downloaded prior WLY2 build it captured 30/30 screens and passed both mobile flows. Exact-SHA Actions for `a77fc64bdeff65ad8feb932367fb6185356fc05a` are in progress and have not been awaited.
 
 ## Remaining work
 

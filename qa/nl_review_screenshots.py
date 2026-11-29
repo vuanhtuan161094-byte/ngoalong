@@ -138,6 +138,25 @@ def main() -> int:
                                 results["errors"].append(f"{width}x{height}/{tab['id']}: screen appears blank: {metrics}")
                             if tab["id"] == "city" and not metrics["cityMapVisible"]:
                                 results["errors"].append(f"{width}x{height}/city: city map is not the initial visible window")
+                            # Inspect subwindows on the default screen before any
+                            # tab-specific interaction changes its internal mode.
+                            if tab["id"] in {"city", "heroes", "campaign", "equipment", "formation"}:
+                                pane_count = page.locator("#nl-screen-select option").count()
+                                if pane_count < 1 or pane_count > 80:
+                                    results["errors"].append(f"{width}x{height}/{tab['id']}: invalid pane count {pane_count}")
+                                else:
+                                    for index in range(pane_count):
+                                        page.locator("#nl-screen-select").select_option(str(index))
+                                        visible = page.evaluate("""() => {
+                                            const v=document.querySelector('#view');
+                                            return Array.from(v?.children || []).some(el =>
+                                                !el.classList.contains('head')
+                                                && getComputedStyle(el).display !== 'none'
+                                                && el.getBoundingClientRect().height > 8);
+                                        }""")
+                                        if not visible:
+                                            results["errors"].append(f"{width}x{height}/{tab['id']}: blank subwindow {index + 1}/{pane_count}")
+                                    page.locator("#nl-screen-select").select_option("0")
                             if tab["id"] == "heroes" and width <= 650:
                                 hero_screen=page.evaluate("""() => {
                                     const root=document.querySelector('#view .nlh-root');
@@ -175,25 +194,6 @@ def main() -> int:
                                     board_hidden = not page.locator("#view .formation-board").is_visible()
                                     if not picker_visible or not board_hidden:
                                         results["errors"].append(f"{width}x{height}/formation: picker subwindow not accessible")
-                                    page.locator("#nl-screen-select").select_option("0")
-                            # Check that page selectors actually reveal content; previous QA only
-                            # checked first page and missed hidden controls in later windows.
-                            if tab["id"] in {"city", "heroes", "campaign", "equipment", "formation"}:
-                                pane_count = page.locator("#nl-screen-select option").count()
-                                if pane_count < 1 or pane_count > 80:
-                                    results["errors"].append(f"{width}x{height}/{tab['id']}: invalid pane count {pane_count}")
-                                else:
-                                    for index in range(pane_count):
-                                        page.locator("#nl-screen-select").select_option(str(index))
-                                        visible = page.evaluate("""() => {
-                                            const v=document.querySelector('#view');
-                                            return Array.from(v?.children || []).some(el =>
-                                                !el.classList.contains('head')
-                                                && getComputedStyle(el).display !== 'none'
-                                                && el.getBoundingClientRect().height > 8);
-                                        }""")
-                                        if not visible:
-                                            results["errors"].append(f"{width}x{height}/{tab['id']}: blank subwindow {index + 1}/{pane_count}")
                                     page.locator("#nl-screen-select").select_option("0")
                         if width <= 650:
                             # Real end-to-end UI interaction, not a screenshot-only assertion:
