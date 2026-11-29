@@ -1,6 +1,6 @@
 # Finalization checkpoint
 
-Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest gameplay commit: `fef16e13fce13a5f6228f80184d06871dd0e7f8e`. Release state: **NOT COMPLETE**; no merge performed.
+Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest gameplay commit: `ccf79762336fb67e6347c80bdefa885b4f437dd3`. Release state: **NOT COMPLETE**; no merge performed.
 
 ## Completed batches
 
@@ -10,11 +10,12 @@ Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest gameplay commit
 - G04: Ngọa Long Chương exposes its four Wiki-listed exchange categories. Bách Khu Lệnh and Long Văn Kim Thù expose clearly marked simulated resource pools. All three use the existing item UI, receipt ledger and Save-v5 wallets (`d0c11e7`, `9ae8046`).
 - G04: all 27 Wiki gem identities map to nine ranks across Bạo, Né and Phản slots. Gems can be bought through the simulated merchant, then attached or upgraded on the selected hero; the UI blocks same/lower-rank purchases and clearly labels the simulated route (`96b51ac`).
 - G04: Kinh Nghiệm Chinh Chiến and Quân Hưởng now raise commander level through the existing EXP wallet. The Wiki confirms the effect but not the quantity; grants use a stable simulated amount (`fef16e1`).
-- Offline `index.html`: 84,081,238 bytes; SHA-256 `ca752f5f64e3e6b74d97d340723a54c95dfca087f3892b9871120bb5cfd26707`.
+- G08: Chinh Chiến tuần now tracks five simulated activities from existing wins, upgrades, training, recruitment and patrol actions in Save v5. Players can claim the marked simulated weekly resource rewards or use Wiki item Kim Qua Mật Lệnh to finish one eligible task; both settlement paths share the inventory receipt ledger. Week reset follows the device's local Monday (`ccf7976`).
+- Offline `index.html`: 84,090,548 bytes; SHA-256 `04b3f288dfad0f9eef1a752f6e1c004045b503d9624de3b0f693cab513a5948f`.
 
 ## Verification
 
-- Choice exchange, named loot, event rewards, gem progression and campaign EXP tests: 18/18 passed. Gem tests buy and apply all 27 Wiki identities across three hero slots. EXP tests cover both Wiki items, simulated amounts, commander level/leftover EXP, UI action, Save-v5 persistence and duplicate receipts.
+- Item exchange, named loot, event rewards, gem progression, campaign EXP, weekly-task and classic-world focused suites: 47/47 Node tests. Gem tests buy and apply all 27 Wiki identities across three hero slots. EXP tests cover both Wiki items, simulated amounts, commander level/leftover EXP, UI action, Save-v5 persistence and duplicate receipts. Weekly tests cover progress, token skip, simulated reward claim, duplicate receipts, local-week rollover, UI routing and patrol counter wiring.
 - Item builder reproducibility, mode builder check, data validator, JavaScript syntax checks and `git diff --check` passed.
 - Chromium was not rerun for these batches: this workspace has no Playwright Chromium executable and the Cloud Desktop control tool is unavailable. The previous inventory browser run was 27/27 before the named-loot and exchange changes.
 - `qa/nl_item_consumables_ui_group08.test.cjs` still has three stale fixture assertions expecting archived `VNG_WIKI_MOBILE_CURRENT` records in the current-edition-only Wiki view; no test was weakened. The new exchange and gem UI paths have focused coverage.
