@@ -638,7 +638,7 @@ renderEquipment=function(){
   return previous+'<div data-nl-item-bridge="1">'+selector+pending+
     window.NLItemEquipmentUI.makeView(NL_ITEM_CATALOGUE,nlItemApi,game,heroId,nlItemSelected)+
     '</div><div data-nl-consumables-bridge="1">'+
-    window.NLItemConsumablesUI.view(NL_ITEM_CATALOGUE,nlItemConsumableApi,game,nlItemWarehouseView)+
+    window.NLItemConsumablesUI.view(NL_ITEM_CATALOGUE,nlItemConsumableApi,game,{...nlItemWarehouseView,heroId:nlItemHeroId()})+
     '</div>';
 };
 function nlItemApply(result,meta){
@@ -810,7 +810,7 @@ function nlItemRefreshWarehousePanel(){
   if(!current)return;
   const template=document.createElement('template');
   template.innerHTML=window.NLItemConsumablesUI.view(
-    NL_ITEM_CATALOGUE,nlItemConsumableApi,game,nlItemWarehouseView);
+    NL_ITEM_CATALOGUE,nlItemConsumableApi,game,{...nlItemWarehouseView,heroId:nlItemHeroId()});
   const updated=template.content.querySelector('.nli-items-panel');
   if(updated)current.replaceWith(updated);
 }
