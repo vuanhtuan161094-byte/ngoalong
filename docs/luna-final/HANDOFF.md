@@ -8,10 +8,10 @@ The required authority docs and `.agents/skills/ngoalong-luna-final/SKILL.md` we
 
 ## Branch and current workspace
 
-- Local starting commit: `cae492f1df4c528823309d6eea59fe529d96c666`.
-- Last fetched `origin/feature/ngoalong-v1-complete`: `ecfac7b8c57689f93d724434868270a40afd7ceb`, an ancestor of the local branch.
-- This gameplay/UI/evidence batch is still uncommitted. Check `git status` and fetch the target branch before commit/push. Preserve all prior local commits and changes.
-- No merge or main-branch push has occurred.
+- The gameplay/P2 and runtime-evidence batch `f822148fb23cf8ddb623a5e4c04c3a9712175572` was pushed to `feature/ngoalong-v1-complete`; `git ls-remote` confirmed the exact remote SHA.
+- That SHA preserves the earlier local-only history. No merge or main-branch push has occurred.
+- Hosted full regression for `f822148` exposed a missing helper dependency in `qa/modules/combat/nl_final_books.test.cjs`; the fixture was repaired by including the production helper and adding a direct Lôi Cổ morale assertion. All combat Node suites now pass locally (14/14).
+- This follow-up does not alter runtime code or generated HTML; its evidence remains bound to canonical HTML SHA-256 `8b6ebcaae2a579dfa16ba26a4dac148267d456b8609e25568c4a0e5f58a5733c`.
 
 ## Latest completed batch
 
@@ -36,7 +36,7 @@ Canonical one-file build is 84,139,056 bytes, SHA-256 `8b6ebcaae2a579dfa16ba26a4
 - 30/30 runtime screen captures passed at 1280×720 and 390×844 with zero browser errors and live recruit/formations Save-v5 interactions.
 - Video contains 52 frames from four actual native P2 events, including Quan Vũ's skill hit; zero browser errors.
 
-Hosted workflows for the new commit have not been observed yet. Earlier exact-SHA CI failed A2 because it did not open the recruitment pane through the visible Heroes UI, and failed R04 because it selected a hidden stage action. Both fixes pass locally. Do not wait for CI before continuing independent implementation and do not rerun the same SHA.
+Exact-SHA CI for `f822148` reports WLY2 source build PASS. Full regression failed only because its counter test fixture did not include `mobileApplySourceLureMorale`; the fixture correction and an explicit morale-event assertion pass in the local combat suite. One Link was still in progress at last inspection. Check the follow-up SHA's Actions results once available, but continue independent implementation without waiting or rerunning the same SHA.
 
 ## Open product gaps
 
@@ -48,7 +48,6 @@ Hosted workflows for the new commit have not been observed yet. Earlier exact-SH
 
 ## Immediate continuation
 
-1. Review the diff and exact current status; remove only generated `__pycache__` files, and distinguish canonical evidence images from incidental QA captures.
-2. Commit the built HTML, generator/runtime fixes, focused QA, evidence and checkpoint updates on this branch; push without force after verifying remote compatibility.
-3. Inspect CI for the new exact SHA. Continue gameplay work while it runs; fix real failures, retain assertions and run only affected focused gates per batch.
-4. Choose the next high-value unresolved G01–G09 gameplay subsystem from `docs/NGOA_LONG_G01_G09_COMPLETION_CHECKLIST.md`; update this checkpoint after concrete implementation and evidence.
+1. Confirm the latest pushed SHA and its Actions runs on this feature branch.
+2. Continue the highest-value unresolved G01–G09 runtime work from `docs/NGOA_LONG_G01_G09_COMPLETION_CHECKLIST.md`; preserve exact source behavior and label unknown formulas as simulated.
+3. Use focused gates for changed systems, retain assertions, and update the checkpoint after concrete implementation and evidence.

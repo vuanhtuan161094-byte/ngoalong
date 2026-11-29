@@ -4,6 +4,7 @@ const src=fs.readFileSync(path.resolve(__dirname,'../../../tools/nl_content_c_ru
 const extract=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b));
 const helpers=extract('function mobileBookHas(','function mobileSingleHit(')+extract('function mobileBookCleanse(','function mobileApplyTurnPassives(');
 const wikiValueHelper=extract('function wikiValue(','function wikiEliteShield(');
+const lureMoraleHelper=extract('function mobileApplySourceLureMorale(','function mobileBookSpring(');
 function run(id,grade,roll,turn=2){
  const ally={name:'A',hp:50,maxHp:100,morale:0,slot:0,effects:[],nlMobileTraining:{book:{id,grade,name:'Book',desc:'test'}},nlMobileBookTurns:turn};
  const enemy={hp:100,maxHp:100,morale:100,slot:0,effects:[{kind:'buff',turns:2}]};
@@ -20,14 +21,28 @@ test('attribute book uses bounded temporary flat modifier',()=>{const c=run('11'
 test('Spring consumes a layer, heals actual HP and respects Break',()=>{const c=run('7',5,0);assert.equal(vm.runInContext('mobileBookSpring(ally)',c),41);assert.equal(c.ally.hp,91);assert.equal(c.ally.effects[0].mobileSourceValues.layers,1);});
 
 test('counter uses source chance, one response per defender, no recursive turns or replay',()=>{
- const source=wikiValueHelper+extract('function mobileCounterChance(','p2Perform=function(actor){\n // A silence');
- const a={name:'A',team:'p',slot:0,hp:100},b={name:'B',team:'e',slot:0,hp:100,nlMobileTroop:{strikeBack:.25},effects:[{turns:2,stacks:1,mobileSource:{wikiStack:true},mobileSourceValues:{wikiCounterAny:.25}}]};
+ const source=wikiValueHelper+lureMoraleHelper+extract('function mobileCounterChance(','p2Perform=function(actor){\n // A silence');
+ const a={name:'A',team:'p',slot:0,hp:100},b={name:'B',team:'e',slot:0,hp:100,morale:50,nlMobileTroop:{strikeBack:.25},effects:[{turns:2,stacks:1,mobileSource:{wikiStack:true},mobileSourceValues:{wikiCounterAny:.25}},{kind:'mobile-source-lure-morale',turns:2,mobileSourceValues:{moraleOnNormalOrCounter:15}}]};
  const event={actor:'A',mode:'normal',description:'normal',hits:[{team:'e',slot:0,amount:20},{team:'e',slot:0,amount:10}]};
- const ctx={actor:a,event,battle:{p:[a],e:[b]},nat:x=>Math.max(0,Math.floor(Number(x)||0)),p2Random:()=>.49,p2Snapshot:()=>({}),mobileBookHas:()=>false,MOBILE_CONTROL_STATUS:'control',MOBILE_SLEEP_STATUS:'sleep',
+ const ctx={actor:a,event,battle:{p:[a],e:[b]},nat:x=>Math.max(0,Math.floor(Number(x)||0)),p2Random:()=>.49,p2Snapshot:()=>({}),p2Morale:(u,delta)=>u.morale=Math.min(200,u.morale+delta),document:{getElementById:()=>null},mobileBookHas:()=>false,MOBILE_CONTROL_STATUS:'control',MOBILE_SLEEP_STATUS:'sleep',
  mobileSingleHit:(attacker,target,kind,mult)=>{assert.equal(mult,.6);target.hp-=20;return {team:target.team,slot:target.slot,amount:20};}};
  vm.createContext(ctx);vm.runInContext(source+';mobileResolveCounters(actor,event);',ctx);
  assert.equal(a.hp,80);assert.equal(event.hits.length,3);assert.equal(event.hits[2].mobileCounter,true);
- ctx.battle.replay=true;vm.runInContext('mobileResolveCounters(actor,event);',ctx);assert.equal(a.hp,80);
+ assert.equal(b.morale,65);assert.equal(event.mobileSourceLureMorale[0].trigger,'counter');
+ ctx.battle.replay=true;vm.runInContext('mobileResolveCounters(actor,event);',ctx);assert.equal(a.hp,80);assert.equal(b.morale,65);
+});
+
+test('Lôi Cổ resolves its morale event after a normal action',()=>{
+ const a={name:'A',team:'p',slot:0,hp:100,morale:30,effects:[{kind:'mobile-source-lure-morale',turns:2,mobileSourceValues:{moraleOnNormalOrCounter:15}}]};
+ const b={name:'B',team:'p',slot:1,hp:100,morale:40,effects:[]},dead={name:'Dead',team:'p',slot:2,hp:0,morale:20,effects:[]};
+ const event={actor:'A',mode:'normal',description:'normal',hits:[]};
+ const ctx={a,b,dead,event,battle:{p:[a,b,dead],e:[],replay:false},p2Morale:(u,delta)=>{u.morale=Math.min(200,u.morale+delta);},p2Snapshot:()=>({p:[a.morale,b.morale,dead.morale]}),document:{getElementById:()=>null}};
+ vm.createContext(ctx);vm.runInContext(lureMoraleHelper+';mobileApplySourceLureMorale(a,event,"normal");',ctx);
+ assert.deepEqual([a.morale,b.morale,dead.morale],[45,55,20]);
+ assert.equal(event.mobileSourceLureMorale.length,2);assert.equal(event.mobileSourceLureMorale[0].classification,'SIMULATED_SOURCE_MORALE_MAGNITUDE');
+ assert.match(event.description,/Lôi Cổ đánh thường/);
+ ctx.battle.replay=true;vm.runInContext('mobileApplySourceLureMorale(a,event,"normal")',ctx);
+ assert.deepEqual([a.morale,b.morale,dead.morale],[45,55,20]);
 });
 
 test('R5 periodic effects use owner action, no recursion, no newly applied tick',()=>{
