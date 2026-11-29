@@ -8,9 +8,9 @@ The required authority docs and `.agents/skills/ngoalong-luna-final/SKILL.md` we
 
 ## Branch and current workspace
 
-- Branch `feature/ngoalong-v1-complete` currently points to pushed fixture follow-up `25933676e4b454ded896a6d904fb9173f5790d36`; it retains the earlier branch history. No merge or main-branch push has occurred.
+- Branch `feature/ngoalong-v1-complete` currently points to pushed gameplay commit `d1e13bfba9ce1dc9a8a69c242f59835be9f5c63c`; it retains the earlier branch history. No merge or main-branch push has occurred.
 - The exact-SHA full regression and One Link UI review for `2593367` both passed. The full regression failure at parent `f822148` was a missing production helper in the test fixture; that fixture now includes `mobileApplySourceLureMorale` and asserts both normal-action and counter morale events.
-- The current gameplay worktree adds two source-exact item bundle effects, a deterministic seed for the ordered multi-hit smoke, and current HTML/evidence receipts. Rebuild/canonical checks, 34 item Node tests, item browser integration 31/31, and Content C browser 225/225 passed locally. The current candidate HTML is 84,140,625 bytes, SHA-256 `c9e6fca24e8c8f9c59aa8af503f37eb2ec3c5d68efa850986e9299c7b0e581e2`.
+- The latest gameplay commit adds Wiki effect 34 Thi Độc to the sole native P2 event path, with source-triggered poison transfer and explicit SIMULATED values for magnitude, recipient-side interpretation and transferred duration. It also includes the previous source-exact item bundle work and fresh runtime evidence. Rebuild/canonical checks, Content C browser 227/227, item browser flow, and 30/30 screenshot recapture passed locally. The current canonical HTML is 84,145,429 bytes, SHA-256 `477432e70c3c14ea58f032fb150ec4c81d469986516fbaa91ba70593fc05902f`.
 
 ## Latest completed batch
 
@@ -24,13 +24,15 @@ G01 source-skill/P2 work:
 
 G04 extension: item 458 grants its Wiki quantities of Trân Châu ×20, Ngọc Bôi ×10 and Kim Lô ×3. Item 1105 grants exactly 1,000 Chinh Chiến EXP. Both use existing item receipts and Save-v5 wallets; the interface distinguishes source quantities from simulated merchant price. Browser tests use the real runtime transactions.
 
-Canonical one-file build is 84,140,625 bytes, SHA-256 `c9e6fca24e8c8f9c59aa8af503f37eb2ec3c5d68efa850986e9299c7b0e581e2`. `qa/finalization-evidence/screenshots/results.json`, 30 desktop/mobile screen captures, the P2 combat MP4 and its receipt bind to this hash. Video SHA-256: `93d8c8cd38de7104492b4995385b5c45c8f76436360774489b7286eedf51d56f`.
+G01 effect 34: source status Thi Độc now remains on the affected unit until damaged, then applies Trúng Độc to living units on the affected unit’s side through native P2. The initial skill hit is excluded from triggering the newly applied status. Wiki supplies the damage trigger and the observed effect-detail magnitude; interpreting the magnitude as current-troop percent, the recipient side and transferred duration are simulated and exposed in unresolved metadata.
+
+Canonical one-file build is 84,145,429 bytes, SHA-256 `477432e70c3c14ea58f032fb150ec4c81d469986516fbaa91ba70593fc05902f`. `qa/finalization-evidence/screenshots/results.json`, 30 desktop/mobile screen captures, the P2 combat MP4 and its receipt bind to this hash. Video SHA-256: `609ff4d64d621184c47ab9b7d667fa7e656a62cec379fb201f1964afd82ddfed`.
 
 ## Focused evidence on this build
 
 - Data validation and hero manifest check passed.
 - All canonical build `--check` gates passed.
-- Content C Chromium browser: 225/225, zero page errors.
+- Content C Chromium browser: 227/227, zero page errors; includes native P2 poison transfer on a later damage event and verifies no spread from the cast that applies the status.
 - Item integration browser: 31/31; focused item Node suites: 34/34.
 - Classic A2 Chromium browser passed, including recruit/Save-v5 paths.
 - R04 Chromium runtime pilot: 20/20 desktop/mobile, zero browser errors.
@@ -38,12 +40,12 @@ Canonical one-file build is 84,140,625 bytes, SHA-256 `c9e6fca24e8c8f9c59aa8af50
 - 30/30 current-candidate runtime screen captures passed at 1280×720 and 390×844 with zero browser errors and live recruit/formations Save-v5 interactions.
 - Video contains 52 frames from four actual native P2 events, including Quan Vũ's skill hit; zero browser errors.
 
-Exact-SHA CI for `25933676e4b454ded896a6d904fb9173f5790d36`: full regression and One Link UI review pass, WLY2 source asset build pass. The G04 extension candidate listed above has not yet been pushed or CI-checked.
+Exact-SHA CI for `f2458339df12c738cc5b54dace90b29d865880b1`: full regression and One Link UI review passed. Current exact-SHA full regression and WLY2 source build for `d1e13bfba9ce1dc9a8a69c242f59835be9f5c63c` are running: [full regression](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46299949622), [WLY2 source build](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46299949584).
 
 ## Open product gaps
 
 - Product is **NOT COMPLETE**. Continue G01–G09 and verify live state changes, Save/load, battle and replay.
-- Current NPC skill audit: 25,195 units; 8,087 morale variables simulated, zero unresolved morale variables; 90 source-status IDs, 39 legacy IDs; 1,311 unresolved secondary-effect records.
+- Current NPC skill audit: 25,195 units; 8,087 morale variables simulated, zero unresolved morale variables; 91 source-status IDs, 39 legacy IDs; 1,270 unresolved secondary-effect records.
 - G04 still has 585 fallback rows (355 typed, 230 untyped), plus unresolved item-acquisition and development-material routes.
 - Six exact-ID hero portrait/full-body assets are missing: Mã Hưu, Vương Nguyên Cơ, Phục Thọ, Tào Tiết, Trương Tinh Thái, Bộ Luyện Sư. Preserve ART HOLD.
 - Source parity, economy balance and owner/device acceptance remain open. Static source-reference audit reports `gameplayReady: 0`.
