@@ -1,22 +1,24 @@
 # Finalization checkpoint
 
-Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest gameplay commit: `36e2d480ea2ce911349a788399766f725b4be877` (pushed). Release state: **NOT COMPLETE**; no merge performed.
+Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest gameplay commit: `d0c11e72f66ebea8fa2bcb397230eef42b4cbef1` (pushed). Release state: **NOT COMPLETE**; no merge performed.
 
 ## Completed batches
 
-- G05: city map stays contained at desktop and mobile sizes; WLY2 building anchors align (`c11a552`).
-- G04: seven Mobile event reward boxes and seven Avatar crates settle through the inventory receipt ledger and Save v5 (`4043e04`).
-- G04: source loot parser now recognizes named `Mở/Dùng nhận` tables with or without a colon. It connects verified wallet amounts, actual source item stacks, Tranh Long Ngọc enhancement currency, awakening materials, elite books and cosmetic unlocks. Incomplete reward lists keep their existing fallback (`36e2d48`).
-- The generated offline `index.html` is 84,074,079 bytes, SHA-256 `3b0d827ce7078dd0f3456d0b115da7e545fe98010c210990b907b48f383db5e2`.
+- G05: WLY2 city map stays contained; building anchors align (`c11a552`).
+- G04: seven Mobile reward boxes and seven Avatar crates settle through the inventory receipt ledger and Save v5 (`4043e04`). Named loot now maps complete descriptions to real wallets, item IDs and cosmetic unlocks (`36e2d48`).
+- B04: P2 compact roster heading follows the Save-v5 selected nation; combat authority and unit rendering remain native P2 (`3ffaaf1`).
+- G04: Ngọa Long Chương now offers its four Wiki-listed exchange categories through the existing inventory UI and receipt ledger. Quantities and shop access are marked SIMULATED (`d0c11e7`).
+- Offline `index.html`: 84,078,086 bytes; SHA-256 `b266b2d8e288bec63a4262f276a6d2436ec619df5ecc76f83dfda8cb1536d078`.
 
-## Evidence
+## Verification
 
-- `qa/nl_item_mobile_source_loot_group08.test.cjs`: 6/6 Node engine/parser cases passed; event reward table tests: 3/3.
-- After the loot change, `tools/build_ngoa_long_items_v1.py` and `--check` passed with the same artifact hash. Data validation, hero asset verification and the mode/R03/R04 builders and reproducibility checks passed in the preceding canonical build.
-- The prior candidate passed the inventory Chromium gate 27/27. It was not rerun here: this workspace has no Playwright Chromium executable, and the Cloud Desktop control tool is not exposed in this session. Hosted CI was not awaited.
+- Choice exchange, named loot and event reward tests: 13/13 passed; exchange fallback-builder, Save-v5 wallet, duplicate receipt, invalid choice and UI action are covered.
+- Item builder reproducibility, mode builder check, data validator, JavaScript syntax checks and `git diff --check` passed.
+- Chromium was not rerun for these batches: this workspace has no Playwright Chromium executable and the Cloud Desktop control tool is unavailable. The previous inventory browser run was 27/27 before the named-loot and choice-exchange changes.
+- `qa/nl_item_consumables_ui_group08.test.cjs` still has three stale fixture assertions expecting archived `VNG_WIKI_MOBILE_CURRENT` records in the current-edition-only Wiki view; no test was weakened. The new exchange UI is covered by its focused test.
 
 ## Remaining work
 
-- G01–G09 gameplay/source parity, UI/reload coverage, balance and device acceptance remain open. G04 still has 585 typed or generic simulated fallback rows; gem acquisition and development-material coverage are incomplete. See [NGOA_LONG_G01_G09_COMPLETION_CHECKLIST.md](NGOA_LONG_G01_G09_COMPLETION_CHECKLIST.md).
-- Runtime roster: 374 identities; 368 have portrait and full-body art. Missing: `mobile-vng-hero-3488` (Mã Hưu), `mobile-vng-hero-3531` (Vương Nguyên Cơ), `mobile-vng-hero-3972` (Phục Thọ), `mobile-vng-hero-3973` (Tào Tiết), `mobile-vng-hero-3974` (Trương Tinh Thái), and `mobile-vng-hero-3975` (Bộ Luyện Sư).
-- Product-owner visual and device acceptance remain pending. Preserve ART HOLD; do not merge or mark the product complete.
+- G01–G09 parity, live UI/reload coverage, economy balance and owner/device acceptance remain open. G04 still has 585 typed or generic simulated fallback rows, plus unresolved acquisition and development-material routes. See [NGOA_LONG_G01_G09_COMPLETION_CHECKLIST.md](NGOA_LONG_G01_G09_COMPLETION_CHECKLIST.md).
+- Six runtime heroes still lack exact-ID portrait and full-body art; do not substitute unrelated art. Preserve ART HOLD.
+- Continue implementation on this branch. Do not merge or mark the product complete.
