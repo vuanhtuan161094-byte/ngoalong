@@ -1,6 +1,6 @@
 # Finalization checkpoint
 
-Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest product commit: `ddfcd96d48c23307278c7f1618cd303b6f3984f3`.
+Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest product commit: `c11a5520b5c2046232e0b24bcad9d6bc72e0c8ee`.
 
 ## Completed
 
@@ -12,7 +12,7 @@ Date: 2026-11-29. Branch: `feature/ngoalong-v1-complete`. Latest product commit:
 
 ## Current batch
 
-G04 event collections are pushed through `b5816a822c316a6fd26e247c0ce36b94462e1922`. G05 city sizing fix is locally verified: canonical data/build checks passed, city browser gate 9/9, and the downloaded WLY2 build reproduced `cover, cover` then passed the source-map containment check with the new higher-specificity selector. The city fix is ready to commit and push; no full regression is being awaited.
+G04 event collections are pushed through `b5816a822c316a6fd26e247c0ce36b94462e1922`. G05 city sizing fix is committed as `c11a5520b5c2046232e0b24bcad9d6bc72e0c8ee`; canonical data/build checks and city browser gate 9/9 passed. A downloaded WLY2 build reproduced `cover, cover` and the new higher-specificity selector changed it to `contain, contain` with building anchors still aligned. The branch was at `b5816a822c316a6fd26e247c0ce36b94462e1922` before this push; no full regression is being awaited.
 
 ## Remaining work
 
