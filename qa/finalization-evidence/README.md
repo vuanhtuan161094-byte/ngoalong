@@ -1,10 +1,10 @@
 # Runtime evidence
 
-Captured from the canonical one-file build (`index.html`: 84,190,371 bytes, SHA-256 `9fdb918bc47b95bd4a62840ac5d84b35b8c2a455c21551f6235b12a6373f3f31`). The screenshot results and P2 video receipts bind to this exact HTML hash. These files document actual Chromium runtime behavior; they do not establish full product completion or device acceptance.
+These are historical captures from the prior canonical one-file build (`index.html`: 84,190,371 bytes, SHA-256 `9fdb918bc47b95bd4a62840ac5d84b35b8c2a455c21551f6235b12a6373f3f31`). The current HTML is 84,191,426 bytes, SHA-256 `fb56ca35fd8f4f462275c7c9faa8c0c470a98cdc1505bf28ed7a101d4b4468ca`; these receipts do not cover the current Ma Long Tịnh Hóa change. Refresh screenshots and video after a larger gameplay batch before using them for final acceptance. The captures document actual Chromium behavior for their bound build and do not establish full product completion or device acceptance.
 
 ## Runtime screens
 
-The browser capture passed 30/30 screens at desktop `1280×720` and mobile `390×844`, including fixed-page overflow, navigation and visible subwindows. It also passed live recruitment and formation pick/save/reload interactions. Full machine-readable results and canonical HTML SHA are in [screenshots/results.json](screenshots/results.json). Content C passes 252/252 on this build, including Hổ Tiếu's source-ordered hits and conditional control, Hỏa Ngưu/Man Ngưu's three-stack control and replay, and Thiên Nhẫn Tố Giang's one-turn Vỡ Trận only on targets carrying Thiên Hỏa. Vỡ Trận's actual native P2 damage and healing caps are covered.
+The browser capture passed 30/30 screens at desktop `1280×720` and mobile `390×844`, including fixed-page overflow, navigation and visible subwindows. It also passed live recruitment and formation pick/save/reload interactions. Full machine-readable results and the historical canonical HTML SHA are in [screenshots/results.json](screenshots/results.json). On the currently rebuilt HTML, Content C passes 254/254 with no page errors, including the native Ma Long Tịnh Hóa damage multiplier; the new HTML does not yet have refreshed screen/video receipts.
 
 ### Desktop 1280×720
 

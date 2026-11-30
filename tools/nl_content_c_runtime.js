@@ -1524,6 +1524,9 @@ function mobileSourceApplications(skill,effects){
       directActionChance?Number(directActionChance[1].replace(',','.'))/100:1;
   const magnitude=detailFold.match(/(\d+(?:[.,]\d+)?)\s*%/);
   const percent=magnitude?Number(magnitude[1].replace(',','.'))/100:null;
+  const sourceBuffScale=rule.mechanic==='skill-damage-per-beneficial-buff'&&percent===null?
+    detailFold.match(/^(\d+(?:[.,]\d+)?)\s*[·x*]\s*\d+\s*luot/):null;
+  const sourceBuffScaleValue=sourceBuffScale?Number(sourceBuffScale[1].replace(',','.')):null;
   const perHit=/moi lan\s+(?:gay\s+)?sat thuong/.test(fold);
   const app={sourceId:id,sourceName:sourceEffect.name,sourceDescription:catalog.ing||'',sourceEffectDescription:sourceEffect.desc||'',detail,
     kind:rule.kind,mechanic:rule.mechanic,scope,turns:instant?0:Number(duration[1]),chance,values:{},
@@ -1684,6 +1687,14 @@ function mobileSourceApplications(skill,effects){
     app.values.damageBonusPerBeneficialBuff=percent;
     app.values.beneficialBuffCountClassification='SIMULATED_DISTINCT_ACTIVE_STATUS_TYPES';
     app.formulaClassification='SOURCE_EXACT_WITH_SIMULATED_BUFF_COUNTING';
+  }else if(rule.mechanic==='skill-damage-per-beneficial-buff'&&sourceBuffScaleValue!==null){
+    app.sourceMagnitude=sourceBuffScaleValue;
+    app.values.damageBonusPerBeneficialBuff=sourceBuffScaleValue/100;
+    app.values.beneficialBuffCountClassification='SIMULATED_DISTINCT_ACTIVE_STATUS_TYPES';
+    app.formulaClassification='SIMULATED_SOURCE_MAGNITUDE_AS_PERCENT_PER_BENEFICIAL_STATUS_TYPE';
+    app.valueEvidence={classification:'SOURCE_VALUE_OBSERVED_SEMANTICS_UNKNOWN',sourceEffectId:id,sourceDetail:detail,
+      sourceValue:sourceBuffScaleValue,sourceUnit:'unpublished',simulatedPercentPerBeneficialStatusType:sourceBuffScaleValue};
+    app.unresolvedMechanics=['SOURCE_EFFECT_DETAIL_UNIT_NOT_PUBLISHED','SOURCE_BENEFICIAL_BUFF_COUNTING_RULE_UNPUBLISHED'];
   }
   if(rule.mechanic==='healing-reduction'&&percent!==null)app.values.incomingHealingMultiplier=Math.max(0,1-percent);
   if(rule.mechanic==='healing-received-increase'&&percent!==null){
@@ -1809,7 +1820,7 @@ function mobileSourceApplications(skill,effects){
   const needsValue=['damage-per-harmful','debuff-resistance','periodic-desertion','periodic-healing','counter-increase','damage-reduction','attack-increase','stackable-attack-increase','attack-reduction','critical-increase','defense-reduction','magic-defense-reduction','tactic-defense-reduction','all-defense-reduction','dragon-attack-increase',
    'physical-attack-increase','magic-attack-increase','tactic-attack-increase','physical-attack-reduction','magic-attack-reduction','tactic-attack-reduction','progressive-vulnerability','random-maximum-damage','spreading-burn',
    'skill-damage-per-beneficial-buff','healing-reduction','healing-received-increase','lifesteal'].includes(rule.mechanic);
-  if(needsValue&&percent===null&&!['random-maximum-damage','spreading-burn','periodic-healing','counter-increase'].includes(rule.mechanic))continue;
+  if(needsValue&&percent===null&&sourceBuffScaleValue===null&&!['random-maximum-damage','spreading-burn','periodic-healing','counter-increase'].includes(rule.mechanic))continue;
   rows.push(app);
  }
  const extra=wikiExtraSourceApplications(skill,effects,rows),conditional=mobileSourceConditionalApplications(skill,effects,[...rows,...extra]),statusKinds={

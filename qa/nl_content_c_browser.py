@@ -447,6 +447,7 @@ def main():
             allDefenseProbe=c.skillProbe('Đoạn Lương Phá Trận'),allDefenseDescriptor=allDefenseProbe&&c.describeSkill(allDefenseProbe.skill,'strategist',false,allDefenseProbe.effects),
             purificationProbe=c.skillProbe('Long Uy'),purificationDescriptor=purificationProbe&&c.describeSkill(purificationProbe.skill,'cavalry',false,purificationProbe.effects),
             purificationHighProbe=c.skillProbe('Huyền Tướng'),purificationHighDescriptor=purificationHighProbe&&c.describeSkill(purificationHighProbe.skill,'strategist',false,purificationHighProbe.effects),
+            maLongProbe=c.skillProbe('Ma Long'),maLongDescriptor=maLongProbe&&c.describeSkill(maLongProbe.skill,maLongProbe.role||'strategist',false,maLongProbe.effects),
             magicDefenseProbe=c.skillProbe('Đãng Bình'),magicDefenseDescriptor=magicDefenseProbe&&c.describeSkill(magicDefenseProbe.skill,'strategist',false,magicDefenseProbe.effects),
             tacticDefenseProbe=c.skillProbe('Long Tức'),tacticDefenseDescriptor=tacticDefenseProbe&&c.describeSkill(tacticDefenseProbe.skill,'strategist',false,tacticDefenseProbe.effects),
             compoundDefenseProbe=c.skillProbe('Hủy Diệt'),compoundDefenseDescriptor=compoundDefenseProbe&&c.describeSkill(compoundDefenseProbe.skill,'strategist',false,compoundDefenseProbe.effects),
@@ -480,6 +481,16 @@ def main():
             thinhTheDescriptor?.sourceMoraleEffects?.length===0;
           checks.mobileSourceNPCSkillDiagnostics={sevenStep:sevenStepDescriptor,hoangThien:hoangThienDescriptor,phaDich:phaDichDescriptor,
             nhieuLoan:nhieuLoanDescriptor,thinhThe:thinhTheDescriptor,moonSoul:moonSoulDescriptor,trampling:tramplingDescriptor,tramplingVariant:tramplingVariantDescriptor};
+          const maLongPurification=appOf(maLongDescriptor,'46');
+          checks.mobileSourceMaLongPurificationMagnitude=!!maLongProbe&&maLongProbe.effects?.some(effect=>String(effect.id)==='46'&&effect.detail==='3 · 30 lượt')&&
+            maLongPurification?.scope==='self'&&maLongPurification.turns===30&&maLongPurification.sourceMagnitude===3&&
+            maLongPurification.values?.damageBonusPerBeneficialBuff===.03&&
+            maLongPurification.values?.beneficialBuffCountClassification==='SIMULATED_DISTINCT_ACTIVE_STATUS_TYPES'&&
+            maLongPurification.formulaClassification==='SIMULATED_SOURCE_MAGNITUDE_AS_PERCENT_PER_BENEFICIAL_STATUS_TYPE'&&
+            maLongPurification.valueEvidence?.sourceUnit==='unpublished'&&
+            maLongPurification.unresolvedMechanics?.includes('SOURCE_EFFECT_DETAIL_UNIT_NOT_PUBLISHED')&&
+            maLongPurification.unresolvedMechanics?.includes('SOURCE_BENEFICIAL_BUFF_COUNTING_RULE_UNPUBLISHED');
+          checks.mobileSourceMaLongPurificationDiagnostics={probe:maLongProbe&&{mapId:maLongProbe.mapId,npcId:maLongProbe.npcId,skill:maLongProbe.skill,effects:maLongProbe.effects},application:maLongPurification};
           const moonSoulApp=appOf(moonSoulDescriptor,'2');
           checks.mobileSourceMoonSoulConditionalDescriptor=!!moonSoulProbe&&moonSoulApp?.requiresSourceEffectId==='33'&&
             moonSoulApp.conditionSourceName==='Nguyệt Hồn'&&moonSoulApp.turns===1&&moonSoulApp.chance===1&&
@@ -1520,6 +1531,32 @@ def main():
               reduced.every(unit=>unit.effects.find(effect=>effect.mobileSource?.sourceEffectId==='21')?.turns===3&&c.p2StatusFactor(unit,'incomingDefenseMultiplier')===.25);
           }else checks.mobileSourceAllDefenseInNativeCombat=false;
           q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const maLongBattle=launchStatusProbe(maLongProbe,true),maLongCaster=maLongBattle?.e?.find(unit=>unit.slot===maLongProbe?.slot&&unit.nlMobileSource?.sourceSkillName==='Ma Long');
+          if(maLongBattle&&maLongCaster){
+            for(const unit of [...maLongBattle.p,...maLongBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            maLongCaster.morale=100;q.perform(maLongCaster);
+            const maLongEvent=maLongBattle.events.at(-1),maLongStatus=maLongCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='46'),
+              target=maLongBattle.p.find(unit=>unit.hp>0),plainTarget=structuredClone(target),buffedTarget=structuredClone(target),
+              expectedTarget=structuredClone(target),
+              buffKinds=['mobile-source-physical-attack-up','mobile-source-magic-attack-up'];
+            for(const current of [plainTarget,buffedTarget,expectedTarget]){current.maxHp=current.hp=1000000000000;current.alive=true;current.effects=[];}
+            buffedTarget.effects=buffKinds.map(kind=>({kind,turns:1,stacks:1}));
+            maLongCaster.nlMobileSourceSkillAction=true;maLongCaster.crit=0;
+            const priorMaLongSeed=maLongBattle.seed;maLongBattle.seed=24681357;
+            const plainMaLongHit=c.p2Hit(maLongCaster,plainTarget,'magic',1),plainMaLongSeedAfter=maLongBattle.seed;maLongBattle.seed=24681357;
+            const buffedMaLongHit=c.p2Hit(maLongCaster,buffedTarget,'magic',1),buffedMaLongSeedAfter=maLongBattle.seed;maLongBattle.seed=24681357;
+            const expectedMaLongHit=c.p2Hit(maLongCaster,expectedTarget,'magic',1.06),expectedMaLongSeedAfter=maLongBattle.seed;maLongBattle.seed=priorMaLongSeed;
+            const maLongBuffRatio=plainMaLongHit?.amount?buffedMaLongHit?.amount/plainMaLongHit.amount:0;
+            checks.mobileSourceMaLongPurificationNativeP2=maLongEvent?.skill==='Ma Long'&&maLongStatus?.turns===30&&
+              maLongStatus.mobileSourceValues?.damageBonusPerBeneficialBuff===.03&&
+              plainMaLongHit?.amount>0&&buffedMaLongHit?.amount>plainMaLongHit.amount&&
+              buffedMaLongHit?.amount===expectedMaLongHit?.amount&&buffedMaLongSeedAfter===expectedMaLongSeedAfter;
+            checks.mobileSourceMaLongPurificationNativeDiagnostics={event:{skill:maLongEvent?.skill,actor:maLongEvent?.actor},status:maLongStatus,
+              targetBeneficialKinds:buffKinds,
+              hits:{plain:plainMaLongHit,buffed:buffedMaLongHit,direct106Percent:expectedMaLongHit,ratio:maLongBuffRatio,expected:1.06,
+                plainSeedAfter:plainMaLongSeedAfter,buffedSeedAfter:buffedMaLongSeedAfter,expectedSeedAfter:expectedMaLongSeedAfter}};
+          }else {checks.mobileSourceMaLongPurificationNativeP2=false;checks.mobileSourceMaLongPurificationNativeDiagnostics={battle:!!maLongBattle,caster:!!maLongCaster,probe:maLongProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           document.querySelector('.nav[data-tab="city"]')?.click();
           checks.tower=c.startTower()&&q.debugBattle()?.nlContentC?.floor===21&&q.getGame().activity.towerTries===2;
           const tb=q.debugBattle(),towerBefore=q.getGame(),expected=c.towerRewards(21),soulBefore=c.state().soul,towerMeritBefore=q.getGame().nlClassicA.merit;
@@ -1728,6 +1765,8 @@ def main():
             summary["mobileSourceCritDamageDiagnostics"]=out.get("mobileSourceCritDamageDiagnostics")
         if any(key in failed for key in ("mobileSourceDiKeDescriptor","mobileSourceDiKeMagnitudeVariants","mobileSourceDiKeNativeP2","mobileSourceDiKeCascadeOnce")):
             summary["mobileSourceDiKeDiagnostics"]=out.get("mobileSourceDiKeDiagnostics")
+        if any(key in failed for key in ("mobileSourceMaLongPurificationMagnitude","mobileSourceMaLongPurificationNativeP2")):
+            summary["mobileSourceMaLongPurificationDiagnostics"]=out.get("mobileSourceMaLongPurificationNativeDiagnostics")
         print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
     server.shutdown();server.server_close();server_thread.join(timeout=1)
