@@ -61,3 +61,6 @@
 
 - The managed cloud environment is authorized for this task. Use the existing `/workspace/ngoalong` checkout. Verify which Python/Playwright/Chromium tools are installed in the selected environment; it may provide system Chromium rather than a Playwright-downloaded browser. The game itself needs no credentials, backend, or CDN. Do not create another checkout or change environment secrets/network permissions unless the task requires it.
 - Repository onboarding config is a reviewable draft; saving it does not publish the environment. Never put credentials in scripts or configuration.
+
+## Shared game production toolchain — owner update 2026-11-30
+Read [.agents/skills/game-production-toolchain/SKILL.md](.agents/skills/game-production-toolchain/SKILL.md) and [tool commands](tools/game-production/README.md) before relevant art, UI, map, sprite, VFX or Web tasks. Use actual tools and integrate results into the existing game. Install only relevant profiles. Keep existing engine, scope, branch, save and release authority. No full CI per ordinary commit. Tool smoke is not game QA. This kit does not authorize engine migration or additional agents.
