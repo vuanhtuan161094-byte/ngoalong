@@ -6,6 +6,7 @@ The D2 hero-screen batch is verified on `feature/ngoalong-v1-complete`. Final QA
 
 - Hero browser capture: 12/12 system tabs, Save v5, selection `guan` survives reload, no page errors, no broken visible images, no document overflow.
 - CL-P4: 27/27 checks pass, including 49 stable roster IDs, 30 exact-ID portraits, free/paid recruitment, campaign battles/rewards and reload.
+- Focused gameplay closure on the same HTML SHA: hero gameplay Node tests pass 15/15; `qa/nl_progression.py` passes 24/24 for live equipment/training and Save v5; premium browser capture passes 26 desktop/mobile screens. A visible UI journey trained Lưu Bị Lv1→2 for 700 Bạc, assigned Thuẫn Binh ID 15 for 250 Bạc, confirmed the troop ID in P2, and reloaded the trained/troop state through Save v5 with zero page errors. The valid test fixture unlocked resource/barracks/commander conditions without bypassing UI actions or costs. Evidence: `qa/finalization-evidence/2026-11-30-d2-hero/hero-action-journey/`.
 - Same-state before/after screenshots, comparison, contact sheet, 12 raw tab captures and reports: `qa/finalization-evidence/2026-11-30-d2-hero/`.
 - ART HOLD remains active. Six exact-ID portrait/full-body assets are still missing: Mã Hưu, Vương Nguyên Cơ, Phục Thọ, Tào Tiết, Trương Tinh Thái and Bộ Luyện Sư. Owner visual review and broader product/regression gates remain pending; do not mark the full game complete.
 

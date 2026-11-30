@@ -1,0 +1,57 @@
+{
+  "run": "visible UI interactions against canonical local HTML",
+  "fixture": "test-only in-game silver, merit, barracks and commander unlock gates; no event-handler bypass",
+  "checks": [
+    {
+      "action": "Huấn luyện ×1 via visible button",
+      "hero": "liu",
+      "silverCost": 700,
+      "before": {
+        "level": 1,
+        "xp": 0,
+        "troops": 300
+      },
+      "after": {
+        "level": 2,
+        "xp": 17,
+        "troops": 300
+      },
+      "saveVersion": 5,
+      "receipt": "training-batch",
+      "pass": true
+    },
+    {
+      "action": "Binh chủng: chọn select + xác nhận qua giao diện",
+      "hero": "liu",
+      "troopId": "15",
+      "displayedCost": {
+        "silver": 250,
+        "merit": 0
+      },
+      "debited": {
+        "silver": 250,
+        "merit": 0
+      },
+      "p2TroopId": "15",
+      "saveVersion": 5,
+      "pass": true
+    },
+    {
+      "action": "Save v5 reload restores selected hero, training and troop in P2",
+      "pass": true
+    }
+  ],
+  "reload": {
+    "selected": "liu",
+    "version": 5,
+    "level": 2,
+    "assigned": "15",
+    "p2": "15"
+  },
+  "pageErrors": [],
+  "status": "PASS",
+  "branch": "feature/ngoalong-v1-complete",
+  "tested_head_before_evidence_commit": "8a99a4dbdd420cac4890f33340c0d5a7c4a107a3",
+  "html_sha256": "8cc9b091933cf14c8393ad777329364af9331e93eba747ac8a6b205dbc26a7f9",
+  "browser": "system Chromium /usr/bin/chromium against local HTTP preview"
+}

@@ -1,0 +1,110 @@
+{
+  "milestone": "NL-R03-PROGRESSION",
+  "total": 24,
+  "passed": 24,
+  "failed": [],
+  "pageErrors": [],
+  "checks": [
+    {
+      "name": "JSON catalog matches every retained equipment and technology ID",
+      "pass": true
+    },
+    {
+      "name": "all 14 pre-existing hero IDs and gameplay fields bind unchanged from JSON while extended roster data remains",
+      "pass": true
+    },
+    {
+      "name": "runtime hero data is project-simulated and separate from the empty Wiki hero catalogue",
+      "pass": true
+    },
+    {
+      "name": "14 existing per-hero combat skill descriptors bind from JSON without replacing CL expansion skills",
+      "pass": true
+    },
+    {
+      "name": "legacy Save v5 loads its existing inventory and technology keys",
+      "pass": true
+    },
+    {
+      "name": "project content stays explicitly simulated and Wiki item names remain unimported",
+      "pass": true
+    },
+    {
+      "name": "JSON research effects change real attack, defense, magic, HP and starting morale lanes",
+      "pass": true
+    },
+    {
+      "name": "commerce and harvest research data drives real timed resource production",
+      "pass": true
+    },
+    {
+      "name": "recruit research changes the live barracks reserve-capacity display",
+      "pass": true
+    },
+    {
+      "name": "shop buys a JSON-defined item at the WEB silver/grain quote and preserves legacy iron",
+      "pass": true
+    },
+    {
+      "name": "equipping a bought weapon updates the actual hero equipment stat lane",
+      "pass": true
+    },
+    {
+      "name": "reinforcement uses the WEB silver/grain quote, preserves iron and changes combat stats",
+      "pass": true
+    },
+    {
+      "name": "first research purchase uses the WEB silver cost and preserves legacy iron and prestige",
+      "pass": true
+    },
+    {
+      "name": "research definitions drive real physical and charge attack calculations",
+      "pass": true
+    },
+    {
+      "name": "next-level research applies its WEB cost formula without charging legacy iron or prestige",
+      "pass": true
+    },
+    {
+      "name": "all research effect targets resolve from catalog definitions",
+      "pass": true
+    },
+    {
+      "name": "research UI derives every level cap from its catalog",
+      "pass": true
+    },
+    {
+      "name": "hero training uses the live Hero Systems quote, applies XP to the classic level curve and records its transaction",
+      "pass": true
+    },
+    {
+      "name": "training, equipment and research retain the unchanged v5 Save key and schema",
+      "pass": true
+    },
+    {
+      "name": "reload preserves trained hero, reinforced gear, research and evolution state",
+      "pass": true
+    },
+    {
+      "name": "older v5 Save initializes optional R03 state without deleting owned items or tech",
+      "pass": true
+    },
+    {
+      "name": "mobile equipment catalog is interactive without horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "mobile research catalog fits and keeps live controls",
+      "pass": true
+    },
+    {
+      "name": "Chromium captured desktop view and reported no page errors",
+      "pass": true
+    }
+  ],
+  "branch": "feature/ngoalong-v1-complete",
+  "tested_head_before_evidence_commit": "8a99a4dbdd420cac4890f33340c0d5a7c4a107a3",
+  "html_sha256": "8cc9b091933cf14c8393ad777329364af9331e93eba747ac8a6b205dbc26a7f9",
+  "browser": "system Chromium /usr/bin/chromium using localhost-served temporary fixture markup",
+  "source_report": "qa/nl_progression.py"
+}
