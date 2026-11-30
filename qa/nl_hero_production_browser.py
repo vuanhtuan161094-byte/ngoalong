@@ -4,6 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 OUT=Path(os.environ.get('NL_HERO_EVIDENCE',str(ROOT/'qa'/'hero-production')))
+GAME_URL=os.environ.get('NGOA_LONG_TEST_BASE_URL') or (ROOT/'index.html').as_uri()
 TABS=['hero','training','troops','commander','specialWeapon','inheritance','destiny','equipment','formation','rewards','recruit','awakening']
 def open_recruit(page,hero_id):
     page.locator('.nav[data-tab="heroes"]').click()
@@ -26,7 +27,7 @@ def main():
         page=browser.new_page(viewport={'width':1280,'height':720})
         page.add_init_script('window.__P2_ENABLE_QA__=true;')
         page.on('pageerror',lambda e:report['page_errors'].append(str(e)))
-        page.goto((ROOT/'index.html').as_uri(),wait_until='domcontentloaded',timeout=180000)
+        page.goto(GAME_URL,wait_until='domcontentloaded',timeout=180000)
         page.locator('.nav[data-tab="heroes"]').click()
         report['runtime'] = page.evaluate("""()=>{const q=window.__P2_QA__, c=window.__NL_CONTENT_C_QA__, g=q.getGame();return {saveVersion:g.version,roster:g.roster,sourceCounts:c.counts,troopCoverage:c.mobileTroopRuntimeCoverage(),skillAudit:c.skillAudit(),auditWarning:'Existing unresolved counter is a lower-bound; partial labels may be excluded'}}""")
         assert report['runtime']['saveVersion']==5

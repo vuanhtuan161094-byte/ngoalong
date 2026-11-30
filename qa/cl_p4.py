@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
+import shutil
 
 from playwright.sync_api import sync_playwright
 from nl_hero_production_browser import open_recruit
@@ -11,6 +13,7 @@ from nl_hero_production_browser import open_recruit
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "qa"
 HTML_PATH = ROOT / "index.html"
+GAME_URL = os.environ.get("NGOA_LONG_TEST_BASE_URL") or HTML_PATH.as_uri()
 RESULT = []
 
 
@@ -56,15 +59,62 @@ def settle_defeat(page):
     }""")
 
 
+def open_world_campaign(page, stage: int = 1) -> str:
+    """Choose the campaign's named window through the visible semantic page selector."""
+    page.evaluate("window.__P2_QA__.selectTab('world')")
+    chooser = page.locator("#nl-screen-select")
+    chooser.wait_for(state="visible", timeout=10000)
+    labels = chooser.locator("option").all_text_contents()
+    target = next((i for i, label in enumerate(labels) if "Trường chinh năm chương" in label), None)
+    if target is None:
+        raise AssertionError(f"Campaign window is missing from semantic navigation: {labels}")
+    chooser.select_option(str(target))
+    button = page.locator(f'[data-cl-p4-stage="{stage}"]')
+    button.wait_for(state="visible", timeout=10000)
+    return labels[target]
+
+
+def collect_production_roster(page):
+    """Visit each user-visible roster page and collect stable IDs and exact portrait bindings."""
+    ids, portraits = [], []
+    while True:
+        page_rows = page.locator(".nlh-portrait-card[data-nlh-hero]").evaluate_all("""cards=>cards.map(c=>{
+          const id=c.dataset.nlhHero,mark=c.querySelector('[data-nlh-roster-portrait]'),img=mark?.tagName==='IMG'?mark:null;
+          const exactImage=!!img&&img.dataset.nlhRosterPortrait===id&&img.getAttribute('src')===window.__NL_HERO_PORTRAIT__(id);
+          const face=mark?.dataset.p4Hero===id||mark?.dataset.clP4Hero===id;
+          const registered=window.__CLTQ_P4_QA__.portraitedIds().includes(id);
+          const name=c.querySelector('b');
+          const nameFits=!!name&&name.scrollWidth<=name.clientWidth+1&&name.scrollHeight<=name.clientHeight+1;
+          return {id,name:name?.textContent?.trim(),nameFits,portrait:exactImage||!!face&&registered};
+        })""")
+        ids.extend(row["id"] for row in page_rows)
+        portraits.extend(row["id"] for row in page_rows if row["portrait"])
+        next_page = page.locator('.nlh-roster-pages [data-nlh-page="next"]')
+        if next_page.is_disabled():
+            break
+        next_page.click()
+    return ids, portraits
+
+
+def first_roster_page(page):
+    previous = page.locator('.nlh-roster-pages [data-nlh-page="prev"]')
+    while not previous.is_disabled():
+        previous.click()
+
+
 def main():
     errors = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+        browser = p.chromium.launch(
+            headless=True,
+            args=["--no-sandbox", "--disable-dev-shm-usage"],
+            executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH") or shutil.which("chromium"),
+        )
         context = browser.new_context(viewport={"width": 1280, "height": 720})
         page = context.new_page()
         page.add_init_script("window.__P2_ENABLE_QA__=true;")
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(HTML_PATH.as_uri(), wait_until="domcontentloaded", timeout=30000)
+        page.goto(GAME_URL, wait_until="domcontentloaded", timeout=30000)
         page.wait_for_function("window.__CLTQ_P4_QA__?.assetsLoaded()", timeout=30000)
 
         base = page.evaluate("window.__P2_QA__.getGame()")
@@ -98,20 +148,22 @@ def main():
 
         make_roster_fixture(page, base, all_ids)
         page.evaluate("window.__P2_QA__.selectTab('heroes')")
-        cards = page.locator(".nlh-portrait-card[data-nlh-hero]")
-        displayed = cards.evaluate_all("(cards)=>cards.map(c=>c.dataset.nlhHero)")
-        check("full roster shows 49 functional hero cards", len(displayed) == 49 and set(displayed) == set(all_ids))
-        # Preserve the original 30-portrait minimum on the actual production roster,
-        # not the retired .hero-card markup; exact-ID art is required.
-        portrait_count = cards.evaluate_all("(cards)=>cards.filter(c=>{const im=c.querySelector('img');return im && im.getAttribute('src')===window.__NL_HERO_PORTRAIT__(c.dataset.nlhHero)}).length")
-        check("production roster shows at least 30 exact-ID illustrated portraits", portrait_count >= 30)
-        page.screenshot(path=str(OUT / "cl-p4-roster-desktop.png"), full_page=True)
+        displayed, portrait_ids = collect_production_roster(page)
+        check("visible roster pagination reaches all 49 functional hero cards by stable ID", len(displayed) == 49 and len(set(displayed)) == 49 and set(displayed) == set(all_ids))
+        check("all roster cards expose readable full names", all(row["name"] and row["nameFits"] for row in displayed))
+        check("production roster shows at least 30 exact-ID illustrated portraits", len(set(portrait_ids)) >= 30)
+        first_roster_page(page)
+        page.screenshot(path=str(OUT / "cl-p4-roster-desktop.png"), full_page=False)
+        page.locator('.nlh-roster-pages [data-nlh-page="next"]').click()
+        page.locator('.nlh-portrait-card[data-nlh-hero="' + all_ids[8] + '"]').click()
+        check("second roster page selects a hero and persists its exact ID", page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero") == all_ids[8])
 
-        page.evaluate("window.__P2_QA__.selectTab('world')")
+        campaign_label = open_world_campaign(page)
+        check("CL-P4 campaign is reachable through its named semantic window", "Trường chinh năm chương" in campaign_label and page.locator('[data-cl-p4-stage="1"]').is_visible())
         check("five-chapter campaign renders all 15 sequential encounters", page.locator(".cl-p4-chapter").count() == 5 and page.locator("[data-cl-p4-stage]").count() == 15)
         check("campaign requires a full, living five-commander army", page.locator('[data-cl-p4-stage="1"]').is_enabled() and page.locator('[data-cl-p4-stage="2"]').is_disabled())
         check("campaign previews matching faction synergy and actual terrain", "Hiệp lực" in page.locator(".cl-p4-readiness").inner_text() and "Sẵn sàng giao chiến 5v5" in page.locator(".cl-p4-readiness").inner_text())
-        page.screenshot(path=str(OUT / "cl-p4-campaign-desktop.png"), full_page=True)
+        page.screenshot(path=str(OUT / "cl-p4-campaign-desktop.png"), full_page=False)
 
         grain_before = page.evaluate("window.__P2_QA__.getGame().grain")
         page.locator('[data-cl-p4-stage="1"]').click()
@@ -129,6 +181,7 @@ def main():
         duplicate = page.evaluate("window.__P2_QA__.getGame()")
         check("calling the completed battle settlement again cannot duplicate rewards or troop receipts", settled == (duplicate["silver"], duplicate["grain"], duplicate["wood"], duplicate["iron"], duplicate["cltq"]["receipts"][:]))
         page.locator('[data-end-battle="1"]').click()
+        open_world_campaign(page)
         check("next campaign stage unlocks only after a recorded win", page.locator('[data-cl-p4-stage="2"]').is_enabled() and page.locator('[data-cl-p4-stage="3"]').is_disabled())
 
         page.reload(wait_until="domcontentloaded", timeout=30000)
@@ -137,7 +190,7 @@ def main():
         check("chapter progress and exact-once rewards survive a file-save reload", loaded["cltq"]["p4"]["progress"] == 1 and loaded["cltq"]["p4"]["rewardedStages"] == [1] and loaded["version"] == 5)
 
         # Force an unlocked boss attempt to a deterministic defeat, then retry successfully.
-        page.evaluate("window.__P2_QA__.selectTab('world')")
+        open_world_campaign(page)
         page.evaluate("window.__CLTQ_P4_QA__.setState({schema:1,progress:2,rewardedStages:[1,2],wins:2,losses:0})")
         page.locator('[data-cl-p4-stage="3"]').click()
         boss = page.evaluate("window.__P2_QA__.getBattle()")
@@ -160,9 +213,9 @@ def main():
 
         page.locator('[data-end-battle="1"]').click()
         page.set_viewport_size({"width": 390, "height": 844})
-        page.evaluate("window.__P2_QA__.selectTab('world')")
+        open_world_campaign(page)
         page.wait_for_timeout(200)
-        page.screenshot(path=str(OUT / "cl-p4-campaign-mobile-390x844.png"), full_page=True)
+        page.screenshot(path=str(OUT / "cl-p4-campaign-mobile-390x844.png"), full_page=False)
         overflow = page.evaluate("document.documentElement.scrollWidth-window.innerWidth")
         check("mobile 390px campaign keeps chapter cards and map inside the viewport", overflow <= 1 and page.locator(".cl-p4-chapter").count() == 5)
         check("Chromium produced no JavaScript page errors", not errors)
