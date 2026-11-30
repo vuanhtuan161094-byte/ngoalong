@@ -70,7 +70,7 @@ def main():
             for(let npcIndex=0;npcIndex<(map.npcs||[]).length;npcIndex++){
               const npc=map.npcs[npcIndex];
               for(const unit of npc.units||[]){
-                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','124','127','121','152','99','122']){
+                for(const id of ['2','33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','124','127','121','152','99','122','92']){
                   const effect=(unit.effects||[]).find(row=>String(row.id)===id);if(!effect||!unit.skill?.desc)continue;
                   const descriptor=c.describeSkill(unit.skill,unit.role||'infantry',npc.boss,unit.effects);
                   const app=descriptor?.sourceApplications?.find(row=>row.sourceId===id);
@@ -100,7 +100,7 @@ def main():
               skillAudit.sourceExactMoraleAdapted>0&&skillAudit.sourceMoraleVariablesSimulated>0&&skillAudit.sourceMoraleVariablesUnresolved===0&&skillAudit.sourceEffectUnits===18250&&
               skillAudit.sourceEffectRows===36480&&skillAudit.sourceEffectIds===134&&skillAudit.sourceEffectNames===134&&
               skillAudit.sourceStatusAdapted>3000&&skillAudit.sourceStatusAdaptedUnits>3000&&skillAudit.legacySourceStatusIds<=39&&skillAudit.sourceStatusIds>=24&&
-              ['99','122'].every(id=>skillAudit.newSourceStatusIds.includes(id))&&
+              ['92','99','122'].every(id=>skillAudit.newSourceStatusIds.includes(id))&&
               skillAudit.simulatedFallback>0&&skillAudit.sourceEdition==='CURRENT_VNG_MOBILE_WIKI_VIETNAMESE'};
           checks.mobileNpcSkillAuditStats=skillAudit;
           checks.mobileItemSourceCatalogueStats=itemCounts;
@@ -1014,6 +1014,38 @@ def main():
               second:{skill:maAmSecondEvent?.skill,stacks:maAmSecondStatus?.stacks,maxHp:maAmSecondMax,expectedMaxHp:maAmSecondExpected,replay:maAmSecondReplay?.maxHp},
               dispel:{removed:maAmDispelRemoved,remaining:maAmDispelProbe?.effects.length},expiry:maAmExpired};
           }else {checks.mobileSourceMaAmNativeP2=false;checks.mobileSourceMaAmDiagnostics={battle:!!maAmBattle,caster:!!maAmCaster,probe:maAmProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const tanVoProbe=sourceStatusSamples['92'],tanVoBattle=launchStatusProbe(tanVoProbe,true),tanVoCaster=tanVoBattle?.e?.find(unit=>unit.slot===tanVoProbe?.slot),tanVoApp=tanVoProbe?.app;
+          checks.mobileSourceTanVoDescriptor=tanVoApp?.scope==='targets'&&tanVoApp.turns===1&&tanVoApp.chance===.15&&
+            tanVoApp.chanceClassification==='SOURCE_EXACT_EFFECT_APPLICATION_CHANCE'&&tanVoApp.values?.controlChanceBonusAtZeroTroops===.2&&
+            tanVoApp.formulaClassification==='SOURCE_LOW_TROOP_CONFUSION_VULNERABILITY_WITH_SIMULATED_LINEAR_CHANCE_RAMP'&&
+            tanVoApp.unresolvedMechanics?.includes('SOURCE_TAN_VO_CONTROL_CHANCE_BONUS_BY_TROOPS_UNPUBLISHED');
+          if(tanVoBattle&&tanVoCaster&&tanVoApp){
+            for(const unit of [...tanVoBattle.p,...tanVoBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            const application=tanVoCaster.nlCDescriptor.sourceApplications.find(row=>row.sourceId==='92');if(application)application.chance=1;
+            tanVoCaster.morale=100;q.perform(tanVoCaster);
+            const tanVoEvent=tanVoBattle.events.at(-1),tanVoTargets=tanVoBattle.p.filter(unit=>unit.effects.some(effect=>effect.mobileSource?.sourceEffectId==='92')),
+              tanVoTarget=tanVoTargets[0],tanVoStatus=tanVoTarget?.effects.find(effect=>effect.mobileSource?.sourceEffectId==='92'),
+              tanVoReplay=tanVoEvent?.state?.p?.find(unit=>unit.slot===tanVoTarget?.slot),tanVoDispelProbe=tanVoTarget&&tanVoStatus?{...structuredClone(tanVoTarget),effects:[structuredClone(tanVoStatus)]}:null,
+              tanVoDispel=tanVoDispelProbe?c.mobileBookCleanse(tanVoDispelProbe,1):-1;
+            const controlApp={sourceId:'2',sourceName:'Hỗn Loạn',kind:'mobile-source-control',mechanic:'one-action-control',scope:'targets',turns:1,chance:.25,values:{skipActionChance:1}},
+              controlDescriptor={sourceApplications:[controlApp],sourceNoHealing:false};
+            if(tanVoTarget){tanVoTarget.hp=tanVoTarget.maxHp;const fullEvent={actor:tanVoCaster.name,mode:'skill',hits:[{team:'p',slot:tanVoTarget.slot,amount:1}],description:'QA Hỗn Loạn'},
+                fullApplied=c.applyMobileSourceApplications(tanVoCaster,fullEvent,controlDescriptor),fullCheck=fullEvent.mobileSourceEffectChecks?.[0];
+              tanVoTarget.hp=tanVoTarget.maxHp*.25;const lowEvent={actor:tanVoCaster.name,mode:'skill',hits:[{team:'p',slot:tanVoTarget.slot,amount:1}],description:'QA Hỗn Loạn'},
+                lowApplied=c.applyMobileSourceApplications(tanVoCaster,lowEvent,controlDescriptor),lowCheck=lowEvent.mobileSourceEffectChecks?.[0];
+              checks.mobileSourceTanVoControlChance=!!fullCheck&&!!lowCheck&&fullCheck?.baseChance===.25&&fullCheck?.chance===.25&&
+                fullCheck?.controlChanceBonus===0&&fullCheck?.currentTroopRatio===1&&lowCheck?.baseChance===.25&&
+                Math.abs(lowCheck?.chance-.4)<1e-9&&Math.abs(lowCheck?.controlChanceBonus-.15)<1e-9&&lowCheck?.currentTroopRatio===.25&&
+                lowCheck?.classification==='SIMULATED_TAN_VO_CONTROL_CHANCE_FROM_CURRENT_HP_PROXY';
+            }else checks.mobileSourceTanVoControlChance=false;
+            checks.mobileSourceTanVoNativeP2=tanVoEvent?.skill===tanVoProbe.skill.name&&tanVoTargets.length===tanVoBattle.p.length&&
+              tanVoStatus?.turns===1&&tanVoStatus?.mobileSource?.dispelPolicy==='removable'&&tanVoReplay?.effects?.some(effect=>effect.mobileSource?.sourceEffectId==='92')&&
+              tanVoDispel===1&&tanVoDispelProbe?.effects.length===0&&tanVoEvent.description.includes('Tan Vỡ');
+            checks.mobileSourceTanVoDiagnostics={probe:tanVoProbe,cast:{skill:tanVoEvent?.skill,targets:tanVoTargets.length,expectedTargets:tanVoBattle.p.length,
+                status:tanVoStatus,replay:tanVoReplay?.effects?.filter(effect=>effect.mobileSource?.sourceEffectId==='92'),description:tanVoEvent?.description},
+              dispel:{removed:tanVoDispel,remaining:tanVoDispelProbe?.effects.length}};
+          }else {checks.mobileSourceTanVoNativeP2=false;checks.mobileSourceTanVoControlChance=false;checks.mobileSourceTanVoDiagnostics={battle:!!tanVoBattle,caster:!!tanVoCaster,probe:tanVoProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
           const fearPvpBattle=launchStatusProbe(fearProbe,true),fearPvpCaster=fearPvpBattle?.e?.find(unit=>unit.slot===fearProbe?.slot);
           if(fearPvpBattle&&fearPvpCaster){
@@ -1939,8 +1971,9 @@ def main():
             summary["mobileSourceThinhTheMoraleCostDiagnostics"]=out.get("mobileSourceThinhTheMoraleCostDiagnostics")
         if "mobileSourceNghiaTuyetNativeP2" in failed:
             summary["mobileSourceNghiaTuyetDiagnostics"]=out.get("mobileSourceNghiaTuyetDiagnostics")
-        if "mobileSourceMaAmNativeP2" in failed:
+        if any(key in failed for key in ("mobileSourceMaAmNativeP2","mobileSourceTanVoDescriptor","mobileSourceTanVoNativeP2","mobileSourceTanVoControlChance")):
             summary["mobileSourceMaAmDiagnostics"]=out.get("mobileSourceMaAmDiagnostics")
+            summary["mobileSourceTanVoDiagnostics"]=out.get("mobileSourceTanVoDiagnostics")
         for key in ("mobileSourceRandomHealNative", "mobileSourceOrderedHealWavesNative", "mobileSourceOrderedHitNative"):
             if key in failed:
                 summary[key + "Diagnostics"] = out.get(key.replace("Native", "Diagnostics"))
