@@ -449,6 +449,7 @@ def main():
             purificationHighProbe=c.skillProbe('Huyền Tướng'),purificationHighDescriptor=purificationHighProbe&&c.describeSkill(purificationHighProbe.skill,'strategist',false,purificationHighProbe.effects),
             maLongProbe=c.skillProbe('Ma Long'),maLongDescriptor=maLongProbe&&c.describeSkill(maLongProbe.skill,maLongProbe.role||'strategist',false,maLongProbe.effects),
             speedProbe=c.skillProbe('Phong Cung Điện 掣'),speedDescriptor=speedProbe&&c.describeSkill(speedProbe.skill,speedProbe.role||'strategist',false,speedProbe.effects),
+            baiRenProbe=c.skillProbe('Long Hồn'),baiRenDescriptor=baiRenProbe&&c.describeSkill(baiRenProbe.skill,baiRenProbe.role||'infantry',false,baiRenProbe.effects),
             magicDefenseProbe=c.skillProbe('Đãng Bình'),magicDefenseDescriptor=magicDefenseProbe&&c.describeSkill(magicDefenseProbe.skill,'strategist',false,magicDefenseProbe.effects),
             tacticDefenseProbe=c.skillProbe('Long Tức'),tacticDefenseDescriptor=tacticDefenseProbe&&c.describeSkill(tacticDefenseProbe.skill,'strategist',false,tacticDefenseProbe.effects),
             compoundDefenseProbe=c.skillProbe('Hủy Diệt'),compoundDefenseDescriptor=compoundDefenseProbe&&c.describeSkill(compoundDefenseProbe.skill,'strategist',false,compoundDefenseProbe.effects),
@@ -499,6 +500,22 @@ def main():
             speedApp.valueEvidence?.simulatedInterpretation==='2x attack component against controlled targets'&&
             speedApp.unresolvedMechanics?.includes('SOURCE_CONTROLLED_DAMAGE_MULTIPLIER_UNIT_NOT_PUBLISHED');
           checks.mobileSourceThanTocDiagnostics={probe:speedProbe&&{mapId:speedProbe.mapId,npcId:speedProbe.npcId,skill:speedProbe.skill,effects:speedProbe.effects},application:speedApp};
+          const baiRenApp=appOf(baiRenDescriptor,'120');
+          checks.mobileSourceBaiRenDescriptor=!!baiRenProbe&&baiRenProbe.skill?.desc?.includes('toàn phe ta nhận [ Bạch Nhẫn]')&&
+            baiRenProbe.effects?.some(effect=>String(effect.id)==='120'&&effect.detail==='10% · 5 lượt')&&
+            baiRenApp?.scope==='allies'&&baiRenApp.turns===5&&baiRenApp.sourceMagnitude===10&&
+            baiRenApp.values?.skillDamageBonusPerStack===.1&&baiRenApp.stackLimit===10&&
+            baiRenApp.stackingClassification==='SOURCE_EXACT_ONE_LAYER_PER_NORMAL_ATTACK_OR_COUNTER_WITH_SIMULATED_CAP_10'&&
+            baiRenApp.valueEvidence?.sourceUnit==='unpublished'&&baiRenApp.unresolvedMechanics?.includes('SOURCE_BAI_REN_STACK_CAP_NOT_PUBLISHED');
+          checks.mobileSourceBaiRenDescriptorDiagnostics={probe:baiRenProbe&&{mapId:baiRenProbe.mapId,npcId:baiRenProbe.npcId,skill:baiRenProbe.skill,effects:baiRenProbe.effects},application:baiRenApp};
+          const dragonAttackApp=appOf(dragonBuffDescriptor,'70');
+          checks.mobileSourceDragonAttackScalingDescriptor=!!dragonBuffProbe&&dragonAttackApp?.scope==='allies'&&dragonAttackApp.turns>=1&&
+            dragonAttackApp.values?.outgoingDamageMultiplier>1&&
+            Math.abs(dragonAttackApp.values?.damageBonusPerAdditionalBeneficialType-dragonAttackApp.sourceMagnitude/1000)<1e-9&&
+            dragonAttackApp.values?.additionalBuffBonusCap===.5&&
+            dragonAttackApp.formulaClassification==='SIMULATED_SOURCE_BASE_ATTACK_BONUS_PLUS_10_PERCENT_OF_BASE_PER_ADDITIONAL_BUFF'&&
+            dragonAttackApp.unresolvedMechanics?.includes('SOURCE_BUFF_COUNT_SCALING_UNQUANTIFIED');
+          checks.mobileSourceDragonAttackScalingDescriptorDiagnostics={probe:dragonBuffProbe&&{mapId:dragonBuffProbe.mapId,npcId:dragonBuffProbe.npcId,skill:dragonBuffProbe.skill,effects:dragonBuffProbe.effects},application:dragonAttackApp};
           const moonSoulApp=appOf(moonSoulDescriptor,'2');
           checks.mobileSourceMoonSoulConditionalDescriptor=!!moonSoulProbe&&moonSoulApp?.requiresSourceEffectId==='33'&&
             moonSoulApp.conditionSourceName==='Nguyệt Hồn'&&moonSoulApp.turns===1&&moonSoulApp.chance===1&&
@@ -1586,6 +1603,72 @@ def main():
               hits:{withBonus:controlledSpeedHit,withoutBonus:baseControlledSpeedHit,uncontrolledTarget:freeSpeedHit}};
           }else {checks.mobileSourceThanTocNativeP2=false;checks.mobileSourceThanTocNativeDiagnostics={battle:!!speedBattle,caster:!!speedCaster,probe:speedProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const baiRenBattle=launchStatusProbe(baiRenProbe,true),baiRenCaster=baiRenBattle?.e?.find(unit=>unit.slot===baiRenProbe?.slot&&unit.nlMobileSource?.sourceSkillName==='Long Hồn');
+          if(baiRenBattle&&baiRenCaster){
+            for(const unit of [...baiRenBattle.p,...baiRenBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            baiRenCaster.morale=Math.max(500,Number(baiRenCaster.nlSourceMoraleCap)||130);q.perform(baiRenCaster);
+            const baiRenCast=baiRenBattle.events.at(-1),baiRenHolders=baiRenBattle.e.filter(unit=>unit.hp>0),baiRenInitial=baiRenHolders.map(unit=>unit.effects.find(effect=>effect.mobileSource?.sourceEffectId==='120')),
+              baiRenCastApplied=baiRenInitial.length>0&&baiRenInitial.every(effect=>effect?.turns>0&&effect.stacks===0&&effect.mobileSourceValues?.skillDamageBonusPerStack===.1);
+            baiRenCaster.morale=0;q.perform(baiRenCaster);
+            const baiRenNormal=baiRenBattle.events.at(-1),baiRenNormalTriggers=baiRenNormal?.mobileSourceBaiRenTriggers||[],baiRenAfterNormal=baiRenCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='120')?.stacks;
+            for(const unit of baiRenBattle.e)if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=1;
+            const baiRenCounterActor=baiRenBattle.p.find(unit=>unit.hp>0);if(baiRenCounterActor){baiRenCounterActor.morale=0;q.perform(baiRenCounterActor);}
+            const baiRenCounterEvent=baiRenBattle.events.at(-1),baiRenCounterTriggers=(baiRenCounterEvent?.mobileSourceBaiRenTriggers||[]).filter(row=>row.trigger==='counter'),
+              baiRenAfterCounter=baiRenCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='120')?.stacks;
+            const baiRenStacksBeforeSkill=baiRenCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='120')?.stacks;
+            baiRenCaster.morale=Math.max(500,Number(baiRenCaster.nlSourceMoraleCap)||130);q.perform(baiRenCaster);
+            const baiRenSkillEvent=baiRenBattle.events.at(-1),baiRenSkillHit=(baiRenSkillEvent?.hits||[]).find(hit=>hit.team==='p'&&!hit.heal&&hit.mobileSourceBaiRenDamage),
+              baiRenDamage=baiRenSkillHit?.mobileSourceBaiRenDamage,targetForCompare=baiRenBattle.p.find(unit=>unit.hp>0),
+              boostedBaiRenActor=structuredClone(baiRenCaster),plainBaiRenActor=structuredClone(baiRenCaster),boostedBaiRenTarget=structuredClone(targetForCompare),plainBaiRenTarget=structuredClone(targetForCompare),
+              expectedBaiRenActor=structuredClone(baiRenCaster),expectedBaiRenTarget=structuredClone(targetForCompare),baiRenExpectedMultiplier=1+Math.max(0,baiRenStacksBeforeSkill||0)*.1;
+            plainBaiRenActor.effects=plainBaiRenActor.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='120');
+            expectedBaiRenActor.effects=expectedBaiRenActor.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='120');
+            for(const unit of [boostedBaiRenTarget,plainBaiRenTarget,expectedBaiRenTarget]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;unit.effects=[];}
+            for(const unit of [boostedBaiRenActor,plainBaiRenActor,expectedBaiRenActor]){unit.nlMobileSourceSkillAction=true;unit.crit=0;}
+            const priorBaiRenSeed=baiRenBattle.seed;baiRenBattle.seed=97531864;const boostedBaiRenHit=c.p2Hit(boostedBaiRenActor,boostedBaiRenTarget,'physical',1);
+            baiRenBattle.seed=97531864;const plainBaiRenHit=c.p2Hit(plainBaiRenActor,plainBaiRenTarget,'physical',1);
+            baiRenBattle.seed=97531864;const expectedBaiRenHit=c.p2Hit(expectedBaiRenActor,expectedBaiRenTarget,'physical',baiRenExpectedMultiplier);baiRenBattle.seed=priorBaiRenSeed;
+            const baiRenReplayStatus=baiRenNormal?.state?.e?.find(unit=>unit.slot===baiRenCaster.slot)?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='120');
+            checks.mobileSourceBaiRenNormalCounterAndSkillDamage=!!baiRenCastApplied&&baiRenCast?.actor===baiRenCaster.name&&
+              baiRenNormal?.mode==='normal'&&baiRenNormalTriggers.some(row=>row.trigger==='normal'&&row.sourceEffectId==='120')&&baiRenAfterNormal===1&&
+              baiRenCounterEvent?.hits?.some(hit=>hit.mobileCounter)&&baiRenCounterTriggers.length>0&&baiRenAfterCounter>baiRenAfterNormal&&
+              baiRenDamage?.sourceEffectId==='120'&&baiRenDamage?.stacks===baiRenStacksBeforeSkill&&baiRenDamage?.multiplier===baiRenExpectedMultiplier&&
+              boostedBaiRenHit?.amount>plainBaiRenHit?.amount&&boostedBaiRenHit?.amount===expectedBaiRenHit?.amount&&
+              baiRenReplayStatus?.stacks===baiRenAfterNormal&&baiRenReplayStatus?.mobileSource?.sourceEffectId==='120';
+            checks.mobileSourceBaiRenNativeDiagnostics={descriptor:baiRenApp,cast:{skill:baiRenCast?.skill,mode:baiRenCast?.mode,allies:baiRenInitial.map(effect=>effect&&{turns:effect.turns,stacks:effect.stacks})},
+              normal:{mode:baiRenNormal?.mode,triggers:baiRenNormalTriggers,stacks:baiRenAfterNormal,replay:baiRenReplayStatus},
+              counter:{hits:baiRenCounterEvent?.hits?.filter(hit=>hit.mobileCounter),triggers:baiRenCounterTriggers,stacks:baiRenAfterCounter},
+              skill:{skill:baiRenSkillEvent?.skill,sourceDamage:baiRenDamage,stacksBeforeCast:baiRenStacksBeforeSkill,expectedMultiplier:baiRenExpectedMultiplier,
+                directHits:{boosted:boostedBaiRenHit,plain:plainBaiRenHit,expected:expectedBaiRenHit}}};
+          }else {checks.mobileSourceBaiRenNormalCounterAndSkillDamage=false;checks.mobileSourceBaiRenNativeDiagnostics={battle:!!baiRenBattle,caster:!!baiRenCaster,probe:baiRenProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const dragonAttackBattle=launchStatusProbe(dragonBuffProbe,true),dragonAttackCaster=dragonAttackBattle?.e?.find(unit=>unit.slot===dragonBuffProbe?.slot&&unit.nlMobileSource?.sourceSkillName==='Chúa Lâm');
+          if(dragonAttackBattle&&dragonAttackCaster){
+            for(const unit of [...dragonAttackBattle.p,...dragonAttackBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            dragonAttackCaster.morale=Math.max(500,Number(dragonAttackCaster.nlSourceMoraleCap)||130);q.perform(dragonAttackCaster);
+            const dragonEvent=dragonAttackBattle.events.at(-1),dragonStatus=dragonAttackCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='70'),
+              dragonRecipients=dragonAttackBattle.e.filter(unit=>unit.hp>0),dragonAlliesApplied=dragonRecipients.length>0&&dragonRecipients.every(unit=>unit.effects.some(effect=>effect.mobileSource?.sourceEffectId==='70')),
+              extraActor=structuredClone(dragonAttackCaster),baseActor=structuredClone(dragonAttackCaster),
+              extraTarget=structuredClone(dragonAttackBattle.p[0]),baseTarget=structuredClone(dragonAttackBattle.p[0]);
+            for(const unit of [extraTarget,baseTarget]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;unit.effects=[];}
+            const sourceDragonStatus=structuredClone(dragonStatus);extraActor.effects=[structuredClone(sourceDragonStatus),{kind:'mobile-source-morale-immunity',turns:1,stacks:1}];
+            baseActor.effects=[sourceDragonStatus];
+            for(const unit of [extraActor,baseActor])unit.crit=0;
+            const baseFactor=Number(dragonStatus?.mobileSourceValues?.outgoingDamageMultiplier)||1,
+              extraFactor=baseFactor+(Number(dragonStatus?.mobileSourceValues?.damageBonusPerAdditionalBeneficialType)||0),
+              priorDragonSeed=dragonAttackBattle.seed;
+            dragonAttackBattle.seed=86420975;const scaledDragonHit=c.p2Hit(extraActor,extraTarget,'physical',1),scaledDragonSeed=dragonAttackBattle.seed;
+            dragonAttackBattle.seed=86420975;const baseDragonHit=c.p2Hit(baseActor,baseTarget,'physical',1),baseDragonSeed=dragonAttackBattle.seed;dragonAttackBattle.seed=priorDragonSeed;
+            checks.mobileSourceDragonAttackScalingNativeP2=dragonEvent?.skill==='Chúa Lâm'&&dragonStatus?.turns>=1&&dragonAlliesApplied&&
+              dragonStatus.mobileSourceValues?.outgoingDamageMultiplier===baseFactor&&baseFactor>1&&extraFactor>baseFactor&&
+              scaledDragonHit?.amount>baseDragonHit?.amount&&
+              scaledDragonHit?.mobileSourceDragonAttack?.beneficialTypes===2&&scaledDragonHit.mobileSourceDragonAttack?.multiplier===extraFactor&&
+              baseDragonHit?.mobileSourceDragonAttack?.beneficialTypes===1&&baseDragonHit.mobileSourceDragonAttack?.multiplier===baseFactor&&
+              scaledDragonSeed===baseDragonSeed;
+            checks.mobileSourceDragonAttackScalingDiagnostics={skill:dragonEvent?.skill,scope:dragonAttackApp?.scope,recipients:dragonRecipients.length,
+              status:dragonStatus,hits:{scaled:scaledDragonHit,base:baseDragonHit},extraFactor,baseFactor};
+          }else {checks.mobileSourceDragonAttackScalingNativeP2=false;checks.mobileSourceDragonAttackScalingDiagnostics={battle:!!dragonAttackBattle,caster:!!dragonAttackCaster,probe:dragonBuffProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           document.querySelector('.nav[data-tab="city"]')?.click();
           checks.tower=c.startTower()&&q.debugBattle()?.nlContentC?.floor===21&&q.getGame().activity.towerTries===2;
           const tb=q.debugBattle(),towerBefore=q.getGame(),expected=c.towerRewards(21),soulBefore=c.state().soul,towerMeritBefore=q.getGame().nlClassicA.merit;
@@ -1798,6 +1881,10 @@ def main():
             summary["mobileSourceMaLongPurificationDiagnostics"]=out.get("mobileSourceMaLongPurificationNativeDiagnostics")
         if any(key in failed for key in ("mobileSourceThanTocMagnitude","mobileSourceThanTocNativeP2")):
             summary["mobileSourceThanTocDiagnostics"]=out.get("mobileSourceThanTocNativeDiagnostics")
+        if "mobileSourceBaiRenNormalCounterAndSkillDamage" in failed:
+            summary["mobileSourceBaiRenDiagnostics"]=out.get("mobileSourceBaiRenNativeDiagnostics")
+        if any(key in failed for key in ("mobileSourceDragonAttackScalingDescriptor","mobileSourceDragonAttackScalingNativeP2")):
+            summary["mobileSourceDragonAttackDiagnostics"]=out.get("mobileSourceDragonAttackScalingDiagnostics")
         print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
     server.shutdown();server.server_close();server_thread.join(timeout=1)

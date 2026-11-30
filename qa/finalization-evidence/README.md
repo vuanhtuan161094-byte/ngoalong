@@ -1,10 +1,10 @@
 # Runtime evidence
 
-These are historical captures from the prior canonical one-file build (`index.html`: 84,190,371 bytes, SHA-256 `9fdb918bc47b95bd4a62840ac5d84b35b8c2a455c21551f6235b12a6373f3f31`). The current HTML is 84,193,198 bytes, SHA-256 `e067a5f73c91d60cb3d31cae709e9c49f9f67765b4d84d616b51400a65e81cc2`; these receipts do not cover the current Ma Long or Thần Tốc changes. Refresh screenshots and video after a larger gameplay batch before using them for final acceptance. The captures document actual Chromium behavior for their bound build and do not establish full product completion or device acceptance.
+These are historical captures from the prior canonical one-file build (`index.html`: 84,190,371 bytes, SHA-256 `9fdb918bc47b95bd4a62840ac5d84b35b8c2a455c21551f6235b12a6373f3f31`). The current HTML is 84,199,202 bytes, SHA-256 `d9e8c25a776966cd3e6446c7875cae526f143c96fc1c9a599e99226a9ea360b6`; these receipts do not cover Ma Long, Thần Tốc, Bạch Nhẫn or Tòng Long changes. Refresh screenshots and video after a larger gameplay batch before using them for final acceptance. The captures document actual Chromium behavior for their bound build and do not establish full product completion or device acceptance.
 
 ## Runtime screens
 
-The browser capture passed 30/30 screens at desktop `1280×720` and mobile `390×844`, including fixed-page overflow, navigation and visible subwindows. It also passed live recruitment and formation pick/save/reload interactions. Full machine-readable results and the historical canonical HTML SHA are in [screenshots/results.json](screenshots/results.json). On the currently rebuilt HTML, Content C passes 256/256 with no page errors, including Ma Long Tịnh Hóa and the controlled-target Thần Tốc multiplier; the new HTML does not yet have refreshed screen/video receipts.
+The browser capture passed 30/30 screens at desktop `1280×720` and mobile `390×844`, including fixed-page overflow, navigation and visible subwindows. It also passed live recruitment and formation pick/save/reload interactions. Full machine-readable results and the historical canonical HTML SHA are in [screenshots/results.json](screenshots/results.json). On the current rebuilt HTML, Content C passes 260/260 with no page errors, including Ma Long Tịnh Hóa, Thần Tốc's controlled-target multiplier, Bạch Nhẫn normal/counter stacks and Tòng Long's marked buff scaling. The new HTML does not yet have refreshed screen/video receipts.
 
 ### Desktop 1280×720
 

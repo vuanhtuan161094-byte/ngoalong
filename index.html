@@ -45042,6 +45042,7 @@ const MOBILE_CONTROL_STATUS='mobile-source-control',MOBILE_SLEEP_STATUS='mobile-
  MOBILE_SOURCE_POISON_TRANSMISSION='mobile-source-poison-transmission',
  MOBILE_SOURCE_OCTAGRAM='mobile-source-octagram-redirect',
  MOBILE_SOURCE_REVIVAL='mobile-source-revival',
+ MOBILE_SOURCE_BAI_REN_STATUS='mobile-source-bai-ren',
  MOBILE_DRAGON_ATTACK_STATUS='mobile-source-dragon-attack-up',MOBILE_ALL_DEFENSE_DOWN_STATUS='mobile-source-all-defense-down',
  MOBILE_MAGIC_DEFENSE_DOWN_STATUS='mobile-source-magic-defense-down',MOBILE_TACTIC_DEFENSE_DOWN_STATUS='mobile-source-tactic-defense-down',
  MOBILE_PURIFICATION_STATUS='mobile-source-purification',
@@ -45123,6 +45124,8 @@ for(const [kind,spec] of Object.entries({
   provenance:{classification:'SOURCE_EXACT_ONE_HIT_REDIRECT_WITH_SOURCE_MAGNITUDE_AND_DISPEL_UNRESOLVED',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'123',behavior:'blocks one incoming hit and redirects its damage to a random enemy'}},
  [MOBILE_SOURCE_REVIVAL]:{duration:2,polarity:'beneficial',dispelPolicy:'unknown',stackingPolicy:'add-stack',stackLimit:99,expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_STACK_CONSUMED_ON_DAMAGE_WITH_SIMULATED_FLAT_HEAL',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'152',behavior:'consumes one stack after damage and restores troop; healing amount interpretation and stack cap are simulated'}},
+ [MOBILE_SOURCE_BAI_REN_STATUS]:{name:'Bạch Nhẫn',duration:5,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
+  provenance:{classification:'SOURCE_NORMAL_AND_COUNTER_STACK_TRIGGER_WITH_SIMULATED_SKILL_DAMAGE_SCALING',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'120',behavior:'adds one layer after a normal attack or counter; layers raise skill damage; 10-layer cap and percent interpretation are simulated'}},
  [MOBILE_PHYSICAL_ATTACK_DOWN_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false},
  [MOBILE_MAGIC_ATTACK_DOWN_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false},
  [MOBILE_TACTIC_ATTACK_DOWN_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false},
@@ -45202,6 +45205,7 @@ const MOBILE_SOURCE_STATUS_RULES=Object.freeze({
  '213':{kind:MOBILE_SOURCE_FIRE_GOD,mechanic:'fire-god'},
  '127':{kind:MOBILE_SOURCE_CRIT_DAMAGE,mechanic:'critical-damage-target'},
  '121':{kind:MOBILE_SOURCE_DI_KE,mechanic:'death-stack'},
+ '120':{kind:MOBILE_SOURCE_BAI_REN_STATUS,mechanic:'skill-damage-per-basic-or-counter-stack'},
  '88':{kind:'mobile-source-death-scaling',mechanic:'attack-defense-per-ally-withdrawal'},
  '143':{kind:'mobile-source-defense-per-buff',mechanic:'defense-per-beneficial-effect'},
  '192':{kind:'mobile-source-lure-morale',mechanic:'morale-on-normal-or-counter'},
@@ -46083,7 +46087,8 @@ function mobileSourceApplications(skill,effects){
   // target hit by native P2; a catalogue row alone does not make it global.
   const breakAfterHeavenlyFire=id==='117'?fold.match(/neu muc tieu co \[thien hoa\][\s\S]{0,75}?(?:se\s+)?bi\s+\[vo tran\][\s\S]{0,45}?duy tri\s+(\d+)\s+luot/):null,
     hasHeavenlyFire=(effects||[]).some(effect=>String(effect?.id)==='68');
-  if(/(?:ban than|tu than)\s+(?:se\s+)?(?:nhan|duoc|roi vao|mang)(?:\s+(?:hieu qua|trang thai))*\s*(?:\[[^\]]+\]\s*,?\s*)*$/.test(context))scope='self';
+  if(id==='120'&&/toan phe ta\s+nhan\s*\[\s*bach nhan\s*\]/.test(fold))scope='allies';
+  else if(/(?:ban than|tu than)\s+(?:se\s+)?(?:nhan|duoc|roi vao|mang)(?:\s+(?:hieu qua|trang thai))*\s*(?:\[[^\]]+\]\s*,?\s*)*$/.test(context))scope='self';
   else if(/toan phe ta\s+nhan(?:\s+hieu qua)?(?:\s+\[[^\]]+\]\s*,?)*\s*$/.test(context))scope='allies';
   else if(/(?:tat ca tuong phe ta|toan phe ta|tat ca phe ta)\s+(?:nhan|nhan duoc|thi trien|duoc)\s*(?:\[[^\]]+\]\s*,?\s*)*$/.test(context))scope='allies';
   else if(/(?:tat ca tuong phe dich|toan phe dich|tat ca phe dich)\s+(?:bi|nhan|nhan duoc|chiu|thi trien)\s*(?:\[[^\]]+\]\s*,?\s*)*$/.test(context))scope='enemies';
@@ -46156,6 +46161,20 @@ function mobileSourceApplications(skill,effects){
     kind:rule.kind,mechanic:rule.mechanic,scope,turns:instant?0:Number(duration[1]),chance,values:{},
     trigger:perHit?'EACH_HIT_TO_TARGET':'ONCE_PER_TARGET',
     triggerClassification:perHit?'SOURCE_EXACT_TEXT':'SIMULATED_DEFAULT_ACTION_TRIGGER'};
+  if(id==='120'){
+    const raw=detailFold.match(/^(\d+(?:[.,]\d+)?)\s*%/),sourcePercent=raw?Number(raw[1].replace(',','.')):null;
+    if(sourcePercent===null||scope!=='allies')continue;
+    app.sourceMagnitude=sourcePercent;
+    app.stackLimit=10;
+    app.values={skillDamageBonusPerStack:sourcePercent/100,stackLimit:10};
+    app.trigger='ON_SKILL_APPLICATION';
+    app.triggerClassification='SOURCE_EXACT_ALLY_STATUS_APPLICATION';
+    app.stackingClassification='SOURCE_EXACT_ONE_LAYER_PER_NORMAL_ATTACK_OR_COUNTER_WITH_SIMULATED_CAP_10';
+    app.formulaClassification='SIMULATED_SOURCE_PERCENT_AS_SKILL_DAMAGE_PER_STACK';
+    app.valueEvidence={classification:'SOURCE_MAGNITUDE_WITH_SIMULATED_SKILL_DAMAGE_INTERPRETATION',sourceDetail:detail,
+      sourceValue:sourcePercent,sourceUnit:'unpublished',simulatedSkillDamageBonusPerStack:sourcePercent/100,simulatedStackCap:10};
+    app.unresolvedMechanics=['SOURCE_BAI_REN_DETAIL_UNIT_NOT_PUBLISHED','SOURCE_BAI_REN_STACK_CAP_NOT_PUBLISHED'];
+  }
   if(id==='117'&&breakAfterHeavenlyFire&&hasHeavenlyFire){
     app.requiresSourceEffectId='68';app.conditionSourceName=MOBILE_BUFFS.records?.['68']?.name||'Thiên Hỏa';
     app.conditionClassification='SOURCE_EXACT_TARGET_HAS_STATUS';
@@ -46283,7 +46302,16 @@ function mobileSourceApplications(skill,effects){
   if(['physical-attack-reduction','magic-attack-reduction','tactic-attack-reduction'].includes(rule.mechanic)&&percent!==null){
     const field={ 'physical-attack-reduction':'physicalDamageMultiplier','magic-attack-reduction':'magicDamageMultiplier','tactic-attack-reduction':'tacticDamageMultiplier'}[rule.mechanic];app.values[field]=Math.max(0,1-percent);
   }
-  if(rule.mechanic==='dragon-attack-increase'&&percent!==null){app.values.outgoingDamageMultiplier=1+percent;app.unresolvedMechanics=['SOURCE_BUFF_COUNT_SCALING_UNQUANTIFIED'];}
+  if(rule.mechanic==='dragon-attack-increase'&&percent!==null){
+    app.sourceMagnitude=percent*100;
+    app.values.outgoingDamageMultiplier=1+percent;
+    app.values.damageBonusPerAdditionalBeneficialType=percent*.10;
+    app.values.additionalBuffBonusCap=.50;
+    app.formulaClassification='SIMULATED_SOURCE_BASE_ATTACK_BONUS_PLUS_10_PERCENT_OF_BASE_PER_ADDITIONAL_BUFF';
+    app.valueEvidence={classification:'SOURCE_EXACT_BASE_PERCENT_WITH_SIMULATED_BUFF_SCALING',sourceDetail:detail,sourceBaseBonusPercent:percent*100,
+      sourceUnit:'percent',simulatedBonusPerAdditionalBeneficialType:percent*10,simulatedAdditionalBonusCapPercent:50};
+    app.unresolvedMechanics=['SOURCE_BUFF_COUNT_SCALING_UNQUANTIFIED'];
+  }
   if(rule.mechanic==='critical-increase'&&percent!==null)app.values.criticalChanceAdd=percent;
   if(rule.mechanic==='defense-reduction'&&percent!==null)app.values.incomingPhysicalDefenseMultiplier=Math.max(0,1-percent);
   if(rule.mechanic==='magic-defense-reduction'&&percent!==null)app.values.incomingMagicDefenseMultiplier=Math.max(0,1-percent);
@@ -46757,7 +46785,7 @@ function mobileSkillAudit(){
    if(String(d.skillFieldProvenance?.secondaryEffects||'').startsWith('UNRESOLVED'))rows.unresolvedSecondaryEffects++;
  }
  return {...rows,skillNames:rows.skillNames.size,sourceExactSkillNames:rows.sourceExactSkillNames.size,
-   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117'].includes(id)).sort(),
+   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117','120'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117','120'].includes(id)).sort(),
    sourceEdition:NL_CONTENT_C.sourceEdition};
 }
 function skillProbe(name){
@@ -46832,12 +46860,14 @@ function applyMobileSourceStatus(unit,app){
    values.shieldMaximum=Math.max(0,Math.round(Math.max(0,Number(unit.maxHp)||0)*ratio));
    values.shieldRemaining=values.shieldMaximum;
  }
- const priorWikiStacks=nat(existing?.stacks),priorProgressiveStacks=existing?.stacks;
+ const priorWikiStacks=nat(existing?.stacks),priorProgressiveStacks=existing?.stacks,
+   priorBaiRenStacks=existing?.kind===MOBILE_SOURCE_BAI_REN_STATUS?Math.max(0,nat(existing.stacks)):0;
  const priorRevivalStacks=existing?.kind===MOBILE_SOURCE_REVIVAL?nat(existing.stacks):0;
  if(!p2Status(unit,app.kind,app.turns))return false;
  const status=unit.effects.find(effect=>effect.kind===app.kind);
  if(!status)return false;
  status.mobileSourceValues=values;
+ if(app.sourceId==='120')status.stacks=priorBaiRenStacks;
  if(app.stack)status.stacks=Math.min(Math.max(1,nat(app.stackLimit)||10),priorWikiStacks+1);
  if(app.kind===MOBILE_SOURCE_PROGRESSIVE_VULNERABILITY){
    const limit=Math.min(5,nat(app.simulatedStackLimit)||5),added=nat(app.progressiveStackAdd);
@@ -47202,6 +47232,28 @@ function mobileApplySourceLureMorale(unit,event,trigger){
    event.state=p2Snapshot();battle.log=event.description;const log=document.getElementById('combat-log');if(log)log.textContent=event.description;}
  return changes.length;
 }
+function mobileApplyBaiRenStack(unit,event,trigger){
+ if(!battle||battle.replay||!unit||unit.hp<=0||!event||!['normal','counter'].includes(trigger))return [];
+ const holders=(unit.team==='p'?battle.p:battle.e).filter(target=>target.hp>0&&
+   (target.effects||[]).some(effect=>effect.kind===MOBILE_SOURCE_BAI_REN_STATUS&&effect.turns>0&&String(effect.mobileSource?.sourceEffectId)==='120'));
+ const changes=[];
+ for(const holder of holders){
+  const effect=holder.effects.find(row=>row.kind===MOBILE_SOURCE_BAI_REN_STATUS&&row.turns>0&&String(row.mobileSource?.sourceEffectId)==='120');
+  if(!effect)continue;
+  const cap=Math.max(1,Math.min(99,nat(effect.mobileSourceValues?.stackLimit)||10)),previous=clamp(nat(effect.stacks),0,cap),stacks=Math.min(cap,previous+1);
+  if(stacks===previous)continue;
+  effect.stacks=stacks;
+  changes.push({team:holder.team,slot:holder.slot,unit:holder.name,previousStacks:previous,stacks,trigger,
+   bonusPerStack:Number(effect.mobileSourceValues?.skillDamageBonusPerStack)||.1,stackCap:cap,
+   sourceEffectId:'120',classification:'SOURCE_EXACT_TRIGGER_WITH_SIMULATED_PERCENT_AND_CAP'});
+ }
+ if(changes.length){
+  event.mobileSourceBaiRenTriggers=(event.mobileSourceBaiRenTriggers||[]).concat(changes);
+  event.description+=' · Bạch Nhẫn: '+changes.map(row=>row.unit+' '+row.stacks+'/'+row.stackCap+' tầng').join(', ')+'.';
+  event.state=p2Snapshot();battle.log=event.description;
+ }
+ return changes;
+}
 function mobileBookSpring(u){
  const e=u?.effects?.find(x=>x.kind===MOBILE_BOOK_SPRING&&x.turns>0);
  if(!e||u.hp<=0)return 0;
@@ -47270,12 +47322,26 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  },1):1;
  const activeBeneficialKinds=new Set((target?.effects||[]).filter(effect=>effect.turns>0&&
    NL_GAME_DATA.statusEffects.effects[effect.kind]?.polarity==='beneficial').map(effect=>effect.kind));
+ const attackerBeneficialKinds=new Set((attacker?.effects||[]).filter(effect=>effect.turns>0&&
+   NL_GAME_DATA.statusEffects.effects[effect.kind]?.polarity==='beneficial').map(effect=>effect.kind));
  const perBuffDamage=(attacker?.nlMobileSourceSkillAction?(attacker?.effects||[])
    .filter(effect=>effect.kind===MOBILE_PURIFICATION_STATUS&&effect.turns>0)
    .reduce((sum,effect)=>sum+(Number(effect.mobileSourceValues?.damageBonusPerBeneficialBuff)||0),0):0);
  const harmfulKinds=new Set((target?.effects||[]).filter(e=>e.turns>0&&NL_GAME_DATA.statusEffects.effects[e.kind]?.polarity==='harmful').map(e=>e.kind));
  const frenzy=attacker?.nlMobileSourceSkillAction?(attacker.effects||[]).filter(e=>e.kind==='mobile-source-frenzy'&&e.turns>0).reduce((v,e)=>v+(Number(e.mobileSourceValues?.damagePerHarmful)||0),0):0;
  const purificationMultiplier=(perBuffDamage?1+activeBeneficialKinds.size*perBuffDamage:1)*(1+harmfulKinds.size*frenzy);
+ const baiRenStatus=attacker?.nlMobileSourceSkillAction?(attacker.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_BAI_REN_STATUS&&effect.turns>0&&String(effect.mobileSource?.sourceEffectId)==='120'):null,
+   baiRenStacks=baiRenStatus?clamp(nat(baiRenStatus.stacks),0,Math.min(99,nat(baiRenStatus.mobileSourceValues?.stackLimit)||10)):0,
+   baiRenPerStack=Number(baiRenStatus?.mobileSourceValues?.skillDamageBonusPerStack)||0,
+   baiRenMultiplier=baiRenStatus?1+baiRenStacks*baiRenPerStack:1;
+ const dragonAttackEffects=(attacker?.effects||[]).filter(effect=>effect.kind===MOBILE_DRAGON_ATTACK_STATUS&&effect.turns>0),
+   extraBeneficialTypes=Math.max(0,attackerBeneficialKinds.size-1),
+   dragonAttackMultiplier=dragonAttackEffects.reduce((factor,effect)=>{
+     const base=Number(effect.mobileSourceValues?.outgoingDamageMultiplier)||1,
+       per=Math.max(0,Number(effect.mobileSourceValues?.damageBonusPerAdditionalBeneficialType)||0),
+       cap=Math.max(0,Number(effect.mobileSourceValues?.additionalBuffBonusCap)||.5);
+     return factor*(base+Math.min(cap,per*extraBeneficialTypes));
+   },1);
  const guardField=({physical:'def',tactic:'tdef',magic:'mdef'})[kind];
  const defenseValueField=({physical:'incomingPhysicalDefenseMultiplier',tactic:'incomingTacticDefenseMultiplier',magic:'incomingMagicDefenseMultiplier'})[kind];
  const sourceDefenseMultiplier=guardField?(resolvedTarget?.effects||[]).filter(effect=>effect.turns>0)
@@ -47285,8 +47351,13 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const previousGuard=guardField?resolvedTarget?.[guardField]:undefined;
  if(Number.isFinite(previousGuard))resolvedTarget[guardField]=Math.max(0,(previousGuard+mobileBookAttribute(target))*guardFactor-(ar?.pierceFlat||0));
  let hit;
- try{hit=nlContentCBaseHit(effectiveAttacker,resolvedTarget,kind,mult*vectorMultiplier*purificationMultiplier*bountyDamageMultiplier*progressiveDamageMultiplier*fortuneMultiplier,opts);}
+ try{hit=nlContentCBaseHit(effectiveAttacker,resolvedTarget,kind,mult*vectorMultiplier*purificationMultiplier*baiRenMultiplier*dragonAttackMultiplier*bountyDamageMultiplier*progressiveDamageMultiplier*fortuneMultiplier,opts);}
  finally{if(Number.isFinite(previousGuard))resolvedTarget[guardField]=previousGuard;}
+ if(baiRenStatus&&baiRenStacks>0)hit.mobileSourceBaiRenDamage={sourceEffectId:'120',stacks:baiRenStacks,bonusPerStack:baiRenPerStack,
+  multiplier:baiRenMultiplier,classification:'SIMULATED_SOURCE_PERCENT_PER_STACK_SKILL_DAMAGE'};
+ if(dragonAttackEffects.length)hit.mobileSourceDragonAttack={sourceEffectId:'70',beneficialTypes:attackerBeneficialKinds.size,
+  extraBeneficialTypes,bonusPerAdditionalType:Math.max(...dragonAttackEffects.map(effect=>Number(effect.mobileSourceValues?.damageBonusPerAdditionalBeneficialType)||0)),
+  multiplier:dragonAttackMultiplier,classification:'SIMULATED_SOURCE_BASE_ATTACK_BONUS_PLUS_BUFF_COUNT_SCALING'};
  const rawDamage=beforeHp-resolvedTarget.hp;
  if(oneHitShield&&rawDamage>0){
    mobileConsumeShield(target,oneHitShield);
@@ -47848,7 +47919,7 @@ function mobileResolveCounters(actor,event){
   if(!u||!chance||mobileBookHas(u,MOBILE_CONTROL_STATUS)||mobileBookHas(u,MOBILE_SLEEP_STATUS)||mobileBookHas(u,'mobile-source-freeze')||p2Random()>=chance)continue;
   const counter=mobileSingleHit(u,actor,'physical',.6,{});
   if(counter){out.push({...counter,mobileCounter:true,counterActorTeam:u.team,counterActorSlot:u.slot,counterActor:u.name});
-    mobileApplySourceLureMorale(u,event,'counter');}
+    mobileApplySourceLureMorale(u,event,'counter');mobileApplyBaiRenStack(u,event,'counter');}
  }
  if(out.length){event.hits.push(...out);event.description+=' · Phản kích: '+out.map(h=>h.counterActor+' '+h.amount).join(', ');event.state=p2Snapshot();battle.log=event.description;}
  return out;
@@ -47996,7 +48067,9 @@ p2Perform=function(actor){
        event.description+=' · SIMULATED chưa định lượng bội số sát thương cộng thêm';
      event.state=p2Snapshot();battle.log=event.description;
    }
-   if(event?.actor===actor?.name&&event.mode==='normal')mobileApplySourceLureMorale(actor,event,'normal');
+   if(event?.actor===actor?.name&&event.mode==='normal'){
+     mobileApplySourceLureMorale(actor,event,'normal');mobileApplyBaiRenStack(actor,event,'normal');
+   }
    mobileTickPeriodic(actor,event,priorPeriodic);
    mobileApplyPoisonTransmission(actor,event);
    mobileAppendSourceDeathHits(event);
