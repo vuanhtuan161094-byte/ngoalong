@@ -452,6 +452,7 @@ def main():
             maLongProbe=c.skillProbe('Ma Long'),maLongDescriptor=maLongProbe&&c.describeSkill(maLongProbe.skill,maLongProbe.role||'strategist',false,maLongProbe.effects),
             speedProbe=c.skillProbe('Phong Cung Điện 掣'),speedDescriptor=speedProbe&&c.describeSkill(speedProbe.skill,speedProbe.role||'strategist',false,speedProbe.effects),
             baiRenProbe=c.skillProbe('Long Hồn'),baiRenDescriptor=baiRenProbe&&c.describeSkill(baiRenProbe.skill,baiRenProbe.role||'infantry',false,baiRenProbe.effects),
+            magicStackProbe=c.skillProbe('Uy Chấn Tiêu Dao'),magicStackDescriptor=magicStackProbe&&c.describeSkill(magicStackProbe.skill,'strategist',false,magicStackProbe.effects),
             magicDefenseProbe=c.skillProbe('Đãng Bình'),magicDefenseDescriptor=magicDefenseProbe&&c.describeSkill(magicDefenseProbe.skill,'strategist',false,magicDefenseProbe.effects),
             tacticDefenseProbe=c.skillProbe('Long Tức'),tacticDefenseDescriptor=tacticDefenseProbe&&c.describeSkill(tacticDefenseProbe.skill,'strategist',false,tacticDefenseProbe.effects),
             compoundDefenseProbe=c.skillProbe('Hủy Diệt'),compoundDefenseDescriptor=compoundDefenseProbe&&c.describeSkill(compoundDefenseProbe.skill,'strategist',false,compoundDefenseProbe.effects),
@@ -510,6 +511,16 @@ def main():
             baiRenApp.stackingClassification==='SOURCE_EXACT_ONE_LAYER_PER_NORMAL_ATTACK_OR_COUNTER_WITH_SIMULATED_CAP_10'&&
             baiRenApp.valueEvidence?.sourceUnit==='unpublished'&&baiRenApp.unresolvedMechanics?.includes('SOURCE_BAI_REN_STACK_CAP_NOT_PUBLISHED');
           checks.mobileSourceBaiRenDescriptorDiagnostics={probe:baiRenProbe&&{mapId:baiRenProbe.mapId,npcId:baiRenProbe.npcId,skill:baiRenProbe.skill,effects:baiRenProbe.effects},application:baiRenApp};
+          const magicStackApp=appOf(magicStackDescriptor,'160');
+          checks.mobileSourceKieuBinhDescriptor=!!magicStackProbe&&magicStackProbe.effects?.some(effect=>String(effect.id)==='160'&&effect.name==='Võ Dũng'&&effect.detail==='10% · 4 lượt')&&
+            magicStackProbe.skill?.desc?.includes('[Kiêu Binh 2]')&&magicStackApp?.scope==='self'&&magicStackApp.turns===3&&
+            magicStackApp.sourceEffectRowDuration===4&&magicStackApp.sourceSkillDuration===3&&magicStackApp.durationConflict===true&&
+            magicStackApp.values?.magicDamageMultiplierPerStack===.1&&magicStackApp.values?.stackLimit===10&&magicStackApp.stack===true&&
+            magicStackApp.chance===1&&magicStackApp.chanceClassification==='SOURCE_EXACT_UNCONDITIONAL_SELF_APPLICATION'&&
+            magicStackApp.dispelPolicy==='undispellable'&&magicStackApp.stackingClassification==='SOURCE_EXACT_STACKABLE_WITH_SIMULATED_ADD_ONE_LAYER_PER_APPLICATION_AND_CAP_10'&&
+            magicStackApp.unresolvedMechanics?.includes('SOURCE_EFFECT_ROW_DURATION_CONFLICTS_WITH_SKILL_DURATION')&&
+            magicStackApp.unresolvedMechanics?.includes('SOURCE_STACK_INCREMENT_AND_STACK_CAP_UNPUBLISHED');
+          checks.mobileSourceKieuBinhDiagnostics={probe:magicStackProbe&&{mapId:magicStackProbe.mapId,npcId:magicStackProbe.npcId,skill:magicStackProbe.skill,effects:magicStackProbe.effects},application:magicStackApp};
           const dragonAttackApp=appOf(dragonBuffDescriptor,'70');
           checks.mobileSourceDragonAttackScalingDescriptor=!!dragonBuffProbe&&dragonAttackApp?.scope==='allies'&&dragonAttackApp.turns>=1&&
             dragonAttackApp.values?.outgoingDamageMultiplier>1&&
@@ -788,6 +799,45 @@ def main():
             delete g.nlContentC.cleared[probe.npcId];q.setGame(g);
             return c.startNpc(probe.npcId)?q.debugBattle():null;
           }
+          const magicStackBattle=launchStatusProbe(magicStackProbe,true),magicStackCaster=magicStackBattle?.e?.find(unit=>unit.slot===magicStackProbe?.slot&&unit.nlMobileSource?.sourceSkillName==='Uy Chấn Tiêu Dao');
+          if(magicStackBattle&&magicStackCaster){
+            for(const unit of [...magicStackBattle.p,...magicStackBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            magicStackCaster.morale=Math.max(500,Number(magicStackCaster.nlSourceMoraleCap)||130);q.perform(magicStackCaster);
+            const magicStackCast=magicStackBattle.events.at(-1),firstMagicStack=magicStackCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='160'),
+              firstMagicStackCount=firstMagicStack?.stacks,
+              secondApplied=!!magicStackApp&&c.applyMobileSourceStatus(magicStackCaster,magicStackApp),
+              statusAfterSecond=magicStackCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='160'),secondStackCount=statusAfterSecond?.stacks;
+            magicStackCaster.morale=0;q.perform(magicStackCaster);
+            const stackReplay=magicStackBattle.events.at(-1)?.state?.e?.find(unit=>unit.slot===magicStackCaster.slot)?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='160'),
+              twoStackMagicActor=structuredClone(magicStackCaster);
+            let capApplications=true;for(let i=0;i<8;i++)capApplications=c.applyMobileSourceStatus(magicStackCaster,magicStackApp)&&capApplications;
+            const capStatus=magicStackCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='160'),capReached=capStatus?.stacks,
+              capRefresh=c.applyMobileSourceStatus(magicStackCaster,magicStackApp),capAfterRefresh=magicStackCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='160')?.stacks,
+              boostedMagicActor=structuredClone(twoStackMagicActor),plainMagicActor=structuredClone(twoStackMagicActor),expectedMagicActor=structuredClone(twoStackMagicActor),
+              magicTarget=magicStackBattle.p.find(unit=>unit.hp>0),boostedMagicTarget=structuredClone(magicTarget),plainMagicTarget=structuredClone(magicTarget),expectedMagicTarget=structuredClone(magicTarget);
+            plainMagicActor.effects=plainMagicActor.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='160');
+            expectedMagicActor.effects=expectedMagicActor.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='160');
+            for(const unit of [boostedMagicTarget,plainMagicTarget,expectedMagicTarget]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;unit.def=unit.tdef=unit.mdef=0;unit.effects=[];}
+            for(const unit of [boostedMagicActor,plainMagicActor,expectedMagicActor]){unit.atk=unit.catk=unit.matk=1000000;unit.crit=0;}
+            const priorMagicStackSeed=magicStackBattle.seed;magicStackBattle.seed=97531864;
+            const boostedMagicHit=c.p2Hit(boostedMagicActor,boostedMagicTarget,'magic',1);magicStackBattle.seed=97531864;
+            const plainMagicHit=c.p2Hit(plainMagicActor,plainMagicTarget,'magic',1);magicStackBattle.seed=97531864;
+            const expectedMagicHit=c.p2Hit(expectedMagicActor,expectedMagicTarget,'magic',1.2),physicalActor=structuredClone(boostedMagicActor),plainPhysicalActor=structuredClone(plainMagicActor),
+              physicalTarget=structuredClone(magicTarget),plainPhysicalTarget=structuredClone(magicTarget);
+            for(const unit of [physicalTarget,plainPhysicalTarget]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;unit.def=unit.tdef=unit.mdef=0;unit.effects=[];}
+            magicStackBattle.seed=97531864;const boostedPhysicalHit=c.p2Hit(physicalActor,physicalTarget,'physical',1);magicStackBattle.seed=97531864;
+            const plainPhysicalHit=c.p2Hit(plainPhysicalActor,plainPhysicalTarget,'physical',1);magicStackBattle.seed=priorMagicStackSeed;
+            checks.mobileSourceKieuBinhNativeP2=magicStackCast?.skill==='Uy Chấn Tiêu Dao'&&firstMagicStack?.turns===3&&firstMagicStackCount===1&&
+              secondApplied&&secondStackCount===2&&statusAfterSecond?.mobileSourceValues?.magicDamageMultiplierPerStack===.1&&
+              stackReplay?.stacks===2&&stackReplay?.mobileSource?.sourceEffectId==='160'&&
+              capApplications&&capReached===10&&capRefresh&&capAfterRefresh===10&&
+              boostedMagicHit?.amount>plainMagicHit?.amount&&boostedMagicHit?.amount===expectedMagicHit?.amount&&
+              boostedPhysicalHit?.amount===plainPhysicalHit?.amount;
+            checks.mobileSourceKieuBinhNativeDiagnostics={event:magicStackCast?.skill,status:statusAfterSecond,replay:stackReplay,
+              cap:{applicationsSucceeded:capApplications,stacksAt10:capReached,refreshSucceeded:capRefresh,stacksAfterRefresh:capAfterRefresh},
+              hits:{magicBoosted:boostedMagicHit,magicPlain:plainMagicHit,magicExpectedTwoStacks:expectedMagicHit,physicalBoosted:boostedPhysicalHit,physicalPlain:plainPhysicalHit}};
+          }else{checks.mobileSourceKieuBinhNativeP2=false;checks.mobileSourceKieuBinhNativeDiagnostics={battle:!!magicStackBattle,caster:!!magicStackCaster,probe:magicStackProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           const poisonTransmissionProbe=sourceStatusSamples['34'],poisonTransmissionBattle=launchStatusProbe(poisonTransmissionProbe,true),
             poisonTransmissionCaster=poisonTransmissionBattle?.e?.find(unit=>unit.slot===poisonTransmissionProbe?.slot);
           checks.mobileSourcePoisonTransmissionDescriptor=poisonTransmissionProbe?.app?.scope==='targets'&&
@@ -2015,6 +2065,10 @@ def main():
             summary["mobileSourceBaiRenDiagnostics"]=out.get("mobileSourceBaiRenNativeDiagnostics")
         if any(key in failed for key in ("mobileSourceDragonAttackScalingDescriptor","mobileSourceDragonAttackScalingNativeP2")):
             summary["mobileSourceDragonAttackDiagnostics"]=out.get("mobileSourceDragonAttackScalingDiagnostics")
+        if any(key in failed for key in ("mobileSourceKieuBinhDescriptor","mobileSourceKieuBinhNativeP2")):
+            summary["mobileSourceKieuBinhDiagnostics"]={
+                "descriptor":out.get("mobileSourceKieuBinhDiagnostics"),
+                "native":out.get("mobileSourceKieuBinhNativeDiagnostics")}
         print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
     server.shutdown();server.server_close();server_thread.join(timeout=1)

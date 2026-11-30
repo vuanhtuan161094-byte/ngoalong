@@ -45025,6 +45025,7 @@ const MOBILE_CONTROL_STATUS='mobile-source-control',MOBILE_SLEEP_STATUS='mobile-
  MOBILE_P2_BASE_CRIT_DAMAGE_MULTIPLIER=1.42,
  MOBILE_MORALE_LOCK_STATUS='mobile-source-morale-lock',MOBILE_INCOMING_STATUS='mobile-source-incoming',
  MOBILE_ATTACK_UP_STATUS='mobile-source-attack-up',MOBILE_ATTACK_STACK_STATUS='mobile-source-attack-stack-up',
+ MOBILE_SOURCE_MAGIC_ATTACK_STACK='mobile-source-magic-attack-stack',
  MOBILE_CRIT_UP_STATUS='mobile-source-crit-up',MOBILE_SOURCE_CRIT_DAMAGE='mobile-source-crit-damage',MOBILE_SOURCE_DI_KE='mobile-source-di-ke',MOBILE_DEFENSE_DOWN_STATUS='mobile-source-defense-down',
  MOBILE_PHYSICAL_ATTACK_UP_STATUS='mobile-source-physical-attack-up',MOBILE_MAGIC_ATTACK_UP_STATUS='mobile-source-magic-attack-up',
  MOBILE_TACTIC_ATTACK_UP_STATUS='mobile-source-tactic-attack-up',MOBILE_PHYSICAL_ATTACK_DOWN_STATUS='mobile-source-physical-attack-down',
@@ -45087,6 +45088,8 @@ for(const [kind,spec] of Object.entries({
  [MOBILE_ATTACK_UP_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false},
  [MOBILE_ATTACK_STACK_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'add-stack',stackLimit:99,expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'DERIVED_FROM_SOURCE_WITH_SIMULATED_STACK_SCALING',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'49'}},
+ [MOBILE_SOURCE_MAGIC_ATTACK_STACK]:{name:'Kiêu Binh 2',duration:4,polarity:'beneficial',dispelPolicy:'undispellable',stackingPolicy:'add-stack',stackLimit:10,expirePhase:'round-end',removeAfterOwnAction:false,
+  provenance:{classification:'SOURCE_EXACT_MAGIC_ATTACK_INCREASE_WITH_SIMULATED_STACK_CAP',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'160',sourceStackRule:'stackable',sourcePerStackPercent:10,engineSafetyStackCap:10}},
  [MOBILE_CRIT_UP_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_EXACT_ADAPTER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'5'}},
  [MOBILE_SOURCE_CRIT_DAMAGE]:{duration:3,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
@@ -45230,6 +45233,7 @@ const MOBILE_SOURCE_STATUS_RULES=Object.freeze({
  '117':{kind:MOBILE_BOOK_BREAK,mechanic:'damage-and-healing-capped-to-one'},
  '123':{kind:MOBILE_SOURCE_OCTAGRAM,mechanic:'one-hit-random-redirect'},
  '152':{kind:MOBILE_SOURCE_REVIVAL,mechanic:'consume-stack-and-heal-on-damage'},
+ '160':{kind:MOBILE_SOURCE_MAGIC_ATTACK_STACK,mechanic:'magic-attack-increase-stackable'},
  '70':{kind:MOBILE_DRAGON_ATTACK_STATUS,mechanic:'dragon-attack-increase'},
  '16':{kind:MOBILE_ATTACK_DOWN_STATUS,mechanic:'attack-reduction'},
  '26':{kind:MOBILE_SLEEP_STATUS,mechanic:'sleep-wakes-on-damage'},
@@ -46112,6 +46116,7 @@ function mobileSourceApplications(skill,effects){
   const breakAfterHeavenlyFire=id==='117'?fold.match(/neu muc tieu co \[thien hoa\][\s\S]{0,75}?(?:se\s+)?bi\s+\[vo tran\][\s\S]{0,45}?duy tri\s+(\d+)\s+luot/):null,
     hasHeavenlyFire=(effects||[]).some(effect=>String(effect?.id)==='68');
   if(id==='120'&&/toan phe ta\s+nhan\s*\[\s*bach nhan\s*\]/.test(fold))scope='allies';
+  else if(id==='160'&&/ban than vao trang thai/.test(context))scope='self';
   else if(/(?:ban than|tu than)\s+(?:se\s+)?(?:nhan|duoc|roi vao|mang)(?:\s+(?:hieu qua|trang thai))*\s*(?:\[[^\]]+\]\s*,?\s*)*$/.test(context))scope='self';
   else if(/toan phe ta\s+nhan(?:\s+hieu qua)?(?:\s+\[[^\]]+\]\s*,?)*\s*$/.test(context))scope='allies';
   else if(/(?:tat ca tuong phe ta|toan phe ta|tat ca phe ta)\s+(?:nhan|nhan duoc|thi trien|duoc)\s*(?:\[[^\]]+\]\s*,?\s*)*$/.test(context))scope='allies';
@@ -46186,6 +46191,14 @@ function mobileSourceApplications(skill,effects){
     kind:rule.kind,mechanic:rule.mechanic,scope,turns:instant?0:Number(duration[1]),chance,values:{},
     trigger:perHit?'EACH_HIT_TO_TARGET':'ONCE_PER_TARGET',
     triggerClassification:perHit?'SOURCE_EXACT_TEXT':'SIMULATED_DEFAULT_ACTION_TRIGGER'};
+  if(id==='160'){
+    const localDuration=following.match(/(?:duy tri|keo dai)\s+(\d+)\s+luot/),effectDuration=detailFold.match(/(\d+)\s*luot/);
+    if(localDuration)app.turns=clamp(Number(localDuration[1]),1,31);
+    app.chance=1;app.chanceClassification='SOURCE_EXACT_UNCONDITIONAL_SELF_APPLICATION';
+    app.sourceEffectRowDuration=effectDuration?Number(effectDuration[1]):null;
+    app.sourceSkillDuration=localDuration?Number(localDuration[1]):null;
+    app.durationConflict=app.sourceSkillDuration!==null&&app.sourceEffectRowDuration!==null&&app.sourceSkillDuration!==app.sourceEffectRowDuration;
+  }
   if(id==='99'){
     const raw=detailFold.match(/^(\d+(?:[.,]\d+)?)(?:\s*[·x*]\s*\d+\s*luot)?/),sourceValue=raw?Number(raw[1].replace(',','.')):null,
       afterEffect=fold.slice(at+markerLength,at+markerLength+150),pvpClause=(fold.match(/\([^)]*chien dau voi nguoi choi[^)]*\)/)||[])[0]||'',pvpTurns=pvpClause.match(/nghia tuyet chi duy tri\s+(\d+)\s+luot/);
@@ -46361,6 +46374,15 @@ function mobileSourceApplications(skill,effects){
   if(rule.mechanic==='damage-reduction'&&percent!==null)app.values.incomingDamageMultiplier=Math.max(0,1-percent);
   if(rule.mechanic==='attack-increase'&&percent!==null)app.values.outgoingDamageMultiplier=1+percent;
   if(rule.mechanic==='stackable-attack-increase'&&percent!==null){app.values.outgoingDamageMultiplier=1+percent;app.stackingClassification='SIMULATED_ADDITIVE_PER_STACK';}
+  if(rule.mechanic==='magic-attack-increase-stackable'&&percent!==null){
+    app.stack=true;app.stackLimit=10;app.values={magicDamageMultiplierPerStack:percent,stackLimit:10};app.dispelPolicy='undispellable';
+    app.formulaClassification='SOURCE_EXACT_MAGIC_ATTACK_PERCENT_WITH_SIMULATED_PER_APPLICATION_STACKING';
+    app.stackingClassification='SOURCE_EXACT_STACKABLE_WITH_SIMULATED_ADD_ONE_LAYER_PER_APPLICATION_AND_CAP_10';
+    app.valueEvidence={classification:'SOURCE_DETAIL_PERCENT_WITH_SIMULATED_STACK_UNIT',sourceEffectId:'160',sourceDetail:detail,
+      sourceValue:percent*100,sourceUnit:'percent Pháp Công per stack',simulatedMultiplierPerStack:1+percent,simulatedStackCap:10,
+      effectRowDuration:app.sourceEffectRowDuration,skillDuration:app.sourceSkillDuration,durationConflict:!!app.durationConflict};
+    app.unresolvedMechanics=['SOURCE_STACK_INCREMENT_AND_STACK_CAP_UNPUBLISHED',...(app.durationConflict?['SOURCE_EFFECT_ROW_DURATION_CONFLICTS_WITH_SKILL_DURATION']:[])];
+  }
   if(['physical-attack-increase','magic-attack-increase','tactic-attack-increase'].includes(rule.mechanic)&&percent!==null){
     const field={ 'physical-attack-increase':'physicalDamageMultiplier','magic-attack-increase':'magicDamageMultiplier','tactic-attack-increase':'tacticDamageMultiplier'}[rule.mechanic];app.values[field]=1+percent;
   }
@@ -46860,7 +46882,7 @@ function mobileSkillAudit(){
    if(String(d.skillFieldProvenance?.secondaryEffects||'').startsWith('UNRESOLVED'))rows.unresolvedSecondaryEffects++;
  }
  return {...rows,skillNames:rows.skillNames.size,sourceExactSkillNames:rows.sourceExactSkillNames.size,
-   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).sort(),
+   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','160','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','160','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).sort(),
    sourceEdition:NL_CONTENT_C.sourceEdition};
 }
 function skillProbe(name){
@@ -47423,8 +47445,15 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const attribute=mobileBookAttribute(attacker),sourceAttribute=mobileSourceFlatAttribute(attacker),effectiveAttacker=critAdd||attribute||sourceAttribute?{...attacker,crit:Math.min(.95,(Number(attacker.crit)||0)+critAdd)}:attacker;
  if(attribute||sourceAttribute)for(const k of ['atk','catk','matk'])if(Number.isFinite(effectiveAttacker[k]))effectiveAttacker[k]+=attribute+sourceAttribute;
  const vectorField=({physical:'physicalDamageMultiplier',tactic:'tacticDamageMultiplier',magic:'magicDamageMultiplier'})[kind];
- const vectorMultiplier=vectorField?(attacker?.effects||[]).reduce((factor,effect)=>{
-   const value=effect.mobileSourceValues?.[vectorField];return Number.isFinite(value)?factor*value:factor;
+ const vectorMultiplier=vectorField?(attacker?.effects||[]).filter(effect=>effect.turns>0).reduce((factor,effect)=>{
+   const value=effect.mobileSourceValues?.[vectorField];
+   if(Number.isFinite(value))return factor*value;
+   if(kind==='magic'&&effect.kind===MOBILE_SOURCE_MAGIC_ATTACK_STACK){
+     const perStack=Math.max(0,Number(effect.mobileSourceValues?.magicDamageMultiplierPerStack)||0),
+       cap=Math.max(1,Math.min(99,nat(effect.mobileSourceValues?.stackLimit)||10)),stacks=clamp(nat(effect.stacks)||1,1,cap);
+     return factor*(1+perStack*stacks);
+   }
+   return factor;
  },1):1;
  const activeBeneficialKinds=new Set((target?.effects||[]).filter(effect=>effect.turns>0&&
    NL_GAME_DATA.statusEffects.effects[effect.kind]?.polarity==='beneficial').map(effect=>effect.kind));
