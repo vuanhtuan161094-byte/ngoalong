@@ -25,7 +25,7 @@ test('attribute book uses bounded temporary flat modifier',()=>{const c=run('11'
 test('Spring consumes a layer, heals actual HP and respects Break',()=>{const c=run('7',5,0);assert.equal(vm.runInContext('mobileBookSpring(ally)',c),41);assert.equal(c.ally.hp,91);assert.equal(c.ally.effects[0].mobileSourceValues.layers,1);});
 
 test('counter uses source chance, one response per defender, no recursive turns or replay',()=>{
- const source=wikiValueHelper+lureMoraleHelper+extract('function mobileCounterChance(','p2Perform=function(actor){\n // A silence');
+ const source=wikiValueHelper+lureMoraleHelper+extract('function mobileCounterChance(','p2Perform=function(actor){');
  const a={name:'A',team:'p',slot:0,hp:100},b={name:'B',team:'e',slot:0,hp:100,morale:50,nlMobileTroop:{strikeBack:.25},effects:[{turns:2,stacks:1,mobileSource:{wikiStack:true},mobileSourceValues:{wikiCounterAny:.25}},{kind:'mobile-source-lure-morale',turns:2,mobileSourceValues:{moraleOnNormalOrCounter:15}},{kind:baiRenStatusValue,turns:5,stacks:0,mobileSource:{sourceEffectId:'120'},mobileSourceValues:{skillDamageBonusPerStack:.1,stackLimit:10}}]};
  const event={actor:'A',mode:'normal',description:'normal',hits:[{team:'e',slot:0,amount:20},{team:'e',slot:0,amount:10}]};
  const ctx={actor:a,event,battle:{p:[a],e:[b]},nat:x=>Math.max(0,Math.floor(Number(x)||0)),clamp:(value,min,max)=>Math.min(max,Math.max(min,value)),p2Random:()=>.49,p2Snapshot:()=>({}),p2Morale:(u,delta)=>u.morale=Math.min(200,u.morale+delta),document:{getElementById:()=>null},mobileBookHas:()=>false,MOBILE_CONTROL_STATUS:'control',MOBILE_SLEEP_STATUS:'sleep',MOBILE_SOURCE_BAI_REN_STATUS:baiRenStatusValue,MOBILE_SOURCE_NGHIA_TUYET:nghiaTuyetStatusValue,
@@ -38,7 +38,7 @@ test('counter uses source chance, one response per defender, no recursive turns 
 });
 
 test('Nghia Tuyet responds to each direct hit once in PvE and PvP, adds simulated layers, and does not recurse in replay',()=>{
- const source=wikiValueHelper+lureMoraleHelper+extract('function mobileCounterChance(','p2Perform=function(actor){\n // A silence');
+ const source=wikiValueHelper+lureMoraleHelper+extract('function mobileCounterChance(','p2Perform=function(actor){');
  const a={name:'A',team:'p',slot:0,hp:100,morale:0,effects:[]},b={name:'B',team:'e',slot:0,hp:100,morale:50,effects:[
   {kind:nghiaTuyetStatusValue,turns:31,stacks:0,mobileSource:{sourceEffectId:'99',unresolvedMechanics:['SIMULATED']},mobileSourceValues:{physicalAttackBonusPerCounter:.015,moraleOnDamage:15,counterAttackMultiplier:.6,stackLimit:10}}]};
  const event={actor:'A',mode:'skill',description:'skill',hits:[{team:'e',slot:0,amount:20},{team:'e',slot:0,amount:10}]};
@@ -57,6 +57,21 @@ test('Nghia Tuyet responds to each direct hit once in PvE and PvP, adds simulate
  const pvpCount=vm.runInContext('mobileResolveCounters(actor,event).length',ctx);
  assert.equal(pvpCount,1);assert.equal(a.hp,70);assert.equal(b.morale,95);assert.equal(b.effects[0].stacks,3);
  assert.equal(ctx.event.hits.filter(hit=>hit.mobileSourceNghiaTuyet).length,1);
+});
+
+test('Ma Am lowers active max troops per stack and restores capacity on expiry without healing',()=>{
+ const source=extract('function mobileRefreshSourceMaxTroops(','const nlContentCMobileBaseSnapshot=');
+ const ctx={MOBILE_SOURCE_MAX_TROOPS_REDUCTION:'mobile-source-max-troops-reduction',nat:x=>Math.max(0,Math.floor(Number(x)||0)),
+  clamp:(value,min,max)=>Math.min(max,Math.max(min,value))};vm.createContext(ctx);
+ const unit={hp:1000,maxHp:1000,effects:[{kind:'mobile-source-max-troops-reduction',turns:3,stacks:2,
+  mobileSource:{sourceEffectId:'122',formulaClassification:'SIMULATED_SOURCE_DETAIL_AS_MAX_TROOP_REDUCTION_PERCENT_PER_LAYER'},
+  mobileSourceValues:{maxTroopBaselineHp:1000,maximumTroopReductionPerStack:.03,simulatedMaximumTroopReductionCap:.9}}]};
+ const first=vm.runInContext(source+';mobileRefreshSourceMaxTroops(unit)',vm.createContext({...ctx,unit}));
+ assert.equal(first.maxHp,940);assert.equal(first.currentLoss,60);assert.equal(unit.maxHp,940);assert.equal(unit.hp,940);
+ unit.effects[0].turns=0;
+ const expired=vm.runInContext(source+';mobileRefreshSourceMaxTroops(unit)',vm.createContext({...ctx,unit}));
+ assert.equal(expired.maxHp,1000);assert.equal(unit.maxHp,1000);assert.equal(unit.hp,940);
+ assert.equal(Object.hasOwn(unit,'nlMobileSourceMaxTroopBaseHp'),false);
 });
 
 test('Lôi Cổ resolves its morale event after a normal action',()=>{

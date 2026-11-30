@@ -70,7 +70,7 @@ def main():
             for(let npcIndex=0;npcIndex<(map.npcs||[]).length;npcIndex++){
               const npc=map.npcs[npcIndex];
               for(const unit of npc.units||[]){
-                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','124','127','121','152','99']){
+                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','124','127','121','152','99','122']){
                   const effect=(unit.effects||[]).find(row=>String(row.id)===id);if(!effect||!unit.skill?.desc)continue;
                   const descriptor=c.describeSkill(unit.skill,unit.role||'infantry',npc.boss,unit.effects);
                   const app=descriptor?.sourceApplications?.find(row=>row.sourceId===id);
@@ -100,6 +100,7 @@ def main():
               skillAudit.sourceExactMoraleAdapted>0&&skillAudit.sourceMoraleVariablesSimulated>0&&skillAudit.sourceMoraleVariablesUnresolved===0&&skillAudit.sourceEffectUnits===18250&&
               skillAudit.sourceEffectRows===36480&&skillAudit.sourceEffectIds===134&&skillAudit.sourceEffectNames===134&&
               skillAudit.sourceStatusAdapted>3000&&skillAudit.sourceStatusAdaptedUnits>3000&&skillAudit.legacySourceStatusIds<=39&&skillAudit.sourceStatusIds>=24&&
+              ['99','122'].every(id=>skillAudit.newSourceStatusIds.includes(id))&&
               skillAudit.simulatedFallback>0&&skillAudit.sourceEdition==='CURRENT_VNG_MOBILE_WIKI_VIETNAMESE'};
           checks.mobileNpcSkillAuditStats=skillAudit;
           checks.mobileItemSourceCatalogueStats=itemCounts;
@@ -979,6 +980,40 @@ def main():
                 initialStacks:nghiaInitialStacks,finalStacks:nghiaStatus?.stacks,replayStacks:nghiaReplayStatus?.stacks,boostedAmount:nghiaBoostHit?.amount,plainAmount:nghiaPlainHit?.amount,
                 boostedMultiplier:nghiaBoostHit?.mobileSourceNghiaTuyetAttack?.multiplier,description:nghiaHitEvent?.description}};
           }else {checks.mobileSourceNghiaTuyetNativeP2=false;checks.mobileSourceNghiaTuyetDiagnostics={battle:!!nghiaTuyetBattle,caster:!!nghiaTuyetCaster,probe:nghiaTuyetProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const maAmProbe=sourceStatusSamples['122'],maAmBattle=launchStatusProbe(maAmProbe,true),maAmCaster=maAmBattle?.e?.find(unit=>unit.slot===maAmProbe?.slot),maAmApp=maAmProbe?.app;
+          checks.mobileSourceMaAmDescriptor=maAmApp?.scope==='enemies'&&maAmApp.turns===3&&maAmApp.sourceMagnitude===3&&maAmApp.stack===true&&
+            maAmApp.stackLimit===30&&maAmApp.values?.maximumTroopReductionPerStack===.03&&maAmApp.values?.simulatedMaximumTroopReductionCap===.9&&
+            maAmApp.dispelPolicy==='unremovable'&&maAmApp.formulaClassification==='SIMULATED_SOURCE_DETAIL_AS_MAX_TROOP_REDUCTION_PERCENT_PER_LAYER'&&
+            maAmApp.unresolvedMechanics?.includes('SOURCE_MAX_TROOP_REDUCTION_DETAIL_UNIT_UNPUBLISHED');
+          if(maAmBattle&&maAmCaster&&maAmApp){
+            for(const unit of [...maAmBattle.p,...maAmBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            const maAmBaseCaps=new Map(maAmBattle.p.map(unit=>[unit.slot,unit.maxHp]));
+            maAmCaster.morale=100;q.perform(maAmCaster);
+            const maAmFirstEvent=maAmBattle.events.at(-1),maAmFirstTargets=maAmBattle.p.filter(unit=>unit.effects.some(effect=>effect.mobileSource?.sourceEffectId==='122')),
+              maAmFirstRows=maAmFirstEvent?.mobileSourceMaxTroopReductions||[],maAmFirstTarget=maAmFirstTargets[0],maAmFirstStatus=maAmFirstTarget?.effects.find(effect=>effect.mobileSource?.sourceEffectId==='122'),
+              maAmFirstExpected=maAmFirstTarget?Math.floor(maAmBaseCaps.get(maAmFirstTarget.slot)*.97):0,
+              maAmReplayFirst=maAmFirstEvent?.state?.p?.find(unit=>unit.slot===maAmFirstTarget?.slot),maAmFirstMax=maAmFirstTarget?.maxHp,maAmFirstHp=maAmFirstTarget?.hp,
+              maAmFirstStacks=maAmFirstStatus?.stacks,maAmFirstTurns=maAmFirstStatus?.turns;
+            const maAmDispelProbe=maAmFirstTarget&&maAmFirstStatus?{...structuredClone(maAmFirstTarget),effects:[structuredClone(maAmFirstStatus)]}:null,
+              maAmDispelRemoved=maAmDispelProbe?c.mobileBookDispel(maAmDispelProbe,1):-1;
+            if(maAmFirstTarget&&maAmFirstStatus){maAmFirstTarget.hp=maAmFirstTarget.maxHp;maAmCaster.morale=100;q.perform(maAmCaster);}
+            const maAmSecondEvent=maAmBattle.events.at(-1),maAmSecondStatus=maAmFirstTarget?.effects.find(effect=>effect.mobileSource?.sourceEffectId==='122'),
+              maAmSecondExpected=maAmFirstTarget?Math.floor(maAmBaseCaps.get(maAmFirstTarget.slot)*.94):0,
+              maAmSecondReplay=maAmSecondEvent?.state?.p?.find(unit=>unit.slot===maAmFirstTarget?.slot),maAmSecondMax=maAmFirstTarget?.maxHp;
+            if(maAmFirstTarget&&maAmSecondStatus)maAmFirstStatus.turns=0;
+            const maAmExpired=maAmFirstTarget&&maAmFirstStatus?c.mobileRefreshSourceMaxTroops(maAmFirstTarget):null;
+            checks.mobileSourceMaAmNativeP2=maAmFirstEvent?.skill===maAmProbe.skill.name&&maAmFirstTargets.length===maAmBattle.p.length&&
+              maAmFirstTurns===3&&maAmFirstStacks===1&&maAmFirstMax===maAmFirstExpected&&maAmFirstHp===maAmFirstExpected&&
+              maAmFirstRows.length===maAmBattle.p.length&&maAmFirstRows.every(row=>row.maximumLoss===30000000000&&row.stacks===1)&&
+              maAmReplayFirst?.maxHp===maAmFirstExpected&&maAmDispelRemoved===0&&maAmDispelProbe?.effects.length===1&&
+              maAmSecondEvent?.skill===maAmProbe.skill.name&&maAmSecondStatus?.stacks===2&&maAmSecondMax===maAmSecondExpected&&maAmSecondReplay?.maxHp===maAmSecondExpected&&
+              maAmExpired?.maxHp===maAmBaseCaps.get(maAmFirstTarget.slot)&&maAmFirstTarget?.maxHp===maAmBaseCaps.get(maAmFirstTarget.slot)&&maAmFirstTarget?.hp<=maAmFirstTarget?.maxHp;
+            checks.mobileSourceMaAmDiagnostics={probe:maAmProbe,first:{skill:maAmFirstEvent?.skill,targets:maAmFirstTargets.length,expectedTargets:maAmBattle.p.length,
+                rows:maAmFirstRows,status:{turns:maAmFirstTurns,stacks:maAmFirstStacks},maxHp:maAmFirstMax,hp:maAmFirstHp,expectedMaxHp:maAmFirstExpected,replay:maAmReplayFirst?.maxHp},
+              second:{skill:maAmSecondEvent?.skill,stacks:maAmSecondStatus?.stacks,maxHp:maAmSecondMax,expectedMaxHp:maAmSecondExpected,replay:maAmSecondReplay?.maxHp},
+              dispel:{removed:maAmDispelRemoved,remaining:maAmDispelProbe?.effects.length},expiry:maAmExpired};
+          }else {checks.mobileSourceMaAmNativeP2=false;checks.mobileSourceMaAmDiagnostics={battle:!!maAmBattle,caster:!!maAmCaster,probe:maAmProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
           const fearPvpBattle=launchStatusProbe(fearProbe,true),fearPvpCaster=fearPvpBattle?.e?.find(unit=>unit.slot===fearProbe?.slot);
           if(fearPvpBattle&&fearPvpCaster){
@@ -1904,6 +1939,8 @@ def main():
             summary["mobileSourceThinhTheMoraleCostDiagnostics"]=out.get("mobileSourceThinhTheMoraleCostDiagnostics")
         if "mobileSourceNghiaTuyetNativeP2" in failed:
             summary["mobileSourceNghiaTuyetDiagnostics"]=out.get("mobileSourceNghiaTuyetDiagnostics")
+        if "mobileSourceMaAmNativeP2" in failed:
+            summary["mobileSourceMaAmDiagnostics"]=out.get("mobileSourceMaAmDiagnostics")
         for key in ("mobileSourceRandomHealNative", "mobileSourceOrderedHealWavesNative", "mobileSourceOrderedHitNative"):
             if key in failed:
                 summary[key + "Diagnostics"] = out.get(key.replace("Native", "Diagnostics"))
