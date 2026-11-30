@@ -45034,6 +45034,7 @@ const MOBILE_CONTROL_STATUS='mobile-source-control',MOBILE_SLEEP_STATUS='mobile-
  MOBILE_SOURCE_MORALE_IMMUNITY='mobile-source-morale-immunity',MOBILE_SOURCE_HEAL_RECEIVED_UP='mobile-source-heal-received-up',
  MOBILE_SOURCE_SILENCE_STATUS='mobile-source-skill-silence',
  MOBILE_SOURCE_STUN_STATUS='mobile-source-stun',
+ MOBILE_SOURCE_HEAL_REACTIVE_STATUS='mobile-source-heal-reactive',
  MOBILE_SOURCE_BOUNTY_MARK='mobile-source-bounty-mark',MOBILE_SOURCE_INSIGHT='mobile-source-insight',
  MOBILE_SOURCE_CONFUSION='mobile-source-confusion',
  MOBILE_SOURCE_MAX_HP_SHIELD='mobile-source-max-hp-shield',
@@ -45085,6 +45086,8 @@ for(const [kind,spec] of Object.entries({
  [MOBILE_CONTROL_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'owner-action',removeAfterOwnAction:true,skipActionChance:1},
  [MOBILE_SOURCE_STUN_STATUS]:{name:'Tê Liệt',duration:3,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false,skipActionChance:1,
   provenance:{classification:'SOURCE_EXACT_STUN_CONTROL_AND_DURATION',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'86'}},
+ [MOBILE_SOURCE_HEAL_REACTIVE_STATUS]:{name:'Huyết Cúc',duration:2,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
+  provenance:{classification:'SOURCE_EXACT_TRIGGER_WITH_SIMULATED_DAMAGE_RATIO_AND_REFRESH_RULE',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'105'}},
  [MOBILE_SLEEP_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'owner-action',removeAfterOwnAction:true,skipActionChance:1,wakeOnDamage:true},
  [MOBILE_MORALE_LOCK_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false,moraleGainMultiplier:0},
  [MOBILE_INCOMING_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false},
@@ -45213,6 +45216,7 @@ const MOBILE_SOURCE_STATUS_RULES=Object.freeze({
  '74':{kind:MOBILE_SOURCE_HEAL_RECEIVED_UP,mechanic:'healing-received-increase'},
  '184':{kind:MOBILE_SOURCE_SILENCE_STATUS,mechanic:'skill-silence'},
  '86':{kind:MOBILE_SOURCE_STUN_STATUS,mechanic:'one-action-control'},
+ '105':{kind:MOBILE_SOURCE_HEAL_REACTIVE_STATUS,mechanic:'damage-on-healed'},
  '54':{kind:MOBILE_SOURCE_BOUNTY_MARK,mechanic:'bounty-mark'},
  '55':{kind:MOBILE_SOURCE_INSIGHT,mechanic:'damage-to-bounty-target'},
  '51':{kind:MOBILE_SOURCE_CONFUSION,mechanic:'random-ally-attack'},
@@ -46210,6 +46214,19 @@ function mobileSourceApplications(skill,effects){
     app.formulaClassification='SOURCE_EXACT_STUN_CHANCE_AND_DURATION';
     app.unresolvedMechanics=[];
   }
+  if(id==='105'){
+    const rawHuyetCuc=detailFold.match(/^(\d+(?:[.,]\d+)?)/),sourceMagnitude=rawHuyetCuc?Number(rawHuyetCuc[1].replace(',','.')):null,
+      damageMultiplier=sourceMagnitude!==null?sourceMagnitude/100:.24,sourceUndispellable=!!catalog.und||/khong the giai tru/.test(following);
+    app.sourceMagnitude=sourceMagnitude;app.values={healerMagicAttackMultiplier:damageMultiplier,damageHitsPerPositiveHealing:1};
+    app.trigger='ON_POSITIVE_HEAL_RECEIVED';app.triggerClassification='SOURCE_EXACT_ON_HEAL_RECEIVED';
+    app.chanceClassification=chanceText?'SOURCE_EXACT_EFFECT_ROW_CHANCE':contextualChance?'SOURCE_EXACT_SKILL_STATED_CHANCE':'SIMULATED_DEFAULT_APPLICATION_CHANCE';
+    app.dispelPolicy=sourceUndispellable?'undispellable':'removable';
+    app.formulaClassification=sourceMagnitude!==null?'SIMULATED_SOURCE_DETAIL_AS_PERCENT_OF_HEALER_MAGIC_ATTACK':'SIMULATED_DEFAULT_24_PERCENT_OF_HEALER_MAGIC_ATTACK';
+    app.valueEvidence=sourceMagnitude!==null?{classification:'SOURCE_DETAIL_WITH_SIMULATED_UNIT',sourceDetail:sourceEffect.detail,sourceValue:sourceMagnitude,sourceUnit:'unpublished',
+      simulatedInterpretation:`${damageMultiplier*100}% of healer Magic Attack per positive heal`}:
+      {classification:'SIMULATED_DEFAULT_WITH_UNPUBLISHED_SOURCE_MAGNITUDE',sourceEffectId:'105',defaultHealerMagicAttackMultiplier:damageMultiplier};
+    app.unresolvedMechanics=['SOURCE_HUYET_CUC_DAMAGE_MAGNITUDE_UNIT_UNPUBLISHED','SOURCE_HUYET_CUC_STACKING_RULE_UNPUBLISHED','SOURCE_HUYET_CUC_COUNTER_RESPONSE_NOT_PUBLISHED'];
+  }
   if(id==='99'){
     const raw=detailFold.match(/^(\d+(?:[.,]\d+)?)(?:\s*[·x*]\s*\d+\s*luot)?/),sourceValue=raw?Number(raw[1].replace(',','.')):null,
       afterEffect=fold.slice(at+markerLength,at+markerLength+150),pvpClause=(fold.match(/\([^)]*chien dau voi nguoi choi[^)]*\)/)||[])[0]||'',pvpTurns=pvpClause.match(/nghia tuyet chi duy tri\s+(\d+)\s+luot/);
@@ -46893,7 +46910,7 @@ function mobileSkillAudit(){
    if(String(d.skillFieldProvenance?.secondaryEffects||'').startsWith('UNRESOLVED'))rows.unresolvedSecondaryEffects++;
  }
  return {...rows,skillNames:rows.skillNames.size,sourceExactSkillNames:rows.sourceExactSkillNames.size,
-   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','160','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','86','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','160','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','86','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).sort(),
+   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','160','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','86','105','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','160','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','86','105','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).sort(),
    sourceEdition:NL_CONTENT_C.sourceEdition};
 }
 function skillProbe(name){
@@ -47666,6 +47683,22 @@ function mobileAppendSourceRevivalHits(event){
  event.hits.push(...healing);event.description+=' · Hồi Xuân hồi quân '+healing.map(hit=>hit.amount).join(', ');
  event.state=p2Snapshot();battle.log=event.description;return healing.length;
 }
+function mobileAppendSourceHuyetCucHits(event){
+ const pending=battle?.nlContentCPendingHuyetCucHits;
+ if(!Array.isArray(pending)||!pending.length)return 0;
+ battle.nlContentCPendingHuyetCucHits=[];
+ if(!event)return 0;
+ event.hits||(event.hits=[]);
+ for(const row of pending)event.hits.push(row.damageHit);
+ event.mobileSourceHuyetCucReactions=pending.map(row=>({sourceEffectId:'105',team:row.damageHit.team,slot:row.damageHit.slot,
+  healer:row.healer,target:row.target,sourceMultiplier:row.sourceMultiplier,damage:row.damageHit.amount,
+  classification:row.classification,unresolvedMechanics:row.unresolvedMechanics}));
+ event.description+=' · Huyết Cúc phản ứng: '+pending.map(row=>row.target+' chịu '+row.damageHit.amount+' sát thương phép').join(', ')+'.';
+ event.description+=' SIMULATED: chi tiết 24 được diễn giải là 24% Mưu Công của người trị liệu; phản kích của sát thương này chưa được nguồn công bố.';
+ event.state=p2Snapshot();battle.log=event.description;
+ const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
+ return pending.length;
+}
 function mobileAppendSourceDeathHits(event,applyHit=p2Hit){
  if(!battle||battle.replay||!event?.hits?.length)return [];
  const queue=event.hits.flatMap(hit=>Array.isArray(hit.mobileSourceHits)&&hit.mobileSourceHits.length?hit.mobileSourceHits:[hit]),procs=[];
@@ -47710,6 +47743,25 @@ p2Heal=function(attacker,target,mult){
  const before=target.hp,vital=mobileBookHas(attacker,MOBILE_BOOK_VITAL)?1.4:1;
  const hit=nlContentCBaseHeal(attacker,target,mult*received*vital);
  if(mobileBookBroken(target)&&target.hp-before>1){target.hp=before+1;hit.amount=1;hit.number='+1';}
+ const huyetCuc=(target.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_HEAL_REACTIVE_STATUS&&effect.turns>0&&
+   String(effect.mobileSource?.sourceEffectId||'')==='105');
+ if(hit.amount>0&&huyetCuc&&attacker&&battle&&!battle.replay){
+   const configured=Number(huyetCuc.mobileSourceValues?.healerMagicAttackMultiplier),sourceMultiplier=Number.isFinite(configured)?configured:.24,
+     damageHit=mobileSingleHit(attacker,target,'magic',sourceMultiplier,{});
+   if(damageHit){
+     const unresolvedMechanics=huyetCuc.mobileSource?.unresolvedMechanics||['SOURCE_HUYET_CUC_DAMAGE_MAGNITUDE_UNIT_UNPUBLISHED',
+       'SOURCE_HUYET_CUC_STACKING_RULE_UNPUBLISHED','SOURCE_HUYET_CUC_COUNTER_RESPONSE_NOT_PUBLISHED'];
+     damageHit.mobileSourceHuyetCuc=true;damageHit.mobileSourceEffectId='105';damageHit.mobileSourceNoCounter=true;
+     damageHit.mobileSourceHuyetCucMultiplier=sourceMultiplier;
+     damageHit.mobileSourceFormulaClassification=huyetCuc.mobileSource?.formulaClassification||'SIMULATED_SOURCE_DETAIL_AS_PERCENT_OF_HEALER_MAGIC_ATTACK';
+     damageHit.mobileSourceUnresolvedMechanics=unresolvedMechanics;
+     hit.mobileSourceHuyetCucReaction={sourceEffectId:'105',damage:damageHit.amount,sourceMultiplier,
+       classification:damageHit.mobileSourceFormulaClassification,unresolvedMechanics};
+     if(Array.isArray(battle.nlContentCPendingHuyetCucHits))battle.nlContentCPendingHuyetCucHits.push({healHit:hit,damageHit,
+       healer:attacker.name||'người trị liệu',target:target.name||'mục tiêu',sourceMultiplier,
+       classification:damageHit.mobileSourceFormulaClassification,unresolvedMechanics});
+   }
+ }
  return hit;
 };
 // Preserve the source Cổ Vũ support action on the native P2 turn/event path.
@@ -48139,6 +48191,7 @@ function mobileAdvanceProgressiveVulnerability(actor,event){
  return advanced;
 }
 p2Perform=function(actor){
+ if(battle&&!battle.replay)battle.nlContentCPendingHuyetCucHits=[];
  if(battle&&!battle.replay){for(const unit of [...(battle.p||[]),...(battle.e||[])])mobileRefreshSourceMaxTroops(unit);}
  // A silence blocks the morale action, not the normal action or stored morale.
  if(actor&&battle&&!battle.replay&&battle.mode!=='cltq'){actor.nlWikiActionCount=(actor.nlWikiActionCount||0)+1;const cleanse=wikiValue(actor,'wikiPreCleanse');if(cleanse>0)mobileBookCleanse(actor,cleanse);}
@@ -48260,6 +48313,7 @@ p2Perform=function(actor){
      if(actor.nlMobilePierceActive)label='Kình Nỏ';
      if(label){event.description+=' · '+label;event.state=p2Snapshot();battle.log=event.description;}
    }
+   mobileAppendSourceHuyetCucHits(event);
    mobileResolveCounters(actor,event);
    mobileAppendSourceDeathHits(event);
    const fireGodTriggers=(event?.hits||[]).map(hit=>hit.mobileSourceFireGodMorale).filter(Boolean);
@@ -48280,7 +48334,7 @@ p2Perform=function(actor){
    mobileAdvanceProgressiveVulnerability(actor,event);
    if(synthesizedElitePreAction&&battle&&!battle.finished)finishBattle();
    return result;
- }finally{restoreLockedMorale();restoreCostPayment();p2Morale=originalMorale;if(actor){delete actor.nlWikiTroopNormal;delete actor.nlMobileActionPattern;delete actor.nlMobilePierceActive;delete actor.nlMobileConfusionRedirect;if(hadFateMultiplier)actor.nlMobileFateDamageMultiplier=priorFateMultiplier;else delete actor.nlMobileFateDamageMultiplier;actor.troop=originalTroop;if(hadSkillAction)actor.nlMobileSourceSkillAction=previousSkillAction;else delete actor.nlMobileSourceSkillAction;}}
+ }finally{if(battle)delete battle.nlContentCPendingHuyetCucHits;restoreLockedMorale();restoreCostPayment();p2Morale=originalMorale;if(actor){delete actor.nlWikiTroopNormal;delete actor.nlMobileActionPattern;delete actor.nlMobilePierceActive;delete actor.nlMobileConfusionRedirect;if(hadFateMultiplier)actor.nlMobileFateDamageMultiplier=priorFateMultiplier;else delete actor.nlMobileFateDamageMultiplier;actor.troop=originalTroop;if(hadSkillAction)actor.nlMobileSourceSkillAction=previousSkillAction;else delete actor.nlMobileSourceSkillAction;}}
 };
 const nlContentCBaseTarget=p2Target;
 p2Target=function(actor,mode){

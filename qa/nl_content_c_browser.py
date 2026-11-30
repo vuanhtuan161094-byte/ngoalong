@@ -452,6 +452,7 @@ def main():
             purificationHighProbe=c.skillProbe('Huyền Tướng'),purificationHighDescriptor=purificationHighProbe&&c.describeSkill(purificationHighProbe.skill,'strategist',false,purificationHighProbe.effects),
             maLongProbe=c.skillProbe('Ma Long'),maLongDescriptor=maLongProbe&&c.describeSkill(maLongProbe.skill,maLongProbe.role||'strategist',false,maLongProbe.effects),
             speedProbe=c.skillProbe('Phong Cung Điện 掣'),speedDescriptor=speedProbe&&c.describeSkill(speedProbe.skill,speedProbe.role||'strategist',false,speedProbe.effects),
+            huyetCucProbe=c.skillProbe('歃 Huyết U Nhẫn'),huyetCucDescriptor=huyetCucProbe&&c.describeSkill(huyetCucProbe.skill,huyetCucProbe.role||'strategist',false,huyetCucProbe.effects),
             baiRenProbe=c.skillProbe('Long Hồn'),baiRenDescriptor=baiRenProbe&&c.describeSkill(baiRenProbe.skill,baiRenProbe.role||'infantry',false,baiRenProbe.effects),
             magicStackProbe=c.skillProbe('Uy Chấn Tiêu Dao'),magicStackDescriptor=magicStackProbe&&c.describeSkill(magicStackProbe.skill,'strategist',false,magicStackProbe.effects),
             magicDefenseProbe=c.skillProbe('Đãng Bình'),magicDefenseDescriptor=magicDefenseProbe&&c.describeSkill(magicDefenseProbe.skill,'strategist',false,magicDefenseProbe.effects),
@@ -461,6 +462,17 @@ def main():
             lifestealProbe=c.skillProbe('Thị Chiến'),lifestealDescriptor=lifestealProbe&&c.describeSkill(lifestealProbe.skill,'infantry',false,lifestealProbe.effects),
             shieldProbe=c.skillProbe('Bích Lũy'),shieldDescriptor=shieldProbe&&c.describeSkill(shieldProbe.skill,'support',false,shieldProbe.effects);
           const appOf=(descriptor,id)=>descriptor?.sourceApplications?.find(app=>app.sourceId===id);
+          const huyetCucApp=appOf(huyetCucDescriptor,'105');
+          checks.mobileSourceHuyetCucDescriptor=!!huyetCucProbe&&huyetCucProbe.effects?.some(effect=>String(effect.id)==='105'&&effect.detail==='24 · tỉ lệ 80% · 2 lượt')&&
+            huyetCucProbe.skill?.desc?.includes('Có 80% khiến mục tiêu bị [Tỏa Binh], [Huyết Cúc] Không thể giải trừ, duy trì 2 lượt')&&
+            huyetCucApp?.scope==='targets'&&huyetCucApp.turns===2&&huyetCucApp.chance===.8&&huyetCucApp.trigger==='ON_POSITIVE_HEAL_RECEIVED'&&
+            huyetCucApp.triggerClassification==='SOURCE_EXACT_ON_HEAL_RECEIVED'&&huyetCucApp.dispelPolicy==='undispellable'&&
+            huyetCucApp.values?.healerMagicAttackMultiplier===.24&&huyetCucApp.values?.damageHitsPerPositiveHealing===1&&
+            huyetCucApp.formulaClassification==='SIMULATED_SOURCE_DETAIL_AS_PERCENT_OF_HEALER_MAGIC_ATTACK'&&
+            huyetCucApp.valueEvidence?.sourceUnit==='unpublished'&&huyetCucApp.unresolvedMechanics?.includes('SOURCE_HUYET_CUC_DAMAGE_MAGNITUDE_UNIT_UNPUBLISHED')&&
+            huyetCucApp.unresolvedMechanics?.includes('SOURCE_HUYET_CUC_STACKING_RULE_UNPUBLISHED')&&
+            huyetCucApp.unresolvedMechanics?.includes('SOURCE_HUYET_CUC_COUNTER_RESPONSE_NOT_PUBLISHED');
+          checks.mobileSourceHuyetCucDiagnostics={probe:huyetCucProbe&&{mapId:huyetCucProbe.mapId,npcId:huyetCucProbe.npcId,skill:huyetCucProbe.skill,effects:huyetCucProbe.effects},application:huyetCucApp};
           const moraleOf=(descriptor,scope,amount,mode)=>descriptor?.sourceMoraleEffects?.find(effect=>effect.scope===scope&&
             (mode?effect.mode===mode:effect.delta===amount)&&(mode||effect.delta===amount));
           checks.mobileSourceSevenStepDescriptor=moraleOf(sevenStepDescriptor,'allies',75)&&moraleOf(sevenStepDescriptor,'self',145)&&
@@ -1133,10 +1145,23 @@ def main():
             actor.nlMobileSource={sourceSkillName:probe.skill.name};actor.skill=probe.skill.name;return b;
           }
           const randomHealBattle=launchNativeSkillFixture(randomHealProbe),randomHealCaster=randomHealBattle?.e?.[0];
-          if(randomHealBattle&&randomHealCaster){for(const unit of randomHealBattle.e){unit.maxHp=1000000;unit.hp=500000;}randomHealCaster.morale=100;q.perform(randomHealCaster);}
+          if(randomHealBattle&&randomHealCaster){for(const unit of randomHealBattle.e){unit.maxHp=1000000000;unit.hp=500000000;unit.alive=true;unit.mdef=0;c.applyMobileSourceStatus(unit,huyetCucApp);}
+            randomHealCaster.matk=1000000000;randomHealCaster.crit=0;randomHealCaster.morale=100;q.perform(randomHealCaster);}
           const randomHealEvent=randomHealBattle?.events?.at(-1),randomHealHits=(randomHealEvent?.hits||[]).filter(hit=>hit.heal&&hit.team===randomHealCaster?.team);
           checks.mobileSourceRandomHealNative=!!randomHealBattle&&!!randomHealCaster&&randomHealEvent?.actor===randomHealCaster.name&&
             randomHealHits.length===1&&randomHealBattle.e.some(unit=>unit.slot===randomHealHits[0]?.slot)&&randomHealHits[0]?.amount>0;
+          const huyetCucHealHits=(randomHealEvent?.hits||[]).filter(hit=>hit.mobileSourceHuyetCuc===true),huyetCucHealTarget=randomHealBattle?.e?.find(unit=>unit.slot===huyetCucHealHits[0]?.slot),
+            huyetCucHealSnapshot=randomHealEvent?.state?.e?.find(unit=>unit.slot===huyetCucHealHits[0]?.slot);
+          checks.mobileSourceHuyetCucNativeHeal=!!randomHealBattle&&!!randomHealCaster&&randomHealHits.length===1&&huyetCucHealHits.length===1&&
+            huyetCucHealHits[0]?.team===randomHealCaster.team&&huyetCucHealHits[0]?.kind==='magic'&&huyetCucHealHits[0]?.amount>0&&
+            huyetCucHealHits[0]?.mobileSourceEffectId==='105'&&huyetCucHealHits[0]?.mobileSourceHuyetCucMultiplier===.24&&
+            huyetCucHealHits[0]?.mobileSourceNoCounter===true&&huyetCucHealHits[0]?.mobileSourceFormulaClassification==='SIMULATED_SOURCE_DETAIL_AS_PERCENT_OF_HEALER_MAGIC_ATTACK'&&
+            huyetCucHealTarget?.effects?.some(effect=>effect.mobileSource?.sourceEffectId==='105'&&effect.turns===2)&&
+            huyetCucHealSnapshot?.effects?.some(effect=>effect.mobileSource?.sourceEffectId==='105'&&effect.turns===2)&&
+            randomHealEvent?.mobileSourceHuyetCucReactions?.length===1&&randomHealEvent?.description?.includes('SIMULATED: chi tiết 24');
+          checks.mobileSourceHuyetCucNativeHealDiagnostics={skill:randomHealEvent?.skill,heals:randomHealHits,reactions:huyetCucHealHits,
+            summary:randomHealEvent?.mobileSourceHuyetCucReactions,target:huyetCucHealTarget&&{name:huyetCucHealTarget.name,hp:huyetCucHealTarget.hp,
+              status:huyetCucHealTarget.effects.find(effect=>effect.mobileSource?.sourceEffectId==='105')},snapshot:huyetCucHealSnapshot};
           checks.mobileSourceRandomHealDiagnostics={probe:randomHealProbe?.skill,descriptor:randomHealDescriptor,battle:!!randomHealBattle,caster:randomHealCaster?.name,
             event:randomHealEvent&&{mode:randomHealEvent.mode,skill:randomHealEvent.skill,description:randomHealEvent.description,hits:randomHealEvent.hits}};
           q.closeBattle('city');q.setGame(beforeStatusProbe);
@@ -1590,6 +1615,21 @@ def main():
               target:stunnedTarget&&{name:stunnedTarget.name,slot:stunnedTarget.slot,status:appliedStatus},castSnapshotStatus,
               skippedAction:skippedAction&&{actor:skippedAction.actor,mode:skippedAction.mode,hits:skippedAction.hits},skipSnapshotStatus};
           }else {checks.mobileSourceParalyzeNativeP2=false;checks.mobileSourceParalyzeNativeDiagnostics={battle:!!paralyzeBattle,caster:!!paralyzeCaster,skill:paralyzeSourceSkill.name};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const huyetCucBattle=launchStatusProbe(huyetCucProbe,true),huyetCucCaster=huyetCucBattle?.e?.find(unit=>unit.slot===huyetCucProbe?.slot&&unit.nlMobileSource?.sourceSkillName===huyetCucProbe?.skill?.name);
+          if(huyetCucBattle&&huyetCucCaster){
+            for(const unit of [...huyetCucBattle.p,...huyetCucBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            huyetCucCaster.nlCDescriptor={...structuredClone(huyetCucCaster.nlCDescriptor),sourceApplications:[{...structuredClone(huyetCucApp),chance:1}]};
+            huyetCucCaster.morale=Math.max(500,Number(huyetCucCaster.nlSourceMoraleCap)||130);q.perform(huyetCucCaster);
+            const cast=huyetCucBattle.events.at(-1),target=huyetCucBattle.p.find(unit=>unit.hp>0&&unit.effects.some(effect=>effect.mobileSource?.sourceEffectId==='105')),
+              status=target?.effects.find(effect=>effect.mobileSource?.sourceEffectId==='105'),snapshotStatus=cast?.state?.p?.find(unit=>unit.slot===target?.slot)?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='105'),
+              cleanse=target?c.mobileBookCleanse(target,10):null;
+            checks.mobileSourceHuyetCucNativeApplication=cast?.skill===huyetCucProbe?.skill?.name&&!!target&&status?.turns===2&&
+              status.mobileSource?.dispelPolicy==='undispellable'&&snapshotStatus?.turns===2&&snapshotStatus.mobileSource?.sourceEffectId==='105'&&
+              cleanse===0&&target.effects.some(effect=>effect.mobileSource?.sourceEffectId==='105'&&effect.turns===2);
+            checks.mobileSourceHuyetCucNativeDiagnostics={event:cast&&{skill:cast.skill,description:cast.description,hits:cast.hits},
+              target:target&&{name:target.name,slot:target.slot,status},snapshotStatus,cleanse};
+          }else {checks.mobileSourceHuyetCucNativeApplication=false;checks.mobileSourceHuyetCucNativeDiagnostics={battle:!!huyetCucBattle,caster:!!huyetCucCaster,probe:huyetCucProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
           const gb=launchStatusProbe(guardProbe),ga=gb?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Thủ Hộ');
           if(gb&&ga){const app=ga.nlCDescriptor.sourceApplications.find(row=>row.sourceId==='4');app.chance=1;ga.morale=100;q.perform(ga);
@@ -2098,6 +2138,9 @@ def main():
         if any(key in failed for key in ("mobileSourceParalyzeDescriptor","mobileSourceParalyzeNativeP2")):
             summary["mobileSourceParalyzeDiagnostics"]={"descriptor":out.get("mobileSourceParalyzeDescriptorDiagnostics"),
                 "native":out.get("mobileSourceParalyzeNativeDiagnostics")}
+        if any(key in failed for key in ("mobileSourceHuyetCucDescriptor","mobileSourceHuyetCucNativeApplication","mobileSourceHuyetCucNativeHeal")):
+            summary["mobileSourceHuyetCucDiagnostics"]={"descriptor":out.get("mobileSourceHuyetCucDiagnostics"),
+                "application":out.get("mobileSourceHuyetCucNativeDiagnostics"),"heal":out.get("mobileSourceHuyetCucNativeHealDiagnostics")}
         if "mobileSourceBaiRenNormalCounterAndSkillDamage" in failed:
             summary["mobileSourceBaiRenDiagnostics"]=out.get("mobileSourceBaiRenNativeDiagnostics")
         if any(key in failed for key in ("mobileSourceDragonAttackScalingDescriptor","mobileSourceDragonAttackScalingNativeP2")):
