@@ -2,7 +2,7 @@
 
 ## Current D2 handoff — 2026-11-30
 
-The D2 hero-screen batch is locally verified on `feature/ngoalong-v1-complete`; exact-SHA Actions must be checked on its pushed code commit. The primary 1280×720 screen now shows a large selected-hero image, compact combat stats/actions, a paged roster with exact-ID portraits, and all 12 development systems. The candidate HTML is 84,259,252 bytes with SHA-256 `8cc9b091933cf14c8393ad777329364af9331e93eba747ac8a6b205dbc26a7f9`.
+The D2 hero-screen batch is verified on `feature/ngoalong-v1-complete`. Final QA-only follow-up commit `83fd91f6829aef9e5100f7ba447d2e8a68ff4010` passed [exact-SHA focused Actions run 46403179705](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46403179705). The primary 1280×720 screen now shows a large selected-hero image, compact combat stats/actions, a paged roster with exact-ID portraits, and all 12 development systems. The candidate HTML is 84,259,252 bytes with SHA-256 `8cc9b091933cf14c8393ad777329364af9331e93eba747ac8a6b205dbc26a7f9`; [download the verified HTML artifact](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46403179705/artifacts/15371007523). The historical `game` release job was skipped by branch policy; no full-product regression pass is claimed.
 
 - Hero browser capture: 12/12 system tabs, Save v5, selection `guan` survives reload, no page errors, no broken visible images, no document overflow.
 - CL-P4: 27/27 checks pass, including 49 stable roster IDs, 30 exact-ID portraits, free/paid recruitment, campaign battles/rewards and reload.

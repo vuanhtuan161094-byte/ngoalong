@@ -22,7 +22,8 @@ The rebuilt screen gives the selected hero a larger central portrait, keeps the 
 
 - Exact-ID portrait and full-body art remains absent for Mã Hưu, Vương Nguyên Cơ, Phục Thọ, Tào Tiết, Trương Tinh Thái, and Bộ Luyện Sư. No unrelated art was substituted. `ART HOLD` remains active.
 - A few development detail panes use their existing internal scrolling/pagination. This evidence verifies the primary hero screen has no page-level overflow and captures every tab; it does not claim every advanced pane is fully reviewed for aesthetics or owner-approved.
-- Exact-SHA GitHub Actions is checked after the code commit is pushed. Broader G01–G09 and full-product regression remain outside this D2 screen batch.
+- Final QA-only follow-up commit: `83fd91f6829aef9e5100f7ba447d2e8a68ff4010`. [Exact-SHA focused Actions run 46403179705](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46403179705) passed; its targeted hero production step, CL-P4 browser gate, and both uploads passed. The historical `game` job was skipped by branch policy and is not reported as a pass.
+- The [playable candidate artifact](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46403179705/artifacts/15371007523) (`muu-dinh-tam-quoc-premerge-playable-candidate`) contains the one-file HTML, 84,259,252 bytes with SHA-256 `8cc9b091933cf14c8393ad777329364af9331e93eba747ac8a6b205dbc26a7f9`; it was downloaded and hashed against the local build. The [focused evidence artifact](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46403179705/artifacts/15370782752) contains exact-run QA reports and captures. Broader G01–G09 and full-product regression remain outside this D2 screen batch.
 - Elapsed time was not reliably measured. Two bounded refinement rounds were made after the first screen pass: the desktop action grid was adjusted, and the CL-P4 roster assertion helper was corrected after it returned IDs instead of name records.
 
 ## Files
