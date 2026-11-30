@@ -69,9 +69,12 @@ def open_world_campaign(page, stage: int = 1) -> str:
     if target is None:
         raise AssertionError(f"Campaign window is missing from semantic navigation: {labels}")
     chooser.select_option(str(target))
+    selected_label = chooser.locator("option:checked").inner_text().strip()
+    if selected_label != labels[target]:
+        raise AssertionError(f"Visible campaign selector chose {selected_label!r}, expected {labels[target]!r}")
     button = page.locator(f'[data-cl-p4-stage="{stage}"]')
     button.wait_for(state="visible", timeout=10000)
-    return labels[target]
+    return selected_label
 
 
 def collect_production_roster(page):
