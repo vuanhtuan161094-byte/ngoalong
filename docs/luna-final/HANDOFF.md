@@ -8,10 +8,10 @@ The required authority docs and `.agents/skills/ngoalong-luna-final/SKILL.md` we
 
 ## Branch and current workspace
 
-- Current pushed gameplay code SHA is `6de298a29839f85442aa5c3fbdf45aa97be0a619`; `feature/ngoalong-v1-complete` is the only target branch. No merge/main push, force push, new art, Save schema change, or second combat engine.
+- Current pushed gameplay code SHA is `371441e085b0a5f33d75932905a2660dccfd5cfe`; `feature/ngoalong-v1-complete` is the only target branch. No merge/main push, force push, new art, Save schema change, or second combat engine.
 - Latest G01 batch: effect 160 Kiêu Binh 2 applies additive 10% Magic damage per stack in native P2; the three-turn skill duration takes precedence over the conflicting four-turn effect row, and the 10-stack limit is SIMULATED. Effect 86 Tê Liệt uses the source 40% chance and three-turn duration to block a target action. Native P2 checks retain the status on the target action and replay snapshot. Source effect 171 Phấn Chấn still applies only to the source-described other allies with a +5 morale tick after each affected ally's action for three turns; the unit is SIMULATED. Source effect 48 Tử Thần remains linked to its active conditional kill morale/survival Hỗn Loạn branch. Prior G01 work includes Bạch Nhẫn, Tòng Long, Thần Tốc, Ma Long Tịnh Hóa, Vỡ Trận, Di Kế and Hỏa Ngưu/Man Ngưu. G04 has receipt-ledger item bundles, source-described stone choices, Đơn Ly Dị refunds and simulated campaign-material drops.
 - The seven `NL_MOBILE_EVENT_COLLECTIONS is not defined` fixture failures were repaired in prior pushed work by providing the real event collection/reward data. Assertions remain enabled. Prior Wiki adapter run passed 30/30; latest Content C smoke passed 278/278 without page errors.
-- Latest G01 batches: effect 105 Huyết Cúc keeps the source 80% chance, two-turn duration and undispellable policy; positive healing triggers one native P2 Magic hit recorded in the action/replay. Its detail `24` is interpreted as 24% of healer Magic Attack and marked SIMULATED. Effects 118/119 add source Thị Huyết's 75%/50% low-troop triggers and 30-turn Cuồng Bạo status. The unpublished 119 damage amount is simulated at +10% dealt/received; Liên Chiến below 50% remains unresolved. Chromium covers 80%/70%/49% targets, status dispel/refresh, actual P2 outgoing/incoming damage and replay event state.
+- Latest G01 batches: effect 105 Huyết Cúc keeps the source 80% chance, two-turn duration and undispellable policy; positive healing triggers one native P2 Magic hit recorded in the action/replay. Its detail `24` is interpreted as 24% of healer Magic Attack and marked SIMULATED. Effects 118/119 add source Thị Huyết's 75%/50% low-troop triggers and 30-turn Cuồng Bạo status. The unpublished 119 damage amount is simulated at +10% dealt/received. Below 50%, source relationship `nlew-rel-063` grants 30-turn Liên Chiến; its unpublished effect ID/value are tracked unresolved while runtime simulates +15% outgoing damage with no source ID. Chromium covers 80%/70%/49% targets, status dispel/refresh, actual P2 outgoing/incoming damage and replay event state.
 
 ## Earlier implementation history
 
@@ -27,18 +27,18 @@ G04 extension: item 458 grants its Wiki quantities of Trân Châu ×20, Ngọc B
 
 G01 effects 85/124/127: Sợ Hãi uses the source 4.5% PvP chance and clears on damage; Hỏa Thần grants the source-listed 25 morale on a positive hit against Thiêu Đốt/Thiên Hỏa targets, with the unpublished extra damage multiplier left unresolved; Bạo Thương sets the critical-damage target to the source-published 200% for three turns. P2's 1.42 base critical multiplier is a local simulated baseline and is explicitly carried in the combat receipt.
 
-Current canonical one-file build is 84,231,549 bytes, SHA-256 `9a31bc55fc718f97dcbf8b4139c7e35bc650bbd0626df51e77d6eed1fcca5bfc`. Existing `qa/finalization-evidence/screenshots/results.json`, 30 screen captures, P2 MP4 and receipt bind to older HTML `9fdb918bc47b95bd4a62840ac5d84b35b8c2a455c21551f6235b12a6373f3f31`; they are not evidence for the current build and need refresh before final acceptance. Previous video SHA-256: `1a0cee1b096ccb84d2d34af2b7a5be6787bd87d57f828567982354a1b75ba0ed`.
+Current canonical one-file build is 84,234,326 bytes, SHA-256 `34b893042dd6c08726cd2d87813eb4ec58a3404d7fe50b42efbdd66177478140`. Existing `qa/finalization-evidence/screenshots/results.json`, 30 screen captures, P2 MP4 and receipt bind to older HTML `9fdb918bc47b95bd4a62840ac5d84b35b8c2a455c21551f6235b12a6373f3f31`; they are not evidence for the current build and need refresh before final acceptance. Previous video SHA-256: `1a0cee1b096ccb84d2d34af2b7a5be6787bd87d57f828567982354a1b75ba0ed`.
 
 ## Focused evidence on this build
 
 - Data validation and hero manifest check passed.
 - All canonical build `--check` gates passed.
-- Current Content C Chromium smoke: 278/278, zero page errors. It includes source effects 160, 86, 105, 118 and 119, including Huyết Cúc's real healing reaction and Thị Huyết's low-troop Cuồng Bạo status, outgoing/incoming multipliers and replay state; Phấn Chấn and Tử Thần coverage remain active. Canonical validator, hero-asset check and four build reproducibility checks passed on this SHA. This batch did not rerun the unrelated item UI, CL-P3 economy, or R04 pilots.
+- Current Content C Chromium smoke: 278/278, zero page errors. It includes source effects 160, 86, 105, 118 and 119, including Huyết Cúc's real healing reaction and Thị Huyết's low-troop Cuồng Bạo and simulated Liên Chiến statuses, outgoing/incoming multipliers and replay state; Phấn Chấn and Tử Thần coverage remain active. Canonical validator, hero-asset check and four build reproducibility checks passed on this SHA. This batch did not rerun the unrelated item UI, CL-P3 economy, or R04 pilots.
 - Earlier-candidate evidence: Mobile item UI Chromium 34/34; Mobile inventory source Node tests 9/9; Classic A2 recruit/Save-v5 gate passed; R04 runtime pilot 20/20 desktop/mobile. These were not rerun on the current HTML.
 - FINAL Kit selftests passed on earlier runs. Its static reference audit reports `gameplayReady: 0`; it is not a runtime-completion claim.
 - Prior-candidate 30/30 runtime screen captures passed at 1280×720 and 390×844; prior P2 video contains 52 frames from four actual P2 events, including Quan Vũ's skill hit. Both receipts bind to HTML SHA `9fdb918b`, not the current candidate.
 
-Exact-SHA Actions for gameplay code `6de298a` are queued/pending: [full regression](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46353088087) and [WLY2 build](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46353088098). Continue while they run.
+Exact-SHA Actions for gameplay code `371441e` are queued/pending: [full regression](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46354424559) and [WLY2 build](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46354424701). Continue while they run.
 
 ## Open product gaps
 
@@ -50,6 +50,6 @@ Exact-SHA Actions for gameplay code `6de298a` are queued/pending: [full regressi
 
 ## Immediate continuation
 
-1. Continue from gameplay code SHA `6de298a` on this feature branch; its exact-SHA full regression and WLY2 Actions are queued/pending.
+1. Continue from gameplay code SHA `371441e` on this feature branch; its exact-SHA full regression and WLY2 Actions are queued/pending.
 2. Continue the highest-value unresolved G01–G09 runtime work from `docs/NGOA_LONG_G01_G09_COMPLETION_CHECKLIST.md`; preserve source behavior and label unknown formulas SIMULATED.
 3. Use focused gates for changed systems, retain assertions, and update the checkpoint after concrete implementation and evidence.
