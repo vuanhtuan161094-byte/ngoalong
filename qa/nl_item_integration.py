@@ -551,6 +551,76 @@ def main() -> None:
               repeated_after["nlItemsV1"]["stacks"].get("mobile-vng-resource-res_16") == 600 and
               "mobile-vng-item-1092" not in repeated_after["nlItemsV1"]["stacks"] and repeated_after["version"] == 5 and
               "mở lại chỉ nhận Tranh Long Ngọc" in repeat_text)
+        mobile.evaluate("""() => {
+          const q=window.__P2_QA__,game=q.getGame();game.silver=100000;
+          game.nlContentC={...(game.nlContentC||{}),mobileCommanderLevel:50,mobileAvatarUnlocks:{}};
+          game.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};q.setGame(game);
+        }""")
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("585")
+        vip8_buy = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+            '[data-nli-item-id="mobile-vng-item-585"]')
+        vip8_buy_ready = vip8_buy.count() == 1 and vip8_buy.is_enabled()
+        if vip8_buy_ready:
+            vip8_buy.click()
+        vip8_bought = state(mobile)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("585")
+        vip8_card = visible_window(mobile, '[data-nl-consumables-bridge] [data-nl-art-item="mobile-vng-item-585"]')
+        vip8_text = vip8_card.inner_text() if vip8_card.count() == 1 else ""
+        mobile.screenshot(path=str(ROOT / "qa/finalization-evidence/2026-11-30-g04-forge/vip8-box-card-390x850.png"))
+        vip8_open = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="use"]'
+            '[data-nli-item-id="mobile-vng-item-585"]')
+        vip8_open_ready = vip8_open.count() == 1
+        if vip8_open_ready:
+            vip8_open.click()
+        vip8_after = state(mobile)
+        check("VIP8 box settles all five Wiki-listed item stacks through live Save v5",
+              vip8_buy_ready and vip8_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-585") == 1 and
+              "Lăng La ×60" in vip8_text and "Thiên Âm Thiền Cầm" in vip8_text and vip8_open_ready and
+              "mobile-vng-item-585" not in vip8_after["nlItemsV1"]["stacks"] and
+              all(vip8_after["nlItemsV1"]["stacks"].get("mobile-vng-item-"+item_id) == qty
+                  for item_id,qty in (("fam_10",60),("1014",1),("1015",1),("562",1),("746",1))) and
+              vip8_after["version"] == 5)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("746")
+        troop_skin_buy = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+            '[data-nli-item-id="mobile-vng-item-746"]')
+        troop_skin_buy_ready = troop_skin_buy.count() == 1 and troop_skin_buy.is_enabled()
+        if troop_skin_buy_ready:
+            troop_skin_buy.click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("746")
+        troop_skin_card = visible_window(mobile, '[data-nl-consumables-bridge] [data-nl-art-item="mobile-vng-item-746"]')
+        troop_skin_text = troop_skin_card.inner_text() if troop_skin_card.count() == 1 else ""
+        troop_skin_open = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="use"]'
+            '[data-nli-item-id="mobile-vng-item-746"]')
+        if troop_skin_open.count() == 1:
+            troop_skin_open.click()
+        troop_skin_after = state(mobile)
+        mobile.screenshot(path=str(ROOT / "qa/finalization-evidence/2026-11-30-g04-forge/troop-skin-unlocked-390x850.png"))
+        skin_key = "mobile-cosmetic-troop-thien-am-cam"
+        check("Wiki troop-skin chest unlocks its named cosmetic in the Save-v5 collection",
+              troop_skin_buy_ready and "Ngoại hình binh chủng Thiên Âm Cầm" in troop_skin_text and
+              "SIMULATED" in troop_skin_text and
+              troop_skin_after["nlContentC"]["mobileAvatarUnlocks"].get(skin_key) is True and
+              troop_skin_after["nlItemsV1"]["stacks"].get("mobile-vng-item-746") == 1 and
+              troop_skin_after["version"] == 5)
+        repeat_skin_open = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="use"]'
+            '[data-nli-item-id="mobile-vng-item-746"]')
+        if repeat_skin_open.count() == 1:
+            repeat_skin_open.click()
+        repeat_skin_after = state(mobile)
+        check("reopening an owned troop-skin box consumes the duplicate without duplicating the Save-v5 unlock",
+              repeat_skin_open.count() == 0 and
+              "mobile-vng-item-746" not in repeat_skin_after["nlItemsV1"]["stacks"] and
+              repeat_skin_after["nlContentC"]["mobileAvatarUnlocks"].get(skin_key) is True and
+              repeat_skin_after["version"] == 5)
         overflow = mobile.evaluate("""() => ({
             viewport: innerWidth,
             document: document.documentElement.scrollWidth,
