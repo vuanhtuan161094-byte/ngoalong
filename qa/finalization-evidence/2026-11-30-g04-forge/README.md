@@ -30,4 +30,8 @@ Captured from the current canonical HTML using Chromium. Portrait captures show 
 | `vip8-box-card-844x390.png` | VIP8 card in landscape view | `ca4c98858c3b253615317dcca4649529d120d982c384ab67be1b590b3956c4f7` |
 | `troop-skin-unlocked-844x390.png` | Troop-skin card in landscape view | `ac4d35f8b3d70e6077e2088bdddc58956d81a8ae7476aa48ffedc6dcc0a40b92` |
 
-Earlier artifact-forging and cosmetic-frame captures remain in this folder and document the preceding routes. The available P2 video binds to an earlier HTML, not this build. Product G01–G09 remains **NOT COMPLETE**.
+Earlier artifact-forging and cosmetic-frame captures remain in this folder and document the preceding routes. Product G01–G09 remains **NOT COMPLETE**.
+
+## P2 runtime video
+
+[`p2-combat-1280x720.mp4`](p2-combat-1280x720.mp4) is a 52-frame Chromium viewport capture from the current canonical HTML. It records four actual native P2 events: Quan Vũ skill hit, then three normal attacks. A controlled visual clock samples each real engine event; it is not a live-speed screen recording. Browser errors: zero. Video SHA-256: `d93e319f8dc8dbc4e7bb22eea8d1d53174bac0c5f22ed55e7d3ea61a25761ed0`. The accompanying [event and build report](p2-video-report.json) binds it to HTML SHA-256 `00730ece6aaa427bcba94021ec98507916dc7bc12e505e9ebaaa0bef41ec6f83`.
