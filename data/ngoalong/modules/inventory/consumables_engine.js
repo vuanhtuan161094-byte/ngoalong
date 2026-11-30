@@ -78,6 +78,8 @@
           requireOk(output&&goodId(output.name)&&safe(output.qty)&&output.qty>0&&
             ['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar'].includes(output.wallet),
             'INVALID_SOURCE_BUNDLE_OUTPUT');
+          if(output.maxQty!==undefined)requireOk(safe(output.maxQty)&&output.maxQty>=output.qty&&output.maxQty<=100000000&&
+            ['commander-xp','silver','gold'].includes(output.wallet),'INVALID_SOURCE_BUNDLE_RANGE');
           if(output.wallet==='stack')requireOk(goodId(output.itemId)&&own(lookup,output.itemId)&&lookup[output.itemId].integration==='PLAYABLE','INVALID_SOURCE_BUNDLE_STACK');
           if(output.wallet==='mobile-ngoc')requireOk(output.itemId==='mobile-vng-resource-res_16','INVALID_MOBILE_NGOC_TARGET');
           if(output.wallet==='avatar')requireOk(output.qty===1&&goodId(output.avatarId),'INVALID_AVATAR_REWARD');
@@ -380,10 +382,12 @@
       if(!c.mobileHeroMaterials||typeof c.mobileHeroMaterials!=='object')c.mobileHeroMaterials={};
       if(rule.requiredKey){requireOk(goodId(rule.requiredKey)&&get(rule.requiredKey).category==='material','INVALID_BUNDLE_KEY');debitStack(m,rule.requiredKey,1);}
       let outputs=rule.outputs;
+      let seed=2166136261;for(const ch of receipt)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
+      const amountFor=x=>x.maxQty?x.qty+seed%(x.maxQty-x.qty+1):x.qty;
       if(rule.randomOne){
         outputs=outputs.filter(x=>x.wallet!=='avatar'||!c.mobileAvatarUnlocks?.[x.avatarId]);
         requireOk(outputs.length>0,'NO_UNOWNED_EVENT_REWARD');
-        let hash=2166136261;for(const ch of receipt)hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0;outputs=[outputs[hash%outputs.length]];
+        outputs=[outputs[seed%outputs.length]];
       }
       for(const x of outputs){
         requireOk(safe(x.qty)&&x.qty>0&&goodId(x.name)&&['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar'].includes(x.wallet),'INVALID_SOURCE_BUNDLE_OUTPUT');
@@ -398,7 +402,7 @@
           requireOk(safe(prior)&&safe(prior+x.qty)&&prior+x.qty<=limit.quantityEach,'SOURCE_BUNDLE_OVERFLOW');
           keys.add(x.itemId);requireOk(keys.size<=limit.stacksKinds,'STACK_KIND_CAPACITY');m.stacks[x.itemId]=prior+x.qty;continue;
         }
-        if(['silver','grain','gold','prestige'].includes(x.wallet)){addResource(next,x.wallet,x.qty);continue;}
+        if(['silver','grain','gold','prestige'].includes(x.wallet)){addResource(next,x.wallet,amountFor(x));continue;}
         if(x.wallet==='hero-gem'){
           requireOk(goodId(heroId)&&next.hero?.[heroId]&&['bao','ne','phan'].includes(x.gem)&&x.qty<=9,'HERO_GEM_REQUIRED');
           c.mobileGemSlots=c.mobileGemSlots||{};const slots=c.mobileGemSlots[heroId]||(c.mobileGemSlots[heroId]={});
@@ -419,8 +423,7 @@
           requireOk(safe(x.maxQty)&&x.maxQty>=x.qty&&x.maxQty<=1000000,'INVALID_EXP_RANGE');
           const level=Math.min(440,Math.max(10,safe(c.mobileCommanderLevel)?c.mobileCommanderLevel:10,10+2*Object.keys(c.cleared||{}).length));
           requireOk(level<440,'COMMANDER_LEVEL_CAP');
-          let seed=2166136261;for(const ch of receipt)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;
-          const earned=x.qty+seed%(x.maxQty-x.qty+1),xp=safe(c.mobileCommanderXp)?c.mobileCommanderXp:0;requireOk(safe(xp+earned),'SOURCE_BUNDLE_OVERFLOW');
+          const earned=amountFor(x),xp=safe(c.mobileCommanderXp)?c.mobileCommanderXp:0;requireOk(safe(xp+earned),'SOURCE_BUNDLE_OVERFLOW');
           const total=xp+earned,levels=Math.min(440-level,Math.floor(total/1000));c.mobileCommanderLevel=level+levels;c.mobileCommanderXp=c.mobileCommanderLevel===440?0:total-levels*1000;continue;
         }
         if(x.wallet==='stack'){requireOk(goodId(x.itemId),'INVALID_SOURCE_BUNDLE_OUTPUT');addStack(m,x.itemId,x.qty);continue;}

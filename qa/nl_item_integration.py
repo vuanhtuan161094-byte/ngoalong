@@ -104,6 +104,13 @@ def main() -> None:
             "sourceChoiceMaterialCrates","sourceChoiceMaterialOptions")},ensure_ascii=False),flush=True)
         check("eight Mobile Wiki stone chests expose all 32 named material choices",
               item_counts.get("sourceChoiceMaterialCrates") == 8 and item_counts.get("sourceChoiceMaterialOptions") == 32)
+        pig_probe = page.evaluate("window.__NL_ITEM_QA__.sourceBundleProbe('635')")
+        print("NL_ITEM_LUCKY_GOLD_PIG_PROBE " + json.dumps(pig_probe, ensure_ascii=False), flush=True)
+        check("source 635 grants its Wiki gold range, simulated silver and receipt-protected Save-v5 reward",
+              pig_probe.get("ok") is True and pig_probe.get("route") == "lucky-gold-pig" and
+              pig_probe.get("classification") == "SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER" and
+              128 <= pig_probe.get("goldReward", 0) <= 188 and pig_probe.get("silverReward") == 1000 and
+              pig_probe.get("duplicate") is True and pig_probe.get("saveVersion") == 5)
         original = state(page)
         check("Save schema v5 preserved and new item ledger exists",
               original["version"] == 5 and
