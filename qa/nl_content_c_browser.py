@@ -448,6 +448,7 @@ def main():
             purificationProbe=c.skillProbe('Long Uy'),purificationDescriptor=purificationProbe&&c.describeSkill(purificationProbe.skill,'cavalry',false,purificationProbe.effects),
             purificationHighProbe=c.skillProbe('Huyền Tướng'),purificationHighDescriptor=purificationHighProbe&&c.describeSkill(purificationHighProbe.skill,'strategist',false,purificationHighProbe.effects),
             maLongProbe=c.skillProbe('Ma Long'),maLongDescriptor=maLongProbe&&c.describeSkill(maLongProbe.skill,maLongProbe.role||'strategist',false,maLongProbe.effects),
+            speedProbe=c.skillProbe('Phong Cung Điện 掣'),speedDescriptor=speedProbe&&c.describeSkill(speedProbe.skill,speedProbe.role||'strategist',false,speedProbe.effects),
             magicDefenseProbe=c.skillProbe('Đãng Bình'),magicDefenseDescriptor=magicDefenseProbe&&c.describeSkill(magicDefenseProbe.skill,'strategist',false,magicDefenseProbe.effects),
             tacticDefenseProbe=c.skillProbe('Long Tức'),tacticDefenseDescriptor=tacticDefenseProbe&&c.describeSkill(tacticDefenseProbe.skill,'strategist',false,tacticDefenseProbe.effects),
             compoundDefenseProbe=c.skillProbe('Hủy Diệt'),compoundDefenseDescriptor=compoundDefenseProbe&&c.describeSkill(compoundDefenseProbe.skill,'strategist',false,compoundDefenseProbe.effects),
@@ -491,6 +492,13 @@ def main():
             maLongPurification.unresolvedMechanics?.includes('SOURCE_EFFECT_DETAIL_UNIT_NOT_PUBLISHED')&&
             maLongPurification.unresolvedMechanics?.includes('SOURCE_BENEFICIAL_BUFF_COUNTING_RULE_UNPUBLISHED');
           checks.mobileSourceMaLongPurificationDiagnostics={probe:maLongProbe&&{mapId:maLongProbe.mapId,npcId:maLongProbe.npcId,skill:maLongProbe.skill,effects:maLongProbe.effects},application:maLongPurification};
+          const speedApp=appOf(speedDescriptor,'93');
+          checks.mobileSourceThanTocMagnitude=!!speedProbe&&speedProbe.effects?.some(effect=>String(effect.id)==='93'&&effect.detail==='2 · 3 lượt')&&
+            speedApp?.scope==='self'&&speedApp.turns===3&&speedApp.sourceMagnitude===2&&speedApp.values?.wikiControlledBonus===1&&
+            speedApp.formulaClassification==='SIMULATED_SOURCE_DETAIL_AS_CONTROLLED_TARGET_DAMAGE_MULTIPLIER'&&
+            speedApp.valueEvidence?.simulatedInterpretation==='2x attack component against controlled targets'&&
+            speedApp.unresolvedMechanics?.includes('SOURCE_CONTROLLED_DAMAGE_MULTIPLIER_UNIT_NOT_PUBLISHED');
+          checks.mobileSourceThanTocDiagnostics={probe:speedProbe&&{mapId:speedProbe.mapId,npcId:speedProbe.npcId,skill:speedProbe.skill,effects:speedProbe.effects},application:speedApp};
           const moonSoulApp=appOf(moonSoulDescriptor,'2');
           checks.mobileSourceMoonSoulConditionalDescriptor=!!moonSoulProbe&&moonSoulApp?.requiresSourceEffectId==='33'&&
             moonSoulApp.conditionSourceName==='Nguyệt Hồn'&&moonSoulApp.turns===1&&moonSoulApp.chance===1&&
@@ -1557,6 +1565,27 @@ def main():
                 plainSeedAfter:plainMaLongSeedAfter,buffedSeedAfter:buffedMaLongSeedAfter,expectedSeedAfter:expectedMaLongSeedAfter}};
           }else {checks.mobileSourceMaLongPurificationNativeP2=false;checks.mobileSourceMaLongPurificationNativeDiagnostics={battle:!!maLongBattle,caster:!!maLongCaster,probe:maLongProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const speedBattle=launchStatusProbe(speedProbe,true),speedCaster=speedBattle?.e?.find(unit=>unit.slot===speedProbe?.slot&&unit.nlMobileSource?.sourceSkillName==='Phong Cung Điện 掣');
+          if(speedBattle&&speedCaster){
+            for(const unit of [...speedBattle.p,...speedBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            speedCaster.morale=Math.max(500,Number(speedCaster.nlSourceMoraleCap)||130);q.perform(speedCaster);
+            const speedEvent=speedBattle.events.at(-1),speedStatus=speedCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='93'),
+              target=speedBattle.p.find(unit=>unit.hp>0),boostedActor=structuredClone(speedCaster),baseActor=structuredClone(speedCaster),
+              controlledTarget=structuredClone(target),baseControlledTarget=structuredClone(target),freeTarget=structuredClone(target);
+            baseActor.effects=baseActor.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='93');
+            for(const current of [controlledTarget,baseControlledTarget,freeTarget]){current.maxHp=current.hp=1000000000000;current.alive=true;current.effects=[];}
+            const controlledApplied=c.p2Status(controlledTarget,'mobile-source-control',1)&&c.p2Status(baseControlledTarget,'mobile-source-control',1);
+            const priorSpeedSeed=speedBattle.seed;speedBattle.seed=13579246;
+            const controlledSpeedHit=c.p2Hit(boostedActor,controlledTarget,'magic',1);speedBattle.seed=13579246;
+            const baseControlledSpeedHit=c.p2Hit(baseActor,baseControlledTarget,'magic',1);speedBattle.seed=13579246;
+            const freeSpeedHit=c.p2Hit(boostedActor,freeTarget,'magic',1);speedBattle.seed=priorSpeedSeed;
+            checks.mobileSourceThanTocNativeP2=speedEvent?.skill==='Phong Cung Điện 掣'&&speedStatus?.turns===3&&
+              speedStatus.mobileSourceValues?.wikiControlledBonus===1&&controlledApplied&&
+              controlledSpeedHit?.amount>baseControlledSpeedHit?.amount&&controlledSpeedHit?.amount>freeSpeedHit?.amount;
+            checks.mobileSourceThanTocNativeDiagnostics={event:{skill:speedEvent?.skill,actor:speedEvent?.actor},status:speedStatus,controlledApplied,
+              hits:{withBonus:controlledSpeedHit,withoutBonus:baseControlledSpeedHit,uncontrolledTarget:freeSpeedHit}};
+          }else {checks.mobileSourceThanTocNativeP2=false;checks.mobileSourceThanTocNativeDiagnostics={battle:!!speedBattle,caster:!!speedCaster,probe:speedProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           document.querySelector('.nav[data-tab="city"]')?.click();
           checks.tower=c.startTower()&&q.debugBattle()?.nlContentC?.floor===21&&q.getGame().activity.towerTries===2;
           const tb=q.debugBattle(),towerBefore=q.getGame(),expected=c.towerRewards(21),soulBefore=c.state().soul,towerMeritBefore=q.getGame().nlClassicA.merit;
@@ -1767,6 +1796,8 @@ def main():
             summary["mobileSourceDiKeDiagnostics"]=out.get("mobileSourceDiKeDiagnostics")
         if any(key in failed for key in ("mobileSourceMaLongPurificationMagnitude","mobileSourceMaLongPurificationNativeP2")):
             summary["mobileSourceMaLongPurificationDiagnostics"]=out.get("mobileSourceMaLongPurificationNativeDiagnostics")
+        if any(key in failed for key in ("mobileSourceThanTocMagnitude","mobileSourceThanTocNativeP2")):
+            summary["mobileSourceThanTocDiagnostics"]=out.get("mobileSourceThanTocNativeDiagnostics")
         print("NL_CONTENT_C_BROWSER "+json.dumps(summary,ensure_ascii=False),flush=True)
         browser.close()
     server.shutdown();server.server_close();server_thread.join(timeout=1)

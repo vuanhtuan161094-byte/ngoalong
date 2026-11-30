@@ -1374,7 +1374,28 @@ function wikiExtraSourceApplications(skill,effects,existing){
   const id=String(ef.id),rule=spec[id],source=MOBILE_BUFFS.records?.[id];
   if(!rule||!source||done.has(id))continue;
   const detail=mobileTextKey(ef.detail||''),name=mobileTextKey(source.name),at=f.indexOf('['+name+']'),context=at>=0?f.slice(Math.max(0,at-110),at+150):'';
-  const pct=detail.match(/(\d+(?:[.,]\d+)?)\s*%/)||context.match(/(?:tang|giam|toi da|thap hon|khong vuot qua)\s*(\d+(?:[.,]\d+)?)\s*%/),n=pct?clamp(Number(pct[1].replace(',','.'))/100,0,.95):.15;
+  const pct=detail.match(/(\d+(?:[.,]\d+)?)\s*%/)||context.match(/(?:tang|giam|toi da|thap hon|khong vuot qua)\s*(\d+(?:[.,]\d+)?)\s*%/),
+    rawControlledMultiplier=id==='93'?detail.match(/^(\d+(?:[.,]\d+)?)\s*[·x*]\s*\d+\s*luot/):null;
+  let n=pct?clamp(Number(pct[1].replace(',','.'))/100,0,id==='93'?1:.95):.15,
+    controlledFormula=null,controlledValueEvidence=null,controlledUnresolved=[];
+  if(id==='93'){
+    if(pct){
+      n=Number(pct[1].replace(',','.'))/100;
+      controlledFormula='SOURCE_EXACT_PERCENT_TO_CONTROLLED_TARGET_DAMAGE_BONUS';
+      controlledValueEvidence={classification:'SOURCE_EXACT_EFFECT_PERCENT',sourceDetail:ef.detail,sourceValue:Number(pct[1].replace(',','.')),unit:'percent_attack_bonus_when_target_controlled'};
+    }else if(rawControlledMultiplier){
+      const observed=Number(rawControlledMultiplier[1].replace(',','.'));
+      n=Math.max(0,observed-1);
+      controlledFormula='SIMULATED_SOURCE_DETAIL_AS_CONTROLLED_TARGET_DAMAGE_MULTIPLIER';
+      controlledValueEvidence={classification:'SOURCE_VALUE_OBSERVED_SEMANTICS_UNKNOWN',sourceEffectId:id,sourceDetail:ef.detail,
+        sourceValue:observed,sourceUnit:'unpublished',simulatedAttackBonus:n,simulatedInterpretation:`${observed}x attack component against controlled targets`};
+      controlledUnresolved=['SOURCE_CONTROLLED_DAMAGE_MULTIPLIER_UNIT_NOT_PUBLISHED'];
+    }else{
+      n=.15;controlledFormula='SIMULATED_DEFAULT_15_PERCENT_CONTROLLED_TARGET_ATTACK_BONUS';
+      controlledValueEvidence={classification:'SIMULATED_DEFAULT_WITH_UNPUBLISHED_SOURCE_MAGNITUDE',sourceEffectId:id,defaultAttackBonus:n};
+      controlledUnresolved=['SOURCE_CONTROLLED_DAMAGE_BONUS_NOT_PUBLISHED'];
+    }
+  }
   const sourceUndispellable=!!source.und||/khong the giai tru/.test(context);
   const fearChance=id==='85'?(detail.match(/(?:ti le|xac suat)\s*(\d+(?:[.,]\d+)?)\s*%/)||context.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:khien|co hoi|ti le)/)):null,
     fearPvpChance=id==='85'?f.match(/chien dau voi nguoi choi khac[^)]*?xac suat la\s*(\d+(?:[.,]\d+)?)\s*%/):null,
@@ -1395,8 +1416,10 @@ function wikiExtraSourceApplications(skill,effects,existing){
     clearOnDamage:!!rule.clearOnDamage,stack:!!rule.stack,values:typeof rule.values==='function'?rule.values(n):rule.values,dispelPolicy:sourceUndispellable?'undispellable':'removable',
     stackThreshold:stackTrigger?Number(stackedConfusion[1]):null,stackTrigger,stackTriggerClassification:stackTrigger?'SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL':null,
     stackResetClassification:stackTrigger?'SIMULATED_RESET_AFTER_TRIGGER':null,
-    formulaClassification:id==='85'?'SOURCE_EXACT_RANDOM_ALLY_CONTROL_WITH_CLEAR_ON_DAMAGE':stackTrigger?'SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL_WITH_SIMULATED_RESET':'SIMULATED_SOURCE_SEMANTICS_SCOPE_AND_MISSING_MAGNITUDE',
-    unresolvedMechanics:id==='85'?[...(!fearChance?['SOURCE_FEAR_APPLICATION_CHANCE_NOT_PUBLISHED']:[]),...(!fearPvpChance?['SOURCE_FEAR_PVP_CHANCE_NOT_PUBLISHED']:[])]:[]});
+    sourceMagnitude:id==='93'?(pct?Number(pct[1].replace(',','.')):rawControlledMultiplier?Number(rawControlledMultiplier[1].replace(',','.')):null):null,
+    valueEvidence:id==='93'?controlledValueEvidence:null,
+    formulaClassification:id==='93'?controlledFormula:id==='85'?'SOURCE_EXACT_RANDOM_ALLY_CONTROL_WITH_CLEAR_ON_DAMAGE':stackTrigger?'SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL_WITH_SIMULATED_RESET':'SIMULATED_SOURCE_SEMANTICS_SCOPE_AND_MISSING_MAGNITUDE',
+    unresolvedMechanics:id==='93'?controlledUnresolved:id==='85'?[...(!fearChance?['SOURCE_FEAR_APPLICATION_CHANCE_NOT_PUBLISHED']:[]),...(!fearPvpChance?['SOURCE_FEAR_PVP_CHANCE_NOT_PUBLISHED']:[])]:[]});
   done.add(id);
  }
  return rows;
