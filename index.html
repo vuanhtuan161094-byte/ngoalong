@@ -46055,6 +46055,11 @@ function mobileSourceApplications(skill,effects){
   else if(['238','279'].includes(id)&&/chi huy.{0,90}vo.{0,90}tri/.test(fold)){at=fold.search(/chi huy/);context=fold.slice(Math.max(0,at-100),at+100);}
   if(at<0)continue;
   let scope=null;
+  // Thiên Nhẫn Tố Giang states that Vỡ Trận applies only when the struck
+  // target already has Thiên Hỏa. Keep this condition attached to the exact
+  // target hit by native P2; a catalogue row alone does not make it global.
+  const breakAfterHeavenlyFire=id==='117'?fold.match(/neu muc tieu co \[thien hoa\][\s\S]{0,75}?(?:se\s+)?bi\s+\[vo tran\][\s\S]{0,45}?duy tri\s+(\d+)\s+luot/):null,
+    hasHeavenlyFire=(effects||[]).some(effect=>String(effect?.id)==='68');
   if(/(?:ban than|tu than)\s+(?:se\s+)?(?:nhan|duoc|roi vao|mang)(?:\s+(?:hieu qua|trang thai))*\s*(?:\[[^\]]+\]\s*,?\s*)*$/.test(context))scope='self';
   else if(/toan phe ta\s+nhan(?:\s+hieu qua)?(?:\s+\[[^\]]+\]\s*,?)*\s*$/.test(context))scope='allies';
   else if(/(?:tat ca tuong phe ta|toan phe ta|tat ca phe ta)\s+(?:nhan|nhan duoc|thi trien|duoc)\s*(?:\[[^\]]+\]\s*,?\s*)*$/.test(context))scope='allies';
@@ -46079,6 +46084,7 @@ function mobileSourceApplications(skill,effects){
   else if(id==='152'&&/(?:tuong linh it nhat phe ta|dong doi linh it nhat phe ta)/.test(context))scope='lowest-ally';
   else if(id==='152'&&/(?:ban than|tu than).{0,65}(?:nhan|duoc)\s+\d+\s+tang/.test(context))scope='self';
   else if(id==='152'&&/(?:muc tieu|dong doi|tuong phe ta).{0,65}(?:nhan|duoc)\s+\d+\s+tang/.test(context))scope='targets';
+  else if(id==='117'&&breakAfterHeavenlyFire&&hasHeavenlyFire)scope='targets';
   else if(['238','279'].includes(id)&&/(?:toan phe ta|tat ca tuong phe ta|chi huy.{0,90}vo.{0,90}tri)/.test(fold))scope='allies';
   else if(id==='108'&&/toan phe ta.{0,90}(?:nhan|ho thuan|de khang)/.test(context))scope='allies';
   else if(id==='108'&&/(?:ban than|tu than).{0,90}(?:nhan|ho thuan|de khang)/.test(context))scope='self';
@@ -46124,6 +46130,14 @@ function mobileSourceApplications(skill,effects){
     kind:rule.kind,mechanic:rule.mechanic,scope,turns:instant?0:Number(duration[1]),chance,values:{},
     trigger:perHit?'EACH_HIT_TO_TARGET':'ONCE_PER_TARGET',
     triggerClassification:perHit?'SOURCE_EXACT_TEXT':'SIMULATED_DEFAULT_ACTION_TRIGGER'};
+  if(id==='117'&&breakAfterHeavenlyFire&&hasHeavenlyFire){
+    app.requiresSourceEffectId='68';app.conditionSourceName=MOBILE_BUFFS.records?.['68']?.name||'Thiên Hỏa';
+    app.conditionClassification='SOURCE_EXACT_TARGET_HAS_STATUS';
+    app.chanceClassification='SOURCE_EXACT_UNCONDITIONAL_WHEN_CONDITION_MET';
+    app.triggerClassification='SOURCE_EXACT_ONCE_PER_TARGET_AFTER_SKILL_HIT';
+    app.formulaClassification='SOURCE_EXACT_HEAVENLY_FIRE_CONDITION_AND_VO_TRAN_DURATION';
+    app.unresolvedMechanics=[];
+  }
   if(['highest-ally','self-and-highest-ally','lowest-ally','highest-enemy','least-enemy','least-troops-enemy'].includes(scope)&&/(?:linh nhieu nhat|linh it nhat)/.test(fold))
     app.targetMetricClassification='SIMULATED_CURRENT_HP_PROXY_FOR_SOURCE_TROOP_RANKING';
   if(id==='47'){

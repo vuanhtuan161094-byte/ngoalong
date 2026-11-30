@@ -4,6 +4,8 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
+import shutil
 import sys
 from pathlib import Path
 from PIL import Image
@@ -70,7 +72,8 @@ def main():
         check("attack-contact pose browser payload is byte-identical to its registered PNG",f'scoutAttack:"{expected_pose}"' in HTML)
     check("manifest records a limited two-pose scout pilot and pinned registration provenance",manifest["status"]=="RECREATED" and manifest["animationStatus"]=="TWO_POSE_SCOUT_DIRECTIONAL_PILOT" and len(records)==2 and set(poses)=={"scout-attack-contact"} and pose.get("registrationPillow")=="11.3.0")
     with sync_playwright() as p:
-        browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+        executable=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH") or shutil.which("chromium")
+        browser=p.chromium.launch(headless=True,executable_path=executable,args=["--no-sandbox","--disable-dev-shm-usage"])
         page=open_page(browser,1280,720)
         page.on("pageerror",lambda e:errors.append(str(e)))
         stage25_fixture(page)

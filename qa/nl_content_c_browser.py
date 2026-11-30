@@ -329,6 +329,7 @@ def main():
             nhieuLoanProbe=c.skillProbe('Nhiễu Loạn Quân Tâm'),nhieuLoanDescriptor=nhieuLoanProbe&&c.describeSkill(nhieuLoanProbe.skill,nhieuLoanProbe.role||'support',false,nhieuLoanProbe.effects),
             thinhTheProbe=c.skillProbe('Thịnh Thế Vương Quyền'),thinhTheDescriptor=thinhTheProbe&&c.describeSkill(thinhTheProbe.skill,thinhTheProbe.role||'support',false,thinhTheProbe.effects),
             moonSoulProbe=c.skillProbe('Hổ Tiếu Sơn Lâm'),moonSoulDescriptor=moonSoulProbe&&c.describeSkill(moonSoulProbe.skill,moonSoulProbe.role||'strategist',false,moonSoulProbe.effects),
+            breakProbe=c.skillProbe('Thiên Nhẫn Tố Giang'),breakDescriptor=breakProbe&&c.describeSkill(breakProbe.skill,breakProbe.role||'strategist',false,breakProbe.effects),
             tramplingProbe=c.skillProbe('Man Ngưu Khai Sơn'),tramplingDescriptor=tramplingProbe&&c.describeSkill(tramplingProbe.skill,tramplingProbe.role||'strategist',false,tramplingProbe.effects),
             tramplingVariantProbe=c.skillProbe('Hỏa Ngưu'),tramplingVariantDescriptor=tramplingVariantProbe&&c.describeSkill(tramplingVariantProbe.skill,tramplingVariantProbe.role||'strategist',false,tramplingVariantProbe.effects);
           checks.mobileSourceRandomHealDescriptor=randomHealDescriptor?.sourceHealTargetMode==='RANDOM_ALLY'&&randomHealDescriptor.mult===.75&&
@@ -489,6 +490,14 @@ def main():
             moonSoulDescriptor?.sourceMoraleEffects?.some(effect=>effect.scope==='targets'&&effect.delta===-165&&effect.amount===150&&
               effect.simulatedVariableAmount===15&&effect.variableClassification==='SIMULATED_10_PERCENT_OF_FIXED_AMOUNT_CAPPED_AT_20')&&
             moonSoulDescriptor?.skillFieldProvenance?.secondaryEffects==='SIMULATED_SOURCE_MORALE_DAMAGE_SCALING';
+          const breakApp=appOf(breakDescriptor,'117');
+          checks.mobileSourceVoTranConditionalDescriptor=!!breakProbe&&breakApp?.scope==='targets'&&breakApp?.turns===1&&
+            breakApp?.requiresSourceEffectId==='68'&&breakApp?.conditionSourceName==='Thiên Hỏa'&&
+            breakApp?.conditionClassification==='SOURCE_EXACT_TARGET_HAS_STATUS'&&
+            breakApp?.chanceClassification==='SOURCE_EXACT_UNCONDITIONAL_WHEN_CONDITION_MET'&&
+            breakApp?.triggerClassification==='SOURCE_EXACT_ONCE_PER_TARGET_AFTER_SKILL_HIT'&&
+            breakApp?.formulaClassification==='SOURCE_EXACT_HEAVENLY_FIRE_CONDITION_AND_VO_TRAN_DURATION'&&
+            JSON.stringify(breakApp?.unresolvedMechanics)===JSON.stringify([]);
           const trampleApp=appOf(tramplingDescriptor,'75'),trampleVariantApp=appOf(tramplingVariantDescriptor,'75');
           checks.mobileSourceTrampleStackDescriptor=!!tramplingProbe&&!!tramplingVariantProbe&&
             [trampleApp,trampleVariantApp].every(app=>app?.stack===true&&app.stackThreshold===3&&
@@ -983,6 +992,57 @@ def main():
             moonSoulNoMarkerMorale.simulatedVariableAmount===15;
           checks.mobileSourceMoonSoulConditionRequiredDiagnostics={event:moonSoulNoMarkerEvent&&{actor:moonSoulNoMarkerEvent.actor,hits:moonSoulNoMarkerEvent.hits,checks:moonSoulNoMarkerChecks},
             moraleBefore:moonSoulNoMarkerMoraleBefore,moraleChange:moonSoulNoMarkerMorale,targetEffects:moonSoulNoMarkerTarget?.effects};
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const breakBattle=launchStatusProbe(breakProbe,true),breakCaster=breakBattle?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Thiên Nhẫn Tố Giang'),
+            breakTargets=breakBattle?.p?.filter(unit=>unit.hp>0)||[],heavenlyMarker=heavenlyFire68?.app;
+          let breakMarkersApplied=false;
+          if(breakBattle&&breakCaster&&breakApp&&heavenlyMarker&&breakTargets.length){
+            for(const unit of [...breakBattle.p,...breakBattle.e])unit.effects=(unit.effects||[]).filter(effect=>!['68','117'].includes(String(effect.mobileSource?.sourceEffectId||'')));
+            for(const unit of breakTargets){unit.hp=unit.maxHp=1000000000000;unit.alive=true;}
+            breakMarkersApplied=breakTargets.every(unit=>c.applyMobileSourceStatus(unit,heavenlyMarker));
+            breakCaster.morale=Math.max(100,Number(breakCaster.nlSourceMoraleCap)||100);q.perform(breakCaster);
+          }
+          const breakEvent=breakBattle?.events?.at(-1),breakConditionChecks=(breakEvent?.mobileSourceConditionalChecks||[]).filter(row=>row.sourceEffectId==='117'),
+            breakHitSlots=[...new Set((breakEvent?.hits||[]).filter(hit=>hit.team==='p').map(hit=>hit.slot))],
+            brokenTargets=breakHitSlots.map(slot=>breakBattle?.p?.find(unit=>unit.slot===slot)).filter(Boolean),
+            brokenTarget=brokenTargets.find(unit=>unit.effects.some(effect=>effect.mobileSource?.sourceEffectId==='117')),
+            breakReplayTarget=breakEvent?.state?.p?.find(unit=>unit.slot===brokenTarget?.slot),
+            breakReplayStatus=breakReplayTarget?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='117');
+          let cappedDamage=null,cappedDamageDelta=null,cappedHeal=null,cappedHealDelta=null;
+          if(brokenTarget&&breakCaster){
+            const damageTarget={team:'e',slot:8,hp:1000000000000,maxHp:1000000000000,alive:true,morale:40,type:'infantry',troop:'infantry',def:1,tdef:1,mdef:1,effects:[]};
+            brokenTarget.atk=brokenTarget.catk=brokenTarget.matk=1000000000;brokenTarget.crit=0;
+            const beforeDamage=damageTarget.hp,damageHit=c.p2Hit(brokenTarget,damageTarget,'physical',1);
+            cappedDamage=damageHit?.amount;cappedDamageDelta=beforeDamage-damageTarget.hp;
+            brokenTarget.hp=brokenTarget.maxHp-100;const beforeHeal=brokenTarget.hp,healHit=c.p2Heal(breakCaster,brokenTarget,1);
+            cappedHeal=healHit?.amount;cappedHealDelta=brokenTarget.hp-beforeHeal;
+          }
+          checks.mobileSourceVoTranConditionalInNativeP2=!!breakBattle&&!!breakCaster&&breakMarkersApplied&&breakConditionChecks.length>0&&
+            breakConditionChecks.every(row=>row.requiredSourceEffectId==='68'&&row.conditionMet)&&
+            brokenTargets.length>0&&brokenTargets.every(unit=>unit.effects.some(effect=>effect.mobileSource?.sourceEffectId==='117'&&effect.turns===1))&&
+            breakReplayStatus?.turns===1&&breakReplayStatus?.mobileSource?.sourceEffectId==='117';
+          checks.mobileSourceVoTranCapsNativeDamageAndHealing=cappedDamage===1&&cappedDamageDelta===1&&cappedHeal===1&&cappedHealDelta===1;
+          checks.mobileSourceVoTranConditionalDiagnostics={skill:breakProbe?.skill,descriptor:breakDescriptor,markersApplied:breakMarkersApplied,
+            event:breakEvent&&{actor:breakEvent.actor,skill:breakEvent.skill,hits:breakEvent.hits,checks:breakConditionChecks},
+            affected:brokenTargets.map(unit=>({slot:unit.slot,effects:unit.effects.filter(effect=>['68','117'].includes(effect.mobileSource?.sourceEffectId))})),
+            replayStatus:breakReplayStatus&&{turns:breakReplayStatus.turns,sourceEffectId:breakReplayStatus.mobileSource?.sourceEffectId},
+            caps:{damage:cappedDamage,damageDelta:cappedDamageDelta,healing:cappedHeal,healingDelta:cappedHealDelta}};
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const breakNoMarkerBattle=launchStatusProbe(breakProbe,true),breakNoMarkerCaster=breakNoMarkerBattle?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Thiên Nhẫn Tố Giang');
+          if(breakNoMarkerBattle&&breakNoMarkerCaster){
+            for(const unit of [...breakNoMarkerBattle.p,...breakNoMarkerBattle.e]){
+              unit.effects=(unit.effects||[]).filter(effect=>!['68','117'].includes(String(effect.mobileSource?.sourceEffectId||'')));
+              if(unit.team==='p'){unit.hp=unit.maxHp=1000000000000;unit.alive=true;}
+            }
+            breakNoMarkerCaster.morale=Math.max(100,Number(breakNoMarkerCaster.nlSourceMoraleCap)||100);q.perform(breakNoMarkerCaster);
+          }
+          const breakNoMarkerEvent=breakNoMarkerBattle?.events?.at(-1),
+            breakNoMarkerChecks=(breakNoMarkerEvent?.mobileSourceConditionalChecks||[]).filter(row=>row.sourceEffectId==='117');
+          checks.mobileSourceVoTranRequiresHeavenlyFire=!!breakNoMarkerBattle&&!!breakNoMarkerCaster&&breakNoMarkerChecks.length>0&&
+            breakNoMarkerChecks.every(row=>row.requiredSourceEffectId==='68'&&!row.conditionMet)&&
+            !(breakNoMarkerBattle.p||[]).some(unit=>unit.effects.some(effect=>effect.mobileSource?.sourceEffectId==='117'));
+          checks.mobileSourceVoTranNoMarkerDiagnostics={skill:breakProbe?.skill,event:breakNoMarkerEvent&&{skill:breakNoMarkerEvent.skill,hits:breakNoMarkerEvent.hits,checks:breakNoMarkerChecks},
+            targetEffects:breakNoMarkerBattle?.p?.map(unit=>({slot:unit.slot,effects:unit.effects.filter(effect=>['68','117'].includes(effect.mobileSource?.sourceEffectId))}))};
           q.closeBattle('city');q.setGame(beforeStatusProbe);
           const trampleBattle=launchNativeSkillFixture(tramplingProbe),trampleCaster=trampleBattle?.e?.[0],trampleTarget=trampleBattle?.p?.find(unit=>unit.hp>0),
             trampleStatus=trampleApp,preloadTrampleOne=trampleBattle&&trampleTarget&&trampleStatus&&c.applyMobileSourceStatus(trampleTarget,trampleStatus),

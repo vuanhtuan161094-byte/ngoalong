@@ -1,10 +1,10 @@
 # Runtime evidence
 
-Captured from the canonical one-file build (`index.html`: 84,189,291 bytes, SHA-256 `1158566f211bf1464d42ab641ef836276e7dc0e08371b81120a934024fc0d265`). The screenshot results and P2 video receipts bind to this exact HTML hash. These files document actual Chromium runtime behavior; they do not establish full product completion or device acceptance.
+Captured from the canonical one-file build (`index.html`: 84,190,371 bytes, SHA-256 `9fdb918bc47b95bd4a62840ac5d84b35b8c2a455c21551f6235b12a6373f3f31`). The screenshot results and P2 video receipts bind to this exact HTML hash. These files document actual Chromium runtime behavior; they do not establish full product completion or device acceptance.
 
 ## Runtime screens
 
-The browser capture passed 30/30 screens at desktop `1280×720` and mobile `390×844`, including fixed-page overflow, navigation and visible subwindows. It also passed live recruitment and formation pick/save/reload interactions. Full machine-readable results and canonical HTML SHA are in [screenshots/results.json](screenshots/results.json). The focused Content C gate verifies Hổ Tiếu's two source-ordered column hits, `150+{X}` morale drain and Nguyệt Hồn-conditioned control, plus Hỏa Ngưu/Man Ngưu's three-stack Hỗn Loạn in P2 and replay. Its morale-to-damage and stack-reset formulas are labeled SIMULATED.
+The browser capture passed 30/30 screens at desktop `1280×720` and mobile `390×844`, including fixed-page overflow, navigation and visible subwindows. It also passed live recruitment and formation pick/save/reload interactions. Full machine-readable results and canonical HTML SHA are in [screenshots/results.json](screenshots/results.json). Content C passes 252/252 on this build, including Hổ Tiếu's source-ordered hits and conditional control, Hỏa Ngưu/Man Ngưu's three-stack control and replay, and Thiên Nhẫn Tố Giang's one-turn Vỡ Trận only on targets carrying Thiên Hỏa. Vỡ Trận's actual native P2 damage and healing caps are covered.
 
 ### Desktop 1280×720
 
@@ -20,6 +20,6 @@ The browser capture passed 30/30 screens at desktop `1280×720` and mobile `390�
 
 ## P2 combat video
 
-[Download the 1280×720 MP4](p41-combat-1280x720.mp4). It contains 52 Chromium frames sampled at 12 fps from four actual P2 engine events, including Quan Vũ’s skill hit. The [event receipt and SHA-256](p41-video-report.json) identify the exact HTML, actors, targets, hit values and empty browser-error list; video SHA-256 is `ed43f7851e1ceb18c0b6ea92d30ac4dc5a3ace7ef6f0a8e09a8b9234e1860e4b`. This is a controlled visual-clock capture, not a live-speed screen recording.
+[Download the 1280×720 MP4](p41-combat-1280x720.mp4). It contains 52 Chromium frames sampled at 12 fps from four actual P2 engine events, including Quan Vũ’s skill hit. The [event receipt and SHA-256](p41-video-report.json) identify the exact HTML, actors, targets, hit values and empty browser-error list; video SHA-256 is `1a0cee1b096ccb84d2d34af2b7a5be6787bd87d57f828567982354a1b75ba0ed`. This is a controlled visual-clock capture, not a live-speed screen recording.
 
 R04's actual stage 25/26 fight scenes are also available: [desktop battle](../nl-r04-pilot-desktop.png), [scout contact pose](../nl-r04-pilot-attack-contact-desktop.png), [mobile contact pose](../nl-r04-pilot-attack-contact-mobile-390.png), and [tactician callout](../nl-r04-pilot-ember-desktop.png).
