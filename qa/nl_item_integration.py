@@ -111,6 +111,16 @@ def main() -> None:
               pig_probe.get("classification") == "SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER" and
               128 <= pig_probe.get("goldReward", 0) <= 188 and pig_probe.get("silverReward") == 1000 and
               pig_probe.get("duplicate") is True and pig_probe.get("saveVersion") == 5)
+        vip11_probe = page.evaluate("window.__NL_ITEM_QA__.sourceBundleProbe('588')")
+        print("NL_ITEM_VIP11_BUNDLE_PROBE " + json.dumps(vip11_probe, ensure_ascii=False), flush=True)
+        vip_outputs = vip11_probe.get("outputs", [])
+        check("source 588 settles exact VIP11 material quantities, simulated book/avatar mappings and replay-safe Save-v5 rewards",
+              vip11_probe.get("ok") is True and vip11_probe.get("route") == "named-loot-all" and
+              vip11_probe.get("classification") == "SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER" and
+              {row.get("name"): row.get("actual") for row in vip_outputs} == {
+                  "Hình VIP11": 1, "Băng Tuyết Liên": 2000, "Linh Chi Rừng": 1000,
+                  "Hà Thủ Ô Trăm Năm": 300, "Đan Thư Thiết Quyển": 500, "Lăng La": 188} and
+              vip11_probe.get("duplicate") is True and vip11_probe.get("saveVersion") == 5)
         original = state(page)
         check("Save schema v5 preserved and new item ledger exists",
               original["version"] == 5 and

@@ -392,7 +392,7 @@ function nlTypedWikiFallback(row,source,tier){
   let text=rawDesc.slice(lootStart.index+lootStart[0].length).trim().replace(/[.。]$/,'');
   text=text.replace(/^(?:(?:ngẫu nhiên|ngay)\s*)?(?:(?:một|1)\s+(?:trong(?:\s+(?:số|các|những))?|loại|món)(?:\s+(?:các\s+)?(?:món|đạo cụ))?(?:\s+sau)?\s*[:：]?\s*)/iu,'');
   const rows=Array.isArray(source?.items)?source.items:[];
-  const parts=text.split(/,\s+(?=[^\d])|\s+hoặc\s+/iu).map(x=>x.trim()).filter(Boolean),loot=[];
+  const parts=text.split(/,\s+(?=[^\d])|\s+hoặc\s+/iu).map(x=>x.trim()).filter(Boolean),loot=[],simulatedAdapters=[];
   const random=/ngau nhien|co hoi|mot trong|xac suat|mot mon|hoac/.test(desc);
   const awakeningNames=new Set(['bánh bao','thịt','rượu','trân châu','ngọc bôi','kim lô','hổ phách','lam bảo thạch','lang nha ngọc','băng tuyết liên','linh chi rừng','hà thủ ô trăm năm','thanh liên','bàn đào','nhân sâm quả','quỳnh tương','chu quả','thiên mai','hoàng trung lý'].map(fold));
   for(const part of parts){
@@ -410,9 +410,15 @@ function nlTypedWikiFallback(row,source,tier){
    const cosmeticName=label.replace(/^quà\s+(?=(?:avatar|hình)(?:\s|$))/iu,'').trim();
    if(/^(?:avatar|hình)(?:\s|$)/iu.test(cosmeticName)){
     const cosmeticKey='mobile-cosmetic-'+fold(cosmeticName).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,110);
-    loot.push({name:cosmeticName,qty:1,wallet:'avatar',avatarId:cosmeticKey,mapping:'SIMULATED_COSMETIC_COLLECTION'});continue;
+    loot.push({name:cosmeticName,qty:1,wallet:'avatar',avatarId:cosmeticKey,mapping:'SIMULATED_COSMETIC_COLLECTION'});
+    if(id==='588')simulatedAdapters.push({name:cosmeticName,mapping:'SIMULATED_COSMETIC_COLLECTION'});
+    continue;
    }
    if(k==='tranh long ngoc'){loot.push({name:label,qty,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'});continue;}
+   if(id==='588'&&k==='dan thu thiet quyen'){
+    loot.push({name:label,qty,wallet:'book-exp',mapping:'SIMULATED_BOOK_EXP_WALLET'});
+    simulatedAdapters.push({name:label,mapping:'SIMULATED_BOOK_EXP_WALLET'});continue;
+   }
    const wallet=resource[k];
    if(wallet&&wallet!=='commander-xp'){loot.push({name:label,qty,wallet});continue;}
    if(wallet==='commander-xp'&&qty<=1000000){loot.push({name:label,qty,wallet,maxQty:qty});continue;}
@@ -423,7 +429,8 @@ function nlTypedWikiFallback(row,source,tier){
    loot.push({name:target.name,qty,wallet:'stack',itemId:'mobile-vng-item-'+target.id});
   }
   if(loot.length===parts.length&&loot.length>0&&loot.length<=64){
-   return {route:random?'named-loot-random':'named-loot-all',outputs:loot,random,requiredKey:keys[id]?'mobile-vng-item-'+keys[id]:null};
+   return {route:random?'named-loot-random':'named-loot-all',outputs:loot,random,requiredKey:keys[id]?'mobile-vng-item-'+keys[id]:null,
+    ...(simulatedAdapters.length?{classification:'SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER',substitutions:simulatedAdapters,uniqueAvatarOutputs:id==='588'}: {classification:'SOURCE_EXACT_QUANTITIES'})};
   }
  }
 
@@ -563,9 +570,9 @@ function nlExposeMobileWikiCatalogue(source){
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
     acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0,shopCost:{silver:cost}},
    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
-    ...(typed.route==='lucky-gold-pig'?{reason:'Wiki xác nhận nhận ngẫu nhiên 128–188 Vàng; lượng Bạc và xác suất theo từng mức được mô phỏng.'}:{})},
-   fieldProvenance:{...common.fieldProvenance,...(typed.route==='lucky-gold-pig'?{effectRule:'SOURCE_EXACT_GOLD_RANGE_WITH_SIMULATED_SILVER'}:{})},
-    effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:typed.outputs,randomOne:!!typed.random,minCommander:typed.minCommander||0,requiredKey:typed.requiredKey||null,levelGift:typed.levelGift||null,substitutions:typed.substitutions||[],classification:typed.classification||'SIMULATED_TYPED_WIKI_ADAPTER'}};
+    ...(typed.route==='lucky-gold-pig'?{reason:'Wiki xác nhận nhận ngẫu nhiên 128–188 Vàng; lượng Bạc và xác suất theo từng mức được mô phỏng.'}:typed.classification==='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'?{reason:'Tên và số lượng phần thưởng theo Wiki; ánh xạ Đan Thư Thiết Quyển vào EXP sách và tên khung vào bộ sưu tập là SIMULATED.'}:{})},
+   fieldProvenance:{...common.fieldProvenance,...(typed.route==='lucky-gold-pig'?{effectRule:'SOURCE_EXACT_GOLD_RANGE_WITH_SIMULATED_SILVER'}:typed.classification==='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'?{effectRule:'SOURCE_EXACT_QUANTITIES_WITH_SIMULATED_WALLET_ADAPTER'}:{})},
+    effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:typed.outputs,randomOne:!!typed.random,skipOwnedAvatars:!!typed.uniqueAvatarOutputs,minCommander:typed.minCommander||0,requiredKey:typed.requiredKey||null,levelGift:typed.levelGift||null,substitutions:typed.substitutions||[],classification:typed.classification||'SIMULATED_TYPED_WIKI_ADAPTER'}};
   }
   if(materialGroups.has(row.typeName))return {...common,effectRule:{kind:'CRAFT_REAGENT',needPieces:3+(tier>=4?1:0),silverCost:150+tier*75,
    output:'mdt-tinh-khoang',outputQuantity:1,classification:'SIMULATED_GENERIC_RECYCLING'}};
@@ -591,7 +598,7 @@ function nlExposeMobileWikiCatalogue(source){
   if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
  }
  if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
- if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES'&&x.effectRule?.classification!=='SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES'&&x.effectRule?.classification!=='SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
  return {added,genericFallbacks};
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);
@@ -1029,10 +1036,21 @@ if(window.__P2_ENABLE_QA__){
       const duplicate=open.ok?nlItemConsumableApi.use(open.state,row.id,'qa:source-bundle:'+sourceId+':open',nlItemHeroId()):open;
       const gold=open.ok?open.state.gold||0:0,silverReward=buy.ok&&open.ok?open.state.silver-buy.state.silver:null;
       const goldOutput=row.effectRule.outputs.find(x=>x.wallet==='gold');
+      const outputChecks=buy.ok&&open.ok?row.effectRule.outputs.map(x=>{
+        const before=buy.state,after=open.state;let actual=null;
+        if(x.wallet==='awakening')actual=(after.nlContentC?.mobileHeroMaterials?.[x.name]||0)-(before.nlContentC?.mobileHeroMaterials?.[x.name]||0);
+        else if(x.wallet==='book-exp')actual=(after.nlContentC?.bookExp||0)-(before.nlContentC?.bookExp||0);
+        else if(x.wallet==='avatar')actual=after.nlContentC?.mobileAvatarUnlocks?.[x.avatarId]&&!before.nlContentC?.mobileAvatarUnlocks?.[x.avatarId]?1:0;
+        else if(x.wallet==='stack')actual=(after.nlItemsV1?.stacks?.[x.itemId]||0)-(before.nlItemsV1?.stacks?.[x.itemId]||0);
+        else if(['silver','gold'].includes(x.wallet))actual=(after[x.wallet]||0)-(before[x.wallet]||0);
+        return {wallet:x.wallet,name:x.name,expected:x.qty,maxExpected:x.maxQty||x.qty,actual};
+      }):[];
+      const outputsSettled=outputChecks.length===row.effectRule.outputs.length&&outputChecks.every(x=>x.actual!==null&&
+        (x.wallet==='gold'&&x.maxExpected>x.expected?x.actual>=x.expected&&x.actual<=x.maxExpected:x.actual===x.expected));
       return {ok:buy.ok&&open.ok&&duplicate.ok&&duplicate.duplicate&&open.state.version===5&&
-          (!goldOutput||gold>=goldOutput.qty&&gold<=goldOutput.maxQty)&&open.state.nlItemsV1.stacks[row.id]===undefined,
+          (!goldOutput||gold>=goldOutput.qty&&gold<=goldOutput.maxQty)&&outputsSettled&&open.state.nlItemsV1.stacks[row.id]===undefined,
         sourceId:String(row.sourceId),route:row.sourceTypedRoute,classification:row.effectRule.classification,
-        goldReward:gold,silverReward,duplicate:!!duplicate.duplicate,saveVersion:open.state?.version||null,
+        goldReward:gold,silverReward,outputs:outputChecks,duplicate:!!duplicate.duplicate,saveVersion:open.state?.version||null,
         buyCode:buy.code||null,openCode:open.code||null};
     },
     sourceChoiceMaterialsProbe:()=>{

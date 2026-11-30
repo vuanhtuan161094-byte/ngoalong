@@ -74,6 +74,7 @@
       if(row.integration==='PLAYABLE'&&['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE'].includes(rule?.kind)){
         requireOk(Array.isArray(rule.outputs)&&rule.outputs.length>0&&rule.outputs.length<=64,'INVALID_SOURCE_BUNDLE');
         if(rule.kind==='SOURCE_CHOICE_EXCHANGE')requireOk(rule.outputs.length>=2&&String(rule.classification||'').startsWith('SIMULATED_'),'INVALID_SOURCE_EXCHANGE');
+        if(rule.skipOwnedAvatars)requireOk(rule.kind==='OPEN_SOURCE_BUNDLE'&&rule.outputs.some(x=>x.wallet==='avatar'),'INVALID_SOURCE_AVATAR_REPEAT_POLICY');
         for(const output of rule.outputs){
           requireOk(output&&goodId(output.name)&&safe(output.qty)&&output.qty>0&&
             ['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar'].includes(output.wallet),
@@ -394,7 +395,8 @@
         if(x.wallet==='avatar'){
           requireOk(goodId(x.avatarId)&&x.qty===1,'INVALID_AVATAR_REWARD');
           if(!c.mobileAvatarUnlocks||typeof c.mobileAvatarUnlocks!=='object'||Array.isArray(c.mobileAvatarUnlocks))c.mobileAvatarUnlocks={};
-          requireOk(!c.mobileAvatarUnlocks[x.avatarId],'AVATAR_ALREADY_OWNED');c.mobileAvatarUnlocks[x.avatarId]=true;continue;
+          if(c.mobileAvatarUnlocks[x.avatarId]){requireOk(rule.skipOwnedAvatars,'AVATAR_ALREADY_OWNED');continue;}
+          c.mobileAvatarUnlocks[x.avatarId]=true;continue;
         }
         if(x.wallet==='mobile-ngoc'){
           requireOk(x.itemId==='mobile-vng-resource-res_16','INVALID_MOBILE_NGOC_TARGET');

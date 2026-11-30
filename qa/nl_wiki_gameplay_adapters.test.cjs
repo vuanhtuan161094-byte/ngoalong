@@ -16,6 +16,8 @@ const typed=new Function('NL_MOBILE_EVENT_COLLECTIONS','NL_MOBILE_EVENT_REWARD_T
 const moraleEffects=new Function('mobileTextKey',moraleCode+'\nreturn mobileSourceMoraleEffects')(x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d'));
 const statEffects=new Function('mobileTextKey','clamp',statCode+'\nreturn mobileSourceStatApplications')(x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d'),(x,min,max)=>Math.max(min,Math.min(max,x)));
 const lowTroopMultiplier=new Function(lowTroopCode+'\nreturn mobileSourceLowTroopDamageMultiplier')();
+const turnMoraleStatusValue=read('tools/nl_content_c_runtime.js').match(/MOBILE_SOURCE_TURN_MORALE='([^']+)'/)?.[1];
+assert.ok(turnMoraleStatusValue,'fixture must use the real periodic morale status identity');
 const eliteRuntime=new Function("const mobileTextKey=x=>String(x).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLocaleLowerCase('vi').replace(/đ/g,'d');"+eliteCode+'\nreturn {plan:mobileElitePlan,conditionalBonuses:mobileEliteConditionalBonuses}')();
 const plan=eliteRuntime.plan;
 const source=JSON.parse(read('data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/item-detail.json')),elite=JSON.parse(read('data/ngoalong/modules/troops/mobile_elite_v1.json'));
@@ -200,7 +202,7 @@ test('new Wiki statuses map to functional combat fields and keep undispellable v
  const code=between(read('tools/nl_content_c_runtime.js'),'function wikiExtraSourceApplications(','// === END WIKI-SHARED-STATUS-ADAPTER ===');
  const records=JSON.parse(read('data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/buff-map.json'));
  const data={statusEffects:{effects:{}}};
- const build=new Function('MOBILE_BUFFS','NL_GAME_DATA','mobileTextKey','clamp','MOBILE_SOURCE_CONFUSION',code+'\nreturn wikiExtraSourceApplications')({records},data,x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase(),(v,a,b)=>Math.max(a,Math.min(b,v)),'confused');
+ const build=new Function('MOBILE_BUFFS','NL_GAME_DATA','mobileTextKey','clamp','MOBILE_SOURCE_CONFUSION','MOBILE_SOURCE_TURN_MORALE',code+'\nreturn wikiExtraSourceApplications')({records},data,x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase(),(v,a,b)=>Math.max(a,Math.min(b,v)),'confused',turnMoraleStatusValue);
  const ids=['57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98'];
  const rows=build({desc:''},ids.map(id=>({id,detail:'20%'})),[]);
  assert.equal(rows.length,23);

@@ -4,8 +4,10 @@ const src=fs.readFileSync(path.resolve(__dirname,'../../../tools/nl_content_c_ru
 const extract=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b));
 const baiRenStatusValue=src.match(/MOBILE_SOURCE_BAI_REN_STATUS='([^']+)'/)?.[1];
 const nghiaTuyetStatusValue=src.match(/MOBILE_SOURCE_NGHIA_TUYET='([^']+)'/)?.[1];
+const turnMoraleStatusValue=src.match(/MOBILE_SOURCE_TURN_MORALE='([^']+)'/)?.[1];
 assert.ok(baiRenStatusValue,'fixture must receive the runtime Bạch Nhẫn status identity');
 assert.ok(nghiaTuyetStatusValue,'fixture must receive the runtime Nghĩa Tuyệt status identity');
+assert.ok(turnMoraleStatusValue,'fixture must receive the runtime periodic morale status identity');
 const helpers=extract('function mobileBookHas(','function mobileSingleHit(')+extract('function mobileBookCleanse(','function mobileApplyTurnPassives(');
 const wikiValueHelper=extract('function wikiValue(','function wikiEliteShield(');
 const lureMoraleHelper=extract('function mobileApplySourceLureMorale(','function mobileBookSpring(');
@@ -92,12 +94,13 @@ test('R5 periodic effects use owner action, no recursion, no newly applied tick'
  const a={name:'A',team:'p',slot:0,hp:100,maxHp:100,morale:50,effects:[]};
  const dot={kind:'desert',turns:2,mobileSourceValues:{currentTroopLossRatio:.1}};
  const morale={kind:'morale',turns:2,mobileSourceValues:{periodicMoraleLoss:15}};
+ const turnMorale={kind:turnMoraleStatusValue,turns:2,mobileSourceValues:{moralePerTurn:7}};
  const regen={kind:'regen',turns:2,mobileSourceValues:{maxTroopHealRatio:.05}};
- a.effects=[dot,morale,regen];const event={actor:'A',mode:'stunned',hits:[],description:'test'};
- const ctx={actor:a,event,prior:[dot,morale],battle:{},MOBILE_SOURCE_DESERTION:'desert',MOBILE_SOURCE_MORALE_DOT:'morale',MOBILE_SOURCE_REGEN:'regen',
+ a.effects=[dot,morale,turnMorale,regen];const event={actor:'A',mode:'stunned',hits:[],description:'test'};
+ const ctx={actor:a,event,prior:[dot,morale,turnMorale],battle:{},MOBILE_SOURCE_DESERTION:'desert',MOBILE_SOURCE_MORALE_DOT:'morale',MOBILE_SOURCE_TURN_MORALE:turnMoraleStatusValue,MOBILE_SOURCE_REGEN:'regen',
  p2Morale:(u,d)=>u.morale+=d,p2Snapshot:()=>({}),p2StatusFactor:()=>1,mobileBookRestore:(u,r)=>{const old=u.hp;u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*r));return u.hp-old;}};
  vm.createContext(ctx);vm.runInContext(code+';mobileTickPeriodic(actor,event,prior);',ctx);
- assert.equal(a.hp,90);assert.equal(a.morale,35);assert.equal(event.hits.length,1);
+ assert.equal(a.hp,90);assert.equal(a.morale,42);assert.equal(event.hits.length,1);
  ctx.prior=[regen];vm.runInContext('mobileTickPeriodic(actor,event,prior)',ctx);assert.equal(a.hp,95);
  ctx.battle.replay=true;vm.runInContext('mobileTickPeriodic(actor,event,prior)',ctx);assert.equal(a.hp,95);
 });
