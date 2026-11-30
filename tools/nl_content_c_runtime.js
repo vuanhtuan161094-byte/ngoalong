@@ -432,6 +432,7 @@ const MOBILE_CONTROL_STATUS='mobile-source-control',MOBILE_SLEEP_STATUS='mobile-
  MOBILE_SOURCE_ALL_DEFENSE_UP_STATUS='mobile-source-all-defense-up',MOBILE_SOURCE_LAST_STAND_DEFENSE_STATUS='mobile-source-last-stand-defense',
  MOBILE_SOURCE_MORALE_IMMUNITY='mobile-source-morale-immunity',MOBILE_SOURCE_HEAL_RECEIVED_UP='mobile-source-heal-received-up',
  MOBILE_SOURCE_SILENCE_STATUS='mobile-source-skill-silence',
+ MOBILE_SOURCE_STUN_STATUS='mobile-source-stun',
  MOBILE_SOURCE_BOUNTY_MARK='mobile-source-bounty-mark',MOBILE_SOURCE_INSIGHT='mobile-source-insight',
  MOBILE_SOURCE_CONFUSION='mobile-source-confusion',
  MOBILE_SOURCE_MAX_HP_SHIELD='mobile-source-max-hp-shield',
@@ -481,6 +482,8 @@ for(const [kind,spec] of Object.entries({
  [MOBILE_BOOK_SHIELD_STATUS]:{duration:2,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false},
  [MOBILE_BOOK_GUARD_STATUS]:{duration:3,polarity:'beneficial',dispelPolicy:'undispellable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false},
  [MOBILE_CONTROL_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'owner-action',removeAfterOwnAction:true,skipActionChance:1},
+ [MOBILE_SOURCE_STUN_STATUS]:{name:'Tê Liệt',duration:3,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false,skipActionChance:1,
+  provenance:{classification:'SOURCE_EXACT_STUN_CONTROL_AND_DURATION',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'86'}},
  [MOBILE_SLEEP_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'owner-action',removeAfterOwnAction:true,skipActionChance:1,wakeOnDamage:true},
  [MOBILE_MORALE_LOCK_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false,moraleGainMultiplier:0},
  [MOBILE_INCOMING_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false},
@@ -608,6 +611,7 @@ const MOBILE_SOURCE_STATUS_RULES=Object.freeze({
  '33':{kind:MOBILE_SOURCE_MORALE_IMMUNITY,mechanic:'negative-morale-immunity'},
  '74':{kind:MOBILE_SOURCE_HEAL_RECEIVED_UP,mechanic:'healing-received-increase'},
  '184':{kind:MOBILE_SOURCE_SILENCE_STATUS,mechanic:'skill-silence'},
+ '86':{kind:MOBILE_SOURCE_STUN_STATUS,mechanic:'one-action-control'},
  '54':{kind:MOBILE_SOURCE_BOUNTY_MARK,mechanic:'bounty-mark'},
  '55':{kind:MOBILE_SOURCE_INSIGHT,mechanic:'damage-to-bounty-target'},
  '51':{kind:MOBILE_SOURCE_CONFUSION,mechanic:'random-ally-attack'},
@@ -1575,7 +1579,8 @@ function mobileSourceApplications(skill,effects){
   const duration=detailFold.match(/(\d+)\s*luot/)||following.match(/(?:duy tri|keo dai)\s+(\d+)\s*luot/);
   const instant=['instant-cleanse','instant-dispel'].includes(rule.mechanic);
   if(!duration&&!instant)continue;
-  const chanceText=detailFold.match(/(?:ti le|xac suat)\s*(\d+(?:[.,]\d+)?)\s*%/);
+  const chanceText=detailFold.match(/(?:ti le|xac suat)\s*(\d+(?:[.,]\d+)?)\s*%/)||
+    (id==='86'?detailFold.match(/^(\d+(?:[.,]\d+)?)\s*%/):null);
   const contextualChance=context.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:khien|co hoi|ti le)/),directActionChance=['43','47'].includes(id)?fold.slice(Math.max(0,at-30),at).match(/(\d+(?:[.,]\d+)?)\s*%\s*$/):null;
   const chance=chanceText?Number(chanceText[1].replace(',','.'))/100:
       contextualChance?Number(contextualChance[1].replace(',','.'))/100:
@@ -1597,6 +1602,12 @@ function mobileSourceApplications(skill,effects){
     app.sourceEffectRowDuration=effectDuration?Number(effectDuration[1]):null;
     app.sourceSkillDuration=localDuration?Number(localDuration[1]):null;
     app.durationConflict=app.sourceSkillDuration!==null&&app.sourceEffectRowDuration!==null&&app.sourceSkillDuration!==app.sourceEffectRowDuration;
+  }
+  if(id==='86'){
+    app.chanceClassification=chanceText?'SOURCE_EXACT_EFFECT_ROW_STUN_CHANCE':'SOURCE_EXACT_SKILL_STATED_STUN_CHANCE';
+    app.triggerClassification='SOURCE_EXACT_ON_HIT_STUN_APPLICATION';
+    app.formulaClassification='SOURCE_EXACT_STUN_CHANCE_AND_DURATION';
+    app.unresolvedMechanics=[];
   }
   if(id==='99'){
     const raw=detailFold.match(/^(\d+(?:[.,]\d+)?)(?:\s*[·x*]\s*\d+\s*luot)?/),sourceValue=raw?Number(raw[1].replace(',','.')):null,
@@ -2281,7 +2292,7 @@ function mobileSkillAudit(){
    if(String(d.skillFieldProvenance?.secondaryEffects||'').startsWith('UNRESOLVED'))rows.unresolvedSecondaryEffects++;
  }
  return {...rows,skillNames:rows.skillNames.size,sourceExactSkillNames:rows.sourceExactSkillNames.size,
-   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','160','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','160','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).sort(),
+   sourceEffectIds:rows.sourceEffectIds.size,sourceEffectNames:rows.sourceEffectNames.size,sourceStatusIds:rows.sourceStatusIds.size,legacySourceStatusIds:[...rows.sourceStatusIds].filter(id=>!['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','160','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','86','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).length,newSourceStatusIds:[...rows.sourceStatusIds].filter(id=>['1','6','8','17','22','23','24','25','32','33','34','35','41','42','43','45','47','50','51','52','58','74','184','54','55','108','29','65','68','123','124','127','121','152','160','27','28','38','44','53','56','63','64','57','59','60','61','62','66','69','70','71','72','75','76','79','80','81','84','85','86','89','93','94','95','96','97','98','88','143','192','238','117','120','99','122','92'].includes(id)).sort(),
    sourceEdition:NL_CONTENT_C.sourceEdition};
 }
 function skillProbe(name){

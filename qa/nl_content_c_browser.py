@@ -435,6 +435,7 @@ def main():
             b.e[0].nlMobileSource?.sourceEffectsClassification==='SOURCE_EXACT';
           checks.mobileNpcSkillDiagnostics={sourceSkill:firstSourceSkill,enemySkill:b?.e?.[0]?.skill,
             descriptor:firstEnemySkill,mobileSource:b?.e?.[0]?.nlMobileSource};
+          let paralyzeDescriptor=null,paralyzeApp=null;
           const controlProbe=c.skillProbe('Cường Tập'),controlDescriptor=controlProbe&&c.describeSkill(controlProbe.skill,'infantry',false,controlProbe.effects),
             guardProbe=c.skillProbe('Thủ Hộ'),guardDescriptor=guardProbe&&c.describeSkill(guardProbe.skill,'strategist',false,guardProbe.effects),
             noBuffProbe=c.skillProbe('Bách Lý Truy Hồn'),noBuffDescriptor=noBuffProbe&&c.describeSkill(noBuffProbe.skill,'infantry',false,noBuffProbe.effects),
@@ -503,6 +504,16 @@ def main():
             speedApp.valueEvidence?.simulatedInterpretation==='2x attack component against controlled targets'&&
             speedApp.unresolvedMechanics?.includes('SOURCE_CONTROLLED_DAMAGE_MULTIPLIER_UNIT_NOT_PUBLISHED');
           checks.mobileSourceThanTocDiagnostics={probe:speedProbe&&{mapId:speedProbe.mapId,npcId:speedProbe.npcId,skill:speedProbe.skill,effects:speedProbe.effects},application:speedApp};
+          const paralyzeSourceSkill={name:'Tế Nhật Thiên Kỵ',desc:'[C.Pháp] tấn công 500 sĩ khí, khiến địch trên hàng dọc chịu 2 lần 10600% Pháp Công. Có 40% khiến mục tiêu bị [Tê Liệt], duy trì 3 lượt. Bản thân nhận [Thần Tốc] và [Thủ Hộ], duy trì 3 lượt. Trị liệu cho đồng đội lính ít nhất 3 lần (Mức trị liệu bằng 20% Pháp Công). Bản thân hồi 145 sĩ khí.',buffs:['86']},
+            paralyzeEffects=[{id:'86',name:c.mobileBuffSourceInfo('86')?.catalog?.name,detail:'40% · 3 lượt'}];
+          paralyzeDescriptor=c.describeSkill(paralyzeSourceSkill,'strategist',false,paralyzeEffects);paralyzeApp=appOf(paralyzeDescriptor,'86');
+          checks.mobileSourceParalyzeDescriptor=!!paralyzeDescriptor&&paralyzeDescriptor.tag==='Tế Nhật Thiên Kỵ'&&
+            paralyzeDescriptor.sourceDescription?.includes('40% khiến mục tiêu bị [Tê Liệt], duy trì 3 lượt')&&paralyzeDescriptor.sourceApplications?.some(app=>app.sourceId==='86')&&
+            paralyzeApp?.scope==='targets'&&paralyzeApp.turns===3&&paralyzeApp.chance===.4&&
+            paralyzeApp.kind==='mobile-source-stun'&&paralyzeApp.mechanic==='one-action-control'&&
+            paralyzeApp.values?.skipActionChance===1&&paralyzeApp.chanceClassification==='SOURCE_EXACT_EFFECT_ROW_STUN_CHANCE'&&
+            paralyzeApp.formulaClassification==='SOURCE_EXACT_STUN_CHANCE_AND_DURATION'&&paralyzeApp.unresolvedMechanics?.length===0;
+          checks.mobileSourceParalyzeDescriptorDiagnostics={skill:paralyzeSourceSkill,application:paralyzeApp};
           const baiRenApp=appOf(baiRenDescriptor,'120');
           checks.mobileSourceBaiRenDescriptor=!!baiRenProbe&&baiRenProbe.skill?.desc?.includes('toàn phe ta nhận [ Bạch Nhẫn]')&&
             baiRenProbe.effects?.some(effect=>String(effect.id)==='120'&&effect.detail==='10% · 5 lượt')&&
@@ -1557,6 +1568,29 @@ def main():
             else checks.mobileSourceControlExpires=false;
           }else {checks.mobileSourceControlInNativeCombat=false;checks.mobileSourceControlExpires=false;}
           q.closeBattle('city');
+          q.setGame(beforeStatusProbe);
+          const paralyzeBattle=launchStatusProbe(controlProbe,true),paralyzeCaster=paralyzeBattle?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Cường Tập');
+          if(paralyzeBattle&&paralyzeCaster){
+            for(const unit of [...paralyzeBattle.p,...paralyzeBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            const nativeStunDescriptor={...structuredClone(paralyzeCaster.nlCDescriptor),sourceApplications:[{...structuredClone(paralyzeApp),chance:1}]};
+            paralyzeCaster.nlCDescriptor=nativeStunDescriptor;
+            paralyzeCaster.morale=Math.max(500,Number(paralyzeCaster.nlSourceMoraleCap)||130);q.perform(paralyzeCaster);
+            const stunCast=paralyzeBattle.events.at(-1),stunnedTarget=paralyzeBattle.p.find(unit=>unit.hp>0&&unit.effects.some(effect=>effect.mobileSource?.sourceEffectId==='86')),
+              appliedStatus=stunnedTarget?.effects.find(effect=>effect.mobileSource?.sourceEffectId==='86'),castSnapshotStatus=stunCast?.state?.p?.find(unit=>unit.slot===stunnedTarget?.slot)?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='86');
+            let skippedAction=null,skipSnapshotStatus=null;
+            if(stunnedTarget){stunnedTarget.morale=0;q.perform(stunnedTarget);skippedAction=paralyzeBattle.events.at(-1);
+              skipSnapshotStatus=skippedAction?.state?.p?.find(unit=>unit.slot===stunnedTarget.slot)?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='86');}
+            checks.mobileSourceParalyzeNativeP2=stunCast?.skill==='Cường Tập'&&stunCast?.mode==='skill'&&
+              (stunCast.hits||[]).some(hit=>hit.team==='p'&&hit.slot===stunnedTarget?.slot)&&appliedStatus?.kind==='mobile-source-stun'&&
+              appliedStatus?.turns===3&&castSnapshotStatus?.turns===3&&skippedAction?.actor===stunnedTarget?.name&&skippedAction?.mode==='stunned'&&
+              !(skippedAction?.hits||[]).some(hit=>hit.amount>0)&&stunnedTarget.effects.some(effect=>effect.mobileSource?.sourceEffectId==='86'&&effect.turns===3)&&
+              skipSnapshotStatus?.turns===3;
+            checks.mobileSourceParalyzeNativeDiagnostics={sample:{npcId:controlProbe.npcId,skill:paralyzeSourceSkill.name,app:paralyzeApp},
+              stunCast:{skill:stunCast?.skill,mode:stunCast?.mode,hits:stunCast?.hits?.map(hit=>({team:hit.team,slot:hit.slot,amount:hit.amount}))},
+              target:stunnedTarget&&{name:stunnedTarget.name,slot:stunnedTarget.slot,status:appliedStatus},castSnapshotStatus,
+              skippedAction:skippedAction&&{actor:skippedAction.actor,mode:skippedAction.mode,hits:skippedAction.hits},skipSnapshotStatus};
+          }else {checks.mobileSourceParalyzeNativeP2=false;checks.mobileSourceParalyzeNativeDiagnostics={battle:!!paralyzeBattle,caster:!!paralyzeCaster,skill:paralyzeSourceSkill.name};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           const gb=launchStatusProbe(guardProbe),ga=gb?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Thủ Hộ');
           if(gb&&ga){const app=ga.nlCDescriptor.sourceApplications.find(row=>row.sourceId==='4');app.chance=1;ga.morale=100;q.perform(ga);
             const guarded=gb.e.filter(unit=>unit.effects.some(effect=>effect.kind==='mobile-source-incoming')),
@@ -2061,6 +2095,9 @@ def main():
             summary["mobileSourceMaLongPurificationDiagnostics"]=out.get("mobileSourceMaLongPurificationNativeDiagnostics")
         if any(key in failed for key in ("mobileSourceThanTocMagnitude","mobileSourceThanTocNativeP2")):
             summary["mobileSourceThanTocDiagnostics"]=out.get("mobileSourceThanTocNativeDiagnostics")
+        if any(key in failed for key in ("mobileSourceParalyzeDescriptor","mobileSourceParalyzeNativeP2")):
+            summary["mobileSourceParalyzeDiagnostics"]={"descriptor":out.get("mobileSourceParalyzeDescriptorDiagnostics"),
+                "native":out.get("mobileSourceParalyzeNativeDiagnostics")}
         if "mobileSourceBaiRenNormalCounterAndSkillDamage" in failed:
             summary["mobileSourceBaiRenDiagnostics"]=out.get("mobileSourceBaiRenNativeDiagnostics")
         if any(key in failed for key in ("mobileSourceDragonAttackScalingDescriptor","mobileSourceDragonAttackScalingNativeP2")):
