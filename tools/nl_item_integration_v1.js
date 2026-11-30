@@ -367,6 +367,30 @@ function nlTypedWikiFallback(row,source,tier){
    optionBasis:'SOURCE_EXACT_MATERIAL_NAMES',quantityClassification:'SIMULATED_DEFAULT_ONE',
    classification:'SIMULATED_SOURCE_CHOICE_MATERIAL',outputs};
  }
+ // The Wiki identifies three treasure refinement materials, but does not
+ // publish the output list or odds for the artifact-forging gift and boxes.
+ // Preserve their stated 1/10 quantity and route the undisclosed pool through
+ // existing source material stacks, explicitly marked as simulated.
+ const artifactMaterialIds=['763','764','765'];
+ const artifactMaterials=artifactMaterialIds.map(materialId=>{
+  const matches=all.filter(x=>String(x.id)===materialId&&x.typeName==='Vật Liệu'&&fold(x.desc).includes('bao vat'));
+  return matches.length===1?matches[0]:null;
+ });
+ if(artifactMaterials.every(Boolean)){
+  const minCommander=Math.max(0,...artifactMaterials.map(x=>Number(x.level)||0));
+  const outputsFor=qty=>artifactMaterials.map(target=>({name:target.name,qty,wallet:'stack',itemId:'mobile-vng-item-'+target.id}));
+  if(id==='1133'&&group==='Vật Liệu'&&/^Dùng tự chọn nguyên liệu đúc báu vật x1\.?$/iu.test(rawDesc))
+   return {route:'artifact-forge-material-selection',sourceChoiceKind:'SIMULATED_ARTIFACT_MATERIAL_SELECTION',
+    optionBasis:'SIMULATED_ARTIFACT_MATERIAL_POOL',quantityClassification:'SOURCE_EXACT_ONE',minCommander,
+    shopCostSilver:2500,classification:'SIMULATED_ARTIFACT_FORGE_MATERIAL_SELECTION',outputs:outputsFor(1)};
+  if(['1132','1134'].includes(id)&&group==='Rương'){
+   const randomMaterial=rawDesc.match(/^Mở nhận nguyên liệu đúc báu vật ngẫu nhiên x(\d+)\.?$/iu);
+   const qty=Number(randomMaterial?.[1]);
+   if(randomMaterial&&qty===(id==='1132'?1:10))return {route:'artifact-forge-random-material',outputs:outputsFor(qty),random:true,
+    minCommander,shopCostSilver:1200*qty,quantityClassification:'SOURCE_EXACT',
+    classification:'SIMULATED_ARTIFACT_FORGE_RANDOM_MATERIAL'};
+  }
+ }
  const exactCampaignXp=group==='Rương'&&rawDesc.match(/^Mở nhận ngay\s+([\d.,]+)\s+Kinh Nghiệm Chinh Chiến\.?$/iu);
  if(exactCampaignXp){
   const qty=Number(exactCampaignXp[1].replace(/[.,]/g,''));
@@ -511,13 +535,13 @@ function nlExposeMobileWikiCatalogue(source){
    fieldProvenance:{name:'SOURCE_EXACT',sourceDescription:'SOURCE_EXACT',sourceCategory:'SOURCE_EXACT',effectRule:'SIMULATED_GENERIC_FALLBACK',acquisitionRule:'SIMULATED_GENERIC_FALLBACK'},
    acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',minCommander:0,shopCost:{silver:price}}};
   const typed=nlTypedWikiFallback(row,source,tier);
-  if(typed?.route==='source-choice-material')return {...common,category:'consumable',sourceTypedRoute:typed.route,
-   acquisitionRule:{...common.acquisitionRule,minCommander:Math.max(10,Number(row.level)||10)},
+  if(typed?.route==='source-choice-material'||typed?.route==='artifact-forge-material-selection')return {...common,category:'consumable',sourceTypedRoute:typed.route,
+   acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||Math.max(10,Number(row.level)||10),shopCost:typed.shopCostSilver?{silver:typed.shopCostSilver}:common.acquisitionRule.shopCost},
    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
-    reason:'Wiki nêu chính xác bốn loại đá có thể chọn; lượng nhận một viên và giá mua là SIMULATED.'},
-   fieldProvenance:{...common.fieldProvenance,effectRule:'SOURCE_EXACT_MATERIAL_CHOICES_WITH_SIMULATED_QUANTITY',acquisitionRule:'SIMULATED_MOBILE_MERCHANT'},
+    reason:typed.route==='artifact-forge-material-selection'?'Wiki xác nhận chọn 1 nguyên liệu đúc báu vật; ba đá tinh luyện bảo vật có trong danh mục Wiki được dùng làm pool mô phỏng, giá mua SIMULATED.':'Wiki nêu chính xác bốn loại đá có thể chọn; lượng nhận một viên và giá mua là SIMULATED.'},
+   fieldProvenance:{...common.fieldProvenance,effectRule:typed.route==='artifact-forge-material-selection'?'SOURCE_EXACT_ONE_SIMULATED_ARTIFACT_MATERIAL_POOL':'SOURCE_EXACT_MATERIAL_CHOICES_WITH_SIMULATED_QUANTITY',acquisitionRule:'SIMULATED_MOBILE_MERCHANT'},
    effectRule:{kind:'SOURCE_CHOICE_EXCHANGE',sourceChoiceKind:typed.sourceChoiceKind,optionBasis:typed.optionBasis,
-    outputs:typed.outputs,classification:typed.classification}};
+    quantityClassification:typed.quantityClassification,minCommander:typed.minCommander||0,outputs:typed.outputs,classification:typed.classification}};
   if(typed?.eventCollection){
    const event=typed.eventCollection;
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
@@ -556,10 +580,10 @@ function nlExposeMobileWikiCatalogue(source){
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
     acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0},
     sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
-     reason:typed.optionBasis==='SOURCE_EXACT_CATEGORIES'?'Wiki nêu các loại tài nguyên có thể đổi; lượng nhận và giá vào cửa được mô phỏng.':'Wiki nêu hoạt động đổi tài nguyên hiếm nhưng không liệt kê đầu ra; pool, lượng nhận và giá vào cửa được mô phỏng.'},
+     reason:typed.optionBasis==='SOURCE_EXACT_CATEGORIES'?'Wiki nêu các loại tài nguyên có thể đổi; lượng nhận và giá vào cửa được mô phỏng.':typed.optionBasis==='SIMULATED_ARTIFACT_MATERIAL_POOL'?'Wiki xác nhận chọn 1 nguyên liệu đúc báu vật; pool vật liệu và giá mua được mô phỏng.':'Wiki nêu hoạt động đổi tài nguyên hiếm nhưng không liệt kê đầu ra; pool, lượng nhận và giá vào cửa được mô phỏng.'},
     fieldProvenance:{...common.fieldProvenance,effectRule:typed.classification,acquisitionRule:'SIMULATED_EXCHANGE_ACCESS'},
-    effectRule:{kind:'SOURCE_CHOICE_EXCHANGE',outputs:typed.outputs,minCommander:typed.minCommander||0,
-     optionBasis:typed.optionBasis||'SIMULATED_ACTIVITY_RESOURCE_POOL',classification:typed.classification}};
+    effectRule:{kind:'SOURCE_CHOICE_EXCHANGE',sourceChoiceKind:typed.sourceChoiceKind,outputs:typed.outputs,minCommander:typed.minCommander||0,
+     optionBasis:typed.optionBasis||'SIMULATED_ACTIVITY_RESOURCE_POOL',quantityClassification:typed.quantityClassification,classification:typed.classification}};
   }
   if(typed?.material)return {...common,category:'material',sourceTypedRoute:typed.route,sourceFallback:{...common.sourceFallback,classification:'SIMULATED_TYPED_WIKI_ADAPTER'},effectRule:null};
   if(typed){
@@ -570,8 +594,8 @@ function nlExposeMobileWikiCatalogue(source){
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
     acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0,shopCost:{silver:cost}},
    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
-    ...(typed.route==='lucky-gold-pig'?{reason:'Wiki xác nhận nhận ngẫu nhiên 128–188 Vàng; lượng Bạc và xác suất theo từng mức được mô phỏng.'}:typed.classification==='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'?{reason:'Tên và số lượng phần thưởng theo Wiki; ánh xạ Đan Thư Thiết Quyển vào EXP sách và tên khung vào bộ sưu tập là SIMULATED.'}:{})},
-   fieldProvenance:{...common.fieldProvenance,...(typed.route==='lucky-gold-pig'?{effectRule:'SOURCE_EXACT_GOLD_RANGE_WITH_SIMULATED_SILVER'}:typed.classification==='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'?{effectRule:'SOURCE_EXACT_QUANTITIES_WITH_SIMULATED_WALLET_ADAPTER'}:{})},
+    ...(typed.route==='artifact-forge-random-material'?{reason:'Wiki xác nhận hộp nhận ngẫu nhiên x'+typed.outputs[0].qty+' nguyên liệu đúc báu vật; pool 3 Đá Tinh Luyện có tác dụng với bảo vật, tỷ lệ đồng đều và giá mua SIMULATED.'}:typed.route==='lucky-gold-pig'?{reason:'Wiki xác nhận nhận ngẫu nhiên 128–188 Vàng; lượng Bạc và xác suất theo từng mức được mô phỏng.'}:typed.classification==='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'?{reason:'Tên và số lượng phần thưởng theo Wiki; ánh xạ Đan Thư Thiết Quyển vào EXP sách và tên khung vào bộ sưu tập là SIMULATED.'}:{})},
+   fieldProvenance:{...common.fieldProvenance,...(typed.route==='artifact-forge-random-material'?{effectRule:'SOURCE_EXACT_QUANTITY_SIMULATED_ARTIFACT_MATERIAL_POOL'}:typed.route==='lucky-gold-pig'?{effectRule:'SOURCE_EXACT_GOLD_RANGE_WITH_SIMULATED_SILVER'}:typed.classification==='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'?{effectRule:'SOURCE_EXACT_QUANTITIES_WITH_SIMULATED_WALLET_ADAPTER'}:{})},
     effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:typed.outputs,randomOne:!!typed.random,skipOwnedAvatars:!!typed.uniqueAvatarOutputs,minCommander:typed.minCommander||0,requiredKey:typed.requiredKey||null,levelGift:typed.levelGift||null,substitutions:typed.substitutions||[],classification:typed.classification||'SIMULATED_TYPED_WIKI_ADAPTER'}};
   }
   if(materialGroups.has(row.typeName))return {...common,effectRule:{kind:'CRAFT_REAGENT',needPieces:3+(tier>=4?1:0),silverCost:150+tier*75,
@@ -598,7 +622,7 @@ function nlExposeMobileWikiCatalogue(source){
   if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
  }
  if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
- if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES'&&x.effectRule?.classification!=='SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SIMULATED_ARTIFACT_FORGE_MATERIAL_SELECTION'&&x.effectRule?.classification!=='SIMULATED_ARTIFACT_FORGE_RANDOM_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES'&&x.effectRule?.classification!=='SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
  return {added,genericFallbacks};
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);

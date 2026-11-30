@@ -412,6 +412,71 @@ def main() -> None:
               stone_choice_label.startswith("Chọn nhận: Diệt Độ Thạch") and
               "mobile-vng-item-707" not in stone_box_after["nlItemsV1"]["stacks"] and
               stone_box_after["nlItemsV1"]["stacks"].get("mobile-vng-item-573") == 1 and stone_box_after["version"] == 5)
+        mobile.evaluate("""() => {
+          const q=window.__P2_QA__,game=q.getGame();game.silver=50000;
+          game.nlContentC={...(game.nlContentC||{}),mobileCommanderLevel:110};
+          game.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};q.setGame(game);
+        }""")
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("1133")
+        artifact_choice_buy = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+            '[data-nli-item-id="mobile-vng-item-1133"]')
+        if artifact_choice_buy.count() == 1 and artifact_choice_buy.is_enabled():
+            artifact_choice_buy.click()
+        artifact_choice_bought = state(mobile)
+        check("Wiki artifact-forging gift is purchasable at its simulated level and silver gate",
+              artifact_choice_buy.count() == 1 and artifact_choice_buy.inner_text() == "Mua · 2500 Bạc" and
+              artifact_choice_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-1133") == 1)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("1133")
+        artifact_choice_card = visible_window(mobile, '[data-nl-consumables-bridge] [data-nl-art-item="mobile-vng-item-1133"]')
+        artifact_choice_text = artifact_choice_card.inner_text() if artifact_choice_card.count() == 1 else ""
+        artifact_choice = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="exchange-source-choice"]'
+            '[data-nli-item-id="mobile-vng-item-1133"][data-nli-item-index="1"]')
+        artifact_choice_ready = artifact_choice.count() == 1
+        if artifact_choice_ready:
+            artifact_choice.click()
+        artifact_choice_after = state(mobile)
+        check("artifact material selection spends the token and grants the selected source material in Save v5",
+              "Wiki xác nhận chọn 1 nguyên liệu đúc báu vật" in artifact_choice_text and
+              "SIMULATED" in artifact_choice_text and artifact_choice_ready and
+              "mobile-vng-item-1133" not in artifact_choice_after["nlItemsV1"]["stacks"] and
+              artifact_choice_after["nlItemsV1"]["stacks"].get("mobile-vng-item-764") == 1 and
+              artifact_choice_after["version"] == 5)
+        for source_id, expected_qty, expected_price in (("1132", 1, 1200), ("1134", 10, 12000)):
+            visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+            visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill(source_id)
+            random_buy = visible_window(mobile,
+                '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+                '[data-nli-item-id="mobile-vng-item-' + source_id + '"]')
+            if random_buy.count() == 1 and random_buy.is_enabled():
+                random_buy.click()
+            random_bought = state(mobile)
+            purchase_ok = random_buy.count() == 1 and random_buy.inner_text() == f"Mua · {expected_price} Bạc" and \
+                random_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-" + source_id) == 1
+            visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+            visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill(source_id)
+            random_card = visible_window(mobile, '[data-nl-consumables-bridge] [data-nl-art-item="mobile-vng-item-' + source_id + '"]')
+            random_text = random_card.inner_text() if random_card.count() == 1 else ""
+            random_open = visible_window(mobile,
+                '[data-nl-consumables-bridge] [data-nli-item-action="use"]'
+                '[data-nli-item-id="mobile-vng-item-' + source_id + '"]')
+            random_open_ready = random_open.count() == 1
+            before_open = state(mobile)
+            if random_open_ready:
+                random_open.click()
+            after_open = state(mobile)
+            material_ids = ("763", "764", "765")
+            material_deltas = [after_open["nlItemsV1"]["stacks"].get("mobile-vng-item-" + material_id, 0) -
+                before_open["nlItemsV1"]["stacks"].get("mobile-vng-item-" + material_id, 0) for material_id in material_ids]
+            check("artifact random box " + source_id + " applies its Wiki quantity through the live Save-v5 inventory UI",
+                  purchase_ok and f"Wiki xác nhận nhận ngẫu nhiên ×{expected_qty}" in random_text and
+                  "SIMULATED" in random_text and random_open_ready and
+                  "mobile-vng-item-" + source_id not in after_open["nlItemsV1"]["stacks"] and
+                  sum(material_deltas) == expected_qty and sum(value > 0 for value in material_deltas) == 1 and
+                  after_open["version"] == 5)
         overflow = mobile.evaluate("""() => ({
             viewport: innerWidth,
             document: document.documentElement.scrollWidth,
