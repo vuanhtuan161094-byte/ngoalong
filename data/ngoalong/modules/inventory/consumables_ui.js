@@ -42,7 +42,7 @@
    for(const candidate of pack.items)for(const output of candidate.effectRule?.kind==='OPEN_SOURCE_BUNDLE'?candidate.effectRule.outputs||[]:[])
      if(output.wallet==='avatar'&&output.avatarId)avatarOptions.set(output.avatarId,output.name);
    const ownedAvatars=[...avatarOptions].filter(([id])=>state.nlContentC?.mobileAvatarUnlocks?.[id]);
-   const avatarSummary=avatarOptions.size?'<p class="nli-items-meta" data-nli-avatar-progress="'+ownedAvatars.length+'/'+avatarOptions.size+'">Bộ sưu tập Avatar sự kiện: '+ownedAvatars.length+'/'+avatarOptions.size+(ownedAvatars.length?' · '+ownedAvatars.map(([,name])=>esc(name)).join(' · '):'')+'</p>':'';
+   const avatarSummary=avatarOptions.size?'<p class="nli-items-meta" data-nli-avatar-progress="'+ownedAvatars.length+'/'+avatarOptions.size+'">Bộ sưu tập ngoại hình: '+ownedAvatars.length+'/'+avatarOptions.size+(ownedAvatars.length?' · '+ownedAvatars.map(([,name])=>esc(name)).join(' · '):'')+'</p>':'';
    const cards=filtered.slice(current*perPage,(current+1)*perPage).map(row=>{
      const owned=stacks[row.id]||0,rule=row.effectRule||{},needs=rule.needPieces||1;
      const sourceMaterial=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI';
@@ -51,7 +51,7 @@
      const sourceGate=Number(row.acquisitionRule?.minCommander||rule.minCommander||0),sourceLocked=(state.nlContentC?.mobileCommanderLevel||0)<sourceGate;
      const avatarReward=rule.kind==='OPEN_SOURCE_BUNDLE'?(rule.outputs||[]).find(x=>x.wallet==='avatar'):null;
      const avatarOwned=!!(avatarReward&&state.nlContentC?.mobileAvatarUnlocks?.[avatarReward.avatarId]);
-     const avatarPurchaseBlocked=avatarOwned&&!rule.randomOne,avatarUseBlocked=avatarPurchaseBlocked&&!rule.skipOwnedAvatars;
+     const avatarPurchaseBlocked=avatarOwned&&!rule.randomOne&&!rule.repeatWhenOwned,avatarUseBlocked=avatarPurchaseBlocked&&!rule.skipOwnedAvatars;
      const gemReward=rule.kind==='OPEN_SOURCE_BUNDLE'?(rule.outputs||[]).find(x=>x.wallet==='hero-gem'):null;
      const commanderXpReward=rule.kind==='OPEN_SOURCE_BUNDLE'?(rule.outputs||[]).find(x=>x.wallet==='commander-xp'):null;
      const gemLevel=gemReward&&options.heroId?Number(state.nlContentC?.mobileGemSlots?.[options.heroId]?.[gemReward.gem]||0):0;
@@ -68,14 +68,25 @@
      const wikiRecord=row.sourceReference||{},wikiText=String(row.sourceDesc||wikiRecord.desc||'');
      const eventParts=rule.kind==='SOURCE_EVENT_COLLECTION'?(rule.members||[]).map(id=>{const member=pack.items.find(x=>x.id===id);return {name:member?.name||id,owned:stacks[id]||0}}):[];
      const eventClaimed=!!state.nlContentC?.sourceEventCollections?.[rule.collectionId]?.claimed;
+     const sourceBundleEffect=()=>{
+       if(commanderXpReward)return 'Dùng '+esc(row.name)+' · EXP Chinh Chiến +'+esc(commanderXpReward.qty)+' · '+(rule.classification==='SOURCE_EXACT_QUANTITIES'?'Số lượng theo Wiki':'Lượng nhận SIMULATED');
+       if(gemReward)return (gemBlocked?'Ô ngọc '+esc(gemSlotName)+' của tướng đang chọn đã đạt cấp '+esc(gemLevel):'Gắn '+esc(gemReward.name)+' vào ô ngọc '+esc(gemSlotName)+' của tướng đang chọn · Cấp '+esc(gemReward.qty))+' · Lối mua và ánh xạ chỉ số SIMULATED';
+       if(rule.classification==='SIMULATED_COSMETIC_FRAME_UNLOCK')return 'Mở khóa '+esc(avatarReward?.name||'')+' · Bộ sưu tập Save-v5 SIMULATED'+(avatarOwned?' · Đã sở hữu':'');
+       if(rule.classification==='SIMULATED_COSMETIC_FRAME_REPEAT_CURRENCY')return 'Mở '+esc(avatarReward?.name||'')+' và nhận Tranh Long Ngọc ×300; mở lại chỉ nhận Tranh Long Ngọc · Bộ sưu tập SIMULATED'+(avatarOwned?' · Đã sở hữu, lần này nhận ngọc':'');
+       if(rule.classification==='SIMULATED_AVATAR_UNLOCK')return 'Mở khóa Avatar '+esc(avatarReward?.name||'')+(avatarOwned?' · Đã sở hữu':'');
+       if(rule.classification==='SIMULATED_ARTIFACT_FORGE_RANDOM_MATERIAL')return 'Wiki xác nhận nhận ngẫu nhiên ×'+esc(rule.outputs?.[0]?.qty||0)+' nguyên liệu đúc báu vật; pool ba Đá Tinh Luyện và xác suất đồng đều SIMULATED: '+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · ');
+       const outputs=(rule.outputs||[]).map(x=>x.wallet==='avatar'?'Avatar · '+esc(x.name):esc(x.name)+' ×'+esc(x.qty)+(x.maxQty&&x.maxQty>x.qty?'–'+esc(x.maxQty):'')).join(' · ');
+       const prefix=rule.randomOne?'Ngẫu nhiên · tỉ lệ đồng đều SIMULATED: ':'Mở nhận ';
+       const duplicate=avatarOwned?' · Avatar đã sở hữu, phần thưởng trùng bị loại':'';
+       const classification=rule.classification==='SOURCE_EXACT_QUANTITIES'?'Số lượng theo Wiki':rule.classification==='SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER'?'Dải Vàng theo Wiki · lượng Bạc và xác suất SIMULATED':rule.classification==='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'?'Số lượng theo Wiki · ánh xạ phần thưởng SIMULATED':esc(rule.classification||'SIMULATED');
+       return prefix+outputs+duplicate+' · '+classification;
+     };
      const effect=mode==='wiki'?(wikiText?esc(wikiText):'Wiki không ghi mô tả')+' · '+(row.sourceFallback?'Có lối dùng dự phòng SIMULATED':row.integration==='PLAYABLE'?'Đã nối route: '+esc(rule.kind||'xem tham chiếu'):'Chưa có thao tác gameplay nối nguồn'):
        rule.kind==='DIVORCE_BEAUTY'?'Dùng tại Dinh Phủ cho Tri Kỷ đang gán · giá mua SIMULATED; hoàn quà có giao dịch ghi nhận; hoàn Long Phượng Bội và đặt lại cấp là phần mô phỏng.':
        rule.kind==='COMPLETE_WEEKLY_TASK'?'Hoàn tất nhanh 1 nhiệm vụ Chinh Chiến tuần. Nhiệm vụ, phần thưởng và giá mua SIMULATED.':
        rule.kind==='SOURCE_EVENT_COLLECTION'?'Bộ '+esc(rule.collectionName)+' · '+eventParts.filter(x=>x.owned>0).length+'/'+eventParts.length+' loại vật phẩm · '+eventParts.map(x=>esc(x.name)+' '+x.owned+'/'+1).join(' · ')+' · Quy đổi '+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · ')+' · '+(eventClaimed?'Đã nhận':'Phần thưởng và giá mua SIMULATED'):
        rule.kind==='SOURCE_CHOICE_EXCHANGE'?(rule.sourceChoiceKind==='MATERIAL_SELECTION'?'Wiki liệt kê các loại đá chính xác; mỗi lần chọn nhận 1 viên và giá mua SIMULATED: ':rule.sourceChoiceKind==='SIMULATED_ARTIFACT_MATERIAL_SELECTION'?'Wiki xác nhận chọn 1 nguyên liệu đúc báu vật; pool ba Đá Tinh Luyện bảo vật và giá mua SIMULATED: ':rule.optionBasis==='SOURCE_EXACT_CATEGORIES'?'Wiki nêu loại tài nguyên có thể đổi; lượng nhận SIMULATED: ':'Danh sách đầu ra và lượng nhận của hoạt động này đều SIMULATED: ')+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · '):
-       rule.kind==='OPEN_SOURCE_BUNDLE'?(commanderXpReward?'Dùng '+esc(row.name)+' · EXP Chinh Chiến +'+esc(commanderXpReward.qty)+' · '+(rule.classification==='SOURCE_EXACT_QUANTITIES'?'Số lượng theo Wiki':'Lượng nhận SIMULATED'):gemReward?(gemBlocked?'Ô ngọc '+esc(gemSlotName)+' của tướng đang chọn đã đạt cấp '+esc(gemLevel):'Gắn '+esc(gemReward.name)+' vào ô ngọc '+esc(gemSlotName)+' của tướng đang chọn · Cấp '+esc(gemReward.qty))+' · Lối mua và ánh xạ chỉ số SIMULATED':rule.classification==='SIMULATED_AVATAR_UNLOCK'?'Mở khóa Avatar '+esc(avatarReward?.name||'')+(avatarOwned?' · Đã sở hữu':''):
-          rule.classification==='SIMULATED_ARTIFACT_FORGE_RANDOM_MATERIAL'?'Wiki xác nhận nhận ngẫu nhiên ×'+esc(rule.outputs?.[0]?.qty||0)+' nguyên liệu đúc báu vật; pool ba Đá Tinh Luyện và xác suất đồng đều SIMULATED: '+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · '):
-          (rule.randomOne?'Ngẫu nhiên · tỉ lệ đồng đều SIMULATED: ':'Mở nhận ')+(rule.outputs||[]).map(x=>x.wallet==='avatar'?'Avatar · '+esc(x.name):esc(x.name)+' ×'+esc(x.qty)+(x.maxQty&&x.maxQty>x.qty?'–'+esc(x.maxQty):'')).join(' · ')+(avatarOwned?' · Avatar đã sở hữu, phần thưởng trùng bị loại':'')+' · '+(rule.classification==='SOURCE_EXACT_QUANTITIES'?'Số lượng theo Wiki':rule.classification==='SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER'?'Dải Vàng theo Wiki · lượng Bạc và xác suất SIMULATED':rule.classification==='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'?'Số lượng theo Wiki · ánh xạ phần thưởng SIMULATED':esc(rule.classification||'SIMULATED'))):
+       rule.kind==='OPEN_SOURCE_BUNDLE'?sourceBundleEffect():
        rule.classification==='SIMULATED_GENERIC_RECYCLING'?'Đổi '+needs+' '+esc(row.name)+' → '+esc(rule.outputQuantity||1)+' '+esc(outputName)+' · Công thức chuyển đổi SIMULATED':
        rule.classification==='SIMULATED_GENERIC_BUNDLE'?'Mở nhận '+(rule.outputs||[]).map(x=>esc(x.name)+' ×'+esc(x.qty)).join(' · ')+' · Nội dung fallback SIMULATED':
        rule.kind==='CRAFT_REAGENT'&&sourceMaterial?'Đổi '+needs+' '+esc(row.name)+' → '+esc(rule.outputQuantity||1)+' '+esc(outputName)+' · Tỷ lệ nguồn / phí mô phỏng':sourceMaterial?

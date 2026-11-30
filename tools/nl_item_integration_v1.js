@@ -356,6 +356,21 @@ function nlTypedWikiFallback(row,source,tier){
   ]};
  }
  const rawDesc=String(row.desc||'');
+ const repeatableFrame=id==='1092'&&rawDesc.match(/^Mở nhận\s+(Khung Bá Nghiệp Khởi Hành)\s+và\s+300 Tranh Long Ngọc,\s*mở nhiều lần chỉ có thể chọn Tranh Long Ngọc\.?$/iu);
+ if(repeatableFrame){
+  const frame=repeatableFrame[1].trim(),avatarId='mobile-cosmetic-'+fold(frame).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,110);
+  return {route:'cosmetic-frame-repeat-mobile-ngoc',repeatWhenOwned:true,skipOwnedAvatars:true,minCommander:0,
+   outputs:[{name:frame,qty:1,wallet:'avatar',avatarId,mapping:'SIMULATED_COSMETIC_FRAME_COLLECTION'},
+    {name:'Tranh Long Ngọc',qty:300,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'}],
+   classification:'SIMULATED_COSMETIC_FRAME_REPEAT_CURRENCY'};
+ }
+ const frameUnlock=group==='Rương'&&rawDesc.match(/^Mở\s+nhận\s*:?\s*(Khung(?:\s+(?:Avatar|Ảnh))?\s+.+?)\.?$/iu);
+ if(frameUnlock){
+  const frame=frameUnlock[1].trim(),avatarId='mobile-cosmetic-'+fold(frame).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,110);
+  return {route:'cosmetic-frame-unlock',minCommander:0,quantityClassification:'SIMULATED_DEFAULT_ONE',
+   outputs:[{name:frame,qty:1,wallet:'avatar',avatarId,mapping:'SIMULATED_COSMETIC_FRAME_COLLECTION'}],
+   classification:'SIMULATED_COSMETIC_FRAME_UNLOCK'};
+ }
  const mineralChoice=rawDesc.match(/^Quà Đá thần bí,\s*dùng được chọn 1 loại đá:\s*(.+?)\.?$/iu);
  if(group==='Rương'&&mineralChoice){
   const choices=mineralChoice[1].split(/,\s*/u).map(label=>label.trim()).filter(Boolean);
@@ -563,6 +578,19 @@ function nlExposeMobileWikiCatalogue(source){
     effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:typed.outputs,randomOne:false,minCommander:0,
      classification:typed.classification}};
   }
+  if(typed?.route==='cosmetic-frame-unlock'||typed?.route==='cosmetic-frame-repeat-mobile-ngoc'){
+   const repeat=typed.route==='cosmetic-frame-repeat-mobile-ngoc';
+   return {...common,category:'consumable',sourceTypedRoute:typed.route,
+    acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0,
+     ...(typed.shopCostSilver?{shopCost:{silver:typed.shopCostSilver}}:{})},
+    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+     reason:repeat?'Wiki xác nhận Khung Bá Nghiệp Khởi Hành và 300 Tranh Long Ngọc; mở lại chỉ nhận Tranh Long Ngọc. Bộ sưu tập khung là SIMULATED.':'Wiki xác nhận nhận khung ngoại hình; lưu khung vào bộ sưu tập Save v5 là SIMULATED.'},
+    fieldProvenance:{...common.fieldProvenance,effectRule:typed.classification,
+     acquisitionRule:'SIMULATED_COSMETIC_MERCHANT'},
+    effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:typed.outputs,randomOne:false,
+     skipOwnedAvatars:!!typed.skipOwnedAvatars,repeatWhenOwned:!!typed.repeatWhenOwned,
+     minCommander:typed.minCommander||0,classification:typed.classification}};
+  }
   if(typed?.route==='weekly-task-skip'){
    return {...common,category:'consumable',sourceTypedRoute:typed.route,
     sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
@@ -622,7 +650,7 @@ function nlExposeMobileWikiCatalogue(source){
   if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
  }
  if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
- if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SIMULATED_ARTIFACT_FORGE_MATERIAL_SELECTION'&&x.effectRule?.classification!=='SIMULATED_ARTIFACT_FORGE_RANDOM_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES'&&x.effectRule?.classification!=='SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_COSMETIC_FRAME_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_COSMETIC_FRAME_REPEAT_CURRENCY'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SIMULATED_ARTIFACT_FORGE_MATERIAL_SELECTION'&&x.effectRule?.classification!=='SIMULATED_ARTIFACT_FORGE_RANDOM_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES'&&x.effectRule?.classification!=='SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
  return {added,genericFallbacks};
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);

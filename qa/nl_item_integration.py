@@ -477,6 +477,80 @@ def main() -> None:
                   "mobile-vng-item-" + source_id not in after_open["nlItemsV1"]["stacks"] and
                   sum(material_deltas) == expected_qty and sum(value > 0 for value in material_deltas) == 1 and
                   after_open["version"] == 5)
+        mobile.evaluate("""() => {
+          const q=window.__P2_QA__,game=q.getGame();game.silver=100000;
+          game.nlContentC={...(game.nlContentC||{}),mobileCommanderLevel:50};
+          game.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};q.setGame(game);
+        }""")
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("1023")
+        frame_buy = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+            '[data-nli-item-id="mobile-vng-item-1023"]')
+        frame_buy_ready = frame_buy.count() == 1 and frame_buy.is_enabled()
+        if frame_buy_ready:
+            frame_buy.click()
+        frame_bought = state(mobile)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("1023")
+        frame_card = visible_window(mobile, '[data-nl-consumables-bridge] [data-nl-art-item="mobile-vng-item-1023"]')
+        frame_text = frame_card.inner_text() if frame_card.count() == 1 else ""
+        frame_open = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="use"]'
+            '[data-nli-item-id="mobile-vng-item-1023"]')
+        if frame_open.count() == 1:
+            frame_open.click()
+        frame_after = state(mobile)
+        check("direct Wiki frame item unlocks into the visible Save-v5 cosmetic collection",
+              frame_buy_ready and frame_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-1023") == 1 and
+              "Mở khóa Khung Avatar Chào Đón Năm Mới" in frame_text and "SIMULATED" in frame_text and
+              frame_after["nlContentC"]["mobileAvatarUnlocks"].get("mobile-cosmetic-khung-avatar-chao-don-nam-moi") is True and
+              "mobile-vng-item-1023" not in frame_after["nlItemsV1"]["stacks"] and frame_after["version"] == 5)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("1092")
+        repeat_buy = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+            '[data-nli-item-id="mobile-vng-item-1092"]')
+        repeat_buy_ready = repeat_buy.count() == 1 and repeat_buy.is_enabled()
+        if repeat_buy_ready:
+            repeat_buy.click()
+        repeat_bought = state(mobile)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("1092")
+        repeat_card = visible_window(mobile, '[data-nl-consumables-bridge] [data-nl-art-item="mobile-vng-item-1092"]')
+        repeat_text = repeat_card.inner_text() if repeat_card.count() == 1 else ""
+        repeat_open = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="use"]'
+            '[data-nli-item-id="mobile-vng-item-1092"]')
+        if repeat_open.count() == 1:
+            repeat_open.click()
+        repeat_after = state(mobile)
+        first_repeat_ok = repeat_buy_ready and repeat_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-1092") == 1 and \
+            repeat_after["nlContentC"]["mobileAvatarUnlocks"].get("mobile-cosmetic-khung-ba-nghiep-khoi-hanh") is True and \
+            repeat_after["nlItemsV1"]["stacks"].get("mobile-vng-resource-res_16") == 300 and \
+            "mobile-vng-item-1092" not in repeat_after["nlItemsV1"]["stacks"] and repeat_after["version"] == 5
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("1092")
+        repeat_again_buy = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+            '[data-nli-item-id="mobile-vng-item-1092"]')
+        can_repeat = repeat_again_buy.count() == 1 and repeat_again_buy.is_enabled()
+        if can_repeat:
+            repeat_again_buy.click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("1092")
+        repeat_again_open = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="use"]'
+            '[data-nli-item-id="mobile-vng-item-1092"]')
+        if repeat_again_open.count() == 1:
+            repeat_again_open.click()
+        repeated_after = state(mobile)
+        check("Wiki repeat-open rule grants another 300 Tranh Long Ngọc without duplicating the frame",
+              first_repeat_ok and can_repeat and repeat_again_open.count() == 0 and
+              repeated_after["nlContentC"]["mobileAvatarUnlocks"].get("mobile-cosmetic-khung-ba-nghiep-khoi-hanh") is True and
+              repeated_after["nlItemsV1"]["stacks"].get("mobile-vng-resource-res_16") == 600 and
+              "mobile-vng-item-1092" not in repeated_after["nlItemsV1"]["stacks"] and repeated_after["version"] == 5 and
+              "mở lại chỉ nhận Tranh Long Ngọc" in repeat_text)
         overflow = mobile.evaluate("""() => ({
             viewport: innerWidth,
             document: document.documentElement.scrollWidth,
