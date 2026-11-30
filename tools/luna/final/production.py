@@ -52,6 +52,7 @@ def node_tests(patterns):
 def focused(domains, browser=False):
     d=set(domains)
     if 'control' in d: selftest()
+    if 'toolkit' in d: print('Toolkit verification uses its independent on-demand workflow.')
     if 'hero' in d:
         run(['node','qa/nl_heroes207_runtime_v1.test.cjs'])
         node_tests(['qa/modules/heroes/*.test.cjs','qa/nl_hero_catalogue.test.cjs','qa/nl_hero_development.test.cjs'])

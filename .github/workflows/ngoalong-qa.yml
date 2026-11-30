@@ -22,6 +22,7 @@ jobs:
     outputs:
       core: ${{ steps.paths.outputs.core }}
       scope: ${{ steps.paths.outputs.scope }}
+      base: ${{ steps.paths.outputs.base }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,6 +45,7 @@ jobs:
           python tools/luna/final/production.py plan --base "$BEFORE" --head "$AFTER" > "$RUNNER_TEMP/production-plan.json"
           scope=$(python -c 'import json,sys; d=set(json.load(open(sys.argv[1]))["domains"]); print("hero" if "hero" in d and d <= {"hero","control","toolkit"} else "control" if d <= {"control","toolkit"} else "broad")' "$RUNNER_TEMP/production-plan.json")
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "base=$BEFORE" >> "$GITHUB_OUTPUT"
           if echo "$changed" | grep -Ev '^(docs/|qa/finalization-evidence/|tools/game-production/|\.agents/|README\.md$|AGENTS\.md$)' | grep -Eq '^(index\.html$|data/|tools/|qa/|assets/|\.github/workflows/)'; then
             echo "core=true" >> "$GITHUB_OUTPUT"
           else
@@ -62,6 +64,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -131,7 +135,7 @@ jobs:
       - name: Targeted hero regression and production capture
         if: needs.changed_sources.outputs.scope == 'hero'
         run: |
-          python tools/luna/final/production.py run --base HEAD^ --head HEAD --browser
+          python tools/luna/final/production.py run --base '${{ needs.changed_sources.outputs.base }}' --head HEAD --browser
           git rev-parse HEAD | tee qa/commit-sha.txt
           sha256sum index.html | tee qa/index-sha256.txt
       - name: Upload focused exact-SHA QA evidence (not a release)
