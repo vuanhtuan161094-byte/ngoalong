@@ -20,6 +20,7 @@ def main() -> int:
     ap.add_argument("--html", type=Path, default=Path(__file__).with_name("Muu_Dinh_Tam_Quoc_NgoaLong_UI_V2.html"))
     ap.add_argument("--out", type=Path, default=Path(__file__).with_name("QA_UI_V2_Screenshots"))
     ap.add_argument("--executable", default=None, help="Optional approved Chromium executable")
+    ap.add_argument("--landscape", action="store_true", help="Also review the 844x390 mobile landscape layout")
     args = ap.parse_args()
     path = args.html.resolve()
     if not path.is_file():
@@ -47,7 +48,10 @@ def main() -> int:
                 opts["executable_path"] = args.executable
             browser = pw.chromium.launch(**opts)
             try:
-                for width, height in [(1280, 720), (390, 844)]:
+                viewports = [(1280, 720), (390, 844)]
+                if args.landscape:
+                    viewports.append((844, 390))
+                for width, height in viewports:
                     page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
                     # Enable the game's own read-only QA state bridge, as used by
                     # canonical premerge tests; it survives a page.reload().
@@ -120,6 +124,69 @@ def main() -> int:
                             page.screenshot(path=str(args.out / name), full_page=False)
                             results["screens"].append({"viewport": f"{width}x{height}", "screen": tab["id"],
                                                        "label": tab["label"], "image": name, **metrics})
+                            if tab["id"] == "equipment":
+                                slot_check = page.evaluate("""() => {
+                                    const root=document.querySelector('#view .nl-equipment-workspace');
+                                    const view=document.querySelector('#view');
+                                    const panel=root?.querySelector(':scope > .panel');
+                                    const last=root?.querySelector('.equipment-slots .slot-item:last-child');
+                                    if(!root||!view||!panel||!last)return {present:false};
+                                    const mobile=innerWidth<=650;
+                                    if(mobile)root.scrollTop=0;
+                                    else panel.scrollTop=panel.scrollHeight;
+                                    const pr=panel.getBoundingClientRect(),vr=view.getBoundingClientRect();
+                                    const lr=last.getBoundingClientRect();
+                                    return {present:true,scroller:mobile?'workspace-top':'equipment-slots',
+                                        overflowY:getComputedStyle(panel).overflowY,
+                                        scrollHeight:panel.scrollHeight,clientHeight:panel.clientHeight,
+                                        scrollTop:panel.scrollTop,lastSlotVisible:lr.top>=pr.top-1
+                                            &&lr.bottom<=Math.min(pr.bottom,vr.bottom)+1};
+                                }""")
+                                if (not slot_check.get("present") or not slot_check.get("lastSlotVisible")
+                                        or (slot_check["scroller"] == "equipment-slots"
+                                            and (slot_check.get("overflowY") not in {"auto", "scroll"}
+                                                or (slot_check["scrollHeight"] > slot_check["clientHeight"] + 2
+                                                    and slot_check["scrollTop"] <= 0)))):
+                                    results["errors"].append(
+                                        f"{width}x{height}/equipment: formation slots are clipped: {slot_check}")
+                                else:
+                                    results.setdefault("interactions", []).append({
+                                        "viewport": f"{width}x{height}",
+                                        "flow": "equipment slots reach final slot without clipping",
+                                        "result": "PASS",
+                                        "metrics": slot_check,
+                                    })
+                                scroll_check = page.evaluate("""() => {
+                                    const root=document.querySelector('#view .nl-equipment-workspace');
+                                    const view=document.querySelector('#view');
+                                    if(!root||!view)return {present:false};
+                                    const mobile=innerWidth<=650;
+                                    const scroller=mobile?root:root.querySelector('.nl-equipment-inventory');
+                                    const last=root.querySelector('.nl-equipment-inventory .feature-card:last-child');
+                                    if(!scroller)return {present:false};
+                                    scroller.scrollTop=scroller.scrollHeight;
+                                    const rr=scroller.getBoundingClientRect(), vr=view.getBoundingClientRect();
+                                    const lr=last?.getBoundingClientRect();
+                                    return {present:true,scroller:mobile?'workspace':'inventory',
+                                        overflowY:getComputedStyle(scroller).overflowY,
+                                        scrollHeight:scroller.scrollHeight,clientHeight:scroller.clientHeight,
+                                        scrollTop:scroller.scrollTop,lastCardVisible:!!lr&&lr.top>=rr.top-1
+                                            &&lr.bottom<=Math.min(rr.bottom,vr.bottom)+1};
+                                }""")
+                                if (not scroll_check.get("present")
+                                        or scroll_check.get("overflowY") not in {"auto", "scroll"}
+                                        or (scroll_check["scrollHeight"] > scroll_check["clientHeight"] + 2
+                                            and scroll_check["scrollTop"] <= 0)
+                                        or not scroll_check.get("lastCardVisible")):
+                                    results["errors"].append(
+                                        f"{width}x{height}/equipment: inventory workbench clips content: {scroll_check}")
+                                else:
+                                    results.setdefault("interactions", []).append({
+                                        "viewport": f"{width}x{height}",
+                                        "flow": "equipment workspace scroll reaches last owned item",
+                                        "result": "PASS",
+                                        "metrics": scroll_check,
+                                    })
                             # QA must detect a blank screen and accidental document scroll, not only no JS exceptions.
                             if metrics["docW"] > width + 2 or metrics["bodyScroll"] > height + 2:
                                 results["errors"].append(f"{width}x{height}/{tab['id']}: document overflow: {metrics}")
@@ -279,7 +346,8 @@ def main() -> int:
         server.shutdown()
         server.server_close()
 
-    results["status"] = "PASS" if len(results["screens"]) == 30 and not results["errors"] else "BLOCKED_OR_FAIL"
+    expected_screens = 45 if args.landscape else 30
+    results["status"] = "PASS" if len(results["screens"]) == expected_screens and not results["errors"] else "BLOCKED_OR_FAIL"
     (args.out / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     print("status:", results["status"], "screenshots:", len(results["screens"]))
     for e in results["errors"]:
