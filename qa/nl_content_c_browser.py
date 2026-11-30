@@ -453,6 +453,7 @@ def main():
             maLongProbe=c.skillProbe('Ma Long'),maLongDescriptor=maLongProbe&&c.describeSkill(maLongProbe.skill,maLongProbe.role||'strategist',false,maLongProbe.effects),
             speedProbe=c.skillProbe('Phong Cung Điện 掣'),speedDescriptor=speedProbe&&c.describeSkill(speedProbe.skill,speedProbe.role||'strategist',false,speedProbe.effects),
             huyetCucProbe=c.skillProbe('歃 Huyết U Nhẫn'),huyetCucDescriptor=huyetCucProbe&&c.describeSkill(huyetCucProbe.skill,huyetCucProbe.role||'strategist',false,huyetCucProbe.effects),
+            thiHuyetProbe=c.skillProbe('Cuồng Chiến'),thiHuyetDescriptor=thiHuyetProbe&&c.describeSkill(thiHuyetProbe.skill,thiHuyetProbe.role||'infantry',false,thiHuyetProbe.effects),
             baiRenProbe=c.skillProbe('Long Hồn'),baiRenDescriptor=baiRenProbe&&c.describeSkill(baiRenProbe.skill,baiRenProbe.role||'infantry',false,baiRenProbe.effects),
             magicStackProbe=c.skillProbe('Uy Chấn Tiêu Dao'),magicStackDescriptor=magicStackProbe&&c.describeSkill(magicStackProbe.skill,'strategist',false,magicStackProbe.effects),
             magicDefenseProbe=c.skillProbe('Đãng Bình'),magicDefenseDescriptor=magicDefenseProbe&&c.describeSkill(magicDefenseProbe.skill,'strategist',false,magicDefenseProbe.effects),
@@ -463,6 +464,7 @@ def main():
             shieldProbe=c.skillProbe('Bích Lũy'),shieldDescriptor=shieldProbe&&c.describeSkill(shieldProbe.skill,'support',false,shieldProbe.effects);
           const appOf=(descriptor,id)=>descriptor?.sourceApplications?.find(app=>app.sourceId===id);
           const huyetCucApp=appOf(huyetCucDescriptor,'105');
+          const thiHuyetApp=appOf(thiHuyetDescriptor,'118');
           checks.mobileSourceHuyetCucDescriptor=!!huyetCucProbe&&huyetCucProbe.effects?.some(effect=>String(effect.id)==='105'&&effect.detail==='24 · tỉ lệ 80% · 2 lượt')&&
             huyetCucProbe.skill?.desc?.includes('Có 80% khiến mục tiêu bị [Tỏa Binh], [Huyết Cúc] Không thể giải trừ, duy trì 2 lượt')&&
             huyetCucApp?.scope==='targets'&&huyetCucApp.turns===2&&huyetCucApp.chance===.8&&huyetCucApp.trigger==='ON_POSITIVE_HEAL_RECEIVED'&&
@@ -473,6 +475,14 @@ def main():
             huyetCucApp.unresolvedMechanics?.includes('SOURCE_HUYET_CUC_STACKING_RULE_UNPUBLISHED')&&
             huyetCucApp.unresolvedMechanics?.includes('SOURCE_HUYET_CUC_COUNTER_RESPONSE_NOT_PUBLISHED');
           checks.mobileSourceHuyetCucDiagnostics={probe:huyetCucProbe&&{mapId:huyetCucProbe.mapId,npcId:huyetCucProbe.npcId,skill:huyetCucProbe.skill,effects:huyetCucProbe.effects},application:huyetCucApp};
+          checks.mobileSourceThiHuyetDescriptor=!!thiHuyetProbe&&thiHuyetProbe.effects?.some(effect=>String(effect.id)==='118'&&effect.detail==='80% · 3 lượt')&&
+            thiHuyetProbe.skill?.desc?.includes('bản thân nhận [Thị Huyết], duy trì 3 lượt')&&thiHuyetApp?.scope==='self'&&thiHuyetApp.turns===3&&
+            thiHuyetApp.chance===.8&&thiHuyetApp.chanceClassification==='SOURCE_EXACT_EFFECT_ROW_CHANCE'&&thiHuyetApp.dispelPolicy==='undispellable'&&
+            thiHuyetApp.values?.troopRatioThresholds?.[0]===.75&&thiHuyetApp.values?.troopRatioThresholds?.[1]===.5&&
+            thiHuyetApp.formulaClassification==='SOURCE_EXACT_TROOP_THRESHOLDS_WITH_SIMULATED_HP_PROXY_AND_FURY_MULTIPLIERS'&&
+            thiHuyetApp.unresolvedMechanics?.includes('SOURCE_FURY_DAMAGE_PERCENT_UNPUBLISHED')&&
+            thiHuyetApp.unresolvedMechanics?.includes('SOURCE_LIAN_ZHAN_EFFECT_UNPUBLISHED');
+          checks.mobileSourceThiHuyetDescriptorDiagnostics={probe:thiHuyetProbe&&{mapId:thiHuyetProbe.mapId,npcId:thiHuyetProbe.npcId,skill:thiHuyetProbe.skill,effects:thiHuyetProbe.effects},application:thiHuyetApp};
           const moraleOf=(descriptor,scope,amount,mode)=>descriptor?.sourceMoraleEffects?.find(effect=>effect.scope===scope&&
             (mode?effect.mode===mode:effect.delta===amount)&&(mode||effect.delta===amount));
           checks.mobileSourceSevenStepDescriptor=moraleOf(sevenStepDescriptor,'allies',75)&&moraleOf(sevenStepDescriptor,'self',145)&&
@@ -1631,6 +1641,54 @@ def main():
               target:target&&{name:target.name,slot:target.slot,status},snapshotStatus,cleanse};
           }else {checks.mobileSourceHuyetCucNativeApplication=false;checks.mobileSourceHuyetCucNativeDiagnostics={battle:!!huyetCucBattle,caster:!!huyetCucCaster,probe:huyetCucProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const thiHuyetBattle=launchStatusProbe(thiHuyetProbe,true),thiHuyetCaster=thiHuyetBattle?.e?.find(unit=>unit.slot===thiHuyetProbe?.slot&&unit.nlMobileSource?.sourceSkillName===thiHuyetProbe?.skill?.name);
+          if(thiHuyetBattle&&thiHuyetCaster){
+            for(const unit of [...thiHuyetBattle.p,...thiHuyetBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            thiHuyetCaster.nlCDescriptor={...structuredClone(thiHuyetCaster.nlCDescriptor),sourceApplications:[{...structuredClone(thiHuyetApp),chance:1}]};
+            thiHuyetCaster.morale=Math.max(500,Number(thiHuyetCaster.nlSourceMoraleCap)||130);q.perform(thiHuyetCaster);
+            const cast=thiHuyetBattle.events.at(-1),status=thiHuyetCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='118'),
+              castSnapshot=cast?.state?.e?.find(unit=>unit.slot===thiHuyetCaster.slot)?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='118'),
+              dispel=c.mobileBookDispel(thiHuyetCaster,10);
+            for(const unit of thiHuyetBattle.p){unit.hp=Math.floor(unit.maxHp*.8);unit.alive=true;}
+            thiHuyetCaster.morale=0;q.perform(thiHuyetCaster);
+            const aboveEvent=thiHuyetBattle.events.at(-1),aboveFury=thiHuyetCaster.effects.some(effect=>effect.mobileSource?.sourceEffectId==='119');
+            for(const unit of thiHuyetBattle.p){unit.hp=Math.floor(unit.maxHp*.7);unit.alive=true;}
+            thiHuyetCaster.morale=0;q.perform(thiHuyetCaster);
+            const belowEvent=thiHuyetBattle.events.at(-1),belowFury=thiHuyetCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='119'),
+              belowSnapshot=belowEvent?.state?.e?.find(unit=>unit.slot===thiHuyetCaster.slot)?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='119');
+            for(const unit of thiHuyetBattle.p){unit.hp=Math.floor(unit.maxHp*.49);unit.alive=true;}
+            thiHuyetCaster.morale=0;q.perform(thiHuyetCaster);
+            const lowerEvent=thiHuyetBattle.events.at(-1),lowerTrigger=lowerEvent?.mobileSourceThiHuyetTriggers?.find(row=>row.linkedCombatThreshold);
+            const furyActor=structuredClone(thiHuyetCaster),plainActor=structuredClone(thiHuyetCaster),plainTarget=structuredClone(thiHuyetBattle.p[0]),
+              plainOutTarget=structuredClone(thiHuyetBattle.p[0]),incomingPlainTarget=structuredClone(thiHuyetBattle.p[0]),furyTarget=structuredClone(thiHuyetBattle.p[0]);
+            if(belowFury)furyTarget.effects.push(structuredClone(belowFury));
+            plainActor.effects=plainActor.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='119');
+            for(const unit of [plainTarget,plainOutTarget,incomingPlainTarget])unit.effects=unit.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='119');
+            for(const unit of [furyActor,plainActor]){unit.hp=unit.maxHp=1000000000000;unit.atk=unit.catk=unit.matk=1000000;unit.crit=0;}
+            for(const unit of [plainTarget,plainOutTarget,incomingPlainTarget,furyTarget]){unit.hp=unit.maxHp=1000000000000;unit.def=unit.tdef=unit.mdef=0;unit.alive=true;}
+            const priorFurySeed=thiHuyetBattle.seed;thiHuyetBattle.seed=1357911;const furyOut=c.p2Hit(structuredClone(furyActor),plainTarget,'physical',1);
+            thiHuyetBattle.seed=1357911;const plainOut=c.p2Hit(structuredClone(plainActor),plainOutTarget,'physical',1);
+            thiHuyetBattle.seed=1357911;const incomingFury=c.p2Hit(structuredClone(plainActor),furyTarget,'physical',1);
+            thiHuyetBattle.seed=1357911;const incomingPlain=c.p2Hit(structuredClone(plainActor),incomingPlainTarget,'physical',1);thiHuyetBattle.seed=priorFurySeed;
+            const furyActorStatus=thiHuyetCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='119');
+            checks.mobileSourceThiHuyetNativeP2=cast?.skill===thiHuyetProbe?.skill?.name&&status?.turns===3&&status.mobileSource?.dispelPolicy==='undispellable'&&
+              castSnapshot?.turns===3&&dispel===0&&thiHuyetCaster.effects.some(effect=>effect.mobileSource?.sourceEffectId==='118'&&effect.turns===3)&&
+              !aboveFury&&!(aboveEvent?.mobileSourceThiHuyetTriggers||[]).length&&belowFury?.turns===30&&belowFury.mobileSource?.sourceEffectId==='119'&&
+              belowFury.mobileSourceValues?.outgoingDamageMultiplier===1.1&&belowFury.mobileSourceValues?.incomingDamageMultiplier===1.1&&
+              belowEvent?.mobileSourceThiHuyetTriggers?.some(row=>row.sourceEffectId==='118'&&row.resultSourceEffectId==='119'&&row.targetTroopRatioBefore===.7)&&
+              belowSnapshot?.turns===30&&lowerTrigger?.targetTroopRatioBefore===.49&&lowerTrigger?.unresolvedMechanics?.includes('SOURCE_LIAN_ZHAN_EFFECT_UNPUBLISHED')&&
+              thiHuyetCaster.effects.filter(effect=>effect.mobileSource?.sourceEffectId==='119').length===1&&
+              lowerEvent?.description?.includes('SIMULATED')&&furyOut?.amount>plainOut?.amount&&incomingFury?.amount>incomingPlain?.amount&&
+              Math.abs(furyOut.amount-Math.floor(plainOut.amount*1.1))<=1&&Math.abs(incomingFury.amount-Math.floor(incomingPlain.amount*1.1))<=1&&
+              furyActorStatus?.mobileSourceValues?.outgoingDamageMultiplier===1.1;
+            checks.mobileSourceThiHuyetNativeDiagnostics={cast:{skill:cast?.skill,status,snapshot:castSnapshot,dispel},
+              aboveThreshold:{triggerCount:aboveEvent?.mobileSourceThiHuyetTriggers?.length||0,unexpectedFury:aboveFury},
+              below75:{event:belowEvent&&{description:belowEvent.description,triggers:belowEvent.mobileSourceThiHuyetTriggers},status:belowFury,snapshot:belowSnapshot},
+              below50:{trigger:lowerTrigger,description:lowerEvent?.description},
+              damage:{furyOut:furyOut?.amount,plainOut:plainOut?.amount,incomingFury:incomingFury?.amount,incomingPlain:incomingPlain?.amount,
+                actorFuryCount:furyActor.effects.filter(effect=>effect.kind==='mobile-source-fury').length,targetFuryCount:furyTarget.effects.filter(effect=>effect.kind==='mobile-source-fury').length}};
+          }else {checks.mobileSourceThiHuyetNativeP2=false;checks.mobileSourceThiHuyetNativeDiagnostics={battle:!!thiHuyetBattle,caster:!!thiHuyetCaster,probe:thiHuyetProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           const gb=launchStatusProbe(guardProbe),ga=gb?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Thủ Hộ');
           if(gb&&ga){const app=ga.nlCDescriptor.sourceApplications.find(row=>row.sourceId==='4');app.chance=1;ga.morale=100;q.perform(ga);
             const guarded=gb.e.filter(unit=>unit.effects.some(effect=>effect.kind==='mobile-source-incoming')),
@@ -2141,6 +2199,9 @@ def main():
         if any(key in failed for key in ("mobileSourceHuyetCucDescriptor","mobileSourceHuyetCucNativeApplication","mobileSourceHuyetCucNativeHeal")):
             summary["mobileSourceHuyetCucDiagnostics"]={"descriptor":out.get("mobileSourceHuyetCucDiagnostics"),
                 "application":out.get("mobileSourceHuyetCucNativeDiagnostics"),"heal":out.get("mobileSourceHuyetCucNativeHealDiagnostics")}
+        if any(key in failed for key in ("mobileSourceThiHuyetDescriptor","mobileSourceThiHuyetNativeP2")):
+            summary["mobileSourceThiHuyetDiagnostics"]={"descriptor":out.get("mobileSourceThiHuyetDescriptorDiagnostics"),
+                "native":out.get("mobileSourceThiHuyetNativeDiagnostics")}
         if "mobileSourceBaiRenNormalCounterAndSkillDamage" in failed:
             summary["mobileSourceBaiRenDiagnostics"]=out.get("mobileSourceBaiRenNativeDiagnostics")
         if any(key in failed for key in ("mobileSourceDragonAttackScalingDescriptor","mobileSourceDragonAttackScalingNativeP2")):
