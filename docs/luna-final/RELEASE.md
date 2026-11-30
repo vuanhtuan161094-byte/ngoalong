@@ -1,4 +1,11 @@
 # Exact-SHA build/QA and actual current blockers
+## Fresh verification — 2026-11-30
+
+- Pushed gameplay SHA `265e65bf0e4fb7dbd7c5a501102bef9d6286092c` on `feature/ngoalong-v1-complete`; no merge or force push.
+- Canonical offline `index.html`: 84,237,067 bytes; SHA-256 `6183d5861e3727c1b6665269b8b63e5e999ece3c2dd6f82bb69f87308263aa98`. Canonical data/build checks passed. Node item tests passed 10/10; inventory Chromium integration passed 35/35; focused native P2 Chromium smoke passed.
+- Exact-SHA full regression is queued: [Actions run 46356747775](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46356747775). One Link UI review is queued: [Actions run 46356768664](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46356768664). No wait for completion.
+- Prior screenshot/video receipts bind to older HTML and are not evidence for this artifact. Direct `file://` smoke was blocked by the managed browser policy; runtime checks used the project's localhost harness. Product remains **NOT COMPLETE**.
+
 Baseline 5e29b30b. Historical Web Review 46242543150 failed job 141282389738 at Focused static and module contracts: 31 passed, 7 failed in qa/nl_wiki_gameplay_adapters.test.cjs. All seven threw ReferenceError NL_MOBILE_EVENT_COLLECTIONS is not defined at nlTypedWikiFallback because that fixture extracted WIKI-TYPED-ITEMS without declaring bridge dependencies. The current fixture passes the real event collection and reward tables as explicit parameters; the latest exact-SHA run's static/module contract step passed, and the focused suite passes 30/30. Do not replace those dependencies with empty arrays or remove assertions. The current item UI fixture also now uses current W04 item-detail record 500 rather than archived aliases; its original three assertions pass 5/5. No production formula was changed for either fixture repair.
 Full regression run 46242529519 success but game and focused gameplay jobs skipped because docs-only. Do not call full gameplay green. Independent 90d gate succeeded job141282389499. Web artifact 15303090318 named nl-one-game-dev-unverified (ZIP 110,173,847 bytes, not canonical HTML size); review screenshot artifact15303230391, earned90d artifact15302553199. No Pages deployment, feature branch cannot deploy by design. Report unverified artifact label.
 ## Build
