@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from nl_hero_production_browser import open_recruit
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "qa"
@@ -83,7 +84,7 @@ def main():
         page.evaluate("s=>window.__P2_QA__.setGame(s)", recruit_state)
         page.evaluate("window.__P2_QA__.selectTab('heroes')")
         before_roster = page.evaluate("window.__P2_QA__.getGame()")
-        page.locator('[data-nla-recruit="zhao"]').click()
+        open_recruit(page, "zhao")
         recruited = page.evaluate("window.__P2_QA__.getGame()")
         recruited_id = next((x for x in recruited["roster"] if x not in before_roster["roster"]), None)
         check("free Zhao Yun recruit joins the real roster, commander slot and selected army", recruited_id == "zhao" and recruited_id in recruited["cltq"]["commanders"] and recruited_id in recruited["cltq"]["selectedArmy"] and recruited["hero"].get(recruited_id, {}).get("troops", 0) >= 30)
@@ -91,7 +92,7 @@ def main():
         recruited["cleared"] = [1, 2]
         page.evaluate("s=>window.__P2_QA__.setGame(s)", recruited)
         page.evaluate("window.__P2_QA__.selectTab('heroes')")
-        page.locator('[data-nla-recruit="huang"]').click()
+        open_recruit(page, "huang")
         paid = page.evaluate("window.__P2_QA__.getGame()")
         check("stage-gated Huang Zhong recruit debits exactly 650 silver and fills the next command slot", len(paid["roster"]) == len(before_roster["roster"]) + 2 and paid["silver"] == silver_before_paid - 650 and "huang" in paid["cltq"]["commanders"] and paid["hero"]["huang"]["troops"] >= 30)
 

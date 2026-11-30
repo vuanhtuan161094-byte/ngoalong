@@ -3,6 +3,13 @@ name: Muu Dinh Tam Quoc · Ngọa Long-focused full regression and release
 on:
   push:
     branches: [main-ngoalong, 'codex/**', 'feature/nl-codex-cloud-v1-finish', 'feature/nl-mcv2-08-items-integration', 'feature/nl-integration-review-20261119', 'feature/ngoalong-v1-complete']
+    paths-ignore:
+      - 'docs/**'
+      - 'qa/finalization-evidence/**'
+      - 'tools/game-production/**'
+      - '.agents/**'
+      - 'README.md'
+      - 'AGENTS.md'
   workflow_dispatch:
 
 permissions:
@@ -32,7 +39,7 @@ jobs:
           fi
           changed="$(git diff --name-only "$BEFORE" "$AFTER")"
           echo "$changed"
-          if echo "$changed" | grep -Eq '^(index\.html$|data/|tools/|qa/|assets/|\.github/workflows/)'; then
+          if echo "$changed" | grep -Ev '^(docs/|qa/finalization-evidence/|tools/game-production/|\.agents/|README\.md$|AGENTS\.md$)' | grep -Eq '^(index\.html$|data/|tools/|qa/|assets/|\.github/workflows/)'; then
             echo "core=true" >> "$GITHUB_OUTPUT"
           else
             echo "core=false" >> "$GITHUB_OUTPUT"
@@ -53,6 +60,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Production control preflight
+        run: python tools/luna/final/production.py selftest
       - name: Build canonical single-file game and validate source pack
         run: |
           python tools/validate_ngoalong_data.py
@@ -93,6 +102,7 @@ jobs:
           python qa/ngoa_long_mode.py
           python qa/nl_heroes207_browser.py
           python qa/nl_premerge_hero207_items.py
+          python qa/nl_hero_production_browser.py
           python qa/nl_hero_demotion_browser.py
           python qa/nl_save_transfer.py
           python qa/nl_city_integration.py
@@ -117,6 +127,7 @@ jobs:
             qa/*.json
             qa/commit-sha.txt
             qa/index-sha256.txt
+            qa/hero-production/
           if-no-files-found: warn
 
       - name: Upload combined Heroes207 and Items HTML candidate after focused PASS

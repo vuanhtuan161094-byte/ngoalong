@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ERR-001",
+    "title": "fixture dependency",
+    "signature": "MOBILE_SOURCE_TURN_MORALE is not defined",
+    "domain": "combat",
+    "test": "qa/modules/combat/nl_final_books.test.cjs",
+    "status": "fixed-recheck"
+  },
+  {
+    "id": "ERR-002",
+    "title": "obsolete recruit selector",
+    "signature": "data-nla-recruit",
+    "domain": "hero",
+    "test": "qa/cl_p4.py",
+    "status": "open-until-browser-pass"
+  },
+  {
+    "id": "ERR-003",
+    "title": "unused or wrong-ID art",
+    "signature": "exact-ID",
+    "domain": "hero",
+    "test": "tools/nl_hero_runtime_assets.py",
+    "status": "open"
+  },
+  {
+    "id": "ERR-004",
+    "title": "clipped or scrolling primary UI",
+    "signature": "overflow",
+    "domain": "hero",
+    "test": "qa/nl_hero_production_browser.py",
+    "status": "open"
+  },
+  {
+    "id": "ERR-005",
+    "title": "duplicate feature owner",
+    "signature": "duplicate owner",
+    "domain": "integration",
+    "test": "qa/nl_premerge_hero207_items.py",
+    "status": "open"
+  },
+  {
+    "id": "ERR-006",
+    "title": "redundant CI",
+    "signature": "cancelled",
+    "domain": "control",
+    "test": "tools/luna/final/production.py",
+    "status": "open"
+  },
+  {
+    "id": "ERR-007",
+    "title": "skipped reported as pass",
+    "signature": "skipped",
+    "domain": "control",
+    "test": "tools/luna/final/production.py",
+    "status": "open"
+  },
+  {
+    "id": "ERR-008",
+    "title": "reference-only counted as gameplay",
+    "signature": "UNRESOLVED",
+    "domain": "combat",
+    "test": "tools/luna/final/production.py",
+    "status": "open"
+  },
+  {
+    "id": "ERR-009",
+    "title": "mockup mismatch",
+    "signature": "visual acceptance",
+    "domain": "hero",
+    "test": "qa/nl_hero_production_browser.py",
+    "status": "open"
+  },
+  {
+    "id": "ERR-010",
+    "title": "premature closure",
+    "signature": "VERIFY_LIVE",
+    "domain": "integration",
+    "test": "tools/luna/final/production.py",
+    "status": "open"
+  }
+]

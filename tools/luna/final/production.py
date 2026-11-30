@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Bounded production controller. Local tools only; no implicit push or full CI."""
+import argparse, hashlib, json, os, re, subprocess, sys, time
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[3]
+os.chdir(ROOT)
+HERE=Path(__file__).resolve().parent
+ERRORS=HERE/'errors.json'
+STATE=HERE/'production-state.json'
+def emit(x): print(json.dumps(x,ensure_ascii=False,indent=2))
+def run(cmd, capture=False):
+    return subprocess.run(cmd,check=True,text=True,capture_output=capture)
+def git(*args): return run(['git',*args],True).stdout.strip()
+def load(p): return json.loads(Path(p).read_text())
+def digest(p):
+    h=hashlib.sha256()
+    with Path(p).open('rb') as f:
+        for b in iter(lambda:f.read(1024*1024),b''): h.update(b)
+    return h.hexdigest()
+def classify(paths):
+    domains=set()
+    for p in paths:
+        if p.startswith(('docs/','qa/finalization-evidence/','.agents/')) or p in ('README.md','AGENTS.md'): continue
+        if p.startswith('tools/game-production/') or p==' .github/workflows/game-production-toolchain.yml'.strip(): domains.add('toolkit');continue
+        if p.startswith('tools/luna/final/') or p.startswith('.github/workflows/'): domains.add('control');continue
+        if p=='index.html': continue
+        if re.search(r'hero|recruit|cl_p4|fixed_window|formation',p,re.I): domains.add('hero')
+        if re.search(r'combat|p2_|troop|elite|content_c|skill',p,re.I): domains.add('combat')
+        if re.search(r'item|inventory|equipment|consumable',p,re.I): domains.add('item')
+        if re.search(r'city|campaign|world|progression|save|quest',p,re.I): domains.add('integration')
+        if p.startswith('assets/'): domains.add('asset')
+        if not re.search(r'hero|recruit|cl_p4|fixed_window|formation|combat|p2_|troop|elite|content_c|skill|item|inventory|equipment|consumable|city|campaign|world|progression|save|quest',p,re.I) and not p.startswith('assets/'): domains.add('integration')
+    if 'index.html' in paths and not domains.intersection({'hero','combat','item','integration','asset'}): domains.add('integration')
+    return sorted(domains)
+def changed(base,head):
+    return git('diff','--name-only',base,head).splitlines()
+def plan(paths):
+    d=classify(paths)
+    return {'paths':paths,'domains':d,'runtime':bool(set(d)&{'hero','combat','item','integration','asset'}),'regressions':[e['id'] for e in load(ERRORS) if e['domain'] in d],'full':'explicit milestone only'}
+def build(check=False):
+    scripts=['validate_ngoalong_data.py','nl_hero_runtime_assets.py','build_ngoa_long_mode.py','build_ngoa_long_r03.py','build_ngoa_long_r04.py','build_ngoa_long_items_v1.py']
+    for s in scripts:
+        if check and s.startswith('build_'): continue
+        run([sys.executable,'tools/'+s]+(['--check'] if s=='nl_hero_runtime_assets.py' else []))
+    for s in scripts[2:]: run([sys.executable,'tools/'+s,'--check'])
+    emit({'head':git('rev-parse','HEAD'),'html_bytes':Path('index.html').stat().st_size,'sha256':digest('index.html')})
+def node_tests(patterns):
+    files=sorted({str(f) for p in patterns for f in ROOT.glob(p)})
+    if not files: raise RuntimeError('No tests matched '+str(patterns))
+    run(['node','--test',*files])
+def focused(domains, browser=False):
+    d=set(domains)
+    if 'control' in d: selftest()
+    if 'hero' in d:
+        run(['node','qa/nl_heroes207_runtime_v1.test.cjs'])
+        node_tests(['qa/modules/heroes/*.test.cjs','qa/nl_hero_catalogue.test.cjs','qa/nl_hero_development.test.cjs'])
+    if 'combat' in d: node_tests(['qa/modules/combat/*.test.cjs','qa/modules/troops/*.test.cjs','qa/nl_tactical_intel_view.test.cjs','qa/nl_native_pve_a1.test.cjs','qa/nl_wiki_gameplay_adapters.test.cjs'])
+    if 'item' in d: node_tests(['qa/nl_item*.test.cjs','qa/nl_wiki_gameplay_adapters.test.cjs'])
+    if 'integration' in d: node_tests(['qa/modules/city/*.test.cjs','qa/modules/campaign/*.test.cjs','qa/nl_city_*.test.cjs','qa/nl_campaign_*.test.cjs'])
+    if 'asset' in d: run([sys.executable,'tools/nl_hero_runtime_assets.py','--check'])
+    if browser:
+        if 'hero' in d: run([sys.executable,'qa/nl_hero_production_browser.py'])
+        if 'combat' in d: run([sys.executable,'qa/nl_content_c_browser.py'])
+        if 'item' in d: run([sys.executable,'qa/nl_item_integration.py'])
+        if 'integration' in d:
+            for p in ['qa/nl_save_transfer.py','qa/nl_city_integration.py','qa/nl_native_pve_a1_browser.py']: run([sys.executable,p])
+        if 'asset' in d: run([sys.executable,'qa/nl_hero_production_browser.py'])
+def doctor(logs):
+    result=[]
+    for p in logs:
+        s=Path(p).read_text(errors='replace')
+        hits=[e['id'] for e in load(ERRORS) if e['signature'] in s]
+        lines=[x[-350:] for x in s.splitlines() if re.search(r'not ok |ReferenceError|TimeoutError|AssertionError|##\[error\]',x)]
+        result.append({'log':p,'known_errors':hits,'error_lines':lines[-25:]})
+    return result
+def state():
+    return {**load(STATE),'head':git('rev-parse','HEAD'),'dirty':bool(git('status','--porcelain')),'html_sha256':digest('index.html'),'errors':load(ERRORS)}
+def selftest():
+    assert classify(['docs/a.md','qa/finalization-evidence/a.png'])==[]
+    assert classify(['tools/game-production/assets.py'])==['toolkit']
+    assert classify(['tools/nl_content_c_runtime.js','index.html'])==['combat']
+    assert 'hero' in classify(['qa/cl_p4.py'])
+    assert classify(['index.html'])==['integration']
+    assert classify(['tools/unknown.py'])==['integration']
+    assert len({x['id'] for x in load(ERRORS)})==len(load(ERRORS))
+    for e in load(ERRORS): assert Path(e['test']).is_file(),e
+    print('PRODUCTION_CONTROL_SELFTEST_PASS')
+def main():
+    p=argparse.ArgumentParser(); sub=p.add_subparsers(dest='cmd',required=True)
+    sub.add_parser('state');sub.add_parser('selftest')
+    for name in ['plan','run']:
+        q=sub.add_parser(name);q.add_argument('--base',default='HEAD^');q.add_argument('--head',default='HEAD')
+        if name=='run': q.add_argument('--browser',action='store_true')
+    q=sub.add_parser('build');q.add_argument('--check',action='store_true')
+    q=sub.add_parser('doctor');q.add_argument('logs',nargs='+')
+    q=sub.add_parser('audit');q.add_argument('domain',choices=['source','assets','runtime','visual','benchmark']);q.add_argument('args',nargs='*')
+    a=p.parse_args()
+    if a.cmd=='selftest': selftest()
+    elif a.cmd=='state':emit(state())
+    elif a.cmd=='build':build(a.check)
+    elif a.cmd=='doctor':emit(doctor(a.logs))
+    elif a.cmd in ['plan','run']:
+        info=plan(changed(a.base,a.head));emit(info)
+        if a.cmd=='run':
+            start=time.monotonic()
+            if info['runtime']:build()
+            focused(info['domains'],a.browser)
+            emit({'elapsed_seconds':round(time.monotonic()-start,2),'domains':info['domains'],'result':'focused checks passed; not release'})
+    elif a.cmd=='audit':
+        if a.domain=='source':run(['node','tools/luna/final/ngoalong.mjs','audit'])
+        elif a.domain=='assets':run(['node','tools/luna/final/ngoalong.mjs','assets',*a.args])
+        elif a.domain=='runtime':run([sys.executable,'qa/nl_hero_production_browser.py',*a.args])
+        elif a.domain=='visual':run([sys.executable,'tools/luna/final/ngoalong_visual.py',*a.args])
+        elif a.domain=='benchmark':run(['node','tools/luna/final/ngoalong.mjs','benchmark',*a.args])
+if __name__=='__main__':main()

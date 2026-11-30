@@ -1,0 +1,14 @@
+{
+  "product": "Mưu Định Tam Quốc",
+  "status": "NOT COMPLETE",
+  "branch": "feature/ngoalong-v1-complete",
+  "save": 5,
+  "combat": "P2",
+  "target": "Web 1280x720",
+  "art": "HOLD",
+  "current_screen": "heroes",
+  "acceptance": "PENDING_RUNTIME_AND_OWNER",
+  "known_full_regression": "CL-P4 recruit selector",
+  "benchmark": "NOT_MEASURED",
+  "notes": "Live state and SHA read by controller; no guessed completion percentage."
+}
