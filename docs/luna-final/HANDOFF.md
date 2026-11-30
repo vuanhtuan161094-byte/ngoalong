@@ -8,7 +8,7 @@ The required authority docs and `.agents/skills/ngoalong-luna-final/SKILL.md` we
 
 ## Branch and current workspace
 
-- Current pushed gameplay code SHA is `b6b632c59df28ae0ad0922a18ae1b89839fa893b`; `feature/ngoalong-v1-complete` is the only target branch. No merge/main push, force push, new art, Save schema change, or second combat engine.
+- Latest gameplay code SHA is `fd2282bf89af507a563a23b246ade5908243ad08`, based on pushed `ce98f3c`; `feature/ngoalong-v1-complete` is the only target branch. No merge/main push, force push, new art, Save schema change, or second combat engine.
 - Latest G01 batch: effect 160 Kiêu Binh 2 applies additive 10% Magic damage per stack in native P2; the three-turn skill duration takes precedence over the conflicting four-turn effect row, and the 10-stack limit is SIMULATED. Effect 86 Tê Liệt uses the source 40% chance and three-turn duration to block a target action. Native P2 checks retain the status on the target action and replay snapshot. Source effect 171 Phấn Chấn still applies only to the source-described other allies with a +5 morale tick after each affected ally's action for three turns; the unit is SIMULATED. Source effect 48 Tử Thần remains linked to its active conditional kill morale/survival Hỗn Loạn branch. Prior G01 work includes Bạch Nhẫn, Tòng Long, Thần Tốc, Ma Long Tịnh Hóa, Vỡ Trận, Di Kế and Hỏa Ngưu/Man Ngưu. G04 has receipt-ledger item bundles, source-described stone choices, Đơn Ly Dị refunds and simulated campaign-material drops.
 - The seven `NL_MOBILE_EVENT_COLLECTIONS is not defined` fixture failures were repaired by providing the real event collection/reward tables. A later Actions run exposed two extracted combat fixtures missing the real `MOBILE_SOURCE_TURN_MORALE` constant; both fixtures now receive that runtime constant without removing assertions. Wiki/hero adapter tests pass 45/45 and the combined combat/item batch passes 73/73.
 - Latest G01 batches: effect 105 Huyết Cúc keeps the source 80% chance, two-turn duration and undispellable policy; positive healing triggers one native P2 Magic hit recorded in the action/replay. Its detail `24` is interpreted as 24% of healer Magic Attack and marked SIMULATED. Effects 118/119 add source Thị Huyết's 75%/50% low-troop triggers and 30-turn Cuồng Bạo status. The unpublished 119 damage amount is simulated at +10% dealt/received. Below 50%, source relationship `nlew-rel-063` grants 30-turn Liên Chiến; its unpublished effect ID/value are tracked unresolved while runtime simulates +15% outgoing damage with no source ID. Chromium covers 80%/70%/49% targets, status dispel/refresh, actual P2 outgoing/incoming damage and replay event state.
@@ -30,6 +30,18 @@ The required authority docs and `.agents/skills/ngoalong-luna-final/SKILL.md` we
 - Evidence is in `qa/finalization-evidence/2026-11-30-b6b632c/`. It includes all 15 landscape screenshots, interaction metrics and the bound P2 clip. Previous 04b0322 evidence remains archived in its own folder.
 - Current exact-SHA Actions: [focused regression 46364789491](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46364789491) was in progress; [One Link 46364811371](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46364811371) was queued at handoff update time. Do not describe these as complete until their final status is read.
 
+## Previous pushed gameplay batch (ce98f3c)
+
+- Mobile Wiki items 1133, 1132 and 1134 use the current inventory engine. The select item consumes one stack and grants one of source materials 763/764/765; the random bag/box consumes itself and grants exactly 1/10 of one material. The type pool, uniform odds, level 110 gate and silver prices (2500/1200/12000) are SIMULATED. Existing Save-v5 stack IDs, action receipts and UI are used.
+- Canonical HTML: 84,245,247 bytes, SHA-256 `0178c8342d966a4e79592fc4c438ce2680bee3b220c304c62447ec6a6f77fd60`. The full canonical data/mode/R03/R04/item build/check sequence passed; the focused Node suite is 4/4 and the real Chromium item integration is 40/40 with no page errors or 390px horizontal overflow. Runtime images are in `qa/finalization-evidence/2026-11-30-g04-forge/`.
+- Exact-SHA workflows [46368959768](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46368959768) and [46368988011](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46368988011) completed successfully for `ce98f3c`. The prior P2 capture remains actual gameplay but binds to the preceding b6b HTML.
+
+## Latest G04 gameplay batch (fd2282b)
+
+- Direct Mobile frame items 1074/1023/1099/1024/1073/1113/1187/1222/1138/1082/1198 unlock through the existing Save-v5 cosmetic collection and duplicate-safe receipt path. Frame mapping is SIMULATED because the Wiki does not identify these source reward boxes with project collection keys.
+- Item 1092 grants its Wiki-listed 300 Tranh Long Ngọc with its frame on first opening and repeats the 300 currency reward after the frame is owned; the frame collection adapter is SIMULATED.
+- Current canonical HTML is 84,248,613 bytes, SHA-256 `a5959ab8d1da4cbe57e2d7c5d242a5af0269ce6a9ed4949d4c502dc68550e547`. Build/reproducibility chain passed; focused Node tests 6/6 and real Chromium integration 42/42. Browser run had zero page errors and no 390px horizontal overflow. Runtime screenshots and hashes are indexed in `qa/finalization-evidence/2026-11-30-g04-forge/README.md`. Exact-SHA Actions for `fd2282b` are pending its push. The prior P2 clip is not bound to this HTML.
+
 ## Earlier implementation history
 
 G01 source-skill/P2 work:
@@ -44,25 +56,25 @@ G04 extension: item 458 grants its Wiki quantities of Trân Châu ×20, Ngọc B
 
 G01 effects 85/124/127: Sợ Hãi uses the source 4.5% PvP chance and clears on damage; Hỏa Thần grants the source-listed 25 morale on a positive hit against Thiêu Đốt/Thiên Hỏa targets, with the unpublished extra damage multiplier left unresolved; Bạo Thương sets the critical-damage target to the source-published 200% for three turns. P2's 1.42 base critical multiplier is a local simulated baseline and is explicitly carried in the combat receipt.
 
-Current canonical one-file build is 84,241,497 bytes, SHA-256 `3f8f838d39650ed520e261e92f7d580257b9d1d875577184a489849c0a494730`. Latest G04 reward behavior is in prior code SHA 04b0322; current G09 UI source is b6b632c. The current 45-screen review passes and is retained under `qa/finalization-evidence/2026-11-30-b6b632c/`. The exact-SHA One Link and focused Actions runs are linked above and their completion status must be verified before any release claim.
+Earlier b6b632c canonical one-file build was 84,241,497 bytes, SHA-256 `3f8f838d39650ed520e261e92f7d580257b9d1d875577184a489849c0a494730`. The current fd2282b canonical build and G04 runtime evidence are recorded above; the 45-screen review belongs to b6b632c and is retained under `qa/finalization-evidence/2026-11-30-b6b632c/`. Verify exact-SHA workflow status before release claims.
 
 ## Focused evidence on the current build
 
-- The canonical item builder and `--check` passed after the CSS/UI change. `qa/nl_review_screenshots.py --landscape` passed 45/45 screens at 1280×720, 390×844 and 844×390, including no page errors, page overflow, clipped nav, or clipped resource labels.
+- Historical ce98f3c evidence: the canonical data, mode, R03, R04 and item build/check sequence passed; `qa/nl_item_integration.py` passed 40/40 on HTML SHA `0178c834`. The current fd2282b G04 batch is documented above with 42/42 Chromium checks and HTML SHA `a5959ab8`. The previous b6b G09 UI build passed the 45-screen review at 1280×720, 390×844 and 844×390.
 - The current runtime test scrolls the equipment slot column and owned inventory to their last entries at landscape; portrait reaches the last equipment item. The Save-v5 formation assignment/reload flow passed at 390×844.
-- P2 video `f0d7c5390e79aceb671d925f39a26fb19d2a5e2b6e58ccdee026da0f02190aa7` binds to the current HTML; it is a 52-frame controlled-visual-clock capture of actual engine events, not live-speed recording.
-- Exact-SHA Actions for code b6b632c were in progress/queued at last check. The earlier 04b0322 quick and One Link workflows passed, but the full historical `game` job was skipped. This UI fix does not close G01–G09.
+- P2 video `f0d7c5390e79aceb671d925f39a26fb19d2a5e2b6e58ccdee026da0f02190aa7` binds to the earlier b6b HTML; it is a 52-frame controlled-visual-clock capture of actual engine events, not live-speed recording.
+- Exact-SHA regression and One Link Actions for ce98f3c completed successfully (runs 46368959768 and 46368988011). Exact-SHA Actions for fd2282b are pending push at this checkpoint. The earlier 04b0322 full historical `game` job was skipped. Product completion remains open.
 
 ## Open product gaps
 
 - Product is **NOT COMPLETE**. Continue G01–G09 and verify live state changes, Save/load, battle and replay.
 - Current NPC skill audit: 25,195 units; 8,258 morale variables simulated, zero unresolved morale variables; 103 source-status IDs, 39 legacy IDs; 671 unresolved secondary-effect records.
-- G04 still has 585 fallback rows (365 typed, 220 untyped), 22 source currency IDs unpublished for equipment costs (purchase stays available through a simulated Bạc fallback), 37 non-forward/same-slot gear relations, four generic material drops with simulated item identity/selection/quantity, and unresolved development-material use routes.
+- G04 still has 585 fallback rows (378 typed, 207 untyped), 22 source currency IDs unpublished for equipment costs (purchase stays available through a simulated Bạc fallback), 37 non-forward/same-slot gear relations, four generic material drops with simulated item identity/selection/quantity, and unresolved development-material use routes.
 - Six exact-ID hero portrait/full-body assets are missing: Mã Hưu, Vương Nguyên Cơ, Phục Thọ, Tào Tiết, Trương Tinh Thái, Bộ Luyện Sư. Preserve ART HOLD.
 - Source parity, economy balance and owner/device acceptance remain open. Static source-reference audit reports `gameplayReady: 0`.
 
 ## Immediate continuation
 
-1. Continue from gameplay code SHA `b6b632c` on this feature branch; the current focused UI gate passed; exact-SHA Actions are linked above, and full historical regression remains pending for a larger gameplay milestone.
+1. Continue from gameplay code SHA `fd2282b` on this feature branch; the current G04 item routes, focused tests and build evidence are above. Verify Actions against the pushed SHA and continue open G01–G09 gameplay; source parity and device acceptance remain open.
 2. Continue the highest-value unresolved G01–G09 runtime work from `docs/NGOA_LONG_G01_G09_COMPLETION_CHECKLIST.md`; preserve source behavior and label unknown formulas SIMULATED.
 3. Use focused gates for changed systems, retain assertions, and update the checkpoint after concrete implementation and evidence.

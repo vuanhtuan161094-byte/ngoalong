@@ -1,12 +1,21 @@
 # Exact-SHA build/QA and actual current blockers
 ## Fresh verification — 2026-11-30
 
-- Pushed gameplay commit `b6b632c59df28ae0ad0922a18ae1b89839fa893b` to `feature/ngoalong-v1-complete`; no merge or force push.
-- Canonical offline `index.html`: 84,241,497 bytes; SHA-256 `3f8f838d39650ed520e261e92f7d580257b9d1d875577184a489849c0a494730`. The canonical item builder and reproducibility check passed after the UI source change.
-- Focused Chromium UI review passed 45/45 screens at 1280×720, 390×844 and 844×390. It found no JS errors, document overflow, clipped navigation or clipped resource labels. Equipment slots and owned inventory each scroll to their last entry; portrait formation assignment/save/reload passed.
-- Current P2 MP4 is 286,902 bytes, 52 frames from four actual engine events, zero browser errors; SHA-256 `f0d7c5390e79aceb671d925f39a26fb19d2a5e2b6e58ccdee026da0f02190aa7`. Capture uses a controlled visual clock, not live-speed recording. Current evidence: `qa/finalization-evidence/2026-11-30-b6b632c/`.
-- Exact-SHA focused workflow [46364789491](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46364789491) was in progress and One Link UI review [46364811371](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46364811371) was queued at this update. Earlier SHA 04b0322 passed quick Actions and One Link review but skipped the historical full `game` job. Do not claim current CI completion until exact-SHA statuses are final.
-- Product remains **NOT COMPLETE**. G01–G09 source parity, economic balance, six exact-ID art gaps, real-device acceptance and full historical game regression remain open. Direct `file://` browser acceptance is blocked by the managed browser policy; local runtime used the repository's localhost QA harness.
+
+- Gameplay code batch `fd2282bf89af507a563a23b246ade5908243ad08` is pushed to `feature/ngoalong-v1-complete`; predecessor `ce98f3c` exact-SHA regression and One Link workflows passed. No merge or force push.
+- Canonical offline `index.html`: 84,248,613 bytes; SHA-256 `a5959ab8d1da4cbe57e2d7c5d242a5af0269ce6a9ed4949d4c502dc68550e547`.
+- Canonical data validator, hero asset check, mode/R03/R04/item builders and reproducibility checks passed. Focused forging and cosmetic-frame Node suites passed 6/6; `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium python qa/nl_item_integration.py` passed 42/42. Current-HTML browser coverage includes item purchases/openings, Save-v5 material/cosmetic updates, duplicate-safe frame unlocks and repeatable ID 1092 rewards, zero page errors and no 390px document overflow.
+- Items 1133/1132/1134 use material IDs 763/764/765 and Wiki quantities 1/10; pool, odds, access gate and prices are SIMULATED. Eleven frame items use the existing cosmetic collection via a SIMULATED mapping. ID 1092's repeat 300 Tranh Long Ngọc reward is Wiki-listed; collection mapping is SIMULATED. Screenshots and hashes are indexed in `qa/finalization-evidence/2026-11-30-g04-forge/README.md`.
+- Exact-SHA Actions for predecessor `ce98f3c` passed: regression [46368959768](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46368959768), One Link [46368988011](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46368988011). Actions for `fd2282b` await push. The existing 52-frame P2 clip binds to the earlier b6b HTML and not this build.
+- Product remains **NOT COMPLETE**. G01–G09 parity, economy balance, six exact-ID art gaps, real-device acceptance and full historical game regression remain open. Direct `file://` browser acceptance is blocked by the managed browser policy; local runtime used the repository's localhost QA harness.
+
+## Previous exact-SHA item evidence — ce98f3c
+
+Code `ce98f3c` passed exact-SHA regression and One Link Actions. Its HTML was 84,245,247 bytes (SHA-256 `0178c8342d966a4e79592fc4c438ce2680bee3b220c304c62447ec6a6f77fd60`); focused forge Node tests passed 4/4 and browser integration passed 40/40. This evidence predates code `fd2282b`.
+
+## Previous exact-SHA UI evidence — b6b632c
+
+The 45-screen Chromium review at 1280×720, 390×844 and 844×390 passed without JS errors, document overflow, clipped navigation or clipped resource labels. Equipment slots and owned inventory each scroll to their last entry; portrait formation assignment/save/reload passed. The prior 52-frame P2 capture is bound to b6b632c's HTML SHA `3f8f838d39650ed520e261e92f7d580257b9d1d875577184a489849c0a494730`. Its screenshots and P2 clip are archived under `qa/finalization-evidence/2026-11-30-b6b632c/`.
 
 ## Previous exact-SHA result — 04b0322
 
