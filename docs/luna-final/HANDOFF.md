@@ -8,9 +8,9 @@ The required authority docs and `.agents/skills/ngoalong-luna-final/SKILL.md` we
 
 ## Branch and current workspace
 
-- Current pushed HEAD and remote branch match at `b11206b394789c6b224fc3b2811beed7ba3950c4`. No merge/main push, force push, new art, Save schema change, or second combat engine.
-- Latest G01 batch: effect 171 Phấn Chấn applies only to the source-described other allies; native P2 restores +5 morale after each recipient's action for 3 turns. The source magnitude is captured; point units are explicitly SIMULATED. Source effect 48 Tử Thần is linked to the already-active conditional kill morale/survival Hỗn Loạn branch. The live P2 smoke covers the recipient tick and replay state. Prior G01 work includes Bạch Nhẫn, Tòng Long, Thần Tốc, Ma Long Tịnh Hóa, Vỡ Trận, Di Kế and Hỏa Ngưu/Man Ngưu. G04 has receipt-ledger item bundles, source-described stone choices, Đơn Ly Dị refunds and simulated campaign-material drops.
-- The seven `NL_MOBILE_EVENT_COLLECTIONS is not defined` fixture failures were repaired in prior pushed work by providing the real event collection/reward data. Assertions remain enabled. Prior Wiki adapter run passed 30/30; latest smoke passed without page errors.
+- Current pushed HEAD and remote branch match at `87a96336332bece038e058bb578ce8d2332d4d61`. No merge/main push, force push, new art, Save schema change, or second combat engine.
+- Latest G01 batch: effect 160 Kiêu Binh 2 applies additive 10% Magic damage per stack in native P2; the three-turn skill duration takes precedence over the conflicting four-turn effect row, and the 10-stack limit is SIMULATED. Effect 86 Tê Liệt uses the source 40% chance and three-turn duration to block a target action. Native P2 checks retain the status on the target action and replay snapshot. Source effect 171 Phấn Chấn still applies only to the source-described other allies with a +5 morale tick after each affected ally's action for three turns; the unit is SIMULATED. Source effect 48 Tử Thần remains linked to its active conditional kill morale/survival Hỗn Loạn branch. Prior G01 work includes Bạch Nhẫn, Tòng Long, Thần Tốc, Ma Long Tịnh Hóa, Vỡ Trận, Di Kế and Hỏa Ngưu/Man Ngưu. G04 has receipt-ledger item bundles, source-described stone choices, Đơn Ly Dị refunds and simulated campaign-material drops.
+- The seven `NL_MOBILE_EVENT_COLLECTIONS is not defined` fixture failures were repaired in prior pushed work by providing the real event collection/reward data. Assertions remain enabled. Prior Wiki adapter run passed 30/30; latest Content C smoke passed 273/273 without page errors.
 
 ## Earlier implementation history
 
@@ -26,29 +26,29 @@ G04 extension: item 458 grants its Wiki quantities of Trân Châu ×20, Ngọc B
 
 G01 effects 85/124/127: Sợ Hãi uses the source 4.5% PvP chance and clears on damage; Hỏa Thần grants the source-listed 25 morale on a positive hit against Thiêu Đốt/Thiên Hỏa targets, with the unpublished extra damage multiplier left unresolved; Bạo Thương sets the critical-damage target to the source-published 200% for three turns. P2's 1.42 base critical multiplier is a local simulated baseline and is explicitly carried in the combat receipt.
 
-Current canonical one-file build is 84,215,496 bytes, SHA-256 `5b9f63382941cf56d29822a844ff4edb53b22bbcc2a105fe9a4e15197639750f`. Existing `qa/finalization-evidence/screenshots/results.json`, 30 screen captures, P2 MP4 and receipt bind to older HTML `9fdb918bc47b95bd4a62840ac5d84b35b8c2a455c21551f6235b12a6373f3f31`; they are not evidence for the current build and need refresh before final acceptance. Previous video SHA-256: `1a0cee1b096ccb84d2d34af2b7a5be6787bd87d57f828567982354a1b75ba0ed`.
+Current canonical one-file build is 84,219,039 bytes, SHA-256 `26af0da03e22c2f2e7e667c1fe1b21ef06e9557b8b5fb5640565b4c532027a49`. Existing `qa/finalization-evidence/screenshots/results.json`, 30 screen captures, P2 MP4 and receipt bind to older HTML `9fdb918bc47b95bd4a62840ac5d84b35b8c2a455c21551f6235b12a6373f3f31`; they are not evidence for the current build and need refresh before final acceptance. Previous video SHA-256: `1a0cee1b096ccb84d2d34af2b7a5be6787bd87d57f828567982354a1b75ba0ed`.
 
 ## Focused evidence on this build
 
 - Data validation and hero manifest check passed.
 - All canonical build `--check` gates passed.
-- Current Content C Chromium smoke: 269/269, zero page errors. It includes the real native P2 Phấn Chấn application, other-ally targeting, +5 morale tick and event snapshot; Tử Thần kill/nonkill branches remain active. Canonical validator, hero-asset check and four build reproducibility checks passed on this SHA. This batch did not rerun the unrelated item UI, CL-P3 economy, or R04 pilots.
+- Current Content C Chromium smoke: 273/273, zero page errors. It includes source effects 160 and 86, their native P2 damage/control behavior and replay state; Phấn Chấn and Tử Thần coverage remain active. Canonical validator, hero-asset check and four build reproducibility checks passed on this SHA. This batch did not rerun the unrelated item UI, CL-P3 economy, or R04 pilots.
 - Earlier-candidate evidence: Mobile item UI Chromium 34/34; Mobile inventory source Node tests 9/9; Classic A2 recruit/Save-v5 gate passed; R04 runtime pilot 20/20 desktop/mobile. These were not rerun on the current HTML.
 - FINAL Kit selftests passed on earlier runs. Its static reference audit reports `gameplayReady: 0`; it is not a runtime-completion claim.
 - Prior-candidate 30/30 runtime screen captures passed at 1280×720 and 390×844; prior P2 video contains 52 frames from four actual P2 events, including Quan Vũ's skill hit. Both receipts bind to HTML SHA `9fdb918b`, not the current candidate.
 
-Exact-SHA Actions for pushed `b11206b` are queued: [full regression](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46343367370), [WLY2 build](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46343367368), and [One Link UI review](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46343384318). Parent `c1b6df7` full regression remains in progress; do not wait for it before continuing.
+Exact-SHA Actions for pushed `87a9633` are queued: [full regression](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46347794381), [WLY2 build](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46347794285), and [One Link UI review](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46347814618). Do not wait for them before continuing.
 
 ## Open product gaps
 
 - Product is **NOT COMPLETE**. Continue G01–G09 and verify live state changes, Save/load, battle and replay.
-- Current NPC skill audit: 25,195 units; 8,258 morale variables simulated, zero unresolved morale variables; 99 source-status IDs, 39 legacy IDs; 304 unresolved secondary-effect records.
+- Current NPC skill audit: 25,195 units; 8,258 morale variables simulated, zero unresolved morale variables; 101 source-status IDs, 39 legacy IDs; 297 unresolved secondary-effect records.
 - G04 still has 585 fallback rows (363 typed, 222 untyped), 22 source currency IDs unpublished for equipment costs (purchase stays available through a simulated Bạc fallback), 37 non-forward/same-slot gear relations, four generic material drops with simulated item identity/selection/quantity, and unresolved development-material use routes.
 - Six exact-ID hero portrait/full-body assets are missing: Mã Hưu, Vương Nguyên Cơ, Phục Thọ, Tào Tiết, Trương Tinh Thái, Bộ Luyện Sư. Preserve ART HOLD.
 - Source parity, economy balance and owner/device acceptance remain open. Static source-reference audit reports `gameplayReady: 0`.
 
 ## Immediate continuation
 
-1. Continue from pushed SHA `b11206b` on this feature branch; its exact-SHA Actions are already queued.
+1. Continue from pushed SHA `87a9633` on this feature branch; its exact-SHA Actions are already queued.
 2. Continue the highest-value unresolved G01–G09 runtime work from `docs/NGOA_LONG_G01_G09_COMPLETION_CHECKLIST.md`; preserve source behavior and label unknown formulas SIMULATED.
 3. Use focused gates for changed systems, retain assertions, and update the checkpoint after concrete implementation and evidence.
