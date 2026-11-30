@@ -98,7 +98,13 @@ def main():
 
         make_roster_fixture(page, base, all_ids)
         page.evaluate("window.__P2_QA__.selectTab('heroes')")
-        check("full roster shows 49 functional hero cards and 30 illustrated portraits", page.locator(".hero-card").count() == 49 and page.locator(".hero-card .p4-face,.hero-card .cl-p4-face").count() == 30)
+        cards = page.locator(".nlh-portrait-card[data-nlh-hero]")
+        displayed = cards.evaluate_all("(cards)=>cards.map(c=>c.dataset.nlhHero)")
+        check("full roster shows 49 functional hero cards", len(displayed) == 49 and set(displayed) == set(all_ids))
+        # Preserve the original 30-portrait minimum on the actual production roster,
+        # not the retired .hero-card markup; exact-ID art is required.
+        portrait_count = cards.evaluate_all("(cards)=>cards.filter(c=>{const im=c.querySelector('img');return im && im.getAttribute('src')===window.__NL_HERO_PORTRAIT__(c.dataset.nlhHero)}).length")
+        check("production roster shows at least 30 exact-ID illustrated portraits", portrait_count >= 30)
         page.screenshot(path=str(OUT / "cl-p4-roster-desktop.png"), full_page=True)
 
         page.evaluate("window.__P2_QA__.selectTab('world')")

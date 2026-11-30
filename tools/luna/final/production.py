@@ -29,6 +29,7 @@ def classify(paths):
         if re.search(r'item|inventory|equipment|consumable',p,re.I): domains.add('item')
         if re.search(r'city|campaign|world|progression|save|quest',p,re.I): domains.add('integration')
         if p.startswith('assets/'): domains.add('asset')
+        if 'nl_content_c_runtime' in p or 'build_ngoa_long' in p or 'nl_item_integration' in p: domains.add('integration')
         if not re.search(r'hero|recruit|cl_p4|fixed_window|formation|combat|p2_|troop|elite|content_c|skill|item|inventory|equipment|consumable|city|campaign|world|progression|save|quest',p,re.I) and not p.startswith('assets/'): domains.add('integration')
     if 'index.html' in paths and not domains.intersection({'hero','combat','item','integration','asset'}): domains.add('integration')
     return sorted(domains)
@@ -59,7 +60,9 @@ def focused(domains, browser=False):
     if 'integration' in d: node_tests(['qa/modules/city/*.test.cjs','qa/modules/campaign/*.test.cjs','qa/nl_city_*.test.cjs','qa/nl_campaign_*.test.cjs'])
     if 'asset' in d: run([sys.executable,'tools/nl_hero_runtime_assets.py','--check'])
     if browser:
-        if 'hero' in d: run([sys.executable,'qa/nl_hero_production_browser.py'])
+        if 'hero' in d:
+            run([sys.executable,'qa/nl_hero_production_browser.py'])
+            run([sys.executable,'qa/cl_p4.py'])
         if 'combat' in d: run([sys.executable,'qa/nl_content_c_browser.py'])
         if 'item' in d: run([sys.executable,'qa/nl_item_integration.py'])
         if 'integration' in d:
@@ -78,7 +81,7 @@ def state():
 def selftest():
     assert classify(['docs/a.md','qa/finalization-evidence/a.png'])==[]
     assert classify(['tools/game-production/assets.py'])==['toolkit']
-    assert classify(['tools/nl_content_c_runtime.js','index.html'])==['combat']
+    assert classify(['tools/nl_content_c_runtime.js','index.html'])==['combat','integration']
     assert 'hero' in classify(['qa/cl_p4.py'])
     assert classify(['index.html'])==['integration']
     assert classify(['tools/unknown.py'])==['integration']

@@ -20,7 +20,7 @@ def open_recruit(page,hero_id):
     target.click(timeout=10000)
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
-    report={'viewport':[1280,720],'html_sha256':hashlib.sha256((ROOT/'index.html').read_bytes()).hexdigest(),'screens':[],'page_errors':[]}
+    report={'viewport':[1280,720],'html_sha256':hashlib.sha256((ROOT/'index.html').read_bytes()).hexdigest(),'screens':[],'page_errors':[],'acceptance':'PENDING_OWNER_VISUAL_REVIEW'}
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'],executable_path=os.environ.get('PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH') or shutil.which('chromium'))
         page=browser.new_page(viewport={'width':1280,'height':720})
@@ -28,6 +28,8 @@ def main():
         page.on('pageerror',lambda e:report['page_errors'].append(str(e)))
         page.goto((ROOT/'index.html').as_uri(),wait_until='domcontentloaded',timeout=180000)
         page.locator('.nav[data-tab="heroes"]').click()
+        report['runtime'] = page.evaluate("""()=>{const q=window.__P2_QA__, c=window.__NL_CONTENT_C_QA__, g=q.getGame();return {saveVersion:g.version,roster:g.roster,sourceCounts:c.counts,troopCoverage:c.mobileTroopRuntimeCoverage(),skillAudit:c.skillAudit(),auditWarning:'Existing unresolved counter is a lower-bound; partial labels may be excluded'}}""")
+        assert report['runtime']['saveVersion']==5
         for tab in TABS:
             button=page.locator('.nlh-system-button[data-nlh-target="'+tab+'"]')
             button.click()
@@ -35,11 +37,13 @@ def main():
             body.wait_for(state='visible',timeout=10000)
             metrics=body.evaluate("""el=>({documentOverflow:document.documentElement.scrollWidth>innerWidth+2||document.documentElement.scrollHeight>innerHeight+2,bodyHeight:el.clientHeight,bodyScrollHeight:el.scrollHeight,images:[...document.querySelectorAll('.nlh-root img')].map(i=>({loaded:i.complete&&i.naturalWidth>0,visible:!!i.getClientRects().length}))})""")
             page.screenshot(path=str(OUT/(tab+'.png')))
+            metrics['visibleBrokenImages']=sum(1 for im in metrics['images'] if im['visible'] and not im['loaded'])
             report['screens'].append({'tab':tab,**metrics})
         browser.close()
     (OUT/'report.json').write_text(json.dumps(report,indent=2))
     assert not report['page_errors'],report['page_errors']
     assert len(report['screens'])==12
     assert not any(x['documentOverflow'] for x in report['screens']), 'Document overflow'
+    assert not any(x['visibleBrokenImages'] for x in report['screens']), 'Visible broken image'
     print('12 actual hero screens captured; visual acceptance remains separate')
 if __name__=='__main__':main()
