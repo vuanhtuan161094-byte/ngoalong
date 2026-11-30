@@ -440,6 +440,7 @@ def main():
             noBuffProbe=c.skillProbe('Bách Lý Truy Hồn'),noBuffDescriptor=noBuffProbe&&c.describeSkill(noBuffProbe.skill,'infantry',false,noBuffProbe.effects),
             defenseProbe=c.skillProbe('Chấn Kích'),defenseDescriptor=defenseProbe&&c.describeSkill(defenseProbe.skill,'strategist',false,defenseProbe.effects),
             deathProbe=c.skillProbe('Tử Thần'),deathDescriptor=deathProbe&&c.describeSkill(deathProbe.skill,'strategist',false,deathProbe.effects),
+            moraleTickProbe=c.skillProbe('Ân Huệ Chi Vũ'),moraleTickDescriptor=moraleTickProbe&&c.describeSkill(moraleTickProbe.skill,moraleTickProbe.role||'support',false,moraleTickProbe.effects),
             physicalBuffProbe=c.skillProbe('Lợi Nhẫn'),physicalBuffDescriptor=physicalBuffProbe&&c.describeSkill(physicalBuffProbe.skill,'support',false,physicalBuffProbe.effects),
             magicBuffProbe=c.skillProbe('Phấn Đẩu'),magicBuffDescriptor=magicBuffProbe&&c.describeSkill(magicBuffProbe.skill,'strategist',false,magicBuffProbe.effects),
             tacticBuffProbe=c.skillProbe('Chuyên Chú'),tacticBuffDescriptor=tacticBuffProbe&&c.describeSkill(tacticBuffProbe.skill,'support',false,tacticBuffProbe.effects),
@@ -566,7 +567,11 @@ def main():
             appOf(shieldDescriptor,'37')?.chance===.85&&appOf(shieldDescriptor,'37')?.values.damageBlockCharges===1;
           checks.mobileSourceConditionalControlDescriptor=deathDescriptor?.sourceConditionalMorale?.onKill===500&&deathDescriptor?.sourceConditionalMorale?.onSurvival===0&&
             deathDescriptor?.sourceConditionalMorale?.onAction===50&&deathDescriptor?.sourceConditionalMorale?.onSurvivalStatus?.sourceId==='2'&&
-            deathDescriptor?.sourceConditionalMorale?.onSurvivalStatus?.turns===1;
+            deathDescriptor?.sourceConditionalMorale?.onSurvivalStatus?.turns===1&&deathDescriptor?.sourceConditionalMorale?.sourceEffectId==='48'&&
+            !String(deathDescriptor?.skillFieldProvenance?.secondaryEffects||'').startsWith('UNRESOLVED');
+          checks.mobileSourceMoraleTickDescriptor=appOf(moraleTickDescriptor,'171')?.scope==='other-allies'&&
+            appOf(moraleTickDescriptor,'171')?.turns===3&&appOf(moraleTickDescriptor,'171')?.values.moralePerTurn===5&&
+            appOf(moraleTickDescriptor,'171')?.formulaClassification==='SOURCE_MORALE_MAGNITUDE_WITH_SIMULATED_POINT_UNIT_PER_OWNER_TURN';
           checks.mobileSourceAttackVectorDescriptors=appOf(physicalBuffDescriptor,'9')?.scope==='allies'&&appOf(physicalBuffDescriptor,'9')?.turns===2&&appOf(physicalBuffDescriptor,'9')?.values.physicalDamageMultiplier===1.25&&
             appOf(magicBuffDescriptor,'10')?.scope==='self'&&appOf(magicBuffDescriptor,'10')?.values.magicDamageMultiplier===1.25&&
             appOf(tacticBuffDescriptor,'11')?.scope==='allies'&&appOf(tacticBuffDescriptor,'11')?.values.tacticDamageMultiplier===1.25&&
@@ -1639,6 +1644,19 @@ def main():
             checks.mobileSourceConditionalKillInNativeCombat=killEvent?.skill==='Tử Thần'&&victim?.hp===0&&
               !victim.effects.some(effect=>effect.kind==='mobile-source-control')&&ka.morale===130;
           }else checks.mobileSourceConditionalKillInNativeCombat=false;
+          q.closeBattle('city');
+          const moraleBattle=launchStatusProbe(moraleTickProbe,true),moraleCaster=moraleBattle?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Ân Huệ Chi Vũ');
+          if(moraleBattle&&moraleCaster){moraleCaster.morale=100;q.perform(moraleCaster);
+            const sourceEvent=moraleBattle.events.at(-1),recipient=moraleBattle.e.find(unit=>unit!==moraleCaster&&unit.hp>0&&
+              unit.effects.some(effect=>effect.mobileSource?.sourceEffectId==='171'));
+            if(recipient){recipient.morale=50;q.perform(recipient);const tickEvent=moraleBattle.events.at(-1),status=recipient.effects.find(effect=>effect.mobileSource?.sourceEffectId==='171');
+              checks.mobileSourceMoraleTickNative=sourceEvent?.skill==='Ân Huệ Chi Vũ'&&status?.mobileSourceValues?.moralePerTurn===5&&
+                tickEvent?.actor===recipient.name&&tickEvent.description.includes('Phấn Chấn +5 sĩ khí')&&recipient.morale>=55&&
+                tickEvent.state?.e?.find(unit=>unit.slot===recipient.slot)?.morale===recipient.morale;
+              checks.mobileSourceMoraleTickDiagnostics={skill:sourceEvent?.skill,recipient:recipient.name,morale:recipient.morale,
+                sourceDetail:status?.mobileSource?.sourceDetail,classification:status?.mobileSource?.formulaClassification,tickDescription:tickEvent?.description};
+            }else{checks.mobileSourceMoraleTickNative=false;checks.mobileSourceMoraleTickDiagnostics={skill:sourceEvent?.skill,enemyUnits:moraleBattle.e.map(unit=>({name:unit.name,effects:unit.effects}))};}
+          }else{checks.mobileSourceMoraleTickNative=false;checks.mobileSourceMoraleTickDiagnostics={probe:moraleTickProbe,launched:!!moraleBattle};}
           q.closeBattle('city');
           const vb=launchStatusProbe(physicalBuffProbe),va=vb?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Lợi Nhẫn');
           if(vb&&va){va.morale=100;q.perform(va);const vectorEvent=vb.events.at(-1),vectorStatuses=vb.e.flatMap(unit=>unit.effects.filter(effect=>effect.mobileSource?.sourceEffectId==='9'));

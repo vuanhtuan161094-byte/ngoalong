@@ -441,6 +441,7 @@ const MOBILE_CONTROL_STATUS='mobile-source-control',MOBILE_SLEEP_STATUS='mobile-
  MOBILE_SOURCE_POISON_TRANSMISSION='mobile-source-poison-transmission',
  MOBILE_SOURCE_OCTAGRAM='mobile-source-octagram-redirect',
  MOBILE_SOURCE_REVIVAL='mobile-source-revival',
+MOBILE_SOURCE_TURN_MORALE='mobile-source-turn-morale',
  MOBILE_SOURCE_NGHIA_TUYET='mobile-source-nghia-tuyet',
  MOBILE_SOURCE_MAX_TROOPS_REDUCTION='mobile-source-max-troops-reduction',
  MOBILE_SOURCE_TAN_VO='mobile-source-tan-vo',
@@ -526,6 +527,8 @@ for(const [kind,spec] of Object.entries({
   provenance:{classification:'SOURCE_EXACT_ONE_HIT_REDIRECT_WITH_SOURCE_MAGNITUDE_AND_DISPEL_UNRESOLVED',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'123',behavior:'blocks one incoming hit and redirects its damage to a random enemy'}},
  [MOBILE_SOURCE_REVIVAL]:{duration:2,polarity:'beneficial',dispelPolicy:'unknown',stackingPolicy:'add-stack',stackLimit:99,expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_STACK_CONSUMED_ON_DAMAGE_WITH_SIMULATED_FLAT_HEAL',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'152',behavior:'consumes one stack after damage and restores troop; healing amount interpretation and stack cap are simulated'}},
+ [MOBILE_SOURCE_TURN_MORALE]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
+  provenance:{classification:'SOURCE_MORALE_PER_TURN_WITH_SIMULATED_POINT_UNIT',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'171'}},
  [MOBILE_SOURCE_NGHIA_TUYET]:{name:'Nghĩa Tuyệt',duration:31,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_DAMAGE_TRIGGER_WITH_SIMULATED_MORALE_COUNTER_AND_ATTACK_SCALING',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'99',behavior:'on each direct received hit, restores morale, performs one non-recursive physical counter, and gains a capped physical attack layer; source magnitudes and safety cap are simulated'}},
  [MOBILE_SOURCE_MAX_TROOPS_REDUCTION]:{name:'Ma Ám',duration:3,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'add-stack',stackLimit:30,expirePhase:'round-end',removeAfterOwnAction:false,
@@ -1369,6 +1372,7 @@ function wikiExtraSourceApplications(skill,effects,existing){
   '62':{values:n=>({wikiNormalPhysical:n,moraleGainMultiplier:0})},
   '66':{values:n=>({wikiLastLife:n})},
   '69':{values:()=>({wikiKillMorale:25})},
+  '171':{kind:MOBILE_SOURCE_TURN_MORALE,values:()=>({})},
   '71':{stack:true,values:n=>({'wiki-def':n,'wiki-tdef':n,'wiki-mdef':n})},
   '72':{values:n=>({wikiHitCapRatio:n})},
   '75':{stack:true,values:()=>({wikiTrampleStack:1})},
@@ -1423,19 +1427,27 @@ function wikiExtraSourceApplications(skill,effects,existing){
       dispelPolicy:MOBILE_BUFFS.records?.['2']?.und?'unremovable':'removable',
       formulaClassification:'SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL'}:null;
   const turns=clamp(Number((detail.match(/(\d+)\s*luot/)||context.match(/duy tri\s*(\d+)\s*luot/))?.[1])||2,1,31);
-  const polarity=source.type==='debuff'?'harmful':'beneficial',scope=/toan phe ta/.test(context)?'allies':/toan phe dich/.test(context)?'enemies':/ban than|tu than/.test(context)?'self':polarity==='harmful'?'targets':'self';
+  const polarity=source.type==='debuff'?'harmful':'beneficial',scope=/toan phe ta/.test(context)?'allies':/toan phe dich/.test(context)?'enemies':/dong doi khac/.test(context)?'other-allies':/ban than|tu than/.test(context)?'self':polarity==='harmful'?'targets':'self';
   const kind=rule.kind||'mobile-wiki-source-'+id;
   if(!NL_GAME_DATA.statusEffects.effects[kind])NL_GAME_DATA.statusEffects.effects[kind]={duration:1,polarity,dispelPolicy:sourceUndispellable?'undispellable':'removable',stackingPolicy:'replace-duration',expirePhase:rule.control?'owner-action':'round-end',removeAfterOwnAction:!!rule.control,...(rule.control?{skipActionChance:1}:{})};
+  let values=typeof rule.values==='function'?rule.values(n):rule.values,sourceMagnitude=id==='93'?(pct?Number(pct[1].replace(',','.')):rawControlledMultiplier?Number(rawControlledMultiplier[1].replace(',','.')):null):null,
+    valueEvidence=id==='93'?controlledValueEvidence:null,formulaClassification=id==='93'?controlledFormula:id==='85'?'SOURCE_EXACT_RANDOM_ALLY_CONTROL_WITH_CLEAR_ON_DAMAGE':stackTrigger?'SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL_WITH_SIMULATED_RESET':'SIMULATED_SOURCE_SEMANTICS_SCOPE_AND_MISSING_MAGNITUDE',
+    unresolvedMechanics=id==='93'?controlledUnresolved:id==='85'?[...(!fearChance?['SOURCE_FEAR_APPLICATION_CHANCE_NOT_PUBLISHED']:[]),...(!fearPvpChance?['SOURCE_FEAR_PVP_CHANCE_NOT_PUBLISHED']:[])]:[];
+  if(id==='171'){
+    const rawMorale=detail.match(/^(\d+(?:[.,]\d+)?)/),parsed=rawMorale?Number(rawMorale[1].replace(',','.')):null,
+      moralePerTurn=Number.isFinite(parsed)&&parsed>0?Math.floor(parsed):5;
+    values={moralePerTurn};sourceMagnitude=parsed;formulaClassification=rawMorale?'SOURCE_MORALE_MAGNITUDE_WITH_SIMULATED_POINT_UNIT_PER_OWNER_TURN':'SIMULATED_DEFAULT_5_MORALE_POINTS_PER_OWNER_TURN';
+    valueEvidence=rawMorale?{classification:'SOURCE_EXACT_MAGNITUDE_WITH_SIMULATED_UNIT',sourceEffectId:'171',sourceDetail:ef.detail,sourceValue:parsed,unit:'unpublished',simulatedInterpretation:'morale points restored once after each affected unit action'}:
+      {classification:'SIMULATED_DEFAULT_FROM_SOURCE_DESCRIPTION',sourceEffectId:'171',defaultMoralePerOwnerTurn:moralePerTurn};
+    unresolvedMechanics=['SOURCE_MORALE_DETAIL_UNIT_UNPUBLISHED'];
+  }
   rows.push({sourceId:id,sourceName:source.name,sourceDescription:source.ing,detail:ef.detail||'',kind,mechanic:rule.instant||'wiki-shared',scope:rule.instant==='instant-dispel-limited'?'targets':id==='96'?'self':scope,turns,
     chance:id==='85'?fearApplicationChance:1,chanceClassification:id==='85'?(fearChance?'SOURCE_EXACT_EFFECT_CHANCE':'SIMULATED_DEFAULT_100_PERCENT_APPLICATION_CHANCE'):null,
     pvpChance:id==='85'?fearPvpApplicationChance:null,pvpChanceClassification:id==='85'?(fearPvpChance?'SOURCE_EXACT_PVP_CHANCE_OVERRIDE':'SIMULATED_INHERIT_PVE_APPLICATION_CHANCE'):null,
-    clearOnDamage:!!rule.clearOnDamage,stack:!!rule.stack,values:typeof rule.values==='function'?rule.values(n):rule.values,dispelPolicy:sourceUndispellable?'undispellable':'removable',
+    clearOnDamage:!!rule.clearOnDamage,stack:!!rule.stack,values,dispelPolicy:sourceUndispellable?'undispellable':'removable',
     stackThreshold:stackTrigger?Number(stackedConfusion[1]):null,stackTrigger,stackTriggerClassification:stackTrigger?'SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL':null,
     stackResetClassification:stackTrigger?'SIMULATED_RESET_AFTER_TRIGGER':null,
-    sourceMagnitude:id==='93'?(pct?Number(pct[1].replace(',','.')):rawControlledMultiplier?Number(rawControlledMultiplier[1].replace(',','.')):null):null,
-    valueEvidence:id==='93'?controlledValueEvidence:null,
-    formulaClassification:id==='93'?controlledFormula:id==='85'?'SOURCE_EXACT_RANDOM_ALLY_CONTROL_WITH_CLEAR_ON_DAMAGE':stackTrigger?'SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL_WITH_SIMULATED_RESET':'SIMULATED_SOURCE_SEMANTICS_SCOPE_AND_MISSING_MAGNITUDE',
-    unresolvedMechanics:id==='93'?controlledUnresolved:id==='85'?[...(!fearChance?['SOURCE_FEAR_APPLICATION_CHANCE_NOT_PUBLISHED']:[]),...(!fearPvpChance?['SOURCE_FEAR_PVP_CHANCE_NOT_PUBLISHED']:[])]:[]});
+    sourceMagnitude,valueEvidence,formulaClassification,unresolvedMechanics});
   done.add(id);
  }
  return rows;
@@ -2010,6 +2022,12 @@ function descriptor(skill,role,boss,effects=[]){
    if(survivalControl)out.sourceConditionalMorale.onSurvivalStatus={sourceId:'2',sourceName:'Hỗn Loạn',sourceDescription:MOBILE_BUFFS.records?.['2']?.ing||'',
      kind:MOBILE_CONTROL_STATUS,turns:Number(survivalControl[1]),chance:1,values:{skipActionChance:1},classification:'SOURCE_EXACT'};
  }
+ const conditionalDeathSource=(effects||[]).find(effect=>String(effect?.id)==='48'&&
+   mobileTextKey(effect?.name||'')===mobileTextKey(MOBILE_BUFFS.records?.['48']?.name||'Tử Thần'));
+ if(out.sourceConditionalMorale&&conditionalDeathSource){
+   out.sourceConditionalMorale.sourceEffectId='48';out.sourceConditionalMorale.sourceEffectName=conditionalDeathSource.name;
+   out.sourceConditionalMorale.sourceEffectClassification='SOURCE_EXACT_CONDITIONAL_KILL_MORALE_AND_SURVIVAL_CONTROL';
+ }
  out.sourceApplications=mobileSourceApplications(source,effects);
  out.sourceMoraleEffects=mobileSourceMoraleEffects(text);
  const sourceMoraleHasVariable=out.sourceMoraleEffects.some(effect=>effect.variable),
@@ -2026,6 +2044,10 @@ function descriptor(skill,role,boss,effects=[]){
    mobileTextKey(app.stackTrigger?.sourceName),
    ...(MOBILE_SOURCE_SKILL_TAG_ALIASES[String(app.sourceId)]||[]).map(mobileTextKey)
  ]).filter(Boolean));
+ if(out.sourceConditionalMorale?.sourceEffectId){
+   const sourceId=String(out.sourceConditionalMorale.sourceEffectId),sourceName=mobileTextKey(out.sourceConditionalMorale.sourceEffectName||MOBILE_BUFFS.records?.[sourceId]?.name);
+   if(sourceName)appliedSourceTags.add(sourceName);
+ }
  const unresolvedSourceTags=[...sourceFold.matchAll(/\[([^\]]+)\]/g)].map(match=>mobileTextKey(match[1]))
    .filter(tag=>!isSourceRoleTag(tag)&&!appliedSourceTags.has(tag));
  const unresolvedMoraleText=/(?:hoi|tang|giam|mat)\s+\d+(?:\s*\+\s*\{[^}]+\})?\s+si\s+khi/.test(sourceFold)&&!out.sourceMoraleEffects.length;
@@ -3056,6 +3078,7 @@ const nlContentCNativePerform=p2Perform;
 function mobileSourceApplicationTargets(actor,event,app,descriptor){
  const same=event.actorTeam==='e'?battle.e:battle.p,opposite=event.actorTeam==='e'?battle.p:battle.e;
  if(app.scope==='self')return [actor];
+ if(app.scope==='other-allies')return same.filter(unit=>unit!==actor&&unit.hp>0);
  if(app.scope==='allies')return same.filter(unit=>unit.hp>0);
  if(app.scope==='highest-ally'){
    const living=same.filter(unit=>unit.hp>0).sort((a,b)=>b.hp-a.hp||a.slot-b.slot);
@@ -3380,6 +3403,9 @@ function mobileTickPeriodic(actor,event,prior){
    }
   }else if(e.kind===MOBILE_SOURCE_MORALE_DOT&&v.periodicMoraleLoss>0){
    const before=actor.morale;p2Morale(actor,-v.periodicMoraleLoss);labels.push('Ám Vân -'+(before-actor.morale)+' sĩ khí');
+  }else if(e.kind===MOBILE_SOURCE_TURN_MORALE&&v.moralePerTurn>0){
+   const before=actor.morale;p2Morale(actor,Math.max(0,Math.floor(Number(v.moralePerTurn)||0)));
+   const gained=actor.morale-before;if(gained>0)labels.push('Phấn Chấn +'+gained+' sĩ khí');
   }else if(e.kind===MOBILE_SOURCE_REGEN&&v.maxTroopHealRatio>0){
    const ratio=v.maxTroopHealRatio*p2StatusFactor(actor,'incomingHealingMultiplier'),healed=mobileBookRestore(actor,ratio);
    if(healed){(event.hits||(event.hits=[])).push({team:actor.team,slot:actor.slot,number:'+'+healed,amount:healed,kind:'heal',heal:true,mobilePeriodic:true});labels.push('Hồi Phục +'+healed);}
@@ -3499,7 +3525,7 @@ p2Perform=function(actor){
  let appliedFateMultiplier=0;
  const fortuneStatus=(actor?.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_FORTUNE&&effect.turns>0);
  if(actor&&fortuneStatus){const max=Math.max(1,Math.floor(Number(fortuneStatus.mobileSourceValues?.maxDamageMultiplier)||1));appliedFateMultiplier=1+Math.floor(p2Random()*max);actor.nlMobileFateDamageMultiplier=appliedFateMultiplier;}
- const priorPeriodic=(actor?.effects||[]).filter(e=>[MOBILE_SOURCE_DESERTION,MOBILE_SOURCE_MORALE_DOT,MOBILE_SOURCE_REGEN,MOBILE_SOURCE_POISON,MOBILE_SOURCE_BURN,MOBILE_SOURCE_HEAVENLY_FIRE].includes(e.kind));
+ const priorPeriodic=(actor?.effects||[]).filter(e=>[MOBILE_SOURCE_DESERTION,MOBILE_SOURCE_MORALE_DOT,MOBILE_SOURCE_TURN_MORALE,MOBILE_SOURCE_REGEN,MOBILE_SOURCE_POISON,MOBILE_SOURCE_BURN,MOBILE_SOURCE_HEAVENLY_FIRE].includes(e.kind));
  const previousSkillAction=actor?.nlMobileSourceSkillAction,hadSkillAction=!!actor&&Object.hasOwn(actor,'nlMobileSourceSkillAction');
  if(moraleOnly){
   actor.troop='drum';
