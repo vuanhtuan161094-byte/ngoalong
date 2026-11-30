@@ -70,7 +70,7 @@ def main():
             for(let npcIndex=0;npcIndex<(map.npcs||[]).length;npcIndex++){
               const npc=map.npcs[npcIndex];
               for(const unit of npc.units||[]){
-                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','124','127','121','152']){
+                for(const id of ['33','34','50','58','74','184','54','55','51','85','108','29','65','68','123','124','127','121','152','99']){
                   const effect=(unit.effects||[]).find(row=>String(row.id)===id);if(!effect||!unit.skill?.desc)continue;
                   const descriptor=c.describeSkill(unit.skill,unit.role||'infantry',npc.boss,unit.effects);
                   const app=descriptor?.sourceApplications?.find(row=>row.sourceId===id);
@@ -939,6 +939,46 @@ def main():
             checks.mobileSourceDiKeDiagnostics={probe:{mapId:diKeProbe.mapId,npcId:diKeProbe.npcId,skill:diKeProbe.skill,effect:diKeProbe.effect,app:diKeProbe.app},
               casts:[firstDiKeCast?.skill,secondDiKeCast?.skill],magnitudes:Object.keys(sourceStatus121Magnitudes),status:diKeStatus,death:{actor:diKeDeathEvent?.actor,proc:diKeProc,hits:diKeDeathHits,description:diKeDeathEvent?.description},cascade:diKeCascade};
           }else {checks.mobileSourceDiKeNativeP2=false;checks.mobileSourceDiKeDiagnostics={battle:!!diKeBattle,caster:!!diKeCaster,probe:diKeProbe};}
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const nghiaTuyetProbe=sourceStatusSamples['99'],nghiaTuyetBattle=launchStatusProbe(nghiaTuyetProbe,true),nghiaTuyetCaster=nghiaTuyetBattle?.e?.find(unit=>unit.slot===nghiaTuyetProbe?.slot),nghiaTuyetApp=nghiaTuyetProbe?.app;
+          checks.mobileSourceNghiaTuyetDescriptor=nghiaTuyetApp?.scope==='self'&&nghiaTuyetApp.turns===31&&nghiaTuyetApp.pvpTurns===3&&
+            nghiaTuyetApp.values?.physicalAttackBonusPerCounter===.015&&nghiaTuyetApp.values?.counterAttackMultiplier===.6&&nghiaTuyetApp.values?.moraleOnDamage===15&&
+            nghiaTuyetApp.dispelPolicy==='unremovable'&&nghiaTuyetApp.formulaClassification==='SOURCE_DAMAGE_TRIGGER_WITH_SIMULATED_MORALE_COUNTER_AND_ATTACK_SCALING'&&
+            nghiaTuyetApp.unresolvedMechanics?.includes('SOURCE_NGHIA_TUYET_MORALE_AMOUNT_UNPUBLISHED');
+          if(nghiaTuyetBattle&&nghiaTuyetCaster&&nghiaTuyetApp){
+            for(const unit of [...nghiaTuyetBattle.p,...nghiaTuyetBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
+            nghiaTuyetCaster.morale=500;q.perform(nghiaTuyetCaster);
+            const nghiaCast=nghiaTuyetBattle.events.at(-1),nghiaStatus=nghiaTuyetCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='99'),nghiaInitialStacks=Number(nghiaStatus?.stacks)||0,
+              nghiaDispelProbe={...structuredClone(nghiaTuyetCaster),effects:[structuredClone(nghiaStatus)]},nghiaDispelRemoved=c.mobileBookDispel(nghiaDispelProbe,1),nghiaNoDispel=nghiaDispelRemoved===0&&nghiaDispelProbe.effects.length===1;
+            const nghiaPvpCarrier={...structuredClone(nghiaTuyetCaster),id:'qa-nghia-tuyet-pvp',effects:[]},priorNghiaMode=nghiaTuyetBattle.mode;
+            nghiaTuyetBattle.mode='cltq';const nghiaPvpApplied=c.applyMobileSourceStatus(nghiaPvpCarrier,nghiaTuyetApp);nghiaTuyetBattle.mode=priorNghiaMode;
+            const nghiaPvpStatus=nghiaPvpCarrier.effects.find(effect=>effect.mobileSource?.sourceEffectId==='99');
+            for(const unit of nghiaTuyetBattle.e)if(unit!==nghiaTuyetCaster){unit.hp=0;unit.alive=false;}
+            const nghiaAttacker=nghiaTuyetBattle.p.find(unit=>unit.hp>0);if(nghiaAttacker)nghiaAttacker.morale=0;nghiaTuyetCaster.morale=0;
+            const nghiaBeforeMorale=nghiaTuyetCaster.morale,nghiaDirectHitCount=nghiaTuyetBattle.events.length;
+            if(nghiaAttacker)q.perform(nghiaAttacker);
+            const nghiaHitEvent=nghiaTuyetBattle.events.at(-1),nghiaTriggers=nghiaHitEvent?.mobileSourceNghiaTuyetTriggers||[],nghiaCounterHits=(nghiaHitEvent?.hits||[]).filter(hit=>hit.mobileSourceNghiaTuyet),
+              nghiaDirectHits=(nghiaHitEvent?.hits||[]).filter(hit=>hit.team==='e'&&hit.slot===nghiaTuyetCaster.slot&&!hit.mobileCounter),
+              nghiaReplayStatus=nghiaHitEvent?.state?.e?.find(unit=>unit.slot===nghiaTuyetCaster.slot)?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='99');
+            const nghiaBoostActor=structuredClone(nghiaTuyetCaster),plainNghiaActor=structuredClone(nghiaTuyetCaster),nghiaTarget=nghiaTuyetBattle.p.find(unit=>unit.hp>0),boostTarget=structuredClone(nghiaTarget),plainTarget=structuredClone(nghiaTarget);
+            plainNghiaActor.effects=plainNghiaActor.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='99');
+            for(const unit of [boostTarget,plainTarget]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;unit.effects=[];unit.crit=0;}
+            nghiaBoostActor.crit=plainNghiaActor.crit=0;const priorNghiaSeed=nghiaTuyetBattle.seed;nghiaTuyetBattle.seed=24681357;
+            const nghiaBoostHit=c.p2Hit(nghiaBoostActor,boostTarget,'physical',1);nghiaTuyetBattle.seed=24681357;const nghiaPlainHit=c.p2Hit(plainNghiaActor,plainTarget,'physical',1);nghiaTuyetBattle.seed=priorNghiaSeed;
+            checks.mobileSourceNghiaTuyetNativeP2=nghiaCast?.actor===nghiaTuyetCaster.name&&nghiaStatus?.turns===31&&nghiaInitialStacks===0&&
+              nghiaPvpApplied&&nghiaPvpStatus?.turns===3&&nghiaDirectHits.length>0&&nghiaTriggers.length===nghiaDirectHits.length&&nghiaCounterHits.length===nghiaDirectHits.length&&
+              nghiaNoDispel&&nghiaTriggers.every(row=>row.sourceEffectId==='99'&&row.trigger==='ON_EACH_DIRECT_HIT'&&row.moraleApplied===15&&row.stacks>0)&&
+              nghiaTriggers.reduce((sum,row)=>sum+row.moraleApplied,0)===15*nghiaDirectHits.length&&nghiaStatus.stacks===nghiaInitialStacks+nghiaDirectHits.length&&
+              nghiaHitEvent.description.includes('Nghĩa Tuyệt (SIMULATED')&&nghiaReplayStatus?.stacks===nghiaStatus.stacks&&
+              nghiaBoostHit?.mobileSourceNghiaTuyetAttack?.multiplier===1+nghiaStatus.stacks*.015&&nghiaBoostHit?.amount>nghiaPlainHit?.amount&&
+              nghiaHitEvent?.actor===nghiaAttacker?.name&&nghiaTuyetBattle.events.length===nghiaDirectHitCount+1;
+            checks.mobileSourceNghiaTuyetDiagnostics={descriptor:checks.mobileSourceNghiaTuyetDescriptor,cast:{actor:nghiaCast?.actor,skill:nghiaCast?.skill,turns:nghiaStatus?.turns,
+                initialStacks:nghiaInitialStacks,noDispelRemoved:nghiaDispelRemoved,noDispelRemaining:nghiaDispelProbe.effects.length},
+              pvp:{applied:nghiaPvpApplied,turns:nghiaPvpStatus?.turns},hit:{actor:nghiaHitEvent?.actor,directHits:nghiaDirectHits.length,counters:nghiaCounterHits.length,
+                triggers:nghiaTriggers.length,moraleRequested:nghiaTriggers.reduce((sum,row)=>sum+row.moraleRequested,0),moraleApplied:nghiaTriggers.reduce((sum,row)=>sum+row.moraleApplied,0),
+                initialStacks:nghiaInitialStacks,finalStacks:nghiaStatus?.stacks,replayStacks:nghiaReplayStatus?.stacks,boostedAmount:nghiaBoostHit?.amount,plainAmount:nghiaPlainHit?.amount,
+                boostedMultiplier:nghiaBoostHit?.mobileSourceNghiaTuyetAttack?.multiplier,description:nghiaHitEvent?.description}};
+          }else {checks.mobileSourceNghiaTuyetNativeP2=false;checks.mobileSourceNghiaTuyetDiagnostics={battle:!!nghiaTuyetBattle,caster:!!nghiaTuyetCaster,probe:nghiaTuyetProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
           const fearPvpBattle=launchStatusProbe(fearProbe,true),fearPvpCaster=fearPvpBattle?.e?.find(unit=>unit.slot===fearProbe?.slot);
           if(fearPvpBattle&&fearPvpCaster){
@@ -1862,6 +1902,8 @@ def main():
             summary["mobileSourceTrampleNativeDiagnostics"]=out.get("mobileSourceTrampleConditionalDiagnostics")
         if "mobileSourceThinhTheMoraleCostNative" in failed:
             summary["mobileSourceThinhTheMoraleCostDiagnostics"]=out.get("mobileSourceThinhTheMoraleCostDiagnostics")
+        if "mobileSourceNghiaTuyetNativeP2" in failed:
+            summary["mobileSourceNghiaTuyetDiagnostics"]=out.get("mobileSourceNghiaTuyetDiagnostics")
         for key in ("mobileSourceRandomHealNative", "mobileSourceOrderedHealWavesNative", "mobileSourceOrderedHitNative"):
             if key in failed:
                 summary[key + "Diagnostics"] = out.get(key.replace("Native", "Diagnostics"))

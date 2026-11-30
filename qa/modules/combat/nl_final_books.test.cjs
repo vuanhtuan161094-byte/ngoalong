@@ -2,6 +2,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const src=fs.readFileSync(path.resolve(__dirname,'../../../tools/nl_content_c_runtime.js'),'utf8');
 const extract=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b));
+const baiRenStatusValue=src.match(/MOBILE_SOURCE_BAI_REN_STATUS='([^']+)'/)?.[1];
+const nghiaTuyetStatusValue=src.match(/MOBILE_SOURCE_NGHIA_TUYET='([^']+)'/)?.[1];
+assert.ok(baiRenStatusValue,'fixture must receive the runtime Bạch Nhẫn status identity');
+assert.ok(nghiaTuyetStatusValue,'fixture must receive the runtime Nghĩa Tuyệt status identity');
 const helpers=extract('function mobileBookHas(','function mobileSingleHit(')+extract('function mobileBookCleanse(','function mobileApplyTurnPassives(');
 const wikiValueHelper=extract('function wikiValue(','function wikiEliteShield(');
 const lureMoraleHelper=extract('function mobileApplySourceLureMorale(','function mobileBookSpring(');
@@ -22,14 +26,37 @@ test('Spring consumes a layer, heals actual HP and respects Break',()=>{const c=
 
 test('counter uses source chance, one response per defender, no recursive turns or replay',()=>{
  const source=wikiValueHelper+lureMoraleHelper+extract('function mobileCounterChance(','p2Perform=function(actor){\n // A silence');
- const a={name:'A',team:'p',slot:0,hp:100},b={name:'B',team:'e',slot:0,hp:100,morale:50,nlMobileTroop:{strikeBack:.25},effects:[{turns:2,stacks:1,mobileSource:{wikiStack:true},mobileSourceValues:{wikiCounterAny:.25}},{kind:'mobile-source-lure-morale',turns:2,mobileSourceValues:{moraleOnNormalOrCounter:15}}]};
+ const a={name:'A',team:'p',slot:0,hp:100},b={name:'B',team:'e',slot:0,hp:100,morale:50,nlMobileTroop:{strikeBack:.25},effects:[{turns:2,stacks:1,mobileSource:{wikiStack:true},mobileSourceValues:{wikiCounterAny:.25}},{kind:'mobile-source-lure-morale',turns:2,mobileSourceValues:{moraleOnNormalOrCounter:15}},{kind:baiRenStatusValue,turns:5,stacks:0,mobileSource:{sourceEffectId:'120'},mobileSourceValues:{skillDamageBonusPerStack:.1,stackLimit:10}}]};
  const event={actor:'A',mode:'normal',description:'normal',hits:[{team:'e',slot:0,amount:20},{team:'e',slot:0,amount:10}]};
- const ctx={actor:a,event,battle:{p:[a],e:[b]},nat:x=>Math.max(0,Math.floor(Number(x)||0)),p2Random:()=>.49,p2Snapshot:()=>({}),p2Morale:(u,delta)=>u.morale=Math.min(200,u.morale+delta),document:{getElementById:()=>null},mobileBookHas:()=>false,MOBILE_CONTROL_STATUS:'control',MOBILE_SLEEP_STATUS:'sleep',
+ const ctx={actor:a,event,battle:{p:[a],e:[b]},nat:x=>Math.max(0,Math.floor(Number(x)||0)),clamp:(value,min,max)=>Math.min(max,Math.max(min,value)),p2Random:()=>.49,p2Snapshot:()=>({}),p2Morale:(u,delta)=>u.morale=Math.min(200,u.morale+delta),document:{getElementById:()=>null},mobileBookHas:()=>false,MOBILE_CONTROL_STATUS:'control',MOBILE_SLEEP_STATUS:'sleep',MOBILE_SOURCE_BAI_REN_STATUS:baiRenStatusValue,MOBILE_SOURCE_NGHIA_TUYET:nghiaTuyetStatusValue,
  mobileSingleHit:(attacker,target,kind,mult)=>{assert.equal(mult,.6);target.hp-=20;return {team:target.team,slot:target.slot,amount:20};}};
  vm.createContext(ctx);vm.runInContext(source+';mobileResolveCounters(actor,event);',ctx);
  assert.equal(a.hp,80);assert.equal(event.hits.length,3);assert.equal(event.hits[2].mobileCounter,true);
  assert.equal(b.morale,65);assert.equal(event.mobileSourceLureMorale[0].trigger,'counter');
+ assert.equal(b.effects.find(effect=>effect.kind===baiRenStatusValue).stacks,1);
  ctx.battle.replay=true;vm.runInContext('mobileResolveCounters(actor,event);',ctx);assert.equal(a.hp,80);assert.equal(b.morale,65);
+});
+
+test('Nghia Tuyet responds to each direct hit once in PvE and PvP, adds simulated layers, and does not recurse in replay',()=>{
+ const source=wikiValueHelper+lureMoraleHelper+extract('function mobileCounterChance(','p2Perform=function(actor){\n // A silence');
+ const a={name:'A',team:'p',slot:0,hp:100,morale:0,effects:[]},b={name:'B',team:'e',slot:0,hp:100,morale:50,effects:[
+  {kind:nghiaTuyetStatusValue,turns:31,stacks:0,mobileSource:{sourceEffectId:'99',unresolvedMechanics:['SIMULATED']},mobileSourceValues:{physicalAttackBonusPerCounter:.015,moraleOnDamage:15,counterAttackMultiplier:.6,stackLimit:10}}]};
+ const event={actor:'A',mode:'skill',description:'skill',hits:[{team:'e',slot:0,amount:20},{team:'e',slot:0,amount:10}]};
+ const ctx={actor:a,event,battle:{p:[a],e:[b],mode:'npc',replay:false},nat:x=>Math.max(0,Math.floor(Number(x)||0)),clamp:(value,min,max)=>Math.min(max,Math.max(min,value)),p2Random:()=>.99,p2Snapshot:()=>({}),
+  p2Morale:(u,delta)=>u.morale=Math.min(200,u.morale+delta),document:{getElementById:()=>null},mobileBookHas:()=>false,MOBILE_CONTROL_STATUS:'control',MOBILE_SLEEP_STATUS:'sleep',
+  MOBILE_SOURCE_BAI_REN_STATUS:baiRenStatusValue,MOBILE_SOURCE_NGHIA_TUYET:nghiaTuyetStatusValue,
+  mobileSingleHit:(attacker,target,kind,mult)=>{assert.equal(attacker,b);assert.equal(target,a);assert.equal(kind,'physical');assert.equal(mult,.6);target.hp-=10;return {team:target.team,slot:target.slot,amount:10,kind};}};
+ vm.createContext(ctx);const count=vm.runInContext(source+';mobileResolveCounters(actor,event).length',ctx);
+ assert.equal(count,2);assert.equal(a.hp,80);assert.equal(b.morale,80);assert.equal(b.effects[0].stacks,2);
+ assert.equal(event.hits.filter(hit=>hit.mobileSourceNghiaTuyet).length,2);assert.equal(event.mobileSourceNghiaTuyetTriggers.length,2);
+ assert.equal(event.mobileSourceNghiaTuyetTriggers.map(row=>row.stacks).join(','),'1,2');assert.match(event.description,/Nghĩa Tuyệt \(SIMULATED/);
+ ctx.battle.replay=true;vm.runInContext('mobileResolveCounters(actor,event)',ctx);
+ assert.equal(a.hp,80);assert.equal(b.morale,80);assert.equal(b.effects[0].stacks,2);
+ ctx.battle.replay=false;ctx.battle.mode='cltq';b.effects[0].turns=3;
+ ctx.event={actor:'A',mode:'skill',description:'PVP skill',hits:[{team:'e',slot:0,amount:10}]};
+ const pvpCount=vm.runInContext('mobileResolveCounters(actor,event).length',ctx);
+ assert.equal(pvpCount,1);assert.equal(a.hp,70);assert.equal(b.morale,95);assert.equal(b.effects[0].stacks,3);
+ assert.equal(ctx.event.hits.filter(hit=>hit.mobileSourceNghiaTuyet).length,1);
 });
 
 test('Lôi Cổ resolves its morale event after a normal action',()=>{
