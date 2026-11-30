@@ -621,6 +621,32 @@ def main() -> None:
               "mobile-vng-item-746" not in repeat_skin_after["nlItemsV1"]["stacks"] and
               repeat_skin_after["nlContentC"]["mobileAvatarUnlocks"].get(skin_key) is True and
               repeat_skin_after["version"] == 5)
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("753")
+        linked_skin_buy = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
+            '[data-nli-item-id="mobile-vng-item-753"]')
+        linked_skin_buy_ready = linked_skin_buy.count() == 1 and linked_skin_buy.is_enabled()
+        if linked_skin_buy_ready:
+            linked_skin_buy.click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
+        visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("753")
+        linked_skin_card = visible_window(mobile, '[data-nl-art-item="mobile-vng-item-753"]')
+        linked_skin_text = linked_skin_card.inner_text() if linked_skin_card.count() == 1 else ""
+        linked_skin_open = visible_window(mobile,
+            '[data-nl-consumables-bridge] [data-nli-item-action="use"]'
+            '[data-nli-item-id="mobile-vng-item-753"]')
+        linked_skin_open_ready = linked_skin_open.count() == 1
+        if linked_skin_open_ready:
+            linked_skin_open.click()
+        linked_skin_after = state(mobile)
+        linked_skin_key = "mobile-cosmetic-troop-lien-ket-ky-co-thu"
+        check("source-named Liên Kết skin token unlocks its simulated cosmetic in Save v5",
+              linked_skin_buy_ready and "Liên Kết-Kỳ Cổ Thủ" in linked_skin_text and
+              linked_skin_open_ready and
+              linked_skin_after["nlContentC"]["mobileAvatarUnlocks"].get(linked_skin_key) is True and
+              "mobile-vng-item-753" not in linked_skin_after["nlItemsV1"]["stacks"] and
+              linked_skin_after["version"] == 5)
         overflow = mobile.evaluate("""() => ({
             viewport: innerWidth,
             document: document.documentElement.scrollWidth,

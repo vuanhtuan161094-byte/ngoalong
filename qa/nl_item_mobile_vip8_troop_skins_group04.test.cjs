@@ -17,7 +17,7 @@ const parserStart=integration.indexOf('// === WIKI-TYPED-ITEMS ===');
 const parserEnd=integration.indexOf('// === END WIKI-TYPED-ITEMS ===');
 const parse=new Function('NL_MOBILE_EVENT_COLLECTIONS','NL_MOBILE_EVENT_REWARD_TABLES',
   `${integration.slice(parserStart,parserEnd)};return nlTypedWikiFallback`)(collections,rewardTables);
-const relevant=new Set(['585','746','fam_10','1014','1015','562']);
+const relevant=new Set(['585','746','fam_10','1014','1015','562','753','754','755','756']);
 const seed=source.items.filter(row=>!relevant.has(String(row.id))).slice(0,161).map(row=>({
   id:'qa-source:'+row.id,sourceId:String(row.id),sourceEdition:'CURRENT_VNG_MOBILE_WIKI',integration:'PLAYABLE'
 }));
@@ -85,7 +85,7 @@ test('VIP8 box and its troop-skin chest settle through Save-v5 inventory and cos
 });
 
 test('troop skin chests retain their Wiki skin names and unlock a unique Save-v5 cosmetic key',()=>{
-  const ids=['715','716','717','744','745','746','747','748','773','774','889','1047','1048','1079','1080','1128','1129','1136','1203'];
+  const ids=['715','716','717','744','745','746','747','748','753','754','755','756','773','774','889','1047','1048','1079','1080','1128','1129','1136','1203'];
   for(const id of ids){
     const raw=source.items.find(row=>String(row.id)===id);
     const parsed=parse(raw,source,3);
@@ -93,5 +93,6 @@ test('troop skin chests retain their Wiki skin names and unlock a unique Save-v5
     assert.equal(parsed.uniqueAvatarOutputs,true,id);
     assert.match(parsed.outputs[0].name,/Ngoại hình binh chủng/);
     assert.equal(parsed.outputs[0].mapping,'SIMULATED_TROOP_SKIN_COLLECTION');
+    if(['753','754','755','756'].includes(id))assert.match(parsed.outputs[0].avatarId,/^mobile-cosmetic-troop-lien-ket/);
   }
 });
