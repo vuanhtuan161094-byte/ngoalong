@@ -7,8 +7,8 @@
   "target": "Web 1280x720",
   "art": "HOLD",
   "current_screen": "heroes",
-  "acceptance": "PENDING_RUNTIME_AND_OWNER",
-  "known_full_regression": "CL-P4 recruit selector",
+  "acceptance": "PENDING_OWNER_VISUAL_REVIEW",
+  "known_full_regression": "D2 targeted CL-P4 passed locally; full product regression remains separate",
   "benchmark": "NOT_MEASURED",
-  "notes": "Live state and SHA read by controller; no guessed completion percentage."
+  "notes": "D2 hero screen rebuilt and visually checked at 1280x720. Focused hero browser report covers 12 tabs with no page errors or document overflow; CL-P4 passed 27/27. Exact-SHA focused CI is a separate verification gate. Six exact-ID portraits remain missing under ART HOLD; this does not mark product completion."
 }

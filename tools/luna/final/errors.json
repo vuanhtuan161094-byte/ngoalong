@@ -9,11 +9,13 @@
   },
   {
     "id": "ERR-002",
-    "title": "obsolete recruit selector",
-    "signature": "data-nla-recruit",
+    "title": "CL-P4 campaign navigation context",
+    "signature": "campaign stage hidden outside named chapter window",
     "domain": "hero",
     "test": "qa/cl_p4.py",
-    "status": "open-until-browser-pass"
+    "status": "fixed-verified-local",
+    "resolution": "The browser test selects the visible semantic window ‘Trường chinh năm chương’ before using the stage control. It keeps visibility and gameplay assertions; no forced click or DOM bypass.",
+    "evidence": "qa/finalization-evidence/2026-11-30-d2-hero/cl-p4-report.json (27/27)"
   },
   {
     "id": "ERR-003",
@@ -21,7 +23,10 @@
     "signature": "exact-ID",
     "domain": "hero",
     "test": "tools/nl_hero_runtime_assets.py",
-    "status": "open"
+    "status": "partial-art-hold",
+    "resolution": "Production roster binds at least 30 existing portraits to their exact stable hero IDs; no unrelated portrait is used as a substitute.",
+    "remaining": "Six exact-ID portrait and full-body assets remain unavailable: Mã Hưu, Vương Nguyên Cơ, Phục Thọ, Tào Tiết, Trương Tinh Thái, Bộ Luyện Sư. ART HOLD remains active.",
+    "evidence": "qa/finalization-evidence/2026-11-30-d2-hero/cl-p4-report.json"
   },
   {
     "id": "ERR-004",
@@ -29,7 +34,9 @@
     "signature": "overflow",
     "domain": "hero",
     "test": "qa/nl_hero_production_browser.py",
-    "status": "open"
+    "status": "fixed-verified-local-primary-screen",
+    "resolution": "The primary hero screen fits 1280×720 without document overflow; all 12 tabs capture with visible, loaded images. Several detail panes use bounded internal scrolling/pagination.",
+    "evidence": "qa/finalization-evidence/2026-11-30-d2-hero/hero-screens-report.json"
   },
   {
     "id": "ERR-005",
@@ -69,7 +76,9 @@
     "signature": "visual acceptance",
     "domain": "hero",
     "test": "qa/nl_hero_production_browser.py",
-    "status": "open"
+    "status": "pending-owner-visual-review",
+    "resolution": "Same-state 1280×720 before/after captures were compared and visually inspected. Runtime evidence does not substitute for owner approval.",
+    "evidence": "qa/finalization-evidence/2026-11-30-d2-hero/hero-before-after-review.png"
   },
   {
     "id": "ERR-010",

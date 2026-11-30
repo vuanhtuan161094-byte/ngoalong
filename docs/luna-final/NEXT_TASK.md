@@ -1,6 +1,13 @@
 # ACTIVE TASK — D2 HERO SCREEN PRODUCTION & REGRESSION CLOSURE
 Owner handoff 2026-11-30. Repo vuanhtuan161094-byte/ngoalong; branch feature/ngoalong-v1-complete; Draft PR #1. Baseline runtime/toolchain SHA 6980ac181b5804cd14a01ba0ac8b74135fc11884. Fetch actual remote HEAD before editing; preserve any newer authorized work. No merge, force push, new version, Codex Cloud, parallel agents, APK/AAB, new art generation or engine replacement. ONE GAME, native P2, Save v5, ART HOLD, Web 1280x720. Missing source numbers may be reasonably simulated and labeled; do not lock existing gameplay merely because source numbers are missing. Preserve eligibility/cost/receipt checks. Work directly in the existing repo and push verified changes. No hand-edit of generator-owned HTML.
 
+## D2 local result — 2026-11-30
+
+- Rebuilt the Võ Tướng profile around a large selected-hero image, concise combat stats/actions, and the existing 12-system navigation. Roster pagination now shows eight readable cards per page and exact-ID existing portraits; no unrelated image is used as a substitute.
+- Candidate offline HTML: 84,259,252 bytes, SHA-256 `8cc9b091933cf14c8393ad777329364af9331e93eba747ac8a6b205dbc26a7f9`. Same-state 1280×720 before/after captures, pixel comparison, 12 raw system screenshots/contact sheet, and test reports are in `qa/finalization-evidence/2026-11-30-d2-hero/`.
+- Local `qa/nl_hero_production_browser.py` captured 12/12 tabs with selected hero `guan` retained after reload, Save v5, zero page errors, zero broken visible images, and no document overflow. `qa/cl_p4.py` passes 27/27, including all 49 roster IDs, 30 exact-ID portraits, paid/free recruitment, the real named campaign window, settlement, exact-once rewards, reload and mobile bounds. Focused hero Node suites and canonical build passed; exact-SHA Actions must be read from the pushed code commit before reporting CI status.
+- Remaining: six exact-ID portrait/full-body gaps remain under ART HOLD; owner visual approval is pending. This closes the D2 screen batch only and does not complete the game or broader G01–G09 regression.
+
 ## Verified baseline — use facts, not earlier status reports
 - Toolchain install/smoke PASS: run 46390891434. WLY2 build PASS: 46392107730.
 - Exact-code focused run 46392647259 (6980ac1), job 141758964296: controller selftest PASS; canonical build 84,250,715 bytes, SHA256 00730ece6aaa427bcba94021ec98507916dc7bc12e505e9ebaaa0bef41ec6f83; twelve actual hero screen capture completed, including selected hero and Save v5 checks. This is not aesthetic acceptance.

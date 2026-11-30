@@ -76,7 +76,7 @@ def open_world_campaign(page, stage: int = 1) -> str:
 
 def collect_production_roster(page):
     """Visit each user-visible roster page and collect stable IDs and exact portrait bindings."""
-    ids, portraits = [], []
+    ids, portraits, names = [], [], []
     while True:
         page_rows = page.locator(".nlh-portrait-card[data-nlh-hero]").evaluate_all("""cards=>cards.map(c=>{
           const id=c.dataset.nlhHero,mark=c.querySelector('[data-nlh-roster-portrait]'),img=mark?.tagName==='IMG'?mark:null;
@@ -89,11 +89,12 @@ def collect_production_roster(page):
         })""")
         ids.extend(row["id"] for row in page_rows)
         portraits.extend(row["id"] for row in page_rows if row["portrait"])
+        names.extend((row["name"], row["nameFits"]) for row in page_rows)
         next_page = page.locator('.nlh-roster-pages [data-nlh-page="next"]')
         if next_page.is_disabled():
             break
         next_page.click()
-    return ids, portraits
+    return ids, portraits, names
 
 
 def first_roster_page(page):
@@ -148,9 +149,9 @@ def main():
 
         make_roster_fixture(page, base, all_ids)
         page.evaluate("window.__P2_QA__.selectTab('heroes')")
-        displayed, portrait_ids = collect_production_roster(page)
+        displayed, portrait_ids, names = collect_production_roster(page)
         check("visible roster pagination reaches all 49 functional hero cards by stable ID", len(displayed) == 49 and len(set(displayed)) == 49 and set(displayed) == set(all_ids))
-        check("all roster cards expose readable full names", all(row["name"] and row["nameFits"] for row in displayed))
+        check("all roster cards expose readable full names", len(names) == 49 and all(name and fits for name, fits in names))
         check("production roster shows at least 30 exact-ID illustrated portraits", len(set(portrait_ids)) >= 30)
         first_roster_page(page)
         page.screenshot(path=str(OUT / "cl-p4-roster-desktop.png"), full_page=False)

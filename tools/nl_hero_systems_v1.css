@@ -260,14 +260,14 @@
 #app #view .nlh-hero-level .nlh-bar i{border-radius:8px;background:linear-gradient(90deg,#6b9f8a,#e7be7d)}
 #app #view .nlh-hero-skill{padding:8px 10px;border-left:2px solid #d6aa70;border-radius:0 7px 7px 0;background:#ffffff08}
 #app #view .nlh-hero-skill b{display:block;margin-top:3px;overflow:hidden;color:#f2ddbd;font:600 13px Georgia,serif;text-overflow:ellipsis;white-space:nowrap}
-#app #view .nlh-hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#app #view .nlh-hero-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #app #view .nlh-hero-actions .nlh-button{min-height:39px;padding:6px 8px;border:1px solid #ffffff18!important;border-radius:7px!important;background:#2b3748!important;color:#f1e8d9!important;text-align:left;font:600 11px system-ui}
 #app #view .nlh-hero-actions .nlh-button:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;background:#d6a66e!important;color:#211b19!important}
 #app #view .nlh-hero-actions .nlh-button small{font-size:9px;font-weight:500;opacity:.82}
 #app #view .nlh-hero-skill-details{min-height:0;border-top:1px solid #ffffff18;color:#e5e9ed;font:11px system-ui}
 #app #view .nlh-hero-skill-details summary{padding:7px 2px;color:#e9c58e;cursor:pointer;font-weight:600}
 #app #view .nlh-hero-skill-details[open]{overflow:auto}
-@media(max-width:650px){#app #view .nlh-roster-pages{height:25px;flex-basis:25px;padding:1px 3px;font-size:8px}#app #view .nlh-roster-pages button{width:20px;height:20px}#app #view .nlh-roster-grid{grid-auto-rows:57px;gap:3px;padding:4px}#app #view .nlh-portrait-card{height:57px!important}#app #view .nlh-main-body[data-nlh-system-body="hero"]{gap:5px;padding:6px!important}#app #view .nlh-hero-stat-grid{gap:3px}#app #view .nlh-hero-stat{padding:4px}#app #view .nlh-hero-stat small{font-size:8px}#app #view .nlh-hero-stat b{font-size:10px}#app #view .nlh-hero-power{padding:6px 8px}#app #view .nlh-hero-power strong{font-size:17px}#app #view .nlh-hero-skill-details{font-size:9px}}
+@media(max-width:650px){#app #view .nlh-roster-pages{height:25px;flex-basis:25px;padding:1px 3px;font-size:8px}#app #view .nlh-roster-pages button{width:20px;height:20px}#app #view .nlh-roster-grid{grid-auto-rows:57px;gap:3px;padding:4px}#app #view .nlh-portrait-card{height:57px!important}#app #view .nlh-main-body[data-nlh-system-body="hero"]{gap:5px;padding:6px!important}#app #view .nlh-hero-stat-grid{gap:3px}#app #view .nlh-hero-stat{padding:4px}#app #view .nlh-hero-stat small{font-size:8px}#app #view .nlh-hero-stat b{font-size:10px}#app #view .nlh-hero-power{padding:6px 8px}#app #view .nlh-hero-power strong{font-size:17px}#app #view .nlh-hero-skill-details{font-size:9px}#app #view .nlh-hero-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #app #view .nlh-preview-slot.filled{background:#a8bdde26;box-shadow:0 8px 15px #0b111d70}
 #app #view .nlh-preview-slot img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
 #app #view .nl-premium-elite-heading{display:flex;align-items:center;gap:12px;margin:7px 0 12px;font-size:17px;color:#f6e4cc}

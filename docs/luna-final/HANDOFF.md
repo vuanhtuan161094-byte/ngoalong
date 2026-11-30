@@ -1,5 +1,14 @@
 # Ngoalong Luna FINAL handoff
 
+## Current D2 handoff — 2026-11-30
+
+The D2 hero-screen batch is locally verified on `feature/ngoalong-v1-complete`; exact-SHA Actions must be checked on its pushed code commit. The primary 1280×720 screen now shows a large selected-hero image, compact combat stats/actions, a paged roster with exact-ID portraits, and all 12 development systems. The candidate HTML is 84,259,252 bytes with SHA-256 `8cc9b091933cf14c8393ad777329364af9331e93eba747ac8a6b205dbc26a7f9`.
+
+- Hero browser capture: 12/12 system tabs, Save v5, selection `guan` survives reload, no page errors, no broken visible images, no document overflow.
+- CL-P4: 27/27 checks pass, including 49 stable roster IDs, 30 exact-ID portraits, free/paid recruitment, campaign battles/rewards and reload.
+- Same-state before/after screenshots, comparison, contact sheet, 12 raw tab captures and reports: `qa/finalization-evidence/2026-11-30-d2-hero/`.
+- ART HOLD remains active. Six exact-ID portrait/full-body assets are still missing: Mã Hưu, Vương Nguyên Cơ, Phục Thọ, Tào Tiết, Trương Tinh Thái and Bộ Luyện Sư. Owner visual review and broader product/regression gates remain pending; do not mark the full game complete.
+
 ## Active task
 
 Continue total product finalization for Mưu Định Tam Quốc in `/workspace/ngoalong`, branch `feature/ngoalong-v1-complete`. The user's full request is in the conversation. Complete gameplay in large practical batches, preserve ONE GAME, native P2, Save v5 and ART HOLD. Do not merge, force-push, use Codex Cloud, generate art, or claim completion while the known gaps remain.
