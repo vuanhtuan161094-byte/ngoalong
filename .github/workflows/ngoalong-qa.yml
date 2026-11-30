@@ -135,6 +135,7 @@ jobs:
       - name: Targeted hero regression and production capture
         if: needs.changed_sources.outputs.scope == 'hero'
         run: |
+          python -m pip install Pillow==11.3.0 rectpack==0.2.2
           python tools/luna/final/production.py run --base '${{ needs.changed_sources.outputs.base }}' --head HEAD --browser
           git rev-parse HEAD | tee qa/commit-sha.txt
           sha256sum index.html | tee qa/index-sha256.txt

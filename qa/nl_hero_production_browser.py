@@ -30,15 +30,28 @@ def main():
         page.locator('.nav[data-tab="heroes"]').click()
         report['runtime'] = page.evaluate("""()=>{const q=window.__P2_QA__, c=window.__NL_CONTENT_C_QA__, g=q.getGame();return {saveVersion:g.version,roster:g.roster,sourceCounts:c.counts,troopCoverage:c.mobileTroopRuntimeCoverage(),skillAudit:c.skillAudit(),auditWarning:'Existing unresolved counter is a lower-bound; partial labels may be excluded'}}""")
         assert report['runtime']['saveVersion']==5
+        roster=report['runtime']['roster']
+        assert len(roster)>=2, 'Expected two owned heroes in fresh game'
+        chosen=roster[1]
+        page.locator('.nlh-portrait-card[data-nlh-hero="'+chosen+'"]').click()
+        assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen
+        report['selectedHero']=chosen
         for tab in TABS:
             button=page.locator('.nlh-system-button[data-nlh-target="'+tab+'"]')
             button.click()
             body=page.locator('[data-nlh-system-body="'+tab+'"]')
             body.wait_for(state='visible',timeout=10000)
+            assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen,tab
+            page.evaluate("()=>Promise.all([...document.querySelectorAll('.nlh-root img')].map(i=>i.decode().catch(()=>null)))")
             metrics=body.evaluate("""el=>({documentOverflow:document.documentElement.scrollWidth>innerWidth+2||document.documentElement.scrollHeight>innerHeight+2,bodyHeight:el.clientHeight,bodyScrollHeight:el.scrollHeight,images:[...document.querySelectorAll('.nlh-root img')].map(i=>({loaded:i.complete&&i.naturalWidth>0,visible:!!i.getClientRects().length}))})""")
             page.screenshot(path=str(OUT/(tab+'.png')))
             metrics['visibleBrokenImages']=sum(1 for im in metrics['images'] if im['visible'] and not im['loaded'])
             report['screens'].append({'tab':tab,**metrics})
+        page.reload(wait_until='domcontentloaded',timeout=180000)
+        page.locator('.nav[data-tab="heroes"]').click()
+        report['reloadSelectedHero']=page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")
+        report['reloadSaveVersion']=page.evaluate("window.__P2_QA__.getGame().version")
+        assert report['reloadSelectedHero']==chosen and report['reloadSaveVersion']==5
         browser.close()
     (OUT/'report.json').write_text(json.dumps(report,indent=2))
     assert not report['page_errors'],report['page_errors']

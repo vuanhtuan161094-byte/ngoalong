@@ -63,6 +63,13 @@ def focused(domains, browser=False):
     if browser:
         if 'hero' in d:
             run([sys.executable,'qa/nl_hero_production_browser.py'])
+            # Reuse the installed asset toolkit on actual runtime evidence, not synthetic art.
+            from tempfile import TemporaryDirectory
+            with TemporaryDirectory() as tmp:
+                for name,ext in [('inventory','json'),('contact','png')]:
+                    output=Path(tmp)/(name+'.'+ext)
+                    run([sys.executable,'tools/game-production/assets.py',name,'qa/hero-production',str(output)])
+                    (Path('qa/hero-production')/('runtime-'+output.name)).write_bytes(output.read_bytes())
             run([sys.executable,'qa/cl_p4.py'])
         if 'combat' in d: run([sys.executable,'qa/nl_content_c_browser.py'])
         if 'item' in d: run([sys.executable,'qa/nl_item_integration.py'])
