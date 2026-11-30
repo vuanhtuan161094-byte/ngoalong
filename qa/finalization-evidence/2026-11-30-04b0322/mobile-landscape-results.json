@@ -1,0 +1,184 @@
+{
+  "codeSha": "04b0322397dc6d8761e3881ff92222456b7707fc",
+  "htmlSha256": "989e897c210034edfa2755bb77e2e001a247832d73637831b98cca38cbb74a9e",
+  "htmlBytes": 84239849,
+  "viewport": "844x390",
+  "screens": [
+    {
+      "id": "city",
+      "label": "Thành Trì",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "city",
+      "title": "Thành Trì",
+      "contentLength": 305,
+      "navClipped": [],
+      "internalScrollPanels": [],
+      "image": "844x390_city.png"
+    },
+    {
+      "id": "formation",
+      "label": "Bày Trận",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "formation",
+      "title": "Bày Trận",
+      "contentLength": 583,
+      "navClipped": [],
+      "internalScrollPanels": [
+        "roster-list nl-deploy-roster"
+      ],
+      "image": "844x390_formation.png"
+    },
+    {
+      "id": "campaign",
+      "label": "Chinh Phạt",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "campaign",
+      "title": "Chinh Phạt",
+      "contentLength": 1429,
+      "navClipped": [],
+      "internalScrollPanels": [],
+      "image": "844x390_campaign.png"
+    },
+    {
+      "id": "heroes",
+      "label": "Võ Tướng",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "heroes",
+      "title": "Võ Tướng",
+      "contentLength": 1194,
+      "navClipped": [],
+      "internalScrollPanels": [
+        "nlh-main-body"
+      ],
+      "image": "844x390_heroes.png"
+    },
+    {
+      "id": "barracks",
+      "label": "Doanh Trại",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "barracks",
+      "title": "Doanh Trại",
+      "contentLength": 1004,
+      "navClipped": [],
+      "internalScrollPanels": []
+    },
+    {
+      "id": "tech",
+      "label": "Khoa Kỹ",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "tech",
+      "title": "Khoa Kỹ",
+      "contentLength": 169,
+      "navClipped": [],
+      "internalScrollPanels": []
+    },
+    {
+      "id": "equipment",
+      "label": "Trang Bị",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "equipment",
+      "title": "Trang Bị",
+      "contentLength": 753,
+      "navClipped": [],
+      "internalScrollPanels": [],
+      "image": "844x390_equipment.png"
+    },
+    {
+      "id": "tower",
+      "label": "Thí Luyện Tháp",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "tower",
+      "title": "Thí Luyện Tháp",
+      "contentLength": 382,
+      "navClipped": [],
+      "internalScrollPanels": []
+    },
+    {
+      "id": "arena",
+      "label": "Lôi Đài",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "arena",
+      "title": "Lôi Đài",
+      "contentLength": 507,
+      "navClipped": [],
+      "internalScrollPanels": []
+    },
+    {
+      "id": "world",
+      "label": "Bản Đồ",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "world",
+      "title": "Bản Đồ",
+      "contentLength": 1757,
+      "navClipped": [],
+      "internalScrollPanels": []
+    },
+    {
+      "id": "quests",
+      "label": "Nhiệm Vụ",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "quests",
+      "title": "Nhiệm Vụ",
+      "contentLength": 602,
+      "navClipped": [],
+      "internalScrollPanels": []
+    },
+    {
+      "id": "nation",
+      "label": "Quốc Gia",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "nation",
+      "title": "Quốc Gia",
+      "contentLength": 300,
+      "navClipped": [],
+      "internalScrollPanels": []
+    },
+    {
+      "id": "replays",
+      "label": "Chiến Báo",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "replays",
+      "title": "Chiến Báo",
+      "contentLength": 113,
+      "navClipped": [],
+      "internalScrollPanels": []
+    },
+    {
+      "id": "journal",
+      "label": "Nhật Ký",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "journal",
+      "title": "Nhật Ký",
+      "contentLength": 450,
+      "navClipped": [],
+      "internalScrollPanels": []
+    },
+    {
+      "id": "settings",
+      "label": "Cài Đặt",
+      "docW": 844,
+      "bodyH": 390,
+      "active": "settings",
+      "title": "Cài Đặt",
+      "contentLength": 172,
+      "navClipped": [],
+      "internalScrollPanels": []
+    }
+  ],
+  "errors": [],
+  "status": "PASS"
+}
