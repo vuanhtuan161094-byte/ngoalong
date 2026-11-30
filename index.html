@@ -45035,7 +45035,7 @@ const MOBILE_CONTROL_STATUS='mobile-source-control',MOBILE_SLEEP_STATUS='mobile-
  MOBILE_SOURCE_SILENCE_STATUS='mobile-source-skill-silence',
  MOBILE_SOURCE_STUN_STATUS='mobile-source-stun',
  MOBILE_SOURCE_HEAL_REACTIVE_STATUS='mobile-source-heal-reactive',
- MOBILE_SOURCE_THI_HUYET_STATUS='mobile-source-thi-huyet',MOBILE_SOURCE_FURY_STATUS='mobile-source-fury',
+ MOBILE_SOURCE_THI_HUYET_STATUS='mobile-source-thi-huyet',MOBILE_SOURCE_FURY_STATUS='mobile-source-fury',MOBILE_SOURCE_LIEN_CHIEN_STATUS='mobile-source-lien-chien',
  MOBILE_SOURCE_BOUNTY_MARK='mobile-source-bounty-mark',MOBILE_SOURCE_INSIGHT='mobile-source-insight',
  MOBILE_SOURCE_CONFUSION='mobile-source-confusion',
  MOBILE_SOURCE_MAX_HP_SHIELD='mobile-source-max-hp-shield',
@@ -45093,6 +45093,8 @@ for(const [kind,spec] of Object.entries({
   provenance:{classification:'SOURCE_EXACT_APPLICATION_WITH_SOURCE_LOW_TROOP_THRESHOLDS',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'118'}},
  [MOBILE_SOURCE_FURY_STATUS]:{name:'Cuồng Bạo',duration:30,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_EXACT_TRIGGER_AND_DURATION_WITH_SIMULATED_DAMAGE_MULTIPLIERS',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'119'}},
+ [MOBILE_SOURCE_LIEN_CHIEN_STATUS]:{name:'Liên Chiến',duration:30,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
+  provenance:{classification:'SOURCE_RELATIONSHIP_WITH_SIMULATED_UNMAPPED_EFFECT',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceRelationshipId:'nlew-rel-063'}},
  [MOBILE_SLEEP_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'owner-action',removeAfterOwnAction:true,skipActionChance:1,wakeOnDamage:true},
  [MOBILE_MORALE_LOCK_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false,moraleGainMultiplier:0},
  [MOBILE_INCOMING_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false},
@@ -46240,13 +46242,13 @@ function mobileSourceApplications(skill,effects){
     app.trigger='ON_ATTACK_AGAINST_LOW_TROOP_TARGET';
     app.triggerClassification='SOURCE_EXACT_75_AND_50_PERCENT_TROOP_THRESHOLDS_WITH_SIMULATED_PRE_HIT_TIMING';
     app.dispelPolicy=catalog.und?'undispellable':'removable';
-    app.values={troopRatioThresholds:[.75,.5],furyOutgoingDamageMultiplier:1.1,furyIncomingDamageMultiplier:1.1};
-    app.formulaClassification='SOURCE_EXACT_TROOP_THRESHOLDS_WITH_SIMULATED_HP_PROXY_AND_FURY_MULTIPLIERS';
-    app.valueEvidence={classification:'SOURCE_EXACT_THRESHOLDS_WITH_SIMULATED_METRIC_AND_DAMAGE_VALUES',sourceEffectId:'118',sourceChance,
+    app.values={troopRatioThresholds:[.75,.5],furyOutgoingDamageMultiplier:1.1,furyIncomingDamageMultiplier:1.1,lianChienOutgoingDamageMultiplier:1.15};
+    app.formulaClassification='SOURCE_EXACT_TROOP_THRESHOLDS_WITH_SIMULATED_HP_PROXY_AND_GRANTED_BUFF_VALUES';
+    app.valueEvidence={classification:'SOURCE_EXACT_THRESHOLDS_WITH_SIMULATED_METRIC_AND_GRANTED_BUFF_VALUES',sourceEffectId:'118',sourceChance,
       sourceDetail:detail,sourceTroopRatioThresholds:[.75,.5],simulatedMetric:'target current P2 HP divided by maximum HP',
-      simulatedFuryDamageMultipliers:{outgoing:1.1,incoming:1.1}};
+      simulatedFuryDamageMultipliers:{outgoing:1.1,incoming:1.1},sourceRelationshipId:'nlew-rel-063',simulatedLienChienOutgoingDamageMultiplier:1.15};
     app.unresolvedMechanics=['P2_CURRENT_HP_AS_TROOP_COUNT_PROXY','SOURCE_THI_HUYET_THRESHOLD_TIMING_UNPUBLISHED',
-      'SOURCE_FURY_DAMAGE_PERCENT_UNPUBLISHED','SOURCE_LIAN_ZHAN_EFFECT_UNPUBLISHED'];
+      'SOURCE_FURY_DAMAGE_PERCENT_UNPUBLISHED','SOURCE_LIAN_ZHAN_EFFECT_ID_UNPUBLISHED','SOURCE_LIAN_ZHAN_DAMAGE_VALUE_UNPUBLISHED'];
   }
   if(id==='119'){
     app.values={outgoingDamageMultiplier:1.1,incomingDamageMultiplier:1.1};
@@ -47056,7 +47058,7 @@ function applyMobileSourceStatus(unit,app){
    status.stacks=clamp((Number.isInteger(priorProgressiveStacks)?priorProgressiveStacks:0)+Math.max(0,added),1,limit);
  }
  if(app.kind===MOBILE_SOURCE_REVIVAL)status.stacks=clamp(priorRevivalStacks+Math.max(1,nat(values.stackCount)||1),1,99);
- status.mobileSource={sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:app.sourceId,
+ status.mobileSource={sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:app.sourceId||null,
    sourceName:app.sourceName,sourceDescription:app.sourceDescription,sourceDetail:app.detail,
    transmittedBySourceEffectId:app.transmittedBySourceEffectId||null,
    clearOnDamage:!!app.clearOnDamage,
@@ -47065,6 +47067,7 @@ function applyMobileSourceStatus(unit,app){
    applicationChanceClassification:app.chanceClassification||null,pvpChanceClassification:app.pvpChanceClassification||null,
    pvpTurns:app.pvpTurns||null,
    dispelPolicy:app.dispelPolicy||NL_GAME_DATA.statusEffects.effects[app.kind]?.dispelPolicy||'removable',
+   sourceRelationshipId:app.sourceRelationshipId||null,
    formulaClassification:app.formulaClassification||'SOURCE_EXACT_BEHAVIOR_WITH_P2_ADAPTER',wikiStack:!!app.stack,valueEvidence:app.valueEvidence||null,
    unresolvedMechanics:app.unresolvedMechanics||[]};
  if(app.sourceId==='122')mobileRefreshSourceMaxTroops(unit);
@@ -47474,11 +47477,19 @@ function mobileApplySourceThiHuyetOnHit(attacker,target,hit,targetTroopRatio,opt
    sourceDescription:source?.ing||'',simulatedOutgoingDamageMultiplier:outgoing,simulatedIncomingDamageMultiplier:incoming},
   unresolvedMechanics});
  if(!applied)return null;
- const belowHalf=targetTroopRatio<Number(thresholds[1]||.5),trigger={sourceEffectId:'118',resultSourceEffectId:'119',target:target.name,team:target.team,slot:target.slot,
+ const belowHalf=targetTroopRatio<Number(thresholds[1]||.5),lianMultiplier=Number(values.lianChienOutgoingDamageMultiplier)||1.15,
+  lianApplied=belowHalf&&applyMobileSourceStatus(attacker,{sourceName:'Liên Chiến',sourceDescription:'Được cấp bởi Thị Huyết khi mục tiêu dưới 50% quân.',
+   sourceRelationshipId:'nlew-rel-063',kind:MOBILE_SOURCE_LIEN_CHIEN_STATUS,turns:duration,chance:1,
+   values:{outgoingDamageMultiplier:lianMultiplier},dispelPolicy:'removable',formulaClassification:'SIMULATED_UNMAPPED_LIEN_CHIEN_15_PERCENT_OUTGOING_DAMAGE',
+   valueEvidence:{classification:'SOURCE_RELATIONSHIP_WITH_SIMULATED_UNMAPPED_EFFECT',sourceRelationshipId:'nlew-rel-063',
+    sourceEdition:'VNG_WIKI_MOBILE_CURRENT',sourceUrl:'https://ngoalong.vnggames.com/ngoa-long-wiki/hieu-ung',
+    simulatedOutgoingDamageMultiplier:lianMultiplier},unresolvedMechanics:['SOURCE_LIAN_ZHAN_EFFECT_ID_UNPUBLISHED','SOURCE_LIAN_ZHAN_DAMAGE_VALUE_UNPUBLISHED']}),
+  trigger={sourceEffectId:'118',resultSourceEffectId:'119',actor:attacker.name,target:target.name,team:target.team,slot:target.slot,
   targetTroopRatioBefore:targetTroopRatio,threshold:furyThreshold,furyApplied:true,furyDuration:duration,
   outgoingDamageMultiplier:outgoing,incomingDamageMultiplier:incoming,linkedCombatThreshold:belowHalf,
+  lianChienApplied:lianApplied,lianChienSourceRelationshipId:belowHalf?'nlew-rel-063':null,lianChienOutgoingDamageMultiplier:lianApplied?lianMultiplier:null,
   classification:'SOURCE_EXACT_THRESHOLD_AND_FURY_DURATION_WITH_SIMULATED_HP_PROXY_AND_DAMAGE_VALUES',
-  unresolvedMechanics:[...new Set([...unresolvedMechanics,...(belowHalf?['SOURCE_LIAN_ZHAN_EFFECT_UNPUBLISHED']:[])])]};
+  unresolvedMechanics:[...new Set([...unresolvedMechanics,...(belowHalf?['SOURCE_LIAN_ZHAN_EFFECT_ID_UNPUBLISHED','SOURCE_LIAN_ZHAN_DAMAGE_VALUE_UNPUBLISHED']:[])])]};
  hit.mobileSourceThiHuyetTrigger=trigger;
  if(Array.isArray(battle.nlContentCPendingThiHuyetTriggers))battle.nlContentCPendingThiHuyetTriggers.push(trigger);
  return trigger;
@@ -47619,6 +47630,10 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
   multiplier:sourceFuryOutgoingMultiplier*sourceFuryIncomingMultiplier,
   outgoingMultiplier:sourceFuryOutgoingMultiplier,incomingMultiplier:sourceFuryIncomingMultiplier,
   formulaClassification:'SIMULATED_FINAL_DAMAGE_DEALT_AND_RECEIVED'};
+ const lianChienStatus=(attacker?.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_LIEN_CHIEN_STATUS&&effect.turns>0);
+ if(lianChienStatus)hit.mobileSourceLienChienScaling={sourceRelationshipId:lianChienStatus.mobileSource?.sourceRelationshipId||'nlew-rel-063',
+  multiplier:Number(lianChienStatus.mobileSourceValues?.outgoingDamageMultiplier)||1.15,
+  formulaClassification:lianChienStatus.mobileSource?.formulaClassification||'SIMULATED_UNMAPPED_LIEN_CHIEN_15_PERCENT_OUTGOING_DAMAGE'};
  if(sourceCritEffect&&criticalHit)hit.mobileSourceCriticalDamage={sourceEffectId:sourceCritEffect.mobileSource?.sourceEffectId||'127',
    sourceTargetMultiplier:sourceCritTarget,simulatedP2BaseMultiplier:MOBILE_P2_BASE_CRIT_DAMAGE_MULTIPLIER,
    relativeDamageMultiplier:sourceCritTarget/MOBILE_P2_BASE_CRIT_DAMAGE_MULTIPLIER,
@@ -47777,7 +47792,10 @@ function mobileAppendSourceThiHuyetTriggers(event){
  event.mobileSourceThiHuyetTriggers=pending.map(row=>({...row}));
  event.description+=' · Thị Huyết: Cuồng Bạo được kích hoạt khi đánh mục tiêu dưới 75% quân ('+
   pending.map(row=>row.target+' '+Math.round(row.targetTroopRatioBefore*100)+'%').join(', ')+').';
- event.description+=' SIMULATED: P2 dùng tỉ lệ HP làm đại diện quân và +10% sát thương cuối gây/nhận; dưới 50% còn cần hiệu ứng Liên Chiến chưa có thông số nguồn.';
+ const lien=pending.filter(row=>row.linkedCombatThreshold),lienApplied=lien.filter(row=>row.lianChienApplied);
+ if(lienApplied.length)event.description+=' · Liên Chiến mô phỏng: +15% sát thương gây ra trong 30 lượt.';
+ event.description+=' SIMULATED: P2 dùng tỉ lệ HP làm đại diện quân; Cuồng Bạo +10% sát thương cuối gây/nhận và Liên Chiến +15% sát thương gây ra. ID/công thức Liên Chiến chưa được nguồn xác nhận.';
+ if(lien.length!==lienApplied.length)event.description+=' Liên Chiến không được áp dụng cho '+lien.filter(row=>!row.lianChienApplied).map(row=>row.actor).join(', ')+' do hiệu ứng cấm nhận buff.';
  event.state=p2Snapshot();battle.log=event.description;
  const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
  return pending.length;

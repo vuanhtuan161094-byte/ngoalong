@@ -479,9 +479,11 @@ def main():
             thiHuyetProbe.skill?.desc?.includes('bản thân nhận [Thị Huyết], duy trì 3 lượt')&&thiHuyetApp?.scope==='self'&&thiHuyetApp.turns===3&&
             thiHuyetApp.chance===.8&&thiHuyetApp.chanceClassification==='SOURCE_EXACT_EFFECT_ROW_CHANCE'&&thiHuyetApp.dispelPolicy==='undispellable'&&
             thiHuyetApp.values?.troopRatioThresholds?.[0]===.75&&thiHuyetApp.values?.troopRatioThresholds?.[1]===.5&&
-            thiHuyetApp.formulaClassification==='SOURCE_EXACT_TROOP_THRESHOLDS_WITH_SIMULATED_HP_PROXY_AND_FURY_MULTIPLIERS'&&
+            thiHuyetApp.values?.lianChienOutgoingDamageMultiplier===1.15&&thiHuyetApp.valueEvidence?.sourceRelationshipId==='nlew-rel-063'&&
+            thiHuyetApp.formulaClassification==='SOURCE_EXACT_TROOP_THRESHOLDS_WITH_SIMULATED_HP_PROXY_AND_GRANTED_BUFF_VALUES'&&
             thiHuyetApp.unresolvedMechanics?.includes('SOURCE_FURY_DAMAGE_PERCENT_UNPUBLISHED')&&
-            thiHuyetApp.unresolvedMechanics?.includes('SOURCE_LIAN_ZHAN_EFFECT_UNPUBLISHED');
+            thiHuyetApp.unresolvedMechanics?.includes('SOURCE_LIAN_ZHAN_EFFECT_ID_UNPUBLISHED')&&
+            thiHuyetApp.unresolvedMechanics?.includes('SOURCE_LIAN_ZHAN_DAMAGE_VALUE_UNPUBLISHED');
           checks.mobileSourceThiHuyetDescriptorDiagnostics={probe:thiHuyetProbe&&{mapId:thiHuyetProbe.mapId,npcId:thiHuyetProbe.npcId,skill:thiHuyetProbe.skill,effects:thiHuyetProbe.effects},application:thiHuyetApp};
           const moraleOf=(descriptor,scope,amount,mode)=>descriptor?.sourceMoraleEffects?.find(effect=>effect.scope===scope&&
             (mode?effect.mode===mode:effect.delta===amount)&&(mode||effect.delta===amount));
@@ -1655,38 +1657,55 @@ def main():
             for(const unit of thiHuyetBattle.p){unit.hp=Math.floor(unit.maxHp*.7);unit.alive=true;}
             thiHuyetCaster.morale=0;q.perform(thiHuyetCaster);
             const belowEvent=thiHuyetBattle.events.at(-1),belowFury=thiHuyetCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='119'),
-              belowSnapshot=belowEvent?.state?.e?.find(unit=>unit.slot===thiHuyetCaster.slot)?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='119');
+              belowSnapshot=belowEvent?.state?.e?.find(unit=>unit.slot===thiHuyetCaster.slot)?.effects?.find(effect=>effect.mobileSource?.sourceEffectId==='119'),
+              below75Lien=thiHuyetCaster.effects.some(effect=>effect.kind==='mobile-source-lien-chien');
             for(const unit of thiHuyetBattle.p){unit.hp=Math.floor(unit.maxHp*.49);unit.alive=true;}
             thiHuyetCaster.morale=0;q.perform(thiHuyetCaster);
-            const lowerEvent=thiHuyetBattle.events.at(-1),lowerTrigger=lowerEvent?.mobileSourceThiHuyetTriggers?.find(row=>row.linkedCombatThreshold);
+            const lowerEvent=thiHuyetBattle.events.at(-1),lowerTrigger=lowerEvent?.mobileSourceThiHuyetTriggers?.find(row=>row.linkedCombatThreshold),
+              lowerLienStatus=thiHuyetCaster.effects.find(effect=>effect.kind==='mobile-source-lien-chien'),
+              lowerLienSnapshot=lowerEvent?.state?.e?.find(unit=>unit.slot===thiHuyetCaster.slot)?.effects?.find(effect=>effect.kind==='mobile-source-lien-chien');
             const furyActor=structuredClone(thiHuyetCaster),plainActor=structuredClone(thiHuyetCaster),plainTarget=structuredClone(thiHuyetBattle.p[0]),
-              plainOutTarget=structuredClone(thiHuyetBattle.p[0]),incomingPlainTarget=structuredClone(thiHuyetBattle.p[0]),furyTarget=structuredClone(thiHuyetBattle.p[0]);
+              plainOutTarget=structuredClone(thiHuyetBattle.p[0]),incomingPlainTarget=structuredClone(thiHuyetBattle.p[0]),furyTarget=structuredClone(thiHuyetBattle.p[0]),
+              lianActor=structuredClone(thiHuyetCaster),noLianActor=structuredClone(thiHuyetCaster),lianTarget=structuredClone(thiHuyetBattle.p[0]),noLianTarget=structuredClone(thiHuyetBattle.p[0]);
             if(belowFury)furyTarget.effects.push(structuredClone(belowFury));
-            plainActor.effects=plainActor.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='119');
+            for(const actor of [plainActor,lianActor,noLianActor])actor.effects=actor.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='119');
+            for(const actor of [furyActor,plainActor])actor.effects=actor.effects.filter(effect=>effect.mobileSource?.sourceRelationshipId!=='nlew-rel-063');
+            noLianActor.effects=noLianActor.effects.filter(effect=>effect.mobileSource?.sourceRelationshipId!=='nlew-rel-063');
             for(const unit of [plainTarget,plainOutTarget,incomingPlainTarget])unit.effects=unit.effects.filter(effect=>effect.mobileSource?.sourceEffectId!=='119');
-            for(const unit of [furyActor,plainActor]){unit.hp=unit.maxHp=1000000000000;unit.atk=unit.catk=unit.matk=1000000;unit.crit=0;}
-            for(const unit of [plainTarget,plainOutTarget,incomingPlainTarget,furyTarget]){unit.hp=unit.maxHp=1000000000000;unit.def=unit.tdef=unit.mdef=0;unit.alive=true;}
+            for(const unit of [furyActor,plainActor,lianActor,noLianActor]){unit.hp=unit.maxHp=1000000000000;unit.atk=unit.catk=unit.matk=1000000;unit.crit=0;}
+            for(const unit of [plainTarget,plainOutTarget,incomingPlainTarget,furyTarget,lianTarget,noLianTarget]){unit.hp=unit.maxHp=1000000000000;unit.def=unit.tdef=unit.mdef=0;unit.alive=true;}
             const priorFurySeed=thiHuyetBattle.seed;thiHuyetBattle.seed=1357911;const furyOut=c.p2Hit(structuredClone(furyActor),plainTarget,'physical',1);
             thiHuyetBattle.seed=1357911;const plainOut=c.p2Hit(structuredClone(plainActor),plainOutTarget,'physical',1);
             thiHuyetBattle.seed=1357911;const incomingFury=c.p2Hit(structuredClone(plainActor),furyTarget,'physical',1);
-            thiHuyetBattle.seed=1357911;const incomingPlain=c.p2Hit(structuredClone(plainActor),incomingPlainTarget,'physical',1);thiHuyetBattle.seed=priorFurySeed;
+            thiHuyetBattle.seed=1357911;const incomingPlain=c.p2Hit(structuredClone(plainActor),incomingPlainTarget,'physical',1);
+            thiHuyetBattle.seed=1357911;const lianOut=c.p2Hit(structuredClone(lianActor),lianTarget,'physical',1);
+            thiHuyetBattle.seed=1357911;const noLianOut=c.p2Hit(structuredClone(noLianActor),noLianTarget,'physical',1);thiHuyetBattle.seed=priorFurySeed;
             const furyActorStatus=thiHuyetCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='119');
             checks.mobileSourceThiHuyetNativeP2=cast?.skill===thiHuyetProbe?.skill?.name&&status?.turns===3&&status.mobileSource?.dispelPolicy==='undispellable'&&
               castSnapshot?.turns===3&&dispel===0&&thiHuyetCaster.effects.some(effect=>effect.mobileSource?.sourceEffectId==='118'&&effect.turns===3)&&
               !aboveFury&&!(aboveEvent?.mobileSourceThiHuyetTriggers||[]).length&&belowFury?.turns===30&&belowFury.mobileSource?.sourceEffectId==='119'&&
+              !below75Lien&&
               belowFury.mobileSourceValues?.outgoingDamageMultiplier===1.1&&belowFury.mobileSourceValues?.incomingDamageMultiplier===1.1&&
               belowEvent?.mobileSourceThiHuyetTriggers?.some(row=>row.sourceEffectId==='118'&&row.resultSourceEffectId==='119'&&row.targetTroopRatioBefore===.7)&&
-              belowSnapshot?.turns===30&&lowerTrigger?.targetTroopRatioBefore===.49&&lowerTrigger?.unresolvedMechanics?.includes('SOURCE_LIAN_ZHAN_EFFECT_UNPUBLISHED')&&
+              belowSnapshot?.turns===30&&lowerTrigger?.targetTroopRatioBefore===.49&&lowerTrigger?.lianChienApplied===true&&
+              lowerTrigger?.lianChienSourceRelationshipId==='nlew-rel-063'&&lowerTrigger?.lianChienOutgoingDamageMultiplier===1.15&&
+              lowerLienStatus?.turns===30&&lowerLienStatus.mobileSource?.sourceEffectId===null&&lowerLienStatus.mobileSource?.sourceRelationshipId==='nlew-rel-063'&&
+              lowerLienStatus.mobileSourceValues?.outgoingDamageMultiplier===1.15&&lowerLienSnapshot?.mobileSourceValues?.outgoingDamageMultiplier===1.15&&
+              lowerTrigger?.unresolvedMechanics?.includes('SOURCE_LIAN_ZHAN_EFFECT_ID_UNPUBLISHED')&&lowerTrigger?.unresolvedMechanics?.includes('SOURCE_LIAN_ZHAN_DAMAGE_VALUE_UNPUBLISHED')&&
               thiHuyetCaster.effects.filter(effect=>effect.mobileSource?.sourceEffectId==='119').length===1&&
-              lowerEvent?.description?.includes('SIMULATED')&&furyOut?.amount>plainOut?.amount&&incomingFury?.amount>incomingPlain?.amount&&
-              Math.abs(furyOut.amount-Math.floor(plainOut.amount*1.1))<=1&&Math.abs(incomingFury.amount-Math.floor(incomingPlain.amount*1.1))<=1&&
+              thiHuyetCaster.effects.filter(effect=>effect.mobileSource?.sourceRelationshipId==='nlew-rel-063').length===1&&
+              lowerEvent?.description?.includes('SIMULATED')&&lowerEvent?.description?.includes('+15%')&&
+              furyOut?.amount>plainOut?.amount&&incomingFury?.amount>incomingPlain?.amount&&
+              lianOut?.amount>noLianOut?.amount&&Math.abs(furyOut.amount-Math.floor(plainOut.amount*1.1))<=1&&
+              Math.abs(lianOut.amount-Math.floor(noLianOut.amount*1.15))<=1&&Math.abs(incomingFury.amount-Math.floor(incomingPlain.amount*1.1))<=1&&
               furyActorStatus?.mobileSourceValues?.outgoingDamageMultiplier===1.1;
             checks.mobileSourceThiHuyetNativeDiagnostics={cast:{skill:cast?.skill,status,snapshot:castSnapshot,dispel},
               aboveThreshold:{triggerCount:aboveEvent?.mobileSourceThiHuyetTriggers?.length||0,unexpectedFury:aboveFury},
               below75:{event:belowEvent&&{description:belowEvent.description,triggers:belowEvent.mobileSourceThiHuyetTriggers},status:belowFury,snapshot:belowSnapshot},
-              below50:{trigger:lowerTrigger,description:lowerEvent?.description},
+              below50:{trigger:lowerTrigger,status:lowerLienStatus,snapshot:lowerLienSnapshot,description:lowerEvent?.description},
               damage:{furyOut:furyOut?.amount,plainOut:plainOut?.amount,incomingFury:incomingFury?.amount,incomingPlain:incomingPlain?.amount,
-                actorFuryCount:furyActor.effects.filter(effect=>effect.kind==='mobile-source-fury').length,targetFuryCount:furyTarget.effects.filter(effect=>effect.kind==='mobile-source-fury').length}};
+                lianOut:lianOut?.amount,noLianOut:noLianOut?.amount,actorFuryCount:furyActor.effects.filter(effect=>effect.kind==='mobile-source-fury').length,
+                targetFuryCount:furyTarget.effects.filter(effect=>effect.kind==='mobile-source-fury').length}};
           }else {checks.mobileSourceThiHuyetNativeP2=false;checks.mobileSourceThiHuyetNativeDiagnostics={battle:!!thiHuyetBattle,caster:!!thiHuyetCaster,probe:thiHuyetProbe};}
           q.closeBattle('city');q.setGame(beforeStatusProbe);
           const gb=launchStatusProbe(guardProbe),ga=gb?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Thủ Hộ');
