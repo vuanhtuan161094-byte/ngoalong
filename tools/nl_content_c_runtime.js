@@ -1493,6 +1493,45 @@ function wikiExtraSourceApplications(skill,effects,existing){
   '96':{instant:'instant-cleanse-limited',values:()=>({count:1})},
   '97':{instant:'instant-cleanse-limited',values:()=>({count:2})},
   '98':{instant:'instant-dispel-limited',values:()=>({count:2})},
+  '138':{values:n=>({lowTroopDefense:n})},
+  '148':{values:n=>({damageToAttackRatio:n})},
+  '150':{values:n=>({damagePerTargetDebuff:n})},
+  '156':{values:n=>({'wiki-tdef':n})},
+  '158':{values:n=>({undamagedTurnAttack:n})},
+  '165':{values:n=>({alternatingAttackDefense:n})},
+  '166':{values:n=>({defensePerReceivedHit:n})},
+  '175':{values:n=>({'wiki-atk':n,'wiki-catk':n,'wiki-matk':n,'wiki-def':n,'wiki-tdef':n,'wiki-mdef':n})},
+  '179':{values:n=>({defenseLossPerDebuff:n})},
+  '182':{stack:true,values:n=>({wikiDamage:-n})},
+  '183':{values:n=>({excessMoraleDamage:n})},
+  '185':{values:n=>({shieldBreakBonus:n})},
+  '188':{values:()=>({preActionDispel:1})},
+  '191':{values:n=>({undamagedTurnAttack:n})},
+  '196':{kind:MOBILE_LIFESTEAL_STATUS,values:n=>({lifestealDamageMultiplier:n})},
+  '204':{values:n=>({consecutiveSkillAttack:n})},
+  '211':{values:n=>({extraReceivedTroopLoss:n})},
+  '214':{stack:true,values:n=>({'wiki-atk':n})},
+  '222':{values:n=>({cleanAttackDefense:n})},
+  '227':{kind:MOBILE_NO_BUFFS_STATUS,values:{}},
+  '230':{values:n=>({troopRatioPierce:n})},
+  '232':{values:n=>({'wiki-catk':n})},
+  '236':{values:n=>({teamDamageHeal:n})},
+  '239':{values:n=>({attackPerBeneficial:n})},
+  '240':{values:n=>({skillDamagePenalty:n})},
+  '241':{values:n=>({lowTroopAttackPenalty:n})},
+  '242':{values:n=>({criticalChanceReduction:n})},
+  '243':{values:n=>({'wiki-atk':-n,'wiki-catk':-n,'wiki-matk':-n,'wiki-def':-n,'wiki-tdef':-n,'wiki-mdef':-n})},
+  '250':{stack:true,values:n=>({'wiki-matk':n,'wiki-mdef':n})},
+  '258':{values:n=>({fullTroopAttackAndTaken:n})},
+  '262':{values:()=>({moraleCostControlThreshold:100})},
+  '270':{stack:true,values:n=>({'wiki-atk':n,'wiki-catk':n,'wiki-matk':n,'wiki-def':n,'wiki-tdef':n,'wiki-mdef':n})},
+  '271':{values:n=>({wikiLowerDamage:n})},
+  '286':{values:()=>({bountyStealMorale:15})},
+  '287':{stack:true,values:n=>({'wiki-atk':n,'wiki-catk':n,'wiki-matk':n,'wiki-def':n,'wiki-tdef':n,'wiki-mdef':n})},
+  '295':{values:()=>({preserveSleepFear:1})},
+  '297':{values:()=>({tauntDamageException:1})},
+  '306':{values:n=>({lowTroopAttackPenalty:n})},
+  '318':{values:n=>({normalLostTroopRecovery:n})},
   '39':{instant:'instant-morale-steal',values:()=>({})},
   '87':{values:()=>({extraHitsAgainstImmunity:1})},
   '209':{values:()=>({})},
@@ -1555,6 +1594,17 @@ function wikiExtraSourceApplications(skill,effects,existing){
     valueEvidence=rawMorale?{classification:'SOURCE_EXACT_MAGNITUDE_WITH_SIMULATED_UNIT',sourceEffectId:'171',sourceDetail:ef.detail,sourceValue:parsed,unit:'unpublished',simulatedInterpretation:'morale points restored once after each affected unit action'}:
       {classification:'SIMULATED_DEFAULT_FROM_SOURCE_DESCRIPTION',sourceEffectId:'171',defaultMoralePerOwnerTurn:moralePerTurn};
     unresolvedMechanics=['SOURCE_MORALE_DETAIL_UNIT_UNPUBLISHED'];
+  }
+  const sharedRuntimeIds=new Set(['138','148','150','156','158','165','166','175','179','182','183','185','188','191','196','204','211','214','222','227','230','232','236','239','240','241','242','243','250','258','262','270','271','286','287','295','297','306','318']);
+  if(sharedRuntimeIds.has(id)){
+    const explicit=detail.match(/(\d+(?:[.,]\d+)?)\s*%/);
+    const ratio=explicit?clamp(Number(explicit[1].replace(',','.'))/100,0,1):.10;
+    values=typeof rule.values==='function'?rule.values(ratio):structuredClone(rule.values||{});
+    if(id==='188')values.preActionDispel=clamp(Number(detail.match(/^(\d+)\b/)?.[1])||1,1,5);
+    if(id==='262')values.moraleCostControlThreshold=clamp(Number(detail.match(/(\d+)\s*si khi/)?.[1])||100,1,200);
+    formulaClassification=explicit?'SOURCE_PERCENT_WITH_SHARED_P2_ADAPTER':'SOURCE_BEHAVIOR_WITH_SIMULATED_PARAMETERS';
+    valueEvidence={classification:formulaClassification,sourceEffectId:id,sourceDetail:ef.detail||'',parameters:structuredClone(values)};
+    unresolvedMechanics=explicit?[]:['SOURCE_MAGNITUDE_OR_TIMING_NOT_FULLY_PUBLISHED'];
   }
   if(id==='39'||id==='209'||id==='87'||id==='221'){
     const explicit=detail.match(/(\d+(?:[.,]\d+)?)\s*%/);
@@ -2579,6 +2629,10 @@ function applyMobileSourceStatus(unit,app,sourceActor=null){
  if(mobileBookHas(unit,MOBILE_BOOK_IMMUNE)&&NL_GAME_DATA.statusEffects.effects[app.kind]?.polarity==='harmful')return false;
  const existing=unit.effects?.find(effect=>effect.kind===app.kind);
  let values=structuredClone(app.values||{});
+ if(['148','158','166','191','204'].includes(String(app.sourceId))){
+   values.runtimeLayers=existing?.mobileSourceValues?.runtimeLayers||0;
+   values.tookDamageSinceAction=existing?.mobileSourceValues?.tookDamageSinceAction||false;
+ }
  if(app.sourceId==='296'){
    if(!sourceActor||sourceActor.team===unit.team||!sourceActor.id)return false;
    values.taunterId=sourceActor.id;values.taunterTeam=sourceActor.team;
@@ -3060,11 +3114,36 @@ function wikiHitLimits(hp,maxHp,damage,cap,threshold,revive){
  if(n>=hp&&hp>0&&revive>0){restored=Math.max(1,Math.min(hp,Math.floor(maxHp*Math.min(1,revive))));n=hp-restored;}
  return {damage:n,restored};
 }
+function mobileSharedEffectValues(unit,key){
+ return (unit?.effects||[]).filter(e=>e.turns>0&&Number.isFinite(e.mobileSourceValues?.[key])).reduce((sum,e)=>sum+e.mobileSourceValues[key],0);
+}
+function mobileSharedLayerValue(unit,key){
+ return (unit?.effects||[]).filter(e=>e.turns>0&&Number.isFinite(e.mobileSourceValues?.[key])).reduce((sum,e)=>sum+e.mobileSourceValues[key]*clamp(nat(e.mobileSourceValues.runtimeLayers),0,5),0);
+}
+function mobileSharedCombatFactors(unit,other,casting){
+ const ratio=clamp((Number(unit?.hp)||0)/Math.max(1,Number(unit?.maxHp)||1),0,1),enemyRatio=clamp((Number(other?.hp)||0)/Math.max(1,Number(other?.maxHp)||1),0,1);
+ const count=(u,polarity)=>new Set((u?.effects||[]).filter(e=>e.turns>0&&NL_GAME_DATA.statusEffects.effects[e.kind]?.polarity===polarity).map(e=>e.kind)).size;
+ const harmful=count(unit,'harmful'),beneficial=count(unit,'beneficial'),targetHarmful=count(other,'harmful');
+ const v=k=>mobileSharedEffectValues(unit,k),layers=k=>mobileSharedLayerValue(unit,k);
+ const odd=(Math.max(1,nat(unit?.nlWikiActionCount)||1)%2)===1,clean=harmful===0?v('cleanAttackDefense'):0,
+   full=ratio>=1?v('fullTroopAttackAndTaken'):0;
+ const attack=layers('damageToAttackRatio')+layers('undamagedTurnAttack')+layers('consecutiveSkillAttack')+
+   (odd?v('alternatingAttackDefense'):0)+clean+full+Math.min(1,beneficial*v('attackPerBeneficial'))+
+   Math.min(1,targetHarmful*v('damagePerTargetDebuff'))-(ratio<.5?v('lowTroopAttackPenalty'):0)-
+   (casting?v('skillDamagePenalty'):0)+(casting?v('excessMoraleDamage')*clamp((Number(unit?.nlMobileMoraleAtAction)||0)-100,0,100)/100:0);
+ const defense=v('lowTroopDefense')*(1-ratio)+layers('defensePerReceivedHit')+(odd?0:v('alternatingAttackDefense'))+clean-Math.min(.8,harmful*v('defenseLossPerDebuff'));
+ return {attack:clamp(attack,-.8,3),defense:clamp(defense,-.8,3),pierce:clamp(v('troopRatioPierce')*ratio,0,.8),taken:Math.max(1,1+full),critReduction:clamp(v('criticalChanceReduction'),0,.95)};
+}
 function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const trait=mobileTraitFactors(attacker,target,kind,attacker?.nlMobileActionPattern||'single',battle?.round||1);
  const taunt=(attacker?.effects||[]).find(effect=>effect.kind==='mobile-source-taunt-296'&&effect.turns>0&&effect.mobileSourceValues?.taunterId);
  const taunter=taunt&&[...(battle?.p||[]),...(battle?.e||[])].find(unit=>unit.id===taunt.mobileSourceValues.taunterId&&unit.team===taunt.mobileSourceValues.taunterTeam&&unit.hp>0);
- const tauntFactor=taunter&&target!==taunter&&!(target?.id===taunter.id&&target?.team===taunter.team)?clamp(Number(taunt.mobileSourceValues.nonTaunterDamageMultiplier)||0,0,1):1;
+ const tauntFactor=taunter&&!mobileSharedEffectValues(target,'tauntDamageException')&&target!==taunter&&!(target?.id===taunter.id&&target?.team===taunter.team)?clamp(Number(taunt.mobileSourceValues.nonTaunterDamageMultiplier)||0,0,1):1;
+ const sharedAttacker=mobileSharedCombatFactors(attacker,target,!!attacker?.nlMobileSourceSkillAction),sharedTarget=mobileSharedCombatFactors(target,attacker,false);
+ const shieldBreaker=mobileSharedEffectValues(attacker,'shieldBreakBonus');
+ const removedShields=shieldBreaker>0?(target?.effects||[]).filter(e=>e.turns>0&&[MOBILE_SOURCE_MAX_HP_SHIELD,MOBILE_ONE_HIT_SHIELD_STATUS,MOBILE_BOOK_SHIELD_STATUS].includes(e.kind)):[];
+ if(removedShields.length){target.effects=target.effects.filter(e=>!removedShields.includes(e));mult*=1+shieldBreaker;}
+ mult*=Math.max(.05,1+sharedAttacker.attack)*sharedTarget.taken;
  const normalElite=attacker?.nlWikiEliteNormal,normalPlan=normalElite&&attacker.nlMobileElite?.plans?.find(p=>p.pos===0),troopPlan=attacker?.nlWikiTroopNormal&&!normalPlan?attacker.nlMobileTroop?.plan:null;
  if(normalPlan?.kind)kind=normalPlan.kind;
  if(normalPlan?.mult)mult*=normalPlan.mult;
@@ -3102,7 +3181,7 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const resolvedTarget=oneHitShield?{...target,effects:structuredClone(target.effects)}:target;
  const beforeHp=target?.hp,beforeMorale=target?.morale;
  const critAdd=(attacker?.effects||[]).reduce((sum,effect)=>sum+(Number(effect.mobileSourceValues?.criticalChanceAdd)||0)*(effect.stacks||1),0);
- const attribute=mobileBookAttribute(attacker),sourceAttribute=mobileSourceFlatAttribute(attacker),effectiveAttacker=critAdd||attribute||sourceAttribute?{...attacker,crit:Math.min(.95,(Number(attacker.crit)||0)+critAdd)}:attacker;
+ const attribute=mobileBookAttribute(attacker),sourceAttribute=mobileSourceFlatAttribute(attacker),effectiveAttacker=critAdd||attribute||sourceAttribute||sharedTarget.critReduction?{...attacker,crit:clamp((Number(attacker.crit)||0)+critAdd-sharedTarget.critReduction,0,.95)}:attacker;
  if(attribute||sourceAttribute)for(const k of ['atk','catk','matk'])if(Number.isFinite(effectiveAttacker[k]))effectiveAttacker[k]+=attribute+sourceAttribute;
  const vectorField=({physical:'physicalDamageMultiplier',tactic:'tacticDamageMultiplier',magic:'magicDamageMultiplier'})[kind];
  const vectorMultiplier=vectorField?(attacker?.effects||[]).filter(effect=>effect.turns>0).reduce((factor,effect)=>{
@@ -3146,7 +3225,7 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const sourceDefenseMultiplier=guardField?(resolvedTarget?.effects||[]).filter(effect=>effect.turns>0)
    .reduce((factor,effect)=>{const value=effect.mobileSourceValues?.[defenseValueField];return Number.isFinite(value)?factor*value:factor;},1)*mobileSourceDefensePerBuffMultiplier(resolvedTarget):1;
  const teamDefense=(target?.team==='p'?battle?.p:battle?.e)?.reduce((a,u)=>a+(u.hp>0?(u.nlMobileRefine?.teamDefense||0):0),0)||0;
- const guardFactor=sourceDefenseMultiplier*(attacker?.nlMobilePierceActive?.9:1)*(1+teamDefense)*Math.max(.05,1+defWiki)*Math.max(.05,1-wikiValue(attacker,'wikiPierce'));
+ const guardFactor=sourceDefenseMultiplier*Math.max(.05,1+sharedTarget.defense)*(1-sharedAttacker.pierce)*(attacker?.nlMobilePierceActive?.9:1)*(1+teamDefense)*Math.max(.05,1+defWiki)*Math.max(.05,1-wikiValue(attacker,'wikiPierce'));
  const previousGuard=guardField?resolvedTarget?.[guardField]:undefined;
  if(Number.isFinite(previousGuard))resolvedTarget[guardField]=Math.max(0,(previousGuard+mobileBookAttribute(target))*guardFactor-(ar?.pierceFlat||0));
  let hit;
@@ -3218,7 +3297,8 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
    if(damage>0)p2Morale(target,target.type==='strategist'?34:25);
    hit.amount=damage;hit.number='-'+damage;}
  if(mobileSourceShieldAbsorbed>0)hit.mobileSourceShieldAbsorbed=mobileSourceShieldAbsorbed;
- if(hit.amount>0&&target?.effects?.some(effect=>effect.kind===MOBILE_SLEEP_STATUS))
+ if(removedShields.length)hit.mobileSourceShieldBreak={sourceEffectId:'185',count:removedShields.length,bonus:shieldBreaker};
+ if(hit.amount>0&&!mobileSharedEffectValues(target,'preserveSleepFear')&&target?.effects?.some(effect=>effect.kind===MOBILE_SLEEP_STATUS))
    target.effects=target.effects.filter(effect=>effect.kind!==MOBILE_SLEEP_STATUS);
  if(hit.amount>0&&target.hp>0){const rage=(target.effects||[]).filter(e=>e.kind==='mobile-source-rage'&&e.turns>0).reduce((n,e)=>n+(Number(e.mobileSourceValues?.moraleOnDamage)||0),0);if(rage>0)p2Morale(target,Math.min(130,rage));const recovered=mobileBookSpring(target);if(recovered)hit.mobileBookSpringHealing=recovered;}
  if(hit.amount>0&&target.hp>0){const revival=(target.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_REVIVAL&&effect.turns>0&&nat(effect.stacks)>0);
@@ -3234,7 +3314,7 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
      sourceAmount:requested,appliedDelta:(Number(attacker.morale)||0)-before,classification:fireGod.mobileSource?.formulaClassification||'SOURCE_EXACT_EFFECT_DETAIL_WITH_BURNING_HIT_MORALE_TRIGGER',
      unresolvedMechanics:fireGod.mobileSource?.unresolvedMechanics||[]};
  }
- const fear=hit.amount>0?(target.effects||[]).find(effect=>effect.turns>0&&effect.kind===MOBILE_SOURCE_CONFUSION&&
+ const fear=hit.amount>0&&!mobileSharedEffectValues(target,'preserveSleepFear')?(target.effects||[]).find(effect=>effect.turns>0&&effect.kind===MOBILE_SOURCE_CONFUSION&&
    effect.mobileSource?.sourceEffectId==='85'&&effect.mobileSource?.clearOnDamage===true):null;
  if(fear){target.effects=target.effects.filter(effect=>effect!==fear);hit.mobileSourceFearCleared='85';}
  if(hit.amount>0&&target.hp>0&&battle?.mode!=='cltq'&&!battle?.replay){
@@ -3248,6 +3328,21 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  if(hit.amount>0&&lifeSteal>0&&!mobileBookHas(attacker,MOBILE_SOURCE_NO_HEAL)&&Number.isFinite(attacker.hp)&&Number.isFinite(attacker.maxHp)){
    const healed=Math.min(Math.max(0,attacker.maxHp-attacker.hp),mobileBookBroken(attacker)?1:Math.floor(hit.amount*Math.min(1,lifeSteal)));
    attacker.hp+=healed;if(healed>0)attacker.alive=true;hit.mobileSourceHealing=healed;
+ }
+ if(hit.amount>0&&attacker.team!==target.team&&!battle?.replay){
+   for(const effect of target.effects||[]){
+     if(effect.turns<=0)continue;
+     const v=effect.mobileSourceValues||{};
+     if(v.undamagedTurnAttack)v.tookDamageSinceAction=true;
+     if(v.damageToAttackRatio||v.defensePerReceivedHit)v.runtimeLayers=Math.min(5,nat(v.runtimeLayers)+1);
+   }
+   const extra=mobileSharedEffectValues(target,'extraReceivedTroopLoss');
+   if(extra>0&&target.hp>0){
+     const amount=Math.min(target.hp,Math.floor(target.hp*clamp(extra,0,.5)));target.hp-=amount;target.alive=target.hp>0;
+     hit.amount+=amount;hit.number='-'+hit.amount;hit.mobileSourceExtraTroopLoss=amount;
+   }
+   const steal=mobileSharedEffectValues(attacker,'bountyStealMorale');
+   if(steal>0&&bountyMarked&&attacker.hp>0&&target.hp>0)hit.mobileSourceBountyMorale=mobileTransferMorale(attacker,target,steal);
  }
  mobileApplySourceThiHuyetOnHit(attacker,target,hit,tHp,opts);
  // Kinh Cúc reflects actual settled direct damage, not a second attack.
@@ -3304,6 +3399,34 @@ function mobileSourceMoraleDamageMultiplier(descriptor,target,hitIndex){
   simulatedMaximumBonus:maximumBonus,classification:scaling.classification};
 }
 // === END WIKI-SKILL-LOW-TROOP-DAMAGE ===
+function mobileSharedBeforeAction(actor){
+ if(!actor||actor.hp<=0||!battle||battle.replay)return;
+ const count=Math.floor(mobileSharedEffectValues(actor,'preActionDispel'));
+ if(count>0)mobileBookDispel(actor,Math.min(5,count));
+ for(const effect of actor.effects||[]){
+   if(effect.turns<=0)continue;
+   const v=effect.mobileSourceValues||{};
+   if(v.undamagedTurnAttack){v.runtimeLayers=v.tookDamageSinceAction?0:Math.min(5,nat(v.runtimeLayers)+1);v.tookDamageSinceAction=false;}
+ }
+}
+function mobileSharedAfterAction(actor,event,sourceCost){
+ if(!actor||actor.hp<=0||!event||!battle||battle.replay||event.actor!==actor.name)return;
+ const cast=event.mode!=='normal'&&event.mode!=='stunned'&&sourceCost>0;
+ for(const effect of actor.effects||[]){
+   if(effect.turns<=0)continue;
+   const v=effect.mobileSourceValues||{};
+   if(v.consecutiveSkillAttack)v.runtimeLayers=cast?Math.min(5,nat(v.runtimeLayers)+1):0;
+   if(cast&&v.moraleCostControlThreshold&&sourceCost>=v.moraleCostControlThreshold)
+     applyMobileSourceStatus(actor,{sourceId:'2',sourceName:'Hỗn Loạn · Khóa Vây',kind:MOBILE_CONTROL_STATUS,turns:1,values:{},formulaClassification:'SOURCE_COST_TRIGGER_WITH_SIMULATED_THRESHOLD'});
+ }
+ if(event.mode==='stunned')return;
+ const heals=[],heal=(unit,amount)=>{const n=mobileSourceRestoreFlat(unit,amount);if(n>0)heals.push({team:unit.team,slot:unit.slot,kind:'heal',heal:true,amount:n,number:'+'+n,mobileSourceSharedHeal:true});};
+ const ratio=mobileSharedEffectValues(actor,'teamDamageHeal'),damage=(event.hits||[]).filter(h=>h.team!==actor.team&&!h.heal&&!h.mobileSourceReflected&&!h.mobileCounter&&!h.mobilePeriodic).reduce((a,h)=>a+Math.max(0,Number(h.amount)||0),0);
+ if(ratio>0&&damage>0){const allies=wikiLiving(actor);for(const ally of allies)heal(ally,Math.floor(damage*clamp(ratio,0,1)/Math.max(1,allies.length)));}
+ const recover=mobileSharedEffectValues(actor,'normalLostTroopRecovery');
+ if(recover>0&&event.mode==='normal')heal(actor,Math.floor((actor.maxHp-actor.hp)*clamp(recover,0,1)));
+ if(heals.length){event.hits.push(...heals);event.description+=' · Hồi binh '+heals.reduce((n,h)=>n+h.amount,0);event.state=p2Snapshot();battle.log=event.description;}
+}
 function mobileAppendReflectionHits(event){
  if(!event?.hits?.length)return 0;
  const reflected=event.hits.flatMap(h=>Array.isArray(h.mobileSourceHits)?h.mobileSourceHits:[h]).map(h=>h.mobileSourceReflection).filter(h=>h&&!h.logged);
@@ -3912,7 +4035,9 @@ p2Perform=function(actor){
  if(battle&&!battle.replay){for(const unit of [...(battle.p||[]),...(battle.e||[])])mobileRefreshSourceMaxTroops(unit);}
  // A silence blocks the morale action, not the normal action or stored morale.
  if(actor&&battle&&!battle.replay&&battle.mode!=='cltq'){actor.nlWikiActionCount=(actor.nlWikiActionCount||0)+1;const cleanse=wikiValue(actor,'wikiPreCleanse');if(cleanse>0)mobileBookCleanse(actor,cleanse);}
+ mobileSharedBeforeAction(actor);
  const savedMorale=actor?.morale;
+ if(actor)actor.nlMobileMoraleAtAction=savedMorale;
  const silenced=!!actor&&savedMorale>=100&&(mobileBookHas(actor,MOBILE_BOOK_SILENCE)||(actor.effects||[]).some(effect=>effect.kind===MOBILE_SOURCE_SILENCE_STATUS&&effect.turns>0));
  const confusionActive=!!actor&&mobileBookHas(actor,MOBILE_SOURCE_CONFUSION)&&battle?.mode!=='cltq'&&!battle?.replay;
  const locked=!!actor&&savedMorale>=100&&(silenced||confusionActive)&&battle?.mode!=='cltq'&&!battle?.replay;
@@ -4048,6 +4173,7 @@ p2Perform=function(actor){
    if(event?.actor===actor?.name&&event.mode==='normal'){
      mobileApplySourceLureMorale(actor,event,'normal');mobileApplyBaiRenStack(actor,event,'normal');
    }
+   mobileSharedAfterAction(actor,event,sourceSkillReady?sourceMoraleCost:0);
    mobileTickPeriodic(actor,event,priorPeriodic);
    mobileApplyPoisonTransmission(actor,event);
    mobileAppendSourceDeathHits(event);
@@ -4055,7 +4181,7 @@ p2Perform=function(actor){
    mobileAdvanceProgressiveVulnerability(actor,event);
    if(synthesizedElitePreAction&&battle&&!battle.finished)finishBattle();
    return result;
- }finally{if(battle){delete battle.nlContentCPendingHuyetCucHits;delete battle.nlContentCPendingThiHuyetTriggers;}restoreLockedMorale();restoreCostPayment();p2Morale=originalMorale;if(actor){delete actor.nlWikiTroopNormal;delete actor.nlMobileActionPattern;delete actor.nlMobilePierceActive;delete actor.nlMobileConfusionRedirect;if(hadFateMultiplier)actor.nlMobileFateDamageMultiplier=priorFateMultiplier;else delete actor.nlMobileFateDamageMultiplier;actor.troop=originalTroop;if(hadSkillAction)actor.nlMobileSourceSkillAction=previousSkillAction;else delete actor.nlMobileSourceSkillAction;}}
+ }finally{if(battle){delete battle.nlContentCPendingHuyetCucHits;delete battle.nlContentCPendingThiHuyetTriggers;}restoreLockedMorale();restoreCostPayment();p2Morale=originalMorale;if(actor){delete actor.nlWikiTroopNormal;delete actor.nlMobileActionPattern;delete actor.nlMobileMoraleAtAction;delete actor.nlMobilePierceActive;delete actor.nlMobileConfusionRedirect;if(hadFateMultiplier)actor.nlMobileFateDamageMultiplier=priorFateMultiplier;else delete actor.nlMobileFateDamageMultiplier;actor.troop=originalTroop;if(hadSkillAction)actor.nlMobileSourceSkillAction=previousSkillAction;else delete actor.nlMobileSourceSkillAction;}}
 };
 const nlContentCBaseTarget=p2Target;
 p2Target=function(actor,mode){
