@@ -48,6 +48,39 @@ def main():
             page.screenshot(path=str(OUT/(tab+'.png')))
             metrics['visibleBrokenImages']=sum(1 for im in metrics['images'] if im['visible'] and not im['loaded'])
             report['screens'].append({'tab':tab,**metrics})
+        # U1: real default navigation, shared hero selection, legacy reachability.
+        page.locator('.nav[data-tab="barracks"]').click()
+        troop=page.locator('[data-nlc-panel="mobile-troops"]')
+        troop.wait_for(state='visible',timeout=10000)
+        assert troop.locator('[data-nlc-hero]').input_value()==chosen
+        second=roster[0]
+        troop.locator('[data-nlc-hero]').select_option(second)
+        page.wait_for_function("(id)=>window.__P2_QA__.getGame().heroDevelopment.selectedHero===id",arg=second)
+        report['u1_barracks_selected']=second
+        page.screenshot(path=str(OUT/'u1-barracks.png'))
+        page.locator('.nav[data-tab="heroes"]').click()
+        page.locator('.nlh-system-button[data-nlh-target="commander"]').click()
+        elite=page.locator('[data-nlh-system-body="commander"] [data-nlc-elite-hero]')
+        assert elite.input_value()==second
+        elite.select_option(chosen)
+        page.wait_for_function("(id)=>window.__P2_QA__.getGame().heroDevelopment.selectedHero===id",arg=chosen)
+        page.locator('.nav[data-tab="campaign"]').click()
+        campaign=page.locator('[data-nlc-panel="campaign"]')
+        campaign.wait_for(state='visible',timeout=10000)
+        assert 'Thiên Hạ' in page.locator('#nl-screen-select option:checked').inner_text()
+        report['u1_campaign_primary']=True
+        page.screenshot(path=str(OUT/'u1-campaign.png'))
+        chooser=page.locator('#nl-screen-select')
+        legacy=chooser.locator('option').evaluate_all("(opts)=>opts.find(o=>o.textContent.includes('Di sản · 28 ải'))?.value")
+        assert legacy is not None,'Legacy progression remains required for old gates'
+        chooser.select_option(legacy)
+        assert page.locator('.stage-grid').first.is_visible()
+        report['u1_legacy_reachable']=True
+        page.locator('.nav[data-tab="formation"]').click()
+        board=page.locator('.formation-board').first
+        board.wait_for(state='visible',timeout=10000)
+        assert board.locator('[data-slot]').count()==9
+        page.screenshot(path=str(OUT/'u1-formation.png'))
         page.reload(wait_until='domcontentloaded',timeout=180000)
         page.locator('.nav[data-tab="heroes"]').click()
         report['reloadSelectedHero']=page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")

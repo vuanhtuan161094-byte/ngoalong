@@ -30,3 +30,6 @@ Owner six screenshots documented in NL_PREMIUM_GAME_OVERHAUL_20261128.md: 100002
 4. Build one HTML; targeted runtime screenshot sequence and battle video (event-driven); inspect against reference contract, correct visible defects. Update state/errors and one exact-SHA candidate artifact; keep older artifacts historical, not competing downloads. Full historical regression only at integration milestone. Do not claim U1 done until runtime and evidence pass.
  
 This audit/contract changes governance only. Runtime consolidation remains pending; canonical HTML untouched. No new QA or tools for their own sake.
+
+## U1.1 implementation checkpoint
+Source patch promotes Content C campaign and Mobile troops to first semantic windows, labels old 28-stage and WEB catalog routes as legacy, and shares the saved hero selection across Mobile troop and elite screens. Existing transaction handlers and legacy progress are intact. Browser regression extended to verify primary routes, shared selection, legacy reachability and nine formation positions. Pending build/runtime verification. Legacy unlock dependencies, duplicate recruitment/formation/city paths and canonical generated HTML remain open. D2 stays current until a rebuilt candidate passes.

@@ -127,6 +127,7 @@
        const cityRoot=view.querySelector('.city-visual')?.closest('.grid-2');
        if(cityRoot&&cityRoot.parentElement===view&&head&&head.nextElementSibling!==cityRoot)view.insertBefore(cityRoot,head.nextElementSibling);
      }
+     // Retain legacy catalogues as reachable compatibility pages, not default routes.
      // B3 troop catalogue must be a real standalone semantic Barracks window,
      // not a descendant stranded inside an older hidden inventory/page root.
      if(tab==='barracks'){
@@ -134,8 +135,7 @@
        if(troopCatalog&&head&&(troopCatalog.parentElement!==view||head.nextElementSibling!==troopCatalog))
          view.insertBefore(troopCatalog,head.nextElementSibling);
      }
-     // Classic WEB 55 troops/ten formations open as the FIRST proper semantic
-     // screens while keeping all older project panels available afterward.
+     // Preserve WEB presets and catalogues; Mobile-first order is set below.
      if(tab==='barracks'||tab==='formation'){
        const newPanel=view.querySelector('[data-nlw-b4-panel="'+(tab==='barracks'?'troops':'formations')+'"]');
        if(newPanel&&head&&(newPanel.parentElement!==view||head.nextElementSibling!==newPanel))
@@ -160,6 +160,30 @@
        if(pendingLabel){for(let k=before;k<pages.length;k++)pages[k].preLabel=pendingLabel;pendingLabel=null;}
      }
      if(pendingLabel)pushPage(pendingLabel,semanticLabel(pendingLabel,'Mục'));
+     // U1: canonical Mobile entry first; old routes remain reachable until
+     // legacy gate migration is verified. No state, reward or payment mutation.
+     const has=(p,sel)=>!!(p.root?.matches?.(sel)||p.root?.querySelector?.(sel));
+     const promote=(sel,label)=>{
+       const primary=pages.find(p=>has(p,sel));
+       if(primary){primary.label=label;pages=[primary,...pages.filter(p=>p!==primary)];}
+     };
+     if(tab==='campaign'){
+       for(const p of pages){
+         if(has(p,'[data-nlc-panel="campaign-preparation"]'))p.label='Chuẩn bị xuất chiến';
+         else if(has(p,'.stage-grid'))p.label='Di sản · 28 ải · '+p.label;
+       }
+       promote('[data-nlc-panel="campaign"]','Chinh phạt · Thiên Hạ');
+     }
+     if(tab==='barracks'){
+       for(const p of pages){
+         if(has(p,'[data-nlw-b4-panel="troops"]'))p.label='Di sản WEB · '+p.label;
+         else if(has(p,'[data-nlb3-troops],[data-nlc-panel="troops"]'))p.label='Di sản · '+p.label;
+       }
+       promote('[data-nlc-panel="mobile-troops"]','Binh chủng · Mobile');
+     }
+     if(tab==='formation'){
+       for(const p of pages)if(has(p,'[data-nlw-b4-panel="formations"]'))p.label='Trận pháp · tương thích WEB';
+     }
      // City should open on its playable map, not the legacy command-center preface.
      // Prioritize playable city pages without changing campaign or Save v5 data.
      if(tab==='city'){
