@@ -509,6 +509,7 @@ const nlCityHook=NLCityRuntimeHook.createIntegration({
   catalog:NL_CITY_CATALOG,research:NL_GAME_DATA.research,
   engineApi:NLCityEngine,panelApi:NLCityPanel,
   getGame:()=>game,save:()=>save(),now:()=>Date.now(),
+  classicTaxUsed:()=>typeof nlAState==='function'?nlAState().taxUsed:0,
   findRoot:id=>document.getElementById(id),
   openLegacy:id=>{
     if(id==='academy'){tab='tech';render();return;}
@@ -526,7 +527,8 @@ nlCityHook.advance();
 if(window.__P2_ENABLE_QA__)window.__NL_CITY_QA__=Object.freeze({
   coverage:nlCityHook.coverage,
   snapshot:()=>structuredClone(game.nlCity),
-  view:()=>nlCityHook.engine.view(game,Date.now())
+  view:()=>nlCityHook.engine.view(game,Date.now()),
+  act:(input)=>{const result=nlCityHook.engine.act(game,{...input,now:Date.now()});if(result.ok&&!result.duplicate){if(typeof nlContentCRecordCityResult==='function')nlContentCRecordCityResult(result);save();render();}return result;}
 });
 // === end NL-CITY-CHAT03 ===
 """.replace("__NL_CITY_CATALOG__", json.dumps(city_catalog, ensure_ascii=False, separators=(",", ":")))

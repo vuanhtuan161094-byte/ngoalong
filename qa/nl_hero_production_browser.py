@@ -173,7 +173,104 @@ def main():
         }""")
         report['u1_hall_migration']=hall
         assert hall['palace']==hall['hall']==4 and hall['wallet'] and hall['version']==5,hall
+        # U1.6 shared tax allowance: two entry points, one daily budget.
+        tax=recruits.evaluate("""()=>{
+          const q=window.__P2_QA__,a=window.__NL_CLASSIC_A_QA__,city=window.__NL_CITY_QA__,g=structuredClone(q.getGame());
+          g.nlClassicA.taxUsed=10;g.nlCity.levels.nl_city_tax_office=1;g.nlCity.dailyUsage={};g.nlCity.cooldowns={};g.nlCity.operations={};
+          g.grain=100000;g.lastTick=Date.now()+86400000;q.setGame(g);
+          const before=a.taxRemaining(),intent={kind:'operate',id:'nl_city_tax_office',operationId:'tax',actionId:'qa:u1:shared-tax'};
+          const first=city.act(intent),mid=a.taxRemaining(),wallet=q.getGame().silver,dup=city.act(intent);
+          const noDouble=q.getGame().silver===wallet,classic=a.tax(),end=a.taxRemaining(),last=city.act({...intent,actionId:'qa:u1:tax-block'});
+          return {before,mid,end,first:first.ok,duplicate:dup.duplicate===true,noDouble,classic,blocked:!last.ok,code:last.code};
+        }""")
+        report['u1_shared_tax']=tax
+        assert tax['before']==2 and tax['mid']==1 and tax['end']==0 and tax['first'] and tax['duplicate'] and tax['noDouble'] and tax['classic'] and tax['blocked'],tax
         recruits.close()
+        # One connected game journey on a prepared starter save. Only starting
+        # resources/commander are supplied; native actions pay costs and resolve
+        # battle. No enemy HP, reward, cleared flag or battle result is injected.
+        journey=browser.new_page(viewport={'width':1280,'height':720})
+        journey.add_init_script('window.__P2_ENABLE_QA__=true;')
+        journey.on('pageerror',lambda e:report['page_errors'].append(str(e)))
+        journey.goto(GAME_URL,wait_until='domcontentloaded',timeout=180000)
+        journey.evaluate("""()=>{
+          const q=window.__P2_QA__,g=structuredClone(q.getGame());
+          g.silver=200000;g.grain=100000;g.iron=20000;g.lastTick=Date.now()+86400000;
+          g.nlContentC.mobileCommanderLevel=20;q.setGame(g);
+        }""")
+        journey.locator('.nav[data-tab="city"]').click()
+        city_result=journey.evaluate("""()=>{
+          const q=window.__P2_QA__,a=window.__NL_CLASSIC_A_QA__,city=window.__NL_CITY_QA__,before=q.getGame().silver;
+          const tax=a.tax(),afterTax=q.getGame().silver;
+          const build=city.act({kind:'build',id:'nl_city_residence',actionId:'qa:u1:journey-build'});
+          return {tax,afterTax,before,build,after:q.getGame().silver};
+        }""")
+        assert city_result['tax'] and city_result['afterTax']>city_result['before'] and city_result['build']['ok'],city_result
+        journey.screenshot(path=str(OUT/'journey-city.png'))
+        open_recruit(journey,'zhao')
+        assert journey.evaluate("window.__P2_QA__.getGame().roster.includes('zhao')")
+        journey.locator('.nlh-portrait-card[data-nlh-hero="zhao"]').click()
+        journey.locator('.nlh-system-button[data-nlh-target="training"]').click()
+        journey.locator('[data-nlh-action="trainBatch"][data-nlh-count="10"]').click()
+        assert journey.evaluate("window.__P2_QA__.getGame().hero.zhao.level")>1
+        journey.locator('.nav[data-tab="barracks"]').click()
+        # Native paid upgrade and native troop selection, using QA interfaces
+        # for deterministic cross-module action sequencing.
+        army_result=journey.evaluate("""()=>{
+          const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,h=window.__NL_HERO_SYSTEMS_QA__,a=window.__NL_CLASSIC_A2_QA__;
+          const g=q.getGame(),before=g.buildings.barracks;
+          if(before<2)a.upgrade('barracks');
+          const owner='liu',chosen=c.mobileTroopChoose(owner,'15');
+          // Train through the paid native progression owner, not direct stat edits.
+          for(const id of q.getGame().roster)for(let i=0;i<5;i++)h.trainBatch(id,10);
+          h.selectHero(owner);
+          return {before,after:q.getGame().buildings.barracks,chosen,profile:c.mobileTroopAssigned(owner),levels:Object.fromEntries(q.getGame().roster.map(id=>[id,q.getGame().hero[id].level]))};
+        }""")
+        assert army_result['after']>=2 and army_result['chosen'] and army_result['profile']['id']=='15',army_result
+        journey.locator('.nav[data-tab="equipment"]').click()
+        bridge=journey.locator('[data-nl-item-bridge]')
+        bridge.wait_for(state='visible',timeout=10000)
+        assert bridge.locator('[data-nli-hero]').input_value()=='liu'
+        bridge.locator('[data-nli-shop="1"]').click()
+        bridge.locator('[data-nli-action="buy"][data-item="mdt-equip02-1"]').click()
+        uid=journey.evaluate("window.__P2_QA__.getGame().items.find(x=>x.base==='mdt-equip02-1').uid")
+        bridge.locator('[data-nli-shop="0"]').click()
+        bridge.locator('[data-nli-action="equip"][data-uid="'+uid+'"]').click()
+        assert journey.evaluate("window.__P2_QA__.getGame().gear.liu.weapon")==uid
+        journey.screenshot(path=str(OUT/'journey-equipment.png'))
+        journey.locator('.nav[data-tab="formation"]').click()
+        journey.locator('.formation-board').wait_for(state='visible',timeout=10000)
+        # Place the newly recruited general on a free real board position.
+        slot=journey.evaluate("window.__P2_QA__.getGame().slots.findIndex(x=>!x)")
+        if not journey.evaluate("window.__P2_QA__.getGame().slots.includes('zhao')"):
+            journey.locator('.nl-deploy-roster [data-choose-hero="zhao"]').click()
+            journey.locator('.formation-board [data-slot="'+str(slot)+'"]').click()
+        assert journey.evaluate("window.__P2_QA__.getGame().slots.includes('zhao')")
+        journey.screenshot(path=str(OUT/'journey-formation.png'))
+        journey.locator('.nav[data-tab="campaign"]').click()
+        target=journey.evaluate("window.__NL_CONTENT_C_QA__.nextNpc().n.id")
+        journey.locator('[data-nlc-panel="campaign"] [data-nlc-action="next-objective"]').click()
+        journey.locator('[data-nlc-action="npc"][data-nlc-id="'+target+'"]').click()
+        assert journey.evaluate("window.__P2_QA__.debugBattle()?.nlContentC?.id")==target
+        journey.screenshot(path=str(OUT/'journey-battle.png'))
+        outcome=journey.evaluate("""(target)=>{
+          const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,b=q.debugBattle();
+          const deployed=b.p.map(u=>({id:u.id,troop:u.nlArmyProfile?.id}));
+          for(let i=0;i<1200&&!b.finished;i++)q.stepBattle();
+          const g=q.getGame(),wallet=g.silver,events=b.events?.length||0,won=!!b.won,finished=!!b.finished;
+          if(finished)q.finishBattle();
+          return {finished,won,events,deployed,cleared:c.state().cleared[target]===true,duplicateSafe:q.getGame().silver===wallet,version:g.version,legacy:g.cleared,next:c.nextNpc()?.n.id||null};
+        }""",target)
+        report['u1_connected_journey']={'classification':'PREPARED_STARTER_NATIVE_ACTIONS_NO_FORCED_WIN','city':city_result,'army':army_result,'equipmentUID':uid,'npc':target,'battle':outcome}
+        (OUT/'journey-report.json').write_text(json.dumps(report['u1_connected_journey'],indent=2))
+        assert outcome['finished'] and outcome['won'] and outcome['events']>0 and outcome['cleared'] and outcome['duplicateSafe'] and outcome['version']==5 and outcome['next']!=target,outcome
+        assert any(x['id']=='liu' and x['troop']=='15' for x in outcome['deployed']) and any(x['id']=='zhao' for x in outcome['deployed']),outcome
+        journey.screenshot(path=str(OUT/'journey-result.png'))
+        journey.reload(wait_until='domcontentloaded',timeout=180000)
+        persisted=journey.evaluate("""(id)=>{const q=window.__P2_QA__,g=q.getGame();return {clear:window.__NL_CONTENT_C_QA__.state().cleared[id]===true,gear:g.gear.liu.weapon,roster:g.roster,version:g.version,slots:g.slots}}""",target)
+        assert persisted['clear'] and persisted['gear']==uid and 'zhao' in persisted['roster'] and 'zhao' in persisted['slots'] and persisted['version']==5,persisted
+        report['u1_connected_journey']['reload']=persisted
+        journey.close()
         browser.close()
     (OUT/'report.json').write_text(json.dumps(report,indent=2))
     assert not report['page_errors'],report['page_errors']

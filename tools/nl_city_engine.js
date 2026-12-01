@@ -235,9 +235,15 @@
     function dailyCap(game,s,a) {
       const base=(balance.dailyLimits&&balance.dailyLimits[a.id])||balance.defaultDailyLimit||Number.MAX_SAFE_INTEGER;
       const effect=balance.dailyLimitExtras&&balance.dailyLimitExtras[a.id];
-      if(!effect)return base;
-      const extra=bonuses(game,s.lastAt)[effect]||0;
-      return base+extra;
+      const extra=effect?(bonuses(game,s.lastAt)[effect]||0):0;
+      const limit=base+extra;
+      // Preserve the office-specific cap while sharing the native tax budget.
+      // The city receipt/day counter remains authoritative for this route.
+      if(a.id==='tax'&&typeof options.classicTaxUsed==='function'){
+        const used=options.classicTaxUsed(game);
+        return Math.max(0,Math.min(limit,12-used));
+      }
+      return limit;
     }
     function dailyWindow(s,key,now) {
       const day=Math.floor(now/86400000),previous=s.dailyUsage[key];

@@ -107,10 +107,16 @@ payment=function(cost){
 };
 // R03 owns research. The late-binding module in R03 replaces its research
 // functions after all R03 definitions; never run two research resolvers.
+// U1.6: both tax entry points share the same total daily allowance.
+function nlACityTaxUsed(){
+ const row=game.nlCity?.dailyUsage?.['nl_city_tax_office|tax'];
+ return row?.day===Math.floor(Date.now()/86400000)&&Number.isSafeInteger(row.used)&&row.used>=0?row.used:0;
+}
+function nlATaxRemaining(){return Math.max(0,NL_A_TAX_DAILY-nlAState().taxUsed-nlACityTaxUsed());}
 function nlATax(){
   if(battle)return false;
   const a=nlAState();
-  if(a.taxUsed>=NL_A_TAX_DAILY){toast('Hôm nay đã đủ 12 lượt trưng thu.');return false;}
+  if(nlATaxRemaining()===0){toast('Hôm nay đã đủ 12 lượt trưng thu.');return false;}
   const silver=100+(game.buildings.palace||1)*125+(game.buildings.market||1)*35;
   const prestige=2+Math.floor((game.buildings.palace||1)/4);
   const receipt='tax:'+a.taxDay+':'+(a.taxUsed+1);
@@ -183,10 +189,10 @@ renderHeroes=function(){
     nlARecruitPanel()+raw.slice(roster);
 };
 function nlATaxPanel(){
-  const a=nlAState(),remaining=Math.max(0,NL_A_TAX_DAILY-a.taxUsed);
+  const a=nlAState(),remaining=nlATaxRemaining();
   const silver=100+(game.buildings.palace||1)*125+(game.buildings.market||1)*35;
   return '<section class="panel mini-box nl-a-taxes" data-nla-tax-panel="1"><h3>🏯 Thành Chính · Trưng Thu</h3>'+
-    '<p class="tiny">Thu bạc và một ít Uy danh. Giới hạn <b>12 lượt/ngày</b> trên thiết bị; số bạc mỗi lượt dựa vào cấp Thành Chính/Chợ. Tỷ lệ là thiết kế SIMULATED.</p>'+
+    '<p class="tiny">Thu bạc và một ít Uy danh. Giới hạn chung <b>12 lượt/ngày</b> (Thành Chính và Tài Vụ); số bạc mỗi lượt dựa vào cấp Thành Chính/Chợ. Tỷ lệ là thiết kế SIMULATED.</p>'+
     '<div class="line"><span>Hôm nay còn '+remaining+'/12 lượt · mỗi lượt +'+fmt(silver)+' Bạc</span>'+
     '<button class="gold-button" data-nla-tax="1" '+(remaining?'':'disabled')+'>Thu thuế</button></div></section>';
 }
@@ -231,7 +237,7 @@ document.addEventListener('click',event=>{
 if(window.__P2_ENABLE_QA__)window.__NL_CLASSIC_A_QA__=Object.freeze({
   version:1,source:'SIMULATED',snapshot:()=>structuredClone(nlAState()),
   rows:()=>NL_A_RECRUIT.map(x=>({...x})),canRecruit:id=>nlARouteReady(NL_A_RECRUIT_BY_ID.get(id)||{}),
-  tax:nlATax,recruit:nlARecruitHero,
+  tax:nlATax,taxRemaining:nlATaxRemaining,recruit:nlARecruitHero,
   resourceLabels:()=>Array.from(document.querySelectorAll('#resources .res span')).map(x=>x.textContent)
 });
 // === end NL-CLASSIC-A-V1 ===

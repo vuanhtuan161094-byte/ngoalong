@@ -104,8 +104,9 @@
     "signature": "waiting for locator(\"[data-r03-select",
     "domain": "integration",
     "test": "qa/nl_r03.py",
-    "status": "patch-pending-ci",
-    "resolution": "Stable R03 page identity; no unnecessary click rebuild; preserve draft; retain visible branch action and exact debit assertions."
+    "status": "fixed-verified-ci",
+    "resolution": "Stable R03 page identity; no unnecessary click rebuild; preserve draft; retain visible branch action and exact debit assertions.",
+    "evidence": "46566154961 focused PASS, R03 41/41"
   },
   {
     "id": "ERR-013",
@@ -113,7 +114,8 @@
     "signature": "recruit flow missing from development rail",
     "domain": "hero",
     "test": "qa/nl_review_screenshots.py",
-    "status": "patch-pending-ci",
-    "resolution": "Verify visible unified tavern, search and actual candidate rows."
+    "status": "fixed-verified-ci",
+    "resolution": "Verify visible unified tavern, search and actual candidate rows.",
+    "evidence": "46566154925 WLY2 PASS, 30-screen gate"
   }
 ]

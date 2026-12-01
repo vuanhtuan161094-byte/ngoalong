@@ -6,15 +6,15 @@
   "combat": "P2",
   "target": "Web 1280x720",
   "art": "HOLD",
-  "current_screen": "U1.5 — city hall and equipment owner consolidation + regression recovery",
+  "current_screen": "U1.6 — shared tax budget and connected native journey",
   "acceptance": "SOURCE_PATCH_PENDING_BUILD_AND_RUNTIME",
   "known_full_regression": "D2 targeted CL-P4 passed locally; full product regression remains separate",
   "benchmark": "NOT_MEASURED",
-  "notes": "ERR-011 confirmed fixed in 46561887251 (Hero207 18/18, integration 16/16, hero production, city 18/18); R03 and screenshot selector patches pending. Shared equipment selection, hall level alias, A2 recruitment route and quota transaction corrected. No broad economy rebalance or deletion.",
+  "notes": "U1.5 focused and WLY2 PASS; full job skipped. Shared tax quota and connected journey test pending new exact-SHA CI. No art modifications; retain unique producers and legacy activity routes.",
   "canonical_candidate": {
-    "code_sha": "2694591ec0cd4780677eba252c857da921680cb8",
-    "sha256": "2e819214c51d5d2453662c0c0497b645351ae2b2a63a44bb71ffe04e28e1721a",
-    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46556600863/artifacts/15443793803",
+    "code_sha": "519cbd74fbdcdd0f830036ba79d45a6a3a02172f",
+    "sha256": "1566b779451e951361f9cc206778e898a1279ae09f32ec4c4eb38a165afa8b8a",
+    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46566154961/artifacts/15449410492",
     "focused": "PASS",
     "full": "SKIPPED"
   }
