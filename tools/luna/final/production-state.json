@@ -6,11 +6,11 @@
   "combat": "P2",
   "target": "Web 1280x720",
   "art": "HOLD",
-  "current_screen": "U1.1 — Mobile primary routes and shared hero selection",
+  "current_screen": "U1.2 — shared progression gate and direct Mobile start",
   "acceptance": "SOURCE_PATCH_PENDING_BUILD_AND_RUNTIME",
   "known_full_regression": "D2 targeted CL-P4 passed locally; full product regression remains separate",
   "benchmark": "NOT_MEASURED",
-  "notes": "Mobile-first navigation and shared selected hero source patch; legacy progress still needed for old gates. Prior D2 candidate remains current until new HTML verification.",
+  "notes": "U1.1 focused PASS candidate 15443793803; U1.2 source-only changes pending build/runtime. Legacy Save flags retained; Mobile unique wins project to max 28 simulated compatibility milestones. No fake battle records.",
   "canonical_candidate": {
     "code_sha": "83fd91f6829aef9e5100f7ba447d2e8a68ff4010",
     "evidence_sha": "091cb8493c8f2d14c11f8671b6cbcfdbe0093e1f",

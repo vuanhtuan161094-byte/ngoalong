@@ -79,7 +79,7 @@ function bindNativeHeroPortraits(){
 let heroPortraitPending=false;function scheduleNativeHeroPortraits(){if(heroPortraitPending)return;heroPortraitPending=true;requestAnimationFrame(()=>{heroPortraitPending=false;bindNativeHeroPortraits();});}
 const heroPortraitView=document.getElementById('view');if(heroPortraitView&&typeof MutationObserver==='function'&&typeof requestAnimationFrame==='function'){new MutationObserver(scheduleNativeHeroPortraits).observe(heroPortraitView,{childList:true});document.addEventListener('change',scheduleNativeHeroPortraits,true);document.addEventListener('click',scheduleNativeHeroPortraits,true);scheduleNativeHeroPortraits();}
 function nlhSetArtMode(heroId,mode){const art=nlhArt(heroId);if(!['portrait','splash','character'].includes(mode)||!art[mode])return false;const state=nlhsState();state.artModes[heroId]=mode;save();render();return true;}
-function nlhStage(){return Array.isArray(game.cleared)?game.cleared.length:0;}
+function nlhStage(){return typeof nlUnifiedProgression==='function'?nlUnifiedProgression().milestone:Array.isArray(game.cleared)?game.cleared.length:0;}
 function nlhIsOpen(id){return nlhStage()>=(SYS[id]?.unlock?.campaignClears||0);}
 function nlhOwned(id){return game.roster?.includes(id)&&!!game.hero?.[id];}
 function nlhHeroStats(id){
@@ -345,8 +345,10 @@ const nlhPriorUnit=p2Unit;p2Unit=function(id,team,slot,stage){
  unit.nlhDevelopment={...b,commanderLevel:nlhsHero(id).commanderLevel,weaponLevel:nlhsHero(id).weaponLevel,inheritanceLevel:nlhsHero(id).inheritanceLevel,destinyId:nlhsHero(id).destinyId,destinyLevel:nlhsHero(id).destinyLevel,awakening:structuredClone(nlhsHero(id).awakening),ancientLevel:nlhsHero(id).ancientLevel,illusionMode:nlhsHero(id).illusionMode};
  return unit;
 };
-function nlhGrantStageMaterials(stage){
- if(!battle||battle.replay||!battle.won||battle.mode!=='campaign'||!game.cleared?.includes(stage))return false;
+function nlhGrantStageMaterials(stage,mobile=false){
+ if(!battle||battle.replay||!battle.won||battle.mode!=='campaign')return false;
+ if(mobile){if(battle.nlContentC?.kind!=='npc'||battle.nlContentC.repeat||nlhStage()<stage)return false;}
+ else if(!game.cleared?.includes(stage))return false;
  const key='hero-system:first-clear:'+stage,state=nlhsState();if(state.firstClearClaims[stage]||state.receipts.some(x=>x.id===key))return false;
  state.firstClearClaims[stage]=true;
  const reward=NL_HS.firstClearMaterialRewards[String(stage)]||{};for(const [id,n] of Object.entries(reward))state.materials[id]=(state.materials[id]||0)+n;
@@ -354,7 +356,19 @@ function nlhGrantStageMaterials(stage){
  if(Object.keys(reward).length){const result=document.querySelector('#battle-result .reward');if(result)result.insertAdjacentHTML('beforeend','<span>Vật liệu tướng · '+hsEsc(Object.entries(reward).map(([id,n])=>(NL_HS.materialCatalog[id]?.name||id)+' ×'+n).join(' · '))+' (SIMULATED)</span>');}
  return true;
 }
-const hsPriorFinish=finishBattle;finishBattle=function(){const b=battle,stage=b?.stage,first=!!b&&!b.finished&&!b.replay&&b.mode==='campaign'&&!b.nlContentC&&!b.nlAdvancedObjective&&!game.cleared?.includes(stage);const result=hsPriorFinish.apply(this,arguments);if(first&&battle===b&&b.finished&&b.won)nlhGrantStageMaterials(stage);return result;};
+const hsPriorFinish=finishBattle;finishBattle=function(){
+ const b=battle,stage=b?.stage,live=!!b&&!b.finished&&!b.replay&&b.mode==='campaign';
+ const first=live&&!b.nlContentC&&!b.nlAdvancedObjective&&!game.cleared?.includes(stage);
+ const mobile=live&&b.nlContentC?.kind==='npc'&&!b.nlContentC.repeat;
+ const before=mobile?nlhStage():0;
+ const result=hsPriorFinish.apply(this,arguments);
+ if(battle===b&&b?.finished&&b.won){
+  if(first)nlhGrantStageMaterials(stage);
+  // Do not backfill rewards during migration/load or pay both paths.
+  if(mobile&&nlhStage()>before)for(let n=before+1;n<=nlhStage();n++)nlhGrantStageMaterials(n,true);
+ }
+ return result;
+};
 function nlhHeaderTitle(system){return SYS[system]?.label||'Võ Tướng';}
 function nlhMaterialsBar(){const s=nlhsState();return '<div class="nlh-materials">'+Object.entries(NL_HS.materialCatalog).map(([id,m])=>'<span class="nlh-material">'+hsEsc(m.name)+'<b>×'+nlhFmt(s.materials[id]||0)+'</b></span>').join('')+'</div>';}
 function nlhProfile(heroId){
@@ -560,7 +574,7 @@ function nlhSystemBody(system,id){
   const f=FORMATIONS?.[game.formation]||{};return '<div class="nlh-section-head"><span>Trận Pháp · '+hsEsc(h.name)+'</span><span class="nlh-status">'+game.slots.filter(Boolean).length+'/5 tướng</span></div><h3 class="nlh-section-title">'+hsEsc(f.name||game.formation)+'</h3><p class="nlh-copy">'+hsEsc(f.desc||'')+' · chỉ số hiện tại: Công '+Math.round((f.atk||0)*100)+'% · Thủ '+Math.round((f.def||0)*100)+'% · Mưu '+Math.round((f.int||0)*100)+'%.</p><div class="nlh-facts"><div class="nlh-fact"><small>TRẬN PHÁP NỀN ĐANG CHẠY</small><b>10 ID tương thích</b></div><div class="nlh-fact"><small>PRESET CHIẾN THUẬT DỰ ÁN</small><b>24 phương án</b></div></div><button class="nlh-button" data-tab="formation">Mở bàn Bày Trận</button><p class="nlh-source-note">Đây là hệ thống nền được giữ tương thích Save; chưa khẳng định cùng cơ chế Mobile. Giao diện không nhân đôi hiệu ứng.</p>';
  }
  if(system==='rewards'){
-  const s=nlhsState(),recent=NL_HS.firstClearMaterialRewards[String(Math.min(28,nlhStage()+1))]||{};return '<div class="nlh-section-head"><span>Thưởng Võ Tướng</span><span class="nlh-status">'+nlhStage()+'/28 ải</span></div><h3 class="nlh-section-title">Thưởng phát triển theo mốc</h3><p class="nlh-copy">Vật liệu thưởng lần đầu theo mốc chiến dịch; có thể đổi thêm bằng tài nguyên kiếm được. Các số lượng vật liệu này là SIMULATED.</p><div class="nlh-facts"><div class="nlh-fact"><small>MỐC TIẾP THEO</small><b>Ải '+(Math.min(28,nlhStage()+1))+'</b></div><div class="nlh-fact"><small>GIAO DỊCH VẬT LIỆU</small><b>'+s.receipts.filter(x=>x.system==='rewards').length+'</b></div></div>'+nlhMaterials(recent)+'<button class="nlh-button" data-tab="quests">Mở nhiệm vụ và thưởng</button>'+nlhMaterialShopPanel();
+  const s=nlhsState(),recent=NL_HS.firstClearMaterialRewards[String(Math.min(28,nlhStage()+1))]||{};return '<div class="nlh-section-head"><span>Thưởng Võ Tướng</span><span class="nlh-status">'+nlhStage()+'/28 mốc mở khóa</span></div><h3 class="nlh-section-title">Thưởng phát triển theo mốc</h3><p class="nlh-copy">Vật liệu thưởng lần đầu theo mốc chiến dịch; có thể đổi thêm bằng tài nguyên kiếm được. Các số lượng vật liệu này là SIMULATED.</p><div class="nlh-facts"><div class="nlh-fact"><small>MỐC TIẾP THEO</small><b>Ải '+(Math.min(28,nlhStage()+1))+'</b></div><div class="nlh-fact"><small>GIAO DỊCH VẬT LIỆU</small><b>'+s.receipts.filter(x=>x.system==='rewards').length+'</b></div></div>'+nlhMaterials(recent)+'<button class="nlh-button" data-tab="quests">Mở nhiệm vụ và thưởng</button>'+nlhMaterialShopPanel();
  }
  if(system==='recruit'){
   const a=typeof nlARecruitPanel==='function'?nlARecruitPanel():'<p class="nlh-copy">Tửu Quán giữ luồng chiêu mộ hiện tại.</p>';const b=typeof nlHero207Panel==='function'?nlHero207Panel():'';return '<div class="nlh-section-head"><span>Chiêu Mộ</span><span class="nlh-status">'+(game.roster.length)+'/'+(typeof NL_CONTENT_C!=='undefined'?NL_CONTENT_C.counts.runtimeHeroes:221)+'</span></div><p class="nlh-copy">Chiêu mộ theo chiến dịch, Uy danh và Tháp. Không đổi ID hoặc Save. Điều kiện dự án được ghi SIMULATED.</p>'+a+b+(typeof nlContentCHeroPanel==='function'?nlContentCHeroPanel():'');

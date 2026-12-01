@@ -1188,6 +1188,8 @@ nlr03Evolve=function(id,tid){const ok=mobilePriorR03Evolve(id,tid);if(ok){delete
 const MAPS=NL_CONTENT_C.maps, HERO=new Map(NL_CONTENT_C.heroes.map(h=>[h.id,h]));
 const NPC=new Map(), MAP=new Map(MAPS.map(m=>[m.id,m])),MAP_INDEX=new Map(MAPS.map((m,i)=>[m.id,i]));
 for(const m of MAPS)m.npcs.forEach((n,i)=>NPC.set(n.id,{map:m,n,index:i}));
+// Read valid, unique source NPC IDs only; no save mutation or fake clear.
+window.__NL_MOBILE_CLEAR_COUNT__=g=>Object.entries(g?.nlContentC?.cleared||{}).filter(([id,won])=>won===true&&NPC.has(id)).length;
 if(MAPS.length!==249||NPC.size!==5063||Object.keys(NL_CONTENT_C.heroAliases).length!==364)throw Error('C source counts');
 const MOBILE_CAMPAIGN_TROOP_SOURCE_IDS=new Set();let MOBILE_CAMPAIGN_TROOP_ROWS=0;const MOBILE_CAMPAIGN_TROOP_LINK_ERRORS=[];
 for(const mapRow of MAPS)for(const npcRow of mapRow.npcs)for(const unitRow of npcRow.units||[]){
@@ -1263,7 +1265,7 @@ function nlContentCRecordCityResult(result){
  countTask('upgrade');save();return true;
 }
 const floor=()=>Math.max(0,Math.min(NL_CONTENT_C_TOWER.nativeFloors,nat(game.towerFloor)))+state().extraFloor;
-function heroReady(h){return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:game.cleared.includes(h.gate);}
+function heroReady(h){return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
 function recruit(id){
  const h=HERO.get(id),s=state();
  if(battle||!h||owned(id)||!heroReady(h)||!payment({silver:h.silver}))return false;
@@ -2568,8 +2570,10 @@ function enemyScale(o,units,scale,raw){
  return {stage,ratio,difficulty:clamp(1+Math.max(0,scale-28)*.025,1,2.8)};
 }
 function openObjective(o,units,scale){
- if(battle||nlAState().orders<1||!game.cleared.includes(1)||!game.slots.some(id=>id&&game.hero[id]?.troops>=30))return false;
- // Existing cleared stage 1 provides native launch, grain, order, turn and animation authority.
+ if(battle||nlAState().orders<1||!game.slots.some(id=>id&&game.hero[id]?.troops>=30))return false;
+ // A fresh player may start the first Mobile NPC directly. Other objective
+ // kinds still require milestone 1; stage 1 is only a native P2 launch template.
+ if(o.kind!=='npc'&&!(typeof nlProgressionGate==='function'?nlProgressionGate(1):game.cleared.includes(1)))return false;
  beginBattle(1,'campaign');
  if(!battle||battle.replay||battle.finished||battle.stage!==1||battle.mode!=='campaign')return false;
  battle.nlContentC=o;
@@ -2624,7 +2628,7 @@ function navalQuote(id){
  const i=NAVAL_ROUTES.findIndex(x=>x.id===id),r=NAVAL_ROUTES[i];if(!r)return null;
  const n=navalState(),city=game.nlCity?.levels||{},ships=nat(game.nlClassicAdvanced?.naval?.ships);
  const first=!n.cleared[id],reward={silver:Math.floor(r.silver*(first?1:.45)),grain:Math.floor(r.grain*(first?1:.45)),prestige:first?Math.floor(r.merit/2):0,merit:Math.floor(r.merit*(first?1:.45))};
- const ready=!battle&&game.cleared.includes(r.gate)&&nat(city.nl_city_naval_port)>=r.port&&nat(city.nl_city_naval_drill)>=1&&ships>=r.ships&&n.attempts<2&&(i===0||!!n.cleared[NAVAL_ROUTES[i-1].id])&&nlAState().orders>=1&&game.slots.some(h=>h&&game.hero[h]?.troops>=30);
+ const ready=!battle&&(typeof nlProgressionGate==='function'?nlProgressionGate(r.gate):game.cleared.includes(r.gate))&&nat(city.nl_city_naval_port)>=r.port&&nat(city.nl_city_naval_drill)>=1&&ships>=r.ships&&n.attempts<2&&(i===0||!!n.cleared[NAVAL_ROUTES[i-1].id])&&nlAState().orders>=1&&game.slots.some(h=>h&&game.hero[h]?.troops>=30);
  return {...r,first,reward,ready,attempts:n.attempts};
 }
 function navalPlayerShip(u,drill){
@@ -2656,7 +2660,7 @@ function settleNaval(o){
  return reward;
 }
 nlContentCNaval=Object.freeze({routes:()=>NAVAL_ROUTES.map(x=>navalQuote(x.id)),start:startNaval,state:()=>structuredClone(navalState())});
-function troopTrialReady(id){return MOBILE_TROOP_TRIAL_IDS.has(String(id))&&!state().mobileTroopTrialCleared?.[id]&&!battle&&game.cleared.includes(1)&&nlAState().orders>=1;}
+function troopTrialReady(id){return MOBILE_TROOP_TRIAL_IDS.has(String(id))&&!state().mobileTroopTrialCleared?.[id]&&!battle&&(typeof nlProgressionGate==='function'?nlProgressionGate(1):game.cleared.includes(1))&&nlAState().orders>=1;}
 function startTroopTrial(id){
  if(!troopTrialReady(id))return false;const row=MOBILE_TROOPS.units[id],scale=clamp(2+nat(row.tier)*3,2,28),role=MOBILE_TROOP_ROLES[row.type]||'infantry';
  return openObjective({kind:'troop-trial',id:String(id),title:'Diễn võ · '+row.name,boss:false,scale,xp:95+scale*12},[{slot:4,name:row.name,role,label:row.typeName,sourceTroopId:String(id),sourceTroopType:row.type,troops:250+scale*90,skill:'Diễn võ',provenance:'SIMULATED_TRIAL_SOURCE_COEFFICIENTS'}],scale);
@@ -4268,11 +4272,11 @@ function mobileTechPanel(){
  }).join('')+'<p class="tiny">Chỉ số, giá và cấp mở lấy nguyên bảng Wiki. P2 chuyển đổi Dẫn binh theo thang hiện có; Bảo Hộ được mô phỏng như giảm sát thương. Diệt/kháng chỉ áp dụng khi phe địch được xác định từ nguồn, không tự gán phe cho NPC.</p>');
 }
 function campaignPreparationPanel(){
- const slots=game.slots.filter(id=>id&&game.hero[id]),stage=Math.min(28,game.cleared.length+1),report=game.battleReports?.[0];
+ const slots=game.slots.filter(id=>id&&game.hero[id]),stage=Math.min(28,(typeof nlUnifiedProgression==='function'?nlUnifiedProgression().milestone:game.cleared.length)+1),report=game.battleReports?.[0];
  const lastLoss=report&&!report.won,eligible=typeof nlARecruitHero==='function'&&typeof nlARouteReady==='function'&&typeof NL_A_RECRUIT_BY_ID!=='undefined'&&!owned('huang')&&nlARouteReady(NL_A_RECRUIT_BY_ID.get('huang'));
  return pane('campaign-preparation','Chuẩn bị xuất chiến',
   '<p>'+slots.length+'/5 võ tướng · '+fmt(game.reserve)+' quân dự bị · '+fmt(nlAState().orders)+' quân lệnh · '+fmt(game.grain)+' lương</p>'+
-  (lastLoss?'<p>Trận trước thất bại. Hãy bổ sung quân, luyện cấp và thay đổi đội hình trước khi tái chiến.</p>':'<p>Chuẩn bị đủ binh lực trước khi xuất chiến. Tiến trình di sản: ải '+stage+'.</p>')+
+  (lastLoss?'<p>Trận trước thất bại. Hãy bổ sung quân, luyện cấp và thay đổi đội hình trước khi tái chiến.</p>':'<p>Chuẩn bị đủ binh lực trước khi xuất chiến. Mốc mở khóa kế tiếp: '+stage+'.</p>')+
   row('Quân dự bị','Chiêu binh theo chi phí hiện hành',btn('prepare-enlist','','Chiêu binh',!!battle||game.silver<600||game.grain<450))+
   (eligible?row('Hoàng Trung','Chiêu mộ theo tuyến phó bản',btn('prepare-recruit','huang','Chiêu mộ',!!battle)):'')+
   slots.map(id=>{const g=game.hero[id],cap=heroCap(id);return row(HEROES[id]?.name||id,'Lv '+g.level+' · '+fmt(g.troops)+'/'+fmt(cap)+' quân',btn('prepare-garrison',id,'Bổ sung',!!battle||game.reserve<=0||g.troops>=cap)+btn('prepare-train',id,'Luyện ×5',!!battle||game.silver<700));}).join('')+

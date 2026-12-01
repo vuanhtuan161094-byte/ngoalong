@@ -26,7 +26,7 @@ const DAILY=[
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const nat=x=>Number.isSafeInteger(x)&&x>=0?x:0;
 const owned=id=>typeof id==='string'&&game.roster.includes(id)&&Object.hasOwn(game.hero,id);
-const completed=n=>n===0||game.cleared.includes(n);
+const completed=n=>typeof nlProgressionGate==='function'?nlProgressionGate(n):n===0||game.cleared.includes(n);
 function state(){
  if(!obj(game.nlClassicWorldA4))game.nlClassicWorldA4={};
  const s=game.nlClassicWorldA4;

@@ -24,7 +24,7 @@ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const nat=x=>Number.isSafeInteger(x)&&x>=0?x:0;
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 const owned=id=>typeof id==='string'&&game.roster.includes(id)&&Object.hasOwn(game.hero,id);
-const completed=n=>game.cleared.includes(n);
+const completed=n=>typeof nlProgressionGate==='function'?nlProgressionGate(n):game.cleared.includes(n);
 const lv=id=>clamp(nat(game.nlCity?.levels?.[id]),0,20);
 const nation=()=>game.nlClassicWorldA4?.nation||'neutral';
 const today=()=>dayId();

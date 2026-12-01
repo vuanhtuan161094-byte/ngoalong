@@ -86,6 +86,35 @@ def main():
         report['reloadSelectedHero']=page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")
         report['reloadSaveVersion']=page.evaluate("window.__P2_QA__.getGame().version")
         assert report['reloadSelectedHero']==chosen and report['reloadSaveVersion']==5
+        # U1.2 isolated new-save fixture: exercise actual launch and native
+        # settlement with controlled enemy HP. This is not a human battle win.
+        fresh=browser.new_page(viewport={'width':1280,'height':720})
+        fresh.add_init_script('window.__P2_ENABLE_QA__=true;')
+        fresh.goto(GAME_URL,wait_until='domcontentloaded',timeout=180000)
+        result=fresh.evaluate("""()=>{
+          const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,g=q.getGame();
+          const before=nlUnifiedProgression(g),legacy=JSON.stringify(g.cleared),next=c.nextNpc();
+          const orders=g.nlClassicA.orders;
+          if(!next||!c.startNpc(next.n.id))return {launched:false,before};
+          const b=q.debugBattle(),isNpc=b?.nlContentC?.id===next.n.id;
+          for(const e of b.e)e.hp=0;
+          if(!b.finished)q.finishBattle();
+          const after=q.getGame(),p=nlUnifiedProgression(after),silver=after.silver,merit=after.nlClassicA.merit;
+          q.finishBattle();const repeated=q.getGame();
+          return {launched:true,isNpc,before,after:p,legacyUnchanged:JSON.stringify(after.cleared)===legacy,
+            orderOnce:after.nlClassicA.orders===orders-1,settled:c.state().cleared[next.n.id]===true,
+            gate1:nlProgressionGate(1),gate2:nlProgressionGate(2),
+            duplicateSafe:repeated.silver===silver&&repeated.nlClassicA.merit===merit,
+            saveVersion:after.version,classification:'CONTROLLED_SETTLEMENT_FIXTURE'};
+        }""")
+        report['u1_progression_fixture']=result
+        assert result['launched'] and result['isNpc'],result
+        assert result['before']['milestone']==0 and result['after']['milestone']==1,result
+        assert result['legacyUnchanged'] and result['orderOnce'] and result['settled'],result
+        assert result['gate1'] and not result['gate2'] and result['duplicateSafe'] and result['saveVersion']==5,result
+        fresh.reload(wait_until='domcontentloaded',timeout=180000)
+        assert fresh.evaluate("nlUnifiedProgression().milestone")==1
+        fresh.close()
         browser.close()
     (OUT/'report.json').write_text(json.dumps(report,indent=2))
     assert not report['page_errors'],report['page_errors']

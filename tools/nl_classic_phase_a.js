@@ -1,6 +1,20 @@
 // === NL-CLASSIC-A-V1: classic WEB resource labels, tax & named recruiting ===
 // All fees / gates / cooldowns are PROJECT SIMULATED, not VNG coefficients.
 // Save key, schema 5, legacy wood/iron/gems, 14 original heroes, Hero207 and receipts remain intact.
+// U1.2: read-only compatibility milestones, never synthesize battle wins.
+// Mobile supplies its validated NPC count after its registry initializes.
+// One unique first-clear = one simulated legacy milestone, capped at 28;
+// existing legacy progress is preserved, never added to Mobile progress.
+function nlUnifiedProgression(g=game){
+ const legacy=[...new Set((Array.isArray(g.cleared)?g.cleared:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=28))];
+ const mobile=typeof window!=='undefined'&&typeof window.__NL_MOBILE_CLEAR_COUNT__==='function'?window.__NL_MOBILE_CLEAR_COUNT__(g):0;
+ return {legacyClears:legacy.length,mobileClears:mobile,milestone:Math.min(28,Math.max(legacy.length,mobile)),legacyStages:legacy,classification:'PROJECT_SIMULATED_COMPATIBILITY'};
+}
+function nlProgressionGate(n,g=game){
+ if(!Number.isInteger(n)||n<0)return false;
+ const p=nlUnifiedProgression(g);
+ return n===0||p.legacyStages.includes(n)||p.milestone>=n;
+}
 const NL_A_RECRUIT = Object.freeze([
   {id:'zhao',method:'story',stage:0,silver:500,caption:'Chiêu mộ tân thủ / gặp gỡ tại thành'},
   {id:'huang',method:'story',stage:2,silver:650,caption:'Mở sau Trường Xã'},
@@ -92,9 +106,9 @@ function nlATax(){
 }
 function nlARouteReady(row){
   if(game.roster.includes(row.id)||!HEROES[row.id]||!game.hero)return false;
-  if(row.method==='story')return row.stage===0||game.cleared.includes(row.stage);
+  if(row.method==='story')return nlProgressionGate(row.stage);
   if(row.method==='renown')return game.prestige>=row.prestige;
-  if(row.method==='tavern')return game.cleared.includes(row.stage)&&(game.buildings.tavern||0)>=1 && nlAState().talkUsed<NL_A_TALK_DAILY;
+  if(row.method==='tavern')return nlProgressionGate(row.stage)&&(game.buildings.tavern||0)>=1 && nlAState().talkUsed<NL_A_TALK_DAILY;
   return false;
 }
 function nlARecruitCost(row){
@@ -185,7 +199,7 @@ beginBattle=function(stage,mode='campaign'){
 const nlAPriorFinish=finishBattle;
 finishBattle=function(){
   if(!battle||battle.finished||battle.replay)return nlAPriorFinish();
-  const stage=battle.stage,mode=battle.mode,first=(mode==='campaign'&&!game.cleared.includes(stage));
+  const stage=battle.stage,mode=battle.mode,first=(mode==='campaign'&&!battle.nlContentC&&!battle.nlAdvancedObjective&&!game.cleared.includes(stage));
   const out=nlAPriorFinish();
   if(battle?.finished && battle.won && first && mode==='campaign'){
     const a=nlAState(),receipt='first-clear:'+stage;
