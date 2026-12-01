@@ -248,6 +248,8 @@ function nlTypedWikiFallback(row,source,tier){
    {name:'Vàng',qty:128,maxQty:188,wallet:'gold'},
    {name:'Bạc',qty:1000,wallet:'silver'}
   ],classification:'SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER'};
+ if(id==='mat_83'&&/8 gio/.test(desc)&&/tinh nhue/.test(desc))
+  return {route:'elite-speedup',outputs:[{name:'Tăng tốc Tinh Nhuệ 8 giờ',qty:1,wallet:'elite-speedup'}],classification:'SIMULATED_TYPED_WIKI_ADAPTER',shopCostSilver:4800};
  const all=Array.isArray(source?.items)?source.items:[];
  if(id==='res_101'&&group==='Tài Nguyên'&&/Dùng ở Dinh Phủ có thể khiến Đường Ai Nấy Đi hoàn trả 100% quà/u.test(String(row.desc||'')))
   return {route:'divorce-beauty',effect:'SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'};

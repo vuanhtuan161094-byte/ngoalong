@@ -1493,6 +1493,12 @@ function wikiExtraSourceApplications(skill,effects,existing){
   '96':{instant:'instant-cleanse-limited',values:()=>({count:1})},
   '97':{instant:'instant-cleanse-limited',values:()=>({count:2})},
   '98':{instant:'instant-dispel-limited',values:()=>({count:2})},
+  '82':{instant:'instant-cleanse-morale-team',values:()=>({cleanseMorale:15})},
+  '247':{stack:true,values:n=>({severePoisonMagicRatio:n})},
+  '249':{instant:'instant-dot-detonation',values:()=>({detonationSourceId:'247',detonationCount:1})},
+  '251':{instant:'instant-dot-detonation',values:()=>({detonationSourceId:'22',detonationCount:1})},
+  '252':{instant:'instant-dot-detonation',values:()=>({detonationSourceId:'68',detonationCount:1})},
+  '317':{values:n=>({moraleGainMultiplier:0,teamPeriodicDamageRatio:n})},
   '138':{values:n=>({lowTroopDefense:n})},
   '148':{values:n=>({damageToAttackRatio:n})},
   '150':{values:n=>({damagePerTargetDebuff:n})},
@@ -1595,6 +1601,15 @@ function wikiExtraSourceApplications(skill,effects,existing){
       {classification:'SIMULATED_DEFAULT_FROM_SOURCE_DESCRIPTION',sourceEffectId:'171',defaultMoralePerOwnerTurn:moralePerTurn};
     unresolvedMechanics=['SOURCE_MORALE_DETAIL_UNIT_UNPUBLISHED'];
   }
+  if(['82','247','249','251','252','317'].includes(id)){
+    const percent=detail.match(/(\d+(?:[.,]\d+)?)\s*%/),ratio=percent?clamp(Number(percent[1].replace(',','.'))/100,0,2):.15;
+    values=typeof rule.values==='function'?rule.values(ratio):structuredClone(rule.values||{});
+    if(id==='82')values.cleanseMorale=clamp(Number(detail.match(/(\d+)\s*si khi/)?.[1])||15,0,130);
+    if(['249','251','252'].includes(id))values.detonationCount=clamp(Number(detail.match(/(\d+)\s*lan/)?.[1])||1,1,10);
+    formulaClassification='SOURCE_BEHAVIOR_WITH_SIMULATED_P2_PARAMETERS';
+    valueEvidence={classification:formulaClassification,sourceEffectId:id,sourceDetail:ef.detail||'',parameters:structuredClone(values)};
+    unresolvedMechanics=['SOURCE_EXACT_MAGNITUDE_OR_TIMING_NOT_FULLY_PUBLISHED'];
+  }
   const sharedRuntimeIds=new Set(['138','148','150','156','158','165','166','175','179','182','183','185','188','191','196','204','211','214','222','227','230','232','236','239','240','241','242','243','250','258','262','270','271','286','287','295','297','306','318']);
   if(sharedRuntimeIds.has(id)){
     const explicit=detail.match(/(\d+(?:[.,]\d+)?)\s*%/);
@@ -1638,7 +1653,7 @@ function wikiExtraSourceApplications(skill,effects,existing){
     formulaClassification=id==='90'?'SOURCE_EXACT_REMOVE_ONE_BENEFICIAL_EFFECT':'DERIVED_SOURCE_REMOVE_ALL_REMOVABLE_BENEFICIAL_EFFECTS';
     valueEvidence={classification:formulaClassification,sourceEffectId:id,sourceDescription:source.ing,scope:'actual struck enemies',preservesUndispellable:true};
   }
-  rows.push({sourceId:id,sourceName:source.name,sourceDescription:source.ing,detail:ef.detail||'',kind,mechanic:rule.instant||'wiki-shared',scope:['39','221'].includes(id)?'targets':['87','209'].includes(id)?'self':rule.instant?.startsWith('instant-dispel')?(id==='162'&&/toan phe dich/.test(context)?'enemies':'targets'):id==='96'?'self':scope,turns:rule.instant?0:turns,
+  rows.push({sourceId:id,sourceName:source.name,sourceDescription:source.ing,detail:ef.detail||'',kind,mechanic:rule.instant||'wiki-shared',scope:id==='82'?'allies':['247','249','251','252','39','221'].includes(id)?'targets':id==='317'?'self':['87','209'].includes(id)?'self':rule.instant?.startsWith('instant-dispel')?(id==='162'&&/toan phe dich/.test(context)?'enemies':'targets'):id==='96'?'self':scope,turns:rule.instant?0:turns,
     chance:id==='85'?fearApplicationChance:1,chanceClassification:id==='85'?(fearChance?'SOURCE_EXACT_EFFECT_CHANCE':'SIMULATED_DEFAULT_100_PERCENT_APPLICATION_CHANCE'):null,
     pvpChance:id==='85'?fearPvpApplicationChance:null,pvpChanceClassification:id==='85'?(fearPvpChance?'SOURCE_EXACT_PVP_CHANCE_OVERRIDE':'SIMULATED_INHERIT_PVE_APPLICATION_CHANCE'):null,
     clearOnDamage:!!rule.clearOnDamage,stack:!!rule.stack,values,dispelPolicy:sourceUndispellable?'undispellable':'removable',
@@ -2629,6 +2644,7 @@ function applyMobileSourceStatus(unit,app,sourceActor=null){
  if(mobileBookHas(unit,MOBILE_BOOK_IMMUNE)&&NL_GAME_DATA.statusEffects.effects[app.kind]?.polarity==='harmful')return false;
  const existing=unit.effects?.find(effect=>effect.kind===app.kind);
  let values=structuredClone(app.values||{});
+ if(String(app.sourceId)==='247')values.sourceMagicAttack=Math.max(1,Number(sourceActor?.matk)||Number(existing?.mobileSourceValues?.sourceMagicAttack)||1);
  if(['148','158','166','191','204'].includes(String(app.sourceId))){
    values.runtimeLayers=existing?.mobileSourceValues?.runtimeLayers||0;
    values.tookDamageSinceAction=existing?.mobileSourceValues?.tookDamageSinceAction||false;
@@ -3399,6 +3415,21 @@ function mobileSourceMoraleDamageMultiplier(descriptor,target,hitIndex){
   simulatedMaximumBonus:maximumBonus,classification:scaling.classification};
 }
 // === END WIKI-SKILL-LOW-TROOP-DAMAGE ===
+function mobileSharedDotDamage(unit,effect){
+ const v=effect?.mobileSourceValues||{};
+ if(effect?.mobileSource?.sourceEffectId==='247')return Math.max(1,Math.floor((Number(v.sourceMagicAttack)||1)*clamp(Number(v.severePoisonMagicRatio)||0,0,2)*clamp(nat(effect.stacks)||1,1,10)));
+ return Math.max(1,Math.floor(unit.hp*clamp(Number(v.currentTroopLossRatio)||0,0,1)));
+}
+function mobileSharedDetonate(target,app,event){
+ const active=(target.effects||[]).filter(e=>e.turns>0&&String(e.mobileSource?.sourceEffectId)===app.values.detonationSourceId);
+ let total=0;
+ for(let n=0;n<clamp(nat(app.values.detonationCount)||1,1,10)&&target.hp>0;n++)for(const effect of active){
+   if(target.hp<=0)break;
+   const damage=Math.min(target.hp,mobileSharedDotDamage(target,effect));target.hp-=damage;target.alive=target.hp>0;total+=damage;
+   (event.hits||(event.hits=[])).push({team:target.team,slot:target.slot,kind:'magic',amount:damage,number:'-'+damage,mobilePeriodic:true,mobileSourceNoCounter:true,mobileSourceDetonation:app.sourceId});
+ }
+ return total;
+}
 function mobileSharedBeforeAction(actor){
  if(!actor||actor.hp<=0||!battle||battle.replay)return;
  const count=Math.floor(mobileSharedEffectValues(actor,'preActionDispel'));
@@ -3677,11 +3708,14 @@ function applyMobileSourceApplications(actor,event,descriptor){
       roll=applicationChance<1?p2Random():null,passed=roll===null||roll<applicationChance;
     const pvpCap=battle.mode==='cltq'&&Number.isSafeInteger(app.pvpMax)?app.pvpMax:null;
     const maxTroopsBefore=app.sourceId==='122'?{maximum:Number(target.maxHp)||0,current:Number(target.hp)||0}:null;
+    let commandAccepted=false;
+    if(passed&&app.mechanic==='instant-cleanse-morale-team'){const removed=mobileBookCleanse(target,Infinity),before=target.morale;p2Morale(target,app.values.cleanseMorale);commandAccepted=removed>0||target.morale>before;}
+    if(passed&&app.mechanic==='instant-dot-detonation')commandAccepted=mobileSharedDetonate(target,app,event)>0;
     const transfer=passed&&app.mechanic==='instant-morale-steal'?mobileTransferMorale(actor,target,Number.isFinite(app.values.stealMoraleRatio)?target.morale*app.values.stealMoraleRatio:app.values.stealMoralePoints):null;
     if(transfer?.lost){event.mobileSourceMoraleTransfers||=[];event.mobileSourceMoraleTransfers.push({sourceEffectId:'39',target:target.id,...transfer});}
     const restored=passed&&app.mechanic==='instant-restore-troops'?mobileSourceRestoreFlat(target,Math.floor(target.maxHp*clamp(Number(app.values.restoreMaxTroopsRatio)||0,0,1))):0;
     if(restored>0){event.hits.push({team:target.team,slot:target.slot,amount:restored,number:'+'+restored,kind:'heal',heal:true,mobileSourceEffectId:'40'});}
-    const accepted=passed&&(app.mechanic==='instant-morale-steal'?transfer.lost>0:app.mechanic==='instant-restore-troops'?restored>0:app.mechanic==='instant-cleanse'?mobileBookCleanse(target,pvpCap??Infinity)>0:
+    const accepted=passed&&(['instant-cleanse-morale-team','instant-dot-detonation'].includes(app.mechanic)?commandAccepted:app.mechanic==='instant-morale-steal'?transfer.lost>0:app.mechanic==='instant-restore-troops'?restored>0:app.mechanic==='instant-cleanse'?mobileBookCleanse(target,pvpCap??Infinity)>0:
       app.mechanic==='instant-dispel'?mobileBookDispel(target,1)>0:
       app.mechanic==='instant-dispel-all'?mobileBookDispel(target,pvpCap??Infinity)>0:
       app.mechanic==='instant-cleanse-limited'?mobileBookCleanse(target,app.values.count)>0:
@@ -3914,7 +3948,18 @@ function mobileTickPeriodic(actor,event,prior){
   if(actor.hp<=0)break;
   if(!(actor.effects||[]).includes(e)||e.turns<=0)continue;
   const v=e.mobileSourceValues||{};
-  if([MOBILE_SOURCE_DESERTION,'mobile-source-poison','mobile-source-burn','mobile-source-heavenly-fire'].includes(e.kind)&&v.currentTroopLossRatio>0){
+  if(String(e.mobileSource?.sourceEffectId)==='247'){
+   const damage=Math.min(actor.hp,mobileSharedDotDamage(actor,e));actor.hp-=damage;actor.alive=actor.hp>0;
+   (event.hits||(event.hits=[])).push({team:actor.team,slot:actor.slot,kind:'magic',number:'-'+damage,amount:damage,mobilePeriodic:true,mobileSourceNoCounter:true,mobileSourceEffectId:'247'});labels.push('Kịch Độc -'+damage);
+  }else if(String(e.mobileSource?.sourceEffectId)==='317'){
+   const targets=(actor.team==='p'?battle.e:battle.p).filter(u=>u.hp>0);
+   for(const target of targets){
+     const damage=Math.min(target.hp,Math.max(1,Math.floor((Number(actor.matk)||1)*clamp(Number(v.teamPeriodicDamageRatio)||.15,0,2))));
+     target.hp-=damage;target.alive=target.hp>0;
+     (event.hits||(event.hits=[])).push({team:target.team,slot:target.slot,kind:'magic',number:'-'+damage,amount:damage,mobilePeriodic:true,mobileSourceNoCounter:true,mobileSourceEffectId:'317'});
+   }
+   if(targets.length)labels.push('Lực Đoạn');
+  }else if([MOBILE_SOURCE_DESERTION,'mobile-source-poison','mobile-source-burn','mobile-source-heavenly-fire'].includes(e.kind)&&v.currentTroopLossRatio>0){
    const damage=Math.min(actor.hp,Math.max(1,Math.floor(actor.hp*v.currentTroopLossRatio)));
    actor.hp-=damage;if(actor.hp<=0)actor.alive=false;
    (event.hits||(event.hits=[])).push({team:actor.team,slot:actor.slot,number:'-'+damage,amount:damage,kind:'physical',mobilePeriodic:true});
@@ -4061,7 +4106,7 @@ p2Perform=function(actor){
  let appliedFateMultiplier=0;
  const fortuneStatus=(actor?.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_FORTUNE&&effect.turns>0);
  if(actor&&fortuneStatus){const max=Math.max(1,Math.floor(Number(fortuneStatus.mobileSourceValues?.maxDamageMultiplier)||1));appliedFateMultiplier=1+Math.floor(p2Random()*max);actor.nlMobileFateDamageMultiplier=appliedFateMultiplier;}
- const priorPeriodic=(actor?.effects||[]).filter(e=>[MOBILE_SOURCE_DESERTION,MOBILE_SOURCE_MORALE_DOT,MOBILE_SOURCE_TURN_MORALE,MOBILE_SOURCE_REGEN,MOBILE_SOURCE_POISON,MOBILE_SOURCE_BURN,MOBILE_SOURCE_HEAVENLY_FIRE].includes(e.kind)||String(e.mobileSource?.sourceEffectId)==='209');
+ const priorPeriodic=(actor?.effects||[]).filter(e=>[MOBILE_SOURCE_DESERTION,MOBILE_SOURCE_MORALE_DOT,MOBILE_SOURCE_TURN_MORALE,MOBILE_SOURCE_REGEN,MOBILE_SOURCE_POISON,MOBILE_SOURCE_BURN,MOBILE_SOURCE_HEAVENLY_FIRE].includes(e.kind)||['209','247','317'].includes(String(e.mobileSource?.sourceEffectId)));
  const previousSkillAction=actor?.nlMobileSourceSkillAction,hadSkillAction=!!actor&&Object.hasOwn(actor,'nlMobileSourceSkillAction');
  if(moraleOnly){
   actor.troop='drum';

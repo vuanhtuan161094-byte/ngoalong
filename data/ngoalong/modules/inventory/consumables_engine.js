@@ -77,7 +77,7 @@
         if(rule.skipOwnedAvatars)requireOk(rule.kind==='OPEN_SOURCE_BUNDLE'&&rule.outputs.some(x=>x.wallet==='avatar'),'INVALID_SOURCE_AVATAR_REPEAT_POLICY');
         for(const output of rule.outputs){
           requireOk(output&&goodId(output.name)&&safe(output.qty)&&output.qty>0&&
-            ['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar'].includes(output.wallet),
+            ['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar','elite-speedup'].includes(output.wallet),
             'INVALID_SOURCE_BUNDLE_OUTPUT');
           if(output.maxQty!==undefined)requireOk(safe(output.maxQty)&&output.maxQty>=output.qty&&output.maxQty<=100000000&&
             ['commander-xp','silver','gold'].includes(output.wallet),'INVALID_SOURCE_BUNDLE_RANGE');
@@ -391,7 +391,14 @@
         outputs=[outputs[seed%outputs.length]];
       }
       for(const x of outputs){
-        requireOk(safe(x.qty)&&x.qty>0&&goodId(x.name)&&['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar'].includes(x.wallet),'INVALID_SOURCE_BUNDLE_OUTPUT');
+        requireOk(safe(x.qty)&&x.qty>0&&goodId(x.name)&&['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar','elite-speedup'].includes(x.wallet),'INVALID_SOURCE_BUNDLE_OUTPUT');
+        if(x.wallet==='elite-speedup'){
+          requireOk(x.qty===1,'INVALID_ELITE_SPEEDUP');
+          const now=Date.now(),pending=Object.entries(c.mobileElitePending||{}).filter(([id,p])=>/^\d+$/.test(id)&&c.mobileEliteUnlocked?.[id]===true&&Number.isSafeInteger(p?.from)&&Number.isSafeInteger(p?.to)&&p.to===p.from+1&&p.from>=0&&p.to<=20&&Number.isFinite(p.readyAt)&&p.readyAt>now).sort((a,b)=>a[1].readyAt-b[1].readyAt||a[0].localeCompare(b[0]));
+          requireOk(pending.length>0,'NO_ACTIVE_ELITE_UPGRADE');
+          const [,upgrade]=pending[0];upgrade.readyAt=Math.max(now,upgrade.readyAt-8*60*60*1000);
+          continue;
+        }
         if(x.wallet==='avatar'){
           requireOk(goodId(x.avatarId)&&x.qty===1,'INVALID_AVATAR_REWARD');
           if(!c.mobileAvatarUnlocks||typeof c.mobileAvatarUnlocks!=='object'||Array.isArray(c.mobileAvatarUnlocks))c.mobileAvatarUnlocks={};
