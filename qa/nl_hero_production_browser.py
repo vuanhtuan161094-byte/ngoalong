@@ -138,6 +138,25 @@ def main():
         assert result['gate1'] and not result['gate2'] and result['duplicateSafe'] and result['saveVersion']==5,result
         fresh.reload(wait_until='domcontentloaded',timeout=180000)
         assert fresh.evaluate("window.__NL_PROGRESS_QA__.snapshot().milestone")==1
+        # Isolated corrupt-save regression; never used by the earned journey.
+        invalid_clear=fresh.evaluate("""()=>{
+          const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,p=window.__NL_PROGRESS_QA__;
+          const next=c.nextNpc()?.n.id,before=p.snapshot(),g=structuredClone(q.getGame());
+          if(!next)return {next:null};
+          const commander=c.state().mobileCommanderLevel;
+          g.nlContentC.cleared[next]='false';
+          g.nlContentC.cleared['invalid-source-npc-fixture']=true;
+          q.setGame(g);
+          const after=p.snapshot(),actual=c.nextNpc()?.n.id;
+          return {next,actual,before:before.milestone,after:after.milestone,
+            validCount:window.__NL_MOBILE_CLEAR_COUNT__(q.getGame()),
+            commanderBefore:commander,commanderAfter:c.state().mobileCommanderLevel,
+            saveVersion:q.getGame().version};
+        }""")
+        report['d_invalid_clear_fixture']=invalid_clear
+        assert invalid_clear['next'] and invalid_clear['next']==invalid_clear['actual'],invalid_clear
+        assert invalid_clear['before']==invalid_clear['after']==invalid_clear['validCount']==1,invalid_clear
+        assert invalid_clear['commanderBefore']==invalid_clear['commanderAfter'] and invalid_clear['saveVersion']==5,invalid_clear
         # Check all three adapters against one real catalogue and one debit.
         fresh.close()
         recruits=browser.new_page(viewport={'width':1280,'height':720})
@@ -365,7 +384,7 @@ def main():
         sequence=[]
         for n in range(1,5):
             target=earned.evaluate("window.__NL_CONTENT_C_QA__.nextNpc()?.n.id||null")
-            assert target,target
+            assert target and target!=earned_target and target not in {row['id'] for row in sequence},target
             record={'id':target,'attempts':[]}
             for retry in range(3):
                 ready=earned.evaluate("""()=>{
