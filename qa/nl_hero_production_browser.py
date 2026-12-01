@@ -34,6 +34,13 @@ def main():
         page.locator('.nav[data-tab="heroes"]').click()
         report['runtime'] = page.evaluate("""()=>{const q=window.__P2_QA__, c=window.__NL_CONTENT_C_QA__, g=q.getGame();return {saveVersion:g.version,roster:g.roster,sourceCounts:c.counts,troopCoverage:c.mobileTroopRuntimeCoverage(),skillAudit:c.skillAudit(),auditWarning:'Unresolved, partial and retained-source-text rows counted separately; not fully implemented skill counts'}}""")
         assert report['runtime']['saveVersion']==5
+        waves=page.evaluate("""()=>{
+          const c=window.__NL_CONTENT_C_QA__;
+          const d=c.describeSkill({name:'QA heal waves',desc:'Trị liệu toàn phe ta 3 lần (mức trị liệu bằng 20% mưu công)'},'strategist',false,[]);
+          return {waves:d.sourceHealWaves||[],classification:d.skillFieldProvenance.secondaryEffects};
+        }""")
+        assert len(waves['waves'])==3 and all(w['targetMode']=='ALL_ALLIES' and w['mult']==0.2 for w in waves['waves']),waves
+        report['d_repeated_healing']=waves
         roster=report['runtime']['roster']
         assert len(roster)>=2, 'Expected two owned heroes in fresh game'
         chosen=roster[1]
@@ -422,7 +429,7 @@ def main():
             assert record['attempts'][-1]['won'] and record['attempts'][-1]['clear'],record
         promotion=earned.evaluate("""()=>{
           const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,a=window.__NL_CLASSIC_A2_QA__,tax=window.__NL_CLASSIC_A_QA__,p=window.__NL_PROGRESS_QA__;
-          while(tax.taxRemaining()>0&&q.getGame().silver<3500)tax.tax();
+          for(let n=0;n<12&&tax.taxRemaining()>0&&q.getGame().silver<3500;n++){if(!tax.tax())break;}
           if(q.getGame().buildings.barracks<2)a.upgrade('barracks');
           const rows=c.mobileTroopPlayable().map(id=>c.mobileTroopChoice('liu',id));
           const choice=rows.find(x=>x.id==='15'&&x.allowed)||rows.find(x=>x.tier===1&&x.allowed);
