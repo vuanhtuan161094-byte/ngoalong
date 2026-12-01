@@ -808,8 +808,13 @@ function mobileEliteUpgradeQuote(id){
 }
 function mobileEliteSettleTimers(){
  const s=state(),now=Date.now();let changed=false;
- for(const [id,pending] of Object.entries(s.mobileElitePending))if(pending&&Number.isFinite(pending.readyAt)&&pending.readyAt<=now){
-  s.mobileEliteLevels[id]=clamp(nat(pending.to),1,20);delete s.mobileElitePending[id];changed=true;
+ for(const [id,pending] of Object.entries(s.mobileElitePending)){
+  if(!MOBILE_ELITE_APPEARANCES.has(id)||!pending||!Number.isSafeInteger(pending.from)||!Number.isSafeInteger(pending.to)||pending.to!==pending.from+1||pending.from<0||pending.to>20||!Number.isFinite(pending.readyAt)){delete s.mobileElitePending[id];changed=true;continue;}
+  if(pending.readyAt>now)continue;
+  const current=clamp(nat(s.mobileEliteLevels[id]),0,20);
+  // A stale timer must not overwrite a newer level or grant skipped levels.
+  if(s.mobileEliteUnlocked[id]===true&&current===pending.from)s.mobileEliteLevels[id]=pending.to;
+  delete s.mobileElitePending[id];changed=true;
  }
  if(changed)save();return changed;
 }
@@ -1028,14 +1033,23 @@ function wikiEliteTrample(u,n){
  if(u.nlWikiTrample>=n){u.nlWikiTrample=0;p2Status(u,MOBILE_CONTROL_STATUS,1);}
 }
 function wikiEliteApply(actor,event,options={}){
- if(!battle||battle.replay||battle.mode==='cltq'||!actor?.nlMobileElite?.plans?.length||event?.actor!==actor.name||event.mode==='stunned'||actor.hp<=0)return false;
+ if(!battle||battle.replay||battle.mode==='cltq'||!actor?.nlMobileElite?.plans?.length||event?.actor!==actor.name||actor.hp<=0)return false;
+ // A skipped owner action still advances the same owner-turn clock. Do not
+ // execute post-action skills on a stunned turn or extend first-N-turn bonuses.
+ if(event.mode==='stunned'){if(!options.battleStart&&!options.ownerTurnStart)actor.nlWikiEliteTurns=nat(actor.nlWikiEliteTurns)+1;return false;}
  const plans=actor.nlMobileElite.plans,turn=options.battleStart?1:options.ownerTurnStart?(actor.nlWikiEliteTurns||0)+1:actor.nlWikiEliteTurns=(actor.nlWikiEliteTurns||0)+1,allies=wikiLiving(actor),enemies=wikiLiving(actor,false);
- const firstHit=(event.hits||[]).find(h=>h.team!==actor.team),primary=firstHit?(actor.team==='p'?battle.e:battle.p).find(u=>u.slot===firstHit.slot):enemies[0],low=wikiLowest(allies),normal=event.mode==='normal';
+ const firstHit=(event.hits||[]).find(h=>h.team!==actor.team&&!h.heal&&!h.mobileSourceReflected&&!h.mobileSourceElitePreAction&&!h.mobileSourceRedirect),primary=firstHit?(actor.team==='p'?battle.e:battle.p).find(u=>u.slot===firstHit.slot):enemies[0],low=wikiLowest(allies),normal=event.mode==='normal';
  const chance=n=>n>=1||n>0&&p2Random()<n,labels=[];
  const addHit=(u,kind,mult)=>{if(u&&u.hp>0&&actor.hp>0){const h=mobileSingleHit(actor,u,kind,mult);if(h)(event.hits||(event.hits=[])).push(h);}};
  const timed=(u,k,p,v,harmful=false)=>wikiTimed(u,k,p.turns||2,v,harmful?'harmful':'beneficial',p.undispellable);
  const stats=(fields,n,def=false)=>Object.fromEntries((fields|| (def?['def','tdef','mdef']:['atk','catk','matk'])).map(k=>['wiki-'+k,n]));
- const shield=(u,n)=>{if(chance(n))wikiEliteShield(u);};
+ const shield=(u,n)=>{if(u?.hp>0&&chance(n))wikiEliteShield(u);};
+ const heal=(u,ratio)=>{
+   if(!u||u.hp<=0)return 0;
+   const amount=mobileBookRestore(u,ratio);
+   if(amount>0)(event.hits||(event.hits=[])).push({team:u.team,slot:u.slot,kind:'heal',heal:true,amount,number:'+'+amount,mobileSourceEliteHeal:true});
+   return amount;
+ };
  for(const p of plans){
    if(options.battleStart?(!p.battleStart||p.phase!=='turn'):options.ownerTurnStart?(!p.ownerTurnStart||p.phase!=='turn'):(p.battleStart||p.ownerTurnStart))continue;
    if(p.phase==='normal'&&!normal||p.phase==='turn'&&(p.first&&turn>p.first||p.from&&turn<p.from||p.only&&turn!==p.only))continue;
@@ -1050,8 +1064,8 @@ function wikiEliteApply(actor,event,options={}){
    if(p.otherMorale)for(const u of allies)if(u!==actor)p2Morale(u,p.otherMorale);
    if(p.enemyMorale)for(const u of targets)p2Morale(u,-p.enemyMorale);
    if(p.moraleGuard)applyMobileSourceStatus(actor,{kind:MOBILE_SOURCE_MORALE_IMMUNITY,turns:p.moraleGuard,values:{},sourceName:'Nguyệt Hồn Tinh Nhuệ'});
-   if(p.healChance&&chance(p.healChance)){if(p.healLow&&low)mobileBookRestore(low,p.healLow);if(p.healTeam)for(const u of allies)mobileBookRestore(u,p.healTeam);}
-   if(p.extraHeal&&chance(p.extraHeal)&&allies.length)mobileBookRestore(allies[Math.floor(p2Random()*allies.length)],.12);
+   if(p.healChance&&chance(p.healChance)){if(p.healLow&&low)heal(low,p.healLow);if(p.healTeam)for(const u of allies)heal(u,p.healTeam);}
+   if(p.extraHeal&&chance(p.extraHeal)&&allies.length)heal(allies[Math.floor(p2Random()*allies.length)],.12);
    if(p.shield)wikiEliteShield(actor);if(p.shieldLow)shield(low,p.shieldLow);if(p.shieldChance)shield(actor,p.shieldChance);
    if(p.immunity)applyMobileSourceStatus(actor,{kind:MOBILE_SOURCE_DEBUFF_IMMUNE,turns:p.turns,values:{},sourceName:'Loại Bỏ Tinh Nhuệ'});
    if(p.highImmunity&&chance(p.highImmunity)){const high=[...allies].sort((x,y)=>y.hp-x.hp)[0];if(high)applyMobileSourceStatus(high,{kind:MOBILE_SOURCE_DEBUFF_IMMUNE,turns:2,values:{},sourceName:'Can Đảm Tinh Nhuệ',dispelPolicy:p.highImmunityUndispellable?'undispellable':'removable'});}
@@ -1074,7 +1088,7 @@ function wikiEliteApply(actor,event,options={}){
    if(p.vulnerabilityLayers)for(const u of enemies)wikiEliteProgressiveSoul(u,p.vulnerabilityLayers);
    if(p.lowHealthScaling)timed(actor,key+'-low',p,{wikiLowBase:p.lowHealthScaling,wikiLowMax:p.maxScaling||.8});
    if(p.cleanse)mobileBookCleanse(actor,p.cleanse);
-   if(p.healSelf)mobileBookRestore(actor,p.healSelf);if(p.healLow&&!p.healChance&&low)mobileBookRestore(low,p.healLow);
+   if(p.healSelf)heal(actor,p.healSelf);if(p.healLow&&!p.healChance&&low)heal(low,p.healLow);
    if(p.healReceived)timed(actor,key+'-heal',p,{incomingHealingMultiplier:1+p.healReceived});
    if(p.teamShield)for(const u of allies)applyMobileSourceStatus(u,{kind:MOBILE_SOURCE_MAX_HP_SHIELD,turns:p.turns,values:{maxHpShieldRatio:p.teamShield},sourceName:'Đề Kháng Tinh Nhuệ'});
    if(p.teamReduction)for(const u of allies)timed(u,key+'-protect',p,{wikiTaken:-p.teamReduction});
@@ -3290,6 +3304,13 @@ function mobileSourceMoraleDamageMultiplier(descriptor,target,hitIndex){
   simulatedMaximumBonus:maximumBonus,classification:scaling.classification};
 }
 // === END WIKI-SKILL-LOW-TROOP-DAMAGE ===
+function mobileAppendReflectionHits(event){
+ if(!event?.hits?.length)return 0;
+ const reflected=event.hits.flatMap(h=>Array.isArray(h.mobileSourceHits)?h.mobileSourceHits:[h]).map(h=>h.mobileSourceReflection).filter(h=>h&&!h.logged);
+ if(!reflected.length)return 0;
+ for(const hit of reflected){hit.logged=true;event.hits.push({...hit,number:'-'+hit.amount,kind:'physical',mobileSourceNoCounter:true,mobileSourceReflected:true});}
+ event.description+=' · Kinh Cúc phản thương '+reflected.reduce((sum,h)=>sum+h.amount,0);event.state=p2Snapshot();battle.log=event.description;return reflected.length;
+}
 function mobileAppendSourceRedirectHits(event){
  if(!event?.hits?.length)return 0;
  const sourceHits=event.hits.flatMap(hit=>hit.mobileSourceHits||[hit]),redirected=[];
@@ -3669,7 +3690,7 @@ function mobileBookCleanseRandom(u,max){
  if(removed.size)u.effects=u.effects.filter(e=>!removed.has(e));
  return removed.size;
 }
-function mobileBookRestore(u,ratio){if(mobileBookHas(u,MOBILE_SOURCE_NO_HEAL))return 0;const old=u.hp,received=(u.effects||[]).filter(effect=>effect.turns>0).reduce((factor,effect)=>{const value=effect.mobileSourceValues?.incomingHealingMultiplier;return Number.isFinite(value)?factor*Math.max(0,value):factor;},1),amount=Math.max(0,Math.round(u.maxHp*ratio*received));u.hp=Math.min(u.maxHp,u.hp+(mobileBookBroken(u)?Math.min(1,amount):amount));return u.hp-old;}
+function mobileBookRestore(u,ratio){if(!u||u.hp<=0||!Number.isFinite(ratio)||ratio<=0||mobileBookHas(u,MOBILE_SOURCE_NO_HEAL))return 0;const old=u.hp,received=(u.effects||[]).filter(effect=>effect.turns>0).reduce((factor,effect)=>{const value=effect.mobileSourceValues?.incomingHealingMultiplier;return Number.isFinite(value)?factor*Math.max(0,value):factor;},1),amount=Math.max(0,Math.round(u.maxHp*ratio*received));u.hp=Math.min(u.maxHp,u.hp+(mobileBookBroken(u)?Math.min(1,amount):amount));return u.hp-old;}
 function mobileBookDispel(u,max){let n=0;u.effects=(u.effects||[]).filter(e=>{const spec=NL_GAME_DATA.statusEffects.effects[e.kind],policy=e.mobileSource?.dispelPolicy||spec?.dispelPolicy;if(n<max&&spec?.polarity==='beneficial'&&policy==='removable'){n++;return false;}return true;});return n;}
 function mobileBookAction(actor,event){
  const b=actor?.nlMobileTraining?.book;if(!b||!battle||battle.replay||battle.mode==='cltq'||actor.hp<=0||event?.actor!==actor.name||event.mode==='stunned')return false;
@@ -3971,13 +3992,7 @@ p2Perform=function(actor){
    if(sourceSkillAction&&event?.mode!=='stunned')applyMobileSourceCrossTeamDamage(actor,event,d);
    if(elitePreActionCleanse&&event?.actor===actor.name){event.description+=' · Tỏ Chí: giải '+elitePreActionCleanse+' hiệu ứng bất lợi trước hành động';event.state=p2Snapshot();battle.log=event.description;}
    mobileAppendSourceRedirectHits(event);
-   if(event?.hits?.length){
-     const reflected=event.hits.flatMap(h=>Array.isArray(h.mobileSourceHits)?h.mobileSourceHits:[h]).map(h=>h.mobileSourceReflection).filter(Boolean);
-     if(reflected.length){
-       event.hits.push(...reflected.map(h=>({...h,number:'-'+h.amount,kind:'physical',mobileSourceNoCounter:true,mobileSourceReflected:true})));
-       event.description+=' · Kinh Cúc phản thương '+reflected.reduce((sum,h)=>sum+h.amount,0);event.state=p2Snapshot();battle.log=event.description;
-     }
-   }
+   mobileAppendReflectionHits(event);
    mobileAppendSourceRevivalHits(event);
    mobileAppendSourceDeathHits(event);
    if(confusionActive&&event?.actor===actor.name){event.mobileSourceConfusionRedirected=true;event.description+=' · Mê Hoặc: đánh nhầm đồng minh';event.state=p2Snapshot();battle.log=event.description;}
@@ -4019,6 +4034,7 @@ p2Perform=function(actor){
    mobileAppendSourceHuyetCucHits(event);
    mobileAppendSourceThiHuyetTriggers(event);
    mobileResolveCounters(actor,event);
+   mobileAppendReflectionHits(event);
    mobileAppendSourceDeathHits(event);
    const fireGodTriggers=(event?.hits||[]).map(hit=>hit.mobileSourceFireGodMorale).filter(Boolean);
    if(fireGodTriggers.length){
@@ -4035,6 +4051,7 @@ p2Perform=function(actor){
    mobileTickPeriodic(actor,event,priorPeriodic);
    mobileApplyPoisonTransmission(actor,event);
    mobileAppendSourceDeathHits(event);
+   mobileAppendReflectionHits(event);
    mobileAdvanceProgressiveVulnerability(actor,event);
    if(synthesizedElitePreAction&&battle&&!battle.finished)finishBattle();
    return result;
