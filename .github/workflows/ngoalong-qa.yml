@@ -139,6 +139,10 @@ jobs:
           python tools/luna/final/production.py run --base '${{ needs.changed_sources.outputs.base }}' --head HEAD --browser
           git rev-parse HEAD | tee qa/commit-sha.txt
           sha256sum index.html | tee qa/index-sha256.txt
+      - name: Targeted legacy P3 balance acceptance
+        if: needs.changed_sources.outputs.scope == 'broad' && contains(github.event.head_commit.message, '[p3-ci]')
+        run: python qa/p3_balance.py
+
       - name: Upload focused exact-SHA QA evidence (not a release)
         if: always()
         uses: actions/upload-artifact@v4

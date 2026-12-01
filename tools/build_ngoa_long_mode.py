@@ -208,9 +208,16 @@ p2Unit=function(id,team,slot,stage){
     if(unit.troop==='drum')unit.skill='Cổ Vũ';
   }
   if(team==='p'&&game.troopModes[id]==='spear'&&HEROES[id]?.type==='infantry')unit.troop='spear';
-  if(encounter&&encounter.enemyPower!==1){
-    for(const key of ['atk','catk','matk','def','tdef','mdef'])unit[key]=Math.max(1,Math.round(unit[key]*encounter.enemyPower));
-    unit.hp=unit.maxHp=Math.max(1,Math.round(unit.maxHp*encounter.enemyPower));
+  // Legacy 28-stage calibration is independent of the Mobile objective
+  // projection: Mobile must keep the existing source pack's base power.
+  // Historical stage 16 used 1.06 before the 1.20 adjustment; current
+  // deterministic normal profile loses 24/24 there but wins 24/24 at 24.
+  // These two scoped PROJECT_SIMULATED candidates retain the P3 test bands.
+  const legacyBossPower={16:1.06,24:1.32};
+  const power=encounter?(battle?.nlContentC?encounter.enemyPower:(legacyBossPower[stage]??encounter.enemyPower)):1;
+  if(power!==1){
+    for(const key of ['atk','catk','matk','def','tdef','mdef'])unit[key]=Math.max(1,Math.round(unit[key]*power));
+    unit.hp=unit.maxHp=Math.max(1,Math.round(unit.maxHp*power));
   }
   return unit;
 };

@@ -1470,7 +1470,9 @@ function wikiExtraSourceApplications(skill,effects,existing){
   '95':{values:n=>({wikiLateAttack:n})},
   '96':{instant:'instant-cleanse-limited',values:()=>({count:1})},
   '97':{instant:'instant-cleanse-limited',values:()=>({count:2})},
-  '98':{instant:'instant-dispel-limited',values:()=>({count:2})}
+  '98':{instant:'instant-dispel-limited',values:()=>({count:2})},
+  '90':{instant:'instant-dispel-limited',values:()=>({count:1})},
+  '162':{instant:'instant-dispel-all',values:()=>({})}
  };
  for(const ef of effects||[]){
   const id=String(ef.id),rule=spec[id],source=MOBILE_BUFFS.records?.[id];
@@ -1510,6 +1512,9 @@ function wikiExtraSourceApplications(skill,effects,existing){
       formulaClassification:'SOURCE_EXACT_STACK_THRESHOLD_AND_CONTROL'}:null;
   const turns=clamp(Number((detail.match(/(\d+)\s*luot/)||context.match(/duy tri\s*(\d+)\s*luot/))?.[1])||2,1,31);
   const polarity=source.type==='debuff'?'harmful':'beneficial',scope=/toan phe ta/.test(context)?'allies':/toan phe dich/.test(context)?'enemies':/dong doi khac/.test(context)?'other-allies':/ban than|tu than/.test(context)?'self':polarity==='harmful'?'targets':'self';
+  // IDs 90/162 are instant commands, not beneficial status objects. Match
+  // explicit source rows and avoid duplicating an already mapped dispel.
+  if(['90','162'].includes(id)&&[...existing,...rows].some(app=>String(app.mechanic||'').startsWith('instant-dispel')&&(app.scope==='targets'||app.scope==='enemies')))continue;
   const kind=rule.kind||'mobile-wiki-source-'+id;
   if(!NL_GAME_DATA.statusEffects.effects[kind])NL_GAME_DATA.statusEffects.effects[kind]={duration:1,polarity,dispelPolicy:sourceUndispellable?'undispellable':'removable',stackingPolicy:'replace-duration',expirePhase:rule.control?'owner-action':'round-end',removeAfterOwnAction:!!rule.control,...(rule.control?{skipActionChance:1}:{})};
   let values=typeof rule.values==='function'?rule.values(n):rule.values,sourceMagnitude=id==='93'?(pct?Number(pct[1].replace(',','.')):rawControlledMultiplier?Number(rawControlledMultiplier[1].replace(',','.')):null):null,
@@ -1523,7 +1528,11 @@ function wikiExtraSourceApplications(skill,effects,existing){
       {classification:'SIMULATED_DEFAULT_FROM_SOURCE_DESCRIPTION',sourceEffectId:'171',defaultMoralePerOwnerTurn:moralePerTurn};
     unresolvedMechanics=['SOURCE_MORALE_DETAIL_UNIT_UNPUBLISHED'];
   }
-  rows.push({sourceId:id,sourceName:source.name,sourceDescription:source.ing,detail:ef.detail||'',kind,mechanic:rule.instant||'wiki-shared',scope:rule.instant==='instant-dispel-limited'?'targets':id==='96'?'self':scope,turns,
+  if(id==='90'||id==='162'){
+    formulaClassification=id==='90'?'SOURCE_EXACT_REMOVE_ONE_BENEFICIAL_EFFECT':'DERIVED_SOURCE_REMOVE_ALL_REMOVABLE_BENEFICIAL_EFFECTS';
+    valueEvidence={classification:formulaClassification,sourceEffectId:id,sourceDescription:source.ing,scope:'actual struck enemies',preservesUndispellable:true};
+  }
+  rows.push({sourceId:id,sourceName:source.name,sourceDescription:source.ing,detail:ef.detail||'',kind,mechanic:rule.instant||'wiki-shared',scope:rule.instant?.startsWith('instant-dispel')?(id==='162'&&/toan phe dich/.test(context)?'enemies':'targets'):id==='96'?'self':scope,turns:rule.instant?0:turns,
     chance:id==='85'?fearApplicationChance:1,chanceClassification:id==='85'?(fearChance?'SOURCE_EXACT_EFFECT_CHANCE':'SIMULATED_DEFAULT_100_PERCENT_APPLICATION_CHANCE'):null,
     pvpChance:id==='85'?fearPvpApplicationChance:null,pvpChanceClassification:id==='85'?(fearPvpChance?'SOURCE_EXACT_PVP_CHANCE_OVERRIDE':'SIMULATED_INHERIT_PVE_APPLICATION_CHANCE'):null,
     clearOnDamage:!!rule.clearOnDamage,stack:!!rule.stack,values,dispelPolicy:sourceUndispellable?'undispellable':'removable',
@@ -2812,7 +2821,7 @@ nlContentCSettle=function(o){
   // Public technology price tables are exact; earned-only currency sources are simulated.
   const science=1+Math.floor(npcDifficulty(r)/10);s.mobileTechPoints+=science;o.mobileTechPoints=science;
   const reward={...npcReward(r),...sealCurrencyReward(r)};let merit=npcMerit(r);
-  if(!s.mapsCleared[r.map.id]&&r.map.npcs.every(n=>s.cleared[n.id]===true)){
+  if(s.mapsCleared[r.map.id]!==true&&r.map.npcs.every(n=>s.cleared[n.id]===true)){
    s.mapsCleared[r.map.id]=true;const tripod=2+Math.floor(npcDifficulty(r)/5);s.mobileTechTripods+=tripod;o.mobileTechTripods=tripod;const bonus=mapBonus(r.map);s.soul+=bonus.soul;merit+=40+Math.floor(npcDifficulty(r)*2);
    for(const k of ['silver','gold','grain','prestige'])reward[k]=(reward[k]||0)+(bonus[k]||0);
    reward.chienTich+=1000+r.map.gate*150;
