@@ -71,3 +71,6 @@ V1.0 remains **NOT COMPLETE** until the user-defined Mobile feature inventory ha
 3. Keep Save key/schema and stable IDs compatible unless a reviewed additive migration is required.
 4. Continue PR #1 on `feature/ngoalong-v1-complete`; never merge without the owner's separate instruction.
 5. Keep generated/reference assets traceable and do not claim completion from a prompt, data row, test count, or screenshot alone.
+
+## 2026-12-01 operational clarification
+The one-game runtime consolidation contract is [ONE_GAME_CONSOLIDATION.md](ONE_GAME_CONSOLIDATION.md). It governs player-facing route unification; the Mobile-primary hierarchy and original offline-first scope above remain binding. ART HOLD supersedes the historical art-resume instruction until owner changes it. Web 1280×720 is the only active deliverable. The current candidate is recorded in `tools/luna/final/production-state.json`; review builds and history are not independent player editions.

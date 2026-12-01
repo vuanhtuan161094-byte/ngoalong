@@ -6,9 +6,18 @@
   "combat": "P2",
   "target": "Web 1280x720",
   "art": "HOLD",
-  "current_screen": "heroes",
-  "acceptance": "PENDING_OWNER_VISUAL_REVIEW",
+  "current_screen": "U1 — one-game runtime consolidation",
+  "acceptance": "D2_TECHNICAL_PASS_VISUAL_PENDING; U1_RUNTIME_PENDING",
   "known_full_regression": "D2 targeted CL-P4 passed locally; full product regression remains separate",
   "benchmark": "NOT_MEASURED",
-  "notes": "D2 hero screen rebuilt and visually checked at 1280x720. Focused hero browser report covers 12 tabs with no page errors or document overflow; CL-P4 passed 27/27. Exact-SHA focused CI is a separate verification gate. Six exact-ID portraits remain missing under ART HOLD; this does not mark product completion."
+  "notes": "D2 technical evidence retained; runtime unification pending. Read docs/ONE_GAME_CONSOLIDATION.md. No source deletion or separate editions.",
+  "canonical_candidate": {
+    "code_sha": "83fd91f6829aef9e5100f7ba447d2e8a68ff4010",
+    "evidence_sha": "091cb8493c8f2d14c11f8671b6cbcfdbe0093e1f",
+    "bytes": 84259252,
+    "sha256": "8cc9b091933cf14c8393ad777329364af9331e93eba747ac8a6b205dbc26a7f9",
+    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46403179705/artifacts/15371007523",
+    "focused": "PASS",
+    "full": "SKIPPED"
+  }
 }

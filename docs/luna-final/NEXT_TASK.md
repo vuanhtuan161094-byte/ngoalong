@@ -1,3 +1,10 @@
+# ACTIVE TASK — U1 ONE GAME RUNTIME CONSOLIDATION
+
+Read `docs/ONE_GAME_CONSOLIDATION.md` and implement its required next batch. D2 technical PASS is baseline; visual acceptance remains open. Supersedes previous active task below, retained as history. Fetch HEAD, no merge, no Codex Cloud, Web only, ART HOLD, preserve Save v5/native P2. Deliver code + canonical HTML + actual player journey, not another audit or new game.
+
+---
+# Historical D2 handoff (completed technical scope only)
+
 # D2 — HERO SCREEN PRODUCTION & REGRESSION CLOSURE (CLOSED 2026-11-30)
 Owner handoff 2026-11-30. Repo vuanhtuan161094-byte/ngoalong; branch feature/ngoalong-v1-complete; Draft PR #1. Baseline runtime/toolchain SHA 6980ac181b5804cd14a01ba0ac8b74135fc11884. Fetch actual remote HEAD before editing; preserve any newer authorized work. No merge, force push, new version, Codex Cloud, parallel agents, APK/AAB, new art generation or engine replacement. ONE GAME, native P2, Save v5, ART HOLD, Web 1280x720. Missing source numbers may be reasonably simulated and labeled; do not lock existing gameplay merely because source numbers are missing. Preserve eligibility/cost/receipt checks. Work directly in the existing repo and push verified changes. No hand-edit of generator-owned HTML.
 
