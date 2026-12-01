@@ -128,11 +128,20 @@ def main():
           const orders=g.nlClassicA.orders;
           if(!next||!c.startNpc(next.n.id))return {launched:false,before};
           const b=q.debugBattle(),isNpc=b?.nlContentC?.id===next.n.id;
+          // Isolated fixture: source ID 296 is a damage relationship, not forced targeting.
+          const taunter=b.p[0],other=b.p[1],enemy=b.e[0];
+          const tauntApp={sourceId:'296',sourceName:'Khiêu Khích',kind:'mobile-source-taunt-296',turns:1,values:{nonTaunterDamageMultiplier:.7}};
+          const tauntApplied=c.applyMobileSourceStatus(enemy,tauntApp,taunter);
+          const bound=enemy.effects.find(e=>e.kind===tauntApp.kind)?.mobileSourceValues;
+          const ownHit=c.p2Hit(structuredClone(enemy),structuredClone(taunter),'physical',1);
+          const otherHit=c.p2Hit(structuredClone(enemy),structuredClone(other),'physical',1);
+          const taunt={applied:tauntApplied,owner:bound?.taunterId,expected:taunter.id,own:ownHit.mobileSourceTaunt||null,other:otherHit.mobileSourceTaunt||null};
+          enemy.effects=enemy.effects.filter(e=>e.kind!==tauntApp.kind);
           for(const e of b.e)e.hp=0;
           if(!b.finished)q.finishBattle();
           const after=q.getGame(),p=progress.snapshot(),silver=after.silver,merit=after.nlClassicA.merit;
           q.finishBattle();const repeated=q.getGame();
-          return {launched:true,isNpc,before,after:p,legacyUnchanged:JSON.stringify(after.cleared)===legacy,
+          return {launched:true,isNpc,taunt,before,after:p,legacyUnchanged:JSON.stringify(after.cleared)===legacy,
             orderOnce:after.nlClassicA.orders===orders-1,settled:c.state().cleared[next.n.id]===true,
             gate1:progress.gate(1),gate2:progress.gate(2),
             duplicateSafe:repeated.silver===silver&&repeated.nlClassicA.merit===merit,
@@ -140,6 +149,8 @@ def main():
         }""")
         report['u1_progression_fixture']=result
         assert result['launched'] and result['isNpc'],result
+        taunt=result['taunt']
+        assert taunt['applied'] and taunt['owner']==taunt['expected'] and taunt['own'] is None and taunt['other']['multiplier']==0.7,taunt
         assert result['before']['milestone']==0 and result['after']['milestone']==1,result
         assert result['legacyUnchanged'] and result['orderOnce'] and result['settled'],result
         assert result['gate1'] and not result['gate2'] and result['duplicateSafe'] and result['saveVersion']==5,result
