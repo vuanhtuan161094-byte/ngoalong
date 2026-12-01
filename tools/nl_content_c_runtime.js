@@ -536,7 +536,7 @@ for(const [kind,spec] of Object.entries({
  [MOBILE_SOURCE_HEAVENLY_FIRE]:{duration:2,polarity:'harmful',dispelPolicy:'unremovable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_UNREMOVABLE_SPREADING_BURN_WITH_SIMULATED_TICK_AND_SPREAD',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'68',behavior:'burns current HP each affected action and may spread using a simulated chance'}},
  [MOBILE_SOURCE_FIRE_GOD]:{duration:4,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
-  provenance:{classification:'SOURCE_EXACT_BURN_HIT_TRIGGER_WITH_UNRESOLVED_EXTRA_DAMAGE_MULTIPLIER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'124',behavior:'on hit against a target carrying ID 22 Thiêu Đốt or ID 68 Thiên Hỏa, grants the source morale from its effect detail; the additional damage multiplier remains unresolved'}},
+  provenance:{classification:'SOURCE_EXACT_BURN_HIT_TRIGGER_WITH_SIMULATED_EXTRA_DAMAGE_MULTIPLIER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'124',behavior:'on hit against a target carrying ID 22 Thiêu Đốt or ID 68 Thiên Hỏa, grants the source morale from its effect detail; ID 124 also grants a simulated 20% direct damage bonus against burning targets; ID 213 is morale-only'}},
  [MOBILE_SOURCE_POISON_TRANSMISSION]:{duration:2,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_DAMAGE_TRIGGER_WITH_SIMULATED_TRANSFER_SIDE_MAGNITUDE_AND_DURATION',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'34',behavior:'on damage, applies Trúng Độc to living units on the affected unit’s side; side reference, tick magnitude and transferred duration are simulated'}},
  [MOBILE_SOURCE_OCTAGRAM]:{duration:2,polarity:'beneficial',dispelPolicy:'unknown',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false,
@@ -2050,7 +2050,11 @@ function mobileSourceApplications(skill,effects){
       app.valueEvidence={classification:'SIMULATED_WITH_UNPUBLISHED_SOURCE_MAGNITUDE',sourceEffectId:id,sourceDescription:catalog.ing,
         defaultMoralePerHitAgainstBurningTarget:15};app.unresolvedMechanics=['SOURCE_FIRE_GOD_MORALE_AMOUNT_NOT_PUBLISHED'];
     }
-    if(id==='124')app.unresolvedMechanics=[...(app.unresolvedMechanics||[]),'SOURCE_FIRE_GOD_EXTRA_DAMAGE_MULTIPLIER_NOT_PUBLISHED'];
+    if(id==='124'){
+      // Source specifies additional damage against burning units, but no coefficient.
+      app.values.damageToBurningMultiplier=1.20;
+      app.valueEvidence={...app.valueEvidence,damageMultiplierClassification:'SIMULATED_20_PERCENT_EXTRA_DIRECT_DAMAGE',simulatedDamageMultiplier:1.20};
+    }
   }
   if(rule.mechanic==='attribute-increase'){
     const amountMatch=fold.match(/(?:tang\s+)?toan bo chi huy,\s*vo,\s*tri cua ta\s*(\d+)(?:\s*\+\s*\{([^}]+)\})?\s*diem/)||
@@ -2274,7 +2278,14 @@ function descriptor(skill,role,boss,effects=[]){
    const heal=text.match(/(?:mức trị liệu bằng|trị liệu bằng|trị liệu toàn phe ta[^()]*\()\s*(\d+(?:[.,]\d+)?)\s*%\s*mưu công/i);
    if(heal){out.pattern='heal';out.kind='magic';out.mult=Number(heal[1].replace(',','.'))/100;out.healCount=5;
      out.sourceSkillClassification='SOURCE_HEAL_COEFFICIENT_ADAPTED';out.skillFieldProvenance.coefficient='DERIVED_FROM_SOURCE';
-     out.skillFieldProvenance.target='DERIVED_FROM_SOURCE';out.skillFieldProvenance.secondaryEffects=/\d+ lần trị liệu/.test(fold)?'UNRESOLVED_MULTIPLE_HEALS':'SOURCE_TEXT_RETAINED';
+     out.skillFieldProvenance.target='DERIVED_FROM_SOURCE';
+     const repeatHeal=fold.match(/(\d+)\s*lần\s+trị liệu|trị liệu toàn phe ta\s+(\d+)\s*lần/);
+     const count=Number(repeatHeal?.[1]||repeatHeal?.[2]||1);
+     if(Number.isInteger(count)&&count>1&&count<=5){
+       out.sourceHealTargetMode='ALL_ALLIES';
+       out.sourceHealWaves=Array.from({length:count},()=>({targetMode:'ALL_ALLIES',mult:out.mult,classification:'DERIVED_REPEATED_SOURCE_HEAL_COEFFICIENT'}));
+       out.skillFieldProvenance.secondaryEffects=hasUnresolvedSecondary?'SOURCE_HEAL_WAVES_ADAPTED_WITH_UNRESOLVED_CLAUSES':'SOURCE_HEAL_WAVES_ADAPTED';
+     }else out.skillFieldProvenance.secondaryEffects='SOURCE_TEXT_RETAINED';
      return out;}
  }
  if(percent&&sourcePattern){
@@ -2296,7 +2307,7 @@ function descriptor(skill,role,boss,effects=[]){
       sourceClauses:['Sĩ khí giảm càng nhiều, sát thương càng cao','Sĩ khí mục tiêu càng thấp, sát thương càng cao']};
     }
    }
-   if(orderedHits&&Number(orderedHits[1])===orderedCoefficients.length&&orderedCoefficients.length>1&&orderedCoefficients.every(value=>Number.isFinite(value)&&value>=0&&value<=20)){
+   if(orderedHits&&Number(orderedHits[1])===orderedCoefficients.length&&orderedCoefficients.length>1&&orderedCoefficients[0]>0&&orderedCoefficients.every(value=>Number.isFinite(value)&&value>=0&&value<=20)){
      out.sourceHitCount=orderedCoefficients.length;out.sourceHitMultipliers=orderedCoefficients.map(value=>value/orderedCoefficients[0]);
      out.mult=orderedCoefficients[0];out.sourceHitCoefficientClassification='SOURCE_EXACT_ORDERED_COEFFICIENTS';
    }
@@ -2997,6 +3008,9 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const progressiveDamageMultiplier=(target?.effects||[]).filter(effect=>effect.kind===MOBILE_SOURCE_PROGRESSIVE_VULNERABILITY&&effect.turns>0)
    .reduce((factor,effect)=>factor*(1+Math.max(0,Number(effect.mobileSourceValues?.damageTakenIncreasePerTargetAction)||0)*clamp(nat(effect.stacks)||1,1,5)),1);
  const fortuneMultiplier=Math.max(1,Number(attacker?.nlMobileFateDamageMultiplier)||1);
+ const burningAtImpact=(target?.effects||[]).some(effect=>effect.turns>0&&['22','68'].includes(String(effect.mobileSource?.sourceEffectId)));
+ const fireGodDamageStatus=burningAtImpact?(attacker?.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_FIRE_GOD&&effect.turns>0&&String(effect.mobileSource?.sourceEffectId)==='124'):null;
+ const fireGodDamageMultiplier=fireGodDamageStatus?Math.max(1,Number(fireGodDamageStatus.mobileSourceValues?.damageToBurningMultiplier)||1):1;
  const protectedBySource=target?.effects?.some(effect=>effect.kind===MOBILE_DAMAGE_ONE_STATUS&&effect.turns>0);
  const oneHitShield=target?.effects?.find(effect=>effect.kind===MOBILE_SOURCE_OCTAGRAM&&effect.turns>0)||
    target?.effects?.find(effect=>(effect.kind===MOBILE_ONE_HIT_SHIELD_STATUS||effect.kind===MOBILE_BOOK_SHIELD_STATUS)&&effect.turns>0);
@@ -3051,7 +3065,7 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const previousGuard=guardField?resolvedTarget?.[guardField]:undefined;
  if(Number.isFinite(previousGuard))resolvedTarget[guardField]=Math.max(0,(previousGuard+mobileBookAttribute(target))*guardFactor-(ar?.pierceFlat||0));
  let hit;
- try{hit=nlContentCBaseHit(effectiveAttacker,resolvedTarget,kind,mult*vectorMultiplier*purificationMultiplier*baiRenMultiplier*nghiaTuyetMultiplier*dragonAttackMultiplier*bountyDamageMultiplier*progressiveDamageMultiplier*fortuneMultiplier,opts);}
+ try{hit=nlContentCBaseHit(effectiveAttacker,resolvedTarget,kind,mult*vectorMultiplier*purificationMultiplier*baiRenMultiplier*nghiaTuyetMultiplier*dragonAttackMultiplier*bountyDamageMultiplier*progressiveDamageMultiplier*fortuneMultiplier*fireGodDamageMultiplier,opts);}
  finally{if(Number.isFinite(previousGuard))resolvedTarget[guardField]=previousGuard;}
  if(baiRenStatus&&baiRenStacks>0)hit.mobileSourceBaiRenDamage={sourceEffectId:'120',stacks:baiRenStacks,bonusPerStack:baiRenPerStack,
   multiplier:baiRenMultiplier,classification:'SIMULATED_SOURCE_PERCENT_PER_STACK_SKILL_DAMAGE'};
@@ -3061,6 +3075,7 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  if(dragonAttackEffects.length)hit.mobileSourceDragonAttack={sourceEffectId:'70',beneficialTypes:attackerBeneficialKinds.size,
   extraBeneficialTypes,bonusPerAdditionalType:Math.max(...dragonAttackEffects.map(effect=>Number(effect.mobileSourceValues?.damageBonusPerAdditionalBeneficialType)||0)),
   multiplier:dragonAttackMultiplier,classification:'SIMULATED_SOURCE_BASE_ATTACK_BONUS_PLUS_BUFF_COUNT_SCALING'};
+ if(fireGodDamageMultiplier>1)hit.mobileSourceFireGodDamage={sourceEffectId:'124',multiplier:fireGodDamageMultiplier,classification:'SIMULATED_20_PERCENT_EXTRA_DIRECT_DAMAGE'};
  const rawDamage=beforeHp-resolvedTarget.hp;
  if(oneHitShield&&rawDamage>0){
    mobileConsumeShield(target,oneHitShield);
