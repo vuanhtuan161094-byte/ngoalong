@@ -3787,7 +3787,7 @@ p2Perform=function(actor){
  const sourceMoraleCost=Math.max(100,Math.min(200,Number(d?.sourceMoraleCost)||100));
  const sourceCostGated=!!actor&&!!d&&savedMorale>=100&&savedMorale<sourceMoraleCost;
  if(sourceCostGated)actor.morale=99;
- const sourceSkillReady=!!actor&&!!d&&savedMorale>=sourceMoraleCost;
+ const sourceSkillReady=!!actor&&!!d&&!locked&&!sourceCostGated&&actor.morale>=sourceMoraleCost;
  const sourceSkillAction=sourceSkillReady;
  const moraleOnly=sourceSkillReady&&d?.sourceMoraleOnly&&Number.isFinite(d.bonusMorale);
  const originalTroop=actor?.troop,originalMorale=p2Morale;let eventIndex=battle?.events?.length||0;
@@ -3835,7 +3835,7 @@ p2Perform=function(actor){
    restoreLockedMorale();
    if(actor){actor.troop=originalTroop;if(hadSkillAction)actor.nlMobileSourceSkillAction=previousSkillAction;else delete actor.nlMobileSourceSkillAction;}
    let event=battle?.events?.[eventIndex],synthesizedElitePreAction=false;
-   if(sourceSkillReady&&sourceMoraleCost>100&&actor){
+   if(sourceSkillReady&&sourceMoraleCost>100&&actor&&event&&event.mode!=='stunned'){
     p2Morale(actor,-(sourceMoraleCost-100));
     if(event?.actor===actor.name){event.mobileSourceMoraleCost=sourceMoraleCost;event.description+=' · Chi phí chiến pháp nguồn '+sourceMoraleCost+' sĩ khí';event.state=p2Snapshot();battle.log=event.description;}
    }
@@ -3851,7 +3851,7 @@ p2Perform=function(actor){
      event.hits=[...elitePreActionHits,...(event.hits||[])];event.mobileSourceElitePreAction=true;
      event.description='Tinh Nhuệ: Pháo Xạ trước hành động · '+event.description;event.state=p2Snapshot();battle.log=event.description;
    }
-   if(sourceSkillAction)applyMobileSourceCrossTeamDamage(actor,event,d);
+   if(sourceSkillAction&&event?.mode!=='stunned')applyMobileSourceCrossTeamDamage(actor,event,d);
    if(elitePreActionCleanse&&event?.actor===actor.name){event.description+=' · Tỏ Chí: giải '+elitePreActionCleanse+' hiệu ứng bất lợi trước hành động';event.state=p2Snapshot();battle.log=event.description;}
    mobileAppendSourceRedirectHits(event);
    mobileAppendSourceRevivalHits(event);
@@ -3870,7 +3870,7 @@ p2Perform=function(actor){
      for(const target of (actor.team==='p'?battle.e:battle.p).filter(u=>u.hp>0))originalMorale(target,-d.sourceEnemyMorale);
      event.description+=' · giảm '+d.sourceEnemyMorale+' sĩ khí toàn địch.';event.state=p2Snapshot();battle.log=event.description;
    }
-   if(moraleOnly||sourceSkillAction){applyMobileSourceApplications(actor,event,d);applyMobileSourceConditionalMorale(actor,event,d);applyMobileSourceMoraleEffects(actor,event,d,originalMorale);}
+   if((moraleOnly||sourceSkillAction)&&event&&event.mode!=='stunned'){applyMobileSourceApplications(actor,event,d);applyMobileSourceConditionalMorale(actor,event,d);applyMobileSourceMoraleEffects(actor,event,d,originalMorale);}
    // Restore the native morale function before independent per-turn passives.
    p2Morale=originalMorale;wikiTroopAction(actor,event,savedMorale);if(actor)delete actor.nlWikiTroopNormal;mobileApplyTurnPassives(actor,event);mobileBookAction(actor,event);wikiEliteApply(actor,event);
    if(actor?.nlMobileTrait&&event&&event.mode!=='stunned'&&actor.hp>0){
@@ -3919,8 +3919,10 @@ p2Perform=function(actor){
 const nlContentCBaseTarget=p2Target;
 p2Target=function(actor,mode){
  const plan=battle?.nlContentC;
- const sourceSkill=actor?.team==='e'&&plan?actor.nlCDescriptor:
-   actor?.team==='p'&&battle&&!battle.replay&&battle.mode!=='cltq'&&actor.morale>=100&&!actor.r03Branch&&!mobileUsesLegacySupport(actor)?mobileHeroSkill(actor.id):null;
+ // Source skill targeting is scoped to a cast, not the ordinary attack.
+ const casting=!!actor&&(Object.hasOwn(actor,'nlMobileSourceSkillAction')?actor.nlMobileSourceSkillAction:actor.morale>=100);
+ const sourceSkill=casting&&actor?.team==='e'&&plan?actor.nlCDescriptor:
+   casting&&actor?.team==='p'&&battle&&!battle.replay&&battle.mode!=='cltq'&&!actor.r03Branch&&!mobileUsesLegacySupport(actor)?mobileHeroSkill(actor.id):null;
  if(sourceSkill?.sourceTargetMode==='RANDOM_ENEMY'){
    const enemies=(actor.team==='p'?battle.e:battle.p).filter(unit=>unit.hp>0);
    if(enemies.length)return enemies[Math.floor(p2Random()*enemies.length)];
@@ -3929,15 +3931,15 @@ p2Target=function(actor,mode){
    const enemies=(actor.team==='p'?battle.e:battle.p).filter(unit=>unit.hp>0);
    return enemies.sort((a,b)=>a.hp-b.hp||a.slot-b.slot)[0]||null;
  }
- if(actor?.team==='e'&&plan&&actor.nlCDescriptor?.sourceHealTargetMode==='SELF')return actor;
+ if(sourceSkill?.sourceHealTargetMode==='SELF'&&actor?.team==='e'&&plan)return actor;
  if(actor?.nlMobileConfusionRedirect&&battle&&!battle.replay){
    const allies=(actor.team==='p'?battle.p:battle.e).filter(unit=>unit!==actor&&unit.hp>0);
    if(allies.length)return allies[Math.floor(p2Random()*allies.length)];
  }
- if(actor?.team==='p'&&battle&&!battle.replay&&battle.mode!=='cltq'&&actor.morale>=100&&!mobileUsesLegacySupport(actor)&&mobileHeroSkill(actor.id)?.sourceTargetMode==='LEAST_TROOPS')return battle.e.filter(u=>u.hp>0).sort((a,b)=>a.hp-b.hp||a.slot-b.slot)[0]||null;
+ if(actor?.team==='p'&&sourceSkill?.sourceTargetMode==='LEAST_TROOPS')return battle.e.filter(u=>u.hp>0).sort((a,b)=>a.hp-b.hp||a.slot-b.slot)[0]||null;
  if(actor?.nlWikiTroopNormal&&actor.nlMobileTroop?.plan?.pattern==='back'&&!actor.nlMobileElite?.plans?.some(p=>p.pos===0)){const targets=(actor.team==='p'?battle.e:battle.p).filter(u=>u.hp>0).sort((a,b)=>Math.floor(b.slot/3)-Math.floor(a.slot/3)||a.hp-b.hp);if(targets.length)return targets[0];}
  if(actor?.team!=='e'||!plan)return nlContentCBaseTarget(actor,mode);
- if(actor.nlCDescriptor?.sourceTargetMode==='LEAST_TROOPS')
+ if(sourceSkill?.sourceTargetMode==='LEAST_TROOPS')
    return battle.p.filter(unit=>unit.hp>0).sort((a,b)=>(Number(a.hp)||0)-(Number(b.hp)||0)||a.slot-b.slot)[0]||null;
  const style=plan.kind==='tower'?plan.aiStyle:({cavalry:'pressure',spear:'counter',archer:'finish',strategist:'finish',support:'protect',drum:'protect',dancer:'protect'}[actor.troop]||'counter');
  const stage=battle.stage,styleStage={pressure:0,counter:1,finish:2,protect:3}[style]??1;
