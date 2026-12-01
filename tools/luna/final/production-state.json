@@ -6,17 +6,17 @@
   "combat": "P2",
   "target": "Web 1280x720",
   "art": "HOLD",
-  "current_screen": "U1.7 — final integration gate",
-  "acceptance": "U1.6_FOCUSED_PASS; U1.7_FULL_AND_EARNED_ONLY_PENDING",
-  "known_full_regression": "Full historical regression requested once at U1.7 integration milestone; not yet passed",
+  "current_screen": "D — Total gameplay closure / earned Mobile progression",
+  "acceptance": "U1.7_FOCUSED_AND_WLY2_PASS; D_SOURCE_PENDING_RUNTIME",
+  "known_full_regression": "U1.7 full job 46571840263 last observed running at 60-minute onboarding",
   "benchmark": "NOT_MEASURED",
-  "notes": "U1.6 exact-SHA focused PASS includes shared tax and prepared native city-to-P2 journey. U1.7 removes duplicate Barracks elite renderer in favor of actual commander route; updates 30/60-minute legacy selectors and adds fresh-save earned-only Mobile journey. Remaining compatibility and distinct activities retained; visual approval remains open.",
+  "notes": "U1.7 fresh earned-only first NPC PASS, troop selection not exercised (wrong role-based QA lookup). D adds common troop eligibility, valid NPC clears for commander floor, truthful skill provenance counters, five-win earned-only chain with paid tier1 selection and P2/reload. Full product closure pending.",
   "canonical_candidate": {
-    "code_sha": "9283444f85a348e51e870864beef6f410f730f73",
-    "sha256": "619c7374cff91e11b58e3c9b0011842f87aa194f4fee0b086fb3dbca2140cfed",
-    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46568429344/artifacts/15449368340",
+    "code_sha": "c146c82069645543e6d256e66db3d5792c641114",
+    "sha256": "8d487d272c859e800587fcea297a511bdede8141e5ec6ce5ed6c0ee8c7bdcf75",
+    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46571840263/artifacts/15451521153",
     "focused": "PASS",
-    "full": "SKIPPED",
-    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46568429344/artifacts/15450055275"
+    "full": "IN_PROGRESS",
+    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46571840263/artifacts/15451078923"
   }
 }

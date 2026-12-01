@@ -32,7 +32,7 @@ def main():
         page.on('pageerror',lambda e:report['page_errors'].append(str(e)))
         page.goto(GAME_URL,wait_until='domcontentloaded',timeout=180000)
         page.locator('.nav[data-tab="heroes"]').click()
-        report['runtime'] = page.evaluate("""()=>{const q=window.__P2_QA__, c=window.__NL_CONTENT_C_QA__, g=q.getGame();return {saveVersion:g.version,roster:g.roster,sourceCounts:c.counts,troopCoverage:c.mobileTroopRuntimeCoverage(),skillAudit:c.skillAudit(),auditWarning:'Existing unresolved counter is a lower-bound; partial labels may be excluded'}}""")
+        report['runtime'] = page.evaluate("""()=>{const q=window.__P2_QA__, c=window.__NL_CONTENT_C_QA__, g=q.getGame();return {saveVersion:g.version,roster:g.roster,sourceCounts:c.counts,troopCoverage:c.mobileTroopRuntimeCoverage(),skillAudit:c.skillAudit(),auditWarning:'Unresolved, partial and retained-source-text rows counted separately; not fully implemented skill counts'}}""")
         assert report['runtime']['saveVersion']==5
         roster=report['runtime']['roster']
         assert len(roster)>=2, 'Expected two owned heroes in fresh game'
@@ -304,14 +304,14 @@ def main():
         actions=earned.evaluate("""()=>{
           const q=window.__P2_QA__,h=window.__NL_HERO_SYSTEMS_QA__,c=window.__NL_CONTENT_C_QA__;
           const choices=c.mobileTroopPlayable().filter(id=>c.mobileTroopCanSelect('liu',id));
-          const troop=choices.find(id=>c.mobileTroopProfile(id)?.tier===0);
+          const troop=choices.find(id=>c.mobileTroopChoice('liu',id).tier===0);
           const chosen=troop?c.mobileTroopChoose('liu',troop):false;
           let trained=0;
           for(const id of q.getGame().roster){if(h.trainBatch(id,1))trained++;}
           h.selectHero('liu');
           return {trained,troop:chosen?troop:null,silver:q.getGame().silver};
         }""")
-        assert actions['trained']>0,actions
+        assert actions['trained']>0 and actions['troop'],actions
         earned.locator('.nav[data-tab="equipment"]').click()
         bridge=earned.locator('[data-nl-item-bridge]')
         bridge.wait_for(state='visible',timeout=10000)
@@ -361,6 +361,63 @@ def main():
         persisted=earned.evaluate("""id=>{const g=window.__P2_QA__.getGame();return {clear:window.__NL_CONTENT_C_QA__.state().cleared[id]===true,gear:g.gear.liu.weapon,roster:g.roster,version:g.version,legacy:g.cleared}}""",earned_target)
         assert persisted['clear'] and persisted['gear']==earned_uid and 'zhao' in persisted['roster'] and persisted['version']==5 and not persisted['legacy'],persisted
         report['u17_earned_journey']['reload']=persisted
+        # Continue the same fresh save; real paid actions and P2 only.
+        sequence=[]
+        for n in range(1,5):
+            target=earned.evaluate("window.__NL_CONTENT_C_QA__.nextNpc()?.n.id||null")
+            assert target,target
+            record={'id':target,'attempts':[]}
+            for retry in range(3):
+                ready=earned.evaluate("""()=>{
+                  const q=window.__P2_QA__,a=window.__NL_CLASSIC_A_QA__,h=window.__NL_HERO_SYSTEMS_QA__;
+                  if(a.taxRemaining()>0)a.tax();
+                  for(const id of q.getGame().roster){
+                    if(q.getGame().hero[id].troops<220&&q.getGame().reserve<80&&q.getGame().silver>=600&&q.getGame().grain>=450)q.enlist();
+                    for(let n=0;n<5&&q.getGame().hero[id].troops<220&&q.getGame().reserve>=80;n++)q.giveTroops(id);
+                    if(q.getGame().silver>=4500)h.trainBatch(id,1);
+                  }
+                  return {silver:q.getGame().silver,grain:q.getGame().grain,orders:q.getGame().nlClassicA.orders};
+                }""")
+                earned.locator('.nav[data-tab="campaign"]').click()
+                earned.locator('[data-nlc-panel="campaign"] [data-nlc-action="next-objective"]').click()
+                launch=earned.locator('[data-nlc-action="npc"][data-nlc-id="'+target+'"]')
+                assert launch.is_enabled(),ready
+                launch.click()
+                out=earned.evaluate("""id=>{
+                  const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,b=q.debugBattle();
+                  const units=b.p.map(u=>({id:u.id,troop:u.nlArmyProfile?.id||null})),enemy=b.e.length,boss=!!b.nlContentC?.boss;
+                  for(let i=0;i<1200&&!b.finished;i++)q.stepBattle();
+                  const g=q.getGame(),silver=g.silver,grain=g.grain,merit=g.nlClassicA.merit,events=b.events?.length||0;
+                  if(b.finished)q.finishBattle();
+                  const a=q.getGame();
+                  return {finished:!!b.finished,won:!!b.won,clear:c.state().cleared[id]===true,events,enemy,boss,units,orders:a.nlClassicA.orders,silver,grain,merit,duplicateSafe:a.silver===silver&&a.grain===grain&&a.nlClassicA.merit===merit,commander:c.state().mobileCommanderLevel,next:c.nextNpc()?.n.id||null};
+                }""",target)
+                record['attempts'].append(out)
+                assert out['finished'] and out['events']>0 and out['duplicateSafe'],out
+                earned.screenshot(path=str(OUT/f'earned-chain-{n}-{retry}.png'))
+                earned.evaluate("window.__P2_QA__.closeBattle('city')")
+                if out['won'] and out['clear']:break
+            sequence.append(record)
+            report['d_mobile_chain']=sequence
+            (OUT/'d-mobile-chain.json').write_text(json.dumps(sequence,indent=2))
+            assert record['attempts'][-1]['won'] and record['attempts'][-1]['clear'],record
+        promotion=earned.evaluate("""()=>{
+          const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,a=window.__NL_CLASSIC_A2_QA__,tax=window.__NL_CLASSIC_A_QA__,p=window.__NL_PROGRESS_QA__;
+          while(tax.taxRemaining()>0&&q.getGame().silver<3500)tax.tax();
+          if(q.getGame().buildings.barracks<2)a.upgrade('barracks');
+          const rows=c.mobileTroopPlayable().map(id=>c.mobileTroopChoice('liu',id));
+          const choice=rows.find(x=>x.id==='15'&&x.allowed)||rows.find(x=>x.tier===1&&x.allowed);
+          const balance=q.getGame().silver,chosen=choice?c.mobileTroopChoose('liu',choice.id):false,after=q.getGame();
+          return {choice:choice||null,chosen,unit:c.p2Unit('liu','p',0,1).nlArmyProfile,price:balance-after.silver,commander:c.state().mobileCommanderLevel,milestone:p.snapshot().milestone,legacy:after.cleared,barracks:after.buildings.barracks,saveVersion:after.version,blocked:rows.filter(x=>x.tier===1&&!x.allowed).slice(0,8)};
+        }""")
+        report['d_earned_tier1']=promotion
+        print('D earned mobile chain:',json.dumps({'sequence':sequence,'promotion':promotion}),flush=True)
+        assert promotion['chosen'] and promotion['choice']['tier']==1 and promotion['price']==promotion['choice']['quote']['silver'] and promotion['unit']['id']==promotion['choice']['id'],promotion
+        assert promotion['commander']>=20 and promotion['milestone']>=5 and not promotion['legacy'] and promotion['saveVersion']==5,promotion
+        earned.reload(wait_until='domcontentloaded',timeout=180000)
+        final_save=earned.evaluate("""()=>{const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,g=q.getGame(),s=c.state();return {troop:c.mobileTroopAssigned('liu')?.id,clears:Object.keys(s.cleared).filter(id=>s.cleared[id]===true),gear:g.gear.liu.weapon,version:g.version,legacy:g.cleared}}""")
+        assert final_save['troop']==promotion['choice']['id'] and len(final_save['clears'])==5 and final_save['gear']==earned_uid and final_save['version']==5 and not final_save['legacy'],final_save
+        report['d_earned_reload']=final_save
         earned.close()
         browser.close()
     (OUT/'report.json').write_text(json.dumps(report,indent=2))
