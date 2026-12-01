@@ -234,3 +234,31 @@ test('R6 exact-name and level craft source links consume materials on all valid 
  assert.equal(api.mobilePromote(state,'r6','r6:promote').code,'INSUFFICIENT_MATERIAL');
  state.nlItemsV1.stacks[l.id]=1;let out=ok(api.mobilePromote(state,'r6','r6:promote'));assert.equal(out.items[0].base,b.id);assert.equal(out.nlItemsV1.stacks[l.id],undefined);assert.equal(out.gear.liu[a.slot],'r6');assert.equal(api.mobilePromote(out,'r6','r6:promote').duplicate,true);}
 });
+
+test('Nine source gear boxes resolve to actual equipment pools and settle a chest only once',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const src=fs.readFileSync(path.join(__dirname,'../tools/nl_item_integration_v1.js'),'utf8');
+ const typed=new Function(src.slice(src.indexOf('function nlTypedWikiFallback('),src.indexOf('// === END WIKI-TYPED-ITEMS ==='))+'return nlTypedWikiFallback;')();
+ const expected={'411':5,'412':6,'413':7,'309':5,'310':6,'311':7,'436':5,'437':6,'438':7};
+ const boxes=Object.entries(expected).map(([id,quality])=>{
+  const raw=source.items.find(x=>String(x.id)===id),rule=typed(raw,source,1);
+  assert.equal(rule.route,'source-gear-lottery',id);assert.equal(rule.outputs[0].quality,quality);
+  return {id:'mobile-vng-item-'+id,category:'consumable',integration:'PLAYABLE',name:raw.name,sourceEdition:'CURRENT_VNG_MOBILE_WIKI',provenance:{classification:'SOURCE_EXACT'},acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',shopCost:{silver:1200}},
+    effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:rule.outputs,classification:'SIMULATED_TYPED_WIKI_ADAPTER'}};
+ });
+ const gear=new Function('source',src.slice(src.indexOf('function nlMobileFallbackEquipment('),src.indexOf('const NL_MOBILE_FALLBACK_GEAR='))+'return nlMobileFallbackEquipment(source);')({...source,runtimeEquipment:[]});
+ const full={equipment:gear,items:boxes};
+ const inv=createModule(full,rules),cons=createConsumables(full,{limits:{stacksKinds:800,quantityEach:999,receipts:10000}},inv);
+ for(const box of boxes){
+   let receipt;
+   for(let i=0;i<10000;i++){const candidate='gear-chest:'+box.id+':'+i;let seed=2166136261;for(const ch of candidate)seed=Math.imul(seed^ch.charCodeAt(0),16777619)>>>0;if(seed/4294967296<.25){receipt=candidate;break;}}
+   assert.ok(receipt);
+   const state={...fresh(),nlItemsV1:{stacks:{[box.id]:1},receipts:{},serial:0}};
+   const opened=ok(cons.use(state,box.id,receipt));
+   assert.equal(opened.items.length,1);assert.equal(opened.nlItemsV1.stacks[box.id],undefined);
+   assert.equal(gear.find(x=>x.id===opened.items[0].base).sourceQuality,box.effectRule.outputs[0].quality);
+   assert.equal(cons.use(opened,box.id,receipt).duplicate,true);
+   const blocked=createConsumables(full,{limits:{stacksKinds:800,quantityEach:999,receipts:10000}},{grant:()=>({ok:false,code:'EQUIPMENT_CAPACITY'})});
+   const fail=blocked.use(state,box.id,receipt);assert.equal(fail.code,'EQUIPMENT_CAPACITY');assert.deepEqual(fail.state,state);
+ }
+});
