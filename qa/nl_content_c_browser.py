@@ -255,6 +255,7 @@ def main():
           checks.mobileEliteExactUndispellableP2=!!eliteAction&&eliteAction.mode!=='stunned'&&eliteExactBuff?.mobileSource?.dispelPolicy==='undispellable';
           q.closeBattle('city');
           document.querySelector('.nav[data-tab="barracks"]')?.click();
+          document.querySelector('[data-nl-army-commander]')?.click();
           const forceSelect=document.querySelector('[data-nlc-elite-force]'),appearanceSelect=document.querySelector('[data-nlc-elite-appearance]');
           if(forceSelect&&forceSelect.value!=='9'){forceSelect.value='9';forceSelect.dispatchEvent(new Event('change',{bubbles:true}));}
           if(appearanceSelect&&appearanceSelect.value!=='9'){appearanceSelect.value='9';appearanceSelect.dispatchEvent(new Event('change',{bubbles:true}));}

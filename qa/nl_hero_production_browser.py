@@ -61,8 +61,17 @@ def main():
         page.wait_for_function("(id)=>window.__P2_QA__.getGame().heroDevelopment.selectedHero===id",arg=second)
         report['u1_barracks_selected']=second
         page.screenshot(path=str(OUT/'u1-barracks.png'))
-        page.locator('.nav[data-tab="heroes"]').click()
-        page.locator('.nlh-system-button[data-nlh-target="commander"]').click()
+        # Only one live elite mutation UI; the Barracks shortcut routes to it.
+        assert page.locator('[data-nlc-panel="mobile-elite"]').count()==0
+        shortcut=page.locator('[data-nl-army-commander]')
+        chooser=page.locator('#nl-screen-select')
+        for i in range(chooser.locator('option').count()):
+            chooser.select_option(str(i))
+            if shortcut.is_visible():break
+        shortcut.click()
+        page.locator('[data-nlh-system-body="commander"]').wait_for(state='visible',timeout=10000)
+        assert page.locator('[data-nlc-panel="mobile-elite"]').count()==1
+        report['u17_single_elite_route']=True
         elite=page.locator('[data-nlh-system-body="commander"] [data-nlc-elite-hero]')
         assert elite.input_value()==second
         elite.select_option(chosen)
@@ -271,6 +280,88 @@ def main():
         assert persisted['clear'] and persisted['gear']==uid and 'zhao' in persisted['roster'] and 'zhao' in persisted['slots'] and persisted['version']==5,persisted
         report['u1_connected_journey']['reload']=persisted
         journey.close()
+        # U1.7 genuine starter state. No setGame, wallet fixture, commander
+        # injection, enemy mutation, synthetic clock or forced result.
+        earned=browser.new_page(viewport={'width':1280,'height':720})
+        earned.add_init_script('window.__P2_ENABLE_QA__=true;let seed=20261201;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}')
+        earned.on('pageerror',lambda e:report['page_errors'].append(str(e)))
+        earned.goto(GAME_URL,wait_until='domcontentloaded',timeout=180000)
+        initial=earned.evaluate("window.__P2_QA__.getGame()")
+        assert not initial['cleared'] and initial['freeRecruit'],initial['cleared']
+        preparation=earned.evaluate("""()=>{
+          const q=window.__P2_QA__,a=window.__NL_CLASSIC_A_QA__,city=window.__NL_CITY_QA__;
+          const tax=a.tax(),build=city.act({kind:'build',id:'nl_city_residence',actionId:'qa:u17:earned-city'});
+          return {tax,build,remaining:q.getGame().silver};
+        }""")
+        assert preparation['tax'] and preparation['build']['ok'],preparation
+        open_recruit(earned,'zhao')
+        earned.locator('.nav[data-tab="formation"]').click()
+        place=earned.evaluate("window.__P2_QA__.getGame().slots.findIndex(x=>!x)")
+        earned.locator('.nl-deploy-roster [data-choose-hero="zhao"]').click()
+        earned.locator('.formation-board [data-slot="'+str(place)+'"]').click()
+        assert earned.evaluate("window.__P2_QA__.getGame().slots.includes('zhao')")
+        # All spending and troop recovery use the existing native authorities.
+        actions=earned.evaluate("""()=>{
+          const q=window.__P2_QA__,h=window.__NL_HERO_SYSTEMS_QA__,c=window.__NL_CONTENT_C_QA__;
+          const choices=c.mobileTroopPlayable().filter(id=>c.mobileTroopCanSelect('liu',id));
+          const troop=choices.find(id=>c.mobileTroopProfile(id)?.tier===0);
+          const chosen=troop?c.mobileTroopChoose('liu',troop):false;
+          let trained=0;
+          for(const id of q.getGame().roster){if(h.trainBatch(id,1))trained++;}
+          h.selectHero('liu');
+          return {trained,troop:chosen?troop:null,silver:q.getGame().silver};
+        }""")
+        assert actions['trained']>0,actions
+        earned.locator('.nav[data-tab="equipment"]').click()
+        bridge=earned.locator('[data-nl-item-bridge]')
+        bridge.wait_for(state='visible',timeout=10000)
+        bridge.locator('[data-nli-shop="1"]').click()
+        weapon=bridge.locator('[data-nli-action="buy"][data-item="mdt-equip02-1"]')
+        weapon.click()
+        earned_uid=earned.evaluate("window.__P2_QA__.getGame().items.find(x=>x.base==='mdt-equip02-1').uid")
+        bridge.locator('[data-nli-shop="0"]').click()
+        bridge.locator('[data-nli-action="equip"][data-uid="'+earned_uid+'"]').click()
+        assert earned.evaluate("window.__P2_QA__.getGame().gear.liu.weapon")==earned_uid
+        earned_target=earned.evaluate("window.__NL_CONTENT_C_QA__.nextNpc().n.id")
+        attempts=[]
+        for attempt in range(3):
+            earned.evaluate("""()=>{
+              const q=window.__P2_QA__,a=window.__NL_CLASSIC_A_QA__,h=window.__NL_HERO_SYSTEMS_QA__;
+              if(a.taxRemaining()>0)a.tax();
+              for(const id of q.getGame().roster){
+                const g=q.getGame();
+                if(g.hero[id].troops<220&&g.reserve<80&&g.silver>=600&&g.grain>=450)q.enlist();
+                for(let n=0;n<5&&q.getGame().hero[id].troops<220&&q.getGame().reserve>=80;n++)q.giveTroops(id);
+                if(q.getGame().silver>=3000)h.trainBatch(id,1);
+              }
+            }""")
+            earned.locator('.nav[data-tab="campaign"]').click()
+            earned.locator('[data-nlc-panel="campaign"] [data-nlc-action="next-objective"]').click()
+            launch=earned.locator('[data-nlc-action="npc"][data-nlc-id="'+earned_target+'"]')
+            assert launch.is_enabled()
+            launch.click()
+            outcome=earned.evaluate("""(id)=>{
+              const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,b=q.debugBattle();
+              for(let i=0;i<1200&&!b.finished;i++)q.stepBattle();
+              const g=q.getGame(),silver=g.silver,won=!!b.won,finished=!!b.finished;
+              if(finished)q.finishBattle();
+              return {finished,won,events:b.events?.length||0,clear:c.state().cleared[id]===true,duplicateSafe:q.getGame().silver===silver,silver,grain:g.grain,orders:g.nlClassicA.orders};
+            }""",earned_target)
+            attempts.append(outcome)
+            assert outcome['finished'] and outcome['events']>0 and outcome['duplicateSafe'],outcome
+            earned.screenshot(path=str(OUT/f'earned-attempt-{attempt+1}.png'))
+            if outcome['won'] and outcome['clear']:break
+            earned.evaluate("window.__P2_QA__.closeBattle('city')")
+        result={'classification':'FRESH_SAVE_EARNED_ONLY_NATIVE_ACTIONS','initialWallet':{k:initial[k] for k in ['silver','grain','iron']},'preparation':preparation,'actions':actions,'gear':earned_uid,'target':earned_target,'attempts':attempts}
+        report['u17_earned_journey']=result
+        (OUT/'earned-journey-report.json').write_text(json.dumps(result,indent=2))
+        print('U1.7 earned-only journey:',json.dumps(result),flush=True)
+        assert attempts[-1]['won'] and attempts[-1]['clear'],result
+        earned.reload(wait_until='domcontentloaded',timeout=180000)
+        persisted=earned.evaluate("""id=>{const g=window.__P2_QA__.getGame();return {clear:window.__NL_CONTENT_C_QA__.state().cleared[id]===true,gear:g.gear.liu.weapon,roster:g.roster,version:g.version,legacy:g.cleared}}""",earned_target)
+        assert persisted['clear'] and persisted['gear']==earned_uid and 'zhao' in persisted['roster'] and persisted['version']==5 and not persisted['legacy'],persisted
+        report['u17_earned_journey']['reload']=persisted
+        earned.close()
         browser.close()
     (OUT/'report.json').write_text(json.dumps(report,indent=2))
     assert not report['page_errors'],report['page_errors']

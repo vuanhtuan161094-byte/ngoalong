@@ -6,16 +6,17 @@
   "combat": "P2",
   "target": "Web 1280x720",
   "art": "HOLD",
-  "current_screen": "U1.6 — shared tax budget and connected native journey",
-  "acceptance": "SOURCE_PATCH_PENDING_BUILD_AND_RUNTIME",
-  "known_full_regression": "D2 targeted CL-P4 passed locally; full product regression remains separate",
+  "current_screen": "U1.7 — final integration gate",
+  "acceptance": "U1.6_FOCUSED_PASS; U1.7_FULL_AND_EARNED_ONLY_PENDING",
+  "known_full_regression": "Full historical regression requested once at U1.7 integration milestone; not yet passed",
   "benchmark": "NOT_MEASURED",
-  "notes": "U1.5 focused and WLY2 PASS; full job skipped. Shared tax quota and connected journey test pending new exact-SHA CI. No art modifications; retain unique producers and legacy activity routes.",
+  "notes": "U1.6 exact-SHA focused PASS includes shared tax and prepared native city-to-P2 journey. U1.7 removes duplicate Barracks elite renderer in favor of actual commander route; updates 30/60-minute legacy selectors and adds fresh-save earned-only Mobile journey. Remaining compatibility and distinct activities retained; visual approval remains open.",
   "canonical_candidate": {
-    "code_sha": "519cbd74fbdcdd0f830036ba79d45a6a3a02172f",
-    "sha256": "1566b779451e951361f9cc206778e898a1279ae09f32ec4c4eb38a165afa8b8a",
-    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46566154961/artifacts/15449410492",
+    "code_sha": "9283444f85a348e51e870864beef6f410f730f73",
+    "sha256": "619c7374cff91e11b58e3c9b0011842f87aa194f4fee0b086fb3dbca2140cfed",
+    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46568429344/artifacts/15449368340",
     "focused": "PASS",
-    "full": "SKIPPED"
+    "full": "SKIPPED",
+    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46568429344/artifacts/15450055275"
   }
 }

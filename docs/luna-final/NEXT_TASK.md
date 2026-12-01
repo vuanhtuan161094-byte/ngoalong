@@ -1,6 +1,6 @@
 # ACTIVE TASK — U1 ONE GAME RUNTIME CONSOLIDATION
 
-Read `docs/ONE_GAME_CONSOLIDATION.md` and implement its required next batch. D2 technical PASS is baseline; visual acceptance remains open. Supersedes previous active task below, retained as history. Fetch HEAD, no merge, no Codex Cloud, Web only, ART HOLD, preserve Save v5/native P2. Deliver code + canonical HTML + actual player journey, not another audit or new game.
+U1.6 focused PASS; canonical candidate is recorded in production-state. U1.7 final integration commit requests full historical CI and adds fresh earned-only Mobile journey. Inspect exact-SHA focused/full outcomes and evidence before accepting; fix failures without weakening gates. Retain distinct or unverified compatibility actions. Read `docs/ONE_GAME_CONSOLIDATION.md`. D2 technical PASS is baseline; visual acceptance remains open. Supersedes previous active task below, retained as history. Fetch HEAD, no merge, no Codex Cloud, Web only, ART HOLD, preserve Save v5/native P2. Deliver code + canonical HTML + actual player journey, not another audit or new game.
 
 ---
 # Historical D2 handoff (completed technical scope only)

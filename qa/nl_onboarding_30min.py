@@ -58,6 +58,13 @@ def open_hero_system(page, system: str) -> None:
     visible_window(page, f'[data-nlh-action="system"][data-nlh-target="{system}"]').click()
 
 
+def named_recruit_button(page, hero_id):
+    query=visible_window(page, '[data-nl-recruit-query]')
+    query.fill(hero_id)
+    query.press("Enter")
+    return visible_window(page, f'[data-nl-unified-recruit-id="{hero_id}"]')
+
+
 def check(name: str, condition: object) -> None:
     passed = bool(condition)
     checks.append({"name": name, "pass": passed})
@@ -86,7 +93,7 @@ def run(duration_minutes: int = 30) -> int:
             state = page.evaluate("window.__P2_QA__.getGame()")
             page.locator('.nav[data-tab="heroes"]').click()
             visible_window(page, '[data-nlh-action="system"][data-nlh-target="recruit"]').click()
-            recruit_button = visible_window(page, '[data-nla-recruit="zhao"]')
+            recruit_button = named_recruit_button(page, "zhao")
             if not recruit_button.is_enabled():
                 raise AssertionError("The named free Zhao Yun recruit is not enabled in the live hero screen")
             recruit_button.click()
@@ -162,7 +169,7 @@ def run(duration_minutes: int = 30) -> int:
                 if stage >= 5 and not recruited_fifth:
                     before_silver = g["silver"]
                     open_hero_system(page, "recruit")
-                    recruit_button = visible_window(page, '[data-nla-recruit="huang"]')
+                    recruit_button = named_recruit_button(page, "huang")
                     if recruit_button.is_enabled():
                         recruit_button.click()
                         recruited_state = page.evaluate("window.__P2_QA__.getGame()")
