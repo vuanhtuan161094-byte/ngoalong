@@ -549,6 +549,8 @@ for(const [kind,spec] of Object.entries({
   provenance:{classification:'SOURCE_DAMAGE_TRIGGER_WITH_SIMULATED_MORALE_COUNTER_AND_ATTACK_SCALING',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'99',behavior:'on each direct received hit, restores morale, performs one non-recursive physical counter, and gains a capped physical attack layer; source magnitudes and safety cap are simulated'}},
  [MOBILE_SOURCE_MAX_TROOPS_REDUCTION]:{name:'Ma Ám',duration:3,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'add-stack',stackLimit:30,expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_STACKING_MAX_TROOPS_REDUCTION_WITH_SIMULATED_DETAIL_UNIT_AND_SAFETY_CAP',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'122',behavior:'each active layer reduces maximum troop capacity; the 3% layer interpretation and 30-layer/90% safety cap are simulated'}},
+ ['mobile-source-taunt-296']:{name:'Khiêu Khích',duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false,
+  provenance:{classification:'SOURCE_TARGET_RELATIONSHIP_WITH_SIMULATED_MISSING_MAGNITUDE',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'296',behavior:'reduces damage dealt to targets other than the applying unit; does not force target selection'}},
  [MOBILE_SOURCE_TAN_VO]:{name:'Tan Vỡ',duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_LOW_TROOP_CONTROL_VULNERABILITY_WITH_SIMULATED_CONTROL_CHANCE_RAMP',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'92',behavior:'low current troop ratio increases source confusion application chance; the linear chance bonus and HP proxy are simulated'}},
  [MOBILE_SOURCE_BAI_REN_STATUS]:{name:'Bạch Nhẫn',duration:5,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
@@ -653,7 +655,8 @@ const MOBILE_SOURCE_STATUS_RULES=Object.freeze({
  '70':{kind:MOBILE_DRAGON_ATTACK_STATUS,mechanic:'dragon-attack-increase'},
  '16':{kind:MOBILE_ATTACK_DOWN_STATUS,mechanic:'attack-reduction'},
  '26':{kind:MOBILE_SLEEP_STATUS,mechanic:'sleep-wakes-on-damage'},
- '77':{kind:MOBILE_NO_BUFFS_STATUS,mechanic:'reject-new-beneficial-effects'}
+ '77':{kind:MOBILE_NO_BUFFS_STATUS,mechanic:'reject-new-beneficial-effects'},
+ '296':{kind:'mobile-source-taunt-296',mechanic:'damage-reduction-to-non-taunter'}
 });
 // The public buff catalog and skill pages sometimes use different display
 // names for the same source effect ID. Keep aliases ID-scoped.
@@ -1643,6 +1646,10 @@ function mobileSourceApplications(skill,effects){
   else if(id==='3'&&/toan phe ta.{0,60}(?:nhan|nhan duoc)\s*$/.test(context))scope='allies';
   else if(id==='3'&&/ban than.{0,100}thiet bich/.test(fold))scope='self';
   if(id==='122'&&/toan phe dich/.test(fold))scope='enemies';
+  if(id==='296'&&!scope){
+    if(/toan phe dich|tat ca tuong dich/.test(context))scope='enemies';
+    else if(/muc tieu|ke dich|tuong dich|don vi dich|doi phuong/.test(context))scope='targets';
+  }
   if(!scope&&rule.mechanic==='death-stack'&&/(?:ban than|tu than).{0,45}\[di ke\]/.test(fold))scope='self';
   if(!scope)continue;
   const detail=String(sourceEffect.detail||''),detailFold=mobileTextKey(detail);
@@ -2037,6 +2044,12 @@ function mobileSourceApplications(skill,effects){
       app.valueEvidence={classification:'SIMULATED_WITH_UNPUBLISHED_SOURCE_MAGNITUDE',sourceEffectId:id,sourceDescription:catalog.ing,
         defaultMoralePerNormalOrCounter:15};app.unresolvedMechanics=['SOURCE_MORALE_AMOUNT_NOT_PUBLISHED'];
     }
+  }
+  if(rule.mechanic==='damage-reduction-to-non-taunter'){
+    const reduction=percent!==null&&percent>=0&&percent<=1?percent:.30;
+    app.values.nonTaunterDamageMultiplier=1-reduction;
+    app.formulaClassification=percent!==null&&percent>=0&&percent<=1?'SOURCE_PERCENT_WITH_TARGET_RELATIONSHIP_ADAPTER':'SIMULATED_30_PERCENT_NON_TAUNTER_DAMAGE_REDUCTION';
+    app.valueEvidence={classification:app.formulaClassification,sourceDetail:detail,damageReductionPercent:reduction*100};
   }
   if(rule.mechanic==='fire-god'){
     const raw=detailFold.match(/^(\d+(?:[.,]\d+)?)/),description=mobileTextKey(catalog.ing||sourceEffect.desc||'');
@@ -2495,12 +2508,16 @@ p2Morale=function(unit,delta){
  }
  return nlContentCMobileBaseMorale(unit,delta);
 };
-function applyMobileSourceStatus(unit,app){
+function applyMobileSourceStatus(unit,app,sourceActor=null){
  const appliedTurns=battle?.mode==='cltq'&&Number.isInteger(app?.pvpTurns)?app.pvpTurns:app?.turns;
  if(!unit||!app||!Number.isInteger(appliedTurns)||appliedTurns<1)return false;
  if(mobileBookHas(unit,MOBILE_BOOK_IMMUNE)&&NL_GAME_DATA.statusEffects.effects[app.kind]?.polarity==='harmful')return false;
  const existing=unit.effects?.find(effect=>effect.kind===app.kind);
  let values=structuredClone(app.values||{});
+ if(app.sourceId==='296'){
+   if(!sourceActor||sourceActor.team===unit.team||!sourceActor.id)return false;
+   values.taunterId=sourceActor.id;values.taunterTeam=sourceActor.team;
+ }
  if(app.sourceId==='122')values.maxTroopBaselineHp=Number(existing?.mobileSourceValues?.maxTroopBaselineHp)||
    Number(unit.nlMobileSourceMaxTroopBaseHp)||Math.max(1,Number(unit.maxHp)||1);
  if(app.kind===MOBILE_SOURCE_ALL_DEFENSE_UP_STATUS){
@@ -2980,6 +2997,9 @@ function wikiHitLimits(hp,maxHp,damage,cap,threshold,revive){
 }
 function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const trait=mobileTraitFactors(attacker,target,kind,attacker?.nlMobileActionPattern||'single',battle?.round||1);
+ const taunt=(attacker?.effects||[]).find(effect=>effect.kind==='mobile-source-taunt-296'&&effect.turns>0&&effect.mobileSourceValues?.taunterId);
+ const taunter=taunt&&[...(battle?.p||[]),...(battle?.e||[])].find(unit=>unit.id===taunt.mobileSourceValues.taunterId&&unit.team===taunt.mobileSourceValues.taunterTeam&&unit.hp>0);
+ const tauntFactor=taunter&&target!==taunter&&!(target?.id===taunter.id&&target?.team===taunter.team)?clamp(Number(taunt.mobileSourceValues.nonTaunterDamageMultiplier)||0,0,1):1;
  const normalElite=attacker?.nlWikiEliteNormal,normalPlan=normalElite&&attacker.nlMobileElite?.plans?.find(p=>p.pos===0),troopPlan=attacker?.nlWikiTroopNormal&&!normalPlan?attacker.nlMobileTroop?.plan:null;
  if(normalPlan?.kind)kind=normalPlan.kind;
  if(normalPlan?.mult)mult*=normalPlan.mult;
@@ -3065,7 +3085,7 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const previousGuard=guardField?resolvedTarget?.[guardField]:undefined;
  if(Number.isFinite(previousGuard))resolvedTarget[guardField]=Math.max(0,(previousGuard+mobileBookAttribute(target))*guardFactor-(ar?.pierceFlat||0));
  let hit;
- try{hit=nlContentCBaseHit(effectiveAttacker,resolvedTarget,kind,mult*vectorMultiplier*purificationMultiplier*baiRenMultiplier*nghiaTuyetMultiplier*dragonAttackMultiplier*bountyDamageMultiplier*progressiveDamageMultiplier*fortuneMultiplier*fireGodDamageMultiplier,opts);}
+ try{hit=nlContentCBaseHit(effectiveAttacker,resolvedTarget,kind,mult*vectorMultiplier*purificationMultiplier*baiRenMultiplier*nghiaTuyetMultiplier*dragonAttackMultiplier*bountyDamageMultiplier*progressiveDamageMultiplier*fortuneMultiplier*fireGodDamageMultiplier*tauntFactor,opts);}
  finally{if(Number.isFinite(previousGuard))resolvedTarget[guardField]=previousGuard;}
  if(baiRenStatus&&baiRenStacks>0)hit.mobileSourceBaiRenDamage={sourceEffectId:'120',stacks:baiRenStacks,bonusPerStack:baiRenPerStack,
   multiplier:baiRenMultiplier,classification:'SIMULATED_SOURCE_PERCENT_PER_STACK_SKILL_DAMAGE'};
@@ -3076,6 +3096,7 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
   extraBeneficialTypes,bonusPerAdditionalType:Math.max(...dragonAttackEffects.map(effect=>Number(effect.mobileSourceValues?.damageBonusPerAdditionalBeneficialType)||0)),
   multiplier:dragonAttackMultiplier,classification:'SIMULATED_SOURCE_BASE_ATTACK_BONUS_PLUS_BUFF_COUNT_SCALING'};
  if(fireGodDamageMultiplier>1)hit.mobileSourceFireGodDamage={sourceEffectId:'124',multiplier:fireGodDamageMultiplier,classification:'SIMULATED_20_PERCENT_EXTRA_DIRECT_DAMAGE'};
+ if(tauntFactor<1)hit.mobileSourceTaunt={sourceEffectId:'296',taunterId:taunter.id,multiplier:tauntFactor,classification:taunt.mobileSource?.formulaClassification||'SIMULATED_30_PERCENT_NON_TAUNTER_DAMAGE_REDUCTION'};
  const rawDamage=beforeHp-resolvedTarget.hp;
  if(oneHitShield&&rawDamage>0){
    mobileConsumeShield(target,oneHitShield);
@@ -3430,7 +3451,7 @@ function applyMobileSourceApplications(actor,event,descriptor){
       app.mechanic==='instant-dispel'?mobileBookDispel(target,1)>0:
       app.mechanic==='instant-dispel-all'?mobileBookDispel(target,pvpCap??Infinity)>0:
       app.mechanic==='instant-cleanse-limited'?mobileBookCleanse(target,app.values.count)>0:
-      app.mechanic==='instant-dispel-limited'?mobileBookDispel(target,app.values.count)>0:applyMobileSourceStatus(target,app));
+      app.mechanic==='instant-dispel-limited'?mobileBookDispel(target,app.values.count)>0:applyMobileSourceStatus(target,app,actor));
     if(accepted&&maxTroopsBefore){
       const status=target.effects?.find(effect=>effect.kind===MOBILE_SOURCE_MAX_TROOPS_REDUCTION&&String(effect.mobileSource?.sourceEffectId)==='122');
       if(status){event.mobileSourceMaxTroopReductions||=[];event.mobileSourceMaxTroopReductions.push({target:target.name,slot:target.slot,
