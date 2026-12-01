@@ -1493,6 +1493,10 @@ function wikiExtraSourceApplications(skill,effects,existing){
   '96':{instant:'instant-cleanse-limited',values:()=>({count:1})},
   '97':{instant:'instant-cleanse-limited',values:()=>({count:2})},
   '98':{instant:'instant-dispel-limited',values:()=>({count:2})},
+  '133':{values:n=>({oneLifeRecovery:n})},
+  '159':{values:()=>({supplyMarker:1})},
+  '199':{values:()=>({bodyguard:1})},
+  '200':{values:()=>({bodyguardShare:.50})},
   '82':{instant:'instant-cleanse-morale-team',values:()=>({cleanseMorale:15})},
   '247':{stack:true,values:n=>({severePoisonMagicRatio:n})},
   '249':{instant:'instant-dot-detonation',values:()=>({detonationSourceId:'247',detonationCount:1})},
@@ -1601,6 +1605,12 @@ function wikiExtraSourceApplications(skill,effects,existing){
       {classification:'SIMULATED_DEFAULT_FROM_SOURCE_DESCRIPTION',sourceEffectId:'171',defaultMoralePerOwnerTurn:moralePerTurn};
     unresolvedMechanics=['SOURCE_MORALE_DETAIL_UNIT_UNPUBLISHED'];
   }
+  if(['133','159','199','200'].includes(id)){
+   if(id==='133')values={oneLifeRecovery:pct?clamp(Number(pct[1].replace(',','.'))/100,.01,1):.20};
+   if(id==='200')values={bodyguardShare:clamp(Number(f.match(/chiu\s+(\d+(?:[.,]\d+)?)\s*%\s*sat thuong/)?.[1]?.replace(',','.'))/100||.50,0,1)};
+   formulaClassification=id==='159'?'SOURCE_EXACT_INERT_SUPPLY_MARKER':'SOURCE_BEHAVIOR_WITH_SIMULATED_P2_PARAMETERS';
+   valueEvidence={classification:formulaClassification,sourceEffectId:id,sourceDetail:ef.detail||'',parameters:structuredClone(values)};
+  }
   if(['82','247','249','251','252','317'].includes(id)){
     const percent=detail.match(/(\d+(?:[.,]\d+)?)\s*%/),ratio=percent?clamp(Number(percent[1].replace(',','.'))/100,0,2):.15;
     values=typeof rule.values==='function'?rule.values(ratio):structuredClone(rule.values||{});
@@ -1653,7 +1663,7 @@ function wikiExtraSourceApplications(skill,effects,existing){
     formulaClassification=id==='90'?'SOURCE_EXACT_REMOVE_ONE_BENEFICIAL_EFFECT':'DERIVED_SOURCE_REMOVE_ALL_REMOVABLE_BENEFICIAL_EFFECTS';
     valueEvidence={classification:formulaClassification,sourceEffectId:id,sourceDescription:source.ing,scope:'actual struck enemies',preservesUndispellable:true};
   }
-  rows.push({sourceId:id,sourceName:source.name,sourceDescription:source.ing,detail:ef.detail||'',kind,mechanic:rule.instant||'wiki-shared',scope:id==='82'?'allies':['247','249','251','252','39','221'].includes(id)?'targets':id==='317'?'self':['87','209'].includes(id)?'self':rule.instant?.startsWith('instant-dispel')?(id==='162'&&/toan phe dich/.test(context)?'enemies':'targets'):id==='96'?'self':scope,turns:rule.instant?0:turns,
+  rows.push({sourceId:id,sourceName:source.name,sourceDescription:source.ing,detail:ef.detail||'',kind,mechanic:rule.instant||'wiki-shared',scope:id==='159'?'random-supply-ally':id==='200'?'lowest-other-ally':id==='199'||id==='133'?'self':id==='82'?'allies':['247','249','251','252','39','221'].includes(id)?'targets':id==='317'?'self':['87','209'].includes(id)?'self':rule.instant?.startsWith('instant-dispel')?(id==='162'&&/toan phe dich/.test(context)?'enemies':'targets'):id==='96'?'self':scope,turns:rule.instant?0:id==='199'?31:id==='159'||id==='200'?2:turns,
     chance:id==='85'?fearApplicationChance:1,chanceClassification:id==='85'?(fearChance?'SOURCE_EXACT_EFFECT_CHANCE':'SIMULATED_DEFAULT_100_PERCENT_APPLICATION_CHANCE'):null,
     pvpChance:id==='85'?fearPvpApplicationChance:null,pvpChanceClassification:id==='85'?(fearPvpChance?'SOURCE_EXACT_PVP_CHANCE_OVERRIDE':'SIMULATED_INHERIT_PVE_APPLICATION_CHANCE'):null,
     clearOnDamage:!!rule.clearOnDamage,stack:!!rule.stack,values,dispelPolicy:sourceUndispellable?'undispellable':'removable',
@@ -1678,6 +1688,22 @@ function mobileSourceConditionalApplications(skill,effects,existing=[]){
    requiresSourceEffectId:'33',conditionSourceName:MOBILE_BUFFS.records?.['33']?.name||'Nguyệt Hồn',conditionClassification:'SOURCE_EXACT_TARGET_HAS_STATUS',
    chanceClassification:'SOURCE_EXACT_UNCONDITIONAL_WHEN_CONDITION_MET',formulaClassification:'SOURCE_EXACT_CONDITIONAL_CONTROL_AND_DURATION',
    dispelPolicy:source?.und?'unremovable':'removable',unresolvedMechanics:[]});
+ }
+ // Công Tâm (116) is an interaction, not a flat buff. The six source
+ // hero records specify the trigger and result directly in the skill text.
+ if((effects||[]).some(e=>String(e.id)==='116')){
+   const add=(id,kind,required,turns)=>{
+    if([...existing,...rows].some(a=>String(a.sourceId)===id))return;
+    const source=MOBILE_BUFFS.records?.[id];
+    rows.push({sourceId:id,sourceName:source?.name||id,sourceDescription:source?.ing||'',kind,mechanic:'wiki-shared',scope:'targets',turns,chance:1,values:{},
+      requiresAnySourceEffectIds:required,triggeredBySourceEffectId:'116',formulaClassification:'SOURCE_EXACT_CONDITIONAL_EFFECT',dispelPolicy:source?.und?'undispellable':'removable',unresolvedMechanics:[]});
+   };
+   if(/(?:neu|khi danh trung)[^.!]{0,160}\[thien hoa\]/.test(fold)){
+     if(/\[vo tran\]/.test(fold))add('117',MOBILE_BOOK_BREAK,['68'],1);
+     if(/\[toa binh\]/.test(fold))add('17',MOBILE_SOURCE_NO_HEAL,['68'],2);
+     if(/hon loan/.test(fold))add('2',MOBILE_CONTROL_STATUS,['68'],1);
+   }
+   if(/\[nguyet hon\]\s*hoac\s*\[nguyet huy\]/.test(fold)&&/hon loan/.test(fold))add('2',MOBILE_CONTROL_STATUS,['33','89','203'],1);
  }
  return rows;
 }
@@ -2295,7 +2321,7 @@ function descriptor(skill,role,boss,effects=[]){
  // effect. Keep the primary low-HP target here; the dispel has its own scope.
  if(!/don vi sinh luc thap nhat/.test(sourceFold)&&/(?:don vi dich|dich).{0,40}(?:linh it nhat|it quan nhat)/.test(sourceFold))out.sourceTargetMode='LEAST_TROOPS';
  if(/cang it.{0,55}cang cao/.test(sourceFold))out.sourceLowTroopScaling='SIMULATED_LINEAR_50_PERCENT_AT_ZERO_CURRENT_HP';
- const moraleBranch=sourceFold.match(/neu diet duoc muc tieu[\s\S]{0,160}?hoi\s+(\d+)\s+si khi/);
+ const moraleBranch=sourceFold.match(/neu (?:diet duoc|danh bai) muc tieu[\s\S]{0,160}?hoi\s+(\d+)\s+si khi/);
  if(moraleBranch){
    const tail=sourceFold.slice(moraleBranch.index+moraleBranch[0].length),survivalMorale=tail.match(/neu khong[\s\S]{0,360}?ban than hoi\s+(\d+)\s+si khi/);
    out.sourceConditionalMorale={onKill:Number(moraleBranch[1]),onSurvival:survivalMorale?Number(survivalMorale[1]):0,classification:'SOURCE_EXACT'};
@@ -2307,10 +2333,10 @@ function descriptor(skill,role,boss,effects=[]){
    if(survivalControl)out.sourceConditionalMorale.onSurvivalStatus={sourceId:'2',sourceName:'Hỗn Loạn',sourceDescription:MOBILE_BUFFS.records?.['2']?.ing||'',
      kind:MOBILE_CONTROL_STATUS,turns:Number(survivalControl[1]),chance:1,values:{skipActionChance:1},classification:'SOURCE_EXACT'};
  }
- const conditionalDeathSource=(effects||[]).find(effect=>String(effect?.id)==='48'&&
-   mobileTextKey(effect?.name||'')===mobileTextKey(MOBILE_BUFFS.records?.['48']?.name||'Tử Thần'));
+ const conditionalDeathSource=(effects||[]).find(effect=>['48','73'].includes(String(effect?.id))&&
+   mobileTextKey(effect?.name||'')===mobileTextKey(MOBILE_BUFFS.records?.[String(effect.id)]?.name||'Tử Thần'));
  if(out.sourceConditionalMorale&&conditionalDeathSource){
-   out.sourceConditionalMorale.sourceEffectId='48';out.sourceConditionalMorale.sourceEffectName=conditionalDeathSource.name;
+   out.sourceConditionalMorale.sourceEffectId=String(conditionalDeathSource.id);out.sourceConditionalMorale.sourceEffectName=conditionalDeathSource.name;
    out.sourceConditionalMorale.sourceEffectClassification='SOURCE_EXACT_CONDITIONAL_KILL_MORALE_AND_SURVIVAL_CONTROL';
  }
  out.sourceApplications=mobileSourceApplications(source,effects);
@@ -2648,6 +2674,10 @@ function applyMobileSourceStatus(unit,app,sourceActor=null){
  if(['148','158','166','191','204'].includes(String(app.sourceId))){
    values.runtimeLayers=existing?.mobileSourceValues?.runtimeLayers||0;
    values.tookDamageSinceAction=existing?.mobileSourceValues?.tookDamageSinceAction||false;
+ }
+ if(app.sourceId==='200'){
+   if(!sourceActor||sourceActor===unit||sourceActor.team!==unit.team)return false;
+   values.bodyguardId=sourceActor.id;values.bodyguardTeam=sourceActor.team;
  }
  if(app.sourceId==='296'){
    if(!sourceActor||sourceActor.team===unit.team||!sourceActor.id)return false;
@@ -3309,9 +3339,23 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  }
  if(damage>0&&target?.nlMobileAbsorb>0){const blocked=Math.min(damage,target.nlMobileAbsorb);target.nlMobileAbsorb-=blocked;damage-=blocked;hit.mobileTraitAbsorbed=blocked;}
  if(damage>0){const revive=(target.effects||[]).find(e=>e.turns>0&&Number(e.mobileSourceValues?.wikiLastLife)>0),limit=wikiHitLimits(beforeHp,target.maxHp,damage,wikiValue(target,'wikiHitCapRatio'),wikiValue(target,'wikiExecuteBelow'),revive?.mobileSourceValues?.wikiLastLife||0);damage=limit.damage;if(limit.restored&&revive){target.effects=target.effects.filter(e=>e!==revive);hit.mobileSourceLastLife=limit.restored;}}
+ // Hộ Chủ: redirect a bounded share of settled direct damage to the
+ // explicitly linked living protector; no nested hit or counter chain.
+ const protection=damage>0?(target.effects||[]).find(e=>e.turns>0&&String(e.mobileSource?.sourceEffectId)==='200'):null;
+ const protector=protection&&battle&&!battle.replay?(target.team==='p'?battle.p:battle.e).find(u=>u!==target&&u.hp>0&&u.id===protection.mobileSourceValues?.bodyguardId&&u.team===protection.mobileSourceValues?.bodyguardTeam&&mobileSharedEffectValues(u,'bodyguard')>0):null;
+ if(protector){const shared=Math.min(protector.hp,Math.floor(damage*clamp(Number(protection.mobileSourceValues.bodyguardShare)||0,0,1)));
+   if(shared>0){protector.hp-=shared;protector.alive=protector.hp>0;damage-=shared;hit.mobileSourceBodyguard={sourceEffectId:'199',team:protector.team,slot:protector.slot,amount:shared};}}
+ const oneLife=damage>0&&beforeHp-damage<=1?(target.effects||[]).find(e=>e.turns>0&&String(e.mobileSource?.sourceEffectId)==='133'):null;
+ if(oneLife){
+   // One use only, keep at least one troop before applying the recovery.
+   damage=Math.max(0,beforeHp-1);target.effects=target.effects.filter(e=>e!==oneLife);
+   hit.mobileSourceOneLife={sourceEffectId:'133',ratio:clamp(Number(oneLife.mobileSourceValues?.oneLifeRecovery)||.20,.01,1)};
+ }
  if(damage!==rawDamage||mobileSourceShieldAbsorbed>0){target.hp=beforeHp-damage;target.alive=target.hp>0;target.morale=beforeMorale;
    if(damage>0)p2Morale(target,target.type==='strategist'?34:25);
    hit.amount=damage;hit.number='-'+damage;}
+ if(hit.mobileSourceOneLife){const healed=mobileSourceRestoreFlat(target,Math.floor(target.maxHp*hit.mobileSourceOneLife.ratio));hit.mobileSourceOneLife.healed=healed;
+   applyMobileSourceStatus(target,{sourceId:'3',sourceName:'Vô Địch · Bất Khuất 2',kind:MOBILE_DAMAGE_ONE_STATUS,turns:1,values:{},formulaClassification:'SOURCE_ONE_USE_RECOVERY_WITH_SIMULATED_HP_RATIO'});}
  if(mobileSourceShieldAbsorbed>0)hit.mobileSourceShieldAbsorbed=mobileSourceShieldAbsorbed;
  if(removedShields.length)hit.mobileSourceShieldBreak={sourceEffectId:'185',count:removedShields.length,bonus:shieldBreaker};
  if(hit.amount>0&&!mobileSharedEffectValues(target,'preserveSleepFear')&&target?.effects?.some(effect=>effect.kind===MOBILE_SLEEP_STATUS))
@@ -3460,6 +3504,13 @@ function mobileSharedAfterAction(actor,event,sourceCost){
 }
 function mobileAppendReflectionHits(event){
  if(!event?.hits?.length)return 0;
+ const extra=event.hits.flatMap(h=>Array.isArray(h.mobileSourceHits)?h.mobileSourceHits:[h]);
+ for(const hit of extra){
+   const guard=hit.mobileSourceBodyguard;
+   if(guard&&!guard.logged){guard.logged=true;event.hits.push({...guard,kind:'physical',number:'-'+guard.amount,mobileSourceNoCounter:true,mobileSourceRedirect:true});event.description+=' · Hộ Chủ -'+guard.amount;event.state=p2Snapshot();battle.log=event.description;}
+   const life=hit.mobileSourceOneLife;
+   if(life&&!life.logged){life.logged=true;if(life.healed>0)event.hits.push({team:hit.team,slot:hit.slot,kind:'heal',heal:true,amount:life.healed,number:'+'+life.healed,mobileSourceEffectId:'133'});event.description+=' · Bất Khuất 2';event.state=p2Snapshot();battle.log=event.description;}
+ }
  const reflected=event.hits.flatMap(h=>Array.isArray(h.mobileSourceHits)?h.mobileSourceHits:[h]).map(h=>h.mobileSourceReflection).filter(h=>h&&!h.logged);
  if(!reflected.length)return 0;
  for(const hit of reflected){hit.logged=true;event.hits.push({...hit,number:'-'+hit.amount,kind:'physical',mobileSourceNoCounter:true,mobileSourceReflected:true});}
@@ -3631,6 +3682,8 @@ function mobileSourceApplicationTargets(actor,event,app,descriptor){
  const same=event.actorTeam==='e'?battle.e:battle.p,opposite=event.actorTeam==='e'?battle.p:battle.e;
  if(app.scope==='self')return [actor];
  if(app.scope==='other-allies')return same.filter(unit=>unit!==actor&&unit.hp>0);
+ if(app.scope==='lowest-other-ally')return same.filter(u=>u!==actor&&u.hp>0).sort((a,b)=>a.hp-b.hp||a.slot-b.slot).slice(0,1);
+ if(app.scope==='random-supply-ally'){const pool=same.filter(u=>u!==actor&&u.hp>0);return pool.length?[pool[Math.floor(p2Random()*pool.length)]]:[];}
  if(app.scope==='allies')return same.filter(unit=>unit.hp>0);
  if(app.scope==='highest-ally'){
    const living=same.filter(unit=>unit.hp>0).sort((a,b)=>b.hp-a.hp||a.slot-b.slot);
@@ -3685,10 +3738,16 @@ function mobileSourceHitAttempts(event,target){
 function applyMobileSourceApplications(actor,event,descriptor){
  if(!battle||(!battle.nlContentC&&!descriptor?.nlMobileHeroSkill)||event?.actor!==actor?.name||event.mode==='stunned'||!descriptor?.sourceApplications?.length)return;
  const applied=[],checks=[],conditionalChecks=[];
+ const initialSourceIds=new Map([...(battle.p||[]),...(battle.e||[])].map(u=>[u,new Set((u.effects||[]).filter(e=>e.turns>0).map(e=>String(e.mobileSource?.sourceEffectId||'')))]));
  for(const app of descriptor.sourceApplications){
   if(battle.mode==='cltq'&&app.pvpDisabled)continue;
   if(app.mechanic==='pre-hit-moon-soul-break')continue; // settled once in p2Hit before damage
   for(const target of new Set(mobileSourceApplicationTargets(actor,event,app,descriptor))){
+   if(Array.isArray(app.requiresAnySourceEffectIds)){
+    const active=initialSourceIds.get(target)||new Set(),conditionMet=app.requiresAnySourceEffectIds.some(id=>active.has(id));
+    conditionalChecks.push({targetId:target.id,sourceEffectId:app.sourceId,requiredSourceEffectIds:app.requiresAnySourceEffectIds,conditionMet,classification:'SOURCE_EXACT'});
+    if(!conditionMet)continue;
+   }
    if(app.requiresSourceEffectId){
     const sourceEffectId=String(app.requiresSourceEffectId),conditionMet=(target.effects||[]).some(effect=>effect.turns>0&&
       String(effect.mobileSource?.sourceEffectId||effect.sourceEffectId||'')===sourceEffectId);
@@ -3765,7 +3824,7 @@ function applyMobileSourceConditionalMorale(actor,event,descriptor){
  const branch=descriptor?.sourceConditionalMorale;
  if(!battle||(!battle.nlContentC&&!descriptor?.nlMobileHeroSkill)||event?.actor!==actor?.name||event.mode==='stunned'||!branch)return;
  const opposing=actor.team==='p'?'e':'p';
- const hitUnits=(event.hits||[]).filter(hit=>hit.team===opposing).map(hit=>battle[opposing].find(unit=>unit.slot===hit.slot)).filter(Boolean);
+ const hitUnits=(event.hits||[]).filter(hit=>hit.team===opposing&&!hit.heal&&!hit.mobileSourceReflected&&!hit.mobileSourceRedirect&&Number(hit.amount)>0).map(hit=>battle[opposing].find(unit=>unit.slot===hit.slot)).filter(Boolean);
  if(!hitUnits.length)return;
  const killed=hitUnits.some(unit=>unit.hp<=0),moraleBefore=actor.morale,requested=killed?branch.onKill:branch.onSurvival;
  if(!killed&&branch.onSurvivalStatus){
