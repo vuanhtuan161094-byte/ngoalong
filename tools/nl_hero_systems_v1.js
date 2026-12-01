@@ -557,7 +557,7 @@ function nlhRecruitPanel(){
  const rows=all.filter(h=>(nlhRecruitMethod==='all'||h.method===nlhRecruitMethod)&&[h.id,h.name,h.faction].join(' ').toLocaleLowerCase('vi').includes(q));
  const count=Math.max(1,Math.ceil(rows.length/4));nlhRecruitPage=Math.max(0,Math.min(count-1,nlhRecruitPage));
  const labels={all:'Tất cả',story:'Phó bản',renown:'Uy danh',tavern:'Hội đàm',tower:'Tháp'};
- return '<section data-nl-unified-recruit="1"><div class="nlh-section-head"><span>Tửu Quán</span><span class="nlh-status">'+game.roster.length+' võ tướng sở hữu</span></div><div class="nlh-action-row"><input aria-label="Tìm võ tướng" data-nl-recruit-query placeholder="Tên, phe hoặc ID" value="'+hsEsc(nlhRecruitQuery)+'"><select aria-label="Cách chiêu mộ" data-nl-recruit-method>'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+(nlhRecruitMethod===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><p class="nlh-copy">'+rows.length+'/'+all.length+' ứng viên · Điều kiện mô phỏng · Bạc '+nlhFmt(game.silver)+'</p><div class="nlh-inline-list">'+rows.slice(nlhRecruitPage*4,nlhRecruitPage*4+4).map(h=>{
+ return '<section data-nl-unified-recruit="1"><div class="nlh-section-head"><span>Tửu Quán</span><span class="nlh-status">'+game.roster.length+' võ tướng sở hữu</span></div><div class="nlh-action-row"><input aria-label="Tìm võ tướng" data-nl-recruit-query placeholder="Tên, phe hoặc ID" value="'+hsEsc(nlhRecruitQuery)+'"><button class="nlh-button secondary" data-nl-recruit-search="1">Tìm</button><select aria-label="Cách chiêu mộ" data-nl-recruit-method>'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+(nlhRecruitMethod===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><p class="nlh-copy">'+rows.length+'/'+all.length+' ứng viên · Điều kiện mô phỏng · Bạc '+nlhFmt(game.silver)+'</p><div class="nlh-inline-list">'+rows.slice(nlhRecruitPage*4,nlhRecruitPage*4+4).map(h=>{
  const art=nlhArt(h.id).portrait;
  return '<div class="nlh-inline-row" data-nl-recruit-candidate="'+hsEsc(h.id)+'">'+(art?'<img src="'+art+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:4px">':'')+'<div><b>'+hsEsc(h.name)+'</b><small style="display:block">'+hsEsc(nlhRecruitGate(h))+'</small></div><button class="nlh-button" data-nl-unified-recruit-id="'+hsEsc(h.id)+'" '+(h.enabled?'':'disabled')+'>'+(h.owned?'Đã có':!h.ready?'Chưa mở':game.silver<h.silver?'Thiếu Bạc':h.silver?'Tuyển · '+nlhFmt(h.silver):'Miễn phí')+'</button></div>';
  }).join('')+'</div><div class="nlh-action-row"><button class="nlh-button secondary" data-nl-recruit-page="-1" '+(nlhRecruitPage===0?'disabled':'')+'>Trước</button><span>'+(nlhRecruitPage+1)+'/'+count+'</span><button class="nlh-button secondary" data-nl-recruit-page="1" '+(nlhRecruitPage>=count-1?'disabled':'')+'>Sau</button></div></section>';
@@ -570,13 +570,28 @@ function nlhRecruitSubmit(id){
  return window.__NL_MOBILE_RECRUIT__?.recruit(id)||false;
 }
 document.addEventListener('change',e=>{
- if(e.target.matches?.('[data-nl-recruit-query]')){nlhRecruitQuery=e.target.value;nlhRecruitPage=0;render();}
- else if(e.target.matches?.('[data-nl-recruit-method]')){nlhRecruitMethod=e.target.value;nlhRecruitPage=0;render();}
+ if(e.target.matches?.('[data-nl-recruit-method]')){
+  nlhRecruitMethod=e.target.value;
+  nlhRecruitQuery=e.target.closest('[data-nl-unified-recruit]')?.querySelector('[data-nl-recruit-query]')?.value??nlhRecruitQuery;
+  nlhRecruitPage=0;render();
+ }
+});
+// Never replace the ancestor DOM in a search input's blur/change handler:
+// native render may already be removing that focused input.
+function nlhApplyRecruitSearch(el){
+ if(!el)return;
+ nlhRecruitQuery=el.value;nlhRecruitPage=0;render();
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&e.target.matches?.('[data-nl-recruit-query]')){
+  e.preventDefault();nlhApplyRecruitSearch(e.target);
+ }
 });
 document.addEventListener('click',e=>{
- const b=e.target.closest?.('[data-nl-unified-recruit-id],[data-nl-recruit-page]');
+ const b=e.target.closest?.('[data-nl-unified-recruit-id],[data-nl-recruit-page],[data-nl-recruit-search]');
  if(!b||b.disabled)return;
- if(b.hasAttribute('data-nl-recruit-page')){nlhRecruitPage+=Number(b.dataset.nlRecruitPage);render();}
+ if(b.hasAttribute('data-nl-recruit-search'))nlhApplyRecruitSearch(b.closest('[data-nl-unified-recruit]')?.querySelector('[data-nl-recruit-query]'));
+ else if(b.hasAttribute('data-nl-recruit-page')){nlhRecruitPage+=Number(b.dataset.nlRecruitPage);render();}
  else nlhRecruitSubmit(b.dataset.nlUnifiedRecruitId);
 });
 if(window.__P2_ENABLE_QA__)window.__NL_UNIFIED_RECRUIT_QA__=Object.freeze({rows:nlhRecruitRows,recruit:nlhRecruitSubmit});

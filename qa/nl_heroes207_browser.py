@@ -50,9 +50,19 @@ def main():
   page.locator('.nav[data-tab="heroes"]').click()
   page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
   search=page.locator('[data-nl-recruit-query]')
-  search.fill(key);search.dispatch_event('change')
+  search.fill(key);page.locator('[data-nl-recruit-search]').click()
   candidate=page.locator('[data-nl-unified-recruit-id="'+key+'"]')
   check("after clearing stage 1, live UI lists the eligible candidate",candidate.count()==1 and candidate.is_visible() and candidate.is_enabled())
+  # Regression: a focused dirty search must not re-enter native render when
+  # a navigation action removes it. Verify no new page error and actual route.
+  page.locator('[data-nl-recruit-query]').fill(key+" draft")
+  error_count=len(errors)
+  page.locator('.nlh-system-button[data-nlh-target="hero"]').click()
+  check("dirty focused tavern search can leave without reentrant DOM error",page.locator('[data-nlh-system-body="hero"]').is_visible() and len(errors)==error_count)
+  page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  page.locator('[data-nl-recruit-query]').fill(key)
+  page.locator('[data-nl-recruit-query]').press("Enter")
+  check("Enter commits the search and restores the eligible candidate",page.locator('[data-nl-unified-recruit-id="'+key+'"]').is_enabled())
   gate=PACK["heroes"]["hero207Unlocks"][key]
   before=page.evaluate("window.__P2_QA__.getGame()")
   recruited=page.evaluate("(id)=>window.__NL_HERO207_QA__.recruit(id)",key)

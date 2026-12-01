@@ -87,5 +87,15 @@
     "domain": "integration",
     "test": "tools/luna/final/production.py",
     "status": "open"
+  },
+  {
+    "id": "ERR-011",
+    "title": "reentrant render on focused tavern search",
+    "signature": "The node to be removed is no longer a child of this node",
+    "domain": "hero",
+    "test": "qa/nl_heroes207_browser.py",
+    "status": "patch-pending-ci",
+    "resolution": "Search is committed only by explicit Search button or Enter; no render from blur/change of text input. Actual navigation regression retained; exact-SHA proof required.",
+    "evidence": "run 46561182533 job 142348989239: 15/16, browser exception."
   }
 ]

@@ -11,7 +11,7 @@ def open_recruit(page,hero_id):
     page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
     query=page.locator('[data-nl-recruit-query]')
     query.fill(hero_id)
-    query.dispatch_event('change')
+    page.locator('[data-nl-recruit-search]').click()
     target=page.locator('[data-nlh-system-body="recruit"] [data-nl-unified-recruit-id="'+hero_id+'"]')
     target.wait_for(state='attached',timeout=10000)
     # Actual user-facing semantic page selector; no forced click.

@@ -46,7 +46,7 @@ def run():
   page.locator('.nav[data-tab="heroes"]').click()
   page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
   search=page.locator('[data-nl-recruit-query]')
-  search.fill(key);search.dispatch_event('change')
+  search.fill(key);page.locator('[data-nl-recruit-search]').click()
   candidate=page.locator('[data-nl-unified-recruit-id="'+key+'"]')
   check("candidate appears in real Heroes UI",candidate.count()==1 and candidate.is_enabled())
   before=state(page)
