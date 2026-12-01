@@ -149,9 +149,9 @@
       return '<section class="nlcity" data-nl-city-panel="1">'+
         '<div class="nlcity-toolbar">'+finance+'</div>'+
         '<div class="nlcity-layout"><div>'+
-        '<h3>Thành trì · '+dto.buildings.length+' công trình mới</h3>'+
+        '<h3>Quản lý thành trì · '+dto.buildings.length+' công trình</h3>'+
         '<div class="nlcity-grid">'+owned+'</div>'+
-        '<h3 class="nlcity-section">'+dto.legacy.length+' công trình đang hoạt động</h3>'+
+        '<h3 class="nlcity-section">'+dto.legacy.length+' công trình nền · cùng thành trì</h3>'+
         '<div class="nlcity-grid">'+legacy+'</div></div>'+
         '<div>'+detail(dto)+researchPanel(dto)+'</div></div>'+
         '</section>';

@@ -67,6 +67,18 @@ def main():
         assert elite.input_value()==second
         elite.select_option(chosen)
         page.wait_for_function("(id)=>window.__P2_QA__.getGame().heroDevelopment.selectedHero===id",arg=chosen)
+        # U1.5: inventory owner selection follows the same saved general.
+        page.locator('.nav[data-tab="equipment"]').click()
+        equipment=page.locator('[data-nl-item-bridge]')
+        equipment.wait_for(state='visible',timeout=10000)
+        assert equipment.locator('[data-nli-hero]').input_value()==chosen
+        equipment.locator('[data-nli-hero]').select_option(second)
+        page.wait_for_function("(id)=>window.__P2_QA__.getGame().heroDevelopment.selectedHero===id",arg=second)
+        page.screenshot(path=str(OUT/'u1-equipment.png'))
+        page.locator('.nav[data-tab="heroes"]').click()
+        assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==second
+        page.locator('.nlh-portrait-card[data-nlh-hero="'+chosen+'"]').click()
+        report['u1_equipment_shared_owner']=True
         page.locator('.nav[data-tab="campaign"]').click()
         campaign=page.locator('[data-nlc-panel="campaign"]')
         campaign.wait_for(state='visible',timeout=10000)
@@ -151,6 +163,16 @@ def main():
         report['u1_army_conflict_fixture']=army
         assert army['profile']['owner']=='mobile' and army['profile']['id']=='15' and army['unitProfile']['id']=='15',army
         assert army['legacyArchived'] and army['noWebOverlay'] and army['noR03Overlay'] and army['saveVersion']==5,army
+        # Check imported hall-level reconciliation without free resource credit.
+        hall=recruits.evaluate("""()=>{
+          const q=window.__P2_QA__,city=window.__NL_CITY_QA__,g=structuredClone(q.getGame());
+          g.buildings.palace=4;g.nlCity.levels.nl_city_hall=2;g.nlCity.construction=null;
+          g.lastTick=Date.now()+86400000;const silver=g.silver,grain=g.grain;
+          q.setGame(g);city.view();const after=q.getGame();
+          return {palace:after.buildings.palace,hall:after.nlCity.levels.nl_city_hall,wallet:after.silver===silver&&after.grain===grain,version:after.version};
+        }""")
+        report['u1_hall_migration']=hall
+        assert hall['palace']==hall['hall']==4 and hall['wallet'] and hall['version']==5,hall
         recruits.close()
         browser.close()
     (OUT/'report.json').write_text(json.dumps(report,indent=2))

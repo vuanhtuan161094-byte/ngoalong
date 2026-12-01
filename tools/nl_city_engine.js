@@ -10,7 +10,7 @@
   const finiteInt=n=>Number.isSafeInteger(n)&&n>=0;
   const clone=x=>JSON.parse(JSON.stringify(x));
   const error=(code,more)=>Object.assign({ok:false,code},more||{});
-  function createEngine(catalog,researchPack) {
+  function createEngine(catalog,researchPack,options={}) {
     if(!catalog||catalog.schemaVersion!==1||!Array.isArray(catalog.buildings)) throw Error('INVALID_CITY_CATALOG');
     const refs=new Map(catalog.buildings.map(b=>[b.id,b]));
     if(refs.size!==catalog.buildings.length||catalog.buildings.some(b=>!b.id.startsWith('nl_city_'))) throw Error('DUPLICATE_OR_UNSCOPED_CITY_ID');
@@ -36,6 +36,15 @@
         for(const key of ['levels','stock','remainder']) if(s[key][b.id]===undefined) s[key][b.id]=0;
         if(!finiteInt(s.levels[b.id])||s.levels[b.id]>b.levelCap||!finiteInt(s.stock[b.id])||
            !finiteInt(s.remainder[b.id])||s.remainder[b.id]>=60000) throw Error('INVALID_CITY_LEVEL_OR_STOCK');
+      }
+      // Runtime-only alias: native palace and City Hall are one level.
+      // Never sum levels, refund costs, or invalidate an existing paid job.
+      if(options.unifyHall&&finiteInt(game.buildings?.palace)&&refs.has('nl_city_hall')){
+        const cap=refs.get('nl_city_hall').levelCap;
+        if(s.construction?.id!=='nl_city_hall'){
+          const level=Math.min(cap,Math.max(1,s.levels.nl_city_hall,game.buildings.palace));
+          s.levels.nl_city_hall=level;game.buildings.palace=Math.max(game.buildings.palace,level);
+        }else game.buildings.palace=Math.max(game.buildings.palace,s.levels.nl_city_hall);
       }
       return s;
     }
@@ -78,6 +87,10 @@
         if(s.levels[job.id]!==job.targetLevel-1)throw Error('CITY_BUILD_STATE_MISMATCH');
         s.levels[job.id]=job.targetLevel;
         s.construction=null;
+        if(options.unifyHall&&job.id==='nl_city_hall'&&finiteInt(game.buildings?.palace)){
+          s.levels.nl_city_hall=Math.min(refs.get(job.id).levelCap,Math.max(job.targetLevel,game.buildings.palace));
+          game.buildings.palace=Math.max(game.buildings.palace,s.levels.nl_city_hall);
+        }
         accrue(s,split,now);
       }else accrue(s,start,now);
       for(const operation of Object.values(s.operations)) {

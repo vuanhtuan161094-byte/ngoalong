@@ -62,12 +62,17 @@ def choose_branch(page, hero, branch):
     # scoped to that row and perform it immediately; rescanning all five
     # windows between select and click lets the one-second game render replace
     # the row and silently discard the selected value on slower CI runners.
-    select = visible_window(page, f'[data-r03-select="{hero}"]')
-    row = select.locator("xpath=..")
+    chooser=page.locator("#nl-screen-select")
+    option=chooser.locator("option").filter(has_text="Tiến hóa · tương thích R03")
+    option.wait_for(state="attached",timeout=10000)
+    chooser.select_option(option.get_attribute("value"))
+    select=page.locator(f'[data-r03-lineage] [data-r03-select="{hero}"]')
+    select.wait_for(state="visible",timeout=10000)
     # Atomic DOM interaction avoids the fixed-window MutationObserver
     # hiding a selector between two Playwright RPCs on slower runners.
     select.evaluate("""(el,args)=>{
       const [value,hero]=args;
+      if(!el.getClientRects().length||el.closest('.nl-pane-hidden'))throw Error('Lineage window is not visible');
       if(![...el.options].some(o=>o.value===value))throw Error('Missing troop branch '+value);
       el.value=value;
       el.dispatchEvent(new Event('change',{bubbles:true}));

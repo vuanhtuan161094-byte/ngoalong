@@ -6,17 +6,15 @@
   "combat": "P2",
   "target": "Web 1280x720",
   "art": "HOLD",
-  "current_screen": "U1.4-R1 — regression recovery before U1.5",
+  "current_screen": "U1.5 — city hall and equipment owner consolidation + regression recovery",
   "acceptance": "SOURCE_PATCH_PENDING_BUILD_AND_RUNTIME",
   "known_full_regression": "D2 targeted CL-P4 passed locally; full product regression remains separate",
   "benchmark": "NOT_MEASURED",
-  "notes": "U1.4 focused failed: Hero207 15/16, reentrant DOM render on search blur. Fixed search trigger and added regression; keep U1.5 economic mutations on hold until U1.2–U1.4 gates pass. U1.1 remains latest verified player candidate.",
+  "notes": "ERR-011 confirmed fixed in 46561887251 (Hero207 18/18, integration 16/16, hero production, city 18/18); R03 and screenshot selector patches pending. Shared equipment selection, hall level alias, A2 recruitment route and quota transaction corrected. No broad economy rebalance or deletion.",
   "canonical_candidate": {
-    "code_sha": "83fd91f6829aef9e5100f7ba447d2e8a68ff4010",
-    "evidence_sha": "091cb8493c8f2d14c11f8671b6cbcfdbe0093e1f",
-    "bytes": 84259252,
-    "sha256": "8cc9b091933cf14c8393ad777329364af9331e93eba747ac8a6b205dbc26a7f9",
-    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46403179705/artifacts/15371007523",
+    "code_sha": "2694591ec0cd4780677eba252c857da921680cb8",
+    "sha256": "2e819214c51d5d2453662c0c0497b645351ae2b2a63a44bb71ffe04e28e1721a",
+    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46556600863/artifacts/15443793803",
     "focused": "PASS",
     "full": "SKIPPED"
   }

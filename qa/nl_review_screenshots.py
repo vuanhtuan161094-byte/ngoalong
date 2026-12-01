@@ -247,7 +247,7 @@ def main() -> int:
                                 else:
                                     page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
                                     page.wait_for_timeout(100)
-                                    recruit_visible=page.locator('#view [data-nla-recruit-panel]').is_visible()
+                                    recruit_visible=page.locator('#view [data-nl-unified-recruit]').is_visible() and page.locator('#view [data-nl-recruit-query]').is_visible() and page.locator('#view [data-nl-recruit-candidate]').count()>0
                                     if not recruit_visible:
                                         results["errors"].append(f"{width}x{height}/heroes: recruit flow missing from development rail")
                                     page.locator('.nlh-system-button[data-nlh-target="hero"]').click()

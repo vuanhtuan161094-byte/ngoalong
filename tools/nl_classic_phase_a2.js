@@ -30,9 +30,12 @@ upgrade=function(id){
  if(!BUILDINGS[id])return;
  const b=BUILDINGS[id],level=game.buildings[id],c=buildingCost(id);
  if(level>=12)return toast('Công trình đã đạt cấp tối đa.');
+ if(id==='palace'&&game.nlCity?.construction?.id==='nl_city_hall')return toast('Thành Chính đang được nâng cấp.');
  if(id!=='palace'&&level>=game.buildings.palace+2)return toast('Cần nâng cấp Thành Chính trước.');
  if(!payment(c))return toast('Không đủ Bạc hoặc Lương để nâng cấp.');
- game.buildings[id]++;countTask('upgrade');log('Nâng cấp '+b.name+' lên cấp '+(level+1)+' (giá mô phỏng A2).');
+ game.buildings[id]++;
+ if(id==='palace'&&game.nlCity?.levels)game.nlCity.levels.nl_city_hall=Math.max(game.nlCity.levels.nl_city_hall||1,game.buildings.palace);
+ countTask('upgrade');log('Nâng cấp '+b.name+' lên cấp '+(level+1)+' (giá mô phỏng A2).');
  save();toast(b.name+' đã lên cấp '+(level+1));render();
 };
 if(BUILDINGS.palace){BUILDINGS.palace.name='Thành Chính';BUILDINGS.palace.desc='Trung tâm quản lý, nâng cấp mở khóa công trình.';}
@@ -76,6 +79,12 @@ const nlA2Before207Recruit=nlHero207Recruit;
 nlHero207Recruit=function(id){
  const route=nlA2Route(id);
  if(!route||!nlHero207CanRecruit(id))return false;
+ if(typeof nlRecruitCommit==='function'){
+  const hero=NL_HERO207_BY_ID.get(id),a=nlAState();
+  return nlRecruitCommit({id,name:hero.name,method:route.method,stage:route.stage,silver:route.silver,type:hero.type,ready:()=>nlHero207CanRecruit(id),after:()=>{
+   nlHero207Register(id);if(route.method==='tavern')a.talkUsed++;
+  }});
+ }
  const wasOwned=nlHero207Owned(id),beforeSilver=game.silver;
  const done=nlA2Before207Recruit(id);
  if(!done||wasOwned||!nlHero207Owned(id))return false;

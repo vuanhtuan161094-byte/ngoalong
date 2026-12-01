@@ -21,7 +21,12 @@
    view.querySelectorAll('.'+hidden).forEach(el=>el.classList.remove(hidden));
    view.querySelectorAll('.nl-pane-scaling').forEach(el=>{el.classList.remove('nl-pane-scaling');el.style.transform='';el.style.transformOrigin='';el.style.width=''});
  }
- function pushPage(root,label,choices=[]){const kind=root?.getAttribute('data-nlc-panel')||root?.getAttribute('data-nlw-b4-panel')||root?.id||'';pages.push({root,label,choices,key:kind+'|'+label});}
+ function pushPage(root,label,choices=[]){
+   const kind=root?.getAttribute('data-nlc-panel')||root?.getAttribute('data-nlw-b4-panel')||root?.id||'';
+   // Stable semantic identity for the lineage screen across native rerenders.
+   const lineage=root?.matches('[data-r03-lineage]');
+   pages.push({root,label,choices,key:lineage?'barracks:r03-lineage':kind+'|'+label});
+ }
  function makeChunks(root,holder,items,chunkSize,label){
     for(let i=0;i<items.length;i+=chunkSize){
       const allowed=items.slice(i,i+chunkSize);
@@ -30,6 +35,7 @@
  }
  function addPageForRoot(root,tab){
    const narrow=viewportNarrow();
+   if(root.matches('[data-r03-lineage]')){pushPage(root,'Tiến hóa · tương thích R03');return;}
    if(root.classList.contains('nl-equipment-workspace')){
      const inventory=root.querySelector('.feature-grid'),items=inventory?children(inventory):[];
      const size=narrow?3:4;
@@ -174,6 +180,9 @@
        }
        promote('[data-nlc-panel="campaign"]','Chinh phạt · Thiên Hạ');
      }
+     if(tab==='equipment'){
+       promote('[data-nl-item-bridge]','Trang bị · Kho chung');
+     }
      if(tab==='barracks'){
        for(const p of pages){
          if(has(p,'[data-nlw-b4-panel="troops"]'))p.label='Di sản WEB · '+p.label;
@@ -271,7 +280,9 @@
    if(tabButton&&tabButton.dataset.tab!==activeTab){pageIndex[tabButton.dataset.tab]=0;delete pageKey[tabButton.dataset.tab];}
    if(ev.target.closest?.('[data-focus-building]'))requestedCityDetail=true;
    if(viewportNarrow()&&ev.target.closest?.('[data-choose-hero]')){pageIndex.formation=0;delete pageKey.formation;}
-   if(!ev.target.closest?.('#nl-screen-toolbar'))schedule();
+   // Actual child-list replacement schedules rebuild. An unrelated click on
+   // a selector or a rejected transaction must not hide its current pane.
+   if(tabButton||ev.target.closest?.('[data-focus-building],[data-choose-hero]'))schedule();
  },true);
  // Native form handlers and the childList observer already refresh pages.
  // Scheduling on each select/input event hid the R03 evolution selector

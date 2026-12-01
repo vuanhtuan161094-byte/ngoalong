@@ -94,8 +94,26 @@
     "signature": "The node to be removed is no longer a child of this node",
     "domain": "hero",
     "test": "qa/nl_heroes207_browser.py",
-    "status": "patch-pending-ci",
+    "status": "fixed-verified-ci",
     "resolution": "Search is committed only by explicit Search button or Enter; no render from blur/change of text input. Actual navigation regression retained; exact-SHA proof required.",
-    "evidence": "run 46561182533 job 142348989239: 15/16, browser exception."
+    "evidence": "46561887251: Hero207 18/18; dirty search, Enter and zero page errors PASS"
+  },
+  {
+    "id": "ERR-012",
+    "title": "unstable R03 semantic window",
+    "signature": "waiting for locator(\"[data-r03-select",
+    "domain": "integration",
+    "test": "qa/nl_r03.py",
+    "status": "patch-pending-ci",
+    "resolution": "Stable R03 page identity; no unnecessary click rebuild; preserve draft; retain visible branch action and exact debit assertions."
+  },
+  {
+    "id": "ERR-013",
+    "title": "retired recruitment screenshot selector",
+    "signature": "recruit flow missing from development rail",
+    "domain": "hero",
+    "test": "qa/nl_review_screenshots.py",
+    "status": "patch-pending-ci",
+    "resolution": "Verify visible unified tavern, search and actual candidate rows."
   }
 ]

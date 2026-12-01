@@ -543,14 +543,14 @@ function nlhRecruitRows(){
  }
  for(const h of (typeof NL_HERO207_ROWS!=='undefined'?NL_HERO207_ROWS:[])){
   if(m.has(h.id))continue;
-  const q=nlHero207Unlock(h.id);
-  m.set(h.id,{id:h.id,name:h.name,faction:h.faction||'',method:'story',stage:q.stage,silver:q.silverCost,ready:nlHero207CanRecruit(h.id),adapter:'hero207'});
+  const q=nlHero207Unlock(h.id),route=typeof nlA2Route==='function'?nlA2Route(h.id):null;
+  m.set(h.id,{id:h.id,name:h.name,faction:h.faction||'',method:route?.method||'story',stage:q.stage,prestige:route?.prestige||0,silver:q.silverCost,ready:nlHero207CanRecruit(h.id),adapter:'hero207'});
  }
  for(const h of (window.__NL_MOBILE_RECRUIT__?.rows()||[]))if(!m.has(h.id))m.set(h.id,{...h,adapter:'mobile'});
  return [...m.values()].map(h=>({...h,owned:game.roster.includes(h.id),enabled:!battle&&!game.roster.includes(h.id)&&h.ready&&game.silver>=h.silver}));
 }
 function nlhRecruitGate(h){
- return h.method==='renown'?'Uy danh '+h.prestige:h.method==='tower'?'Tháp '+h.tower+' · '+h.soul+' Tướng Hồn':h.method==='tavern'?'Mốc '+h.stage+' · Tửu Quán · lượt hội đàm':h.stage?'Mốc chiến dịch '+h.stage:'Tân thủ';
+ return h.method==='renown'?(h.stage?'Mốc '+h.stage+' · ':'')+'Uy danh '+h.prestige:h.method==='tower'?'Tháp '+h.tower+' · '+h.soul+' Tướng Hồn':h.method==='tavern'?'Mốc '+h.stage+' · Tửu Quán · lượt hội đàm':h.stage?'Mốc chiến dịch '+h.stage:'Tân thủ';
 }
 function nlhRecruitPanel(){
  const all=nlhRecruitRows(),q=nlhRecruitQuery.trim().toLocaleLowerCase('vi');

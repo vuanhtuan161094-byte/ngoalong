@@ -126,20 +126,25 @@ function nlr03Evolve(id,branchId){
  game.nlr03.evolutions[id]=branchId;
  log(`${hero.name} chọn nhánh ${branch.name}.`);save();render();toast(`${hero.name} · ${branch.name}`);return true;
 }
+const nlr03Draft=Object.create(null);
 function nlr03LineagePanel(){
  const rows=game.roster.map(id=>{
   const hero=HEROES[id],branches=nlr03BranchOptions(id),current=nlr03BranchFor(id),locked=game.buildings.barracks<2;
   if(!branches.length)return '';
-  return `<div class="nlr03-row" data-r03-row="${id}"><div><b>${hero.icon} ${esc(hero.name)} · ${esc(hero.role)}</b><small>${current?`Đang dùng: ${esc(current.name)}`:'Chưa chọn nhánh'} · ${P3_TIER_NAMES[p3Tier(id)]}</small></div><select data-r03-select="${id}" aria-label="Nhánh tiến hóa ${esc(hero.name)}"><option value="">Chọn nhánh</option>${branches.map(branch=>`<option value="${branch.id}" ${current?.id===branch.id?'selected':''}>${esc(branch.name)} — ${esc(branch.desc)}</option>`).join('')}</select><button class="dark-button" data-r03-evolve="${id}" ${locked?'disabled':''}>${locked?'Cần trại cấp 2':current?'Đổi nhánh':'Tiến hóa'}</button></div>`;
+  return `<div class="nlr03-row" data-r03-row="${id}"><div><b>${hero.icon} ${esc(hero.name)} · ${esc(hero.role)}</b><small>${current?`Đang dùng: ${esc(current.name)}`:'Chưa chọn nhánh'} · ${P3_TIER_NAMES[p3Tier(id)]}</small></div><select data-r03-select="${id}" aria-label="Nhánh tiến hóa ${esc(hero.name)}"><option value="">Chọn nhánh</option>${branches.map(branch=>`<option value="${branch.id}" ${(nlr03Draft[id]||current?.id)===branch.id?'selected':''}>${esc(branch.name)} — ${esc(branch.desc)}</option>`).join('')}</select><button class="dark-button" data-r03-evolve="${id}" ${locked?'disabled':''}>${locked?'Cần trại cấp 2':current?'Đổi nhánh':'Tiến hóa'}</button></div>`;
  }).join('');
  return `<section class="panel mini-box nlr03-panel" data-r03-lineage="1"><h3>🌿 R03 · Ngả Rẽ Binh Chủng</h3><p class="tiny">Chọn nhánh Bộ, Thương, Kỵ, Cung, Quan Văn hoặc Hỗ trợ. Lựa chọn làm đổi chỉ số, chiến pháp hoặc binh chủng trong trận; chuyển nhánh tốn ${fmt(NLR03_EVOLUTION_COST.silver)} bạc, ${fmt(NLR03_EVOLUTION_COST.grain)} lương và ${fmt(NLR03_EVOLUTION_COST.iron)} sắt. Cần Doanh Trại cấp 2.</p>${rows}<div class="nlr03-foot">Các nhánh và hệ số là thiết kế mô phỏng của Mưu Định Tam Quốc; Thương binh khắc chế Kỵ binh. Không sao chép công thức độc quyền.</div></section>`;
 }
+document.addEventListener('change',ev=>{
+ const select=ev.target.closest?.('[data-r03-select]');
+ if(select)nlr03Draft[select.dataset.r03Select]=select.value;
+});
 const nlr03PriorBarracks=renderBarracks;
 renderBarracks=function(){return nlr03PriorBarracks()+nlr03LineagePanel();};
 document.addEventListener('click',ev=>{
  const button=ev.target.closest('[data-r03-evolve]');if(!button||button.disabled)return;
  const row=button.closest('[data-r03-row]'),select=row?.querySelector('[data-r03-select]');
- if(select)nlr03Evolve(button.dataset.r03Evolve,select.value);
+ if(select){const id=button.dataset.r03Evolve;if(nlr03Evolve(id,select.value))delete nlr03Draft[id];}
 });
 
 const nlr03PriorCampaignRender=renderCampaign;
