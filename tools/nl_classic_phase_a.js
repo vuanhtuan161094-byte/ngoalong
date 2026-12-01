@@ -70,6 +70,17 @@ function nlAState(){
   if(!Array.isArray(a.meritReceipts))a.meritReceipts=[];
   if(!Array.isArray(a.orderReceipts))a.orderReceipts=[];
   if(a.taxDay!==today){a.taxDay=today;a.taxUsed=0;}
+  // Imported Save v5 can have a stale tax counter but still retain paid receipts.
+  // Recover the consumed daily quota; never pay a receipt a second time.
+  const taxPrefix='tax:'+today+':';
+  const consumed=a.taxReceipts.reduce((max,receipt)=>{
+    if(typeof receipt!=='string'||!receipt.startsWith(taxPrefix))return max;
+    const suffix=receipt.slice(taxPrefix.length);
+    if(!/^\d+$/.test(suffix))return max;
+    const n=Number(suffix);
+    return Number.isSafeInteger(n)&&n>=1&&n<=NL_A_TAX_DAILY?Math.max(max,n):max;
+  },0);
+  a.taxUsed=Math.min(NL_A_TAX_DAILY,Math.max(a.taxUsed,consumed));
   if(a.talkDay!==today){a.talkDay=today;a.talkUsed=0;}
   if(!Number.isFinite(a.lastOrderAt)||a.lastOrderAt>now)a.lastOrderAt=now;
   const generated=Math.floor((now-a.lastOrderAt)/NL_A_ORDER_MS);
