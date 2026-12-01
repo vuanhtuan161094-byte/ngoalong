@@ -3329,6 +3329,14 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
    sourceEffectDetailBonus:sourceCritEffect.mobileSourceValues?.sourceEffectDetailBonus??null,
    classification:sourceCritEffect.mobileSource?.formulaClassification||'SOURCE_EXACT_CRITICAL_DAMAGE_TARGET_DERIVED_FROM_SIMULATED_P2_BASE',
    unresolvedMechanics:sourceCritEffect.mobileSource?.unresolvedMechanics||['P2_BASE_CRITICAL_DAMAGE_MULTIPLIER_SIMULATED_AS_142_PERCENT']};
+ const pierce=attacker?.nlMobilePierceStack;
+ if(pierce&&rawDamage>0&&attacker.team!==target.team&&!battle?.replay&&!opts.mobileSourceNoStatusTriggers){
+   const prior=pierce.value; // source flat figures scaled to project HP units
+   pierce.value=Math.min(pierce.baseCap+pierce.capBonus,pierce.value+pierce.step);
+   const bonus=Math.max(0,Math.floor(prior*.001));
+   damage=Math.min(beforeHp,damage+bonus);
+   hit.mobileSourcePierceStack={sourceEffectId:'130',added:bonus,sourceAccumulated:pierce.value,sourceCap:pierce.baseCap+pierce.capBonus,classification:'SOURCE_FIXED_INCREMENT_AND_CAP_WITH_P2_0_001_HP_SCALE'};
+ }
  if((protectedBySource||mobileBookBroken(attacker))&&rawDamage>0)damage=Math.min(damage||1,1);
  let mobileSourceShieldAbsorbed=0;
  const hpShield=(target?.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_MAX_HP_SHIELD&&effect.turns>0&&Number(effect.mobileSourceValues?.shieldRemaining)>0);
@@ -3474,8 +3482,68 @@ function mobileSharedDetonate(target,app,event){
  }
  return total;
 }
+function mobileSupplyPassiveKind(passive){
+ const f=mobileTextKey(passive?.desc||'');
+ if(!/don dien/.test(f))return '';
+ if(/ho thu an|ho thuan/.test(f))return 'shield';
+ if(/tan cong tang\s*\d+/.test(f))return 'attack';
+ if(/kien thu/.test(f))return 'defense';
+ if(/hoi linh/.test(f))return 'heal';
+ return '';
+}
+function mobileSupplyMark(unit,actor){
+ const kind='mobile-wiki-source-159';
+ if(!NL_GAME_DATA.statusEffects.effects[kind])NL_GAME_DATA.statusEffects.effects[kind]={duration:2,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false};
+ return applyMobileSourceStatus(unit,{sourceId:'159',kind,turns:2,values:{supplyMarker:1},sourceName:'Đồn Điền',formulaClassification:'SOURCE_EXACT_SUPPLY_MARKER'},actor);
+}
+function mobileSupplyBeforeAction(actor){
+ if(actor.team!=='p'||battle.mode==='cltq')return [];
+ const labels=[],heals=[],allies=wikiLiving(actor);
+ for(const passive of actor.nlMobileHeroBuild?.passives||[]){
+   const f=mobileTextKey(passive.desc||''),kind=mobileSupplyPassiveKind(passive);
+   if(!kind)continue;
+   if(/ban than (?:va |nhan)|ban than nhan/.test(f))mobileSupplyMark(actor,actor);
+   if(/dong doi ngau nhien nhan|cho tuong phe ta ngau nhien/.test(f)){
+     const pool=allies.filter(u=>u!==actor);if(pool.length)mobileSupplyMark(pool[Math.floor(p2Random()*pool.length)],actor);
+   }
+   const targets=allies.filter(u=>(u.effects||[]).some(e=>e.turns>0&&String(e.mobileSource?.sourceEffectId)==='159'));
+   for(const u of targets){
+     if(kind==='shield'&&u!==actor&&(!/75%/.test(f)||p2Random()<.75)){
+       const old=(u.effects||[]).find(e=>e.kind===MOBILE_BOOK_SHIELD_STATUS&&e.turns>0),layers=Math.min(10,(Number(old?.mobileSourceValues?.shieldLayers)||0)+1);
+       applyMobileSourceStatus(u,{kind:MOBILE_BOOK_SHIELD_STATUS,turns:2,values:{shieldLayers:layers},sourceName:'Mượn Lương',formulaClassification:'SOURCE_SHIELD_LAYER_WITH_P2_ADAPTER'},actor);
+     }else if(kind==='attack'&&u!==actor){
+       const n=clamp(Number(f.match(/tan cong tang\s*(\d+)%/)?.[1]||30)/100,0,1);
+       wikiTimed(u,'supply-atk-'+actor.id,2,{'wiki-atk':n,'wiki-catk':n,'wiki-matk':n});
+     }else if(kind==='defense'){
+       applyMobileSourceStatus(u,{sourceId:'50',kind:MOBILE_SOURCE_ALL_DEFENSE_UP_STATUS,turns:2,values:{incomingDefensePerStack:.06},sourceName:'Trữ Lương · Kiên Thủ',formulaClassification:'SOURCE_CONDITIONAL_DEFENSE_WITH_SIMULATED_MAGNITUDE'},actor);
+     }else if(kind==='heal'){
+       const amount=mobileSourceRestoreFlat(u,Math.floor(u.maxHp*.15));
+       if(amount>0)heals.push({team:u.team,slot:u.slot,kind:'heal',heal:true,amount,number:'+'+amount,mobileSourceSupply:true});
+     }
+   }
+   if(targets.length)labels.push(passive.name||'Đồn Điền');
+ }
+ if(labels.length)actor.nlMobileSupplyAction={labels,heals};
+ return labels;
+}
+function mobilePierceStackPlan(actor){
+ const rows=[];
+ for(const p of actor?.nlMobileHeroBuild?.passives||[]){
+   const f=mobileTextKey(p.desc||''),m=f.match(/tang\s*(\d+)\s*sat thuong bo qua phong thu[^.]{0,50}toi da\s*(\d+)/)||f.match(/sat thuong bo qua phong thu tang\s*(\d+)[^.]{0,50}toi da\s*(\d+)/);
+   if(m)rows.push({step:Number(m[1]),cap:Number(m[2]),name:p.name});
+ }
+ return rows.reduce((a,b)=>!a||b.step>a.step?b:a,null);
+}
 function mobileSharedBeforeAction(actor){
  if(!actor||actor.hp<=0||!battle||battle.replay)return;
+ delete actor.nlMobileSupplyAction;
+ mobileSupplyBeforeAction(actor);
+ const plan=mobilePierceStackPlan(actor);
+ if(plan){
+   const p=actor.nlMobilePierceStack||(actor.nlMobilePierceStack={value:0,capBonus:0,capStep:0,capMax:0});
+   p.step=plan.step;p.baseCap=plan.cap;p.name=plan.name;
+   p.capBonus=Math.min(p.capMax,p.capBonus+p.capStep);
+ }
  const count=Math.floor(mobileSharedEffectValues(actor,'preActionDispel'));
  if(count>0)mobileBookDispel(actor,Math.min(5,count));
  for(const effect of actor.effects||[]){
@@ -3487,6 +3555,12 @@ function mobileSharedBeforeAction(actor){
 function mobileSharedAfterAction(actor,event,sourceCost){
  if(!actor||actor.hp<=0||!event||!battle||battle.replay||event.actor!==actor.name)return;
  const cast=event.mode!=='normal'&&event.mode!=='stunned'&&sourceCost>0;
+ const supply=actor.nlMobileSupplyAction;
+ if(supply){delete actor.nlMobileSupplyAction;event.hits.push(...supply.heals);event.description+=' · '+supply.labels.join(' · ');event.state=p2Snapshot();battle.log=event.description;}
+ if(cast&&actor.nlMobilePierceStack&&actor.nlMobilePierceCapPlan){
+   const p=actor.nlMobilePierceStack,rule=actor.nlMobilePierceCapPlan;
+   p.capStep=rule.step;p.capMax=rule.cap;
+ }
  for(const effect of actor.effects||[]){
    if(effect.turns<=0)continue;
    const v=effect.mobileSourceValues||{};
@@ -3896,7 +3970,7 @@ function mobilePassivePlan(passive){
  return plan.allyMorale||plan.selfMorale||plan.enemyMorale||plan.dispel?plan:null;
 }
 function mobileBookCleanse(u,max){
- let n=0;u.effects=(u.effects||[]).filter(e=>{const spec=NL_GAME_DATA.statusEffects.effects[e.kind],policy=e.mobileSource?.dispelPolicy||spec?.dispelPolicy;if(n<max&&spec?.polarity==='harmful'&&policy==='removable'){n++;return false;}return true;});return n;
+ let n=0;u.effects=(u.effects||[]).filter(e=>{const spec=NL_GAME_DATA.statusEffects.effects[e.kind],policy=e.mobileSource?.dispelPolicy||spec?.dispelPolicy;if(e.turns>0&&n<max&&spec?.polarity==='harmful'&&policy==='removable'){n++;return false;}return true;});return n;
 }
 function mobileBookCleanseRandom(u,max){
  if(!u||!Array.isArray(u.effects)||max<=0)return 0;
@@ -3907,7 +3981,7 @@ function mobileBookCleanseRandom(u,max){
  return removed.size;
 }
 function mobileBookRestore(u,ratio){if(!u||u.hp<=0||!Number.isFinite(ratio)||ratio<=0||mobileBookHas(u,MOBILE_SOURCE_NO_HEAL))return 0;const old=u.hp,received=(u.effects||[]).filter(effect=>effect.turns>0).reduce((factor,effect)=>{const value=effect.mobileSourceValues?.incomingHealingMultiplier;return Number.isFinite(value)?factor*Math.max(0,value):factor;},1),amount=Math.max(0,Math.round(u.maxHp*ratio*received));u.hp=Math.min(u.maxHp,u.hp+(mobileBookBroken(u)?Math.min(1,amount):amount));return u.hp-old;}
-function mobileBookDispel(u,max){let n=0;u.effects=(u.effects||[]).filter(e=>{const spec=NL_GAME_DATA.statusEffects.effects[e.kind],policy=e.mobileSource?.dispelPolicy||spec?.dispelPolicy;if(n<max&&spec?.polarity==='beneficial'&&policy==='removable'){n++;return false;}return true;});return n;}
+function mobileBookDispel(u,max){let n=0;u.effects=(u.effects||[]).filter(e=>{const spec=NL_GAME_DATA.statusEffects.effects[e.kind],policy=e.mobileSource?.dispelPolicy||spec?.dispelPolicy;if(e.turns>0&&n<max&&spec?.polarity==='beneficial'&&policy==='removable'){n++;return false;}return true;});return n;}
 function mobileBookAction(actor,event){
  const b=actor?.nlMobileTraining?.book;if(!b||!battle||battle.replay||battle.mode==='cltq'||actor.hp<=0||event?.actor!==actor.name||event.mode==='stunned')return false;
  actor.nlMobileBookTurns=nat(actor.nlMobileBookTurns)+1;
@@ -3949,6 +4023,7 @@ function mobileBookAction(actor,event){
  return changed;
 }
 function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false){
+ if(mobileSupplyPassiveKind(passive))return false; // already settled at owner-turn start
  const f=mobileTextKey(passive?.desc),turn=actor.nlMobilePassiveTurns||1,first=Number(f.match(/(\d+)\s+luot dau/)?.[1])||0,
  duration=clamp(Number(f.match(/duy tri\s+(\d+)\s+luot/)?.[1])||2,1,31);
  if(first&&turn>first)return false;
@@ -4154,6 +4229,10 @@ p2Perform=function(actor){
  const sourceMoraleCost=Math.max(100,Math.min(200,Number(d?.sourceMoraleCost)||100));
  const sourceCostGated=!!actor&&!!d&&savedMorale>=100&&savedMorale<sourceMoraleCost;
  if(sourceCostGated)actor.morale=99;
+ if(actor&&d&&actor.nlMobilePierceStack){
+   const f=mobileTextKey(d.sourceDescription||''),cap=f.match(/gioi han toi da[^.]{0,90}\[diep nhan\][^.]{0,60}tang\s*(\d+)[^.]{0,50}toi da tang\s*(\d+)/);
+   if(cap)actor.nlMobilePierceCapPlan={step:Number(cap[1]),cap:Number(cap[2])};
+ }
  const sourceSkillReady=!!actor&&!!d&&!locked&&!sourceCostGated&&actor.morale>=sourceMoraleCost;
  const sourceSkillAction=sourceSkillReady;
  const moraleOnly=sourceSkillReady&&d?.sourceMoraleOnly&&Number.isFinite(d.bonusMorale);
