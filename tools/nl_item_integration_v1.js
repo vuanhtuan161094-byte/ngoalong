@@ -250,6 +250,11 @@ function nlTypedWikiFallback(row,source,tier){
   ],classification:'SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER'};
  if(id==='mat_83'&&/8 gio/.test(desc)&&/tinh nhue/.test(desc))
   return {route:'elite-speedup',outputs:[{name:'Tăng tốc Tinh Nhuệ 8 giờ',qty:1,wallet:'elite-speedup'}],classification:'SIMULATED_TYPED_WIKI_ADAPTER',shopCostSilver:4800};
+ const gearBoxes={'411':5,'412':6,'413':7,'309':5,'310':6,'311':7,'436':5,'437':6,'438':7};
+ if(Object.hasOwn(gearBoxes,id)&&/xac suat[^.]{0,60}trang bi (do|tim|cam)/.test(desc)){
+   const quality=gearBoxes[id];
+   return {route:'source-gear-lottery',outputs:[{name:'Trang bị '+({5:'đỏ',6:'tím',7:'cam'})[quality],qty:1,wallet:'equipment-lottery',quality,chance:.25,consolationSilver:100}],classification:'SIMULATED_TYPED_WIKI_ADAPTER',shopCostSilver:Math.max(1200,quality*400)};
+ }
  const all=Array.isArray(source?.items)?source.items:[];
  if(id==='res_101'&&group==='Tài Nguyên'&&/Dùng ở Dinh Phủ có thể khiến Đường Ai Nấy Đi hoàn trả 100% quà/u.test(String(row.desc||'')))
   return {route:'divorce-beauty',effect:'SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'};
@@ -682,9 +687,9 @@ const NL_ITEM_RULES = __NL_ITEMS_RULES__;
 // UI-only access to upgrade costs; authoritative mechanics remain in engine.js.
 NL_ITEM_CATALOGUE.rules=NL_ITEM_RULES;
 const NL_ITEM_GROUP_RULES = __NL_ITEM_GROUP_RULES__;
-const nlItemConsumableApi=window.NLItemConsumables.createModule(NL_ITEM_CATALOGUE,NL_ITEM_GROUP_RULES);
-const nlItemWarehouseView={mode:'bag',category:'all',search:'',page:0};
 const nlItemApi = window.NLItemInventory.createModule(NL_ITEM_CATALOGUE, NL_ITEM_RULES);
+const nlItemConsumableApi=window.NLItemConsumables.createModule(NL_ITEM_CATALOGUE,NL_ITEM_GROUP_RULES,nlItemApi);
+const nlItemWarehouseView={mode:'bag',category:'all',search:'',page:0};
 const nlItemModels = NL_ITEM_CATALOGUE.equipment.filter(x => x.integration === 'PLAYABLE');
 if (nlItemModels.length !== 810 ||
     NL_ITEM_CATALOGUE.equipment.filter(x=>x.integration==='PLAYABLE'&&x.provenance?.classification==='SIMULATED').length!==411||

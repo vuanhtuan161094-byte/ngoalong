@@ -77,12 +77,13 @@
         if(rule.skipOwnedAvatars)requireOk(rule.kind==='OPEN_SOURCE_BUNDLE'&&rule.outputs.some(x=>x.wallet==='avatar'),'INVALID_SOURCE_AVATAR_REPEAT_POLICY');
         for(const output of rule.outputs){
           requireOk(output&&goodId(output.name)&&safe(output.qty)&&output.qty>0&&
-            ['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar','elite-speedup'].includes(output.wallet),
+            ['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar','elite-speedup','equipment-lottery'].includes(output.wallet),
             'INVALID_SOURCE_BUNDLE_OUTPUT');
           if(output.maxQty!==undefined)requireOk(safe(output.maxQty)&&output.maxQty>=output.qty&&output.maxQty<=100000000&&
             ['commander-xp','silver','gold'].includes(output.wallet),'INVALID_SOURCE_BUNDLE_RANGE');
           if(output.wallet==='stack')requireOk(goodId(output.itemId)&&own(lookup,output.itemId)&&lookup[output.itemId].integration==='PLAYABLE','INVALID_SOURCE_BUNDLE_STACK');
           if(output.wallet==='mobile-ngoc')requireOk(output.itemId==='mobile-vng-resource-res_16','INVALID_MOBILE_NGOC_TARGET');
+          if(output.wallet==='equipment-lottery')requireOk(output.qty===1&&[5,6,7].includes(output.quality)&&Number.isFinite(output.chance)&&output.chance>0&&output.chance<=1&&safe(output.consolationSilver)&&Array.isArray(pack.equipment)&&pack.equipment.some(x=>x.integration==='PLAYABLE'&&x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&Number(x.sourceQuality)===output.quality),'INVALID_EQUIPMENT_LOTTERY');
           if(output.wallet==='avatar')requireOk(output.qty===1&&goodId(output.avatarId),'INVALID_AVATAR_REWARD');
         }
       }
@@ -103,8 +104,9 @@
     }
     return lookup;
   }
-  function createModule(pack,config){
+  function createModule(pack,config,inventoryApi=null){
     const items=validatePack(pack,config),limit=config.limits;
+    const equipmentPool=quality=>(pack.equipment||[]).filter(row=>row.category==='equipment'&&row.integration==='PLAYABLE'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&Number(row.sourceQuality)===quality).sort((a,b)=>a.id.localeCompare(b.id));
     function get(id){
       requireOk(goodId(id)&&own(items,id),'UNKNOWN_ITEM');
       const row=items[id];
@@ -391,7 +393,25 @@
         outputs=[outputs[seed%outputs.length]];
       }
       for(const x of outputs){
-        requireOk(safe(x.qty)&&x.qty>0&&goodId(x.name)&&['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar','elite-speedup'].includes(x.wallet),'INVALID_SOURCE_BUNDLE_OUTPUT');
+        requireOk(safe(x.qty)&&x.qty>0&&goodId(x.name)&&['awakening','science','tripod','book-exp','horse-points','weapon-core','destiny-jade','stack','seal-credit','blank','commander-xp','silver','grain','gold','prestige','merit','hero-soul','orders','reserve','book-fragment','tempering-stone','hero-gem','child-manual','tiger-token','beauty-pendant','mobile-ngoc','avatar','elite-speedup','equipment-lottery'].includes(x.wallet),'INVALID_SOURCE_BUNDLE_OUTPUT');
+        if(x.wallet==='equipment-lottery'){
+          requireOk(x.qty===1&&[5,6,7].includes(x.quality)&&Number.isFinite(x.chance)&&x.chance>0&&x.chance<=1&&safe(x.consolationSilver),'INVALID_EQUIPMENT_LOTTERY');
+          const pool=equipmentPool(x.quality);
+          requireOk(pool.length>0,'EMPTY_EQUIPMENT_LOTTERY');
+          if(seed/4294967296>=x.chance){addResource(next,'silver',x.consolationSilver);continue;}
+          requireOk(inventoryApi&&typeof inventoryApi.grant==='function','EQUIPMENT_ENGINE_REQUIRED');
+          // Use the canonical equipment transaction; the enclosing copy means
+          // failure returns the original state, including the unopened chest.
+          const nested=receipt+':gear';
+          requireOk(goodId(nested)&&!own(m.receipts,nested)&&Object.keys(m.receipts).length+2<=limit.receipts,'RECEIPT_LIMIT');
+          const selection=pool[(Math.imul(seed,2654435761)>>>0)%pool.length];
+          const result=inventoryApi.grant(next,[{id:selection.id,quantity:1}],nested);
+          requireOk(result.ok&&!result.duplicate,result.code||'EQUIPMENT_GRANT_FAILED');
+          next.items=result.state.items;
+          m.serial=result.state.nlItemsV1.serial;
+          m.receipts=result.state.nlItemsV1.receipts;
+          continue;
+        }
         if(x.wallet==='elite-speedup'){
           requireOk(x.qty===1,'INVALID_ELITE_SPEEDUP');
           const now=Date.now(),pending=Object.entries(c.mobileElitePending||{}).filter(([id,p])=>/^\d+$/.test(id)&&c.mobileEliteUnlocked?.[id]===true&&Number.isSafeInteger(p?.from)&&Number.isSafeInteger(p?.to)&&p.to===p.from+1&&p.from>=0&&p.to<=20&&Number.isFinite(p.readyAt)&&p.readyAt>now).sort((a,b)=>a[1].readyAt-b[1].readyAt||a[0].localeCompare(b[0]));
