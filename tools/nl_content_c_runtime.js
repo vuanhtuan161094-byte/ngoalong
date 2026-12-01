@@ -1471,6 +1471,8 @@ function wikiExtraSourceApplications(skill,effects,existing){
   '96':{instant:'instant-cleanse-limited',values:()=>({count:1})},
   '97':{instant:'instant-cleanse-limited',values:()=>({count:2})},
   '98':{instant:'instant-dispel-limited',values:()=>({count:2})},
+  '36':{values:n=>({reflectReceivedDamageRatio:n})},
+  '40':{instant:'instant-restore-troops',values:n=>({restoreMaxTroopsRatio:n})},
   '90':{instant:'instant-dispel-limited',values:()=>({count:1})},
   '162':{instant:'instant-dispel-all',values:()=>({})}
  };
@@ -1527,6 +1529,12 @@ function wikiExtraSourceApplications(skill,effects,existing){
     valueEvidence=rawMorale?{classification:'SOURCE_EXACT_MAGNITUDE_WITH_SIMULATED_UNIT',sourceEffectId:'171',sourceDetail:ef.detail,sourceValue:parsed,unit:'unpublished',simulatedInterpretation:'morale points restored once after each affected unit action'}:
       {classification:'SIMULATED_DEFAULT_FROM_SOURCE_DESCRIPTION',sourceEffectId:'171',defaultMoralePerOwnerTurn:moralePerTurn};
     unresolvedMechanics=['SOURCE_MORALE_DETAIL_UNIT_UNPUBLISHED'];
+  }
+  if(id==='36'||id==='40'){
+    const explicit=detail.match(/(\d+(?:[.,]\d+)?)\s*%/),ratio=explicit?clamp(Number(explicit[1].replace(',','.'))/100,0,1):(id==='36'?.20:.15);
+    values=id==='36'?{reflectReceivedDamageRatio:ratio}:{restoreMaxTroopsRatio:ratio};
+    formulaClassification=explicit?'SOURCE_PERCENT_WITH_SIMULATED_P2_HP_BASIS':id==='36'?'SIMULATED_REFLECT_20_PERCENT_RECEIVED_DAMAGE':'SIMULATED_RESTORE_15_PERCENT_MAX_TROOPS';
+    valueEvidence={classification:formulaClassification,sourceEffectId:id,sourceDetail:ef.detail||'',ratio,basis:id==='36'?'actual received HP loss':'maximum HP as troops proxy'};
   }
   if(id==='90'||id==='162'){
     formulaClassification=id==='90'?'SOURCE_EXACT_REMOVE_ONE_BENEFICIAL_EFFECT':'DERIVED_SOURCE_REMOVE_ALL_REMOVABLE_BENEFICIAL_EFFECTS';
@@ -3194,6 +3202,20 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
    attacker.hp+=healed;if(healed>0)attacker.alive=true;hit.mobileSourceHealing=healed;
  }
  mobileApplySourceThiHuyetOnHit(attacker,target,hit,tHp,opts);
+ // Kinh Cúc reflects actual settled direct damage, not a second attack.
+ // Restrict to opposing living units and never recursively trigger reflection.
+ if(battle&&!battle.replay&&!opts.mobileSourceNoStatusTriggers&&hit.amount>0&&attacker.team!==target.team&&attacker.hp>0&&target.hp>0){
+   const reflect=(target.effects||[]).find(e=>e.turns>0&&String(e.mobileSource?.sourceEffectId)==='36');
+   if(reflect){
+     const ratio=clamp(Number(reflect.mobileSourceValues?.reflectReceivedDamageRatio)||0,0,1);
+     const requested=Math.floor(hit.amount*ratio),damage=Math.min(attacker.hp,mobileBookBroken(target)||mobileBookHas(attacker,MOBILE_DAMAGE_ONE_STATUS)?Math.min(1,requested):requested);
+     if(damage>0){
+       attacker.hp-=damage;attacker.alive=attacker.hp>0;
+       if(attacker.hp>0)p2Morale(attacker,attacker.type==='strategist'?34:25);
+       hit.mobileSourceReflection={sourceEffectId:'36',team:attacker.team,slot:attacker.slot,amount:damage,ratio,classification:reflect.mobileSource?.formulaClassification||'SIMULATED_REFLECT_20_PERCENT_RECEIVED_DAMAGE'};
+     }
+   }
+ }
  return hit;
 }
 function mobileRepeatHit(single,attacker,target,kind,mult,opts,count,perHitMultipliers=null){
@@ -3420,14 +3442,14 @@ function mobileSourceApplicationTargets(actor,event,app,descriptor){
  }
  if(app.scope==='enemies')return opposite.filter(unit=>unit.hp>0);
  if(app.scope==='targets'&&descriptor.sourceNoHealing){const target=opposite.find(unit=>unit.hp>0);return target?[target]:[];}
+ if(String(app.mechanic||'').startsWith('instant-dispel'))return (event.hits||[]).filter(hit=>hit.team!==actor.team&&!hit.heal&&!hit.mobileSourceReflected).map(hit=>opposite.find(unit=>unit.slot===hit.slot&&unit.hp>0)).filter(Boolean);
  return (event.hits||[]).map(hit=>(hit.team==='e'?battle.e:battle.p).find(unit=>unit.slot===hit.slot)).filter(unit=>unit&&unit.hp>0);
 }
 function mobileSourceHitAttempts(event,target){
- if(!event||!target||!Array.isArray(event.hits))return 1;
- const hits=event.hits.flatMap(hit=>Array.isArray(hit.mobileSourceHits)&&hit.mobileSourceHits.length?
-   hit.mobileSourceHits:[hit]);
- const matched=hits.filter(hit=>hit?.team===target.team&&hit?.slot===target.slot);
- if(!matched.length)return 1;
+ if(!event||!target||!Array.isArray(event.hits))return 0;
+ const hits=event.hits.flatMap(hit=>Array.isArray(hit.mobileSourceHits)?hit.mobileSourceHits:[hit]);
+ const matched=hits.filter(hit=>hit?.team===target.team&&hit?.slot===target.slot&&!hit.heal&&!hit.mobileSourceReflected&&!hit.mobileSourceRedirect&&!hit.mobileSourceDeathStack&&Number(hit.amount)>0);
+ if(!matched.length)return 0;
  return Math.max(1,matched.reduce((sum,hit)=>sum+(!Array.isArray(hit.mobileSourceHits)&&Number.isSafeInteger(hit.mobileSourceHitCount)?
    Math.max(1,hit.mobileSourceHitCount):1),0));
 }
@@ -3456,7 +3478,9 @@ function applyMobileSourceApplications(actor,event,descriptor){
       roll=applicationChance<1?p2Random():null,passed=roll===null||roll<applicationChance;
     const pvpCap=battle.mode==='cltq'&&Number.isSafeInteger(app.pvpMax)?app.pvpMax:null;
     const maxTroopsBefore=app.sourceId==='122'?{maximum:Number(target.maxHp)||0,current:Number(target.hp)||0}:null;
-    const accepted=passed&&(app.mechanic==='instant-cleanse'?mobileBookCleanse(target,pvpCap??Infinity)>0:
+    const restored=passed&&app.mechanic==='instant-restore-troops'?mobileSourceRestoreFlat(target,Math.floor(target.maxHp*clamp(Number(app.values.restoreMaxTroopsRatio)||0,0,1))):0;
+    if(restored>0){event.hits.push({team:target.team,slot:target.slot,amount:restored,number:'+'+restored,kind:'heal',heal:true,mobileSourceEffectId:'40'});}
+    const accepted=passed&&(app.mechanic==='instant-restore-troops'?restored>0:app.mechanic==='instant-cleanse'?mobileBookCleanse(target,pvpCap??Infinity)>0:
       app.mechanic==='instant-dispel'?mobileBookDispel(target,1)>0:
       app.mechanic==='instant-dispel-all'?mobileBookDispel(target,pvpCap??Infinity)>0:
       app.mechanic==='instant-cleanse-limited'?mobileBookCleanse(target,app.values.count)>0:
@@ -3523,7 +3547,7 @@ function applyMobileSourceConditionalMorale(actor,event,descriptor){
 function applyMobileSourceMoraleEffects(actor,event,descriptor,applyMorale=p2Morale){
  if(!battle||(!battle.nlContentC&&!descriptor?.nlMobileHeroSkill)||battle.replay||event?.actor!==actor?.name||event.mode==='stunned'||!descriptor?.sourceMoraleEffects?.length)return;
  const same=actor.team==='e'?battle.e:battle.p,opposite=actor.team==='e'?battle.p:battle.e;
- const hitUnits=(event.hits||[]).map(hit=>(hit.team==='e'?battle.e:battle.p).find(unit=>unit.slot===hit.slot)).filter(Boolean);
+ const hitUnits=(event.hits||[]).filter(hit=>hit.team!==actor.team&&!hit.heal&&!hit.mobileSourceReflected&&!hit.mobileSourceRedirect&&Number(hit.amount)>0).map(hit=>opposite.find(unit=>unit.slot===hit.slot)).filter(Boolean);
  const killed=hitUnits.some(unit=>unit.hp<=0),rows=[];
  for(const effect of descriptor.sourceMoraleEffects){
   if(effect.condition==='TARGET_KILLED'&&!killed)continue;
@@ -3884,6 +3908,13 @@ p2Perform=function(actor){
    if(sourceSkillAction&&event?.mode!=='stunned')applyMobileSourceCrossTeamDamage(actor,event,d);
    if(elitePreActionCleanse&&event?.actor===actor.name){event.description+=' · Tỏ Chí: giải '+elitePreActionCleanse+' hiệu ứng bất lợi trước hành động';event.state=p2Snapshot();battle.log=event.description;}
    mobileAppendSourceRedirectHits(event);
+   if(event?.hits?.length){
+     const reflected=event.hits.flatMap(h=>Array.isArray(h.mobileSourceHits)?h.mobileSourceHits:[h]).map(h=>h.mobileSourceReflection).filter(Boolean);
+     if(reflected.length){
+       event.hits.push(...reflected.map(h=>({...h,number:'-'+h.amount,kind:'physical',mobileSourceNoCounter:true,mobileSourceReflected:true})));
+       event.description+=' · Kinh Cúc phản thương '+reflected.reduce((sum,h)=>sum+h.amount,0);event.state=p2Snapshot();battle.log=event.description;
+     }
+   }
    mobileAppendSourceRevivalHits(event);
    mobileAppendSourceDeathHits(event);
    if(confusionActive&&event?.actor===actor.name){event.mobileSourceConfusionRedirected=true;event.description+=' · Mê Hoặc: đánh nhầm đồng minh';event.state=p2Snapshot();battle.log=event.description;}
@@ -4144,6 +4175,7 @@ function weeklyCampaignPanel(){
  return '<div class="panel mini-box nlc-weekly-campaign"><h3>📅 Chinh Chiến tuần · SIMULATED</h3><p>Tuần từ '+esc(tasks[0]?.weekKey||'')+' · Tiến độ làm mới vào thứ Hai theo giờ thiết bị. Nhiệm vụ và thưởng tuần chưa có bảng công khai trong nguồn Wiki.</p>'+body+'</div>';
 }
 function campaignPanel(){const s=state(),m=MAP.get(mapId)||MAPS[0],list=MAPS.filter(x=>x.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));
+ mapPage=clamp(mapPage,0,Math.max(0,Math.ceil(list.length/20)-1));npcPage=clamp(npcPage,0,Math.max(0,Math.ceil(m.npcs.length/4)-1));
  const options=list.slice(mapPage*20,mapPage*20+20).map(x=>'<option value="'+esc(x.id)+'" '+(x.id===m.id?'selected':'')+'>'+esc(x.name)+' · '+x.npcs.length+' NPC · Cấp mở Wiki '+fmt(x.sourceUnlockLevel)+'</option>').join('');
  if(!list.length)return pane('campaign','Thiên Hạ Wiki','<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><p>Không tìm thấy phó bản.</p>');
  const progress=m.npcs.filter(n=>s.cleared[n.id]===true).length,bonus=mapBonus(m),next=nextNpc();
@@ -4282,7 +4314,7 @@ document.addEventListener('click',e=>{
  if(mobileTroopChoose(id,tid))heroTroopPreview.set(id,tid);
 });
 window.__NL_PREMIUM_ELITE_VIEW__=mobileElitePanel;
-function troopPanel(){if(!owned(heroId))heroId=game.roster[0]||'';return pane('troops','Quân WEB cấp 4 · '+tier4.size,'<p>Nhánh WEB 2011 · yêu cầu 10 lần chuyển sinh, Tháp 40, Doanh Trại 4 · 300 Tướng Hồn + 5.000 Bạc.</p><select data-nlc-hero>'+game.roster.map(id=>'<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select>'+pages(NL_C_TIER4,unitPage,t=>row(t.name,t.sourceName+' · '+t.familyName,btn('tier4',t.id,nlwB4Active(heroId)?.id===t.id?'Đang dùng':'Chuyển quân',!!battle||!owned(heroId)||floor()<40||nat(game.nlClassicWorldA4?.rebirth?.[heroId])<10||game.buildings.barracks<4||state().soul<300||game.silver<5000)),'unit-page'));}
+function troopPanel(){heroId=mobileSelectedHero(heroId);return pane('troops','Quân WEB cấp 4 · '+tier4.size,'<p>Nhánh WEB 2011 · yêu cầu 10 lần chuyển sinh, Tháp 40, Doanh Trại 4 · 300 Tướng Hồn + 5.000 Bạc.</p><select data-nlc-hero>'+game.roster.map(id=>'<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select>'+pages(NL_C_TIER4,unitPage,t=>row(t.name,t.sourceName+' · '+t.familyName,btn('tier4',t.id,nlwB4Active(heroId)?.id===t.id?'Đang dùng':'Chuyển quân',!!battle||!owned(heroId)||floor()<40||nat(game.nlClassicWorldA4?.rebirth?.[heroId])<10||game.buildings.barracks<4||state().soul<300||game.silver<5000)),'unit-page'));}
 function towerPanel(){
  const completed=floor(),locked=completed<NL_CONTENT_C_TOWER.nativeFloors,done=completed>=NL_CONTENT_C_TOWER.maxFloor,
   next=locked?NL_CONTENT_C_TOWER.nativeFloors+1:Math.min(NL_CONTENT_C_TOWER.maxFloor,completed+1),plan=!locked&&!done?towerPlan(next):null,

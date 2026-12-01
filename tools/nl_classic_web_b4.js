@@ -142,7 +142,9 @@ function nlwB4Glyph(u){return '<span class="nlw-crest nlw-family-'+u.family+' nl
 let nlwB4ActiveFamily='all',nlwB4Search='',nlwB4SelectedHero='',nlwB4Page=0;
 function nlwB4Panel(){
  const known=game.roster.filter(id=>game.hero?.[id]);
- if(!known.includes(nlwB4SelectedHero))nlwB4SelectedHero=known[0]||'';
+ const shared=game.heroDevelopment?.selectedHero;
+ if(known.includes(shared))nlwB4SelectedHero=shared;
+ else if(!known.includes(nlwB4SelectedHero))nlwB4SelectedHero=known[0]||'';
  const phrase=nlwB4Search.trim().toLocaleLowerCase('vi-VN');
  const list=NLW_B4.troops.filter(u=>
    (nlwB4ActiveFamily==='all'||u.family===nlwB4ActiveFamily)&&
@@ -197,7 +199,11 @@ document.addEventListener('click',ev=>{
    if(f){const ok=p3AssignPreset(f.id+'-van');if(ok)toast('Đã dùng '+f.name);}}
 });
 document.addEventListener('change',ev=>{
- if(ev.target.matches?.('[data-nlw-hero]')){nlwB4SelectedHero=ev.target.value;render();}
+ if(ev.target.matches?.('[data-nlw-hero]')){
+  nlwB4SelectedHero=ev.target.value;
+  if(game.roster.includes(nlwB4SelectedHero)&&typeof nlhsState==='function'){nlhsState().selectedHero=nlwB4SelectedHero;save();}
+  render();
+ }
  if(ev.target.matches?.('[data-nlw-search]')){nlwB4Search=ev.target.value;nlwB4Page=0;render();}
 });
 const nlwB4Style=document.createElement('style');
