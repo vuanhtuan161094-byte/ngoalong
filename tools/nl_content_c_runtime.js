@@ -2552,9 +2552,9 @@ function awakeningDescriptor(id){
      game.nlClassicAdvanced?.growth?.[id]?.awakened?record.stages?.PURPLE:null;
 }
 function readyNpc(id){
- const row=NPC.get(id),s=state();if(!row||s.cleared[id])return false;
+ const row=NPC.get(id),s=state();if(!row||s.cleared[id]===true)return false;
  if(Number.isFinite(row.map.sourceUnlockLevel)&&row.map.sourceUnlockLevel>s.mobileCommanderLevel)return false;
- return row.index===0||!!s.cleared[row.map.npcs[row.index-1].id];
+ return row.index===0||s.cleared[row.map.npcs[row.index-1].id]===true;
 }
 // PROJECT_SIMULATED: repeat battles and map completion rewards.
 const REPEAT_LIMIT=3;
@@ -2574,7 +2574,7 @@ const ROLE_COEFFICIENTS={
  support:{matk:1.12,atk:.82},drum:{atk:.75,def:.95},dancer:{atk:.78,matk:1.07}
 };
 function npcRepeatCount(id){return nat(state().npcRepeat[id]);}
-function canReplayNpc(id){return NPC.has(id)&&!!state().cleared[id]&&npcRepeatCount(id)<REPEAT_LIMIT;}
+function canReplayNpc(id){return NPC.has(id)&&state().cleared[id]===true&&npcRepeatCount(id)<REPEAT_LIMIT;}
 function npcReward(row,repeat=false){
  const scale=npcDifficulty(row),boss=!!row.n.boss;
  const base={silver:350+scale*85,grain:120+scale*25,prestige:boss?30+scale*3:10+scale};
@@ -2777,18 +2777,18 @@ nlContentCSettle=function(o){
  if(o.kind==='npc'){
   const r=NPC.get(o.id);if(!r)return {};
   if(o.repeat){if(!canReplayNpc(o.id))return {};o.mobileDropRolls=rollMobileCampaignDrops(r);s.npcRepeat[o.id]=npcRepeatCount(o.id)+1;trainingVictory();awardMerit(o,npcMerit(r,true));return {...npcReward(r,true),...sealCurrencyReward(r,true)};}
-  if(s.cleared[o.id])return {};
+  if(s.cleared[o.id]===true)return {};
   o.mobileDropRolls=rollMobileCampaignDrops(r);
   s.cleared[o.id]=true;s.soul+=r.n.boss?15:5;trainingVictory();
   s.bookExp+=100+npcDifficulty(r)*10;s.horsePoints+=1000+npcDifficulty(r)*50;if(r.n.boss)s.bookFragments+=5;
   // Public technology price tables are exact; earned-only currency sources are simulated.
   const science=1+Math.floor(npcDifficulty(r)/10);s.mobileTechPoints+=science;o.mobileTechPoints=science;
   const reward={...npcReward(r),...sealCurrencyReward(r)};let merit=npcMerit(r);
-  if(!s.mapsCleared[r.map.id]&&r.map.npcs.every(n=>s.cleared[n.id])){
+  if(!s.mapsCleared[r.map.id]&&r.map.npcs.every(n=>s.cleared[n.id]===true)){
    s.mapsCleared[r.map.id]=true;const tripod=2+Math.floor(npcDifficulty(r)/5);s.mobileTechTripods+=tripod;o.mobileTechTripods=tripod;const bonus=mapBonus(r.map);s.soul+=bonus.soul;merit+=40+Math.floor(npcDifficulty(r)*2);
    for(const k of ['silver','gold','grain','prestige'])reward[k]=(reward[k]||0)+(bonus[k]||0);
    reward.chienTich+=1000+r.map.gate*150;
-   if(Object.keys(s.mapsCleared).length%25===0)reward.hoPhu+=1;
+   if(Object.entries(s.mapsCleared).filter(([id,won])=>won===true&&MAP.has(id)).length%25===0)reward.hoPhu+=1;
   }
   awardMerit(o,merit);return reward;
  }
@@ -4099,8 +4099,8 @@ function weeklyCampaignPanel(){
 function campaignPanel(){const s=state(),m=MAP.get(mapId)||MAPS[0],list=MAPS.filter(x=>x.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));
  const options=list.slice(mapPage*20,mapPage*20+20).map(x=>'<option value="'+esc(x.id)+'" '+(x.id===m.id?'selected':'')+'>'+esc(x.name)+' · '+x.npcs.length+' NPC · Cấp mở Wiki '+fmt(x.sourceUnlockLevel)+'</option>').join('');
  if(!list.length)return pane('campaign','Thiên Hạ Wiki','<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><p>Không tìm thấy phó bản.</p>');
- const progress=m.npcs.filter(n=>s.cleared[n.id]).length,bonus=mapBonus(m),next=nextNpc();
- return pane('campaign','Thiên Hạ · Chinh phạt','<p>Đã vượt '+Object.keys(s.cleared).length+' NPC · '+Object.keys(s.mapsCleared).length+' bản đồ · Cấp Chỉ huy '+s.mobileCommanderLevel+' · EXP '+s.mobileCommanderXp+'/1000 · '+s.soul+' Tướng Hồn. Cấp chỉ huy tăng theo nhịp mô phỏng; ngưỡng mở bản đồ dùng đúng Cấp mở Wiki.</p>'+weeklyCampaignPanel()+(next?row('Mục tiêu tiếp theo',next.map.name+' · '+next.n.name,btn('next-objective','','Đi tới',!!battle)):'<p>Không còn NPC đang mở. Tăng Cấp Chỉ huy qua chiến dịch để mở bản đồ theo Wiki.</p>')+'<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><select data-nlc-map>'+options+'</select><div class="nlc-nav">'+btn('map-page','prev','Bản đồ trước',mapPage===0)+btn('map-page','next','Bản đồ sau',mapPage>=Math.ceil(list.length/20)-1)+'</div><b>'+esc(m.name)+' · '+progress+'/'+m.npcs.length+' · Cấp mở '+fmt(m.sourceUnlockLevel)+'</b><p>Thành tựu Wiki: '+fmt(bonus.silver)+' Bạc · '+fmt(bonus.gold)+' Vàng · '+fmt(bonus.soul)+' Tướng Hồn '+(bonus.sourceExact?'(Bạc/Vàng theo nguồn; Tướng Hồn mô phỏng)':'(mô phỏng)')+'</p>'+pages(m.npcs,npcPage,n=>row(n.name,(n.boss?'Boss · ':'')+n.units.length+' đội · Wiki Lv '+fmt(n.source?.level||n.level)+' · '+fmt(n.source?.troops||0)+' quân · lực '+fmt(n.source?.power||0)+' · '+fmt(npcReward(NPC.get(n.id),!!s.cleared[n.id]).silver)+' Bạc mô phỏng · '+npcMerit(NPC.get(n.id),!!s.cleared[n.id])+' Chiến công Wiki · '+(n.sourceFormationIncomplete?'ngoại suy đội hình':'đội hình nguồn 3×3'),s.cleared[n.id]?btn('npc-repeat',n.id,'Tái chiến '+npcRepeatCount(n.id)+'/'+REPEAT_LIMIT,!!battle||!canReplayNpc(n.id)):btn('npc',n.id,'Xuất chiến',!readyNpc(n.id)||!!battle)),'npc-page'));
+ const progress=m.npcs.filter(n=>s.cleared[n.id]===true).length,bonus=mapBonus(m),next=nextNpc();
+ return pane('campaign','Thiên Hạ · Chinh phạt','<p>Đã vượt '+window.__NL_MOBILE_CLEAR_COUNT__(game)+' NPC · '+Object.entries(s.mapsCleared).filter(([id,won])=>won===true&&MAP.has(id)).length+' bản đồ · Cấp Chỉ huy '+s.mobileCommanderLevel+' · EXP '+s.mobileCommanderXp+'/1000 · '+s.soul+' Tướng Hồn. Cấp chỉ huy tăng theo nhịp mô phỏng; ngưỡng mở bản đồ dùng đúng Cấp mở Wiki.</p>'+weeklyCampaignPanel()+(next?row('Mục tiêu tiếp theo',next.map.name+' · '+next.n.name,btn('next-objective','','Đi tới',!!battle)):'<p>Không còn NPC đang mở. Tăng Cấp Chỉ huy qua chiến dịch để mở bản đồ theo Wiki.</p>')+'<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><select data-nlc-map>'+options+'</select><div class="nlc-nav">'+btn('map-page','prev','Bản đồ trước',mapPage===0)+btn('map-page','next','Bản đồ sau',mapPage>=Math.ceil(list.length/20)-1)+'</div><b>'+esc(m.name)+' · '+progress+'/'+m.npcs.length+' · Cấp mở '+fmt(m.sourceUnlockLevel)+'</b><p>Thành tựu Wiki: '+fmt(bonus.silver)+' Bạc · '+fmt(bonus.gold)+' Vàng · '+fmt(bonus.soul)+' Tướng Hồn '+(bonus.sourceExact?'(Bạc/Vàng theo nguồn; Tướng Hồn mô phỏng)':'(mô phỏng)')+'</p>'+pages(m.npcs,npcPage,n=>row(n.name,(n.boss?'Boss · ':'')+n.units.length+' đội · Wiki Lv '+fmt(n.source?.level||n.level)+' · '+fmt(n.source?.troops||0)+' quân · lực '+fmt(n.source?.power||0)+' · '+fmt(npcReward(NPC.get(n.id),s.cleared[n.id]===true).silver)+' Bạc mô phỏng · '+npcMerit(NPC.get(n.id),s.cleared[n.id]===true)+' Chiến công Wiki · '+(n.sourceFormationIncomplete?'ngoại suy đội hình':'đội hình nguồn 3×3'),s.cleared[n.id]===true?btn('npc-repeat',n.id,'Tái chiến '+npcRepeatCount(n.id)+'/'+REPEAT_LIMIT,!!battle||!canReplayNpc(n.id)):btn('npc',n.id,'Xuất chiến',!readyNpc(n.id)||!!battle)),'npc-page'));
 }
 function heroPanel(){const s=state(),query=heroSearch.trim().toLocaleLowerCase('vi'),rows=[...HERO.values()].filter(h=>[h.name,h.faction,h.skill].some(v=>String(v||'').toLocaleLowerCase('vi').includes(query)));heroPage=Math.max(0,Math.min(heroPage,Math.ceil(rows.length/4)-1));return pane('heroes','Danh tướng mở rộng · '+HERO.size,'<p>Wiki index 364 danh tính; nguồn client có 373 hồ sơ. Ba ID Lưu Bị/Tôn Quyền/Tào Tháo nối vào tướng nền, sáu võ tướng ngoài index đã thêm theo ID detail. Điều kiện chiêu mộ và dạng kỹ năng P2 của sáu tướng này là mô phỏng; chỉ số, phe và mô tả kỹ năng lấy từ nguồn.</p><input data-nlc-hero-search placeholder="Tìm tên, phe hoặc kỹ năng" value="'+esc(heroSearch)+'"><p>Kết quả: '+rows.length+' · '+NL_CONTENT_C.counts.runtimeHeroes+' danh tính runtime</p>'+pages(rows,heroPage,h=>row(h.name,(h.faction||'')+' · '+h.skill+' · '+(h.towerGate?'Tháp '+h.towerGate+' · '+h.soulCost+' Tướng Hồn':'ải '+h.gate)+' · '+h.silver+' Bạc',btn('recruit',h.id,owned(h.id)?'Đã có':'Chiêu mộ',owned(h.id)||!!battle||!heroReady(h)||game.silver<h.silver)),'hero-page'));}
 let mobileTroopSearch='',mobileTroopType='all',mobileTroopPage=0;
