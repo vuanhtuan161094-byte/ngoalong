@@ -438,3 +438,6 @@
 /* Native fixed-window hiding must win over reconstructed layout rules. */
 #app #view .nl-command-deployment.nl-pane-hidden,#app #view .nl-command-deployment .nl-pane-hidden{display:none!important}
 @media(max-width:650px){#app #view .nl-command-deployment:not(.nl-pane-hidden){grid-template-rows:minmax(0,1fr)}}
+
+/* U1.3: keep the unified tavern controls within the existing semantic panel. */
+[data-nl-unified-recruit] .nlh-action-row{flex-wrap:wrap;min-width:0}[data-nl-unified-recruit] input,[data-nl-unified-recruit] select{max-width:100%;min-width:0;box-sizing:border-box}[data-nl-recruit-candidate]{min-width:0;gap:4px}[data-nl-recruit-candidate]>div{min-width:0;overflow-wrap:anywhere}[data-nl-recruit-candidate] button{flex-shrink:0;max-width:55%;white-space:normal}

@@ -138,6 +138,19 @@ def main():
         }""")
         report['u1_unified_recruit']=recruit_result
         assert recruit_result['unique'] and all(x['ok'] for x in recruit_result['results']) and recruit_result['saveVersion']==5,recruit_result
+        # Imported conflicting save: explicit Mobile assignment wins, old
+        # fields are archived; inspect the real P2 unit instead of UI labels.
+        army=recruits.evaluate("""()=>{
+          const q=window.__P2_QA__,a=window.__NL_ARMY_QA__,c=window.__NL_CONTENT_C_QA__,g=structuredClone(q.getGame()),id=g.roster[0];
+          g.nlContentC=g.nlContentC||{};g.nlContentC.mobileTroopAssigned={...(g.nlContentC.mobileTroopAssigned||{}),[id]:'15'};
+          g.nlClassicWebB4=g.nlClassicWebB4||{};g.nlClassicWebB4.assigned={...(g.nlClassicWebB4.assigned||{}),[id]:'U1-conflict-fixture'};
+          g.nlr03=g.nlr03||{};g.nlr03.evolutions={...(g.nlr03.evolutions||{}),[id]:'U1-conflict-fixture'};
+          q.setGame(g);const profile=a.profile(id),unit=c.p2Unit(id,'p',0,1),after=q.getGame();
+          return {profile,unitProfile:unit.nlArmyProfile,legacyArchived:!after.nlClassicWebB4.assigned[id]&&!after.nlr03.evolutions[id]&&!!after.nlContentC.mobileTroopLegacy[id],noWebOverlay:!unit.nlClassicWebUnit,noR03Overlay:!unit.r03Branch,saveVersion:after.version};
+        }""")
+        report['u1_army_conflict_fixture']=army
+        assert army['profile']['owner']=='mobile' and army['profile']['id']=='15' and army['unitProfile']['id']=='15',army
+        assert army['legacyArchived'] and army['noWebOverlay'] and army['noR03Overlay'] and army['saveVersion']==5,army
         recruits.close()
         browser.close()
     (OUT/'report.json').write_text(json.dumps(report,indent=2))

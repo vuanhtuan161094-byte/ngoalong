@@ -674,6 +674,37 @@ const MOBILE_TROOP_ROWS=Object.entries(MOBILE_TROOPS.units).map(([id,r])=>({id,.
 const MOBILE_TROOP_PLAYABLE=MOBILE_TROOP_ROWS.filter(r=>MOBILE_TROOP_ROLES[r.type]&&!r.npc&&!r.pbOnly&&(MOBILE_TROOP_BASE_IDS.has(r.id)||r.tier>0));
 const MOBILE_TROOP_SELECTABLE=new Map(MOBILE_TROOP_PLAYABLE.map(r=>[r.id,r]));
 function mobileTroopAssigned(id){return MOBILE_TROOP_SELECTABLE.get(state().mobileTroopAssigned[id])||null;}
+// U1.4: one active lineage per owned hero. Preserve conflicting old selections
+// as migration references; do not invent an equivalence between source IDs.
+let armyLegacyMutation=false;
+function archiveArmy(id,fields){
+ const s=state(),old=s.mobileTroopLegacy[id]||{};
+ s.mobileTroopLegacy[id]={...old,...fields};
+}
+function normalizeArmy(id){
+ if(armyLegacyMutation||!owned(id))return;
+ const s=state(),web=nlwB4State().assigned,branches=game.nlr03?.evolutions;
+ const mobile=MOBILE_TROOP_SELECTABLE.get(s.mobileTroopAssigned[id]);
+ if(mobile){
+  if(web[id]||branches?.[id])archiveArmy(id,{web:web[id]||null,r03:branches?.[id]||null});
+  delete web[id];if(branches)delete branches[id];
+  game.troopModes[id]=MOBILE_TROOP_ROLES[mobile.type];
+ }else if(nlwB4Active(id)&&branches?.[id]){
+  archiveArmy(id,{r03:branches[id]});delete branches[id];
+ }
+}
+function armyProfile(id){
+ normalizeArmy(id);
+ const mobile=mobileTroopAssigned(id),web=nlwB4Active(id),branch=typeof nlr03BranchFor==='function'?nlr03BranchFor(id):null;
+ if(mobile)return {owner:'mobile',id:mobile.id,name:mobile.name,tier:mobile.tier,description:mobile.desc||mobile.typeName,role:MOBILE_TROOP_ROLES[mobile.type],kind:'Binh chủng Mobile'};
+ if(web)return {owner:'web',id:web.id,name:web.name,tier:web.tier,description:web.ability||web.role,role:web.ability==='drum'?'drum':web.ability==='dancer'?'dancer':web.family,kind:'Tương thích WEB'};
+ if(branch)return {owner:'r03',id:branch.id,name:branch.name,tier:branch.tier||1,description:branch.description||'',role:game.troopModes?.[id]||HEROES[id]?.type,kind:'Tiến hóa di sản'};
+ const role=game.troopModes?.[id]||HEROES[id]?.type||'infantry',source=MOBILE_TROOP_SELECTABLE.get(mobileTroopSourceId(role));
+ return {owner:'base',id:source?.id||role,name:source?.name||({drum:'Cổ Vũ Sĩ',dancer:'Vũ Nữ',infantry:'Bộ binh',archer:'Cung binh',cavalry:'Kỵ binh',strategist:'Mưu sĩ'})[role]||role,tier:source?.tier||1,description:source?.desc||'',role,kind:'Binh chủng cơ sở'};
+}
+window.__NL_ARMY_PROFILE__=armyProfile;
+if(window.__P2_ENABLE_QA__)window.__NL_ARMY_QA__=Object.freeze({profile:armyProfile,normalize:normalizeArmy});
+
 function mobileTroopQuote(t){
  const tier=nat(t.tier);
  return {barracks:Math.min(4,1+tier),commander:[10,20,40,80,140,220,300,380][tier]||440,
@@ -690,9 +721,12 @@ function mobileTroopChoose(id,tid){
  if(!payment({silver:q.silver,merit:q.merit}))return false;
  // Only one active lineage. Preserve legacy selection as an archival migration reference.
  const old=nlwB4State().assigned[id],branch=game.nlr03?.evolutions?.[id];
- if(old||branch)s.mobileTroopLegacy[id]={web:old||null,r03:branch||null};
+ if(old||branch)archiveArmy(id,{web:old||null,r03:branch||null});
  delete nlwB4State().assigned[id];if(game.nlr03?.evolutions)delete game.nlr03.evolutions[id];
- s.mobileTroopAssigned[id]=t.id;game.troopModes[id]=MOBILE_TROOP_ROLES[t.type];save();render();return true;
+ s.mobileTroopAssigned[id]=t.id;game.troopModes[id]=MOBILE_TROOP_ROLES[t.type];
+ const eliteId=s.mobileEliteAssigned[id],eliteRole=MOBILE_ELITE.runtimeAdapter.roleByAppearanceId[eliteId];
+ if(eliteId&&eliteRole!==game.troopModes[id]){archiveArmy(id,{elite:eliteId});delete s.mobileEliteAssigned[id];}
+ save();render();return true;
 }
 // Mobile source trait rates; one equipped trait and purchase/rank gates are offline design.
 const MOBILE_TRAITS=new Map(MOBILE_TROOPS.specials.map((t,i)=>[String(i),t]));
@@ -804,8 +838,9 @@ function mobileEliteUpgrade(id){
  save();render();return true;
 }
 function mobileEliteForceRole(id){
- const selected=mobileTroopAssigned(id),type=selected?.type;
- return Number.isInteger(type)?MOBILE_TROOP_ROLES[type]:(game.troopModes?.[id]||HEROES[id]?.type||null);
+ const profile=armyProfile(id);
+ // Legacy coefficients are a mutually exclusive compatibility build.
+ return profile.owner==='web'||profile.owner==='r03'?null:profile.role;
 }
 function mobileEliteCanAssign(heroId,id){
  const entry=MOBILE_ELITE_APPEARANCES.get(String(id)),role=entry&&MOBILE_ELITE.runtimeAdapter.roleByAppearanceId[String(id)],roleType=MOBILE_ELITE_ROLE_TYPES[role];
@@ -821,7 +856,7 @@ function mobileEliteAssign(heroId,id){
 function mobileEliteUnassign(heroId){if(battle||!state().mobileEliteAssigned[heroId])return false;delete state().mobileEliteAssigned[heroId];save();render();return true;}
 function mobileEliteAssigned(heroId){
  const id=state().mobileEliteAssigned[heroId],entry=id&&MOBILE_ELITE_APPEARANCES.get(String(id));
- if(!entry||mobileEliteLevel(id)<1)return null;
+ if(!entry||mobileEliteLevel(id)<1||mobileEliteForceRole(heroId)!==MOBILE_ELITE.runtimeAdapter.roleByAppearanceId[String(id)])return null;
  return {id:String(id),name:entry.appearance.name,forceName:entry.force.name,role:MOBILE_ELITE.runtimeAdapter.roleByAppearanceId[String(id)],level:mobileEliteLevel(id)};
 }
 function mobileEliteSkillUpgrade(id,pos){
@@ -1181,9 +1216,17 @@ function applyMobileTroopProfile(u,team){
 }
 // A deliberate legacy selection deactivates the Mobile assignment, not the source catalogue.
 const mobilePriorWebSelect=nlwB4Select;
-nlwB4Select=function(id,tid){const ok=mobilePriorWebSelect(id,tid);if(ok){delete state().mobileTroopAssigned[id];save();render();}return ok;};
+nlwB4Select=function(id,tid){
+ const s=state(),prior={mobile:s.mobileTroopAssigned[id]||null,r03:game.nlr03?.evolutions?.[id]||null,elite:s.mobileEliteAssigned[id]||null};
+ let ok;armyLegacyMutation=true;try{ok=mobilePriorWebSelect(id,tid);}finally{armyLegacyMutation=false;}
+ if(ok){archiveArmy(id,prior);delete s.mobileTroopAssigned[id];delete s.mobileEliteAssigned[id];if(game.nlr03?.evolutions)delete game.nlr03.evolutions[id];save();render();}return ok;
+};
 const mobilePriorR03Evolve=nlr03Evolve;
-nlr03Evolve=function(id,tid){const ok=mobilePriorR03Evolve(id,tid);if(ok){delete state().mobileTroopAssigned[id];save();render();}return ok;};
+nlr03Evolve=function(id,tid){
+ const s=state(),prior={mobile:s.mobileTroopAssigned[id]||null,web:nlwB4State().assigned[id]||null,elite:s.mobileEliteAssigned[id]||null};
+ let ok;armyLegacyMutation=true;try{ok=mobilePriorR03Evolve(id,tid);}finally{armyLegacyMutation=false;}
+ if(ok){archiveArmy(id,prior);delete s.mobileTroopAssigned[id];delete s.mobileEliteAssigned[id];delete nlwB4State().assigned[id];save();render();}return ok;
+};
 
 const MAPS=NL_CONTENT_C.maps, HERO=new Map(NL_CONTENT_C.heroes.map(h=>[h.id,h]));
 const NPC=new Map(), MAP=new Map(MAPS.map(m=>[m.id,m])),MAP_INDEX=new Map(MAPS.map((m,i)=>[m.id,i]));
@@ -3884,7 +3927,7 @@ nlwB4CanSelect=function(id,tid){if(tier4.has(tid))return false;return oldCan(id,
 function choose4(id,tid){
  const t=tier4.get(tid),s=state();
  if(battle||!t||!owned(id)||game.buildings.barracks<4||floor()<40||nat(game.nlClassicWorldA4?.rebirth?.[id])<10||s.soul<300||nlwB4Active(id)?.id===tid||!payment({silver:5000}))return false;
- s.soul-=300;delete s.mobileTroopAssigned[id];const b=nlwB4State();b.assigned[id]=tid;b.selectionReceipts.push({heroId:id,troopId:tid,silver:5000,at:Date.now(),source:'PROJECT_SIMULATED_C'});b.selectionReceipts=b.selectionReceipts.slice(-250);save();render();return true;
+ s.soul-=300;archiveArmy(id,{mobile:s.mobileTroopAssigned[id]||null,r03:game.nlr03?.evolutions?.[id]||null,elite:s.mobileEliteAssigned[id]||null});delete s.mobileTroopAssigned[id];delete s.mobileEliteAssigned[id];if(game.nlr03?.evolutions)delete game.nlr03.evolutions[id];const b=nlwB4State();b.assigned[id]=tid;b.selectionReceipts.push({heroId:id,troopId:tid,silver:5000,at:Date.now(),source:'PROJECT_SIMULATED_C'});b.selectionReceipts=b.selectionReceipts.slice(-250);save();render();return true;
 }
 // Mobile Seal V2: raw per-level values and destination-level prices come from the
 // pinned public Wiki payload. Only unknown activation/acquisition details are simulated.
@@ -3972,6 +4015,7 @@ const oldMobileSealEarnedText=earnedText;
 earnedText=function(rewards){const rest={...(rewards||{})},ct=nat(rest.chienTich),hp=nat(rest.hoPhu),gold=nat(rest.gold);delete rest.chienTich;delete rest.hoPhu;delete rest.gold;const labels=[];if(Object.keys(rest).length)labels.push(oldMobileSealEarnedText(rest));if(gold)labels.push('Vàng '+fmt(gold));if(ct)labels.push('Chiến Tích '+fmt(ct));if(hp)labels.push('Hổ Phù '+fmt(hp));return labels.filter(Boolean).join(' · ');};
 const priorUnit=p2Unit;
 p2Unit=function(id,team,slot,stage){
+ if(team==='p'&&battle?.mode!=='cltq')normalizeArmy(id);
  const exact=team==='p'&&battle?.mode!=='cltq'?mobileHeroQuality(id):null,prior=HEROES[id];
  const child=team==='p'&&id===MOBILE_CHILD_ID&&battle?.mode!=='cltq'?childGrowthBonus(childState(),game.hero[id]?.level):null;
  const talent=team==='p'&&battle?.mode!=='cltq'?mobileTraitChoice(id):null;
@@ -3991,6 +4035,7 @@ p2Unit=function(id,team,slot,stage){
  applyMobileTroopProfile(u,team);
  const sourceSkill=mobileHeroSkill(id),awake=awakeningDescriptor(id);
  if(!u.r03Branch){if(sourceSkill)u.skill=sourceSkill.tag;else if(awake?.descriptor)u.skill=awake.descriptor.tag;}
+ u.nlArmyProfile=armyProfile(id);
  const s=state(),flat={},pct={};let troopCapacity=0,healing=0;
  for(const r of SEALS){if(!sealActive(r))continue;const values=sealStatsForRuntime(r.id,sealLevel(s,r.id),sealActivation(s,r.id));
   for(const a of values){const targets=SEAL_ADAPTER.statTargets[a.label];if(!targets)continue;const keys=Array.isArray(targets)?targets:[targets];

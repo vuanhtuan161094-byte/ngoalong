@@ -6,11 +6,11 @@
   "combat": "P2",
   "target": "Web 1280x720",
   "art": "HOLD",
-  "current_screen": "U1.3 — unified recruitment",
+  "current_screen": "U1.4 — unified army profile and formation route",
   "acceptance": "SOURCE_PATCH_PENDING_BUILD_AND_RUNTIME",
   "known_full_regression": "D2 targeted CL-P4 passed locally; full product regression remains separate",
   "benchmark": "NOT_MEASURED",
-  "notes": "U1.2 focused failed: QA accessed private runtime function. Explicit QA bridge added. U1.3 uses single stable-ID catalogue and shared recruit commit, preserves adapter-specific gates/costs. U1.1 remains latest tested candidate.",
+  "notes": "U1.3 CI failed on retired Hero207 panel selectors; browser gates updated to actual unified tavern. U1.4 source patch enforces mutually exclusive Mobile/WEB/R03 lineage, separates personal commander, exposes common army profile to P2 and UI. No generated HTML committed; U1.1 last verified candidate.",
   "canonical_candidate": {
     "code_sha": "83fd91f6829aef9e5100f7ba447d2e8a68ff4010",
     "evidence_sha": "091cb8493c8f2d14c11f8671b6cbcfdbe0093e1f",

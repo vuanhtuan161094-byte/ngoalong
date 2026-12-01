@@ -45,11 +45,12 @@ def run():
   page.evaluate("g=>window.__P2_QA__.setGame(g)",game)
   page.locator('.nav[data-tab="heroes"]').click()
   page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
-  select=visible_window(page,"[data-nl207-select]")
-  check("candidate appears in real Heroes UI",select.count()==1 and key in select.locator("option").evaluate_all("(opts)=>opts.map(o=>o.value)"))
-  select.select_option(key)
+  search=page.locator('[data-nl-recruit-query]')
+  search.fill(key);search.dispatch_event('change')
+  candidate=page.locator('[data-nl-unified-recruit-id="'+key+'"]')
+  check("candidate appears in real Heroes UI",candidate.count()==1 and candidate.is_enabled())
   before=state(page)
-  page.locator("[data-nl207-recruit]").click()
+  candidate.click()
   hired=state(page)
   check("real Heroes UI recruits exactly one new hero and charges once",key in hired["roster"] and key not in before["roster"] and before["silver"]-hired["silver"]==PACK["heroes"]["hero207Unlocks"][key]["silverCost"])
   page.locator('.nav[data-tab="equipment"]').click()
@@ -86,7 +87,8 @@ def run():
   check("after reload, both modules can create combat unit and read bonuses",reload.evaluate("(id)=>window.__NL_HERO207_QA__.owned()===1 && window.__NL_ITEM_QA__.bonus(id).weaponAtk>0 && !!window.__NL_R03_QA__.unit(id,'p',2,1)",key))
   mobile=open_page(browser,saved,width=390)
   mobile.locator('.nav[data-tab="heroes"]').click()
-  hero_ui=visible_window(mobile,"[data-nl-hero207]").count()==1
+  mobile.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  hero_ui=visible_window(mobile,"[data-nl-unified-recruit]").count()==1
   mobile.locator('.nav[data-tab="equipment"]').click()
   item_ui=visible_window(mobile,"[data-nl-item-bridge]").count()==1
   check("390px mobile can navigate both Heroes207 and Item shop",hero_ui and item_ui)
