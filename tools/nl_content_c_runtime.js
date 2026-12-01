@@ -1268,7 +1268,9 @@ const floor=()=>Math.max(0,Math.min(NL_CONTENT_C_TOWER.nativeFloors,nat(game.tow
 function heroReady(h){return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
 function recruit(id){
  const h=HERO.get(id),s=state();
- if(battle||!h||owned(id)||!heroReady(h)||!payment({silver:h.silver}))return false;
+ if(battle||!h||owned(id)||!heroReady(h))return false;
+ if(typeof nlRecruitCommit==='function')return nlRecruitCommit({id,name:h.name,method:h.towerGate?'tower':'story',stage:h.gate,silver:h.silver,soul:h.towerGate?h.soulCost:0,type:h.type,ready:()=>heroReady(h)&&!owned(id),after:()=>{if(h.towerGate)s.soul-=h.soulCost;s.recruits[id]=true;}});
+ if(!payment({silver:h.silver}))return false;
  if(h.towerGate)s.soul-=h.soulCost;
  game.roster.push(id);game.hero[id]={level:1,xp:0,troops:160};game.troopModes[id]=h.type;
  s.recruits[id]=true;countTask('recruit');save();render();return true;
@@ -4215,6 +4217,8 @@ function sealPanel(){
  return pane('seals','Ấn Trận Mobile · '+SEALS.length+' mẫu',listBody)+pane('seal-detail','Chi tiết Ấn Trận · '+r.name,detail);
 }
 nlContentCHeroPanel=heroPanel;
+// Adapter supplies the original Content C eligibility and price, not a second catalogue UI.
+window.__NL_MOBILE_RECRUIT__=Object.freeze({rows:()=>[...HERO.values()].map(h=>({id:h.id,name:h.name,faction:h.faction||'',method:h.towerGate?'tower':'story',stage:h.gate,silver:h.silver,soul:h.towerGate?h.soulCost:0,tower:h.towerGate||0,ready:heroReady(h)})),recruit});
 let beautyPage=0,beautyHero='',beautyGiftId='fam_9';
 function mobileBeautyPanel(){
  if(!owned(beautyHero))beautyHero=game.roster[0]||'';

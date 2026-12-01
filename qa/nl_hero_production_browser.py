@@ -9,7 +9,10 @@ TABS=['hero','training','troops','commander','specialWeapon','inheritance','dest
 def open_recruit(page,hero_id):
     page.locator('.nav[data-tab="heroes"]').click()
     page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
-    target=page.locator('[data-nlh-system-body="recruit"] [data-nla-recruit="'+hero_id+'"]')
+    query=page.locator('[data-nl-recruit-query]')
+    query.fill(hero_id)
+    query.dispatch_event('change')
+    target=page.locator('[data-nlh-system-body="recruit"] [data-nl-unified-recruit-id="'+hero_id+'"]')
     target.wait_for(state='attached',timeout=10000)
     # Actual user-facing semantic page selector; no forced click.
     chooser=page.locator('#nl-screen-select')
@@ -93,17 +96,17 @@ def main():
         fresh.goto(GAME_URL,wait_until='domcontentloaded',timeout=180000)
         result=fresh.evaluate("""()=>{
           const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,g=q.getGame();
-          const before=nlUnifiedProgression(g),legacy=JSON.stringify(g.cleared),next=c.nextNpc();
+          const progress=window.__NL_PROGRESS_QA__,before=progress.snapshot(),legacy=JSON.stringify(g.cleared),next=c.nextNpc();
           const orders=g.nlClassicA.orders;
           if(!next||!c.startNpc(next.n.id))return {launched:false,before};
           const b=q.debugBattle(),isNpc=b?.nlContentC?.id===next.n.id;
           for(const e of b.e)e.hp=0;
           if(!b.finished)q.finishBattle();
-          const after=q.getGame(),p=nlUnifiedProgression(after),silver=after.silver,merit=after.nlClassicA.merit;
+          const after=q.getGame(),p=progress.snapshot(),silver=after.silver,merit=after.nlClassicA.merit;
           q.finishBattle();const repeated=q.getGame();
           return {launched:true,isNpc,before,after:p,legacyUnchanged:JSON.stringify(after.cleared)===legacy,
             orderOnce:after.nlClassicA.orders===orders-1,settled:c.state().cleared[next.n.id]===true,
-            gate1:nlProgressionGate(1),gate2:nlProgressionGate(2),
+            gate1:progress.gate(1),gate2:progress.gate(2),
             duplicateSafe:repeated.silver===silver&&repeated.nlClassicA.merit===merit,
             saveVersion:after.version,classification:'CONTROLLED_SETTLEMENT_FIXTURE'};
         }""")
@@ -113,8 +116,29 @@ def main():
         assert result['legacyUnchanged'] and result['orderOnce'] and result['settled'],result
         assert result['gate1'] and not result['gate2'] and result['duplicateSafe'] and result['saveVersion']==5,result
         fresh.reload(wait_until='domcontentloaded',timeout=180000)
-        assert fresh.evaluate("nlUnifiedProgression().milestone")==1
+        assert fresh.evaluate("window.__NL_PROGRESS_QA__.snapshot().milestone")==1
+        # Check all three adapters against one real catalogue and one debit.
         fresh.close()
+        recruits=browser.new_page(viewport={'width':1280,'height':720})
+        recruits.add_init_script('window.__P2_ENABLE_QA__=true;')
+        recruits.goto(GAME_URL,wait_until='domcontentloaded',timeout=180000)
+        recruit_result=recruits.evaluate("""()=>{
+          const q=window.__P2_QA__,a=window.__NL_UNIFIED_RECRUIT_QA__,base=q.getGame();
+          const g=structuredClone(base);g.cleared=Array.from({length:28},(_,i)=>i+1);g.silver=1000000;g.freeRecruit=true;q.setGame(g);
+          const rows=a.rows(),unique=new Set(rows.map(x=>x.id)).size===rows.length;
+          const results=[];
+          for(const adapter of ['classic','hero207','mobile']){
+            const h=a.rows().find(x=>x.adapter===adapter&&x.enabled);
+            if(!h){results.push({adapter,ok:false,reason:'no eligible row'});continue;}
+            const before=q.getGame(),balance=before.silver,roster=before.roster.length;
+            const ok=a.recruit(h.id),after=q.getGame(),duplicate=a.recruit(h.id);
+            results.push({adapter,id:h.id,ok:ok&&after.silver===balance-h.silver&&after.roster.length===roster+1&&after.roster.includes(h.id)&&!duplicate&&q.getGame().silver===after.silver&&after.nlClassicA.recruitReceipts.filter(x=>x.id===h.id).length===1});
+          }
+          return {unique,total:rows.length,results,saveVersion:q.getGame().version};
+        }""")
+        report['u1_unified_recruit']=recruit_result
+        assert recruit_result['unique'] and all(x['ok'] for x in recruit_result['results']) and recruit_result['saveVersion']==5,recruit_result
+        recruits.close()
         browser.close()
     (OUT/'report.json').write_text(json.dumps(report,indent=2))
     assert not report['page_errors'],report['page_errors']

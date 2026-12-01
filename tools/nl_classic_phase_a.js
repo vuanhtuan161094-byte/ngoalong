@@ -15,6 +15,23 @@ function nlProgressionGate(n,g=game){
  const p=nlUnifiedProgression(g);
  return n===0||p.legacyStages.includes(n)||p.milestone>=n;
 }
+if(window.__P2_ENABLE_QA__)window.__NL_PROGRESS_QA__=Object.freeze({snapshot:()=>nlUnifiedProgression(),gate:n=>nlProgressionGate(n)});
+// Shared recruit transaction. Adapters retain their verified route-specific rules;
+// all use the same single debit, roster grant, task, receipt and Save.
+function nlRecruitCommit(q){
+ if(battle||!q||!q.id||!Number.isSafeInteger(q.silver)||q.silver<0||!q.ready()||game.roster.includes(q.id)||game.hero[q.id])return false;
+ const a=nlAState();
+ if(a.recruitReceipts.some(x=>x.id===q.id)||!payment({silver:q.silver}))return false;
+ const id=q.id;
+ game.roster.push(id);game.hero[id]={level:1,xp:0,troops:160};
+ if(!game.troopModes||typeof game.troopModes!=='object')game.troopModes={};
+ if(q.type)game.troopModes[id]=q.type;
+ if(q.after)q.after();
+ a.recruitReceipts.push({id,method:q.method,stage:q.stage||null,cost:q.silver,soul:q.soul||0,at:Date.now(),source:'SIMULATED'});
+ a.recruitReceipts=a.recruitReceipts.slice(-240);
+ countTask('recruit');log('Chiêu mộ '+(HEROES[id]?.name||q.name||id)+' · '+fmt(q.silver)+' Bạc.');
+ save();render();return true;
+}
 const NL_A_RECRUIT = Object.freeze([
   {id:'zhao',method:'story',stage:0,silver:500,caption:'Chiêu mộ tân thủ / gặp gỡ tại thành'},
   {id:'huang',method:'story',stage:2,silver:650,caption:'Mở sau Trường Xã'},
@@ -122,25 +139,15 @@ function nlARecruitHero(id){
   const price=nlARecruitCost(row);
   if(game.silver<price){toast('Chưa đủ bạc chiêu mộ: '+fmt(price));return false;}
   if(a.recruitReceipts.some(x=>x.id===id) || game.roster.includes(id))return false;
-  // One authoritative grant, one silver debit, one receipt. Existing gear/Save IDs are retained.
-  game.silver-=price;
-  game.roster.push(id);
-  game.hero[id]={level:1,xp:0,troops:160};
-  if(!game.troopModes||typeof game.troopModes!=='object')game.troopModes={};
-  // Keep a newly recruited hero available to the five-commander world army.
-  // The classic WEB chooser is authoritative; assign only to an open slot.
-  if(game.cltq&&Array.isArray(game.cltq.commanders)){
-    const slot=game.cltq.commanders.findIndex(hero=>!hero);
-    if(slot>=0){game.cltq.commanders[slot]=id;if(!game.cltq.selectedArmy.includes(id))game.cltq.selectedArmy.push(id);}
-  }
-  if(row.method==='tavern')a.talkUsed++;
-  if(id==='zhao' && game.freeRecruit)game.freeRecruit=false;
-  a.recruitReceipts.push({id,method:row.method,stage:row.stage||null,cost:price,at:Date.now(),source:'SIMULATED'});
-  a.recruitReceipts=a.recruitReceipts.slice(-240);
-  countTask('recruit');
-  log('Chiêu mộ '+HEROES[id].name+' qua '+(row.method==='story'?'phó bản':row.method==='renown'?'Uy danh':'Hội đàm')+', chi phí '+fmt(price)+' bạc.');
-  save();render();toast('Đã chiêu mộ '+HEROES[id].name+'.');
-  return true;
+  return nlRecruitCommit({id,method:row.method,stage:row.stage,silver:price,
+    ready:()=>nlARouteReady(row)&&game.silver>=price,after:()=>{
+      if(game.cltq&&Array.isArray(game.cltq.commanders)){
+        const slot=game.cltq.commanders.findIndex(hero=>!hero);
+        if(slot>=0){game.cltq.commanders[slot]=id;if(!game.cltq.selectedArmy.includes(id))game.cltq.selectedArmy.push(id);}
+      }
+      if(row.method==='tavern')a.talkUsed++;
+      if(id==='zhao'&&game.freeRecruit)game.freeRecruit=false;
+    }});
 }
 // Retire the 1.800-silver random gacha from all legacy entrypoints.
 // A one-time free tutorial recruit is still supported on fresh saves.

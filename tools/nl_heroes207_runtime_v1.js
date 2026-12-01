@@ -35,6 +35,9 @@ nlHero207Hydrate();
 function nlHero207Recruit(id) {
  const entry=NL_HERO207_BY_ID.get(id),gate=nlHero207Unlock(id);
  if(!entry || !gate || !nlHero207CanRecruit(id))return false;
+ // The integrated game uses the shared recruit transaction. The isolated
+ // historical VM module keeps its original fallback for standalone tests.
+ if(typeof nlRecruitCommit==='function')return nlRecruitCommit({id,name:entry.name,method:'story',stage:gate.stage,silver:gate.silverCost,type:entry.type,ready:()=>nlHero207CanRecruit(id),after:()=>nlHero207Register(id)});
  // Single-owner settlement: payment first, roster and unit authority second, Save once.
  if(!payment({silver:gate.silverCost}))return false;
  if(!Array.isArray(game.roster) || !game.hero || typeof game.hero!=="object")throw Error("NL-HERO207: missing Save-v5 roster authority");

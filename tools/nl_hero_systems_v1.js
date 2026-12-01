@@ -530,6 +530,56 @@ function nlhSkillPanel(id){
  const can=nlhStage()>=3&&(game.hero[id]?.level||0)>=next*4&&next<=SKILL_MAX&&!battle&&nlhCanPay(cost,{});
  return '<div class="nlh-feature-panel"><b>Chiến pháp · Cấp '+level+'/'+SKILL_MAX+'</b><p class="nlh-copy">'+hsEsc(skill?.tag||nlhHero(id).skill||'Chiến pháp')+' · '+(Number.isFinite(skill?.mult)?'Hệ số '+Math.round(skill.mult*100)+'% · ':'')+'Mỗi cấp +3,5% hệ số gốc, cải thiện hiệu ứng có sẵn. SIMULATED.</p><button class="nlh-button" data-nlh-action="skillUpgrade" '+(can?'':'disabled')+'>'+(next>SKILL_MAX?'Tối đa':'Nâng cấp · '+hsEsc(nlhCostText(cost,{}))+' · cần tướng cấp '+next*4)+'</button></div>';
 }
+// U1.3 one stable-ID candidate registry and one visible route.
+let nlhRecruitQuery='',nlhRecruitMethod='all',nlhRecruitPage=0;
+function nlhRecruitRows(){
+ const m=new Map();
+ // Keep existing named onboarding routes first, then existing Hero207 route,
+ // then source expansion. An identity is presented exactly once.
+ for(const q of (typeof NL_A_RECRUIT!=='undefined'?NL_A_RECRUIT:[])){
+  const h=HEROES[q.id]||{};
+  m.set(q.id,{id:q.id,name:h.name||q.id,faction:h.faction||'',method:q.method,stage:q.stage||0,prestige:q.prestige||0,silver:nlARecruitCost(q),ready:nlARouteReady(q),adapter:'classic'});
+ }
+ for(const h of (typeof NL_HERO207_ROWS!=='undefined'?NL_HERO207_ROWS:[])){
+  if(m.has(h.id))continue;
+  const q=nlHero207Unlock(h.id);
+  m.set(h.id,{id:h.id,name:h.name,faction:h.faction||'',method:'story',stage:q.stage,silver:q.silverCost,ready:nlHero207CanRecruit(h.id),adapter:'hero207'});
+ }
+ for(const h of (window.__NL_MOBILE_RECRUIT__?.rows()||[]))if(!m.has(h.id))m.set(h.id,{...h,adapter:'mobile'});
+ return [...m.values()].map(h=>({...h,owned:game.roster.includes(h.id),enabled:!battle&&!game.roster.includes(h.id)&&h.ready&&game.silver>=h.silver}));
+}
+function nlhRecruitGate(h){
+ return h.method==='renown'?'Uy danh '+h.prestige:h.method==='tower'?'Tháp '+h.tower+' · '+h.soul+' Tướng Hồn':h.method==='tavern'?'Mốc '+h.stage+' · Tửu Quán · lượt hội đàm':h.stage?'Mốc chiến dịch '+h.stage:'Tân thủ';
+}
+function nlhRecruitPanel(){
+ const all=nlhRecruitRows(),q=nlhRecruitQuery.trim().toLocaleLowerCase('vi');
+ const rows=all.filter(h=>(nlhRecruitMethod==='all'||h.method===nlhRecruitMethod)&&[h.id,h.name,h.faction].join(' ').toLocaleLowerCase('vi').includes(q));
+ const count=Math.max(1,Math.ceil(rows.length/4));nlhRecruitPage=Math.max(0,Math.min(count-1,nlhRecruitPage));
+ const labels={all:'Tất cả',story:'Phó bản',renown:'Uy danh',tavern:'Hội đàm',tower:'Tháp'};
+ return '<section data-nl-unified-recruit="1"><div class="nlh-section-head"><span>Tửu Quán</span><span class="nlh-status">'+game.roster.length+' võ tướng sở hữu</span></div><div class="nlh-action-row"><input aria-label="Tìm võ tướng" data-nl-recruit-query placeholder="Tên, phe hoặc ID" value="'+hsEsc(nlhRecruitQuery)+'"><select aria-label="Cách chiêu mộ" data-nl-recruit-method>'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+(nlhRecruitMethod===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div><p class="nlh-copy">'+rows.length+'/'+all.length+' ứng viên · Điều kiện mô phỏng · Bạc '+nlhFmt(game.silver)+'</p><div class="nlh-inline-list">'+rows.slice(nlhRecruitPage*4,nlhRecruitPage*4+4).map(h=>{
+ const art=nlhArt(h.id).portrait;
+ return '<div class="nlh-inline-row" data-nl-recruit-candidate="'+hsEsc(h.id)+'">'+(art?'<img src="'+art+'" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:4px">':'')+'<div><b>'+hsEsc(h.name)+'</b><small style="display:block">'+hsEsc(nlhRecruitGate(h))+'</small></div><button class="nlh-button" data-nl-unified-recruit-id="'+hsEsc(h.id)+'" '+(h.enabled?'':'disabled')+'>'+(h.owned?'Đã có':!h.ready?'Chưa mở':game.silver<h.silver?'Thiếu Bạc':h.silver?'Tuyển · '+nlhFmt(h.silver):'Miễn phí')+'</button></div>';
+ }).join('')+'</div><div class="nlh-action-row"><button class="nlh-button secondary" data-nl-recruit-page="-1" '+(nlhRecruitPage===0?'disabled':'')+'>Trước</button><span>'+(nlhRecruitPage+1)+'/'+count+'</span><button class="nlh-button secondary" data-nl-recruit-page="1" '+(nlhRecruitPage>=count-1?'disabled':'')+'>Sau</button></div></section>';
+}
+function nlhRecruitSubmit(id){
+ const h=nlhRecruitRows().find(x=>x.id===id);
+ if(!h?.enabled)return false;
+ if(h.adapter==='classic')return nlARecruitHero(id);
+ if(h.adapter==='hero207')return nlHero207Recruit(id);
+ return window.__NL_MOBILE_RECRUIT__?.recruit(id)||false;
+}
+document.addEventListener('change',e=>{
+ if(e.target.matches?.('[data-nl-recruit-query]')){nlhRecruitQuery=e.target.value;nlhRecruitPage=0;render();}
+ else if(e.target.matches?.('[data-nl-recruit-method]')){nlhRecruitMethod=e.target.value;nlhRecruitPage=0;render();}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-nl-unified-recruit-id],[data-nl-recruit-page]');
+ if(!b||b.disabled)return;
+ if(b.hasAttribute('data-nl-recruit-page')){nlhRecruitPage+=Number(b.dataset.nlRecruitPage);render();}
+ else nlhRecruitSubmit(b.dataset.nlUnifiedRecruitId);
+});
+if(window.__P2_ENABLE_QA__)window.__NL_UNIFIED_RECRUIT_QA__=Object.freeze({rows:nlhRecruitRows,recruit:nlhRecruitSubmit});
+
 function nlhSystemBody(system,id){
  const h=nlhHero(id),d=nlhHeroStats(id),state=nlhsState(),dev=nlhsHero(id),skill=SYS[system];
  if(system==='hero'){
@@ -577,7 +627,7 @@ function nlhSystemBody(system,id){
   const s=nlhsState(),recent=NL_HS.firstClearMaterialRewards[String(Math.min(28,nlhStage()+1))]||{};return '<div class="nlh-section-head"><span>Thưởng Võ Tướng</span><span class="nlh-status">'+nlhStage()+'/28 mốc mở khóa</span></div><h3 class="nlh-section-title">Thưởng phát triển theo mốc</h3><p class="nlh-copy">Vật liệu thưởng lần đầu theo mốc chiến dịch; có thể đổi thêm bằng tài nguyên kiếm được. Các số lượng vật liệu này là SIMULATED.</p><div class="nlh-facts"><div class="nlh-fact"><small>MỐC TIẾP THEO</small><b>Ải '+(Math.min(28,nlhStage()+1))+'</b></div><div class="nlh-fact"><small>GIAO DỊCH VẬT LIỆU</small><b>'+s.receipts.filter(x=>x.system==='rewards').length+'</b></div></div>'+nlhMaterials(recent)+'<button class="nlh-button" data-tab="quests">Mở nhiệm vụ và thưởng</button>'+nlhMaterialShopPanel();
  }
  if(system==='recruit'){
-  const a=typeof nlARecruitPanel==='function'?nlARecruitPanel():'<p class="nlh-copy">Tửu Quán giữ luồng chiêu mộ hiện tại.</p>';const b=typeof nlHero207Panel==='function'?nlHero207Panel():'';return '<div class="nlh-section-head"><span>Chiêu Mộ</span><span class="nlh-status">'+(game.roster.length)+'/'+(typeof NL_CONTENT_C!=='undefined'?NL_CONTENT_C.counts.runtimeHeroes:221)+'</span></div><p class="nlh-copy">Chiêu mộ theo chiến dịch, Uy danh và Tháp. Không đổi ID hoặc Save. Điều kiện dự án được ghi SIMULATED.</p>'+a+b+(typeof nlContentCHeroPanel==='function'?nlContentCHeroPanel():'');
+  return nlhRecruitPanel();
  }
  if(system==='awakening'){
   const mobile=nlhMobileAwakeningPanel(id);if(mobile)return mobile;
