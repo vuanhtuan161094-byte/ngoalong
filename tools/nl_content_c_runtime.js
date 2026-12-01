@@ -356,13 +356,21 @@ function mobileHeroNext(id){
  const next=(record.growth||[]).filter(r=>Number.isInteger(r.q)&&r.q>current.growth.q).sort((a,b)=>a.q-b.q)[0];
  if(!next)return null;
  const stage=(record.stages||[]).find(t=>t.q===next.q),cost=stage?.cost;
- const material={};
- let valid=Array.isArray(cost)&&cost.length>0;
- for(const m of cost||[]){
-   if(!m||typeof m.name!=='string'||!m.name.trim()||!Number.isSafeInteger(m.qty)||m.qty<1){valid=false;continue;}
+ const material=Object.create(null);
+ let exact=Array.isArray(cost)&&cost.length>0;
+ for(const m of Array.isArray(cost)?cost:[]){
+   if(!m||typeof m.name!=='string'||!m.name.trim()||m.name.length>160||['__proto__','prototype','constructor'].includes(m.name)||!Number.isSafeInteger(m.qty)||m.qty<1||!Number.isSafeInteger((material[m.name]||0)+m.qty)){exact=false;continue;}
    material[m.name]=(material[m.name]||0)+m.qty;
  }
- return {from:current.growth.q,to:next.q,name:next.qn,stage,material,valid,gate:next.q>=8?380:next.q>=7?300:10};
+ // Keep every valid observed cost; only an unpublished/incomplete cost table
+ // receives an explicitly separate simulated material. It uses the same paid
+ // merchant and receipt-backed reset, not a free upgrade or fictional Wiki row.
+ if(!exact){
+   const fallback='Ấn Giác Ngộ mô phỏng · bậc '+next.q;
+   material[fallback]=Math.max(1,100*next.q*next.q);
+ }
+ const classification=exact?'SOURCE_EXACT_QUANTITIES':'SIMULATED_MISSING_AWAKENING_COST';
+ return {from:current.growth.q,to:next.q,name:next.qn,stage,material,valid:true,classification,gate:next.q>=8?380:next.q>=7?300:10};
 }
 function mobileHeroMaterialQuote(id,name,qty){
  const q=mobileHeroNext(id);if(!q?.valid||!Object.hasOwn(q.material,name)||!Number.isSafeInteger(qty)||qty<1||qty>q.material[name])return null;
@@ -385,7 +393,7 @@ function mobileHeroAwaken(id){
  const q=mobileHeroNext(id),s=state();
  for(const [n,v] of Object.entries(q.material))s.mobileHeroMaterials[n]-=v;
  s.mobileHeroRanks[id]=q.to;
- s.mobileHeroRankReceipts[id+':'+q.to]={sourceId:mobileHeroRecord(id).id,from:q.from,to:q.to,materials:q.material,classification:'SOURCE_EXACT_QUANTITIES'};
+ s.mobileHeroRankReceipts[id+':'+q.to]={sourceId:mobileHeroRecord(id).id,from:q.from,to:q.to,materials:q.material,classification:q.classification};
  save();render();return true;
 }
 function mobileHeroResetQuote(id,kind){
@@ -396,7 +404,7 @@ function mobileHeroResetQuote(id,kind){
  const from=quality.growth.q,base=Math.min(...rec.growth.filter(g=>Number.isInteger(g.q)).map(g=>g.q));
  if(st.mobileHeroRanks[id]!==from||from<=base)return null;
  let rank=from;const refund={},keys=[];
- while(rank>base){const key=id+':'+rank,r=st.mobileHeroRankReceipts[key];if(!r||String(r.sourceId)!==String(rec.id)||r.to!==rank||!Number.isInteger(r.from)||r.from>=rank||r.from<base||r.classification!=='SOURCE_EXACT_QUANTITIES')return null;
+ while(rank>base){const key=id+':'+rank,r=st.mobileHeroRankReceipts[key];if(!r||String(r.sourceId)!==String(rec.id)||r.to!==rank||!Number.isInteger(r.from)||r.from>=rank||r.from<base||!['SOURCE_EXACT_QUANTITIES','SIMULATED_MISSING_AWAKENING_COST'].includes(r.classification))return null;
   for(const [name,qty] of Object.entries(r.materials||{})){if(!Number.isSafeInteger(qty)||qty<=0)return null;refund[name]=(refund[name]||0)+qty;}keys.push(key);rank=r.from;}
  const itemId='mobile-vng-item-'+(kind==='super'?'1235':'842');
  return {from,to:base,sourceId:String(rec.id),itemId,owned:nat(game.nlItemsV1?.stacks?.[itemId]),refund,steps:keys.length};

@@ -507,7 +507,7 @@ function nlhMobileAwakeningPanel(id){
  '<h3 class="nlh-section-title">Giác ngộ theo phẩm chất nguồn</h3>'+nlhMobileSourcePanel(id)+
  (!q?'<p>Đã đạt phẩm chất tối đa có dữ liệu.</p>':'<div class="nlh-feature-panel"><b>Bậc tiếp: '+hsEsc(q.name)+'</b><p>'+hsEsc(q.stage?.access||'Chưa xác minh đường nhận')+'</p>'+materials+
  (q.valid?'<button class="nlh-button" data-nlh-action="mobileAwaken" '+(!nlMobileHeroApi.canAwaken(id)?'disabled':'')+'>Giác ngộ · cần Chỉ huy '+q.gate+'</button>':'<p>Thiếu bảng chi phí nguồn: chưa mở giao dịch.</p>')+
- '<p class="nlh-source-note">Số lượng nguyên liệu lấy nguyên Wiki; đường đổi Bạc và các ngưỡng chưa có nguồn là mô phỏng.</p></div>')+nlhMobileResetPanel(id);
+ '<p class="nlh-source-note">'+(q.classification==='SIMULATED_MISSING_AWAKENING_COST'?'Bảng chi phí nguồn chưa đầy đủ: giữ nguyên nguyên liệu đã biết, bổ sung Ấn Giác Ngộ mô phỏng.':'Số lượng nguyên liệu lấy nguyên Wiki.')+' Đường đổi Bạc và ngưỡng chưa có nguồn là mô phỏng.</p></div>')+nlhMobileResetPanel(id);
 }
 function nlhMobileSourcePanel(id){
  const key=typeof NL_CONTENT_C!=='undefined'?NL_CONTENT_C.mobileHeroSource?.runtimeAliases?.[id]:null;

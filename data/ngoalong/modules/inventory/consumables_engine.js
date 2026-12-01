@@ -362,7 +362,7 @@
         let rank=from;const refund=Object.create(null),keys=[];
         while(rank>to){
           const key=heroId+':'+rank,r=c.mobileHeroRankReceipts[key];
-          requireOk(r&&String(r.sourceId)===sourceId&&r.to===rank&&safe(r.from)&&r.from<rank&&r.from>=to&&r.classification==='SOURCE_EXACT_QUANTITIES'&&r.materials&&typeof r.materials==='object','RESET_RECEIPT_CHAIN_INCOMPLETE');
+          requireOk(r&&String(r.sourceId)===sourceId&&r.to===rank&&safe(r.from)&&r.from<rank&&r.from>=to&&['SOURCE_EXACT_QUANTITIES','SIMULATED_MISSING_AWAKENING_COST'].includes(r.classification)&&r.materials&&typeof r.materials==='object','RESET_RECEIPT_CHAIN_INCOMPLETE');
           for(const [name,qty] of Object.entries(r.materials)){requireOk(goodId(name)&&safe(qty)&&qty>0&&safe((refund[name]||0)+qty),'BAD_RESET_REFUND');refund[name]=(refund[name]||0)+qty;}
           keys.push(key);rank=r.from;
         }
