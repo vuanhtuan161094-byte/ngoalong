@@ -869,21 +869,30 @@ function mobileEliteForceRole(id){
  // Legacy coefficients are a mutually exclusive compatibility build.
  return profile.owner==='web'||profile.owner==='r03'?null:profile.role;
 }
+// Only a legal, owned hero with the matching active lineage can reserve an elite.
+function mobileEliteReservationValid(heroId,id){
+ const key=String(id),entry=MOBILE_ELITE_APPEARANCES.get(key),role=entry&&MOBILE_ELITE.runtimeAdapter.roleByAppearanceId[key],roleType=MOBILE_ELITE_ROLE_TYPES[role];
+ return !!(owned(heroId)&&entry&&state().mobileEliteUnlocked[key]===true&&mobileEliteLevel(key)>=1&&roleType&&mobileEliteForceRole(heroId)===role&&mobileHeroTroopAllowed(heroId,roleType));
+}
 function mobileEliteCanAssign(heroId,id){
- const entry=MOBILE_ELITE_APPEARANCES.get(String(id)),role=entry&&MOBILE_ELITE.runtimeAdapter.roleByAppearanceId[String(id)],roleType=MOBILE_ELITE_ROLE_TYPES[role];
- if(battle||!owned(heroId)||!entry||!state().mobileEliteUnlocked[id]||mobileEliteLevel(id)<1||!roleType)return false;
- const heroRole=mobileEliteForceRole(heroId);if(heroRole!==role)return false;
- if(!mobileHeroTroopAllowed(heroId,roleType))return false;
- return !Object.entries(state().mobileEliteAssigned).some(([other,assigned])=>other!==heroId&&String(assigned)===String(id));
+ if(battle||!mobileEliteReservationValid(heroId,id))return false;
+ return !Object.entries(state().mobileEliteAssigned).some(([other,assigned])=>other!==heroId&&String(assigned)===String(id)&&mobileEliteReservationValid(other,assigned));
 }
 function mobileEliteAssign(heroId,id){
  if(!mobileEliteCanAssign(heroId,id))return false;
- state().mobileEliteAssigned[heroId]=String(id);save();render();return true;
+ const assigned=state().mobileEliteAssigned;
+ // Archive stale reservations only when committing a valid selection.
+ for(const [other,value] of Object.entries(assigned)){
+   if(other!==heroId&&String(value)===String(id)&&!mobileEliteReservationValid(other,value)){
+     archiveArmy(other,{elite:value});delete assigned[other];
+   }
+ }
+ assigned[heroId]=String(id);save();render();return true;
 }
 function mobileEliteUnassign(heroId){if(battle||!state().mobileEliteAssigned[heroId])return false;delete state().mobileEliteAssigned[heroId];save();render();return true;}
 function mobileEliteAssigned(heroId){
  const id=state().mobileEliteAssigned[heroId],entry=id&&MOBILE_ELITE_APPEARANCES.get(String(id));
- if(!entry||mobileEliteLevel(id)<1||mobileEliteForceRole(heroId)!==MOBILE_ELITE.runtimeAdapter.roleByAppearanceId[String(id)])return null;
+ if(!entry||!mobileEliteReservationValid(heroId,id))return null;
  return {id:String(id),name:entry.appearance.name,forceName:entry.force.name,role:MOBILE_ELITE.runtimeAdapter.roleByAppearanceId[String(id)],level:mobileEliteLevel(id)};
 }
 function mobileEliteSkillUpgrade(id,pos){

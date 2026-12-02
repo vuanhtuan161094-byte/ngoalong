@@ -293,8 +293,14 @@ def main():
           const eliteFlowState=q.getGame(),eliteFlowOwner=eliteFlowState.roster.find(h=>c.mobileHeroTroopAllowed(h,3));
           if(!eliteFlowOwner)eliteFlowOK=false;
           if(eliteFlowOwner){eliteFlowState.nlContentC.mobileTroopAssigned[eliteFlowOwner]='11';eliteFlowState.troopModes={...(eliteFlowState.troopModes||{}),[eliteFlowOwner]:'cavalry'};q.setGame(eliteFlowState);}
+          // Reopen a Save v5 with a stale reservation from a removed hero.
+          const staleOwner='qa-removed-elite-owner',staleEliteSave=q.getGame();
+          staleEliteSave.nlContentC.mobileEliteAssigned[staleOwner]=eliteFlowId;
+          q.setGame(staleEliteSave);
           const eliteAssigned=!!eliteFlowOwner&&c.mobileEliteAssign(eliteFlowOwner,eliteFlowId);
-          const eliteAssignedSave=q.getGame();q.setGame(structuredClone(eliteAssignedSave));q.beginBattle(1,'campaign');
+          const eliteAssignedSave=q.getGame();
+          checks.d04EliteStaleReservation=!!eliteAssigned&&eliteAssignedSave.version===5&&eliteAssignedSave.nlContentC.mobileEliteAssigned[eliteFlowOwner]===eliteFlowId&&!eliteAssignedSave.nlContentC.mobileEliteAssigned[staleOwner]&&eliteAssignedSave.nlContentC.mobileTroopLegacy[staleOwner]?.elite===eliteFlowId;
+          q.setGame(structuredClone(eliteAssignedSave));q.beginBattle(1,'campaign');
           const eliteFlowBattle=q.debugBattle(),eliteFlowActor=eliteFlowBattle?.p.find(u=>u.id===eliteFlowOwner);
           checks.mobileElitePurchaseUpgradeSkillAndP2=eliteFlowOK&&eliteLevelResults.join(',')==='1,2,3,4,5'&&eliteSkillPaid&&c.mobileEliteSkillLevels(eliteFlowId)[1]===1&&eliteAssigned&&eliteFlowActor?.nlMobileElite?.id===eliteFlowId&&eliteFlowActor.nlMobileElite.plans.some(p=>p.pos===1&&p.damage===.3&&p.first===5);
           const eliteActionStart=eliteFlowBattle?.events?.length||0;if(eliteFlowActor){eliteFlowActor.morale=0;q.perform(eliteFlowActor);}
