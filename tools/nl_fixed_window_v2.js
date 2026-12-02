@@ -10,6 +10,8 @@
  const chooser=bar.querySelector('#nl-screen-select');
  const prev=bar.querySelector('#nl-screen-prev');const next=bar.querySelector('#nl-screen-next');
  const count=bar.querySelector('#nl-screen-count');const title=bar.querySelector('#nl-screen-title');
+ // Imperial UI: UI-only page families, no save state or transaction hooks.
+ const screenFamily={heroes:'E01',equipment:'E02',city:'E04',formation:'E05',barracks:'E05',tech:'E05',campaign:'E05',world:'E06',tower:'E06',arena:'E06',nation:'E06',quests:'E06',replays:'E06',journal:'E06',settings:'E06'};
  const hidden='nl-pane-hidden';const pageIndex=Object.create(null),pageKey=Object.create(null);
  let pages=[],activeTab='',busy=false,pending=false,ready=false,requestedCityDetail=false,visibleRoot=null;
  const nav=()=>document.querySelector('.nav.active[data-tab]');
@@ -46,6 +48,16 @@
      ?root.querySelector('.nl-a-hero-list')
      :root.querySelector('[data-nla-recruit-panel] .nl-a-hero-list');
    const recruitRows=recruitList&&children(recruitList);
+   if(recruitRows?.length){root.classList.add('nl-imperial-recruit');recruitList.classList.add('nl-imperial-recruit-gallery');}
+   if(root.matches('[data-nl-hero207]'))root.classList.add('nl-imperial-recruit');
+   // Desktop: keep the entire tactical board visible while paging the actual
+   // selectable native roster controls, never cloning or replacing handlers.
+   if(!narrow&&tab==='formation'&&root.matches('.nl-command-deployment')){
+     const roster=root.querySelector('.nl-deploy-roster');
+     const cards=roster?children(roster):[];
+     const size=window.innerHeight<700?4:6;
+     if(cards.length>size){makeChunks(root,roster,cards,size,'Bày binh · Võ tướng');return;}
+   }
    if(recruitRows&&recruitRows.length>4){
      makeChunks(root,recruitList,recruitRows,narrow?3:8,'Chiêu mộ');
      return;
@@ -181,7 +193,19 @@
        promote('[data-nlc-panel="campaign"]','Chinh phạt · Thiên Hạ');
      }
      if(tab==='equipment'){
+       for(const p of pages){
+         if(has(p,'[data-nl-consumables-bridge]'))p.label='Kho vật phẩm';
+         else if(has(p,'.nl-equipment-workspace'))p.label='Trang bị đang mặc';
+       }
        promote('[data-nl-item-bridge]','Trang bị · Kho chung');
+     }
+     if(tab==='heroes'){
+       for(const p of pages){
+         if(has(p,'[data-nla-recruit-panel]'))p.label='Tửu quán · '+p.label;
+         else if(has(p,'[data-nl-hero207]'))p.label='Tửu quán · Danh tướng';
+         else if(has(p,'.nlh-root'))p.label='Phát triển võ tướng';
+       }
+       promote('.nlh-root','Phát triển võ tướng');
      }
      if(tab==='barracks'){
        for(const p of pages){
@@ -240,9 +264,28 @@
    const idx=Math.max(0,Math.min(pages.length-1,index));const p=pages[idx];pageIndex[activeTab]=idx;pageKey[activeTab]=p.key||'';
    restore();
    const roots=children(view),head=roots.find(el=>el.classList.contains('head'));
+   const app=document.getElementById('app');
+   const recruit=activeTab==='heroes'&&!!(p.root?.matches('[data-nla-recruit-panel],[data-nl-hero207]')||p.root?.querySelector('[data-nla-recruit-panel],[data-nl-hero207]'));
+   if(app)app.dataset.nlImperialFamily=recruit?'E03':screenFamily[activeTab]||'E06';
+   // Place the selected owner's existing canonical portrait next to the
+   // inventory selector. Never invent a character or request external files.
+   if(activeTab==='equipment'&&p.root){
+     const owner=p.root.querySelector('.nli-owner-switch'),select=owner?.querySelector('[data-nli-hero]');
+     if(owner&&select&&typeof window.__NL_HERO_PORTRAIT__==='function'){
+       const src=window.__NL_HERO_PORTRAIT__(select.value);
+       let portrait=owner.querySelector('.nl-imperial-owner-art');
+       if(src&&typeof src==='string'&&src.startsWith('data:image/')){
+         if(!portrait){portrait=document.createElement('img');portrait.className='nl-imperial-owner-art';portrait.alt='';owner.prepend(portrait);}
+         if(portrait.getAttribute('src')!==src)portrait.src=src;
+       }else portrait?.remove();
+     }
+   }
    for(const root of roots)if(root!==head&&root!==p.root&&root!==p.preLabel)root.classList.add(hidden);
    for(const pick of p.choices){for(const item of pick.items)if(!pick.allowed.includes(item))item.classList.add(hidden)}
-   bar.classList.toggle('nl-single-page',pages.length===1);count.textContent=`${idx+1}/${pages.length}`;chooser.value=String(idx);chooser.title=p.label;prev.disabled=idx===0;next.disabled=idx===pages.length-1;
+   bar.classList.toggle('nl-single-page',pages.length===1);
+   bar.dataset.imperialSection=p.label;
+   bar.querySelector('#nl-screen-caption').textContent=p.label;
+   count.textContent=`${idx+1}/${pages.length}`;chooser.value=String(idx);chooser.title=p.label;prev.disabled=idx===0;next.disabled=idx===pages.length-1;
    // Fit a complete semantic component, never break a battle grid or hide all its cells.
    const budget=Math.max(100,view.clientHeight-(head?head.getBoundingClientRect().height+12:0));
    for(const root of [p.root]){
