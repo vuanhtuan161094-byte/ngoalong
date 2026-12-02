@@ -620,3 +620,58 @@
 #app #view .elite-art-gallery .elite-force-card small{font-size:9px;color:#bcb29e}
 @media(max-height:780px){#app #view .elite-art-workspace{padding:6px 8px;gap:5px}#app #view .elite-art-detail{gap:4px}#app #view .elite-unit-scene{min-height:80px;padding:5px 8px;grid-template-columns:82px minmax(0,1fr) auto}#app #view .elite-unit-mark img{height:70px}#app #view .elite-art-detail .elite-tab-body{gap:3px;padding:0 3px}#app #view .elite-art-detail .elite-stat-grid>div{padding:2px 4px}#app #view .elite-art-detail .elite-stat-grid b{font-size:13px}#app #view .elite-art-gallery .elite-force-card{min-height:65px}#app #view .elite-hero-caption{padding:12px}}
 @media(max-width:800px){#app #view .elite-art-main{grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:5px}#app #view .elite-unit-scene{grid-template-columns:42px minmax(0,1fr);min-height:65px}#app #view .elite-unit-mark img{height:45px}#app #view .elite-appearance-select{grid-column:1/-1;max-width:none}#app #view .elite-art-gallery .elite-force-card{min-height:45px}#app #view .elite-art-gallery .elite-force-card img{height:24px;width:24px}#app #view .elite-art-gallery .elite-force-card small{display:none}#app #view .elite-art-gallery .elite-gallery-head>small{display:none}}
+
+/* E03 Tửu Quán: independent cinematic recruitment workspace, desktop-first.
+   Native candidate registry and payment adapters remain authoritative. */
+#app #view .nlh-root[data-premium-system="recruit"]{grid-template-columns:minmax(0,1fr) clamp(112px,13vw,166px)!important;gap:10px}
+#app #view .nlh-root[data-premium-system="recruit"]>.nlh-roster{display:none!important}
+#app #view .nlh-root[data-premium-system="recruit"] .nlh-main{grid-template-columns:minmax(0,1fr)!important;min-width:0}
+#app #view .nlh-root[data-premium-system="recruit"] .nlh-detail{padding:0!important;border:0!important;background:transparent!important}
+#app #view .nlh-root[data-premium-system="recruit"] .nlh-main-body{padding:0!important}
+#app #view .nl-tavern{--t-gold:#d7b77a;--t-ink:#f3e6c9;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;height:100%;min-height:0;box-sizing:border-box;padding:10px 14px;color:var(--t-ink);background:linear-gradient(100deg,#1a1511f2,#261b14cd),var(--nl-tavern-scene,none) center/cover;border:1px solid #967448;box-shadow:inset 0 0 0 3px #2e2118,inset 0 0 0 4px #8e714846}
+#app #view .nl-tavern-head{display:flex;align-items:center;gap:18px;padding:2px 0 6px;border-bottom:1px solid #a1834a70}
+#app #view .nl-tavern-head>div:first-child{margin-right:auto}
+#app #view .nl-tavern-head small,#app #view .nl-tavern-contract header small{color:var(--t-gold);font-size:10px;letter-spacing:1.2px}
+#app #view .nl-tavern-head h2{font:700 clamp(26px,3vw,40px)/1 Georgia,serif;color:#f6deb0;margin:3px 0}
+#app #view .nl-tavern-wallet{min-width:104px;display:grid;gap:2px;text-align:right}
+#app #view .nl-tavern-wallet b{color:#f2d59a;font-size:16px;font-variant-numeric:tabular-nums}
+#app #view .nl-tavern-filters{display:flex;align-items:center;gap:7px;min-width:0}
+#app #view .nl-tavern-filters input{flex:1;min-width:0}
+#app #view .nl-tavern-filters select,#app #view .nl-tavern-filters input{height:32px;background:#191612;color:#eee0c5;border:1px solid #8b7048;border-radius:2px;padding:4px 8px;font-size:12px}
+#app #view .nl-tavern-filters>span{font-size:11px;color:#bda88a;white-space:nowrap}
+#app #view .nl-tavern-stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:10px;min-height:0}
+#app #view .nl-tavern-feature{position:relative;isolation:isolate;min-height:0;overflow:hidden;border:1px solid #b3945d;background:radial-gradient(ellipse at 55% 35%,#73553a,#291e17 75%)}
+#app #view .nl-tavern-feature-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 22%;z-index:-2}
+#app #view .nl-tavern-feature.has-character .nl-tavern-feature-art{object-fit:contain;object-position:center bottom}
+#app #view .nl-tavern-feature-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#100d0bed,transparent 65%),linear-gradient(180deg,#100d0b9e,transparent 30%)}
+#app #view .nl-tavern-feature header{display:flex;justify-content:space-between;gap:6px;padding:10px;color:#f5dfb7;font-size:11px}
+#app #view .nl-tavern-state{padding:3px 6px;background:#1b1713bf;border:1px solid #8d734c}
+#app #view .nl-tavern-state.ready{color:#f7d993;border-color:#d1ad61}
+#app #view .nl-tavern-identity{position:absolute;bottom:0;left:0;right:0;padding:10px 16px}
+#app #view .nl-tavern-identity small{color:#dbba7e;font-size:12px}
+#app #view .nl-tavern-identity h2{font:700 clamp(25px,3.5vw,47px)/1.05 Georgia,serif;margin:4px 0;color:#fff0ce;text-shadow:0 2px 6px #000}
+#app #view .nl-tavern-identity p{margin:3px 0;color:#e9d6b1;font-size:12px}
+#app #view .nl-tavern-contract{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0;padding:10px 14px;background:linear-gradient(145deg,#33271d,#191613);border:1px solid #997b4d}
+#app #view .nl-tavern-contract h3{font:700 clamp(17px,1.8vw,23px) Georgia,serif;margin:4px 0;color:#f6dbab}
+#app #view .nl-tavern-contract dl{margin:0;display:grid;gap:0}
+#app #view .nl-tavern-contract dl div{display:grid;grid-template-columns:75px 1fr;gap:7px;padding:7px 0;border-bottom:1px solid #aa8a5635;font-size:12px}
+#app #view .nl-tavern-contract dt{color:#c6b28f}
+#app #view .nl-tavern-contract dd{margin:0;color:#f4e3bf;overflow-wrap:anywhere}
+#app #view .nl-tavern-recruit{min-height:39px!important;width:100%;font-size:14px!important;background:linear-gradient(#eed19a,#b58742)!important;color:#261b12!important;border:1px solid #ffe2a8!important}
+#app #view .nl-tavern-recruit:disabled{opacity:.55;filter:grayscale(.5)}
+#app #view .nl-tavern-note{font-size:10px;color:#b5a589}
+#app #view .nl-tavern-gallery{min-width:0}
+#app #view .nl-tavern-gallery-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font-size:12px;color:#f2d6a4}
+#app #view .nl-tavern-gallery-head>div{display:flex;align-items:center;gap:8px}
+#app #view .nl-tavern-candidates{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#app #view .nl-tavern-candidate{position:relative;isolation:isolate;min-width:0;height:clamp(76px,14vh,115px);padding:0!important;overflow:hidden;cursor:pointer;background:linear-gradient(145deg,#5b412b,#211b17);border:1px solid #8a714b!important;border-radius:2px!important}
+#app #view .nl-tavern-candidate.selected{border-color:#ffdc8b!important;box-shadow:0 0 0 1px #ffdc8b,0 0 10px #e4b85c55}
+#app #view .nl-tavern-candidate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;z-index:-1}
+#app #view .nl-tavern-candidate-label{position:absolute;bottom:0;left:0;right:0;display:grid;gap:2px;text-align:center;padding:15px 3px 5px;background:linear-gradient(transparent,#100e0bf0 60%);color:#fff0ce}
+#app #view .nl-tavern-candidate-label b{font:700 13px Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app #view .nl-tavern-candidate-label small{font-size:10px;color:#d5bd96}
+#app #view .nl-tavern-card-fallback,#app #view .nl-tavern-missing-art{display:grid;place-content:center;text-align:center;height:100%;color:#b79763;font:700 30px Georgia,serif}
+#app #view .nl-tavern-missing-art span{font-size:74px}
+#app #view .nl-tavern-missing-art small{font:11px system-ui;color:#d8c2a1}
+#app #view .nl-tavern-empty{grid-column:1/-1;align-self:center;text-align:center;color:#e8d0a3}
+@media(max-width:850px){#app #view .nlh-root[data-premium-system="recruit"]{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}#app #view .nlh-root[data-premium-system="recruit"] .nlh-toolbar{grid-column:1;grid-row:1}#app #view .nlh-root[data-premium-system="recruit"] .nlh-main{grid-column:1;grid-row:2}#app #view .nl-tavern{height:auto;min-height:480px;padding:8px;gap:6px}#app #view .nl-tavern-stage{min-height:210px}#app #view .nl-tavern-contract{padding:7px;gap:4px}#app #view .nl-tavern-contract dl div{grid-template-columns:1fr;gap:2px;padding:3px 0;font-size:11px}#app #view .nl-tavern-filters>span{display:none}#app #view .nl-tavern-candidates{grid-template-columns:repeat(3,minmax(0,1fr))}#app #view .nl-tavern-wallet{min-width:0}#app #view .nl-tavern-head{gap:8px}#app #view .nl-tavern-wallet b{font-size:13px}}
