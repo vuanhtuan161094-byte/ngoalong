@@ -905,7 +905,7 @@ function mobileElitePlan(id,pos,text){
   classification:'SOURCE_TEXT_WITH_SIMULATED_P2_TIMING'};
  const q=ps[0]??.15,second=ps[1]??q,m=ms[0]||0;
  if(pos===0){
-  p.phase='normal';p.noMorale=/khong tang si khi dich/.test(f);p.selfMorale=/ban than.*(?:hoi|tang).*si khi/.test(f)?m:0;
+  p.phase='normal';p.noMorale=/khong (?:lam )?tang si khi (?:cho )?(?:doi phuong|dich|muc tieu)|dich khong tang si khi/.test(f);p.selfMorale=/ban than.*(?:hoi|tang).*si khi/.test(f)?m:0;
   if(root==='9'){p.crit=.20;p.selfMorale=m;}
   if(root==='12'){p.healChance=q;p.healLow=.12;p.shield=true;p.shieldLow=ps.length>1?second:0;}
   if(root==='23'){p.moraleGuard=3;p.selfMorale=m;}
@@ -1040,7 +1040,12 @@ function wikiEliteApply(actor,event,options={}){
  const plans=actor.nlMobileElite.plans,turn=options.battleStart?1:options.ownerTurnStart?(actor.nlWikiEliteTurns||0)+1:actor.nlWikiEliteTurns=(actor.nlWikiEliteTurns||0)+1,allies=wikiLiving(actor),enemies=wikiLiving(actor,false);
  const firstHit=(event.hits||[]).find(h=>h.team!==actor.team&&!h.heal&&!h.mobileSourceReflected&&!h.mobileSourceElitePreAction&&!h.mobileSourceRedirect),primary=firstHit?(actor.team==='p'?battle.e:battle.p).find(u=>u.slot===firstHit.slot):enemies[0],low=wikiLowest(allies),normal=event.mode==='normal';
  const chance=n=>n>=1||n>0&&p2Random()<n,labels=[];
- const addHit=(u,kind,mult)=>{if(u&&u.hp>0&&actor.hp>0){const h=mobileSingleHit(actor,u,kind,mult);if(h)(event.hits||(event.hits=[])).push(h);}};
+ const addHit=(u,kind,mult,noMorale=false)=>{
+   if(!u||u.hp<=0||actor.hp<=0)return;
+   const before=u.morale,h=mobileSingleHit(actor,u,kind,mult);
+   if(noMorale&&Number.isFinite(before)&&u.hp>0&&u.morale>before)u.morale=before;
+   if(h)(event.hits||(event.hits=[])).push({...h,mobileSourceEliteFollowup:true});
+ };
  const timed=(u,k,p,v,harmful=false)=>wikiTimed(u,k,p.turns||2,v,harmful?'harmful':'beneficial',p.undispellable);
  const stats=(fields,n,def=false)=>Object.fromEntries((fields|| (def?['def','tdef','mdef']:['atk','catk','matk'])).map(k=>['wiki-'+k,n]));
  const shield=(u,n)=>{if(u?.hp>0&&chance(n))wikiEliteShield(u);};
@@ -1053,11 +1058,11 @@ function wikiEliteApply(actor,event,options={}){
  for(const p of plans){
    if(options.battleStart?(!p.battleStart||p.phase!=='turn'):options.ownerTurnStart?(!p.ownerTurnStart||p.phase!=='turn'):(p.battleStart||p.ownerTurnStart))continue;
    if(p.phase==='normal'&&!normal||p.phase==='turn'&&(p.first&&turn>p.first||p.from&&turn<p.from||p.only&&turn!==p.only))continue;
-   const key='elite-'+actor.id+'-'+p.pos,targets=primary?(p.pattern==='all'?enemies:p.pattern==='row'?enemies.filter(u=>Math.floor(u.slot/3)===Math.floor(primary.slot/3)):p.pattern==='column'?enemies.filter(u=>u.slot%3===primary.slot%3):[primary]):[];
+   const key='elite-'+actor.id+'-'+p.pos,targets=primary?(p.pattern==='all'?enemies:p.pattern==='row'?enemies.filter(u=>Math.floor(u.slot/3)===Math.floor(primary.slot/3)):p.pattern==='column'?enemies.filter(u=>u.slot%3===primary.slot%3):primary.hp>0?[primary]:[]):[];
    if(normal&&p.phase==='normal'){
-    for(const u of targets)if(u!==primary)addHit(u,p.kind||'physical',p.mult||1);
-    for(let j=1;j<(p.repeat||1);j++)for(const u of targets)addHit(u,p.kind||'physical',p.mult||1);
-    for(let j=0;j<(p.randomHits||0);j++){const pool=wikiLiving(actor,false);if(pool.length)addHit(pool[Math.floor(p2Random()*pool.length)],'physical',1.2);}
+    for(const u of targets)if(u!==primary)addHit(u,p.kind||'physical',p.mult||1,p.noMorale);
+    for(let j=1;j<(p.repeat||1);j++)for(const u of targets)addHit(u,p.kind||'physical',p.mult||1,p.noMorale);
+    for(let j=0;j<(p.randomHits||0);j++){const pool=wikiLiving(actor,false);if(pool.length)addHit(pool[Math.floor(p2Random()*pool.length)],'physical',1.2,p.noMorale);}
    }
    if(p.selfMorale)p2Morale(actor,p.selfMorale);
    if(p.teamMorale)for(const u of allies)p2Morale(u,p.teamMorale);
@@ -4328,14 +4333,16 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false){
 }
 // Preserve explicit hit identity even if the target died during this action.
 function mobilePassiveTargets(enemies,event,enemyTeam='e'){
- const living=enemies.filter(u=>u.hp>0),hit=(event?.hits||[]).find(h=>h.team===enemyTeam&&Number.isInteger(h.slot)&&!h.heal);
+ const living=enemies.filter(u=>u.hp>0),hit=(event?.hits||[]).find(h=>h.team===enemyTeam&&Number.isInteger(h.slot)&&!h.heal&&!h.mobileSourceReflected&&!h.mobileSourceRedirect&&!h.mobileSourceElitePreAction&&!h.mobileSourceEliteFollowup&&!h.mobilePeriodic);
  const slot=hit?hit.slot:living[0]?.slot;
  return {target:living.find(u=>u.slot===slot)||null,lineTargets:Number.isInteger(slot)?living.filter(u=>u.slot%3===slot%3):[]};
 }
 function mobileApplyTurnPassives(actor,event){
- if(!battle||battle.replay||battle.mode==='cltq'||actor?.team!=='p'||!event||event.actor!==actor.name||event.mode==='stunned'||actor.hp<=0)return [];
+ if(!battle||battle.replay||battle.mode==='cltq'||actor?.team!=='p'||!event||event.actor!==actor.name||actor.hp<=0)return [];
  const passives=actor.nlMobileHeroBuild?.passives||[];if(!passives.length)return [];
- actor.nlMobilePassiveTurns=(actor.nlMobilePassiveTurns||0)+1;
+ // Match the owner-turn clock used by elite skills: a skipped action consumes a turn.
+ actor.nlMobilePassiveTurns=nat(actor.nlMobilePassiveTurns)+1;
+ if(event.mode==='stunned')return [];
  const {target,lineTargets}=mobilePassiveTargets(battle.e,event),labels=[];
  for(const passive of passives){
   const p=mobilePassivePlan(passive);if(!p){if(wikiHeroPassive(actor,event,passive))labels.push(passive.name);continue;}if(p.limit&&actor.nlMobilePassiveTurns>p.limit)continue;

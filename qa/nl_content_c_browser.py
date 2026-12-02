@@ -206,6 +206,23 @@ def main():
           const procApplied=procActor&&procTarget&&c.wikiEliteApply(procActor,procEvent);
           const procStatuses=procTarget?.effects?.filter(e=>['mobile-source-no-buffs','mobile-source-no-heal'].includes(e.kind)&&e.turns===2)||[];
           checks.mobileEliteDualProcInP2=!!procApplied&&procPlan?.extraDebuff===1&&procStatuses.some(e=>e.mobileSource?.sourceEffectId==='77'&&e.mobileSource.dispelPolicy==='unremovable')&&procStatuses.some(e=>e.mobileSource?.sourceEffectId==='17'&&e.mobileSource.dispelPolicy==='unremovable');
+          // A skipped owner turn expires a first-turn passive without granting its effect.
+          let d03PassiveSkippedTurn=false,d03EliteFollowupNoMorale=false;
+          if(procActor&&procTarget){
+            procActor.nlMobileHeroBuild={passives:[{name:'QA first-turn passive',desc:'1 lượt đầu trận, mỗi lượt bản thân tăng 20 sĩ khí.'}]};
+            procActor.nlMobilePassiveTurns=0;procActor.morale=0;
+            const skipped=c.mobileApplyTurnPassives(procActor,{actor:procActor.name,mode:'stunned',description:'QA',hits:[]});
+            const afterSkipped=procActor.morale;
+            const after=c.mobileApplyTurnPassives(procActor,{actor:procActor.name,mode:'normal',description:'QA',hits:[]});
+            d03PassiveSkippedTurn=skipped.length===0&&after.length===0&&afterSkipped===0&&procActor.morale===0&&procActor.nlMobilePassiveTurns===2;
+            procActor.nlMobileElite={plans:[{pos:0,phase:'normal',pattern:'single',repeat:2,mult:.1,noMorale:true}]};
+            procTarget.hp=procTarget.maxHp=1000000;procTarget.morale=17;
+            const followup={actor:procActor.name,mode:'normal',description:'QA',hits:[{team:'e',slot:procTarget.slot}]};
+            c.wikiEliteApply(procActor,followup);
+            d03EliteFollowupNoMorale=followup.hits.some(h=>h.mobileSourceEliteFollowup===true)&&procTarget.hp>0&&procTarget.morale===17;
+          }
+          checks.d03PassiveSkippedTurn=d03PassiveSkippedTurn;
+          checks.d03EliteFollowupNoMorale=d03EliteFollowupNoMorale;
           q.closeBattle('city');q.setGame(eliteBefore);
           const soulFixture=structuredClone(eliteBefore),soulOwner=soulFixture.roster.find(h=>c.mobileEliteForceRole(h)==='infantry');
           soulFixture.slots=[soulOwner,...soulFixture.slots.slice(1)];
@@ -387,7 +404,8 @@ def main():
           const deadTarget=c.mobilePassiveTargets(passiveEnemies,{hits:[{team:'e',slot:0}]});
           const noHitTarget=c.mobilePassiveTargets(passiveEnemies,{hits:[]});
           const liveTarget=c.mobilePassiveTargets(passiveEnemies,{hits:[{team:'e',slot:3}]});
-          checks.d03PassiveTargetIdentity=deadTarget.target===null&&deadTarget.lineTargets.length===1&&deadTarget.lineTargets[0].slot===3&&noHitTarget.target?.slot===1&&liveTarget.target?.slot===3;
+          const actualTarget=c.mobilePassiveTargets(passiveEnemies,{hits:[{team:'e',slot:1,mobileSourceElitePreAction:true},{team:'e',slot:3}]});
+          checks.d03PassiveTargetIdentity=deadTarget.target===null&&deadTarget.lineTargets.length===1&&deadTarget.lineTargets[0].slot===3&&noHitTarget.target?.slot===1&&liveTarget.target?.slot===3&&actualTarget.target?.slot===3;
           const fakeAttacker={hp:100},fakeTarget={hp:40,team:'e',slot:0};
           const repeat=c.mobileRepeatHit((a,t)=>{const hit=Math.min(30,t.hp);t.hp-=hit;return {amount:hit,team:t.team,slot:t.slot};},fakeAttacker,fakeTarget,'physical',1,{},5);
           checks.mobileMultiHitStop=repeat.amount===40&&repeat.mobileSourceHitCount===2&&fakeTarget.hp===0;
