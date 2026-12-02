@@ -18,3 +18,6 @@ Tửu Quán pilot first; Trang bị/Kho đồ; Thống Soái; Doanh trại; Chin
 
 ## E06 — Acceptance
 Compare actual 1280×720 capture to approved mockup, check art identity and crop, typography, hierarchy, alignment, no clipped controls or document overflow, all information reachable, selected/locked states, actual native transactions and Save reload. Technical and visual gates separate. No mobile-specific UI work or required mobile visual capture; retain historical compatibility checks as opt-in where applicable. No broad CI on design-only changes. No release claim without exact-SHA evidence and owner acceptance.
+
+## Owner approval 2026-12-02
+Royal Crimson final specification approved; tokens in tools/ui-studio/tokens.json supersede draft Imperial Gold. Pilot source integration partial. Native guide routes are additional and explicitly labeled; existing onboarding stays intact. No new raster host or tavern art embedded yet. No visual acceptance from this source commit.
