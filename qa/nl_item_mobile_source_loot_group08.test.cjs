@@ -112,3 +112,30 @@ test('reward tables with missing source identities remain unmapped', () => {
   assert.equal(adapt(item('1018'), source, 3), null);
   assert.equal(adapt(item('637'), source, 3), null);
 });
+
+
+test('D01 bulk adapters: previously generic festival, pirate, achievement and city rewards settle once', () => {
+  const ids=['402','400','397','403','404','360','398','427','429','357','356','359','358','399','313','431','317','315','430','432','426','405','428','407','563','355','354','1086','406','316','314','698','813','1219','1218','738','890','1078','1114','1188','1223','1100','1052','1091','771','1200','1135'];
+  const inventory=require('../data/ngoalong/modules/inventory/engine.js');
+  const invRules=require('../data/ngoalong/modules/inventory/rules.json');
+  const gear=new Function('source',integration.slice(integration.indexOf('function nlMobileFallbackEquipment('),integration.indexOf('const NL_MOBILE_FALLBACK_GEAR='))+'return nlMobileFallbackEquipment(source);')({...source,runtimeEquipment:[]});
+  for(const id of ids){
+    const result=adapt(item(id),source,3);
+    assert.ok(result?.route&&result.outputs.length,id);
+    const boxId='mobile-vng-item-'+id;
+    const box={id:boxId,sourceId:id,name:item(id).name,category:'consumable',integration:'PLAYABLE',sourceEdition:'CURRENT_VNG_MOBILE_WIKI',provenance:{classification:'SOURCE_EXACT'},acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',shopCost:{silver:100}},effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:result.outputs,randomOne:!!result.random,skipOwnedAvatars:!!result.uniqueAvatarOutputs,classification:'SIMULATED_TYPED_WIKI_ADAPTER'}};
+    const targets=[...new Set(result.outputs.filter(x=>x.wallet==='stack').map(x=>x.itemId))].map(id=>({id,name:id,category:'material',integration:'PLAYABLE',sourceEdition:'CURRENT_VNG_MOBILE_WIKI',provenance:{classification:'SOURCE_EXACT'},acquisitionRule:{kind:'MOBILE_DROP'},effectRule:null}));
+    const pack={equipment:gear,items:[box,...targets]};
+    const api=consumables.createModule(pack,groupRules,inventory.createModule(pack,invRules));
+    const state={version:5,hero:{liu:{level:60}},roster:['liu'],items:[],gear:{liu:{}},silver:100000,iron:10000,grain:10000,reserve:0,prestige:0,nlContentC:{mobileCommanderLevel:440,mobileHeroMaterials:{}},nlItemsV1:{stacks:{[boxId]:id==='1091'?2:1},receipts:{},serial:0}};
+    const receipt='qa:d01:'+id,opened=api.use(state,boxId,receipt,'liu');
+    assert.equal(opened.ok,true,id+': '+opened.code);
+    assert.equal(opened.state.version,5,id);
+    assert.equal(api.use(opened.state,boxId,receipt,'liu').duplicate,true,id);
+    if(result.route==='festival-provisions'){assert.equal(opened.state.grain,10450,id);assert.equal(opened.state.reserve,75,id);}
+    if(result.route==='pirate-seafood-loot')assert.equal(targets.reduce((sum,x)=>sum+(opened.state.nlItemsV1.stacks[x.id]||0),0),3,id);
+    if(result.route==='achievement-named-rewards')assert.ok(targets.every(x=>opened.state.nlItemsV1.stacks[x.id]===1),id);
+    if(result.route==='city-skin-collection')assert.equal(opened.state.nlContentC.mobileAvatarUnlocks['mobile-cosmetic-city-'+id],true,id);
+    if(id==='1091'){const two=api.use(opened.state,boxId,receipt+':repeat','liu');assert.equal(two.ok,true,two.code);assert.equal(two.state.nlItemsV1.stacks['mobile-vng-resource-res_16'],200);}
+  }
+});

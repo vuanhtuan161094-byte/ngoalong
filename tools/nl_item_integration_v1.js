@@ -552,6 +552,33 @@ function nlTypedWikiFallback(row,source,tier){
  for(const [re,wallet,qty] of rules)if(re.test(both))return {route:'themed-'+wallet,outputs:[output(wallet,qty,wallet==='commander-xp'?{maxQty:qty}:{})]};
  if(/thiện\s+cảm/iu.test(String(row.name||'')+' '+String(row.desc||'')))
   return {route:'themed-beauty-pendant',outputs:[output('beauty-pendant',1)]};
+
+ // D01: only previously unclassified source rows. Use the same receipt-backed
+ // bundle engine; all unreported quantities/odds below are project simulations.
+ const foodIds=new Set(['402','400','397','403','404','360','398','427','429','357','356','359','358','399','431','430','432','426','428','405','407','406']);
+ if(foodIds.has(id)&&group==='Rương')
+  return {route:'festival-provisions',outputs:[output('grain',150*tier),output('reserve',25*tier)],classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ const seafoodIds=new Set(['313','317','315','316','314']);
+ if(seafoodIds.has(id)&&group==='Rương'){
+  const pool=['mat_44','mat_45','mat_46','mat_47','mat_48','mat_49'].map(k=>all.find(r=>String(r.id)===k));
+  if(pool.every(Boolean))return {route:'pirate-seafood-loot',outputs:pool.map(r=>({name:r.name,qty:tier,wallet:'stack',itemId:'mobile-vng-item-'+r.id})),random:true,classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ }
+ if(['354','355'].includes(id)&&group==='Rương'){
+  const quality=id==='354'?6:7;
+  return {route:'pirate-equipment-loot',outputs:[{name:'Trang bị '+(quality===6?'tím':'cam'),qty:1,wallet:'equipment-lottery',quality,chance:.35,consolationSilver:200*tier}],shopCostSilver:quality*1000,classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ }
+ if(id==='563'&&group==='Rương')
+  return {route:'battle-spoils',outputs:[output('merit',20*tier),output('reserve',30*tier),output('book-exp',50*tier)],random:true,classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ if(id==='698'&&group==='Túi Phúc')
+  return {route:'rare-resource-gift',outputs:[output('destiny-jade',1),output('tiger-token',1),output('seal-credit',250*tier)],random:true,classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ if(id==='1086'&&all.some(r=>String(r.id)==='1082')&&all.some(r=>String(r.id)==='562'))
+  return {route:'achievement-named-rewards',outputs:[{name:'Khung Tiềm Long Chiến',qty:1,wallet:'stack',itemId:'mobile-vng-item-1082'},{name:'Hạ Chức Lệnh-Cao',qty:1,wallet:'stack',itemId:'mobile-vng-item-562'}],classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ // Cosmetic collection is persisted now; artwork and equipment/rendering remain ART HOLD.
+ const citySkins={'813':'Thành Kỷ Niệm SN 10 Tuổi','1219':'An Định Nhất Phương','1218':'Trấn Thủ Một Vùng','738':'Thành Cửu Ngũ Chí Tôn','890':'Bốn Phương Đến Mừng','1078':'Lâu Đài Kỷ Niệm Sinh Nhật','1114':'Lâu Đài Kỷ Niệm SN 13 Tuổi','1188':'Thành Kỷ Niệm SN 14 Tuổi','1223':'Thành Kỷ Niệm Sinh Nhật','1100':'Long Phượng Trình Tường','1052':'Năm Mão Cát Tường','1091':'Niết Bàn Trùng Sinh','771':'Thành Kim Ngưu Tứ Quý','1200':'Mã Đáo Công Thành','1135':'Linh Xà Hiến Thụy'};
+ if(group==='Rương'&&Object.hasOwn(citySkins,id)){
+  const label=citySkins[id],repeated=id==='1091';
+  return {route:'city-skin-collection',outputs:[{name:label,qty:1,wallet:'avatar',avatarId:'mobile-cosmetic-city-'+id,mapping:'SIMULATED_CITY_SKIN_COLLECTION'},...(repeated?[{name:'Tranh Long Ngọc',qty:100,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'}]:[])],uniqueAvatarOutputs:repeated,classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ }
  return null;
 }
 // === END WIKI-TYPED-ITEMS ===
