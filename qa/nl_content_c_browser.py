@@ -56,6 +56,15 @@ def main():
             voucherSave.silver===12345&&voucherReload.version===5&&voucherReload.roster.includes(lu)&&voucherReload.roster.includes(zhao)&&
             !voucherRepeat?.ok&&Object.keys(voucherReload.nlItemsV1.receipts).length===3;
           const d03VoucherDiagnostics={first:boxFirst?.code||boxFirst?.ok,second:boxSecond?.code||boxSecond?.ok,choice:boxChoice?.code||boxChoice?.ok,claims:voucherClaims,lu,zhao,roster:voucherSave.roster.length,silver:voucherSave.silver,receipts:Object.keys(voucherReload.nlItemsV1.receipts).length,unit:liveVoucherUnit?.nlMobileHero,choiceUnit:liveChoiceUnit?.nlMobileHero};
+          const floorFixture=structuredClone(voucherReload),floorClaim=Object.entries(floorFixture.nlContentC.mobileHeroVoucherClaims||{}).find(([key,row])=>row.heroId===lu&&row.rank>=7);
+          let d03OwnedVoucherFloor=false;
+          if(floorClaim&&lu){
+            const [key,claim]=floorClaim;
+            delete floorFixture.nlContentC.mobileHeroVoucherClaims[key];
+            delete floorFixture.nlContentC.mobileHeroGrantFloors[lu];
+            window.__NL_MOBILE_RECRUIT__.settleVouchers(floorFixture);
+            d03OwnedVoucherFloor=floorFixture.nlContentC.mobileHeroVoucherClaims[key]?.rank===claim.rank&&floorFixture.nlContentC.mobileHeroGrantFloors[lu]>=claim.rank&&floorFixture.roster.filter(x=>x===lu).length===1;
+          }
           q.setGame(voucherBase);
           const heroBase=q.getGame(),extraIds=['3488','3531','3972','3973','3974','3975'].map(id=>'mobile-vng-hero-'+id),heroFixture=structuredClone(heroBase);
           heroFixture.cleared=Array.from({length:28},(_,i)=>i+1);heroFixture.silver=1000000;q.setGame(heroFixture);
@@ -109,7 +118,7 @@ def main():
             mobileItemRuntimeCount:itemCounts?.mobilePlayable===itemCounts?.sourceSpecificActive+itemCounts?.sourceGenericFallbacks&&itemCounts?.mobilePlayable===746&&itemCounts?.sourceSpecificActive===itemCounts?.sourceRouteMaterials+itemCounts?.sourceEliteMaterials+itemCounts?.sourceBundles+itemCounts?.sourceExchangeMaterials+itemCounts?.sourceGifts+itemCounts?.sourceResetItems+itemCounts?.sourceCraftNewMaterials+itemCounts?.sourceSeriesNewMaterials&&itemCounts?.sourceRouteMaterials===34&&itemCounts?.sourceEliteMaterials===6&&itemCounts?.sourceGenericFallbacks===585&&itemCounts?.mobileSourceReferenceOnly===0,
             mobileItemGenericFallback:itemFallbackProbe?.ok&&itemFallbackProbe?.duplicateOpen&&itemFallbackProbe?.processed,
             mobileItemSourceExactBundlesRuntime:exactSourceItemPass,
-            d03VoucherRuntime:!!d03VoucherRuntime,d03VoucherDiagnostics,
+            d03VoucherRuntime:!!d03VoucherRuntime,d03OwnedVoucherFloor,d03VoucherDiagnostics,
             mobileItemCatalogueUI:wikiResults===746&&wikiPageCards===25,
             towerPlanCoverage:planCoverage&&new Set(keys).size===480&&arcs.size===48&&styles.size===4&&planCounts&&planDiversity>=400,
             towerPlanDiversity:planDiversity>=400,
@@ -374,6 +383,11 @@ def main():
           checks.mobileSealPassive=passive?.limit===5&&passive.enemyMorale===52&&passive.dispel===2;
           const wa=c.mobilePassivePlan({name:'Gian Tuyệt Lv2',desc:'Mỗi lượt tăng cho các tướng khác phe ta 15 sĩ khí, bản thân tăng 5 sĩ khí, giải trừ 3 hiệu quả có lợi của địch trên đường thẳng.'});
           checks.mobileWeaponPassive=wa?.allyMorale===15&&wa.selfMorale===5&&wa.dispel===3&&wa.line;
+          const passiveEnemies=[{slot:0,hp:0},{slot:1,hp:100},{slot:3,hp:100}];
+          const deadTarget=c.mobilePassiveTargets(passiveEnemies,{hits:[{team:'e',slot:0}]});
+          const noHitTarget=c.mobilePassiveTargets(passiveEnemies,{hits:[]});
+          const liveTarget=c.mobilePassiveTargets(passiveEnemies,{hits:[{team:'e',slot:3}]});
+          checks.d03PassiveTargetIdentity=deadTarget.target===null&&deadTarget.lineTargets.length===1&&deadTarget.lineTargets[0].slot===3&&noHitTarget.target?.slot===1&&liveTarget.target?.slot===3;
           const fakeAttacker={hp:100},fakeTarget={hp:40,team:'e',slot:0};
           const repeat=c.mobileRepeatHit((a,t)=>{const hit=Math.min(30,t.hp);t.hp-=hit;return {amount:hit,team:t.team,slot:t.slot};},fakeAttacker,fakeTarget,'physical',1,{},5);
           checks.mobileMultiHitStop=repeat.amount===40&&repeat.mobileSourceHitCount===2&&fakeTarget.hp===0;
