@@ -221,6 +221,18 @@ def main():
             c.wikiEliteApply(procActor,followup);
             d03EliteFollowupNoMorale=followup.hits.some(h=>h.mobileSourceEliteFollowup===true)&&procTarget.hp>0&&procTarget.morale===17;
           }
+          let d03HeroPassivePhases=false;
+          if(procActor){
+            procActor.nlMobileHeroBuild={passives:[
+              {name:'QA opening',desc:'Khai chiến, bản thân tăng 20 sĩ khí.'},
+              {name:'QA before',desc:'Trước khi hành động, bản thân tăng 10 sĩ khí.'},
+              {name:'QA normal',desc:'Khi đánh thường, bản thân tăng 5 sĩ khí.'}]};
+            delete procActor.nlMobileHeroOpeningApplied;procActor.nlMobilePassiveTurns=0;procActor.morale=0;
+            const opening=c.mobileHeroPhasePassives(procActor,'opening'),duplicate=c.mobileHeroPhasePassives(procActor,'opening');
+            const before=c.mobileHeroPhasePassives(procActor,'before'),after=c.mobileApplyTurnPassives(procActor,{actor:procActor.name,mode:'normal',description:'QA',hits:[]});
+            d03HeroPassivePhases=opening.labels.length===1&&duplicate.labels.length===0&&before.labels.length===1&&after.length===1&&procActor.morale===35;
+          }
+          checks.d03HeroPassivePhases=d03HeroPassivePhases;
           checks.d03PassiveSkippedTurn=d03PassiveSkippedTurn;
           checks.d03EliteFollowupNoMorale=d03EliteFollowupNoMorale;
           q.closeBattle('city');q.setGame(eliteBefore);
@@ -404,6 +416,7 @@ def main():
             c.mobileSourceHitAttempts(perHitEvent,{team:'e',slot:2})===2&&c.mobileSourceHitAttempts(perHitEvent,{team:'e',slot:5})===3;
           const passive=c.mobilePassivePlan({name:'Lưu Thủy Vô Tình',desc:'5 lượt đầu trận, mỗi lượt khiến địch giảm 52 sĩ khí và giải trừ 2 trạng thái có lợi của mục tiêu.'});
           checks.mobileSealPassive=passive?.limit===5&&passive.enemyMorale===52&&passive.dispel===2;
+          checks.d03PassiveTriggerClassification=c.mobileHeroPassivePhase({desc:'Khai chiến, bản thân tăng 20 sĩ khí.'})==='opening'&&c.mobileHeroPassivePhase({desc:'Trước khi hành động, hồi 10% binh lực.'})==='before'&&c.mobileHeroPassivePhase({desc:'Khi thi triển kỹ năng, bản thân tăng 20 sĩ khí.'})==='skill'&&c.mobileHeroPassivePhase({desc:'Khi bị tấn công, bản thân tăng 20 sĩ khí.'})===null;
           const wa=c.mobilePassivePlan({name:'Gian Tuyệt Lv2',desc:'Mỗi lượt tăng cho các tướng khác phe ta 15 sĩ khí, bản thân tăng 5 sĩ khí, giải trừ 3 hiệu quả có lợi của địch trên đường thẳng.'});
           checks.mobileWeaponPassive=wa?.allyMorale===15&&wa.selfMorale===5&&wa.dispel===3&&wa.line;
           const passiveEnemies=[{slot:0,hp:0},{slot:1,hp:100},{slot:3,hp:100}];
