@@ -17,9 +17,10 @@
     "icon_world": "b8e2df399c26ebe5429ff6445c13a3be207f3d73",
     "icon_commander": "b2cd1c3f31b910fdec64c6eea91426bf26b65264",
     "icon_tavern": "4e027b833760e6123e3785d094e7557a020405e9",
-    "tavern_interior": "3047704b9f1bf1f59765501ce2c773d434ce1d8a",
-    "tavern_hostess": "3d745eb55fbf5243b54d53567a1b926996ce03f7"
+    "tavern_interior": "ea7495d8eaf56dd30dab3c9a2e5595dddc8a4dc7",
+    "tavern_hostess": "ef64c260db8bfc3cbbfe2066f265a49bfea0f67f"
   },
   "fonts": "Existing pinned OFL fonts",
-  "noFullMockup": true
+  "noFullMockup": true,
+  "notes": "Hostess manually alpha-masked to remove striped temporary background; interior seam softened. Extracted candidates still require runtime visual review."
 }
