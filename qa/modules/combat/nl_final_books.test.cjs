@@ -97,10 +97,21 @@ test('R5 periodic effects use owner action, no recursion, no newly applied tick'
  const turnMorale={kind:turnMoraleStatusValue,turns:2,mobileSourceValues:{moralePerTurn:7}};
  const regen={kind:'regen',turns:2,mobileSourceValues:{maxTroopHealRatio:.05}};
  a.effects=[dot,morale,turnMorale,regen];const event={actor:'A',mode:'stunned',hits:[],description:'test'};
- const ctx={actor:a,event,prior:[dot,morale,turnMorale],battle:{},MOBILE_SOURCE_DESERTION:'desert',MOBILE_SOURCE_MORALE_DOT:'morale',MOBILE_SOURCE_TURN_MORALE:turnMoraleStatusValue,MOBILE_SOURCE_REGEN:'regen',
+ const ctx={actor:a,event,prior:[dot,morale,turnMorale],battle:{},MOBILE_SOURCE_DESERTION:'desert',MOBILE_SOURCE_MORALE_DOT:'morale',MOBILE_SOURCE_TURN_MORALE:turnMoraleStatusValue,MOBILE_SOURCE_REGEN:'regen',MOBILE_SOURCE_BURN:'mobile-source-burn',MOBILE_SOURCE_HEAVENLY_FIRE:'mobile-source-heavenly-fire',MOBILE_SOURCE_POISON:'mobile-source-poison',clamp:(v,min,max)=>Math.min(max,Math.max(min,v)),wikiValue:(u,k)=>(u?.effects||[]).filter(e=>e.turns>0).reduce((n,e)=>n+(Number(e.mobileSourceValues?.[k])||0),0),
  p2Morale:(u,d)=>u.morale+=d,p2Snapshot:()=>({}),p2StatusFactor:()=>1,mobileBookRestore:(u,r)=>{const old=u.hp;u.hp=Math.min(u.maxHp,u.hp+Math.round(u.maxHp*r));return u.hp-old;}};
  vm.createContext(ctx);vm.runInContext(code+';mobileTickPeriodic(actor,event,prior);',ctx);
  assert.equal(a.hp,90);assert.equal(a.morale,42);assert.equal(event.hits.length,1);
  ctx.prior=[regen];vm.runInContext('mobileTickPeriodic(actor,event,prior)',ctx);assert.equal(a.hp,95);
  ctx.battle.replay=true;vm.runInContext('mobileTickPeriodic(actor,event,prior)',ctx);assert.equal(a.hp,95);
+ ctx.battle.replay=false;
+ const burn={kind:ctx.MOBILE_SOURCE_BURN,turns:2,mobileSourceValues:{currentTroopLossRatio:.1}};
+ const vulnerable={kind:'vulnerable',turns:2,mobileSourceValues:{d02BurnTickTaken:.5}};
+ a.hp=100;a.effects=[burn,vulnerable];ctx.prior=[burn];
+ vm.runInContext('mobileTickPeriodic(actor,event,prior)',ctx);assert.equal(a.hp,85);
+ const poison={kind:ctx.MOBILE_SOURCE_POISON,turns:2,mobileSourceValues:{currentTroopLossRatio:.1}};
+ const immune={kind:'resist',turns:2,mobileSourceValues:{d02PoisonTickResist:1}};
+ a.hp=100;a.effects=[poison,immune];ctx.prior=[poison];
+ vm.runInContext('mobileTickPeriodic(actor,event,prior)',ctx);assert.equal(a.hp,100);
+ a.hp=1;a.effects=[burn];ctx.prior=[burn];
+ vm.runInContext('mobileTickPeriodic(actor,event,prior)',ctx);assert.equal(a.hp,0);
 });

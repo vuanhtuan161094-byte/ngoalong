@@ -4230,7 +4230,8 @@ function mobileTickPeriodic(actor,event,prior){
    if(targets.length)labels.push('Lực Đoạn');
   }else if([MOBILE_SOURCE_DESERTION,'mobile-source-poison','mobile-source-burn','mobile-source-heavenly-fire'].includes(e.kind)&&v.currentTroopLossRatio>0){
    const modifier=e.kind===MOBILE_SOURCE_BURN||e.kind===MOBILE_SOURCE_HEAVENLY_FIRE?1+wikiValue(actor,'d02BurnTickTaken'):e.kind===MOBILE_SOURCE_POISON?1-wikiValue(actor,'d02PoisonTickResist'):e.kind===MOBILE_SOURCE_DESERTION?1-wikiValue(actor,'d02DesertionResist'):1;
-   const damage=Math.min(actor.hp,Math.max(0,Math.floor(actor.hp*v.currentTroopLossRatio*clamp(modifier,0,3))));
+   const tickFactor=clamp(modifier,0,3);
+   const damage=tickFactor>0?Math.min(actor.hp,Math.max(1,Math.floor(actor.hp*v.currentTroopLossRatio*tickFactor))):0;
    actor.hp-=damage;if(actor.hp<=0)actor.alive=false;
    (event.hits||(event.hits=[])).push({team:actor.team,slot:actor.slot,number:'-'+damage,amount:damage,kind:'physical',mobilePeriodic:true});
    labels.push((e.kind==='mobile-source-heavenly-fire'?'Thiên Hỏa':e.kind==='mobile-source-poison'?'Trúng Độc':e.kind==='mobile-source-burn'?'Thiêu Đốt':'Đào Binh')+' -'+damage);
