@@ -64,7 +64,8 @@
        const navs=[...panel.children].filter(x=>x.classList.contains('nlc-nav'));
        for(const nav of navs)nav.classList.add('nl-imperial-card-nav');
        panel.classList.add(military?'nl-imperial-barracks':'nl-imperial-campaign');
-       const bg=military?scene.battle:scene.world||scene.battle;if(bg)panel.style.setProperty('--nl-imperial-pane-scene','url("'+bg+'")');
+       const bg=military?scene.barracks||scene.battle:scene.campaign||scene.world;
+       if(bg)panel.style.setProperty('--rc-panel-scene','url("'+bg+'")');
      }
    }
    const gear=root.querySelector('.nli-panel');
@@ -85,6 +86,7 @@
  }
  function addPageForRoot(root,tab){
    imperialLayout(root,tab);
+   root.dataset.rcScreen=tab;
    const narrow=viewportNarrow();
    if(root.matches('[data-r03-lineage]')){pushPage(root,'Tiến hóa · tương thích R03');return;}
    if(root.classList.contains('nl-equipment-workspace')){

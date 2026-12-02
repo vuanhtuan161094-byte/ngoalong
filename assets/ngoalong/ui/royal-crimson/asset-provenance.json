@@ -35,5 +35,35 @@
     },
     "status": "CROPPED_ART_CANDIDATES_REVIEW_PENDING",
     "previousPortraitsPreserved": true
+  },
+  "runtimeScenes": {
+    "scene_campaign": {
+      "source": "OpenAI image_gen.imagegen, original environment art",
+      "sourceFile": "/workspace/generated_images/exec-74a7793f-0401-4c1c-9e7f-f317188447b1.png",
+      "sourceSize": [
+        1672,
+        941
+      ],
+      "runtimeFile": "scene_campaign.webp",
+      "runtimeSha256": "9d958565101f20e2d41c6ca3161056acb0e7d1a59c093c0bcd3e7e969555de13",
+      "runtimeBytes": 346336,
+      "sourceSha256": "5bdde0c17a84f909ad84d9c16393b9dee2cf22d5e0389c549a91c08d64c6ebb5",
+      "reviewStatus": "INTEGRATED_OFFLINE; rendered in the 1280x720 Chromium screen review",
+      "promptSummary": "Premium 16:9 Three Kingdoms campaign map at sunset with ancient Chinese fortified settlements, mountain passes, river roads and red standards; semi-realistic painterly Royal Crimson game art; no text or UI; clear space for gameplay overlays."
+    },
+    "scene_barracks": {
+      "source": "OpenAI image_gen.imagegen, original environment art",
+      "sourceFile": "/workspace/generated_images/exec-5382be97-0bcd-464e-98e0-3a909856cebb.png",
+      "sourceSize": [
+        1672,
+        941
+      ],
+      "runtimeFile": "scene_barracks.webp",
+      "runtimeSha256": "44dbe70b8482187c0d11d45ce40f9e8a44e4a1d8c7605dd07c45e74df436e625",
+      "runtimeBytes": 246194,
+      "sourceSha256": "13def0af943735f22280936ef5271635b3ad5da8e47959399e5462fb42a824f5",
+      "reviewStatus": "INTEGRATED_OFFLINE; rendered in the 1280x720 Chromium screen review",
+      "promptSummary": "Premium 16:9 ancient Chinese imperial military training ground and barracks at dusk, Han-era timber halls, weapon racks, red lacquer banners, fortified walls and distant mountains; semi-realistic painterly Royal Crimson game art; no text or UI; open courtyard and clear overlay region."
+    }
   }
 }

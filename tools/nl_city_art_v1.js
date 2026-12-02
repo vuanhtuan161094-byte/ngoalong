@@ -2,10 +2,13 @@
 (()=>{
 'use strict';
 const env=__NL_WLY2_ENV_DATA__;
+const rc=window.__RC_UI_ASSETS__||{};
 window.__NL_PREMIUM_ICONS__=Object.freeze(env.mobileIcons||{});
-window.__NL_PREMIUM_SCENES__=Object.freeze({city:env.castle||'',battle:env.battle||'',...(env.presentation||{})});
+const presentation={...(env.presentation||{}),campaign:rc.scene_campaign||env.presentation?.campaign||env.world||'',barracks:rc.scene_barracks||'',towerBackground:rc.scene_barracks||env.presentation?.towerBackground||'',arenaBackground:rc.scene_barracks||env.presentation?.arenaBackground||''};
+window.__NL_PREMIUM_SCENES__=Object.freeze({city:env.castle||'',battle:env.battle||rc.scene_barracks||'',world:env.world||'',...presentation});
 const sourceCity=Boolean(env.castle);
 const image=env.castle||__NL_CITY_ART_DATA_URL__;
+const rcBuildingIcons={palace:'icon_city',farm:'icon_grain',market:'icon_silver',mine:'icon_iron',barracks:'icon_barracks',academy:'icon_commander',tavern:'icon_tavern',lumberyard:'icon_wood',warehouse:'icon_wood',wall:'icon_city',walls:'icon_city'};
 if(typeof image!=='string'||!image.startsWith('data:image/webp;base64,'))
  throw Error('NL_CITY_ART_V1: embedded city scene is missing');
 const style=document.createElement('style');
@@ -63,7 +66,7 @@ if(sourceCity){
  `;
  for(const [id,[x,y]] of Object.entries(placements)){
   const selector='#app #view .city-visual .building[data-focus-building="'+id+'"]';
-  const art=env.buildings[id];
+  const art=env.buildings[id]||rc[rcBuildingIcons[id]];
   // Original background dimensions: 2000×1328. Keep anchors on the painted
   // map when the viewport is wider or taller than that aspect ratio.
   const axis=(pct,horizontal)=>{const d=pct-50,abs=Math.abs(d);return `calc(50% ${d<0?'-':'+'} min(${abs}${horizontal?'cqw':'cqh'},${abs*(horizontal?2000/1328:1328/2000)}${horizontal?'cqh':'cqw'}))`;};
@@ -126,11 +129,19 @@ if(sourceCity){
  }
  style.textContent+=extra;
 }
-if(env.presentation){
- const p=env.presentation;
+if(!sourceCity){
+ const placements={palace:'icon_city',farm:'icon_grain',market:'icon_silver',mine:'icon_iron',barracks:'icon_barracks',academy:'icon_commander',tavern:'icon_tavern',lumberyard:'icon_wood',warehouse:'icon_wood',wall:'icon_city',walls:'icon_city'};
+ for(const [id,key] of Object.entries(placements)){
+  const art=env.buildings?.[id]||rc[key];if(!art)continue;
+  style.textContent+=`#app #view .city-visual .building[data-focus-building="${id}"] .symbol{background-image:url("${art}")!important;background-size:contain!important;background-repeat:no-repeat!important;background-position:center bottom!important;color:transparent!important;font-size:0!important;line-height:0!important}`;
+ }
+ style.textContent+=`#app #view .city-visual .building .symbol{display:block!important;width:100%!important;height:clamp(25px,calc(min(100cqw,150.6cqh)*.10),80px)!important}`;
+}
+if(presentation){
+ const p=presentation;
  style.textContent+=`
- #app[data-nl-screen="tower"] #view .tower-art{background:linear-gradient(#11182720,#111827a0),url("${p.towerBackground}") center/cover!important;border:0!important}
- #app[data-nl-screen="arena"] #view .arena-emblem{background:linear-gradient(#20202a15,#10162180),url("${p.arenaBackground}") center/cover!important;border:0!important;text-shadow:0 2px 6px #000}
+ #app[data-nl-screen="tower"] #view .tower-art{background:linear-gradient(#21131f20,#21131fa0),url("${p.towerBackground}") center/cover!important;border:0!important}
+ #app[data-nl-screen="arena"] #view .arena-emblem{background:linear-gradient(#21131f15,#21131f80),url("${p.arenaBackground}") center/cover!important;border:0!important;text-shadow:0 2px 6px #21131f}
  `;
 }
 document.head.appendChild(style);

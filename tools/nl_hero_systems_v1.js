@@ -901,10 +901,17 @@ if(window.__P2_ENABLE_QA__)window.__NL_HERO_SYSTEMS_QA__=Object.freeze({config:N
  function apply(){
    const screen=app.dataset.nlScreen||'city',hero=app.querySelector('.nlh-root')?.dataset.premiumSystem||'';
    const key=screen+'|'+hero;if(key===last)return;last=key;
-   const pack=window.__NL_PREMIUM_SCENES__||{},order=screen==='heroes'&&['troops','commander','formation'].includes(hero)?['battle','city']:screen==='heroes'&&['specialWeapon','inheritance','destiny','equipment'].includes(hero)?['towerBackground','city']:scenes[screen]||[];
-   const src=order.map(k=>pack[k]).find(v=>typeof v==='string'&&v.startsWith('data:image/'));
-   if(src)app.style.setProperty('--nl-e-scene','url("'+src+'")');else app.style.removeProperty('--nl-e-scene');
-   app.dataset.nlArtDirection='imperial-gold';
+   const pack=window.__NL_PREMIUM_SCENES__||{},assets=window.__RC_UI_ASSETS__||{};
+   const sceneByScreen={city:pack.city,formation:pack.barracks||pack.battle,campaign:pack.campaign,barracks:pack.barracks,tech:pack.barracks,equipment:pack.barracks,tower:pack.towerBackground,arena:pack.arenaBackground,world:pack.world||pack.campaign,quests:pack.campaign,nation:pack.world||pack.campaign,replays:pack.barracks,journal:pack.campaign};
+   const order=screen==='heroes'&&['troops','commander','formation'].includes(hero)?['barracks','battle','city']:screen==='heroes'&&['specialWeapon','inheritance','destiny','equipment'].includes(hero)?['towerBackground','barracks','city']:[];
+   const src=order.length?order.map(k=>pack[k]).find(v=>typeof v==='string'&&v.startsWith('data:image/')):sceneByScreen[screen];
+   const cssUrl=v=>typeof v==='string'&&v.startsWith('data:image/')?'url("'+v+'")':'none';
+   app.dataset.nlArtDirection='royal-crimson';
+   document.body.dataset.nlArtDirection='royal-crimson';
+   if(src&&src.startsWith('data:image/'))app.style.setProperty('--rc-scene-url',cssUrl(src));else app.style.removeProperty('--rc-scene-url');
+   for(const [name,value] of [['campaign',assets.scene_campaign||pack.campaign],['barracks',assets.scene_barracks||pack.barracks],['tower',pack.towerBackground||assets.scene_barracks],['arena',pack.arenaBackground||assets.scene_barracks],['world',pack.world||assets.scene_campaign]])
+     app.style.setProperty('--rc-scene-'+name,cssUrl(value));
+   for(const [name,value] of [['arena',assets.icon_arena],['tower',assets.icon_tower]])app.style.setProperty('--rc-icon-'+name,cssUrl(value));
  }
  new MutationObserver(apply).observe(app,{attributes:true,attributeFilter:['data-nl-screen'],childList:true,subtree:true});apply();
 })();

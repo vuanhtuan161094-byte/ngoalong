@@ -390,14 +390,14 @@ def payload(private_wly2=None) -> str:
             hero_style += "\n@font-face{font-family:\"" + family + "\";src:url(data:font/ttf;base64," + b64encode(font.read_bytes()).decode("ascii") + ") format(\"truetype\");font-style:normal;font-weight:" + weight + ";font-display:swap;}"
     rc_pack = rc_root / "runtime.json"
     rc_assets = json.loads(rc_pack.read_text(encoding="utf-8")) if rc_pack.is_file() else {}
-    hero_systems = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + hero_systems
+    rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";"
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")
     if any(hero_systems.count(marker) != 1 for marker in placeholders) or "</script" in hero_systems.lower() or "</style" in hero_style.lower():
         raise ValueError("Invalid hero systems source or art/style placeholder")
     hero_systems = (hero_systems.replace(placeholders[0], js_json(hero_data))
                     .replace(placeholders[1], js_json(hero_art_packed))
                     .replace(placeholders[2], js_json(hero_style)))
-    return "\n".join([BEGIN, engine.rstrip(), ui.rstrip(), balance_engine.rstrip(), item_engine.rstrip(), item_ui.rstrip(), bridge.rstrip(), classic_a2.rstrip(), classic_a3.rstrip(), classic_b1.rstrip(), classic_b3.rstrip(), b4.rstrip(), world_a4.rstrip(), advanced.rstrip(), c_runtime.rstrip(), art_d2.rstrip(), city_art.rstrip(), audio.rstrip(), hero_systems.rstrip(), END])
+    return "\n".join([BEGIN, rc_runtime, engine.rstrip(), ui.rstrip(), balance_engine.rstrip(), item_engine.rstrip(), item_ui.rstrip(), bridge.rstrip(), classic_a2.rstrip(), classic_a3.rstrip(), classic_b1.rstrip(), classic_b3.rstrip(), b4.rstrip(), world_a4.rstrip(), advanced.rstrip(), c_runtime.rstrip(), art_d2.rstrip(), city_art.rstrip(), audio.rstrip(), hero_systems.rstrip(), END])
 
 
 def render(html: str, insertion: str) -> str:
