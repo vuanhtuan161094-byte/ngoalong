@@ -18,9 +18,22 @@
     "icon_commander": "b2cd1c3f31b910fdec64c6eea91426bf26b65264",
     "icon_tavern": "4e027b833760e6123e3785d094e7557a020405e9",
     "tavern_interior": "ea7495d8eaf56dd30dab3c9a2e5595dddc8a4dc7",
-    "tavern_hostess": "ef64c260db8bfc3cbbfe2066f265a49bfea0f67f"
+    "tavern_hostess": "ef64c260db8bfc3cbbfe2066f265a49bfea0f67f",
+    "portrait_zhao": "951b4de331290b5775cb618e854296507a070b36",
+    "portrait_huang": "01ad11cb63ccf56fae7fcf2cc7e0010eb95452a1",
+    "portrait_zhang": "887d80f17d7a7f792839f4413d1a36ea4b627e11"
   },
   "fonts": "Existing pinned OFL fonts",
   "noFullMockup": true,
-  "notes": "Hostess manually alpha-masked to remove striped temporary background; interior seam softened. Extracted candidates still require runtime visual review."
+  "notes": "Hostess manually alpha-masked to remove striped temporary background; interior seam softened. Extracted candidates still require runtime visual review.",
+  "finalArtPolish": {
+    "source": "ImageGen output 21630ce5-5875-44a6-9f61-b831d6f57aa7; candidate crops of three explicitly named portraits. Full UI image not embedded.",
+    "portraits": {
+      "zhao": "Triệu Vân",
+      "huang": "Hoàng Trung",
+      "zhang": "Trương Phi"
+    },
+    "status": "CROPPED_ART_CANDIDATES_REVIEW_PENDING",
+    "previousPortraitsPreserved": true
+  }
 }

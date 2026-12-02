@@ -332,6 +332,9 @@
    for(const root of roots)if(root!==head&&root!==p.root&&root!==p.preLabel)root.classList.add(hidden);
    for(const pick of p.choices){for(const item of pick.items)if(!pick.allowed.includes(item))item.classList.add(hidden)}
    bar.classList.toggle('nl-single-page',pages.length===1);
+   const tavernRoot=!!p.root?.matches('.nlh-root[data-premium-system="recruit"]');
+   bar.classList.toggle('rc-tavern-single',tavernRoot&&pages.length===1);
+   title.textContent=tavernRoot?'Tửu Quán':(nav()?.getAttribute('title')||nav()?.textContent||'Thành Trì').replace(/\s+/g,' ').trim();
    bar.dataset.imperialSection=p.label;
    bar.querySelector('#nl-screen-caption').textContent=p.label;
    count.textContent=`${idx+1}/${pages.length}`;chooser.value=String(idx);chooser.title=p.label;prev.disabled=idx===0;next.disabled=idx===pages.length-1;

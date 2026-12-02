@@ -6,9 +6,19 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=Path(os.environ.get('NL_HERO_EVIDENCE',str(ROOT/'qa'/'hero-production')))
 GAME_URL=os.environ.get('NGOA_LONG_TEST_BASE_URL') or (ROOT/'index.html').as_uri()
 TABS=['hero','training','troops','commander','specialWeapon','inheritance','destiny','equipment','formation','rewards','recruit','awakening']
+def select_hero_system(page, tab):
+    button=page.locator('.nlh-system-button[data-nlh-target="'+tab+'"]')
+    if not button.is_visible():
+        menu=page.locator('[data-rc-tavern-menu]')
+        assert menu.is_visible(), f'No visible route to {tab}'
+        menu.click()
+    button.wait_for(state='visible',timeout=10000)
+    button.click()
+    page.locator('[data-nlh-system-body="'+tab+'"]').wait_for(state='visible',timeout=10000)
+
 def open_recruit(page,hero_id):
     page.locator('.nav[data-tab="heroes"]').click()
-    page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+    select_hero_system(page,'recruit')
     query=page.locator('[data-nl-recruit-query]')
     query.fill(hero_id)
     page.locator('[data-nl-recruit-search]').click()
@@ -48,8 +58,7 @@ def main():
         assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen
         report['selectedHero']=chosen
         for tab in TABS:
-            button=page.locator('.nlh-system-button[data-nlh-target="'+tab+'"]')
-            button.click()
+            select_hero_system(page,tab)
             body=page.locator('[data-nlh-system-body="'+tab+'"]')
             body.wait_for(state='visible',timeout=10000)
             assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen,tab
@@ -256,7 +265,7 @@ def main():
         open_recruit(journey,'zhao')
         assert journey.evaluate("window.__P2_QA__.getGame().roster.includes('zhao')")
         journey.locator('.nlh-portrait-card[data-nlh-hero="zhao"]').click()
-        journey.locator('.nlh-system-button[data-nlh-target="training"]').click()
+        select_hero_system(journey,'training')
         journey.locator('[data-nlh-action="trainBatch"][data-nlh-count="10"]').click()
         assert journey.evaluate("window.__P2_QA__.getGame().hero.zhao.level")>1
         journey.locator('.nav[data-tab="barracks"]').click()
