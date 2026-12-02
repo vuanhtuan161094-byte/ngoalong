@@ -143,6 +143,15 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 page.wait_for_timeout(220)
                 shot("29-popup-cong-trinh", "#detail-building")
 
+                # Record the battle separately, not the preceding navigation montage.
+                page.close()
+                video_context = browser.new_context(viewport={"width": 1280, "height": 720}, device_scale_factor=1,
+                    record_video_dir=str(output.parent / "video"), record_video_size={"width": 1280, "height": 720})
+                page = video_context.new_page()
+                page.add_init_script("window.__P2_ENABLE_QA__=true;")
+                page.on("pageerror", lambda err: errors.append(str(err)))
+                page.goto(url, wait_until="domcontentloaded", timeout=180000)
+                page.wait_for_timeout(450)
                 battle = page.evaluate("""() => {
                   const q=window.__P2_QA__;
                   if(!q)return {ready:false};
@@ -159,7 +168,15 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 page.wait_for_timeout(750)
                 shot("30-chien-dau-dang-dien-ra", ".nl-premium-battle .battle-canvas-wrap canvas")
                 screens[-1]["battle"] = battle
-                page.close()
+                page.wait_for_timeout(12000)
+                video = page.video
+                video_context.close()
+                if video is None:
+                    raise RuntimeError("Battle video was not recorded")
+                video_path = Path(video.path())
+                target = output.parent / "video" / "battle-runtime-1280x720.webm"
+                video_path.replace(target)
+                screens[-1]["video"] = str(target.relative_to(output.parent))
             finally:
                 browser.close()
     finally:
@@ -218,6 +235,8 @@ def main() -> int:
         "subscreenCount": len(extra),
         "saveVersion": 5,
         "screens": [],
+        "battleVideo": {"file": "video/battle-runtime-1280x720.webm",
+                        "sha256": sha256(args.out / "video" / "battle-runtime-1280x720.webm")},
     }
     for source in sorted(png.glob("*.png")):
         with Image.open(source) as image:

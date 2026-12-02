@@ -289,3 +289,16 @@ body[data-nl-art-direction="royal-crimson"] [role="tooltip"],body[data-nl-art-di
 @media(min-width:1100px){#app[data-nl-art-direction="royal-crimson"] #view .nlh-portrait-card{height:clamp(76px,12vh,104px)!important}}
 @media(max-height:780px) and (min-width:901px){#app[data-nl-art-direction="royal-crimson"]>.shell>.sidebar .nav{min-height:35px!important;margin:1px 0!important}#app[data-nl-art-direction="royal-crimson"] #view .nlh-main-body{padding:7px 9px!important}}
 @media(prefers-reduced-motion:reduce){#app[data-nl-art-direction="royal-crimson"] *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* E04: scene-first capital and optional battlefield intelligence. Existing native hit targets and actions remain intact. */
+@media(min-width:1000px){
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="city"] #view .city-visual .building{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="city"] #view .city-visual .building .symbol{filter:drop-shadow(0 3px 5px #120d0a66)}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="city"] #view .city-visual .building b{background:linear-gradient(90deg,transparent,#261a19ed 15% 85%,transparent)!important;padding:2px 12px!important;border-radius:0!important;color:#ffedcb!important;font-size:12px!important;text-shadow:0 1px 3px #000!important}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="city"] #view .city-visual .building small{background:#21131fd9!important;color:#edcf9d!important;border-radius:2px!important;font-size:10px!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nlh-dressing-hero img{object-fit:contain!important;object-position:center!important}
+}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle:not(.e04-battle-details-open)>.nl-a1-live,
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle:not(.e04-battle-details-open)>.nlb1-battle{visibility:hidden!important;pointer-events:none!important}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .e04-battle-details-toggle{position:absolute;right:16px;top:108px;z-index:8;min-height:28px;padding:4px 12px;border:1px solid #d9aa9e99;border-radius:5px;background:#21131fe8;color:#ffedcb;font:600 11px "Be Vietnam Pro",sans-serif;cursor:pointer}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .e04-battle-details-toggle:focus-visible{outline:2px solid #ffedcb;outline-offset:2px}

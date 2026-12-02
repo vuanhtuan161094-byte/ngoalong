@@ -60,7 +60,7 @@ function nlhsHero(id){
 nlhsState();save();
 function hsEsc(x){return typeof esc==='function'?esc(String(x??'')):String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function nlhHero(id){return HEROES[id]||NL_HERO207_BY_ID?.get(id)||{name:id,role:'Võ tướng',type:'unknown',faction:'Unknown',skill:'Chưa có mô tả kỹ năng'};}
-function nlhArt(id){const base=NL_HS_ART[id]||{};const key=({'Triệu Vân':'zhao','Hoàng Trung':'huang','Trương Phi':'zhang','Quan Vũ':'guan','Gia Cát Lượng':'zhuge','Tào Tháo':'cao'})[String(nlhHero(id).name||'').normalize('NFC')];const portrait=key&&window.__RC_UI_ASSETS__?.['portrait_'+key];return portrait?{...base,portrait}:base;}
+function nlhArt(id){const base=NL_HS_ART[id]||{};const key=({'Triệu Vân':'zhao','Hoàng Trung':'huang','Trương Phi':'zhang','Quan Vũ':'guan','Gia Cát Lượng':'zhuge','Tào Tháo':'cao'})[String(nlhHero(id).name||'').normalize('NFC')];const portrait=key&&window.__RC_UI_ASSETS__?.['portrait_'+key];return portrait?{portrait}:base;}
 // Exact ID only. Never use another general's portrait as an identity fallback.
 window.__NL_HERO_PORTRAIT__=id=>{const a=nlhArt(id);return a.portrait||a.character||null;};
 window.__NL_HERO_SHOWCASE_ART__=id=>({splash:nlhArt(id).splash||null,character:nlhArt(id).character||null,portrait:nlhArt(id).portrait||null});
@@ -432,7 +432,7 @@ function nlhFastArt(system,id,name){
  }
  if(system==='equipment'){
   const gear=game.gear?.[id]||{},slots=Object.entries(SLOT_NAME||{});
-  return {background:scenes.towerBackground||scenes.city,picture:'<div class="nlh-equipment-dressing"><div class="nlh-dressing-hero">'+(nlhArt(id).character?'<img src="'+nlhArt(id).character+'" alt="'+hsEsc(nlhHero(id).name)+'">':'')+'</div><div class="nlh-gear-art-grid">'+slots.map(([slot,label])=>{
+  return {background:scenes.towerBackground||scenes.city,picture:'<div class="nlh-equipment-dressing"><div class="nlh-dressing-hero">'+((nlhArt(id).character||nlhArt(id).portrait)?'<img src="'+(nlhArt(id).character||nlhArt(id).portrait)+'" alt="'+hsEsc(nlhHero(id).name)+'">':'')+'</div><div class="nlh-gear-art-grid">'+slots.map(([slot,label])=>{
    const item=game.items?.find(x=>x.uid===gear[slot]),base=item&&EQUIPMENT[item.base],art=base&&nlhFastGear(base.name,'equipment');
    return '<div class="nlh-gear-art-slot">'+(art&&art.binding==='exact'?'<img src="'+art.src+'" alt="'+hsEsc(base.name)+'" data-art-binding="exact">':'')+'<b>'+hsEsc(label)+'</b><small>'+hsEsc(base?.name||'Trống')+'</small></div>';
   }).join('')+'</div></div>'};
@@ -580,8 +580,8 @@ function nlhRecruitPanel(){
  nlhRecruitFocus=focus?.id||'';
  const labels={all:'Tất cả',story:'Phó bản',renown:'Uy danh',tavern:'Hội đàm',tower:'Tháp Thí Luyện',guide:'Cẩm nang'};
  const status=h=>h.owned?'Đã sở hữu':game.silver<h.silver?'Thiếu Bạc':!h.ready?'Chưa đủ điều kiện':h.enabled?'Có thể chiêu mộ':'Tạm khóa';
- const art=h=>{const name=String(h.name||'').normalize('NFC');const key=({'Hoàng Trung':'huang','Trương Phi':'zhang','Triệu Vân':'zhao'})[name];if(key)return window.__RC_UI_ASSETS__?.['portrait_'+key]||'';const a=nlhArt(h.id);return a.portrait||a.character||a.splash||''};
- const portrait=h=>{const src=art(h);if(src)return '<img src="'+src+'" alt="'+hsEsc(h.name)+'">';if(h.id==='zhang'&&typeof P4_ASSETS!=='undefined'&&P4_ASSETS.portraits)return '<span class="rc-atlas-portrait" role="img" aria-label="Trương Phi" style="background-image:url(\''+P4_ASSETS.portraits+'\')"></span>';return '<span class="rc-no-portrait">Chân dung đang bổ sung</span>';};
+ const art=h=>{const a=nlhArt(h.id);return a.portrait||a.character||a.splash||''};
+ const portrait=h=>{const src=art(h);if(src)return '<img src="'+src+'" alt="'+hsEsc(h.name)+'">';return '<span class="rc-no-portrait">Chân dung đang bổ sung</span>';};
  const scene=window.__RC_UI_ASSETS__?.tavern_interior||window.__NL_PREMIUM_SCENES__?.city||'';
  const hostessArt=nlhArt('sun');
  const host=window.__RC_UI_ASSETS__?.tavern_hostess||hostessArt.character||hostessArt.splash||hostessArt.portrait||'';
@@ -736,6 +736,13 @@ function bindPremiumDetail(){
 function schedulePremiumDetail(){if(detailPending||typeof requestAnimationFrame!=='function')return;detailPending=true;requestAnimationFrame(bindPremiumDetail);}
 const premiumView=document.getElementById('view');if(premiumView&&typeof MutationObserver==='function'){new MutationObserver(schedulePremiumDetail).observe(premiumView,{childList:true});if(typeof window.addEventListener==='function')window.addEventListener('resize',schedulePremiumDetail);schedulePremiumDetail();}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-nlh-page]');if(!b||b.disabled)return;const body=b.closest('.nlh-detail')?.querySelector('.nlh-main-body');if(body){body.scrollTop+=(b.dataset.nlhPage==='next'?1:-1)*Math.max(1,body.clientHeight-24);detailScroll=body.scrollTop;schedulePremiumDetail();}});
+let e04BattleDetails=false;
+function bindE04BattleDetails(root){
+ const head=root.querySelector('.battle-head');if(!head)return;
+ root.classList.toggle('e04-battle-details-open',e04BattleDetails);
+ let button=head.querySelector('.e04-battle-details-toggle');if(!button){button=document.createElement('button');button.type='button';button.className='e04-battle-details-toggle';head.append(button);button.addEventListener('click',()=>{e04BattleDetails=!e04BattleDetails;bindE04BattleDetails(root);});}
+ button.textContent=e04BattleDetails?'Ẩn quân tình':'Quân tình';button.setAttribute('aria-expanded',String(e04BattleDetails));
+}
 function bindBattleHeroPortraits(root){
  const header=root.querySelector('.battle-head');if(!header)return;
  let strip=header.querySelector('.nl-battle-hero-strip');if(!strip){strip=document.createElement('div');strip.className='nl-battle-hero-strip';header.append(strip);}
@@ -762,6 +769,7 @@ renderBattleShell=function(){
  const header=root.querySelector('.battle-head');
  if(header&&!header.querySelector('.nl-premium-versus')){const banner=document.createElement('div');banner.className='nl-premium-versus';banner.innerHTML='<span>'+hsEsc(left)+'</span><b>VS</b><span>'+hsEsc(right)+'</span>';header.prepend(banner);}
  bindBattleHeroPortraits(root);
+ bindE04BattleDetails(root);
  return out;
 };
 }
