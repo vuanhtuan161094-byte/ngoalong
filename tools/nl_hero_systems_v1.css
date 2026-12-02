@@ -585,3 +585,38 @@
 #app #view .elite-art-gallery .elite-force-card b{font-size:12px}
 @media(max-height:780px){#app #view .elite-art-workspace{gap:5px;padding:7px}#app #view .elite-art-workspace .elite-top{padding-bottom:5px}#app #view .elite-art-detail{padding:6px;gap:5px}#app #view .elite-unit-scene{min-height:75px;padding:5px;grid-template-columns:65px minmax(0,1fr) auto}#app #view .elite-unit-mark img{max-height:65px}#app #view .elite-art-detail .elite-stat-grid>div{padding:3px 5px}#app #view .elite-art-detail .elite-stat-grid small{font-size:9px}#app #view .elite-art-detail .elite-stat-grid b{font-size:12px}#app #view .elite-art-detail .elite-upgrade,#app #view .elite-art-detail .elite-assignment{padding-top:3px}#app #view .elite-art-gallery .elite-force-card{min-height:48px}}
 @media(max-width:1050px){#app #view .elite-art-main{grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:6px}#app #view .elite-appearance-select{max-width:90px}#app #view .elite-art-gallery .elite-force-card b{font-size:10px}#app #view .elite-art-gallery .elite-force-card small{font-size:8px}}
+
+/* E01.3 — full-height portrait, compact illustrated force gallery and native controls. */
+#app #view .elite-art-workspace{grid-template-rows:auto minmax(0,1fr);gap:8px;padding:8px 10px;background:radial-gradient(ellipse at 23% 45%,#795a2d22,transparent 65%),linear-gradient(120deg,#202421,#101a21)}
+#app #view .elite-art-main{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:12px;height:100%;min-height:0}
+#app #view .elite-hero-scene{border:1px solid #b6945a99;border-radius:3px;box-shadow:inset 0 0 0 3px #c8a66c19;min-height:0}
+#app #view .elite-hero-art.character,#app #view .elite-hero-art.portrait{object-fit:cover;object-position:center 20%}
+#app #view .elite-hero-art.splash{object-fit:contain;object-position:center 22%}
+#app #view .elite-hero-caption{padding:16px 20px 18px}
+#app #view .elite-hero-caption h2{font-size:clamp(30px,3.4vw,48px);letter-spacing:.03em}
+#app #view .elite-art-detail{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:7px;background:transparent;border:0;border-radius:0;padding:0;min-height:0}
+#app #view .elite-unit-scene{grid-template-columns:clamp(80px,10vw,140px) minmax(0,1fr) auto;min-height:clamp(95px,17vh,160px);padding:8px 12px;gap:9px;border-radius:3px;border:1px solid #b18c4e80;background:radial-gradient(ellipse at 15% 50%,#776243,#18262a)}
+#app #view .elite-unit-landscape{opacity:.7}
+#app #view .elite-unit-vignette{background:linear-gradient(90deg,#17221f1a,#142025c7 66%,#142025ed)}
+#app #view .elite-unit-mark img{width:100%;height:clamp(80px,14vh,130px);max-height:none;object-fit:contain;transform:scale(1.15);filter:drop-shadow(0 8px 6px #000c)}
+#app #view .elite-unit-title h3{font-size:clamp(20px,2.3vw,34px)}
+#app #view .elite-art-detail .elite-tabs{border-bottom:1px solid #b0935e55;gap:10px}
+#app #view .elite-art-detail .elite-tabs button{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0;color:#b6c1be!important;padding:6px 2px!important}
+#app #view .elite-art-detail .elite-tabs button.active{background:linear-gradient(0deg,#d7ac5f22,transparent)!important;border-bottom-color:#d7ac5f!important;color:#f5d79e!important}
+#app #view .elite-art-detail .elite-tab-body{gap:6px;padding:4px 3px;min-height:0;overflow:hidden}
+#app #view .elite-art-detail .elite-stat-grid>div{background:transparent;border:0;border-bottom:1px solid #97835b33;border-radius:0;display:grid;grid-template-columns:1fr auto;gap:2px;padding:3px 6px}
+#app #view .elite-art-detail .elite-stat-grid small{grid-column:1/-1;color:#aeb8b6}
+#app #view .elite-art-detail .elite-stat-grid b{font-size:16px}
+#app #view .elite-art-detail .elite-stat-grid em{align-self:center;justify-self:end}
+#app #view .elite-art-detail .elite-upgrade{margin-top:2px;border-color:#97835b55}
+#app #view .elite-art-detail .elite-assignment{border-color:#97835b55}
+#app #view .elite-art-gallery{padding:7px 0 0;border-top:1px solid #b0935e55;gap:5px}
+#app #view .elite-art-gallery .elite-force-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#app #view .elite-art-gallery .elite-force-card{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(66px,10vh,102px);gap:2px;padding:4px!important;background:radial-gradient(ellipse at center,#73613b38,#243037)!important;border:1px solid #8c795244!important}
+#app #view .elite-art-gallery .elite-force-card.active{background:radial-gradient(ellipse at center,#99764070,#443c2c)!important;border-color:#d9ad64!important;box-shadow:inset 0 -2px #d9ad64!important}
+#app #view .elite-art-gallery .elite-force-card img,#app #view .elite-art-gallery .elite-force-card .elite-emblem{width:clamp(34px,5vw,62px);height:clamp(30px,5.8vh,60px);object-fit:contain}
+#app #view .elite-art-gallery .elite-force-card span{align-items:center;gap:2px;text-align:center}
+#app #view .elite-art-gallery .elite-force-card b{font-size:clamp(9px,.9vw,13px);line-height:1.15}
+#app #view .elite-art-gallery .elite-force-card small{font-size:9px;color:#bcb29e}
+@media(max-height:780px){#app #view .elite-art-workspace{padding:6px 8px;gap:5px}#app #view .elite-art-detail{gap:4px}#app #view .elite-unit-scene{min-height:80px;padding:5px 8px;grid-template-columns:82px minmax(0,1fr) auto}#app #view .elite-unit-mark img{height:70px}#app #view .elite-art-detail .elite-tab-body{gap:3px;padding:0 3px}#app #view .elite-art-detail .elite-stat-grid>div{padding:2px 4px}#app #view .elite-art-detail .elite-stat-grid b{font-size:13px}#app #view .elite-art-gallery .elite-force-card{min-height:65px}#app #view .elite-hero-caption{padding:12px}}
+@media(max-width:800px){#app #view .elite-art-main{grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:5px}#app #view .elite-unit-scene{grid-template-columns:42px minmax(0,1fr);min-height:65px}#app #view .elite-unit-mark img{height:45px}#app #view .elite-appearance-select{grid-column:1/-1;max-width:none}#app #view .elite-art-gallery .elite-force-card{min-height:45px}#app #view .elite-art-gallery .elite-force-card img{height:24px;width:24px}#app #view .elite-art-gallery .elite-force-card small{display:none}#app #view .elite-art-gallery .elite-gallery-head>small{display:none}}
