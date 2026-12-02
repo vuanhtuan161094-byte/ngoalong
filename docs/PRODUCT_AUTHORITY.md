@@ -74,3 +74,6 @@ V1.0 remains **NOT COMPLETE** until the user-defined Mobile feature inventory ha
 
 ## 2026-12-01 operational clarification
 The one-game runtime consolidation contract is [ONE_GAME_CONSOLIDATION.md](ONE_GAME_CONSOLIDATION.md). It governs player-facing route unification; the Mobile-primary hierarchy and original offline-first scope above remain binding. ART HOLD supersedes the historical art-resume instruction until owner changes it. Web 1280×720 is the only active deliverable. The current candidate is recorded in `tools/luna/final/production-state.json`; review builds and history are not independent player editions.
+
+## 2026-12-02 — Owner decision: E UI Studio
+Desktop Web 1280×720 only. Mobile VNG remains a reference, not target platform. No mobile layout or visual acceptance work. Binding workflow: docs/E_GAME_UI_STUDIO.md. Mockup approval before implementation. Original UI/environment concepts permitted; approved character art remains unchanged unless explicitly authorized. ONE GAME, Save v5, no merge, no version bump, no Codex Cloud. Preserve gameplay.

@@ -1,3 +1,7 @@
+# ACTIVE E — GAME UI STUDIO
+Follow docs/E_GAME_UI_STUDIO.md and docs/ui-studio/TUU_QUAN.md. Tửu Quán draft mockup approval pending. No runtime redesign before approval. Web only. Historical tasks below.
+
+---
 # ACTIVE TASK — U1 ONE GAME RUNTIME CONSOLIDATION
 
 U1.7 focused and WLY2 PASS; canonical candidate recorded. D adds exact-ID troop eligibility, valid clear progression, skill audit and five-NPC earned-only journey. Check D focused and U1.7 full regression before closure. Inspect exact-SHA focused/full outcomes and evidence before accepting; fix failures without weakening gates. Retain distinct or unverified compatibility actions. Read `docs/ONE_GAME_CONSOLIDATION.md`. D2 technical PASS is baseline; visual acceptance remains open. Supersedes previous active task below, retained as history. Fetch HEAD, no merge, no Codex Cloud, Web only, ART HOLD, preserve Save v5/native P2. Deliver code + canonical HTML + actual player journey, not another audit or new game.

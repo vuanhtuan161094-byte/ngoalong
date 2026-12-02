@@ -70,3 +70,6 @@ Before editing: `python tools/luna/final/production.py state` and `plan --base H
 
 ## ONE GAME consolidation — 2026-12-01
 The active task is `docs/ONE_GAME_CONSOLIDATION.md` and `docs/luna-final/NEXT_TASK.md`. Do not append more independent legacy panels. One primary player-facing route and one mutation owner per function; preserve unique activities, source records, historical tests and Save compatibility. Only the canonical artifact in production-state is the current player candidate; WLY2/review/old artifacts are evidence. ART HOLD and Web only override earlier art-resume/mobile-work instructions. Runtime consolidation is not complete until the actual end-to-end journey and legacy Save migration pass.
+
+## 2026-12-02 — Owner decision: E UI Studio
+Desktop Web 1280×720 only. Mobile VNG remains a reference, not target platform. No mobile layout or visual acceptance work. Binding workflow: docs/E_GAME_UI_STUDIO.md. Mockup approval before implementation. Original UI/environment concepts permitted; approved character art remains unchanged unless explicitly authorized. ONE GAME, Save v5, no merge, no version bump, no Codex Cloud. Preserve gameplay.
