@@ -1,0 +1,25 @@
+{
+  "status": "CANDIDATE_RUNTIME_REVIEW_REQUIRED",
+  "source": "User-approved Royal Crimson concept boards; existing extracted WebP asset candidates; hostess and interior are temporary extracted/composited layers, not original standalone masters.",
+  "assets": {
+    "icon_silver": "405d9c24c823e2e9c2899502615293297d8c67c0",
+    "icon_wood": "f8f12bfc8dbd61ee55ed1b61b5ce67fd00aaf7a9",
+    "icon_barracks": "699cec2a14fc7cf451eeab34d81ecd5d229b8c39",
+    "icon_jade": "fe77e57c610ea5e341cfad352fc525d623ffb000",
+    "icon_equipment": "736f3b1536eae637001a61e9bd22d5b9088b569c",
+    "icon_campaign": "d8ab091c75b97bf2b725f157f2e1c44ebf33a9ac",
+    "icon_iron": "e38e89a9da38c8f64bf67224e143c4bdc0e7a35b",
+    "icon_grain": "5f224bcb3a7988ac91183ac7a850950fb8ae2725",
+    "icon_heroes": "37506ec474c741899158292ad2638fec634c8c9e",
+    "icon_gold": "ec39e1ec9c8cc31252525d7c114301c652e5a032",
+    "icon_city": "5a523e57716721be75f911c241d5cbf79300df42",
+    "imperial_dragon_frame_candidate": "1f0fbe35db9da481b7c42924ba26917ea34f396e",
+    "icon_world": "b8e2df399c26ebe5429ff6445c13a3be207f3d73",
+    "icon_commander": "b2cd1c3f31b910fdec64c6eea91426bf26b65264",
+    "icon_tavern": "4e027b833760e6123e3785d094e7557a020405e9",
+    "tavern_interior": "3047704b9f1bf1f59765501ce2c773d434ce1d8a",
+    "tavern_hostess": "3d745eb55fbf5243b54d53567a1b926996ce03f7"
+  },
+  "fonts": "Existing pinned OFL fonts",
+  "noFullMockup": true
+}

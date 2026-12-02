@@ -15,6 +15,8 @@ with sync_playwright() as p:
         page.locator('.nav[data-tab="heroes"]').click()
         page.wait_for_function("document.querySelectorAll('.nlh-system-button').length===12",timeout=120000)
         for tab in ("hero","training","troops","commander","specialWeapon","inheritance","destiny","equipment","formation","rewards","recruit","awakening"):
+            if width>=1000 and page.locator('.nlh-root[data-premium-system="recruit"]').count() and not page.locator(".nlh-toolbar").is_visible():
+                page.locator("[data-rc-tavern-menu]").click()
             page.locator('.nlh-system-button[data-nlh-target="'+tab+'"]').click()
             page.wait_for_function("(t)=>document.querySelector('.nlh-root')?.dataset.premiumSystem===t",arg=tab)
             page.wait_for_timeout(300)
