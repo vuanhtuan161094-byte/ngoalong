@@ -63,6 +63,7 @@ function nlhHero(id){return HEROES[id]||NL_HERO207_BY_ID?.get(id)||{name:id,role
 function nlhArt(id){return NL_HS_ART[id]||{};}
 // Exact ID only. Never use another general's portrait as an identity fallback.
 window.__NL_HERO_PORTRAIT__=id=>NL_HS_ART[id]?.portrait||NL_HS_ART[id]?.character||null;
+window.__NL_HERO_SHOWCASE_ART__=id=>({splash:nlhArt(id).splash||null,character:nlhArt(id).character||null,portrait:nlhArt(id).portrait||null});
 function bindNativeHeroPortraits(){
  const root=document.getElementById('view');if(!root)return;
  function mount(el,id){if(!el)return;const src=id?window.__NL_HERO_PORTRAIT__(id):null;let im=el.querySelector(':scope > .nl-native-hero-portrait');if(!src){im?.remove();el.classList.remove('nl-native-hero-bound');return;}el.classList.add('nl-native-hero-bound');if(!im){im=document.createElement('img');im.className='nl-native-hero-portrait';im.alt='';im.decoding='async';el.prepend(im);}if(im.dataset.heroId!==id){im.src=src;im.dataset.heroId=id;}}
