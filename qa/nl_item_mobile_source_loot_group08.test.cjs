@@ -108,9 +108,13 @@ test('source Avatar grants unlock once in the existing Save-v5 cosmetic collecti
   assert.equal(state.nlContentC.mobileAvatarUnlocks['mobile-cosmetic-avatar-tiem-long-chien'], true);
 });
 
-test('reward tables with missing source identities remain unmapped', () => {
-  assert.equal(adapt(item('1018'), source, 3), null);
-  assert.equal(adapt(item('637'), source, 3), null);
+test('war flag boxes now preserve distinct simulated collection identities and cloth option', () => {
+  const set=adapt(item('1018'),source,3),single=adapt(item('637'),source,3);
+  assert.equal(set.route,'war-flag-set');
+  assert.equal(new Set(set.outputs.map(x=>x.avatarId)).size,5);
+  assert.equal(single.random,true);
+  assert.equal(single.outputs.filter(x=>x.wallet==='avatar').length,5);
+  assert.ok(single.outputs.some(x=>x.itemId==='mobile-vng-item-res_65'));
 });
 
 
@@ -138,4 +142,17 @@ test('D01 bulk adapters: previously generic festival, pirate, achievement and ci
     if(result.route==='city-skin-collection')assert.equal(opened.state.nlContentC.mobileAvatarUnlocks['mobile-cosmetic-city-'+id],true,id);
     if(id==='1091'){const two=api.use(opened.state,boxId,receipt+':repeat','liu');assert.equal(two.ok,true,two.code);assert.equal(two.state.nlItemsV1.stacks['mobile-vng-resource-res_16'],200);}
   }
+});
+
+test('D01 remaining 135 IDs resolve to a family, not an accidental untyped fallback',()=>{
+ const ids=["424","1247","456","425","592","423","637","639","786","882","1018","1019","1020","1184","1021","1240","1236","1245","638","666","702","789","887","640","787","1194","883","1014","1015","1016","1183","1017","1242","1238","696","855","751","812","840","1037","1081","843","1216","1189","841","790","823","mat_25","mat_54","mat_99","mat_47","mat_44","mat_16","mat_106","mat_29","mat_49","mat_52","mat_42","mat_35","mat_103","mat_60","mat_12","mat_5","mat_6","mat_23","mat_17","mat_37","mat_20","mat_43","mat_33","mat_31","mat_101","mat_2","mat_4","mat_24","mat_34","mat_51","mat_105","mat_1","mat_3","mat_8","mat_46","mat_21","mat_22","mat_19","mat_32","mat_96","mat_10","mat_45","mat_7","mat_9","mat_13","mat_61","mat_98","mat_11","mat_102","mat_38","mat_30","mat_48","mat_18","mat_36","mat_15","mat_104","res_31","res_63","res_43","res_54","res_29","res_77","res_60","res_118","res_51","res_117","res_66","res_20","res_21","res_19","res_18","res_11","res_58","res_5","res_85","res_49","res_30","res_90","res_102","res_35","res_74","res_13","res_47","res_45","res_9","res_4","res_78","res_44"];
+ assert.equal(new Set(ids).size,135);
+ for(const id of ids){
+  const r=adapt(item(id),source,3);
+  assert.ok(r?.route,id);
+  assert.ok(r.outputs?.length||r.legacyBundle||r.legacyRecycle,id);
+ }
+ const hero=adapt(item('812'),source,3);
+ assert.equal(hero.sourceChoiceKind,'SIMULATED_HERO_VARIANT_VOUCHER');
+ assert.equal(hero.outputs.filter(x=>x.wallet==='avatar').length,2);
 });

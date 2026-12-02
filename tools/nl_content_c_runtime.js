@@ -4519,6 +4519,14 @@ p2Unit=function(id,team,slot,stage){
  if(!u.r03Branch){if(sourceSkill)u.skill=sourceSkill.tag;else if(awake?.descriptor)u.skill=awake.descriptor.tag;}
  u.nlArmyProfile=armyProfile(id);
  const s=state(),flat={},pct={};let troopCapacity=0,healing=0;
+ // D01 simulated war flags: each collected flag for the deployed troop role
+ // gives 0.5% attack/defense, max 2.5%; city Tiger skin gives 0.1%.
+ const unlocks=s.mobileAvatarUnlocks||{},flagRole=u.nlMobileTroop?.role||u.nlArmyProfile?.role||u.troop;
+ const flagCount=['bh','ct','hv','tl','kl'].filter(f=>unlocks['mobile-war-flag-'+f+'-'+flagRole]===true).length;
+ const flagBonus=flagCount*.005+(unlocks['mobile-cosmetic-city-855']===true?.001:0);
+ if(flagBonus){for(const k of ['atk','catk','matk','def','tdef','mdef'])pct[k]=(pct[k]||0)+flagBonus;
+  u.nlWarFlagBonus={count:flagCount,role:flagRole,bonus:flagBonus,classification:'SIMULATED'};}
+
  for(const r of SEALS){if(!sealActive(r))continue;const values=sealStatsForRuntime(r.id,sealLevel(s,r.id),sealActivation(s,r.id));
   for(const a of values){const targets=SEAL_ADAPTER.statTargets[a.label];if(!targets)continue;const keys=Array.isArray(targets)?targets:[targets];
    if(a.kind==='fixedPercent')for(const k of keys){if(k==='healingMultiplier')healing+=a.value/100;else pct[k]=(pct[k]||0)+a.value/100;}

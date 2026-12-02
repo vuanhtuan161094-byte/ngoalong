@@ -579,6 +579,78 @@ function nlTypedWikiFallback(row,source,tier){
   const label=citySkins[id],repeated=id==='1091';
   return {route:'city-skin-collection',outputs:[{name:label,qty:1,wallet:'avatar',avatarId:'mobile-cosmetic-city-'+id,mapping:'SIMULATED_CITY_SKIN_COLLECTION'},...(repeated?[{name:'Tranh Long Ngọc',qty:100,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'}]:[])],uniqueAvatarOutputs:repeated,classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
  }
+
+ // D01 remaining item families. Explicit IDs prevent unrelated rows changing.
+ // Unreported effects, exchange values and odds are project simulations.
+ const bundle=(route,outputs,extra={})=>({route,outputs,classification:'SIMULATED_TYPED_WIKI_ADAPTER',...extra});
+ const stack=(sourceId,qty=1)=>({name:all.find(r=>String(r.id)===sourceId)?.name||sourceId,qty,wallet:'stack',itemId:'mobile-vng-item-'+sourceId});
+ const unlock=(key,label)=>({name:label,qty:1,wallet:'avatar',avatarId:key,mapping:'SIMULATED_COLLECTION'});
+ if(['423','424','425'].includes(id))return bundle('winter-gift',[output('grain',250*tier),output('reserve',50*tier)]);
+ if(id==='456')return {route:'mystery-gift',legacyBundle:true};
+ if(id==='1247')return bundle('late-level-gift',[{name:'Bạc',qty:2200000,wallet:'silver'},stack('fam_10',70),output('tempering-stone',90)],{minCommander:420,shopCostSilver:2500000});
+ if(id==='592')return bundle('elite-vip-reward',[stack('mat_63',6666),output('tempering-stone',69)],{minCommander:100,shopCostSilver:150000});
+ const flagFamilies={bh:'Bạch Hổ',ct:'Chu Tước',hv:'Huyền Vũ',tl:'Thanh Long',kl:'Kỳ Lân'};
+ const flagRoles={infantry:'Bộ Binh',spear:'Thương Binh',cavalry:'Kỵ Binh',archer:'Cung Binh',strategist:'Văn Quan'};
+ const flagSpecs={
+  '637':['bh','cloth'],'639':['ct','cloth'],'786':['hv','cloth'],'882':['tl','cloth'],
+  '638':['bh','bulk'],'640':['ct','bulk'],'787':['hv','bulk'],'883':['tl','bulk'],
+  '1018':['bh','all'],'1019':['ct','all'],'1020':['hv','all'],'1021':['tl','all'],'1184':['kl','all'],
+  '666':['bh','one'],'702':['ct','one'],'789':['hv','one'],'887':['tl','one'],
+  '1014':['bh','one'],'1015':['ct','one'],'1016':['hv','one'],'1017':['tl','one'],'1183':['kl','one']
+ };
+ if(Object.hasOwn(flagSpecs,id)){
+  const [f,mode]=flagSpecs[id],flags=Object.entries(flagRoles).map(([role,label])=>unlock('mobile-war-flag-'+f+'-'+role,flagFamilies[f]+' '+label+' Chiến Kỳ'));
+  if(mode==='all')return bundle('war-flag-set',flags,{uniqueAvatarOutputs:true,shopCostSilver:15000});
+  if(mode==='bulk')return bundle('war-flag-bulk',[...flags,stack('res_65',11)],{uniqueAvatarOutputs:true,shopCostSilver:20000});
+  if(mode==='cloth')return bundle('war-flag-or-cloth',[...flags,stack('res_65',1)],{random:true,shopCostSilver:1800});
+  return bundle('war-flag-random',flags,{random:true,shopCostSilver:3500});
+ }
+ if(['1240','1236','1242','1238'].includes(id))return bundle('festival-rare-pool',[output('silver',100000),output('seal-credit',20000),output('merit',2500),output('tempering-stone',10)],{random:true,shopCostSilver:120000});
+ if(id==='1245')return bundle('kingdom-reward',[stack('res_100'),output('tempering-stone',20)],{random:true,shopCostSilver:5000});
+ if(id==='1194')return bundle('tower-artifact-forge',[output('blank',1),output('tempering-stone',10)],{minCommander:100,shopCostSilver:8000});
+ if(id==='696')return bundle('troop-skin-collection',[unlock('mobile-cosmetic-troop-dung-ma-thuong','Dung Ma Thương')]);
+ if(id==='855')return bundle('city-skin-collection',[unlock('mobile-cosmetic-city-855','Hổ Hổ Sinh Uy')]);
+ if(id==='1216')return bundle('hero-skin-collection',[unlock('mobile-cosmetic-hero-1216','Lợi Kiếm Viên Thiệu')]);
+ // Named vouchers preserve the missing variant identity; not direct recruitment.
+ const heroVouchers={
+ '751':['Trương Tinh Thái','Tào Tiết','Bộ Luyện Sư'],
+ '812':['Phi Tướng Lữ Bố','Khuynh Thành Điêu Thuyền'],
+ '840':['Phi Tướng Lữ Bố'],'1037':['Anh Kiệt Lữ Bố'],
+ '1081':['Dũng Tướng Trương Hợp','Long Đảm Triệu Vân','Hùng Hổ Chu Thái'],
+ '843':['Xả Thân Điển Vi','Ấu Lân Khương Duy','Bạch Y Lữ Mông'],
+ '1189':['Thần Mưu Quách Gia','Kỳ Môn Gia Cát','Vương Tá Chu Du'],
+ '841':['Khuynh Thành Điêu Thuyền'],
+ '790':['Lương Tướng Trương Hợp','Cô Đảm Triệu Vân','Hổ Thần Chu Thái']
+ };
+ if(Object.hasOwn(heroVouchers,id)){
+  const names=heroVouchers[id],options=names.map(label=>unlock('mobile-hero-voucher-'+fold(label).replace(/[^a-z0-9]+/g,'-'),'Tín vật '+label));
+  if(options.length>1)return {route:'source-choice-exchange',sourceChoiceKind:'SIMULATED_HERO_VARIANT_VOUCHER',optionBasis:'NAMED_VARIANTS_WITHOUT_EXACT_RUNTIME_ID',classification:'SIMULATED_MOBILE_RESOURCE_EXCHANGE',minCommander:20,outputs:[...options,{name:'Đổi Tướng Hồn',qty:100,wallet:'hero-soul'}]};
+  return bundle('hero-variant-voucher',[...options,output('hero-soul',100)],{uniqueAvatarOutputs:true,minCommander:20,shopCostSilver:8000});
+ }
+ if(id==='823')return bundle('legacy-test-collectible',[unlock('mobile-archive-item-823','Kỷ vật Tào Hồng (Test)')]);
+ if(id==='mat_16')return {route:'wood-salvage',legacyRecycle:true};
+ const materialFamilies=[
+  ['ship-blueprint-exchange',['mat_1','mat_2','mat_3','mat_4','mat_5','mat_6','mat_7','mat_8','mat_9'],'science',5],
+  ['marine-provisions',['mat_44','mat_45','mat_46','mat_47','mat_48','mat_49'],'grain',180],
+  ['wood-and-textile-exchange',['mat_10','mat_15','mat_17','mat_18','mat_19'],'blank',1],
+  ['metal-and-mineral-exchange',['mat_11','mat_12','mat_13','mat_20','mat_21','mat_22','mat_23','mat_24','mat_25','mat_26','mat_27','mat_28','mat_29','mat_30','mat_31','mat_32','mat_33','mat_34','mat_35','mat_36','mat_37','mat_38','mat_42','mat_43','mat_51','mat_52','mat_54','mat_96','mat_98','mat_99'],'tempering-stone',1],
+  ['late-dungeon-forge',['mat_101','mat_102','mat_103','mat_104','mat_105','mat_106'],'destiny-jade',1],
+  ['legacy-event-material',['mat_60'],'merit',30],
+  ['legacy-hero-token-exchange',['mat_61'],'hero-soul',100]
+ ];
+ for(const [route,ids,wallet,qty] of materialFamilies)if(ids.includes(id))return bundle(route,[output(wallet,qty)]);
+ const resourceFamilies=[
+  ['seal-resource',['res_29','res_30','res_31','res_18','res_19','res_20','res_21'],'seal-credit',100],
+  ['hero-development-resource',['res_54','res_11','res_60','res_63'],'hero-soul',5],
+  ['commander-resource',['res_43','res_66'],'commander-xp',100],
+  ['activity-credit-exchange',['res_77','res_118','res_51','res_117','res_90','res_49','res_85','res_35','res_74','res_13'],'merit',50],
+  ['city-prestige-resource',['res_5','res_4'],'prestige',10],
+  ['currency-exchange',['res_58','res_47','res_9'],'silver',150],
+  ['training-resource',['res_44','res_45'],'book-exp',50],
+  ['supply-resource',['res_78'],'grain',200]
+ ];
+ if(id==='res_102')return bundle('elite-book-alias',[stack('mat_63')]);
+ for(const [route,ids,wallet,qty] of resourceFamilies)if(ids.includes(id))return bundle(route,[output(wallet,qty,wallet==='commander-xp'?{maxQty:qty}:{})]);
  return null;
 }
 // === END WIKI-TYPED-ITEMS ===
@@ -664,8 +736,9 @@ function nlExposeMobileWikiCatalogue(source){
     effectRule:{kind:'SOURCE_CHOICE_EXCHANGE',sourceChoiceKind:typed.sourceChoiceKind,outputs:typed.outputs,minCommander:typed.minCommander||0,
      optionBasis:typed.optionBasis||'SIMULATED_ACTIVITY_RESOURCE_POOL',quantityClassification:typed.quantityClassification,classification:typed.classification}};
   }
+  if(typed?.legacyBundle||typed?.legacyRecycle)common.sourceTypedRoute=typed.route;
   if(typed?.material)return {...common,category:'material',sourceTypedRoute:typed.route,sourceFallback:{...common.sourceFallback,classification:'SIMULATED_TYPED_WIKI_ADAPTER'},effectRule:null};
-  if(typed){
+  if(typed&&!typed.legacyBundle&&!typed.legacyRecycle){
    // Source identity and UI search remain unchanged; use existing bundle transaction.
    const silver=Math.max(0,...typed.outputs.filter(x=>x.wallet==='silver').map(x=>x.maxQty||x.qty));
    const gold=Math.max(0,...typed.outputs.filter(x=>x.wallet==='gold').map(x=>x.maxQty||x.qty));
