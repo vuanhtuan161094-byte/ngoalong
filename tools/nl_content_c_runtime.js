@@ -4790,7 +4790,9 @@ p2Perform=function(actor){
      const morale=fireGodTriggers.reduce((sum,row)=>sum+row.appliedDelta,0),units=[...new Set((event.hits||[]).filter(hit=>hit.mobileSourceFireGodMorale).map(hit=>hit.target||battle[hit.team]?.find(unit=>unit.slot===hit.slot)?.name).filter(Boolean))];
      event.mobileSourceFireGodTriggers=fireGodTriggers;
      event.description+=' · Hỏa Thần: +'+morale+' sĩ khí khi đánh trúng '+(units.length?units.join(', '):'địch')+' mang Thiên Hỏa/Thiêu Đốt';
-     if(fireGodTriggers.some(row=>row.unresolvedMechanics.includes('SOURCE_FIRE_GOD_EXTRA_DAMAGE_MULTIPLIER_NOT_PUBLISHED')))
+     if((event.hits||[]).some(hit=>hit.mobileSourceFireGodDamage?.classification==='SIMULATED_20_PERCENT_EXTRA_DIRECT_DAMAGE'))
+       event.description+=' · SIMULATED: tăng 20% sát thương trực tiếp lên mục tiêu cháy';
+     else if(fireGodTriggers.some(row=>row.unresolvedMechanics.includes('SOURCE_FIRE_GOD_EXTRA_DAMAGE_MULTIPLIER_NOT_PUBLISHED')))
        event.description+=' · SIMULATED chưa định lượng bội số sát thương cộng thêm';
      event.state=p2Snapshot();battle.log=event.description;
    }

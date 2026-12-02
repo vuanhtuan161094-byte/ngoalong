@@ -129,7 +129,7 @@ def main():
               skillAudit.sourceExactDamageAdapted>5000&&skillAudit.sourceExactHealAdapted>1000&&
               skillAudit.sourceExactMoraleAdapted>0&&skillAudit.sourceMoraleVariablesSimulated>0&&skillAudit.sourceMoraleVariablesUnresolved===0&&skillAudit.sourceEffectUnits===18250&&
               skillAudit.sourceEffectRows===36480&&skillAudit.sourceEffectIds===134&&skillAudit.sourceEffectNames===134&&
-              skillAudit.sourceStatusAdapted>3000&&skillAudit.sourceStatusAdaptedUnits>3000&&skillAudit.legacySourceStatusIds<=39&&skillAudit.sourceStatusIds>=24&&
+              skillAudit.sourceStatusAdapted>3000&&skillAudit.sourceStatusAdaptedUnits>3000&&skillAudit.sourceStatusIds>=139&&skillAudit.legacySourceStatusIds+skillAudit.newSourceStatusIds.length===skillAudit.sourceStatusIds&&
               ['92','99','122'].every(id=>skillAudit.newSourceStatusIds.includes(id))&&
               skillAudit.simulatedFallback>0&&skillAudit.sourceEdition==='CURRENT_VNG_MOBILE_WIKI_VIETNAMESE'};
           checks.mobileNpcSkillAuditStats=skillAudit;
@@ -159,8 +159,9 @@ def main():
             checks.mobileTroopLiveP2=liveMobile?.nlMobileTroop?.id==='10'&&liveMobile.atk>0&&liveMobile.def>0;
           }else checks.mobileTroopLiveP2=false;
           q.setGame(mobileBefore);
-          const eliteBefore=q.getGame(),eliteFixture=structuredClone(eliteBefore),eliteOwner=eliteFixture.roster[0];
-          eliteFixture.nlContentC={...(eliteFixture.nlContentC||{}),mobileEliteUnlocked:{'5':true},mobileEliteLevels:{'5':1},mobileElitePending:{},mobileEliteSkills:{'5':[1,0,1]},mobileEliteAssigned:{[eliteOwner]:'5'}};
+          const eliteBefore=q.getGame(),eliteFixture=structuredClone(eliteBefore),eliteOwner=eliteFixture.roster.find(h=>c.mobileHeroTroopAllowed(h,3));
+          eliteFixture.troopModes={...(eliteFixture.troopModes||{}),[eliteOwner]:'cavalry'};
+          eliteFixture.nlContentC={...(eliteFixture.nlContentC||{}),mobileTroopAssigned:{...(eliteFixture.nlContentC?.mobileTroopAssigned||{}),[eliteOwner]:'11'},mobileEliteUnlocked:{'5':true},mobileEliteLevels:{'5':1},mobileElitePending:{},mobileEliteSkills:{'5':[1,0,1]},mobileEliteAssigned:{[eliteOwner]:'5'}};
           q.setGame(eliteFixture);
           const eliteProbe={id:eliteOwner,team:'p',troop:'cavalry',type:'cavalry',hp:51,maxHp:100,atk:100,catk:100,matk:100,def:100,tdef:100,mdef:100};
           c.applyMobileTroopProfile(eliteProbe,'p');
@@ -248,8 +249,9 @@ def main():
           checks.d03PassiveSkippedTurn=d03PassiveSkippedTurn;
           checks.d03EliteFollowupNoMorale=d03EliteFollowupNoMorale;
           q.closeBattle('city');q.setGame(eliteBefore);
-          const soulFixture=structuredClone(eliteBefore),soulOwner=soulFixture.roster.find(h=>c.mobileEliteForceRole(h)==='infantry');
-          soulFixture.slots=[soulOwner,...soulFixture.slots.slice(1)];
+          const soulFixture=structuredClone(eliteBefore),soulOwner=soulFixture.roster.find(h=>c.mobileHeroTroopAllowed(h,1));
+          soulFixture.slots=[soulOwner,...soulFixture.slots.slice(1).map(h=>h===soulOwner?null:h)];
+          soulFixture.troopModes={...(soulFixture.troopModes||{}),[soulOwner]:'infantry'};
           soulFixture.nlContentC={...(soulFixture.nlContentC||{}),mobileTroopAssigned:{...(soulFixture.nlContentC?.mobileTroopAssigned||{}),[soulOwner]:'1'},mobileEliteUnlocked:{'24':true},mobileEliteLevels:{'24':1},mobileElitePending:{},mobileEliteSkills:{'24':[1,1,0]},mobileEliteAssigned:{[soulOwner]:'24'}};
           q.setGame(soulFixture);q.beginBattle(1,'campaign');
           const soulBattle=q.debugBattle(),soulActor=soulBattle?.p.find(u=>u.id===soulOwner),soulTarget=soulBattle?.e.find(u=>u.hp>0);
@@ -421,8 +423,8 @@ def main():
             orderedHitDescriptor.skillFieldProvenance?.target==='SOURCE_RANDOM_ENEMY';
           const perHitApps=c.mobileSourceApplications({name:'Liên kích thử nghiệm',desc:'[Kế Sách] Địch trên hàng ngang chịu 2 lần sát thương. Mỗi lần sát thương, 25% khiến mục tiêu bị [Hỗn Loạn], duy trì 1 lượt.'},
             [{id:'2',name:'Hỗn Loạn',desc:'',detail:'1 lượt'}]);
-          const perHitEvent={hits:[{team:'e',slot:2,mobileSourceHits:[{team:'e',slot:2},{team:'e',slot:2}]},
-            {team:'e',slot:5,mobileSourceHitCount:3}]};
+          const perHitEvent={hits:[{team:'e',slot:2,mobileSourceHits:[{team:'e',slot:2,amount:10},{team:'e',slot:2,amount:10},{team:'e',slot:2,amount:0}]},
+            {team:'e',slot:5,amount:30,mobileSourceHitCount:3}]};
           checks.mobilePerHitStatusTrigger=perHitApps.some(app=>app.sourceId==='2'&&app.trigger==='EACH_HIT_TO_TARGET'&&
             app.triggerClassification==='SOURCE_EXACT_TEXT'&&app.chance===.25)&&
             c.mobileSourceHitAttempts(perHitEvent,{team:'e',slot:2})===2&&c.mobileSourceHitAttempts(perHitEvent,{team:'e',slot:5})===3;
@@ -694,7 +696,7 @@ def main():
             appOf(tacticDefenseDescriptor,'20')?.values.incomingTacticDefenseMultiplier===.6;
           checks.mobileSourceCompoundDefenseDescriptor=appOf(compoundDefenseDescriptor,'20')?.values.incomingTacticDefenseMultiplier===.7&&
             appOf(compoundDefenseDescriptor,'20')?.values.incomingPhysicalDefenseMultiplier===.7;
-          checks.mobileSourceDefenseStatusCoverage=skillAudit.legacySourceStatusIds<=39&&skillAudit.sourceStatusIds>=24;
+          checks.mobileSourceDefenseStatusCoverage=skillAudit.sourceStatusIds>=139&&skillAudit.legacySourceStatusIds+skillAudit.newSourceStatusIds.length===skillAudit.sourceStatusIds;
           checks.mobileSourceHealingReductionDescriptor=appOf(healingReductionDescriptor,'30')?.scope==='targets'&&appOf(healingReductionDescriptor,'30')?.turns===2&&
             appOf(healingReductionDescriptor,'30')?.values.incomingHealingMultiplier===.5;
           checks.mobileSourceLifestealDescriptor=appOf(lifestealDescriptor,'31')?.scope==='self'&&appOf(lifestealDescriptor,'31')?.turns===3&&
@@ -801,7 +803,7 @@ def main():
             appOf(purificationDescriptor,'46')?.values.damageBonusPerBeneficialBuff===.2&&
             appOf(purificationHighDescriptor,'46')?.scope==='self'&&appOf(purificationHighDescriptor,'46')?.turns===2&&
             appOf(purificationHighDescriptor,'46')?.values.damageBonusPerBeneficialBuff===1;
-          checks.mobileSourcePurificationCoverage=skillAudit.legacySourceStatusIds<=39&&skillAudit.sourceStatusIds>=24;
+          checks.mobileSourcePurificationCoverage=skillAudit.sourceStatusIds>=139&&skillAudit.legacySourceStatusIds+skillAudit.newSourceStatusIds.length===skillAudit.sourceStatusIds;
           checks.mobileSourceNoBuffDiagnostics=noBuffDescriptor?.sourceApplications||[];
           if(!b)return checks;
           const enemy=b.e[0],beforeNpcSkillEvents=b.events.length;enemy.morale=100;q.perform(enemy);
@@ -1039,7 +1041,7 @@ def main():
           const fireGodProbe=sourceStatusSamples['124'],fireGodBattle=launchStatusProbe(fireGodProbe,true),fireGodCaster=fireGodBattle?.e?.find(unit=>unit.slot===fireGodProbe?.slot);
           checks.mobileSourceFireGodDescriptor=fireGodProbe?.app?.scope==='self'&&fireGodProbe.app.turns===4&&
             fireGodProbe.app.values?.moraleOnBurningHit===25&&fireGodProbe.app.formulaClassification==='SOURCE_EXACT_EFFECT_DETAIL_WITH_BURNING_HIT_MORALE_TRIGGER'&&
-            fireGodProbe.app.unresolvedMechanics?.includes('SOURCE_FIRE_GOD_EXTRA_DAMAGE_MULTIPLIER_NOT_PUBLISHED');
+            fireGodProbe.app.values?.damageToBurningMultiplier===1.2&&fireGodProbe.app.valueEvidence?.damageMultiplierClassification==='SIMULATED_20_PERCENT_EXTRA_DIRECT_DAMAGE';
           if(fireGodBattle&&fireGodCaster){
             for(const unit of [...fireGodBattle.p,...fireGodBattle.e]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;if(unit.nlMobileTroop)unit.nlMobileTroop.strikeBack=0;}
             fireGodCaster.morale=100;q.perform(fireGodCaster);
@@ -1050,7 +1052,7 @@ def main():
             const fireGodHitEvent=fireGodBattle.events.at(-1),fireGodHit=(fireGodHitEvent?.hits||[]).find(hit=>hit.mobileSourceFireGodMorale),fireGodReceipt=fireGodHitEvent?.mobileSourceFireGodTriggers?.[0];
             checks.mobileSourceFireGodInNativeCombat=fireGodCast?.actor===fireGodCaster.name&&fireGodStatus?.turns===4&&fireGodHitEvent?.actor===fireGodCaster.name&&
               fireGodHit?.amount>0&&fireGodReceipt?.sourceAmount===25&&fireGodReceipt?.appliedDelta===25&&fireGodReceipt?.targetEffectIds?.includes('22')&&
-              fireGodReceipt?.unresolvedMechanics?.includes('SOURCE_FIRE_GOD_EXTRA_DAMAGE_MULTIPLIER_NOT_PUBLISHED')&&fireGodHitEvent.description.includes('SIMULATED');
+              fireGodHit.mobileSourceFireGodDamage?.multiplier===1.2&&fireGodHit.mobileSourceFireGodDamage?.classification==='SIMULATED_20_PERCENT_EXTRA_DIRECT_DAMAGE'&&fireGodHitEvent.description.includes('SIMULATED');
             checks.mobileSourceFireGodDiagnostics={probe:{mapId:fireGodProbe.mapId,npcId:fireGodProbe.npcId,skill:fireGodProbe.skill,app:fireGodProbe.app},
               cast:{skill:fireGodCast?.skill,status:fireGodStatus},trigger:{skill:fireGodHitEvent?.skill,hit:fireGodHit,receipt:fireGodReceipt,description:fireGodHitEvent?.description}};
           }else {checks.mobileSourceFireGodInNativeCombat=false;checks.mobileSourceFireGodDiagnostics={battle:!!fireGodBattle,caster:!!fireGodCaster,probe:fireGodProbe};}
