@@ -675,3 +675,13 @@
 #app #view .nl-tavern-missing-art small{font:11px system-ui;color:#d8c2a1}
 #app #view .nl-tavern-empty{grid-column:1/-1;align-self:center;text-align:center;color:#e8d0a3}
 @media(max-width:850px){#app #view .nlh-root[data-premium-system="recruit"]{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}#app #view .nlh-root[data-premium-system="recruit"] .nlh-toolbar{grid-column:1;grid-row:1}#app #view .nlh-root[data-premium-system="recruit"] .nlh-main{grid-column:1;grid-row:2}#app #view .nl-tavern{height:auto;min-height:480px;padding:8px;gap:6px}#app #view .nl-tavern-stage{min-height:210px}#app #view .nl-tavern-contract{padding:7px;gap:4px}#app #view .nl-tavern-contract dl div{grid-template-columns:1fr;gap:2px;padding:3px 0;font-size:11px}#app #view .nl-tavern-filters>span{display:none}#app #view .nl-tavern-candidates{grid-template-columns:repeat(3,minmax(0,1fr))}#app #view .nl-tavern-wallet{min-width:0}#app #view .nl-tavern-head{gap:8px}#app #view .nl-tavern-wallet b{font-size:13px}}
+
+/* E03: make the portrait scene immersive without stretching source art. */
+#app #view .nl-tavern-feature:before{content:"";position:absolute;inset:-18px;background:var(--nl-tavern-art,var(--nl-tavern-scene,none)) center 35%/cover;filter:blur(14px) brightness(.57);z-index:-3;opacity:.85;pointer-events:none}
+#app #view .nl-tavern-feature.has-character .nl-tavern-feature-art{width:78%;left:22%;object-position:center 32%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+#app #view .nl-tavern-feature-shade{background:linear-gradient(90deg,#17130fe8 0%,#17130f4a 31%,transparent 55%),linear-gradient(0deg,#120f0ed9,transparent 43%),linear-gradient(180deg,#120e0d76,transparent 23%)}
+#app #view .nl-tavern-identity{padding:12px 18px;max-width:48%}
+#app #view .nl-tavern-identity h2{font-size:clamp(24px,3.1vw,42px);overflow-wrap:anywhere}
+#app #view .nlh-root[data-premium-system="recruit"] .nlh-toolbar{max-width:145px}
+#app #view .nlh-root[data-premium-system="recruit"]{grid-template-columns:minmax(0,1fr) clamp(112px,12vw,145px)!important}
+@media(max-width:850px){#app #view .nlh-root[data-premium-system="recruit"]{grid-template-columns:minmax(0,1fr)!important}#app #view .nlh-root[data-premium-system="recruit"] .nlh-toolbar{max-width:none}#app #view .nl-tavern-feature.has-character .nl-tavern-feature-art{width:100%;left:0;mask-image:none}#app #view .nl-tavern-identity{max-width:100%;padding:8px}}
