@@ -624,7 +624,7 @@ function nlTypedWikiFallback(row,source,tier){
  };
  if(Object.hasOwn(heroVouchers,id)){
   const names=heroVouchers[id],options=names.map(label=>unlock('mobile-hero-voucher-'+fold(label).replace(/[^a-z0-9]+/g,'-'),'Tín vật '+label));
-  if(options.length>1)return {route:'source-choice-exchange',sourceChoiceKind:'SIMULATED_HERO_VARIANT_VOUCHER',optionBasis:'NAMED_VARIANTS_WITHOUT_EXACT_RUNTIME_ID',classification:'SIMULATED_MOBILE_RESOURCE_EXCHANGE',minCommander:20,outputs:[...options,{name:'Đổi Tướng Hồn',qty:100,wallet:'hero-soul'}]};
+  if(options.length>1)return {route:'source-choice-exchange',sourceChoiceKind:'SIMULATED_HERO_VARIANT_VOUCHER',optionBasis:'SOURCE_IDENTITY_RECRUIT_VOUCHER',classification:'SIMULATED_MOBILE_RESOURCE_EXCHANGE',minCommander:20,outputs:[...options,{name:'Đổi Tướng Hồn',qty:100,wallet:'hero-soul'}]};
   return bundle('hero-variant-voucher',[...options,output('hero-soul',100)],{uniqueAvatarOutputs:true,minCommander:20,shopCostSilver:8000});
  }
  if(id==='823')return bundle('legacy-test-collectible',[unlock('mobile-archive-item-823','Kỷ vật Tào Hồng (Test)')]);
@@ -900,7 +900,9 @@ function nlItemApply(result,meta){
     return false;
   }
   if (result.duplicate) return false;
+  const voucherResults=typeof window!=='undefined'?window.__NL_MOBILE_RECRUIT__?.settleVouchers?.(result.state)||[]:[];
   Object.assign(game,result.state); // preserve authoritative game object identity
+  for(const v of voucherResults){if(v.recruited&&typeof countTask==='function')countTask('recruit');if(typeof log==='function')log('Rương tướng: '+v.name+' · phẩm chất '+v.rank);}
   if (meta?.actionNonce!=null) game.nlItemsV1.actionNonce=meta.actionNonce;
   if (typeof save==='function') save();
   if (typeof render==='function' && !meta?.noRender) render();

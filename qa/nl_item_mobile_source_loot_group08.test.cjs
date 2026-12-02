@@ -156,3 +156,18 @@ test('D01 remaining 135 IDs resolve to a family, not an accidental untyped fallb
  assert.equal(hero.sourceChoiceKind,'SIMULATED_HERO_VARIANT_VOUCHER');
  assert.equal(hero.outputs.filter(x=>x.wallet==='avatar').length,2);
 });
+
+test('D03 named voucher grants use the canonical roster and quality, once per voucher',()=>{
+ const classic=fs.readFileSync(path.join(root,'tools/nl_classic_phase_a.js'),'utf8'),runtime=fs.readFileSync(path.join(root,'tools/nl_content_c_runtime.js'),'utf8');
+ const between=(s,a,b)=>s.slice(s.indexOf(a),s.indexOf(b));
+ const grant=new Function(between(classic,'function nlRecruitGrant(','// === END SHARED-RECRUIT-GRANT ===')+'\nreturn nlRecruitGrant')();
+ const api=new Function(between(runtime,'// === D03-VOUCHER-RECRUIT ===','// === END D03-VOUCHER-RECRUIT ===')+'\nreturn {settle:mobileSettleRecruitVouchers,vouchers:D03_VOUCHERS}')();
+ const aliases={},details={},profiles={};for(const v of Object.values(api.vouchers)){const id='hero-'+v.sourceId;aliases[id]=v.sourceId;details[v.sourceId]={growth:[1,2,3,5,6,7,8].map(q=>({q}))};profiles[id]={type:'infantry'};}
+ const state={version:5,roster:[],hero:{},silver:2000,nlClassicA:{merit:50,orders:20},nlContentC:{mobileAvatarUnlocks:Object.fromEntries(Object.keys(api.vouchers).map(k=>[k,true]))}};
+ const result=api.settle(state,aliases,details,profiles,grant);
+ assert.equal(result.length,18);assert.equal(state.roster.length,14);assert.equal(state.silver,2000);assert.equal(state.version,5);
+ assert.equal(state.nlContentC.mobileHeroRanks['hero-4128'],7);
+ assert.equal(state.nlContentC.mobileHeroGrantFloors['hero-4128'],7);
+ assert.equal(state.nlClassicA.recruitReceipts.length,14);assert.deepEqual(api.settle(state,aliases,details,profiles,grant),[]);
+ const saved=JSON.parse(JSON.stringify(state));assert.deepEqual(api.settle(saved,aliases,details,profiles,grant),[]);assert.equal(saved.roster.length,14);
+});

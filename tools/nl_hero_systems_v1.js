@@ -269,7 +269,7 @@ function nlhSourceEquip(id,name){
 }
 function nlhSourceModifiers(id){
  const m=nlhSourceProgress(id),w=nlhSourceWeapon(id),option=nlhSourceOptions(id).find(x=>x.name===m.destiny),rank=option?nlhSourceRank(id,option.name):0;
- const out={flat:{},pct:{},lead:0,war:0,intellect:0,dodge:0,critDamage:0,finalDamage:0,patterns:{},troopAttack:{},troopDefense:{},unresolved:[],passives:[]};
+ const out={flat:{},pct:{},lead:0,war:0,intellect:0,dodge:0,critDamage:0,finalDamage:0,skillAccuracy:0,finalResist:0,patterns:{},troopAttack:{},troopDefense:{},unresolved:[],passives:[]};
  const stat={'Vật Công':'atk','Pháp Công':'catk','C.C':'catk','Mưu Công':'matk','Vật Phòng':'def','Pháp Phòng':'tdef','Mưu Phòng':'mdef'};
  function apply(label,raw,pct){
   const v=typeof raw==='number'?raw:Number(String(raw).replace('%','').replaceAll(' ','').replace(',','.'));if(!Number.isFinite(v))return;
@@ -282,6 +282,9 @@ function nlhSourceModifiers(id){
   else if(['Phần trăm Né','Né Tránh Cuối'].includes(label)&&percent)out.dodge+=n;
   else if(label==='Sát thương bạo kích'&&percent)out.critDamage+=n;
   else if(label==='Tăng ST Cuối'&&percent)out.finalDamage+=n;
+  else if(['Chuẩn kỹ năng','Chuẩn Kỹ Năng','Chuẩn xác kỹ năng'].includes(label)&&percent)out.skillAccuracy+=n;
+  else if(['Giảm ST Cuối','Giảm Sát Thương Cuối'].includes(label)&&percent)out.finalResist+=n;
+  else if(['Sát thương hàng ngang','Sát thương hàng dọc'].includes(label)&&percent){const pattern=label.includes('ngang')?'row':'column';out.patterns[pattern]=(out.patterns[pattern]||0)+n;}
   else if(label==='Sát thương mục tiêu đơn'&&percent)out.patterns.single=(out.patterns.single||0)+n;
   else if(label==='Sát thương toàn phe địch'&&percent)out.patterns.all=(out.patterns.all||0)+n;
   else {const match=label.match(/^(Tấn Công|Phòng Thủ) (Bộ Binh|Thương Binh|Kỵ Binh|Cung Binh|Quan Văn)$/);

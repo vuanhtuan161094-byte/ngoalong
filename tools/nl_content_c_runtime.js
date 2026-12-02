@@ -401,7 +401,7 @@ function mobileHeroResetQuote(id,kind){
  const rec=mobileHeroRecord(id),quality=mobileHeroQuality(id),st=state();if(!rec||!quality)return null;
  // Standard source token requires red or higher. Do not guess numeric quality index.
  if(kind==='normal'&&!/(đỏ|tím|cam|vàng|ám kim|thần|huyền)/iu.test(String(quality.growth.qn||'')))return null;
- const from=quality.growth.q,base=Math.min(...rec.growth.filter(g=>Number.isInteger(g.q)).map(g=>g.q));
+ const from=quality.growth.q,base=Math.max(Math.min(...rec.growth.filter(g=>Number.isInteger(g.q)).map(g=>g.q)),nat(st.mobileHeroGrantFloors?.[id]));
  if(st.mobileHeroRanks[id]!==from||from<=base)return null;
  let rank=from;const refund={},keys=[];
  while(rank>base){const key=id+':'+rank,r=st.mobileHeroRankReceipts[key];if(!r||String(r.sourceId)!==String(rec.id)||r.to!==rank||!Number.isInteger(r.from)||r.from>=rank||r.from<base||!['SOURCE_EXACT_QUANTITIES','SIMULATED_MISSING_AWAKENING_COST'].includes(r.classification))return null;
@@ -1344,6 +1344,145 @@ function nlContentCRecordCityResult(result){
  countTask('upgrade');save();return true;
 }
 const floor=()=>Math.max(0,Math.min(NL_CONTENT_C_TOWER.nativeFloors,nat(game.towerFloor)))+state().extraFloor;
+
+// === D03-VOUCHER-RECRUIT ===
+// Source variants are quality/skin names of the original identity, not extra deployable copies.
+const D03_VOUCHERS=Object.freeze({
+ "mobile-hero-voucher-truong-tinh-thai": {
+  "name": "Trương Tinh Thái",
+  "sourceId": "3974",
+  "q": 6,
+  "classification": "SIMULATED_TOKEN_REDEMPTION"
+ },
+ "mobile-hero-voucher-tao-tiet": {
+  "name": "Tào Tiết",
+  "sourceId": "3973",
+  "q": 6,
+  "classification": "SIMULATED_TOKEN_REDEMPTION"
+ },
+ "mobile-hero-voucher-bo-luyen-su": {
+  "name": "Bộ Luyện Sư",
+  "sourceId": "3975",
+  "q": 6,
+  "classification": "SIMULATED_TOKEN_REDEMPTION"
+ },
+ "mobile-hero-voucher-phi-tuong-lu-bo": {
+  "name": "Phi Tướng Lữ Bố",
+  "sourceId": "4128",
+  "q": 6,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-khuynh-thanh-dieu-thuyen": {
+  "name": "Khuynh Thành Điêu Thuyền",
+  "sourceId": "4127",
+  "q": 6,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-anh-kiet-lu-bo": {
+  "name": "Anh Kiệt Lữ Bố",
+  "sourceId": "4128",
+  "q": 7,
+  "classification": "SIMULATED_VARIANT_QUALITY"
+ },
+ "mobile-hero-voucher-dung-tuong-truong-hop": {
+  "name": "Dũng Tướng Trương Hợp",
+  "sourceId": "4126",
+  "q": 7,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-long-dam-trieu-van": {
+  "name": "Long Đảm Triệu Vân",
+  "sourceId": "4124",
+  "q": 7,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-hung-ho-chu-thai": {
+  "name": "Hùng Hổ Chu Thái",
+  "sourceId": "4125",
+  "q": 7,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-xa-than-dien-vi": {
+  "name": "Xả Thân Điển Vi",
+  "sourceId": "4172",
+  "q": 6,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-au-lan-khuong-duy": {
+  "name": "Ấu Lân Khương Duy",
+  "sourceId": "3944",
+  "q": 6,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-bach-y-lu-mong": {
+  "name": "Bạch Y Lữ Mông",
+  "sourceId": "3943",
+  "q": 6,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-than-muu-quach-gia": {
+  "name": "Thần Mưu Quách Gia",
+  "sourceId": "3971",
+  "q": 7,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-ky-mon-gia-cat": {
+  "name": "Kỳ Môn Gia Cát",
+  "sourceId": "3969",
+  "q": 7,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-vuong-ta-chu-du": {
+  "name": "Vương Tá Chu Du",
+  "sourceId": "3970",
+  "q": 7,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-luong-tuong-truong-hop": {
+  "name": "Lương Tướng Trương Hợp",
+  "sourceId": "4126",
+  "q": 6,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-co-dam-trieu-van": {
+  "name": "Cô Đảm Triệu Vân",
+  "sourceId": "4124",
+  "q": 6,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ },
+ "mobile-hero-voucher-ho-than-chu-thai": {
+  "name": "Hổ Thần Chu Thái",
+  "sourceId": "4125",
+  "q": 6,
+  "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
+ }
+});
+function mobileSettleRecruitVouchers(target,aliases,details,profiles,grant){
+ const c=target?.nlContentC,unlocks=c?.mobileAvatarUnlocks;
+ if(!unlocks||!Array.isArray(target.roster)||!target.hero)return [];
+ const claims=c.mobileHeroVoucherClaims||(c.mobileHeroVoucherClaims={});
+ const ranks=c.mobileHeroRanks||(c.mobileHeroRanks={}),floors=c.mobileHeroGrantFloors||(c.mobileHeroGrantFloors={});
+ const results=[];
+ for(const [key,v] of Object.entries(D03_VOUCHERS)){
+  if(unlocks[key]!==true||claims[key])continue;
+  const ids=Object.keys(aliases||{}).filter(id=>String(aliases[id])===v.sourceId&&profiles[id]);
+  if(ids.length!==1)continue;
+  const id=ids[0],record=details?.[v.sourceId],profile=profiles[id];
+  const available=(record?.growth||[]).map(g=>g.q).filter(Number.isInteger).sort((a,b)=>a-b);
+  if(!available.length)continue;
+  const rank=available.filter(q=>q<=v.q).at(-1)||available[0],owned=target.roster.includes(id)&&!!target.hero[id];
+  if(!owned&&!grant(target,{id,type:profile.type,method:'source-box',silver:0,source:v.classification}))continue;
+  const flags=target.heroDevelopment?.heroes?.[id]?.awakening,advanced=target.nlClassicAdvanced?.growth?.[id]?.awakened;
+  const migrated=flags?.gold?8:flags?.orange?7:advanced?6:Number.isInteger(profile.mobileStartingQuality)?profile.mobileStartingQuality:available[0];
+  const prior=available.filter(q=>q<=(Number.isInteger(ranks[id])?ranks[id]:owned?migrated:available[0])).at(-1)||available[0];
+  ranks[id]=Math.max(prior,rank);
+  if(!owned||rank>prior)floors[id]=Math.max(Number(floors[id])||available[0],rank);
+  claims[key]={heroId:id,sourceId:v.sourceId,rank,classification:v.classification};
+  results.push({heroId:id,name:v.name,rank:ranks[id],recruited:!owned});
+ }
+ return results;
+}
+// === END D03-VOUCHER-RECRUIT ===
 function heroReady(h){return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
 function recruit(id){
  const h=HERO.get(id),s=state();
@@ -3335,7 +3474,7 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  if((attacker?.effects||[]).some(e=>e.turns>0&&['undispellable','unremovable'].includes(e.mobileSource?.dispelPolicy)))mult*=Math.max(.05,1-wikiValue(target,'wikiUndispellableReduction'));
  const ar=attacker?.nlMobileRefine,tr=target?.nlMobileRefine,af=attacker?.nlMobileHero?.faction,tf=target?.nlMobileHero?.faction;
  const ab=attacker?.nlMobileHeroBuild,tb=target?.nlMobileHeroBuild,pattern=attacker?.nlMobileActionPattern||'single';
- mult*=Math.max(0,1+(ab?.finalDamage||0)+(ab?.patterns?.[pattern]||0)+(ab?.troopAttack?.[attacker?.troop]||0))*Math.max(0,1-(tb?.troopDefense?.[target?.troop]||0));
+ mult*=Math.max(0,1+(ab?.finalDamage||0)+(ab?.patterns?.[pattern]||0)+(ab?.troopAttack?.[attacker?.troop]||0))*Math.max(0,1-(tb?.troopDefense?.[attacker?.troop]||0)-(tb?.finalResist||0));
  const bookResist=(target?.team==='p'?battle?.p:battle?.e)?.reduce((a,u)=>a+(u.hp>0?(u.nlMobileTraining?.resist?.[af]||0):0),0)||0;
  mult*=Math.max(0,1-bookResist);
  mult*=trait.outgoing*trait.incoming*mobileTechDamage(attacker,target)*(1+(ar?.finalDamage||0)+(ar?.vs?.[tf]||0))*Math.max(0,1-(tr?.resist?.[af]||0));
@@ -3354,7 +3493,9 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const protectedBySource=target?.effects?.some(effect=>effect.kind===MOBILE_DAMAGE_ONE_STATUS&&effect.turns>0);
  const oneHitShield=target?.effects?.find(effect=>effect.kind===MOBILE_SOURCE_OCTAGRAM&&effect.turns>0)||
    target?.effects?.find(effect=>(effect.kind===MOBILE_ONE_HIT_SHIELD_STATUS||effect.kind===MOBILE_BOOK_SHIELD_STATUS)&&effect.turns>0);
+ const skillAccuracy=attacker?.nlMobileSourceSkillAction?Math.max(0,Math.min(.95,ab?.skillAccuracy||0)):0;
  const resolvedTarget=oneHitShield?{...target,effects:structuredClone(target.effects)}:target;
+ const d03PriorDodge=resolvedTarget?.dodge;
  const beforeHp=target?.hp,beforeMorale=target?.morale;
  const critAdd=(attacker?.effects||[]).reduce((sum,effect)=>sum+(Number(effect.mobileSourceValues?.criticalChanceAdd)||0)*(effect.stacks||1),0);
  const attribute=mobileBookAttribute(attacker),sourceAttribute=mobileSourceFlatAttribute(attacker),effectiveAttacker=critAdd||attribute||sourceAttribute||sharedTarget.critReduction?{...attacker,crit:clamp((Number(attacker.crit)||0)+critAdd-sharedTarget.critReduction,0,.95)}:attacker;
@@ -3405,8 +3546,9 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const previousGuard=guardField?resolvedTarget?.[guardField]:undefined;
  if(Number.isFinite(previousGuard))resolvedTarget[guardField]=Math.max(0,(previousGuard+mobileBookAttribute(target))*guardFactor-(ar?.pierceFlat||0));
  let hit;
+ if(skillAccuracy&&Number.isFinite(d03PriorDodge))resolvedTarget.dodge=Math.max(0,d03PriorDodge-skillAccuracy);
  try{hit=nlContentCBaseHit(effectiveAttacker,resolvedTarget,kind,mult*vectorMultiplier*purificationMultiplier*baiRenMultiplier*nghiaTuyetMultiplier*dragonAttackMultiplier*bountyDamageMultiplier*progressiveDamageMultiplier*fortuneMultiplier*fireGodDamageMultiplier*tauntFactor,opts);}
- finally{if(Number.isFinite(previousGuard))resolvedTarget[guardField]=previousGuard;}
+ finally{if(Number.isFinite(previousGuard))resolvedTarget[guardField]=previousGuard;if(Number.isFinite(d03PriorDodge))resolvedTarget.dodge=d03PriorDodge;}
  if(baiRenStatus&&baiRenStacks>0)hit.mobileSourceBaiRenDamage={sourceEffectId:'120',stacks:baiRenStacks,bonusPerStack:baiRenPerStack,
   multiplier:baiRenMultiplier,classification:'SIMULATED_SOURCE_PERCENT_PER_STACK_SKILL_DAMAGE'};
  if(nghiaTuyetStatus&&nghiaTuyetStacks>0)hit.mobileSourceNghiaTuyetAttack={sourceEffectId:'99',stacks:nghiaTuyetStacks,bonusPerCounter:nghiaTuyetPerCounter,
@@ -4887,7 +5029,7 @@ function sealPanel(){
 }
 nlContentCHeroPanel=heroPanel;
 // Adapter supplies the original Content C eligibility and price, not a second catalogue UI.
-window.__NL_MOBILE_RECRUIT__=Object.freeze({rows:()=>[...HERO.values()].map(h=>({id:h.id,name:h.name,faction:h.faction||'',method:h.towerGate?'tower':'story',stage:h.gate,silver:h.silver,soul:h.towerGate?h.soulCost:0,tower:h.towerGate||0,ready:heroReady(h)})),recruit});
+window.__NL_MOBILE_RECRUIT__=Object.freeze({rows:()=>[...HERO.values()].map(h=>({id:h.id,name:h.name,faction:h.faction||'',method:h.towerGate?'tower':'story',stage:h.gate,silver:h.silver,soul:h.towerGate?h.soulCost:0,tower:h.towerGate||0,ready:heroReady(h)})),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
 let beautyPage=0,beautyHero='',beautyGiftId='fam_9';
 function mobileBeautyPanel(){
  if(!owned(beautyHero))beautyHero=game.roster[0]||'';

@@ -18,17 +18,27 @@ function nlProgressionGate(n,g=game){
 if(window.__P2_ENABLE_QA__)window.__NL_PROGRESS_QA__=Object.freeze({snapshot:()=>nlUnifiedProgression(),gate:n=>nlProgressionGate(n)});
 // Shared recruit transaction. Adapters retain their verified route-specific rules;
 // all use the same single debit, roster grant, task, receipt and Save.
+// === SHARED-RECRUIT-GRANT ===
+function nlRecruitGrant(target,q){
+ if(!target||!q||typeof q.id!=='string'||!q.id||!Array.isArray(target.roster)||!target.hero||target.roster.includes(q.id)||target.hero[q.id])return false;
+ const a=target.nlClassicA||(target.nlClassicA={});
+ if(!Array.isArray(a.recruitReceipts))a.recruitReceipts=[];
+ if(a.recruitReceipts.some(x=>x.id===q.id))return false;
+ target.roster.push(q.id);target.hero[q.id]={level:1,xp:0,troops:160};
+ if(!target.troopModes||typeof target.troopModes!=='object')target.troopModes={};
+ if(q.type)target.troopModes[q.id]=q.type;
+ a.recruitReceipts.push({id:q.id,method:q.method,stage:q.stage||null,cost:q.silver||0,soul:q.soul||0,at:Date.now(),source:q.source||'SIMULATED'});
+ a.recruitReceipts=a.recruitReceipts.slice(-240);
+ return true;
+}
+// === END SHARED-RECRUIT-GRANT ===
 function nlRecruitCommit(q){
  if(battle||!q||!q.id||!Number.isSafeInteger(q.silver)||q.silver<0||!q.ready()||game.roster.includes(q.id)||game.hero[q.id])return false;
  const a=nlAState();
  if(a.recruitReceipts.some(x=>x.id===q.id)||!payment({silver:q.silver}))return false;
  const id=q.id;
- game.roster.push(id);game.hero[id]={level:1,xp:0,troops:160};
- if(!game.troopModes||typeof game.troopModes!=='object')game.troopModes={};
- if(q.type)game.troopModes[id]=q.type;
+ if(!nlRecruitGrant(game,q))return false;
  if(q.after)q.after();
- a.recruitReceipts.push({id,method:q.method,stage:q.stage||null,cost:q.silver,soul:q.soul||0,at:Date.now(),source:'SIMULATED'});
- a.recruitReceipts=a.recruitReceipts.slice(-240);
  countTask('recruit');log('Chiêu mộ '+(HEROES[id]?.name||q.name||id)+' · '+fmt(q.silver)+' Bạc.');
  save();render();return true;
 }
