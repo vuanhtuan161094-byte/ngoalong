@@ -382,6 +382,15 @@ def payload(private_wly2=None) -> str:
           "missingCharacter":missing_character,"unusedArtIds":unused_art_ids}, ensure_ascii=False))
     hero_systems = (TOOLS / "nl_hero_systems_v1.js").read_text(encoding="utf-8")
     hero_style = (TOOLS / "nl_hero_systems_v1.css").read_text(encoding="utf-8") + "\n" + (TOOLS / "nl_imperial_design.css").read_text(encoding="utf-8")
+    rc_root = ROOT / "assets/ngoalong/ui/royal-crimson"
+    rc_fonts = [("Viaoda Libre", "ViaodaLibre-Regular.ttf", "400"), ("Playfair Display", "PlayfairDisplay[wght].ttf", "400 900"), ("Be Vietnam Pro", "BeVietnamPro-Regular.ttf", "400"), ("Be Vietnam Pro", "BeVietnamPro-SemiBold.ttf", "600")]
+    for family, filename, weight in rc_fonts:
+        font = rc_root / "fonts" / filename
+        if font.is_file():
+            hero_style += "\n@font-face{font-family:\"" + family + "\";src:url(data:font/ttf;base64," + b64encode(font.read_bytes()).decode("ascii") + ") format(\"truetype\");font-style:normal;font-weight:" + weight + ";font-display:swap;}"
+    rc_pack = rc_root / "runtime.json"
+    rc_assets = json.loads(rc_pack.read_text(encoding="utf-8")) if rc_pack.is_file() else {}
+    hero_systems = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + hero_systems
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")
     if any(hero_systems.count(marker) != 1 for marker in placeholders) or "</script" in hero_systems.lower() or "</style" in hero_style.lower():
         raise ValueError("Invalid hero systems source or art/style placeholder")

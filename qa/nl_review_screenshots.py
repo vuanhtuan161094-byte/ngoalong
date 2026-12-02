@@ -349,7 +349,7 @@ def main() -> int:
         server.shutdown()
         server.server_close()
 
-    expected_screens = 45 if args.landscape else 30
+    expected_screens = 15 * (1 + int(args.mobile) + int(args.landscape))
     results["status"] = "PASS" if len(results["screens"]) == expected_screens and not results["errors"] else "BLOCKED_OR_FAIL"
     (args.out / "results.json").write_text(json.dumps(results, indent=2, ensure_ascii=False), encoding="utf-8")
     print("status:", results["status"], "screenshots:", len(results["screens"]))

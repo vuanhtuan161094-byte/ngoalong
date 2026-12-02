@@ -1515,13 +1515,13 @@ function guideQuote(id){
  const first=matches[0];
  if(matches.some(x=>x.kind!==first.kind||x.soulCost!==first.soulCost||x.minFloor!==first.minFloor||x.requiredRenown!==first.requiredRenown||x.recruitFeeSilver!==first.recruitFeeSilver))return null;
  const tower=first.kind==='TRIAL_TOWER';
- return {id,name:first.name,method:tower?'tower':'renown',stage:0,prestige:first.requiredRenown||0,silver:tower?0:first.recruitFeeSilver||0,soul:first.soulCost||0,tower:first.minFloor||0,source:first.source,realm:first.realm,classification:'GUIDE_20260930',ready:tower?floor()>=first.minFloor&&state().soul>=first.soulCost:game.prestige>=first.requiredRenown};
+ return {id,name:first.name,method:tower?'tower':'renown',stage:0,prestige:first.requiredRenown||0,silver:tower?0:first.recruitFeeSilver||0,soul:first.soulCost||0,tower:first.minFloor||0,source:first.source,realm:first.realm,classification:'GUIDE_20260930',ready:tower?floor()>=first.minFloor&&state().soul>=first.soulCost:String(game.nation).toUpperCase()===first.realm&&game.prestige>=first.requiredRenown};
 }
 function guideRecruit(id){
  const q=guideQuote(id),h=HERO.get(id)||HEROES[id];if(!q||!h||battle||owned(id)||!q.ready||game.silver<q.silver)return false;
  // Register native descriptors from the same engine, never an independent roster.
  if(typeof nlRecruitCommit!=='function')return false;
- return nlRecruitCommit({id,name:h.name,type:h.type,method:q.method,stage:0,silver:q.silver,soul:q.soul,ready:()=>{const now=guideQuote(id);return !!now?.ready&&!owned(id)&&game.silver>=now.silver;},after:()=>{if(q.soul)state().soul-=q.soul;state().recruits[id]=true;}});
+ return nlRecruitCommit({id,name:h.name,type:h.type,method:q.method,stage:0,silver:q.silver,soul:q.soul,source:'GUIDE_20260930',ready:()=>{const now=guideQuote(id);return !!now?.ready&&!owned(id)&&game.silver>=now.silver;},after:()=>{if(q.soul)state().soul-=q.soul;state().recruits[id]=true;}});
 }
 function heroReady(h){return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
 function recruit(id){

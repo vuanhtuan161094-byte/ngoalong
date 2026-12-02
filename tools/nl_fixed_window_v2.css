@@ -351,3 +351,39 @@ body{background:#0a1417!important}
  #app[data-nl-art-direction] #view .nlh-art-identity h2{font-size:clamp(30px,3vw,44px)}
  #app[data-nl-art-direction] #view .nlh-main-body .nlh-hero-stat{padding:10px 12px}
 }
+
+/* Royal Crimson shared chrome: actual native routes, 7+1 rail and 8 dock. */
+@media(min-width:1000px){
+#app[data-rc-ui]>.shell{position:relative!important;grid-template-columns:144px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 58px!important;max-width:none!important}
+#app[data-rc-ui]>.shell>.main{grid-column:2!important;grid-row:1!important;min-width:0!important;padding:5px 8px!important}
+#app[data-rc-ui]>.shell>.sidebar{grid-area:1/1/3/3!important;height:100%!important;min-height:0!important;width:100%!important;display:grid!important;grid-template-columns:136px repeat(8,minmax(0,1fr))!important;grid-template-rows:repeat(8,minmax(0,1fr)) 52px!important;gap:4px!important;padding:4px!important;background:none!important;border:0!important;pointer-events:none!important;z-index:12;position:relative!important;overflow:hidden!important}
+#app[data-rc-ui]>.shell>.sidebar:before,#app[data-rc-ui]>.shell>.sidebar:after{content:"";position:absolute;z-index:-1;background:linear-gradient(135deg,#46263d,#21131f);border:1px solid #d9aa9e65}
+#app[data-rc-ui]>.shell>.sidebar:before{inset:0 auto 0 0;width:139px}
+#app[data-rc-ui]>.shell>.sidebar:after{inset:auto 0 0 139px;height:57px}
+#app[data-rc-ui]>.shell>.sidebar :is(.ruler,.side-foot){display:none!important}
+#app[data-rc-ui]>.shell>.sidebar :is(.nav,.rc-direct-tavern){pointer-events:auto!important;align-self:stretch!important;min-width:0!important;min-height:0!important;width:100%!important;height:100%!important;display:flex!important;gap:4px!important;align-items:center!important;justify-content:center!important;padding:4px!important;margin:0!important;background:linear-gradient(135deg,#46263d,#21131f)!important;border:1px solid #d9aa9e45!important;border-radius:3px!important;color:#f7e5df!important;font:600 11px "Be Vietnam Pro",system-ui,sans-serif!important;white-space:normal!important;line-height:1.12!important;cursor:pointer}
+#app[data-rc-ui]>.shell>.sidebar .rc-rail-nav{flex-direction:row!important;justify-content:flex-start!important;padding-left:8px!important;text-align:left!important}
+#app[data-rc-ui]>.shell>.sidebar .rc-dock-nav{flex-direction:column!important;text-align:center!important}
+#app[data-rc-ui]>.shell>.sidebar :is(.nav,.rc-direct-tavern) .ico{width:35px!important;height:35px!important;flex:0 0 35px!important;display:grid!important;place-items:center!important;font-size:19px!important;color:#e8bd75!important}
+#app[data-rc-ui]>.shell>.sidebar .rc-dock-nav .ico{width:24px!important;height:24px!important;flex-basis:24px!important}
+#app[data-rc-ui]>.shell>.sidebar .rc-gold-icon{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #100913)}
+#app[data-rc-ui]>.shell>.sidebar :is(.nav,.rc-direct-tavern).active:not(.rc-subroute-active){background:linear-gradient(130deg,#84334f,#46263d)!important;border-color:#e8bd75!important;box-shadow:inset 0 0 8px #d9aa9e55,0 0 8px #e8bd7555}
+#app[data-rc-ui]>.shell>.sidebar .rc-subroute-active{box-shadow:none!important}
+#app[data-rc-ui]>.topbar{background:linear-gradient(90deg,#46263d,#21131f)!important;border-color:#d9aa9e70!important}
+#app[data-rc-ui]>.topbar .resources .res{background:none!important;border:0!important;box-shadow:none!important}
+#app[data-rc-ui]>.topbar .resources .res span{display:flex;align-items:center;gap:3px;color:#f7e5df!important}
+#app[data-rc-ui]>.topbar .rc-resource-icon{width:23px;height:23px;object-fit:contain}
+#app[data-rc-ui] #view .rc-tavern{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)!important;padding:8px!important;gap:8px!important}
+#app[data-rc-ui] #view .rc-tavern-host{background:linear-gradient(180deg,#21131f40,transparent 40%,#21131f80)!important}
+#app[data-rc-ui] #view .rc-tavern-host h2{font-family:"Viaoda Libre",Georgia,serif!important;font-size:42px!important}
+#app[data-rc-ui] #view .rc-tavern-filters input{width:0}
+#app[data-rc-ui] #view .rc-hero-card{border:0!important;box-shadow:none!important;overflow:visible!important;background:radial-gradient(ellipse,#84334f,#21131f 70%)!important}
+#app[data-rc-ui] #view .rc-hero-card:after{content:"";position:absolute;inset:-8px -6px;pointer-events:none;background-image:var(--rc-dragon-frame,none);background-size:100% 100%;z-index:3;border:1px solid #d9aa9e75;border-radius:5px}
+#app[data-rc-ui] #view .rc-hero-card.selected:after{filter:drop-shadow(0 0 4px #ffd78d);border-color:#e8bd75}
+#app[data-rc-ui] #view .rc-hero-card .rc-frame-crown{display:none}
+#app[data-rc-ui] #view .rc-hero-card img{inset:7px;width:calc(100% - 14px);height:calc(100% - 14px)}
+#app[data-rc-ui] #view .rc-card-label{bottom:9px;left:9px;right:9px}
+#app[data-rc-ui] #view .rc-card-label b{font-size:18px!important}
+#app[data-rc-ui] #view .rc-contract{grid-template-columns:minmax(0,1fr) auto auto}
+#app[data-rc-ui] #view .rc-primary{font:600 13px "Be Vietnam Pro",system-ui,sans-serif!important}
+}

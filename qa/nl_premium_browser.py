@@ -21,7 +21,7 @@ with sync_playwright() as p:
             assert page.locator(".nlh-main-body").count()==1
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2")
             if width>650:
-                assert page.evaluate("document.querySelector('#sidebar').getBoundingClientRect().height<=45")
+                assert page.evaluate("""() => {const sidebar=document.querySelector("#sidebar"), box=sidebar.getBoundingClientRect();return [...sidebar.querySelectorAll(".nav[data-tab],.rc-direct-tavern")].every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=box.left-2&&r.right<=box.right+2&&r.top>=box.top-2&&r.bottom<=box.bottom+2})}""")
                 assert page.evaluate("document.querySelector('.nlh-toolbar').getBoundingClientRect().width<=145")
             if tab=="troops":
                 # Exercise the actual selected-hero control instead of merely checking a screenshot.
