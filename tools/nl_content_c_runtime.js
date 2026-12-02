@@ -3087,7 +3087,52 @@ function enemyScale(o,units,scale,raw){
  const ratio=o.kind==='npc'?clamp(Math.sqrt(soldier(raw)/avg),.82,1.22):clamp(Math.sqrt(soldier(raw)/Math.max(200,250+scale*90)),.75,1.45);
  return {stage,ratio,difficulty:clamp(1+Math.max(0,scale-28)*.025,1,2.8)};
 }
-function openObjective(o,units,scale){
+// D functional closure: NPCs need playable role-compatible skills, not exact
+// Wiki secondary clauses. Source metadata remains immutable for inspection.
+function mobileNpcSkillNeedsReplacement(d){
+ const secondary=String(d?.skillFieldProvenance?.secondaryEffects||'');
+ return !d||String(d.sourceSkillClassification||'').startsWith('SIMULATED_FALLBACK')||/UNRESOLVED|PARTIAL/.test(secondary)||!Number.isFinite(d.mult)||!d.pattern||!d.kind;
+}
+let mobileNpcHeroSkillPool;
+function mobileNpcSkillPool(){
+ if(mobileNpcHeroSkillPool)return mobileNpcHeroSkillPool;
+ const pool=[];
+ for(const record of Object.values(MOBILE_HERO_SOURCE?.details||{})){
+   for(const stage of (record.stages||[]).slice().sort((a,b)=>a.q-b.q)){
+     const skill=stage.skill;if(!skill?.name||!skill.desc)continue;
+     const rows=(skill.buffs||[]).map(id=>({id:String(id),name:MOBILE_BUFFS.records?.[String(id)]?.name})).filter(x=>x.name);
+     const d=descriptor(skill,'infantry',false,rows);
+     if(mobileNpcSkillNeedsReplacement(d)||d.sourceNoHealing||d.sourceMoraleOnly||d.mult<=0||d.sourceTargetMode==='ALL_UNITS_EXCEPT_SELF')continue;
+     if(!['single','row','column','back','all','heal'].includes(d.pattern)||!['physical','magic','tactic'].includes(d.kind))continue;
+     if((d.sourceApplications||[]).some(a=>a.unresolvedMechanics?.length))continue;
+     pool.push({sourceId:String(record.id),name:skill.name,descriptor:d});break;
+   }
+ }
+ mobileNpcHeroSkillPool=pool;return pool;
+}
+function mobileNpcPlayableSkill(unit,role,boss,scale,objectiveId,sourceProbe=false,original=null){
+ const d=original||descriptor(unit.skill,role,boss,unit.effects);
+ if(sourceProbe||!mobileNpcSkillNeedsReplacement(d))return d;
+ const support=['support','drum','dancer'].includes(role),kind=role==='strategist'?'magic':role==='cavalry'?'tactic':'physical';
+ const pool=mobileNpcSkillPool(),preferred=pool.filter(x=>support?x.descriptor.pattern==='heal':x.descriptor.pattern!=='heal'&&x.descriptor.kind===kind);
+ const broad=preferred.length?preferred:pool.filter(x=>support?x.descriptor.pattern==='heal':x.descriptor.pattern!=='heal');
+ let hash=2166136261;for(const ch of String(objectiveId)+'|'+unit.slot+'|'+unit.name+'|'+role)hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0;
+ const donor=broad.length?broad[hash%broad.length]:null;
+ // Stat scaling is already handled in enemyScale. Bound skill budget so
+ // importing a late-game coefficient never destroys low-level encounters.
+ const band=clamp((Number(scale)||1)/90,0,1),budget=(boss?1.85:1.45)+band*.65;
+ const base=donor?structuredClone(donor.descriptor):inferredDescriptor(support?'Hồi quân':role==='archer'?'Xuyên trận':'Chiến pháp',role,boss);
+ const multi=Array.isArray(base.sourceHitMultipliers)?base.sourceHitMultipliers.reduce((n,v)=>n+Math.max(0,Number(v)||0),0):Math.max(1,Number(base.sourceHitCount)||1);
+ const spread=base.pattern==='all'?2.6:['row','column'].includes(base.pattern)?1.5:base.pattern==='heal'?Math.max(1,(base.healCount||2)*.6):1;
+ const waves=base.sourceHealWaves?.length||1;
+ base.mult=clamp(Number(base.mult)||1,.05,budget/Math.max(1,multi*spread*waves));
+ if(base.sourceHealWaves)base.sourceHealWaves=base.sourceHealWaves.map(w=>({...w,mult:Math.min(Number(w.mult)||0,base.mult)}));
+ base.sourceMoraleCost=100;
+ base.sourceSkillClassification='PROJECT_SIMULATED_NPC_PLAYABLE_SKILL';
+ base.npcSkillAdapter={policy:'ROLE_MATCHED_STABLE_HERO_POOL',sourceSkill:d?.sourceSkillName||d?.tag||null,donorHeroId:donor?.sourceId||null,donorSkill:donor?.name||base.tag,scale:Number(scale)||1,budget};
+ return base;
+}
+function openObjective(o,units,scale,sourceProbe=false){
  if(battle||nlAState().orders<1||!game.slots.some(id=>id&&game.hero[id]?.troops>=30))return false;
  // A fresh player may start the first Mobile NPC directly. Other objective
  // kinds still require milestone 1; stage 1 is only a native P2 launch template.
@@ -3102,7 +3147,8 @@ function openObjective(o,units,scale){
   e.id='c-'+i;e.slot=slot;delete e.nlTroopV2;delete e.nlA1BossSkill;delete e.skillId;delete e.skillKey;delete e.npcUnitId;delete e.npcProfileId;e.name=u.name;e.troop=role;e.type=role==='spear'?'infantry':(['drum','dancer','support'].includes(role)?'support':role);
   e.icon=({archer:'🏹',cavalry:'🐎',spear:'🔱',strategist:'🪶',support:'📜',drum:'🥁',dancer:'💃'})[role]||'🛡️';
   e.skill=typeof u.skill==='object'?String(u.skill?.name||'Chiến pháp'):String(u.skill||'Chiến pháp');
-  e.nlCDescriptor=descriptor(u.skill,role,boss,u.effects);
+  e.nlCDescriptor=o.kind==='npc'?mobileNpcPlayableSkill(u,role,boss,scale,o.id,sourceProbe):descriptor(u.skill,role,boss,u.effects);
+  if(e.nlCDescriptor.npcSkillAdapter)e.skill=e.nlCDescriptor.tag;
   if(Number.isFinite(e.nlCDescriptor?.sourceMoraleCost)&&e.nlCDescriptor.sourceMoraleCost>130)
     e.nlSourceMoraleCap=clamp(e.nlCDescriptor.sourceMoraleCost,131,200);
   e.nlMobileSource={npcId:o.id||null,troopId:u.sourceTroopId||null,troopType:u.sourceTroopType||null,
@@ -3112,7 +3158,7 @@ function openObjective(o,units,scale){
    sourceEffectsOwnerNpcId:u.sourceEffectsOwnerNpcId||o.id||null,
    sourceEffectsClassification:u.provenance==='SOURCE_EXACT_WITH_P2_ADAPTER'?'SOURCE_EXACT':
      (Array.isArray(u.effects)&&u.effects.length?'SOURCE_EXACT_FROM_DONOR':'SIMULATED_OR_EMPTY'),
-   skillAdapter:e.nlCDescriptor.sourceSkillClassification||'SIMULATED_LEGACY_LABEL',
+   skillAdapter:e.nlCDescriptor.sourceSkillClassification||'SIMULATED_LEGACY_LABEL',npcSkillAdapter:e.nlCDescriptor.npcSkillAdapter||null,
    adapter:u.provenance||'PROJECT_SIMULATED'};
   const {ratio,difficulty}=power,sourceTroop=MOBILE_TROOPS.units[String(u.sourceTroopId||'')];
   if(u.sourceTroopId&&!sourceTroop)throw Error('UNKNOWN_MOBILE_NPC_TROOP:'+u.sourceTroopId);
@@ -3183,10 +3229,10 @@ function startTroopTrial(id){
  if(!troopTrialReady(id))return false;const row=MOBILE_TROOPS.units[id],scale=clamp(2+nat(row.tier)*3,2,28),role=MOBILE_TROOP_ROLES[row.type]||'infantry';
  return openObjective({kind:'troop-trial',id:String(id),title:'Diễn võ · '+row.name,boss:false,scale,xp:95+scale*12},[{slot:4,name:row.name,role,label:row.typeName,sourceTroopId:String(id),sourceTroopType:row.type,troops:250+scale*90,skill:'Diễn võ',provenance:'SIMULATED_TRIAL_SOURCE_COEFFICIENTS'}],scale);
 }
-function startNpc(id,repeat=false){
+function startNpc(id,repeat=false,sourceProbe=false){
  if(repeat?!canReplayNpc(id):!readyNpc(id))return false;const r=NPC.get(id),scale=npcDifficulty(r);
  return openObjective({kind:'npc',id,mapId:r.map.id,title:r.map.name+' · '+r.n.name+(repeat?' · Tái chiến':''),boss:r.n.boss,scale,repeat:!!repeat,xp:repeat?Math.floor((95+scale*12)*.4):95+scale*12,
-  mobileSource:{url:r.n.sourceUrl||null,record:structuredClone(r.n.source||{}),formation:structuredClone(r.n.units||[]),formationAdapter:r.n.provenance}},r.n.units,scale);
+  mobileSource:{url:r.n.sourceUrl||null,record:structuredClone(r.n.source||{}),formation:structuredClone(r.n.units||[]),formationAdapter:r.n.provenance}},r.n.units,scale,sourceProbe&&window.__P2_ENABLE_QA__===true);
 }
 const TOWER_ROLE_NAMES={infantry:'Bộ binh',spear:'Thương binh',cavalry:'Kỵ binh',archer:'Cung thủ',strategist:'Mưu sĩ',support:'Hỗ trợ',drum:'Cổ thủ',dancer:'Vũ cơ'};
 function towerPlan(n){
@@ -3255,12 +3301,32 @@ nlContentCSettle=function(o){
  }
  return {};
 };
+function mobileHeroExplicitTagApps(skill,existing=[]){
+ const text=String(skill?.desc||''),f=mobileTextKey(text),rows=[];
+ const tags=new Set([...f.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]));
+ if(!tags.size)return rows;
+ const known=new Set(existing.map(x=>String(x.sourceId)));
+ for(const [id,record] of Object.entries(MOBILE_BUFFS.records||{})){
+   if(known.has(id)||!MOBILE_SOURCE_STATUS_RULES[id]||!record?.name)continue;
+   const tag=mobileTextKey(record.name);if(!tags.has(tag))continue;
+   const at=f.indexOf('['+tag+']'),prefix=f.slice(Math.max(0,at-100),at);
+   if(!/(?:nhan|duoc|bi|roi vao|thi trien|mang)\s*(?:(?:hieu qua|trang thai)\s*)?(?:\[[^\]]+\]\s*,?\s*)*$/.test(prefix))continue;
+   const following=f.slice(at,at+140),duration=following.match(/(?:duy tri|keo dai)\s+(\d+)\s*luot/);
+   const detail=duration?duration[1]+' lượt':'2 lượt';
+   const apps=mobileSourceApplications(skill,[{id,name:record.name,detail}]);
+   for(const app of apps)if(!known.has(String(app.sourceId))){
+     rows.push({...app,formulaClassification:duration?app.formulaClassification||'DERIVED_FROM_HERO_TAG':'SIMULATED_HERO_TAG_DEFAULT_TWO_TURNS'});known.add(String(app.sourceId));
+   }
+ }
+ return rows;
+}
 function mobileHeroSkill(id){
  if(id===MOBILE_CHILD_ID){const d=childSkillDescriptor(childState());return d?.nlMobileHeroSkill?d:null;}
  const quality=mobileHeroQuality(id),skill=quality?.stage?.skill;
  if(!skill?.name||!skill.desc)return null;
  const effects=(skill.buffs||[]).map(id=>({id:String(id),name:MOBILE_BUFFS.records[String(id)]?.name})).filter(x=>x.name);
  const d=descriptor(skill,HEROES[id]?.type||'infantry',false,effects),fold=mobileTextKey(skill.desc);
+ const supplementary=mobileHeroExplicitTagApps(skill,d.sourceApplications||[]);if(supplementary.length)d.sourceApplications=[...(d.sourceApplications||[]),...supplementary];
  // Only literal, unambiguous support amounts. A variable in braces is deliberately not invented.
  const ally=fold.match(/(tuong khac cua phe ta|toan phe ta) (?:hoi|tang) (\d+)(?:\+\{[^}]+\})? si khi/);
  const enemy=fold.match(/(?:toan phe dich giam|giam) (\d+) si khi(?: toan phe dich)?/);
@@ -4419,6 +4485,15 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false,phase='after
  if(!skipMoraleDispel&&cleanse)for(const u of target)changed=mobileBookCleanse(u,cleanse[1]?Number(cleanse[1]):/toan bo|tat ca/.test(cleanse[0])?Infinity:1)>0||changed;
  const dispel=f.match(/giai tru\s*(?:(\d+)|toan bo|tat ca)?\s*(?:trang thai|hieu qua)\s*co loi/);
  if(!skipMoraleDispel&&dispel)for(const u of enemyTargets)changed=mobileBookDispel(u,dispel[1]?Number(dispel[1]):/toan bo|tat ca/.test(dispel[0])?Infinity:1)>0||changed;
+ // Only explicit bracketed effect applications; existing direct handlers own numerical clauses.
+ if(!changed&&!skipMoraleDispel){
+   const apps=mobileHeroExplicitTagApps(passive).filter(app=>!String(app.mechanic).startsWith('instant-')&&app.mechanic!=='pre-hit-moon-soul-break');
+   for(const app of apps){
+     if(app.requiresSourceEffectId||app.requiresAnySourceEffectIds||app.condition)continue;
+     const units=app.scope==='self'?[actor]:app.scope==='allies'?allies:app.scope==='enemies'?enemies:app.scope==='targets'?enemyTargets:[];
+     for(const u of units)if(u.hp>0&&applyMobileSourceStatus(u,{...app,formulaClassification:app.formulaClassification||'SIMULATED_HERO_PASSIVE_STATUS'},actor))changed=true;
+   }
+ }
  return changed;
 }
 function mobileHeroReactiveDispatch(actor,phase,context={}){
@@ -5286,7 +5361,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-nlc-acti
  if(a==='npc-page')npcPage=Math.max(0,npcPage+delta);else if(a==='hero-page')heroPage=Math.max(0,heroPage+delta);else if(a==='book-page')bookPage=Math.max(0,bookPage+delta);else if(a==='horse-page')horsePage=Math.max(0,horsePage+delta);else if(a==='etch-page')etchPage=Math.max(0,etchPage+delta);else if(a==='child-skill-page')childSkillPage=Math.max(0,childSkillPage+delta);else if(a==='beauty-page')beautyPage=Math.max(0,beautyPage+delta);else if(a==='mobile-troop-page')mobileTroopPage=Math.max(0,mobileTroopPage+delta);else if(a==='unit-page')unitPage=Math.max(0,unitPage+delta);else if(a==='seal-page')sealPage=Math.max(0,sealPage+delta);else {const fn={npc:startNpc,'npc-repeat':id=>startNpc(id,true),recruit,'mobile-troop':tid=>mobileTroopChoose(heroId,tid),'mobile-troop-trial':startTroopTrial,'mobile-trait':tid=>mobileTraitChoose(heroId,tid),'mobile-tech':id=>mobileTechUpgrade(id,mobileTechLevel(id)+1),'mobile-elite-upgrade':mobileEliteUpgrade,'mobile-elite-reset':mobileEliteReset,'mobile-elite-assign':id=>mobileEliteAssign(mobileEliteHeroId,id),'mobile-elite-unassign':mobileEliteUnassign,'mobile-elite-skill-upgrade':key=>{const [eid,pos]=key.split(':');return mobileEliteSkillUpgrade(eid,Number(pos));},'mobile-elite-buy':key=>{const [mid,qty]=key.split(':');return mobileEliteBuyMaterial(mid,Number(qty));},'beauty-pendant':()=>mobileBeautyBuyPendants(1),'beauty-gift':key=>{const [id,n]=key.split(':');return mobileBeautyGift(id,'fam_9',Number(n));},'beauty-gift-owned':id=>mobileBeautyGiftOwned(id,beautyGiftId,1),'beauty-level':mobileBeautyUpgrade,'beauty-assign':id=>mobileBeautyAssign(beautyHero,id),'beauty-divorce':id=>mobileBeautyDivorce(beautyHero,id),'book-step':bookStep,'book-up':bookUpgrade,'book-equip':id=>trainingAssign('book',trainHero,id),'horse-step':horseStep,'horse-up':horseUpgrade,'horse-equip':id=>trainingAssign('horse',trainHero,id),'training-claim':id=>trainingClaim(Number(id)),'training-buy':id=>{const [k,n]=id.split(':');return trainingBuy(k,Number(n));},'etch-buy':etchBuy,'etch-up':id=>etchChange(id,'upgrade'),'etch-mix':id=>etchChange(id,'mix'),'etch-equip':id=>etchEquip(trainHero,id),'etch-remove':id=>etchRemove(trainHero,id),'child-start':id=>childStart(id),'child-birth':()=>childBirth(childName),'child-train':id=>childTrain(Number(id)),'child-train-safe':id=>childTrain(Number(id),true),'child-reroll':()=>childReroll(),'child-second':id=>childSecond(id),'child-graduate':childGraduate,'child-promote':id=>{const ok=childPromote(id);if(ok)childSkillPage=0;return ok;},tier4:tid=>choose4(heroId,tid),tower:startTower,'upgrade-seal':id=>upgradeSeal(id,sealTo),'activate-seal':activateSeal}[a];if(fn&&!fn(id))toast('Chưa đủ điều kiện hoặc tài nguyên.');return;}render();});
 const style=document.createElement('style');style.textContent='.nlc-row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #665e43}.nlc-row b,.nlc-row small{display:block}.nlc-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;max-width:57%}.nlc-actions button{white-space:normal!important;text-align:center}.nlc-row small,.nlc-pane p{font-size:10px}.nlc-row button,.nlc-nav button{font-size:11px;padding:5px 8px;white-space:nowrap}.nlc-nav{display:flex;align-items:center;gap:6px;margin:4px 0}.nlc-pane input,.nlc-pane select{max-width:100%;font-size:12px}.nlc-pane h3{margin:4px 0}.nlc-seal-wallet{padding:6px 8px;margin:4px 0;background:#102d28;border:1px solid #927849;border-radius:5px;font-size:11px}.nlc-seal-wallet b{color:#f0d18a}.nlc-seal-detail{margin-top:7px;padding:8px;border:1px solid #91764a;background:linear-gradient(140deg,#172c28,#17221f);border-radius:6px}.nlc-seal-detail h4{font-size:14px;margin:0 0 3px;color:#f1dcaa}.nlc-seal-detail h4 small{font-size:10px;color:#b9aa83}.nlc-seal-attr{display:grid;grid-template-columns:minmax(100px,1fr) auto;gap:2px 8px;padding:3px 0;border-bottom:1px solid #554d39;font-size:10px}.nlc-seal-attr b{color:#e7cf94}.nlc-seal-attr small{grid-column:1/-1;color:#aeb4a6;font-size:9px}.nlc-seal-attr i{font-style:normal;color:#87cdb0}.nlc-seal-calc{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:6px;padding-top:6px;border-top:1px solid #746342;font-size:10px}.nlc-seal-calc>b{flex-basis:100%;color:#edd59d}.nlc-seal-calc label{white-space:nowrap}.nlc-seal-calc input{width:48px;padding:3px;border:1px solid #806e49;border-radius:4px;background:#0b1c19;color:#fff;text-align:center}.nlc-seal-calc span{color:#e5d3a4}.nlc-seal-calc button{font-size:10px;padding:5px 7px}.nlc-tower-plan{margin:8px 0;padding:9px 11px;border:1px solid #786a47;border-radius:6px;background:linear-gradient(135deg,#29362f,#172522)}.nlc-tower-plan>b{display:block;color:#f1d797}.nlc-tower-plan>small{display:block;margin-top:3px;color:#c5b68e;font-size:10px}.nlc-tower-plan p{line-height:1.55;margin:6px 0;color:#c4cdc0}.nlc-tower-lineup{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:3px 10px;color:#e0d4b4;font-size:10px}.nlc-tower-reward{padding:7px 9px;background:#172c27;border-left:3px solid #c3a262;color:#e5d4a9;line-height:1.6}@media(max-width:560px){.nlc-tower-lineup{grid-template-columns:1fr}}';document.head.appendChild(style);
 nlMobileHeroApi=Object.freeze({quality:mobileHeroQuality,record:mobileHeroRecord,next:mobileHeroNext,materialQuote:mobileHeroMaterialQuote,buyMaterial:mobileHeroBuyMaterial,canAwaken:mobileHeroCanAwaken,awaken:mobileHeroAwaken,resetQuote:mobileHeroResetQuote,reset:mobileHeroReset,skill:mobileHeroSkill});
-if(window.__P2_ENABLE_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({counts:NL_CONTENT_C.counts,state:()=>structuredClone(state()),map:id=>MAP.get(id),npc:id=>NPC.get(id)?.n,readyNpc,startNpc,nextNpc:()=>structuredClone(nextNpc()),skillProbe,awakeningDescriptor:id=>structuredClone(awakeningDescriptor(id)),canReplayNpc,npcRepeatCount,npcDifficulty:id=>NPC.has(id)?npcDifficulty(NPC.get(id)):null,npcBaseStage,enemyScale,npcMerit:id=>NPC.has(id)?npcMerit(NPC.get(id)):null,npcReward:id=>{const r=NPC.get(id);return r?npcReward(r,true):null;},mapBonus:id=>MAP.has(id)?mapBonus(MAP.get(id)):null,startTower,towerPlan,towerRewards,navalQuote,startNaval,navalState:()=>structuredClone(navalState()),towerTarget:p2Target,recruit,choose4,upgradeSeal,activateSeal,sealReady:id=>sealReady(SEAL_BY_ID.get(sealKey(id))),sealActive:id=>sealActive(SEAL_BY_ID.get(sealKey(id))),sealActivation:id=>sealActivation(state(),id),sealActivationValue:(id,rank)=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealActivationValue(r,rank):0;},sealActivationCost,sealLevel:id=>sealLevel(state(),id),sealValue:id=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealValue(r,state()):null;},sealStatsForRuntime,sealQuote,sealMigration:legacySealStats,p2Unit,p2Hit,p2Heal,p2Morale,p2Status,p2StatusValue,p2StatusFactor,mobileSourceApplications,applyMobileSourceApplications,applyMobileSourceStatus,mobileRefreshSourceMaxTroops,mobileAppendSourceDeathHits,mobileSourceApplicationTargets,mobileSourceHitAttempts,mobileApplyPoisonTransmission,mobileBookCleanse,mobileBookDispel,mobileTechLevel,mobileTechValue,mobileTechQuote,mobileTechUpgrade,mobileTechCombat,mobileTechDamage,mobileTechCount:()=>MOBILE_TECH.length,mobileBeautyLevel,mobileBeautyQuote,mobileBeautyGift,mobileBeautyGiftOwned,mobileBeautyBuyPendants,mobileBeautyUpgrade,mobileBeautyAssign,mobileBeautyBonus,mobileBeautyRefundQuote,mobileBeautyDivorce,mobileBeautyCount:()=>Object.keys(MOBILE_BEAUTIES.beauties).length,bookGrade,bookLevel,bookQuote,bookStepQuote,bookStep,bookUpgrade,horseTier,horseStar,horseGate,horseQuote,horseStepQuote,horseStep,horseUpgrade,trainingAssign,trainingBuy,etchCount,etchBuy,etchQuote,etchChange,etchEquip,etchRemove,trainingModifiers,trainingCombat,trainingDaily:()=>structuredClone(trainingDaily()),trainingClaim,trainingCounts:()=>[MOBILE_BOOKS.length,MOBILE_HORSES.length,MOBILE_ETCH.length],childStart,childBirth,childCards,childGrowthBonus,childTrain,childReroll,childSecond,childGraduate,childNextPhase,childPromote,childSyncRoster,childSkillDescriptor,childAllowance,childSkills,childState:()=>structuredClone(childState()),mobileHeroRecord,mobileHeroQuality,mobileHeroNext,mobileHeroMaterialQuote,mobileHeroBuyMaterial,mobileHeroCanAwaken,mobileHeroAwaken,mobileHeroSkill,mobileHeroTroopAllowed,applyMobileTroopProfile,mobileTroopSourceId,mobileTroopProfile,mobileTroopRuntimeCoverage:()=>({...MOBILE_TROOP_RUNTIME_COVERAGE}),mobileTroopRuntimeProfileAudit,mobileEliteRuntimeAudit,mobileEliteConditionalBonuses,mobileElitePlan,wikiEliteApply,mobileEliteUpgradeQuote,mobileEliteLevel,mobileEliteSkillLevels,mobileEliteSkillQuote,mobileEliteUpgrade,mobileEliteSkillUpgrade,mobileEliteBuyMaterial,mobileEliteAssign,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteAppearanceCount:()=>MOBILE_ELITE_APPEARANCES.size,mobileEliteInventoryCount,mobileTroopAssigned,mobileTraitChoose,mobileTraitChoice,mobileTraitFactors,mobileTraitSupported:()=>[...MOBILE_TRAIT_SUPPORTED],mobileTroopChoose,mobileTroopCanSelect,mobileTroopChoice,mobileTroopQuote,mobileTroopCoefficients,mobileTroopPlayable:()=>MOBILE_TROOP_PLAYABLE.map(r=>r.id),mobileTroopCount:()=>Object.keys(MOBILE_TROOPS.units).length,mobileBuffCount:()=>Object.keys(MOBILE_BUFFS.records).length,mobileBuffSourceInfo:id=>({rule:MOBILE_SOURCE_STATUS_RULES[String(id)]||null,catalog:MOBILE_BUFFS.records?.[String(id)]||null}),credit,days:()=>dayId(),floor,descriptor,describeSkill:descriptor,skillAudit:mobileSkillAudit,mobileRepeatHit,mobilePassivePlan,mobilePassiveTargets,mobileHeroPassivePhase,mobileHeroPhasePassives,mobileHeroThreshold,mobileHeroThresholdCrosses,mobileHeroPassiveStackCount,mobileHeroReactiveDispatch,mobileApplyTurnPassives,mobileBookAction,mobileCampaignDrops:rollMobileCampaignDrops,family,tiers:()=>NL_C_TIER4.length,seals:()=>SEALS.length,sealCatalog:()=>structuredClone(SEALS),panels:()=>[campaignPanel(),heroPanel(),mobileTroopPanel(),mobileElitePanel(),troopPanel(),towerPanel(),sealPanel()]});
+if(window.__P2_ENABLE_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({counts:NL_CONTENT_C.counts,state:()=>structuredClone(state()),map:id=>MAP.get(id),npc:id=>NPC.get(id)?.n,readyNpc,startNpc,nextNpc:()=>structuredClone(nextNpc()),skillProbe,startNpcSourceProbe:(id,repeat=false)=>startNpc(id,repeat,true),mobileNpcPlayableSkill,mobileNpcSkillNeedsReplacement,awakeningDescriptor:id=>structuredClone(awakeningDescriptor(id)),canReplayNpc,npcRepeatCount,npcDifficulty:id=>NPC.has(id)?npcDifficulty(NPC.get(id)):null,npcBaseStage,enemyScale,npcMerit:id=>NPC.has(id)?npcMerit(NPC.get(id)):null,npcReward:id=>{const r=NPC.get(id);return r?npcReward(r,true):null;},mapBonus:id=>MAP.has(id)?mapBonus(MAP.get(id)):null,startTower,towerPlan,towerRewards,navalQuote,startNaval,navalState:()=>structuredClone(navalState()),towerTarget:p2Target,recruit,choose4,upgradeSeal,activateSeal,sealReady:id=>sealReady(SEAL_BY_ID.get(sealKey(id))),sealActive:id=>sealActive(SEAL_BY_ID.get(sealKey(id))),sealActivation:id=>sealActivation(state(),id),sealActivationValue:(id,rank)=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealActivationValue(r,rank):0;},sealActivationCost,sealLevel:id=>sealLevel(state(),id),sealValue:id=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealValue(r,state()):null;},sealStatsForRuntime,sealQuote,sealMigration:legacySealStats,p2Unit,p2Hit,p2Heal,p2Morale,p2Status,p2StatusValue,p2StatusFactor,mobileSourceApplications,applyMobileSourceApplications,applyMobileSourceStatus,mobileRefreshSourceMaxTroops,mobileAppendSourceDeathHits,mobileSourceApplicationTargets,mobileSourceHitAttempts,mobileApplyPoisonTransmission,mobileBookCleanse,mobileBookDispel,mobileTechLevel,mobileTechValue,mobileTechQuote,mobileTechUpgrade,mobileTechCombat,mobileTechDamage,mobileTechCount:()=>MOBILE_TECH.length,mobileBeautyLevel,mobileBeautyQuote,mobileBeautyGift,mobileBeautyGiftOwned,mobileBeautyBuyPendants,mobileBeautyUpgrade,mobileBeautyAssign,mobileBeautyBonus,mobileBeautyRefundQuote,mobileBeautyDivorce,mobileBeautyCount:()=>Object.keys(MOBILE_BEAUTIES.beauties).length,bookGrade,bookLevel,bookQuote,bookStepQuote,bookStep,bookUpgrade,horseTier,horseStar,horseGate,horseQuote,horseStepQuote,horseStep,horseUpgrade,trainingAssign,trainingBuy,etchCount,etchBuy,etchQuote,etchChange,etchEquip,etchRemove,trainingModifiers,trainingCombat,trainingDaily:()=>structuredClone(trainingDaily()),trainingClaim,trainingCounts:()=>[MOBILE_BOOKS.length,MOBILE_HORSES.length,MOBILE_ETCH.length],childStart,childBirth,childCards,childGrowthBonus,childTrain,childReroll,childSecond,childGraduate,childNextPhase,childPromote,childSyncRoster,childSkillDescriptor,childAllowance,childSkills,childState:()=>structuredClone(childState()),mobileHeroRecord,mobileHeroQuality,mobileHeroNext,mobileHeroMaterialQuote,mobileHeroBuyMaterial,mobileHeroCanAwaken,mobileHeroAwaken,mobileHeroSkill,mobileHeroTroopAllowed,applyMobileTroopProfile,mobileTroopSourceId,mobileTroopProfile,mobileTroopRuntimeCoverage:()=>({...MOBILE_TROOP_RUNTIME_COVERAGE}),mobileTroopRuntimeProfileAudit,mobileEliteRuntimeAudit,mobileEliteConditionalBonuses,mobileElitePlan,wikiEliteApply,mobileEliteUpgradeQuote,mobileEliteLevel,mobileEliteSkillLevels,mobileEliteSkillQuote,mobileEliteUpgrade,mobileEliteSkillUpgrade,mobileEliteBuyMaterial,mobileEliteAssign,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteAppearanceCount:()=>MOBILE_ELITE_APPEARANCES.size,mobileEliteInventoryCount,mobileTroopAssigned,mobileTraitChoose,mobileTraitChoice,mobileTraitFactors,mobileTraitSupported:()=>[...MOBILE_TRAIT_SUPPORTED],mobileTroopChoose,mobileTroopCanSelect,mobileTroopChoice,mobileTroopQuote,mobileTroopCoefficients,mobileTroopPlayable:()=>MOBILE_TROOP_PLAYABLE.map(r=>r.id),mobileTroopCount:()=>Object.keys(MOBILE_TROOPS.units).length,mobileBuffCount:()=>Object.keys(MOBILE_BUFFS.records).length,mobileBuffSourceInfo:id=>({rule:MOBILE_SOURCE_STATUS_RULES[String(id)]||null,catalog:MOBILE_BUFFS.records?.[String(id)]||null}),credit,days:()=>dayId(),floor,descriptor,describeSkill:descriptor,skillAudit:mobileSkillAudit,mobileRepeatHit,mobilePassivePlan,mobilePassiveTargets,mobileHeroPassivePhase,mobileHeroPhasePassives,mobileHeroThreshold,mobileHeroThresholdCrosses,mobileHeroPassiveStackCount,mobileHeroReactiveDispatch,mobileApplyTurnPassives,mobileBookAction,mobileCampaignDrops:rollMobileCampaignDrops,family,tiers:()=>NL_C_TIER4.length,seals:()=>SEALS.length,sealCatalog:()=>structuredClone(SEALS),panels:()=>[campaignPanel(),heroPanel(),mobileTroopPanel(),mobileElitePanel(),troopPanel(),towerPanel(),sealPanel()]});
 })();
 if(window.__P2_ENABLE_QA__&&window.__NL_CONTENT_C_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({...window.__NL_CONTENT_C_QA__,perform:(...args)=>p2Perform(...args)});
 // === end NL-CONTENT-C-V1 ===

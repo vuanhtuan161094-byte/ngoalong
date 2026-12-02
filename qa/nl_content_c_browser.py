@@ -133,6 +133,13 @@ def main():
               ['92','99','122'].every(id=>skillAudit.newSourceStatusIds.includes(id))&&
               skillAudit.simulatedFallback>0&&skillAudit.sourceEdition==='CURRENT_VNG_MOBILE_WIKI_VIETNAMESE'};
           checks.mobileNpcSkillAuditStats=skillAudit;
+          const simulatedNpc={slot:1,name:'QA NPC',skill:{name:'Kỹ năng thử',desc:'[Kế Sách] Gây sát thương và nhận [Hiệu ứng chưa hỗ trợ].'},effects:[]};
+          const originalNpc=c.describeSkill(simulatedNpc.skill,'strategist',false,[]);
+          const stableNpcA=c.mobileNpcPlayableSkill(simulatedNpc,'strategist',false,10,'qa-npc',false,originalNpc);
+          const stableNpcB=c.mobileNpcPlayableSkill(simulatedNpc,'strategist',false,10,'qa-npc',false,originalNpc);
+          checks.dNpcPlayableReplacement=c.mobileNpcSkillNeedsReplacement(originalNpc)&&stableNpcA.npcSkillAdapter?.policy==='ROLE_MATCHED_STABLE_HERO_POOL'&&
+            stableNpcA.mult>0&&stableNpcA.mult<=2.5&&stableNpcA.tag===stableNpcB.tag&&JSON.stringify(stableNpcA)===JSON.stringify(stableNpcB)&&
+            !c.mobileNpcPlayableSkill(simulatedNpc,'strategist',false,10,'qa-npc',true,originalNpc).npcSkillAdapter;
           checks.mobileItemSourceCatalogueStats=itemCounts;
           checks.mobileItemGenericFallbackStats=itemFallbackProbe;
           const mobileRoles={infantry:'1',spear:'10',cavalry:'11',archer:'12',strategist:'13'};
@@ -514,7 +521,7 @@ def main():
           q.setGame(troopBefore);
           const m=c.map('wiki-map-1'),n=m.npcs[0],orders=q.getGame().nlClassicA.orders,firstMerit=q.getGame().nlClassicA.merit;
           checks.difficultyRange=c.npcDifficulty(n.id)===1&&m.npcs.every(x=>c.npcDifficulty(x.id)>=1&&c.npcDifficulty(x.id)<=90);
-          checks.nativeStart=c.startNpc(n.id);checks.oneOrder=q.getGame().nlClassicA.orders===orders-1;
+          checks.nativeStart=c.startNpcSourceProbe(n.id);checks.oneOrder=q.getGame().nlClassicA.orders===orders-1;
           let b=q.debugBattle();
           checks.formation=b?.e.length===n.units.length&&b.e.every((e,i)=>e.slot===n.units[i].slot&&e.name===n.units[i].name);
           const firstSourceSkill=n.units[0]?.skill,firstEnemySkill=b?.e?.[0]?.nlCDescriptor;
@@ -876,7 +883,7 @@ def main():
             probeState.nlContentC.mobileCommanderLevel=440;
             for(const previous of probeMap.npcs.slice(0,moraleProbe.npcIndex))probeState.nlContentC.cleared[previous.id]=true;
             delete probeState.nlContentC.cleared[moraleProbe.npcId];q.setGame(probeState);
-            const launched=c.startNpc(moraleProbe.npcId),mb=q.debugBattle();
+            const launched=c.startNpcSourceProbe(moraleProbe.npcId),mb=q.debugBattle();
             const moraleUnit=mb?.e?.find(u=>u.nlMobileSource?.sourceSkillName==='Cổ Vũ'&&u.slot===moraleProbe.slot);
             const allies=(mb?.e||[]).filter(u=>u!==moraleUnit);for(const unit of mb?.e||[])unit.morale=0;if(moraleUnit)moraleUnit.morale=100;
             const beforeMoraleEvents=mb?.events?.length||0;if(moraleUnit)q.perform(moraleUnit);
@@ -896,7 +903,7 @@ def main():
             variableState.nlContentC.mobileCommanderLevel=440;
             for(const previous of variableMap.npcs.slice(0,variableMoraleProbe.npcIndex))variableState.nlContentC.cleared[previous.id]=true;
             delete variableState.nlContentC.cleared[variableMoraleProbe.npcId];q.setGame(variableState);
-            const variableLaunched=c.startNpc(variableMoraleProbe.npcId),variableBattle=q.debugBattle(),variableCaster=variableBattle?.e?.find(unit=>unit.slot===variableMoraleProbe.slot&&unit.nlMobileSource?.sourceSkillName==='Thiên Chinh'),
+            const variableLaunched=c.startNpcSourceProbe(variableMoraleProbe.npcId),variableBattle=q.debugBattle(),variableCaster=variableBattle?.e?.find(unit=>unit.slot===variableMoraleProbe.slot&&unit.nlMobileSource?.sourceSkillName==='Thiên Chinh'),
               variableRecipient=variableBattle?.e?.find(unit=>unit!==variableCaster&&unit.hp>0),variableEnemy=variableBattle?.p?.find(unit=>unit.hp>0);
             for(const unit of variableBattle?.e||[])unit.morale=0;for(const unit of variableBattle?.p||[])unit.morale=100;
             if(variableCaster)variableCaster.morale=100;
@@ -924,7 +931,7 @@ def main():
             g.nlContentC.mobileCommanderLevel=440;g.nlClassicA.orders=60;g.hero[id].troops=3000;
             for(const prev of map.npcs.slice(0,probe.npcIndex))g.nlContentC.cleared[prev.id]=true;
             delete g.nlContentC.cleared[probe.npcId];q.setGame(g);
-            return c.startNpc(probe.npcId)?q.debugBattle():null;
+            return c.startNpcSourceProbe(probe.npcId)?q.debugBattle():null;
           }
           const magicStackBattle=launchStatusProbe(magicStackProbe,true),magicStackCaster=magicStackBattle?.e?.find(unit=>unit.slot===magicStackProbe?.slot&&unit.nlMobileSource?.sourceSkillName==='Uy Chấn Tiêu Dao');
           if(magicStackBattle&&magicStackCaster){
