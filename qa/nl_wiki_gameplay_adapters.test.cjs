@@ -202,7 +202,7 @@ test('new Wiki statuses map to functional combat fields and keep undispellable v
  const code=between(read('tools/nl_content_c_runtime.js'),'function wikiExtraSourceApplications(','// === END WIKI-SHARED-STATUS-ADAPTER ===');
  const records=JSON.parse(read('data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/buff-map.json'));
  const data={statusEffects:{effects:{}}};
- const build=new Function('MOBILE_BUFFS','NL_GAME_DATA','mobileTextKey','clamp','MOBILE_SOURCE_CONFUSION','MOBILE_SOURCE_TURN_MORALE',code+'\nreturn wikiExtraSourceApplications')({records},data,x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase(),(v,a,b)=>Math.max(a,Math.min(b,v)),'confused',turnMoraleStatusValue);
+ const build=new Function('MOBILE_BUFFS','NL_GAME_DATA','mobileTextKey','clamp','MOBILE_SOURCE_CONFUSION','MOBILE_SOURCE_TURN_MORALE','MOBILE_LIFESTEAL_STATUS','MOBILE_NO_BUFFS_STATUS',code+'\nreturn wikiExtraSourceApplications')({records},data,x=>String(x).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase(),(v,a,b)=>Math.max(a,Math.min(b,v)),'confused',turnMoraleStatusValue,'mobile-source-lifesteal','mobile-source-no-buffs');
  const ids=['57','59','60','61','62','66','69','71','72','75','76','79','80','81','84','85','89','93','94','95','96','97','98'];
  const rows=build({desc:''},ids.map(id=>({id,detail:'20%'})),[]);
  assert.equal(rows.length,23);
@@ -318,4 +318,19 @@ test('Wiki low-troop skill keeps least-current-HP target selection and marks its
  assert.equal(lowTroopMultiplier(descriptor,{hp:500,maxHp:1000}),1.25);
  assert.equal(lowTroopMultiplier(descriptor,{hp:0,maxHp:1000}),1.5);
  assert.equal(lowTroopMultiplier({sourceTargetMode:'LEAST_TROOPS'},{hp:0,maxHp:1000}),1);
+});
+
+test('D02 captured variants compile to native status fields and conditional factors',()=>{
+ const src=read('tools/nl_content_c_runtime.js'),records=JSON.parse(read('data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/buff-page.json'));
+ const code=between(src,'function wikiExtraSourceApplications(','// === END WIKI-SHARED-STATUS-ADAPTER ===');
+ const data={statusEffects:{effects:{}}},clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fold=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
+ const build=new Function('MOBILE_BUFFS','NL_GAME_DATA','mobileTextKey','clamp',"MOBILE_SOURCE_CONFUSION","MOBILE_SOURCE_TURN_MORALE","MOBILE_LIFESTEAL_STATUS","MOBILE_NO_BUFFS_STATUS",code+'\nreturn wikiExtraSourceApplications')({records},data,fold,clamp,"confused","mobile-source-turn-morale","mobile-source-lifesteal","mobile-source-no-buffs");
+ const ids=["101","104","106","107","109","110","112","113","125","128","129","131","134","136","139","140","141","142","144","145","146","147","149","151","153","154","157","161","163","164","167","168","169","170","173","180","186","190","195","197","201","202","203","205","207","208","215","217","218","219","220","223","224","225","226","228","231","233","234","235","244","245","246","248","253","254","255","256","259","260","261","273","274","275","276","277","278","280","281","282","283","284","285","288","289","290","291","292","293","299","304","305","307","308","309","310","311","313","314","315","316","320"],rows=build({desc:''},ids.map(id=>({id,detail:'20% · 3 lượt'})),[]);
+ assert.equal(rows.length,ids.length);
+ assert.ok(rows.every(r=>r.kind&&r.values&&r.turns===3&&Object.values(r.values).every(v=>typeof v!=='number'||Number.isFinite(v))));
+ const factors=between(src,'// === D02-CONDITIONAL-FACTORS ===','// === END D02-CONDITIONAL-FACTORS ===');
+ const calc=new Function('wikiValue','clamp','nat','NL_GAME_DATA',factors+'\nreturn mobileD02Factors')((u,k)=>(u?.effects||[]).filter(e=>e.turns>0).reduce((n,e)=>n+(e.mobileSourceValues?.[k]||0),0),clamp,x=>Number.isSafeInteger(x)&&x>=0?x:0,data);
+ const a={hp:50,maxHp:100,troop:'archer',effects:[{turns:3,mobileSourceValues:{d02LowAttack:.2,d02ArcherAttack:.2,d02LineSkill:.2}}]},t={hp:50,maxHp:100,troop:'infantry',effects:[{turns:3,mobileSourceValues:{d02VsArcher:.2,d02LineSkillResist:.1,d02InfantryDefense:.2}}]};
+ const f=calc(a,t,'physical',true,'row',1);
+ assert.ok(Math.abs(f.attack-1.5)<1e-8&&Math.abs(f.taken-.7)<1e-8&&Math.abs(f.defense-1.2)<1e-8);
 });
