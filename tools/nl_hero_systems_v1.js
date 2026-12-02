@@ -344,7 +344,7 @@ const nlhPriorUnit=p2Unit;p2Unit=function(id,team,slot,stage){
  const unit=nlhPriorUnit.apply(this,arguments);if(team!=='p'||!unit||!nlhOwned(id)||battle?.mode==='cltq')return unit;
  const source=nlhSourceModifiers(id);
  for(const k of ['atk','catk','matk','def','tdef','mdef'])if(Number.isFinite(unit[k]))unit[k]=Math.max(1,(unit[k]+(source.flat[k]||0))*(1+(source.pct[k]||0)));
- const hpBefore=unit.maxHp,ratio=unit.hp/Math.max(1,hpBefore);unit.maxHp=Math.max(1,Math.round((hpBefore+source.hpFlat)*(1+source.hpPct)));unit.hp=Math.max(0,Math.min(unit.maxHp,Math.round(unit.maxHp*ratio)));
+ if(source.hpFlat||source.hpPct){const hpBefore=unit.maxHp,ratio=unit.hp/Math.max(1,hpBefore);unit.maxHp=Math.max(1,Math.round((hpBefore+source.hpFlat)*(1+source.hpPct)));unit.hp=Math.max(0,Math.min(unit.maxHp,Math.round(unit.maxHp*ratio)));}
  unit.dodge=Math.max(0,Math.min(.95,(unit.dodge||0)+source.dodge));unit.nlMobileHeroBuild=source;
  const b=nlhCombatGrowth(id),factor=(key,amount)=>{if(Number.isFinite(unit[key])&&amount)unit[key]=Math.max(1,Math.round(unit[key]*(1+amount)));};
  factor('atk',b.attackPct);factor('catk',b.attackPct+b.tacticAttackPct);factor('matk',b.attackPct+b.magicAttackPct);

@@ -3337,6 +3337,10 @@ function mobileHeroSkill(id){
    if(/\+\{/.test(ally[0]))d.sourceVariableMoraleUnresolved=true;
  }
  if(d.sourceSkillClassification?.startsWith('SIMULATED_FALLBACK')&&!d.sourceMoraleOnly){
+   // Preserve the validated native/awakening skill at initial quality. The
+   // simulated source fallback is restricted to earned higher-quality builds.
+   const record=mobileHeroRecord(id),initialQuality=Number.isInteger(HEROES[id]?.mobileStartingQuality)?HEROES[id].mobileStartingQuality:Math.min(...(record?.growth||[]).map(row=>row.q).filter(Number.isInteger));
+   if(quality.growth.q<6||quality.growth.q<=initialQuality)return null;
    // Keep the player's own skill identity. Missing coefficients use a bounded
    // native role template; explicit healing/support and known applications win.
    const support=/^\s*\[ho tro\]/.test(fold),healing=/tri lieu|hoi phuc (?:linh|binh luc)|hoi (?:linh|binh luc)/.test(fold);
