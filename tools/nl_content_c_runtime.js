@@ -1471,7 +1471,10 @@ function mobileSettleRecruitVouchers(target,aliases,details,profiles,grant){
   const available=(record?.growth||[]).map(g=>g.q).filter(Number.isInteger).sort((a,b)=>a-b);
   if(!available.length)continue;
   const rank=available.filter(q=>q<=v.q).at(-1)||available[0],owned=target.roster.includes(id)&&!!target.hero[id];
-  if(!owned&&!grant(target,{id,type:profile.type,method:'source-box',silver:0,source:v.classification}))continue;
+  const roleBySource={'步兵':'infantry','枪兵':'spear','槍兵':'spear','骑兵':'cavalry','騎兵':'cavalry','弓兵':'archer','文官':'strategist','官文':'strategist'};
+  const legal=(record.units||[]).map(x=>roleBySource[x]).filter(Boolean);
+  const role=legal.length&&!legal.includes(profile.type)?legal[0]:profile.type;
+  if(!owned&&!grant(target,{id,type:role,method:'source-box',silver:0,source:v.classification}))continue;
   const flags=target.heroDevelopment?.heroes?.[id]?.awakening,advanced=target.nlClassicAdvanced?.growth?.[id]?.awakened;
   const migrated=flags?.gold?8:flags?.orange?7:advanced?6:Number.isInteger(profile.mobileStartingQuality)?profile.mobileStartingQuality:available[0];
   const prior=available.filter(q=>q<=(Number.isInteger(ranks[id])?ranks[id]:owned?migrated:available[0])).at(-1)||available[0];

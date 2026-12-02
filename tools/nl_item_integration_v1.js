@@ -1254,6 +1254,11 @@ if(window.__P2_ENABLE_QA__){
       }
       return {ok:passed,crates:rows.length,options:rows.reduce((n,x)=>n+(x.effectRule?.outputs?.length||0),0),settled:receipts,saveVersion:fixture.version};
     },
+    chooseSourceItem:(id,choice)=>{
+      const nonce=nlItemHydrate().actionNonce+1;
+      const result=nlItemConsumableApi.exchangeSourceChoice(game,id,choice,'nli:ui:'+nonce);
+      nlItemApply(result,{actionNonce:nonce,noRender:true});return result;
+    },
     useItem:(id,heroId)=>{
       const nonce=nlItemHydrate().actionNonce+1;
       const result=nlItemConsumableApi.use(game,id,'nli:ui:'+nonce,heroId||nlItemHeroId());

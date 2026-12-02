@@ -37,6 +37,26 @@ def main():
             exactXpUse?.ok===true&&exactXpState.nlContentC.mobileCommanderLevel===11&&exactXpState.nlContentC.mobileCommanderXp===800&&
             exactXpState.version===5&&!exactXpState.nlItemsV1.stacks['mobile-vng-item-458']&&!exactXpState.nlItemsV1.stacks['mobile-vng-item-1105']&&Object.keys(exactXpState.nlItemsV1.receipts).length===2;
           q.setGame(exactItemBase);
+          // D03: fixture supplies owned crates only; the live transaction must
+          // itself acquire the exact roster ID, quality and receipt.
+          const voucherBase=q.getGame(),voucherFixture=structuredClone(voucherBase);
+          voucherFixture.silver=12345;
+          voucherFixture.nlContentC={...(voucherFixture.nlContentC||{}),mobileCommanderLevel:440,mobileAvatarUnlocks:{},mobileHeroVoucherClaims:{},mobileHeroGrantFloors:{}};
+          voucherFixture.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{'mobile-vng-item-840':1,'mobile-vng-item-1037':1,'mobile-vng-item-1081':1}};
+          q.setGame(voucherFixture);
+          const boxFirst=itemQa.useItem('mobile-vng-item-840'),boxSecond=itemQa.useItem('mobile-vng-item-1037'),boxChoice=itemQa.chooseSourceItem('mobile-vng-item-1081',1),voucherSave=q.getGame();
+          const voucherClaims=Object.values(voucherSave.nlContentC.mobileHeroVoucherClaims||{}),lu=voucherClaims.find(x=>x.sourceId==='4128')?.heroId,zhao=voucherClaims.find(x=>x.sourceId==='4124')?.heroId;
+          const liveVoucherUnit=lu?c.p2Unit(lu,'p',0,1):null,liveChoiceUnit=zhao?c.p2Unit(zhao,'p',0,1):null;
+          q.setGame(JSON.parse(JSON.stringify(voucherSave)));
+          const voucherReload=q.getGame(),voucherRepeat=itemQa.useItem('mobile-vng-item-840');
+          const d03VoucherRuntime=boxFirst?.ok&&boxSecond?.ok&&boxChoice?.ok&&lu&&zhao&&lu!==zhao&&voucherClaims.length===3&&
+            voucherSave.roster.filter(x=>x===lu).length===1&&voucherSave.roster.filter(x=>x===zhao).length===1&&
+            c.mobileHeroQuality(lu)?.growth.q>=7&&c.mobileHeroQuality(zhao)?.growth.q>=7&&
+            liveVoucherUnit?.nlMobileHero?.sourceId==='4128'&&liveChoiceUnit?.nlMobileHero?.sourceId==='4124'&&
+            voucherSave.silver===12345&&voucherReload.version===5&&voucherReload.roster.includes(lu)&&voucherReload.roster.includes(zhao)&&
+            !voucherRepeat?.ok&&Object.keys(voucherReload.nlItemsV1.receipts).length===3;
+          const d03VoucherDiagnostics={first:boxFirst?.code||boxFirst?.ok,second:boxSecond?.code||boxSecond?.ok,choice:boxChoice?.code||boxChoice?.ok,claims:voucherClaims,lu,zhao,roster:voucherSave.roster.length,silver:voucherSave.silver,receipts:Object.keys(voucherReload.nlItemsV1.receipts).length,unit:liveVoucherUnit?.nlMobileHero,choiceUnit:liveChoiceUnit?.nlMobileHero};
+          q.setGame(voucherBase);
           const heroBase=q.getGame(),extraIds=['3488','3531','3972','3973','3974','3975'].map(id=>'mobile-vng-hero-'+id),heroFixture=structuredClone(heroBase);
           heroFixture.cleared=Array.from({length:28},(_,i)=>i+1);heroFixture.silver=1000000;q.setGame(heroFixture);
           const extraBought=extraIds.map(id=>c.recruit(id)),extraRows=extraIds.map(id=>({id,record:c.mobileHeroRecord(id),quality:c.mobileHeroQuality(id)}));
@@ -89,6 +109,7 @@ def main():
             mobileItemRuntimeCount:itemCounts?.mobilePlayable===itemCounts?.sourceSpecificActive+itemCounts?.sourceGenericFallbacks&&itemCounts?.mobilePlayable===746&&itemCounts?.sourceSpecificActive===itemCounts?.sourceRouteMaterials+itemCounts?.sourceEliteMaterials+itemCounts?.sourceBundles+itemCounts?.sourceExchangeMaterials+itemCounts?.sourceGifts+itemCounts?.sourceResetItems+itemCounts?.sourceCraftNewMaterials+itemCounts?.sourceSeriesNewMaterials&&itemCounts?.sourceRouteMaterials===34&&itemCounts?.sourceEliteMaterials===6&&itemCounts?.sourceGenericFallbacks===585&&itemCounts?.mobileSourceReferenceOnly===0,
             mobileItemGenericFallback:itemFallbackProbe?.ok&&itemFallbackProbe?.duplicateOpen&&itemFallbackProbe?.processed,
             mobileItemSourceExactBundlesRuntime:exactSourceItemPass,
+            d03VoucherRuntime:!!d03VoucherRuntime,d03VoucherDiagnostics,
             mobileItemCatalogueUI:wikiResults===746&&wikiPageCards===25,
             towerPlanCoverage:planCoverage&&new Set(keys).size===480&&arcs.size===48&&styles.size===4&&planCounts&&planDiversity>=400,
             towerPlanDiversity:planDiversity>=400,
@@ -2164,6 +2185,8 @@ def main():
         summary["skillAudit"]={key:audit.get(key) for key in (
             "totalUnits","sourceStatusIds","legacySourceStatusIds",
             "unresolvedSecondaryEffects","sourceMoraleVariablesSimulated","sourceMoraleVariablesUnresolved") if key in audit}
+        if "d03VoucherRuntime" in failed:
+            summary["d03VoucherDiagnostics"]=out.get("d03VoucherDiagnostics")
         if "mobileNpcSkillAudit" in failed:
             summary["mobileNpcSkillAuditStats"]=audit
         if "mobileSourceLastStandLowestAllyTarget" in failed:
