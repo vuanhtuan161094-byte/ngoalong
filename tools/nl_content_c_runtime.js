@@ -3336,7 +3336,19 @@ function mobileHeroSkill(id){
    d.sourceEnemyMorale=enemy?Number(enemy[1]):0;d.sourceSkillClassification='SOURCE_HERO_MORALE_ADAPTER';
    if(/\+\{/.test(ally[0]))d.sourceVariableMoraleUnresolved=true;
  }
- if(d.sourceSkillClassification?.startsWith('SIMULATED_FALLBACK')&&!d.sourceMoraleOnly)return null;
+ if(d.sourceSkillClassification?.startsWith('SIMULATED_FALLBACK')&&!d.sourceMoraleOnly){
+   // Keep the player's own skill identity. Missing coefficients use a bounded
+   // native role template; explicit healing/support and known applications win.
+   const support=/^\s*\[ho tro\]/.test(fold),healing=/tri lieu|hoi phuc (?:linh|binh luc)|hoi (?:linh|binh luc)/.test(fold);
+   if(support&&!healing&&d.sourceApplications?.length){d.pattern='heal';d.kind='magic';d.mult=0;d.healCount=5;d.sourceNoHealing=true;}
+   else if(healing&&support){d.pattern='heal';d.kind='magic';d.mult=1.1;d.healCount=/toan phe ta/.test(fold)?5:2;}
+   else {d.kind=/muu cong|\[ke sach\]/.test(fold)?'tactic':/phap cong|\[c\.\s*phap\]/.test(fold)?'magic':'physical';
+     d.pattern=/toan phe dich/.test(fold)?'all':/hang ngang/.test(fold)?'row':/hang doc|duong thang/.test(fold)?'column':'single';
+     const magnitude=fold.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:vat|phap|muu) cong/);
+     d.mult=magnitude?clamp(Number(magnitude[1].replace(',','.'))/100,.1,20):d.pattern==='all'?1.1:1.5;}
+   d.sourceSkillClassification='SIMULATED_HERO_NATIVE_FALLBACK';
+   d.skillFieldProvenance={...d.skillFieldProvenance,coefficient:'SIMULATED_HERO_NATIVE_FALLBACK',target:'DERIVED_OR_SIMULATED_ROLE_PATTERN'};
+ }
  d.nlMobileHeroSkill=true;d.sourceHeroId=quality.sourceId;d.sourceQuality=quality.growth.q;
  return d;
 }
@@ -3558,7 +3570,7 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  if((attacker?.effects||[]).some(e=>e.turns>0&&['undispellable','unremovable'].includes(e.mobileSource?.dispelPolicy)))mult*=Math.max(.05,1-wikiValue(target,'wikiUndispellableReduction'));
  const ar=attacker?.nlMobileRefine,tr=target?.nlMobileRefine,af=attacker?.nlMobileHero?.faction,tf=target?.nlMobileHero?.faction;
  const ab=attacker?.nlMobileHeroBuild,tb=target?.nlMobileHeroBuild,pattern=attacker?.nlMobileActionPattern||'single';
- mult*=Math.max(0,1+(ab?.finalDamage||0)+(ab?.patterns?.[pattern]||0)+(ab?.troopAttack?.[attacker?.troop]||0))*Math.max(0,1-(tb?.troopDefense?.[attacker?.troop]||0)-(tb?.finalResist||0));
+ mult*=Math.max(0,1+(ab?.finalDamage||0)+(ab?.patterns?.[pattern]||0)+(ab?.troopAttack?.[attacker?.troop]||0)+(ab?.factionAttack?.[tf]||0))*Math.max(0,1-(tb?.troopDefense?.[attacker?.troop]||0)-(tb?.finalResist||0));
  const bookResist=(target?.team==='p'?battle?.p:battle?.e)?.reduce((a,u)=>a+(u.hp>0?(u.nlMobileTraining?.resist?.[af]||0):0),0)||0;
  mult*=Math.max(0,1-bookResist);
  mult*=trait.outgoing*trait.incoming*mobileTechDamage(attacker,target)*(1+(ar?.finalDamage||0)+(ar?.vs?.[tf]||0))*Math.max(0,1-(tr?.resist?.[af]||0));
@@ -4368,17 +4380,18 @@ function mobileHeroPassivePhase(passive){
  const reactive=mobileHeroReactivePhase(passive);if(reactive)return reactive;
  if(/khi (?:bi (?:tan cong|sat thuong|danh trung)|nhan sat thuong|doi phuong|dong doi (?:tu tran|bi)|ban than tu tran)|sau khi (?:bi tan cong|nhan sat thuong)|moi lan (?:bi|nhan) sat thuong/.test(f))return null;
  if(/khai chien|bat dau tran|^dau tran/.test(f)&&!/moi luot|\d+\s+luot dau/.test(f))return 'opening';
- if(/truoc khi hanh dong|truoc moi hanh dong|khi bat dau moi luot|khi ban than bat dau luot/.test(f))return 'before';
+ if(/truoc khi hanh dong|truoc moi hanh dong|khi bat dau (?:moi )?luot|khi ban than bat dau luot/.test(f))return 'before';
  if(/khi thi trien ky nang|khi dung ky nang|khi phat dong ky nang|sau khi thi trien ky nang/.test(f))return 'skill';
  if(/khi danh thuong|khi tan cong thuong|sau khi danh thuong/.test(f))return 'normal';
  if(/moi luot|sau khi hanh dong|khi tan cong/.test(f))return 'after';
+ if(/(?:vat|phap|muu) (?:cong|phong) cua ban than tang|ban than (?:duoc )?giam sat thuong/.test(f)&&!/khi |neu /.test(f))return 'opening';
  return null;
 }
 // Only documented per-turn clauses that can be parsed without guessing.
 function mobilePassivePlan(passive){
  const text=mobileTextKey(passive?.desc),plan={name:passive?.name,limit:0,allyMorale:0,selfMorale:0,enemyMorale:0,dispel:0,line:false};
  const limit=text.match(/(\d+) luot dau tran/);if(limit)plan.limit=Number(limit[1]);
- if(mobileHeroPassivePhase(passive)!=='after'||!/moi luot/.test(text))return null;
+ if(mobileHeroPassivePhase(passive)!=='after'||!/moi luot/.test(text)||/neu |xac suat|co hoi|tu luot|\d+\s*%\s*khien/.test(text))return null;
  const ally=text.match(/tang cho cac tuong khac phe ta (\d+) si khi/),self=text.match(/ban than tang (\d+) si khi/),enemy=text.match(/khien dich giam (\d+) si khi/),dispel=text.match(/giai tru (\d+) (?:trang thai|hieu qua) co loi cua (?:muc tieu|dich tren duong thang)/);
  if(ally)plan.allyMorale=Number(ally[1]);if(self)plan.selfMorale=Number(self[1]);if(enemy)plan.enemyMorale=Number(enemy[1]);if(dispel)plan.dispel=Number(dispel[1]);
  plan.line=/dich tren duong thang/.test(text);
@@ -4446,8 +4459,15 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false,phase='after
  const turn=phase==='before'?nat(actor.nlMobilePassiveTurns)+1:phase==='opening'?1:actor.nlMobilePassiveTurns||1;
  const first=Number(f.match(/(\d+)\s+luot dau/)?.[1])||0,duration=clamp(Number(f.match(/(?:duy tri|trong)\s+(\d+)\s+luot/)?.[1])||2,1,31);
  if(first&&turn>first)return false;
- // Do not reinterpret an unknown conditional threshold or probabilistic trigger as guaranteed.
- if(/(?:xac suat|ti le) \{/.test(f)||trigger!=='threshold'&&/neu |khi .* (?:thap hon|cao hon|duoi|vuot qua) \d+/.test(f))return false;
+ const from=Number(f.match(/tu luot\s*(\d+)\s*tro di/)?.[1])||0;if(from&&turn<from)return false;
+ const controlled=/neu ban than bi khong che/.test(f),hasControl=(actor.effects||[]).some(e=>e.turns>0&&[MOBILE_CONTROL_STATUS,MOBILE_SLEEP_STATUS,'mobile-source-freeze'].includes(e.kind));
+ if(controlled&&!hasControl)return false;
+ const requirement=f.match(/neu (?:muc tieu|ke dich|dich) (?:co|mang) \[([^\]]+)\]/);
+ if(requirement){
+   const opposite=wikiLiving(actor,false),picked=event.reactiveTarget||mobilePassiveTargets(opposite,event,actor.team==='p'?'e':'p').target;
+   if(!picked||(picked.effects||[]).every(e=>e.turns<=0||mobileTextKey(e.mobileSource?.sourceName||MOBILE_BUFFS.records?.[String(e.mobileSource?.sourceEffectId)]?.name)!==requirement[1]))return false;
+ }
+ if(/(?:xac suat|ti le) \{/.test(f)||trigger!=='threshold'&&(!controlled&&!requirement&&/neu /.test(f)||/khi .* (?:thap hon|cao hon|duoi|vuot qua) \d+/.test(f)))return false;
  const probability=f.match(/(?:co\s+)?(\d+(?:[.,]\d+)?)\s*%\s*(?:xac suat|co hoi)|(?:xac suat|ti le)\s*(\d+(?:[.,]\d+)?)\s*%/);
  if(probability){const chance=clamp(Number((probability[1]||probability[2]).replace(',','.'))/100,0,1);if(chance<1&&p2Random()>=chance)return false;}
  let hash=2166136261;for(const ch of String(passive.name||'')+'|'+String(passive.desc||''))hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0;
@@ -4478,20 +4498,26 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false,phase='after
  const heal=f.match(/hoi\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:(?:binh luc|sinh luc|linh)(?: toi da)?)/);
  if(heal)for(const u of target){const amount=mobileBookRestore(u,Number(heal[1].replace(',','.'))/100);if(amount>0){(event.hits||(event.hits=[])).push({team:u.team,slot:u.slot,kind:'heal',heal:true,amount,number:'+'+amount,mobileSourceHeroPassive:true});changed=true;}}
  const morale=f.match(/(?:hoi|tang)\s*(\d+)\s*si khi/);
- if(!skipMoraleDispel&&morale&&!/dich|doi phuong/.test(f)){for(const u of target.filter(u=>u.hp>0)){const old=u.morale;p2Morale(u,Number(morale[1]));changed=u.morale!==old||changed;}}
+ if(!skipMoraleDispel&&morale&&(!/dich|doi phuong/.test(f)||/ban than (?:hoi|tang)\s*\d+\s*si khi/.test(f))){for(const u of target.filter(u=>u.hp>0)){const old=u.morale;p2Morale(u,Number(morale[1]));changed=u.morale!==old||changed;}}
  const drain=f.match(/(?:giam|mat)\s*(\d+)\s*si khi/);
  if(!skipMoraleDispel&&drain&&/dich|doi phuong/.test(f)){for(const u of enemyTargets){const old=u.morale;p2Morale(u,-Number(drain[1]));changed=u.morale!==old||changed;}}
- const cleanse=f.match(/giai tru\s*(?:(\d+)|toan bo|tat ca)?\s*(?:trang thai|hieu qua)?\s*(?:bat loi|debuff)/);
+ const cleanse=f.match(/giai tru\s*(?:ngau nhien\s*)?(?:(\d+)|toan bo|tat ca)?\s*(?:trang thai|hieu qua)?\s*(?:bat loi|debuff)/);
  if(!skipMoraleDispel&&cleanse)for(const u of target)changed=mobileBookCleanse(u,cleanse[1]?Number(cleanse[1]):/toan bo|tat ca/.test(cleanse[0])?Infinity:1)>0||changed;
  const dispel=f.match(/giai tru\s*(?:(\d+)|toan bo|tat ca)?\s*(?:trang thai|hieu qua)\s*co loi/);
  if(!skipMoraleDispel&&dispel)for(const u of enemyTargets)changed=mobileBookDispel(u,dispel[1]?Number(dispel[1]):/toan bo|tat ca/.test(dispel[0])?Infinity:1)>0||changed;
- // Only explicit bracketed effect applications; existing direct handlers own numerical clauses.
- if(!changed&&!skipMoraleDispel){
+ // Explicit additional attack on a normal owner action. Reuse P2 hit settlement, no recursive reaction/counter.
+ const extra=f.match(/(?:khien|gay cho)\s+(toan phe dich|muc tieu|1 ke dich)\s+(?:chiu\s*)?(\d+(?:[.,]\d+)?)\s*%\s*(vat|phap|muu) cong/);
+ if(extra&&phase==='after'&&!skipMoraleDispel&&actor.hp>0){
+   const targets=extra[1]==='toan phe dich'?enemies:hitTargets.target?[hitTargets.target]:[],kind={vat:'physical',phap:'magic',muu:'tactic'}[extra[3]];
+   for(const u of targets){if(actor.hp<=0)break;const hit=mobileSingleHit(actor,u,kind,clamp(Number(extra[2].replace(',','.'))/100,.1,20),{mobileSourceNoStatusTriggers:true});if(hit){(event.hits||(event.hits=[])).push({...hit,mobileSourceHeroPassive:true,mobileSourceNoCounter:true});changed=true;}}
+ }
+ // Apply independent tagged statuses even if an earlier numeric clause succeeded.
+ if(!skipMoraleDispel){
    const apps=mobileHeroExplicitTagApps(passive).filter(app=>!String(app.mechanic).startsWith('instant-')&&app.mechanic!=='pre-hit-moon-soul-break');
    for(const app of apps){
      if(app.requiresSourceEffectId||app.requiresAnySourceEffectIds||app.condition)continue;
      const units=app.scope==='self'?[actor]:app.scope==='allies'?allies:app.scope==='enemies'?enemies:app.scope==='targets'?enemyTargets:[];
-     for(const u of units)if(u.hp>0&&applyMobileSourceStatus(u,{...app,formulaClassification:app.formulaClassification||'SIMULATED_HERO_PASSIVE_STATUS'},actor))changed=true;
+     for(const u of units)if(u.hp>0&&(app.chance>=1||p2Random()<clamp(Number(app.chance)||0,0,1))&&applyMobileSourceStatus(u,{...app,formulaClassification:app.formulaClassification||'SIMULATED_HERO_PASSIVE_STATUS'},actor))changed=true;
    }
  }
  return changed;

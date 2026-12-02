@@ -269,7 +269,7 @@ function nlhSourceEquip(id,name){
 }
 function nlhSourceModifiers(id){
  const m=nlhSourceProgress(id),w=nlhSourceWeapon(id),option=nlhSourceOptions(id).find(x=>x.name===m.destiny),rank=option?nlhSourceRank(id,option.name):0;
- const out={flat:{},pct:{},lead:0,war:0,intellect:0,dodge:0,critDamage:0,finalDamage:0,skillAccuracy:0,finalResist:0,patterns:{},troopAttack:{},troopDefense:{},unresolved:[],passives:[]};
+ const out={flat:{},pct:{},lead:0,war:0,intellect:0,dodge:0,critDamage:0,finalDamage:0,skillAccuracy:0,finalResist:0,hpFlat:0,hpPct:0,factionAttack:{},patterns:{},troopAttack:{},troopDefense:{},unresolved:[],passives:[]};
  const stat={'Vật Công':'atk','Pháp Công':'catk','C.C':'catk','Mưu Công':'matk','Vật Phòng':'def','Pháp Phòng':'tdef','Mưu Phòng':'mdef'};
  function apply(label,raw,pct){
   const v=typeof raw==='number'?raw:Number(String(raw).replace('%','').replaceAll(' ','').replace(',','.'));if(!Number.isFinite(v))return;
@@ -285,6 +285,9 @@ function nlhSourceModifiers(id){
   else if(['Chuẩn kỹ năng','Chuẩn Kỹ Năng','Chuẩn xác kỹ năng'].includes(label)&&percent)out.skillAccuracy+=n;
   else if(['Giảm ST Cuối','Giảm Sát Thương Cuối'].includes(label)&&percent)out.finalResist+=n;
   else if(['Sát thương hàng ngang','Sát thương hàng dọc'].includes(label)&&percent){const pattern=label.includes('ngang')?'row':'column';out.patterns[pattern]=(out.patterns[pattern]||0)+n;}
+  else if(label==='Sát thương hàng dọc/hàng ngang'&&percent){for(const pattern of ['row','column'])out.patterns[pattern]=(out.patterns[pattern]||0)+n;}
+  else if(label==='Binh lực tối đa'){if(percent)out.hpPct+=n;else out.hpFlat+=n*.001;}
+  else if(/^Diệt (Ngụy|Thục|Ngô|Quần)$/.test(label)&&percent){const faction={'Ngụy':'wei','Thục':'shu','Ngô':'wu','Quần':'qun'}[label.slice(5)];out.factionAttack[faction]=(out.factionAttack[faction]||0)+n;}
   else if(label==='Sát thương mục tiêu đơn'&&percent)out.patterns.single=(out.patterns.single||0)+n;
   else if(label==='Sát thương toàn phe địch'&&percent)out.patterns.all=(out.patterns.all||0)+n;
   else {const match=label.match(/^(Tấn Công|Phòng Thủ) (Bộ Binh|Thương Binh|Kỵ Binh|Cung Binh|Quan Văn)$/);
@@ -341,6 +344,7 @@ const nlhPriorUnit=p2Unit;p2Unit=function(id,team,slot,stage){
  const unit=nlhPriorUnit.apply(this,arguments);if(team!=='p'||!unit||!nlhOwned(id)||battle?.mode==='cltq')return unit;
  const source=nlhSourceModifiers(id);
  for(const k of ['atk','catk','matk','def','tdef','mdef'])if(Number.isFinite(unit[k]))unit[k]=Math.max(1,(unit[k]+(source.flat[k]||0))*(1+(source.pct[k]||0)));
+ const hpBefore=unit.maxHp,ratio=unit.hp/Math.max(1,hpBefore);unit.maxHp=Math.max(1,Math.round((hpBefore+source.hpFlat)*(1+source.hpPct)));unit.hp=Math.max(0,Math.min(unit.maxHp,Math.round(unit.maxHp*ratio)));
  unit.dodge=Math.max(0,Math.min(.95,(unit.dodge||0)+source.dodge));unit.nlMobileHeroBuild=source;
  const b=nlhCombatGrowth(id),factor=(key,amount)=>{if(Number.isFinite(unit[key])&&amount)unit[key]=Math.max(1,Math.round(unit[key]*(1+amount)));};
  factor('atk',b.attackPct);factor('catk',b.attackPct+b.tacticAttackPct);factor('matk',b.attackPct+b.magicAttackPct);

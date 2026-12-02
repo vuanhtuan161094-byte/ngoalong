@@ -253,6 +253,7 @@ def main():
           }
           checks.d03ReactiveRuntime=d03ReactiveRuntime;
           checks.d03HeroPassivePhases=d03HeroPassivePhases;
+          checks.dHeroPhaseExtensions=c.mobileHeroPassivePhase({desc:'Khi bắt đầu lượt, nếu bản thân bị khống chế, hồi 10% binh lực.'})==='before'&&c.mobileHeroPassivePhase({desc:'Từ lượt 3 trở đi, mỗi lượt khiến toàn phe địch chịu 600% Pháp Công, bản thân hồi 100 sĩ khí.'})==='after';
           checks.d03PassiveSkippedTurn=d03PassiveSkippedTurn;
           checks.d03EliteFollowupNoMorale=d03EliteFollowupNoMorale;
           q.closeBattle('city');q.setGame(eliteBefore);
