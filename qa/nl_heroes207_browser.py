@@ -57,6 +57,7 @@ def main():
   # a navigation action removes it. Verify no new page error and actual route.
   page.locator('[data-nl-recruit-query]').fill(key+" draft")
   error_count=len(errors)
+  check("tavern exposes a visible return to hero development",page.locator('.nlh-system-button[data-nlh-target="hero"]').is_visible())
   page.locator('.nlh-system-button[data-nlh-target="hero"]').click()
   check("dirty focused tavern search can leave without reentrant DOM error",page.locator('[data-nlh-system-body="hero"]').is_visible() and len(errors)==error_count)
   page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()

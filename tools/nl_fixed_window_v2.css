@@ -469,3 +469,36 @@ body{background:#0a1417!important}
 #app[data-rc-ui]>.shell>.sidebar .rc-direct-tavern{display:none!important}
 #app[data-rc-ui]>.shell>.sidebar .nav{grid-row:auto!important;grid-column:auto!important}
 }
+
+/* P1–P5 final polish: separate card art from live text; keep route hitboxes fixed. */
+@media(min-width:1000px){
+#app[data-rc-ui][data-nl-art-direction]>.shell>.sidebar .rc-rail-nav .ico{width:46px!important;height:46px!important;flex:0 0 46px!important}
+#app[data-rc-ui][data-nl-art-direction]>.shell>.sidebar .rc-dock-nav .ico{width:33px!important;height:33px!important;flex:0 0 33px!important}
+#app[data-rc-ui][data-nl-art-direction]>.shell>.sidebar .rc-rail-nav{gap:3px!important;padding-left:5px!important}
+#app[data-rc-ui][data-nl-art-direction]>.shell>.sidebar[data-rc-active="tavern"] .nav[data-tab="heroes"].active{background:#351a27!important;background-image:none!important;color:#f7e5df!important;border-color:#b8895760!important;box-shadow:none!important;filter:none!important}
+#app[data-rc-ui][data-nl-art-direction]>.shell>.sidebar[data-rc-active="tavern"] .nav[data-tab="heroes"].active:before,#app[data-rc-ui][data-nl-art-direction]>.shell>.sidebar[data-rc-active="tavern"] .nav[data-tab="heroes"].active:after{content:none!important;display:none!important}
+#app[data-rc-ui] #view .rc-tavern-top{gap:8px!important}
+#app[data-rc-ui] #view .rc-tavern-top>button{margin-right:0!important}
+#app[data-rc-ui] #view .rc-tavern-top>div:first-of-type{margin-left:auto}
+#app[data-rc-ui] #view .rc-return-hero{display:inline-flex!important;align-items:center;justify-content:center;white-space:nowrap;width:auto!important;min-height:32px!important;padding:6px 9px!important;font:600 11px "Be Vietnam Pro",sans-serif!important;color:#f7e5df!important;background:#46263d!important;border:1px solid #d9aa9e!important}
+#app[data-rc-ui] #view .rc-tavern-cards{align-items:stretch!important;gap:12px!important;padding:8px 5px!important}
+#app[data-rc-ui][data-nl-art-direction] #view .rc-hero-card{display:grid!important;grid-template-rows:minmax(0,1fr) auto auto!important;gap:0!important;min-height:0!important;padding:0!important;border:1px solid #b98f62!important;border-radius:4px!important;background:linear-gradient(145deg,#46263d,#21131f)!important;box-shadow:0 5px 14px #120a13aa!important;text-align:center!important;overflow:hidden!important;isolation:isolate}
+#app[data-rc-ui][data-nl-art-direction] #view .rc-hero-card.selected{border-color:#f6d28d!important;box-shadow:0 0 12px #d8a75970!important}
+#app[data-rc-ui] #view .rc-hero-card:after,#app[data-rc-ui] #view .rc-hero-card:before{content:none!important;display:none!important}
+#app[data-rc-ui] #view .rc-card-art{position:relative;display:block;min-height:0;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 32%,#84334f,#21131f 80%)}
+#app[data-rc-ui] #view .rc-card-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--rc-dragon-frame,none) center/100% 100% no-repeat;z-index:3}
+#app[data-rc-ui] #view .rc-card-art img{position:absolute!important;inset:10px 8px 10px!important;width:calc(100% - 16px)!important;height:calc(100% - 20px)!important;object-fit:cover!important;object-position:50% 25%!important;z-index:0!important}
+#app[data-rc-ui] #view .rc-card-art .rc-no-portrait{inset:15px!important;z-index:0!important}
+#app[data-rc-ui] #view .rc-card-art .rc-card-faction{top:15px!important;left:16px!important;z-index:4!important}
+#app[data-rc-ui] #view .rc-hero-card .rc-card-label{position:relative!important;inset:auto!important;display:grid!important;min-height:44px!important;gap:2px!important;padding:5px 3px!important;background:linear-gradient(#46263d,#311b2a)!important;border-top:1px solid #b98f62!important;z-index:5!important}
+#app[data-rc-ui] #view .rc-hero-card .rc-card-label b{font:600 clamp(15px,1.45vw,20px)/1.15 "Playfair Display",Georgia,serif!important;color:#f7e5df!important;white-space:normal!important;text-shadow:none!important}
+#app[data-rc-ui] #view .rc-hero-card .rc-card-label small{font:11px/1.1 "Be Vietnam Pro",sans-serif!important;color:#e9bc9c!important}
+#app[data-rc-ui] #view .rc-hero-card .rc-card-requirement{position:relative!important;inset:auto!important;height:auto!important;min-height:73px!important;display:flex!important;justify-content:center!important;gap:3px!important;padding:7px 9px!important;border:0!important;border-top:1px solid #b98f62!important;border-radius:0!important;background:linear-gradient(145deg,#f7e5df,#e5c1b5)!important;z-index:5!important}
+#app[data-rc-ui] #view .rc-card-requirement b{font-weight:600!important;color:#84334f!important}
+#app[data-rc-ui] #view .rc-card-requirement small{font-size:11px!important;line-height:1.25!important}
+#app[data-rc-ui] #view .rc-atlas-portrait{position:absolute;inset:10px 8px;display:block;background-size:800% 100%;background-position:28.57142857% center;background-repeat:no-repeat}
+#app[data-rc-ui] #view .rc-modal-portrait{position:relative;min-height:220px;overflow:hidden;background:#21131f}
+#app[data-rc-ui] #view .rc-modal-portrait .rc-atlas-portrait{inset:0}
+#app[data-rc-ui] #view .rc-modal-portrait .rc-no-portrait{inset:0!important}
+#app[data-rc-ui] #view .rc-tavern-host{background:linear-gradient(0deg,#21131f95,transparent 35%)!important}
+}
