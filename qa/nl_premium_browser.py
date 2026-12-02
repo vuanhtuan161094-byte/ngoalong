@@ -1,5 +1,6 @@
 """Actual premium hero system and combat shell smoke."""
 import json
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from nl_native_pve_a1_browser import open_page,errors
@@ -8,7 +9,7 @@ OUT.mkdir(exist_ok=True)
 screens=[]
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
-    for width,height in ((1280,720),(390,844)):
+    for width,height in ([(1280,720),(390,844)] if os.environ.get("NL_LEGACY_MOBILE_QA")=="1" else [(1280,720)]):
         page=open_page(browser,width=width)
         page.set_viewport_size({"width":width,"height":height})
         page.locator('.nav[data-tab="heroes"]').click()

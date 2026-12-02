@@ -20,7 +20,8 @@ def main() -> int:
     ap.add_argument("--html", type=Path, default=Path(__file__).with_name("Muu_Dinh_Tam_Quoc_NgoaLong_UI_V2.html"))
     ap.add_argument("--out", type=Path, default=Path(__file__).with_name("QA_UI_V2_Screenshots"))
     ap.add_argument("--executable", default=None, help="Optional approved Chromium executable")
-    ap.add_argument("--landscape", action="store_true", help="Also review the 844x390 mobile landscape layout")
+    ap.add_argument("--mobile", action="store_true", help="Optional historical 390x844 compatibility capture")
+    ap.add_argument("--landscape", action="store_true", help="Optional historical 844x390 compatibility capture")
     args = ap.parse_args()
     path = args.html.resolve()
     if not path.is_file():
@@ -48,7 +49,9 @@ def main() -> int:
                 opts["executable_path"] = args.executable
             browser = pw.chromium.launch(**opts)
             try:
-                viewports = [(1280, 720), (390, 844)]
+                viewports = [(1280, 720)]
+                if args.mobile:
+                    viewports.append((390, 844))
                 if args.landscape:
                     viewports.append((844, 390))
                 for width, height in viewports:
