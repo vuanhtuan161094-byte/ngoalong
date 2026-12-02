@@ -387,3 +387,15 @@ body{background:#0a1417!important}
 #app[data-rc-ui] #view .rc-contract{grid-template-columns:minmax(0,1fr) auto auto}
 #app[data-rc-ui] #view .rc-primary{font:600 13px "Be Vietnam Pro",system-ui,sans-serif!important}
 }
+
+/* P0: Hybrid navigation is an L-shaped chrome, never a full-screen cover.
+   The main pane has its own isolated stacking context in a disjoint grid cell. */
+@media(min-width:1000px){
+#app[data-rc-ui]>.shell{isolation:isolate!important;grid-template-columns:144px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 58px!important;align-items:stretch!important}
+#app[data-rc-ui]>.shell>.sidebar{grid-area:1/1/3/3!important;z-index:1!important;clip-path:polygon(0 0,144px 0,144px calc(100% - 58px),100% calc(100% - 58px),100% 100%,0 100%)!important;background:transparent!important;background-image:none!important;box-shadow:none!important}
+#app[data-rc-ui]>.shell>.sidebar:before{inset:0 auto 0 0!important;width:140px!important}
+#app[data-rc-ui]>.shell>.sidebar:after{inset:auto 0 0 140px!important;height:57px!important}
+#app[data-rc-ui]>.shell>.main{grid-area:1/2/2/3!important;position:relative!important;z-index:2!important;isolation:isolate!important;align-self:stretch!important;justify-self:stretch!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;display:flex!important;visibility:visible!important;opacity:1!important}
+#app[data-rc-ui]>.shell>.main>#view{position:relative!important;flex:1 1 auto!important;min-width:0!important;min-height:0!important;visibility:visible!important;opacity:1!important}
+#app[data-rc-ui]>.shell>.sidebar .rc-subroute-active{background:linear-gradient(135deg,#46263d,#21131f)!important;border-color:#d9aa9e45!important}
+}

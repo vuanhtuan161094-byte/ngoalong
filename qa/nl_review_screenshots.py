@@ -105,6 +105,27 @@ def main() -> int:
                                         .map(node=>(node.innerText||'').trim());
                                     return {total:items.length,hidden,clipped,textOverflow};
                                 })(),
+                                contentVisibility: (() => {
+                                    const main=document.querySelector('#app>.shell>.main'),view=document.querySelector('#view');
+                                    if(!main||!view)return {ok:false,reason:'missing main/view'};
+                                    const r=view.getBoundingClientRect(),m=main.getBoundingClientRect();
+                                    const points=[];
+                                    for(const fx of [.2,.5,.8])for(const fy of [.2,.5,.8]){
+                                        const x=r.left+r.width*fx,y=r.top+r.height*fy;
+                                        if(x>=0&&x<innerWidth&&y>=0&&y<innerHeight)points.push(document.elementFromPoint(x,y));
+                                    }
+                                    const hits=points.filter(el=>el&&(el===view||view.contains(el))).length;
+                                    const overlap=[...document.querySelectorAll('#sidebar .nav[data-tab],#sidebar .rc-direct-tavern')].filter(el=>{
+                                        const n=el.getBoundingClientRect();
+                                        return Math.min(n.right,m.right)-Math.max(n.left,m.left)>2 && Math.min(n.bottom,m.bottom)-Math.max(n.top,m.top)>2;
+                                    }).map(el=>el.dataset.tab||'tavern');
+                                    const side=document.querySelector('#sidebar');
+                                    const paintSafe=!document.querySelector('#app[data-rc-ui]')||innerWidth<1000||
+                                        (Number(getComputedStyle(main).zIndex)>Number(getComputedStyle(side).zIndex)&&getComputedStyle(side).clipPath!=='none');
+                                    const visibleStyle=[main,view].every(el=>{const s=getComputedStyle(el);return s.display!=='none'&&s.visibility==='visible'&&Number(s.opacity)>.5});
+                                    return {ok:paintSafe&&visibleStyle&&r.width>=Math.min(250,innerWidth*.6)&&r.height>=Math.min(140,innerHeight*.25)&&points.length>=5&&hits>=Math.ceil(points.length*.7)&&!overlap.length,
+                                            view:[r.x,r.y,r.width,r.height],main:[m.x,m.y,m.width,m.height],hits,samples:points.length,overlap,visibleStyle,paintSafe};
+                                })(),
                                 pageCounter: document.querySelector('#nl-screen-count')?.textContent || '',
                                 contentLen: (document.querySelector('#view')?.innerText || '').length,
                                 active: document.querySelector('.nav.active[data-tab]')?.dataset.tab || '',
@@ -127,6 +148,8 @@ def main() -> int:
                             page.screenshot(path=str(args.out / name), full_page=False)
                             results["screens"].append({"viewport": f"{width}x{height}", "screen": tab["id"],
                                                        "label": tab["label"], "image": name, **metrics})
+                            if not metrics["contentVisibility"]["ok"]:
+                                results["errors"].append(f"{width}x{height} {tab['id']}: main content obscured or collapsed: {metrics['contentVisibility']}")
                             if tab["id"] == "equipment":
                                 slot_check = page.evaluate("""() => {
                                     const root=document.querySelector('#view .nl-equipment-workspace');
