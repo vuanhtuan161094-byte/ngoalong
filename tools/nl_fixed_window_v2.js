@@ -35,7 +35,56 @@
       pushPage(root,label+' · '+(Math.floor(i/chunkSize)+1),[{holder,items,allowed}]);
     }
  }
+ // Read-only composition of real native controls. Moving nodes preserves data
+ // attributes and delegated handlers. All transactions still use the same engine.
+ function imperialLayout(root,tab){
+   if(window.innerWidth<900||root.dataset.nlImperialComposed)return;
+   const wrap=(nodes,cls,host=root)=>{nodes=nodes.filter(Boolean);if(!nodes.length)return null;
+     const group=document.createElement('div');group.className=cls;host.insertBefore(group,nodes[0]);for(const node of nodes)group.append(node);return group;};
+   const scene=window.__NL_PREMIUM_SCENES__||{};
+   const panel=root.matches('[data-nlc-panel]')?root:root.querySelector('[data-nlc-panel="campaign"],[data-nlc-panel="mobile-troops"]');
+   if(panel&&['campaign','mobile-troops'].includes(panel.dataset.nlcPanel)){
+     const military=panel.dataset.nlcPanel==='mobile-troops',parts=[...panel.children];
+     const rows=parts.filter(x=>x.classList.contains('nlc-row'));
+     const cards=military?rows:rows.filter(x=>x.querySelector('[data-nlc-action="npc"],[data-nlc-action="npc-repeat"]'));
+     if(cards.length){
+       const grid=wrap(cards,'nl-imperial-card-grid',panel);
+       for(const card of cards){
+         card.classList.add('nl-imperial-operation-card');
+         const name=card.querySelector('b')?.textContent||'';
+         const src=military?window.__NL_PREMIUM_ICONS__?.troop?.[name]:null;
+         if(src){const img=document.createElement('img');img.className='nl-imperial-troop-icon';img.src=src;img.alt='';card.prepend(img);}
+         const copy=card.querySelector('small');if(copy){copy.classList.add('nl-imperial-card-copy');copy.title=copy.textContent;}
+       }
+       const weekly=panel.querySelector('.nlc-weekly-campaign');
+       if(weekly&&weekly.parentNode===panel){
+         const side=wrap([weekly],'nl-imperial-campaign-side',panel);
+         const shell=wrap([side,grid],'nl-imperial-campaign-body',panel);shell.classList.add('nl-imperial-two-column');
+       }
+       const navs=[...panel.children].filter(x=>x.classList.contains('nlc-nav'));
+       for(const nav of navs)nav.classList.add('nl-imperial-card-nav');
+       panel.classList.add(military?'nl-imperial-barracks':'nl-imperial-campaign');
+       const bg=military?scene.battle:scene.world||scene.battle;if(bg)panel.style.setProperty('--nl-imperial-pane-scene','url("'+bg+'")');
+     }
+   }
+   const gear=root.querySelector('.nli-panel');
+   if(gear){
+     const direct=[...gear.children],slots=gear.querySelector('.nli-slots'),list=gear.querySelector('.nli-list'),tools=gear.querySelector('.nli-tools'),pages=gear.querySelector('.nli-pages');
+     if(slots&&list&&tools&&pages&&slots.parentNode===gear&&list.parentNode===gear){
+       const stats=direct.filter(x=>x===slots||x.matches('h3,.nli-total,.nli-sets'));
+       const left=wrap(stats,'nl-imperial-gear-left',gear),right=wrap([tools,list,pages],'nl-imperial-gear-right',gear);
+       const shell=wrap([left,right],'nl-imperial-gear-body',gear);
+       const owner=root.querySelector('[data-nli-hero]');
+       const art=owner&&window.__NL_HERO_SHOWCASE_ART__?.(owner.value);
+       const src=art?.character||art?.portrait;
+       if(src){const img=document.createElement('img');img.className='nl-imperial-gear-hero';img.src=src;img.alt='';left.prepend(img);}
+       if(shell)gear.classList.add('nl-imperial-gear-panel');
+     }
+   }
+   root.dataset.nlImperialComposed='1';
+ }
  function addPageForRoot(root,tab){
+   imperialLayout(root,tab);
    const narrow=viewportNarrow();
    if(root.matches('[data-r03-lineage]')){pushPage(root,'Tiến hóa · tương thích R03');return;}
    if(root.classList.contains('nl-equipment-workspace')){
@@ -265,7 +314,7 @@
    restore();
    const roots=children(view),head=roots.find(el=>el.classList.contains('head'));
    const app=document.getElementById('app');
-   const recruit=activeTab==='heroes'&&!!(p.root?.matches('[data-nla-recruit-panel],[data-nl-hero207]')||p.root?.querySelector('[data-nla-recruit-panel],[data-nl-hero207]'));
+   const recruit=activeTab==='heroes'&&!!(p.root?.matches('[data-nla-recruit-panel],[data-nl-hero207],.nlh-root[data-premium-system="recruit"]')||p.root?.querySelector('[data-nla-recruit-panel],[data-nl-hero207],.nlh-root[data-premium-system="recruit"]'));
    if(app)app.dataset.nlImperialFamily=recruit?'E03':screenFamily[activeTab]||'E06';
    // Place the selected owner's existing canonical portrait next to the
    // inventory selector. Never invent a character or request external files.
