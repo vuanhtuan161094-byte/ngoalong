@@ -166,6 +166,69 @@ jobs:
             qa/index-sha256.txt
           if-no-files-found: error
 
+  d-final-playthrough:
+    name: D final gameplay acceptance (offline HTML, no art deployment)
+    if: github.ref == 'refs/heads/feature/ngoalong-v1-complete' && (contains(github.event.head_commit.message, '[d-final]') || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    concurrency:
+      group: ngoalong-d-final-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build one canonical offline game
+        run: |
+          set -euo pipefail
+          python tools/validate_ngoalong_data.py
+          python tools/build_ngoa_long_mode.py
+          python tools/build_ngoa_long_r03.py
+          python tools/build_ngoa_long_r04.py
+          python tools/build_ngoa_long_items_v1.py
+          python tools/build_ngoa_long_items_v1.py --check
+          node --check tools/nl_content_c_runtime.js
+          git rev-parse HEAD | tee qa/d-final-commit.txt
+          sha256sum index.html | tee qa/d-final-html.sha256
+      - name: Chromium dependencies
+        run: |
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps chromium
+      - name: Early game through real controls and save
+        run: python qa/nl_onboarding_30min.py --minutes 30
+      - name: Mid and late game mechanics (targeted fixtures, not earned progression)
+        run: |
+          python qa/nl_hero_production_browser.py
+          python qa/nl_item_integration.py
+          python qa/nl_content_c_browser.py
+      - name: Earned-only campaign and Save checkpoints
+        run: python qa/nl_progression_90d.py
+      - name: Direct file startup and native combat
+        run: |
+          python qa/nl_native_pve_a1_browser.py
+          sha256sum -c qa/d-final-html.sha256
+      - name: Upload exact-SHA gameplay evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: d-final-gameplay-evidence-${{ github.sha }}
+          path: |
+            qa/d-final-commit.txt
+            qa/d-final-html.sha256
+            qa/NL_ONBOARDING_30MIN.json
+            qa/NL_PROGRESSION_90D.json
+          if-no-files-found: warn
+      - name: Deliver one offline HTML only after gameplay gates pass
+        uses: actions/upload-artifact@v4
+        with:
+          name: d-final-one-game-${{ github.sha }}
+          path: index.html
+          if-no-files-found: error
+
   game:
     # Full historical CL/asset/video regression remains available on every
     # main-ngoalong push and on explicit task-branch commits tagged [full-ci].

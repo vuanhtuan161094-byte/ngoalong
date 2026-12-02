@@ -13,8 +13,8 @@ class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT)))
 Thread(target=server.serve_forever,daemon=True).start()
-rows=[];errors=[]
-CLOCK="""window.__P2_ENABLE_QA__=true;window.__NL_VIRTUAL_NOW__=Date.now();const NativeDate=Date;window.Date=class extends NativeDate{constructor(...a){super(...(a.length?a:[window.__NL_VIRTUAL_NOW__]))}static now(){return window.__NL_VIRTUAL_NOW__}};"""
+rows=[];errors=[];reloads=[]
+CLOCK="""window.__P2_ENABLE_QA__=true;window.__NL_VIRTUAL_NOW__=Number(sessionStorage.getItem('nl-qa-virtual-clock'))||Date.now();const NativeDate=Date;window.Date=class extends NativeDate{constructor(...a){super(...(a.length?a:[window.__NL_VIRTUAL_NOW__]))}static now(){return window.__NL_VIRTUAL_NOW__}};"""
 try:
     with sync_playwright() as p:
         launch={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage']}
@@ -39,12 +39,23 @@ try:
               g=q.getGame();return {day,stage,npc,won,valid,train,cleared:g.cleared.length,mobile:Object.keys(g.nlContentC.cleared).length,silver:g.silver,grain:g.grain,reserve:g.reserve,orders:a.snapshot().orders,levels:g.slots.filter(Boolean).map(id=>g.hero[id].level),troops:g.slots.filter(Boolean).map(id=>g.hero[id].troops),version:g.version};
             }""",day)
             rows.append(row)
+            if day in (30,60,90):
+                snapshot="""()=>{const g=window.__P2_QA__.getGame();return {version:g.version,roster:g.roster,slots:g.slots,cleared:g.cleared,mobile:g.nlContentC.cleared,hero:g.hero,reports:g.battleReports.length,items:g.nlItemsV1?.stacks||{}}}"""
+                before=page.evaluate(snapshot)
+                persisted=page.evaluate("""()=>{sessionStorage.setItem('nl-qa-virtual-clock',String(window.__NL_VIRTUAL_NOW__));return !!window.__P2_QA__.persist()&&!!localStorage.getItem('muu_dinh_tam_quoc_v1')}""")
+                page.reload(wait_until='domcontentloaded',timeout=180000)
+                after=page.evaluate(snapshot)
+                changed=[key for key in before if before[key]!=after.get(key)]
+                reloads.append({'day':day,'persisted':persisted,'changed':changed,'passed':persisted and not changed})
+                print('Save checkpoint '+json.dumps(reloads[-1]),flush=True)
+                assert reloads[-1]['passed'],reloads[-1]
             if day%10==0 or day==1: print(json.dumps(row),flush=True)
         assert all(r['version']==5 and r['valid'] and min(r['silver'],r['grain'],r['reserve'],*r['troops'])>=0 for r in rows)
         assert rows[-1]['cleared']==28 and rows[-1]['mobile']>0,rows[-1]
+        assert len(reloads)==3 and all(r['passed'] for r in reloads),reloads
         assert not errors,errors
         browser.close()
 finally:
-    (ROOT/'qa'/'NL_PROGRESSION_90D.json').write_text(json.dumps({'method':'earned-only native Chromium, 1 battle/day','rows':rows,'pageErrors':errors},ensure_ascii=False,indent=2))
+    (ROOT/'qa'/'NL_PROGRESSION_90D.json').write_text(json.dumps({'method':'earned-only native Chromium, 1 battle/day','rows':rows,'saveCheckpoints':reloads,'pageErrors':errors},ensure_ascii=False,indent=2))
     server.shutdown()
     server.server_close()
