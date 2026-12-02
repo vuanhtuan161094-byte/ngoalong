@@ -809,3 +809,19 @@ const nlhPriorHeroes=renderHeroes;renderHeroes=function(){return renderNlhHeroSc
 if(window.__P2_ENABLE_QA__)window.__NL_HERO_SYSTEMS_QA__=Object.freeze({config:NL_HS,state:()=>structuredClone(nlhsState()),selectHero:nlhSelectHero,selectSystem:nlhSelectSystem,setArtMode:nlhSetArtMode,upgrade:nlhUpgrade,pickDestiny:nlhPickDestiny,stats:nlhHeroStats,combatGrowth:nlhCombatGrowth,sourceModifiers:nlhSourceModifiers,sourceUpgrade:nlhSourceUpgrade,sourceEquip:nlhSourceEquip,sourceQuote:nlhSourceQuote,trainBatch:nlhTrainBatch,trainQuote:nlhTrainQuote,skillUpgrade:nlhSkillUpgrade,skillDescriptor:nlhSkillDescriptor,ancientUpgrade:nlhAncientUpgrade,illusionChoose:nlhIllusionChoose,materialBuy:nlhMaterialBuy,unit:(id,slot=0,stage=1)=>p2Unit(id,'p',slot,stage),art:id=>({portrait:!!nlhArt(id).portrait,splash:!!nlhArt(id).splash,character:!!nlhArt(id).character}),artCoverage:()=>{const ids=Object.keys(HEROES).sort();return {total:ids.length,missingPortrait:ids.filter(id=>!NL_HS_ART[id]?.portrait).map(id=>({id,name:HEROES[id].name})),missingCharacter:ids.filter(id=>!NL_HS_ART[id]?.character).map(id=>({id,name:HEROES[id].name}))};},render:renderNlhHeroScreen,materials:()=>structuredClone(nlhsState().materials)});
 })();
 // === END NL-HERO-SYSTEMS-V1 ===
+
+/* E ART DIRECTION — read-only scene selection. Existing asset pack; no external requests. */
+(function(){
+ const app=document.getElementById('app');if(!app)return;
+ const scenes={city:['city'],formation:['battle'],campaign:['battle'],heroes:['city','battle'],barracks:['battle'],tech:['towerBackground','city'],equipment:['towerBackground','city'],tower:['towerBackground','battle'],arena:['battle'],world:['world','city'],quests:['city'],nation:['city'],replays:['battle'],journal:['city'],settings:[]};
+ let last='';
+ function apply(){
+   const screen=app.dataset.nlScreen||'city',hero=app.querySelector('.nlh-root')?.dataset.premiumSystem||'';
+   const key=screen+'|'+hero;if(key===last)return;last=key;
+   const pack=window.__NL_PREMIUM_SCENES__||{},order=screen==='heroes'&&['troops','commander','formation'].includes(hero)?['battle','city']:screen==='heroes'&&['specialWeapon','inheritance','destiny','equipment'].includes(hero)?['towerBackground','city']:scenes[screen]||[];
+   const src=order.map(k=>pack[k]).find(v=>typeof v==='string'&&v.startsWith('data:image/'));
+   if(src)app.style.setProperty('--nl-e-scene','url("'+src+'")');else app.style.removeProperty('--nl-e-scene');
+   app.dataset.nlArtDirection='imperial-gold';
+ }
+ new MutationObserver(apply).observe(app,{attributes:true,attributeFilter:['data-nl-screen'],childList:true,subtree:true});apply();
+})();

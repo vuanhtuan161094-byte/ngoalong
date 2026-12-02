@@ -381,7 +381,7 @@ def payload(private_wly2=None) -> str:
           "characterCovered":len(runtime_roster)-len(missing_character), "missingPortrait":missing_portrait,
           "missingCharacter":missing_character,"unusedArtIds":unused_art_ids}, ensure_ascii=False))
     hero_systems = (TOOLS / "nl_hero_systems_v1.js").read_text(encoding="utf-8")
-    hero_style = (TOOLS / "nl_hero_systems_v1.css").read_text(encoding="utf-8")
+    hero_style = (TOOLS / "nl_hero_systems_v1.css").read_text(encoding="utf-8") + "\n" + (TOOLS / "nl_imperial_design.css").read_text(encoding="utf-8")
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")
     if any(hero_systems.count(marker) != 1 for marker in placeholders) or "</script" in hero_systems.lower() or "</style" in hero_style.lower():
         raise ValueError("Invalid hero systems source or art/style placeholder")
