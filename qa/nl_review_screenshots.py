@@ -87,9 +87,14 @@ def main() -> int:
                                         const r=node.getBoundingClientRect();
                                         return r.left<box.left-1||r.right>box.right+1||r.top<box.top-1||r.bottom>box.bottom+1;
                                     }).map(node=>node.dataset.tab);
+                                    const blocked=nav.filter(node=>{
+                                        const r=node.getBoundingClientRect();
+                                        const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+                                        return !hit||!node.contains(hit);
+                                    }).map(node=>node.dataset.tab);
                                     const textOverflow=nav.filter(node=>node.scrollWidth>node.clientWidth+1)
                                         .map(node=>node.dataset.tab);
-                                    return {total:nav.length,clipped,textOverflow};
+                                    return {total:nav.length,clipped,textOverflow,blocked};
                                 })(),
                                 resourceCoverage: (() => {
                                     const bar=document.querySelector('#app>.topbar');
@@ -218,7 +223,7 @@ def main() -> int:
                                 results["errors"].append(f"{width}x{height}/{tab['id']}: document overflow: {metrics}")
                             if (metrics["navCoverage"]["total"] != metrics["navCount"]
                                     or metrics["navCoverage"]["clipped"]
-                                    or metrics["navCoverage"]["textOverflow"]):
+                                    or metrics["navCoverage"]["textOverflow"] or metrics["navCoverage"]["blocked"]):
                                 results["errors"].append(
                                     f"{width}x{height}/{tab['id']}: navigation buttons are clipped or unreadable: "
                                     f"{metrics['navCoverage']}")
