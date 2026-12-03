@@ -49,7 +49,10 @@ def main() -> int:
                 page = browser.new_page(viewport={"width": 1280, "height": 720})
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(url, wait_until="domcontentloaded")
-                page.locator('.nav[data-tab="journal"]').click()
+                journal = page.locator('.nav[data-tab="journal"]')
+                if not journal.is_visible():
+                    page.locator('#rc-open-menu').click()
+                journal.click()
                 page.locator("#import-save").wait_for(state="attached")
 
                 live = page.evaluate(
@@ -109,7 +112,10 @@ def main() -> int:
                     and page.locator("#view .city-visual").count() == 1,
                 )
 
-                page.locator('.nav[data-tab="journal"]').click()
+                journal = page.locator('.nav[data-tab="journal"]')
+                if not journal.is_visible():
+                    page.locator('#rc-open-menu').click()
+                journal.click()
                 before_bad_import = page.evaluate(
                     "key=>localStorage.getItem(key)", SAVE_KEY
                 )
