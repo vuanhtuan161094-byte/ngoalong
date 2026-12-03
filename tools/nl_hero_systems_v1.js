@@ -367,6 +367,20 @@ function nlhGrantStageMaterials(stage,mobile=false){
  if(Object.keys(reward).length){const result=document.querySelector('#battle-result .reward');if(result)result.insertAdjacentHTML('beforeend','<span>Vật liệu tướng · '+hsEsc(Object.entries(reward).map(([id,n])=>(NL_HS.materialCatalog[id]?.name||id)+' ×'+n).join(' · '))+' (SIMULATED)</span>');}
  return true;
 }
+// The E04 settlement modal is a temporary portal, not a second battle owner.
+// Restore the native result node when leaving/restarting a battle.
+let e04ResultPortal=null;
+function nlhReleaseBattleResult(){
+ const portal=e04ResultPortal;if(!portal)return;
+ e04ResultPortal=null;
+ const {node,anchor}=portal;
+ node.removeAttribute('data-e04-settled');node.style.removeProperty('display');
+ if(anchor?.isConnected){anchor.replaceWith(node);}
+ else if(node.parentElement===document.body)node.remove();
+}
+function nlhSyncBattleResult(){
+ if(e04ResultPortal&&(!battle||battle.replay||!battle.finished||e04ResultPortal.battle!==battle))nlhReleaseBattleResult();
+}
 const hsPriorFinish=finishBattle;finishBattle=function(){
  const b=battle,stage=b?.stage,live=!!b&&!b.finished&&!b.replay&&b.mode==='campaign';
  const first=live&&!b.nlContentC&&!b.nlAdvancedObjective&&!game.cleared?.includes(stage);
@@ -378,7 +392,11 @@ const hsPriorFinish=finishBattle;finishBattle=function(){
   // The legacy result node lives inside a transformed battle canvas, so a
   // fixed-position child is still clipped to that canvas. Move the native
   // result node out to the document layer before presenting it as E04.
-  if(settledView.parentElement!==document.body)document.body.append(settledView);
+  if(settledView.parentElement!==document.body){
+   nlhReleaseBattleResult();
+   const anchor=document.createComment('e04-native-battle-result');settledView.before(anchor);
+   e04ResultPortal={node:settledView,anchor,battle:b};document.body.append(settledView);
+  }
   settledView.style.removeProperty('display');
   settledView.dataset.e04Settled='true';
  }
@@ -393,7 +411,7 @@ document.addEventListener('click',event=>{
  if(!event.target.closest?.('[data-replay-last]'))return;
  // Replay is a separate, read-only pass through the native battle report.
  // Keep the previous settled reward panel from covering the replay canvas.
- setTimeout(()=>{const result=document.querySelector('#battle-result[data-e04-settled="true"]')||document.getElementById('battle-result');if(battle?.replay&&result){result.removeAttribute('data-e04-settled');result.style.setProperty('display','none','important');}},0);
+ setTimeout(nlhSyncBattleResult,0);
 },true);
 function nlhHeaderTitle(system){return SYS[system]?.label||'Võ Tướng';}
 function nlhMaterialsBar(){const s=nlhsState();return '<div class="nlh-materials">'+Object.entries(NL_HS.materialCatalog).map(([id,m])=>'<span class="nlh-material">'+hsEsc(m.name)+'<b>×'+nlhFmt(s.materials[id]||0)+'</b></span>').join('')+'</div>';}
@@ -583,7 +601,7 @@ function nlhRecruitRows(){
     filter==='all'&&!h.ready&&source.ready&&game.silver>=source.silver);
   const row=useSource?{...h,...canonicalSource,adapter:'source',source:null,legacy:h}:useGuide?{...h,...source,adapter:'guide',source,legacy:h}:{...h,source};
   const owned=game.roster.includes(h.id);
-  return {...row,canonicalSource,legacyRoute:h.adapter==='classic'||h.adapter==='hero207',acquisition:row.acquisition||window.__NL_MOBILE_RECRUIT__?.acquisition?.(h.id)||null,owned,enabled:!battle&&!owned&&row.ready&&game.silver>=row.silver};
+  return {...row,canonicalSource,originalAdapter:h.adapter,legacyRoute:h.adapter==='classic'||h.adapter==='hero207',acquisition:row.acquisition||window.__NL_MOBILE_RECRUIT__?.acquisition?.(h.id)||null,owned,enabled:!battle&&!owned&&row.ready&&game.silver>=row.silver};
  });
 }
 function nlhRecruitGate(h){
@@ -794,6 +812,7 @@ function bindBattleHeroPortraits(root){
 if(typeof renderBattleShell==='function'){
 const premiumPriorBattleShell=renderBattleShell;
 renderBattleShell=function(){
+ nlhReleaseBattleResult();
  const out=premiumPriorBattleShell.apply(this,arguments);
  const root=document.querySelector('#battle-mount .battle-window');
  if(!root||!battle||battle.mode==='cltq')return out;
@@ -977,6 +996,8 @@ document.addEventListener('click',e=>{if(e.target.closest?.('#rc-global-menu .na
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rcMenuOpen)rcSetMenu(false);});
 
 const nlhPriorHeroes=renderHeroes;renderHeroes=function(){return renderNlhHeroScreen();};
+const nlhPriorRender=render;render=function(){nlhSyncBattleResult();const out=nlhPriorRender.apply(this,arguments);nlhSyncBattleResult();return out;};
+const nlhBattleMount=document.getElementById('battle-mount');if(nlhBattleMount&&typeof MutationObserver==='function')new MutationObserver(nlhSyncBattleResult).observe(nlhBattleMount,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
 if(window.__P2_ENABLE_QA__)window.__NL_HERO_SYSTEMS_QA__=Object.freeze({config:NL_HS,state:()=>structuredClone(nlhsState()),selectHero:nlhSelectHero,selectSystem:nlhSelectSystem,setArtMode:nlhSetArtMode,upgrade:nlhUpgrade,pickDestiny:nlhPickDestiny,stats:nlhHeroStats,combatGrowth:nlhCombatGrowth,sourceModifiers:nlhSourceModifiers,sourceUpgrade:nlhSourceUpgrade,sourceEquip:nlhSourceEquip,sourceQuote:nlhSourceQuote,trainBatch:nlhTrainBatch,trainQuote:nlhTrainQuote,skillUpgrade:nlhSkillUpgrade,skillDescriptor:nlhSkillDescriptor,ancientUpgrade:nlhAncientUpgrade,illusionChoose:nlhIllusionChoose,materialBuy:nlhMaterialBuy,unit:(id,slot=0,stage=1)=>p2Unit(id,'p',slot,stage),art:id=>({portrait:!!nlhArt(id).portrait,splash:!!nlhArt(id).splash,character:!!nlhArt(id).character}),artCoverage:()=>{const ids=Object.keys(HEROES).sort();return {total:ids.length,missingPortrait:ids.filter(id=>!NL_HS_ART[id]?.portrait).map(id=>({id,name:HEROES[id].name})),missingCharacter:ids.filter(id=>!NL_HS_ART[id]?.character).map(id=>({id,name:HEROES[id].name}))};},render:renderNlhHeroScreen,materials:()=>structuredClone(nlhsState().materials)});
 })();
 // === END NL-HERO-SYSTEMS-V1 ===
