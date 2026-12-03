@@ -114,17 +114,26 @@ def run() -> int:
         for tech_id in reserve["technology"]:
             reserve["technology"][tech_id] = 0
         page.evaluate("g=>window.__P2_QA__.setGame(g)", reserve)
-        page.locator('.nav[data-tab="barracks"]').click()
+        nav = page.locator('.nav[data-tab="barracks"]')
+        if not nav.is_visible():
+            page.locator('#rc-open-menu').click()
+        nav.click()
         reserve_without_tech = visible_window(page, ".small-data").inner_text()
         reserve["technology"]["recruit"] = 4
         page.evaluate("g=>window.__P2_QA__.setGame(g)", reserve)
-        page.locator('.nav[data-tab="barracks"]').click()
+        nav = page.locator('.nav[data-tab="barracks"]')
+        if not nav.is_visible():
+            page.locator('#rc-open-menu').click()
+        nav.click()
         reserve_with_tech = visible_window(page, ".small-data").inner_text()
         check("recruit research changes the live barracks reserve-capacity display", reserve_without_tech != reserve_with_tech and "1.100" in reserve_with_tech)
         fixture["lastTick"] = page.evaluate("Date.now() + 86400000")
         page.evaluate("g=>window.__P2_QA__.setGame(g)", fixture)
         before_stats = page.evaluate("id=>window.__NL_R03_QA__.equipmentStats(id)", hero)
-        page.locator('.nav[data-tab="equipment"]').click()
+        nav = page.locator('.nav[data-tab="equipment"]')
+        if not nav.is_visible():
+            page.locator('#rc-open-menu').click()
+        nav.click()
         visible_window(page, '[data-buy="g_sword"]').click()
         bought = state(page)
         sword = next((item for item in bought["items"] if item["base"] == "g_sword"), None)
@@ -143,7 +152,10 @@ def run() -> int:
         check("reinforcement uses the WEB silver/grain quote, preserves iron and changes combat stats", sword is not None and next(item for item in reinforced["items"] if item["uid"] == sword["uid"])["lv"] == 2 and equipped["silver"] - reinforced["silver"] == reinforce_quote["silver"] and equipped["grain"] - reinforced["grain"] == reinforce_quote["grain"] and reinforced["iron"] == equipped["iron"] and after_reinforce["weaponAtk"] == 35)
 
         before_unit = page.evaluate("id=>window.__NL_R03_QA__.unit(id,'p',2,1)", hero)
-        page.locator('.nav[data-tab="tech"]').click()
+        nav = page.locator('.nav[data-tab="tech"]')
+        if not nav.is_visible():
+            page.locator('#rc-open-menu').click()
+        nav.click()
         before_first_research = state(page)
         visible_window(page, '[data-research="arms"]').click()
         first_research = state(page)
@@ -166,7 +178,10 @@ def run() -> int:
             arms_card = visible_window(page, '[data-research-card="arms"]')
             check("research UI derives every level cap from its catalog", page.locator('[data-research-card]').count() == len(expected_research) and "Cấp 2/10" in arms_card.inner_text())
 
-        page.locator('.nav[data-tab="heroes"]').click()
+        nav = page.locator('.nav[data-tab="heroes"]')
+        if not nav.is_visible():
+            page.locator('#rc-open-menu').click()
+        nav.click()
         training_before = state(page)
         current_hero = training_before["hero"][hero]
         training_quote = page.evaluate("id=>window.__NL_HERO_SYSTEMS_QA__.trainQuote(id)", hero)
@@ -196,11 +211,17 @@ def run() -> int:
         legacy_page.close()
 
         mobile = open_page(browser, 390, 844, stored=serialized)
-        mobile.locator('.nav[data-tab="equipment"]').click()
+        nav = mobile.locator('.nav[data-tab="equipment"]')
+        if not nav.is_visible():
+            mobile.locator('#rc-open-menu').click()
+        nav.click()
         buy_button = visible_window(mobile, '[data-buy]')
         check("mobile equipment catalog is interactive without horizontal overflow", mobile.locator('[data-buy]').count() == len(expected_items) and buy_button.is_visible() and mobile.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
         mobile.screenshot(path=str(ROOT / "qa" / "nl-r03-progression-mobile.png"), full_page=False)
-        mobile.locator('.nav[data-tab="tech"]').click()
+        nav = mobile.locator('.nav[data-tab="tech"]')
+        if not nav.is_visible():
+            mobile.locator('#rc-open-menu').click()
+        nav.click()
         if mobile.locator('[data-rc-tech-root]').count():
             research_card = visible_window(mobile, '[data-rc-tech-detail]')
             research_nodes = mobile.locator('[data-rc-tech-node]')
