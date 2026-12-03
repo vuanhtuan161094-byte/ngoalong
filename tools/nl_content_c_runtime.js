@@ -537,7 +537,7 @@ for(const [kind,spec] of Object.entries({
  [MOBILE_ATTACK_STACK_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'add-stack',stackLimit:99,expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'DERIVED_FROM_SOURCE_WITH_SIMULATED_STACK_SCALING',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'49'}},
  [MOBILE_SOURCE_MAGIC_ATTACK_STACK]:{name:'Kiêu Binh 2',duration:4,polarity:'beneficial',dispelPolicy:'undispellable',stackingPolicy:'add-stack',stackLimit:10,expirePhase:'round-end',removeAfterOwnAction:false,
-  provenance:{classification:'SOURCE_EXACT_MAGIC_ATTACK_INCREASE_WITH_SIMULATED_STACK_CAP',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'160',sourceStackRule:'stackable',sourcePerStackPercent:10,engineSafetyStackCap:10}},
+  provenance:{classification:'SOURCE_EXACT_TACTIC_ATTACK_INCREASE_WITH_SIMULATED_STACK_CAP',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'160',sourceStackRule:'stackable',sourcePerStackPercent:10,engineSafetyStackCap:10}},
  [MOBILE_CRIT_UP_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_EXACT_ADAPTER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'5'}},
  [MOBILE_SOURCE_CRIT_DAMAGE]:{duration:3,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
@@ -599,9 +599,9 @@ for(const [kind,spec] of Object.entries({
  [MOBILE_DEFENSE_DOWN_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_EXACT_ADAPTER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'18'}},
  [MOBILE_MAGIC_DEFENSE_DOWN_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
-  provenance:{classification:'SOURCE_EXACT_ADAPTER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'19'}},
- [MOBILE_TACTIC_DEFENSE_DOWN_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_EXACT_ADAPTER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'20'}},
+ [MOBILE_TACTIC_DEFENSE_DOWN_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
+  provenance:{classification:'SOURCE_EXACT_ADAPTER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'19'}},
  [MOBILE_ALL_DEFENSE_DOWN_STATUS]:{duration:1,polarity:'harmful',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
   provenance:{classification:'SOURCE_EXACT_ADAPTER',sourceEdition:MOBILE_BUFFS.sourceEdition,sourceEffectId:'21'}},
  [MOBILE_PURIFICATION_STATUS]:{duration:1,polarity:'beneficial',dispelPolicy:'removable',stackingPolicy:'refresh-longer',expirePhase:'round-end',removeAfterOwnAction:false,
@@ -639,15 +639,15 @@ const MOBILE_SOURCE_STATUS_RULES=Object.freeze({
  '5':{kind:MOBILE_CRIT_UP_STATUS,mechanic:'critical-increase'},
  '7':{kind:MOBILE_MORALE_LOCK_STATUS,mechanic:'no-morale-gain'},
  '9':{kind:MOBILE_PHYSICAL_ATTACK_UP_STATUS,mechanic:'physical-attack-increase'},
- '10':{kind:MOBILE_MAGIC_ATTACK_UP_STATUS,mechanic:'magic-attack-increase'},
- '11':{kind:MOBILE_TACTIC_ATTACK_UP_STATUS,mechanic:'tactic-attack-increase'},
+ '10':{kind:MOBILE_TACTIC_ATTACK_UP_STATUS,mechanic:'tactic-attack-increase'},
+ '11':{kind:MOBILE_MAGIC_ATTACK_UP_STATUS,mechanic:'magic-attack-increase'},
  '12':{kind:MOBILE_ATTACK_UP_STATUS,mechanic:'attack-increase'},
  '13':{kind:MOBILE_PHYSICAL_ATTACK_DOWN_STATUS,mechanic:'physical-attack-reduction'},
- '14':{kind:MOBILE_MAGIC_ATTACK_DOWN_STATUS,mechanic:'magic-attack-reduction'},
- '15':{kind:MOBILE_TACTIC_ATTACK_DOWN_STATUS,mechanic:'tactic-attack-reduction'},
+ '14':{kind:MOBILE_TACTIC_ATTACK_DOWN_STATUS,mechanic:'tactic-attack-reduction'},
+ '15':{kind:MOBILE_MAGIC_ATTACK_DOWN_STATUS,mechanic:'magic-attack-reduction'},
  '18':{kind:MOBILE_DEFENSE_DOWN_STATUS,mechanic:'defense-reduction'},
- '19':{kind:MOBILE_MAGIC_DEFENSE_DOWN_STATUS,mechanic:'magic-defense-reduction'},
- '20':{kind:MOBILE_TACTIC_DEFENSE_DOWN_STATUS,mechanic:'tactic-defense-reduction'},
+ '19':{kind:MOBILE_TACTIC_DEFENSE_DOWN_STATUS,mechanic:'tactic-defense-reduction'},
+ '20':{kind:MOBILE_MAGIC_DEFENSE_DOWN_STATUS,mechanic:'magic-defense-reduction'},
  '21':{kind:MOBILE_ALL_DEFENSE_DOWN_STATUS,mechanic:'all-defense-reduction'},
  '30':{kind:MOBILE_HEAL_REDUCTION_STATUS,mechanic:'healing-reduction'},
  '31':{kind:MOBILE_LIFESTEAL_STATUS,mechanic:'lifesteal'},
@@ -687,7 +687,7 @@ const MOBILE_SOURCE_STATUS_RULES=Object.freeze({
  '117':{kind:MOBILE_BOOK_BREAK,mechanic:'damage-and-healing-capped-to-one'},
  '123':{kind:MOBILE_SOURCE_OCTAGRAM,mechanic:'one-hit-random-redirect'},
  '152':{kind:MOBILE_SOURCE_REVIVAL,mechanic:'consume-stack-and-heal-on-damage'},
- '160':{kind:MOBILE_SOURCE_MAGIC_ATTACK_STACK,mechanic:'magic-attack-increase-stackable'},
+ '160':{kind:MOBILE_SOURCE_MAGIC_ATTACK_STACK,mechanic:'tactic-attack-increase-stackable'},
  '70':{kind:MOBILE_DRAGON_ATTACK_STATUS,mechanic:'dragon-attack-increase'},
  '16':{kind:MOBILE_ATTACK_DOWN_STATUS,mechanic:'attack-reduction'},
  '26':{kind:MOBILE_SLEEP_STATUS,mechanic:'sleep-wakes-on-damage'},
@@ -2501,9 +2501,9 @@ function mobileSourceApplications(skill,effects){
   if(rule.mechanic==='damage-reduction'&&percent!==null)app.values.incomingDamageMultiplier=Math.max(0,1-percent);
   if(rule.mechanic==='attack-increase'&&percent!==null)app.values.outgoingDamageMultiplier=1+percent;
   if(rule.mechanic==='stackable-attack-increase'&&percent!==null){app.values.outgoingDamageMultiplier=1+percent;app.stackingClassification='SIMULATED_ADDITIVE_PER_STACK';}
-  if(rule.mechanic==='magic-attack-increase-stackable'&&percent!==null){
-    app.stack=true;app.stackLimit=10;app.values={magicDamageMultiplierPerStack:percent,stackLimit:10};app.dispelPolicy='undispellable';
-    app.formulaClassification='SOURCE_EXACT_MAGIC_ATTACK_PERCENT_WITH_SIMULATED_PER_APPLICATION_STACKING';
+  if(rule.mechanic==='tactic-attack-increase-stackable'&&percent!==null){
+    app.stack=true;app.stackLimit=10;app.values={tacticDamageMultiplierPerStack:percent,stackLimit:10};app.dispelPolicy='undispellable';
+    app.formulaClassification='SOURCE_EXACT_TACTIC_ATTACK_PERCENT_WITH_SIMULATED_PER_APPLICATION_STACKING';
     app.stackingClassification='SOURCE_EXACT_STACKABLE_WITH_SIMULATED_ADD_ONE_LAYER_PER_APPLICATION_AND_CAP_10';
     app.valueEvidence={classification:'SOURCE_DETAIL_PERCENT_WITH_SIMULATED_STACK_UNIT',sourceEffectId:'160',sourceDetail:detail,
       sourceValue:percent*100,sourceUnit:'percent Pháp Công per stack',simulatedMultiplierPerStack:1+percent,simulatedStackCap:10,
@@ -2710,7 +2710,7 @@ function mobileSourceStatApplications(skill,statusKinds,existing=[]){
  const pattern=/(tat ca tan cong|vat cong|phap cong|muu cong)\s+(?:cua\s+)?(toan phe ta|toan phe dich|ban than|muc tieu|doi phuong)\s+(tang|giam)\s+(\d+(?:[.,]\d+)?)(?:\s*\+\s*\{([^}]+)\})?\s*%/g;
  const specs={
   'tat ca tan cong':['all','outgoingDamageMultiplier'],'vat cong':['physical','physicalDamageMultiplier'],
-  'phap cong':['magic','magicDamageMultiplier'],'muu cong':['tactic','tacticDamageMultiplier']
+  'phap cong':['tactic','tacticDamageMultiplier'],'muu cong':['magic','magicDamageMultiplier']
  };
  const scopes={'toan phe ta':'allies','toan phe dich':'enemies','ban than':'self','muc tieu':'targets','doi phuong':'targets'};
  for(const match of text.matchAll(pattern)){
@@ -2883,11 +2883,12 @@ function descriptor(skill,role,boss,effects=[]){
  const targetContext=damageStart>=0?fold.slice(0,Math.min(fold.length,damageStart+120)):fold;
  const percent=damageClause.match(/(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)\s*%/);
  const damageLane=damageClause.toLocaleLowerCase('vi');
- const sourceKind=/mưu công/.test(damageLane)?'tactic':
-   /pháp công|sát thương phép/.test(damageLane)?'magic':
+ // Native P2 axes: Vật = atk/def; Pháp = catk/tdef; Mưu = matk/mdef.
+ const sourceKind=/mưu công/.test(damageLane)?'magic':
+   /pháp công|sát thương phép/.test(damageLane)?'tactic':
    /sát thương vật lý|vật công/.test(damageLane)?'physical':
-   /\[c\. pháp\]/i.test(text)?'magic':
-   /\[kế sách\]/i.test(text)?'tactic':
+   /\[c\. pháp\]/i.test(text)?'tactic':
+   /\[kế sách\]/i.test(text)?'magic':
    /\[vật lý\]|\[thường\]/i.test(text)?'physical':out.kind;
  let sourcePattern=null,targetProvenance='SOURCE_TARGET_TEXT_NOT_MAPPED';
  if(/tat ca don vi tren san ngoai tru ban than/.test(mobileTextKey(targetContext))){sourcePattern='all';targetProvenance='SOURCE_ALL_FIELD_ENTITIES_EXCEPT_SELF_WITH_NATIVE_P2_CROSS_TEAM_ADAPTER';}
@@ -3807,8 +3808,8 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const vectorMultiplier=vectorField?(attacker?.effects||[]).filter(effect=>effect.turns>0).reduce((factor,effect)=>{
    const value=effect.mobileSourceValues?.[vectorField];
    if(Number.isFinite(value))return factor*value;
-   if(kind==='magic'&&effect.kind===MOBILE_SOURCE_MAGIC_ATTACK_STACK){
-     const perStack=Math.max(0,Number(effect.mobileSourceValues?.magicDamageMultiplierPerStack)||0),
+   if(kind==='tactic'&&effect.kind===MOBILE_SOURCE_MAGIC_ATTACK_STACK){
+     const perStack=Math.max(0,Number(effect.mobileSourceValues?.tacticDamageMultiplierPerStack)||0),
        cap=Math.max(1,Math.min(99,nat(effect.mobileSourceValues?.stackLimit)||10)),stacks=clamp(nat(effect.stacks)||1,1,cap);
      return factor*(1+perStack*stacks);
    }
