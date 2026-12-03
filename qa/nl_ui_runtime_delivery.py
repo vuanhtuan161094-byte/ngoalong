@@ -89,15 +89,6 @@ E04_SOURCE_BY_ID = {
     "G06": "24-cai-dat.png",
     "G07": "G07-menu-tong.png",
 }
-E04_VISUALLY_VERIFIED_IDS = {
-    # These states were opened as full 1280x720 runtime images and inspected.
-    # Other IDs have runtime captures and route checks, but are intentionally
-    # not given a visual-verification claim here.
-    "A03", "A08", "B01", "B06", "D04", "E04", "E05", "G07",
-}
-# These screens have working native routes, with known differences in the
-# scene, character presentation or battle HUD compared with the design lock.
-E04_PARTIAL_IDS = {"A01", "B03", "D03", "E03", "G01"}
 
 
 def sha256(path: Path) -> str:
@@ -155,12 +146,8 @@ def create_e04_comparisons(repo: Path, output: Path, jpg: Path) -> list[dict]:
             "referenceImage": f"docs/ui-studio/e04-design-lock/mockups/{screen_id}.png" if reference.is_file() else None,
             "comparisonImage": comparison_name,
             "sharedOwnerNote": "A08 and B01 intentionally use the same native tavern owner." if screen_id in {"A08", "B01"} else None,
-            "status": (
-                "IMPLEMENTED + VISUALLY VERIFIED"
-                if screen_id in E04_VISUALLY_VERIFIED_IDS
-                else "PARTIAL" if screen_id in E04_PARTIAL_IDS
-                else "IMPLEMENTED + NOT VISUALLY VERIFIED"
-            ),
+            "status": "NOT VISUALLY VERIFIED",
+            "reviewNote": "Runtime capture only; manual evaluation for this commit is pending.",
         })
     return records
 

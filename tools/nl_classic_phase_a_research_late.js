@@ -93,6 +93,8 @@ renderTechnology=function(){
       }
     });
   }
+  const advisorId=(game.roster||[]).find(id=>window.__NL_HERO_PORTRAIT__?.(id));
+  const advisor=advisorId?window.__NL_HERO_PORTRAIT__(advisorId):null;
   return head('Quân Sư Phủ','Khoa Kỹ',
     'Chọn một ngành để xem hiệu quả, cấp mở và chi phí nghiên cứu từ dữ liệu native.',
     `<span class="pill">Học viện cấp ${academy}</span>`)+
@@ -101,7 +103,7 @@ renderTechnology=function(){
         <nav class="rc-tech-groups" aria-label="Lọc nhóm khoa kỹ">${groups.map(group=>`<button data-rc-tech-group-select="${group.id}" aria-pressed="${group.id===activeGroup.id?'true':'false'}"><i>${group.icon}</i><span>${esc(group.name)}</span><small>${group.ids.length}</small></button>`).join('')}</nav>
         <p class="rc-tech-filter-note">Nhóm chỉ dùng để lọc danh sách. Các khoa kỹ hoạt động độc lập, không có điều kiện nối tiếp giữa chúng.</p>
       </aside>
-      <div class="rc-tech-map"><header><div><small>QUÂN SƯ PHỦ · NGHIÊN CỨU</small><h2 data-rc-tech-group-title="1">${esc(activeGroup.name)}</h2></div><span data-rc-tech-group-count="1">${activeGroup.ids.length} ngành</span></header>
+      <div class="rc-tech-map"><div class="rc-tech-advisor" aria-hidden="true">${advisor?`<img src="${advisor}" alt="">`:''}</div><header><div><small>QUÂN SƯ PHỦ · NGHIÊN CỨU</small><h2 data-rc-tech-group-title="1">${esc(activeGroup.name)}</h2></div><span data-rc-tech-group-count="1">${activeGroup.ids.length} ngành</span></header>
         <div class="rc-tech-node-grid">${nodes}</div><p class="rc-tech-map-note">Tiến trình từng ngành lưu theo Save v5. Nâng cấp chỉ áp dụng khi đủ tài nguyên và cấp Học viện.</p>
       </div>
       <aside class="rc-tech-inspector" data-rc-tech-detail>${detail(firstId)}</aside>
