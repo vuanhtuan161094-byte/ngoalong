@@ -207,11 +207,52 @@
    }
   }
  }
+ function composeCampaignAtlas(panel){
+  if(panel.dataset.rcCampaignComposed==='1')return;
+  const heading=panel.querySelector(':scope>h3'),progress=panel.querySelector(':scope>p'),objective=panel.querySelector(':scope>.nlc-row'),search=panel.querySelector(':scope>input[data-nlc-search]'),mapSelect=panel.querySelector(':scope>select[data-nlc-map]'),mapTitle=panel.querySelector(':scope>b'),body=panel.querySelector(':scope>.nl-imperial-campaign-body');
+  const navs=[...panel.querySelectorAll(':scope>.nlc-nav')],mapNav=navs[0],stageNav=navs[1],reward=[...panel.querySelectorAll(':scope>p')].find(x=>x.textContent.includes('Thành tựu Wiki:'));
+  const weekly=body?.querySelector('.nlc-weekly-campaign'),stages=body?.querySelector('.nl-imperial-card-grid');
+  if(!heading||!progress||!objective||!search||!mapSelect||!mapTitle||!body||!weekly||!stages||!mapNav||!stageNav||!reward)return;
+  panel.dataset.rcCampaignComposed='1';panel.dataset.rcComponent='campaign-atlas';panel.classList.remove('nl-pane-scaling');panel.style.transform='';panel.style.transformOrigin='';panel.style.width='';
+  const brief=document.createElement('div');brief.className='rc-v3-campaign-brief';
+  const weeklyButton=document.createElement('button');weeklyButton.type='button';weeklyButton.className='dark-button rc-v3-campaign-weekly-toggle';weeklyButton.dataset.rcCampaignWeekly='open';weeklyButton.innerHTML=icon('quests')+'<span>Nhiệm vụ tuần</span>';
+  progress.className='rc-v3-campaign-progress';brief.append(progress,objective,weeklyButton);
+  const map=document.createElement('section');map.className='rc-v3-campaign-map';map.dataset.rcComponent='campaign-route';
+  const tools=document.createElement('div');tools.className='rc-v3-campaign-map-tools';
+  const mapLabel=document.createElement('label');mapLabel.className='rc-v3-campaign-map-search';mapLabel.innerHTML=icon('campaign');mapLabel.append(search);
+  const mapPicker=document.createElement('div');mapPicker.className='rc-v3-campaign-map-picker';mapPicker.append(mapSelect,mapNav);
+  tools.append(mapLabel,mapPicker);
+  const mapHead=document.createElement('header');mapHead.className='rc-v3-campaign-map-head';
+  const mapCaption=document.createElement('small');mapCaption.textContent='TUYẾN CHIẾN DỊCH ĐANG CHỌN';mapHead.append(mapCaption,mapTitle);
+  const stageBoard=document.createElement('div');stageBoard.className='rc-v3-campaign-stage-board';stageBoard.append(stages);
+  const mapFoot=document.createElement('footer');mapFoot.className='rc-v3-campaign-map-foot';mapFoot.append(stageNav);
+  map.append(tools,mapHead,stageBoard,mapFoot);
+  const intel=document.createElement('aside');intel.className='rc-v3-campaign-intel';intel.dataset.rcComponent='campaign-intel';
+  const seal=document.createElement('div');seal.className='rc-v3-campaign-seal';seal.innerHTML=icon('campaign');
+  const intelHeading=document.createElement('h4');intelHeading.textContent='Quân lệnh hành trình';
+  const intelCopy=document.createElement('p');intelCopy.textContent='Chọn một cửa ải đang mở để xem đội hình địch và xuất chiến. Tiến độ, phần thưởng và điều kiện lấy từ dữ liệu chiến dịch hiện tại.';
+  intel.append(seal,intelHeading,reward,intelCopy);
+  const workspace=document.createElement('div');workspace.className='rc-v3-campaign-workspace';workspace.append(map,intel);
+  const weeklyWindow=document.createElement('section');weeklyWindow.className='rc-v3-campaign-weekly-window';weeklyWindow.dataset.rcCampaignWeeklyPanel='1';weeklyWindow.setAttribute('role','dialog');weeklyWindow.setAttribute('aria-label','Nhiệm vụ chinh chiến tuần');weeklyWindow.setAttribute('aria-hidden','true');
+  const weeklyHead=document.createElement('header');weeklyHead.className='rc-v3-campaign-weekly-head';
+  const weeklyTitle=document.createElement('h4');weeklyTitle.innerHTML=icon('quests')+'<span>Nhiệm vụ chinh chiến tuần</span>';
+  const weeklyClose=document.createElement('button');weeklyClose.type='button';weeklyClose.className='dark-button';weeklyClose.dataset.rcCampaignWeekly='close';weeklyClose.setAttribute('aria-label','Đóng nhiệm vụ tuần');weeklyClose.textContent='Đóng';weeklyHead.append(weeklyTitle,weeklyClose);
+  weekly.replaceWith(weeklyWindow);weeklyWindow.append(weeklyHead,weekly);
+  panel.replaceChildren(heading,brief,workspace,weeklyWindow);
+ }
+ function handleCampaignWeekly(event){
+  const button=event.target.closest?.('[data-rc-campaign-weekly]');if(!button)return;
+  const panel=button.closest('.rc-v3-campaign-atlas');if(!panel)return;
+  event.preventDefault();event.stopPropagation();
+  const open=button.dataset.rcCampaignWeekly==='open'&&panel.dataset.rcWeeklyOpen!=='yes';panel.dataset.rcWeeklyOpen=open?'yes':'no';
+  panel.querySelector('[data-rc-campaign-weekly-panel]')?.setAttribute('aria-hidden',open?'false':'true');
+ }
  function decorateFeatureCards(){
   const screen=app.dataset.nlScreen;
   if(screen==='campaign')for(const panel of document.querySelectorAll('#view .nl-imperial-campaign')){
-   panel.dataset.rcComponent='campaign-atlas';panel.classList.add('rc-v3-campaign-atlas');
+   panel.classList.add('rc-v3-campaign-atlas');
    const head=panel.querySelector(':scope>h3');if(head&&!head.dataset.rcIconBound){const label=head.textContent.replace(/^\p{Extended_Pictographic}[\uFE0F\u200D\s]*/u,'').trim();const mark=document.createElement('span');mark.className='rc-v3-panel-mark';mark.innerHTML=icon('campaign');mark.setAttribute('aria-hidden','true');const text=document.createElement('span');text.textContent=label;head.replaceChildren(mark,text);head.dataset.rcIconBound='1';}
+   composeCampaignAtlas(panel);
   }
   if(screen==='quests')for(const card of document.querySelectorAll('#view .feature-grid>.feature-card')){
    card.dataset.rcComponent='quest-card';card.classList.add('rc-v3-quest-card');
@@ -464,6 +505,7 @@
   document.addEventListener('click',handleMarketAction);
   document.addEventListener('click',handleMineAction);
   document.addEventListener('click',handleAcademyResearch);
+  document.addEventListener('click',handleCampaignWeekly);
  if(document.head&&typeof MutationObserver==='function')new MutationObserver(()=>queueMicrotask(promotePresentationStyle)).observe(document.head,{childList:true});
  scheduleComposition();
  window.NLPresentationV3=Object.freeze({version:3,components:['master-shell','resource-bar','dock','global-menu','screen-title','ornament-frame','status-chip','hero-frame','item-frame','scroll-paper','result-banner','tooltip-layer','notification-layer'],icon,install,battleLayout});
