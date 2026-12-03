@@ -3229,7 +3229,7 @@ function descriptor(skill,role,boss,effects=[]){
  if((twoAxes||twoCoefficients)&&/neu muc tieu co \[thien hoa\]/.test(f)&&sourceRow('116')){
    const first=num((twoAxes||twoCoefficients)[1])/100,second=twoAxes?first:num(twoCoefficients[2])/100;
    if(first>0&&second>0){
-     d.kind=twoAxes?'tactic':'physical';d.pattern='back';d.mult=first;d.sourceHitCount=2;
+     d.kind=twoAxes?'tactic':'physical';d.pattern='column';d.sourceTargetMode='REAR_DEPTH_LINE';d.mult=first;d.sourceHitCount=2;
      d.sourceHitKinds=[d.kind,'magic'];d.sourceHitMultipliers=[1,second/first];
      d.sourceHitCoefficientClassification='SOURCE_EXACT_TWO_AXES_WITH_SEPARATE_HITS';
      d.sourceSkillClassification='SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED';
@@ -5543,6 +5543,10 @@ p2Target=function(actor,mode){
  const casting=!!actor&&(Object.hasOwn(actor,'nlMobileSourceSkillAction')?actor.nlMobileSourceSkillAction:actor.morale>=100);
  const sourceSkill=casting&&actor?.team==='e'&&plan?actor.nlCDescriptor:
    casting&&actor?.team==='p'&&battle&&!battle.replay&&battle.mode!=='cltq'&&!actor.r03Branch&&!mobileUsesLegacySupport(actor)?mobileHeroSkill(actor.id):null;
+ if(sourceSkill?.sourceTargetMode==='REAR_DEPTH_LINE'){
+   const enemies=(actor.team==='p'?battle.e:battle.p).filter(unit=>unit.hp>0);
+   return enemies.sort((a,b)=>p2FrontDistance(b)-p2FrontDistance(a)||a.slot-b.slot)[0]||null;
+ }
  if(sourceSkill?.sourceTargetMode==='RANDOM_ENEMY'){
    const enemies=(actor.team==='p'?battle.e:battle.p).filter(unit=>unit.hp>0);
    if(enemies.length)return enemies[Math.floor(p2Random()*enemies.length)];
