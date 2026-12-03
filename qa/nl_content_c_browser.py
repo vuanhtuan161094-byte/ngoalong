@@ -73,7 +73,20 @@ def main():
           const exactFixture=q.getGame();
           exactFixture.nlContentC.cleared={...(exactFixture.nlContentC.cleared||{}),'wiki-m15-ai413':true};
           q.setGame(exactFixture);
-          const extraBought=extraIds.slice(0,3).map(id=>c.recruit(id));
+          const arenaBlockedBefore=!c.recruit(extraIds[1])&&!c.recruit(extraIds[2]);
+          const arenaFixture=q.getGame();
+          arenaFixture.nlContentC.mobileCommanderLevel=220;
+          arenaFixture.nlCity.levels.nl_city_hall=1;
+          arenaFixture.arenaWins=49;arenaFixture.arenaScore=2222;
+          q.setGame(arenaFixture);
+          const beforeArenaCredits=window.__NL_MOBILE_RECRUIT__.resources().arenaCredits;
+          const arenaFirst=c.recruit(extraIds[1]),arenaSecondBlocked=!c.recruit(extraIds[2]);
+          const arenaNext=q.getGame();arenaNext.arenaWins=50;q.setGame(arenaNext);
+          const arenaSecond=c.recruit(extraIds[2]),arenaAfter=q.getGame();
+          const arenaExchangeOk=arenaBlockedBefore&&beforeArenaCredits===1225&&arenaFirst&&arenaSecondBlocked&&arenaSecond&&
+            arenaAfter.arenaScore===2222&&window.__NL_MOBILE_RECRUIT__.resources().arenaCredits===0&&
+            !c.recruit(extraIds[1])&&!c.recruit(extraIds[2])&&arenaAfter.nlClassicA.recruitReceipts.filter(x=>x.method==='arena').length===2;
+          const extraBought=[c.recruit(extraIds[0]),arenaFirst,arenaSecond];
           const tokenFixture=q.getGame(),tokenSilver=tokenFixture.silver;
           tokenFixture.nlContentC.mobileAvatarUnlocks={...(tokenFixture.nlContentC.mobileAvatarUnlocks||{}),
             'mobile-hero-voucher-tao-tiet':true,'mobile-hero-voucher-truong-tinh-thai':true,'mobile-hero-voucher-bo-luyen-su':true};
@@ -140,7 +153,7 @@ def main():
           const planCounts=counts.every((v,i)=>{const n=i+21;return v===(n<=30?3:n<=50?4:n<=100?5:n<=200?4:5);});
           const reward21=c.towerRewards(21),reward30=c.towerRewards(30),reward29=c.towerRewards(29),reward500=c.towerRewards(500),plan420=c.towerPlan(420),plan500=c.towerPlan(500);
           const checks={loaded:true,coverage:c.counts.maps===249&&c.counts.npcs===5063&&c.counts.legacyNpcCount===4903&&c.counts.runtimeHeroes===374&&c.counts.mobileHeroDetails===373&&c.counts.mobileExtraRosterHeroes===6&&c.counts.mobileBuffs===320&&c.mobileBuffCount()===320&&c.tiers()===40,
-            mobileExtraHeroRecruitment:exactBlocked&&tokenRoutesOk&&extraBought.every(Boolean)&&extraRows.every(x=>x.record&&x.record.leadership>0&&x.quality?.growth)&&extraSaveOk,
+            mobileExtraHeroRecruitment:exactBlocked&&arenaExchangeOk&&tokenRoutesOk&&extraBought.every(Boolean)&&extraRows.every(x=>x.record&&x.record.leadership>0&&x.quality?.growth)&&extraSaveOk,
             mobileExtraHeroP2Runtime:extraUnits,
             mobileSourceAcquisitionRegistry:acquisitionRegistryOk,mobileSourceHeroConditionalMorale:sourceMoraleBranchesOk,
             mobileItemSourceCatalogue:itemCounts?.mobileSourceCatalogueIds===746&&wikiResults===746,
