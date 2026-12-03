@@ -120,6 +120,25 @@
     m.receipts[receipt]=e.signature;return {ok:true,duplicate:false,state:next,detail:q};
    }catch(e){return fail(g,e.code||'INVALID_OPERATION');}
   }
+  // res_3 is the existing exact Chiến Công identity. Move owned units
+  // into the established campaign merit wallet; never create a second wallet.
+  const meritId='mobile-vng-resource-res_3';
+  function meritQuote(g,quantity=1){
+   try{stateCheck(g);active(meritId,'material');requireOk(safe(quantity,1)&&quantity<=999,'I04_BAD_QUANTITY');
+    const have=g.nlItemsV1.stacks[meritId]??0,balance=g.nlClassicA?.merit??0;
+    const code=!safe(have)||have<quantity?'OUT_OF_STOCK':!safe(balance)||!safe(balance+quantity)||balance+quantity>1000000000?'RESOURCE_OVERFLOW':null;
+    return {ok:!code,code,id:meritId,quantity,amount:quantity,classification:'EXACT_IDENTITY_TRANSFER'};
+   }catch(e){return fail(g,e.code||'INVALID_OPERATION');}
+  }
+  function transferMerit(g,quantity,receipt){
+   try{stateCheck(g);const e=existing(g,receipt,['I04_MERIT',meritId,quantity]);if(e.duplicate)return {ok:true,duplicate:true,state:g};
+    const q=meritQuote(g,quantity);requireOk(q.ok,q.code);
+    const next=copy(g),m=next.nlItemsV1;next.nlClassicA=next.nlClassicA||{};
+    m.stacks[meritId]-=quantity;if(m.stacks[meritId]===0)delete m.stacks[meritId];
+    next.nlClassicA.merit=(next.nlClassicA.merit??0)+quantity;
+    m.receipts[receipt]=e.signature;return {ok:true,duplicate:false,state:next,detail:q};
+   }catch(e){return fail(g,e.code||'INVALID_OPERATION');}
+  }
   // Delegate production and exchange to the native city engine. Its own
   // receiptIndex remains authoritative; this wrapper rejects a conflicting
   // intent before the engine can treat it as a duplicate. Preview is detached.
@@ -141,6 +160,7 @@
     for(const m of row.acquisitionRule?.shopMaterials||[])add(m.id,'native-equipment-shop:'+row.id);
    }
    // Exact existing consumers confirmed against engine.js and Content C.
+   add('mobile-vng-resource-res_3','i04-native-merit-wallet-transfer');
    add('mobile-vng-resource-res_16','native-mobile-reinforce');
    add('mobile-vng-resource-res_62','native-mobile-refine');
    for(const key of ['mat_63','mat_73','mat_74','mat_75','mat_76','mat_77'])add('mobile-vng-item-'+key,key==='mat_63'?'native-elite-unlock-upgrade':'native-elite-skill-upgrade');
@@ -153,7 +173,7 @@
    const rows=pack.items.filter(x=>x.integration==='PLAYABLE'&&x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&!x.effectRule).map(x=>({id:x.id,name:x.name,consumers:[...(links.get(x.id)||[])].sort()}));
    return {total:rows.length,bound:rows.filter(x=>x.consumers.length).length,unresolved:rows.filter(x=>!x.consumers.length),rows};
   }
-  return Object.freeze({choiceQuote,choice,recipeQuote,craft,salvageBox,contextualQuote,transferMaterial,cityAction,contextualAudit,quota,periods});
+  return Object.freeze({choiceQuote,choice,recipeQuote,craft,salvageBox,contextualQuote,transferMaterial,meritQuote,transferMerit,cityAction,contextualAudit,quota,periods});
  }
  return {createModule,periods};
 });
