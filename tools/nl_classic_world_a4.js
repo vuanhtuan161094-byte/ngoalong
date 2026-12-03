@@ -160,6 +160,20 @@ document.addEventListener('click',e=>{
  const fn=actions[b.dataset.nla4Action];if(typeof fn==='function'&&!fn(b.dataset.nla4Id))toast('Chưa đủ điều kiện hoặc tài nguyên.');
 });
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-nla4-hero]')&&owned(e.target.value)){heroId=e.target.value;render();}});
+window.__NL_WORLD_PRESENTATION_BRIDGE__=Object.freeze({
+ silverMineView:()=>{const s=state(),plot=s.plots.silver,plotCity=plot&&CITY.find(row=>row[0]===plot.city);return {plot:plot?structuredClone(plot):null,city:city()[1],plotCity:plotCity?.[1]||null,orders:nlAState().orders,unlocked:completed(2),inBattle:Boolean(battle),source:'PROJECT_SIMULATED'};},
+ silverMineAction:action=>{
+  if(!['lease','harvest'].includes(action))return {ok:false,code:'INVALID_LEASE_ACTION'};
+  section='plots';render();
+  const root=document.querySelector('[data-nla4-panel]'),button=[...(root?.querySelectorAll('[data-nla4-action]')||[])].find(node=>node.dataset.nla4Action===action&&node.dataset.nla4Id==='silver');
+  if(!button||button.disabled)return {ok:false,code:'LEASE_ACTION_UNAVAILABLE'};
+  const before=state(),oldPlot=before.plots.silver,oldSilver=game.silver,oldReceipts=before.receipts.length;
+  button.click();
+  const after=state(),changed=after.receipts.length>oldReceipts&&(action==='lease'?Boolean(after.plots.silver):!after.plots.silver&&Number(game.silver)>oldSilver);
+  const mine=document.querySelector('.city-visual .building[data-focus-building="mine"]');if(mine)mine.click();
+  return {ok:changed,code:changed?'OK':'ACTION_NOT_SETTLED',action,hadPlot:Boolean(oldPlot)};
+ }
+});
 const style=document.createElement('style');style.textContent='.nla4-panel{color:#f0e0bd}.nla4-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.nla4-tabs button{font-size:11px;padding:5px 8px}.nla4-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #665e43}.nla4-line b,.nla4-line small{display:block}.nla4-line small{font-size:10px;color:#c4bda8}.nla4-line button{font-size:11px;padding:5px 8px;white-space:nowrap}.nla4-panel p{margin:5px 0;font-size:11px}@media(max-width:480px){.nla4-line{padding:3px 0}.nla4-line b{font-size:12px}.nla4-panel{padding:6px}.nla4-tabs button{padding:4px 6px}}';document.head.appendChild(style);
 if(window.__P2_ENABLE_QA__)window.__NL_WORLD_A4_QA__=Object.freeze({state:()=>structuredClone(state()),cities:CITY.map(c=>[...c]),move,lease,harvest,patrol,trade,train:meritTrain,rebirth,claim,source:'PROJECT_SIMULATED'});
 })();

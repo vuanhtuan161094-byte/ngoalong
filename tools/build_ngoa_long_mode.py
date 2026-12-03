@@ -536,6 +536,15 @@ nlCityHook.advance();
 // through the bound native City Panel action, receipt key and Save callback.
 window.__NL_CITY_PRESENTATION_BRIDGE__=Object.freeze({
   legacyView:id=>{const view=nlCityHook.engine.view(game,Date.now());return {building:view.legacy.find(row=>row.id===id)||null,resources:view.resources};},
+  miningView:()=>{const view=nlCityHook.engine.view(game,Date.now());return {classicLevel:Number(game.buildings&&game.buildings.mine)||0,legacyIron:Number(game.iron)||0,resources:view.resources,construction:view.construction,ironworks:view.buildings.find(row=>row.id==='nl_city_ironworks')||null};},
+  cityAction:(kind,id)=>{
+    if(!['build','harvest'].includes(kind)||!NL_CITY_CATALOG.buildings.some(row=>row.id===id))return {ok:false,code:'INVALID_CITY_ACTION'};
+    const host=document.getElementById(nlCityHook.SLOT_ID);if(!host)return {ok:false,code:'CITY_PANEL_UNAVAILABLE'};
+    nlCityHook.panel.select(id);host.innerHTML=nlCityHook.panel.render();
+    const button=[...host.querySelectorAll('[data-nl-city-kind="'+kind+'"]')].find(node=>node.dataset.nlCityId===id);
+    if(!button||button.disabled)return {ok:false,code:'CITY_ACTION_UNAVAILABLE'};
+    button.click();return {ok:true,kind,id};
+  },
   legacyOperation:(id,operationId)=>{
     const host=document.getElementById(nlCityHook.SLOT_ID);
     if(!host||!NL_CITY_CATALOG.legacy.some(row=>row.id===id))return {ok:false,code:'BUILDING_NOT_AVAILABLE'};

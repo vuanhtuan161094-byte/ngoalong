@@ -323,6 +323,40 @@
   const result=bridge.legacyOperation('market',button.dataset.rcMarketOperation);
   if(result?.ok)refreshMarketDesk();
  }
+ function mineModel(){
+  const city=window.__NL_CITY_PRESENTATION_BRIDGE__?.miningView?.(),world=window.__NL_WORLD_PRESENTATION_BRIDGE__?.silverMineView?.();
+  return city&&world?{city,world}:null;
+ }
+ function createMineDesk(){
+  const model=mineModel();if(!model)return null;
+  const {city,world}=model,root=document.createElement('section');root.className='rc-v3-mine-desk';root.dataset.rcComponent='separate-mining-sources';
+  const head=document.createElement('header');head.className='rc-v3-mine-heading';
+  const title=document.createElement('div'),eyebrow=document.createElement('small'),name=document.createElement('h3');eyebrow.textContent='BA NGUỒN KHAI THÁC · QUẢN LÝ RIÊNG';name.textContent='Sản lượng và điểm mỏ';title.append(eyebrow,name);
+  const resources=document.createElement('div');resources.className='rc-v3-mine-resources';for(const [key,label] of [['silver','Bạc'],['iron','Sắt']]){const chip=document.createElement('span');chip.className='rc-v3-mine-resource';chip.innerHTML=icon(key);const value=document.createElement('b');value.textContent=new Intl.NumberFormat('vi-VN').format(Number(city.resources?.[key])||0);chip.append(value,document.createTextNode(label));resources.append(chip);}head.append(title,resources);root.append(head);
+  const old=document.createElement('article');old.className='rc-v3-mine-source legacy';
+  const oldTitle=document.createElement('h4');oldTitle.innerHTML=icon('mine')+'<span>Mỏ bạc di sản</span>';const oldLevel=document.createElement('small');oldLevel.textContent='Cấp '+(Number(city.classicLevel)||0)+' · Tick nguyên bản';const oldDesc=document.createElement('p');oldDesc.textContent='Mỗi Sắt mới do tick mỏ cũ tạo ra được quy đổi thành 4 Bạc. Sắt di sản đang lưu: '+new Intl.NumberFormat('vi-VN').format(city.legacyIron||0)+'.';old.append(oldTitle,oldLevel,oldDesc);
+  const iron=city.ironworks||{},mineJob=city.construction?.id==='nl_city_ironworks',forge=document.createElement('article');forge.className='rc-v3-mine-source ironworks';
+  const forgeTitle=document.createElement('h4');forgeTitle.innerHTML=icon('weapon')+'<span>Lò Luyện Thiết</span>';const forgeLevel=document.createElement('small');forgeLevel.textContent=mineJob?'Đang xây · hoàn thành sau '+Math.max(1,Math.ceil((city.construction.finishAt-Date.now())/60000))+' phút':iron.level?'Cấp '+iron.level+' · Kho sắt thành trì':'Chưa xây · Cấp tối đa '+(iron.maxLevel||5);const forgeDesc=document.createElement('p');forgeDesc.textContent=mineJob?'Lò Luyện Thiết đang được xây. Sau khi hoàn tất, sản lượng sẽ tích lũy trong kho thành trì.':iron.level?'Sắt '+new Intl.NumberFormat('vi-VN').format(iron.productionPerMinute||0)+'/phút · Đang lưu '+new Intl.NumberFormat('vi-VN').format(iron.stock||0)+'/'+new Intl.NumberFormat('vi-VN').format(iron.capacity||0):'Xưởng riêng của kho thành trì; sắt tích lũy theo công trình.';forge.append(forgeTitle,forgeLevel,forgeDesc);
+  const cost=marketAmount(iron.nextCost),costLine=document.createElement('small');costLine.className='rc-v3-mine-cost';costLine.textContent=mineJob?'Giao dịch xây dựng đang xử lý':cost.length?'Phí '+cost.map(x=>new Intl.NumberFormat('vi-VN').format(x.value)+' '+x.label).join(' · '):'Đã đạt cấp tối đa';forge.append(costLine);
+  const forgeActions=document.createElement('div');forgeActions.className='rc-v3-mine-actions';
+  const affordable=cost.every(row=>city.resources?.[row.key]===undefined||city.resources[row.key]>=row.value),build=document.createElement('button');build.type='button';build.className='gold-button';build.dataset.rcMineAction='build-forge';build.textContent=mineJob?'Đang xây':iron.level?'Nâng cấp xưởng':'Xây xưởng';build.disabled=Boolean(mineJob||iron.unlocked===false||!iron.nextCost||iron.level>=iron.maxLevel||city.construction||!affordable);forgeActions.append(build);
+  const harvest=document.createElement('button');harvest.type='button';harvest.className='dark-button';harvest.dataset.rcMineAction='harvest-forge';harvest.textContent=Number(iron.stock)>0?'Thu hoạch sắt':'Đang tích trữ';harvest.disabled=!(Number(iron.stock)>0);forgeActions.append(harvest);forge.append(forgeActions);
+  const lease=document.createElement('article');lease.className='rc-v3-mine-source exterior';const leaseTitle=document.createElement('h4');leaseTitle.innerHTML=icon('world')+'<span>Mỏ bạc ngoại thành</span>';const plot=world.plot,leaseLevel=document.createElement('small');let leaseText,action,actionLabel,disabled;
+  if(plot){const remaining=Math.max(0,Number(plot.until)-Date.now());leaseText=remaining>0?'Đang khai thác tại '+(world.plotCity||world.city)+' · còn '+Math.ceil(remaining/60000)+' phút':'Sẵn sàng · '+new Intl.NumberFormat('vi-VN').format(plot.amount||0)+' Bạc';action='harvest';actionLabel=remaining>0?'Chờ thu hoạch':'Thu hoạch';disabled=remaining>0||world.inBattle;}
+  else{leaseText=!world.unlocked?'Chưa mở · cần thắng ải 2':world.orders<1?'Thiếu 1 Quân lệnh':world.inBattle?'Không khả dụng trong trận':'Thuê 3 giờ · 1 Quân lệnh · mô phỏng';action='lease';actionLabel='Thuê điểm mỏ';disabled=!world.unlocked||world.orders<1||world.inBattle;}
+  leaseLevel.textContent=leaseText;const leaseDesc=document.createElement('p');leaseDesc.textContent='Nguồn thế giới riêng biệt với mỏ cũ và kho Sắt của Lò Luyện Thiết.';lease.append(leaseTitle,leaseLevel,leaseDesc);const leaseButton=document.createElement('button');leaseButton.type='button';leaseButton.className='dark-button';leaseButton.dataset.rcMineAction='exterior-'+action;leaseButton.textContent=actionLabel;leaseButton.disabled=disabled;lease.append(leaseButton);
+  root.append(old,forge,lease);return root;
+ }
+ function refreshMineDesk(){
+  const current=document.querySelector('#view .rc-v3-mine-desk'),next=createMineDesk();if(current&&next)current.replaceWith(next);
+ }
+ function handleMineAction(event){
+  const button=event.target.closest?.('[data-rc-mine-action]');if(!button||button.disabled)return;
+  event.preventDefault();event.stopPropagation();const action=button.dataset.rcMineAction;let result;
+  if(action==='build-forge'||action==='harvest-forge')result=window.__NL_CITY_PRESENTATION_BRIDGE__?.cityAction?.(action==='build-forge'?'build':'harvest','nl_city_ironworks');
+  else if(action==='exterior-lease'||action==='exterior-harvest')result=window.__NL_WORLD_PRESENTATION_BRIDGE__?.silverMineAction?.(action==='exterior-lease'?'lease':'harvest');
+  if(result?.ok)setTimeout(refreshMineDesk,100);
+ }
  function decorateBuildingDetail(){
   const root=document.querySelector('#view #detail-building');if(!root)return;
   root.dataset.rcComponent='building-showcase';
@@ -378,6 +412,7 @@
   panel.replaceChildren(inner);panel.dataset.rcBuildingComposed='1';
   const layout=document.createElement('div');layout.className='rc-v3-building-layout';layout.append(showcase,panel);root.replaceChildren(layout);root.classList.add('rc-v3-building-screen');
   if(id==='market'){const desk=createMarketDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-market-back');top.append(back);}}
+  if(id==='mine'){const desk=createMineDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-mine-back');top.append(back);}}
  }
  function decorateWorldLegacy(){
   if(app.dataset.nlScreen!=='world')return;
@@ -417,6 +452,7 @@
  document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-rc-world-open-map]'))return;const select=document.querySelector('#nl-screen-select');if(!select)return;select.value='0';select.dispatchEvent(new Event('change',{bubbles:true}));});
  document.addEventListener('change',ev=>{if(ev.target?.id==='nl-screen-select')scheduleComposition();});
   document.addEventListener('click',handleMarketAction);
+  document.addEventListener('click',handleMineAction);
  if(document.head&&typeof MutationObserver==='function')new MutationObserver(()=>queueMicrotask(promotePresentationStyle)).observe(document.head,{childList:true});
  scheduleComposition();
  window.NLPresentationV3=Object.freeze({version:3,components:['master-shell','resource-bar','dock','global-menu','screen-title','ornament-frame','status-chip','hero-frame','item-frame','scroll-paper','result-banner','tooltip-layer','notification-layer'],icon,install,battleLayout});

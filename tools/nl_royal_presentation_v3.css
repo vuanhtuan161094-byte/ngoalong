@@ -579,6 +579,37 @@ body:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle .battle-footer{inset:aut
 #app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-market-trade-footer small{color:#c9af90!important;font:9px/1.1 "Be Vietnam Pro",sans-serif!important}
 #app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-market-trade-footer button{min-width:84px!important;min-height:29px!important;padding:4px 8px!important;font:600 10px/1.1 "Be Vietnam Pro",sans-serif!important}
 #app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-market-trade-footer button:disabled{opacity:.48!important;filter:saturate(.55)!important;cursor:not-allowed!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-building-showcase-top:has(.rc-v3-mine-back){display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;align-items:start!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-building-showcase-top .rc-v3-mine-back{justify-self:end!important;align-self:start!important;min-height:34px!important;margin:0!important;padding:6px 9px!important;gap:5px!important;white-space:nowrap!important;font-size:10px!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-building-showcase-top .rc-v3-mine-back .rc-v3-icon{width:17px!important;height:17px!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-building-showcase:has(.rc-v3-mine-desk) .rc-v3-building-emblem{width:78px!important;height:78px!important;margin:0!important;box-shadow:0 0 0 5px #20131890,inset 0 0 18px #f4cc7433,0 6px 14px #090607bb!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-building-showcase:has(.rc-v3-mine-desk) .rc-v3-building-emblem .rc-v3-icon{width:48px!important;height:48px!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-building-showcase:has(.rc-v3-mine-desk) .rc-v3-building-overview{margin:6px 0 0!important;gap:5px!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-building-showcase:has(.rc-v3-mine-desk) .rc-v3-building-overview>h3{font-size:32px!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-building-showcase:has(.rc-v3-mine-desk) .rc-v3-building-overview>p{font-size:12px!important;line-height:1.35!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-desk{position:relative!important;z-index:1!important;display:grid!important;grid-template-rows:auto 1fr!important;gap:7px!important;width:100%!important;margin:8px 0 4px!important;padding:9px 10px!important;box-sizing:border-box!important;border:1px solid #d7ac675e!important;border-radius:5px!important;background:linear-gradient(125deg,#2a181de8,#462630d9)!important;box-shadow:inset 0 1px #fff0c51a,0 5px 15px #09060766!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-heading>div:first-child{display:grid!important;gap:2px!important;min-width:0!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-heading small{color:#dfbd80!important;font:600 8px/1.1 "Be Vietnam Pro",sans-serif!important;letter-spacing:.06em!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-heading h3{margin:0!important;color:#fff0d0!important;font:600 17px/1.1 "Playfair Display",serif!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-resources{display:flex!important;gap:5px!important;flex:0 0 auto!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-resource{display:flex!important;align-items:center!important;gap:3px!important;padding:3px 5px!important;border:1px solid #d9aa9e55!important;border-radius:3px!important;background:#201318aa!important;color:#efdfc9!important;font:9px/1.1 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-resource .rc-v3-icon{width:13px!important;height:13px!important;color:#e8c16a!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-resource b{color:#ffe5b4!important;font-weight:700!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-desk{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:auto minmax(0,1fr)!important;align-items:stretch!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-heading{grid-column:1/-1!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-source{display:grid!important;grid-template-rows:auto auto 1fr auto!important;align-content:start!important;gap:6px!important;min-width:0!important;min-height:0!important;padding:8px!important;border:1px solid #c7954c66!important;border-top:2px solid #c7954c!important;border-radius:4px!important;background:linear-gradient(145deg,#3d2128ee,#24151bef)!important;box-shadow:inset 0 1px #fff0c524!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-source.legacy{border-top-color:#b15a5f!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-source.ironworks{border-top-color:#dfb76c!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-source.exterior{border-top-color:#74968a!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-source h4{display:flex!important;align-items:center!important;gap:5px!important;margin:0!important;color:#ffedcd!important;font:600 12px/1.15 "Playfair Display",serif!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-source h4 .rc-v3-icon{width:18px!important;height:18px!important;flex:0 0 18px!important;color:#e8c16a!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-source>small{color:#d6b879!important;font:600 9px/1.25 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-source p{align-self:start!important;margin:0!important;color:#d9c8b1!important;font:10px/1.35 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-source .rc-v3-mine-cost{color:#dbc9ac!important;font:9px/1.25 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-source>button,#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-actions button{min-width:0!important;min-height:27px!important;padding:4px 5px!important;font:600 9px/1.1 "Be Vietnam Pro",sans-serif!important;white-space:normal!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-mine-source button:disabled{opacity:.5!important;filter:saturate(.55)!important;cursor:not-allowed!important}
 #app.nl-rc-v3[data-nl-screen="city"] #view #detail-building>.rc-v3-building-layout>.rc-v3-building-detail{
  position:relative!important;display:block!important;width:auto!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
  border:1px solid #d0a05d!important;border-radius:6px!important;background:linear-gradient(150deg,#4a2630f5,#24151bf8)!important;
