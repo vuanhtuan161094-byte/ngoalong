@@ -34,23 +34,22 @@ class QuietStaticHandler(SimpleHTTPRequestHandler):
 
 def visible_window(page, selector: str):
     """Navigate the real one-window UI until the requested control is visible."""
-    elements = page.locator(selector)
-    if elements.count() == 0:
-        raise AssertionError(f"Control does not exist in the rendered game: {selector}")
-    chooser = page.locator("#nl-screen-select")
+    visible = page.locator(selector + ":visible")
+    # The E04 native workspaces hide the legacy pager. Use their actual
+    # visible control first rather than waiting on a hidden select element.
+    if visible.count():
+        return visible.first
+    chooser = page.locator("#nl-screen-select:visible")
     if chooser.count():
-        for index in range(chooser.locator("option").count()):
-            chooser.select_option(str(index))
-            page.wait_for_timeout(50)
-            for item_index in range(elements.count()):
-                element = elements.nth(item_index)
-                if element.is_visible():
-                    return element
-    for item_index in range(elements.count()):
-        element = elements.nth(item_index)
-        if element.is_visible():
-            return element
-    raise AssertionError(f"Control exists but no screen exposes it: {selector}")
+        values = chooser.locator("option").evaluate_all("options=>options.map(o=>o.value)")
+        for value in values:
+            chooser.select_option(value)
+            page.wait_for_timeout(100)
+            if visible.count():
+                return visible.first
+    # Native windows may render asynchronously after switching a subsystem.
+    visible.first.wait_for(state="visible", timeout=5000)
+    return visible.first
 
 
 def open_hero_system(page, system: str) -> None:
