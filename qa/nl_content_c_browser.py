@@ -68,7 +68,21 @@ def main():
           q.setGame(voucherBase);
           const heroBase=q.getGame(),extraIds=['3488','3531','3972','3973','3974','3975'].map(id=>'mobile-vng-hero-'+id),heroFixture=structuredClone(heroBase);
           heroFixture.cleared=Array.from({length:28},(_,i)=>i+1);heroFixture.silver=1000000;q.setGame(heroFixture);
-          const extraBought=extraIds.map(id=>c.recruit(id)),extraRows=extraIds.map(id=>({id,record:c.mobileHeroRecord(id),quality:c.mobileHeroQuality(id)}));
+          // Generic campaign progress must not bypass the exact NPC or token gates.
+          const exactBlocked=!c.recruit(extraIds[0])&&extraIds.slice(3).every(id=>!c.recruit(id));
+          const exactFixture=q.getGame();
+          exactFixture.nlContentC.cleared={...(exactFixture.nlContentC.cleared||{}),'wiki-m15-ai413':true};
+          q.setGame(exactFixture);
+          const extraBought=extraIds.slice(0,3).map(id=>c.recruit(id));
+          const tokenFixture=q.getGame(),tokenSilver=tokenFixture.silver;
+          tokenFixture.nlContentC.mobileAvatarUnlocks={...(tokenFixture.nlContentC.mobileAvatarUnlocks||{}),
+            'mobile-hero-voucher-tao-tiet':true,'mobile-hero-voucher-truong-tinh-thai':true,'mobile-hero-voucher-bo-luyen-su':true};
+          const tokenGrants=window.__NL_MOBILE_RECRUIT__.settleVouchers(tokenFixture);
+          const duplicateGrants=window.__NL_MOBILE_RECRUIT__.settleVouchers(tokenFixture);
+          const tokenRoutesOk=tokenGrants.length===3&&duplicateGrants.length===0&&tokenFixture.silver===tokenSilver&&
+            extraIds.slice(3).every(id=>tokenFixture.roster.filter(x=>x===id).length===1&&tokenFixture.nlContentC.mobileHeroGrantFloors[id]>=6);
+          q.setGame(tokenFixture);
+          const extraRows=extraIds.map(id=>({id,record:c.mobileHeroRecord(id),quality:c.mobileHeroQuality(id)}));
           let extraUnits=true;
           for(const id of extraIds){const roster=q.getGame();roster.slots=[id,...roster.slots.slice(1)];q.setGame(roster);
             const unit=c.p2Unit(id,'p',0,1),row=extraRows.find(x=>x.id===id),sourceSkill=c.mobileHeroSkill(id)?.tag||row.record?.skill?.name;
@@ -112,7 +126,7 @@ def main():
           const planCounts=counts.every((v,i)=>{const n=i+21;return v===(n<=30?3:n<=50?4:n<=100?5:n<=200?4:5);});
           const reward21=c.towerRewards(21),reward30=c.towerRewards(30),reward29=c.towerRewards(29),reward500=c.towerRewards(500),plan420=c.towerPlan(420),plan500=c.towerPlan(500);
           const checks={loaded:true,coverage:c.counts.maps===249&&c.counts.npcs===5063&&c.counts.legacyNpcCount===4903&&c.counts.runtimeHeroes===374&&c.counts.mobileHeroDetails===373&&c.counts.mobileExtraRosterHeroes===6&&c.counts.mobileBuffs===320&&c.mobileBuffCount()===320&&c.tiers()===40,
-            mobileExtraHeroRecruitment:extraBought.every(Boolean)&&extraRows.every(x=>x.record&&x.record.leadership>0&&x.quality?.growth)&&extraSaveOk,
+            mobileExtraHeroRecruitment:exactBlocked&&tokenRoutesOk&&extraBought.every(Boolean)&&extraRows.every(x=>x.record&&x.record.leadership>0&&x.quality?.growth)&&extraSaveOk,
             mobileExtraHeroP2Runtime:extraUnits,
             mobileItemSourceCatalogue:itemCounts?.mobileSourceCatalogueIds===746&&wikiResults===746,
             mobileItemRuntimeCount:itemCounts?.mobilePlayable===itemCounts?.sourceSpecificActive+itemCounts?.sourceGenericFallbacks&&itemCounts?.mobilePlayable===746&&itemCounts?.sourceSpecificActive===itemCounts?.sourceRouteMaterials+itemCounts?.sourceEliteMaterials+itemCounts?.sourceBundles+itemCounts?.sourceExchangeMaterials+itemCounts?.sourceGifts+itemCounts?.sourceResetItems+itemCounts?.sourceCraftNewMaterials+itemCounts?.sourceSeriesNewMaterials&&itemCounts?.sourceRouteMaterials===34&&itemCounts?.sourceEliteMaterials===6&&itemCounts?.sourceGenericFallbacks===585&&itemCounts?.mobileSourceReferenceOnly===0,
