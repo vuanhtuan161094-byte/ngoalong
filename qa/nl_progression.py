@@ -155,8 +155,16 @@ def run() -> int:
         second_research = state(page)
         check("next-level research applies its WEB cost formula without charging legacy iron or prestige", second_research["technology"]["arms"] == 2 and before_second["silver"] - second_research["silver"] == 2200 and before_second["iron"] == second_research["iron"] and before_second["prestige"] == second_research["prestige"])
         check("all research effect targets resolve from catalog definitions", all(isinstance(page.evaluate("target=>window.__NL_R03_QA__.techValue(target)", target), (int, float)) for target in {effect["target"] for tech in catalog["research"] for effect in tech["effects"]}))
-        arms_card = visible_window(page, '[data-research-card="arms"]')
-        check("research UI derives every level cap from its catalog", page.locator('[data-research-card]').count() == len(expected_research) and arms_card.inner_text().find("Cấp 2/10") >= 0)
+        if page.locator('[data-rc-tech-root]').count():
+            nodes = page.locator('[data-rc-tech-node]')
+            node_ids = set(nodes.evaluate_all("(nodes) => nodes.map(node => node.dataset.rcTechNode)"))
+            expected_caps = {tech["id"]: tech["max"] for tech in catalog["research"]}
+            displayed_caps = nodes.evaluate_all("(nodes) => Object.fromEntries(nodes.map(node => [node.dataset.rcTechNode, node.innerText.match(/Cấp\\s+\\d+\\/(\\d+)/)?.[1] || node.textContent.match(/Cấp\\s+\\d+\\/(\\d+)/)?.[1]]))")
+            arms_card = visible_window(page, '[data-rc-tech-detail]')
+            check("research UI derives every level cap from its catalog", node_ids == expected_research and nodes.count() == len(expected_research) and displayed_caps == {key: str(value) for key, value in expected_caps.items()} and "Cấp 2/10" in arms_card.inner_text())
+        else:
+            arms_card = visible_window(page, '[data-research-card="arms"]')
+            check("research UI derives every level cap from its catalog", page.locator('[data-research-card]').count() == len(expected_research) and "Cấp 2/10" in arms_card.inner_text())
 
         page.locator('.nav[data-tab="heroes"]').click()
         training_before = state(page)
