@@ -519,8 +519,46 @@
   if(id==='market'){const desk=createMarketDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-market-back');top.append(back);}}
   if(id==='mine'){const desk=createMineDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-mine-back');top.append(back);}}
  }
+ function composeWorldMap(){
+  const layout=document.querySelector('#view .cl-map-grid');
+  if(!layout||layout.dataset.rcWorldComposed==='1')return;
+  const left=layout.children[0],right=layout.children[1],map=left?.querySelector('.cl-map'),legend=left?.querySelector('.cl-map-legend'),army=right?.querySelector('.cl-map-panel'),commanders=left?.querySelector('.cl-map-panel'),field=left?.querySelector('.cl-field-panel');
+  if(!map||!legend||!army||!commanders||!field)return;
+  const scene=document.createElement('section');scene.className='rc-v3-world-map-stage';scene.dataset.rcComponent='world-map-stage';scene.append(map,legend);
+  const worldArt=window.__NL_PREMIUM_SCENES__?.world||window.__NL_PREMIUM_SCENES__?.campaign;if(worldArt)scene.style.setProperty('--rc-v3-world-art','url("'+worldArt+'")');
+  map.dataset.rcComponent='world-map';
+  const deck=document.createElement('aside');deck.className='rc-v3-world-command-deck';deck.dataset.rcComponent='world-command-deck';
+  const tabs=document.createElement('nav');tabs.className='rc-v3-world-command-tabs';tabs.setAttribute('aria-label','Bảng thao tác bản đồ');
+  const panes=document.createElement('div');panes.className='rc-v3-world-command-panes';
+  const entries=[['march','Hành Quân','campaign',army],['commanders','Bố Trận','formation',commanders],['field','Tập Trận','battle',field]];
+  for(let i=0;i<entries.length;i++){
+   const [id,label,mark,panel]=entries[i],button=document.createElement('button');button.type='button';button.className='rc-v3-world-tab';button.dataset.rcWorldPane=id;button.setAttribute('aria-pressed',i===0?'true':'false');button.innerHTML=icon(mark)+'<span>'+label+'</span>';tabs.append(button);
+   const pane=document.createElement('section');pane.className='rc-v3-world-pane';pane.dataset.rcWorldPanel=id;pane.dataset.rcComponent='world-command-pane';pane.hidden=i!==0;pane.append(panel);panes.append(pane);
+  }
+  const symbols={capital:'palace',outpost:'barracks',farm:'grain',river:'world',mine:'mine',village:'palace',pass:'campaign',fort:'barracks',city:'palace',capital2:'palace'};
+  for(const node of map.querySelectorAll('[data-cl-node]')){
+   const mark=node.querySelector('.cl-node-icon'),symbol=symbols[node.dataset.clNode]||'world';
+   if(mark){mark.innerHTML=icon(symbol,'rc-v3-map-node-icon');mark.setAttribute('aria-hidden','true');}
+   node.dataset.rcComponent='world-map-node';
+  }
+  const legendIcons=['palace','campaign','world','formation'];
+  [...legend.children].forEach((item,index)=>{
+   const text=(item.textContent||'').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'').trim(),mark=document.createElement('span');
+   mark.className='rc-v3-world-legend-mark rc-v3-world-legend-'+index;mark.innerHTML=icon(legendIcons[index]||'world');mark.setAttribute('aria-hidden','true');
+   item.replaceChildren(mark,document.createTextNode(text));item.dataset.rcComponent='world-map-legend';
+  });
+  deck.append(tabs,panes);layout.classList.remove('nl-pane-scaling');layout.classList.add('rc-v3-world-atlas');layout.dataset.rcWorldComposed='1';layout.dataset.rcComponent='world-atlas';layout.style.transform='none';layout.style.transformOrigin='top left';layout.style.width='100%';layout.style.height='100%';layout.replaceChildren(scene,deck);
+ }
+ function handleWorldPane(event){
+  const button=event.target.closest?.('[data-rc-world-pane]');if(!button)return;
+  const deck=button.closest('.rc-v3-world-command-deck');if(!deck)return;
+  const id=button.dataset.rcWorldPane;
+  for(const tab of deck.querySelectorAll('[data-rc-world-pane]'))tab.setAttribute('aria-pressed',tab===button?'true':'false');
+  for(const pane of deck.querySelectorAll('[data-rc-world-panel]'))pane.hidden=pane.dataset.rcWorldPanel!==id;
+ }
  function decorateWorldLegacy(){
   if(app.dataset.nlScreen!=='world')return;
+  composeWorldMap();
   const panel=[...document.querySelectorAll('#view .cl-old-patrol')].find(x=>x.getClientRects().length);if(!panel||panel.dataset.rcPatrolComposed)return;
   panel.dataset.rcPatrolComposed='1';panel.classList.add('rc-v3-world-patrol');panel.dataset.rcComponent='legacy-world-activity';if(panel.tagName==='DETAILS')panel.open=true;
   const scene=window.__NL_PREMIUM_SCENES__?.world;if(scene)panel.style.setProperty('--rc-world-scene','url("'+scene+'")');
@@ -560,6 +598,7 @@
   document.addEventListener('click',handleMineAction);
   document.addEventListener('click',handleAcademyResearch);
   document.addEventListener('click',handleCampaignWeekly);
+ document.addEventListener('click',handleWorldPane);
  if(document.head&&typeof MutationObserver==='function')new MutationObserver(()=>queueMicrotask(promotePresentationStyle)).observe(document.head,{childList:true});
  scheduleComposition();
  window.NLPresentationV3=Object.freeze({version:3,components:['master-shell','resource-bar','dock','global-menu','screen-title','ornament-frame','status-chip','hero-frame','item-frame','scroll-paper','result-banner','tooltip-layer','notification-layer'],icon,install,battleLayout});

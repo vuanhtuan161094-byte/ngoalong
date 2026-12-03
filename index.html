@@ -1604,6 +1604,58 @@ body:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle .battle-footer{inset:aut
 #app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-cost-icon .rc-v3-icon{width:13px!important;height:13px!important;color:inherit!important}
 #app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task .feature-footer button{position:relative!important;z-index:1!important;flex:0 0 auto!important;min-width:116px!important;min-height:35px!important;padding:7px 12px!important;border:1px solid #f0ce7e!important;border-radius:4px!important;background:linear-gradient(180deg,#f5e2b3,#d5a85d)!important;color:#2b1720!important;font:600 11px/1.1 "Be Vietnam Pro",sans-serif!important;box-shadow:inset 0 1px #fff8e7,0 3px 8px #12090a77!important}
 #app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task .feature-footer button:disabled{border-color:#b99570!important;background:linear-gradient(#655744,#41342e)!important;color:#ddc9ad!important;opacity:.72!important}
+
+/* F03 — Cương Vực atlas, full-height map and native command deck. */
+#app.nl-rc-v3[data-nl-screen="world"] #view>.cl-map-grid.rc-v3-world-atlas{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1.53fr) minmax(390px,1fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:14px!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:0 1px 2px!important;box-sizing:border-box!important;transform:none!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-map-stage{position:relative!important;isolation:isolate!important;display:grid!important;grid-template-rows:minmax(0,1fr) 36px!important;gap:6px!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important;padding:7px!important;box-sizing:border-box!important;border:1px solid #bd9254!important;border-radius:7px!important;background:linear-gradient(155deg,#24141ad9,#311c29bd 48%,#171018dd),var(--rc-v3-world-art,none) center/cover!important;box-shadow:inset 0 1px #fff0c536,inset 0 0 45px #130b12aa,0 7px 18px #09060999!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-map-stage:before{position:absolute!important;z-index:-1!important;inset:6px!important;border:1px solid #e3c17c40!important;border-radius:4px!important;content:""!important;pointer-events:none!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .cl-map{position:relative!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden!important;border:1px solid #c29b5e!important;border-radius:4px!important;background:linear-gradient(145deg,#251a20b5,#32242b88),var(--rc-v3-world-art,none) center/cover!important;box-shadow:inset 0 0 60px #100a13aa!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .cl-map:before{background:radial-gradient(ellipse at 50% 48%,transparent 25%,#150e1680 100%),repeating-linear-gradient(30deg,transparent 0 56px,#e1c07c0b 57px 58px),repeating-linear-gradient(150deg,transparent 0 60px,#e1c07c0b 61px 62px)!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .cl-map-legend{display:flex!important;align-items:center!important;justify-content:space-around!important;gap:4px!important;width:100%!important;height:36px!important;min-width:0!important;overflow:hidden!important;margin:0!important;padding:3px 6px!important;box-sizing:border-box!important;border:1px solid #bf965d88!important;border-radius:4px!important;background:linear-gradient(90deg,#21131fee,#46263deb,#21131fee)!important;color:#ebd8b7!important;font:9px/1.15 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .cl-map-legend>span{display:flex!important;align-items:center!important;gap:4px!important;min-width:0!important;white-space:nowrap!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-legend-mark{display:grid!important;place-items:center!important;flex:0 0 19px!important;width:19px!important;height:19px!important;border:1px solid #c79e5c!important;border-radius:50%!important;background:#22151e!important;color:#f0cf80!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-legend-mark .rc-v3-icon{width:12px!important;height:12px!important;color:inherit!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .cl-node{display:grid!important;grid-template-columns:26px minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;gap:2px 5px!important;width:116px!important;min-height:53px!important;padding:5px 7px!important;border:1px solid #c49a5f!important;border-radius:4px!important;background:linear-gradient(145deg,#381f2bf2,#21141df2)!important;color:#fff0d0!important;box-shadow:inset 0 1px #fff0c52c,0 4px 12px #090609bb!important;font-family:"Be Vietnam Pro",sans-serif!important;text-align:left!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .cl-node.selected{border:2px solid #f0d07f!important;background:linear-gradient(145deg,#75404df5,#341e2df5)!important;box-shadow:0 0 0 3px #d9aa9e35,0 0 16px #edc97177!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .cl-node.owned{border-color:#d3b36e!important;background:linear-gradient(145deg,#51412cf5,#282019f5)!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .cl-node .cl-node-icon{display:grid!important;place-items:center!important;grid-column:1!important;grid-row:1/3!important;width:25px!important;height:25px!important;font-size:0!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .cl-node .cl-node-icon .rc-v3-icon{width:22px!important;height:22px!important;color:#ebc775!important;filter:drop-shadow(0 2px 3px #090608)!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .cl-node strong{grid-column:2!important;grid-row:1!important;display:block!important;overflow:hidden!important;color:#fff0d0!important;font:600 10px/1.12 "Playfair Display",serif!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .cl-node small{grid-column:2!important;grid-row:2!important;display:block!important;overflow:hidden!important;margin:0!important;color:#d9bd94!important;font:8px/1.15 "Be Vietnam Pro",sans-serif!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-command-deck{position:relative!important;display:grid!important;grid-template-rows:42px minmax(0,1fr)!important;gap:7px!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important;padding:7px!important;box-sizing:border-box!important;border:1px solid #bd9254!important;border-radius:7px!important;background:linear-gradient(145deg,#472637f0,#241620f7 55%,#21131ff4)!important;box-shadow:inset 0 1px #fff0c533,0 7px 18px #09060999!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-command-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;min-width:0!important;min-height:0!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-tab{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:0!important;min-height:40px!important;padding:5px!important;border:1px solid #b68658!important;border-radius:4px!important;background:linear-gradient(150deg,#3c2630,#241720)!important;color:#e9d6b8!important;font:600 10px/1.1 "Be Vietnam Pro",sans-serif!important;box-shadow:inset 0 1px #fff0c51c!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-tab[aria-pressed="true"]{border-color:#f0ce7e!important;background:linear-gradient(180deg,#f2dfaf,#cf9e57)!important;color:#29191d!important;box-shadow:inset 0 1px #fff8e7,0 0 12px #e9c26b55!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-tab .rc-v3-icon{flex:0 0 17px!important;width:17px!important;height:17px!important;color:#f0cf80!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-tab[aria-pressed="true"] .rc-v3-icon{color:#62421f!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-command-panes{position:relative!important;display:block!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane{position:absolute!important;inset:0!important;display:block!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane[hidden]{display:none!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane>.cl-map-panel,#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane>.cl-field-panel{display:flex!important;flex-direction:column!important;gap:4px!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:9px!important;box-sizing:border-box!important;border:1px solid #a98056!important;border-radius:4px!important;background:linear-gradient(155deg,#321d2aec,#21131ff4 75%)!important;color:#f7e5df!important;box-shadow:inset 0 1px #fff0c51a!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-map-panel h3,#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-field-panel h3{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;margin:0!important;color:#f1ce7e!important;font:600 16px/1.1 "Playfair Display",serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-map-panel>p.tiny,#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-field-panel>p.tiny{flex:0 0 auto!important;max-height:34px!important;overflow:hidden!important;margin:0!important;color:#d8c4aa!important;font:9px/1.3 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-army-list{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;min-width:0!important;margin:2px 0!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-army-toggle{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;min-width:0!important;min-height:46px!important;padding:5px 6px!important;border:1px solid #986d54!important;border-radius:4px!important;background:linear-gradient(145deg,#422536,#281923)!important;color:#e9d7bd!important;font:600 9px/1.1 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-army-toggle.selected{border-color:#e6c475!important;background:linear-gradient(145deg,#6e4935,#3a2630)!important;color:#ffedc8!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .divider{flex:0 0 1px!important;margin:1px 0!important;border-color:#b9956748!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-map-panel>h3:nth-of-type(2){font-size:14px!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-map-panel>.tiny,#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-field-panel>.tiny{flex:0 0 auto!important;overflow:hidden!important;margin:0!important;color:#d7c2a7!important;font:9px/1.2 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-map-panel>.line{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;min-height:34px!important;padding:4px 7px!important;border:1px solid #a982535c!important;border-radius:3px!important;background:#1d121bd9!important;color:#dfc9a8!important;font:9px/1.25 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-map-panel>.line .cost{max-width:68%!important;overflow:hidden!important;color:#f0d18b!important;text-align:right!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-node-detail{display:flex!important;flex-direction:column!important;justify-content:center!important;gap:5px!important;min-height:0!important;margin:0!important;padding:7px!important;border:1px solid #a982535c!important;border-radius:4px!important;background:linear-gradient(135deg,#3e2633,#21151f)!important;color:#ebd7b8!important;font:9px/1.35 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-node-detail p{margin:0!important;color:#e6d5bd!important;font:9px/1.35 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-node-detail .cl-map-status{margin:0!important;padding:6px 7px!important;border-left:2px solid #e6bd69!important;background:#1b131ccf!important;color:#ead8b9!important;font:9px/1.3 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-map-actions{display:flex!important;gap:5px!important;margin:0!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-map-actions button,#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-node-detail>button{flex:1 1 0!important;min-width:0!important;min-height:32px!important;padding:5px 8px!important;font:600 9px/1.1 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .small-data{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;min-height:46px!important;margin:0!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .small-data>.box{display:grid!important;align-content:center!important;justify-items:center!important;gap:3px!important;min-width:0!important;padding:4px!important;border:1px solid #a982535c!important;border-radius:3px!important;background:#21151ed9!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .small-data>.box b{color:#f0cf80!important;font:600 13px/1 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .small-data>.box span{color:#d4bda0!important;font:8px/1.1 "Be Vietnam Pro",sans-serif!important;text-align:center!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-commander-slots{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;min-height:0!important;margin:3px 0!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-commander-slot{grid-template-columns:22px minmax(0,1fr)!important;gap:4px!important;min-width:0!important;padding:5px!important;border:1px solid #a982535c!important;border-radius:3px!important;background:#21151ed9!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-commander-slot select{grid-column:1/-1!important;min-width:0!important;padding:5px!important;border-color:#b68b5e!important;border-radius:3px!important;background:#281a25!important;color:#f7e5df!important;font:9px/1.15 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-field-panel .quick-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-field-panel .quick-actions button{min-height:44px!important;font:600 10px/1.15 "Be Vietnam Pro",sans-serif!important}
 </style>
 </head>
 <body>
@@ -55017,8 +55069,46 @@ window.__NL_RC_UI_KIT__={"spriteMarkup":"<svg xmlns=\"http://www.w3.org/2000/svg
   if(id==='market'){const desk=createMarketDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-market-back');top.append(back);}}
   if(id==='mine'){const desk=createMineDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-mine-back');top.append(back);}}
  }
+ function composeWorldMap(){
+  const layout=document.querySelector('#view .cl-map-grid');
+  if(!layout||layout.dataset.rcWorldComposed==='1')return;
+  const left=layout.children[0],right=layout.children[1],map=left?.querySelector('.cl-map'),legend=left?.querySelector('.cl-map-legend'),army=right?.querySelector('.cl-map-panel'),commanders=left?.querySelector('.cl-map-panel'),field=left?.querySelector('.cl-field-panel');
+  if(!map||!legend||!army||!commanders||!field)return;
+  const scene=document.createElement('section');scene.className='rc-v3-world-map-stage';scene.dataset.rcComponent='world-map-stage';scene.append(map,legend);
+  const worldArt=window.__NL_PREMIUM_SCENES__?.world||window.__NL_PREMIUM_SCENES__?.campaign;if(worldArt)scene.style.setProperty('--rc-v3-world-art','url("'+worldArt+'")');
+  map.dataset.rcComponent='world-map';
+  const deck=document.createElement('aside');deck.className='rc-v3-world-command-deck';deck.dataset.rcComponent='world-command-deck';
+  const tabs=document.createElement('nav');tabs.className='rc-v3-world-command-tabs';tabs.setAttribute('aria-label','Bảng thao tác bản đồ');
+  const panes=document.createElement('div');panes.className='rc-v3-world-command-panes';
+  const entries=[['march','Hành Quân','campaign',army],['commanders','Bố Trận','formation',commanders],['field','Tập Trận','battle',field]];
+  for(let i=0;i<entries.length;i++){
+   const [id,label,mark,panel]=entries[i],button=document.createElement('button');button.type='button';button.className='rc-v3-world-tab';button.dataset.rcWorldPane=id;button.setAttribute('aria-pressed',i===0?'true':'false');button.innerHTML=icon(mark)+'<span>'+label+'</span>';tabs.append(button);
+   const pane=document.createElement('section');pane.className='rc-v3-world-pane';pane.dataset.rcWorldPanel=id;pane.dataset.rcComponent='world-command-pane';pane.hidden=i!==0;pane.append(panel);panes.append(pane);
+  }
+  const symbols={capital:'palace',outpost:'barracks',farm:'grain',river:'world',mine:'mine',village:'palace',pass:'campaign',fort:'barracks',city:'palace',capital2:'palace'};
+  for(const node of map.querySelectorAll('[data-cl-node]')){
+   const mark=node.querySelector('.cl-node-icon'),symbol=symbols[node.dataset.clNode]||'world';
+   if(mark){mark.innerHTML=icon(symbol,'rc-v3-map-node-icon');mark.setAttribute('aria-hidden','true');}
+   node.dataset.rcComponent='world-map-node';
+  }
+  const legendIcons=['palace','campaign','world','formation'];
+  [...legend.children].forEach((item,index)=>{
+   const text=(item.textContent||'').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'').trim(),mark=document.createElement('span');
+   mark.className='rc-v3-world-legend-mark rc-v3-world-legend-'+index;mark.innerHTML=icon(legendIcons[index]||'world');mark.setAttribute('aria-hidden','true');
+   item.replaceChildren(mark,document.createTextNode(text));item.dataset.rcComponent='world-map-legend';
+  });
+  deck.append(tabs,panes);layout.classList.remove('nl-pane-scaling');layout.classList.add('rc-v3-world-atlas');layout.dataset.rcWorldComposed='1';layout.dataset.rcComponent='world-atlas';layout.style.transform='none';layout.style.transformOrigin='top left';layout.style.width='100%';layout.style.height='100%';layout.replaceChildren(scene,deck);
+ }
+ function handleWorldPane(event){
+  const button=event.target.closest?.('[data-rc-world-pane]');if(!button)return;
+  const deck=button.closest('.rc-v3-world-command-deck');if(!deck)return;
+  const id=button.dataset.rcWorldPane;
+  for(const tab of deck.querySelectorAll('[data-rc-world-pane]'))tab.setAttribute('aria-pressed',tab===button?'true':'false');
+  for(const pane of deck.querySelectorAll('[data-rc-world-panel]'))pane.hidden=pane.dataset.rcWorldPanel!==id;
+ }
  function decorateWorldLegacy(){
   if(app.dataset.nlScreen!=='world')return;
+  composeWorldMap();
   const panel=[...document.querySelectorAll('#view .cl-old-patrol')].find(x=>x.getClientRects().length);if(!panel||panel.dataset.rcPatrolComposed)return;
   panel.dataset.rcPatrolComposed='1';panel.classList.add('rc-v3-world-patrol');panel.dataset.rcComponent='legacy-world-activity';if(panel.tagName==='DETAILS')panel.open=true;
   const scene=window.__NL_PREMIUM_SCENES__?.world;if(scene)panel.style.setProperty('--rc-world-scene','url("'+scene+'")');
@@ -55058,6 +55148,7 @@ window.__NL_RC_UI_KIT__={"spriteMarkup":"<svg xmlns=\"http://www.w3.org/2000/svg
   document.addEventListener('click',handleMineAction);
   document.addEventListener('click',handleAcademyResearch);
   document.addEventListener('click',handleCampaignWeekly);
+ document.addEventListener('click',handleWorldPane);
  if(document.head&&typeof MutationObserver==='function')new MutationObserver(()=>queueMicrotask(promotePresentationStyle)).observe(document.head,{childList:true});
  scheduleComposition();
  window.NLPresentationV3=Object.freeze({version:3,components:['master-shell','resource-bar','dock','global-menu','screen-title','ornament-frame','status-chip','hero-frame','item-frame','scroll-paper','result-banner','tooltip-layer','notification-layer'],icon,install,battleLayout});
