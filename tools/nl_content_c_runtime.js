@@ -741,7 +741,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ARMY_QA__=Object.freeze({profile:armyProf
 
 function mobileTroopQuote(t){
  const tier=nat(t.tier);
- return {barracks:Math.min(4,1+tier),commander:[10,20,40,80,140,220,300,380][tier]||440,
+ return {hall:tier>0?1:0,barracks:Math.min(4,1+tier),commander:[10,20,40,80,140,220,300,380][tier]||440,
   silver:tier===0?0:250*tier*tier,merit:tier<3?0:20*tier*tier};
 }
 // Shared exact-ID eligibility/quote for the hero and Barracks controls.
@@ -753,6 +753,8 @@ function mobileTroopChoice(id,tid){
  if(battle)reasons.push('Đang chiến đấu');
  if(!mobileHeroTroopAllowed(id,t.type))reasons.push('Tướng không tương thích dòng quân');
  if(active)reasons.push('Đang dùng');
+ // C03: require the existing scoped main city for new advanced troop purchases.
+ if(nat(game.nlCity?.levels?.nl_city_hall)<q.hall)reasons.push('Thành Chính cấp '+q.hall);
  if((game.buildings?.barracks||0)<q.barracks)reasons.push('Doanh Trại cấp '+q.barracks);
  if(state().mobileCommanderLevel<q.commander)reasons.push('Chỉ huy cấp '+q.commander);
  if(game.silver<q.silver)reasons.push('Thiếu '+fmt(q.silver-game.silver)+' Bạc');
@@ -761,8 +763,8 @@ function mobileTroopChoice(id,tid){
 }
 function mobileTroopCanSelect(id,tid){return mobileTroopChoice(id,tid).allowed;}
 function mobileTroopChoose(id,tid){
- if(!mobileTroopCanSelect(id,tid))return false;
- const t=MOBILE_TROOP_SELECTABLE.get(String(tid)),q=mobileTroopQuote(t),s=state();
+ const choice=mobileTroopChoice(id,tid);if(!choice.allowed)return false;
+ const t=MOBILE_TROOP_SELECTABLE.get(String(tid)),q=choice.quote,s=state();
  if(!payment({silver:q.silver,merit:q.merit}))return false;
  // Only one active lineage. Preserve legacy selection as an archival migration reference.
  const old=nlwB4State().assigned[id],branch=game.nlr03?.evolutions?.[id];
@@ -2642,7 +2644,13 @@ function descriptor(skill,role,boss,effects=[]){
  const out=inferredDescriptor(name,role,boss),sourceFold=mobileTextKey(text);
  out.tag=name;out.sourceSkillName=name;out.sourceDescription=text;
  const sourceCost=sourceFold.match(/\[\s*(\d+)\s+si khi\s*\]/);
- if(sourceCost){out.sourceMoraleCost=clamp(Number(sourceCost[1]),100,200);out.sourceMoraleCostClassification='SOURCE_EXACT_BRACKETED_SKILL_COST';}
+ if(sourceCost){
+  const raw=Number(sourceCost[1]);
+  if(Number.isSafeInteger(raw)){
+   out.sourceMoraleCostRaw=raw;out.sourceMoraleCost=clamp(raw,100,200);
+   out.sourceMoraleCostClassification=raw===out.sourceMoraleCost?'SOURCE_EXACT_BRACKETED_SKILL_COST':'PROJECT_SIMULATED_NATIVE_P2_MORALE_COST_BOUND';
+  }
+ }
  if(/(?:kẻ địch|đơn vị địch|tướng địch)\s+ngẫu nhiên/i.test(text))out.sourceTargetMode='RANDOM_ENEMY';
  if(/(?:đơn vị|tướng|mục tiêu).{0,60}sinh lực thấp nhất/i.test(text))out.sourceTargetMode='LOWEST_HP_ENEMY';
  if(/tat ca don vi tren san ngoai tru ban than/.test(sourceFold))out.sourceTargetMode='ALL_UNITS_EXCEPT_SELF';
@@ -4911,7 +4919,7 @@ p2Perform=function(actor){
    let event=battle?.events?.[eventIndex],synthesizedElitePreAction=false;
    if(sourceSkillReady&&sourceMoraleCost>100&&actor&&event&&event.mode!=='stunned'){
     p2Morale(actor,-(sourceMoraleCost-100));
-    if(event?.actor===actor.name){event.mobileSourceMoraleCost=sourceMoraleCost;event.description+=' · Chi phí chiến pháp nguồn '+sourceMoraleCost+' sĩ khí';event.state=p2Snapshot();battle.log=event.description;}
+    if(event?.actor===actor.name){event.mobileSourceMoraleCost=sourceMoraleCost;event.mobileSourceMoraleCostRaw=d.sourceMoraleCostRaw??sourceMoraleCost;event.mobileSourceMoraleCostClassification=d.sourceMoraleCostClassification||'PROJECT_SIMULATED';event.description+=' · Chi phí chiến pháp '+sourceMoraleCost+' sĩ khí'+(event.mobileSourceMoraleCostRaw!==sourceMoraleCost?' (giới hạn P2; nguồn '+event.mobileSourceMoraleCostRaw+')':'');event.state=p2Snapshot();battle.log=event.description;}
    }
    restoreCostPayment();
    if(!event&&battle&&!battle.finished&&actor&&elitePreActionHits.length&&!p2CountAlive(actor.team==='p'?'e':'p').length){
