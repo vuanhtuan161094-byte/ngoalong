@@ -2529,10 +2529,8 @@ function mobileSourceApplications(skill,effects){
   if(rule.mechanic==='critical-increase'&&percent!==null)app.values.criticalChanceAdd=percent;
   if(rule.mechanic==='defense-reduction'&&percent!==null)app.values.incomingPhysicalDefenseMultiplier=Math.max(0,1-percent);
   if(rule.mechanic==='magic-defense-reduction'&&percent!==null)app.values.incomingMagicDefenseMultiplier=Math.max(0,1-percent);
-  if(rule.mechanic==='tactic-defense-reduction'&&percent!==null){
-    app.values.incomingTacticDefenseMultiplier=Math.max(0,1-percent);
-    if(/vat phong/.test(context))app.values.incomingPhysicalDefenseMultiplier=Math.max(0,1-percent);
-  }
+  if(rule.mechanic==='tactic-defense-reduction'&&percent!==null)app.values.incomingTacticDefenseMultiplier=Math.max(0,1-percent);
+  if(['magic-defense-reduction','tactic-defense-reduction'].includes(rule.mechanic)&&percent!==null&&/vat phong/.test(context))app.values.incomingPhysicalDefenseMultiplier=Math.max(0,1-percent);
   if(rule.mechanic==='all-defense-reduction'&&percent!==null)app.values.incomingDefenseMultiplier=Math.max(0,1-percent);
   if(rule.mechanic==='all-defense-increase-stackable'){
     // Prefer the exact effect detail on campaign units; the current hero fact is a 6% fallback.
