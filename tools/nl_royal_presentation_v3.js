@@ -268,6 +268,61 @@
   if(!rows.children.length){const emptyMark=document.createElement('div');emptyMark.className='rc-v3-replay-empty-mark';emptyMark.innerHTML=icon('journal');emptyMark.setAttribute('aria-hidden','true');const emptyText=document.createElement('p');emptyText.textContent='Chiến báo mới sẽ xuất hiện sau trận đầu tiên.';list.append(emptyMark,emptyText);}
   archive.append(list,showcase);grid.replaceWith(archive);
  }
+ function marketModel(){
+  const bridge=window.__NL_CITY_PRESENTATION_BRIDGE__;
+  if(!bridge||typeof bridge.legacyView!=='function')return null;
+  const view=bridge.legacyView('market'),market=view?.building;
+  if(!market)return null;
+  return {market,resources:{silver:Number(view.resources?.silver)||0,grain:Number(view.resources?.grain)||0}};
+ }
+ function marketAmount(values){
+  const names={silver:'Bạc',grain:'Lương',iron:'Sắt',prestige:'Uy danh'};
+  return Object.entries(values||{}).map(([key,value])=>({key,label:names[key]||key,value:Number(value)||0}));
+ }
+ function createMarketDesk(){
+  const model=marketModel();if(!model)return null;
+  const root=document.createElement('section');root.className='rc-v3-market-desk';root.dataset.rcComponent='native-market-operations';
+  const head=document.createElement('header');head.className='rc-v3-market-heading';
+  const copy=document.createElement('div'),eyebrow=document.createElement('small'),title=document.createElement('h3');
+  eyebrow.textContent='CHỢ THÀNH TRÌ · GIÁ THAM CHIẾU MÔ PHỎNG';title.textContent='Mua bán lương thực';copy.append(eyebrow,title);
+  const balances=document.createElement('div');balances.className='rc-v3-market-balances';
+  for(const [key,label] of [['silver','Bạc'],['grain','Lương']]){const chip=document.createElement('span');chip.className='rc-v3-market-balance';chip.innerHTML=icon(key);const value=document.createElement('b');value.dataset.rcMarketBalance=key;value.textContent=new Intl.NumberFormat('vi-VN').format(model.resources[key]);chip.append(value,document.createTextNode(label));balances.append(chip);}
+  head.append(copy,balances);root.append(head);
+  const grid=document.createElement('div');grid.className='rc-v3-market-trade-grid';
+  const operations=model.market.operations||[];
+  for(const id of ['buy_grain','sell_grain']){
+   const op=operations.find(row=>row.id===id);if(!op)continue;
+   const buy=id==='buy_grain',cost=marketAmount(op.cost),reward=marketAmount(op.reward);
+   const available=op.availableAt>Date.now()?Math.ceil((op.availableAt-Date.now())/1000):0;
+   const pending=Boolean(model.market.pendingOperation),dailyDone=Number(op.dailyUsed)>=Number(op.dailyLimit);
+   const affordable=cost.every(row=>model.resources[row.key]===undefined||model.resources[row.key]>=row.value);
+   const disabled=!model.market.level||pending||dailyDone||available>0||!affordable;
+   const card=document.createElement('article');card.className='rc-v3-market-trade-card'+(buy?' is-buy':' is-sell');
+   const cardTop=document.createElement('div');cardTop.className='rc-v3-market-trade-top';
+   const emblem=document.createElement('span');emblem.className='rc-v3-market-trade-icon';emblem.innerHTML=icon(buy?'grain':'silver');
+   const description=document.createElement('div'),tag=document.createElement('small'),name=document.createElement('h4');
+   tag.textContent=buy?'GIAO DỊCH LƯƠNG':'ĐỔI LƯƠNG LẤY BẠC';name.textContent=buy?'Mua lương thực':'Bán lương thực';description.append(tag,name);cardTop.append(emblem,description);
+   const flow=document.createElement('div');flow.className='rc-v3-market-flow';
+   const renderAmounts=(kind,rows)=>{const group=document.createElement('div');group.className='rc-v3-market-amounts '+kind;const label=document.createElement('small');label.textContent=kind==='pay'?'CHI PHÍ':'NHẬN ĐƯỢC';group.append(label);const values=document.createElement('div');for(const row of rows){const chip=document.createElement('span');chip.innerHTML=icon(row.key);const text=document.createElement('b');text.textContent=new Intl.NumberFormat('vi-VN').format(row.value)+' '+row.label;chip.append(text);values.append(chip);}group.append(values);return group;};
+   flow.append(renderAmounts('pay',cost));const arrow=document.createElement('span');arrow.className='rc-v3-market-flow-arrow';arrow.textContent='›';flow.append(arrow,renderAmounts('receive',reward));
+   const footer=document.createElement('div');footer.className='rc-v3-market-trade-footer';
+   const quota=document.createElement('small');quota.textContent=available?'Hồi giao dịch sau '+available+' giây':Number(op.dailyUsed||0)+'/'+Number(op.dailyLimit||0)+' lượt hôm nay';
+   const button=document.createElement('button');button.type='button';button.className=buy?'gold-button':'dark-button';button.dataset.rcMarketOperation=id;button.disabled=disabled;button.textContent=buy?'Mua lương':'Bán lương';
+   footer.append(quota,button);card.append(cardTop,flow,footer);grid.append(card);
+  }
+  root.append(grid);return root;
+ }
+ function refreshMarketDesk(){
+  const current=document.querySelector('#view .rc-v3-market-desk'),next=createMarketDesk();
+  if(current&&next)current.replaceWith(next);
+ }
+ function handleMarketAction(event){
+  const button=event.target.closest?.('[data-rc-market-operation]');if(!button||button.disabled)return;
+  event.preventDefault();event.stopPropagation();
+  const bridge=window.__NL_CITY_PRESENTATION_BRIDGE__;if(!bridge||typeof bridge.legacyOperation!=='function')return;
+  const result=bridge.legacyOperation('market',button.dataset.rcMarketOperation);
+  if(result?.ok)refreshMarketDesk();
+ }
  function decorateBuildingDetail(){
   const root=document.querySelector('#view #detail-building');if(!root)return;
   root.dataset.rcComponent='building-showcase';
@@ -322,6 +377,7 @@
   const inner=document.createElement('div');inner.className='rc-v3-building-transaction-body';inner.append(transactionTitle,levelTrack);if(resourceGroup.childElementCount)inner.append(resourceGroup);inner.append(costNote,line);
   panel.replaceChildren(inner);panel.dataset.rcBuildingComposed='1';
   const layout=document.createElement('div');layout.className='rc-v3-building-layout';layout.append(showcase,panel);root.replaceChildren(layout);root.classList.add('rc-v3-building-screen');
+  if(id==='market'){const desk=createMarketDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-market-back');top.append(back);}}
  }
  function decorateWorldLegacy(){
   if(app.dataset.nlScreen!=='world')return;
@@ -360,6 +416,7 @@
  const battleMount=document.getElementById('battle-mount');if(battleMount&&typeof MutationObserver==='function')new MutationObserver(()=>requestAnimationFrame(battleLayout)).observe(battleMount,{childList:true,subtree:true});
  document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-rc-world-open-map]'))return;const select=document.querySelector('#nl-screen-select');if(!select)return;select.value='0';select.dispatchEvent(new Event('change',{bubbles:true}));});
  document.addEventListener('change',ev=>{if(ev.target?.id==='nl-screen-select')scheduleComposition();});
+  document.addEventListener('click',handleMarketAction);
  if(document.head&&typeof MutationObserver==='function')new MutationObserver(()=>queueMicrotask(promotePresentationStyle)).observe(document.head,{childList:true});
  scheduleComposition();
  window.NLPresentationV3=Object.freeze({version:3,components:['master-shell','resource-bar','dock','global-menu','screen-title','ornament-frame','status-chip','hero-frame','item-frame','scroll-paper','result-banner','tooltip-layer','notification-layer'],icon,install,battleLayout});

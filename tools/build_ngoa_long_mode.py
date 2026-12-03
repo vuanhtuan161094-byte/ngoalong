@@ -531,6 +531,20 @@ renderCity=nlCityHook.wrapRenderCity(renderCity);
 render=nlCityHook.wrapRender(render);
 tick=nlCityHook.wrapTick(tick);
 nlCityHook.advance();
+// Narrow presentation adapter for screens outside this closure. All displayed
+// values come from the existing city engine and all transactions still pass
+// through the bound native City Panel action, receipt key and Save callback.
+window.__NL_CITY_PRESENTATION_BRIDGE__=Object.freeze({
+  legacyView:id=>{const view=nlCityHook.engine.view(game,Date.now());return {building:view.legacy.find(row=>row.id===id)||null,resources:view.resources};},
+  legacyOperation:(id,operationId)=>{
+    const host=document.getElementById(nlCityHook.SLOT_ID);
+    if(!host||!NL_CITY_CATALOG.legacy.some(row=>row.id===id))return {ok:false,code:'BUILDING_NOT_AVAILABLE'};
+    nlCityHook.panel.select(id);host.innerHTML=nlCityHook.panel.render();
+    const button=[...host.querySelectorAll('[data-nl-city-kind="operate"]')].find(node=>node.dataset.nlCityId===id&&node.dataset.nlCityOperation===operationId);
+    if(!button||button.disabled)return {ok:false,code:'OPERATION_UNAVAILABLE'};
+    button.click();return {ok:true,operationId};
+  }
+});
 if(window.__P2_ENABLE_QA__)window.__NL_CITY_QA__=Object.freeze({
   coverage:nlCityHook.coverage,
   snapshot:()=>structuredClone(game.nlCity),
