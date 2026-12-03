@@ -1620,12 +1620,20 @@ function mobileHeroAcquisition(h){
  mobileHeroAcquisitionCache.set(h.id,result);return result;
 }
 function heroReady(h){if(mobileHeroAcquisition(h)?.method==='voucher')return false;const npcGate=mobileHeroNpcRecruitGate(h);if(npcGate)return npcGate.ready;return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
+function mobileHeroRecruitQuote(h){
+ const acquisition=mobileHeroAcquisition(h),npcGate=mobileHeroNpcRecruitGate(h);
+ const method=acquisition?.method==='voucher'?'voucher':npcGate?'story':h.towerGate?'tower':'story';
+ return {id:h.id,name:h.name,faction:h.faction||'',method,stage:npcGate?.npcId||h.gate,
+  silver:method==='voucher'?0:h.silver,soul:method==='tower'?h.soulCost:0,tower:method==='tower'?h.towerGate:0,
+  npcGate,acquisition,ready:heroReady(h),source:npcGate?.classification||h.provenance};
+}
 function recruit(id){
  const h=HERO.get(id),s=state();
- if(battle||!h||owned(id)||!heroReady(h))return false;
- if(typeof nlRecruitCommit==='function')return nlRecruitCommit({id,name:h.name,method:h.towerGate?'tower':'story',stage:mobileHeroNpcRecruitGate(h)?.npcId||h.gate,silver:h.silver,soul:h.towerGate?h.soulCost:0,type:h.type,source:mobileHeroNpcRecruitGate(h)?.classification||h.provenance,ready:()=>heroReady(h)&&!owned(id),after:()=>{if(h.towerGate)s.soul-=h.soulCost;s.recruits[id]=true;}});
- if(!payment({silver:h.silver}))return false;
- if(h.towerGate)s.soul-=h.soulCost;
+ if(battle||!h||owned(id))return false;
+ const q=mobileHeroRecruitQuote(h);if(!q.ready)return false;
+ if(typeof nlRecruitCommit==='function')return nlRecruitCommit({...q,type:h.type,ready:()=>heroReady(h)&&!owned(id),after:()=>{if(q.soul)s.soul-=q.soul;s.recruits[id]=true;}});
+ if(!payment({silver:q.silver}))return false;
+ if(q.soul)s.soul-=q.soul;
  game.roster.push(id);game.hero[id]={level:1,xp:0,troops:160};game.troopModes[id]=h.type;
  s.recruits[id]=true;countTask('recruit');save();render();return true;
 }
@@ -5481,7 +5489,7 @@ function sealPanel(){
 }
 nlContentCHeroPanel=heroPanel;
 // Adapter supplies the original Content C eligibility and price, not a second catalogue UI.
-window.__NL_MOBILE_RECRUIT__=Object.freeze({guideQuote,guideRecruit,acquisition:id=>mobileHeroAcquisition({id}),resources:()=>({floor:floor(),soul:state().soul}),rows:()=>[...HERO.values()].map(h=>({id:h.id,name:h.name,faction:h.faction||'',method:mobileHeroAcquisition(h)?.method||(h.towerGate?'tower':'story'),stage:h.gate,silver:mobileHeroAcquisition(h)?.method==='voucher'?0:h.silver,soul:h.towerGate?h.soulCost:0,tower:h.towerGate||0,npcGate:mobileHeroNpcRecruitGate(h),acquisition:mobileHeroAcquisition(h),ready:heroReady(h)})),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
+window.__NL_MOBILE_RECRUIT__=Object.freeze({guideQuote,guideRecruit,acquisition:id=>mobileHeroAcquisition({id}),resources:()=>({floor:floor(),soul:state().soul}),acquisitionRows:()=>Object.entries(MOBILE_HERO_SOURCE.runtimeAliases).map(([id,sourceId])=>({id,sourceId,acquisition:mobileHeroAcquisition({id})})),rows:()=>[...HERO.values()].map(mobileHeroRecruitQuote),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
 let beautyPage=0,beautyHero='',beautyGiftId='fam_9';
 function mobileBeautyPanel(){
  if(!owned(beautyHero))beautyHero=game.roster[0]||'';
