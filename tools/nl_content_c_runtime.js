@@ -1624,15 +1624,23 @@ function mobileHeroAcquisition(h){
 }
 // Existing NPC arena victories finance the offline exchange. Ranking score
 // is deliberately independent; no premium currency, no parallel roster.
-const MOBILE_ARENA_RECRUIT=Object.freeze({'3531':{level:170,cost:500},'3972':{level:220,cost:750}});
+const MOBILE_ARENA_RECRUIT=Object.freeze({'3531':{level:170,cost:500},'3972':{level:220,cost:750},'3840':{level:240,cost:850},'4083':{level:200,cost:650}});
+// Preserve the exact source unlock threshold. Fees are an offline simulation
+// using the same 25-credit-per-win currency and the existing two priced anchors.
+function mobileArenaRecruitRule(ac){
+ if(ac?.sourceMethod!=='arena'||!Number.isSafeInteger(ac.sourceHall)||ac.sourceHall<1||ac.sourceHall>440)return null;
+ const pinned=MOBILE_ARENA_RECRUIT[ac.sourceId];
+ if(pinned)return pinned.level===ac.sourceHall?pinned:null;
+ return {level:ac.sourceHall,cost:Math.max(25,25*Math.ceil((500+5*(ac.sourceHall-170))/25))};
+}
 function mobileArenaCredits(g=game){
  const earned=25*Math.min(Math.floor(Number.MAX_SAFE_INTEGER/25),nat(g.arenaWins));
  const receipts=Array.isArray(g.nlClassicA?.recruitReceipts)?g.nlClassicA.recruitReceipts:[];
- const spent=[...new Set(receipts.filter(x=>x.method==='arena').map(x=>x.id))].reduce((n,id)=>n+(MOBILE_ARENA_RECRUIT[MOBILE_HERO_SOURCE.runtimeAliases[id]]?.cost||0),0);
+ const spent=[...new Set(receipts.filter(x=>x.method==='arena').map(x=>x.id))].reduce((n,id)=>n+(mobileArenaRecruitRule(mobileHeroAcquisition({id}))?.cost||0),0);
  return Math.max(0,earned-spent);
 }
 function mobileHeroArenaGate(h){
- const ac=mobileHeroAcquisition(h),rule=ac&&MOBILE_ARENA_RECRUIT[ac.sourceId];
+ const ac=mobileHeroAcquisition(h),rule=mobileArenaRecruitRule(ac);
  if(!rule||ac.sourceHall!==rule.level||ac.sourceMethod!=='arena')return null;
  const commander=state().mobileCommanderLevel,hall=nat(game.nlCity?.levels?.nl_city_hall),credits=mobileArenaCredits();
  return {sourceHall:rule.level,commanderRequired:rule.level,hallRequired:1,commander,hall,credits,cost:rule.cost,
