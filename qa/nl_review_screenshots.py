@@ -157,66 +157,46 @@ def main() -> int:
                                 results["errors"].append(f"{width}x{height} {tab['id']}: main content obscured or collapsed: {metrics['contentVisibility']}")
                             if tab["id"] == "equipment":
                                 slot_check = page.evaluate("""() => {
-                                    const root=document.querySelector('#view .nl-equipment-workspace');
+                                    const root=document.querySelector('#view .nli-panel[data-nli-root="1"]');
                                     const view=document.querySelector('#view');
-                                    const panel=root?.querySelector(':scope > .panel');
-                                    const last=root?.querySelector('.equipment-slots .slot-item:last-child');
-                                    if(!root||!view||!panel||!last)return {present:false};
-                                    const mobile=innerWidth<=650;
-                                    if(mobile)root.scrollTop=0;
-                                    else panel.scrollTop=panel.scrollHeight;
-                                    const pr=panel.getBoundingClientRect(),vr=view.getBoundingClientRect();
-                                    const lr=last.getBoundingClientRect();
-                                    return {present:true,scroller:mobile?'workspace-top':'equipment-slots',
-                                        overflowY:getComputedStyle(panel).overflowY,
-                                        scrollHeight:panel.scrollHeight,clientHeight:panel.clientHeight,
-                                        scrollTop:panel.scrollTop,lastSlotVisible:lr.top>=pr.top-1
-                                            &&lr.bottom<=Math.min(pr.bottom,vr.bottom)+1};
+                                    if(!root||!view)return {present:false};
+                                    const slots=[...root.querySelectorAll('.nli-slot')];
+                                    const cards=[...root.querySelectorAll('.nli-list .nli-gear')];
+                                    const vr=view.getBoundingClientRect(),rr=root.getBoundingClientRect();
+                                    const last=cards.at(-1)?.getBoundingClientRect();
+                                    return {present:true,slotCount:slots.length,filterCount:root.querySelectorAll('[data-nli-tab]').length,
+                                        cardCount:cards.length,resultCount:Number(root.querySelector('[data-nli-result-count]')?.dataset.nlResultCount||0),
+                                        panelWidth:root.scrollWidth,clientWidth:root.clientWidth,
+                                        lastCardVisible:!last||(last.left>=rr.left-1&&last.right<=Math.min(rr.right,vr.right)+1
+                                            &&last.top>=vr.top-1&&last.bottom<=vr.bottom+1)};
                                 }""")
-                                if (not slot_check.get("present") or not slot_check.get("lastSlotVisible")
-                                        or (slot_check["scroller"] == "equipment-slots"
-                                            and (slot_check.get("overflowY") not in {"auto", "scroll"}
-                                                or (slot_check["scrollHeight"] > slot_check["clientHeight"] + 2
-                                                    and slot_check["scrollTop"] <= 0)))):
+                                if (not slot_check.get("present") or slot_check.get("slotCount") != 7
+                                        or slot_check.get("filterCount") != 8 or not slot_check.get("lastCardVisible")
+                                        or slot_check.get("panelWidth", 0) > slot_check.get("clientWidth", 0) + 2):
                                     results["errors"].append(
-                                        f"{width}x{height}/equipment: formation slots are clipped: {slot_check}")
+                                        f"{width}x{height}/equipment: native seven-slot equipment view is clipped or incomplete: {slot_check}")
                                 else:
                                     results.setdefault("interactions", []).append({
                                         "viewport": f"{width}x{height}",
-                                        "flow": "equipment slots reach final slot without clipping",
+                                        "flow": "native seven equipment slots and inventory cards fit the screen",
                                         "result": "PASS",
                                         "metrics": slot_check,
                                     })
-                                scroll_check = page.evaluate("""() => {
-                                    const root=document.querySelector('#view .nl-equipment-workspace');
-                                    const view=document.querySelector('#view');
-                                    if(!root||!view)return {present:false};
-                                    const mobile=innerWidth<=650;
-                                    const scroller=mobile?root:root.querySelector('.nl-equipment-inventory');
-                                    const last=root.querySelector('.nl-equipment-inventory .feature-card:last-child');
-                                    if(!scroller)return {present:false};
-                                    scroller.scrollTop=scroller.scrollHeight;
-                                    const rr=scroller.getBoundingClientRect(), vr=view.getBoundingClientRect();
-                                    const lr=last?.getBoundingClientRect();
-                                    return {present:true,scroller:mobile?'workspace':'inventory',
-                                        overflowY:getComputedStyle(scroller).overflowY,
-                                        scrollHeight:scroller.scrollHeight,clientHeight:scroller.clientHeight,
-                                        scrollTop:scroller.scrollTop,lastCardVisible:!!lr&&lr.top>=rr.top-1
-                                            &&lr.bottom<=Math.min(rr.bottom,vr.bottom)+1};
-                                }""")
-                                if (not scroll_check.get("present")
-                                        or scroll_check.get("overflowY") not in {"auto", "scroll"}
-                                        or (scroll_check["scrollHeight"] > scroll_check["clientHeight"] + 2
-                                            and scroll_check["scrollTop"] <= 0)
-                                        or not scroll_check.get("lastCardVisible")):
-                                    results["errors"].append(
-                                        f"{width}x{height}/equipment: inventory workbench clips content: {scroll_check}")
+                                state_before=page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                                page.locator('#view .nli-panel [data-nli-tab="weapon"]').click()
+                                # The filter redraw is synchronous. Compare immediately so a
+                                # background resource tick cannot be mistaken for a UI transaction.
+                                filtered=page.locator('#view .nli-panel .nli-list .nli-gear').count()
+                                state_after=page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                                page.locator('#view .nli-panel [data-nli-tab="all"]').click()
+                                if state_before!=state_after:
+                                    results["errors"].append(f"{width}x{height}/equipment: category filter mutated Save state")
                                 else:
                                     results.setdefault("interactions", []).append({
                                         "viewport": f"{width}x{height}",
-                                        "flow": "equipment workspace scroll reaches last owned item",
+                                        "flow": "equipment category filtering uses the current inventory without a Save transaction",
                                         "result": "PASS",
-                                        "metrics": scroll_check,
+                                        "matchingWeaponCards": filtered,
                                     })
                             # QA must detect a blank screen and accidental document scroll, not only no JS exceptions.
                             if metrics["docW"] > width + 2 or metrics["bodyScroll"] > height + 2:

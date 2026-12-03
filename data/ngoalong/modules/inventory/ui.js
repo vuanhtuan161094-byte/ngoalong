@@ -69,20 +69,31 @@
   const affordable=(state,cost)=>Boolean(cost)&&Object.entries(cost).filter(([k])=>!['materials','sourceExact','sourceBaseExact','discount','discountClassification'].includes(k)).every(([k,n])=>
     Number.isSafeInteger(n)&&n>=0&&Number.isSafeInteger(state[k])&&state[k]>=n)&&
     (cost.materials||[]).every(x=>Number.isSafeInteger(state.nlItemsV1?.stacks?.[x.id]||0)&&(state.nlItemsV1?.stacks?.[x.id]||0)>=x.quantity);
-  function makeView(pack,api,state,heroId,{tab='all',search='',shop=false,page=0,reinforceTargets={}}={}){
+  function makeView(pack,api,state,heroId,{tab='all',search='',shop=false,page=0,reinforceTargets={},previewUid=null,heroLoadout=false,heroName=null}={}){
     if(!state||!state.hero||!state.hero[heroId])throw new Error('HERO_NOT_FOUND');
     const model=pack.equipment.filter(x=>x.integration==='PLAYABLE');
     const map=Object.fromEntries(model.map(x=>[x.id,x]));
     const equipped=state.gear?.[heroId]||{};
     const worn=Object.fromEntries(Object.entries(equipped).filter(([,uid])=>uid!=null).map(([slot,uid])=>[String(uid),slot]));
+    const wornByOther=Object.fromEntries(Object.entries(state.gear||{}).flatMap(([owner,gear])=>
+      owner===heroId?[]:Object.values(gear||{}).filter(uid=>uid!=null).map(uid=>[String(uid),owner])));
     const owned=state.items.filter(x=>map[x.base]).map(x=>({...x,definition:map[x.base]}));
     const filter=item=>(tab==='all'||item.definition.slot===tab)&&
       (!search||item.definition.name.toLocaleLowerCase('vi-VN').includes(search.toLocaleLowerCase('vi-VN')));
     const byStat=x=>Object.entries(x).filter(([k,v])=>v>0&&statNames[k])
       .map(([k,v])=>escape(statNames[k])+': +'+money(v)).join(' · ')||'Không có';
     const bonuses=api.bonuses(state,heroId);
+    const previewItem=previewUid==null?null:owned.find(item=>String(item.uid)===String(previewUid));
+    const previewResult=previewItem&&!shop&&!wornByOther[String(previewItem.uid)]&&
+      (state.hero[heroId].level||1)>=(previewItem.definition.requiredLevel||1)?
+      api.equip(state,heroId,String(previewItem.uid),'preview:'+heroId+':'+String(previewItem.uid)):null;
+    const previewBonuses=previewResult?.ok?api.bonuses(previewResult.state,heroId):null;
+    const compareRows=previewBonuses?Object.keys(statNames).map(key=>({key,label:statNames[key],before:Number(bonuses[key]||0),after:Number(previewBonuses[key]||0)}))
+      .filter(row=>row.before!==row.after):[];
+    const comparison=previewBonuses?'<section class="nli-comparison" aria-label="So sánh chỉ số trang bị"><header><strong>So sánh sau khi trang bị</strong><span>'+escape(previewItem.definition.name)+'</span></header>'+
+      (compareRows.length?'<div class="nli-compare-grid"><b>Thuộc tính</b><b>Hiện tại</b><b>Sau trang bị</b>'+compareRows.map(row=>'<span>'+escape(row.label)+'</span><span>'+money(row.before)+'</span><strong class="'+(row.after>row.before?'up':row.after<row.before?'down':'')+'">'+money(row.after)+(row.after>row.before?' (+'+money(row.after-row.before)+')':row.after<row.before?' (−'+money(row.before-row.after)+')':'')+'</strong>').join('')+'</div>':'<p>Không thay đổi chỉ số đang hiển thị.</p>')+'</section>':'';
     const setActivations=api.sets(state,heroId);
-    const slotCards=SLOTS.slice(1).map(([slot,label])=>{
+    const slotCards=heroLoadout?'':SLOTS.slice(1).map(([slot,label])=>{
       const uid=equipped[slot]??(slot==='artifact'?equipped.banner:null);
       const item=owned.find(x=>String(x.uid)===String(uid));
       return '<div class="nli-slot" data-slot="'+slot+'"><span>'+escape(label)+'</span>'+
@@ -91,16 +102,22 @@
     }).join('');
     const reinforcement=pack.rules?.reinforcement||null;
     const costRules=pack.rules?.refinement||null;
-    const ownedFiltered=owned.filter(filter);
+    const heroLevel=state.hero[heroId].level||1;
+    const ownedFiltered=owned.filter(filter).filter(item=>!heroLoadout||
+      (!wornByOther[String(item.uid)]&&heroLevel>=(item.definition.requiredLevel||1)));
     const candidates=shop?model.filter(row=>['SHOP','SHOP_OR_AUTHORIZED_REWARD'].includes(row.acquisitionRule?.kind))
       .filter(row=>(tab==='all'||tab===row.slot)&&
         (!search||row.name.toLocaleLowerCase('vi-VN').includes(search.toLocaleLowerCase('vi-VN')))):ownedFiltered;
-    const perPage=30,pages=Math.max(1,Math.ceil(candidates.length/perPage));
+    const perPage=heroLoadout?6:30,pages=Math.max(1,Math.ceil(candidates.length/perPage));
     const currentPage=Math.min(Math.max(0,Math.floor(Number(page)||0)),pages-1);
     const visible=candidates.slice(currentPage*perPage,(currentPage+1)*perPage);
     const bagCards=(shop?[]:visible).map(item=>{
       const row=item.definition,uid=String(item.uid),isWorn=Object.prototype.hasOwnProperty.call(worn,uid);
-      const need=row.requiredLevel||1,allowed=state.hero[heroId].level>=need;
+      const need=row.requiredLevel||1,allowed=heroLevel>=need&&!wornByOther[uid];
+      if(heroLoadout)return '<article class="nli-gear nli-loadout-card" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'">'+
+        '<header><strong>'+escape(row.name)+'</strong><span>'+escape(row.rarity)+'</span></header><small>'+escape(SLOTS.find(s=>s[0]===row.slot)?.[1]||row.slot)+' · '+(row.mobileEnhancement?'Cấp Wiki '+money(row.displayedLevel||0):'Yêu cầu Lv '+need)+' · +'+Math.max(0,(item.lv||1)-1)+'</small><p>'+byStat(row.stats)+'</p><div class="nli-buttons">'+
+        '<button data-nli-preview="'+escape(uid)+'" '+(String(previewUid)===uid?'aria-pressed="true"':'')+'>So sánh</button>'+
+        (isWorn?'<button data-nli-action="unequip" data-uid="'+escape(uid)+'" data-slot="'+escape(worn[uid])+'">Tháo</button>':'<button data-nli-action="equip" data-uid="'+escape(uid)+'" '+(!allowed?'disabled':'')+'>Trang bị</button>')+'</div></article>';
       const r=pack.rules?.reinforcement;
       const f=pack.rules?.refinement;
       const level=item.lv||1,rank=item.refineLv||0;
@@ -136,6 +153,7 @@
         '<p>'+(sourceEnhancement?'Chỉ số gốc Wiki · P2 ×0,001, làm tròn tối thiểu 1 điểm mỗi chỉ số dương: ':'')+byStat(row.stats)+'</p>'+
         (sourceEnhancement?'<div class="nli-meta">Wiki · cấp trang bị '+money(row.displayedLevel||0)+' · chỉ số nguồn: '+sourceStats+'</div>':'')+
         '<div class="nli-buttons">'+
+        '<button data-nli-preview="'+escape(uid)+'" '+(String(previewUid)===uid?'aria-pressed="true"':'')+'>So sánh</button>'+
         (isWorn?'<button data-nli-action="unequip" data-uid="'+escape(uid)+'" data-slot="'+escape(worn[uid])+'">Tháo</button>':
           '<button data-nli-action="equip" data-uid="'+escape(uid)+'" '+(!allowed?'disabled':'')+'>Trang bị</button>')+
         (row.mobileSale?'<button data-nli-action="sell" data-uid="'+escape(uid)+'" '+(isWorn?'disabled title="Tháo trang bị trước khi bán"':'')+'>Bán · '+money(row.mobileSale.amount)+' Bạc</button>':'')+
@@ -160,8 +178,8 @@
           (locked||!affordable(state,cost)?'disabled':'')+'>'+(locked?'Chưa mở':'Mua')+'</button></div></article>';
       }).join('');
     return '<style data-nli-style="1">'+STYLES+'</style>'+
-      '<section class="nli-panel" data-nli-root="1" aria-label="Trang bị">'+
-      '<header class="nli-heading"><h2>Trang bị · Kho chiến cụ</h2>'+
+      '<section class="nli-panel" data-nli-root="1" '+(heroLoadout?'data-nli-hero-loadout="1"':'')+' aria-label="Trang bị">'+
+      '<header class="nli-heading"><h2>'+(heroLoadout?'Trang bị võ tướng':'Trang bị · Kho chiến cụ')+'</h2>'+
       '<div class="nli-balance">Bạc: '+money(state.silver)+
       ' · Vàng: '+money(state.gold||0)+
       (pack.rules?.classicA3?' · Lương: '+money(state.grain):' · Sắt: '+money(state.iron))+
@@ -169,15 +187,16 @@
       '<div class="nli-tabs" role="group" aria-label="Loại trang bị">'+
       SLOTS.map(([key,label])=>'<button data-nli-tab="'+key+'" '+(tab===key?'aria-pressed="true"':'')+'>'+escape(label)+'</button>').join('')+'</div>'+
       '<label>Tìm trang bị <input type="search" data-nli-search="1" value="'+escape(search)+'" placeholder="Nhập tên trang bị"/></label>'+
-      '<div class="nli-switch"><button data-nli-shop="0" '+(!shop?'aria-pressed="true"':'')+'>Kho của tôi</button>'+
-      '<button data-nli-shop="1" '+(shop?'aria-pressed="true"':'')+'>Tiệm trang bị</button></div>'+
-      '<h3>Tướng '+escape(heroId)+' · Cấp '+Number(state.hero[heroId].level||1)+'</h3>'+
-      '<div class="nli-slots">'+slotCards+'</div>'+
+      (heroLoadout?'':'<div class="nli-switch"><button data-nli-shop="0" '+(!shop?'aria-pressed="true"':'')+'>Kho của tôi</button>'+
+      '<button data-nli-shop="1" '+(shop?'aria-pressed="true"':'')+'>Tiệm trang bị</button></div>')+
+      '<h3>Tướng '+escape(heroName||heroId)+' · Cấp '+Number(state.hero[heroId].level||1)+'</h3>'+
+      (heroLoadout?'':'<div class="nli-slots">'+slotCards+'</div>')+
       '<p class="nli-total"><strong>Chỉ số trang bị:</strong> '+byStat(bonuses)+'</p>'+
+      comparison+
       (setActivations.length?'<p class="nli-sets">Bộ kích hoạt: '+
         setActivations.map(x=>escape(pack.equipment.find(row=>row.effectRule?.setId===x.setId)?.sourceGroup||x.setId)+' ('+x.activatedAt+' món)').join(' · ')+'</p>':'')+
       '<div class="nli-tools"><span class="nli-meta" data-nli-result-count="'+candidates.length+'">'+
-      (shop?'Tiệm trang bị: ':'Đang sở hữu: ')+candidates.length+' mục</span>'+
+      (shop?'Tiệm trang bị: ':heroLoadout?'Kho phù hợp: ':'Đang sở hữu: ')+candidates.length+' mục</span>'+
       '<span class="nli-meta">Trang '+(currentPage+1)+'/'+pages+'</span></div>'+
       '<div class="nli-list">'+((shop?shopCards:bagCards)||'<p class="nli-empty">Không có trang bị phù hợp.</p>')+'</div>'+
       '<div class="nli-pages"><button data-nli-page="'+(currentPage-1)+'" '+(!currentPage?'disabled':'')+'>Trước</button>'+

@@ -9,6 +9,10 @@ Baseline: e1a5ad315147bee7778351891686848f083299e4. Status: **visual direction a
 3. Reference artwork (composition only). AI text/numbers must never be copied into runtime data.
 
 ## Delivery
-The companion archive E04-Design-Lock.zip contains mockups/A01.png ... G07.png, runtime JPGs, manifest hashes and offline review.html. Binary archive is delivered separately from this GitHub text commit; import its verified bytes into this directory (or a dedicated source_art review folder) before image-based implementation. Do not pretend these binaries already exist in the repository. G03–G07 padded without distortion; G07 concept only. D03/E01/E03 use R3/R2 visual references and mandatory functional overrides.
+The original design archive was delivered separately. The owner-provided mockup images have now been extracted and verified into `mockups/`; G03–G07 are padded without distortion and G07 remains a concept-only view. D03/E01/E03 use R3/R2 visual references with the mandatory functional overrides in the contracts.
 
 ONE GAME · Save v5 · Web only · no merge · no release increment · no Codex Cloud. No further mockup renders required. Production assets are separate from mockup pixels.
+
+## Owner-provided mockup images
+
+Forty-two verified source screenshots are stored in `mockups/` as individual 1280×720 PNGs. `reference-manifest.json` records each source archive, SHA-256 and integrity status. G01's archive PNG is truncated at 512 KiB. The owner later supplied a viewable G01 screenshot inline, which informed the Khoa Kỹ implementation; the corrupt archive bytes remain unpublished. The separate runtime RAR is comparison material from an earlier build; it is not evidence for the current revision.

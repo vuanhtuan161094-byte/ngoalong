@@ -92,6 +92,37 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         "png": dest.name,
                     })
 
+                # G01: category controls are display filters; selection is a
+                # read-only preview. The research button still uses the native
+                # Save v5 action and payment path.
+                page.locator('.nav[data-tab="tech"]').click()
+                page.wait_for_timeout(220)
+                tech = page.locator("[data-rc-tech-root]")
+                if not tech.count() or tech.locator('[data-rc-tech-node]:visible').count() != 3:
+                    raise RuntimeError("G01 technology atlas did not expose the native military tracks")
+                tech_before = page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                tech.locator('[data-rc-tech-group-select="civil"]').click()
+                if tech.locator('[data-rc-tech-node]:visible').count() != 2 or tech.locator('[data-rc-tech-group-title]').inner_text() != "Nội Chính":
+                    raise RuntimeError("G01 category filter did not show its two independent economy tracks")
+                tech.locator('[data-rc-tech-node="commerce"]').click()
+                if tech.locator('.rc-tech-inspector h2').inner_text() != "Thương Đạo":
+                    raise RuntimeError("G01 technology selection did not update its detail panel")
+                tech_after = page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                if tech_before != tech_after:
+                    raise RuntimeError("G01 browsing categories or selecting a technology changed Save state")
+                shot("18-khoa-ky-filter-and-detail", "[data-rc-tech-root]")
+                tech.locator('[data-rc-tech-group-select="military"]').click()
+                tech.locator('[data-rc-tech-node="arms"]').click()
+                research = tech.locator('[data-research="arms"]')
+                if not research.count() or research.is_disabled():
+                    raise RuntimeError("G01 first-level arms research should be available in the smoke fixture")
+                research.click()
+                page.wait_for_timeout(180)
+                researched = page.evaluate("""() => { const g=window.__P2_QA__?.getGame?.(); return {level:g?.technology?.arms,saveVersion:g?.version}; }""")
+                if researched.get("level") != 1 or researched.get("saveVersion") != 5:
+                    raise RuntimeError(f"G01 native research did not update Save v5: {researched}")
+                shot("18-khoa-ky-sau-nghien-cuu", "[data-rc-tech-root]")
+
                 tavern = page.locator(".rc-direct-tavern")
                 if tavern.count():
                     tavern.click()
@@ -122,6 +153,42 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     button.click()
                     page.wait_for_timeout(180)
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
+
+                # D03 uses the native Save v5 equipment transaction inside the
+                # hero screen. Comparison is a disposable preview and must not
+                # mutate or save game state.
+                page.locator('.nav[data-tab="heroes"]').click()
+                page.wait_for_timeout(220)
+                page.locator('.nlh-system-button[data-nlh-target="equipment"]').click()
+                page.wait_for_timeout(220)
+                if not page.locator('[data-nl-hero-equipment] [data-nli-hero-loadout]').count():
+                    raise RuntimeError("D03 hero equipment workbench is missing")
+                before_preview = page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                preview = page.locator('[data-nl-hero-equipment] [data-nli-preview]').first
+                if not preview.count():
+                    raise RuntimeError("D03 has no compatible owned equipment to compare")
+                preview.click()
+                page.wait_for_timeout(100)
+                after_preview = page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                comparison = page.locator('[data-nl-hero-equipment] .nli-comparison .nli-compare-grid')
+                if before_preview != after_preview or not comparison.count():
+                    raise RuntimeError("D03 comparison either changed Save state or omitted stat deltas")
+                shot("13-trang-bi-tuong-so-sanh", ".nli-comparison")
+                equip = page.locator('[data-nl-hero-equipment] [data-nli-action="equip"]:not([disabled])').first
+                if not equip.count():
+                    raise RuntimeError("D03 has no eligible owned item for native equip smoke")
+                uid = equip.get_attribute("data-uid")
+                equip.click()
+                page.wait_for_timeout(200)
+                settled = page.evaluate("""uid => {
+                    const game=window.__P2_QA__?.getGame?.();
+                    const assigned=Object.values(game?.gear||{}).some(slots=>Object.values(slots||{}).some(value=>String(value)===uid));
+                    return {assigned,saveVersion:game?.version};
+                }""", uid)
+                if not settled.get("assigned") or settled.get("saveVersion") != 5:
+                    raise RuntimeError(f"D03 native equip did not settle under Save v5: {settled}")
+                shot("13-trang-bi-tuong-sau-trang-bi", "[data-nl-hero-equipment] [data-nli-action=unequip]")
+                screens[-1]["nativeEquip"] = settled
 
                 page.locator('.nav[data-tab="equipment"]').click()
                 page.wait_for_timeout(250)

@@ -851,7 +851,15 @@ equipmentStats=function(heroId){
 };
 if(window.__NL_R03_QA__) window.__NL_R03_QA__.equipmentStats=equipmentStats;
 
-const nlItemSelected={heroId:null,tab:'all',search:'',shop:false,page:0,reinforceTargets:{}};
+const nlItemSelected={heroId:null,tab:'all',search:'',shop:false,page:0,reinforceTargets:{},previewUid:null};
+function nlItemHeroEquipmentView(heroId){
+  if(!game.hero?.[heroId])return '<div class="e04-loadout-empty">Chọn một võ tướng để xem trang bị.</div>';
+  nlItemSelected.heroId=heroId;
+  const viewState={...nlItemSelected,shop:false,heroLoadout:true,heroName:HEROES[heroId]?.name||heroId};
+  return '<div class="e04-hero-loadout" data-nl-hero-equipment="'+esc(heroId)+'">'+
+    window.NLItemEquipmentUI.makeView(NL_ITEM_CATALOGUE,nlItemApi,game,heroId,viewState)+'</div>';
+}
+window.__NL_HERO_EQUIPMENT_VIEW__=nlItemHeroEquipmentView;
 function nlItemHeroId(){
   const roster=(game.roster||[]).filter(id=>game.hero?.[id]);
   const selected=game.heroDevelopment?.selectedHero;
@@ -1033,17 +1041,35 @@ function nlItemRefreshEquipmentPanel(){
   const bridge=document.querySelector('[data-nl-item-bridge]');
   const current=bridge?.querySelector('.nli-panel');
   const heroId=nlItemHeroId();
-  if(!current||!heroId)return;
+  if(current&&heroId){
+    const template=document.createElement('template');
+    template.innerHTML=window.NLItemEquipmentUI.makeView(
+      NL_ITEM_CATALOGUE,nlItemApi,game,heroId,nlItemSelected);
+    const updated=template.content.querySelector('.nli-panel');
+    if(updated)current.replaceWith(updated);
+  }
+  nlItemRefreshHeroEquipmentPanel();
+}
+function nlItemRefreshHeroEquipmentPanel(){
+  const host=document.querySelector('[data-nl-hero-equipment]');
+  if(!host)return;
+  const heroId=nlItemHeroId();
+  if(!heroId)return;
+  const body=host.closest('.nlh-main-body'),scrollTop=body?.scrollTop||0;
   const template=document.createElement('template');
-  template.innerHTML=window.NLItemEquipmentUI.makeView(
-    NL_ITEM_CATALOGUE,nlItemApi,game,heroId,nlItemSelected);
-  const updated=template.content.querySelector('.nli-panel');
-  if(updated)current.replaceWith(updated);
+  template.innerHTML=nlItemHeroEquipmentView(heroId);
+  const updated=template.content.firstElementChild;
+  if(updated)host.replaceWith(updated);
+  if(body)body.scrollTop=scrollTop;
 }
 document.addEventListener('click',function(ev){
-  const control=ev.target.closest?.('[data-nli-action],[data-nli-tab],[data-nli-shop],[data-nli-page],[data-nli-pending]');
+  const control=ev.target.closest?.('[data-nli-action],[data-nli-tab],[data-nli-shop],[data-nli-page],[data-nli-pending],[data-nli-preview]');
   if(!control || !control.closest('.nli-panel'))return;
   ev.preventDefault();ev.stopPropagation();
+  if(control.hasAttribute('data-nli-preview')){
+    nlItemSelected.previewUid=control.getAttribute('data-nli-preview');
+    nlItemRefreshEquipmentPanel();return;
+  }
   if(control.hasAttribute('data-nli-pending')) {
     nlItemClaimPending(control.getAttribute('data-nli-pending'));return;
   }
@@ -1081,13 +1107,14 @@ document.addEventListener('change',function(ev){
 },true);
 document.addEventListener('input',function(ev){
   if(!ev.target.matches?.('[data-nli-search]') ||
-    !ev.target.closest('[data-nl-item-bridge]'))return;
+    !ev.target.closest('[data-nl-item-bridge],[data-nl-hero-equipment]'))return;
   nlItemSelected.search=ev.target.value;
   nlItemSelected.page=0;
   // Search updates only the equipment panel, avoiding loss of game scene state.
   const position=ev.target.selectionStart;
+  const inHeroLoadout=!!ev.target.closest('[data-nl-hero-equipment]');
   nlItemRefreshEquipmentPanel();
-  const el=document.querySelector('[data-nl-item-bridge] [data-nli-search]');
+  const el=document.querySelector(inHeroLoadout?'[data-nl-hero-equipment] [data-nli-search]':'[data-nl-item-bridge] [data-nli-search]');
   if(el){el.focus();el.setSelectionRange(position,position);}
 },true);
 // Group04 consumable UI uses the SAME Save v5 receipt ledger as equipment.
