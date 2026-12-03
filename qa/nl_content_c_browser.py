@@ -592,7 +592,7 @@ def main():
           checks.mobileNpcSkillDescriptor=!!firstSourceSkill&&b?.e?.[0]?.skill===firstSourceSkill.name&&
             firstEnemySkill?.sourceSkillClassification==='SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED'&&
             firstEnemySkill?.tag===firstSourceSkill.name&&firstEnemySkill?.pattern==='single'&&
-            firstEnemySkill?.kind==='magic'&&firstEnemySkill?.mult===.35&&
+            firstEnemySkill?.kind==='tactic'&&firstEnemySkill?.mult===.35&&
             b.e[0].nlMobileSource?.sourceSkillDescription===firstSourceSkill.desc&&
             JSON.stringify(b.e[0].nlMobileSource?.sourceEffects)===JSON.stringify(n.units[0]?.effects)&&
             b.e[0].nlMobileSource?.sourceEffectsClassification==='SOURCE_EXACT';
@@ -713,7 +713,7 @@ def main():
           checks.mobileSourceKieuBinhDescriptor=!!magicStackProbe&&magicStackProbe.effects?.some(effect=>String(effect.id)==='160'&&effect.name==='Võ Dũng'&&effect.detail==='10% · 4 lượt')&&
             magicStackProbe.skill?.desc?.includes('[Kiêu Binh 2]')&&magicStackApp?.scope==='self'&&magicStackApp.turns===3&&
             magicStackApp.sourceEffectRowDuration===4&&magicStackApp.sourceSkillDuration===3&&magicStackApp.durationConflict===true&&
-            magicStackApp.values?.magicDamageMultiplierPerStack===.1&&magicStackApp.values?.stackLimit===10&&magicStackApp.stack===true&&
+            magicStackApp.values?.tacticDamageMultiplierPerStack===.1&&magicStackApp.values?.stackLimit===10&&magicStackApp.stack===true&&
             magicStackApp.chance===1&&magicStackApp.chanceClassification==='SOURCE_EXACT_UNCONDITIONAL_SELF_APPLICATION'&&
             magicStackApp.dispelPolicy==='undispellable'&&magicStackApp.stackingClassification==='SOURCE_EXACT_STACKABLE_WITH_SIMULATED_ADD_ONE_LAYER_PER_APPLICATION_AND_CAP_10'&&
             magicStackApp.unresolvedMechanics?.includes('SOURCE_EFFECT_ROW_DURATION_CONFLICTS_WITH_SKILL_DURATION')&&
@@ -762,10 +762,10 @@ def main():
           checks.mobileSourceDefenseDescriptor=appOf(defenseDescriptor,'18')?.scope==='enemies'&&appOf(defenseDescriptor,'18')?.turns===3&&
             appOf(defenseDescriptor,'18')?.values.incomingPhysicalDefenseMultiplier===.5;
           checks.mobileSourceMagicDefenseDescriptor=appOf(magicDefenseDescriptor,'19')?.scope==='targets'&&appOf(magicDefenseDescriptor,'19')?.turns===2&&
-            appOf(magicDefenseDescriptor,'19')?.values.incomingMagicDefenseMultiplier===.75;
+            appOf(magicDefenseDescriptor,'19')?.values.incomingTacticDefenseMultiplier===.75;
           checks.mobileSourceTacticDefenseDescriptor=appOf(tacticDefenseDescriptor,'20')?.scope==='targets'&&appOf(tacticDefenseDescriptor,'20')?.turns===2&&
-            appOf(tacticDefenseDescriptor,'20')?.values.incomingTacticDefenseMultiplier===.6;
-          checks.mobileSourceCompoundDefenseDescriptor=appOf(compoundDefenseDescriptor,'20')?.values.incomingTacticDefenseMultiplier===.7&&
+            appOf(tacticDefenseDescriptor,'20')?.values.incomingMagicDefenseMultiplier===.6;
+          checks.mobileSourceCompoundDefenseDescriptor=appOf(compoundDefenseDescriptor,'20')?.values.incomingMagicDefenseMultiplier===.7&&
             appOf(compoundDefenseDescriptor,'20')?.values.incomingPhysicalDefenseMultiplier===.7;
           checks.mobileSourceDefenseStatusCoverage=skillAudit.sourceStatusIds>=139&&skillAudit.legacySourceStatusIds+skillAudit.newSourceStatusIds.length===skillAudit.sourceStatusIds;
           checks.mobileSourceHealingReductionDescriptor=appOf(healingReductionDescriptor,'30')?.scope==='targets'&&appOf(healingReductionDescriptor,'30')?.turns===2&&
@@ -782,8 +782,8 @@ def main():
             appOf(moraleTickDescriptor,'171')?.turns===3&&appOf(moraleTickDescriptor,'171')?.values.moralePerTurn===5&&
             appOf(moraleTickDescriptor,'171')?.formulaClassification==='SOURCE_MORALE_MAGNITUDE_WITH_SIMULATED_POINT_UNIT_PER_OWNER_TURN';
           checks.mobileSourceAttackVectorDescriptors=appOf(physicalBuffDescriptor,'9')?.scope==='allies'&&appOf(physicalBuffDescriptor,'9')?.turns===2&&appOf(physicalBuffDescriptor,'9')?.values.physicalDamageMultiplier===1.25&&
-            appOf(magicBuffDescriptor,'10')?.scope==='self'&&appOf(magicBuffDescriptor,'10')?.values.magicDamageMultiplier===1.25&&
-            appOf(tacticBuffDescriptor,'11')?.scope==='allies'&&appOf(tacticBuffDescriptor,'11')?.values.tacticDamageMultiplier===1.25&&
+            appOf(magicBuffDescriptor,'10')?.scope==='self'&&appOf(magicBuffDescriptor,'10')?.values.tacticDamageMultiplier===1.25&&
+            appOf(tacticBuffDescriptor,'11')?.scope==='allies'&&appOf(tacticBuffDescriptor,'11')?.values.magicDamageMultiplier===1.25&&
             appOf(attackDebuffDescriptor,'13')?.scope==='targets'&&appOf(attackDebuffDescriptor,'13')?.chance===.75&&appOf(attackDebuffDescriptor,'13')?.values.physicalDamageMultiplier===.75;
           checks.mobileSourceDragonBuffDescriptor=appOf(dragonBuffDescriptor,'70')?.scope==='allies'&&appOf(dragonBuffDescriptor,'70')?.turns===2&&
             appOf(dragonBuffDescriptor,'70')?.values.outgoingDamageMultiplier===1.2&&appOf(dragonBuffDescriptor,'70')?.unresolvedMechanics?.includes('SOURCE_BUFF_COUNT_SCALING_UNQUANTIFIED');
@@ -886,7 +886,7 @@ def main():
           checks.mobileSourceEffectDiagnostics={scope:firstEnemySkill?.sourceApplications?.find(app=>app.sourceId==='3')?.scope,effect:damageOne,hit:damageOneHit};
           checks.nativeAction=b.events.length===beforeNpcSkillEvents+1;
           checks.mobileNpcSkillInNativeCombat=npcSkillEvent?.skill===firstSourceSkill.name&&
-            npcSkillEvent?.kind==='magic'&&npcSkillEvent?.hits?.length===1&&npcSkillEvent.hits[0].amount>0&&
+            npcSkillEvent?.kind==='tactic'&&npcSkillEvent?.hits?.length===1&&npcSkillEvent.hits[0].amount>0&&
             npcSkillEvent?.actorTeam==='e'&&npcSkillEvent?.actor===enemy.name;
           checks.mobileNpcSkillEvent=npcSkillEvent?{skill:npcSkillEvent.skill,kind:npcSkillEvent.kind,
             mode:npcSkillEvent.mode,hits:npcSkillEvent.hits}:null;
@@ -1018,15 +1018,15 @@ def main():
             for(const unit of [boostedMagicTarget,plainMagicTarget,expectedMagicTarget]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;unit.def=unit.tdef=unit.mdef=0;unit.effects=[];}
             for(const unit of [boostedMagicActor,plainMagicActor,expectedMagicActor]){unit.atk=unit.catk=unit.matk=1000000;unit.crit=0;}
             const priorMagicStackSeed=magicStackBattle.seed;magicStackBattle.seed=97531864;
-            const boostedMagicHit=c.p2Hit(boostedMagicActor,boostedMagicTarget,'magic',1);magicStackBattle.seed=97531864;
-            const plainMagicHit=c.p2Hit(plainMagicActor,plainMagicTarget,'magic',1);magicStackBattle.seed=97531864;
-            const expectedMagicHit=c.p2Hit(expectedMagicActor,expectedMagicTarget,'magic',1.2),physicalActor=structuredClone(boostedMagicActor),plainPhysicalActor=structuredClone(plainMagicActor),
+            const boostedMagicHit=c.p2Hit(boostedMagicActor,boostedMagicTarget,'tactic',1);magicStackBattle.seed=97531864;
+            const plainMagicHit=c.p2Hit(plainMagicActor,plainMagicTarget,'tactic',1);magicStackBattle.seed=97531864;
+            const expectedMagicHit=c.p2Hit(expectedMagicActor,expectedMagicTarget,'tactic',1.2),physicalActor=structuredClone(boostedMagicActor),plainPhysicalActor=structuredClone(plainMagicActor),
               physicalTarget=structuredClone(magicTarget),plainPhysicalTarget=structuredClone(magicTarget);
             for(const unit of [physicalTarget,plainPhysicalTarget]){unit.maxHp=unit.hp=1000000000000;unit.alive=true;unit.def=unit.tdef=unit.mdef=0;unit.effects=[];}
             magicStackBattle.seed=97531864;const boostedPhysicalHit=c.p2Hit(physicalActor,physicalTarget,'physical',1);magicStackBattle.seed=97531864;
             const plainPhysicalHit=c.p2Hit(plainPhysicalActor,plainPhysicalTarget,'physical',1);magicStackBattle.seed=priorMagicStackSeed;
             checks.mobileSourceKieuBinhNativeP2=magicStackCast?.skill==='Uy Chấn Tiêu Dao'&&firstMagicStack?.turns===3&&firstMagicStackCount===1&&
-              secondApplied&&secondStackCount===2&&statusAfterSecond?.mobileSourceValues?.magicDamageMultiplierPerStack===.1&&
+              secondApplied&&secondStackCount===2&&statusAfterSecond?.mobileSourceValues?.tacticDamageMultiplierPerStack===.1&&
               stackReplay?.stacks===2&&stackReplay?.mobileSource?.sourceEffectId==='160'&&
               capApplications&&capReached===10&&capRefresh&&capAfterRefresh===10&&
               boostedMagicHit?.amount>plainMagicHit?.amount&&boostedMagicHit?.amount===expectedMagicHit?.amount&&
@@ -1924,17 +1924,17 @@ def main():
           const mb=launchStatusProbe(magicDefenseProbe),ma=mb?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Đãng Bình');
           if(mb&&ma){for(const unit of mb.p){unit.hp=unit.maxHp=100000000;unit.alive=true;}ma.morale=100;q.perform(ma);
             const event=mb.events.at(-1),hit=event?.hits?.find(row=>row.team==='p'),target=hit&&mb.p.find(unit=>unit.slot===hit.slot),status=target?.effects.find(effect=>effect.mobileSource?.sourceEffectId==='19'),
-              magicCompare=target&&compareSourceDefense(mb,ma,target,'19','magic','matk','mdef'),physicalCompare=target&&compareSourceDefense(mb,ma,target,'19','physical','atk','def');
-            checks.mobileSourceMagicDefenseInNativeCombat=event?.skill==='Đãng Bình'&&!!status&&status.turns===2&&status.mobileSourceValues?.incomingMagicDefenseMultiplier===.75&&
+              magicCompare=target&&compareSourceDefense(mb,ma,target,'19','tactic','catk','tdef'),physicalCompare=target&&compareSourceDefense(mb,ma,target,'19','physical','atk','def');
+            checks.mobileSourceMagicDefenseInNativeCombat=event?.skill==='Đãng Bình'&&!!status&&status.turns===2&&status.mobileSourceValues?.incomingTacticDefenseMultiplier===.75&&
               magicCompare?.reduced>magicCompare?.plain&&physicalCompare?.reduced===physicalCompare?.plain;
           }else checks.mobileSourceMagicDefenseInNativeCombat=false;
           q.closeBattle('city');
           const tacticBattle=launchStatusProbe(tacticDefenseProbe),ta=tacticBattle?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Long Tức');
           if(tacticBattle&&ta){for(const unit of tacticBattle.p){unit.hp=unit.maxHp=100000000;unit.alive=true;}ta.morale=100;q.perform(ta);
             const event=tacticBattle.events.at(-1),hit=event?.hits?.find(row=>row.team==='p'),target=hit&&tacticBattle.p.find(unit=>unit.slot===hit.slot),status=target?.effects.find(effect=>effect.mobileSource?.sourceEffectId==='20'),
-              tacticCompare=target&&compareSourceDefense(tacticBattle,ta,target,'20','tactic','catk','tdef'),magicCompare=target&&compareSourceDefense(tacticBattle,ta,target,'20','magic','matk','mdef');
-            checks.mobileSourceTacticDefenseInNativeCombat=event?.skill==='Long Tức'&&event?.kind==='tactic'&&!!status&&status.turns===2&&
-              status.mobileSourceValues?.incomingTacticDefenseMultiplier===.6&&tacticCompare?.reduced>tacticCompare?.plain&&magicCompare?.reduced===magicCompare?.plain;
+              tacticCompare=target&&compareSourceDefense(tacticBattle,ta,target,'20','magic','matk','mdef'),magicCompare=target&&compareSourceDefense(tacticBattle,ta,target,'20','tactic','catk','tdef');
+            checks.mobileSourceTacticDefenseInNativeCombat=event?.skill==='Long Tức'&&event?.kind==='magic'&&!!status&&status.turns===2&&
+              status.mobileSourceValues?.incomingMagicDefenseMultiplier===.6&&tacticCompare?.reduced>tacticCompare?.plain&&magicCompare?.reduced===magicCompare?.plain;
           }else checks.mobileSourceTacticDefenseInNativeCombat=false;
           q.closeBattle('city');
           const healBattle=launchStatusProbe(healingReductionProbe),healActor=healBattle?.e?.find(unit=>unit.nlMobileSource?.sourceSkillName==='Tru Tâm');
