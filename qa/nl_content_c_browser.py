@@ -2440,6 +2440,36 @@ def main():
           const stoneChoice=itemQa.sourceChoiceMaterialsProbe?.();
           checks.mobileSourceStoneChoices=stoneChoice?.ok===true&&stoneChoice.crates===8&&stoneChoice.options===32&&stoneChoice.settled===32&&stoneChoice.saveVersion===5;
           checks.mobileSourceStoneChoicesDiagnostics=stoneChoice;
+          // I05: use actual canonical projection, not raw-manifest counts or fabricated NPC identities.
+          const gateAudit=c.campaignGateAudit(),crosswalk=c.campaignIdCrosswalk(),npcIds=c.campaignNpcIds();
+          checks.i05CanonicalCrosswalk=crosswalk.legacyNpcCount===4903&&crosswalk.projectedNpcCount===5063&&
+            crosswalk.maps.length===249&&crosswalk.maps.reduce((n,m)=>n+m.added.length,0)===160&&
+            npcIds.length===5063&&new Set(npcIds).size===5063;
+          checks.i05CanonicalGateGraph=gateAudit.maps===249&&gateAudit.reachable===249&&gateAudit.npcCount===5063&&gateAudit.blocked.length===0;
+          // Late-game QA fixture: legal IDs only. No claim of earned campaign completion.
+          const seasonBase=structuredClone(q.getGame()),seasonFixture=structuredClone(seasonBase);
+          seasonFixture.nlContentC.cleared=Object.fromEntries(npcIds.map(id=>[id,true]));
+          delete seasonFixture.nlContentC.season;
+          seasonFixture.silver=1000000;seasonFixture.grain=1000000;seasonFixture.nlClassicA.orders=60;
+          for(const id of seasonFixture.slots.filter(Boolean))if(seasonFixture.hero[id])seasonFixture.hero[id].troops=3000;
+          q.setGame(seasonFixture);
+          const opened=c.startSeason(),late=structuredClone(q.getGame());late.nlContentC.season.wins=4;late.nlContentC.season.totalWins=4;
+          q.setGame(late);
+          const sq=c.seasonQuote(),pre=structuredClone(q.getGame()),launch=!!sq.plan&&c.startSeasonEncounter(sq.plan.id),sb=q.debugBattle();
+          const gearBound=!!sb&&sb.e.length===5&&sb.e.every(u=>u.nlSeasonGear?.length===2&&u.hp>0);
+          const ordersDebited=q.getGame().nlClassicA.orders===pre.nlClassicA.orders-1;
+          if(sb){for(const u of sb.e)u.hp=0;if(!sb.finished)q.finishBattle();}
+          const won=structuredClone(q.getGame()),report=q.debugBattle()?.report;
+          if(q.debugBattle())q.finishBattle();
+          const duplicateSafe=q.getGame().silver===won.silver&&c.seasonQuote().state.wins===5;
+          if(q.debugBattle())q.closeBattle('city');q.setGame(JSON.parse(JSON.stringify(won)));
+          const reload=c.seasonQuote();
+          checks.i06NativeSeason=opened&&launch&&gearBound&&ordersDebited&&won.version===5&&
+            won.nlContentC.season.wins===5&&won.nlContentC.season.totalWins===5&&
+            won.nlContentC.season.rivalWins?.[sq.plan.rivalProfile.id]===1&&duplicateSafe&&
+            report?.nlContentC?.id===sq.plan.id&&reload.state.wins===5&&reload.state.attempts===1&&
+            npcIds.every(id=>won.nlContentC.cleared[id]===true);
+          q.setGame(seasonBase);
           return checks;
         }""")
         check_keys=[key for key in out if not key.endswith("Diagnostics")]

@@ -350,7 +350,7 @@
    for(const root of [p.root]){
      if(!root)continue;
      const fullHeight=root.getBoundingClientRect().height;
-     if(root.matches('.nlh-root,.nl-equipment-workspace'))continue;
+     if(root.matches('.nlh-root,.nl-equipment-workspace')||(viewportNarrow()&&root.matches('.nl-city-map-root')))continue;
      if(fullHeight>budget+8){const scale=Math.max(.62,Math.min(1,budget/fullHeight));root.classList.add('nl-pane-scaling');root.style.transform='scale('+scale+')';root.style.width=(100/scale)+'%';}
    }
    view.scrollTop=0;

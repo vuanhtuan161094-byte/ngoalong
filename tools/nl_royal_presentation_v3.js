@@ -16,6 +16,7 @@
   marker?.remove();cityControlHome=null;
  }
  function syncCityControls(){
+  if(innerWidth<=650){restoreCityControls();return;}
   const view=document.getElementById('view'),toolbar=document.getElementById('nl-screen-toolbar');
   const command=view?.querySelector('.rc-v3-city:not(.nl-pane-hidden) .rc-v3-city-command');
   const controls=cityControlHome?.controls||toolbar?.querySelector('.nl-screen-ctrl');
@@ -76,6 +77,7 @@
  }
  function parse(html){const t=document.createElement('template');t.innerHTML=String(html||'');return t;}
  function cityLayout(html){
+  if(innerWidth<=650)return html;
   const t=parse(html),content=t.content,scene=content.querySelector('.city-visual'),grid=scene?.closest('.grid-2');
   if(!scene||!grid||content.querySelector('.rc-v3-city'))return html;
   const head=content.querySelector(':scope > .head');
@@ -116,6 +118,7 @@
   }
  }
  function composeMountedCity(){
+  if(innerWidth<=650)return;
   const view=document.getElementById('view');
   if(!view||view.querySelector('.rc-v3-city'))return;
   const grid=view.querySelector('.nl-city-map-root.grid-2,.grid-2:has(.city-visual)');
