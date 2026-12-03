@@ -1573,6 +1573,37 @@ body:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle .battle-footer{inset:aut
 #app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-tab-body[data-elite-tab="materials"] .elite-material-list>.nlc-row small{display:-webkit-box!important;overflow:hidden!important;color:#dfc8aa!important;font:8px/1.15 "Be Vietnam Pro",sans-serif!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important}
 #app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-tab-body[data-elite-tab="materials"] .elite-material-list>.nlc-row .nlc-actions{margin:0!important}
 #app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-tab-body[data-elite-tab="materials"] .elite-material-list>.nlc-row button{min-height:23px!important;padding:3px 6px!important;font:600 9px/1.1 "Be Vietnam Pro",sans-serif!important;white-space:nowrap!important}
+
+/* G03 — three illustrated mission halls retain the six native task cards and claim actions. */
+#app.nl-rc-v3[data-nl-screen="quests"] #view>.rc-v3-quest-board{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;gap:12px!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important;padding:0 0 2px!important;box-sizing:border-box!important;background:radial-gradient(ellipse at 50% 50%,#c9984922,transparent 69%)!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane{position:relative!important;isolation:isolate!important;display:grid!important;grid-template-rows:70px minmax(0,1fr)!important;gap:0!important;min-width:0!important;min-height:0!important;overflow:hidden!important;padding:0!important;border:1px solid #c3985b!important;border-radius:7px!important;background:linear-gradient(150deg,#4a2436ef,#21131ff6 60%,#2e1925ef)!important;box-shadow:inset 0 1px #fff0c533,0 8px 20px #090608aa!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane:before{content:"";position:absolute;z-index:-1;inset:7px;border:1px solid #d9aa9e27;border-radius:4px;background:radial-gradient(ellipse at 50% 0%,#d6ad6024,transparent 60%);pointer-events:none}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane-head{position:relative!important;display:grid!important;grid-template-columns:48px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;min-width:0!important;padding:9px 14px!important;border-bottom:1px solid #d9aa9e66!important;background:linear-gradient(100deg,#84334f99,#46263d88 65%,transparent)!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane-seal{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;border:1px solid #e5c077!important;border-radius:50%!important;background:radial-gradient(circle,#f0cd7b22,#21131fbb 72%)!important;box-shadow:0 0 0 4px #e4bf6b17,0 0 16px #d9aa9e33!important;color:#f0cf80!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane-seal .rc-v3-icon{width:26px!important;height:26px!important;color:#f0cf80!important;filter:drop-shadow(0 2px 3px #090608)!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane-identity{display:grid!important;gap:4px!important;min-width:0!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane-identity small{color:#e5c17c!important;font:600 9px/1.15 "Be Vietnam Pro",sans-serif!important;letter-spacing:.11em!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane-identity b{color:#fff0d0!important;font:600 20px/1.05 "Viaoda Libre",serif!important;text-shadow:0 2px 5px #16090c!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane-ready{display:grid!important;justify-items:center!important;gap:1px!important;min-width:45px!important;padding:5px 8px!important;border:1px solid #d9aa9e77!important;border-radius:4px!important;background:#21131fbb!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane-ready small{color:#d9aa9e!important;font:600 8px/1 "Be Vietnam Pro",sans-serif!important;letter-spacing:.1em!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane-ready b{color:#ffe4a4!important;font:600 15px/1.1 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-lane-tasks{display:grid!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:8px!important;min-width:0!important;min-height:0!important;overflow:hidden!important;padding:10px!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto 6px auto!important;align-content:stretch!important;gap:7px!important;min-width:0!important;min-height:0!important;overflow:hidden!important;margin:0!important;padding:13px 14px!important;border:1px solid #ba8956!important;border-radius:5px!important;background:linear-gradient(145deg,#542a3be8,#2a1724f5 68%,#21131fee)!important;box-shadow:inset 0 1px #fff0c52a,0 5px 12px #09060866!important;color:#f7e5df!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task:after{content:"";position:absolute;inset:5px;border:1px solid #e8cc862b;border-radius:2px;pointer-events:none}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task h3{grid-area:1/1!important;display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;margin:0!important;padding-bottom:5px!important;border-bottom:1px solid #d9aa9e44!important;color:#fff0d0!important;font:600 16px/1.15 "Playfair Display",serif!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task .rc-v3-panel-mark{display:grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;height:30px!important;border:1px solid #d6b169!important;border-radius:50%!important;background:#21131f!important;color:#f0cf80!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task .rc-v3-panel-mark .rc-v3-icon{width:18px!important;height:18px!important;color:#f0cf80!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task>p{grid-area:2/1!important;align-self:center!important;min-width:0!important;margin:0!important;color:#ead8c6!important;font:12px/1.4 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task>.progress{grid-area:3/1!important;align-self:center!important;height:6px!important;overflow:hidden!important;border:1px solid #9e7b4e!important;border-radius:5px!important;background:#160f16!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task>.progress>div{height:100%!important;border-radius:4px!important;background:linear-gradient(90deg,#9f563d,#edc875)!important;box-shadow:0 0 8px #efc77855!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task>.feature-footer{grid-area:4/1!important;display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:9px!important;min-width:0!important;padding-top:6px!important;border-top:1px solid #d9aa9e38!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task .tiny{color:#d7bd9f!important;font:10px/1.2 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task .cost{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:7px!important;margin-top:4px!important;color:#f2d69e!important;font:10px/1.2 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-cost-item{display:inline-flex!important;align-items:center!important;gap:3px!important;white-space:nowrap!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-cost-icon{display:inline-grid!important;place-items:center!important;width:15px!important;height:15px!important;color:#e7c77e!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-cost-icon .rc-v3-icon{width:13px!important;height:13px!important;color:inherit!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task .feature-footer button{position:relative!important;z-index:1!important;flex:0 0 auto!important;min-width:116px!important;min-height:35px!important;padding:7px 12px!important;border:1px solid #f0ce7e!important;border-radius:4px!important;background:linear-gradient(180deg,#f5e2b3,#d5a85d)!important;color:#2b1720!important;font:600 11px/1.1 "Be Vietnam Pro",sans-serif!important;box-shadow:inset 0 1px #fff8e7,0 3px 8px #12090a77!important}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task .feature-footer button:disabled{border-color:#b99570!important;background:linear-gradient(#655744,#41342e)!important;color:#ddc9ad!important;opacity:.72!important}
 </style>
 </head>
 <body>
@@ -54714,6 +54745,55 @@ window.__NL_RC_UI_KIT__={"spriteMarkup":"<svg xmlns=\"http://www.w3.org/2000/svg
   const open=button.dataset.rcCampaignWeekly==='open'&&panel.dataset.rcWeeklyOpen!=='yes';panel.dataset.rcWeeklyOpen=open?'yes':'no';
   panel.querySelector('[data-rc-campaign-weekly-panel]')?.setAttribute('aria-hidden',open?'false':'true');
  }
+ function composeQuestBoard(){
+  const board=document.querySelector('#view>.feature-grid');
+  if(!board||board.dataset.rcQuestBoard==='1')return;
+  const cards=[...board.querySelectorAll(':scope>.feature-card')];
+  const groups=[
+   {id:'inner',title:'Nội Chính',eyebrow:'THÀNH TRÌ · KHOA KỸ',mark:'palace',claims:['upgrade','research']},
+   {id:'army',title:'Quân Vụ',eyebrow:'HUẤN LUYỆN · CHIÊU BINH',mark:'barracks',claims:['train','enlist']},
+   {id:'campaign',title:'Chinh Phạt',eyebrow:'CHIẾN TRƯỜNG · TUẦN TRA',mark:'campaign',claims:['battle','patrol']}
+  ];
+  const byClaim=new Map(cards.map(card=>[card.querySelector('[data-claim]')?.dataset.claim,card]));
+  if(cards.length!==6||groups.some(group=>group.claims.some(claim=>!byClaim.has(claim))))return;
+  board.classList.remove('feature-grid');board.classList.add('rc-v3-quest-board');board.dataset.rcQuestBoard='1';board.dataset.rcComponent='quest-board';
+  const lanes=groups.map(group=>{
+   const lane=document.createElement('section');lane.className='rc-v3-quest-lane';lane.dataset.rcComponent='quest-lane';lane.dataset.rcQuestGroup=group.id;
+   const header=document.createElement('header');header.className='rc-v3-quest-lane-head';
+   const seal=document.createElement('span');seal.className='rc-v3-quest-lane-seal';seal.innerHTML=icon(group.mark);seal.setAttribute('aria-hidden','true');
+   const identity=document.createElement('span');identity.className='rc-v3-quest-lane-identity';
+   const eyebrow=document.createElement('small');eyebrow.textContent=group.eyebrow;
+   const title=document.createElement('b');title.textContent=group.title;identity.append(eyebrow,title);
+   const ready=document.createElement('span');ready.className='rc-v3-quest-lane-ready';
+   const readyCount=group.claims.reduce((count,claim)=>{
+    const card=byClaim.get(claim),progress=card?.querySelector('.tiny')?.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+    return count+(progress&&Number(progress[1])>=Number(progress[2])?1:0);
+   },0);
+   ready.setAttribute('aria-label',readyCount+' trong '+group.claims.length+' mục tiêu đã hoàn tất');
+   const readyLabel=document.createElement('small');readyLabel.textContent='ĐẠT';
+   const readyValue=document.createElement('b');readyValue.textContent=readyCount+' / '+group.claims.length;
+   ready.append(readyLabel,readyValue);
+   header.append(seal,identity,ready);
+   const taskList=document.createElement('div');taskList.className='rc-v3-quest-lane-tasks';
+   for(const claim of group.claims){
+    const card=byClaim.get(claim);card.classList.add('rc-v3-quest-task');card.dataset.rcQuestTask=claim;
+    const cost=card.querySelector('.cost');
+    if(cost&&!cost.dataset.rcIcons){
+     const symbols={'🪙':'silver','🌾':'grain','🏅':'merit','⛓':'mine'},segments=(cost.textContent||'').split(' · '),nodes=[];
+     for(const segment of segments){
+      const match=segment.match(/^(🪙|🌾|🏅|⛓)\s*(.*)$/u),item=document.createElement('span');item.className='rc-v3-quest-cost-item';
+      if(match){const mark=document.createElement('span');mark.className='rc-v3-quest-cost-icon';mark.innerHTML=icon(symbols[match[1]]);mark.setAttribute('aria-hidden','true');item.append(mark,document.createTextNode(match[2]));}
+      else item.textContent=segment;
+      nodes.push(item);
+     }
+     cost.replaceChildren(...nodes);cost.dataset.rcIcons='1';
+    }
+    taskList.append(card);
+   }
+   lane.append(header,taskList);return lane;
+  });
+  board.replaceChildren(...lanes);
+ }
  function decorateFeatureCards(){
   const screen=app.dataset.nlScreen;
   if(screen==='campaign')for(const panel of document.querySelectorAll('#view .nl-imperial-campaign')){
@@ -54729,6 +54809,7 @@ window.__NL_RC_UI_KIT__={"spriteMarkup":"<svg xmlns=\"http://www.w3.org/2000/svg
    const mark=document.createElement('span');mark.className='rc-v3-panel-mark';mark.innerHTML=icon(id);mark.setAttribute('aria-hidden','true');
    const text=document.createElement('span');text.textContent=label;head.replaceChildren(mark,text);head.dataset.rcIconBound='1';
   }
+  if(screen==='quests')composeQuestBoard();
   if(screen==='nation')for(const card of document.querySelectorAll('#view .faction-card')){
    card.dataset.rcComponent='faction-card';card.classList.add('rc-v3-faction-card');
    const label=card.querySelector('h2,h3')?.textContent||card.innerText||'';

@@ -247,6 +247,55 @@
   const open=button.dataset.rcCampaignWeekly==='open'&&panel.dataset.rcWeeklyOpen!=='yes';panel.dataset.rcWeeklyOpen=open?'yes':'no';
   panel.querySelector('[data-rc-campaign-weekly-panel]')?.setAttribute('aria-hidden',open?'false':'true');
  }
+ function composeQuestBoard(){
+  const board=document.querySelector('#view>.feature-grid');
+  if(!board||board.dataset.rcQuestBoard==='1')return;
+  const cards=[...board.querySelectorAll(':scope>.feature-card')];
+  const groups=[
+   {id:'inner',title:'Nội Chính',eyebrow:'THÀNH TRÌ · KHOA KỸ',mark:'palace',claims:['upgrade','research']},
+   {id:'army',title:'Quân Vụ',eyebrow:'HUẤN LUYỆN · CHIÊU BINH',mark:'barracks',claims:['train','enlist']},
+   {id:'campaign',title:'Chinh Phạt',eyebrow:'CHIẾN TRƯỜNG · TUẦN TRA',mark:'campaign',claims:['battle','patrol']}
+  ];
+  const byClaim=new Map(cards.map(card=>[card.querySelector('[data-claim]')?.dataset.claim,card]));
+  if(cards.length!==6||groups.some(group=>group.claims.some(claim=>!byClaim.has(claim))))return;
+  board.classList.remove('feature-grid');board.classList.add('rc-v3-quest-board');board.dataset.rcQuestBoard='1';board.dataset.rcComponent='quest-board';
+  const lanes=groups.map(group=>{
+   const lane=document.createElement('section');lane.className='rc-v3-quest-lane';lane.dataset.rcComponent='quest-lane';lane.dataset.rcQuestGroup=group.id;
+   const header=document.createElement('header');header.className='rc-v3-quest-lane-head';
+   const seal=document.createElement('span');seal.className='rc-v3-quest-lane-seal';seal.innerHTML=icon(group.mark);seal.setAttribute('aria-hidden','true');
+   const identity=document.createElement('span');identity.className='rc-v3-quest-lane-identity';
+   const eyebrow=document.createElement('small');eyebrow.textContent=group.eyebrow;
+   const title=document.createElement('b');title.textContent=group.title;identity.append(eyebrow,title);
+   const ready=document.createElement('span');ready.className='rc-v3-quest-lane-ready';
+   const readyCount=group.claims.reduce((count,claim)=>{
+    const card=byClaim.get(claim),progress=card?.querySelector('.tiny')?.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+    return count+(progress&&Number(progress[1])>=Number(progress[2])?1:0);
+   },0);
+   ready.setAttribute('aria-label',readyCount+' trong '+group.claims.length+' mục tiêu đã hoàn tất');
+   const readyLabel=document.createElement('small');readyLabel.textContent='ĐẠT';
+   const readyValue=document.createElement('b');readyValue.textContent=readyCount+' / '+group.claims.length;
+   ready.append(readyLabel,readyValue);
+   header.append(seal,identity,ready);
+   const taskList=document.createElement('div');taskList.className='rc-v3-quest-lane-tasks';
+   for(const claim of group.claims){
+    const card=byClaim.get(claim);card.classList.add('rc-v3-quest-task');card.dataset.rcQuestTask=claim;
+    const cost=card.querySelector('.cost');
+    if(cost&&!cost.dataset.rcIcons){
+     const symbols={'🪙':'silver','🌾':'grain','🏅':'merit','⛓':'mine'},segments=(cost.textContent||'').split(' · '),nodes=[];
+     for(const segment of segments){
+      const match=segment.match(/^(🪙|🌾|🏅|⛓)\s*(.*)$/u),item=document.createElement('span');item.className='rc-v3-quest-cost-item';
+      if(match){const mark=document.createElement('span');mark.className='rc-v3-quest-cost-icon';mark.innerHTML=icon(symbols[match[1]]);mark.setAttribute('aria-hidden','true');item.append(mark,document.createTextNode(match[2]));}
+      else item.textContent=segment;
+      nodes.push(item);
+     }
+     cost.replaceChildren(...nodes);cost.dataset.rcIcons='1';
+    }
+    taskList.append(card);
+   }
+   lane.append(header,taskList);return lane;
+  });
+  board.replaceChildren(...lanes);
+ }
  function decorateFeatureCards(){
   const screen=app.dataset.nlScreen;
   if(screen==='campaign')for(const panel of document.querySelectorAll('#view .nl-imperial-campaign')){
@@ -262,6 +311,7 @@
    const mark=document.createElement('span');mark.className='rc-v3-panel-mark';mark.innerHTML=icon(id);mark.setAttribute('aria-hidden','true');
    const text=document.createElement('span');text.textContent=label;head.replaceChildren(mark,text);head.dataset.rcIconBound='1';
   }
+  if(screen==='quests')composeQuestBoard();
   if(screen==='nation')for(const card of document.querySelectorAll('#view .faction-card')){
    card.dataset.rcComponent='faction-card';card.classList.add('rc-v3-faction-card');
    const label=card.querySelector('h2,h3')?.textContent||card.innerText||'';
