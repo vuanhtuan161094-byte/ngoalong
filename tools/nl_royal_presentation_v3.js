@@ -264,6 +264,10 @@
   }
   if(screen==='nation')for(const card of document.querySelectorAll('#view .faction-card')){
    card.dataset.rcComponent='faction-card';card.classList.add('rc-v3-faction-card');
+   const label=card.querySelector('h2,h3')?.textContent||card.innerText||'';
+   const faction=/thục|shu/i.test(label)?'shu':/ngụy|wei/i.test(label)?'wei':/ngô|wu/i.test(label)?'wu':'';
+   const scene=faction&&window.__RC_UI_ASSETS__?.['nation_'+faction];
+   if(scene){card.dataset.rcFaction=faction;card.style.setProperty('--rc-faction-scene','url("'+scene+'")');}
   }
  }
  function decorateReplayArchive(){

@@ -65,5 +65,66 @@
       "reviewStatus": "INTEGRATED_OFFLINE; rendered in the 1280x720 Chromium screen review",
       "promptSummary": "Premium 16:9 ancient Chinese imperial military training ground and barracks at dusk, Han-era timber halls, weapon racks, red lacquer banners, fortified walls and distant mountains; semi-realistic painterly Royal Crimson game art; no text or UI; open courtyard and clear overlay region."
     }
+  },
+  "generatedRuntimeAssets": {
+    "nationFactionScenes": {
+      "status": "IMAGE_CREATED_AND_EXPORTED; asset QC pending runtime integration review",
+      "provider": "OpenAI image_gen.imagegen",
+      "promptVersion": "e04-nation-triptych-v1",
+      "creationTimeUtc": "2026-12-03T13:04:11+00:00",
+      "prompt": "Premium Three Kingdoms Royal Crimson environment art triptych. Left: Shu Chengdu basin, jade mountains and palace; center: Wei Xuchang imperial fortress and northern mountains; right: Wu Jianye river palace on the Yangtze. Three equal vertical scenery panels with subtle gutters. Painterly semi-realistic game art. No UI, card frames, icons, people, text, logo or watermark.",
+      "original": {
+        "file": "assets/ngoalong/ui/royal-crimson/nation-scenes/factions-triptych.png",
+        "dimensions": [
+          1881,
+          836
+        ],
+        "sha256": "4a7b8dc2ffb6accdf41adb43b05d081e7f5ec1da47bbdffe38a3a7e6b41d57e7",
+        "bytes": 3281858,
+        "toolOutputId": "exec-82da6be9-bafe-409d-95ae-2ada38e53441"
+      },
+      "target": "Standalone offline faction-card background scenery; source panels cropped from original triptych; CSS cover crop at runtime.",
+      "costEstimate": "Unknown; provider returned no spend estimate.",
+      "derivatives": {
+        "shu": {
+          "file": "assets/ngoalong/ui/royal-crimson/nation-scenes/nation-shu-chengdu.webp",
+          "size": [
+            622,
+            836
+          ],
+          "sha256": "0bfa2c8070164b0e55919be9b1072991ce6b32f72b94d7fa2dcbf29abaf83b3e",
+          "bytes": 187122,
+          "mime": "image/webp"
+        },
+        "wei": {
+          "file": "assets/ngoalong/ui/royal-crimson/nation-scenes/nation-wei-xuchang.webp",
+          "size": [
+            623,
+            836
+          ],
+          "sha256": "af02a1da9cdb99a72d1d8b78e0aaa6acd62052e9950b570a5e0f1841e49fd6b5",
+          "bytes": 168504,
+          "mime": "image/webp"
+        },
+        "wu": {
+          "file": "assets/ngoalong/ui/royal-crimson/nation-scenes/nation-wu-jianye.webp",
+          "size": [
+            622,
+            836
+          ],
+          "sha256": "7298dfaca1cce7d183a1350e54f4668f8b1a3ffc1dcffe73906a04c9ac6b2978",
+          "bytes": 155186,
+          "mime": "image/webp"
+        }
+      },
+      "reviewStatus": "Runtime review passed in Chromium at 1280x720; three source-matched faction cards rendered with distinct WebP art; no scrolling or JS errors.",
+      "states": {
+        "image_created": true,
+        "file_exported": true,
+        "asset_qc_pass": true,
+        "integrated_in_game": true
+      },
+      "runtimeScreenshot": "/workspace/shared/e04r2-v3/local-review/G02-quoc-gia-art.jpg"
+    }
   }
 }
