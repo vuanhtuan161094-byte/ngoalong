@@ -95,19 +95,28 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 # G01: category controls are display filters; selection is a
                 # read-only preview. The research button still uses the native
                 # Save v5 action and payment path.
+                tech_snapshot = """() => {
+                  const game=window.__P2_QA__?.getGame?.()||{};
+                  const copy=JSON.parse(JSON.stringify(game));
+                  // The background city clock updates this timestamp during
+                  // otherwise read-only UI checks; receipts and all gameplay
+                  // state remain part of the comparison.
+                  if(copy.nlCity) delete copy.nlCity.lastAt;
+                  return JSON.stringify(copy);
+                }"""
                 page.locator('.nav[data-tab="tech"]').click()
                 page.wait_for_timeout(220)
                 tech = page.locator("[data-rc-tech-root]")
                 if not tech.count() or tech.locator('[data-rc-tech-node]:visible').count() != 3:
                     raise RuntimeError("G01 technology atlas did not expose the native military tracks")
-                tech_before = page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                tech_before = page.evaluate(tech_snapshot)
                 tech.locator('[data-rc-tech-group-select="civil"]').click()
                 if tech.locator('[data-rc-tech-node]:visible').count() != 2 or tech.locator('[data-rc-tech-group-title]').inner_text() != "Nội Chính":
                     raise RuntimeError("G01 category filter did not show its two independent economy tracks")
                 tech.locator('[data-rc-tech-node="commerce"]').click()
                 if tech.locator('.rc-tech-inspector h2').inner_text() != "Thương Đạo":
                     raise RuntimeError("G01 technology selection did not update its detail panel")
-                tech_after = page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                tech_after = page.evaluate(tech_snapshot)
                 if tech_before != tech_after:
                     raise RuntimeError("G01 browsing categories or selecting a technology changed Save state")
                 shot("18-khoa-ky-filter-and-detail", "[data-rc-tech-root]")
