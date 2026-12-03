@@ -1669,7 +1669,10 @@ function mobileSourceMoraleEffects(description){
   if(/(?:phe ta|phe dich|tuong|dong doi|doi phe|muc tieu)/.test(prefix))continue;
   const amount=Number(m[1]);if(!Number.isSafeInteger(amount)||amount<0||amount>10000)continue;
   const simulatedVariableAmount=m[2]?mobileSourceMoraleVariableAmount(amount):0;
-  rows.push({scope:'self',delta:amount+simulatedVariableAmount,amount,condition:'ACTION',variable:m[2]||null,
+  // A subjectless kill reward still belongs to its explicit conditional branch.
+  const context=text.slice(Math.max(text.lastIndexOf('.',at-1),text.lastIndexOf(';',at-1))+1,at);
+  const condition=/neu khong(?:\s|,)/.test(context)?'TARGET_SURVIVES':/neu (?:diet|ha) duoc muc tieu/.test(context)?'TARGET_KILLED':'ACTION';
+  rows.push({scope:'self',delta:amount+simulatedVariableAmount,amount,condition,variable:m[2]||null,
    simulatedVariableAmount,variableClassification:m[2]?MOBILE_SOURCE_MORALE_VARIABLE_RULE.classification:null,
    classification:'DERIVED_SOURCE_IMPLICIT_SKILL_CASTER',sourceText:m[0]});
   explicitRanges.push([at,at+m[0].length]);
@@ -4383,11 +4386,17 @@ function applyMobileSourceApplications(actor,event,descriptor){
  event.state=p2Snapshot();battle.log=event.description;
  const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
 }
+// Native action ownership: reaction, periodic and elite pre/follow-up damage
+// cannot satisfy a source skill's on-kill / on-survival condition.
+function mobileSourcePrimaryHitUnits(actor,event){
+ const opposing=actor.team==='p'?'e':'p';
+ return [...new Set((event?.hits||[]).filter(hit=>hit.team===opposing&&!hit.heal&&!hit.mobileSourceReflected&&!hit.mobileSourceRedirect&&!hit.mobileSourceElitePreAction&&!hit.mobileSourceEliteFollowup&&!hit.mobilePeriodic&&!hit.mobileSourceHeroPassive&&Number(hit.amount)>0)
+  .map(hit=>battle[opposing].find(unit=>unit.slot===hit.slot)).filter(Boolean))];
+}
 function applyMobileSourceConditionalMorale(actor,event,descriptor){
  const branch=descriptor?.sourceConditionalMorale;
  if(!battle||(!battle.nlContentC&&!descriptor?.nlMobileHeroSkill)||event?.actor!==actor?.name||event.mode==='stunned'||!branch)return;
- const opposing=actor.team==='p'?'e':'p';
- const hitUnits=(event.hits||[]).filter(hit=>hit.team===opposing&&!hit.heal&&!hit.mobileSourceReflected&&!hit.mobileSourceRedirect&&Number(hit.amount)>0).map(hit=>battle[opposing].find(unit=>unit.slot===hit.slot)).filter(Boolean);
+ const hitUnits=mobileSourcePrimaryHitUnits(actor,event);
  if(!hitUnits.length)return;
  const killed=hitUnits.some(unit=>unit.hp<=0),moraleBefore=actor.morale,requested=killed?branch.onKill:branch.onSurvival;
  if(!killed&&branch.onSurvivalStatus){
@@ -4404,7 +4413,7 @@ function applyMobileSourceConditionalMorale(actor,event,descriptor){
 function applyMobileSourceMoraleEffects(actor,event,descriptor,applyMorale=p2Morale){
  if(!battle||(!battle.nlContentC&&!descriptor?.nlMobileHeroSkill)||battle.replay||event?.actor!==actor?.name||event.mode==='stunned'||!descriptor?.sourceMoraleEffects?.length)return;
  const same=actor.team==='e'?battle.e:battle.p,opposite=actor.team==='e'?battle.p:battle.e;
- const hitUnits=(event.hits||[]).filter(hit=>hit.team!==actor.team&&!hit.heal&&!hit.mobileSourceReflected&&!hit.mobileSourceRedirect&&Number(hit.amount)>0).map(hit=>opposite.find(unit=>unit.slot===hit.slot)).filter(Boolean);
+ const hitUnits=mobileSourcePrimaryHitUnits(actor,event);
  const killed=hitUnits.some(unit=>unit.hp<=0),rows=[];
  for(const effect of descriptor.sourceMoraleEffects){
   if(effect.condition==='TARGET_KILLED'&&!killed)continue;
@@ -4433,7 +4442,7 @@ function applyMobileSourceMoraleEffects(actor,event,descriptor,applyMorale=p2Mor
  const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
 }
 function applyMobileSourceCrossTeamDamage(actor,event,descriptor,applyHit=p2Hit){
- if(!battle||battle.replay||!battle.nlContentC||event?.actor!==actor?.name||event.mode==='stunned'||descriptor?.sourceTargetMode!=='ALL_UNITS_EXCEPT_SELF'||!descriptor?.sourceSkillClassification?.startsWith('SOURCE_DAMAGE_'))return 0;
+ if(!battle||battle.replay||(!battle.nlContentC&&!descriptor?.nlMobileHeroSkill)||event?.actor!==actor?.name||event.mode==='stunned'||descriptor?.sourceTargetMode!=='ALL_UNITS_EXCEPT_SELF'||!descriptor?.sourceSkillClassification?.startsWith('SOURCE_DAMAGE_'))return 0;
  const same=actor.team==='e'?battle.e:battle.p,alreadyHit=new Set((event.hits||[]).filter(hit=>hit.team===actor.team).map(hit=>hit.slot));
  const targets=same.filter(unit=>unit!==actor&&unit.hp>0&&!alreadyHit.has(unit.slot));if(!targets.length)return 0;
  const hadSkill=Object.hasOwn(actor,'nlMobileSourceSkillAction'),priorSkill=actor.nlMobileSourceSkillAction,
