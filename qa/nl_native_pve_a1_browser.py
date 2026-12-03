@@ -92,6 +92,47 @@ def main():
               not one["errors"])
         check("troop identity fields are staged inside real battle units",
               all(r["sourceTroops"]>=1 for r in one["rows"]))
+        morale=page.evaluate("""()=>{
+          const q=window.__P2_QA__,initial=q.getGame(),rows=[];
+          for(const value of [99,100,110,130]){
+            q.closeBattle('city');
+            const g=structuredClone(initial);
+            g.grain=1000000;g.silver=1000000;g.cleared=[];
+            g.slots=['guan','zhang','liu','zhuge','huang',null,null,null,null];
+            for(const id of g.slots.filter(Boolean))if(g.hero[id]){
+              g.hero[id].troops=3000;g.hero[id].level=85;
+            }
+            q.setGame(g);q.beginBattle(1,'campaign');
+            const b=q.debugBattle();if(!b){rows.push({value,error:'battle'});continue;}
+            b.next=Date.now()+999999;b.seed=246813579;
+            const actor=b.e.find(u=>u.hp>0&&u.troop!=='drum'&&u.troop!=='dancer'&&u.type!=='strategist'&&u.type!=='support');
+            if(!actor){rows.push({value,error:'actor'});continue;}
+            for(const unit of [...b.p,...b.e]){unit.effects=[];unit.crit=0;}
+            actor.morale=value;
+            const targets=Object.fromEntries(b.p.map(u=>[u.slot,u.hp]));
+            q.perform(actor);
+            const event=b.events.at(-1);
+            const direct=(event?.hits||[]).filter(h=>h.team==='p'&&!h.heal&&!h.mobileCounter&&!h.mobilePeriodic&&!h.mobileSourceReflected);
+            rows.push({value,actor:actor.id,mode:event?.mode,direct,targets,
+              snapshot:event?.state?.p?.map(u=>({slot:u.slot,hp:u.hp})),version:q.getGame().version});
+          }
+          q.closeBattle('city');q.setGame(initial);return rows;
+        }""")
+        by_morale={row["value"]:row for row in morale}
+        def first_hit(value):
+            row=by_morale.get(value,{})
+            hits=row.get("direct",[])
+            return hits[0] if hits else {}
+        normal,base,plus10,plus30=(first_hit(value) for value in (99,100,110,130))
+        check("native morale action snapshots 100, 110 and 130 before paying the cost",
+              all(by_morale.get(value,{}).get("mode")=="skill" and first_hit(value).get("nlProjectMoraleDamage",{}).get("moraleAtCast")==value
+                  for value in (100,110,130)) and
+              by_morale.get(99,{}).get("mode")=="normal" and "nlProjectMoraleDamage" not in normal)
+        check("same seeded native direct hit gains 10% and 30% excess morale damage",
+              base.get("amount",0)>0 and
+              base.get("slot")==plus10.get("slot")==plus30.get("slot") and
+              abs(plus10.get("amount",0)-base.get("amount",0)*1.1)<=1 and
+              abs(plus30.get("amount",0)-base.get("amount",0)*1.3)<=1)
         test=page.evaluate("""()=>{
           const q=window.__P2_QA__,g=q.getGame();
           g.grain=1000000;g.silver=1000000;
