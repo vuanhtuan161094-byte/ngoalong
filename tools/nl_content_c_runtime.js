@@ -414,12 +414,26 @@ function mobileHeroReset(id,kind){
  const nonce=nlItemHydrate().actionNonce+1;
  return nlItemApply(nlItemConsumableApi.resetMobileQuality(game,q.itemId,'nli:ui:'+nonce,id,q.sourceId,q.from,q.to),{actionNonce:nonce});
 }
-function mobileHeroAllowedTypes(id){
- const units=mobileHeroRecord(id)?.units||[],mapping={'步兵':1,'枪兵':2,'槍兵':2,'骑兵':3,'騎兵':3,'弓兵':4,'文官':5,'官文':5};
- const mapped=units.map(x=>mapping[x]).filter(Boolean);
- return mapped.length&&mapped.length===units.length?new Set(mapped):null;
+// B10/C02: source exact restrictions take precedence; missing/partial source
+// uses a bounded role adapter, never universal access. Retain the current
+// legacy-owned troop line when source eligibility is incomplete.
+function mobileHeroTypePolicy(units,baseRole,assignedType){
+ const mapping={'步兵':1,'枪兵':2,'槍兵':2,'骑兵':3,'騎兵':3,'弓兵':4,'文官':5,'官文':5};
+ const roleTypes={infantry:1,spear:2,cavalry:3,archer:4,strategist:5,support:5,drum:5,dancer:5};
+ const rows=Array.isArray(units)?units:[],mapped=rows.map(x=>mapping[x]).filter(Boolean);
+ if(mapped.length&&mapped.length===rows.length)return {types:new Set(mapped),classification:'SOURCE_EXACT'};
+ const types=new Set(mapped);
+ if(Object.hasOwn(roleTypes,baseRole))types.add(roleTypes[baseRole]);
+ if(Number.isInteger(assignedType)&&assignedType>=1&&assignedType<=5)types.add(assignedType);
+ return {types,classification:'PROJECT_SIMULATED_ROLE_FALLBACK'};
 }
-function mobileHeroTroopAllowed(id,type){const allowed=mobileHeroAllowedTypes(id);return !allowed||allowed.has(type);}
+function mobileHeroAllowedTypes(id){
+ const profile=HEROES[id],record=mobileHeroRecord(id);
+ const assigned=game.nlContentC?.mobileTroopAssigned?.[id];
+ const current=assigned?MOBILE_TROOP_SELECTABLE.get(assigned):null;
+ return mobileHeroTypePolicy(record?.units,profile?.type,current?.type).types;
+}
+function mobileHeroTroopAllowed(id,type){return mobileHeroAllowedTypes(id).has(type);}
 
 const MOBILE_BUFFS=NL_CONTENT_C.mobileBuffCatalog;
 const MOBILE_ITEM_SOURCE=NL_ITEM_CATALOGUE.mobileSource;
