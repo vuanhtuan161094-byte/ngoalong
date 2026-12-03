@@ -353,11 +353,24 @@ def main():
             procActor.nlMobileHeroBuild={passives:[{name:'QA stacked magic',desc:'Khi bắt đầu lượt, Mưu Công của bản thân tăng 10%, có thể cộng dồn.'}]};
             c.mobileHeroPhasePassives(procActor,'before');c.mobileHeroPhasePassives(procActor,'before');
             r7PassiveStack=procActor.effects.some(e=>e.mobileSourceValues?.heroPassiveLayers===2&&Math.abs(e.mobileSourceValues?.['wiki-matk']-.2)<1e-9);
-            const ally=procBattle.p.find(u=>u!==procActor&&u.hp>0);
-            if(ally){procActor.nlMobileElite={plans:[{perAllyAttack:.12,perAllyDefense:.06}]};const full=c.mobileEliteConditionalBonuses(procActor),hp=ally.hp;ally.hp=0;const reduced=c.mobileEliteConditionalBonuses(procActor);ally.hp=hp;
-              r7FormationDynamic=Math.abs(full.attack-reduced.attack-.12)<1e-9&&Math.abs(full.defense-reduced.defense-.06)<1e-9;}
+
+          }
+          // Use a fresh native battle: preceding reactive fixtures can kill
+          // every other friendly unit or leave a duplicate deployment slot.
+          q.closeBattle('city');const formationFixture=structuredClone(eliteBefore);
+          formationFixture.slots=[...new Set(formationFixture.roster)].slice(0,5).concat(Array(9).fill(null)).slice(0,9);
+          q.setGame(formationFixture);q.beginBattle(1,'campaign');
+          const formationBattle=q.debugBattle(),formationActor=formationBattle?.p[0],formationAlly=formationBattle?.p.find(u=>u!==formationActor&&u.hp>0);
+          let r8FormationEvidence=null;
+          if(formationActor&&formationAlly){
+            formationActor.nlMobileElite={plans:[{perAllyAttack:.12,perAllyDefense:.06}]};
+            const full=c.mobileEliteConditionalBonuses(formationActor),hp=formationAlly.hp;
+            formationAlly.hp=0;const reduced=c.mobileEliteConditionalBonuses(formationActor);formationAlly.hp=hp;
+            r8FormationEvidence={full,reduced,units:formationBattle.p.length};
+            r7FormationDynamic=Math.abs(full.attack-reduced.attack-.12)<1e-9&&Math.abs(full.defense-reduced.defense-.06)<1e-9;
           }
           checks.r7PassiveWindow=r7PassiveWindow;checks.r7PassiveStack=r7PassiveStack;checks.r7FormationDynamic=r7FormationDynamic;
+          checks.r8FormationDiagnostics=r8FormationEvidence;
           checks.r7EliteTiming=c.mobileElitePlan('20',2,'Khi bắt đầu lượt, 25% tăng cho bản thân 1 tầng Hộ Thuẫn, duy trì 2 lượt.').ownerTurnStart&&c.mobileElitePlan('22',1,'Khi bản thân bị tấn công sẽ hồi 6 sĩ khí. Hiệu quả không thể giải trừ.').battleStart&&c.mobileElitePlan('26',2,'Khi bản thân bị tấn công, 40% khiến kẻ tấn công chịu 1 tầng Giẫm Đạp, cộng dồn 5 tầng sẽ khiến mục tiêu bị Hỗn Loạn 1 lượt. Hiệu quả không thể giải trừ.').battleStart;
           checks.d03HeroPassivePhases=d03HeroPassivePhases;
           checks.dHeroPhaseExtensions=c.mobileHeroPassivePhase({desc:'Khi bắt đầu lượt, nếu bản thân bị khống chế, hồi 10% binh lực.'})==='before'&&c.mobileHeroPassivePhase({desc:'Từ lượt 3 trở đi, mỗi lượt khiến toàn phe địch chịu 600% Pháp Công, bản thân hồi 100 sĩ khí.'})==='after';
@@ -1739,7 +1752,9 @@ def main():
           const fortuneBattle65=launchStatusProbe(fortune65,true),fortuneCaster65=fortuneBattle65?.e?.find(unit=>unit.slot===fortune65?.slot);
           if(fortuneBattle65&&fortuneCaster65){
             const application=fortuneCaster65.nlCDescriptor.sourceApplications.find(row=>row.sourceId==='65');if(application)application.chance=1;
-            fortuneCaster65.morale=100;q.perform(fortuneCaster65);
+            // Diêm La Thích explicitly costs 200 morale. Keep the source cost.
+            for(const unit of [...fortuneBattle65.p,...fortuneBattle65.e]){unit.hp=unit.maxHp=1000000000000;unit.alive=true;}
+            fortuneCaster65.morale=fortuneCaster65.nlCDescriptor?.sourceMoraleCost||100;q.perform(fortuneCaster65);
             const sourceEvent=fortuneBattle65.events.at(-1),fortuneStatus=fortuneCaster65.effects.find(effect=>effect.mobileSource?.sourceEffectId==='65');
             const maximum=fortuneStatus?.mobileSourceValues?.maxDamageMultiplier;
             fortuneCaster65.morale=40;q.perform(fortuneCaster65);const actionEvent=fortuneBattle65.events.at(-1),draw=actionEvent?.mobileSourceFateDamageMultiplier;
@@ -2441,6 +2456,9 @@ def main():
             "unresolvedSecondaryEffects","partialSecondaryEffects","retainedSecondaryText","postDamageHealUnits","orderedHitUnits","mixedAxisHitUnits","sourceMoraleVariablesSimulated","sourceMoraleVariablesUnresolved") if key in audit}
         summary["secondaryGroups"]=audit.get("secondaryGroups", [])
         summary["r7ChapterRoutesDiagnostics"]=out.get("r7ChapterRoutesDiagnostics")
+        summary["r8FormationDiagnostics"]=out.get("r8FormationDiagnostics")
+        if "mobileSourceFortuneInNativeCombat" in failed:
+            summary["mobileSourceFortuneDiagnostics"]=out.get("mobileSourceFortuneDiagnostics")
         summary["orderedSourcePhaseUnits"]=audit.get("orderedSourcePhaseUnits")
         summary["orderedSourcePhaseGroups"]=audit.get("orderedSourcePhaseGroups")
         summary["retainedTextReview"]=audit.get("retainedTextReview")
