@@ -225,6 +225,48 @@
    card.dataset.rcComponent='faction-card';card.classList.add('rc-v3-faction-card');
   }
  }
+ function decorateReplayArchive(){
+  if(app.dataset.nlScreen!=='replays')return;
+  const grid=document.querySelector('#view .feature-grid');
+  if(!grid||grid.dataset.rcArchiveComposed==='1')return;
+  grid.dataset.rcArchiveComposed='1';grid.dataset.rcComponent='combat-archive';
+  const cards=[...grid.children],archive=document.createElement('section');archive.className='rc-v3-replay-archive';archive.dataset.rcComponent='replay-archive';
+  const list=document.createElement('div');list.className='rc-v3-replay-list';list.dataset.rcComponent='saved-reports';
+  const listHead=document.createElement('header');listHead.className='rc-v3-replay-list-head';
+  const count=document.querySelector('#view .head .pill')?.textContent?.trim()||`${cards.filter(x=>x.matches('.feature-card')).length}/5 chiến báo`;
+  listHead.innerHTML=`<span class="rc-v3-replay-mark">${icon('battle')}</span><span><b>Quân sử</b><small>Chiến báo đã lưu</small></span><strong>${count}</strong>`;
+  const rows=document.createElement('div');rows.className='rc-v3-replay-rows';
+  const showcase=document.createElement('section');showcase.className='rc-v3-replay-showcase';showcase.dataset.rcComponent='replay-showcase';
+  const scene=window.__NL_PREMIUM_SCENES__?.battle;if(scene)showcase.style.setProperty('--rc-v3-battle-art',`url("${scene}")`);
+  const emblem=document.createElement('div');emblem.className='rc-v3-replay-emblem';emblem.innerHTML=icon('battle');emblem.setAttribute('aria-hidden','true');showcase.append(emblem);
+  const eyebrow=document.createElement('div');eyebrow.className='rc-v3-replay-eyebrow';eyebrow.textContent=cards.some(x=>x.matches('.feature-card'))?'BẢN GHI MỚI NHẤT':'LƯU TRỮ CHIẾN TRẬN';showcase.append(eyebrow);
+  if(cards.some(x=>x.matches('.feature-card'))){
+   const first=cards.find(x=>x.matches('.feature-card'));
+   const title=document.createElement('h2');title.className='rc-v3-replay-title';title.textContent=first.querySelector('h3')?.textContent?.trim()||'Giao tranh';showcase.append(title);
+   const sourceText=first.querySelector('p')?.textContent?.trim()||'';
+   const summary=document.createElement('p');summary.className='rc-v3-replay-summary';summary.textContent=sourceText;showcase.append(summary);
+   const eventCount=first.querySelector('.feature-footer .tiny')?.textContent?.trim()||'';
+   const metrics=document.createElement('div');metrics.className='rc-v3-replay-metrics';
+   const chunks=sourceText.split('·').map(x=>x.trim()).filter(Boolean);
+   const outcome=chunks.find(x=>/Chiến thắng|Thất bại/.test(x))||'Đã lưu';
+   const rounds=chunks.find(x=>/lượt/.test(x))||'— lượt';
+   const actions=chunks.find(x=>/hành động/.test(x))||'— hành động';
+   for(const [label,value] of [['Kết quả',outcome],['Vòng đấu',rounds],['Diễn biến',eventCount||actions]]){const cell=document.createElement('div');cell.className='rc-v3-replay-metric';const small=document.createElement('small');small.textContent=label;const strong=document.createElement('b');strong.textContent=value;cell.append(small,strong);metrics.append(cell);}
+   showcase.append(metrics);
+   const hint=document.createElement('div');hint.className='rc-v3-replay-hint';hint.textContent='Chọn “Xem trận” trên bản ghi để phát lại đúng từng khung đã lưu.';showcase.append(hint);
+  }else{
+   const title=document.createElement('h2');title.className='rc-v3-replay-title';title.textContent='Chưa có chiến báo';showcase.append(title);
+   const empty=cards.find(x=>x.querySelector('[data-tab="campaign"]'));
+   const message=document.createElement('p');message.className='rc-v3-replay-summary';message.textContent='Các trận đánh đã hoàn tất sẽ được lưu tại đây để xem lại diễn biến Native P2.';showcase.append(message);
+   const action=empty?.querySelector('[data-tab="campaign"]');if(action){action.classList.add('rc-v3-replay-empty-action');showcase.append(action);}
+  }
+  list.append(listHead,rows);
+  for(const card of cards){
+   if(card.matches('.feature-card')){card.dataset.rcComponent='saved-battle-report';card.classList.add('rc-v3-replay-row');rows.append(card);}
+  }
+  if(!rows.children.length){const emptyMark=document.createElement('div');emptyMark.className='rc-v3-replay-empty-mark';emptyMark.innerHTML=icon('journal');emptyMark.setAttribute('aria-hidden','true');const emptyText=document.createElement('p');emptyText.textContent='Chiến báo mới sẽ xuất hiện sau trận đầu tiên.';list.append(emptyMark,emptyText);}
+  archive.append(list,showcase);grid.replaceWith(archive);
+ }
  function decorateBuildingDetail(){
   const root=document.querySelector('#view #detail-building');if(!root)return;
   root.dataset.rcComponent='building-showcase';
@@ -264,7 +306,7 @@
   if(toolbar){const title=toolbar.querySelector('#nl-screen-title');if(title)title.dataset.rcComponent='screen-title-text';}
   composeMountedCity();battleLayout();
  }
- function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();decorateBuildingDetail();decorateWorldLegacy();battleLayout();});}
+ function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();decorateReplayArchive();decorateBuildingDetail();decorateWorldLegacy();battleLayout();});}
  install();
  if(typeof window.render==='function'&&!window.__NL_RC_V3_INITIALIZED__){
   window.__NL_RC_V3_INITIALIZED__=true;const prior=window.render;
