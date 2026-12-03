@@ -2269,6 +2269,7 @@ function mobileSourceApplications(skill,effects){
   else if(id==='20'&&/muu phong.{0,100}giam/.test(fold)){at=fold.search(/muu phong/);context=fold.slice(Math.max(0,at-100),at+180);}
   else if(id==='30'&&/hieu qua tri lieu.{0,90}giam\s+\d+(?:[.,]\d+)?\s*%/.test(fold)){at=fold.search(/hieu qua tri lieu/);context=fold.slice(Math.max(0,at-120),at+180);}
   else if(id==='16'&&/tan cong.{0,90}giam\s+\d+(?:[.,]\d+)?\s*%/.test(fold)){at=fold.search(/tan cong.{0,90}giam\s+\d+(?:[.,]\d+)?\s*%/);context=fold.slice(Math.max(0,at-45),at+110);}
+  else if(id==='12'&&/tan cong cua tuong toan phe ta tang\s+\d+(?:[.,]\d+)?\s*%/.test(fold)){at=fold.search(/tan cong cua tuong toan phe ta tang/);context=fold.slice(at,at+100);}
   else if(id==='12'&&/tang.{0,60}(?:tan cong|cong)/.test(fold)){at=fold.search(/tang.{0,60}(?:tan cong|cong)/);context=fold.slice(Math.max(0,at-45),at+100);}
   else if(id==='108'&&/(?:ho thuan|de khang)/.test(fold)){at=fold.search(/(?:ho thuan|de khang)/);context=fold.slice(Math.max(0,at-130),at+100);}
   else if(['43','47'].includes(id)&&/(?:giai tru|xoa bo).{0,120}hieu qua (?:bat loi|co loi)/.test(fold)){at=fold.search(/(?:giai tru|xoa bo)/);context=fold.slice(Math.max(0,at-110),at+180);}
@@ -2353,7 +2354,10 @@ function mobileSourceApplications(skill,effects){
       contextualChance?Number(contextualChance[1].replace(',','.'))/100:
       directActionChance?Number(directActionChance[1].replace(',','.'))/100:1;
   const magnitude=detailFold.match(/(\d+(?:[.,]\d+)?)\s*%/);
-  const percent=magnitude?Number(magnitude[1].replace(',','.'))/100:null;
+  const rawHeal74=id==='74'&&!magnitude?detailFold.match(/^(\d+(?:[.,]\d+)?)\s*[·x*]\s*\d+\s*luot/):null;
+  // Source 74 has numeric detail and duration but omits the unit. Preserve the
+  // row-specific number as a simulated percentage, never mark it source exact.
+  const percent=magnitude?Number(magnitude[1].replace(',','.'))/100:rawHeal74?clamp(Number(rawHeal74[1].replace(',','.'))/100,0,2):null;
   const sourceBuffScale=rule.mechanic==='skill-damage-per-beneficial-buff'&&percent===null?
     detailFold.match(/^(\d+(?:[.,]\d+)?)\s*[·x*]\s*\d+\s*luot/):null;
   const sourceBuffScaleValue=sourceBuffScale?Number(sourceBuffScale[1].replace(',','.')):null;
@@ -2648,6 +2652,7 @@ function mobileSourceApplications(skill,effects){
   if(rule.mechanic==='healing-received-increase'&&percent!==null){
     app.values.incomingHealingMultiplier=1+percent;app.formulaClassification='SOURCE_PERCENT_WITH_DERIVED_HEAL_RECEIVED_ADAPTER';
     app.valueEvidence={classification:'SOURCE_EXACT_EFFECT_DETAIL',sourceDetail:detail,sourceValue:percent*100};
+    if(rawHeal74){app.formulaClassification='SIMULATED_SOURCE_74_DETAIL_AS_HEAL_RECEIVED_PERCENT';app.sourceMagnitude=Number(rawHeal74[1].replace(',','.'));app.valueEvidence={classification:'SOURCE_DETAIL_WITH_SIMULATED_UNIT',sourceDetail:detail,sourceValue:app.sourceMagnitude,sourceUnit:'unpublished',simulatedHealReceivedPercent:percent*100};app.unresolvedMechanics=['SOURCE_74_MAGNITUDE_UNIT_UNPUBLISHED'];}
   }
   if(rule.mechanic==='lifesteal'&&percent!==null){app.values.lifestealDamageMultiplier=percent;app.formulaClassification='DERIVED_FROM_SOURCE_DAMAGE_RATIO';}
   if(rule.mechanic==='one-hit-shield')app.values.damageBlockCharges=1;
@@ -2843,7 +2848,7 @@ function descriptor(skill,role,boss,effects=[]){
  const name=String(source.name||'Chiến pháp'),text=String(source.desc||''),fold=text.toLocaleLowerCase('vi');
  const out=inferredDescriptor(name,role,boss),sourceFold=mobileTextKey(text);
  out.tag=name;out.sourceSkillName=name;out.sourceDescription=text;
- const sourceCost=sourceFold.match(/\[\s*(\d+)\s+si khi\s*\]/);
+ const sourceCost=sourceFold.match(/\[\s*(\d+)\s+si khi\s*\]/)||sourceFold.match(/(?:can|dung|tan cong)\s+(\d+)\s+si khi(?:\s+de thi trien)?/);
  if(sourceCost){
   const raw=Number(sourceCost[1]);
   if(Number.isSafeInteger(raw)){
@@ -2963,7 +2968,8 @@ function descriptor(skill,role,boss,effects=[]){
      return out;
    }
  }
- const damageStart=fold.search(/(?:gây|chịu|tấn công)\s+(?:cho\s+)?/);
+ // A source cast-cost prefix ("Tấn công 500 sĩ khí") is not a damage clause.
+ const damageStart=fold.search(/(?:gây|chịu|tấn công)\s+(?:cho\s+)?(?!\d+\s+sĩ khí)/);
  const damageClause=damageStart>=0?text.slice(damageStart,damageStart+240).split(/[;。]/,1)[0]:'';
  const targetContext=damageStart>=0?fold.slice(0,Math.min(fold.length,damageStart+120)):fold;
  const percent=damageClause.match(/(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)\s*%/);
