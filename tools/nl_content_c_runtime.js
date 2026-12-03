@@ -362,7 +362,7 @@ function mobileHeroQuality(id){
 function mobileHeroNext(id){
  const record=mobileHeroRecord(id),current=mobileHeroQuality(id);
  if(!record||!current)return null;
- const next=(record.growth||[]).filter(r=>Number.isInteger(r.q)&&r.q>current.growth.q).sort((a,b)=>a.q-b.q)[0];
+ const next=(record.growth||[]).filter(r=>Number.isInteger(r.q)&&r.q>current.growth.q&&[r.lead,r.war,r.int].every(Number.isFinite)).sort((a,b)=>a.q-b.q)[0];
  if(!next)return null;
  const stage=(record.stages||[]).find(t=>t.q===next.q),cost=stage?.cost;
  const material=Object.create(null);
@@ -3541,7 +3541,7 @@ function mobileHeroSkill(id){
    const support=/^\s*\[ho tro\]/.test(fold),healing=/tri lieu|hoi phuc (?:linh|binh luc)|hoi (?:linh|binh luc)/.test(fold);
    if(support&&!healing&&d.sourceApplications?.length){d.pattern='heal';d.kind='magic';d.mult=0;d.healCount=5;d.sourceNoHealing=true;}
    else if(healing&&support){d.pattern='heal';d.kind='magic';d.mult=1.1;d.healCount=/toan phe ta/.test(fold)?5:2;}
-   else {d.kind=/muu cong|\[ke sach\]/.test(fold)?'tactic':/phap cong|\[c\.\s*phap\]/.test(fold)?'magic':'physical';
+   else {d.kind=/muu cong|\[ke sach\]/.test(fold)?'magic':/phap cong|\[c\.\s*phap\]/.test(fold)?'tactic':'physical';
      d.pattern=/toan phe dich/.test(fold)?'all':/hang ngang/.test(fold)?'row':/hang doc|duong thang/.test(fold)?'column':'single';
      const magnitude=fold.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:vat|phap|muu) cong/);
      d.mult=magnitude?clamp(Number(magnitude[1].replace(',','.'))/100,.1,20):d.pattern==='all'?1.1:1.5;}
@@ -3800,7 +3800,7 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  const resolvedTarget=oneHitShield?{...target,effects:structuredClone(target.effects)}:target;
  const d03PriorDodge=resolvedTarget?.dodge;
  const beforeHp=target?.hp,beforeMorale=target?.morale;
- const critAdd=(attacker?.effects||[]).reduce((sum,effect)=>sum+(Number(effect.mobileSourceValues?.criticalChanceAdd)||0)*(effect.stacks||1),0);
+ const critAdd=(attacker?.effects||[]).filter(effect=>effect.turns>0).reduce((sum,effect)=>sum+(Number(effect.mobileSourceValues?.criticalChanceAdd)||0)*(effect.stacks||1),0);
  const attribute=mobileBookAttribute(attacker),sourceAttribute=mobileSourceFlatAttribute(attacker),effectiveAttacker=critAdd||attribute||sourceAttribute||sharedTarget.critReduction?{...attacker,crit:clamp((Number(attacker.crit)||0)+critAdd-sharedTarget.critReduction,0,.95)}:attacker;
  if(attribute||sourceAttribute)for(const k of ['atk','catk','matk'])if(Number.isFinite(effectiveAttacker[k]))effectiveAttacker[k]+=attribute+sourceAttribute;
  const vectorField=({physical:'physicalDamageMultiplier',tactic:'tacticDamageMultiplier',magic:'magicDamageMultiplier'})[kind];
@@ -4601,8 +4601,8 @@ function mobileHeroPassivePhase(passive){
  if(/khi (?:bi (?:tan cong|sat thuong|danh trung)|nhan sat thuong|doi phuong|dong doi (?:tu tran|bi)|ban than tu tran)|sau khi (?:bi tan cong|nhan sat thuong)|moi lan (?:bi|nhan) sat thuong/.test(f))return null;
  if(/khai chien|bat dau tran|^dau tran/.test(f)&&!/moi luot|\d+\s+luot dau/.test(f))return 'opening';
  if(/truoc khi hanh dong|truoc moi hanh dong|khi bat dau (?:moi )?luot|khi ban than bat dau luot/.test(f))return 'before';
- if(/khi thi trien ky nang|khi dung ky nang|khi phat dong ky nang|sau khi thi trien ky nang/.test(f))return 'skill';
- if(/khi danh thuong|khi tan cong thuong|sau khi danh thuong/.test(f))return 'normal';
+ if(/(?:khi|sau khi) (?:ban than )?(?:thi trien|dung|phat dong|su dung) (?:ky nang|chien phap)/.test(f))return 'skill';
+ if(/(?:khi|sau khi) (?:ban than )?(?:danh thuong|tan cong thuong)/.test(f))return 'normal';
  if(/moi luot|sau khi hanh dong|khi tan cong/.test(f))return 'after';
  if(/(?:vat|phap|muu) (?:cong|phong) cua ban than tang|ban than (?:duoc )?giam sat thuong/.test(f)&&!/khi |neu /.test(f))return 'opening';
  return null;
@@ -4674,7 +4674,7 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false,phase='after
  const f=mobileTextKey(passive?.desc||''),trigger=mobileHeroPassivePhase(passive);
  if(!trigger)return false;
  if(phase==='after'){
-   if(trigger==='normal'&&event.mode!=='normal'||trigger==='skill'&&(event.mode==='normal'||event.mode==='stunned'||event.mode==='elite-preaction')||!['after','normal','skill'].includes(trigger))return false;
+   if(trigger==='normal'&&event.mode!=='normal'||trigger==='skill'&&!(event.mode==='skill'||event.mobileSourceHeroMoraleCast===true)||!['after','normal','skill'].includes(trigger))return false;
  }else if(trigger!==phase)return false;
  const turn=phase==='before'?nat(actor.nlMobilePassiveTurns)+1:phase==='opening'?1:actor.nlMobilePassiveTurns||1;
  const first=Number(f.match(/(\d+)\s+luot dau/)?.[1])||0,duration=clamp(Number(f.match(/(?:duy tri|trong)\s+(\d+)\s+luot/)?.[1])||2,1,31);
@@ -4727,12 +4727,12 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false,phase='after
  if(!skipMoraleDispel&&dispel)for(const u of enemyTargets)changed=mobileBookDispel(u,dispel[1]?Number(dispel[1]):/toan bo|tat ca/.test(dispel[0])?Infinity:1)>0||changed;
  // Explicit additional attack on a normal owner action. Reuse P2 hit settlement, no recursive reaction/counter.
  const extra=f.match(/(?:khien|gay cho)\s+(toan phe dich|muc tieu|1 ke dich)\s+(?:chiu\s*)?(\d+(?:[.,]\d+)?)\s*%\s*(vat|phap|muu) cong/);
- if(extra&&phase==='after'&&!skipMoraleDispel&&actor.hp>0){
-   const targets=extra[1]==='toan phe dich'?enemies:hitTargets.target?[hitTargets.target]:[],kind={vat:'physical',phap:'magic',muu:'tactic'}[extra[3]];
+ if(extra&&phase==='after'&&actor.hp>0){
+   const targets=extra[1]==='toan phe dich'?enemies:hitTargets.target?[hitTargets.target]:[],kind={vat:'physical',phap:'tactic',muu:'magic'}[extra[3]];
    for(const u of targets){if(actor.hp<=0)break;const hit=mobileSingleHit(actor,u,kind,clamp(Number(extra[2].replace(',','.'))/100,.1,20),{mobileSourceNoStatusTriggers:true});if(hit){(event.hits||(event.hits=[])).push({...hit,mobileSourceHeroPassive:true,mobileSourceNoCounter:true});changed=true;}}
  }
  // Apply independent tagged statuses even if an earlier numeric clause succeeded.
- if(!skipMoraleDispel){
+ {
    const apps=mobileHeroExplicitTagApps(passive).filter(app=>!String(app.mechanic).startsWith('instant-')&&app.mechanic!=='pre-hit-moon-soul-break');
    for(const app of apps){
      if(app.requiresSourceEffectId||app.requiresAnySourceEffectIds||app.condition)continue;
@@ -5095,6 +5095,7 @@ p2Perform=function(actor){
      for(const target of (actor.team==='p'?battle.e:battle.p).filter(u=>u.hp>0))originalMorale(target,-d.sourceEnemyMorale);
      event.description+=' · giảm '+d.sourceEnemyMorale+' sĩ khí toàn địch.';event.state=p2Snapshot();battle.log=event.description;
    }
+   if(moraleOnly&&event?.mode==='drum'&&event.actor===actor.name)event.mobileSourceHeroMoraleCast=true;
    if((moraleOnly||sourceSkillAction)&&event&&event.mode!=='stunned'){applyMobileSourceApplications(actor,event,d);applyMobileSourceConditionalMorale(actor,event,d);applyMobileSourceMoraleEffects(actor,event,d,originalMorale);}
    // Restore the native morale function before independent per-turn passives.
    p2Morale=originalMorale;wikiTroopAction(actor,event,savedMorale);if(actor)delete actor.nlWikiTroopNormal;mobileApplyTurnPassives(actor,event);mobileBookAction(actor,event);wikiEliteApply(actor,event);
