@@ -6,7 +6,12 @@
 const nlClassicGrowthPolicy=(()=>{
  const n=id=>Math.min(10,Math.max(0,Math.floor(Number(game.nlClassicWorldA4?.rebirth?.[id])||0)));
  const advanced=id=>Boolean(game.nlClassicAdvanced?.growth?.[id]?.advanced);
- return {cap:id=>advanced(id)?Math.min(110,60+5*n(id)):40,rebirthGate:id=>advanced(id)?60+5*n(id):Infinity,limit:10,
+ // A02/B04/B06: existing city hall scale, with palace as legacy-save fallback.
+ // Only future breakthrough/rebirth transactions acquire new requirements;
+ // already earned ranks and level caps are never lowered.
+ const hall=()=>{const h=game.nlCity?.levels?.nl_city_hall;return Math.min(12,Math.max(0,Number.isSafeInteger(h)?h:Number.isSafeInteger(game.buildings?.palace)?game.buildings.palace:0));};
+ const breakthroughHall=()=>1,rebirthHall=id=>Math.min(10,n(id)+1);
+ return {cap:id=>advanced(id)?Math.min(110,60+5*n(id)):40,rebirthGate:id=>advanced(id)?60+5*n(id):Infinity,limit:10,hall,breakthroughHall,rebirthHall,canBreakthrough:()=>hall()>=breakthroughHall(),canRebirth:id=>hall()>=rebirthHall(id),
   bonus:id=>Math.min(10,n(id))*.03,trainingBonus:()=>Math.min(.18,Math.max(0,(game.nlCity?.levels?.nl_city_drillground||0)*.03+(game.nlCity?.levels?.nl_city_manor||0)*.02))};
 })();
 let nlAdvancedSettle;
@@ -190,7 +195,7 @@ function territoryIncome(){
 function growth(id){const s=state();if(!owned(id))return null;if(!obj(s.growth[id]))s.growth[id]={};return s.growth[id];}
 function breakthrough(id){
  const s=state(),h=owned(id)?game.hero[id]:null,g=growth(id);
- if(!h||h.level<40||g.advanced||!completed(12)||!pay({silver:3000,merit:300}))return false;
+ if(!h||h.level<40||g.advanced||!completed(12)||!nlClassicGrowthPolicy.canBreakthrough()||!pay({silver:3000,merit:300}))return false;
  g.advanced=true;mark(s,'advanced');return done(s,'breakthrough:'+id,{silver:-3000,merit:-300});
 }
 function advancedTrain(id){
@@ -348,9 +353,9 @@ function panel(){
  }else if(tabA==='growth'){
   const h=owned(hero)?game.hero[hero]:null,g=h?growth(hero):null,n=nat(game.nlClassicWorldA4?.rebirth?.[hero]);
   b='<label>Võ tướng <select data-nla59-hero>'+game.roster.filter(owned).map(id=>'<option value="'+esc(id)+'" '+(id===hero?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select></label>';
-  if(h)b+=row('Đột phá','Cấp '+h.level+' · mở trần '+(g.advanced?nlClassicGrowthPolicy.cap(hero):60)+' · qua ải 12',btn('breakthrough',hero,'Đột phá',locked||g.advanced||h.level<40||!completed(12)))+
+  if(h)b+=row('Đột phá','Cấp '+h.level+' · mở trần '+(g.advanced?nlClassicGrowthPolicy.cap(hero):60)+' · qua ải 12 · Thành Chính '+nlClassicGrowthPolicy.breakthroughHall(),btn('breakthrough',hero,'Đột phá',locked||g.advanced||h.level<40||!completed(12)||!nlClassicGrowthPolicy.canBreakthrough()))+
   row('Huấn luyện cao cấp','900 Bạc + 60 Chiến công · XP chịu ảnh hưởng Thao Trường/Dinh Phủ',btn('train',hero,'Luyện',locked||!g.advanced||h.level>=nlClassicGrowthPolicy.cap(hero)))+
-  row('Chuyển sinh','Lần '+n+'/10 · yêu cầu cấp '+(g.advanced?nlClassicGrowthPolicy.rebirthGate(hero):'60 sau đột phá')+' · về cấp 1 · 2.000 Bạc + 500 Chiến công',btn('rebirth',hero,'Chuyển sinh',locked||!g.advanced||n>=10||h.level<nlClassicGrowthPolicy.rebirthGate(hero)))+
+  row('Chuyển sinh','Lần '+n+'/10 · yêu cầu cấp '+(g.advanced?nlClassicGrowthPolicy.rebirthGate(hero):'60 sau đột phá')+' · Thành Chính '+nlClassicGrowthPolicy.rebirthHall(hero)+' · về cấp 1 · 2.000 Bạc + 500 Chiến công',btn('rebirth',hero,'Chuyển sinh',locked||!g.advanced||n>=10||h.level<nlClassicGrowthPolicy.rebirthGate(hero)||!nlClassicGrowthPolicy.canRebirth(hero)))+
   row('Giác ngộ',g.awakened?'Đã giác ngộ':'Cấp 50, chuyển sinh ≥1 · +5% công',btn('awaken',hero,'Giác ngộ',locked||!g.advanced||g.awakened||h.level<50||n<1));
  }else if(tabA==='family'){
   const p=familyProfile(hero),open=familyOpen(hero),heirOpen=open&&completed(16)&&(p.bond?.level||0)>=3&&lv('nl_city_manor')>=2;

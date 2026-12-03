@@ -90,6 +90,7 @@ const growthPolicy=()=>typeof nlClassicGrowthPolicy==='undefined'?null:nlClassic
 const levelCap=id=>growthPolicy()?.cap(id)??NL_GAME_DATA.heroes.training.maxLevel;
 const rebirthGate=id=>growthPolicy()?.rebirthGate(id)??NL_GAME_DATA.heroes.training.maxLevel;
 const rebirthLimit=()=>growthPolicy()?.limit??3;
+const rebirthCityReady=id=>growthPolicy()?.canRebirth(id)??true;
 function meritTrain(id){
  const s=state(),h=owned(id)?game.hero[id]:null,d=NL_GAME_DATA.heroes.training;
  if(battle||!h||h.level>=levelCap(id)||s.progress.train>=10||!payment({merit:50}))return false;
@@ -99,7 +100,7 @@ function meritTrain(id){
 }
 function rebirth(id){
  const s=state(),h=owned(id)?game.hero[id]:null,n=nat(s.rebirth[id]);
- if(battle||!h||h.level<rebirthGate(id)||n>=rebirthLimit()||!payment({merit:500,silver:2000}))return false;
+ if(battle||!h||h.level<rebirthGate(id)||n>=rebirthLimit()||!rebirthCityReady(id)||!payment({merit:500,silver:2000}))return false;
  // A7 supplies WEB-inspired level gate; standalone A4 retains its old test contract.
  h.level=1;h.xp=0;s.rebirth[id]=n+1;
  return done(s,'rebirth:'+id+':'+(n+1),{merit:-500,silver:-2000});
@@ -142,7 +143,7 @@ function panel(){
   const h=owned(heroId)?game.hero[heroId]:null,n=nat(s.rebirth[heroId]);
   body='<label>Chọn võ tướng <select data-nla4-hero>'+game.roster.filter(owned).map(id=>'<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select></label>'+
   (h?line('Huấn luyện chiến công','Cấp '+h.level+' · XP '+fmt(h.xp)+' · 50 Chiến công/lượt',button('train',heroId,'Huấn luyện',disabled||h.level>=levelCap(heroId)||s.progress.train>=10||nlAState().merit<50))+
-  line('Chuyển sinh','Lần '+n+'/'+rebirthLimit()+' · yêu cầu '+(Number.isFinite(rebirthGate(heroId))?'cấp '+rebirthGate(heroId):'đột phá A7 trước')+' · +3% công/thủ; về cấp 1',button('rebirth',heroId,'Chuyển sinh',disabled||h.level<rebirthGate(heroId)||n>=rebirthLimit()||nlAState().merit<500||game.silver<2000)):'<p>Chưa có tướng.</p>');
+  line('Chuyển sinh','Lần '+n+'/'+rebirthLimit()+' · yêu cầu '+(Number.isFinite(rebirthGate(heroId))?'cấp '+rebirthGate(heroId):'đột phá A7 trước')+(growthPolicy()?' · Thành Chính '+growthPolicy().rebirthHall(heroId):'')+' · +3% công/thủ; về cấp 1',button('rebirth',heroId,'Chuyển sinh',disabled||h.level<rebirthGate(heroId)||n>=rebirthLimit()||!rebirthCityReady(heroId)||nlAState().merit<500||game.silver<2000)):'<p>Chưa có tướng.</p>');
  }else{
   body=DAILY.map(q=>line(q[1],Math.min(s.progress[q[0]],q[2])+'/'+q[2]+' · '+q[3]+' Bạc + '+q[4]+' Chiến công',button('claim',q[0],s.claimed.includes(q[0])?'Đã nhận':'Nhận thưởng',disabled||s.claimed.includes(q[0])||s.progress[q[0]]<q[2]))).join('');
  }
