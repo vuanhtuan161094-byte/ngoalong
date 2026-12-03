@@ -767,3 +767,19 @@ body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="tru
 /* Tavern development menu: eleven actions, no implicit oversized row or overlap. */
 #app[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="recruit"][data-rc-tavern-menu-open="yes"]>.nlh-toolbar{grid-column:1!important;grid-row:1!important;box-sizing:border-box!important;max-height:100%!important;gap:2px!important;padding:3px!important;overflow:hidden!important;align-content:stretch!important}
 #app[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="recruit"][data-rc-tavern-menu-open="yes"]>.nlh-toolbar>.nlh-system-button{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:2px 5px!important;overflow:hidden!important;white-space:normal!important;line-height:1.1!important}
+
+/* R6: army intelligence remains opt-in; reserve distinct viewport bands while open. */
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open{--nl-army-band:128px;--nl-command-band:74px}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open .battle-mobile-roster{position:absolute!important;inset:auto 0 0!important;height:var(--nl-army-band)!important;max-height:none!important;width:100%!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;padding:5px 8px!important;overflow:hidden!important;z-index:6!important}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open .mobile-roster-side{min-width:0;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px!important;align-content:start}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open .mobile-roster-unit{margin:0!important;padding:3px 4px!important;min-width:0;line-height:1.18}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open .battle-canvas-wrap{position:absolute!important;inset:0 0 calc(var(--nl-army-band) + var(--nl-command-band))!important;min-height:0!important;display:grid!important;grid-template:minmax(0,1fr)/minmax(0,1fr)!important}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open .battle-footer{inset:auto 0 var(--nl-army-band)!important;min-height:var(--nl-command-band)!important;max-height:var(--nl-command-band)!important;box-sizing:border-box!important}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open .battle-tools{bottom:calc(var(--nl-army-band) + 12px)!important}
+@media(max-width:650px){
+ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open{--nl-army-band:248px;--nl-command-band:90px}
+ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open .mobile-roster-side{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto repeat(5,minmax(0,1fr));gap:2px!important}
+ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open .mobile-roster-unit{padding:2px 4px!important}
+ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open .battle-tools{bottom:calc(var(--nl-army-band) + 5px)!important;left:8px!important;right:8px!important;justify-content:center!important}
+ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open .battle-footer{padding:4px 8px 38px!important}
+}
