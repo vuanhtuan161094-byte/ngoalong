@@ -1664,6 +1664,23 @@ function mobileHeroRecruitQuote(h){
   silver:['voucher','arena'].includes(method)?0:progress?.silver??h.silver,soul:method==='tower'?(progress?.soul??h.soulCost):0,tower:method==='tower'?(progress?.tower??h.towerGate):0,
   prestige:progress?.prestige||0,realm:progress?.realm||null,sourceProgression:progress,npcGate,arenaGate,acquisition,ready:heroReady(h),source:arenaGate?.classification||npcGate?.classification||progress?.classification||h.provenance};
 }
+// Expose verified Mobile gates on canonical classic/Hero207 identities too.
+function mobileCanonicalSourceQuote(id){
+ const h=HERO.get(id)||HEROES[id]||(typeof NL_HERO207_BY_ID!=='undefined'?NL_HERO207_BY_ID.get(id):null);
+ if(!h)return null;
+ const ac=mobileHeroAcquisition({id});if(!ac)return null;
+ const cost=HERO.get(id)?.silver??(typeof nlHero207Unlock==='function'?nlHero207Unlock(id)?.silverCost:undefined)??(typeof NL_A_RECRUIT_BY_ID!=='undefined'&&NL_A_RECRUIT_BY_ID.has(id)?nlARecruitCost(NL_A_RECRUIT_BY_ID.get(id)):undefined);
+ if(!Number.isSafeInteger(cost)||cost<0)return null;
+ const candidate={...h,id,silver:cost};
+ const q=mobileHeroRecruitQuote(candidate);
+ return q.npcGate||q.arenaGate||q.sourceProgression||q.method==='voucher'?q:null;
+}
+function mobileCanonicalSourceRecruit(id){
+ const q=mobileCanonicalSourceQuote(id),h=HERO.get(id)||HEROES[id]||(typeof NL_HERO207_BY_ID!=='undefined'?NL_HERO207_BY_ID.get(id):null);
+ if(!q?.ready||!h||battle||owned(id)||typeof nlRecruitCommit!=='function')return false;
+ return nlRecruitCommit({...q,type:h.type,ready:()=>!!mobileCanonicalSourceQuote(id)?.ready&&!owned(id),
+  after:()=>{if(q.soul)state().soul-=q.soul;state().recruits[id]=true;if(typeof NL_HERO207_BY_ID!=='undefined'&&NL_HERO207_BY_ID.has(id))nlHero207Register(id);}});
+}
 function recruit(id){
  const h=HERO.get(id),s=state();
  if(battle||!h||owned(id))return false;
@@ -5550,7 +5567,7 @@ function sealPanel(){
 }
 nlContentCHeroPanel=heroPanel;
 // Adapter supplies the original Content C eligibility and price, not a second catalogue UI.
-window.__NL_MOBILE_RECRUIT__=Object.freeze({guideQuote,guideRecruit,acquisition:id=>mobileHeroAcquisition({id}),resources:()=>({floor:floor(),soul:state().soul,arenaCredits:mobileArenaCredits()}),acquisitionRows:()=>Object.entries(MOBILE_HERO_SOURCE.runtimeAliases).map(([id,sourceId])=>({id,sourceId,acquisition:mobileHeroAcquisition({id})})),rows:()=>[...HERO.values()].map(mobileHeroRecruitQuote),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
+window.__NL_MOBILE_RECRUIT__=Object.freeze({guideQuote,guideRecruit,sourceQuote:mobileCanonicalSourceQuote,sourceRecruit:mobileCanonicalSourceRecruit,acquisition:id=>mobileHeroAcquisition({id}),resources:()=>({floor:floor(),soul:state().soul,arenaCredits:mobileArenaCredits()}),acquisitionRows:()=>Object.entries(MOBILE_HERO_SOURCE.runtimeAliases).map(([id,sourceId])=>({id,sourceId,acquisition:mobileHeroAcquisition({id})})),rows:()=>[...HERO.values()].map(mobileHeroRecruitQuote),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
 let beautyPage=0,beautyHero='',beautyGiftId='fam_9';
 function mobileBeautyPanel(){
  if(!owned(beautyHero))beautyHero=game.roster[0]||'';
