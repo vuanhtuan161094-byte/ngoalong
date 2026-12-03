@@ -357,6 +357,15 @@
   else if(action==='exterior-lease'||action==='exterior-harvest')result=window.__NL_WORLD_PRESENTATION_BRIDGE__?.silverMineAction?.(action==='exterior-lease'?'lease':'harvest');
   if(result?.ok)setTimeout(refreshMineDesk,100);
  }
+ function handleAcademyResearch(event){
+  const button=event.target.closest?.('[data-rc-open-native-screen="tech"]');if(!button)return;
+  event.preventDefault();event.stopPropagation();
+  const menu=document.getElementById('rc-global-menu'),opener=document.getElementById('rc-open-menu');
+  let route=menu?.querySelector('.nav[data-tab="tech"]');
+  if(!route)return;
+  if(menu.getAttribute('aria-hidden')==='true')opener?.click();
+  route=menu.querySelector('.nav[data-tab="tech"]');route?.click();
+ }
  function decorateBuildingDetail(){
   const root=document.querySelector('#view #detail-building');if(!root)return;
   root.dataset.rcComponent='building-showcase';
@@ -366,7 +375,7 @@
   const head=panel.querySelector(':scope>h3');if(!head)return;
   let pill=head.querySelector('.pill');
   let label=head.textContent.replace(/^\p{Extended_Pictographic}[\uFE0F\u200D\s]*/u,'').replace(pill?.textContent||'','').trim();
-  const id=/nông|ruộng|lương/i.test(label)?'grain':/chợ|thương/i.test(label)?'market':/mỏ|khai thác/i.test(label)?'mine':/quân|trại/i.test(label)?'barracks':/rượu|tửu/i.test(label)?'tavern':/học|khoa|phủ/i.test(label)?'academy':'palace';
+  const id=/nông|ruộng|lương/i.test(label)?'grain':/chợ|thương/i.test(label)?'market':/mỏ|khai thác/i.test(label)?'mine':/học|khoa|phủ|quân sư/i.test(label)?'academy':/quân|trại/i.test(label)?'barracks':/rượu|tửu/i.test(label)?'tavern':'palace';
   if(!head.dataset.rcIconBound){
    const mark=document.createElement('span');mark.className='rc-v3-panel-mark';mark.innerHTML=icon(id);mark.setAttribute('aria-hidden','true');
    head.replaceChildren(mark,document.createTextNode(label),...(pill?[pill]:[]));head.dataset.rcIconBound='1';
@@ -411,6 +420,7 @@
   const inner=document.createElement('div');inner.className='rc-v3-building-transaction-body';inner.append(transactionTitle,levelTrack);if(resourceGroup.childElementCount)inner.append(resourceGroup);inner.append(costNote,line);
   panel.replaceChildren(inner);panel.dataset.rcBuildingComposed='1';
   const layout=document.createElement('div');layout.className='rc-v3-building-layout';layout.append(showcase,panel);root.replaceChildren(layout);root.classList.add('rc-v3-building-screen');
+  if(id==='academy'){const actions=document.createElement('div');actions.className='rc-v3-building-actions';const research=document.createElement('button');research.type='button';research.className='gold-button rc-v3-building-research-link';research.dataset.rcOpenNativeScreen='tech';research.innerHTML=icon('academy')+'<span>Mở Khoa Kỹ</span>';returnButton.replaceWith(actions);actions.append(returnButton,research);}
   if(id==='market'){const desk=createMarketDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-market-back');top.append(back);}}
   if(id==='mine'){const desk=createMineDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-mine-back');top.append(back);}}
  }
@@ -453,6 +463,7 @@
  document.addEventListener('change',ev=>{if(ev.target?.id==='nl-screen-select')scheduleComposition();});
   document.addEventListener('click',handleMarketAction);
   document.addEventListener('click',handleMineAction);
+  document.addEventListener('click',handleAcademyResearch);
  if(document.head&&typeof MutationObserver==='function')new MutationObserver(()=>queueMicrotask(promotePresentationStyle)).observe(document.head,{childList:true});
  scheduleComposition();
  window.NLPresentationV3=Object.freeze({version:3,components:['master-shell','resource-bar','dock','global-menu','screen-title','ornament-frame','status-chip','hero-frame','item-frame','scroll-paper','result-banner','tooltip-layer','notification-layer'],icon,install,battleLayout});
