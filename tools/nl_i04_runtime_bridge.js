@@ -1,12 +1,14 @@
-/* I04 canonical merchant bridge — staged, not included in the current HTML builder.
+/* I04 canonical merchant bridge — embedded by the canonical HTML builder.
  * Inject after inventory and Content C. Uses existing game, save, render, nonce and receipt owner.
  */
 (function(){
  'use strict';
- const i04=window.NLI04.createModule(NL_ITEM_CATALOGUE,NL_ITEM_RULES,__NL_I04_RUNTIME_RULES__,window.NLItemInventory);
- const locked=__NL_I04_RUNTIME_RULES__,rows=new Map([...NL_ITEM_CATALOGUE.equipment,...NL_ITEM_CATALOGUE.items].map(x=>[x.id,x]));
+ const locked=__NL_I04_RUNTIME_RULES__;
+ const i04=window.NLI04.createModule(NL_ITEM_CATALOGUE,NL_ITEM_RULES,locked,window.NLItemInventory);
+ const rows=new Map([...NL_ITEM_CATALOGUE.equipment,...NL_ITEM_CATALOGUE.items].map(x=>[x.id,x]));
  let kind='gear',page=0,query='';const size=8;
  function panel(){
+  nlItemHydrate();
   const list=Object.keys(locked[kind==='gear'?'gear':'items']).filter(id=>[id,rows.get(id)?.name].some(x=>String(x||'').toLocaleLowerCase('vi').includes(query)));
   const pages=Math.max(1,Math.ceil(list.length/size));page=Math.max(0,Math.min(page,pages-1));
   const line=(label,detail,button)=>'<div class="line"><span><b>'+esc(label)+'</b><small> '+esc(detail)+'</small></span>'+button+'</div>';
