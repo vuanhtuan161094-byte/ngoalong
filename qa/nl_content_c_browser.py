@@ -410,6 +410,8 @@ def main():
           const forceSelect=document.querySelector('[data-nlc-elite-force]'),appearanceSelect=document.querySelector('[data-nlc-elite-appearance]');
           if(forceSelect&&forceSelect.value!=='9'){forceSelect.value='9';forceSelect.dispatchEvent(new Event('change',{bubbles:true}));}
           if(appearanceSelect&&appearanceSelect.value!=='9'){appearanceSelect.value='9';appearanceSelect.dispatchEvent(new Event('change',{bubbles:true}));}
+          // The native reset transaction is presented in the Materials tab.
+          document.querySelector('[data-nlc-action="mobile-elite-tab"][data-nlc-id="materials"]')?.click();
           const eliteResetButton=document.querySelector('[data-nlc-action="mobile-elite-reset"][data-nlc-id="9"]');window.confirm=()=>true;eliteResetButton?.click();
           const eliteAfterReset=q.getGame(),resetStacks=Object.entries(eliteSpent).every(([id,count])=>eliteAfterReset.nlItemsV1.stacks[id]===count);
           const refundedReceiptKeys=Object.keys(eliteAfterReset.nlContentC.mobileEliteRefundedReceipts||{});

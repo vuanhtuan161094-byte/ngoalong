@@ -3583,17 +3583,24 @@ function mobileHeroExplicitTagApps(skill,existing=[]){
  const text=String(skill?.desc||''),f=mobileTextKey(text),rows=[];
  const tags=new Set([...f.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]));
  if(!tags.size)return rows;
- const known=new Set(existing.map(x=>String(x.sourceId)));
+ // An exact source row owns its named status. A second catalogue ID with
+ // the same label must not overwrite its source magnitude/duration.
+ // Stack outcomes are conditional, not standalone applications from tags.
+ const known=new Set(existing.flatMap(x=>[x.sourceId,x.stackTrigger?.sourceId].filter(v=>v!=null).map(String)));
+ const knownTags=new Set(existing.flatMap(x=>[
+   x.sourceName,MOBILE_BUFFS.records?.[String(x.sourceId)]?.name,
+   x.stackTrigger?.sourceName,MOBILE_BUFFS.records?.[String(x.stackTrigger?.sourceId)]?.name
+ ].filter(Boolean).map(mobileTextKey)));
  for(const [id,record] of Object.entries(MOBILE_BUFFS.records||{})){
    if(known.has(id)||!MOBILE_SOURCE_STATUS_RULES[id]||!record?.name)continue;
-   const tag=mobileTextKey(record.name);if(!tags.has(tag))continue;
+   const tag=mobileTextKey(record.name);if(!tags.has(tag)||knownTags.has(tag))continue;
    const at=f.indexOf('['+tag+']'),prefix=f.slice(Math.max(0,at-100),at);
    if(!/(?:nhan|duoc|bi|roi vao|thi trien|mang)\s*(?:(?:hieu qua|trang thai)\s*)?(?:\[[^\]]+\]\s*,?\s*)*$/.test(prefix))continue;
    const following=f.slice(at,at+140),duration=following.match(/(?:duy tri|keo dai)\s+(\d+)\s*luot/);
    const detail=duration?duration[1]+' lượt':'2 lượt';
    const apps=mobileSourceApplications(skill,[{id,name:record.name,detail}]);
    for(const app of apps)if(!known.has(String(app.sourceId))){
-     rows.push({...app,formulaClassification:duration?app.formulaClassification||'DERIVED_FROM_HERO_TAG':'SIMULATED_HERO_TAG_DEFAULT_TWO_TURNS'});known.add(String(app.sourceId));
+     rows.push({...app,formulaClassification:duration?app.formulaClassification||'DERIVED_FROM_HERO_TAG':'SIMULATED_HERO_TAG_DEFAULT_TWO_TURNS'});known.add(String(app.sourceId));knownTags.add(tag);
    }
  }
  return rows;
