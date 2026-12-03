@@ -49526,9 +49526,609 @@
           ]
         }
       }
+    },
+    "mobile-vng-hero-3488": {
+      "name": "Mã Hưu",
+      "faction": "Quần",
+      "reviewStatus": "INTERNAL_VISUAL_QC_PASS_OWNER_REVIEW_PENDING",
+      "character": {
+        "sourcePng": "female-ma-xiu-v6-character.png",
+        "runtimeWebp": "female-ma-xiu-v6-character.webp",
+        "status": "GENERATED_V6_REVIEWABLE",
+        "sourceSha256": "19674bb8d730a4ea9e7d1beb5e4d7d4255239e7fa47f3a1c51ba38d4233bd049",
+        "runtimeSha256": "7ab1105f406dedc7c8b4f6edcd6e7a27173fe4899f90a4a2d3629a6aa983b5fd",
+        "runtimeSize": [
+          384,
+          576
+        ],
+        "classification": "V6_GENERATED_FULL_BODY_MASTER",
+        "provenance": {
+          "provider": "OpenAI ImageGen",
+          "generationOutputId": "e7999341-0376-4160-abe0-5f5a75e6174f",
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-ma-xiu-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1024x1536 vertical 2:3 full-body master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/ma-xiu-v6-character-master.png",
+          "cost": "unknown; provider did not return an estimate",
+          "actualResolution": [
+            1024,
+            1536
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-ma-xiu-v6-character.png",
+          "sourceSizeBytes": 2987395,
+          "sourceSha256": "19674bb8d730a4ea9e7d1beb5e4d7d4255239e7fa47f3a1c51ba38d4233bd049",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-ma-xiu-v6-character.webp",
+          "runtimeSizeBytes": 52456,
+          "runtimeSha256": "7ab1105f406dedc7c8b4f6edcd6e7a27173fe4899f90a4a2d3629a6aa983b5fd",
+          "runtimeDimensions": [
+            384,
+            576
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": true,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      },
+      "portrait": {
+        "sourcePng": "female-ma-xiu-v6-portrait.png",
+        "runtimeWebp": "female-ma-xiu-v6-portrait.webp",
+        "status": "DERIVED_V6_REVIEWABLE",
+        "sourceSha256": "49f263b7ecd45a7a18c99d07ddc55f5842e58b14ed76a1e25ed5a7392b59843a",
+        "runtimeSha256": "9c425ecbf968b3071154c9205e8014709f59b5eae5a66655b8a7b2f286da567f",
+        "runtimeSize": [
+          256,
+          256
+        ],
+        "classification": "V6_DERIVED_PORTRAIT_CROP",
+        "provenance": {
+          "provider": "Local Pillow crop from the V6 character master",
+          "generationOutputId": null,
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-ma-xiu-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1:1 square crop derived from the 2:3 master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/ma-xiu-v6-character-master.png",
+          "cost": "no additional image-generation call",
+          "sourceCharacterMaster": "assets/ngoalong/nl_v1/portraits/female-ma-xiu-v6-character.png",
+          "cropWindow": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "actualResolution": [
+            1024,
+            1024
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-ma-xiu-v6-portrait.png",
+          "sourceSizeBytes": 1846362,
+          "sourceSha256": "49f263b7ecd45a7a18c99d07ddc55f5842e58b14ed76a1e25ed5a7392b59843a",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-ma-xiu-v6-portrait.webp",
+          "runtimeSizeBytes": 17272,
+          "runtimeSha256": "9c425ecbf968b3071154c9205e8014709f59b5eae5a66655b8a7b2f286da567f",
+          "runtimeDimensions": [
+            256,
+            256
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": false,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      }
+    },
+    "mobile-vng-hero-3531": {
+      "name": "Vương Nguyên Cơ",
+      "faction": "Quần",
+      "reviewStatus": "INTERNAL_VISUAL_QC_PASS_OWNER_REVIEW_PENDING",
+      "character": {
+        "sourcePng": "female-wang-yuanji-v6-character.png",
+        "runtimeWebp": "female-wang-yuanji-v6-character.webp",
+        "status": "GENERATED_V6_REVIEWABLE",
+        "sourceSha256": "6b1ad247e6e615973e6354fd8bf21f22dda8a6f23939a3b72060f55dcf284577",
+        "runtimeSha256": "26b66a9fde68754200ab8d1019bef82c3581db40afacbc302de9a3eb6c69006c",
+        "runtimeSize": [
+          384,
+          576
+        ],
+        "classification": "V6_GENERATED_FULL_BODY_MASTER",
+        "provenance": {
+          "provider": "OpenAI ImageGen",
+          "generationOutputId": "04f8a675-162e-4584-9bb0-b6cd623d5dfb",
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-wang-yuanji-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1024x1536 vertical 2:3 full-body master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/wang-yuanji-v6-character-master.png",
+          "cost": "unknown; provider did not return an estimate",
+          "actualResolution": [
+            1024,
+            1536
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-wang-yuanji-v6-character.png",
+          "sourceSizeBytes": 2775259,
+          "sourceSha256": "6b1ad247e6e615973e6354fd8bf21f22dda8a6f23939a3b72060f55dcf284577",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-wang-yuanji-v6-character.webp",
+          "runtimeSizeBytes": 45190,
+          "runtimeSha256": "26b66a9fde68754200ab8d1019bef82c3581db40afacbc302de9a3eb6c69006c",
+          "runtimeDimensions": [
+            384,
+            576
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": true,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      },
+      "portrait": {
+        "sourcePng": "female-wang-yuanji-v6-portrait.png",
+        "runtimeWebp": "female-wang-yuanji-v6-portrait.webp",
+        "status": "DERIVED_V6_REVIEWABLE",
+        "sourceSha256": "ad9de36e95f2cbd75aa77ae46d9dedc42af8adeea9e1a652cc8d46d6223a7c8a",
+        "runtimeSha256": "374176a84576b5258d1e544bdd85f3cbac5f458637ad69e252869ccff5fcde8e",
+        "runtimeSize": [
+          256,
+          256
+        ],
+        "classification": "V6_DERIVED_PORTRAIT_CROP",
+        "provenance": {
+          "provider": "Local Pillow crop from the V6 character master",
+          "generationOutputId": null,
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-wang-yuanji-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1:1 square crop derived from the 2:3 master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/wang-yuanji-v6-character-master.png",
+          "cost": "no additional image-generation call",
+          "sourceCharacterMaster": "assets/ngoalong/nl_v1/portraits/female-wang-yuanji-v6-character.png",
+          "cropWindow": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "actualResolution": [
+            1024,
+            1024
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-wang-yuanji-v6-portrait.png",
+          "sourceSizeBytes": 1732782,
+          "sourceSha256": "ad9de36e95f2cbd75aa77ae46d9dedc42af8adeea9e1a652cc8d46d6223a7c8a",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-wang-yuanji-v6-portrait.webp",
+          "runtimeSizeBytes": 16206,
+          "runtimeSha256": "374176a84576b5258d1e544bdd85f3cbac5f458637ad69e252869ccff5fcde8e",
+          "runtimeDimensions": [
+            256,
+            256
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": false,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      }
+    },
+    "mobile-vng-hero-3972": {
+      "name": "Phục Thọ",
+      "faction": "Quần",
+      "reviewStatus": "INTERNAL_VISUAL_QC_PASS_OWNER_REVIEW_PENDING",
+      "character": {
+        "sourcePng": "female-fu-shou-v6-character.png",
+        "runtimeWebp": "female-fu-shou-v6-character.webp",
+        "status": "GENERATED_V6_REVIEWABLE",
+        "sourceSha256": "361f58e27454c697cf11448ba283f9cac53946b53712a06d0e8c7a334bfd2679",
+        "runtimeSha256": "49d7de458e7b0e06c696f1d39679117807b36bf88534e915d9c7f1cb6f905037",
+        "runtimeSize": [
+          384,
+          576
+        ],
+        "classification": "V6_GENERATED_FULL_BODY_MASTER",
+        "provenance": {
+          "provider": "OpenAI ImageGen",
+          "generationOutputId": "49499140-a2f6-4710-905a-27b29cd7997d",
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-fu-shou-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1024x1536 vertical 2:3 full-body master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/fu-shou-v6-character-master.png",
+          "cost": "unknown; provider did not return an estimate",
+          "actualResolution": [
+            1024,
+            1536
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-fu-shou-v6-character.png",
+          "sourceSizeBytes": 2772773,
+          "sourceSha256": "361f58e27454c697cf11448ba283f9cac53946b53712a06d0e8c7a334bfd2679",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-fu-shou-v6-character.webp",
+          "runtimeSizeBytes": 47144,
+          "runtimeSha256": "49d7de458e7b0e06c696f1d39679117807b36bf88534e915d9c7f1cb6f905037",
+          "runtimeDimensions": [
+            384,
+            576
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": true,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      },
+      "portrait": {
+        "sourcePng": "female-fu-shou-v6-portrait.png",
+        "runtimeWebp": "female-fu-shou-v6-portrait.webp",
+        "status": "DERIVED_V6_REVIEWABLE",
+        "sourceSha256": "a6f9bdc14f33455f1f21f8b1ad61a509e3430891aebddba85ec838782cb21f25",
+        "runtimeSha256": "a3c93723a6fcdf0bd482693a09feb968da79306475da9e86ff167036878946d0",
+        "runtimeSize": [
+          256,
+          256
+        ],
+        "classification": "V6_DERIVED_PORTRAIT_CROP",
+        "provenance": {
+          "provider": "Local Pillow crop from the V6 character master",
+          "generationOutputId": null,
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-fu-shou-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1:1 square crop derived from the 2:3 master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/fu-shou-v6-character-master.png",
+          "cost": "no additional image-generation call",
+          "sourceCharacterMaster": "assets/ngoalong/nl_v1/portraits/female-fu-shou-v6-character.png",
+          "cropWindow": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "actualResolution": [
+            1024,
+            1024
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-fu-shou-v6-portrait.png",
+          "sourceSizeBytes": 1675956,
+          "sourceSha256": "a6f9bdc14f33455f1f21f8b1ad61a509e3430891aebddba85ec838782cb21f25",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-fu-shou-v6-portrait.webp",
+          "runtimeSizeBytes": 15194,
+          "runtimeSha256": "a3c93723a6fcdf0bd482693a09feb968da79306475da9e86ff167036878946d0",
+          "runtimeDimensions": [
+            256,
+            256
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": false,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      }
+    },
+    "mobile-vng-hero-3973": {
+      "name": "Tào Tiết",
+      "faction": "Ngụy",
+      "reviewStatus": "INTERNAL_VISUAL_QC_PASS_OWNER_REVIEW_PENDING",
+      "character": {
+        "sourcePng": "female-cao-jie-v6-character.png",
+        "runtimeWebp": "female-cao-jie-v6-character.webp",
+        "status": "GENERATED_V6_REVIEWABLE",
+        "sourceSha256": "3c089a80b657806a5aa2bb4acd4daa414a1ecc9ea0fdb9de5b4d9d7b51a49e56",
+        "runtimeSha256": "16a4397ad327ee94e85ef54ff049ca272426f95601747d7c1a20c2bca5ba07b2",
+        "runtimeSize": [
+          384,
+          576
+        ],
+        "classification": "V6_GENERATED_FULL_BODY_MASTER",
+        "provenance": {
+          "provider": "OpenAI ImageGen",
+          "generationOutputId": "6cb41863-cfef-4c19-83c1-c92fa8b1d33d",
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-cao-jie-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1024x1536 vertical 2:3 full-body master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/cao-jie-v6-character-master.png",
+          "cost": "unknown; provider did not return an estimate",
+          "actualResolution": [
+            1024,
+            1536
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-cao-jie-v6-character.png",
+          "sourceSizeBytes": 2852143,
+          "sourceSha256": "3c089a80b657806a5aa2bb4acd4daa414a1ecc9ea0fdb9de5b4d9d7b51a49e56",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-cao-jie-v6-character.webp",
+          "runtimeSizeBytes": 48524,
+          "runtimeSha256": "16a4397ad327ee94e85ef54ff049ca272426f95601747d7c1a20c2bca5ba07b2",
+          "runtimeDimensions": [
+            384,
+            576
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": true,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      },
+      "portrait": {
+        "sourcePng": "female-cao-jie-v6-portrait.png",
+        "runtimeWebp": "female-cao-jie-v6-portrait.webp",
+        "status": "DERIVED_V6_REVIEWABLE",
+        "sourceSha256": "f8894649b86430e9ce2897d30fc65c1b3a4a9061ba7ffadbcc1cbb6639530048",
+        "runtimeSha256": "7140898e2b0a7386e73cc151b724cbdf441f86086adf4cd4500f98553d78233f",
+        "runtimeSize": [
+          256,
+          256
+        ],
+        "classification": "V6_DERIVED_PORTRAIT_CROP",
+        "provenance": {
+          "provider": "Local Pillow crop from the V6 character master",
+          "generationOutputId": null,
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-cao-jie-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1:1 square crop derived from the 2:3 master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/cao-jie-v6-character-master.png",
+          "cost": "no additional image-generation call",
+          "sourceCharacterMaster": "assets/ngoalong/nl_v1/portraits/female-cao-jie-v6-character.png",
+          "cropWindow": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "actualResolution": [
+            1024,
+            1024
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-cao-jie-v6-portrait.png",
+          "sourceSizeBytes": 1778651,
+          "sourceSha256": "f8894649b86430e9ce2897d30fc65c1b3a4a9061ba7ffadbcc1cbb6639530048",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-cao-jie-v6-portrait.webp",
+          "runtimeSizeBytes": 17686,
+          "runtimeSha256": "7140898e2b0a7386e73cc151b724cbdf441f86086adf4cd4500f98553d78233f",
+          "runtimeDimensions": [
+            256,
+            256
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": false,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      }
+    },
+    "mobile-vng-hero-3974": {
+      "name": "Trương Tinh Thái",
+      "faction": "Thục",
+      "reviewStatus": "INTERNAL_VISUAL_QC_PASS_OWNER_REVIEW_PENDING",
+      "character": {
+        "sourcePng": "female-zhang-xingcai-v6-character.png",
+        "runtimeWebp": "female-zhang-xingcai-v6-character.webp",
+        "status": "GENERATED_V6_REVIEWABLE",
+        "sourceSha256": "b0148fca08564dbbeba8ea82ef1fe12d10912dee6a99ea923df2e81d4da1d330",
+        "runtimeSha256": "4690131b69fff588c76f4751853fab0b620c336030116c9061bd4b9fa078d606",
+        "runtimeSize": [
+          384,
+          576
+        ],
+        "classification": "V6_GENERATED_FULL_BODY_MASTER",
+        "provenance": {
+          "provider": "OpenAI ImageGen",
+          "generationOutputId": "f3a0212d-3f8f-440c-876d-38ac8ed9c3ba",
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-zhang-xingcai-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1024x1536 vertical 2:3 full-body master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/zhang-xingcai-v6-character-master.png",
+          "cost": "unknown; provider did not return an estimate",
+          "actualResolution": [
+            1024,
+            1536
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhang-xingcai-v6-character.png",
+          "sourceSizeBytes": 3070289,
+          "sourceSha256": "b0148fca08564dbbeba8ea82ef1fe12d10912dee6a99ea923df2e81d4da1d330",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-zhang-xingcai-v6-character.webp",
+          "runtimeSizeBytes": 56310,
+          "runtimeSha256": "4690131b69fff588c76f4751853fab0b620c336030116c9061bd4b9fa078d606",
+          "runtimeDimensions": [
+            384,
+            576
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": true,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      },
+      "portrait": {
+        "sourcePng": "female-zhang-xingcai-v6-portrait.png",
+        "runtimeWebp": "female-zhang-xingcai-v6-portrait.webp",
+        "status": "DERIVED_V6_REVIEWABLE",
+        "sourceSha256": "46c83a833db9690dd3184ef65722a22f75fee4af4367b42d9481204979cab0ed",
+        "runtimeSha256": "94e82f067b1cf4dcf0bc57a80d00af4c859427c96e9692ea9fc5ce841fb84522",
+        "runtimeSize": [
+          256,
+          256
+        ],
+        "classification": "V6_DERIVED_PORTRAIT_CROP",
+        "provenance": {
+          "provider": "Local Pillow crop from the V6 character master",
+          "generationOutputId": null,
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-zhang-xingcai-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1:1 square crop derived from the 2:3 master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/zhang-xingcai-v6-character-master.png",
+          "cost": "no additional image-generation call",
+          "sourceCharacterMaster": "assets/ngoalong/nl_v1/portraits/female-zhang-xingcai-v6-character.png",
+          "cropWindow": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "actualResolution": [
+            1024,
+            1024
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhang-xingcai-v6-portrait.png",
+          "sourceSizeBytes": 1779683,
+          "sourceSha256": "46c83a833db9690dd3184ef65722a22f75fee4af4367b42d9481204979cab0ed",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-zhang-xingcai-v6-portrait.webp",
+          "runtimeSizeBytes": 17276,
+          "runtimeSha256": "94e82f067b1cf4dcf0bc57a80d00af4c859427c96e9692ea9fc5ce841fb84522",
+          "runtimeDimensions": [
+            256,
+            256
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": false,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      }
+    },
+    "mobile-vng-hero-3975": {
+      "name": "Bộ Luyện Sư",
+      "faction": "Ngô",
+      "reviewStatus": "INTERNAL_VISUAL_QC_PASS_OWNER_REVIEW_PENDING",
+      "character": {
+        "sourcePng": "female-bu-lianshi-v6-character.png",
+        "runtimeWebp": "female-bu-lianshi-v6-character.webp",
+        "status": "GENERATED_V6_REVIEWABLE",
+        "sourceSha256": "3bee60a1ff6ae462a4466eae9f1a1c39d233e82e63f3380ea4a3f0a86387eb08",
+        "runtimeSha256": "dfd86da8e86ecada3bb61a2b5d24b215bba3e5123e79152c8a2c05cc4bb0e2ad",
+        "runtimeSize": [
+          384,
+          576
+        ],
+        "classification": "V6_GENERATED_FULL_BODY_MASTER",
+        "provenance": {
+          "provider": "OpenAI ImageGen",
+          "generationOutputId": "a8198b9e-9252-4e04-ac60-348bbbb8dfb6",
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-bu-lianshi-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1024x1536 vertical 2:3 full-body master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/bu-lianshi-v6-character-master.png",
+          "cost": "unknown; provider did not return an estimate",
+          "actualResolution": [
+            1024,
+            1536
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-bu-lianshi-v6-character.png",
+          "sourceSizeBytes": 2897805,
+          "sourceSha256": "3bee60a1ff6ae462a4466eae9f1a1c39d233e82e63f3380ea4a3f0a86387eb08",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-bu-lianshi-v6-character.webp",
+          "runtimeSizeBytes": 51222,
+          "runtimeSha256": "dfd86da8e86ecada3bb61a2b5d24b215bba3e5123e79152c8a2c05cc4bb0e2ad",
+          "runtimeDimensions": [
+            384,
+            576
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": true,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      },
+      "portrait": {
+        "sourcePng": "female-bu-lianshi-v6-portrait.png",
+        "runtimeWebp": "female-bu-lianshi-v6-portrait.webp",
+        "status": "DERIVED_V6_REVIEWABLE",
+        "sourceSha256": "08c06547179a513b28d3be58ce6c10b7f0066448cd15f277dd50e7896490b653",
+        "runtimeSha256": "30ecb512facd670d767e96ccb8d7a14bbfb6eb9534935f7410d1e21c0cd93813",
+        "runtimeSize": [
+          256,
+          256
+        ],
+        "classification": "V6_DERIVED_PORTRAIT_CROP",
+        "provenance": {
+          "provider": "Local Pillow crop from the V6 character master",
+          "generationOutputId": null,
+          "promptVersion": "NL_CHARACTER_ART_V6_ONE_MASTER_ROYAL_CRIMSON_2026-12-03",
+          "promptRecordStatus": "VERBATIM",
+          "promptFile": "assets/ngoalong/nl_v1/portraits/female-bu-lianshi-v6-character.prompt.txt",
+          "createdOn": "2026-12-03",
+          "providerTimestamp": "unknown",
+          "targetResolution": "1:1 square crop derived from the 2:3 master",
+          "generationSourcePath": "/workspace/ngoalong/assets/ngoalong/nl_v1/portraits/staging/bu-lianshi-v6-character-master.png",
+          "cost": "no additional image-generation call",
+          "sourceCharacterMaster": "assets/ngoalong/nl_v1/portraits/female-bu-lianshi-v6-character.png",
+          "cropWindow": [
+            0,
+            0,
+            1024,
+            1024
+          ],
+          "actualResolution": [
+            1024,
+            1024
+          ],
+          "sourcePath": "assets/ngoalong/nl_v1/portraits/female-bu-lianshi-v6-portrait.png",
+          "sourceSizeBytes": 1767712,
+          "sourceSha256": "08c06547179a513b28d3be58ce6c10b7f0066448cd15f277dd50e7896490b653",
+          "runtimePath": "assets/ngoalong/nl_v1/portraits/female-bu-lianshi-v6-portrait.webp",
+          "runtimeSizeBytes": 17878,
+          "runtimeSha256": "30ecb512facd670d767e96ccb8d7a14bbfb6eb9534935f7410d1e21c0cd93813",
+          "runtimeDimensions": [
+            256,
+            256
+          ],
+          "runtimeDerivative": "Pillow WebP quality=78 method=6; Lanczos-bounded runtime derivative",
+          "image_created": false,
+          "file_exported": true,
+          "asset_qc_pass": true,
+          "integrated_in_game": true,
+          "owner_review": "PENDING"
+        }
+      }
     }
   },
-  "lastAssetAudit": "2026-11-27; added three new V6 hero cells from b81; final preview uses the existing Trương Bao (Thục) master in the fourth cell; runtime HTML embedding pending.",
+  "lastAssetAudit": "2026-12-03; registered 6 V6 one-master hero records with local portrait crops.",
   "discardedCells": [
     {
       "heroId": "wiki-mobile-hero-044",
