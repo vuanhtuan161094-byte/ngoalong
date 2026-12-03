@@ -285,7 +285,9 @@ def main():
         journey.screenshot(path=str(OUT/'journey-city.png'))
         open_recruit(journey,'zhao')
         assert journey.evaluate("window.__P2_QA__.getGame().roster.includes('zhao')")
-        journey.locator('.nlh-portrait-card[data-nlh-hero="zhao"]').click()
+        # The successful recruitment transaction already selects the new hero.
+        # The portrait rail is intentionally hidden on the Tavern screen.
+        assert journey.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")=='zhao'
         select_hero_system(journey,'training')
         journey.locator('[data-nlh-action="trainBatch"][data-nlh-count="10"]').click()
         assert journey.evaluate("window.__P2_QA__.getGame().hero.zhao.level")>1
