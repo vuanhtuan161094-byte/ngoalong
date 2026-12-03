@@ -8788,8 +8788,8 @@
         "qaExpectations": {
           "sameSeedFormationChoice": {
             "seed": 11275387,
-            "lowerLossPreset": "goose-kich",
-            "higherLossPreset": "goose-thu",
+            "lowerLossPreset": "arc-kich",
+            "higherLossPreset": "turtle-thu",
             "minimumCasualtyGap": 100,
             "provenance": {
               "classification": "SIMULATED",
@@ -8886,8 +8886,8 @@
         "qaExpectations": {
           "sameSeedFormationChoice": {
             "seed": 11475393,
-            "lowerLossPreset": "spear-kich",
-            "higherLossPreset": "fish-dieu",
+            "lowerLossPreset": "shield-kich",
+            "higherLossPreset": "shield-dieu",
             "minimumCasualtyGap": 80,
             "provenance": {
               "classification": "SIMULATED",
