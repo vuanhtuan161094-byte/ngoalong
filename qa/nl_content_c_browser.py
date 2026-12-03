@@ -197,6 +197,10 @@ def main():
               ['92','99','122'].every(id=>skillAudit.newSourceStatusIds.includes(id))&&
               skillAudit.simulatedFallback>0&&skillAudit.sourceEdition==='CURRENT_VNG_MOBILE_WIKI_VIETNAMESE'};
           checks.mobileNpcSkillAuditStats=skillAudit;
+          const mixed=c.describeSkill({name:'Loạn Thế Mưu Quyền',desc:'[Kế Sách] Toàn phe địch gây 3 lần sát thương, lần lượt thành 920%/100%/100% Mưu Công, Mưu Phòng của mục tiêu giảm 25%, duy trì 2 lượt. Trị liệu toàn phe ta (Mức trị liệu bằng 20% Mưu Công). Bản thân hồi 50+{X} sĩ khí.'},'strategist',false,[{id:'20',name:'Giáng Sách Tường',detail:'25% · 2 lượt'}]);
+          const suffixMorale=c.describeSkill({name:'Thiên Hạ Tam Ba',desc:'[Hỗ Trợ] Tướng khác của phe ta tăng 85+{X} sĩ khí, giảm 20 sĩ khí toàn phe địch.'},'support',false,[]);
+          checks.i03MixedDamageHealDescriptor=mixed.pattern==='all'&&mixed.kind==='magic'&&mixed.mult===9.2&&mixed.sourceHitCount===3&&mixed.sourceHitMultipliers.length===3&&Math.abs(mixed.sourceHitMultipliers[1]*9.2-1)<1e-9&&mixed.sourcePostDamageHeal?.count===1&&mixed.sourcePostDamageHeal?.mult===.2;
+          checks.i03PostposedMoraleRecipients=suffixMorale.sourceMoraleEffects.some(x=>x.scope==='enemies'&&x.delta===-20)&&suffixMorale.sourceMoraleEffects.some(x=>x.scope==='other-allies'&&x.delta>85)&&!suffixMorale.sourceMoraleEffects.some(x=>x.scope==='other-allies'&&x.delta<0);
           const simulatedNpc={slot:1,name:'QA NPC',skill:{name:'Kỹ năng thử',desc:'[Kế Sách] Gây sát thương và nhận [Hiệu ứng chưa hỗ trợ].'},effects:[]};
           const originalNpc=c.describeSkill(simulatedNpc.skill,'strategist',false,[]);
           const stableNpcA=c.mobileNpcPlayableSkill(simulatedNpc,'strategist',false,10,'qa-npc',false,originalNpc);
@@ -2331,7 +2335,8 @@ def main():
         audit=out.get("mobileNpcSkillAuditStats") or {}
         summary["skillAudit"]={key:audit.get(key) for key in (
             "totalUnits","sourceStatusIds","legacySourceStatusIds",
-            "unresolvedSecondaryEffects","sourceMoraleVariablesSimulated","sourceMoraleVariablesUnresolved") if key in audit}
+            "unresolvedSecondaryEffects","partialSecondaryEffects","retainedSecondaryText","postDamageHealUnits","orderedHitUnits","sourceMoraleVariablesSimulated","sourceMoraleVariablesUnresolved") if key in audit}
+        summary["secondaryGroups"]=audit.get("secondaryGroups", [])
         if "d03VoucherRuntime" in failed:
             summary["d03VoucherDiagnostics"]=out.get("d03VoucherDiagnostics")
         if "mobileNpcSkillAudit" in failed:
