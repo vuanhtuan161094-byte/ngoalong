@@ -4746,12 +4746,25 @@ function mobileApplyPoisonTransmission(actor,event){
  }
  return transmissions;
 }
+// D07/D09: expand actual sub-hits, never count aggregate damage again.
+function mobileCounterDirectHits(event){
+ const out=[];
+ for(const hit of event?.hits||[]){
+  if(!hit||hit.heal||hit.mobileCounter||hit.mobilePeriodic||hit.mobileSourceRedirect||hit.mobileSourceReflected||hit.mobileSourceNoCounter)continue;
+  for(const h of Array.isArray(hit.mobileSourceHits)?hit.mobileSourceHits:[hit]){
+   if(h&&h.amount>0&&!h.heal&&!h.mobileCounter&&!h.mobilePeriodic&&!h.mobileSourceRedirect&&!h.mobileSourceReflected&&!h.mobileSourceNoCounter)out.push(h);
+  }
+ }
+ return out;
+}
 function mobileResolveCounters(actor,event){
- if(!battle||battle.replay||!actor||actor.hp<=0||!event||event.actor!==actor.name||event.mode==='stunned')return [];
+ if(!battle||battle.replay||!actor||actor.hp<=0||!event||event.actor!==actor.name||event.mode==='stunned'||event.mobileCountersResolved)return [];
+ // One processing pass for each action event; per-hit effect 99 remains separate.
+ event.mobileCountersResolved=true;
  const enemies=actor.team==='p'?battle.e:battle.p,seen=new Set(),out=[],nghiaTuyetTriggers=[];
- for(const hit of (event.hits||[]).slice()){
+ for(const hit of mobileCounterDirectHits(event)){
   if(actor.hp<=0)break;
-  if(hit.team===actor.team||!(hit.amount>0)||hit.heal||hit.mobileSourceRedirect||hit.mobileSourceNoCounter)continue;
+  if(hit.team===actor.team)continue;
   const u=enemies.find(x=>x.slot===hit.slot&&x.hp>0);
   if(!u)continue;
   const nghiaTuyet=(u.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_NGHIA_TUYET&&effect.turns>0&&String(effect.mobileSource?.sourceEffectId)==='99');
