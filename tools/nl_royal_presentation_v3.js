@@ -274,11 +274,54 @@
   const scene=window.__NL_PREMIUM_SCENES__?.city||window.__NL_RC_CITY_ART__;if(scene)root.style.setProperty('--rc-building-scene','url("'+scene+'")');
   const panel=root.querySelector(':scope>.panel.mini-box')||root.querySelector('.panel');if(!panel)return;
   panel.classList.add('rc-v3-building-detail');panel.dataset.rcComponent='building-detail-card';
-  const head=panel.querySelector(':scope>h3');if(!head||head.dataset.rcIconBound)return;
-  const pill=head.querySelector('.pill');const label=head.textContent.replace(/^\p{Extended_Pictographic}[\uFE0F\u200D\s]*/u,'').replace(pill?.textContent||'','').trim();
+  const head=panel.querySelector(':scope>h3');if(!head)return;
+  let pill=head.querySelector('.pill');
+  let label=head.textContent.replace(/^\p{Extended_Pictographic}[\uFE0F\u200D\s]*/u,'').replace(pill?.textContent||'','').trim();
   const id=/nông|ruộng|lương/i.test(label)?'grain':/chợ|thương/i.test(label)?'market':/mỏ|khai thác/i.test(label)?'mine':/quân|trại/i.test(label)?'barracks':/rượu|tửu/i.test(label)?'tavern':/học|khoa|phủ/i.test(label)?'academy':'palace';
-  const mark=document.createElement('span');mark.className='rc-v3-panel-mark';mark.innerHTML=icon(id);mark.setAttribute('aria-hidden','true');
-  head.replaceChildren(mark,document.createTextNode(label),...(pill?[pill]:[]));head.dataset.rcIconBound='1';
+  if(!head.dataset.rcIconBound){
+   const mark=document.createElement('span');mark.className='rc-v3-panel-mark';mark.innerHTML=icon(id);mark.setAttribute('aria-hidden','true');
+   head.replaceChildren(mark,document.createTextNode(label),...(pill?[pill]:[]));head.dataset.rcIconBound='1';
+  }
+  if(panel.dataset.rcBuildingComposed==='1')return;
+  const description=panel.querySelector(':scope>p'),line=panel.querySelector(':scope>.line'),cost=line?.querySelector('.cost');
+  if(!description||!line)return;
+  pill=head.querySelector('.pill');
+  const currentLevel=Number(pill?.textContent.match(/\d+/)?.[0])||1;
+  const showcase=document.createElement('section');showcase.className='rc-v3-building-showcase';
+  const top=document.createElement('div');top.className='rc-v3-building-showcase-top';
+  const bigMark=head.querySelector('.rc-v3-panel-mark')?.cloneNode(true);if(bigMark){bigMark.className='rc-v3-building-emblem';bigMark.setAttribute('aria-hidden','true');}
+  const kicker=document.createElement('small');kicker.textContent='CÔNG TRÌNH THÀNH TRÌ';
+  top.append(kicker);if(bigMark)top.append(bigMark);
+  const overview=document.createElement('div');overview.className='rc-v3-building-overview';overview.append(head,description);
+  const returnButton=document.createElement('button');returnButton.type='button';returnButton.className='rc-v3-building-back';returnButton.dataset.rcWorldOpenMap='1';returnButton.innerHTML=icon('city')+'<span>Toàn cảnh thành trì</span>';
+  showcase.append(top,overview,returnButton);
+  const transactionTitle=document.createElement('div');transactionTitle.className='rc-v3-building-transaction-title';
+  transactionTitle.innerHTML='<small>ĐIỀU HÀNH THÀNH TRÌ</small><h2>Chi phí nâng cấp</h2>';
+  const levelTrack=document.createElement('div');levelTrack.className='rc-v3-building-level-track';
+  const current=document.createElement('div');current.innerHTML='<small>CẤP HIỆN TẠI</small><b>Cấp '+currentLevel+'</b>';
+  const next=document.createElement('div');next.innerHTML='<small>CẤP SAU KHI NÂNG</small><b>Cấp '+(currentLevel+1)+'</b>';
+  const arrow=document.createElement('span');arrow.className='rc-v3-building-level-arrow';arrow.textContent='›';
+  levelTrack.append(current,arrow,next);
+  if(cost){
+   const raw=cost.textContent.trim(),items=raw.split('·').map(part=>part.trim()).filter(Boolean),resourceNames=[];
+   for(const part of items){
+    const clean=part.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu,' ').replace(/\s+/g,' ').trim();
+    const match=clean.match(/^(.+?)\s+([\d][\d.,]*(?:\s*[KMB])?)$/i);if(!match)continue;
+    const resource=match[1].trim(),key=/bạc/i.test(resource)?'silver':/lương|lúa/i.test(resource)?'grain':/sắt/i.test(resource)?'iron':/uy danh/i.test(resource)?'merit':null;
+    if(!key)continue;
+    const chip=document.createElement('span');chip.className='rc-v3-building-resource';chip.innerHTML=icon(key)+'<span><small>'+resource+'</small><b>'+match[2].trim()+'</b></span>';resourceNames.push(chip);
+   }
+   if(resourceNames.length){cost.classList.add('rc-v3-building-costs');cost.replaceChildren(...resourceNames);}
+  }
+  const resourceGroup=document.createElement('div');resourceGroup.className='rc-v3-building-resource-group';
+  if(cost?.classList.contains('rc-v3-building-costs')){
+   const resourceHeading=document.createElement('small');resourceHeading.className='rc-v3-building-resource-heading';resourceHeading.textContent='TÀI NGUYÊN YÊU CẦU';
+   resourceGroup.append(resourceHeading,cost);
+  }
+  const costNote=document.createElement('p');costNote.className='rc-v3-building-native-note';costNote.textContent='Tài nguyên cần thiết lấy từ trạng thái thành chủ hiện tại.';
+  const inner=document.createElement('div');inner.className='rc-v3-building-transaction-body';inner.append(transactionTitle,levelTrack);if(resourceGroup.childElementCount)inner.append(resourceGroup);inner.append(costNote,line);
+  panel.replaceChildren(inner);panel.dataset.rcBuildingComposed='1';
+  const layout=document.createElement('div');layout.className='rc-v3-building-layout';layout.append(showcase,panel);root.replaceChildren(layout);root.classList.add('rc-v3-building-screen');
  }
  function decorateWorldLegacy(){
   if(app.dataset.nlScreen!=='world')return;

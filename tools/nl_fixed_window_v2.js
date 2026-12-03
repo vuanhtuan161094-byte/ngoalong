@@ -43,6 +43,11 @@
      const group=document.createElement('div');group.className=cls;host.insertBefore(group,nodes[0]);for(const node of nodes)group.append(node);return group;};
    const scene=window.__NL_PREMIUM_SCENES__||{};
    const panel=root.matches('[data-nlc-panel]')?root:root.querySelector('[data-nlc-panel="campaign"],[data-nlc-panel="mobile-troops"]');
+   if(panel?.dataset.nlcPanel==='mobile-troops'&&panel.querySelector('.nl-rc-barracks-layout')){
+     panel.classList.add('nl-rc-barracks');
+     const bg=scene.barracks||scene.battle;
+     if(bg)panel.style.setProperty('--nl-rc-barracks-scene','url("'+bg+'")');
+   }
    if(panel&&['campaign','mobile-troops'].includes(panel.dataset.nlcPanel)){
      const military=panel.dataset.nlcPanel==='mobile-troops',parts=[...panel.children];
      const rows=parts.filter(x=>x.classList.contains('nlc-row'));
