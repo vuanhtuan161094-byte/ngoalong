@@ -25,7 +25,8 @@ def open_page(browser,stored=None,width=1280):
 def state(page): return page.evaluate("window.__P2_QA__.getGame()")
 def visible_window(page,selector):
  locator=page.locator(selector).first
- chooser=page.locator("#nl-screen-select")
+ if locator.is_visible():return locator
+ chooser=page.locator("#nl-screen-select:visible")
  if chooser.count():
   for index in range(chooser.locator("option").count()):
    chooser.select_option(str(index));page.wait_for_timeout(60)
@@ -45,12 +46,16 @@ def run():
   page.evaluate("g=>window.__P2_QA__.setGame(g)",game)
   page.locator('.nav[data-tab="heroes"]').click()
   page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  # This fixture uses the established stage-1 project route, not the source NPC route.
+  page.locator('[data-nl-recruit-method]').select_option('legacy')
   search=page.locator('[data-nl-recruit-query]')
   search.fill(key);page.locator('[data-nl-recruit-search]').click()
   candidate=page.locator('[data-nl-unified-recruit-id="'+key+'"]')
   check("candidate appears in real Heroes UI",candidate.count()==1 and candidate.is_enabled())
   before=state(page)
   candidate.click()
+  confirmation=page.locator('[data-rc-recruit-success-close]:visible')
+  if confirmation.count():confirmation.first.click()
   hired=state(page)
   check("real Heroes UI recruits exactly one new hero and charges once",key in hired["roster"] and key not in before["roster"] and before["silver"]-hired["silver"]==PACK["heroes"]["hero207Unlocks"][key]["silverCost"])
   page.locator('.nav[data-tab="equipment"]').click()

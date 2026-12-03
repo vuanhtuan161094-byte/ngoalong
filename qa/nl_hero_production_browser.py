@@ -32,6 +32,10 @@ def open_recruit(page,hero_id):
             if target.is_visible():break
     target.scroll_into_view_if_needed()
     target.click(timeout=10000)
+    confirmation=page.locator('[data-rc-recruit-success-close]:visible')
+    if confirmation.count():
+        confirmation.first.click()
+        assert not page.locator('.rc-recruit-success-shade:visible').count()
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     report={'viewport':[1280,720],'html_sha256':hashlib.sha256((ROOT/'index.html').read_bytes()).hexdigest(),'screens':[],'page_errors':[],'acceptance':'PENDING_OWNER_VISUAL_REVIEW'}
