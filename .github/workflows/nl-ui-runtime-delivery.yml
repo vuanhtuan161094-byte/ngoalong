@@ -52,6 +52,15 @@ jobs:
           path: qa/e-ui-runtime/
           if-no-files-found: error
           retention-days: 30
+      - name: Upload phone-friendly E04 JPG gallery
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-e04-jpg-gallery-${{ github.sha }}
+          path: |
+            qa/e-ui-runtime/jpg/*-runtime.jpg
+            qa/e-ui-runtime/manifest.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload canonical single-file offline game
         uses: actions/upload-artifact@v4
         with:
