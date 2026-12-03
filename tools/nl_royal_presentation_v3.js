@@ -549,6 +549,16 @@
   });
   deck.append(tabs,panes);layout.classList.remove('nl-pane-scaling');layout.classList.add('rc-v3-world-atlas');layout.dataset.rcWorldComposed='1';layout.dataset.rcComponent='world-atlas';layout.style.transform='none';layout.style.transformOrigin='top left';layout.style.width='100%';layout.style.height='100%';layout.replaceChildren(scene,deck);
  }
+ function composeCampaignChapterMap(){
+  if(app.dataset.nlScreen!=='campaign')return;
+  const layout=document.querySelector('#view>.grid-2:not(.rc-v3-campaign-atlas)'),scene=layout?.querySelector('.campaign-scene'),stages=scene?.querySelector('.stage-grid'),panel=layout?.querySelector('.chapter-panel');
+  if(!layout||!scene||!stages||!panel)return;
+  layout.classList.remove('nl-pane-scaling');layout.classList.add('rc-v3-campaign-chapter-map');layout.dataset.rcChapterMap='1';layout.dataset.rcComponent='campaign-stage-select';layout.style.transform='none';layout.style.transformOrigin='top left';layout.style.width='100%';layout.style.height='100%';
+  const art=window.__NL_PREMIUM_SCENES__?.campaign;if(art)scene.style.setProperty('--rc-v3-chapter-art','url("'+art+'")');
+  for(const button of stages.querySelectorAll('[data-stage]')){button.dataset.rcComponent='campaign-stage-node';const mark=button.querySelector('.stage-icon');if(mark&&!mark.dataset.rcIconComposed){const glyph=button.disabled?'campaign':'palace';mark.innerHTML=icon(glyph,'rc-v3-stage-icon');mark.setAttribute('aria-hidden','true');mark.dataset.rcIconComposed='1';}}
+  const intel=panel.querySelector('.nl-enemy-intel'),simNote=intel?.querySelector('p:last-child'),v2Note=panel.querySelector('.nl-v2-intel>small');
+  for(const note of [simNote,v2Note])if(note&&!note.dataset.rcDisclosure){note.title=note.textContent.trim();note.dataset.rcDisclosure='simulated';note.textContent=note===simNote?'SIMULATED · đội hình và loại quân':'SIMULATED · Native P2 xử lý chiến đấu và thưởng';}
+ }
  function handleWorldPane(event){
   const button=event.target.closest?.('[data-rc-world-pane]');if(!button)return;
   const deck=button.closest('.rc-v3-world-command-deck');if(!deck)return;
@@ -607,7 +617,7 @@
   if(toolbar){const title=toolbar.querySelector('#nl-screen-title');if(title)title.dataset.rcComponent='screen-title-text';}
   composeMountedCity();battleLayout();
  }
- function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();decorateWorldLegacy();battleLayout();});}
+ function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();composeCampaignChapterMap();decorateWorldLegacy();battleLayout();});}
  install();
  if(typeof window.render==='function'&&!window.__NL_RC_V3_INITIALIZED__){
   window.__NL_RC_V3_INITIALIZED__=true;const prior=window.render;
