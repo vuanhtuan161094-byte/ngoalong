@@ -557,7 +557,7 @@
   const art=window.__NL_PREMIUM_SCENES__?.campaign;if(art)scene.style.setProperty('--rc-v3-chapter-art','url("'+art+'")');
   for(const button of stages.querySelectorAll('[data-stage]')){button.dataset.rcComponent='campaign-stage-node';const mark=button.querySelector('.stage-icon');if(mark&&!mark.dataset.rcIconComposed){const glyph=button.disabled?'campaign':'palace';mark.innerHTML=icon(glyph,'rc-v3-stage-icon');mark.setAttribute('aria-hidden','true');mark.dataset.rcIconComposed='1';}}
   const intel=panel.querySelector('.nl-enemy-intel'),simNote=intel?.querySelector('p:last-child'),v2Note=panel.querySelector('.nl-v2-intel>small');
-  for(const note of [simNote,v2Note])if(note&&!note.dataset.rcDisclosure){note.title=note.textContent.trim();note.dataset.rcDisclosure='simulated';note.textContent=note===simNote?'SIMULATED · đội hình và loại quân':'SIMULATED · Native P2 xử lý chiến đấu và thưởng';}
+  for(const note of [simNote,v2Note])if(note&&!note.dataset.rcDisclosure){note.title=note.textContent.trim();note.dataset.rcDisclosure='simulated';note.textContent=note===simNote?(note.title.includes('Wiki chưa xác nhận')?'SIMULATED · Wiki chưa xác nhận':note.title):'SIMULATED · Native P2 xử lý chiến đấu và thưởng';}
  }
  function handleWorldPane(event){
   const button=event.target.closest?.('[data-rc-world-pane]');if(!button)return;

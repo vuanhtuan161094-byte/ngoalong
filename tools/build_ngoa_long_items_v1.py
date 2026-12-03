@@ -417,6 +417,19 @@ def render(html: str, insertion: str) -> str:
         start = html.index(BEGIN)
         stop = html.index(END, start) + len(END)
         html = html[:start] + insertion + html[stop:]
+    # Keep the existing embedded presentation script synchronized with its source.
+    # Do not touch the surrounding UI assets, CSS or bootstrap.
+    begin = "/* === NL-ROYAL-PRESENTATION-V3 ==="
+    end = "/* === END NL-ROYAL-PRESENTATION-V3 === */"
+    if begin in html or end in html:
+        if html.count(begin) != 1 or html.count(end) != 1:
+            raise ValueError("Unbalanced Royal Presentation V3 script")
+        presentation = (TOOLS / "nl_royal_presentation_v3.js").read_text(encoding="utf-8").rstrip()
+        if not presentation.startswith(begin) or not presentation.endswith(end) or "</script" in presentation.lower():
+            raise ValueError("Invalid Royal Presentation V3 source")
+        start = html.index(begin)
+        stop = html.index(end, start) + len(end)
+        html = html[:start] + presentation + html[stop:]
     return apply_fixed_window(html)
 
 
