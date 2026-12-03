@@ -107,7 +107,7 @@ def main() -> None:
                   b3.next=Date.now()+999999;
                   const actor3=b3.e.find(unit=>unit.hp>0&&(unit.skill==='Vô Song'||unit.nlCDescriptor?.tag==='Vô Song'));
                   if(!actor3){out.crossBattle={error:'all-field skill unit missing',npcId:crossProbe.npcId};q.closeBattle('city');return out;}
-                  actor3.morale=100;const team3=b3.e.filter(unit=>unit.hp>0),actorHp3=actor3.hp,targets3=team3.filter(unit=>unit!==actor3).map(unit=>({id:unit.id,hp:unit.hp}));
+                  actor3.morale=130;const team3=b3.e.filter(unit=>unit.hp>0),actorHp3=actor3.hp,targets3=team3.filter(unit=>unit!==actor3).map(unit=>({id:unit.id,hp:unit.hp}));
                   c.perform(actor3);const event3=b3.events.at(-1);
                   out.crossBattle={npcId:crossProbe.npcId,targetMode:actor3.nlCDescriptor?.sourceTargetMode,actorId:actor3.id,actorHpBefore:actorHp3,actorHpAfter:actor3.hp,
                     targetsBefore:targets3,allyHits:(event3?.hits||[]).filter(hit=>hit.team===actor3.team&&hit.slot!==actor3.slot),
@@ -125,7 +125,7 @@ def main() -> None:
                   b4.next=Date.now()+999999;
                   const actor4=b4.e.find(unit=>unit.hp>0&&(unit.skill==='Tử Sanh'||unit.nlCDescriptor?.tag==='Tử Sanh'));
                   if(!actor4){out.selfHeal={error:'self-heal skill unit missing',npcId:healProbe.npcId};q.closeBattle('city');return out;}
-                  actor4.morale=100;actor4.hp=Math.max(1,actor4.maxHp-Math.min(1000,Math.floor(actor4.maxHp/2)));
+                  actor4.morale=130;actor4.hp=Math.max(1,actor4.maxHp-Math.min(1000,Math.floor(actor4.maxHp/2)));
                   const healBefore=actor4.hp,healSlot=actor4.slot,healTeam=actor4.team;c.perform(actor4);const event4=b4.events.at(-1);
                   out.selfHeal={npcId:healProbe.npcId,mode:actor4.nlCDescriptor?.pattern,targetMode:actor4.nlCDescriptor?.sourceHealTargetMode,
                     coefficient:actor4.nlCDescriptor?.mult,hpBefore:healBefore,hpAfter:actor4.hp,healHits:(event4?.hits||[]).filter(hit=>hit.heal&&hit.slot===healSlot&&hit.team===healTeam),
@@ -297,16 +297,19 @@ def main() -> None:
     cross_hits = cross.get("allyHits") or []
     assert len(cross_targets) >= 1 and len(cross_hits) == len(cross_targets), result
     assert all(hit.get("mobileSourceCrossTeam") and hit.get("amount", 0) > 0 for hit in cross_hits), result
+    assert all(hit.get("nlProjectMoraleDamage", {}).get("moraleAtCast") == 130 and hit["nlProjectMoraleDamage"]["bonusPercent"] == 30 and hit["nlProjectMoraleDamage"]["multiplier"] == 1.3 for hit in cross_hits), result
     assert all((row.get("hp", 0) < next(target["hp"] for target in cross_targets if target["id"] == row["id"]))
                for row in (cross.get("snapshot") or []) if row["id"] in {target["id"] for target in cross_targets}), result
     self_heal = result.get("selfHeal") or {}
     assert not self_heal.get("error") and self_heal.get("mode") == "heal" and self_heal.get("targetMode") == "SELF", result
     assert self_heal.get("coefficient") == 2.94 and self_heal.get("hpAfter", 0) > self_heal.get("hpBefore", 0), result
     assert any(hit.get("amount", 0) > 0 for hit in self_heal.get("healHits", [])), result
+    assert all("nlProjectMoraleDamage" not in hit for hit in self_heal.get("healHits", [])), result
     low_troop = result.get("lowTroop") or {}
     assert not low_troop.get("error") and low_troop.get("targetMode") == "LEAST_TROOPS", result
     assert low_troop.get("scaling") == "SIMULATED_LINEAR_50_PERCENT_AT_ZERO_CURRENT_HP", result
     assert low_troop.get("targetHit", {}).get("slot") == low_troop.get("expectedTarget", {}).get("slot"), result
+    assert low_troop.get("targetHit", {}).get("nlProjectMoraleDamage", {}).get("multiplier") == 1, result
     assert low_troop.get("targetHit", {}).get("mobileSourceLowTroopScaling") == low_troop.get("scaling"), result
     assert abs(low_troop.get("targetHit", {}).get("mobileSourceLowTroopMultiplier", 0)-low_troop.get("expectedMultiplier", 0)) < 1e-6, result
     status_apps = result.get("statusApplications") or {}
