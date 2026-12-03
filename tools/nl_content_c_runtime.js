@@ -400,6 +400,9 @@ function mobileHeroCanAwaken(id){
 function mobileHeroAwaken(id){
  if(!mobileHeroCanAwaken(id))return false;
  const q=mobileHeroNext(id),s=state();
+ // Migrated quality is an earned floor if no earlier paid receipt exists.
+ if(!obj(s.mobileHeroGrantFloors))s.mobileHeroGrantFloors={};
+ if(!s.mobileHeroRankReceipts[id+':'+q.from])s.mobileHeroGrantFloors[id]=Math.max(nat(s.mobileHeroGrantFloors[id]),q.from);
  for(const [n,v] of Object.entries(q.material))s.mobileHeroMaterials[n]-=v;
  s.mobileHeroRanks[id]=q.to;
  s.mobileHeroRankReceipts[id+':'+q.to]={sourceId:mobileHeroRecord(id).id,from:q.from,to:q.to,materials:q.material,classification:q.classification};
@@ -870,7 +873,7 @@ function mobileEliteSkillLevels(id){
 }
 function mobileEliteSkillQuote(id,pos){
  const entry=MOBILE_ELITE_APPEARANCES.get(String(id)),skill=entry?.appearance.skills[pos],track=MOBILE_ELITE.meta.skillUpgrades.find(x=>x.pos===pos);
- if(!entry||!skill||!track||mobileEliteLevel(id)<1)return null;
+ if(!entry||!skill||!track||state().mobileEliteUnlocked[String(id)]!==true||mobileEliteLevel(id)<1)return null;
  const current=mobileEliteSkillLevels(id)[pos],next=current+1;if(next>skill.levels.length)return null;
  const rule=track.levels.find(x=>x.level===next);if(!rule)return null;
  const exclusive=new Set(entry.appearance.exclusiveMaterialIds||[]),costs=Object.entries(MOBILE_ELITE.meta.materials).map(([mid,name])=>({id:'mat_'+mid,name,
@@ -2932,7 +2935,8 @@ function descriptor(skill,role,boss,effects=[]){
  const damageClause=damageStart>=0?text.slice(damageStart,damageStart+240).split(/[;。]/,1)[0]:'';
  const targetContext=damageStart>=0?fold.slice(0,Math.min(fold.length,damageStart+120)):fold;
  const percent=damageClause.match(/(\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)\s*%/);
- const damageLane=damageClause.toLocaleLowerCase('vi');
+ // Read the lane adjacent to the primary damage coefficient, not a later buff or recoil clause.
+ const damageLane=(percent?damageClause.slice(percent.index+percent[0].length,percent.index+percent[0].length+55).split(/[,.;。]/,1)[0]:damageClause).toLocaleLowerCase('vi');
  // Native P2 axes: Vật = atk/def; Pháp = catk/tdef; Mưu = matk/mdef.
  const sourceKind=/mưu công/.test(damageLane)?'magic':
    /pháp công|sát thương phép/.test(damageLane)?'tactic':
@@ -2970,6 +2974,9 @@ function descriptor(skill,role,boss,effects=[]){
    const orderedHits=sourceFold.match(/(\d+)\s+lan sat thuong,\s*lan luot la\s*([^.]+)/),orderedCoefficients=orderedHits?[...orderedHits[2].matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map(match=>Number(match[1].replace(',','.'))/100):[];
    const repeated=damageClause.match(/(\d+)\s*lần\s+(?:gây\s+)?(?:\d{1,3}(?:\.\d{3})+|\d+(?:[.,]\d+)?)\s*%/i);
    out.pattern=sourcePattern;out.kind=sourceKind;out.mult=amount/100;
+   if(sourcePattern!=='single'&&out.sourceTargetMode==='RANDOM_ENEMY')delete out.sourceTargetMode;
+   const recoil=sourceFold.match(/(?:^|[,.;])\s*ban than chiu\s*(\d+(?:[.,]\d+)?)\s*%\s*(vat|phap|muu) cong(?:[,. ;]|$)/);
+   if(recoil){const coefficient=Number(recoil[1].replace(',','.'))/100;if(Number.isFinite(coefficient)&&coefficient>0)out.sourceSelfDamage={kind:{vat:'physical',phap:'tactic',muu:'magic'}[recoil[2]],mult:Math.min(20,coefficient),sourceMultiplier:coefficient,classification:coefficient>20?'SOURCE_RECOIL_WITH_P2_SAFETY_CAP':'SOURCE_EXACT_RECOIL_COEFFICIENT'};}
    const moraleColumnAdditionalHit=sourceFold.match(/si khi giam cang nhieu.{0,50}st cang cao.{0,45}gay them cho dich hang thang\s+(\d+(?:[.,]\d+)?)\s*%\s*phap cong.{0,50}si khi muc tieu cang thap.{0,40}st cang cao/),
     moraleColumnDrain=out.sourceMoraleEffects.find(effect=>effect.scope==='targets'&&effect.delta<0);
    if(sourcePattern==='column'&&moraleColumnAdditionalHit&&moraleColumnDrain&&amount>0){
@@ -3568,7 +3575,7 @@ function mobileHeroExplicitTagApps(skill,existing=[]){
 }
 function mobileHeroSkill(id){
  if(id===MOBILE_CHILD_ID){const d=childSkillDescriptor(childState());return d?.nlMobileHeroSkill?d:null;}
- const quality=mobileHeroQuality(id),skill=quality?.stage?.skill;
+ const quality=mobileHeroQuality(id),record=mobileHeroRecord(id),skill=quality?.stage?.skill?.desc?quality.stage.skill:(record?.stages||[]).filter(t=>Number.isInteger(t.q)&&t.q<=quality?.growth?.q&&t.skill?.name&&t.skill?.desc).sort((a,b)=>a.q-b.q).at(-1)?.skill;
  if(!skill?.name||!skill.desc)return null;
  const effects=(skill.buffs||[]).map(id=>({id:String(id),name:MOBILE_BUFFS.records[String(id)]?.name})).filter(x=>x.name);
  const d=descriptor(skill,HEROES[id]?.type||'infantry',false,effects),fold=mobileTextKey(skill.desc);
@@ -4596,6 +4603,17 @@ function applyMobileSourceMoraleEffects(actor,event,descriptor,applyMorale=p2Mor
  event.state=p2Snapshot();battle.log=event.description;
  const log=document.getElementById('combat-log');if(log)log.textContent=event.description;
 }
+function applyMobileSourceSelfDamage(actor,event,d){
+ const recoil=d?.sourceSelfDamage;
+ if(!battle||battle.replay||battle.mode==='cltq'||!actor||actor.hp<=0||event?.actor!==actor.name||event.mode!=='skill'||!recoil||event.mobileSourceSelfDamage)return false;
+ const hit=mobileSingleHit(actor,actor,recoil.kind,recoil.mult,{mobileSourceNoStatusTriggers:true});
+ if(!hit)return false;
+ (event.hits||(event.hits=[])).push({...hit,mobileSourceSelfDamage:true,mobileSourceNoCounter:true});
+ event.mobileSourceSelfDamage={...recoil,amount:hit.amount};
+ event.description+=' · Tự chịu '+hit.amount+' sát thương.';
+ event.state=p2Snapshot();battle.log=event.description;
+ return true;
+}
 function applyMobileSourceCrossTeamDamage(actor,event,descriptor,applyHit=p2Hit){
  if(!battle||battle.replay||(!battle.nlContentC&&!descriptor?.nlMobileHeroSkill)||event?.actor!==actor?.name||event.mode==='stunned'||descriptor?.sourceTargetMode!=='ALL_UNITS_EXCEPT_SELF'||!descriptor?.sourceSkillClassification?.startsWith('SOURCE_DAMAGE_'))return 0;
  const same=actor.team==='e'?battle.e:battle.p,alreadyHit=new Set((event.hits||[]).filter(hit=>hit.team===actor.team).map(hit=>hit.slot));
@@ -4654,7 +4672,7 @@ function mobileHeroPassivePhase(passive){
  if(/truoc khi hanh dong|truoc moi hanh dong|khi bat dau (?:moi )?luot|khi ban than bat dau luot/.test(f))return 'before';
  if(/(?:khi|sau khi) (?:ban than )?(?:thi trien|dung|phat dong|su dung) (?:ky nang|chien phap)/.test(f))return 'skill';
  if(/(?:khi|sau khi) (?:ban than )?(?:danh thuong|tan cong thuong)/.test(f))return 'normal';
- if(/moi luot|sau khi hanh dong|khi tan cong/.test(f))return 'after';
+ if(/moi luot|sau khi hanh dong|khi tan cong|\d+\s+luot dau tran/.test(f))return 'after';
  if(/(?:vat|phap|muu) (?:cong|phong) cua ban than tang|ban than (?:duoc )?giam sat thuong/.test(f)&&!/khi |neu /.test(f))return 'opening';
  return null;
 }
@@ -4728,7 +4746,7 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false,phase='after
    if(trigger==='normal'&&event.mode!=='normal'||trigger==='skill'&&!(event.mode==='skill'||event.mobileSourceHeroMoraleCast===true)||!['after','normal','skill'].includes(trigger))return false;
  }else if(trigger!==phase)return false;
  const turn=phase==='before'?nat(actor.nlMobilePassiveTurns)+1:phase==='opening'?1:actor.nlMobilePassiveTurns||1;
- const first=Number(f.match(/(\d+)\s+luot dau/)?.[1])||0,duration=clamp(Number(f.match(/(?:duy tri|trong)\s+(\d+)\s+luot/)?.[1])||2,1,31);
+ const first=Number(f.match(/(\d+)\s+luot dau/)?.[1])||0,duration=clamp(Number(f.match(/(?:duy tri|trong)\s+(\d+)\s+luot/)?.[1])||(/(?:den khi|toi khi) ket thuc (?:tran|chien dau)/.test(f)?31:2),1,31);
  if(first&&turn>first)return false;
  const from=Number(f.match(/tu luot\s*(\d+)\s*tro di/)?.[1])||0;if(from&&turn<from)return false;
  const controlled=/neu ban than bi khong che/.test(f),hasControl=(actor.effects||[]).some(e=>e.turns>0&&[MOBILE_CONTROL_STATUS,MOBILE_SLEEP_STATUS,'mobile-source-freeze'].includes(e.kind));
@@ -4787,7 +4805,7 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false,phase='after
    const apps=mobileHeroExplicitTagApps(passive).filter(app=>!String(app.mechanic).startsWith('instant-')&&app.mechanic!=='pre-hit-moon-soul-break');
    for(const app of apps){
      if(app.requiresSourceEffectId||app.requiresAnySourceEffectIds||app.condition)continue;
-     const units=app.scope==='self'?[actor]:app.scope==='allies'?allies:app.scope==='enemies'?enemies:app.scope==='targets'?enemyTargets:[];
+     const units=app.scope==='self'?[actor]:app.scope==='allies'?allies:app.scope==='other-allies'?allies.filter(u=>u!==actor):app.scope==='enemies'?enemies:app.scope==='targets'?enemyTargets:[];
      for(const u of units)if(u.hp>0&&(app.chance>=1||p2Random()<clamp(Number(app.chance)||0,0,1))&&applyMobileSourceStatus(u,{...app,formulaClassification:app.formulaClassification||'SIMULATED_HERO_PASSIVE_STATUS'},actor))changed=true;
    }
  }
@@ -4854,7 +4872,7 @@ function mobilePassiveTargets(enemies,event,enemyTeam='e'){
  return {target:living.find(u=>u.slot===slot)||null,lineTargets:Number.isInteger(slot)?living.filter(u=>u.slot%3===slot%3):[]};
 }
 function mobileApplyTurnPassives(actor,event){
- if(!battle||battle.replay||battle.mode==='cltq'||actor?.team!=='p'||!event||event.actor!==actor.name||actor.hp<=0)return [];
+ if(!battle||battle.replay||battle.mode==='cltq'||actor?.team!=='p'||!event||event.actor!==actor.name||actor.hp<=0||event.mode==='elite-preaction')return [];
  const passives=actor.nlMobileHeroBuild?.passives||[];if(!passives.length)return [];
  // Match the owner-turn clock used by elite skills: a skipped action consumes a turn.
  actor.nlMobilePassiveTurns=nat(actor.nlMobilePassiveTurns)+1;
@@ -5128,6 +5146,7 @@ p2Perform=function(actor){
    }
    if(sourceSkillAction&&event?.mode!=='stunned')withMobileMoraleDamageCast(actor,nativeCostReady&&!moraleOnly,savedMorale,()=>applyMobileSourceCrossTeamDamage(actor,event,d));
    if(elitePreActionCleanse&&event?.actor===actor.name){event.description+=' · Tỏ Chí: giải '+elitePreActionCleanse+' hiệu ứng bất lợi trước hành động';event.state=p2Snapshot();battle.log=event.description;}
+   if(sourceSkillAction&&event?.mode==='skill')applyMobileSourceSelfDamage(actor,event,d);
    mobileAppendSourceRedirectHits(event);
    mobileAppendReflectionHits(event);
    mobileAppendSourceRevivalHits(event);
@@ -5214,7 +5233,7 @@ p2Target=function(actor,mode){
    const enemies=(actor.team==='p'?battle.e:battle.p).filter(unit=>unit.hp>0);
    return enemies.sort((a,b)=>a.hp-b.hp||a.slot-b.slot)[0]||null;
  }
- if(sourceSkill?.sourceHealTargetMode==='SELF'&&actor?.team==='e'&&plan)return actor;
+ if(sourceSkill?.sourceHealTargetMode==='SELF')return actor;
  if(actor?.nlMobileConfusionRedirect&&battle&&!battle.replay){
    const allies=(actor.team==='p'?battle.p:battle.e).filter(unit=>unit!==actor&&unit.hp>0);
    if(allies.length)return allies[Math.floor(p2Random()*allies.length)];
