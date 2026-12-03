@@ -25,7 +25,18 @@ with sync_playwright() as p:
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+2")
             if width>650:
                 assert page.evaluate("""() => {const sidebar=document.querySelector("#sidebar"), box=sidebar.getBoundingClientRect();return [...sidebar.querySelectorAll(".nav[data-tab],.rc-direct-tavern")].every(n=>{const r=n.getBoundingClientRect();return r.width>0&&r.height>0&&r.left>=box.left-2&&r.right<=box.right+2&&r.top>=box.top-2&&r.bottom<=box.bottom+2})}""")
-                assert page.evaluate("document.querySelector('.nlh-toolbar').getBoundingClientRect().width<=145")
+                # E04 intentionally uses a full-width bottom dock on hero screens,
+                # while the tavern can hide its development menu. Check geometry,
+                # reachability and clipping rather than the retired right-rail width.
+                assert page.evaluate("""() => {
+                  const root=document.querySelector('.nlh-root'),bar=root?.querySelector('.nlh-toolbar');
+                  if(!root||!bar)return false;
+                  if(root.dataset.premiumSystem==='recruit'&&getComputedStyle(bar).display==='none')
+                    return !!root.querySelector('[data-rc-tavern-menu]');
+                  const r=root.getBoundingClientRect(),b=bar.getBoundingClientRect();
+                  return b.width>0&&b.height>0&&b.left>=r.left-2&&b.right<=r.right+2&&b.top>=r.top-2&&b.bottom<=r.bottom+2&&
+                    [...bar.querySelectorAll('.nlh-system-button')].every(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0);
+                }""")
             if tab=="troops":
                 # Exercise the actual selected-hero control instead of merely checking a screenshot.
                 owner=page.locator("[data-hero-troop-owner]").get_attribute("data-hero-troop-owner")
