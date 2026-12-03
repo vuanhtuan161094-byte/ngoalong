@@ -452,7 +452,10 @@ function nlhFastArt(system,id,name){
  const img=(src,alt,binding,grade='')=>src?'<img class="nlh-stage-relic nlh-fast-relic" data-art-binding="'+hsEsc(binding)+'" src="'+src+'" alt="'+hsEsc(alt)+'">'+(binding==='family'?'<small class="nlh-art-caption">Ảnh đại diện cùng loại</small>':grade?'<small class="nlh-art-caption">'+hsEsc(grade)+'</small>':''):'';
  const missing='<div class="nlh-art-unavailable"><span class="e04-relic-placeholder" aria-hidden="true">'+nlhGlyph(system)+'</span><small>Chưa có ảnh riêng</small></div>';
  if(system==='specialWeapon'){
-  const art=nlhFastGear(name,'weapon');return {background:scenes.battle,picture:art?img(art.src,art.name,art.binding):missing};
+  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim();
+  const longDan=id==='zhao'&&norm(name)==='long dam thuong'?window.__RC_UI_ASSETS__?.weapon_long_dan:null;
+  const art=longDan?{src:longDan,name,binding:'generated'}:nlhFastGear(name,'weapon');
+  return {background:scenes.battle,picture:art?img(art.src,art.name,art.binding):missing};
  }
  if(system==='inheritance')return {background:scenes.towerBackground||scenes.battle,picture:img(pack.seal?.[name],name,'exact')||missing};
  if(system==='destiny'){

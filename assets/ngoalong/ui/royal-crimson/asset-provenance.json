@@ -125,6 +125,47 @@
         "integrated_in_game": true
       },
       "runtimeScreenshot": "/workspace/shared/e04r2-v3/local-review/G02-quoc-gia-art.jpg"
+    },
+    "longDanSpear": {
+      "status": "RECREATED; runtime WebP integrated and reviewed at 1280×720",
+      "provider": "OpenAI image_gen.imagegen",
+      "creationTimeUtc": "2026-12-03T15:31:55+00:00",
+      "prompt": "Create one production-ready item illustration for the premium Royal Crimson Three Kingdoms strategy game Mưu Định Tam Quốc: Zhao Yun's legendary Long Dan Liang Yin Qiang, the silver dragon spear. Show exactly one complete, tall Chinese spear, isolated and centered, from pointed blade to pommel, 3/4 view with a clear elegant silhouette. The leaf-shaped polished silver blade has restrained rose-gold filigree, a carved coiling dragon motif and a small crimson tassel; the dark lacquered shaft has subtle silver rings and a compact jade accent. Premium semi-realistic anime game CG, refined metal highlights, painterly material depth, controlled cinematic glints, clean readable silhouette at small screen size. Keep the weapon upright and fully inside a 2:3 portrait canvas with safe transparent margins. No character, no hand, no stand, no ground, no scene, no cards, no frame, no labels, no Chinese characters, no words, no watermark, no extra weapons.",
+      "original": {
+        "file": "assets/ngoalong/ui/royal-crimson/weapon-art/long-dam-thuong-master.png",
+        "dimensions": [
+          1024,
+          1536
+        ],
+        "sha256": "aa9c29f518f272d770e991933c5ba4525328d5509920355de654df9ee4c03a04",
+        "bytes": 1053429,
+        "toolOutputId": "exec-f4d764b2-a348-46aa-b4c0-f86b9a532f16"
+      },
+      "target": "Standalone transparent weapon sprite for Triệu Vân special weapon Long Đảm Thương in D05 hero systems. No gameplay data or stats changed.",
+      "derivatives": {
+        "runtime": {
+          "file": "assets/ngoalong/ui/royal-crimson/weapon-art/long-dam-thuong.webp",
+          "size": [
+            246,
+            1536
+          ],
+          "sha256": "4b7020176d791fcf5e0cf42b6d5f8f500e0bf0490578209f716de59c674584eb",
+          "bytes": 72358,
+          "mime": "image/webp",
+          "crop": "Alpha>10 bounds with 24px horizontal/vertical safety margin",
+          "runtimeKey": "weapon_long_dan",
+          "alpha": "Preserved; transparent background; no forced opaque fill"
+        }
+      },
+      "costEstimate": "Unknown; provider returned no spend estimate.",
+      "reviewStatus": "Passed Chromium runtime review: correct Zhao Yun special-weapon route, image loaded at 246×1536, missing-art placeholder absent, Save v5 retained, and no JavaScript page errors.",
+      "states": {
+        "image_created": true,
+        "file_exported": true,
+        "asset_qc_pass": true,
+        "integrated_in_game": true
+      },
+      "runtimeScreenshot": "docs/ui-studio/e04-runtime-delivery/updates/D05-long-dan/D05-runtime.jpg"
     }
   }
 }
