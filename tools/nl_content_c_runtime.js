@@ -919,7 +919,7 @@ function mobileEliteReservationValid(heroId,id){
  return !!(owned(heroId)&&entry&&state().mobileEliteUnlocked[key]===true&&mobileEliteLevel(key)>=1&&roleType&&mobileEliteForceRole(heroId)===role&&mobileHeroTroopAllowed(heroId,roleType));
 }
 function mobileEliteCanAssign(heroId,id){
- if(battle||!mobileEliteReservationValid(heroId,id))return false;
+ if(battle||!mobileEliteReservationValid(heroId,id)||String(state().mobileEliteAssigned[heroId])===String(id))return false;
  return !Object.entries(state().mobileEliteAssigned).some(([other,assigned])=>other!==heroId&&String(assigned)===String(id)&&mobileEliteReservationValid(other,assigned));
 }
 function mobileEliteAssign(heroId,id){
@@ -1675,17 +1675,39 @@ function mobileCanonicalSourceQuote(id){
  const q=mobileHeroRecruitQuote(candidate);
  return q.npcGate||q.arenaGate||q.sourceProgression||q.method==='voucher'?q:null;
 }
+// Apply the source acquisition rank only on a successful, source-gated recruit.
+function mobileSourceRecruitProfile(h,q){
+ const record=mobileHeroRecord(q.id),ranks=(record?.growth||[]).filter(r=>Number.isInteger(r.q)&&[r.lead,r.war,r.int].every(Number.isFinite));
+ const quality=mobileHeroEffectiveRank(ranks,q.acquisition?.quality,null)?.q;
+ const roles={1:'infantry',2:'spear',3:'cavalry',4:'archer',5:'strategist'},types=mobileHeroTypePolicy(record?.units,h.type,null).types;
+ const baseType=Object.keys(roles).find(k=>roles[k]===h.type);
+ const type=types.size&&!types.has(Number(baseType))?roles[types.values().next().value]||h.type:h.type;
+ return {type,quality};
+}
+function mobileSourceRecruitFinalize(q,profile){
+ const s=state();
+ if(q.soul)s.soul-=q.soul;s.recruits[q.id]=true;
+ if(Number.isInteger(profile.quality)){
+  s.mobileHeroRanks[q.id]=Math.max(nat(s.mobileHeroRanks[q.id]),profile.quality);
+  if(!obj(s.mobileHeroGrantFloors))s.mobileHeroGrantFloors={};
+  s.mobileHeroGrantFloors[q.id]=Math.max(nat(s.mobileHeroGrantFloors[q.id]),profile.quality);
+ }
+ if(typeof NL_HERO207_BY_ID!=='undefined'&&NL_HERO207_BY_ID.has(q.id))nlHero207Register(q.id);
+}
 function mobileCanonicalSourceRecruit(id){
  const q=mobileCanonicalSourceQuote(id),h=HERO.get(id)||HEROES[id]||(typeof NL_HERO207_BY_ID!=='undefined'?NL_HERO207_BY_ID.get(id):null);
  if(!q?.ready||!h||battle||owned(id)||typeof nlRecruitCommit!=='function')return false;
- return nlRecruitCommit({...q,type:h.type,ready:()=>!!mobileCanonicalSourceQuote(id)?.ready&&!owned(id),
-  after:()=>{if(q.soul)state().soul-=q.soul;state().recruits[id]=true;if(typeof NL_HERO207_BY_ID!=='undefined'&&NL_HERO207_BY_ID.has(id))nlHero207Register(id);}});
+ const profile=mobileSourceRecruitProfile(h,q);
+ return nlRecruitCommit({...q,type:profile.type,ready:()=>!!mobileCanonicalSourceQuote(id)?.ready&&!owned(id),after:()=>mobileSourceRecruitFinalize(q,profile)});
 }
 function recruit(id){
  const h=HERO.get(id),s=state();
  if(battle||!h||owned(id))return false;
  const q=mobileHeroRecruitQuote(h);if(!q.ready)return false;
- if(typeof nlRecruitCommit==='function')return nlRecruitCommit({...q,type:h.type,ready:()=>heroReady(h)&&!owned(id),after:()=>{if(q.soul)s.soul-=q.soul;s.recruits[id]=true;}});
+ if(typeof nlRecruitCommit==='function'){
+   const hasSource=!!(q.npcGate||q.arenaGate||q.sourceProgression),profile=hasSource?mobileSourceRecruitProfile(h,q):{type:h.type};
+   return nlRecruitCommit({...q,type:profile.type,ready:()=>heroReady(h)&&!owned(id),after:()=>mobileSourceRecruitFinalize(q,profile)});
+ }
  if(q.method==='arena')return false;
  if(!payment({silver:q.silver}))return false;
  if(q.soul)s.soul-=q.soul;
