@@ -2884,6 +2884,7 @@ function descriptor(skill,role,boss,effects=[]){
    sourceMoraleVariableUnresolved=out.sourceMoraleEffects.some(effect=>effect.variable&&!Number.isFinite(effect.simulatedVariableAmount));
  const roleTagParts=new Set(['vat ly','thuong','c. phap','c.phap','ke','ke sach','ho tro','chien','chien phap']);
  const isSourceRoleTag=tag=>tag.split('+').every(part=>roleTagParts.has(part.trim()));
+ const isSourceCostTag=tag=>/^\s*\d+\s+si khi\s*$/.test(tag)&&Number.isSafeInteger(out.sourceMoraleCostRaw)&&Number(tag.match(/\d+/)[0])===out.sourceMoraleCostRaw;
  // Effect records are keyed by the captured Wiki ID. Some skill text uses the
  // short buff-page name while the NPC effect row exposes the longer effect
  // name (for example `[Phản]` versus effect ID 6 `Phản Kích`). Count a tag as
@@ -2899,7 +2900,7 @@ function descriptor(skill,role,boss,effects=[]){
    if(sourceName)appliedSourceTags.add(sourceName);
  }
  const unresolvedSourceTags=[...sourceFold.matchAll(/\[([^\]]+)\]/g)].map(match=>mobileTextKey(match[1]))
-   .filter(tag=>!isSourceRoleTag(tag)&&!appliedSourceTags.has(tag));
+   .filter(tag=>!isSourceRoleTag(tag)&&!isSourceCostTag(tag)&&!appliedSourceTags.has(tag));
  const unresolvedMoraleText=/(?:hoi(?: phuc)?|tang|giam|mat)\s+\d+(?:\s*\+\s*\{[^}]+\})?\s+si\s+khi/.test(sourceFold)&&!out.sourceMoraleEffects.length;
  const unresolvedDuration=/duy tri\s+\d+\s+luot/.test(sourceFold)&&!out.sourceApplications.length;
  const hasUnresolvedSecondary=unresolvedSourceTags.length>0||unresolvedMoraleText||unresolvedDuration;
@@ -3029,7 +3030,14 @@ function descriptor(skill,role,boss,effects=[]){
       sourceClauses:['Sĩ khí giảm càng nhiều, sát thương càng cao','Sĩ khí mục tiêu càng thấp, sát thương càng cao']};
     }
    }
-   if(orderedHits&&Number(orderedHits[1])===orderedCoefficients.length&&orderedCoefficients.length>1&&orderedCoefficients[0]>0&&orderedCoefficients.every(value=>Number.isFinite(value)&&value>=0&&value<=20)){
+   // Explicit per-hit attack axes. Do not infer a missing lane from later buffs.
+   const mixedHits=sourceFold.match(/(\d+)\s+lan sat thuong\s*,?\s*lan luot (?:la|bang|thanh)\s*((?:\d+(?:[.,]\d+)?\s*%\s*(?:vat|phap|muu) cong\s*(?:(?:[,/]|va)\s*)?)+)/);
+   const mixedParts=mixedHits?[...mixedHits[2].matchAll(/(\d+(?:[.,]\d+)?)\s*%\s*(vat|phap|muu) cong/g)].map(m=>({mult:Number(m[1].replace(',','.'))/100,kind:{vat:'physical',phap:'tactic',muu:'magic'}[m[2]]})):[];
+   if(mixedHits&&Number(mixedHits[1])===mixedParts.length&&mixedParts.length>1&&mixedParts.length<=20&&mixedParts[0].mult>0&&mixedParts.every(x=>Number.isFinite(x.mult)&&x.mult>=0&&x.mult<=20)){
+     out.kind=mixedParts[0].kind;out.mult=mixedParts[0].mult;out.sourceHitCount=mixedParts.length;
+     out.sourceHitMultipliers=mixedParts.map(x=>x.mult/out.mult);out.sourceHitKinds=mixedParts.map(x=>x.kind);
+     out.sourceHitCoefficientClassification='SOURCE_EXACT_ORDERED_DAMAGE_AXES_AND_COEFFICIENTS';
+   }else if(orderedHits&&Number(orderedHits[1])===orderedCoefficients.length&&orderedCoefficients.length>1&&orderedCoefficients[0]>0&&orderedCoefficients.every(value=>Number.isFinite(value)&&value>=0&&value<=20)){
      out.sourceHitCount=orderedCoefficients.length;out.sourceHitMultipliers=orderedCoefficients.map(value=>value/orderedCoefficients[0]);
      out.mult=orderedCoefficients[0];out.sourceHitCoefficientClassification='SOURCE_EXACT_ORDERED_COEFFICIENTS';
    }
@@ -3094,7 +3102,7 @@ function mobileSkillAudit(){
    sourceEffectUnits:0,sourceEffectRows:0,sourceEffectIds:new Set(),sourceEffectNames:new Set(),
    sourceStatusAdapted:0,sourceStatusAdaptedUnits:0,sourceStatusIds:new Set(),sourceStatusOnlyAdapted:0,
    sourceLeastTroopsTargets:0,sourceLowTroopScaledSkills:0,sourceConditionalMoraleBranches:0,
-   simulatedFallback:0,skillNames:new Set(),sourceExactSkillNames:new Set(),unresolvedSecondaryEffects:0,partialSecondaryEffects:0,retainedSecondaryText:0,secondaryEffectClassifications:{},unresolvedSkillNames:new Set(),secondaryGroups:{},postDamageHealUnits:0,orderedHitUnits:0};
+   simulatedFallback:0,skillNames:new Set(),sourceExactSkillNames:new Set(),unresolvedSecondaryEffects:0,partialSecondaryEffects:0,retainedSecondaryText:0,secondaryEffectClassifications:{},unresolvedSkillNames:new Set(),secondaryGroups:{},postDamageHealUnits:0,orderedHitUnits:0,mixedAxisHitUnits:0};
  for(const map of MAPS)for(const npc of map.npcs)for(const unit of npc.units||[]){
    rows.totalUnits++;const skill=unit.skill;
    const sourceExact=unit.provenance==='SOURCE_EXACT_WITH_P2_ADAPTER';
@@ -3131,6 +3139,7 @@ function mobileSkillAudit(){
    rows.secondaryEffectClassifications[secondary]=(rows.secondaryEffectClassifications[secondary]||0)+1;
    if(d.sourcePostDamageHeal)rows.postDamageHealUnits++;
    if(d.sourceHitCoefficientClassification==='SOURCE_EXACT_ORDERED_COEFFICIENTS')rows.orderedHitUnits++;
+    if(d.sourceHitCoefficientClassification==='SOURCE_EXACT_ORDERED_DAMAGE_AXES_AND_COEFFICIENTS')rows.mixedAxisHitUnits++;
    if(secondary.includes('UNRESOLVED')||secondary.startsWith('PARTIAL')){
      const key=JSON.stringify([skill.name,secondary]);
      const group=rows.secondaryGroups[key]||={name:skill.name,classification:secondary,count:0,example:skill.desc};
@@ -4131,13 +4140,15 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  }
  return hit;
 }
-function mobileRepeatHit(single,attacker,target,kind,mult,opts,count,perHitMultipliers=null){
+function mobileRepeatHit(single,attacker,target,kind,mult,opts,count,perHitMultipliers=null,perHitKinds=null){
  const hits=[];let amount=0;
  for(let i=0;i<count&&target.hp>0&&attacker.hp>0;i++){
    const dynamic=typeof perHitMultipliers==='function'?perHitMultipliers(i,target):null,
      multiplier=Number.isFinite(dynamic)?dynamic:Array.isArray(perHitMultipliers)&&Number.isFinite(perHitMultipliers[i])?perHitMultipliers[i]:
        Number.isFinite(dynamic?.multiplier)?dynamic.multiplier:1;
-   const h=single(attacker,target,kind,mult*multiplier,opts);if(!h)break;
+   const lane=Array.isArray(perHitKinds)&&['physical','tactic','magic'].includes(perHitKinds[i])?perHitKinds[i]:kind;
+   const h=single(attacker,target,lane,mult*multiplier,opts);if(!h)break;
+   if(Array.isArray(perHitKinds)&&i<perHitKinds.length)h.mobileSourceHitAxis=lane;
    if(dynamic&&typeof dynamic==='object')h.mobileSourceMoraleDamageScaling=dynamic;
    hits.push({...h});amount+=Math.max(0,Number(h.amount)||0);
  }
@@ -4325,7 +4336,7 @@ p2Hit=function(attacker,target,kind,mult=1,opts={}){
  const lowTroopMultiplier=mobileSourceLowTroopDamageMultiplier(d,target),adjustedMult=mult*lowTroopMultiplier*moonBonus;
  const perHitMultipliers=d?.sourceMoraleDamageScaling?((index,currentTarget)=>mobileSourceMoraleDamageMultiplier(d,currentTarget,index)):d?.sourceHitMultipliers;
  // Each hit is the existing P2 hit path; no additional action, reward or skill settlement.
- const hit=count>1&&!battle?.replay?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,opts,count,perHitMultipliers):mobileSingleHit(attacker,target,kind,adjustedMult,opts);
+ const hit=count>1&&!battle?.replay?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,opts,count,perHitMultipliers,d?.sourceHitKinds):mobileSingleHit(attacker,target,kind,adjustedMult,opts);
  if(hit&&holyExtra)hit.mobileSourceHolyBreak={sourceEffectId:'87',extraHits:holyExtra};
  if(hit&&moonEffects.length)hit.mobileSourceMoonBreak={sourceEffectId:'221',removed:moonEffects.map(e=>String(e.mobileSource?.sourceEffectId)),multiplier:moonBonus,classification:moonBreak.formulaClassification};
  if(hit&&lowTroopMultiplier>1){hit.mobileSourceLowTroopMultiplier=lowTroopMultiplier;hit.mobileSourceLowTroopScaling=d.sourceLowTroopScaling;}
