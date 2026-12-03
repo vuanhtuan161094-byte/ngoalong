@@ -85,14 +85,36 @@ function update(changes){settings={...settings,...changes,effects:number(changes
 function snapshot(){return {...settings};}
 function panel(){
  const s=settings;
- return `<section class="panel mini-box nl-audio-panel" data-nl-audio-settings><h3>🎼 Âm thanh</h3><p class="tiny">${Object.keys(sourceAudio).length?'Âm thanh và nhạc nền MatrixHan tích hợp offline, cue chưa ánh xạ dùng âm thanh dự phòng.':'Cue và nhạc nền tổng hợp offline.'}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;align-items:center"><label style="display:flex;align-items:center;gap:9px"><input type="checkbox" data-nlaudio-mute ${s.muted?'checked':''}> Tắt toàn bộ</label><label style="display:flex;align-items:center;gap:9px"><input type="checkbox" data-nlaudio-music ${s.music?'checked':''}> Nhạc nền</label><label>Hiệu ứng <div style="display:flex;align-items:center;gap:10px"><input style="flex:1;min-width:0" type="range" min="0" max="100" value="${Math.round(s.effects*100)}" data-nlaudio-effects aria-label="Âm lượng hiệu ứng"><output data-nlaudio-effects-value>${Math.round(s.effects*100)}%</output></div></label><label>Nhạc <div style="display:flex;align-items:center;gap:10px"><input style="flex:1;min-width:0" type="range" min="0" max="100" value="${Math.round(s.musicVolume*100)}" data-nlaudio-music-volume aria-label="Âm lượng nhạc"><output data-nlaudio-music-value>${Math.round(s.musicVolume*100)}%</output></div></label><button class="dark-button" data-nlaudio-action="preview">▶ Nghe thử</button></div><p class="tiny">Tùy chọn được lưu trên thiết bị riêng, không thay đổi Save v5.</p></section>`;
+ const cueCopy=Object.keys(sourceAudio).length
+  ?'Nhạc nền và hiệu ứng MatrixHan đã sẵn sàng phát offline.'
+  :'Hiệu ứng và giai điệu nền được tổng hợp trực tiếp trên thiết bị.';
+ return `<section class="rc-audio-settings" data-nl-audio-settings>
+  <article class="rc-audio-atmosphere" aria-label="Không gian âm thanh Tam Quốc">
+   <div class="rc-audio-orbit" aria-hidden="true"><svg viewBox="0 0 200 200" focusable="false"><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="62"/><circle cx="100" cy="100" r="41"/><path d="M100 12v40m0 96v40M12 100h40m96 0h40M38 38l28 28m68 68 28 28m0-124-28 28M66 134l-28 28"/><path d="M74 84v32l33-16z"/></svg></div>
+   <div class="rc-audio-atmosphere-copy"><small>THIẾT LẬP TRẢI NGHIỆM</small><h2>Âm hưởng Tam Quốc</h2><p>${cueCopy}</p></div>
+   <div class="rc-audio-source"><span class="rc-audio-source-dot"></span><span>${Object.keys(sourceAudio).length} âm thanh trong thư viện offline</span></div>
+  </article>
+  <section class="rc-audio-console" aria-label="Điều chỉnh âm thanh">
+   <header class="rc-audio-console-head"><div><small>THIẾT LẬP TRÊN THIẾT BỊ</small><h2>Hòa âm cung đình</h2></div><span class="rc-audio-local-badge">Lưu cục bộ</span></header>
+   <label class="rc-audio-switch-row"><span><b>Âm thanh hiệu ứng</b><small>Tiếng thao tác, kỹ năng và trận chiến</small></span><input type="checkbox" data-nlaudio-mute ${s.muted?'checked':''} aria-label="Tắt toàn bộ âm thanh"></label>
+   <label class="rc-audio-switch-row"><span><b>Nhạc nền</b><small>Phát giai điệu theo khu vực đang mở</small></span><input type="checkbox" data-nlaudio-music ${s.music?'checked':''} aria-label="Bật nhạc nền"></label>
+   <div class="rc-audio-volume-grid">
+    <label class="rc-audio-volume"><span><b>Hiệu ứng</b><output data-nlaudio-effects-value>${Math.round(s.effects*100)}%</output></span><input type="range" min="0" max="100" value="${Math.round(s.effects*100)}" data-nlaudio-effects aria-label="Âm lượng hiệu ứng"></label>
+    <label class="rc-audio-volume"><span><b>Nhạc nền</b><output data-nlaudio-music-value>${Math.round(s.musicVolume*100)}%</output></span><input type="range" min="0" max="100" value="${Math.round(s.musicVolume*100)}" data-nlaudio-music-volume aria-label="Âm lượng nhạc"></label>
+   </div>
+   <footer class="rc-audio-console-foot"><p>Các mức âm lượng được lưu riêng trên trình duyệt này, không làm thay đổi Save v5.</p><button class="rc-audio-preview" data-nlaudio-action="preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Nghe thử giai điệu</span></button></footer>
+  </section>
+ </section>`;
 }
 if(!NAV.some(item=>item[0]==='settings'))NAV.push(['settings','⚙️','Cài Đặt']);
 const oldRender=render;
 render=function(){
  if(tab!=='settings')return oldRender();
  resetDaily();tickSafe();renderResources();renderSidebar();
- $('view').innerHTML=head('Thiết lập trải nghiệm','Cài đặt','Điều chỉnh tiếng giao diện, trận đấu và nhạc nền.')+panel();
+ $('view').innerHTML=head('Thiết lập trải nghiệm','Cài đặt','Âm thanh được lưu riêng trên thiết bị này.')+panel();
+ const atmosphere=$('view').querySelector('.rc-audio-atmosphere');
+ const scene=window.__RC_UI_ASSETS__?.scene_campaign||window.__NL_PREMIUM_SCENES__?.campaign;
+ if(atmosphere&&scene)atmosphere.style.setProperty('--rc-audio-scene',`url("${scene}")`);
 };
 document.addEventListener('change',ev=>{
  const t=ev.target;if(t.matches?.('[data-nlaudio-mute]'))update({muted:t.checked});
