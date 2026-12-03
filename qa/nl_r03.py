@@ -93,7 +93,10 @@ def run():
         initial = state(page)
         check("R03 hydration keeps schema v5 and initializes independent evolution state", initial["version"] == 5 and initial["nlr03"] == {"schema": 1, "evolutions": {}})
         check("four late campaign encounters extend the 24-stage story without changing earlier entries", len(page.evaluate("window.__NL_R03_QA__.stages")) == 4 and page.evaluate("window.__NL_R03_QA__.stages[0].number") == 25 and page.evaluate("window.__NL_R03_QA__.stages[3].number") == 28)
-        page.locator('.nav[data-tab="campaign"]').click()
+        nav = page.locator('.nav[data-tab="campaign"]')
+        if not nav.is_visible():
+            page.locator('#rc-open-menu').click()
+        nav.click()
         stage25 = visible_window(page, '[data-stage="25"]')
         check("late encounter 25 stays locked until the first 24 campaign wins", stage25.count() == 1 and stage25.is_visible() and stage25.is_disabled())
 
@@ -109,7 +112,10 @@ def run():
         # semantic windows can otherwise cross the native ten-second tick.
         fixture["lastTick"] = page.evaluate("Date.now() + 86400000")
         page.evaluate("g=>window.__P2_QA__.setGame(g)", fixture)
-        page.locator('[data-tab="barracks"]').click()
+        nav = page.locator('.nav[data-tab="barracks"]')
+        if not nav.is_visible():
+            page.locator('#rc-open-menu').click()
+        nav.click()
         check("barracks exposes the 25-unit playable roster as five classes, tier training and branch choices", all(page.locator(f'[data-r03-select="{hero}"] option').count() == (7 if hero == "zhang" else 4) for hero in ("liu", "guan", "zhang", "sun", "zhou")))
         evolve_guan = visible_window(page, '[data-r03-evolve="guan"]')
         check("lineage choices are gated by a real level-2 barracks", evolve_guan.is_visible() and evolve_guan.is_disabled())
@@ -193,7 +199,10 @@ def run():
         page.evaluate("window.__P2_QA__.closeBattle('city')")
 
         # Change the cavalry path and prove the live player action selects a rear target.
-        page.locator('.nav[data-tab="barracks"]').click()
+        nav = page.locator('.nav[data-tab="barracks"]')
+        if not nav.is_visible():
+            page.locator('#rc-open-menu').click()
+        nav.click()
         choose_branch(page, "guan", "raider")
         page.evaluate("window.__P2_QA__.beginBattle(1,'campaign')")
         page.evaluate("""() => {
@@ -248,7 +257,10 @@ def run():
         unlocked["hero"] = {key: {"level": 32, "xp": 0, "troops": 900} for key in unlocked["roster"]}
         unlocked["p3TroopTier"] = {key: 4 for key in unlocked["roster"]}
         page.evaluate("g=>window.__P2_QA__.setGame(g)", unlocked)
-        page.locator('.nav[data-tab="campaign"]').click()
+        nav = page.locator('.nav[data-tab="campaign"]')
+        if not nav.is_visible():
+            page.locator('#rc-open-menu').click()
+        nav.click()
         stage25 = visible_window(page, '[data-stage="25"]')
         stage26 = visible_window(page, '[data-stage="26"]')
         check("stage 25 opens after real preceding-clearance state and stage 26 remains gated", not stage25.is_disabled() and stage26.is_disabled())
@@ -376,11 +388,17 @@ def run():
         final_boss_ok = ending_result.count() == 1 and end_report["won"] and end_report["stage"] == 28 and final_state["cleared"].count(28) == 1 and len(final_state["battleReports"]) == report_count
         check("final boss victory settles encounter 28 once and renders the end-of-campaign result", final_boss_ok)
         visible_window(page, '[data-end-battle="1"]').click()
-        page.locator('[data-tab="campaign"]').click()
+        nav = page.locator('.nav[data-tab="campaign"]')
+        if not nav.is_visible():
+            page.locator('#rc-open-menu').click()
+        nav.click()
         check("clearing encounter 28 of chapter 8 renders the ending and the final boss badge", page.locator('[data-nl-campaign-ending="1"]').count() == 1 and "28 cửa ải" in page.locator('[data-nl-campaign-ending="1"]').inner_text() and page.locator('[data-nl-boss="1"]').count() == 1)
 
         mobile = open_page(browser, 390, 844, stored=serialized)
-        mobile.locator('[data-tab="barracks"]').click()
+        nav = mobile.locator('.nav[data-tab="barracks"]')
+        if not nav.is_visible():
+            mobile.locator('#rc-open-menu').click()
+        nav.click()
         check("mobile evolution panel keeps all five class choices available", mobile.locator('[data-r03-select]').count() == 5 and mobile.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
         visible_window(mobile, '[data-r03-lineage]')
         mobile.screenshot(path=str(ROOT / "qa" / "nl-r03-mobile-lineage.png"),full_page=False)
