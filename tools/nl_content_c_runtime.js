@@ -1586,8 +1586,7 @@ function mobileHeroNpcRecruitGate(h,registry=NPC,cleared=state().cleared){
  const pinned=h&&MOBILE_HERO_NPC_RECRUIT_GATES[h.id],derived=h&&mobileHeroAcquisition(h)?.npcGate;
  const gate=pinned||derived;if(!gate)return null;
  const row=registry.get(gate.npcId);
- return {...gate,ready:!!row&&row.n.name===gate.npcName&&row.map.name===gate.mapName&&
-  (!pinned||String(row.map.sourceId)==='15')&&cleared?.[gate.npcId]===true};
+ return {...gate,ready:!!row&&row.n.name===gate.npcName&&(pinned?String(row.map.sourceId)==='15':row.map.name===gate.mapName)&&cleared?.[gate.npcId]===true};
 }
 // Build once per canonical identity from pinned source, never from roster order.
 const mobileHeroAcquisitionCache=new Map();
@@ -1619,19 +1618,37 @@ function mobileHeroAcquisition(h){
   classification:voucherOnly?'SOURCE_VOUCHER_ROUTE_SIMULATED_REDEMPTION':npcGate?'SOURCE_EXACT_NPC_CANDIDATE':'SOURCE_ACCESS_TEXT'});
  mobileHeroAcquisitionCache.set(h.id,result);return result;
 }
-function heroReady(h){if(mobileHeroAcquisition(h)?.method==='voucher')return false;const npcGate=mobileHeroNpcRecruitGate(h);if(npcGate)return npcGate.ready;return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
+// Existing NPC arena victories finance the offline exchange. Ranking score
+// is deliberately independent; no premium currency, no parallel roster.
+const MOBILE_ARENA_RECRUIT=Object.freeze({'3531':{level:170,cost:500},'3972':{level:220,cost:750}});
+function mobileArenaCredits(g=game){
+ const earned=25*Math.min(Math.floor(Number.MAX_SAFE_INTEGER/25),nat(g.arenaWins));
+ const receipts=Array.isArray(g.nlClassicA?.recruitReceipts)?g.nlClassicA.recruitReceipts:[];
+ const spent=[...new Set(receipts.filter(x=>x.method==='arena').map(x=>x.id))].reduce((n,id)=>n+(MOBILE_ARENA_RECRUIT[MOBILE_HERO_SOURCE.runtimeAliases[id]]?.cost||0),0);
+ return Math.max(0,earned-spent);
+}
+function mobileHeroArenaGate(h){
+ const ac=mobileHeroAcquisition(h),rule=ac&&MOBILE_ARENA_RECRUIT[ac.sourceId];
+ if(!rule||ac.sourceHall!==rule.level||ac.sourceMethod!=='arena')return null;
+ const commander=state().mobileCommanderLevel,hall=nat(game.nlCity?.levels?.nl_city_hall),credits=mobileArenaCredits();
+ return {sourceHall:rule.level,commanderRequired:rule.level,hallRequired:1,commander,hall,credits,cost:rule.cost,
+  ready:arenaAvailable()&&hall>=1&&commander>=rule.level&&credits>=rule.cost,
+  classification:'SOURCE_ARENA_ROUTE_SIMULATED_COMMANDER_GATE_AND_WIN_CREDITS'};
+}
+function heroReady(h){if(mobileHeroAcquisition(h)?.method==='voucher')return false;const arena=mobileHeroArenaGate(h);if(arena)return arena.ready;const npcGate=mobileHeroNpcRecruitGate(h);if(npcGate)return npcGate.ready;return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
 function mobileHeroRecruitQuote(h){
- const acquisition=mobileHeroAcquisition(h),npcGate=mobileHeroNpcRecruitGate(h);
- const method=acquisition?.method==='voucher'?'voucher':npcGate?'story':h.towerGate?'tower':'story';
+ const acquisition=mobileHeroAcquisition(h),npcGate=mobileHeroNpcRecruitGate(h),arenaGate=mobileHeroArenaGate(h);
+ const method=arenaGate?'arena':acquisition?.method==='voucher'?'voucher':npcGate?'story':h.towerGate?'tower':'story';
  return {id:h.id,name:h.name,faction:h.faction||'',method,stage:npcGate?.npcId||h.gate,
-  silver:method==='voucher'?0:h.silver,soul:method==='tower'?h.soulCost:0,tower:method==='tower'?h.towerGate:0,
-  npcGate,acquisition,ready:heroReady(h),source:npcGate?.classification||h.provenance};
+  silver:['voucher','arena'].includes(method)?0:h.silver,soul:method==='tower'?h.soulCost:0,tower:method==='tower'?h.towerGate:0,
+  npcGate,arenaGate,acquisition,ready:heroReady(h),source:arenaGate?.classification||npcGate?.classification||h.provenance};
 }
 function recruit(id){
  const h=HERO.get(id),s=state();
  if(battle||!h||owned(id))return false;
  const q=mobileHeroRecruitQuote(h);if(!q.ready)return false;
  if(typeof nlRecruitCommit==='function')return nlRecruitCommit({...q,type:h.type,ready:()=>heroReady(h)&&!owned(id),after:()=>{if(q.soul)s.soul-=q.soul;s.recruits[id]=true;}});
+ if(q.method==='arena')return false;
  if(!payment({silver:q.silver}))return false;
  if(q.soul)s.soul-=q.soul;
  game.roster.push(id);game.hero[id]={level:1,xp:0,troops:160};game.troopModes[id]=h.type;
@@ -5494,7 +5511,7 @@ function sealPanel(){
 }
 nlContentCHeroPanel=heroPanel;
 // Adapter supplies the original Content C eligibility and price, not a second catalogue UI.
-window.__NL_MOBILE_RECRUIT__=Object.freeze({guideQuote,guideRecruit,acquisition:id=>mobileHeroAcquisition({id}),resources:()=>({floor:floor(),soul:state().soul}),acquisitionRows:()=>Object.entries(MOBILE_HERO_SOURCE.runtimeAliases).map(([id,sourceId])=>({id,sourceId,acquisition:mobileHeroAcquisition({id})})),rows:()=>[...HERO.values()].map(mobileHeroRecruitQuote),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
+window.__NL_MOBILE_RECRUIT__=Object.freeze({guideQuote,guideRecruit,acquisition:id=>mobileHeroAcquisition({id}),resources:()=>({floor:floor(),soul:state().soul,arenaCredits:mobileArenaCredits()}),acquisitionRows:()=>Object.entries(MOBILE_HERO_SOURCE.runtimeAliases).map(([id,sourceId])=>({id,sourceId,acquisition:mobileHeroAcquisition({id})})),rows:()=>[...HERO.values()].map(mobileHeroRecruitQuote),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
 let beautyPage=0,beautyHero='',beautyGiftId='fam_9';
 function mobileBeautyPanel(){
  if(!owned(beautyHero))beautyHero=game.roster[0]||'';
@@ -5562,7 +5579,8 @@ function campaignPreparationPanel(){
   slots.map(id=>{const g=game.hero[id],cap=heroCap(id);return row(HEROES[id]?.name||id,'Lv '+g.level+' · '+fmt(g.troops)+'/'+fmt(cap)+' quân',btn('prepare-garrison',id,'Bổ sung',!!battle||game.reserve<=0||g.troops>=cap)+btn('prepare-train',id,'Luyện ×5',!!battle||game.silver<700));}).join('')+
   '<p class="tiny">Tất cả thao tác dùng tài nguyên thật, không cấp miễn phí. Đổi vị trí tướng tại Bày Binh Bố Trận.</p>');
 }
-const c0=renderCampaign,h0=renderHeroes,b0=renderBarracks,t0=renderTower,f0=renderFormation,city0=renderCity;
+const c0=renderCampaign,h0=renderHeroes,b0=renderBarracks,t0=renderTower,f0=renderFormation,city0=renderCity,arena0=renderArena;
+renderArena=function(){const rows=[...HERO.values()].map(mobileHeroRecruitQuote).filter(q=>q.arenaGate);return arena0()+pane('mobile-arena-exchange','Đổi võ tướng Đấu Trường','<p>Điểm đổi: '+fmt(mobileArenaCredits())+' · +25 mỗi trận thắng NPC; không trừ điểm xếp hạng.</p>'+rows.map(q=>row(q.name,'Chỉ huy '+q.arenaGate.commanderRequired+' · Thành Chính 1 · '+q.arenaGate.cost+' điểm đổi',btn('recruit',q.id,owned(q.id)?'Đã có':'Đổi tướng',owned(q.id)||!!battle||!q.ready))).join(''));};
 renderCity=function(){return city0()+mobileTechPanel()+mobileBeautyPanel()+childPanel()+trainingPanel();};
 renderCampaign=function(){return c0()+campaignPreparationPanel()+campaignPanel();};renderHeroes=function(){return h0()+heroPanel();};renderBarracks=function(){return b0()+troopPanel()+mobileTroopPanel()+pane('mobile-elite-route','Tinh Nhuệ · Thống Soái','<p>Quản lý, nâng cấp, gán và hoàn trả Tinh Nhuệ tại Thống Soái của võ tướng đang chọn. Dùng cùng trạng thái quân đội và kho vật phẩm.</p><button class="gold-button" data-nl-army-commander="1">Mở Thống Soái</button>');};renderTower=function(){return t0()+towerPanel();};renderFormation=function(){return f0()+sealPanel();};
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-nlc-map]')&&MAP.has(e.target.value)){mapId=e.target.value;npcPage=0;render();}else if(e.target.matches?.('[data-nlc-train-hero]')){trainHero=e.target.value;render();}else if(e.target.matches?.('[data-nlc-child-name]')){childName=e.target.value;}else if(e.target.matches?.('[data-nlc-beauty-gift]')){beautyGiftId=e.target.value;render();}else if(e.target.matches?.('[data-nlc-beauty-hero]')){beautyHero=e.target.value;render();}else if(e.target.matches?.('[data-nlc-mobile-troop-search]')){mobileTroopSearch=e.target.value;mobileTroopPage=0;render();}else if(e.target.matches?.('[data-nlc-mobile-troop-type]')){mobileTroopType=e.target.value;mobileTroopPage=0;render();}else if(e.target.matches?.('[data-nlc-elite-force]')){mobileEliteForceId=e.target.value;const f=MOBILE_ELITE_FORCES.get(mobileEliteForceId);mobileEliteAppearanceId=String(f?.appearances?.[0]?.id||'');render();}else if(e.target.matches?.('[data-nlc-elite-appearance]')){mobileEliteAppearanceId=e.target.value;render();}else if(e.target.matches?.('[data-nlc-elite-hero]')){if(mobileSelectHero(e.target.value))render();}else if(e.target.matches?.('[data-nlc-elite-mode]')){state().mobileEliteNationMode=e.target.value;save();render();}else if(e.target.matches?.('[data-nlc-hero-search]')){heroSearch=e.target.value;heroPage=0;render();}else if(e.target.matches?.('[data-nlc-hero]')){if(mobileSelectHero(e.target.value))render();}else if(e.target.matches?.('[data-nlc-search]')){search=e.target.value;mapPage=0;const match=MAPS.find(x=>x.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));if(match){mapId=match.id;npcPage=0;}render();}else if(e.target.matches?.('[data-nlc-seal-search]')){sealSearch=e.target.value;sealPage=0;render();}else if(e.target.matches?.('[data-nlc-seal-from]')){sealFrom=clamp(Math.trunc(Number(e.target.value)||1),1,SEAL_MAX);render();}else if(e.target.matches?.('[data-nlc-seal-to]')){sealTo=clamp(Math.trunc(Number(e.target.value)||1),1,SEAL_MAX);render();}});
