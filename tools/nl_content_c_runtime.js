@@ -3106,6 +3106,19 @@ function descriptor(skill,role,boss,effects=[]){
  const d=mobileDescriptorCore(skill,role,boss,effects),f=mobileTextKey(skill?.desc||'');
  if(!skill?.desc)return d;
  const apps=d.sourceApplications||[],pre=[],rows=Array.isArray(effects)?effects:[],num=s=>Number(String(s).replace(',','.'));
+ // The original self-heal parser returned before examining the preceding damage.
+ // Parse the literal damage prefix separately, preserve the full source's effects.
+ const mixedSelf=f.match(/^(?:\[[^\]]+\]\s*)?(?:gay cho (?:1|mot) ke dich|toan phe dich chiu|dich tren hang (?:doc|ngang) chiu)\s+\d+(?:[.,]\d+)?\s*%\s*(?:vat cong|phap cong|muu cong|sat thuong vat ly)[.,;]\s*ban than nhan tri lieu\s*\(\s*muc tri lieu bang\s*(\d+(?:[.,]\d+)?)\s*%\s*muu cong\s*\)/);
+ if(mixedSelf){
+   const prefix=String(skill.desc).split(/[,.;]\s*Bản thân nhận trị liệu/i)[0];
+   const main=mobileDescriptorCore({...skill,desc:prefix},role,boss,[]);
+   if(main.sourceSkillClassification==='SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED'){
+     d.pattern=main.pattern;d.kind=main.kind;d.mult=main.mult;delete d.sourceHealTargetMode;delete d.sourceHealWaves;delete d.healCount;delete d.sourceNoHealing;
+     d.sourcePostDamageHeal={count:1,mult:num(mixedSelf[1])/100,kind:'magic',targetMode:'SELF',classification:'SOURCE_EXACT_DAMAGE_THEN_SELF_HEAL'};
+     d.sourceOrderedPhaseAdapter='DAMAGE_THEN_SELF_HEAL';
+     d.sourceSkillClassification=main.sourceSkillClassification;d.skillFieldProvenance.coefficient=main.skillFieldProvenance.coefficient;d.skillFieldProvenance.target=main.skillFieldProvenance.target;
+   }
+ }
  const sourceRow=id=>rows.find(e=>String(e.id)===id);
  const add=(id,scope,turns,values,extra={})=>{
    const row=sourceRow(id);if(!row)return null;
@@ -3115,7 +3128,11 @@ function descriptor(skill,role,boss,effects=[]){
  };
  const phaseHeal=f.match(/tri lieu (?:cho )?(?:tuong (?:co )?|dong doi )linh it nhat(?: phe ta)?\s+(\d+)(?:-(\d+))?\s+lan\s*\(\s*muc tri lieu bang\s*(\d+(?:[.,]\d+)?)\s*%\s*(vat|phap|muu) cong\s*\)/);
  const guard=f.match(/ban than nhan \[than toc\]\s+va\s+\[thu ho\],\s*duy tri\s*(\d+)\s*luot/);
- if(phaseHeal&&guard&&/dich tren hang doc/.test(f)){
+ const guardDamage=f.match(/dich tren hang doc chiu\s+(\d+)\s+lan\s+(\d+(?:[.,]\d+)?)\s*%\s*phap cong/);
+ if(phaseHeal&&guard&&guardDamage){
+   d.pattern='column';d.kind='tactic';d.mult=num(guardDamage[2])/100;d.sourceHitCount=num(guardDamage[1]);d.sourceHitMultipliers=Array(d.sourceHitCount).fill(1);
+   d.sourceHitCoefficientClassification='SOURCE_EXACT_REPEATED_EQUAL_COEFFICIENT';
+   d.sourceSkillClassification='SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED';d.skillFieldProvenance.coefficient='DERIVED_FROM_SOURCE';d.skillFieldProvenance.target='DERIVED_FROM_SOURCE';
    const row=sourceRow('4'),p=String(row?.detail||'').match(/(\d+(?:[.,]\d+)?)\s*%/);
    if(p)add('4','self',num(guard[1]),{incomingDamageMultiplier:Math.max(0,1-num(p[1])/100)},{kind:MOBILE_INCOMING_STATUS,mechanic:'damage-reduction',formulaClassification:'SOURCE_EXACT_EFFECT_DETAIL'});
    d.sourcePostDamageHeal={count:num(phaseHeal[1]),maxCount:num(phaseHeal[2]||phaseHeal[1]),mult:num(phaseHeal[3])/100,kind:{vat:'physical',phap:'tactic',muu:'magic'}[phaseHeal[4]],targetMode:'LOWEST_TROOPS_ALLY',classification:'SOURCE_EXACT_HEAL_RANGE_WITH_SEEDED_RESELECTION'};
@@ -3125,14 +3142,14 @@ function descriptor(skill,role,boss,effects=[]){
  if(preDefense){
    const coeff=[...preDefense[4].matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map(m=>num(m[1])/100);
    if(coeff.length===num(preDefense[3])&&coeff[0]>0){
-     d.pattern='all';d.kind='magic';d.mult=coeff[0];d.sourceHitCount=coeff.length;d.sourceHitMultipliers=coeff.map(x=>x/coeff[0]);
+     d.pattern='single';d.kind='magic';d.mult=coeff[0];d.sourceHitCount=coeff.length;d.sourceHitMultipliers=coeff.map(x=>x/coeff[0]);
      d.sourceHitCoefficientClassification='SOURCE_EXACT_ORDERED_COEFFICIENTS';
      const a=add('20','enemies',num(preDefense[2]),{incomingMagicDefenseMultiplier:Math.max(0,1-num(preDefense[1])/100)},{kind:MOBILE_MAGIC_DEFENSE_DOWN_STATUS,mechanic:'magic-defense-reduction',formulaClassification:'SOURCE_EXACT_PRE_DAMAGE_DEFENSE_REDUCTION'});
      if(a)pre.push(a);
      const heal=f.match(/tri lieu ban than va toan phe ta\s+(\d+)\s+lan\s*\(\s*muc tri lieu bang\s*(\d+(?:[.,]\d+)?)\s*%\s*muu cong\s*\)/);
      if(heal)d.sourcePostDamageHeal={count:num(heal[1]),mult:num(heal[2])/100,kind:'magic',targetMode:'ALL_ALLIES',classification:'SOURCE_TEAM_INCLUDES_CASTER_ONCE'};
      d.sourceOrderedPhaseAdapter='DEFENSE_DOWN_THEN_ORDERED_DAMAGE_THEN_TEAM_HEAL';
-     d.sourceSkillClassification='SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED';d.skillFieldProvenance.coefficient='DERIVED_FROM_SOURCE';d.skillFieldProvenance.target='DERIVED_ALL_ENEMIES_FROM_SOURCE_CLAUSE';
+     d.sourceSkillClassification='SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED';d.skillFieldProvenance.coefficient='DERIVED_FROM_SOURCE';d.skillFieldProvenance.target='SIMULATED_SINGLE_TARGET_FOR_UNSPECIFIED_DAMAGE_RECIPIENT';
    }
  }
  const dual=f.match(/gay cho muc tieu\s+2\s+lan\s+(\d+(?:[.,]\d+)?)\s*%\s*phap cong,\s*lan 1 si khi muc tieu cang cao sat thuong cang cao,\s*lan 2 linh muc tieu cang it sat thuong cang cao/);
@@ -3149,7 +3166,8 @@ function descriptor(skill,role,boss,effects=[]){
  if(/don vi linh it nhat va si khi nhieu nhat phe ta nhan \[kinh cuc 2\]/.test(f)){
    const a=apps.find(a=>String(a.sourceId)==='36');if(a){a.scope='lowest-troops-and-highest-morale-allies';a.formulaClassification='SOURCE_PERCENT_WITH_SIMULATED_P2_HP_BASIS';d.sourceOrderedPhaseAdapter='DAMAGE_THEN_TWO_ALLY_SELECTORS';}
  }
- if(pre.length){d.sourcePreDamageApplications=pre;d.sourceApplications=apps.filter(a=>!pre.includes(a));}else d.sourceApplications=apps;
+ if(pre.length)d.sourcePreDamageApplications=pre;
+ d.sourceApplications=apps;
  // Do not clear legacy unresolved labels; retain exact original audit and expose new executable phase coverage separately.
  return d;
 }
@@ -3160,7 +3178,7 @@ function mobileSkillAudit(){
    sourceEffectUnits:0,sourceEffectRows:0,sourceEffectIds:new Set(),sourceEffectNames:new Set(),
    sourceStatusAdapted:0,sourceStatusAdaptedUnits:0,sourceStatusIds:new Set(),sourceStatusOnlyAdapted:0,
    sourceLeastTroopsTargets:0,sourceLowTroopScaledSkills:0,sourceConditionalMoraleBranches:0,
-   simulatedFallback:0,skillNames:new Set(),sourceExactSkillNames:new Set(),unresolvedSecondaryEffects:0,partialSecondaryEffects:0,retainedSecondaryText:0,secondaryEffectClassifications:{},unresolvedSkillNames:new Set(),secondaryGroups:{},postDamageHealUnits:0,orderedHitUnits:0,mixedAxisHitUnits:0};
+   simulatedFallback:0,skillNames:new Set(),sourceExactSkillNames:new Set(),unresolvedSecondaryEffects:0,partialSecondaryEffects:0,retainedSecondaryText:0,secondaryEffectClassifications:{},unresolvedSkillNames:new Set(),secondaryGroups:{},postDamageHealUnits:0,orderedHitUnits:0,mixedAxisHitUnits:0,orderedSourcePhaseUnits:0,orderedSourcePhaseGroups:{},retainedTextReview:{}};
  for(const map of MAPS)for(const npc of map.npcs)for(const unit of npc.units||[]){
    rows.totalUnits++;const skill=unit.skill;
    const sourceExact=unit.provenance==='SOURCE_EXACT_WITH_P2_ADAPTER';
@@ -3196,6 +3214,15 @@ function mobileSkillAudit(){
    const secondary=String(d.skillFieldProvenance?.secondaryEffects||'UNCLASSIFIED');
    rows.secondaryEffectClassifications[secondary]=(rows.secondaryEffectClassifications[secondary]||0)+1;
    if(d.sourcePostDamageHeal)rows.postDamageHealUnits++;
+   if(d.sourceOrderedPhaseAdapter){rows.orderedSourcePhaseUnits++;rows.orderedSourcePhaseGroups[d.sourceOrderedPhaseAdapter]=(rows.orderedSourcePhaseGroups[d.sourceOrderedPhaseAdapter]||0)+1;}
+   if(secondary==='SOURCE_TEXT_RETAINED'){
+     const f=mobileTextKey(skill.desc).replace(/^\[[^\]]+\]\s*/,'').trim().replace(/\.$/,'');
+     const k=/^(?:gay cho (?:1|mot) ke dich|(?:toan phe dich|dich tren hang (?:doc|ngang)) chiu)\s+\d+(?:[.,]\d+)?\s*%\s*(?:vat cong|phap cong|muu cong|sat thuong vat ly)$/.test(f)?'DAMAGE_ONLY':
+       /^(?:tri lieu toan phe ta|ban than nhan tri lieu)\s*\(muc tri lieu bang\s*\d+(?:[.,]\d+)?\s*%\s*muu cong\)$/.test(f)?'HEAL_ONLY':
+       /(?:gay|chiu).*\bban than nhan tri lieu/.test(f)?'DAMAGE_THEN_SELF_HEAL':/ban than chiu\s+\d+.*%/.test(f)?'RECOIL':
+       /\[[^\]]+\]/.test(f)?'EXPLICIT_STATUS_TAG_REVIEW':/tri lieu/.test(f)?'HEAL_OTHER_CLAUSES_REVIEW':/si khi/.test(f)?'MORALE_CLAUSES_REVIEW':'OTHER_CLAUSES_REVIEW';
+     rows.retainedTextReview[k]=(rows.retainedTextReview[k]||0)+1;
+   }
    if(d.sourceHitCoefficientClassification==='SOURCE_EXACT_ORDERED_COEFFICIENTS')rows.orderedHitUnits++;
     if(d.sourceHitCoefficientClassification==='SOURCE_EXACT_ORDERED_DAMAGE_AXES_AND_COEFFICIENTS')rows.mixedAxisHitUnits++;
    if(secondary.includes('UNRESOLVED')||secondary.startsWith('PARTIAL')){
@@ -4609,6 +4636,7 @@ function applyMobileSourceApplications(actor,event,descriptor){
  const applied=[],checks=[],conditionalChecks=[];
  const initialSourceIds=new Map([...(battle.p||[]),...(battle.e||[])].map(u=>[u,new Set((u.effects||[]).filter(e=>e.turns>0).map(e=>String(e.mobileSource?.sourceEffectId||'')))]));
  for(const app of descriptor.sourceApplications){
+  if(descriptor.sourcePreDamageApplications?.some(a=>String(a.sourceId)===String(app.sourceId)))continue; // already settled by native hit path
   if(battle.mode==='cltq'&&app.pvpDisabled)continue;
   if(app.mechanic==='pre-hit-moon-soul-break')continue; // settled once in p2Hit before damage
   for(const target of new Set(mobileSourceApplicationTargets(actor,event,app,descriptor))){
@@ -4750,7 +4778,7 @@ function applyMobileSourcePostDamageHeal(actor,event,d){
  const same=actor.team==='e'?battle.e:battle.p,receipts=[];
  const waves=plan.maxCount>plan.count?plan.count+Math.floor(p2Random()*(plan.maxCount-plan.count+1)):plan.count;
  for(let wave=0;wave<waves&&actor.hp>0;wave++){
-   const living=same.filter(u=>u.hp>0),targets=plan.targetMode==='LOWEST_TROOPS_ALLY'?living.sort((a,b)=>a.hp-b.hp||a.slot-b.slot).slice(0,1):living;
+   const living=same.filter(u=>u.hp>0),targets=plan.targetMode==='SELF'?[actor]:plan.targetMode==='LOWEST_TROOPS_ALLY'?living.sort((a,b)=>a.hp-b.hp||a.slot-b.slot).slice(0,1):living;
    for(const target of targets){
      if(actor.hp<=0)break;
      const lane=plan.kind==='tactic'?'catk':plan.kind==='physical'?'atk':'matk',base=Math.max(1,(Number(actor.matk)||0)*.85+45),factor=((Number(actor[lane])||0)*.85+45)/base;
