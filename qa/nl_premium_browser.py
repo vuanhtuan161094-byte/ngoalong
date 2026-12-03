@@ -14,6 +14,7 @@ with sync_playwright() as p:
         page.set_viewport_size({"width":width,"height":height})
         page.locator('.nav[data-tab="heroes"]').click()
         page.wait_for_function("document.querySelectorAll('.nlh-system-button').length===12",timeout=120000)
+        assert page.evaluate("""() => {const ids=['cao','liu','guan','zhang','zhao','huang'];const art=__NL_HERO_ART_TEST__();return ids.every(id=>art[id]?.portrait&&art[id]?.character&&window.__NL_HERO_PORTRAIT__(id)===art[id].portrait&&window.__NL_HERO_SHOWCASE_ART__(id).character===art[id].character)}""")
         for tab in ("hero","training","troops","commander","specialWeapon","inheritance","destiny","equipment","formation","rewards","recruit","awakening"):
             if width>=1000 and page.locator('.nlh-root[data-premium-system="recruit"]').count() and not page.locator(".nlh-toolbar").is_visible():
                 page.locator("[data-rc-tavern-menu]").click()

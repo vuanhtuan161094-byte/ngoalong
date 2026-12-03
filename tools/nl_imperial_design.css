@@ -302,3 +302,21 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle:not(.e04-battle-d
 body[data-nl-art-direction="royal-crimson"] .nl-premium-battle:not(.e04-battle-details-open)>.nlb1-battle{visibility:hidden!important;pointer-events:none!important}
 body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .e04-battle-details-toggle{position:absolute;right:16px;top:108px;z-index:8;min-height:28px;padding:4px 12px;border:1px solid #d9aa9e99;border-radius:5px;background:#21131fe8;color:#ffedcb;font:600 11px "Be Vietnam Pro",sans-serif;cursor:pointer}
 body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .e04-battle-details-toggle:focus-visible{outline:2px solid #ffedcb;outline-offset:2px}
+
+/* E04 closure: independent troop presentation and bounded native hero controls. */
+@media(min-width:1000px){
+#app[data-nl-art-direction="royal-crimson"] #view .nlh-root:not([data-premium-system="recruit"]){grid-template-columns:minmax(154px,17%) minmax(0,1fr) minmax(120px,140px)!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nlh-root .nlh-toolbar{width:100%!important;max-width:140px!important;box-sizing:border-box!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nlh-root[data-premium-system="troops"] .nlh-showcase,#app[data-nl-art-direction="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .nlh-showcase{background:radial-gradient(ellipse at 50% 45%,#7c6a5044,#201b26 78%)!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-hero-troop-summary{min-height:76px;padding:8px 10px;border-bottom:1px solid #d9aa9e66;gap:12px;background:linear-gradient(90deg,#84334f66,transparent)}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-hero-troop-summary img{width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 3px 5px #100812)}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-hero-troop-summary b{font:600 19px/1.15 "Playfair Display",serif;color:#ffedcb}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-hero-troop-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-hero-troop-stats div{flex-direction:column;align-items:center;gap:3px;background:#21131fc9;border:1px solid #d9aa9e44;padding:6px 3px;text-align:center}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-hero-troop-stats b{color:#ffedcb;font-size:15px}
+}
+#app #view .e04-slot-symbol{display:grid;place-items:center;width:35px;height:35px;color:#c8ac86;opacity:.68}
+#app #view .e04-slot-symbol svg{width:26px;height:26px}
+#app #view .e04-relic-placeholder{display:grid;place-items:center;color:#c8ac86;opacity:.7;margin:0 auto 8px}
+#app #view .e04-relic-placeholder svg{width:56px;height:56px}
+#app #view .nlh-art-unavailable small{display:block;text-align:center}

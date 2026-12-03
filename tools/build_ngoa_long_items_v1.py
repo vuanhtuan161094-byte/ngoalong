@@ -341,6 +341,9 @@ def payload(private_wly2=None) -> str:
                 continue
             source = art_dir / asset["sourcePng"]
             runtime = art_dir / asset["runtimeWebp"]
+            # Canonical heroine naming provenance; still requires visual review.
+            if "female-" not in runtime.name:
+                raise ValueError(f"Non-heroine runtime asset in canonical manifest: {hero_id}/{kind}: {runtime.name}")
             source_bytes, runtime_bytes = source.read_bytes(), runtime.read_bytes()
             if not source_bytes.startswith(b"\x89PNG\r\n\x1a\n") or runtime_bytes[:4] != b"RIFF" or runtime_bytes[8:12] != b"WEBP":
                 raise ValueError(f"Invalid hero artwork file: {hero_id}/{kind}")

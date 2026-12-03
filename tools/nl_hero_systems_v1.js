@@ -60,10 +60,12 @@ function nlhsHero(id){
 nlhsState();save();
 function hsEsc(x){return typeof esc==='function'?esc(String(x??'')):String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function nlhHero(id){return HEROES[id]||NL_HERO207_BY_ID?.get(id)||{name:id,role:'Võ tướng',type:'unknown',faction:'Unknown',skill:'Chưa có mô tả kỹ năng'};}
-function nlhArt(id){const base=NL_HS_ART[id]||{};const key=({'Triệu Vân':'zhao','Hoàng Trung':'huang','Trương Phi':'zhang','Quan Vũ':'guan','Gia Cát Lượng':'zhuge','Tào Tháo':'cao'})[String(nlhHero(id).name||'').normalize('NFC')];const portrait=key&&window.__RC_UI_ASSETS__?.['portrait_'+key];return portrait?{portrait}:base;}
+// E04: canonical ID-bound heroine masters take precedence over review-only concept crops.
+function nlhArt(id){return NL_HS_ART[id]||{};}
 // Exact ID only. Never use another general's portrait as an identity fallback.
 window.__NL_HERO_PORTRAIT__=id=>{const a=nlhArt(id);return a.portrait||a.character||null;};
 window.__NL_HERO_SHOWCASE_ART__=id=>({splash:nlhArt(id).splash||null,character:nlhArt(id).character||null,portrait:nlhArt(id).portrait||null});
+if(window.__P2_ENABLE_QA__)window.__NL_HERO_ART_TEST__=()=>Object.fromEntries(['cao','liu','guan','zhang','zhao','huang'].map(id=>[id,{...NL_HS_ART[id]}]));
 function bindNativeHeroPortraits(){
  const root=document.getElementById('view');if(!root)return;
  function mount(el,id){if(!el)return;const src=id?window.__NL_HERO_PORTRAIT__(id):null;let im=el.querySelector(':scope > .nl-native-hero-portrait');if(!src){im?.remove();el.classList.remove('nl-native-hero-bound');return;}el.classList.add('nl-native-hero-bound');if(!im){im=document.createElement('img');im.className='nl-native-hero-portrait';im.alt='';im.decoding='async';el.prepend(im);}if(im.dataset.heroId!==id){im.src=src;im.dataset.heroId=id;}}
@@ -384,7 +386,7 @@ function nlhProfile(heroId){
  const h=nlhHero(heroId),d=nlhHeroStats(heroId),art=nlhArt(heroId),dev=nlhsHero(heroId);
  const mode=art[game.heroDevelopment?.artModes?.[heroId]]?game.heroDevelopment.artModes[heroId]:(art.character?'character':art.portrait?'portrait':'splash');
  const artSrc=art[mode]||art.character||art.portrait||art.splash;
- const img=artSrc?'<img class="nlh-character nlh-character-'+mode+'" src="'+artSrc+'" alt="'+(mode==='portrait'?'Chân dung':mode==='splash'?'Splash art':'Nữ tướng toàn thân')+' '+hsEsc(h.name)+'">':'<div class="nlh-character-fallback">'+hsEsc(String(h.name||'?').slice(0,1))+'</div>';
+ const img=artSrc?'<img class="nlh-character nlh-character-'+mode+'" src="'+artSrc+'" alt="'+(mode==='portrait'?'Chân dung':mode==='splash'?'Splash art':'Tranh toàn thân')+' '+hsEsc(h.name)+'">':'<div class="nlh-character-fallback">'+hsEsc(String(h.name||'?').slice(0,1))+'</div>';
  const modeNames={portrait:'Chân dung',splash:'Splash',character:'Toàn thân'};
  const artTabs=['portrait','splash','character'].filter(key=>art[key]).map(key=>'<button class="nlh-art-tab '+(mode===key?'selected':'')+'" data-nlh-action="artMode" data-nlh-mode="'+key+'" aria-label="Xem '+modeNames[key]+' '+hsEsc(h.name)+'">'+modeNames[key]+'</button>').join('');
  const bg=art.splash?'style="--nlh-splash:url(\''+art.splash+'\')"':'';
@@ -415,7 +417,7 @@ function nlhFastGear(name,category){
 function nlhFastArt(system,id,name){
  const pack=window.__NL_PREMIUM_ICONS__||{},scenes=window.__NL_PREMIUM_SCENES__||{};
  const img=(src,alt,binding,grade='')=>src?'<img class="nlh-stage-relic nlh-fast-relic" data-art-binding="'+hsEsc(binding)+'" src="'+src+'" alt="'+hsEsc(alt)+'">'+(binding==='family'?'<small class="nlh-art-caption">Ảnh đại diện cùng loại</small>':grade?'<small class="nlh-art-caption">'+hsEsc(grade)+'</small>':''):'';
- const missing='<div class="nlh-art-unavailable">Chưa có ảnh đúng loại</div>';
+ const missing='<div class="nlh-art-unavailable"><span class="e04-relic-placeholder" aria-hidden="true">'+nlhGlyph(system)+'</span><small>Chưa có ảnh riêng</small></div>';
  if(system==='specialWeapon'){
   const art=nlhFastGear(name,'weapon');return {background:scenes.battle,picture:art?img(art.src,art.name,art.binding):missing};
  }
@@ -434,7 +436,7 @@ function nlhFastArt(system,id,name){
   const gear=game.gear?.[id]||{},slots=Object.entries(SLOT_NAME||{});
   return {background:scenes.towerBackground||scenes.city,picture:'<div class="nlh-equipment-dressing"><div class="nlh-dressing-hero">'+((nlhArt(id).character||nlhArt(id).portrait)?'<img src="'+(nlhArt(id).character||nlhArt(id).portrait)+'" alt="'+hsEsc(nlhHero(id).name)+'">':'')+'</div><div class="nlh-gear-art-grid">'+slots.map(([slot,label])=>{
    const item=game.items?.find(x=>x.uid===gear[slot]),base=item&&EQUIPMENT[item.base],art=base&&nlhFastGear(base.name,'equipment');
-   return '<div class="nlh-gear-art-slot">'+(art&&art.binding==='exact'?'<img src="'+art.src+'" alt="'+hsEsc(base.name)+'" data-art-binding="exact">':'')+'<b>'+hsEsc(label)+'</b><small>'+hsEsc(base?.name||'Trống')+'</small></div>';
+   return '<div class="nlh-gear-art-slot">'+(art&&art.binding==='exact'?'<img src="'+art.src+'" alt="'+hsEsc(base.name)+'" data-art-binding="exact">':'<span class="e04-slot-symbol" aria-hidden="true">'+nlhGlyph('equipment')+'</span>')+'<b>'+hsEsc(label)+'</b><small>'+hsEsc(base?.name||'Trống')+'</small></div>';
   }).join('')+'</div></div>'};
  }
  return null;

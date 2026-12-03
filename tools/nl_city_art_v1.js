@@ -144,6 +144,12 @@ if(presentation){
  #app[data-nl-screen="arena"] #view .arena-emblem{background:linear-gradient(#21131f15,#21131f80),url("${p.arenaBackground}") center/cover!important;border:0!important;text-shadow:0 2px 6px #21131f}
  `;
 }
+// Compact legacy hitboxes, preserving native actions and painted map coordinates.
+style.textContent+=`@media(max-width:600px){
+ #app #view .city-visual .building[data-focus-building]{box-sizing:border-box!important;width:30px!important;min-width:0!important;height:34px!important;min-height:0!important;padding:0!important;gap:0!important;border:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
+ #app #view .city-visual .building[data-focus-building] .symbol{height:18px!important;min-height:0!important;width:100%!important;flex:none!important;margin:0!important}
+ #app #view .city-visual .building[data-focus-building] b,#app #view .city-visual .building[data-focus-building] small{font-size:7px!important;line-height:8px!important;padding:0!important;margin:0!important;white-space:nowrap!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;flex:none!important}
+}`;
 document.head.appendChild(style);
 const previousCity=renderCity;
 renderCity=function(){return previousCity().replace('THÀNH TRÌ · MỸ THUẬT P4','THÀNH TRÌ · CẢNH THÀNH V1');};
