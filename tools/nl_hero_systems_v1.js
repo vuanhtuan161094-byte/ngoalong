@@ -566,6 +566,7 @@ function nlhRecruitRows(){
  });
 }
 function nlhRecruitGate(h){
+ if(h.npcGate)return 'Thắng '+h.npcGate.npcName+' · '+h.npcGate.mapName;
  return h.method==='renown'?(h.stage?'Mốc '+h.stage+' · ':'')+'Uy danh '+h.prestige:h.method==='tower'?'Tháp '+h.tower+' · '+h.soul+' Tướng Hồn':h.method==='tavern'?'Mốc '+h.stage+' · Tửu Quán · lượt hội đàm':h.stage?'Mốc chiến dịch '+h.stage:'Tân thủ';
 }
 // Presentation-only candidate focus. Never write candidate preview to Save.

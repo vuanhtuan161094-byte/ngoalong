@@ -1577,11 +1577,21 @@ function guideRecruit(id){
  if(typeof nlRecruitCommit!=='function')return false;
  return nlRecruitCommit({id,name:h.name,type:h.type,method:q.method,stage:0,silver:q.silver,soul:q.soul,source:'GUIDE_20260930',ready:()=>{const now=guideQuote(id);return !!now?.ready&&!owned(id)&&game.silver>=now.silver;},after:()=>{if(q.soul)state().soul-=q.soul;state().recruits[id]=true;}});
 }
-function heroReady(h){return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
+// B02: pinned hero 3488, viTiers q1 access, campaign map15/NPC413.
+// Retain the existing simulated silver cost; only the acquisition gate changes.
+const MOBILE_HERO_NPC_RECRUIT_GATES=Object.freeze({
+ 'mobile-vng-hero-3488':Object.freeze({npcId:'wiki-m15-ai413',mapName:'Thiên Thủy',npcName:'Mã Hưu',sourceHeroId:'3488',classification:'SOURCE_EXACT_NPC_GATE_SIMULATED_RECRUIT_FEE'})
+});
+function mobileHeroNpcRecruitGate(h,registry=NPC,cleared=state().cleared){
+ const gate=h&&MOBILE_HERO_NPC_RECRUIT_GATES[h.id];if(!gate)return null;
+ const row=registry.get(gate.npcId);
+ return {...gate,ready:!!row&&row.n.name===gate.npcName&&String(row.map.sourceId)==='15'&&cleared?.[gate.npcId]===true};
+}
+function heroReady(h){const npcGate=mobileHeroNpcRecruitGate(h);if(npcGate)return npcGate.ready;return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
 function recruit(id){
  const h=HERO.get(id),s=state();
  if(battle||!h||owned(id)||!heroReady(h))return false;
- if(typeof nlRecruitCommit==='function')return nlRecruitCommit({id,name:h.name,method:h.towerGate?'tower':'story',stage:h.gate,silver:h.silver,soul:h.towerGate?h.soulCost:0,type:h.type,ready:()=>heroReady(h)&&!owned(id),after:()=>{if(h.towerGate)s.soul-=h.soulCost;s.recruits[id]=true;}});
+ if(typeof nlRecruitCommit==='function')return nlRecruitCommit({id,name:h.name,method:h.towerGate?'tower':'story',stage:mobileHeroNpcRecruitGate(h)?.npcId||h.gate,silver:h.silver,soul:h.towerGate?h.soulCost:0,type:h.type,source:mobileHeroNpcRecruitGate(h)?.classification||h.provenance,ready:()=>heroReady(h)&&!owned(id),after:()=>{if(h.towerGate)s.soul-=h.soulCost;s.recruits[id]=true;}});
  if(!payment({silver:h.silver}))return false;
  if(h.towerGate)s.soul-=h.soulCost;
  game.roster.push(id);game.hero[id]={level:1,xp:0,troops:160};game.troopModes[id]=h.type;
@@ -5224,7 +5234,7 @@ function campaignPanel(){const s=state(),list=MAPS.filter(x=>x.name.toLocaleLowe
  const progress=m.npcs.filter(n=>s.cleared[n.id]===true).length,bonus=mapBonus(m),next=nextNpc(),actual=mobileCampaignProgress(game);
  return pane('campaign','Thiên Hạ · Chinh phạt','<p>Đã vượt '+actual.npcCleared+'/'+actual.npcTotal+' NPC · '+actual.mapsCompleted+'/'+actual.mapTotal+' bản đồ · Cấp Chỉ huy '+s.mobileCommanderLevel+' · EXP '+s.mobileCommanderXp+'/1000 · '+s.soul+' Tướng Hồn. Cấp chỉ huy tăng theo nhịp mô phỏng; ngưỡng mở bản đồ dùng đúng Cấp mở Wiki.</p>'+weeklyCampaignPanel()+(next?row('Mục tiêu tiếp theo',next.map.name+' · '+next.n.name,btn('next-objective','','Đi tới',!!battle)):actual.campaignComplete?'<p>Đã hoàn thành chiến dịch chính.</p>':'<p>Không còn NPC đang mở. Kiểm tra cấp Chỉ huy và điều kiện mở bản đồ.</p>')+'<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><select data-nlc-map>'+options+'</select><div class="nlc-nav">'+btn('map-page','prev','Bản đồ trước',mapPage===0)+btn('map-page','next','Bản đồ sau',mapPage>=Math.ceil(list.length/20)-1)+'</div><b>'+esc(m.name)+' · '+progress+'/'+m.npcs.length+' · Cấp mở '+fmt(m.sourceUnlockLevel)+'</b><p>Thành tựu Wiki: '+fmt(bonus.silver)+' Bạc · '+fmt(bonus.gold)+' Vàng · '+fmt(bonus.soul)+' Tướng Hồn '+(bonus.sourceExact?'(Bạc/Vàng theo nguồn; Tướng Hồn mô phỏng)':'(mô phỏng)')+'</p>'+pages(m.npcs,npcPage,n=>row(n.name,(n.boss?'Boss · ':'')+n.units.length+' đội · Wiki Lv '+fmt(n.source?.level||n.level)+' · '+fmt(n.source?.troops||0)+' quân · lực '+fmt(n.source?.power||0)+' · '+fmt(npcReward(NPC.get(n.id),s.cleared[n.id]===true).silver)+' Bạc mô phỏng · '+npcMerit(NPC.get(n.id),s.cleared[n.id]===true)+' Chiến công Wiki · '+(n.sourceFormationIncomplete?'ngoại suy đội hình':'đội hình nguồn 3×3'),s.cleared[n.id]===true?btn('npc-repeat',n.id,'Tái chiến '+npcRepeatCount(n.id)+'/'+REPEAT_LIMIT,!!battle||!canReplayNpc(n.id)):btn('npc',n.id,'Xuất chiến',!readyNpc(n.id)||!!battle)),'npc-page'));
 }
-function heroPanel(){const s=state(),query=heroSearch.trim().toLocaleLowerCase('vi'),rows=[...HERO.values()].filter(h=>[h.name,h.faction,h.skill].some(v=>String(v||'').toLocaleLowerCase('vi').includes(query)));heroPage=Math.max(0,Math.min(heroPage,Math.ceil(rows.length/4)-1));return pane('heroes','Danh tướng mở rộng · '+HERO.size,'<p>Wiki index 364 danh tính; nguồn client có 373 hồ sơ. Ba ID Lưu Bị/Tôn Quyền/Tào Tháo nối vào tướng nền, sáu võ tướng ngoài index đã thêm theo ID detail. Điều kiện chiêu mộ và dạng kỹ năng P2 của sáu tướng này là mô phỏng; chỉ số, phe và mô tả kỹ năng lấy từ nguồn.</p><input data-nlc-hero-search placeholder="Tìm tên, phe hoặc kỹ năng" value="'+esc(heroSearch)+'"><p>Kết quả: '+rows.length+' · '+NL_CONTENT_C.counts.runtimeHeroes+' danh tính runtime</p>'+pages(rows,heroPage,h=>row(h.name,(h.faction||'')+' · '+h.skill+' · '+(h.towerGate?'Tháp '+h.towerGate+' · '+h.soulCost+' Tướng Hồn':'ải '+h.gate)+' · '+h.silver+' Bạc',btn('recruit',h.id,owned(h.id)?'Đã có':'Chiêu mộ',owned(h.id)||!!battle||!heroReady(h)||game.silver<h.silver)),'hero-page'));}
+function heroPanel(){const s=state(),query=heroSearch.trim().toLocaleLowerCase('vi'),rows=[...HERO.values()].filter(h=>[h.name,h.faction,h.skill].some(v=>String(v||'').toLocaleLowerCase('vi').includes(query)));heroPage=Math.max(0,Math.min(heroPage,Math.ceil(rows.length/4)-1));return pane('heroes','Danh tướng mở rộng · '+HERO.size,'<p>Wiki index 364 danh tính; nguồn client có 373 hồ sơ. Ba ID Lưu Bị/Tôn Quyền/Tào Tháo nối vào tướng nền, sáu võ tướng ngoài index đã thêm theo ID detail. Điều kiện chiêu mộ và dạng kỹ năng P2 của sáu tướng này là mô phỏng; chỉ số, phe và mô tả kỹ năng lấy từ nguồn.</p><input data-nlc-hero-search placeholder="Tìm tên, phe hoặc kỹ năng" value="'+esc(heroSearch)+'"><p>Kết quả: '+rows.length+' · '+NL_CONTENT_C.counts.runtimeHeroes+' danh tính runtime</p>'+pages(rows,heroPage,h=>row(h.name,(h.faction||'')+' · '+h.skill+' · '+(mobileHeroNpcRecruitGate(h)?'Thắng Mã Hưu · Thiên Thủy':h.towerGate?'Tháp '+h.towerGate+' · '+h.soulCost+' Tướng Hồn':'ải '+h.gate)+' · '+h.silver+' Bạc',btn('recruit',h.id,owned(h.id)?'Đã có':'Chiêu mộ',owned(h.id)||!!battle||!heroReady(h)||game.silver<h.silver)),'hero-page'));}
 let mobileTroopSearch='',mobileTroopType='all',mobileTroopPage=0;
 function mobileTraitPanel(){
  const u=mobileTroopAssigned(heroId),active=mobileTraitChoice(heroId);
@@ -5430,7 +5440,7 @@ function sealPanel(){
 }
 nlContentCHeroPanel=heroPanel;
 // Adapter supplies the original Content C eligibility and price, not a second catalogue UI.
-window.__NL_MOBILE_RECRUIT__=Object.freeze({guideQuote,guideRecruit,resources:()=>({floor:floor(),soul:state().soul}),rows:()=>[...HERO.values()].map(h=>({id:h.id,name:h.name,faction:h.faction||'',method:h.towerGate?'tower':'story',stage:h.gate,silver:h.silver,soul:h.towerGate?h.soulCost:0,tower:h.towerGate||0,ready:heroReady(h)})),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
+window.__NL_MOBILE_RECRUIT__=Object.freeze({guideQuote,guideRecruit,resources:()=>({floor:floor(),soul:state().soul}),rows:()=>[...HERO.values()].map(h=>({id:h.id,name:h.name,faction:h.faction||'',method:h.towerGate?'tower':'story',stage:h.gate,silver:h.silver,soul:h.towerGate?h.soulCost:0,tower:h.towerGate||0,npcGate:mobileHeroNpcRecruitGate(h),ready:heroReady(h)})),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
 let beautyPage=0,beautyHero='',beautyGiftId='fam_9';
 function mobileBeautyPanel(){
  if(!owned(beautyHero))beautyHero=game.roster[0]||'';
