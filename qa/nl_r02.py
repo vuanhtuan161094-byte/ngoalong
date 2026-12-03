@@ -256,6 +256,12 @@ def main():
         page.evaluate(f"""() => {{const q=window.__P2_QA__,b=q.debugBattle(),s=b.e.find(u=>u.skillKey==='nl-sima');b.seed=81173;s.morale=100;q.perform(s);}}""")
         page.screenshot(path=str(ROOT / "qa" / "nl-r02-desktop-battle.png"), full_page=False)
         check("desktop Chromium screenshot captures the real battle and AI combat log", page.locator("#battle-canvas").count() == 1 and "AI:" in page.locator("#combat-log").inner_text())
+        # E04 intentionally opens army intelligence on demand. Exercise the real
+        # player control rather than bypassing CSS or asserting a hidden panel.
+        details = page.locator(".e04-battle-details-toggle")
+        if details.count() and details.get_attribute("aria-expanded") == "false":
+            details.click()
+        page.locator("#battle-mobile-roster").wait_for(state="visible", timeout=10000)
         desktop_roster = page.evaluate("""() => {
           const root=document.querySelector('#battle-mobile-roster'),windowBox=document.querySelector('.battle-window').getBoundingClientRect(),cards=[...root.querySelectorAll('.mobile-roster-unit')];
           return {visible:getComputedStyle(root).display!=='none'&&root.getBoundingClientRect().height>0,cards:cards.map(card=>({slot:card.dataset.rosterSlot,text:card.innerText,box:(()=>{const r=card.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height};})(),nameSize:parseFloat(getComputedStyle(card.querySelector('.mobile-roster-name')).fontSize),metaSize:parseFloat(getComputedStyle(card.querySelector('.mobile-roster-meta')).fontSize)})),window:{bottom:windowBox.bottom}};
@@ -270,6 +276,10 @@ def main():
         mobile.evaluate(f"{qa}.beginBattle(1,'campaign')")
         mobile.wait_for_timeout(180)
         mobile.screenshot(path=str(ROOT / "qa" / "nl-r02-mobile-battle.png"), full_page=False)
+        details = mobile.locator(".e04-battle-details-toggle")
+        if details.count() and details.get_attribute("aria-expanded") == "false":
+            details.click()
+        mobile.locator("#battle-mobile-roster").wait_for(state="visible", timeout=10000)
         mobile_metrics = mobile.evaluate("""() => {
           const rect = selector => { const node=document.querySelector(selector); if(!node)return null; const r=node.getBoundingClientRect(); return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}; };
           const head=rect('.battle-head'), title=rect('.battle-head>div:first-child'), tools=rect('.battle-tools'), canvas=rect('#battle-canvas'), roster=rect('#battle-mobile-roster'), log=rect('#combat-log');
