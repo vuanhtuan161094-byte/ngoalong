@@ -93,7 +93,7 @@
     const comparison=previewBonuses?'<section class="nli-comparison" aria-label="So sánh chỉ số trang bị"><header><strong>So sánh sau khi trang bị</strong><span>'+escape(previewItem.definition.name)+'</span></header>'+
       (compareRows.length?'<div class="nli-compare-grid"><b>Thuộc tính</b><b>Hiện tại</b><b>Sau trang bị</b>'+compareRows.map(row=>'<span>'+escape(row.label)+'</span><span>'+money(row.before)+'</span><strong class="'+(row.after>row.before?'up':row.after<row.before?'down':'')+'">'+money(row.after)+(row.after>row.before?' (+'+money(row.after-row.before)+')':row.after<row.before?' (−'+money(row.before-row.after)+')':'')+'</strong>').join('')+'</div>':'<p>Không thay đổi chỉ số đang hiển thị.</p>')+'</section>':'';
     const setActivations=api.sets(state,heroId);
-    const slotCards=heroLoadout?'':SLOTS.slice(1).map(([slot,label])=>{
+    const slotCards=SLOTS.slice(1).map(([slot,label])=>{
       const uid=equipped[slot]??(slot==='artifact'?equipped.banner:null);
       const item=owned.find(x=>String(x.uid)===String(uid));
       return '<div class="nli-slot" data-slot="'+slot+'"><span>'+escape(label)+'</span>'+
@@ -108,7 +108,7 @@
     const candidates=shop?model.filter(row=>['SHOP','SHOP_OR_AUTHORIZED_REWARD'].includes(row.acquisitionRule?.kind))
       .filter(row=>(tab==='all'||tab===row.slot)&&
         (!search||row.name.toLocaleLowerCase('vi-VN').includes(search.toLocaleLowerCase('vi-VN')))):ownedFiltered;
-    const perPage=heroLoadout?6:30,pages=Math.max(1,Math.ceil(candidates.length/perPage));
+    const perPage=heroLoadout?4:30,pages=Math.max(1,Math.ceil(candidates.length/perPage));
     const currentPage=Math.min(Math.max(0,Math.floor(Number(page)||0)),pages-1);
     const visible=candidates.slice(currentPage*perPage,(currentPage+1)*perPage);
     const bagCards=(shop?[]:visible).map(item=>{
@@ -178,7 +178,7 @@
           (locked||!affordable(state,cost)?'disabled':'')+'>'+(locked?'Chưa mở':'Mua')+'</button></div></article>';
       }).join('');
     return '<style data-nli-style="1">'+STYLES+'</style>'+
-      '<section class="nli-panel" data-nli-root="1" '+(heroLoadout?'data-nli-hero-loadout="1"':'')+' aria-label="Trang bị">'+
+      '<section class="nli-panel '+(heroLoadout?'e04-loadout-panel':'')+'" data-nli-root="1" '+(heroLoadout?'data-nli-hero-loadout="1"':'')+' aria-label="Trang bị">'+
       '<header class="nli-heading"><h2>'+(heroLoadout?'Trang bị võ tướng':'Trang bị · Kho chiến cụ')+'</h2>'+
       '<div class="nli-balance">Bạc: '+money(state.silver)+
       ' · Vàng: '+money(state.gold||0)+
@@ -190,7 +190,7 @@
       (heroLoadout?'':'<div class="nli-switch"><button data-nli-shop="0" '+(!shop?'aria-pressed="true"':'')+'>Kho của tôi</button>'+
       '<button data-nli-shop="1" '+(shop?'aria-pressed="true"':'')+'>Tiệm trang bị</button></div>')+
       '<h3>Tướng '+escape(heroName||heroId)+' · Cấp '+Number(state.hero[heroId].level||1)+'</h3>'+
-      (heroLoadout?'':'<div class="nli-slots">'+slotCards+'</div>')+
+      '<div class="nli-slots '+(heroLoadout?'e04-loadout-slots':'')+'">'+slotCards+'</div>'+
       '<p class="nli-total"><strong>Chỉ số trang bị:</strong> '+byStat(bonuses)+'</p>'+
       comparison+
       (setActivations.length?'<p class="nli-sets">Bộ kích hoạt: '+

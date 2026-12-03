@@ -69,10 +69,18 @@ def main() -> int:
                         )
                         if len(tabs) != 15:
                             results["errors"].append(f"{width}x{height}: expected 15 navigation tabs, found {len(tabs)}")
-                        for tab in tabs:
-                            button = page.locator(f'.nav[data-tab="{tab["id"]}"]')
-                            button.click(timeout=5000)
+                        def click_tab(tab_id: str) -> None:
+                            dock_button = page.locator(f'#rc-bottom-dock .nav[data-tab="{tab_id}"]')
+                            if dock_button.count() and dock_button.is_visible():
+                                dock_button.click(timeout=5000)
+                            else:
+                                menu = page.locator('#rc-global-menu')
+                                if menu.get_attribute('aria-hidden') != 'false':
+                                    page.locator('#rc-open-menu').click(timeout=5000)
+                                page.locator(f'#rc-global-menu .nav[data-tab="{tab_id}"]').click(timeout=5000)
                             page.wait_for_timeout(200)
+                        for tab in tabs:
+                            click_tab(tab["id"])
                             metrics = page.evaluate("""() => ({
                                 bodyScroll: document.body.scrollHeight,
                                 innerH: window.innerHeight,
@@ -80,19 +88,18 @@ def main() -> int:
                                 innerW: window.innerWidth,
                                 navCount: document.querySelectorAll('.nav[data-tab]').length,
                                 navCoverage: (() => {
-                                    const sidebar=document.querySelector('#app>.shell>.sidebar');
-                                    const box=sidebar.getBoundingClientRect();
-                                    const nav=Array.from(sidebar.querySelectorAll('.nav[data-tab]'));
-                                    const clipped=nav.filter(node=>{
+                                    const nav=Array.from(document.querySelectorAll('#rc-bottom-dock .nav[data-tab],#rc-global-menu .nav[data-tab]'));
+                                    const visible=nav.filter(node=>node.getClientRects().length);
+                                    const clipped=visible.filter(node=>{
                                         const r=node.getBoundingClientRect();
-                                        return r.left<box.left-1||r.right>box.right+1||r.top<box.top-1||r.bottom>box.bottom+1;
+                                        return r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight;
                                     }).map(node=>node.dataset.tab);
-                                    const blocked=nav.filter(node=>{
+                                    const blocked=visible.filter(node=>{
                                         const r=node.getBoundingClientRect();
                                         const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
                                         return !hit||!node.contains(hit);
                                     }).map(node=>node.dataset.tab);
-                                    const textOverflow=nav.filter(node=>node.scrollWidth>node.clientWidth+1)
+                                    const textOverflow=visible.filter(node=>node.scrollWidth>node.clientWidth+1)
                                         .map(node=>node.dataset.tab);
                                     return {total:nav.length,clipped,textOverflow,blocked};
                                 })(),
@@ -293,7 +300,7 @@ def main() -> int:
                             # Real end-to-end UI interaction, not a screenshot-only assertion:
                             # choose an existing hero on subwindow 2, return to the board,
                             # assign to an empty slot, and verify Save v5 persists reload.
-                            page.locator('.nav[data-tab="formation"]').click()
+                            click_tab("formation")
                             page.wait_for_function("""() =>
                                 document.querySelector('.nav.active[data-tab="formation"]')
                                 && (document.querySelector('#nl-screen-title')?.textContent || '').includes('Bày Trận')
@@ -325,7 +332,7 @@ def main() -> int:
                                     else:
                                         page.reload(wait_until="domcontentloaded", timeout=180000)
                                         page.wait_for_function("() => typeof window.__P2_QA__?.getGame === 'function' && !!document.querySelector('.nav[data-tab=formation]')", timeout=60000)
-                                        page.locator('.nav[data-tab="formation"]').click()
+                                        click_tab("formation")
                                         page.wait_for_timeout(150)
                                         # Visible game cards show a localized hero NAME, not the internal
                                         # hero ID. Verify both the persisted Save v5 state and the

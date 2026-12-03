@@ -697,8 +697,10 @@
 #app #view .rc-host-caption{position:absolute;bottom:8px;left:0;right:0;padding:15px 8px 5px;background:linear-gradient(transparent,#21131f);text-align:center;color:var(--rc-rose);font:20px Georgia,serif}
 @keyframes rc-host-breathe{to{transform:scale(1.015) translateY(-2px)}}
 #app #view .rc-tavern-main{min-width:0;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:9px}
-#app #view .rc-tavern-top{display:flex;gap:22px;justify-content:flex-end;text-align:right}
-#app #view .rc-tavern-top>div{display:grid;gap:3px}
+#app #view .rc-tavern-top{display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:right;padding:4px 2px 8px;border-bottom:1px solid #d9aa9e66}
+#app #view .rc-tavern-top>div{display:grid;flex:0 0 116px;gap:3px}
+#app #view .rc-tavern-top .rc-return-hero{flex:0 0 132px!important;min-height:36px!important;padding:6px 10px!important;white-space:nowrap}
+#app #view .rc-tavern-top>[data-rc-tavern-menu]{flex:0 0 146px!important;min-height:36px!important;padding:6px 10px!important;white-space:nowrap}
 #app #view .rc-tavern-top small{font-size:11px;color:var(--rc-rose)}
 #app #view .rc-tavern-top b{font-size:15px;color:var(--rc-text);font-variant-numeric:tabular-nums}
 #app #view .rc-tavern-filters{display:flex;align-items:center;gap:7px}
@@ -735,4 +737,16 @@
 #app #view .rc-modal-body dt{color:#d9aa9e}
 #app #view .rc-modal-body dd{margin:0}
 #app #view .rc-source{font-size:11px;color:#d9aa9e}
+#app #view .rc-recruit-success{width:min(820px,92%);padding:22px 26px 18px;border:4px double #e7c77e;background:radial-gradient(ellipse at 30% 0,#84334f88,transparent 58%),linear-gradient(145deg,#512b46f8,#21131ff7);box-shadow:0 18px 52px #100812e0,inset 0 0 0 2px #d9aa9e33}
+#app #view .rc-recruit-success>header{padding:0 0 10px;border-bottom:1px solid #e7c77e99;text-align:center}
+#app #view .rc-recruit-success>header small{color:#e7c77e;letter-spacing:.12em}
+#app #view .rc-recruit-success>header h2{margin:4px 0;color:#fff0d5;font:34px/1.1 "Viaoda Libre",serif;text-shadow:0 2px 12px #e7c77e77}
+#app #view .rc-success-body{display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;gap:22px;min-height:248px;padding:14px 10px}
+#app #view .rc-success-body>img{width:190px;height:235px;object-fit:cover;object-position:center 20%;border:2px solid #e7c77e;border-radius:5px;box-shadow:0 0 16px #e7c77e55}
+#app #view .rc-success-faction{color:#e7c77e;font:600 12px "Be Vietnam Pro",sans-serif;letter-spacing:.08em}
+#app #view .rc-success-body h3{margin:6px 0;color:#fff0e8;font:28px "Playfair Display",serif}
+#app #view .rc-success-body p{color:#f1dfe0;font:13px/1.5 "Be Vietnam Pro",sans-serif}
+#app #view .rc-success-body .rc-skill-copy{padding:9px 11px;border-left:2px solid #e7c77e;background:#21131f88}
+#app #view .rc-recruit-success>footer{display:flex;justify-content:center;gap:14px;padding-top:10px;border-top:1px solid #d9aa9e77}
+#app #view .rc-recruit-success>footer button{min-width:180px;min-height:40px!important}
 @media(prefers-reduced-motion:reduce){#app #view .rc-host-art,#app #view .rc-modal{animation:none}}

@@ -44,6 +44,57 @@ HERO_NAMES = {
     "formation": "25-tran-phap-tuong",
     "rewards": "26-thuong-phat-trien",
 }
+E04_SOURCE_BY_ID = {
+    "A01": "01-thanh-tri.png",
+    "A02": "06-doanh-trai.png",
+    "A03": "A03-thanh-chinh.png",
+    "A04": "A04-nong-trai.png",
+    "A05": "A05-cho.png",
+    "A06": "A06-mo.png",
+    "A07": "A07-hoc-vien.png",
+    "A08": "02-tuu-quan.png",
+    "B01": "02-tuu-quan.png",
+    "B02": "03-vo-tuong.png",
+    "B03": "03-vo-tuong.png",
+    "B04": "B04-tuong-chua-so-huu.png",
+    "B05": "B05-chien-phap.png",
+    "B06": "B06-ket-qua-chieu-mo.png",
+    "C01": "04-huan-luyen.png",
+    "C02": "05-giac-ngo.png",
+    "C03": "07-binh-chung.png",
+    "C04": "08-thong-soai.png",
+    "C05": "26-thuong-phat-trien.png",
+    "D01": "09-trang-bi.png",
+    "D02": "28-kho-vat-pham.png",
+    "D03": "13-trang-bi-tuong-sau-trang-bi.png",
+    "D04": "D04-cuong-hoa.png",
+    "D05": "10-vu-khi-dac-biet.png",
+    "D06": "11-an-ke-thua.png",
+    "D07": "12-menh-cach.png",
+    "E01": "16-bay-tran.png",
+    "E02": "25-tran-phap-tuong.png",
+    "E03": "30-chien-dau-dang-dien-ra.png",
+    "E04": "31-ket-qua-chien-dau.png",
+    "E05": "32-replay-chien-dau.png",
+    "F01": "17-chinh-phat.png",
+    "F02": "F02-chon-ai.png",
+    "F03": "19-ban-do-the-gioi.png",
+    "F04": "14-thap-thi-luyen.png",
+    "F05": "15-dau-truong.png",
+    "G01": "18-khoa-ky.png",
+    "G02": "21-quoc-gia.png",
+    "G03": "20-nhiem-vu.png",
+    "G04": "33-chien-bao-sau-tran.png",
+    "G05": "23-nhat-ky.png",
+    "G06": "24-cai-dat.png",
+    "G07": "G07-menu-tong.png",
+}
+E04_VISUALLY_VERIFIED_IDS = {
+    # These states were opened as full 1280x720 runtime images and inspected.
+    # Other IDs have runtime captures and route checks, but are intentionally
+    # not given a visual-verification claim here.
+    "A01", "A03", "A08", "B01", "B03", "B06", "D03", "D04", "E04", "E05", "G07",
+}
 
 
 def sha256(path: Path) -> str:
@@ -52,6 +103,62 @@ def sha256(path: Path) -> str:
         for block in iter(lambda: f.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
+
+
+def create_e04_runtime_images(png: Path) -> None:
+    """Give each locked E04 screen ID a named image from its real runtime state."""
+    if len(E04_SOURCE_BY_ID) != 43:
+        raise RuntimeError(f"E04 map must cover 43 IDs, got {len(E04_SOURCE_BY_ID)}")
+    for screen_id, source_name in E04_SOURCE_BY_ID.items():
+        source = png / source_name
+        if not source.is_file():
+            raise RuntimeError(f"E04 {screen_id} screenshot source was not captured: {source_name}")
+        with Image.open(source) as image:
+            if image.size != (1280, 720):
+                raise RuntimeError(f"E04 {screen_id} source has unexpected size: {image.size}")
+        destination = png / f"{screen_id}-runtime.png"
+        if source.resolve() != destination.resolve():
+            destination.write_bytes(source.read_bytes())
+
+
+def create_e04_comparisons(repo: Path, output: Path, jpg: Path) -> list[dict]:
+    index_path = repo / "docs/ui-studio/e04-design-lock/screen-index.json"
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    titles = {row["id"]: row["title"] for row in index["screens"]}
+    comparisons = output / "comparisons"
+    comparisons.mkdir(parents=True, exist_ok=True)
+    records = []
+    for screen_id, source_name in E04_SOURCE_BY_ID.items():
+        runtime = jpg / f"{screen_id}-runtime.jpg"
+        if not runtime.is_file():
+            raise RuntimeError(f"E04 runtime JPEG missing: {runtime.name}")
+        reference = repo / "docs/ui-studio/e04-design-lock/mockups" / f"{screen_id}.png"
+        comparison_name = None
+        if reference.is_file():
+            with Image.open(reference) as ref_image, Image.open(runtime) as runtime_image:
+                if ref_image.size != (1280, 720) or runtime_image.size != (1280, 720):
+                    raise RuntimeError(f"E04 comparison dimensions are invalid for {screen_id}")
+                pair = Image.new("RGB", (1280, 1440), "#21131f")
+                pair.paste(ref_image.convert("RGB"), (0, 0))
+                pair.paste(runtime_image.convert("RGB"), (0, 720))
+                comparison = comparisons / f"{screen_id}-mockup-vs-runtime.jpg"
+                pair.save(comparison, "JPEG", quality=84, optimize=True, progressive=True, subsampling=0)
+                comparison_name = str(comparison.relative_to(output))
+        records.append({
+            "id": screen_id,
+            "title": titles.get(screen_id, screen_id),
+            "runtimeImage": str(runtime.relative_to(output)),
+            "runtimeSource": source_name,
+            "referenceImage": f"docs/ui-studio/e04-design-lock/mockups/{screen_id}.png" if reference.is_file() else None,
+            "comparisonImage": comparison_name,
+            "sharedOwnerNote": "A08 and B01 intentionally use the same native tavern owner." if screen_id in {"A08", "B01"} else None,
+            "status": (
+                "IMPLEMENTED + VISUALLY VERIFIED"
+                if screen_id in E04_VISUALLY_VERIFIED_IDS
+                else "IMPLEMENTED + NOT VISUALLY VERIFIED"
+            ),
+        })
+    return records
 
 
 def capture_extras(html: Path, output: Path, executable: str | None) -> list[dict]:
@@ -80,6 +187,17 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 page.goto(url, wait_until="domcontentloaded", timeout=180000)
                 page.wait_for_timeout(450)
 
+                def navigate(tab: str) -> None:
+                    dock = page.locator(f'#rc-bottom-dock .nav[data-tab="{tab}"]')
+                    if dock.count() and dock.is_visible():
+                        dock.click(timeout=5000)
+                    else:
+                        menu = page.locator('#rc-global-menu')
+                        if menu.get_attribute('aria-hidden') != 'false':
+                            page.locator('#rc-open-menu').click(timeout=5000)
+                        page.locator(f'#rc-global-menu .nav[data-tab="{tab}"]').click(timeout=5000)
+                    page.wait_for_timeout(220)
+
                 def shot(name: str, condition: str | None = None) -> None:
                     if condition and not page.locator(condition).count():
                         raise RuntimeError(f"Runtime screen missing {condition}: {name}")
@@ -104,7 +222,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                   if(copy.nlCity) delete copy.nlCity.lastAt;
                   return JSON.stringify(copy);
                 }"""
-                page.locator('.nav[data-tab="tech"]').click()
+                navigate("tech")
                 page.wait_for_timeout(220)
                 tech = page.locator("[data-rc-tech-root]")
                 if not tech.count() or tech.locator('[data-rc-tech-node]:visible').count() != 3:
@@ -131,25 +249,53 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 if researched.get("level") != 1 or researched.get("saveVersion") != 5:
                     raise RuntimeError(f"G01 native research did not update Save v5: {researched}")
                 shot("18-khoa-ky-sau-nghien-cuu", "[data-rc-tech-root]")
+                # Let the transaction toast leave the shared screen before
+                # capturing the unrelated Tavern state.
+                page.wait_for_timeout(2600)
 
-                tavern = page.locator(".rc-direct-tavern")
-                if tavern.count():
-                    tavern.click()
-                else:
-                    page.locator('.nav[data-tab="heroes"]').click()
-                    page.wait_for_timeout(250)
-                    page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+                page.locator('#rc-open-menu').click()
+                page.locator('.rc-menu-tavern').click()
                 page.wait_for_timeout(300)
                 shot("02-tuu-quan", ".rc-tavern")
-                focus = page.locator("[data-nl-recruit-focus]")
-                if not focus.count():
-                    raise RuntimeError("Tavern roster did not expose a native recruit detail action")
-                focus.first.click()
-                page.wait_for_timeout(240)
-                shot("27-popup-tuong", ".rc-modal")
+                locked = page.locator('.rc-hero-card:has([data-rc-hero-state="locked"])').first
+                if not locked.count():
+                    raise RuntimeError("Tavern roster did not expose a genuinely locked native recruit")
+                locked.click()
+                page.wait_for_timeout(140)
+                if not page.locator(".rc-modal:visible").count():
+                    page.locator('[data-rc-tavern-detail="1"]').click()
+                    page.wait_for_timeout(140)
+                shot("B04-tuong-chua-so-huu", ".rc-modal")
+                page.locator('[data-rc-tavern-close="1"]').click()
+                page.locator('.rc-hero-card:has([data-rc-hero-state="ready"])').first.click()
+                page.wait_for_timeout(140)
+                if page.locator(".rc-modal:visible").count():
+                    page.locator('[data-rc-tavern-close="1"]').click()
+                    page.wait_for_timeout(100)
+                recruit = page.locator('button[data-nl-unified-recruit-id]:not([disabled])').first
+                if not recruit.count():
+                    raise RuntimeError("B06 free source recruit is not available in the native smoke state")
+                recruited_id = recruit.get_attribute("data-nl-unified-recruit-id")
+                roster_before = page.evaluate("() => window.__P2_QA__?.getGame?.()?.roster?.length")
+                recruit.click()
+                page.wait_for_selector(".rc-recruit-success", timeout=5000)
+                recruitment = page.evaluate("""id => {
+                    const g=window.__P2_QA__?.getGame?.();
+                    return {saveVersion:g?.version,before:Number(g?.roster?.length||0)-1,
+                            after:g?.roster?.length||0,owned:!!g?.roster?.includes(id)};
+                }""", recruited_id)
+                if (recruitment.get("saveVersion") != 5 or recruitment.get("before") != roster_before
+                        or recruitment.get("after") != (roster_before or 0)+1 or not recruitment.get("owned")):
+                    raise RuntimeError(f"B06 success panel did not follow the native Save v5 recruit: {recruitment}")
+                shot("B06-ket-qua-chieu-mo", ".rc-recruit-success")
+                screens[-1]["nativeRecruit"] = recruitment
 
-                page.locator('.nav[data-tab="heroes"]').click()
-                page.wait_for_timeout(260)
+                navigate("heroes")
+                skill_detail = page.locator("details.nlh-hero-skill-details").first
+                if skill_detail.count():
+                    skill_detail.evaluate("el => { el.open=true; }")
+                    page.wait_for_timeout(120)
+                    shot("B05-chien-phap", "details.nlh-hero-skill-details[open]")
                 systems = page.locator(".nlh-system-button").evaluate_all(
                     "els => els.map(el => el.dataset.nlhTarget).filter(Boolean)"
                 )
@@ -166,19 +312,27 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 # D03 uses the native Save v5 equipment transaction inside the
                 # hero screen. Comparison is a disposable preview and must not
                 # mutate or save game state.
-                page.locator('.nav[data-tab="heroes"]').click()
-                page.wait_for_timeout(220)
+                navigate("heroes")
                 page.locator('.nlh-system-button[data-nlh-target="equipment"]').click()
                 page.wait_for_timeout(220)
                 if not page.locator('[data-nl-hero-equipment] [data-nli-hero-loadout]').count():
                     raise RuntimeError("D03 hero equipment workbench is missing")
-                before_preview = page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                stable_save = """() => {
+                  const copy=JSON.parse(JSON.stringify(window.__P2_QA__?.getGame?.()||{}));
+                  // Passive city production advances its wall clock while a
+                  // read-only comparison is displayed. Keep that clock out of
+                  // the transaction assertion; all saved resources, receipts,
+                  // equipment and progression remain compared.
+                  if(copy.nlCity)delete copy.nlCity.lastAt;
+                  return JSON.stringify(copy);
+                }"""
+                before_preview = page.evaluate(stable_save)
                 preview = page.locator('[data-nl-hero-equipment] [data-nli-preview]').first
                 if not preview.count():
                     raise RuntimeError("D03 has no compatible owned equipment to compare")
                 preview.click()
                 page.wait_for_timeout(100)
-                after_preview = page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                after_preview = page.evaluate(stable_save)
                 comparison = page.locator('[data-nl-hero-equipment] .nli-comparison .nli-compare-grid')
                 if before_preview != after_preview or not comparison.count():
                     raise RuntimeError("D03 comparison either changed Save state or omitted stat deltas")
@@ -199,8 +353,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 shot("13-trang-bi-tuong-sau-trang-bi", "[data-nl-hero-equipment] [data-nli-action=unequip]")
                 screens[-1]["nativeEquip"] = settled
 
-                page.locator('.nav[data-tab="equipment"]').click()
-                page.wait_for_timeout(250)
+                navigate("equipment")
                 chooser = page.locator("#nl-screen-select")
                 inventory_option = chooser.locator("option").evaluate_all(
                     "els => els.find(el => /kho vật phẩm/i.test(el.textContent || ''))?.value || null"
@@ -210,14 +363,63 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     page.wait_for_timeout(200)
                     shot("28-kho-vat-pham")
 
-                page.locator('.nav[data-tab="city"]').click()
-                page.wait_for_timeout(260)
+                # D04 uses the native reinforcement action and ledger. The
+                # mutation is isolated to this disposable browser context.
+                navigate("equipment")
+                chooser.select_option("0")
+                page.wait_for_timeout(160)
+                reinforce = page.locator('#view [data-nli-action="reinforce"]:not([disabled])').first
+                if not reinforce.count():
+                    raise RuntimeError("D04 native reinforcement action is missing or gated in the smoke state")
+                reinforcement_before = page.evaluate("""() => {
+                    const g=window.__P2_QA__?.getGame?.()||{};
+                    return {saveVersion:g.version,silver:g.silver,grain:g.grain};
+                }""")
+                reinforce.click()
+                page.wait_for_timeout(160)
+                reinforcement_after = page.evaluate("""() => {
+                    const g=window.__P2_QA__?.getGame?.()||{};
+                    return {saveVersion:g.version,silver:g.silver,grain:g.grain};
+                }""")
+                if (reinforcement_after.get("saveVersion") != 5
+                        or reinforcement_after.get("silver", 0) >= reinforcement_before.get("silver", 0)
+                        or reinforcement_after.get("grain", 0) >= reinforcement_before.get("grain", 0)):
+                    raise RuntimeError(f"D04 did not settle its native Save v5 cost: before={reinforcement_before}, after={reinforcement_after}")
+                shot("D04-cuong-hoa", "#view")
+                screens[-1]["nativeReinforcement"] = {"before": reinforcement_before, "after": reinforcement_after}
+
+                navigate("city")
                 buildings = page.locator(".city-visual .building[data-focus-building]")
                 if not buildings.count():
                     raise RuntimeError("City scene has no native building hotspots")
-                buildings.first.click()
-                page.wait_for_timeout(220)
+                for focus, name in [
+                    ("palace", "A03-thanh-chinh"),
+                    ("farm", "A04-nong-trai"),
+                    ("market", "A05-cho"),
+                    ("mine", "A06-mo"),
+                    ("academy", "A07-hoc-vien"),
+                ]:
+                    hotspot = page.locator(f'.city-visual .building[data-focus-building="{focus}"]')
+                    if not hotspot.count():
+                        raise RuntimeError(f"City hotspot disappeared: {focus}")
+                    hotspot.click()
+                    page.wait_for_timeout(180)
+                    shot(name, "#detail-building")
                 shot("29-popup-cong-trinh", "#detail-building")
+
+                navigate("city")
+                page.locator("#rc-open-menu").click()
+                page.wait_for_timeout(120)
+                shot("G07-menu-tong", '#rc-global-menu[aria-hidden="false"]')
+                page.locator("#rc-global-menu [data-rc-menu-close]").click()
+                navigate("campaign")
+                stage = page.locator('#view .stage[data-stage="1"]')
+                if not stage.count():
+                    raise RuntimeError("F02 native stage selector is missing")
+                if stage.is_visible():
+                    stage.click()
+                    page.wait_for_timeout(160)
+                shot("F02-chon-ai", '#view .stage[data-stage="1"]')
 
                 # Record the battle separately, not the preceding navigation montage.
                 page.close()
@@ -228,22 +430,54 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 page.on("pageerror", lambda err: errors.append(str(err)))
                 page.goto(url, wait_until="domcontentloaded", timeout=180000)
                 page.wait_for_timeout(450)
-                battle = page.evaluate("""() => {
-                  const q=window.__P2_QA__;
-                  if(!q)return {ready:false};
-                  const game=q.getGame(),hero=game.roster[0];
-                  game.grain=Math.max(game.grain,1000);
-                  game.slots=[hero,null,null,null,null,null,null,null,null];
-                  q.setGame(game);
-                  q.beginBattle(1,'campaign');
-                  const state=q.debugBattle();
-                  return {ready:true,opened:!!state,players:state?.p?.length||0,enemies:state?.e?.length||0,saveVersion:q.getGame().version};
-                }""")
-                if not battle.get("opened") or battle.get("saveVersion") != 5 or not battle.get("enemies"):
-                    raise RuntimeError(f"Native P2 battle did not start with Save v5: {battle}")
-                page.wait_for_timeout(750)
+                navigate("campaign")
+                launch = page.locator('#view button[data-nlc-action="npc"]:not([disabled])').first
+                if not launch.count():
+                    raise RuntimeError("Campaign has no native unlocked NPC battle entry")
+                stage_id = launch.get_attribute("data-nlc-id")
+                launch.click()
+                page.wait_for_selector(".nl-premium-battle .battle-canvas-wrap canvas", timeout=10000)
+                page.wait_for_timeout(180)
+                battle = page.evaluate("""id => {
+                  const g=window.__P2_QA__?.getGame?.();
+                  const b=window.__P2_QA__?.debugBattle?.();
+                  return {ready:!!b,stageId:id,mode:b?.mode,players:b?.p?.length||0,
+                          enemies:b?.e?.length||0,saveVersion:g?.version};
+                }""", stage_id)
+                if not battle.get("ready") or battle.get("saveVersion") != 5 or not battle.get("enemies"):
+                    raise RuntimeError(f"Native P2 battle did not start from the campaign UI: {battle}")
                 shot("30-chien-dau-dang-dien-ra", ".nl-premium-battle .battle-canvas-wrap canvas")
                 screens[-1]["battle"] = battle
+                live_index = len(screens) - 1
+                page.locator('[data-speed="3"]').click()
+                page.wait_for_selector('#battle-result[data-e04-settled="true"] .result-box', timeout=30000)
+                shot("31-ket-qua-chien-dau", '#battle-result[data-e04-settled="true"] .result-box')
+                before_replay = page.evaluate("""() => {
+                  const g=window.__P2_QA__?.getGame?.()||{};
+                  return {silver:g.silver,grain:g.grain,merit:g.merit,
+                          reportCount:(g.battleReports||[]).length};
+                }""")
+                page.locator('#battle-result[data-e04-settled="true"] [data-replay-last]').click()
+                page.wait_for_function("() => window.__P2_QA__?.debugBattle?.()?.replay===true", timeout=5000)
+                page.wait_for_timeout(350)
+                shot("32-replay-chien-dau", ".nl-premium-battle")
+                after_replay = page.evaluate("""() => {
+                  const g=window.__P2_QA__?.getGame?.()||{};
+                  return {silver:g.silver,grain:g.grain,merit:g.merit,
+                          reportCount:(g.battleReports||[]).length};
+                }""")
+                if before_replay != after_replay:
+                    raise RuntimeError(f"Replay changed native reward/progress state: before={before_replay}, after={after_replay}")
+                screens[-1]["replayState"] = {"before": before_replay, "after": after_replay,
+                                              "nativeReplay": True, "noDuplicateReward": True}
+                page.reload(wait_until="domcontentloaded")
+                page.wait_for_timeout(450)
+                navigate("replays")
+                report_count = page.evaluate("() => window.__P2_QA__?.getGame?.()?.battleReports?.length||0")
+                if report_count < 1:
+                    raise RuntimeError("G04 did not reload the actual native battle report into Save v5")
+                shot("33-chien-bao-sau-tran", "#view")
+                screens[-1]["nativeReports"] = report_count
                 page.wait_for_timeout(12000)
                 video = page.video
                 video_context.close()
@@ -252,7 +486,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 video_path = Path(video.path())
                 target = output.parent / "video" / "battle-runtime-1280x720.webm"
                 video_path.replace(target)
-                screens[-1]["video"] = str(target.relative_to(output.parent))
+                screens[live_index]["video"] = str(target.relative_to(output.parent))
             finally:
                 browser.close()
     finally:
@@ -294,6 +528,7 @@ def main() -> int:
         if old.exists() and old != new:
             old.rename(new)
     extra = capture_extras(html, png, args.executable)
+    create_e04_runtime_images(png)
     results["runtimeSubscreens"] = extra
     results["sourceCommit"] = subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
     results["canonicalHtmlSha256"] = sha256(html)
@@ -309,6 +544,7 @@ def main() -> int:
         "rendering": "Chromium runtime, offline canonical single-file game",
         "mainScreenCount": len(results["screens"]),
         "subscreenCount": len(extra),
+        "e04ScreenCount": 43,
         "saveVersion": 5,
         "screens": [],
         "battleVideo": {"file": "video/battle-runtime-1280x720.webm",
@@ -330,11 +566,15 @@ def main() -> int:
                 "jpgSha256": sha256(dest),
                 "pngSha256": sha256(source),
             })
+    manifest["e04Screens"] = create_e04_comparisons(Path(__file__).resolve().parents[1], args.out, jpg)
+    results["e04Screens"] = manifest["e04Screens"]
     (args.out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    results_path.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": "PASS", "sourceCommit": manifest["sourceCommit"],
                       "htmlSha256": manifest["canonicalHtmlSha256"],
                       "mainScreens": manifest["mainScreenCount"],
                       "subscreens": manifest["subscreenCount"],
+                      "e04Screens": manifest["e04ScreenCount"],
                       "jpgScreens": len(manifest["screens"])}, ensure_ascii=False))
     return 0
 
