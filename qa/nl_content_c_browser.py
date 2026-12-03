@@ -113,16 +113,17 @@ def main():
             acquisitionRegistry.every(x=>!x.acquisition||String(x.acquisition.sourceId)===String(x.sourceId))&&
             extraIds.slice(3).every(id=>window.__NL_MOBILE_RECRUIT__.acquisition(id)?.sourceMethod==='voucher')&&
             window.__NL_MOBILE_RECRUIT__.acquisition(extraIds[1])?.sourceHall===170&&window.__NL_MOBILE_RECRUIT__.acquisition(extraIds[2])?.sourceHall===220;
-          // Evidence, not a parity assertion: unknown source routes remain visible.
-          const acquisitionBreakdown={total:acquisitionRegistry.length,counts:{},unresolved:[]};
-          const runtimeQuotes=new Map(window.__NL_MOBILE_RECRUIT__.rows().map(row=>[row.id,row]));
-          for(const row of acquisitionRegistry){
-            const method=row.acquisition?.sourceMethod||'missing';
-            acquisitionBreakdown.counts[method]=(acquisitionBreakdown.counts[method]||0)+1;
-            const quote=runtimeQuotes.get(row.id);
-            if(method==='unresolved'||method==='missing'||(method==='arena'&&!quote?.arenaGate))
-              acquisitionBreakdown.unresolved.push({id:row.id,sourceId:row.sourceId,sourceMethod:method,access:row.acquisition?.access||null,runtimeMethod:quote?.method||null});
+          // Exhaustive stable-ID catalogue coverage, not a claim of exact source parity.
+          const routeRegistry=window.__NL_MOBILE_RECRUIT__.routeRegistry();
+          const acquisitionBreakdown={total:routeRegistry.length,counts:{},sourceCounts:{},unresolved:[],noRuntimeRoute:[],rows:routeRegistry};
+          for(const row of routeRegistry){
+            acquisitionBreakdown.counts[row.classification]=(acquisitionBreakdown.counts[row.classification]||0)+1;
+            acquisitionBreakdown.sourceCounts[row.sourceMethod]=(acquisitionBreakdown.sourceCounts[row.sourceMethod]||0)+1;
+            if(!row.source&&!row.guide)acquisitionBreakdown.unresolved.push({id:row.id,sourceId:row.sourceId,name:row.name,access:row.access,fallback:row.fallback});
+            if(row.classification==='NO_RUNTIME_ROUTE')acquisitionBreakdown.noRuntimeRoute.push(row.id);
           }
+          const routeRegistryOk=routeRegistry.length===373&&new Set(routeRegistry.map(x=>x.id)).size===373&&
+            routeRegistry.every(row=>row.source||row.guide||row.fallback)&&acquisitionBreakdown.noRuntimeRoute.length===0;
           const sourceMoraleBranchesOk=[['3973',145],['3975',100]].every(([sourceId,survival])=>{
             const record=c.mobileHeroRecord('mobile-vng-hero-'+sourceId),skill=record?.stages?.find(t=>t.q===6)?.skill;
             const d=skill&&c.describeSkill(skill,'infantry',false,[]);
@@ -176,7 +177,7 @@ def main():
           const checks={loaded:true,coverage:c.counts.maps===249&&c.counts.npcs===5063&&c.counts.legacyNpcCount===4903&&c.counts.runtimeHeroes===374&&c.counts.mobileHeroDetails===373&&c.counts.mobileExtraRosterHeroes===6&&c.counts.mobileBuffs===320&&c.mobileBuffCount()===320&&c.tiers()===40,
             mobileExtraHeroRecruitment:exactBlocked&&arenaExchangeOk&&tokenRoutesOk&&extraBought.every(Boolean)&&extraRows.every(x=>x.record&&x.record.leadership>0&&x.quality?.growth)&&extraSaveOk,
             mobileExtraHeroP2Runtime:extraUnits,
-            mobileSourceAcquisitionRegistry:acquisitionRegistryOk,mobileSourceAcquisitionDiagnostics:acquisitionBreakdown,mobileSourceHeroConditionalMorale:sourceMoraleBranchesOk,
+            mobileSourceAcquisitionRegistry:acquisitionRegistryOk&&routeRegistryOk,mobileSourceAcquisitionDiagnostics:acquisitionBreakdown,mobileSourceHeroConditionalMorale:sourceMoraleBranchesOk,
             mobileItemSourceCatalogue:itemCounts?.mobileSourceCatalogueIds===746&&wikiResults===746,
             mobileItemRuntimeCount:itemCounts?.mobilePlayable===itemCounts?.sourceSpecificActive+itemCounts?.sourceGenericFallbacks&&itemCounts?.mobilePlayable===746&&itemCounts?.sourceSpecificActive===itemCounts?.sourceRouteMaterials+itemCounts?.sourceEliteMaterials+itemCounts?.sourceBundles+itemCounts?.sourceExchangeMaterials+itemCounts?.sourceGifts+itemCounts?.sourceResetItems+itemCounts?.sourceCraftNewMaterials+itemCounts?.sourceSeriesNewMaterials&&itemCounts?.sourceRouteMaterials===34&&itemCounts?.sourceEliteMaterials===6&&itemCounts?.sourceGenericFallbacks===585&&itemCounts?.mobileSourceReferenceOnly===0,
             mobileItemGenericFallback:itemFallbackProbe?.ok&&itemFallbackProbe?.duplicateOpen&&itemFallbackProbe?.processed,
