@@ -388,9 +388,9 @@ def main():
             eliteSpent[stock]=(eliteSpent[stock]||0)+cost.quantity;
           }
           const eliteSkillPaid=!!eliteSkillQuote&&c.mobileEliteSkillUpgrade(eliteFlowId,1);
-          const eliteFlowState=q.getGame(),eliteFlowOwner=eliteFlowState.roster.find(h=>c.mobileHeroTroopAllowed(h,3));
+          const eliteFlowState=q.getGame(),eliteFlowOwner=eliteFlowState.slots.find(h=>h&&c.mobileHeroTroopAllowed(h,3))||eliteFlowState.roster.find(h=>c.mobileHeroTroopAllowed(h,3));
           if(!eliteFlowOwner)eliteFlowOK=false;
-          if(eliteFlowOwner){eliteFlowState.nlContentC.mobileTroopAssigned[eliteFlowOwner]='11';eliteFlowState.troopModes={...(eliteFlowState.troopModes||{}),[eliteFlowOwner]:'cavalry'};q.setGame(eliteFlowState);}
+          if(eliteFlowOwner){if(!eliteFlowState.slots.includes(eliteFlowOwner)){const empty=eliteFlowState.slots.findIndex(x=>!x);eliteFlowState.slots[empty>=0?empty:0]=eliteFlowOwner;}eliteFlowState.nlContentC.mobileTroopAssigned[eliteFlowOwner]='11';eliteFlowState.troopModes={...(eliteFlowState.troopModes||{}),[eliteFlowOwner]:'cavalry'};q.setGame(eliteFlowState);}
           // Reopen a Save v5 with a stale reservation from a removed hero.
           const staleOwner='qa-removed-elite-owner',staleEliteSave=q.getGame();
           staleEliteSave.nlContentC.mobileEliteAssigned[staleOwner]=eliteFlowId;
@@ -2324,6 +2324,8 @@ def main():
                  "passed":len(check_keys)-len(failed),"total":len(check_keys),"failed":failed,
                  "pageErrors":errors}
         summary["acquisitionAudit"]=out.get("mobileSourceAcquisitionDiagnostics")
+        if any(key.startswith("mobileElite") for key in failed):
+            summary["eliteDiagnostics"]=out.get("mobileEliteResetDiagnostics")
         audit=out.get("mobileNpcSkillAuditStats") or {}
         summary["skillAudit"]={key:audit.get(key) for key in (
             "totalUnits","sourceStatusIds","legacySourceStatusIds",

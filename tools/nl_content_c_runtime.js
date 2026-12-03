@@ -840,7 +840,7 @@ function mobileEliteUpgradeQuote(id){
  const s=state(),appearance=entry.appearance,pending=s.mobileElitePending[id],level=nat(s.mobileEliteLevels[id]);
  if(pending)return {kind:'PENDING',id:String(id),from:pending.from,to:pending.to,readyAt:pending.readyAt,
   timeMinutes:pending.timeMinutes,classification:'SOURCE_EXACT_TIME_AND_COST'};
- if(!s.mobileEliteUnlocked[id]){
+ if(!s.mobileEliteUnlocked[id]||level===0){
   const first=appearance.levels[0],factor=mobileEliteMultiplier();
   return {kind:'UNLOCK',id:String(id),from:0,to:1,openLevel:appearance.openLevel,gate:mobileEliteGate(appearance.openLevel),
    material:{id:'mat_63',quantity:Math.round(first.cost*factor)},silver:0,timeMinutes:first.time,
@@ -860,7 +860,7 @@ function mobileEliteSettleTimers(){
   if(pending.readyAt>now)continue;
   const current=clamp(nat(s.mobileEliteLevels[id]),0,20);
   // A stale timer must not overwrite a newer level or grant skipped levels.
-  if(s.mobileEliteUnlocked[id]===true&&current===pending.from)s.mobileEliteLevels[id]=pending.to;
+  if(s.mobileEliteUnlocked[id]&&current===pending.from){s.mobileEliteUnlocked[id]=true;s.mobileEliteLevels[id]=pending.to;}
   delete s.mobileElitePending[id];changed=true;
  }
  if(changed)save();return changed;
@@ -873,7 +873,7 @@ function mobileEliteSkillLevels(id){
 }
 function mobileEliteSkillQuote(id,pos){
  const entry=MOBILE_ELITE_APPEARANCES.get(String(id)),skill=entry?.appearance.skills[pos],track=MOBILE_ELITE.meta.skillUpgrades.find(x=>x.pos===pos);
- if(!entry||!skill||!track||state().mobileEliteUnlocked[String(id)]!==true||mobileEliteLevel(id)<1)return null;
+ if(!entry||!skill||!track||mobileEliteLevel(id)<1||!state().mobileEliteUnlocked[String(id)])return null;
  const current=mobileEliteSkillLevels(id)[pos],next=current+1;if(next>skill.levels.length)return null;
  const rule=track.levels.find(x=>x.level===next);if(!rule)return null;
  const exclusive=new Set(entry.appearance.exclusiveMaterialIds||[]),costs=Object.entries(MOBILE_ELITE.meta.materials).map(([mid,name])=>({id:'mat_'+mid,name,
@@ -1597,11 +1597,13 @@ function mobileHeroNpcRecruitGate(h,registry=NPC,cleared=state().cleared){
 // Build once per canonical identity from pinned source, never from roster order.
 const mobileHeroAcquisitionCache=new Map();
 const recruitNameKey=v=>String(v||'').normalize('NFC').trim().toLocaleLowerCase('vi').replace(/\s+/g,' ').replace(/\s*[-–—]\s*/g,'-');
+const recruitFold=v=>mobileTextKey(recruitNameKey(v));
+const recruitMapKey=m=>recruitFold([m.sourceSub,m.name].filter(Boolean).join('-'));
 const recruitNpcNameIndex=new Map();
 for(const [npcId,row] of NPC){
- const key=recruitNameKey(row.n.name);
+ const key=recruitFold(row.n.name);
  if(!recruitNpcNameIndex.has(key))recruitNpcNameIndex.set(key,[]);
- recruitNpcNameIndex.get(key).push({npcId,mapName:row.map.name,npcName:row.n.name,mapKey:recruitNameKey(row.map.name)});
+ recruitNpcNameIndex.get(key).push({npcId,mapName:row.map.name,npcName:row.n.name,mapKey:recruitFold(row.map.name),fullMapKey:recruitMapKey(row.map)});
 }
 function mobileHeroAcquisition(h){
  if(!h?.id)return null;
@@ -1612,19 +1614,28 @@ function mobileHeroAcquisition(h){
  const voucher=Object.entries(D03_VOUCHERS).find(([key,v])=>v.sourceId===String(record.id)&&v.q===first.q&&v.classification==='SIMULATED_TOKEN_REDEMPTION');
  const voucherOnly=!!voucher&&/^Nhận từ ghép Tín Vật[.!]?$/i.test(first.access.trim());
  const text=first.access.normalize('NFC').trim().replace(/\s+/g,' '),match=text.match(/^Trong phó bản\s+(.+?)\s+đánh bại\s+(.+?)(?:\s*[,，]\s*chiêu mộ trong Tửu Quán)?\s+nhận được[.!。]?$/i);
- let npcGate=null;
+ let npcGate=null,mapGate=null;
  if(match){
-  const mapName=recruitNameKey(match[1]),npcName=recruitNameKey(match[2]);
-  const candidates=(recruitNpcNameIndex.get(npcName)||[]).filter(r=>r.mapKey&&(mapName===r.mapKey||mapName.endsWith('-'+r.mapKey)));
-  const exact=candidates.filter(r=>r.mapKey===mapName),pool=exact.length?exact:candidates.filter(r=>r.mapKey.length===Math.max(...candidates.map(x=>x.mapKey.length)));
-  if(pool.length===1){const {mapKey,...candidate}=pool[0];npcGate={...candidate,sourceHeroId:String(record.id),classification:'SOURCE_EXACT_NPC_GATE_SIMULATED_RECRUIT_FEE'};}
-
+  const mapName=recruitFold(match[1]),npcName=recruitFold(match[2]);
+  const candidates=(recruitNpcNameIndex.get(npcName)||[]).filter(r=>r.mapKey&&(mapName===r.fullMapKey||mapName===r.mapKey||mapName.endsWith('-'+r.mapKey)));
+  const exact=candidates.filter(r=>r.fullMapKey===mapName||r.mapKey===mapName),pool=exact.length?exact:candidates.filter(r=>r.mapKey.length===Math.max(...candidates.map(x=>x.mapKey.length)));
+  if(pool.length===1){const {mapKey,fullMapKey,...candidate}=pool[0];npcGate={...candidate,sourceHeroId:String(record.id),classification:'SOURCE_EXACT_NPC_GATE_SIMULATED_RECRUIT_FEE'};}
+  // Current Mobile removed some legacy named NPCs. Require completion of
+  // the same unambiguous source map, not an unrelated early campaign stage.
+  if(!npcGate){
+   const full=MAPS.filter(m=>recruitMapKey(m)===mapName);
+   const matches=full.length?full:MAPS.filter(m=>mapName===recruitFold(m.name)||mapName.endsWith('-'+recruitFold(m.name)));
+   const main=matches.filter(m=>m.sourceMain&&!m.sourceHidden);
+   const map=matches.length===1?matches[0]:main.length===1?main[0]:null;
+   if(map)mapGate={mapId:map.id,mapName:map.name,sourceNpcName:match[2],classification:'SIMULATED_MISSING_NPC_SAME_MAP_COMPLETION'};
+  }
  }
+ const special=/^(?:Nhận khi tìm tại Tửu Quán|Quán rượu)[.!]?$/i.test(text)?'tavern':/Tướng ban đầu, lần đầu đăng nhập nhận/i.test(text)?'starter':/Sinh nhật 10 năm/i.test(text)?'anniversary':/giác ngộ/i.test(text)?'missing-base-awakening':match&&!npcGate&&!mapGate?'missing-campaign-map':null;
  const arena= /Đấu Trường/i.test(text)?text.match(/Thành Chính đạt Lv\s*(\d+)/i):null;
  const renown=text.match(/^Uy danh đạt\s+(\d+(?:[.,]\d{3})*)\s+nhận được[.!。]?$/i),tower=text.match(/^Vượt Tháp Thí Luyện Tầng\s+(\d+)\s+(?:sẽ\s+)?nhận được(?: ở giữa tháp)?[.!。]?$/i);
  const result=Object.freeze({sourceId:String(record.id),quality:first.q,access:first.access,
-  method:voucherOnly?'voucher':null,voucherKey:voucherOnly?voucher[0]:null,npcGate,
-  sourceMethod:voucherOnly?'voucher':npcGate?'npc':arena?'arena':renown?'renown':tower?'tower':'unresolved',
+  method:voucherOnly?'voucher':null,voucherKey:voucherOnly?voucher[0]:null,npcGate,mapGate,special,
+  sourceMethod:voucherOnly?'voucher':npcGate?'npc':mapGate?'map-completion':arena?'arena':renown?'renown':tower?'tower':special||'unresolved',
   sourceRenown:renown?Number(renown[1].replace(/[.,]/g,'')):null,sourceTower:tower?Number(tower[1]):null,
   sourceHall:arena?Number(arena[1]):null,
   classification:voucherOnly?'SOURCE_VOUCHER_ROUTE_SIMULATED_REDEMPTION':npcGate?'SOURCE_EXACT_NPC_CANDIDATE':'SOURCE_ACCESS_TEXT'});
@@ -1658,6 +1669,18 @@ function mobileHeroArenaGate(h){
 function mobileHeroSourceProgressionGate(h){
  const ac=mobileHeroAcquisition(h);if(!ac)return null;
  const guide=guideQuote(h.id);
+ if(ac.mapGate){
+  const map=MAP.get(ac.mapGate.mapId);
+  return {method:'story',stage:0,prestige:0,tower:0,soul:0,silver:h.silver,mapGate:ac.mapGate,
+   ready:!!map&&map.npcs.length>0&&map.npcs.every(n=>state().cleared[n.id]===true),classification:ac.mapGate.classification};
+ }
+ if(ac.special){
+  const stage=Number.isSafeInteger(h.gate)?h.gate:0;
+  const unlocked=stage<=0||(typeof nlProgressionGate==='function'?nlProgressionGate(stage):game.cleared.includes(stage));
+  if(ac.special==='tavern')return {method:'tavern',stage,prestige:0,tower:0,soul:0,silver:h.silver,ready:unlocked&&(game.buildings.tavern||0)>=1&&nlAState().talkUsed<NL_A_TALK_DAILY,classification:'SIMULATED_SOURCE_TAVERN_SEARCH_EXISTING_QUOTA'};
+  if(ac.special==='starter')return {method:'story',stage:0,prestige:0,tower:0,soul:0,silver:0,ready:true,classification:'SIMULATED_SOURCE_STARTER_MANUAL_CLAIM'};
+  return {method:'story',stage,prestige:0,tower:0,soul:0,silver:h.silver,ready:unlocked,classification:'SIMULATED_SOURCE_SPECIAL_OFFLINE_PROGRESS_'+ac.special.toUpperCase()};
+ }
  if(ac.sourceMethod==='renown'&&Number.isSafeInteger(ac.sourceRenown)&&ac.sourceRenown>=0){
   const realm=guide?.method==='renown'?guide.realm:null;
   return {method:'renown',prestige:ac.sourceRenown,tower:0,soul:0,silver:guide?.method==='renown'?guide.silver:h.silver,realm,
@@ -1676,9 +1699,9 @@ function heroReady(h){if(mobileHeroAcquisition(h)?.method==='voucher')return fal
 function mobileHeroRecruitQuote(h){
  const acquisition=mobileHeroAcquisition(h),npcGate=mobileHeroNpcRecruitGate(h),arenaGate=mobileHeroArenaGate(h),progress=mobileHeroSourceProgressionGate(h);
  const method=arenaGate?'arena':acquisition?.method==='voucher'?'voucher':npcGate?'story':progress?.method||(h.towerGate?'tower':'story');
- return {id:h.id,name:h.name,faction:h.faction||'',method,stage:npcGate?.npcId||(progress?0:h.gate),
+ return {id:h.id,name:h.name,faction:h.faction||'',method,stage:npcGate?.npcId||(progress?progress.stage||0:h.gate),
   silver:['voucher','arena'].includes(method)?0:progress?.silver??h.silver,soul:method==='tower'?(progress?.soul??h.soulCost):0,tower:method==='tower'?(progress?.tower??h.towerGate):0,
-  prestige:progress?.prestige||0,realm:progress?.realm||null,sourceProgression:progress,npcGate,arenaGate,acquisition,ready:heroReady(h),source:arenaGate?.classification||npcGate?.classification||progress?.classification||h.provenance};
+  prestige:progress?.prestige||0,realm:progress?.realm||null,mapGate:progress?.mapGate||null,sourceProgression:progress,npcGate,arenaGate,acquisition,ready:heroReady(h),source:arenaGate?.classification||npcGate?.classification||progress?.classification||h.provenance};
 }
 // Expose verified Mobile gates on canonical classic/Hero207 identities too.
 function mobileCanonicalSourceQuote(id){
@@ -1703,7 +1726,7 @@ function mobileSourceRecruitProfile(h,q){
 }
 function mobileSourceRecruitFinalize(q,profile){
  const s=state();
- if(q.soul)s.soul-=q.soul;s.recruits[q.id]=true;
+ if(q.soul)s.soul-=q.soul;if(q.method==='tavern')nlAState().talkUsed++;s.recruits[q.id]=true;
  if(Number.isInteger(profile.quality)){
   s.mobileHeroRanks[q.id]=Math.max(nat(s.mobileHeroRanks[q.id]),profile.quality);
   if(!obj(s.mobileHeroGrantFloors))s.mobileHeroGrantFloors={};
@@ -1722,9 +1745,9 @@ function mobileRecruitRouteRegistry(){
    legacy?{method:'story',stage:legacy.stage,silver:legacy.silverCost,adapter:'hero207'}:
    h?{method:h.towerGate?'tower':'story',stage:h.gate,tower:h.towerGate||0,silver:h.silver,soul:h.soulCost||0,adapter:'mobile'}:null;
   return {id,sourceId,name:mobileHeroRecord(id)?.name||id,access:ac?.access||null,
-   sourceMethod:ac?.sourceMethod||'missing',source:source?{method:source.method,stage:source.stage,silver:source.silver,soul:source.soul,tower:source.tower,prestige:source.prestige,npcGate:source.npcGate,arenaGate:source.arenaGate}:null,
+   sourceMethod:ac?.sourceMethod||'missing',source:source?{method:source.method,stage:source.stage,silver:source.silver,soul:source.soul,tower:source.tower,prestige:source.prestige,npcGate:source.npcGate,arenaGate:source.arenaGate,mapGate:source.mapGate,classification:source.source}:null,
    guide:guide?{method:guide.method,silver:guide.silver,soul:guide.soul,tower:guide.tower,prestige:guide.prestige}:null,
-   fallback,classification:source?'SOURCE_ROUTE_ADAPTED':guide?'GUIDE_ROUTE_ADAPTED':fallback?'EXISTING_PROJECT_SIMULATED_ROUTE':'NO_RUNTIME_ROUTE'};
+   fallback,classification:source?(String(source.source).startsWith('SIMULATED_')?'SOURCE_ROUTE_OFFLINE_SUBSTITUTION':'SOURCE_ROUTE_ADAPTED'):guide?'GUIDE_ROUTE_ADAPTED':fallback?'EXISTING_PROJECT_SIMULATED_ROUTE':'NO_RUNTIME_ROUTE'};
  });
 }
 function mobileCanonicalSourceRecruit(id){
@@ -2848,6 +2871,8 @@ function descriptor(skill,role,boss,effects=[]){
    out.sourceConditionalMorale.sourceEffectClassification='SOURCE_EXACT_CONDITIONAL_KILL_MORALE_AND_SURVIVAL_CONTROL';
  }
  out.sourceApplications=mobileSourceApplications(source,effects);
+ // Reuse explicitly granted, supported catalogue tags for both heroes and NPCs.
+ const supplemental=mobileHeroExplicitTagApps(source,out.sourceApplications);if(supplemental.length)out.sourceApplications.push(...supplemental);
  out.sourceMoraleEffects=mobileSourceMoraleEffects(text);
  const sourceMoraleHasVariable=out.sourceMoraleEffects.some(effect=>effect.variable),
    sourceMoraleVariableUnresolved=out.sourceMoraleEffects.some(effect=>effect.variable&&!Number.isFinite(effect.simulatedVariableAmount));

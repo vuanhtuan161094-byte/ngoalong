@@ -6,6 +6,12 @@ ROOT=Path(__file__).resolve().parents[1]
 OUT=Path(os.environ.get('NL_HERO_EVIDENCE',str(ROOT/'qa'/'hero-production')))
 GAME_URL=os.environ.get('NGOA_LONG_TEST_BASE_URL') or (ROOT/'index.html').as_uri()
 TABS=['hero','training','troops','commander','specialWeapon','inheritance','destiny','equipment','formation','rewards','recruit','awakening']
+def open_nav(page, tab):
+    control=page.locator('.nav[data-tab="'+tab+'"]')
+    if not control.is_visible():
+        page.locator('#rc-open-menu').click()
+    control.click()
+
 def select_hero_system(page, tab):
     button=page.locator('.nlh-system-button[data-nlh-target="'+tab+'"]')
     if not button.is_visible():
@@ -72,7 +78,7 @@ def main():
             metrics['visibleBrokenImages']=sum(1 for im in metrics['images'] if im['visible'] and not im['loaded'])
             report['screens'].append({'tab':tab,**metrics})
         # U1: real default navigation, shared hero selection, legacy reachability.
-        page.locator('.nav[data-tab="barracks"]').click()
+        open_nav(page,'barracks')
         troop=page.locator('[data-nlc-panel="mobile-troops"]')
         troop.wait_for(state='visible',timeout=10000)
         assert troop.locator('[data-nlc-hero]').input_value()==chosen
