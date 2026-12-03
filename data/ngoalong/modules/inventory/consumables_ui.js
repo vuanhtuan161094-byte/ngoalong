@@ -28,7 +28,7 @@
   '@media(max-width:500px){.nli-items-panel{padding:9px}.nli-items-list{grid-template-columns:1fr}}'
  ].join('');
  function view(pack,engine,state,options={}){
-   const perPage=25;
+   const perPage=8;
    const category=options.category||'all',search=String(options.search||'').toLocaleLowerCase('vi-VN');
    const page=Math.max(0,Math.floor(Number(options.page)||0));
    const stacks=state?.nlItemsV1?.stacks||{};
@@ -113,6 +113,13 @@
        (row.displayedLevel==null?'Không ghi cấp':'Cấp hiển thị: '+esc(row.displayedLevel))+
        '</small>'+action+'</div></article>';
    }).join('');
+   const emptyIcon=typeof window!=='undefined'?window.__RC_UI_ASSETS__?.icon_equipment:'';
+   const emptyMode=rows.length===0&&mode==='bag'?'empty':'filtered';
+   const emptyTitle=emptyMode==='empty'?'Kho vật phẩm đang trống':'Không có vật phẩm phù hợp';
+   const emptyText=emptyMode==='empty'?'Vật phẩm sẽ hiện ở đây khi thành chủ nhận từ chiến dịch, nhiệm vụ hoặc cửa hàng.':'Thử bỏ bộ lọc hoặc tìm theo tên khác để xem vật phẩm phù hợp.';
+   const emptyActions=emptyMode==='empty'?'<button class="gold-button" data-nli-item-mode="shop">Cửa hàng vật tư</button><button data-nli-item-mode="wiki">Danh mục Wiki</button>':
+     (mode==='shop'?'<button data-nli-item-mode="bag">Kho của tôi</button>':'')+'<button data-nli-empty-reset="1">Bỏ bộ lọc</button>';
+   const emptyMarkup='<section class="nli-items-empty" data-nli-items-empty="'+emptyMode+'"><span class="nli-items-empty-seal" aria-hidden="true">'+(emptyIcon?'<img src="'+esc(emptyIcon)+'" alt="">':'')+'</span><div class="nli-items-empty-copy"><small>HOÀNG GIA · KHO VẬT PHẨM</small><h3>'+emptyTitle+'</h3><p>'+emptyText+'</p><div class="nli-items-empty-actions">'+emptyActions+'</div></div></section>';
    return '<style data-nli-items-style>'+STYLE+'</style><section class="nli-items-panel" data-nli-items-panel="1">'+
      '<h2>Vật tư · Kho tàng</h2><p class="nli-items-meta">Đủ 746 ID vật phẩm Wiki. Dữ liệu tên, nhóm và mô tả được giữ nguyên; lối mua, mở và quy đổi chỉ dùng công thức nguồn khi đã được xác minh, phần thiếu được ghi SIMULATED. Giá thương nhân bổ sung là mô phỏng.</p>'+
      '<div class="nli-items-switch"><button data-nli-item-mode="bag" '+(mode==='bag'?'aria-pressed="true"':'')+'>Kho của tôi</button>'+
@@ -122,7 +129,7 @@
        '<div class="nli-items-summary"><span data-nli-items-results="'+filtered.length+'">'+
        filtered.length+' mục phù hợp</span><span>Bạc: '+esc(state.silver||0)+
        ' · Tinh khoáng: '+esc(stacks['mdt-tinh-khoang']||0)+'</span></div>'+avatarSummary+
-     '<div class="nli-items-list">'+(cards||'<p>Không có vật phẩm phù hợp.</p>')+'</div>'+
+     '<div class="nli-items-list">'+(cards||emptyMarkup)+'</div>'+
      '<div class="nli-items-pagination"><button data-nli-item-page="'+(current-1)+'" '+(current===0?'disabled':'')+'>Trang trước</button><span>Trang '+(current+1)+'/'+pages+' · '+filtered.length+' mục</span><button data-nli-item-page="'+(current+1)+'" '+(current===pages-1?'disabled':'')+'>Trang tiếp</button></div></section>';
  }
  function mount(host,options){
@@ -133,8 +140,9 @@
    const filters={mode:'bag',category:'all',search:'',page:0};
    function render(){host.innerHTML=view(pack,engine,getState(),filters)}
    function click(ev){
-     const t=ev.target.closest('[data-nli-item-action],[data-nli-item-mode],[data-nli-item-category],[data-nli-item-page]');
+     const t=ev.target.closest('[data-nli-item-action],[data-nli-item-mode],[data-nli-item-category],[data-nli-item-page],[data-nli-empty-reset]');
      if(!t||!host.contains(t))return;
+     if(t.hasAttribute('data-nli-empty-reset')){filters.category='all';filters.search='';filters.page=0;render();return}
      if(t.hasAttribute('data-nli-item-mode')){filters.mode=t.getAttribute('data-nli-item-mode');filters.page=0;render();return}
      if(t.hasAttribute('data-nli-item-category')){filters.category=t.getAttribute('data-nli-item-category');filters.page=0;render();return}
      if(t.hasAttribute('data-nli-item-page')){filters.page=Math.max(0,Number(t.getAttribute('data-nli-item-page'))||0);render();return}
