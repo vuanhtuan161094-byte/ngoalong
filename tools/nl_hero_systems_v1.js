@@ -466,9 +466,7 @@ let nlhRosterPage=0;
 function nlhRosterPortrait(id){
  const src=window.__NL_HERO_PORTRAIT__(id);
  if(src)return '<img data-nlh-roster-portrait="'+hsEsc(id)+'" src="'+src+'" alt="">';
- const face=typeof p4Face==='function'?p4Face(id):'';
- const exact=face.includes('data-p4-hero="'+id+'"')||face.includes('data-cl-p4-hero="'+id+'"');
- if(exact)return face.replace('<span ','<span data-nlh-roster-portrait="'+hsEsc(id)+'" aria-hidden="true" ');
+ // Do not silently expose legacy portrait atlases when heroine art is absent.
  return '<span class="nlh-portrait-fallback">'+hsEsc(String(nlhHero(id).name||'?').slice(0,1))+'</span>';
 }
 function nlhRoster(heroId){
@@ -817,18 +815,24 @@ if(nlhPreviousFormation)renderFormation=function(){
  for(const f of forms){if(f.id===game.formation)continue;const o=document.createElement('option');o.value=f.id;o.textContent=f.name;choice.append(o);}
  choice.disabled=!!battle||!forms.length;
  const field=shell.querySelector('.nl-deploy-board'),grid=shell.querySelector('.nl-deploy-grid'),pick=shell.querySelector('.nl-deploy-roster');
+ function deployPortrait(button,id){
+  const src=window.__NL_HERO_PORTRAIT__(id);
+  if(!src){const mark=document.createElement('span');mark.className='e04-deploy-no-art';mark.textContent='Chưa có ảnh riêng';button.append(mark);return;}
+  const img=document.createElement('img');img.className='nl-native-hero-portrait';img.src=src;img.alt='';img.dataset.heroId=id;img.decoding='async';button.classList.add('nl-native-hero-bound');button.append(img);
+ }
  for(const button of slots){
   const i=Number(button.dataset.slot),id=game.slots[i];button.classList.add('nl-deploy-position');button.replaceChildren();
   const n=document.createElement('span');n.className='nl-deploy-index';n.textContent=String(i+1);button.append(n);
   if(id&&HEROES[id]){
    const h=nlhHero(id),unit=p2Unit(id,'p',i,Math.max(1,Math.min(28,nlhStage()+1))),canvas=document.createElement('canvas');
    canvas.className='nl-deploy-army';canvas.width=480;canvas.height=370;canvas.dataset.premiumTroop=unit?.troop||h.type||'infantry';canvas.dataset.premiumBranch=unit?.branch||'';canvas.setAttribute('aria-hidden','true');button.append(canvas);
+   deployPortrait(button,id);
    const name=document.createElement('span');name.className='nl-deploy-name';name.innerHTML='<b>'+hsEsc(h.name)+'</b><small>'+hsEsc(nlhCurrentTroop(id).name)+' · '+nlhFmt(game.hero[id]?.troops||0)+'</small>';button.append(name);
   }else{const mark=document.createElement('span');mark.className='nl-deploy-empty';mark.textContent='＋';button.append(mark);}
   grid.append(button);
  }
  for(const button of buttons){
-  const id=button.dataset.chooseHero,h=nlhHero(id),d=game.hero[id]||{};button.classList.add('nl-deploy-card');button.replaceChildren();
+  const id=button.dataset.chooseHero,h=nlhHero(id),d=game.hero[id]||{};button.classList.add('nl-deploy-card');button.replaceChildren();deployPortrait(button,id);
   const text=document.createElement('span');text.className='nl-deploy-card-copy';text.innerHTML='<b>'+hsEsc(h.name)+'</b><small>Cấp '+nlhFmt(d.level||1)+' · '+hsEsc(nlhCurrentTroop(id).name)+'</small><small>'+nlhFmt(d.troops||0)+' quân</small>';button.append(text);
   const badge=document.createElement('span');badge.className='nl-deploy-card-state';badge.textContent=game.slots.includes(id)?'Xuất trận':'Dự bị';button.append(badge);pick.append(button);
  }

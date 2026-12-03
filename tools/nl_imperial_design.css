@@ -320,3 +320,22 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .e04-battle-detai
 #app #view .e04-relic-placeholder{display:grid;place-items:center;color:#c8ac86;opacity:.7;margin:0 auto 8px}
 #app #view .e04-relic-placeholder svg{width:56px;height:56px}
 #app #view .nlh-art-unavailable small{display:block;text-align:center}
+
+/* E04 — individual screen correction: city and deployment. No gameplay rule changes. */
+@media(min-width:1000px){
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="city"] #view .city-visual .building[data-focus-building]{overflow:visible!important}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="city"] #view .city-visual .building[data-focus-building] b{max-width:none!important;width:max-content!important;white-space:nowrap!important;text-overflow:clip!important;overflow:visible!important;padding:3px 9px!important;line-height:1.2!important;box-shadow:0 2px 5px #160c0855}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="city"] #view .nl-city-map-root .small-data{width:166px;gap:3px}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="city"] #view .nl-city-map-root .small-data .box{background:#21131fbf!important;border-color:#d9aa9e55!important;min-height:30px!important;padding:3px 6px!important}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-command-deployment{grid-template-columns:minmax(0,2.35fr) minmax(232px,1fr)!important;gap:10px!important}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-deployment-field,#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-deploy-command{border-color:#c3a06e!important;background:#211a1d}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-deploy-board{background:linear-gradient(0deg,#171c1fcc,#171c1f22 58%,#171c1f88),var(--nl-formation-terrain,none) center/cover no-repeat!important;box-shadow:none!important}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-deploy-grid .nl-deploy-position{border-radius:6px!important;background:#1e222233!important;border:1px dashed #e6c98f88!important;box-shadow:none!important}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-deploy-grid .nl-deploy-position.occupied{border:1px solid #e6c98f!important;background:linear-gradient(0deg,#101518b3,#23252619)!important}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-deploy-position>.nl-native-hero-portrait{position:absolute!important;top:5px!important;left:5px!important;width:48px!important;height:48px!important;margin:0!important;object-fit:cover!important;z-index:3}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-deploy-roster .nl-deploy-card{height:clamp(100px,23vh,160px)!important;background:#2a1e22!important;border-color:#bc996b!important}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-deploy-roster .nl-deploy-card>.nl-native-hero-portrait{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;object-position:center 22%!important;margin:0!important;z-index:0!important;border:0!important;border-radius:0!important}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-deploy-card-copy,#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-deploy-card-state{z-index:2}
+#app[data-nl-art-direction="royal-crimson"][data-nl-screen="formation"] #view .nl-deploy-name{background:linear-gradient(transparent,#101316ec 40%);padding-bottom:4px}
+}
+#app #view .e04-deploy-no-art{position:absolute;top:6px;left:6px;color:#e8ce9a;font-size:10px;z-index:2}
