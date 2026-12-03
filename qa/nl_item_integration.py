@@ -670,6 +670,84 @@ def main() -> None:
         check("mobile 390px seven-slot panel has no sideways document overflow",
               mobile.locator('.nli-slot').count() == 7 and
               mobile.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
+        # I04 canonical runtime: fixtures are isolated QA saves, not game grants.
+        i04_page = open_page(browser)
+        i04_page.evaluate("""() => {
+          const q=window.__P2_QA__, g=q.getGame(), a=window.__NL_I04_QA__;
+          if(!a) throw Error('I04 missing from canonical HTML');
+          g.silver=1000000;g.nlContentC=g.nlContentC||{};
+          g.nlContentC.mobileCommanderLevel=440;
+          g.nlContentC.trainingDaily={day:a.periods(Date.now()).day,wins:10,claimed:{}};
+          g.nlItemsV1.stacks['mobile-vng-resource-res_3']=2;
+          g.nlItemsV1.stacks['mobile-vng-item-mat_26']=1;
+          g.nlItemsV1.stacks['mobile-vng-item-694']=1;
+          g.nlItemsV1.stacks['mobile-vng-item-361']=1;
+          g.items.push({uid:'qa-i04-gear',base:'mobile-vng-equipment-335',lv:5});
+          q.setGame(g);
+        }""")
+        i04_page.locator('.nav[data-tab="equipment"]').click()
+        check("I04 merchant and crafting each appear once in the canonical game",
+              i04_page.locator('[data-i04-merchant]').count()==1 and
+              i04_page.locator('[data-i04-crafting]').count()==1)
+        def i04_click(selector, kind, ident):
+            control=visible_window(i04_page,selector)
+            assert control.is_enabled(), selector
+            return control.evaluate("""(el,args)=>{
+              const q=window.__P2_QA__,a=window.__NL_I04_QA__,before=q.getGame();
+              const quote=args.kind==='craft'?a.recipeQuote(before,'qa-i04-gear',args.id):
+                args.kind==='gear'||args.kind==='item'?a.choiceQuote(before,args.kind,args.id,Date.now()):null;
+              el.click();
+              return {before,after:q.getGame(),quote};
+            }""",{"kind":kind,"id":ident})
+        gear_id="mdt-equip02-23"
+        merchant=i04_click('[data-i04-action="choice"][data-i04-id="'+gear_id+'"]',"gear",gear_id)
+        before,after,quote=merchant["before"],merchant["after"],merchant["quote"]
+        check("I04 earned gear UI consumes quoted silver and sets weekly quota",
+              quote["ok"] and before["silver"]-after["silver"]==quote["silver"] and
+              sum(x["base"]==gear_id for x in after["items"])==sum(x["base"]==gear_id for x in before["items"])+1 and
+              after["nlItemsV1"]["i04"]["gear"]==1)
+        check("I04 weekly quota blocks another purchase in the actual UI",
+              not visible_window(i04_page,'[data-i04-action="choice"][data-i04-id="'+gear_id+'"]').is_enabled())
+        visible_window(i04_page,'[data-i04-action="kind"][data-i04-id="item"]').click()
+        item_id="mdt-wiki-item-index-0030f5e319d85acd"
+        merchant=i04_click('[data-i04-action="choice"][data-i04-id="'+item_id+'"]',"item",item_id)
+        before,after,quote=merchant["before"],merchant["after"],merchant["quote"]
+        check("I04 earned item UI consumes quoted silver and sets daily quota",
+              quote["ok"] and before["silver"]-after["silver"]==quote["silver"] and
+              after["nlItemsV1"]["stacks"][item_id]==before["nlItemsV1"]["stacks"].get(item_id,0)+1 and
+              after["nlItemsV1"]["i04"]["items"]==1)
+        craft=i04_click('[data-i04-action="craft"][data-i04-id="i04-ung-long-366"][data-i04-uid="qa-i04-gear"]',"craft","i04-ung-long-366")
+        before,after,quote=craft["before"],craft["after"],craft["quote"]
+        upgraded=next(x for x in after["items"] if x["uid"]=="qa-i04-gear")
+        check("I04 crafting UI retains UID and level and consumes the exact recipe cost",
+              quote["ok"] and upgraded["base"]=="mobile-vng-equipment-366" and upgraded["lv"]==5 and
+              before["silver"]-after["silver"]==quote["silver"] and "mobile-vng-item-361" not in after["nlItemsV1"]["stacks"])
+        merit=i04_click('[data-i04-action="merit"]',"merit","mobile-vng-resource-res_3")
+        before,after=merit["before"],merit["after"]
+        check("I04 Chiến Công UI consumes one owned unit and credits canonical merit",
+              after["nlClassicA"]["merit"]==before["nlClassicA"]["merit"]+1 and
+              after["nlItemsV1"]["stacks"]["mobile-vng-resource-res_3"]==1 and after["silver"]==before["silver"])
+        salvage=i04_click('[data-i04-action="salvage"][data-i04-id="mobile-vng-item-694"]',"salvage","mobile-vng-item-694")
+        check("I04 optional salvage UI settles 950 silver exactly once",
+              salvage["after"]["silver"]-salvage["before"]["silver"]==950 and
+              "mobile-vng-item-694" not in salvage["after"]["nlItemsV1"]["stacks"])
+        material=i04_click('[data-i04-action="material"][data-i04-id="mobile-vng-item-mat_26"]',"material","mobile-vng-item-mat_26")
+        before,after=material["before"],material["after"]
+        check("I04 contextual material UI consumes owned stack into existing weapon wallet",
+              after["heroDevelopment"]["materials"]["temperingStone"]==before.get("heroDevelopment",{}).get("materials",{}).get("temperingStone",0)+1 and
+              "mobile-vng-item-mat_26" not in after["nlItemsV1"]["stacks"])
+        saved=i04_page.evaluate("localStorage.getItem('muu_dinh_tam_quoc_v1')")
+        assert saved, "I04 did not save"
+        reopened=open_page(browser,saved)
+        restored=state(reopened)
+        check("I04 receipts, quotas, ownership and merit survive Save v5 reload",
+              restored["version"]==5 and restored["nlItemsV1"]["i04"]==after["nlItemsV1"]["i04"] and
+              restored["nlItemsV1"]["receipts"]==after["nlItemsV1"]["receipts"] and
+              restored["nlItemsV1"]["stacks"]==after["nlItemsV1"]["stacks"] and
+              restored["nlClassicA"]["merit"]==after["nlClassicA"]["merit"] and
+              any(x["uid"]=="qa-i04-gear" and x["base"]=="mobile-vng-equipment-366" for x in restored["items"]))
+        reopened.close()
+        i04_page.close()
         check("no uncaught page errors", not errors)
         browser.close()
     passed = sum(int(ok) for _, ok in checks)
