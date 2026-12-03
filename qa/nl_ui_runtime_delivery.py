@@ -93,8 +93,11 @@ E04_VISUALLY_VERIFIED_IDS = {
     # These states were opened as full 1280x720 runtime images and inspected.
     # Other IDs have runtime captures and route checks, but are intentionally
     # not given a visual-verification claim here.
-    "A01", "A03", "A08", "B01", "B03", "B06", "D03", "D04", "E04", "E05", "G07",
+    "A03", "A08", "B01", "B06", "D04", "E04", "E05", "G07",
 }
+# These screens have working native routes, with known differences in the
+# scene, character presentation or battle HUD compared with the design lock.
+E04_PARTIAL_IDS = {"A01", "B03", "D03", "E03", "G01"}
 
 
 def sha256(path: Path) -> str:
@@ -155,6 +158,7 @@ def create_e04_comparisons(repo: Path, output: Path, jpg: Path) -> list[dict]:
             "status": (
                 "IMPLEMENTED + VISUALLY VERIFIED"
                 if screen_id in E04_VISUALLY_VERIFIED_IDS
+                else "PARTIAL" if screen_id in E04_PARTIAL_IDS
                 else "IMPLEMENTED + NOT VISUALLY VERIFIED"
             ),
         })
@@ -181,7 +185,11 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 options["executable_path"] = executable
             browser = pw.chromium.launch(**options)
             try:
-                page = browser.new_page(viewport={"width": 1280, "height": 720}, device_scale_factor=1)
+                video_dir = output.parent / "video"
+                viewport = {"width": 1280, "height": 720}
+                flow_context = browser.new_context(viewport=viewport, device_scale_factor=1,
+                    record_video_dir=str(video_dir), record_video_size=viewport)
+                page = flow_context.new_page()
                 page.add_init_script("window.__P2_ENABLE_QA__=true;")
                 page.on("pageerror", lambda err: errors.append(str(err)))
                 page.goto(url, wait_until="domcontentloaded", timeout=180000)
@@ -422,9 +430,13 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 shot("F02-chon-ai", '#view .stage[data-stage="1"]')
 
                 # Record the battle separately, not the preceding navigation montage.
-                page.close()
-                video_context = browser.new_context(viewport={"width": 1280, "height": 720}, device_scale_factor=1,
-                    record_video_dir=str(output.parent / "video"), record_video_size={"width": 1280, "height": 720})
+                flow_video = page.video
+                flow_context.close()
+                if flow_video is None:
+                    raise RuntimeError("Gameplay navigation video was not recorded")
+                Path(flow_video.path()).replace(video_dir / "gameplay-navigation-1280x720.webm")
+                video_context = browser.new_context(viewport=viewport, device_scale_factor=1,
+                    record_video_dir=str(video_dir), record_video_size=viewport)
                 page = video_context.new_page()
                 page.add_init_script("window.__P2_ENABLE_QA__=true;")
                 page.on("pageerror", lambda err: errors.append(str(err)))
@@ -449,6 +461,14 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 shot("30-chien-dau-dang-dien-ra", ".nl-premium-battle .battle-canvas-wrap canvas")
                 screens[-1]["battle"] = battle
                 live_index = len(screens) - 1
+                intelligence = page.get_by_role("button", name="Quân tình", exact=True)
+                roster = page.locator("#battle-mobile-roster")
+                if roster.is_visible():
+                    raise RuntimeError("Battle intelligence covered the default battlefield")
+                intelligence.click()
+                roster.wait_for(state="visible")
+                page.get_by_role("button", name="Ẩn quân tình", exact=True).click()
+                roster.wait_for(state="hidden")
                 page.locator('[data-speed="3"]').click()
                 page.wait_for_selector('#battle-result[data-e04-settled="true"] .result-box', timeout=30000)
                 shot("31-ket-qua-chien-dau", '#battle-result[data-e04-settled="true"] .result-box')
@@ -549,6 +569,8 @@ def main() -> int:
         "screens": [],
         "battleVideo": {"file": "video/battle-runtime-1280x720.webm",
                         "sha256": sha256(args.out / "video" / "battle-runtime-1280x720.webm")},
+        "navigationVideo": {"file": "video/gameplay-navigation-1280x720.webm",
+                            "sha256": sha256(args.out / "video" / "gameplay-navigation-1280x720.webm")},
     }
     for source in sorted(png.glob("*.png")):
         with Image.open(source) as image:
