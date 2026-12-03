@@ -150,6 +150,23 @@ style.textContent+=`@media(max-width:600px){
  #app #view .city-visual .building[data-focus-building] .symbol{height:18px!important;min-height:0!important;width:100%!important;flex:none!important;margin:0!important}
  #app #view .city-visual .building[data-focus-building] b,#app #view .city-visual .building[data-focus-building] small{font-size:7px!important;line-height:8px!important;padding:0!important;margin:0!important;white-space:nowrap!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;flex:none!important}
 }`;
+// Narrow viewports: constrain the actual hitbox to the painted-map dimensions,
+// not the fixed 30px legacy width. Match the E04 selector specificity so
+// decorative labels cannot force overlapping buttons on small screens.
+style.textContent+=`@media(max-width:600px){
+ #app #view .city-visual .building[data-focus-building],
+ #app[data-nl-art-direction][data-nl-screen="city"] #view .city-visual .building[data-focus-building]{
+  width:min(30px,10cqw,15.06cqh)!important;max-width:min(30px,10cqw,15.06cqh)!important;
+  height:min(34px,9cqw,13.55cqh)!important;max-height:min(34px,9cqw,13.55cqh)!important;
+  min-width:0!important;min-height:0!important;overflow:hidden!important;
+ }
+ #app[data-nl-art-direction][data-nl-screen="city"] #view .city-visual .building[data-focus-building] b,
+ #app[data-nl-art-direction][data-nl-screen="city"] #view .city-visual .building[data-focus-building] small{
+  width:100%!important;max-width:100%!important;padding:0!important;font-size:7px!important;line-height:8px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ }
+ #app #view .city-visual .building[data-focus-building] .symbol{flex:1 1 0!important;min-height:0!important}
+}`;
 document.head.appendChild(style);
 const previousCity=renderCity;
 renderCity=function(){return previousCity().replace('THÀNH TRÌ · MỸ THUẬT P4','THÀNH TRÌ · CẢNH THÀNH V1');};
