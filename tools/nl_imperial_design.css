@@ -667,3 +667,12 @@ body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="tru
 body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"] .result-box>.reward{max-width:650px;margin:0 auto!important;padding:14px!important;border:1px solid #e7c77e77!important;background:#21131f!important;color:#f5dca7!important;font:600 13px/1.6 "Be Vietnam Pro",sans-serif!important}
 body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"] .quick-actions{display:flex!important;justify-content:center!important;flex-wrap:wrap;gap:10px!important;margin-top:18px!important}
 body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"] .quick-actions button{min-width:164px;min-height:42px!important;border:1px solid #e7c77e!important;border-radius:3px!important;background:linear-gradient(145deg,#84334f,#46263d)!important;color:#fff0e8!important;font:600 12px "Be Vietnam Pro",sans-serif!important}
+
+/* E04 compact viewport: no overlapping development actions, no horizontal scroller. */
+@media(max-width:650px){
+ #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen:not([data-premium-system="recruit"]){grid-template-rows:minmax(0,1fr) 108px!important;grid-template-columns:minmax(76px,24%) minmax(0,1fr)!important}
+ #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen>.nlh-toolbar{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;gap:2px!important;box-sizing:border-box!important}
+ #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen>.nlh-toolbar .nlh-system-button{width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important;padding:2px!important;white-space:normal!important;line-height:1.1!important;overflow:hidden!important;position:relative!important}
+ #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen>.nlh-toolbar .nlh-system-no{display:none!important}
+ #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen>.nlh-toolbar .nlh-lock{flex-shrink:0!important;position:static!important;margin:0!important}
+}
