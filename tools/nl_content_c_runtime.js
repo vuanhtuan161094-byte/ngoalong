@@ -4961,7 +4961,10 @@ p2Perform=function(actor){
  const originalTroop=actor?.troop,originalMorale=p2Morale;let eventIndex=battle?.events?.length||0;
  const priorFateMultiplier=actor?.nlMobileFateDamageMultiplier,hadFateMultiplier=!!actor&&Object.hasOwn(actor,'nlMobileFateDamageMultiplier');
  const hadCostPayment=!!actor&&Object.hasOwn(actor,'nlMobileMoraleCostPayment'),priorCostPayment=actor?.nlMobileMoraleCostPayment;
- if(sourceSkillReady&&actor)actor.nlMobileMoraleCostPayment=true;
+ // Native legacy casts must pay their own morale cost too. Loss resistance
+ // protects against hostile drain, not the cost of casting a strategy.
+ const nativeCostReady=!!actor&&!!battle&&!battle.replay&&battle.mode!=='cltq'&&!locked&&!sourceCostGated&&actor.morale>=100;
+ if(nativeCostReady&&actor)actor.nlMobileMoraleCostPayment=true;
  const restoreCostPayment=()=>{if(!actor)return;if(hadCostPayment)actor.nlMobileMoraleCostPayment=priorCostPayment;else delete actor.nlMobileMoraleCostPayment;};
  let appliedFateMultiplier=0;
  const fortuneStatus=(actor?.effects||[]).find(effect=>effect.kind===MOBILE_SOURCE_FORTUNE&&effect.turns>0);
