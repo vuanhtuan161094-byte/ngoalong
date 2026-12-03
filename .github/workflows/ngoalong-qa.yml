@@ -194,6 +194,12 @@ jobs:
           node --check tools/nl_content_c_runtime.js
           git rev-parse HEAD | tee qa/d-final-commit.txt
           sha256sum index.html | tee qa/d-final-html.sha256
+      - name: Upload playable build candidate (not gameplay acceptance)
+        uses: actions/upload-artifact@v4
+        with:
+          name: d-final-playable-candidate-${{ github.sha }}
+          path: index.html
+          if-no-files-found: error
       - name: Chromium dependencies
         run: |
           python -m pip install playwright==1.58.0
