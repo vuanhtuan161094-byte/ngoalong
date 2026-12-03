@@ -20,7 +20,8 @@ if(window.__P2_ENABLE_QA__)window.__NL_PROGRESS_QA__=Object.freeze({snapshot:()=
 // all use the same single debit, roster grant, task, receipt and Save.
 // === SHARED-RECRUIT-GRANT ===
 function nlRecruitGrant(target,q){
- if(!target||!q||typeof q.id!=='string'||!q.id||!Array.isArray(target.roster)||!target.hero||target.roster.includes(q.id)||target.hero[q.id])return false;
+ if(!target||!q||typeof q.id!=='string'||!q.id||['__proto__','constructor','prototype'].includes(q.id)||!Array.isArray(target.roster)||!target.hero||typeof target.hero!=='object'||Array.isArray(target.hero)||target.roster.includes(q.id)||Object.hasOwn(target.hero,q.id))return false;
+ if(!Number.isSafeInteger(q.silver??0)||(q.silver??0)<0||!Number.isSafeInteger(q.soul??0)||(q.soul??0)<0)return false;
  const a=target.nlClassicA||(target.nlClassicA={});
  if(!Array.isArray(a.recruitReceipts))a.recruitReceipts=[];
  if(a.recruitReceipts.some(x=>x.id===q.id))return false;
@@ -28,16 +29,17 @@ function nlRecruitGrant(target,q){
  if(!target.troopModes||typeof target.troopModes!=='object')target.troopModes={};
  if(q.type)target.troopModes[q.id]=q.type;
  a.recruitReceipts.push({id:q.id,method:q.method,stage:q.stage||null,cost:q.silver||0,soul:q.soul||0,at:Date.now(),source:q.source||'SIMULATED'});
- a.recruitReceipts=a.recruitReceipts.slice(-240);
+ // Recruitment is finite (one receipt per canonical hero); do not discard
+ // earned ownership evidence at 240 when the catalogue is larger.
  return true;
 }
 // === END SHARED-RECRUIT-GRANT ===
 function nlRecruitCommit(q){
- if(battle||!q||!q.id||!Number.isSafeInteger(q.silver)||q.silver<0||!q.ready()||game.roster.includes(q.id)||game.hero[q.id])return false;
+ if(battle||!q||typeof q.id!=='string'||!q.id||['__proto__','constructor','prototype'].includes(q.id)||!Object.hasOwn(HEROES,q.id)||!Number.isSafeInteger(q.silver)||q.silver<0||!Number.isSafeInteger(q.soul??0)||(q.soul??0)<0||typeof q.ready!=='function'||!Array.isArray(game.roster)||!game.hero||typeof game.hero!=='object'||Array.isArray(game.hero)||game.roster.includes(q.id)||Object.hasOwn(game.hero,q.id)||!q.ready())return false;
  const a=nlAState();
  if(a.recruitReceipts.some(x=>x.id===q.id)||!payment({silver:q.silver}))return false;
  const id=q.id;
- if(!nlRecruitGrant(game,q))return false;
+ if(!nlRecruitGrant(game,q)){game.silver+=q.silver;return false;}
  if(q.after)q.after();
  countTask('recruit');log('Chiêu mộ '+(HEROES[id]?.name||q.name||id)+' · '+fmt(q.silver)+' Bạc.');
  save();render();return true;
@@ -170,7 +172,7 @@ function nlARecruitHero(id){
     ready:()=>nlARouteReady(row)&&game.silver>=price,after:()=>{
       if(game.cltq&&Array.isArray(game.cltq.commanders)){
         const slot=game.cltq.commanders.findIndex(hero=>!hero);
-        if(slot>=0){game.cltq.commanders[slot]=id;if(!game.cltq.selectedArmy.includes(id))game.cltq.selectedArmy.push(id);}
+        if(slot>=0){game.cltq.commanders[slot]=id;if(!Array.isArray(game.cltq.selectedArmy))game.cltq.selectedArmy=[];if(!game.cltq.selectedArmy.includes(id))game.cltq.selectedArmy.push(id);}
       }
       if(row.method==='tavern')a.talkUsed++;
       if(id==='zhao'&&game.freeRecruit)game.freeRecruit=false;
