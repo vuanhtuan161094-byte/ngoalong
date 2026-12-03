@@ -344,6 +344,17 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 comparison = page.locator('[data-nl-hero-equipment] .nli-comparison .nli-compare-grid')
                 if before_preview != after_preview or not comparison.count():
                     raise RuntimeError("D03 comparison either changed Save state or omitted stat deltas")
+                clipped_action = page.locator('[data-nli-hero-loadout] .nli-loadout-card').evaluate_all(
+                    """cards => cards.some(card => {
+                        const bounds = card.getBoundingClientRect();
+                        return [...card.querySelectorAll('button')].some(button => {
+                            const rect = button.getBoundingClientRect();
+                            return rect.height === 0 || rect.bottom > bounds.bottom + 1;
+                        });
+                    })"""
+                )
+                if clipped_action:
+                    raise RuntimeError("D03 comparison clipped an equipment card action")
                 shot("13-trang-bi-tuong-so-sanh", ".nli-comparison")
                 equip = page.locator('[data-nl-hero-equipment] [data-nli-action="equip"]:not([disabled])').first
                 if not equip.count():

@@ -585,6 +585,7 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .e04-battle-detai
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .nlh-gear-art-slot:nth-child(6){grid-column:3;grid-row:3}
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .nlh-gear-art-slot:nth-child(7){grid-column:2;grid-row:4;align-self:end;justify-self:center;max-width:96px;margin-bottom:5px}
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .nlh-gear-art-slot img,#app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .nlh-gear-art-slot .e04-slot-symbol{width:25px;height:25px;object-fit:contain;color:#e7c77e}
+#app[data-e04-ui="royal-crimson"] #view .e04-slot-symbol svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .nlh-gear-art-slot b{max-width:100%;color:#f7e5df;font:600 8px/1.1 "Be Vietnam Pro",sans-serif}
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .nlh-gear-art-slot small{max-width:100%;overflow:hidden;color:#e7c77e;font:7px/1.1 "Be Vietnam Pro",sans-serif;text-overflow:ellipsis;white-space:nowrap}
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .e04-loadout-panel{box-sizing:border-box!important;height:100%!important;max-height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:2px!important;overflow:hidden!important;padding:6px!important;border:0!important;border-radius:0!important;background:linear-gradient(150deg,#46263df5,#21131ff7)!important;box-shadow:none!important;font:10px/1.25 "Be Vietnam Pro",sans-serif!important}
@@ -606,7 +607,7 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .e04-battle-detai
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .e04-loadout-panel .nli-comparison header{display:flex;justify-content:space-between;gap:4px}
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .e04-loadout-panel .nli-compare-grid{display:grid;grid-template-columns:minmax(0,1fr) 44px 80px;gap:2px 5px;margin-top:3px;font-size:9px}
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .e04-loadout-panel .nli-tools{flex:0 0 18px;min-height:18px;font:9px "Be Vietnam Pro",sans-serif!important}
-#app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .e04-loadout-panel .nli-list{flex:1 1 auto;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr));gap:3px!important;margin:0!important;overflow:hidden}
+#app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .e04-loadout-panel .nli-list{flex:1 1 auto;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:minmax(min-content,1fr);gap:4px!important;margin:4px 0!important;overflow:hidden}
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .e04-loadout-panel .nli-loadout-card{min-width:0;min-height:0!important;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:4px!important;border:1px solid #d9aa9e55!important;border-radius:2px!important;background:linear-gradient(145deg,#46263d,#21131f)!important;font:9px/1.2 "Be Vietnam Pro",sans-serif!important}
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .e04-loadout-panel .nli-loadout-card header{gap:3px;flex-wrap:nowrap}
 #app[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen .e04-loadout-panel .nli-loadout-card header strong{min-width:0;color:#fff0e8;font:600 10px "Playfair Display",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -667,6 +668,9 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .battle-footer{ba
 body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .battle-mobile-roster{display:none!important;max-height:110px;overflow:auto;background:linear-gradient(90deg,#21131fee,#46263df0,#21131fee)!important;border-top:1px solid #d9aa9e77!important}
 body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-details-open .battle-mobile-roster{display:flex!important}
 @media (min-width: 1000px) {
+  body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .battle-head {
+    z-index: 6;
+  }
   body[data-nl-art-direction="royal-crimson"] .nl-premium-battle:not(.e04-battle-details-open) .battle-canvas-wrap {
     position: absolute;
     inset: 0 0 62px;
