@@ -2842,7 +2842,7 @@ function mobileSourceCriticalDamageApplications(skill,effects=[]){
    unresolvedMechanics:['P2_BASE_CRITICAL_DAMAGE_MULTIPLIER_SIMULATED_AS_142_PERCENT']}];
 }
 // === END WIKI-SKILL-STAT-ADAPTER ===
-function descriptor(skill,role,boss,effects=[]){
+function mobileDescriptorCore(skill,role,boss,effects=[]){
  const source=skill&&typeof skill==='object'&&!Array.isArray(skill)?skill:null;
  if(!source)return inferredDescriptor(skill,role,boss);
  const name=String(source.name||'Chiến pháp'),text=String(source.desc||''),fold=text.toLocaleLowerCase('vi');
@@ -3100,6 +3100,58 @@ function descriptor(skill,role,boss,effects=[]){
  if(/trị liệu toàn phe ta/.test(fold))out.sourceSkillClassification='SIMULATED_FALLBACK_HEAL';
  else out.sourceSkillClassification='SIMULATED_FALLBACK_COMPLEX_OR_UNPARSED';
  return out;
+}
+// Ordered source phases: only explicitly matched clauses; retain other unresolved clauses.
+function descriptor(skill,role,boss,effects=[]){
+ const d=mobileDescriptorCore(skill,role,boss,effects),f=mobileTextKey(skill?.desc||'');
+ if(!skill?.desc)return d;
+ const apps=d.sourceApplications||[],pre=[],rows=Array.isArray(effects)?effects:[],num=s=>Number(String(s).replace(',','.'));
+ const sourceRow=id=>rows.find(e=>String(e.id)===id);
+ const add=(id,scope,turns,values,extra={})=>{
+   const row=sourceRow(id);if(!row)return null;
+   const old=apps.find(a=>String(a.sourceId)===id);
+   const app={...(old||{}),sourceId:id,sourceName:row.name,sourceDescription:MOBILE_BUFFS.records?.[id]?.ing||'',detail:row.detail,scope,turns,chance:1,values,...extra};
+   if(old)apps.splice(apps.indexOf(old),1);apps.push(app);return app;
+ };
+ const phaseHeal=f.match(/tri lieu (?:cho )?(?:tuong (?:co )?|dong doi )linh it nhat(?: phe ta)?\s+(\d+)(?:-(\d+))?\s+lan\s*\(\s*muc tri lieu bang\s*(\d+(?:[.,]\d+)?)\s*%\s*(vat|phap|muu) cong\s*\)/);
+ const guard=f.match(/ban than nhan \[than toc\]\s+va\s+\[thu ho\],\s*duy tri\s*(\d+)\s*luot/);
+ if(phaseHeal&&guard&&/dich tren hang doc/.test(f)){
+   const row=sourceRow('4'),p=String(row?.detail||'').match(/(\d+(?:[.,]\d+)?)\s*%/);
+   if(p)add('4','self',num(guard[1]),{incomingDamageMultiplier:Math.max(0,1-num(p[1])/100)},{kind:MOBILE_INCOMING_STATUS,mechanic:'damage-reduction',formulaClassification:'SOURCE_EXACT_EFFECT_DETAIL'});
+   d.sourcePostDamageHeal={count:num(phaseHeal[1]),maxCount:num(phaseHeal[2]||phaseHeal[1]),mult:num(phaseHeal[3])/100,kind:{vat:'physical',phap:'tactic',muu:'magic'}[phaseHeal[4]],targetMode:'LOWEST_TROOPS_ALLY',classification:'SOURCE_EXACT_HEAL_RANGE_WITH_SEEDED_RESELECTION'};
+   d.sourceOrderedPhaseAdapter='DAMAGE_THEN_LOWEST_ALLY_HEAL';
+ }
+ const preDefense=f.match(/giam\s+(\d+(?:[.,]\d+)?)\s*%\s*muu phong toan phe dich,\s*duy tri\s*(\d+)\s*luot,\s*sau do gay\s*(\d+)\s*lan tan cong lan luot bang\s*((?:\d+(?:[.,]\d+)?\s*%\s*,?\s*)+)\s*muu cong cho ke dich/);
+ if(preDefense){
+   const coeff=[...preDefense[4].matchAll(/(\d+(?:[.,]\d+)?)\s*%/g)].map(m=>num(m[1])/100);
+   if(coeff.length===num(preDefense[3])&&coeff[0]>0){
+     d.pattern='all';d.kind='magic';d.mult=coeff[0];d.sourceHitCount=coeff.length;d.sourceHitMultipliers=coeff.map(x=>x/coeff[0]);
+     d.sourceHitCoefficientClassification='SOURCE_EXACT_ORDERED_COEFFICIENTS';
+     const a=add('20','enemies',num(preDefense[2]),{incomingMagicDefenseMultiplier:Math.max(0,1-num(preDefense[1])/100)},{kind:MOBILE_MAGIC_DEFENSE_DOWN_STATUS,mechanic:'magic-defense-reduction',formulaClassification:'SOURCE_EXACT_PRE_DAMAGE_DEFENSE_REDUCTION'});
+     if(a)pre.push(a);
+     const heal=f.match(/tri lieu ban than va toan phe ta\s+(\d+)\s+lan\s*\(\s*muc tri lieu bang\s*(\d+(?:[.,]\d+)?)\s*%\s*muu cong\s*\)/);
+     if(heal)d.sourcePostDamageHeal={count:num(heal[1]),mult:num(heal[2])/100,kind:'magic',targetMode:'ALL_ALLIES',classification:'SOURCE_TEAM_INCLUDES_CASTER_ONCE'};
+     d.sourceOrderedPhaseAdapter='DEFENSE_DOWN_THEN_ORDERED_DAMAGE_THEN_TEAM_HEAL';
+     d.sourceSkillClassification='SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED';d.skillFieldProvenance.coefficient='DERIVED_FROM_SOURCE';d.skillFieldProvenance.target='DERIVED_ALL_ENEMIES_FROM_SOURCE_CLAUSE';
+   }
+ }
+ const dual=f.match(/gay cho muc tieu\s+2\s+lan\s+(\d+(?:[.,]\d+)?)\s*%\s*phap cong,\s*lan 1 si khi muc tieu cang cao sat thuong cang cao,\s*lan 2 linh muc tieu cang it sat thuong cang cao/);
+ if(dual&&/dich tren hang doc/.test(f)&&/\[huyet cuc\]/.test(f)){
+   d.pattern='column';d.kind='tactic';d.mult=num(dual[1])/100;d.sourceHitCount=2;d.sourceHitMultipliers=[1,1];delete d.sourceLowTroopScaling;
+   d.sourcePerHitScaling='SIMULATED_LINEAR_50_PERCENT_MORALE_THEN_LOW_TROOPS';
+   const row=sourceRow('105'),raw=String(row?.detail||'').match(/^(\d+(?:[.,]\d+)?)/);
+   const a=add('105','targets',2,{healerMagicAttackMultiplier:raw?num(raw[1])/100:.24,damageHitsPerPositiveHealing:1},{kind:MOBILE_SOURCE_HEAL_REACTIVE_STATUS,mechanic:'damage-on-healed',dispelPolicy:'undispellable',trigger:'ON_POSITIVE_HEAL_RECEIVED',formulaClassification:'SIMULATED_SOURCE_DETAIL_AS_PERCENT_OF_HEALER_MAGIC_ATTACK',unresolvedMechanics:['SOURCE_HUYET_CUC_DAMAGE_MAGNITUDE_UNIT_UNPUBLISHED']});
+   if(a)pre.push(a);
+   const self=apps.find(a=>String(a.sourceId)==='94');if(self)pre.push(self);
+   d.sourceOrderedPhaseAdapter='BUFF_AND_MARK_THEN_TWO_SCALED_HITS';
+   d.sourceSkillClassification='SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED';d.skillFieldProvenance.coefficient='DERIVED_FROM_SOURCE';d.skillFieldProvenance.target='DERIVED_FROM_SOURCE';
+ }
+ if(/don vi linh it nhat va si khi nhieu nhat phe ta nhan \[kinh cuc 2\]/.test(f)){
+   const a=apps.find(a=>String(a.sourceId)==='36');if(a){a.scope='lowest-troops-and-highest-morale-allies';a.formulaClassification='SOURCE_PERCENT_WITH_SIMULATED_P2_HP_BASIS';d.sourceOrderedPhaseAdapter='DAMAGE_THEN_TWO_ALLY_SELECTORS';}
+ }
+ if(pre.length){d.sourcePreDamageApplications=pre;d.sourceApplications=apps.filter(a=>!pre.includes(a));}else d.sourceApplications=apps;
+ // Do not clear legacy unresolved labels; retain exact original audit and expose new executable phase coverage separately.
+ return d;
 }
 function mobileSkillAudit(){
  const rows={totalUnits:0,sourceExactUnits:0,sourceExactWithNameAndDescription:0,withNameAndDescription:0,
@@ -3428,6 +3480,13 @@ function mobileNpcSkillPool(){
 function mobileNpcPlayableSkill(unit,role,boss,scale,objectiveId,sourceProbe=false,original=null){
  const d=original||descriptor(unit.skill,role,boss,unit.effects);
  if(sourceProbe||!mobileNpcSkillNeedsReplacement(d))return d;
+ if(d.sourceOrderedPhaseAdapter&&Number.isFinite(d.mult)&&d.mult>0){
+   const own=structuredClone(d),band=clamp((Number(scale)||1)/90,0,1),budget=(boss?1.85:1.45)+band*.65;
+   const multi=own.sourceHitMultipliers?.reduce((sum,v)=>sum+Math.max(0,Number(v)||0),0)||own.sourceHitCount||1,spread=own.pattern==='all'?2.6:['row','column'].includes(own.pattern)?1.5:1;
+   own.sourceNativeOriginalMultiplier=own.mult;own.mult=Math.min(own.mult,budget/Math.max(1,multi*spread));
+   own.sourceNativePhaseBudget={classification:'PROJECT_BOUNDED_SOURCE_PHASES_NO_DONOR',budget,sourceMultiplier:own.sourceNativeOriginalMultiplier,appliedMultiplier:own.mult};
+   return own;
+ }
  const support=['support','drum','dancer'].includes(role),kind=role==='strategist'?'magic':role==='cavalry'?'tactic':'physical';
  const pool=mobileNpcSkillPool(),preferred=pool.filter(x=>support?x.descriptor.pattern==='heal':x.descriptor.pattern!=='heal'&&x.descriptor.kind===kind);
  const broad=preferred.length?preferred:pool.filter(x=>support?x.descriptor.pattern==='heal':x.descriptor.pattern!=='heal');
@@ -4330,6 +4389,14 @@ p2Hit=function(attacker,target,kind,mult=1,opts={}){
  const cast=mobileMoraleDamageCast;
  if(cast?.actor===attacker&&!opts.mobileHeroCounter&&!opts.mobileSourceNoStatusTriggers){opts={...opts,nlProjectCastMorale:cast.morale};}
  const d=attacker?.nlMobileSourceSkillAction?(attacker.team==='e'?attacker.nlCDescriptor:mobileHeroSkill(attacker.id)):null;
+ if(d?.sourcePreDamageApplications?.length&&!battle?.replay&&!opts.mobileSourceNoStatusTriggers&&target?.team!==attacker.team){
+   const seen=attacker.nlSourcePreDamageSeen||(attacker.nlSourcePreDamageSeen=new Set()),applied=[];
+   for(const app of d.sourcePreDamageApplications){
+     const units=app.scope==='self'?[attacker]:app.scope==='enemies'?wikiLiving(attacker,false):[target];
+     for(const u of units){const key=String(app.sourceId)+'|'+u.team+'|'+u.slot;if(seen.has(key)||u.hp<=0)continue;seen.add(key);if(applyMobileSourceStatus(u,app,attacker))applied.push({sourceId:app.sourceId,team:u.team,slot:u.slot});}
+   }
+   if(applied.length)(attacker.nlSourcePreDamageReceipts||(attacker.nlSourcePreDamageReceipts=[])).push(...applied);
+ }
  const immuneTarget=(target?.effects||[]).some(e=>e.turns>0&&['23','42','220'].includes(String(e.mobileSource?.sourceEffectId)));
  const holy=immuneTarget&&(attacker?.effects||[]).find(e=>e.turns>0&&String(e.mobileSource?.sourceEffectId)==='87');
  const holyExtra=holy?clamp(nat(holy.mobileSourceValues?.extraHitsAgainstImmunity)||1,1,5):0;
@@ -4341,7 +4408,7 @@ p2Hit=function(attacker,target,kind,mult=1,opts={}){
  const moonBonus=moonEffects.length?1+clamp(Number(moonBreak.values?.moonSoulDamageBonus)||0,0,2):1;
  const count=clamp((Number.isSafeInteger(d?.sourceHitCount)?d.sourceHitCount:1)+holyExtra+(!battle?.replay&&battle?.mode!=='cltq'?Math.floor(wikiValue(attacker,'wikiExtraHits')):0),1,20);
  const lowTroopMultiplier=mobileSourceLowTroopDamageMultiplier(d,target),adjustedMult=mult*lowTroopMultiplier*moonBonus;
- const perHitMultipliers=d?.sourceMoraleDamageScaling?((index,currentTarget)=>mobileSourceMoraleDamageMultiplier(d,currentTarget,index)):d?.sourceHitMultipliers;
+ const perHitMultipliers=d?.sourcePerHitScaling?((index,u)=>index===0?1+.5*clamp(u.morale/Math.max(130,Number(u.nlSourceMoraleCap)||130),0,1):1+.5*(1-clamp(u.hp/Math.max(1,u.maxHp),0,1))):d?.sourceMoraleDamageScaling?((index,currentTarget)=>mobileSourceMoraleDamageMultiplier(d,currentTarget,index)):d?.sourceHitMultipliers;
  // Each hit is the existing P2 hit path; no additional action, reward or skill settlement.
  const hit=count>1&&!battle?.replay?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,opts,count,perHitMultipliers,d?.sourceHitKinds):mobileSingleHit(attacker,target,kind,adjustedMult,opts);
  if(hit&&holyExtra)hit.mobileSourceHolyBreak={sourceEffectId:'87',extraHits:holyExtra};
@@ -4482,6 +4549,7 @@ function mobileTransferMorale(actor,target,requested,cap=Infinity){
 function mobileSourceApplicationTargets(actor,event,app,descriptor){
  const same=event.actorTeam==='e'?battle.e:battle.p,opposite=event.actorTeam==='e'?battle.p:battle.e;
  if(app.scope==='self')return [actor];
+ if(app.scope==='lowest-troops-and-highest-morale-allies'){const living=same.filter(u=>u.hp>0);return [...new Set([living.slice().sort((a,b)=>a.hp-b.hp||a.slot-b.slot)[0],living.slice().sort((a,b)=>b.morale-a.morale||a.slot-b.slot)[0]].filter(Boolean))];}
  if(app.scope==='other-allies')return same.filter(unit=>unit!==actor&&unit.hp>0);
  if(app.scope==='lowest-other-ally')return same.filter(u=>u!==actor&&u.hp>0).sort((a,b)=>a.hp-b.hp||a.slot-b.slot).slice(0,1);
  if(app.scope==='random-supply-ally'){const pool=same.filter(u=>u!==actor&&u.hp>0);return pool.length?[pool[Math.floor(p2Random()*pool.length)]]:[];}
@@ -4680,10 +4748,13 @@ function applyMobileSourcePostDamageHeal(actor,event,d){
  const plan=d?.sourcePostDamageHeal;
  if(!battle||battle.replay||battle.mode==='cltq'||!actor||actor.hp<=0||!plan||event?.actor!==actor.name||event.mode!=='skill'||event.mobileSourcePostDamageHeal)return false;
  const same=actor.team==='e'?battle.e:battle.p,receipts=[];
- for(let wave=0;wave<plan.count&&actor.hp>0;wave++){
-   for(const target of same.filter(u=>u.hp>0)){
+ const waves=plan.maxCount>plan.count?plan.count+Math.floor(p2Random()*(plan.maxCount-plan.count+1)):plan.count;
+ for(let wave=0;wave<waves&&actor.hp>0;wave++){
+   const living=same.filter(u=>u.hp>0),targets=plan.targetMode==='LOWEST_TROOPS_ALLY'?living.sort((a,b)=>a.hp-b.hp||a.slot-b.slot).slice(0,1):living;
+   for(const target of targets){
      if(actor.hp<=0)break;
-     const hit=p2Heal(actor,target,plan.mult);
+     const lane=plan.kind==='tactic'?'catk':plan.kind==='physical'?'atk':'matk',base=Math.max(1,(Number(actor.matk)||0)*.85+45),factor=((Number(actor[lane])||0)*.85+45)/base;
+     const hit=p2Heal(actor,target,plan.mult*factor);
      if(hit){event.hits.push({...hit,mobileSourcePostDamageHeal:true,mobileSourceHealWave:wave+1});receipts.push({targetId:target.id,wave:wave+1,amount:hit.amount});}
    }
  }
@@ -5244,6 +5315,7 @@ p2Perform=function(actor){
    }
    if(sourceSkillAction&&event?.mode!=='stunned')withMobileMoraleDamageCast(actor,nativeCostReady&&!moraleOnly,savedMorale,()=>applyMobileSourceCrossTeamDamage(actor,event,d));
    if(elitePreActionCleanse&&event?.actor===actor.name){event.description+=' · Tỏ Chí: giải '+elitePreActionCleanse+' hiệu ứng bất lợi trước hành động';event.state=p2Snapshot();battle.log=event.description;}
+   if(event&&actor?.nlSourcePreDamageReceipts?.length)event.mobileSourcePreDamageApplications=actor.nlSourcePreDamageReceipts;
    if(sourceSkillAction&&event?.mode==='skill')applyMobileSourceSelfDamage(actor,event,d);
    mobileAppendSourceRedirectHits(event);
    mobileAppendReflectionHits(event);
@@ -5315,7 +5387,7 @@ p2Perform=function(actor){
    mobileHeroReactiveEnd(heroReactiveBefore,event);
    if(synthesizedElitePreAction&&battle&&!battle.finished)finishBattle();
    return result;
- }finally{if(battle){delete battle.nlContentCPendingHuyetCucHits;delete battle.nlContentCPendingThiHuyetTriggers;delete battle.nlHeroReactiveQueue;}restoreLockedMorale();restoreCostPayment();p2Morale=originalMorale;if(actor){delete actor.nlWikiTroopNormal;delete actor.nlMobileActionPattern;delete actor.nlMobileMoraleAtAction;delete actor.nlMobilePierceActive;delete actor.nlMobileConfusionRedirect;if(hadFateMultiplier)actor.nlMobileFateDamageMultiplier=priorFateMultiplier;else delete actor.nlMobileFateDamageMultiplier;actor.troop=originalTroop;if(hadSkillAction)actor.nlMobileSourceSkillAction=previousSkillAction;else delete actor.nlMobileSourceSkillAction;}}
+ }finally{if(battle){delete battle.nlContentCPendingHuyetCucHits;delete battle.nlContentCPendingThiHuyetTriggers;delete battle.nlHeroReactiveQueue;}restoreLockedMorale();restoreCostPayment();p2Morale=originalMorale;if(actor){delete actor.nlWikiTroopNormal;delete actor.nlMobileActionPattern;delete actor.nlSourcePreDamageSeen;delete actor.nlSourcePreDamageReceipts;delete actor.nlMobileMoraleAtAction;delete actor.nlMobilePierceActive;delete actor.nlMobileConfusionRedirect;if(hadFateMultiplier)actor.nlMobileFateDamageMultiplier=priorFateMultiplier;else delete actor.nlMobileFateDamageMultiplier;actor.troop=originalTroop;if(hadSkillAction)actor.nlMobileSourceSkillAction=previousSkillAction;else delete actor.nlMobileSourceSkillAction;}}
 };
 const nlContentCBaseTarget=p2Target;
 p2Target=function(actor,mode){
