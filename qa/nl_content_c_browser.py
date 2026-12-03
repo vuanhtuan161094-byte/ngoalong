@@ -79,11 +79,22 @@ def main():
           arenaFixture.nlCity.levels.nl_city_hall=1;
           arenaFixture.arenaWins=49;arenaFixture.arenaScore=2222;
           q.setGame(arenaFixture);
+          const arenaGateBase=structuredClone(q.getGame()),underLevel=structuredClone(arenaGateBase);
+          underLevel.nlContentC.mobileCommanderLevel=169;q.setGame(underLevel);
+          const commanderBlocked=!c.recruit(extraIds[1])&&!c.recruit(extraIds[2]);
+          const underCredits=structuredClone(arenaGateBase);underCredits.arenaWins=19;q.setGame(underCredits);
+          const creditBlocked=!c.recruit(extraIds[1])&&!c.recruit(extraIds[2]);
+          const rejectedArena=q.getGame();
+          const arenaRejectionsClean=commanderBlocked&&creditBlocked&&
+            rejectedArena.arenaScore===arenaGateBase.arenaScore&&rejectedArena.silver===arenaGateBase.silver&&
+            !rejectedArena.roster.includes(extraIds[1])&&!rejectedArena.roster.includes(extraIds[2])&&
+            !rejectedArena.nlClassicA.recruitReceipts.some(x=>x.method==='arena');
+          q.setGame(arenaGateBase);
           const beforeArenaCredits=window.__NL_MOBILE_RECRUIT__.resources().arenaCredits;
           const arenaFirst=c.recruit(extraIds[1]),arenaSecondBlocked=!c.recruit(extraIds[2]);
           const arenaNext=q.getGame();arenaNext.arenaWins=50;q.setGame(arenaNext);
           const arenaSecond=c.recruit(extraIds[2]),arenaAfter=q.getGame();
-          const arenaExchangeOk=arenaBlockedBefore&&beforeArenaCredits===1225&&arenaFirst&&arenaSecondBlocked&&arenaSecond&&
+          const arenaExchangeOk=arenaBlockedBefore&&arenaRejectionsClean&&beforeArenaCredits===1225&&arenaFirst&&arenaSecondBlocked&&arenaSecond&&
             arenaAfter.arenaScore===2222&&window.__NL_MOBILE_RECRUIT__.resources().arenaCredits===0&&
             !c.recruit(extraIds[1])&&!c.recruit(extraIds[2])&&arenaAfter.nlClassicA.recruitReceipts.filter(x=>x.method==='arena').length===2;
           const extraBought=[c.recruit(extraIds[0]),arenaFirst,arenaSecond];
@@ -102,6 +113,16 @@ def main():
             acquisitionRegistry.every(x=>!x.acquisition||String(x.acquisition.sourceId)===String(x.sourceId))&&
             extraIds.slice(3).every(id=>window.__NL_MOBILE_RECRUIT__.acquisition(id)?.sourceMethod==='voucher')&&
             window.__NL_MOBILE_RECRUIT__.acquisition(extraIds[1])?.sourceHall===170&&window.__NL_MOBILE_RECRUIT__.acquisition(extraIds[2])?.sourceHall===220;
+          // Evidence, not a parity assertion: unknown source routes remain visible.
+          const acquisitionBreakdown={total:acquisitionRegistry.length,counts:{},unresolved:[]};
+          const runtimeQuotes=new Map(window.__NL_MOBILE_RECRUIT__.rows().map(row=>[row.id,row]));
+          for(const row of acquisitionRegistry){
+            const method=row.acquisition?.sourceMethod||'missing';
+            acquisitionBreakdown.counts[method]=(acquisitionBreakdown.counts[method]||0)+1;
+            const quote=runtimeQuotes.get(row.id);
+            if(method==='unresolved'||method==='missing'||(method==='arena'&&!quote?.arenaGate))
+              acquisitionBreakdown.unresolved.push({id:row.id,sourceId:row.sourceId,sourceMethod:method,access:row.acquisition?.access||null,runtimeMethod:quote?.method||null});
+          }
           const sourceMoraleBranchesOk=[['3973',145],['3975',100]].every(([sourceId,survival])=>{
             const record=c.mobileHeroRecord('mobile-vng-hero-'+sourceId),skill=record?.stages?.find(t=>t.q===6)?.skill;
             const d=skill&&c.describeSkill(skill,'infantry',false,[]);
@@ -155,7 +176,7 @@ def main():
           const checks={loaded:true,coverage:c.counts.maps===249&&c.counts.npcs===5063&&c.counts.legacyNpcCount===4903&&c.counts.runtimeHeroes===374&&c.counts.mobileHeroDetails===373&&c.counts.mobileExtraRosterHeroes===6&&c.counts.mobileBuffs===320&&c.mobileBuffCount()===320&&c.tiers()===40,
             mobileExtraHeroRecruitment:exactBlocked&&arenaExchangeOk&&tokenRoutesOk&&extraBought.every(Boolean)&&extraRows.every(x=>x.record&&x.record.leadership>0&&x.quality?.growth)&&extraSaveOk,
             mobileExtraHeroP2Runtime:extraUnits,
-            mobileSourceAcquisitionRegistry:acquisitionRegistryOk,mobileSourceHeroConditionalMorale:sourceMoraleBranchesOk,
+            mobileSourceAcquisitionRegistry:acquisitionRegistryOk,mobileSourceAcquisitionDiagnostics:acquisitionBreakdown,mobileSourceHeroConditionalMorale:sourceMoraleBranchesOk,
             mobileItemSourceCatalogue:itemCounts?.mobileSourceCatalogueIds===746&&wikiResults===746,
             mobileItemRuntimeCount:itemCounts?.mobilePlayable===itemCounts?.sourceSpecificActive+itemCounts?.sourceGenericFallbacks&&itemCounts?.mobilePlayable===746&&itemCounts?.sourceSpecificActive===itemCounts?.sourceRouteMaterials+itemCounts?.sourceEliteMaterials+itemCounts?.sourceBundles+itemCounts?.sourceExchangeMaterials+itemCounts?.sourceGifts+itemCounts?.sourceResetItems+itemCounts?.sourceCraftNewMaterials+itemCounts?.sourceSeriesNewMaterials&&itemCounts?.sourceRouteMaterials===34&&itemCounts?.sourceEliteMaterials===6&&itemCounts?.sourceGenericFallbacks===585&&itemCounts?.mobileSourceReferenceOnly===0,
             mobileItemGenericFallback:itemFallbackProbe?.ok&&itemFallbackProbe?.duplicateOpen&&itemFallbackProbe?.processed,
@@ -2301,6 +2322,7 @@ def main():
         summary={"result":"PASS" if not failed and not errors else "FAIL",
                  "passed":len(check_keys)-len(failed),"total":len(check_keys),"failed":failed,
                  "pageErrors":errors}
+        summary["acquisitionAudit"]=out.get("mobileSourceAcquisitionDiagnostics")
         audit=out.get("mobileNpcSkillAuditStats") or {}
         summary["skillAudit"]={key:audit.get(key) for key in (
             "totalUnits","sourceStatusIds","legacySourceStatusIds",
