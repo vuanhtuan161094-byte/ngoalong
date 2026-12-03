@@ -329,14 +329,19 @@ def run():
           base.battleReports=[];
           for(const stage of stages){
             const encounter=q.data.campaign.encounters.find(item=>item.stage===stage),expectation=encounter.qaExpectations.sameSeedFormationChoice,ab=[];
-            for(const presetId of [expectation.lowerLossPreset,expectation.higherLossPreset]){
+            function simulate(presetId){
               q.closeBattle('city');const fixture=structuredClone(base);fixture.cleared=Array.from({length:stage-1},(_,index)=>index+1);q.setGame(fixture);
               window.__P3_QA__.assign(presetId);q.beginBattle(stage,'campaign');const battle=q.debugBattle();
-              if(!battle){ab.push({preset:presetId,won:false,casualties:null});continue;}
+              if(!battle)return {preset:presetId,won:false,casualties:null};
               battle.seed=expectation.seed;q.skipBattle();const report=q.getGame().battleReports.at(-1);
-              ab.push({preset:presetId,won:report?.won||false,casualties:(report?.troopLosses||[]).reduce((sum,row)=>sum+row.casualties,0)});
+              return {preset:presetId,won:report?.won||false,casualties:(report?.troopLosses||[]).reduce((sum,row)=>sum+row.casualties,0)};
             }
-            rows.push({stage,expectation,ab});
+            ab.push(simulate(expectation.lowerLossPreset),simulate(expectation.higherLossPreset));
+            const [low,high]=ab;
+            // Diagnose only a failing frozen pair; do not change its acceptance contract.
+            const failed=!low.won||!high.won||high.casualties-low.casualties<expectation.minimumCasualtyGap;
+            const diagnostic=failed?Object.keys(presets).map(id=>presets[id]?.id||id).filter(id=>typeof id==='string'&&!/^\d+$/.test(id)&&!ab.some(row=>row.preset===id)).map(simulate):[];
+            rows.push({stage,expectation,ab,diagnostic});
           }
           q.closeBattle('city');return rows;
         }""")
@@ -344,7 +349,9 @@ def run():
             low, high = choice["ab"]
             expected = choice["expectation"]
             check(f"stage {choice['stage']} same-seed formation A/B clears both setups and lowers troop casualties", low["preset"] == expected["lowerLossPreset"] and high["preset"] == expected["higherLossPreset"] and low["won"] and high["won"] and high["casualties"] - low["casualties"] >= expected["minimumCasualtyGap"])
-            print(f"FORMATION A/B stage {choice['stage']}: {low['preset']} loss={low['casualties']} vs {high['preset']} loss={high['casualties']} seed={expected['seed']}", flush=True)
+            print(f"FORMATION A/B stage {choice['stage']}: {low['preset']} won={low['won']} loss={low['casualties']} vs {high['preset']} won={high['won']} loss={high['casualties']} seed={expected['seed']} required_gap={expected['minimumCasualtyGap']}", flush=True)
+            if choice.get("diagnostic"):
+                print(f"FORMATION DIAGNOSTIC stage {choice['stage']}: {json.dumps(choice['diagnostic'], ensure_ascii=False)}", flush=True)
 
         completed = state(page)
         for hero in ("guan", "zhang", "liu", "sun", "zhou"):
