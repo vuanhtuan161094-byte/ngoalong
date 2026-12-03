@@ -201,8 +201,15 @@ def run() -> int:
         check("mobile equipment catalog is interactive without horizontal overflow", mobile.locator('[data-buy]').count() == len(expected_items) and buy_button.is_visible() and mobile.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
         mobile.screenshot(path=str(ROOT / "qa" / "nl-r03-progression-mobile.png"), full_page=False)
         mobile.locator('.nav[data-tab="tech"]').click()
-        research_card = visible_window(mobile, '[data-research-card]')
-        check("mobile research catalog fits and keeps live controls", mobile.locator('[data-research-card]').count() == len(expected_research) and research_card.is_visible() and mobile.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
+        if mobile.locator('[data-rc-tech-root]').count():
+            research_card = visible_window(mobile, '[data-rc-tech-detail]')
+            research_nodes = mobile.locator('[data-rc-tech-node]')
+            research_ids = set(research_nodes.evaluate_all("nodes=>nodes.map(n=>n.getAttribute('data-rc-tech-node'))"))
+            purchase_control = research_card.locator('[data-research]')
+            check("mobile research catalog fits and keeps live controls", research_ids == expected_research and research_nodes.count() == len(expected_research) and research_card.is_visible() and purchase_control.count() > 0 and purchase_control.first.is_visible() and mobile.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
+        else:
+            research_card = visible_window(mobile, '[data-research-card]')
+            check("mobile research catalog fits and keeps live controls", mobile.locator('[data-research-card]').count() == len(expected_research) and research_card.is_visible() and mobile.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
         page = open_page(browser)
         page.screenshot(path=str(ROOT / "qa" / "nl-r03-progression-desktop.png"), full_page=False)
         check("Chromium captured desktop view and reported no page errors", not errors)
