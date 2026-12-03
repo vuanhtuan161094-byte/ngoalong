@@ -140,7 +140,7 @@
        for(let i=0;i<sides.length;i++)pushPage(root,i===0?(tab==='city'?'Bản đồ thành trì':'Phần chính'):semanticLabel(sides[i],'Quản lý'),[{holder:root,items:sides,allowed:[sides[i]]}]);
        return;
      }
-     pushPage(root,tab==='city'?'Bản đồ thành trì':root.classList.contains('nl-command-deployment')?'Bày binh bố trận':semanticLabel(root,'Chiến thuật'));
+     pushPage(root,tab==='city'?'Bản đồ thành trì':root.classList.contains('nl-command-deployment')?'Bày Binh Bố Trận':semanticLabel(root,'Chiến thuật'));
      return;
    }
    const listRoot=['hero-grid','feature-grid','shop-grid','world-regions','nlcity-grid','nl-chapter-steps','replay-list','quest-list','log-list','stage-grid'].find(cls=>root.classList.contains(cls));
@@ -241,7 +241,7 @@
          if(has(p,'[data-nlc-panel="campaign-preparation"]'))p.label='Chuẩn bị xuất chiến';
          else if(has(p,'.stage-grid'))p.label='Di sản · 28 ải · '+p.label;
        }
-       promote('[data-nlc-panel="campaign"]','Chinh phạt · Thiên Hạ');
+       promote('[data-nlc-panel="campaign"]','Chinh Phạt · Thiên Hạ');
      }
      if(tab==='equipment'){
        for(const p of pages){
