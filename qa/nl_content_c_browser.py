@@ -1333,6 +1333,28 @@ def main():
             if(!actor)return null;actor.nlCDescriptor=c.describeSkill(probe.skill,probe.role||'strategist',false,probe.effects);
             actor.nlMobileSource={sourceSkillName:probe.skill.name};actor.skill=probe.skill.name;return b;
           }
+          const r4HealProbes=['Thần Tứ','Thần Ân'].map(name=>c.skillProbe(name));
+          const r4HealEvidence=[];
+          for(const [idx,probe] of r4HealProbes.entries()){
+            const d=probe&&c.describeSkill(probe.skill,'strategist',false,probe.effects);
+            const app=d?.sourceApplications?.find(x=>x.sourceId==='74');
+            const expected=idx===0?1.10:1.02;
+            const live=launchNativeSkillFixture(probe),caster=live?.e?.[0];
+            if(caster){for(const u of live.e){u.maxHp=1000000000;u.hp=100000000;u.alive=true;}caster.matk=10000;caster.crit=0;caster.morale=100;q.perform(caster);}
+            const event=live?.events?.at(-1),heals=(event?.hits||[]).filter(h=>h.heal&&h.team==='e');
+            const statuses=(live?.e||[]).map(u=>u.effects?.find(e=>String(e.mobileSource?.sourceEffectId)==='74'));
+            r4HealEvidence.push({name:probe?.skill?.name,app,heals:heals.length,recipients:live?.e?.length,ok:!!caster&&event?.mode==='skill'&&
+              d?.sourceHealWaves?.length===3&&app?.scope==='allies'&&app?.turns===3&&Math.abs(app?.values?.incomingHealingMultiplier-expected)<1e-9&&
+              app?.formulaClassification==='SIMULATED_SOURCE_74_DETAIL_AS_HEAL_RECEIVED_PERCENT'&&heals.length===3*live.e.length&&
+              statuses.every(e=>e&&Math.abs(e.mobileSourceValues?.incomingHealingMultiplier-expected)<1e-9)});
+            if(q.debugBattle())q.closeBattle('city');q.setGame(beforeStatusProbe);
+          }
+          checks.r4Source74Native=r4HealEvidence.length===2&&r4HealEvidence.every(x=>x.ok);
+          const r4AttackProbe=c.skillProbe('Công Chính'),r4AttackDescriptor=r4AttackProbe&&c.describeSkill(r4AttackProbe.skill,'strategist',false,r4AttackProbe.effects);
+          const r4AttackApp=r4AttackDescriptor?.sourceApplications?.find(x=>x.sourceId==='12');
+          checks.r4Source12Descriptor=r4AttackApp?.scope==='allies'&&r4AttackApp?.turns===2&&r4AttackApp?.values?.outgoingDamageMultiplier===1.5;
+          checks.r4Source74Diagnostics=r4HealEvidence;
+          checks.r4Source12Diagnostics=r4AttackApp;
           const randomHealBattle=launchNativeSkillFixture(randomHealProbe),randomHealCaster=randomHealBattle?.e?.[0];
           if(randomHealBattle&&randomHealCaster){for(const unit of randomHealBattle.e){unit.maxHp=1000000000;unit.hp=500000000;unit.alive=true;unit.mdef=0;c.applyMobileSourceStatus(unit,huyetCucApp);}
             randomHealCaster.matk=1000000000;randomHealCaster.crit=0;randomHealCaster.morale=100;q.perform(randomHealCaster);}
