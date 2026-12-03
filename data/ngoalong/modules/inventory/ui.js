@@ -50,6 +50,7 @@
 .nli-panel .nli-empty{padding:14px;background:#293a43;border-radius:8px}
 .nli-panel .nli-upgrade-target{display:inline-flex;align-items:center;gap:4px;margin:0;font-size:10px}.nli-panel .nli-upgrade-target input{width:62px;padding:5px;margin:0}.nli-panel .nli-source-refine{margin-top:6px;padding:6px;border:1px solid #75643f;border-radius:5px;color:#d6c7a7;font-size:10px}.nli-panel .nli-source-refine summary{cursor:pointer;color:#e7d294}.nli-panel .nli-source-refine ul{margin:3px 0 6px;padding-left:15px}.nli-panel .nli-source-refine li{margin:2px 0}.nli-panel .nli-source-refine small{color:#d8a971}
 .nli-panel .nli-list,.nli-panel .nli-slots{min-width:0}
+.nli-panel .nli-gear>.nli-item-atlas-icon,.nli-panel .nli-slot>.nli-item-atlas-icon{width:48px;height:48px;object-fit:contain;float:left;margin:0 7px 4px 0;border:1px solid #d9aa9e55;border-radius:5px;filter:drop-shadow(0 3px 6px #0008)}
 .nli-panel button:focus-visible,.nli-panel input:focus-visible{outline:2px solid #ffe0a1;outline-offset:2px}
 @media(max-width:770px){.nli-panel{padding:11px}.nli-panel .nli-slots{grid-template-columns:repeat(3,minmax(0,1fr))}.nli-panel .nli-list{grid-template-columns:1fr}.nli-panel h2{font-size:19px}}
 `;
@@ -58,6 +59,40 @@
     crit:'Bạo kích',counter:'Phản kích',dodge:'Né tránh',weaponAtk:'Vũ khí',horseAtk:'Ngựa'};
   const escape=s=>String(s??'').replace(/[&<>"']/g,
     x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+  const normArtName=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase();
+  function equipmentArtKey(row){
+    const slot=String(row?.slot||''),name=normArtName(row?.name||'');
+    if(slot==='weapon'){
+      if(/\b(thuong|mao|spear|lance)\b/.test(name))return 'gear_weapon_spear';
+      if(/\b(cung|no|bow)\b/.test(name))return 'gear_weapon_bow';
+      if(/\b(kich|dao|phu|glaive|halberd)\b/.test(name))return 'gear_weapon_glaive';
+      if(/\b(kiem|jian|sword)\b/.test(name))return 'gear_weapon_sword';
+      return 'gear_weapon_sword';
+    }
+    if(slot==='armor'){
+      if(/\b(mu|non|khoi|helmet)\b/.test(name))return 'gear_armor_helmet';
+      if(/\b(ung|giay|hai|boots)\b/.test(name))return 'gear_armor_boots';
+      if(/(bao tay|thu giap|ho thu|bracer)/.test(name))return 'gear_armor_bracers';
+      return 'gear_armor_breastplate';
+    }
+    if(slot==='book')return /\b(quat|phien|fan)\b/.test(name)?'gear_book_feather_fan':'gear_book_tactics_scroll';
+    if(slot==='shield')return 'gear_shield_dragon';
+    if(slot==='artifact'){
+      if(/\b(nhan|hoan|ring)\b/.test(name))return 'gear_artifact_jade_ring';
+      if(/(ngoc boi|day chuyen|chuoi hat|lien chau|necklace|pearl)/.test(name))return 'gear_artifact_pearl_necklace';
+      if(/\b(tram|hairpin)\b|phuong/.test(name))return 'gear_artifact_phoenix_hairpin';
+      if(/\b(an|phu|seal|talisman)\b/.test(name)||!name)return 'gear_artifact_command_seal';
+    }
+    if(slot==='banner')return 'gear_support_war_drum';
+    return null;
+  }
+  function equipmentArt(row){
+    const key=equipmentArtKey(row),src=key&&globalThis.__RC_UI_ASSETS__?.[key];
+    if(!src)return '';
+    const label=SLOTS.find(x=>x[0]===row.slot)?.[1]||row.slot;
+    const title='Minh họa nhóm '+label+'; không phải ảnh định danh riêng cho '+row.name;
+    return '<img class="nli-item-atlas-icon nli-icon" data-art-binding="generated-category" src="'+escape(src)+'" alt="'+escape(title)+'" title="'+escape(title)+'">';
+  }
   const money=(n)=>Number.isFinite(n)?Math.round(n).toLocaleString('vi-VN'):'0';
   const priceNames={silver:'bạc',gold:'vàng',grain:'lương',iron:'sắt',prestige:'uy danh'};
   const priceText=(cost,separator=' / ')=>{
@@ -96,7 +131,7 @@
     const slotCards=SLOTS.slice(1).map(([slot,label])=>{
       const uid=equipped[slot]??(slot==='artifact'?equipped.banner:null);
       const item=owned.find(x=>String(x.uid)===String(uid));
-      return '<div class="nli-slot" data-slot="'+slot+'"><span>'+escape(label)+'</span>'+
+      return '<div class="nli-slot" data-slot="'+slot+'">'+(item?equipmentArt(item.definition):'')+'<span>'+escape(label)+'</span>'+
         '<strong>'+escape(item?.definition.name||'Chưa trang bị')+'</strong>'+
         (item?'<small>+'+(item.lv-1)+' · '+escape(item.definition.rarity)+'</small>':'')+'</div>';
     }).join('');
@@ -114,7 +149,7 @@
     const bagCards=(shop?[]:visible).map(item=>{
       const row=item.definition,uid=String(item.uid),isWorn=Object.prototype.hasOwnProperty.call(worn,uid);
       const need=row.requiredLevel||1,allowed=heroLevel>=need&&!wornByOther[uid];
-      if(heroLoadout)return '<article class="nli-gear nli-loadout-card" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'">'+
+      if(heroLoadout)return '<article class="nli-gear nli-loadout-card" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'">'+equipmentArt(row)+
         '<header><strong>'+escape(row.name)+'</strong><span>'+escape(row.rarity)+'</span></header><small>'+escape(SLOTS.find(s=>s[0]===row.slot)?.[1]||row.slot)+' · '+(row.mobileEnhancement?'Cấp Wiki '+money(row.displayedLevel||0):'Yêu cầu Lv '+need)+' · +'+Math.max(0,(item.lv||1)-1)+'</small><p>'+byStat(row.stats)+'</p><div class="nli-buttons">'+
         '<button data-nli-preview="'+escape(uid)+'" '+(String(previewUid)===uid?'aria-pressed="true"':'')+'>So sánh</button>'+
         (isWorn?'<button data-nli-action="unequip" data-uid="'+escape(uid)+'" data-slot="'+escape(worn[uid])+'">Tháo</button>':'<button data-nli-action="equip" data-uid="'+escape(uid)+'" '+(!allowed?'disabled':'')+'>Trang bị</button>')+'</div></article>';
@@ -144,7 +179,7 @@
         return '<div class="nli-meta">'+['Sơ cấp','Cao cấp','Đặc kỹ'][i]+': '+(rolls.map(x=>escape(x.name)).join(' · ')||'Chưa phụ ma')+
         ' <button data-nli-action="mobile-refine" data-uid="'+escape(uid)+'" data-pool="'+pool+'" '+(level<q.gate||state.silver<q.silver||have<q.stone?'disabled':'')+'>Phụ ma · '+money(q.silver)+' Bạc / '+q.stone+' Đá · Lv'+q.gate+'</button></div>';
       }).join(''):'';
-      return '<article class="nli-gear" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'">'+
+      return '<article class="nli-gear" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'">'+equipmentArt(row)+
         '<header><strong>'+escape(row.name)+'</strong><span>'+escape(row.rarity)+'</span></header>'+
         '<small>'+escape(SLOTS.find(s=>s[0]===row.slot)?.[1]||row.slot)+
         (sourceEnhancement?' · Cấp trang bị Wiki '+money(row.displayedLevel||0)+' · yêu cầu Chỉ huy Lv 1 (mô phỏng)':' · Cấp yêu cầu '+need)+
@@ -170,7 +205,7 @@
         const cost={...(row.acquisitionRule.shopCost||{}),materials:row.acquisitionRule.shopMaterials||[]};
         const fallback=row.acquisitionRule.classification==='SIMULATED_FALLBACK',min=row.acquisitionRule.minCommander||1;
         const locked=fallback&&Math.max(10,Number(state.nlContentC?.mobileCommanderLevel)||10)<min;
-        return '<article class="nli-gear" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'"><header><strong>'+escape(row.name)+'</strong><span>'+
+        return '<article class="nli-gear" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'">'+equipmentArt(row)+'<header><strong>'+escape(row.name)+'</strong><span>'+
           escape(row.rarity)+'</span></header><small>'+escape(SLOTS.find(s=>s[0]===row.slot)?.[1]||row.slot)+
           (row.mobileEnhancement?' · Cấp Wiki '+money(row.displayedLevel||0)+(fallback?' · Thương nhân bổ sung (mô phỏng), Chỉ huy '+min:' · Giá nguồn Wiki'):' · Cấp '+row.requiredLevel)+'</small><p>'+byStat(row.stats)+'</p>'+
           '<div class="nli-buttons"><span>'+priceText(cost,' · ')+'</span>'+

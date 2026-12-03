@@ -127,7 +127,7 @@
       "runtimeScreenshot": "/workspace/shared/e04r2-v3/local-review/G02-quoc-gia-art.jpg"
     },
     "longDanSpear": {
-      "status": "RECREATED; runtime WebP integrated and reviewed at 1280×720",
+      "status": "RECREATED; source master retained; showcase now also has a framed spear icon through the equipment atlas.",
       "provider": "OpenAI image_gen.imagegen",
       "creationTimeUtc": "2026-12-03T15:31:55+00:00",
       "prompt": "Create one production-ready item illustration for the premium Royal Crimson Three Kingdoms strategy game Mưu Định Tam Quốc: Zhao Yun's legendary Long Dan Liang Yin Qiang, the silver dragon spear. Show exactly one complete, tall Chinese spear, isolated and centered, from pointed blade to pommel, 3/4 view with a clear elegant silhouette. The leaf-shaped polished silver blade has restrained rose-gold filigree, a carved coiling dragon motif and a small crimson tassel; the dark lacquered shaft has subtle silver rings and a compact jade accent. Premium semi-realistic anime game CG, refined metal highlights, painterly material depth, controlled cinematic glints, clean readable silhouette at small screen size. Keep the weapon upright and fully inside a 2:3 portrait canvas with safe transparent margins. No character, no hand, no stand, no ground, no scene, no cards, no frame, no labels, no Chinese characters, no words, no watermark, no extra weapons.",
@@ -166,6 +166,295 @@
         "integrated_in_game": true
       },
       "runtimeScreenshot": "docs/ui-studio/e04-runtime-delivery/updates/D05-long-dan/D05-runtime.jpg"
+    },
+    "royalCrimsonEquipmentAtlas": {
+      "status": "INTEGRATED_CATEGORY_ILLUSTRATIONS; 16 generated icons are category-bound in inventory, shop, and hero equipment views; no per-item identity claim.",
+      "provider": "OpenAI image_gen.imagegen",
+      "creationTimeUtc": "2026-12-03T15:51:34+00:00",
+      "promptVersion": "e04-equipment-atlas-4x4-v1",
+      "prompt": "Create one production-ready 4 by 4 sprite atlas of exactly sixteen distinct premium Three Kingdoms fantasy equipment icons for the Royal Crimson game Mưu Định Tam Quốc. The canvas is a perfectly regular 4-column by 4-row grid; every icon is centered in its own equal square cell with wide transparent gutters, no overlap and safe margins. Each icon is a complete standalone square game item icon wrapped in the same consistent Imperial Dragon frame: a refined raised rose-gold and antique-gold Chinese dragon frame with deep burgundy lacquer inset, elegant engraved corners, controlled luminous highlights, premium but readable at small size. Keep the frame geometry and scale identical in all sixteen cells; only each central item and its restrained accent color differ. Row 1: silver dragon spear, jade straight sword, crescent glaive, recurved tiger bow. Row 2: feathered commander helmet, lamellar breastplate, pair of ornate bracers, long cavalry boots. Row 3: jade ring, pearl necklace, engraved command seal, phoenix hairpin brooch. Row 4: feather fan, bamboo tactics scroll, dragon shield, red tassel war drum. Use one item per cell, clear silhouette, rich material detail, semi-realistic anime game CG, refined Three Kingdoms fantasy craftsmanship. The frame must fully surround each icon without covering the item. Make gutters fully transparent; preserve true transparent alpha outside the sixteen individual frames, no panel background. No character, no hands, no extra items, no labels, no numerals, no Chinese characters, no text, no watermark, no outer sheet border.",
+      "original": {
+        "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/royal-crimson-equipment-4x4-master.png",
+        "dimensions": [
+          1254,
+          1254
+        ],
+        "sha256": "be0e8b0b972eaff11a899981cb41f576967c121027cd28d2ab9c7e55e35d7598",
+        "bytes": 3211152,
+        "toolOutputId": "exec-ca50d68b-7580-471c-913e-a9cef3bec2a6"
+      },
+      "target": "Sixteen standalone framed Royal Crimson item illustrations, cropped to individual icon files and embedded in the canonical offline runtime. They are category illustrations, not authoritative identity portraits or game data.",
+      "costEstimate": "Unknown; provider returned no spend estimate.",
+      "derivatives": {
+        "gear_weapon_spear": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/weapon-spear.webp",
+          "size": [
+            314,
+            314
+          ],
+          "sha256": "6c115e6c948ab2e7758bcdd3085544119616d97b4dd2b1fa924a180a552858be",
+          "bytes": 49798,
+          "mime": "image/webp",
+          "atlasCell": [
+            1,
+            1
+          ],
+          "categoryLabel": "Vũ khí · thương",
+          "binding": "generated-category-illustration"
+        },
+        "gear_weapon_sword": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/weapon-sword.webp",
+          "size": [
+            313,
+            314
+          ],
+          "sha256": "cef7ffb38a9087b5222c2217fccdfa49670c8ecf7c6d9b3c7d4cb786ad5063f5",
+          "bytes": 48692,
+          "mime": "image/webp",
+          "atlasCell": [
+            1,
+            2
+          ],
+          "categoryLabel": "Vũ khí · kiếm",
+          "binding": "generated-category-illustration"
+        },
+        "gear_weapon_glaive": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/weapon-glaive.webp",
+          "size": [
+            313,
+            314
+          ],
+          "sha256": "f790fd08da94b680c50ea017195e3269bd7142f80864b7263f8b92e925d1c404",
+          "bytes": 48938,
+          "mime": "image/webp",
+          "atlasCell": [
+            1,
+            3
+          ],
+          "categoryLabel": "Vũ khí · đại đao",
+          "binding": "generated-category-illustration"
+        },
+        "gear_weapon_bow": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/weapon-bow.webp",
+          "size": [
+            314,
+            314
+          ],
+          "sha256": "5591c83bf71cb4f87db8c679c87be8f09ebb0535be2d383a532ec15fc1c0056b",
+          "bytes": 47000,
+          "mime": "image/webp",
+          "atlasCell": [
+            1,
+            4
+          ],
+          "categoryLabel": "Vũ khí · cung",
+          "binding": "generated-category-illustration"
+        },
+        "gear_armor_helmet": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/armor-helmet.webp",
+          "size": [
+            314,
+            313
+          ],
+          "sha256": "f425fab3c6dea2305e735bd1a7e826e81de27ed1b3a16e2087aa0d850e12bb9f",
+          "bytes": 54874,
+          "mime": "image/webp",
+          "atlasCell": [
+            2,
+            1
+          ],
+          "categoryLabel": "Giáp · mũ",
+          "binding": "generated-category-illustration"
+        },
+        "gear_armor_breastplate": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/armor-breastplate.webp",
+          "size": [
+            313,
+            313
+          ],
+          "sha256": "c230db23f89d45389e256c80eb4a2da1fe9b42ee1dcd58372d87e1277996e6b4",
+          "bytes": 58780,
+          "mime": "image/webp",
+          "atlasCell": [
+            2,
+            2
+          ],
+          "categoryLabel": "Giáp · thân",
+          "binding": "generated-category-illustration"
+        },
+        "gear_armor_bracers": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/armor-bracers.webp",
+          "size": [
+            313,
+            313
+          ],
+          "sha256": "660478e4a0d2946ef040cdbfd8fdbb11449bb3199b0eac3eb21453fc746cc54f",
+          "bytes": 53878,
+          "mime": "image/webp",
+          "atlasCell": [
+            2,
+            3
+          ],
+          "categoryLabel": "Giáp · hộ thủ",
+          "binding": "generated-category-illustration"
+        },
+        "gear_armor_boots": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/armor-boots.webp",
+          "size": [
+            314,
+            313
+          ],
+          "sha256": "18260b11072191b90dfb63c1977da1944912acde69de153a02dced6680dea4ad",
+          "bytes": 51980,
+          "mime": "image/webp",
+          "atlasCell": [
+            2,
+            4
+          ],
+          "categoryLabel": "Giáp · ủng",
+          "binding": "generated-category-illustration"
+        },
+        "gear_artifact_jade_ring": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/artifact-jade-ring.webp",
+          "size": [
+            314,
+            313
+          ],
+          "sha256": "6752535ee3bfa9a0a6cbe86c6616d3344c160006a4d04108a2689e21dbe35a9c",
+          "bytes": 50038,
+          "mime": "image/webp",
+          "atlasCell": [
+            3,
+            1
+          ],
+          "categoryLabel": "Bảo vật · nhẫn",
+          "binding": "generated-category-illustration"
+        },
+        "gear_artifact_pearl_necklace": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/artifact-pearl-necklace.webp",
+          "size": [
+            313,
+            313
+          ],
+          "sha256": "208e124eebb6abf173063a802d48499c37d273eda6047ed4aa92ea4f4571e09d",
+          "bytes": 47194,
+          "mime": "image/webp",
+          "atlasCell": [
+            3,
+            2
+          ],
+          "categoryLabel": "Bảo vật · dây chuyền",
+          "binding": "generated-category-illustration"
+        },
+        "gear_artifact_command_seal": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/artifact-command-seal.webp",
+          "size": [
+            313,
+            313
+          ],
+          "sha256": "07eb1d1534aaef6f9fd621dc117cf0346c89967310fb578ec889f1b27ac9abfb",
+          "bytes": 52850,
+          "mime": "image/webp",
+          "atlasCell": [
+            3,
+            3
+          ],
+          "categoryLabel": "Bảo vật · ấn",
+          "binding": "generated-category-illustration"
+        },
+        "gear_artifact_phoenix_hairpin": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/artifact-phoenix-hairpin.webp",
+          "size": [
+            314,
+            313
+          ],
+          "sha256": "2c47e1b427c36c3dc293043d73103a1a0aefbc640a8878b68fa7d825367c10ae",
+          "bytes": 48818,
+          "mime": "image/webp",
+          "atlasCell": [
+            3,
+            4
+          ],
+          "categoryLabel": "Bảo vật · trâm",
+          "binding": "generated-category-illustration"
+        },
+        "gear_book_feather_fan": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/book-feather-fan.webp",
+          "size": [
+            314,
+            314
+          ],
+          "sha256": "1d5c6651a29e6c2643177240fc4570f62434f8fdf30ec4b828315c27afa7166c",
+          "bytes": 51026,
+          "mime": "image/webp",
+          "atlasCell": [
+            4,
+            1
+          ],
+          "categoryLabel": "Binh thư · quạt",
+          "binding": "generated-category-illustration"
+        },
+        "gear_book_tactics_scroll": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/book-tactics-scroll.webp",
+          "size": [
+            313,
+            314
+          ],
+          "sha256": "5cc2cd3f799eb9bd8e081d795a1c1a20cf6121edf8de368d9d9be010d9bb40f1",
+          "bytes": 52386,
+          "mime": "image/webp",
+          "atlasCell": [
+            4,
+            2
+          ],
+          "categoryLabel": "Binh thư · thẻ trúc",
+          "binding": "generated-category-illustration"
+        },
+        "gear_shield_dragon": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/shield-dragon.webp",
+          "size": [
+            313,
+            314
+          ],
+          "sha256": "108b4cc9e9b02e1351aff901a4b0d1c5e04857227f71cb702d51cd99925b078c",
+          "bytes": 56812,
+          "mime": "image/webp",
+          "atlasCell": [
+            4,
+            3
+          ],
+          "categoryLabel": "Thuẫn · long văn",
+          "binding": "generated-category-illustration"
+        },
+        "gear_support_war_drum": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/support-war-drum.webp",
+          "size": [
+            314,
+            314
+          ],
+          "sha256": "3b3dd4dea8bf57401a655b7aa1f677e1f9dec8075c7cc3e848c1bf4f1faa785c",
+          "bytes": 52446,
+          "mime": "image/webp",
+          "atlasCell": [
+            4,
+            4
+          ],
+          "categoryLabel": "Phụ trợ · trống trận",
+          "binding": "generated-category-illustration"
+        }
+      },
+      "reviewStatus": "Passed focused Chromium review at 1280x720. D01 showed category art on sword, armor, and tactics cards; D03 showed sword and armor art in hero equipment inventory; D05 retained Zhao Yun exact Long Dan spear art. Save v5 loaded, no screen overflow or JavaScript page errors.",
+      "states": {
+        "image_created": true,
+        "file_exported": true,
+        "asset_qc_pass": true,
+        "integrated_in_game": true
+      },
+      "runtimeScreenshots": [
+        "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D01-runtime.jpg",
+        "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D03-runtime.jpg",
+        "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D05-runtime.jpg"
+      ]
     }
   }
 }
