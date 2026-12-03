@@ -182,12 +182,24 @@ def main() -> int:
                                         "result": "PASS",
                                         "metrics": slot_check,
                                     })
-                                state_before=page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                                state_before=page.evaluate("""() => {
+                                    const game=window.__P2_QA__?.getGame?.()||{};
+                                    const snapshot=JSON.parse(JSON.stringify(game));
+                                    // A passive city heartbeat may advance while this screen is
+                                    // being inspected; it is not caused by the inventory filter.
+                                    if(snapshot.nlCity)delete snapshot.nlCity.lastAt;
+                                    return JSON.stringify(snapshot);
+                                }""")
                                 page.locator('#view .nli-panel [data-nli-tab="weapon"]').click()
                                 # The filter redraw is synchronous. Compare immediately so a
                                 # background resource tick cannot be mistaken for a UI transaction.
                                 filtered=page.locator('#view .nli-panel .nli-list .nli-gear').count()
-                                state_after=page.evaluate("JSON.stringify(window.__P2_QA__?.getGame?.()||{})")
+                                state_after=page.evaluate("""() => {
+                                    const game=window.__P2_QA__?.getGame?.()||{};
+                                    const snapshot=JSON.parse(JSON.stringify(game));
+                                    if(snapshot.nlCity)delete snapshot.nlCity.lastAt;
+                                    return JSON.stringify(snapshot);
+                                }""")
                                 page.locator('#view .nli-panel [data-nli-tab="all"]').click()
                                 if state_before!=state_after:
                                     results["errors"].append(f"{width}x{height}/equipment: category filter mutated Save state")
