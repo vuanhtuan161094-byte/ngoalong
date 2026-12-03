@@ -8091,7 +8091,7 @@
         "qaExpectations": {
           "sameSeedFormationPuzzle": {
             "seed": 8675309,
-            "enemyPower": 2.0,
+            "enemyPower": 2.25,
             "heroLevel": 5,
             "soldiersPerHero": 220,
             "losingPreset": "shield-van",
