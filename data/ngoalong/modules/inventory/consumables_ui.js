@@ -28,7 +28,7 @@
   '@media(max-width:500px){.nli-items-panel{padding:9px}.nli-items-list{grid-template-columns:1fr}}'
  ].join('');
  function view(pack,engine,state,options={}){
-   const perPage=8;
+   const perPage=options.mode==='wiki'?25:8;
    const category=options.category||'all',search=String(options.search||'').toLocaleLowerCase('vi-VN');
    const page=Math.max(0,Math.floor(Number(options.page)||0));
    const stacks=state?.nlItemsV1?.stacks||{};

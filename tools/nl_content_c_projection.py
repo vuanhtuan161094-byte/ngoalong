@@ -240,6 +240,18 @@ def build(root):
     if any(not ids.issubset(source_ids.get(mid,set())) for mid,ids in legacy_ids.items()):
         raise ValueError("C Mobile campaign would drop existing Save NPC IDs")
     if sum(len(m["npcs"]) for m in projected)!=5063: raise ValueError("C Mobile campaign NPC count drift")
+    if set(source_ids)!=set(legacy_ids): raise ValueError("C Mobile map identity mismatch")
+    if sum(map(len,source_ids.values()))!=5063 or len(set().union(*source_ids.values()))!=5063:
+        raise ValueError("C Mobile projected NPC identity duplication")
+    campaign_id_crosswalk={
+        "classification":"EXACT_STABLE_ID_SET_DIFFERENCE",
+        "legacyNpcCount":sum(map(len,legacy_ids.values())),
+        "projectedNpcCount":sum(map(len,source_ids.values())),
+        "maps":[{"id":mid,"retained":len(legacy_ids[mid]),"added":sorted(source_ids[mid]-legacy_ids[mid])}
+                for mid in sorted(source_ids)],
+    }
+    if sum(len(m["added"]) for m in campaign_id_crosswalk["maps"])!=160:
+        raise ValueError("C Mobile campaign exact added ID count drift")
     wiki=read(base/"heroes/wiki_catalogue_v1.json")["heroes"]
     alpha=read(root/"data/ngoalong/alpha_content.json")
     old=alpha["heroes"]["projectRoster"]; existing={h["id"] for h in alpha["heroes"]["hero207Roster"]}
@@ -422,6 +434,7 @@ def build(root):
             "mobileBeauties":mobile_beauties,
             "mobileChildren":mobile_children,
             "mobileBooks":mobile_books,"mobileHorses":mobile_horses,"mobileEtch":mobile_etch,
+            "campaignIdCrosswalk":campaign_id_crosswalk,
             "sourceEdition":mobile_campaign["sourceEdition"],"maps":projected,"heroes":additions,"heroAliases":aliases,"awakeningSkills":{aliases[k]:v for k,v in awakenings.items()},"mobileSeals":mobile_seals,"mobileTroops":mobile_troops,"mobileElite":mobile_elite,
             "mobileBuffCatalog":{"sourceEdition":mobile_campaign["sourceEdition"],"captureEdition":mobile_manifest["sourceEdition"],"sourcePath":"data/buff-page.json","sourceSha256":buff_hash,"records":mobile_buffs},
             "counts":{"maps":249,"npcs":5063,"legacyNpcCount":4903,"wikiHeroes":364,"mobileHeroDetails":len(hero_mini),"mobileExtraRosterHeroes":len(extras),"mobileTroops":408,"mobileEliteForces":mobile_elite["forceCount"],"mobileEliteAppearances":mobile_elite["appearanceCount"],"mobileBuffs":len(mobile_buffs),"newHeroes":len(additions),"datedAwakenings":len(awakenings),"runtimeHeroes":14+207+len(additions)}}

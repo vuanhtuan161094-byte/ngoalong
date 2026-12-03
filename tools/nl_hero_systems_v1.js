@@ -373,13 +373,25 @@ let e04ResultPortal=null;
 function nlhReleaseBattleResult(){
  const portal=e04ResultPortal;if(!portal)return;
  e04ResultPortal=null;
- const {node,anchor}=portal;
+ const {node,anchor,mount,wasInert}=portal;
+ if(mount&&!wasInert)mount.removeAttribute('inert');
  node.removeAttribute('data-e04-settled');node.style.removeProperty('display');
  if(anchor?.isConnected){anchor.replaceWith(node);}
  else if(node.parentElement===document.body)node.remove();
 }
 function nlhSyncBattleResult(){
  if(e04ResultPortal&&(!battle||battle.replay||!battle.finished||e04ResultPortal.battle!==battle))nlhReleaseBattleResult();
+ if(!battle||battle.replay||!battle.finished||e04ResultPortal)return;
+ const mount=document.getElementById('battle-mount');
+ const node=mount?.querySelector('#battle-result')||document.getElementById('battle-result');
+ if(!node?.querySelector('.result-box'))return;
+ const anchor=document.createComment('e04-native-battle-result');
+ node.before(anchor);
+ e04ResultPortal={node,anchor,battle,mount,wasInert:!!mount?.hasAttribute('inert')};
+ document.body.append(node);
+ node.style.removeProperty('display');node.dataset.e04Settled='true';
+ // A settled native result owns interaction; no live battlefield click may intercept it.
+ if(mount&&!mount.contains(node))mount.setAttribute('inert','');
 }
 const hsPriorFinish=finishBattle;finishBattle=function(){
  const b=battle,stage=b?.stage,live=!!b&&!b.finished&&!b.replay&&b.mode==='campaign';
@@ -387,19 +399,7 @@ const hsPriorFinish=finishBattle;finishBattle=function(){
  const mobile=live&&b.nlContentC?.kind==='npc'&&!b.nlContentC.repeat;
  const before=mobile?nlhStage():0;
  const result=hsPriorFinish.apply(this,arguments);
- const settledView=document.getElementById('battle-result');
- if(b?.finished&&!b.replay&&settledView?.querySelector('.result-box')){
-  // The legacy result node lives inside a transformed battle canvas, so a
-  // fixed-position child is still clipped to that canvas. Move the native
-  // result node out to the document layer before presenting it as E04.
-  if(settledView.parentElement!==document.body){
-   nlhReleaseBattleResult();
-   const anchor=document.createComment('e04-native-battle-result');settledView.before(anchor);
-   e04ResultPortal={node:settledView,anchor,battle:b};document.body.append(settledView);
-  }
-  settledView.style.removeProperty('display');
-  settledView.dataset.e04Settled='true';
- }
+ nlhSyncBattleResult();
  if(battle===b&&b?.finished&&b.won){
   if(first)nlhGrantStageMaterials(stage);
   // Do not backfill rewards during migration/load or pay both paths.
@@ -833,6 +833,7 @@ renderBattleShell=function(){
  nlhSyncBattleVersus(header,left,right);
  bindBattleHeroPortraits(root);
  bindE04BattleDetails(root);
+ nlhSyncBattleResult();
  return out;
 };
 }
