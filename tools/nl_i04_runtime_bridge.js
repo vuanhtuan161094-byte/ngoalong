@@ -21,8 +21,10 @@
   }).join('');
   const salvage=locked.salvage.filter(x=>game.nlItemsV1.stacks[x.id]>0).map(x=>line(rows.get(x.id).name,'Thu hồi 950 Bạc, không giả định nội dung rương',button('salvage',x.id,'Thu hồi',!!battle))).join('');
   const materials=['mobile-vng-item-mat_26','mobile-vng-item-mat_27','mobile-vng-item-mat_28','mobile-vng-resource-res_62'].filter(id=>game.nlItemsV1.stacks[id]>0).map(id=>line(rows.get(id).name,'Chuyển 1 vào nguyên liệu vũ khí đặc biệt',button('material',id,'Chuyển',!!battle||!i04.contextualQuote(game,id).ok))).join('');
-  return '<section class="panel" data-i04-merchant="1"><h3>Thương thành · Đổi bằng công tích</h3><p class="tiny">Trang bị: 10 thắng/ngày, 1/tuần. Vật phẩm: 3 thắng/ngày, 3/ngày. SIMULATED.</p><div>'+button('kind','gear','Trang bị')+button('kind','item','Vật phẩm')+'</div><input data-i04-query value="'+esc(query)+'" placeholder="Tên hoặc ID"><div>'+choices+'</div><div>'+button('page','prev','◀',page===0)+' '+(page+1)+'/'+pages+' '+button('page','next','▶',page+1>=pages)+'</div></section>'+
-   '<section class="panel" data-i04-crafting="1"><h3>Ghép và sử dụng nguyên liệu</h3>'+(craft||'<p>Chưa sở hữu trang bị nguồn phù hợp.</p>')+salvage+materials+'</section>';
+  const meritId='mobile-vng-resource-res_3',meritHave=game.nlItemsV1.stacks[meritId]||0;
+  const merit=meritHave>0?line('Chiến Công','Chuyển 1 vào số dư Chiến Công hiện có',button('merit',meritId,'Chuyển',!!battle||!i04.meritQuote(game).ok)):'';
+  return '<section class="panel" data-i04-merchant="1"><h3>Thương thành · Đổi bằng Bạc</h3><p class="tiny">Điều kiện thắng trận, không trừ Chiến Công. Trang bị: 10 thắng/ngày, 1/tuần. Vật phẩm: 3 thắng/ngày, 3/ngày. SIMULATED.</p><div>'+button('kind','gear','Trang bị')+button('kind','item','Vật phẩm')+'</div><input data-i04-query value="'+esc(query)+'" placeholder="Tên hoặc ID"><div>'+choices+'</div><div>'+button('page','prev','◀',page===0)+' '+(page+1)+'/'+pages+' '+button('page','next','▶',page+1>=pages)+'</div></section>'+
+   '<section class="panel" data-i04-crafting="1"><h3>Ghép và sử dụng nguyên liệu</h3>'+(craft||'<p>Chưa sở hữu trang bị nguồn phù hợp.</p>')+salvage+materials+merit+'</section>';
  }
  const previous=renderEquipment;renderEquipment=function(){return previous.apply(this,arguments)+panel();};
  document.addEventListener('click',ev=>{
@@ -32,7 +34,7 @@
   if(a==='page'){page+=id==='next'?1:-1;render();return;}
   if(battle)return;
   const nonce=nlItemHydrate().actionNonce+1,receipt='nli:ui:'+nonce;
-  const result=a==='choice'?i04.choice(game,kind,id,receipt,Date.now()):a==='craft'?i04.craft(game,el.dataset.i04Uid,id,receipt):a==='salvage'?i04.salvageBox(game,id,receipt):a==='material'?i04.transferMaterial(game,id,1,receipt):{ok:false,code:'I04_ACTION'};
+  const result=a==='choice'?i04.choice(game,kind,id,receipt,Date.now()):a==='craft'?i04.craft(game,el.dataset.i04Uid,id,receipt):a==='salvage'?i04.salvageBox(game,id,receipt):a==='material'?i04.transferMaterial(game,id,1,receipt):a==='merit'&&id==='mobile-vng-resource-res_3'?i04.transferMerit(game,1,receipt):{ok:false,code:'I04_ACTION'};
   nlItemApply(result,{actionNonce:nonce});
  },true);
  document.addEventListener('change',ev=>{if(ev.target.matches?.('[data-i04-query]')&&ev.target.closest('[data-i04-merchant]')){query=String(ev.target.value||'').trim().toLocaleLowerCase('vi');page=0;render();}},true);
