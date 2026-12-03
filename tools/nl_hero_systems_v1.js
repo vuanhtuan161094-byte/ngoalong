@@ -135,7 +135,7 @@ function nlhQuotePanel(id,heroId,level,max,extra=''){
 }
 function nlhGlyph(id){const paths={hero:'<path d="M12 3l7 4v5c0 5-3 8-7 10-4-2-7-5-7-10V7z"/><path d="M9 12l2 2 4-5"/>',training:'<path d="M4 19h16M7 16l2-5 3 2 4-7 2 2"/>',troops:'<path d="M12 3v18M5 7h14M6 7l-2 8h8L10 7M14 7l-2 8h8l-2-8"/>',commander:'<path d="M12 3l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z"/>',specialWeapon:'<path d="M4 20L16 8m-3-3 4-4 4 4-4 4M3 17l4 4"/>',inheritance:'<path d="M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7zM8 12h8M12 8v8"/>',destiny:'<path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/>',equipment:'<path d="M8 4h8l2 4-2 12H8L6 8zM8 8h8M9 13h6"/>',formation:'<path d="M4 4h5v5H4zM15 4h5v5h-5zM9.5 15h5v5h-5zM6.5 9v3h11V9M12 12v3"/>',rewards:'<path d="M6 4h12v14H6zM9 8h6M9 11h6M9 14h3M4 21h16"/>',recruit:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0M19 6v6m-3-3h6"/>',awakening:'<path d="M12 2v5m0 10v5m10-10h-5M7 12H2m17.1-7.1-3.5 3.5m-7.2 7.2-3.5 3.5m14.2 0-3.5-3.5M7.6 7.6 4.1 4.1"/>'};return '<svg viewBox="0 0 24 24" aria-hidden="true"><g>'+ (paths[id]||paths.hero)+'</g></svg>';}
 function nlhSelectHero(id){if(!nlhOwned(id))return;const s=nlhsState();s.selectedHero=id;save();render();}
-function nlhSelectSystem(id){if(!PICKABLE.includes(id))return;rcTavernMenu=false;nlhTavernPopup=false;const s=nlhsState();s.selectedSystem=id;save();render();}
+function nlhSelectSystem(id){if(!PICKABLE.includes(id))return;rcTavernMenu=false;nlhTavernPopup=false;nlhRecruitSuccessId='';const s=nlhsState();s.selectedSystem=id;save();render();}
 function nlhUpgrade(id,heroId,sub=''){
  if(battle||!nlhOwned(heroId)||(id==='specialWeapon'&&nlhSourceWeapon(heroId))||(id==='destiny'&&nlhSourceOptions(heroId).length)||(id==='awakening'&&typeof nlMobileHeroApi!=='undefined'&&nlMobileHeroApi?.quality(heroId)))return false;const state=nlhsState(),h=nlhsHero(heroId),next=0;let current=0,max=0,key=id;
  if(id==='commander'){current=h.commanderLevel;max=SYS[id].maxLevel;}
@@ -985,7 +985,15 @@ renderResources=function(){
   if(src){node.classList.add('rc-resource-raster');const img=document.createElement('img');img.className='rc-resource-icon';img.src=src;img.alt='';label.textContent=key;label.prepend(img);}
  }
 };
-document.addEventListener('click',e=>{if(e.target.closest?.('.nav[data-tab="heroes"]')&&nlhsState().selectedSystem==='recruit'){nlhsState().selectedSystem='hero';rcTavernMenu=false;}},true);
+document.addEventListener('click',e=>{
+ const nav=e.target.closest?.('.nav[data-tab]');if(!nav)return;
+ nlhRecruitSuccessId='';nlhTavernPopup=false;rcTavernMenu=false;
+ if(nav.dataset.tab==='heroes'&&nlhsState().selectedSystem==='recruit')nlhsState().selectedSystem='hero';
+},true);
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!document.querySelector('[data-nl-unified-recruit]'))return;
+ if(nlhRecruitSuccessId||nlhTavernPopup||rcTavernMenu){nlhRecruitSuccessId='';nlhTavernPopup=false;rcTavernMenu=false;render();}
+});
 renderSidebar();renderResources();
 document.addEventListener('click',e=>{
  if(e.target.closest?.('[data-rc-menu-close]')){rcSetMenu(false);return;}

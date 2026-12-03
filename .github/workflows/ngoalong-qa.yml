@@ -183,6 +183,7 @@ jobs:
         with:
           node-version: '22'
       - name: Build one canonical offline game
+        id: build_game
         run: |
           set -euo pipefail
           python tools/validate_ngoalong_data.py
@@ -201,19 +202,30 @@ jobs:
           path: index.html
           if-no-files-found: error
       - name: Chromium dependencies
+        id: browser_deps
         run: |
           python -m pip install playwright==1.58.0
           python -m playwright install --with-deps chromium
       - name: Early game through real controls and save
         run: python qa/nl_onboarding_30min.py --minutes 30
-      - name: Mid and late game mechanics (targeted fixtures, not earned progression)
+      - name: Hero development and recruitment
+        if: '!cancelled() && steps.build_game.outcome == ''success'' && steps.browser_deps.outcome == ''success'''
         run: |
-          python qa/nl_hero_production_browser.py
-          python qa/nl_item_integration.py
-          python qa/nl_content_c_browser.py
+          status=0
+          python qa/nl_heroes207_browser.py || status=1
+          python qa/nl_hero_production_browser.py || status=1
+          exit "$status"
+      - name: Item mechanics
+        if: '!cancelled() && steps.build_game.outcome == ''success'' && steps.browser_deps.outcome == ''success'''
+        run: python qa/nl_item_integration.py
+      - name: Native P2 and full source catalogue
+        if: '!cancelled() && steps.build_game.outcome == ''success'' && steps.browser_deps.outcome == ''success'''
+        run: python qa/nl_content_c_browser.py
       - name: Earned-only campaign and Save checkpoints
+        if: '!cancelled() && steps.build_game.outcome == ''success'' && steps.browser_deps.outcome == ''success'''
         run: python qa/nl_progression_90d.py
       - name: Direct file startup and native combat
+        if: '!cancelled() && steps.build_game.outcome == ''success'' && steps.browser_deps.outcome == ''success'''
         run: |
           python qa/nl_native_pve_a1_browser.py
           sha256sum -c qa/d-final-html.sha256
@@ -227,6 +239,10 @@ jobs:
             qa/d-final-html.sha256
             qa/NL_ONBOARDING_30MIN.json
             qa/NL_PROGRESSION_90D.json
+            qa/NL_HERO207.json
+            qa/NL_HERO_PRODUCTION.json
+            qa/NL_CONTENT_C*.json
+            qa/NL_ITEM_INTEGRATION.json
           if-no-files-found: warn
       - name: Deliver one offline HTML only after gameplay gates pass
         uses: actions/upload-artifact@v4
