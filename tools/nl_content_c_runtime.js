@@ -1605,6 +1605,27 @@ for(const [npcId,row] of NPC){
  if(!recruitNpcNameIndex.has(key))recruitNpcNameIndex.set(key,[]);
  recruitNpcNameIndex.get(key).push({npcId,mapName:row.map.name,npcName:row.n.name,mapKey:recruitFold(row.map.name),fullMapKey:recruitMapKey(row.map)});
 }
+// Explicit offline migration of six retired source map names. The exact NPC
+// still wins on the replacement map; otherwise require paid recruitment after
+// actual completion of the matching campaign chapter, never an arbitrary stage.
+const MOBILE_RETIRED_RECRUIT_MAPS=Object.freeze({
+ 'luu chuong-vinh an':{mapId:'wiki-map-13',sourceSub:'Lưu Chương',kind:'chapter'},
+ 'ma dang-tay luong':{mapId:'wiki-map-15',sourceSub:'Mã Đằng',kind:'chapter'},
+ 'nguy-phan thanh':{mapId:'wiki-map-34',sourceSub:'Ngụy',kind:'renamed'},
+ 'duong nghi-thon an si':{mapId:'wiki-map-87',sourceSub:'Dương Nghi',kind:'renamed'},
+ 'vien thuat-huynh duong':{mapId:'wiki-map-8',sourceSub:'Viên Thuật',kind:'chapter'},
+ 'vien thieu-o sao':{mapId:'wiki-map-17',sourceSub:'Viên Thiệu',kind:'chapter'}
+});
+function mobileRetiredRecruitGate(mapName,npcName,record,sourceMap,sourceNpc){
+ const rule=MOBILE_RETIRED_RECRUIT_MAPS[mapName],map=rule&&MAP.get(rule.mapId);
+ if(!map||map.sourceSub!==rule.sourceSub||!map.npcs.length)return null;
+ const rows=map.npcs.filter(n=>recruitFold(n.name)===npcName);
+ if(rows.length===1)return {npcGate:{npcId:rows[0].id,npcName:rows[0].name,mapName:map.name,sourceHeroId:String(record.id),sourceMap,sourceNpc,
+  classification:'SIMULATED_RETIRED_MAP_EXACT_NPC_IDENTITY'}};
+ if(rule.kind!=='chapter'||!map.sourceMain||map.sourceHidden)return null;
+ return {mapGate:{mapId:map.id,mapName:map.name,sourceMap,sourceNpcName:sourceNpc,sourceHeroId:String(record.id),
+  classification:'SIMULATED_RETIRED_MAP_SAME_CHAPTER_COMPLETION'}};
+}
 function mobileHeroAcquisition(h){
  if(!h?.id)return null;
  if(mobileHeroAcquisitionCache.has(h.id))return mobileHeroAcquisitionCache.get(h.id);
@@ -1629,6 +1650,7 @@ function mobileHeroAcquisition(h){
    const map=matches.length===1?matches[0]:main.length===1?main[0]:null;
    if(map)mapGate={mapId:map.id,mapName:map.name,sourceNpcName:match[2],classification:'SIMULATED_MISSING_NPC_SAME_MAP_COMPLETION'};
   }
+  if(!npcGate&&!mapGate){const migrated=mobileRetiredRecruitGate(mapName,npcName,record,match[1],match[2]);npcGate=migrated?.npcGate||null;mapGate=migrated?.mapGate||null;}
  }
  const special=/^(?:Nhận khi tìm tại Tửu Quán|Quán rượu)[.!]?$/i.test(text)?'tavern':/Tướng ban đầu, lần đầu đăng nhập nhận/i.test(text)?'starter':/Sinh nhật 10 năm/i.test(text)?'anniversary':/giác ngộ/i.test(text)?'missing-base-awakening':match&&!npcGate&&!mapGate?'missing-campaign-map':null;
  const arena= /Đấu Trường/i.test(text)?text.match(/Thành Chính đạt Lv\s*(\d+)/i):null;
@@ -1638,7 +1660,7 @@ function mobileHeroAcquisition(h){
   sourceMethod:voucherOnly?'voucher':npcGate?'npc':mapGate?'map-completion':arena?'arena':renown?'renown':tower?'tower':special||'unresolved',
   sourceRenown:renown?Number(renown[1].replace(/[.,]/g,'')):null,sourceTower:tower?Number(tower[1]):null,
   sourceHall:arena?Number(arena[1]):null,
-  classification:voucherOnly?'SOURCE_VOUCHER_ROUTE_SIMULATED_REDEMPTION':npcGate?'SOURCE_EXACT_NPC_CANDIDATE':'SOURCE_ACCESS_TEXT'});
+  classification:voucherOnly?'SOURCE_VOUCHER_ROUTE_SIMULATED_REDEMPTION':npcGate?npcGate.classification==='SIMULATED_RETIRED_MAP_EXACT_NPC_IDENTITY'?npcGate.classification:'SOURCE_EXACT_NPC_CANDIDATE':mapGate?mapGate.classification:'SOURCE_ACCESS_TEXT'});
  mobileHeroAcquisitionCache.set(h.id,result);return result;
 }
 // Existing NPC arena victories finance the offline exchange. Ranking score
@@ -1698,10 +1720,11 @@ function mobileHeroSourceProgressionGate(h){
 function heroReady(h){if(mobileHeroAcquisition(h)?.method==='voucher')return false;const arena=mobileHeroArenaGate(h);if(arena)return arena.ready;const npcGate=mobileHeroNpcRecruitGate(h);if(npcGate)return npcGate.ready;const progress=mobileHeroSourceProgressionGate(h);if(progress)return progress.ready;return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
 function mobileHeroRecruitQuote(h){
  const acquisition=mobileHeroAcquisition(h),npcGate=mobileHeroNpcRecruitGate(h),arenaGate=mobileHeroArenaGate(h),progress=mobileHeroSourceProgressionGate(h);
- const method=arenaGate?'arena':acquisition?.method==='voucher'?'voucher':npcGate?'story':progress?.method||(h.towerGate?'tower':'story');
+ const migratedTavern=!!(npcGate||progress?.mapGate)&&/SIMULATED_RETIRED_MAP_/.test(npcGate?.classification||progress?.classification||'')&&/chiêu mộ trong Tửu Quán/i.test(acquisition?.access||'');
+ const method=arenaGate?'arena':acquisition?.method==='voucher'?'voucher':migratedTavern?'tavern':npcGate?'story':progress?.method||(h.towerGate?'tower':'story');
  return {id:h.id,name:h.name,faction:h.faction||'',method,stage:npcGate?.npcId||(progress?progress.stage||0:h.gate),
   silver:['voucher','arena'].includes(method)?0:progress?.silver??h.silver,soul:method==='tower'?(progress?.soul??h.soulCost):0,tower:method==='tower'?(progress?.tower??h.towerGate):0,
-  prestige:progress?.prestige||0,realm:progress?.realm||null,mapGate:progress?.mapGate||null,sourceProgression:progress,npcGate,arenaGate,acquisition,ready:heroReady(h),source:arenaGate?.classification||npcGate?.classification||progress?.classification||h.provenance};
+  prestige:progress?.prestige||0,realm:progress?.realm||null,mapGate:progress?.mapGate||null,sourceProgression:progress,npcGate,arenaGate,acquisition,ready:heroReady(h)&&(!migratedTavern||((game.buildings.tavern||0)>=1&&nlAState().talkUsed<NL_A_TALK_DAILY)),source:arenaGate?.classification||npcGate?.classification||progress?.classification||h.provenance};
 }
 // Expose verified Mobile gates on canonical classic/Hero207 identities too.
 function mobileCanonicalSourceQuote(id){
@@ -1762,7 +1785,7 @@ function recruit(id){
  const q=mobileHeroRecruitQuote(h);if(!q.ready)return false;
  if(typeof nlRecruitCommit==='function'){
    const hasSource=!!(q.npcGate||q.arenaGate||q.sourceProgression),profile=hasSource?mobileSourceRecruitProfile(h,q):{type:h.type};
-   return nlRecruitCommit({...q,type:profile.type,ready:()=>heroReady(h)&&!owned(id),after:()=>mobileSourceRecruitFinalize(q,profile)});
+   return nlRecruitCommit({...q,type:profile.type,ready:()=>mobileHeroRecruitQuote(h).ready&&!owned(id),after:()=>mobileSourceRecruitFinalize(q,profile)});
  }
  if(q.method==='arena')return false;
  if(!payment({silver:q.silver}))return false;
