@@ -199,14 +199,25 @@ def main():
         recruits=browser.new_page(viewport={'width':1280,'height':720})
         recruits.add_init_script('window.__P2_ENABLE_QA__=true;')
         recruits.goto(GAME_URL,wait_until='domcontentloaded',timeout=180000)
-        recruit_result=recruits.evaluate("""()=>{
-          const q=window.__P2_QA__,a=window.__NL_UNIFIED_RECRUIT_QA__,base=q.getGame();
+        recruits.evaluate("""()=>{
+          const q=window.__P2_QA__,base=q.getGame();
           const g=structuredClone(base);g.cleared=Array.from({length:28},(_,i)=>i+1);g.silver=1000000;g.freeRecruit=true;q.setGame(g);
+        }""")
+        open_nav(recruits,'heroes')
+        select_hero_system(recruits,'recruit')
+        # Source-first default rows may hide the old Hero207 adapter.
+        # Test the real explicit legacy selector without changing any unlock gate.
+        recruit_result=recruits.evaluate("""()=>{
+          const q=window.__P2_QA__,a=window.__NL_UNIFIED_RECRUIT_QA__;
           const rows=a.rows(),unique=new Set(rows.map(x=>x.id)).size===rows.length;
           const results=[];
           for(const adapter of ['classic','hero207','mobile']){
+            const filter=document.querySelector('[data-nl-recruit-method]');
+            if(!filter)throw Error('Missing native recruitment method selector');
+            filter.value=adapter==='hero207'?'legacy':'all';
+            filter.dispatchEvent(new Event('change',{bubbles:true}));
             const h=a.rows().find(x=>x.adapter===adapter&&x.enabled);
-            if(!h){results.push({adapter,ok:false,reason:'no eligible row'});continue;}
+            if(!h){results.push({adapter,ok:false,reason:'no eligible row',available:a.rows().filter(x=>x.originalAdapter===adapter).slice(0,5).map(x=>({id:x.id,adapter:x.adapter,stage:x.stage,ready:x.ready,owned:x.owned}))});continue;}
             const before=q.getGame(),balance=before.silver,roster=before.roster.length;
             const ok=a.recruit(h.id),after=q.getGame(),duplicate=a.recruit(h.id);
             results.push({adapter,id:h.id,ok:ok&&after.silver===balance-h.silver&&after.roster.length===roster+1&&after.roster.includes(h.id)&&!duplicate&&q.getGame().silver===after.silver&&after.nlClassicA.recruitReceipts.filter(x=>x.id===h.id).length===1});
