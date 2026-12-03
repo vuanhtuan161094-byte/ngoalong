@@ -44,14 +44,15 @@ def main():
   }''')
   check('three defense categories independently change output',route['physical']>route['tactic']>route['magic'])
   page.evaluate('window.__P2_QA__.closeBattle()')
-  # Chu Du's source quality q3 skill is Hỏa Thần; q1 correctly remains Binh Tiển.
+  # Pinned hero 3970 viTiers q3: [Kế Sách], 282% Mưu Công, all enemies, burn two rounds.
+  # Magic is the native Mưu Công channel, not tactic (Pháp Công). q1 remains Binh Tiển.
   page.evaluate('''() => {let g=__P2_QA__.getGame();g.roster.push('zhou');g.hero.zhou={level:1,xp:0,troops:320};g.slots=[null,null,null,null,null,null,null,null,'zhou'];g.nlContentC=g.nlContentC||{};g.nlContentC.mobileHeroRanks={...(g.nlContentC.mobileHeroRanks||{}),zhou:3};__P2_QA__.setGame(g);__P2_QA__.beginBattle(1,'campaign');let b=__P2_QA__.debugBattle();b.p.find(u=>u.id==='zhou').morale=100;b.seed=1;}''')
   page.evaluate('window.__P2_QA__.stepBattle()')
   first=page.evaluate('window.__P2_QA__.getBattle()')
   opening=first['events'][0] if first['events'] else {}
   direct_hits=[h for h in opening.get('hits',[]) if h.get('team')=='e' and not any(h.get(k) for k in ('heal','mobileCounter','mobilePeriodic','mobileSourceRedirect','mobileSourceReflected','mobileSourceNoCounter','mobileSourceHeroPassive'))]
   target_slots={e['slot'] for e in first['e']}
-  fire_ok=(opening.get('skill')=='Hỏa Thần' and opening.get('mode')=='skill' and opening.get('kind')=='tactic' and len(direct_hits)==3 and len(target_slots)==3 and {h.get('slot') for h in direct_hits}==target_slots)
+  fire_ok=(opening.get('skill')=='Hỏa Thần' and opening.get('mode')=='skill' and opening.get('kind')=='magic' and all(h.get('kind')=='magic' for h in direct_hits) and len(direct_hits)==3 and len(target_slots)==3 and {h.get('slot') for h in direct_hits}==target_slots)
   if not fire_ok: print('Hỏa Thần diagnostics '+json.dumps({'opening':{k:opening.get(k) for k in ('actor','skill','mode','kind','hits')},'targetSlots':sorted(target_slots)},ensure_ascii=False),flush=True)
   check('Chu Du uses the source q3 all-enemy Hỏa Thần skill',fire_ok)
   check('Hỏa Thần applies the source two-round burn status',any(s['kind']=='burn' and s['turns']==2 for e in first['e'] for s in e.get('effects',[])))
