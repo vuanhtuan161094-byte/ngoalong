@@ -440,7 +440,12 @@ function mobileHeroAllowedTypes(id){
  const profile=HEROES[id],record=mobileHeroRecord(id);
  const assigned=game.nlContentC?.mobileTroopAssigned?.[id];
  const current=assigned?MOBILE_TROOP_SELECTABLE.get(assigned):null;
- return mobileHeroTypePolicy(record?.units,profile?.type,current?.type).types;
+ const policy=mobileHeroTypePolicy(record?.units,profile?.type,current?.type);
+ // Explicitly preserve the previously earned native Lưu Bị / Thuẫn Binh
+ // route (qa/nl_hero_production_browser.py). This is project compatibility,
+ // not a claim of a source-published troop restriction.
+ if(policy.classification==='PROJECT_SIMULATED_ROLE_FALLBACK'&&id==='liu')policy.types.add(1);
+ return policy.types;
 }
 function mobileHeroTroopAllowed(id,type){return mobileHeroAllowedTypes(id).has(type);}
 
