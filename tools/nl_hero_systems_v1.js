@@ -562,7 +562,7 @@ function nlhRecruitRows(){
   const useGuide=!!source&&(nlhRecruitMethod==='guide'||(nlhRecruitMethod!=='all'&&nlhRecruitMethod===source.method&&h.method!==source.method)||(!h.ready&&source.ready&&game.silver>=source.silver));
   const row=useGuide?{...h,...source,adapter:'guide',source,legacy:h}:{...h,source};
   const owned=game.roster.includes(h.id);
-  return {...row,owned,enabled:!battle&&!owned&&row.ready&&game.silver>=row.silver};
+  return {...row,acquisition:row.acquisition||window.__NL_MOBILE_RECRUIT__?.acquisition?.(h.id)||null,owned,enabled:!battle&&!owned&&row.ready&&game.silver>=row.silver};
  });
 }
 function nlhRecruitGate(h){
