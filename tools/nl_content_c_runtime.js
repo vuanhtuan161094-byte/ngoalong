@@ -833,6 +833,7 @@ function mobileEliteGateLabel(openLevel){
 }
 function mobileEliteUpgradeQuote(id){
  const entry=MOBILE_ELITE_APPEARANCES.get(String(id));if(!entry)return null;
+ mobileEliteSettleTimers();
  const s=state(),appearance=entry.appearance,pending=s.mobileElitePending[id],level=nat(s.mobileEliteLevels[id]);
  if(pending)return {kind:'PENDING',id:String(id),from:pending.from,to:pending.to,readyAt:pending.readyAt,
   timeMinutes:pending.timeMinutes,classification:'SOURCE_EXACT_TIME_AND_COST'};
@@ -924,6 +925,7 @@ function mobileEliteCanAssign(heroId,id){
 function mobileEliteAssign(heroId,id){
  if(!mobileEliteCanAssign(heroId,id))return false;
  const assigned=state().mobileEliteAssigned;
+ if(String(assigned[heroId])===String(id))return false;
  // Archive stale reservations only when committing a valid selection.
  for(const [other,value] of Object.entries(assigned)){
    if(other!==heroId&&String(value)===String(id)&&!mobileEliteReservationValid(other,value)){
@@ -1598,7 +1600,7 @@ function mobileHeroAcquisition(h){
  if(!first){mobileHeroAcquisitionCache.set(h.id,null);return null;}
  const voucher=Object.entries(D03_VOUCHERS).find(([key,v])=>v.sourceId===String(record.id)&&v.q===first.q&&v.classification==='SIMULATED_TOKEN_REDEMPTION');
  const voucherOnly=!!voucher&&/^Nhận từ ghép Tín Vật[.!]?$/i.test(first.access.trim());
- const text=first.access.trim(),match=text.match(/^Trong phó bản\s+(.+?)\s+đánh bại\s+(.+?)\s+nhận được[.!]?$/i);
+ const text=first.access.trim(),match=text.match(/^Trong phó bản\s+(.+?)\s+đánh bại\s+(.+?)(?:\s*,\s*chiêu mộ trong Tửu Quán)?\s+nhận được[.!]?$/i);
  let npcGate=null;
  if(match){
   const norm=v=>String(v||'').normalize('NFC').trim().toLocaleLowerCase('vi');
@@ -1611,9 +1613,11 @@ function mobileHeroAcquisition(h){
   if(candidates.length===1)npcGate=candidates[0];
  }
  const arena= /Đấu Trường/i.test(text)?text.match(/Thành Chính đạt Lv\s*(\d+)/i):null;
+ const renown=text.match(/^Uy danh đạt\s+(\d+)\s+nhận được[.!]?$/i),tower=text.match(/^Vượt Tháp Thí Luyện Tầng\s+(\d+)\s+sẽ nhận được ở giữa tháp[.!]?$/i);
  const result=Object.freeze({sourceId:String(record.id),quality:first.q,access:first.access,
   method:voucherOnly?'voucher':null,voucherKey:voucherOnly?voucher[0]:null,npcGate,
-  sourceMethod:voucherOnly?'voucher':npcGate?'npc':arena?'arena':'unresolved',
+  sourceMethod:voucherOnly?'voucher':npcGate?'npc':arena?'arena':renown?'renown':tower?'tower':'unresolved',
+  sourceRenown:renown?Number(renown[1]):null,sourceTower:tower?Number(tower[1]):null,
   sourceHall:arena?Number(arena[1]):null,
   classification:voucherOnly?'SOURCE_VOUCHER_ROUTE_SIMULATED_REDEMPTION':npcGate?'SOURCE_EXACT_NPC_CANDIDATE':'SOURCE_ACCESS_TEXT'});
  mobileHeroAcquisitionCache.set(h.id,result);return result;
@@ -1635,13 +1639,30 @@ function mobileHeroArenaGate(h){
   ready:arenaAvailable()&&hall>=1&&commander>=rule.level&&credits>=rule.cost,
   classification:'SOURCE_ARENA_ROUTE_SIMULATED_COMMANDER_GATE_AND_WIN_CREDITS'};
 }
-function heroReady(h){if(mobileHeroAcquisition(h)?.method==='voucher')return false;const arena=mobileHeroArenaGate(h);if(arena)return arena.ready;const npcGate=mobileHeroNpcRecruitGate(h);if(npcGate)return npcGate.ready;return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
+function mobileHeroSourceProgressionGate(h){
+ const ac=mobileHeroAcquisition(h);if(!ac)return null;
+ const guide=guideQuote(h.id);
+ if(ac.sourceMethod==='renown'&&Number.isSafeInteger(ac.sourceRenown)&&ac.sourceRenown>=0){
+  const realm=guide?.method==='renown'?guide.realm:null;
+  return {method:'renown',prestige:ac.sourceRenown,tower:0,soul:0,silver:guide?.method==='renown'?guide.silver:h.silver,realm,
+   ready:game.prestige>=ac.sourceRenown&&(!realm||String(game.nation).toUpperCase()===realm),
+   classification:'SOURCE_RENOWN_GATE_EXISTING_RECRUIT_FEE'};
+ }
+ if(ac.sourceMethod==='tower'&&Number.isSafeInteger(ac.sourceTower)&&ac.sourceTower>0){
+  const matchingGuide=guide?.method==='tower'&&guide.tower===ac.sourceTower;
+  const soul=matchingGuide?guide.soul:nat(h.soulCost),silver=matchingGuide?guide.silver:h.silver;
+  return {method:'tower',prestige:0,tower:ac.sourceTower,soul,silver,
+   ready:floor()>=ac.sourceTower&&state().soul>=soul,classification:'SOURCE_TOWER_GATE_EXISTING_RECRUIT_FEE'};
+ }
+ return null;
+}
+function heroReady(h){if(mobileHeroAcquisition(h)?.method==='voucher')return false;const arena=mobileHeroArenaGate(h);if(arena)return arena.ready;const npcGate=mobileHeroNpcRecruitGate(h);if(npcGate)return npcGate.ready;const progress=mobileHeroSourceProgressionGate(h);if(progress)return progress.ready;return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
 function mobileHeroRecruitQuote(h){
- const acquisition=mobileHeroAcquisition(h),npcGate=mobileHeroNpcRecruitGate(h),arenaGate=mobileHeroArenaGate(h);
- const method=arenaGate?'arena':acquisition?.method==='voucher'?'voucher':npcGate?'story':h.towerGate?'tower':'story';
- return {id:h.id,name:h.name,faction:h.faction||'',method,stage:npcGate?.npcId||h.gate,
-  silver:['voucher','arena'].includes(method)?0:h.silver,soul:method==='tower'?h.soulCost:0,tower:method==='tower'?h.towerGate:0,
-  npcGate,arenaGate,acquisition,ready:heroReady(h),source:arenaGate?.classification||npcGate?.classification||h.provenance};
+ const acquisition=mobileHeroAcquisition(h),npcGate=mobileHeroNpcRecruitGate(h),arenaGate=mobileHeroArenaGate(h),progress=mobileHeroSourceProgressionGate(h);
+ const method=arenaGate?'arena':acquisition?.method==='voucher'?'voucher':npcGate?'story':progress?.method||(h.towerGate?'tower':'story');
+ return {id:h.id,name:h.name,faction:h.faction||'',method,stage:npcGate?.npcId||(progress?0:h.gate),
+  silver:['voucher','arena'].includes(method)?0:progress?.silver??h.silver,soul:method==='tower'?(progress?.soul??h.soulCost):0,tower:method==='tower'?(progress?.tower??h.towerGate):0,
+  prestige:progress?.prestige||0,realm:progress?.realm||null,sourceProgression:progress,npcGate,arenaGate,acquisition,ready:heroReady(h),source:arenaGate?.classification||npcGate?.classification||progress?.classification||h.provenance};
 }
 function recruit(id){
  const h=HERO.get(id),s=state();
