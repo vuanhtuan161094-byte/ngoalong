@@ -1681,7 +1681,12 @@ function mobileSourceMoraleEffects(description){
   const amount=Number(rawAmount);if(!Number.isSafeInteger(amount)||amount<0||amount>10000)return;
   const start=Math.max(text.lastIndexOf('.',at-1),text.lastIndexOf(';',at-1))+1,context=text.slice(start,at);
   explicitRanges.push([at,at+String(match[0]||'').length]);
-  const condition=/neu khong(?:\s|,)/.test(context)?'TARGET_SURVIVES':/neu (?:diet|ha) duoc muc tieu/.test(context)?'TARGET_KILLED':'ACTION';
+  // In "Nếu diệt được mục tiêu sẽ hồi N", the regex can consume
+  // "mục tiêu" as a subject. It is the object of the kill clause, so
+  // the reward belongs to the caster, conditional on the primary kill.
+  const implicitKill=subjectLabel==='muc tieu'&&/neu (?:diet|ha|danh bai) duoc\s*$/.test(context);
+  if(implicitKill)subjectLabel='ban than';
+  const condition=implicitKill?'TARGET_KILLED':/neu khong(?:\s|,)/.test(context)?'TARGET_SURVIVES':/neu (?:diet|ha) duoc muc tieu/.test(context)?'TARGET_KILLED':'ACTION';
   const simulatedVariableAmount=variable?mobileSourceMoraleVariableAmount(amount):0;
   rows.push({scope:scopeOf(subjectLabel),delta:(verb==='giam'||verb==='mat'?-1:1)*(amount+simulatedVariableAmount),amount,condition,
    variable:variable||null,simulatedVariableAmount,variableClassification:variable?MOBILE_SOURCE_MORALE_VARIABLE_RULE.classification:null,
