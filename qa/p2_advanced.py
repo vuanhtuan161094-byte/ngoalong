@@ -49,7 +49,11 @@ def main():
   page.evaluate('window.__P2_QA__.stepBattle()')
   first=page.evaluate('window.__P2_QA__.getBattle()')
   opening=first['events'][0] if first['events'] else {}
-  check('Chu Du uses the source q3 all-enemy Hỏa Thần skill', opening.get('skill')=='Hỏa Thần' and opening.get('mode')=='skill' and opening.get('kind')=='tactic' and len(opening.get('hits',[]))==3)
+  direct_hits=[h for h in opening.get('hits',[]) if h.get('team')=='e' and not any(h.get(k) for k in ('heal','mobileCounter','mobilePeriodic','mobileSourceRedirect','mobileSourceReflected','mobileSourceNoCounter','mobileSourceHeroPassive'))]
+  target_slots={e['slot'] for e in first['e']}
+  fire_ok=(opening.get('skill')=='Hỏa Thần' and opening.get('mode')=='skill' and opening.get('kind')=='tactic' and len(direct_hits)==3 and len(target_slots)==3 and {h.get('slot') for h in direct_hits}==target_slots)
+  if not fire_ok: print('Hỏa Thần diagnostics '+json.dumps({'opening':{k:opening.get(k) for k in ('actor','skill','mode','kind','hits')},'targetSlots':sorted(target_slots)},ensure_ascii=False),flush=True)
+  check('Chu Du uses the source q3 all-enemy Hỏa Thần skill',fire_ok)
   check('Hỏa Thần applies the source two-round burn status',any(s['kind']=='burn' and s['turns']==2 for e in first['e'] for s in e.get('effects',[])))
   page.evaluate('''() => {for(let i=0;i<30;i++){const b=__P2_QA__.getBattle();if(b.finished||b.events.some(e=>e.mode==='dot'))break;__P2_QA__.stepBattle()}}''')
   b=page.evaluate('window.__P2_QA__.getBattle()')

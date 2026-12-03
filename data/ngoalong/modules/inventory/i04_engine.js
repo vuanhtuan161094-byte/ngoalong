@@ -97,11 +97,55 @@
     if(--m.stacks[id]===0)delete m.stacks[id];next.silver+=q.silver;m.receipts[receipt]=e.signature;return {ok:true,duplicate:false,state:next,detail:{id,silver:q.silver,classification:'SIMULATED_OPTIONAL_SALVAGE'}};
    }catch(e){return fail(g,e.code||'INVALID_OPERATION');}
   }
+  // Recover the existing metal-and-mineral fallback for three exchange
+  // outputs displaced by the exact exchange chain. The same existing
+  // simulated mapping, 1 item -> 1 temperingStone, feeds the weapon wallet.
+  // res_62 is the exact source identity; transfer is 1:1, never a new grant.
+  const contextualIds=new Set(['mobile-vng-item-mat_26','mobile-vng-item-mat_27','mobile-vng-item-mat_28','mobile-vng-resource-res_62']);
+  function contextualQuote(g,id,quantity=1){
+   try{stateCheck(g);requireOk(contextualIds.has(id),'I04_CONTEXT_ID');active(id,'material');
+    requireOk(safe(quantity,1)&&quantity<=999,'I04_BAD_QUANTITY');
+    const balance=g.heroDevelopment?.materials?.temperingStone??0,have=g.nlItemsV1.stacks[id]??0;
+    const code=!safe(have)||have<quantity?'OUT_OF_STOCK':!safe(balance)||!safe(balance+quantity)?'RESOURCE_OVERFLOW':null;
+    return {ok:!code,code,id,quantity,output:'heroDevelopment.materials.temperingStone',amount:quantity,
+      classification:id==='mobile-vng-resource-res_62'?'EXACT_IDENTITY_TRANSFER':'SIMULATED_EXISTING_MINERAL_ADAPTER'};
+   }catch(e){return fail(g,e.code||'INVALID_OPERATION');}
+  }
+  function transferMaterial(g,id,quantity,receipt){
+   try{stateCheck(g);const e=existing(g,receipt,['I04_CONTEXT',id,quantity]);if(e.duplicate)return {ok:true,duplicate:true,state:g};
+    const q=contextualQuote(g,id,quantity);requireOk(q.ok,q.code);
+    const next=copy(g),m=next.nlItemsV1;next.heroDevelopment=next.heroDevelopment||{};next.heroDevelopment.materials=next.heroDevelopment.materials||{};
+    m.stacks[id]-=quantity;if(m.stacks[id]===0)delete m.stacks[id];
+    next.heroDevelopment.materials.temperingStone=(next.heroDevelopment.materials.temperingStone??0)+quantity;
+    m.receipts[receipt]=e.signature;return {ok:true,duplicate:false,state:next,detail:q};
+   }catch(e){return fail(g,e.code||'INVALID_OPERATION');}
+  }
+  // Delegate production and exchange to the native city engine. Its own
+  // receiptIndex remains authoritative; this wrapper rejects a conflicting
+  // intent before the engine can treat it as a duplicate. Preview is detached.
+  function cityAction(g,cityEngine,input){
+   try{stateCheck(g);requireOk(cityEngine&&typeof cityEngine.act==='function'&&input&&idOk(input.actionId),'I04_CITY_INTENT');
+    const prior=g.nlCity?.receiptIndex?.[input.actionId];
+    if(prior){requireOk(prior.kind===input.kind&&prior.id===input.id&&(!input.operationId||prior.operationId===input.operationId||prior.job?.operationId===input.operationId||prior.i04OperationId===input.operationId),'RECEIPT_CONFLICT');return {ok:true,duplicate:true,state:g,detail:copy(prior)};}
+    const next=copy(g),detail=cityEngine.act(next,input);requireOk(detail?.ok&&!detail.duplicate,detail?.code||'I04_CITY_FAILED');
+    if(input.operationId)next.nlCity.receiptIndex[input.actionId].i04OperationId=input.operationId;
+    return {ok:true,duplicate:false,state:next,detail};
+   }catch(e){return fail(g,e.code||'INVALID_OPERATION');}
+  }
   // Read-only inventory of contextual consumers; unresolved IDs are reported,
   // never given a generic conversion or unauthorized reward.
   function contextualAudit(registered=[]){
    const links=new Map();const add=(id,route)=>{if(!links.has(id))links.set(id,new Set());links.get(id).add(route);};
-   for(const row of pack.equipment)for(const m of row.mobilePromotion?.materials||[])add(m.id,'native-promotion');
+   for(const row of pack.equipment){
+    for(const m of row.mobilePromotion?.materials||[])add(m.id,'native-promotion');
+    for(const m of row.acquisitionRule?.shopMaterials||[])add(m.id,'native-equipment-shop:'+row.id);
+   }
+   // Exact existing consumers confirmed against engine.js and Content C.
+   add('mobile-vng-resource-res_16','native-mobile-reinforce');
+   add('mobile-vng-resource-res_62','native-mobile-refine');
+   for(const key of ['mat_63','mat_73','mat_74','mat_75','mat_76','mat_77'])add('mobile-vng-item-'+key,key==='mat_63'?'native-elite-unlock-upgrade':'native-elite-skill-upgrade');
+   for(const key of ['mat_26','mat_27','mat_28'])add('mobile-vng-item-'+key,'i04-existing-simulated-mineral-adapter');
+   add('mobile-vng-resource-res_62','i04-special-weapon-material-transfer');
    for(const q of recipes.values())for(const m of q.materials)add(m.id,q.id);
    for(const row of pack.items){if(row.sourceGift)add(row.id,'native-beauty-gift');if(row.sourceReset)add(row.id,'native-hero-reset');if(row.sourceTypedRoute==='elite-reset-token')add(row.id,'native-elite-reset');if(row.sourceTypedRoute==='hero-reset-token')add(row.id,'native-hero-reset');if(row.sourceCraftTargets?.length)add(row.id,'native-craft-target');}
    add('mobile-vng-item-res_125','native-key-box-1233');for(const id of salvage.keys())add(id,'i04-optional-salvage');
@@ -109,7 +153,7 @@
    const rows=pack.items.filter(x=>x.integration==='PLAYABLE'&&x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&!x.effectRule).map(x=>({id:x.id,name:x.name,consumers:[...(links.get(x.id)||[])].sort()}));
    return {total:rows.length,bound:rows.filter(x=>x.consumers.length).length,unresolved:rows.filter(x=>!x.consumers.length),rows};
   }
-  return Object.freeze({choiceQuote,choice,recipeQuote,craft,salvageBox,contextualAudit,quota,periods});
+  return Object.freeze({choiceQuote,choice,recipeQuote,craft,salvageBox,contextualQuote,transferMaterial,cityAction,contextualAudit,quota,periods});
  }
  return {createModule,periods};
 });
