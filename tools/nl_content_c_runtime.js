@@ -337,6 +337,15 @@ function mobileTechDamage(a,t){
  return (1+out)*Math.max(0,1-resist);
 }
 function mobileHeroRecord(id){const key=MOBILE_HERO_SOURCE?.runtimeAliases?.[id];return key?MOBILE_HERO_SOURCE.details[key]||null:null;}
+// B03/B05/B08: source rank list remains authoritative. A voucher floor is
+// permanent; a stale saved rank cannot undo a legitimate grant. Read only.
+function mobileHeroEffectiveRank(ranks,requested,grantFloor){
+ const available=ranks.filter(r=>Number.isInteger(r.q)).slice().sort((a,b)=>a.q-b.q);
+ if(!available.length)return null;
+ const floor=Number.isInteger(grantFloor)?(available.filter(r=>r.q<=grantFloor).at(-1)||available[0]).q:available[0].q;
+ const want=Math.max(floor,Number.isInteger(requested)?requested:available[0].q);
+ return available.filter(r=>r.q<=want).at(-1)||available[0];
+}
 function mobileHeroQuality(id){
  const record=mobileHeroRecord(id);if(!record)return null;
  const ranks=(record.growth||[]).filter(r=>Number.isInteger(r.q)&&[r.lead,r.war,r.int].every(Number.isFinite)).sort((a,b)=>a.q-b.q);
@@ -344,9 +353,9 @@ function mobileHeroQuality(id){
  const flags=game.heroDevelopment?.heroes?.[id]?.awakening,advanced=game.nlClassicAdvanced?.growth?.[id]?.awakened;
  const starting=Number.isInteger(HEROES[id]?.mobileStartingQuality)?HEROES[id].mobileStartingQuality:null;
  const migrated=flags?.gold?8:flags?.orange?7:advanced?6:starting??ranks[0].q;
- const stored=state().mobileHeroRanks[id],requested=Number.isInteger(stored)?stored:migrated;
- const growth=ranks.filter(r=>r.q<=requested).at(-1)||ranks[0];
- const stage=(record.stages||[]).filter(t=>t.q<=growth.q).sort((a,b)=>a.q-b.q).at(-1)||null;
+ const s=state(),stored=s.mobileHeroRanks[id],requested=Number.isInteger(stored)?stored:migrated;
+ const growth=mobileHeroEffectiveRank(ranks,requested,s.mobileHeroGrantFloors?.[id]);
+ const stage=(record.stages||[]).filter(t=>Number.isInteger(t.q)&&t.q<=growth.q).sort((a,b)=>a.q-b.q).at(-1)||null;
  return {sourceId:record.id,name:record.name,faction:record.faction,growth,stage,requested,classification:'SOURCE_EXACT_GROWTH_WITH_LEGACY_QUALITY_MIGRATION'};
 }
 // Stage quantities are retained verbatim. The offline merchant is a simulated acquisition adapter.
@@ -4150,7 +4159,7 @@ function mobileAppendSourceDeathHits(event,applyHit=p2Hit){
    unresolvedMechanics:effect.mobileSource?.unresolvedMechanics||['SOURCE_DI_KE_DETAIL_UNIT_NOT_PUBLISHED','SOURCE_DI_KE_CRITICAL_RULE_NOT_PUBLISHED','SOURCE_DI_KE_STACK_CAP_NOT_PUBLISHED']});
  }
  if(!procs.length)return [];
- event.mobileSourceDeathProcs=procs;
+ event.mobileSourceDeathProcs=[...(event.mobileSourceDeathProcs||[]),...procs];
  event.description+=' · Di Kế bùng nổ: '+procs.map(row=>row.unit+' ×'+row.stacks+' tầng, '+row.damage+' sát thương chiến thuật').join(' · ')+'.';
  event.description+=' SIMULATED: diễn giải chi tiết nguồn thành phần trăm Mưu Công mỗi tầng; đơn vị gốc chưa công bố.';
  event.state=p2Snapshot();battle.log=event.description;
@@ -4772,7 +4781,7 @@ function mobileCounterDirectHits(event){
  return out;
 }
 function mobileResolveCounters(actor,event){
- if(!battle||battle.replay||!actor||actor.hp<=0||!event||event.actor!==actor.name||event.mode==='stunned'||event.mobileCountersResolved)return [];
+ if(!battle||battle.replay||!actor||actor.hp<=0||!event||event.actor!==actor.name||(event.actorTeam!=null&&event.actorTeam!==actor.team)||(event.actorSlot!=null&&event.actorSlot!==actor.slot)||event.mode==='stunned'||event.mobileCountersResolved)return [];
  // One processing pass for each action event; per-hit effect 99 remains separate.
  event.mobileCountersResolved=true;
  const enemies=actor.team==='p'?battle.e:battle.p,seen=new Set(),out=[],nghiaTuyetTriggers=[];
