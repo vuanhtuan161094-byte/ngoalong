@@ -158,7 +158,7 @@ def run() -> int:
         if page.locator('[data-rc-tech-root]').count():
             nodes = page.locator('[data-rc-tech-node]')
             node_ids = set(nodes.evaluate_all("(nodes) => nodes.map(node => node.dataset.rcTechNode)"))
-            expected_caps = {tech["id"]: tech["max"] for tech in catalog["research"]}
+            expected_caps = {tech["id"]: tech["maxLevel"] for tech in catalog["research"]}
             displayed_caps = nodes.evaluate_all("(nodes) => Object.fromEntries(nodes.map(node => [node.dataset.rcTechNode, node.innerText.match(/Cấp\\s+\\d+\\/(\\d+)/)?.[1] || node.textContent.match(/Cấp\\s+\\d+\\/(\\d+)/)?.[1]]))")
             arms_card = visible_window(page, '[data-rc-tech-detail]')
             check("research UI derives every level cap from its catalog", node_ids == expected_research and nodes.count() == len(expected_research) and displayed_caps == {key: str(value) for key, value in expected_caps.items()} and "Cấp 2/10" in arms_card.inner_text())
