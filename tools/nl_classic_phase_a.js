@@ -34,8 +34,14 @@ function nlRecruitGrant(target,q){
  return true;
 }
 // === END SHARED-RECRUIT-GRANT ===
+// Hero207 registers its combat descriptor after the canonical grant. Its
+// pinned catalogue is valid before that registration; unknown IDs are not.
+function nlRecruitKnownId(id){
+ return typeof id==='string'&&id.length>0&&!['__proto__','constructor','prototype'].includes(id)&&
+  (Object.hasOwn(HEROES,id)||(typeof NL_HERO207_BY_ID!=='undefined'&&NL_HERO207_BY_ID.has(id)));
+}
 function nlRecruitCommit(q){
- if(battle||!q||typeof q.id!=='string'||!q.id||['__proto__','constructor','prototype'].includes(q.id)||!Object.hasOwn(HEROES,q.id)||!Number.isSafeInteger(q.silver)||q.silver<0||!Number.isSafeInteger(q.soul??0)||(q.soul??0)<0||typeof q.ready!=='function'||!Array.isArray(game.roster)||!game.hero||typeof game.hero!=='object'||Array.isArray(game.hero)||game.roster.includes(q.id)||Object.hasOwn(game.hero,q.id)||!q.ready())return false;
+ if(battle||!q||!nlRecruitKnownId(q.id)||!Number.isSafeInteger(q.silver)||q.silver<0||!Number.isSafeInteger(q.soul??0)||(q.soul??0)<0||typeof q.ready!=='function'||!Array.isArray(game.roster)||!game.hero||typeof game.hero!=='object'||Array.isArray(game.hero)||game.roster.includes(q.id)||Object.hasOwn(game.hero,q.id)||!q.ready())return false;
  const a=nlAState();
  if(a.recruitReceipts.some(x=>x.id===q.id)||!payment({silver:q.silver}))return false;
  const id=q.id;
