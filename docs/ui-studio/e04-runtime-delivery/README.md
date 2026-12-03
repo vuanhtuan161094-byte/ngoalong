@@ -66,4 +66,4 @@ Other named runtime images and popup states are in the `jpg/` directory.
 
 ### Cập nhật runtime lô atlas trang bị
 
-D01, D03 và D05 được chụp lại sau khi tích hợp 16 minh họa theo nhóm trang bị. Ảnh PNG gốc nằm trong `updates/equipment-atlas/png/`; `manifest.json` ghi SHA nguồn, SHA HTML offline và SHA từng ảnh. Build dùng mã nguồn `ced36e6` và artifact HTML ở commit `d2050a8`.
+D01, D03 và D05 được chụp lại sau khi tích hợp 16 minh họa theo nhóm trang bị. Ảnh PNG gốc nằm trong `updates/equipment-atlas/png/`; `manifest.json` ghi SHA nguồn, SHA HTML offline và SHA từng ảnh. Build mới nhất dùng mã nguồn `e7c79d1` và artifact HTML ở commit `13212bd` (SHA-256 `594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db`). D05 dùng fixture Save v5 có Triệu Vân trong roster để kiểm tra đúng vũ khí Long Đảm Thương.

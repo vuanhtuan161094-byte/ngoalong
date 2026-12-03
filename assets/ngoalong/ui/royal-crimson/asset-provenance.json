@@ -455,9 +455,9 @@
         "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D03-runtime.jpg",
         "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D05-runtime.jpg"
       ],
-      "runtimeCaptureSourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
-      "runtimeCaptureArtifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
-      "runtimeCaptureCanonicalHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc"
+      "runtimeCaptureSourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "runtimeCaptureArtifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "runtimeCaptureCanonicalHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db"
     }
   }
 }

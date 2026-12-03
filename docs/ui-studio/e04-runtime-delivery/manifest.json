@@ -969,10 +969,10 @@
       "comparisonImage": "comparisons/D01-mockup-vs-runtime.jpg",
       "sharedOwnerNote": null,
       "status": "UPDATED — EQUIPMENT ATLAS RUNTIME REVIEWED",
-      "reviewNote": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Category illustrations: sword, armor, tactics",
-      "latestCaptureSourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
-      "latestCaptureArtifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
-      "latestCaptureHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc"
+      "reviewNote": "Chromium runtime at 1280x720: sword, armor and tactics category art loads in three equipment cards; no scroll or page errors.",
+      "latestCaptureSourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "latestCaptureArtifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "latestCaptureHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db"
     },
     {
       "id": "D02",
@@ -994,10 +994,10 @@
       "comparisonImage": "comparisons/D03-mockup-vs-runtime.jpg",
       "sharedOwnerNote": null,
       "status": "UPDATED — EQUIPMENT ATLAS RUNTIME REVIEWED",
-      "reviewNote": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Category illustrations visible for sword and armor in the hero equipment inventory",
-      "latestCaptureSourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
-      "latestCaptureArtifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
-      "latestCaptureHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc"
+      "reviewNote": "Chromium runtime at 1280x720: sword and armor category art loads in the hero equipment inventory; no scroll or page errors.",
+      "latestCaptureSourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "latestCaptureArtifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "latestCaptureHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db"
     },
     {
       "id": "D04",
@@ -1019,10 +1019,10 @@
       "comparisonImage": "comparisons/D05-mockup-vs-runtime.jpg",
       "sharedOwnerNote": null,
       "status": "UPDATED — EQUIPMENT ATLAS RUNTIME REVIEWED",
-      "reviewNote": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Exact Zhao Yun Long Dan spear artwork remains active",
-      "latestCaptureSourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
-      "latestCaptureArtifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
-      "latestCaptureHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc"
+      "reviewNote": "Chromium runtime at 1280x720 on a Save v5 QA fixture with Triệu Vân owned: exact Long Đảm Thương image loaded at 246x1536; no page errors.",
+      "latestCaptureSourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "latestCaptureArtifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "latestCaptureHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db"
     },
     {
       "id": "D06",
@@ -1252,14 +1252,15 @@
       "sourcePng": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/png/D01-runtime.png",
       "width": 1280,
       "height": 720,
-      "jpgBytes": 200689,
-      "jpgSha256": "526e6901b78a51e8d52d7700cebe3f4e573572eff928222287c124855c487e32",
-      "sourcePngSha256": "2564d8eeae7f3213adbfa40f927e9fc1ba325fd90beb0201c73d364ef018ec82",
-      "sourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
-      "artifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
-      "canonicalHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc",
-      "saveVersion": "v5",
-      "reviewStatus": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Category illustrations: sword, armor, tactics"
+      "jpgBytes": 200783,
+      "jpgSha256": "526c78563ed3eea03f8921494b26efb51b1fa557ca3f420317436f7fb8e75db8",
+      "sourcePngSha256": "109e74daa8f4710174466476e8ffd77b4d8ef025bffac29568ee417d31cf8ff9",
+      "sourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "artifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "canonicalHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db",
+      "saveVersion": 5,
+      "fixture": "Save v5 with default starter state",
+      "reviewStatus": "Chromium runtime at 1280x720: sword, armor and tactics category art loads in three equipment cards; no scroll or page errors."
     },
     {
       "id": "D03",
@@ -1268,14 +1269,15 @@
       "sourcePng": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/png/D03-runtime.png",
       "width": 1280,
       "height": 720,
-      "jpgBytes": 285835,
-      "jpgSha256": "f35fcb536af75e449fc2d8e2f707fc94556489990f35608e9034a17d0dde7f55",
-      "sourcePngSha256": "02c4601abc48c3c9ae5a545a1eaf19f0dbfe2841ddaf651d2c122b9d19bea242",
-      "sourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
-      "artifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
-      "canonicalHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc",
-      "saveVersion": "v5",
-      "reviewStatus": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Category illustrations visible for sword and armor in the hero equipment inventory"
+      "jpgBytes": 285801,
+      "jpgSha256": "a5eb3ed1ac04198fe506c6361a88e106c2b1e6d6db6b963fd84ed22fb77d714e",
+      "sourcePngSha256": "28ee938ecf79b70fd9c8361703ca8aa559fc1609a27c39ae6f985b8491d3ab9d",
+      "sourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "artifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "canonicalHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db",
+      "saveVersion": 5,
+      "fixture": "Save v5 with default starter state",
+      "reviewStatus": "Chromium runtime at 1280x720: sword and armor category art loads in the hero equipment inventory; no scroll or page errors."
     },
     {
       "id": "D05",
@@ -1284,14 +1286,24 @@
       "sourcePng": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/png/D05-runtime.png",
       "width": 1280,
       "height": 720,
-      "jpgBytes": 216125,
-      "jpgSha256": "ec30c296d0cb90b2670de7a84297a959a916352a1aef8b33fe40266f92ff6fc7",
-      "sourcePngSha256": "82a150c82b67eeb2f33f6ffe7041e5bd1a2d981365c9d8b040c8268607eeb674",
-      "sourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
-      "artifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
-      "canonicalHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc",
-      "saveVersion": "v5",
-      "reviewStatus": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Exact Zhao Yun Long Dan spear artwork remains active"
+      "jpgBytes": 215589,
+      "jpgSha256": "96dd57048dc7ae92a244d65a5c1ac7ead576731fd9b33e3c593a70101e3d1ea7",
+      "sourcePngSha256": "f6cfdfd400e4f7dc9def2613f8293ae79fea5ce07c4d39f5b2c60b1402c28034",
+      "sourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "artifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "canonicalHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db",
+      "saveVersion": 5,
+      "fixture": "Save v5 QA state adds owned Triệu Vân; navigation and screen rendered by the game UI",
+      "reviewStatus": "Chromium runtime at 1280x720 on a Save v5 QA fixture with Triệu Vân owned: exact Long Đảm Thương image loaded at 246x1536; no page errors."
     }
-  ]
+  ],
+  "latestBuild": {
+    "sourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+    "artifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+    "canonicalHtml": "index.html",
+    "canonicalHtmlBytes": 89819431,
+    "canonicalHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db",
+    "saveVersion": 5,
+    "buildCommand": "python tools/luna/final/production.py build"
+  }
 }
