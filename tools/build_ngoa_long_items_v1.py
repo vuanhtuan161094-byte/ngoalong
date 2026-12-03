@@ -400,7 +400,16 @@ def payload(private_wly2=None) -> str:
     hero_systems = (hero_systems.replace(placeholders[0], js_json(hero_data))
                     .replace(placeholders[1], js_json(hero_art_packed))
                     .replace(placeholders[2], js_json(hero_style)))
-    return "\n".join([BEGIN, rc_runtime, engine.rstrip(), ui.rstrip(), balance_engine.rstrip(), item_engine.rstrip(), item_ui.rstrip(), bridge.rstrip(), classic_a2.rstrip(), classic_a3.rstrip(), classic_b1.rstrip(), classic_b3.rstrip(), b4.rstrip(), world_a4.rstrip(), advanced.rstrip(), c_runtime.rstrip(), art_d2.rstrip(), city_art.rstrip(), audio.rstrip(), hero_systems.rstrip(), END])
+    # I04 activation: one canonical inventory, one Save v5, no external assets.
+    i04_engine = (DATA / "i04_engine.js").read_text(encoding="utf-8")
+    i04_bridge = (TOOLS / "nl_i04_runtime_bridge.js").read_text(encoding="utf-8")
+    i04_rules = json.loads((DATA / "i04_runtime_rules.json").read_text(encoding="utf-8"))
+    if (i04_bridge.count("__NL_I04_RUNTIME_RULES__") != 1 or
+        "</script" in i04_engine.lower() or "</script" in i04_bridge.lower() or
+        len(i04_rules["gear"]) != 299 or len(i04_rules["items"]) != 667 or len(i04_rules["recipes"]) != 9):
+        raise ValueError("I04 runtime payload drift")
+    i04_bridge = i04_bridge.replace("__NL_I04_RUNTIME_RULES__", js_json(i04_rules))
+    return "\n".join([BEGIN, rc_runtime, engine.rstrip(), ui.rstrip(), balance_engine.rstrip(), item_engine.rstrip(), item_ui.rstrip(), bridge.rstrip(), classic_a2.rstrip(), classic_a3.rstrip(), classic_b1.rstrip(), classic_b3.rstrip(), b4.rstrip(), world_a4.rstrip(), advanced.rstrip(), c_runtime.rstrip(), art_d2.rstrip(), city_art.rstrip(), audio.rstrip(), hero_systems.rstrip(), i04_engine.rstrip(), i04_bridge.rstrip(), END])
 
 
 def render(html: str, insertion: str) -> str:
