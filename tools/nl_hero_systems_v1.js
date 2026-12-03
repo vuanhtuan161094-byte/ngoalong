@@ -810,6 +810,14 @@ function bindBattleHeroPortraits(root){
  const label=document.createElement('small');label.textContent=String(u.name||u.id||'');tile.append(label);side.append(tile);});strip.append(side);
  });
 }
+function nlhBattleArmySummary(side){const live=side.filter(u=>u.hp>0),soldiers=live.reduce((n,u)=>n+Math.max(0,Number(u.troops)||0),0);return nlhFmt(live.length)+'/'+nlhFmt(side.length)+' tướng · '+nlhFmt(soldiers)+' quân';}
+function nlhSyncBattleVersus(header,left,right){
+ if(!header||!battle||battle.mode==='cltq')return;
+ let banner=header.querySelector('.nl-premium-versus');if(!banner){banner=document.createElement('div');banner.className='nl-premium-versus';header.prepend(banner);}
+ const round=Math.max(1,Math.floor(Number(battle.round)||1)),signature=JSON.stringify([left,right,round,nlhBattleArmySummary(battle.p||[]),nlhBattleArmySummary(battle.e||[])]);
+ if(banner.dataset.nativeSummary===signature)return;banner.dataset.nativeSummary=signature;
+ banner.innerHTML='<span><small>'+nlhBattleArmySummary(battle.p||[])+'</small><strong>'+hsEsc(left)+'</strong></span><b>HIỆP '+round+'</b><span><small>'+nlhBattleArmySummary(battle.e||[])+'</small><strong>'+hsEsc(right)+'</strong></span>';
+}
 if(typeof renderBattleShell==='function'){
 const premiumPriorBattleShell=renderBattleShell;
 renderBattleShell=function(){
@@ -820,12 +828,13 @@ renderBattleShell=function(){
  root.classList.add('nl-premium-battle');
  const left=NATIONS[game.nation]?.name||'Đồng minh',right=battle.mode==='arena'?'Đối thủ':'Quân địch';
  const header=root.querySelector('.battle-head');
- if(header&&!header.querySelector('.nl-premium-versus')){const banner=document.createElement('div');banner.className='nl-premium-versus';banner.innerHTML='<span>'+hsEsc(left)+'</span><b>VS</b><span>'+hsEsc(right)+'</span>';header.prepend(banner);}
+ nlhSyncBattleVersus(header,left,right);
  bindBattleHeroPortraits(root);
  bindE04BattleDetails(root);
  return out;
 };
 }
+setInterval(()=>{const root=document.querySelector('#battle-mount .battle-window');if(!root||!battle||battle.mode==='cltq')return;nlhSyncBattleVersus(root.querySelector('.battle-head'),NATIONS[game.nation]?.name||'Đồng minh',battle.mode==='arena'?'Đối thủ':'Quân địch');},250);
 const NLH_NAV_ICON_PATH={
  city:'<path d="M3 10h18v10H3zM2 10l10-7 10 7M7 13v3m5-3v3m5-3v3M8 20v-4h8v4"/>',
  formation:'<path d="M4 4h5v5H4zM15 4h5v5h-5zM4 15h5v5H4zM15 15h5v5h-5z"/>',
