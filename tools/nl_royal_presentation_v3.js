@@ -556,6 +556,29 @@
   for(const tab of deck.querySelectorAll('[data-rc-world-pane]'))tab.setAttribute('aria-pressed',tab===button?'true':'false');
   for(const pane of deck.querySelectorAll('[data-rc-world-panel]'))pane.hidden=pane.dataset.rcWorldPanel!==id;
  }
+ function decorateTowerArena(){
+  if(app.dataset.nlScreen==='tower'){
+   const root=document.querySelector('#view .grid-2[data-rc-screen="tower"]');
+   if(root&&!root.dataset.rcTowerComposed){
+    const art=root.querySelector('.tower-art'),iconNode=art?.querySelector('.tower-icon'),source=window.__NL_PREMIUM_SCENES__?.towerBackground||window.__NL_PREMIUM_SCENES__?.battle;
+    if(art&&iconNode){
+     const clearedMatch=document.querySelector('#nl-screen-toolbar')?.textContent?.match(/(\d+)\s*\/\s*20/)||document.querySelector('#view .head .pill')?.textContent?.match(/(\d+)\s*\/\s*20/),cleared=Math.max(0,Math.min(20,Number(clearedMatch?.[1]||0)));
+     const seal=document.createElement('span');seal.className='rc-v3-tower-seal';seal.innerHTML=icon('tower');iconNode.replaceChildren(seal);iconNode.setAttribute('aria-hidden','true');
+     if(source)art.style.setProperty('--rc-v3-tower-art','url("'+source+'")');
+     const track=document.createElement('div');track.className='rc-v3-tower-track';track.setAttribute('role','img');track.setAttribute('aria-label','Tiến trình tháp: '+cleared+' trên 20 tầng hoàn thành');
+     for(let floor=1;floor<=20;floor++){const mark=document.createElement('span');mark.className='rc-v3-tower-floor'+(floor<=cleared?' is-cleared':'')+(floor===cleared+1?' is-next':'')+(floor%5===0?' is-milestone':'');mark.textContent=String(floor).padStart(2,'0');mark.dataset.towerFloor=String(floor);track.append(mark);}
+     art.append(track);
+     const rewardPanel=root.children[1],stats=rewardPanel?.querySelector('.small-data');
+     if(stats&&!rewardPanel.querySelector('.rc-v3-tower-milestones')){const milestones=document.createElement('div');milestones.className='rc-v3-tower-milestones';for(const floor of [5,10,15,20]){const tile=document.createElement('div');tile.className='rc-v3-tower-milestone'+(cleared>=floor?' is-earned':'');tile.innerHTML='<small>TẦNG '+floor+'</small><b>Trang bị hiếm</b>';milestones.append(tile);}stats.after(milestones);}
+     root.dataset.rcTowerComposed='1';root.dataset.rcComponent='trial-tower';
+    }
+   }
+  }
+  if(app.dataset.nlScreen==='arena'){
+   const root=document.querySelector('#view .grid-2[data-rc-screen="arena"]'),emblem=root?.querySelector('.arena-emblem');
+   if(root&&emblem&&!root.dataset.rcArenaComposed){const scene=window.__NL_PREMIUM_SCENES__?.arenaBackground||window.__NL_PREMIUM_SCENES__?.battle;if(scene)emblem.style.setProperty('--rc-v3-arena-art','url("'+scene+'")');emblem.replaceChildren(Object.assign(document.createElement('span'),{className:'rc-v3-arena-seal',innerHTML:icon('battle')}));emblem.setAttribute('role','img');emblem.setAttribute('aria-label','Huy hiệu Lôi Đài');root.dataset.rcArenaComposed='1';root.dataset.rcComponent='offline-arena';}
+  }
+ }
  function decorateWorldLegacy(){
   if(app.dataset.nlScreen!=='world')return;
   composeWorldMap();
@@ -584,7 +607,7 @@
   if(toolbar){const title=toolbar.querySelector('#nl-screen-title');if(title)title.dataset.rcComponent='screen-title-text';}
   composeMountedCity();battleLayout();
  }
- function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();decorateReplayArchive();decorateBuildingDetail();decorateWorldLegacy();battleLayout();});}
+ function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();decorateWorldLegacy();battleLayout();});}
  install();
  if(typeof window.render==='function'&&!window.__NL_RC_V3_INITIALIZED__){
   window.__NL_RC_V3_INITIALIZED__=true;const prior=window.render;
