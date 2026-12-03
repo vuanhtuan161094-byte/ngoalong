@@ -697,12 +697,14 @@ function nlhSystemBody(system,id){
   const troop=nlhCurrentTroop(id),levelCap=nlhHeroCap(id),train=nlhTrainQuote(id);
   const mobile=typeof nlMobileHeroApi!=='undefined'?nlMobileHeroApi?.skill(id):null;
   const skillName=mobile?.tag||P2_SKILLS?.[id]?.tag||P2_SKILLS?.[id]?.name||h.skill||'Chiến pháp riêng';
-  const gearCount=Object.values(game.gear?.[id]||{}).filter(Boolean).length;
+  const gear=game.gear?.[id]||{},gearCount=Object.values(gear).filter(Boolean).length;
+  const gearSlots=Object.entries(SLOT_NAME||{}).map(([slot,label])=>{const item=game.items?.find(x=>x.uid===gear[slot]),base=item&&EQUIPMENT[item.base],art=base&&nlhFastGear(base.name,'equipment'),name=base?.name||'Trống';return '<button type="button" class="nlh-hero-gear-slot" data-nlh-action="system" data-nlh-target="equipment" aria-label="'+hsEsc(label+': '+name)+'" title="'+hsEsc(label+': '+name)+'">'+(art?.binding==='exact'?'<img src="'+art.src+'" alt="">':'<span class="nlh-hero-gear-mark" aria-hidden="true">'+nlhGlyph('equipment')+'</span>')+'<small>'+hsEsc(label)+'</small><b>'+hsEsc(name)+'</b></button>';}).join('');
+  const gearPreview='<section class="nlh-hero-gear-preview"><header><b>TRANG BỊ HIỆN TẠI</b><span>'+nlhFmt(gearCount)+' / '+nlhFmt(Object.keys(SLOT_NAME||{}).length)+' ô</span><button type="button" data-nlh-action="system" data-nlh-target="equipment">Mở Trang Bị</button></header><div class="nlh-hero-gear-grid">'+gearSlots+'</div></section>';
   const stat=(label,value)=>'<div class="nlh-hero-stat"><small>'+label+'</small><b>'+hsEsc(String(value))+'</b></div>';
   const trainCost=nlhCostText(train.cost,{});
   return '<div class="nlh-hero-overview"><div class="nlh-section-head"><span>THUỘC TÍNH CHIẾN ĐẤU</span><span class="nlh-status">'+hsEsc(nlhNeedText('hero'))+'</span></div>'+
    '<div class="nlh-hero-power"><div><small>LỰC CHIẾN</small><strong>'+nlhFmt(d.power)+'</strong></div><span>Cấp '+d.level+' · '+hsEsc(troop.name)+'</span></div>'+
-   '<div class="nlh-hero-stat-grid">'+stat('Chỉ Huy',nlhFmt(d.lead))+stat('Võ Lực',nlhFmt(d.atk))+stat('Trí Lực',nlhFmt(d.int))+stat('Tốc độ',nlhFmt(d.combat.speed))+stat('Quân số',nlhFmt(d.troops))+stat('Trang bị',gearCount+'/7 ô')+'</div>'+
+   '<div class="nlh-hero-stat-grid">'+stat('Chỉ Huy',nlhFmt(d.lead))+stat('Võ Lực',nlhFmt(d.atk))+stat('Trí Lực',nlhFmt(d.int))+stat('Tốc độ',nlhFmt(d.combat.speed))+stat('Quân số',nlhFmt(d.troops))+stat('Trang bị',gearCount+'/7 ô')+'</div>'+gearPreview+
    '<details class="nlh-hero-skill-details"><summary>Chỉ số công/thủ · Vật lý / Chiến pháp / Kế sách</summary><div class="nlh-hero-stat-grid">'+stat('Vật Công',nlhFmt(d.combat.atk))+stat('Pháp Công (Chiến pháp)',nlhFmt(d.combat.catk))+stat('Mưu Công (Kế sách)',nlhFmt(d.combat.matk))+stat('Vật Phòng',nlhFmt(d.combat.def))+stat('Pháp Phòng',nlhFmt(d.combat.tdef))+stat('Mưu Phòng',nlhFmt(d.combat.mdef))+'</div></details>'+
    '<div class="nlh-hero-level"><div class="nlh-growth-head"><span>Tiến độ cấp tướng</span><b>'+d.level+' / '+levelCap+'</b></div><div class="nlh-bar"><i style="width:'+Math.max(0,Math.min(100,d.level/levelCap*100))+'%"></i></div></div>'+
    '<div class="nlh-hero-skill"><small>CHIẾN PHÁP CHÍNH</small><b>'+hsEsc(skillName)+'</b></div>'+
@@ -781,7 +783,7 @@ function bindPremiumDetail(){
  const key=(game.heroDevelopment?.selectedHero||'')+':'+body.dataset.nlhSystemBody;
  if(key!==detailKey){detailKey=key;detailScroll=0;}
  body.scrollTop=detailScroll;
- const refresh=()=>{const total=Math.max(1,Math.ceil(body.scrollHeight/Math.max(1,body.clientHeight))),page=Math.min(total,1+Math.floor((body.scrollTop+2)/Math.max(1,body.clientHeight)));pager.hidden=total<=1;pager.querySelector('span').textContent='Trang '+page+'/'+total;pager.querySelector('[data-nlh-page="prev"]').disabled=body.scrollTop<=2;pager.querySelector('[data-nlh-page="next"]').disabled=body.scrollTop+body.clientHeight>=body.scrollHeight-3;};
+ const refresh=()=>{const height=Math.max(1,body.clientHeight),total=Math.max(1,Math.ceil(body.scrollHeight/height)),atEnd=body.scrollTop+height>=body.scrollHeight-3,page=atEnd?total:Math.min(total,1+Math.floor((body.scrollTop+2)/height));pager.hidden=total<=1;pager.querySelector('span').textContent='Trang '+page+'/'+total;pager.querySelector('[data-nlh-page="prev"]').disabled=body.scrollTop<=2;pager.querySelector('[data-nlh-page="next"]').disabled=atEnd;};
  if(!body.dataset.premiumPagerBound){body.dataset.premiumPagerBound='1';body.addEventListener('scroll',()=>{detailScroll=body.scrollTop;refresh()},{passive:true});}
  refresh();
 }
