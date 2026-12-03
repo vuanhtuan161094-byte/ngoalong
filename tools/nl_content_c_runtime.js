@@ -3192,6 +3192,37 @@ function descriptor(skill,role,boss,effects=[]){
  if(/don vi linh it nhat va si khi nhieu nhat phe ta nhan \[kinh cuc 2\]/.test(f)){
    const a=apps.find(a=>String(a.sourceId)==='36');if(a){a.scope='lowest-troops-and-highest-morale-allies';a.formulaClassification='SOURCE_PERCENT_WITH_SIMULATED_P2_HP_BASIS';d.sourceOrderedPhaseAdapter='DAMAGE_THEN_TWO_ALLY_SELECTORS';}
  }
+ // R8: source-clause recovery. Reuse existing effect mechanics and actual
+ // row values; only recover a recipient/duration when the full clause states it.
+ const recover=(id,scope,turns)=>{
+   const row=sourceRow(id);if(!row)return false;
+   let app=apps.find(x=>String(x.sourceId)===id);
+   if(!app){
+     const recipient=scope==='self'?'Bản thân nhận':scope==='allies'?'Toàn phe ta nhận':scope==='enemies'?'Toàn phe địch nhận':'Mục tiêu nhận';
+     app=mobileSourceApplications({...skill,desc:recipient+' ['+row.name+'], duy trì '+turns+' lượt.'},[row]).find(x=>String(x.sourceId)===id);
+     if(!app)return false;
+     apps.push(app);
+   }
+   if(app.turns!==turns){app.sourceEffectRowDuration=app.turns;app.sourceSkillDuration=turns;app.durationConflict=true;}
+   app.scope=scope;app.turns=turns;app.scopeClassification='SOURCE_EXACT_EXPLICIT_CLAUSE_RECIPIENT';
+   return true;
+ };
+ const teamPair=f.match(/toan phe ta nhan \[than binh\]\s*,\s*\[kieu binh(?: 2)?\]\s*,\s*duy tri\s+(\d+)\s+luot/);
+ if(teamPair&&/linh muc tieu cang it sat thuong cang cao/.test(f)&&sourceRow('38')&&sourceRow('161')){
+   const ok=recover('38','allies',num(teamPair[1]))&&recover('161','allies',num(teamPair[1]));
+   if(ok){d.sourceR8Adapter='COLUMN_DAMAGE_LOW_TROOPS_TEAM_BUFFS';d.sourceR8TargetLowTroopScaling=true;}
+ }
+ const enemyPair=f.match(/khien dich chiu \[am hon\]\s*,\s*\[vo luc\]\s*,\s*duy tri\s+(\d+)\s+luot/);
+ if(enemyPair&&recover('29','enemies',num(enemyPair[1]))&&recover('182','enemies',num(enemyPair[1])))d.sourceR8Adapter='ALL_ENEMY_VULNERABILITY_AND_WEAKNESS';
+ const wounded=f.match(/khien muc tieu nhan \[ap uc\]\s*,\s*\[thuong tich\]\s*,\s*duy tri\s+(\d+)\s+luot/);
+ if(wounded&&recover('32','targets',num(wounded[1]))&&recover('211','targets',num(wounded[1])))d.sourceR8Adapter='TARGET_SUPPRESSION_AND_TROOP_LOSS';
+ const fortune=f.match(/ban than vao trang thai \[hoi tam\]\s*,\s*\[thien van\]\s*,\s*duy tri\s+(\d+)\s+luot/);
+ if(fortune&&recover('5','self',num(fortune[1]))&&recover('65','self',num(fortune[1])))d.sourceR8Adapter='SELF_CRIT_AND_FORTUNE';
+ const burn=f.match(/khien muc tieu bi trung \[thien hoa\]\s*,\s*duy tri\s+(\d+)\s+luot/);
+ if(burn&&recover('68','targets',num(burn[1]))){
+   if(/linh muc tieu cang nhieu sat thuong cang cao/.test(f))d.sourceR8TargetHighTroopScaling=true;
+   d.sourceR8Adapter='HEAVENLY_FIRE_AND_TARGET_TROOP_SCALING';
+ }
  if(pre.length)d.sourcePreDamageApplications=pre;
  d.sourceApplications=apps;
  // Do not clear legacy unresolved labels; retain exact original audit and expose new executable phase coverage separately.
@@ -3204,7 +3235,7 @@ function mobileSkillAudit(){
    sourceEffectUnits:0,sourceEffectRows:0,sourceEffectIds:new Set(),sourceEffectNames:new Set(),
    sourceStatusAdapted:0,sourceStatusAdaptedUnits:0,sourceStatusIds:new Set(),sourceStatusOnlyAdapted:0,
    sourceLeastTroopsTargets:0,sourceLowTroopScaledSkills:0,sourceConditionalMoraleBranches:0,
-   simulatedFallback:0,skillNames:new Set(),sourceExactSkillNames:new Set(),unresolvedSecondaryEffects:0,partialSecondaryEffects:0,retainedSecondaryText:0,secondaryEffectClassifications:{},unresolvedSkillNames:new Set(),secondaryGroups:{},postDamageHealUnits:0,orderedHitUnits:0,mixedAxisHitUnits:0,orderedSourcePhaseUnits:0,orderedSourcePhaseGroups:{},retainedTextReview:{}};
+   simulatedFallback:0,skillNames:new Set(),sourceExactSkillNames:new Set(),unresolvedSecondaryEffects:0,partialSecondaryEffects:0,retainedSecondaryText:0,secondaryEffectClassifications:{},unresolvedSkillNames:new Set(),secondaryGroups:{},postDamageHealUnits:0,orderedHitUnits:0,mixedAxisHitUnits:0,orderedSourcePhaseUnits:0,orderedSourcePhaseGroups:{},r8ClauseUnits:0,r8ClauseGroups:{},retainedTextReview:{}};
  for(const map of MAPS)for(const npc of map.npcs)for(const unit of npc.units||[]){
    rows.totalUnits++;const skill=unit.skill;
    const sourceExact=unit.provenance==='SOURCE_EXACT_WITH_P2_ADAPTER';
@@ -3241,6 +3272,7 @@ function mobileSkillAudit(){
    rows.secondaryEffectClassifications[secondary]=(rows.secondaryEffectClassifications[secondary]||0)+1;
    if(d.sourcePostDamageHeal)rows.postDamageHealUnits++;
    if(d.sourceOrderedPhaseAdapter){rows.orderedSourcePhaseUnits++;rows.orderedSourcePhaseGroups[d.sourceOrderedPhaseAdapter]=(rows.orderedSourcePhaseGroups[d.sourceOrderedPhaseAdapter]||0)+1;}
+   if(d.sourceR8Adapter){rows.r8ClauseUnits++;rows.r8ClauseGroups[d.sourceR8Adapter]=(rows.r8ClauseGroups[d.sourceR8Adapter]||0)+1;}
    if(secondary==='SOURCE_TEXT_RETAINED'){
      const f=mobileTextKey(skill.desc).replace(/^\[[^\]]+\]\s*/,'').trim().replace(/\.$/,'');
      const k=/^(?:gay cho (?:1|mot) ke dich|(?:toan phe dich|dich tren hang (?:doc|ngang)) chiu)\s+\d+(?:[.,]\d+)?\s*%\s*(?:vat cong|phap cong|muu cong|sat thuong vat ly)$/.test(f)?'DAMAGE_ONLY':
@@ -3533,7 +3565,7 @@ function mobileNpcSkillPool(){
 function mobileNpcPlayableSkill(unit,role,boss,scale,objectiveId,sourceProbe=false,original=null){
  const d=original||descriptor(unit.skill,role,boss,unit.effects);
  if(sourceProbe||!mobileNpcSkillNeedsReplacement(d))return d;
- if(d.sourceOrderedPhaseAdapter&&Number.isFinite(d.mult)&&d.mult>0){
+ if((d.sourceOrderedPhaseAdapter||d.sourceR8Adapter)&&Number.isFinite(d.mult)&&d.mult>0){
    const own=structuredClone(d),band=clamp((Number(scale)||1)/90,0,1),budget=(boss?1.85:1.45)+band*.65;
    const multi=own.sourceHitMultipliers?.reduce((sum,v)=>sum+Math.max(0,Number(v)||0),0)||own.sourceHitCount||1,spread=own.pattern==='all'?2.6:['row','column'].includes(own.pattern)?1.5:1;
    own.sourceNativeOriginalMultiplier=own.mult;own.mult=Math.min(own.mult,budget/Math.max(1,multi*spread));
@@ -4280,7 +4312,7 @@ function mobileRepeatHit(single,attacker,target,kind,mult,opts,count,perHitMulti
 // Use current P2 HP as the troop proxy and disclose a linear 0–50% bonus.
 // === WIKI-SKILL-LOW-TROOP-DAMAGE ===
 function mobileSourceLowTroopDamageMultiplier(descriptor,target,clampRatio=(value,min,max)=>Math.min(max,Math.max(min,value))){
- if(descriptor?.sourceTargetMode!=='LEAST_TROOPS'||descriptor?.sourceLowTroopScaling!=='SIMULATED_LINEAR_50_PERCENT_AT_ZERO_CURRENT_HP')return 1;
+ if(!descriptor?.sourceR8TargetLowTroopScaling&&(descriptor?.sourceTargetMode!=='LEAST_TROOPS'||descriptor?.sourceLowTroopScaling!=='SIMULATED_LINEAR_50_PERCENT_AT_ZERO_CURRENT_HP'))return 1;
  const maximum=Math.max(1,Number(target?.maxHp)||1),current=clampRatio((Number(target?.hp)||0)/maximum,0,1);
  return 1+.5*(1-current);
 }
@@ -4460,13 +4492,14 @@ p2Hit=function(attacker,target,kind,mult=1,opts={}){
  if(moonEffects.length)target.effects=target.effects.filter(e=>!moonEffects.includes(e));
  const moonBonus=moonEffects.length?1+clamp(Number(moonBreak.values?.moonSoulDamageBonus)||0,0,2):1;
  const count=clamp((Number.isSafeInteger(d?.sourceHitCount)?d.sourceHitCount:1)+holyExtra+(!battle?.replay&&battle?.mode!=='cltq'?Math.floor(wikiValue(attacker,'wikiExtraHits')):0),1,20);
- const lowTroopMultiplier=mobileSourceLowTroopDamageMultiplier(d,target),adjustedMult=mult*lowTroopMultiplier*moonBonus;
+ const lowTroopMultiplier=mobileSourceLowTroopDamageMultiplier(d,target),highTroopMultiplier=d?.sourceR8TargetHighTroopScaling?1+.5*clamp(target.hp/Math.max(1,target.maxHp),0,1):1,adjustedMult=mult*lowTroopMultiplier*highTroopMultiplier*moonBonus;
  const perHitMultipliers=d?.sourcePerHitScaling?((index,u)=>index===0?1+.5*clamp(u.morale/Math.max(130,Number(u.nlSourceMoraleCap)||130),0,1):1+.5*(1-clamp(u.hp/Math.max(1,u.maxHp),0,1))):d?.sourceMoraleDamageScaling?((index,currentTarget)=>mobileSourceMoraleDamageMultiplier(d,currentTarget,index)):d?.sourceHitMultipliers;
  // Each hit is the existing P2 hit path; no additional action, reward or skill settlement.
  const hit=count>1&&!battle?.replay?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,opts,count,perHitMultipliers,d?.sourceHitKinds):mobileSingleHit(attacker,target,kind,adjustedMult,opts);
  if(hit&&holyExtra)hit.mobileSourceHolyBreak={sourceEffectId:'87',extraHits:holyExtra};
  if(hit&&moonEffects.length)hit.mobileSourceMoonBreak={sourceEffectId:'221',removed:moonEffects.map(e=>String(e.mobileSource?.sourceEffectId)),multiplier:moonBonus,classification:moonBreak.formulaClassification};
  if(hit&&lowTroopMultiplier>1){hit.mobileSourceLowTroopMultiplier=lowTroopMultiplier;hit.mobileSourceLowTroopScaling=d.sourceLowTroopScaling;}
+ if(hit&&d?.sourceR8TargetHighTroopScaling){hit.mobileSourceHighTroopMultiplier=highTroopMultiplier;hit.mobileSourceHighTroopScaling='SIMULATED_LINEAR_50_PERCENT_AT_FULL_CURRENT_HP';}
  if(hit&&d?.sourceMoraleDamageScaling)hit.mobileSourceMoraleDamageFormulaClassification=d.sourceMoraleDamageScaling.classification;
  return hit;
 };
