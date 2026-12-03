@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from nl_browser_navigation import click_game_tab
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "qa"
@@ -76,7 +77,7 @@ def open_world(page) -> None:
     page.goto(HTML.as_uri(), wait_until="domcontentloaded", timeout=30000)
     page.wait_for_function("window.__CLTQ_P6_QA__ && window.__P2_QA__", timeout=30000)
     fixture(page)
-    page.locator('[data-tab="world"]').click()
+    click_game_tab(page, "world")
     page.wait_for_selector("#nl-screen-select", timeout=10000)
     visible_window(page, ".cl-p6-panel")
 
@@ -200,7 +201,7 @@ def main() -> None:
         check("repeated endgame settlement cannot duplicate reward or troop receipts", page.evaluate("window.__P2_QA__.getGame().cltq.receipts.length") == end_receipts and page.evaluate("window.__CLTQ_P6_QA__.getState().pve.clears===1 && window.__CLTQ_P6_QA__.getState().pve.tier===2"))
         visible_window(page, '[data-end-battle="1"]').click()
         page.reload(wait_until="domcontentloaded")
-        page.locator('[data-tab="world"]').click()
+        click_game_tab(page, "world")
         visible_window(page, ".cl-p6-panel")
         reloaded = page.evaluate("window.__P2_QA__.getGame()")
         check("P6 relationship, season, wonder, endgame tier and army location survive reload", reloaded["cltq"]["p6"]["turn"] > 0 and reloaded["cltq"]["owners"].get("farm") == "player" and reloaded["cltq"]["owners"].get("capital2") == "player" and reloaded["cltq"]["p6"]["armies"]["wing"]["location"] == "farm" and reloaded["cltq"]["p6"]["wonderLevel"] == 1 and reloaded["cltq"]["p6"]["pve"]["tier"] == 2 and reloaded["cltq"]["marches"][-1]["status"] == "retreated")

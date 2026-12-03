@@ -1,6 +1,7 @@
 """Chromium evidence for the original CL P1 troop battle and P2 province loop."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from nl_browser_navigation import click_game_tab
 import hashlib
 import json
 import re
@@ -68,7 +69,7 @@ def main():
         check("legacy save upgrades to schema v5 in existing key", initial["version"] == 5 and "cltq" in initial and page.evaluate("localStorage.getItem('muu_dinh_tam_quoc_v1')!==null"))
 
         ids = fixture(page)
-        page.locator('[data-tab="world"]').click()
+        click_game_tab(page, "world")
         check("ten original selectable province nodes render", page.locator(".cl-node[data-cl-node]").count() == 10)
         check("five commander slots and active troop squads render", page.locator("select[data-cl-commander]").count() == 5 and page.locator("[data-cl-army]").count() == 5)
         page.screenshot(path=str(OUT / "cl-map-desktop.png"), full_page=True)
@@ -158,7 +159,7 @@ def main():
         page.locator("[data-cl-pause]").click()
         check("march can be paused with remaining time stored", page.evaluate("window.__CLTQ_QA__.getState().marches.at(-1).status==='paused' && window.__CLTQ_QA__.getState().marches.at(-1).remaining>0"))
         page.reload(wait_until="domcontentloaded")
-        page.locator('[data-tab="world"]').click()
+        click_game_tab(page, "world")
         check("paused march survives offline save reload", page.evaluate("window.__CLTQ_QA__.getState().marches.at(-1).status==='paused'") and page.locator("[data-cl-pause]").count() == 1)
         page.locator("[data-cl-pause]").click()
         check("paused march can resume", page.evaluate("window.__CLTQ_QA__.getState().marches.at(-1).status==='marching'"))
@@ -232,7 +233,7 @@ def main():
         mobile.add_init_script("window.__P2_ENABLE_QA__=true;")
         mobile.goto(HTML_PATH.as_uri(), wait_until="domcontentloaded", timeout=30000)
         fixture(mobile)
-        mobile.locator('[data-tab="world"]').click()
+        click_game_tab(mobile, "world")
         mobile.screenshot(path=str(OUT / "cl-map-mobile-390x844.png"), full_page=True)
         check("mobile world map controls remain visible", mobile.locator(".cl-node[data-cl-node]").count() == 10 and mobile.locator("select[data-cl-commander]").count() == 5)
         check("mobile map has no horizontal document overflow", mobile.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))

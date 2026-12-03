@@ -1,6 +1,6 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from nl_browser_navigation import navigate_markup
+from nl_browser_navigation import navigate_markup, click_game_tab
 import json, traceback, sys, hashlib, time
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'qa'
@@ -39,7 +39,7 @@ def run():
   state=page.evaluate('window.__P2_QA__.getGame()')
   check('P2 migration has schema v5',state['version']==5 and 'troopModes' in state and 'battleReports' in state and 'cltq' in state)
   check('all 24 generals have individual skills',page.evaluate("Object.keys(window.__P2_QA__.getGame().hero).length>=3") and len(__import__('re').findall(r'^ \w+:{pattern:',(ROOT/'index.html').read_text(encoding='utf-8').split('const P2_SKILLS = {')[1].split('const P2_ENEMY_SKILLS')[0],__import__('re').M))==24)
-  page.locator('[data-tab="formation"]').click()
+  click_game_tab(page, "formation")
   check('drum troop controls rendered',page.locator('[data-troop-mode="liu:drum"]').count()==1)
   visible_window(page,'[data-troop-mode="liu:drum"]').click()
   state=page.evaluate('window.__P2_QA__.getGame()')
@@ -86,7 +86,7 @@ def run():
   page.close();page=browser.new_page(viewport={'width':1440,'height':900});page.on('pageerror',lambda e:errors.append(str(e)));navigate_markup(page, html2,wait_until='domcontentloaded')
   loaded=page.evaluate('window.__P2_QA__.getGame()')
   check('V0.3 cross-document save roundtrip',len(loaded['battleReports'])==1 and loaded['troopModes'].get('liu')=='drum')
-  page.locator('[data-tab="replays"]').click()
+  click_game_tab(page, "replays")
   visible_window(page,'[data-watch-replay="0"]').click()
   check('stored report remains replayable after reload',page.evaluate('window.__P2_QA__.getBattle().replay'))
   visible_window(page,'[data-end-battle]').click()
@@ -103,8 +103,8 @@ def run():
   print('CHROMIUM ERRORS',errors)
   check('no Chromium JS exceptions', len(errors)==0)
   page.screenshot(path=str(OUT/'p2-city.png'),full_page=False)
-  page.locator('[data-tab="formation"]').click();visible_window(page,'[data-troop-mode="liu:drum"]');page.screenshot(path=str(OUT/'p2-formation.png'),full_page=False)
-  page.locator('.sidebar [data-tab="campaign"]').click();visible_window(page,'[data-battle]').click()
+  click_game_tab(page, "formation");visible_window(page,'[data-troop-mode="liu:drum"]');page.screenshot(path=str(OUT/'p2-formation.png'),full_page=False)
+  click_game_tab(page, "campaign");visible_window(page,'[data-battle]').click()
   page.wait_for_timeout(400);page.screenshot(path=str(OUT/'p2-battle.png'),full_page=False)
   page.evaluate('window.__P2_QA__.skipBattle()')
   page.screenshot(path=str(OUT/'p2-result.png'),full_page=False)
@@ -112,7 +112,7 @@ def run():
   mobile=browser.new_page(viewport={'width':390,'height':844},device_scale_factor=1)
   mobileerrors=[];mobile.on('pageerror',lambda e:mobileerrors.append(str(e)))
   navigate_markup(mobile, HTML,wait_until='domcontentloaded')
-  mobile.locator('[data-tab="formation"]').click()
+  click_game_tab(mobile, "formation")
   drum=visible_window(mobile,'[data-troop-mode="liu:drum"]')
   mobile.screenshot(path=str(OUT/'p2-mobile-formation.png'),full_page=True)
   check('mobile no horizontal document overflow',mobile.evaluate('document.documentElement.scrollWidth <= innerWidth+1'))
