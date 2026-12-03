@@ -278,7 +278,7 @@ def main():
         select_hero_system(journey,'training')
         journey.locator('[data-nlh-action="trainBatch"][data-nlh-count="10"]').click()
         assert journey.evaluate("window.__P2_QA__.getGame().hero.zhao.level")>1
-        journey.locator('.nav[data-tab="barracks"]').click()
+        open_nav(journey,'barracks')
         # Native paid upgrade and native troop selection, using QA interfaces
         # for deterministic cross-module action sequencing.
         army_result=journey.evaluate("""()=>{

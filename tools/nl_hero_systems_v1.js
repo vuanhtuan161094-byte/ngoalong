@@ -918,7 +918,7 @@ if(rcApp){
 }
 // The approved shell uses one eight-item action dock. Secondary destinations
 // remain native nav buttons in the global route menu rather than a duplicate rail.
-const rcPrimary=['city','heroes','formation','campaign','equipment','barracks','quests','nation','settings'];
+const rcPrimary=['city','heroes','formation','campaign','equipment','quests','nation','settings'];
 const rcNavIcons={city:'city',tavern:'tavern',campaign:'campaign',heroes:'heroes',equipment:'equipment',barracks:'barracks',formation:'commander',world:'world',arena:'arena',quests:'quests',settings:'settings',tower:'tower',journal:'journal',tech:'tech',nation:'nation'};
 function rcNavIcon(button,key){
  const src=rcAssets['icon_'+rcNavIcons[key]];
