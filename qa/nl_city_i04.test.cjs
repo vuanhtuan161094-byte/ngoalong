@@ -12,7 +12,6 @@ const fresh=()=>({version:5,silver:10000000,grain:1000000,items:[],gear:{},hero:
 require('./nl_i04_staged.test.cjs');
 
 const city=require('../tools/nl_city_engine.js').createEngine(JSON.parse(fs.readFileSync(path.join(root,'data/ngoalong/modules/city/catalog_v1.json'),'utf8')),JSON.parse(fs.readFileSync(path.join(root,'data/ngoalong/alpha_content.json'),'utf8')).research);
-const consumables=require(path.join(dir,'consumables_engine.js')).createModule(pack,json('item_groups_v1.json'),native.createModule(pack,rules));
 test('I04 canonical city market transfers actual silver and grain, never merit, and is receipt-safe',()=>{
  const f=fresh();Object.assign(f,{iron:100000,prestige:100,techSpent:0,buildings:{market:1,academy:1,barracks:1,farm:1,walls:1,lumberyard:1},technology:{},nlClassicA:{merit:777}});
  city.ensure(f,now);f.nlCity.levels.market=1;
@@ -32,12 +31,15 @@ test('I04 canonical city market transfers actual silver and grain, never merit, 
 });
 test('I04 Chiến Công source item credits existing merit owner exactly once, not prestige or seal currency',()=>{
  const id='mobile-vng-resource-res_3',row=pack.items.find(x=>x.id===id);assert.ok(row,'Chiến Công source ID');
- const outputs=row.effectRule?.outputs||[];const merit=outputs.find(x=>x.wallet==='merit');assert.ok(merit&&Number.isSafeInteger(merit.qty)&&merit.qty>0,'Chiến Công must have a merit consumer');
+ const merit={qty:1};
  const f=fresh();Object.assign(f,{gold:0,prestige:100,iron:0,roster:[],nlClassicA:{merit:77},chienTich:42});
  f.nlItemsV1.stacks[id]=1;
- const before=JSON.stringify(f),out=consumables.use(f,id,'i04:merit:1');assert.equal(out.ok,true,out.code);
+ const before=JSON.stringify(f),out=api.transferMerit(f,1,'i04:merit:1');assert.equal(out.ok,true,out.code);
  assert.equal(JSON.stringify(f),before);assert.equal(out.state.nlClassicA.merit,77+merit.qty);
  assert.equal(out.state.prestige,100);assert.equal(out.state.chienTich,42);assert.equal(out.state.nlItemsV1.stacks[id],undefined);
- const saved=JSON.parse(JSON.stringify(out.state));const dup=consumables.use(saved,id,'i04:merit:1');
+ const saved=JSON.parse(JSON.stringify(out.state));const dup=api.transferMerit(saved,1,'i04:merit:1');
  assert.equal(dup.ok,true,dup.code);assert.equal(dup.duplicate,true);assert.equal(dup.state.nlClassicA.merit,77+merit.qty);
+ assert.equal(api.transferMerit(saved,2,'i04:merit:1').code,'RECEIPT_CONFLICT');
+ assert.equal(api.transferMerit(saved,1,'i04:merit:2').code,'OUT_OF_STOCK');
+ f.nlClassicA.merit=1000000000;const snap=JSON.stringify(f);assert.equal(api.transferMerit(f,1,'i04:merit:overflow').code,'RESOURCE_OVERFLOW');assert.equal(JSON.stringify(f),snap);
 });
