@@ -3542,6 +3542,14 @@ p2Skill=function(actor){
  return d;
 };
 const nlContentCBaseHit=p2Hit;
+// Owner decision C (2026-12-03): one percent damage per morale point above 100.
+// Only the native cast and explicit cross-team extension own this synchronous context.
+let mobileMoraleDamageCast=null;
+function withMobileMoraleDamageCast(actor,ready,morale,fn){
+ const prior=mobileMoraleDamageCast;
+ mobileMoraleDamageCast=ready&&Number.isFinite(morale)&&morale>=100?{actor,morale}:null;
+ try{return fn();}finally{mobileMoraleDamageCast=prior;}
+}
 // Each layer consumes one positive native hit; no extra attack or reward.
 function mobileBookHas(u,kind){return !!u?.effects?.some(e=>e.kind===kind&&e.turns>0);}
 function mobileBookBroken(u){return mobileBookHas(u,MOBILE_BOOK_BREAK)||mobileBookHas(u,MOBILE_BOOK_BREAK2);}
@@ -3816,7 +3824,12 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
   multiplier:dragonAttackMultiplier,classification:'SIMULATED_SOURCE_BASE_ATTACK_BONUS_PLUS_BUFF_COUNT_SCALING'};
  if(fireGodDamageMultiplier>1)hit.mobileSourceFireGodDamage={sourceEffectId:'124',multiplier:fireGodDamageMultiplier,classification:'SIMULATED_20_PERCENT_EXTRA_DIRECT_DAMAGE'};
  if(tauntFactor<1)hit.mobileSourceTaunt={sourceEffectId:'296',taunterId:taunter.id,multiplier:tauntFactor,classification:taunt.mobileSource?.formulaClassification||'SIMULATED_30_PERCENT_NON_TAUNTER_DAMAGE_REDUCTION'};
- const rawDamage=beforeHp-resolvedTarget.hp;
+ const baseRawDamage=beforeHp-resolvedTarget.hp;
+ const castMorale=opts.nlProjectCastMorale;
+ const moraleBonus=Number.isFinite(castMorale)?Math.max(0,castMorale-100):0;
+ // Scale the resolved direct hit, not attack power; keep all native defensive settlement below.
+ const rawDamage=baseRawDamage*(100+moraleBonus)/100;
+ if(Number.isFinite(castMorale))hit.nlProjectMoraleDamage={moraleAtCast:castMorale,bonusPercent:moraleBonus,multiplier:1+moraleBonus/100,classification:'OWNER_LOCKED_C'};
  if(oneHitShield&&rawDamage>0){
    mobileConsumeShield(target,oneHitShield);
    hit.amount=0;hit.number='-0';hit.mobileSourceShieldBlocked=true;
@@ -3888,7 +3901,7 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
    damage=Math.max(0,beforeHp-1);target.effects=target.effects.filter(e=>e!==oneLife);
    hit.mobileSourceOneLife={sourceEffectId:'133',ratio:clamp(Number(oneLife.mobileSourceValues?.oneLifeRecovery)||.20,.01,1)};
  }
- if(damage!==rawDamage||mobileSourceShieldAbsorbed>0){target.hp=beforeHp-damage;target.alive=target.hp>0;target.morale=beforeMorale;
+ if(damage!==baseRawDamage||mobileSourceShieldAbsorbed>0){target.hp=beforeHp-damage;target.alive=target.hp>0;target.morale=beforeMorale;
    if(damage>0)p2Morale(target,target.type==='strategist'?34:25);
    hit.amount=damage;hit.number='-'+damage;}
  if(hit.mobileSourceOneLife){const healed=mobileSourceRestoreFlat(target,Math.floor(target.maxHp*hit.mobileSourceOneLife.ratio));hit.mobileSourceOneLife.healed=healed;
@@ -4145,6 +4158,8 @@ function mobileAppendSourceRedirectHits(event){
  event.state=p2Snapshot();battle.log=event.description;return redirected.length;
 }
 p2Hit=function(attacker,target,kind,mult=1,opts={}){
+ const cast=mobileMoraleDamageCast;
+ if(cast?.actor===attacker&&!opts.mobileHeroCounter&&!opts.mobileSourceNoStatusTriggers){opts={...opts,nlProjectCastMorale:cast.morale};}
  const d=attacker?.nlMobileSourceSkillAction?(attacker.team==='e'?attacker.nlCDescriptor:mobileHeroSkill(attacker.id)):null;
  const immuneTarget=(target?.effects||[]).some(e=>e.turns>0&&['23','42','220'].includes(String(e.mobileSource?.sourceEffectId)));
  const holy=immuneTarget&&(attacker?.effects||[]).find(e=>e.turns>0&&String(e.mobileSource?.sourceEffectId)==='87');
@@ -5002,7 +5017,7 @@ p2Perform=function(actor){
    const elitePreActionCleanse=wikiEliteBeforeAction(actor);
    const elitePreActionHits=actor?.nlWikiElitePreActionHits||[];
    if(actor)delete actor.nlWikiElitePreActionHits;
-   let result;try{result=nlContentCNativePerform(actor);}finally{if(actor)delete actor.nlWikiEliteNormal;}
+   let result;try{result=withMobileMoraleDamageCast(actor,nativeCostReady&&!moraleOnly,savedMorale,()=>nlContentCNativePerform(actor));}finally{if(actor)delete actor.nlWikiEliteNormal;}
    restoreLockedMorale();
    if(actor){actor.troop=originalTroop;if(hadSkillAction)actor.nlMobileSourceSkillAction=previousSkillAction;else delete actor.nlMobileSourceSkillAction;}
    let event=battle?.events?.[eventIndex],synthesizedElitePreAction=false;
@@ -5022,7 +5037,7 @@ p2Perform=function(actor){
      event.hits=[...elitePreActionHits,...(event.hits||[])];event.mobileSourceElitePreAction=true;
      event.description='Tinh Nhuệ: Pháo Xạ trước hành động · '+event.description;event.state=p2Snapshot();battle.log=event.description;
    }
-   if(sourceSkillAction&&event?.mode!=='stunned')applyMobileSourceCrossTeamDamage(actor,event,d);
+   if(sourceSkillAction&&event?.mode!=='stunned')withMobileMoraleDamageCast(actor,nativeCostReady&&!moraleOnly,savedMorale,()=>applyMobileSourceCrossTeamDamage(actor,event,d));
    if(elitePreActionCleanse&&event?.actor===actor.name){event.description+=' · Tỏ Chí: giải '+elitePreActionCleanse+' hiệu ứng bất lợi trước hành động';event.state=p2Snapshot();battle.log=event.description;}
    mobileAppendSourceRedirectHits(event);
    mobileAppendReflectionHits(event);
