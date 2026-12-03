@@ -243,7 +243,8 @@
   if(cards.some(x=>x.matches('.feature-card'))){
    const first=cards.find(x=>x.matches('.feature-card'));
    const title=document.createElement('h2');title.className='rc-v3-replay-title';title.textContent=first.querySelector('h3')?.textContent?.trim()||'Giao tranh';showcase.append(title);
-   const sourceText=first.querySelector('p')?.textContent?.trim()||'';
+   const sourceMarkup=first.querySelector('p')?.innerHTML||'';
+   const sourceText=sourceMarkup.replace(/<br\s*\/?\s*>/gi,' · ').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
    const summary=document.createElement('p');summary.className='rc-v3-replay-summary';summary.textContent=sourceText;showcase.append(summary);
    const eventCount=first.querySelector('.feature-footer .tiny')?.textContent?.trim()||'';
    const metrics=document.createElement('div');metrics.className='rc-v3-replay-metrics';

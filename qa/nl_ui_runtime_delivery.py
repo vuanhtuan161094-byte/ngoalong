@@ -89,6 +89,13 @@ E04_SOURCE_BY_ID = {
     "G06": "24-cai-dat.png",
     "G07": "G07-menu-tong.png",
 }
+E04_MANUAL_REVIEW = {
+    "A01": "Inspected at 1280×720: city panorama, top resources, command rail, mission controls, and full scene bounds are visible.",
+    "B03": "Inspected at 1280×720: exact owned portrait, profile data, skills, and native hero actions remain in the redesigned shell.",
+    "D03": "Inspected at 1280×720: exact hero portrait, all seven gear positions, inventory cards, comparison, and equip controls are visible.",
+    "E03": "Inspected at 1280×720 during an active Native P2 battle; battlefield, troops, status bars, and combat log are visible.",
+    "G04": "Inspected at 1280×720 with a real Save v5 battle report; replay list, cinematic preview, and native replay action are present.",
+}
 
 
 def sha256(path: Path) -> str:
@@ -146,8 +153,8 @@ def create_e04_comparisons(repo: Path, output: Path, jpg: Path) -> list[dict]:
             "referenceImage": f"docs/ui-studio/e04-design-lock/mockups/{screen_id}.png" if reference.is_file() else None,
             "comparisonImage": comparison_name,
             "sharedOwnerNote": "A08 and B01 intentionally use the same native tavern owner." if screen_id in {"A08", "B01"} else None,
-            "status": "NOT VISUALLY VERIFIED",
-            "reviewNote": "Runtime capture only; manual evaluation for this commit is pending.",
+            "status": "VISUALLY REVIEWED" if screen_id in E04_MANUAL_REVIEW else "NOT VISUALLY VERIFIED",
+            "reviewNote": E04_MANUAL_REVIEW.get(screen_id, "Runtime capture only; manual evaluation for this screen is pending."),
         })
     return records
 
