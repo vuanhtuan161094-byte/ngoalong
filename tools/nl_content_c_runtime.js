@@ -788,6 +788,19 @@ function mobileTraitFactors(a,t,kind,pattern,round){
 function mobileEliteMultiplier(){const mode=state().mobileEliteNationMode;return MOBILE_ELITE.meta.nationMult[mode]||1;}
 function mobileEliteItemId(id){return 'mobile-vng-item-'+String(id);}
 function mobileEliteInventoryCount(id){return nat(game.nlItemsV1?.stacks?.[mobileEliteItemId(id)]);}
+// C08/A03: retain source thresholds; late source city levels are mapped to
+// the existing commander progression axis, not the capped local hall axis.
+// PROJECT_SIMULATED_GATE_ADAPTER: hall 1 + commander 180/185, as applicable.
+function mobileEliteGate(openLevel,hall=nat(game.nlCity?.levels?.nl_city_hall),commander=state().mobileCommanderLevel){
+ if(!Number.isSafeInteger(openLevel)||openLevel<0)return {ready:false,hallRequired:null,commanderRequired:null};
+ if(openLevel>12&&![180,185].includes(openLevel))return {ready:false,hallRequired:null,commanderRequired:null};
+ const hallRequired=openLevel<=12?openLevel:1,commanderRequired=openLevel<=12?0:openLevel;
+ return {ready:hall>=hallRequired&&commander>=commanderRequired,hallRequired,commanderRequired};
+}
+function mobileEliteGateLabel(openLevel){
+ const g=mobileEliteGate(openLevel);
+ return g.hallRequired===null?'Điều kiện chưa xác định':'Thành Chính Lv '+g.hallRequired+(g.commanderRequired?' · Chỉ huy Lv '+g.commanderRequired:'');
+}
 function mobileEliteUpgradeQuote(id){
  const entry=MOBILE_ELITE_APPEARANCES.get(String(id));if(!entry)return null;
  const s=state(),appearance=entry.appearance,pending=s.mobileElitePending[id],level=nat(s.mobileEliteLevels[id]);
@@ -795,13 +808,13 @@ function mobileEliteUpgradeQuote(id){
   timeMinutes:pending.timeMinutes,classification:'SOURCE_EXACT_TIME_AND_COST'};
  if(!s.mobileEliteUnlocked[id]){
   const first=appearance.levels[0],factor=mobileEliteMultiplier();
-  return {kind:'UNLOCK',id:String(id),from:0,to:1,openLevel:appearance.openLevel,
+  return {kind:'UNLOCK',id:String(id),from:0,to:1,openLevel:appearance.openLevel,gate:mobileEliteGate(appearance.openLevel),
    material:{id:'mat_63',quantity:Math.round(first.cost*factor)},silver:0,timeMinutes:first.time,
    multiplier:factor,classification:'SOURCE_EXACT_WITH_SIMULATED_NATION_SELECTION'};
  }
  if(level<1||level>=20)return null;
  const next=level+1,rows=appearance.levels.slice(level,next),factor=mobileEliteMultiplier();
- return {kind:'UPGRADE',id:String(id),from:level,to:next,openLevel:appearance.openLevel,
+ return {kind:'UPGRADE',id:String(id),from:level,to:next,openLevel:appearance.openLevel,gate:mobileEliteGate(appearance.openLevel),
   material:{id:'mat_63',quantity:Math.round(rows.reduce((sum,row)=>sum+row.cost,0)*factor)},silver:0,
   timeMinutes:Math.max(0,appearance.levels[next-1].time-appearance.levels[level-1].time),
   multiplier:factor,classification:'SOURCE_EXACT_WITH_SIMULATED_NATION_SELECTION'};
@@ -856,8 +869,8 @@ function mobileEliteReset(id){
  return nlItemApply(nlItemConsumableApi.resetElite(game,id,'nli:ui:'+nonce),{actionNonce:nonce});
 }
 function mobileEliteUpgrade(id){
- const q=mobileEliteUpgradeQuote(id),hall=nat(game.nlCity?.levels?.nl_city_hall);
- if(battle||!q||q.kind==='PENDING'||hall<q.openLevel||!mobileEliteCanPayMaterials([q.material]))return false;
+ const q=mobileEliteUpgradeQuote(id);
+ if(battle||!q||q.kind==='PENDING'||!q.gate?.ready||!mobileEliteCanPayMaterials([q.material]))return false;
  if(!mobileEliteConsumeMaterials([q.material],q.kind.toLowerCase()+':'+id+':'+q.to))return false;
  const current=state(),now=Date.now();current.mobileEliteUnlocked[id]=true;
  current.mobileElitePending[id]={from:q.from,to:q.to,readyAt:now+q.timeMinutes*60000,timeMinutes:q.timeMinutes,
@@ -5227,14 +5240,14 @@ function mobileElitePanel(legacyBody=''){
  const pendingText=pending?' · còn '+fmt(Math.max(0,Math.ceil((pending.readyAt-Date.now())/60000)))+' phút':'';
  const qCost=quote?.material?[quote.material]:[];
  const quoteMaterial={id:quote?.material?.id||'mat_63',name:MOBILE_ELITE_MATERIAL_NAMES[quote?.material?.id||'mat_63'],quantity:quote?.material?.quantity||0};
- const upgradeReady=quote&&quote.kind!=='PENDING'&&hall>=quote.openLevel&&mobileEliteCanPayMaterials([quote.material]);
+ const upgradeReady=quote&&quote.kind!=='PENDING'&&quote.gate?.ready&&mobileEliteCanPayMaterials([quote.material]);
  const upgradeLabel=quote?.kind==='PENDING'?'Đang nghiên cứu'+pendingText:quote?costText(quote)+' · '+fmt(quote.timeMinutes)+' phút':'Đã đạt giới hạn';
- const upgradeButton=quote&&quote.kind!=='PENDING'?btn('mobile-elite-upgrade',appearance.id,quote.kind==='UNLOCK'?'Mở khóa Lv1':'Nâng lên Lv'+quote.to,!!battle||hall<quote.openLevel||!upgradeReady):'';
+ const upgradeButton=quote&&quote.kind!=='PENDING'?btn('mobile-elite-upgrade',appearance.id,quote.kind==='UNLOCK'?'Mở khóa Lv1':'Nâng lên Lv'+quote.to,!!battle||!upgradeReady):'';
  const shortages=mobileEliteBuyButtons(qCost);
  const resetQuote=nlItemConsumableApi.quoteEliteReset(game,appearance.id),resetOwned=nat(game.nlItemsV1?.stacks?.['mobile-vng-item-856']);
  const resetRow=resetQuote?row('Giải Giáp Điền Lệnh','Hoàn trả '+Object.entries(resetQuote.refund).map(([id,qty])=>(MOBILE_ELITE_MATERIAL_NAMES[id.replace('mobile-vng-item-','')]||id)+' ×'+fmt(qty)).join(' · ')+' · Có '+resetOwned+' lệnh',btn('mobile-elite-reset',appearance.id,'Giải giáp',!!battle||!resetOwned)):'';
 
- const forceRows=pages(MOBILE_ELITE.forces,mobileEliteForcePage,f=>row(f.name,f.camp+' · '+f.appearances.length+' ngoại hình · Thành Chính Lv'+Math.min(...f.appearances.map(a=>a.openLevel)),
+ const forceRows=pages(MOBILE_ELITE.forces,mobileEliteForcePage,f=>row(f.name,f.camp+' · '+f.appearances.length+' ngoại hình · '+mobileEliteGateLabel(Math.min(...f.appearances.map(a=>a.openLevel))),
   btn('mobile-elite-force',String(f.id),String(f.id)===mobileEliteForceId?'Đang chọn':'Chọn')),'mobile-elite-force-page');
  const appearanceOptions=force.appearances.map(a=>'<option value="'+esc(a.id)+'" '+(String(a.id)===mobileEliteAppearanceId?'selected':'')+'>'+esc(a.name)+' · '+esc(a.troopType||'')+'</option>').join('');
  const heroOptions=game.roster.filter(id=>owned(id)).map(id=>'<option value="'+esc(id)+'" '+(id===mobileEliteHeroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('');
@@ -5251,8 +5264,8 @@ function mobileElitePanel(legacyBody=''){
  mobileEliteForcePage=clamp(mobileEliteForcePage,0,forcePageCount-1);
  const forceCards=MOBILE_ELITE.forces.slice(mobileEliteForcePage*pageSize,(mobileEliteForcePage+1)*pageSize).map(f=>{
    const a=f.appearances[0],gate=Math.min(...f.appearances.map(x=>x.openLevel)),active=String(f.id)===mobileEliteForceId;
-   const preview=f.name+' · '+f.camp+' · '+f.appearances.length+' ngoại hình · Thành Chính Lv '+gate+'\n'+f.appearances.map(x=>x.name+' · '+(x.troopType||'')+' · Lv '+mobileEliteLevel(x.id)+'/20').join('\n');
-   return '<button type="button" class="elite-force-card '+(active?'active':'')+'" data-nlc-action="mobile-elite-force" data-nlc-id="'+esc(f.id)+'" aria-pressed="'+active+'" title="'+esc(preview)+'">'+cardIcon(a.name)+'<span><b>'+esc(f.name)+'</b><small>'+esc(f.camp)+' · '+(hall<gate?'Lv '+gate:'Có thể mở')+'</small><small>'+f.appearances.length+' ngoại hình</small></span></button>';
+   const preview=f.name+' · '+f.camp+' · '+f.appearances.length+' ngoại hình · '+mobileEliteGateLabel(gate)+'\n'+f.appearances.map(x=>x.name+' · '+(x.troopType||'')+' · Lv '+mobileEliteLevel(x.id)+'/20').join('\n');
+   return '<button type="button" class="elite-force-card '+(active?'active':'')+'" data-nlc-action="mobile-elite-force" data-nlc-id="'+esc(f.id)+'" aria-pressed="'+active+'" title="'+esc(preview)+'">'+cardIcon(a.name)+'<span><b>'+esc(f.name)+'</b><small>'+esc(f.camp)+' · '+(!mobileEliteGate(gate).ready?mobileEliteGateLabel(gate):'Có thể mở')+'</small><small>'+f.appearances.length+' ngoại hình</small></span></button>';
  }).join('');
  const tabs=[['overview','Tổng quan'],['skills','Kỹ năng'],['materials','Vật liệu'],['command','Chỉ huy']];
  if(!legacyBody&&eliteUiTab==='command')eliteUiTab='overview';
@@ -5273,8 +5286,8 @@ function mobileElitePanel(legacyBody=''){
  const levelPages=chunk(appearance.levels||[],5).map((group,p)=>'<table class="elite-full-stats"><thead><tr><th>Cấp</th><th>Quỷ Cốc Thư (gốc)</th><th>Thời gian tích lũy (phút)</th></tr></thead><tbody>'+group.map((r,i)=>'<tr><td>'+(p*5+i+1)+'</td><td>'+fmt(r.cost)+'</td><td>'+fmt(r.time)+'</td></tr>').join('')+'</tbody></table>');
  const skill=appearance.skills[eliteUiSkill],skillQuote=skill?mobileEliteSkillQuote(appearance.id,eliteUiSkill):null;
  const skillPages=skill?skill.levels.map((desc,i)=>'<div class="elite-dialog-copy"><small>Cấp '+(i+1)+(skillRanks[eliteUiSkill]===i+1?' · Đang dùng':'')+'</small><p>'+esc(desc)+'</p></div>'):[];
- const lore='<div class="elite-dialog-copy"><b>'+esc(force.name)+' · '+esc(appearance.name)+'</b><p>'+esc(appearance.desc||'Chưa có mô tả.')+'</p><p>'+esc(force.camp)+' · '+esc(appearance.troopType||'')+' · Thành Chính Lv '+appearance.openLevel+'</p><p>'+force.appearances.length+' ngoại hình · '+appearance.skills.length+' kỹ năng</p></div>';
- const upgrade='<div class="elite-dialog-copy"><b>'+esc(upgradeLabel)+'</b><p>Thành Chính Lv '+hall+' / '+appearance.openLevel+' · Quỷ Cốc Thư trong kho: '+fmt(mobileEliteInventoryCount('mat_63'))+'</p><p>Hệ số nước: ×'+mobileEliteMultiplier()+' · Giá mua nguyên liệu: 12 Bạc/đơn vị.</p><p>'+esc(assignedOther?'Đang được '+(HEROES[assignedOther[0]]?.name||assignedOther[0])+' sử dụng.':selected?'Tinh Nhuệ đang dùng: '+selected.name:'Võ tướng chưa gán Tinh Nhuệ.')+'</p><p>'+esc(compatible?'Binh chủng tương thích.':'Binh chủng hiện tại: '+(selectedRole||'Chưa chọn')+' · Cần '+appearance.troopType)+'</p></div>';
+ const lore='<div class="elite-dialog-copy"><b>'+esc(force.name)+' · '+esc(appearance.name)+'</b><p>'+esc(appearance.desc||'Chưa có mô tả.')+'</p><p>'+esc(force.camp)+' · '+esc(appearance.troopType||'')+' · '+esc(mobileEliteGateLabel(appearance.openLevel))+'</p><p>'+force.appearances.length+' ngoại hình · '+appearance.skills.length+' kỹ năng</p></div>';
+ const upgrade='<div class="elite-dialog-copy"><b>'+esc(upgradeLabel)+'</b><p>'+esc(mobileEliteGateLabel(appearance.openLevel))+' · Hiện tại: Thành Chính Lv '+hall+' / Chỉ huy Lv '+s.mobileCommanderLevel+' · Quỷ Cốc Thư trong kho: '+fmt(mobileEliteInventoryCount('mat_63'))+'</p><p>Hệ số nước: ×'+mobileEliteMultiplier()+' · Giá mua nguyên liệu: 12 Bạc/đơn vị.</p><p>'+esc(assignedOther?'Đang được '+(HEROES[assignedOther[0]]?.name||assignedOther[0])+' sử dụng.':selected?'Tinh Nhuệ đang dùng: '+selected.name:'Võ tướng chưa gán Tinh Nhuệ.')+'</p><p>'+esc(compatible?'Binh chủng tương thích.':'Binh chủng hiện tại: '+(selectedRole||'Chưa chọn')+' · Cần '+appearance.troopType)+'</p></div>';
  const dialogs=dialog('lore','Thông tin lực lượng',[lore])+dialog('stats','Chỉ số Tinh Nhuệ · '+appearance.name,statsPages.length?statsPages:['Chưa có dữ liệu.'])+dialog('upgrade','Điều kiện và bảng nâng cấp',[upgrade,...levelPages])+dialog('skill',skill?.name||'Kỹ năng',skillPages.length?skillPages:['Chưa có dữ liệu.']);
  const heroArt=window.__NL_HERO_SHOWCASE_ART__?.(mobileEliteHeroId)||{},scene=window.__NL_PREMIUM_SCENES__||{},portrait=heroArt.character||heroArt.portrait||heroArt.splash;
  const artClass=heroArt.character?'character':heroArt.portrait?'portrait':'splash';
