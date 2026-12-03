@@ -963,13 +963,16 @@
     {
       "id": "D01",
       "title": "Trang bị",
-      "runtimeImage": "jpg/D01-runtime.jpg",
+      "runtimeImage": "updates/equipment-atlas/D01-runtime.jpg",
       "runtimeSource": "09-trang-bi.png",
       "referenceImage": "docs/ui-studio/e04-design-lock/mockups/D01.png",
       "comparisonImage": "comparisons/D01-mockup-vs-runtime.jpg",
       "sharedOwnerNote": null,
-      "status": "VISUALLY REVIEWED",
-      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+      "status": "UPDATED — EQUIPMENT ATLAS RUNTIME REVIEWED",
+      "reviewNote": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Category illustrations: sword, armor, tactics",
+      "latestCaptureSourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
+      "latestCaptureArtifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
+      "latestCaptureHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc"
     },
     {
       "id": "D02",
@@ -985,13 +988,16 @@
     {
       "id": "D03",
       "title": "Trang bị tướng",
-      "runtimeImage": "jpg/D03-runtime.jpg",
+      "runtimeImage": "updates/equipment-atlas/D03-runtime.jpg",
       "runtimeSource": "13-trang-bi-tuong-sau-trang-bi.png",
       "referenceImage": "docs/ui-studio/e04-design-lock/mockups/D03.png",
       "comparisonImage": "comparisons/D03-mockup-vs-runtime.jpg",
       "sharedOwnerNote": null,
-      "status": "VISUALLY REVIEWED",
-      "reviewNote": "Inspected at 1280×720: exact hero portrait, all seven gear positions, inventory cards, comparison, and equip controls are visible."
+      "status": "UPDATED — EQUIPMENT ATLAS RUNTIME REVIEWED",
+      "reviewNote": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Category illustrations visible for sword and armor in the hero equipment inventory",
+      "latestCaptureSourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
+      "latestCaptureArtifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
+      "latestCaptureHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc"
     },
     {
       "id": "D04",
@@ -1007,13 +1013,16 @@
     {
       "id": "D05",
       "title": "Vũ khí đặc biệt",
-      "runtimeImage": "jpg/D05-runtime.jpg",
+      "runtimeImage": "updates/equipment-atlas/D05-runtime.jpg",
       "runtimeSource": "10-vu-khi-dac-biet.png",
       "referenceImage": "docs/ui-studio/e04-design-lock/mockups/D05.png",
       "comparisonImage": "comparisons/D05-mockup-vs-runtime.jpg",
       "sharedOwnerNote": null,
-      "status": "VISUALLY REVIEWED",
-      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+      "status": "UPDATED — EQUIPMENT ATLAS RUNTIME REVIEWED",
+      "reviewNote": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Exact Zhao Yun Long Dan spear artwork remains active",
+      "latestCaptureSourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
+      "latestCaptureArtifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
+      "latestCaptureHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc"
     },
     {
       "id": "D06",
@@ -1234,5 +1243,55 @@
     "format": "1280×720 landscape JPEG, high quality; open directly on phone and rotate to landscape for readable inspection.",
     "responsivePortraitClaimed": false,
     "note": "The approved E04 layout target remains desktop landscape. A 390×844 portrait capture showed clipped resource/nav labels and is not included as a passing mobile layout."
-  }
+  },
+  "runtimeUpdates": [
+    {
+      "id": "D01",
+      "title": "Trang bị",
+      "runtimeImage": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D01-runtime.jpg",
+      "sourcePng": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/png/D01-runtime.png",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 200689,
+      "jpgSha256": "526e6901b78a51e8d52d7700cebe3f4e573572eff928222287c124855c487e32",
+      "sourcePngSha256": "2564d8eeae7f3213adbfa40f927e9fc1ba325fd90beb0201c73d364ef018ec82",
+      "sourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
+      "artifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
+      "canonicalHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc",
+      "saveVersion": "v5",
+      "reviewStatus": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Category illustrations: sword, armor, tactics"
+    },
+    {
+      "id": "D03",
+      "title": "Trang bị tướng",
+      "runtimeImage": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D03-runtime.jpg",
+      "sourcePng": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/png/D03-runtime.png",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 285835,
+      "jpgSha256": "f35fcb536af75e449fc2d8e2f707fc94556489990f35608e9034a17d0dde7f55",
+      "sourcePngSha256": "02c4601abc48c3c9ae5a545a1eaf19f0dbfe2841ddaf651d2c122b9d19bea242",
+      "sourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
+      "artifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
+      "canonicalHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc",
+      "saveVersion": "v5",
+      "reviewStatus": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Category illustrations visible for sword and armor in the hero equipment inventory"
+    },
+    {
+      "id": "D05",
+      "title": "Vũ khí đặc biệt",
+      "runtimeImage": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D05-runtime.jpg",
+      "sourcePng": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/png/D05-runtime.png",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 216125,
+      "jpgSha256": "ec30c296d0cb90b2670de7a84297a959a916352a1aef8b33fe40266f92ff6fc7",
+      "sourcePngSha256": "82a150c82b67eeb2f33f6ffe7041e5bd1a2d981365c9d8b040c8268607eeb674",
+      "sourceCommit": "ced36e6b8d08114e83d8bf5cde40ea0f9c60dd0f",
+      "artifactCommit": "d2050a8d9ac0446ee581212745c5a4946d354bd1",
+      "canonicalHtmlSha256": "e1cc76a0b94efe2dd7ebb86bc6bec747c558513b41c0c644178680b60365cdbc",
+      "saveVersion": "v5",
+      "reviewStatus": "Chromium runtime captured and visually reviewed at 1280x720; loaded generated atlas art where category matched; no overflow, Save v5 retained, and no JavaScript page errors. Exact Zhao Yun Long Dan spear artwork remains active"
+    }
+  ]
 }

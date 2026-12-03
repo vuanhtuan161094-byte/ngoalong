@@ -32,11 +32,11 @@
 | C03 | Binh chủng | [Xem ảnh](jpg/C03-runtime.jpg) |
 | C04 | Thống soái | [Xem ảnh](jpg/C04-runtime.jpg) |
 | C05 | Thưởng phát triển | [Xem ảnh](jpg/C05-runtime.jpg) |
-| D01 | Trang bị | [Xem ảnh](jpg/D01-runtime.jpg) |
+| D01 | Trang bị | [Xem ảnh](updates/equipment-atlas/D01-runtime.jpg) |
 | D02 | Kho đồ | [Xem ảnh](jpg/D02-runtime.jpg) |
-| D03 | Trang bị tướng | [Xem ảnh](jpg/D03-runtime.jpg) |
+| D03 | Trang bị tướng | [Xem ảnh](updates/equipment-atlas/D03-runtime.jpg) |
 | D04 | Cường hóa | [Xem ảnh](jpg/D04-runtime.jpg) |
-| D05 | Vũ khí đặc biệt | [Xem ảnh](jpg/D05-runtime.jpg) |
+| D05 | Vũ khí đặc biệt | [Xem ảnh](updates/equipment-atlas/D05-runtime.jpg) |
 | D06 | Ấn kế thừa | [Xem ảnh](jpg/D06-runtime.jpg) |
 | D07 | Mệnh cách | [Xem ảnh](jpg/D07-runtime.jpg) |
 | E01 | Bày trận | [Xem ảnh](jpg/E01-runtime.jpg) |
@@ -62,3 +62,8 @@
 [01–12](contact/e04-01-12.jpg) · [13–24](contact/e04-13-24.jpg) · [25–36](contact/e04-25-36.jpg) · [37–43](contact/e04-37-43.jpg)
 
 Other named runtime images and popup states are in the `jpg/` directory.
+
+
+### Cập nhật runtime lô atlas trang bị
+
+D01, D03 và D05 được chụp lại sau khi tích hợp 16 minh họa theo nhóm trang bị. Ảnh PNG gốc nằm trong `updates/equipment-atlas/png/`; `manifest.json` ghi SHA nguồn, SHA HTML offline và SHA từng ảnh. Build dùng mã nguồn `ced36e6` và artifact HTML ở commit `d2050a8`.
