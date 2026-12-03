@@ -200,6 +200,13 @@ def main():
           const mixed=c.describeSkill({name:'Loạn Thế Mưu Quyền',desc:'[Kế Sách] Toàn phe địch gây 3 lần sát thương, lần lượt thành 920%/100%/100% Mưu Công, Mưu Phòng của mục tiêu giảm 25%, duy trì 2 lượt. Trị liệu toàn phe ta (Mức trị liệu bằng 20% Mưu Công). Bản thân hồi 50+{X} sĩ khí.'},'strategist',false,[{id:'20',name:'Giáng Sách Tường',detail:'25% · 2 lượt'}]);
           const suffixMorale=c.describeSkill({name:'Thiên Hạ Tam Ba',desc:'[Hỗ Trợ] Tướng khác của phe ta tăng 85+{X} sĩ khí, giảm 20 sĩ khí toàn phe địch.'},'support',false,[]);
           checks.i03MixedDamageHealDescriptor=mixed.pattern==='all'&&mixed.kind==='magic'&&mixed.mult===9.2&&mixed.sourceHitCount===3&&mixed.sourceHitMultipliers.length===3&&Math.abs(mixed.sourceHitMultipliers[1]*9.2-1)<1e-9&&mixed.sourcePostDamageHeal?.count===1&&mixed.sourcePostDamageHeal?.mult===.2;
+          const r2AxisProbe={skill:{name:'QA R2 - Tam Hệ',desc:'[C. Pháp] [120 sĩ khí] Toàn phe địch gây 3 lần sát thương, lần lượt bằng 100% Vật Công/150% Pháp Công/200% Mưu Công.'},role:'cavalry',effects:[]};
+          const r2Axes=c.describeSkill(r2AxisProbe.skill,r2AxisProbe.role,false,[]);
+          const r2Unknown=c.describeSkill({...r2AxisProbe.skill,desc:r2AxisProbe.skill.desc+' [Hiệu ứng chưa hỗ trợ]'},r2AxisProbe.role,false,[]);
+          checks.r2MixedDamageAxesDescriptor=r2Axes.sourceMoraleCost===120&&r2Axes.pattern==='all'&&r2Axes.kind==='physical'&&
+            r2Axes.sourceHitCoefficientClassification==='SOURCE_EXACT_ORDERED_DAMAGE_AXES_AND_COEFFICIENTS'&&
+            JSON.stringify(r2Axes.sourceHitKinds)===JSON.stringify(['physical','tactic','magic'])&&
+            JSON.stringify(r2Axes.sourceHitMultipliers)===JSON.stringify([1,1.5,2])&&!c.mobileNpcSkillNeedsReplacement(r2Axes)&&c.mobileNpcSkillNeedsReplacement(r2Unknown);
           checks.i03PostposedMoraleRecipients=suffixMorale.sourceMoraleEffects.some(x=>x.scope==='enemies'&&x.delta===-20)&&suffixMorale.sourceMoraleEffects.some(x=>x.scope==='other-allies'&&x.delta>85)&&!suffixMorale.sourceMoraleEffects.some(x=>x.scope==='other-allies'&&x.delta<0);
           const simulatedNpc={slot:1,name:'QA NPC',skill:{name:'Kỹ năng thử',desc:'[Kế Sách] Gây sát thương và nhận [Hiệu ứng chưa hỗ trợ].'},effects:[]};
           const originalNpc=c.describeSkill(simulatedNpc.skill,'strategist',false,[]);
@@ -1356,6 +1363,14 @@ def main():
           checks.mobileSourceOrderedHealWavesDiagnostics={probe:orderedHealProbe?.skill,descriptor:orderedHealDescriptor,battle:!!orderedHealBattle,caster:orderedHealCaster?.name,
             slots:orderedHealSlots,event:orderedHealEvent&&{mode:orderedHealEvent.mode,skill:orderedHealEvent.skill,description:orderedHealEvent.description,hits:orderedHealEvent.hits}};
           q.closeBattle('city');q.setGame(beforeStatusProbe);
+          const r2Battle=launchNativeSkillFixture(r2AxisProbe),r2Caster=r2Battle?.e?.[0];
+          if(r2Battle&&r2Caster){for(const u of r2Battle.p){u.maxHp=1000000000;u.hp=u.maxHp;u.alive=true;}r2Caster.nlSourceMoraleCap=130;r2Caster.morale=125;r2Battle.seed=123456789;q.perform(r2Caster);}
+          const r2Event=r2Battle?.events?.at(-1),r2Parts=r2Event?.hits?.find(hit=>hit.team==='p'&&!hit.heal)?.mobileSourceHits||[];
+          checks.r2MixedDamageAxesNative=r2Event?.mode==='skill'&&r2Event?.mobileSourceMoraleCost===120&&r2Parts.length===3&&
+            JSON.stringify(r2Parts.map(h=>h.mobileSourceHitAxis))===JSON.stringify(['physical','tactic','magic'])&&
+            r2Parts.every(h=>h.amount>0&&h.nlProjectMoraleDamage?.bonusPercent===25&&h.nlProjectMoraleDamage?.multiplier===1.25);
+          checks.r2MixedDamageAxesDiagnostics={descriptor:r2Axes,event:r2Event&&{mode:r2Event.mode,moraleCost:r2Event.mobileSourceMoraleCost,hits:r2Parts}};
+          q.closeBattle('city');q.setGame(beforeStatusProbe);
           const orderedHitBattle=launchNativeSkillFixture(orderedHitProbe),orderedHitCaster=orderedHitBattle?.e?.[0];
           if(orderedHitBattle&&orderedHitCaster){for(const unit of orderedHitBattle.p){unit.maxHp=1000000000;unit.hp=unit.maxHp;unit.alive=true;}orderedHitCaster.morale=100;orderedHitBattle.seed=123456789;q.perform(orderedHitCaster);}
           const orderedHitEvent=orderedHitBattle?.events?.at(-1),orderedHit=orderedHitEvent?.hits?.find(hit=>hit.team==='p'&&!hit.heal),orderedHitParts=orderedHit?.mobileSourceHits||[];
@@ -2335,7 +2350,7 @@ def main():
         audit=out.get("mobileNpcSkillAuditStats") or {}
         summary["skillAudit"]={key:audit.get(key) for key in (
             "totalUnits","sourceStatusIds","legacySourceStatusIds",
-            "unresolvedSecondaryEffects","partialSecondaryEffects","retainedSecondaryText","postDamageHealUnits","orderedHitUnits","sourceMoraleVariablesSimulated","sourceMoraleVariablesUnresolved") if key in audit}
+            "unresolvedSecondaryEffects","partialSecondaryEffects","retainedSecondaryText","postDamageHealUnits","orderedHitUnits","mixedAxisHitUnits","sourceMoraleVariablesSimulated","sourceMoraleVariablesUnresolved") if key in audit}
         summary["secondaryGroups"]=audit.get("secondaryGroups", [])
         if "d03VoucherRuntime" in failed:
             summary["d03VoucherDiagnostics"]=out.get("d03VoucherDiagnostics")
