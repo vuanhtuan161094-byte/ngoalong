@@ -958,7 +958,7 @@ function mobileElitePlan(id,pos,text){
  const p={id:root,pos,text,turns:duration,first,
   undispellable:/hii?eu qua khong the (?:bi )?giai tru/.test(f)||/nguyet hon khong the giai tru|bao thuong khong the giai tru/.test(f)||root==='23'&&pos===1||root==='16'&&pos===1,
   battleStart:(/khai chien|dau tran|bat dau tran/.test(f)&&!/\d+ luot dau tran|moi luot/.test(f)),
-  ownerTurnStart:/khi bat dau moi luot/.test(f),
+  ownerTurnStart:/khi bat dau (?:moi )?luot/.test(f),
   classification:'SOURCE_TEXT_WITH_SIMULATED_P2_TIMING'};
  const q=ps[0]??.15,second=ps[1]??q,m=ms[0]||0;
  if(pos===0){
@@ -999,7 +999,7 @@ function mobileElitePlan(id,pos,text){
   case '5:2':{const bonus=Number(f.match(/tang\s*(\d+(?:[.,]\d+)?)\s*%/)?.[1]?.replace(',','.'))/100;p.conditionalAttack=Number.isFinite(bonus)&&bonus>0?bonus:q;p.conditionalDefense=p.conditionalAttack;break;}
   case '8:1':p.noBuffsLine=true;p.pattern='column';p.first=1;break;
   case '8:2':p.lineMorale=m;p.lineHit=.60;break;
-  case '22:1':p.onDamageMorale=m;break;
+  case '22:1':p.onDamageMorale=m;p.battleStart=true;p.turns=31;break;
   case '22:2':p.attack=q;p.attackFields=['catk','matk'];p.first=duration;break;
   case '24:1':p.vulnerabilityLayers=Number(f.match(/(\d+)\s+tang am hon/)?.[1])||1;p.first=first||5;break;
   case '24:2':p.selfMorale=m;break;
@@ -1012,7 +1012,7 @@ function mobileElitePlan(id,pos,text){
   case '27:1':p.allHitBeforeAction=.60;p.attributeBeforeAction=Number(f.match(/(\d+)\s+diem/)?.[1])||6;p.attributeStackCap=Number(f.match(/toi da cong don (\d+) tang/)?.[1])||5;break;
   case '27:2':p.only=3;p.healSelf=q;p.healLow=second;p.teamCritDamage=ps[2]||.2;break;
   case '26:1':p.undispellableReduction=q;p.first=duration;break;
-  case '26:2':p.onDamageTrample=5;p.onDamageChance=ps.length?q:1;break;
+  case '26:2':p.onDamageTrample=5;p.onDamageChance=ps.length?q:1;p.battleStart=true;p.turns=31;break;
   case '25:1':p.perAllyAttack=q;p.perAllyDefense=second;break;
   case '25:2':p.teamDefense=q;p.defenseFields=['tdef','mdef'];p.first=duration;break;
   default:return null;
@@ -1025,6 +1025,8 @@ function mobileEliteConditionalBonuses(unit){
  return (unit?.nlMobileElite?.plans||[]).reduce((bonus,p)=>{
   if(ratio>.5)bonus.attack+=Number(p.conditionalAttack)||0;
   else bonus.defense+=Number(p.conditionalDefense)||0;
+  // Vũ Lâm: live allies, not the last owner turn's stale head count.
+  if(p.perAllyAttack||p.perAllyDefense){const team=unit.team==='p'?battle?.p:battle?.e,others=(team||[]).filter(u=>u!==unit&&u.id!==unit.id&&u.hp>0).length;bonus.attack+=others*(Number(p.perAllyAttack)||0);bonus.defense+=others*(Number(p.perAllyDefense)||0);}
   return bonus;
  },{attack:0,defense:0});
 }
@@ -1076,7 +1078,7 @@ function wikiTimed(u,key,turns,values,polarity='beneficial',undispellable=false)
  if(!NL_GAME_DATA.statusEffects.effects[kind])NL_GAME_DATA.statusEffects.effects[kind]={duration:1,polarity,dispelPolicy:undispellable?'undispellable':'removable',stackingPolicy:'replace-duration',expirePhase:'round-end',removeAfterOwnAction:false};
  return applyMobileSourceStatus(u,{kind,turns:Math.max(1,Math.min(31,Math.floor(turns)||1)),values,sourceName:key,formulaClassification:'SIMULATED_WIKI_P2_ADAPTER',dispelPolicy:undispellable?'undispellable':'removable'});
 }
-function wikiValue(u,key){return (u?.effects||[]).filter(e=>e.turns>0).reduce((n,e)=>n+(Number(e.mobileSourceValues?.[key])||0)*(e.mobileSource?.wikiStack?Math.max(1,Math.min(10,nat(e.stacks)||1)):1),0);}
+function wikiValue(u,key){return (u?.effects||[]).filter(e=>e&&e.turns>0).reduce((n,e)=>n+(Number(e.mobileSourceValues?.[key])||0)*(e.mobileSource?.wikiStack?Math.max(1,Math.min(10,nat(e.stacks)||1)):1),0);}
 function wikiEliteShield(u){return u&&applyMobileSourceStatus(u,{kind:MOBILE_ONE_HIT_SHIELD_STATUS,turns:2,values:{},sourceName:'Hộ Thuẫn Tinh Nhuệ',formulaClassification:'SOURCE_EFFECT_WITH_P2_ADAPTER'});}
 function wikiEliteNoBuffs(u,turns,sourceName){return u&&applyMobileSourceStatus(u,{sourceId:'77',kind:MOBILE_NO_BUFFS_STATUS,turns:Math.max(1,Math.floor(turns)||1),values:{},sourceName,dispelPolicy:'unremovable',formulaClassification:'SOURCE_EXACT_BEHAVIOR_WITH_P2_ADAPTER'});}
 function wikiEliteProgressiveSoul(u,stacks){
@@ -1087,7 +1089,7 @@ function wikiEliteProgressiveSoul(u,stacks){
 }
 function wikiEliteTrample(u,n){
  if(!u||u.hp<=0)return;u.nlWikiTrample=(u.nlWikiTrample||0)+1;
- if(u.nlWikiTrample>=n){u.nlWikiTrample=0;p2Status(u,MOBILE_CONTROL_STATUS,1);}
+ if(u.nlWikiTrample>=n){u.nlWikiTrample=0;applyMobileSourceStatus(u,{sourceId:'51',sourceName:'Hỗn Loạn · Giẫm Đạp',kind:MOBILE_SOURCE_CONFUSION,turns:1,values:{},formulaClassification:'SOURCE_EXACT_CONFUSION_WITH_P2_ADAPTER'});}
 }
 function wikiEliteApply(actor,event,options={}){
  if(!battle||battle.replay||battle.mode==='cltq'||!actor?.nlMobileElite?.plans?.length||event?.actor!==actor.name||actor.hp<=0)return false;
@@ -1156,7 +1158,7 @@ function wikiEliteApply(actor,event,options={}){
    if(p.teamReduction)for(const u of allies)timed(u,key+'-protect',p,{wikiTaken:-p.teamReduction});
    if(p.teamCritDamage)for(const u of allies)timed(u,key+'-teamcrit',p,{wikiCritDamage:p.teamCritDamage});
    if(p.trample)for(const u of targets){wikiEliteTrample(u,p.trample);if(p.extraDebuff&&chance(p.extraDebuff)){wikiEliteNoBuffs(u,p.turns,'Hư Nhược Tinh Nhuệ');applyMobileSourceStatus(u,{sourceId:'17',kind:MOBILE_SOURCE_NO_HEAL,turns:p.turns,values:{},sourceName:'Tỏa Binh Tinh Nhuệ',dispelPolicy:'unremovable',formulaClassification:'SOURCE_EXACT_BEHAVIOR_WITH_P2_ADAPTER'});}}
-   if(p.perAllyAttack||p.perAllyDefense)timed(actor,key+'-formation',p,{...stats(null,Math.max(0,allies.length-1)*(Number(p.perAllyAttack)||0)),...stats(null,Math.max(0,allies.length-1)*(Number(p.perAllyDefense)||0),true)});
+   // Cấm Quân is evaluated in mobileEliteConditionalBonuses on every hit; no second timed copy.
    labels.push(p.pos===0?'Đánh Thường':('Kỹ năng '+(p.pos+1)));
  }
  if(labels.length){event.description+=' · Tinh Nhuệ: '+labels.join(', ');event.state=p2Snapshot();battle.log=event.description;}
@@ -1622,7 +1624,8 @@ function mobileRetiredRecruitGate(mapName,npcName,record,sourceMap,sourceNpc){
  const rows=map.npcs.filter(n=>recruitFold(n.name)===npcName);
  if(rows.length===1)return {npcGate:{npcId:rows[0].id,npcName:rows[0].name,mapName:map.name,sourceHeroId:String(record.id),sourceMap,sourceNpc,
   classification:'SIMULATED_RETIRED_MAP_EXACT_NPC_IDENTITY'}};
- if(rule.kind!=='chapter'||!map.sourceMain||map.sourceHidden)return null;
+ // sourceHidden is a retained wiki flag, not a native unlock restriction. Native readyNpc checks commander level and prior NPC for these playable maps.
+ if(rule.kind!=='chapter'||!map.sourceMain)return null;
  return {mapGate:{mapId:map.id,mapName:map.name,sourceMap,sourceNpcName:sourceNpc,sourceHeroId:String(record.id),
   classification:'SIMULATED_RETIRED_MAP_SAME_CHAPTER_COMPLETION'}};
 }
@@ -4868,10 +4871,18 @@ function mobileHeroThresholdCrosses(rule,before,unit){
  const meets=v=>rule.op==='lt'?v<rule.value:rule.op==='gt'?v>rule.value:v>=rule.value;
  return !meets(old)&&meets(now);
 }
+function mobileHeroPassiveWindow(f,turn){
+ const range=f.match(/(?:luot danh thu|tu luot)\s*(\d+)\s*[-–—]\s*(\d+)/),first=f.match(/(\d+)\s+luot dau/),from=f.match(/tu luot\s*(\d+)\s*tro di/),only=f.match(/^luot thu\s*(\d+)\s*[,.:]/);
+ if(range&&(turn<Number(range[1])||turn>Number(range[2])))return false;
+ if(first&&turn>Number(first[1]))return false;
+ if(from&&turn<Number(from[1]))return false;
+ return !only||turn===Number(only[1]);
+}
 function mobileHeroPassiveStackCount(f,old){
  const cap=Number(f.match(/toi da(?: cong don)?\s*(\d+)\s*tang/)?.[1]);
- if(!/cong don|tich luy/.test(f)||!Number.isInteger(cap)||cap<1)return 1;
- return Math.min(99,cap,Math.max(0,nat(old))+1);
+ if(!/cong don|tich luy/.test(f))return 1;
+ const limit=Number.isInteger(cap)&&cap>=1?Math.min(99,cap):/co the cong don/.test(f)?31:1;
+ return Math.min(limit,Math.max(0,nat(old))+1);
 }
 // D03: shared lifecycle dispatcher.
 function mobileHeroPassivePhase(passive){
@@ -4880,6 +4891,7 @@ function mobileHeroPassivePhase(passive){
  const reactive=mobileHeroReactivePhase(passive);if(reactive)return reactive;
  if(/khi (?:bi (?:tan cong|sat thuong|danh trung)|nhan sat thuong|doi phuong|dong doi (?:tu tran|bi)|ban than tu tran)|sau khi (?:bi tan cong|nhan sat thuong)|moi lan (?:bi|nhan) sat thuong/.test(f))return null;
  if(/khai chien|bat dau tran|^dau tran/.test(f)&&!/moi luot|\d+\s+luot dau/.test(f))return 'opening';
+ if(/^toan phe ta tang\s+\d+(?:[.,]\d+)?\s*%\s*tan cong,\s*duy tri\s*\d+\s*luot/.test(f))return 'opening';
  if(/truoc khi hanh dong|truoc moi hanh dong|khi bat dau (?:moi )?luot|khi ban than bat dau luot/.test(f))return 'before';
  if(/(?:khi|sau khi) (?:ban than )?(?:thi trien|dung|phat dong|su dung) (?:ky nang|chien phap)/.test(f))return 'skill';
  if(/(?:khi|sau khi) (?:ban than )?(?:danh thuong|tan cong thuong)/.test(f))return 'normal';
@@ -4957,9 +4969,8 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false,phase='after
    if(trigger==='normal'&&event.mode!=='normal'||trigger==='skill'&&!(event.mode==='skill'||event.mobileSourceHeroMoraleCast===true)||!['after','normal','skill'].includes(trigger))return false;
  }else if(trigger!==phase)return false;
  const turn=phase==='before'?nat(actor.nlMobilePassiveTurns)+1:phase==='opening'?1:actor.nlMobilePassiveTurns||1;
- const first=Number(f.match(/(\d+)\s+luot dau/)?.[1])||0,duration=clamp(Number(f.match(/(?:duy tri|trong)\s+(\d+)\s+luot/)?.[1])||(/(?:den khi|toi khi) ket thuc (?:tran|chien dau)/.test(f)?31:2),1,31);
- if(first&&turn>first)return false;
- const from=Number(f.match(/tu luot\s*(\d+)\s*tro di/)?.[1])||0;if(from&&turn<from)return false;
+ const duration=clamp(Number(f.match(/(?:duy tri|trong)\s+(\d+)\s+luot/)?.[1])||(/(?:den khi|toi khi) ket thuc (?:tran|chien dau)|co the cong don/.test(f)?31:2),1,31);
+ if(!mobileHeroPassiveWindow(f,turn))return false;
  const controlled=/neu ban than bi khong che/.test(f),hasControl=(actor.effects||[]).some(e=>e.turns>0&&[MOBILE_CONTROL_STATUS,MOBILE_SLEEP_STATUS,'mobile-source-freeze'].includes(e.kind));
  if(controlled&&!hasControl)return false;
  const requirement=f.match(/neu (?:muc tieu|ke dich|dich) (?:co|mang) \[([^\]]+)\]/);
@@ -4990,6 +5001,8 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false,phase='after
    const m=f.match(new RegExp(label+'\\s*(?:cua ban than\\s*)?tang\\s*(\\d+(?:[.,]\\d+)?)\\s*%'))||f.match(new RegExp('tang\\s*(\\d+(?:[.,]\\d+)?)\\s*%\\s*'+label));
    if(m){for(const u of target)changed=timed(u,key+'-'+field,{['wiki-'+field]:Number(m[1].replace(',','.'))/100})||changed;}
  }
+ const teamAttack=f.match(/^toan phe ta tang\s+(\d+(?:[.,]\d+)?)\s*%\s*tan cong,\s*duy tri\s*\d+\s*luot/);
+ if(teamAttack&&phase==='opening'){const v=Number(teamAttack[1].replace(',','.'))/100;for(const u of allies)changed=timed(u,key+'-teamattack',{'wiki-atk':v,'wiki-catk':v,'wiki-matk':v})||changed;}
  const damage=f.match(/(?:sat thuong gay ra|sat thuong cua ban than)\s*tang\s*(\d+(?:[.,]\d+)?)\s*%/),taken=f.match(/sat thuong (?:phai )?(?:nhan|chiu)\s*giam\s*(\d+(?:[.,]\d+)?)\s*%/),crit=f.match(/(?:ty le|ti le|xac suat) bao kich\s*tang\s*(\d+(?:[.,]\d+)?)\s*%/);
  if(damage||taken||crit)for(const u of target){
    const values={};if(damage)values.wikiDamage=Number(damage[1].replace(',','.'))/100;if(taken)values.wikiTaken=-clamp(Number(taken[1].replace(',','.'))/100,0,.95);if(crit)values.criticalChanceAdd=clamp(Number(crit[1].replace(',','.'))/100,0,.95);
@@ -4997,6 +5010,13 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false,phase='after
  }
  const heal=f.match(/hoi\s*(\d+(?:[.,]\d+)?)\s*%\s*(?:(?:binh luc|sinh luc|linh)(?: toi da)?)/);
  if(heal)for(const u of target){const amount=mobileBookRestore(u,Number(heal[1].replace(',','.'))/100);if(amount>0){(event.hits||(event.hits=[])).push({team:u.team,slot:u.slot,kind:'heal',heal:true,amount,number:'+'+amount,mobileSourceHeroPassive:true});changed=true;}}
+ const randomHeal=f.match(/^khi ban than bat dau luot,\s*tri lieu dong doi ngau nhien\s+(\d+)\s*lan[.!]?$/);
+ if(randomHeal&&phase==='before'){
+   const count=clamp(Number(randomHeal[1]),1,10);
+   for(let i=0;i<count&&actor.hp>0;i++){const pool=wikiLiving(actor).filter(u=>u!==actor);if(!pool.length)break;const u=pool[Math.floor(p2Random()*pool.length)],hit=p2Heal(actor,u,.35);
+     if(hit&&hit.amount>0){(event.hits||(event.hits=[])).push({...hit,mobileSourceHeroPassive:true,mobileSourcePassiveClassification:'SIMULATED_UNPUBLISHED_RANDOM_HEAL_COEFFICIENT_035',mobileSourceHealWave:i+1});changed=true;}
+   }
+ }
  const morale=f.match(/(?:hoi|tang)\s*(\d+)\s*si khi/);
  if(!skipMoraleDispel&&morale&&(!/dich|doi phuong/.test(f)||/ban than (?:hoi|tang)\s*\d+\s*si khi/.test(f))){for(const u of target.filter(u=>u.hp>0)){const old=u.morale;p2Morale(u,Number(morale[1]));changed=u.morale!==old||changed;}}
  const drain=f.match(/(?:giam|mat)\s*(\d+)\s*si khi/);
@@ -5099,6 +5119,7 @@ function mobileApplyTurnPassives(actor,event){
  if(event.mode==='stunned')return [];
  const {target,lineTargets}=mobilePassiveTargets(battle.e,event),labels=[];
  for(const passive of passives){
+  if(!mobileHeroPassiveWindow(mobileTextKey(passive?.desc||''),actor.nlMobilePassiveTurns))continue;
   const p=mobilePassivePlan(passive);if(!p){if(wikiHeroPassive(actor,event,passive))labels.push(passive.name);continue;}if(p.limit&&actor.nlMobilePassiveTurns>p.limit)continue;
   let changed=false;
   if(p.allyMorale)for(const u of battle.p.filter(u=>u!==actor&&u.hp>0)){p2Morale(u,p.allyMorale);changed=true;}
