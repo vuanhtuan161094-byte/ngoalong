@@ -1333,6 +1333,39 @@ def main():
             if(!actor)return null;actor.nlCDescriptor=c.describeSkill(probe.skill,probe.role||'strategist',false,probe.effects);
             actor.nlMobileSource={sourceSkillName:probe.skill.name};actor.skill=probe.skill.name;return b;
           }
+          // Real source descriptions, actual Native P2 cast, per-phase receipts.
+          const r5SourceCases=[
+            ['【 [NPC] Kỳ 】 Giang Đông Chỉ Đề','BUFF_AND_MARK_THEN_TWO_SCALED_HITS'],
+            ['Bạch Hồng Quán Nhật','DAMAGE_THEN_LOWEST_ALLY_HEAL'],
+            ['【 [NPC] Kỳ 】 Cứ Công Ngạo Thượng','DEFENSE_DOWN_THEN_ORDERED_DAMAGE_THEN_TEAM_HEAL'],
+            ['Phi Kinh Trảm Cúc','DAMAGE_THEN_TWO_ALLY_SELECTORS'],
+            ['Phiến Nhập','DAMAGE_THEN_SELF_HEAL']
+          ],r5Results=[];
+          for(const [name,phase] of r5SourceCases){
+            const probe=c.skillProbe(name),live=launchNativeSkillFixture(probe),caster=live?.e?.[0],d=caster?.nlCDescriptor;
+            let low=null,high=null;
+            if(caster){
+              live.seed=123456789;
+              for(const [i,u] of live.e.entries()){u.maxHp=1000000000;u.hp=100000000+i*100000;u.alive=true;u.morale=i*5;}
+              for(const u of live.p){u.maxHp=1000000000;u.hp=u.maxHp;u.alive=true;u.morale=80;}
+              caster.matk=200;caster.catk=400;caster.atk=200;caster.crit=0;
+              caster.nlSourceMoraleCap=Math.max(130,d?.sourceMoraleCost||100);caster.morale=d?.sourceMoraleCost||100;
+              low=live.e.slice().sort((a,b)=>a.hp-b.hp||a.slot-b.slot)[0]?.slot;
+              high=live.e.slice().sort((a,b)=>b.morale-a.morale||a.slot-b.slot)[0]?.slot;
+              q.perform(caster);
+            }
+            const event=live?.events?.at(-1),hits=event?.hits||[],opponent=hits.filter(h=>h.team==='p'&&!h.heal&&!h.mobileSourceReflected),pre=event?.mobileSourcePreDamageApplications||[],heal=event?.mobileSourcePostDamageHeal;
+            let specific=false;
+            if(phase==='BUFF_AND_MARK_THEN_TWO_SCALED_HITS')specific=pre.some(x=>x.sourceId==='94'&&x.team==='e')&&pre.some(x=>x.sourceId==='105'&&x.team==='p')&&opponent.some(h=>h.mobileSourceHits?.length===2);
+            if(phase==='DAMAGE_THEN_LOWEST_ALLY_HEAL')specific=heal?.kind==='tactic'&&heal?.receipts?.length>=2&&heal.receipts.length<=3&&caster.effects.some(e=>String(e.mobileSource?.sourceEffectId)==='4');
+            if(phase==='DEFENSE_DOWN_THEN_ORDERED_DAMAGE_THEN_TEAM_HEAL')specific=pre.filter(x=>x.sourceId==='20'&&x.team==='p').length===live?.p?.length&&opponent.some(h=>h.mobileSourceHits?.length===3)&&heal?.receipts?.length===live?.e?.length;
+            if(phase==='DAMAGE_THEN_TWO_ALLY_SELECTORS')specific=[...new Set([low,high])].every(slot=>live?.e?.find(u=>u.slot===slot)?.effects?.some(e=>String(e.mobileSource?.sourceEffectId)==='36'));
+            if(phase==='DAMAGE_THEN_SELF_HEAL')specific=heal?.targetMode==='SELF'&&heal?.receipts?.length===1&&heal.receipts[0].targetId===caster.id;
+            r5Results.push({name,phase,actual:d?.sourceOrderedPhaseAdapter,mode:event?.mode,pre,heal,hits:opponent,ok:!!caster&&d?.sourceOrderedPhaseAdapter===phase&&event?.mode==='skill'&&opponent.length>0&&specific});
+            if(q.debugBattle())q.closeBattle('city');q.setGame(beforeStatusProbe);
+          }
+          checks.r5SourcePhasesNative=r5Results.length===5&&r5Results.every(r=>r.ok);
+          checks.r5SourcePhasesDiagnostics=r5Results;
           const r4HealProbes=['Thần Tứ','Thần Ân'].map(name=>c.skillProbe(name));
           const r4HealEvidence=[];
           for(const [idx,probe] of r4HealProbes.entries()){
@@ -2374,6 +2407,10 @@ def main():
             "totalUnits","sourceStatusIds","legacySourceStatusIds",
             "unresolvedSecondaryEffects","partialSecondaryEffects","retainedSecondaryText","postDamageHealUnits","orderedHitUnits","mixedAxisHitUnits","sourceMoraleVariablesSimulated","sourceMoraleVariablesUnresolved") if key in audit}
         summary["secondaryGroups"]=audit.get("secondaryGroups", [])
+        summary["orderedSourcePhaseUnits"]=audit.get("orderedSourcePhaseUnits")
+        summary["orderedSourcePhaseGroups"]=audit.get("orderedSourcePhaseGroups")
+        summary["retainedTextReview"]=audit.get("retainedTextReview")
+        summary["r5SourcePhasesDiagnostics"]=out.get("r5SourcePhasesDiagnostics")
         if "d03VoucherRuntime" in failed:
             summary["d03VoucherDiagnostics"]=out.get("d03VoucherDiagnostics")
         if "mobileNpcSkillAudit" in failed:
