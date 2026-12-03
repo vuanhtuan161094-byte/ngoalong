@@ -124,6 +124,23 @@ def main():
           }
           const routeRegistryOk=routeRegistry.length===373&&new Set(routeRegistry.map(x=>x.id)).size===373&&
             routeRegistry.every(row=>row.source||row.guide||row.fallback)&&acquisitionBreakdown.noRuntimeRoute.length===0;
+          const r7GateBase=structuredClone(q.getGame()),r7GateEvidence=[];
+          const r7Routes=routeRegistry.filter(row=>['wiki-map-8','wiki-map-13','wiki-map-15'].includes(row.source?.mapGate?.mapId)&&row.source?.mapGate?.classification==='SIMULATED_RETIRED_MAP_SAME_CHAPTER_COMPLETION');
+          for(const mapId of ['wiki-map-8','wiki-map-13','wiki-map-15']){
+            const map=c.map(mapId),routes=r7Routes.filter(row=>row.source.mapGate.mapId===mapId);
+            const g=structuredClone(r7GateBase);g.silver=100000000;g.buildings.tavern=Math.max(1,g.buildings.tavern||0);g.nlClassicA.talkUsed=0;g.nlContentC.mobileCommanderLevel=440;
+            for(const n of map.npcs)delete g.nlContentC.cleared[n.id];
+            q.setGame(g);
+            const quote=id=>window.__NL_MOBILE_RECRUIT__.sourceQuote(id);
+            const blocked=routes.every(row=>quote(row.id)?.ready===false);
+            const almost=structuredClone(q.getGame());for(const n of map.npcs.slice(0,-1))almost.nlContentC.cleared[n.id]=true;q.setGame(almost);
+            const partialBlocked=routes.every(row=>quote(row.id)?.ready===false);
+            const done=structuredClone(q.getGame());done.nlContentC.cleared[map.npcs.at(-1).id]=true;q.setGame(done);
+            const ready=routes.every(row=>quote(row.id)?.ready===true);
+            r7GateEvidence.push({mapId,count:routes.length,blocked,partialBlocked,ready});
+          }
+          const r7ChapterRoutesOK=r7Routes.length===22&&r7GateEvidence.every(x=>x.count>0&&x.blocked&&x.partialBlocked&&x.ready);
+          q.setGame(r7GateBase);
           const sourceMoraleBranchesOk=[['3973',145],['3975',100]].every(([sourceId,survival])=>{
             const record=c.mobileHeroRecord('mobile-vng-hero-'+sourceId),skill=record?.stages?.find(t=>t.q===6)?.skill;
             const d=skill&&c.describeSkill(skill,'infantry',false,[]);
@@ -177,7 +194,7 @@ def main():
           const checks={loaded:true,coverage:c.counts.maps===249&&c.counts.npcs===5063&&c.counts.legacyNpcCount===4903&&c.counts.runtimeHeroes===374&&c.counts.mobileHeroDetails===373&&c.counts.mobileExtraRosterHeroes===6&&c.counts.mobileBuffs===320&&c.mobileBuffCount()===320&&c.tiers()===40,
             mobileExtraHeroRecruitment:exactBlocked&&arenaExchangeOk&&tokenRoutesOk&&extraBought.every(Boolean)&&extraRows.every(x=>x.record&&x.record.leadership>0&&x.quality?.growth)&&extraSaveOk,
             mobileExtraHeroP2Runtime:extraUnits,
-            mobileSourceAcquisitionRegistry:acquisitionRegistryOk&&routeRegistryOk,mobileSourceAcquisitionDiagnostics:acquisitionBreakdown,mobileSourceHeroConditionalMorale:sourceMoraleBranchesOk,
+            mobileSourceAcquisitionRegistry:acquisitionRegistryOk&&routeRegistryOk,mobileSourceAcquisitionDiagnostics:acquisitionBreakdown,r7ChapterRoutes:r7ChapterRoutesOK,r7ChapterRoutesDiagnostics:r7GateEvidence,mobileSourceHeroConditionalMorale:sourceMoraleBranchesOk,
             mobileItemSourceCatalogue:itemCounts?.mobileSourceCatalogueIds===746&&wikiResults===746,
             mobileItemRuntimeCount:itemCounts?.mobilePlayable===itemCounts?.sourceSpecificActive+itemCounts?.sourceGenericFallbacks&&itemCounts?.mobilePlayable===746&&itemCounts?.sourceSpecificActive===itemCounts?.sourceRouteMaterials+itemCounts?.sourceEliteMaterials+itemCounts?.sourceBundles+itemCounts?.sourceExchangeMaterials+itemCounts?.sourceGifts+itemCounts?.sourceResetItems+itemCounts?.sourceCraftNewMaterials+itemCounts?.sourceSeriesNewMaterials&&itemCounts?.sourceRouteMaterials===34&&itemCounts?.sourceEliteMaterials===6&&itemCounts?.sourceGenericFallbacks===585&&itemCounts?.mobileSourceReferenceOnly===0,
             mobileItemGenericFallback:itemFallbackProbe?.ok&&itemFallbackProbe?.duplicateOpen&&itemFallbackProbe?.processed,
@@ -327,6 +344,21 @@ def main():
             d03ReactiveRuntime=received.labels.length===1&&counter.labels.length===1&&crossing.labels.length===1&&noCross.labels.length===0&&procActor.morale===15&&procActor.hp===500;
           }
           checks.d03ReactiveRuntime=d03ReactiveRuntime;
+          let r7PassiveWindow=false,r7PassiveStack=false,r7FormationDynamic=false;
+          if(procActor&&procActor.hp>0){
+            procActor.effects=[];procActor.morale=0;procActor.nlMobilePassiveTurns=0;
+            procActor.nlMobileHeroBuild={passives:[{name:'QA limited morale',desc:'Lượt đánh thứ 2-3, mỗi lượt bản thân tăng 20 sĩ khí.'}]};
+            const sequence=[];for(let i=0;i<4;i++){c.mobileApplyTurnPassives(procActor,{actor:procActor.name,mode:'normal',description:'QA',hits:[]});sequence.push(procActor.morale);}
+            r7PassiveWindow=JSON.stringify(sequence)===JSON.stringify([0,20,40,40]);
+            procActor.nlMobileHeroBuild={passives:[{name:'QA stacked magic',desc:'Khi bắt đầu lượt, Mưu Công của bản thân tăng 10%, có thể cộng dồn.'}]};
+            c.mobileHeroPhasePassives(procActor,'before');c.mobileHeroPhasePassives(procActor,'before');
+            r7PassiveStack=procActor.effects.some(e=>e.mobileSourceValues?.heroPassiveLayers===2&&Math.abs(e.mobileSourceValues?.['wiki-matk']-.2)<1e-9);
+            const ally=procBattle.p.find(u=>u!==procActor&&u.hp>0);
+            if(ally){procActor.nlMobileElite={plans:[{perAllyAttack:.12,perAllyDefense:.06}]};const full=c.mobileEliteConditionalBonuses(procActor),hp=ally.hp;ally.hp=0;const reduced=c.mobileEliteConditionalBonuses(procActor);ally.hp=hp;
+              r7FormationDynamic=Math.abs(full.attack-reduced.attack-.12)<1e-9&&Math.abs(full.defense-reduced.defense-.06)<1e-9;}
+          }
+          checks.r7PassiveWindow=r7PassiveWindow;checks.r7PassiveStack=r7PassiveStack;checks.r7FormationDynamic=r7FormationDynamic;
+          checks.r7EliteTiming=c.mobileElitePlan('20',2,'Khi bắt đầu lượt, 25% tăng cho bản thân 1 tầng Hộ Thuẫn, duy trì 2 lượt.').ownerTurnStart&&c.mobileElitePlan('22',1,'Khi bản thân bị tấn công sẽ hồi 6 sĩ khí. Hiệu quả không thể giải trừ.').battleStart&&c.mobileElitePlan('26',2,'Khi bản thân bị tấn công, 40% khiến kẻ tấn công chịu 1 tầng Giẫm Đạp, cộng dồn 5 tầng sẽ khiến mục tiêu bị Hỗn Loạn 1 lượt. Hiệu quả không thể giải trừ.').battleStart;
           checks.d03HeroPassivePhases=d03HeroPassivePhases;
           checks.dHeroPhaseExtensions=c.mobileHeroPassivePhase({desc:'Khi bắt đầu lượt, nếu bản thân bị khống chế, hồi 10% binh lực.'})==='before'&&c.mobileHeroPassivePhase({desc:'Từ lượt 3 trở đi, mỗi lượt khiến toàn phe địch chịu 600% Pháp Công, bản thân hồi 100 sĩ khí.'})==='after';
           checks.d03PassiveSkippedTurn=d03PassiveSkippedTurn;
@@ -1619,11 +1651,12 @@ def main():
           const insightBattle=launchStatusProbe(insight55),insightCaster=insightBattle?.e?.find(unit=>unit.slot===insight55?.slot);
           if(insightBattle&&insightCaster){
             insightBattle.p.forEach(unit=>{unit.hp=unit.maxHp=1000000000000;unit.alive=true;});
-            insightCaster.morale=100;q.perform(insightCaster);
+            const insightCost=insightCaster.nlCDescriptor?.sourceMoraleCost||100;
+            insightCaster.morale=insightCost;q.perform(insightCaster);
             const insightStatus=insightCaster.effects.find(effect=>effect.mobileSource?.sourceEffectId==='55');
             const markedTarget=structuredClone(insightBattle.p.find(unit=>unit.hp>0));
             const plainTarget=structuredClone(markedTarget);
-            if(markedTarget&&plainTarget){
+            if(markedTarget&&plainTarget&&insightStatus){
               markedTarget.hp=markedTarget.maxHp=plainTarget.hp=plainTarget.maxHp=1000000000000;
               markedTarget.effects=[];plainTarget.effects=[];
               const bountyApp=leastBounty?.app;
@@ -2407,6 +2440,7 @@ def main():
             "totalUnits","sourceStatusIds","legacySourceStatusIds",
             "unresolvedSecondaryEffects","partialSecondaryEffects","retainedSecondaryText","postDamageHealUnits","orderedHitUnits","mixedAxisHitUnits","sourceMoraleVariablesSimulated","sourceMoraleVariablesUnresolved") if key in audit}
         summary["secondaryGroups"]=audit.get("secondaryGroups", [])
+        summary["r7ChapterRoutesDiagnostics"]=out.get("r7ChapterRoutesDiagnostics")
         summary["orderedSourcePhaseUnits"]=audit.get("orderedSourcePhaseUnits")
         summary["orderedSourcePhaseGroups"]=audit.get("orderedSourcePhaseGroups")
         summary["retainedTextReview"]=audit.get("retainedTextReview")
