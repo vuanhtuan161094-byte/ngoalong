@@ -83,6 +83,20 @@ def main():
             extraIds.slice(3).every(id=>tokenFixture.roster.filter(x=>x===id).length===1&&tokenFixture.nlContentC.mobileHeroGrantFloors[id]>=6);
           q.setGame(tokenFixture);
           const extraRows=extraIds.map(id=>({id,record:c.mobileHeroRecord(id),quality:c.mobileHeroQuality(id)}));
+          const acquisitionRegistry=window.__NL_MOBILE_RECRUIT__.acquisitionRows();
+          const acquisitionRegistryOk=acquisitionRegistry.length===373&&new Set(acquisitionRegistry.map(x=>x.id)).size===373&&
+            new Set(acquisitionRegistry.map(x=>String(x.sourceId))).size===373&&
+            acquisitionRegistry.every(x=>!x.acquisition||String(x.acquisition.sourceId)===String(x.sourceId))&&
+            extraIds.slice(3).every(id=>window.__NL_MOBILE_RECRUIT__.acquisition(id)?.sourceMethod==='voucher')&&
+            window.__NL_MOBILE_RECRUIT__.acquisition(extraIds[1])?.sourceHall===170&&window.__NL_MOBILE_RECRUIT__.acquisition(extraIds[2])?.sourceHall===220;
+          const sourceMoraleBranchesOk=[['3973',145],['3975',100]].every(([sourceId,survival])=>{
+            const record=c.mobileHeroRecord('mobile-vng-hero-'+sourceId),skill=record?.stages?.find(t=>t.q===6)?.skill;
+            const d=skill&&c.describeSkill(skill,'infantry',false,[]);
+            const rows=d?.sourceMoraleEffects||[];
+            return rows.some(x=>x.scope==='self'&&x.amount===500&&x.condition==='TARGET_KILLED')&&
+              rows.some(x=>x.scope==='self'&&x.amount===survival&&x.condition==='TARGET_SURVIVES')&&
+              !rows.some(x=>x.amount===500&&(x.scope!=='self'||x.condition!=='TARGET_KILLED'));
+          });
           let extraUnits=true;
           for(const id of extraIds){const roster=q.getGame();roster.slots=[id,...roster.slots.slice(1)];q.setGame(roster);
             const unit=c.p2Unit(id,'p',0,1),row=extraRows.find(x=>x.id===id),sourceSkill=c.mobileHeroSkill(id)?.tag||row.record?.skill?.name;
@@ -128,6 +142,7 @@ def main():
           const checks={loaded:true,coverage:c.counts.maps===249&&c.counts.npcs===5063&&c.counts.legacyNpcCount===4903&&c.counts.runtimeHeroes===374&&c.counts.mobileHeroDetails===373&&c.counts.mobileExtraRosterHeroes===6&&c.counts.mobileBuffs===320&&c.mobileBuffCount()===320&&c.tiers()===40,
             mobileExtraHeroRecruitment:exactBlocked&&tokenRoutesOk&&extraBought.every(Boolean)&&extraRows.every(x=>x.record&&x.record.leadership>0&&x.quality?.growth)&&extraSaveOk,
             mobileExtraHeroP2Runtime:extraUnits,
+            mobileSourceAcquisitionRegistry:acquisitionRegistryOk,mobileSourceHeroConditionalMorale:sourceMoraleBranchesOk,
             mobileItemSourceCatalogue:itemCounts?.mobileSourceCatalogueIds===746&&wikiResults===746,
             mobileItemRuntimeCount:itemCounts?.mobilePlayable===itemCounts?.sourceSpecificActive+itemCounts?.sourceGenericFallbacks&&itemCounts?.mobilePlayable===746&&itemCounts?.sourceSpecificActive===itemCounts?.sourceRouteMaterials+itemCounts?.sourceEliteMaterials+itemCounts?.sourceBundles+itemCounts?.sourceExchangeMaterials+itemCounts?.sourceGifts+itemCounts?.sourceResetItems+itemCounts?.sourceCraftNewMaterials+itemCounts?.sourceSeriesNewMaterials&&itemCounts?.sourceRouteMaterials===34&&itemCounts?.sourceEliteMaterials===6&&itemCounts?.sourceGenericFallbacks===585&&itemCounts?.mobileSourceReferenceOnly===0,
             mobileItemGenericFallback:itemFallbackProbe?.ok&&itemFallbackProbe?.duplicateOpen&&itemFallbackProbe?.processed,
