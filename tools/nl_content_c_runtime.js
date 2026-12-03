@@ -1156,7 +1156,7 @@ function wikiEliteApply(actor,event,options={}){
    if(p.teamReduction)for(const u of allies)timed(u,key+'-protect',p,{wikiTaken:-p.teamReduction});
    if(p.teamCritDamage)for(const u of allies)timed(u,key+'-teamcrit',p,{wikiCritDamage:p.teamCritDamage});
    if(p.trample)for(const u of targets){wikiEliteTrample(u,p.trample);if(p.extraDebuff&&chance(p.extraDebuff)){wikiEliteNoBuffs(u,p.turns,'Hư Nhược Tinh Nhuệ');applyMobileSourceStatus(u,{sourceId:'17',kind:MOBILE_SOURCE_NO_HEAL,turns:p.turns,values:{},sourceName:'Tỏa Binh Tinh Nhuệ',dispelPolicy:'unremovable',formulaClassification:'SOURCE_EXACT_BEHAVIOR_WITH_P2_ADAPTER'});}}
-   if(p.perAllyAttack||p.perAllyDefense)timed(actor,key+'-formation',p,{...stats(null,Math.max(0,allies.length-1)*p.perAllyAttack),...stats(null,Math.max(0,allies.length-1)*p.perAllyDefense,true)});
+   if(p.perAllyAttack||p.perAllyDefense)timed(actor,key+'-formation',p,{...stats(null,Math.max(0,allies.length-1)*(Number(p.perAllyAttack)||0)),...stats(null,Math.max(0,allies.length-1)*(Number(p.perAllyDefense)||0),true)});
    labels.push(p.pos===0?'Đánh Thường':('Kỹ năng '+(p.pos+1)));
  }
  if(labels.length){event.description+=' · Tinh Nhuệ: '+labels.join(', ');event.state=p2Snapshot();battle.log=event.description;}
@@ -3647,7 +3647,8 @@ function mobileHeroSkill(id){
  // Only literal, unambiguous support amounts. A variable in braces is deliberately not invented.
  const ally=fold.match(/(tuong khac cua phe ta|toan phe ta) (?:hoi|tang) (\d+)(?:\+\{[^}]+\})? si khi/);
  const enemy=fold.match(/(?:toan phe dich giam|giam) (\d+) si khi(?: toan phe dich)?/);
- if(/^\s*\[ho tro\]/.test(fold)&&ally&&!/tri lieu|hoi phuc|sat thuong (?:vat ly|phep)/.test(fold)){
+ // A support tag alone must not erase a parsed damage/healing phase.
+ if(/^\s*\[ho tro\]/.test(fold)&&ally&&!/tri lieu|hoi phuc|sat thuong|(?:gay|chiu)\s+\d+(?:[.,]\d+)?\s*%\s*(?:vat|phap|muu) cong|tan cong/.test(fold)&&!(d.mult>0&&/SOURCE_(?:DAMAGE|HEAL)_COEFFICIENT/.test(d.sourceSkillClassification||''))){
    d.pattern='morale';d.kind='tactic';d.mult=0;d.bonusMorale=Number(ally[2]);d.sourceMoraleOnly=true;
    d.sourceMoraleScope=ally[1].includes('tuong khac')?'OTHER_ALLIES':'ALL_ALLIES';
    d.sourceEnemyMorale=enemy?Number(enemy[1]):0;d.sourceSkillClassification='SOURCE_HERO_MORALE_ADAPTER';
@@ -4524,7 +4525,7 @@ function mobileSourceApplicationTargets(actor,event,app,descriptor){
 function mobileSourceHitAttempts(event,target){
  if(!event||!target||!Array.isArray(event.hits))return 0;
  const hits=event.hits.flatMap(hit=>Array.isArray(hit.mobileSourceHits)?hit.mobileSourceHits:[hit]);
- const matched=hits.filter(hit=>hit?.team===target.team&&hit?.slot===target.slot&&!hit.heal&&!hit.mobileSourceReflected&&!hit.mobileSourceRedirect&&!hit.mobileSourceDeathStack&&Number(hit.amount)>0);
+ const matched=hits.filter(hit=>hit?.team===target.team&&hit?.slot===target.slot&&!hit.heal&&!hit.mobileSourceReflected&&!hit.mobileSourceRedirect&&!hit.mobileSourceDeathStack&&!hit.mobileSourceElitePreAction&&!hit.mobileSourceEliteFollowup&&!hit.mobileSourceHeroPassive&&!hit.mobilePeriodic&&Number(hit.amount)>0);
  if(!matched.length)return 0;
  return Math.max(1,matched.reduce((sum,hit)=>sum+(!Array.isArray(hit.mobileSourceHits)&&Number.isSafeInteger(hit.mobileSourceHitCount)?
    Math.max(1,hit.mobileSourceHitCount):1),0));
@@ -4885,10 +4886,19 @@ function wikiHeroPassive(actor,event,passive,skipMoraleDispel=false,phase='after
  // Apply independent tagged statuses even if an earlier numeric clause succeeded.
  {
    const apps=mobileHeroExplicitTagApps(passive).filter(app=>!String(app.mechanic).startsWith('instant-')&&app.mechanic!=='pre-hit-moon-soul-break');
+    const initialIds=new Map([...allies,...enemies].map(u=>[u,new Set((u.effects||[]).filter(e=>e.turns>0).map(e=>String(e.mobileSource?.sourceEffectId||e.sourceEffectId||'')))]));
    for(const app of apps){
-     if(app.requiresSourceEffectId||app.requiresAnySourceEffectIds||app.condition)continue;
-     const units=app.scope==='self'?[actor]:app.scope==='allies'?allies:app.scope==='other-allies'?allies.filter(u=>u!==actor):app.scope==='enemies'?enemies:app.scope==='targets'?enemyTargets:[];
-     for(const u of units)if(u.hp>0&&(app.chance>=1||p2Random()<clamp(Number(app.chance)||0,0,1))&&applyMobileSourceStatus(u,{...app,formulaClassification:app.formulaClassification||'SIMULATED_HERO_PASSIVE_STATUS'},actor))changed=true;
+      if(app.condition&&app.condition!=='TARGET_SURVIVES')continue;
+      const scopedEvent={...event,actorTeam:actor.team};
+      const units=app.scope==='targets'?enemyTargets:mobileSourceApplicationTargets(actor,scopedEvent,app,{});
+      for(const u of new Set(units)){
+        if(!u||u.hp<=0)continue;
+        const active=initialIds.get(u)||new Set();
+        if(Array.isArray(app.requiresAnySourceEffectIds)&&!app.requiresAnySourceEffectIds.some(id=>active.has(String(id))))continue;
+        if(app.requiresSourceEffectId&&!active.has(String(app.requiresSourceEffectId)))continue;
+        const attempts=app.trigger==='EACH_HIT_TO_TARGET'?mobileSourceHitAttempts(event,u):1;
+        for(let i=0;i<attempts;i++)if((app.chance>=1||p2Random()<clamp(Number(app.chance)||0,0,1))&&applyMobileSourceStatus(u,{...app,formulaClassification:app.formulaClassification||'SIMULATED_HERO_PASSIVE_STATUS'},actor))changed=true;
+      }
    }
  }
  return changed;
