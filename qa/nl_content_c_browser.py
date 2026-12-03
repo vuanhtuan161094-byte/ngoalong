@@ -2459,7 +2459,7 @@ def main():
           const gearBound=!!sb&&sb.e.length===5&&sb.e.every(u=>u.nlSeasonGear?.length===2&&u.hp>0);
           const ordersDebited=q.getGame().nlClassicA.orders===pre.nlClassicA.orders-1;
           if(sb){for(const u of sb.e)u.hp=0;if(!sb.finished)q.finishBattle();}
-          const won=structuredClone(q.getGame()),report=q.debugBattle()?.report;
+          const won=structuredClone(q.getGame()),seasonReport=q.debugBattle()?.report;
           if(q.debugBattle())q.finishBattle();
           const duplicateSafe=q.getGame().silver===won.silver&&c.seasonQuote().state.wins===5;
           if(q.debugBattle())q.closeBattle('city');q.setGame(JSON.parse(JSON.stringify(won)));
@@ -2467,7 +2467,7 @@ def main():
           checks.i06NativeSeason=opened&&launch&&gearBound&&ordersDebited&&won.version===5&&
             won.nlContentC.season.wins===5&&won.nlContentC.season.totalWins===5&&
             won.nlContentC.season.rivalWins?.[sq.plan.rivalProfile.id]===1&&duplicateSafe&&
-            report?.nlContentC?.id===sq.plan.id&&reload.state.wins===5&&reload.state.attempts===1&&
+            seasonReport?.nlContentC?.id===sq.plan.id&&reload.state.wins===5&&reload.state.attempts===1&&
             npcIds.every(id=>won.nlContentC.cleared[id]===true);
           q.setGame(seasonBase);
           return checks;

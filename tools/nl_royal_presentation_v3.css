@@ -1058,3 +1058,15 @@ body:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle .battle-footer{inset:aut
  #app.nl-rc-v3[data-nl-screen="city"] #view :is([data-nl-city-panel],.nlcity-grid,.nlcity-tile){min-width:0!important;max-width:100%!important}
  #app.nl-rc-v3[data-nl-screen="city"] #view .nlcity-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+/* Narrow world atlas: keep native map and command panes within one viewport. */
+@media(max-width:650px){
+ #app.nl-rc-v3[data-nl-screen="world"] #view>.cl-map-grid.rc-v3-world-atlas:not(.nl-pane-hidden){display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,.9fr) minmax(0,1.1fr)!important;gap:5px!important;width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;transform:none!important;padding:0!important}
+ #app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-map-stage{grid-template-rows:minmax(0,1fr) auto!important;padding:3px!important;gap:2px!important}
+ #app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-command-deck{grid-template-rows:28px minmax(0,1fr)!important;padding:3px!important;gap:3px!important}
+ #app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-command-tabs{gap:2px!important}
+ #app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-tab{min-width:0!important;min-height:0!important;font-size:9px!important;padding:2px!important}
+ #app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane>.cl-map-panel,#app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane>.cl-field-panel{padding:3px!important;gap:2px!important}
+ #app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-army-toggle{min-height:28px!important;padding:2px!important}
+ #app.nl-rc-v3[data-nl-screen="world"] #view .rc-v3-world-pane .cl-map-panel>.line{min-height:22px!important;padding:2px!important}
+}

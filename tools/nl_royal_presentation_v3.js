@@ -522,6 +522,7 @@
   if(id==='market'){const desk=createMarketDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-market-back');top.append(back);}}
   if(id==='mine'){const desk=createMineDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-mine-back');top.append(back);}}
  }
+ let worldPane='march';
  function composeWorldMap(){
   const layout=document.querySelector('#view .cl-map-grid');
   if(!layout||layout.dataset.rcWorldComposed==='1')return;
@@ -535,8 +536,8 @@
   const panes=document.createElement('div');panes.className='rc-v3-world-command-panes';
   const entries=[['march','Hành Quân','campaign',army],['commanders','Bố Trận','formation',commanders],['field','Tập Trận','battle',field]];
   for(let i=0;i<entries.length;i++){
-   const [id,label,mark,panel]=entries[i],button=document.createElement('button');button.type='button';button.className='rc-v3-world-tab';button.dataset.rcWorldPane=id;button.setAttribute('aria-pressed',i===0?'true':'false');button.innerHTML=icon(mark)+'<span>'+label+'</span>';tabs.append(button);
-   const pane=document.createElement('section');pane.className='rc-v3-world-pane';pane.dataset.rcWorldPanel=id;pane.dataset.rcComponent='world-command-pane';pane.hidden=i!==0;pane.append(panel);panes.append(pane);
+   const [id,label,mark,panel]=entries[i],button=document.createElement('button');button.type='button';button.className='rc-v3-world-tab';button.dataset.rcWorldPane=id;button.setAttribute('aria-pressed',id===worldPane?'true':'false');button.innerHTML=icon(mark)+'<span>'+label+'</span>';tabs.append(button);
+   const pane=document.createElement('section');pane.className='rc-v3-world-pane';pane.dataset.rcWorldPanel=id;pane.dataset.rcComponent='world-command-pane';pane.hidden=id!==worldPane;pane.append(panel);panes.append(pane);
   }
   const symbols={capital:'palace',outpost:'barracks',farm:'grain',river:'world',mine:'mine',village:'palace',pass:'campaign',fort:'barracks',city:'palace',capital2:'palace'};
   for(const node of map.querySelectorAll('[data-cl-node]')){
@@ -563,9 +564,10 @@
   for(const note of [simNote,v2Note])if(note&&!note.dataset.rcDisclosure){note.title=note.textContent.trim();note.dataset.rcDisclosure='simulated';note.textContent=note===simNote?(note.title.includes('Wiki chưa xác nhận')?'SIMULATED · Wiki chưa xác nhận':note.title):'SIMULATED · Native P2 xử lý chiến đấu và thưởng';}
  }
  function handleWorldPane(event){
+  const node=event.target.closest?.('[data-cl-node]');if(node){worldPane='march';const march=node.closest('.rc-v3-world-atlas')?.querySelector('[data-rc-world-pane="march"]');if(march)march.click();return;}
   const button=event.target.closest?.('[data-rc-world-pane]');if(!button)return;
   const deck=button.closest('.rc-v3-world-command-deck');if(!deck)return;
-  const id=button.dataset.rcWorldPane;
+  const id=button.dataset.rcWorldPane;worldPane=id;
   for(const tab of deck.querySelectorAll('[data-rc-world-pane]'))tab.setAttribute('aria-pressed',tab===button?'true':'false');
   for(const pane of deck.querySelectorAll('[data-rc-world-panel]'))pane.hidden=pane.dataset.rcWorldPanel!==id;
  }
@@ -601,7 +603,7 @@
   const title=document.createElement('h2');title.innerHTML=icon('world')+'<span>Tuần tra tài nguyên vùng cũ</span>';
   const copy=document.createElement('p');copy.textContent='Mở bản đồ cương vực để điều quân và quản lý các cứ điểm hiện tại.';
   const action=document.createElement('button');action.type='button';action.className='gold-button';action.dataset.rcWorldOpenMap='1';action.textContent='Mở bản đồ cương vực';
-  panel.replaceChildren(title,copy,action);
+  panel.prepend(title,copy,action);
  }
  function battleLayout(){
   const root=document.querySelector('#battle-mount .battle-window');if(!root)return;
