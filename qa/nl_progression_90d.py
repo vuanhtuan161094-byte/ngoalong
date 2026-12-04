@@ -40,7 +40,7 @@ try:
             }""",day)
             rows.append(row)
             if day in (30,60,90):
-                snapshot="""()=>{const g=window.__P2_QA__.getGame();return {version:g.version,roster:g.roster,slots:g.slots,cleared:g.cleared,mobile:g.nlContentC.cleared,hero:g.hero,reports:g.battleReports.length,items:g.nlItemsV1?.stacks||{}}}"""
+                snapshot="""()=>{const g=window.__P2_QA__.getGame();return {version:g.version,roster:g.roster,slots:g.slots,cleared:g.cleared,mobile:g.nlContentC.cleared,hero:g.hero,reports:g.battleReports.length,items:g.nlItemsV1?.stacks||{},gear:g.gear,ownedEquipment:g.items,mapsCleared:g.nlContentC.mapsCleared,merit:g.nlClassicA.merit,recruitReceipts:g.nlClassicA.recruitReceipts||[],itemReceipts:g.nlItemsV1?.receipts||{},mobileTroops:g.nlContentC.mobileTroopAssigned||{},eliteAssignments:g.nlContentC.mobileEliteAssigned||{}}}"""
                 before=page.evaluate(snapshot)
                 persisted=page.evaluate("""()=>{sessionStorage.setItem('nl-qa-virtual-clock',String(window.__NL_VIRTUAL_NOW__));return !!window.__P2_QA__.persist()&&!!localStorage.getItem('muu_dinh_tam_quoc_v1')}""")
                 page.reload(wait_until='domcontentloaded',timeout=180000)
