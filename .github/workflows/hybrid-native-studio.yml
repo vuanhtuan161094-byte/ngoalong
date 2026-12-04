@@ -1,0 +1,42 @@
+name: Hybrid Native Visual Studio
+on:
+  push:
+    branches: [feature/ngoalong-v1-complete]
+    paths: ['tools/ui-studio/hybrid-native/**','.github/workflows/hybrid-native-studio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Capture actual studio (R4 pending unless original source exists)
+        run: |
+          mkdir -p hybrid-evidence
+          python -m http.server 8765 >/tmp/hybrid-server.log 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import json, os
+          with sync_playwright() as p:
+              browser=p.chromium.launch(args=['--no-sandbox'])
+              page=browser.new_page(viewport={'width':1280,'height':840},device_scale_factor=1)
+              errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto('http://127.0.0.1:8765/tools/ui-studio/hybrid-native/index.html')
+              page.wait_for_function('window.__HYBRID_READY__ === true',timeout=30000)
+              page.screenshot(path='hybrid-evidence/hybrid-native-studio.png',full_page=True)
+              assert not errors, errors
+              open('hybrid-evidence/report.json','w').write(json.dumps({'sourceCommit':os.environ['GITHUB_SHA'],'framesComposited':3,'r4':'PENDING_ORIGINAL_SOURCE','runtimeAcceptance':False,'pageErrors':errors},indent=2))
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-native-studio-preview
+          path: hybrid-evidence/
