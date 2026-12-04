@@ -622,6 +622,7 @@ def main() -> int:
         "e04ScreenCount": 43,
         "saveVersion": 5,
         "screens": [],
+        "nativeRuntimeEvidence": extra,
         "battleVideo": {"file": "video/battle-runtime-1280x720.webm",
                         "sha256": sha256(args.out / "video" / "battle-runtime-1280x720.webm")},
         "navigationVideo": {"file": "video/gameplay-navigation-1280x720.webm",

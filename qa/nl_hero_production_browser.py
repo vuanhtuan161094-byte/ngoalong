@@ -386,6 +386,7 @@ def main():
         bridge=earned.locator('[data-nl-item-bridge]')
         bridge.wait_for(state='visible',timeout=10000)
         bridge.locator('[data-nli-shop="1"]').click()
+        bridge.locator('[data-nli-search]').fill("Thiết Kiếm")
         weapon=bridge.locator('[data-nli-action="buy"][data-item="mdt-equip02-1"]')
         weapon.click()
         earned_uid=earned.evaluate("window.__P2_QA__.getGame().items.find(x=>x.base==='mdt-equip02-1').uid")
