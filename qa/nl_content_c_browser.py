@@ -2518,6 +2518,43 @@ def main():
             won.nlContentC.season.rivalWins?.[sq.plan.rivalProfile.id]===1&&duplicateSafe&&
             seasonReport?.nlContentC?.id===sq.plan.id&&reload.state.wins===5&&reload.state.attempts===1&&
             npcIds.every(id=>won.nlContentC.cleared[id]===true);
+          // Exercise a real loss and retry, with the existing daily budget and
+          // native battle report. Prior victories are an isolated QA checkpoint.
+          const beforeLoss=structuredClone(q.getGame());
+          const lossPlan=c.seasonQuote().plan,lossStart=c.startSeasonEncounter(lossPlan.id),seasonLoss=q.debugBattle();
+          const lossAttempt=seasonLoss?.nlContentC?.attempt;
+          if(seasonLoss){for(const u of seasonLoss.p)u.hp=0;if(!seasonLoss.finished)q.finishBattle();}
+          const afterLoss=structuredClone(q.getGame());
+          checks.i06DefeatNoReward=lossStart&&seasonLoss?.finished&&!seasonLoss.won&&
+            afterLoss.nlContentC.season.wins===beforeLoss.nlContentC.season.wins&&
+            afterLoss.nlContentC.season.attempts===2&&afterLoss.silver===beforeLoss.silver&&
+            afterLoss.grain===beforeLoss.grain-seasonLoss.cost&&
+            afterLoss.nlClassicA.orders===beforeLoss.nlClassicA.orders-1&&Object.keys(seasonLoss.report?.rewards||{}).length===0;
+          q.closeBattle('city');
+          const recoveryFixture=structuredClone(q.getGame());
+          recoveryFixture.reserve=Math.max(1000,recoveryFixture.reserve);
+          q.setGame(recoveryFixture);
+          const active=recoveryFixture.slots.find(Boolean);
+          for(let i=0;i<3&&q.getGame().hero[active].troops<30;i++)q.giveTroops(active);
+          const retryPlan=c.seasonQuote().plan,retryStart=c.startSeasonEncounter(retryPlan.id),retryBattle=q.debugBattle();
+          if(retryBattle){for(const u of retryBattle.e)u.hp=0;if(!retryBattle.finished)q.finishBattle();}
+          const retryWon=structuredClone(q.getGame());
+          checks.i06RetryReceipt=retryStart&&retryPlan.id===lossPlan.id&&retryBattle?.won&&
+            retryBattle.nlContentC.attempt!==lossAttempt&&retryWon.nlContentC.season.wins===6&&
+            retryWon.nlContentC.season.attempts===3&&retryWon.nlContentC.season.pending===null;
+          q.closeBattle('city');
+          checks.i06DailyCap=!c.seasonQuote().ready&&!c.startSeasonEncounter(c.seasonQuote().plan.id);
+          const rollover=structuredClone(q.getGame());rollover.nlContentC.season.wins=10;rollover.nlContentC.season.totalWins=10;
+          q.setGame(rollover);
+          const oldSeason=structuredClone(q.getGame()),newSeason=c.startSeason(),afterSeason=structuredClone(q.getGame());
+          const permanent=g=>JSON.stringify([g.version,g.roster,g.hero,g.slots,g.items,g.gear,g.buildings,g.technology,g.cleared,g.nlContentC.cleared,g.nlContentC.mapsCleared,g.nlItemsV1,g.silver,g.grain,g.gold,g.prestige,g.nlClassicA.merit,g.nlClassicA.orders,g.towerFloor,g.battleReports]);
+          checks.i06NewSeasonPreservesAssets=newSeason&&afterSeason.nlContentC.season.number===2&&
+            afterSeason.nlContentC.season.wins===0&&afterSeason.nlContentC.season.totalWins===10&&
+            afterSeason.nlContentC.season.bestWins>=10&&afterSeason.nlContentC.season.attempts===3&&
+            permanent(oldSeason)===permanent(afterSeason)&&!c.seasonQuote().ready;
+          q.setGame(JSON.parse(JSON.stringify(afterSeason)));
+          checks.i06NewSeasonSave=q.getGame().version===5&&c.seasonQuote().state.number===2&&
+            c.seasonQuote().state.attempts===3&&permanent(q.getGame())===permanent(afterSeason);
           q.setGame(seasonBase);
           return checks;
         }""")
