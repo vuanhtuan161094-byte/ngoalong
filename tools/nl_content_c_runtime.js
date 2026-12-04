@@ -240,7 +240,9 @@ function trainingAssign(kind,hero,id){
 function trainingBuy(kind,n){
  if(battle||!Number.isSafeInteger(n)||n<=0||n>10000000)return false;
  const s=state(),rates={fragment:['bookFragments',150],exp:['bookExp',2],horse:['horsePoints',1]};
- const pair=rates[kind];if(!pair||!payment({silver:n*pair[1]}))return false;s[pair[0]]+=n;save();render();return true;
+ const pair=Object.hasOwn(rates,kind)?rates[kind]:null;
+ if(!pair||!Number.isSafeInteger(s[pair[0]]+n)||!payment({silver:n*pair[1]}))return false;
+ s[pair[0]]+=n;save();render();return true;
 }
 // Earned-only daily training rewards: single claim per milestone and day.
 const DAILY_TRAINING=[{wins:3,fragment:15,exp:15000,horse:50000,ngoc:100,stone:1},{wins:6,fragment:25,exp:25000,horse:100000,ngoc:200,stone:2},{wins:10,fragment:40,exp:40000,horse:200000,ngoc:350,stone:3,tuLong:5}];
@@ -249,6 +251,8 @@ function trainingVictory(){const d=trainingDaily();d.wins=Math.min(10,nat(d.wins
 function trainingClaim(index){
  const q=DAILY_TRAINING[index],d=trainingDaily();
  if(battle||!q||d.wins<q.wins||d.claimed[index]||typeof nlItemApi==='undefined')return false;
+ const wallet=state();
+ if(![['bookFragments',q.fragment],['bookExp',q.exp],['horsePoints',q.horse]].every(([key,qty])=>Number.isSafeInteger(wallet[key]+qty)))return false;
  // Inventory grant is the atomic owner. A failed capacity check leaves the entire reward pending.
  const receipt='nl-training:'+d.day+':'+index;
  const entries=[{id:MOBILE_NGOC,quantity:q.ngoc},{id:'mobile-vng-resource-res_62',quantity:q.stone}];
