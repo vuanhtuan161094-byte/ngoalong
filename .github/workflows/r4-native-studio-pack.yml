@@ -1,0 +1,21 @@
+name: R4 native studio pack
+on:
+  push:
+    branches: ['studio/r4-native-all-heroes']
+    paths: ['studio/build_r4_all_heroes.py', '.github/workflows/r4-native-studio-pack.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify real portrait bytes
+        run: python studio/build_r4_all_heroes.py --out dist/r4-all-heroes.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: R4-native-all-heroes
+          path: dist/r4-all-heroes.json
+          retention-days: 14
