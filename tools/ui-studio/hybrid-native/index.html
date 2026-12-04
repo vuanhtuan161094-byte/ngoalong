@@ -7,7 +7,7 @@
 <section class="panel"><div class="title">02 · Võ tướng CG nguyên bản <small>Triệu Vân V5</small></div><canvas id="hero" width="1280" height="720"></canvas></section>
 <section class="panel"><div class="title">03 · Binh chủng nguyên bản <small>Atlas P4.1 + nền thử</small></div><canvas id="army" width="1280" height="720"></canvas></section>
 <section class="panel"><div class="title">04 · R4 Native VFX <small id="fxstatus">PENDING ORIGINAL SOURCE</small></div><div class="missing" id="fxbox"><div id="fxmissing"><h2>R4 chưa được nhập</h2><p>Không thay thế bằng VFX giả. Nạp HTML R4 gốc để so sánh.</p><input id="r4file" type="file" accept=".html"><p id="fxerror"></p></div><iframe id="fxframe" title="Original R4 renderer"></iframe></div></section>
-</div><footer>Ảnh tham chiếu thu nhỏ 256px · Nền chiến trường vẽ bằng Canvas, chỉ thử phối màu · Không chỉnh gameplay · Không thay đổi 374 ảnh tướng · Không xác nhận visual PASS.</footer>
+</div><footer>R2 · Nền thử thủy mặc nhiều lớp · Kiến trúc proxy 256px (chưa phải asset final) · Giữ nguyên tướng / quân / R4 · Nghiệm thu mỹ thuật do chủ dự án.</footer>
 <script>
 'use strict';
 const root='../../../', shots=root+'docs/ui-studio/e04-runtime-delivery/jpg/', portraits=root+'assets/ngoalong/nl_v1/portraits/';
@@ -15,11 +15,17 @@ const load=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()
 const canvas=id=>document.getElementById(id), context=id=>canvas(id).getContext('2d');
 const palette=['#f2e6d4','#c8c3aa','#adb19e','#888c78','#787b6a'];
 function landscape(ctx,w,h){
- const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#f7efdf');g.addColorStop(.43,'#e6dfca');g.addColorStop(1,'#d3c5a8');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
- for(let l=0;l<4;l++){ctx.beginPath();ctx.moveTo(0,h*.39);for(let i=0;i<=32;i++){const x=w*i/32,y=h*(.15+l*.045)+Math.sin(i*1.2+l*2)*h*.034+Math.cos(i*.68+l)*h*.052+Math.sin(i*.28)*h*.05;ctx.lineTo(x,y)}ctx.lineTo(w,h*.45+l*h*.012);ctx.lineTo(0,h*.45+l*h*.012);ctx.closePath();ctx.globalAlpha=.16+l*.075;ctx.fillStyle=palette[l+1];ctx.fill();ctx.globalAlpha=1}
- const fog=ctx.createLinearGradient(0,h*.27,0,h*.54);fog.addColorStop(0,'#f4ecdc00');fog.addColorStop(.5,'#f4ecdce5');fog.addColorStop(1,'#f4ecdc00');ctx.fillStyle=fog;ctx.fillRect(0,h*.27,w,h*.27);
- for(let i=0;i<24;i++){const y=h*(.45+i*.026);ctx.strokeStyle='rgba(92,79,60,.07)';ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.35,y-8,w*.66,y+4,w,y-3);ctx.stroke()}
- for(let i=0;i<90;i++){const x=((i*131.17)%w),y=h*.45+((i*87.3)%(h*.52));ctx.fillStyle='rgba(97,86,63,.05)';ctx.fillRect(x,y,3+(i%5),1)}
+ // Seeded, layered wash study: pigment granulation, broken contour and ample negative space.
+ let seed=82419;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#f6f0e2');g.addColorStop(.45,'#eae4d3');g.addColorStop(1,'#d9ceb4');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ const layers=[['#a7ada1',.12,.17,.13],['#929e8c',.18,.23,.22],['#6d8479',.26,.28,.29],['#546b5f',.32,.35,.30]];
+ for(let k=0;k<layers.length;k++){let [color,base,amp,opacity]=layers[k];let pts=[];for(let j=0;j<=200;j++){let x=w*j/200,t=j/200;let envelope=Math.pow(Math.abs(2*t-1),.55);let y=h*(base-amp*envelope*(.42+.22*Math.sin(t*21+k*2)+.18*Math.sin(t*45+k*4))+.012*Math.sin(t*101+k)+.006*(rand()-.5));pts.push([x,y]);}
+ ctx.beginPath();ctx.moveTo(0,h*.48);for(const [x,y] of pts)ctx.lineTo(x,y);ctx.lineTo(w,h*.48);ctx.closePath();let wash=ctx.createLinearGradient(0,h*.05,0,h*.48);wash.addColorStop(0,color);wash.addColorStop(1,'#eae4d300');ctx.globalAlpha=opacity;ctx.fillStyle=wash;ctx.fill();ctx.globalAlpha=1;
+ for(let i=0;i<280;i++){const n=Math.floor(rand()*200),[x,y]=pts[n],len=h*(.008+rand()*.04);ctx.beginPath();ctx.moveTo(x,y+rand()*h*.05);ctx.lineTo(x+(rand()-.5)*len*.7,y+len);ctx.lineWidth=.4+rand()*1.2;ctx.globalAlpha=.025+rand()*.045;ctx.strokeStyle=color;ctx.stroke();}ctx.globalAlpha=1;}
+ let fog=ctx.createLinearGradient(0,h*.23,0,h*.55);fog.addColorStop(0,'#f5eedb00');fog.addColorStop(.45,'#f5eedbdc');fog.addColorStop(1,'#f5eedb00');ctx.fillStyle=fog;ctx.fillRect(0,h*.23,w,h*.32);
+ // Ground remains uncluttered; dry brush and mineral flecks confined to the margins.
+ for(let i=0;i<1000;i++){let x=rand()*w,y=h*(.48+rand()*.52),edge=Math.abs(x/w-.5)*2;if(edge<.64&&rand()<.88)continue;ctx.globalAlpha=.025+rand()*.07;ctx.strokeStyle=rand()<.6?'#6b7060':'#947f60';ctx.lineWidth=.5+rand()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+4,y-2,x+4+rand()*22,y-1+rand()*3);ctx.stroke();}ctx.globalAlpha=1;
+ const data=ctx.getImageData(0,0,w,h);for(let i=0;i<data.data.length;i+=4){const v=(rand()-.5)*7;for(let j=0;j<3;j++)data.data[i+j]+=v;}ctx.putImageData(data,0,0);
 }
 function cropDraw(ctx,im,sx,sy,sw,sh,x,y,w,h){ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h)}
 function label(ctx,t,x,y){ctx.font='600 15px Georgia';ctx.textAlign='center';const w=ctx.measureText(t).width+24;ctx.fillStyle='#3b252c';ctx.fillRect(x-w/2,y-19,w,26);ctx.strokeStyle='#ac8a5c';ctx.strokeRect(x-w/2,y-19,w,26);ctx.fillStyle='#f7ead7';ctx.fillText(t,x,y)}
@@ -56,7 +62,7 @@ document.getElementById('r4file').onchange=async ev=>{
  patch+='function troop(side,i,p,affected,source){if($("mode").value==="solo")return;const q=pos(side,i),row=Math.floor(i/3),base=[18,90,234][row],idx=base+(side?36:0);if(HYBRID_ATLAS.complete&&HYBRID_ATLAS.naturalWidth)ctx.drawImage(HYBRID_ATLAS,idx%8*100,Math.floor(idx/8)*144,100,144,q.x-28,q.y-80,56,81)}';
  patch+='window.__hybridImagesReady=Promise.all([HYBRID_BG.decode(),HYBRID_ATLAS.decode(),installNativePack('+JSON.stringify(pack).replace(/</g,'\\u003c')+')]);';
  const src=source.replace('window.NLNativeVFXPreview=',patch+'\nwindow.NLNativeVFXPreview=').replace(/<\/head>/i,'<style>header,.lib,.right,.foot,.stagehead,.tools,.timeline,.scrub,.info{display:none!important}.main{display:block!important;padding:0;height:100%}.center,.stage{height:100%;padding:0;border:0}.stage canvas{width:100%;height:100%;object-fit:contain}</style></head>');
- const frame=document.getElementById('fxframe');frame.onload=async()=>{try{const w=frame.contentWindow;await w.__hybridImagesReady;w.NLNativeVFXPreview.select('guan');w.NLNativeVFXPreview.seek(.22);frame.style.display='block';document.getElementById('fxstatus').textContent='R4 gốc · Thanh Long Trảm';document.getElementById('status').textContent='4 khung · đã nhập R4';window.__HYBRID_R4_READY__=true}catch(e){err.textContent=e.message}};frame.srcdoc=src;
- }catch(e){err.textContent=e.message}
+ const frame=document.getElementById('fxframe');frame.onload=async()=>{try{const w=frame.contentWindow;await w.__hybridImagesReady;w.NLNativeVFXPreview.select('guan');w.NLNativeVFXPreview.seek(.22);if(w.NLNativeVFXPreview.snapshot().id!=='guan')throw Error('Sai ID R4');frame.style.display='block';document.getElementById('fxstatus').textContent='R4 gốc · Thanh Long Trảm';document.getElementById('status').textContent='4 khung · đã nhập R4';window.__HYBRID_R4_READY__=true}catch(e){err.textContent=e.message;window.__HYBRID_R4_ERROR__=e.message}};frame.srcdoc=src;
+ }catch(e){err.textContent=e.message;window.__HYBRID_R4_ERROR__=e.message}
 };
 </script></body></html>
