@@ -2556,6 +2556,49 @@ def main():
           checks.i06NewSeasonSave=q.getGame().version===5&&c.seasonQuote().state.number===2&&
             c.seasonQuote().state.attempts===3&&permanent(q.getGame())===permanent(afterSeason);
           q.setGame(seasonBase);
+          // G03: finite campaign science is insufficient for all 14 research
+          // tracks. Existing repeatable source bundles, not invented grants,
+          // must deliver both exact wallet outputs and fund a legal upgrade.
+          const supplyBase=structuredClone(q.getGame()),supplyFixture=structuredClone(supplyBase);
+          supplyFixture.silver=1000000;
+          supplyFixture.nlContentC.mobileCommanderLevel=440;
+          supplyFixture.nlContentC.mobileTechPoints=0;
+          supplyFixture.nlContentC.mobileTechTripods=0;
+          supplyFixture.nlContentC.mobileTechLevels={};
+          q.setGame(supplyFixture);
+          let funded=structuredClone(q.getGame()),supplyOK=true;
+          const sourceIds=['mobile-vng-item-1231','mobile-vng-item-1232'];
+          for(let i=0;i<4;i++)for(let j=0;j<sourceIds.length;j++){
+            const id=sourceIds[j],before=funded,receipt='qa:i06:science:'+i+':'+j;
+            const buy=nlItemConsumableApi.buySourceBundle(before,id,receipt+':buy');
+            const use=buy.ok?nlItemConsumableApi.use(buy.state,id,receipt+':open'):buy;
+            const duplicate=use.ok?nlItemConsumableApi.use(use.state,id,receipt+':open'):use;
+            if(!buy.ok||!use.ok||!duplicate.ok||!duplicate.duplicate){supplyOK=false;continue;}
+            const key=j?'mobileTechTripods':'mobileTechPoints',qty=j?5:20,cost=j?5000:10000;
+            supplyOK=supplyOK&&before.silver-buy.state.silver===cost&&
+              use.state.nlContentC[key]===before.nlContentC[key]+qty&&
+              (use.state.nlItemsV1.stacks[id]||0)===(before.nlItemsV1.stacks[id]||0)&&
+              duplicate.state.nlContentC[key]===use.state.nlContentC[key];
+            funded=use.state;
+          }
+          q.setGame(funded);
+          const technologyCost=c.mobileTechQuote('10',3);
+          const supplyBefore=structuredClone(q.getGame()),upgraded=c.mobileTechUpgrade('10',3),supplyAfter=structuredClone(q.getGame());
+          checks.i06RenewableScience=supplyOK&&supplyBefore.nlContentC.mobileTechPoints===80&&
+            supplyBefore.nlContentC.mobileTechTripods===20&&upgraded&&c.mobileTechLevel('10')===3&&
+            supplyAfter.nlContentC.mobileTechPoints===80-technologyCost.point&&
+            supplyAfter.nlContentC.mobileTechTripods===20-technologyCost.tripod;
+          const cappedTraining=structuredClone(supplyAfter);
+          cappedTraining.nlContentC.bookFragments=Number.MAX_SAFE_INTEGER;
+          cappedTraining.nlContentC.trainingDaily={day:c.trainingDaily().day,wins:10,claimed:{}};
+          q.setGame(cappedTraining);
+          const cappedBefore=structuredClone(q.getGame());
+          const rejectedBuy=!c.trainingBuy('fragment',1),rejectedClaim=!c.trainingClaim(0),cappedAfter=q.getGame();
+          checks.i06TrainingOverflow=rejectedBuy&&rejectedClaim&&cappedAfter.silver===cappedBefore.silver&&
+            cappedAfter.nlContentC.bookFragments===Number.MAX_SAFE_INTEGER&&
+            JSON.stringify(cappedAfter.nlItemsV1)===JSON.stringify(cappedBefore.nlItemsV1)&&
+            !cappedAfter.nlContentC.trainingDaily.claimed[0];
+          q.setGame(supplyBase);
           return checks;
         }""")
         check_keys=[key for key in out if not key.endswith("Diagnostics")]
