@@ -1235,6 +1235,14 @@ if(window.__P2_ENABLE_QA__){
         buyBundleCode:buyBundle.code||null,openBundleCode:openBundle.code||null,duplicateCode:duplicateOpen.code||null,
         buyMaterialCode:buyMaterial.code||null,processMaterialCode:processMaterial.code||null};
     },
+    // QA-only transaction probe through the existing consumable engine; no grant shortcut.
+    renewableResearchProbe:(fixture,id,receipt)=>{
+      if(!['mobile-vng-item-1231','mobile-vng-item-1232'].includes(id))return null;
+      const buy=nlItemConsumableApi.buySourceBundle(fixture,id,receipt+':buy');
+      const use=buy.ok?nlItemConsumableApi.use(buy.state,id,receipt+':open'):buy;
+      const duplicate=use.ok?nlItemConsumableApi.use(use.state,id,receipt+':open'):use;
+      return {buy,use,duplicate};
+    },
     sourceBundleProbe:sourceId=>{
       const row=NL_MOBILE_WIKI_GENERIC_FALLBACKS.find(x=>String(x.sourceId)===String(sourceId));
       if(!row||row.effectRule?.kind!=='OPEN_SOURCE_BUNDLE')return {ok:false,code:'SOURCE_BUNDLE_NOT_FOUND'};
