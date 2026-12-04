@@ -25,3 +25,19 @@ test('naval routes gated, native launch, first and repeat reward, once-only rece
  assert.equal(run('navalState().settledThrough'),2);
  c.battle=null;assert.equal(run("navalQuote('river').ready"),false);
 });
+
+test('legacy receipts compact without reopening old naval launches or rolled-back daily quota',()=>{
+ const c=fixture(),run=x=>vm.runInContext(x,c);
+ c.dayId=()=>10;
+ c.state().navalCombat={serial:120,day:11,attempts:2,cleared:{river:true},settled:Object.fromEntries(Array.from({length:120},(_,i)=>['naval-'+(i+1),true]))};
+ assert.equal(run('navalState().settledThrough'),120);
+ assert.equal(run('Object.keys(navalState().settled).length'),64);
+ assert.equal(run("navalQuote('river').ready"),false);
+ assert.equal(run('Object.keys(settleNaval({id:"naval-1",routeId:"river",reward:{silver:1200}})).length'),0);
+ c.dayId=()=>12;
+ assert.equal(run("startNaval('river')"),true);
+ assert.equal(run('battle.nlContentC.id'),'naval-121');
+ assert.equal(run('settleNaval(battle.nlContentC).silver'),540);
+ assert.equal(run('navalState().settledThrough'),121);
+ assert.equal(run('Object.keys(navalState().settled).length'),64);
+});
