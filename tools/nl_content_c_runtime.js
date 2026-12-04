@@ -1374,8 +1374,12 @@ function seasonSnapshot(g=game,day=dayId()){
  const raw=g?.nlContentC?.season;
  const z=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
  const number=nat(z.number),wins=number?nat(z.wins):0;
+ // Keep the latest observed local day; a backwards device clock must not reopen the daily budget.
+ // dayId uses a sortable YYYY-MM-DD key. Retain legacy/non-date test keys as before.
+ const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+ const budgetDay=validDay(z.day)&&validDay(day)&&z.day>day?z.day:day;
  return {number,wins,totalWins:Math.max(wins,nat(z.totalWins)),bestWins:Math.max(wins,nat(z.bestWins)),
-  serial:nat(z.serial),day,attempts:z.day===day?Math.min(SEASON_ATTEMPTS,nat(z.attempts)):0,
+  serial:nat(z.serial),day:budgetDay,attempts:z.day===budgetDay?Math.min(SEASON_ATTEMPTS,nat(z.attempts)):0,
   pending:typeof z.pending==='string'?z.pending:null,rivalWins:Object.fromEntries(SEASON_AI_PROFILES.map(p=>[p.id,Math.min(nat(z.rivalWins?.[p.id]),wins)]))};
 }
 function seasonHash(text){
@@ -1419,7 +1423,8 @@ function seasonApplyGear(unit,gear){
 }
 function seasonLeaderboard(z){
  if(!z.number)return [];
- const rows=SEASON_AI_PROFILES.map((_,i)=>{const p=seasonRivalProfile(z.number,z.wins+1,i);return {id:p.id,name:p.name,score:p.score,training:p.training,defeats:nat(z.rivalWins?.[p.id]),kind:'AI_OFFLINE'};});
+ const encounter=Math.min(Number.MAX_SAFE_INTEGER,z.wins+1);
+ const rows=SEASON_AI_PROFILES.map((_,i)=>{const p=seasonRivalProfile(z.number,encounter,i);return {id:p.id,name:p.name,score:p.score,training:p.training,defeats:nat(z.rivalWins?.[p.id]),kind:'AI_OFFLINE'};});
  rows.push({id:'player',name:'Người chơi',score:Math.min(3000,600+Math.min(60,Math.floor(z.wins/5))*40),kind:'PLAYER'});
  return rows.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id)).map((x,i)=>({...x,rank:i+1}));
 }
@@ -1448,7 +1453,7 @@ function seasonQuote(){
  const safe=!!plan&&['silver','grain'].every(k=>Number.isSafeInteger(game[k])&&game[k]>=0&&Number.isSafeInteger(game[k]+plan.reward[k]));
  const ready=complete&&safe&&!battle&&z.attempts<SEASON_ATTEMPTS&&z.serial<Number.MAX_SAFE_INTEGER&&z.totalWins<Number.MAX_SAFE_INTEGER&&
   nlAState().orders>=1&&game.slots.some(id=>id&&game.hero[id]?.troops>=30);
- return {complete,state:z,plan,ready,leaderboard:seasonLeaderboard(z),newReady:complete&&!battle&&z.number<Number.MAX_SAFE_INTEGER&&(!z.number||z.wins>=SEASON_CHAPTER_SIZE)};
+ return {complete,state:z,plan,ready,leaderboard:seasonLeaderboard(z),newReady:complete&&!battle&&z.number<Number.MAX_SAFE_INTEGER&&z.serial<Number.MAX_SAFE_INTEGER&&z.totalWins<Number.MAX_SAFE_INTEGER&&(!z.number||z.wins>=SEASON_CHAPTER_SIZE)};
 }
 function startSeason(){
  const q=seasonQuote(),z=q.state;if(!q.newReady)return false;
@@ -1468,7 +1473,7 @@ function startSeasonEncounter(id){
 function settleSeason(o){
  const z=seasonSnapshot(),p=seasonPlan(z.number,z.wins+1);
  if(!p||!mobileCampaignProgress(game).campaignComplete||o.id!==p.id||o.number!==z.number||o.encounter!==p.encounter||
-  !z.pending||o.attempt!==z.pending||z.totalWins>=Number.MAX_SAFE_INTEGER)return {};
+  !z.pending||o.attempt!==z.pending||z.pending!==p.id+':'+z.serial||z.totalWins>=Number.MAX_SAFE_INTEGER)return {};
  if(!['silver','grain'].every(k=>Number.isSafeInteger(game[k])&&game[k]>=0&&Number.isSafeInteger(game[k]+p.reward[k])))return {};
  const wins=z.wins+1;
  const rivalWins={...z.rivalWins};if(p.rivalProfile)rivalWins[p.rivalProfile.id]=nat(rivalWins[p.rivalProfile.id])+1;
