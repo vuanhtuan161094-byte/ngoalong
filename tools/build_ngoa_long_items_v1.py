@@ -419,6 +419,8 @@ def payload(private_wly2=None) -> str:
     e04_expected = {e["id"] for e in e04_registry["entries"]} | {"tavern", "art_bridge", "art_gate", "art_pavilion", "art_wall_corner", "art_wall_straight", "art_watchtower"}
     if len(e04_expected) != 45 or set(e04_city_pack["sprites"]) != e04_expected:
         raise ValueError("E04 city exact-ID coverage drift")
+    # Use the existing fully painted capital, not the empty modular construction ground.
+    e04_city_pack["background"] = city_url
     e04_city = (TOOLS / "nl_e04_city_modular.js").read_text(encoding="utf-8")
     if e04_city.count("__NL_E04_CITY_PACK__") != 1 or "</script" in e04_city.lower():
         raise ValueError("Invalid modular city runtime")

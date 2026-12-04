@@ -48,26 +48,14 @@ def main():
         capture(page, "00-diagnostic-overview")
         assert scene["modular"] and len(scene["modularSprites"]) == 45
         assert building_controls_do_not_overlap(scene), ("City hitbox overlap", list(zip(scene["buildings"],scene["buildingBoxes"])))
-        plots = page.locator(".city-visual [data-e04-plot]")
-        assert plots.count() == len(scene["buildings"]), "Every native building must have one plot"
-        assert page.locator(".e04-iso-ground [data-e04-cell]").count() == 196, "Continuous 14x14 ground grid"
-        geometry = page.evaluate("""()=>{
-          const board=document.querySelector('.e04-iso-ground'),r=board.getBoundingClientRect();
-          const sx=r.width/1280,sy=r.height/720;
-          return [...document.querySelectorAll('.city-visual [data-e04-plot]')].map(n=>{
-            const id=n.dataset.focusBuilding,foot=n.dataset.e04Footprint.split('x').map(Number);
-            const symbol=n.querySelector('.symbol').getBoundingClientRect(),box=n.getBoundingClientRect();
-            const expectedX=r.left+Number(n.dataset.e04FootX)*sx,expectedY=r.top+Number(n.dataset.e04FootY)*sy;
-            const hit=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
-            return {id,foot,owned:board.querySelectorAll('[data-e04-cell-owner="'+id+'"]').length,
-              anchorError:Math.max(Math.abs((symbol.left+symbol.right)/2-expectedX),Math.abs(symbol.bottom-expectedY)),
-              clickable:hit?.closest('[data-focus-building]')===n};
-          });
-        }""")
-        for item in geometry:
-            assert item["owned"] == item["foot"][0]*item["foot"][1], item
-            assert item["anchorError"] <= 3, item
-            assert item["clickable"], item
+        assert scene["ready"] and (scene["width"],scene["height"]) == (1400,788)
+        hotspots=page.locator(".city-visual [data-e04-hotspot]")
+        assert hotspots.count() == len(scene["buildings"]), "Every native building retains its own hotspot"
+        assert page.evaluate("""()=>[...document.querySelectorAll('.city-visual [data-e04-hotspot]')].every(n=>{
+          const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+          return hit?.closest('[data-focus-building]')===n && getComputedStyle(n.querySelector('.symbol')).display==='none';
+        })"""), "All native hotspots individually clickable; no overlaid building sprites"
+        assert not page.locator(".e04-iso-ground").count(), "No procedural terrain overlay"
         page.locator(".city-visual").scroll_into_view_if_needed()
         frames = [capture(page, "01-overview")]
         game = page.evaluate("window.__P2_QA__.getGame()")
