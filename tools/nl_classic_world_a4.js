@@ -167,9 +167,14 @@ window.__NL_WORLD_PRESENTATION_BRIDGE__=Object.freeze({
   section='plots';render();
   const root=document.querySelector('[data-nla4-panel]'),button=[...(root?.querySelectorAll('[data-nla4-action]')||[])].find(node=>node.dataset.nla4Action===action&&node.dataset.nla4Id==='silver');
   if(!button||button.disabled)return {ok:false,code:'LEASE_ACTION_UNAVAILABLE'};
-  const before=state(),oldPlot=before.plots.silver,oldSilver=game.silver,oldReceipts=before.receipts.length;
+  const before=state(),oldPlot=before.plots.silver,oldSilver=game.silver,oldOrders=nlAState().orders,oldReceipt=before.receipts.at(-1);
   button.click();
-  const after=state(),changed=after.receipts.length>oldReceipts&&(action==='lease'?Boolean(after.plots.silver):!after.plots.silver&&Number(game.silver)>oldSilver);
+  // Receipt history is capped at 160. A legal action at the cap replaces
+  // the oldest receipt, so length alone cannot establish settlement.
+  const after=state(),receipt=after.receipts.at(-1);
+  const changed=!!receipt&&receipt!==oldReceipt&&receipt.id===action+':silver'&&
+   (action==='lease'?!oldPlot&&Boolean(after.plots.silver)&&nlAState().orders===oldOrders-1&&receipt.delta?.orders===-1:
+    !!oldPlot&&!after.plots.silver&&game.silver-oldSilver===oldPlot.amount&&receipt.delta?.silver===oldPlot.amount);
   const mine=document.querySelector('.city-visual .building[data-focus-building="mine"]');if(mine)mine.click();
   return {ok:changed,code:changed?'OK':'ACTION_NOT_SETTLED',action,hadPlot:Boolean(oldPlot)};
  }
