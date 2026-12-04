@@ -25,12 +25,12 @@ test('Save v5 receipt retirement migrates 10000 historical transactions and prot
  const gift=JSON.stringify(['GIFT_BEAUTY','mobile-vng-item-fam_9',['beauty-a',2,100]]);
  const elite=JSON.stringify(['CONSUME_SOURCE_MATERIALS','mobile-elite:unlock:8:1',[{id:'mobile-vng-item-mat_63',quantity:3}]]);
  m.actionNonce=9996;
- for(let i=1;i<=9996;i++)m.receipts['nli:ui:'+i]=JSON.stringify(['BUY_EQUIPMENT','b_sword']);
- m.receipts['nli:ui:1']=gift;m.receipts['nli:ui:2']=elite;
  m.receipts['nli:stage:1']='legacy-stage';
  m.receipts['nli:mobile-drop:legacy:items']='legacy-drop';
  m.receipts['nli:mobile-drop:pending:items']='pending-receipt';
  m.receipts['nl-training:2026-12-01:0']='daily-receipt';
+ for(let i=1;i<=9996;i++)m.receipts['nli:ui:'+i]=JSON.stringify(['BUY_EQUIPMENT','b_sword']);
+ m.receipts['nli:ui:1']=gift;m.receipts['nli:ui:2']=elite;
  m.pendingAwards={'mobile:pending':{receipt:'nli:mobile-drop:pending'}};
  f.nlContentC.mobileEliteUnlocked={'8':true};f.nlContentC.mobileEliteLevels={'8':1};f.nlContentC.mobileEliteSkills={'8':[1,0,0]};
  const beforeRefund=consumables.quoteEliteReset(f,'8');
