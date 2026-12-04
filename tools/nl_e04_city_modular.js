@@ -20,6 +20,8 @@ css.textContent=`
 #app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot]::before,
 #app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot]::after{content:none!important;display:none!important}
 #app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot] b{display:none!important}
+#app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot]:is(:hover,:focus,:focus-visible,.selected,.chosen){outline:0!important;border:0!important;box-shadow:none!important;filter:none!important;background:transparent!important}
+#app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot]:focus-visible .e04-glow{opacity:1!important}
 #app #view .city-visual .building[data-e04-hotspot] .e04-glow{
  position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .18s;filter:drop-shadow(0 0 4px #ffdc79) drop-shadow(0 0 9px #ffac35);
 }
@@ -82,6 +84,13 @@ function apply(){
  queued=false;if(typeof game==='undefined'||!game)return;
  observeState();
  const scene=app.querySelector('#view .city-visual'),desktop=window.matchMedia('(min-width:900px)').matches;
+ // The map remains locked; use only the selected native building's exact existing asset in management.
+ const legacyDetail=app.querySelector('#view #detail-building');
+ if(legacyDetail){
+  const id=selectedSpot||selected,art=pack.sprites[alias(id)]||pack.sprites[id];
+  if(art&&id){attr(legacyDetail,'data-e04-legacy-art',id);prop(legacyDetail,'--e04-legacy-sprite',artUrl(art));}
+  else{attr(legacyDetail,'data-e04-legacy-art',null);legacyDetail.style.removeProperty('--e04-legacy-sprite');}
+ }
  if(scene&&desktop){
   attr(scene,'data-e04-modular-city','1');
   prop(scene,'background-image',artUrl(pack.background),'important');prop(scene,'background-size','contain','important');

@@ -61,6 +61,15 @@ jobs:
             qa/e-ui-runtime/manifest.json
           if-no-files-found: error
           retention-days: 30
+      - name: Upload eleven four-frame runtime acceptance sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-e04-fourup-${{ github.sha }}
+          path: |
+            qa/e-ui-runtime/fourup/
+            qa/e-ui-runtime/manifest.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Upload canonical single-file offline game
         uses: actions/upload-artifact@v4
         with:

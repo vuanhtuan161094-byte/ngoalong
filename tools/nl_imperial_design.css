@@ -927,3 +927,34 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-detail
 #app[data-e04-ui="royal-crimson"] #view .rc-audio-preview{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:174px;min-height:42px;padding:8px 14px;border:1px solid #f1d58b!important;border-radius:3px!important;color:#21131f!important;background:linear-gradient(180deg,#f2d898,#c99646)!important;box-shadow:inset 0 1px #fff8,0 3px 10px #10081288!important;font:700 12px "Be Vietnam Pro",sans-serif!important;white-space:nowrap}
 #app[data-e04-ui="royal-crimson"] #view .rc-audio-preview svg{width:17px;height:17px;fill:currentColor}
 #app[data-e04-ui="royal-crimson"] #view .rc-audio-preview:hover{filter:brightness(1.1)}
+
+/* E04 final presentation pass: keep native controls, pagination, assets and battle unchanged. */
+@media(min-width:1000px){
+ #app[data-e04-ui="royal-crimson"] #view :is(.nlcity-panel,.nlcity-detail,.nlcity-tile){
+  background:linear-gradient(145deg,#46263d,#21131f)!important;color:#f7e5df!important;border-color:#d9aa9e88!important;
+ }
+ #app[data-e04-ui="royal-crimson"] #view .nlcity-detail h3{font-family:"Playfair Display",Georgia,serif;color:#f7e5df!important}
+ #app[data-e04-ui="royal-crimson"] #view .nlcity-detail[data-e04-detail-art]::before{height:clamp(88px,14vh,108px)!important}
+ #app[data-e04-ui="royal-crimson"] #view .nlcity-tile[data-e04-city-art]{grid-template-columns:48px minmax(0,1fr)!important;column-gap:7px!important}
+ #app[data-e04-ui="royal-crimson"] #view .nlcity-tile[data-e04-city-art]::before{width:48px!important;height:48px!important}
+ #app[data-e04-ui="royal-crimson"] #view .nlcity-detail :is(button,select):not(:disabled){border-color:#d9aa9e!important}
+ #app[data-e04-ui="royal-crimson"] #view .nlcity-detail :is(p,small){color:#e9cfc3}
+ #app[data-e04-ui="royal-crimson"] #view #detail-building[data-e04-legacy-art]{
+  background-image:linear-gradient(90deg,#21131f46,#21131fc9),var(--e04-legacy-sprite),var(--rc-scene-city)!important;
+  background-size:cover,34% auto,cover!important;background-position:center,10% 24%,center!important;background-repeat:no-repeat!important;
+ }
+ #app[data-e04-ui="royal-crimson"] #view #detail-building>.panel.mini-box{padding:22px!important;gap:12px!important;min-height:min(390px,94%)!important;max-height:96%!important}
+ #app[data-e04-ui="royal-crimson"] #view #detail-building>.panel.mini-box>.line{flex-wrap:wrap!important;gap:8px!important}
+ #app[data-nl-art-direction="royal-crimson"] #view .rc-tech-map{background:linear-gradient(90deg,#21131f70,#46263ded 54%),var(--rc-scene-city) center/cover,#21131f!important}
+ #app[data-nl-art-direction="royal-crimson"] #view .rc-tech-advisor{inset:16% 54% 8% 0!important;opacity:.48!important}
+ #app[data-nl-art-direction="royal-crimson"] #view .rc-tech-map-note{background:#21131fdd;padding:6px 8px;box-sizing:border-box;border-left:1px solid #d9aa9e77}
+ #app[data-nl-art-direction="royal-crimson"] #view .rc-tech-node{background:linear-gradient(145deg,#46263df2,#21131ff5)!important;border-color:#d9aa9e88!important}
+ #app[data-nl-art-direction="royal-crimson"] #view .rc-tech-node[aria-pressed="true"]{border-color:#e7c77e!important;box-shadow:inset 0 0 0 1px #e7c77e55!important}
+ #app[data-nl-art-direction="royal-crimson"] #view .nli-panel .nl-imperial-gear-right .nli-gear{font-size:11px!important;line-height:1.25!important;padding:6px!important}
+ #app[data-nl-art-direction="royal-crimson"] #view .nli-panel .nl-imperial-gear-right .nli-gear button{font-size:10px!important;min-height:25px!important}
+ #app[data-e04-ui="royal-crimson"] #view .e04-loadout-panel .nl-imperial-gear-left .nli-total{font-size:10px!important}
+ #app[data-nl-art-direction="royal-crimson"] #view .nl-imperial-gear-hero{object-fit:contain!important;object-position:center 20%!important}
+ #app[data-e04-ui="royal-crimson"] #view :is(.nli-panel,.nli-items-panel,.nlcity-detail) :is(input,select){min-width:0;max-width:100%;color:#f7e5df;border-color:#d9aa9e88;accent-color:#d9aa9e}
+ #app[data-e04-ui="royal-crimson"] #view :is(.nli-panel,.nli-items-panel,.nlcity-detail) :is(button,input,select):focus-visible{outline:2px solid #e7c77e!important;outline-offset:1px}
+ #app[data-e04-ui="royal-crimson"] #view :is(.nli-panel,.nli-items-panel,.nlcity-detail) button:disabled{opacity:.75}
+}

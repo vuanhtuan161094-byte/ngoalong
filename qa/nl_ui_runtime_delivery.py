@@ -11,7 +11,7 @@ import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
 
@@ -594,6 +594,31 @@ def main() -> int:
                 "pngSha256": sha256(source),
             })
     manifest["e04Screens"] = create_e04_comparisons(Path(__file__).resolve().parents[1], args.out, jpg)
+    # Fresh capture is technical evidence, never inherited manual approval.
+    for row in manifest["e04Screens"]:
+        row["status"] = "NOT VISUALLY VERIFIED"
+        row["reviewNote"] = "Exact-commit runtime capture; manual approval pending."
+    fourup = args.out / "fourup"
+    fourup.mkdir(exist_ok=True)
+    ids = list(E04_SOURCE_BY_ID)
+    manifest["fourUp"] = []
+    for start in range(0, len(ids), 4):
+        group = ids[start:start+4]
+        # Fourth cell in last batch deliberately repeats A01 as locked city context.
+        display = group + (["A01"] if len(group) == 3 else [])
+        sheet = Image.new("RGB", (2560, 1504), "#21131f")
+        draw = ImageDraw.Draw(sheet)
+        font = ImageFont.truetype("DejaVuSans.ttf", 19)
+        for i, sid in enumerate(display):
+            x, y = (i % 2) * 1280, (i // 2) * 752
+            title = sid + (" (repeated context)" if i >= len(group) else "") + " | " + results["sourceCommit"][:12]
+            draw.text((x + 12, y + 4), title, font=font, fill="#f7e5df")
+            with Image.open(jpg / f"{sid}-runtime.jpg") as im:
+                sheet.paste(im.convert("RGB"), (x, y + 32))
+        dest = fourup / f"E04-{start//4+1:02d}-{group[0]}-{group[-1]}.jpg"
+        sheet.save(dest, "JPEG", quality=92, subsampling=0)
+        manifest["fourUp"].append({"file": str(dest.relative_to(args.out)), "ids": group, "displayIds": display, "sha256": sha256(dest)})
+    assert len(manifest["fourUp"]) == 11 and sum(len(row["ids"]) for row in manifest["fourUp"]) == 43
     results["e04Screens"] = manifest["e04Screens"]
     (args.out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     results_path.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
