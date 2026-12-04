@@ -420,7 +420,10 @@ def payload(private_wly2=None) -> str:
     if len(e04_expected) != 45 or set(e04_city_pack["sprites"]) != e04_expected:
         raise ValueError("E04 city exact-ID coverage drift")
     # Use the existing fully painted capital, not the empty modular construction ground.
-    e04_city_pack["background"] = city_url
+    approved_city = (ROOT / "assets/ngoalong/original/capital_complete_approved.webp").read_bytes()
+    if approved_city[:4] != b"RIFF" or approved_city[8:12] != b"WEBP":
+        raise ValueError("Approved E04 city WebP invalid")
+    e04_city_pack["background"] = "data:image/webp;base64," + b64encode(approved_city).decode("ascii")
     e04_city = (TOOLS / "nl_e04_city_modular.js").read_text(encoding="utf-8")
     if e04_city.count("__NL_E04_CITY_PACK__") != 1 or "</script" in e04_city.lower():
         raise ValueError("Invalid modular city runtime")

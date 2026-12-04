@@ -10,7 +10,7 @@ from nl_city_art_browser import open_city_page, errors, read_scene, building_con
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "qa" / "e04-city-final"
-TARGET = "nl_city_ironworks"
+TARGET = "nl_city_hall"
 
 def visible(page, selector):
     el = page.locator(selector).first
@@ -48,12 +48,12 @@ def main():
         capture(page, "00-diagnostic-overview")
         assert scene["modular"] and len(scene["modularSprites"]) == 45
         assert building_controls_do_not_overlap(scene), ("City hitbox overlap", list(zip(scene["buildings"],scene["buildingBoxes"])))
-        assert scene["ready"] and (scene["width"],scene["height"]) == (1400,788)
+        assert scene["ready"] and (scene["width"],scene["height"]) == (1672,941)
         hotspots=page.locator(".city-visual [data-e04-hotspot]")
-        assert hotspots.count() == len(scene["buildings"]), "Every native building retains its own hotspot"
+        assert hotspots.count() == len(scene["buildings"]) == 11, "Eleven painted building zones"
         assert page.evaluate("""()=>[...document.querySelectorAll('.city-visual [data-e04-hotspot]')].every(n=>{
           const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-          return hit?.closest('[data-focus-building]')===n && getComputedStyle(n.querySelector('.symbol')).display==='none';
+          return hit?.closest('[data-focus-building]')===n && (!n.querySelector('.symbol')||getComputedStyle(n.querySelector('.symbol')).display==='none') && !!n.querySelector('.e04-glow i');
         })"""), "All native hotspots individually clickable; no overlaid building sprites"
         assert not page.locator(".e04-iso-ground").count(), "No procedural terrain overlay"
         page.locator(".city-visual").scroll_into_view_if_needed()
@@ -63,9 +63,12 @@ def main():
         page.evaluate("g=>window.__P2_QA__.setGame(g)", game)
         page.locator('.nav[data-tab="city"]').click()
         tile = '[data-nl-city-kind="select"][data-nl-city-id="' + TARGET + '"]'
+        page.locator('[data-focus-building="palace"]').click()
+        page.wait_for_function("window.__NL_E04_CITY_QA__.state('palace')==='selected'")
+        page.wait_for_function("()=>{const n=document.querySelector('[data-focus-building=palace] .e04-glow');return n && Number(getComputedStyle(n).opacity)>.9}")
+        frames.append(capture(page,"02-selected"))
         visible(page, tile).click()
         state(page,"selected")
-        frames.append(capture(page,"02-selected"))
         button = visible(page, '[data-nl-city-kind="build"][data-nl-city-id="' + TARGET + '"]')
         assert button.is_enabled()
         button.click()
@@ -73,7 +76,10 @@ def main():
         job = page.evaluate("window.__P2_QA__.getGame().nlCity.construction")
         assert job and job["id"] == TARGET
         frames.append(capture(page,"03-construction"))
-        state(page,"complete")
+        visible(page, ".city-visual [data-focus-building=palace]")
+        page.wait_for_function("()=>document.querySelector('[data-focus-building=palace][data-e04-city-state=building] .e04-glow')",timeout=15000)
+        capture(page,"03b-map-construction")
+        page.wait_for_function("()=>window.__NL_E04_CITY_QA__.state('palace')==='complete' && !!document.querySelector('[data-focus-building=palace][data-e04-city-state=complete] .e04-glow')",timeout=90000)
         frames.append(capture(page,"04-completion"))
         after = page.evaluate("window.__P2_QA__.getGame()")
         assert after["version"] == 5 and after["nlCity"]["levels"][TARGET] == job["targetLevel"]

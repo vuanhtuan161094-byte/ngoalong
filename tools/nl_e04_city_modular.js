@@ -7,7 +7,8 @@ if(!app||!pack||pack.schema!==1)return;
 const alias=id=>({palace:'nl_city_hall',wall:'walls',warehouse:'nl_city_warehouse'}[id]||id);
 // Fixed navigation zones on the original capital courtyard painting.
 // Farm/mine and similar functions are labeled district shortcuts, not new painted structures.
-const spots={palace:[26,23],academy:[63,28],barracks:[11,18],tavern:[72,38],market:[89,29],farm:[37,67],mine:[86,58],lumberyard:[13,53],warehouse:[66,69],wall:[48,25],walls:[48,36]};
+const spots={"palace":[31,0,38,31,"10% 28%, 24% 15%, 35% 3%, 76% 2%, 91% 19%, 87% 38%, 98% 55%, 94% 82%, 81% 98%, 19% 98%, 0% 76%, 4% 52%"],"academy":[4,10,26,19,"0% 44%, 15% 30%, 32% 1%, 62% 0%, 79% 26%, 96% 43%, 100% 76%, 78% 98%, 29% 100%, 0% 82%"],"barracks":[70,10,29,21,"0% 40%, 16% 15%, 37% 28%, 50% 0%, 73% 18%, 94% 36%, 100% 78%, 86% 98%, 8% 100%"],"tavern":[3,29,25,20,"0% 30%, 23% 0%, 46% 10%, 58% 20%, 78% 14%, 97% 36%, 91% 86%, 70% 100%, 13% 93%, 0% 73%"],"market":[30,32,30,17,"0% 45%, 15% 13%, 35% 25%, 49% 0%, 65% 18%, 86% 8%, 100% 47%, 95% 86%, 77% 100%, 17% 93%"],"warehouse":[66,32,32,17,"0% 39%, 15% 24%, 37% 1%, 58% 12%, 72% 26%, 82% 15%, 99% 30%, 100% 80%, 79% 99%, 15% 93%"],"farm":[1,49,28,18,"0% 22%, 16% 4%, 45% 9%, 66% 0%, 89% 11%, 100% 53%, 94% 91%, 56% 100%, 12% 87%"],"mine":[30,49,21,15,"0% 50%, 21% 1%, 42% 0%, 57% 35%, 72% 10%, 90% 23%, 100% 82%, 79% 100%, 20% 92%"],"lumberyard":[59,49,30,15,"0% 35%, 20% 4%, 47% 0%, 64% 22%, 83% 12%, 100% 53%, 94% 91%, 70% 100%, 10% 86%"],"wall":[40,65,24,31,"0% 14%, 18% 0%, 73% 0%, 100% 16%, 98% 42%, 84% 49%, 86% 91%, 64% 100%, 14% 95%, 5% 56%"],"walls":[66,65,33,22,"0% 22%, 30% 17%, 49% 8%, 77% 3%, 90% 0%, 100% 17%, 99% 56%, 75% 65%, 49% 80%, 24% 89%, 0% 100%"]};
+const names={"palace":"Thành Chính","academy":"Học Viện","barracks":"Doanh Trại","tavern":"Tửu Quán","market":"Chợ","warehouse":"Kho","farm":"Nông Trại","mine":"Mỏ","lumberyard":"Xưởng Gỗ","wall":"Cổng Thành","walls":"Tường Thành"};
 const css=document.createElement('style');css.dataset.e04CityVfx='1';
 css.textContent=`
 @media(min-width:900px){
@@ -18,18 +19,21 @@ css.textContent=`
 #app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot] small{display:none!important}
 #app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot]::before,
 #app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot]::after{content:none!important;display:none!important}
-#app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot] b{
- display:block!important;pointer-events:none!important;white-space:nowrap!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;
- font:600 12px/1.2 "Be Vietnam Pro",sans-serif!important;color:#fff0cc!important;
- text-shadow:0 1px 3px #1b130f!important;background:#2b211ed9!important;
- border:1px solid #d2b67f99!important;border-radius:3px!important;padding:3px 6px!important;
+#app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot] b{display:none!important}
+#app #view .city-visual .building[data-e04-hotspot] .e04-glow{
+ position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .18s;filter:drop-shadow(0 0 4px #ffdc79) drop-shadow(0 0 9px #ffac35);
 }
-#app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot]:is(:hover,:focus-visible,[data-e04-city-state="selected"]) b{
- color:#fff9e8!important;border-color:#ffe4a1!important;box-shadow:0 0 10px #ffda7baa!important;
+#app #view .city-visual .building[data-e04-hotspot] .e04-glow i{
+ position:absolute;inset:0;display:block!important;background-repeat:no-repeat;clip-path:var(--e04-mask);filter:brightness(1.32) saturate(1.15);
 }
-#app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot][data-e04-city-state="building"] b{animation:e04CityBuild 1.7s ease-in-out infinite}
-#app #view .city-visual[data-e04-modular-city="1"] .building[data-e04-hotspot][data-e04-city-state="complete"] b{animation:e04CityFinish 3.2s ease-out}
+#app #view .city-visual .building[data-e04-hotspot]:is(:hover,:focus-visible) .e04-glow{opacity:.65}
+#app #view .city-visual .building[data-e04-hotspot][data-e04-city-state="selected"] .e04-glow{opacity:1}
+#app #view .city-visual .building[data-e04-hotspot][data-e04-city-state="building"] .e04-glow{opacity:1;animation:e04MaskBuild 1.6s ease-in-out infinite}
+#app #view .city-visual .building[data-e04-hotspot][data-e04-city-state="complete"] .e04-glow{opacity:1;animation:e04MaskFinish 3.2s ease-out}
+@keyframes e04MaskBuild{0%,100%{opacity:.45}50%{opacity:1;filter:drop-shadow(0 0 5px #ffe7a0) drop-shadow(0 0 15px #ffad30)}}
+@keyframes e04MaskFinish{0%{opacity:.6}25%{opacity:1;filter:drop-shadow(0 0 8px #fff5cf) drop-shadow(0 0 20px #ffe0a0)}100%{opacity:.35}}
 }
+@media(prefers-reduced-motion:reduce){.e04-glow{animation:none!important;transition:none!important}}
 #app #view .nlcity-tile[data-e04-city-art]{display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;column-gap:5px!important;align-content:center}
 #app #view .nlcity-tile[data-e04-city-art]::before{content:"";grid-row:1/4;width:42px;height:42px;align-self:center;background:var(--e04-sprite) center/contain no-repeat;pointer-events:none}
 #app #view .nlcity-tile[data-e04-city-art]>*{grid-column:2}
@@ -51,7 +55,7 @@ function smoke(tile,id){
 const artUrl=s=>'url("'+s+'")';
 const attr=(el,k,v)=>{if(v==null){if(el.hasAttribute(k))el.removeAttribute(k);}else if(el.getAttribute(k)!==String(v))el.setAttribute(k,String(v));};
 const prop=(el,k,v,priority='')=>{if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!==priority)el.style.setProperty(k,v,priority);};
-let selected='', owner=null, previous=null, activeJob='', finished=new Map(), queued=false, finishTimer=0;
+let selected='', selectedSpot='', owner=null, previous=null, activeJob='', finished=new Map(), queued=false, finishTimer=0;
 function snapshot(){ 
  const g=game, levels={...(g.buildings||{}),...(g.nlCity?.levels||{})};
  if(levels.palace!==undefined)levels.nl_city_hall=Math.max(Number(levels.nl_city_hall)||0,Number(levels.palace)||0);
@@ -60,7 +64,7 @@ function snapshot(){
 }
 function observeState(){
  const s=snapshot(), now=Date.now();
- if(owner!==s.g||!previous){owner=s.g;previous=s;selected='';finished.clear();clearTimeout(finishTimer);finishTimer=0;activeJob=s.job;return;}
+ if(owner!==s.g||!previous){owner=s.g;previous=s;selected='';selectedSpot='';finished.clear();clearTimeout(finishTimer);finishTimer=0;activeJob=s.job;return;}
  for(const [id,lv] of Object.entries(s.levels)){
   if(id==='palace'&&s.levels.nl_city_hall!==undefined)continue;
   if(Number.isFinite(lv)&&Number.isFinite(previous.levels[id])&&lv>previous.levels[id])finished.set(alias(id),now+3200);
@@ -81,17 +85,30 @@ function apply(){
  if(scene&&desktop){
   attr(scene,'data-e04-modular-city','1');
   prop(scene,'background-image',artUrl(pack.background),'important');prop(scene,'background-size','contain','important');
-  const aspect=1400/788;
+  const aspect=1672/941;
   const dim=(p,hor)=>'min('+p+(hor?'cqw':'cqh')+', '+p*(hor?aspect:1/aspect)+(hor?'cqh':'cqw')+')';
   const axis=(p,hor)=>'calc(50% '+(p<50?'-':'+')+' '+dim(Math.abs(p-50),hor)+')';
+  for(const id of Object.keys(spots)){
+   if(scene.querySelector('.building[data-focus-building="'+id+'"]'))continue;
+   const n=document.createElement('button');n.type='button';n.className='building';n.dataset.focusBuilding=id;n.dataset.e04Proxy='1';scene.appendChild(n);
+  }
   for(const node of scene.querySelectorAll('.building[data-focus-building]')){
    const id=node.dataset.focusBuilding,spot=spots[id];if(!spot)continue;
-   attr(node,'data-e04-hotspot','1');attr(node,'data-e04-city-state',state(id));
-   for(const [k,v] of [['left',axis(spot[0],true)],['top',axis(spot[1],false)],['right','auto'],['bottom','auto'],['transform','translate(-50%, -50%)'],['width',dim(12,true)],['height',dim(8,false)],['min-width','0'],['min-height','0'],['max-width','none'],['max-height','none'],['margin','0'],['padding','0'],['box-sizing','border-box'],['border','0'],['background','transparent'],['background-image','none'],['box-shadow','none'],['backdrop-filter','none'],['filter','none'],['z-index','10']])prop(node,k,v,'important');
+   const [x,y,w,h,mask]=spot,phase=state(id);
+   attr(node,'data-e04-hotspot','1');attr(node,'aria-label',names[id]);attr(node,'title',names[id]);
+   attr(node,'data-e04-city-state',phase==='selected'&&selectedSpot&&selectedSpot!==id?null:phase);
+   for(const [k,v] of [['position','absolute'],['left',axis(x+w/2,true)],['top',axis(y+h/2,false)],['right','auto'],['bottom','auto'],['transform','translate(-50%, -50%)'],['width',dim(w,true)],['height',dim(h,false)],['min-width','0'],['min-height','0'],['max-width','none'],['max-height','none'],['margin','0'],['padding','0'],['box-sizing','border-box'],['border','0'],['background','transparent'],['background-image','none'],['box-shadow','none'],['backdrop-filter','none'],['filter','none'],['z-index','10']])prop(node,k,v,'important');
    const symbol=node.querySelector('.symbol');if(symbol)prop(symbol,'display','none','important');
+   let glow=node.querySelector('.e04-glow');
+   if(!glow){glow=document.createElement('span');glow.className='e04-glow';glow.setAttribute('aria-hidden','true');glow.appendChild(document.createElement('i'));node.appendChild(glow);}
+   const image=glow.firstElementChild;
+   prop(image,'--e04-mask','polygon('+mask+')');prop(image,'background-image',artUrl(pack.background));
+   prop(image,'background-size',(10000/w)+'% '+(10000/h)+'%');prop(image,'background-position',(100*x/(100-w))+'% '+(100*y/(100-h))+'%');
   }
  }else if(scene){
   if(scene.hasAttribute('data-e04-modular-city')){
+   for(const n of scene.querySelectorAll('[data-e04-proxy]'))n.remove();
+   for(const n of scene.querySelectorAll('.e04-glow'))n.remove();
    scene.removeAttribute('data-e04-modular-city');scene.style.removeProperty('background-image');scene.style.removeProperty('background-size');
    for(const node of scene.querySelectorAll('[data-e04-hotspot]')){
     node.removeAttribute('data-e04-hotspot');for(const k of ['left','top','right','bottom','transform','width','height','min-width','min-height','max-width','max-height','margin','padding','box-sizing','border','background','background-image','box-shadow','backdrop-filter','filter','z-index'])node.style.removeProperty(k);
@@ -128,12 +145,29 @@ function apply(){
 function schedule(){if(!queued){queued=true;queueMicrotask(apply);}}
 document.addEventListener('click',ev=>{
  const node=ev.target.closest?.('#app #view .city-visual [data-focus-building],#app #view .nlcity-tile[data-nl-city-kind="select"]');
- if(!node||node.disabled)return;selected=alias(node.dataset.focusBuilding||node.dataset.nlCityId);schedule();
+ if(!node||node.disabled)return;
+ const id=node.dataset.focusBuilding||node.dataset.nlCityId;
+ selected=alias(id);selectedSpot=node.dataset.focusBuilding||Object.keys(spots).find(k=>alias(k)===selected)||'';
+ if(node.dataset.e04Proxy){
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const map=node.closest('.city-visual');
+  const native=(id==='wall'||id==='walls')&&map?.querySelector('[data-focus-building="'+(id==='wall'?'walls':'wall')+'"]:not([data-e04-proxy])');
+  if(native){native.click();selected=alias(id);selectedSpot=id;}
+  else{
+   const chooser=document.querySelector('#nl-screen-select');
+   const option=chooser&&Array.from(chooser.options).find(o=>o.textContent.includes('Quản lý thành trì'));
+   if(option){chooser.value=option.value;chooser.dispatchEvent(new Event('change',{bubbles:true}));}
+   const tile=Array.from(app.querySelectorAll('[data-nl-city-kind="select"]')).find(n=>n.dataset.nlCityId===alias(id));
+   if(tile)tile.click();
+   selected=alias(id);selectedSpot=id;
+  }
+ }
+ schedule();
 },true);
 new MutationObserver(schedule).observe(app,{childList:true,subtree:true});
 window.addEventListener('resize',schedule,{passive:true});
 const priorRender=render;render=function(){const result=priorRender.apply(this,arguments);schedule();return result;};
 const priorTick=tick;tick=function(){const result=priorTick.apply(this,arguments);schedule();return result;};
-if(window.__P2_ENABLE_QA__)window.__NL_E04_CITY_QA__=Object.freeze({source:'E04-PAINTED-HOTSPOTS',spriteIds:()=>Object.keys(pack.sprites),isActive:()=>!!app.querySelector('.city-visual[data-e04-modular-city="1"]'),state:id=>state(id),ambient:()=>[...app.querySelectorAll('.e04-city-ambient>i')].map(x=>x.className),sync:apply});
+if(window.__P2_ENABLE_QA__)window.__NL_E04_CITY_QA__=Object.freeze({source:'E04-APPROVED-BUILDING-MASKS',spriteIds:()=>Object.keys(pack.sprites),isActive:()=>!!app.querySelector('.city-visual[data-e04-modular-city="1"]'),state:id=>state(id),ambient:()=>[...app.querySelectorAll('.e04-city-ambient>i')].map(x=>x.className),sync:apply});
 schedule();
 })();
