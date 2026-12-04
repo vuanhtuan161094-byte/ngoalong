@@ -1,0 +1,449 @@
+{
+  "schema": 1,
+  "auditSource": "b1be559f8b7329182b1eab47ab5f6699afdcc8d5",
+  "scope": "E04 art only; 38 catalogue IDs; not runtime acceptance",
+  "sourceMapping": "tools/acquire_wly2_environment.py:74-82; tools/nl_city_art_v1.js; city_panel_v1.js",
+  "status": "AUDIT_PARTIAL",
+  "entries": [
+    {
+      "id": "market",
+      "name": "Chợ",
+      "status": "EXISTING_SOURCE_REVIEW_REQUIRED",
+      "sourceFile": "mj3.png",
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "farm",
+      "name": "Nông Trại",
+      "status": "EXISTING_SOURCE_REVIEW_REQUIRED",
+      "sourceFile": "nt1.png",
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "mine",
+      "name": "Mỏ",
+      "status": "EXISTING_SOURCE_REVIEW_REQUIRED",
+      "sourceFile": "dzs.png",
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "academy",
+      "name": "Quân Sư Phủ",
+      "status": "EXISTING_SOURCE_REVIEW_REQUIRED",
+      "sourceFile": "jg.png",
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "barracks",
+      "name": "Doanh Trại",
+      "status": "EXISTING_SOURCE_REVIEW_REQUIRED",
+      "sourceFile": "xby.png",
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "walls",
+      "name": "Tường Thành",
+      "status": "RENDER_CANDIDATE_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": 1,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "lumberyard",
+      "name": "Lâm Trại",
+      "status": "RENDER_CANDIDATE_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": 2,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_ironworks",
+      "name": "Lò Luyện Thiết",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_mill",
+      "name": "Cối Xay Lương",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_depot",
+      "name": "Quân Nhu Doanh",
+      "status": "RENDER_CANDIDATE_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": 4,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_workshop",
+      "name": "Xưởng — Công Tượng Phường",
+      "status": "RENDER_CANDIDATE_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": 3,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_hall",
+      "name": "Thành Chính",
+      "status": "ALIAS_CANDIDATE",
+      "sourceFile": "zd.png",
+      "runtimeAlias": "palace",
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_residence",
+      "name": "Dân Cư",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_treasury",
+      "name": "Ngân Khố",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_tax_office",
+      "name": "Tài Vụ",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_granary",
+      "name": "Kho Lương",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_shop",
+      "name": "Cửa Hiệu",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_drillground",
+      "name": "Thao Trường",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_bank",
+      "name": "Tiền Trang",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_trade_society",
+      "name": "Thương Xã",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_hunting",
+      "name": "Rừng Săn Bắn",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_mint",
+      "name": "Xưởng Đúc Tiền",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_military_office",
+      "name": "Quân Sự Phủ",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_general_altar",
+      "name": "Tướng Đài",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_state_office",
+      "name": "Quốc Chính",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_manor",
+      "name": "Dinh Phủ",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_trial_tower",
+      "name": "Tháp Thí Luyện",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_engraving",
+      "name": "Khắc Văn",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_stable",
+      "name": "Mã Trường",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_soul_hall",
+      "name": "Võ Hồn",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_warehouse",
+      "name": "Kho",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_naval_port",
+      "name": "Hải Cảng",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_naval_drill",
+      "name": "Thao Trường Thủy Quân",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_cargo_port",
+      "name": "Cảng Hàng Hóa",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_dock",
+      "name": "Bến Thuyền",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_navy_hall",
+      "name": "Thủy Sư Đường",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_navy_warehouse",
+      "name": "Kho Hải Quân",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_lighthouse",
+      "name": "Hải Đăng",
+      "status": "CHECK_EXISTING_NO_EXACT_MAPPING_FOUND",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": null,
+      "visualAcceptance": false
+    }
+  ],
+  "otherMapKeys": [
+    {
+      "id": "palace",
+      "source": "zd.png"
+    },
+    {
+      "id": "tavern",
+      "source": "clf.png"
+    }
+  ],
+  "batch": {
+    "id": "B01-A01",
+    "cells": [
+      "walls",
+      "lumberyard",
+      "nl_city_workshop",
+      "nl_city_depot"
+    ],
+    "prompt": "Original premium Royal Crimson hand-painted Three Kingdoms 2.5D strategy game architecture atlas. Square 2x2 layout, exactly four independent fully visible isometric buildings with equal cells and at least 14% clear margins on all sides, all on identical flat neutral pale gray background, no text, no labels, no UI, no borders, no characters. Top left: walls, imposing fortified stone city wall segment with gate tower, crenellations and crimson tiled roofs. Top right: lumberyard, timber yard with stacked logs, saw benches and a timber-roofed storage shed. Bottom left: nl_city_workshop, artisan forge and workshop with chimney, anvil, open roofed crafting bay and bronze tools. Bottom right: nl_city_depot, military supply compound with covered storage halls, barrels, sacks, supply carts and crimson banners. Consistent orthographic three-quarter view facing lower-left, camera elevation 35 degrees, warm upper-left daylight, restrained antique gold details, dark imperial burgundy lacquer, grey stone, natural wood, detailed hand-painted realistic miniature architecture, crisp silhouette, fully inside each cell, no long cast shadow or ground extending beyond footprint. Each building has a separate compact stone or earthen foundation. No objects cross cell boundaries. No image of a game interface.",
+    "status": "QUEUED",
+    "notes": "Existing source mappings are representative, not owner visual PASS. Registry does not establish absence of all possible assets. Review new atlas before crop; independent PNG masters and WebP derivatives with alpha and SHA256 required. Do not change native bindings until Luna integration."
+  }
+}
