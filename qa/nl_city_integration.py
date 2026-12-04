@@ -159,9 +159,19 @@ def main():
         mobile = page_for(browser, saved, 390)
         mobile.locator('.nav[data-tab="city"]').click()
         mobile_tile = visible_window(mobile, '[data-nl-city-kind="select"][data-nl-city-id="nl_city_ironworks"]')
+        mobile_diagnostics = mobile.evaluate("""() => ({
+          viewport:innerWidth, scrollWidth:document.documentElement.scrollWidth,
+          count:document.querySelectorAll('[data-nl-city-kind="select"]').length,
+          route:document.getElementById('app')?.dataset.nlScreen,
+          page:document.getElementById('nl-screen-select')?.value,
+          target:(()=>{const e=document.querySelector('[data-nl-city-kind="select"][data-nl-city-id="nl_city_ironworks"]');if(!e)return null;const r=e.getBoundingClientRect();return {width:r.width,height:r.height,hiddenAncestor:!!e.closest('.nl-pane-hidden'),paged:e.dataset.e04PageHidden||null}})(),
+          overflowing:[...document.querySelectorAll('#app *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.right>innerWidth+4}).slice(0,20).map(e=>({tag:e.tagName,cls:typeof e.className==='string'?e.className:'svg',right:Math.round(e.getBoundingClientRect().right)}))
+        })""")
+        mobile_diagnostics["targetVisible"] = mobile_tile.is_visible()
+        print("CITY_390_DIAGNOSTICS "+json.dumps(mobile_diagnostics,ensure_ascii=False),flush=True)
         check("mobile 390px shows city tiles and no horizontal overflow",
-              mobile.locator('[data-nl-city-kind="select"]').count() == 38 and mobile_tile.is_visible() and
-              mobile.evaluate("document.documentElement.scrollWidth <= innerWidth + 4"))
+              mobile_diagnostics["count"] == 38 and mobile_diagnostics["targetVisible"] and
+              mobile_diagnostics["scrollWidth"] <= mobile_diagnostics["viewport"] + 4)
         check("no new Chromium exceptions", not errors)
         for tab in (page, reopened, mobile):
             tab.close()

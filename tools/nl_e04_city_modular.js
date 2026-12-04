@@ -109,6 +109,11 @@ function apply(){
  queued=false;if(typeof game==='undefined'||!game)return;
  observeState();
  if(window.matchMedia('(min-width:1000px)').matches)paginateCity();
+ else{
+  // Desktop-only pagination must not leave stale hidden tiles on a narrow viewport.
+  for(const tile of app.querySelectorAll('#view .nlcity-tile[data-e04-page-hidden]'))attr(tile,'data-e04-page-hidden',null);
+  for(const pager of app.querySelectorAll('#view .e04-city-pager'))pager.remove();
+ }
  const scene=app.querySelector('#view .city-visual'),desktop=window.matchMedia('(min-width:900px)').matches;
  // The map remains locked; use only the selected native building's exact existing asset in management.
  const legacyDetail=app.querySelector('#view #detail-building');
