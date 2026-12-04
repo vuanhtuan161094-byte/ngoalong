@@ -29,7 +29,29 @@ const fxStatus=Object.freeze({
  focus:'TX_shifa_BUFF'
 });
 const extraFxIds=['TX_shifa_BUFF','TX_yayi_BUFF'];
-const liveFxIds=new Set([...mappedFxIds,...extraFxIds]);
+// R3: visually reviewed source motifs (nine sheets, CI #137).
+// These are original project presentation adaptations, not source skill-ID equivalences.
+const semanticProfiles=Object.freeze({"rage":["txf_96_2","TX_sf_0122","TX_hit_0122"],"fire":["txf_72_1","TX_skill_0027","TX_hit_1052"],"water":["txf_26_3","TX_skill_0019","TX_hit_0019"],"lightning":["txf_17_2","TX_sf_0138","TX_hit_1082"],"poison":["TX_sf_0147","txf_3_8","TX_hit_0147"],"heal":["txf_96_4","TX_hit_0107","TX_hit_0129"],"guard":["txf_0_10","TX_sf_0130","TX_hit_0130"],"strategy":["txf_6_3","TX_sf_0146","TX_hit_0146"],"curse":["TX_anji_BUFF","TX_sf_0020","TX_hit_0020"],"dragon":["txf_14_1","TX_skill_0015","TX_hit_0154"],"blade":["txf_0_1","TX_sf_0122","TX_hit_0152"],"arrow":["txf_16_9","TX_sf_0152","TX_hit_0157"],"charge":["txf_36_3","TX_sf_0108","TX_hit_0108"],"morale":["txf_0_0","TX_shiqi_BUFF","TX_shiqi_BUFF"]});
+const liveFxIds=new Set([...mappedFxIds,...extraFxIds,...Object.values(semanticProfiles).flat()]);
+function semanticProfile(ev,f,k){
+ if(!ev?.skill)return null;
+ const name=String(ev.skill).toLowerCase().normalize('NFC');
+ if(k==='heal'||/hồi xuân|hồi phục|trị liệu|tử sanh|cứu viện/.test(name))return 'heal';
+ if(/nộ sát|cuồng nộ|bạo nộ/.test(name))return 'rage';
+ if(/hỏa|liệt diễm|phần thiên|thiêu/.test(name))return 'fire';
+ if(/lôi|sấm|sét/.test(name))return 'lightning';
+ if(/băng|hàn|thủy|sóng/.test(name))return 'water';
+ if(/độc|ôn dịch/.test(name))return 'poison';
+ if(/thanh long|long ngâm|long kích/.test(name))return 'dragon';
+ if(/thiết bích|hộ thể|hộ chủ|kim cương|phòng ngự/.test(name))return 'guard';
+ if(/hỗn loạn|nguyền|mê hoặc|ám chú/.test(name))return 'curse';
+ if(/bát quái|kỳ môn|thiên cơ|mưu|trận pháp/.test(name))return 'strategy';
+ if(/sĩ khí|cổ vũ|hiệu lệnh/.test(name)||k==='support')return 'morale';
+ if(k==='magic')return 'strategy';
+ if(f==='archer')return 'arrow';
+ if(f==='cavalry')return 'charge';
+ return 'blade';
+}
 function sourceClass(id){
  if(liveFxIds.has(id))return 'mapped-native';
  if(/^TX_(?:hit|hit1|hit2)_/.test(id))return 'impact-unreviewed';
@@ -229,14 +251,13 @@ function effects(ctx,u,now,pos,v){
  const familyPair={infantry:['TX_sf_0106','TX_hit_0106'],spear:['TX_sf_0115','TX_hit_0115'],cavalry:['TX_sf_0125','TX_hit_0125'],archer:['TX_sf_0111','TX_hit_0111'],strategist:['TX_sf_0104','TX_hit_0104'],support:['TX_shiqi_BUFF','TX_shiqi_BUFF'],drum:['TX_shiqi_BUFF','TX_shiqi_BUFF']}[af];
  const skill=Boolean(v.ev?.skill);
  let desired=null;
- if(v.actor&&phase===0)desired=skill?'TX_shifa_BUFF':'TX_juqi_BUFF';
- else if(v.actor&&phase===1)desired=k==='heal'||k==='support'?'TX_shiqi_BUFF':k==='magic'?'TX_sf_0104':familyPair?.[0];
+ const profile=semanticProfile(v.ev,af,k),motif=semanticProfiles[profile];
+ if(v.actor&&phase===0)desired=motif?.[0]||(skill?'TX_shifa_BUFF':'TX_juqi_BUFF');
+ else if(v.actor&&phase===1)desired=motif?.[1]||(k==='heal'||k==='support'?'TX_shiqi_BUFF':k==='magic'?'TX_sf_0104':familyPair?.[0]);
  else if((v.hit||v.cue)&&phase>=2){
-   if(v.cue)desired=v.cue;
-   else if(statusId)desired=statusId;
-   else if(k==='heal'||k==='support')desired='TX_shiqi_BUFF';
-   else if(k==='magic')desired='TX_hit_0104';
-   else desired=familyPair?.[1];
+   // A status cue must not swallow the actual damage impact.
+   const impact=motif?.[2]||(k==='heal'||k==='support'?'TX_shiqi_BUFF':k==='magic'?'TX_hit_0104':familyPair?.[1]);
+   desired=phase===2&&v.hit?impact:(v.cue||statusId||impact);
  }
  const actualId=sourceEffects[desired]?desired:sourceEffects[sourceId]?sourceId:null;
  const a=sourceEffects[actualId];
@@ -248,7 +269,7 @@ function effects(ctx,u,now,pos,v){
    ctx.restore();
  }
  // Ranged trail is anchored to actual native recorded hit targets.
- if(v.actor&&phase===1&&['archer','strategist','spear'].includes(f)){
+ if(v.actor&&phase===1&&(['archer','strategist','spear'].includes(f)||Boolean(v.ev?.skill))){
    const targets=[...new Map((v.ev.hits||[]).filter(h=>h.target).map(h=>[h.target.team+':'+h.target.slot,h.target])).values()];for(const target of targets){
    const end=coords(target);if(!end||!Number.isFinite(end.x))continue;
    const t=clamp((v.elapsed-220)/210,0,1),x=pos.x+(end.x-pos.x)*t,y=pos.y+(end.y-pos.y)*t-18-Math.sin(t*Math.PI)*22;
@@ -341,6 +362,8 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  barracksCumulative:()=>barracksDrawn,
  sourceEffectCount:()=>Object.keys(sourceEffects).length,
  sourceInventory:()=>fxInventory.map(x=>({...x})),
+ semanticProfiles:()=>JSON.parse(JSON.stringify(semanticProfiles)),
+ semanticProfile:(ev,f,k)=>semanticProfile(ev,f,k),
  sourceReady:()=>Object.keys(sourceTroops).every(id=>ready(atlasImages.get(id)))&&[...liveFxIds].filter(id=>sourceEffects[id]).every(id=>ready(atlasImages.get(id))),
  raster:()=>({p41:[p41.naturalWidth,p41.naturalHeight],p5:[p5.naturalWidth,p5.naturalHeight]}),
  sourcePosition:(u,now)=>sourceSquadPosition(u,coords(u),visual(u,now)),

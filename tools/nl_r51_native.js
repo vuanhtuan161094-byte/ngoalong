@@ -14,6 +14,7 @@ function prepare(){if(!battle)return;if(owner!==battle){owner=battle;flow=null;c
 function choose(cur){
  const id=cur.attacker?.id, kind=String(cur.kind||'').toLowerCase(),name=String(cur.skill||'').toLowerCase(),troop=String(cur.attacker?.troop||'');
  if(kind==='heal'||/hồi xuân|trị liệu|cứu viện|hồi phục/.test(name))return 'lotus';
+ if(/nộ sát|cuồng nộ|bạo nộ/.test(name))return 'slash';
  if(id==='zhou'||/hỏa|thiêu|liệt diễm|phần thiên/.test(name))return id==='zhou'?'fire':'flame';
  if(id==='guan'||/thanh long/.test(name))return 'dragon';
  if(id==='zhuge'||/bát quái|kỳ môn|thiên cơ/.test(name))return 'bagua';
