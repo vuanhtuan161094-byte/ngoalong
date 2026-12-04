@@ -310,6 +310,7 @@ def main():
         bridge.wait_for(state='visible',timeout=10000)
         assert bridge.locator('[data-nli-hero]').input_value()=='liu'
         bridge.locator('[data-nli-shop="1"]').click()
+        bridge.locator('[data-nli-search]').fill("Thiết Kiếm")
         bridge.locator('[data-nli-action="buy"][data-item="mdt-equip02-1"]').click()
         uid=journey.evaluate("window.__P2_QA__.getGame().items.find(x=>x.base==='mdt-equip02-1').uid")
         bridge.locator('[data-nli-shop="0"]').click()

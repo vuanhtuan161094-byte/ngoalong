@@ -50,6 +50,14 @@ jobs:
         run: python tools/luna/final/production.py build
       - name: Capture main screens, native subviews, popup and live P2 battle
         run: python qa/nl_ui_runtime_delivery.py --html index.html --out qa/e-ui-runtime
+      - name: Preserve partial capture evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-e04-partial-${{ github.sha }}
+          path: qa/e-ui-runtime/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Upload 1280x720 runtime PNG/JPG set and exact-build manifest
         uses: actions/upload-artifact@v4
         with:

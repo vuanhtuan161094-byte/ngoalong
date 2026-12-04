@@ -1440,10 +1440,19 @@ function e04R5Show(title,source,loadout=false){
    el.removeAttribute('id');el.removeAttribute('style');el.removeAttribute('hidden');el.removeAttribute('aria-hidden');if(el.matches('details'))el.open=true;
   }
   copy.removeAttribute('id');copy.removeAttribute('style');
-  // Extract text rather than duplicating action data attributes or rendered IDs.
-  const sections=Array.from(copy.querySelectorAll('h2,h3,h4,p,li,small,td,th,dt,dd')).filter(el=>!el.closest('p p')&&!Array.from(el.children).some(c=>c.matches('p,li,td,th')));
-  if(!sections.length){const p=document.createElement('p');p.textContent=copy.innerText||copy.textContent;body.append(p);}
-  else for(const el of sections){if(!el.textContent.trim()||el.closest('p')!==null&&el.tagName==='SMALL')continue;const p=document.createElement(/^H[234]$/.test(el.tagName)?'h3':'p');p.textContent=el.textContent.trim();body.append(p);}
+  // Preserve all readable rows, including bold labels and values in grids,
+  // without mounting duplicated controls, source IDs or action attributes.
+  const blocks=new Set(['H2','H3','H4','P','LI','TD','TH','DT','DD']);
+  function addText(value,heading=false){const valueText=value.trim();if(!valueText)return;const p=document.createElement(heading?'h3':'p');p.textContent=valueText;body.append(p);}
+  function walk(node){
+   if(node.nodeType===3){addText(node.textContent);return;}
+   if(node.nodeType!==1)return;
+   if(blocks.has(node.tagName)){addText(node.textContent,/^H[234]$/.test(node.tagName));return;}
+   const nested=Array.from(node.children).some(c=>blocks.has(c.tagName)||c.querySelector('p,li,td,th,h2,h3,h4,dt,dd'));
+   if(!nested){addText(node.textContent);return;}
+   for(const child of node.childNodes)walk(child);
+  }
+  walk(copy);
  }
  dialog.append(heading,body);
  document.body.append(dialog);e04R5ReadDialog=dialog;
@@ -1475,10 +1484,11 @@ function e04R5InfoButtons(app){
  const enemy=app.querySelector('#view .chapter-panel .nl-enemy-intel');
  if(enemy&&enemy.getClientRects().length)targets.push([enemy,'Trinh sát địch']);
  for(const [source,title] of targets){
-  if(source.previousElementSibling?.matches('.e04-r5-info'))continue;
+  if(source.previousElementSibling?.matches('.e04-r5-info')||source.querySelector(':scope>.e04-r5-info'))continue;
   const btn=document.createElement('button');btn.type='button';btn.className='e04-r5-info';btn.textContent='Mở thông tin: '+title;
   btn.addEventListener('click',()=>e04R5Show(title,source));
-  source.before(btn);
+  if(source===enemy){source.classList.add('e04-r6-enemy');source.append(btn);}
+  else source.before(btn);
  }
 }
 

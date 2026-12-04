@@ -293,11 +293,13 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 screens[-1]["nativeRecruit"] = recruitment
 
                 navigate("heroes")
-                skill_detail = page.locator("details.nlh-hero-skill-details").first
-                if skill_detail.count():
-                    skill_detail.evaluate("el => { el.open=true; }")
-                    page.wait_for_timeout(120)
-                    shot("B05-chien-phap", "details.nlh-hero-skill-details[open]")
+                skill_button = page.get_by_role("button",name="Mở thông tin: Chiến pháp",exact=True)
+                skill_button.wait_for(state="visible",timeout=5000)
+                skill_button.click()
+                skill_dialog=page.locator("dialog.e04-r5-read[open]")
+                assert skill_dialog.locator(".e04-r5-read-body").inner_text().strip()
+                shot("B05-chien-phap", "dialog.e04-r5-read[open]")
+                skill_dialog.get_by_role("button",name="Đóng ✕").click()
                 systems = page.locator(".nlh-system-button").evaluate_all(
                     "els => els.map(el => el.dataset.nlhTarget).filter(Boolean)"
                 )
@@ -328,6 +330,12 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                   if(copy.nlCity)delete copy.nlCity.lastAt;
                   return JSON.stringify(copy);
                 }"""
+                loadout_button=page.locator('[data-nl-hero-equipment] .e04-r5-loadout-open')
+                loadout_button.click()
+                loadout_dialog=page.locator("dialog.e04-r5-read[open]")
+                assert loadout_dialog.locator(".e04-r5-slots .nli-slot").count()==7
+                shot("D03-bo-trang-bi-dang-dung","dialog.e04-r5-read[open]")
+                loadout_dialog.get_by_role("button",name="Đóng ✕").click()
                 before_preview = page.evaluate(stable_save)
                 preview = page.locator('[data-nl-hero-equipment] [data-nli-preview]').first
                 if not preview.count():
@@ -376,11 +384,18 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     page.wait_for_timeout(200)
                     # Acquire an actual item through native shop, then show owned stock.
                     panel = page.locator('[data-nl-consumables-bridge] .nli-items-panel')
-                    panel.locator('[data-nli-item-mode="shop"]').click()
+                    panel.locator('.nli-items-switch [data-nli-item-mode="shop"]').click()
                     page.wait_for_timeout(180)
                     purchase = panel.locator('[data-nli-item-action="buy-source-material"]:not([disabled]):visible,[data-nli-item-action="buy-source-bundle"]:not([disabled]):visible').first
+                    # Browse real pages if initial products are gated; do not inject inventory.
+                    for _ in range(40):
+                        if purchase.count(): break
+                        next_page = panel.locator('.nli-items-pagination button').last
+                        if not next_page.count() or not next_page.is_enabled(): break
+                        next_page.click()
+                        page.wait_for_timeout(100)
                     if not purchase.count():
-                        raise RuntimeError("D02 no affordable material or bundle on first shop page")
+                        raise RuntimeError("D02 no affordable material or bundle found through native shop pages")
                     purchased_id = purchase.get_attribute("data-nli-item-id")
                     owned_before = page.evaluate("(id)=>window.__P2_QA__.getGame().nlItemsV1.stacks[id]||0",purchased_id)
                     purchase.click()
@@ -389,10 +404,16 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     assert owned_after > owned_before, "D02 native purchase must increase owned stack"
                     # Full render can restore a different outer subwindow.
                     chooser.select_option(inventory_option)
-                    panel.locator('[data-nli-item-mode="bag"]').click()
+                    panel.locator('.nli-items-switch [data-nli-item-mode="bag"]').click()
                     page.wait_for_timeout(200)
+                    owned_card = panel.locator('.nli-items-card[data-nl-art-item="'+purchased_id+'"]')
+                    assert owned_card.count() == 1 and owned_card.is_visible(), "Purchased item must appear in owned warehouse"
                     shot("28-kho-vat-pham", '[data-nl-consumables-bridge] .nli-items-card')
                     screens[-1]["nativeWarehousePurchase"] = {"id":purchased_id,"before":owned_before,"after":owned_after}
+                    owned_card.locator('.e04-item-open').click()
+                    page.wait_for_selector("dialog.e04-item-dialog[open]")
+                    shot("D02-chi-tiet-vat-pham","dialog.e04-item-dialog[open]")
+                    page.locator("dialog.e04-item-dialog .e04-item-close").click()
 
                 # D04 uses the native reinforcement action and ledger. The
                 # mutation is isolated to this disposable browser context.
