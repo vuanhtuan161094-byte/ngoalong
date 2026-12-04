@@ -44,6 +44,22 @@ def visible_window(page, selector):
             page.wait_for_timeout(60)
             if element.is_visible():
                 return element
+            # R2 presentation paging is independent of the outer screen selector.
+            # Traverse actual player-facing controls, not hidden DOM or forced clicks.
+            if element.count() and element.evaluate("(el)=>!!el.closest('[data-nl-city-panel]')"):
+                pager = page.locator('.e04-city-pager').first
+                if pager.count() and pager.is_visible():
+                    previous = pager.locator('[data-e04-city-page="-1"]')
+                    following = pager.locator('[data-e04-city-page="1"]')
+                    for _ in range(5):
+                        if not previous.is_enabled(): break
+                        previous.click()
+                        page.wait_for_timeout(70)
+                    for _ in range(5):
+                        if element.is_visible(): return element
+                        if not following.is_enabled(): break
+                        following.click()
+                        page.wait_for_timeout(70)
     return element
 
 def main():

@@ -789,7 +789,7 @@ NL_ITEM_CATALOGUE.rules=NL_ITEM_RULES;
 const NL_ITEM_GROUP_RULES = __NL_ITEM_GROUP_RULES__;
 const nlItemApi = window.NLItemInventory.createModule(NL_ITEM_CATALOGUE, NL_ITEM_RULES);
 const nlItemConsumableApi=window.NLItemConsumables.createModule(NL_ITEM_CATALOGUE,NL_ITEM_GROUP_RULES,nlItemApi);
-const nlItemWarehouseView={mode:'bag',category:'all',search:'',page:0};
+const nlItemWarehouseView={mode:'bag',category:'all',search:'',page:0,compactLayout:true};
 const nlItemModels = NL_ITEM_CATALOGUE.equipment.filter(x => x.integration === 'PLAYABLE');
 if (nlItemModels.length !== 810 ||
     NL_ITEM_CATALOGUE.equipment.filter(x=>x.integration==='PLAYABLE'&&x.provenance?.classification==='SIMULATED').length!==411||
@@ -853,7 +853,7 @@ equipmentStats=function(heroId){
 };
 if(window.__NL_R03_QA__) window.__NL_R03_QA__.equipmentStats=equipmentStats;
 
-const nlItemSelected={heroId:null,tab:'all',search:'',shop:false,page:0,reinforceTargets:{},previewUid:null};
+const nlItemSelected={heroId:null,tab:'all',search:'',shop:false,page:0,reinforceTargets:{},previewUid:null,compactLayout:true};
 function nlItemHeroEquipmentView(heroId){
   if(!game.hero?.[heroId])return '<div class="e04-loadout-empty">Chọn một võ tướng để xem trang bị.</div>';
   nlItemSelected.heroId=heroId;
@@ -920,6 +920,8 @@ function nlItemApply(result,meta){
   return true;
 }
 function nlItemAction(action,arg){
+  const before=arg.uid?game.items?.find(x=>String(x.uid)===String(arg.uid)):null;
+  const prior=before?{lv:before.lv,refineLv:before.refineLv,base:before.base}:null;
   const nonce=nlItemHydrate().actionNonce+1;
   const receipt='nli:ui:'+nonce;
   const heroId=nlItemHeroId();
@@ -932,7 +934,12 @@ function nlItemAction(action,arg){
     action==='mobile-promote'&&!battle?nlItemApi.mobilePromote(game,arg.uid,receipt):
     action==='mobile-refine'&&!battle?nlItemApi.mobileRefine(game,arg.uid,arg.pool,receipt):
     {ok:false,code:'UNSUPPORTED_ACTION'};
-  return nlItemApply(result,{actionNonce:nonce});
+  const applied=nlItemApply(result,{actionNonce:nonce});
+  if(applied&&prior&&['reinforce','refine','mobile-promote','mobile-refine'].includes(action)){
+    const after=game.items?.find(x=>String(x.uid)===String(arg.uid));
+    if(after)e04EquipmentSettled(action,String(arg.uid),prior,after);
+  }
+  return applied;
 }
 function nlItemLootForStage(stage){
   return window.NLItemBalanceV1.select(NL_ITEM_CATALOGUE,stage).entries[0]?.id||null;
@@ -1319,4 +1326,89 @@ if(window.__P2_ENABLE_QA__){
     settleMobileDrops:nlItemSettleMobileDrops
   };
 }
+
+// E04 R3: presentation-only, actual native controls are moved into a top-layer dialog.
+// No copies of executable controls, no new item/transaction/Save state.
+let e04ItemWindow=null,e04ItemMotion=null,e04ItemQueued=false;
+const e04ItemPanelSelector='#view .nli-panel,#view .nli-items-panel';
+function e04ItemKey(card){return card.dataset.uid?'uid:'+card.dataset.uid:'id:'+card.dataset.nlArtItem;}
+function e04ItemVisible(panel){return !!panel.getClientRects().length&&!panel.closest('.nl-pane-hidden')&&getComputedStyle(panel).visibility!=='hidden';}
+function e04ItemOwner(panel){return panel.closest('[data-nl-hero-equipment]')?'hero:'+panel.closest('[data-nl-hero-equipment]').dataset.nlHeroEquipment:panel.matches('.nli-items-panel')?'warehouse':'equipment';}
+function e04ItemSchedule(){if(!e04ItemQueued){e04ItemQueued=true;requestAnimationFrame(e04ItemSync);}}
+function e04EquipmentSettled(action,uid,before,after){
+ const panel=Array.from(document.querySelectorAll(e04ItemPanelSelector)).find(p=>e04ItemVisible(p)&&Array.from(p.querySelectorAll('.nli-gear[data-uid]')).some(c=>String(c.dataset.uid)===uid));
+ if(!panel)return;
+ const title={reinforce:'Cường hóa hoàn tất',refine:'Tinh luyện hoàn tất','mobile-promote':'Nâng phẩm hoàn tất','mobile-refine':'Phụ ma hoàn tất'}[action];
+ const detail=action==='reinforce'?'Lv '+(before.lv||1)+' → Lv '+(after.lv||1):action==='refine'?'Tinh luyện '+(before.refineLv||0)+' → '+(after.refineLv||0):'Đã cập nhật trang bị';
+ e04ItemWindow={owner:e04ItemOwner(panel),key:'uid:'+uid,route:document.getElementById('app')?.dataset.nlScreen};
+ e04ItemMotion={key:'uid:'+uid,title,detail,until:performance.now()+3000};
+ e04ItemSchedule();
+}
+function e04ItemSync(){
+ e04ItemQueued=false;
+ const app=document.getElementById('app');if(!app)return;
+ const panels=Array.from(document.querySelectorAll(e04ItemPanelSelector));
+ for(const panel of panels){
+  if(!e04ItemVisible(panel))continue;
+  panel.dataset.e04ItemLayout='1';
+  for(const card of panel.querySelectorAll('.nli-list>.nli-gear,.nli-items-list>.nli-items-card')){
+   if(card.querySelector(':scope>.e04-item-open'))continue;
+   const button=document.createElement('button');button.type='button';button.className='e04-item-open';button.dataset.e04ItemOpen=e04ItemKey(card);button.textContent='Chi tiết';
+   card.append(button);
+  }
+  const comp=panel.querySelector('.nli-comparison');
+  if(comp&&!comp.querySelector(':scope>.e04-item-open')){
+   const button=document.createElement('button');button.type='button';button.className='e04-item-open';button.dataset.e04ItemOpen='comparison';button.textContent='Mở bảng so sánh';comp.append(button);
+  }
+ }
+ if(!e04ItemWindow)return;
+ if(e04ItemWindow.route!==app.dataset.nlScreen){e04ItemWindow=null;e04ItemMotion=null;return;}
+ const panel=panels.find(p=>e04ItemVisible(p)&&e04ItemOwner(p)===e04ItemWindow.owner);
+ if(!panel){e04ItemWindow=null;return;}
+ let dialog=panel.querySelector(':scope>.e04-item-dialog');
+ if(dialog?.open)return;
+ const key=e04ItemWindow.key;
+ const card=key==='comparison'?panel.querySelector('.nli-comparison'):Array.from(panel.querySelectorAll('.nli-list>.nli-gear,.nli-items-list>.nli-items-card')).find(c=>e04ItemKey(c)===key);
+ if(!card){e04ItemWindow=null;e04ItemMotion=null;return;}
+ const marker=document.createComment('e04 original item position');card.before(marker);
+ dialog=document.createElement('dialog');dialog.className='e04-item-dialog';dialog.setAttribute('aria-label',key==='comparison'?'So sánh trang bị':'Chi tiết trang bị và vật phẩm');
+ const head=document.createElement('header');head.className='e04-item-dialog-head';
+ const title=document.createElement('h2');title.textContent=key==='comparison'?'So sánh trang bị':card.querySelector('header strong,:scope>b')?.textContent||'Chi tiết';
+ const close=document.createElement('button');close.type='button';close.className='e04-item-close';close.textContent='Đóng ✕';head.append(title,close);
+ const body=document.createElement('div');body.className='e04-item-dialog-body';
+ const visual=document.createElement('aside');visual.className='e04-item-visual';visual.setAttribute('aria-hidden','true');
+ if(key!=='comparison'){
+  const image=card.querySelector('img.nli-item-atlas-icon,img.nli-icon');
+  if(image){const art=document.createElement('img');art.src=image.src;art.alt='';visual.append(art);}
+  else{const glyph=document.createElement('span');glyph.textContent='✧';glyph.className='e04-item-glyph';visual.append(glyph);}
+  const caption=document.createElement('small');caption.textContent=image?.dataset.artBinding==='generated-category'?'Minh họa cùng nhóm':'Chi tiết vật phẩm';visual.append(caption);
+  body.append(visual);
+ }
+ body.append(card);dialog.append(head,body);
+ if(e04ItemMotion?.key===key&&performance.now()<e04ItemMotion.until){
+  dialog.dataset.e04ItemSettled='1';
+  const banner=document.createElement('div');banner.className='e04-item-settled';banner.setAttribute('role','status');banner.textContent=e04ItemMotion.title+' · '+e04ItemMotion.detail;head.after(banner);
+ }
+ panel.append(dialog);
+ function dismiss(){if(dialog.open)dialog.close();}
+ close.addEventListener('click',dismiss);
+ dialog.addEventListener('click',ev=>{if(ev.target===dialog)dismiss();});
+ dialog.addEventListener('close',()=>{
+  if(marker.isConnected)marker.replaceWith(card);
+  dialog.remove();e04ItemWindow=null;e04ItemMotion=null;
+  card.querySelector(':scope>.e04-item-open')?.focus({preventScroll:true});
+ },{once:true});
+ dialog.showModal();
+}
+document.addEventListener('click',ev=>{
+ const button=ev.target.closest?.('[data-e04-item-open]');if(!button)return;
+ const panel=button.closest('.nli-panel,.nli-items-panel');if(!panel)return;
+ ev.preventDefault();ev.stopPropagation();
+ e04ItemWindow={owner:e04ItemOwner(panel),key:button.dataset.e04ItemOpen,route:document.getElementById('app')?.dataset.nlScreen};
+ e04ItemMotion=null;e04ItemSchedule();
+},true);
+const e04ItemObserver=new MutationObserver(e04ItemSchedule);
+e04ItemObserver.observe(document.getElementById('app'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-nl-screen','class']});
+e04ItemSchedule();
+
 // === end NL-ITEMS-V1 ===

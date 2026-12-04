@@ -104,7 +104,7 @@
   const affordable=(state,cost)=>Boolean(cost)&&Object.entries(cost).filter(([k])=>!['materials','sourceExact','sourceBaseExact','discount','discountClassification'].includes(k)).every(([k,n])=>
     Number.isSafeInteger(n)&&n>=0&&Number.isSafeInteger(state[k])&&state[k]>=n)&&
     (cost.materials||[]).every(x=>Number.isSafeInteger(state.nlItemsV1?.stacks?.[x.id]||0)&&(state.nlItemsV1?.stacks?.[x.id]||0)>=x.quantity);
-  function makeView(pack,api,state,heroId,{tab='all',search='',shop=false,page=0,reinforceTargets={},previewUid=null,heroLoadout=false,heroName=null}={}){
+  function makeView(pack,api,state,heroId,{tab='all',search='',shop=false,page=0,reinforceTargets={},previewUid=null,heroLoadout=false,heroName=null,compactLayout=false}={}){
     if(!state||!state.hero||!state.hero[heroId])throw new Error('HERO_NOT_FOUND');
     const model=pack.equipment.filter(x=>x.integration==='PLAYABLE');
     const map=Object.fromEntries(model.map(x=>[x.id,x]));
@@ -143,7 +143,7 @@
     const candidates=shop?model.filter(row=>['SHOP','SHOP_OR_AUTHORIZED_REWARD'].includes(row.acquisitionRule?.kind))
       .filter(row=>(tab==='all'||tab===row.slot)&&
         (!search||row.name.toLocaleLowerCase('vi-VN').includes(search.toLocaleLowerCase('vi-VN')))):ownedFiltered;
-    const perPage=heroLoadout?2:30,pages=Math.max(1,Math.ceil(candidates.length/perPage));
+    const perPage=heroLoadout?2:compactLayout?6:30,pages=Math.max(1,Math.ceil(candidates.length/perPage));
     const currentPage=Math.min(Math.max(0,Math.floor(Number(page)||0)),pages-1);
     const visible=candidates.slice(currentPage*perPage,(currentPage+1)*perPage);
     const bagCards=(shop?[]:visible).map(item=>{
