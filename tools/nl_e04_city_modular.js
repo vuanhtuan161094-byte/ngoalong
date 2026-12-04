@@ -17,14 +17,79 @@ function ground(scene,nodes){
  let board=layer.querySelector('.e04-iso-ground');
  if(!board){
   board=svgEl('svg',{class:'e04-iso-ground',viewBox:'0 0 1280 720','aria-hidden':'true'});
-  board.appendChild(svgEl('polygon',{points:diamond(0,0,iso.cols,iso.rows),class:'e04-iso-field'}));
+  const add=(tag,attrs,p=board)=>{const e=svgEl(tag,attrs);p.appendChild(e);return e;};
+  const defs=add('defs',{}),grad=add('linearGradient',{id:'e04land',x1:'0',y1:'0',x2:'.7',y2:'1'},defs);
+  for(const [offset,color] of [['0%','#89967a'],['52%','#6e8264'],['100%','#4c684e']])add('stop',{offset,'stop-color':color},grad);
+  const river=add('linearGradient',{id:'e04river',x1:'0',y1:'0',x2:'0',y2:'1'},defs);
+  for(const [offset,color] of [['0%','#779b91'],['100%','#416f6a']])add('stop',{offset,'stop-color':color},river);
+  const grain=add('filter',{id:'e04grain',x:'0%',y:'0%',width:'100%',height:'100%'},defs);
+  add('feTurbulence',{type:'fractalNoise',baseFrequency:'.18',numOctaves:'3',seed:'19',stitchTiles:'stitch'},grain);
+  let seed=4817;const rnd=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+  add('rect',{width:1280,height:720,fill:'url(#e04land)'});
+  // Layered foothills, riverbank and water, authored independently of BG02.
+  add('path',{d:'M0 178 Q125 63 240 115 T467 66 T690 106 T932 72 T1280 156 L1280 0 H0Z',fill:'#b3bba0'});
+  add('path',{d:'M0 145 Q100 58 170 112 T350 102 T540 40 T760 89 T965 44 T1280 118 L1280 0 H0Z',fill:'#c9cbb4',opacity:'.8'});
+  add('path',{d:'M0 580 Q160 512 315 590 T650 636 T970 582 T1280 584 V720 H0Z',fill:'#a69f78'});
+  add('path',{d:'M0 602 Q160 537 315 613 T650 657 T970 606 T1280 604 V720 H0Z',fill:'url(#e04river)'});
+  for(let i=0;i<180;i++){const x=rnd()*1280,y=635+rnd()*85;add('path',{d:'M'+x.toFixed(1)+' '+y.toFixed(1)+'h'+(7+rnd()*28).toFixed(1),stroke:'#c2dbba','stroke-opacity':.12+rnd()*.21,'stroke-width':.7});}
+  add('polygon',{points:diamond(0,0,iso.cols,iso.rows),fill:'#697854',stroke:'#b1aa85','stroke-width':2});
+  const occupied=(u,v)=>nodes.find(n=>{const p=plots[n.dataset.focusBuilding];return p&&u>=p[0]&&v>=p[1]&&u<p[0]+p[2]&&v<p[1]+p[3];});
+  const road=(u,v)=>u===0||v===0||u===13||v===13||u===5||v===5||u===8||v===8||u===12||v===12;
+  const stone=['#a7a18a','#9b9884','#b0aa91','#a29b82','#b6ad95'];
+  const grass=['#788763','#84916b','#75845e','#8a956f','#79896a'];
   for(let v=0;v<iso.rows;v++)for(let u=0;u<iso.cols;u++){
-   const owner=nodes.find(n=>{const p=plots[n.dataset.focusBuilding];return p&&u>=p[0]&&v>=p[1]&&u<p[0]+p[2]&&v<p[1]+p[3];});
-   board.appendChild(svgEl('polygon',{points:diamond(u,v),class:'e04-iso-cell'+((u+v)%2?' alt':''),'data-e04-cell':u+','+v,...(owner?{'data-e04-cell-owner':owner.dataset.focusBuilding}:{})}));
+   const owner=occupied(u,v), paved=!!owner||road(u,v);
+   const cell=add('polygon',{points:diamond(u,v),class:'e04-iso-cell '+(paved?'stone':'grass'),fill:(paved?stone:grass)[Math.floor(rnd()*5)],stroke:paved?'#817d69':'#849271','stroke-width':paved?.65:.22,'data-e04-cell':u+','+v,...(owner?{'data-e04-cell-owner':owner.dataset.focusBuilding}:{})});
+   if(paved){
+    // Staggered individual stone blocks follow the isometric projection.
+    for(let j=0;j<3;j++)for(let k=0;k<3;k++){
+     const x=u+k/3+.018,y=v+j/3+.018;
+     add('polygon',{points:diamond(x,y,.30,.30),fill:stone[Math.floor(rnd()*5)],stroke:'#777362','stroke-opacity':'.42','stroke-width':'.65'});
+     const [ax,ay]=project(x,y),[bx,by]=project(x+.30,y);
+     add('path',{d:'M'+ax+' '+ay+'L'+bx+' '+by,stroke:'#ded5b6','stroke-opacity':'.45','stroke-width':'.7'});
+    }
+   }else{
+    for(let k=0;k<7;k++){
+     const [x,y]=project(u+rnd(),v+rnd());
+     add('path',{d:'M'+x+' '+y+'l-2 -3m2 3l1 -4m-1 4l3 -2',stroke:k%2?'#526b43':'#a7ad78','stroke-width':'.8','stroke-opacity':'.65'});
+    }
+   }
   }
+  // A subtle noise veil replaces the flat checkerboard, without covering the sprites.
+  add('rect',{width:1280,height:720,filter:'url(#e04grain)',opacity:'.045','pointer-events':'none'});
+  const decor=add('g',{'data-e04-scenery':'1'});
+  function tree(x,y,k){
+   add('ellipse',{cx:x+9,cy:y+3,rx:21*k,ry:7*k,fill:'#263d2c',opacity:'.35'},decor);
+   add('path',{d:'M'+x+' '+y+'l'+(-2*k)+' '+(-28*k),stroke:'#78664b','stroke-width':4*k,'stroke-linecap':'round'},decor);
+   for(let i=0;i<12;i++){
+    const a=rnd()*6.283,r=rnd()*17*k;
+    add('ellipse',{cx:x+Math.cos(a)*r,cy:y-30*k+Math.sin(a)*r*.7,rx:(9+rnd()*6)*k,ry:(7+rnd()*5)*k,fill:['#3d6346','#567b50','#74925e','#8da771'][Math.floor(rnd()*4)]},decor);
+   }
+  }
+  // Scenic perimeter and unoccupied courtyards: no decorative object owns gameplay state.
+  for(const [u,v] of [[1,1],[1,4],[1,8],[1,12],[4,1],[8,1],[12,1],[4,12],[7,12],[12,4],[12,8],[13,7],[7,13],[3,9],[9,4],[7,7]]){
+   if(occupied(u,v))continue;const [x,y]=project(u+.5,v+.5);tree(x,y,.75+rnd()*.35);
+  }
+  for(const [x,y] of [[100,220],[155,170],[220,150],[1080,170],[1150,210],[1200,280],[95,400],[1180,420],[200,560],[1050,560]])tree(x,y,1.1+rnd()*.4);
+  function image(id,x,y,w,h){
+   if(!pack.sprites[id])return;
+   add('image',{href:pack.sprites[id],x:x-w/2,y:y-h,width:w,height:h,preserveAspectRatio:'xMidYMax meet'},decor);
+  }
+  // Actual independent architecture modules: wall, gate, tower, bridge and pavilion.
+  for(let i=1;i<13;i+=2){
+   const a=project(i,0),b=project(0,i);
+   image('art_wall_straight',a[0],a[1]+3,73,58);image('art_wall_straight',b[0],b[1]+3,73,58);
+  }
+  for(const [u,v] of [[0,0],[0,14],[14,0]]){const [x,y]=project(u,v);image('art_watchtower',x,y+8,100,118);}
+  const gate=project(14,14);image('art_gate',gate[0],gate[1]+9,118,96);
+  image('art_bridge',640,683,116,80);
+  image('art_pavilion',1080,490,100,100);
+  // Highlight overlay follows the exact footprint, above individual stone textures.
+  for(const n of nodes){const p=plots[n.dataset.focusBuilding];if(p)add('polygon',{points:diamond(...p),class:'e04-iso-highlight','data-e04-highlight':n.dataset.focusBuilding,fill:'transparent',stroke:'transparent','stroke-width':2});}
   layer.appendChild(board);
  }
  for(const cell of board.querySelectorAll('[data-e04-cell-owner]'))attr(cell,'data-e04-ground-state',state(cell.dataset.e04CellOwner));
+ for(const p of board.querySelectorAll('[data-e04-highlight]'))attr(p,'data-e04-ground-state',state(p.dataset.e04Highlight));
 }
 const css=document.createElement('style');css.dataset.e04CityVfx='1';
 css.textContent=[
@@ -94,14 +159,11 @@ css.textContent+=`
 `;
 css.textContent+="\n/* E04 R3: painted capital and its management interface share a single material palette.\n   Scope: desktop city only. Existing interactive rectangles, actions and page routing stay intact. */\n@media(min-width:900px){\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"]{\n background-color:#344a40!important;border:1px solid #9e9874!important;border-radius:4px!important;\n box-shadow:inset 0 0 0 1px #172d26!important;\n}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]{\n border:0!important;background:transparent!important;box-shadow:none!important;\n border-radius:0!important;backdrop-filter:none!important;filter:none!important;\n}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]::before{content:none!important;display:none!important}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] .symbol{\n display:block!important;background-color:transparent!important;border:0!important;box-shadow:none!important;\n border-radius:0!important;transform:scale(1.25);transform-origin:center bottom;\n filter:saturate(.88) contrast(.95) drop-shadow(0 3px 2px #283a2e80);\n}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] .symbol::after{content:none!important;display:none!important}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]:not([data-e04-city-state])::after{content:none!important;display:none!important}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] b{\n position:relative;z-index:2;width:auto!important;max-width:100%!important;overflow:hidden!important;\n text-overflow:ellipsis!important;padding:2px 5px!important;border-radius:2px!important;\n background:#20332bea!important;color:#f4e8c5!important;border:1px solid #b4aa7b90!important;\n font:600 10px/1.15 \"Be Vietnam Pro\",sans-serif!important;box-shadow:0 1px 3px #14251c88;\n}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] small{\n position:relative;z-index:2;font:9px/1.1 \"Be Vietnam Pro\",sans-serif!important;\n background:#20332be0!important;color:#ded3ac!important;border-radius:0 0 2px 2px!important;padding:1px 4px!important;\n}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art][data-e04-city-state=\"selected\"] .symbol{\n filter:drop-shadow(0 0 4px #fff1bc) drop-shadow(0 0 8px #d9b866)!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel]{\n box-sizing:border-box!important;width:100%!important;padding:8px 12px!important;\n color:#e9e5d2!important;background:linear-gradient(110deg,#14251ff5,#23362bed 60%,#182b24f5)!important;\n border:1px solid #9e987466!important;border-radius:5px!important;\n font-family:\"Be Vietnam Pro\",sans-serif!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-toolbar{margin:0 0 6px!important;gap:5px!important}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-pill{\n padding:3px 8px!important;border:1px solid #a69b704d!important;border-radius:2px!important;background:#1a3026!important;color:#e9dbb5!important;font-size:11px!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-layout{\n grid-template-columns:minmax(0,2.05fr) minmax(245px,1fr)!important;gap:12px!important;align-items:start!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-layout>div{min-width:0!important}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-grid{\n grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] h3{\n color:#e8d7a6!important;font-family:\"Viaoda Libre\",\"Be Vietnam Pro\",serif!important;font-size:16px!important;\n line-height:1.2!important;margin:3px 0 6px!important;letter-spacing:.1px;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-section{margin:6px 0 4px!important}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-tile[data-e04-city-art]{\n grid-template-columns:42px minmax(0,1fr)!important;column-gap:4px!important;row-gap:0!important;\n align-content:center!important;min-height:45px!important;height:45px!important;padding:2px 4px!important;\n border:1px solid #a3966e40!important;border-radius:3px!important;\n background:linear-gradient(135deg,#34483bf5,#23372cf5)!important;color:#eee6d1!important;\n box-shadow:inset 0 1px #e5ddaf12!important;overflow:hidden!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-tile[data-e04-city-art]::before{\n width:42px!important;height:40px!important;grid-row:1/4!important;background-color:transparent!important;\n filter:drop-shadow(0 2px 2px #0e201a9a);align-self:center!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-tile b{\n font:600 10px/1.15 \"Be Vietnam Pro\",sans-serif!important;color:#f4ead3!important;\n overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-tile small{\n color:#c8c9b1!important;font:9px/1.05 \"Be Vietnam Pro\",sans-serif!important;\n white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-tile small:last-of-type{display:none!important}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-tile:is(:hover,[aria-pressed=\"true\"]){\n border-color:#e4c480!important;background:linear-gradient(135deg,#465b45,#314435)!important;\n box-shadow:inset 0 0 0 1px #bda76c55!important;outline:none!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-tile[data-e04-city-state=\"building\"]{\n border-color:#e4c480!important;outline:1px dashed #e4c480!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-tile[data-e04-city-state=\"complete\"]{\n border-color:#f5dfa0!important;background:#546749!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .e04-city-status{font-size:8px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-detail{\n box-sizing:border-box!important;padding:10px 12px!important;border-radius:4px!important;\n border:1px solid #b9a67790!important;background:linear-gradient(145deg,#34483b,#1e3128)!important;\n color:#eee5cc!important;box-shadow:0 4px 12px #0b1d1755!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-detail[data-e04-detail-art]::before{\n content:\"\";display:block;height:88px;margin:0 0 5px;\n background:var(--e04-detail-sprite) center/contain no-repeat,radial-gradient(ellipse at center,#a6aa7940,transparent 72%);\n filter:drop-shadow(0 3px 3px #12231b88);border-bottom:1px solid #b6a97944;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-detail h3{font-size:20px!important;text-align:center!important;margin:5px 0!important}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-hint{color:#dfdfcb!important;opacity:1!important;font-size:11px!important;line-height:1.45!important;margin:5px 0!important}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-action{\n background:linear-gradient(180deg,#a18b58,#695c39)!important;color:#fff2cf!important;\n border:1px solid #c7b17a!important;border-radius:3px!important;font-size:11px!important;padding:5px 9px!important;\n box-shadow:inset 0 1px #f9deb533!important;\n}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-action:disabled{opacity:.48!important}\n#app[data-e04-ui] #view [data-nl-city-panel] .nlcity-operations{gap:4px!important;margin-top:5px!important}\n#app[data-e04-ui] #view [data-nl-city-panel] .e04-detail-phase{\n margin:5px 0;padding:6px 8px;border:1px solid #d6bc7b80;background:#233b2a;color:#f4e1a2;\n font-size:11px;font-weight:600;text-align:center;border-radius:3px;pointer-events:none;\n}\n}\n@media(prefers-reduced-motion:reduce){\n #app #view .nlcity-tile[data-e04-city-state]{animation:none!important}\n}\n";
 css.textContent+="\n/* Isometric ground is a continuous landscape, not a list of UI cards. */\n@media(min-width:900px){\n#app #view .city-visual[data-e04-modular-city=\"1\"] .e04-city-ambient{\n background:linear-gradient(180deg,#263b3022,#425b3f55 44%,#23392e55);\n}\n.e04-iso-ground{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}\n.e04-iso-field{fill:#566b4e;stroke:#c1b38b;stroke-width:2;filter:drop-shadow(0 7px 5px #1e38296b)}\n.e04-iso-cell{fill:#78876a;stroke:#a8b18b;stroke-width:.65;stroke-opacity:.65}\n.e04-iso-cell.alt{fill:#819071}\n.e04-iso-cell[data-e04-cell-owner]{fill:#a39e7a;stroke:#c3b68d;stroke-width:1}\n.e04-iso-cell[data-e04-ground-state=\"selected\"]{fill:#b6ad78;stroke:#fff0b8;stroke-width:2}\n.e04-iso-cell[data-e04-ground-state=\"building\"]{fill:#bda068;stroke:#f9db89;stroke-width:2;animation:e04IsoWork 1.8s ease-in-out infinite}\n.e04-iso-cell[data-e04-ground-state=\"complete\"]{fill:#d9c68a;stroke:#fff3b8;stroke-width:2;animation:e04IsoWork .65s ease-in-out 4}\n@keyframes e04IsoWork{0%,100%{fill-opacity:.75}50%{fill-opacity:1}}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]{\n padding:0!important;gap:0!important;overflow:visible!important;border-radius:0!important;\n background:none!important;border:0!important;box-shadow:none!important;outline:none!important;filter:none!important;\n}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]::before,\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]::after{display:none!important;content:none!important}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] .symbol{\n position:absolute!important;top:0!important;left:0!important;right:0!important;width:100%!important;\n margin:0!important;transform:none!important;min-height:0!important;max-height:none!important;\n background-position:center bottom!important;background-size:contain!important;\n background-color:transparent!important;box-shadow:none!important;border:0!important;\n filter:saturate(.90) drop-shadow(1px 3px 2px #26372988);\n}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] .symbol:before{\n left:12%;right:12%;bottom:2%;height:10%;background:radial-gradient(ellipse,#2b382d70,transparent 70%);\n}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] b{\n position:absolute!important;top:var(--e04-art-h)!important;left:0!important;width:100%!important;\n max-width:100%!important;line-height:1.05!important;font-size:clamp(8px,1.05cqw,12px)!important;\n text-align:center!important;background:none!important;border:0!important;padding:0!important;\n color:#f8eed4!important;text-shadow:0 1px 3px #1d3025,0 0 3px #1d3025!important;box-shadow:none!important;\n}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] small{\n position:absolute!important;bottom:0!important;left:0!important;width:100%!important;text-align:center!important;\n background:none!important;padding:0!important;font-size:clamp(7px,.85cqw,10px)!important;line-height:1!important;\n color:#efdfad!important;text-shadow:0 1px 2px #243528!important;\n}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]:hover .symbol,\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art][data-e04-city-state=\"selected\"] .symbol{\n filter:drop-shadow(0 0 4px #fff1b9) drop-shadow(0 0 6px #c9b268)!important;\n}\n#app[data-e04-ui] #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]:focus-visible b{\n outline:1px solid #fff0b6!important;outline-offset:2px;\n}\n}\n@media(prefers-reduced-motion:reduce){.e04-iso-cell{animation:none!important}}\n";
+css.textContent+="\n@media(min-width:900px){\n#app #view .city-visual[data-e04-modular-city=\"1\"]{background-image:none!important;background-color:#64795d!important}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .e04-city-ambient{background:none!important}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .e04-iso-cell{stroke-opacity:.8}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .e04-iso-highlight[data-e04-ground-state=\"selected\"]{fill:#ffdf7b30;stroke:#ffe19b}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .e04-iso-highlight[data-e04-ground-state=\"building\"]{fill:#ffdb7544;stroke:#ffe19b;stroke-dasharray:6 4;animation:e04IsoWork 1.8s infinite}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .e04-iso-highlight[data-e04-ground-state=\"complete\"]{fill:#fff1a555;stroke:#fff5bf;animation:e04IsoWork .65s 4}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]{background:transparent!important;border:0!important;box-shadow:none!important;outline:none!important;overflow:visible!important;filter:none!important}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] .symbol{\n position:absolute!important;top:auto!important;bottom:50%!important;left:50%!important;right:auto!important;\n width:var(--e04-art-w)!important;height:var(--e04-art-h)!important;transform:translateX(-50%)!important;\n background-color:transparent!important;border:0!important;box-shadow:none!important;\n color:transparent!important;font-size:0!important;pointer-events:none!important;\n}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] .symbol>*{display:none!important}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] .symbol::before,\n#app #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] .symbol::after,\n#app #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]::before,\n#app #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]::after{display:none!important;content:none!important}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] b{\n position:absolute!important;top:50%!important;left:50%!important;transform:translateX(-50%)!important;\n width:max-content!important;max-width:140%!important;overflow:hidden!important;text-overflow:ellipsis!important;\n background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;\n font:600 11px/1.05 \"Be Vietnam Pro\",sans-serif!important;color:#fff5d6!important;text-shadow:0 1px 2px #23382b,0 0 4px #23382b!important;\n}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art] small{display:none!important}\n#app #view .city-visual[data-e04-modular-city=\"1\"] .building[data-e04-map-art]:focus-visible b{outline:1px solid #ffe5a0!important}\n}\n";
 document.head.appendChild(css);
 function ambient(scene){
  if(scene.querySelector('.e04-city-ambient'))return;
  const layer=document.createElement('div');layer.className='e04-city-ambient';layer.setAttribute('aria-hidden','true');
- // Coordinates measured from the embedded 1280x720 BG02-R2, inside water / existing flag regions.
- for(const [kind,x,y] of [['water',32,92],['water',74,94],['water',96,67],['flag',35.1,8.8],['flag',65.1,8.8]]){
-  const item=document.createElement('i');item.className='e04-city-'+kind;item.style.left=x+'%';item.style.top=y+'%';layer.appendChild(item);
- }
  scene.appendChild(layer);
 }
 function smoke(tile,id){
@@ -143,7 +205,7 @@ function apply(){
  const desktop=window.matchMedia('(min-width:900px)').matches;
  if(scene&&desktop){
   attr(scene,'data-e04-modular-city','1');ambient(scene);
-  prop(scene,'background-image',artUrl(pack.background),'important');
+  prop(scene,'background-image','none','important');
   prop(scene,'background-size','contain','important');
   const nodes=[...scene.querySelectorAll('.building[data-focus-building]')].filter(n=>n.querySelector('.symbol')&&pack.sprites[alias(n.dataset.focusBuilding)]&&plots[n.dataset.focusBuilding]);
   ground(scene,nodes);
@@ -153,16 +215,16 @@ function apply(){
   for(const node of nodes){
    const id=node.dataset.focusBuilding,key=alias(id),symbol=node.querySelector('.symbol'),[u,v,w,h]=plots[id];
    const [fx,fy]=project(u+w,v+h);
-   const artH=w===3?112:w===1?48:76, labelH=24, width=w===3?166:w===1?63:118;
+   const artH=w===3?164:w===1?80:125, artW=w===3?220:w===1?86:160, width=w===1?62:100, hitH=30;
    attr(node,'data-e04-map-art','1');attr(node,'data-e04-baked-wall',null);
    attr(node,'data-e04-plot',u+','+v);attr(node,'data-e04-footprint',w+'x'+h);
    attr(node,'data-e04-foot-x',fx);attr(node,'data-e04-foot-y',fy);
    for(const [k,value] of [['background','transparent'],['background-image','none'],['border','0'],['box-shadow','none'],['backdrop-filter','none']])prop(node,k,value,'important');
-   prop(node,'left',axis(fx,640),'important');prop(node,'top',axis(fy+labelH,360),'important');
+   prop(node,'left',axis(fx,640),'important');prop(node,'top',axis(fy,360),'important');
    prop(node,'right','auto','important');prop(node,'bottom','auto','important');
-   prop(node,'transform','translate(-50%, -100%)','important');
-   prop(node,'width',px(width),'important');prop(node,'height',px(artH+labelH),'important');
-   prop(node,'--e04-hit-h',px(artH+labelH));prop(node,'--e04-art-h',px(artH));
+   prop(node,'transform','translate(-50%, -50%)','important');
+   prop(node,'width',px(width),'important');prop(node,'height',px(hitH),'important');
+   prop(node,'--e04-hit-h',px(hitH));prop(node,'--e04-art-h',px(artH));prop(node,'--e04-art-w',px(artW));
    prop(node,'z-index',String(10+fy),'important');
    for(const [k,value] of [['background-size','contain'],['background-position','center bottom'],['background-repeat','no-repeat'],['background-image',artUrl(pack.sprites[key])],['height','var(--e04-art-h)']])prop(symbol,k,value,'important');
    attr(node,'data-e04-city-state',state(id));
@@ -172,7 +234,7 @@ function apply(){
    scene.querySelector('.e04-city-ambient')?.remove();scene.removeAttribute('data-e04-modular-city');scene.style.removeProperty('background-image');scene.style.removeProperty('background-size');
    for(const node of scene.querySelectorAll('[data-e04-map-art]')){
     node.removeAttribute('data-e04-map-art');node.removeAttribute('data-e04-baked-wall');node.removeAttribute('data-e04-plot');node.removeAttribute('data-e04-footprint');node.removeAttribute('data-e04-foot-x');node.removeAttribute('data-e04-foot-y');
-    for(const key of ['left','top','right','bottom','transform','width','height','--e04-art-h','--e04-hit-h','z-index','background','background-image','border','box-shadow','backdrop-filter'])node.style.removeProperty(key);
+    for(const key of ['left','top','right','bottom','transform','width','height','--e04-art-h','--e04-art-w','--e04-hit-h','z-index','background','background-image','border','box-shadow','backdrop-filter'])node.style.removeProperty(key);
     node.querySelector('.symbol')?.style.removeProperty('background-image');node.querySelector('.symbol')?.style.removeProperty('height');
     for(const k of ['background-size','background-position','background-repeat'])node.querySelector('.symbol')?.style.removeProperty(k);
    }
@@ -213,6 +275,6 @@ new MutationObserver(schedule).observe(app,{childList:true,subtree:true});
 window.addEventListener('resize',schedule,{passive:true});
 const priorRender=render;render=function(){const result=priorRender.apply(this,arguments);schedule();return result;};
 const priorTick=tick;tick=function(){const result=priorTick.apply(this,arguments);schedule();return result;};
-if(window.__P2_ENABLE_QA__)window.__NL_E04_CITY_QA__=Object.freeze({source:'BG02-R2',spriteIds:()=>Object.keys(pack.sprites),isActive:()=>!!app.querySelector('.city-visual[data-e04-modular-city="1"]'),state:id=>state(id),ambient:()=>[...app.querySelectorAll('.e04-city-ambient>i')].map(x=>x.className),sync:apply});
+if(window.__P2_ENABLE_QA__)window.__NL_E04_CITY_QA__=Object.freeze({source:'E04-ISO-NATIVE-TERRAIN',spriteIds:()=>Object.keys(pack.sprites),isActive:()=>!!app.querySelector('.city-visual[data-e04-modular-city="1"]'),state:id=>state(id),ambient:()=>[...app.querySelectorAll('.e04-city-ambient>i')].map(x=>x.className),sync:apply});
 schedule();
 })();

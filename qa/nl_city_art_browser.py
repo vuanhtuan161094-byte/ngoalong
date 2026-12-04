@@ -27,12 +27,14 @@ def read_scene(page):
     return page.evaluate("""async()=>{
       const q=window.__NL_CITY_ART_QA__,view=document.querySelector('.city-visual');
       const css=q?.background()||'',match=css.match(/url\\([\"']?(data:image\\/webp;base64,[^\"')]+)[\"']?\\)/);
-      if(!match)return {ready:false,cssReady:q?.cssReady()||false};
-      const image=new Image();image.src=match[1];await image.decode();
-      const box=view.getBoundingClientRect(),scale=Math.min(box.width/image.naturalWidth,box.height/image.naturalHeight),paintWidth=image.naturalWidth*scale,paintHeight=image.naturalHeight*scale;
+      const iso=view.querySelector('.e04-iso-ground');
+      if(!match&&!iso)return {ready:false,cssReady:q?.cssReady()||false};
+      const image=new Image();if(match&&!iso){image.src=match[1];await image.decode();}
+      const iw=iso?1280:image.naturalWidth,ih=iso?720:image.naturalHeight;
+      const box=view.getBoundingClientRect(),scale=Math.min(box.width/iw,box.height/ih),paintWidth=iw*scale,paintHeight=ih*scale;
       const paintedBox={left:box.left+(box.width-paintWidth)/2,top:box.top+(box.height-paintHeight)/2,
         right:box.left+(box.width+paintWidth)/2,bottom:box.top+(box.height+paintHeight)/2};
-      return {ready:true,cssReady:q.cssReady(),source:q.source,width:image.naturalWidth,height:image.naturalHeight,sourceBuildings:q.sourceBuildings?.()||[],
+      return {ready:true,cssReady:q.cssReady(),source:iso?'E04-ISO-NATIVE-TERRAIN':q.source,width:iw,height:ih,nativeTerrain:!!iso,terrainCells:iso?.querySelectorAll('[data-e04-cell]').length||0,backgroundRemoved:css==='none',sourceBuildings:q.sourceBuildings?.()||[],
         modular:window.__NL_E04_CITY_QA__?.isActive()||false,modularSprites:window.__NL_E04_CITY_QA__?.spriteIds()||[],
         label:view.querySelector('.p4-tag')?.textContent,
         buildings:[...view.querySelectorAll('[data-focus-building]')].map(button=>button.dataset.focusBuilding),
@@ -90,8 +92,8 @@ def main() -> None:
         expected_source = "MatrixHan/WLY2" if os.environ.get("NL_WLY2_ENV_PACK") else "image_gen.imagegen"
         dims=(1280,720) if scene["modular"] else ((2000,1328) if expected_source=="MatrixHan/WLY2" else (1400,788))
         check("E04 modular city active with 45 independently embedded sprites", scene["modular"] and len(scene["modularSprites"])==45)
-        check("correct offline capital WebP decodes without network",
-              scene["ready"] and scene["cssReady"] and scene["source"]==expected_source and
+        check("native offline terrain replaces old painted background",
+              scene["ready"] and scene["cssReady"] and scene["nativeTerrain"] and scene["terrainCells"]==196 and scene["backgroundRemoved"] and scene["source"]=="E04-ISO-NATIVE-TERRAIN" and
               (scene["width"],scene["height"])==dims)
         if expected_source=="MatrixHan/WLY2":
             check("seven source building art bindings",len(scene["sourceBuildings"])==7)
