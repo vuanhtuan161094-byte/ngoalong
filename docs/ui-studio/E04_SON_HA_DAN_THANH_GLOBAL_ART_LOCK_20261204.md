@@ -1,4 +1,6 @@
 # E04 — Sơn Hà Đan Thanh (山河丹青) global art direction lock
+
+> Historical decision, superseded in scope by the owner-approved R2 entry in `docs/PRODUCT_AUTHORITY.md`: ink-wash is restricted to city architecture and immediate city scenery. Do not apply the global conversion described below to other screens, heroes, troops, world map, items or VFX.
 Owner decision 2026-12-04 11:59 ICT: selected the colored ink-wash four-building reference and requested the style across the entire game.
 Baseline HEAD: 8e3522697c8d21feb9260fe66bb8ec29cb196905.
 Scope: E04 visual direction amendment only. ONE GAME, Save v5, Web only, no E05, no gameplay modification, no merge, no Codex Cloud.
