@@ -2570,9 +2570,7 @@ def main():
           const sourceIds=['mobile-vng-item-1231','mobile-vng-item-1232'];
           for(let i=0;i<4;i++)for(let j=0;j<sourceIds.length;j++){
             const id=sourceIds[j],before=funded,receipt='qa:i06:science:'+i+':'+j;
-            const buy=nlItemConsumableApi.buySourceBundle(before,id,receipt+':buy');
-            const use=buy.ok?nlItemConsumableApi.use(buy.state,id,receipt+':open'):buy;
-            const duplicate=use.ok?nlItemConsumableApi.use(use.state,id,receipt+':open'):use;
+            const {buy,use,duplicate}=itemQa.renewableResearchProbe(before,id,receipt);
             if(!buy.ok||!use.ok||!duplicate.ok||!duplicate.duplicate){supplyOK=false;continue;}
             const key=j?'mobileTechTripods':'mobileTechPoints',qty=j?5:20,cost=j?5000:10000;
             supplyOK=supplyOK&&before.silver-buy.state.silver===cost&&
