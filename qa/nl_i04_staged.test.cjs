@@ -16,3 +16,42 @@ test('context audit never converts unresolved materials to arbitrary output',()=
 
 test('context transfers consume owned exact ID, preserve existing balances and reject replay or overflow',()=>{for(const id of ['mobile-vng-item-mat_26','mobile-vng-item-mat_27','mobile-vng-item-mat_28','mobile-vng-resource-res_62']){const f=fresh();f.nlItemsV1.stacks[id]=2;f.heroDevelopment={materials:{temperingStone:7}};const out=api.transferMaterial(f,id,1,'ctx');assert.ok(out.ok);assert.equal(out.state.nlItemsV1.stacks[id],1);assert.equal(out.state.heroDevelopment.materials.temperingStone,8);assert.equal(f.heroDevelopment.materials.temperingStone,7);assert.ok(api.transferMaterial(out.state,id,1,'ctx').duplicate);assert.equal(api.transferMaterial(out.state,id,2,'ctx').code,'RECEIPT_CONFLICT');f.heroDevelopment.materials.temperingStone=Number.MAX_SAFE_INTEGER;assert.equal(api.transferMaterial(f,id,1,'overflow').code,'RESOURCE_OVERFLOW');assert.equal(f.nlItemsV1.stacks[id],2);}});
 test('native city delegation uses the existing receipt owner and does not mutate failed or duplicate inputs',()=>{const f=fresh(),nativeCity={act(g,input){g.nlCity={receiptIndex:{}};if(input.kind!=='harvest')return {ok:false,code:'INVALID_INTENT'};g.silver+=10;const receipt={ok:true,kind:input.kind,id:input.id,actionId:input.actionId};g.nlCity.receiptIndex[input.actionId]=receipt;return receipt;}};const input={kind:'harvest',id:'nl_city_residence',actionId:'city:1',now};const result=api.cityAction(f,nativeCity,input);assert.ok(result.ok);assert.equal(result.state.silver,f.silver+10);assert.ok(api.cityAction(result.state,nativeCity,input).duplicate);assert.equal(api.cityAction(result.state,nativeCity,{...input,id:'nl_city_mill'}).code,'RECEIPT_CONFLICT');assert.equal(api.cityAction(f,nativeCity,{...input,kind:'unknown'}).code,'INVALID_INTENT');assert.equal(f.nlCity,undefined);});
+
+test('Save v5 receipt retirement migrates 10000 historical transactions and protects all three transaction owners',()=>{
+ const f=fresh(),m=f.nlItemsV1;
+ const gear=Object.keys(locked.gear)[0],item=Object.keys(locked.items)[0];
+ const inventory=native.createModule(pack,rules);
+ const consumables=require(path.join(dir,'consumables_engine.js')).createModule(pack,json('item_groups_v1.json'),inventory);
+ const gift=JSON.stringify(['GIFT_BEAUTY','mobile-vng-item-fam_9',['beauty-a',2,100]]);
+ const elite=JSON.stringify(['CONSUME_SOURCE_MATERIALS','mobile-elite:unlock:8:1',[{id:'mobile-vng-item-mat_63',quantity:3}]]);
+ m.actionNonce=9996;
+ for(let i=1;i<=9996;i++)m.receipts['nli:ui:'+i]=JSON.stringify(['BUY_EQUIPMENT','b_sword']);
+ m.receipts['nli:ui:1']=gift;m.receipts['nli:ui:2']=elite;
+ m.receipts['nli:stage:1']='legacy-stage';
+ m.receipts['nli:mobile-drop:legacy:items']='legacy-drop';
+ m.receipts['nli:mobile-drop:pending:items']='pending-receipt';
+ m.receipts['nl-training:2026-12-01:0']='daily-receipt';
+ m.pendingAwards={'mobile:pending':{receipt:'nli:mobile-drop:pending'}};
+ f.nlContentC.mobileEliteUnlocked={'8':true};f.nlContentC.mobileEliteLevels={'8':1};f.nlContentC.mobileEliteSkills={'8':[1,0,0]};
+ const beforeRefund=consumables.quoteEliteReset(f,'8');
+ assert.ok(beforeRefund);assert.equal(beforeRefund.refund['mobile-vng-item-mat_63'],3);
+ assert.equal(Object.keys(m.receipts).length,10000);
+ assert.equal(native.compactReceipts(f),true);
+ assert.ok(Object.keys(m.receipts).length<=260);
+ assert.equal(m.retiredUiThrough,9740);
+ assert.equal(m.archivedReceipts['nli:ui:1'],gift);assert.equal(m.archivedReceipts['nli:ui:2'],elite);
+ assert.equal(m.receipts['nli:stage:1'],'legacy-stage');
+ assert.equal(m.receipts['nli:mobile-drop:pending:items'],'pending-receipt');
+ const restored=JSON.parse(JSON.stringify(f));
+ assert.deepEqual(consumables.quoteEliteReset(restored,'8'),beforeRefund);
+ const snapshot=JSON.stringify(restored);
+ for(const id of ['nli:ui:3','nli:ui:3:gear','nli:mobile-drop:legacy:items']){
+  assert.equal(inventory.grant(restored,[{id:gear,quantity:1}],id).code,'RECEIPT_RETIRED');
+  assert.equal(consumables.use(restored,item,id).code,'RECEIPT_RETIRED');
+  assert.equal(api.choice(restored,'gear',gear,id,now).code,'RECEIPT_RETIRED');
+ }
+ assert.equal(JSON.stringify(restored),snapshot);
+ const out=api.choice(restored,'gear',gear,'nli:ui:9997',now);assert.ok(out.ok,out.code);
+ assert.equal(out.state.items[0].base,gear);assert.equal(api.choice(out.state,'gear',gear,'nli:ui:9997',now).duplicate,true);
+ assert.ok(inventory.grant(out.state,[{id:item,quantity:1}],'nli:ui:9998').ok);
+});

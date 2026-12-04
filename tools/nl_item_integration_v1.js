@@ -824,6 +824,7 @@ function nlItemHydrate(){
     throw new Error('NL_ITEMS_CORRUPT_LEDGER');
   }
   if (!Number.isSafeInteger(state.actionNonce) || state.actionNonce<0) state.actionNonce=0;
+  if(Number.isSafeInteger(state.retiredUiThrough)&&state.retiredUiThrough>state.actionNonce)state.actionNonce=state.retiredUiThrough;
   if (!Array.isArray(state.rewardBaseline)) state.rewardBaseline=Array.isArray(game.cleared)?game.cleared.slice():[];
   if (!state.pendingAwards || typeof state.pendingAwards!=='object') state.pendingAwards={};
   nlItemApi.compactReceipts(game);
