@@ -1350,6 +1350,7 @@ function e04ItemSync(){
  for(const panel of panels){
   if(!e04ItemVisible(panel))continue;
   panel.dataset.e04ItemLayout='1';
+  if(panel.matches('.nli-panel'))e04R5Loadout(panel);
   for(const card of panel.querySelectorAll('.nli-list>.nli-gear,.nli-items-list>.nli-items-card')){
    if(card.querySelector(':scope>.e04-item-open'))continue;
    const button=document.createElement('button');button.type='button';button.className='e04-item-open';button.dataset.e04ItemOpen=e04ItemKey(card);button.textContent='Chi tiết';
@@ -1360,6 +1361,7 @@ function e04ItemSync(){
    const button=document.createElement('button');button.type='button';button.className='e04-item-open';button.dataset.e04ItemOpen='comparison';button.textContent='Mở bảng so sánh';comp.append(button);
   }
  }
+ e04R5InfoButtons(app);
  if(!e04ItemWindow)return;
  if(e04ItemWindow.route!==app.dataset.nlScreen){e04ItemWindow=null;e04ItemMotion=null;return;}
  const panel=panels.find(p=>e04ItemVisible(p)&&(e04ItemWindow.owner?e04ItemOwner(p)===e04ItemWindow.owner:Array.from(p.querySelectorAll('.nli-gear[data-uid]')).some(c=>e04ItemKey(c)===e04ItemWindow.key)));
@@ -1414,6 +1416,72 @@ document.addEventListener('click',ev=>{
  e04ItemWindow={owner:e04ItemOwner(panel),key:button.dataset.e04ItemOpen,route:document.getElementById('app')?.dataset.nlScreen};
  e04ItemMotion=null;e04ItemSchedule();
 },true);
+
+// R5: independent read-only presentation windows; executable controls remain native.
+let e04R5ReadDialog=null;
+function e04R5Show(title,source,loadout=false){
+ if(!source?.isConnected)return;
+ if(e04R5ReadDialog?.open)e04R5ReadDialog.close();
+ const dialog=document.createElement('dialog');dialog.className='e04-r5-read';dialog.setAttribute('aria-label',title);
+ const heading=document.createElement('header'),h=document.createElement('h2'),close=document.createElement('button');
+ h.textContent=title;close.type='button';close.textContent='Đóng ✕';heading.append(h,close);
+ const body=document.createElement('div');body.className='e04-r5-read-body';
+ if(loadout){
+  const slots=source.querySelector('.nli-slots');
+  if(slots){const grid=document.createElement('div');grid.className='e04-r5-slots';
+   for(const slot of slots.children){const card=slot.cloneNode(true);card.removeAttribute('id');grid.append(card);}body.append(grid);}
+  for(const el of source.querySelectorAll('.nli-total,.nli-sets')){const p=document.createElement('p');p.textContent=el.textContent;body.append(p);}
+ }else{
+  const copy=source.cloneNode(true);
+  for(const el of copy.querySelectorAll('button,input,select,textarea,summary,script,style,.e04-r5-info,.nlh-detail-pager')){
+   if(el.matches('button')&&el.querySelector('b,small')){const p=document.createElement('p');p.textContent=el.textContent;el.replaceWith(p);}else el.remove();
+  }
+  for(const el of copy.querySelectorAll('[id],[style],[hidden],[aria-hidden],details')){
+   el.removeAttribute('id');el.removeAttribute('style');el.removeAttribute('hidden');el.removeAttribute('aria-hidden');if(el.matches('details'))el.open=true;
+  }
+  copy.removeAttribute('id');copy.removeAttribute('style');
+  // Extract text rather than duplicating action data attributes or rendered IDs.
+  const sections=Array.from(copy.querySelectorAll('h2,h3,h4,p,li,small,td,th,dt,dd')).filter(el=>!el.closest('p p')&&!Array.from(el.children).some(c=>c.matches('p,li,td,th')));
+  if(!sections.length){const p=document.createElement('p');p.textContent=copy.innerText||copy.textContent;body.append(p);}
+  else for(const el of sections){if(!el.textContent.trim()||el.closest('p')!==null&&el.tagName==='SMALL')continue;const p=document.createElement(/^H[234]$/.test(el.tagName)?'h3':'p');p.textContent=el.textContent.trim();body.append(p);}
+ }
+ dialog.append(heading,body);
+ document.body.append(dialog);e04R5ReadDialog=dialog;
+ close.onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{dialog.remove();if(e04R5ReadDialog===dialog)e04R5ReadDialog=null;},{once:true});
+ dialog.showModal();close.focus();
+}
+function e04R5Loadout(panel){
+ if(innerWidth<1000)return;
+ if(!panel.querySelector('.nli-slots'))return;
+ panel.dataset.e04R5List='1';
+ if(panel.querySelector(':scope>.e04-r5-loadout-open'))return;
+ const button=document.createElement('button');button.type='button';button.className='e04-r5-loadout-open';button.textContent='Bộ trang bị đang dùng · 7 vị trí';
+ button.addEventListener('click',()=>e04R5Show('Bộ trang bị đang dùng',panel,true));
+ const heading=panel.querySelector(':scope>.nli-heading');if(heading)heading.after(button);else panel.prepend(button);
+}
+function e04R5InfoButtons(app){
+ if(innerWidth<1000)return;
+ const targets=[];
+ const root=app.querySelector('#view .nlh-root');
+ if(root&&root.dataset.premiumSystem==='hero'){
+  const details=Array.from(root.querySelectorAll('details.nlh-hero-skill-details'));
+  const skill=details.find(d=>/Chi tiết chiến pháp/i.test(d.querySelector('summary')?.textContent||''));
+  if(skill)targets.push([skill,'Chiến pháp']);
+ }
+ if(root&&['inheritance','destiny'].includes(root.dataset.premiumSystem)){
+  const source=root.querySelector('.nlh-main-body');if(source)targets.push([source,root.dataset.premiumSystem==='inheritance'?'Ấn Kế Thừa':'Mệnh Cách']);
+ }
+ const enemy=app.querySelector('#view .chapter-panel .nl-enemy-intel');
+ if(enemy&&enemy.getClientRects().length)targets.push([enemy,'Trinh sát địch']);
+ for(const [source,title] of targets){
+  if(source.previousElementSibling?.matches('.e04-r5-info'))continue;
+  const btn=document.createElement('button');btn.type='button';btn.className='e04-r5-info';btn.textContent='Mở thông tin: '+title;
+  btn.addEventListener('click',()=>e04R5Show(title,source));
+  source.before(btn);
+ }
+}
+
 const e04ItemObserver=new MutationObserver(e04ItemSchedule);
 e04ItemObserver.observe(document.getElementById('app'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-nl-screen','class']});
 e04ItemSchedule();

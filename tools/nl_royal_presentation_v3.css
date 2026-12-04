@@ -1198,3 +1198,34 @@ body:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle .battle-footer{inset:aut
 #app#app #view .e04-forge-sparks i{position:absolute;left:50%;top:45%;width:4px;height:4px;border-radius:50%;background:var(--e04-quality-color,#e7c77e);box-shadow:0 0 6px currentColor;animation:e04ForgeSpark 1.35s ease-out var(--d) both}
 @keyframes e04ForgeSpark{0%{transform:rotate(var(--a)) translateX(14px);opacity:0}22%{opacity:1}100%{transform:rotate(var(--a)) translateX(135px);opacity:0}}
 @media(prefers-reduced-motion:reduce){#app#app #view .e04-forge-sparks{display:none!important}}
+
+/* R5 — separate bag from worn slots, expand actual item images. */
+@media(min-width:1000px){
+#app#app #view .nli-panel[data-e04-r5-list] .nl-imperial-gear-body{display:block!important;flex:1 1 auto!important;height:auto!important;min-height:0!important;overflow:hidden!important}
+#app#app #view .nli-panel[data-e04-r5-list] .nl-imperial-gear-left{display:none!important}
+#app#app #view .nli-panel[data-e04-r5-list] .nl-imperial-gear-right{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important}
+#app#app #view .nli-panel[data-e04-r5-list]>.nli-slots,#app#app #view .nli-panel[data-e04-r5-list]>.nli-total,#app#app #view .nli-panel[data-e04-r5-list]>.nli-sets{display:none!important}
+#app#app #view .nli-panel[data-e04-r5-list] .e04-r5-loadout-open{align-self:flex-start;flex:0 0 auto!important;min-height:26px!important;margin:2px 0!important;padding:4px 10px!important;font:600 12px/1.15 "Be Vietnam Pro",sans-serif!important;color:#f7e5df!important;background:#46263d!important;border:1px solid #d9aa9e!important}
+#app#app #view .nli-panel[data-e04-r5-list]:not([data-nli-hero-loadout]) .nli-list{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;align-items:stretch!important;min-height:0!important;gap:10px!important}
+#app#app #view .nli-panel[data-e04-r5-list]:not([data-nli-hero-loadout]) .nli-list>.nli-gear{min-height:0!important;padding:10px!important;gap:5px!important;justify-content:space-between!important}
+#app#app #view .nli-panel[data-e04-r5-list]:not([data-nli-hero-loadout]) .nli-list>.nli-gear>img{width:clamp(64px,8vw,100px)!important;height:clamp(64px,8vw,100px)!important}
+#app#app #view .nli-panel[data-e04-r5-list]:not([data-nli-hero-loadout]) .nli-list>.nli-gear>header{display:block!important;text-align:center}
+#app#app #view .nli-panel[data-e04-r5-list]:not([data-nli-hero-loadout]) .nli-list>.nli-gear>header strong{display:block;font:600 16px/1.2 "Be Vietnam Pro",sans-serif!important}
+#app#app #view .nli-panel[data-e04-r5-list]:not([data-nli-hero-loadout]) .nli-list>.nli-gear>small{font:12px/1.25 "Be Vietnam Pro",sans-serif!important;text-align:center}
+#app#app #view .nli-panel[data-e04-r5-list] .nli-list>.nli-gear .e04-item-open{font-size:12px!important;min-height:30px!important}
+#app#app #view .nli-panel[data-e04-r5-list] .nli-list>.nli-gear .nli-buttons button{font-size:12px!important;min-height:27px!important}
+#app#app #view .nli-panel[data-e04-r5-list][data-nli-hero-loadout] .nli-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important}
+#app#app #view .nli-panel[data-e04-r5-list][data-nli-hero-loadout] .nli-loadout-card{min-height:195px!important}
+#app#app #view .nli-panel[data-e04-r5-list] .nli-comparison:not(.e04-item-dialog-body *){min-height:35px!important;max-height:64px!important;flex:0 0 auto!important}
+#app#app #view .e04-r5-info{display:block;min-height:27px;max-width:100%;padding:4px 8px;border:1px solid #d9aa9e88;border-radius:3px;background:#46263d;color:#f7e5df;font:600 11px/1.2 "Be Vietnam Pro",sans-serif;cursor:pointer}
+}
+dialog.e04-r5-read{width:min(1060px,86vw);max-height:76vh;box-sizing:border-box;margin:auto;padding:24px;border:2px solid #d9aa9e;border-radius:7px;background:linear-gradient(145deg,#46263d,#21131f);color:#f7e5df;font:15px/1.55 "Be Vietnam Pro",sans-serif;box-shadow:0 20px 70px #100812cc;overflow:auto}
+dialog.e04-r5-read::backdrop{background:#100812bd}
+dialog.e04-r5-read>header{position:sticky;top:-24px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;background:#46263d;z-index:1;border-bottom:1px solid #d9aa9e77}
+dialog.e04-r5-read h2{font:30px/1.15 "Viaoda Libre",serif;margin:0}
+dialog.e04-r5-read button{padding:8px 16px;background:#84334f;border:1px solid #d9aa9e;color:#f7e5df;border-radius:4px;cursor:pointer}
+.e04-r5-read-body{padding-top:14px}
+.e04-r5-read-body p{white-space:pre-wrap;margin:8px 0;padding:9px;border-bottom:1px solid #d9aa9e44}
+.e04-r5-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.e04-r5-slots .nli-slot{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:125px;padding:12px;border:1px solid #d9aa9e77;background:#21131f;border-radius:5px;text-align:center}
+.e04-r5-slots img{width:64px;height:64px;object-fit:contain}

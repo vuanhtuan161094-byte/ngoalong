@@ -374,7 +374,25 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 if inventory_option is not None:
                     chooser.select_option(inventory_option)
                     page.wait_for_timeout(200)
-                    shot("28-kho-vat-pham")
+                    # Acquire an actual item through native shop, then show owned stock.
+                    panel = page.locator('[data-nl-consumables-bridge] .nli-items-panel')
+                    panel.locator('[data-nli-item-mode="shop"]').click()
+                    page.wait_for_timeout(180)
+                    purchase = panel.locator('[data-nli-item-action="buy-source-material"]:not([disabled]):visible,[data-nli-item-action="buy-source-bundle"]:not([disabled]):visible').first
+                    if not purchase.count():
+                        raise RuntimeError("D02 no affordable material or bundle on first shop page")
+                    purchased_id = purchase.get_attribute("data-nli-item-id")
+                    owned_before = page.evaluate("(id)=>window.__P2_QA__.getGame().nlItemsV1.stacks[id]||0",purchased_id)
+                    purchase.click()
+                    page.wait_for_timeout(220)
+                    owned_after = page.evaluate("(id)=>window.__P2_QA__.getGame().nlItemsV1.stacks[id]||0",purchased_id)
+                    assert owned_after > owned_before, "D02 native purchase must increase owned stack"
+                    # Full render can restore a different outer subwindow.
+                    chooser.select_option(inventory_option)
+                    panel.locator('[data-nli-item-mode="bag"]').click()
+                    page.wait_for_timeout(200)
+                    shot("28-kho-vat-pham", '[data-nl-consumables-bridge] .nli-items-card')
+                    screens[-1]["nativeWarehousePurchase"] = {"id":purchased_id,"before":owned_before,"after":owned_after}
 
                 # D04 uses the native reinforcement action and ledger. The
                 # mutation is isolated to this disposable browser context.

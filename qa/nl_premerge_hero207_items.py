@@ -63,6 +63,10 @@ def run():
   check("new Hero207 is available in Group04 equipment owner selector",owner.count()==1 and key in owner.locator("option").evaluate_all("(opts)=>opts.map(o=>o.value)"))
   owner.select_option(key)
   visible_window(page,'[data-nli-shop="1"]').click()
+  # Native search reaches the exact ID on a small presentation page.
+  field=visible_window(page,'[data-nli-search]')
+  field.fill("Thiết Kiếm")
+  page.wait_for_timeout(200)
   buy=visible_window(page,'[data-nli-action="buy"][data-item="mdt-equip02-1"]')
   check("new gear is listed and buyable for Hero207",buy.count()==1 and buy.is_enabled())
   buy.click()
