@@ -1157,3 +1157,44 @@ body:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle .battle-footer{inset:aut
 @keyframes e04ForgeRing{0%{transform:scale(.55);opacity:0}35%{opacity:1}100%{transform:scale(1.2);opacity:.25}}
 @keyframes e04ForgeFlash{0%{filter:drop-shadow(0 0 4px #f1c570)}35%{filter:brightness(1.35) drop-shadow(0 0 24px #ffe0a0)}100%{filter:drop-shadow(0 8px 12px #100812)}}
 @media(prefers-reduced-motion:reduce){#app#app #view dialog[data-e04-item-settled] .e04-item-visual::before,#app#app #view dialog[data-e04-item-settled] .e04-item-visual img{animation:none!important}}
+
+/* E04 R4 — actual rarity and cap-normalized reinforcement, all visual only. */
+#app [data-e04-quality-system="mobile"][data-e04-quality="1"]{--e04-quality-color:#9da6a8}
+#app [data-e04-quality-system="mobile"][data-e04-quality="2"]{--e04-quality-color:#79b9a1}
+#app [data-e04-quality-system="mobile"][data-e04-quality="3"]{--e04-quality-color:#7bb4e7}
+#app [data-e04-quality-system="mobile"][data-e04-quality="4"]{--e04-quality-color:#bd8de9}
+#app [data-e04-quality-system="mobile"][data-e04-quality="5"]{--e04-quality-color:#e6b967}
+#app [data-e04-quality-system="mobile"][data-e04-quality="6"]{--e04-quality-color:#d8a674}
+#app [data-e04-quality-system="mobile"][data-e04-quality="7"]{--e04-quality-color:#ed9075}
+#app [data-e04-quality-system="mobile"][data-e04-quality="8"]{--e04-quality-color:#f1c973}
+#app [data-e04-quality-system="mobile"][data-e04-quality="9"]{--e04-quality-color:#c8af70}
+#app [data-e04-quality-system="mobile"][data-e04-quality="10"]{--e04-quality-color:#eac87c}
+#app [data-e04-quality-system="mobile"][data-e04-quality="11"]{--e04-quality-color:#c89ae9}
+#app [data-e04-quality-system="mobile"][data-e04-quality="12"]{--e04-quality-color:#8ed7ed}
+#app [data-e04-quality-system="mobile"][data-e04-quality="13"]{--e04-quality-color:#9ad7b9}
+#app [data-e04-quality-system="mobile"][data-e04-quality="14"]{--e04-quality-color:#edabc8}
+#app [data-e04-quality-system="mobile"][data-e04-quality="15"]{--e04-quality-color:#f0a16b}
+#app [data-e04-quality-system="mobile"][data-e04-quality="16"]{--e04-quality-color:#df7a79}
+#app [data-e04-quality-system="mobile"][data-e04-quality="17"]{--e04-quality-color:#b597e6}
+#app [data-e04-quality-system="mobile"][data-e04-quality="18"]{--e04-quality-color:#7ec3c6}
+#app [data-e04-quality-system="mobile"][data-e04-quality="19"]{--e04-quality-color:#f4d594}
+#app [data-e04-quality-system="legacy"][data-e04-quality="1"]{--e04-quality-color:#9da6a8}
+#app [data-e04-quality-system="legacy"][data-e04-quality="2"]{--e04-quality-color:#79b9d8}
+#app [data-e04-quality-system="legacy"][data-e04-quality="3"]{--e04-quality-color:#bd8de9}
+#app [data-e04-quality-system="legacy"][data-e04-quality="4"]{--e04-quality-color:#e6b967}
+#app [data-e04-quality-system="legacy"][data-e04-quality="5"]{--e04-quality-color:#f1d18b}
+
+#app#app #view :is(.nli-gear,.nli-slot)[data-e04-quality]{border-color:var(--e04-quality-color,#a78f89)!important}
+#app#app #view :is(.nli-gear,.nli-slot)[data-e04-enhance-band="1"]{box-shadow:inset 0 0 8px color-mix(in srgb,var(--e04-quality-color,#d9aa9e) 17%,transparent)!important}
+#app#app #view :is(.nli-gear,.nli-slot)[data-e04-enhance-band="2"]{box-shadow:inset 0 0 12px color-mix(in srgb,var(--e04-quality-color,#d9aa9e) 27%,transparent)!important}
+#app#app #view :is(.nli-gear,.nli-slot)[data-e04-enhance-band="3"]{box-shadow:inset 0 0 14px color-mix(in srgb,var(--e04-quality-color,#d9aa9e) 35%,transparent)!important}
+#app#app #view :is(.nli-gear,.nli-slot)[data-e04-enhance-band="4"]{box-shadow:inset 0 0 17px color-mix(in srgb,var(--e04-quality-color,#d9aa9e) 43%,transparent),inset 0 0 0 2px var(--e04-quality-color,#d9aa9e)!important}
+#app#app #view .e04-item-dialog[data-e04-quality]{border-color:var(--e04-quality-color,#d9aa9e)!important}
+#app#app #view .e04-item-dialog[data-e04-quality] .e04-item-visual{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--e04-quality-color,#d9aa9e) 22%,#21131f),#21131f 72%);border-color:var(--e04-quality-color,#d9aa9e)}
+#app#app #view .e04-enhance-progress{width:85%;display:grid;gap:5px;text-align:center;font-size:13px}
+#app#app #view .e04-enhance-progress progress{width:100%;height:7px;accent-color:var(--e04-quality-color,#e7c77e)}
+#app#app #view dialog[data-e04-item-settled="1"] .e04-item-visual::before{border-color:var(--e04-quality-color,#e7c77e);box-shadow:0 0 22px var(--e04-quality-color,#e7c77e)}
+#app#app #view .e04-forge-sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+#app#app #view .e04-forge-sparks i{position:absolute;left:50%;top:45%;width:4px;height:4px;border-radius:50%;background:var(--e04-quality-color,#e7c77e);box-shadow:0 0 6px currentColor;animation:e04ForgeSpark 1.35s ease-out var(--d) both}
+@keyframes e04ForgeSpark{0%{transform:rotate(var(--a)) translateX(14px);opacity:0}22%{opacity:1}100%{transform:rotate(var(--a)) translateX(135px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#app#app #view .e04-forge-sparks{display:none!important}}

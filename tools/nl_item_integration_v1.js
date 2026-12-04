@@ -1337,10 +1337,9 @@ function e04ItemOwner(panel){return panel.closest('[data-nl-hero-equipment]')?'h
 function e04ItemSchedule(){if(!e04ItemQueued){e04ItemQueued=true;requestAnimationFrame(e04ItemSync);}}
 function e04EquipmentSettled(action,uid,before,after){
  const panel=Array.from(document.querySelectorAll(e04ItemPanelSelector)).find(p=>e04ItemVisible(p)&&Array.from(p.querySelectorAll('.nli-gear[data-uid]')).some(c=>String(c.dataset.uid)===uid));
- if(!panel)return;
- const title={reinforce:'Cường hóa hoàn tất',refine:'Tinh luyện hoàn tất','mobile-promote':'Nâng phẩm hoàn tất','mobile-refine':'Phụ ma hoàn tất'}[action];
+  const title={reinforce:'Cường hóa hoàn tất',refine:'Tinh luyện hoàn tất','mobile-promote':'Nâng phẩm hoàn tất','mobile-refine':'Phụ ma hoàn tất'}[action];
  const detail=action==='reinforce'?'Lv '+(before.lv||1)+' → Lv '+(after.lv||1):action==='refine'?'Tinh luyện '+(before.refineLv||0)+' → '+(after.refineLv||0):'Đã cập nhật trang bị';
- e04ItemWindow={owner:e04ItemOwner(panel),key:'uid:'+uid,route:document.getElementById('app')?.dataset.nlScreen};
+ e04ItemWindow={owner:panel?e04ItemOwner(panel):null,key:'uid:'+uid,route:document.getElementById('app')?.dataset.nlScreen};
  e04ItemMotion={key:'uid:'+uid,title,detail,until:performance.now()+3000};
  e04ItemSchedule();
 }
@@ -1363,7 +1362,7 @@ function e04ItemSync(){
  }
  if(!e04ItemWindow)return;
  if(e04ItemWindow.route!==app.dataset.nlScreen){e04ItemWindow=null;e04ItemMotion=null;return;}
- const panel=panels.find(p=>e04ItemVisible(p)&&e04ItemOwner(p)===e04ItemWindow.owner);
+ const panel=panels.find(p=>e04ItemVisible(p)&&(e04ItemWindow.owner?e04ItemOwner(p)===e04ItemWindow.owner:Array.from(p.querySelectorAll('.nli-gear[data-uid]')).some(c=>e04ItemKey(c)===e04ItemWindow.key)));
  if(!panel){e04ItemWindow=null;return;}
  let dialog=panel.querySelector(':scope>.e04-item-dialog');
  if(dialog?.open)return;
@@ -1371,7 +1370,9 @@ function e04ItemSync(){
  const card=key==='comparison'?panel.querySelector('.nli-comparison'):Array.from(panel.querySelectorAll('.nli-list>.nli-gear,.nli-items-list>.nli-items-card')).find(c=>e04ItemKey(c)===key);
  if(!card){e04ItemWindow=null;e04ItemMotion=null;return;}
  const marker=document.createComment('e04 original item position');card.before(marker);
- dialog=document.createElement('dialog');dialog.className='e04-item-dialog';dialog.setAttribute('aria-label',key==='comparison'?'So sánh trang bị':'Chi tiết trang bị và vật phẩm');
+ dialog=document.createElement('dialog');dialog.className='e04-item-dialog';
+ for(const key of ['e04Quality','e04QualitySystem','e04EnhanceBand','e04Level','e04Cap','e04Owned'])if(card.dataset[key]!=null)dialog.dataset[key]=card.dataset[key];
+ dialog.setAttribute('aria-label',key==='comparison'?'So sánh trang bị':'Chi tiết trang bị và vật phẩm');
  const head=document.createElement('header');head.className='e04-item-dialog-head';
  const title=document.createElement('h2');title.textContent=key==='comparison'?'So sánh trang bị':card.querySelector('header strong,:scope>b')?.textContent||'Chi tiết';
  const close=document.createElement('button');close.type='button';close.className='e04-item-close';close.textContent='Đóng ✕';head.append(title,close);
@@ -1382,11 +1383,17 @@ function e04ItemSync(){
   if(image){const art=document.createElement('img');art.src=image.src;art.alt='';visual.append(art);}
   else{const glyph=document.createElement('span');glyph.textContent='✧';glyph.className='e04-item-glyph';visual.append(glyph);}
   const caption=document.createElement('small');caption.textContent=image?.dataset.artBinding==='generated-category'?'Minh họa cùng nhóm':'Chi tiết vật phẩm';visual.append(caption);
+  if(card.dataset.e04Owned==='1'){
+   const progress=document.createElement('div');progress.className='e04-enhance-progress';
+   const level=document.createElement('b');level.textContent='Cường hóa Lv '+card.dataset.e04Level+' / '+card.dataset.e04Cap;
+   const meter=document.createElement('progress');meter.max=Math.max(1,Number(card.dataset.e04Cap)-1);meter.value=Math.max(0,Number(card.dataset.e04Level)-1);meter.setAttribute('aria-label','Tiến độ cường hóa');progress.append(level,meter);visual.append(progress);
+  }
   body.append(visual);
  }
  body.append(card);dialog.append(head,body);
  if(e04ItemMotion?.key===key&&performance.now()<e04ItemMotion.until){
   dialog.dataset.e04ItemSettled='1';
+  if(key!=='comparison'){const sparks=document.createElement('div');sparks.className='e04-forge-sparks';sparks.setAttribute('aria-hidden','true');const n=6+2*Number(dialog.dataset.e04EnhanceBand||0);for(let i=0;i<n;i++){const p=document.createElement('i');p.style.setProperty('--a',i*360/n+'deg');p.style.setProperty('--d',i%3*65+'ms');sparks.append(p);}visual.append(sparks);}
   const banner=document.createElement('div');banner.className='e04-item-settled';banner.setAttribute('role','status');banner.textContent=e04ItemMotion.title+' · '+e04ItemMotion.detail;head.after(banner);
  }
  panel.append(dialog);

@@ -388,6 +388,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     const g=window.__P2_QA__?.getGame?.()||{};
                     return {saveVersion:g.version,silver:g.silver,grain:g.grain};
                 }""")
+                uid = reinforce.get_attribute("data-uid")
+                item_before = page.evaluate("(uid)=>window.__P2_QA__.getGame().items.find(x=>String(x.uid)===uid)", uid)
                 reinforce.click()
                 page.wait_for_selector('dialog.e04-item-dialog[open][data-e04-item-settled="1"]', timeout=10000)
                 page.wait_for_timeout(450)
@@ -399,7 +401,14 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         or reinforcement_after.get("silver", 0) >= reinforcement_before.get("silver", 0)
                         or reinforcement_after.get("grain", 0) >= reinforcement_before.get("grain", 0)):
                     raise RuntimeError(f"D04 did not settle its native Save v5 cost: before={reinforcement_before}, after={reinforcement_after}")
+                forge = page.locator("dialog.e04-item-dialog[open][data-e04-item-settled]")
+                item_after = page.evaluate("(uid)=>window.__P2_QA__.getGame().items.find(x=>String(x.uid)===uid)", uid)
+                assert item_after["lv"] > item_before["lv"], "Actual equipment level must increase"
+                assert int(forge.get_attribute("data-e04-level")) == item_after["lv"], "VFX metadata must match settled item"
+                assert int(forge.get_attribute("data-e04-cap")) >= item_after["lv"]
+                assert forge.locator(".e04-forge-sparks i").count() >= 6
                 shot("D04-cuong-hoa", "dialog.e04-item-dialog[open][data-e04-item-settled]")
+                page.wait_for_timeout(1800)
                 page.locator("dialog.e04-item-dialog .e04-item-close").click()
                 screens[-1]["nativeReinforcement"] = {"before": reinforcement_before, "after": reinforcement_after}
 

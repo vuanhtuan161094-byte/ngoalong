@@ -104,6 +104,20 @@
   const affordable=(state,cost)=>Boolean(cost)&&Object.entries(cost).filter(([k])=>!['materials','sourceExact','sourceBaseExact','discount','discountClassification'].includes(k)).every(([k,n])=>
     Number.isSafeInteger(n)&&n>=0&&Number.isSafeInteger(state[k])&&state[k]>=n)&&
     (cost.materials||[]).every(x=>Number.isSafeInteger(state.nlItemsV1?.stacks?.[x.id]||0)&&(state.nlItemsV1?.stacks?.[x.id]||0)>=x.quantity);
+
+  // Presentation metadata only. Mobile quality IDs and native caps are not modified.
+  function effectAttrs(row,item,max){
+    if(!row)return '';
+    const source=Number(row.sourceQuality),legacy={'Thường':1,'Hiếm':2,'Sử thi':3,'Truyền kỳ':4,'Thần thoại':5};
+    const mobile=Number.isInteger(source)&&source>=1&&source<=19;
+    const quality=mobile?source:(legacy[row.rarity]||0);
+    const cap=Math.max(1,Number(row.mobileEnhancement?.maxLevel||max)||1);
+    const level=Math.max(1,Number(item?.lv)||1);
+    const progress=item&&cap>1?Math.max(0,Math.min(1,(level-1)/(cap-1))):0;
+    const band=progress>=1?4:progress>=.75?3:progress>=.4?2:progress>0?1:0;
+    return ' data-e04-quality="'+quality+'" data-e04-quality-system="'+(mobile?'mobile':'legacy')+'" data-e04-enhance-band="'+band+'" data-e04-level="'+level+'" data-e04-cap="'+cap+'" data-e04-owned="'+(item?'1':'0')+'"';
+  }
+
   function makeView(pack,api,state,heroId,{tab='all',search='',shop=false,page=0,reinforceTargets={},previewUid=null,heroLoadout=false,heroName=null,compactLayout=false}={}){
     if(!state||!state.hero||!state.hero[heroId])throw new Error('HERO_NOT_FOUND');
     const model=pack.equipment.filter(x=>x.integration==='PLAYABLE');
@@ -131,7 +145,7 @@
     const slotCards=SLOTS.slice(1).map(([slot,label])=>{
       const uid=equipped[slot]??(slot==='artifact'?equipped.banner:null);
       const item=owned.find(x=>String(x.uid)===String(uid));
-      return '<div class="nli-slot" data-slot="'+slot+'">'+(item?equipmentArt(item.definition):'')+'<span>'+escape(label)+'</span>'+
+      return '<div class="nli-slot" data-slot="'+slot+'"'+effectAttrs(item?.definition,item,pack.rules?.reinforcement?.maxLevel)+'>'+ (item?equipmentArt(item.definition):'')+'<span>'+escape(label)+'</span>'+
         '<strong>'+escape(item?.definition.name||'Chưa trang bị')+'</strong>'+
         (item?'<small>+'+(item.lv-1)+' · '+escape(item.definition.rarity)+'</small>':'')+'</div>';
     }).join('');
@@ -149,7 +163,7 @@
     const bagCards=(shop?[]:visible).map(item=>{
       const row=item.definition,uid=String(item.uid),isWorn=Object.prototype.hasOwnProperty.call(worn,uid);
       const need=row.requiredLevel||1,allowed=heroLevel>=need&&!wornByOther[uid];
-      if(heroLoadout)return '<article class="nli-gear nli-loadout-card" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'">'+equipmentArt(row)+
+      if(heroLoadout)return '<article class="nli-gear nli-loadout-card" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'"'+effectAttrs(row,item,pack.rules?.reinforcement?.maxLevel)+'>'+equipmentArt(row)+
         '<header><strong>'+escape(row.name)+'</strong><span>'+escape(row.rarity)+'</span></header><small>'+escape(SLOTS.find(s=>s[0]===row.slot)?.[1]||row.slot)+' · '+(row.mobileEnhancement?'Cấp Wiki '+money(row.displayedLevel||0):'Yêu cầu Lv '+need)+' · +'+Math.max(0,(item.lv||1)-1)+'</small><p>'+byStat(row.stats)+'</p><div class="nli-buttons">'+
         '<button data-nli-preview="'+escape(uid)+'" '+(String(previewUid)===uid?'aria-pressed="true"':'')+'>So sánh</button>'+
         (isWorn?'<button data-nli-action="unequip" data-uid="'+escape(uid)+'" data-slot="'+escape(worn[uid])+'">Tháo</button>':'<button data-nli-action="equip" data-uid="'+escape(uid)+'" '+(!allowed?'disabled':'')+'>Trang bị</button>')+'</div></article>';
@@ -179,7 +193,7 @@
         return '<div class="nli-meta">'+['Sơ cấp','Cao cấp','Đặc kỹ'][i]+': '+(rolls.map(x=>escape(x.name)).join(' · ')||'Chưa phụ ma')+
         ' <button data-nli-action="mobile-refine" data-uid="'+escape(uid)+'" data-pool="'+pool+'" '+(level<q.gate||state.silver<q.silver||have<q.stone?'disabled':'')+'>Phụ ma · '+money(q.silver)+' Bạc / '+q.stone+' Đá · Lv'+q.gate+'</button></div>';
       }).join(''):'';
-      return '<article class="nli-gear" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'">'+equipmentArt(row)+
+      return '<article class="nli-gear" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'"'+effectAttrs(row,item,pack.rules?.reinforcement?.maxLevel)+'>'+equipmentArt(row)+
         '<header><strong>'+escape(row.name)+'</strong><span>'+escape(row.rarity)+'</span></header>'+
         '<small>'+escape(SLOTS.find(s=>s[0]===row.slot)?.[1]||row.slot)+
         (sourceEnhancement?' · Cấp trang bị Wiki '+money(row.displayedLevel||0)+' · yêu cầu Chỉ huy Lv 1 (mô phỏng)':' · Cấp yêu cầu '+need)+
@@ -205,7 +219,7 @@
         const cost={...(row.acquisitionRule.shopCost||{}),materials:row.acquisitionRule.shopMaterials||[]};
         const fallback=row.acquisitionRule.classification==='SIMULATED_FALLBACK',min=row.acquisitionRule.minCommander||1;
         const locked=fallback&&Math.max(10,Number(state.nlContentC?.mobileCommanderLevel)||10)<min;
-        return '<article class="nli-gear" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'">'+equipmentArt(row)+'<header><strong>'+escape(row.name)+'</strong><span>'+
+        return '<article class="nli-gear" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-nl-art-rarity="'+escape(row.rarity)+'"'+effectAttrs(row,null,pack.rules?.reinforcement?.maxLevel)+'>'+equipmentArt(row)+'<header><strong>'+escape(row.name)+'</strong><span>'+
           escape(row.rarity)+'</span></header><small>'+escape(SLOTS.find(s=>s[0]===row.slot)?.[1]||row.slot)+
           (row.mobileEnhancement?' · Cấp Wiki '+money(row.displayedLevel||0)+(fallback?' · Thương nhân bổ sung (mô phỏng), Chỉ huy '+min:' · Giá nguồn Wiki'):' · Cấp '+row.requiredLevel)+'</small><p>'+byStat(row.stats)+'</p>'+
           '<div class="nli-buttons"><span>'+priceText(cost,' · ')+'</span>'+
