@@ -2446,6 +2446,55 @@ def main():
             crosswalk.maps.length===249&&crosswalk.maps.reduce((n,m)=>n+m.added.length,0)===160&&
             npcIds.length===5063&&new Set(npcIds).size===5063;
           checks.i05CanonicalGateGraph=gateAudit.maps===249&&gateAudit.reachable===249&&gateAudit.npcCount===5063&&gateAudit.blocked.length===0;
+          // I05 final-map checkpoint: seed only prior legal clears in an isolated
+          // QA fixture, then exercise native failure/retry and settlement. This
+          // deliberately does not assert an earned end-to-end combat playthrough.
+          const checkpointBase=structuredClone(q.getGame()),lastId=npcIds.at(-1);
+          const lastMapId=crosswalk.maps.find(x=>c.map(x.id).npcs.some(n=>n.id===lastId))?.id;
+          const lastMap=c.map(lastMapId),lastNpc=lastMap?.npcs.at(-1);
+          if(!lastNpc||lastNpc.id!==lastId)throw Error('I05 final map order drift');
+          const checkpoint=structuredClone(checkpointBase),progress=window.__NL_MOBILE_CAMPAIGN_PROGRESS__;
+          checkpoint.nlContentC.cleared=Object.fromEntries(npcIds.slice(0,-1).map(id=>[id,true]));
+          checkpoint.nlContentC.mapsCleared=Object.fromEntries(crosswalk.maps.filter(x=>x.id!==lastMapId).map(x=>[x.id,true]));
+          checkpoint.nlContentC.mobileCommanderLevel=440;
+          checkpoint.silver=1000000;checkpoint.grain=1000000;checkpoint.reserve=1000;
+          checkpoint.nlClassicA.orders=60;
+          const cpHero=checkpoint.roster[0];
+          checkpoint.slots=[cpHero,null,null,null,null,null,null,null,null];
+          checkpoint.hero[cpHero].troops=300;
+          q.closeBattle('city');q.setGame(checkpoint);
+          const cpBefore=q.getGame(),cpProgress=progress(cpBefore);
+          checks.i05LastMapReachable=cpProgress.npcCleared===5062&&cpProgress.mapsCompleted===248&&!cpProgress.campaignComplete&&
+            c.nextNpc()?.n?.id===lastId&&c.readyNpc(lastId)&&!c.canReplayNpc(lastId);
+          const lossLaunched=c.startNpc(lastId),lossBattle=q.debugBattle();
+          if(lossBattle){for(const u of lossBattle.p)u.hp=0;if(!lossBattle.finished)q.finishBattle();}
+          const lost=q.getGame();
+          checks.i05DefeatNoLoot=lossLaunched&&lossBattle?.finished&&!lossBattle.won&&
+            !lost.nlContentC.cleared[lastId]&&!lost.nlContentC.mapsCleared[lastMapId]&&
+            lost.silver===cpBefore.silver&&lost.grain===cpBefore.grain-lossBattle.cost&&
+            lost.nlClassicA.orders===cpBefore.nlClassicA.orders-1&&
+            lost.nlClassicA.merit===cpBefore.nlClassicA.merit&&
+            Object.keys(lossBattle.report?.rewards||{}).length===0;
+          q.closeBattle('city');
+          const reserveBefore=q.getGame();
+          for(let i=0;i<3&&q.getGame().hero[cpHero].troops<30;i++)q.giveTroops(cpHero);
+          const recovered=q.getGame();
+          checks.i05DefeatRecovery=!!c.readyNpc(lastId)&&recovered.hero[cpHero].troops>=30&&
+            (reserveBefore.hero[cpHero].troops>=30||recovered.reserve<reserveBefore.reserve)&&
+            recovered.nlClassicA.orders===lost.nlClassicA.orders;
+          const victoryLaunched=c.startNpc(lastId),winBattle=q.debugBattle();
+          if(winBattle){for(const u of winBattle.e)u.hp=0;if(!winBattle.finished)q.finishBattle();}
+          const cpWon=q.getGame(),cpDone=progress(cpWon);
+          checks.i05FinalMapSettlement=victoryLaunched&&winBattle?.won&&cpWon.nlContentC.mapsCleared[lastMapId]===true&&
+            cpDone.campaignComplete&&cpDone.npcCleared===5063&&cpDone.mapsCompleted===249&&
+            cpDone.mapsRewarded===249&&!c.nextNpc()&&!c.readyNpc(lastId)&&c.canReplayNpc(lastId)&&
+            JSON.stringify(cpWon.cleared)===JSON.stringify(cpBefore.cleared);
+          const settledSnapshot=g=>JSON.stringify([g.silver,g.grain,g.gold,g.prestige,g.nlClassicA.merit,g.nlContentC.cleared,g.nlContentC.mapsCleared,g.nlItemsV1,g.battleReports.length]);
+          q.finishBattle();checks.i05FinalMapOnce=settledSnapshot(q.getGame())===settledSnapshot(cpWon);
+          q.closeBattle('city');q.setGame(JSON.parse(JSON.stringify(cpWon)));
+          checks.i05FinalMapSave=q.getGame().version===5&&progress(q.getGame()).campaignComplete&&
+            !c.nextNpc()&&!c.readyNpc(lastId)&&c.canReplayNpc(lastId);
+          q.setGame(checkpointBase);
           // Late-game QA fixture: legal IDs only. No claim of earned campaign completion.
           const seasonBase=structuredClone(q.getGame()),seasonFixture=structuredClone(seasonBase);
           seasonFixture.nlContentC.cleared=Object.fromEntries(npcIds.map(id=>[id,true]));
