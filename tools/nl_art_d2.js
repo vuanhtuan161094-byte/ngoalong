@@ -235,6 +235,17 @@ function polishedFx(ctx,u,pos,v,f){
  }else{ctx.restore();return;}
  ctx.restore();metrics.polishFx++;metrics.byFxKind[k]=(metrics.byFxKind[k]||0)+1;
 }
+// Short sprite clips: one release and one continuous impact. No new
+// particle system, atlas generation, event or gameplay clock.
+// The 570 ms impact runs once instead of restarting its animation at fade.
+const spriteTints=Object.freeze({rage:'#f8be65',fire:'#ff994d',water:'#84d9ff',lightning:'#c8adff',poison:'#9ede7a',heal:'#a9efb3',guard:'#f5d897',strategy:'#e3c68d',curse:'#ba89e8',dragon:'#81e1b8',blade:'#ffe2a0',arrow:'#f5dfa0',charge:'#edb67d',morale:'#ffe0a0'});
+function spriteTiming(elapsed,phase,secondary){
+ const start=phase===0?0:phase===1?220:secondary&&elapsed>=800?800:430;
+ const end=phase===0?220:phase===1?430:secondary&&elapsed<800?800:1000;
+ const t=clamp((elapsed-start)/(end-start),0,1);
+ const alpha=clamp(t/.10,0,1)*clamp((1-t)/.24,0,1);
+ return {t,alpha:alpha*.97,scale:1+.10*Math.sin(Math.PI*t)};
+}
 function effects(ctx,u,now,pos,v){
  if(!v.active||(!v.actor&&!v.hit&&!v.cue))return;
  const f=family(u),af=family(v.ev?.attacker),row=families.indexOf(af),phase=['charge','release','contact','fade'].indexOf(v.phase);
@@ -257,15 +268,36 @@ function effects(ctx,u,now,pos,v){
  else if((v.hit||v.cue)&&phase>=2){
    // A status cue must not swallow the actual damage impact.
    const impact=motif?.[2]||(k==='heal'||k==='support'?'TX_shiqi_BUFF':k==='magic'?'TX_hit_0104':familyPair?.[1]);
-   desired=phase===2&&v.hit?impact:(v.cue||statusId||impact);
+   const secondary=v.cue||statusId;
+   desired=v.hit&&v.elapsed<800?impact:(secondary||impact);
  }
  const actualId=sourceEffects[desired]?desired:sourceEffects[sourceId]?sourceId:null;
  const a=sourceEffects[actualId];
- if(a){const t=phase===0?v.elapsed/220:phase===1?(v.elapsed-220)/210:phase===2?(v.elapsed-430)/220:(v.elapsed-650)/350;ctx.save();ctx.globalAlpha=phase===3?.55:.9;if(atlasCel(ctx,actualId,a,Math.floor(clamp(t,0,1)*(a.frames-1)),pos.x,pos.y+22,Boolean(v.ev?.skill)?135:90,Boolean(v.ev?.skill)?135:90)){metrics.sourceFx++;metrics.bySourceFx[actualId]=(metrics.bySourceFx[actualId]||0)+1;metrics.byPhase[v.phase]=(metrics.byPhase[v.phase]||0)+1;}ctx.restore();}
+ let painted=false;
+ if(a){
+   const secondary=Boolean(v.hit&&(v.cue||statusId));
+   const timing=spriteTiming(v.elapsed,phase,secondary);
+   // Single source sprite per unit. Modest glow and a smooth fade, no extra
+   // full-screen layers; use actual atlas frames in chronological order.
+   const size=(skill?(phase===0?126:152):98)*timing.scale;
+   const index=Math.floor(timing.t*(a.frames-1));
+   ctx.save();ctx.globalAlpha=timing.alpha;
+   ctx.shadowColor=spriteTints[profile]||'#efd6a2';ctx.shadowBlur=skill?5:2;
+   painted=atlasCel(ctx,actualId,a,index,pos.x,pos.y+28,size,size);
+   if(painted&&timing.alpha>.01){
+     metrics.sourceFx++;metrics.bySourceFx[actualId]=(metrics.bySourceFx[actualId]||0)+1;metrics.byPhase[v.phase]=(metrics.byPhase[v.phase]||0)+1;
+     metrics.lastSprite={id:actualId,index,frames:a.frames,elapsed:v.elapsed,alpha:timing.alpha,phase:v.phase};
+   }
+   ctx.restore();
+ }
  const show=v.actor&&phase<2||(v.hit||v.cue)&&phase>=2;
  if(show&&ready(fx)){
    ctx.save();ctx.globalAlpha=phase===3?.55:.88;ctx.globalCompositeOperation='screen';
-   if(!a||!ready(atlasImages.get(actualId))){if(cel(ctx,fx,row,phase,pos.x,pos.y+22,74,77,u.team==='e'))metrics.fx++;}else metrics.fx++;
+   if(!painted){
+     const timing=spriteTiming(v.elapsed,phase,Boolean(v.hit&&(v.cue||statusId)));
+     ctx.globalAlpha=timing.alpha;
+     if(cel(ctx,fx,row,phase,pos.x,pos.y+22,skill?100:82,skill?105:85,u.team==='e'))metrics.fx++;
+   }else metrics.fx++;
    ctx.restore();
  }
  // Ranged trail is anchored to actual native recorded hit targets.
@@ -364,6 +396,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  sourceInventory:()=>fxInventory.map(x=>({...x})),
  semanticProfiles:()=>JSON.parse(JSON.stringify(semanticProfiles)),
  semanticProfile:(ev,f,k)=>semanticProfile(ev,f,k),
+ spriteTiming:(elapsed,phase,secondary=false)=>spriteTiming(elapsed,phase,secondary),
  sourceReady:()=>Object.keys(sourceTroops).every(id=>ready(atlasImages.get(id)))&&[...liveFxIds].filter(id=>sourceEffects[id]).every(id=>ready(atlasImages.get(id))),
  raster:()=>({p41:[p41.naturalWidth,p41.naturalHeight],p5:[p5.naturalWidth,p5.naturalHeight]}),
  sourcePosition:(u,now)=>sourceSquadPosition(u,coords(u),visual(u,now)),

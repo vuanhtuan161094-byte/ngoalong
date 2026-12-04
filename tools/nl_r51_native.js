@@ -26,7 +26,7 @@ function choose(cur){
  return 'slash';
 }
 function update(now){prepare();const cur=battle?.current;if(!cur||battle.mode==='cltq'||battle.finished||mode==='fast'||battle.speed!==1||!cur.skill||!cur.attacker?.id||cur.mode==='stunned'||cur.mode==='dot'){if(cur&&flow?.cur===cur&&!battle.finished&&(mode==='fast'||battle.speed!==1))battle.next=Math.min(battle.next,Date.now()+Math.max(170,1100/battle.speed));flow=null;return null;}if(flow?.cur===cur)return flow;if(!ready(image(artFor(cur.attacker.id)))){flow=null;return null;}
- const duration=mode==='cinematic'?4500:3500,lead=350,cutEnd=mode==='cinematic'?2950:2100,impact=duration-400;
+ const duration=mode==='cinematic'?4800:3800,lead=350,cutEnd=mode==='cinematic'?2950:2100,impact=duration-700;
  flow={cur,start:cur.time,duration,lead,cutEnd,impact,art:choose(cur)};return flow;
 }
 function frame(f,now){const t=clamp(now-f.start,0,f.duration);if(t<f.lead)return {phase:'lead',native:219*t/f.lead,t};if(t<f.cutEnd)return {phase:'cutin',native:219,t};if(t<f.impact)return {phase:'release',native:220+209*(t-f.cutEnd)/(f.impact-f.cutEnd),t};return {phase:'result',native:430+530*(t-f.impact)/(f.duration-f.impact),t};}

@@ -30,7 +30,7 @@ def main():
     const q=__P2_QA__,b=q.debugBattle();
     const snapshot=()=>({save:structuredClone(q.getGame()),events:structuredClone(b.events),units:[...b.p,...b.e].map(u=>[u.id,u.hp,u.morale,structuredClone(u.effects)])});
     const before=snapshot();
-    const frames=[170,1100,2600,3140].map(ms=>__NL_R51_QA__.captureAt(ms));
+    const frames=[170,1100,2600,3400].map(ms=>__NL_R51_QA__.captureAt(ms));
     const after=snapshot(),changed=Object.keys(before).filter(k=>JSON.stringify(before[k])!==JSON.stringify(after[k]));
     return {frames,changed,beforeEvents:before.events.length,afterEvents:after.events.length};
   }""")
@@ -47,6 +47,12 @@ def main():
   assert all(metrics['bySourceFx'].get(id,0)>0 for id in ['txf_96_2','TX_sf_0122','TX_hit_0122']),metrics
   profiles=page.evaluate('__NL_ART_D2_QA__.semanticProfiles()')
   assert len(profiles)==14 and all(id in {x['id'] for x in inventory} for row in profiles.values() for id in row),profiles
+  timing=page.evaluate("""()=>{
+   const d=__NL_ART_D2_QA__,s=d.spriteTiming;
+   return {start:s(430,2),mid:s(650,2),late:s(790,3),end:s(1000,3)};
+  }""")
+  assert timing['start']['t']==0 and timing['end']['t']==1 and timing['end']['alpha']==0,timing
+  assert 0<timing['mid']['t']<timing['late']['t']<1 and timing['mid']['alpha']>0,timing
   assert not errors,errors
   w,h=frames[0].size;sheet=Image.new('RGB',(w*2,h*2))
   for i,im in enumerate(frames):sheet.paste(im,((i%2)*w,(i//2)*h))
