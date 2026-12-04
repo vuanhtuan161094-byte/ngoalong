@@ -246,7 +246,8 @@
       return limit;
     }
     function dailyWindow(s,key,now) {
-      const day=Math.floor(now/86400000),previous=s.dailyUsage[key];
+      const previous=s.dailyUsage[key],current=Math.floor(now/86400000);
+      const day=Number.isSafeInteger(previous?.day)?Math.max(current,previous.day):current;
       return {day,used:previous&&previous.day===day?previous.used:0};
     }
     function operate(game,s,input) {

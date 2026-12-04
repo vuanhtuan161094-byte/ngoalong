@@ -70,6 +70,10 @@ const NL_A_RECRUIT_BY_ID = new Map(NL_A_RECRUIT.map(row=>[row.id,row]));
 const NL_A_TAX_DAILY = 12, NL_A_TALK_DAILY=3, NL_A_ORDERS_CAP=60;
 const NL_A_ORDER_MS=30*60*1000;
 let nlARecruitFilter='story';
+function nlABudgetDay(previous,current){
+ const iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+ return ((iso(previous)&&iso(current))||(Number.isSafeInteger(previous)&&Number.isSafeInteger(current)))&&previous>current?previous:current;
+}
 function nlAState(){
   const now=Date.now(),today=dayId();
   if(!game.nlClassicA || typeof game.nlClassicA!=='object' || Array.isArray(game.nlClassicA)) {
@@ -87,10 +91,10 @@ function nlAState(){
   if(!Array.isArray(a.taxReceipts))a.taxReceipts=[];
   if(!Array.isArray(a.meritReceipts))a.meritReceipts=[];
   if(!Array.isArray(a.orderReceipts))a.orderReceipts=[];
-  if(a.taxDay!==today){a.taxDay=today;a.taxUsed=0;}
+  const taxDay=nlABudgetDay(a.taxDay,today);if(a.taxDay!==taxDay){a.taxDay=taxDay;a.taxUsed=0;}
   // Imported Save v5 can have a stale tax counter but still retain paid receipts.
   // Recover the consumed daily quota; never pay a receipt a second time.
-  const taxPrefix='tax:'+today+':';
+  const taxPrefix='tax:'+a.taxDay+':';
   const consumed=a.taxReceipts.reduce((max,receipt)=>{
     if(typeof receipt!=='string'||!receipt.startsWith(taxPrefix))return max;
     const suffix=receipt.slice(taxPrefix.length);
@@ -99,8 +103,8 @@ function nlAState(){
     return Number.isSafeInteger(n)&&n>=1&&n<=NL_A_TAX_DAILY?Math.max(max,n):max;
   },0);
   a.taxUsed=Math.min(NL_A_TAX_DAILY,Math.max(a.taxUsed,consumed));
-  if(a.talkDay!==today){a.talkDay=today;a.talkUsed=0;}
-  if(!Number.isFinite(a.lastOrderAt)||a.lastOrderAt>now)a.lastOrderAt=now;
+  const talkDay=nlABudgetDay(a.talkDay,today);if(a.talkDay!==talkDay){a.talkDay=talkDay;a.talkUsed=0;}
+  if(!Number.isFinite(a.lastOrderAt)||a.lastOrderAt<0)a.lastOrderAt=now;
   const generated=Math.floor((now-a.lastOrderAt)/NL_A_ORDER_MS);
   if(generated>0){a.orders=Math.min(NL_A_ORDERS_CAP,a.orders+generated);a.lastOrderAt+=generated*NL_A_ORDER_MS;}
   a.orders=Math.min(NL_A_ORDERS_CAP,a.orders);
@@ -139,7 +143,7 @@ payment=function(cost){
 // U1.6: both tax entry points share the same total daily allowance.
 function nlACityTaxUsed(){
  const row=game.nlCity?.dailyUsage?.['nl_city_tax_office|tax'];
- return row?.day===Math.floor(Date.now()/86400000)&&Number.isSafeInteger(row.used)&&row.used>=0?row.used:0;
+ return Number.isSafeInteger(row?.day)&&row.day>=Math.floor(Date.now()/86400000)&&Number.isSafeInteger(row.used)&&row.used>=0?row.used:0;
 }
 function nlATaxRemaining(){return Math.max(0,NL_A_TAX_DAILY-nlAState().taxUsed-nlACityTaxUsed());}
 function nlATax(){
@@ -149,7 +153,7 @@ function nlATax(){
   const silver=100+(game.buildings.palace||1)*125+(game.buildings.market||1)*35;
   const prestige=2+Math.floor((game.buildings.palace||1)/4);
   const receipt='tax:'+a.taxDay+':'+(a.taxUsed+1);
-  if(a.taxReceipts.includes(receipt))return false;
+  if(a.taxReceipts.includes(receipt)||!Number.isSafeInteger(game.silver+silver)||!Number.isSafeInteger(game.prestige+prestige))return false;
   game.silver+=silver;game.prestige+=prestige;
   a.taxUsed++;a.taxReceipts.push(receipt);a.taxReceipts=a.taxReceipts.slice(-90);
   log('Thành Chính · thu thuế +'+fmt(silver)+' Bạc, +'+prestige+' Uy danh (PROJECT SIMULATED).');

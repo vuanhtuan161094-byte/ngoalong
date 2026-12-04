@@ -32,7 +32,7 @@ const owned=id=>typeof id==='string'&&game.roster.includes(id)&&Object.hasOwn(ga
 const completed=n=>typeof nlProgressionGate==='function'?nlProgressionGate(n):game.cleared.includes(n);
 const lv=id=>clamp(nat(game.nlCity?.levels?.[id]),0,20);
 const nation=()=>game.nlClassicWorldA4?.nation||'neutral';
-const today=()=>dayId();
+const today=()=>{const previous=game.nlClassicAdvanced?.day,current=dayId(),iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);return ((iso(previous)&&iso(current))||(Number.isSafeInteger(previous)&&Number.isSafeInteger(current)))&&previous>current?previous:current;};
 function state(){
  if(!obj(game.nlClassicAdvanced))game.nlClassicAdvanced={};
  const s=game.nlClassicAdvanced;s.version=VERSION;

@@ -246,7 +246,7 @@ function trainingBuy(kind,n){
 }
 // Earned-only daily training rewards: single claim per milestone and day.
 const DAILY_TRAINING=[{wins:3,fragment:15,exp:15000,horse:50000,ngoc:100,stone:1},{wins:6,fragment:25,exp:25000,horse:100000,ngoc:200,stone:2},{wins:10,fragment:40,exp:40000,horse:200000,ngoc:350,stone:3,tuLong:5}];
-function trainingDaily(){const s=state(),day=dayId();if(s.trainingDaily?.day!==day)s.trainingDaily={day,wins:0,claimed:{}};return s.trainingDaily;}
+function trainingDaily(){const s=state(),day=contentBudgetDay(s.trainingDaily?.day,dayId());if(s.trainingDaily?.day!==day)s.trainingDaily={day,wins:0,claimed:{}};return s.trainingDaily;}
 function trainingVictory(){const d=trainingDaily();d.wins=Math.min(10,nat(d.wins)+1);}
 function trainingClaim(index){
  const q=DAILY_TRAINING[index],d=trainingDaily();
@@ -1382,14 +1382,17 @@ function campaignGateAudit(maps){
  return {classification:'STATIC_GATE_REACHABILITY_NOT_COMBAT_ACCEPTANCE',maps:maps.length,reachable:maps.length-pending.length,
   npcCount:clears,commanderLevel:level,rounds,unknown,blocked:pending.map(m=>({id:m.id,required:m.sourceUnlockLevel}))};
 }
+function contentBudgetDay(previous,current){
+ const iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+ return ((iso(previous)&&iso(current))||(Number.isSafeInteger(previous)&&Number.isSafeInteger(current)))&&previous>current?previous:current;
+}
 function seasonSnapshot(g=game,day=dayId()){
  const raw=g?.nlContentC?.season;
  const z=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
  const number=nat(z.number),wins=number?nat(z.wins):0;
  // Keep the latest observed local day; a backwards device clock must not reopen the daily budget.
  // dayId uses a sortable YYYY-MM-DD key. Retain legacy/non-date test keys as before.
- const validDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
- const budgetDay=validDay(z.day)&&validDay(day)&&z.day>day?z.day:day;
+ const budgetDay=contentBudgetDay(z.day,day);
  return {number,wins,totalWins:Math.max(wins,nat(z.totalWins)),bestWins:Math.max(wins,nat(z.bestWins)),
   serial:nat(z.serial),day:budgetDay,attempts:z.day===budgetDay?Math.min(SEASON_ATTEMPTS,nat(z.attempts)):0,
   pending:typeof z.pending==='string'?z.pending:null,rivalWins:Object.fromEntries(SEASON_AI_PROFILES.map(p=>[p.id,Math.min(nat(z.rivalWins?.[p.id]),wins)]))};
@@ -1550,7 +1553,8 @@ function state(){
  s.mobileCommanderLevel=Math.min(440,Math.max(10,nat(s.mobileCommanderLevel),10+2*window.__NL_MOBILE_CLEAR_COUNT__(game)));s.mobileCommanderXp=s.mobileCommanderLevel===440?0:Math.min(999,nat(s.mobileCommanderXp));
  migrateMobileSeals(s);
  s.version=2;
- if(s.repeatDay!==dayId()){s.repeatDay=dayId();s.npcRepeat={};}
+ const repeatDay=contentBudgetDay(s.repeatDay,dayId());
+ if(s.repeatDay!==repeatDay){s.repeatDay=repeatDay;s.npcRepeat={};}
  s.extraFloor=clamp(nat(s.extraFloor),0,NL_CONTENT_C_TOWER.maxFloor-NL_CONTENT_C_TOWER.nativeFloors);s.soul=nat(s.soul);
  return s;
 }
@@ -3842,14 +3846,20 @@ function navalState(){
  const s=state();if(!obj(s.navalCombat))s.navalCombat={};
  const n=s.navalCombat;
  if(!obj(n.cleared))n.cleared={};if(!obj(n.settled))n.settled={};
- n.serial=nat(n.serial);if(n.day!==dayId()){n.day=dayId();n.attempts=0;}n.attempts=nat(n.attempts);
+ n.serial=nat(n.serial);
+ // Older saves only retain boolean receipt IDs. All pre-migration launches
+ // precede the next serial; no live battle is restored from Save v5.
+ if(!Number.isSafeInteger(n.settledThrough)||n.settledThrough<0){n.settledThrough=n.serial;n.pendingId=null;n.pendingRoute=null;}
+ n.settledThrough=Math.min(n.serial,n.settledThrough);
+ if(Object.keys(n.settled).length>64)n.settled=Object.fromEntries(Object.entries(n.settled).slice(-64));
+ const day=contentBudgetDay(n.day,dayId());if(n.day!==day){n.day=day;n.attempts=0;}n.attempts=nat(n.attempts);
  return n;
 }
 function navalQuote(id){
  const i=NAVAL_ROUTES.findIndex(x=>x.id===id),r=NAVAL_ROUTES[i];if(!r)return null;
  const n=navalState(),city=game.nlCity?.levels||{},ships=nat(game.nlClassicAdvanced?.naval?.ships);
  const first=!n.cleared[id],reward={silver:Math.floor(r.silver*(first?1:.45)),grain:Math.floor(r.grain*(first?1:.45)),prestige:first?Math.floor(r.merit/2):0,merit:Math.floor(r.merit*(first?1:.45))};
- const ready=!battle&&(typeof nlProgressionGate==='function'?nlProgressionGate(r.gate):game.cleared.includes(r.gate))&&nat(city.nl_city_naval_port)>=r.port&&nat(city.nl_city_naval_drill)>=1&&ships>=r.ships&&n.attempts<2&&(i===0||!!n.cleared[NAVAL_ROUTES[i-1].id])&&nlAState().orders>=1&&game.slots.some(h=>h&&game.hero[h]?.troops>=30);
+ const ready=!battle&&(typeof nlProgressionGate==='function'?nlProgressionGate(r.gate):game.cleared.includes(r.gate))&&nat(city.nl_city_naval_port)>=r.port&&nat(city.nl_city_naval_drill)>=1&&ships>=r.ships&&n.serial<Number.MAX_SAFE_INTEGER&&n.attempts<2&&(i===0||!!n.cleared[NAVAL_ROUTES[i-1].id])&&nlAState().orders>=1&&game.slots.some(h=>h&&game.hero[h]?.troops>=30);
  return {...r,first,reward,ready,attempts:n.attempts};
 }
 function navalPlayerShip(u,drill){
@@ -3868,16 +3878,17 @@ function startNaval(id){
  const units=q.ids.map((ship,i)=>{const t=MOBILE_TROOPS.units[ship];return {slot:[1,3,5,0,8][i],name:t?.name||'Thủy quân',label:t?.typeName||'Thuyền',role:q.roles[i],skill:i===0?'Thủy Công':i===q.ids.length-1?'Hỏa Công':'Liên Nỏ',troops:250+q.stage*90,sourceTroopId:ship,sourceTroopType:t?.typeName,provenance:'SOURCE_SHIP_SIMULATED_NAVAL_OBJECTIVE'};});
  const objective={kind:'naval',id:'naval-'+serial,routeId:id,title:q.name,boss:true,scale:q.stage,xp:95+q.stage*12,first:q.first,reward:q.reward};
  if(!openObjective(objective,units,q.stage))return false;
- const saved=navalState();saved.serial=serial;saved.attempts++;
+ const saved=navalState();saved.serial=serial;saved.attempts++;saved.pendingId=objective.id;saved.pendingRoute=id;
  const drill=nat(game.nlCity?.levels?.nl_city_naval_drill);
  for(const u of battle.p)navalPlayerShip(u,drill);
  battle.opening=p2Snapshot();nlContentCApplyOpening();save();renderBattleShell();return true;
 }
 function settleNaval(o){
  const n=navalState(),r=NAVAL_ROUTES.find(x=>x.id===o.routeId);
- if(!r||typeof o.id!=='string'||n.settled[o.id]||!obj(o.reward))return {};
+ if(!r||o.id!=='naval-'+n.serial||o.id!==n.pendingId||o.routeId!==n.pendingRoute||n.serial<=n.settledThrough||n.settled[o.id]||!obj(o.reward))return {};
  const first=!n.cleared[r.id],reward={silver:Math.floor(r.silver*(first?1:.45)),grain:Math.floor(r.grain*(first?1:.45)),prestige:first?Math.floor(r.merit/2):0};
- n.settled[o.id]=true;n.cleared[r.id]=true;trainingVictory();awardMerit(o,Math.floor(r.merit*(first?1:.45)));
+ n.settled[o.id]=true;n.settledThrough=n.serial;n.pendingId=null;n.pendingRoute=null;
+ n.settled=Object.fromEntries(Object.entries(n.settled).slice(-64));n.cleared[r.id]=true;trainingVictory();awardMerit(o,Math.floor(r.merit*(first?1:.45)));
  return reward;
 }
 nlContentCNaval=Object.freeze({routes:()=>NAVAL_ROUTES.map(x=>navalQuote(x.id)),start:startNaval,state:()=>structuredClone(navalState())});
@@ -3941,13 +3952,13 @@ nlContentCSettle=function(o){
   if(o.repeat){if(!campaignRepeatReady(o.id,s))return {};o.mobileDropRolls=rollMobileCampaignDrops(r);s.npcRepeat[o.id]=npcRepeatCount(o.id)+1;trainingVictory();awardMerit(o,npcMerit(r,true));return {...npcReward(r,true),...sealCurrencyReward(r,true)};}
   if(!campaignNpcReady(r,s))return {};
   o.mobileDropRolls=rollMobileCampaignDrops(r);
-  s.cleared[o.id]=true;s.soul+=r.n.boss?15:5;trainingVictory();
-  s.bookExp+=100+npcDifficulty(r)*10;s.horsePoints+=1000+npcDifficulty(r)*50;if(r.n.boss)s.bookFragments+=5;
+  s.cleared[o.id]=true;contentCredit(s,'soul',r.n.boss?15:5);trainingVictory();
+  contentCredit(s,'bookExp',100+npcDifficulty(r)*10);contentCredit(s,'horsePoints',1000+npcDifficulty(r)*50);if(r.n.boss)contentCredit(s,'bookFragments',5);
   // Public technology price tables are exact; earned-only currency sources are simulated.
-  const science=1+Math.floor(npcDifficulty(r)/10);s.mobileTechPoints+=science;o.mobileTechPoints=science;
+  const science=1+Math.floor(npcDifficulty(r)/10);o.mobileTechPoints=contentCredit(s,'mobileTechPoints',science);
   const reward={...npcReward(r),...sealCurrencyReward(r)};let merit=npcMerit(r);
   if(s.mapsCleared[r.map.id]!==true&&r.map.npcs.every(n=>s.cleared[n.id]===true)){
-   s.mapsCleared[r.map.id]=true;const tripod=2+Math.floor(npcDifficulty(r)/5);s.mobileTechTripods+=tripod;o.mobileTechTripods=tripod;const bonus=mapBonus(r.map);s.soul+=bonus.soul;merit+=40+Math.floor(npcDifficulty(r)*2);
+   s.mapsCleared[r.map.id]=true;const tripod=2+Math.floor(npcDifficulty(r)/5);o.mobileTechTripods=contentCredit(s,'mobileTechTripods',tripod);const bonus=mapBonus(r.map);contentCredit(s,'soul',bonus.soul);merit+=40+Math.floor(npcDifficulty(r)*2);
    for(const k of ['silver','gold','grain','prestige'])reward[k]=(reward[k]||0)+(bonus[k]||0);
    reward.chienTich+=1000+r.map.gate*150;
    if(Object.entries(s.mapsCleared).filter(([id,won])=>won===true&&MAP.has(id)).length%25===0)reward.hoPhu+=1;
@@ -3955,7 +3966,7 @@ nlContentCSettle=function(o){
   awardMerit(o,merit);return reward;
  }
  if(o.kind==='tower'&&o.floor===floor()+1&&o.floor<=NL_CONTENT_C_TOWER.maxFloor){
-  s.extraFloor++;trainingVictory();const reward=towerRewards(o.floor);s.soul+=reward.soul;awardMerit(o,15+o.floor*2);return {silver:reward.silver,grain:reward.grain,prestige:reward.prestige,chienTich:1000+o.floor*200,hoPhu:o.floor%10===0?1:0};
+  s.extraFloor++;trainingVictory();const reward=towerRewards(o.floor);contentCredit(s,'soul',reward.soul);awardMerit(o,15+o.floor*2);return {silver:reward.silver,grain:reward.grain,prestige:reward.prestige,chienTich:1000+o.floor*200,hoPhu:o.floor%10===0?1:0};
  }
  return {};
 };
@@ -5814,9 +5825,12 @@ function sealStatsForRuntime(id,level,rank){
 }
 function legacySealStats(){return {classification:'SIMULATED',activationCost:'500 + 250 × destination rank Chiến Tích',flatPointScale:SEAL_FLAT_SCALE,discount:'UNRESOLVED'};}
 const oldMobileSealCredit=credit;
-credit=function(kind,amount){if(kind==='chienTich'||kind==='hoPhu'){const s=state();s[kind]+=Math.max(0,nat(amount));return;}if(kind==='gold'){state();game.gold+=Math.max(0,nat(amount));return;}return oldMobileSealCredit(kind,amount);};
+// Saturate only at JS's representable integer ceiling, never wrap or reset an earned wallet.
+function contentCredit(owner,key,amount){const old=nat(owner[key]),added=Math.min(nat(amount),Number.MAX_SAFE_INTEGER-old);owner[key]=old+added;return added;}
+credit=function(kind,amount){if(kind==='chienTich'||kind==='hoPhu'){contentCredit(state(),kind,amount);return;}if(kind==='gold'){state();contentCredit(game,'gold',amount);return;}return oldMobileSealCredit(kind,amount);};
 const oldMobileSealPayment=payment;
 payment=function(cost){
+ if(cost&&['chienTich','hoPhu','gold'].some(k=>Object.hasOwn(cost,k)&&(!Number.isSafeInteger(cost[k])||cost[k]<0)))return false;
  const sealCost={chienTich:nat(cost?.chienTich),hoPhu:nat(cost?.hoPhu)},goldCost=nat(cost?.gold),other={...(cost||{})};delete other.chienTich;delete other.hoPhu;delete other.gold;
  const s=state();if(s.chienTich<sealCost.chienTich||s.hoPhu<sealCost.hoPhu)return false;
  if(game.gold<goldCost)return false;

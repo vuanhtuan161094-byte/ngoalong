@@ -36,7 +36,9 @@ function state(){
  if(!obj(s.plots))s.plots={};
  if(!obj(s.rebirth))s.rebirth={};
  if(!Array.isArray(s.receipts))s.receipts=[];
- if(s.day!==dayId()){s.day=dayId();s.progress={};s.claimed=[];}
+ const current=dayId(),iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+ const day=((iso(s.day)&&iso(current))||(Number.isSafeInteger(s.day)&&Number.isSafeInteger(current)))&&s.day>current?s.day:current;
+ if(s.day!==day){s.day=day;s.progress={};s.claimed=[];}
  if(!obj(s.progress))s.progress={};
  if(!Array.isArray(s.claimed))s.claimed=[];
  for(const k of ['patrol','trade','train','harvest'])s.progress[k]=nat(s.progress[k]);
