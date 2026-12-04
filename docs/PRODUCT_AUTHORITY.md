@@ -77,3 +77,11 @@ The one-game runtime consolidation contract is [ONE_GAME_CONSOLIDATION.md](ONE_G
 
 ## 2026-12-02 — Owner decision: E UI Studio
 Desktop Web 1280×720 only. Mobile VNG remains a reference, not target platform. No mobile layout or visual acceptance work. Binding workflow: docs/E_GAME_UI_STUDIO.md. Mockup approval before implementation. Original UI/environment concepts permitted; approved character art remains unchanged unless explicitly authorized. ONE GAME, Save v5, no merge, no version bump, no Codex Cloud. Preserve gameplay.
+
+
+## 2026-12-04 — Owner-approved E04 hybrid visual direction (R2)
+The owner approved R2 from Studio run 47279071540 / exact commit 5282120acf2a6ded831472f25e29732e4392d574, then restricted ink-wash styling to the **city map, its architecture and immediate scenery only**. This is the binding override to earlier visual directions, not approval of every R2 composition or of any runtime change.
+- City: premium Vietnamese/East Asian ink-wash and mineral-color landscape, readable architecture, spatial hierarchy, restrained texture. Use original, traceable layered assets. No baked controls.
+- All other screens: preserve Royal Crimson and existing native visual identity. Keep all 374 hero IDs and approved CG assets, P4.1 troop sprites, battlefield art, world-map art, item/icon assets and R4 Native VFX. Do not apply an ink filter, recolor or redraw them. Missing UI art may be produced only within E04.
+- Work in E04 only, using native source/generator, not editing generated HTML manually. Retain 1280×720 desktop Web, locked navigation and transaction controls; do not alter gameplay, Save v5, IDs or combat/reward authority. No E05, version bump, merge or Codex Cloud.
+- Acceptance sequence: city environment and building ID registry; each real UI screen independently; real canonical runtime captures, four panels per review image. Design/Studio evidence must be labelled separately from runtime evidence. No final acceptance from CI alone. Owner reviews final grouped captures rather than each asset in isolation.
