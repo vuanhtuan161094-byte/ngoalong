@@ -415,6 +415,10 @@ def payload(private_wly2=None) -> str:
         not e04_city_pack.get("background", "").startswith("data:image/webp;base64,") or
         not all(isinstance(v, str) and v.startswith("data:image/webp;base64,") for v in e04_city_pack["sprites"].values())):
         raise ValueError("E04 modular city pack missing or invalid")
+    e04_registry = json.loads((ROOT / "assets/ngoalong/ui/royal-crimson/architecture-production-registry.json").read_text(encoding="utf-8"))
+    e04_expected = {e["id"] for e in e04_registry["entries"]} | {"tavern", "art_bridge", "art_gate", "art_pavilion", "art_wall_corner", "art_wall_straight", "art_watchtower"}
+    if len(e04_expected) != 45 or set(e04_city_pack["sprites"]) != e04_expected:
+        raise ValueError("E04 city exact-ID coverage drift")
     e04_city = (TOOLS / "nl_e04_city_modular.js").read_text(encoding="utf-8")
     if e04_city.count("__NL_E04_CITY_PACK__") != 1 or "</script" in e04_city.lower():
         raise ValueError("Invalid modular city runtime")

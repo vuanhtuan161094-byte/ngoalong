@@ -6,10 +6,10 @@ const app=document.getElementById('app');
 if(!app||!pack||pack.schema!==1)return;
 const alias=id=>({palace:'nl_city_hall',wall:'walls',warehouse:'nl_city_warehouse'}[id]||id);
 const mapPos={
- palace:[50,26,17,24],academy:[36.6,36,10.5,15],market:[21.1,47.2,11,14],
- tavern:[35.3,47.2,11,14],barracks:[64.5,47.4,11,14],farm:[28.5,69.4,11,14],
- mine:[18,59.5,10,14],lumberyard:[23,36.5,10,14],
- warehouse:[80.8,60.4,11,14],wall:[50,80,8,7],walls:[50,80,8,7]
+ palace:[50,26,17,21],academy:[36,36,9.5,10.5],market:[18,53,10,10.5],
+ tavern:[35,53,10,10.5],barracks:[65,53,10.5,11],farm:[35,70,10.5,10.5],
+ mine:[18,70,10,10.5],lumberyard:[20,36,10,10.5],
+ warehouse:[80,70,10.5,10.5],wall:[46,80,7,7],walls:[54,80,7,7]
 };
 const css=document.createElement('style');css.dataset.e04CityVfx='1';
 css.textContent=[
@@ -73,6 +73,7 @@ function apply(){
  if(scene&&desktop){
   attr(scene,'data-e04-modular-city','1');
   prop(scene,'background-image',u(pack.background),'important');
+  prop(scene,'background-size','contain','important');
   const aspect=16/9;
   const axis=(p,hor)=>{const d=p-50;return 'calc(50% '+(d<0?'-':'+')+' min('+Math.abs(d)+(hor?'cqw':'cqh')+', '+Math.abs(d)*(hor?aspect:1/aspect)+(hor?'cqh':'cqw')+'))';};
   for(const node of scene.querySelectorAll('.building[data-focus-building]')){
@@ -85,17 +86,17 @@ function apply(){
    prop(node,'width','min('+pos[2]+'cqw, '+(pos[2]*aspect)+'cqh)','important');
    prop(node,'--e04-art-h','min('+pos[3]+'cqh, '+(pos[3]/aspect)+'cqw)');
    prop(node,'z-index',String(10+Math.round(pos[1])),'important');
-   if(key==='walls'){attr(node,'data-e04-baked-wall','1');prop(symbol,'background-image','none','important');}
-   else prop(symbol,'background-image',u(pack.sprites[key]),'important');
+   if(key==='walls'){attr(node,'data-e04-baked-wall','1');prop(symbol,'background-image','none','important');prop(symbol,'height','16px','important');}
+   else {prop(symbol,'background-image',u(pack.sprites[key]),'important');prop(symbol,'height','var(--e04-art-h)','important');}
    attr(node,'data-e04-city-state',state(id));
   }
  }else if(scene){
   if(scene.hasAttribute('data-e04-modular-city')){
-   scene.removeAttribute('data-e04-modular-city');scene.style.removeProperty('background-image');
+   scene.removeAttribute('data-e04-modular-city');scene.style.removeProperty('background-image');scene.style.removeProperty('background-size');
    for(const node of scene.querySelectorAll('[data-e04-map-art]')){
     node.removeAttribute('data-e04-map-art');node.removeAttribute('data-e04-baked-wall');
     for(const key of ['left','top','right','bottom','transform','width','--e04-art-h','z-index'])node.style.removeProperty(key);
-    node.querySelector('.symbol')?.style.removeProperty('background-image');
+    node.querySelector('.symbol')?.style.removeProperty('background-image');node.querySelector('.symbol')?.style.removeProperty('height');
    }
   }
   for(const node of scene.querySelectorAll('[data-focus-building]'))attr(node,'data-e04-city-state',state(node.dataset.focusBuilding));

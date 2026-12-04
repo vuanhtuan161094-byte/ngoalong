@@ -88,7 +88,7 @@ def main() -> None:
         desktop = open_city_page(browser, 1280)
         scene = read_scene(desktop)
         expected_source = "MatrixHan/WLY2" if os.environ.get("NL_WLY2_ENV_PACK") else "image_gen.imagegen"
-        dims=(1600,900) if scene["modular"] else ((2000,1328) if expected_source=="MatrixHan/WLY2" else (1400,788))
+        dims=(1280,720) if scene["modular"] else ((2000,1328) if expected_source=="MatrixHan/WLY2" else (1400,788))
         check("E04 modular city active with 45 independently embedded sprites", scene["modular"] and len(scene["modularSprites"])==45)
         check("correct offline capital WebP decodes without network",
               scene["ready"] and scene["cssReady"] and scene["source"]==expected_source and
@@ -105,6 +105,8 @@ def main() -> None:
         desktop.locator(".city-visual").scroll_into_view_if_needed()
         desktop.screenshot(path=str(OUT / "nl-city-art-desktop.png"), full_page=False)
         desktop.locator('[data-focus-building="palace"]').click()
+        desktop.wait_for_function("window.__NL_E04_CITY_QA__?.state(\"palace\") === \"selected\"")
+        check("native palace click activates E04 selection VFX", desktop.evaluate("window.__NL_E04_CITY_QA__.state(\"palace\") === \"selected\""))
         check("capital building opens its real management detail",desktop.locator("#detail-building").is_visible() and
               "Thành Chính" in desktop.locator("#detail-building").inner_text())
 
