@@ -1193,9 +1193,17 @@ function wikiEliteOwnerTurnStart(actor){
  return true;
 }
 const nlContentCNativeBeginBattle=beginBattle;
+// Content objectives use stage 1 only as a launch template. Opening effects
+// must target the final deployed enemies, not the discarded template roster.
+let nlContentCDeferOpening=false;
+function nlContentCApplyOpening(){
+ if(!battle||battle.replay||battle.mode==='cltq'||battle.nlContentCOpeningApplied)return false;
+ battle.nlContentCOpeningApplied=true;
+ mobileHeroOpeningPassives();wikiEliteBattleStart();return true;
+}
 beginBattle=function(stage,mode='campaign'){
  const previous=battle,result=nlContentCNativeBeginBattle(stage,mode);
- if(!previous&&battle&&!battle.replay&&battle.mode!=='cltq'){mobileHeroOpeningPassives();wikiEliteBattleStart();}
+ if(!previous&&!nlContentCDeferOpening)nlContentCApplyOpening();
  return result;
 };
 if(window.__P2_QA__)window.__P2_QA__.beginBattle=beginBattle;
@@ -3782,7 +3790,8 @@ function openObjective(o,units,scale,sourceProbe=false){
  // A fresh player may start the first Mobile NPC directly. Other objective
  // kinds still require milestone 1; stage 1 is only a native P2 launch template.
  if(o.kind!=='npc'&&!(typeof nlProgressionGate==='function'?nlProgressionGate(1):game.cleared.includes(1)))return false;
- beginBattle(1,'campaign');
+ nlContentCDeferOpening=true;
+ try{beginBattle(1,'campaign');}finally{nlContentCDeferOpening=false;}
  if(!battle||battle.replay||battle.finished||battle.stage!==1||battle.mode!=='campaign')return false;
  battle.nlContentC=o;
  battle.e=units.map((raw,i)=>{
@@ -3817,6 +3826,8 @@ function openObjective(o,units,scale,sourceProbe=false){
  });
  delete battle.nlA1;delete battle.nlA1Focus;
  battle.order=null;battle.orderIndex=0;battle.opening=p2Snapshot();
+ // Naval player troop coefficients are applied by startNaval before its opening.
+ if(o.kind!=='naval')nlContentCApplyOpening();
  if(o.kind==='tower'){game.activity.towerTries--;battleLastTab='tower';}
  save();renderBattleShell();return true;
 }
@@ -3860,7 +3871,7 @@ function startNaval(id){
  const saved=navalState();saved.serial=serial;saved.attempts++;
  const drill=nat(game.nlCity?.levels?.nl_city_naval_drill);
  for(const u of battle.p)navalPlayerShip(u,drill);
- battle.opening=p2Snapshot();save();renderBattleShell();return true;
+ battle.opening=p2Snapshot();nlContentCApplyOpening();save();renderBattleShell();return true;
 }
 function settleNaval(o){
  const n=navalState(),r=NAVAL_ROUTES.find(x=>x.id===o.routeId);
