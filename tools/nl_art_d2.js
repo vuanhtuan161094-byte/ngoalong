@@ -28,7 +28,7 @@ const fxStatus=Object.freeze({
  lifesteal:'TX_xixue_BUFF',stun:'TX_yinyun_BUFF',daze:'TX_yinyun_BUFF',
  focus:'TX_shifa_BUFF'
 });
-const extraFxIds=['TX_shifa_BUFF'];
+const extraFxIds=['TX_shifa_BUFF','TX_yayi_BUFF'];
 const liveFxIds=new Set([...mappedFxIds,...extraFxIds]);
 function sourceClass(id){
  if(liveFxIds.has(id))return 'mapped-native';
@@ -75,9 +75,34 @@ function sheet(u){
  return candidates.find(x=>sheets.has(x))||family(u);
 }
 const same=(a,b)=>!!a&&!!b&&(a===b||(a.id===b.id&&a.team===b.team&&a.slot===b.slot));
+// Read the exact event passed to the existing native frame owner. No event,
+ // unit, resolver or Save field is changed here, including during replay.
+const recordedFrames=new WeakMap(),baseFrame=p2ApplyFrame;
+p2ApplyFrame=function(event){
+ const result=baseFrame.apply(this,arguments);
+ if(battle?.current&&event)recordedFrames.set(battle.current,event);
+ return result;
+};
+function recordedCue(current,u){
+ const e=recordedFrames.get(current);if(!e||!u)return null;
+ const idx=battle.events?.indexOf(e)??-1;
+ const prev=idx>0?battle.events[idx-1]?.state:idx===0?battle.opening:null;
+ const old=prev?.[u.team]?.find(x=>x.slot===u.slot);
+ const next=e.state?.[u.team]?.find(x=>x.slot===u.slot);
+ const newEffects=(next?.effects||[]).filter(x=>!(old?.effects||[]).some(y=>y.kind===x.kind&&Number(y.turns||0)>=Number(x.turns||0)&&Number(y.stacks||0)>=Number(x.stacks||0)));
+ const status=newEffects.find(x=>fxStatus[x.kind])?.kind;
+ if(old&&next&&status)return fxStatus[status];
+ // Target IDs are accepted only when unambiguous in the actual battle.
+ const units=[...battle.p,...battle.e],unique=units.filter(x=>x.id===u.id).length===1;
+ const changes=unique?(e.mobileSourceMoraleChanges||[]).filter(x=>x.targetId===u.id):[];
+ if(changes.some(x=>x.appliedDelta<0))return 'TX_yayi_BUFF';
+ if(changes.some(x=>x.appliedDelta>0))return 'TX_shiqi_BUFF';
+ return null;
+}
 function visual(u,now){
  const ev=battle?.current,elapsed=ev?now-ev.time:Infinity;
  const active=Number.isFinite(elapsed)&&elapsed>=0&&elapsed<1000;
+ const cue=active?recordedCue(ev,u):null;
  const hit=active&&(ev.hits||[]).some(h=>same(h.target,u));
  const actor=active&&same(ev.attacker,u);
  const phase=elapsed<220?'charge':elapsed<430?'release':elapsed<650?'contact':'fade';
@@ -85,7 +110,7 @@ function visual(u,now){
  let action='idle',frame=Math.floor(now/180)%4;
  if(hit&&elapsed>=430){action=u.hp<=0?'disappear':'hit';frame=clamp(Math.floor((elapsed-430)/100),0,3)}
  else if(actor){action=skill?'skill':'attack';frame=clamp(Math.floor(elapsed/180),0,3)}
- return {ev,elapsed,phase,actor,hit,action,frame,active};
+ return {ev,elapsed,phase,actor,hit,cue,action,frame,active};
 }
 function cel(ctx,im,row,frame,x,y,w,h,flip){
  if(!ready(im))return false;
@@ -189,11 +214,12 @@ function polishedFx(ctx,u,pos,v,f){
  ctx.restore();metrics.polishFx++;metrics.byFxKind[k]=(metrics.byFxKind[k]||0)+1;
 }
 function effects(ctx,u,now,pos,v){
- if(!v.active||(!v.actor&&!v.hit))return;
+ if(!v.active||(!v.actor&&!v.hit&&!v.cue))return;
  const f=family(u),af=family(v.ev?.attacker),row=families.indexOf(af),phase=['charge','release','contact','fade'].indexOf(v.phase);
  polishedFx(ctx,u,pos,v,af);
  // Explicit presentation mappings; do not equate WLY2 IDs with Mobile skill IDs.
- const k=effectKind(v,af),sourceId=v.actor&&phase===0?'TX_juqi_BUFF':v.actor&&phase===1?(k==='magic'?'TX_sf_0104':k==='support'||k==='heal'?'TX_shiqi_BUFF':'TX_sf_0106'):v.hit&&phase>=2?(k==='magic'?'TX_hit_0104':'TX_hit_0106'):null;
+ const direct=(v.ev?.hits||[]).filter(h=>same(h.target,u));
+ const k=direct.length&&direct.every(h=>h.heal===true||h.kind==='heal')?'heal':effectKind(v,af),sourceId=v.actor&&phase===0?'TX_juqi_BUFF':v.actor&&phase===1?(k==='magic'?'TX_sf_0104':k==='support'||k==='heal'?'TX_shiqi_BUFF':'TX_sf_0106'):v.hit&&phase>=2?(k==='magic'?'TX_hit_0104':'TX_hit_0106'):null;
  // Only recorded hit data is used for status cues. The target's troop
  // family must never determine the attacker's impact visual.
  const hitRows=(v.ev?.hits||[]).filter(h=>same(h.target,u));
@@ -205,8 +231,9 @@ function effects(ctx,u,now,pos,v){
  let desired=null;
  if(v.actor&&phase===0)desired=skill?'TX_shifa_BUFF':'TX_juqi_BUFF';
  else if(v.actor&&phase===1)desired=k==='heal'||k==='support'?'TX_shiqi_BUFF':k==='magic'?'TX_sf_0104':familyPair?.[0];
- else if(v.hit&&phase>=2){
-   if(statusId)desired=statusId;
+ else if((v.hit||v.cue)&&phase>=2){
+   if(v.cue)desired=v.cue;
+   else if(statusId)desired=statusId;
    else if(k==='heal'||k==='support')desired='TX_shiqi_BUFF';
    else if(k==='magic')desired='TX_hit_0104';
    else desired=familyPair?.[1];
@@ -214,7 +241,7 @@ function effects(ctx,u,now,pos,v){
  const actualId=sourceEffects[desired]?desired:sourceEffects[sourceId]?sourceId:null;
  const a=sourceEffects[actualId];
  if(a){const t=phase===0?v.elapsed/220:phase===1?(v.elapsed-220)/210:phase===2?(v.elapsed-430)/220:(v.elapsed-650)/350;ctx.save();ctx.globalAlpha=phase===3?.55:.9;if(atlasCel(ctx,actualId,a,Math.floor(clamp(t,0,1)*(a.frames-1)),pos.x,pos.y+22,Boolean(v.ev?.skill)?135:90,Boolean(v.ev?.skill)?135:90)){metrics.sourceFx++;metrics.bySourceFx[actualId]=(metrics.bySourceFx[actualId]||0)+1;metrics.byPhase[v.phase]=(metrics.byPhase[v.phase]||0)+1;}ctx.restore();}
- const show=v.actor&&phase<2||v.hit&&phase>=2;
+ const show=v.actor&&phase<2||(v.hit||v.cue)&&phase>=2;
  if(show&&ready(fx)){
    ctx.save();ctx.globalAlpha=phase===3?.55:.88;ctx.globalCompositeOperation='screen';
    if(!a||!ready(atlasImages.get(actualId))){if(cel(ctx,fx,row,phase,pos.x,pos.y+22,74,77,u.team==='e'))metrics.fx++;}else metrics.fx++;

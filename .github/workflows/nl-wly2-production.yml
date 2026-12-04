@@ -80,6 +80,8 @@ jobs:
               assert result['renderer'] and result['troops']==28 and result['effects']>0 and result['metrics']['sourceTroops']>0 and result['metrics']['sourceFx']>0 and result['save']==5 and not errors,(result,errors)
               browser.close()
           PY
+      - name: VFX R2 source visual inventory
+        run: python qa/nl_vfx_source_inventory.py
       - name: Native R5.1 four-phase source VFX evidence
         run: python qa/nl_vfx_native_r1.py
       - name: Verify source troop visual occupancy and animated clip packing
@@ -122,6 +124,7 @@ jobs:
             qa/wly2-battle-*.png
             qa/wly2-smoke.json
             qa/vfx-native-r1/**
+            qa/vfx-native-r2/**
             qa/nl-city-art-*.png
             qa/wly2-barracks-*.png
             qa/wly2-all-screens/**

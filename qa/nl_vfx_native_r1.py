@@ -25,15 +25,22 @@ def main():
    return {actor:u.id,skill:b.current?.skill,events:b.events.length,save:q.getGame().version};}""")
   assert initial['skill'] and initial['save']==5,initial
   page.wait_for_function("__NL_R51_QA__?.state()?.skill",timeout=15000)
-  before=page.evaluate("""()=>{const q=__P2_QA__,b=q.debugBattle();return JSON.stringify({save:q.getGame(),events:b.events,units:[...b.p,...b.e].map(u=>[u.id,u.hp,u.morale,u.effects])})}""")
+  # One JS task: autonomous clocks cannot interleave the four read-only draws.
+  capture=page.evaluate("""()=>{
+    const q=__P2_QA__,b=q.debugBattle();
+    const snapshot=()=>({save:structuredClone(q.getGame()),events:structuredClone(b.events),units:[...b.p,...b.e].map(u=>[u.id,u.hp,u.morale,structuredClone(u.effects)])});
+    const before=snapshot();
+    const frames=[170,1100,2600,3300].map(ms=>__NL_R51_QA__.captureAt(ms));
+    const after=snapshot(),changed=Object.keys(before).filter(k=>JSON.stringify(before[k])!==JSON.stringify(after[k]));
+    return {frames,changed,beforeEvents:before.events.length,afterEvents:after.events.length};
+  }""")
   frames=[];records=[]
-  for ms,phase in [(170,'lead'),(1100,'cutin'),(2600,'release'),(3300,'result')]:
-   f=page.evaluate("(ms)=>__NL_R51_QA__.captureAt(ms)",ms)
+  for f,phase in zip(capture['frames'],['lead','cutin','release','result']):
    assert f['phase']==phase and f['actor']==initial['actor'] and f['skill']==initial['skill'],f['phase']
    raw=base64.b64decode(f.pop('png').split(',',1)[1]);im=Image.open(io.BytesIO(raw)).convert('RGB')
    im.save(OUT/(phase+'.png'));frames.append(im);records.append(f)
-  after=page.evaluate("""()=>{const q=__P2_QA__,b=q.debugBattle();return JSON.stringify({save:q.getGame(),events:b.events,units:[...b.p,...b.e].map(u=>[u.id,u.hp,u.morale,u.effects])})}""")
-  assert before==after,'Presentation changed authoritative battle or Save'
+  (OUT/'state-check.json').write_text(json.dumps({k:v for k,v in capture.items() if k!='frames'},indent=2))
+  assert not capture['changed'],capture['changed']
   assert records[0]['targets'] and all(f['targets']==records[0]['targets'] for f in records)
   metrics=page.evaluate("__NL_ART_D2_QA__.metrics()")
   assert metrics['sourceFx']>0 and metrics['bySourceFx'],metrics

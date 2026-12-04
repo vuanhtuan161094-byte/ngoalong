@@ -18,6 +18,8 @@ function choose(cur){
  if(id==='guan'||/thanh long/.test(name))return 'dragon';
  if(id==='zhuge'||/bát quái|kỳ môn|thiên cơ/.test(name))return 'bagua';
  if(/buff|morale|support|drum/.test(kind)||/sĩ khí|hiệu lệnh|cổ vũ/.test(name))return 'glint';
+ if(/lôi|sấm|thiên lôi|sét/.test(name))return 'glint';
+ if(/băng|hàn|thủy|sóng/.test(name))return 'comet';
  if(/magic/.test(kind))return 'bagua';
  if(/archer|spear/.test(troop))return 'comet';
  return 'slash';
