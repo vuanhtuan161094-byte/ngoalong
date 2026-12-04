@@ -109,7 +109,7 @@ function smoke(tile,id){
  attr(tile,'data-e04-smoke','1');
  if(!tile.querySelector('.e04-city-smoke')){const el=document.createElement('span');el.className='e04-city-smoke';el.setAttribute('aria-hidden','true');tile.appendChild(el);}
 }
-const u=s=>'url("'+s+'")';
+const artUrl=s=>'url("'+s+'")';
 const attr=(el,k,v)=>{if(v==null){if(el.hasAttribute(k))el.removeAttribute(k);}else if(el.getAttribute(k)!==String(v))el.setAttribute(k,String(v));};
 const prop=(el,k,v,priority='')=>{if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!==priority)el.style.setProperty(k,v,priority);};
 let selected='', owner=null, previous=null, activeJob='', finished=new Map(), queued=false, finishTimer=0;
@@ -143,7 +143,7 @@ function apply(){
  const desktop=window.matchMedia('(min-width:900px)').matches;
  if(scene&&desktop){
   attr(scene,'data-e04-modular-city','1');ambient(scene);
-  prop(scene,'background-image',u(pack.background),'important');
+  prop(scene,'background-image',artUrl(pack.background),'important');
   prop(scene,'background-size','contain','important');
   const nodes=[...scene.querySelectorAll('.building[data-focus-building]')].filter(n=>n.querySelector('.symbol')&&pack.sprites[alias(n.dataset.focusBuilding)]&&plots[n.dataset.focusBuilding]);
   ground(scene,nodes);
@@ -164,7 +164,7 @@ function apply(){
    prop(node,'width',px(width),'important');prop(node,'height',px(artH+labelH),'important');
    prop(node,'--e04-hit-h',px(artH+labelH));prop(node,'--e04-art-h',px(artH));
    prop(node,'z-index',String(10+fy),'important');
-   for(const [k,value] of [['background-size','contain'],['background-position','center bottom'],['background-repeat','no-repeat'],['background-image',u(pack.sprites[key])],['height','var(--e04-art-h)']])prop(symbol,k,value,'important');
+   for(const [k,value] of [['background-size','contain'],['background-position','center bottom'],['background-repeat','no-repeat'],['background-image',artUrl(pack.sprites[key])],['height','var(--e04-art-h)']])prop(symbol,k,value,'important');
    attr(node,'data-e04-city-state',state(id));
   }
  }else if(scene){
@@ -181,7 +181,7 @@ function apply(){
  }
  for(const detail of app.querySelectorAll('#view .nlcity-detail[data-nl-city-detail]')){
   const id=alias(detail.dataset.nlCityDetail),art=pack.sprites[id],phase=state(id);
-  if(art){attr(detail,'data-e04-detail-art','1');prop(detail,'--e04-detail-sprite',u(art));}
+  if(art){attr(detail,'data-e04-detail-art','1');prop(detail,'--e04-detail-sprite',artUrl(art));}
   let line=detail.querySelector('.e04-detail-phase');
   if(phase==='building'||phase==='complete'){
    if(!line){line=document.createElement('div');line.className='e04-detail-phase';detail.querySelector('h3')?.after(line);}
@@ -193,7 +193,7 @@ function apply(){
  }
  for(const node of app.querySelectorAll('#view .nlcity-tile[data-nl-city-id]')){
   const id=alias(node.dataset.nlCityId),art=pack.sprites[id];if(!art)continue;
-  attr(node,'data-e04-city-art','1');prop(node,'--e04-sprite',u(art));const visualState=state(id);attr(node,'data-e04-city-state',visualState);smoke(node,id);
+  attr(node,'data-e04-city-art','1');prop(node,'--e04-sprite',artUrl(art));const visualState=state(id);attr(node,'data-e04-city-state',visualState);smoke(node,id);
   if(node.dataset.nlCityKind==='select'){
    let status=node.querySelector('.e04-city-status');
    if(visualState==='building'||visualState==='complete'){

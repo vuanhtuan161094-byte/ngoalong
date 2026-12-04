@@ -44,6 +44,8 @@ def main():
         browser = pw.chromium.launch(headless=True, args=["--no-sandbox","--disable-dev-shm-usage"])
         page = open_city_page(browser, 1280)
         scene = read_scene(page)
+        # Always retain the actual overview for visual diagnosis even if geometry gates fail.
+        capture(page, "00-diagnostic-overview")
         assert scene["modular"] and len(scene["modularSprites"]) == 45
         assert building_controls_do_not_overlap(scene), "City hitbox overlap"
         plots = page.locator(".city-visual [data-e04-plot]")
