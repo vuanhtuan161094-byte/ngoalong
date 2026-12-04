@@ -254,14 +254,23 @@ def main():
         page.evaluate(f"{qa}.selectTab('city')")
         page.evaluate(f"{qa}.beginBattle(5,'campaign')")
         page.evaluate(f"""() => {{const q=window.__P2_QA__,b=q.debugBattle(),s=b.e.find(u=>u.skillKey==='nl-sima');b.seed=81173;s.morale=100;q.perform(s);}}""")
-        page.screenshot(path=str(ROOT / "qa" / "nl-r02-desktop-battle.png"), full_page=False)
-        check("desktop Chromium screenshot captures the real battle and AI combat log", page.locator("#battle-canvas").count() == 1 and "AI:" in page.locator("#combat-log").inner_text())
-        # E04 intentionally opens army intelligence on demand. Exercise the real
-        # player control rather than bypassing CSS or asserting a hidden panel.
+        # E04 intentionally opens army intelligence on demand. Open it using
+        # the real player control before capturing evidence of the AI log.
         details = page.locator(".e04-battle-details-toggle")
         if details.count() and details.get_attribute("aria-expanded") == "false":
             details.click()
         page.locator("#battle-mobile-roster").wait_for(state="visible", timeout=10000)
+        log = page.locator("#combat-log")
+        log.wait_for(state="visible", timeout=10000)
+        # Allow the real battle renderer to publish the explanation after the
+        # panel opens. Do not inject text or substitute the event for DOM proof.
+        from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+        try:
+            page.wait_for_function("() => document.querySelector('#combat-log')?.innerText.includes('AI:')", timeout=10000)
+        except PlaywrightTimeoutError:
+            print("AI log actual:", log.inner_text()[-1500:], flush=True)
+        page.screenshot(path=str(ROOT / "qa" / "nl-r02-desktop-battle.png"), full_page=False)
+        check("desktop Chromium screenshot captures the real battle and AI combat log", page.locator("#battle-canvas").count() == 1 and page.locator("#battle-canvas").is_visible() and log.is_visible() and "AI:" in log.inner_text())
         desktop_roster = page.evaluate("""() => {
           const root=document.querySelector('#battle-mobile-roster'),windowBox=document.querySelector('.battle-window').getBoundingClientRect(),cards=[...root.querySelectorAll('.mobile-roster-unit')];
           return {visible:getComputedStyle(root).display!=='none'&&root.getBoundingClientRect().height>0,cards:cards.map(card=>({slot:card.dataset.rosterSlot,text:card.innerText,box:(()=>{const r=card.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height};})(),nameSize:parseFloat(getComputedStyle(card.querySelector('.mobile-roster-name')).fontSize),metaSize:parseFloat(getComputedStyle(card.querySelector('.mobile-roster-meta')).fontSize)})),window:{bottom:windowBox.bottom}};
