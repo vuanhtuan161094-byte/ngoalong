@@ -105,10 +105,18 @@ def run() -> int:
             economy["technology"][tech_id] = 0
         economy["technology"]["commerce"], economy["technology"]["harvest"] = 2, 3
         economy["buildings"]["market"], economy["buildings"]["farm"] = 1, 1
-        economy["silver"], economy["grain"], economy["lastTick"] = 0, 0, page.evaluate("Date.now()-10000")
-        page.evaluate("g=>window.__P2_QA__.setGame(g)", economy)
-        page.evaluate("window.__NL_R03_QA__.tick()")
-        produced = state(page)
+        economy["silver"], economy["grain"] = 0, 0
+        # Exact ten-second tick: avoid wall-clock drift between fixture hydration,
+        # render and tick on slow CI workers. Keep the production assertion exact.
+        produced = page.evaluate("""g=>{
+          const original=Date.now,now=original();
+          try{
+            Date.now=()=>now;g.lastTick=now-10000;
+            window.__P2_QA__.setGame(g);window.__NL_R03_QA__.tick();
+            return window.__P2_QA__.getGame();
+          }finally{Date.now=original;}
+        }""",economy)
+        print("Research production exact 10s:", produced["silver"], produced["grain"], flush=True)
         check("commerce and harvest research data drives real timed resource production", produced["silver"] == 32 and produced["grain"] == 36)
         reserve = state(page)
         for tech_id in reserve["technology"]:
