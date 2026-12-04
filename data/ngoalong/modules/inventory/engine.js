@@ -20,6 +20,52 @@
   function jsonCopy(v) { return JSON.parse(JSON.stringify(v)); }
   function canon(slot) { return SLOT_ALIASES[slot] || slot; }
   function saneId(v) { return typeof v === 'string' && v.length > 0 && v.length <= 160; }
+  // Save v5 additive receipt retirement. Retired IDs fail closed; never
+  // reapply an operation whose original fingerprint was compacted.
+  function uiNonce(id) {
+    const match=/^nli:ui:([1-9][0-9]*)(?::gear)?$/.exec(id);
+    const n=match?Number(match[1]):0;return integer(n,1)?n:0;
+  }
+  function receiptRetired(m,id) {
+    const n=uiNonce(id);
+    return !!(n&&integer(m.retiredUiThrough)&&n<=m.retiredUiThrough)||
+      !!(m.archivedReceipts&&owned(m.archivedReceipts,id));
+  }
+  function compactReceipts(state) {
+    const m=state?.nlItemsV1;
+    if(!m?.receipts||Array.isArray(m.receipts))return false;
+    const keys=Object.keys(m.receipts);
+    if(keys.length<1024)return false;
+    const c=state.nlContentC||{},pending=new Set();
+    for(const row of Object.values(m.pendingAwards||{}))if(typeof row?.receipt==='string'){
+      pending.add(row.receipt);pending.add(row.receipt+':items');pending.add(row.receipt+':wallet');
+    }
+    let nonce=integer(m.actionNonce)?m.actionNonce:0;
+    for(const id of keys)nonce=Math.max(nonce,uiNonce(id));
+    m.actionNonce=nonce;
+    const cutoff=Math.max(integer(m.retiredUiThrough)?m.retiredUiThrough:0,nonce-256);
+    const archive=m.archivedReceipts&&typeof m.archivedReceipts==='object'&&!Array.isArray(m.archivedReceipts)?m.archivedReceipts:{};
+    const refundNeeded=(id,fingerprint)=>{
+      let row;try{row=JSON.parse(fingerprint);}catch{return false;}
+      if(!Array.isArray(row))return false;
+      if(row[0]==='GIFT_BEAUTY'||row[0]==='GIFT_BEAUTY_SIMULATED_SILVER')
+        return !c.mobileBeautyGiftRefundedReceipts?.[row[2]?.[0]]?.[id];
+      return row[0]==='CONSUME_SOURCE_MATERIALS'&&typeof row[1]==='string'&&row[1].startsWith('mobile-elite:')&&!c.mobileEliteRefundedReceipts?.[id];
+    };
+    // Refunded UI records no longer need a payload; their high-water mark
+    // continues to reject the old receipt even after payload removal.
+    for(const [id,value] of Object.entries(archive))if(typeof value==='string'&&!refundNeeded(id,value)){
+      if(uiNonce(id)&&uiNonce(id)<=cutoff)delete archive[id];else archive[id]=1;
+    }
+    for(const id of keys.slice(0,-256)){
+      if(pending.has(id)||/^nli:stage:[0-9]+$/.test(id))continue;
+      const fingerprint=m.receipts[id];
+      if(refundNeeded(id,fingerprint))Object.defineProperty(archive,id,{value:fingerprint,writable:true,enumerable:true,configurable:true});
+      else if(!uiNonce(id)||uiNonce(id)>cutoff)Object.defineProperty(archive,id,{value:1,writable:true,enumerable:true,configurable:true});
+      delete m.receipts[id];
+    }
+    m.retiredUiThrough=cutoff;m.archivedReceipts=archive;return true;
+  }
   function validateCatalogue(pack) {
     assert(pack && Array.isArray(pack.equipment) && Array.isArray(pack.items), 'BAD_CATALOGUE');
     const ids = new Set(), byId = {};
@@ -86,10 +132,11 @@
         const fingerprint = JSON.stringify([kind, payload]);
         const next = jsonCopy(state), m = moduleState(next);
         const prev = m.receipts[receiptId];
-        if (prev) {
+        if (owned(m.receipts,receiptId)) {
           assert(prev === fingerprint, 'RECEIPT_CONFLICT');
           return { ok: true, duplicate: true, state, code: 'ALREADY_SETTLED' };
         }
+        assert(!receiptRetired(m,receiptId),'RECEIPT_RETIRED');
         assert(Object.keys(m.receipts).length < limits.receipts, 'RECEIPT_CAPACITY');
         checkOwned(next);
         const detail = apply(next, m) || {};
@@ -498,7 +545,7 @@
       for (const key of STATS) result[key] += setStats[key];
       return result;
     }
-    return { grant, buy, equip, unequip, sell, reinforce, reinforcementCost, refine, mobileRefine, mobileRefineQuote, mobileRefineModifiers, mobilePromote, mobilePromoteQuote, use, bonuses, sets, validateState: checkOwned };
+    return { grant, buy, equip, unequip, sell, reinforce, reinforcementCost, refine, mobileRefine, mobileRefineQuote, mobileRefineModifiers, mobilePromote, mobilePromoteQuote, use, bonuses, sets, validateState: checkOwned, receiptRetired, compactReceipts };
   }
-  return { createModule, validateCatalogue };
+  return { createModule, validateCatalogue, receiptRetired, compactReceipts };
 });

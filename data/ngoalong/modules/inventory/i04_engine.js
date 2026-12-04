@@ -48,6 +48,7 @@
   function existing(g,receipt,payload){
    requireOk(idOk(receipt),'RECEIPT_REQUIRED');const signature=JSON.stringify(payload),prior=g.nlItemsV1.receipts[receipt];
    if(own(g.nlItemsV1.receipts,receipt)){requireOk(prior===signature,'RECEIPT_CONFLICT');return {signature,duplicate:true};}
+   requireOk(!native.receiptRetired(g.nlItemsV1,receipt),'RECEIPT_RETIRED');
    requireOk(Object.keys(g.nlItemsV1.receipts).length<rules.limits.receipts,'RECEIPT_CAPACITY');return {signature,duplicate:false};
   }
   function commander(g){return Math.max(10,Math.min(440,safe(g.nlContentC?.mobileCommanderLevel)?g.nlContentC.mobileCommanderLevel:10));}

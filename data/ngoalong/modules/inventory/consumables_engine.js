@@ -125,6 +125,8 @@
           requireOk(m.receipts[receipt]===fingerprint,'RECEIPT_CONFLICT');
           return {ok:true,duplicate:true,state,code:'ALREADY_SETTLED'};
         }
+        const match=/^nli:ui:([1-9][0-9]*)(?::gear)?$/.exec(receipt),nonce=match?Number(match[1]):0;
+        requireOk(!(safe(nonce)&&nonce>0&&safe(m.retiredUiThrough)&&nonce<=m.retiredUiThrough)&&!(m.archivedReceipts&&own(m.archivedReceipts,receipt)),'RECEIPT_RETIRED');
         requireOk(Object.keys(m.receipts).length<limit.receipts,'RECEIPT_LIMIT');
         const detail=body(next,m);
         m.receipts[receipt]=fingerprint;
@@ -304,7 +306,7 @@
         requireOk(c.mobileBeautyLevels&&c.mobileBeautyExp&&m?.receipts&&m.stacks,'BEAUTY_STATE_REQUIRED');
         const refunded=c.mobileBeautyGiftRefundedReceipts?.[beautyId]||{},receiptIds=[],items=Object.create(null);
         let recordedExp=0,silverRefund=0;
-        for(const [receipt,fingerprint] of Object.entries(m.receipts)){
+        for(const [receipt,fingerprint] of [...Object.entries(m.archivedReceipts||{}),...Object.entries(m.receipts)]){
           if(refunded[receipt])continue;
           let entry;try{entry=JSON.parse(fingerprint)}catch{continue}
           if(!Array.isArray(entry)||entry.length!==3||!Array.isArray(entry[2]))continue;
@@ -585,7 +587,7 @@
       for(let i=2;i<=level;i++)expected.add('upgrade:'+id+':'+i);
       for(let pos=0;pos<3;pos++)for(let rank=pos===0?2:1;rank<=ranks[pos];rank++)expected.add('skill:'+id+':'+pos+':'+rank);
       const receipts=[],refund=Object.create(null),seen=new Set();
-      for(const [key,fingerprint] of Object.entries(m.receipts)){
+      for(const [key,fingerprint] of [...Object.entries(m.archivedReceipts||{}),...Object.entries(m.receipts)]){
         if(c.mobileEliteRefundedReceipts?.[key]||typeof fingerprint!=='string')continue;
         let rec;try{rec=JSON.parse(fingerprint);}catch(_){continue;}
         if(!Array.isArray(rec)||rec[0]!=='CONSUME_SOURCE_MATERIALS'||typeof rec[1]!=='string'||!rec[1].startsWith('mobile-elite:'))continue;

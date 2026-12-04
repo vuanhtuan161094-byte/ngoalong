@@ -260,6 +260,7 @@ function trainingClaim(index){
  if(q.tuLong)entries.push({id:'mobile-vng-resource-res_15',quantity:q.tuLong});
  // Earned-only EXP boxes, distinct daily receipt; exact source range, reward route simulated.
  entries.push({id:'mobile-vng-item-'+['539','540','541'][index],quantity:1});
+ nlItemHydrate();
  const result=nlItemApi.grant(game,entries,receipt);
  if(!result.ok||result.duplicate)return false;
  Object.assign(game,result.state);

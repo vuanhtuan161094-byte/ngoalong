@@ -826,6 +826,7 @@ function nlItemHydrate(){
   if (!Number.isSafeInteger(state.actionNonce) || state.actionNonce<0) state.actionNonce=0;
   if (!Array.isArray(state.rewardBaseline)) state.rewardBaseline=Array.isArray(game.cleared)?game.cleared.slice():[];
   if (!state.pendingAwards || typeof state.pendingAwards!=='object') state.pendingAwards={};
+  nlItemApi.compactReceipts(game);
   // Repair colliding old UID serials lazily; do NOT modify existing UIDs.
   const used = new Set(game.items.map(x=>String(x.uid)));
   while (used.has('nli-'+(state.serial+1))) state.serial++;
@@ -912,6 +913,7 @@ function nlItemApply(result,meta){
   Object.assign(game,result.state); // preserve authoritative game object identity
   for(const v of voucherResults){if(v.recruited&&typeof countTask==='function')countTask('recruit');if(typeof log==='function')log('Rương tướng: '+v.name+' · phẩm chất '+v.rank);}
   if (meta?.actionNonce!=null) game.nlItemsV1.actionNonce=meta.actionNonce;
+  nlItemHydrate();
   if (typeof save==='function') save();
   if (typeof render==='function' && !meta?.noRender) render();
   return true;
@@ -996,6 +998,7 @@ function nlItemSettleMobileDrops(record,receiptOverride=null){
   if(!entries.length&&!walletOutputs.length){record.settlement={granted:0,unresolved:record.rows.filter(x=>x.status==='UNRESOLVED_SOURCE_ITEM_BINDING').length};return true;}
   const reportId=String(receiptOverride||record.reportId||battle?.report?.id||('seed-'+(battle?.seed||0)+'-'+Date.now()));
   const receipt='nli:mobile-drop:'+reportId;
+  nlItemHydrate();
   const result=nlItemMobileDropGrant(game,entries,walletOutputs,receipt);
   if(result.ok){
     Object.assign(game,result.state);
