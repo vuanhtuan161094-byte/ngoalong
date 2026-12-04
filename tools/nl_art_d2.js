@@ -28,7 +28,7 @@ const fxStatus=Object.freeze({
  lifesteal:'TX_xixue_BUFF',stun:'TX_yinyun_BUFF',daze:'TX_yinyun_BUFF',
  focus:'TX_shifa_BUFF'
 });
-const extraFxIds=['TX_shifa_BUFF','TX_hit1_0111','TX_hit2_0111'];
+const extraFxIds=['TX_shifa_BUFF'];
 const liveFxIds=new Set([...mappedFxIds,...extraFxIds]);
 function sourceClass(id){
  if(liveFxIds.has(id))return 'mapped-native';
@@ -190,17 +190,17 @@ function polishedFx(ctx,u,pos,v,f){
 }
 function effects(ctx,u,now,pos,v){
  if(!v.active||(!v.actor&&!v.hit))return;
- const f=family(u),row=families.indexOf(f),phase=['charge','release','contact','fade'].indexOf(v.phase);
- polishedFx(ctx,u,pos,v,f);
+ const f=family(u),af=family(v.ev?.attacker),row=families.indexOf(af),phase=['charge','release','contact','fade'].indexOf(v.phase);
+ polishedFx(ctx,u,pos,v,af);
  // Explicit presentation mappings; do not equate WLY2 IDs with Mobile skill IDs.
- const k=effectKind(v,f),sourceId=v.actor&&phase===0?'TX_juqi_BUFF':v.actor&&phase===1?(k==='magic'?'TX_sf_0104':k==='support'||k==='heal'?'TX_shiqi_BUFF':'TX_sf_0106'):v.hit&&phase>=2?(k==='magic'?'TX_hit_0104':'TX_hit_0106'):null;
+ const k=effectKind(v,af),sourceId=v.actor&&phase===0?'TX_juqi_BUFF':v.actor&&phase===1?(k==='magic'?'TX_sf_0104':k==='support'||k==='heal'?'TX_shiqi_BUFF':'TX_sf_0106'):v.hit&&phase>=2?(k==='magic'?'TX_hit_0104':'TX_hit_0106'):null;
  // Only recorded hit data is used for status cues. The target's troop
  // family must never determine the attacker's impact visual.
  const hitRows=(v.ev?.hits||[]).filter(h=>same(h.target,u));
  const tags=String(hitRows.map(h=>[h.kind,h.tag,h.status?.kind||h.status,h.statusId,h.nlEffectBlock].join(' ')).join(' ')).toLowerCase();
  const statusRules=[[/poison|trúng độc|nhiễm độc/,'poison'],[/burn|thiêu đốt/,'burn'],[/confus|hỗn loạn/,'confusion'],[/ironwall|shield|guard|ward|khiên/,'guard'],[/lifesteal|hút máu/,'lifesteal'],[/stun|daze|choáng/,'daze'],[/focus/,'focus']];
  const statusId=fxStatus[statusRules.find(([re])=>re.test(tags))?.[1]];
- const af=family(v.ev?.attacker),familyPair={infantry:['TX_sf_0106','TX_hit_0106'],spear:['TX_sf_0115','TX_hit_0115'],cavalry:['TX_sf_0125','TX_hit_0125'],archer:['TX_sf_0111','TX_hit_0111'],strategist:['TX_sf_0104','TX_hit_0104'],support:['TX_shiqi_BUFF','TX_shiqi_BUFF'],drum:['TX_shiqi_BUFF','TX_shiqi_BUFF']}[af];
+ const familyPair={infantry:['TX_sf_0106','TX_hit_0106'],spear:['TX_sf_0115','TX_hit_0115'],cavalry:['TX_sf_0125','TX_hit_0125'],archer:['TX_sf_0111','TX_hit_0111'],strategist:['TX_sf_0104','TX_hit_0104'],support:['TX_shiqi_BUFF','TX_shiqi_BUFF'],drum:['TX_shiqi_BUFF','TX_shiqi_BUFF']}[af];
  const skill=Boolean(v.ev?.skill);
  let desired=null;
  if(v.actor&&phase===0)desired=skill?'TX_shifa_BUFF':'TX_juqi_BUFF';
@@ -209,7 +209,6 @@ function effects(ctx,u,now,pos,v){
    if(statusId)desired=statusId;
    else if(k==='heal'||k==='support')desired='TX_shiqi_BUFF';
    else if(k==='magic')desired='TX_hit_0104';
-   else if(af==='archer'&&hitRows.some(h=>h.crit===true||h.critical===true))desired=phase===2?'TX_hit1_0111':'TX_hit2_0111';
    else desired=familyPair?.[1];
  }
  const actualId=sourceEffects[desired]?desired:sourceEffects[sourceId]?sourceId:null;
