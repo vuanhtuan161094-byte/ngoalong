@@ -11,12 +11,22 @@ function image(src){if(!src)return null;if(!cache.has(src)){const im=new Image()
 const ready=im=>im?.complete&&im.naturalWidth>0;
 function artFor(id){return window.__NL_HERO_SHOWCASE_ART__?.(id)?.character||null;}
 function prepare(){if(!battle)return;if(owner!==battle){owner=battle;flow=null;cache.clear();}for(const u of [...battle.p,...battle.e])image(artFor(u.id));for(const uri of Object.values(artUris))image(uri);}
-function choose(cur){const id=cur.attacker?.id, kind=String(cur.kind||'');if(id==='zhou')return 'fire';if(id==='guan')return 'dragon';if(id==='zhuge')return 'bagua';if(kind==='heal')return 'lotus';if(/magic|drum|buff|morale/.test(kind))return 'glint';if(/archer|spear/.test(cur.attacker?.troop||''))return 'comet';return 'slash';}
+function choose(cur){
+ const id=cur.attacker?.id, kind=String(cur.kind||'').toLowerCase(),name=String(cur.skill||'').toLowerCase(),troop=String(cur.attacker?.troop||'');
+ if(kind==='heal'||/hồi xuân|trị liệu|cứu viện|hồi phục/.test(name))return 'lotus';
+ if(id==='zhou'||/hỏa|thiêu|liệt diễm|phần thiên/.test(name))return id==='zhou'?'fire':'flame';
+ if(id==='guan'||/thanh long/.test(name))return 'dragon';
+ if(id==='zhuge'||/bát quái|kỳ môn|thiên cơ/.test(name))return 'bagua';
+ if(/buff|morale|support|drum/.test(kind)||/sĩ khí|hiệu lệnh|cổ vũ/.test(name))return 'glint';
+ if(/magic/.test(kind))return 'bagua';
+ if(/archer|spear/.test(troop))return 'comet';
+ return 'slash';
+}
 function update(now){prepare();const cur=battle?.current;if(!cur||battle.mode==='cltq'||battle.finished||mode==='fast'||battle.speed!==1||!cur.skill||!cur.attacker?.id||cur.mode==='stunned'||cur.mode==='dot'){if(cur&&flow?.cur===cur&&!battle.finished&&(mode==='fast'||battle.speed!==1))battle.next=Math.min(battle.next,Date.now()+Math.max(170,1100/battle.speed));flow=null;return null;}if(flow?.cur===cur)return flow;if(!ready(image(artFor(cur.attacker.id)))){flow=null;return null;}
  const duration=mode==='cinematic'?4500:3500,lead=350,cutEnd=mode==='cinematic'?2950:2100,impact=duration-400;
  flow={cur,start:cur.time,duration,lead,cutEnd,impact,art:choose(cur)};return flow;
 }
-function frame(f,now){const t=clamp(now-f.start,0,f.duration);if(t<f.lead)return {phase:'lead',native:210*t/f.lead,t};if(t<f.cutEnd)return {phase:'cutin',native:210,t};if(t<f.impact)return {phase:'release',native:210+220*(t-f.cutEnd)/(f.impact-f.cutEnd),t};return {phase:'result',native:430+530*(t-f.impact)/(f.duration-f.impact),t};}
+function frame(f,now){const t=clamp(now-f.start,0,f.duration);if(t<f.lead)return {phase:'lead',native:219*t/f.lead,t};if(t<f.cutEnd)return {phase:'cutin',native:219,t};if(t<f.impact)return {phase:'release',native:220+209*(t-f.cutEnd)/(f.impact-f.cutEnd),t};return {phase:'result',native:430+530*(t-f.impact)/(f.duration-f.impact),t};}
 function feather(im){if(featherCache.has(im))return featherCache.get(im);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='destination-in';let mask=g.createLinearGradient(0,0,c.width,0);for(const [p,col] of [[0,'transparent'],[.075,'black'],[.925,'black'],[1,'transparent']])mask.addColorStop(p,col);g.fillStyle=mask;g.fillRect(0,0,c.width,c.height);mask=g.createLinearGradient(0,0,0,c.height);for(const [p,col] of [[0,'transparent'],[.035,'black'],[.97,'black'],[1,'transparent']])mask.addColorStop(p,col);g.fillStyle=mask;g.fillRect(0,0,c.width,c.height);featherCache.set(im,c);return c;}
 function label(ctx,s,x,y,max,fs,color,italic=false){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';for(;fs>10;fs--){ctx.font=(italic?'italic ':'')+'bold '+fs+'px Georgia, serif';if(ctx.measureText(s).width<=max)break;}ctx.strokeStyle='#20100e';ctx.lineWidth=3;ctx.strokeText(s,x,y);ctx.fillStyle=color;ctx.fillText(s,x,y);ctx.restore();}
 function ring(ctx,p,rx,ry,color,w){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(p.x,p.y+18,rx,ry,0,0,Math.PI*2);ctx.stroke();}
@@ -31,5 +41,5 @@ function controls(){const tools=document.querySelector('.battle-tools');if(!tool
 // Native scheduler continues to own the next action; only its display deadline is extended.
 drawScene=function(now){if(!battle)return originals.scene.apply(this,arguments);controls();const f=update(now);if(!f||now-f.start>=f.duration){const c=document.getElementById('battle-canvas');if(c)delete c.dataset.nlR51Phase;return originals.scene.apply(this,arguments);}const p=frame(f,now),c=document.getElementById('battle-canvas');const result=originals.scene.call(this,f.cur.time+p.native);if(c){const ctx=c.getContext('2d');if(p.phase==='cutin')cutin(ctx,c,f,p.t);else markers(ctx,f);c.dataset.nlR51Phase=p.phase;}return result;};
 drawBattle=function(now){const f=update(now);if(f&&now-f.start<f.duration&&(!battle.replay||battle.playing))battle.next=Math.max(battle.next,Date.now()+Math.max(0,f.duration-(now-f.start)));const result=originals.battle.apply(this,arguments);const next=flow;if(battle&&next&&next.cur===battle.current&&now-next.start<next.duration&&(!battle.replay||battle.playing))battle.next=Math.max(battle.next,Date.now()+Math.max(0,next.duration-(now-next.start)));return result;};
-if(window.__P2_ENABLE_QA__)window.__NL_R51_QA__=Object.freeze({state:()=>flow?{actor:flow.cur.attacker.id,slot:flow.cur.attacker.slot,team:flow.cur.attacker.team,skill:flow.cur.skill,targets:flow.cur.hits.map(h=>[h.target?.team,h.target?.slot]),...frame(flow,performance.now())}:null,mode:()=>mode});
+if(window.__P2_ENABLE_QA__)window.__NL_R51_QA__=Object.freeze({state:()=>flow?{actor:flow.cur.attacker.id,slot:flow.cur.attacker.slot,team:flow.cur.attacker.team,skill:flow.cur.skill,targets:flow.cur.hits.map(h=>[h.target?.team,h.target?.slot]),...frame(flow,performance.now())}:null,mode:()=>mode,captureAt:(offset)=>{const f=update(performance.now());if(!f)throw Error('No actual native cinematic');drawScene(f.start+offset);const c=document.getElementById('battle-canvas');return {phase:c.dataset.nlR51Phase,art:f.art,actor:f.cur.attacker.id,skill:f.cur.skill,targets:f.cur.hits.map(h=>[h.target?.team,h.target?.slot]),png:c.toDataURL('image/png')};}});
 })();

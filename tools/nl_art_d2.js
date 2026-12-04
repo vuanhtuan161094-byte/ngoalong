@@ -20,7 +20,30 @@ for(const [id,a] of Object.entries(sourceTroops))atlasImage(id,a);
 // Only preload effects used by the current event adapter; the other source
 // effects stay encoded and are decoded on demand, not during startup.
 const mappedFxIds=['TX_juqi_BUFF','TX_sf_0104','TX_shiqi_BUFF','TX_sf_0106','TX_hit_0104','TX_hit_0106','TX_zhongdu_BUFF','TX_zhuoshao_BUFF','TX_hunluan_BUFF','TX_tiebi_BUFF','TX_xixue_BUFF','TX_yinyun_BUFF','TX_sf_0115','TX_hit_0115','TX_sf_0125','TX_hit_0125','TX_sf_0111','TX_hit_0111'];
-for(const id of mappedFxIds)if(sourceEffects[id])atlasImage(id,sourceEffects[id]);
+// Source IDs describe presentation phases, not VNG skill identities. Numeric
+// txf groups and card/UI effects are inventoried but not arbitrarily fired.
+const fxStatus=Object.freeze({
+ poison:'TX_zhongdu_BUFF',burn:'TX_zhuoshao_BUFF',confusion:'TX_hunluan_BUFF',
+ guard:'TX_tiebi_BUFF',ward:'TX_tiebi_BUFF',ironwall:'TX_tiebi_BUFF',
+ lifesteal:'TX_xixue_BUFF',stun:'TX_yinyun_BUFF',daze:'TX_yinyun_BUFF',
+ focus:'TX_shifa_BUFF'
+});
+const extraFxIds=['TX_shifa_BUFF','TX_hit1_0111','TX_hit2_0111'];
+const liveFxIds=new Set([...mappedFxIds,...extraFxIds]);
+function sourceClass(id){
+ if(liveFxIds.has(id))return 'mapped-native';
+ if(/^TX_(?:hit|hit1|hit2)_/.test(id))return 'impact-unreviewed';
+ if(/^TX_sf_/.test(id))return 'release-unreviewed';
+ if(/^TX_skill_/.test(id))return 'skill-unreviewed';
+ if(/^TX_.*_BUFF$/.test(id))return 'status-unreviewed';
+ if(/^txf_/.test(id))return 'numbered-unreviewed';
+ if(/^CK_|^kapaifanzhuan$|^zhanlitisheng$/.test(id))return 'noncombat-card-ui';
+ return 'misc-unreviewed';
+}
+const fxInventory=Object.freeze(Object.keys(sourceEffects).sort().map(id=>Object.freeze({
+ id,category:sourceClass(id),frames:sourceEffects[id].frames,cell:sourceEffects[id].cell
+})));
+for(const id of liveFxIds)if(sourceEffects[id])atlasImage(id,sourceEffects[id]);
 function atlasCel(ctx,id,a,i,x,y,w,h){if(!a||!Number.isInteger(i)||i<0||i>=a.frames)return false;const im=atlasImage(id,a);if(!ready(im))return false;ctx.drawImage(im,(i%a.cols)*a.cell,Math.floor(i/a.cols)*a.cell,a.cell,a.cell,x-w/2,y-h,w,h);return true;}
 const p41=new Image(),p5=new Image();
 p41.src='data:image/webp;base64,'+raster.p41;p5.src='data:image/webp;base64,'+raster.p5;
@@ -38,7 +61,7 @@ const squadLayouts=Object.freeze({
 });
 function squadLayout(f,team){const dir=team==='e'?-1:1;return (squadLayouts[f]||squadLayouts.infantry).map(([x,y])=>[x*dir,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);}
 function advance(v,f,team){if(!v.actor||v.elapsed<0||v.elapsed>=1000||!['infantry','spear','cavalry'].includes(f))return 0;const t=v.elapsed,dir=team==='e'?-1:1,reach=f==='cavalry'?42:28;return dir*reach*(t<220?0:t<430?(t-220)/210:t<650?1:(1000-t)/350);}
-const metrics={groups:0,soldiers:0,fx:0,projectiles:0,raster:0,vector:0,polishFx:0,sourceTroops:0,sourceFx:0,byAction:{},byFamily:{},byFxKind:{}};
+const metrics={groups:0,soldiers:0,fx:0,projectiles:0,raster:0,vector:0,polishFx:0,sourceTroops:0,sourceFx:0,byAction:{},byFamily:{},byFxKind:{},bySourceFx:{},byPhase:{}};
 const ready=im=>im?.complete&&im.naturalWidth>0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function family(u){
@@ -171,15 +194,27 @@ function effects(ctx,u,now,pos,v){
  polishedFx(ctx,u,pos,v,f);
  // Explicit presentation mappings; do not equate WLY2 IDs with Mobile skill IDs.
  const k=effectKind(v,f),sourceId=v.actor&&phase===0?'TX_juqi_BUFF':v.actor&&phase===1?(k==='magic'?'TX_sf_0104':k==='support'||k==='heal'?'TX_shiqi_BUFF':'TX_sf_0106'):v.hit&&phase>=2?(k==='magic'?'TX_hit_0104':'TX_hit_0106'):null;
- // Optional status cues only from recorded event tags. Source names map
- // semantically, not by assuming identical skill IDs between editions.
- const tags=String([v.ev?.kind,v.ev?.tag,v.ev?.skill?.tag,...(v.ev?.hits||[]).filter(h=>same(h.target,u)).map(h=>[h.kind,h.tag,h.status].join(' '))].join(' ')).toLowerCase();
- const statusId=/poison|trúng độc|nhiễm độc/.test(tags)?'TX_zhongdu_BUFF':/burn|thiêu đốt/.test(tags)?'TX_zhuoshao_BUFF':/confus|hỗn loạn/.test(tags)?'TX_hunluan_BUFF':/shield|khiên/.test(tags)?'TX_tiebi_BUFF':/lifesteal|hút máu/.test(tags)?'TX_xixue_BUFF':/stun|choáng/.test(tags)?'TX_yinyun_BUFF':null;
- const familyPair={infantry:['TX_sf_0106','TX_hit_0106'],spear:['TX_sf_0115','TX_hit_0115'],cavalry:['TX_sf_0125','TX_hit_0125'],archer:['TX_sf_0111','TX_hit_0111'],strategist:['TX_sf_0104','TX_hit_0104'],support:['TX_shiqi_BUFF','TX_shiqi_BUFF'],drum:['TX_shiqi_BUFF','TX_shiqi_BUFF']}[f];
- const alternate=v.actor&&phase===1?familyPair?.[0]:v.hit&&phase>=2?familyPair?.[1]:null;
- const actualId=v.hit&&phase>=2&&statusId&&sourceEffects[statusId]?statusId:alternate&&sourceEffects[alternate]?alternate:sourceId;
+ // Only recorded hit data is used for status cues. The target's troop
+ // family must never determine the attacker's impact visual.
+ const hitRows=(v.ev?.hits||[]).filter(h=>same(h.target,u));
+ const tags=String(hitRows.map(h=>[h.kind,h.tag,h.status?.kind||h.status,h.statusId,h.nlEffectBlock].join(' ')).join(' ')).toLowerCase();
+ const statusRules=[[/poison|trúng độc|nhiễm độc/,'poison'],[/burn|thiêu đốt/,'burn'],[/confus|hỗn loạn/,'confusion'],[/ironwall|shield|guard|ward|khiên/,'guard'],[/lifesteal|hút máu/,'lifesteal'],[/stun|daze|choáng/,'daze'],[/focus/,'focus']];
+ const statusId=fxStatus[statusRules.find(([re])=>re.test(tags))?.[1]];
+ const af=family(v.ev?.attacker),familyPair={infantry:['TX_sf_0106','TX_hit_0106'],spear:['TX_sf_0115','TX_hit_0115'],cavalry:['TX_sf_0125','TX_hit_0125'],archer:['TX_sf_0111','TX_hit_0111'],strategist:['TX_sf_0104','TX_hit_0104'],support:['TX_shiqi_BUFF','TX_shiqi_BUFF'],drum:['TX_shiqi_BUFF','TX_shiqi_BUFF']}[af];
+ const skill=Boolean(v.ev?.skill);
+ let desired=null;
+ if(v.actor&&phase===0)desired=skill?'TX_shifa_BUFF':'TX_juqi_BUFF';
+ else if(v.actor&&phase===1)desired=k==='heal'||k==='support'?'TX_shiqi_BUFF':k==='magic'?'TX_sf_0104':familyPair?.[0];
+ else if(v.hit&&phase>=2){
+   if(statusId)desired=statusId;
+   else if(k==='heal'||k==='support')desired='TX_shiqi_BUFF';
+   else if(k==='magic')desired='TX_hit_0104';
+   else if(af==='archer'&&hitRows.some(h=>h.crit===true||h.critical===true))desired=phase===2?'TX_hit1_0111':'TX_hit2_0111';
+   else desired=familyPair?.[1];
+ }
+ const actualId=sourceEffects[desired]?desired:sourceEffects[sourceId]?sourceId:null;
  const a=sourceEffects[actualId];
- if(a){const t=phase===0?v.elapsed/220:phase===1?(v.elapsed-220)/210:phase===2?(v.elapsed-430)/220:(v.elapsed-650)/350;ctx.save();ctx.globalAlpha=phase===3?.55:.9;if(atlasCel(ctx,actualId,a,Math.floor(clamp(t,0,1)*(a.frames-1)),pos.x,pos.y+22,v.action==='skill'?135:90,v.action==='skill'?135:90))metrics.sourceFx++;ctx.restore();}
+ if(a){const t=phase===0?v.elapsed/220:phase===1?(v.elapsed-220)/210:phase===2?(v.elapsed-430)/220:(v.elapsed-650)/350;ctx.save();ctx.globalAlpha=phase===3?.55:.9;if(atlasCel(ctx,actualId,a,Math.floor(clamp(t,0,1)*(a.frames-1)),pos.x,pos.y+22,Boolean(v.ev?.skill)?135:90,Boolean(v.ev?.skill)?135:90)){metrics.sourceFx++;metrics.bySourceFx[actualId]=(metrics.bySourceFx[actualId]||0)+1;metrics.byPhase[v.phase]=(metrics.byPhase[v.phase]||0)+1;}ctx.restore();}
  const show=v.actor&&phase<2||v.hit&&phase>=2;
  if(show&&ready(fx)){
    ctx.save();ctx.globalAlpha=phase===3?.55:.88;ctx.globalCompositeOperation='screen';
@@ -188,8 +223,8 @@ function effects(ctx,u,now,pos,v){
  }
  // Ranged trail is anchored to actual native recorded hit targets.
  if(v.actor&&phase===1&&['archer','strategist','spear'].includes(f)){
-   const target=v.ev.hits?.[0]?.target;if(!target)return;
-   const end=coords(target);if(!end||!Number.isFinite(end.x))return;
+   const targets=[...new Map((v.ev.hits||[]).filter(h=>h.target).map(h=>[h.target.team+':'+h.target.slot,h.target])).values()];for(const target of targets){
+   const end=coords(target);if(!end||!Number.isFinite(end.x))continue;
    const t=clamp((v.elapsed-220)/210,0,1),x=pos.x+(end.x-pos.x)*t,y=pos.y+(end.y-pos.y)*t-18-Math.sin(t*Math.PI)*22;
    const dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;
    ctx.save();ctx.strokeStyle=f==='strategist'?'#b6e4ff':'#f6dd96';ctx.lineWidth=f==='strategist'?2.5:1.6;ctx.shadowBlur=5;ctx.shadowColor=ctx.strokeStyle;
@@ -197,6 +232,7 @@ function effects(ctx,u,now,pos,v){
    const lanes=f==='archer'?[-5,0,5]:[0];
    for(const lane of lanes){const ox=-dy/dist*lane,oy=dx/dist*lane;ctx.beginPath();ctx.moveTo(x+ox-dx/dist*21,y+oy-dy/dist*21);ctx.lineTo(x+ox,y+oy);ctx.stroke();metrics.projectiles++;}
    ctx.restore();
+ }
  }
 }
 // Source-native squads replace legacy drawing; fallback only if assets are unavailable.
@@ -278,7 +314,8 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  barracksPreviews:()=>document.querySelectorAll('#view .nlw-source-preview').length,
  barracksCumulative:()=>barracksDrawn,
  sourceEffectCount:()=>Object.keys(sourceEffects).length,
- sourceReady:()=>Object.keys(sourceTroops).every(id=>ready(atlasImages.get(id)))&&mappedFxIds.filter(id=>sourceEffects[id]).every(id=>ready(atlasImages.get(id))),
+ sourceInventory:()=>fxInventory.map(x=>({...x})),
+ sourceReady:()=>Object.keys(sourceTroops).every(id=>ready(atlasImages.get(id)))&&[...liveFxIds].filter(id=>sourceEffects[id]).every(id=>ready(atlasImages.get(id))),
  raster:()=>({p41:[p41.naturalWidth,p41.naturalHeight],p5:[p5.naturalWidth,p5.naturalHeight]}),
  sourcePosition:(u,now)=>sourceSquadPosition(u,coords(u),visual(u,now)),
  layout:(f,team)=>squadLayout(f,team),advance:(elapsed,f,team)=>advance({actor:true,elapsed},f,team),
