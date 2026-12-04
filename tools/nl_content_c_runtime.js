@@ -3635,11 +3635,12 @@ function awakeningDescriptor(id){
      growth?.orange?(record.stages?.ORANGE||record.stages?.PURPLE):
      game.nlClassicAdvanced?.growth?.[id]?.awakened?record.stages?.PURPLE:null;
 }
-function readyNpc(id){
- const row=NPC.get(id),s=state();if(!row||s.cleared[id]===true)return false;
- if(!campaignMapReady(row.map,s.mobileCommanderLevel))return false;
+// I05: share the canonical predecessor/commander predicate across selection, launch and settlement.
+function campaignNpcReady(row,s){
+ if(!row||s.cleared[row.n.id]===true||!campaignMapReady(row.map,s.mobileCommanderLevel))return false;
  return row.index===0||s.cleared[row.map.npcs[row.index-1].id]===true;
 }
+function readyNpc(id){return campaignNpcReady(NPC.get(id),state());}
 // PROJECT_SIMULATED: repeat battles and map completion rewards.
 const REPEAT_LIMIT=3;
 // Continuous campaign progression, independent of the 28-stage legacy unlock band.
@@ -3658,7 +3659,8 @@ const ROLE_COEFFICIENTS={
  support:{matk:1.12,atk:.82},drum:{atk:.75,def:.95},dancer:{atk:.78,matk:1.07}
 };
 function npcRepeatCount(id){return nat(state().npcRepeat[id]);}
-function canReplayNpc(id){return NPC.has(id)&&state().cleared[id]===true&&npcRepeatCount(id)<REPEAT_LIMIT;}
+function campaignRepeatReady(id,s){return NPC.has(id)&&s.cleared[id]===true&&nat(s.npcRepeat[id])<REPEAT_LIMIT;}
+function canReplayNpc(id){return campaignRepeatReady(id,state());}
 function npcReward(row,repeat=false){
  const scale=npcDifficulty(row),boss=!!row.n.boss;
  const base={silver:350+scale*85,grain:120+scale*25,prestige:boss?30+scale*3:10+scale};
@@ -3915,9 +3917,9 @@ nlContentCSettle=function(o){
  if(o.kind==='naval')return settleNaval(o);
  if(o.kind==='troop-trial'){if(!MOBILE_TROOP_TRIAL_IDS.has(o.id))return {};s.mobileTroopTrialCleared=s.mobileTroopTrialCleared||{};if(s.mobileTroopTrialCleared[o.id])return {};s.mobileTroopTrialCleared[o.id]=true;awardMerit(o,15+nat(o.scale)*3);trainingVictory();return {silver:300+nat(o.scale)*40,grain:100+nat(o.scale)*10};}
  if(o.kind==='npc'){
-  const r=NPC.get(o.id);if(!r)return {};
-  if(o.repeat){if(!canReplayNpc(o.id))return {};o.mobileDropRolls=rollMobileCampaignDrops(r);s.npcRepeat[o.id]=npcRepeatCount(o.id)+1;trainingVictory();awardMerit(o,npcMerit(r,true));return {...npcReward(r,true),...sealCurrencyReward(r,true)};}
-  if(s.cleared[o.id]===true)return {};
+  const r=NPC.get(o.id);if(!r||o.mapId!==r.map.id)return {};
+  if(o.repeat){if(!campaignRepeatReady(o.id,s))return {};o.mobileDropRolls=rollMobileCampaignDrops(r);s.npcRepeat[o.id]=npcRepeatCount(o.id)+1;trainingVictory();awardMerit(o,npcMerit(r,true));return {...npcReward(r,true),...sealCurrencyReward(r,true)};}
+  if(!campaignNpcReady(r,s))return {};
   o.mobileDropRolls=rollMobileCampaignDrops(r);
   s.cleared[o.id]=true;s.soul+=r.n.boss?15:5;trainingVictory();
   s.bookExp+=100+npcDifficulty(r)*10;s.horsePoints+=1000+npcDifficulty(r)*50;if(r.n.boss)s.bookFragments+=5;
@@ -5863,9 +5865,10 @@ const row=(title,desc,action='')=>'<div class="nlc-row"><div><b>'+esc(title)+'</
 const pane=(name,title,body)=>'<section class="panel mini-box nlc-pane" data-nlc-panel="'+name+'"><h3>'+title+'</h3>'+body+'</section>';
 const pages=(a,n,cb,action)=>a.slice(n*4,n*4+4).map(cb).join('')+'<div class="nlc-nav">'+btn(action,'prev','Trước',n===0)+' <span>'+(n+1)+'/'+Math.max(1,Math.ceil(a.length/4))+'</span> '+btn(action,'next','Sau',n>=Math.ceil(a.length/4)-1)+'</div>';
 function nextNpc(){
- const level=state().mobileCommanderLevel;
- for(const m of MAPS){if(!campaignMapReady(m,level))continue;
-   const n=m.npcs.find(n=>readyNpc(n.id));if(n)return {map:m,n};
+ // One hydrated snapshot: avoid recomputing the full clear count for each of 5063 candidates.
+ const s=state();
+ for(const m of MAPS){if(!campaignMapReady(m,s.mobileCommanderLevel))continue;
+   const n=m.npcs.find(n=>campaignNpcReady(NPC.get(n.id),s));if(n)return {map:m,n};
  }return null;
 }
 function jumpNextNpc(){if(battle)return false;const x=nextNpc();if(!x)return false;
