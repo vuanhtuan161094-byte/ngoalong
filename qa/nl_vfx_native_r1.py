@@ -53,6 +53,15 @@ def main():
   }""")
   assert timing['start']['t']==0 and timing['end']['t']==1 and timing['end']['alpha']==0,timing
   assert 0<timing['mid']['t']<timing['late']['t']<1 and timing['mid']['alpha']>0,timing
+  signatures=page.evaluate("__NL_ART_D2_QA__.heroSpriteSignatures()")
+  manifest={}
+  for name in ('hero_art_v5.json','hero_art_v6.json'):
+   manifest.update(json.loads((ROOT/'assets/ngoalong/nl_v1/portraits'/name).read_text())['heroes'])
+  assert len(signatures)==374 and {x['id'] for x in signatures}==set(manifest),len(signatures)
+  assert all(x['name']==manifest[x['id']]['name'] for x in signatures)
+  assert len({(x['hue'],x['scale'],x['glow'],x['curve']) for x in signatures})==374
+  assert metrics['lastSprite']['hero']==initial['actor'] and metrics['lastSprite']['style'] is not None,metrics['lastSprite']
+  (OUT/'hero-sprite-signatures.json').write_text(json.dumps(signatures,ensure_ascii=False,indent=2))
   assert not errors,errors
   w,h=frames[0].size;sheet=Image.new('RGB',(w*2,h*2))
   for i,im in enumerate(frames):sheet.paste(im,((i%2)*w,(i//2)*h))
