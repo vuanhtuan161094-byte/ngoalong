@@ -750,3 +750,16 @@
 #app #view .rc-recruit-success>footer{display:flex;justify-content:center;gap:14px;padding-top:10px;border-top:1px solid #d9aa9e77}
 #app #view .rc-recruit-success>footer button{min-width:180px;min-height:40px!important}
 @media(prefers-reduced-motion:reduce){#app #view .rc-host-art,#app #view .rc-modal{animation:none}}
+
+/* E04 R2: visual-only ceremonial feedback; no action or timing mutation. */
+#app #view .rc-recruit-success{position:relative;isolation:isolate;animation:e04RecruitReveal .42s ease-out both}
+#app #view .rc-recruit-success:before{content:"";position:absolute;pointer-events:none;z-index:-1;inset:0;background:radial-gradient(ellipse at 28% 45%,#e7c77e55,transparent 58%);opacity:.65;animation:e04RecruitLight 1.4s ease-out both}
+#app #view .rc-recruit-success .rc-success-body img{filter:drop-shadow(0 0 10px #e7c77e66)}
+@keyframes e04RecruitReveal{from{opacity:0;transform:scale(.975)}to{opacity:1;transform:scale(1)}}
+@keyframes e04RecruitLight{from{opacity:0}40%{opacity:1}to{opacity:.65}}
+#app #view .nlh-art-unavailable .e04-relic-placeholder{display:grid;place-items:center;width:clamp(80px,10vw,126px);aspect-ratio:1;border-radius:50%;border:1px solid #d9aa9e99;background:radial-gradient(circle,#84334f55,#21131f);box-shadow:0 0 0 9px #d9aa9e14,0 0 26px #e7c77e44;color:#e7c77e}
+#app #view .nlh-art-unavailable .e04-relic-placeholder svg{width:54%;height:54%;fill:currentColor}
+#app #view .nlh-destiny-node{border:1px solid #d9aa9e77;border-radius:7px;background:linear-gradient(145deg,#46263de8,#21131fe8);padding:9px;color:#f7e5df}
+#app #view .nlh-destiny-node.active{border-color:#e7c77e;box-shadow:0 0 18px #e7c77e55;background:linear-gradient(145deg,#84334f,#46263d)}
+#app #view .e04-destiny-placeholder{display:grid;place-items:center;width:44px;aspect-ratio:1;border:1px solid #d9aa9e77;border-radius:50%;background:#21131f;color:#e7c77e;font-size:22px;box-shadow:0 0 12px #e7c77e33}
+@media(prefers-reduced-motion:reduce){#app #view .rc-recruit-success,#app #view .rc-recruit-success:before{animation:none!important}}

@@ -57,6 +57,7 @@ function smoke(tile,id){
 const artUrl=s=>'url("'+s+'")';
 const attr=(el,k,v)=>{if(v==null){if(el.hasAttribute(k))el.removeAttribute(k);}else if(el.getAttribute(k)!==String(v))el.setAttribute(k,String(v));};
 const prop=(el,k,v,priority='')=>{if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!==priority)el.style.setProperty(k,v,priority);};
+const cityPages=new Map();
 let selected='', selectedSpot='', owner=null, previous=null, activeJob='', finished=new Map(), queued=false, finishTimer=0;
 function snapshot(){ 
  const g=game, levels={...(g.buildings||{}),...(g.nlCity?.levels||{})};
@@ -66,7 +67,7 @@ function snapshot(){
 }
 function observeState(){
  const s=snapshot(), now=Date.now();
- if(owner!==s.g||!previous){owner=s.g;previous=s;selected='';selectedSpot='';finished.clear();clearTimeout(finishTimer);finishTimer=0;activeJob=s.job;return;}
+ if(owner!==s.g||!previous){owner=s.g;previous=s;selected='';selectedSpot='';cityPages.clear();finished.clear();clearTimeout(finishTimer);finishTimer=0;activeJob=s.job;return;}
  for(const [id,lv] of Object.entries(s.levels)){
   if(id==='palace'&&s.levels.nl_city_hall!==undefined)continue;
   if(Number.isFinite(lv)&&Number.isFinite(previous.levels[id])&&lv>previous.levels[id])finished.set(alias(id),now+3200);
@@ -80,14 +81,41 @@ function observeState(){
  if(finished.size)finishTimer=setTimeout(schedule,Math.max(1,Math.min(...finished.values())-now+20));
 }
 function state(id){id=alias(id);return finished.has(id)?'complete':activeJob===id?'building':selected===id?'selected':null;}
+function paginateCity(){
+ const root=app.querySelector('#view [data-nl-city-panel]');
+ if(!root)return;
+ const groups=Array.from(root.querySelectorAll('.nlcity-grid'));
+ for(const [index,grid] of groups.entries()){
+  const tiles=Array.from(grid.querySelectorAll(':scope > .nlcity-tile'));
+  const size=9,total=Math.ceil(tiles.length/size);
+  if(total<=1)continue;
+  const key='city-grid-'+index;
+  let page=Math.min(total-1,Math.max(0,cityPages.get(key)||0));
+  const selectedIndex=tiles.findIndex(t=>t.getAttribute('aria-pressed')==='true');
+  if(!cityPages.has(key)&&selectedIndex>=0)page=Math.floor(selectedIndex/size);
+  for(const [i,tile] of tiles.entries())attr(tile,'data-e04-page-hidden',Math.floor(i/size)===page?null:'1');
+  let pager=grid.nextElementSibling;
+  if(!pager?.matches('.e04-city-pager')){
+   pager=document.createElement('div');pager.className='e04-city-pager';pager.dataset.e04CityGrid=key;
+   pager.innerHTML='<button type="button" data-e04-city-page="-1">Trước</button><span></span><button type="button" data-e04-city-page="1">Sau</button>';
+   grid.after(pager);
+  }
+  const label='Trang '+(page+1)+'/'+total+' · '+tiles.length+' công trình';
+  if(pager.querySelector('span').textContent!==label)pager.querySelector('span').textContent=label;
+  pager.firstElementChild.disabled=page===0;pager.lastElementChild.disabled=page===total-1;
+ }
+}
 function apply(){
  queued=false;if(typeof game==='undefined'||!game)return;
  observeState();
+ if(window.matchMedia('(min-width:1000px)').matches)paginateCity();
  const scene=app.querySelector('#view .city-visual'),desktop=window.matchMedia('(min-width:900px)').matches;
  // The map remains locked; use only the selected native building's exact existing asset in management.
  const legacyDetail=app.querySelector('#view #detail-building');
  if(legacyDetail){
-  const id=selectedSpot||selected,art=pack.sprites[alias(id)]||pack.sprites[id];
+  const label=legacyDetail.querySelector('.rc-v3-building-overview h3,h3')?.textContent||'';
+  const id=/nông|ruộng|điền/i.test(label)?'farm':/chợ/i.test(label)?'market':/mỏ/i.test(label)?'mine':/quân sư|học viện/i.test(label)?'academy':/doanh trại/i.test(label)?'barracks':/thành chính/i.test(label)?'palace':/tường thành|cổng thành/i.test(label)?'walls':/kho/i.test(label)?'warehouse':/lâm trại|xưởng gỗ/i.test(label)?'lumberyard':/tửu quán/i.test(label)?'tavern':selectedSpot||selected;
+  const art=pack.sprites[alias(id)]||pack.sprites[id];
   if(art&&id){attr(legacyDetail,'data-e04-legacy-art',id);prop(legacyDetail,'--e04-legacy-sprite',artUrl(art));}
   else{attr(legacyDetail,'data-e04-legacy-art',null);legacyDetail.style.removeProperty('--e04-legacy-sprite');}
  }
@@ -153,6 +181,13 @@ function apply(){
 }
 function schedule(){if(!queued){queued=true;queueMicrotask(apply);}}
 document.addEventListener('click',ev=>{
+ const pageButton=ev.target.closest?.('[data-e04-city-page]');
+ if(pageButton&&!pageButton.disabled){
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const pager=pageButton.closest('.e04-city-pager'),key=pager.dataset.e04CityGrid;
+  const shown=Number(pager.querySelector('span').textContent.match(/\d+/)?.[0]||1)-1;
+  cityPages.set(key,shown+Number(pageButton.dataset.e04CityPage));schedule();return;
+ }
  const node=ev.target.closest?.('#app #view .city-visual [data-focus-building],#app #view .nlcity-tile[data-nl-city-kind="select"]');
  if(!node||node.disabled)return;
  const id=node.dataset.focusBuilding||node.dataset.nlCityId;

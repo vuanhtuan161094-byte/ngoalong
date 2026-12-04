@@ -8,6 +8,8 @@ on:
       - "tools/build_ngoa_long_items_v1.py"
       - "tools/nl_fixed_window_v2.*"
       - "tools/nl_imperial_design.css"
+      - "tools/nl_royal_presentation_v3.*"
+      - "tools/nl_e04_city_modular.js"
       - "tools/nl_city_art_v1.js"
       - "tools/nl_hero_systems_v1.*"
       - "assets/ngoalong/ui/royal-crimson/**"

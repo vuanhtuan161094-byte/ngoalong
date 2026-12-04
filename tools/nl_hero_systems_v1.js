@@ -464,7 +464,7 @@ function nlhFastArt(system,id,name){
   const nodes=(opts.length?opts:legacy).map(o=>{
    const cat=o.category||'tactic',key=cat==='attack'?'Hổ Khiếu Sư Hống':cat==='defense'?'Công Thủ Kiêm Bị':'Di Tinh Hoán Nhật';
    const src=pack.seal?.[key];
-   return '<div class="nlh-destiny-node '+(active===o.name?'active':'')+'">'+(src?'<img data-art-binding="category" src="'+src+'" alt="">':'')+'<b>'+hsEsc(o.name)+'</b><small>'+nlhSourceRank(id,o.name)+'/10</small></div>';
+   return '<div class="nlh-destiny-node '+(active===o.name?'active':'')+'">'+(src?'<img data-art-binding="category" src="'+src+'" alt="">':'<span class="e04-destiny-placeholder" aria-hidden="true" data-art-binding="placeholder">✧</span>')+'<b>'+hsEsc(o.name)+'</b><small>'+nlhSourceRank(id,o.name)+'/10</small></div>';
   }).join('');
   return {background:scenes.towerBackground||scenes.battle,picture:'<div class="nlh-destiny-orbit">'+nodes+'</div>'};
  }
