@@ -4,6 +4,7 @@ on:
     branches: [feature/ngoalong-v1-complete]
     paths:
       - 'assets/ngoalong/v74-import/NgoaLong_V74_119_Draft_Assets.zip.part*'
+      - '.github/workflows/nl-v74-exact-binary-import.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -35,9 +36,16 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install pillow==11.3.0
+          export PYTHONDONTWRITEBYTECODE=1
+          git switch feature/ngoalong-v1-complete
+          test "$(git branch --show-current)" = feature/ngoalong-v1-complete
+          git status --porcelain
+          test -z "$(git status --porcelain)"
           python tools/luna/final/production.py state
           python tools/luna/final/production.py plan --base HEAD^ --head HEAD
           python tools/import_hero_art_v74.py "$RUNNER_TEMP/v74.zip" --accept-provisional
+          git status --porcelain
+          test -z "$(git status --porcelain)"
           python tools/import_hero_art_v74.py "$RUNNER_TEMP/v74.zip" --accept-provisional --apply
       - name: Canonical validation and build before source commit
         run: |
