@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hybrid Native Visual Studio — E04</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#21131f;color:#f3e5d0;font:14px system-ui}header{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid #ac8a5c}h1{font:22px Georgia;margin:0}small{color:#d7bca0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}.panel{border:1px solid #94734c;border-radius:4px;overflow:hidden;background:#34232e}.title{padding:6px 10px;font-size:13px;font-weight:600;display:flex;justify-content:space-between}.title small{font-size:10px}canvas{display:block;width:100%;aspect-ratio:16/9;background:#eee2cf}.missing{position:relative;aspect-ratio:16/9;background:#eee2cf;color:#555650;display:grid;place-items:center;text-align:center;padding:20px}.missing iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}input[type=file]{max-width:220px}footer{padding:8px 16px;color:#d7bca0;font-size:11px}button{background:#46263d;color:#f7e5df;border:1px solid #b69566;border-radius:4px;padding:5px 10px;cursor:pointer}#status{font-size:11px}@media(max-width:800px){.grid{grid-template-columns:1fr}}</style></head>
-<body><header><div><h1>SƠN HÀ ĐAN THANH × ROYAL CRIMSON</h1><small>Native asset compositing studio · E04 · NOT GAME RUNTIME</small></div><span id="status">Loading verified files…</span></header>
+<body><header><div><h1>ROYAL CRIMSON · THÀNH TRÌ THỦY MẶC</h1><small>Native asset compositing studio · E04 · NOT GAME RUNTIME</small></div><span id="status">Loading verified files…</span></header>
 <div class="grid">
-<section class="panel"><div class="title">01 · Thành trì thủy mặc <small>UI E04 gốc + ảnh mẫu</small></div><canvas id="city" width="1280" height="720"></canvas></section>
-<section class="panel"><div class="title">02 · Võ tướng CG nguyên bản <small>Triệu Vân V5</small></div><canvas id="hero" width="1280" height="720"></canvas></section>
-<section class="panel"><div class="title">03 · Binh chủng nguyên bản <small>Atlas P4.1 + nền thử</small></div><canvas id="army" width="1280" height="720"></canvas></section>
+<section class="panel"><div class="title">01 · Thành trì thủy mặc <small>Ứng viên mỹ thuật · chưa tích hợp</small></div><canvas id="city" width="1280" height="720"></canvas></section>
+<section class="panel"><div class="title">02 · Võ tướng CG nguyên bản <small>Ảnh runtime gốc</small></div><canvas id="hero" width="1280" height="720"></canvas></section>
+<section class="panel"><div class="title">03 · Binh chủng nguyên bản <small>Ảnh runtime gốc</small></div><canvas id="army" width="1280" height="720"></canvas></section>
 <section class="panel"><div class="title">04 · R4 Native VFX <small id="fxstatus">PENDING ORIGINAL SOURCE</small></div><div class="missing" id="fxbox"><div id="fxmissing"><h2>R4 chưa được nhập</h2><p>Không thay thế bằng VFX giả. Nạp HTML R4 gốc để so sánh.</p><input id="r4file" type="file" accept=".html"><p id="fxerror"></p></div><iframe id="fxframe" title="Original R4 renderer"></iframe></div></section>
-</div><footer>R2 · Nền thử thủy mặc nhiều lớp · Kiến trúc proxy 256px (chưa phải asset final) · Giữ nguyên tướng / quân / R4 · Nghiệm thu mỹ thuật do chủ dự án.</footer>
+</div><footer>E04 R3 · Chỉ thành trì dùng thủy mặc · Kiến trúc proxy 256px chưa phải asset final · Hai ảnh runtime gốc + R4 Studio · Không phải nghiệm thu runtime mới.</footer>
 <script>
 'use strict';
 const root='../../../', shots=root+'docs/ui-studio/e04-runtime-delivery/jpg/', portraits=root+'assets/ngoalong/nl_v1/portraits/';
@@ -32,20 +32,17 @@ function cropDraw(ctx,im,sx,sy,sw,sh,x,y,w,h){ctx.drawImage(im,sx,sy,sw,sh,x,y,w
 function label(ctx,t,x,y){ctx.font='600 15px Georgia';ctx.textAlign='center';const w=ctx.measureText(t).width+24;ctx.fillStyle='#3b252c';ctx.fillRect(x-w/2,y-19,w,26);ctx.strokeStyle='#ac8a5c';ctx.strokeRect(x-w/2,y-19,w,26);ctx.fillStyle='#f7ead7';ctx.fillText(t,x,y)}
 function building(ctx,ref,i,x,y,w,h){const size=ref.width/2,tmp=document.createElement('canvas');tmp.width=256;tmp.height=256;const t=tmp.getContext('2d');t.drawImage(ref,(i%2)*size,Math.floor(i/2)*size,size,size,0,0,256,256);const edge=t.createRadialGradient(128,128,80,128,128,155);edge.addColorStop(0,'#000');edge.addColorStop(1,'#0000');t.globalCompositeOperation='destination-in';t.fillStyle=edge;t.fillRect(0,0,256,256);ctx.save();ctx.globalCompositeOperation='multiply';ctx.drawImage(tmp,x,y,w,h);ctx.restore()}
 function unit(ctx,atlas,idx,x,y,w=72,h=103){const sx=(idx%8)*100,sy=Math.floor(idx/8)*144;ctx.fillStyle='#51493c25';ctx.beginPath();ctx.ellipse(x,y,26,7,0,0,Math.PI*2);ctx.fill();ctx.drawImage(atlas,sx,sy,100,144,x-w/2,y-h,w,h)}
-let atlas,terrain;
+let atlas;
 async function boot(){
- const [city,hero,battle,ref,zhao,a]=await Promise.all([load(shots+'01-thanh-tri.jpg'),load(shots+'hero-hero.jpg'),load(shots+'30-chien-dau-dang-dien-ra.jpg'),load('ink-reference-proxy.webp'),load(portraits+'female-zhao-yun-v5-character.webp'),load(root+'assets/p41/troops_p41.webp')]);atlas=a;
+ const [city,hero,battle,ref,a]=await Promise.all([load(shots+'01-thanh-tri.jpg'),load(shots+'hero-hero.jpg'),load(shots+'30-chien-dau-dang-dien-ra.jpg'),load('ink-reference-proxy.webp'),load(root+'assets/p41/troops_p41.webp')]);atlas=a;
  // Screenshot shell is retained. Only the visible map region is replaced for a trial.
  let c=context('city');c.drawImage(city,0,0);c.save();c.beginPath();c.rect(21,74,838,562);c.clip();c.translate(21,74);landscape(c,838,562);
  building(c,ref,0,230,15,360,360);building(c,ref,1,24,195,260,260);building(c,ref,2,290,265,255,255);building(c,ref,3,565,225,260,260);
  label(c,'Tường Thành',412,290);label(c,'Lâm Trại',148,422);label(c,'Công Tượng Phường',420,500);label(c,'Quân Nhu Doanh',687,454);c.restore();
  cropDraw(c,city,376,91,310,35,376,91,310,35);
- // Hero image remains exact bytes; no filter, no alpha extraction, no redraw.
- c=context('hero');c.drawImage(hero,0,0);c.save();c.beginPath();c.rect(227,156,418,426);c.clip();c.translate(227,156);landscape(c,418,426);const scale=Math.min(418/zhao.width,426/zhao.height),w=zhao.width*scale,h=zhao.height*scale;c.drawImage(zhao,(418-w)/2,(426-h)/2,w,h);c.restore();cropDraw(c,hero,232,487,180,92,232,487,180,92);
- // The field is a temporary ink palette composition; sprite cells are exact P4.1 atlas pixels.
- terrain=document.createElement('canvas');terrain.width=1280;terrain.height=580;landscape(terrain.getContext('2d'),1280,580);
- c=context('army');c.drawImage(battle,0,0);c.drawImage(terrain,0,157,1280,481);
- for(const [x,y,idx] of [[305,305,90],[345,305,90],[325,329,90],[305,430,18],[345,430,18],[325,453,18],[305,554,234],[345,554,234],[325,577,234],[924,422,54],[960,422,54],[942,445,54]])unit(c,atlas,idx,x,y,75,108);
+ // Owner approved city-only ink. Preserve both non-city screenshots pixel-for-pixel.
+ context('hero').drawImage(hero,0,0,1280,720);
+ context('army').drawImage(battle,0,0,1280,720);
  document.getElementById('status').textContent='3 khung đã dựng · R4 chờ nguồn';window.__HYBRID_READY__=true;
 }
 boot().catch(e=>{document.getElementById('status').textContent=e.message;window.__HYBRID_ERROR__=e.message});
@@ -53,17 +50,16 @@ async function fileData(path){const resp=await fetch(path);if(!resp.ok)throw Err
 const exact={guan:['guan-yu','3c0c22d2a48e7a2e77299e2359897f846637dfe6cce5a10f5016f89d13efd312','1653dcccaf31f7323a293fdbba2706e826e7aaeeb6dd9bdc162bfd91a482fb4b'],zhou:['zhou-yu','2c565a2d64b42843eff1aad3dbe6e007dc45af8046233fcc5fd6fc4b0573478f','2783c000abba0c77a8ee7a93d06feef243d06f9f206e35b4f039d836c16fd648'],zhuge:['zhuge-liang','32518f88460309f9b59679cb17929e527038dd9f5c37bea18b1f98cc3de1f8e1','27d1e218e48bd9c15c590a558510f2647550fd2269c0ba50242853c5aec15b6a']};
 document.getElementById('r4file').onchange=async ev=>{
  const err=document.getElementById('fxerror');try{
- if(!terrain||!atlas)throw Error('Studio chưa sẵn sàng');const source=await ev.target.files[0].text();
+ if(!atlas)throw Error('Studio chưa sẵn sàng');const source=await ev.target.files[0].text();
  if(!source.includes('NL_R4_NATIVE_PORTRAIT_PACK_1')||!source.includes('function cutIn(p)')||!source.includes('function premium(p,ts,source)')||!source.includes('window.NLNativeVFXPreview='))throw Error('Không đúng Studio R4 Native');
  const pack={schema:'NL_R4_NATIVE_PORTRAIT_PACK_1',source:'759aa7299f2e33e42db0510b10af7b65669048e4',heroes:{}};
  for(const [id,[slug,c,p]] of Object.entries(exact)){pack.heroes[id]={};for(const [kind,hash] of [['character',c],['portrait',p]]){const file='female-'+slug+'-v5-'+kind+'.webp',a=await fileData(portraits+file);if(a.sha!==hash)throw Error('Sai SHA '+file);pack.heroes[id][kind]={file:'assets/ngoalong/nl_v1/portraits/'+file,uri:a.uri,sha256:a.sha}}}
- // Preserve the original R4 cutIn/premium/effect/timeline functions. Override only scene and troop presentation, in an isolated iframe.
- let patch='const HYBRID_BG=new Image();HYBRID_BG.src='+JSON.stringify(terrain.toDataURL('image/png'))+';const HYBRID_ATLAS=new Image();HYBRID_ATLAS.src='+JSON.stringify(new URL(root+'assets/p41/troops_p41.webp',location.href).href)+';';
- patch+='function field(){ctx.fillStyle="#f2e6d4";ctx.fillRect(0,0,W,H);if(HYBRID_BG.complete&&HYBRID_BG.naturalWidth)ctx.drawImage(HYBRID_BG,0,0,W,H)}';
+ // Preserve R4 field, cutIn, premium, effects and timeline. Substitute only exact P4.1 troop atlas pixels for the Studio preview.
+ let patch='const HYBRID_ATLAS=new Image();HYBRID_ATLAS.src='+JSON.stringify(new URL(root+'assets/p41/troops_p41.webp',location.href).href)+';';
  patch+='function troop(side,i,p,affected,source){if($("mode").value==="solo")return;const q=pos(side,i),row=Math.floor(i/3),base=[18,90,234][row],idx=base+(side?36:0);if(HYBRID_ATLAS.complete&&HYBRID_ATLAS.naturalWidth)ctx.drawImage(HYBRID_ATLAS,idx%8*100,Math.floor(idx/8)*144,100,144,q.x-28,q.y-80,56,81)}';
- patch+='window.__hybridImagesReady=Promise.all([HYBRID_BG.decode(),HYBRID_ATLAS.decode(),installNativePack('+JSON.stringify(pack).replace(/</g,'\\u003c')+')]);';
+ patch+='window.__hybridImagesReady=Promise.all([HYBRID_ATLAS.decode(),installNativePack('+JSON.stringify(pack).replace(/</g,'\\u003c')+')]);';
  const src=source.replace('window.NLNativeVFXPreview=',patch+'\nwindow.NLNativeVFXPreview=').replace(/<\/head>/i,'<style>header,.lib,.right,.foot,.stagehead,.tools,.timeline,.scrub,.info{display:none!important}.main{display:block!important;padding:0;height:100%}.center,.stage{height:100%;padding:0;border:0}.stage canvas{width:100%;height:100%;object-fit:contain}</style></head>');
- const frame=document.getElementById('fxframe');frame.onload=async()=>{try{const w=frame.contentWindow;await w.__hybridImagesReady;w.NLNativeVFXPreview.select('guan');w.NLNativeVFXPreview.seek(.22);if(w.NLNativeVFXPreview.snapshot().id!=='guan')throw Error('Sai ID R4');frame.style.display='block';document.getElementById('fxstatus').textContent='R4 gốc · Thanh Long Trảm';document.getElementById('status').textContent='4 khung · đã nhập R4';window.__HYBRID_R4_READY__=true}catch(e){err.textContent=e.message;window.__HYBRID_R4_ERROR__=e.message}};frame.srcdoc=src;
+ const frame=document.getElementById('fxframe');frame.onload=async()=>{try{const w=frame.contentWindow;await w.__hybridImagesReady;w.NLNativeVFXPreview.select('guan');w.NLNativeVFXPreview.seek(.22);if(w.NLNativeVFXPreview.snapshot().id!=='guan')throw Error('Sai ID R4');frame.style.display='block';document.getElementById('fxstatus').textContent='R4 renderer · nền nguyên bản';document.getElementById('status').textContent='4 khung · đã nhập R4';window.__HYBRID_R4_READY__=true}catch(e){err.textContent=e.message;window.__HYBRID_R4_ERROR__=e.message}};frame.srcdoc=src;
  }catch(e){err.textContent=e.message;window.__HYBRID_R4_ERROR__=e.message}
 };
 </script></body></html>
