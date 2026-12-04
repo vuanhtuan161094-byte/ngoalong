@@ -14,7 +14,8 @@ const root='../../../', shots=root+'docs/ui-studio/e04-runtime-delivery/jpg/', p
 const load=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Missing '+src));im.src=src});
 const canvas=id=>document.getElementById(id), context=id=>canvas(id).getContext('2d');
 const palette=['#f2e6d4','#c8c3aa','#adb19e','#888c78','#787b6a'];
-function landscape(ctx,w,h){
+function landscape(target,w,h){
+ const paper=document.createElement('canvas');paper.width=w;paper.height=h;const ctx=paper.getContext('2d');
  // Seeded, layered wash study: pigment granulation, broken contour and ample negative space.
  let seed=82419;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#f6f0e2');g.addColorStop(.45,'#eae4d3');g.addColorStop(1,'#d9ceb4');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
@@ -25,7 +26,7 @@ function landscape(ctx,w,h){
  let fog=ctx.createLinearGradient(0,h*.23,0,h*.55);fog.addColorStop(0,'#f5eedb00');fog.addColorStop(.45,'#f5eedbdc');fog.addColorStop(1,'#f5eedb00');ctx.fillStyle=fog;ctx.fillRect(0,h*.23,w,h*.32);
  // Ground remains uncluttered; dry brush and mineral flecks confined to the margins.
  for(let i=0;i<1000;i++){let x=rand()*w,y=h*(.48+rand()*.52),edge=Math.abs(x/w-.5)*2;if(edge<.64&&rand()<.88)continue;ctx.globalAlpha=.025+rand()*.07;ctx.strokeStyle=rand()<.6?'#6b7060':'#947f60';ctx.lineWidth=.5+rand()*1.5;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+4,y-2,x+4+rand()*22,y-1+rand()*3);ctx.stroke();}ctx.globalAlpha=1;
- const data=ctx.getImageData(0,0,w,h);for(let i=0;i<data.data.length;i+=4){const v=(rand()-.5)*7;for(let j=0;j<3;j++)data.data[i+j]+=v;}ctx.putImageData(data,0,0);
+ const data=ctx.getImageData(0,0,w,h);for(let i=0;i<data.data.length;i+=4){const v=(rand()-.5)*7;for(let j=0;j<3;j++)data.data[i+j]+=v;}ctx.putImageData(data,0,0);target.drawImage(paper,0,0);
 }
 function cropDraw(ctx,im,sx,sy,sw,sh,x,y,w,h){ctx.drawImage(im,sx,sy,sw,sh,x,y,w,h)}
 function label(ctx,t,x,y){ctx.font='600 15px Georgia';ctx.textAlign='center';const w=ctx.measureText(t).width+24;ctx.fillStyle='#3b252c';ctx.fillRect(x-w/2,y-19,w,26);ctx.strokeStyle='#ac8a5c';ctx.strokeRect(x-w/2,y-19,w,26);ctx.fillStyle='#f7ead7';ctx.fillText(t,x,y)}
