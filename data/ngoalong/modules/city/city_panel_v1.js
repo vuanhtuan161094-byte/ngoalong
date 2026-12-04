@@ -95,7 +95,7 @@
         }
       }
       if(dto.construction&&dto.construction.id===b.id){
-        html+='<p class="nlcity-hint">Đang nâng cấp, hoàn thành lúc '+num(dto.construction.finishAt)+'</p>';
+        html+='<p class="nlcity-hint">Hoàn thành dự kiến: '+escape(new Date(dto.construction.finishAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))+'</p>';
       }
       if(b.pendingOperation){
         html+='<p class="nlcity-hint">Lệnh đang xử lý: '+escape(b.pendingOperation.operationId)+
