@@ -276,6 +276,17 @@ def main():
           const noBuffEvent=noBuffBattle?.events?.find(e=>e.actor===noBuffActor?.name&&e.mobileSourceEliteBattleStart===true);
           const noBuffStatus=noBuffTarget?.effects?.find(e=>e.kind==='mobile-source-no-buffs'&&e.turns===2);
           checks.mobileEliteHuuNhuocInP2=!!noBuffEvent&&noBuffActor?.nlMobileElite?.plans?.some(p=>p.pos===1&&p.noBuffsLine&&p.battleStart)&&noBuffStatus?.mobileSource?.sourceEffectId==='77'&&noBuffStatus.mobileSource.dispelPolicy==='unremovable'&&noBuffBattle?.opening?.e?.find(u=>u.slot===noBuffTarget?.slot)?.effects?.some(e=>e.kind==='mobile-source-no-buffs');
+          q.closeBattle('city');q.setGame(structuredClone(noBuffFixture));
+          // I07: the stage-1 template must never own opening effects for a
+          // Mobile objective. Check the actual enemy and recorded opening.
+          const mobileOpeningNpc=c.nextNpc()?.n,mobileOpeningStarted=!!mobileOpeningNpc&&c.startNpc(mobileOpeningNpc.id);
+          const mobileOpeningBattle=q.debugBattle(),mobileOpeningActor=mobileOpeningBattle?.p.find(u=>u.id===noBuffOwner);
+          const mobileOpeningEvents=mobileOpeningBattle?.events?.filter(e=>e.actor===mobileOpeningActor?.name&&e.mobileSourceEliteBattleStart===true)||[];
+          const affected=mobileOpeningBattle?.e.filter(u=>u.effects?.some(e=>e.kind==='mobile-source-no-buffs'&&e.mobileSource?.sourceEffectId==='77'))||[];
+          checks.i07ActualObjectiveOpening=mobileOpeningStarted&&mobileOpeningBattle?.nlContentC?.id===mobileOpeningNpc.id&&
+            mobileOpeningEvents.length===1&&affected.length>0&&affected.every(u=>
+              mobileOpeningBattle.opening?.e?.find(x=>x.slot===u.slot)?.effects?.some(e=>e.kind==='mobile-source-no-buffs')&&
+              mobileOpeningEvents[0].state?.e?.find(x=>x.slot===u.slot)?.effects?.some(e=>e.kind==='mobile-source-no-buffs'));
           q.closeBattle('city');q.setGame(eliteBefore);
           const canDamFixture=structuredClone(eliteBefore),canDamOwner=canDamFixture.roster.find(h=>c.mobileHeroTroopAllowed(h,1))||canDamFixture.roster[0];
           canDamFixture.slots=[canDamOwner,...canDamFixture.slots.filter(h=>h!==canDamOwner)];canDamFixture.troopModes={...(canDamFixture.troopModes||{}),[canDamOwner]:'infantry'};
