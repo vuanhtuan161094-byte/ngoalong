@@ -409,7 +409,17 @@ def payload(private_wly2=None) -> str:
         len(i04_rules["gear"]) != 299 or len(i04_rules["items"]) != 667 or len(i04_rules["recipes"]) != 9):
         raise ValueError("I04 runtime payload drift")
     i04_bridge = i04_bridge.replace("__NL_I04_RUNTIME_RULES__", js_json(i04_rules))
-    return "\n".join([BEGIN, rc_runtime, engine.rstrip(), ui.rstrip(), balance_engine.rstrip(), item_engine.rstrip(), item_ui.rstrip(), bridge.rstrip(), classic_a2.rstrip(), classic_a3.rstrip(), classic_b1.rstrip(), classic_b3.rstrip(), b4.rstrip(), world_a4.rstrip(), advanced.rstrip(), c_runtime.rstrip(), art_d2.rstrip(), city_art.rstrip(), audio.rstrip(), hero_systems.rstrip(), i04_engine.rstrip(), i04_bridge.rstrip(), END])
+    e04_city_pack_path = ROOT / "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json"
+    e04_city_pack = json.loads(e04_city_pack_path.read_text(encoding="utf-8"))
+    if (e04_city_pack.get("schema") != 1 or len(e04_city_pack.get("sprites", {})) != 45 or
+        not e04_city_pack.get("background", "").startswith("data:image/webp;base64,") or
+        not all(isinstance(v, str) and v.startswith("data:image/webp;base64,") for v in e04_city_pack["sprites"].values())):
+        raise ValueError("E04 modular city pack missing or invalid")
+    e04_city = (TOOLS / "nl_e04_city_modular.js").read_text(encoding="utf-8")
+    if e04_city.count("__NL_E04_CITY_PACK__") != 1 or "</script" in e04_city.lower():
+        raise ValueError("Invalid modular city runtime")
+    e04_city = e04_city.replace("__NL_E04_CITY_PACK__", js_json(e04_city_pack))
+    return "\n".join([BEGIN, rc_runtime, engine.rstrip(), ui.rstrip(), balance_engine.rstrip(), item_engine.rstrip(), item_ui.rstrip(), bridge.rstrip(), classic_a2.rstrip(), classic_a3.rstrip(), classic_b1.rstrip(), classic_b3.rstrip(), b4.rstrip(), world_a4.rstrip(), advanced.rstrip(), c_runtime.rstrip(), art_d2.rstrip(), city_art.rstrip(), audio.rstrip(), hero_systems.rstrip(), i04_engine.rstrip(), i04_bridge.rstrip(), e04_city.rstrip(), END])
 
 
 def render(html: str, insertion: str) -> str:

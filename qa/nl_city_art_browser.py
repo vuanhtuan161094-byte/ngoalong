@@ -33,6 +33,7 @@ def read_scene(page):
       const paintedBox={left:box.left+(box.width-paintWidth)/2,top:box.top+(box.height-paintHeight)/2,
         right:box.left+(box.width+paintWidth)/2,bottom:box.top+(box.height+paintHeight)/2};
       return {ready:true,cssReady:q.cssReady(),source:q.source,width:image.naturalWidth,height:image.naturalHeight,sourceBuildings:q.sourceBuildings?.()||[],
+        modular:window.__NL_E04_CITY_QA__?.isActive()||false,modularSprites:window.__NL_E04_CITY_QA__?.spriteIds()||[],
         label:view.querySelector('.p4-tag')?.textContent,
         buildings:[...view.querySelectorAll('[data-focus-building]')].map(button=>button.dataset.focusBuilding),
         buildingBoxes:[...view.querySelectorAll('[data-focus-building]')].map(button=>button.getBoundingClientRect().toJSON()),
@@ -87,7 +88,8 @@ def main() -> None:
         desktop = open_city_page(browser, 1280)
         scene = read_scene(desktop)
         expected_source = "MatrixHan/WLY2" if os.environ.get("NL_WLY2_ENV_PACK") else "image_gen.imagegen"
-        dims=(2000,1328) if expected_source=="MatrixHan/WLY2" else (1400,788)
+        dims=(1600,900) if scene["modular"] else ((2000,1328) if expected_source=="MatrixHan/WLY2" else (1400,788))
+        check("E04 modular city active with 45 independently embedded sprites", scene["modular"] and len(scene["modularSprites"])==45)
         check("correct offline capital WebP decodes without network",
               scene["ready"] and scene["cssReady"] and scene["source"]==expected_source and
               (scene["width"],scene["height"])==dims)
@@ -98,7 +100,7 @@ def main() -> None:
               scene["label"] == "THÀNH TRÌ · CẢNH THÀNH V1")
         check("desktop building controls align with the visible painting",buildings_follow_painted_map(scene))
         check("desktop building controls stay individually clickable",building_controls_do_not_overlap(scene))
-        if expected_source=="MatrixHan/WLY2":
+        if expected_source=="MatrixHan/WLY2" or scene["modular"]:
             check("desktop source city map fully visible",background_fully_contained(scene["backgroundSize"]))
         desktop.locator(".city-visual").scroll_into_view_if_needed()
         desktop.screenshot(path=str(OUT / "nl-city-art-desktop.png"), full_page=False)
