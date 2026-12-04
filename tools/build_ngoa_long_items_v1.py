@@ -425,7 +425,16 @@ def payload(private_wly2=None) -> str:
     if e04_city.count("__NL_E04_CITY_PACK__") != 1 or "</script" in e04_city.lower():
         raise ValueError("Invalid modular city runtime")
     e04_city = e04_city.replace("__NL_E04_CITY_PACK__", js_json(e04_city_pack))
-    return "\n".join([BEGIN, rc_runtime, engine.rstrip(), ui.rstrip(), balance_engine.rstrip(), item_engine.rstrip(), item_ui.rstrip(), bridge.rstrip(), classic_a2.rstrip(), classic_a3.rstrip(), classic_b1.rstrip(), classic_b3.rstrip(), b4.rstrip(), world_a4.rstrip(), advanced.rstrip(), c_runtime.rstrip(), art_d2.rstrip(), city_art.rstrip(), audio.rstrip(), hero_systems.rstrip(), i04_engine.rstrip(), i04_bridge.rstrip(), e04_city.rstrip(), END])
+    # Native R5.1 uses the original R4 artwork already preserved in the repository.
+    import re
+    r51_source = (TOOLS / "ui-studio/hybrid-native/r4-source.html").read_text(encoding="utf-8")
+    r51_keys = {"r4_fire", "r4_dragon", "r4_bagua", "flame", "slash", "comet", "lotus", "glint"}
+    r51_art = {k: v for k, v in re.findall(r'"((?:r4_)?[a-z_]+)"\s*:\s*"(data:image/(?:webp|png);base64,[A-Za-z0-9+/=]+)"', r51_source) if k in r51_keys}
+    r51_native = (TOOLS / "nl_r51_native.js").read_text(encoding="utf-8")
+    if set(r51_art) != r51_keys or r51_native.count("__NL_R51_ART__") != 1 or "</script" in r51_native.lower():
+        raise ValueError("Invalid original R4 art / native R5.1 presentation source")
+    r51_native = r51_native.replace("__NL_R51_ART__", js_json(r51_art))
+    return "\n".join([BEGIN, rc_runtime, engine.rstrip(), ui.rstrip(), balance_engine.rstrip(), item_engine.rstrip(), item_ui.rstrip(), bridge.rstrip(), classic_a2.rstrip(), classic_a3.rstrip(), classic_b1.rstrip(), classic_b3.rstrip(), b4.rstrip(), world_a4.rstrip(), advanced.rstrip(), c_runtime.rstrip(), art_d2.rstrip(), city_art.rstrip(), audio.rstrip(), hero_systems.rstrip(), i04_engine.rstrip(), i04_bridge.rstrip(), e04_city.rstrip(), r51_native.rstrip(), END])
 
 
 def render(html: str, insertion: str) -> str:
