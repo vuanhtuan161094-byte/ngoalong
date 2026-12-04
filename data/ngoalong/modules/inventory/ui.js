@@ -87,7 +87,7 @@
     return null;
   }
   function equipmentArt(row){
-    const key=equipmentArtKey(row),src=key&&globalThis.__RC_UI_ASSETS__?.[key];
+    const key=equipmentArtKey(row),src=(key&&globalThis.__RC_UI_ASSETS__?.[key])||globalThis.__NL_ITEM_ART__?.equipment(row);
     if(!src)return '';
     const label=SLOTS.find(x=>x[0]===row.slot)?.[1]||row.slot;
     const title='Minh họa nhóm '+label+'; không phải ảnh định danh riêng cho '+row.name;

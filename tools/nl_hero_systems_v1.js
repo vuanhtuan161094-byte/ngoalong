@@ -454,10 +454,10 @@ function nlhFastArt(system,id,name){
  if(system==='specialWeapon'){
   const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim();
   const longDan=id==='zhao'&&norm(name)==='long dam thuong'?window.__RC_UI_ASSETS__?.weapon_long_dan:null;
-  const art=longDan?{src:longDan,name,binding:'generated'}:nlhFastGear(name,'weapon');
+  const art=longDan?{src:longDan,name,binding:'generated'}:nlhFastGear(name,'weapon')||(window.__NL_ITEM_ART__?.weapon(name)?{src:window.__NL_ITEM_ART__.weapon(name),name,binding:'family'}:null);
   return {background:scenes.battle,picture:art?img(art.src,art.name,art.binding):missing};
  }
- if(system==='inheritance')return {background:scenes.towerBackground||scenes.battle,picture:img(pack.seal?.[name],name,'exact')||missing};
+ if(system==='inheritance')return {background:scenes.towerBackground||scenes.battle,picture:img(pack.seal?.[name],name,'exact')||img(window.__NL_ITEM_ART__?.seal(),name,'family')||missing};
  if(system==='destiny'){
   const opts=nlhSourceOptions(id),active=nlhSourceProgress(id).destiny;
   const legacy=[{name:'Chiến',category:'attack'},{name:'Thủ',category:'defense'},{name:'Mưu',category:'tactic'}];

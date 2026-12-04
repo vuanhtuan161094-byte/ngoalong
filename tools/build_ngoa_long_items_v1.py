@@ -393,7 +393,19 @@ def payload(private_wly2=None) -> str:
             hero_style += "\n@font-face{font-family:\"" + family + "\";src:url(data:font/ttf;base64," + b64encode(font.read_bytes()).decode("ascii") + ") format(\"truetype\");font-style:normal;font-weight:" + weight + ";font-display:swap;}"
     rc_pack = rc_root / "runtime.json"
     rc_assets = json.loads(rc_pack.read_text(encoding="utf-8")) if rc_pack.is_file() else {}
-    rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";"
+    item_art_dir = rc_root / "item-art"
+    item_art_registry = json.loads((item_art_dir / "registry.json").read_text(encoding="utf-8"))
+    for group, rows in (("equipment", playable), ("items", item_playables)):
+        if {row["id"] for row in item_art_registry[group]} != {row["id"] for row in rows}:
+            raise ValueError("Item artwork registry ID drift: " + group)
+    item_art_icons = {p.stem: "data:image/svg+xml;base64," + b64encode(p.read_bytes()).decode("ascii") for p in sorted(item_art_dir.glob("*.svg"))}
+    if len(item_art_icons) != 16:
+        raise ValueError("Item artwork family count drift")
+    item_art = (TOOLS / "nl_item_art_family.js").read_text(encoding="utf-8")
+    if item_art.count("__NL_ITEM_ART_PACK__") != 1 or "</script" in item_art.lower():
+        raise ValueError("Invalid original item artwork adapter")
+    item_art = item_art.replace("__NL_ITEM_ART_PACK__", js_json({"icons": item_art_icons, "registry": item_art_registry}))
+    rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + item_art
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")
     if any(hero_systems.count(marker) != 1 for marker in placeholders) or "</script" in hero_systems.lower() or "</style" in hero_style.lower():
         raise ValueError("Invalid hero systems source or art/style placeholder")

@@ -102,7 +102,8 @@
        (wikiRecord.qualityName?' · '+esc(wikiRecord.qualityName):'')+
        (wikiRecord.level!=null?' · Lv'+esc(wikiRecord.level):'')+
        (wikiRecord.sell!=null?' · Giá bán Wiki: '+esc(wikiRecord.sell)+' (nguồn không ghi loại tiền)':''):'';
-     return '<article class="nli-items-card" data-nl-art-item="'+esc(row.id)+'" data-nl-art-kind="'+esc(row.sourceCategory||row.sourceGroup||rule.kind||'token')+'" data-nl-art-rarity="'+esc(row.rarity||'')+'"><b>'+esc(row.name)+'</b><small>'+
+     const src=globalThis.__NL_ITEM_ART__?.item(row),art=src?'<img class="nli-item-atlas-icon" width="48" height="48" data-art-binding="generated-category" src="'+esc(src)+'" alt="'+esc('Minh họa nhóm '+row.name)+'">':'';
+     return '<article class="nli-items-card" data-nl-art-item="'+esc(row.id)+'" data-nl-art-kind="'+esc(row.sourceCategory||row.sourceGroup||rule.kind||'token')+'" data-nl-art-rarity="'+esc(row.rarity||'')+'">'+art+'<b>'+esc(row.name)+'</b><small>'+
        esc(row.sourceCategory||row.sourceGroup||'Vật phẩm')+' · '+
        (mode==='wiki'?'Wiki (chỉ đọc)'+wikiMeta:sourceMaterial?'Nguồn Mobile · Sở hữu: '+owned:'Sở hữu: '+owned)+'</small><p>'+effect+
        '</p>'+(rule.kind==='CRAFT_REAGENT'&&mode!=='wiki'?
