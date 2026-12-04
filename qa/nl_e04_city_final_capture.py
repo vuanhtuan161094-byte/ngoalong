@@ -47,7 +47,7 @@ def main():
         # Always retain the actual overview for visual diagnosis even if geometry gates fail.
         capture(page, "00-diagnostic-overview")
         assert scene["modular"] and len(scene["modularSprites"]) == 45
-        assert building_controls_do_not_overlap(scene), "City hitbox overlap"
+        assert building_controls_do_not_overlap(scene), ("City hitbox overlap", list(zip(scene["buildings"],scene["buildingBoxes"])))
         plots = page.locator(".city-visual [data-e04-plot]")
         assert plots.count() == len(scene["buildings"]), "Every native building must have one plot"
         assert page.locator(".e04-iso-ground [data-e04-cell]").count() == 196, "Continuous 14x14 ground grid"

@@ -61,9 +61,13 @@ function ground(scene,nodes){
   function tree(x,y,k){
    add('ellipse',{cx:x+9,cy:y+3,rx:21*k,ry:7*k,fill:'#263d2c',opacity:'.35'},decor);
    add('path',{d:'M'+x+' '+y+'l'+(-2*k)+' '+(-28*k),stroke:'#78664b','stroke-width':4*k,'stroke-linecap':'round'},decor);
-   for(let i=0;i<12;i++){
-    const a=rnd()*6.283,r=rnd()*17*k;
-    add('ellipse',{cx:x+Math.cos(a)*r,cy:y-30*k+Math.sin(a)*r*.7,rx:(9+rnd()*6)*k,ry:(7+rnd()*5)*k,fill:['#3d6346','#567b50','#74925e','#8da771'][Math.floor(rnd()*4)]},decor);
+   for(let i=0;i<18;i++){
+    const a=rnd()*6.283,r=Math.sqrt(rnd())*18*k,tx=x+Math.cos(a)*r,ty=y-31*k+Math.sin(a)*r*.73;
+    add('ellipse',{cx:tx,cy:ty,rx:(7+rnd()*6)*k,ry:(5+rnd()*5)*k,fill:['#35543c','#4d6c45','#648353','#7e9663'][Math.floor(rnd()*4)]},decor);
+   }
+   for(let i=0;i<110;i++){
+    const a=rnd()*6.283,r=Math.sqrt(rnd())*20*k,tx=x+Math.cos(a)*r,ty=y-32*k+Math.sin(a)*r*.73;
+    add('ellipse',{cx:tx,cy:ty,rx:(.8+rnd()*2.2)*k,ry:(.6+rnd()*1.5)*k,fill:['#8f9e63','#aec18a','#63844f','#354e39'][Math.floor(rnd()*4)],opacity:.6+rnd()*.3},decor);
    }
   }
   // Scenic perimeter and unoccupied courtyards: no decorative object owns gameplay state.
@@ -76,9 +80,15 @@ function ground(scene,nodes){
    add('image',{href:pack.sprites[id],x:x-w/2,y:y-h,width:w,height:h,preserveAspectRatio:'xMidYMax meet'},decor);
   }
   // Actual independent architecture modules: wall, gate, tower, bridge and pavilion.
-  for(let i=1;i<13;i+=2){
-   const a=project(i,0),b=project(0,i);
-   image('art_wall_straight',a[0],a[1]+3,73,58);image('art_wall_straight',b[0],b[1]+3,73,58);
+  // Continuous masonry wall along the two back edges of the city.
+  for(const axis of [0,1]){
+   for(let i=0;i<14;i++){
+    const [x,y]=axis?project(0,i):project(i,0),[X,Y]=axis?project(0,i+1):project(i+1,0),dx=axis?7:-7,dy=4;
+    add('polygon',{points:[[x,y],[X,Y],[X,Y-23],[x,y-23]].map(p=>p.join(',')).join(' '),fill:axis?'#88867a':'#9e9782',stroke:'#777768','stroke-width':.65},decor);
+    add('polygon',{points:[[x,y-23],[X,Y-23],[X+dx,Y-23+dy],[x+dx,y-23+dy]].map(p=>p.join(',')).join(' '),fill:'#bcb49a',stroke:'#817e70','stroke-width':.5},decor);
+    for(let j=1;j<4;j++){const yy=-j*5.5;add('path',{d:'M'+x+' '+(y+yy)+'L'+X+' '+(Y+yy),stroke:'#6d6d60','stroke-width':.65,'stroke-opacity':.65},decor);}
+    for(let j=0;j<3;j++){const a=(j+.5)/3,xx=x+(X-x)*a,yy=y+(Y-y)*a;add('path',{d:'M'+xx+' '+(yy-22)+'v-5',stroke:'#c6bda3','stroke-width':3,'stroke-linecap':'square'},decor);}
+   }
   }
   for(const [u,v] of [[0,0],[0,14],[14,0]]){const [x,y]=project(u,v);image('art_watchtower',x,y+8,100,118);}
   const gate=project(14,14);image('art_gate',gate[0],gate[1]+9,118,96);
@@ -215,7 +225,7 @@ function apply(){
   for(const node of nodes){
    const id=node.dataset.focusBuilding,key=alias(id),symbol=node.querySelector('.symbol'),[u,v,w,h]=plots[id];
    const [fx,fy]=project(u+w,v+h);
-   const artH=w===3?164:w===1?80:125, artW=w===3?220:w===1?86:160, width=w===1?62:100, hitH=30;
+   const artH=w===3?164:w===1?80:125, artW=w===3?220:w===1?86:160, width=w===1?40:58, hitH=22;
    attr(node,'data-e04-map-art','1');attr(node,'data-e04-baked-wall',null);
    attr(node,'data-e04-plot',u+','+v);attr(node,'data-e04-footprint',w+'x'+h);
    attr(node,'data-e04-foot-x',fx);attr(node,'data-e04-foot-y',fy);
@@ -224,9 +234,12 @@ function apply(){
    prop(node,'right','auto','important');prop(node,'bottom','auto','important');
    prop(node,'transform','translate(-50%, -50%)','important');
    prop(node,'width',px(width),'important');prop(node,'height',px(hitH),'important');
+   for(const [k,v] of [['min-width','0'],['max-width',px(width)],['min-height','0'],['max-height',px(hitH)],['padding','0'],['margin','0'],['box-sizing','border-box'],['overflow','visible']])prop(node,k,v,'important');
    prop(node,'--e04-hit-h',px(hitH));prop(node,'--e04-art-h',px(artH));prop(node,'--e04-art-w',px(artW));
    prop(node,'z-index',String(10+fy),'important');
-   for(const [k,value] of [['background-size','contain'],['background-position','center bottom'],['background-repeat','no-repeat'],['background-image',artUrl(pack.sprites[key])],['height','var(--e04-art-h)']])prop(symbol,k,value,'important');
+   for(const [k,value] of [['background-size','contain'],['background-position','center bottom'],['background-repeat','no-repeat'],['background-image',artUrl(pack.sprites[key])],['height','var(--e04-art-h)'],['width','var(--e04-art-w)'],['position','absolute'],['top','auto'],['bottom','50%'],['left','50%'],['right','auto'],['transform','translateX(-50%)'],['max-width','none'],['max-height','none'],['pointer-events','none']])prop(symbol,k,value,'important');
+   const label=node.querySelector('b');if(label){for(const [k,v] of [['position','absolute'],['top','50%'],['left','50%'],['right','auto'],['bottom','auto'],['transform','translateX(-50%)'],['width','max-content'],['max-width',px(156)],['background','transparent'],['border','0'],['box-shadow','none'],['padding','0'],['pointer-events','none']])prop(label,k,v,'important');}
+   const level=node.querySelector('small');if(level)prop(level,'display','none','important');
    attr(node,'data-e04-city-state',state(id));
   }
  }else if(scene){
@@ -234,7 +247,7 @@ function apply(){
    scene.querySelector('.e04-city-ambient')?.remove();scene.removeAttribute('data-e04-modular-city');scene.style.removeProperty('background-image');scene.style.removeProperty('background-size');
    for(const node of scene.querySelectorAll('[data-e04-map-art]')){
     node.removeAttribute('data-e04-map-art');node.removeAttribute('data-e04-baked-wall');node.removeAttribute('data-e04-plot');node.removeAttribute('data-e04-footprint');node.removeAttribute('data-e04-foot-x');node.removeAttribute('data-e04-foot-y');
-    for(const key of ['left','top','right','bottom','transform','width','height','--e04-art-h','--e04-art-w','--e04-hit-h','z-index','background','background-image','border','box-shadow','backdrop-filter'])node.style.removeProperty(key);
+    for(const key of ['left','top','right','bottom','transform','width','height','min-width','max-width','min-height','max-height','padding','margin','box-sizing','overflow','--e04-art-h','--e04-art-w','--e04-hit-h','z-index','background','background-image','border','box-shadow','backdrop-filter'])node.style.removeProperty(key);
     node.querySelector('.symbol')?.style.removeProperty('background-image');node.querySelector('.symbol')?.style.removeProperty('height');
     for(const k of ['background-size','background-position','background-repeat'])node.querySelector('.symbol')?.style.removeProperty(k);
    }
