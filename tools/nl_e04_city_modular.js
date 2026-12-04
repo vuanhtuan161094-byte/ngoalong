@@ -65,7 +65,12 @@ css.textContent+=`
 }
 #app #view .nlcity-tile[data-e04-smoke]{position:relative}
 #app #view .e04-city-smoke{position:absolute;pointer-events:none;display:block;width:15px;height:21px;left:27px;top:5px;background:radial-gradient(ellipse at 60% 25%,#d5d5cc8c,transparent 64%),radial-gradient(ellipse at 35% 70%,#b2b5ad80,transparent 67%);animation:e04Smoke 3.4s ease-out infinite;z-index:1}
-#app #view .nlcity-tile[data-e04-city-state="complete"]{animation:e04CityFinish 1.8s ease-out}
+#app #view .nlcity-tile[data-e04-city-state="complete"]{animation:e04CityFinish 3.2s ease-out!important;outline:2px solid #ffe3a0!important;outline-offset:1px}
+#app #view .nlcity-tile[data-e04-city-state="building"]{outline:2px dashed #f4c77b!important}
+#app #view .nlcity-tile[data-e04-city-state="selected"]{outline:2px solid #e8c67e!important}
+#app #view .nlcity-tile[data-e04-city-state="complete"]::before{filter:drop-shadow(0 0 6px #ffe2a0) brightness(1.22)!important}
+#app #view .e04-city-status{display:block;grid-column:2;font-size:10px;line-height:1.1;color:#ffe4a5;font-weight:600;pointer-events:none}
+#app #view [data-nl-city-panel] .e04-city-detail-polish{background:linear-gradient(145deg,#46263df2,#21131ff5)!important;border:1px solid #d9aa9e80!important;border-radius:5px!important;color:#f7e5df!important}
 @keyframes e04Water{0%,100%{opacity:.23;transform:translateX(-3%) scaleX(.94)}50%{opacity:.63;transform:translateX(3%) scaleX(1.06)}}
 @keyframes e04Flag{0%,100%{transform:skewY(-5deg) scaleX(.86)}50%{transform:skewY(8deg) scaleX(1)}}
 @keyframes e04Smoke{0%{opacity:0;transform:translate(0,2px) scale(.6)}25%{opacity:.58}100%{opacity:0;transform:translate(8px,-15px) scale(1.4)}}
@@ -91,7 +96,7 @@ const u=s=>'url("'+s+'")';
 const attr=(el,k,v)=>{if(v==null){if(el.hasAttribute(k))el.removeAttribute(k);}else if(el.getAttribute(k)!==String(v))el.setAttribute(k,String(v));};
 const prop=(el,k,v,priority='')=>{if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!==priority)el.style.setProperty(k,v,priority);};
 let selected='', owner=null, previous=null, activeJob='', finished=new Map(), queued=false, finishTimer=0;
-function snapshot(){
+function snapshot(){ 
  const g=game, levels={...(g.buildings||{}),...(g.nlCity?.levels||{})};
  if(levels.palace!==undefined)levels.nl_city_hall=Math.max(Number(levels.nl_city_hall)||0,Number(levels.palace)||0);
  const job=g.nlCity?.construction;
@@ -102,9 +107,12 @@ function observeState(){
  if(owner!==s.g||!previous){owner=s.g;previous=s;selected='';finished.clear();clearTimeout(finishTimer);finishTimer=0;activeJob=s.job;return;}
  for(const [id,lv] of Object.entries(s.levels)){
   if(id==='palace'&&s.levels.nl_city_hall!==undefined)continue;
-  if(Number.isFinite(lv)&&Number.isFinite(previous.levels[id])&&lv>previous.levels[id])finished.set(alias(id),now+1800);
+  if(Number.isFinite(lv)&&Number.isFinite(previous.levels[id])&&lv>previous.levels[id])finished.set(alias(id),now+3200);
  }
+ const completedJob=activeJob && !s.job && finished.has(activeJob);
  activeJob=s.job;previous=s;
+ // Re-render the existing city view once after the native job settles, so level and button text are not stale.
+ if(completedJob && app.querySelector('#view [data-nl-city-panel]')) render();
  for(const [id,end] of finished)if(end<=now)finished.delete(id);
  clearTimeout(finishTimer);finishTimer=0;
  if(finished.size)finishTimer=setTimeout(schedule,Math.max(1,Math.min(...finished.values())-now+20));
@@ -126,6 +134,9 @@ function apply(){
    const id=node.dataset.focusBuilding,key=alias(id), pos=mapPos[id],symbol=node.querySelector('.symbol');
    if(!pos||!symbol||!pack.sprites[key])continue;
    attr(node,'data-e04-map-art','1');
+   // Override legacy palace card decorations without changing its native button.
+   for(const [k,v] of [['background','transparent'],['background-image','none'],['border','0'],['box-shadow','none'],['backdrop-filter','none']])prop(node,k,v,'important');
+   for(const [k,v] of [['background-size','contain'],['background-position','center bottom'],['background-repeat','no-repeat']])prop(symbol,k,v,'important');
    prop(node,'left',axis(pos[0],true),'important');prop(node,'top',axis(pos[1],false),'important');
    prop(node,'right','auto','important');prop(node,'bottom','auto','important');
    prop(node,'transform','translate(-50%, -86%)','important');
@@ -145,15 +156,24 @@ function apply(){
    scene.querySelector('.e04-city-ambient')?.remove();scene.removeAttribute('data-e04-modular-city');scene.style.removeProperty('background-image');scene.style.removeProperty('background-size');
    for(const node of scene.querySelectorAll('[data-e04-map-art]')){
     node.removeAttribute('data-e04-map-art');node.removeAttribute('data-e04-baked-wall');
-    for(const key of ['left','top','right','bottom','transform','width','--e04-art-h','--e04-hit-h','z-index'])node.style.removeProperty(key);
+    for(const key of ['left','top','right','bottom','transform','width','--e04-art-h','--e04-hit-h','z-index','background','background-image','border','box-shadow','backdrop-filter'])node.style.removeProperty(key);
     node.querySelector('.symbol')?.style.removeProperty('background-image');node.querySelector('.symbol')?.style.removeProperty('height');
+    for(const k of ['background-size','background-position','background-repeat'])node.querySelector('.symbol')?.style.removeProperty(k);
    }
   }
   for(const node of scene.querySelectorAll('[data-focus-building]'))attr(node,'data-e04-city-state',state(node.dataset.focusBuilding));
  }
  for(const node of app.querySelectorAll('#view .nlcity-tile[data-nl-city-id]')){
   const id=alias(node.dataset.nlCityId),art=pack.sprites[id];if(!art)continue;
-  attr(node,'data-e04-city-art','1');prop(node,'--e04-sprite',u(art));attr(node,'data-e04-city-state',state(id));smoke(node,id);
+  attr(node,'data-e04-city-art','1');prop(node,'--e04-sprite',u(art));const visualState=state(id);attr(node,'data-e04-city-state',visualState);smoke(node,id);
+  if(node.dataset.nlCityKind==='select'){
+   let status=node.querySelector('.e04-city-status');
+   if(visualState==='building'||visualState==='complete'){
+    if(!status){status=document.createElement('span');status.className='e04-city-status';node.appendChild(status);}
+    const label=visualState==='complete'?'HOÀN THÀNH · CẤP '+(previous.levels[id]??''):'ĐANG THI CÔNG';
+    if(status.textContent!==label)status.textContent=label;
+   }else if(status)status.remove();
+  }
  }
 }
 function schedule(){if(!queued){queued=true;queueMicrotask(apply);}}
