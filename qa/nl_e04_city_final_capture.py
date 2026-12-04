@@ -46,6 +46,10 @@ def main():
         scene = read_scene(page)
         assert scene["modular"] and len(scene["modularSprites"]) == 45
         assert building_controls_do_not_overlap(scene), "City hitbox overlap"
+        plots = page.locator(".city-visual [data-e04-plot]")
+        assert plots.count() == len(scene["buildings"]), "Every native building must have one plot"
+        for box in scene["buildingBoxes"]:
+            assert abs(box["width"]-box["height"]) <= 2, "Building plots must be square"
         page.locator(".city-visual").scroll_into_view_if_needed()
         frames = [capture(page, "01-overview")]
         game = page.evaluate("window.__P2_QA__.getGame()")
