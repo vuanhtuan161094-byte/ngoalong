@@ -1072,3 +1072,18 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-detail
 #app[data-nl-art-direction="royal-crimson"] #view .nl-a02-enlist-confirm-actions button{min-height:36px;min-width:124px;padding:6px 10px;border:1px solid #d7b08b;border-radius:4px;background:#563047;color:#ffe8da;cursor:pointer}
 #app[data-nl-art-direction="royal-crimson"] #view .nl-a02-enlist-confirm-actions .gold-button{min-width:215px;background:linear-gradient(#f4daa7,#ba8a56);color:#2c1721;font-weight:800}
 }
+
+
+/* A02A FINAL runtime acceptance: keep all recruit controls inside the logistic inset,
+   including the partial-capacity warning. No game or Save behavior changes. */
+@media(min-width:900px){
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics{top:7px!important;bottom:8px!important;gap:2px!important;padding:7px 9px!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics header{gap:7px!important;padding-bottom:2px!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics header img{width:34px!important;height:34px!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics header b{font-size:17px!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics p{line-height:1.2!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics .nl-a02-army-actions{gap:3px!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics button{min-height:25px!important;padding:3px 6px!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics .nl-a02-enlist-open{min-height:30px!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics .nl-a02-enlist-notice{padding:2px 4px!important;font-size:9px!important;line-height:1.12!important}
+}

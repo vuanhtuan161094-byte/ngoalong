@@ -12,6 +12,15 @@ class Quiet(SimpleHTTPRequestHandler):
 def check(name,val):
  if not val:raise AssertionError(name)
  print("PASS A02A",name,flush=True)
+
+def logistics_inside(page):
+ return page.evaluate("""() => {
+  const panel=document.querySelector('.nl-a02-logistics');
+  const traits=panel?.querySelector('[data-nlc-a02-modal="traits"]');
+  if(!panel||!traits)return false;
+  const r=panel.getBoundingClientRect(),b=traits.getBoundingClientRect();
+  return b.top>=r.top+4&&b.bottom<=r.bottom-4&&b.left>=r.left+4&&b.right<=r.right-4;
+ }""")
 def main():
  out.mkdir(parents=True,exist_ok=True)
  srv=ThreadingHTTPServer(("127.0.0.1",0),partial(Quiet,directory=str(root)))
@@ -30,6 +39,7 @@ def main():
   s["silver"],s["grain"],s["reserve"]=6000,6000,0
   page.evaluate("s=>window.__P2_QA__.setGame(s)",s)
   check("300 quote","+300" in page.locator(".nl-a02-enlist-preview").inner_text())
+  check("normal logistics controls remain inside frame",logistics_inside(page))
   page.locator(".nl-a02-enlist-open:visible").click()
   check("dialog present",page.locator(".nl-a02-enlist-window:visible").count()==1)
   before=page.evaluate("window.__P2_QA__.getGame()")
@@ -41,6 +51,8 @@ def main():
   after["silver"],after["grain"],after["reserve"]=6000,6000,cap-47
   page.evaluate("s=>window.__P2_QA__.setGame(s)",after)
   check("47 quote","+47" in page.locator(".nl-a02-enlist-preview").inner_text())
+  check("near-full logistics controls remain inside frame",logistics_inside(page))
+  page.screenshot(path=str(out/"A02A-near-full-stage.png"),full_page=False)
   page.locator(".nl-a02-enlist-open:visible").click()
   check("partial warning","vẫn trừ đủ 600 Bạc và 450 Lương" in page.locator(".nl-a02-enlist-alert").inner_text())
   page.screenshot(path=str(out/"A02A-partial-warning.png"),full_page=False)
