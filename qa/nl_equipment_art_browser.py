@@ -134,10 +134,36 @@ with sync_playwright() as p:
     assert {x['id'] for x in bag}==set(fixture),bag
     page.screenshot(path=str(OUT/'warehouse-bag.png'))
     card=panel.locator('.nli-items-card[data-nl-art-item="'+fixture[0]+'"]')
+    before_detail=page.evaluate('()=>JSON.stringify(__P2_QA__.getGame())')
     card.locator('.e04-item-open').click()
     dialog=page.locator('dialog.e04-item-dialog[open]')
     dialog.wait_for(state='visible')
-    assert dialog.locator('img[data-art-item-id="'+fixture[0]+'"][data-art-binding="source-id"]').count()==1
+    # The native dialog keeps the original executable card and a separate,
+    # read-only enlarged art preview. Validate both exact bindings, not a
+    # global count of one image across two intentional presentation roles.
+    selector='img[data-art-item-id="'+fixture[0]+'"][data-art-binding="source-id"]'
+    preview=dialog.locator('.e04-item-visual > '+selector)
+    native=dialog.locator('.nli-items-card[data-nl-art-item="'+fixture[0]+'"]')
+    original=native.locator(selector)
+    assert dialog.locator(selector).count()==2 and native.count()==1
+    assert preview.count()==1 and preview.is_visible() and original.count()==1
+    metrics=dialog.locator(selector).evaluate_all("""async imgs=>{
+      const id=imgs[0].dataset.artItemId;
+      const row=__NL_ITEM_QA__.warehouseArtRows().find(x=>x.id===id);
+      const b=__NL_ITEM_ART__.itemBinding(row);
+      return Promise.all(imgs.map(async im=>{
+        await im.decode();
+        return im.naturalWidth>0&&im.dataset.artItemId===id&&
+          im.dataset.artBinding===b.binding&&im.dataset.artSourceId===String(b.sourceId)&&
+          im.getAttribute('src')===b.src;
+      }));
+    }""")
+    assert metrics==[True,True],metrics
+    assert page.evaluate('()=>JSON.stringify(__P2_QA__.getGame())')==before_detail
     page.screenshot(path=str(OUT/'warehouse-detail.png'))
+    dialog.locator('.e04-item-close').click()
+    dialog.wait_for(state='detached')
+    assert card.count()==1 and card.is_visible()
+    assert page.evaluate('()=>JSON.stringify(__P2_QA__.getGame())')==before_detail
     assert page.evaluate('()=>__P2_QA__.getGame().version')==5 and not errors,errors
     browser.close()

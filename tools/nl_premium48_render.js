@@ -40,8 +40,8 @@
   const dir=team==='e'?-1:1,wide=model.mountedVisual||model.family==='cavalry';
   // R3: nine presentation-only figures per squad. Keep the formation
   // footprint inside the native 112 x 110 slot pitch. A smaller cel and
-  // 30px depth separation leave the heads, bodies and feet readable.
-  const step=wide?38:35, depth=30;
+  // 28px depth separation leaves space for the next native slot's label.
+  const step=wide?38:35, depth=28;
   const rows=[-1,0,1].flatMap(r=>[-1,0,1].map(col=>[col*step+(wide?0:r*2),r*depth]));
   return rows.map(([x,y])=>[x*dir,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
  }
