@@ -1048,12 +1048,36 @@ function nlhBattlePortraitId(u,enemy){
  const aliases=Object.entries(MOBILE_HERO_SOURCE.runtimeAliases||{}).filter(([,id])=>String(id)===matches[0][0]);
  return aliases.length===1&&window.__NL_HERO_PORTRAIT__(aliases[0][0])?aliases[0][0]:exact;
 }
+function nlhSideBattleCards(root){
+ return !!root&&!!battle&&battle.mode!=='cltq'&&battle.nlContentC?.kind!=='naval'&&window.matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches;
+}
+function nlhSyncBattleCardStats(root){
+ const enabled=nlhSideBattleCards(root);root.classList.toggle('nl-side-battle-cards',enabled);
+ const strip=root.querySelector('.nl-battle-hero-strip');if(!strip)return;
+ const sides=[battle.p||[],battle.e||[]];
+ Array.from(strip.children).forEach((side,i)=>{
+  Array.from(side.children).forEach((tile,j)=>{
+   const u=sides[i]?.[j];if(!u)return;
+   const current=Math.max(0,Number(u.hp)||0),maximum=Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1));
+   const morale=Math.max(0,Number(u.morale)||0),hp=Math.max(0,Math.min(1,current/maximum));
+   const bars=tile.querySelector('.nl-battle-card-stats');if(!bars)return;
+   const signature=JSON.stringify([current,maximum,morale,u.troops]);
+   if(bars.dataset.stats===signature)return;bars.dataset.stats=signature;
+   bars.querySelector('.nl-battle-card-hp').style.width=(hp*100)+'%';
+   bars.querySelector('.nl-battle-card-morale').style.width=Math.min(100,morale)+'%';
+   bars.querySelector('.nl-battle-card-value').textContent='HP '+nlhFmt(current)+' · '+nlhFmt(morale);
+   tile.dataset.hp=String(current);tile.dataset.maxHp=String(maximum);tile.dataset.morale=String(morale);
+   tile.classList.toggle('nl-battle-card-fallen',current<=0);
+   tile.title=String(u.name||u.id||'')+' · HP '+current+'/'+maximum+' · Sĩ khí '+morale+' · Quân '+Math.max(0,Number(u.troops)||0);
+  });
+ });
+}
 function bindBattleHeroPortraits(root){
  const header=root.querySelector('.battle-head');if(!header)return;
  let strip=header.querySelector('.nl-battle-hero-strip');if(!strip){strip=document.createElement('div');strip.className='nl-battle-hero-strip';header.append(strip);}
  const rows=[battle.p||[],battle.e||[]];
  const signature=JSON.stringify(rows.map(group=>group.map(u=>[u.id,u.name,u.slot])));
- if(strip.dataset.signature===signature)return;strip.dataset.signature=signature;
+ if(strip.dataset.signature===signature){nlhSyncBattleCardStats(root);return;}strip.dataset.signature=signature;
  strip.replaceChildren();
  rows.forEach((group,index)=>{const side=document.createElement('div');side.className='nl-battle-hero-side '+(index?'enemy':'ally');
  group.slice(0,5).forEach(u=>{const tile=document.createElement('div');tile.className='nl-battle-hero-tile';tile.dataset.heroId=String(u.id||'');tile.title=String(u.name||u.id||'');
@@ -1061,8 +1085,13 @@ function bindBattleHeroPortraits(root){
  tile.dataset.portraitHeroId=src?portraitId:'';
  if(src){const img=document.createElement('img');img.src=src;img.alt='';img.decoding='async';tile.append(img);}
  else{const fallback=document.createElement('div');fallback.className='nl-battle-hero-fallback';fallback.setAttribute('aria-label','Chân dung chưa có asset theo ID');fallback.innerHTML=nlhGlyph('hero');tile.append(fallback);}
- const label=document.createElement('small');label.textContent=String(u.name||u.id||'');tile.append(label);side.append(tile);});strip.append(side);
+ const label=document.createElement('small');label.textContent=String(u.name||u.id||'');
+ const details=document.createElement('div');details.className='nl-battle-card-details';details.append(label);
+ const stats=document.createElement('div');stats.className='nl-battle-card-stats';
+ stats.innerHTML='<div class="nl-battle-card-track" aria-label="Sinh lực"><i class="nl-battle-card-hp"></i></div><div class="nl-battle-card-track morale" aria-label="Sĩ khí"><i class="nl-battle-card-morale"></i></div><span class="nl-battle-card-value"></span>';
+ details.append(stats);tile.append(details);side.append(tile);});strip.append(side);
  });
+ nlhSyncBattleCardStats(root);
 }
 function nlhBattleArmySummary(side){const live=side.filter(u=>u.hp>0),soldiers=live.reduce((n,u)=>n+Math.max(0,Number(u.troops)||0),0);return nlhFmt(live.length)+'/'+nlhFmt(side.length)+' tướng · '+nlhFmt(soldiers)+' quân';}
 function nlhSyncBattleVersus(header,left,right){
@@ -1089,7 +1118,7 @@ renderBattleShell=function(){
  return out;
 };
 }
-setInterval(()=>{const root=document.querySelector('#battle-mount .battle-window');if(!root||!battle||battle.mode==='cltq')return;nlhSyncBattleVersus(root.querySelector('.battle-head'),NATIONS[game.nation]?.name||'Đồng minh',battle.mode==='arena'?'Đối thủ':'Quân địch');},250);
+setInterval(()=>{const root=document.querySelector('#battle-mount .battle-window');if(!root||!battle||battle.mode==='cltq')return;nlhSyncBattleVersus(root.querySelector('.battle-head'),NATIONS[game.nation]?.name||'Đồng minh',battle.mode==='arena'?'Đối thủ':'Quân địch');bindBattleHeroPortraits(root);},250);
 const NLH_NAV_ICON_PATH={
  city:'<path d="M3 10h18v10H3zM2 10l10-7 10 7M7 13v3m5-3v3m5-3v3M8 20v-4h8v4"/>',
  formation:'<path d="M4 4h5v5H4zM15 4h5v5h-5zM4 15h5v5H4zM15 15h5v5h-5z"/>',

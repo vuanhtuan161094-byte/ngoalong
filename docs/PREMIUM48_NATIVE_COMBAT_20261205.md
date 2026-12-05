@@ -33,3 +33,7 @@ Local: 114 adapter assertions, 96/96 nonempty WebP cells and hash. CI candidate:
 - Source-only candidate: existing workflows must rebuild and verify exact new HEAD. No R3 residual-fix runtime PASS claimed before evidence. No merge, no Codex Cloud.
 
 - Geometry preflight correction: foot origin +8 gives 110−53−14−(28+8+4)=3 logical pixels of conservative resting clearance. Runtime capture remains required; this is not a pixel-level visual proof.
+
+## Owner-approved side cards and selective troop art study
+- Owner requests moving names such as Quan Vu, Luu Bi, Truong Phi out of battlefield to side cards. Desktop land combat reuses the existing native portrait roster as two edge columns (128px each), updates HP and morale from battle.p/e, retains V5/V6 exact identity/fallback, removes premium/source squad and classic extra canvas labels only while side cards are active. Keep legacy/narrow/naval behavior and native controls; no new state or resolver. QA adds full viewport 1280 screenshots and verifies exact IDs, HP/morale and edge placement. Original 48/96 unchanged; art study separate, no unapproved replacements.
+- Existing exact-HEAD checks may be superseded by repository concurrency on new push; no manual cancellation. New screenshot and CI acceptance pending.

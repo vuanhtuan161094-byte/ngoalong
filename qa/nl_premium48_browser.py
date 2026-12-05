@@ -55,6 +55,23 @@ with sync_playwright() as p:
         if audit["legacy"] is not None: assert audit["legacy"] is True
         page.evaluate("""()=>{const q=__P2_QA__;q.beginBattle(1,'campaign');q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
         page.wait_for_function("__P2_QA__.debugBattle()?.current?.attacker && __P2_QA__.debugBattle()?.current?.hits?.length")
+        if width==1280:
+            page.wait_for_function("""()=>document.querySelector('.nl-side-battle-cards .nl-battle-hero-tile[data-hp]')""")
+            hud=page.evaluate("""()=>{
+              const b=__P2_QA__.debugBattle(),root=document.querySelector('.nl-side-battle-cards');
+              const sides=[...root.querySelectorAll('.nl-battle-hero-strip>.nl-battle-hero-side')];
+              return {sides:sides.map((side,i)=>{
+                const units=i?b.e:b.p,tiles=[...side.querySelectorAll('.nl-battle-hero-tile')];
+                const r=side.getBoundingClientRect();
+                return {count:tiles.length,want:Math.min(5,units.length),x:r.x,right:r.right,top:r.top,bottom:r.bottom,
+                  exact:tiles.every((t,j)=>t.dataset.heroId===String(units[j].id||'')&&
+                    t.querySelector('small').textContent===String(units[j].name||units[j].id||'')&&
+                    Number(t.dataset.hp)===Math.max(0,Number(units[j].hp)||0)&&
+                    Number(t.dataset.morale)===Math.max(0,Number(units[j].morale)||0))};
+              })};
+            }""")
+            assert len(hud["sides"])==2 and all(s["count"]==s["want"] and s["exact"] and s["top"]>=100 and s["bottom"]<650 for s in hud["sides"]),hud
+            assert hud["sides"][0]["right"]<=145 and hud["sides"][1]["x"]>=1135,hud
         result=page.evaluate("""()=>{
           const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle();
           const before=JSON.stringify(q.getGame()),units=JSON.stringify([b.p,b.e]),events=b.events.length;
@@ -75,6 +92,8 @@ with sync_playwright() as p:
         for ms in (70,290,520,790):
             page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
             page.locator("#battle-canvas").screenshot(path=str(OUT/f"{width}-{ms}.png"))
+            if width==1280:
+                page.screenshot(path=str(OUT/f"desktop-hud-{ms}.png"))
         results.append({"width":width,"audit":audit,"battle":result})
         print("PREMIUM48",width,json.dumps(result),flush=True)
         page.close()

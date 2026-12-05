@@ -170,7 +170,7 @@ drawBackground=function(ctx,now){
 const nlwB4PriorDrawUnit=drawUnit;
 drawUnit=function(ctx,unit,now){
  nlwB4PriorDrawUnit(ctx,unit,now);
- if(!unit?.nlClassicWebName)return;
+ if(!unit?.nlClassicWebName||document.querySelector('.nl-side-battle-cards'))return;
  const pos=coords(unit);ctx.save();ctx.textAlign='center';ctx.font='bold 10px sans-serif';
  ctx.lineWidth=3;ctx.strokeStyle='rgba(7,19,19,.85)';ctx.fillStyle='#fff1cb';
  ctx.strokeText(unit.nlClassicWebName,pos.x,pos.y+61);ctx.fillText(unit.nlClassicWebName,pos.x,pos.y+61);

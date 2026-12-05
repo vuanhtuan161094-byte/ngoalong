@@ -2430,3 +2430,23 @@ dialog.e04-r5-read.e04-b05-skill .e04-b05-footnote{
 #app#app #view .nlh-root[data-rc-layout="equipment"] .nli-panel.e04-loadout-panel[data-nli-hero-loadout] .nli-list>.nli-loadout-card>.e04-item-open{grid-area:6/1/7/3!important;min-height:27px!important}
 }
 
+
+/* Owner-approved combat side cards; one read-only native roster, no canvas labels in land battles at desktop. */
+body:has(#app.nl-rc-v3) .rc-v3-battle .nl-battle-card-stats{display:none}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ body:has(#app.nl-rc-v3) .rc-v3-battle.nl-side-battle-cards .battle-head>.nl-battle-hero-strip{position:fixed!important;inset:118px 12px auto!important;display:flex!important;justify-content:space-between!important;width:auto!important;max-width:none!important;margin:0!important;gap:0!important;pointer-events:none!important}
+ body:has(#app.nl-rc-v3) .rc-v3-battle.nl-side-battle-cards .nl-battle-hero-side{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;width:128px!important;gap:6px!important}
+ body:has(#app.nl-rc-v3) .rc-v3-battle.nl-side-battle-cards .nl-battle-hero-tile{box-sizing:border-box!important;width:128px!important;min-height:57px!important;display:grid!important;grid-template-columns:38px minmax(0,1fr)!important;align-items:center!important;gap:5px!important;padding:4px!important;text-align:left!important;border-color:#789ba7!important;background:linear-gradient(110deg,#28363aee,#181d23ed)!important}
+ body:has(#app.nl-rc-v3) .rc-v3-battle.nl-side-battle-cards .enemy .nl-battle-hero-tile{border-color:#b97767!important;background:linear-gradient(110deg,#48292cee,#24191ced)!important}
+ body:has(#app.nl-rc-v3) .rc-v3-battle.nl-side-battle-cards .nl-battle-hero-tile>img,body:has(#app.nl-rc-v3) .rc-v3-battle.nl-side-battle-cards .nl-battle-hero-fallback{width:38px!important;height:45px!important;object-fit:cover!important;object-position:center 25%!important}
+ body:has(#app.nl-rc-v3) .rc-v3-battle.nl-side-battle-cards .nl-battle-card-details{min-width:0;display:grid;gap:3px}
+ body:has(#app.nl-rc-v3) .rc-v3-battle.nl-side-battle-cards .nl-battle-hero-tile small{font:600 10px/1.15 "Be Vietnam Pro",sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important;display:block}
+ body:has(#app.nl-rc-v3) .rc-v3-battle.nl-side-battle-cards .nl-battle-card-stats{display:grid;gap:3px}
+ .nl-battle-card-track{height:5px;background:#0b1117;border-radius:2px;overflow:hidden}
+ .nl-battle-card-track i{display:block;height:100%;background:#79cbe0}
+ .enemy .nl-battle-card-track i{background:#df8274}
+ .nl-battle-card-track.morale{height:3px}
+ .nl-battle-card-track .nl-battle-card-morale,.enemy .nl-battle-card-track .nl-battle-card-morale{background:#e5c37c}
+ .nl-battle-card-value{font:9px/1.1 "Be Vietnam Pro",sans-serif;color:#f2dfc1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .nl-battle-card-fallen{opacity:.48}
+}
