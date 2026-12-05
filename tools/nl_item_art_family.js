@@ -100,22 +100,72 @@
   if(/\b(an|phu|lenh)\b/.test(n))return vector('seal');
   return old('weapon_sword')||vector('token');
  }
- function item(row){
-  const n=fold(row?.name),c=fold(row?.sourceCategory),kind=row?.effectRule?.kind||row?.kind;
-  if(/chia khoa/.test(n+' '+c))return vector('key');
-  if(/ruong/.test(c+' '+n)||kind==='OPEN_BUNDLE')return vector('chest');
-  if(/tui/.test(c+' '+n))return vector('pouch');
-  if(/an thach|ngoc|bao thach/.test(c+' '+n))return vector('jade');
-  if(/danh pham|huy chuong/.test(c+' '+n))return vector('medal');
-  if(/bi tich|binh thu|sach/.test(c+' '+n))return vector('scroll');
-  if(/luong|gao|thoc/.test(n))return vector('grain');
-  if(/bac|vang|tien/.test(n)&&/tai nguyen/.test(c))return vector('coin');
-  if(/vat lieu/.test(c)||row?.category==='material'||kind==='REFINEMENT_REAGENT')return vector('ore');
-  if(/lenh|phieu|an /.test(n))return vector('token');
-  if(/tai nguyen/.test(c))return vector('coin');
-  return vector('token');
+ // Warehouse uses a separate source namespace; never treat a project ID as a Mobile ID.
+ const itemNorm=s=>String(s??'').normalize('NFC').toLocaleLowerCase('vi-VN').trim().replace(/\s+/g,' ');
+ const itemIdentity=(n,c)=>JSON.stringify([itemNorm(n),itemNorm(c)]);
+ const itemSourceRows=pack.mobileItems||[],itemBySource=new Map(itemSourceRows.map(x=>[x.sourceId,x]));
+ const itemByIdentity=new Map(),projectItemRows=new Map((pack.itemRows||[]).map(x=>[x.id,x]));
+ for(const source of itemSourceRows){
+   const key=itemIdentity(source.name,source.sourceCategory);
+   if(!itemByIdentity.has(key))itemByIdentity.set(key,[]);
+   itemByIdentity.get(key).push(source);
  }
- window.__NL_ITEM_ART__=Object.freeze({equipment,equipmentSource,equipmentBinding,item,weapon,seal:()=>vector('seal'),registry:pack.registry});
+ function projectItemCandidate(rec){
+   const matches=itemByIdentity.get(itemIdentity(rec.name,rec.sourceCategory))||[];
+   const byLevel=matches.filter(x=>x.level===rec.level);
+   const source=matches.length===1?matches[0]:byLevel.length===1?byLevel[0]:null;
+   if(source)return {source,kind:'source-crosswalk',reason:source.icon?'SOURCE_DECLARED':'SOURCE_ICON_EMPTY'};
+   if(matches.length>1&&matches[0].icon&&matches.every(x=>x.icon===matches[0].icon))
+     return {source:matches[0],kind:'source-shared',reason:'SHARED_SOURCE_IMAGE'};
+   return {source:null,kind:null,reason:matches.length?'AMBIGUOUS_SOURCE_IDENTITY':'PROJECT_ORIGINAL'};
+ }
+ const projectItemCandidates=new Map([...projectItemRows].map(([id,row])=>[id,projectItemCandidate(row)]));
+ // Explicit representative choices for the nine unpublished Mobile icons and
+ // five project IDs with no unique usable original image.
+ const missingItemFamilies=Object.freeze({
+   '1087':'chest','1133':'chest','mat_107':'scroll','res_77':'token',
+   'res_32':'medal','res_106':'scroll','res_103':'scroll','res_90':'token','res_78':'pouch',
+   'mdt-tem-tiep-te':'token','mdt-tinh-khoang':'ore',
+   'mdt-wiki-item-index-55f1eb938f263f33':'chest',
+   'mdt-wiki-item-index-126bc831ad1e1f81':'ore',
+   'mdt-wiki-item-index-126bc831ad1e1f81-2':'ore'
+ });
+ function itemFamily(row){
+  const n=fold(row?.name),c=fold(row?.sourceCategory),kind=row?.effectRule?.kind||row?.kind;
+  if(c==='chia khoa'||/\bchia khoa\b/.test(n))return 'key';
+  // Source category takes precedence over generic OPEN_BUNDLE effects.
+  if(c==='tui phuc'||c==='tui tam bao'||/\btui\b/.test(n))return 'pouch';
+  if(c==='ruong'||/\bruong\b/.test(n))return 'chest';
+  if(c==='an thach'||/ngoc|bao thach/.test(n))return 'jade';
+  if(c==='danh pham'||/huy chuong/.test(n))return 'medal';
+  if(c==='bi tich'||/binh thu|bi tich|sach/.test(n))return 'scroll';
+  if(/luong|gao|thoc/.test(n))return 'grain';
+  if(c==='tai nguyen'&&/bac|vang|tien/.test(n))return 'coin';
+  if(c==='vat lieu'||row?.category==='material'||kind==='REFINEMENT_REAGENT')return 'ore';
+  if(/lenh|phieu|an /.test(n))return 'token';
+  if(c==='tai nguyen')return 'coin';
+  if(kind==='OPEN_BUNDLE'||kind==='OPEN_SOURCE_BUNDLE')return 'chest';
+  return 'token';
+ }
+ function itemBinding(row){
+  const id=String(row?.id??''),mobile=row?.sourceEdition==='CURRENT_VNG_MOBILE_WIKI';
+  const rec=mobile?itemBySource.get(String(row.sourceId)):projectItemRows.get(id);
+  const identityOK=!!rec&&itemIdentity(rec.name,rec.sourceCategory)===itemIdentity(row?.name,row?.sourceCategory);
+  const candidate=identityOK?(mobile?{source:rec,kind:'source-id',reason:rec.icon?'SOURCE_DECLARED':'SOURCE_ICON_EMPTY'}:projectItemCandidates.get(id)):null;
+  const source=candidate?.source,icons=window.__NL_PREMIUM_ICONS__||{};
+  const meta=source&&icons.itemMeta?.[source.sourceId],src=source&&icons.item?.[source.sourceId];
+  const verified=!!source?.icon&&!!src&&!!meta&&
+    itemIdentity(meta.name,meta.typeName)===itemIdentity(source.name,source.sourceCategory)&&
+    (meta.quality??null)===(source.quality??null)&&(meta.level??null)===(source.level??null)&&meta.icon===source.icon&&
+    (!mobile||row.sourceIcon==null||row.sourceIcon===source.icon);
+  if(verified)return {src,binding:candidate.kind,sourceId:source.sourceId,sourceCandidateId:source.sourceId,sourceIcon:source.icon,reason:candidate.reason};
+  const representativeKey=missingItemFamilies[mobile?String(row.sourceId):id]||itemFamily(row);
+  return {src:vector(representativeKey),binding:'representative',representativeKey,
+    sourceCandidateId:source?.sourceId||null,sourceIcon:source?.icon||null,
+    reason:!identityOK?'IDENTITY_NOT_VERIFIED':source?.icon?'SOURCE_ASSET_UNAVAILABLE':candidate?.reason||'PROJECT_ORIGINAL'};
+ }
+ function item(row){return itemBinding(row).src;}
+ window.__NL_ITEM_ART__=Object.freeze({equipment,equipmentSource,equipmentBinding,item,itemBinding,weapon,seal:()=>vector('seal'),registry:pack.registry});
  if(window.__P2_ENABLE_QA__){
   const rr=pack.registry;
   const counts={equipment:rr.equipment.filter(x=>equipment(x)).length,items:rr.items.filter(x=>item(x)).length,seals:rr.seals.filter(()=>vector('seal')).length};

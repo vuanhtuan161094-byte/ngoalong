@@ -102,7 +102,9 @@
        (wikiRecord.qualityName?' · '+esc(wikiRecord.qualityName):'')+
        (wikiRecord.level!=null?' · Lv'+esc(wikiRecord.level):'')+
        (wikiRecord.sell!=null?' · Giá bán Wiki: '+esc(wikiRecord.sell)+' (nguồn không ghi loại tiền)':''):'';
-     const src=globalThis.__NL_ITEM_ART__?.item(row),art=src?'<img class="nli-item-atlas-icon" width="48" height="48" data-art-binding="generated-category" src="'+esc(src)+'" alt="'+esc('Minh họa nhóm '+row.name)+'">':'';
+     const binding=globalThis.__NL_ITEM_ART__?.itemBinding(row),src=binding?.src;
+     const artLabel=binding?.binding==='source-id'?'Ảnh đúng ID Mobile':binding?.binding==='source-crosswalk'?'Ảnh nguồn đối chiếu':binding?.binding==='source-shared'?'Ảnh nguồn dùng chung':'Ảnh đại diện cùng nhóm';
+     const art=src?'<img class="nli-item-atlas-icon" width="48" height="48" data-art-binding="'+esc(binding.binding)+'" data-art-item-id="'+esc(row.id)+'"'+(binding.sourceId?' data-art-source-id="'+esc(binding.sourceId)+'"':'')+' src="'+esc(src)+'" alt="'+esc(row.name+' · '+artLabel)+'" title="'+esc(artLabel)+'">':'';
      return '<article class="nli-items-card" data-nl-art-item="'+esc(row.id)+'" data-nl-art-kind="'+esc(row.sourceCategory||row.sourceGroup||rule.kind||'token')+'" data-nl-art-rarity="'+esc(row.rarity||'')+'">'+art+'<b>'+esc(row.name)+'</b><small>'+
        esc(row.sourceCategory||row.sourceGroup||'Vật phẩm')+' · '+
        (mode==='wiki'?'Wiki (chỉ đọc)'+wikiMeta:sourceMaterial?'Nguồn Mobile · Sở hữu: '+owned:'Sở hữu: '+owned)+'</small><p>'+effect+

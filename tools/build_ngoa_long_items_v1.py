@@ -414,8 +414,20 @@ def payload(private_wly2=None) -> str:
     art_rows = [{"id":row["id"],"name":row["name"],"slot":row["slot"],
                  "group":row["sourceGroup"],"level":row.get("displayedLevel")}
                 for row in playable]
+    # Presentation-only warehouse identity records; no effect, price or Save changes.
+    item_source_rows = [{"sourceId":str(row["id"]), "name":row["name"],
+                         "sourceCategory":row["typeName"], "quality":row.get("quality"),
+                         "level":row.get("level"), "icon":row.get("icon") or ""}
+                        for row in mobile_source["items"]]
+    item_art_rows = [{"id":row["id"],"name":row["name"],"category":row["category"],
+                      "sourceCategory":row.get("sourceCategory",""),
+                      "level":row.get("displayedLevel"),"kind":(row.get("effectRule") or {}).get("kind")}
+                     for row in item_playables]
+    if len(item_source_rows)!=746 or len({row["sourceId"] for row in item_source_rows})!=746:
+        raise ValueError("Warehouse source artwork identity drift")
     art_pack = {"icons":item_art_icons,"registry":item_art_registry,
-                "equipmentRows":art_rows,"mobileEquipment":art_source_rows}
+                "equipmentRows":art_rows,"mobileEquipment":art_source_rows,
+                "itemRows":item_art_rows,"mobileItems":item_source_rows}
     item_art = item_art.replace("__NL_ITEM_ART_PACK__", js_json(art_pack))
     rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + item_art
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")

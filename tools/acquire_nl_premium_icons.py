@@ -33,6 +33,15 @@ def pack_mobile_icons(cache):
             add(kind,dict(row,name=key))
             if key in records.get(kind,{}):
                 gear_meta.setdefault(kind,{})[key]={k:row.get(k) for k in ("name","typeName","quality","qualityName","icon")}
+    # Warehouse art: retain source ID, category, quality, level and exact image basename.
+    # Deduplication below downloads each original icon only once.
+    item_meta={}
+    for row in load("item-detail.json")["items"]:
+        key=str(row.get("id",""))
+        if not key:continue
+        add("item",dict(row,name=key))
+        if key in records.get("item",{}):
+            item_meta[key]={k:row.get(k) for k in ("name","typeName","quality","level","icon")}
     # Captured original Wiki client calls anh(w.image), i.e. icons/<image>.
     # The 90 duel gear records are not personal weapons.
     personal_meta={}
@@ -73,4 +82,5 @@ def pack_mobile_icons(cache):
     print("NL premium source icons:",json.dumps({k:v for k,v in report.items() if k not in ("hashes","missing")},ensure_ascii=False))
     result["gearMeta"]=gear_meta
     result["personalWeaponMeta"]=personal_meta
+    result["itemMeta"]=item_meta
     return result

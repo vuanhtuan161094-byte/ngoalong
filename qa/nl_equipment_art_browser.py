@@ -47,4 +47,87 @@ with sync_playwright() as p:
     page.wait_for_selector('.nlh-root[data-premium-system="equipment"]')
     page.screenshot(path=str(OUT/'hero-equipment-runtime.png'))
     assert not errors,errors
+    # Audit the actual 1,415 playable warehouse IDs, not just the old 669-row
+    # project SVG registry. Never grant or spend resources during this audit.
+    warehouse=page.evaluate("""async ()=>{
+      const q=__P2_QA__,a=__NL_ITEM_ART__,pack=__NL_PREMIUM_ICONS__,before=JSON.stringify(q.getGame());
+      const rows=__NL_ITEM_QA__.warehouseArtRows(),images=new Set(),wrong=[],matrix=[];
+      for(const row of rows){
+        const b=a.itemBinding(row);
+        if(!b.src||!b.src.startsWith('data:image/')||b.binding==='representative'&&!b.representativeKey||
+          b.binding!=='representative'&&(!b.sourceId||b.src!==pack.item?.[b.sourceId])||
+          b.binding==='source-id'&&b.sourceId!==String(row.sourceId)||
+          b.reason==='IDENTITY_NOT_VERIFIED')wrong.push(row.id);
+        if(b.src)images.add(b.src);
+        matrix.push({id:row.id,name:row.name,category:row.sourceCategory||row.category,
+          sourceEdition:row.sourceEdition,sourceId:row.sourceId??null,binding:b.binding,
+          artSourceId:b.sourceId??null,sourceCandidateId:b.sourceCandidateId??null,
+          representativeKey:b.representativeKey??null,reason:b.reason,hasArt:!!b.src});
+      }
+      const sameState=before===JSON.stringify(q.getGame());
+      const decodes=await Promise.all([...images].map(async src=>{try{const im=new Image();im.src=src;await im.decode();return im.naturalWidth>0&&im.naturalHeight>0;}catch(e){return false;}}));
+      return {rows:matrix,wrong,sameState,saveVersion:q.getGame().version,
+        totalImages:images.size,decoded:decodes.filter(Boolean).length,loadedSourceIds:Object.keys(pack.item||{}).length};
+    }""")
+    wc=Counter(r['binding'] for r in warehouse['rows'])
+    warehouse['counts']=dict(wc)
+    warehouse['sha']=result['sha']
+    (OUT/'warehouse-art-matrix.json').write_text(json.dumps(warehouse,ensure_ascii=False,indent=2))
+    print('WAREHOUSE ART MATRIX',json.dumps({'rows':len(warehouse['rows']),'counts':warehouse['counts'],
+      'reasons':dict(Counter(r['reason'] for r in warehouse['rows'])),
+      'loadedSourceIds':warehouse['loadedSourceIds'],'decoded':warehouse['decoded'],
+      'totalImages':warehouse['totalImages'],'wrong':warehouse['wrong'],'sameState':warehouse['sameState']},ensure_ascii=False),flush=True)
+    assert len(warehouse['rows'])==1415 and len({r['id'] for r in warehouse['rows']})==1415
+    assert wc=={'source-id':737,'source-crosswalk':663,'source-shared':1,'representative':14},wc
+    assert warehouse['loadedSourceIds']==737
+    assert warehouse['decoded']==warehouse['totalImages'] and not warehouse['wrong']
+    assert warehouse['saveVersion']==5 and warehouse['sameState'] and not errors,errors
+    # Use actual screen routes, not an HTML mockup. Isolated QA fixture only.
+    page.locator('.nav[data-tab="equipment"]').click()
+    chooser=page.locator('#nl-screen-select')
+    inventory_option=chooser.locator('option').evaluate_all("els=>els.find(el=>/kho vật phẩm/i.test(el.textContent||''))?.value??null")
+    assert inventory_option is not None,'Native warehouse subview missing'
+    chooser.select_option(inventory_option)
+    panel=page.locator('[data-nl-consumables-bridge] .nli-items-panel')
+    panel.wait_for(state='visible',timeout=120000)
+    def assert_cards():
+        cards=panel.locator('.nli-items-card')
+        assert cards.count()>0,'Warehouse mode empty'
+        metrics=cards.evaluate_all("""async cards=>Promise.all(cards.map(async card=>{
+          const im=card.querySelector('img.nli-item-atlas-icon'),id=card.dataset.nlArtItem;
+          try{await im.decode();}catch(e){return {id,ok:false,error:String(e)};}
+          const row=__NL_ITEM_QA__.warehouseArtRows().find(x=>x.id===id),b=__NL_ITEM_ART__.itemBinding(row);
+          return {id,ok:!!im&&im.dataset.artItemId===id&&im.dataset.artBinding===b.binding&&
+            (im.dataset.artSourceId||null)===(b.sourceId||null)&&im.getAttribute('src')===b.src&&im.naturalWidth>0};
+        }))""")
+        assert all(r['ok'] for r in metrics),metrics
+        return metrics
+    for mode in ('wiki','shop'):
+        panel.locator('[data-nli-item-mode="'+mode+'"]').click()
+        panel.locator('.nli-items-card').first.wait_for(state='visible')
+        assert_cards()
+        page.screenshot(path=str(OUT/('warehouse-'+mode+'.png')))
+    # Seed disposable state with representative + source-bound items to exercise
+    # the genuine owned-bag rendering without changing production acquisition rules.
+    fixture=page.evaluate("""()=>{
+      const q=__P2_QA__,g=structuredClone(q.getGame()),a=__NL_ITEM_ART__,rows=__NL_ITEM_QA__.warehouseArtRows();
+      const one=rows.find(x=>a.itemBinding(x).binding==='source-id');
+      const two=rows.find(x=>a.itemBinding(x).binding==='representative');
+      const three=rows.find(x=>a.itemBinding(x).binding==='source-crosswalk');
+      g.nlItemsV1=g.nlItemsV1||{};g.nlItemsV1.stacks={[one.id]:1,[two.id]:1,[three.id]:1};
+      q.setGame(g);return [one.id,two.id,three.id];
+    }""")
+    chooser.select_option(inventory_option)
+    panel.locator('[data-nli-item-mode="bag"]').click()
+    panel.locator('.nli-items-card').first.wait_for(state='visible')
+    bag=assert_cards()
+    assert {x['id'] for x in bag}==set(fixture),bag
+    page.screenshot(path=str(OUT/'warehouse-bag.png'))
+    card=panel.locator('.nli-items-card[data-nl-art-item="'+fixture[0]+'"]')
+    card.locator('.e04-item-open').click()
+    dialog=page.locator('dialog.e04-item-dialog[open]')
+    dialog.wait_for(state='visible')
+    assert dialog.locator('img[data-art-item-id="'+fixture[0]+'"][data-art-binding="source-id"]').count()==1
+    page.screenshot(path=str(OUT/'warehouse-detail.png'))
+    assert page.evaluate('()=>__P2_QA__.getGame().version')==5 and not errors,errors
     browser.close()

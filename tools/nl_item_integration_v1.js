@@ -1194,6 +1194,12 @@ if(window.__P2_ENABLE_QA__){
       eventCollectionTokens:NL_MOBILE_EVENT_COLLECTION_ROWS.length,
       references:NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='REFERENCE_ONLY').length
     }),
+    // QA-only read access to all actual playable warehouse identities.
+    warehouseArtRows:()=>NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='PLAYABLE'||x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI').map(x=>({
+      id:x.id,name:x.name,category:x.category,sourceCategory:x.sourceCategory,sourceEdition:x.sourceEdition,
+      sourceId:x.sourceId,sourceIcon:x.sourceIcon,displayedLevel:x.displayedLevel,kind:x.effectRule?.kind,
+      integration:x.integration
+    })),
     getSourceFallbackAudit:()=>NL_MOBILE_WIKI_GENERIC_FALLBACKS.map(x=>({sourceId:String(x.sourceId),name:x.name,category:x.sourceCategory||'',description:x.sourceDesc||'',route:x.sourceTypedRoute||null,kind:x.effectRule?.kind||null})),
     quoteBeautyDivorce:(id,heroId,beautyId,levelExpSpent,pendantRefund)=>nlItemConsumableApi.quoteBeautyDivorce(game,id,heroId,beautyId,levelExpSpent,pendantRefund),
     eventCollectionProbe:()=>{
@@ -1384,7 +1390,7 @@ function e04ItemSync(){
   const image=card.querySelector('img.nli-item-atlas-icon,img.nli-icon');
   if(image){const art=document.createElement('img');art.src=image.src;art.alt=image.alt;for(const key of ['artBinding','artItemId','artSourceId','artRepresentativeSourceId'])if(image.dataset[key]!=null)art.dataset[key]=image.dataset[key];visual.append(art);}
   else{const glyph=document.createElement('span');glyph.textContent='✧';glyph.className='e04-item-glyph';visual.append(glyph);}
-  const caption=document.createElement('small');caption.textContent=['generated-category','representative'].includes(image?.dataset.artBinding)?'Ảnh đại diện cùng nhóm':'Chi tiết vật phẩm';visual.append(caption);
+  const caption=document.createElement('small');caption.textContent=['generated-category','representative'].includes(image?.dataset.artBinding)?'Ảnh đại diện cùng nhóm':image?.dataset.artBinding==='source-shared'?'Ảnh nguồn dùng chung':image?.dataset.artBinding==='source-crosswalk'?'Ảnh nguồn đối chiếu':'Chi tiết vật phẩm';visual.append(caption);
   if(card.dataset.e04Owned==='1'){
    const progress=document.createElement('div');progress.className='e04-enhance-progress';
    const level=document.createElement('b');level.textContent='Cường hóa Lv '+card.dataset.e04Level+' / '+card.dataset.e04Cap;
