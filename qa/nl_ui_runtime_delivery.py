@@ -506,8 +506,10 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         # Source-locked display only: never transact or rewrite the current Save.
                         metrics = page.locator('.nlh-root[data-premium-system="awakening"]').evaluate("""root => {
                             const id=root.dataset.heroId;
-                            const api=typeof nlMobileHeroApi!=='undefined'?nlMobileHeroApi:null;
-                            const current=api?.quality(id),next=api?.next(id);
+                            // Mobile quality is owned by Content C's private runtime closure.
+                            // Read through its existing read-only Chromium QA bridge.
+                            const api=window.__NL_CONTENT_C_QA__;
+                            const current=api?.mobileHeroQuality?.(id),next=api?.mobileHeroNext?.(id);
                             const game=window.__P2_QA__?.getGame?.();
                             const currentPanel=root.querySelector('.rc-c02-current');
                             const nextPanel=root.querySelector('.rc-c02-next');
@@ -515,7 +517,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             const currentName=currentPanel?.querySelector(':scope>b')?.textContent?.trim()||'';
                             const nextName=nextPanel?.querySelector(':scope>b')?.textContent?.trim()||'';
                             const items=[...root.querySelectorAll('.rc-c02-material-row')];
-                            const stock=game?.nlContentC?.mobileHeroMaterials||{};
+                            const stock=api?.state?.()?.mobileHeroMaterials||{};
                             const expected=next?.valid?Object.entries(next.material||{}):[];
                             const rows=items.map((row,i)=>{
                                 const pair=expected[i],have=Number(stock[pair?.[0]]||0);
@@ -524,7 +526,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 const label=row.querySelector('.rc-c02-material-label');
                                 return {name:pair?.[0],have,missing,
                                     sourceLabel:!!pair&&label?.textContent.startsWith(pair[0]+' · '),
-                                    nativeAction:!button||button.dataset.nlhName===pair[0]
+                                    nativeAction:!button||!!pair&&button.dataset.nlhName===pair[0]
                                       &&Number(button.dataset.nlhCount)===missing,
                                     height:row.getBoundingClientRect().height};
                             });
@@ -538,7 +540,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 currentName,nextName,nextSource:next?.name||'',
                                 nextValid:!!next?.valid,materialCount:items.length,sourceCount:expected.length,
                                 rows,artLoaded:!!img&&img.complete&&img.naturalWidth>0,
-                                gateExact:!next?.valid||!!action&&action.disabled===!api.canAwaken(id)
+                                gateExact:!next?.valid||!!action&&action.disabled===!api.mobileHeroCanAwaken(id)
                                   &&action.textContent.includes(String(next.gate)),
                                 onlyNativeAwaken:(nextPanel?.querySelectorAll('[data-nlh-action="mobileAwaken"]').length||0) <= 1,
                                 actionFits:!action||!!rect&&!!well&&rect.left>=well.left-1&&rect.right<=well.right+1,
