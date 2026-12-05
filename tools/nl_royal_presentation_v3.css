@@ -2369,3 +2369,51 @@ dialog.e04-r5-read.e04-b05-skill .e04-b05-footnote{
 #app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .nlh-destiny-node .rc-c07-artlabel{font-size:8px!important;color:#dfc58c!important}
 }
 
+
+
+/* D01-R1 premium hero equipment workbench; uses unchanged Group08 transactions. */
+@media(min-width:1000px){
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .rc-v3-hero-artwell .nlh-gear-art-grid{inset:7px!important;grid-template-columns:76px minmax(0,1fr) 76px!important;grid-template-rows:repeat(4,minmax(0,1fr))!important;row-gap:6px!important;column-gap:6px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .rc-v3-hero-artwell .nlh-gear-art-slot{width:76px!important;max-height:84px!important;min-height:67px!important;padding:4px!important;grid-template-rows:37px 13px 11px!important;gap:2px!important;border:1px solid #b48a5e!important;border-radius:6px!important;box-shadow:0 4px 10px #13080db0!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .rc-v3-hero-artwell .nlh-gear-art-slot[data-d01-uid]:not([data-d01-uid=""]){border-color:#f2c789!important;box-shadow:0 0 13px #e5aa6859,inset 0 0 9px #e4af6440!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .rc-v3-hero-artwell .nlh-gear-art-slot img{width:37px!important;height:37px!important;object-fit:contain!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .rc-v3-hero-artwell .nlh-gear-art-slot b{font-size:10px!important;line-height:1!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .rc-v3-hero-artwell .nlh-gear-art-slot small{max-width:68px!important;font-size:9px!important;line-height:1!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-hero-loadout{height:100%!important;overflow:hidden!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel{display:flex!important;flex-direction:column!important;gap:3px!important;padding:9px!important;min-height:0!important;overflow:hidden!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-heading{flex:0 0 auto!important;min-height:35px!important;padding:0 0 4px!important;margin:0!important;gap:3px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-heading h2{display:flex!important;align-items:center!important;gap:7px!important;white-space:nowrap!important;font-size:19px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .d01-equipped-count{font:600 10px/1.1 "Be Vietnam Pro",sans-serif!important;border:1px solid #b8a079!important;border-radius:20px!important;color:#f3cd94!important;padding:4px 6px!important;white-space:nowrap!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-balance{font-size:9px!important;line-height:1.2!important;color:#dbc4a7!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .e04-r5-loadout-open{flex:0 0 auto!important;min-height:26px!important;margin:0!important;padding:4px 8px!important;font-size:10px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-tabs{flex:0 0 auto!important;display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:3px!important;min-height:28px!important;overflow:hidden!important;margin:2px 0!important;padding:0!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-tabs button{min-width:0!important;min-height:26px!important;white-space:nowrap!important;padding:3px 2px!important;font-size:9px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel>label{flex:0 0 auto!important;display:grid!important;grid-template-columns:83px minmax(0,1fr)!important;gap:6px!important;align-items:center!important;margin:0!important;min-height:27px!important;font-size:10px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel>label input{height:26px!important;min-height:26px!important;margin:0!important;padding:3px 8px!important;max-width:none!important;font-size:11px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel>h3{display:none!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-tools{flex:0 0 auto!important;padding:2px 0!important;min-height:18px!important;margin:0!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-tools .nli-meta{font-size:10px!important;margin:0!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-list{flex:1 1 auto!important;min-height:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:minmax(0,1fr)!important;align-content:stretch!important;gap:6px!important;padding:2px!important;overflow:auto!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-list>.nli-loadout-card{min-height:0!important;height:100%!important;grid-template-rows:39px 22px minmax(24px,1fr) auto 16px 27px!important;gap:3px!important;padding:7px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-loadout-card>img.nli-item-atlas-icon{width:39px!important;height:39px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-loadout-card>header{min-height:38px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-loadout-card>header strong{font-size:12px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-loadout-card>header span{font-size:9px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-loadout-card>small:not(.d01-reinforce-quote){grid-area:2/1/3/3!important;white-space:normal!important;overflow:hidden!important;line-height:1.12!important;font-size:10px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-loadout-card>p{grid-area:3/1/4/3!important;font-size:10px!important;line-height:1.3!important;margin:0!important;overflow:auto!important;max-height:none!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-loadout-card>.d01-native-actions{grid-area:4/1/5/3!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px!important;min-height:27px!important;margin:0!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-loadout-card>.d01-native-actions button{grid-area:auto!important;min-height:26px!important;min-width:0!important;padding:3px 2px!important;font-size:10px!important;white-space:nowrap!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-loadout-card>.d01-reinforce-quote{grid-area:5/1/6/3!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:9px!important;line-height:1.15!important;color:#e8c589!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-loadout-card>.e04-item-open{grid-area:6/1/7/3!important;min-height:27px!important;padding:4px 5px!important;font-size:10px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-pages{flex:0 0 auto!important;min-height:27px!important;margin:0!important;gap:7px!important;font-size:11px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-pages button{min-height:26px!important;padding:4px 8px!important;font-size:11px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-comparison:not(.e04-item-dialog-body *){flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:7px!important;min-height:34px!important;max-height:34px!important;overflow:hidden!important;padding:3px 7px!important;margin:2px 0!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-comparison:not(.e04-item-dialog-body *)>:not(header):not(.e04-item-open){display:none!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-comparison:not(.e04-item-dialog-body *)>header{display:flex!important;align-items:center!important;gap:5px!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;padding:0!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-comparison:not(.e04-item-dialog-body *)>header strong{font-size:10px!important;color:#f4d6a9!important;white-space:nowrap!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-comparison:not(.e04-item-dialog-body *)>header span{font-size:9px!important;white-space:nowrap!important;text-overflow:ellipsis!important;overflow:hidden!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] .e04-loadout-panel .nli-comparison:not(.e04-item-dialog-body *)>.e04-item-open{position:static!important;margin:0!important;flex:0 0 auto!important;min-height:24px!important;font-size:10px!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] dialog.e04-item-dialog[open] .nli-comparison .nli-compare-art{display:grid!important}
+#app.nl-rc-v3 #view .nlh-root[data-rc-layout="equipment"] dialog.e04-item-dialog[open] .nli-comparison .nli-compare-grid{display:grid!important}
+}
+

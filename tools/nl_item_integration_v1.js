@@ -1177,6 +1177,29 @@ document.addEventListener('input',function(ev){
 },true);
 if(window.__P2_ENABLE_QA__){
   window.__NL_ITEM_QA__={
+    // D01-R1 read-only projection from the one source-backed inventory authority.
+    d01AuditHero:(heroId)=>{
+      const slots=window.NLItemEquipmentUI.SLOTS.slice(1).map(([slot,label])=>{
+        const uid=game.gear?.[heroId]?.[slot]??(slot==='artifact'?game.gear?.[heroId]?.banner:null);
+        const owned=game.items?.find(x=>uid!=null&&String(x.uid)===String(uid));
+        const model=owned&&NL_ITEM_CATALOGUE.equipment.find(x=>x.id===owned.base);
+        return {slot,label,uid:uid==null?'':String(uid),modelId:model?.id||'',quality:model?.sourceQuality||null,sourceId:model?.sourceId||null,
+          artBinding:model?window.__NL_ITEM_ART__?.equipmentBinding(model,model.id)?.binding||'missing':'empty'};
+      });
+      const candidates=(game.items||[]).filter(x=>NL_ITEM_CATALOGUE.equipment.some(y=>y.id===x.base&&y.integration==='PLAYABLE')).map(x=>{
+        const model=NL_ITEM_CATALOGUE.equipment.find(y=>y.id===x.base),level=x.lv||1,
+          maxLevel=model.mobileEnhancement?.maxLevel||NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel||1,
+          target=Math.min(maxLevel,level+1),quote=level<maxLevel?
+            nlItemApi.reinforcementCost(level,game,model.mobileEnhancement?model.id:undefined,model.mobileEnhancement?target:undefined):null;
+        return {uid:String(x.uid),modelId:model.id,level,target,maxLevel,quote:quote?structuredClone(quote):null,
+          sourceId:model.sourceId||null,quality:typeof model.sourceQuality==='number'?model.sourceQuality:null};
+      });
+      return {hero:heroId,save:game.version,modelCount:nlItemModels.length,
+        projectCount:nlItemModels.filter(x=>x.provenance?.classification==='SIMULATED').length,
+        slots,ownedCount:candidates.length,candidates,bonuses:structuredClone(nlItemApi.bonuses(game,heroId)),
+        actionNonce:game.nlItemsV1?.actionNonce||0};
+    },
+
     getCounts:()=>({playable:nlItemModels.length,projectPlayable:411,mobilePlayable:NL_MOBILE_INVENTORY.runtimeEquipment.length+NL_MOBILE_FALLBACK_GEAR.length,sourceRouteGear:NL_MOBILE_INVENTORY.runtimeEquipment.length,fallbackRouteGear:NL_MOBILE_FALLBACK_GEAR.length,
       references:NL_ITEM_CATALOGUE.equipment.filter(x=>x.integration==='REFERENCE_ONLY').length}),
     getItemCounts:()=>({

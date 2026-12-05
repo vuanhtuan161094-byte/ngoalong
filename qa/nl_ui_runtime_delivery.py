@@ -956,6 +956,62 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 page.wait_for_timeout(220)
                 if not page.locator('[data-nl-hero-equipment] [data-nli-hero-loadout]').count():
                     raise RuntimeError("D03 hero equipment workbench is missing")
+                d01 = page.locator('[data-nl-hero-equipment]').evaluate("""host => {
+                  const game=window.__P2_QA__?.getGame?.(),h=host.dataset.nlHeroEquipment,
+                    audit=window.__NL_ITEM_QA__?.d01AuditHero?.(h),
+                    panel=host.querySelector('[data-nli-hero-loadout]'),
+                    slots=[...(panel?.querySelectorAll('.nli-slots .nli-slot')||[])],
+                    scene=[...document.querySelectorAll('.nlh-root[data-premium-system="equipment"] .nlh-gear-art-slot')],
+                    cards=[...(panel?.querySelectorAll('.nli-loadout-card')||[])],
+                    keys=window.NLItemEquipmentUI?.SLOTS?.slice(1).map(x=>x[0])||[];
+                  const identity=slots.length===7&&scene.length===7&&keys.length===7
+                    &&new Set(keys).size===7&&slots.every((x,i)=>x.dataset.d01Slot===keys[i]&&x.dataset.slot===keys[i]
+                      &&x.dataset.d01Uid===audit.slots[i].uid&&x.dataset.d01ModelId===audit.slots[i].modelId)
+                    &&scene.every((x,i)=>x.dataset.d01Slot===keys[i]
+                      &&x.dataset.d01Uid===audit.slots[i].uid&&x.dataset.d01ModelId===audit.slots[i].modelId);
+                  const art=cards.every(c=>[...c.querySelectorAll('img.nli-item-atlas-icon')].every(im=>
+                      im.complete&&im.naturalWidth>0&&im.dataset.artItemId===c.dataset.d01ModelId))
+                    &&scene.every(x=>{
+                      const im=x.querySelector('img[data-art-item-id]'),slot=audit.slots.find(s=>s.slot===x.dataset.d01Slot);
+                      return !slot?.modelId||!!im&&im.complete&&im.naturalWidth>0
+                        &&im.dataset.artItemId===slot.modelId&&im.dataset.artBinding===x.dataset.d01ArtProvenance;
+                    });
+                  const native=cards.length>0&&cards.every(c=>{
+                    const row=audit.candidates.find(x=>x.uid===c.dataset.uid),up=c.querySelector('[data-nli-action="reinforce"]');
+                    if(!row||!up)return false;
+                    const cash=row.quote?.silver||0,iron=row.quote?.iron||0;
+                    const balances=Object.entries(row.quote||{}).filter(([key])=>!['materials','sourceExact','sourceBaseExact','discount','discountClassification'].includes(key))
+                      .every(([key,n])=>Number.isSafeInteger(game[key])&&game[key]>=n);
+                    const mats=(row.quote?.materials||[]).every(m=>(game.nlItemsV1?.stacks?.[m.id]||0)>=m.quantity);
+                    const payable=!!row.quote&&balances&&mats;
+                    return c.dataset.d01ModelId===row.modelId&&Number(c.dataset.d01ReinforceLevel)===row.level
+                      &&Number(c.dataset.d01ReinforceTarget)===row.target&&Number(c.dataset.d01ReinforceCap)===row.maxLevel
+                      &&Number(c.dataset.d01ReinforceSilver)===cash&&Number(c.dataset.d01ReinforceIron)===iron
+                      &&c.dataset.d01ReinforceAvailable===(payable?'1':'0')
+                      &&up.disabled===!payable&&up.dataset.uid===row.uid
+                      &&[...c.querySelectorAll('.d01-native-actions button')].length===3
+                      &&!!c.querySelector('[data-nli-preview]');
+                  });
+                  const workbench=panel?.getBoundingClientRect(),list=panel?.querySelector('.nli-list')?.getBoundingClientRect();
+                  const buttons=cards.flatMap(c=>[...c.querySelectorAll('button')]),cardFit=cards.every(c=>{
+                    const b=c.getBoundingClientRect();
+                    return b.width>100&&b.height>100
+                      &&[...c.querySelectorAll('button')].every(x=>{
+                        const r=x.getBoundingClientRect();return r.height>=23&&r.top>=b.top-2&&r.bottom<=b.bottom+2;});
+                  });
+                  const fit=!!workbench&&!!list&&list.top>=workbench.top-2&&list.bottom<=workbench.bottom+2
+                    &&cardFit&&buttons.length>=cards.length*4;
+                  const counts=window.__NL_ITEM_QA__?.getCounts?.();
+                  return {hero:h,save:game?.version,models:audit?.modelCount,project:audit?.projectCount,
+                    mobile:counts?.mobilePlayable,slots:slots.length,sceneSlots:scene.length,
+                    occupied:audit?.slots.filter(s=>!!s.uid).length,identity,art,native,fit,
+                    cards:cards.length,sourceBindings:scene.map(s=>s.dataset.d01ArtProvenance)};
+                }""")
+                print("D01_R1_NATIVE_EQUIPMENT "+json.dumps(d01,ensure_ascii=False),flush=True)
+                if not (d01["save"]==5 and d01["models"]==810 and d01["project"]==411
+                        and d01["mobile"]==399 and d01["slots"]==7 and d01["sceneSlots"]==7
+                        and d01["identity"] and d01["art"] and d01["native"] and d01["fit"]):
+                    raise RuntimeError("D01 native seven slots, quality, art, quote, Save or layout: "+str(d01))
                 loadout_button=page.locator('[data-nl-hero-equipment] .e04-r5-loadout-open')
                 loadout_button.click()
                 loadout_dialog=page.locator("dialog.e04-r5-read[open]")
@@ -999,7 +1055,15 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 )
                 if clipped_action:
                     raise RuntimeError("D03 comparison clipped an equipment card action")
-                shot("13-trang-bi-tuong-so-sanh", ".nli-comparison")
+                # Compare in the same native modal used by player interactions;
+                # the inline preview no longer occupies half of the workbench.
+                page.locator('[data-nl-hero-equipment] .nli-comparison .e04-item-open').click()
+                comparison_dialog=page.locator('dialog.e04-item-dialog[open]')
+                comparison_dialog.wait_for(state="visible")
+                if not comparison_dialog.locator('.nli-compare-grid').count():
+                    raise RuntimeError("D01 native comparison details disappeared")
+                shot("13-trang-bi-tuong-so-sanh", "dialog.e04-item-dialog[open]")
+                comparison_dialog.locator('.e04-item-close').click()
                 equip = page.locator('[data-nl-hero-equipment] [data-nli-action="equip"]:not([disabled])').first
                 if not equip.count():
                     raise RuntimeError("D03 has no eligible owned item for native equip smoke")
@@ -1015,6 +1079,26 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     raise RuntimeError(f"D03 native equip did not settle under Save v5: {settled}")
                 shot("13-trang-bi-tuong-sau-trang-bi", "[data-nl-hero-equipment] [data-nli-action=unequip]")
                 screens[-1]["nativeEquip"] = settled
+                upgrade = page.locator('[data-nl-hero-equipment] .nli-loadout-card [data-nli-action="reinforce"]:not([disabled])').first
+                if not upgrade.count():
+                    raise RuntimeError("D01 has no affordable native reinforcement action")
+                upgrade_uid=upgrade.get_attribute("data-uid")
+                before_upgrade=page.evaluate("""uid=>{
+                  const g=window.__P2_QA__?.getGame?.(),i=g?.items?.find(x=>String(x.uid)===uid);
+                  return {uid,level:i?.lv,nonce:g?.nlItemsV1?.actionNonce,save:g?.version};
+                }""",upgrade_uid)
+                upgrade.click()
+                page.wait_for_timeout(180)
+                after_upgrade=page.evaluate("""uid=>{
+                  const g=window.__P2_QA__?.getGame?.(),i=g?.items?.find(x=>String(x.uid)===uid);
+                  return {uid,level:i?.lv,nonce:g?.nlItemsV1?.actionNonce,save:g?.version};
+                }""",upgrade_uid)
+                print("D01_R1_REINFORCEMENT "+json.dumps({"before":before_upgrade,"after":after_upgrade},ensure_ascii=False),flush=True)
+                if not (after_upgrade["save"]==5 and after_upgrade["uid"]==before_upgrade["uid"]
+                        and after_upgrade["level"]>before_upgrade["level"]
+                        and after_upgrade["nonce"]==before_upgrade["nonce"]+1):
+                    raise RuntimeError("D01 native reinforcement did not settle a unique Save v5 receipt")
+                shot("13-trang-bi-tuong-sau-cuong-hoa", ".nlh-root")
 
                 navigate("equipment")
                 chooser = page.locator("#nl-screen-select")
