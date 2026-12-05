@@ -48,6 +48,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Build the one canonical offline game
         run: python tools/luna/final/production.py build
+      - name: Verify A02A native enlist preview and Save v5
+        run: python qa/nl_a02a_recruit_browser.py
       - name: Capture main screens, native subviews, popup and live P2 battle
         run: python qa/nl_ui_runtime_delivery.py --html index.html --out qa/e-ui-runtime
       - name: Preserve partial capture evidence on failure
@@ -62,7 +64,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ngoalong-ui-runtime-${{ github.sha }}
-          path: qa/e-ui-runtime/
+          path: |
+            qa/e-ui-runtime/
+            qa/e04-a02a/
           if-no-files-found: error
           retention-days: 30
       - name: Upload phone-friendly E04 JPG gallery
