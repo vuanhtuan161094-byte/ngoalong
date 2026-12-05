@@ -2166,3 +2166,16 @@ dialog.e04-r5-read.e04-b05-skill .e04-b05-footnote{
 #app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-tab-body[data-elite-tab="overview"]>.elite-assignment{grid-area:3/1/4/3!important;flex:initial!important;align-self:stretch!important;min-height:0!important;max-height:32px!important;padding:2px 1px!important;margin:0!important;gap:6px!important;overflow:hidden!important;}
 #app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-tab-body[data-elite-tab="overview"]>.elite-assignment .gold-button{min-height:28px!important;font-size:10px!important;}
 }
+
+
+/* C04-R1 final studio: title/filter clearance verified by Chromium image. */
+@media (min-width:1000px) and (max-height:760px){
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-art-workspace{grid-template-rows:62px minmax(0,1fr) 72px!important;}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-top{height:62px!important;min-height:62px!important;max-height:62px!important;padding:1px 4px 6px!important;}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-top-controls{margin-right:128px!important;gap:7px!important;}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-top-controls .elite-hall{display:none!important;}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-top>div:first-child>span{display:block!important;margin-top:2px!important;font-size:10px!important;line-height:1.2!important;}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-tab-body[data-elite-tab="overview"]>.elite-section-label{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;min-width:0!important;overflow:hidden!important;}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-tab-body[data-elite-tab="overview"]>.elite-section-label b{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11px!important;}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-premium-system="commander"] .elite-tab-body[data-elite-tab="overview"]>.elite-section-label button{flex:0 0 auto!important;white-space:nowrap!important;font-size:10px!important;}
+}

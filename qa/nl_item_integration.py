@@ -63,6 +63,11 @@ def state(page):
 
 def visible_window(page, selector):
     elements = page.locator(selector)
+    # Preserve the active panel and its shop filter when the target is already visible.
+    for element_index in range(elements.count()):
+        element = elements.nth(element_index)
+        if element.is_visible():
+            return element
     chooser = page.locator("#nl-screen-select")
     if chooser.count():
         options = chooser.locator("option")
@@ -133,6 +138,9 @@ def main() -> None:
         check("legacy shop remains available for previous 19 project gear",
               page.locator('[data-buy]').count() == 19)
         visible_window(page, '[data-nli-shop="1"]').click()
+        # Search by real source name before requiring the exact ID; never assume
+        # a particular entry occupies page one of the paginated 810-item shop.
+        visible_window(page, '[data-nli-search="1"]').fill("Thiết Kiếm")
         purchase = visible_window(page, '[data-nli-action="buy"][data-item="mdt-equip02-1"]')
         check("new project equipment is purchasable from real game screen",
               purchase.count() == 1 and purchase.is_enabled())

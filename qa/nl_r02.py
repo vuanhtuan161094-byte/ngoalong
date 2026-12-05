@@ -269,8 +269,32 @@ def main():
             page.wait_for_function("() => document.querySelector('#combat-log')?.innerText.includes('AI:')", timeout=10000)
         except PlaywrightTimeoutError:
             print("AI log actual:", log.inner_text()[-1500:], flush=True)
-        page.screenshot(path=str(ROOT / "qa" / "nl-r02-desktop-battle.png"), full_page=False)
-        check("desktop Chromium screenshot captures the real battle and AI combat log", page.locator("#battle-canvas").count() == 1 and page.locator("#battle-canvas").is_visible() and log.is_visible() and "AI:" in log.inner_text())
+        # AI explanation can be replaced by the next live battle frame between
+        # waiting and screenshot. Only accept a frame that shows the real AI
+        # log both immediately before and after screenshot; never synthesize it.
+        capture_ok = False
+        capture_debug = {}
+        shot_path = str(ROOT / "qa" / "nl-r02-desktop-battle.png")
+        for attempt in range(24):
+            canvas = page.locator("#battle-canvas")
+            before = log.inner_text()
+            visible = canvas.count() == 1 and canvas.is_visible() and log.is_visible()
+            if visible and "AI:" in before:
+                page.screenshot(path=shot_path, full_page=False)
+                after = log.inner_text()
+                if canvas.is_visible() and log.is_visible() and "AI:" in after:
+                    capture_ok = True
+                    break
+                capture_debug = {"attempt": attempt, "reason": "AI log changed during screenshot",
+                                 "before": before[-300:], "after": after[-300:]}
+            else:
+                capture_debug = {"attempt": attempt, "visible": visible,
+                                 "log": before[-300:]}
+            page.wait_for_timeout(125)
+        if not capture_ok:
+            page.screenshot(path=shot_path, full_page=False)
+            print("NL_R02_DESKTOP_CAPTURE_DIAGNOSTIC " + json.dumps(capture_debug, ensure_ascii=False), flush=True)
+        check("desktop Chromium screenshot captures the real battle and AI combat log", capture_ok)
         desktop_roster = page.evaluate("""() => {
           const root=document.querySelector('#battle-mobile-roster'),windowBox=document.querySelector('.battle-window').getBoundingClientRect(),cards=[...root.querySelectorAll('.mobile-roster-unit')];
           return {visible:getComputedStyle(root).display!=='none'&&root.getBoundingClientRect().height>0,cards:cards.map(card=>({slot:card.dataset.rosterSlot,text:card.innerText,box:(()=>{const r=card.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height};})(),nameSize:parseFloat(getComputedStyle(card.querySelector('.mobile-roster-name')).fontSize),metaSize:parseFloat(getComputedStyle(card.querySelector('.mobile-roster-meta')).fontSize)})),window:{bottom:windowBox.bottom}};
