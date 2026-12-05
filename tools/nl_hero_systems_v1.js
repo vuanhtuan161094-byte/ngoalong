@@ -656,6 +656,45 @@ function nlhRecruitGate(h){
 // Presentation-only candidate focus. Never write candidate preview to Save.
 let nlhRecruitFocus='',nlhRecruitSuccessId='';
 let nlhTavernPopup=false,rcTavernMenu=false;
+
+// E04 B04-R1 — unowned hero preview; presentation only, sourced from existing
+// immutable candidate quote, exact ID-bound art, and current runtime state.
+function nlhB04UnownedPopup(h,hero,labels,status,current,cost){
+ const art=nlhArt(h.id),src=art.character||art.portrait||art.splash||'';
+ const role=hero.role||hero.type||'Võ tướng';
+ const gate=nlhRecruitGate(h),now=current(h),price=cost(h);
+ const sourceLabel=labels[h.method]||h.method||'Tiến trình';
+ const sourceComment=h.source
+  ?'Cẩm nang 30/09/2026: '+nlhRecruitGate(h.source)+' · '+cost(h.source)
+  :h.acquisition
+   ?'Dữ liệu nguồn: '+String(h.acquisition.access||'Chưa có mô tả')+
+     (h.arenaGate||String(h.sourceProgression?.classification||'').startsWith('SIMULATED_')?' · Giá trị mô phỏng trong game':'')
+   :'Điều kiện hiện tại theo tiến trình game; không có hệ thống mảnh tướng độc lập.';
+ const stats=[['lead','Thống lĩnh'],['atk','Võ lực'],['int','Trí lực'],['def','Phòng thủ'],['agi','Nhanh nhẹn']]
+  .filter(([key])=>Number.isFinite(hero[key]))
+  .map(([key,label])=>'<span class="rc-b04-stat"><small>'+label+'</small><b>'+nlhFmt(hero[key])+'</b></span>').join('');
+ const picture=src
+  ?'<img class="rc-b04-back-art" src="'+hsEsc(src)+'" alt="" aria-hidden="true">'+
+   '<img class="rc-b04-primary-art" data-rc-b04-art="1" src="'+hsEsc(src)+'" alt="Tranh gốc '+hsEsc(hero.name)+'">'
+  :'<div class="rc-b04-art-missing">Chưa có minh họa đúng ID</div>';
+ return '<div class="rc-modal-shade rc-b04-shade"><section role="dialog" aria-modal="true" aria-label="Chi tiết võ tướng" class="rc-modal rc-b04-unowned" data-rc-b04-id="'+hsEsc(h.id)+'" data-rc-b04-owned="false">'+
+  '<button type="button" class="rc-close rc-b04-x" data-rc-tavern-close="1" aria-label="Đóng">×</button>'+
+  '<div class="rc-b04-art-stage">'+picture+'<div class="rc-b04-art-shade"></div><div class="rc-b04-art-tag">'+hsEsc(h.faction||hero.faction||'Danh tướng')+'</div></div>'+
+  '<div class="rc-b04-info">'+
+   '<header class="rc-b04-header"><small>HỒ SƠ VÕ TƯỚNG · CHƯA SỞ HỮU</small><h2>'+hsEsc(hero.name)+'</h2><div class="rc-b04-role">'+hsEsc(h.faction||hero.faction||'Danh tướng')+' · '+hsEsc(role)+'</div></header>'+
+   '<div class="rc-b04-scroll">'+
+    '<div class="rc-b04-status" data-rc-b04-status="'+(h.enabled?'ready':'locked')+'"><strong>'+hsEsc(h.enabled?'Có thể chiêu mộ':'Chưa sở hữu')+'</strong><span>'+hsEsc(status(h))+'</span></div>'+
+    '<section class="rc-b04-section"><h3>Chỉ số danh tướng</h3><div class="rc-b04-stats">'+stats+'</div></section>'+
+    '<section class="rc-b04-section rc-b04-skill"><h3>Chiến pháp</h3><b>'+hsEsc(hero.skill||'Chưa có tên chiến pháp')+'</b><p>'+hsEsc(hero.skillDesc||'Chưa có mô tả chiến pháp trong dữ liệu hiện tại.')+'</p></section>'+
+    '<section class="rc-b04-section rc-b04-source"><h3>Nguồn nhận và điều kiện</h3>'+
+     '<dl><dt>Cách nhận</dt><dd>'+hsEsc(sourceLabel)+'</dd><dt>Yêu cầu</dt><dd data-rc-b04-gate="1">'+hsEsc(gate)+'</dd><dt>Tiến độ</dt><dd>'+hsEsc(now)+'</dd><dt>Chi phí</dt><dd data-rc-b04-price="1">'+hsEsc(price)+'</dd></dl>'+
+     '<p class="rc-b04-provenance">'+hsEsc(sourceComment)+'</p></section>'+
+   '</div>'+
+   '<footer class="rc-b04-actions"><button type="button" class="nlh-button rc-detail-button" data-rc-tavern-close="1">Quay lại</button>'+
+    '<button type="button" class="nlh-button rc-primary" data-nl-unified-recruit-id="'+hsEsc(h.id)+'" '+(h.enabled?'':'disabled')+'>'+
+    hsEsc(h.enabled?'Chiêu mộ · '+price:status(h))+'</button></footer>'+
+  '</div></section></div>';
+}
 function nlhRecruitPanel(){
  const all=nlhRecruitRows(),q=nlhRecruitQuery.trim().normalize('NFC').toLocaleLowerCase('vi');
  const rows=all.filter(h=>(nlhRecruitMethod==='all'||(nlhRecruitMethod==='source'?h.canonicalSource:nlhRecruitMethod==='legacy'?h.legacyRoute:nlhRecruitMethod==='guide'?h.source:h.method===nlhRecruitMethod))&&[h.id,h.name,h.faction].join(' ').normalize('NFC').toLocaleLowerCase('vi').includes(q));
@@ -676,7 +715,8 @@ function nlhRecruitPanel(){
  const cards=visible.map(h=>{return '<button type="button" class="rc-hero-card '+(h.id===nlhRecruitFocus?'selected':'')+'" data-nl-recruit-focus="'+hsEsc(h.id)+'" data-nl-recruit-candidate="'+hsEsc(h.id)+'" title="'+hsEsc(h.name+' · '+nlhRecruitGate(h)+' · '+status(h))+'" aria-pressed="'+(h.id===nlhRecruitFocus)+'">'+'<span class="rc-card-art"><span class="rc-portrait-window">'+portrait(h)+'<span class="rc-card-faction">'+hsEsc(h.faction||'Danh tướng')+'</span></span></span><span class="rc-card-label" data-rc-hero-state="'+(h.owned?'owned':h.enabled?'ready':'locked')+'"><b>'+hsEsc(h.name)+'</b><small>'+hsEsc(status(h))+'</small></span><span class="rc-card-requirement"><b>'+hsEsc(labels[h.method]||'Chiêu mộ')+'</b><small>'+hsEsc(nlhRecruitGate(h))+'</small><small class="rc-card-cost">'+hsEsc(cost(h))+'</small></span><span class="rc-frame-crown" aria-hidden="true"></span></button>';}).join('');
  const hero=focus?nlhHero(focus.id):null;
  const detail=focus?'<div class="rc-contract"><div class="rc-contract-summary"><b>'+hsEsc(focus.name)+'</b><span>'+hsEsc(nlhRecruitGate(focus))+'</span><span>'+hsEsc(current(focus))+'</span></div><button class="nlh-button rc-detail-button" data-rc-tavern-detail="1">Chi tiết</button><button class="nlh-button rc-primary" data-nl-unified-recruit-id="'+hsEsc(focus.id)+'" '+(focus.enabled?'':'disabled')+'>'+hsEsc(focus.enabled?'Chiêu mộ · '+cost(focus):status(focus))+'</button></div>':'<p class="rc-empty">Không tìm thấy võ tướng.</p>';
- const popup=focus&&nlhTavernPopup?'<div class="rc-modal-shade"><section role="dialog" aria-modal="true" aria-label="Chi tiết võ tướng" class="rc-modal"><button class="rc-close" data-rc-tavern-close="1" aria-label="Đóng">×</button><header><small>HỒ SƠ DANH TƯỚNG</small><h2>'+hsEsc(focus.name)+'</h2></header><div class="rc-modal-body">'+'<div class="rc-modal-portrait">'+portrait(focus)+'</div><div><p>'+hsEsc(focus.faction||'Danh tướng')+' · '+hsEsc(hero.role||hero.type||'Võ tướng')+'</p><div class="rc-modal-stats">'+[['lead','Thống lĩnh'],['atk','Võ lực'],['int','Trí lực'],['def','Phòng thủ'],['agi','Nhanh nhẹn']].filter(([k])=>Number.isFinite(hero[k])).map(([k,label])=>'<span><small>'+label+'</small><b>'+nlhFmt(hero[k])+'</b></span>').join('')+'</div><p class="rc-skill-copy"><b>'+hsEsc(hero.skill||'')+'</b> '+hsEsc(hero.skillDesc||'')+'</p><dl><dt>Nguồn chiêu mộ</dt><dd>'+hsEsc(labels[focus.method]||focus.method)+'</dd><dt>Điều kiện</dt><dd>'+hsEsc(nlhRecruitGate(focus))+'</dd><dt>Hiện tại</dt><dd>'+hsEsc(current(focus))+'</dd><dt>Chi phí</dt><dd>'+hsEsc(cost(focus))+'</dd></dl>'+(focus.source?'<p class="rc-source">Cẩm nang 30/09/2026: '+hsEsc(nlhRecruitGate(focus.source))+' · '+hsEsc(cost(focus.source))+'</p>':focus.acquisition?'<p class="rc-source">Nguồn cấp đầu: '+hsEsc(focus.acquisition.access)+' · '+hsEsc(focus.arenaGate?'Đường nhận nguồn · quy đổi cấp và giá mô phỏng':String(focus.sourceProgression?.classification||'').startsWith('SIMULATED_')?'Điều kiện offline mô phỏng':focus.npcGate||focus.sourceProgression||focus.method==='voucher'?'Đã nối điều kiện nguồn':'Đường nhận hiện tại mô phỏng')+'</p>':'<p class="rc-source">Điều kiện dự án mô phỏng.</p>')+'</div></div></section></div>':'';
+ const legacyPopup=focus&&nlhTavernPopup?'<div class="rc-modal-shade"><section role="dialog" aria-modal="true" aria-label="Chi tiết võ tướng" class="rc-modal"><button class="rc-close" data-rc-tavern-close="1" aria-label="Đóng">×</button><header><small>HỒ SƠ DANH TƯỚNG</small><h2>'+hsEsc(focus.name)+'</h2></header><div class="rc-modal-body">'+'<div class="rc-modal-portrait">'+portrait(focus)+'</div><div><p>'+hsEsc(focus.faction||'Danh tướng')+' · '+hsEsc(hero.role||hero.type||'Võ tướng')+'</p><div class="rc-modal-stats">'+[['lead','Thống lĩnh'],['atk','Võ lực'],['int','Trí lực'],['def','Phòng thủ'],['agi','Nhanh nhẹn']].filter(([k])=>Number.isFinite(hero[k])).map(([k,label])=>'<span><small>'+label+'</small><b>'+nlhFmt(hero[k])+'</b></span>').join('')+'</div><p class="rc-skill-copy"><b>'+hsEsc(hero.skill||'')+'</b> '+hsEsc(hero.skillDesc||'')+'</p><dl><dt>Nguồn chiêu mộ</dt><dd>'+hsEsc(labels[focus.method]||focus.method)+'</dd><dt>Điều kiện</dt><dd>'+hsEsc(nlhRecruitGate(focus))+'</dd><dt>Hiện tại</dt><dd>'+hsEsc(current(focus))+'</dd><dt>Chi phí</dt><dd>'+hsEsc(cost(focus))+'</dd></dl>'+(focus.source?'<p class="rc-source">Cẩm nang 30/09/2026: '+hsEsc(nlhRecruitGate(focus.source))+' · '+hsEsc(cost(focus.source))+'</p>':focus.acquisition?'<p class="rc-source">Nguồn cấp đầu: '+hsEsc(focus.acquisition.access)+' · '+hsEsc(focus.arenaGate?'Đường nhận nguồn · quy đổi cấp và giá mô phỏng':String(focus.sourceProgression?.classification||'').startsWith('SIMULATED_')?'Điều kiện offline mô phỏng':focus.npcGate||focus.sourceProgression||focus.method==='voucher'?'Đã nối điều kiện nguồn':'Đường nhận hiện tại mô phỏng')+'</p>':'<p class="rc-source">Điều kiện dự án mô phỏng.</p>')+'</div></div></section></div>':'';
+ const popup=focus&&nlhTavernPopup&&!focus.owned?nlhB04UnownedPopup(focus,hero,labels,status,current,cost):legacyPopup;
  const successHero=nlhRecruitSuccessId&&game.roster.includes(nlhRecruitSuccessId)?nlhHero(nlhRecruitSuccessId):null;
  const successArt=successHero?nlhArt(nlhRecruitSuccessId):null;
  const success=successHero?'<div class="rc-modal-shade rc-recruit-success-shade"><section role="dialog" aria-modal="true" aria-label="Chiêu mộ thành công" class="rc-modal rc-recruit-success"><header><small>GHI NHẬN GIA NHẬP ĐỘI NGŨ</small><h2>Chiêu mộ thành công</h2></header><div class="rc-success-body">'+((successArt?.character||successArt?.portrait||successArt?.splash)?'<img src="'+(successArt.character||successArt.portrait||successArt.splash)+'" alt="'+hsEsc(successHero.name)+'">':'<div class="rc-no-portrait">Chân dung đang bổ sung</div>')+'<div><span class="rc-success-faction">'+hsEsc(successHero.faction||game.nation||'Tam Quốc')+' · '+hsEsc(successHero.role||successHero.type||'Võ tướng')+'</span><h3>'+hsEsc(successHero.name)+'</h3><p>Cấp '+nlhFmt(game.hero[nlhRecruitSuccessId]?.level||1)+' · Lực chiến '+nlhFmt(nlhHeroStats(nlhRecruitSuccessId).power)+'</p><p class="rc-skill-copy"><b>'+hsEsc(successHero.skill||'')+'</b> '+hsEsc(successHero.skillDesc||'')+'</p><p>Đã thêm vào danh sách võ tướng hiện có: '+nlhFmt(game.roster.length)+' tướng.</p></div></div><footer><button class="nlh-button rc-detail-button" data-rc-recruit-success-close="1">Tiếp tục chiêu mộ</button><button class="nlh-button rc-primary" data-rc-recruit-success-profile="1">Xem hồ sơ</button></footer></section></div>':'';

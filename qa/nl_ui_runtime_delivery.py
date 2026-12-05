@@ -267,8 +267,42 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 if not page.locator(".rc-modal:visible").count():
                     page.locator('[data-rc-tavern-detail="1"]').click()
                     page.wait_for_timeout(140)
-                shot("B04-tuong-chua-so-huu", ".rc-modal")
-                page.locator('[data-rc-tavern-close="1"]').click()
+                b04 = page.locator('.rc-modal.rc-b04-unowned')
+                b04.wait_for(state="visible",timeout=10000)
+                b04_geometry = b04.evaluate("""dialog => {
+                    const id=dialog.dataset.rcB04Id;
+                    const asset=window.__NL_HERO_SHOWCASE_ART__?.(id)||{};
+                    const expected=asset.character||asset.portrait||asset.splash||'';
+                    const image=dialog.querySelector('img[data-rc-b04-art]');
+                    const gate=dialog.querySelector('[data-rc-b04-gate]');
+                    const price=dialog.querySelector('[data-rc-b04-price]');
+                    const action=dialog.querySelector('button[data-nl-unified-recruit-id]');
+                    const rect=dialog.getBoundingClientRect();
+                    const state=window.__P2_QA__?.getGame?.();
+                    return {id,notOwned:!state?.roster?.includes(id),saveVersion:state?.version,
+                        sourceMatches:!!image&&image.src===expected,
+                        loaded:!!image&&image.complete&&image.naturalWidth>0&&image.naturalHeight>0,
+                        artFit:image?getComputedStyle(image).objectFit:null,
+                        gate:gate?.textContent?.trim(),price:price?.textContent?.trim(),
+                        correctAction:action?.dataset.nlUnifiedRecruitId===id,
+                        blocked:!!action?.disabled,
+                        withinViewport:rect.left>=0&&rect.top>=0&&rect.right<=innerWidth+1&&rect.bottom<=innerHeight+1,
+                        width:rect.width,height:rect.height};
+                }""")
+                print("B04_R1_UNOWNED_GEOMETRY "+json.dumps(b04_geometry,ensure_ascii=False),flush=True)
+                if not (b04_geometry["id"] and b04_geometry["notOwned"]
+                        and b04_geometry["saveVersion"]==5
+                        and b04_geometry["sourceMatches"] and b04_geometry["loaded"]
+                        and b04_geometry["artFit"]=="contain"
+                        and b04_geometry["gate"] and b04_geometry["price"]
+                        and b04_geometry["correctAction"] and b04_geometry["blocked"]
+                        and b04_geometry["withinViewport"] and b04_geometry["width"]>=780
+                        and b04_geometry["height"]>=360):
+                    raise RuntimeError("B04 unowned portrait/real recruit source regression: "+str(b04_geometry))
+                shot("B04-tuong-chua-so-huu", ".rc-b04-unowned")
+                page.locator('.rc-b04-unowned [data-rc-tavern-close="1"]').first.click()
+                if b04.is_visible():
+                    raise RuntimeError("B04 close did not return to the original native tavern")
                 page.locator('.rc-hero-card:has([data-rc-hero-state="ready"])').first.click()
                 page.wait_for_timeout(140)
                 if page.locator(".rc-modal:visible").count():
