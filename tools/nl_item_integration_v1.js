@@ -1419,6 +1419,60 @@ document.addEventListener('click',ev=>{
 
 // R5: independent read-only presentation windows; executable controls remain native.
 let e04R5ReadDialog=null;
+// E04 B05-R1: the source hero skill descriptor remains the only authority.
+// This window is presentation-only and never clones an executable control.
+function e04B05Build(source,body,dialog){
+ const root=source.closest('.nlh-root'),id=root?.dataset.heroId||'';
+ const panel=source.querySelector('.nlh-feature-panel');
+ if(!root||!id||!panel)return false;
+ const skillName=panel.querySelector(':scope>b')?.textContent?.trim()||'Chiến pháp';
+ const heroName=root.querySelector('.nlh-art-identity h2')?.textContent?.trim()||id;
+ const identity=root.querySelector('.nlh-kicker')?.textContent?.trim()||'';
+ const description=panel.querySelector('.nlh-copy')?.textContent?.trim()||'';
+ const remaining=[...panel.querySelectorAll('p')].filter(p=>!p.matches('.nlh-copy')).map(p=>p.textContent.trim()).filter(Boolean);
+ const art=window.__NL_HERO_SHOWCASE_ART__?.(id)||{};
+ const artSource=art.character||art.portrait||art.splash||'';
+ dialog.classList.add('e04-b05-skill');
+ dialog.dataset.e04B05HeroId=id;
+ body.classList.add('e04-b05-layout');
+ const scene=document.createElement('aside');scene.className='e04-b05-scene';
+ scene.setAttribute('aria-label','Tranh võ tướng');
+ const corona=document.createElement('div');corona.className='e04-b05-corona';corona.setAttribute('aria-hidden','true');
+ scene.append(corona);
+ if(artSource){
+  const back=document.createElement('img');back.className='e04-b05-softback';back.src=artSource;back.alt='';back.setAttribute('aria-hidden','true');
+  const image=document.createElement('img');image.className='e04-b05-art';image.src=artSource;
+  image.alt='Tranh gốc '+heroName;image.dataset.e04B05Art='1';image.dataset.e04B05HeroId=id;
+  scene.append(back,image);
+ }else{
+  const missing=document.createElement('span');missing.className='e04-b05-no-art';
+  missing.textContent='Chưa có ảnh đúng ID';scene.append(missing);
+ }
+ const namePlate=document.createElement('div');namePlate.className='e04-b05-nameplate';
+ const name=document.createElement('strong');name.textContent=heroName;namePlate.append(name);
+ if(identity){const faction=document.createElement('small');faction.textContent=identity;namePlate.append(faction);}
+ scene.append(namePlate);
+ const details=document.createElement('section');details.className='e04-b05-dossier';
+ const eyebrow=document.createElement('span');eyebrow.className='e04-b05-eyebrow';eyebrow.textContent='CHIẾN PHÁP CỦA VÕ TƯỚNG';
+ const title=document.createElement('h3');title.className='e04-b05-title';title.textContent=skillName;title.dataset.e04B05SkillName='1';
+ const line=document.createElement('div');line.className='e04-b05-rule';line.setAttribute('aria-hidden','true');
+ const sourceLabel=document.createElement('h4');sourceLabel.textContent='Mô tả chiến pháp đang áp dụng';
+ details.append(eyebrow,title,line,sourceLabel);
+ const text=document.createElement('p');text.className='e04-b05-description';text.dataset.e04B05Description='1';
+ text.textContent=description||'Chưa có mô tả chi tiết trong dữ liệu đang áp dụng.';
+ details.append(text);
+ if(remaining.length){
+  const notes=document.createElement('section');notes.className='e04-b05-notes';
+  const subtitle=document.createElement('h4');subtitle.textContent='Tiến trình và ghi chú';notes.append(subtitle);
+  for(const note of remaining){const p=document.createElement('p');p.textContent=note;notes.append(p);}
+  details.append(notes);
+ }
+ const foot=document.createElement('small');foot.className='e04-b05-footnote';
+ foot.textContent='Thông tin theo dữ liệu chiến pháp hiện tại · Chỉ xem, không thay đổi tướng hay giao dịch.';
+ details.append(foot);
+ body.append(scene,details);
+ return true;
+}
 function e04R5Show(title,source,loadout=false){
  if(!source?.isConnected)return;
  if(e04R5ReadDialog?.open)e04R5ReadDialog.close();
@@ -1426,7 +1480,9 @@ function e04R5Show(title,source,loadout=false){
  const heading=document.createElement('header'),h=document.createElement('h2'),close=document.createElement('button');
  h.textContent=title;close.type='button';close.textContent='Đóng ✕';heading.append(h,close);
  const body=document.createElement('div');body.className='e04-r5-read-body';
- if(loadout){
+ if(title==='Chiến pháp'&&!loadout&&e04B05Build(source,body,dialog)){
+  // B05 uses the exact native descriptor; no duplicate gameplay/action controls.
+ }else if(loadout){
   const slots=source.querySelector('.nli-slots');
   if(slots){const grid=document.createElement('div');grid.className='e04-r5-slots';
    for(const slot of slots.children){const card=slot.cloneNode(true);card.removeAttribute('id');grid.append(card);}body.append(grid);}
