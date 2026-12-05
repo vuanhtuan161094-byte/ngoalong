@@ -293,6 +293,18 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 screens[-1]["nativeRecruit"] = recruitment
 
                 navigate("heroes")
+                focus_screen = page.locator('.nlh-root[data-rc-hero-focus="1"]')
+                focus_screen.wait_for(state="visible",timeout=10000)
+                stats_window = page.locator('[data-rc-hero-dialog="stats"]')
+                roster_window = page.locator('[data-rc-hero-dialog="roster"]')
+                if stats_window.is_visible() or roster_window.is_visible():
+                    raise RuntimeError("B03 focused hero scene must not show either side panel by default")
+                shot("B03-chan-dung-toan-man", ".nlh-root")
+                page.locator('[data-rc-hero-open="stats"]').click()
+                stats_window.wait_for(state="visible",timeout=5000)
+                if not stats_window.locator('.nlh-hero-stat-grid').count():
+                    raise RuntimeError("B03 combat attribute dialog lost the native stat grid")
+                shot("B03-cua-so-thuoc-tinh", '[data-rc-hero-dialog="stats"]')
                 skill_button = page.get_by_role("button",name="Mở thông tin: Chiến pháp",exact=True)
                 skill_button.wait_for(state="visible",timeout=5000)
                 skill_button.click()
@@ -300,6 +312,9 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 assert skill_dialog.locator(".e04-r5-read-body").inner_text().strip()
                 shot("B05-chien-phap", "dialog.e04-r5-read[open]")
                 skill_dialog.get_by_role("button",name="Đóng ✕").click()
+                stats_window.locator('[data-rc-hero-close]').click()
+                if stats_window.is_visible():
+                    raise RuntimeError("B03 stat panel remained visible after its close button")
                 systems = page.locator(".nlh-system-button").evaluate_all(
                     "els => els.map(el => el.dataset.nlhTarget).filter(Boolean)"
                 )
