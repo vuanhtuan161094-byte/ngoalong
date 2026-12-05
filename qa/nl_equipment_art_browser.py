@@ -114,29 +114,43 @@ with sync_playwright() as p:
         panel.locator('.nli-items-card').first.wait_for(state='visible')
         assert_cards()
         if mode=='wiki':
-            before=page.evaluate('()=>JSON.stringify(__P2_QA__.getGame())')
-            grid=panel.locator('.nli-items-list')
-            assert panel.get_attribute('data-d02-layout')=='1'
-            assert grid.locator(':scope>.nli-items-card').count()==24
-            layout=grid.evaluate("""g=>{const css=getComputedStyle(g),r=g.getBoundingClientRect();
-              const cards=[...g.querySelectorAll(':scope>.nli-items-card')];
-              return {cols:css.gridTemplateColumns.split(' ').length,rows:css.gridTemplateRows.split(' ').length,
-                fits:cards.every(c=>{const b=c.getBoundingClientRect();return b.width>0&&b.height>0&&b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1;}),
-                ids:cards.map(c=>c.dataset.nlArtItem)};}""")
-            assert layout['cols']==6 and layout['rows']==4 and layout['fits'] and len(set(layout['ids']))==24,layout
-            second=grid.locator('.nli-items-card').nth(1).get_attribute('data-nl-art-item')
-            grid.locator('[data-d02-select]').nth(1).click()
-            selected=grid.locator('.nli-items-card[data-d02-selected="1"]')
-            assert selected.count()==1 and selected.get_attribute('data-nl-art-item')==second
-            assert selected.locator('.d02-item-detail').is_visible()
-            assert panel.locator('[data-nli-item-action]').count()==0
-            panel.locator('[data-nli-item-page="1"]').click()
-            next_ids=grid.locator('.nli-items-card').evaluate_all('els=>els.map(e=>e.dataset.nlArtItem)')
-            assert len(next_ids)==24 and len(set(next_ids))==24 and not set(layout['ids']).intersection(next_ids)
-            panel.locator('[data-d02-sort]').select_option('name')
-            assert panel.locator('.nli-items-pagination span').inner_text().startswith('Trang 1/')
-            assert page.evaluate('()=>JSON.stringify(__P2_QA__.getGame())')==before
-            panel.locator('[data-d02-sort]').select_option('native')
+            # Production grants resources every ten seconds independently of UI.
+            # Isolate wall-clock progression in this read-only browser probe;
+            # do not edit game state, suppress receipts or skip any real click.
+            # Keep RAF, browser events and the native timer itself running.
+            page.wait_for_function("()=>Date.now()-Number(__P2_QA__.getGame().lastTick||Date.now())<5000",timeout=15000)
+            page.evaluate("""()=>{const now=Date.now();window.__D02_QA_ORIGINAL_NOW__=Date.now;Date.now=()=>now;}""")
+            try:
+                before=page.evaluate('()=>JSON.stringify(__P2_QA__.getGame())')
+                grid=panel.locator('.nli-items-list')
+                assert panel.get_attribute('data-d02-layout')=='1'
+                assert grid.locator(':scope>.nli-items-card').count()==24
+                layout=grid.evaluate("""g=>{const css=getComputedStyle(g),r=g.getBoundingClientRect();
+                  const cards=[...g.querySelectorAll(':scope>.nli-items-card')];
+                  return {cols:css.gridTemplateColumns.split(' ').length,rows:css.gridTemplateRows.split(' ').length,
+                    fits:cards.every(c=>{const b=c.getBoundingClientRect();return b.width>0&&b.height>0&&b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1;}),
+                    ids:cards.map(c=>c.dataset.nlArtItem)};}""")
+                assert layout['cols']==6 and layout['rows']==4 and layout['fits'] and len(set(layout['ids']))==24,layout
+                second=grid.locator('.nli-items-card').nth(1).get_attribute('data-nl-art-item')
+                grid.locator('[data-d02-select]').nth(1).click()
+                selected=grid.locator('.nli-items-card[data-d02-selected="1"]')
+                assert selected.count()==1 and selected.get_attribute('data-nl-art-item')==second
+                assert selected.locator('.d02-item-detail').is_visible()
+                assert panel.locator('[data-nli-item-action]').count()==0
+                panel.locator('[data-nli-item-page="1"]').click()
+                next_ids=grid.locator('.nli-items-card').evaluate_all('els=>els.map(e=>e.dataset.nlArtItem)')
+                assert len(next_ids)==24 and len(set(next_ids))==24 and not set(layout['ids']).intersection(next_ids)
+                panel.locator('[data-d02-sort]').select_option('name')
+                assert panel.locator('.nli-items-pagination span').inner_text().startswith('Trang 1/')
+                panel.locator('[data-d02-sort]').select_option('native')
+                after=page.evaluate('()=>JSON.stringify(__P2_QA__.getGame())')
+                first,last=json.loads(before),json.loads(after)
+                changed=sorted(k for k in set(first)|set(last) if first.get(k)!=last.get(k))
+                print('D02 READONLY',json.dumps({'layout':layout,'saveEqual':after==before,'changedFields':changed},ensure_ascii=False),flush=True)
+                page.screenshot(path=str(OUT/'warehouse-wiki.png'))
+                assert after==before,{'changedFields':changed}
+            finally:
+                page.evaluate("()=>{Date.now=window.__D02_QA_ORIGINAL_NOW__;delete window.__D02_QA_ORIGINAL_NOW__;}")
         page.screenshot(path=str(OUT/('warehouse-'+mode+'.png')))
     # Seed disposable state with representative + source-bound items to exercise
     # the genuine owned-bag rendering without changing production acquisition rules.
