@@ -460,6 +460,11 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             const buttons=[...root.querySelectorAll('.nlh-training-option')];
                             const coords=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height};};
                             const base=well?coords(well):null;
+                            const levelPill=root.querySelector('.nlh-section-head .nlh-status');
+                            const rosterSwitch=root.querySelector('[data-rc-hero-open="roster"]');
+                            const pillRect=levelPill?.getBoundingClientRect(),switchRect=rosterSwitch?.getBoundingClientRect();
+                            const headerClear=!!pillRect&&!!switchRect&&pillRect.width>0
+                              &&pillRect.right+8<=switchRect.left;
                             const numbers=value=>[...(value||'').matchAll(/\d[\d.,]*/g)]
                               .map(m=>Number(m[0].replace(/[.,]/g,'')));
                             const records=buttons.map(b=>{
@@ -486,14 +491,14 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                   b.cost.every((amount,k)=>amount===baseline.cost[k]*n);
                             });
                             return {saveVersion:game?.version,heroId:root.dataset.heroId,
-                                quoteMatches,records,allReadable:records.every(x=>x.readable&&x.font>=11),
+                                quoteMatches,headerClear,records,allReadable:records.every(x=>x.readable&&x.font>=11),
                                 allVisible:records.every(x=>x.height>=90&&x.within),
                                 note:root.querySelector('.nlh-copy')?.textContent?.trim(),
                                 cap:root.querySelector('.nlh-action-row>span')?.textContent?.trim()};
                         }""")
                         print("C01_R1_NATIVE_TRAINING_VISUAL "+json.dumps(metrics,ensure_ascii=False),flush=True)
                         if not (metrics["saveVersion"] == 5 and metrics["heroId"]
-                                and metrics["quoteMatches"] and metrics["allReadable"]
+                                and metrics["quoteMatches"] and metrics["headerClear"] and metrics["allReadable"]
                                 and metrics["allVisible"] and "tối đa" in metrics["note"].lower()
                                 and "giới hạn cấp" in metrics["cap"].lower()):
                             raise RuntimeError("C01 native quote/visual/batch acceptance failed: "+str(metrics))

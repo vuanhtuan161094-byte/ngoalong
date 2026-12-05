@@ -1732,6 +1732,8 @@ dialog.e04-r5-read.e04-b05-skill .e04-b05-footnote{
 }
 #app.nl-rc-v3 #view .nlh-root[data-premium-system="training"] .nlh-section-head{
  margin:-1px -1px 10px!important;
+ /* Reserve the native roster-switch overlay so the real level/cap pill stays visible. */
+ padding-right:145px!important;
 }
 #app.nl-rc-v3 #view .nlh-root[data-premium-system="training"] .nlh-section-head .nlh-status{
  color:#ffe6b7!important;font:700 12px/1.3 "Be Vietnam Pro",sans-serif!important;
