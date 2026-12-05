@@ -592,6 +592,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                   &&Number(el.dataset.c03Need)===required
                                   &&el.dataset.c03Ready===(current>=required?'1':'0');
                             });
+                            const zeroGateReadable=gates.filter(el=>Number(el.dataset.c03Need)===0)
+                                .every(el=>el.textContent.includes('Không yêu cầu'));
                             const cta=picker?.querySelector('[data-hero-troop-confirm]'),
                                 canv=root.querySelector('.e04-stage-troops canvas.nlh-stage-troop');
                             let alpha=0;
@@ -607,7 +609,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 exactStats:stats.length===6&&stats.every((card,i)=>card.key===order[i]&&
                                   Number.isFinite(card.source)&&card.value===card.source&&card.font>=15&&card.rect>=36),
                                 stats,quoteSilver:pay?.dataset.c03Silver,quoteMerit:pay?.dataset.c03Merit,
-                                gateStatus:gatesMatch,gateCount:gates.length,
+                                gateStatus:gatesMatch,zeroGateReadable,gateCount:gates.length,
                                 sourceQuote:need,sourceReasons:expectedReasons,actualReasons,
                                 correctAction:!!cta&&cta.dataset.heroTroopId===selected
                                     &&cta.dataset.heroTroopConfirm===id&&
@@ -625,7 +627,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["name"] == metrics["sourceName"]
                                 and str(metrics["sourceTier"]) in metrics["tier"]
                                 and metrics["optionCount"] > 0
-                                and metrics["exactStats"] and metrics["gateStatus"]
+                                and metrics["exactStats"] and metrics["gateStatus"] and metrics["zeroGateReadable"]
                                 and int(metrics["quoteSilver"]) == metrics["sourceQuote"]["silver"]
                                 and int(metrics["quoteMerit"]) == metrics["sourceQuote"]["merit"]
                                 and metrics["sourceReasons"] == metrics["actualReasons"]
@@ -635,6 +637,59 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["titleClear"] and metrics["originalArt"]):
                             raise RuntimeError("C03 source/stat/sprite/gate/transaction acceptance failed: "+str(metrics))
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
+                    if system == "troops":
+                        # C03: switching a source unit in the existing dropdown is a
+                        # temporary visual preview. Assert canvas follows it, while
+                        # the native assigned troop and Save v5 remain unchanged.
+                        preview_before = page.locator('.nlh-root[data-premium-system="troops"]').evaluate("""root => {
+                            const api=window.__NL_CONTENT_C_QA__,id=root.dataset.heroId;
+                            const select=root.querySelector('select[data-hero-troop-preview]');
+                            const original=api.mobileTroopRecord(select.value);
+                            const options=[...select.options].filter(o=>o.value!==select.value&&api.mobileTroopRecord(o.value));
+                            const alt=options.find(o=>api.mobileTroopRecord(o.value).type!==original?.type)||options[0];
+                            return {id,selected:select.value,sourceType:original?.type,
+                                alt:alt?.value||'',altType:alt?api.mobileTroopRecord(alt.value)?.type:null,
+                                assigned:JSON.stringify(api.state().mobileTroopAssigned||{})};
+                        }""")
+                        if not preview_before["alt"]:
+                            raise RuntimeError("C03 preview smoke: compatible alternative source ID not available")
+                        page.locator('.nl-hero-troop-picker select[data-hero-troop-preview]').select_option(preview_before["alt"])
+                        page.wait_for_timeout(250)
+                        preview_after = page.locator('.nlh-root[data-premium-system="troops"]').evaluate("""root => {
+                            const api=window.__NL_CONTENT_C_QA__,id=root.dataset.heroId;
+                            const select=root.querySelector('select[data-hero-troop-preview]');
+                            const source=api.mobileTroopRecord(select.value);
+                            const stage=root.querySelector('.e04-stage-troops');
+                            const canvas=stage?.querySelector('canvas.nlh-stage-troop');
+                            const detail=window.__NL_HERO_TROOP_PREVIEW__?.(id);
+                            const button=root.querySelector('[data-hero-troop-confirm]');
+                            return {id,selected:select.value,sourceName:source?.name,
+                                sourceType:source?.type,assigned:JSON.stringify(api.state().mobileTroopAssigned||{}),
+                                stageId:canvas?.dataset.c03PreviewId,stageRole:canvas?.dataset.premiumTroop,
+                                stageTitle:stage?.querySelector('h2')?.textContent?.trim(),
+                                stageCaption:stage?.querySelector('.nlh-stage-heading span')?.textContent?.trim(),
+                                previewId:detail?.id,previewRole:detail?.role,buttonId:button?.dataset.heroTroopId,
+                                buttonDisabled:button?.disabled,allowed:api.mobileTroopCanSelect(id,select.value)};
+                        }""")
+                        preview_pass = (
+                            preview_after["id"] == preview_before["id"]
+                            and preview_after["selected"] == preview_before["alt"]
+                            and preview_after["selected"] == preview_after["stageId"] == preview_after["previewId"] == preview_after["buttonId"]
+                            and preview_after["stageTitle"] == preview_after["sourceName"]
+                            and preview_after["stageRole"] == preview_after["previewRole"]
+                            and preview_after["assigned"] == preview_before["assigned"]
+                            and preview_after["buttonDisabled"] == (not preview_after["allowed"])
+                            and "Xem trước" in preview_after["stageCaption"]
+                            and (preview_before["sourceType"] == preview_before["altType"]
+                                or preview_after["sourceType"] != preview_before["sourceType"])
+                        )
+                        print("C03_R1_NATIVE_PREVIEW_SMOKE "+json.dumps({
+                            "pass": preview_pass, "before": preview_before, "after": preview_after},ensure_ascii=False),flush=True)
+                        if not preview_pass:
+                            raise RuntimeError("C03 preview role/identity/Save invariance regression")
+                        page.locator('.nl-hero-troop-picker select[data-hero-troop-preview]').select_option(preview_before["selected"])
+                        page.wait_for_timeout(130)
+
 
                 # D03 uses the native Save v5 equipment transaction inside the
                 # hero screen. Comparison is a disposable preview and must not

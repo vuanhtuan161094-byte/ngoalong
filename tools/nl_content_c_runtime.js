@@ -6188,7 +6188,7 @@ function heroTroopPanel(id){
  };
  const hall=nat(game.nlCity?.levels?.nl_city_hall),barracks=nat(game.buildings?.barracks),commander=nat(state().mobileCommanderLevel);
  const gates=[['hall','Thành Chính',hall,q.hall],['barracks','Doanh Trại',barracks,q.barracks],['commander','Chỉ huy',commander,q.commander]];
- const gateHtml=gates.map(([key,label,have,need])=>'<span class="rc-c03-gate" data-c03-gate="'+key+'" data-c03-have="'+have+'" data-c03-need="'+need+'" data-c03-ready="'+(have>=need?'1':'0')+'">'+label+' '+fmt(have)+'/'+fmt(need)+'</span>').join('');
+ const gateHtml=gates.map(([key,label,have,need])=>'<span class="rc-c03-gate" data-c03-gate="'+key+'" data-c03-have="'+have+'" data-c03-need="'+need+'" data-c03-ready="'+(have>=need?'1':'0')+'">'+(need===0?label+' · Không yêu cầu':label+' '+fmt(have)+'/'+fmt(need))+'</span>').join('');
  return '<section class="nl-hero-troop-picker rc-c03-panel" data-hero-troop-owner="'+esc(id)+'" data-c03-unit-id="'+esc(pick.id)+'" data-c03-tier="'+pick.tier+'">'+
  '<div class="nlh-section-head rc-c03-head"><span>Binh chủng · '+esc(HEROES[id]?.name||id)+'</span><span class="rc-c03-count">'+rows.length+' lựa chọn</span></div>'+
  '<p class="rc-c03-active">Đang dùng: <b>'+esc(active?.name||current?.name||'Binh chủng hiện tại')+'</b></p>'+
