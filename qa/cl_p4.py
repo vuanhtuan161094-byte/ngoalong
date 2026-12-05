@@ -104,7 +104,8 @@ def collect_production_roster(page):
         names.extend((row["name"], row["nameFits"]) for row in page_rows)
         bad = [row for row in page_rows if not (row["portrait"] and row["nameFits"])]
         inspected.extend(bad)
-        if bad and page_number < 7:
+        # Preserve representative real-runtime proof for newly bound historical portraits.
+        if page_number in (0, 3, 5) or bad:
             (OUT / "hero-production").mkdir(parents=True, exist_ok=True)
             page.screenshot(path=str(OUT / "hero-production" / f"cl-p4-roster-debug-{page_number+1}.png"), full_page=False)
         page_number += 1
