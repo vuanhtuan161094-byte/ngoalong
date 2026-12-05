@@ -597,7 +597,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             let alpha=0;
                             if(canv){try{const data=canv.getContext('2d').getImageData(0,0,canv.width,canv.height).data;
                                 for(let p=3;p<data.length;p+=4)if(data[p]>0)alpha++;}catch(_e){}}
-                            const status=root.querySelector('.rc-c03-head'),change=root.querySelector('[data-rc-hero-open="roster"]');
+                            const status=root.querySelector('.rc-c03-head .rc-c03-count'),change=root.querySelector('[data-rc-hero-open="roster"]');
                             const a=status?.getBoundingClientRect(),b=change?.getBoundingClientRect();
                             const pay=picker?.querySelector('.rc-c03-cost');
                             const expectedReasons=quote?.reasons?.filter(x=>x!=='Đang dùng').join(' · ')||'';
