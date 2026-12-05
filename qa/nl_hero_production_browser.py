@@ -20,7 +20,11 @@ def select_hero_system(page, tab):
         menu.click()
     button.wait_for(state='visible',timeout=10000)
     button.click()
-    page.locator('[data-nlh-system-body="'+tab+'"]').wait_for(state='visible',timeout=10000)
+    if tab=='hero':
+        page.locator('[data-rc-hero-open="stats"]').wait_for(state='visible',timeout=10000)
+        assert not page.locator('[data-rc-hero-dialog="stats"]').is_visible()
+    else:
+        page.locator('[data-nlh-system-body="'+tab+'"]').wait_for(state='visible',timeout=10000)
 
 def open_recruit(page,hero_id):
     page.locator('.nav[data-tab="heroes"]').click()
@@ -76,11 +80,19 @@ def main():
         for tab in TABS:
             select_hero_system(page,tab)
             body=page.locator('[data-nlh-system-body="'+tab+'"]')
+            if tab=='hero':
+                # Keep an actual screenshot of the unobstructed default heroine.
+                page.screenshot(path=str(OUT/'hero-focused-default.png'))
+                page.locator('[data-rc-hero-open="stats"]').click()
+                page.locator('[data-rc-hero-dialog="stats"]').wait_for(state='visible',timeout=10000)
             body.wait_for(state='visible',timeout=10000)
             assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen,tab
             page.evaluate("()=>Promise.all([...document.querySelectorAll('.nlh-root img')].map(i=>i.decode().catch(()=>null)))")
             metrics=body.evaluate("""el=>({documentOverflow:document.documentElement.scrollWidth>innerWidth+2||document.documentElement.scrollHeight>innerHeight+2,bodyHeight:el.clientHeight,bodyScrollHeight:el.scrollHeight,images:[...document.querySelectorAll('.nlh-root img')].map(i=>({loaded:i.complete&&i.naturalWidth>0,visible:!!i.getClientRects().length}))})""")
             page.screenshot(path=str(OUT/(tab+'.png')))
+            if tab=='hero':
+                page.locator('[data-rc-hero-dialog="stats"] [data-rc-hero-close]').click()
+                assert not page.locator('[data-rc-hero-dialog="stats"]').is_visible()
             metrics['visibleBrokenImages']=sum(1 for im in metrics['images'] if im['visible'] and not im['loaded'])
             report['screens'].append({'tab':tab,**metrics})
         # U1: real default navigation, shared hero selection, legacy reachability.
