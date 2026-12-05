@@ -1297,12 +1297,32 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 roster = page.locator("#battle-mobile-roster")
                 if roster.is_visible():
                     raise RuntimeError("Battle intelligence covered the default battlefield")
+                hud=page.locator('.nl-premium-battle[data-e03-command-bar]').evaluate("""root=>{
+                  const box=e=>e.getBoundingClientRect(),overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+                  const toggle=root.querySelector('.e04-battle-details-toggle'),side=root.querySelector('.nl-battle-hero-side.enemy');
+                  const footer=root.querySelector('.battle-footer'),tools=footer.querySelector('.battle-tools'),round=footer.querySelector('#battle-round');
+                  return {toggleClear:!overlap(box(toggle),box(side)),controls:!!tools&&tools.querySelectorAll('[data-speed]').length===3,
+                    statusClear:!!tools&&!overlap(box(round),box(tools)),hit:[...tools.querySelectorAll('button:not(:disabled)')].every(b=>{const r=box(b),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return b.contains(hit);})};
+                }""")
+                print("E03_HUD "+json.dumps(hud),flush=True)
+                if not all(hud.values()):
+                    raise RuntimeError("E03 native HUD overlap/hit regression: "+str(hud))
                 intelligence.click()
                 roster.wait_for(state="visible")
                 page.get_by_role("button", name="Ẩn quân tình", exact=True).click()
                 roster.wait_for(state="hidden")
                 page.locator('[data-speed="3"]').click()
                 page.wait_for_selector('#battle-result[data-e04-settled="true"] .result-box', timeout=30000)
+                rewards=page.locator('#battle-result[data-e04-settled="true"]').evaluate("""root=>{
+                  const summary=root.querySelector('.e04-reward-summary'),tiles=[...(summary?.querySelectorAll('.e04-reward-tile')||[])];
+                  const b=window.__P2_QA__.debugBattle();
+                  return {won:!!b.won,exact:!summary||tiles.map(t=>t.dataset.e04RewardText).join(' · ')===summary.dataset.e04RewardSource,
+                    displayed:tiles.every(t=>t.textContent===t.dataset.e04RewardText),
+                    count:tiles.length,nativeButtons:root.querySelectorAll('[data-end-battle],[data-replay-last]').length};
+                }""")
+                print("E04_REWARD "+json.dumps(rewards),flush=True)
+                if not (rewards["exact"] and rewards["displayed"] and rewards["nativeButtons"]==3 and (not rewards["won"] or rewards["count"]>0)):
+                    raise RuntimeError("E04 native reward display regression: "+str(rewards))
                 shot("31-ket-qua-chien-dau", '#battle-result[data-e04-settled="true"] .result-box')
                 before_replay = page.evaluate("""() => {
                   const g=window.__P2_QA__?.getGame?.()||{};
@@ -1312,6 +1332,17 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 page.locator('#battle-result[data-e04-settled="true"] [data-replay-last]').click()
                 page.wait_for_function("() => window.__P2_QA__?.debugBattle?.()?.replay===true", timeout=5000)
                 page.wait_for_timeout(350)
+                replay_layout=page.locator('.nl-premium-battle[data-e05-replay="1"]').evaluate("""root=>{
+                  const footer=root.querySelector('.battle-footer'),tools=footer.querySelector('.battle-tools'),seek=footer.querySelector('.replay-seek'),status=footer.querySelector('#battle-round');
+                  const box=e=>e.getBoundingClientRect(),overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+                  const slider=seek.querySelector('#replay-slider'),r=box(slider),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);
+                  return {controls:tools.querySelectorAll('[data-replay-toggle],[data-replay-step],[data-replay-reset],[data-end-battle]').length===4,
+                    noOverlap:!overlap(box(tools),box(seek))&&!overlap(box(tools),box(status)),
+                    sliderHit:slider===hit&&r.width>60};
+                }""")
+                print("E05_REPLAY_LAYOUT "+json.dumps(replay_layout),flush=True)
+                if not all(replay_layout.values()):
+                    raise RuntimeError("E05 replay controls overlap/hit regression: "+str(replay_layout))
                 shot("32-replay-chien-dau", ".nl-premium-battle")
                 after_replay = page.evaluate("""() => {
                   const g=window.__P2_QA__?.getGame?.()||{};

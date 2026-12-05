@@ -564,6 +564,25 @@ function nlhReleaseBattleResult(){
  if(anchor?.isConnected){anchor.replaceWith(node);}
  else if(node.parentElement===document.body)node.remove();
 }
+// E04 result: split only the original native reward summary, never recompute
+// or pay it. Extra native material/merit/loot lines remain untouched.
+function nlhDressSettledRewards(node){
+ if(!window.matchMedia('(min-width:1000px)').matches)return;
+ const box=node.querySelector('.result-box>.reward'),summary=box?.querySelector(':scope>span');
+ if(!summary||summary.dataset.e04RewardSource!=null)return;
+ const source=summary.textContent||'',parts=source.split(' · ');
+ if(!source.trim())return;
+ summary.dataset.e04RewardSource=source;
+ summary.classList.add('e04-reward-summary');
+ summary.replaceChildren();
+ for(const part of parts){
+  const tile=document.createElement('span');tile.className='e04-reward-tile';tile.dataset.e04RewardText=part;
+  const match=part.match(/^(.*?)(\s+)([+−-]?[\d.,]+)$/u);
+  if(match){const label=document.createElement('small');label.textContent=match[1];const value=document.createElement('b');value.textContent=match[3];tile.append(label,document.createTextNode(match[2]),value);}
+  else tile.textContent=part;
+  summary.append(tile);
+ }
+}
 function nlhSyncBattleResult(){
  if(e04ResultPortal&&(!battle||battle.replay||!battle.finished||e04ResultPortal.battle!==battle))nlhReleaseBattleResult();
  if(!battle||battle.replay||!battle.finished||e04ResultPortal)return;
@@ -575,6 +594,7 @@ function nlhSyncBattleResult(){
  e04ResultPortal={node,anchor,battle,mount,wasInert:!!mount?.hasAttribute('inert')};
  document.body.append(node);
  node.style.removeProperty('display');node.dataset.e04Settled='true';
+ nlhDressSettledRewards(node);
  // A settled native result owns interaction; no live battlefield click may intercept it.
  if(mount&&!mount.contains(node))mount.setAttribute('inert','');
 }
@@ -1114,6 +1134,12 @@ renderBattleShell=function(){
  nlhSyncBattleVersus(header,left,right);
  bindBattleHeroPortraits(root);
  bindE04BattleDetails(root);
+ // E03/E05 desktop: move, not clone, the original controls out of the
+ // header's lower stacking context into the visible command footer.
+ if(window.matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){
+  const tools=root.querySelector('.battle-tools'),footer=root.querySelector('.battle-footer');
+  if(tools&&footer){root.dataset.e03CommandBar='1';root.dataset.e05Replay=battle.replay?'1':'0';footer.append(tools);}
+ }
  nlhSyncBattleResult();
  return out;
 };
