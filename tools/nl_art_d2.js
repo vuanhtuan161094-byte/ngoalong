@@ -479,6 +479,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  heroSpriteSignature:id=>heroSpriteSignature(id),
  semanticProfile:(ev,f,k)=>semanticProfile(ev,f,k),
  actionProfile,targetRoles,hitRole,statusFx,
+ skillAuditRecords:id=>({base:P2_SKILLS[id]||NL_GAME_DATA.skills.heroById?.[id]||NL_GAME_DATA.skills.hero207ById?.[id]||NL_CONTENT_C.heroes.find(h=>h.id===id)?.descriptor||null,awakening:NL_CONTENT_C.awakeningSkills?.[id]?.stages||{}}),
  spriteTiming:(elapsed,phase,secondary=false)=>spriteTiming(elapsed,phase,secondary),
  sourceReady:()=>Object.keys(sourceTroops).every(id=>ready(atlasImages.get(id)))&&[...liveFxIds].filter(id=>sourceEffects[id]).every(id=>ready(atlasImages.get(id))),
  raster:()=>({p41:[p41.naturalWidth,p41.naturalHeight],p5:[p5.naturalWidth,p5.naturalHeight]}),

@@ -14,7 +14,7 @@ def audit_skill_matrix(page):
   const a=__NL_ART_D2_QA__,r=__NL_R51_QA__,c=__NL_CONTENT_C_QA__,q=__P2_QA__;
   const profiles=a.semanticProfiles(),inventory=new Set(a.sourceInventory().map(x=>x.id));
   const ids=a.heroSpriteSignatures(),catalog=window.__NL_ART_CATALOG__,rows=[],missing=[],regressions=[];
-  const initial=structuredClone(q.getGame()),records=ids.map(h=>({h,record:c.mobileHeroRecord(h.id)}));
+  const initial=structuredClone(q.getGame()),records=ids.map(h=>({h,record:c.mobileHeroRecord(h.id),fallback:a.skillAuditRecords(h.id)}));
   const choose=(h,d,tier,origin,declared)=> {
    if(!d?.tag){missing.push({id:h.id,tier,origin,declared,reason:'NO_DESCRIPTOR'});return;}
    const meta=catalog[h.id]||{},troop=meta.type||meta.role||'infantry';
@@ -34,7 +34,9 @@ def audit_skill_matrix(page):
   // rank selection. A null mobile descriptor is a fallback, not an art failure.
   try{
    const ranks=[...new Set(records.flatMap(({record})=>(record?.growth||[]).filter(x=>Number.isInteger(x.q)&&[x.lead,x.war,x.int].every(Number.isFinite)).map(x=>x.q)))].sort((a,b)=>a-b);
-   for(const {h,record} of records){
+   for(const {h,record,fallback} of records){
+    choose(h,fallback.base,'base','native-base',fallback.base?.tag);
+    for(const [tier,entry] of Object.entries(fallback.awakening))choose(h,entry?.descriptor,tier,'awakening-fallback',entry?.descriptor?.tag);
     if(!record){missing.push({id:h.id,origin:'source',reason:'NO_SOURCE_RECORD'});continue;}
     for(const st of record.stages||[]){
      const sk=st.skill;
@@ -49,11 +51,11 @@ def audit_skill_matrix(page):
     g.nlContentC={...(g.nlContentC||{}),mobileHeroRanks:{...(g.nlContentC?.mobileHeroRanks||{})}};
     for(const {h,record} of records)if(record?.growth?.some(x=>x.q===tier))g.nlContentC.mobileHeroRanks[h.id]=tier;
     q.setGame(g);
-    for(const {h,record} of records){
+    for(const {h,record,fallback} of records){
      if(!record?.growth?.some(x=>x.q===tier&&[x.lead,x.war,x.int].every(Number.isFinite)))continue;
      const effective=c.mobileHeroQuality(h.id),d=c.mobileHeroSkill(h.id);
      if(effective?.growth?.q!==tier){missing.push({id:h.id,tier,origin:'equipped',reason:'RANK_NOT_SELECTED',effective:effective?.growth?.q});continue;}
-     if(!d){missing.push({id:h.id,tier,origin:'equipped',reason:'NATIVE_OR_AWAKENING_FALLBACK',declared:effective?.stage?.skill?.name});continue;}
+     if(!d){const awakening=c.awakeningDescriptor(h.id)?.descriptor,base=awakening||fallback.base;missing.push({id:h.id,tier,origin:'equipped',reason:base?'NATIVE_OR_AWAKENING_FALLBACK':'UNRESOLVED_FALLBACK',declared:effective?.stage?.skill?.name});if(base)choose(h,base,tier,'fallback-candidate',effective?.stage?.skill?.name);continue;}
      choose(h,d,tier,'equipped-mobile',effective?.stage?.skill?.name);
     }
    }
@@ -76,11 +78,53 @@ def audit_skill_matrix(page):
   const targets=a.targetRoles(mixed,mixed.hits);
   if(targets.length!==2||targets.some(x=>x.role!=='damage'))regressions.push({reason:'CROSS_TEAM_OR_MIXED_TARGET'});
   if(a.hitRole({heal:true})!=='heal'||a.statusFx('mobile-source-poison')!=='TX_zhongdu_BUFF'||a.statusFx('mobile-source-burn')!=='TX_zhuoshao_BUFF')regressions.push({reason:'HEAL_OR_SOURCE_STATUS'});
-  return {heroes:ids.length,sourceRecords:records.filter(x=>x.record).length,rows,missing,regressions};
+  const covered=new Set(rows.map(x=>x.id)),uncovered=ids.filter(x=>!covered.has(x.id)).map(x=>({id:x.id,name:x.name}));
+  if(uncovered.length)regressions.push({reason:'HERO_WITH_NO_MAPPED_DESCRIPTOR',uncovered});
+  const groups={};for(const x of rows){const key=x.origin+':'+x.profile;groups[key]=(groups[key]||0)+1;}
+  return {heroes:ids.length,coveredHeroes:covered.size,sourceRecords:records.filter(x=>x.record).length,groups,rows,missing,regressions};
  }""")
  (OUT/'skill-vfx-matrix.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
- print('SKILL VFX MATRIX',json.dumps({'heroes':result['heroes'],'sourceRecords':result['sourceRecords'],'rows':len(result['rows']),'fallbackOrMissing':len(result['missing']),'regressions':len(result['regressions'])}),flush=True)
- assert result['heroes']==374 and result['sourceRecords']>0 and result['rows'] and not result['regressions'],result['regressions'][:20]
+ print('SKILL VFX MATRIX',json.dumps({'heroes':result['heroes'],'sourceRecords':result['sourceRecords'],'coveredHeroes':result['coveredHeroes'],'rows':len(result['rows']),'fallbackOrMissing':len(result['missing']),'regressions':len(result['regressions'])}),flush=True)
+ assert result['heroes']==374 and result['coveredHeroes']==374 and result['sourceRecords']>0 and result['rows'] and not result['regressions'],result['regressions'][:20]
+
+def audit_recorded_targets(page):
+ result=page.evaluate("""()=>{
+  const q=__P2_QA__,c=__NL_CONTENT_C_QA__,a=__NL_ART_D2_QA__,initial=structuredClone(q.getGame()),out=[];
+  for(const name of ['Tử Sanh','Vô Song']){
+   q.closeBattle('city');
+   const probe=c.skillProbe(name);if(!probe){out.push({name,error:'NO_SOURCE_PROBE'});continue;}
+   const g=structuredClone(initial),cleared={};
+   for(let i=1;i<=400;i++)for(const npc of c.map('wiki-map-'+i)?.npcs||[])if(npc.id!==probe.npcId)cleared[npc.id]=true;
+   g.nlContentC={...(g.nlContentC||{}),mobileCommanderLevel:1000,cleared};
+   g.cleared=[...new Set([...(g.cleared||[]),1])];g.nlClassicA={...(g.nlClassicA||{}),orders:10};
+   const lineup=(g.roster||[]).filter(id=>g.hero?.[id]).slice(0,3);
+   for(const id of lineup)g.hero[id].troops=Math.max(30,g.hero[id].troops||0);
+   g.slots=[...lineup,...Array(9-lineup.length).fill(null)];q.setGame(g);
+   if(!c.startNpc(probe.npcId)){out.push({name,error:'NPC_START',npcId:probe.npcId});continue;}
+   const b=q.debugBattle(),actor=b?.e.find(u=>u.hp>0&&(u.skill===name||u.nlCDescriptor?.tag===name));
+   if(!actor){out.push({name,error:'MISSING_ACTOR',npcId:probe.npcId});continue;}
+   b.next=Date.now()+999999;actor.morale=130;
+   if(name==='Tử Sanh')actor.hp=Math.max(1,actor.maxHp-Math.min(1000,Math.floor(actor.maxHp/2)));
+   c.perform(actor);
+   const event=b.events.at(-1),cur=b.current;
+   if(!event||!cur){out.push({name,error:'NO_NATIVE_EVENT'});continue;}
+   const expected=new Map();
+   for(const hit of event.hits||[]){
+    const key=hit.team+':'+hit.slot,role=a.hitRole(hit),prev=expected.get(key);
+    if(!prev||role==='damage'||role==='heal'&&prev==='support')expected.set(key,role);
+   }
+   const targets=a.targetRoles(cur),actual=new Map(targets.map(x=>[x.target.team+':'+x.target.slot,x.role]));
+   const sameTargets=expected.size===actual.size&&[...expected].every(([key,role])=>actual.get(key)===role);
+   const candidates=targets.filter(({target,role})=>name==='Tử Sanh'?role==='heal':role==='damage'&&target.team===actor.team&&target.slot!==actor.slot);
+   const poses=candidates.map(({target,role})=>({team:target.team,slot:target.slot,role,...a.visual(target,cur.time+500)}));
+   out.push({name,npcId:probe.npcId,skill:event.skill,actor:actor.id,eventMode:event.mode,sameTargets,
+      expected:[...expected],actual:[...actual],poses,
+      pass:sameTargets&&poses.length>0&&poses.every(v=>name==='Tử Sanh'?(!v.damage&&!['hit','disappear'].includes(v.action)):v.damage&&['hit','disappear'].includes(v.action))});
+  }
+  q.closeBattle('city');q.setGame(initial);return out;
+ }""")
+ (OUT/'recorded-target-regression.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+ assert len(result)==2 and all(row.get('pass') for row in result),result
 
 def main():
  OUT.mkdir(parents=True,exist_ok=True)
@@ -145,6 +189,7 @@ def main():
   page.close()
   audit_page=open_page(browser,width=1280)
   audit_skill_matrix(audit_page)
+  audit_recorded_targets(audit_page)
   assert not errors,errors
   browser.close()
 if __name__=='__main__':main()
