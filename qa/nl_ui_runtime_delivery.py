@@ -776,6 +776,56 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and m["materialAccessible"] and m["pagerHidden"]
                                 and m["artReady"] and m["honestArt"]):
                             raise RuntimeError("C05 source, 10 ranks, art and native action: "+str(m))
+                    if system == "inheritance":
+                        m=page.locator('.nlh-root[data-premium-system="inheritance"]').evaluate("""root=>{
+                          const api=window.__NL_HERO_SYSTEMS_QA__,g=window.__P2_QA__?.getGame?.(),id=root.dataset.heroId,
+                          a=api?.c06Audit?.(id),cov=api?.c06Coverage?.(),panel=root.querySelector('.rc-c06-shell'),
+                          steps=[...(panel?.querySelectorAll('.rc-c06-step')||[])],tiers=[...(panel?.querySelectorAll('.rc-c06-tier')||[])],
+                          src=!!a?.seal,sourceText=src?tiers.every((x,i)=>x.querySelector('span')?.textContent===a.seal.skillDescs[i]):true;
+                          const levels=steps.length===a?.cap&&steps.every((x,i)=>Number(x.dataset.c06Step)===i+1
+                            &&x.dataset.c06State===(i+1<=a.rank?'done':i+1===a.rank+1?'next':'locked'))
+                            &&tiers.length===a.cap&&sourceText;
+                          const gate=!!panel&&Number(panel.dataset.c06Stage)===a.stage
+                            &&Number(panel.dataset.c06Need)===a.need&&panel.dataset.c06Open===(a.opened?'1':'0')
+                            &&panel.querySelector('[data-c06-gate]')?.dataset.c06Gate===(a.stage>=a.need?'open':'locked');
+                          const price=!!panel&&Number(panel.dataset.c06Silver)===(a.quote?.silver||0)
+                            &&Number(panel.dataset.c06Merit)===(a.quote?.merit||0)
+                            &&Number(panel.dataset.c06Seal)===(a.materials?.inheritanceSeal||0)
+                            &&panel.dataset.c06Pay===(a.affordable?'1':'0');
+                          const action=[...(panel?.querySelectorAll('[data-nlh-action="upgrade"]')||[])],btn=action[0],
+                            validAction=a.quote?action.length===1&&btn.dataset.nlhSystem==='inheritance'
+                              &&btn.disabled===!(a.opened&&a.owned&&!a.battle&&a.affordable):action.length===0;
+                          const passive=!src||(!a.rank?a.p2Passives.length===0:
+                            a.p2Passives.length===1&&a.p2Passives[0].name===a.seal.name
+                              &&a.p2Passives[0].desc===a.seal.skillDescs[Math.min(a.rank,a.cap)-1]);
+                          const body=root.querySelector('.nlh-main-body')?.getBoundingClientRect(),bounds=panel?.getBoundingClientRect(),
+                            button=btn?.getBoundingClientRect(),switcher=root.querySelector('[data-rc-hero-open="roster"]')?.getBoundingClientRect(),
+                            rankBadge=panel?.querySelector('.rc-c06-head>strong')?.getBoundingClientRect(),
+                            fits=!!body&&!!bounds&&bounds.top>=body.top-2&&bounds.bottom<=body.bottom+2
+                              &&bounds.left>=body.left-2&&bounds.right<=body.right+2
+                              &&(!button||button.top>=body.top&&button.bottom<=body.bottom),
+                            clear=!!switcher&&!!rankBadge&&rankBadge.right+8<=switcher.left;
+                          const art=root.querySelector('.e04-stage-inheritance .nlh-stage-relic'),
+                            label=root.querySelector('.e04-stage-inheritance .nlh-art-caption'),binding=art?.dataset.artBinding||'',
+                            artwork=!!art&&art.complete&&art.naturalWidth>0&&(binding==='exact'||binding==='family'&&!!label);
+                          const drawer=panel?.querySelector('details.rc-c06-materials summary'),
+                            extra=root.querySelector('.nlh-main-body>.nlh-material-drawer'),
+                            pager=root.querySelector('.nlh-detail-pager'),
+                            resource=!!drawer&&!extra&&(!pager||getComputedStyle(pager).display==='none');
+                          return {hero:id,save:g?.version,coverage:cov,sourceId:a?.sourceId,seal:a?.seal?.name||'',src,
+                            levels,gate,price,validAction,passive,fits,clear,artwork,binding,resource,rank:a?.rank,cap:a?.cap};
+                        }""")
+                        print("C06_R1_SOURCE_INHERITANCE "+json.dumps(m,ensure_ascii=False),flush=True)
+                        cov=m.get("coverage") or {}
+                        if not (m["save"]==5 and m["hero"] and m["sourceId"]
+                                and cov.get("total")==374 and cov.get("unique")==374
+                                and cov.get("source",0)>0 and not cov.get("invalid")
+                                and cov.get("source",0)+cov.get("fallback",0)==374
+                                and m["src"] and m["seal"] and m["cap"]>=1
+                                and m["levels"] and m["gate"] and m["price"] and m["validAction"]
+                                and m["passive"] and m["fits"] and m["clear"]
+                                and m["artwork"] and m["resource"]):
+                            raise RuntimeError("C06 native source seal, P2 and layout acceptance: "+str(m))
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
                     if system == "troops":
                         # C03: switching a source unit in the existing dropdown is a

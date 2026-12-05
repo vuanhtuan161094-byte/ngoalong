@@ -388,6 +388,62 @@ function nlhC05Coverage(){
  const broken=sourced.filter(({w})=>w.stats.some(x=>!Array.isArray(x.ranks)||!Array.isArray(x.series)||x.ranks.length!==x.series.length||!x.ranks.length));
  return {total:ids.length,unique:new Set(ids).size,mobileAliases:mobileIds.length,baseOnly:baseIds.length,historicalExcluded:Object.keys(HEROES||{}).filter(id=>!ids.includes(id)).length,sourced:sourced.length,fallback:ids.length-sourced.length,broken:broken.map(x=>x.id)};
 }
+// C06 is a read-only source/fallback seal projection. The existing upgrade
+// receipt, Save v5 and conditional P2 passive adapter remain the sole owners.
+function nlhC06Panel(id){
+ const seal=nlhSourceSeal(id),sourced=!!seal,rank=nlhsHero(id).inheritanceLevel,
+       cap=sourced?seal.skillDescs.length:SYS.inheritance.maxLevel,
+       next=rank+1,quote=next<=cap?nlhCurrency(next,'inheritance'):null,
+       mats=quote?nlhMaterialCost(next,'inheritance'):null,
+       open=nlhIsOpen('inheritance'),owned=nlhOwned(id),affordable=!!quote&&nlhCanPay(quote,mats),
+       eligible=!!quote&&open&&owned&&!battle&&affordable,stage=nlhStage(),
+       gate=SYS.inheritance.unlock.campaignClears,name=sourced?seal.name:'Dấu Ấn Truyền Thừa';
+ const desc=n=>sourced?(seal.skillDescs[n-1]||'Chưa có mô tả nguồn'):
+       'Mô phỏng, cấp '+n+': HP tối đa +'+(n*3.5).toLocaleString('vi-VN')+'% và Phòng thủ +'+(n*1.5).toLocaleString('vi-VN')+'% cộng dồn.';
+ const p2=nlhSourceModifiers(id).passives.find(p=>p.kind==='seal'&&p.name===name);
+ const steps=Array.from({length:cap},(_,i)=>{const n=i+1,state=n<=rank?'done':n===next?'next':'locked';
+  return '<span class="rc-c06-step '+state+'" data-c06-step="'+n+'" data-c06-state="'+state+'">Lv '+n+'</span>';}).join('');
+ const list=Array.from({length:cap},(_,i)=>'<div class="rc-c06-tier" data-c06-tier="'+(i+1)+'"><b>Lv '+(i+1)+'</b><span>'+hsEsc(desc(i+1))+'</span></div>').join('');
+ const current=rank?desc(Math.min(rank,cap)):'Ấn chưa được kích hoạt; chưa có hiệu ứng Ấn Kế Thừa.';
+ const nextDesc=quote?desc(next):'Đã đạt cấp tối đa hiện hành.';
+ const p2Text=sourced?(p2?'Mô tả cấp đã được chuyển đến bộ nội tại P2.':'Chưa kích hoạt nội tại nguồn.'):'Cơ chế mô phỏng đang tăng HP +3,5% và Phòng thủ +1,5% cho mỗi cấp đã nâng.';
+ const note=sourced?'SOURCE: tên và mô tả từng cấp. SIMULATED: phí, mốc ải. P2 chỉ xử lý mẫu mô tả có adapter; không tự thêm công thức mới.':'SIMULATED: lộ trình, cấp, chỉ số, phí và mốc ải. Không nhận đây là quy tắc gốc Mobile.';
+ const reason=!open?'Mở sau ải '+gate:battle?'Không nâng trong trận':!quote?'Cấp tối đa':!affordable?'Thiếu tài nguyên':'Đủ điều kiện';
+ const button=quote?'<button type="button" class="nlh-button rc-c06-upgrade" data-nlh-action="upgrade" data-nlh-system="inheritance" '+(!eligible?'disabled':'')+'>Nâng cấp · '+next+'/'+cap+'</button>':'<b>Đã tối đa</b>';
+ return '<section class="rc-c06-shell" data-c06-hero="'+hsEsc(id)+'" data-c06-source-id="'+hsEsc(nlhSourceRecord(id)?.id||'')+'" data-c06-name="'+hsEsc(name)+'" data-c06-mode="'+(sourced?'source':'simulated')+'" data-c06-rank="'+rank+'" data-c06-cap="'+cap+'" data-c06-stage="'+stage+'" data-c06-need="'+gate+'" data-c06-open="'+(open?'1':'0')+'" data-c06-pay="'+(affordable?'1':'0')+'" data-c06-silver="'+(quote?.silver||0)+'" data-c06-merit="'+(quote?.merit||0)+'" data-c06-seal="'+(mats?.inheritanceSeal||0)+'">'+
+ '<header class="rc-c06-head"><div><small>'+(sourced?'ẤN KẾ THỪA · CHIÊU THỨC NGUỒN':'ẤN KẾ THỪA · MÔ PHỎNG')+'</small><h3>'+hsEsc(name)+'</h3><p>'+hsEsc(nlhHero(id).name)+' · '+(sourced?'Mô tả theo cấp từ Wiki Mobile':'Chưa có mô tả ấn riêng trong nguồn')+'</p></div><strong>'+rank+'<small>/'+cap+'</small></strong></header>'+
+ '<div class="rc-c06-track" aria-label="Lộ trình Ấn Kế Thừa">'+steps+'</div>'+
+ '<div class="rc-c06-columns"><section class="rc-c06-skills"><header><b>Nội tại đang dùng</b><small>'+(rank?'Lv '+rank:'Chưa kích hoạt')+'</small></header>'+
+ '<article class="rc-c06-current"><small>HIỆU ỨNG HIỆN TẠI</small><p>'+hsEsc(current)+'</p></article>'+
+ '<article class="rc-c06-next"><small>'+(quote?'CẤP KẾ · LV '+next:'TRẠNG THÁI')+'</small><p>'+hsEsc(nextDesc)+'</p></article></section>'+
+ '<aside class="rc-c06-side"><header><b>Điều kiện & P2</b><small>'+(sourced?'NGUỒN + ADAPTER':'MÔ PHỎNG')+'</small></header>'+
+ '<div class="rc-c06-gate" data-c06-gate="'+(stage>=gate?'open':'locked')+'"><b>Mốc chiến dịch '+gate+'</b><span>Đang ở ải '+stage+' · '+(open?'Đã mở':'Chưa mở')+'</span></div>'+
+ '<div class="rc-c06-p2"><small>NỘI TẠI P2</small><b>'+(sourced?(p2?'Có mô tả nội tại':'Chưa kích hoạt'):(rank?'Cộng chỉ số':'Chưa nâng'))+'</b><p>'+hsEsc(p2Text)+'</p></div>'+
+ '<details class="rc-c06-levels"><summary>Xem đủ '+cap+' mô tả cấp</summary><div>'+list+'</div></details>'+
+ '<details class="rc-c06-materials"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details></aside></div>'+
+ '<footer class="rc-c06-foot"><div class="rc-c06-price"><small>CHI PHÍ MÔ PHỎNG</small><b>'+(quote?hsEsc(nlhCostText(quote,mats)):'Đã đạt giới hạn')+'</b><span>Ấn Kế Thừa: '+nlhFmt(nlhsState().materials.inheritanceSeal||0)+' / '+nlhFmt(mats?.inheritanceSeal||0)+'</span></div><div class="rc-c06-action">'+button+'<small>'+hsEsc(reason)+'</small></div></footer>'+
+ '<small class="rc-c06-note">'+hsEsc(note)+'</small></section>';
+}
+function nlhC06Audit(id){
+ const seal=nlhSourceSeal(id),rank=nlhsHero(id).inheritanceLevel,
+       cap=seal?.skillDescs.length||SYS.inheritance.maxLevel,next=rank+1,
+       price=next<=cap?nlhCurrency(next,'inheritance'):null,
+       mats=price?nlhMaterialCost(next,'inheritance'):null;
+ return {id,sourceId:nlhSourceRecord(id)?.id||null,seal:seal?structuredClone(seal):null,
+   rank,cap,quote:price?structuredClone(price):null,materials:mats?structuredClone(mats):null,
+   stage:nlhStage(),need:SYS.inheritance.unlock.campaignClears,
+   opened:nlhIsOpen('inheritance'),owned:nlhOwned(id),battle:!!battle,
+   affordable:!!price&&nlhCanPay(price,mats),p2Passives:structuredClone(nlhSourceModifiers(id).passives.filter(p=>p.kind==='seal')),save:game.version};
+}
+function nlhC06Coverage(){
+ const mobile=Object.keys(NL_CONTENT_C.mobileHeroSource?.runtimeAliases||{});
+ const extra=['xun'].filter(id=>Object.hasOwn(HEROES,id)&&!mobile.includes(id));
+ const ids=[...new Set([...mobile,...extra])];
+ const all=ids.map(id=>({id,seal:nlhSourceSeal(id)}));
+ const sourced=all.filter(x=>!!x.seal);
+ const invalid=sourced.filter(x=>!Array.isArray(x.seal.skillDescs)||!x.seal.skillDescs.length||x.seal.skillDescs.some(s=>typeof s!=='string'||!s.trim()));
+ return {total:ids.length,unique:new Set(ids).size,mobileAliases:mobile.length,source:sourced.length,fallback:ids.length-sourced.length,invalid:invalid.map(x=>x.id)};
+}
 function nlhSourcePanel(id,system){
  if(system==='weapon')return nlhC05SourceWeapon(id);
  const weapon=system==='weapon',w=weapon?nlhSourceWeapon(id):null,opts=weapon?(w?[w]:[]):nlhSourceOptions(id);
@@ -857,11 +913,7 @@ function nlhSystemBody(system,id){
  if(system==='commander'){const legacy='<div class="nlh-section-head"><span>Chỉ huy cá nhân · '+hsEsc(h.name)+'</span><span class="nlh-status">'+hsEsc(nlhGateText(system))+'</span></div>'+nlhQuotePanel(system,id,dev.commanderLevel,skill.maxLevel,'Mỗi cấp: +1,2% Công/Thủ và +1 Tốc.')+'<p class="nlh-source-note">Cần vượt 6 ải, Binh Thư Thống Soái và tài nguyên. Thiết kế mô phỏng.</p>';return typeof window.__NL_PREMIUM_ELITE_VIEW__==='function'?window.__NL_PREMIUM_ELITE_VIEW__(legacy):legacy;}
  if(system==='specialWeapon'&&nlhSourceWeapon(id))return nlhSourcePanel(id,'weapon');
  if(system==='specialWeapon')return '<div class="nlh-section-head"><span>Vũ Khí Đặc Biệt · '+hsEsc(h.name)+'</span><span class="nlh-status">'+hsEsc(nlhGateText(system))+'</span></div><h3 class="nlh-section-title">'+hsEsc(({guan:'Thanh Long Yển Nguyệt Đao',zhao:'Long Đảm Lượng Ngân Thương',zhang:'Trượng Bát Xà Mâu',cao:'Ỷ Thiên Kiếm',liu:'Song Cổ Kiếm',lu:'Phương Thiên Họa Kích','wiki-mobile-hero-083':'Bạch Vũ Phiến'})[id]||'Bảo Binh Bản Mệnh')+'</h3><p class="nlh-copy">Vũ khí riêng gắn theo ID tướng, tăng Vật Công, Pháp Công (Chiến pháp) và Mưu Công (Kế sách) đồng thời. SIMULATED; không chiếm ô trang bị thường.</p>'+nlhQuotePanel(system,id,dev.weaponLevel,skill.maxLevel,'Mỗi cấp: +2,5% Công và hiệu lực Chiến/Mưu Công.')+'<p class="nlh-source-note">Mở sau ải 8; Tinh Thiết Đặc Vũ và phí nâng cấp đều là dữ liệu dự án.</p>';
- if(system==='inheritance'&&nlhSourceSeal(id)){
- const seal=nlhSourceSeal(id),rank=dev.inheritanceLevel,cap=seal.skillDescs.length;
- return '<div class="nlh-section-head"><span>Ấn Kế Thừa · '+hsEsc(h.name)+'</span></div><div class="nlh-feature-panel"><b>'+hsEsc(seal.name)+'</b><p>'+seal.skillDescs.map((x,i)=>'<small>Lv '+(i+1)+(rank===i+1?' · Đang dùng':'')+' · '+hsEsc(x)+'</small>').join(' · ')+'</p>'+nlhQuotePanel(system,id,rank,cap,'Hiệu ứng theo cấp nguồn; phí nâng mô phỏng. Chỉ các mẫu hiệu ứng đã có adapter mới tác động combat.')+'</div>';
- }
- if(system==='inheritance')return '<div class="nlh-section-head"><span>Ấn Kế Thừa · '+hsEsc(h.name)+'</span><span class="nlh-status">'+hsEsc(nlhGateText(system))+'</span></div><h3 class="nlh-section-title">Dấu ấn truyền thừa</h3><p class="nlh-copy">Ấn riêng từng võ tướng, tăng sinh lực và phòng ngự trong trận thật. Lộ trình, cấp tối đa và hệ số đều SIMULATED.</p>'+nlhQuotePanel(system,id,dev.inheritanceLevel,skill.maxLevel,'Mỗi cấp: +3,5% HP và +1,5% Thủ.')+'<p class="nlh-source-note">Mở sau ải 12. Ấn Kế Thừa được cấp qua thưởng lần đầu vượt ải.</p>';
+ if(system==='inheritance')return nlhC06Panel(id);
  if(system==='destiny'){
   const source=nlhSourcePanel(id,'destiny');if(source)return source;
   const opts=skill.options||[],opened=nlhIsOpen(system),names={war:'Thiên Uy',guard:'Long Thủ',tactic:'Tinh Cơ'};
@@ -887,7 +939,7 @@ function nlhSystemBody(system,id){
 }
 function renderNlhHeroScreen(){
  const s=nlhsState(),heroId=nlhOwned(s.selectedHero)?s.selectedHero:(game.roster.find(nlhOwned)||'liu'),system=PICKABLE.includes(s.selectedSystem)?s.selectedSystem:'hero';
- return '<div class="nlh-root e04-hero-screen" data-nlh-screen="1" data-premium-system="'+system+'" data-hero-id="'+hsEsc(heroId)+'" data-rc-tavern-menu-open="'+(system==='recruit'&&rcTavernMenu?'yes':'no')+'">'+nlhRoster(heroId)+'<main class="nlh-main">'+(['commander','recruit'].includes(system)?'':nlhPremiumStage(system,heroId))+'<div class="nlh-detail"><section class="nlh-main-body" data-nlh-system-body="'+system+'">'+nlhSystemBody(system,heroId)+(['specialWeapon','inheritance','destiny','awakening','rewards'].includes(system)&&!(system==='specialWeapon'&&nlhSourceWeapon(heroId))?'<details class="nlh-material-drawer"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details>':'')+'</section><div class="nlh-detail-pager" aria-label="Trang chi tiết"><button data-nlh-page="prev" aria-label="Trang trước">‹</button><span></span><button data-nlh-page="next" aria-label="Trang sau">›</button></div></div></main>'+nlhSystemMenu(system,heroId)+'</div>';
+ return '<div class="nlh-root e04-hero-screen" data-nlh-screen="1" data-premium-system="'+system+'" data-hero-id="'+hsEsc(heroId)+'" data-rc-tavern-menu-open="'+(system==='recruit'&&rcTavernMenu?'yes':'no')+'">'+nlhRoster(heroId)+'<main class="nlh-main">'+(['commander','recruit'].includes(system)?'':nlhPremiumStage(system,heroId))+'<div class="nlh-detail"><section class="nlh-main-body" data-nlh-system-body="'+system+'">'+nlhSystemBody(system,heroId)+(['specialWeapon','inheritance','destiny','awakening','rewards'].includes(system)&&system!=='inheritance'&&!(system==='specialWeapon'&&nlhSourceWeapon(heroId))?'<details class="nlh-material-drawer"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details>':'')+'</section><div class="nlh-detail-pager" aria-label="Trang chi tiết"><button data-nlh-page="prev" aria-label="Trang trước">‹</button><span></span><button data-nlh-page="next" aria-label="Trang sau">›</button></div></div></main>'+nlhSystemMenu(system,heroId)+'</div>';
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-nlh-action]');if(!b||b.disabled)return;const action=b.dataset.nlhAction;
@@ -1155,7 +1207,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rcMenuOpen)rcSetMen
 const nlhPriorHeroes=renderHeroes;renderHeroes=function(){return renderNlhHeroScreen();};
 const nlhPriorRender=render;render=function(){nlhSyncBattleResult();const out=nlhPriorRender.apply(this,arguments);nlhSyncBattleResult();return out;};
 const nlhBattleMount=document.getElementById('battle-mount');if(nlhBattleMount&&typeof MutationObserver==='function')new MutationObserver(nlhSyncBattleResult).observe(nlhBattleMount,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
-if(window.__P2_ENABLE_QA__)window.__NL_HERO_SYSTEMS_QA__=Object.freeze({config:NL_HS,state:()=>structuredClone(nlhsState()),selectHero:nlhSelectHero,selectSystem:nlhSelectSystem,setArtMode:nlhSetArtMode,upgrade:nlhUpgrade,pickDestiny:nlhPickDestiny,stats:nlhHeroStats,combatGrowth:nlhCombatGrowth,sourceModifiers:nlhSourceModifiers,c05Audit:nlhC05Audit,c05Coverage:nlhC05Coverage,sourceUpgrade:nlhSourceUpgrade,sourceEquip:nlhSourceEquip,sourceQuote:nlhSourceQuote,trainBatch:nlhTrainBatch,trainQuote:nlhTrainQuote,skillUpgrade:nlhSkillUpgrade,skillDescriptor:nlhSkillDescriptor,ancientUpgrade:nlhAncientUpgrade,illusionChoose:nlhIllusionChoose,materialBuy:nlhMaterialBuy,unit:(id,slot=0,stage=1)=>p2Unit(id,'p',slot,stage),art:id=>({portrait:!!nlhArt(id).portrait,splash:!!nlhArt(id).splash,character:!!nlhArt(id).character}),artCoverage:()=>{const ids=Object.keys(HEROES).sort();return {total:ids.length,missingPortrait:ids.filter(id=>!NL_HS_ART[id]?.portrait).map(id=>({id,name:HEROES[id].name})),missingCharacter:ids.filter(id=>!NL_HS_ART[id]?.character).map(id=>({id,name:HEROES[id].name}))};},render:renderNlhHeroScreen,materials:()=>structuredClone(nlhsState().materials)});
+if(window.__P2_ENABLE_QA__)window.__NL_HERO_SYSTEMS_QA__=Object.freeze({config:NL_HS,state:()=>structuredClone(nlhsState()),selectHero:nlhSelectHero,selectSystem:nlhSelectSystem,setArtMode:nlhSetArtMode,upgrade:nlhUpgrade,pickDestiny:nlhPickDestiny,stats:nlhHeroStats,combatGrowth:nlhCombatGrowth,sourceModifiers:nlhSourceModifiers,c05Audit:nlhC05Audit,c05Coverage:nlhC05Coverage,c06Audit:nlhC06Audit,c06Coverage:nlhC06Coverage,sourceUpgrade:nlhSourceUpgrade,sourceEquip:nlhSourceEquip,sourceQuote:nlhSourceQuote,trainBatch:nlhTrainBatch,trainQuote:nlhTrainQuote,skillUpgrade:nlhSkillUpgrade,skillDescriptor:nlhSkillDescriptor,ancientUpgrade:nlhAncientUpgrade,illusionChoose:nlhIllusionChoose,materialBuy:nlhMaterialBuy,unit:(id,slot=0,stage=1)=>p2Unit(id,'p',slot,stage),art:id=>({portrait:!!nlhArt(id).portrait,splash:!!nlhArt(id).splash,character:!!nlhArt(id).character}),artCoverage:()=>{const ids=Object.keys(HEROES).sort();return {total:ids.length,missingPortrait:ids.filter(id=>!NL_HS_ART[id]?.portrait).map(id=>({id,name:HEROES[id].name})),missingCharacter:ids.filter(id=>!NL_HS_ART[id]?.character).map(id=>({id,name:HEROES[id].name}))};},render:renderNlhHeroScreen,materials:()=>structuredClone(nlhsState().materials)});
 })();
 // === END NL-HERO-SYSTEMS-V1 ===
 
