@@ -1,5 +1,6 @@
 """WLY2 equipment art: exact-ID binding and read-only full registry audit."""
 import json, subprocess
+from datetime import datetime, timezone
 from collections import Counter
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -11,7 +12,10 @@ OUT.mkdir(exist_ok=True)
 
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
-    page=open_page(browser,width=1280)
+    # This audit is deliberately read-only (apart from its disposable bag fixture).
+    # Freeze wall time BEFORE the runtime captures its clock dependency; late
+    # Date.now reassignment cannot freeze a previously captured function.
+    page=open_page(browser,width=1280,fixed_time=datetime.now(timezone.utc))
     page.wait_for_function('window.__NL_ITEM_ART_QA__?.audit && window.__NL_PREMIUM_ICONS__?.equipment',timeout=120000)
     result=page.evaluate("""async ()=>{
       const a=__NL_ITEM_ART_QA__, art=__NL_ITEM_ART__, pack=__NL_PREMIUM_ICONS__,q=__P2_QA__;

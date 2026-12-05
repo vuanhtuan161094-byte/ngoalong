@@ -19,9 +19,13 @@ def check(name,value):
     ok=bool(value);checks.append({"name":name,"pass":ok})
     print(("PASS " if ok else "FAIL ")+name,flush=True)
 
-def open_page(browser,stored=None,width=1280,base_url=None):
+def open_page(browser,stored=None,width=1280,base_url=None,fixed_time=None):
     page=browser.new_page(viewport={"width":width,"height":720 if width>600 else 844})
     page.on("pageerror",lambda e:errors.append(str(e)))
+    if fixed_time is not None:
+        # Install before app startup: city integration captures Date.now by reference.
+        # Fixed wall time leaves real timers, RAF and user interactions running.
+        page.clock.set_fixed_time(fixed_time)
     data={} if stored is None else {SAVE_KEY:stored}
     # Large offline game files must not be serialized through the Playwright
     # protocol. Install the same isolated storage stub before native navigation.
