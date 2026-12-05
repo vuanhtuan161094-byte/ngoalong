@@ -379,7 +379,7 @@ function nlhC05Audit(id){
   affordable:!!quote&&nlhCanPay(quote.currency,quote.materials),p2:structuredClone(nlhSourceModifiers(id)),save:game.version};
 }
 function nlhC05Coverage(){
- const ids=(NL_CONTENT_C.heroes||[]).map(h=>h.id),sourced=ids.map(id=>({id,w:nlhSourceWeapon(id)})).filter(x=>!!x.w);
+ const ids=[...new Set([...(NL_CONTENT_C.heroes||[]).map(h=>h.id),...Object.keys(NL_CONTENT_C.mobileHeroSource?.runtimeAliases||{}),...Object.keys(HEROES||{})])],sourced=ids.map(id=>({id,w:nlhSourceWeapon(id)})).filter(x=>!!x.w);
  const broken=sourced.filter(({w})=>w.stats.some(x=>!Array.isArray(x.ranks)||!Array.isArray(x.series)||x.ranks.length!==x.series.length||!x.ranks.length));
  return {total:ids.length,unique:new Set(ids).size,sourced:sourced.length,fallback:ids.length-sourced.length,broken:broken.map(x=>x.id)};
 }
