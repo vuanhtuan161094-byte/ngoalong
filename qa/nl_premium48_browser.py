@@ -1,0 +1,67 @@
+"""PREMIUM48: exact atlas models plus actual native P2 combat at desktop/mobile."""
+import json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from nl_native_pve_a1_browser import open_page, errors
+
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/"qa"/"premium48-runtime"
+OUT.mkdir(parents=True,exist_ok=True)
+MAN=json.loads((ROOT/"assets/ngoalong/premium48/manifest.json").read_text(encoding="utf-8"))
+ROLES={"infantry":"INF","spear":"SPR","cavalry":"CAV","archer":"ARC","strategist":"STR","support":"SUP","drum":"DRM"}
+probes=[]
+for f,p in ROLES.items():
+    for t in range(1,5): probes.append({"u":{"troop":f,"nlClassicWebTier":t,"team":"p"},"want":p+f"{t:02d}"})
+for m in MAN["models"].values():
+    if "sourceAppearanceId" in m:
+        probes.append({"u":{"troop":m["family"],"nlMobileElite":{"id":m["sourceAppearanceId"]},"team":"e"},"want":m["id"]})
+assert len(probes)==48
+with sync_playwright() as p:
+    browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+    results=[]
+    for width in (1280,390):
+        page=open_page(browser,width=width)
+        page.wait_for_function("__NL_ART_D2_QA__?.ready() && __NL_ART_D2_QA__?.premium48Ready()",timeout=120000)
+        audit=page.evaluate("""rows=>{
+          const d=__NL_ART_D2_QA__,q=__P2_QA__,before=JSON.stringify(q.getGame());
+          const models=rows.map(({u,want})=>{
+            const idle=d.premium48Probe(u),attack=d.premium48Probe(u,true);
+            return {want,id:d.premium48Resolve(u),idle,attack};
+          });
+          const examples={'1':'INF01','14':'INF02','2':'INF03','60':'INF04','133':'INF04','57':'SUP03','58':'DRM03','112':null,'104':null};
+          const mobile=Object.entries(examples).map(([id,want])=>({id,want,actual:d.premium48Resolve({troop:'infantry',nlMobileTroop:{id}})}));
+          return {count:d.premium48ModelCount(),models,mobile,save:JSON.stringify(q.getGame())===before,legacy:d.premium48LegacyProbe()};
+        }""",probes)
+        assert audit["count"]==48 and audit["save"],audit
+        assert all(x["id"]==x["want"] and x["idle"] and x["attack"] and x["idle"]["alpha"]>30 and
+                   x["attack"]["alpha"]>30 and x["idle"]["index"]!=x["attack"]["index"] and
+                   x["idle"]["hash"]!=x["attack"]["hash"] for x in audit["models"]),audit
+        assert all(x["want"]==x["actual"] for x in audit["mobile"]),audit["mobile"]
+        if audit["legacy"] is not None: assert audit["legacy"] is True
+        page.evaluate("""()=>{const q=__P2_QA__;q.beginBattle(1,'campaign');q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
+        page.wait_for_function("__P2_QA__.debugBattle()?.current?.attacker && __P2_QA__.debugBattle()?.current?.hits?.length")
+        result=page.evaluate("""()=>{
+          const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle();
+          const before=JSON.stringify(q.getGame()),units=JSON.stringify([b.p,b.e]),events=b.events.length;
+          const m0=d.metrics();
+          for(const ms of [70,290,520,790]){
+            __P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now());
+          }
+          const m=d.metrics();
+          return {saveVersion:q.getGame().version,saveInvariant:before===JSON.stringify(q.getGame()),
+            unitInvariant:units===JSON.stringify([b.p,b.e]),eventInvariant:events===b.events.length,
+            premiumDraws:m.premiumTroops-m0.premiumTroops,groups:m.premiumGroups-m0.premiumGroups,
+            attackDraws:(m.premiumByFrame[1]||0)-(m0.premiumByFrame[1]||0),
+            effects:m.fx-m0.fx,polish:m.polishFx-m0.polishFx,byModel:m.premiumByModel};
+        }""")
+        assert result["saveVersion"]==5 and result["saveInvariant"] and result["unitInvariant"] and result["eventInvariant"],result
+        assert result["premiumDraws"]>0 and result["groups"]>0 and result["attackDraws"]>0 and result["polish"]>0,result
+        for ms in (70,290,520,790):
+            page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
+            page.locator("#battle-canvas").screenshot(path=str(OUT/f"{width}-{ms}.png"))
+        results.append({"width":width,"audit":audit,"battle":result})
+        print("PREMIUM48",width,json.dumps(result),flush=True)
+        page.close()
+    assert not errors,errors
+    browser.close()
+(OUT/"report.json").write_text(json.dumps(results,indent=2,ensure_ascii=False),encoding="utf-8")

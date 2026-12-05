@@ -2,7 +2,7 @@ name: WLY2 production source asset build
 on:
   push:
     branches: [feature/ngoalong-v1-complete]
-    paths: ['.github/workflows/nl-wly2-production.yml', 'tools/build_wly2_source_pack.py', 'tools/nl_art_d2.js', 'tools/nl_r51_native.js', 'qa/nl_vfx_native_r1.py', 'qa/nl_equipment_art_browser.py', 'tools/nl_item_art_family.js', 'data/ngoalong/modules/inventory/ui.js', 'tools/nl_item_integration_v1.js', 'tools/build_ngoa_long_items_v1.py', 'qa/nl_native_pve_a1_browser.py', 'tools/nl_hero_systems_v1.js', 'tools/nl_hero_systems_v1.css', 'tools/nl_city_art_v1.js', 'tools/nl_classic_web_b4.js','tools/acquire_wly2_environment.py','tools/acquire_nl_premium_icons.py','qa/nl_premium_browser.py','qa/nl_review_screenshots.py','tools/nl_fixed_window_v2.css','assets/ngoalong/ui/royal-crimson/**']
+    paths: ['.github/workflows/nl-wly2-production.yml', 'tools/build_wly2_source_pack.py', 'tools/nl_art_d2.js', 'tools/nl_premium48_render.js', 'tools/nl_premium48_pack.py', 'assets/ngoalong/premium48/**', 'qa/nl_premium48_browser.py', 'tools/build_ngoa_long_items_v1.py', 'tools/nl_r51_native.js', 'qa/nl_vfx_native_r1.py', 'qa/nl_equipment_art_browser.py', 'tools/nl_item_art_family.js', 'data/ngoalong/modules/inventory/ui.js', 'tools/nl_item_integration_v1.js', 'tools/build_ngoa_long_items_v1.py', 'qa/nl_native_pve_a1_browser.py', 'tools/nl_hero_systems_v1.js', 'tools/nl_hero_systems_v1.css', 'tools/nl_city_art_v1.js', 'tools/nl_classic_web_b4.js','tools/acquire_wly2_environment.py','tools/acquire_nl_premium_icons.py','qa/nl_premium_browser.py','qa/nl_review_screenshots.py','tools/nl_fixed_window_v2.css','assets/ngoalong/ui/royal-crimson/**']
   workflow_dispatch:
 concurrency:
   group: wly2-production-${{ github.ref }}
@@ -74,12 +74,14 @@ jobs:
                   page.wait_for_timeout(250)
                   page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
                   page.locator("#battle-canvas").screenshot(path=f"qa/wly2-battle-{ms}.png")
-              result=page.evaluate("""()=>{const d=__NL_ART_D2_QA__,q=__P2_QA__;return {troops:d.sourceAtlasCount(),effects:d.sourceEffectCount(),renderer:d.nativeSourceRenderer(),metrics:d.metrics(),save:q.getGame().version}}""")
+              result=page.evaluate("""()=>{const d=__NL_ART_D2_QA__,q=__P2_QA__;return {troops:d.sourceAtlasCount(),effects:d.sourceEffectCount(),renderer:d.nativeSourceRenderer(),premium:d.premium48ModelCount(),legacyDraw:d.premium48LegacyProbe(),metrics:d.metrics(),save:q.getGame().version}}""")
               print(json.dumps(result))
               Path('qa/wly2-smoke.json').write_text(json.dumps(result,indent=2))
-              assert result['renderer'] and result['troops']==28 and result['effects']>0 and result['metrics']['sourceTroops']>0 and result['metrics']['sourceFx']>0 and result['save']==5 and not errors,(result,errors)
+              assert result['renderer'] and result['troops']==28 and result['effects']>0 and result['premium']==48 and result['legacyDraw'] is True and result['metrics']['premiumTroops']>0 and result['metrics']['sourceFx']>0 and result['save']==5 and not errors,(result,errors)
               browser.close()
           PY
+      - name: PREMIUM48 native combat art acceptance
+        run: python qa/nl_premium48_browser.py
       - name: VFX R2 source visual inventory
         run: python qa/nl_vfx_source_inventory.py
       - name: Native R5.1 four-phase source VFX evidence
@@ -125,6 +127,7 @@ jobs:
           path: |
             qa/wly2-battle-*.png
             qa/wly2-smoke.json
+            qa/premium48-runtime/**
             qa/vfx-native-r1/**
             qa/vfx-native-r2/**
             qa/nl-city-art-*.png

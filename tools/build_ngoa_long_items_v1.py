@@ -263,7 +263,7 @@ def payload(private_wly2=None) -> str:
     art_sheets = {u["id"]: b64encode((art_dir / u["file"]).read_bytes()).decode("ascii") for u in art_manifest["units"]}
     assert len(art_sheets) == 18
     art_fx = b64encode((art_dir / "vfx_troops.svg").read_bytes()).decode("ascii")
-    art_d2 = (TOOLS / "nl_art_d2.js").read_text(encoding="utf-8")
+    art_d2 = (TOOLS / "nl_premium48_render.js").read_text(encoding="utf-8") + "\n" + (TOOLS / "nl_art_d2.js").read_text(encoding="utf-8")
     assert art_d2.count("__NL_D2_SHEETS__") == 1 and art_d2.count("__NL_D2_FX__") == 1 and "</script" not in art_d2.lower()
     # D4: reuse original transparent, directional raster atlases. No new dependencies.
     raster_dir = ROOT / "assets/p41"
@@ -285,6 +285,8 @@ def payload(private_wly2=None) -> str:
         wly2 = json.loads(Path(source_pack).read_text(encoding="utf-8"))
         assert wly2["schema"] == 1 and wly2["rawFiles"] == 614 and len(wly2["soldiers"]) == 28
         raster_d4["wly2"] = {k:wly2[k] for k in ("soldiers","effects")}
+    from nl_premium48_pack import build_pack
+    raster_d4["premium48"] = build_pack(ROOT)
     assert art_d2.count("__NL_D4_RASTER__") == 1
     art_d2 = art_d2.replace("__NL_D2_SHEETS__", js_json(art_sheets)).replace("__NL_D2_FX__", js_json(art_fx)).replace("__NL_D4_RASTER__", js_json(raster_d4))
     city_dir = ROOT / "assets/ngoalong/original"
