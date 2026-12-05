@@ -1,0 +1,116 @@
+{
+  "sha256": "8cc9b091933cf14c8393ad777329364af9331e93eba747ac8a6b205dbc26a7f9",
+  "passed": 27,
+  "total": 27,
+  "checks": [
+    {
+      "name": "P4 campaign roster has 49 playable historical and original commanders",
+      "pass": true
+    },
+    {
+      "name": "22 historical recruit portraits plus legacy portraits cover 30 unique characters",
+      "pass": true
+    },
+    {
+      "name": "three original generated portrait assets load offline in Chromium",
+      "pass": true
+    },
+    {
+      "name": "seven alignments cover the 49 playable campaign commanders",
+      "pass": true
+    },
+    {
+      "name": "every added commander has a distinct tactical skill descriptor",
+      "pass": true
+    },
+    {
+      "name": "free Zhao Yun recruit joins the real roster, commander slot and selected army",
+      "pass": true
+    },
+    {
+      "name": "stage-gated Huang Zhong recruit debits exactly 650 silver and fills the next command slot",
+      "pass": true
+    },
+    {
+      "name": "visible roster pagination reaches all 49 functional hero cards by stable ID",
+      "pass": true
+    },
+    {
+      "name": "all roster cards expose readable full names",
+      "pass": true
+    },
+    {
+      "name": "production roster shows at least 30 exact-ID illustrated portraits",
+      "pass": true
+    },
+    {
+      "name": "second roster page selects a hero and persists its exact ID",
+      "pass": true
+    },
+    {
+      "name": "CL-P4 campaign is reachable through its named semantic window",
+      "pass": true
+    },
+    {
+      "name": "five-chapter campaign renders all 15 sequential encounters",
+      "pass": true
+    },
+    {
+      "name": "campaign requires a full, living five-commander army",
+      "pass": true
+    },
+    {
+      "name": "campaign previews matching faction synergy and actual terrain",
+      "pass": true
+    },
+    {
+      "name": "first chapter creates an actual 5v5 battle with unique enemy generals and skills",
+      "pass": true
+    },
+    {
+      "name": "three same-faction commanders receive the real 6 percent combat bonus",
+      "pass": true
+    },
+    {
+      "name": "campaign entry consumes its published grain cost",
+      "pass": true
+    },
+    {
+      "name": "winning first campaign battle advances persisted progress and grants four resources",
+      "pass": true
+    },
+    {
+      "name": "calling the completed battle settlement again cannot duplicate rewards or troop receipts",
+      "pass": true
+    },
+    {
+      "name": "next campaign stage unlocks only after a recorded win",
+      "pass": true
+    },
+    {
+      "name": "chapter progress and exact-once rewards survive a file-save reload",
+      "pass": true
+    },
+    {
+      "name": "third encounter is the named chapter boss with a five-unit enemy roster",
+      "pass": true
+    },
+    {
+      "name": "boss defeat records loss and casualties without advancing or granting first-clear rewards",
+      "pass": true
+    },
+    {
+      "name": "boss retry clears the next gate once, retains prior loss and records the first-clear receipt",
+      "pass": true
+    },
+    {
+      "name": "mobile 390px campaign keeps chapter cards and map inside the viewport",
+      "pass": true
+    },
+    {
+      "name": "Chromium produced no JavaScript page errors",
+      "pass": true
+    }
+  ],
+  "pageErrors": []
+}

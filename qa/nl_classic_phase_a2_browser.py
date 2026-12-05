@@ -9,6 +9,7 @@ import argparse
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from nl_browser_navigation import navigate_markup
 
 
 def check(ok: object, message: str) -> None:
@@ -21,7 +22,7 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument('--html', default='index.html')
     args=parser.parse_args()
-    uri=Path(args.html).resolve().as_uri()
+    html=Path(args.html).read_text(encoding='utf-8')
     with sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
         context=browser.new_context(viewport={'width':1280,'height':720})
@@ -29,7 +30,7 @@ def main() -> int:
         page=context.new_page()
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
-        page.goto(uri,wait_until='domcontentloaded')
+        navigate_markup(page,html,wait_until='domcontentloaded')
         page.wait_for_timeout(300)
         version=page.evaluate('window.__NL_CLASSIC_A2_QA__?.version')
         check(version==1,'Phase A2 module runs in final HTML')
@@ -78,6 +79,10 @@ def main() -> int:
         story=hero_info['story']
         page.evaluate('''() => {let g=window.__P2_QA__.getGame();g.silver=300000;g.prestige=800;g.cleared=Array.from({length:28},(_,i)=>i+1);g.buildings.tavern=1;window.__P2_QA__.setGame(g);}''')
         page.locator('.nav[data-tab="heroes"]').click()
+        page.wait_for_timeout(180)
+        # The premium Heroes screen groups recruitment as a dedicated system
+        # inside its shared panel. Open that screen before checking the A2 bridge.
+        page.locator('[data-nlh-action="system"][data-nlh-target="recruit"]').click()
         page.wait_for_timeout(180)
         check(page.locator('[data-nl-hero207]').count()==1 and page.locator('[data-nl207-select]').count()==1,
               'all 207 use one unified Heroes panel with existing equipment bridge selectors')

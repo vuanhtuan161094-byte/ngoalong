@@ -1,6 +1,55 @@
 // === NL-CLASSIC-A-V1: classic WEB resource labels, tax & named recruiting ===
 // All fees / gates / cooldowns are PROJECT SIMULATED, not VNG coefficients.
 // Save key, schema 5, legacy wood/iron/gems, 14 original heroes, Hero207 and receipts remain intact.
+// U1.2: read-only compatibility milestones, never synthesize battle wins.
+// Mobile supplies its validated NPC count after its registry initializes.
+// One unique first-clear = one simulated legacy milestone, capped at 28;
+// existing legacy progress is preserved, never added to Mobile progress.
+function nlUnifiedProgression(g=game){
+ const legacy=[...new Set((Array.isArray(g.cleared)?g.cleared:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=28))];
+ const mobile=typeof window!=='undefined'&&typeof window.__NL_MOBILE_CLEAR_COUNT__==='function'?window.__NL_MOBILE_CLEAR_COUNT__(g):0;
+ return {legacyClears:legacy.length,mobileClears:mobile,milestone:Math.min(28,Math.max(legacy.length,mobile)),legacyStages:legacy,classification:'PROJECT_SIMULATED_COMPATIBILITY'};
+}
+function nlProgressionGate(n,g=game){
+ if(!Number.isInteger(n)||n<0)return false;
+ const p=nlUnifiedProgression(g);
+ return n===0||p.legacyStages.includes(n)||p.milestone>=n;
+}
+if(window.__P2_ENABLE_QA__)window.__NL_PROGRESS_QA__=Object.freeze({snapshot:()=>nlUnifiedProgression(),gate:n=>nlProgressionGate(n)});
+// Shared recruit transaction. Adapters retain their verified route-specific rules;
+// all use the same single debit, roster grant, task, receipt and Save.
+// === SHARED-RECRUIT-GRANT ===
+function nlRecruitGrant(target,q){
+ if(!target||!q||typeof q.id!=='string'||!q.id||['__proto__','constructor','prototype'].includes(q.id)||!Array.isArray(target.roster)||!target.hero||typeof target.hero!=='object'||Array.isArray(target.hero)||target.roster.includes(q.id)||Object.hasOwn(target.hero,q.id))return false;
+ if(!Number.isSafeInteger(q.silver??0)||(q.silver??0)<0||!Number.isSafeInteger(q.soul??0)||(q.soul??0)<0)return false;
+ const a=target.nlClassicA||(target.nlClassicA={});
+ if(!Array.isArray(a.recruitReceipts))a.recruitReceipts=[];
+ if(a.recruitReceipts.some(x=>x.id===q.id))return false;
+ target.roster.push(q.id);target.hero[q.id]={level:1,xp:0,troops:160};
+ if(!target.troopModes||typeof target.troopModes!=='object')target.troopModes={};
+ if(q.type)target.troopModes[q.id]=q.type;
+ a.recruitReceipts.push({id:q.id,method:q.method,stage:q.stage||null,cost:q.silver||0,soul:q.soul||0,at:Date.now(),source:q.source||'SIMULATED'});
+ // Recruitment is finite (one receipt per canonical hero); do not discard
+ // earned ownership evidence at 240 when the catalogue is larger.
+ return true;
+}
+// === END SHARED-RECRUIT-GRANT ===
+// Hero207 registers its combat descriptor after the canonical grant. Its
+// pinned catalogue is valid before that registration; unknown IDs are not.
+function nlRecruitKnownId(id){
+ return typeof id==='string'&&id.length>0&&!['__proto__','constructor','prototype'].includes(id)&&
+  (Object.hasOwn(HEROES,id)||(typeof NL_HERO207_BY_ID!=='undefined'&&NL_HERO207_BY_ID.has(id)));
+}
+function nlRecruitCommit(q){
+ if(battle||!q||!nlRecruitKnownId(q.id)||!Number.isSafeInteger(q.silver)||q.silver<0||!Number.isSafeInteger(q.soul??0)||(q.soul??0)<0||typeof q.ready!=='function'||!Array.isArray(game.roster)||!game.hero||typeof game.hero!=='object'||Array.isArray(game.hero)||game.roster.includes(q.id)||Object.hasOwn(game.hero,q.id)||!q.ready())return false;
+ const a=nlAState();
+ if(a.recruitReceipts.some(x=>x.id===q.id)||!payment({silver:q.silver}))return false;
+ const id=q.id;
+ if(!nlRecruitGrant(game,q)){game.silver+=q.silver;return false;}
+ if(q.after)q.after();
+ countTask('recruit');log('Chiêu mộ '+(HEROES[id]?.name||q.name||id)+' · '+fmt(q.silver)+' Bạc.');
+ save();render();return true;
+}
 const NL_A_RECRUIT = Object.freeze([
   {id:'zhao',method:'story',stage:0,silver:500,caption:'Chiêu mộ tân thủ / gặp gỡ tại thành'},
   {id:'huang',method:'story',stage:2,silver:650,caption:'Mở sau Trường Xã'},
@@ -21,6 +70,10 @@ const NL_A_RECRUIT_BY_ID = new Map(NL_A_RECRUIT.map(row=>[row.id,row]));
 const NL_A_TAX_DAILY = 12, NL_A_TALK_DAILY=3, NL_A_ORDERS_CAP=60;
 const NL_A_ORDER_MS=30*60*1000;
 let nlARecruitFilter='story';
+function nlABudgetDay(previous,current){
+ const iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+ return ((iso(previous)&&iso(current))||(Number.isSafeInteger(previous)&&Number.isSafeInteger(current)))&&previous>current?previous:current;
+}
 function nlAState(){
   const now=Date.now(),today=dayId();
   if(!game.nlClassicA || typeof game.nlClassicA!=='object' || Array.isArray(game.nlClassicA)) {
@@ -38,9 +91,20 @@ function nlAState(){
   if(!Array.isArray(a.taxReceipts))a.taxReceipts=[];
   if(!Array.isArray(a.meritReceipts))a.meritReceipts=[];
   if(!Array.isArray(a.orderReceipts))a.orderReceipts=[];
-  if(a.taxDay!==today){a.taxDay=today;a.taxUsed=0;}
-  if(a.talkDay!==today){a.talkDay=today;a.talkUsed=0;}
-  if(!Number.isFinite(a.lastOrderAt)||a.lastOrderAt>now)a.lastOrderAt=now;
+  const taxDay=nlABudgetDay(a.taxDay,today);if(a.taxDay!==taxDay){a.taxDay=taxDay;a.taxUsed=0;}
+  // Imported Save v5 can have a stale tax counter but still retain paid receipts.
+  // Recover the consumed daily quota; never pay a receipt a second time.
+  const taxPrefix='tax:'+a.taxDay+':';
+  const consumed=a.taxReceipts.reduce((max,receipt)=>{
+    if(typeof receipt!=='string'||!receipt.startsWith(taxPrefix))return max;
+    const suffix=receipt.slice(taxPrefix.length);
+    if(!/^\d+$/.test(suffix))return max;
+    const n=Number(suffix);
+    return Number.isSafeInteger(n)&&n>=1&&n<=NL_A_TAX_DAILY?Math.max(max,n):max;
+  },0);
+  a.taxUsed=Math.min(NL_A_TAX_DAILY,Math.max(a.taxUsed,consumed));
+  const talkDay=nlABudgetDay(a.talkDay,today);if(a.talkDay!==talkDay){a.talkDay=talkDay;a.talkUsed=0;}
+  if(!Number.isFinite(a.lastOrderAt)||a.lastOrderAt<0)a.lastOrderAt=now;
   const generated=Math.floor((now-a.lastOrderAt)/NL_A_ORDER_MS);
   if(generated>0){a.orders=Math.min(NL_A_ORDERS_CAP,a.orders+generated);a.lastOrderAt+=generated*NL_A_ORDER_MS;}
   a.orders=Math.min(NL_A_ORDERS_CAP,a.orders);
@@ -76,14 +140,20 @@ payment=function(cost){
 };
 // R03 owns research. The late-binding module in R03 replaces its research
 // functions after all R03 definitions; never run two research resolvers.
+// U1.6: both tax entry points share the same total daily allowance.
+function nlACityTaxUsed(){
+ const row=game.nlCity?.dailyUsage?.['nl_city_tax_office|tax'];
+ return Number.isSafeInteger(row?.day)&&row.day>=Math.floor(Date.now()/86400000)&&Number.isSafeInteger(row.used)&&row.used>=0?row.used:0;
+}
+function nlATaxRemaining(){return Math.max(0,NL_A_TAX_DAILY-nlAState().taxUsed-nlACityTaxUsed());}
 function nlATax(){
   if(battle)return false;
   const a=nlAState();
-  if(a.taxUsed>=NL_A_TAX_DAILY){toast('Hôm nay đã đủ 12 lượt trưng thu.');return false;}
+  if(nlATaxRemaining()===0){toast('Hôm nay đã đủ 12 lượt trưng thu.');return false;}
   const silver=100+(game.buildings.palace||1)*125+(game.buildings.market||1)*35;
   const prestige=2+Math.floor((game.buildings.palace||1)/4);
   const receipt='tax:'+a.taxDay+':'+(a.taxUsed+1);
-  if(a.taxReceipts.includes(receipt))return false;
+  if(a.taxReceipts.includes(receipt)||!Number.isSafeInteger(game.silver+silver)||!Number.isSafeInteger(game.prestige+prestige))return false;
   game.silver+=silver;game.prestige+=prestige;
   a.taxUsed++;a.taxReceipts.push(receipt);a.taxReceipts=a.taxReceipts.slice(-90);
   log('Thành Chính · thu thuế +'+fmt(silver)+' Bạc, +'+prestige+' Uy danh (PROJECT SIMULATED).');
@@ -92,9 +162,9 @@ function nlATax(){
 }
 function nlARouteReady(row){
   if(game.roster.includes(row.id)||!HEROES[row.id]||!game.hero)return false;
-  if(row.method==='story')return row.stage===0||game.cleared.includes(row.stage);
+  if(row.method==='story')return nlProgressionGate(row.stage);
   if(row.method==='renown')return game.prestige>=row.prestige;
-  if(row.method==='tavern')return game.cleared.includes(row.stage)&&(game.buildings.tavern||0)>=1 && nlAState().talkUsed<NL_A_TALK_DAILY;
+  if(row.method==='tavern')return nlProgressionGate(row.stage)&&(game.buildings.tavern||0)>=1 && nlAState().talkUsed<NL_A_TALK_DAILY;
   return false;
 }
 function nlARecruitCost(row){
@@ -108,19 +178,15 @@ function nlARecruitHero(id){
   const price=nlARecruitCost(row);
   if(game.silver<price){toast('Chưa đủ bạc chiêu mộ: '+fmt(price));return false;}
   if(a.recruitReceipts.some(x=>x.id===id) || game.roster.includes(id))return false;
-  // One authoritative grant, one silver debit, one receipt. Existing gear/Save IDs are retained.
-  game.silver-=price;
-  game.roster.push(id);
-  game.hero[id]={level:1,xp:0,troops:160};
-  if(!game.troopModes||typeof game.troopModes!=='object')game.troopModes={};
-  if(row.method==='tavern')a.talkUsed++;
-  if(id==='zhao' && game.freeRecruit)game.freeRecruit=false;
-  a.recruitReceipts.push({id,method:row.method,stage:row.stage||null,cost:price,at:Date.now(),source:'SIMULATED'});
-  a.recruitReceipts=a.recruitReceipts.slice(-240);
-  countTask('recruit');
-  log('Chiêu mộ '+HEROES[id].name+' qua '+(row.method==='story'?'phó bản':row.method==='renown'?'Uy danh':'Hội đàm')+', chi phí '+fmt(price)+' bạc.');
-  save();render();toast('Đã chiêu mộ '+HEROES[id].name+'.');
-  return true;
+  return nlRecruitCommit({id,method:row.method,stage:row.stage,silver:price,
+    ready:()=>nlARouteReady(row)&&game.silver>=price,after:()=>{
+      if(game.cltq&&Array.isArray(game.cltq.commanders)){
+        const slot=game.cltq.commanders.findIndex(hero=>!hero);
+        if(slot>=0){game.cltq.commanders[slot]=id;if(!Array.isArray(game.cltq.selectedArmy))game.cltq.selectedArmy=[];if(!game.cltq.selectedArmy.includes(id))game.cltq.selectedArmy.push(id);}
+      }
+      if(row.method==='tavern')a.talkUsed++;
+      if(id==='zhao'&&game.freeRecruit)game.freeRecruit=false;
+    }});
 }
 // Retire the 1.800-silver random gacha from all legacy entrypoints.
 // A one-time free tutorial recruit is still supported on fresh saves.
@@ -156,10 +222,10 @@ renderHeroes=function(){
     nlARecruitPanel()+raw.slice(roster);
 };
 function nlATaxPanel(){
-  const a=nlAState(),remaining=Math.max(0,NL_A_TAX_DAILY-a.taxUsed);
+  const a=nlAState(),remaining=nlATaxRemaining();
   const silver=100+(game.buildings.palace||1)*125+(game.buildings.market||1)*35;
   return '<section class="panel mini-box nl-a-taxes" data-nla-tax-panel="1"><h3>🏯 Thành Chính · Trưng Thu</h3>'+
-    '<p class="tiny">Thu bạc và một ít Uy danh. Giới hạn <b>12 lượt/ngày</b> trên thiết bị; số bạc mỗi lượt dựa vào cấp Thành Chính/Chợ. Tỷ lệ là thiết kế SIMULATED.</p>'+
+    '<p class="tiny">Thu bạc và một ít Uy danh. Giới hạn chung <b>12 lượt/ngày</b> (Thành Chính và Tài Vụ); số bạc mỗi lượt dựa vào cấp Thành Chính/Chợ. Tỷ lệ là thiết kế SIMULATED.</p>'+
     '<div class="line"><span>Hôm nay còn '+remaining+'/12 lượt · mỗi lượt +'+fmt(silver)+' Bạc</span>'+
     '<button class="gold-button" data-nla-tax="1" '+(remaining?'':'disabled')+'>Thu thuế</button></div></section>';
 }
@@ -179,7 +245,7 @@ beginBattle=function(stage,mode='campaign'){
 const nlAPriorFinish=finishBattle;
 finishBattle=function(){
   if(!battle||battle.finished||battle.replay)return nlAPriorFinish();
-  const stage=battle.stage,mode=battle.mode,first=(mode==='campaign'&&!game.cleared.includes(stage));
+  const stage=battle.stage,mode=battle.mode,first=(mode==='campaign'&&!battle.nlContentC&&!battle.nlAdvancedObjective&&!game.cleared.includes(stage));
   const out=nlAPriorFinish();
   if(battle?.finished && battle.won && first && mode==='campaign'){
     const a=nlAState(),receipt='first-clear:'+stage;
@@ -204,7 +270,7 @@ document.addEventListener('click',event=>{
 if(window.__P2_ENABLE_QA__)window.__NL_CLASSIC_A_QA__=Object.freeze({
   version:1,source:'SIMULATED',snapshot:()=>structuredClone(nlAState()),
   rows:()=>NL_A_RECRUIT.map(x=>({...x})),canRecruit:id=>nlARouteReady(NL_A_RECRUIT_BY_ID.get(id)||{}),
-  tax:nlATax,recruit:nlARecruitHero,
+  tax:nlATax,taxRemaining:nlATaxRemaining,recruit:nlARecruitHero,
   resourceLabels:()=>Array.from(document.querySelectorAll('#resources .res span')).map(x=>x.textContent)
 });
 // === end NL-CLASSIC-A-V1 ===

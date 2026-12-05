@@ -1,0 +1,758 @@
+/* === NL-ROYAL-PRESENTATION-V3 ===
+ * Shared Royal Crimson components and rebuilt layouts for the canonical game.
+ * The DOM nodes which own native actions are reparented, never cloned.
+ */
+(()=>{'use strict';
+ const app=document.getElementById('app'),kit=window.__NL_RC_UI_KIT__;
+ if(!app||!kit)return;
+ const iconIds=new Set(['palace','hero','formation','campaign','equipment','quests','nation','settings','menu','silver','grain','merit','battle','market','academy','barracks','mine','tavern','inventory','world','tower','weapon','armor','horse','tome','cloak','shield','relic']);
+ const icon=(name,cls='')=>iconIds.has(name)?'<svg class="rc-v3-icon '+cls+'" viewBox="0 0 48 48" aria-hidden="true"><use href="#rc-ico-'+name+'" xlink:href="#rc-ico-'+name+'"></use></svg>':'';
+ let cityControlHome=null;
+ function restoreCityControls(){
+  if(!cityControlHome)return;
+  const {toolbar,controls,marker}=cityControlHome;
+  if(marker?.parentNode)marker.parentNode.insertBefore(controls,marker);
+  else if(toolbar?.isConnected&&controls?.parentNode!==toolbar)toolbar.append(controls);
+  marker?.remove();cityControlHome=null;
+ }
+ function syncCityControls(){
+  if(innerWidth<=650){restoreCityControls();return;}
+  const view=document.getElementById('view'),toolbar=document.getElementById('nl-screen-toolbar');
+  const command=view?.querySelector('.rc-v3-city:not(.nl-pane-hidden) .rc-v3-city-command');
+  const controls=cityControlHome?.controls||toolbar?.querySelector('.nl-screen-ctrl');
+  if(!command){if(cityControlHome)restoreCityControls();return;}
+  if(!controls||controls.parentElement===command)return;
+  if(!cityControlHome){const marker=document.createComment('royal-city-control-home');controls.parentNode.insertBefore(marker,controls);cityControlHome={toolbar,controls,marker};controls.dataset.rcComponent='city-page-controls';}
+  command.prepend(controls);
+ }
+ const mountSprite=()=>{
+  if(document.getElementById('nl-rc-v3-sprite'))return;
+  const holder=document.createElement('div');holder.innerHTML=kit.spriteMarkup;
+  const sprite=holder.firstElementChild;if(!sprite)return;
+  sprite.id='nl-rc-v3-sprite';sprite.setAttribute('aria-hidden','true');sprite.setAttribute('focusable','false');
+  sprite.style.cssText='position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+  document.body.prepend(sprite);
+ };
+ function promotePresentationStyle(){
+  const own=document.getElementById('nl-royal-presentation-v3-style'),head=document.head;
+  if(!own||!head)return;
+  const sheets=[...head.querySelectorAll('style,link[rel="stylesheet"]')];
+  if(sheets.at(-1)!==own)head.append(own);
+ }
+ function foundation(){
+  app.dataset.nlArchitecture='royal-crimson-v3';app.dataset.nlArtDirection='royal-crimson';
+  app.classList.add('nl-rc-v3');
+  if(kit.titlePlaque)app.style.setProperty('--rc-v3-title-plaque','url("'+kit.titlePlaque+'")');
+  if(kit.cornerFiligree)app.style.setProperty('--rc-v3-corner','url("'+kit.cornerFiligree+'")');
+  const shell=app.querySelector(':scope > .shell'),side=app.querySelector(':scope > .shell > .sidebar'),main=app.querySelector(':scope > .shell > .main');
+  if(!shell||!side||!main)return;
+  shell.classList.add('rc-v3-master-shell');main.classList.add('rc-v3-content');
+  side.hidden=true;side.setAttribute('aria-hidden','true');
+  const dock=shell.querySelector('#rc-bottom-dock');
+  if(dock){dock.classList.add('rc-v3-bottom-dock');dock.setAttribute('aria-label','Điều hướng chính');}
+  const menu=shell.querySelector('#rc-global-menu');
+  if(menu){menu.classList.add('rc-v3-global-menu');menu.setAttribute('role','dialog');menu.setAttribute('aria-modal','false');}
+  const opener=document.getElementById('rc-open-menu');
+  if(opener&&dock){opener.classList.add('rc-v3-menu-button');opener.setAttribute('aria-label','Mở tổng menu');const mark=document.createElement('span');mark.className='ico';mark.innerHTML=icon('menu');mark.setAttribute('aria-hidden','true');opener.replaceChildren(mark,document.createTextNode('Danh mục'));dock.prepend(opener);}
+  const title=document.getElementById('nl-screen-toolbar');
+  if(title){title.classList.add('rc-v3-title-ribbon');title.dataset.rcComponent='screen-title';}
+  const view=document.getElementById('view');if(view){view.classList.add('rc-v3-screen-canvas');view.dataset.rcComponent='screen-canvas';}
+  const tabs={city:'palace',heroes:'hero',formation:'formation',campaign:'campaign',equipment:'equipment',quests:'quests',nation:'nation',settings:'settings'};
+  for(const button of dock?.querySelectorAll('.nav[data-tab]')||[]){
+   const id=tabs[button.dataset.tab];if(!id)continue;
+   const ico=button.querySelector('.ico');if(ico){ico.innerHTML=icon(id);ico.setAttribute('aria-hidden','true');}
+   button.dataset.rcComponent='dock-item';
+  }
+  for(const node of document.querySelectorAll('#resources .res')){
+   const text=node.querySelector('span')?.textContent||'';
+   const id=/Bạc|Đồng/.test(text)?'silver':/Lương/.test(text)?'grain':/Uy danh|Chiến công/.test(text)?'merit':/Chiến Tích/.test(text)?'battle':'';
+   if(!id)continue;
+   const img=node.querySelector('.rc-resource-icon');if(img){img.replaceWith(document.createRange().createContextualFragment(icon(id,'rc-v3-resource-icon')));}
+   node.dataset.rcComponent='resource';
+  }
+  document.querySelectorAll('.rc-v3-layer').forEach(x=>x.remove());
+  for(const [id,label] of [['nl-rc-v3-overlay','Lớp cửa sổ'],['nl-rc-v3-tooltip','Mô tả'],['nl-rc-v3-notify','Thông báo']]){
+   const layer=document.createElement('div');layer.id=id;layer.className='rc-v3-layer';layer.dataset.rcComponent=id.replace('nl-rc-v3-','');layer.setAttribute('aria-live',id.endsWith('notify')?'polite':'off');layer.setAttribute('aria-label',label);app.append(layer);
+  }
+ }
+ function parse(html){const t=document.createElement('template');t.innerHTML=String(html||'');return t;}
+ function cityLayout(html){
+  if(innerWidth<=650)return html;
+  const t=parse(html),content=t.content,scene=content.querySelector('.city-visual'),grid=scene?.closest('.grid-2');
+  if(!scene||!grid||content.querySelector('.rc-v3-city'))return html;
+  const head=content.querySelector(':scope > .head');
+  const stats=grid.querySelector('.small-data');
+  const sourceSide=grid.children[1];
+  const panels=[...(sourceSide?.querySelectorAll(':scope > .panel')||[])];
+  const orderPanel=panels[0]||null,missionPanel=panels[1]||null;
+  for(const building of scene.querySelectorAll('.building[data-focus-building]')){
+   const name=building.dataset.focusBuilding;
+   const alias={palace:'palace',farm:'grain',market:'market',mine:'mine',barracks:'barracks',academy:'academy',tavern:'tavern'}[name];
+   const symbol=building.querySelector('.symbol');if(alias&&symbol){symbol.innerHTML=icon(alias);symbol.setAttribute('aria-hidden','true');}
+   building.dataset.rcComponent='city-building';
+  }
+  const root=grid;root.classList.add('rc-v3-city');root.dataset.rcScreen='A01';root.dataset.rcComponent='city-scene';
+  const panorama=document.createElement('div');panorama.className='rc-v3-city-panorama';panorama.append(scene);
+  const command=document.createElement('aside');command.className='rc-v3-city-command';command.dataset.rcComponent='city-command';
+  if(orderPanel){orderPanel.classList.add('rc-v3-panel','rc-v3-city-edict');command.append(orderPanel);}
+  if(missionPanel){missionPanel.classList.add('rc-v3-panel','rc-v3-city-objectives');command.append(missionPanel);}
+  const nativeDetails=[...content.children].filter(n=>n!==head&&n!==grid);
+  root.replaceChildren(panorama,command);
+  content.replaceChildren(root,...nativeDetails);
+  if(head){const description=head.querySelector('p');if(description){const kicker=document.createElement('div');kicker.className='rc-v3-city-kicker';kicker.textContent=description.textContent||'';root.prepend(kicker);}}
+  return t.innerHTML;
+ }
+ function decorateCityPanels(edict,objectives){
+  for(const [panel,id] of [[edict,'palace'],[objectives,'quests']]){
+   const heading=panel?.querySelector('h3');if(!heading||heading.dataset.rcIconBound)return;
+   const label=heading.textContent.replace(/^\p{Extended_Pictographic}[\uFE0F\u200D\s]*/u,'').trim();
+   const mark=document.createElement('span');mark.className='rc-v3-panel-mark';mark.innerHTML=icon(id);mark.setAttribute('aria-hidden','true');
+   const text=document.createElement('span');text.textContent=label;heading.replaceChildren(mark,text);heading.dataset.rcIconBound='1';
+  }
+  for(const button of edict?.querySelectorAll('button[data-tab]')||[]){
+   if(button.dataset.rcIconBound)continue;
+   const id={campaign:'campaign',quests:'quests',tech:'academy',equipment:'equipment'}[button.dataset.tab];
+   const label=button.textContent.replace(/^\p{Extended_Pictographic}[\uFE0F\u200D\s]*/u,'').trim();
+   const mark=document.createElement('span');mark.className='rc-v3-action-mark';mark.innerHTML=icon(id||'formation');mark.setAttribute('aria-hidden','true');
+   button.replaceChildren(mark,document.createTextNode(label));button.dataset.rcIconBound='1';button.dataset.rcComponent='context-action';
+  }
+ }
+ function composeMountedCity(){
+  if(innerWidth<=650)return;
+  const view=document.getElementById('view');
+  if(!view||view.querySelector('.rc-v3-city'))return;
+  const grid=view.querySelector('.nl-city-map-root.grid-2,.grid-2:has(.city-visual)');
+  const scene=grid?.querySelector('.city-visual');
+  if(!grid||!scene)return;
+  const bg=getComputedStyle(scene).backgroundImage,asset=bg.match(/url\((?:"([^"]+)"|'([^']+)'|([^)]*))\)/);
+  if(asset)window.__NL_RC_CITY_ART__=(asset[1]||asset[2]||asset[3]||'').trim();
+  const stats=grid.querySelector('.small-data');
+  const sourceSide=grid.children[1];
+  const sourcePanels=[...(sourceSide?.querySelectorAll(':scope > .panel')||[])];
+  const edict=sourcePanels[0]||null,objectives=sourcePanels[1]||null;
+  const root=grid;root.classList.add('rc-v3-city');root.dataset.rcScreen='A01';root.dataset.rcComponent='city-scene';
+  const panorama=document.createElement('div');panorama.className='rc-v3-city-panorama';panorama.append(scene);
+  for(const building of scene.querySelectorAll('.building[data-focus-building]')){
+   const name=building.dataset.focusBuilding,alias={palace:'palace',farm:'grain',market:'market',mine:'mine',barracks:'barracks',academy:'academy',tavern:'tavern'}[name];
+   const symbol=building.querySelector('.symbol');if(alias&&symbol){symbol.innerHTML=icon(alias);symbol.setAttribute('aria-hidden','true');}
+   building.dataset.rcComponent='city-building';
+  }
+  const command=document.createElement('aside');command.className='rc-v3-city-command';command.dataset.rcComponent='city-command';
+  if(stats){stats.dataset.rcComponent='city-stat-strip';command.append(stats);}
+  if(edict){edict.classList.add('rc-v3-panel','rc-v3-city-edict');edict.classList.remove('nl-pane-hidden');command.append(edict);}
+  if(objectives){objectives.classList.add('rc-v3-panel','rc-v3-city-objectives');objectives.classList.remove('nl-pane-hidden');command.append(objectives);}
+  decorateCityPanels(edict,objectives);
+  const title=document.createElement('div');title.className='rc-v3-city-title';title.dataset.rcComponent='screen-title';title.textContent=document.getElementById('nl-screen-title')?.textContent||'Thành Trì';
+  panorama.append(title);
+  root.replaceChildren(panorama,command);
+ }
+ // B03-R4: crop only transparent padding, never painted V5/V6 portrait pixels.
+ function fitFocusedHeroArt(root){
+  if(!root?.isConnected||root.dataset.premiumSystem!=='hero'||innerWidth<741)return;
+  const art=root.querySelector('.rc-v3-hero-artwell .nlh-hero-art');
+  const img=art?.querySelector('img.nlh-character');
+  if(!img||img.dataset.rcPortraitReady==='1')return;
+  if(!img.complete||!img.naturalWidth){
+   if(img.dataset.rcPortraitWaiting!=='1'){
+    img.dataset.rcPortraitWaiting='1';
+    img.addEventListener('load',()=>requestAnimationFrame(()=>fitFocusedHeroArt(root)),{once:true});
+   }
+   return;
+  }
+  const width=art.clientWidth,height=art.clientHeight;
+  if(width<100||height<100)return;
+  let bounds={left:0,top:0,right:1,bottom:1};
+  try{
+   const canvas=document.createElement('canvas');canvas.width=72;canvas.height=72;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});
+   if(ctx){
+    ctx.drawImage(img,0,0,72,72);
+    const data=ctx.getImageData(0,0,72,72).data;
+    let l=72,t=72,r=-1,b=-1;
+    for(let y=0;y<72;y++)for(let x=0;x<72;x++){
+     if(data[(y*72+x)*4+3]<8)continue;
+     l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+    }
+    if(r>=l&&b>=t)bounds={left:l/72,top:t/72,right:(r+1)/72,bottom:(b+1)/72};
+   }
+  }catch(_){/* Full containment remains safe if the source cannot be sampled. */}
+  const ratio=Math.min(width/img.naturalWidth,height/img.naturalHeight);
+  const dw=img.naturalWidth*ratio,dh=img.naturalHeight*ratio;
+  const left=(width-dw)/2+bounds.left*dw,right=(width-dw)/2+bounds.right*dw;
+  const top=(height-dh)/2+bounds.top*dh,bottom=(height-dh)/2+bounds.bottom*dh;
+  const zoom=Math.max(1,Math.min(1.34,(width-24)/Math.max(1,right-left),(height-24)/Math.max(1,bottom-top)));
+  const pad=zoom>1.001?10:0;
+  const offset=(size,lo,hi,goal)=>{
+   const transformed=v=>size/2+(v-size/2)*zoom;
+   const min=pad-transformed(lo),max=size-pad-transformed(hi);
+   return min<=max?Math.max(min,Math.min(max,goal-transformed((lo+hi)/2))):0;
+  };
+  const dx=offset(width,left,right,width/2),dy=offset(height,top,bottom,height*.46);
+  const x0=width/2+(left-width/2)*zoom+dx,x1=width/2+(right-width/2)*zoom+dx;
+  const y0=height/2+(top-height/2)*zoom+dy,y1=height/2+(bottom-height/2)*zoom+dy;
+  const alphaSafe=x0>=-1&&x1<=width+1&&y0>=-1&&y1<=height+1;
+  if(!art.querySelector('.rc-v3-hero-softback')){
+   const soft=document.createElement('img');soft.className='rc-v3-hero-softback';
+   soft.src=img.currentSrc||img.src;soft.alt='';soft.setAttribute('aria-hidden','true');
+   soft.decoding='async';art.prepend(soft);
+  }
+  img.classList.add('rc-v3-hero-focal');
+  img.style.setProperty('transform','translate('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px) scale('+zoom.toFixed(4)+')','important');
+  img.dataset.rcPortraitMetrics=JSON.stringify({zoom:Number(zoom.toFixed(4)),alphaSafe,viewportWidth:width,viewportHeight:height});
+  img.dataset.rcPortraitReady='1';
+  root.dataset.rcPortraitFitMode=zoom>1.01?'alpha-fit':'contain';
+ }
+ // B03-R2: focus on the genuine V5/V6 heroine art, not two permanent rails.
+ let rcHeroOverlayMode='';
+ function setRcHeroOverlay(root,mode,focus){
+  if(!root)return;
+  const allowed=mode==='roster'||(mode==='stats'&&root.dataset.premiumSystem==='hero');
+  rcHeroOverlayMode=allowed?mode:'';
+  root.dataset.rcHeroOverlay=rcHeroOverlayMode||'none';
+  for(const button of root.querySelectorAll('[data-rc-hero-open]')){
+   button.setAttribute('aria-expanded',String(button.dataset.rcHeroOpen===rcHeroOverlayMode));
+  }
+  for(const dialog of root.querySelectorAll('[data-rc-hero-dialog]')){
+   dialog.setAttribute('aria-hidden',String(dialog.dataset.rcHeroDialog!==rcHeroOverlayMode));
+  }
+  if(focus){
+   const target=rcHeroOverlayMode
+    ?root.querySelector('[data-rc-hero-dialog="'+rcHeroOverlayMode+'"] .rc-v3-hero-dialog-close')
+    :root.querySelector('[data-rc-hero-open="roster"]');
+   target?.focus({preventScroll:true});
+  }
+ }
+ function heroDialog(kind,title,content,note){
+  const dialog=document.createElement('section');
+  dialog.className='rc-v3-hero-dialog rc-v3-hero-dialog-'+kind;
+  dialog.dataset.rcHeroDialog=kind;dialog.setAttribute('role','dialog');
+  dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',title);
+  const head=document.createElement('header');head.className='rc-v3-hero-dialog-head';
+  head.innerHTML='<div class="rc-v3-hero-dialog-label">'+icon(kind==='roster'?'hero':'battle')+
+   '<strong>'+title+'</strong><small>'+note+'</small></div>';
+  const close=document.createElement('button');close.type='button';
+  close.className='rc-v3-hero-dialog-close';close.dataset.rcHeroClose='1';
+  close.setAttribute('aria-label','Đóng '+title);close.textContent='Đóng ✕';
+  head.append(close);dialog.append(head,content);
+  return dialog;
+ }
+ function composeHeroRoot(root){
+  if(!root||root.dataset.rcV3Composed)return;
+  const system=root.dataset.premiumSystem||'hero';if(system==='recruit')return;
+  const roster=root.querySelector(':scope > .nlh-roster');
+  const main=root.querySelector(':scope > .nlh-main');
+  const systems=root.querySelector(':scope > .nlh-toolbar');
+  if(!roster||!main||!systems)return;
+  const stage=main.querySelector(':scope > .nlh-showcase,:scope > .nlh-profile');
+  const detail=main.querySelector(':scope > .nlh-detail');
+  const rail=document.createElement('aside');rail.className='rc-v3-hero-roster';
+  rail.dataset.rcComponent='hero-picker';rail.append(roster);
+  const art=document.createElement('section');art.className='rc-v3-hero-artwell';
+  art.dataset.rcComponent='hero-artwell';
+  const info=document.createElement('section');info.className='rc-v3-hero-infowell';
+  info.dataset.rcComponent=system==='equipment'?'equipment-detail':'hero-detail';
+  if(stage){
+   stage.dataset.rcComponent=system==='equipment'?'equipment-showcase':'hero-showcase';
+   const tabs=system==='hero'?stage.querySelector('.nlh-art-tabs'):null;
+   if(tabs){const bar=document.createElement('div');bar.className='rc-v3-art-tabs-bar';bar.dataset.rcComponent='art-variant-picker';bar.append(tabs);art.append(bar);}
+   art.append(stage);
+  }
+  if(detail){detail.dataset.rcComponent=system==='equipment'?'equipment-native-workbench':'hero-native-profile';info.append(detail);}
+  main.className='nlh-main rc-v3-hero-main';
+  if(system==='hero')main.replaceChildren(art);else main.replaceChildren(art,info);
+  systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
+  root.classList.add('rc-v3-hero-screen');root.dataset.rcV3Composed='1';
+  root.dataset.rcHeroFocus='1';root.dataset.rcLayout=system==='equipment'?'equipment':'profile';
+  root.setAttribute('aria-label',system==='equipment'?'Trang bị tướng':'Hồ sơ võ tướng');
+  const buttons=document.createElement('div');buttons.className='rc-v3-hero-quick-actions';
+  buttons.innerHTML='<button type="button" class="rc-v3-hero-quick-button" data-rc-hero-open="roster" aria-expanded="false">'+icon('hero')+'<span>Đổi võ tướng</span></button>'+
+   (system==='hero'?'<button type="button" class="rc-v3-hero-quick-button" data-rc-hero-open="stats" aria-expanded="false">'+icon('battle')+'<span>Thuộc tính chiến đấu</span></button>':'');
+  const shade=document.createElement('button');shade.type='button';
+  shade.className='rc-v3-hero-modal-shade';shade.dataset.rcHeroClose='1';
+  shade.setAttribute('aria-label','Đóng cửa sổ võ tướng');shade.tabIndex=-1;
+  const pieces=[main,systems,buttons,shade,heroDialog('roster','Danh sách võ tướng',rail,'Chọn tướng theo chân dung V5/V6')];
+  if(system==='hero')pieces.push(heroDialog('stats','Thuộc tính chiến đấu',info,'Chỉ số hiện hành'));
+  root.replaceChildren(...pieces);
+  setRcHeroOverlay(root,rcHeroOverlayMode,false);
+ }
+ function heroLayout(html){
+  const t=parse(html),root=t.content.querySelector('.nlh-root');
+  composeHeroRoot(root);return t.innerHTML;
+ }
+ function composeMountedHero(){
+  if(app.dataset.nlScreen!=='heroes'){rcHeroOverlayMode='';return;}
+  for(const root of document.querySelectorAll('#view .nlh-root:not([data-rc-v3-composed])'))composeHeroRoot(root);
+  for(const root of document.querySelectorAll('#view .nlh-root[data-rc-hero-focus="1"]'))fitFocusedHeroArt(root);
+ }
+ document.addEventListener('click',event=>{
+  const open=event.target.closest?.('[data-rc-hero-open]');
+  const close=event.target.closest?.('[data-rc-hero-close]');
+  if(open||close){
+   event.preventDefault();setRcHeroOverlay(event.target.closest('.nlh-root'),open?.dataset.rcHeroOpen||'',true);
+   return;
+  }
+  if(event.target.closest?.('[data-nlh-action="hero"],[data-nlh-action="system"],[data-tab]'))rcHeroOverlayMode='';
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||!rcHeroOverlayMode)return;
+  const root=document.querySelector('#view .nlh-root[data-rc-hero-focus="1"]');
+  if(root){event.preventDefault();setRcHeroOverlay(root,'',true);}
+ });
+ function syncHeroTitle(){
+  if(app.dataset.nlScreen!=='heroes')return;
+  const system=document.querySelector('#view .nlh-root')?.dataset.premiumSystem;
+  const title=document.getElementById('nl-screen-title');
+  const labels={hero:'Võ Tướng',training:'Huấn Luyện',troops:'Binh Chủng',commander:'Thống Soái',specialWeapon:'Vũ Khí Đặc Biệt',inheritance:'Ấn Kế Thừa',destiny:'Mệnh Cách',equipment:'Trang Bị Tướng',formation:'Trận Pháp',rewards:'Thưởng Phát Triển',recruit:'Tửu Quán',awakening:'Giác Ngộ'};
+  if(title&&labels[system]&&title.textContent!==labels[system])title.textContent=labels[system];
+ }
+ function decorateEquipmentCards(){
+  const roots=document.querySelectorAll('#view .nlh-root[data-rc-layout="equipment"]');
+  for(const root of roots){
+   for(const slot of root.querySelectorAll('.nlh-gear-art-slot')){
+    if(slot.querySelector(':scope>img[data-art-binding="exact"]'))continue;
+    const label=(slot.querySelector('b')?.textContent||'').toLowerCase();
+    const id=/vũ khí|kiếm|weapon/.test(label)?'weapon':/giáp|armor/.test(label)?'armor':/chiến mã|ngựa|horse/.test(label)?'horse':/binh thư|sách|tome/.test(label)?'tome':/áo choàng|phi phong|cloak/.test(label)?'cloak':/thuẫn|khiên|shield/.test(label)?'shield':/bảo vật|dẫn binh|relic/.test(label)?'relic':'equipment';
+    const mark=slot.querySelector(':scope>.e04-slot-symbol');
+    if(mark&&!mark.dataset.rcIconBound){mark.innerHTML=icon(id);mark.classList.add('rc-v3-equipment-slot-icon');mark.dataset.rcIconBound=id;}
+   }
+   for(const card of root.querySelectorAll('.nli-gear[data-nl-art-kind]')){
+    if(card.dataset.rcItemMark)continue;
+    const kind=String(card.dataset.nlArtKind||'').toLowerCase();
+    const id=/weapon|sword|blade/.test(kind)?'weapon':/armor|armour|helm/.test(kind)?'armor':/horse|mount/.test(kind)?'horse':/book|tome|manual/.test(kind)?'tome':/cloak|robe/.test(kind)?'cloak':/shield/.test(kind)?'shield':/relic|treasure|artifact/.test(kind)?'relic':'equipment';
+    const mark=document.createElement('span');mark.className='rc-v3-item-mark';mark.innerHTML=icon(id);mark.setAttribute('aria-hidden','true');card.prepend(mark);card.dataset.rcItemMark=id;
+    card.dataset.rcComponent='equipment-item';
+   }
+  }
+ }
+ function composeCampaignAtlas(panel){
+  if(panel.dataset.rcCampaignComposed==='1')return;
+  const heading=panel.querySelector(':scope>h3'),progress=panel.querySelector(':scope>p'),objective=panel.querySelector(':scope>.nlc-row'),search=panel.querySelector(':scope>input[data-nlc-search]'),mapSelect=panel.querySelector(':scope>select[data-nlc-map]'),mapTitle=panel.querySelector(':scope>b'),body=panel.querySelector(':scope>.nl-imperial-campaign-body');
+  const navs=[...panel.querySelectorAll(':scope>.nlc-nav')],mapNav=navs[0],stageNav=navs[1],reward=[...panel.querySelectorAll(':scope>p')].find(x=>x.textContent.includes('Thành tựu Wiki:'));
+  const weekly=body?.querySelector('.nlc-weekly-campaign'),stages=body?.querySelector('.nl-imperial-card-grid');
+  if(!heading||!progress||!objective||!search||!mapSelect||!mapTitle||!body||!weekly||!stages||!mapNav||!stageNav||!reward)return;
+  panel.dataset.rcCampaignComposed='1';panel.dataset.rcComponent='campaign-atlas';panel.classList.remove('nl-pane-scaling');panel.style.transform='';panel.style.transformOrigin='';panel.style.width='';
+  const brief=document.createElement('div');brief.className='rc-v3-campaign-brief';
+  const weeklyButton=document.createElement('button');weeklyButton.type='button';weeklyButton.className='dark-button rc-v3-campaign-weekly-toggle';weeklyButton.dataset.rcCampaignWeekly='open';weeklyButton.innerHTML=icon('quests')+'<span>Nhiệm vụ tuần</span>';
+  progress.className='rc-v3-campaign-progress';brief.append(progress,objective,weeklyButton);
+  const map=document.createElement('section');map.className='rc-v3-campaign-map';map.dataset.rcComponent='campaign-route';
+  const tools=document.createElement('div');tools.className='rc-v3-campaign-map-tools';
+  const mapLabel=document.createElement('label');mapLabel.className='rc-v3-campaign-map-search';mapLabel.innerHTML=icon('campaign');mapLabel.append(search);
+  const mapPicker=document.createElement('div');mapPicker.className='rc-v3-campaign-map-picker';mapPicker.append(mapSelect,mapNav);
+  tools.append(mapLabel,mapPicker);
+  const mapHead=document.createElement('header');mapHead.className='rc-v3-campaign-map-head';
+  const mapCaption=document.createElement('small');mapCaption.textContent='TUYẾN CHIẾN DỊCH ĐANG CHỌN';mapHead.append(mapCaption,mapTitle);
+  const stageBoard=document.createElement('div');stageBoard.className='rc-v3-campaign-stage-board';stageBoard.append(stages);
+  const mapFoot=document.createElement('footer');mapFoot.className='rc-v3-campaign-map-foot';mapFoot.append(stageNav);
+  map.append(tools,mapHead,stageBoard,mapFoot);
+  const intel=document.createElement('aside');intel.className='rc-v3-campaign-intel';intel.dataset.rcComponent='campaign-intel';
+  const seal=document.createElement('div');seal.className='rc-v3-campaign-seal';seal.innerHTML=icon('campaign');
+  const intelHeading=document.createElement('h4');intelHeading.textContent='Quân lệnh hành trình';
+  const intelCopy=document.createElement('p');intelCopy.textContent='Chọn một cửa ải đang mở để xem đội hình địch và xuất chiến. Tiến độ, phần thưởng và điều kiện lấy từ dữ liệu chiến dịch hiện tại.';
+  intel.append(seal,intelHeading,reward,intelCopy);
+  const workspace=document.createElement('div');workspace.className='rc-v3-campaign-workspace';workspace.append(map,intel);
+  const weeklyWindow=document.createElement('section');weeklyWindow.className='rc-v3-campaign-weekly-window';weeklyWindow.dataset.rcCampaignWeeklyPanel='1';weeklyWindow.setAttribute('role','dialog');weeklyWindow.setAttribute('aria-label','Nhiệm vụ chinh chiến tuần');weeklyWindow.setAttribute('aria-hidden','true');
+  const weeklyHead=document.createElement('header');weeklyHead.className='rc-v3-campaign-weekly-head';
+  const weeklyTitle=document.createElement('h4');weeklyTitle.innerHTML=icon('quests')+'<span>Nhiệm vụ chinh chiến tuần</span>';
+  const weeklyClose=document.createElement('button');weeklyClose.type='button';weeklyClose.className='dark-button';weeklyClose.dataset.rcCampaignWeekly='close';weeklyClose.setAttribute('aria-label','Đóng nhiệm vụ tuần');weeklyClose.textContent='Đóng';weeklyHead.append(weeklyTitle,weeklyClose);
+  weekly.replaceWith(weeklyWindow);weeklyWindow.append(weeklyHead,weekly);
+  panel.replaceChildren(heading,brief,workspace,weeklyWindow);
+ }
+ function handleCampaignWeekly(event){
+  const button=event.target.closest?.('[data-rc-campaign-weekly]');if(!button)return;
+  const panel=button.closest('.rc-v3-campaign-atlas');if(!panel)return;
+  event.preventDefault();event.stopPropagation();
+  const open=button.dataset.rcCampaignWeekly==='open'&&panel.dataset.rcWeeklyOpen!=='yes';panel.dataset.rcWeeklyOpen=open?'yes':'no';
+  panel.querySelector('[data-rc-campaign-weekly-panel]')?.setAttribute('aria-hidden',open?'false':'true');
+ }
+ function composeQuestBoard(){
+  const board=document.querySelector('#view>.feature-grid');
+  if(!board||board.dataset.rcQuestBoard==='1')return;
+  const cards=[...board.querySelectorAll(':scope>.feature-card')];
+  const groups=[
+   {id:'inner',title:'Nội Chính',eyebrow:'THÀNH TRÌ · KHOA KỸ',mark:'palace',claims:['upgrade','research']},
+   {id:'army',title:'Quân Vụ',eyebrow:'HUẤN LUYỆN · CHIÊU BINH',mark:'barracks',claims:['train','enlist']},
+   {id:'campaign',title:'Chinh Phạt',eyebrow:'CHIẾN TRƯỜNG · TUẦN TRA',mark:'campaign',claims:['battle','patrol']}
+  ];
+  const byClaim=new Map(cards.map(card=>[card.querySelector('[data-claim]')?.dataset.claim,card]));
+  if(cards.length!==6||groups.some(group=>group.claims.some(claim=>!byClaim.has(claim))))return;
+  board.classList.remove('feature-grid');board.classList.add('rc-v3-quest-board');board.dataset.rcQuestBoard='1';board.dataset.rcComponent='quest-board';
+  const lanes=groups.map(group=>{
+   const lane=document.createElement('section');lane.className='rc-v3-quest-lane';lane.dataset.rcComponent='quest-lane';lane.dataset.rcQuestGroup=group.id;
+   const header=document.createElement('header');header.className='rc-v3-quest-lane-head';
+   const seal=document.createElement('span');seal.className='rc-v3-quest-lane-seal';seal.innerHTML=icon(group.mark);seal.setAttribute('aria-hidden','true');
+   const identity=document.createElement('span');identity.className='rc-v3-quest-lane-identity';
+   const eyebrow=document.createElement('small');eyebrow.textContent=group.eyebrow;
+   const title=document.createElement('b');title.textContent=group.title;identity.append(eyebrow,title);
+   const ready=document.createElement('span');ready.className='rc-v3-quest-lane-ready';
+   const readyCount=group.claims.reduce((count,claim)=>{
+    const card=byClaim.get(claim),progress=card?.querySelector('.tiny')?.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+    return count+(progress&&Number(progress[1])>=Number(progress[2])?1:0);
+   },0);
+   ready.setAttribute('aria-label',readyCount+' trong '+group.claims.length+' mục tiêu đã hoàn tất');
+   const readyLabel=document.createElement('small');readyLabel.textContent='ĐẠT';
+   const readyValue=document.createElement('b');readyValue.textContent=readyCount+' / '+group.claims.length;
+   ready.append(readyLabel,readyValue);
+   header.append(seal,identity,ready);
+   const taskList=document.createElement('div');taskList.className='rc-v3-quest-lane-tasks';
+   for(const claim of group.claims){
+    const card=byClaim.get(claim);card.classList.add('rc-v3-quest-task');card.dataset.rcQuestTask=claim;
+    const cost=card.querySelector('.cost');
+    if(cost&&!cost.dataset.rcIcons){
+     const symbols={'🪙':'silver','🌾':'grain','🏅':'merit','⛓':'mine'},segments=(cost.textContent||'').split(' · '),nodes=[];
+     for(const segment of segments){
+      const match=segment.match(/^(🪙|🌾|🏅|⛓)\s*(.*)$/u),item=document.createElement('span');item.className='rc-v3-quest-cost-item';
+      if(match){const mark=document.createElement('span');mark.className='rc-v3-quest-cost-icon';mark.innerHTML=icon(symbols[match[1]]);mark.setAttribute('aria-hidden','true');item.append(mark,document.createTextNode(match[2]));}
+      else item.textContent=segment;
+      nodes.push(item);
+     }
+     cost.replaceChildren(...nodes);cost.dataset.rcIcons='1';
+    }
+    taskList.append(card);
+   }
+   lane.append(header,taskList);return lane;
+  });
+  board.replaceChildren(...lanes);
+ }
+ function decorateFeatureCards(){
+  const screen=app.dataset.nlScreen;
+  if(screen==='campaign')for(const panel of document.querySelectorAll('#view .nl-imperial-campaign')){
+   panel.classList.add('rc-v3-campaign-atlas');
+   const head=panel.querySelector(':scope>h3');if(head&&!head.dataset.rcIconBound){const label=head.textContent.replace(/^\p{Extended_Pictographic}[\uFE0F\u200D\s]*/u,'').trim();const mark=document.createElement('span');mark.className='rc-v3-panel-mark';mark.innerHTML=icon('campaign');mark.setAttribute('aria-hidden','true');const text=document.createElement('span');text.textContent=label;head.replaceChildren(mark,text);head.dataset.rcIconBound='1';}
+   composeCampaignAtlas(panel);
+  }
+  if(screen==='quests')for(const card of document.querySelectorAll('#view .feature-grid>.feature-card')){
+   card.dataset.rcComponent='quest-card';card.classList.add('rc-v3-quest-card');
+   const head=card.querySelector('h2,h3,h4');if(!head||head.dataset.rcIconBound)continue;
+   const label=head.textContent.replace(/^\p{Extended_Pictographic}[\uFE0F\u200D\s]*/u,'').trim();
+   const id=/thành trì|công trình/i.test(label)?'palace':/luyện|tướng/i.test(label)?'hero':/khoa kỹ|nghiên cứu/i.test(label)?'academy':/chiến|tuần tra/i.test(label)?'campaign':'quests';
+   const mark=document.createElement('span');mark.className='rc-v3-panel-mark';mark.innerHTML=icon(id);mark.setAttribute('aria-hidden','true');
+   const text=document.createElement('span');text.textContent=label;head.replaceChildren(mark,text);head.dataset.rcIconBound='1';
+  }
+  if(screen==='quests')composeQuestBoard();
+  if(screen==='nation')for(const card of document.querySelectorAll('#view .faction-card')){
+   card.dataset.rcComponent='faction-card';card.classList.add('rc-v3-faction-card');
+   const label=card.querySelector('h2,h3')?.textContent||card.innerText||'';
+   const faction=/thục|shu/i.test(label)?'shu':/ngụy|wei/i.test(label)?'wei':/ngô|wu/i.test(label)?'wu':'';
+   const scene=faction&&window.__RC_UI_ASSETS__?.['nation_'+faction];
+   if(scene){card.dataset.rcFaction=faction;card.style.setProperty('--rc-faction-scene','url("'+scene+'")');}
+  }
+ }
+ function decorateReplayArchive(){
+  if(app.dataset.nlScreen!=='replays')return;
+  const grid=document.querySelector('#view .feature-grid');
+  if(!grid||grid.dataset.rcArchiveComposed==='1')return;
+  grid.dataset.rcArchiveComposed='1';grid.dataset.rcComponent='combat-archive';
+  const cards=[...grid.children],archive=document.createElement('section');archive.className='rc-v3-replay-archive';archive.dataset.rcComponent='replay-archive';
+  const list=document.createElement('div');list.className='rc-v3-replay-list';list.dataset.rcComponent='saved-reports';
+  const listHead=document.createElement('header');listHead.className='rc-v3-replay-list-head';
+  const count=document.querySelector('#view .head .pill')?.textContent?.trim()||`${cards.filter(x=>x.matches('.feature-card')).length}/5 chiến báo`;
+  listHead.innerHTML=`<span class="rc-v3-replay-mark">${icon('battle')}</span><span><b>Quân sử</b><small>Chiến báo đã lưu</small></span><strong>${count}</strong>`;
+  const rows=document.createElement('div');rows.className='rc-v3-replay-rows';
+  const showcase=document.createElement('section');showcase.className='rc-v3-replay-showcase';showcase.dataset.rcComponent='replay-showcase';
+  const scene=window.__NL_PREMIUM_SCENES__?.battle;if(scene)showcase.style.setProperty('--rc-v3-battle-art',`url("${scene}")`);
+  const emblem=document.createElement('div');emblem.className='rc-v3-replay-emblem';emblem.innerHTML=icon('battle');emblem.setAttribute('aria-hidden','true');showcase.append(emblem);
+  const eyebrow=document.createElement('div');eyebrow.className='rc-v3-replay-eyebrow';eyebrow.textContent=cards.some(x=>x.matches('.feature-card'))?'BẢN GHI MỚI NHẤT':'LƯU TRỮ CHIẾN TRẬN';showcase.append(eyebrow);
+  if(cards.some(x=>x.matches('.feature-card'))){
+   const first=cards.find(x=>x.matches('.feature-card'));
+   const title=document.createElement('h2');title.className='rc-v3-replay-title';title.textContent=first.querySelector('h3')?.textContent?.trim()||'Giao tranh';showcase.append(title);
+   const sourceMarkup=first.querySelector('p')?.innerHTML||'';
+   const sourceText=sourceMarkup.replace(/<br\s*\/?\s*>/gi,' · ').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+   const summary=document.createElement('p');summary.className='rc-v3-replay-summary';summary.textContent=sourceText;showcase.append(summary);
+   const eventCount=first.querySelector('.feature-footer .tiny')?.textContent?.trim()||'';
+   const metrics=document.createElement('div');metrics.className='rc-v3-replay-metrics';
+   const chunks=sourceText.split('·').map(x=>x.trim()).filter(Boolean);
+   const outcome=chunks.find(x=>/Chiến thắng|Thất bại/.test(x))||'Đã lưu';
+   const rounds=chunks.find(x=>/lượt/.test(x))||'— lượt';
+   const actions=chunks.find(x=>/hành động/.test(x))||'— hành động';
+   for(const [label,value] of [['Kết quả',outcome],['Vòng đấu',rounds],['Diễn biến',eventCount||actions]]){const cell=document.createElement('div');cell.className='rc-v3-replay-metric';const small=document.createElement('small');small.textContent=label;const strong=document.createElement('b');strong.textContent=value;cell.append(small,strong);metrics.append(cell);}
+   showcase.append(metrics);
+   const hint=document.createElement('div');hint.className='rc-v3-replay-hint';hint.textContent='Chọn “Xem trận” trên bản ghi để phát lại đúng từng khung đã lưu.';showcase.append(hint);
+  }else{
+   const title=document.createElement('h2');title.className='rc-v3-replay-title';title.textContent='Chưa có chiến báo';showcase.append(title);
+   const empty=cards.find(x=>x.querySelector('[data-tab="campaign"]'));
+   const message=document.createElement('p');message.className='rc-v3-replay-summary';message.textContent='Các trận đánh đã hoàn tất sẽ được lưu tại đây để xem lại diễn biến Native P2.';showcase.append(message);
+   const action=empty?.querySelector('[data-tab="campaign"]');if(action){action.classList.add('rc-v3-replay-empty-action');showcase.append(action);}
+  }
+  list.append(listHead,rows);
+  for(const card of cards){
+   if(card.matches('.feature-card')){card.dataset.rcComponent='saved-battle-report';card.classList.add('rc-v3-replay-row');rows.append(card);}
+  }
+  if(!rows.children.length){const emptyMark=document.createElement('div');emptyMark.className='rc-v3-replay-empty-mark';emptyMark.innerHTML=icon('journal');emptyMark.setAttribute('aria-hidden','true');const emptyText=document.createElement('p');emptyText.textContent='Chiến báo mới sẽ xuất hiện sau trận đầu tiên.';list.append(emptyMark,emptyText);}
+  archive.append(list,showcase);grid.replaceWith(archive);
+ }
+ function marketModel(){
+  const bridge=window.__NL_CITY_PRESENTATION_BRIDGE__;
+  if(!bridge||typeof bridge.legacyView!=='function')return null;
+  const view=bridge.legacyView('market'),market=view?.building;
+  if(!market)return null;
+  return {market,resources:{silver:Number(view.resources?.silver)||0,grain:Number(view.resources?.grain)||0}};
+ }
+ function marketAmount(values){
+  const names={silver:'Bạc',grain:'Lương',iron:'Sắt',prestige:'Uy danh'};
+  return Object.entries(values||{}).map(([key,value])=>({key,label:names[key]||key,value:Number(value)||0}));
+ }
+ function createMarketDesk(){
+  const model=marketModel();if(!model)return null;
+  const root=document.createElement('section');root.className='rc-v3-market-desk';root.dataset.rcComponent='native-market-operations';
+  const head=document.createElement('header');head.className='rc-v3-market-heading';
+  const copy=document.createElement('div'),eyebrow=document.createElement('small'),title=document.createElement('h3');
+  eyebrow.textContent='CHỢ THÀNH TRÌ · GIÁ THAM CHIẾU MÔ PHỎNG';title.textContent='Mua bán lương thực';copy.append(eyebrow,title);
+  const balances=document.createElement('div');balances.className='rc-v3-market-balances';
+  for(const [key,label] of [['silver','Bạc'],['grain','Lương']]){const chip=document.createElement('span');chip.className='rc-v3-market-balance';chip.innerHTML=icon(key);const value=document.createElement('b');value.dataset.rcMarketBalance=key;value.textContent=new Intl.NumberFormat('vi-VN').format(model.resources[key]);chip.append(value,document.createTextNode(label));balances.append(chip);}
+  head.append(copy,balances);root.append(head);
+  const grid=document.createElement('div');grid.className='rc-v3-market-trade-grid';
+  const operations=model.market.operations||[];
+  for(const id of ['buy_grain','sell_grain']){
+   const op=operations.find(row=>row.id===id);if(!op)continue;
+   const buy=id==='buy_grain',cost=marketAmount(op.cost),reward=marketAmount(op.reward);
+   const available=op.availableAt>Date.now()?Math.ceil((op.availableAt-Date.now())/1000):0;
+   const pending=Boolean(model.market.pendingOperation),dailyDone=Number(op.dailyUsed)>=Number(op.dailyLimit);
+   const affordable=cost.every(row=>model.resources[row.key]===undefined||model.resources[row.key]>=row.value);
+   const disabled=!model.market.level||pending||dailyDone||available>0||!affordable;
+   const card=document.createElement('article');card.className='rc-v3-market-trade-card'+(buy?' is-buy':' is-sell');
+   const cardTop=document.createElement('div');cardTop.className='rc-v3-market-trade-top';
+   const emblem=document.createElement('span');emblem.className='rc-v3-market-trade-icon';emblem.innerHTML=icon(buy?'grain':'silver');
+   const description=document.createElement('div'),tag=document.createElement('small'),name=document.createElement('h4');
+   tag.textContent=buy?'GIAO DỊCH LƯƠNG':'ĐỔI LƯƠNG LẤY BẠC';name.textContent=buy?'Mua lương thực':'Bán lương thực';description.append(tag,name);cardTop.append(emblem,description);
+   const flow=document.createElement('div');flow.className='rc-v3-market-flow';
+   const renderAmounts=(kind,rows)=>{const group=document.createElement('div');group.className='rc-v3-market-amounts '+kind;const label=document.createElement('small');label.textContent=kind==='pay'?'CHI PHÍ':'NHẬN ĐƯỢC';group.append(label);const values=document.createElement('div');for(const row of rows){const chip=document.createElement('span');chip.innerHTML=icon(row.key);const text=document.createElement('b');text.textContent=new Intl.NumberFormat('vi-VN').format(row.value)+' '+row.label;chip.append(text);values.append(chip);}group.append(values);return group;};
+   flow.append(renderAmounts('pay',cost));const arrow=document.createElement('span');arrow.className='rc-v3-market-flow-arrow';arrow.textContent='›';flow.append(arrow,renderAmounts('receive',reward));
+   const footer=document.createElement('div');footer.className='rc-v3-market-trade-footer';
+   const quota=document.createElement('small');quota.textContent=available?'Hồi giao dịch sau '+available+' giây':Number(op.dailyUsed||0)+'/'+Number(op.dailyLimit||0)+' lượt hôm nay';
+   const button=document.createElement('button');button.type='button';button.className=buy?'gold-button':'dark-button';button.dataset.rcMarketOperation=id;button.disabled=disabled;button.textContent=buy?'Mua lương':'Bán lương';
+   footer.append(quota,button);card.append(cardTop,flow,footer);grid.append(card);
+  }
+  root.append(grid);return root;
+ }
+ function refreshMarketDesk(){
+  const current=document.querySelector('#view .rc-v3-market-desk'),next=createMarketDesk();
+  if(current&&next)current.replaceWith(next);
+ }
+ function handleMarketAction(event){
+  const button=event.target.closest?.('[data-rc-market-operation]');if(!button||button.disabled)return;
+  event.preventDefault();event.stopPropagation();
+  const bridge=window.__NL_CITY_PRESENTATION_BRIDGE__;if(!bridge||typeof bridge.legacyOperation!=='function')return;
+  const result=bridge.legacyOperation('market',button.dataset.rcMarketOperation);
+  if(result?.ok)refreshMarketDesk();
+ }
+ function mineModel(){
+  const city=window.__NL_CITY_PRESENTATION_BRIDGE__?.miningView?.(),world=window.__NL_WORLD_PRESENTATION_BRIDGE__?.silverMineView?.();
+  return city&&world?{city,world}:null;
+ }
+ function createMineDesk(){
+  const model=mineModel();if(!model)return null;
+  const {city,world}=model,root=document.createElement('section');root.className='rc-v3-mine-desk';root.dataset.rcComponent='separate-mining-sources';
+  const head=document.createElement('header');head.className='rc-v3-mine-heading';
+  const title=document.createElement('div'),eyebrow=document.createElement('small'),name=document.createElement('h3');eyebrow.textContent='BA NGUỒN KHAI THÁC · QUẢN LÝ RIÊNG';name.textContent='Sản lượng và điểm mỏ';title.append(eyebrow,name);
+  const resources=document.createElement('div');resources.className='rc-v3-mine-resources';for(const [key,label] of [['silver','Bạc'],['iron','Sắt']]){const chip=document.createElement('span');chip.className='rc-v3-mine-resource';chip.innerHTML=icon(key);const value=document.createElement('b');value.textContent=new Intl.NumberFormat('vi-VN').format(Number(city.resources?.[key])||0);chip.append(value,document.createTextNode(label));resources.append(chip);}head.append(title,resources);root.append(head);
+  const old=document.createElement('article');old.className='rc-v3-mine-source legacy';
+  const oldTitle=document.createElement('h4');oldTitle.innerHTML=icon('mine')+'<span>Mỏ bạc di sản</span>';const oldLevel=document.createElement('small');oldLevel.textContent='Cấp '+(Number(city.classicLevel)||0)+' · Tick nguyên bản';const oldDesc=document.createElement('p');oldDesc.textContent='Mỗi Sắt mới do tick mỏ cũ tạo ra được quy đổi thành 4 Bạc. Sắt di sản đang lưu: '+new Intl.NumberFormat('vi-VN').format(city.legacyIron||0)+'.';old.append(oldTitle,oldLevel,oldDesc);
+  const iron=city.ironworks||{},mineJob=city.construction?.id==='nl_city_ironworks',forge=document.createElement('article');forge.className='rc-v3-mine-source ironworks';
+  const forgeTitle=document.createElement('h4');forgeTitle.innerHTML=icon('weapon')+'<span>Lò Luyện Thiết</span>';const forgeLevel=document.createElement('small');forgeLevel.textContent=mineJob?'Đang xây · hoàn thành sau '+Math.max(1,Math.ceil((city.construction.finishAt-Date.now())/60000))+' phút':iron.level?'Cấp '+iron.level+' · Kho sắt thành trì':'Chưa xây · Cấp tối đa '+(iron.maxLevel||5);const forgeDesc=document.createElement('p');forgeDesc.textContent=mineJob?'Lò Luyện Thiết đang được xây. Sau khi hoàn tất, sản lượng sẽ tích lũy trong kho thành trì.':iron.level?'Sắt '+new Intl.NumberFormat('vi-VN').format(iron.productionPerMinute||0)+'/phút · Đang lưu '+new Intl.NumberFormat('vi-VN').format(iron.stock||0)+'/'+new Intl.NumberFormat('vi-VN').format(iron.capacity||0):'Xưởng riêng của kho thành trì; sắt tích lũy theo công trình.';forge.append(forgeTitle,forgeLevel,forgeDesc);
+  const cost=marketAmount(iron.nextCost),costLine=document.createElement('small');costLine.className='rc-v3-mine-cost';costLine.textContent=mineJob?'Giao dịch xây dựng đang xử lý':cost.length?'Phí '+cost.map(x=>new Intl.NumberFormat('vi-VN').format(x.value)+' '+x.label).join(' · '):'Đã đạt cấp tối đa';forge.append(costLine);
+  const forgeActions=document.createElement('div');forgeActions.className='rc-v3-mine-actions';
+  const affordable=cost.every(row=>city.resources?.[row.key]===undefined||city.resources[row.key]>=row.value),build=document.createElement('button');build.type='button';build.className='gold-button';build.dataset.rcMineAction='build-forge';build.textContent=mineJob?'Đang xây':iron.level?'Nâng cấp xưởng':'Xây xưởng';build.disabled=Boolean(mineJob||iron.unlocked===false||!iron.nextCost||iron.level>=iron.maxLevel||city.construction||!affordable);forgeActions.append(build);
+  const harvest=document.createElement('button');harvest.type='button';harvest.className='dark-button';harvest.dataset.rcMineAction='harvest-forge';harvest.textContent=Number(iron.stock)>0?'Thu hoạch sắt':'Đang tích trữ';harvest.disabled=!(Number(iron.stock)>0);forgeActions.append(harvest);forge.append(forgeActions);
+  const lease=document.createElement('article');lease.className='rc-v3-mine-source exterior';const leaseTitle=document.createElement('h4');leaseTitle.innerHTML=icon('world')+'<span>Mỏ bạc ngoại thành</span>';const plot=world.plot,leaseLevel=document.createElement('small');let leaseText,action,actionLabel,disabled;
+  if(plot){const remaining=Math.max(0,Number(plot.until)-Date.now());leaseText=remaining>0?'Đang khai thác tại '+(world.plotCity||world.city)+' · còn '+Math.ceil(remaining/60000)+' phút':'Sẵn sàng · '+new Intl.NumberFormat('vi-VN').format(plot.amount||0)+' Bạc';action='harvest';actionLabel=remaining>0?'Chờ thu hoạch':'Thu hoạch';disabled=remaining>0||world.inBattle;}
+  else{leaseText=!world.unlocked?'Chưa mở · cần thắng ải 2':world.orders<1?'Thiếu 1 Quân lệnh':world.inBattle?'Không khả dụng trong trận':'Thuê 3 giờ · 1 Quân lệnh · mô phỏng';action='lease';actionLabel='Thuê điểm mỏ';disabled=!world.unlocked||world.orders<1||world.inBattle;}
+  leaseLevel.textContent=leaseText;const leaseDesc=document.createElement('p');leaseDesc.textContent='Nguồn thế giới riêng biệt với mỏ cũ và kho Sắt của Lò Luyện Thiết.';lease.append(leaseTitle,leaseLevel,leaseDesc);const leaseButton=document.createElement('button');leaseButton.type='button';leaseButton.className='dark-button';leaseButton.dataset.rcMineAction='exterior-'+action;leaseButton.textContent=actionLabel;leaseButton.disabled=disabled;lease.append(leaseButton);
+  root.append(old,forge,lease);return root;
+ }
+ function refreshMineDesk(){
+  const current=document.querySelector('#view .rc-v3-mine-desk'),next=createMineDesk();if(current&&next)current.replaceWith(next);
+ }
+ function handleMineAction(event){
+  const button=event.target.closest?.('[data-rc-mine-action]');if(!button||button.disabled)return;
+  event.preventDefault();event.stopPropagation();const action=button.dataset.rcMineAction;let result;
+  if(action==='build-forge'||action==='harvest-forge')result=window.__NL_CITY_PRESENTATION_BRIDGE__?.cityAction?.(action==='build-forge'?'build':'harvest','nl_city_ironworks');
+  else if(action==='exterior-lease'||action==='exterior-harvest')result=window.__NL_WORLD_PRESENTATION_BRIDGE__?.silverMineAction?.(action==='exterior-lease'?'lease':'harvest');
+  if(result?.ok)setTimeout(refreshMineDesk,100);
+ }
+ function handleAcademyResearch(event){
+  const button=event.target.closest?.('[data-rc-open-native-screen="tech"]');if(!button)return;
+  event.preventDefault();event.stopPropagation();
+  const menu=document.getElementById('rc-global-menu'),opener=document.getElementById('rc-open-menu');
+  let route=menu?.querySelector('.nav[data-tab="tech"]');
+  if(!route)return;
+  if(menu.getAttribute('aria-hidden')==='true')opener?.click();
+  route=menu.querySelector('.nav[data-tab="tech"]');route?.click();
+ }
+ function decorateBuildingDetail(){
+  const root=document.querySelector('#view #detail-building');if(!root)return;
+  root.dataset.rcComponent='building-showcase';
+  const scene=window.__NL_PREMIUM_SCENES__?.city||window.__NL_RC_CITY_ART__;if(scene)root.style.setProperty('--rc-building-scene','url("'+scene+'")');
+  const panel=root.querySelector(':scope>.panel.mini-box')||root.querySelector('.panel');if(!panel)return;
+  panel.classList.add('rc-v3-building-detail');panel.dataset.rcComponent='building-detail-card';
+  const head=panel.querySelector(':scope>h3');if(!head)return;
+  let pill=head.querySelector('.pill');
+  let label=head.textContent.replace(/^\p{Extended_Pictographic}[\uFE0F\u200D\s]*/u,'').replace(pill?.textContent||'','').trim();
+  const id=/nông|ruộng|lương/i.test(label)?'grain':/chợ|thương/i.test(label)?'market':/mỏ|khai thác/i.test(label)?'mine':/học|khoa|phủ|quân sư/i.test(label)?'academy':/quân|trại/i.test(label)?'barracks':/rượu|tửu/i.test(label)?'tavern':'palace';
+  if(!head.dataset.rcIconBound){
+   const mark=document.createElement('span');mark.className='rc-v3-panel-mark';mark.innerHTML=icon(id);mark.setAttribute('aria-hidden','true');
+   head.replaceChildren(mark,document.createTextNode(label),...(pill?[pill]:[]));head.dataset.rcIconBound='1';
+  }
+  if(panel.dataset.rcBuildingComposed==='1')return;
+  const description=panel.querySelector(':scope>p'),line=panel.querySelector(':scope>.line'),cost=line?.querySelector('.cost');
+  if(!description||!line)return;
+  pill=head.querySelector('.pill');
+  const currentLevel=Number(pill?.textContent.match(/\d+/)?.[0])||1;
+  const showcase=document.createElement('section');showcase.className='rc-v3-building-showcase';
+  const top=document.createElement('div');top.className='rc-v3-building-showcase-top';
+  const bigMark=head.querySelector('.rc-v3-panel-mark')?.cloneNode(true);if(bigMark){bigMark.className='rc-v3-building-emblem';bigMark.setAttribute('aria-hidden','true');}
+  const kicker=document.createElement('small');kicker.textContent='CÔNG TRÌNH THÀNH TRÌ';
+  top.append(kicker);if(bigMark)top.append(bigMark);
+  const overview=document.createElement('div');overview.className='rc-v3-building-overview';overview.append(head,description);
+  const returnButton=document.createElement('button');returnButton.type='button';returnButton.className='rc-v3-building-back';returnButton.dataset.rcWorldOpenMap='1';returnButton.innerHTML=icon('city')+'<span>Toàn cảnh thành trì</span>';
+  showcase.append(top,overview,returnButton);
+  const transactionTitle=document.createElement('div');transactionTitle.className='rc-v3-building-transaction-title';
+  transactionTitle.innerHTML='<small>ĐIỀU HÀNH THÀNH TRÌ</small><h2>Chi phí nâng cấp</h2>';
+  const levelTrack=document.createElement('div');levelTrack.className='rc-v3-building-level-track';
+  const current=document.createElement('div');current.innerHTML='<small>CẤP HIỆN TẠI</small><b>Cấp '+currentLevel+'</b>';
+  const next=document.createElement('div');next.innerHTML='<small>CẤP SAU KHI NÂNG</small><b>Cấp '+(currentLevel+1)+'</b>';
+  const arrow=document.createElement('span');arrow.className='rc-v3-building-level-arrow';arrow.textContent='›';
+  levelTrack.append(current,arrow,next);
+  if(cost){
+   const raw=cost.textContent.trim(),items=raw.split('·').map(part=>part.trim()).filter(Boolean),resourceNames=[];
+   for(const part of items){
+    const clean=part.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu,' ').replace(/\s+/g,' ').trim();
+    const match=clean.match(/^(.+?)\s+([\d][\d.,]*(?:\s*[KMB])?)$/i);if(!match)continue;
+    const resource=match[1].trim(),key=/bạc/i.test(resource)?'silver':/lương|lúa/i.test(resource)?'grain':/sắt/i.test(resource)?'iron':/uy danh/i.test(resource)?'merit':null;
+    if(!key)continue;
+    const chip=document.createElement('span');chip.className='rc-v3-building-resource';chip.innerHTML=icon(key)+'<span><small>'+resource+'</small><b>'+match[2].trim()+'</b></span>';resourceNames.push(chip);
+   }
+   if(resourceNames.length){cost.classList.add('rc-v3-building-costs');cost.replaceChildren(...resourceNames);}
+  }
+  const resourceGroup=document.createElement('div');resourceGroup.className='rc-v3-building-resource-group';
+  if(cost?.classList.contains('rc-v3-building-costs')){
+   const resourceHeading=document.createElement('small');resourceHeading.className='rc-v3-building-resource-heading';resourceHeading.textContent='TÀI NGUYÊN YÊU CẦU';
+   resourceGroup.append(resourceHeading,cost);
+  }
+  const costNote=document.createElement('p');costNote.className='rc-v3-building-native-note';costNote.textContent='Tài nguyên cần thiết lấy từ trạng thái thành chủ hiện tại.';
+  const inner=document.createElement('div');inner.className='rc-v3-building-transaction-body';inner.append(transactionTitle,levelTrack);if(resourceGroup.childElementCount)inner.append(resourceGroup);inner.append(costNote,line);
+  panel.replaceChildren(inner);panel.dataset.rcBuildingComposed='1';
+  const layout=document.createElement('div');layout.className='rc-v3-building-layout';layout.append(showcase,panel);root.replaceChildren(layout);root.classList.add('rc-v3-building-screen');
+  if(id==='academy'){const actions=document.createElement('div');actions.className='rc-v3-building-actions';const research=document.createElement('button');research.type='button';research.className='gold-button rc-v3-building-research-link';research.dataset.rcOpenNativeScreen='tech';research.innerHTML=icon('academy')+'<span>Mở Khoa Kỹ</span>';returnButton.replaceWith(actions);actions.append(returnButton,research);}
+  if(id==='market'){const desk=createMarketDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-market-back');top.append(back);}}
+  if(id==='mine'){const desk=createMineDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-mine-back');top.append(back);}}
+ }
+ let worldPane='march';
+ function composeWorldMap(){
+  const layout=document.querySelector('#view .cl-map-grid');
+  if(!layout||layout.dataset.rcWorldComposed==='1')return;
+  const left=layout.children[0],right=layout.children[1],map=left?.querySelector('.cl-map'),legend=left?.querySelector('.cl-map-legend'),army=right?.querySelector('.cl-map-panel'),commanders=left?.querySelector('.cl-map-panel'),field=left?.querySelector('.cl-field-panel');
+  if(!map||!legend||!army||!commanders||!field)return;
+  const scene=document.createElement('section');scene.className='rc-v3-world-map-stage';scene.dataset.rcComponent='world-map-stage';scene.append(map,legend);
+  const worldArt=window.__NL_PREMIUM_SCENES__?.world||window.__NL_PREMIUM_SCENES__?.campaign;if(worldArt)scene.style.setProperty('--rc-v3-world-art','url("'+worldArt+'")');
+  map.dataset.rcComponent='world-map';
+  const deck=document.createElement('aside');deck.className='rc-v3-world-command-deck';deck.dataset.rcComponent='world-command-deck';
+  const tabs=document.createElement('nav');tabs.className='rc-v3-world-command-tabs';tabs.setAttribute('aria-label','Bảng thao tác bản đồ');
+  const panes=document.createElement('div');panes.className='rc-v3-world-command-panes';
+  const entries=[['march','Hành Quân','campaign',army],['commanders','Bố Trận','formation',commanders],['field','Tập Trận','battle',field]];
+  for(let i=0;i<entries.length;i++){
+   const [id,label,mark,panel]=entries[i],button=document.createElement('button');button.type='button';button.className='rc-v3-world-tab';button.dataset.rcWorldPane=id;button.setAttribute('aria-pressed',id===worldPane?'true':'false');button.innerHTML=icon(mark)+'<span>'+label+'</span>';tabs.append(button);
+   const pane=document.createElement('section');pane.className='rc-v3-world-pane';pane.dataset.rcWorldPanel=id;pane.dataset.rcComponent='world-command-pane';pane.hidden=id!==worldPane;pane.append(panel);panes.append(pane);
+  }
+  const symbols={capital:'palace',outpost:'barracks',farm:'grain',river:'world',mine:'mine',village:'palace',pass:'campaign',fort:'barracks',city:'palace',capital2:'palace'};
+  for(const node of map.querySelectorAll('[data-cl-node]')){
+   const mark=node.querySelector('.cl-node-icon'),symbol=symbols[node.dataset.clNode]||'world';
+   if(mark){mark.innerHTML=icon(symbol,'rc-v3-map-node-icon');mark.setAttribute('aria-hidden','true');}
+   node.dataset.rcComponent='world-map-node';
+  }
+  const legendIcons=['palace','campaign','world','formation'];
+  [...legend.children].forEach((item,index)=>{
+   const text=(item.textContent||'').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'').trim(),mark=document.createElement('span');
+   mark.className='rc-v3-world-legend-mark rc-v3-world-legend-'+index;mark.innerHTML=icon(legendIcons[index]||'world');mark.setAttribute('aria-hidden','true');
+   item.replaceChildren(mark,document.createTextNode(text));item.dataset.rcComponent='world-map-legend';
+  });
+  deck.append(tabs,panes);layout.classList.remove('nl-pane-scaling');layout.classList.add('rc-v3-world-atlas');layout.dataset.rcWorldComposed='1';layout.dataset.rcComponent='world-atlas';layout.style.transform='none';layout.style.transformOrigin='top left';layout.style.width='100%';layout.style.height='100%';layout.replaceChildren(scene,deck);
+ }
+ function composeCampaignChapterMap(){
+  if(app.dataset.nlScreen!=='campaign')return;
+  const layout=document.querySelector('#view>.grid-2:not(.rc-v3-campaign-atlas)'),scene=layout?.querySelector('.campaign-scene'),stages=scene?.querySelector('.stage-grid'),panel=layout?.querySelector('.chapter-panel');
+  if(!layout||!scene||!stages||!panel)return;
+  layout.classList.remove('nl-pane-scaling');layout.classList.add('rc-v3-campaign-chapter-map');layout.dataset.rcChapterMap='1';layout.dataset.rcComponent='campaign-stage-select';layout.style.transform='none';layout.style.transformOrigin='top left';layout.style.width='100%';layout.style.height='100%';
+  const art=window.__NL_PREMIUM_SCENES__?.campaign;if(art)scene.style.setProperty('--rc-v3-chapter-art','url("'+art+'")');
+  for(const button of stages.querySelectorAll('[data-stage]')){button.dataset.rcComponent='campaign-stage-node';const mark=button.querySelector('.stage-icon');if(mark&&!mark.dataset.rcIconComposed){const glyph=button.disabled?'campaign':'palace';mark.innerHTML=icon(glyph,'rc-v3-stage-icon');mark.setAttribute('aria-hidden','true');mark.dataset.rcIconComposed='1';}}
+  const intel=panel.querySelector('.nl-enemy-intel'),simNote=intel?.querySelector('p:last-child'),v2Note=panel.querySelector('.nl-v2-intel>small');
+  for(const note of [simNote,v2Note])if(note&&!note.dataset.rcDisclosure){note.title=note.textContent.trim();note.dataset.rcDisclosure='simulated';note.textContent=note===simNote?(note.title.includes('Wiki chưa xác nhận')?'SIMULATED · Wiki chưa xác nhận':note.title):'SIMULATED · Native P2 xử lý chiến đấu và thưởng';}
+ }
+ function handleWorldPane(event){
+  const node=event.target.closest?.('[data-cl-node]');if(node){worldPane='march';const march=node.closest('.rc-v3-world-atlas')?.querySelector('[data-rc-world-pane="march"]');if(march)march.click();return;}
+  const button=event.target.closest?.('[data-rc-world-pane]');if(!button)return;
+  const deck=button.closest('.rc-v3-world-command-deck');if(!deck)return;
+  const id=button.dataset.rcWorldPane;worldPane=id;
+  for(const tab of deck.querySelectorAll('[data-rc-world-pane]'))tab.setAttribute('aria-pressed',tab===button?'true':'false');
+  for(const pane of deck.querySelectorAll('[data-rc-world-panel]'))pane.hidden=pane.dataset.rcWorldPanel!==id;
+ }
+ function decorateTowerArena(){
+  if(app.dataset.nlScreen==='tower'){
+   const root=document.querySelector('#view .grid-2[data-rc-screen="tower"]');
+   if(root&&!root.dataset.rcTowerComposed){
+    const art=root.querySelector('.tower-art'),iconNode=art?.querySelector('.tower-icon'),source=window.__NL_PREMIUM_SCENES__?.towerBackground||window.__NL_PREMIUM_SCENES__?.battle;
+    if(art&&iconNode){
+     const clearedMatch=document.querySelector('#nl-screen-toolbar')?.textContent?.match(/(\d+)\s*\/\s*20/)||document.querySelector('#view .head .pill')?.textContent?.match(/(\d+)\s*\/\s*20/),cleared=Math.max(0,Math.min(20,Number(clearedMatch?.[1]||0)));
+     const seal=document.createElement('span');seal.className='rc-v3-tower-seal';seal.innerHTML=icon('tower');iconNode.replaceChildren(seal);iconNode.setAttribute('aria-hidden','true');
+     if(source)art.style.setProperty('--rc-v3-tower-art','url("'+source+'")');
+     const track=document.createElement('div');track.className='rc-v3-tower-track';track.setAttribute('role','img');track.setAttribute('aria-label','Tiến trình tháp: '+cleared+' trên 20 tầng hoàn thành');
+     for(let floor=1;floor<=20;floor++){const mark=document.createElement('span');mark.className='rc-v3-tower-floor'+(floor<=cleared?' is-cleared':'')+(floor===cleared+1?' is-next':'')+(floor%5===0?' is-milestone':'');mark.textContent=String(floor).padStart(2,'0');mark.dataset.towerFloor=String(floor);track.append(mark);}
+     art.append(track);
+     const rewardPanel=root.children[1],stats=rewardPanel?.querySelector('.small-data');
+     if(stats&&!rewardPanel.querySelector('.rc-v3-tower-milestones')){const milestones=document.createElement('div');milestones.className='rc-v3-tower-milestones';for(const floor of [5,10,15,20]){const tile=document.createElement('div');tile.className='rc-v3-tower-milestone'+(cleared>=floor?' is-earned':'');tile.innerHTML='<small>TẦNG '+floor+'</small><b>Trang bị hiếm</b>';milestones.append(tile);}stats.after(milestones);}
+     root.dataset.rcTowerComposed='1';root.dataset.rcComponent='trial-tower';
+    }
+   }
+  }
+  if(app.dataset.nlScreen==='arena'){
+   const root=document.querySelector('#view .grid-2[data-rc-screen="arena"]'),emblem=root?.querySelector('.arena-emblem');
+   if(root&&emblem&&!root.dataset.rcArenaComposed){const scene=window.__NL_PREMIUM_SCENES__?.arenaBackground||window.__NL_PREMIUM_SCENES__?.battle;if(scene)emblem.style.setProperty('--rc-v3-arena-art','url("'+scene+'")');emblem.replaceChildren(Object.assign(document.createElement('span'),{className:'rc-v3-arena-seal',innerHTML:icon('battle')}));emblem.setAttribute('role','img');emblem.setAttribute('aria-label','Huy hiệu Lôi Đài');root.dataset.rcArenaComposed='1';root.dataset.rcComponent='offline-arena';}
+  }
+ }
+ function decorateWorldLegacy(){
+  if(app.dataset.nlScreen!=='world')return;
+  composeWorldMap();
+  const panel=[...document.querySelectorAll('#view .cl-old-patrol')].find(x=>x.getClientRects().length);if(!panel||panel.dataset.rcPatrolComposed)return;
+  panel.dataset.rcPatrolComposed='1';panel.classList.add('rc-v3-world-patrol');panel.dataset.rcComponent='legacy-world-activity';if(panel.tagName==='DETAILS')panel.open=true;
+  const scene=window.__NL_PREMIUM_SCENES__?.world;if(scene)panel.style.setProperty('--rc-world-scene','url("'+scene+'")');
+  const title=document.createElement('h2');title.innerHTML=icon('world')+'<span>Tuần tra tài nguyên vùng cũ</span>';
+  const copy=document.createElement('p');copy.textContent='Mở bản đồ cương vực để điều quân và quản lý các cứ điểm hiện tại.';
+  const action=document.createElement('button');action.type='button';action.className='gold-button';action.dataset.rcWorldOpenMap='1';action.textContent='Mở bản đồ cương vực';
+  panel.prepend(title,copy,action);
+ }
+ function battleLayout(){
+  const root=document.querySelector('#battle-mount .battle-window');if(!root)return;
+  root.classList.add('rc-v3-battle');root.dataset.rcComponent='live-battle';
+  const pieces=[['.battle-head','rc-v3-battle-command'],['.battle-canvas-wrap','rc-v3-battlefield'],['.battle-footer','rc-v3-battle-log'],['.battle-tools','rc-v3-battle-controls']];
+  for(const [selector,cls] of pieces){const node=root.querySelector(selector);if(node)node.classList.add(cls);}
+  root.querySelectorAll('.battle-tools button').forEach(b=>b.dataset.rcComponent='battle-control');
+  root.querySelectorAll('.nl-battle-hero-tile').forEach(b=>b.dataset.rcComponent='battle-commander');
+  const canvas=root.querySelector('.battle-canvas-wrap canvas');if(canvas){canvas.dataset.rcComponent='native-p2-battle-canvas';canvas.setAttribute('aria-label','Chiến trường Native P2 đang diễn ra');}
+ }
+ function install(){
+  mountSprite();promotePresentationStyle();foundation();
+  if(typeof window.renderCity==='function'&&!window.renderCity.__rcV3){const prior=window.renderCity;const next=function(){return cityLayout(prior.apply(this,arguments));};next.__rcV3=true;window.renderCity=next;}
+  if(typeof window.renderBattleShell==='function'&&!window.renderBattleShell.__rcV3){const prior=window.renderBattleShell;const next=function(){const result=prior.apply(this,arguments);requestAnimationFrame(battleLayout);return result;};next.__rcV3=true;window.renderBattleShell=next;}
+  const toolbar=document.getElementById('nl-screen-toolbar');
+  if(toolbar){const title=toolbar.querySelector('#nl-screen-title');if(title)title.dataset.rcComponent='screen-title-text';}
+  composeMountedCity();battleLayout();
+ }
+ function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();composeCampaignChapterMap();decorateWorldLegacy();battleLayout();});}
+ install();
+ if(typeof window.render==='function'&&!window.__NL_RC_V3_INITIALIZED__){
+  window.__NL_RC_V3_INITIALIZED__=true;const prior=window.render;
+  const wrapped=function(){restoreCityControls();const result=prior.apply(this,arguments);scheduleComposition();return result;};wrapped.__rcV3=true;window.render=wrapped;window.render();
+ }
+ const view=document.getElementById('view');if(view&&typeof MutationObserver==='function')new MutationObserver(scheduleComposition).observe(view,{childList:true,subtree:true});
+ const battleMount=document.getElementById('battle-mount');if(battleMount&&typeof MutationObserver==='function')new MutationObserver(()=>requestAnimationFrame(battleLayout)).observe(battleMount,{childList:true,subtree:true});
+ document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-rc-world-open-map]'))return;const select=document.querySelector('#nl-screen-select');if(!select)return;select.value='0';select.dispatchEvent(new Event('change',{bubbles:true}));});
+ document.addEventListener('change',ev=>{if(ev.target?.id==='nl-screen-select')scheduleComposition();});
+  document.addEventListener('click',handleMarketAction);
+  document.addEventListener('click',handleMineAction);
+  document.addEventListener('click',handleAcademyResearch);
+  document.addEventListener('click',handleCampaignWeekly);
+ document.addEventListener('click',handleWorldPane);
+ if(document.head&&typeof MutationObserver==='function')new MutationObserver(()=>queueMicrotask(promotePresentationStyle)).observe(document.head,{childList:true});
+ scheduleComposition();
+ window.NLPresentationV3=Object.freeze({version:3,components:['master-shell','resource-bar','dock','global-menu','screen-title','ornament-frame','status-chip','hero-frame','item-frame','scroll-paper','result-banner','tooltip-layer','notification-layer'],icon,install,battleLayout});
+})();
+/* === END NL-ROYAL-PRESENTATION-V3 === */

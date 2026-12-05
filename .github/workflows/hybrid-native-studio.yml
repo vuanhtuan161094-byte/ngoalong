@@ -1,0 +1,46 @@
+name: Hybrid Native Visual Studio
+on:
+  push:
+    branches: [feature/ngoalong-v1-complete]
+    paths: ['tools/ui-studio/hybrid-native/**','.github/workflows/hybrid-native-studio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - name: Capture four-panel exact-asset Studio R2
+        run: |
+          mkdir -p hybrid-evidence
+          python -m http.server 8765 >/tmp/hybrid-server.log 2>&1 &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import json, os
+          with sync_playwright() as p:
+              browser=p.chromium.launch(args=['--no-sandbox'])
+              page=browser.new_page(viewport={'width':2560,'height':1600},device_scale_factor=1)
+              errors=[]
+              page.on('pageerror',lambda e:errors.append(str(e)))
+              page.goto('http://127.0.0.1:8765/tools/ui-studio/hybrid-native/index.html')
+              page.wait_for_function('window.__HYBRID_READY__ === true',timeout=30000)
+              page.locator('#r4file').set_input_files('tools/ui-studio/hybrid-native/r4-source.html')
+              page.wait_for_function('window.__HYBRID_R4_READY__ === true || !!window.__HYBRID_R4_ERROR__',timeout=60000)
+              assert page.evaluate('window.__HYBRID_R4_READY__ === true'), page.evaluate('window.__HYBRID_R4_ERROR__')
+              assert page.frame_locator('#fxframe').locator('#battle').is_visible()
+              page.locator('.grid').screenshot(path='hybrid-evidence/hybrid-native-studio.png')
+              assert not errors, errors
+              open('hybrid-evidence/report.json','w').write(json.dumps({'sourceCommit':os.environ['GITHUB_SHA'],'framesComposited':4,'r4':'RECOVERED_SOURCE_TEXT_SIX_PINNED_IMAGES_VERIFIED','visualAcceptance':'OWNER_REVIEW_PENDING','runtimeAcceptance':False,'pageErrors':errors},indent=2))
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hybrid-native-studio-r2
+          path: hybrid-evidence/

@@ -1,0 +1,747 @@
+#!/usr/bin/env python3
+"""Build a desktop-only runtime screenshot bundle with exact source/build hashes."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+from playwright.sync_api import sync_playwright
+
+
+MAIN_NAMES = {
+    "city": "01-thanh-tri",
+    "formation": "16-bay-tran",
+    "campaign": "17-chinh-phat",
+    "heroes": "03-vo-tuong",
+    "barracks": "06-doanh-trai",
+    "tech": "18-khoa-ky",
+    "equipment": "09-trang-bi",
+    "tower": "14-thap-thi-luyen",
+    "arena": "15-dau-truong",
+    "world": "19-ban-do-the-gioi",
+    "quests": "20-nhiem-vu",
+    "nation": "21-quoc-gia",
+    "replays": "22-chien-bao",
+    "journal": "23-nhat-ky",
+    "settings": "24-cai-dat",
+}
+HERO_NAMES = {
+    "training": "04-huan-luyen",
+    "awakening": "05-giac-ngo",
+    "troops": "07-binh-chung",
+    "commander": "08-thong-soai",
+    "specialWeapon": "10-vu-khi-dac-biet",
+    "inheritance": "11-an-ke-thua",
+    "destiny": "12-menh-cach",
+    "equipment": "13-trang-bi-tuong",
+    "formation": "25-tran-phap-tuong",
+    "rewards": "26-thuong-phat-trien",
+}
+E04_SOURCE_BY_ID = {
+    "A01": "01-thanh-tri.png",
+    "A02": "06-doanh-trai.png",
+    "A03": "A03-thanh-chinh.png",
+    "A04": "A04-nong-trai.png",
+    "A05": "A05-cho.png",
+    "A06": "A06-mo.png",
+    "A07": "A07-hoc-vien.png",
+    "A08": "02-tuu-quan.png",
+    "B01": "02-tuu-quan.png",
+    "B02": "03-vo-tuong.png",
+    "B03": "03-vo-tuong.png",
+    "B04": "B04-tuong-chua-so-huu.png",
+    "B05": "B05-chien-phap.png",
+    "B06": "B06-ket-qua-chieu-mo.png",
+    "C01": "04-huan-luyen.png",
+    "C02": "05-giac-ngo.png",
+    "C03": "07-binh-chung.png",
+    "C04": "08-thong-soai.png",
+    "C05": "26-thuong-phat-trien.png",
+    "D01": "09-trang-bi.png",
+    "D02": "28-kho-vat-pham.png",
+    "D03": "13-trang-bi-tuong-sau-trang-bi.png",
+    "D04": "D04-cuong-hoa.png",
+    "D05": "10-vu-khi-dac-biet.png",
+    "D06": "11-an-ke-thua.png",
+    "D07": "12-menh-cach.png",
+    "E01": "16-bay-tran.png",
+    "E02": "25-tran-phap-tuong.png",
+    "E03": "30-chien-dau-dang-dien-ra.png",
+    "E04": "31-ket-qua-chien-dau.png",
+    "E05": "32-replay-chien-dau.png",
+    "F01": "17-chinh-phat.png",
+    "F02": "F02-chon-ai.png",
+    "F03": "19-ban-do-the-gioi.png",
+    "F04": "14-thap-thi-luyen.png",
+    "F05": "15-dau-truong.png",
+    "G01": "18-khoa-ky.png",
+    "G02": "21-quoc-gia.png",
+    "G03": "20-nhiem-vu.png",
+    "G04": "33-chien-bao-sau-tran.png",
+    "G05": "23-nhat-ky.png",
+    "G06": "24-cai-dat.png",
+    "G07": "G07-menu-tong.png",
+}
+E04_MANUAL_REVIEW = {
+    "A01": "Inspected at 1280×720: city panorama, top resources, command rail, mission controls, and full scene bounds are visible.",
+    "B03": "Inspected at 1280×720: exact owned portrait, profile data, skills, and native hero actions remain in the redesigned shell.",
+    "D03": "Inspected at 1280×720: exact hero portrait, all seven gear positions, inventory cards, comparison, and equip controls are visible.",
+    "E03": "Inspected at 1280×720 during an active Native P2 battle; battlefield, troops, status bars, and combat log are visible.",
+    "G04": "Inspected at 1280×720 with a real Save v5 battle report; replay list, cinematic preview, and native replay action are present.",
+}
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def create_e04_runtime_images(png: Path) -> None:
+    """Give each locked E04 screen ID a named image from its real runtime state."""
+    if len(E04_SOURCE_BY_ID) != 43:
+        raise RuntimeError(f"E04 map must cover 43 IDs, got {len(E04_SOURCE_BY_ID)}")
+    for screen_id, source_name in E04_SOURCE_BY_ID.items():
+        source = png / source_name
+        if not source.is_file():
+            raise RuntimeError(f"E04 {screen_id} screenshot source was not captured: {source_name}")
+        with Image.open(source) as image:
+            if image.size != (1280, 720):
+                raise RuntimeError(f"E04 {screen_id} source has unexpected size: {image.size}")
+        destination = png / f"{screen_id}-runtime.png"
+        if source.resolve() != destination.resolve():
+            destination.write_bytes(source.read_bytes())
+
+
+def create_e04_comparisons(repo: Path, output: Path, jpg: Path) -> list[dict]:
+    index_path = repo / "docs/ui-studio/e04-design-lock/screen-index.json"
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    titles = {row["id"]: row["title"] for row in index["screens"]}
+    comparisons = output / "comparisons"
+    comparisons.mkdir(parents=True, exist_ok=True)
+    records = []
+    for screen_id, source_name in E04_SOURCE_BY_ID.items():
+        runtime = jpg / f"{screen_id}-runtime.jpg"
+        if not runtime.is_file():
+            raise RuntimeError(f"E04 runtime JPEG missing: {runtime.name}")
+        reference = repo / "docs/ui-studio/e04-design-lock/mockups" / f"{screen_id}.png"
+        comparison_name = None
+        if reference.is_file():
+            with Image.open(reference) as ref_image, Image.open(runtime) as runtime_image:
+                if ref_image.size != (1280, 720) or runtime_image.size != (1280, 720):
+                    raise RuntimeError(f"E04 comparison dimensions are invalid for {screen_id}")
+                pair = Image.new("RGB", (1280, 1440), "#21131f")
+                pair.paste(ref_image.convert("RGB"), (0, 0))
+                pair.paste(runtime_image.convert("RGB"), (0, 720))
+                comparison = comparisons / f"{screen_id}-mockup-vs-runtime.jpg"
+                pair.save(comparison, "JPEG", quality=84, optimize=True, progressive=True, subsampling=0)
+                comparison_name = str(comparison.relative_to(output))
+        records.append({
+            "id": screen_id,
+            "title": titles.get(screen_id, screen_id),
+            "runtimeImage": str(runtime.relative_to(output)),
+            "runtimeSource": source_name,
+            "referenceImage": f"docs/ui-studio/e04-design-lock/mockups/{screen_id}.png" if reference.is_file() else None,
+            "comparisonImage": comparison_name,
+            "sharedOwnerNote": "A08 and B01 intentionally use the same native tavern owner." if screen_id in {"A08", "B01"} else None,
+            "status": "VISUALLY REVIEWED" if screen_id in E04_MANUAL_REVIEW else "NOT VISUALLY VERIFIED",
+            "reviewNote": E04_MANUAL_REVIEW.get(screen_id, "Runtime capture only; manual evaluation for this screen is pending."),
+        })
+    return records
+
+
+def capture_extras(html: Path, output: Path, executable: str | None) -> list[dict]:
+    class Handler(SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(html.parent), **kwargs)
+
+        def log_message(self, *_args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_port}/{html.name}"
+    screens: list[dict] = []
+    errors: list[str] = []
+    try:
+        with sync_playwright() as pw:
+            options = {"headless": True, "args": ["--no-sandbox", "--disable-dev-shm-usage"]}
+            if executable:
+                options["executable_path"] = executable
+            browser = pw.chromium.launch(**options)
+            try:
+                video_dir = output.parent / "video"
+                viewport = {"width": 1280, "height": 720}
+                flow_context = browser.new_context(viewport=viewport, device_scale_factor=1,
+                    record_video_dir=str(video_dir), record_video_size=viewport)
+                page = flow_context.new_page()
+                page.add_init_script("window.__P2_ENABLE_QA__=true;")
+                page.on("pageerror", lambda err: errors.append(str(err)))
+                page.goto(url, wait_until="domcontentloaded", timeout=180000)
+                page.wait_for_timeout(450)
+
+                def navigate(tab: str) -> None:
+                    dock = page.locator(f'#rc-bottom-dock .nav[data-tab="{tab}"]')
+                    if dock.count() and dock.is_visible():
+                        dock.click(timeout=5000)
+                    else:
+                        menu = page.locator('#rc-global-menu')
+                        if menu.get_attribute('aria-hidden') != 'false':
+                            page.locator('#rc-open-menu').click(timeout=5000)
+                        page.locator(f'#rc-global-menu .nav[data-tab="{tab}"]').click(timeout=5000)
+                    page.wait_for_timeout(220)
+
+                def shot(name: str, condition: str | None = None) -> None:
+                    if condition and not page.locator(condition).count():
+                        raise RuntimeError(f"Runtime screen missing {condition}: {name}")
+                    page.wait_for_timeout(170)
+                    dest = output / f"{name}.png"
+                    page.screenshot(path=str(dest), full_page=False)
+                    screens.append({
+                        "name": name,
+                        "title": page.locator("#nl-screen-caption").inner_text() if page.locator("#nl-screen-caption").count() else "",
+                        "png": dest.name,
+                    })
+
+                # G01: category controls are display filters; selection is a
+                # read-only preview. The research button still uses the native
+                # Save v5 action and payment path.
+                tech_snapshot = """() => {
+                  const game=window.__P2_QA__?.getGame?.()||{};
+                  const copy=JSON.parse(JSON.stringify(game));
+                  // The background city clock updates this timestamp during
+                  // otherwise read-only UI checks; receipts and all gameplay
+                  // state remain part of the comparison.
+                  if(copy.nlCity) delete copy.nlCity.lastAt;
+                  return JSON.stringify(copy);
+                }"""
+                navigate("tech")
+                page.wait_for_timeout(220)
+                tech = page.locator("[data-rc-tech-root]")
+                if not tech.count() or tech.locator('[data-rc-tech-node]:visible').count() != 3:
+                    raise RuntimeError("G01 technology atlas did not expose the native military tracks")
+                tech_before = page.evaluate(tech_snapshot)
+                tech.locator('[data-rc-tech-group-select="civil"]').click()
+                if tech.locator('[data-rc-tech-node]:visible').count() != 2 or tech.locator('[data-rc-tech-group-title]').inner_text() != "Nội Chính":
+                    raise RuntimeError("G01 category filter did not show its two independent economy tracks")
+                tech.locator('[data-rc-tech-node="commerce"]').click()
+                if tech.locator('.rc-tech-inspector h2').inner_text() != "Thương Đạo":
+                    raise RuntimeError("G01 technology selection did not update its detail panel")
+                tech_after = page.evaluate(tech_snapshot)
+                if tech_before != tech_after:
+                    raise RuntimeError("G01 browsing categories or selecting a technology changed Save state")
+                shot("18-khoa-ky-filter-and-detail", "[data-rc-tech-root]")
+                tech.locator('[data-rc-tech-group-select="military"]').click()
+                tech.locator('[data-rc-tech-node="arms"]').click()
+                research = tech.locator('[data-research="arms"]')
+                if not research.count() or research.is_disabled():
+                    raise RuntimeError("G01 first-level arms research should be available in the smoke fixture")
+                research.click()
+                page.wait_for_timeout(180)
+                researched = page.evaluate("""() => { const g=window.__P2_QA__?.getGame?.(); return {level:g?.technology?.arms,saveVersion:g?.version}; }""")
+                if researched.get("level") != 1 or researched.get("saveVersion") != 5:
+                    raise RuntimeError(f"G01 native research did not update Save v5: {researched}")
+                shot("18-khoa-ky-sau-nghien-cuu", "[data-rc-tech-root]")
+                # Let the transaction toast leave the shared screen before
+                # capturing the unrelated Tavern state.
+                page.wait_for_timeout(2600)
+
+                page.locator('#rc-open-menu').click()
+                page.locator('.rc-menu-tavern').click()
+                page.wait_for_timeout(300)
+                shot("02-tuu-quan", ".rc-tavern")
+                locked = page.locator('.rc-hero-card:has([data-rc-hero-state="locked"])').first
+                if not locked.count():
+                    raise RuntimeError("Tavern roster did not expose a genuinely locked native recruit")
+                locked.click()
+                page.wait_for_timeout(140)
+                if not page.locator(".rc-modal:visible").count():
+                    page.locator('[data-rc-tavern-detail="1"]').click()
+                    page.wait_for_timeout(140)
+                shot("B04-tuong-chua-so-huu", ".rc-modal")
+                page.locator('[data-rc-tavern-close="1"]').click()
+                page.locator('.rc-hero-card:has([data-rc-hero-state="ready"])').first.click()
+                page.wait_for_timeout(140)
+                if page.locator(".rc-modal:visible").count():
+                    page.locator('[data-rc-tavern-close="1"]').click()
+                    page.wait_for_timeout(100)
+                recruit = page.locator('button[data-nl-unified-recruit-id]:not([disabled])').first
+                if not recruit.count():
+                    raise RuntimeError("B06 free source recruit is not available in the native smoke state")
+                recruited_id = recruit.get_attribute("data-nl-unified-recruit-id")
+                roster_before = page.evaluate("() => window.__P2_QA__?.getGame?.()?.roster?.length")
+                recruit.click()
+                page.wait_for_selector(".rc-recruit-success", timeout=5000)
+                recruitment = page.evaluate("""id => {
+                    const g=window.__P2_QA__?.getGame?.();
+                    return {saveVersion:g?.version,before:Number(g?.roster?.length||0)-1,
+                            after:g?.roster?.length||0,owned:!!g?.roster?.includes(id)};
+                }""", recruited_id)
+                if (recruitment.get("saveVersion") != 5 or recruitment.get("before") != roster_before
+                        or recruitment.get("after") != (roster_before or 0)+1 or not recruitment.get("owned")):
+                    raise RuntimeError(f"B06 success panel did not follow the native Save v5 recruit: {recruitment}")
+                shot("B06-ket-qua-chieu-mo", ".rc-recruit-success")
+                screens[-1]["nativeRecruit"] = recruitment
+
+                navigate("heroes")
+                focus_screen = page.locator('.nlh-root[data-rc-hero-focus="1"]')
+                focus_screen.wait_for(state="visible",timeout=10000)
+                stats_window = page.locator('[data-rc-hero-dialog="stats"]')
+                roster_window = page.locator('[data-rc-hero-dialog="roster"]')
+                if stats_window.is_visible() or roster_window.is_visible():
+                    raise RuntimeError("B03 focused hero scene must not show either side panel by default")
+                page.wait_for_function("""() => {
+                    const img=document.querySelector('#view .nlh-root[data-premium-system="hero"] .nlh-hero-art>img.nlh-character');
+                    return img?.dataset.rcPortraitReady==='1';
+                }""",timeout=15000)
+                portrait_metrics=focus_screen.evaluate("""root => {
+                    const art=root.querySelector('.nlh-hero-art');
+                    const img=art?.querySelector('img.nlh-character');
+                    const backdrop=art?.querySelector('img.rc-v3-hero-softback');
+                    // B03 has a dedicated 36px art-mode tab row above the actual portrait.
+                    // Verify containment against the drawable profile, not the whole well.
+                    const profile=art?.closest('.nlh-profile');
+                    const a=art?.getBoundingClientRect(),w=profile?.getBoundingClientRect();
+                    const m=JSON.parse(img?.dataset.rcPortraitMetrics||'{}');
+                    const heroId=profile?.dataset.heroId;
+                    const saved=window.__P2_QA__?.getGame?.()?.heroDevelopment?.artModes?.[heroId];
+                    const available=[...root.querySelectorAll('.rc-v3-art-tabs-bar .nlh-art-tab')].map(b=>b.dataset.nlhMode);
+                    const mode=available.find(v=>img?.classList.contains('nlh-character-'+v));
+                    const preferred=['splash','portrait','character'].find(v=>available.includes(v));
+                    const expected=saved&&available.includes(saved)?saved:preferred;
+                    const fitRatio=img&&a?.width&&a?.height
+                        ?Math.min(a.width/img.naturalWidth,a.height/img.naturalHeight)*img.naturalWidth/a.width:0;
+                    return {naturalWidth:img?.naturalWidth,naturalHeight:img?.naturalHeight,
+                            imageMode:mode,expectedMode:expected,artWidthCoverage:Number(fitRatio.toFixed(3)),
+                            objectFit:img?getComputedStyle(img).objectFit:null,
+                            sourceMatches:!!backdrop&&backdrop.src===img.src,
+                            alphaSafe:m.alphaSafe,zoom:m.zoom,
+                            fillsScene:!!a&&!!w&&a.width>=w.width-4&&a.height>=w.height-4,
+                            backdropCount:art?.querySelectorAll('img.rc-v3-hero-softback').length||0};
+                }""")
+                print("B03_R4_PORTRAIT_GEOMETRY "+json.dumps(portrait_metrics,ensure_ascii=False),flush=True)
+                if not (portrait_metrics["naturalWidth"] and portrait_metrics["naturalHeight"]
+                        and portrait_metrics["objectFit"]=="contain"
+                        and portrait_metrics["imageMode"]==portrait_metrics["expectedMode"]
+                        and portrait_metrics["alphaSafe"] is True
+                        and portrait_metrics["zoom"]>=1
+                        and portrait_metrics["fillsScene"]
+                        and portrait_metrics["sourceMatches"]
+                        and portrait_metrics["backdropCount"]==1):
+                    raise RuntimeError("B03-R4 must keep the original V5/V6 image fully visible: "+str(portrait_metrics))
+                shot("B03-chan-dung-toan-man", ".nlh-root")
+                page.locator('[data-rc-hero-open="stats"]').click()
+                stats_window.wait_for(state="visible",timeout=5000)
+                if not stats_window.locator('.nlh-hero-stat-grid').count():
+                    raise RuntimeError("B03 combat attribute dialog lost the native stat grid")
+                shot("B03-cua-so-thuoc-tinh", '[data-rc-hero-dialog="stats"]')
+                skill_button = page.get_by_role("button",name="Mở thông tin: Chiến pháp",exact=True)
+                skill_button.wait_for(state="visible",timeout=5000)
+                skill_button.click()
+                skill_dialog=page.locator("dialog.e04-r5-read[open]")
+                assert skill_dialog.locator(".e04-r5-read-body").inner_text().strip()
+                shot("B05-chien-phap", "dialog.e04-r5-read[open]")
+                skill_dialog.get_by_role("button",name="Đóng ✕").click()
+                stats_window.locator('[data-rc-hero-close]').click()
+                if stats_window.is_visible():
+                    raise RuntimeError("B03 stat panel remained visible after its close button")
+                systems = page.locator(".nlh-system-button").evaluate_all(
+                    "els => els.map(el => el.dataset.nlhTarget).filter(Boolean)"
+                )
+                for system in systems:
+                    if system == "recruit":
+                        continue  # Tavern is already captured through its native direct route.
+                    button = page.locator(f'.nlh-system-button[data-nlh-target="{system}"]')
+                    if not button.count():
+                        raise RuntimeError(f"Hero development route disappeared: {system}")
+                    button.click()
+                    page.wait_for_timeout(180)
+                    shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
+
+                # D03 uses the native Save v5 equipment transaction inside the
+                # hero screen. Comparison is a disposable preview and must not
+                # mutate or save game state.
+                navigate("heroes")
+                page.locator('.nlh-system-button[data-nlh-target="equipment"]').click()
+                page.wait_for_timeout(220)
+                if not page.locator('[data-nl-hero-equipment] [data-nli-hero-loadout]').count():
+                    raise RuntimeError("D03 hero equipment workbench is missing")
+                loadout_button=page.locator('[data-nl-hero-equipment] .e04-r5-loadout-open')
+                loadout_button.click()
+                loadout_dialog=page.locator("dialog.e04-r5-read[open]")
+                assert loadout_dialog.locator(".e04-r5-slots .nli-slot").count()==7
+                shot("D03-bo-trang-bi-dang-dung","dialog.e04-r5-read[open]")
+                loadout_dialog.get_by_role("button",name="Đóng ✕").click()
+                preview = page.locator('[data-nl-hero-equipment] [data-nli-preview]').first
+                if not preview.count():
+                    raise RuntimeError("D03 has no compatible owned equipment to compare")
+                # Verify the full read-only state around the actual preview
+                # handler in ONE browser task. Passive city ticks can legitimately
+                # change resources during a Playwright click + 100ms wait; those
+                # unrelated ticks must not be mistaken for a preview debit.
+                # This retains the complete game-state equality assertion.
+                preview_result = page.evaluate("""() => {
+                  const button=document.querySelector('[data-nl-hero-equipment] [data-nli-preview]');
+                  if(!button||button.disabled)throw Error('D03 preview control is missing');
+                  const snapshot=()=>{
+                    const copy=JSON.parse(JSON.stringify(window.__P2_QA__?.getGame?.()||{}));
+                    if(copy.nlCity)delete copy.nlCity.lastAt;
+                    return JSON.stringify(copy);
+                  };
+                  const before=snapshot();
+                  button.click();
+                  const after=snapshot();
+                  return {same:before===after,
+                    comparison:!!document.querySelector('[data-nl-hero-equipment] .nli-comparison .nli-compare-grid')};
+                }""")
+                page.wait_for_timeout(100)
+                comparison = page.locator('[data-nl-hero-equipment] .nli-comparison .nli-compare-grid')
+                if not preview_result["same"] or not preview_result["comparison"] or not comparison.count():
+                    raise RuntimeError("D03 preview mutated Save or omitted stat deltas: "+str(preview_result))
+                clipped_action = page.locator('[data-nli-hero-loadout] .nli-loadout-card').evaluate_all(
+                    """cards => cards.some(card => {
+                        const bounds = card.getBoundingClientRect();
+                        return [...card.querySelectorAll('button')].some(button => {
+                            const rect = button.getBoundingClientRect();
+                            return rect.height === 0 || rect.bottom > bounds.bottom + 1;
+                        });
+                    })"""
+                )
+                if clipped_action:
+                    raise RuntimeError("D03 comparison clipped an equipment card action")
+                shot("13-trang-bi-tuong-so-sanh", ".nli-comparison")
+                equip = page.locator('[data-nl-hero-equipment] [data-nli-action="equip"]:not([disabled])').first
+                if not equip.count():
+                    raise RuntimeError("D03 has no eligible owned item for native equip smoke")
+                uid = equip.get_attribute("data-uid")
+                equip.click()
+                page.wait_for_timeout(200)
+                settled = page.evaluate("""uid => {
+                    const game=window.__P2_QA__?.getGame?.();
+                    const assigned=Object.values(game?.gear||{}).some(slots=>Object.values(slots||{}).some(value=>String(value)===uid));
+                    return {assigned,saveVersion:game?.version};
+                }""", uid)
+                if not settled.get("assigned") or settled.get("saveVersion") != 5:
+                    raise RuntimeError(f"D03 native equip did not settle under Save v5: {settled}")
+                shot("13-trang-bi-tuong-sau-trang-bi", "[data-nl-hero-equipment] [data-nli-action=unequip]")
+                screens[-1]["nativeEquip"] = settled
+
+                navigate("equipment")
+                chooser = page.locator("#nl-screen-select")
+                inventory_option = chooser.locator("option").evaluate_all(
+                    "els => els.find(el => /kho vật phẩm/i.test(el.textContent || ''))?.value || null"
+                )
+                if inventory_option is not None:
+                    chooser.select_option(inventory_option)
+                    page.wait_for_timeout(200)
+                    # Acquire an actual item through native shop, then show owned stock.
+                    panel = page.locator('[data-nl-consumables-bridge] .nli-items-panel')
+                    panel.locator('.nli-items-switch [data-nli-item-mode="shop"]').click()
+                    page.wait_for_timeout(180)
+                    purchase = panel.locator('[data-nli-item-action="buy-source-material"]:not([disabled]):visible,[data-nli-item-action="buy-source-bundle"]:not([disabled]):visible').first
+                    # Browse real pages if initial products are gated; do not inject inventory.
+                    for _ in range(40):
+                        if purchase.count(): break
+                        next_page = panel.locator('.nli-items-pagination button').last
+                        if not next_page.count() or not next_page.is_enabled(): break
+                        next_page.click()
+                        page.wait_for_timeout(100)
+                    if not purchase.count():
+                        raise RuntimeError("D02 no affordable material or bundle found through native shop pages")
+                    purchased_id = purchase.get_attribute("data-nli-item-id")
+                    owned_before = page.evaluate("(id)=>window.__P2_QA__.getGame().nlItemsV1.stacks[id]||0",purchased_id)
+                    purchase.click()
+                    page.wait_for_timeout(220)
+                    owned_after = page.evaluate("(id)=>window.__P2_QA__.getGame().nlItemsV1.stacks[id]||0",purchased_id)
+                    assert owned_after > owned_before, "D02 native purchase must increase owned stack"
+                    # Full render can restore a different outer subwindow.
+                    chooser.select_option(inventory_option)
+                    panel.locator('.nli-items-switch [data-nli-item-mode="bag"]').click()
+                    page.wait_for_timeout(200)
+                    owned_card = panel.locator('.nli-items-card[data-nl-art-item="'+purchased_id+'"]')
+                    assert owned_card.count() == 1 and owned_card.is_visible(), "Purchased item must appear in owned warehouse"
+                    shot("28-kho-vat-pham", '[data-nl-consumables-bridge] .nli-items-card')
+                    screens[-1]["nativeWarehousePurchase"] = {"id":purchased_id,"before":owned_before,"after":owned_after}
+                    owned_card.locator('.e04-item-open').click()
+                    page.wait_for_selector("dialog.e04-item-dialog[open]")
+                    shot("D02-chi-tiet-vat-pham","dialog.e04-item-dialog[open]")
+                    page.locator("dialog.e04-item-dialog .e04-item-close").click()
+
+                # D04 uses the native reinforcement action and ledger. The
+                # mutation is isolated to this disposable browser context.
+                navigate("equipment")
+                chooser.select_option("0")
+                page.wait_for_timeout(160)
+                reinforce = page.locator('#view [data-nli-action="reinforce"]:not([disabled])').first
+                if not reinforce.count():
+                    raise RuntimeError("D04 native reinforcement action is missing or gated in the smoke state")
+                reinforcement_before = page.evaluate("""() => {
+                    const g=window.__P2_QA__?.getGame?.()||{};
+                    return {saveVersion:g.version,silver:g.silver,grain:g.grain};
+                }""")
+                uid = reinforce.get_attribute("data-uid")
+                item_before = page.evaluate("(uid)=>window.__P2_QA__.getGame().items.find(x=>String(x.uid)===uid)", uid)
+                reinforce.click()
+                page.wait_for_selector('dialog.e04-item-dialog[open][data-e04-item-settled="1"]', timeout=10000)
+                page.wait_for_timeout(450)
+                reinforcement_after = page.evaluate("""() => {
+                    const g=window.__P2_QA__?.getGame?.()||{};
+                    return {saveVersion:g.version,silver:g.silver,grain:g.grain};
+                }""")
+                if (reinforcement_after.get("saveVersion") != 5
+                        or reinforcement_after.get("silver", 0) >= reinforcement_before.get("silver", 0)
+                        or reinforcement_after.get("grain", 0) >= reinforcement_before.get("grain", 0)):
+                    raise RuntimeError(f"D04 did not settle its native Save v5 cost: before={reinforcement_before}, after={reinforcement_after}")
+                forge = page.locator("dialog.e04-item-dialog[open][data-e04-item-settled]")
+                item_after = page.evaluate("(uid)=>window.__P2_QA__.getGame().items.find(x=>String(x.uid)===uid)", uid)
+                assert item_after["lv"] > item_before["lv"], "Actual equipment level must increase"
+                assert int(forge.get_attribute("data-e04-level")) == item_after["lv"], "VFX metadata must match settled item"
+                assert int(forge.get_attribute("data-e04-cap")) >= item_after["lv"]
+                assert forge.locator(".e04-forge-sparks i").count() >= 6
+                shot("D04-cuong-hoa", "dialog.e04-item-dialog[open][data-e04-item-settled]")
+                page.wait_for_timeout(1800)
+                page.locator("dialog.e04-item-dialog .e04-item-close").click()
+                screens[-1]["nativeReinforcement"] = {"before": reinforcement_before, "after": reinforcement_after}
+
+                navigate("city")
+                buildings = page.locator(".city-visual .building[data-focus-building]")
+                if not buildings.count():
+                    raise RuntimeError("City scene has no native building hotspots")
+                for focus, name in [
+                    ("palace", "A03-thanh-chinh"),
+                    ("farm", "A04-nong-trai"),
+                    ("market", "A05-cho"),
+                    ("mine", "A06-mo"),
+                    ("academy", "A07-hoc-vien"),
+                ]:
+                    hotspot = page.locator(f'.city-visual .building[data-focus-building="{focus}"]')
+                    if not hotspot.count():
+                        raise RuntimeError(f"City hotspot disappeared: {focus}")
+                    hotspot.click()
+                    page.wait_for_timeout(180)
+                    shot(name, "#detail-building")
+                shot("29-popup-cong-trinh", "#detail-building")
+
+                navigate("city")
+                page.locator("#rc-open-menu").click()
+                page.wait_for_timeout(120)
+                shot("G07-menu-tong", '#rc-global-menu[aria-hidden="false"]')
+                page.locator("#rc-global-menu [data-rc-menu-close]").click()
+                navigate("campaign")
+                stage = page.locator('#view .stage[data-stage="1"]')
+                if not stage.count():
+                    raise RuntimeError("F02 native stage selector is missing")
+                if stage.is_visible():
+                    stage.click()
+                    page.wait_for_timeout(160)
+                shot("F02-chon-ai", '#view .stage[data-stage="1"]')
+
+                # Record the battle separately, not the preceding navigation montage.
+                flow_video = page.video
+                flow_context.close()
+                if flow_video is None:
+                    raise RuntimeError("Gameplay navigation video was not recorded")
+                Path(flow_video.path()).replace(video_dir / "gameplay-navigation-1280x720.webm")
+                video_context = browser.new_context(viewport=viewport, device_scale_factor=1,
+                    record_video_dir=str(video_dir), record_video_size=viewport)
+                page = video_context.new_page()
+                page.add_init_script("window.__P2_ENABLE_QA__=true;")
+                page.on("pageerror", lambda err: errors.append(str(err)))
+                page.goto(url, wait_until="domcontentloaded", timeout=180000)
+                page.wait_for_timeout(450)
+                navigate("campaign")
+                launch = page.locator('#view button[data-nlc-action="npc"]:not([disabled])').first
+                if not launch.count():
+                    raise RuntimeError("Campaign has no native unlocked NPC battle entry")
+                stage_id = launch.get_attribute("data-nlc-id")
+                launch.click()
+                page.wait_for_selector(".nl-premium-battle .battle-canvas-wrap canvas", timeout=10000)
+                page.wait_for_timeout(180)
+                battle = page.evaluate("""id => {
+                  const g=window.__P2_QA__?.getGame?.();
+                  const b=window.__P2_QA__?.debugBattle?.();
+                  return {ready:!!b,stageId:id,mode:b?.mode,players:b?.p?.length||0,
+                          enemies:b?.e?.length||0,saveVersion:g?.version};
+                }""", stage_id)
+                if not battle.get("ready") or battle.get("saveVersion") != 5 or not battle.get("enemies"):
+                    raise RuntimeError(f"Native P2 battle did not start from the campaign UI: {battle}")
+                shot("30-chien-dau-dang-dien-ra", ".nl-premium-battle .battle-canvas-wrap canvas")
+                screens[-1]["battle"] = battle
+                live_index = len(screens) - 1
+                intelligence = page.get_by_role("button", name="Quân tình", exact=True)
+                roster = page.locator("#battle-mobile-roster")
+                if roster.is_visible():
+                    raise RuntimeError("Battle intelligence covered the default battlefield")
+                intelligence.click()
+                roster.wait_for(state="visible")
+                page.get_by_role("button", name="Ẩn quân tình", exact=True).click()
+                roster.wait_for(state="hidden")
+                page.locator('[data-speed="3"]').click()
+                page.wait_for_selector('#battle-result[data-e04-settled="true"] .result-box', timeout=30000)
+                shot("31-ket-qua-chien-dau", '#battle-result[data-e04-settled="true"] .result-box')
+                before_replay = page.evaluate("""() => {
+                  const g=window.__P2_QA__?.getGame?.()||{};
+                  return {silver:g.silver,grain:g.grain,merit:g.merit,
+                          reportCount:(g.battleReports||[]).length};
+                }""")
+                page.locator('#battle-result[data-e04-settled="true"] [data-replay-last]').click()
+                page.wait_for_function("() => window.__P2_QA__?.debugBattle?.()?.replay===true", timeout=5000)
+                page.wait_for_timeout(350)
+                shot("32-replay-chien-dau", ".nl-premium-battle")
+                after_replay = page.evaluate("""() => {
+                  const g=window.__P2_QA__?.getGame?.()||{};
+                  return {silver:g.silver,grain:g.grain,merit:g.merit,
+                          reportCount:(g.battleReports||[]).length};
+                }""")
+                if before_replay != after_replay:
+                    raise RuntimeError(f"Replay changed native reward/progress state: before={before_replay}, after={after_replay}")
+                screens[-1]["replayState"] = {"before": before_replay, "after": after_replay,
+                                              "nativeReplay": True, "noDuplicateReward": True}
+                page.reload(wait_until="domcontentloaded")
+                page.wait_for_timeout(450)
+                navigate("replays")
+                report_count = page.evaluate("() => window.__P2_QA__?.getGame?.()?.battleReports?.length||0")
+                if report_count < 1:
+                    raise RuntimeError("G04 did not reload the actual native battle report into Save v5")
+                shot("33-chien-bao-sau-tran", "#view")
+                screens[-1]["nativeReports"] = report_count
+                page.wait_for_timeout(12000)
+                video = page.video
+                video_context.close()
+                if video is None:
+                    raise RuntimeError("Battle video was not recorded")
+                video_path = Path(video.path())
+                target = output.parent / "video" / "battle-runtime-1280x720.webm"
+                video_path.replace(target)
+                screens[live_index]["video"] = str(target.relative_to(output.parent))
+            finally:
+                browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+    if errors:
+        raise RuntimeError("JavaScript runtime errors: " + " | ".join(errors))
+    return screens
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--html", type=Path, default=Path("index.html"))
+    parser.add_argument("--out", type=Path, default=Path("qa/e-ui-runtime"))
+    parser.add_argument("--executable", default=None)
+    args = parser.parse_args()
+    html = args.html.resolve()
+    if not html.is_file():
+        raise SystemExit(f"Canonical game HTML not found: {html}")
+    args.out.mkdir(parents=True, exist_ok=True)
+    png = args.out / "png"
+    jpg = args.out / "jpg"
+    png.mkdir(exist_ok=True)
+    jpg.mkdir(exist_ok=True)
+
+    run = [sys.executable, str(Path(__file__).with_name("nl_review_screenshots.py")),
+           "--html", str(html), "--out", str(png)]
+    if args.executable:
+        run.extend(["--executable", args.executable])
+    subprocess.run(run, check=True)
+    results_path = png / "results.json"
+    results = json.loads(results_path.read_text(encoding="utf-8"))
+    if results.get("status") != "PASS" or len(results.get("screens", [])) != 15:
+        raise RuntimeError("Desktop main-screen runtime review failed")
+    for row in results["screens"]:
+        row["image"] = MAIN_NAMES.get(row["screen"], row["screen"]) + ".png"
+        old = png / f"1280x720_{row['screen']}.png"
+        new = png / row["image"]
+        if old.exists() and old != new:
+            old.rename(new)
+    extra = capture_extras(html, png, args.executable)
+    create_e04_runtime_images(png)
+    results["runtimeSubscreens"] = extra
+    results["sourceCommit"] = subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    results["canonicalHtmlSha256"] = sha256(html)
+    results["viewport"] = {"width": 1280, "height": 720}
+    results_path.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    manifest = {
+        "sourceCommit": results["sourceCommit"],
+        "canonicalHtml": html.name,
+        "canonicalHtmlBytes": html.stat().st_size,
+        "canonicalHtmlSha256": results["canonicalHtmlSha256"],
+        "viewport": {"width": 1280, "height": 720},
+        "rendering": "Chromium runtime, offline canonical single-file game",
+        "mainScreenCount": len(results["screens"]),
+        "subscreenCount": len(extra),
+        "e04ScreenCount": 43,
+        "saveVersion": 5,
+        "screens": [],
+        "nativeRuntimeEvidence": extra,
+        "battleVideo": {"file": "video/battle-runtime-1280x720.webm",
+                        "sha256": sha256(args.out / "video" / "battle-runtime-1280x720.webm")},
+        "navigationVideo": {"file": "video/gameplay-navigation-1280x720.webm",
+                            "sha256": sha256(args.out / "video" / "gameplay-navigation-1280x720.webm")},
+    }
+    for source in sorted(png.glob("*.png")):
+        with Image.open(source) as image:
+            if image.size != (1280, 720):
+                raise RuntimeError(f"Unexpected screenshot dimensions {source.name}: {image.size}")
+            rgb = image.convert("RGB")
+            dest = jpg / f"{source.stem}.jpg"
+            rgb.save(dest, "JPEG", quality=88, optimize=True, progressive=True, subsampling=0)
+            manifest["screens"].append({
+                "file": dest.name,
+                "sourcePng": source.name,
+                "width": 1280,
+                "height": 720,
+                "jpgBytes": dest.stat().st_size,
+                "jpgSha256": sha256(dest),
+                "pngSha256": sha256(source),
+            })
+    manifest["e04Screens"] = create_e04_comparisons(Path(__file__).resolve().parents[1], args.out, jpg)
+    # Fresh capture is technical evidence, never inherited manual approval.
+    for row in manifest["e04Screens"]:
+        row["status"] = "NOT VISUALLY VERIFIED"
+        row["reviewNote"] = "Exact-commit runtime capture; manual approval pending."
+    fourup = args.out / "fourup"
+    fourup.mkdir(exist_ok=True)
+    ids = list(E04_SOURCE_BY_ID)
+    manifest["fourUp"] = []
+    for start in range(0, len(ids), 4):
+        group = ids[start:start+4]
+        # Fourth cell in last batch deliberately repeats A01 as locked city context.
+        display = group + (["A01"] if len(group) == 3 else [])
+        sheet = Image.new("RGB", (2560, 1504), "#21131f")
+        draw = ImageDraw.Draw(sheet)
+        font = ImageFont.truetype("DejaVuSans.ttf", 19)
+        for i, sid in enumerate(display):
+            x, y = (i % 2) * 1280, (i // 2) * 752
+            title = sid + (" (repeated context)" if i >= len(group) else "") + " | " + results["sourceCommit"][:12]
+            draw.text((x + 12, y + 4), title, font=font, fill="#f7e5df")
+            with Image.open(jpg / f"{sid}-runtime.jpg") as im:
+                sheet.paste(im.convert("RGB"), (x, y + 32))
+        dest = fourup / f"E04-{start//4+1:02d}-{group[0]}-{group[-1]}.jpg"
+        sheet.save(dest, "JPEG", quality=92, subsampling=0)
+        manifest["fourUp"].append({"file": str(dest.relative_to(args.out)), "ids": group, "displayIds": display, "sha256": sha256(dest)})
+    assert len(manifest["fourUp"]) == 11 and sum(len(row["ids"]) for row in manifest["fourUp"]) == 43
+    results["e04Screens"] = manifest["e04Screens"]
+    (args.out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    results_path.write_text(json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"status": "PASS", "sourceCommit": manifest["sourceCommit"],
+                      "htmlSha256": manifest["canonicalHtmlSha256"],
+                      "mainScreens": manifest["mainScreenCount"],
+                      "subscreens": manifest["subscreenCount"],
+                      "e04Screens": manifest["e04ScreenCount"],
+                      "jpgScreens": len(manifest["screens"])}, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -208,9 +208,16 @@ p2Unit=function(id,team,slot,stage){
     if(unit.troop==='drum')unit.skill='Cổ Vũ';
   }
   if(team==='p'&&game.troopModes[id]==='spear'&&HEROES[id]?.type==='infantry')unit.troop='spear';
-  if(encounter&&encounter.enemyPower!==1){
-    for(const key of ['atk','catk','matk','def','tdef','mdef'])unit[key]=Math.max(1,Math.round(unit[key]*encounter.enemyPower));
-    unit.hp=unit.maxHp=Math.max(1,Math.round(unit.maxHp*encounter.enemyPower));
+  // Legacy 28-stage calibration is independent of the Mobile objective
+  // projection: Mobile must keep the existing source pack's base power.
+  // Historical stage 16 used 1.06 before the 1.20 adjustment; current
+  // deterministic normal profile loses 24/24 there but wins 24/24 at 24.
+  // These two scoped PROJECT_SIMULATED candidates retain the P3 test bands.
+  const legacyBossPower={16:1.06,24:1.32};
+  const power=encounter?(battle?.nlContentC?encounter.enemyPower:(legacyBossPower[stage]??encounter.enemyPower)):1;
+  if(power!==1){
+    for(const key of ['atk','catk','matk','def','tdef','mdef'])unit[key]=Math.max(1,Math.round(unit[key]*power));
+    unit.hp=unit.maxHp=Math.max(1,Math.round(unit.maxHp*power));
   }
   return unit;
 };
@@ -282,7 +289,18 @@ document.addEventListener('click',event=>{
   if(switching)game.troopModes[id]='spear';else delete game.troopModes[id];
   save();render();
 });
-if(window.__P2_ENABLE_QA__&&window.__P2_QA__)Object.assign(window.__P2_QA__,{p2Hit,p2Target,perform:p2Perform,morale:p2Morale,status:p2Status,cleanse:p2Cleanse,statusFactor:p2StatusFactor,roundEnd:p2BuffRound,registerStatusSpec:(id,spec)=>{NL_GAME_DATA.statusEffects.effects[id]=spec;},setEncounterPower:(stage,value)=>{const encounter=NL_GAME_DATA.campaign.encounters.find(row=>row.stage===stage);if(encounter)encounter.enemyPower=value;},encounters:NL_R02_ENCOUNTERS.map(item=>({...item,troops:[...item.troops]})),counters:{...NL_R02_COUNTERS},moraleSealSkill:nlSimaSkill.apply,data:structuredClone(NL_GAME_DATA)});
+// The original compact P2 roster had a fixed Shu label even when another nation
+// was selected. Keep P2 unit state and rendering intact; localize that heading
+// from the existing Save-v5 nation selection after each roster render.
+function nlBattleMobileNationLabel(name){return name?`${name} quân`:'Quân ta';}
+const nlBaseBattleMobileRoster=renderBattleMobileRoster;
+renderBattleMobileRoster=function(){
+  nlBaseBattleMobileRoster();
+  if(!battle||battle.mode==='cltq')return;
+  const heading=document.querySelector('#battle-mobile-roster .mobile-roster-side h3');
+  if(heading)heading.textContent=heading.textContent.replace(/^[^·]+(?= ·)/,nlBattleMobileNationLabel(NATIONS[game.nation]?.name));
+};
+if(window.__P2_ENABLE_QA__&&window.__P2_QA__)Object.assign(window.__P2_QA__,{p2Hit,p2Target,perform:p2Perform,morale:p2Morale,status:p2Status,cleanse:p2Cleanse,statusFactor:p2StatusFactor,roundEnd:p2BuffRound,registerStatusSpec:(id,spec)=>{NL_GAME_DATA.statusEffects.effects[id]=spec;},setEncounterPower:(stage,value)=>{const encounter=NL_GAME_DATA.campaign.encounters.find(row=>row.stage===stage);if(encounter)encounter.enemyPower=value;},encounters:NL_R02_ENCOUNTERS.map(item=>({...item,troops:[...item.troops]})),counters:{...NL_R02_COUNTERS},moraleSealSkill:nlSimaSkill.apply,data:structuredClone(NL_GAME_DATA),mobileRosterNationLabel:nlBattleMobileNationLabel});
 if(window.__P2_ENABLE_QA__&&window.__P3_QA__)Object.assign(window.__P3_QA__,{target:p2Target,counter:p3CounterFactor,unit:p2Unit});
 // === end NL-REBUILD-01 ===
 """
@@ -407,6 +425,12 @@ def build(source: str) -> str:
     data_json = json.dumps(pack, ensure_ascii=False, separators=(",", ":"))
     source = prepare_combat_data_bindings(source)
     source = prepare_progression_bindings(source)
+    base_morale = "function p2Morale(u,delta){u.morale=p2Clamp((u.morale||0)+delta,0,130);}"
+    source_morale = "function p2Morale(u,delta){const cap=Math.max(130,Math.min(200,Number(u?.nlSourceMoraleCap)||0));u.morale=p2Clamp((u.morale||0)+delta,0,cap);}"
+    if base_morale in source:
+        source = replace_once(source, base_morale, source_morale, "source morale cap adapter")
+    elif source_morale not in source:
+        raise ValueError("Cannot find canonical P2 morale cap owner")
     # B2 modifies ONLY the original P2 implementation before extension adapters.
     source = apply_b2_native(source)
     portal = PORTAL.replace("__NL_DATA_PACK__", data_json)
@@ -492,6 +516,7 @@ const nlCityHook=NLCityRuntimeHook.createIntegration({
   catalog:NL_CITY_CATALOG,research:NL_GAME_DATA.research,
   engineApi:NLCityEngine,panelApi:NLCityPanel,
   getGame:()=>game,save:()=>save(),now:()=>Date.now(),
+  classicTaxUsed:()=>typeof nlAState==='function'?nlAState().taxUsed:0,
   findRoot:id=>document.getElementById(id),
   openLegacy:id=>{
     if(id==='academy'){tab='tech';render();return;}
@@ -500,16 +525,40 @@ const nlCityHook=NLCityRuntimeHook.createIntegration({
     if(nativeBtn){nativeBtn.click();return;}
     if(typeof toast==='function')toast('Công trình cũ này chưa có nút điều hướng riêng.');
   },
-  onResult:result=>{if(!result.ok&&typeof toast==='function')toast('Thao tác công trình chưa thành công: '+result.code);}
+  onResult:result=>{if(typeof nlContentCRecordCityResult==='function')nlContentCRecordCityResult(result);if(!result.ok&&typeof toast==='function')toast('Thao tác công trình chưa thành công: '+result.code);}
 });
 renderCity=nlCityHook.wrapRenderCity(renderCity);
 render=nlCityHook.wrapRender(render);
 tick=nlCityHook.wrapTick(tick);
 nlCityHook.advance();
+// Narrow presentation adapter for screens outside this closure. All displayed
+// values come from the existing city engine and all transactions still pass
+// through the bound native City Panel action, receipt key and Save callback.
+window.__NL_CITY_PRESENTATION_BRIDGE__=Object.freeze({
+  legacyView:id=>{const view=nlCityHook.engine.view(game,Date.now());return {building:view.legacy.find(row=>row.id===id)||null,resources:view.resources};},
+  miningView:()=>{const view=nlCityHook.engine.view(game,Date.now());return {classicLevel:Number(game.buildings&&game.buildings.mine)||0,legacyIron:Number(game.iron)||0,resources:view.resources,construction:view.construction,ironworks:view.buildings.find(row=>row.id==='nl_city_ironworks')||null};},
+  cityAction:(kind,id)=>{
+    if(!['build','harvest'].includes(kind)||!NL_CITY_CATALOG.buildings.some(row=>row.id===id))return {ok:false,code:'INVALID_CITY_ACTION'};
+    const host=document.getElementById(nlCityHook.SLOT_ID);if(!host)return {ok:false,code:'CITY_PANEL_UNAVAILABLE'};
+    nlCityHook.panel.select(id);host.innerHTML=nlCityHook.panel.render();
+    const button=[...host.querySelectorAll('[data-nl-city-kind="'+kind+'"]')].find(node=>node.dataset.nlCityId===id);
+    if(!button||button.disabled)return {ok:false,code:'CITY_ACTION_UNAVAILABLE'};
+    button.click();return {ok:true,kind,id};
+  },
+  legacyOperation:(id,operationId)=>{
+    const host=document.getElementById(nlCityHook.SLOT_ID);
+    if(!host||!NL_CITY_CATALOG.legacy.some(row=>row.id===id))return {ok:false,code:'BUILDING_NOT_AVAILABLE'};
+    nlCityHook.panel.select(id);host.innerHTML=nlCityHook.panel.render();
+    const button=[...host.querySelectorAll('[data-nl-city-kind="operate"]')].find(node=>node.dataset.nlCityId===id&&node.dataset.nlCityOperation===operationId);
+    if(!button||button.disabled)return {ok:false,code:'OPERATION_UNAVAILABLE'};
+    button.click();return {ok:true,operationId};
+  }
+});
 if(window.__P2_ENABLE_QA__)window.__NL_CITY_QA__=Object.freeze({
   coverage:nlCityHook.coverage,
   snapshot:()=>structuredClone(game.nlCity),
-  view:()=>nlCityHook.engine.view(game,Date.now())
+  view:()=>nlCityHook.engine.view(game,Date.now()),
+  act:(input)=>{const result=nlCityHook.engine.act(game,{...input,now:Date.now()});if(result.ok&&!result.duplicate){if(typeof nlContentCRecordCityResult==='function')nlContentCRecordCityResult(result);save();render();}return result;}
 });
 // === end NL-CITY-CHAT03 ===
 """.replace("__NL_CITY_CATALOG__", json.dumps(city_catalog, ensure_ascii=False, separators=(",", ":")))

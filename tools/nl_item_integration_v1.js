@@ -5,17 +5,796 @@
 const NL_ITEM_CATALOGUE = window.NLItemBalanceV1.apply(__NL_ITEMS_CATALOGUE__);
 // Balance B2 changes only 667 project-origin item rules, not Wiki reference rows.
 window.NLItemBalanceV1.economicAudit(NL_ITEM_CATALOGUE);
+const NL_MOBILE_INVENTORY=NL_ITEM_CATALOGUE.mobileSource;
+const NL_MOBILE_EVENT_COLLECTIONS=__NL_MOBILE_EVENT_COLLECTIONS__;
+const NL_MOBILE_EVENT_REWARD_TABLES=__NL_MOBILE_EVENT_REWARD_TABLES__;
+if(NL_MOBILE_INVENTORY?.sourceCounts?.equipment!==399||NL_MOBILE_INVENTORY?.sourceCounts?.items!==746||
+   NL_MOBILE_INVENTORY.runtimeCounts?.activeSourceEquipment!==114||
+   NL_MOBILE_INVENTORY.runtimeCounts?.activeSourceMaterials!==34||
+   NL_MOBILE_INVENTORY.runtimeEquipment?.length!==114||NL_MOBILE_INVENTORY.runtimeMaterials?.length!==34)
+  throw new Error('NL_MOBILE_INVENTORY_SOURCE_COVERAGE_MISMATCH');
+// Keep the immutable normalized source routes separate from the offline merchant adapter.
+function nlMobileFallbackEquipment(source){
+ const exact=new Set(source.runtimeEquipment.map(x=>String(x.sourceId))),slots={1:'weapon',2:'armor',3:'horse',4:'book',5:'cloak',6:'shield',7:'artifact'};
+ const labels={'Vật Công':'atk','Pháp Công':'catk','Mưu Công':'matk','Vật Phòng':'def','Pháp Phòng':'tdef','Mưu Phòng':'mdef','Lính':'hp','Bạo Kích':'crit','Phản Kích':'counter','Né Tránh':'dodge'};
+ return source.equipment.filter(row=>!exact.has(String(row.id))).map(row=>{
+  const stats=Object.fromEntries([...Object.values(labels),'int'].map(k=>[k,0]));
+  for(const a of row.stats||[])if(labels[a.label])stats[labels[a.label]]=Math.max(0,Math.trunc(a.base||0));
+  const quality=source.equipTiers[String(row.quality)]||{},sell=Math.max(1,Math.trunc(row.sell||0));
+  // Original cost and currency code are preserved even when unresolved. No fake source price.
+  const price=Math.max(sell+1,Math.ceil(sell*1.35),500*(1+Number(row.quality||0)));
+  return {id:'mobile-vng-equipment-'+row.id,sourceId:String(row.id),name:row.name,category:'equipment',integration:'PLAYABLE',
+   sourceEdition:'CURRENT_VNG_MOBILE_WIKI',sourceGroup:row.qualityName||'',displayedLevel:row.level,requiredLevel:1,
+   slot:slots[row.type],rarity:row.qualityName||'Thường',stats,sourceStats:row.stats,sourceQuality:row.quality,
+   sourceType:row.type,sourceTypeName:row.typeName,sourceDesc:row.desc||'',sourceIcon:row.icon,
+   sourceAcquisition:{cost:row.cost,costType:row.costType,costName:row.costName,usage:row.usage,upgradeFrom:row.upgradeFrom,upgradeTo:row.upgradeTo},
+   mobileEnhancement:{classification:'SOURCE_EXACT',maxLevel:425,inc:row.cuongHoa.inc,coef:row.cuongHoa.coef,
+    qualityCoef:quality.coef||1,tierName:quality.name||row.qualityName,statScale:.001,formulaId:'VNG_WIKI_BAC_CUONG_HOA_V1'},
+   mobileRefinement:{classification:'SOURCE_EXACT_DATA_WITH_RUNTIME_EFFECTS_UNRESOLVED',slot:String(row.type),sourcePools:source.equipRefine[String(row.type)]},
+   mobileSale:{classification:'SOURCE_EXACT_VALUE_WITH_SIMULATED_CURRENCY',amount:sell,currency:'silver',currencyClassification:'SIMULATED'},
+   acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',minCommander:Math.max(10,Math.min(440,Number(row.level)||10)),shopCost:{silver:price},shopMaterials:[]},
+   enhancementRule:{kind:'MOBILE_WIKI_EXACT',maxLevel:425},
+   fieldProvenance:{name:'SOURCE_EXACT',sourceStats:'SOURCE_EXACT',stats:'DERIVED_FROM_SOURCE',enhancementRule:'SOURCE_EXACT',acquisitionRule:'SIMULATED_FALLBACK'},
+   provenance:{classification:'SOURCE_EXACT',sourceId:'mobile-wiki-equip-detail'}};
+ });
+}
+const NL_MOBILE_FALLBACK_GEAR=nlMobileFallbackEquipment(NL_MOBILE_INVENTORY);
+if(NL_MOBILE_FALLBACK_GEAR.length!==285)throw Error('MOBILE_FALLBACK_GEAR_COUNT_DRIFT');
+const NL_MOBILE_GEAR_ALL=[...NL_MOBILE_INVENTORY.runtimeEquipment,...NL_MOBILE_FALLBACK_GEAR];
+const nlMobileGearRaw=new Map(NL_MOBILE_INVENTORY.equipment.map(x=>[String(x.id),x]));
+for(const row of NL_MOBILE_GEAR_ALL){
+ const raw=nlMobileGearRaw.get(String(row.sourceId)),to=nlMobileGearRaw.get(String(raw?.upgradeTo?.id));
+ if(raw&&to&&raw.type===to.type&&(to.level>raw.level||to.level===raw.level&&to.quality>raw.quality)){
+  row.mobilePromotion={to:'mobile-vng-equipment-'+to.id,sourceName:to.name,kind:raw.upgradeKind||'upgrade',sourceRelation:'SOURCE_EXACT',costClassification:'SIMULATED'};
+ }
+}
+NL_ITEM_CATALOGUE.equipment.push(...NL_MOBILE_GEAR_ALL);
+NL_ITEM_CATALOGUE.items.push(...NL_MOBILE_INVENTORY.runtimeMaterials);
+function nlMobileSourceBundles(source){
+ const awakening=new Set(['Bánh Bao','Thịt','Rượu','Trân Châu','Ngọc Bôi','Kim Lô','Hổ Phách','Lam Bảo Thạch','Lang Nha Ngọc','Băng Tuyết Liên','Linh Chi Rừng','Hà Thủ Ô Trăm Năm','Thanh Liên','Bàn Đào','Nhân Sâm Quả','Quỳnh Tương','Chu Quả','Thiên Mai','Hoàng Trung Lý']);
+ const bundles=[];
+ // Additional fixed source rewards are connected to existing growth wallets.
+ // Source quantities are exact; point and legacy material conversions, and merchant prices, are SIMULATED.
+ const direct={
+  'res_120':{output:{name:'Linh Lăng-Thanh',qty:1,wallet:'horse-points',factor:350000},price:350000,gate:300},
+  'res_121':{output:{name:'Linh Lăng-Tinh',qty:1,wallet:'horse-points',factor:620000},price:620000,gate:350},
+  'res_122':{output:{name:'Linh Lăng-Cống',qty:1,wallet:'horse-points',factor:930000},price:930000,gate:400},
+  'res_119':{output:{name:'Thanh Trĩ Thảo',qty:1,wallet:'horse-points',factor:175000},price:175000,gate:250},
+  'res_114':{output:{name:'Mệnh Hồn Luyện Ngọc',qty:1,wallet:'destiny-jade'},price:2500,gate:400},
+  'res_123':{output:{name:'Điểm Khoa Kỹ',qty:1,wallet:'science'},price:500,gate:100},
+  'res_95':{output:{name:'Hổ Phù',qty:1,wallet:'tiger-token'},price:500000,gate:210},
+  'res_107':{output:{name:'Long Phượng Bội',qty:1,wallet:'beauty-pendant'},price:5000,gate:100},
+  '539':{output:{name:'EXP chúa công',qty:100,maxQty:200,wallet:'commander-xp'},price:4000,gate:10},
+  '540':{output:{name:'EXP chúa công',qty:500,maxQty:800,wallet:'commander-xp'},price:18000,gate:30},
+  '541':{output:{name:'EXP chúa công',qty:1500,maxQty:2000,wallet:'commander-xp'},price:45000,gate:80},
+  '607':{output:{name:'EXP chúa công',qty:3200,maxQty:4000,wallet:'commander-xp'},price:90000,gate:150},
+  '1067':{output:{name:'Bạc',qty:1000000,wallet:'silver'},price:1100000,gate:100},
+  '1063':{output:{name:'Lệnh Phái Vũ Khí ĐB',qty:4,wallet:'weapon-core'},price:2800},
+  '1062':{output:{name:'Lệnh Phái Vũ Khí ĐB',qty:2,wallet:'weapon-core'},price:1400},
+  '1061':{output:{name:'Lăng La',qty:2,wallet:'stack',itemId:'mobile-vng-item-fam_10'},price:4200},
+  '1055':{output:{name:'Cỏ Khô',qty:1,wallet:'horse-points',factor:700000},price:700000,gate:250},
+  '1059':{output:{name:'Chiến Tích',qty:50000,wallet:'seal-credit'},price:100000,gate:100},
+  '1072':{output:{name:'Phôi Vạn Năng',qty:1,wallet:'blank'},price:1500,gate:100},
+  'res_79':{output:{name:'Cỏ Khô',qty:1,wallet:'horse-points',factor:700000},price:700000,gate:250},
+  'res_96':{output:{name:'Cỏ Khô Nhỏ',qty:1,wallet:'horse-points',factor:10000},price:10000,gate:250},
+  '1109':{output:{name:'Thư Linh-Cao',qty:10,wallet:'book-exp',factor:1000},price:22000},
+  '1149':{output:{name:'Lệnh Phái Vũ Khí ĐB',qty:6,wallet:'weapon-core',factor:1},price:4000},
+  '1152':{output:{name:'Mệnh Hồn Luyện Ngọc',qty:1,wallet:'destiny-jade',factor:1},price:2500},
+  '1227':{output:{name:'Thanh Trĩ Thảo',qty:175000,wallet:'horse-points',factor:1},price:175000,gate:250}
+ };
+ for(const row of source.items){
+  const fixed=direct[String(row.id)]||(String(row.id).startsWith('res_')&&awakening.has(row.name)?{output:{name:row.name,qty:1,wallet:'awakening'},price:8,gate:10}:null);
+  if(fixed){
+   bundles.push({id:'mobile-vng-item-'+row.id,sourceId:String(row.id),name:row.name,category:'consumable',integration:'PLAYABLE',
+    sourceEdition:'CURRENT_VNG_MOBILE_WIKI',sourceCategory:row.typeName,sourceDesc:row.desc,sourceIcon:row.icon,provenance:{classification:'SOURCE_EXACT'},
+    acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',shopCost:{silver:fixed.price},minCommander:fixed.gate||0},
+    effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:[fixed.output],minCommander:fixed.gate||0,classification:'SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'}});
+   continue;
+  }
+  const match=String(row.desc||'').match(/^Mở(?:.+?)? nhận:\s*(.+)$/u);if(!match)continue;
+  let body=match[1].replace(/, có thể dùng để.+$/u,'').replace(/\.$/,'');
+  const parts=body.split(/,\s*/),outputs=[];
+  for(const part of parts){
+   const entry=part.match(/^(.+?)\s+x(\d+)$/u);if(!entry)break;
+   const name=entry[1],qty=Number(entry[2]),wallet=awakening.has(name)?'awakening':name==='Điểm Khoa Kỹ'?'science':name==='Huân Đỉnh'?'tripod':null;
+   if(!wallet||!Number.isSafeInteger(qty)||qty<=0)break;outputs.push({name,qty,wallet});
+  }
+  if(outputs.length!==parts.length||!outputs.length)continue;
+  const price=outputs.reduce((sum,x)=>sum+x.qty*(x.wallet==='awakening'?8:x.wallet==='science'?500:1000),0);
+  bundles.push({id:'mobile-vng-item-'+row.id,sourceId:String(row.id),name:row.name,category:'consumable',integration:'PLAYABLE',sourceEdition:'CURRENT_VNG_MOBILE_WIKI',
+   sourceCategory:row.typeName,sourceDesc:row.desc,sourceIcon:row.icon,provenance:{classification:'SOURCE_EXACT'},
+   acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',shopCost:{silver:price}},
+   effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs,classification:'SOURCE_EXACT_QUANTITIES'}});
+ }
+ return bundles;
+}
+const NL_MOBILE_BUNDLES=nlMobileSourceBundles(NL_MOBILE_INVENTORY);
+for(const row of NL_MOBILE_BUNDLES){
+ const i=NL_ITEM_CATALOGUE.items.findIndex(x=>x.id===row.id);
+ if(i>=0)NL_ITEM_CATALOGUE.items[i]=row;else NL_ITEM_CATALOGUE.items.push(row);
+}
+// Promote the six explicit source exchange links; only base ingredients are sold.
+function nlMobileExchangeMaterials(source){
+ const byId=new Map(source.items.map(x=>[String(x.id),x])),recipes=new Map(),ids=new Set(),outputs=new Set();
+ for(const row of source.items)for(const link of row.usage?.exchangeFrom||[]){
+  const from=String(link.from),to=String(row.id),need=Number(link.scale);
+  if(!from.startsWith('mat_')||!to.startsWith('mat_')||!byId.has(from)||from===to||!Number.isSafeInteger(need)||need<2||recipes.has(from))continue;
+  recipes.set(from,{output:'mobile-vng-item-'+to,needPieces:need,silverCost:0,outputQuantity:1,kind:'CRAFT_REAGENT',classification:'SOURCE_RATIO_WITH_SIMULATED_ZERO_FEE'});ids.add(from);ids.add(to);outputs.add(to);
+ }
+ return [...ids].map(id=>{const row=byId.get(id),base=!outputs.has(id);return {id:'mobile-vng-item-'+id,sourceId:id,name:row.name,category:'material',integration:'PLAYABLE',
+  sourceEdition:'CURRENT_VNG_MOBILE_WIKI',sourceCategory:row.typeName,sourceDesc:row.desc||'',sourceIcon:row.icon,provenance:{classification:'SOURCE_EXACT'},
+  acquisitionRule:base?{kind:'SHOP',classification:'SIMULATED_FALLBACK',shopCost:{silver:1200},minCommander:100}:{kind:'MATERIAL_EXCHANGE',classification:'SOURCE_EXACT'},
+  effectRule:recipes.get(id)||null};});
+}
+const NL_MOBILE_EXCHANGE=nlMobileExchangeMaterials(NL_MOBILE_INVENTORY);
+if(NL_MOBILE_EXCHANGE.length!==9||NL_MOBILE_EXCHANGE.filter(x=>x.effectRule).length!==6)throw Error('MOBILE_MATERIAL_EXCHANGE_DRIFT');
+for(const row of NL_MOBILE_EXCHANGE){
+ const i=NL_ITEM_CATALOGUE.items.findIndex(x=>x.id===row.id);
+ if(i>=0)NL_ITEM_CATALOGUE.items[i]=row;else NL_ITEM_CATALOGUE.items.push(row);
+}
+// Exact Thống Soái book identities; shop price is an explicit offline fallback
+// because the public Wiki item rows publish no acquisition route or currency.
+function nlMobileEliteMaterials(source){
+ const wanted=new Map([['mat_63','Quỷ Cốc Thư'],['mat_73','Sách Dũng Khí'],['mat_74','Sách Ý Chí'],['mat_75','Sách Sức Bền'],['mat_76','Sách Võ Kỹ'],['mat_77','Sách Nhanh Nhẹn']]);
+ const byId=new Map(source.items.map(x=>[String(x.id),x]));
+ return [...wanted].map(([id,name])=>{
+  const raw=byId.get(id);if(!raw||raw.name!==name)throw Error('MOBILE_ELITE_MATERIAL_SOURCE_DRIFT:'+id);
+  return {id:'mobile-vng-item-'+id,sourceId:id,name:raw.name,category:'material',integration:'PLAYABLE',
+   sourceEdition:'CURRENT_VNG_MOBILE_WIKI',sourceCategory:raw.typeName,sourceDesc:raw.desc||'',sourceIcon:raw.icon,
+   provenance:{classification:'SOURCE_EXACT'},sourceAcquisition:{classification:'UNRESOLVED_NO_PUBLIC_WIKI_ROUTE'},
+   stackLimit:1000000,fieldProvenance:{stackLimit:'SIMULATED_CAPACITY_ADAPTER'},
+   acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',minCommander:1,shopCost:{silver:12}},effectRule:null};
+ });
+}
+const NL_MOBILE_ELITE_MATERIALS=nlMobileEliteMaterials(NL_MOBILE_INVENTORY);
+for(const row of NL_MOBILE_ELITE_MATERIALS){
+ const i=NL_ITEM_CATALOGUE.items.findIndex(x=>x.id===row.id);
+ if(i>=0)NL_ITEM_CATALOGUE.items[i]=row;else NL_ITEM_CATALOGUE.items.push(row);
+}
+// Ordinary Tri Kỷ gifts: exact XP/score gate; merchant price follows existing gift adapter.
+const NL_MOBILE_GIFTS=NL_MOBILE_INVENTORY.items.filter(row=>[0,1].includes(row.gift?.famousType)&&Number.isSafeInteger(row.gift.effect)&&row.gift.effect>0).map(row=>({
+ id:'mobile-vng-item-'+row.id,sourceId:String(row.id),name:row.name,category:'material',integration:'PLAYABLE',
+ sourceEdition:'CURRENT_VNG_MOBILE_WIKI',sourceCategory:row.typeName,sourceDesc:row.desc||'',sourceIcon:row.icon,
+ provenance:{classification:'SOURCE_EXACT'},sourceGift:{effect:row.gift.effect,needScore:row.gift.needScore||0,famousType:row.gift.famousType,classification:row.gift.famousType===1?'SIMULATED_GENERIC_PREFERENCE_GIFT':'SOURCE_EXACT_AMOUNT'},
+ acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',shopCost:{silver:row.gift.effect*2}},effectRule:null
+}));
+if(NL_MOBILE_GIFTS.length!==17)throw Error('MOBILE_GIFT_COUNT_DRIFT');
+for(const row of NL_MOBILE_GIFTS){const idx=NL_ITEM_CATALOGUE.items.findIndex(x=>x.id===row.id);if(idx>=0)NL_ITEM_CATALOGUE.items[idx]=row;else NL_ITEM_CATALOGUE.items.push(row);}
+// Explicit name + level matches only. Source states the reagent identity, not quantity.
+function nlMobileCraftLinks(source){
+ const gear=new Map(source.equipment.map(x=>[String(x.id),x])),eligible=new Set(),links=[];
+ for(const row of source.equipment){const to=gear.get(String(row.upgradeTo?.id));if(to&&row.type===to.type&&(to.level>row.level||to.level===row.level&&to.quality>row.quality))eligible.add(String(to.id));}
+ for(const row of source.items){
+  const desc=String(row.desc||'');if(!/^Dùng (?:để )?ghép /u.test(desc))continue;
+  for(const clause of desc.replace(/^Dùng (?:để )?ghép /u,'').replace(/\.$/,'').split(/\s+và\s+/u)){
+   const match=clause.match(/^(.+?)\s+\(Trang bị Lv(\d+)\)$/iu);if(!match)continue;
+   const candidates=source.equipment.filter(g=>g.name===match[1]&&g.level===Number(match[2])&&eligible.has(String(g.id)));
+   if(candidates.length!==1)continue;
+   links.push({sourceId:String(row.id),id:'mobile-vng-item-'+row.id,name:row.name,to:'mobile-vng-equipment-'+candidates[0].id,toName:candidates[0].name,level:candidates[0].level,quantity:1});
+  }
+ }
+ return links;
+}
+const NL_MOBILE_CRAFT_LINKS=nlMobileCraftLinks(NL_MOBILE_INVENTORY);
+const craftByDest=new Map(NL_MOBILE_CRAFT_LINKS.map(x=>[x.to,x]));
+const craftMaterials=new Map(NL_MOBILE_CRAFT_LINKS.map(x=>[x.id,x]));
+if(NL_MOBILE_CRAFT_LINKS.length!==82||craftByDest.size!==82||craftMaterials.size!==49)throw Error('MOBILE_CRAFT_SOURCE_DRIFT');
+let nlCraftNewMaterialCount=0;
+for(const [id,link] of craftMaterials){
+ const index=NL_ITEM_CATALOGUE.items.findIndex(x=>x.id===id),prior=index>=0?NL_ITEM_CATALOGUE.items[index]:null,raw=NL_MOBILE_INVENTORY.items.find(x=>String(x.id)===link.sourceId);
+ if(prior?.integration==='PLAYABLE'){prior.sourceCraftTargets=NL_MOBILE_CRAFT_LINKS.filter(x=>x.id===id).map(x=>x.toName);continue;}
+ const row={id,sourceId:link.sourceId,name:link.name,category:'material',integration:'PLAYABLE',sourceEdition:'CURRENT_VNG_MOBILE_WIKI',sourceCategory:raw.typeName,sourceDesc:raw.desc,sourceIcon:raw.icon,provenance:{classification:'SOURCE_EXACT'},
+ sourceCraftTargets:NL_MOBILE_CRAFT_LINKS.filter(x=>x.id===id).map(x=>x.toName),
+ acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',minCommander:Math.max(10,link.level-20),shopCost:{silver:Math.max(600,link.level*12)}},effectRule:null};
+ if(index>=0)NL_ITEM_CATALOGUE.items[index]=row;else NL_ITEM_CATALOGUE.items.push(row);nlCraftNewMaterialCount++;
+}
+for(const gear of NL_MOBILE_GEAR_ALL){const link=craftByDest.get(gear.mobilePromotion?.to);if(link)gear.mobilePromotion.materials=[{id:link.id,name:link.name,quantity:link.quantity,classification:'SOURCE_IDENTITY_SIMULATED_QUANTITY'}];}
+// Series-only descriptions: the source names the set and level, not individual gear.
+ // Within each unique level band, add the common reagent to every valid promotion.
+ // This is a SIMULATED group-to-member mapping; precise single-item links remain intact.
+function nlMobileSeriesCraftLinks(source){
+ const by=new Map(source.equipment.map(x=>[String(x.id),x])),eligible=new Set(),out=[];
+ for(const g of source.equipment){const to=by.get(String(g.upgradeTo?.id));if(to&&g.type===to.type&&(to.level>g.level||to.level===g.level&&to.quality>g.quality))eligible.add(String(to.id));}
+ const groups=source.items.filter(x=>/ghép (?:Trang Bị .+|Thao ThiếtTrang Bị) \(Trang bị Lv\d+\)/iu.test(x.desc||''));
+ for(const r of groups){const level=Number(String(r.desc).match(/Lv(\d+)\)/i)?.[1]);const band=source.equipment.filter(g=>g.level===level&&eligible.has(String(g.id)));
+  if(!band.length||groups.filter(x=>Number(String(x.desc).match(/Lv(\d+)\)/i)?.[1])===level).length!==1||band.length>7)continue;
+  for(const g of band)out.push({id:'mobile-vng-item-'+r.id,sourceId:String(r.id),name:r.name,to:'mobile-vng-equipment-'+g.id,toName:g.name,level,quantity:1,classification:'SIMULATED_SERIES_MEMBERSHIP_AND_QUANTITY'});
+ }
+ return out;
+}
+const NL_MOBILE_SERIES_CRAFT=nlMobileSeriesCraftLinks(NL_MOBILE_INVENTORY);
+const seriesMaterials=new Map(NL_MOBILE_SERIES_CRAFT.map(x=>[x.id,x])),seriesByDest=new Map(NL_MOBILE_SERIES_CRAFT.map(x=>[x.to,x]));
+if(NL_MOBILE_SERIES_CRAFT.length!==89||seriesMaterials.size!==13||seriesByDest.size!==89)throw Error('MOBILE_SERIES_CRAFT_DRIFT');
+let nlSeriesNewMaterialCount=0;
+for(const [id,link] of seriesMaterials){
+ const index=NL_ITEM_CATALOGUE.items.findIndex(x=>x.id===id),prior=index>=0?NL_ITEM_CATALOGUE.items[index]:null,raw=NL_MOBILE_INVENTORY.items.find(x=>String(x.id)===link.sourceId);
+ const targets=NL_MOBILE_SERIES_CRAFT.filter(x=>x.id===id).map(x=>x.toName);
+ if(prior?.integration==='PLAYABLE'){prior.sourceCraftTargets=targets;continue;}
+ const row={id,sourceId:link.sourceId,name:link.name,category:'material',integration:'PLAYABLE',sourceEdition:'CURRENT_VNG_MOBILE_WIKI',sourceCategory:raw.typeName,sourceDesc:raw.desc,sourceIcon:raw.icon,provenance:{classification:'SOURCE_EXACT'},sourceCraftTargets:targets,
+ acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',minCommander:Math.max(10,link.level-20),shopCost:{silver:Math.max(1000,link.level*18)}},effectRule:null};
+ if(index>=0)NL_ITEM_CATALOGUE.items[index]=row;else NL_ITEM_CATALOGUE.items.push(row);nlSeriesNewMaterialCount++;
+}
+for(const gear of NL_MOBILE_GEAR_ALL){const link=seriesByDest.get(gear.mobilePromotion?.to);if(link){const materials=gear.mobilePromotion.materials||[];if(!materials.some(m=>m.id===link.id))gear.mobilePromotion.materials=[...materials,{id:link.id,name:link.name,quantity:link.quantity,classification:link.classification}];}}
+// Reset permits only recorded Mobile quality payments; other hero investments are preserved.
+const NL_MOBILE_RESET_ITEMS=NL_MOBILE_INVENTORY.items.filter(row=>['842','1235'].includes(String(row.id))).map(row=>({
+ id:'mobile-vng-item-'+row.id,sourceId:String(row.id),name:row.name,category:'material',integration:'PLAYABLE',sourceEdition:'CURRENT_VNG_MOBILE_WIKI',sourceCategory:row.typeName,sourceDesc:row.desc,sourceIcon:row.icon,
+ provenance:{classification:'SOURCE_EXACT'},sourceReset:String(row.id)==='1235'?'super':'normal',
+ acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',minCommander:100,shopCost:{silver:String(row.id)==='1235'?100000:30000}},effectRule:null
+}));
+if(NL_MOBILE_RESET_ITEMS.length!==2)throw Error('MOBILE_RESET_SOURCE_DRIFT');
+for(const row of NL_MOBILE_RESET_ITEMS){const index=NL_ITEM_CATALOGUE.items.findIndex(x=>x.id===row.id);if(index>=0)NL_ITEM_CATALOGUE.items[index]=row;else NL_ITEM_CATALOGUE.items.push(row);}
+function nlMobileWikiRecord(row){
+ return {id:String(row.id),type:row.type,typeName:row.typeName,quality:row.quality,qualityName:row.qualityName,
+  series:row.series,level:row.level,cost:row.cost,costType:row.costType,costName:row.costName,sell:row.sell,
+  upgradeKind:row.upgradeKind,flag:row.flag,cuongHoa:row.cuongHoa,gift:row.gift,upgradeFrom:row.upgradeFrom,
+  upgradeTo:row.upgradeTo,stats:row.stats,refundGold:row.refundGold,refundTiers:row.refundTiers,
+  usage:row.usage,desc:row.desc||''};
+}
+// === WIKI-TYPED-ITEMS ===
+function nlTypedWikiFallback(row,source,tier){
+ const fold=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+ const name=fold(row.name),desc=fold(row.desc),both=name+' '+desc,group=row.typeName;
+ const output=(wallet,qty,extra={})=>({name:row.name,qty,wallet,...extra});
+ const resource={
+  'bac':'silver','vang':'gold','lua':'grain','quan luong':'grain','chien cong':'merit','quan cong':'merit','hon tuong':'hero-soul','chien tich':'seal-credit','quan lenh':'orders','thuong lenh':'orders','linh':'reserve','ho phu':'tiger-token','diem khoa ky':'science','huan dinh':'tripod','long phuong boi':'beauty-pendant','exp chua cong':'commander-xp','menh hon luyen ngoc':'destiny-jade','da toi luyen':'tempering-stone','phoi van nang':'blank','manh binh thu ngau nhien':'book-fragment','manh phoi van nang ngau nhien':'blank','lenh phai vu khi db':'weapon-core'
+ };
+ const exactAwakeningNames=new Set(['banh bao','thit','ruou','tran chau','ngoc boi','kim lo','ho phach','lam bao thach','lang nha ngoc','bang tuyet lien','linh chi rung','ha thu o tram nam','thanh lien','ban dao','nhan sam qua','quynh tuong','chu qua','thien mai','hoang trung ly']);
+
+ // Parse complete named loot tables, preserving actual stack identities and all options.
+ // Missing quantities and lottery probabilities are explicitly simulated, never source claims.
+ const id=String(row.id),keys={'1233':'res_125'};
+ if(id==='635'&&name==='heo vang may man'&&/128\s*[-–]\s*188\s*vang/.test(desc)&&/nhieu bac/.test(desc))
+  return {route:'lucky-gold-pig',outputs:[
+   {name:'Vàng',qty:128,maxQty:188,wallet:'gold'},
+   {name:'Bạc',qty:1000,wallet:'silver'}
+  ],classification:'SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER'};
+ if(id==='mat_83'&&/8 gio/.test(desc)&&/tinh nhue/.test(desc))
+  return {route:'elite-speedup',outputs:[{name:'Tăng tốc Tinh Nhuệ 8 giờ',qty:1,wallet:'elite-speedup'}],classification:'SIMULATED_TYPED_WIKI_ADAPTER',shopCostSilver:4800};
+ const gearBoxes={'411':5,'412':6,'413':7,'309':5,'310':6,'311':7,'436':5,'437':6,'438':7};
+ if(Object.hasOwn(gearBoxes,id)&&/xac suat[^.]{0,60}trang bi (do|tim|cam)/.test(desc)){
+   const quality=gearBoxes[id];
+   return {route:'source-gear-lottery',outputs:[{name:'Trang bị '+({5:'đỏ',6:'tím',7:'cam'})[quality],qty:1,wallet:'equipment-lottery',quality,chance:.25,consolationSilver:100}],classification:'SIMULATED_TYPED_WIKI_ADAPTER',shopCostSilver:Math.max(1200,quality*400)};
+ }
+ const all=Array.isArray(source?.items)?source.items:[];
+ if(id==='res_101'&&group==='Tài Nguyên'&&/Dùng ở Dinh Phủ có thể khiến Đường Ai Nấy Đi hoàn trả 100% quà/u.test(String(row.desc||'')))
+  return {route:'divorce-beauty',effect:'SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'};
+ const collection=NL_MOBILE_EVENT_COLLECTIONS.collections.find(c=>c.members.some(x=>String(x.sourceId)===id));
+ if(collection){
+  return {route:'source-event-collection-'+collection.id,eventCollection:{
+   id:collection.id,name:collection.name,sourceActivity:collection.sourceActivity,
+   members:collection.members.map(x=>'mobile-vng-item-'+x.sourceId),outputs:collection.outputs.map(x=>({...x})),
+   shopCostSilverEach:collection.shopCostSilverEach,sourceItemIdentity:'SOURCE_EXACT',
+   acquisitionClassification:NL_MOBILE_EVENT_COLLECTIONS.acquisitionClassification,
+   rewardClassification:NL_MOBILE_EVENT_COLLECTIONS.rewardClassification
+  }};
+ }
+ const rewardBox=NL_MOBILE_EVENT_REWARD_TABLES.rewardBoxes.find(x=>String(x.sourceId)===id);
+ if(rewardBox){
+  const outputs=[{name:rewardBox.avatarName,qty:1,wallet:'avatar',avatarId:'mobile-vng-item-'+rewardBox.avatarId,
+   mapping:'SIMULATED_AVATAR_COLLECTION'}];
+  outputs.push(...NL_MOBILE_EVENT_REWARD_TABLES.sharedRewards.map(x=>({...x})));
+  outputs.push(...(rewardBox.set==='anniversary9'?NL_MOBILE_EVENT_REWARD_TABLES.anniversary9Rewards:NL_MOBILE_EVENT_REWARD_TABLES.zodiacRewards)
+   .map(x=>({...x})));
+  return {route:'event-reward-table-'+rewardBox.set,outputs,random:true,
+   minCommander:NL_MOBILE_EVENT_REWARD_TABLES.minimumCommander,
+   shopCostSilver:NL_MOBILE_EVENT_REWARD_TABLES.shopCostSilver,
+   drawClassification:NL_MOBILE_EVENT_REWARD_TABLES.drawClassification,
+   acquisitionClassification:NL_MOBILE_EVENT_REWARD_TABLES.merchantClassification,
+   classification:'SIMULATED_EVENT_REWARD_TABLE'};
+ }
+ const avatarBox=NL_MOBILE_EVENT_REWARD_TABLES.avatarBoxes.find(x=>String(x.sourceId)===id);
+ if(avatarBox)return {route:'event-avatar-unlock',avatarUnlock:{id:'mobile-vng-item-'+avatarBox.avatarId,
+  name:avatarBox.name,classification:'SIMULATED_COSMETIC_COLLECTION'},
+  outputs:[{name:avatarBox.name,qty:1,wallet:'avatar',avatarId:'mobile-vng-item-'+avatarBox.avatarId,
+   mapping:'SIMULATED_AVATAR_COLLECTION'}],random:false,minCommander:0,
+  classification:'SIMULATED_AVATAR_UNLOCK'};
+ const exchangeSpecs={
+  mat_53:{name:'ngoa long chuong',cues:['chien tich','danh pham','sach ky nang','quan cong'],minCommander:10,optionBasis:'SOURCE_EXACT_CATEGORIES',outputs:[
+   {name:'Chiến Tích',qty:100,wallet:'seal-credit'},
+   {name:'Danh Phẩm',qty:10,wallet:'prestige'},
+   {name:'Sách Kỹ Năng',qty:1,wallet:'book-fragment'},
+   {name:'Quân Công',qty:100,wallet:'merit'}
+  ]},
+  mat_62:{name:'bach khu lenh',cues:['dung doi tai nguyen hiem'],minCommander:80,optionBasis:'SIMULATED_ACTIVITY_RESOURCE_POOL',outputs:[
+   {name:'Hổ Phù',qty:1,wallet:'tiger-token'},
+   {name:'Mệnh Hồn Luyện Ngọc',qty:1,wallet:'destiny-jade'},
+   {name:'Tranh Long Ngọc',qty:10,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'},
+   {name:'Chiến Tích',qty:250,wallet:'seal-credit'}
+  ]},
+  res_126:{name:'long van kim thu',cues:['mo kho bau ngoa long','doi cac loai tai nguyen quy'],minCommander:50,optionBasis:'SIMULATED_ACTIVITY_RESOURCE_POOL',outputs:[
+   {name:'Ngọc Chiến Hồn',qty:1,wallet:'stack',itemId:'mobile-vng-item-res_100'},
+   {name:'Tranh Long Ngọc',qty:50,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'},
+   {name:'Chiến Tích',qty:1000,wallet:'seal-credit'},
+   {name:'Mệnh Hồn Luyện Ngọc',qty:2,wallet:'destiny-jade'}
+  ]}
+ };
+ const exchange=exchangeSpecs[id];
+ if(exchange&&name===exchange.name&&exchange.cues.every(cue=>desc.includes(cue)))
+  return {route:'source-choice-exchange',minCommander:exchange.minCommander,optionBasis:exchange.optionBasis,
+   classification:'SIMULATED_MOBILE_RESOURCE_EXCHANGE',outputs:exchange.outputs.map(x=>({...x}))};
+ const levelGift=name.match(/^qua cap (\d+)$/);
+ if(levelGift){
+  const rank=Number(levelGift[1]),chain=all.filter(x=>/^qua cap \d+$/.test(fold(x.name)));
+  const prev=chain.find(x=>fold(x.name)==='qua cap '+(rank-1)),next=chain.find(x=>fold(x.name)==='qua cap '+(rank+1));
+  const gate=rank===1?10:Number(fold(prev?.desc).match(/thanh chinh lv(\d+) mo/)?.[1]);
+  const prefix=String(row.desc||'').match(/^Gồm:\s*Quà Cấp\s+\d+\s*\([^)]*\)\s*,?\s*/i);
+  if(!prefix||!Number.isSafeInteger(gate)||gate<10)return null;
+  const rewards=[],substitutions=[];
+  if(next)rewards.push({name:next.name,qty:1,wallet:'stack',itemId:'mobile-vng-item-'+next.id});
+  else substitutions.push('Không có hồ sơ Quà Cấp '+(rank+1)+'; kết thúc chuỗi ở cấp '+rank);
+  const aliases={'tranh long ngoc':'res_16'};
+  const awakening=new Set(['banh bao','thit','ruou','tran chau','ngoc boi','kim lo']);
+  const gear=new Set(['vuong kiem','no yen khai','bao nguyet','tu dan lenh','bach ly','bat nha khai','giac ky lan','don giap thu']);
+  for(const part of String(row.desc).slice(prefix[0].length).replace(/[.]$/,'').split(/,\s*/)){
+   const m=part.match(/^(.+?)\s+x(\d+)$/i);if(!m)return null;
+   const label=m[1].trim(),key=fold(label),qty=Number(m[2]);
+   if(!Number.isSafeInteger(qty)||qty<1)return null;
+   if(resource[key]){rewards.push({name:label,qty,wallet:resource[key]});continue;}
+   if(awakening.has(key)){rewards.push({name:label,qty,wallet:'awakening'});continue;}
+   const targets=all.filter(x=>fold(x.name)===key),target=aliases[key]?all.find(x=>String(x.id)===aliases[key]):targets.length===1?targets[0]:targets.find(x=>String(x.id).startsWith('res_'));
+   if(target){rewards.push({name:label,qty,wallet:'stack',itemId:'mobile-vng-item-'+target.id});if(aliases[key])substitutions.push(label+' → '+target.name);continue;}
+   if(/^(cong|phong|binh) van lv\d+$/.test(key)){rewards.push({name:label,qty,wallet:'tempering-stone',factor:Number(key.match(/\d+$/)[0])});substitutions.push(label+' → đá tôi luyện (SIMULATED)');continue;}
+   if(gear.has(key)){rewards.push({name:label,qty,wallet:'blank'});substitutions.push(label+' → phôi (SIMULATED)');continue;}
+   return null;
+  }
+  return {route:'level-gift-chain',outputs:rewards,minCommander:gate,levelGift:rank,substitutions};
+ }
+ // Fixed-value and random-one gold festival rewards: explicit source amounts,
+ // seeded equal odds only where Wiki does not disclose the distribution.
+ const goldIds=new Set(['713','740','769','850','808','1142','1202','811','1141','1103','853','1044','1201','1241','1237','1243','1239']);
+ if(goldIds.has(id)){
+  const amounts=[...desc.matchAll(/(\d+)\s+vang\b/g)].map(m=>Number(m[1]));
+  if(!amounts.length&&['1241','1237','1243','1239'].includes(id))amounts.push(888);
+  if(amounts.length&&amounts.every(n=>Number.isSafeInteger(n)&&n>0))return {route:'festival-gold',outputs:amounts.map(qty=>({name:'Vàng',qty,wallet:'gold'})),random:amounts.length>1};
+ }
+ const direct={'1070':'562','1069':null,'1194':null};
+ if(direct[id]){
+  const target=all.find(x=>String(x.id)===direct[id]);
+  if(target)return {route:'named-loot-all',outputs:[{name:target.name,qty:1,wallet:'stack',itemId:'mobile-vng-item-'+target.id}]};
+ }
+ if(id==='1060')return {route:'resource-reserve',outputs:[{name:'Lính',qty:600,wallet:'reserve'}]};
+ if(['694','1089','res_125','856','560','561','562'].includes(id))return {route:id==='856'?'elite-reset-token':['560','561','562'].includes(id)?'hero-reset-token':'locked-chest-key',material:true,outputs:[]};
+ if(id==='1233'){
+  const stack=(id,qty)=>({name:id,qty,wallet:'stack',itemId:'mobile-vng-item-'+id});
+  return {route:'named-loot-random',random:true,requiredKey:'mobile-vng-item-res_125',outputs:[
+   stack('res_126',1),stack('res_16',100),{name:'Đá Tôi Luyện',qty:10,wallet:'tempering-stone'},
+   stack('fam_5',3),stack('fam_10',10),stack('fam_6',3),stack('fam_9',3),
+   {name:'Lính',qty:1000,wallet:'reserve'},{name:'Chiến Tích',qty:10000,wallet:'seal-credit'},stack('res_36',150)
+  ]};
+ }
+ const rawDesc=String(row.desc||'');
+ const repeatableFrame=id==='1092'&&rawDesc.match(/^Mở nhận\s+(Khung Bá Nghiệp Khởi Hành)\s+và\s+300 Tranh Long Ngọc,\s*mở nhiều lần chỉ có thể chọn Tranh Long Ngọc\.?$/iu);
+ if(repeatableFrame){
+  const frame=repeatableFrame[1].trim(),avatarId='mobile-cosmetic-'+fold(frame).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,110);
+  return {route:'cosmetic-frame-repeat-mobile-ngoc',repeatWhenOwned:true,skipOwnedAvatars:true,minCommander:0,
+   outputs:[{name:frame,qty:1,wallet:'avatar',avatarId,mapping:'SIMULATED_COSMETIC_FRAME_COLLECTION'},
+    {name:'Tranh Long Ngọc',qty:300,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'}],
+   classification:'SIMULATED_COSMETIC_FRAME_REPEAT_CURRENCY'};
+ }
+ const frameUnlock=group==='Rương'&&rawDesc.match(/^Mở\s+nhận\s*:?\s*(Khung(?:\s+(?:Avatar|Ảnh))?\s+.+?)\.?$/iu);
+ if(frameUnlock){
+  const frame=frameUnlock[1].trim(),avatarId='mobile-cosmetic-'+fold(frame).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,110);
+  return {route:'cosmetic-frame-unlock',minCommander:0,quantityClassification:'SIMULATED_DEFAULT_ONE',
+   outputs:[{name:frame,qty:1,wallet:'avatar',avatarId,mapping:'SIMULATED_COSMETIC_FRAME_COLLECTION'}],
+   classification:'SIMULATED_COSMETIC_FRAME_UNLOCK'};
+ }
+ const namedSkinCrate=['753','754','755','756'].includes(id)&&group==='Rương'&&/^Mở\s+chọn\s+nhận\s+1\s+ngoại\s+hình\s+binh\s+chủng\.?$/iu.test(String(row.desc||''));
+ const troopSkinUnlock=group==='Rương'&&(rawDesc.match(/^Mở\s+chọn\s+1\s+tướng\s+nhận\s+\[Ngoại hình binh chủng\]\s*(.+?)(?:,|\.)/iu)||
+  (namedSkinCrate?['',String(row.name||'').replace(/^Ngoại hình binh chủng\s*/iu,'').trim()]:null));
+ if(troopSkinUnlock){
+  const skin=troopSkinUnlock[1].trim(),avatarId='mobile-cosmetic-troop-'+fold(skin).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,96);
+  return {route:'troop-skin-unlock',uniqueAvatarOutputs:true,minCommander:0,
+   outputs:[{name:'Ngoại hình binh chủng '+skin,qty:1,wallet:'avatar',avatarId,mapping:'SIMULATED_TROOP_SKIN_COLLECTION'}],
+   classification:'SIMULATED_TROOP_SKIN_COLLECTION'};
+ }
+ const mineralChoice=rawDesc.match(/^Quà Đá thần bí,\s*dùng được chọn 1 loại đá:\s*(.+?)\.?$/iu);
+ if(group==='Rương'&&mineralChoice){
+  const choices=mineralChoice[1].split(/,\s*/u).map(label=>label.trim()).filter(Boolean);
+  const outputs=choices.map(label=>{
+   const matches=all.filter(x=>fold(x.name)===fold(label)&&x.typeName==='Vật Liệu');
+   return matches.length===1?{name:matches[0].name,qty:1,wallet:'stack',itemId:'mobile-vng-item-'+matches[0].id}:null;
+  });
+  if(choices.length===4&&outputs.every(Boolean))return {route:'source-choice-material',sourceChoiceKind:'MATERIAL_SELECTION',
+   optionBasis:'SOURCE_EXACT_MATERIAL_NAMES',quantityClassification:'SIMULATED_DEFAULT_ONE',
+   classification:'SIMULATED_SOURCE_CHOICE_MATERIAL',outputs};
+ }
+ // The Wiki identifies three treasure refinement materials, but does not
+ // publish the output list or odds for the artifact-forging gift and boxes.
+ // Preserve their stated 1/10 quantity and route the undisclosed pool through
+ // existing source material stacks, explicitly marked as simulated.
+ const artifactMaterialIds=['763','764','765'];
+ const artifactMaterials=artifactMaterialIds.map(materialId=>{
+  const matches=all.filter(x=>String(x.id)===materialId&&x.typeName==='Vật Liệu'&&fold(x.desc).includes('bao vat'));
+  return matches.length===1?matches[0]:null;
+ });
+ if(artifactMaterials.every(Boolean)){
+  const minCommander=Math.max(0,...artifactMaterials.map(x=>Number(x.level)||0));
+  const outputsFor=qty=>artifactMaterials.map(target=>({name:target.name,qty,wallet:'stack',itemId:'mobile-vng-item-'+target.id}));
+  if(id==='1133'&&group==='Vật Liệu'&&/^Dùng tự chọn nguyên liệu đúc báu vật x1\.?$/iu.test(rawDesc))
+   return {route:'artifact-forge-material-selection',sourceChoiceKind:'SIMULATED_ARTIFACT_MATERIAL_SELECTION',
+    optionBasis:'SIMULATED_ARTIFACT_MATERIAL_POOL',quantityClassification:'SOURCE_EXACT_ONE',minCommander,
+    shopCostSilver:2500,classification:'SIMULATED_ARTIFACT_FORGE_MATERIAL_SELECTION',outputs:outputsFor(1)};
+  if(['1132','1134'].includes(id)&&group==='Rương'){
+   const randomMaterial=rawDesc.match(/^Mở nhận nguyên liệu đúc báu vật ngẫu nhiên x(\d+)\.?$/iu);
+   const qty=Number(randomMaterial?.[1]);
+   if(randomMaterial&&qty===(id==='1132'?1:10))return {route:'artifact-forge-random-material',outputs:outputsFor(qty),random:true,
+    minCommander,shopCostSilver:1200*qty,quantityClassification:'SOURCE_EXACT',
+    classification:'SIMULATED_ARTIFACT_FORGE_RANDOM_MATERIAL'};
+  }
+ }
+ const exactCampaignXp=group==='Rương'&&rawDesc.match(/^Mở nhận ngay\s+([\d.,]+)\s+Kinh Nghiệm Chinh Chiến\.?$/iu);
+ if(exactCampaignXp){
+  const qty=Number(exactCampaignXp[1].replace(/[.,]/g,''));
+  if(Number.isSafeInteger(qty)&&qty>0&&qty<=1000000)return {route:'source-campaign-xp-chest',outputs:[{name:'Kinh Nghiệm Chinh Chiến',qty,wallet:'commander-xp',maxQty:qty}],classification:'SOURCE_EXACT_QUANTITIES'};
+ }
+ const exactContents=rawDesc.match(/^Chứa\s+(.+?)\.?$/iu);
+ if(exactContents){
+  const parts=exactContents[1].split(/,\s*/),outputs=[];
+  for(const part of parts){
+   const match=part.match(/^(.+?)\s*[x×]\s*([\d.,]+)$/iu),name=match?.[1]?.trim(),qty=Number(match?.[2]?.replace(/[.,]/g,''));
+   if(!name||!exactAwakeningNames.has(fold(name))||!Number.isSafeInteger(qty)||qty<1||qty>100000000){outputs.length=0;break;}
+   outputs.push({name,qty,wallet:'awakening'});
+  }
+  if(outputs.length===parts.length&&outputs.length>0)return {route:'source-contained-awakening-materials',outputs,classification:'SOURCE_EXACT_QUANTITIES'};
+ }
+ const horse=desc.match(/tang\s+(\d+)\s*(k)?\s*diem truong thanh/);
+ if(group==='Tài Nguyên'&&horse&&/chien ma/.test(desc)){
+  const qty=Number(horse[1])*(horse[2]?1000:1),gate=Number(desc.match(/thanh chinh lv(\d+)/)?.[1])||0;
+  return {route:'horse-growth-source-quantity',outputs:[output('horse-points',qty)],minCommander:gate};
+ }
+ const lootStart=rawDesc.match(/(?:^|[,;]\s*|\s)(?:mở|dùng|sử dụng)(?=\s)[\s\S]*?(?:nhận(?:\s+được)?|được\s+nhận|thu\s+được)(?=\s|[:：])\s*[:：]?\s*/iu);
+ if(lootStart){
+  let text=rawDesc.slice(lootStart.index+lootStart[0].length).trim().replace(/[.。]$/,'');
+  text=text.replace(/^(?:(?:ngẫu nhiên|ngay)\s*)?(?:(?:một|1)\s+(?:trong(?:\s+(?:số|các|những))?|loại|món)(?:\s+(?:các\s+)?(?:món|đạo cụ))?(?:\s+sau)?\s*[:：]?\s*)/iu,'');
+  const rows=Array.isArray(source?.items)?source.items:[];
+  const parts=text.split(/,\s+(?=[^\d])|\s+hoặc\s+/iu).map(x=>x.trim()).filter(Boolean),loot=[],simulatedAdapters=[];
+  const random=/ngau nhien|co hoi|mot trong|xac suat|mot mon|hoac/.test(desc);
+  const awakeningNames=new Set(['bánh bao','thịt','rượu','trân châu','ngọc bôi','kim lô','hổ phách','lam bảo thạch','lang nha ngọc','băng tuyết liên','linh chi rừng','hà thủ ô trăm năm','thanh liên','bàn đào','nhân sâm quả','quỳnh tương','chu quả','thiên mai','hoàng trung lý'].map(fold));
+  for(const part of parts){
+   const entry=part.replace(/^\[|\]$/g,'').trim();
+   let match=entry.match(/^(.+?)\s*[x×*]\s*(\d+(?:[.,]\d{3})*)\s*(Vạn|Triệu|Nghìn|Ngàn|K)?$/iu),label,qty;
+   if(match){label=match[1].trim();const unit=fold(match[3]);qty=Number(match[2].replace(/[.,]/g,''))*({'van':10000,'trieu':1000000,'nghin':1000,'ngan':1000,'k':1000}[unit]||1);}
+   else{
+    match=entry.match(/^(\d+)\s+(.+?)(?:\s+ngẫu nhiên)?$/iu);
+    if(match){qty=Number(match[1]);label=match[2].trim();}
+    else{label=entry.replace(/\s+ngẫu nhiên$/iu,'').trim();qty=1;}
+   }
+   const k=fold(label);
+   if(!Number.isSafeInteger(qty)||qty<1||qty>100000000){loot.length=0;break;}
+   if(awakeningNames.has(k)){loot.push({name:label,qty,wallet:'awakening'});continue;}
+   const cosmeticName=label.replace(/^quà\s+(?=(?:avatar|hình)(?:\s|$))/iu,'').trim();
+   if(/^(?:avatar|hình)(?:\s|$)/iu.test(cosmeticName)){
+    const cosmeticKey='mobile-cosmetic-'+fold(cosmeticName).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,110);
+    loot.push({name:cosmeticName,qty:1,wallet:'avatar',avatarId:cosmeticKey,mapping:'SIMULATED_COSMETIC_COLLECTION'});
+    if(id==='588')simulatedAdapters.push({name:cosmeticName,mapping:'SIMULATED_COSMETIC_COLLECTION'});
+    continue;
+   }
+   if(k==='tranh long ngoc'){loot.push({name:label,qty,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'});continue;}
+   if(id==='588'&&k==='dan thu thiet quyen'){
+    loot.push({name:label,qty,wallet:'book-exp',mapping:'SIMULATED_BOOK_EXP_WALLET'});
+    simulatedAdapters.push({name:label,mapping:'SIMULATED_BOOK_EXP_WALLET'});continue;
+   }
+   if(id==='585'&&k==='ruong thien am thien cam'){
+    const target=rows.find(r=>String(r.id)==='746'&&r.name==='Rương Thiên Âm Cầm');
+    if(!target){loot.length=0;break;}
+    loot.push({name:label,qty,wallet:'stack',itemId:'mobile-vng-item-'+target.id,mapping:'SIMULATED_SOURCE_NAME_ALIAS'});
+    simulatedAdapters.push({name:label,target:target.name,itemId:String(target.id),mapping:'SIMULATED_SOURCE_NAME_ALIAS'});continue;
+   }
+   const wallet=resource[k];
+   if(wallet&&wallet!=='commander-xp'){loot.push({name:label,qty,wallet});continue;}
+   if(wallet==='commander-xp'&&qty<=1000000){loot.push({name:label,qty,wallet,maxQty:qty});continue;}
+   const matches=rows.filter(r=>fold(r.name)===k&&String(r.id)!==id);
+   const canonical=matches.filter(r=>String(r.id).startsWith('res_'));
+   const target=matches.length===1?matches[0]:canonical.length===1?canonical[0]:null;
+   if(!target){loot.length=0;break;}
+   loot.push({name:target.name,qty,wallet:'stack',itemId:'mobile-vng-item-'+target.id});
+  }
+  if(loot.length===parts.length&&loot.length>0&&loot.length<=64){
+   return {route:random?'named-loot-random':'named-loot-all',outputs:loot,random,requiredKey:keys[id]?'mobile-vng-item-'+keys[id]:null,
+    ...(simulatedAdapters.length?{classification:'SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER',substitutions:simulatedAdapters,uniqueAvatarOutputs:id==='588'}: {classification:'SOURCE_EXACT_QUANTITIES'})};
+  }
+ }
+
+ if(group==='Ấn Thạch'){
+  const m=name.match(/ngoc (bao|ne|phan)\s*lv\s*(\d+)/);
+  if(m)return {route:'gem-'+m[1],outputs:[output('hero-gem',Number(m[2]),{gem:m[1]})]};
+ }
+ if(group==='Tài Nguyên'&&name==='kim qua mat lenh')
+  return {route:'weekly-task-skip',taskOptions:['battle','upgrade','train','recruit','patrol'],classification:'SIMULATED_WEEKLY_TASK_SKIP'};
+ if(group==='Tài Nguyên'&&desc.includes('dung co the tang cap chinh chien')){
+  // Wiki states this item raises campaign level but omits the XP amount.
+  // Grant a stable simulated 100×fallback-tier amount through the existing commander progression wallet.
+  const qty=100*tier;
+  return {route:'campaign-level-xp',outputs:[output('commander-xp',qty,{maxQty:qty})],classification:'SIMULATED_CAMPAIGN_XP_AMOUNT'};
+ }
+ if(group==='Bí Tịch'){
+  const match=String(row.desc||'').match(/kỹ năng ([^,.]+?)(?:\.|,|$)/iu);
+  if(match)return {route:'child-manual',outputs:[output('child-manual',1,{skill:match[1].trim(),faction:row.id==='611'?'wei':row.id==='608'?'shu-wu':null})]};
+ }
+ if(group==='Tài Nguyên'&&resource[name]){
+  const wallet=resource[name],qty=wallet==='silver'?100:wallet==='grain'?100:wallet==='merit'?10:wallet==='reserve'?50:wallet==='commander-xp'?100:wallet==='seal-credit'?100:1;
+  return {route:'resource-'+wallet,outputs:[output(wallet,qty,wallet==='commander-xp'?{maxQty:qty}:{})]};
+ }
+ // Direct exact quantities only when the source names the recipient wallet.
+ // For random loot, draw one known option using receipt-seeded RNG; unknown odds are simulated.
+ const options=[];
+ for(const [key,wallet] of Object.entries(resource)){
+  const pattern=new RegExp('(?:^|[^a-z0-9])'+key+'\\s*(?:x|×|\\*)\\s*([\\d.,]+)\\s*(van|trieu|nghin|ngan)?','g');
+  for(const m of desc.matchAll(pattern)){
+   const base=Number(m[1].replace(/[.,]/g,'')),factor=m[2]==='van'?10000:m[2]==='trieu'?1000000:m[2]?1000:1,qty=base*factor;
+   if(!Number.isSafeInteger(qty)||qty<=0||qty>100000000)continue;
+   if(wallet==='commander-xp'&&qty>1000000)continue;
+   options.push(output(wallet,qty,wallet==='commander-xp'?{maxQty:qty}:{}));
+  }
+ }
+ if(options.length&&options.length===([...(desc.matchAll(/(?:x|×)\s*\d+/g))].length)&&/mo|nhan|ruong|tui/.test(both)&&!keys[id]){
+  const random=/ngau nhien|co hoi|mot trong|xac suat|mot mon/.test(desc);
+  return {route:random?'known-loot-option':'known-loot-bundle',outputs:options.slice(0,10),random};
+ }
+ // Materials with no exact recipe retain their source category, but produce a useful,
+ // themed progression resource rather than universally recycling into mineral.
+ const rules=[
+  [/binh thu|thu linh|sach|bi tich|kinh nghiem.*thu/, 'book-exp',80*tier],
+  [/chien ma|ngua|co kho|ma truong|linh lang|thanh tri thao/, 'horse-points',500*tier],
+  [/menh cach|menh hon|luyen ngoc/, 'destiny-jade',1],
+  [/vu khi|chuyen dung|phoi|v.v.k|vo khi/, 'blank',1],
+  [/tinh nhue|ho bao|vo ve|cam quan/, 'merit',10*tier],
+  [/giac ngo|tuong hon|hon tuong|chieu mo|tuong khi/, 'hero-soul',2*tier],
+  [/quan an|an tran|chien tich|an hon|an thach/, 'seal-credit',100*tier],
+  [/khoa ky|khoa hoc|nghien cuu/, 'science',tier],
+  [/tri ky|danh pham|long phuong boi/, 'beauty-pendant',1],
+  [/quan luong|luong thao|luong thuc/, 'grain',160*tier],
+  [/chien cong|thuong lenh|quan cong/, 'merit',10*tier],
+  [/linh luc|binh luc|quan linh|chieu binh/, 'reserve',30*tier],
+  [/exp chua cong|kinh nghiem chua cong/, 'commander-xp',100*tier],
+  [/tinh luyen|toi luyen|cuong hoa|trang bi|ghep/, 'tempering-stone',1]
+ ];
+ for(const [re,wallet,qty] of rules)if(re.test(both))return {route:'themed-'+wallet,outputs:[output(wallet,qty,wallet==='commander-xp'?{maxQty:qty}:{})]};
+ if(/thiện\s+cảm/iu.test(String(row.name||'')+' '+String(row.desc||'')))
+  return {route:'themed-beauty-pendant',outputs:[output('beauty-pendant',1)]};
+
+ // D01: only previously unclassified source rows. Use the same receipt-backed
+ // bundle engine; all unreported quantities/odds below are project simulations.
+ const foodIds=new Set(['402','400','397','403','404','360','398','427','429','357','356','359','358','399','431','430','432','426','428','405','407','406']);
+ if(foodIds.has(id)&&group==='Rương')
+  return {route:'festival-provisions',outputs:[output('grain',150*tier),output('reserve',25*tier)],classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ const seafoodIds=new Set(['313','317','315','316','314']);
+ if(seafoodIds.has(id)&&group==='Rương'){
+  const pool=['mat_44','mat_45','mat_46','mat_47','mat_48','mat_49'].map(k=>all.find(r=>String(r.id)===k));
+  if(pool.every(Boolean))return {route:'pirate-seafood-loot',outputs:pool.map(r=>({name:r.name,qty:tier,wallet:'stack',itemId:'mobile-vng-item-'+r.id})),random:true,classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ }
+ if(['354','355'].includes(id)&&group==='Rương'){
+  const quality=id==='354'?6:7;
+  return {route:'pirate-equipment-loot',outputs:[{name:'Trang bị '+(quality===6?'tím':'cam'),qty:1,wallet:'equipment-lottery',quality,chance:.35,consolationSilver:200*tier}],shopCostSilver:quality*1000,classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ }
+ if(id==='563'&&group==='Rương')
+  return {route:'battle-spoils',outputs:[output('merit',20*tier),output('reserve',30*tier),output('book-exp',50*tier)],random:true,classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ if(id==='698'&&group==='Túi Phúc')
+  return {route:'rare-resource-gift',outputs:[output('destiny-jade',1),output('tiger-token',1),output('seal-credit',250*tier)],random:true,classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ if(id==='1086'&&all.some(r=>String(r.id)==='1082')&&all.some(r=>String(r.id)==='562'))
+  return {route:'achievement-named-rewards',outputs:[{name:'Khung Tiềm Long Chiến',qty:1,wallet:'stack',itemId:'mobile-vng-item-1082'},{name:'Hạ Chức Lệnh-Cao',qty:1,wallet:'stack',itemId:'mobile-vng-item-562'}],classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ // Cosmetic collection is persisted now; artwork and equipment/rendering remain ART HOLD.
+ const citySkins={'813':'Thành Kỷ Niệm SN 10 Tuổi','1219':'An Định Nhất Phương','1218':'Trấn Thủ Một Vùng','738':'Thành Cửu Ngũ Chí Tôn','890':'Bốn Phương Đến Mừng','1078':'Lâu Đài Kỷ Niệm Sinh Nhật','1114':'Lâu Đài Kỷ Niệm SN 13 Tuổi','1188':'Thành Kỷ Niệm SN 14 Tuổi','1223':'Thành Kỷ Niệm Sinh Nhật','1100':'Long Phượng Trình Tường','1052':'Năm Mão Cát Tường','1091':'Niết Bàn Trùng Sinh','771':'Thành Kim Ngưu Tứ Quý','1200':'Mã Đáo Công Thành','1135':'Linh Xà Hiến Thụy'};
+ if(group==='Rương'&&Object.hasOwn(citySkins,id)){
+  const label=citySkins[id],repeated=id==='1091';
+  return {route:'city-skin-collection',outputs:[{name:label,qty:1,wallet:'avatar',avatarId:'mobile-cosmetic-city-'+id,mapping:'SIMULATED_CITY_SKIN_COLLECTION'},...(repeated?[{name:'Tranh Long Ngọc',qty:100,wallet:'mobile-ngoc',itemId:'mobile-vng-resource-res_16'}]:[])],uniqueAvatarOutputs:repeated,classification:'SIMULATED_TYPED_WIKI_ADAPTER'};
+ }
+
+ // D01 remaining item families. Explicit IDs prevent unrelated rows changing.
+ // Unreported effects, exchange values and odds are project simulations.
+ const bundle=(route,outputs,extra={})=>({route,outputs,classification:'SIMULATED_TYPED_WIKI_ADAPTER',...extra});
+ const stack=(sourceId,qty=1)=>({name:all.find(r=>String(r.id)===sourceId)?.name||sourceId,qty,wallet:'stack',itemId:'mobile-vng-item-'+sourceId});
+ const unlock=(key,label)=>({name:label,qty:1,wallet:'avatar',avatarId:key,mapping:'SIMULATED_COLLECTION'});
+ if(['423','424','425'].includes(id))return bundle('winter-gift',[output('grain',250*tier),output('reserve',50*tier)]);
+ if(id==='456')return {route:'mystery-gift',legacyBundle:true};
+ if(id==='1247')return bundle('late-level-gift',[{name:'Bạc',qty:2200000,wallet:'silver'},stack('fam_10',70),output('tempering-stone',90)],{minCommander:420,shopCostSilver:2500000});
+ if(id==='592')return bundle('elite-vip-reward',[stack('mat_63',6666),output('tempering-stone',69)],{minCommander:100,shopCostSilver:150000});
+ const flagFamilies={bh:'Bạch Hổ',ct:'Chu Tước',hv:'Huyền Vũ',tl:'Thanh Long',kl:'Kỳ Lân'};
+ const flagRoles={infantry:'Bộ Binh',spear:'Thương Binh',cavalry:'Kỵ Binh',archer:'Cung Binh',strategist:'Văn Quan'};
+ const flagSpecs={
+  '637':['bh','cloth'],'639':['ct','cloth'],'786':['hv','cloth'],'882':['tl','cloth'],
+  '638':['bh','bulk'],'640':['ct','bulk'],'787':['hv','bulk'],'883':['tl','bulk'],
+  '1018':['bh','all'],'1019':['ct','all'],'1020':['hv','all'],'1021':['tl','all'],'1184':['kl','all'],
+  '666':['bh','one'],'702':['ct','one'],'789':['hv','one'],'887':['tl','one'],
+  '1014':['bh','one'],'1015':['ct','one'],'1016':['hv','one'],'1017':['tl','one'],'1183':['kl','one']
+ };
+ if(Object.hasOwn(flagSpecs,id)){
+  const [f,mode]=flagSpecs[id],flags=Object.entries(flagRoles).map(([role,label])=>unlock('mobile-war-flag-'+f+'-'+role,flagFamilies[f]+' '+label+' Chiến Kỳ'));
+  if(mode==='all')return bundle('war-flag-set',flags,{uniqueAvatarOutputs:true,shopCostSilver:15000});
+  if(mode==='bulk')return bundle('war-flag-bulk',[...flags,stack('res_65',11)],{uniqueAvatarOutputs:true,shopCostSilver:20000});
+  if(mode==='cloth')return bundle('war-flag-or-cloth',[...flags,stack('res_65',1)],{random:true,shopCostSilver:1800});
+  return bundle('war-flag-random',flags,{random:true,shopCostSilver:3500});
+ }
+ if(['1240','1236','1242','1238'].includes(id))return bundle('festival-rare-pool',[output('silver',100000),output('seal-credit',20000),output('merit',2500),output('tempering-stone',10)],{random:true,shopCostSilver:120000});
+ if(id==='1245')return bundle('kingdom-reward',[stack('res_100'),output('tempering-stone',20)],{random:true,shopCostSilver:5000});
+ if(id==='1194')return bundle('tower-artifact-forge',[output('blank',1),output('tempering-stone',10)],{minCommander:100,shopCostSilver:8000});
+ if(id==='696')return bundle('troop-skin-collection',[unlock('mobile-cosmetic-troop-dung-ma-thuong','Dung Ma Thương')]);
+ if(id==='855')return bundle('city-skin-collection',[unlock('mobile-cosmetic-city-855','Hổ Hổ Sinh Uy')]);
+ if(id==='1216')return bundle('hero-skin-collection',[unlock('mobile-cosmetic-hero-1216','Lợi Kiếm Viên Thiệu')]);
+ // Named vouchers preserve the missing variant identity; not direct recruitment.
+ const heroVouchers={
+ '751':['Trương Tinh Thái','Tào Tiết','Bộ Luyện Sư'],
+ '812':['Phi Tướng Lữ Bố','Khuynh Thành Điêu Thuyền'],
+ '840':['Phi Tướng Lữ Bố'],'1037':['Anh Kiệt Lữ Bố'],
+ '1081':['Dũng Tướng Trương Hợp','Long Đảm Triệu Vân','Hùng Hổ Chu Thái'],
+ '843':['Xả Thân Điển Vi','Ấu Lân Khương Duy','Bạch Y Lữ Mông'],
+ '1189':['Thần Mưu Quách Gia','Kỳ Môn Gia Cát','Vương Tá Chu Du'],
+ '841':['Khuynh Thành Điêu Thuyền'],
+ '790':['Lương Tướng Trương Hợp','Cô Đảm Triệu Vân','Hổ Thần Chu Thái']
+ };
+ if(Object.hasOwn(heroVouchers,id)){
+  const names=heroVouchers[id],options=names.map(label=>unlock('mobile-hero-voucher-'+fold(label).replace(/[^a-z0-9]+/g,'-'),'Tín vật '+label));
+  if(options.length>1)return {route:'source-choice-exchange',sourceChoiceKind:'SIMULATED_HERO_VARIANT_VOUCHER',optionBasis:'SOURCE_IDENTITY_RECRUIT_VOUCHER',classification:'SIMULATED_MOBILE_RESOURCE_EXCHANGE',minCommander:20,outputs:[...options,{name:'Đổi Tướng Hồn',qty:100,wallet:'hero-soul'}]};
+  return bundle('hero-variant-voucher',[...options,output('hero-soul',100)],{uniqueAvatarOutputs:true,minCommander:20,shopCostSilver:8000});
+ }
+ if(id==='823')return bundle('legacy-test-collectible',[unlock('mobile-archive-item-823','Kỷ vật Tào Hồng (Test)')]);
+ if(id==='mat_16')return {route:'wood-salvage',legacyRecycle:true};
+ const materialFamilies=[
+  ['ship-blueprint-exchange',['mat_1','mat_2','mat_3','mat_4','mat_5','mat_6','mat_7','mat_8','mat_9'],'science',5],
+  ['marine-provisions',['mat_44','mat_45','mat_46','mat_47','mat_48','mat_49'],'grain',180],
+  ['wood-and-textile-exchange',['mat_10','mat_15','mat_17','mat_18','mat_19'],'blank',1],
+  ['metal-and-mineral-exchange',['mat_11','mat_12','mat_13','mat_20','mat_21','mat_22','mat_23','mat_24','mat_25','mat_26','mat_27','mat_28','mat_29','mat_30','mat_31','mat_32','mat_33','mat_34','mat_35','mat_36','mat_37','mat_38','mat_42','mat_43','mat_51','mat_52','mat_54','mat_96','mat_98','mat_99'],'tempering-stone',1],
+  ['late-dungeon-forge',['mat_101','mat_102','mat_103','mat_104','mat_105','mat_106'],'destiny-jade',1],
+  ['legacy-event-material',['mat_60'],'merit',30],
+  ['legacy-hero-token-exchange',['mat_61'],'hero-soul',100]
+ ];
+ for(const [route,ids,wallet,qty] of materialFamilies)if(ids.includes(id))return bundle(route,[output(wallet,qty)]);
+ const resourceFamilies=[
+  ['seal-resource',['res_29','res_30','res_31','res_18','res_19','res_20','res_21'],'seal-credit',100],
+  ['hero-development-resource',['res_54','res_11','res_60','res_63'],'hero-soul',5],
+  ['commander-resource',['res_43','res_66'],'commander-xp',100],
+  ['activity-credit-exchange',['res_77','res_118','res_51','res_117','res_90','res_49','res_85','res_35','res_74','res_13'],'merit',50],
+  ['city-prestige-resource',['res_5','res_4'],'prestige',10],
+  ['currency-exchange',['res_58','res_47','res_9'],'silver',150],
+  ['training-resource',['res_44','res_45'],'book-exp',50],
+  ['supply-resource',['res_78'],'grain',200]
+ ];
+ if(id==='res_102')return bundle('elite-book-alias',[stack('mat_63')]);
+ for(const [route,ids,wallet,qty] of resourceFamilies)if(ids.includes(id))return bundle(route,[output(wallet,qty,wallet==='commander-xp'?{maxQty:qty}:{})]);
+ return null;
+}
+// === END WIKI-TYPED-ITEMS ===
+
+function nlExposeMobileWikiCatalogue(source){
+ const bySourceId=new Map(NL_ITEM_CATALOGUE.items.filter(x=>x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&x.sourceId!=null)
+  .map(x=>[String(x.sourceId),x]));
+ const added=[],genericFallbacks=[];
+ const awakening=new Set(['Bánh Bao','Thịt','Rượu','Trân Châu','Ngọc Bôi','Kim Lô','Hổ Phách','Lam Bảo Thạch','Lang Nha Ngọc','Băng Tuyết Liên','Linh Chi Rừng','Hà Thủ Ô Trăm Năm','Thanh Liên','Bàn Đào','Nhân Sâm Quả','Quỳnh Tương','Chu Quả','Thiên Mai','Hoàng Trung Lý']);
+ const materialGroups=new Set(['Vật Liệu','Ấn Thạch']);
+ function genericFallback(row,record){
+  const sourceId=String(row.id),id='mobile-vng-item-'+sourceId;
+  let hash=2166136261;for(const ch of sourceId)hash=Math.imul(hash^ch.charCodeAt(0),16777619)>>>0;
+  const tier=1+hash%5,price=400+tier*350;
+  const common={id,sourceId,name:row.name,category:materialGroups.has(row.typeName)?'material':'consumable',
+   integration:'PLAYABLE',sourceEdition:'CURRENT_VNG_MOBILE_WIKI',sourceCategory:row.typeName,
+   sourceDesc:row.desc||'',sourceIcon:row.icon,sourceReference:record,
+   provenance:{classification:'SOURCE_EXACT',sourceId:'mobile-wiki-item-identity'},
+   sourceFallback:{classification:'SIMULATED_GENERIC_FALLBACK',reason:'Wiki chưa công bố đường mua hoặc công thức sử dụng cho ID này; thêm lối dùng chung mô phỏng cho bản offline. Tên và mô tả vẫn giữ nguyên dữ liệu Wiki.'},
+   fieldProvenance:{name:'SOURCE_EXACT',sourceDescription:'SOURCE_EXACT',sourceCategory:'SOURCE_EXACT',effectRule:'SIMULATED_GENERIC_FALLBACK',acquisitionRule:'SIMULATED_GENERIC_FALLBACK'},
+   acquisitionRule:{kind:'SHOP',classification:'SIMULATED_FALLBACK',minCommander:0,shopCost:{silver:price}}};
+  const typed=nlTypedWikiFallback(row,source,tier);
+  if(typed?.route==='source-choice-material'||typed?.route==='artifact-forge-material-selection')return {...common,category:'consumable',sourceTypedRoute:typed.route,
+   acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||Math.max(10,Number(row.level)||10),shopCost:typed.shopCostSilver?{silver:typed.shopCostSilver}:common.acquisitionRule.shopCost},
+   sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+    reason:typed.route==='artifact-forge-material-selection'?'Wiki xác nhận chọn 1 nguyên liệu đúc báu vật; ba đá tinh luyện bảo vật có trong danh mục Wiki được dùng làm pool mô phỏng, giá mua SIMULATED.':'Wiki nêu chính xác bốn loại đá có thể chọn; lượng nhận một viên và giá mua là SIMULATED.'},
+   fieldProvenance:{...common.fieldProvenance,effectRule:typed.route==='artifact-forge-material-selection'?'SOURCE_EXACT_ONE_SIMULATED_ARTIFACT_MATERIAL_POOL':'SOURCE_EXACT_MATERIAL_CHOICES_WITH_SIMULATED_QUANTITY',acquisitionRule:'SIMULATED_MOBILE_MERCHANT'},
+   effectRule:{kind:'SOURCE_CHOICE_EXCHANGE',sourceChoiceKind:typed.sourceChoiceKind,optionBasis:typed.optionBasis,
+    quantityClassification:typed.quantityClassification,minCommander:typed.minCommander||0,outputs:typed.outputs,classification:typed.classification}};
+  if(typed?.eventCollection){
+   const event=typed.eventCollection;
+   return {...common,category:'consumable',sourceTypedRoute:typed.route,
+    acquisitionRule:{...common.acquisitionRule,minCommander:10,shopCost:{silver:event.shopCostSilverEach}},
+    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+     reason:'Tên và hoạt động bộ sưu tập khớp dữ liệu Wiki; giá mua và phần thưởng quy đổi được mô phỏng.'},
+    fieldProvenance:{...common.fieldProvenance,effectRule:'SIMULATED_EVENT_REWARD',acquisitionRule:'SIMULATED_EVENT_MERCHANT'},
+    effectRule:{kind:'SOURCE_EVENT_COLLECTION',collectionId:event.id,collectionName:event.name,sourceActivity:event.sourceActivity,
+     members:event.members,outputs:event.outputs,sourceItemIdentity:'SOURCE_EXACT',
+     acquisitionClassification:event.acquisitionClassification,rewardClassification:event.rewardClassification,
+     classification:'SIMULATED_EVENT_REWARD'}};
+  }
+  if(typed?.avatarUnlock){
+   return {...common,category:'consumable',sourceTypedRoute:typed.route,
+    acquisitionRule:{kind:'MOBILE_DROP',classification:'SIMULATED_FALLBACK',minCommander:0},
+    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+     reason:'Vật phẩm nhận từ phần thưởng sự kiện; mở khóa Avatar được lưu vào bộ sưu tập Save v5.'},
+    fieldProvenance:{...common.fieldProvenance,effectRule:'SIMULATED_AVATAR_COLLECTION',acquisitionRule:'SIMULATED_EVENT_DROP'},
+    effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:typed.outputs,randomOne:false,minCommander:0,
+     classification:typed.classification}};
+  }
+  if(typed?.route==='cosmetic-frame-unlock'||typed?.route==='cosmetic-frame-repeat-mobile-ngoc'){
+   const repeat=typed.route==='cosmetic-frame-repeat-mobile-ngoc';
+   return {...common,category:'consumable',sourceTypedRoute:typed.route,
+    acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0,
+     ...(typed.shopCostSilver?{shopCost:{silver:typed.shopCostSilver}}:{})},
+    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+     reason:repeat?'Wiki xác nhận Khung Bá Nghiệp Khởi Hành và 300 Tranh Long Ngọc; mở lại chỉ nhận Tranh Long Ngọc. Bộ sưu tập khung là SIMULATED.':'Wiki xác nhận nhận khung ngoại hình; lưu khung vào bộ sưu tập Save v5 là SIMULATED.'},
+    fieldProvenance:{...common.fieldProvenance,effectRule:typed.classification,
+     acquisitionRule:'SIMULATED_COSMETIC_MERCHANT'},
+    effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:typed.outputs,randomOne:false,
+     skipOwnedAvatars:!!typed.skipOwnedAvatars,repeatWhenOwned:!!typed.repeatWhenOwned,
+     minCommander:typed.minCommander||0,classification:typed.classification}};
+  }
+  if(typed?.route==='weekly-task-skip'){
+   return {...common,category:'consumable',sourceTypedRoute:typed.route,
+    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+     reason:'Wiki xác nhận Kim Qua Mật Lệnh hoàn tất nhanh nhiệm vụ Chinh Chiến tuần; danh sách nhiệm vụ và phần thưởng của game offline được mô phỏng.'},
+    fieldProvenance:{...common.fieldProvenance,effectRule:'SIMULATED_WEEKLY_TASK_SKIP',acquisitionRule:'SIMULATED_WEEKLY_TASK_MERCHANT'},
+    effectRule:{kind:'COMPLETE_WEEKLY_TASK',taskOptions:typed.taskOptions,classification:'SIMULATED_WEEKLY_TASK_SKIP'}};
+  }
+  if(typed?.route==='divorce-beauty')return {...common,category:'consumable',sourceTypedRoute:typed.route,
+   acquisitionRule:{...common.acquisitionRule,minCommander:10},
+   sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+    reason:'Wiki xác nhận Đơn Ly Dị tại Dinh Phủ hoàn lại quà; giá mua, hoàn EXP/Long Phượng Bội và đặt lại Tri Kỷ là phần mô phỏng.'},
+   fieldProvenance:{...common.fieldProvenance,effectRule:'SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET',acquisitionRule:'SIMULATED_MOBILE_MERCHANT'},
+   effectRule:{kind:'DIVORCE_BEAUTY',classification:'SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'}};
+  if(typed?.route==='source-choice-exchange'){
+   return {...common,category:'consumable',sourceTypedRoute:typed.route,
+    acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0},
+    sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+     reason:typed.optionBasis==='SOURCE_EXACT_CATEGORIES'?'Wiki nêu các loại tài nguyên có thể đổi; lượng nhận và giá vào cửa được mô phỏng.':typed.optionBasis==='SIMULATED_ARTIFACT_MATERIAL_POOL'?'Wiki xác nhận chọn 1 nguyên liệu đúc báu vật; pool vật liệu và giá mua được mô phỏng.':'Wiki nêu hoạt động đổi tài nguyên hiếm nhưng không liệt kê đầu ra; pool, lượng nhận và giá vào cửa được mô phỏng.'},
+    fieldProvenance:{...common.fieldProvenance,effectRule:typed.classification,acquisitionRule:'SIMULATED_EXCHANGE_ACCESS'},
+    effectRule:{kind:'SOURCE_CHOICE_EXCHANGE',sourceChoiceKind:typed.sourceChoiceKind,outputs:typed.outputs,minCommander:typed.minCommander||0,
+     optionBasis:typed.optionBasis||'SIMULATED_ACTIVITY_RESOURCE_POOL',quantityClassification:typed.quantityClassification,classification:typed.classification}};
+  }
+  if(typed?.legacyBundle||typed?.legacyRecycle)common.sourceTypedRoute=typed.route;
+  if(typed?.material)return {...common,category:'material',sourceTypedRoute:typed.route,sourceFallback:{...common.sourceFallback,classification:'SIMULATED_TYPED_WIKI_ADAPTER'},effectRule:null};
+  if(typed&&!typed.legacyBundle&&!typed.legacyRecycle){
+   // Source identity and UI search remain unchanged; use existing bundle transaction.
+   const silver=Math.max(0,...typed.outputs.filter(x=>x.wallet==='silver').map(x=>x.maxQty||x.qty));
+   const gold=Math.max(0,...typed.outputs.filter(x=>x.wallet==='gold').map(x=>x.maxQty||x.qty));
+   const cost=Number.isSafeInteger(typed.shopCostSilver)&&typed.shopCostSilver>0?typed.shopCostSilver:Math.max(price,silver+100,gold*200);
+   return {...common,category:'consumable',sourceTypedRoute:typed.route,
+    acquisitionRule:{...common.acquisitionRule,minCommander:typed.minCommander||0,shopCost:{silver:cost}},
+   sourceFallback:{...common.sourceFallback,route:typed.route,classification:'SIMULATED_TYPED_WIKI_ADAPTER',
+    ...(typed.route==='troop-skin-unlock'?{reason:'Wiki nêu ngoại hình binh chủng qua nội dung hoặc tên vật phẩm; nối vật phẩm vào khóa bộ sưu tập Save v5 là SIMULATED, chưa gắn ngoại hình vào mô hình quân chủng.'}:typed.route==='artifact-forge-random-material'?{reason:'Wiki xác nhận hộp nhận ngẫu nhiên x'+typed.outputs[0].qty+' nguyên liệu đúc báu vật; pool 3 Đá Tinh Luyện có tác dụng với bảo vật, tỷ lệ đồng đều và giá mua SIMULATED.'}:typed.route==='lucky-gold-pig'?{reason:'Wiki xác nhận nhận ngẫu nhiên 128–188 Vàng; lượng Bạc và xác suất theo từng mức được mô phỏng.'}:typed.substitutions?.some(x=>x.mapping==='SIMULATED_SOURCE_NAME_ALIAS')?{reason:'Số lượng phần thưởng theo Wiki; tên Rương Thiên Âm Thiền Cầm được ánh xạ tới ID nguồn gần nhất Rương Thiên Âm Cầm 746 (SIMULATED).'}:typed.classification==='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'?{reason:'Tên và số lượng phần thưởng theo Wiki; ánh xạ Đan Thư Thiết Quyền vào EXP sách và tên khung vào bộ sưu tập là SIMULATED.'}:{})},
+   fieldProvenance:{...common.fieldProvenance,...(typed.route==='troop-skin-unlock'?{effectRule:'SIMULATED_TROOP_SKIN_COLLECTION'}:typed.route==='artifact-forge-random-material'?{effectRule:'SOURCE_EXACT_QUANTITY_SIMULATED_ARTIFACT_MATERIAL_POOL'}:typed.route==='lucky-gold-pig'?{effectRule:'SOURCE_EXACT_GOLD_RANGE_WITH_SIMULATED_SILVER'}:typed.classification==='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'?{effectRule:'SOURCE_EXACT_QUANTITIES_WITH_SIMULATED_WALLET_ADAPTER'}:{})},
+    effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs:typed.outputs,randomOne:!!typed.random,skipOwnedAvatars:!!typed.uniqueAvatarOutputs,minCommander:typed.minCommander||0,requiredKey:typed.requiredKey||null,levelGift:typed.levelGift||null,substitutions:typed.substitutions||[],classification:typed.classification||'SIMULATED_TYPED_WIKI_ADAPTER'}};
+  }
+  if(materialGroups.has(row.typeName))return {...common,effectRule:{kind:'CRAFT_REAGENT',needPieces:3+(tier>=4?1:0),silverCost:150+tier*75,
+   output:'mdt-tinh-khoang',outputQuantity:1,classification:'SIMULATED_GENERIC_RECYCLING'}};
+  let outputs;
+  if(row.typeName==='Tài Nguyên'&&awakening.has(row.name))outputs=[{name:row.name,qty:1,wallet:'awakening'}];
+  else {
+   outputs=[{name:'Bạc',qty:100+tier*60,wallet:'silver'}];
+   if(['Rương','Túi Phúc','Túi Tầm Bảo'].includes(row.typeName))outputs.push({name:'Lương',qty:120+tier*70,wallet:'grain'});
+  }
+  return {...common,effectRule:{kind:'OPEN_SOURCE_BUNDLE',outputs,minCommander:0,requiredKey:sourceId==='1233'?'mobile-vng-item-res_125':null,classification:'SIMULATED_GENERIC_BUNDLE'}};
+ }
+ for(const row of source.items){
+  const sourceId=String(row.id),existing=bySourceId.get(sourceId),record=nlMobileWikiRecord(row);
+  if(existing){existing.sourceReference=record;continue;}
+  const fallback=genericFallback(row,record);
+  NL_ITEM_CATALOGUE.items.push(fallback);bySourceId.set(sourceId,fallback);added.push(fallback);genericFallbacks.push(fallback);
+ }
+ // Resolve references after all 746 source rows exist. Preserve canonical IDs of
+ // preexisting specialized rows; give bulk stacks the capacity required by source rewards.
+ for(const row of genericFallbacks)for(const out of row.effectRule?.outputs||[]){
+  if(out.wallet!=='stack')continue;
+  const target=bySourceId.get(String(out.itemId).replace(/^mobile-vng-item-/,''));
+  if(target){out.itemId=target.id;if(out.qty>999)target.stackLimit=Math.max(target.stackLimit||0,1000000);}
+ }
+ if(bySourceId.size!==746||source.items.length!==746)throw Error('MOBILE_WIKI_ITEM_RUNTIME_CATALOGUE_DRIFT');
+ if(genericFallbacks.length!==585||genericFallbacks.some(x=>x.integration!=='PLAYABLE'||(!['locked-chest-key','elite-reset-token','hero-reset-token'].includes(x.sourceTypedRoute)&&x.effectRule?.classification!=='SIMULATED_GENERIC_FALLBACK'&&x.effectRule?.classification!=='SIMULATED_GENERIC_BUNDLE'&&x.effectRule?.classification!=='SIMULATED_GENERIC_RECYCLING'&&x.effectRule?.classification!=='SIMULATED_TYPED_WIKI_ADAPTER'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD'&&x.effectRule?.classification!=='SIMULATED_EVENT_REWARD_TABLE'&&x.effectRule?.classification!=='SIMULATED_AVATAR_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_COSMETIC_FRAME_UNLOCK'&&x.effectRule?.classification!=='SIMULATED_COSMETIC_FRAME_REPEAT_CURRENCY'&&x.effectRule?.classification!=='SIMULATED_TROOP_SKIN_COLLECTION'&&x.effectRule?.classification!=='SIMULATED_MOBILE_RESOURCE_EXCHANGE'&&x.effectRule?.classification!=='SIMULATED_CAMPAIGN_XP_AMOUNT'&&x.effectRule?.classification!=='SIMULATED_WEEKLY_TASK_SKIP'&&x.effectRule?.classification!=='SIMULATED_SOURCE_CHOICE_MATERIAL'&&x.effectRule?.classification!=='SIMULATED_ARTIFACT_FORGE_MATERIAL_SELECTION'&&x.effectRule?.classification!=='SIMULATED_ARTIFACT_FORGE_RANDOM_MATERIAL'&&x.effectRule?.classification!=='SOURCE_EXACT_GIFT_REFUND_WITH_SIMULATED_RESET'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES'&&x.effectRule?.classification!=='SOURCE_EXACT_GOLD_RANGE_SIMULATED_SILVER'&&x.effectRule?.classification!=='SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER')))throw Error('MOBILE_WIKI_GENERIC_FALLBACK_DRIFT');
+ return {added,genericFallbacks};
+}
+const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);
+const NL_MOBILE_WIKI_GENERIC_FALLBACKS=NL_MOBILE_WIKI_CATALOGUE.genericFallbacks;
+const NL_MOBILE_EVENT_COLLECTION_ROWS=NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.effectRule?.kind==='SOURCE_EVENT_COLLECTION');
+const NL_MOBILE_EVENT_MEMBER_IDS=NL_MOBILE_EVENT_COLLECTIONS.collections.flatMap(x=>x.members.map(m=>'mobile-vng-item-'+m.sourceId));
+if(NL_MOBILE_EVENT_COLLECTION_ROWS.length!==NL_MOBILE_EVENT_MEMBER_IDS.length||
+   NL_MOBILE_EVENT_COLLECTION_ROWS.some(x=>!NL_MOBILE_EVENT_MEMBER_IDS.includes(x.id)))throw Error('MOBILE_EVENT_COLLECTION_RUNTIME_DRIFT');
 const NL_ITEM_RULES = __NL_ITEMS_RULES__;
 // UI-only access to upgrade costs; authoritative mechanics remain in engine.js.
 NL_ITEM_CATALOGUE.rules=NL_ITEM_RULES;
 const NL_ITEM_GROUP_RULES = __NL_ITEM_GROUP_RULES__;
-const nlItemConsumableApi=window.NLItemConsumables.createModule(NL_ITEM_CATALOGUE,NL_ITEM_GROUP_RULES);
-const nlItemWarehouseView={mode:'bag',category:'all',search:'',page:0};
 const nlItemApi = window.NLItemInventory.createModule(NL_ITEM_CATALOGUE, NL_ITEM_RULES);
+const nlItemConsumableApi=window.NLItemConsumables.createModule(NL_ITEM_CATALOGUE,NL_ITEM_GROUP_RULES,nlItemApi);
+const nlItemWarehouseView={mode:'bag',category:'all',search:'',page:0,compactLayout:true};
 const nlItemModels = NL_ITEM_CATALOGUE.equipment.filter(x => x.integration === 'PLAYABLE');
-if (nlItemModels.length !== 411 ||
+if (nlItemModels.length !== 810 ||
+    NL_ITEM_CATALOGUE.equipment.filter(x=>x.integration==='PLAYABLE'&&x.provenance?.classification==='SIMULATED').length!==411||
     NL_ITEM_CATALOGUE.equipment.filter(x => x.integration === 'REFERENCE_ONLY').length !== 392) {
-  throw new Error('NL_ITEMS_411_OR_392_COVERAGE_MISMATCH');
+  throw new Error('NL_ITEMS_411_PROJECT_PLUS_399_MOBILE_OR_392_REFERENCE_COVERAGE_MISMATCH');
 }
 for (const item of nlItemModels) {
   // Old 19 IDs and stats stay byte-for-byte equivalent to their R03 pack.
@@ -45,8 +824,10 @@ function nlItemHydrate(){
     throw new Error('NL_ITEMS_CORRUPT_LEDGER');
   }
   if (!Number.isSafeInteger(state.actionNonce) || state.actionNonce<0) state.actionNonce=0;
+  if(Number.isSafeInteger(state.retiredUiThrough)&&state.retiredUiThrough>state.actionNonce)state.actionNonce=state.retiredUiThrough;
   if (!Array.isArray(state.rewardBaseline)) state.rewardBaseline=Array.isArray(game.cleared)?game.cleared.slice():[];
   if (!state.pendingAwards || typeof state.pendingAwards!=='object') state.pendingAwards={};
+  nlItemApi.compactReceipts(game);
   // Repair colliding old UID serials lazily; do NOT modify existing UIDs.
   const used = new Set(game.items.map(x=>String(x.uid)));
   while (used.has('nli-'+(state.serial+1))) state.serial++;
@@ -72,10 +853,20 @@ equipmentStats=function(heroId){
 };
 if(window.__NL_R03_QA__) window.__NL_R03_QA__.equipmentStats=equipmentStats;
 
-const nlItemSelected={heroId:null,tab:'all',search:'',shop:false,page:0};
+const nlItemSelected={heroId:null,tab:'all',search:'',shop:false,page:0,reinforceTargets:{},previewUid:null,compactLayout:true};
+function nlItemHeroEquipmentView(heroId){
+  if(!game.hero?.[heroId])return '<div class="e04-loadout-empty">Chọn một võ tướng để xem trang bị.</div>';
+  nlItemSelected.heroId=heroId;
+  const viewState={...nlItemSelected,shop:false,heroLoadout:true,heroName:HEROES[heroId]?.name||heroId};
+  return '<div class="e04-hero-loadout" data-nl-hero-equipment="'+esc(heroId)+'">'+
+    window.NLItemEquipmentUI.makeView(NL_ITEM_CATALOGUE,nlItemApi,game,heroId,viewState)+'</div>';
+}
+window.__NL_HERO_EQUIPMENT_VIEW__=nlItemHeroEquipmentView;
 function nlItemHeroId(){
   const roster=(game.roster||[]).filter(id=>game.hero?.[id]);
-  if (!roster.includes(nlItemSelected.heroId)) nlItemSelected.heroId=roster[0]||null;
+  const selected=game.heroDevelopment?.selectedHero;
+  if(roster.includes(selected))nlItemSelected.heroId=selected;
+  else if(!roster.includes(nlItemSelected.heroId))nlItemSelected.heroId=roster[0]||null;
   return nlItemSelected.heroId;
 }
 const nlItemPriorRenderEquipment=renderEquipment;
@@ -100,13 +891,17 @@ renderEquipment=function(){
     (game.roster||[]).filter(id=>game.hero?.[id]).map(id=>
       '<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+
         esc(HEROES[id]?.name||id)+'</option>').join('')+'</select></label>';
-  const pending=Object.entries(nlItemHydrate().pendingAwards).map(([stage,drop])=>
-    '<div class="nli-pending">Ải '+esc(stage)+' · Chờ nhận '+esc(EQUIPMENT[drop.id]?.name||drop.id)+
-    ' <button data-nli-pending="'+esc(stage)+'">Nhận thưởng</button></div>').join('');
+  const pending=Object.entries(nlItemHydrate().pendingAwards).map(([stage,drop])=>{
+    const names=[...(drop.entries||[]).map(x=>NL_ITEM_CATALOGUE.equipment.find(e=>e.id===x.id)?.name||NL_ITEM_CATALOGUE.items.find(i=>i.id===x.id)?.name||x.id),
+      ...(drop.walletOutputs||[]).map(x=>x.name)];
+    return '<div class="nli-pending">'+(drop.source==='mobile-campaign'?'Chiến dịch Wiki':'Ải '+esc(stage))+' · Chờ nhận '+
+    esc(names.join(', ')||EQUIPMENT[drop.id]?.name||drop.id||'Vật phẩm')+
+    ' <button data-nli-pending="'+esc(stage)+'">Nhận thưởng</button></div>';
+  }).join('');
   return previous+'<div data-nl-item-bridge="1">'+selector+pending+
     window.NLItemEquipmentUI.makeView(NL_ITEM_CATALOGUE,nlItemApi,game,heroId,nlItemSelected)+
     '</div><div data-nl-consumables-bridge="1">'+
-    window.NLItemConsumablesUI.view(NL_ITEM_CATALOGUE,nlItemConsumableApi,game,nlItemWarehouseView)+
+    window.NLItemConsumablesUI.view(NL_ITEM_CATALOGUE,nlItemConsumableApi,game,{...nlItemWarehouseView,heroId:nlItemHeroId()})+
     '</div>';
 };
 function nlItemApply(result,meta){
@@ -115,23 +910,36 @@ function nlItemApply(result,meta){
     return false;
   }
   if (result.duplicate) return false;
+  const voucherResults=typeof window!=='undefined'?window.__NL_MOBILE_RECRUIT__?.settleVouchers?.(result.state)||[]:[];
   Object.assign(game,result.state); // preserve authoritative game object identity
+  for(const v of voucherResults){if(v.recruited&&typeof countTask==='function')countTask('recruit');if(typeof log==='function')log('Rương tướng: '+v.name+' · phẩm chất '+v.rank);}
   if (meta?.actionNonce!=null) game.nlItemsV1.actionNonce=meta.actionNonce;
+  nlItemHydrate();
   if (typeof save==='function') save();
   if (typeof render==='function' && !meta?.noRender) render();
   return true;
 }
 function nlItemAction(action,arg){
+  const before=arg.uid?game.items?.find(x=>String(x.uid)===String(arg.uid)):null;
+  const prior=before?{lv:before.lv,refineLv:before.refineLv,base:before.base}:null;
   const nonce=nlItemHydrate().actionNonce+1;
   const receipt='nli:ui:'+nonce;
   const heroId=nlItemHeroId();
   const result=action==='buy'?nlItemApi.buy(game,arg.id,receipt):
+    action==='sell'?nlItemApi.sell(game,arg.uid,receipt):
     action==='equip'?nlItemApi.equip(game,heroId,arg.uid,receipt):
     action==='unequip'?nlItemApi.unequip(game,heroId,arg.slot,receipt):
-    action==='reinforce'?nlItemApi.reinforce(game,arg.uid,receipt):
+    action==='reinforce'?nlItemApi.reinforce(game,arg.uid,receipt,arg.targetLevel):
     action==='refine'?nlItemApi.refine(game,arg.uid,receipt):
+    action==='mobile-promote'&&!battle?nlItemApi.mobilePromote(game,arg.uid,receipt):
+    action==='mobile-refine'&&!battle?nlItemApi.mobileRefine(game,arg.uid,arg.pool,receipt):
     {ok:false,code:'UNSUPPORTED_ACTION'};
-  return nlItemApply(result,{actionNonce:nonce});
+  const applied=nlItemApply(result,{actionNonce:nonce});
+  if(applied&&prior&&['reinforce','refine','mobile-promote','mobile-refine'].includes(action)){
+    const after=game.items?.find(x=>String(x.uid)===String(arg.uid));
+    if(after)e04EquipmentSettled(action,String(arg.uid),prior,after);
+  }
+  return applied;
 }
 function nlItemLootForStage(stage){
   return window.NLItemBalanceV1.select(NL_ITEM_CATALOGUE,stage).entries[0]?.id||null;
@@ -160,7 +968,9 @@ function nlItemClaimPending(stage){
   const m=nlItemHydrate();
   const record=m.pendingAwards[stage];
   if(!record)return false;
-  const result=nlItemApi.grant(game,record.entries||[{id:record.id,quantity:1}],record.receipt);
+  const result=Array.isArray(record.walletOutputs)?
+    nlItemMobileDropGrant(game,record.entries||[],record.walletOutputs,record.receipt):
+    nlItemApi.grant(game,record.entries||[{id:record.id,quantity:1}],record.receipt);
   if(!result.ok)return false;
   Object.assign(game,result.state);
   delete game.nlItemsV1.pendingAwards[stage];
@@ -168,11 +978,69 @@ function nlItemClaimPending(stage){
   if(typeof render==='function')render();
   return true;
 }
+function nlItemMobileDropGrant(start,entries,walletOutputs,receipt){
+  let next=start,itemResult=null,walletResult=null;
+  if(entries.length){
+    itemResult=nlItemApi.grant(next,entries,receipt+':items');
+    if(!itemResult.ok)return {...itemResult,state:start,itemResult,walletResult};
+    next=itemResult.state;
+  }
+  if(walletOutputs.length){
+    walletResult=nlItemConsumableApi.grantCampaignDropWallets(next,walletOutputs,receipt+':wallet');
+    if(!walletResult.ok)return {...walletResult,state:start,itemResult,walletResult};
+    next=walletResult.state;
+  }
+  return {ok:true,state:next,itemResult,walletResult,
+    duplicate:(!itemResult||itemResult.duplicate)&&(!walletResult||walletResult.duplicate)};
+}
+function nlItemSettleMobileDrops(record,receiptOverride=null){
+  if(!record||!Array.isArray(record.rows))return false;
+  const entries=record.rows.filter(x=>x.hit&&x.runtimeId&&x.bindingKind!=='wallet').map(x=>({id:x.runtimeId,quantity:x.quantity||1}));
+  const walletTotals=new Map();
+  for(const row of record.rows.filter(x=>x.hit&&x.bindingKind==='wallet'&&x.wallet)){
+    const key=row.wallet+'|'+row.name,prior=walletTotals.get(key)||{name:row.name,wallet:row.wallet,qty:0,
+      classification:row.bindingClassification,quantityClassification:'SIMULATED_DEFAULT_ONE_PER_SUCCESSFUL_DROP'};
+    prior.qty+=row.quantity||1;walletTotals.set(key,prior);
+  }
+  const walletOutputs=[...walletTotals.values()];
+  if(!entries.length&&!walletOutputs.length){record.settlement={granted:0,unresolved:record.rows.filter(x=>x.status==='UNRESOLVED_SOURCE_ITEM_BINDING').length};return true;}
+  const reportId=String(receiptOverride||record.reportId||battle?.report?.id||('seed-'+(battle?.seed||0)+'-'+Date.now()));
+  const receipt='nli:mobile-drop:'+reportId;
+  nlItemHydrate();
+  const result=nlItemMobileDropGrant(game,entries,walletOutputs,receipt);
+  if(result.ok){
+    Object.assign(game,result.state);
+    const nonce=nlItemHydrate().actionNonce+1;game.nlItemsV1.actionNonce=nonce;
+    const itemDuplicate=!!result.itemResult?.duplicate,walletDuplicate=!!result.walletResult?.duplicate;
+    record.settlement={granted:(itemDuplicate?0:entries.reduce((n,x)=>n+x.quantity,0))+
+        (walletDuplicate?0:walletOutputs.reduce((n,x)=>n+x.qty,0)),duplicate:!!result.duplicate,
+      receipt,subReceipts:[entries.length?receipt+':items':null,walletOutputs.length?receipt+':wallet':null].filter(Boolean),
+      quantities:result.itemResult?.detail?.quantities||{},wallets:walletDuplicate?[]:walletOutputs.map(x=>({...x})),
+      unresolved:record.rows.filter(x=>x.status==='UNRESOLVED_SOURCE_ITEM_BINDING').length};
+    if(typeof save==='function')save();
+    return true;
+  }
+  const m=nlItemHydrate(),pendingKey='mobile:'+reportId;
+  if(['EQUIPMENT_CAPACITY','STACK_CAPACITY','STACK_KIND_CAPACITY'].includes(result.code)){
+    m.pendingAwards[pendingKey]={source:'mobile-campaign',id:entries[0]?.id||null,entries,walletOutputs,receipt};
+    record.settlement={granted:0,pending:true,code:result.code,receipt,
+      unresolved:record.rows.filter(x=>x.status==='UNRESOLVED_SOURCE_ITEM_BINDING').length};
+    if(typeof save==='function')save();
+  }else record.settlement={granted:0,error:result.code,receipt};
+  return false;
+}
+function nlItemQaEquipOwned(heroId,uid){
+  const nonce=nlItemHydrate().actionNonce+1,receipt='nli:qa:equip:'+nonce+':'+String(uid);
+  const result=nlItemApi.equip(game,heroId,uid,receipt);
+  if(result.ok&&!result.duplicate){Object.assign(game,result.state);game.nlItemsV1.actionNonce=nonce;if(typeof save==='function')save();}
+  return {ok:result.ok,duplicate:!!result.duplicate,code:result.code||null,detail:result.detail||null};
+}
 // Hook the actual settled battle report; never mint gear from replay, animation
 // frames, losses, or stage previews. Receipt ID has only one interpretation.
 const nlItemPriorStoreReport=p2StoreReport;
 p2StoreReport=function(rewards,loot){
   nlItemPriorStoreReport(rewards,loot);
+  if(battle?.nlContentC&&battle.report)nlItemSettleMobileDrops(battle.nlContentC.mobileDropRolls);
   if (!battle || battle.mode!=='campaign' || battle.won!==true ||
       battle.replay || !battle.report) return;
   nlItemGiveCampaignReward(Number(battle.stage));
@@ -184,17 +1052,35 @@ function nlItemRefreshEquipmentPanel(){
   const bridge=document.querySelector('[data-nl-item-bridge]');
   const current=bridge?.querySelector('.nli-panel');
   const heroId=nlItemHeroId();
-  if(!current||!heroId)return;
+  if(current&&heroId){
+    const template=document.createElement('template');
+    template.innerHTML=window.NLItemEquipmentUI.makeView(
+      NL_ITEM_CATALOGUE,nlItemApi,game,heroId,nlItemSelected);
+    const updated=template.content.querySelector('.nli-panel');
+    if(updated)current.replaceWith(updated);
+  }
+  nlItemRefreshHeroEquipmentPanel();
+}
+function nlItemRefreshHeroEquipmentPanel(){
+  const host=document.querySelector('[data-nl-hero-equipment]');
+  if(!host)return;
+  const heroId=nlItemHeroId();
+  if(!heroId)return;
+  const body=host.closest('.nlh-main-body'),scrollTop=body?.scrollTop||0;
   const template=document.createElement('template');
-  template.innerHTML=window.NLItemEquipmentUI.makeView(
-    NL_ITEM_CATALOGUE,nlItemApi,game,heroId,nlItemSelected);
-  const updated=template.content.querySelector('.nli-panel');
-  if(updated)current.replaceWith(updated);
+  template.innerHTML=nlItemHeroEquipmentView(heroId);
+  const updated=template.content.firstElementChild;
+  if(updated)host.replaceWith(updated);
+  if(body)body.scrollTop=scrollTop;
 }
 document.addEventListener('click',function(ev){
-  const control=ev.target.closest?.('[data-nli-action],[data-nli-tab],[data-nli-shop],[data-nli-page],[data-nli-pending]');
+  const control=ev.target.closest?.('[data-nli-action],[data-nli-tab],[data-nli-shop],[data-nli-page],[data-nli-pending],[data-nli-preview]');
   if(!control || !control.closest('.nli-panel'))return;
   ev.preventDefault();ev.stopPropagation();
+  if(control.hasAttribute('data-nli-preview')){
+    nlItemSelected.previewUid=control.getAttribute('data-nli-preview');
+    nlItemRefreshEquipmentPanel();return;
+  }
   if(control.hasAttribute('data-nli-pending')) {
     nlItemClaimPending(control.getAttribute('data-nli-pending'));return;
   }
@@ -212,22 +1098,34 @@ document.addEventListener('click',function(ev){
   nlItemAction(action,{
     id:control.getAttribute('data-item'),
     uid:control.getAttribute('data-uid'),
-    slot:control.getAttribute('data-slot')
+    slot:control.getAttribute('data-slot'),
+    pool:control.getAttribute('data-pool'),
+    targetLevel:control.getAttribute('data-target-level')?Number(control.getAttribute('data-target-level')):undefined
   });
 },true);
 document.addEventListener('change',function(ev){
+  if(ev.target.matches?.('[data-nli-reinforce-target]')){
+    const uid=ev.target.getAttribute('data-nli-reinforce-target');
+    nlItemSelected.reinforceTargets[uid]=Math.max(1,Math.floor(Number(ev.target.value)||1));
+    nlItemRefreshEquipmentPanel();return;
+  }
   if(!ev.target.matches?.('[data-nli-hero]'))return;
-  nlItemSelected.heroId=ev.target.value;render();
+  const id=ev.target.value;
+  if(!game.roster.includes(id)||!game.hero[id])return;
+  nlItemSelected.heroId=id;
+  if(game.heroDevelopment)game.heroDevelopment.selectedHero=id;
+  save();render();
 },true);
 document.addEventListener('input',function(ev){
   if(!ev.target.matches?.('[data-nli-search]') ||
-    !ev.target.closest('[data-nl-item-bridge]'))return;
+    !ev.target.closest('[data-nl-item-bridge],[data-nl-hero-equipment]'))return;
   nlItemSelected.search=ev.target.value;
   nlItemSelected.page=0;
   // Search updates only the equipment panel, avoiding loss of game scene state.
   const position=ev.target.selectionStart;
+  const inHeroLoadout=!!ev.target.closest('[data-nl-hero-equipment]');
   nlItemRefreshEquipmentPanel();
-  const el=document.querySelector('[data-nl-item-bridge] [data-nli-search]');
+  const el=document.querySelector(inHeroLoadout?'[data-nl-hero-equipment] [data-nli-search]':'[data-nl-item-bridge] [data-nli-search]');
   if(el){el.focus();el.setSelectionRange(position,position);}
 },true);
 // Group04 consumable UI uses the SAME Save v5 receipt ledger as equipment.
@@ -237,7 +1135,7 @@ function nlItemRefreshWarehousePanel(){
   if(!current)return;
   const template=document.createElement('template');
   template.innerHTML=window.NLItemConsumablesUI.view(
-    NL_ITEM_CATALOGUE,nlItemConsumableApi,game,nlItemWarehouseView);
+    NL_ITEM_CATALOGUE,nlItemConsumableApi,game,{...nlItemWarehouseView,heroId:nlItemHeroId()});
   const updated=template.content.querySelector('.nli-items-panel');
   if(updated)current.replaceWith(updated);
 }
@@ -260,7 +1158,9 @@ document.addEventListener('click',function(ev){
   const action=control.getAttribute('data-nli-item-action');
   const id=control.getAttribute('data-nli-item-id');
   const nonce=nlItemHydrate().actionNonce+1,receipt='nli:ui:'+nonce;
-  const result=action==='use'?nlItemConsumableApi.use(game,id,receipt,nlItemHeroId()):
+  if(battle)return;
+  const choice=Number(control.getAttribute('data-nli-item-index'));
+  const result=action==='buy-source-material'?nlItemConsumableApi.buySourceMaterial(game,id,receipt):action==='buy-source-bundle'?nlItemConsumableApi.buySourceBundle(game,id,receipt):action==='exchange-source-choice'?nlItemConsumableApi.exchangeSourceChoice(game,id,choice,receipt):action==='complete-weekly-task'?nlItemConsumableApi.completeWeeklyTask(game,id,choice,receipt):action==='use'?nlItemConsumableApi.use(game,id,receipt,nlItemHeroId()):
     action==='process'?nlItemConsumableApi.process(game,id,receipt):
     {ok:false,code:'UNKNOWN_ITEM_ACTION'};
   nlItemApply(result,{actionNonce:nonce});
@@ -277,12 +1177,134 @@ document.addEventListener('input',function(ev){
 },true);
 if(window.__P2_ENABLE_QA__){
   window.__NL_ITEM_QA__={
-    getCounts:()=>({playable:nlItemModels.length,
+    getCounts:()=>({playable:nlItemModels.length,projectPlayable:411,mobilePlayable:NL_MOBILE_INVENTORY.runtimeEquipment.length+NL_MOBILE_FALLBACK_GEAR.length,sourceRouteGear:NL_MOBILE_INVENTORY.runtimeEquipment.length,fallbackRouteGear:NL_MOBILE_FALLBACK_GEAR.length,
       references:NL_ITEM_CATALOGUE.equipment.filter(x=>x.integration==='REFERENCE_ONLY').length}),
     getItemCounts:()=>({
       playable:NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='PLAYABLE').length,
+      projectPlayable:669,mobilePlayable:NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='PLAYABLE'&&x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI').length,sourceBundles:NL_MOBILE_BUNDLES.length,sourceExchangeMaterials:NL_MOBILE_EXCHANGE.length,sourceExchangeRecipes:NL_MOBILE_EXCHANGE.filter(x=>x.effectRule).length,sourceGifts:NL_MOBILE_GIFTS.length,sourceResetItems:NL_MOBILE_RESET_ITEMS.length,sourceCraftLinks:NL_MOBILE_CRAFT_LINKS.length,sourceCraftMaterials:craftMaterials.size,sourceCraftNewMaterials:nlCraftNewMaterialCount,sourceSeriesCraftLinks:NL_MOBILE_SERIES_CRAFT.length,sourceSeriesCraftMaterials:seriesMaterials.size,sourceSeriesNewMaterials:nlSeriesNewMaterialCount,
+      sourceRouteMaterials:NL_MOBILE_INVENTORY.runtimeMaterials.length,sourceEliteMaterials:NL_MOBILE_ELITE_MATERIALS.length,
+      mobileSourceCatalogueIds:new Set(NL_ITEM_CATALOGUE.items.filter(x=>x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&x.sourceId!=null).map(x=>String(x.sourceId))).size,
+      sourceGenericFallbacks:NL_MOBILE_WIKI_GENERIC_FALLBACKS.length,
+      sourceTypedFallbacks:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute).length,
+      sourceUntypedFallbacks:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>!x.sourceTypedRoute).length,
+      sourceChoiceMaterialCrates:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute==='source-choice-material').length,
+      sourceChoiceMaterialOptions:NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute==='source-choice-material').reduce((n,x)=>n+(x.effectRule?.outputs?.length||0),0),
+      sourceSpecificActive:NL_ITEM_CATALOGUE.items.filter(x=>x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&x.integration==='PLAYABLE'&&!x.sourceFallback).length,
+      mobileSourceReferenceOnly:NL_ITEM_CATALOGUE.items.filter(x=>x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&x.integration==='REFERENCE_ONLY').length,
+      eventCollectionTokens:NL_MOBILE_EVENT_COLLECTION_ROWS.length,
       references:NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='REFERENCE_ONLY').length
     }),
+    getSourceFallbackAudit:()=>NL_MOBILE_WIKI_GENERIC_FALLBACKS.map(x=>({sourceId:String(x.sourceId),name:x.name,category:x.sourceCategory||'',description:x.sourceDesc||'',route:x.sourceTypedRoute||null,kind:x.effectRule?.kind||null})),
+    quoteBeautyDivorce:(id,heroId,beautyId,levelExpSpent,pendantRefund)=>nlItemConsumableApi.quoteBeautyDivorce(game,id,heroId,beautyId,levelExpSpent,pendantRefund),
+    eventCollectionProbe:()=>{
+      const collection=NL_MOBILE_EVENT_COLLECTIONS.collections[0];
+      if(!collection)return {ok:false,code:'EVENT_COLLECTION_FIXTURE_MISSING'};
+      const ids=collection.members.map(x=>'mobile-vng-item-'+x.sourceId);
+      nlItemHydrate();
+      const fixture=structuredClone(game);fixture.silver=Math.max(fixture.silver||0,10000);
+      if(!fixture.nlContentC)fixture.nlContentC={};fixture.nlContentC.mobileCommanderLevel=10;
+      let current=fixture;
+      const firstBuy=nlItemConsumableApi.buySourceBundle(current,ids[0],'qa:event:first-buy');
+      if(firstBuy.ok)current=firstBuy.state;
+      const incomplete=firstBuy.ok?nlItemConsumableApi.use(current,ids[0],'qa:event:incomplete'):firstBuy;
+      let buysOk=firstBuy.ok;
+      for(let i=1;i<ids.length;i++){
+        const buy=nlItemConsumableApi.buySourceBundle(current,ids[i],'qa:event:buy:'+i);
+        buysOk=buysOk&&buy.ok;if(buy.ok)current=buy.state;
+      }
+      const originalSilver=current.silver,originalGrain=current.grain||0;
+      const claim=buysOk?nlItemConsumableApi.use(current,ids[0],'qa:event:claim',nlItemHeroId()):firstBuy;
+      const duplicate=claim.ok?nlItemConsumableApi.use(claim.state,ids[0],'qa:event:claim',nlItemHeroId()):claim;
+      const secondClaim=claim.ok?nlItemConsumableApi.use(claim.state,ids[1],'qa:event:claim:again',nlItemHeroId()):claim;
+      return {ok:buysOk&&incomplete.code==='COLLECTION_INCOMPLETE'&&!incomplete.ok&&claim.ok&&
+        claim.detail?.classification==='SIMULATED_EVENT_REWARD'&&duplicate.ok&&duplicate.duplicate&&
+        !secondClaim.ok&&secondClaim.code==='COLLECTION_ALREADY_CLAIMED'&&claim.state.version===5&&
+        claim.state.silver===originalSilver+2000&&claim.state.grain===originalGrain+500&&
+        ids.every(id=>claim.state.nlItemsV1.stacks[id]===undefined),
+        collectionId:collection.id,tokenCount:ids.length,classification:claim.detail?.classification||null,
+        duplicate:!!duplicate.duplicate,incompleteCode:incomplete.code||null,
+        repeatCode:secondClaim.code||null,saveVersion:claim.state.version,
+        silverReward:claim.state.silver-originalSilver,grainReward:claim.state.grain-originalGrain};
+    },
+    genericFallbackProbe:()=>{
+      const bundle=NL_MOBILE_WIKI_GENERIC_FALLBACKS.find(x=>x.effectRule?.classification==='SIMULATED_GENERIC_BUNDLE');
+      const material=NL_MOBILE_WIKI_GENERIC_FALLBACKS.find(x=>x.effectRule?.classification==='SIMULATED_GENERIC_RECYCLING');
+      if(!bundle||!material)return {ok:false,code:'FALLBACK_FIXTURE_MISSING'};
+      nlItemHydrate();
+      const fixture=structuredClone(game);fixture.silver=Math.max(fixture.silver||0,10000000);
+      if(!fixture.nlContentC)fixture.nlContentC={};fixture.nlContentC.mobileCommanderLevel=440;
+      const buyBundle=nlItemConsumableApi.buySourceBundle(fixture,bundle.id,'qa:generic-bundle-buy');
+      const openBundle=buyBundle.ok?nlItemConsumableApi.use(buyBundle.state,bundle.id,'qa:generic-bundle-open',nlItemHeroId()):buyBundle;
+      const duplicateOpen=openBundle.ok?nlItemConsumableApi.use(openBundle.state,bundle.id,'qa:generic-bundle-open',nlItemHeroId()):openBundle;
+      const quantity=material.effectRule.needPieces;
+      const buyMaterial=nlItemConsumableApi.buySourceMaterials(fixture,material.id,quantity,'qa:generic-material-buy');
+      const processMaterial=buyMaterial.ok?nlItemConsumableApi.process(buyMaterial.state,material.id,'qa:generic-material-process'):buyMaterial;
+      return {ok:buyBundle.ok&&openBundle.ok&&duplicateOpen.ok&&duplicateOpen.duplicate&&buyMaterial.ok&&processMaterial.ok,
+        genericBundle:bundle.sourceId,genericMaterial:material.sourceId,openClassification:bundle.effectRule.classification,
+        recipeClassification:material.effectRule.classification,duplicateOpen:!!duplicateOpen.duplicate,
+        processed:processMaterial.detail?.outputCount===1,saveVersion:fixture.version,
+        buyBundleCode:buyBundle.code||null,openBundleCode:openBundle.code||null,duplicateCode:duplicateOpen.code||null,
+        buyMaterialCode:buyMaterial.code||null,processMaterialCode:processMaterial.code||null};
+    },
+    // QA-only transaction probe through the existing consumable engine; no grant shortcut.
+    renewableResearchProbe:(fixture,id,receipt)=>{
+      if(!['mobile-vng-item-1231','mobile-vng-item-1232'].includes(id))return null;
+      const buy=nlItemConsumableApi.buySourceBundle(fixture,id,receipt+':buy');
+      const use=buy.ok?nlItemConsumableApi.use(buy.state,id,receipt+':open'):buy;
+      const duplicate=use.ok?nlItemConsumableApi.use(use.state,id,receipt+':open'):use;
+      return {buy,use,duplicate};
+    },
+    sourceBundleProbe:sourceId=>{
+      const row=NL_MOBILE_WIKI_GENERIC_FALLBACKS.find(x=>String(x.sourceId)===String(sourceId));
+      if(!row||row.effectRule?.kind!=='OPEN_SOURCE_BUNDLE')return {ok:false,code:'SOURCE_BUNDLE_NOT_FOUND'};
+      nlItemHydrate();
+      const fixture=structuredClone(game);fixture.version=5;fixture.silver=Math.max(fixture.silver||0,row.acquisitionRule.shopCost.silver+1000);
+      fixture.gold=0;if(!fixture.nlContentC)fixture.nlContentC={};fixture.nlContentC.mobileCommanderLevel=440;
+      fixture.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};
+      const buy=nlItemConsumableApi.buySourceBundle(fixture,row.id,'qa:source-bundle:'+sourceId+':buy');
+      const open=buy.ok?nlItemConsumableApi.use(buy.state,row.id,'qa:source-bundle:'+sourceId+':open',nlItemHeroId()):buy;
+      const duplicate=open.ok?nlItemConsumableApi.use(open.state,row.id,'qa:source-bundle:'+sourceId+':open',nlItemHeroId()):open;
+      const gold=open.ok?open.state.gold||0:0,silverReward=buy.ok&&open.ok?open.state.silver-buy.state.silver:null;
+      const goldOutput=row.effectRule.outputs.find(x=>x.wallet==='gold');
+      const outputChecks=buy.ok&&open.ok?row.effectRule.outputs.map(x=>{
+        const before=buy.state,after=open.state;let actual=null;
+        if(x.wallet==='awakening')actual=(after.nlContentC?.mobileHeroMaterials?.[x.name]||0)-(before.nlContentC?.mobileHeroMaterials?.[x.name]||0);
+        else if(x.wallet==='book-exp')actual=(after.nlContentC?.bookExp||0)-(before.nlContentC?.bookExp||0);
+        else if(x.wallet==='avatar')actual=after.nlContentC?.mobileAvatarUnlocks?.[x.avatarId]&&!before.nlContentC?.mobileAvatarUnlocks?.[x.avatarId]?1:0;
+        else if(x.wallet==='stack')actual=(after.nlItemsV1?.stacks?.[x.itemId]||0)-(before.nlItemsV1?.stacks?.[x.itemId]||0);
+        else if(['silver','gold'].includes(x.wallet))actual=(after[x.wallet]||0)-(before[x.wallet]||0);
+        return {wallet:x.wallet,name:x.name,expected:x.qty,maxExpected:x.maxQty||x.qty,actual};
+      }):[];
+      const outputsSettled=outputChecks.length===row.effectRule.outputs.length&&outputChecks.every(x=>x.actual!==null&&
+        (x.wallet==='gold'&&x.maxExpected>x.expected?x.actual>=x.expected&&x.actual<=x.maxExpected:x.actual===x.expected));
+      return {ok:buy.ok&&open.ok&&duplicate.ok&&duplicate.duplicate&&open.state.version===5&&
+          (!goldOutput||gold>=goldOutput.qty&&gold<=goldOutput.maxQty)&&outputsSettled&&open.state.nlItemsV1.stacks[row.id]===undefined,
+        sourceId:String(row.sourceId),route:row.sourceTypedRoute,classification:row.effectRule.classification,
+        goldReward:gold,silverReward,outputs:outputChecks,duplicate:!!duplicate.duplicate,saveVersion:open.state?.version||null,
+        buyCode:buy.code||null,openCode:open.code||null};
+    },
+    sourceChoiceMaterialsProbe:()=>{
+      const rows=NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.sourceTypedRoute==='source-choice-material'),fixture=structuredClone(game);
+      fixture.silver=Math.max(fixture.silver||0,1000000);if(!fixture.nlContentC)fixture.nlContentC={};fixture.nlContentC.mobileCommanderLevel=440;
+      fixture.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};
+      let passed=rows.length===8&&rows.every(x=>x.effectRule?.outputs?.length===4&&x.effectRule.outputs.every(o=>o.wallet==='stack'&&o.qty===1));
+      let receipts=0;
+      for(const row of rows)for(let i=0;i<(row.effectRule?.outputs?.length||0);i++){
+        const buy=nlItemConsumableApi.buySourceBundle(fixture,row.id,'qa:stone-box:buy:'+row.sourceId+':'+i);
+        const open=buy.ok?nlItemConsumableApi.exchangeSourceChoice(buy.state,row.id,i,'qa:stone-box:open:'+row.sourceId+':'+i):buy;
+        const duplicate=open.ok?nlItemConsumableApi.exchangeSourceChoice(open.state,row.id,i,'qa:stone-box:open:'+row.sourceId+':'+i):open;
+        const output=row.effectRule.outputs[i];
+        passed=passed&&buy.ok&&open.ok&&open.state.version===5&&open.state.nlItemsV1.stacks[output.itemId]===1&&
+          !open.state.nlItemsV1.stacks[row.id]&&duplicate.ok&&duplicate.duplicate&&duplicate.state.nlItemsV1.stacks[output.itemId]===1;
+        if(open.ok)receipts++;
+      }
+      return {ok:passed,crates:rows.length,options:rows.reduce((n,x)=>n+(x.effectRule?.outputs?.length||0),0),settled:receipts,saveVersion:fixture.version};
+    },
+    chooseSourceItem:(id,choice)=>{
+      const nonce=nlItemHydrate().actionNonce+1;
+      const result=nlItemConsumableApi.exchangeSourceChoice(game,id,choice,'nli:ui:'+nonce);
+      nlItemApply(result,{actionNonce:nonce,noRender:true});return result;
+    },
     useItem:(id,heroId)=>{
       const nonce=nlItemHydrate().actionNonce+1;
       const result=nlItemConsumableApi.use(game,id,'nli:ui:'+nonce,heroId||nlItemHeroId());
@@ -294,7 +1316,184 @@ if(window.__P2_ENABLE_QA__){
     selectLoot:nlItemLootForStage,
     settleStage:nlItemGiveCampaignReward,
     claim:nlItemClaimPending,
-    state:()=>structuredClone(game.nlItemsV1)
+    state:()=>structuredClone(game.nlItemsV1),
+    equipOwned:nlItemQaEquipOwned,
+    mobileSource:()=>({equipment:NL_MOBILE_INVENTORY.sourceCounts.equipment,items:NL_MOBILE_INVENTORY.sourceCounts.items,
+      drops:NL_MOBILE_INVENTORY.sourceCounts.campaignDropRows,activeEquipment:NL_MOBILE_INVENTORY.runtimeEquipment.length+NL_MOBILE_FALLBACK_GEAR.length,sourceRouteEquipment:NL_MOBILE_INVENTORY.runtimeEquipment.length,fallbackRouteEquipment:NL_MOBILE_FALLBACK_GEAR.length,
+      activeMaterials:NL_MOBILE_INVENTORY.runtimeMaterials.length,sourceShopCosts:NL_MOBILE_INVENTORY.equipmentPurchaseCostCounts.sourceExactShopRows,
+      unresolvedCostTypes:NL_MOBILE_INVENTORY.equipmentPurchaseCostCounts.unresolvedCostRows,
+      reverseDropAudit:NL_MOBILE_INVENTORY.equipmentUsageDropCounts}),
+    settleMobileDrops:nlItemSettleMobileDrops
   };
 }
+
+// E04 R3: presentation-only, actual native controls are moved into a top-layer dialog.
+// No copies of executable controls, no new item/transaction/Save state.
+let e04ItemWindow=null,e04ItemMotion=null,e04ItemQueued=false;
+const e04ItemPanelSelector='#view .nli-panel,#view .nli-items-panel';
+function e04ItemKey(card){return card.dataset.uid?'uid:'+card.dataset.uid:'id:'+card.dataset.nlArtItem;}
+function e04ItemVisible(panel){return !!panel.getClientRects().length&&!panel.closest('.nl-pane-hidden')&&getComputedStyle(panel).visibility!=='hidden';}
+function e04ItemOwner(panel){return panel.closest('[data-nl-hero-equipment]')?'hero:'+panel.closest('[data-nl-hero-equipment]').dataset.nlHeroEquipment:panel.matches('.nli-items-panel')?'warehouse':'equipment';}
+function e04ItemSchedule(){if(!e04ItemQueued){e04ItemQueued=true;requestAnimationFrame(e04ItemSync);}}
+function e04EquipmentSettled(action,uid,before,after){
+ const panel=Array.from(document.querySelectorAll(e04ItemPanelSelector)).find(p=>e04ItemVisible(p)&&Array.from(p.querySelectorAll('.nli-gear[data-uid]')).some(c=>String(c.dataset.uid)===uid));
+  const title={reinforce:'Cường hóa hoàn tất',refine:'Tinh luyện hoàn tất','mobile-promote':'Nâng phẩm hoàn tất','mobile-refine':'Phụ ma hoàn tất'}[action];
+ const detail=action==='reinforce'?'Lv '+(before.lv||1)+' → Lv '+(after.lv||1):action==='refine'?'Tinh luyện '+(before.refineLv||0)+' → '+(after.refineLv||0):'Đã cập nhật trang bị';
+ e04ItemWindow={owner:panel?e04ItemOwner(panel):null,key:'uid:'+uid,route:document.getElementById('app')?.dataset.nlScreen};
+ e04ItemMotion={key:'uid:'+uid,title,detail,until:performance.now()+3000};
+ e04ItemSchedule();
+}
+function e04ItemSync(){
+ e04ItemQueued=false;
+ const app=document.getElementById('app');if(!app)return;
+ const panels=Array.from(document.querySelectorAll(e04ItemPanelSelector));
+ for(const panel of panels){
+  if(!e04ItemVisible(panel))continue;
+  panel.dataset.e04ItemLayout='1';
+  if(panel.matches('.nli-panel'))e04R5Loadout(panel);
+  for(const card of panel.querySelectorAll('.nli-list>.nli-gear,.nli-items-list>.nli-items-card')){
+   if(card.querySelector(':scope>.e04-item-open'))continue;
+   const button=document.createElement('button');button.type='button';button.className='e04-item-open';button.dataset.e04ItemOpen=e04ItemKey(card);button.textContent='Chi tiết';
+   card.append(button);
+  }
+  const comp=panel.querySelector('.nli-comparison');
+  if(comp&&!comp.querySelector(':scope>.e04-item-open')){
+   const button=document.createElement('button');button.type='button';button.className='e04-item-open';button.dataset.e04ItemOpen='comparison';button.textContent='Mở bảng so sánh';comp.append(button);
+  }
+ }
+ e04R5InfoButtons(app);
+ if(!e04ItemWindow)return;
+ if(e04ItemWindow.route!==app.dataset.nlScreen){e04ItemWindow=null;e04ItemMotion=null;return;}
+ const panel=panels.find(p=>e04ItemVisible(p)&&(e04ItemWindow.owner?e04ItemOwner(p)===e04ItemWindow.owner:Array.from(p.querySelectorAll('.nli-gear[data-uid]')).some(c=>e04ItemKey(c)===e04ItemWindow.key)));
+ if(!panel){e04ItemWindow=null;return;}
+ let dialog=panel.querySelector(':scope>.e04-item-dialog');
+ if(dialog?.open)return;
+ const key=e04ItemWindow.key;
+ const card=key==='comparison'?panel.querySelector('.nli-comparison'):Array.from(panel.querySelectorAll('.nli-list>.nli-gear,.nli-items-list>.nli-items-card')).find(c=>e04ItemKey(c)===key);
+ if(!card){e04ItemWindow=null;e04ItemMotion=null;return;}
+ const marker=document.createComment('e04 original item position');card.before(marker);
+ dialog=document.createElement('dialog');dialog.className='e04-item-dialog';
+ for(const key of ['e04Quality','e04QualitySystem','e04EnhanceBand','e04Level','e04Cap','e04Owned'])if(card.dataset[key]!=null)dialog.dataset[key]=card.dataset[key];
+ dialog.setAttribute('aria-label',key==='comparison'?'So sánh trang bị':'Chi tiết trang bị và vật phẩm');
+ const head=document.createElement('header');head.className='e04-item-dialog-head';
+ const title=document.createElement('h2');title.textContent=key==='comparison'?'So sánh trang bị':card.querySelector('header strong,:scope>b')?.textContent||'Chi tiết';
+ const close=document.createElement('button');close.type='button';close.className='e04-item-close';close.textContent='Đóng ✕';head.append(title,close);
+ const body=document.createElement('div');body.className='e04-item-dialog-body';
+ const visual=document.createElement('aside');visual.className='e04-item-visual';visual.setAttribute('aria-hidden','true');
+ if(key!=='comparison'){
+  const image=card.querySelector('img.nli-item-atlas-icon,img.nli-icon');
+  if(image){const art=document.createElement('img');art.src=image.src;art.alt='';visual.append(art);}
+  else{const glyph=document.createElement('span');glyph.textContent='✧';glyph.className='e04-item-glyph';visual.append(glyph);}
+  const caption=document.createElement('small');caption.textContent=image?.dataset.artBinding==='generated-category'?'Minh họa cùng nhóm':'Chi tiết vật phẩm';visual.append(caption);
+  if(card.dataset.e04Owned==='1'){
+   const progress=document.createElement('div');progress.className='e04-enhance-progress';
+   const level=document.createElement('b');level.textContent='Cường hóa Lv '+card.dataset.e04Level+' / '+card.dataset.e04Cap;
+   const meter=document.createElement('progress');meter.max=Math.max(1,Number(card.dataset.e04Cap)-1);meter.value=Math.max(0,Number(card.dataset.e04Level)-1);meter.setAttribute('aria-label','Tiến độ cường hóa');progress.append(level,meter);visual.append(progress);
+  }
+  body.append(visual);
+ }
+ body.append(card);dialog.append(head,body);
+ if(e04ItemMotion?.key===key&&performance.now()<e04ItemMotion.until){
+  dialog.dataset.e04ItemSettled='1';
+  if(key!=='comparison'){const sparks=document.createElement('div');sparks.className='e04-forge-sparks';sparks.setAttribute('aria-hidden','true');const n=6+2*Number(dialog.dataset.e04EnhanceBand||0);for(let i=0;i<n;i++){const p=document.createElement('i');p.style.setProperty('--a',i*360/n+'deg');p.style.setProperty('--d',i%3*65+'ms');sparks.append(p);}visual.append(sparks);}
+  const banner=document.createElement('div');banner.className='e04-item-settled';banner.setAttribute('role','status');banner.textContent=e04ItemMotion.title+' · '+e04ItemMotion.detail;head.after(banner);
+ }
+ panel.append(dialog);
+ function dismiss(){if(dialog.open)dialog.close();}
+ close.addEventListener('click',dismiss);
+ dialog.addEventListener('click',ev=>{if(ev.target===dialog)dismiss();});
+ dialog.addEventListener('close',()=>{
+  if(marker.isConnected)marker.replaceWith(card);
+  dialog.remove();e04ItemWindow=null;e04ItemMotion=null;
+  card.querySelector(':scope>.e04-item-open')?.focus({preventScroll:true});
+ },{once:true});
+ dialog.showModal();
+}
+document.addEventListener('click',ev=>{
+ const button=ev.target.closest?.('[data-e04-item-open]');if(!button)return;
+ const panel=button.closest('.nli-panel,.nli-items-panel');if(!panel)return;
+ ev.preventDefault();ev.stopPropagation();
+ e04ItemWindow={owner:e04ItemOwner(panel),key:button.dataset.e04ItemOpen,route:document.getElementById('app')?.dataset.nlScreen};
+ e04ItemMotion=null;e04ItemSchedule();
+},true);
+
+// R5: independent read-only presentation windows; executable controls remain native.
+let e04R5ReadDialog=null;
+function e04R5Show(title,source,loadout=false){
+ if(!source?.isConnected)return;
+ if(e04R5ReadDialog?.open)e04R5ReadDialog.close();
+ const dialog=document.createElement('dialog');dialog.className='e04-r5-read';dialog.setAttribute('aria-label',title);
+ const heading=document.createElement('header'),h=document.createElement('h2'),close=document.createElement('button');
+ h.textContent=title;close.type='button';close.textContent='Đóng ✕';heading.append(h,close);
+ const body=document.createElement('div');body.className='e04-r5-read-body';
+ if(loadout){
+  const slots=source.querySelector('.nli-slots');
+  if(slots){const grid=document.createElement('div');grid.className='e04-r5-slots';
+   for(const slot of slots.children){const card=slot.cloneNode(true);card.removeAttribute('id');grid.append(card);}body.append(grid);}
+  for(const el of source.querySelectorAll('.nli-total,.nli-sets')){const p=document.createElement('p');p.textContent=el.textContent;body.append(p);}
+ }else{
+  const copy=source.cloneNode(true);
+  for(const el of copy.querySelectorAll('button,input,select,textarea,summary,script,style,.e04-r5-info,.nlh-detail-pager')){
+   if(el.matches('button')&&el.querySelector('b,small')){const p=document.createElement('p');p.textContent=el.textContent;el.replaceWith(p);}else el.remove();
+  }
+  for(const el of copy.querySelectorAll('[id],[style],[hidden],[aria-hidden],details')){
+   el.removeAttribute('id');el.removeAttribute('style');el.removeAttribute('hidden');el.removeAttribute('aria-hidden');if(el.matches('details'))el.open=true;
+  }
+  copy.removeAttribute('id');copy.removeAttribute('style');
+  // Preserve all readable rows, including bold labels and values in grids,
+  // without mounting duplicated controls, source IDs or action attributes.
+  const blocks=new Set(['H2','H3','H4','P','LI','TD','TH','DT','DD']);
+  function addText(value,heading=false){const valueText=value.trim();if(!valueText)return;const p=document.createElement(heading?'h3':'p');p.textContent=valueText;body.append(p);}
+  function walk(node){
+   if(node.nodeType===3){addText(node.textContent);return;}
+   if(node.nodeType!==1)return;
+   if(blocks.has(node.tagName)){addText(node.textContent,/^H[234]$/.test(node.tagName));return;}
+   const nested=Array.from(node.children).some(c=>blocks.has(c.tagName)||c.querySelector('p,li,td,th,h2,h3,h4,dt,dd'));
+   if(!nested){addText(node.textContent);return;}
+   for(const child of node.childNodes)walk(child);
+  }
+  walk(copy);
+ }
+ dialog.append(heading,body);
+ document.body.append(dialog);e04R5ReadDialog=dialog;
+ close.onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{dialog.remove();if(e04R5ReadDialog===dialog)e04R5ReadDialog=null;},{once:true});
+ dialog.showModal();close.focus();
+}
+function e04R5Loadout(panel){
+ if(innerWidth<1000)return;
+ if(!panel.querySelector('.nli-slots'))return;
+ panel.dataset.e04R5List='1';
+ if(panel.querySelector(':scope>.e04-r5-loadout-open'))return;
+ const button=document.createElement('button');button.type='button';button.className='e04-r5-loadout-open';button.textContent='Bộ trang bị đang dùng · 7 vị trí';
+ button.addEventListener('click',()=>e04R5Show('Bộ trang bị đang dùng',panel,true));
+ const heading=panel.querySelector(':scope>.nli-heading');if(heading)heading.after(button);else panel.prepend(button);
+}
+function e04R5InfoButtons(app){
+ if(innerWidth<1000)return;
+ const targets=[];
+ const root=app.querySelector('#view .nlh-root');
+ if(root&&root.dataset.premiumSystem==='hero'){
+  const details=Array.from(root.querySelectorAll('details.nlh-hero-skill-details'));
+  const skill=details.find(d=>/Chi tiết chiến pháp/i.test(d.querySelector('summary')?.textContent||''));
+  if(skill)targets.push([skill,'Chiến pháp']);
+ }
+ if(root&&['inheritance','destiny'].includes(root.dataset.premiumSystem)){
+  const source=root.querySelector('.nlh-main-body');if(source)targets.push([source,root.dataset.premiumSystem==='inheritance'?'Ấn Kế Thừa':'Mệnh Cách']);
+ }
+ const enemy=app.querySelector('#view .chapter-panel .nl-enemy-intel');
+ if(enemy&&enemy.getClientRects().length)targets.push([enemy,'Trinh sát địch']);
+ for(const [source,title] of targets){
+  if(source.previousElementSibling?.matches('.e04-r5-info')||source.querySelector(':scope>.e04-r5-info'))continue;
+  const btn=document.createElement('button');btn.type='button';btn.className='e04-r5-info';btn.textContent='Mở thông tin: '+title;
+  btn.addEventListener('click',()=>e04R5Show(title,source));
+  if(source===enemy){source.classList.add('e04-r6-enemy');source.append(btn);}
+  else source.before(btn);
+ }
+}
+
+const e04ItemObserver=new MutationObserver(e04ItemSchedule);
+e04ItemObserver.observe(document.getElementById('app'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-nl-screen','class']});
+e04ItemSchedule();
+
 // === end NL-ITEMS-V1 ===

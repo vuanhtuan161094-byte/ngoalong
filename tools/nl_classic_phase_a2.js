@@ -19,16 +19,23 @@ function nlA2BuildingCost(id){
  const level=game.buildings[id];if(!Number.isInteger(level)||level<1)return null;
  const oldSilver=Math.round(b.base*Math.pow(1.75,level-1));
  const oldIron=Math.round(b.iron*Math.pow(1.65,level-1));
- return {silver:oldSilver+oldIron*NL_A2_EXCHANGE_RATE,grain:Math.ceil(oldIron/2)};
+ const cost={silver:oldSilver+oldIron*NL_A2_EXCHANGE_RATE,grain:Math.ceil(oldIron/2)};
+ // CL-P3's lumberyard consumes its actual wood stock in addition to the A2
+ // silver/grain projection of the retired construction iron cost.
+ if(id==='lumberyard'&&Number.isSafeInteger(game.wood))cost.wood=Math.round(120*Math.pow(1.65,level-1));
+ return cost;
 }
 buildingCost=nlA2BuildingCost;
 upgrade=function(id){
  if(!BUILDINGS[id])return;
  const b=BUILDINGS[id],level=game.buildings[id],c=buildingCost(id);
  if(level>=12)return toast('Công trình đã đạt cấp tối đa.');
+ if(id==='palace'&&game.nlCity?.construction?.id==='nl_city_hall')return toast('Thành Chính đang được nâng cấp.');
  if(id!=='palace'&&level>=game.buildings.palace+2)return toast('Cần nâng cấp Thành Chính trước.');
  if(!payment(c))return toast('Không đủ Bạc hoặc Lương để nâng cấp.');
- game.buildings[id]++;countTask('upgrade');log('Nâng cấp '+b.name+' lên cấp '+(level+1)+' (giá mô phỏng A2).');
+ game.buildings[id]++;
+ if(id==='palace'&&game.nlCity?.levels)game.nlCity.levels.nl_city_hall=Math.max(game.nlCity.levels.nl_city_hall||1,game.buildings.palace);
+ countTask('upgrade');log('Nâng cấp '+b.name+' lên cấp '+(level+1)+' (giá mô phỏng A2).');
  save();toast(b.name+' đã lên cấp '+(level+1));render();
 };
 if(BUILDINGS.palace){BUILDINGS.palace.name='Thành Chính';BUILDINGS.palace.desc='Trung tâm quản lý, nâng cấp mở khóa công trình.';}
@@ -72,6 +79,12 @@ const nlA2Before207Recruit=nlHero207Recruit;
 nlHero207Recruit=function(id){
  const route=nlA2Route(id);
  if(!route||!nlHero207CanRecruit(id))return false;
+ if(typeof nlRecruitCommit==='function'){
+  const hero=NL_HERO207_BY_ID.get(id),a=nlAState();
+  return nlRecruitCommit({id,name:hero.name,method:route.method,stage:route.stage,silver:route.silver,type:hero.type,ready:()=>nlHero207CanRecruit(id),after:()=>{
+   nlHero207Register(id);if(route.method==='tavern')a.talkUsed++;
+  }});
+ }
  const wasOwned=nlHero207Owned(id),beforeSilver=game.silver;
  const done=nlA2Before207Recruit(id);
  if(!done||wasOwned||!nlHero207Owned(id))return false;
@@ -106,7 +119,7 @@ nlHero207Panel=function(){
  }).join('');
  const rows=visible.map(h=>{
    const route=nlA2Route(h.id),ready=nlHero207CanRecruit(h.id);
-   return '<div class="nl-a2-hero-row"><span>'+esc(h.icon+' '+h.name)+'</span><small>'+esc(nlA2RouteDescription(route))+' · '+fmt(route.silver)+' Bạc</small><b>'+(ready?'Có thể mời':'Chưa đủ điều kiện')+'</b></div>';
+   return '<div class="nl-a2-hero-row" data-nla2-hero="'+esc(h.id)+'"><span>'+esc(h.icon+' '+h.name)+'</span><small>'+esc(nlA2RouteDescription(route))+' · '+fmt(route.silver)+' Bạc</small><b>'+(ready?'Có thể mời':'Chưa đủ điều kiện')+'</b></div>';
  }).join('');
  const buttons=nlA2Routes.map(([id,label])=>'<button type="button" class="dark-button '+(nlA2HeroRoute===id?'picked':'')+'" data-nla2-route="'+id+'">'+label+'</button>').join('');
  return '<section class="panel mini-box nl-a2-recruits" data-nl-hero207="1"><h3>🍵 Danh Tướng · 207 nhân vật mở rộng</h3>'+

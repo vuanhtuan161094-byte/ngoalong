@@ -1,0 +1,22 @@
+{
+  "product": "Mưu Định Tam Quốc",
+  "status": "NOT COMPLETE",
+  "branch": "feature/ngoalong-v1-complete",
+  "save": 5,
+  "combat": "P2",
+  "target": "Web 1280x720",
+  "art": "HOLD",
+  "current_screen": "D — Total gameplay closure / earned Mobile progression",
+  "acceptance": "U1.7_FOCUSED_AND_WLY2_PASS; D_SOURCE_PENDING_RUNTIME",
+  "known_full_regression": "U1.7 full job 46571840263 last observed running at 60-minute onboarding",
+  "benchmark": "NOT_MEASURED",
+  "notes": "U1.7 fresh earned-only first NPC PASS, troop selection not exercised (wrong role-based QA lookup). D adds common troop eligibility, valid NPC clears for commander floor, truthful skill provenance counters, five-win earned-only chain with paid tier1 selection and P2/reload. Full product closure pending.",
+  "canonical_candidate": {
+    "code_sha": "c146c82069645543e6d256e66db3d5792c641114",
+    "sha256": "8d487d272c859e800587fcea297a511bdede8141e5ec6ce5ed6c0ee8c7bdcf75",
+    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46571840263/artifacts/15451521153",
+    "focused": "PASS",
+    "full": "IN_PROGRESS",
+    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46571840263/artifacts/15451078923"
+  }
+}

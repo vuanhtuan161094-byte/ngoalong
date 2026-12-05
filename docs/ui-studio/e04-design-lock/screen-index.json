@@ -1,0 +1,450 @@
+{
+  "baseline": "e1a5ad315147bee7778351891686848f083299e4",
+  "scope": "43 design states; references not runtime verification",
+  "screens": [
+    {
+      "id": "A01",
+      "title": "Thành trì",
+      "mockup": "mockups/A01.png",
+      "runtime": [
+        "01"
+      ],
+      "contract": "City catalogue + legacy; retain all routes, architecture hit targets and native gates. Do not hardcode seven buildings.",
+      "status": "reference"
+    },
+    {
+      "id": "A02",
+      "title": "Doanh trại",
+      "mockup": "mockups/A02.png",
+      "runtime": [
+        "06",
+        "29"
+      ],
+      "contract": "Native reserve/evolution and troop controls; central window; no duplicate army state.",
+      "status": "reference"
+    },
+    {
+      "id": "A03",
+      "title": "Thành chính",
+      "mockup": "mockups/A03.png",
+      "runtime": [
+        "01",
+        "29"
+      ],
+      "contract": "Unify hall level with native palace; actual upgrade quote, prerequisites and construction state.",
+      "status": "reference"
+    },
+    {
+      "id": "A04",
+      "title": "Nông trại",
+      "mockup": "mockups/A04.png",
+      "runtime": [
+        "01",
+        "29"
+      ],
+      "contract": "Legacy auto tick; separate mill escrow/manual harvest. Never duplicate income.",
+      "status": "reference"
+    },
+    {
+      "id": "A05",
+      "title": "Chợ",
+      "mockup": "mockups/A05.png",
+      "runtime": [
+        "01",
+        "29"
+      ],
+      "contract": "Legacy market plus actual buy_grain/sell_grain actions; use engine quote/cooldown; no auction.",
+      "status": "reference"
+    },
+    {
+      "id": "A06",
+      "title": "Mỏ",
+      "mockup": "mockups/A06.png",
+      "runtime": [
+        "01",
+        "29"
+      ],
+      "contract": "Legacy mine, ironworks and exterior silver lease are different owners; do not conflate.",
+      "status": "reference"
+    },
+    {
+      "id": "A07",
+      "title": "Học viện",
+      "mockup": "mockups/A07.png",
+      "runtime": [
+        "18",
+        "29"
+      ],
+      "contract": "Native academy gate and research route; no second research economy.",
+      "status": "reference"
+    },
+    {
+      "id": "A08",
+      "title": "Tửu quán",
+      "mockup": "mockups/A08.png",
+      "runtime": [
+        "02"
+      ],
+      "contract": "One recruitment owner shared with B01; no duplicate catalog.",
+      "status": "reference"
+    },
+    {
+      "id": "B01",
+      "title": "Chiêu mộ",
+      "mockup": "mockups/B01.png",
+      "runtime": [
+        "02"
+      ],
+      "contract": "374 IDs; name/faction/source filter, page, actual gate/cost/owned state; no gacha.",
+      "status": "reference"
+    },
+    {
+      "id": "B02",
+      "title": "Danh mục",
+      "mockup": "mockups/B02.png",
+      "runtime": [
+        "03",
+        "27"
+      ],
+      "contract": "True roster count and pagination; real faction/quality; no unsupported SSR/SR.",
+      "status": "reference"
+    },
+    {
+      "id": "B03",
+      "title": "Hồ sơ sở hữu",
+      "mockup": "mockups/B03.png",
+      "runtime": [
+        "03"
+      ],
+      "contract": "ID-specific art/stats/skills; seven gear slots; routes C/D; no invented talents.",
+      "status": "reference"
+    },
+    {
+      "id": "B04",
+      "title": "Chưa sở hữu",
+      "mockup": "mockups/B04.png",
+      "runtime": [
+        "27",
+        "02"
+      ],
+      "contract": "nlhRecruitGate; actual source/requirements/cost; no fabricated shard system.",
+      "status": "reference"
+    },
+    {
+      "id": "B05",
+      "title": "Chiến pháp",
+      "mockup": "mockups/B05.png",
+      "runtime": [
+        "03",
+        "27"
+      ],
+      "contract": "Exact source descriptions/effects; no upgrade or change unless native supports.",
+      "status": "reference"
+    },
+    {
+      "id": "B06",
+      "title": "Kết quả chiêu mộ",
+      "mockup": "mockups/B06.png",
+      "runtime": [
+        "02"
+      ],
+      "contract": "Display only successful native transaction; no duplicate grant or automatic shards.",
+      "status": "reference"
+    },
+    {
+      "id": "C01",
+      "title": "Huấn luyện",
+      "mockup": "mockups/C01.png",
+      "runtime": [
+        "04"
+      ],
+      "contract": "nlhTrainQuote/Batch; actual cap and batch sizes; no invented EXP books.",
+      "status": "reference"
+    },
+    {
+      "id": "C02",
+      "title": "Giác ngộ",
+      "mockup": "mockups/C02.png",
+      "runtime": [
+        "05"
+      ],
+      "contract": "Native awakening states, material gate, source effect; no fabricated purple ranks.",
+      "status": "reference"
+    },
+    {
+      "id": "C03",
+      "title": "Binh chủng",
+      "mockup": "mockups/C03.png",
+      "runtime": [
+        "07",
+        "06"
+      ],
+      "contract": "Eligible troops/tier/six native attributes, exact quote and change action.",
+      "status": "reference"
+    },
+    {
+      "id": "C04",
+      "title": "Thống soái",
+      "mockup": "mockups/C04.png",
+      "runtime": [
+        "08"
+      ],
+      "contract": "Actual personal commander and elite functions; no fake army-wide modifiers.",
+      "status": "reference"
+    },
+    {
+      "id": "C05",
+      "title": "Thưởng phát triển",
+      "mockup": "mockups/C05.png",
+      "runtime": [
+        "26"
+      ],
+      "contract": "28 campaign milestones and existing material shop; no extra achievements.",
+      "status": "reference"
+    },
+    {
+      "id": "D01",
+      "title": "Trang bị",
+      "mockup": "mockups/D01.png",
+      "runtime": [
+        "09"
+      ],
+      "contract": "Native catalogue filters, paging and existing item actions; no unverified dismantle.",
+      "status": "reference"
+    },
+    {
+      "id": "D02",
+      "title": "Kho đồ",
+      "mockup": "mockups/D02.png",
+      "runtime": [
+        "28"
+      ],
+      "contract": "Actual stack quantities/capacity/use; no fake 500 cap.",
+      "status": "reference"
+    },
+    {
+      "id": "D03",
+      "title": "Trang bị tướng",
+      "mockup": "mockups/D03.png",
+      "runtime": [
+        "13",
+        "09"
+      ],
+      "contract": "R3 art only; mandatory seven slots, compatible owned inventory, current vs replacement comparison, native equip/unequip in same window.",
+      "status": "functional_override_required"
+    },
+    {
+      "id": "D04",
+      "title": "Cường hóa",
+      "mockup": "mockups/D04.png",
+      "runtime": [
+        "09",
+        "13"
+      ],
+      "contract": "Actual item-specific cap/cost/effect; source max 425 where rule applies; no invented failure chance.",
+      "status": "reference"
+    },
+    {
+      "id": "D05",
+      "title": "Vũ khí đặc biệt",
+      "mockup": "mockups/D05.png",
+      "runtime": [
+        "10"
+      ],
+      "contract": "Per-ID source weapon or fallback; separate from normal slots.",
+      "status": "reference"
+    },
+    {
+      "id": "D06",
+      "title": "Ấn kế thừa",
+      "mockup": "mockups/D06.png",
+      "runtime": [
+        "11"
+      ],
+      "contract": "Per-ID source seal and effect level; no faction-wide seal substitution.",
+      "status": "reference"
+    },
+    {
+      "id": "D07",
+      "title": "Mệnh cách",
+      "mockup": "mockups/D07.png",
+      "runtime": [
+        "12"
+      ],
+      "contract": "Source options take precedence; fallback three choices, only one equipped; actual gate.",
+      "status": "reference"
+    },
+    {
+      "id": "E01",
+      "title": "Bày trận",
+      "mockup": "mockups/E01.png",
+      "runtime": [
+        "16"
+      ],
+      "contract": "R2 art; exactly nine positions, at most five generals; rear left, front right; reserve roster; native placement.",
+      "status": "functional_override_required"
+    },
+    {
+      "id": "E02",
+      "title": "Trận pháp",
+      "mockup": "mockups/E02.png",
+      "runtime": [
+        "25",
+        "16"
+      ],
+      "contract": "10 base IDs and 24 presets are not 34 independent formations; use actual selector and effects.",
+      "status": "reference"
+    },
+    {
+      "id": "E03",
+      "title": "Chiến đấu",
+      "mockup": "mockups/E03.png",
+      "runtime": [
+        "30"
+      ],
+      "contract": "R2 art; full battlefield, discrete slot-bound detachments, readable troop counts and event-driven damage; preserve native turn/target/speed; no RTS/manual skills.",
+      "status": "functional_override_required"
+    },
+    {
+      "id": "E04",
+      "title": "Kết quả trận",
+      "mockup": "mockups/E04.png",
+      "runtime": [
+        "30"
+      ],
+      "contract": "Use settled reward and actual outcome; no invented rating or duplicate reward.",
+      "status": "reference"
+    },
+    {
+      "id": "E05",
+      "title": "Replay",
+      "mockup": "mockups/E05.png",
+      "runtime": [
+        "22",
+        "30"
+      ],
+      "contract": "Native recorded replay only; no reward on playback; no fake seek if unsupported.",
+      "status": "reference"
+    },
+    {
+      "id": "F01",
+      "title": "Chinh phạt",
+      "mockup": "mockups/F01.png",
+      "runtime": [
+        "17"
+      ],
+      "contract": "Route chapter/stage from source and Save; no fabricated chapter rewards.",
+      "status": "reference"
+    },
+    {
+      "id": "F02",
+      "title": "Chọn ải",
+      "mockup": "mockups/F02.png",
+      "runtime": [
+        "17"
+      ],
+      "contract": "Exact stage ID, enemy, gate, loot; native launch, no fictitious stars/attempts.",
+      "status": "reference"
+    },
+    {
+      "id": "F03",
+      "title": "Thế giới",
+      "mockup": "mockups/F03.png",
+      "runtime": [
+        "19"
+      ],
+      "contract": "Actual CITY topology, move/lease/harvest, fees; no invented territorial multiplayer.",
+      "status": "reference"
+    },
+    {
+      "id": "F04",
+      "title": "Tháp",
+      "mockup": "mockups/F04.png",
+      "runtime": [
+        "14"
+      ],
+      "contract": "Actual 20 floors and native daily limit, milestone rewards; not 50 floors.",
+      "status": "reference"
+    },
+    {
+      "id": "F05",
+      "title": "Đấu trường",
+      "mockup": "mockups/F05.png",
+      "runtime": [
+        "15"
+      ],
+      "contract": "Offline NPC opponents, actual score and limits; no online matchmaking/shop assumptions.",
+      "status": "reference"
+    },
+    {
+      "id": "G01",
+      "title": "Khoa kỹ",
+      "mockup": "mockups/G01.png",
+      "runtime": [
+        "18"
+      ],
+      "contract": "TECHNOLOGY/R03 and academy gate; silver and merit costs; no fake tech dependencies.",
+      "status": "reference"
+    },
+    {
+      "id": "G02",
+      "title": "Quốc gia",
+      "mockup": "mockups/G02.png",
+      "runtime": [
+        "21"
+      ],
+      "contract": "Actual faction/start flow; preserve neutral state where supported, no invented alliance; confirm destructive restart.",
+      "status": "reference"
+    },
+    {
+      "id": "G03",
+      "title": "Nhiệm vụ",
+      "mockup": "mockups/G03.png",
+      "runtime": [
+        "20"
+      ],
+      "contract": "Native tasks, progress, claim and routing; no fake objectives.",
+      "status": "padded_reference"
+    },
+    {
+      "id": "G04",
+      "title": "Chiến báo",
+      "mockup": "mockups/G04.png",
+      "runtime": [
+        "22"
+      ],
+      "contract": "Recorded list, empty state, native replay access.",
+      "status": "padded_reference"
+    },
+    {
+      "id": "G05",
+      "title": "Nhật ký",
+      "mockup": "mockups/G05.png",
+      "runtime": [
+        "23"
+      ],
+      "contract": "Native log, export/import/reset Save v5; destructive confirmation.",
+      "status": "padded_reference"
+    },
+    {
+      "id": "G06",
+      "title": "Thiết lập",
+      "mockup": "mockups/G06.png",
+      "runtime": [
+        "24"
+      ],
+      "contract": "Actual sound settings and preview only; no invented account/graphics.",
+      "status": "padded_reference"
+    },
+    {
+      "id": "G07",
+      "title": "Menu tổng",
+      "mockup": "mockups/G07.png",
+      "runtime": [
+        "01"
+      ],
+      "contract": "Concept only: central compact menu of existing destinations; preserve dock; no unsupported mail/events/friends.",
+      "status": "concept_only"
+    }
+  ]
+}

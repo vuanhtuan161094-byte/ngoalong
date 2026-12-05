@@ -1,8 +1,13 @@
 """Chromium evidence for CL-P3 territory income, upkeep, buildings and save migration."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import hashlib
 import json
+import os
+import shutil
+import threading
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "qa"
@@ -47,13 +52,16 @@ def economy_fixture(page, owned, garrisons, grain=10000, minutes=10):
 
 def main():
     errors = []
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(ROOT)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+        chromium = os.environ.get("CHROMIUM_BIN") or shutil.which("chromium")
+        browser = p.chromium.launch(headless=True, executable_path=chromium, args=["--no-sandbox", "--disable-dev-shm-usage"])
         context = browser.new_context(viewport={"width": 1280, "height": 720})
         page = context.new_page()
         page.add_init_script("window.__P2_ENABLE_QA__=true;const __clP3Interval=window.setInterval.bind(window);window.setInterval=(fn,delay,...args)=>delay===1000?0:__clP3Interval(fn,delay,...args);")
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(HTML_PATH.as_uri(), wait_until="domcontentloaded", timeout=30000)
+        page.goto(f"http://127.0.0.1:{server.server_port}/index.html", wait_until="domcontentloaded", timeout=180000)
         page.wait_for_timeout(250)
 
         game = page.evaluate("window.__P2_QA__.getGame()")
@@ -70,13 +78,16 @@ def main():
         page.locator('[data-upgrade="walls"]').click()
         page.evaluate("document.getElementById('toast-mount').innerHTML=''")
         after = page.evaluate("window.__P2_QA__.getGame()")
-        check("building improvement debits its real silver and iron cost once", after["buildings"]["walls"] == before["buildings"]["walls"] + 1 and before["silver"] - after["silver"] == 900 and before["iron"] - after["iron"] == 160)
+        check("wall improvement debits its A2 silver and grain cost once", after["buildings"]["walls"] == before["buildings"]["walls"] + 1 and before["silver"] - after["silver"] == 1540 and before["grain"] - after["grain"] == 80 and before["iron"] == after["iron"])
+        page.wait_for_function("document.querySelector('.city-visual')?.getBoundingClientRect().width>0")
+        check("removed building detail returns navigation to the playable map", "Bản đồ thành trì" in page.locator("#nl-screen-select").locator("option:checked").inner_text() and page.locator('.city-visual').is_visible())
         before_lumber = after
         page.locator('[data-focus-building="lumberyard"]').click()
-        check("lumberyard shows its wood construction cost", "120" in page.locator("#detail-building").inner_text() and page.locator('[data-upgrade="lumberyard"]').count() == 1)
+        lumber_detail = page.locator("#detail-building").inner_text()
+        check("lumberyard shows its A2 price and actual wood construction cost", "1.020" in lumber_detail and "40" in lumber_detail and "120" in lumber_detail and page.locator('[data-upgrade="lumberyard"]').count() == 1)
         page.locator('[data-upgrade="lumberyard"]').click()
         after_lumber = page.evaluate("window.__P2_QA__.getGame()")
-        check("lumberyard consumes silver, iron and wood exactly once", after_lumber["buildings"]["lumberyard"] == 2 and before_lumber["silver"] - after_lumber["silver"] == 700 and before_lumber["iron"] - after_lumber["iron"] == 80 and before_lumber["wood"] - after_lumber["wood"] == 120)
+        check("lumberyard consumes silver, grain and wood exactly once", after_lumber["buildings"]["lumberyard"] == 2 and before_lumber["silver"] - after_lumber["silver"] == 1020 and before_lumber["grain"] - after_lumber["grain"] == 40 and before_lumber["wood"] - after_lumber["wood"] == 120 and before_lumber["iron"] == after_lumber["iron"])
         fort = page.evaluate("id=>{let g=window.__P2_QA__.getGame();g.buildings.walls=1;window.__P2_QA__.setGame(g);const low=window.__CLTQ_P3_QA__.defenseUnit(id);g=window.__P2_QA__.getGame();g.buildings.walls=2;window.__P2_QA__.setGame(g);const high=window.__CLTQ_P3_QA__.defenseUnit(id);return {low,high}}", game["roster"][0])
         check("wall level raises actual defending-unit health and defenses", fort["high"]["maxHp"] > fort["low"]["maxHp"] and fort["high"]["def"] > fort["low"]["def"] and fort["high"]["tdef"] > fort["low"]["tdef"] and fort["high"]["mdef"] > fort["low"]["mdef"])
 
@@ -142,6 +153,7 @@ def main():
         import_file.write_text(json.dumps(import_state, ensure_ascii=False), encoding="utf-8")
         import_started = page.evaluate("Date.now()")
         page.evaluate("window.__P2_QA__.selectTab('journal')")
+        page.once("dialog", lambda dialog: dialog.accept())
         page.locator("#import-save").set_input_files(str(import_file))
         page.wait_for_function("window.__P2_QA__.getGame().cltq.economy.seq===77", timeout=5000)
         imported = page.evaluate("window.__P2_QA__.getGame()")
@@ -166,6 +178,9 @@ def main():
         check("file reload retains schema v5 building and strategic economy ledger", saved["version"] == 5 and saved["buildings"]["walls"] == 1 and saved["cltq"]["economy"]["receipts"] == final["cltq"]["economy"]["receipts"])
         check("Chromium run has no page errors", not errors)
         browser.close()
+
+    server.shutdown()
+    server.server_close()
 
     passed = sum(1 for row in RESULT if row["pass"])
     payload = {"suite": "CL-P3 strategic economy", "sourceSha256": hashlib.sha256(HTML_PATH.read_bytes()).hexdigest(), "passed": passed, "total": len(RESULT), "checks": RESULT, "pageErrors": errors}
