@@ -1594,3 +1594,116 @@ dialog.e04-r5-read button{padding:8px 16px;background:#84334f;border:1px solid #
  #app.nl-rc-v3 #view .rc-b04-unowned .rc-b04-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
  #app.nl-rc-v3 #view .rc-b04-unowned .rc-b04-art-tag{bottom:6px;left:8px}
 }
+
+
+/* E04 B05-R1: exact hero art + native skill source, read-only dossier.
+   Other R5 read dialogs, B03 owned panel and B04 unowned view are unchanged. */
+dialog.e04-r5-read.e04-b05-skill[open]{
+ display:flex;flex-direction:column;box-sizing:border-box;
+ width:min(1010px,calc(100vw - 60px));height:min(546px,calc(100vh - 96px));
+ max-height:calc(100vh - 56px);padding:0;overflow:hidden;
+ border:2px solid #d9b476;border-radius:9px;
+ background:linear-gradient(145deg,#48232d,#1a121b 74%);
+ box-shadow:0 24px 85px #09040ade,inset 0 0 0 1px #f4d4a639;
+}
+dialog.e04-r5-read.e04-b05-skill>header{
+ position:relative;top:auto;flex:0 0 55px;min-height:55px;
+ box-sizing:border-box;margin:0;padding:8px 16px 8px 20px;
+ background:linear-gradient(90deg,#692d3c,#351c29);border-bottom:1px solid #d5a360;
+}
+dialog.e04-r5-read.e04-b05-skill>header h2{
+ font:600 25px/1.15 "Viaoda Libre",serif;color:#ffe6b5;
+}
+dialog.e04-r5-read.e04-b05-skill>header button{
+ flex:none;background:#381824;border-color:#d9b476;min-height:33px;
+ font:600 12px "Be Vietnam Pro",sans-serif;
+}
+dialog.e04-r5-read.e04-b05-skill>.e04-b05-layout{
+ display:grid;grid-template-columns:minmax(0,43%) minmax(0,57%);
+ min-height:0;flex:1 1 auto;padding:0;overflow:hidden;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-scene{
+ position:relative;display:block;min-height:0;overflow:hidden;isolation:isolate;
+ border-right:1px solid #caa064a6;
+ background:radial-gradient(ellipse at 50% 46%,#ad754449,#391d2a 68%,#1a101c);
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-corona{
+ position:absolute;inset:12% 0 20%;border-radius:50%;
+ background:radial-gradient(ellipse,#eebd6e26 0%,#b2527530 33%,transparent 68%);
+ pointer-events:none;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-softback{
+ position:absolute;inset:-15%;width:130%;height:130%;object-fit:cover;
+ filter:blur(24px) saturate(.82) brightness(.67);opacity:.28;pointer-events:none;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-art{
+ position:absolute;inset:4% 3% 13%;width:94%;height:83%;
+ object-fit:contain;object-position:center bottom;
+ filter:drop-shadow(0 10px 12px #10060dbb);pointer-events:none;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-no-art{
+ position:absolute;inset:30% 10%;display:grid;place-items:center;
+ color:#dec7ac;font:600 13px "Be Vietnam Pro",sans-serif;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-nameplate{
+ position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:3px;min-height:67px;
+ padding:11px 12px;box-sizing:border-box;text-align:center;
+ background:linear-gradient(transparent,#1e101bed 28%,#1e101bf5);
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-nameplate strong{
+ color:#ffe9be;font:600 22px/1.2 "Viaoda Libre",serif;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-nameplate small{
+ color:#e8c6a0;font:500 11px "Be Vietnam Pro",sans-serif;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-dossier{
+ box-sizing:border-box;min-width:0;min-height:0;overflow-y:auto;
+ padding:26px 29px 22px;
+ color:#f5e7d8;scrollbar-color:#b38963 #251722;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-eyebrow{
+ display:block;color:#d9ab74;font:700 10px "Be Vietnam Pro",sans-serif;letter-spacing:.14em;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-title{
+ margin:12px 0 10px;color:#ffdfaa;
+ font:600 clamp(23px,2.4vw,31px)/1.25 "Viaoda Libre",serif;
+ overflow-wrap:anywhere;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-rule{
+ width:100%;height:1px;margin:13px 0 20px;
+ background:linear-gradient(90deg,#d0a460,transparent);
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-dossier h4{
+ margin:0 0 9px;color:#e3b981;
+ font:700 12px/1.4 "Be Vietnam Pro",sans-serif;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-dossier p{
+ margin:0;padding:0;border:0;background:none;white-space:pre-wrap;
+ color:#f4e5d6;font:400 14px/1.8 "Be Vietnam Pro",sans-serif;
+ overflow-wrap:anywhere;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-notes{
+ margin-top:18px;padding:13px 16px;border-left:2px solid #bb8f58;
+ background:#b6856021;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-notes p+p{margin-top:9px;}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-dossier .e04-b05-notes p{
+ color:#e3d0bb;font-size:12px;line-height:1.6;
+}
+dialog.e04-r5-read.e04-b05-skill .e04-b05-footnote{
+ display:block;margin-top:18px;color:#bca690;font:11px/1.6 "Be Vietnam Pro",sans-serif;
+}
+@media(max-width:740px){
+ dialog.e04-r5-read.e04-b05-skill[open]{
+  width:calc(100vw - 18px);height:calc(100vh - 70px);max-height:calc(100vh - 40px);
+ }
+ dialog.e04-r5-read.e04-b05-skill>.e04-b05-layout{
+  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(145px,40%) minmax(0,1fr);
+ }
+ dialog.e04-r5-read.e04-b05-skill .e04-b05-scene{border-right:0;border-bottom:1px solid #caa064a6}
+ dialog.e04-r5-read.e04-b05-skill .e04-b05-dossier{padding:15px 18px}
+ dialog.e04-r5-read.e04-b05-skill .e04-b05-art{inset:2% 5% 12%;width:90%;height:86%}
+ dialog.e04-r5-read.e04-b05-skill .e04-b05-nameplate{min-height:44px;padding:5px}
+ dialog.e04-r5-read.e04-b05-skill .e04-b05-nameplate strong{font-size:16px}
+}
