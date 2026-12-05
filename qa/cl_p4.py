@@ -177,8 +177,19 @@ def main():
         roster_dialog=page.locator('[data-rc-hero-dialog="roster"]')
         stats_dialog=page.locator('[data-rc-hero-dialog="stats"]')
         page.locator('[data-rc-hero-open="roster"]').wait_for(state="visible",timeout=10000)
+        stage_bounds=page.locator('.nlh-root[data-rc-hero-focus="1"]').evaluate("""root=>{
+          const art=root.querySelector('.rc-v3-hero-artwell');
+          const main=root.querySelector(':scope > .nlh-main');
+          if(!art||!main)return {valid:false};
+          const a=art.getBoundingClientRect(),m=main.getBoundingClientRect(),r=root.getBoundingClientRect();
+          return {valid:a.width>=r.width*.78&&m.width>=r.width*.9
+                   &&Math.abs(a.left-r.left)<=12&&a.right<=r.right+12
+                   &&a.width>=800&&a.height>=300,
+                  artworkWidth:a.width,workAreaWidth:r.width,artworkLeft:a.left,rootLeft:r.left};
+        }""")
+        print("B03_FOCUS_GEOMETRY "+json.dumps(stage_bounds,ensure_ascii=False),flush=True)
         check("B03 starts with one big heroine scene and both side panels hidden",
-              page.locator('.rc-v3-hero-artwell').is_visible()
+              stage_bounds["valid"] and page.locator('.rc-v3-hero-artwell').is_visible()
               and not roster_dialog.is_visible() and not stats_dialog.is_visible()
               and page.locator('.nlh-root[data-rc-hero-focus="1"]').count()==1)
         page.screenshot(path=str(OUT / "cl-p4-hero-clean-default.png"),full_page=False)

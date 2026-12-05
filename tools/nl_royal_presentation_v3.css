@@ -1386,3 +1386,27 @@ dialog.e04-r5-read button{padding:8px 16px;background:#84334f;border:1px solid #
  #app.nl-rc-v3 #view .rc-v3-hero-dialog-roster .nlh-portrait-card b{font-size:10px!important}
  #app.nl-rc-v3 #view .rc-v3-hero-dialog-stats .nlh-hero-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+
+/* B03-R2 RUNTIME FIX: override the higher-specificity legacy 2-column
+   hero grid-area rules. Without e04-hero-screen and :not(...) here, the old
+   selector silently put the ONLY art panel into an implicit rightmost cell. */
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="1"]:not([data-premium-system="recruit"]){
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-rows:minmax(0,1fr) 47px!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="1"]:not([data-premium-system="recruit"])>.nlh-main.rc-v3-hero-main{
+ grid-area:1/1/2/2!important;grid-column:1!important;grid-row:1!important;
+ width:100%!important;min-width:0!important;min-height:0!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="1"][data-premium-system="hero"]>.nlh-main.rc-v3-hero-main{
+ grid-template-columns:minmax(0,1fr)!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="1"]:not([data-premium-system="recruit"])>.rc-v3-system-dock{
+ grid-area:2/1/3/2!important;grid-column:1!important;grid-row:2!important;
+ width:100%!important;min-width:0!important;min-height:0!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="1"][data-premium-system="hero"]>.nlh-main.rc-v3-hero-main>.rc-v3-hero-artwell{
+ grid-column:1!important;grid-row:1!important;justify-self:stretch!important;
+ align-self:stretch!important;width:100%!important;min-width:0!important;
+}
