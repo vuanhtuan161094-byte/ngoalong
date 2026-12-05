@@ -408,7 +408,9 @@ function premiumSquad(ctx,u,now,pos,v){
  const model=premiumModel(u);if(!model||!premiumReady()||battle?.nlContentC?.kind==='naval')return false;
  if(u.hp<=0&&!v.hit)return pos;
  const f=model.family,row=Math.floor(u.slot/3),mounted=model.mountedVisual||f==='cavalry';
- const size=(mounted?27:32)*(.96+row*.02);
+ // Tighter chibi silhouettes: enlarge desktop land figures, retain established narrow layout.
+ const sideCards=!!document.querySelector('.nl-side-battle-cards');
+ const size=(sideCards?(model.id==='ELT26'?34:mounted?32:36):(mounted?27:32))*(.96+row*.02);
  const display=sourceSquadPosition(u,pos,v),{x,y}=display,offsets=premiumArt.formation(model,u.team);
  const team=u.team==='e'?'#e2816b':'#8ad9ee',cv={...v,moving:display.moving};
  ctx.save();

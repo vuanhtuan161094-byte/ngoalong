@@ -12,22 +12,22 @@
   "rows": 6,
   "modelCount": 48,
   "frameCount": 96,
-  "atlasSha256": "7dbe720b4bf375c295903c692a08cbbe18ea12b7e83ce9959e6cca156c2ba130",
-  "atlasBytes": 639494,
+  "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+  "atlasBytes": 838236,
   "models": {
     "INF01": {
       "id": "INF01",
       "family": "infantry",
       "visualTier": 1,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 0,
-          "sourceSha256": "33955ca489f6b352103e9784638e69367e0a0bbcb72a1f9f75d1ad77e83a0b09"
+          "sourceSha256": "68459c49226686d2add15ebb11914355261f348bf1864bf5a770de9f5fa52de0"
         },
         {
           "index": 1,
-          "sourceSha256": "f66a9ed02b9c48003242f0f9c444a0b624d6501f83f4a96acc17ebefd34f4676"
+          "sourceSha256": "e80bfbb67cbe4ec5176ec09535c04cbea01021e4c4cf300e0aaf56953f34fd00"
         }
       ]
     },
@@ -35,15 +35,15 @@
       "id": "INF02",
       "family": "infantry",
       "visualTier": 2,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 2,
-          "sourceSha256": "09a42592e33f641673f00602e61a3d7ddeda37b93717801d67923233145e8d92"
+          "sourceSha256": "0140569f0706356403156586a3af23598dc72121e8189f25fb644d96e0f55b14"
         },
         {
           "index": 3,
-          "sourceSha256": "1ebc42ca44472da040727b798a49a4d77ec9cef8b8b51a8f4b7da6cb5a55dfdb"
+          "sourceSha256": "4f761872d1ea4e3250d49ac6edc6f8e8c49c5f6258fff7ca4595f288092c5d42"
         }
       ]
     },
@@ -51,15 +51,15 @@
       "id": "INF03",
       "family": "infantry",
       "visualTier": 3,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 4,
-          "sourceSha256": "9dea3bd31b288e9992e8b47aaaafa7c71e370189d12ecbd84f7e3a6f69704317"
+          "sourceSha256": "900caba392ef4118a5a28eee5793e341478e085217bd3d63e88fb77db29013e2"
         },
         {
           "index": 5,
-          "sourceSha256": "91a906b56bbf4b2b19964b6226c34830149a144521d2e34edf9c911b415d1956"
+          "sourceSha256": "68b76245ec2c45e30b682d547ba93c1fc602ed47536feabf2566f2efd76ceda1"
         }
       ]
     },
@@ -67,15 +67,15 @@
       "id": "INF04",
       "family": "infantry",
       "visualTier": 4,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 6,
-          "sourceSha256": "6750bc46a1d8c4da7ffd5d63a4466a29506ce4f6d2197ec26c7474145345c351"
+          "sourceSha256": "541c645b43b85c813a981533c319af62d1775d6bd7131cdcc43590a5e1b02506"
         },
         {
           "index": 7,
-          "sourceSha256": "87f8c7bd194b992a19eff35f636eb9f2fd24dce143f06316179eed63b8dade3e"
+          "sourceSha256": "2afcf312dd92fb65488769eeef476d10381e0b925a562471d9545479f82330d1"
         }
       ]
     },
@@ -83,15 +83,15 @@
       "id": "SPR01",
       "family": "spear",
       "visualTier": 1,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 8,
-          "sourceSha256": "03eb044fded82c1e55ee416034496e9624b34f5aa9f5b959a11a68499dfe305d"
+          "sourceSha256": "fb7c5006a1bc81adb85e1848b30a1d26b1a5372842a396bcc4273390b9553489"
         },
         {
           "index": 9,
-          "sourceSha256": "68f64134b719a6bd32ffa5084d58e8a6feafb99a9ffcb48d511259eebc51e46a"
+          "sourceSha256": "6c67beda3483c5588e1c3cd0be1b3d47dc40e0e7a28e8551a08d19a57754dfe0"
         }
       ]
     },
@@ -99,15 +99,15 @@
       "id": "SPR02",
       "family": "spear",
       "visualTier": 2,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 10,
-          "sourceSha256": "12323371429c843aaae774d338e78f9de03b1cdb0ec6991152d39f4d4e98bec8"
+          "sourceSha256": "e29889d7edd08169a16f400fd7840795a7670f186dcf1cf1b2a13fdd790a8694"
         },
         {
           "index": 11,
-          "sourceSha256": "fa48d359ba417533424a8631babd96a8715786405f454a62495f5736703ddcf0"
+          "sourceSha256": "007d75ee78f433c0cfcdb628b40a6921f82eb8a2854c28cace08f0c1d09cd8e9"
         }
       ]
     },
@@ -115,15 +115,15 @@
       "id": "SPR03",
       "family": "spear",
       "visualTier": 3,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 12,
-          "sourceSha256": "55d187762e0f86d1e10d7878546a54e331349184093aea1befbc4a500730d493"
+          "sourceSha256": "626edb92d7a4273595b1f5a85122add2a35b8e4303ddcf5163935e50039772ab"
         },
         {
           "index": 13,
-          "sourceSha256": "45b5f281412046e6d0a20bc79536bbdd17a01547672936ec0e74f18eb60d3881"
+          "sourceSha256": "d5d1ffecf1c085e256f92c9c5a0d5eb231e4b7d477c85771e0c295dd0cd40cd5"
         }
       ]
     },
@@ -131,15 +131,15 @@
       "id": "SPR04",
       "family": "spear",
       "visualTier": 4,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 14,
-          "sourceSha256": "ee8de0d1f3613db7806c63dddf692919736f69f95dbb258e0e9e218e38b4b425"
+          "sourceSha256": "7d2ef5138b2ad44ced10add105dccc3a3b4398877b2069901116f94676208470"
         },
         {
           "index": 15,
-          "sourceSha256": "1fca724ce78a5eedcdf5fe40c3250444ef8572e5590d020d26e2b64f353c19d0"
+          "sourceSha256": "3cd7014d26ba93fefd6a161f45a1bb099053427a972265bc14c62dae256d55db"
         }
       ]
     },
@@ -147,15 +147,15 @@
       "id": "CAV01",
       "family": "cavalry",
       "visualTier": 1,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 16,
-          "sourceSha256": "fa4aae9bf75aaf9a88bdc7baa25059fc7ba6f71fe6b980c5d14cd7069d260bac"
+          "sourceSha256": "e53ec86d7c0a7575bac665f14ffef421a1aeae288932cf8b37951372e3cfa743"
         },
         {
           "index": 17,
-          "sourceSha256": "5d5a9c93c54d7ee7b9129d701398199400ce32b7b5596540ada0bfe9a2c21a88"
+          "sourceSha256": "9143f873e1ef18b8cace3661a6cbbcee583e5a3247618d0a8647f989f282560d"
         }
       ]
     },
@@ -163,15 +163,15 @@
       "id": "CAV02",
       "family": "cavalry",
       "visualTier": 2,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 18,
-          "sourceSha256": "33fd5a8b0796676c705926a2670643223ba251abf76283572720392e68cd2d6d"
+          "sourceSha256": "b2958766a61852a8a8ceb2b1833a475a192e21ae2b0fc4079c2431ed141649c5"
         },
         {
           "index": 19,
-          "sourceSha256": "b864d776f5721cd7e4cacd25718564aab9dccb9f444e8a6a935140a45d8fe871"
+          "sourceSha256": "b1b2d35a690dc651b5a4d50d6869a1ffe1c659ccc5e45de2512c73a52f20c2a2"
         }
       ]
     },
@@ -179,15 +179,15 @@
       "id": "CAV03",
       "family": "cavalry",
       "visualTier": 3,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 20,
-          "sourceSha256": "b59fd7dbc41c39d808406c6f44fddf9d244c5557b69613130f1db77def7fe1a2"
+          "sourceSha256": "10f81cd58c742953760c33a184c060b567f592640ba9917c3bdef4da9e3eeec6"
         },
         {
           "index": 21,
-          "sourceSha256": "e094bd7698e2f013522ff38685d52a5838594f2a31586cdc71ee49212bfa546d"
+          "sourceSha256": "e67ed5dd3b7d85e426b8fb25356e4e25053fa8c71c016f860e6665287c777cc0"
         }
       ]
     },
@@ -195,15 +195,15 @@
       "id": "CAV04",
       "family": "cavalry",
       "visualTier": 4,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 22,
-          "sourceSha256": "a8e3da46b67edff43f54f255e2a1712372a8bbbef5653c6436359748eeaf0116"
+          "sourceSha256": "7c0908916e6d5a78943c142b07e1f42377abfa63ae2f20991ba9e376bfb7301e"
         },
         {
           "index": 23,
-          "sourceSha256": "cf9c3a0b3ac78df0d547e9d6cb7437f74766603963c7fb60b9f25a27e5663777"
+          "sourceSha256": "e76594cc55310589d41c8d45ea46c407b47fa9177c404540d58c00506181810c"
         }
       ]
     },
@@ -211,15 +211,15 @@
       "id": "ARC01",
       "family": "archer",
       "visualTier": 1,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 24,
-          "sourceSha256": "93383e8dc9060ea091ea496c7525db92a5814cae670fdf3751d00cffd17fbbaa"
+          "sourceSha256": "fca4bd903c6fbfa3e2b5750a86f8dd8d043ad6a9d07e1c50d7a168659f1f038a"
         },
         {
           "index": 25,
-          "sourceSha256": "fd8b412c54529b3bcdf852df5edc7d33d6519837ffd376d4e866185dbc0a22cd"
+          "sourceSha256": "b5c66a226e519daaa29fb01e03db1b2a3762f7ed38930d892eb1702b7d5ecf70"
         }
       ]
     },
@@ -227,15 +227,15 @@
       "id": "ARC02",
       "family": "archer",
       "visualTier": 2,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 26,
-          "sourceSha256": "3e0979330e4347dd5e91b8a8764d6d65d6f66afaf87dd9c801badd45cf8ef7f7"
+          "sourceSha256": "da92e9a69bd8412a5aacb4b45051d1e91422ab7f6a75fd21813f1acd705ca59c"
         },
         {
           "index": 27,
-          "sourceSha256": "a8e7ecad7a96a1c0e5a8be1cb6f95b4d4abe658fd60b89d02dfe91a2ca46b0b8"
+          "sourceSha256": "84a8bc51052ccd026cc995842976c1013ab34d4cd4ac09025f6c6f2491bb3e04"
         }
       ]
     },
@@ -243,15 +243,15 @@
       "id": "ARC03",
       "family": "archer",
       "visualTier": 3,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 28,
-          "sourceSha256": "e4a62715a46ab79210a7c6373b1f677b3c0e6783da32a22665bb14084299d92b"
+          "sourceSha256": "4b170e551ac0bd614dfdbfabec1a4d655c2adbd6a54bede64207c23b1ff401fe"
         },
         {
           "index": 29,
-          "sourceSha256": "75ee52bff11c6804bd036b15cf6ea91ec7bd6b472f011e64f592846a9c5f81ed"
+          "sourceSha256": "19271d359bf088676b337360805c255b7127b3ce02a8f66293789f584b742404"
         }
       ]
     },
@@ -259,15 +259,15 @@
       "id": "ARC04",
       "family": "archer",
       "visualTier": 4,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 30,
-          "sourceSha256": "05f0e642e133891f5a24f1ecfd3731427814c58ba38fc4f8007ef7d188eb3ec6"
+          "sourceSha256": "7a3272bc49865bb2b683aa8097e039d43edb905e68a1a0c48c3afc8db0728d39"
         },
         {
           "index": 31,
-          "sourceSha256": "99a4018dac4086452831f6c2f7183d49b81f0f7e90cb42838df9b8191ba934db"
+          "sourceSha256": "3c8b9804de6d19ef1d478ca4b8b3f707cae837135e84796fd614258ac395f3a7"
         }
       ]
     },
@@ -275,15 +275,15 @@
       "id": "STR01",
       "family": "strategist",
       "visualTier": 1,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 32,
-          "sourceSha256": "6e04db8421333ae432d4247d47a81dc551fec7db3739e3068464d0ee689b3513"
+          "sourceSha256": "ae6e2ad1ca65f0b18818931c3f7397896338f1e025edd6fec4f9c4d1b9cd8fab"
         },
         {
           "index": 33,
-          "sourceSha256": "e050fcb43cc5644ee4cf35908c03aacf251e100b562b240fcd0c9595b7be8c0f"
+          "sourceSha256": "c9e275399e4fe1343015261485984361d47221dbefb4291454fed03e667c8785"
         }
       ]
     },
@@ -291,15 +291,15 @@
       "id": "STR02",
       "family": "strategist",
       "visualTier": 2,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 34,
-          "sourceSha256": "6ac27862923a03991e33978e62b2bb47bf732d106541ebfcaa1ce60aedccc0dc"
+          "sourceSha256": "cf013f01ed0ec7c1a9488668ac4f262f852022a4953fb783386159a2a7f79104"
         },
         {
           "index": 35,
-          "sourceSha256": "ca224b4fc0f7eff136d12f1a500808aec735f1d09817a0705bc0c909cde47b20"
+          "sourceSha256": "39e65a45fe7a5c5615cd0c995b869e2bee9f59e60ff34ec30e0d4c1ac5a09720"
         }
       ]
     },
@@ -307,15 +307,15 @@
       "id": "STR03",
       "family": "strategist",
       "visualTier": 3,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 36,
-          "sourceSha256": "3b55f07af2454e01d1416dba444a205264d4f6b65a0ef0618864638d90ca6dc1"
+          "sourceSha256": "11efffeeff4d2b7449e7825ea6f01251f4422c8635bdbb310c6fa11993bdeddf"
         },
         {
           "index": 37,
-          "sourceSha256": "a1395f67139dcb307fff221fe5ff49222051e2a543db105030e461fd21dc7d47"
+          "sourceSha256": "28f7c11de5295a39b06de2caa02e75920ff393c0ee1a304976407e27cc8e415b"
         }
       ]
     },
@@ -323,15 +323,15 @@
       "id": "STR04",
       "family": "strategist",
       "visualTier": 4,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 38,
-          "sourceSha256": "9a48e3fa431f2d167da4ca6581b85ed9d3ca5e7d8333e27ec1b1db91270cb55f"
+          "sourceSha256": "e4507dbd72b5913020af1271311c8787a90b82f0677771993568b58b2e7dc521"
         },
         {
           "index": 39,
-          "sourceSha256": "1ca4ab81a9b1a1bd3292ac2d8972f64f69cddb84fa2dd24db0ee303c8199473c"
+          "sourceSha256": "a245d6a19e7a0d257a1edde981bb24e23dd8dbc5291ad8cd21767295ac059301"
         }
       ]
     },
@@ -339,15 +339,15 @@
       "id": "SUP01",
       "family": "support",
       "visualTier": 1,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 40,
-          "sourceSha256": "63f9d80fbfaff32cdba9606c780600773db02fa62588803ad2189c8c1afabed5"
+          "sourceSha256": "ef92dc1b4c29b357b5ec9cb21975a130e460404a31088948d27259f817d6f4cd"
         },
         {
           "index": 41,
-          "sourceSha256": "d88da24d17e62ec83f5e550b5f9582aba61b9f2208e07f0e9fbb1d718078e838"
+          "sourceSha256": "0403a01151a45fcbc7d4adea4138b21edccbb3b9cea0d05200df1e2bcccb9317"
         }
       ]
     },
@@ -355,15 +355,15 @@
       "id": "SUP02",
       "family": "support",
       "visualTier": 2,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 42,
-          "sourceSha256": "424937fd759b0a8757ea2f64029f4db27e752ba6189e260e2f140f3e05dbc555"
+          "sourceSha256": "545f2741bfe3bb8c1bd79ada628ca43d92488bf0d6e4b864e6c53a13a6b2783b"
         },
         {
           "index": 43,
-          "sourceSha256": "b80d1bd0cfd72ef2534ab4da7b2f29558876c71db488e778e5ef4ab26b7c5b40"
+          "sourceSha256": "7e42b4b541ed203671bccd6e313522f6dbab9d194624917e220f732bad169f18"
         }
       ]
     },
@@ -371,15 +371,15 @@
       "id": "SUP03",
       "family": "support",
       "visualTier": 3,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 44,
-          "sourceSha256": "e37f58e329046b3954057bbbbf72cd2874144163d70038d5e5e20cf9393d6273"
+          "sourceSha256": "2b629ed21dbf0c07b12b06fdbb33f3e02cfe52b9b579181449e75ceb5f820202"
         },
         {
           "index": 45,
-          "sourceSha256": "e350c5785ef3d161024769d2bae416ffcf43c3a02443b491c64ee44419a1859e"
+          "sourceSha256": "300bcf2ed329c6d998c9b16a2b030077f2eed53716ce4d31530fa2efd40227a4"
         }
       ]
     },
@@ -387,15 +387,15 @@
       "id": "SUP04",
       "family": "support",
       "visualTier": 4,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 46,
-          "sourceSha256": "8bfcb430910b71abde6556c6f753a4090beb1ba2d2ee53010a786afe102394cf"
+          "sourceSha256": "16b845e08f29a45aaa4990610ea781fcd4aa76da9052b7aa831a7b7f54a950bb"
         },
         {
           "index": 47,
-          "sourceSha256": "83fcb471df589e8de0981bf143137a9ec5d74f79c31083b515fdd8eab79b549d"
+          "sourceSha256": "77a9ea99eab9c017fbcf12df443da36b55605708308b38a6c44d13be73953731"
         }
       ]
     },
@@ -403,15 +403,15 @@
       "id": "DRM01",
       "family": "drum",
       "visualTier": 1,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 48,
-          "sourceSha256": "86edcf052b4e4897164de0671e6c999c20f5f18aa213cc01901afe5c63858f8d"
+          "sourceSha256": "6318897ce64e0096364b68d0d6fb4ff569e81375cde1c4a40736e6218a105e8c"
         },
         {
           "index": 49,
-          "sourceSha256": "d034b7d73c550abb596d30fb621f9ac8ab694cb3cb060a300fa894cd6e89709d"
+          "sourceSha256": "0ea334a7b9adb070bbe294b03677d7cb109f95fb5a4a949a861290602c6b958f"
         }
       ]
     },
@@ -419,15 +419,15 @@
       "id": "DRM02",
       "family": "drum",
       "visualTier": 2,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 50,
-          "sourceSha256": "1011004870fa6224fd0960380ff0a5f9639ac3f453bd76a0fac3b912a13c59e5"
+          "sourceSha256": "55906613261b87d34315931127602c9ce6209df5d72d276e6c4f12bb425b3e58"
         },
         {
           "index": 51,
-          "sourceSha256": "5211e5a6702228f7cb7d91d5194a0fa1357385c495bcf5d8b9be9e4f9897e367"
+          "sourceSha256": "f1ff974cf417c542e2d4c01be1e1980e36d8a91f8d06f2cf0125dd7219e9aee1"
         }
       ]
     },
@@ -435,15 +435,15 @@
       "id": "DRM03",
       "family": "drum",
       "visualTier": 3,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 52,
-          "sourceSha256": "916050d8312cb37f18d0c7be21cdebb255cdbbb5462a41b68d48232ceaa77395"
+          "sourceSha256": "36f80ed753f5cb7748370dc1bee5766bb8768324ae46a79e5d0965ea4838502b"
         },
         {
           "index": 53,
-          "sourceSha256": "3b35179e7b48a836791788877b0b838a6004428447545431a01c7c43f90a1bdf"
+          "sourceSha256": "f44f74a3d1dd4623ecf9f7ab7b3d2478f058525ba6f8346ac0943ace9c580528"
         }
       ]
     },
@@ -451,15 +451,15 @@
       "id": "DRM04",
       "family": "drum",
       "visualTier": 4,
-      "quality": "existing_wave1",
+      "quality": "dark_chibi_candidate",
       "frames": [
         {
           "index": 54,
-          "sourceSha256": "7946dae117f7e1ac5617b2f02ccc257149e7de3991c6321209fef30c5c2ed5a8"
+          "sourceSha256": "dcaf8ecface31fc8a074d62d6fe440255b42eed2262bc82516702e47a52806b1"
         },
         {
           "index": 55,
-          "sourceSha256": "4bbd29684ee912c318849adf32c7c9a0f36597c85fba81d6799a386f33c62795"
+          "sourceSha256": "fef4bc49acaf4590288be806142cc2faf1f5becd4783d2424b77e8ee82dcbb78"
         }
       ]
     },
@@ -468,408 +468,406 @@
       "family": "cavalry",
       "name": "Hổ Báo Kỵ",
       "camp": "Ngụy",
-      "quality": "review_alpha_source",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "9",
+      "mountedVisual": true,
+      "note": "",
       "frames": [
         {
           "index": 56,
-          "sourceSha256": "ea7dd8675ed43cb2cc344ae8e12df9a154c590a130f853c6bd84470682181406"
+          "sourceSha256": "fa27329e97d8eb895e79e3e9a7d681e8ecbd2e15e879ae7a123c062d8c2fbbcc"
         },
         {
           "index": 57,
-          "sourceSha256": "47f6162fc94085d34cc2701c7d341b881b2ee97dc84a66a420ac8bf061c87538"
+          "sourceSha256": "e2d521a24c0379720ec8b7a583b7bfad271d20bb8c46940d40fa45c6e459b7b0"
         }
-      ],
-      "sourceAppearanceId": "9",
-      "mountedVisual": true,
-      "note": ""
+      ]
     },
     "ELT29": {
       "id": "ELT29",
       "family": "cavalry",
       "name": "Mãnh Hổ Kỵ",
       "camp": "Ngụy",
-      "quality": "review_alpha_source",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "29",
+      "mountedVisual": true,
+      "note": "",
       "frames": [
         {
           "index": 58,
-          "sourceSha256": "066338a537b883f334453fad6c5ae58a58227159ec2a9a22777d746e210ee2c2"
+          "sourceSha256": "cace7430d37304e20674e83fc009c722f4e97ffaadabf5ce607a40cdef55bd62"
         },
         {
           "index": 59,
-          "sourceSha256": "38fad0189787484475f402554e033c8d654b7a4a5928fa4ea65311cb20ae3569"
+          "sourceSha256": "437da4a5c2b3daac78505f946e49c2fed94e951978ed469626ebf539e5c6fc25"
         }
-      ],
-      "sourceAppearanceId": "29",
-      "mountedVisual": true,
-      "note": ""
+      ]
     },
     "ELT12": {
       "id": "ELT12",
       "family": "infantry",
       "name": "Võ Vệ Hổ Sĩ",
       "camp": "Ngụy",
-      "quality": "review_alpha_source",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "12",
+      "mountedVisual": false,
+      "note": "",
       "frames": [
         {
           "index": 60,
-          "sourceSha256": "b00eb332e05533116db5d1a94d1ea5f8ef4380f549e5149e303d5db8edb2e4ed"
+          "sourceSha256": "c116ca08e55365832e3e6a15284abaf5297744803569ea7f7a9f48ed985427a6"
         },
         {
           "index": 61,
-          "sourceSha256": "540a224388aecbe4f180eec6e6c8f7d64cd09dea5633f9eef70b6261912ca9ff"
+          "sourceSha256": "3557caaf9d38e64cbcd28732def85b8bb7bee143007ac15aceba591b30879406"
         }
-      ],
-      "sourceAppearanceId": "12",
-      "mountedVisual": false,
-      "note": ""
+      ]
     },
     "ELT23": {
       "id": "ELT23",
       "family": "spear",
       "name": "Ngụy Vũ Cấm Quân",
       "camp": "Ngụy",
-      "quality": "review_alpha_source",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "23",
+      "mountedVisual": false,
+      "note": "",
       "frames": [
         {
           "index": 62,
-          "sourceSha256": "34b949f1453dd9b1f5fbb27c9dbcb5069e98e234d122a914ec51837575db8e8a"
+          "sourceSha256": "7da531b8078458314e913d1d466a2e780363e518d2cd49326222ec57d6d0b58f"
         },
         {
           "index": 63,
-          "sourceSha256": "8ae84bde0310032f690a25e704db2d846cbacef2149a8821b7c57160ab081795"
+          "sourceSha256": "cde6ab77d4a57333f7e04158c31576300c6f89912c0724e470dc98745b2cc723"
         }
-      ],
-      "sourceAppearanceId": "23",
-      "mountedVisual": false,
-      "note": ""
+      ]
     },
     "ELT01": {
       "id": "ELT01",
       "family": "archer",
       "name": "Gia Cát Nỏ",
       "camp": "Thục",
-      "quality": "review_alpha_source",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "1",
+      "mountedVisual": false,
+      "note": "",
       "frames": [
         {
           "index": 64,
-          "sourceSha256": "295b7fb9ae85c3ef032b8ee173b31215eab7d775368d461dd6270aee511a7f16"
+          "sourceSha256": "14ed56e9ab53b53acd76670f9b9c20627ef8cd1976f30341925dedbdc476bc26"
         },
         {
           "index": 65,
-          "sourceSha256": "8e6a36baf46e43c27c31ab0d7b8ac1e69837d7650dd4be0ee7fba8515ddf1de3"
+          "sourceSha256": "281fd566c2ccef607c1492964c12530e2f3df824c61aa16fde4df94f8c31d020"
         }
-      ],
-      "sourceAppearanceId": "1",
-      "mountedVisual": false,
-      "note": ""
+      ]
     },
     "ELT03": {
       "id": "ELT03",
       "family": "infantry",
       "name": "Bạch Nhĩ Vệ Sĩ",
       "camp": "Thục",
-      "quality": "review_alpha_source",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "3",
+      "mountedVisual": false,
+      "note": "",
       "frames": [
         {
           "index": 66,
-          "sourceSha256": "f6ad4ee19cc23f099c2b4fdf6aa7ed76f554da8d26d4b6e9c90c915072ba948e"
+          "sourceSha256": "a38c0b54526116f286e8a85fb0243bcfc091252e7198f1253f4485eebb7508d9"
         },
         {
           "index": 67,
-          "sourceSha256": "b2cd06a1a997b187e5e86198d3a7cad0fc5d779330ac2de7159f8e7af0cbf22a"
+          "sourceSha256": "8ce6e73b05bbeea703febf4058d4f0bd57668b72749f2d5e39c9d64b357e38ff"
         }
-      ],
-      "sourceAppearanceId": "3",
-      "mountedVisual": false,
-      "note": ""
+      ]
     },
     "ELT21": {
       "id": "ELT21",
       "family": "cavalry",
       "name": "Tây Lương Thiết Kỵ",
       "camp": "Thục",
-      "quality": "review_alpha_source",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "21",
+      "mountedVisual": true,
+      "note": "",
       "frames": [
         {
           "index": 68,
-          "sourceSha256": "7640245ea59320632a041f80ddac07398b4c28249417e25ce086746bf9d351db"
+          "sourceSha256": "cea48501a799863c5be29acf030e34b878a775e198b4baef52f90b9aae3b8b6c"
         },
         {
           "index": 69,
-          "sourceSha256": "cbc7b500b8121b61a27d809d8813e9b738759fff7054e075c449c0408ac9a9dd"
+          "sourceSha256": "ea78598f44d3f8178f9aa1d8536e614954613a6aebd0bd0085ba9f7b051397a7"
         }
-      ],
-      "sourceAppearanceId": "21",
-      "mountedVisual": true,
-      "note": ""
+      ]
     },
     "ELT28": {
       "id": "ELT28",
       "family": "cavalry",
       "name": "Lương Châu Đại Mã",
       "camp": "Thục",
-      "quality": "review_alpha_source",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "28",
+      "mountedVisual": true,
+      "note": "",
       "frames": [
         {
           "index": 70,
-          "sourceSha256": "262bf094333b52ff0f71d7f561cef63a05a0f2db4ab963592210ace5d96dfe5d"
+          "sourceSha256": "9920e3d69ee293fd109c8a3fa0273fa1e9c32cab04a187af835c1048ddd4ed83"
         },
         {
           "index": 71,
-          "sourceSha256": "b0fe8f50f4dd033ff82646f536fcea4a6ef40a8ad03bcca1431ca3bbb4acad0a"
+          "sourceSha256": "365a3f4fd3fbcdada5989303c5e6461717eb609f9448ed34425a4c320144400c"
         }
-      ],
-      "sourceAppearanceId": "28",
-      "mountedVisual": true,
-      "note": ""
+      ]
     },
     "ELT05": {
       "id": "ELT05",
       "family": "cavalry",
       "name": "Giải Phiền Nhuệ",
       "camp": "Ngô",
-      "quality": "review_alpha_source",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "5",
+      "mountedVisual": true,
+      "note": "",
       "frames": [
         {
           "index": 72,
-          "sourceSha256": "a32e2941b0c2f91f124600b18166b932c4be62c715a839e57078894fc64fbbe0"
+          "sourceSha256": "321812a843ebb9dcdac5f20f2a9e2e1f477c2705aadf106eab0e0bca4b92cc94"
         },
         {
           "index": 73,
-          "sourceSha256": "642fc3d892dfee5d09a45bdfdb9dbcd4c4271a93ff31439961b516436315070b"
+          "sourceSha256": "1c18a372909dec4540e84c4db22388b0a052aaff05c8c4e758a1814796663ebd"
         }
-      ],
-      "sourceAppearanceId": "5",
-      "mountedVisual": true,
-      "note": ""
+      ]
     },
     "ELT08": {
       "id": "ELT08",
       "family": "archer",
       "name": "Cẩm Phàm Thủy Sư",
       "camp": "Ngô",
-      "quality": "review_alpha_source",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "8",
+      "mountedVisual": false,
+      "note": "",
       "frames": [
         {
           "index": 74,
-          "sourceSha256": "fccaf7192b9b8fd013832c6f7bf624c37a7eab143abec43ec718cf5d06cc1cc7"
+          "sourceSha256": "af4066a348331cd86b2de44db70bc678b6c460171d234e5f833ac7085c3019e6"
         },
         {
           "index": 75,
-          "sourceSha256": "42f57fde1eb633489dde7c495b3d3b79deb9cd4504c0158ccac507fee94b4601"
+          "sourceSha256": "3e92a9db4d70e60255c1cf78bd3817a2d856de8bab0be4892af84aaa179e4c67"
         }
-      ],
-      "sourceAppearanceId": "8",
-      "mountedVisual": false,
-      "note": ""
+      ]
     },
     "ELT22": {
       "id": "ELT22",
       "family": "spear",
       "name": "Đan Dương Tinh Vệ",
       "camp": "Ngô",
-      "quality": "review_concept_extraction",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "22",
+      "mountedVisual": false,
+      "note": "",
       "frames": [
         {
           "index": 76,
-          "sourceSha256": "7c4d931071f71539b02cea2b89a1041600047745b8d96daa782ccd7c4d8003f3"
+          "sourceSha256": "a6f5db7de2c9370b24a3e96eb418451f3bffea3a8f8f866bd3f3c4d900b8d29b"
         },
         {
           "index": 77,
-          "sourceSha256": "8dbff2dcb5906af9f3ac33139adafc7c57c550fbed5b19e962cb902e72017534"
+          "sourceSha256": "90518b2d38ae85531c143f8b06622133df2a16452f631313da141dd5dd051e6a"
         }
-      ],
-      "sourceAppearanceId": "22",
-      "mountedVisual": false,
-      "note": ""
+      ]
     },
     "ELT30": {
       "id": "ELT30",
       "family": "spear",
       "name": "Đan Dương Trường Anh",
       "camp": "Ngô",
-      "quality": "review_concept_extraction",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "30",
+      "mountedVisual": false,
+      "note": "",
       "frames": [
         {
           "index": 78,
-          "sourceSha256": "f857a4dd2f4e3f256f95b0d039d09fd06bbe8f40e18ffff39c3bf4f10ae2df1d"
+          "sourceSha256": "dffee5c85ff75bd976314fbb527388433706641f0edc047c704008a4aada9996"
         },
         {
           "index": 79,
-          "sourceSha256": "2b92138747410870454ca698ae163c00000066ae44e0f88dbd7b23b3922e4c94"
+          "sourceSha256": "5ea290db0d4675633c05df3b69528bfd836fc40a3d79fa636005c1882e1cf272"
         }
-      ],
-      "sourceAppearanceId": "30",
-      "mountedVisual": false,
-      "note": ""
+      ]
     },
     "ELT24": {
       "id": "ELT24",
       "family": "infantry",
       "name": "Hoàng Cân Lực Sĩ",
       "camp": "Quần",
-      "quality": "review_concept_extraction",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "24",
+      "mountedVisual": false,
+      "note": "",
       "frames": [
         {
           "index": 80,
-          "sourceSha256": "6fc6ba7232618c90dcbc41143a2e9362f680862017297c8a984a2d91adce4e9b"
+          "sourceSha256": "c10eb5d807452a937ae43d244f7463fffb5ce870fa4ebb3f3d33388b9eaa6b9d"
         },
         {
           "index": 81,
-          "sourceSha256": "9372570284f5e71320dafb18285b4d8deb79e7b65e5f7126e0fdd7e8fe96d319"
+          "sourceSha256": "b8963dd2591c13bd41e8573c537dd816203a66c5c18e539614bd3f8ace663670"
         }
-      ],
-      "sourceAppearanceId": "24",
-      "mountedVisual": false,
-      "note": ""
+      ]
     },
     "ELT16": {
       "id": "ELT16",
       "family": "spear",
       "name": "Hãm Trận Doanh",
       "camp": "Quần",
-      "quality": "review_concept_extraction",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "16",
+      "mountedVisual": false,
+      "note": "New two-frame dark chibi artwork; visual acceptance pending.",
       "frames": [
         {
           "index": 82,
-          "sourceSha256": "824e3e416744767f964f793ba9c290ca4d6a91c764593fa6dab076827fdf1e9c"
+          "sourceSha256": "b6afb417a79d6082453ccb8d228053af16bac4c61003dab182c4f01a8215d1a0"
         },
         {
           "index": 83,
-          "sourceSha256": "7fb87ddc7ce00bb4a55bceaf4754d7eb8a05675e14275c664f6b08d153afb1c1"
+          "sourceSha256": "e7be05dcddb841cc05920f6176b01578736f5cc37d725939b24936806465f2bc"
         }
-      ],
-      "sourceAppearanceId": "16",
-      "mountedVisual": false,
-      "note": "Idle shield pose and action spear pose; equipment continuity needs visual review."
+      ]
     },
     "ELT31": {
       "id": "ELT31",
       "family": "spear",
       "name": "Hãm Trận Tử Sĩ",
       "camp": "Quần",
-      "quality": "review_concept_extraction",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "31",
+      "mountedVisual": false,
+      "note": "",
       "frames": [
         {
           "index": 84,
-          "sourceSha256": "a57a5442c7b95cf47eaff2e1d097056c860343b64e456c84129bddf38d044fde"
+          "sourceSha256": "2ecfacce1eaf25926c570ee9659ea8d8534064ee2eba51a550d5424739180853"
         },
         {
           "index": 85,
-          "sourceSha256": "061e314af1fce814997db2536f3f9373f37d2ee9f8e4d40e465e8a53217599eb"
+          "sourceSha256": "f570740ece06ca7219e9c84d22b550355c7c111be9806143bb5d48684a04fa33"
         }
-      ],
-      "sourceAppearanceId": "31",
-      "mountedVisual": false,
-      "note": ""
+      ]
     },
     "ELT32": {
       "id": "ELT32",
       "family": "cavalry",
       "name": "Phi Hùng Quân",
       "camp": "Quần",
-      "quality": "review_concept_extraction",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "32",
+      "mountedVisual": true,
+      "note": "",
       "frames": [
         {
           "index": 86,
-          "sourceSha256": "1cdef05b35fca5d8bd8073cde3c91a895f121f6f29f1660038374938e8769ebd"
+          "sourceSha256": "1858a86e09ccf688039ee917b723adf296491f9b545ee7fd15db2e1a532a9635"
         },
         {
           "index": 87,
-          "sourceSha256": "3f95efa55b776cf62a5e354ef5210410d06b8d4c38c01cbc3a00f6151221e595"
+          "sourceSha256": "d11e8e41931bec8e289f29ab05cd8a59444b7aa0696ec40c23f19572ef0f9210"
         }
-      ],
-      "sourceAppearanceId": "32",
-      "mountedVisual": true,
-      "note": ""
+      ]
     },
     "ELT20": {
       "id": "ELT20",
       "family": "spear",
       "name": "Đại Kích Sĩ",
       "camp": "Quần",
-      "quality": "review_concept_extraction",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "20",
+      "mountedVisual": false,
+      "note": "",
       "frames": [
         {
           "index": 88,
-          "sourceSha256": "14a1359c8a264a6c865bda1787d913621924a848b6264f804a605451790b3e81"
+          "sourceSha256": "a6cf704bc4909d3454a5db529f318d32bcf4aa43d98186c144df0698407dd339"
         },
         {
           "index": 89,
-          "sourceSha256": "ae611efdebc9570c526e800d0767e81815fee885ebec9d7e47d07a4c9216b665"
+          "sourceSha256": "bde2e0d7f3c2a748a69fe8fc4851a1738be067d265af1bff5b1033e4b7cf7bb9"
         }
-      ],
-      "sourceAppearanceId": "20",
-      "mountedVisual": false,
-      "note": ""
+      ]
     },
     "ELT27": {
       "id": "ELT27",
       "family": "archer",
       "name": "Bạch Mã",
       "camp": "Quần",
-      "quality": "provisional_weapon_review",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "27",
+      "mountedVisual": true,
+      "note": "New two-frame dark chibi artwork; visual acceptance pending.",
       "frames": [
         {
           "index": 90,
-          "sourceSha256": "b6465dc2f04f477c0675125e6fa84dd3cacbc0e0d2743ceca54bd288ae382d4c"
+          "sourceSha256": "106fb0c67acf5c9ba2ed0ed4d83ab30fd612e2284c8160e8d0786420593fa17e"
         },
         {
           "index": 91,
-          "sourceSha256": "14c43031eba564c1fa1f443ea5d40ed20df383b640b9d5eee4e9e060cda9b71e"
+          "sourceSha256": "e5cd9b80ba60b7b9caea78d36f0793f27d0cb474ff161c5c20803d79a6d871dc"
         }
-      ],
-      "sourceAppearanceId": "27",
-      "mountedVisual": true,
-      "note": "White horse visible; bow/archer equipment not clear enough. Provisional; do not mark exact visual acceptance."
+      ]
     },
     "ELT26": {
       "id": "ELT26",
       "family": "cavalry",
       "name": "Dị Tộc Thiết Tượng",
       "camp": "Quần",
-      "quality": "review_concept_extraction",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "26",
+      "mountedVisual": true,
+      "note": "New two-frame dark chibi artwork; visual acceptance pending.",
       "frames": [
         {
           "index": 92,
-          "sourceSha256": "825bb8217708f028d6b4c1cb39ac554ff45eaf4adba15795e95b56fec2695ac3"
+          "sourceSha256": "de88f22f1197edb8d8fbabcaac41ac1714812c6282c40837e49f91881240536d"
         },
         {
           "index": 93,
-          "sourceSha256": "8c7b732266581713d658df0c9cd35950f451e4a1413c39fdee6688addd40426d"
+          "sourceSha256": "a158d1206d5fcb86bdb775a15a699db78891c2d40942b8abecbc113cf2527255"
         }
-      ],
-      "sourceAppearanceId": "26",
-      "mountedVisual": true,
-      "note": "Armored elephant uses howdah rather than visible rider; elephant visual distinct, concept extraction."
+      ]
     },
     "ELT25": {
       "id": "ELT25",
       "family": "archer",
       "name": "Vũ Lâm Quân",
       "camp": "Quần",
-      "quality": "review_concept_extraction",
+      "quality": "dark_chibi_candidate",
+      "sourceAppearanceId": "25",
+      "mountedVisual": false,
+      "note": "",
       "frames": [
         {
           "index": 94,
-          "sourceSha256": "f825b7bd0bd8f44722f9e12f24022aa383a0124893b1aa8d41577cfd3e33942e"
+          "sourceSha256": "a9dc90e565f8dca2e7a58ac2bfab5028264e8607b9695fd23dd0e8ff2f84ad86"
         },
         {
           "index": 95,
-          "sourceSha256": "7ef59aaac16fe6ee86f17559d0a36189feb99349bbdf021ff1caca46675e4935"
+          "sourceSha256": "56a7f867fda9f06b9dc44186fe73a396570bcc643f337b86727913e4548d545c"
         }
-      ],
-      "sourceAppearanceId": "25",
-      "mountedVisual": false,
-      "note": ""
+      ]
     }
   },
-  "source": "PREMIUM48 approved PNG pack; 0.75x runtime derivatives, original source checksums retained",
+  "source": "Dark Mischievous Chibi batches 01–12, connected-alpha extraction; original source sheet hashes in audit.json",
   "sourceLimitations": [
-    "20 elite poses extracted from generated concept artwork; lower source resolution and pose continuity require review.",
-    "ELT27 Bạch Mã bow is not clear; provisional visual.",
-    "No native game, Save v5 or GitHub change.",
-    "ELT22 and ELT30 remain visually similar at combat scale.",
-    "ELT16 pose continuity and ELT26 rider detail require art review."
+    "Dark chibi art candidate; exact-HEAD runtime and owner acceptance pending.",
+    "Batch 05 and 12 require separation at higher alpha threshold; potential source overlap/edge loss requires visual review.",
+    "ImageGen source edge clipping cannot be restored by cropping."
   ]
 }
