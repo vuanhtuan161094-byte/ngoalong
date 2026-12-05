@@ -5982,7 +5982,9 @@ function mobileSelectHero(id){
 
 // A02A read-only quote. Keep native enlist() unchanged.
 function nlA02EnlistQuote(){
- const cap=500+(game.buildings?.barracks||0)*400+nlTechValue('reserveCapacityFlat');
+ // Read the native technology effect via its key; the legacy builder binds its two own capacity sites separately.
+ const capacityStat='reserveCapacityFlat';
+ const cap=500+(game.buildings?.barracks||0)*400+nlTechValue(capacityStat);
  const reserve=Math.max(0,Number(game.reserve)||0),gain=Math.max(0,Math.min(300,cap-reserve));
  const paid=game.silver>=600&&game.grain>=450;
  return {cap,reserve,gain,paid,allowed:!battle&&gain>0&&paid};
