@@ -17,6 +17,7 @@ on:
       - "tools/nl_hero_systems_v1.*"
       - "tools/nl_content_c_runtime.js"
       - "qa/nl_a02a_recruit_browser.py"
+      - "qa/cl_p4.py"
       - "assets/ngoalong/ui/royal-crimson/**"
       - "qa/nl_ui_runtime_delivery.py"
       - "qa/nl_review_screenshots.py"
