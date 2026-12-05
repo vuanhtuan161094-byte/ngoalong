@@ -447,9 +447,16 @@ document.addEventListener('click',event=>{
 },true);
 function nlhHeaderTitle(system){return SYS[system]?.label||'Võ Tướng';}
 function nlhMaterialsBar(){const s=nlhsState();return '<div class="nlh-materials">'+Object.entries(NL_HS.materialCatalog).map(([id,m])=>'<span class="nlh-material">'+hsEsc(m.name)+'<b>×'+nlhFmt(s.materials[id]||0)+'</b></span>').join('')+'</div>';}
-function nlhProfile(heroId){
+function nlhProfile(heroId,system='hero'){
  const h=nlhHero(heroId),d=nlhHeroStats(heroId),art=nlhArt(heroId),dev=nlhsHero(heroId);
- const mode=art[game.heroDevelopment?.artModes?.[heroId]]?game.heroDevelopment.artModes[heroId]:(art.character?'character':art.portrait?'portrait':'splash');
+ // B03-R4: prefer the original wide splash (or face portrait) in the main
+ // hero viewer only. Honor every explicitly saved V5 art mode, and keep
+ // Training / Awakening native defaults and Save v5 completely unchanged.
+ const selectedArt=game.heroDevelopment?.artModes?.[heroId];
+ const focusDefault=system==='hero'&&document.getElementById('app')?.dataset.e04Ui==='royal-crimson';
+ const mode=art[selectedArt]?selectedArt:focusDefault
+  ?(art.splash?'splash':art.portrait?'portrait':'character')
+  :(art.character?'character':art.portrait?'portrait':'splash');
  const artSrc=art[mode]||art.character||art.portrait||art.splash;
  const img=artSrc?'<img class="nlh-character nlh-character-'+mode+'" src="'+artSrc+'" alt="'+(mode==='portrait'?'Chân dung':mode==='splash'?'Splash art':'Tranh toàn thân')+' '+hsEsc(h.name)+'">':'<div class="nlh-character-fallback">'+hsEsc(String(h.name||'?').slice(0,1))+'</div>';
  const modeNames={portrait:'Chân dung',splash:'Splash',character:'Toàn thân'};
@@ -511,7 +518,7 @@ function nlhFastArt(system,id,name){
 }
 function nlhPremiumStage(system,id){
  const h=nlhHero(id),a=nlhArt(id),d=nlhHeroStats(id),dev=nlhsHero(id),troop=nlhCurrentTroop(id);
- if(system==='hero'||system==='training'||system==='awakening')return nlhProfile(id);
+ if(system==='hero'||system==='training'||system==='awakening')return nlhProfile(id,system);
  const names={troops:troop.name,commander:'Chỉ huy cá nhân',specialWeapon:nlhSourceWeapon(id)?.name||'Bảo binh bản mệnh',inheritance:nlhSourceSeal(id)?.name||'Dấu ấn truyền thừa',destiny:nlhSourceProgress(id).destiny||'Thiên mệnh',equipment:'Bộ trang bị',formation:'Trận đồ',rewards:'Chiến công',recruit:'Tửu quán'};
  const subtitles={troops:'Đội hình và chủng quân',commander:'Chỉ huy · mô phỏng',specialWeapon:'Vũ khí đặc biệt',inheritance:'Ấn Kế Thừa',destiny:'Mệnh Cách',equipment:'Trang bị võ tướng',formation:'Bày trận',rewards:'Thưởng phát triển',recruit:'Chiêu mộ võ tướng'};
  const name=names[system]||SYS[system]?.label||h.name;

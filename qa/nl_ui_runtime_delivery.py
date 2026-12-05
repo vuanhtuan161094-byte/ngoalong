@@ -312,7 +312,16 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     const profile=art?.closest('.nlh-profile');
                     const a=art?.getBoundingClientRect(),w=profile?.getBoundingClientRect();
                     const m=JSON.parse(img?.dataset.rcPortraitMetrics||'{}');
+                    const heroId=profile?.dataset.heroId;
+                    const saved=window.__P2_QA__?.getGame?.()?.heroDevelopment?.artModes?.[heroId];
+                    const available=[...root.querySelectorAll('.rc-v3-art-tabs-bar .nlh-art-tab')].map(b=>b.dataset.nlhMode);
+                    const mode=available.find(v=>img?.classList.contains('nlh-character-'+v));
+                    const preferred=['splash','portrait','character'].find(v=>available.includes(v));
+                    const expected=saved&&available.includes(saved)?saved:preferred;
+                    const fitRatio=img&&a?.width&&a?.height
+                        ?Math.min(a.width/img.naturalWidth,a.height/img.naturalHeight)*img.naturalWidth/a.width:0;
                     return {naturalWidth:img?.naturalWidth,naturalHeight:img?.naturalHeight,
+                            imageMode:mode,expectedMode:expected,artWidthCoverage:Number(fitRatio.toFixed(3)),
                             objectFit:img?getComputedStyle(img).objectFit:null,
                             sourceMatches:!!backdrop&&backdrop.src===img.src,
                             alphaSafe:m.alphaSafe,zoom:m.zoom,
@@ -322,6 +331,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 print("B03_R4_PORTRAIT_GEOMETRY "+json.dumps(portrait_metrics,ensure_ascii=False),flush=True)
                 if not (portrait_metrics["naturalWidth"] and portrait_metrics["naturalHeight"]
                         and portrait_metrics["objectFit"]=="contain"
+                        and portrait_metrics["imageMode"]==portrait_metrics["expectedMode"]
                         and portrait_metrics["alphaSafe"] is True
                         and portrait_metrics["zoom"]>=1
                         and portrait_metrics["fillsScene"]
