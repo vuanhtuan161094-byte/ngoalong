@@ -451,6 +451,52 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         raise RuntimeError(f"Hero development route disappeared: {system}")
                     button.click()
                     page.wait_for_timeout(180)
+                    if system == "training":
+                        # C01: visual controls read the existing quote only. This test
+                        # must not execute trainBatch or mutate the player's Save.
+                        metrics = page.locator('.nlh-root[data-premium-system="training"]').evaluate("""root => {
+                            const game=window.__P2_QA__?.getGame?.();
+                            const well=root.querySelector('.rc-v3-hero-infowell');
+                            const buttons=[...root.querySelectorAll('.nlh-training-option')];
+                            const coords=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,height:r.height};};
+                            const base=well?coords(well):null;
+                            const numbers=value=>[...(value||'').matchAll(/\d[\d.,]*/g)]
+                              .map(m=>Number(m[0].replace(/[.,]/g,'')));
+                            const records=buttons.map(b=>{
+                                const labels=[...b.querySelectorAll('small')];
+                                const r=coords(b);
+                                return {batch:Number(b.dataset.nlhCount),action:b.dataset.nlhAction,
+                                    text:b.innerText,exp:numbers(labels[0]?.textContent||''),
+                                    cost:numbers(labels[1]?.textContent||''),
+                                    font:Math.min(...labels.map(x=>parseFloat(getComputedStyle(x).fontSize))),
+                                    height:r.height,
+                                    readable:labels.length===2&&labels[0].textContent.includes('EXP')
+                                      &&labels[1].textContent.trim().length>0,
+                                    within:!!base&&r.left>=base.left-1&&r.right<=base.right+1
+                                      &&r.top>=base.top-1&&r.bottom<=base.bottom+1,
+                                    bg:getComputedStyle(b).backgroundImage};
+                            });
+                            const baseline=records[0];
+                            const quoteMatches=records.length===3&&records.every((b,i)=>{
+                                const n=[1,5,10][i];
+                                return b.batch===n&&b.action==='trainBatch'&&
+                                  b.exp.length===1&&baseline.exp.length===1&&
+                                  b.exp[0]===baseline.exp[0]*n&&
+                                  b.cost.length===baseline.cost.length&&b.cost.length>0&&
+                                  b.cost.every((amount,k)=>amount===baseline.cost[k]*n);
+                            });
+                            return {saveVersion:game?.version,heroId:root.dataset.heroId,
+                                quoteMatches,records,allReadable:records.every(x=>x.readable&&x.font>=11),
+                                allVisible:records.every(x=>x.height>=90&&x.within),
+                                note:root.querySelector('.nlh-copy')?.textContent?.trim(),
+                                cap:root.querySelector('.nlh-action-row>span')?.textContent?.trim()};
+                        }""")
+                        print("C01_R1_NATIVE_TRAINING_VISUAL "+json.dumps(metrics,ensure_ascii=False),flush=True)
+                        if not (metrics["saveVersion"] == 5 and metrics["heroId"]
+                                and metrics["quoteMatches"] and metrics["allReadable"]
+                                and metrics["allVisible"] and "tối đa" in metrics["note"].lower()
+                                and "giới hạn cấp" in metrics["cap"].lower()):
+                            raise RuntimeError("C01 native quote/visual/batch acceptance failed: "+str(metrics))
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
 
                 # D03 uses the native Save v5 equipment transaction inside the
