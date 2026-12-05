@@ -387,10 +387,56 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 skill_button = page.get_by_role("button",name="Mở thông tin: Chiến pháp",exact=True)
                 skill_button.wait_for(state="visible",timeout=5000)
                 skill_button.click()
-                skill_dialog=page.locator("dialog.e04-r5-read[open]")
-                assert skill_dialog.locator(".e04-r5-read-body").inner_text().strip()
-                shot("B05-chien-phap", "dialog.e04-r5-read[open]")
+                skill_dialog=page.locator("dialog.e04-r5-read.e04-b05-skill[open]")
+                skill_dialog.wait_for(state="visible",timeout=5000)
+                b05_geometry=skill_dialog.evaluate("""dialog => {
+                    const root=document.querySelector('#view .nlh-root');
+                    const id=root?.dataset.heroId||'';
+                    const skill=[...(root?.querySelectorAll('details.nlh-hero-skill-details')||[])]
+                      .find(d=>/Chi tiết chiến pháp/i.test(d.querySelector('summary')?.textContent||''));
+                    const panel=skill?.querySelector('.nlh-feature-panel');
+                    const nativeName=panel?.querySelector(':scope>b')?.textContent?.trim()||'';
+                    const nativeDesc=panel?.querySelector('.nlh-copy')?.textContent?.trim()||'';
+                    const nativeNotes=[...(panel?.querySelectorAll('p')||[])]
+                      .filter(p=>!p.matches('.nlh-copy')).map(p=>p.textContent.trim()).filter(Boolean);
+                    const art=window.__NL_HERO_SHOWCASE_ART__?.(id)||{};
+                    const expected=art.character||art.portrait||art.splash||'';
+                    const image=dialog.querySelector('img[data-e04-b05-art]');
+                    const name=dialog.querySelector('[data-e04-b05-skill-name]')?.textContent?.trim()||'';
+                    const desc=dialog.querySelector('[data-e04-b05-description]')?.textContent?.trim()||'';
+                    const notes=[...dialog.querySelectorAll('.e04-b05-notes p')].map(p=>p.textContent.trim());
+                    const scene=dialog.querySelector('.e04-b05-scene')?.getBoundingClientRect();
+                    const imgRect=image?.getBoundingClientRect();
+                    const rect=dialog.getBoundingClientRect();
+                    const g=window.__P2_QA__?.getGame?.();
+                    return {id,dialogId:dialog.dataset.e04B05HeroId,saveVersion:g?.version,
+                        nativeName,nativeDesc,name,desc,notesMatch:JSON.stringify(notes)===JSON.stringify(nativeNotes),
+                        artMatches:!!expected&&!!image&&image.src===expected,
+                        artLoaded:!!image&&image.complete&&image.naturalWidth>0&&image.naturalHeight>0,
+                        objectFit:image?getComputedStyle(image).objectFit:null,
+                        artContained:!!imgRect&&!!scene&&imgRect.left>=scene.left-1&&imgRect.top>=scene.top-1
+                            &&imgRect.right<=scene.right+1&&imgRect.bottom<=scene.bottom+1,
+                        withinViewport:rect.left>=0&&rect.top>=0
+                            &&rect.right<=innerWidth+1&&rect.bottom<=innerHeight+1,
+                        onlyClose:dialog.querySelectorAll('button').length===1
+                            &&dialog.querySelectorAll('[data-nlh-action],[data-nl-unified-recruit-id]').length===0,
+                        width:rect.width,height:rect.height};
+                }""")
+                print("B05_R1_NATIVE_SKILL_GEOMETRY "+json.dumps(b05_geometry,ensure_ascii=False),flush=True)
+                if not (b05_geometry["id"] and b05_geometry["dialogId"]==b05_geometry["id"]
+                        and b05_geometry["saveVersion"]==5
+                        and b05_geometry["nativeName"] and b05_geometry["name"]==b05_geometry["nativeName"]
+                        and (not b05_geometry["nativeDesc"] or b05_geometry["desc"]==b05_geometry["nativeDesc"])
+                        and b05_geometry["notesMatch"] and b05_geometry["artMatches"]
+                        and b05_geometry["artLoaded"] and b05_geometry["objectFit"]=="contain"
+                        and b05_geometry["artContained"] and b05_geometry["withinViewport"]
+                        and b05_geometry["onlyClose"]
+                        and b05_geometry["width"]>=840 and b05_geometry["height"]>=400):
+                    raise RuntimeError("B05 skill source/ID-art/read-only regression: "+str(b05_geometry))
+                shot("B05-chien-phap", "dialog.e04-b05-skill[open]")
                 skill_dialog.get_by_role("button",name="Đóng ✕").click()
+                if skill_dialog.is_visible():
+                    raise RuntimeError("B05 skill modal did not close")
                 stats_window.locator('[data-rc-hero-close]').click()
                 if stats_window.is_visible():
                     raise RuntimeError("B03 stat panel remained visible after its close button")
