@@ -1274,3 +1274,115 @@ dialog.e04-r5-read button{padding:8px 16px;background:#84334f;border:1px solid #
  padding:12px 3px 4px!important;text-shadow:0 1px 3px #0e0708!important;
 }
 }
+
+
+/* B03-R2 focused hero: heroine image first; native chooser and battle stats on demand. */
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.rc-v3-hero-screen[data-rc-hero-focus="1"]:not([data-premium-system="recruit"]){
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 47px!important;gap:7px!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.rc-v3-hero-screen[data-rc-hero-focus="1"]>.nlh-main.rc-v3-hero-main{
+ grid-area:1/1/2/2!important;width:100%!important;height:100%!important;
+ grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important;gap:10px!important;min-width:0!important;min-height:0!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.rc-v3-hero-screen[data-rc-hero-focus="1"][data-premium-system="hero"]>.nlh-main.rc-v3-hero-main{
+ grid-template-columns:minmax(0,1fr)!important;gap:0!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.rc-v3-hero-screen[data-rc-hero-focus="1"]>.rc-v3-system-dock{
+ grid-area:2/1/3/2!important;min-height:0!important;width:100%!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.rc-v3-hero-screen[data-rc-hero-focus="1"][data-premium-system="hero"] .rc-v3-hero-artwell{
+ min-width:0!important;width:100%!important;background:radial-gradient(ellipse at 50% 40%,#96505188,#4e2436bc 50%,#1e1119 92%)!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-quick-actions{
+ position:absolute!important;z-index:9!important;right:14px!important;top:12px!important;
+ display:flex!important;gap:9px!important;justify-content:flex-end!important;pointer-events:none!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-quick-button{
+ pointer-events:auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+ min-height:37px!important;padding:8px 13px!important;border:1px solid #e9bd72!important;border-radius:5px!important;
+ color:#fff1db!important;background:linear-gradient(120deg,#662a39ec,#321923f2)!important;
+ font:600 12px/1.1 "Be Vietnam Pro",sans-serif!important;white-space:nowrap!important;
+ box-shadow:0 3px 12px #100810c9,inset 0 1px #ffffff24!important;cursor:pointer!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-quick-button svg{width:15px!important;height:15px!important;flex:none!important}
+#app.nl-rc-v3 #view .rc-v3-hero-quick-button:is(:hover,:focus-visible),#app.nl-rc-v3 #view .rc-v3-hero-quick-button[aria-expanded="true"]{
+ border-color:#ffe2a2!important;background:linear-gradient(120deg,#884151,#542633)!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-modal-shade{
+ display:none!important;position:absolute!important;inset:0!important;z-index:20!important;
+ border:0!important;background:#0a0710b9!important;cursor:default!important;
+}
+#app.nl-rc-v3 #view .nlh-root[data-rc-hero-overlay="roster"]>.rc-v3-hero-modal-shade,
+#app.nl-rc-v3 #view .nlh-root[data-rc-hero-overlay="stats"]>.rc-v3-hero-modal-shade{display:block!important}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog{
+ display:none!important;position:absolute!important;z-index:21!important;top:9px!important;bottom:55px!important;
+ left:50%!important;transform:translateX(-50%)!important;width:min(865px,calc(100% - 25px))!important;
+ min-height:0!important;flex-direction:column!important;border:1px solid #e7bb72!important;
+ border-radius:7px!important;background:linear-gradient(150deg,#4a242df7,#1d111afc)!important;
+ box-shadow:0 16px 40px #09060bf0,inset 0 0 0 1px #e7b8734f!important;overflow:hidden!important;
+}
+#app.nl-rc-v3 #view .nlh-root[data-rc-hero-overlay="roster"]>.rc-v3-hero-dialog-roster,
+#app.nl-rc-v3 #view .nlh-root[data-rc-hero-overlay="stats"]>.rc-v3-hero-dialog-stats{display:flex!important}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-head{
+ flex:0 0 45px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;
+ padding:5px 12px!important;border-bottom:1px solid #bb8749!important;
+ background:linear-gradient(90deg,#752e3b,#3b2029)!important;color:#ffedcf!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-label{
+ display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-label svg{width:17px!important;height:17px!important;flex:none!important}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-label strong{font:600 18px/1.1 "Playfair Display",serif!important;white-space:nowrap!important}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-label small{font:11px "Be Vietnam Pro",sans-serif!important;color:#dfbf94!important}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-close{
+ min-height:29px!important;padding:5px 12px!important;flex:none!important;
+ border:1px solid #d7a35e!important;border-radius:4px!important;background:#371b23!important;
+ color:#ffe1ae!important;font:600 12px "Be Vietnam Pro",sans-serif!important;cursor:pointer!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-roster>.rc-v3-hero-roster{
+ display:block!important;position:relative!important;min-height:0!important;flex:1 1 auto!important;
+ width:100%!important;height:auto!important;overflow:hidden!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-roster .rc-v3-hero-roster>.nlh-roster{
+ display:grid!important;grid-template-rows:35px 33px minmax(0,1fr)!important;
+ min-height:0!important;height:100%!important;width:100%!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-roster .nlh-roster-grid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;
+ gap:8px!important;padding:8px 11px!important;overflow:hidden!important;align-content:stretch!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-roster .nlh-portrait-card{
+ width:100%!important;min-width:0!important;min-height:0!important;height:100%!important;flex:none!important;border-radius:5px!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-roster .nlh-portrait-card b{
+ display:block!important;-webkit-line-clamp:unset!important;white-space:normal!important;overflow:visible!important;
+ text-overflow:clip!important;overflow-wrap:anywhere!important;padding:14px 4px 6px!important;
+ font:600 12px/1.15 "Be Vietnam Pro",sans-serif!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-stats>.rc-v3-hero-infowell{
+ display:block!important;position:relative!important;flex:1 1 auto!important;width:100%!important;
+ height:auto!important;min-height:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;overflow:hidden!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-stats .nlh-detail{
+ position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;
+ width:100%!important;height:100%!important;min-height:0!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-stats .nlh-main-body{
+ min-height:0!important;flex:1 1 auto!important;overflow:auto!important;padding:12px 15px!important;
+}
+#app.nl-rc-v3 #view .rc-v3-hero-dialog-stats .nlh-hero-stat-grid{
+ grid-template-columns:repeat(3,minmax(0,1fr))!important;
+}
+@media(max-width:740px){
+ #app.nl-rc-v3 #view .rc-v3-hero-quick-actions{top:5px!important;right:5px!important;gap:4px!important}
+ #app.nl-rc-v3 #view .rc-v3-hero-quick-button{font-size:10px!important;padding:5px 6px!important;min-height:30px!important}
+ #app.nl-rc-v3 #view .rc-v3-hero-dialog{top:5px!important;bottom:45px!important;width:calc(100% - 10px)!important}
+ #app.nl-rc-v3 #view .rc-v3-hero-dialog-label small{display:none!important}
+ #app.nl-rc-v3 #view .rc-v3-hero-dialog-label strong{font-size:14px!important}
+ #app.nl-rc-v3 #view .rc-v3-hero-dialog-roster .nlh-roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;padding:4px!important}
+ #app.nl-rc-v3 #view .rc-v3-hero-dialog-roster .nlh-portrait-card b{font-size:10px!important}
+ #app.nl-rc-v3 #view .rc-v3-hero-dialog-stats .nlh-hero-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}

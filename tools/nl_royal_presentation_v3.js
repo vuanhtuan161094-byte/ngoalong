@@ -146,44 +146,101 @@
   panorama.append(title);
   root.replaceChildren(panorama,command);
  }
- function heroLayout(html){
-  const t=parse(html),root=t.content.querySelector('.nlh-root');if(!root||root.dataset.rcV3Composed)return html;
-  const system=root.dataset.premiumSystem||'hero';if(system==='recruit')return html;
-  const roster=root.querySelector(':scope > .nlh-roster'),main=root.querySelector(':scope > .nlh-main'),systems=root.querySelector(':scope > .nlh-toolbar');
-  if(!roster||!main||!systems)return html;
-  const stage=main.querySelector(':scope > .nlh-showcase,:scope > .nlh-profile'),detail=main.querySelector(':scope > .nlh-detail');
-  const rail=document.createElement('aside');rail.className='rc-v3-hero-roster';rail.dataset.rcComponent='hero-picker';rail.append(roster);
-  const viewport=document.createElement('main');viewport.className='rc-v3-hero-workspace';viewport.dataset.rcComponent=system==='equipment'?'hero-equipment-workspace':'hero-profile-workspace';
-  const art=document.createElement('section');art.className='rc-v3-hero-artwell';art.dataset.rcComponent='hero-artwell';
-  const info=document.createElement('section');info.className='rc-v3-hero-infowell';info.dataset.rcComponent=system==='equipment'?'equipment-detail':'hero-detail';
-  if(stage){stage.dataset.rcComponent=system==='equipment'?'equipment-showcase':'hero-showcase';const tabs=system==='hero'?stage.querySelector('.nlh-art-tabs'):null;if(tabs){const bar=document.createElement('div');bar.className='rc-v3-art-tabs-bar';bar.dataset.rcComponent='art-variant-picker';bar.append(tabs);art.append(bar);}art.append(stage);}
-  if(detail){detail.dataset.rcComponent=system==='equipment'?'equipment-native-workbench':'hero-native-profile';info.append(detail);}
-  main.className='nlh-main rc-v3-hero-main';main.replaceChildren(art,info);
-  systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
-  root.classList.add('rc-v3-hero-screen');root.dataset.rcV3Composed='1';root.dataset.rcLayout=system==='equipment'?'equipment':'profile';
-  root.setAttribute('aria-label',system==='equipment'?'Trang bị tướng':'Hồ sơ võ tướng');
-  root.replaceChildren(rail,main,systems);
-  return t.innerHTML;
- }
- function composeMountedHero(){
-  for(const root of document.querySelectorAll('#view .nlh-root:not([data-rc-v3-composed])')){
-   if((root.dataset.premiumSystem||'hero')==='recruit')continue;
-   const roster=root.querySelector(':scope > .nlh-roster'),main=root.querySelector(':scope > .nlh-main'),systems=root.querySelector(':scope > .nlh-toolbar');
-   if(!roster||!main||!systems)continue;
-   const system=root.dataset.premiumSystem||'hero';
-   const stage=main.querySelector(':scope > .nlh-showcase,:scope > .nlh-profile'),detail=main.querySelector(':scope > .nlh-detail');
-   const rail=document.createElement('aside');rail.className='rc-v3-hero-roster';rail.dataset.rcComponent='hero-picker';rail.append(roster);
-   const art=document.createElement('section');art.className='rc-v3-hero-artwell';art.dataset.rcComponent='hero-artwell';
-   const info=document.createElement('section');info.className='rc-v3-hero-infowell';info.dataset.rcComponent=system==='equipment'?'equipment-detail':'hero-detail';
-   if(stage){stage.dataset.rcComponent=system==='equipment'?'equipment-showcase':'hero-showcase';const tabs=system==='hero'?stage.querySelector('.nlh-art-tabs'):null;if(tabs){const bar=document.createElement('div');bar.className='rc-v3-art-tabs-bar';bar.dataset.rcComponent='art-variant-picker';bar.append(tabs);art.append(bar);}art.append(stage);}
-   if(detail){detail.dataset.rcComponent=system==='equipment'?'equipment-native-workbench':'hero-native-profile';info.append(detail);}
-   main.className='nlh-main rc-v3-hero-main';main.replaceChildren(art,info);
-   systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
-   root.classList.add('rc-v3-hero-screen');root.dataset.rcV3Composed='1';root.dataset.rcLayout=system==='equipment'?'equipment':'profile';
-   root.setAttribute('aria-label',system==='equipment'?'Trang bị tướng':'Hồ sơ võ tướng');
-   root.replaceChildren(rail,main,systems);
+ // B03-R2: focus on the genuine V5/V6 heroine art, not two permanent rails.
+ let rcHeroOverlayMode='';
+ function setRcHeroOverlay(root,mode,focus){
+  if(!root)return;
+  const allowed=mode==='roster'||(mode==='stats'&&root.dataset.premiumSystem==='hero');
+  rcHeroOverlayMode=allowed?mode:'';
+  root.dataset.rcHeroOverlay=rcHeroOverlayMode||'none';
+  for(const button of root.querySelectorAll('[data-rc-hero-open]')){
+   button.setAttribute('aria-expanded',String(button.dataset.rcHeroOpen===rcHeroOverlayMode));
+  }
+  for(const dialog of root.querySelectorAll('[data-rc-hero-dialog]')){
+   dialog.setAttribute('aria-hidden',String(dialog.dataset.rcHeroDialog!==rcHeroOverlayMode));
+  }
+  if(focus){
+   const target=rcHeroOverlayMode
+    ?root.querySelector('[data-rc-hero-dialog="'+rcHeroOverlayMode+'"] .rc-v3-hero-dialog-close')
+    :root.querySelector('[data-rc-hero-open="roster"]');
+   target?.focus({preventScroll:true});
   }
  }
+ function heroDialog(kind,title,content,note){
+  const dialog=document.createElement('section');
+  dialog.className='rc-v3-hero-dialog rc-v3-hero-dialog-'+kind;
+  dialog.dataset.rcHeroDialog=kind;dialog.setAttribute('role','dialog');
+  dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',title);
+  const head=document.createElement('header');head.className='rc-v3-hero-dialog-head';
+  head.innerHTML='<div class="rc-v3-hero-dialog-label">'+icon(kind==='roster'?'hero':'battle')+
+   '<strong>'+title+'</strong><small>'+note+'</small></div>';
+  const close=document.createElement('button');close.type='button';
+  close.className='rc-v3-hero-dialog-close';close.dataset.rcHeroClose='1';
+  close.setAttribute('aria-label','Đóng '+title);close.textContent='Đóng ✕';
+  head.append(close);dialog.append(head,content);
+  return dialog;
+ }
+ function composeHeroRoot(root){
+  if(!root||root.dataset.rcV3Composed)return;
+  const system=root.dataset.premiumSystem||'hero';if(system==='recruit')return;
+  const roster=root.querySelector(':scope > .nlh-roster');
+  const main=root.querySelector(':scope > .nlh-main');
+  const systems=root.querySelector(':scope > .nlh-toolbar');
+  if(!roster||!main||!systems)return;
+  const stage=main.querySelector(':scope > .nlh-showcase,:scope > .nlh-profile');
+  const detail=main.querySelector(':scope > .nlh-detail');
+  const rail=document.createElement('aside');rail.className='rc-v3-hero-roster';
+  rail.dataset.rcComponent='hero-picker';rail.append(roster);
+  const art=document.createElement('section');art.className='rc-v3-hero-artwell';
+  art.dataset.rcComponent='hero-artwell';
+  const info=document.createElement('section');info.className='rc-v3-hero-infowell';
+  info.dataset.rcComponent=system==='equipment'?'equipment-detail':'hero-detail';
+  if(stage){
+   stage.dataset.rcComponent=system==='equipment'?'equipment-showcase':'hero-showcase';
+   const tabs=system==='hero'?stage.querySelector('.nlh-art-tabs'):null;
+   if(tabs){const bar=document.createElement('div');bar.className='rc-v3-art-tabs-bar';bar.dataset.rcComponent='art-variant-picker';bar.append(tabs);art.append(bar);}
+   art.append(stage);
+  }
+  if(detail){detail.dataset.rcComponent=system==='equipment'?'equipment-native-workbench':'hero-native-profile';info.append(detail);}
+  main.className='nlh-main rc-v3-hero-main';
+  if(system==='hero')main.replaceChildren(art);else main.replaceChildren(art,info);
+  systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
+  root.classList.add('rc-v3-hero-screen');root.dataset.rcV3Composed='1';
+  root.dataset.rcHeroFocus='1';root.dataset.rcLayout=system==='equipment'?'equipment':'profile';
+  root.setAttribute('aria-label',system==='equipment'?'Trang bị tướng':'Hồ sơ võ tướng');
+  const buttons=document.createElement('div');buttons.className='rc-v3-hero-quick-actions';
+  buttons.innerHTML='<button type="button" class="rc-v3-hero-quick-button" data-rc-hero-open="roster" aria-expanded="false">'+icon('hero')+'<span>Đổi võ tướng</span></button>'+
+   (system==='hero'?'<button type="button" class="rc-v3-hero-quick-button" data-rc-hero-open="stats" aria-expanded="false">'+icon('battle')+'<span>Thuộc tính chiến đấu</span></button>':'');
+  const shade=document.createElement('button');shade.type='button';
+  shade.className='rc-v3-hero-modal-shade';shade.dataset.rcHeroClose='1';
+  shade.setAttribute('aria-label','Đóng cửa sổ võ tướng');shade.tabIndex=-1;
+  const pieces=[main,systems,buttons,shade,heroDialog('roster','Danh sách võ tướng',rail,'Chọn tướng theo chân dung V5/V6')];
+  if(system==='hero')pieces.push(heroDialog('stats','Thuộc tính chiến đấu',info,'Chỉ số hiện hành'));
+  root.replaceChildren(...pieces);
+  setRcHeroOverlay(root,rcHeroOverlayMode,false);
+ }
+ function heroLayout(html){
+  const t=parse(html),root=t.content.querySelector('.nlh-root');
+  composeHeroRoot(root);return t.innerHTML;
+ }
+ function composeMountedHero(){
+  if(app.dataset.nlScreen!=='heroes'){rcHeroOverlayMode='';return;}
+  for(const root of document.querySelectorAll('#view .nlh-root:not([data-rc-v3-composed])'))composeHeroRoot(root);
+ }
+ document.addEventListener('click',event=>{
+  const open=event.target.closest?.('[data-rc-hero-open]');
+  const close=event.target.closest?.('[data-rc-hero-close]');
+  if(open||close){
+   event.preventDefault();setRcHeroOverlay(event.target.closest('.nlh-root'),open?.dataset.rcHeroOpen||'',true);
+   return;
+  }
+  if(event.target.closest?.('[data-nlh-action="hero"],[data-nlh-action="system"],[data-tab]'))rcHeroOverlayMode='';
+ });
+ document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||!rcHeroOverlayMode)return;
+  const root=document.querySelector('#view .nlh-root[data-rc-hero-focus="1"]');
+  if(root){event.preventDefault();setRcHeroOverlay(root,'',true);}
+ });
  function syncHeroTitle(){
   if(app.dataset.nlScreen!=='heroes')return;
   const system=document.querySelector('#view .nlh-root')?.dataset.premiumSystem;
