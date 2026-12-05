@@ -307,8 +307,10 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     const art=root.querySelector('.nlh-hero-art');
                     const img=art?.querySelector('img.nlh-character');
                     const backdrop=art?.querySelector('img.rc-v3-hero-softback');
-                    const well=root.querySelector('.rc-v3-hero-artwell');
-                    const a=art?.getBoundingClientRect(),w=well?.getBoundingClientRect();
+                    // B03 has a dedicated 36px art-mode tab row above the actual portrait.
+                    // Verify containment against the drawable profile, not the whole well.
+                    const profile=art?.closest('.nlh-profile');
+                    const a=art?.getBoundingClientRect(),w=profile?.getBoundingClientRect();
                     const m=JSON.parse(img?.dataset.rcPortraitMetrics||'{}');
                     return {naturalWidth:img?.naturalWidth,naturalHeight:img?.naturalHeight,
                             objectFit:img?getComputedStyle(img).objectFit:null,
