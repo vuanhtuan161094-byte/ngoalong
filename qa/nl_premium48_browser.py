@@ -71,6 +71,10 @@ with sync_playwright() as p:
         if audit["legacy"] is not None: assert audit["legacy"] is True
         page.evaluate("""()=>{const q=__P2_QA__;q.beginBattle(1,'campaign');q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
         page.wait_for_function("__P2_QA__.debugBattle()?.current?.attacker && __P2_QA__.debugBattle()?.current?.hits?.length")
+        page.wait_for_function("__NL_WEB55_QA__?.terrain().ready && __NL_WEB55_QA__.terrain().last==='ancient-pve-r1'",timeout=120000)
+        terrain=page.evaluate("()=>__NL_WEB55_QA__.terrain()")
+        assert terrain=={"ready":True,"width":1056,"height":480,"last":"ancient-pve-r1","eligible":True,"scope":[True,False,False,False]},terrain
+        audit["terrain"]=terrain
         if width==1280:
             page.wait_for_function("""()=>document.querySelector('.nl-side-battle-cards .nl-battle-hero-tile[data-hp]')""")
             hud=page.evaluate("""()=>{
@@ -107,6 +111,7 @@ with sync_playwright() as p:
         assert result["premiumDraws"]==9*result["groups"],result
         for ms in (70,290,520,790):
             page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
+            assert page.evaluate("()=>__NL_WEB55_QA__.terrain().last")=="ancient-pve-r1"
             page.locator("#battle-canvas").screenshot(path=str(OUT/f"{width}-{ms}.png"))
             if width==1280:
                 page.screenshot(path=str(OUT/f"desktop-hud-{ms}.png"))

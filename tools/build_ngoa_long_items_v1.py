@@ -178,6 +178,14 @@ def payload(private_wly2=None) -> str:
     if environment:
         assert environment["schema"] == 1 and environment["verifiedFiles"] == 1353 and len(environment["buildings"]) == 7
     b4_art = (ROOT / "assets/ngoalong/original/battle_courtyard_b4.webp").read_bytes()
+    from hashlib import sha256 as ancient_pve_sha256
+    ancient_pve = (ROOT / "assets/ngoalong/original/pve_ancient_battlefield_r1.webp").read_bytes()
+    if (len(ancient_pve)!=173652 or ancient_pve_sha256(ancient_pve).hexdigest()!="66b6ebbde4c9b7965c79e435421fb597a760423c0a146cdad2d63e872caf0953"
+        or ancient_pve[:4]!=b"RIFF" or ancient_pve[8:12]!=b"WEBP"):
+        raise ValueError("Invalid approved ancient PvE R1 asset")
+    if b4.count("__NL_B4_ANCIENT_PVE_BASE64__")!=1:
+        raise ValueError("Ancient PvE R1 source marker drift")
+    b4 = b4.replace("__NL_B4_ANCIENT_PVE_BASE64__", b64encode(ancient_pve).decode("ascii"))
     if len(web_b4["troops"])!=55 or len(web_b4["formations"])!=10:
         raise ValueError("B4 historic content drift")
     if b4.count("// === NL-CLASSIC-WEB-B4-V1:")!=1 or b4.count("__NL_B4_DATA__")!=1 or b4.count("__NL_B4_IMAGE_BASE64__")!=1 or b4.count("__NL_B4_CSS__")!=1:

@@ -105,6 +105,12 @@ p2Hit=function(actor,target,kind,mult=1,opts={}){
 const NLW_B4_BACKGROUND=new Image();
 NLW_B4_BACKGROUND.src='data:image/webp;base64,__NL_B4_IMAGE_BASE64__';
 const NLW_B4_ALTERNATES=__NL_WLY2_BATTLE_ALTERNATES__.map(src=>{const im=new Image();im.src=src;return im;});
+// Approved original R1 art: campaign land only; other modes retain their terrain.
+const nlwB4AncientPve=new Image();
+nlwB4AncientPve.src='data:image/webp;base64,__NL_B4_ANCIENT_PVE_BASE64__';
+const nlwB4AncientEligible=b=>b?.mode==='campaign'&&b?.nlContentC?.kind!=='naval';
+const nlwB4AncientReady=()=>nlwB4AncientPve.complete&&nlwB4AncientPve.naturalWidth===1056&&nlwB4AncientPve.naturalHeight===480;
+let nlwB4LastTerrain='none';
 const nlwB4PriorBackground=drawBackground;
 // COMBAT R2: grade only terrain, never the live canvas, units or effects.
 const nlwB4GradedTerrain=new WeakMap();
@@ -154,12 +160,16 @@ function nlwB4GradeTerrain(image){
   nlwB4QuietTerrain.set(image,layer);return layer;
  }
 drawBackground=function(ctx,now){
- if(!NLW_B4_BACKGROUND.complete||NLW_B4_BACKGROUND.naturalWidth<1)
+ const ancient=nlwB4AncientEligible(battle)&&nlwB4AncientReady();
+ if(!ancient&&(!NLW_B4_BACKGROUND.complete||NLW_B4_BACKGROUND.naturalWidth<1)){
+   if(window.__P2_ENABLE_QA__)nlwB4LastTerrain='fallback';
    return nlwB4PriorBackground(ctx,now);
+ }
  const backgrounds=[NLW_B4_BACKGROUND,...NLW_B4_ALTERNATES],stage=Number(battle?.stage?.id||battle?.stageId||battle?.stage||1)||1;
  const bg=backgrounds[(Math.max(1,stage)-1)%backgrounds.length];const selected=bg.complete&&bg.naturalWidth?bg:NLW_B4_BACKGROUND;
  const land=battle?.mode!=='cltq'&&battle?.nlContentC?.kind!=='naval';
- ctx.save();ctx.drawImage(land?nlwB4StageTerrain(selected):nlwB4GradeTerrain(selected),0,0,1056,480);
+ ctx.save();ctx.drawImage(ancient?nlwB4AncientPve:land?nlwB4StageTerrain(selected):nlwB4GradeTerrain(selected),0,0,1056,480);
+ if(window.__P2_ENABLE_QA__)nlwB4LastTerrain=ancient?'ancient-pve-r1':land?'land-r3':'legacy-r2';
  let shade=ctx.createLinearGradient(0,0,0,125);shade.addColorStop(0,'rgba(4,17,19,.75)');shade.addColorStop(1,'rgba(4,17,19,0)');
  ctx.fillStyle=shade;ctx.fillRect(0,0,1056,125);
  ctx.textAlign='center';ctx.font='bold 17px Georgia';ctx.fillStyle='#f7e3ba';
@@ -258,6 +268,7 @@ nlwB4Style.textContent=__NL_B4_CSS__;document.head.appendChild(nlwB4Style);
 if(window.__P2_ENABLE_QA__)window.__NL_WEB55_QA__=Object.freeze({
  troops:NLW_B4.troops,formations:NLW_B4.formations,choose:nlwB4Select,
  state:()=>structuredClone(nlwB4State()),active:nlwB4Active,
+ terrain:()=>({ready:nlwB4AncientReady(),width:nlwB4AncientPve.naturalWidth,height:nlwB4AncientPve.naturalHeight,last:nlwB4LastTerrain,eligible:nlwB4AncientEligible(battle),scope:['campaign','arena','cltq','naval'].map(mode=>nlwB4AncientEligible(mode==='naval'?{mode:'campaign',nlContentC:{kind:'naval'}}:{mode}))}),
  unit:p2Unit,panel:nlwB4Panel,formationPanel:nlwB4FormationPanel,
  oldPresets:NLW_B4_OLD_P3_COUNT,newPresets:P3_PRESETS.length,
  source:'2018_DETAILS_2011_STRUCTURE',effectCoefficients:'PROJECT_SIMULATED',nativeAuthority:'P2_ONLY'});
