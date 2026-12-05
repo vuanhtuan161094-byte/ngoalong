@@ -964,11 +964,20 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     scene=[...document.querySelectorAll('.nlh-root[data-premium-system="equipment"] .nlh-gear-art-slot')],
                     cards=[...(panel?.querySelectorAll('.nli-loadout-card')||[])],
                     keys=window.NLItemEquipmentUI?.SLOTS?.slice(1).map(x=>x[0])||[];
+                  // Inventory UI and character-stage stage use different, native
+                  // presentation orders. Join by the canonical slot key, never
+                  // by DOM index; still demand all seven unique IDs and UIDs.
+                  const slotKeys=slots.map(x=>x.dataset.d01Slot),sceneKeys=scene.map(x=>x.dataset.d01Slot),
+                    slotMap=new Map(slots.map(x=>[x.dataset.d01Slot,x])),
+                    sceneMap=new Map(scene.map(x=>[x.dataset.d01Slot,x]));
                   const identity=slots.length===7&&scene.length===7&&keys.length===7
-                    &&new Set(keys).size===7&&slots.every((x,i)=>x.dataset.d01Slot===keys[i]&&x.dataset.slot===keys[i]
-                      &&x.dataset.d01Uid===audit.slots[i].uid&&x.dataset.d01ModelId===audit.slots[i].modelId)
-                    &&scene.every((x,i)=>x.dataset.d01Slot===keys[i]
-                      &&x.dataset.d01Uid===audit.slots[i].uid&&x.dataset.d01ModelId===audit.slots[i].modelId);
+                    &&new Set(keys).size===7&&new Set(slotKeys).size===7&&new Set(sceneKeys).size===7
+                    &&keys.every((key,i)=>{
+                      const a=audit.slots[i],list=slotMap.get(key),visual=sceneMap.get(key);
+                      return !!list&&!!visual&&a.slot===key&&list.dataset.slot===key
+                        &&list.dataset.d01Uid===a.uid&&visual.dataset.d01Uid===a.uid
+                        &&list.dataset.d01ModelId===a.modelId&&visual.dataset.d01ModelId===a.modelId;
+                    });
                   const art=cards.every(c=>[...c.querySelectorAll('img.nli-item-atlas-icon')].every(im=>
                       im.complete&&im.naturalWidth>0&&im.dataset.artItemId===c.dataset.d01ModelId))
                     &&scene.every(x=>{
@@ -1005,7 +1014,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                   return {hero:h,save:game?.version,models:audit?.modelCount,project:audit?.projectCount,
                     mobile:counts?.mobilePlayable,slots:slots.length,sceneSlots:scene.length,
                     occupied:audit?.slots.filter(s=>!!s.uid).length,identity,art,native,fit,
-                    cards:cards.length,sourceBindings:scene.map(s=>s.dataset.d01ArtProvenance)};
+                    cards:cards.length,slotKeys,sceneKeys,sourceBindings:scene.map(s=>s.dataset.d01ArtProvenance)};
                 }""")
                 print("D01_R1_NATIVE_EQUIPMENT "+json.dumps(d01,ensure_ascii=False),flush=True)
                 if not (d01["save"]==5 and d01["models"]==810 and d01["project"]==411
