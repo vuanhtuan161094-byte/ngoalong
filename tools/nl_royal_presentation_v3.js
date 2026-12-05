@@ -146,6 +146,62 @@
   panorama.append(title);
   root.replaceChildren(panorama,command);
  }
+ // B03-R4: crop only transparent padding, never painted V5/V6 portrait pixels.
+ function fitFocusedHeroArt(root){
+  if(!root?.isConnected||root.dataset.premiumSystem!=='hero'||innerWidth<741)return;
+  const art=root.querySelector('.rc-v3-hero-artwell .nlh-hero-art');
+  const img=art?.querySelector('img.nlh-character');
+  if(!img||img.dataset.rcPortraitReady==='1')return;
+  if(!img.complete||!img.naturalWidth){
+   if(img.dataset.rcPortraitWaiting!=='1'){
+    img.dataset.rcPortraitWaiting='1';
+    img.addEventListener('load',()=>requestAnimationFrame(()=>fitFocusedHeroArt(root)),{once:true});
+   }
+   return;
+  }
+  const width=art.clientWidth,height=art.clientHeight;
+  if(width<100||height<100)return;
+  let bounds={left:0,top:0,right:1,bottom:1};
+  try{
+   const canvas=document.createElement('canvas');canvas.width=72;canvas.height=72;
+   const ctx=canvas.getContext('2d',{willReadFrequently:true});
+   if(ctx){
+    ctx.drawImage(img,0,0,72,72);
+    const data=ctx.getImageData(0,0,72,72).data;
+    let l=72,t=72,r=-1,b=-1;
+    for(let y=0;y<72;y++)for(let x=0;x<72;x++){
+     if(data[(y*72+x)*4+3]<8)continue;
+     l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
+    }
+    if(r>=l&&b>=t)bounds={left:l/72,top:t/72,right:(r+1)/72,bottom:(b+1)/72};
+   }
+  }catch(_){/* Full containment remains safe if the source cannot be sampled. */}
+  const ratio=Math.min(width/img.naturalWidth,height/img.naturalHeight);
+  const dw=img.naturalWidth*ratio,dh=img.naturalHeight*ratio;
+  const left=(width-dw)/2+bounds.left*dw,right=(width-dw)/2+bounds.right*dw;
+  const top=(height-dh)/2+bounds.top*dh,bottom=(height-dh)/2+bounds.bottom*dh;
+  const zoom=Math.max(1,Math.min(1.34,(width-24)/Math.max(1,right-left),(height-24)/Math.max(1,bottom-top)));
+  const pad=zoom>1.001?10:0;
+  const offset=(size,lo,hi,goal)=>{
+   const transformed=v=>size/2+(v-size/2)*zoom;
+   const min=pad-transformed(lo),max=size-pad-transformed(hi);
+   return min<=max?Math.max(min,Math.min(max,goal-transformed((lo+hi)/2))):0;
+  };
+  const dx=offset(width,left,right,width/2),dy=offset(height,top,bottom,height*.46);
+  const x0=width/2+(left-width/2)*zoom+dx,x1=width/2+(right-width/2)*zoom+dx;
+  const y0=height/2+(top-height/2)*zoom+dy,y1=height/2+(bottom-height/2)*zoom+dy;
+  const alphaSafe=x0>=-1&&x1<=width+1&&y0>=-1&&y1<=height+1;
+  if(!art.querySelector('.rc-v3-hero-softback')){
+   const soft=document.createElement('img');soft.className='rc-v3-hero-softback';
+   soft.src=img.currentSrc||img.src;soft.alt='';soft.setAttribute('aria-hidden','true');
+   soft.decoding='async';art.prepend(soft);
+  }
+  img.classList.add('rc-v3-hero-focal');
+  img.style.setProperty('transform','translate('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px) scale('+zoom.toFixed(4)+')','important');
+  img.dataset.rcPortraitMetrics=JSON.stringify({zoom:Number(zoom.toFixed(4)),alphaSafe,viewportWidth:width,viewportHeight:height});
+  img.dataset.rcPortraitReady='1';
+  root.dataset.rcPortraitFitMode=zoom>1.01?'alpha-fit':'contain';
+ }
  // B03-R2: focus on the genuine V5/V6 heroine art, not two permanent rails.
  let rcHeroOverlayMode='';
  function setRcHeroOverlay(root,mode,focus){
@@ -226,6 +282,7 @@
  function composeMountedHero(){
   if(app.dataset.nlScreen!=='heroes'){rcHeroOverlayMode='';return;}
   for(const root of document.querySelectorAll('#view .nlh-root:not([data-rc-v3-composed])'))composeHeroRoot(root);
+  for(const root of document.querySelectorAll('#view .nlh-root[data-rc-hero-focus="1"]'))fitFocusedHeroArt(root);
  }
  document.addEventListener('click',event=>{
   const open=event.target.closest?.('[data-rc-hero-open]');

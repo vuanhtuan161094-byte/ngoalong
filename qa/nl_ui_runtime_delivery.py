@@ -299,6 +299,33 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 roster_window = page.locator('[data-rc-hero-dialog="roster"]')
                 if stats_window.is_visible() or roster_window.is_visible():
                     raise RuntimeError("B03 focused hero scene must not show either side panel by default")
+                page.wait_for_function("""() => {
+                    const img=document.querySelector('#view .nlh-root[data-premium-system="hero"] .nlh-hero-art>img.nlh-character');
+                    return img?.dataset.rcPortraitReady==='1';
+                }""",timeout=15000)
+                portrait_metrics=focus_screen.evaluate("""root => {
+                    const art=root.querySelector('.nlh-hero-art');
+                    const img=art?.querySelector('img.nlh-character');
+                    const backdrop=art?.querySelector('img.rc-v3-hero-softback');
+                    const well=root.querySelector('.rc-v3-hero-artwell');
+                    const a=art?.getBoundingClientRect(),w=well?.getBoundingClientRect();
+                    const m=JSON.parse(img?.dataset.rcPortraitMetrics||'{}');
+                    return {naturalWidth:img?.naturalWidth,naturalHeight:img?.naturalHeight,
+                            objectFit:img?getComputedStyle(img).objectFit:null,
+                            sourceMatches:!!backdrop&&backdrop.src===img.src,
+                            alphaSafe:m.alphaSafe,zoom:m.zoom,
+                            fillsScene:!!a&&!!w&&a.width>=w.width-4&&a.height>=w.height-4,
+                            backdropCount:art?.querySelectorAll('img.rc-v3-hero-softback').length||0};
+                }""")
+                print("B03_R4_PORTRAIT_GEOMETRY "+json.dumps(portrait_metrics,ensure_ascii=False),flush=True)
+                if not (portrait_metrics["naturalWidth"] and portrait_metrics["naturalHeight"]
+                        and portrait_metrics["objectFit"]=="contain"
+                        and portrait_metrics["alphaSafe"] is True
+                        and portrait_metrics["zoom"]>=1
+                        and portrait_metrics["fillsScene"]
+                        and portrait_metrics["sourceMatches"]
+                        and portrait_metrics["backdropCount"]==1):
+                    raise RuntimeError("B03-R4 must keep the original V5/V6 image fully visible: "+str(portrait_metrics))
                 shot("B03-chan-dung-toan-man", ".nlh-root")
                 page.locator('[data-rc-hero-open="stats"]').click()
                 stats_window.wait_for(state="visible",timeout=5000)

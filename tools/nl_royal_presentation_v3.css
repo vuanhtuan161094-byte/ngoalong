@@ -1435,3 +1435,24 @@ dialog.e04-r5-read button{padding:8px 16px;background:#84334f;border:1px solid #
  object-fit:cover!important;object-position:center 20%!important;
 }
 }
+
+
+/* B03-R4: original art fills the primary hero scene; neither popup is modified.
+   The optical fitter may zoom only through transparent padding, retaining every visible edge. */
+@media(min-width:741px){
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="1"][data-premium-system="hero"] .rc-v3-hero-artwell .nlh-hero-art{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ overflow:hidden!important;isolation:isolate!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="1"][data-premium-system="hero"] .nlh-hero-art>img.rc-v3-hero-softback{
+ position:absolute!important;inset:-8%!important;width:116%!important;height:116%!important;
+ object-fit:cover!important;object-position:center center!important;z-index:0!important;
+ opacity:.2!important;filter:blur(24px) saturate(.78) brightness(.8)!important;
+ pointer-events:none!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="1"][data-premium-system="hero"] .nlh-hero-art>img.nlh-character{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;object-fit:contain!important;
+ object-position:center center!important;transform-origin:center center!important;z-index:1!important;
+}
+}
