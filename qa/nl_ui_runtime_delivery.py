@@ -321,31 +321,38 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 page.wait_for_timeout(220)
                 if not page.locator('[data-nl-hero-equipment] [data-nli-hero-loadout]').count():
                     raise RuntimeError("D03 hero equipment workbench is missing")
-                stable_save = """() => {
-                  const copy=JSON.parse(JSON.stringify(window.__P2_QA__?.getGame?.()||{}));
-                  // Passive city production advances its wall clock while a
-                  // read-only comparison is displayed. Keep that clock out of
-                  // the transaction assertion; all saved resources, receipts,
-                  // equipment and progression remain compared.
-                  if(copy.nlCity)delete copy.nlCity.lastAt;
-                  return JSON.stringify(copy);
-                }"""
                 loadout_button=page.locator('[data-nl-hero-equipment] .e04-r5-loadout-open')
                 loadout_button.click()
                 loadout_dialog=page.locator("dialog.e04-r5-read[open]")
                 assert loadout_dialog.locator(".e04-r5-slots .nli-slot").count()==7
                 shot("D03-bo-trang-bi-dang-dung","dialog.e04-r5-read[open]")
                 loadout_dialog.get_by_role("button",name="Đóng ✕").click()
-                before_preview = page.evaluate(stable_save)
                 preview = page.locator('[data-nl-hero-equipment] [data-nli-preview]').first
                 if not preview.count():
                     raise RuntimeError("D03 has no compatible owned equipment to compare")
-                preview.click()
+                # Verify the full read-only state around the actual preview
+                # handler in ONE browser task. Passive city ticks can legitimately
+                # change resources during a Playwright click + 100ms wait; those
+                # unrelated ticks must not be mistaken for a preview debit.
+                # This retains the complete game-state equality assertion.
+                preview_result = page.evaluate("""() => {
+                  const button=document.querySelector('[data-nl-hero-equipment] [data-nli-preview]');
+                  if(!button||button.disabled)throw Error('D03 preview control is missing');
+                  const snapshot=()=>{
+                    const copy=JSON.parse(JSON.stringify(window.__P2_QA__?.getGame?.()||{}));
+                    if(copy.nlCity)delete copy.nlCity.lastAt;
+                    return JSON.stringify(copy);
+                  };
+                  const before=snapshot();
+                  button.click();
+                  const after=snapshot();
+                  return {same:before===after,
+                    comparison:!!document.querySelector('[data-nl-hero-equipment] .nli-comparison .nli-compare-grid')};
+                }""")
                 page.wait_for_timeout(100)
-                after_preview = page.evaluate(stable_save)
                 comparison = page.locator('[data-nl-hero-equipment] .nli-comparison .nli-compare-grid')
-                if before_preview != after_preview or not comparison.count():
-                    raise RuntimeError("D03 comparison either changed Save state or omitted stat deltas")
+                if not preview_result["same"] or not preview_result["comparison"] or not comparison.count():
+                    raise RuntimeError("D03 preview mutated Save or omitted stat deltas: "+str(preview_result))
                 clipped_action = page.locator('[data-nli-hero-loadout] .nli-loadout-card').evaluate_all(
                     """cards => cards.some(card => {
                         const bounds = card.getBoundingClientRect();
