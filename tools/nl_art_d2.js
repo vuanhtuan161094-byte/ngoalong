@@ -478,7 +478,26 @@ function premiumPaintHeroTroops(){
  for(const c of document.querySelectorAll('.nlh-stage-troop,.nl-deploy-army')){if(!c.isConnected||!c.offsetWidth)continue;
  const u={team:'p',troop:c.dataset.premiumTroop,branch:c.dataset.premiumBranch},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImages.get(id);
  const ctx=c.getContext('2d');if(!ctx)continue;
- ctx.clearRect(0,0,c.width,c.height);const pose=c.dataset.nlA02Pose||'idle',clip=a&&((pose==='hit'&&(a.clips.hit||a.clips.hurt))||a.clips[pose]||a.clips.idle||a.clips.attack);const frame=Math.floor(performance.now()/130);
+ ctx.clearRect(0,0,c.width,c.height);
+ // E01 desktop formation only: reuse the exact battle appearance resolver
+ // and existing two-pose atlas. Neither this preview nor its fallback
+ // creates units, events or writes game state.
+ if(c.dataset.e01Appearance&&c.closest('[data-e01-premium]')){
+  let appearance;try{appearance=JSON.parse(c.dataset.e01Appearance);}catch(_e){}
+  const model=premiumModel(appearance);
+  if(model&&premiumReady()){
+   const now=performance.now(),v={action:'idle',elapsed:0,actor:false,moving:false};
+   const mounted=model.mountedVisual||model.family==='cavalry',height=mounted?83:94;
+   let painted=0;for(const [i,[dx,dy]] of premiumArt.formation(model,'p').entries()){
+    const x=c.width/2+dx*3.4,y=c.height*.60+dy*3.25;
+    ctx.fillStyle='#11151688';ctx.beginPath();ctx.ellipse(x,y+2,mounted?31:25,7,0,0,Math.PI*2);ctx.fill();
+    if(premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,height,i,now,'p'))painted++;
+   }
+   c.dataset.e01Model=model.id;c.dataset.e01Painted=String(painted);continue;
+  }
+  delete c.dataset.e01Model;c.dataset.e01Painted='0';
+ }
+ const pose=c.dataset.nlA02Pose||'idle',clip=a&&((pose==='hit'&&(a.clips.hit||a.clips.hurt))||a.clips[pose]||a.clips.idle||a.clips.attack);const frame=Math.floor(performance.now()/130);
  const points=Array.from({length:9},(_,i)=>[145+(i%3)*86+Math.floor(i/3)*12,174+Math.floor(i/3)*67]);
  for(const [i,[x,y]] of points.entries()){ctx.fillStyle='#060b1460';ctx.beginPath();ctx.ellipse(x,y+5,24,6,0,0,Math.PI*2);ctx.fill();if(a&&ready(im)&&clip?.length)atlasCel(ctx,id,a,clip[(frame+i)%clip.length],x,y,88,88);else rasterCel(ctx,f,'p',{action:'idle',frame:frame%4,moving:false,elapsed:0},x,y,88,88,i);}
  }

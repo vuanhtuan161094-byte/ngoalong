@@ -212,6 +212,42 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         "png": dest.name,
                     })
 
+                # E01: actual deployment route, exact native slots and portraits.
+                # Rendering and sprite probes are read-only; no fake full roster.
+                navigate("formation")
+                deployment=page.locator('.nl-command-deployment[data-e01-premium]')
+                deployment.wait_for(state='visible',timeout=15000)
+                page.wait_for_function("""()=>{const root=document.querySelector('[data-e01-premium]');
+                  return !!root&&window.__NL_ART_D2_QA__?.premium48Ready()&&[...root.querySelectorAll('canvas[data-e01-appearance]')].every(c=>{
+                    const expected=__NL_ART_D2_QA__.premium48Resolve(JSON.parse(c.dataset.e01Appearance));
+                    return !expected||(c.dataset.e01Model===expected&&Number(c.dataset.e01Painted)===9);
+                  });}""",timeout=30000)
+                e01=deployment.evaluate("""root=>{
+                  const g=__P2_QA__.getGame(),board=root.querySelector('.nl-deploy-grid'),r=board.getBoundingClientRect();
+                  const slots=[...board.querySelectorAll('[data-slot]')],roster=[...root.querySelectorAll('[data-choose-hero]')];
+                  const validPortrait=(node,id)=>{const expected=window.__NL_HERO_PORTRAIT__(id),img=node.querySelector('img[data-hero-id]');
+                    return expected?!!img&&img.dataset.heroId===id&&img.getAttribute('src')===expected:!img;};
+                  const mods=[...root.querySelectorAll('[data-e01-mod]')];
+                  return {save:g.version,count:g.slots.filter(Boolean).length,slots:slots.map(s=>{
+                    const i=Number(s.dataset.slot),id=g.slots[i],b=s.getBoundingClientRect(),c=s.querySelector('canvas[data-e01-appearance]');
+                    const expected=c?__NL_ART_D2_QA__.premium48Resolve(JSON.parse(c.dataset.e01Appearance)):null;
+                    return {i,id:id||null,fit:b.width>0&&b.height>0&&b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1,
+                      portrait:!id||validPortrait(s,id),preview:!id||!!c&&c.dataset.e01Hero===id&&(!expected||c.dataset.e01Model===expected&&Number(c.dataset.e01Painted)===9)};
+                  }),roster:roster.length,rosterExact:roster.every(s=>g.roster.includes(s.dataset.chooseHero)&&validPortrait(s,s.dataset.chooseHero)&&s.dataset.e01Deployed===(g.slots.includes(s.dataset.chooseHero)?'1':'0')),
+                  mini:[...root.querySelectorAll('[data-e01-mini-slot]')].every(s=>s.dataset.occupied===(g.slots[Number(s.dataset.e01MiniSlot)]?'1':'0')),
+                  mods:mods.map(s=>({key:s.dataset.e01Mod,value:Number(s.dataset.value)})),miniCount:root.querySelectorAll('[data-e01-mini-slot]').length,
+                  grid:[getComputedStyle(board).gridTemplateColumns.split(' ').length,getComputedStyle(board).gridTemplateRows.split(' ').length],
+                  nativeChoice:root.querySelectorAll('[data-nl-command-formation]').length};
+                }""")
+                print("E01_R1_NATIVE_FORMATION "+json.dumps(e01,ensure_ascii=False),flush=True)
+                if not (e01["save"]==5 and e01["count"]<=5 and e01["grid"]==[3,3]
+                        and sorted(s["i"] for s in e01["slots"])==list(range(9))
+                        and all(s["fit"] and s["portrait"] and s["preview"] for s in e01["slots"])
+                        and e01["roster"]>0 and e01["rosterExact"] and e01["miniCount"]==9
+                        and e01["mini"] and e01["nativeChoice"]==1 and all(isinstance(m["value"],(int,float)) for m in e01["mods"])):
+                    raise RuntimeError("E01 native slots/portrait/preview/layout: "+str(e01))
+                shot("E01-R1-native-formation","[data-e01-premium]")
+
                 # G01: category controls are display filters; selection is a
                 # read-only preview. The research button still uses the native
                 # Save v5 action and payment path.
