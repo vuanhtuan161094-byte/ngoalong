@@ -80,6 +80,8 @@ def open_world_campaign(page, stage: int = 1) -> str:
 def collect_production_roster(page):
     """Visit each user-visible roster page and collect stable IDs and exact portrait bindings."""
     ids, portraits, names = [], [], []
+    inspected = []
+    page_number = 0
     while True:
         page_rows = page.locator(".nlh-portrait-card[data-nlh-hero]").evaluate_all("""cards=>cards.map(c=>{
           const id=c.dataset.nlhHero,mark=c.querySelector('[data-nlh-roster-portrait]'),img=mark?.tagName==='IMG'?mark:null;
@@ -88,15 +90,30 @@ def collect_production_roster(page):
           const registered=window.__CLTQ_P4_QA__.portraitedIds().includes(id);
           const name=c.querySelector('b');
           const nameFits=!!name&&name.scrollWidth<=name.clientWidth+1&&name.scrollHeight<=name.clientHeight+1;
-          return {id,name:name?.textContent?.trim(),nameFits,portrait:exactImage||!!face&&registered};
+          return {id,name:name?.textContent?.trim(),nameFits,portrait:exactImage||!!face&&registered,
+            exactImage,tag:mark?.tagName||null,hasExpected:!!window.__NL_HERO_PORTRAIT__(id),
+            registered,srcMatches:!!img&&img.getAttribute('src')===window.__NL_HERO_PORTRAIT__(id),
+            nameWidth:name?.scrollWidth||0,nameClientWidth:name?.clientWidth||0,
+            nameHeight:name?.scrollHeight||0,nameClientHeight:name?.clientHeight||0,
+            font:name?getComputedStyle(name).font:'',cardWidth:Math.round(c.getBoundingClientRect().width),
+            cardHeight:Math.round(c.getBoundingClientRect().height)};
+
         })""")
         ids.extend(row["id"] for row in page_rows)
         portraits.extend(row["id"] for row in page_rows if row["portrait"])
         names.extend((row["name"], row["nameFits"]) for row in page_rows)
+        bad = [row for row in page_rows if not (row["portrait"] and row["nameFits"])]
+        inspected.extend(bad)
+        if bad and page_number < 7:
+            (OUT / "hero-production").mkdir(parents=True, exist_ok=True)
+            page.screenshot(path=str(OUT / "hero-production" / f"cl-p4-roster-debug-{page_number+1}.png"), full_page=False)
+        page_number += 1
         next_page = page.locator('.nlh-roster-pages [data-nlh-page="next"]')
         if next_page.is_disabled():
             break
         next_page.click()
+    if inspected:
+        print("CLP4_ROSTER_EXACT_DIAGNOSTICS " + json.dumps(inspected, ensure_ascii=False), flush=True)
     return ids, portraits, names
 
 
@@ -158,6 +175,8 @@ def main():
         check("production roster shows at least 30 exact-ID illustrated portraits", len(set(portrait_ids)) >= 30)
         first_roster_page(page)
         page.screenshot(path=str(OUT / "cl-p4-roster-desktop.png"), full_page=False)
+        (OUT / "hero-production").mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(OUT / "cl-p4-roster-desktop.png", OUT / "hero-production" / "cl-p4-roster-desktop.png")
         page.locator('.nlh-roster-pages [data-nlh-page="next"]').click()
         page.locator('.nlh-portrait-card[data-nlh-hero="' + all_ids[8] + '"]').click()
         check("second roster page selects a hero and persists its exact ID", page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero") == all_ids[8])
