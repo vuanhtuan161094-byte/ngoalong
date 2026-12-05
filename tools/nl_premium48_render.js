@@ -36,14 +36,19 @@
   const id=prefixes[family]+String(tier(rank)).padStart(2,'0');
   return own(models,id)?models[id]:null;
  }
- function formation(model,team){
+ function formation(model,team,desktop=false){
   const dir=team==='e'?-1:1,wide=model.mountedVisual||model.family==='cavalry';
   // R3: nine presentation-only figures per squad. Keep the formation
   // footprint inside the native 112 x 110 slot pitch. A smaller cel and
   // 28px depth separation leaves space for the next native slot's label.
-  const step=wide?38:35, depth=28;
-  const rows=[-1,0,1].flatMap(r=>[-1,0,1].map(col=>[col*step+(wide?0:r*2),r*depth]));
+  const step=wide?38:35, depth=desktop?33:28;
+  const rows=[-1,0,1].flatMap(r=>[-1,0,1].map(col=>[col*step+(wide?0:r*(desktop?4:2)),r*depth]));
   return rows.map(([x,y])=>[x*dir,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+ }
+ // Desktop side cards free the old nameplate area; do not enlarge narrow/legacy squads.
+ function height(model,desktop=false,row=2){
+  const wide=model.mountedVisual||model.family==='cavalry';
+  return (desktop?(model.id==='ELT26'?40:wide?37:42):(wide?27:32))*(.96+row*.02);
  }
  function motion(v,now,offset,team){
   const t=Number.isFinite(v.elapsed)?v.elapsed:0,dir=team==='e'?-1:1;
@@ -66,5 +71,5 @@
   ctx.drawImage(im,index%pack.cols*cw,Math.floor(index/pack.cols)*ch,cw,ch,-ax*s,-ay*s,cw*s,ch*s);
   ctx.restore();return true;
  }
- return Object.freeze({resolve,formation,motion,paint,prefixes});
+ return Object.freeze({resolve,formation,height,motion,paint,prefixes});
 });

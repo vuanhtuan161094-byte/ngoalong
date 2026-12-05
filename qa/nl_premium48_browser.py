@@ -51,6 +51,22 @@ with sync_playwright() as p:
             assert p["footOffset"]==e["footOffset"]==8 and p["labelBaseline"]==e["labelBaseline"]==-53 and p["slotPitch"]==e["slotPitch"]==110
             # Allow 4px shadow/bob below the last feet and 14px above the next name baseline.
             assert p["slotPitch"]+p["labelBaseline"]-14-(max(ys)+p["footOffset"]+4)>=3
+        if width==1280:
+            scale=page.evaluate("""rows=>rows.map(({u,want})=>({want,
+              phases:[false,true].map(action=>({
+                p:__NL_ART_D2_QA__.premium48DesktopScaleProbe({...u,team:'p'},action),
+                e:__NL_ART_D2_QA__.premium48DesktopScaleProbe({...u,team:'e'},action)}))}))""",probes)
+            assert len(scale)==48
+            for x in scale:
+                for phase in x["phases"]:
+                    p,e=phase["p"],phase["e"]
+                    assert p["id"]==e["id"]==x["want"] and p["minAlpha"]>30 and e["minAlpha"]>30,x
+                    assert p["height"]==e["height"]==(40 if x["want"]=="ELT26" else 37 if audit["models"][scale.index(x)]["player"]["wide"] else 42),x
+                    for side in (p,e):
+                        assert len(side["points"])==9 and sorted(set(y for _,y in side["points"]))==[-33,0,33],x
+                        assert max(abs(a) for a,b in side["points"])<=39 and side["overlap"]<=.10,x
+                    assert sorted((-a,b) for a,b in p["points"])==sorted(tuple(t) for t in e["points"]),x
+            audit["desktopScale"]=scale
         assert all(x["want"]==x["actual"] for x in audit["mobile"]),audit["mobile"]
         if audit["legacy"] is not None: assert audit["legacy"] is True
         page.evaluate("""()=>{const q=__P2_QA__;q.beginBattle(1,'campaign');q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")

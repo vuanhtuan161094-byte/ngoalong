@@ -410,8 +410,8 @@ function premiumSquad(ctx,u,now,pos,v){
  const f=model.family,row=Math.floor(u.slot/3),mounted=model.mountedVisual||f==='cavalry';
  // Tighter chibi silhouettes: enlarge desktop land figures, retain established narrow layout.
  const sideCards=!!document.querySelector('.nl-side-battle-cards');
- const size=(sideCards?(model.id==='ELT26'?34:mounted?32:36):(mounted?27:32))*(.96+row*.02);
- const display=sourceSquadPosition(u,pos,v),{x,y}=display,offsets=premiumArt.formation(model,u.team);
+ const size=premiumArt.height(model,sideCards,row);
+ const display=sourceSquadPosition(u,pos,v),{x,y}=display,offsets=premiumArt.formation(model,u.team,sideCards);
  const team=u.team==='e'?'#e2816b':'#8ad9ee',cv={...v,moving:display.moving};
  ctx.save();
  for(const [i,[dx,dy]] of offsets.entries()){
@@ -533,6 +533,27 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  premium48ModelCount:()=>Object.keys(premium48?.models||{}).length,
  premium48Resolve:u=>premiumModel(u)?.id||null,
  premium48Layout:u=>{const m=premiumModel(u);return m?{id:m.id,family:m.family,wide:!!(m.mountedVisual||m.family==='cavalry'),points:premiumArt.formation(m,u.team),footOffset:8,labelBaseline:-53,slotPitch:110}:null;},
+ premium48DesktopScaleProbe:(u,action=false)=>{
+  const model=premiumModel(u);if(!model||!premiumReady())return null;
+  const c=document.createElement('canvas');c.width=c.height=180;const ctx=c.getContext('2d',{willReadFrequently:true});
+  const team=u.team||'p',points=premiumArt.formation(model,team,true),height=premiumArt.height(model,true,2);
+  const v={action:action?'attack':'idle',actor:action,elapsed:action?430:0};
+  const masks=[],counts=[];
+  // Resting/attack silhouette check uses the exact runtime atlas and painter.
+  // Equal time and phase intentionally exclude charge translation between squads.
+  for(const [dx,dy] of points){
+   ctx.clearRect(0,0,180,180);
+   premiumArt.paint(ctx,premiumImage,premium48,model,v,90+dx,90+dy+8,height*(1+dy/1500),0,0,team);
+   const raw=ctx.getImageData(0,0,180,180).data,mask=new Uint8Array(180*180);
+   let n=0;for(let k=0;k<mask.length;k++){mask[k]=raw[k*4+3]>=128?1:0;n+=mask[k];}
+   masks.push(mask);counts.push(n);
+  }
+  let overlap=0;for(let i=0;i<masks.length;i++)for(let j=i+1;j<masks.length;j++){
+   let n=0;for(let k=0;k<masks[i].length;k++)n+=masks[i][k]&masks[j][k];
+   overlap=Math.max(overlap,n/Math.max(1,Math.min(counts[i],counts[j])));
+  }
+  return {id:model.id,height,points,minAlpha:Math.min(...counts),overlap};
+ },
  premium48Probe:(u,action=false)=>{
   const model=premiumModel(u);if(!model||!premiumReady())return null;
   const c=document.createElement('canvas');c.width=240;c.height=130;const ctx=c.getContext('2d');
