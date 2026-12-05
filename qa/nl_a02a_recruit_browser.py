@@ -102,13 +102,13 @@ def main():
   page.evaluate("s=>window.__P2_QA__.setGame(s)",persisted)
   check("free militia near-full preview","+13" in page.locator(".nl-a02-militia:visible").inner_text())
   page.locator(".nl-a02-militia:visible").click()
-  partial=page.evaluate("window.__P2_QA__.getGame()")
-  check("free militia near-full no debit",(partial["reserve"],partial["silver"],partial["grain"])==(cap,0,0))
+  near_full=page.evaluate("window.__P2_QA__.getGame()")
+  check("free militia near-full no debit",(near_full["reserve"],near_full["silver"],near_full["grain"])==(cap,0,0))
   check("militia blocked when warehouse is full",page.locator(".nl-a02-militia:visible").is_disabled())
   # Monotonic day prevents moving the clock backwards to refresh an exhausted quota.
-  partial["reserve"]=0
-  partial["nlContentC"]["nlMilitiaA02"]={"day":"9999-12-31","claimed":2}
-  page.evaluate("s=>window.__P2_QA__.setGame(s)",partial)
+  near_full["reserve"]=0
+  near_full["nlContentC"]["nlMilitiaA02"]={"day":"9999-12-31","claimed":2}
+  page.evaluate("s=>window.__P2_QA__.setGame(s)",near_full)
   check("militia rollback protection",page.locator(".nl-a02-militia:visible").is_disabled())
   browser.close()
  srv.shutdown()
