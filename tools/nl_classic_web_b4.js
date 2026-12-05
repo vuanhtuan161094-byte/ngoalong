@@ -106,13 +106,34 @@ const NLW_B4_BACKGROUND=new Image();
 NLW_B4_BACKGROUND.src='data:image/webp;base64,__NL_B4_IMAGE_BASE64__';
 const NLW_B4_ALTERNATES=__NL_WLY2_BATTLE_ALTERNATES__.map(src=>{const im=new Image();im.src=src;return im;});
 const nlwB4PriorBackground=drawBackground;
+// COMBAT R2: grade only terrain, never the live canvas, units or effects.
+const nlwB4GradedTerrain=new WeakMap();
+function nlwB4GradeTerrain(image){
+ let layer=nlwB4GradedTerrain.get(image);if(layer)return layer;
+ layer=document.createElement('canvas');layer.width=1056;layer.height=480;
+ const g=layer.getContext('2d');
+ g.filter='saturate(0.72) brightness(0.88) contrast(0.96)';
+ g.drawImage(image,0,0,1056,480);g.filter='none';
+ g.fillStyle='rgba(44,35,28,0.08)';g.fillRect(0,0,1056,480);
+ const light=g.createRadialGradient(528,258,100,528,258,560);
+ light.addColorStop(0,'rgba(231,214,171,0.045)');
+ light.addColorStop(0.52,'rgba(24,38,38,0.025)');
+ light.addColorStop(1,'rgba(12,23,28,0.32)');
+ g.fillStyle=light;g.fillRect(0,0,1056,480);
+ const depth=g.createLinearGradient(0,0,0,480);
+ depth.addColorStop(0,'rgba(20,32,38,0.18)');
+ depth.addColorStop(0.28,'rgba(20,32,38,0)');
+ depth.addColorStop(0.82,'rgba(20,32,38,0)');
+ depth.addColorStop(1,'rgba(20,28,32,0.16)');
+ g.fillStyle=depth;g.fillRect(0,0,1056,480);
+ nlwB4GradedTerrain.set(image,layer);return layer;
+}
 drawBackground=function(ctx,now){
  if(!NLW_B4_BACKGROUND.complete||NLW_B4_BACKGROUND.naturalWidth<1)
    return nlwB4PriorBackground(ctx,now);
  const backgrounds=[NLW_B4_BACKGROUND,...NLW_B4_ALTERNATES],stage=Number(battle?.stage?.id||battle?.stageId||battle?.stage||1)||1;
  const bg=backgrounds[(Math.max(1,stage)-1)%backgrounds.length];const selected=bg.complete&&bg.naturalWidth?bg:NLW_B4_BACKGROUND;
- ctx.save();ctx.drawImage(selected,0,0,1056,480);
- ctx.fillStyle='rgba(8,17,24,.05)';ctx.fillRect(0,0,1056,480);
+ ctx.save();ctx.drawImage(nlwB4GradeTerrain(selected),0,0,1056,480);
  let shade=ctx.createLinearGradient(0,0,0,125);shade.addColorStop(0,'rgba(4,17,19,.75)');shade.addColorStop(1,'rgba(4,17,19,0)');
  ctx.fillStyle=shade;ctx.fillRect(0,0,1056,125);
  ctx.textAlign='center';ctx.font='bold 17px Georgia';ctx.fillStyle='#f7e3ba';
