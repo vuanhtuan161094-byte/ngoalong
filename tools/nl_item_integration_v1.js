@@ -789,7 +789,8 @@ NL_ITEM_CATALOGUE.rules=NL_ITEM_RULES;
 const NL_ITEM_GROUP_RULES = __NL_ITEM_GROUP_RULES__;
 const nlItemApi = window.NLItemInventory.createModule(NL_ITEM_CATALOGUE, NL_ITEM_RULES);
 const nlItemConsumableApi=window.NLItemConsumables.createModule(NL_ITEM_CATALOGUE,NL_ITEM_GROUP_RULES,nlItemApi);
-const nlItemWarehouseView={mode:'bag',category:'all',search:'',page:0,compactLayout:true};
+const nlItemWarehouseView={mode:'bag',category:'all',search:'',page:0,compactLayout:true,selectedId:null,sort:'native'};
+function nlD02WarehouseOptions(){return {...nlItemWarehouseView,premiumLayout:window.matchMedia('(min-width:1000px)').matches,heroId:nlItemHeroId()};}
 const nlItemModels = NL_ITEM_CATALOGUE.equipment.filter(x => x.integration === 'PLAYABLE');
 if (nlItemModels.length !== 810 ||
     NL_ITEM_CATALOGUE.equipment.filter(x=>x.integration==='PLAYABLE'&&x.provenance?.classification==='SIMULATED').length!==411||
@@ -901,7 +902,7 @@ renderEquipment=function(){
   return previous+'<div data-nl-item-bridge="1">'+selector+pending+
     window.NLItemEquipmentUI.makeView(NL_ITEM_CATALOGUE,nlItemApi,game,heroId,nlItemSelected)+
     '</div><div data-nl-consumables-bridge="1">'+
-    window.NLItemConsumablesUI.view(NL_ITEM_CATALOGUE,nlItemConsumableApi,game,{...nlItemWarehouseView,heroId:nlItemHeroId()})+
+    window.NLItemConsumablesUI.view(NL_ITEM_CATALOGUE,nlItemConsumableApi,game,nlD02WarehouseOptions())+
     '</div>';
 };
 function nlItemApply(result,meta){
@@ -1135,14 +1136,19 @@ function nlItemRefreshWarehousePanel(){
   if(!current)return;
   const template=document.createElement('template');
   template.innerHTML=window.NLItemConsumablesUI.view(
-    NL_ITEM_CATALOGUE,nlItemConsumableApi,game,{...nlItemWarehouseView,heroId:nlItemHeroId()});
+    NL_ITEM_CATALOGUE,nlItemConsumableApi,game,nlD02WarehouseOptions());
   const updated=template.content.querySelector('.nli-items-panel');
   if(updated)current.replaceWith(updated);
 }
 document.addEventListener('click',function(ev){
-  const control=ev.target.closest?.('[data-nli-item-action],[data-nli-item-mode],[data-nli-item-category],[data-nli-item-page]');
+  const control=ev.target.closest?.('[data-nli-item-action],[data-nli-item-mode],[data-nli-item-category],[data-nli-item-page],[data-d02-select]');
   if(!control||!control.closest('[data-nl-consumables-bridge]'))return;
   ev.preventDefault();ev.stopPropagation();
+  if(control.hasAttribute('data-d02-select')){
+    nlItemWarehouseView.selectedId=control.getAttribute('data-d02-select');
+    nlItemRefreshWarehousePanel();
+    document.querySelector('[data-d02-select][aria-pressed="true"]')?.focus({preventScroll:true});return;
+  }
   if(control.hasAttribute('data-nli-item-mode')){
     nlItemWarehouseView.mode=control.getAttribute('data-nli-item-mode');
     nlItemWarehouseView.page=0;nlItemRefreshWarehousePanel();return;
@@ -1164,6 +1170,11 @@ document.addEventListener('click',function(ev){
     action==='process'?nlItemConsumableApi.process(game,id,receipt):
     {ok:false,code:'UNKNOWN_ITEM_ACTION'};
   nlItemApply(result,{actionNonce:nonce});
+},true);
+document.addEventListener('change',function(ev){
+  if(!ev.target.matches?.('[data-d02-sort]')||!ev.target.closest('[data-nl-consumables-bridge]'))return;
+  nlItemWarehouseView.sort=ev.target.value;nlItemWarehouseView.page=0;nlItemRefreshWarehousePanel();
+  document.querySelector('[data-d02-sort]')?.focus({preventScroll:true});
 },true);
 document.addEventListener('input',function(ev){
   if(!ev.target.matches?.('[data-nli-item-search]')||

@@ -28,7 +28,8 @@
   '@media(max-width:500px){.nli-items-panel{padding:9px}.nli-items-list{grid-template-columns:1fr}}'
  ].join('');
  function view(pack,engine,state,options={}){
-   const perPage=options.compactLayout?6:options.mode==='wiki'?25:8;
+   const premium=options.premiumLayout===true;
+   const perPage=premium?24:options.compactLayout?6:options.mode==='wiki'?25:8;
    const category=options.category||'all',search=String(options.search||'').toLocaleLowerCase('vi-VN');
    const page=Math.max(0,Math.floor(Number(options.page)||0));
    const stacks=state?.nlItemsV1?.stacks||{};
@@ -37,13 +38,23 @@
      row.integration==='PLAYABLE'&&(mode==='shop'?(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','COMPLETE_WEEKLY_TASK','DIVORCE_BEAUTY'].includes(row.effectRule?.kind)&&row.acquisitionRule?.kind==='SHOP'&&(!row.effectRule.levelGift||row.effectRule.levelGift===1&&!state.nlContentC?.levelGiftClaims?.['1']&&!(stacks[row.id]>0))||row.effectRule?.kind==='SOURCE_EVENT_COLLECTION'&&row.acquisitionRule?.kind==='SHOP'&&!state.nlContentC?.sourceEventCollections?.[row.effectRule.collectionId]&&!(stacks[row.id]>0)||row.category==='material'&&row.acquisitionRule?.kind==='SHOP'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'):(stacks[row.id]||0)>0));
    const filtered=rows.filter(row=>(category==='all'||row.sourceCategory===category)&&
      (!search||[row.name,row.sourceId,row.sourceDesc,row.sourceReference?.typeName].some(value=>String(value||'').toLocaleLowerCase('vi-VN').includes(search))));
+   const sort=options.sort||'native';
+   const qualityValue=row=>row.sourceReference?.quality==null?-1:Number(row.sourceReference.quality);
+   if(premium&&sort!=='native')filtered.sort((a,b)=>{
+     const name=String(a.name).localeCompare(String(b.name),'vi')||String(a.id).localeCompare(String(b.id));
+     if(sort==='owned')return (stacks[b.id]||0)-(stacks[a.id]||0)||name;
+     if(sort==='quality')return (qualityValue(b)-qualityValue(a))||name;
+     return name;
+   });
    const pages=Math.max(1,Math.ceil(filtered.length/perPage)),current=Math.min(page,pages-1);
+   const pageRows=filtered.slice(current*perPage,(current+1)*perPage);
+   const selected=pageRows.find(row=>row.id===options.selectedId)?.id||pageRows[0]?.id||null;
    const avatarOptions=new Map();
    for(const candidate of pack.items)for(const output of candidate.effectRule?.kind==='OPEN_SOURCE_BUNDLE'?candidate.effectRule.outputs||[]:[])
      if(output.wallet==='avatar'&&output.avatarId)avatarOptions.set(output.avatarId,output.name);
    const ownedAvatars=[...avatarOptions].filter(([id])=>state.nlContentC?.mobileAvatarUnlocks?.[id]);
    const avatarSummary=avatarOptions.size?'<p class="nli-items-meta" data-nli-avatar-progress="'+ownedAvatars.length+'/'+avatarOptions.size+'">Bộ sưu tập ngoại hình: '+ownedAvatars.length+'/'+avatarOptions.size+(ownedAvatars.length?' · '+ownedAvatars.map(([,name])=>esc(name)).join(' · '):'')+'</p>':'';
-   const cards=filtered.slice(current*perPage,(current+1)*perPage).map(row=>{
+   const cards=pageRows.map(row=>{
      const owned=stacks[row.id]||0,rule=row.effectRule||{},needs=rule.needPieces||1;
      const sourceMaterial=row.provenance?.classification==='SOURCE_EXACT'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI';
      const silverCost=rule.silverCost||0;
@@ -105,7 +116,11 @@
      const binding=globalThis.__NL_ITEM_ART__?.itemBinding(row),src=binding?.src;
      const artLabel=binding?.binding==='source-id'?'Ảnh đúng ID Mobile':binding?.binding==='source-crosswalk'?'Ảnh nguồn đối chiếu':binding?.binding==='source-shared'?'Ảnh nguồn dùng chung':'Ảnh đại diện cùng nhóm';
      const art=src?'<img class="nli-item-atlas-icon" width="48" height="48" data-art-binding="'+esc(binding.binding)+'" data-art-item-id="'+esc(row.id)+'"'+(binding.sourceId?' data-art-source-id="'+esc(binding.sourceId)+'"':'')+' src="'+esc(src)+'" alt="'+esc(row.name+' · '+artLabel)+'" title="'+esc(artLabel)+'">':'';
-     return '<article class="nli-items-card" data-nl-art-item="'+esc(row.id)+'" data-nl-art-kind="'+esc(row.sourceCategory||row.sourceGroup||rule.kind||'token')+'" data-nl-art-rarity="'+esc(row.rarity||'')+'">'+art+'<b>'+esc(row.name)+'</b><small>'+
+     const quality=String(wikiRecord.qualityName||row.rarity||'');
+     const picked=row.id===selected;
+     const tile=premium?'<button type="button" class="d02-select" data-d02-select="'+esc(row.id)+'" aria-pressed="'+picked+'" aria-label="Chọn '+esc(row.name)+'"></button><span class="d02-qty" aria-label="Sở hữu '+owned+'">'+esc(owned)+'</span>':'';
+     const detailHead=premium?'<div class="d02-detail-head">'+(picked&&src?'<img src="'+esc(src)+'" alt="">':'')+'<div><strong>'+esc(row.name)+'</strong><small>'+esc(quality||'Chưa xác định phẩm chất')+'</small><small>Sở hữu: '+esc(owned)+'</small></div></div>':'';
+     return '<article '+(premium?'data-d02-quality="'+esc(quality)+'" data-d02-selected="'+(picked?'1':'0')+'" ':'')+'class="nli-items-card" data-nl-art-item="'+esc(row.id)+'" data-nl-art-kind="'+esc(row.sourceCategory||row.sourceGroup||rule.kind||'token')+'" data-nl-art-rarity="'+esc(row.rarity||'')+'">'+art+'<b>'+esc(row.name)+'</b>'+tile+(premium?'<div class="d02-item-detail">'+detailHead:'')+'<small>'+
        esc(row.sourceCategory||row.sourceGroup||'Vật phẩm')+' · '+
        (mode==='wiki'?'Wiki (chỉ đọc)'+wikiMeta:sourceMaterial?'Nguồn Mobile · Sở hữu: '+owned:'Sở hữu: '+owned)+'</small><p>'+effect+
        '</p>'+(rule.kind==='CRAFT_REAGENT'&&mode!=='wiki'?
@@ -114,7 +129,7 @@
        (canProcess?' · Đủ điều kiện':' · Chưa đủ điều kiện')+'</div>':'')+
        '<div class="nli-items-actions"><small>'+
        (row.displayedLevel==null?'Không ghi cấp':'Cấp hiển thị: '+esc(row.displayedLevel))+
-       '</small>'+action+'</div></article>';
+       '</small>'+action+'</div>'+(premium?'</div>':'')+'</article>';
    }).join('');
    const emptyIcon=typeof window!=='undefined'?window.__RC_UI_ASSETS__?.icon_equipment:'';
    const emptyMode=rows.length===0&&mode==='bag'?'empty':'filtered';
@@ -123,6 +138,17 @@
    const emptyActions=emptyMode==='empty'?'<button class="gold-button" data-nli-item-mode="shop">Cửa hàng vật tư</button><button data-nli-item-mode="wiki">Danh mục Wiki</button>':
      (mode==='shop'?'<button data-nli-item-mode="bag">Kho của tôi</button>':'')+'<button data-nli-empty-reset="1">Bỏ bộ lọc</button>';
    const emptyMarkup='<section class="nli-items-empty" data-nli-items-empty="'+emptyMode+'"><span class="nli-items-empty-seal" aria-hidden="true">'+(emptyIcon?'<img src="'+esc(emptyIcon)+'" alt="">':'')+'</span><div class="nli-items-empty-copy"><small>HOÀNG GIA · KHO VẬT PHẨM</small><h3>'+emptyTitle+'</h3><p>'+emptyText+'</p><div class="nli-items-empty-actions">'+emptyActions+'</div></div></section>';
+   if(premium){
+     const cats='<div class="nli-items-cats" aria-label="Loại vật phẩm">'+CATEGORIES.map(c=>'<button data-nli-item-category="'+esc(c)+'" aria-pressed="'+(c===category)+'">'+esc(c==='all'?'Tất cả':c)+' <span>'+rows.filter(row=>c==='all'||row.sourceCategory===c).length+'</span></button>').join('')+'</div>';
+     const tabs='<div class="nli-items-switch">'+[['bag','Túi đồ'],['wiki','Wiki (chỉ đọc)'],['shop','Cửa hàng']].map(([id,label])=>'<button data-nli-item-mode="'+id+'" aria-pressed="'+(mode===id)+'">'+label+'</button>').join('')+'</div>';
+     const searchBox='<input data-nli-item-search type="search" aria-label="Tìm vật phẩm" value="'+esc(options.search||'')+'" placeholder="Tìm tên, ID, mô tả..."/>';
+     const sortBox='<label class="d02-sort">Sắp xếp <select data-d02-sort>'+[['native','Mặc định'],['name','Tên A–Z'],['owned','Sở hữu giảm dần'],['quality','Phẩm chất nguồn giảm dần']].map(([id,label])=>'<option value="'+id+'" '+(id===sort?'selected':'')+'>'+label+'</option>').join('')+'</select></label>';
+     const pager='<div class="nli-items-pagination"><button data-nli-item-page="'+(current-1)+'" '+(current===0?'disabled':'')+'>Trang trước</button><span>Trang '+(current+1)+'/'+pages+' · '+filtered.length+' mục</span><button data-nli-item-page="'+(current+1)+'" '+(current===pages-1?'disabled':'')+'>Trang tiếp</button></div>';
+     return '<style data-nli-items-style>'+STYLE+'</style><section class="nli-items-panel" data-nli-items-panel="1" data-d02-layout="1" data-d02-mode="'+mode+'">'+
+       '<div class="d02-toolbar"><h2>Kho vật phẩm</h2>'+tabs+searchBox+sortBox+'</div>'+
+       '<div class="nli-items-summary"><span data-nli-items-results="'+filtered.length+'">'+filtered.length+' mục phù hợp</span><span>Bạc: '+esc(state.silver||0)+' · Tinh khoáng: '+esc(stacks['mdt-tinh-khoang']||0)+'</span><details class="d02-source-note"><summary>Nguồn dữ liệu</summary><p>746 ID Wiki · công thức và giá bổ sung được ghi SIMULATED; Wiki chỉ đọc.</p>'+avatarSummary+'</details></div>'+
+       '<div class="d02-body">'+cats+'<div class="nli-items-list">'+(cards||emptyMarkup)+'</div><aside class="d02-detail-placeholder">'+(selected?'':'Chọn vật phẩm để xem chi tiết')+'</aside></div>'+pager+'</section>';
+   }
    return '<style data-nli-items-style>'+STYLE+'</style><section class="nli-items-panel" data-nli-items-panel="1">'+
      '<h2>Vật tư · Kho tàng</h2><p class="nli-items-meta">Đủ 746 ID vật phẩm Wiki. Dữ liệu tên, nhóm và mô tả được giữ nguyên; lối mua, mở và quy đổi chỉ dùng công thức nguồn khi đã được xác minh, phần thiếu được ghi SIMULATED. Giá thương nhân bổ sung là mô phỏng.</p>'+
      '<div class="nli-items-switch"><button data-nli-item-mode="bag" '+(mode==='bag'?'aria-pressed="true"':'')+'>Kho của tôi</button>'+
