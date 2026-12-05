@@ -636,6 +636,71 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["paintedPixels"] > 4500
                                 and metrics["titleClear"] and metrics["originalArt"]):
                             raise RuntimeError("C03 source/stat/sprite/gate/transaction acceptance failed: "+str(metrics))
+                    if system == "commander":
+                        # C04: native source quantities and layout, without buying or reassigning.
+                        metrics = page.locator('.nlh-root[data-premium-system="commander"]').evaluate("""root => {
+                            const api=window.__NL_CONTENT_C_QA__,game=window.__P2_QA__?.getGame?.(),w=root.querySelector('.elite-workspace');
+                            const id=w?.dataset.c04AppearanceId,hero=w?.dataset.c04HeroId,source=api?.mobileEliteRecord?.(id);
+                            const level=api?.mobileEliteLevel?.(id),quote=api?.mobileEliteUpgradeQuote?.(id);
+                            const gate=source&&api?.mobileEliteGate?.(source.appearance.openLevel),state=api?.state?.()||{};
+                            const keys=['leaderAtk','leaderDef','strengthAtk','strengthDef','intellectAtk','intellectDef'];
+                            const rows=source?.levelStats||[],current=level?rows[level-1]:null,next=level<20?rows[level]:null;
+                            const cards=[...(w?.querySelectorAll('.rc-c04-stat')||[])];
+                            const exact=cards.length===6&&cards.every((c,i)=>c.dataset.c04Stat===keys[i]
+                              &&c.dataset.c04Current===(current?String(current[keys[i]]):'')
+                              &&c.dataset.c04Next===(next?String(next[keys[i]]):'')
+                              &&parseFloat(getComputedStyle(c.querySelector('small')).fontSize)>=11);
+                            const chips=[...(w?.querySelectorAll('.rc-c04-gate')||[])];
+                            const gateExact=chips.length===2&&chips.every((c,i)=>{
+                              const have=i?Number(state.mobileCommanderLevel||0):Number(game?.nlCity?.levels?.nl_city_hall||0);
+                              const need=i?gate?.commanderRequired:gate?.hallRequired;
+                              return c.dataset.c04Gate===(i?'commander':'hall')
+                                &&Number(c.dataset.c04Have)===have
+                                &&c.dataset.c04Need===(need===null?'unknown':String(need))
+                                &&c.dataset.c04Ready===(need!==null&&have>=need?'1':'0');
+                            });
+                            const cost=w?.querySelector('.rc-c04-conditions');
+                            const costExact=cost?.dataset.c04QuoteKind===(quote?.kind||'MAX')
+                              &&Number(cost.dataset.c04QuoteQty)===Number(quote?.material?.quantity||0)
+                              &&Number(cost.dataset.c04QuoteTime)===Number(quote?.timeMinutes||0);
+                            const action=w?.querySelector('[data-nlc-action="mobile-elite-upgrade"]');
+                            const actionExact=quote&&quote.kind!=='PENDING'
+                              ?!!action&&action.dataset.nlcId===id&&action.disabled===!(gate?.ready&&api.mobileEliteInventoryCount('mat_63')>=quote.material.quantity)
+                              :!action;
+                            const assign=w?.querySelector('[data-nlc-action="mobile-elite-assign"],[data-nlc-action="mobile-elite-unassign"]'),
+                              selected=api?.mobileEliteAssigned?.(hero);
+                            const assignExact=!!assign&&(selected?.id===id
+                              ?assign.dataset.nlcAction==='mobile-elite-unassign'
+                              :assign.dataset.nlcAction==='mobile-elite-assign'&&assign.disabled===!api.mobileEliteCanAssign(hero,id));
+                            const canvas=w?.querySelector('canvas.rc-c04-squad');
+                            let painted=0;
+                            if(canvas){const bytes=canvas.getContext('2d')?.getImageData(0,0,canvas.width,canvas.height).data||[];
+                              for(let i=3;i<bytes.length;i+=4)if(bytes[i]>0)painted++;}
+                            const well=root.querySelector('.rc-v3-hero-infowell')?.getBoundingClientRect(),scene=w?.getBoundingClientRect();
+                            return {saveVersion:game?.version,hero,appearance:id,sourceName:source?.appearance.name,
+                              shownName:w?.querySelector('.nl-e-elite-heading h3')?.textContent?.trim(),
+                              forces:api?.mobileEliteForceCount?.(),appearances:api?.mobileEliteAppearanceCount?.(),
+                              rows:rows.length,skills:source?.appearance.skills?.length,
+                              forceCards:w?.querySelectorAll('.elite-force-card').length,exactStats:exact,gateExact,costExact,
+                              actionExact,assignExact,role:canvas?.dataset.premiumTroop,sourceRole:source?.role,
+                              canvasId:canvas?.dataset.c04AppearanceId,painted,
+                              sceneFits:!!well&&!!scene&&scene.left>=well.left-2&&scene.right<=well.right+2
+                                &&scene.top>=well.top-2&&scene.bottom<=well.bottom+2,
+                              personalSeparate:!!w?.querySelector('[data-nlc-id="command"]'),
+                              nativeActions:w?.querySelectorAll('[data-nlc-action="mobile-elite-upgrade"]').length};
+                        }""")
+                        print("C04_R1_NATIVE_ELITE_VISUAL "+json.dumps(metrics,ensure_ascii=False),flush=True)
+                        if not (metrics["saveVersion"] == 5 and metrics["forces"] == 16
+                                and metrics["appearances"] == 20 and metrics["rows"] == 20
+                                and metrics["skills"] == 3 and metrics["forceCards"] == 4
+                                and metrics["appearance"] and metrics["sourceName"] == metrics["shownName"]
+                                and metrics["exactStats"] and metrics["gateExact"] and metrics["costExact"]
+                                and metrics["actionExact"] and metrics["assignExact"]
+                                and metrics["role"] == metrics["sourceRole"]
+                                and metrics["canvasId"] == metrics["appearance"] and metrics["painted"] > 4500
+                                and metrics["sceneFits"] and metrics["nativeActions"] <= 1
+                                and metrics["personalSeparate"]):
+                            raise RuntimeError("C04 source/stat/gate/sprite/layout acceptance failed: "+str(metrics))
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
                     if system == "troops":
                         # C03: switching a source unit in the existing dropdown is a
