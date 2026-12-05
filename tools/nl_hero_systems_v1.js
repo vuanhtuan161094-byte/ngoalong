@@ -379,9 +379,14 @@ function nlhC05Audit(id){
   affordable:!!quote&&nlhCanPay(quote.currency,quote.materials),p2:structuredClone(nlhSourceModifiers(id)),save:game.version};
 }
 function nlhC05Coverage(){
- const ids=[...new Set([...(NL_CONTENT_C.heroes||[]).map(h=>h.id),...Object.keys(NL_CONTENT_C.mobileHeroSource?.runtimeAliases||{}),...Object.keys(HEROES||{})])],sourced=ids.map(id=>({id,w:nlhSourceWeapon(id)})).filter(x=>!!x.w);
+ // Content C authority is the 373 pinned Mobile aliases plus legacy base
+ // general Xun. HEROES also retains 35 old compatibility-only IDs: those
+ // remain playable/Save-safe but are outside the 374 Content C source audit.
+ const mobileIds=Object.keys(NL_CONTENT_C.mobileHeroSource?.runtimeAliases||{});
+ const baseIds=['xun'].filter(id=>Object.hasOwn(HEROES,id)&&!mobileIds.includes(id));
+ const ids=[...new Set([...mobileIds,...baseIds])],sourced=ids.map(id=>({id,w:nlhSourceWeapon(id)})).filter(x=>!!x.w);
  const broken=sourced.filter(({w})=>w.stats.some(x=>!Array.isArray(x.ranks)||!Array.isArray(x.series)||x.ranks.length!==x.series.length||!x.ranks.length));
- return {total:ids.length,unique:new Set(ids).size,sourced:sourced.length,fallback:ids.length-sourced.length,broken:broken.map(x=>x.id)};
+ return {total:ids.length,unique:new Set(ids).size,mobileAliases:mobileIds.length,baseOnly:baseIds.length,historicalExcluded:Object.keys(HEROES||{}).filter(id=>!ids.includes(id)).length,sourced:sourced.length,fallback:ids.length-sourced.length,broken:broken.map(x=>x.id)};
 }
 function nlhSourcePanel(id,system){
  if(system==='weapon')return nlhC05SourceWeapon(id);
