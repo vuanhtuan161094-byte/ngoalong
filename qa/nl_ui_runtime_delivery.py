@@ -751,8 +751,16 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                           const art=root.querySelector('.e04-stage-specialWeapon .nlh-stage-relic'),
                             label=root.querySelector('.e04-stage-specialWeapon .nlh-art-caption'),
                             binding=art?.dataset.artBinding||'';
+                          const rankBadge=host?.querySelector('.rc-c05-header>strong')?.getBoundingClientRect(),
+                            rosterButton=root.querySelector('[data-rc-hero-open="roster"]')?.getBoundingClientRect(),
+                            headerClear=!!rankBadge&&!!rosterButton&&rankBadge.right+8<=rosterButton.left,
+                            resourceDrawer=host?.querySelector('.rc-c05-materials'),
+                            originalDrawer=root.querySelector('.nlh-main-body>.nlh-material-drawer'),
+                            pageControl=root.querySelector('.nlh-detail-pager'),
+                            materialAccessible=!!resourceDrawer?.querySelector('summary')&&!originalDrawer,
+                            pagerHidden=!pageControl||getComputedStyle(pageControl).display==='none';
                           return {hero:id,save:g?.version,coverage,sourceId:a?.sourceId,name:w?.name,
-                            statCount:w?.stats.length||0,stats,rank,cost,action,fits,
+                            statCount:w?.stats.length||0,stats,rank,cost,action,fits,headerClear,materialAccessible,pagerHidden,
                             binding,artReady:!!art&&art.complete&&art.naturalWidth>0,
                             honestArt:binding==='exact'||(['family','generated'].includes(binding)&&!!label),
                             height:Math.round(panel?.height||0)};
@@ -764,7 +772,9 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and cov.get("sourced",0)>0 and not cov.get("broken")
                                 and cov.get("sourced",0)+cov.get("fallback",0)==374
                                 and m["statCount"]>0 and m["stats"] and m["rank"] and m["cost"]
-                                and m["action"] and m["fits"] and m["artReady"] and m["honestArt"]):
+                                and m["action"] and m["fits"] and m["headerClear"]
+                                and m["materialAccessible"] and m["pagerHidden"]
+                                and m["artReady"] and m["honestArt"]):
                             raise RuntimeError("C05 source, 10 ranks, art and native action: "+str(m))
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
                     if system == "troops":

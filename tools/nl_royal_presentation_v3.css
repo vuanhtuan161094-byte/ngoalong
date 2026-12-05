@@ -2230,3 +2230,16 @@ dialog.e04-r5-read.e04-b05-skill .e04-b05-footnote{
 #app.nl-rc-v3 #view .nlh-root[data-premium-system="specialWeapon"] .rc-c05-provenance{font-size:9px!important;line-height:1.35!important;color:#dbc3b2!important;max-height:26px!important;overflow:hidden!important}
 }
 
+
+
+/* C05-R1 final 1280x720 screenshot polish: no title/selector collision, preserve the material drawer. */
+@media(min-width:1000px){
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="specialWeapon"] .rc-c05-header{padding-right:142px!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="specialWeapon"] .nlh-detail:has(> .nlh-main-body > .rc-c05-shell) > .nlh-detail-pager{display:none!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="specialWeapon"] .rc-c05-passives{overflow:auto!important;scrollbar-width:thin!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="specialWeapon"] .rc-c05-materials{padding:4px 2px!important;border-top:1px solid #a9876f!important;min-height:0!important;overflow:auto!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="specialWeapon"] .rc-c05-materials summary{padding:4px 2px!important;cursor:pointer!important;color:#f0cd95!important;font-size:11px!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="specialWeapon"] .rc-c05-materials[open]{overflow:auto!important;min-height:90px!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="specialWeapon"] .rc-c05-materials .nlh-materials{font-size:10px!important}
+}
+
