@@ -564,6 +564,76 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["onlyNativeAwaken"]
                                 and metrics["actionFits"] and metrics["headerClear"]):
                             raise RuntimeError("C02 source quality/material/action/layout regression: "+str(metrics))
+                    if system == "troops":
+                        # C03: verify source exact six attributes, single transaction
+                        # and real sprite-atlas presentation without choosing or buying.
+                        metrics = page.locator('.nlh-root[data-premium-system="troops"]').evaluate("""root => {
+                            const api=window.__NL_CONTENT_C_QA__,g=window.__P2_QA__?.getGame?.(),id=root.dataset.heroId;
+                            const picker=root.querySelector('.rc-c03-panel'),sel=picker?.querySelector('select[data-hero-troop-preview]');
+                            const selected=sel?.value,source=api?.mobileTroopRecord?.(selected);
+                            const quote=api?.mobileTroopChoice?.(id,selected),preview=window.__NL_HERO_TROOP_PREVIEW__?.(id);
+                            const name=root.querySelector('.rc-c03-summary b')?.textContent?.trim();
+                            const tier=root.querySelector('.rc-c03-tier')?.textContent?.trim()||'';
+                            const order=['strengthAtk','leaderAtk','intellectAtk','strengthDef','leaderDef','intellectDef'];
+                            const cards=[...(picker?.querySelectorAll('.rc-c03-stat')||[])];
+                            const stats=cards.map((card,i)=>({key:card.dataset.c03Stat,
+                                value:Number(card.querySelector('b')?.textContent||'NaN'),
+                                source:source?.stats?.[order[i]],font:parseFloat(getComputedStyle(card.querySelector('b')).fontSize),
+                                rect:card.getBoundingClientRect().height,
+                                peak:card.dataset.c03Peak}));
+                            const gates=[...(picker?.querySelectorAll('.rc-c03-gate')||[])];
+                            const have={hall:Number(g?.nlCity?.levels?.nl_city_hall||0),
+                                barracks:Number(g?.buildings?.barracks||0),
+                                commander:Number(api?.state?.()?.mobileCommanderLevel||0)};
+                            const need=quote?.quote||{};
+                            const gatesMatch=gates.length===3&&gates.every((el,i)=>{
+                                const key=['hall','barracks','commander'][i],current=have[key],required=need[key];
+                                return el.dataset.c03Gate===key&&Number(el.dataset.c03Have)===current
+                                  &&Number(el.dataset.c03Need)===required
+                                  &&el.dataset.c03Ready===(current>=required?'1':'0');
+                            });
+                            const cta=picker?.querySelector('[data-hero-troop-confirm]'),
+                                canv=root.querySelector('.e04-stage-troops canvas.nlh-stage-troop');
+                            let alpha=0;
+                            if(canv){try{const data=canv.getContext('2d').getImageData(0,0,canv.width,canv.height).data;
+                                for(let p=3;p<data.length;p+=4)if(data[p]>0)alpha++;}catch(_e){}}
+                            const status=root.querySelector('.rc-c03-head'),change=root.querySelector('[data-rc-hero-open="roster"]');
+                            const a=status?.getBoundingClientRect(),b=change?.getBoundingClientRect();
+                            const pay=picker?.querySelector('.rc-c03-cost');
+                            const expectedReasons=quote?.reasons?.filter(x=>x!=='Đang dùng').join(' · ')||'';
+                            const actualReasons=picker?.querySelector('.rc-c03-lock')?.textContent?.trim()||'';
+                            return {id,version:g?.version,selected,name,sourceName:source?.name,tier,
+                                sourceTier:source?.tier,optionCount:sel?.options?.length||0,
+                                exactStats:stats.length===6&&stats.every((card,i)=>card.key===order[i]&&
+                                  Number.isFinite(card.source)&&card.value===card.source&&card.font>=15&&card.rect>=36),
+                                stats,quoteSilver:pay?.dataset.c03Silver,quoteMerit:pay?.dataset.c03Merit,
+                                gateStatus:gatesMatch,gateCount:gates.length,
+                                sourceQuote:need,sourceReasons:expectedReasons,actualReasons,
+                                correctAction:!!cta&&cta.dataset.heroTroopId===selected
+                                    &&cta.dataset.heroTroopConfirm===id&&
+                                    cta.disabled===!api.mobileTroopCanSelect(id,selected),
+                                onlyAction:(picker?.querySelectorAll('[data-hero-troop-confirm]').length||0)===1,
+                                artSourceId:canv?.dataset.c03PreviewId,
+                                artRole:canv?.dataset.premiumTroop,
+                                previewId:preview?.id,previewRole:preview?.role,paintedPixels:alpha,
+                                titleClear:!!a&&!!b&&a.right+8<=b.left,
+                                originalArt:!!root.querySelector('.e04-stage-troops')};
+                        }""")
+                        print("C03_R1_NATIVE_TROOP_VISUAL "+json.dumps(metrics,ensure_ascii=False),flush=True)
+                        if not (metrics["id"] and metrics["version"] == 5 and metrics["selected"]
+                                and metrics["selected"] == metrics["artSourceId"] == metrics["previewId"]
+                                and metrics["name"] == metrics["sourceName"]
+                                and str(metrics["sourceTier"]) in metrics["tier"]
+                                and metrics["optionCount"] > 0
+                                and metrics["exactStats"] and metrics["gateStatus"]
+                                and int(metrics["quoteSilver"]) == metrics["sourceQuote"]["silver"]
+                                and int(metrics["quoteMerit"]) == metrics["sourceQuote"]["merit"]
+                                and metrics["sourceReasons"] == metrics["actualReasons"]
+                                and metrics["correctAction"] and metrics["onlyAction"]
+                                and metrics["artRole"] == metrics["previewRole"]
+                                and metrics["paintedPixels"] > 4500
+                                and metrics["titleClear"] and metrics["originalArt"]):
+                            raise RuntimeError("C03 source/stat/sprite/gate/transaction acceptance failed: "+str(metrics))
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
 
                 # D03 uses the native Save v5 equipment transaction inside the

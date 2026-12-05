@@ -1931,3 +1931,150 @@ dialog.e04-r5-read.e04-b05-skill .e04-b05-footnote{
   outline:2px solid #ffe5ac!important;outline-offset:2px!important;
  }
 }
+
+/* E04 C03-R1: native Mobile troop selection, sourced stats and existing atlas sprite preview. */
+@media (min-width:1000px){
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-v3-hero-infowell .nlh-main-body{
+  padding:11px 14px!important;overflow:auto!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-panel{
+  display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-head{
+  min-height:34px!important;box-sizing:border-box!important;
+  padding:6px 146px 6px 10px!important;margin:0 0 1px!important;
+  border:1px solid #bd8855!important;border-radius:5px!important;
+  background:linear-gradient(110deg,#6f2b36,#321b26)!important;
+  color:#fff0d1!important;font:700 15px/1.25 "Viaoda Libre",serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-count{
+  flex:0 0 auto!important;color:#ffe0a5!important;font:700 11px/1.25 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-active{
+  margin:0!important;color:#d9c8bc!important;
+  font:500 12px/1.25 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-active b{
+  color:#ffe1a5!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-selector{
+  gap:4px!important;color:#f2d4b1!important;font:700 12px/1.25 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-selector select{
+  min-height:32px!important;height:32px!important;padding:5px 12px!important;
+  border:1px solid #ad8156!important;border-radius:5px!important;
+  background:#271925!important;color:#fff0db!important;
+  font:600 12px/1.2 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-summary{
+  position:relative!important;display:flex!important;align-items:center!important;
+  gap:9px!important;min-height:45px!important;box-sizing:border-box!important;
+  margin:0!important;padding:6px 68px 6px 10px!important;
+  border:1px solid #a97a53!important;border-left:3px solid #e7b877!important;
+  border-radius:5px!important;background:linear-gradient(120deg,#582631,#2e1b28)!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-summary img{
+  width:42px!important;height:42px!important;flex:0 0 42px!important;object-fit:contain!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-summary>div{
+  display:grid!important;gap:2px!important;min-width:0!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-summary b{
+  color:#ffe0a6!important;font:700 17px/1.15 "Viaoda Libre",serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-summary small{
+  color:#edd8c1!important;font:500 11px/1.2 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-tier{
+  position:absolute!important;right:10px!important;top:50%!important;transform:translateY(-50%)!important;
+  padding:4px 9px!important;border:1px solid #e1b977!important;border-radius:14px!important;
+  background:#7a4037!important;color:#ffe5ba!important;
+  font:700 11px/1.1 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stats{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;margin:0!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  min-width:0!important;min-height:39px!important;box-sizing:border-box!important;
+  gap:6px!important;padding:6px 9px!important;
+  border:1px solid #966b54!important;border-radius:5px!important;
+  background:linear-gradient(130deg,#3a2430,#241923)!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat small{
+  display:flex!important;flex-direction:column!important;gap:1px!important;
+  color:#eac18c!important;font:700 10px/1.15 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat small span{
+  color:#dec9b9!important;font:400 9px/1.15 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat b{
+  color:#fff0ce!important;font:700 17px/1 "Be Vietnam Pro",sans-serif!important;
+  font-variant-numeric:tabular-nums!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat[data-c03-peak="1"]{
+  border-color:#e1a166!important;background:linear-gradient(130deg,#772f39,#45202f)!important;
+  box-shadow:inset 0 1px #ffcc8a25,0 0 10px #e8aa5638!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat[data-c03-peak="1"] b{
+  color:#ffc491!important;text-shadow:0 1px 6px #b9534a73!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-description{
+  color:#ead6c3!important;margin:1px 0!important;
+  font:400 11px/1.3 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-cost{
+  display:flex!important;justify-content:space-between!important;gap:8px!important;
+  margin:0!important;padding:6px 9px!important;border:1px solid #9b6d4b!important;
+  border-radius:4px!important;background:#c28a5120!important;
+  font:600 11px/1.2 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-cost span{
+  color:#edc994!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-cost strong{
+  color:#fff1d6!important;font:700 12px/1.2 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-gates{
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:6px!important;margin:0!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-gate{
+  min-width:0!important;padding:5px 6px!important;border:1px solid #87545b!important;
+  border-radius:4px!important;background:#6b29313b!important;color:#f1c0b4!important;
+  text-align:center!important;font:600 10px/1.2 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-gate[data-c03-ready="1"]{
+  border-color:#8f8c5d!important;background:#4d472b69!important;color:#efe0b4!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-lock{
+  margin:0!important;color:#f3c1b0!important;
+  font:600 10px/1.25 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-switch{
+  display:block!important;width:100%!important;min-height:34px!important;
+  padding:7px 10px!important;box-sizing:border-box!important;margin:1px 0 0!important;
+  border:1px solid #ffe3ad!important;border-radius:5px!important;
+  background:linear-gradient(100deg,#c58a5e,#f6dec2)!important;color:#40252a!important;
+  font:700 12px/1.3 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-switch:disabled{
+  opacity:.76!important;filter:saturate(.72)!important;cursor:not-allowed!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-note{
+  margin:0!important;color:#cfb7a8!important;
+  font:400 10px/1.25 "Be Vietnam Pro",sans-serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .e04-stage-troops .nlh-stage-glow{
+  background:radial-gradient(ellipse at 48% 65%,#f4c27461 0%,#d2a05e16 42%,transparent 72%)!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-stage-troop{
+  transform:scale(1.09)!important;transform-origin:center 46%!important;
+  filter:drop-shadow(0 5px 5px #160c16bb) saturate(1.15) contrast(1.04)!important;
+  pointer-events:none!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-stage-heading{
+  background:linear-gradient(0deg,#170d14f7 8%,#27131ab3 64%,transparent 100%)!important;
+ }
+}
