@@ -178,6 +178,19 @@ def main():
         # All must resolve the correct female V5/V6 portrait via exact ID, not
         # unrelated legacy male/atlas pictures. Three fictional IDs are separate.
         check("all 46 historical CL-P4 identities have own illustrated heroine art", len(set(portrait_ids)) >= 46)
+        canonical_art = page.evaluate("""() => {
+          const links = window.__NL_P4_ART_SOURCE_IDS__ || {};
+          const ids = Object.keys(links);
+          return {count:ids.length,
+           allLinked:ids.every(id => {
+             const sourcePortrait=window.__NL_HERO_PORTRAIT__(links[id]);
+             return typeof sourcePortrait==='string' && sourcePortrait.startsWith('data:image/webp;base64,') &&
+               sourcePortrait===window.__NL_HERO_PORTRAIT__(id);
+           }),
+           fictionalIntact:['heiyu','lingyun','yunxi'].every(id=>!Object.hasOwn(links,id))};
+        }""")
+        check("32 historical legacy IDs bind their own canonical V5/V6 female portraits",
+              canonical_art["count"] == 32 and canonical_art["allLinked"] and canonical_art["fictionalIntact"])
         first_roster_page(page)
         page.screenshot(path=str(OUT / "cl-p4-roster-desktop.png"), full_page=False)
         (OUT / "hero-production").mkdir(parents=True, exist_ok=True)
