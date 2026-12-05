@@ -32,7 +32,20 @@ def pack_mobile_icons(cache):
             if not key:continue
             add(kind,dict(row,name=key))
             if key in records.get(kind,{}):
-                gear_meta.setdefault(kind,{})[key]={k:row.get(k) for k in ("name","typeName","quality","qualityName")}
+                gear_meta.setdefault(kind,{})[key]={k:row.get(k) for k in ("name","typeName","quality","qualityName","icon")}
+    # Captured original Wiki client calls anh(w.image), i.e. icons/<image>.
+    # The 90 duel gear records are not personal weapons.
+    personal_meta={}
+    for ident,mini in load("hero-mini.json").items():
+        path=RAW/"hero"/(ident+".json")
+        if not path.is_file():continue
+        hero=json.loads(path.read_text(encoding="utf-8"))
+        if str(hero.get("id"))!=ident or hero.get("name")!=mini.get("n"):continue
+        weapon=hero.get("weapon") or {}
+        if not weapon.get("name") or not weapon.get("stats"):continue
+        add("personalWeapon",{"name":ident,"icon":weapon.get("image")})
+        if ident in records.get("personalWeapon",{}):
+            personal_meta[ident]={"name":weapon["name"],"icon":weapon["image"],"heroName":hero["name"]}
     names=sorted({icon for rows in records.values() for icon in rows.values()})
     def pull(icon):
         path=cache/icon
@@ -59,4 +72,5 @@ def pack_mobile_icons(cache):
     (cache/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print("NL premium source icons:",json.dumps({k:v for k,v in report.items() if k not in ("hashes","missing")},ensure_ascii=False))
     result["gearMeta"]=gear_meta
+    result["personalWeaponMeta"]=personal_meta
     return result

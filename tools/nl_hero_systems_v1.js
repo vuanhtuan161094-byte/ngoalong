@@ -493,7 +493,10 @@ function nlhFastArt(system,id,name){
  if(system==='specialWeapon'){
   const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim();
   const longDan=id==='zhao'&&norm(name)==='long dam thuong'?window.__RC_UI_ASSETS__?.weapon_long_dan:null;
-  const art=longDan?{src:longDan,name,binding:'generated'}:nlhFastGear(name,'weapon')||(window.__NL_ITEM_ART__?.weapon(name)?{src:window.__NL_ITEM_ART__.weapon(name),name,binding:'family'}:null);
+  const record=nlhSourceRecord(id),w=nlhSourceWeapon(id),meta=pack.personalWeaponMeta?.[record?.id];
+  const native=meta&&meta.name===w?.name&&meta.icon===w?.image?pack.personalWeapon?.[record.id]:null;
+  const representative=nlhFastGear(name,'weapon');
+  const art=longDan?{src:longDan,name,binding:'generated'}:native?{src:native,name,binding:'exact'}:representative?{...representative,binding:'family'}:(window.__NL_ITEM_ART__?.weapon(name)?{src:window.__NL_ITEM_ART__.weapon(name),name,binding:'family'}:null);
   return {background:scenes.battle,picture:art?img(art.src,art.name,art.binding):missing};
  }
  if(system==='inheritance')return {background:scenes.towerBackground||scenes.battle,picture:img(pack.seal?.[name],name,'exact')||img(window.__NL_ITEM_ART__?.seal(),name,'family')||missing};
@@ -510,8 +513,8 @@ function nlhFastArt(system,id,name){
  if(system==='equipment'){
   const gear=game.gear?.[id]||{},slots=Object.entries(SLOT_NAME||{});
   return {background:scenes.towerBackground||scenes.city,picture:'<div class="nlh-equipment-dressing"><div class="nlh-dressing-hero">'+((nlhArt(id).character||nlhArt(id).portrait)?'<img src="'+(nlhArt(id).character||nlhArt(id).portrait)+'" alt="'+hsEsc(nlhHero(id).name)+'">':'')+'</div><div class="nlh-gear-art-grid">'+slots.map(([slot,label])=>{
-   const item=game.items?.find(x=>x.uid===gear[slot]),base=item&&EQUIPMENT[item.base],art=base&&nlhFastGear(base.name,'equipment');
-   return '<div class="nlh-gear-art-slot">'+(art&&art.binding==='exact'?'<img src="'+art.src+'" alt="'+hsEsc(base.name)+'" data-art-binding="exact">':'<span class="e04-slot-symbol" aria-hidden="true">'+nlhGlyph('equipment')+'</span>')+'<b>'+hsEsc(label)+'</b><small>'+hsEsc(base?.name||'Trống')+'</small></div>';
+   const item=game.items?.find(x=>x.uid===gear[slot]),base=item&&EQUIPMENT[item.base],art=base&&window.__NL_ITEM_ART__?.equipmentBinding(base,item.base);
+   return '<div class="nlh-gear-art-slot">'+(art?.src?'<img src="'+art.src+'" alt="'+hsEsc(base.name)+'" data-art-item-id="'+hsEsc(item.base)+'" data-art-binding="'+hsEsc(art.binding)+'" title="'+hsEsc(art.binding==='generated-category'?'Minh họa cùng nhóm':base.name)+'">':'<span class="e04-slot-symbol" aria-hidden="true">'+nlhGlyph('equipment')+'</span>')+'<b>'+hsEsc(label)+'</b><small>'+hsEsc(base?.name||'Trống')+'</small></div>';
   }).join('')+'</div></div>'};
  }
  return null;
@@ -780,7 +783,7 @@ function nlhSystemBody(system,id){
   const mobile=typeof nlMobileHeroApi!=='undefined'?nlMobileHeroApi?.skill(id):null;
   const skillName=mobile?.tag||P2_SKILLS?.[id]?.tag||P2_SKILLS?.[id]?.name||h.skill||'Chiến pháp riêng';
   const gear=game.gear?.[id]||{},gearCount=Object.values(gear).filter(Boolean).length;
-  const gearSlots=Object.entries(SLOT_NAME||{}).map(([slot,label])=>{const item=game.items?.find(x=>x.uid===gear[slot]),base=item&&EQUIPMENT[item.base],art=base&&nlhFastGear(base.name,'equipment'),name=base?.name||'Trống';return '<button type="button" class="nlh-hero-gear-slot" data-nlh-action="system" data-nlh-target="equipment" aria-label="'+hsEsc(label+': '+name)+'" title="'+hsEsc(label+': '+name)+'">'+(art?.binding==='exact'?'<img src="'+art.src+'" alt="">':'<span class="nlh-hero-gear-mark" aria-hidden="true">'+nlhGlyph('equipment')+'</span>')+'<small>'+hsEsc(label)+'</small><b>'+hsEsc(name)+'</b></button>';}).join('');
+  const gearSlots=Object.entries(SLOT_NAME||{}).map(([slot,label])=>{const item=game.items?.find(x=>x.uid===gear[slot]),base=item&&EQUIPMENT[item.base],art=base&&window.__NL_ITEM_ART__?.equipmentBinding(base,item.base),name=base?.name||'Trống';return '<button type="button" class="nlh-hero-gear-slot" data-nlh-action="system" data-nlh-target="equipment" aria-label="'+hsEsc(label+': '+name)+'" title="'+hsEsc(label+': '+name)+'">'+(art?.src?'<img src="'+art.src+'" alt="'+hsEsc(name)+'" data-art-item-id="'+hsEsc(item.base)+'" data-art-binding="'+hsEsc(art.binding)+'">':'<span class="nlh-hero-gear-mark" aria-hidden="true">'+nlhGlyph('equipment')+'</span>')+'<small>'+hsEsc(label)+'</small><b>'+hsEsc(name)+'</b></button>';}).join('');
   const gearPreview='<section class="nlh-hero-gear-preview"><header><b>TRANG BỊ HIỆN TẠI</b><span>'+nlhFmt(gearCount)+' / '+nlhFmt(Object.keys(SLOT_NAME||{}).length)+' ô</span><button type="button" data-nlh-action="system" data-nlh-target="equipment">Mở Trang Bị</button></header><div class="nlh-hero-gear-grid">'+gearSlots+'</div></section>';
   const stat=(label,value)=>'<div class="nlh-hero-stat"><small>'+label+'</small><b>'+hsEsc(String(value))+'</b></div>';
   const trainCost=nlhCostText(train.cost,{});

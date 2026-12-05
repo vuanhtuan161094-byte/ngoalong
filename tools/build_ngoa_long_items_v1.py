@@ -404,7 +404,19 @@ def payload(private_wly2=None) -> str:
     item_art = (TOOLS / "nl_item_art_family.js").read_text(encoding="utf-8")
     if item_art.count("__NL_ITEM_ART_PACK__") != 1 or "</script" in item_art.lower():
         raise ValueError("Invalid original item artwork adapter")
-    item_art = item_art.replace("__NL_ITEM_ART_PACK__", js_json({"icons": item_art_icons, "registry": item_art_registry}))
+    # Art-only identity bridge; the 411 project + 399 Mobile IDs stay separate.
+    art_slots = {1:"weapon",2:"armor",3:"horse",4:"book",5:"cloak",6:"shield",7:"artifact"}
+    art_source_rows = [
+        {"sourceId":str(row["id"]), "name":row["name"], "slot":art_slots[row["type"]],
+         "group":row["qualityName"], "quality":row["quality"], "level":row["level"], "icon":row.get("icon") or ""}
+        for row in mobile_source["equipment"]
+    ]
+    art_rows = [{"id":row["id"],"name":row["name"],"slot":row["slot"],
+                 "group":row["sourceGroup"],"level":row.get("displayedLevel")}
+                for row in playable]
+    art_pack = {"icons":item_art_icons,"registry":item_art_registry,
+                "equipmentRows":art_rows,"mobileEquipment":art_source_rows}
+    item_art = item_art.replace("__NL_ITEM_ART_PACK__", js_json(art_pack))
     rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + item_art
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")
     if any(hero_systems.count(marker) != 1 for marker in placeholders) or "</script" in hero_systems.lower() or "</style" in hero_style.lower():
