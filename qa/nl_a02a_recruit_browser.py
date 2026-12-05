@@ -13,6 +13,11 @@ def check(name,val):
  if not val:raise AssertionError(name)
  print("PASS A02A",name,flush=True)
 
+def wallet_no_debit(before, after):
+ # Native city production can credit Bạc/Lương between real Chromium actions.
+ # A zero-cost militia claim must not DECREASE either resource.
+ return all(after[key] >= before[key] for key in ("silver", "grain"))
+
 def logistics_inside(page):
  return page.evaluate("""() => {
   const panel=document.querySelector('.nl-a02-logistics');
@@ -84,12 +89,15 @@ def main():
   check("paid enlist disabled at zero resources",paid.is_disabled())
   check("free militia enabled without resources",militia.is_enabled() and "2/2" in militia.inner_text())
   check("free militia controls fit frame",logistics_inside(page))
+  free_before1=page.evaluate("window.__P2_QA__.getGame()")
   militia.click()
   free1=page.evaluate("window.__P2_QA__.getGame()")
-  check("free militia first claim no debit",(free1["reserve"],free1["silver"],free1["grain"])==(80,0,0) and free1["nlContentC"]["nlMilitiaA02"]["claimed"]==1)
+  check("free militia first claim no debit",free1["reserve"]==80 and wallet_no_debit(free_before1,free1) and free1["nlContentC"]["nlMilitiaA02"]["claimed"]==1)
+  free_before2=page.evaluate("window.__P2_QA__.getGame()")
   militia.click()
   free2=page.evaluate("window.__P2_QA__.getGame()")
-  check("free militia second claim no debit",(free2["reserve"],free2["silver"],free2["grain"])==(160,0,0) and free2["nlContentC"]["nlMilitiaA02"]["claimed"]==2)
+  print("NL_A02_C01_SECOND_LEDGER",{"before":(free_before2["reserve"],free_before2["silver"],free_before2["grain"]),"after":(free2["reserve"],free2["silver"],free2["grain"])},flush=True)
+  check("free militia second claim no debit",free2["reserve"]==160 and wallet_no_debit(free_before2,free2) and free2["nlContentC"]["nlMilitiaA02"]["claimed"]==2)
   check("third same-day claim blocked",militia.is_disabled())
   page.reload(wait_until="domcontentloaded")
   page.wait_for_function("()=>!!window.__P2_QA__")
@@ -105,7 +113,7 @@ def main():
   page.locator(".nl-a02-militia:visible").click()
   near_full=page.evaluate("window.__P2_QA__.getGame()")
   print("NL_A02_C01_NEAR_FULL_LEDGER",{"before":(near_full_before["reserve"],near_full_before["silver"],near_full_before["grain"]),"after":(near_full["reserve"],near_full["silver"],near_full["grain"])},flush=True)
-  check("free militia near-full no debit",near_full["reserve"]==cap and (near_full["silver"],near_full["grain"])==(near_full_before["silver"],near_full_before["grain"]))
+  check("free militia near-full no debit",near_full["reserve"]==cap and wallet_no_debit(near_full_before,near_full))
   check("militia blocked when warehouse is full",page.locator(".nl-a02-militia:visible").is_disabled())
   # Monotonic day prevents moving the clock backwards to refresh an exhausted quota.
   near_full["reserve"]=0
