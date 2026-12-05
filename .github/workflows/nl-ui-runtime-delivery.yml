@@ -18,6 +18,7 @@ on:
       - "tools/nl_content_c_runtime.js"
       - "qa/nl_a02a_recruit_browser.py"
       - "qa/cl_p4.py"
+      - "qa/nl_hero_production_browser.py"
       - "assets/ngoalong/ui/royal-crimson/**"
       - "qa/nl_ui_runtime_delivery.py"
       - "qa/nl_review_screenshots.py"
