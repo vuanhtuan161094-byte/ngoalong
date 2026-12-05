@@ -687,7 +687,23 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                               sceneFits:!!well&&!!scene&&scene.left>=well.left-2&&scene.right<=well.right+2
                                 &&scene.top>=well.top-2&&scene.bottom<=well.bottom+2,
                               personalSeparate:!!w?.querySelector('[data-nlc-id="command"]'),
-                              nativeActions:w?.querySelectorAll('[data-nlc-action="mobile-elite-upgrade"]').length};
+                              nativeActions:w?.querySelectorAll('[data-nlc-action="mobile-elite-upgrade"]').length,
+                              liveLayout:(()=>{
+                                const body=w?.querySelector('.elite-tab-body[data-elite-tab="overview"]');
+                                if(!body)return {body:false,conditions:false,upgrade:false,assignment:false,button:false,fullyVisible:false};
+                                const clip=body.getBoundingClientRect(),inside=el=>{
+                                  if(!el)return false;const r=el.getBoundingClientRect();
+                                  return r.height>=18&&r.width>=20&&r.top>=clip.top-2&&r.bottom<=clip.bottom+2
+                                    &&r.left>=clip.left-2&&r.right<=clip.right+2;
+                                };
+                                const conditions=inside(body.querySelector('.rc-c04-conditions')),
+                                  upgrade=inside(body.querySelector('.elite-upgrade')),
+                                  assignment=inside(body.querySelector('.elite-assignment')),
+                                  buttons=[...body.querySelectorAll('.elite-upgrade [data-nlc-action],.elite-assignment [data-nlc-action]')];
+                                return {body:true,conditions,upgrade,assignment,button:buttons.length>0&&buttons.every(inside),
+                                  fullyVisible:conditions&&upgrade&&assignment&&buttons.length>0&&buttons.every(inside),
+                                  bodyHeight:Math.round(clip.height),scrollHeight:body.scrollHeight,bodyClient:body.clientHeight};
+                              })()};
                         }""")
                         print("C04_R1_NATIVE_ELITE_VISUAL "+json.dumps(metrics,ensure_ascii=False),flush=True)
                         if not (metrics["saveVersion"] == 5 and metrics["forces"] == 16
@@ -699,7 +715,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["role"] == metrics["sourceRole"]
                                 and metrics["canvasId"] == metrics["appearance"] and metrics["painted"] > 4500
                                 and metrics["sceneFits"] and metrics["nativeActions"] <= 1
-                                and metrics["personalSeparate"]):
+                                and metrics["personalSeparate"] and metrics["liveLayout"]["fullyVisible"]):
                             raise RuntimeError("C04 source/stat/gate/sprite/layout acceptance failed: "+str(metrics))
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
                     if system == "troops":
