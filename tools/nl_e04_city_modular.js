@@ -4,6 +4,8 @@
 'use strict';
 const pack=__NL_E04_CITY_PACK__,app=document.getElementById('app');
 if(!app||!pack||pack.schema!==1)return;
+// F03 reuses the exact embedded architecture derivatives without duplicating assets.
+window.__NL_F03_ARCHITECTURE__=Object.freeze({...pack.sprites});
 const alias=id=>({palace:'nl_city_hall',wall:'walls',warehouse:'nl_city_warehouse'}[id]||id);
 // Fixed navigation zones on the original capital courtyard painting.
 // Farm/mine and similar functions are labeled district shortcuts, not new painted structures.

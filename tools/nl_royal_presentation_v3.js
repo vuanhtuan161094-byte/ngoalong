@@ -654,11 +654,22 @@
    const pane=document.createElement('section');pane.className='rc-v3-world-pane';pane.dataset.rcWorldPanel=id;pane.dataset.rcComponent='world-command-pane';pane.hidden=id!==worldPane;pane.append(panel);panes.append(pane);
   }
   const symbols={capital:'palace',outpost:'barracks',farm:'grain',river:'world',mine:'mine',village:'palace',pass:'campaign',fort:'barracks',city:'palace',capital2:'palace'};
+  // F03 art only: preserve native button identity, inline coordinates, routes and handlers.
+  const exactAssets={capital:'nl_city_hall',outpost:'barracks',farm:'farm',river:'nl_city_naval_port',mine:'mine',village:'nl_city_residence',pass:'art_gate',fort:'walls',city:'nl_city_state_office',capital2:'nl_city_manor'};
+  const source=window.__NL_F03_ARCHITECTURE__;
+  const desktop=window.matchMedia('(min-width:1000px)').matches;
   for(const node of map.querySelectorAll('[data-cl-node]')){
-   const mark=node.querySelector('.cl-node-icon'),symbol=symbols[node.dataset.clNode]||'world';
-   if(mark){mark.innerHTML=icon(symbol,'rc-v3-map-node-icon');mark.setAttribute('aria-hidden','true');}
+   const mark=node.querySelector('.cl-node-icon'),id=node.dataset.clNode,symbol=symbols[id]||'world',asset=exactAssets[id],art=source?.[asset];
+   if(mark){
+    mark.setAttribute('aria-hidden','true');
+    if(desktop&&typeof art==='string'&&art.startsWith('data:image/webp;base64,')){
+     const img=document.createElement('img');img.className='f03-native-sprite';img.src=art;img.alt='';img.draggable=false;img.decoding='async';
+     mark.replaceChildren(img);node.dataset.f03Asset=asset;
+    }else{mark.innerHTML=icon(symbol,'rc-v3-map-node-icon');}
+   }
    node.dataset.rcComponent='world-map-node';
   }
+  if(desktop&&map.querySelectorAll('[data-f03-asset]').length===10)map.dataset.f03ExactAssets='1';
   const legendIcons=['palace','campaign','world','formation'];
   [...legend.children].forEach((item,index)=>{
    const text=(item.textContent||'').replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'').trim(),mark=document.createElement('span');

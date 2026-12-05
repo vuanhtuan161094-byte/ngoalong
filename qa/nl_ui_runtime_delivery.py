@@ -1257,10 +1257,47 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         if action.count()!=1:
                             raise RuntimeError(f"City popup is not bound to native building {focus}")
                         shot(name, "#detail-building")
+                        # The native building detail is a separate paginated screen.
+                        # Return through the real visible control before clicking the next map hotspot.
+                        if focus != "academy":
+                            back = detail.locator('[data-rc-world-open-map]')
+                            back.wait_for(state="visible", timeout=5000)
+                            back.click()
+                            page.locator('.city-visual .building[data-focus-building="palace"]').wait_for(state="visible", timeout=5000)
                     shot("29-popup-cong-trinh", "#detail-building")
 
                 finally:
                     page.evaluate("()=>{Date.now=window.__CITY_CAPTURE_NOW__;delete window.__CITY_CAPTURE_NOW__;}")
+
+                # F03: verify exact embedded asset identities, route geometry, real click selection,
+                # and the three native command panes, without issuing a march or changing gameplay.
+                navigate("world")
+                page.wait_for_function("""()=>{const m=document.querySelector('.cl-map[data-f03-exact-assets="1"]');
+                  return !!m&&[...m.querySelectorAll('img.f03-native-sprite')].every(i=>i.complete&&i.naturalWidth>0);}""", timeout=15000)
+                f03_expected={"capital":"nl_city_hall","outpost":"barracks","farm":"farm","river":"nl_city_naval_port",
+                    "mine":"mine","village":"nl_city_residence","pass":"art_gate","fort":"walls",
+                    "city":"nl_city_state_office","capital2":"nl_city_manor"}
+                f03 = page.evaluate("""()=>{const m=document.querySelector('.cl-map'),src=window.__NL_F03_ARCHITECTURE__;
+                    return {nodes:[...m.querySelectorAll('[data-cl-node]')].map(n=>({id:n.dataset.clNode,asset:n.dataset.f03Asset,
+                      left:n.style.left,top:n.style.top,exact:n.querySelector('img')?.getAttribute('src')===src[n.dataset.f03Asset]})),
+                      roads:[...m.querySelectorAll('svg .cl-road')].map(n=>[n.tagName,n.getAttribute('x1'),n.getAttribute('y1'),n.getAttribute('x2'),n.getAttribute('y2'),n.getAttribute('d'),n.getAttribute('points')]),
+                      panes:[...document.querySelectorAll('[data-rc-world-pane]')].map(n=>n.dataset.rcWorldPane)};}""")
+                assert len(f03["nodes"]) == 10 and len(f03["roads"]) == 18, f"F03 native graph changed: {f03}"
+                assert {n["id"]:n["asset"] for n in f03["nodes"]} == f03_expected and all(n["exact"] for n in f03["nodes"]), "F03 exact architecture binding failed"
+                assert set(f03["panes"]) == {"march","commanders","field"}, "F03 native command deck missing"
+                original = page.locator('.cl-map [data-cl-node].selected').get_attribute('data-cl-node')
+                for node_id in f03_expected:
+                    node=page.locator(f'.cl-map [data-cl-node="{node_id}"]')
+                    node.click(timeout=5000)
+                    page.locator(f'.cl-map [data-cl-node="{node_id}"].selected').wait_for(state="visible",timeout=5000)
+                page.locator(f'.cl-map [data-cl-node="{original}"]').click(timeout=5000)
+                after_graph=page.evaluate("""()=>{const m=document.querySelector('.cl-map');
+                    return {nodes:[...m.querySelectorAll('[data-cl-node]')].map(n=>[n.dataset.clNode,n.style.left,n.style.top]),
+                    roads:[...m.querySelectorAll('svg .cl-road')].map(n=>[n.tagName,n.getAttribute('x1'),n.getAttribute('y1'),n.getAttribute('x2'),n.getAttribute('y2'),n.getAttribute('d'),n.getAttribute('points')])};}""")
+                assert after_graph["nodes"] == [[n["id"],n["left"],n["top"]] for n in f03["nodes"]] and after_graph["roads"] == f03["roads"], "F03 native graph changed during selection"
+                print("F03_EXACT_ASSET_NATIVE",json.dumps({"nodes":10,"routes":18,"exact":True,"nativeClicks":10,"panes":f03["panes"]},ensure_ascii=False),flush=True)
+                shot("F03-exact-native", ".cl-map[data-f03-exact-assets='1']")
+                screens[-1]["f03Native"]={"nodes":10,"routes":18,"assetMap":f03_expected,"nativeClicks":10}
 
                 navigate("city")
                 page.locator("#rc-open-menu").click()
