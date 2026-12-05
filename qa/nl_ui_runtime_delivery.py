@@ -1228,24 +1228,39 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 page.locator("dialog.e04-item-dialog .e04-item-close").click()
                 screens[-1]["nativeReinforcement"] = {"before": reinforcement_before, "after": reinforcement_after}
 
-                navigate("city")
-                buildings = page.locator(".city-visual .building[data-focus-building]")
-                if not buildings.count():
-                    raise RuntimeError("City scene has no native building hotspots")
-                for focus, name in [
-                    ("palace", "A03-thanh-chinh"),
-                    ("farm", "A04-nong-trai"),
-                    ("market", "A05-cho"),
-                    ("mine", "A06-mo"),
-                    ("academy", "A07-hoc-vien"),
-                ]:
-                    hotspot = page.locator(f'.city-visual .building[data-focus-building="{focus}"]')
-                    if not hotspot.count():
-                        raise RuntimeError(f"City hotspot disappeared: {focus}")
-                    hotspot.click()
-                    page.wait_for_timeout(180)
-                    shot(name, "#detail-building")
-                shot("29-popup-cong-trinh", "#detail-building")
+                # Native city resource ticks rerender the entire view every 10s.
+                # Capture this read-only sequence within one controlled clock
+                # window, without bypassing any click, native route, or image.
+                # Runtime timers are unchanged; the suspected race remains
+                # subject to exact-head confirmation.
+                page.wait_for_function("()=>Date.now()-Number(__P2_QA__.getGame().lastTick||Date.now())<5000",timeout=15000)
+                page.evaluate("""()=>{const now=Date.now();window.__CITY_CAPTURE_NOW__=Date.now;Date.now=()=>now;}""")
+                try:
+                    navigate("city")
+                    buildings = page.locator(".city-visual .building[data-focus-building]")
+                    if not buildings.count():
+                        raise RuntimeError("City scene has no native building hotspots")
+                    for focus, name in [
+                        ("palace", "A03-thanh-chinh"),
+                        ("farm", "A04-nong-trai"),
+                        ("market", "A05-cho"),
+                        ("mine", "A06-mo"),
+                        ("academy", "A07-hoc-vien"),
+                    ]:
+                        hotspot = page.locator(f'.city-visual .building[data-focus-building="{focus}"]')
+                        if not hotspot.count():
+                            raise RuntimeError(f"City hotspot disappeared: {focus}")
+                        hotspot.click()
+                        detail=page.locator("#detail-building")
+                        detail.wait_for(state="visible",timeout=5000)
+                        action=detail.locator(f'[data-upgrade="{focus}"]')
+                        if action.count()!=1:
+                            raise RuntimeError(f"City popup is not bound to native building {focus}")
+                        shot(name, "#detail-building")
+                    shot("29-popup-cong-trinh", "#detail-building")
+
+                finally:
+                    page.evaluate("()=>{Date.now=window.__CITY_CAPTURE_NOW__;delete window.__CITY_CAPTURE_NOW__;}")
 
                 navigate("city")
                 page.locator("#rc-open-menu").click()
