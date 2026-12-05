@@ -415,7 +415,7 @@ function premiumSquad(ctx,u,now,pos,v){
   const px=x+dx,py=y+dy+24;
   ctx.save();ctx.globalAlpha=v.action==='disappear'?Math.max(.1,1-v.frame*.23):1;
   ctx.fillStyle='rgba(9,15,12,.46)';ctx.beginPath();ctx.ellipse(px,py-1,mounted?17:11,mounted?4:3,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle=team;ctx.globalAlpha*=.55;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(px,py+1,mounted?16:10,mounted?3.6:2.6,0,0,Math.PI);ctx.stroke();ctx.restore();
+  ctx.strokeStyle=team;ctx.globalAlpha*=.85;ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(px,py+1,mounted?16:10,mounted?3.6:2.6,0,0,Math.PI);ctx.stroke();ctx.restore();
   if(premiumArt.paint(ctx,premiumImage,premium48,model,cv,px,py,size,i,now,u.team)){
    metrics.premiumTroops++;metrics.soldiers++;metrics.raster++;
    metrics.premiumByModel[model.id]=(metrics.premiumByModel[model.id]||0)+1;
@@ -509,6 +509,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  premium48Ready:premiumReady,
  premium48ModelCount:()=>Object.keys(premium48?.models||{}).length,
  premium48Resolve:u=>premiumModel(u)?.id||null,
+ premium48Layout:u=>{const m=premiumModel(u);return m?{id:m.id,family:m.family,wide:!!(m.mountedVisual||m.family==='cavalry'),points:premiumArt.formation(m,u.team)}:null;},
  premium48Probe:(u,action=false)=>{
   const model=premiumModel(u);if(!model||!premiumReady())return null;
   const c=document.createElement('canvas');c.width=240;c.height=130;const ctx=c.getContext('2d');

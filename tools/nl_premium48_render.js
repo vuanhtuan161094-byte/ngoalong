@@ -39,7 +39,9 @@
  function formation(model,team){
   const dir=team==='e'?-1:1,wide=model.mountedVisual||model.family==='cavalry';
   const dense=['infantry','spear','archer'].includes(model.family)&&!wide;
-  const rows=wide?[[-24,-16],[24,-16],[-32,6],[32,6]]:dense?[-1,0,1].flatMap(r=>[-1,0,1].map(c=>[c*31+r*8,r*17])):[[0,-15],[-28,1],[28,1],[-17,18],[17,18]];
+  // Visual-only occupancy: the native screenshot showed three ranks hiding
+  // torsos/feet. Two staggered rows retain a readable squad silhouette.
+  const rows=wide?[[-28,-15],[28,-15],[-32,15],[32,15]]:dense?[[-40,-14],[-7,-14],[26,-14],[-26,14],[7,14],[40,14]]:[[-24,-15],[24,-15],[-29,15],[29,15]];
   return rows.map(([x,y])=>[x*dir,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
  }
  function motion(v,now,offset,team){

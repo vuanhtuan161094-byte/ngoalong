@@ -12,3 +12,10 @@ Parent: 9c81316e389f84c4153ec3b1ba19cc389250e395. Asset source: approved 48-mode
 
 ## Acceptance
 Local: 114 adapter assertions, 96/96 nonempty WebP cells and hash. CI candidate: actual native P2 combat with all 48 exact model probes, two distinct frames, native VFX, desktop 1280/mobile 390, save v5 and immutable unit/event state. WLY2 smoke checks original source fallback draw separately plus active premium path. No full runtime PASS until CI completes. No main merge.
+
+
+## R1 actual combat visual review — exact b4492b6a
+- Desktop #116 PASS; E03 native 1280×720 and replay manifest verified (Save v5, no duplicate rewards).
+- WLY2 #155 native source smoke, PREMIUM48 at 1280 and 390, VFX inventory and four-phase VFX PASS. Artifact 15929414924 has actual PNGs and report. On both viewports: 48 exact model probes, 328 premium draws, 16 attack-frame draws; save/unit/event invariants true.
+- WLY2 final FAIL: equipment QA selector strict-mode violation (two Wiki-mode elements). CI #645 final FAIL: mobile shop pagination test. Both are outside this presentation-only change.
+- Actual combat PNG shows dense three-rank infantry overlapping torsos/feet and faint side footing. R1 presentation-only candidate changes infantry/spear/archer to 6 sprites in two staggered ranks (28px separation), mounted and support families to 4 in two ranks (30px separation), and strengthens side marks. The native formation slots, unit HP/troop count, event phases, existing VFX, 96 sprites and Save remain unchanged. Layout QA added for all 48 appearances and both sides; post-fix exact-commit screenshot and CI required. Mobile canvas framing outside this troop-layout change.

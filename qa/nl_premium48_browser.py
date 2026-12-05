@@ -26,7 +26,7 @@ with sync_playwright() as p:
           const d=__NL_ART_D2_QA__,q=__P2_QA__,before=JSON.stringify(q.getGame());
           const models=rows.map(({u,want})=>{
             const idle=d.premium48Probe(u),attack=d.premium48Probe(u,true);
-            return {want,id:d.premium48Resolve(u),idle,attack};
+            return {want,id:d.premium48Resolve(u),idle,attack,player:d.premium48Layout({...u,team:'p'}),enemy:d.premium48Layout({...u,team:'e'})};
           });
           const examples={'1':'INF01','14':'INF02','2':'INF03','60':'INF04','133':'INF04','57':'SUP03','58':'DRM03','112':null,'104':null};
           const mobile=Object.entries(examples).map(([id,want])=>({id,want,actual:d.premium48Resolve({troop:'infantry',nlMobileTroop:{id}})}));
@@ -36,6 +36,19 @@ with sync_playwright() as p:
         assert all(x["id"]==x["want"] and x["idle"] and x["attack"] and x["idle"]["alpha"]>30 and
                    x["attack"]["alpha"]>30 and x["idle"]["index"]!=x["attack"]["index"] and
                    x["idle"]["hash"]!=x["attack"]["hash"] for x in audit["models"]),audit
+        # Check both mirrored sides of every exact model; guard against
+        # reintroducing the visually occluded third rank.
+        for x in audit["models"]:
+            p,e=x["player"],x["enemy"]
+            assert p["id"]==e["id"]==x["want"]
+            dense=p["family"] in ("infantry","spear","archer") and not p["wide"]
+            pts=p["points"]; ys=sorted(set(y for _,y in pts))
+            assert len(pts)==(6 if dense else 4) and len(ys)==2 and ys[1]-ys[0]>=28,(x["want"],pts)
+            assert sorted((-a,b) for a,b in pts)==sorted(tuple(t) for t in e["points"])
+            for y in ys:
+                xs=sorted(a for a,b in pts if b==y)
+                assert all(b-a>=33 for a,b in zip(xs,xs[1:])),(x["want"],xs)
+            assert max(abs(a) for a,b in pts)<=40
         assert all(x["want"]==x["actual"] for x in audit["mobile"]),audit["mobile"]
         if audit["legacy"] is not None: assert audit["legacy"] is True
         page.evaluate("""()=>{const q=__P2_QA__;q.beginBattle(1,'campaign');q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
