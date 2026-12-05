@@ -664,10 +664,11 @@ function nlhFastArt(system,id,name){
   return {background:scenes.towerBackground||scenes.battle,picture:'<div class="nlh-destiny-orbit">'+nodes+'</div>'};
  }
  if(system==='equipment'){
-  const gear=game.gear?.[id]||{},slots=Object.entries(SLOT_NAME||{});
-  return {background:scenes.towerBackground||scenes.city,picture:'<div class="nlh-equipment-dressing"><div class="nlh-dressing-hero">'+((nlhArt(id).character||nlhArt(id).portrait)?'<img src="'+(nlhArt(id).character||nlhArt(id).portrait)+'" alt="'+hsEsc(nlhHero(id).name)+'">':'')+'</div><div class="nlh-gear-art-grid">'+slots.map(([slot,label])=>{
-   const item=game.items?.find(x=>x.uid===gear[slot]),base=item&&EQUIPMENT[item.base],art=base&&window.__NL_ITEM_ART__?.equipmentBinding(base,item.base);
-   return '<div class="nlh-gear-art-slot" data-d01-slot="'+hsEsc(slot)+'" data-d01-uid="'+hsEsc(item?.uid||'')+'" data-d01-model-id="'+hsEsc(item?.base||'')+'" data-d01-art-provenance="'+hsEsc(art?.binding||'missing')+'">'+(art?.src?'<img src="'+art.src+'" alt="'+hsEsc(base.name)+'" data-art-item-id="'+hsEsc(item.base)+'" data-art-binding="'+hsEsc(art.binding)+'" title="'+hsEsc(['generated-category','representative'].includes(art.binding)?'Ảnh đại diện cùng nhóm':base.name)+'">':'<span class="e04-slot-symbol" aria-hidden="true">'+nlhGlyph('equipment')+'</span>')+'<b>'+hsEsc(label)+'</b><small>'+hsEsc(base?.name||'Trống')+'</small></div>';
+  const gear=game.gear?.[id]||{},slots=Object.entries(SLOT_NAME||{}).map(([slot,label])=>({slot,key:slot==='banner'?'artifact':slot,label:slot==='banner'?'Bảo vật':label}));
+  return {background:scenes.towerBackground||scenes.city,picture:'<div class="nlh-equipment-dressing"><div class="nlh-dressing-hero">'+((nlhArt(id).character||nlhArt(id).portrait)?'<img src="'+(nlhArt(id).character||nlhArt(id).portrait)+'" alt="'+hsEsc(nlhHero(id).name)+'">':'')+'</div><div class="nlh-gear-art-grid">'+slots.map(({slot,key,label})=>{
+   const uid=gear[key]??(key==='artifact'?gear.banner:null);
+   const item=game.items?.find(x=>uid!=null&&String(x.uid)===String(uid)),base=item&&EQUIPMENT[item.base],art=base&&window.__NL_ITEM_ART__?.equipmentBinding(base,item.base);
+   return '<div class="nlh-gear-art-slot" data-d01-slot="'+hsEsc(key)+'" data-d01-native-slot="'+hsEsc(slot)+'" data-d01-uid="'+hsEsc(item?.uid||'')+'" data-d01-model-id="'+hsEsc(item?.base||'')+'" data-d01-art-provenance="'+hsEsc(art?.binding||'missing')+'">'+(art?.src?'<img src="'+art.src+'" alt="'+hsEsc(base.name)+'" data-art-item-id="'+hsEsc(item.base)+'" data-art-binding="'+hsEsc(art.binding)+'" title="'+hsEsc(['generated-category','representative'].includes(art.binding)?'Ảnh đại diện cùng nhóm':base.name)+'">':'<span class="e04-slot-symbol" aria-hidden="true">'+nlhGlyph('equipment')+'</span>')+'<b>'+hsEsc(label)+'</b><small>'+hsEsc(base?.name||'Trống')+'</small></div>';
   }).join('')+'</div></div>'};
  }
  return null;
