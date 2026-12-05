@@ -586,13 +586,13 @@ function nlhMobileAwakeningPanel(id){
  const exact=nlMobileHeroApi?.quality(id),q=nlMobileHeroApi.next(id),wallet=game.nlContentC?.mobileHeroMaterials||{};
  const materials=q?.valid?Object.entries(q.material).map(([name,amount])=>{
    const have=wallet[name]||0,missing=Math.max(0,amount-have),quote=missing?nlMobileHeroApi.materialQuote(id,name,missing):null;
-   return '<div class="nlh-action-row"><span>'+hsEsc(name)+' · '+nlhFmt(have)+'/'+nlhFmt(amount)+'</span>'+
-   (quote?'<button class="nlh-button" data-nlh-action="mobileMaterial" data-nlh-name="'+hsEsc(name)+'" data-nlh-count="'+missing+'" '+(battle||game.silver<quote.silver?'disabled':'')+'>Đổi '+nlhFmt(missing)+' · '+nlhFmt(quote.silver)+' Bạc</button>':'')+'</div>';
+   return '<div class="nlh-action-row rc-c02-material-row"><span class="rc-c02-material-label">'+hsEsc(name)+' · '+nlhFmt(have)+'/'+nlhFmt(amount)+'</span>'+
+   (quote?'<button class="nlh-button rc-c02-material-exchange" data-nlh-action="mobileMaterial" data-nlh-name="'+hsEsc(name)+'" data-nlh-count="'+missing+'" '+(battle||game.silver<quote.silver?'disabled':'')+'>Đổi '+nlhFmt(missing)+' · '+nlhFmt(quote.silver)+' Bạc</button>':'')+'</div>';
  }).join(''):'';
- return '<div class="nlh-section-head"><span>Giác Ngộ · '+hsEsc(exact.name)+'</span><span class="nlh-status">'+hsEsc(exact.growth.qn)+'</span></div>'+
- '<h3 class="nlh-section-title">Giác ngộ theo phẩm chất nguồn</h3>'+nlhMobileSourcePanel(id)+
- (!q?'<p>Đã đạt phẩm chất tối đa có dữ liệu.</p>':'<div class="nlh-feature-panel"><b>Bậc tiếp: '+hsEsc(q.name)+'</b><p>'+hsEsc(q.stage?.access||'Chưa xác minh đường nhận')+'</p>'+materials+
- (q.valid?'<button class="nlh-button" data-nlh-action="mobileAwaken" '+(!nlMobileHeroApi.canAwaken(id)?'disabled':'')+'>Giác ngộ · cần Chỉ huy '+q.gate+'</button>':'<p>Thiếu bảng chi phí nguồn: chưa mở giao dịch.</p>')+
+ return '<div class="nlh-section-head rc-c02-head"><span>Giác Ngộ · '+hsEsc(exact.name)+'</span><span class="nlh-status">'+hsEsc(exact.growth.qn)+'</span></div>'+
+ '<h3 class="nlh-section-title rc-c02-title">Giác ngộ theo phẩm chất nguồn</h3>'+nlhMobileSourcePanel(id)+
+ (!q?'<p>Đã đạt phẩm chất tối đa có dữ liệu.</p>':'<div class="nlh-feature-panel rc-c02-next"><b>Bậc tiếp: '+hsEsc(q.name)+'</b><p class="rc-c02-access">'+hsEsc(q.stage?.access||'Chưa xác minh đường nhận')+'</p>'+materials+
+ (q.valid?'<button class="nlh-button rc-c02-awaken" data-nlh-action="mobileAwaken" '+(!nlMobileHeroApi.canAwaken(id)?'disabled':'')+'>Giác ngộ · cần Chỉ huy '+q.gate+'</button>':'<p>Thiếu bảng chi phí nguồn: chưa mở giao dịch.</p>')+
  '<p class="nlh-source-note">'+(q.classification==='SIMULATED_MISSING_AWAKENING_COST'?'Bảng chi phí nguồn chưa đầy đủ: giữ nguyên nguyên liệu đã biết, bổ sung Ấn Giác Ngộ mô phỏng.':'Số lượng nguyên liệu lấy nguyên Wiki.')+' Đường đổi Bạc và ngưỡng chưa có nguồn là mô phỏng.</p></div>')+nlhMobileResetPanel(id);
 }
 function nlhMobileSourcePanel(id){
@@ -603,9 +603,9 @@ function nlhMobileSourcePanel(id){
  if(!ranks.length)return '';
  const current=nlMobileHeroApi?.quality(id)?.growth||ranks[0],next=ranks.find(r=>r.q>current.q);
  const stage=(record.stages||[]).filter(t=>t.q<=current.q).sort((a,b)=>a.q-b.q).at(-1),nextStage=(record.stages||[]).find(t=>t.q===next?.q);
- return '<div class="nlh-feature-panel"><b>Phẩm chất · '+hsEsc(current.qn||current.q)+'</b><p class="nlh-copy">Chỉ Huy '+current.lead+' · Võ '+current.war+' · Trí '+current.int+' · tăng trưởng nguồn '+current.gl+'/'+current.gw+'/'+current.gi+'</p>'+
- (stage?.skill?'<p class="nlh-copy">Chiến pháp nguồn: '+hsEsc(stage.skill.name)+' · '+hsEsc(stage.skill.desc||'')+'</p>':'')+
- (next?'<p class="nlh-copy">Bậc tiếp: '+hsEsc(next.qn||next.q)+' · '+(nextStage?.cost||[]).map(x=>hsEsc(x.name)+' × '+nlhFmt(x.qty)).join(' · ')+'</p>':'')+
+ return '<div class="nlh-feature-panel rc-c02-current"><b>Phẩm chất · '+hsEsc(current.qn||current.q)+'</b><p class="nlh-copy rc-c02-stats">Chỉ Huy '+current.lead+' · Võ '+current.war+' · Trí '+current.int+' · tăng trưởng nguồn '+current.gl+'/'+current.gw+'/'+current.gi+'</p>'+
+ (stage?.skill?'<p class="nlh-copy rc-c02-skill">Chiến pháp nguồn: '+hsEsc(stage.skill.name)+' · '+hsEsc(stage.skill.desc||'')+'</p>':'')+
+ (next?'<p class="nlh-copy rc-c02-source-cost">Bậc tiếp: '+hsEsc(next.qn||next.q)+' · '+(nextStage?.cost||[]).map(x=>hsEsc(x.name)+' × '+nlhFmt(x.qty)).join(' · ')+'</p>':'')+
  '<p class="nlh-source-note">Thuộc tính và chi phí giác ngộ có bảng nguồn đã nối runtime. Chiến pháp phức hợp, tăng trưởng theo cấp và nguồn chiêu mộ còn cần đối soát.</p></div>';
 }
 function nlhSkillPanel(id){

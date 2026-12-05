@@ -502,6 +502,60 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["allVisible"] and "tối đa" in metrics["note"].lower()
                                 and "giới hạn cấp" in metrics["cap"].lower()):
                             raise RuntimeError("C01 native quote/visual/batch acceptance failed: "+str(metrics))
+                    if system == "awakening":
+                        # Source-locked display only: never transact or rewrite the current Save.
+                        metrics = page.locator('.nlh-root[data-premium-system="awakening"]').evaluate("""root => {
+                            const id=root.dataset.heroId;
+                            const api=typeof nlMobileHeroApi!=='undefined'?nlMobileHeroApi:null;
+                            const current=api?.quality(id),next=api?.next(id);
+                            const game=window.__P2_QA__?.getGame?.();
+                            const currentPanel=root.querySelector('.rc-c02-current');
+                            const nextPanel=root.querySelector('.rc-c02-next');
+                            const grade=root.querySelector('.rc-c02-head .nlh-status');
+                            const currentName=currentPanel?.querySelector(':scope>b')?.textContent?.trim()||'';
+                            const nextName=nextPanel?.querySelector(':scope>b')?.textContent?.trim()||'';
+                            const items=[...root.querySelectorAll('.rc-c02-material-row')];
+                            const stock=game?.nlContentC?.mobileHeroMaterials||{};
+                            const expected=next?.valid?Object.entries(next.material||{}):[];
+                            const rows=items.map((row,i)=>{
+                                const pair=expected[i],have=Number(stock[pair?.[0]]||0);
+                                const missing=Math.max(0,Number(pair?.[1]||0)-have);
+                                const button=row.querySelector('button[data-nlh-action="mobileMaterial"]');
+                                const label=row.querySelector('.rc-c02-material-label');
+                                return {name:pair?.[0],have,missing,
+                                    sourceLabel:!!pair&&label?.textContent.startsWith(pair[0]+' · '),
+                                    nativeAction:!button||button.dataset.nlhName===pair[0]
+                                      &&Number(button.dataset.nlhCount)===missing,
+                                    height:row.getBoundingClientRect().height};
+                            });
+                            const action=nextPanel?.querySelector('button[data-nlh-action="mobileAwaken"]');
+                            const rect=action?.getBoundingClientRect(),well=root.querySelector('.rc-v3-hero-infowell')?.getBoundingClientRect();
+                            const status=grade?.getBoundingClientRect();
+                            const switchRect=root.querySelector('[data-rc-hero-open="roster"]')?.getBoundingClientRect();
+                            const img=root.querySelector('.nlh-profile img.nlh-character');
+                            return {heroId:id,saveVersion:game?.version,native:!!api&&!!current,
+                                gradeSource:current?.growth?.qn||'',gradeShown:grade?.textContent?.trim()||'',
+                                currentName,nextName,nextSource:next?.name||'',
+                                nextValid:!!next?.valid,materialCount:items.length,sourceCount:expected.length,
+                                rows,artLoaded:!!img&&img.complete&&img.naturalWidth>0,
+                                gateExact:!next?.valid||!!action&&action.disabled===!api.canAwaken(id)
+                                  &&action.textContent.includes(String(next.gate)),
+                                onlyNativeAwaken:(nextPanel?.querySelectorAll('[data-nlh-action="mobileAwaken"]').length||0) <= 1,
+                                actionFits:!action||!!rect&&!!well&&rect.left>=well.left-1&&rect.right<=well.right+1,
+                                headerClear:!!status&&!!switchRect&&status.width>0
+                                  &&status.right+8<=switchRect.left};
+                        }""")
+                        print("C02_R1_NATIVE_AWAKENING_VISUAL "+json.dumps(metrics,ensure_ascii=False),flush=True)
+                        if not (metrics["heroId"] and metrics["saveVersion"] == 5
+                                and metrics["native"] and metrics["artLoaded"]
+                                and metrics["gradeShown"] == metrics["gradeSource"]
+                                and metrics["gradeSource"] in metrics["currentName"]
+                                and (not metrics["nextSource"] or metrics["nextSource"] in metrics["nextName"])
+                                and metrics["materialCount"] == metrics["sourceCount"]
+                                and all(x["sourceLabel"] and x["nativeAction"] and x["height"] >= 32 for x in metrics["rows"])
+                                and metrics["gateExact"] and metrics["onlyNativeAwaken"]
+                                and metrics["actionFits"] and metrics["headerClear"]):
+                            raise RuntimeError("C02 source quality/material/action/layout regression: "+str(metrics))
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
 
                 # D03 uses the native Save v5 equipment transaction inside the
