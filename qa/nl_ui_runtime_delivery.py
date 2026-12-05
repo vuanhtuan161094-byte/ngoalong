@@ -826,6 +826,73 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and m["passive"] and m["fits"] and m["clear"]
                                 and m["artwork"] and m["resource"]):
                             raise RuntimeError("C06 native source seal, P2 and layout acceptance: "+str(m))
+                    if system == "destiny":
+                        m=page.locator('.nlh-root[data-premium-system="destiny"]').evaluate("""root=>{
+                          const api=window.__NL_HERO_SYSTEMS_QA__,g=window.__P2_QA__?.getGame?.(),id=root.dataset.heroId,
+                          a=api?.c07Audit?.(id),cov=api?.c07Coverage?.(),panel=root.querySelector('.rc-c07-shell'),
+                          option=a?.options.find(x=>x.name===a.selected),rows=[...(panel?.querySelectorAll('.rc-c07-stat')||[])],
+                          steps=[...(panel?.querySelectorAll('.rc-c07-step')||[])],choices=[...(panel?.querySelectorAll('.rc-c07-choice')||[])];
+                          const exact=!!option&&rows.length===option.effects.length&&rows.every((x,i)=>{
+                            const row=option.effects[i],cur=a.rank?String(row.series[a.rank-1]):'0',nxt=a.quote?String(row.series[a.quote.level-1]):'unknown';
+                            return Number(x.dataset.c07Stat)===i&&x.dataset.c07Current===cur&&x.dataset.c07Next===nxt
+                              &&x.querySelector('span')?.textContent===row.label;
+                          });
+                          const levels=steps.length===10&&steps.every((x,i)=>Number(x.dataset.c07Step)===i+1
+                            &&x.dataset.c07State===(i+1<=a.rank?'done':i+1===a.rank+1?'next':'locked'));
+                          const selected=choices.length===a.options.length&&choices.filter(x=>x.classList.contains('preview')).length===1
+                            &&choices.every((x,i)=>x.dataset.nlhName===a.options[i].name)
+                            &&panel.dataset.c07Name===a.selected;
+                          const cost=!!panel&&Number(panel.dataset.c07Level)===a.rank
+                            &&Number(panel.dataset.c07Stage)===a.stage&&Number(panel.dataset.c07Commander)===a.commander
+                            &&Number(panel.dataset.c07Gate)===a.gate
+                            &&panel.dataset.c07Open===(a.open?'1':'0')&&panel.dataset.c07Pay===(a.payable?'1':'0')
+                            &&Number(panel.dataset.c07Silver)===(a.quote?.currency.silver||0)
+                            &&Number(panel.dataset.c07Merit)===(a.quote?.currency.merit||0)
+                            &&Number(panel.dataset.c07Stone)===(a.quote?.materials.temperingStone||0)
+                            &&Number(panel.dataset.c07Jade)===(a.quote?.materials.destinyJade||0)
+                            &&Number(panel.dataset.c07Blank)===(a.quote?.materials.blank||0);
+                          const up=panel?.querySelector('[data-nlh-action="sourceUpgrade"]'),
+                            equip=panel?.querySelector('[data-nlh-action="sourceEquip"]'),
+                            on=a.equipped===a.selected&&a.rank>0,
+                            can=!!a.quote&&a.open&&a.owned&&!a.battle&&a.commander>=a.gate&&a.payable;
+                          const actions=(a.quote?!!up&&up.dataset.nlhKind==='destiny'&&up.dataset.nlhName===a.selected&&up.disabled===!can:!up)
+                            &&(a.rank>0&&!on?!!equip&&equip.dataset.nlhName===a.selected&&equip.disabled===!(!a.battle&&a.owned):!equip);
+                          const body=root.querySelector('.nlh-main-body')?.getBoundingClientRect(),rect=panel?.getBoundingClientRect(),
+                            rank=panel?.querySelector('.rc-c07-head>strong')?.getBoundingClientRect(),
+                            switcher=root.querySelector('[data-rc-hero-open="roster"]')?.getBoundingClientRect(),
+                            btn=up?.getBoundingClientRect(),
+                            fits=!!body&&!!rect&&rect.top>=body.top-2&&rect.bottom<=body.bottom+2
+                              &&rect.left>=body.left-2&&rect.right<=body.right+2&&(!btn||btn.bottom<=body.bottom),
+                            clear=!!rank&&!!switcher&&rank.right+8<=switcher.left;
+                          const stage=[...root.querySelectorAll('.e04-stage-destiny .nlh-destiny-node')],
+                            images=stage.map(n=>n.querySelector('img')),
+                            art=stage.length===a.options.length&&images.every(im=>!!im&&im.complete&&im.naturalWidth>0)
+                              &&images.every(im=>['family','category'].includes(im.dataset.artBinding))
+                              &&stage.every(n=>/đại diện|theo loại/.test(n.textContent.toLowerCase()));
+                          const drawer=panel?.querySelector('.rc-c07-resources summary'),old=root.querySelector('.nlh-main-body>.nlh-material-drawer'),
+                            pager=root.querySelector('.nlh-detail-pager'),
+                            resource=!!drawer&&!old&&(!pager||getComputedStyle(pager).display==='none');
+                          return {hero:id,save:g?.version,coverage:cov,sourceId:a?.sourceId,count:a?.options.length,
+                            selected:a?.selected,exact,levels,cost,actions,selectedState:selected,fits,clear,art,resource,
+                            bindings:images.map(i=>i?.dataset.artBinding||'')};
+                        }""")
+                        print("C07_R1_SOURCE_DESTINY_RUNTIME "+json.dumps(m,ensure_ascii=False),flush=True)
+                        cov=m.get("coverage") or {}
+                        if not (m["save"]==5 and m["sourceId"] and m["count"]>=2
+                                and cov.get("total")==374 and cov.get("unique")==374
+                                and cov.get("source",0)>0 and not cov.get("invalid")
+                                and cov.get("source",0)+cov.get("fallback",0)==374
+                                and m["exact"] and m["levels"] and m["cost"] and m["actions"]
+                                and m["selectedState"] and m["fits"] and m["clear"]
+                                and m["art"] and m["resource"]):
+                            raise RuntimeError("C07 source/rank/cost/P2/art/Save/layout: "+str(m))
+                        before=page.evaluate("JSON.stringify(window.__P2_QA__.getGame().heroDevelopment)")
+                        page.locator('.rc-c07-choice').nth(1).click()
+                        selected=page.locator('.rc-c07-shell').get_attribute('data-c07-name')
+                        after=page.evaluate("JSON.stringify(window.__P2_QA__.getGame().heroDevelopment)")
+                        if selected==m["selected"] or before!=after:
+                            raise RuntimeError("C07 preview changed Save or failed to change focus")
+                        page.locator('.rc-c07-choice').first.click()
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
                     if system == "troops":
                         # C03: switching a source unit in the existing dropdown is a

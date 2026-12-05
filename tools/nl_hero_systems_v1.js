@@ -444,7 +444,57 @@ function nlhC06Coverage(){
  const invalid=sourced.filter(x=>!Array.isArray(x.seal.skillDescs)||!x.seal.skillDescs.length||x.seal.skillDescs.some(s=>typeof s!=='string'||!s.trim()));
  return {total:ids.length,unique:new Set(ids).size,mobileAliases:mobile.length,source:sourced.length,fallback:ids.length-sourced.length,invalid:invalid.map(x=>x.id)};
 }
+// C07-R1: Preview focus is transient UI state, never persisted to Save v5.
+const nlhC07Preview=new Map();
+function nlhC07Option(id,opts){const p=nlhC07Preview.get(id),active=nlhSourceProgress(id).destiny;return opts.find(o=>o.name===p)||opts.find(o=>o.name===active)||opts[0]||null;}
+function nlhC07Panel(id){
+ const opts=nlhSourceOptions(id);if(!opts.length)return nlhC07Fallback(id);
+ const o=nlhC07Option(id,opts),m=nlhSourceProgress(id),rank=nlhSourceRank(id,o.name),q=nlhSourceQuote(id,'destiny',o.name);
+ const camp=nlhStage(),need=SYS.destiny.unlock.campaignClears,opened=nlhIsOpen('destiny'),commander=game.nlContentC?.mobileCommanderLevel||10;
+ const city=q?.gate||400,owned=nlhOwned(id),payable=!!q&&nlhCanPay(q.currency,q.materials),equipped=m.destiny===o.name&&rank>0;
+ const can=!!q&&opened&&owned&&!battle&&commander>=q.gate&&payable;
+ const choices=opts.map((x,i)=>{const n=nlhSourceRank(id,x.name),on=m.destiny===x.name&&n>0;return '<button type="button" class="rc-c07-choice '+(o.name===x.name?'preview':'')+' '+(on?'equipped':'')+'" data-nlh-action="c07Focus" data-nlh-name="'+hsEsc(x.name)+'" data-c07-choice="'+i+'"><small>'+(on?'ĐANG TRANG BỊ':'MỆNH CÁCH '+(i+1))+'</small><b>'+hsEsc(x.name)+'</b><em>Lv '+n+'/10</em></button>';}).join('');
+ const steps=Array.from({length:10},(_,i)=>{const n=i+1,s=n<=rank?'done':n===rank+1?'next':'locked';return '<span class="rc-c07-step '+s+'" data-c07-step="'+n+'" data-c07-state="'+s+'">'+n+'</span>';}).join('');
+ const rows=o.effects.map((x,i)=>{const a=rank?(x.series[rank-1]??null):0,b=q?(x.series[q.level-1]??null):null;return '<div class="rc-c07-stat '+(String(b||'').startsWith('-')?'negative':'')+'" data-c07-stat="'+i+'" data-c07-current="'+hsEsc(a===null?'unknown':a)+'" data-c07-next="'+hsEsc(b===null?'unknown':b)+'"><span>'+hsEsc(x.label)+'</span><b>'+hsEsc(a===null?'—':a)+'</b><em>'+(b===null?'—':'→ '+hsEsc(b))+'</em></div>';}).join('');
+ const upgrade=q?'<button type="button" class="nlh-button rc-c07-upgrade" data-nlh-action="sourceUpgrade" data-nlh-kind="destiny" data-nlh-name="'+hsEsc(o.name)+'" '+(!can?'disabled':'')+'>Nâng cấp Lv '+q.level+'</button>':'<b class="rc-c07-equipped">Đã đạt 10/10</b>';
+ const equip=rank&&!equipped?'<button type="button" class="nlh-button secondary rc-c07-equip" data-nlh-action="sourceEquip" data-nlh-name="'+hsEsc(o.name)+'" '+(battle||!owned?'disabled':'')+'>Trang bị</button>':'<span class="rc-c07-equipped">'+(equipped?'Đang trang bị':'Chưa sở hữu')+'</span>';
+ const reason=!opened?'Cần vượt '+need+' ải':commander<city?'Chỉ huy đại diện chưa đạt '+city:battle?'Đang chiến đấu':!q?'Đã tối đa':!payable?'Thiếu tài nguyên':'Có thể nâng cấp';
+ const mat=nlhsState().materials,price=q?nlhCostText(q.currency,q.materials):'Đã tối đa';
+ return '<section class="rc-c07-shell" data-c07-mode="source" data-c07-hero="'+hsEsc(id)+'" data-c07-source="'+hsEsc(nlhSourceRecord(id)?.id||'')+'" data-c07-name="'+hsEsc(o.name)+'" data-c07-level="'+rank+'" data-c07-equipped="'+hsEsc(m.destiny||'')+'" data-c07-open="'+(opened?'1':'0')+'" data-c07-stage="'+camp+'" data-c07-commander="'+commander+'" data-c07-gate="'+city+'" data-c07-pay="'+(payable?'1':'0')+'" data-c07-silver="'+(q?.currency.silver||0)+'" data-c07-merit="'+(q?.currency.merit||0)+'" data-c07-stone="'+(q?.materials.temperingStone||0)+'" data-c07-jade="'+(q?.materials.destinyJade||0)+'" data-c07-blank="'+(q?.materials.blank||0)+'">'+
+ '<header class="rc-c07-head"><div><small>MỆNH CÁCH · CHỈ SỐ MOBILE NGUỒN</small><h3>'+hsEsc(o.name)+'</h3><p>'+hsEsc(nlhHero(id).name)+' · '+opts.length+' lựa chọn theo ID tướng</p></div><strong>'+rank+'<small>/10</small></strong></header>'+
+ '<div class="rc-c07-choices">'+choices+'</div><div class="rc-c07-track" aria-label="Mười bậc Mệnh Cách">'+steps+'</div>'+
+ '<div class="rc-c07-main"><section class="rc-c07-stats"><header><b>Thuộc tính Mệnh Cách</b><small>Hiện tại / cấp tiếp</small></header><div class="rc-c07-statlist">'+rows+'</div></section>'+
+ '<aside class="rc-c07-side"><header><b>Điều kiện & P2</b><small>'+(equipped?'ĐANG TRANG BỊ':'XEM TRƯỚC')+'</small></header>'+
+ '<div class="rc-c07-gates"><div class="'+(opened?'met':'')+'"><b>Chiến dịch '+need+'</b><small>Đã vượt '+camp+' ải</small></div><div class="'+(commander>=city?'met':'')+'"><b>Chỉ huy đại diện '+city+'</b><small>Hiện tại '+commander+'</small></div></div>'+
+ '<div class="rc-c07-p2"><small>LIÊN KẾT CHIẾN ĐẤU P2</small><b>'+(equipped?'Đang áp dụng chỉ số nguồn':'Chưa áp dụng lựa chọn này')+'</b><p>'+(equipped?'Chỉ số của cấp '+rank+' đi qua adapter nlhSourceModifiers; các nhãn chưa nhận dạng không tạo thêm sát thương.':'Chỉ xem trước không đổi Save hoặc sức mạnh. Nâng cấp sẽ tự trang bị Mệnh Cách này.')+'</p></div>'+
+ '<details class="rc-c07-resources"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details></aside></div>'+
+ '<footer class="rc-c07-foot"><div class="rc-c07-price"><small>PHÍ NÂNG · MÔ PHỎNG</small><b>'+hsEsc(price)+'</b><span>Đá Tôi Luyện '+nlhFmt(mat.temperingStone||0)+'/'+nlhFmt(q?.materials.temperingStone||0)+' · Ngọc '+nlhFmt(mat.destinyJade||0)+'/'+nlhFmt(q?.materials.destinyJade||0)+'</span></div><div class="rc-c07-actions">'+upgrade+equip+'<small>'+hsEsc(reason)+'</small></div></footer>'+
+ '<small class="rc-c07-note">SOURCE: tên, loại và chuỗi chỉ số 10 cấp. SIMULATED: phí/ải 24. Cổng cấp 400 dùng Chỉ huy đại diện offline; chỉ Mệnh Cách trang bị tác động P2.</small></section>';
+}
+function nlhC07Fallback(id){
+ const d=nlhsHero(id),choices=(SYS.destiny.options||[]).map(x=>'<button class="rc-c07-choice '+(d.destinyId===x.id?'equipped':'')+'" data-nlh-action="destiny" data-nlh-destiny="'+x.id+'" '+(!nlhIsOpen('destiny')||battle?'disabled':'')+'><small>'+(d.destinyId===x.id?'ĐANG CHỌN':'CHỌN HƯỚNG')+'</small><b>'+hsEsc(x.name)+'</b><em>'+hsEsc(x.effect)+'</em></button>').join('');
+ const level=d.destinyLevel,cap=SYS.destiny.maxLevel,next=level+1,quote=d.destinyId&&next<=cap?nlhCostText(nlhCurrency(next,'destiny'),nlhMaterialCost(next,'destiny')):'Chọn hướng để tiếp tục';
+ const steps=Array.from({length:cap},(_,i)=>'<span class="rc-c07-step '+(i+1<=level?'done':i+1===next?'next':'locked')+'">'+(i+1)+'</span>').join('');
+ const eligible=!!d.destinyId&&nlhIsOpen('destiny')&&!battle&&next<=cap&&nlhCanPay(nlhCurrency(next,'destiny'),nlhMaterialCost(next,'destiny'));
+ const action=d.destinyId&&next<=cap?'<button class="nlh-button rc-c07-upgrade" data-nlh-action="upgrade" data-nlh-system="destiny" '+(!eligible?'disabled':'')+'>Nâng cấp Lv '+next+'</button>':'<span class="rc-c07-equipped">'+(d.destinyId?'Đã tối đa':'Chưa chọn hướng')+'</span>';
+ return '<section class="rc-c07-shell rc-c07-fallback" data-c07-mode="simulated" data-c07-hero="'+hsEsc(id)+'"><header class="rc-c07-head"><div><small>MỆNH CÁCH · MÔ PHỎNG</small><h3>Ba hướng Thiên Mệnh</h3><p>'+hsEsc(nlhHero(id).name)+' · không có Mệnh Cách nguồn theo ID</p></div><strong>'+level+'<small>/'+cap+'</small></strong></header><div class="rc-c07-choices">'+choices+'</div><div class="rc-c07-track">'+steps+'</div><div class="rc-c07-fallback-copy"><b>Lộ trình mô phỏng của dự án</b><p>Chọn một trong ba hướng Chiến · Thủ · Mưu. Chỉ hướng đang trang bị có hiệu lực, không cộng dồn ba hướng.</p><p>Điều kiện sau ải 24, mọi cấp, giá và công thức +Công/+HP/+Thủ là mô phỏng; không phải dữ liệu gốc Mobile.</p></div><footer class="rc-c07-foot"><div class="rc-c07-price"><small>PHÍ NÂNG · MÔ PHỎNG</small><b>'+hsEsc(quote)+'</b></div><div class="rc-c07-actions">'+action+'</div></footer><details class="rc-c07-resources"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details><small class="rc-c07-note">Không gán ảnh hoặc chỉ số Mệnh Cách Mobile khi nguồn không có hồ sơ.</small></section>';
+}
+function nlhC07Audit(id){
+ const opts=nlhSourceOptions(id),s=opts.length?(opts.find(x=>x.name===nlhC07Preview.get(id))||opts.find(x=>x.name===nlhSourceProgress(id).destiny)||opts[0]):null;
+ const m=nlhSourceProgress(id),rank=s?nlhSourceRank(id,s.name):0,quote=s?nlhSourceQuote(id,'destiny',s.name):null;
+ return {id,sourceId:nlhSourceRecord(id)?.id||null,options:structuredClone(opts),selected:s?.name||null,
+  rank,equipped:m.destiny||null,quote:quote?structuredClone(quote):null,stage:nlhStage(),campaignGate:SYS.destiny.unlock.campaignClears,
+  commander:game.nlContentC?.mobileCommanderLevel||10,gate:quote?.gate||400,open:nlhIsOpen('destiny'),
+  owned:nlhOwned(id),battle:!!battle,payable:!!quote&&nlhCanPay(quote.currency,quote.materials),save:game.version};
+}
+function nlhC07Coverage(){
+ const mobile=Object.keys(NL_CONTENT_C.mobileHeroSource?.runtimeAliases||{}),extra=['xun'].filter(id=>Object.hasOwn(HEROES,id)&&!mobile.includes(id)),ids=[...new Set([...mobile,...extra])];
+ const all=ids.map(id=>({id,options:nlhSourceOptions(id)})),source=all.filter(x=>x.options.length);
+ const invalid=source.filter(x=>x.options.some(o=>!o.name||!Array.isArray(o.effects)||!o.effects.length||o.effects.some(e=>typeof e.label!=='string'||!Array.isArray(e.series)||e.series.length<10)));
+ return {total:ids.length,unique:new Set(ids).size,source:source.length,fallback:ids.length-source.length,optionProfiles:source.reduce((n,x)=>n+x.options.length,0),invalid:invalid.map(x=>x.id)};
+}
 function nlhSourcePanel(id,system){
+ if(system==='destiny')return nlhC07Panel(id);
  if(system==='weapon')return nlhC05SourceWeapon(id);
  const weapon=system==='weapon',w=weapon?nlhSourceWeapon(id):null,opts=weapon?(w?[w]:[]):nlhSourceOptions(id);
  if(!opts.length)return null;
@@ -604,12 +654,12 @@ function nlhFastArt(system,id,name){
  }
  if(system==='inheritance')return {background:scenes.towerBackground||scenes.battle,picture:img(pack.seal?.[name],name,'exact')||img(window.__NL_ITEM_ART__?.seal(),name,'family')||missing};
  if(system==='destiny'){
-  const opts=nlhSourceOptions(id),active=nlhSourceProgress(id).destiny;
+  const opts=nlhSourceOptions(id),active=nlhSourceProgress(id).destiny,preview=nlhC07Preview.get(id);
   const legacy=[{name:'Chiến',category:'attack'},{name:'Thủ',category:'defense'},{name:'Mưu',category:'tactic'}];
   const nodes=(opts.length?opts:legacy).map(o=>{
    const cat=o.category||'tactic',key=cat==='attack'?'Hổ Khiếu Sư Hống':cat==='defense'?'Công Thủ Kiêm Bị':'Di Tinh Hoán Nhật';
-   const src=pack.seal?.[key];
-   return '<div class="nlh-destiny-node '+(active===o.name?'active':'')+'">'+(src?'<img data-art-binding="category" src="'+src+'" alt="">':'<span class="e04-destiny-placeholder" aria-hidden="true" data-art-binding="placeholder">✧</span>')+'<b>'+hsEsc(o.name)+'</b><small>'+nlhSourceRank(id,o.name)+'/10</small></div>';
+   const src=pack.seal?.[key]||window.__NL_ITEM_ART__?.seal(),binding=pack.seal?.[key]?'category':'family';
+   return '<button type="button" data-nlh-action="c07Focus" data-nlh-name="'+hsEsc(o.name)+'" class="nlh-destiny-node '+(active===o.name?'active':'')+' '+(preview===o.name?'preview':'')+'">'+(src?'<img data-art-binding="'+binding+'" src="'+src+'" alt="">':'<span class="e04-destiny-placeholder" aria-hidden="true">✧</span>')+'<small class="rc-c07-artlabel">'+(src?(binding==='category'?'Biểu trưng theo loại':'Ảnh đại diện cùng loại'):'Chưa có ảnh')+'</small><b>'+hsEsc(o.name)+'</b><small>'+nlhSourceRank(id,o.name)+'/10</small></button>';
   }).join('');
   return {background:scenes.towerBackground||scenes.battle,picture:'<div class="nlh-destiny-orbit">'+nodes+'</div>'};
  }
@@ -914,11 +964,7 @@ function nlhSystemBody(system,id){
  if(system==='specialWeapon'&&nlhSourceWeapon(id))return nlhSourcePanel(id,'weapon');
  if(system==='specialWeapon')return '<div class="nlh-section-head"><span>Vũ Khí Đặc Biệt · '+hsEsc(h.name)+'</span><span class="nlh-status">'+hsEsc(nlhGateText(system))+'</span></div><h3 class="nlh-section-title">'+hsEsc(({guan:'Thanh Long Yển Nguyệt Đao',zhao:'Long Đảm Lượng Ngân Thương',zhang:'Trượng Bát Xà Mâu',cao:'Ỷ Thiên Kiếm',liu:'Song Cổ Kiếm',lu:'Phương Thiên Họa Kích','wiki-mobile-hero-083':'Bạch Vũ Phiến'})[id]||'Bảo Binh Bản Mệnh')+'</h3><p class="nlh-copy">Vũ khí riêng gắn theo ID tướng, tăng Vật Công, Pháp Công (Chiến pháp) và Mưu Công (Kế sách) đồng thời. SIMULATED; không chiếm ô trang bị thường.</p>'+nlhQuotePanel(system,id,dev.weaponLevel,skill.maxLevel,'Mỗi cấp: +2,5% Công và hiệu lực Chiến/Mưu Công.')+'<p class="nlh-source-note">Mở sau ải 8; Tinh Thiết Đặc Vũ và phí nâng cấp đều là dữ liệu dự án.</p>';
  if(system==='inheritance')return nlhC06Panel(id);
- if(system==='destiny'){
-  const source=nlhSourcePanel(id,'destiny');if(source)return source;
-  const opts=skill.options||[],opened=nlhIsOpen(system),names={war:'Thiên Uy',guard:'Long Thủ',tactic:'Tinh Cơ'};
-  return '<div class="nlh-section-head"><span>Mệnh Cách · '+hsEsc(h.name)+'</span><span class="nlh-status">'+(opened?'Mở sau ải 24':'Khóa · 24')+'</span></div><h3 class="nlh-section-title">Chọn một mệnh cách đang trang bị</h3><p class="nlh-copy">Nguồn VNG Mobile xác nhận hệ Mệnh Cách mở ở Thành Chính cấp 400 và vật liệu gồm Đá Tôi Luyện, Mệnh Hồn Luyện Ngọc, Phôi. Mọi cấp/chi phí ở đây là SIMULATED.</p><div class="nlh-choice-grid">'+opts.map(o=>'<button class="nlh-choice '+(dev.destinyId===o.id?'selected':'')+'" data-nlh-action="destiny" data-nlh-destiny="'+o.id+'" '+(!opened||battle?'disabled':'')+'><b>'+hsEsc(o.name)+'</b><small>'+hsEsc(o.effect)+'</small></button>').join('')+'</div>'+(dev.destinyId?nlhQuotePanel(system,id,dev.destinyLevel,skill.maxLevel,names[dev.destinyId]+' · một lựa chọn được trang bị; SIMULATED.'):'<p class="nlh-source-note">Chọn một trong ba hướng sau khi mở hệ. Nguồn lịch sử công bố số lựa chọn khác nhau tùy phiên bản.</p>')+'<p class="nlh-source-note">Ngưỡng Mobile chính thức: cấp 400; chiến dịch 24 ải là đường mô phỏng riêng để game WEB hiện tại có thể mở.</p>';
- }
+ if(system==='destiny')return nlhC07Panel(id);
  if(system==='equipment'){
   return typeof window.__NL_HERO_EQUIPMENT_VIEW__==='function'?window.__NL_HERO_EQUIPMENT_VIEW__(id):'<div class="nlh-section-head"><span>Trang Bị · '+hsEsc(h.name)+'</span><span class="nlh-status">'+Object.values(game.gear?.[id]||{}).filter(Boolean).length+'/7 ô</span></div><p class="nlh-copy">Kho trang bị đang tải.</p>';
  }
@@ -939,7 +985,7 @@ function nlhSystemBody(system,id){
 }
 function renderNlhHeroScreen(){
  const s=nlhsState(),heroId=nlhOwned(s.selectedHero)?s.selectedHero:(game.roster.find(nlhOwned)||'liu'),system=PICKABLE.includes(s.selectedSystem)?s.selectedSystem:'hero';
- return '<div class="nlh-root e04-hero-screen" data-nlh-screen="1" data-premium-system="'+system+'" data-hero-id="'+hsEsc(heroId)+'" data-rc-tavern-menu-open="'+(system==='recruit'&&rcTavernMenu?'yes':'no')+'">'+nlhRoster(heroId)+'<main class="nlh-main">'+(['commander','recruit'].includes(system)?'':nlhPremiumStage(system,heroId))+'<div class="nlh-detail"><section class="nlh-main-body" data-nlh-system-body="'+system+'">'+nlhSystemBody(system,heroId)+(['specialWeapon','inheritance','destiny','awakening','rewards'].includes(system)&&system!=='inheritance'&&!(system==='specialWeapon'&&nlhSourceWeapon(heroId))?'<details class="nlh-material-drawer"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details>':'')+'</section><div class="nlh-detail-pager" aria-label="Trang chi tiết"><button data-nlh-page="prev" aria-label="Trang trước">‹</button><span></span><button data-nlh-page="next" aria-label="Trang sau">›</button></div></div></main>'+nlhSystemMenu(system,heroId)+'</div>';
+ return '<div class="nlh-root e04-hero-screen" data-nlh-screen="1" data-premium-system="'+system+'" data-hero-id="'+hsEsc(heroId)+'" data-rc-tavern-menu-open="'+(system==='recruit'&&rcTavernMenu?'yes':'no')+'">'+nlhRoster(heroId)+'<main class="nlh-main">'+(['commander','recruit'].includes(system)?'':nlhPremiumStage(system,heroId))+'<div class="nlh-detail"><section class="nlh-main-body" data-nlh-system-body="'+system+'">'+nlhSystemBody(system,heroId)+(['specialWeapon','inheritance','destiny','awakening','rewards'].includes(system)&&system!=='inheritance'&&system!=='destiny'&&!(system==='specialWeapon'&&nlhSourceWeapon(heroId))?'<details class="nlh-material-drawer"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details>':'')+'</section><div class="nlh-detail-pager" aria-label="Trang chi tiết"><button data-nlh-page="prev" aria-label="Trang trước">‹</button><span></span><button data-nlh-page="next" aria-label="Trang sau">›</button></div></div></main>'+nlhSystemMenu(system,heroId)+'</div>';
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-nlh-action]');if(!b||b.disabled)return;const action=b.dataset.nlhAction;
@@ -955,6 +1001,7 @@ document.addEventListener('click',e=>{
  else if(action==='illusion')nlhIllusionChoose(nlhsState().selectedHero,b.dataset.nlhMode);
  else if(action==='sourceUpgrade')nlhSourceUpgrade(nlhsState().selectedHero,b.dataset.nlhKind,b.dataset.nlhName);
  else if(action==='sourceEquip')nlhSourceEquip(nlhsState().selectedHero,b.dataset.nlhName);
+ else if(action==='c07Focus'){const id=nlhsState().selectedHero;if(nlhSourceOptions(id).some(x=>x.name===b.dataset.nlhName)){nlhC07Preview.set(id,b.dataset.nlhName);render();}}
  else if(action==='materialBuy')nlhMaterialBuy(b.dataset.nlhMaterial);
  else if(action==='mobileMaterial')nlMobileHeroApi.buyMaterial(nlhsState().selectedHero,b.dataset.nlhName,Number(b.dataset.nlhCount));
  else if(action==='mobileAwaken')nlMobileHeroApi.awaken(nlhsState().selectedHero);
@@ -1207,7 +1254,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rcMenuOpen)rcSetMen
 const nlhPriorHeroes=renderHeroes;renderHeroes=function(){return renderNlhHeroScreen();};
 const nlhPriorRender=render;render=function(){nlhSyncBattleResult();const out=nlhPriorRender.apply(this,arguments);nlhSyncBattleResult();return out;};
 const nlhBattleMount=document.getElementById('battle-mount');if(nlhBattleMount&&typeof MutationObserver==='function')new MutationObserver(nlhSyncBattleResult).observe(nlhBattleMount,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
-if(window.__P2_ENABLE_QA__)window.__NL_HERO_SYSTEMS_QA__=Object.freeze({config:NL_HS,state:()=>structuredClone(nlhsState()),selectHero:nlhSelectHero,selectSystem:nlhSelectSystem,setArtMode:nlhSetArtMode,upgrade:nlhUpgrade,pickDestiny:nlhPickDestiny,stats:nlhHeroStats,combatGrowth:nlhCombatGrowth,sourceModifiers:nlhSourceModifiers,c05Audit:nlhC05Audit,c05Coverage:nlhC05Coverage,c06Audit:nlhC06Audit,c06Coverage:nlhC06Coverage,sourceUpgrade:nlhSourceUpgrade,sourceEquip:nlhSourceEquip,sourceQuote:nlhSourceQuote,trainBatch:nlhTrainBatch,trainQuote:nlhTrainQuote,skillUpgrade:nlhSkillUpgrade,skillDescriptor:nlhSkillDescriptor,ancientUpgrade:nlhAncientUpgrade,illusionChoose:nlhIllusionChoose,materialBuy:nlhMaterialBuy,unit:(id,slot=0,stage=1)=>p2Unit(id,'p',slot,stage),art:id=>({portrait:!!nlhArt(id).portrait,splash:!!nlhArt(id).splash,character:!!nlhArt(id).character}),artCoverage:()=>{const ids=Object.keys(HEROES).sort();return {total:ids.length,missingPortrait:ids.filter(id=>!NL_HS_ART[id]?.portrait).map(id=>({id,name:HEROES[id].name})),missingCharacter:ids.filter(id=>!NL_HS_ART[id]?.character).map(id=>({id,name:HEROES[id].name}))};},render:renderNlhHeroScreen,materials:()=>structuredClone(nlhsState().materials)});
+if(window.__P2_ENABLE_QA__)window.__NL_HERO_SYSTEMS_QA__=Object.freeze({config:NL_HS,state:()=>structuredClone(nlhsState()),selectHero:nlhSelectHero,selectSystem:nlhSelectSystem,setArtMode:nlhSetArtMode,upgrade:nlhUpgrade,pickDestiny:nlhPickDestiny,stats:nlhHeroStats,combatGrowth:nlhCombatGrowth,sourceModifiers:nlhSourceModifiers,c05Audit:nlhC05Audit,c05Coverage:nlhC05Coverage,c06Audit:nlhC06Audit,c06Coverage:nlhC06Coverage,c07Audit:nlhC07Audit,c07Coverage:nlhC07Coverage,sourceUpgrade:nlhSourceUpgrade,sourceEquip:nlhSourceEquip,sourceQuote:nlhSourceQuote,trainBatch:nlhTrainBatch,trainQuote:nlhTrainQuote,skillUpgrade:nlhSkillUpgrade,skillDescriptor:nlhSkillDescriptor,ancientUpgrade:nlhAncientUpgrade,illusionChoose:nlhIllusionChoose,materialBuy:nlhMaterialBuy,unit:(id,slot=0,stage=1)=>p2Unit(id,'p',slot,stage),art:id=>({portrait:!!nlhArt(id).portrait,splash:!!nlhArt(id).splash,character:!!nlhArt(id).character}),artCoverage:()=>{const ids=Object.keys(HEROES).sort();return {total:ids.length,missingPortrait:ids.filter(id=>!NL_HS_ART[id]?.portrait).map(id=>({id,name:HEROES[id].name})),missingCharacter:ids.filter(id=>!NL_HS_ART[id]?.character).map(id=>({id,name:HEROES[id].name}))};},render:renderNlhHeroScreen,materials:()=>structuredClone(nlhsState().materials)});
 })();
 // === END NL-HERO-SYSTEMS-V1 ===
 

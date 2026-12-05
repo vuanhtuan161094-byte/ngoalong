@@ -2297,3 +2297,75 @@ dialog.e04-r5-read.e04-b05-skill .e04-b05-footnote{
 #app.nl-rc-v3 #view .nlh-root[data-premium-system="inheritance"] .e04-stage-inheritance .nlh-stage-relic{left:15%!important;top:11%!important;width:70%!important;height:64%!important;filter:drop-shadow(0 12px 17px #030107c8) drop-shadow(0 0 15px #e1b87a7c)!important}
 }
 
+
+
+/* E04 C07-R1: one premium source comparison and native actions, 1280x720 */
+@media(min-width:1000px){
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .nlh-main-body[data-nlh-system-body="destiny"]{padding:9px 12px!important;overflow:hidden!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .nlh-detail:has(>.nlh-main-body>.rc-c07-shell)>.nlh-detail-pager{display:none!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-shell{display:grid!important;grid-template-rows:auto 58px 31px minmax(0,1fr) auto auto!important;gap:6px!important;min-height:0!important;height:100%!important;overflow:hidden!important;color:#f6dfc8!important;font-family:"Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-head{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;min-width:0!important;padding:2px 141px 5px 4px!important;border-bottom:1px solid #bb936e!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-head>div{min-width:0!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-head h3{font:700 23px/1.2 "Viaoda Libre",Georgia,serif!important;color:#ffebc3!important;margin:2px 0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-head small{font-size:9px!important;color:#e9c18a!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-head p{margin:0!important;font-size:10px!important;color:#dcc6b3!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-head>strong{flex:0 0 auto!important;border:1px solid #dbbb85!important;border-radius:5px!important;padding:4px 10px!important;background:#653948!important;font-size:25px!important;line-height:1!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-head>strong small{font-size:11px!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-choices{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;min-height:0!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-choice{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:13px minmax(0,1fr)!important;gap:2px 4px!important;min-width:0!important;padding:6px!important;border:1px solid #907164!important;border-radius:5px!important;background:#342232!important;color:#f4ddc7!important;text-align:left!important;cursor:pointer!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-choice small{grid-area:1/1/2/3!important;font-size:8px!important;color:#e9bc89!important;letter-spacing:.05em!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-choice b{grid-area:2/1!important;font-size:11px!important;line-height:1.2!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-choice em{grid-area:2/2!important;font-size:9px!important;color:#ddc6aa!important;white-space:nowrap!important;align-self:center!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-choice.preview{border-color:#ebc68e!important;background:linear-gradient(140deg,#823a52,#442639)!important;box-shadow:inset 0 0 12px #e1b78b44!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-choice.equipped small{color:#bee9af!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-track{display:grid!important;grid-template-columns:repeat(10,minmax(0,1fr))!important;gap:4px!important;min-height:31px!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-step{display:grid!important;place-items:center!important;min-height:30px!important;min-width:0!important;border:1px solid #7b5d68!important;border-radius:4px!important;background:#2c1d2e!important;color:#af9eaa!important;font-size:11px!important;font-weight:700!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-step.done{border-color:#ecc688!important;background:#76573e!important;color:#ffeed0!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-step.next{border-color:#f3cd9f!important;background:#a45459!important;color:#ffeac8!important;box-shadow:0 0 10px #e9aa7670!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-main{display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)!important;gap:8px!important;min-height:0!important;overflow:hidden!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-stats,#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-side{display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0!important;min-height:0!important;padding:8px!important;border:1px solid #a58067!important;border-radius:5px!important;background:linear-gradient(145deg,#4a2c3e,#2a1c2c)!important;overflow:hidden!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-stats header,#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-side header{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:5px!important;padding-bottom:5px!important;border-bottom:1px solid #957269!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-stats header b,#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-side header b{font-size:11px!important;color:#f8dba4!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-stats header small,#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-side header small{font-size:9px!important;color:#d2b5a9!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-statlist{min-height:0!important;display:flex!important;flex-direction:column!important;gap:3px!important;overflow:auto!important;scrollbar-width:thin!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-stat{display:grid!important;grid-template-columns:minmax(0,1fr) 73px 75px!important;align-items:center!important;gap:4px!important;min-height:28px!important;padding:3px 6px!important;border:1px solid #765867!important;border-left:2px solid #dfab72!important;border-radius:4px!important;background:#2b202f!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-stat span{font-size:10px!important;color:#ebd7c6!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-stat b{font-size:11px!important;text-align:right!important;color:#ffebbe!important;white-space:nowrap!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-stat em{font-size:11px!important;text-align:right!important;color:#bce4b6!important;white-space:nowrap!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-stat.negative em{color:#eca2a2!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-gates{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-gates>div{display:grid!important;gap:2px!important;min-width:0!important;padding:6px!important;border:1px solid #9a7764!important;border-radius:5px!important;background:#302131!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-gates>div.met{border-color:#95ab8f!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-gates b{font-size:10px!important;color:#eed3ab!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-gates small{font-size:9px!important;color:#dcc4b9!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-p2{display:grid!important;gap:4px!important;padding:7px!important;border:1px solid #a78667!important;border-radius:5px!important;background:#2b1d2d!important;overflow:hidden!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-p2 small{font-size:9px!important;color:#e6c083!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-p2 b{font-size:11px!important;color:#fce0b6!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-p2 p{font-size:10px!important;line-height:1.36!important;color:#e1c9b8!important;margin:0!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:4!important;overflow:hidden!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-resources{min-height:0!important;overflow:auto!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-resources summary{font-size:10px!important;color:#eac78f!important;cursor:pointer!important;padding:5px 2px!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-foot{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(145px,.46fr)!important;gap:8px!important;align-items:center!important;padding:7px!important;border:1px solid #b48b69!important;border-radius:5px!important;background:linear-gradient(110deg,#573041,#291e2c)!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-price{display:grid!important;gap:3px!important;min-width:0!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-price small{font-size:9px!important;color:#e4be8d!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-price b{font-size:11px!important;color:#fff0ce!important;line-height:1.3!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-price span{font-size:9px!important;color:#dfc3b8!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important;align-items:center!important;min-width:0!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-actions .nlh-button{width:100%!important;min-height:31px!important;padding:5px 4px!important;border:1px solid #ebc38a!important;border-radius:5px!important;background:#eec28a!important;color:#2f1d2e!important;font-size:10px!important;font-weight:700!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-actions .nlh-button.secondary{background:#795769!important;border-color:#b59a86!important;color:#fff0d7!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-actions .nlh-button:disabled{opacity:1!important;background:#735a65!important;color:#d6c2c1!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-actions>small{grid-column:1/-1!important;text-align:center!important;font-size:9px!important;color:#e6c5b4!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-equipped{font-size:10px!important;color:#f9dab1!important;text-align:center!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-note{font-size:9px!important;color:#d7beaf!important;line-height:1.3!important;max-height:26px!important;overflow:hidden!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-fallback{grid-template-rows:auto 65px 31px minmax(0,1fr) auto auto auto!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-fallback-copy{display:grid!important;align-content:start!important;gap:12px!important;min-height:0!important;padding:12px!important;border:1px solid #a58168!important;border-radius:5px!important;background:#2c1e2f!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-fallback-copy b{font-size:13px!important;color:#f7d6ad!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .rc-c07-fallback-copy p{font-size:11px!important;line-height:1.4!important;color:#dfc3b7!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .nlh-destiny-orbit{inset:9% 7% 25%!important;gap:9px!important;align-content:center!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .nlh-destiny-node{cursor:pointer!important;min-height:111px!important;gap:3px!important;padding:7px!important;border-radius:7px!important;border:1px solid #bf9a70!important;background:linear-gradient(145deg,#5e3548ed,#291b2fee)!important;color:#f6dcc2!important;display:flex!important;flex-direction:column!important;align-items:center!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .nlh-destiny-node.preview{border-color:#f4d7a2!important;box-shadow:0 0 13px #dcb07870!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .nlh-destiny-node img{width:51px!important;height:51px!important;object-fit:contain!important;filter:drop-shadow(0 0 10px #e0b68288)!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .nlh-destiny-node b{font-size:10px!important;line-height:1.2!important;text-align:center!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .nlh-destiny-node small{font-size:9px!important;color:#dac4b3!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="destiny"] .nlh-destiny-node .rc-c07-artlabel{font-size:8px!important;color:#dfc58c!important}
+}
+
