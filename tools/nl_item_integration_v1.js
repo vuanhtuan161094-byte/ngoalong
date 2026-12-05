@@ -1459,7 +1459,17 @@ function e04B05Build(source,body,dialog){
  const sourceLabel=document.createElement('h4');sourceLabel.textContent='Mô tả chiến pháp đang áp dụng';
  details.append(eyebrow,title,line,sourceLabel);
  const text=document.createElement('p');text.className='e04-b05-description';text.dataset.e04B05Description='1';
- text.textContent=description||'Chưa có mô tả chi tiết trong dữ liệu đang áp dụng.';
+ // Keep the native descriptor byte-for-byte in textContent; emphasis is purely visual.
+ const sourceText=description||'Chưa có mô tả chi tiết trong dữ liệu đang áp dụng.';
+ const emphasis=/\[[^\]\r\n]{1,24}\]|\d+(?:[.,]\d+)?(?:\s*%)?/g;
+ let from=0;
+ for(const match of sourceText.matchAll(emphasis)){
+  if(match.index>from)text.append(document.createTextNode(sourceText.slice(from,match.index)));
+  const token=document.createElement('strong');token.className=match[0][0]==='['?'e04-b05-source-tag':'e04-b05-metric';
+  token.textContent=match[0];text.append(token);from=match.index+match[0].length;
+ }
+ if(from<sourceText.length)text.append(document.createTextNode(sourceText.slice(from)));
+ if(!text.hasChildNodes())text.textContent=sourceText;
  details.append(text);
  if(remaining.length){
   const notes=document.createElement('section');notes.className='e04-b05-notes';
