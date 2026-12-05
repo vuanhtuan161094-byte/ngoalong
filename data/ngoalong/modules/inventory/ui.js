@@ -180,7 +180,7 @@
           '<button type="button" data-nli-preview="'+escape(uid)+'" '+(String(previewUid)===uid?'aria-pressed="true"':'')+'>So sánh</button>'+
           (isWorn?'<button type="button" data-nli-action="unequip" data-uid="'+escape(uid)+'" data-slot="'+escape(worn[uid])+'">Tháo</button>':'<button type="button" data-nli-action="equip" data-uid="'+escape(uid)+'" '+(!allowed?'disabled':'')+'>Trang bị</button>')+
           '<button type="button" data-nli-action="reinforce" data-uid="'+escape(uid)+'" data-target-level="'+(source?next:'')+'" title="'+escape(cost)+'" '+(!paid?'disabled':'')+'>'+(reinforce?'Cường hóa +'+level:'Đã tối đa')+'</button>'+
-          '</div><small class="d01-reinforce-quote">'+(reinforce?'Phí nâng: '+escape(cost):'Đã đạt giới hạn cường hóa')+'</small></article>';
+          '</div><div class="d01-reinforce-quote">'+(reinforce?'Phí nâng: '+escape(cost):'Đã đạt giới hạn cường hóa')+'</div></article>';
       }
       const r=pack.rules?.reinforcement;
       const f=pack.rules?.refinement;

@@ -993,13 +993,17 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                       .every(([key,n])=>Number.isSafeInteger(game[key])&&game[key]>=n);
                     const mats=(row.quote?.materials||[]).every(m=>(game.nlItemsV1?.stacks?.[m.id]||0)>=m.quantity);
                     const payable=!!row.quote&&balances&&mats;
+                    const tag=c.querySelector('.d01-reinforce-quote'),info=c.querySelector(':scope>small'),
+                      tagBox=tag?.getBoundingClientRect(),infoBox=info?.getBoundingClientRect();
                     return c.dataset.d01ModelId===row.modelId&&Number(c.dataset.d01ReinforceLevel)===row.level
                       &&Number(c.dataset.d01ReinforceTarget)===row.target&&Number(c.dataset.d01ReinforceCap)===row.maxLevel
                       &&Number(c.dataset.d01ReinforceSilver)===cash&&Number(c.dataset.d01ReinforceIron)===iron
                       &&c.dataset.d01ReinforceAvailable===(payable?'1':'0')
                       &&up.disabled===!payable&&up.dataset.uid===row.uid
                       &&[...c.querySelectorAll('.d01-native-actions button')].length===3
-                      &&!!c.querySelector('[data-nli-preview]');
+                      &&!!c.querySelector('[data-nli-preview]')
+                      &&!!tagBox&&!!infoBox&&tagBox.height>=13&&tagBox.top>=infoBox.bottom-1
+                      &&(row.quote?tag.textContent.startsWith('Phí nâng:'):tag.textContent.includes('tối đa'));
                   });
                   const workbench=panel?.getBoundingClientRect(),list=panel?.querySelector('.nli-list')?.getBoundingClientRect();
                   const buttons=cards.flatMap(c=>[...c.querySelectorAll('button')]),cardFit=cards.every(c=>{
@@ -1008,13 +1012,15 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                       &&[...c.querySelectorAll('button')].every(x=>{
                         const r=x.getBoundingClientRect();return r.height>=23&&r.top>=b.top-2&&r.bottom<=b.bottom+2;});
                   });
+                  const searchRect=panel?.querySelector('input[data-nli-search]')?.getBoundingClientRect();
+                  const searchWidth=Math.round(searchRect?.width||0);
                   const fit=!!workbench&&!!list&&list.top>=workbench.top-2&&list.bottom<=workbench.bottom+2
-                    &&cardFit&&buttons.length>=cards.length*4;
+                    &&cardFit&&buttons.length>=cards.length*4&&searchWidth>=190;
                   const counts=window.__NL_ITEM_QA__?.getCounts?.();
                   return {hero:h,save:game?.version,models:audit?.modelCount,project:audit?.projectCount,
                     mobile:counts?.mobilePlayable,slots:slots.length,sceneSlots:scene.length,
                     occupied:audit?.slots.filter(s=>!!s.uid).length,identity,art,native,fit,
-                    cards:cards.length,slotKeys,sceneKeys,sourceBindings:scene.map(s=>s.dataset.d01ArtProvenance)};
+                    cards:cards.length,searchWidth,slotKeys,sceneKeys,sourceBindings:scene.map(s=>s.dataset.d01ArtProvenance)};
                 }""")
                 print("D01_R1_NATIVE_EQUIPMENT "+json.dumps(d01,ensure_ascii=False),flush=True)
                 if not (d01["save"]==5 and d01["models"]==810 and d01["project"]==411
