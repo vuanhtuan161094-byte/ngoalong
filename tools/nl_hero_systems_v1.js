@@ -1032,6 +1032,21 @@ function bindE04BattleDetails(root){
  let button=head.querySelector('.e04-battle-details-toggle');if(!button){button=document.createElement('button');button.type='button';button.className='e04-battle-details-toggle';head.append(button);button.addEventListener('click',()=>{e04BattleDetails=!e04BattleDetails;bindE04BattleDetails(root);});}
  button.textContent=e04BattleDetails?'Ẩn quân tình':'Quân tình';button.setAttribute('aria-expanded',String(e04BattleDetails));
 }
+function nlhBattlePortraitId(u,enemy){
+ const exact=String(u.id||'');
+ if(window.__NL_HERO_PORTRAIT__(exact))return exact;
+ const source=u.nlMobileSource;
+ // Generated NPC combat IDs are slot IDs, not hero identities. Only exact
+ // source-backed NPC names with an unambiguous source ID may resolve art.
+ if(!enemy||source?.adapter!=='SOURCE_EXACT_WITH_P2_ADAPTER'||!/^wiki-m\d+-ai\d+$/.test(String(source.npcId||''))||typeof MOBILE_HERO_SOURCE==='undefined')return exact;
+ const normalize=v=>String(v||'').normalize('NFC').trim();
+ const name=normalize(u.name);
+ if(!name)return exact;
+ const matches=Object.entries(MOBILE_HERO_SOURCE.index||{}).filter(([,row])=>normalize(row.name)===name);
+ if(matches.length!==1)return exact;
+ const aliases=Object.entries(MOBILE_HERO_SOURCE.runtimeAliases||{}).filter(([,id])=>String(id)===matches[0][0]);
+ return aliases.length===1&&window.__NL_HERO_PORTRAIT__(aliases[0][0])?aliases[0][0]:exact;
+}
 function bindBattleHeroPortraits(root){
  const header=root.querySelector('.battle-head');if(!header)return;
  let strip=header.querySelector('.nl-battle-hero-strip');if(!strip){strip=document.createElement('div');strip.className='nl-battle-hero-strip';header.append(strip);}
@@ -1041,7 +1056,8 @@ function bindBattleHeroPortraits(root){
  strip.replaceChildren();
  rows.forEach((group,index)=>{const side=document.createElement('div');side.className='nl-battle-hero-side '+(index?'enemy':'ally');
  group.slice(0,5).forEach(u=>{const tile=document.createElement('div');tile.className='nl-battle-hero-tile';tile.dataset.heroId=String(u.id||'');tile.title=String(u.name||u.id||'');
- const src=window.__NL_HERO_PORTRAIT__(u.id);
+ const portraitId=nlhBattlePortraitId(u,index===1),src=window.__NL_HERO_PORTRAIT__(portraitId);
+ tile.dataset.portraitHeroId=src?portraitId:'';
  if(src){const img=document.createElement('img');img.src=src;img.alt='';img.decoding='async';tile.append(img);}
  else{const fallback=document.createElement('div');fallback.className='nl-battle-hero-fallback';fallback.setAttribute('aria-label','Chân dung chưa có asset theo ID');fallback.innerHTML=nlhGlyph('hero');tile.append(fallback);}
  const label=document.createElement('small');label.textContent=String(u.name||u.id||'');tile.append(label);side.append(tile);});strip.append(side);
