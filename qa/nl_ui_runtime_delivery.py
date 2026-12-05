@@ -305,8 +305,14 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     raise RuntimeError("B04 close did not return to the original native tavern")
                 page.locator('.rc-hero-card:has([data-rc-hero-state="ready"])').first.click()
                 page.wait_for_timeout(140)
-                if page.locator(".rc-modal:visible").count():
-                    page.locator('[data-rc-tavern-close="1"]').click()
+                ready_popup=page.locator(".rc-modal:visible")
+                if ready_popup.count():
+                    # B04 has two legitimate close actions (Đóng / Quay lại).
+                    # Target the named native X control and assert it dismisses
+                    # the active preview, rather than relying on a unique selector.
+                    ready_popup.get_by_role("button",name="Đóng",exact=True).click()
+                    if ready_popup.is_visible():
+                        raise RuntimeError("B04 native X button failed to dismiss preview")
                     page.wait_for_timeout(100)
                 recruit = page.locator('button[data-nl-unified-recruit-id]:not([disabled])').first
                 if not recruit.count():
