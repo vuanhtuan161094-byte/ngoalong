@@ -61,7 +61,33 @@ nlhsState();save();
 function hsEsc(x){return typeof esc==='function'?esc(String(x??'')):String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function nlhHero(id){return HEROES[id]||NL_HERO207_BY_ID?.get(id)||{name:id,role:'Võ tướng',type:'unknown',faction:'Unknown',skill:'Chưa có mô tả kỹ năng'};}
 // E04: canonical ID-bound heroine masters take precedence over review-only concept crops.
-function nlhArt(id){return NL_HS_ART[id]||{};}
+
+/* CL-P4 display-only identities: legacy strategy IDs -> the SAME named female
+ * hero in the V5/V6 Mobile art registry. Stable gameplay IDs, stats, troops,
+ * skill descriptions and source provenance are deliberately untouched.
+ * Historical name variants: Trương Cáp=Trương Hợp; Văn Xú=Văn Sửu;
+ * Giả Hủ=Giả Hử. Three fictional CL-P4 heroes have no matching V5/V6
+ * source hero and correctly keep their existing labelled no-art fallback. */
+const NLH_CL_P4_HEROINE_ART_IDS=Object.freeze({
+ huang_gai:'wiki-mobile-hero-097',cheng_pu:'wiki-mobile-hero-107',
+ han_dang:'wiki-mobile-hero-096',taishi_ci:'wiki-mobile-hero-084',
+ zhou_tai:'wiki-mobile-hero-080',ling_tong:'wiki-mobile-hero-112',
+ xu_shu:'wiki-mobile-hero-051',fa_zheng:'wiki-mobile-hero-057',
+ huang_quan:'wiki-mobile-hero-314',wei_yan:'wiki-mobile-hero-047',
+ jiang_wei:'wiki-mobile-hero-053',zhong_hui:'wiki-mobile-hero-121',
+ deng_ai:'wiki-mobile-hero-123',guo_jia:'wiki-mobile-hero-016',
+ zhang_he:'wiki-mobile-hero-009',yu_jin:'wiki-mobile-hero-039',
+ wen_chou:'wiki-mobile-hero-158',yan_liang:'wiki-mobile-hero-147',
+ yuan_shao:'wiki-mobile-hero-136',zhang_jiao:'wiki-mobile-hero-132',
+ huang_yueying:'wiki-mobile-hero-043',jia_xu:'wiki-mobile-hero-004'
+});
+function nlhArt(id){
+ const own=NL_HS_ART[id];
+ if(own)return own;
+ const sameHero=NLH_CL_P4_HEROINE_ART_IDS[id];
+ return sameHero?NL_HS_ART[sameHero]||{}:{};
+}
+if(window.__P2_ENABLE_QA__)window.__NL_P4_ART_SOURCE_IDS__=NLH_CL_P4_HEROINE_ART_IDS;
 // Exact ID only. Never use another general's portrait as an identity fallback.
 window.__NL_HERO_PORTRAIT__=id=>{const a=nlhArt(id);return a.portrait||a.character||null;};
 window.__NL_HERO_SHOWCASE_ART__=id=>({splash:nlhArt(id).splash||null,character:nlhArt(id).character||null,portrait:nlhArt(id).portrait||null});
