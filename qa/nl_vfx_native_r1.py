@@ -7,6 +7,81 @@ from playwright.sync_api import sync_playwright
 from nl_native_pve_a1_browser import open_page,errors
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'qa'/'vfx-native-r1'
+def audit_skill_matrix(page):
+ # Read the 374 exact art IDs and the source records used by the native game.
+ # Temporarily set rank in this isolated QA fixture, never the player's Save.
+ result=page.evaluate("""()=>{
+  const a=__NL_ART_D2_QA__,r=__NL_R51_QA__,c=__NL_CONTENT_C_QA__,q=__P2_QA__;
+  const profiles=a.semanticProfiles(),inventory=new Set(a.sourceInventory().map(x=>x.id));
+  const ids=a.heroSpriteSignatures(),catalog=window.__NL_ART_CATALOG__,rows=[],missing=[],regressions=[];
+  const initial=structuredClone(q.getGame()),records=ids.map(h=>({h,record:c.mobileHeroRecord(h.id)}));
+  const choose=(h,d,tier,origin,declared)=> {
+   if(!d?.tag){missing.push({id:h.id,tier,origin,declared,reason:'NO_DESCRIPTOR'});return;}
+   const meta=catalog[h.id]||{},troop=meta.type||meta.role||'infantry';
+   const support=d.sourceMoraleOnly||d.sourceNoHealing||d.pattern==='morale';
+   const heal=d.pattern==='heal'&&!support;
+   const target={id:'target',team:heal||support?'p':'e',slot:1};
+   const event={skill:d.tag,kind:support?'morale':heal?'heal':d.kind,attacker:{id:h.id,name:h.name,troop,team:'p',slot:0},
+    hits:support?[]:[{target,kind:heal?'heal':d.kind,heal:heal,amount:1}]};
+   const profile=a.actionProfile(event),art=r.chooseArt(event);
+   if(!profiles[profile]||!profiles[profile].every(id=>inventory.has(id))||!['fire','dragon','bagua','flame','slash','comet','lotus','glint'].includes(art))
+    regressions.push({id:h.id,tier,tag:d.tag,profile,art,reason:'UNMAPPED'});
+   if(heal&&(profile!=='heal'||art!=='lotus'))regressions.push({id:h.id,tier,tag:d.tag,profile,art,reason:'HEAL_MOTIF'});
+   rows.push({id:h.id,hero:h.name,tier,origin,declared,skill:d.tag,kind:d.kind,pattern:d.pattern,profile,art,
+     sourceClassification:d.sourceSkillClassification||null,sourceQuality:d.sourceQuality??null});
+  };
+  // Enumerate every published quality and source stage separately from equipped
+  // rank selection. A null mobile descriptor is a fallback, not an art failure.
+  try{
+   const ranks=[...new Set(records.flatMap(({record})=>(record?.growth||[]).filter(x=>Number.isInteger(x.q)&&[x.lead,x.war,x.int].every(Number.isFinite)).map(x=>x.q)))].sort((a,b)=>a-b);
+   for(const {h,record} of records){
+    if(!record){missing.push({id:h.id,origin:'source',reason:'NO_SOURCE_RECORD'});continue;}
+    for(const st of record.stages||[]){
+     const sk=st.skill;
+     if(!sk?.name||!sk.desc){missing.push({id:h.id,tier:st.q,origin:'source',reason:'NO_SOURCE_SKILL'});continue;}
+     const effects=(sk.buffs||[]).map(id=>({id:String(id),name:c.mobileBuffSourceInfo(id)?.catalog?.name})).filter(x=>x.name);
+     const d=c.describeSkill(sk,catalog[h.id]?.type||'infantry',false,effects);
+     choose(h,d,st.q,'source-descriptor',sk.name);
+    }
+   }
+   for(const tier of ranks){
+    const g=structuredClone(initial);
+    g.nlContentC={...(g.nlContentC||{}),mobileHeroRanks:{...(g.nlContentC?.mobileHeroRanks||{})}};
+    for(const {h,record} of records)if(record?.growth?.some(x=>x.q===tier))g.nlContentC.mobileHeroRanks[h.id]=tier;
+    q.setGame(g);
+    for(const {h,record} of records){
+     if(!record?.growth?.some(x=>x.q===tier&&[x.lead,x.war,x.int].every(Number.isFinite)))continue;
+     const effective=c.mobileHeroQuality(h.id),d=c.mobileHeroSkill(h.id);
+     if(effective?.growth?.q!==tier){missing.push({id:h.id,tier,origin:'equipped',reason:'RANK_NOT_SELECTED',effective:effective?.growth?.q});continue;}
+     if(!d){missing.push({id:h.id,tier,origin:'equipped',reason:'NATIVE_OR_AWAKENING_FALLBACK',declared:effective?.stage?.skill?.name});continue;}
+     choose(h,d,tier,'equipped-mobile',effective?.stage?.skill?.name);
+    }
+   }
+  }finally{q.setGame(initial);}
+  // Known regressions: actual fallback labels and exact published skills.
+  const check=(name,skill,kind,troop,expected,art,id='test')=>{
+   const event={skill,kind,attacker:{id,name,troop,team:'p',slot:0},hits:[{target:{team:kind==='heal'?'p':'e',slot:1},kind,heal:kind==='heal'}]};
+   const profile=a.actionProfile(event),master=r.chooseArt(event);
+   if(profile!==expected||master!==art)regressions.push({skill,profile,master,expected,art,reason:'KNOWN_REGRESSION'});
+  };
+  check('Vu Độc','Phá Trận Tiên Phong · Vu Độc','physical','infantry','blade','slash');
+  check('Hàn Trung','Phá Trận Tiên Phong · Hàn Trung','physical','infantry','blade','slash');
+  check('Trương Vệ','Thủ Thành Quyết · Trương Vệ','physical','infantry','blade','slash');
+  check('Chu Du','Đại Viêm Đế','magic','strategist','fire','fire','zhou');
+  check('Chu Du','Binh Tiển','magic','strategist','strategy','bagua','zhou');
+  check('Quan Vũ','Thiên Lý Đơn Kỵ','physical','cavalry','charge','slash','guan');
+  check('Lưu Bị','Nhân Đức','heal','infantry','heal','lotus','liu');
+  const same={team:'p',slot:2},enemy={team:'e',slot:2};
+  const mixed={attacker:{team:'p',slot:0},skill:'Vô Song',kind:'tactic',hits:[{target:same,kind:'tactic'},{target:enemy,kind:'tactic'},{target:same,heal:true}]};
+  const targets=a.targetRoles(mixed,mixed.hits);
+  if(targets.length!==2||targets.some(x=>x.role!=='damage'))regressions.push({reason:'CROSS_TEAM_OR_MIXED_TARGET'});
+  if(a.hitRole({heal:true})!=='heal'||a.statusFx('mobile-source-poison')!=='TX_zhongdu_BUFF'||a.statusFx('mobile-source-burn')!=='TX_zhuoshao_BUFF')regressions.push({reason:'HEAL_OR_SOURCE_STATUS'});
+  return {heroes:ids.length,sourceRecords:records.filter(x=>x.record).length,rows,missing,regressions};
+ }""")
+ (OUT/'skill-vfx-matrix.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+ print('SKILL VFX MATRIX',json.dumps({'heroes':result['heroes'],'sourceRecords':result['sourceRecords'],'rows':len(result['rows']),'fallbackOrMissing':len(result['missing']),'regressions':len(result['regressions'])}),flush=True)
+ assert result['heroes']==374 and result['sourceRecords']>0 and result['rows'] and not result['regressions'],result['regressions'][:20]
+
 def main():
  OUT.mkdir(parents=True,exist_ok=True)
  with sync_playwright() as p:
@@ -67,5 +142,9 @@ def main():
   for i,im in enumerate(frames):sheet.paste(im,((i%2)*w,(i//2)*h))
   sheet.save(OUT/'native-vfx-four-phases.jpg',quality=94,subsampling=0)
   (OUT/'report.json').write_text(json.dumps({'sha':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'sourceCount':len(inventory),'initial':initial,'frames':records,'metrics':metrics,'unchanged':True},indent=2,ensure_ascii=False))
+  page.close()
+  audit_page=open_page(browser,width=1280)
+  audit_skill_matrix(audit_page)
+  assert not errors,errors
   browser.close()
 if __name__=='__main__':main()

@@ -12,15 +12,17 @@ const ready=im=>im?.complete&&im.naturalWidth>0;
 function artFor(id){return window.__NL_HERO_SHOWCASE_ART__?.(id)?.character||null;}
 function prepare(){if(!battle)return;if(owner!==battle){owner=battle;flow=null;cache.clear();}for(const u of [...battle.p,...battle.e])image(artFor(u.id));for(const uri of Object.values(artUris))image(uri);}
 function choose(cur){
- const id=cur.attacker?.id, kind=String(cur.kind||'').toLowerCase(),name=String(cur.skill||'').toLowerCase(),troop=String(cur.attacker?.troop||'');
- if(kind==='heal'||/hồi xuân|trị liệu|cứu viện|hồi phục/.test(name))return 'lotus';
- if(/nộ sát|cuồng nộ|bạo nộ/.test(name))return 'slash';
- if(id==='zhou'||/hỏa|thiêu|liệt diễm|phần thiên/.test(name))return id==='zhou'?'fire':'flame';
- if(id==='guan'||/thanh long/.test(name))return 'dragon';
- if(id==='zhuge'||/bát quái|kỳ môn|thiên cơ/.test(name))return 'bagua';
- if(/buff|morale|support|drum/.test(kind)||/sĩ khí|hiệu lệnh|cổ vũ/.test(name))return 'glint';
- if(/lôi|sấm|thiên lôi|sét/.test(name))return 'glint';
- if(/băng|hàn|thủy|sóng/.test(name))return 'comet';
+ const kind=String(cur.kind||'').toLowerCase(),troop=String(cur.attacker?.troop||'');
+ const p=window.__NL_ART_D2_PRESENTATION__?.actionProfile(cur);
+ // Retain the eight approved R4 masters; the equipped action, not a hero ID,
+ // decides which master is used. No new artwork or scheduling changes.
+ if(p==='heal')return 'lotus';
+ if(p==='rage')return 'slash';
+ if(p==='fire')return cur.attacker?.id==='zhou'?'fire':'flame';
+ if(p==='dragon')return 'dragon';
+ if(p==='strategy')return 'bagua';
+ if(p==='morale'||p==='guard'||p==='lightning')return 'glint';
+ if(p==='water'||p==='arrow')return 'comet';
  if(/magic/.test(kind))return 'bagua';
  if(/archer|spear/.test(troop))return 'comet';
  return 'slash';
@@ -33,7 +35,13 @@ function frame(f,now){const t=clamp(now-f.start,0,f.duration);if(t<f.lead)return
 function feather(im){if(featherCache.has(im))return featherCache.get(im);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');g.drawImage(im,0,0);g.globalCompositeOperation='destination-in';let mask=g.createLinearGradient(0,0,c.width,0);for(const [p,col] of [[0,'transparent'],[.075,'black'],[.925,'black'],[1,'transparent']])mask.addColorStop(p,col);g.fillStyle=mask;g.fillRect(0,0,c.width,c.height);mask=g.createLinearGradient(0,0,0,c.height);for(const [p,col] of [[0,'transparent'],[.035,'black'],[.97,'black'],[1,'transparent']])mask.addColorStop(p,col);g.fillStyle=mask;g.fillRect(0,0,c.width,c.height);featherCache.set(im,c);return c;}
 function label(ctx,s,x,y,max,fs,color,italic=false){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';for(;fs>10;fs--){ctx.font=(italic?'italic ':'')+'bold '+fs+'px Georgia, serif';if(ctx.measureText(s).width<=max)break;}ctx.strokeStyle='#20100e';ctx.lineWidth=3;ctx.strokeText(s,x,y);ctx.fillStyle=color;ctx.fillText(s,x,y);ctx.restore();}
 function ring(ctx,p,rx,ry,color,w){ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(p.x,p.y+18,rx,ry,0,0,Math.PI*2);ctx.stroke();}
-function markers(ctx,f){ctx.save();const source=coords(f.cur.attacker);const targets=new Map();for(const h of f.cur.hits||[])if(h.target)targets.set(h.target.team+':'+h.target.slot,h.target);for(const u of targets.values()){const p=coords(u),ally=u.team===f.cur.attacker.team;ring(ctx,p,40,13,ally?'#86e3b5':'#ed9767',2);if(u!==f.cur.attacker)label(ctx,(ally?'HỖ TRỢ':'ĐÍCH')+' · '+(u.slot+1),p.x,p.y+44,125,12,ally?'#86e3b5':'#ed9767');}ring(ctx,source,48,18,'#ffe0a0',3);ring(ctx,source,39,12,'#ffe0a0',1);label(ctx,'THI TRIỂN · Ô '+(f.cur.attacker.slot+1),source.x,source.y+44,150,13,'#ffe0a0');ctx.restore();}
+function markers(ctx,f){ctx.save();const source=coords(f.cur.attacker);
+ const targets=window.__NL_ART_D2_PRESENTATION__?.targetRoles(f.cur)||[];
+ for(const {target:u,role} of targets){const p=coords(u),friendly=u.team===f.cur.attacker.team,damage=role==='damage',color=damage?'#ed9767':'#86e3b5';
+   ring(ctx,p,40,13,color,2);
+   if(u!==f.cur.attacker)label(ctx,(damage?(friendly?'ĐÍCH ĐỒNG MINH':'ĐÍCH'):'HỖ TRỢ')+' · '+(u.slot+1),p.x,p.y+44,125,12,color);
+ }
+ ring(ctx,source,48,18,'#ffe0a0',3);ring(ctx,source,39,12,'#ffe0a0',1);label(ctx,'THI TRIỂN · Ô '+(f.cur.attacker.slot+1),source.x,source.y+44,150,13,'#ffe0a0');ctx.restore();}
 function cutin(ctx,c,f,t){const im=image(artFor(f.cur.attacker.id));if(!ready(im))return;const W=c.width,H=c.height,bh=H*.90,cy=H*.48,top=cy-bh/2,enter=smooth((t-f.lead)/240),exit=smooth((f.cutEnd-t)/250),alpha=Math.min(enter,exit),shift=(1-enter)*-W*.21+(1-exit)*-W*.13,[color,dark]=palette[f.art];ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='rgba(4,6,8,.48)';ctx.fillRect(0,0,W,H);ctx.save();ctx.beginPath();ctx.rect(0,top,W,bh);ctx.clip();let bg=ctx.createLinearGradient(0,0,W,0);bg.addColorStop(0,'#100a0a');bg.addColorStop(.34,dark);bg.addColorStop(.68,'#100b10');bg.addColorStop(1,dark);ctx.fillStyle=bg;ctx.fillRect(0,top,W,bh);
  const motif=image(artUris['r4_'+f.art]||artUris[f.art]);if(ready(motif)){ctx.save();ctx.globalCompositeOperation='screen';ctx.globalAlpha=alpha*.96;const w=W*.46,h=bh*.80;ctx.drawImage(motif,W*.814-w/2+(1-enter)*W*.11,cy-h/2,w,h);ctx.restore();}
  for(let j=0;j<7;j++){ctx.save();ctx.globalAlpha=alpha*(.12+j*.025);ctx.strokeStyle=color;ctx.lineWidth=1+j*.6;ctx.shadowColor=color;ctx.shadowBlur=7;ctx.beginPath();ctx.moveTo(W*.31+shift*.15,cy+bh*.125+j*3);ctx.bezierCurveTo(W*.485,cy+bh*.18+j*2,W*.653,cy+bh*.11+j*2,W*.865,cy-bh*.09+j*3);ctx.stroke();ctx.restore();}
@@ -44,5 +52,5 @@ function controls(){const tools=document.querySelector('.battle-tools');if(!tool
 // Native scheduler continues to own the next action; only its display deadline is extended.
 drawScene=function(now){if(!battle)return originals.scene.apply(this,arguments);controls();const f=update(now);if(!f||now-f.start>=f.duration){const c=document.getElementById('battle-canvas');if(c)delete c.dataset.nlR51Phase;return originals.scene.apply(this,arguments);}const p=frame(f,now),c=document.getElementById('battle-canvas');const result=originals.scene.call(this,f.cur.time+p.native);if(c){const ctx=c.getContext('2d');if(p.phase==='cutin')cutin(ctx,c,f,p.t);else markers(ctx,f);c.dataset.nlR51Phase=p.phase;}return result;};
 drawBattle=function(now){const f=update(now);if(f&&now-f.start<f.duration&&(!battle.replay||battle.playing))battle.next=Math.max(battle.next,Date.now()+Math.max(0,f.duration-(now-f.start)));const result=originals.battle.apply(this,arguments);const next=flow;if(battle&&next&&next.cur===battle.current&&now-next.start<next.duration&&(!battle.replay||battle.playing))battle.next=Math.max(battle.next,Date.now()+Math.max(0,next.duration-(now-next.start)));return result;};
-if(window.__P2_ENABLE_QA__)window.__NL_R51_QA__=Object.freeze({state:()=>flow?{actor:flow.cur.attacker.id,slot:flow.cur.attacker.slot,team:flow.cur.attacker.team,skill:flow.cur.skill,targets:flow.cur.hits.map(h=>[h.target?.team,h.target?.slot]),...frame(flow,performance.now())}:null,mode:()=>mode,captureAt:(offset)=>{const f=update(performance.now());if(!f)throw Error('No actual native cinematic');drawScene(f.start+offset);const c=document.getElementById('battle-canvas');return {phase:c.dataset.nlR51Phase,art:f.art,actor:f.cur.attacker.id,skill:f.cur.skill,targets:f.cur.hits.map(h=>[h.target?.team,h.target?.slot]),png:c.toDataURL('image/png')};}});
+if(window.__P2_ENABLE_QA__)window.__NL_R51_QA__=Object.freeze({state:()=>flow?{actor:flow.cur.attacker.id,slot:flow.cur.attacker.slot,team:flow.cur.attacker.team,skill:flow.cur.skill,targets:flow.cur.hits.map(h=>[h.target?.team,h.target?.slot]),...frame(flow,performance.now())}:null,mode:()=>mode,chooseArt:choose,captureAt:(offset)=>{const f=update(performance.now());if(!f)throw Error('No actual native cinematic');drawScene(f.start+offset);const c=document.getElementById('battle-canvas');return {phase:c.dataset.nlR51Phase,art:f.art,actor:f.cur.attacker.id,skill:f.cur.skill,targets:f.cur.hits.map(h=>[h.target?.team,h.target?.slot]),png:c.toDataURL('image/png')};}});
 })();

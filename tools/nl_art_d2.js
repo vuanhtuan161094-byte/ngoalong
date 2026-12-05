@@ -35,18 +35,22 @@ const semanticProfiles=Object.freeze({"rage":["txf_96_2","TX_sf_0122","TX_hit_01
 const liveFxIds=new Set([...mappedFxIds,...extraFxIds,...Object.values(semanticProfiles).flat()]);
 function semanticProfile(ev,f,k){
  if(!ev?.skill)return null;
- const name=String(ev.skill).toLowerCase().normalize('NFC');
- if(k==='heal'||/hồi xuân|hồi phục|trị liệu|tử sanh|cứu viện/.test(name))return 'heal';
+ // Project fallback descriptors append " · Hero name"; that is not the skill.
+ const raw=String(ev.skill).trim().normalize('NFC'),suffix=' · '+String(ev.attacker?.name||'').trim().normalize('NFC');
+ const name=(suffix.length>3&&raw.endsWith(suffix)?raw.slice(0,-suffix.length):raw).toLowerCase();
+ const token=words=>new RegExp('(^|[^\\p{L}])(?:'+words+')(?=$|[^\\p{L}])','u').test(name);
+ if(k==='heal')return 'heal';
+ if(!k&&token('hồi xuân|hồi phục|trị liệu|tử sanh|cứu viện'))return 'heal';
  if(/nộ sát|cuồng nộ|bạo nộ/.test(name))return 'rage';
- if(/hỏa|liệt diễm|phần thiên|thiêu/.test(name))return 'fire';
- if(/lôi|sấm|sét/.test(name))return 'lightning';
- if(/băng|hàn|thủy|sóng/.test(name))return 'water';
- if(/độc|ôn dịch/.test(name))return 'poison';
+ if(token('hỏa|liệt diễm|phần thiên|thiêu|đại viêm đế'))return 'fire';
+ if(token('lôi|sấm|sét'))return 'lightning';
+ if(token('băng|hàn|thủy|sóng'))return 'water';
+ if(token('kịch độc|độc tố|độc công|độc khí|độc vụ|độc vũ|trúng độc|nhiễm độc|ôn dịch')||name==='độc')return 'poison';
  if(/thanh long|long ngâm|long kích/.test(name))return 'dragon';
  if(/thiết bích|hộ thể|hộ chủ|kim cương|phòng ngự/.test(name))return 'guard';
  if(/hỗn loạn|nguyền|mê hoặc|ám chú/.test(name))return 'curse';
  if(/bát quái|kỳ môn|thiên cơ|mưu|trận pháp/.test(name))return 'strategy';
- if(/sĩ khí|cổ vũ|hiệu lệnh/.test(name)||k==='support')return 'morale';
+ if(k==='support'||(!k&&token('sĩ khí|cổ vũ|hiệu lệnh')))return 'morale';
  if(k==='magic')return 'strategy';
  if(f==='archer')return 'arrow';
  if(f==='cavalry')return 'charge';
@@ -105,6 +109,35 @@ p2ApplyFrame=function(event){
  if(battle?.current&&event)recordedFrames.set(battle.current,event);
  return result;
 };
+// Read final authoritative hit rows (including post-native extensions); never
+// edit battle.current or the recorded event. Current rows remain the fallback.
+function displayHits(cur){
+ const recorded=recordedFrames.get(cur)?.hits;
+ if(Array.isArray(recorded)&&recorded.length&&battle){
+   const resolved=recorded.map(h=>({...h,target:battle[h.team]?.find(u=>u.slot===h.slot)}));
+   if(resolved.every(h=>h.target))return resolved;
+ }
+ return cur?.hits||[];
+}
+function hitRole(h){
+ if(h?.heal===true||(typeof h?.heal==='number'&&h.heal>0)||h?.kind==='heal')return 'heal';
+ if(/^(?:buff|morale|support|drum)$/.test(String(h?.kind||'')))return 'support';
+ return 'damage';
+}
+function targetRoles(cur,rows=displayHits(cur)){
+ const targets=new Map();
+ for(const h of rows){if(!h.target)continue;const key=h.target.team+':'+h.target.slot,prev=targets.get(key),role=hitRole(h);
+   // Mixed hits on one unit retain damage semantics, rather than painting an
+   // allied damage recipient as a healer's target.
+   if(!prev||role==='damage'||(role==='heal'&&prev.role==='support'))targets.set(key,{target:h.target,role});
+ }
+ return [...targets.values()];
+}
+function statusFx(kind){
+ const key=String(kind||'');
+ return fxStatus[key]||fxStatus[key.replace(/^mobile-source-/,'')]||
+   (key==='mobile-source-heavenly-fire'?fxStatus.burn:null);
+}
 function recordedCue(current,u){
  const e=recordedFrames.get(current);if(!e||!u)return null;
  const idx=battle.events?.indexOf(e)??-1;
@@ -112,8 +145,8 @@ function recordedCue(current,u){
  const old=prev?.[u.team]?.find(x=>x.slot===u.slot);
  const next=e.state?.[u.team]?.find(x=>x.slot===u.slot);
  const newEffects=(next?.effects||[]).filter(x=>!(old?.effects||[]).some(y=>y.kind===x.kind&&Number(y.turns||0)>=Number(x.turns||0)&&Number(y.stacks||0)>=Number(x.stacks||0)));
- const status=newEffects.find(x=>fxStatus[x.kind])?.kind;
- if(old&&next&&status)return fxStatus[status];
+ const status=newEffects.find(x=>statusFx(x.kind))?.kind;
+ if(old&&next&&status)return statusFx(status);
  // Target IDs are accepted only when unambiguous in the actual battle.
  const units=[...battle.p,...battle.e],unique=units.filter(x=>x.id===u.id).length===1;
  const changes=unique?(e.mobileSourceMoraleChanges||[]).filter(x=>x.targetId===u.id):[];
@@ -125,14 +158,14 @@ function visual(u,now){
  const ev=battle?.current,elapsed=ev?now-ev.time:Infinity;
  const active=Number.isFinite(elapsed)&&elapsed>=0&&elapsed<1000;
  const cue=active?recordedCue(ev,u):null;
- const hit=active&&(ev.hits||[]).some(h=>same(h.target,u));
+ const rows=active?displayHits(ev).filter(h=>same(h.target,u)):[],hit=rows.length>0,damage=rows.some(h=>hitRole(h)==='damage');
  const actor=active&&same(ev.attacker,u);
  const phase=elapsed<220?'charge':elapsed<430?'release':elapsed<650?'contact':'fade';
  const skill=actor&&(/skill|tactic|magic|heal|buff|morale/i.test(String(ev.kind))||Boolean(ev.skill));
  let action='idle',frame=Math.floor(now/180)%4;
- if(hit&&elapsed>=430){action=u.hp<=0?'disappear':'hit';frame=clamp(Math.floor((elapsed-430)/100),0,3)}
+ if(damage&&elapsed>=430){action=u.hp<=0?'disappear':'hit';frame=clamp(Math.floor((elapsed-430)/100),0,3)}
  else if(actor){action=skill?'skill':'attack';frame=clamp(Math.floor(elapsed/180),0,3)}
- return {ev,elapsed,phase,actor,hit,cue,action,frame,active};
+ return {ev,elapsed,phase,actor,hit,damage,rows,cue,action,frame,active};
 }
 function cel(ctx,im,row,frame,x,y,w,h,flip){
  if(!ready(im))return false;
@@ -208,13 +241,28 @@ function companions(ctx,u,now,pos,v){
  metrics.groups++;metrics.byAction[v.action]=(metrics.byAction[v.action]||0)+1;metrics.byFamily[f]=(metrics.byFamily[f]||0)+1;
 }
 function effectKind(v,f){
- const e=v.ev||{},kind=String([e.kind,e.type,e.tag,e.skill?.kind,e.skill?.tag, ...((e.hits||[]).slice(0,3).map(h=>h.kind))].join(' ')).toLowerCase();
- if(/heal|restore|hồi|trị/.test(kind))return 'heal';
- if(/buff|morale|support|sĩ khí/.test(kind)||f==='drum'||f==='support')return 'support';
- if(/magic|spell|pháp/.test(kind)||f==='strategist')return 'magic';
- if(/tactic|skill|chiến pháp/.test(kind))return 'tactic';
+ const e=v.ev||{},rows=v.actor?displayHits(e):(v.rows||displayHits(e));
+ const damage=rows.filter(h=>hitRole(h)==='damage');
+ if(rows.length&&!damage.length)return rows.some(h=>hitRole(h)==='heal')?'heal':'support';
+ if(!rows.length&&!v.actor&&v.cue)return 'support';
+ const recorded=recordedFrames.get(e);
+ const kind=String([e.kind,e.type,e.mode,recorded?.kind,recorded?.mode,...damage.map(h=>h.kind)].join(' ')).toLowerCase();
+ if(!damage.length&&/heal|restore|hồi|trị/.test(kind))return 'heal';
+ if(!damage.length&&(/buff|morale|support|drum|sĩ khí/.test(kind)||recorded?.mobileSourceHeroMoraleCast))return 'support';
+ if(/magic|spell|mưu công/.test(kind))return 'magic';
+ if(/tactic|chiến pháp/.test(kind))return 'tactic';
+ if(/physical|vật công/.test(kind))return 'physical';
+ if(f==='strategist')return 'magic';
+ if(!damage.length&&(f==='drum'||f==='support'))return 'support';
+ if(/skill/.test(kind))return 'tactic';
  return 'physical';
 }
+function actionProfile(cur){
+ const f=family(cur?.attacker),k=effectKind({ev:cur,actor:true},f);
+ return semanticProfile(cur,f,k);
+}
+// Both sprite and R4 cut-in read the same action classification.
+window.__NL_ART_D2_PRESENTATION__=Object.freeze({actionProfile,targetRoles});
 function polishedFx(ctx,u,pos,v,f){
  const k=effectKind(v,f),palette={physical:['#fff0bb','#d4944f'],tactic:['#ffe3a4','#f39852'],magic:['#d6f1ff','#6ba8da'],heal:['#d5f7b8','#75ca99'],support:['#ffefb3','#d2b86d']}[k];
  const phase=v.phase,at=phase==='charge'?v.elapsed/220:phase==='release'?(v.elapsed-220)/210:phase==='contact'?(v.elapsed-430)/220:(v.elapsed-650)/350;
@@ -267,11 +315,11 @@ function effects(ctx,u,now,pos,v){
  const f=family(u),af=family(v.ev?.attacker),row=families.indexOf(af),phase=['charge','release','contact','fade'].indexOf(v.phase);
  polishedFx(ctx,u,pos,v,af);
  // Explicit presentation mappings; do not equate WLY2 IDs with Mobile skill IDs.
- const direct=(v.ev?.hits||[]).filter(h=>same(h.target,u));
- const k=direct.length&&direct.every(h=>h.heal===true||h.kind==='heal')?'heal':effectKind(v,af),sourceId=v.actor&&phase===0?'TX_juqi_BUFF':v.actor&&phase===1?(k==='magic'?'TX_sf_0104':k==='support'||k==='heal'?'TX_shiqi_BUFF':'TX_sf_0106'):v.hit&&phase>=2?(k==='magic'?'TX_hit_0104':'TX_hit_0106'):null;
+ const direct=v.rows||[];
+ const k=direct.length&&phase>=2?effectKind({...v,actor:false},af):effectKind(v,af),sourceId=v.actor&&phase===0?'TX_juqi_BUFF':v.actor&&phase===1?(k==='magic'?'TX_sf_0104':k==='support'||k==='heal'?'TX_shiqi_BUFF':'TX_sf_0106'):v.hit&&phase>=2?(k==='magic'?'TX_hit_0104':'TX_hit_0106'):null;
  // Only recorded hit data is used for status cues. The target's troop
  // family must never determine the attacker's impact visual.
- const hitRows=(v.ev?.hits||[]).filter(h=>same(h.target,u));
+ const hitRows=direct;
  const tags=String(hitRows.map(h=>[h.kind,h.tag,h.status?.kind||h.status,h.statusId,h.nlEffectBlock].join(' ')).join(' ')).toLowerCase();
  const statusRules=[[/poison|trúng độc|nhiễm độc/,'poison'],[/burn|thiêu đốt/,'burn'],[/confus|hỗn loạn/,'confusion'],[/ironwall|shield|guard|ward|khiên/,'guard'],[/lifesteal|hút máu/,'lifesteal'],[/stun|daze|choáng/,'daze'],[/focus/,'focus']];
  const statusId=fxStatus[statusRules.find(([re])=>re.test(tags))?.[1]];
@@ -321,7 +369,7 @@ function effects(ctx,u,now,pos,v){
  }
  // Ranged trail is anchored to actual native recorded hit targets.
  if(v.actor&&phase===1&&(['archer','strategist','spear'].includes(f)||Boolean(v.ev?.skill))){
-   const targets=[...new Map((v.ev.hits||[]).filter(h=>h.target).map(h=>[h.target.team+':'+h.target.slot,h.target])).values()];for(const target of targets){
+   const targets=targetRoles(v.ev,v.ev.hits||[]).filter(x=>x.role==='damage'&&!same(x.target,v.ev.attacker)).map(x=>x.target);for(const target of targets){
    const end=coords(target);if(!end||!Number.isFinite(end.x))continue;
    const t=clamp((v.elapsed-220)/210,0,1),x=pos.x+(end.x-pos.x)*t,y=pos.y+(end.y-pos.y)*t-18-Math.sin(t*Math.PI)*22;
    const dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;
@@ -337,7 +385,7 @@ function effects(ctx,u,now,pos,v){
 const legacyCoords=coords;
 coords=function(u){if(!Object.keys(sourceTroops).length||battle?.mode==='cltq')return legacyCoords(u);const row=Math.floor(u.slot/3),col=u.slot%3;return {x:u.team==='p'?176+col*112:880-col*112,y:148+row*110};};
 function sourceSquadPosition(u,pos,v){
- const f=family(u),target=v.ev?.hits?.[0]?.target;let mx=0,my=0;
+ const f=family(u),target=(v.ev?.hits||[]).find(h=>h.target&&hitRole(h)==='damage'&&!same(h.target,u))?.target;let mx=0,my=0;
  const moving=v.actor&&['infantry','spear','cavalry'].includes(f)&&target&&v.elapsed>=170&&v.elapsed<940;
  if(moving){const end=coords(target),dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;const distance=Math.max(0,dist-94);const t=v.elapsed<430?clamp((v.elapsed-170)/260,0,1):v.elapsed<650?1:clamp((940-v.elapsed)/290,0,1);mx=dx/dist*distance*t;my=dy/dist*distance*t;}
  return {x:pos.x+mx,y:pos.y+my,moving:Boolean(moving&&v.elapsed<430)};
@@ -430,12 +478,13 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  heroSpriteSignatures:()=>Object.keys(heroSpriteRegistry).map(heroSpriteSignature),
  heroSpriteSignature:id=>heroSpriteSignature(id),
  semanticProfile:(ev,f,k)=>semanticProfile(ev,f,k),
+ actionProfile,targetRoles,hitRole,statusFx,
  spriteTiming:(elapsed,phase,secondary=false)=>spriteTiming(elapsed,phase,secondary),
  sourceReady:()=>Object.keys(sourceTroops).every(id=>ready(atlasImages.get(id)))&&[...liveFxIds].filter(id=>sourceEffects[id]).every(id=>ready(atlasImages.get(id))),
  raster:()=>({p41:[p41.naturalWidth,p41.naturalHeight],p5:[p5.naturalWidth,p5.naturalHeight]}),
  sourcePosition:(u,now)=>sourceSquadPosition(u,coords(u),visual(u,now)),
  layout:(f,team)=>squadLayout(f,team),advance:(elapsed,f,team)=>advance({actor:true,elapsed},f,team),
- visual:(u,now)=>{const v=visual(u,now);return {action:v.action,phase:v.phase,actor:v.actor,hit:v.hit,sheet:sheet(u)}},
+ visual:(u,now)=>{const v=visual(u,now);return {action:v.action,phase:v.phase,actor:v.actor,hit:v.hit,damage:v.damage,sheet:sheet(u)}},
  metrics:()=>JSON.parse(JSON.stringify(metrics)),
 });
 })(); // === END NL-ART-D2-V1 ===
