@@ -101,9 +101,11 @@ def main():
   persisted["reserve"],persisted["nlContentC"]["nlMilitiaA02"]=cap-13,{"day":"2000-01-01","claimed":0}
   page.evaluate("s=>window.__P2_QA__.setGame(s)",persisted)
   check("free militia near-full preview","+13" in page.locator(".nl-a02-militia:visible").inner_text())
+  near_full_before=page.evaluate("window.__P2_QA__.getGame()")
   page.locator(".nl-a02-militia:visible").click()
   near_full=page.evaluate("window.__P2_QA__.getGame()")
-  check("free militia near-full no debit",(near_full["reserve"],near_full["silver"],near_full["grain"])==(cap,0,0))
+  print("NL_A02_C01_NEAR_FULL_LEDGER",{"before":(near_full_before["reserve"],near_full_before["silver"],near_full_before["grain"]),"after":(near_full["reserve"],near_full["silver"],near_full["grain"])},flush=True)
+  check("free militia near-full no debit",near_full["reserve"]==cap and (near_full["silver"],near_full["grain"])==(near_full_before["silver"],near_full_before["grain"]))
   check("militia blocked when warehouse is full",page.locator(".nl-a02-militia:visible").is_disabled())
   # Monotonic day prevents moving the clock backwards to refresh an exhausted quota.
   near_full["reserve"]=0
