@@ -64,7 +64,13 @@ def main():
         roster=report['runtime']['roster']
         assert len(roster)>=2, 'Expected two owned heroes in fresh game'
         chosen=roster[1]
+        opener=page.locator('[data-rc-hero-open="roster"]')
+        opener.wait_for(state="visible",timeout=10000)
+        assert not page.locator('[data-rc-hero-dialog="roster"]').is_visible()
+        opener.click()
+        page.locator('[data-rc-hero-dialog="roster"]').wait_for(state="visible",timeout=10000)
         page.locator('.nlh-portrait-card[data-nlh-hero="'+chosen+'"]').click()
+        assert not page.locator('[data-rc-hero-dialog="roster"]').is_visible()
         assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen
         report['selectedHero']=chosen
         for tab in TABS:

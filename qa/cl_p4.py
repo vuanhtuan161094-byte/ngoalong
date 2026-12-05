@@ -78,7 +78,11 @@ def open_world_campaign(page, stage: int = 1) -> str:
 
 
 def collect_production_roster(page):
-    """Visit each user-visible roster page and collect stable IDs and exact portrait bindings."""
+    """Open the user-visible picker, visit every native page, verify exact IDs/art."""
+    picker=page.locator('[data-rc-hero-open="roster"]')
+    picker.wait_for(state="visible", timeout=10000)
+    picker.click()
+    page.locator('[data-rc-hero-dialog="roster"]').wait_for(state="visible", timeout=10000)
     ids, portraits, names = [], [], []
     inspected = []
     page_number = 0
@@ -170,6 +174,23 @@ def main():
 
         make_roster_fixture(page, base, all_ids)
         page.evaluate("window.__P2_QA__.selectTab('heroes')")
+        roster_dialog=page.locator('[data-rc-hero-dialog="roster"]')
+        stats_dialog=page.locator('[data-rc-hero-dialog="stats"]')
+        page.locator('[data-rc-hero-open="roster"]').wait_for(state="visible",timeout=10000)
+        check("B03 starts with one big heroine scene and both side panels hidden",
+              page.locator('.rc-v3-hero-artwell').is_visible()
+              and not roster_dialog.is_visible() and not stats_dialog.is_visible()
+              and page.locator('.nlh-root[data-rc-hero-focus="1"]').count()==1)
+        page.screenshot(path=str(OUT / "cl-p4-hero-clean-default.png"),full_page=False)
+        page.locator('[data-rc-hero-open="stats"]').click()
+        check("B03 battle attributes open on demand with original combat values",
+              stats_dialog.is_visible() and stats_dialog.get_attribute('role')=='dialog'
+              and stats_dialog.locator('.nlh-hero-stat-grid').count()>=1
+              and 'THUỘC TÍNH CHIẾN ĐẤU' in stats_dialog.inner_text())
+        page.screenshot(path=str(OUT / "cl-p4-hero-battle-stats-dialog.png"),full_page=False)
+        page.locator('[data-rc-hero-dialog="stats"] [data-rc-hero-close]').click()
+        check("B03 combat window closes back to the single heroine scene",
+              not stats_dialog.is_visible() and not roster_dialog.is_visible())
         displayed, portrait_ids, names = collect_production_roster(page)
         check("visible roster pagination reaches all 49 functional hero cards by stable ID", len(displayed) == 49 and len(set(displayed)) == 49 and set(displayed) == set(all_ids))
         check("all roster cards expose readable full names", len(names) == 49 and all(name and fits for name, fits in names))
@@ -192,12 +213,15 @@ def main():
         check("32 historical legacy IDs bind their own canonical V5/V6 female portraits",
               canonical_art["count"] == 32 and canonical_art["allLinked"] and canonical_art["fictionalIntact"])
         first_roster_page(page)
+        check("B03 roster stays accessible while navigating every native page",
+              roster_dialog.is_visible())
         page.screenshot(path=str(OUT / "cl-p4-roster-desktop.png"), full_page=False)
         (OUT / "hero-production").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(OUT / "cl-p4-roster-desktop.png", OUT / "hero-production" / "cl-p4-roster-desktop.png")
         page.locator('.nlh-roster-pages [data-nlh-page="next"]').click()
         page.locator('.nlh-portrait-card[data-nlh-hero="' + all_ids[8] + '"]').click()
         check("second roster page selects a hero and persists its exact ID", page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero") == all_ids[8])
+        check("B03 chooser closes after choosing a hero",not page.locator('[data-rc-hero-dialog="roster"]').is_visible())
 
         campaign_label = open_world_campaign(page)
         check("CL-P4 campaign is reachable through its named semantic window", "Trường chinh năm chương" in campaign_label and page.locator('[data-cl-p4-stage="1"]').is_visible())
