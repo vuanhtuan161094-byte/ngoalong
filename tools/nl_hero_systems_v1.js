@@ -342,7 +342,49 @@ function nlhSourceModifiers(id){
  }
  return out;
 }
+// C05 premium projection: native weapon source, progression and P2 authority unchanged.
+function nlhC05SourceWeapon(id){
+ const w=nlhSourceWeapon(id);if(!w)return null;
+ const r=nlhSourceRecord(id),lv=nlhSourceProgress(id).weapon,q=nlhSourceQuote(id,'weapon',w.name);
+ const open=nlhIsOpen('specialWeapon'),payable=!!q&&nlhCanPay(q.currency,q.materials);
+ const can=!!q&&open&&payable&&!battle,core=nlhsState().materials.weaponCore||0;
+ const card=w.stats.map((x,i)=>{
+  const ci=lv?x.ranks.indexOf(lv):-1,ni=q?x.ranks.indexOf(q.level):-1;
+  const a=lv?(ci<0?'unknown':x.series[ci]):0,b=ni<0?'unknown':x.series[ni];
+  return '<div class="rc-c05-stat" data-c05-stat="'+i+'" data-c05-current="'+hsEsc(a)+'" data-c05-next="'+hsEsc(b)+'"><small>'+hsEsc(x.name)+'</small><b>'+hsEsc(a==='unknown'?'—':a)+'</b><em>'+(b==='unknown'?'—':'→ '+hsEsc(b))+'</em></div>';
+ }).join('');
+ const steps=Array.from({length:10},(_,i)=>{const n=i+1,state=n<=lv?'done':n===lv+1?'next':'locked';
+  return '<span class="rc-c05-step '+state+'" data-c05-rank="'+n+'" data-c05-state="'+state+'">'+n+'</span>';
+ }).join('');
+ const tiers=(w.slots||[]).flatMap(s=>(s.tiers||[]).map(t=>({rank:Math.ceil(Number(t.rank)),source:t.rank,name:t.name||s.name,desc:t.desc||''}))).filter(t=>Number.isFinite(t.rank)).sort((a,b)=>a.rank-b.rank);
+ const next=tiers.find(t=>t.rank>lv),on=tiers.filter(t=>t.rank<=lv).length;
+ const effects=tiers.map(t=>'<div class="rc-c05-tier '+(lv>=t.rank?'active':'locked')+'"><small>'+hsEsc(t.source)+'★</small><div><b>'+hsEsc(t.name)+'</b><small>'+hsEsc(t.desc)+'</small></div></div>').join('');
+ const action=q?'<button type="button" class="nlh-button rc-c05-upgrade" data-nlh-action="sourceUpgrade" data-nlh-kind="weapon" data-nlh-name="'+hsEsc(w.name)+'" '+(!can?'disabled':'')+'>Nâng cấp '+q.level+'/10</button>':'<b class="rc-c05-max">Đã đạt cấp 10/10</b>';
+ const reason=!open?'Mở sau ải 8':battle?'Đang giao chiến':!q?'Đã tối đa':!payable?'Chưa đủ tài nguyên':'Đủ điều kiện nâng';
+ return '<section class="rc-c05-shell" data-c05-hero="'+hsEsc(id)+'" data-c05-source-id="'+hsEsc(r?.id||'')+'" data-c05-name="'+hsEsc(w.name)+'" data-c05-level="'+lv+'" data-c05-silver="'+(q?.currency.silver||0)+'" data-c05-merit="'+(q?.currency.merit||0)+'" data-c05-core="'+(q?.materials.weaponCore||0)+'" data-c05-open="'+(open?'1':'0')+'" data-c05-payable="'+(payable?'1':'0')+'">'+
+  '<header class="rc-c05-header"><div><small>VŨ KHÍ BẢN MỆNH · NGUỒN MOBILE</small><h3>'+hsEsc(w.name)+'</h3><p>'+hsEsc(nlhHero(id).name)+' · chỉ số theo cấp nguồn</p></div><strong>'+lv+'<small>/10</small></strong></header>'+
+  '<div class="rc-c05-ranks" aria-label="Mười cấp đặc vũ">'+steps+'</div>'+
+  '<div class="rc-c05-content"><section class="rc-c05-stats"><header><b>Thuộc tính hiện tại</b><small>'+(q?'Cấp tiếp '+q.level:'Tối đa')+'</small></header><div class="rc-c05-statgrid">'+card+'</div></section>'+
+  '<section class="rc-c05-passives"><header><b>Hiệu ứng theo bậc</b><small>'+on+'/'+tiers.length+' mở</small></header>'+
+  (next?'<div class="rc-c05-highlight"><small>MỐC TIẾP · '+hsEsc(next.source)+'★</small><b>'+hsEsc(next.name)+'</b><p>'+hsEsc(next.desc)+'</p></div>':'<div class="rc-c05-highlight"><b>'+(tiers.length?'Đã mở hết mốc nguồn':'Không có mốc hiệu ứng nguồn')+'</b></div>')+
+  (tiers.length?'<details class="rc-c05-tierlist"><summary>Toàn bộ '+tiers.length+' mốc bậc</summary><div>'+effects+'</div></details>':'')+'</section></div>'+
+  '<footer class="rc-c05-footer"><div class="rc-c05-fee"><small>PHÍ NÂNG · MÔ PHỎNG</small><b>'+(q?hsEsc(nlhCostText(q.currency,q.materials)):'Đã tối đa')+'</b><span>Tinh Thiết: '+nlhFmt(core)+'/'+nlhFmt(q?.materials.weaponCore||0)+'</span></div><div class="rc-c05-controls">'+action+'<small>'+hsEsc(reason)+'</small></div></footer>'+
+  '<small class="rc-c05-provenance">Tên, chỉ số và bậc: nguồn. Mở khóa, phí, P2: mô phỏng. Mô tả chưa nối P2 không cộng thêm hiệu ứng.</small></section>';
+}
+function nlhC05Audit(id){
+ const record=nlhSourceRecord(id),w=nlhSourceWeapon(id),quote=w?nlhSourceQuote(id,'weapon',w.name):null;
+ return {id,sourceId:record?.id||null,weapon:w?structuredClone(w):null,
+  level:w?nlhSourceProgress(id).weapon:nlhsHero(id).weaponLevel,
+  quote:quote?structuredClone(quote):null,opened:nlhIsOpen('specialWeapon'),
+  affordable:!!quote&&nlhCanPay(quote.currency,quote.materials),p2:structuredClone(nlhSourceModifiers(id)),save:game.version};
+}
+function nlhC05Coverage(){
+ const ids=(NL_CONTENT_C.heroes||[]).map(h=>h.id),sourced=ids.map(id=>({id,w:nlhSourceWeapon(id)})).filter(x=>!!x.w);
+ const broken=sourced.filter(({w})=>w.stats.some(x=>!Array.isArray(x.ranks)||!Array.isArray(x.series)||x.ranks.length!==x.series.length||!x.ranks.length));
+ return {total:ids.length,unique:new Set(ids).size,sourced:sourced.length,fallback:ids.length-sourced.length,broken:broken.map(x=>x.id)};
+}
 function nlhSourcePanel(id,system){
+ if(system==='weapon')return nlhC05SourceWeapon(id);
  const weapon=system==='weapon',w=weapon?nlhSourceWeapon(id):null,opts=weapon?(w?[w]:[]):nlhSourceOptions(id);
  if(!opts.length)return null;
  const m=nlhSourceProgress(id),title=weapon?'Vũ khí đặc biệt':'Mệnh Cách';
@@ -488,7 +530,7 @@ function nlhFastGear(name,category){
 }
 function nlhFastArt(system,id,name){
  const pack=window.__NL_PREMIUM_ICONS__||{},scenes=window.__NL_PREMIUM_SCENES__||{};
- const img=(src,alt,binding,grade='')=>src?'<img class="nlh-stage-relic nlh-fast-relic" data-art-binding="'+hsEsc(binding)+'" src="'+src+'" alt="'+hsEsc(alt)+'">'+(binding==='family'?'<small class="nlh-art-caption">Ảnh đại diện cùng loại</small>':grade?'<small class="nlh-art-caption">'+hsEsc(grade)+'</small>':''):'';
+ const img=(src,alt,binding,grade='')=>src?'<img class="nlh-stage-relic nlh-fast-relic" data-art-binding="'+hsEsc(binding)+'" src="'+src+'" alt="'+hsEsc(alt)+'">'+(binding==='family'?'<small class="nlh-art-caption">Ảnh đại diện cùng loại</small>':binding==='generated'?'<small class="nlh-art-caption">Ảnh minh họa dự án</small>':grade?'<small class="nlh-art-caption">'+hsEsc(grade)+'</small>':''):'';
  const missing='<div class="nlh-art-unavailable"><span class="e04-relic-placeholder" aria-hidden="true">'+nlhGlyph(system)+'</span><small>Chưa có ảnh riêng</small></div>';
  if(system==='specialWeapon'){
   const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim();
@@ -1108,7 +1150,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rcMenuOpen)rcSetMen
 const nlhPriorHeroes=renderHeroes;renderHeroes=function(){return renderNlhHeroScreen();};
 const nlhPriorRender=render;render=function(){nlhSyncBattleResult();const out=nlhPriorRender.apply(this,arguments);nlhSyncBattleResult();return out;};
 const nlhBattleMount=document.getElementById('battle-mount');if(nlhBattleMount&&typeof MutationObserver==='function')new MutationObserver(nlhSyncBattleResult).observe(nlhBattleMount,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
-if(window.__P2_ENABLE_QA__)window.__NL_HERO_SYSTEMS_QA__=Object.freeze({config:NL_HS,state:()=>structuredClone(nlhsState()),selectHero:nlhSelectHero,selectSystem:nlhSelectSystem,setArtMode:nlhSetArtMode,upgrade:nlhUpgrade,pickDestiny:nlhPickDestiny,stats:nlhHeroStats,combatGrowth:nlhCombatGrowth,sourceModifiers:nlhSourceModifiers,sourceUpgrade:nlhSourceUpgrade,sourceEquip:nlhSourceEquip,sourceQuote:nlhSourceQuote,trainBatch:nlhTrainBatch,trainQuote:nlhTrainQuote,skillUpgrade:nlhSkillUpgrade,skillDescriptor:nlhSkillDescriptor,ancientUpgrade:nlhAncientUpgrade,illusionChoose:nlhIllusionChoose,materialBuy:nlhMaterialBuy,unit:(id,slot=0,stage=1)=>p2Unit(id,'p',slot,stage),art:id=>({portrait:!!nlhArt(id).portrait,splash:!!nlhArt(id).splash,character:!!nlhArt(id).character}),artCoverage:()=>{const ids=Object.keys(HEROES).sort();return {total:ids.length,missingPortrait:ids.filter(id=>!NL_HS_ART[id]?.portrait).map(id=>({id,name:HEROES[id].name})),missingCharacter:ids.filter(id=>!NL_HS_ART[id]?.character).map(id=>({id,name:HEROES[id].name}))};},render:renderNlhHeroScreen,materials:()=>structuredClone(nlhsState().materials)});
+if(window.__P2_ENABLE_QA__)window.__NL_HERO_SYSTEMS_QA__=Object.freeze({config:NL_HS,state:()=>structuredClone(nlhsState()),selectHero:nlhSelectHero,selectSystem:nlhSelectSystem,setArtMode:nlhSetArtMode,upgrade:nlhUpgrade,pickDestiny:nlhPickDestiny,stats:nlhHeroStats,combatGrowth:nlhCombatGrowth,sourceModifiers:nlhSourceModifiers,c05Audit:nlhC05Audit,c05Coverage:nlhC05Coverage,sourceUpgrade:nlhSourceUpgrade,sourceEquip:nlhSourceEquip,sourceQuote:nlhSourceQuote,trainBatch:nlhTrainBatch,trainQuote:nlhTrainQuote,skillUpgrade:nlhSkillUpgrade,skillDescriptor:nlhSkillDescriptor,ancientUpgrade:nlhAncientUpgrade,illusionChoose:nlhIllusionChoose,materialBuy:nlhMaterialBuy,unit:(id,slot=0,stage=1)=>p2Unit(id,'p',slot,stage),art:id=>({portrait:!!nlhArt(id).portrait,splash:!!nlhArt(id).splash,character:!!nlhArt(id).character}),artCoverage:()=>{const ids=Object.keys(HEROES).sort();return {total:ids.length,missingPortrait:ids.filter(id=>!NL_HS_ART[id]?.portrait).map(id=>({id,name:HEROES[id].name})),missingCharacter:ids.filter(id=>!NL_HS_ART[id]?.character).map(id=>({id,name:HEROES[id].name}))};},render:renderNlhHeroScreen,materials:()=>structuredClone(nlhsState().materials)});
 })();
 // === END NL-HERO-SYSTEMS-V1 ===
 

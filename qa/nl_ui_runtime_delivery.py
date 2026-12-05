@@ -717,6 +717,55 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["sceneFits"] and metrics["nativeActions"] <= 1
                                 and metrics["personalSeparate"] and metrics["liveLayout"]["fullyVisible"]):
                             raise RuntimeError("C04 source/stat/gate/sprite/layout acceptance failed: "+str(metrics))
+                    if system == "specialWeapon":
+                        m = page.locator('.nlh-root[data-premium-system="specialWeapon"]').evaluate("""root => {
+                          const api=window.__NL_HERO_SYSTEMS_QA__,g=window.__P2_QA__?.getGame?.(),id=root.dataset.heroId,
+                            a=api?.c05Audit?.(id),coverage=api?.c05Coverage?.(),w=a?.weapon,
+                            host=root.querySelector('.rc-c05-shell'),
+                            cards=[...(host?.querySelectorAll('.rc-c05-stat')||[])],
+                            steps=[...(host?.querySelectorAll('.rc-c05-step')||[])];
+                          const stats=cards.length===(w?.stats?.length||0)&&cards.every((x,i)=>{
+                            const y=w.stats[i],ci=a.level?y.ranks.indexOf(a.level):-1,ni=a.quote?y.ranks.indexOf(a.quote.level):-1;
+                            const cur=a.level?(ci<0?'unknown':String(y.series[ci])):'0',
+                              nxt=ni<0?'unknown':String(y.series[ni]);
+                            return Number(x.dataset.c05Stat)===i&&x.dataset.c05Current===cur&&x.dataset.c05Next===nxt
+                              &&parseFloat(getComputedStyle(x.querySelector('b')).fontSize)>=16;
+                          });
+                          const rank=steps.length===10&&steps.every((x,i)=>Number(x.dataset.c05Rank)===i+1
+                            &&x.dataset.c05State===(i+1<=a.level?'done':i+1===a.level+1?'next':'locked'));
+                          const cost=!!host&&host.dataset.c05Name===w.name&&String(host.dataset.c05SourceId)===String(a.sourceId)
+                            &&Number(host.dataset.c05Level)===a.level
+                            &&Number(host.dataset.c05Silver)===(a.quote?.currency.silver||0)
+                            &&Number(host.dataset.c05Merit)===(a.quote?.currency.merit||0)
+                            &&Number(host.dataset.c05Core)===(a.quote?.materials.weaponCore||0)
+                            &&host.dataset.c05Open===(a.opened?'1':'0')
+                            &&host.dataset.c05Payable===(a.affordable?'1':'0');
+                          const buttons=[...(host?.querySelectorAll('[data-nlh-action="sourceUpgrade"]')||[])],
+                            btn=buttons[0],body=root.querySelector('.nlh-main-body')?.getBoundingClientRect(),
+                            panel=host?.getBoundingClientRect(),rect=btn?.getBoundingClientRect();
+                          const action=a.quote?buttons.length===1&&btn.dataset.nlhName===w.name&&btn.dataset.nlhKind==='weapon'
+                            &&btn.disabled===!(a.opened&&a.affordable):buttons.length===0;
+                          const fits=!!body&&!!panel&&panel.left>=body.left-2&&panel.right<=body.right+2
+                            &&panel.top>=body.top-2&&panel.bottom<=body.bottom+2
+                            &&(!rect||rect.top>=body.top&&rect.bottom<=body.bottom);
+                          const art=root.querySelector('.e04-stage-specialWeapon .nlh-stage-relic'),
+                            label=root.querySelector('.e04-stage-specialWeapon .nlh-art-caption'),
+                            binding=art?.dataset.artBinding||'';
+                          return {hero:id,save:g?.version,coverage,sourceId:a?.sourceId,name:w?.name,
+                            statCount:w?.stats.length||0,stats,rank,cost,action,fits,
+                            binding,artReady:!!art&&art.complete&&art.naturalWidth>0,
+                            honestArt:binding==='exact'||(['family','generated'].includes(binding)&&!!label),
+                            height:Math.round(panel?.height||0)};
+                        }""")
+                        print("C05_R1_SOURCE_WEAPON_RUNTIME "+json.dumps(m,ensure_ascii=False),flush=True)
+                        cov=m.get("coverage") or {}
+                        if not (m["save"]==5 and m["hero"] and m["sourceId"] and m["name"]
+                                and cov.get("total")==374 and cov.get("unique")==374
+                                and cov.get("sourced",0)>0 and not cov.get("broken")
+                                and cov.get("sourced",0)+cov.get("fallback",0)==374
+                                and m["statCount"]>0 and m["stats"] and m["rank"] and m["cost"]
+                                and m["action"] and m["fits"] and m["artReady"] and m["honestArt"]):
+                            raise RuntimeError("C05 source, 10 ranks, art and native action: "+str(m))
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")
                     if system == "troops":
                         # C03: switching a source unit in the existing dropdown is a
