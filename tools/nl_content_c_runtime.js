@@ -5989,6 +5989,30 @@ function nlA02EnlistQuote(){
  const paid=game.silver>=600&&game.grain>=450;
  return {cap,reserve,gain,paid,allowed:!battle&&gain>0&&paid};
 }
+
+// HYBRID-PARITY C01: Ngọa Long Mobile 2017 documents free Nghĩa Binh.
+// Two claims of 80 soldiers per local day are PROJECT_SIMULATED (not a VNG formula).
+// Optional recovery only; paid native enlist(), costs, tech and battle are unchanged.
+const NL_A02_MILITIA_CLAIMS=2,NL_A02_MILITIA_PER_CLAIM=80;
+function nlA02MilitiaQuote(){
+ const old=state().nlMilitiaA02;
+ const day=contentBudgetDay(old?.day,dayId());
+ const claimed=old?.day===day?Math.min(NL_A02_MILITIA_CLAIMS,nat(old?.claimed)):0;
+ const paidQuote=nlA02EnlistQuote();
+ const gain=Math.min(NL_A02_MILITIA_PER_CLAIM,Math.max(0,paidQuote.cap-paidQuote.reserve));
+ return {day,claimed,remaining:NL_A02_MILITIA_CLAIMS-claimed,gain,
+  allowed:!battle&&!!game.buildings?.barracks&&claimed<NL_A02_MILITIA_CLAIMS&&gain>0};
+}
+function nlA02MilitiaClaim(){
+ const quote=nlA02MilitiaQuote();
+ if(!quote.allowed)return false;
+ const s=state();s.nlMilitiaA02={day:quote.day,claimed:quote.claimed+1,
+  classification:'PROJECT_SIMULATED_2_X_80_DAILY'};
+ game.reserve+=quote.gain;
+ log('Nghĩa Binh miễn phí +'+quote.gain+' quân dự bị (mô phỏng '+(quote.claimed+1)+'/'+NL_A02_MILITIA_CLAIMS+' lượt/ngày).');
+ save();render();toast('Nhận '+quote.gain+' Nghĩa Binh miễn phí.');
+ return true;
+}
 function mobileTroopPanel(){
  heroId=mobileSelectedHero(heroId);
  const active=mobileTroopAssigned(heroId),hero=HEROES[heroId]||{},gameHero=game.hero[heroId];
@@ -5998,7 +6022,7 @@ function mobileTroopPanel(){
  if(!pick)return pane('mobile-troops','Doanh Trại','<p>Chưa có dữ liệu binh chủng.</p>');
  const role=MOBILE_TROOP_ROLES[pick.type]||'',on=active?.id===pick.id,canTrade=MOBILE_TROOP_SELECTABLE.has(pick.id),quote=canTrade?mobileTroopChoice(heroId,pick.id):null;
  const heroArt=window.__NL_HERO_SHOWCASE_ART__?.(heroId)||{},heroSrc=heroArt.portrait||heroArt.character||heroArt.splash||'';
- const current=armyProfile(heroId),enlistQuote=nlA02EnlistQuote(),reserveCap=enlistQuote.cap;
+ const current=armyProfile(heroId),enlistQuote=nlA02EnlistQuote(),militiaQuote=nlA02MilitiaQuote(),reserveCap=enlistQuote.cap;
   const garrisonGain=gameHero?Math.max(0,Math.min(160,game.reserve,heroCap(heroId)-gameHero.troops)):0;
  const heroOptions=game.roster.map(id=>'<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('');
  const typeOptions=[['all','Tất cả'],['1','Bộ'],['2','Thương'],['3','Kỵ'],['4','Cung'],['5','Mưu sĩ'],['6','Thuyền nhỏ'],['7','Thuyền vừa'],['8','Thuyền lớn']].map(([id,name])=>'<option value="'+id+'" '+(mobileTroopType===id?'selected':'')+'>'+name+'</option>').join('');
@@ -6014,7 +6038,8 @@ function mobileTroopPanel(){
   +(enlistQuote.gain>0&&enlistQuote.gain<300?'<p class="nl-a02-enlist-notice">Kho gần đầy — vẫn thu đủ 600 Bạc + 450 Lương.</p>':'')
   +'<p>Quân của tướng <b>'+fmt(gameHero?.troops||0)+' / '+fmt(gameHero?heroCap(heroId):0)+'</b></p>'
   +'<div class="nl-a02-army-actions"><button type="button" class="nl-a02-enlist-open" data-nlc-a02-modal="enlist" '+(enlistQuote.allowed?'':'disabled')+'>'+(enlistQuote.gain<=0?'Kho quân đã đầy':!enlistQuote.paid?'Thiếu Bạc/Lương':'Chiêu binh +'+fmt(enlistQuote.gain)+' · 600 Bạc / 450 Lương')+'</button>'
-  +btn('prepare-garrison',heroId,'Cấp '+fmt(garrisonGain)+' quân cho tướng',!!battle||!gameHero||garrisonGain<=0)
+  +'<button type="button" class="nl-a02-militia" data-nlc-action="claim-militia" title="Nghĩa Binh miễn phí; hạn mức 2 lượt × 80 quân mỗi ngày là mô phỏng của Mưu Định Tam Quốc." '+(militiaQuote.allowed?'':'disabled')+'>'+(militiaQuote.remaining<=0?'Nghĩa Binh · Hết lượt':militiaQuote.gain<=0?'Nghĩa Binh · Kho đầy':'Nghĩa Binh +'+fmt(militiaQuote.gain)+' ('+militiaQuote.remaining+'/2)')+'</button>'
+  +btn('prepare-garrison',heroId,'Cấp +'+fmt(garrisonGain)+' cho tướng',!!battle||!gameHero||garrisonGain<=0)
   +'</div><button type="button" data-nlc-a02-modal="traits">Đặc tính binh chủng ›</button></aside>'
   +'<div class="nl-a02-pose">'+[['idle','Đứng chờ'],['attack','Tấn công'],['hit','Trúng đòn']].map(([id,name])=>'<button type="button" data-nlc-a02-pose="'+id+'" aria-pressed="'+(nlA02Pose===id)+'" '+(role?'':'disabled')+'>'+name+'</button>').join('')+'</div></section>';
  const cards=matches.slice(mobileTroopPage*per,mobileTroopPage*per+per).map(t=>{
@@ -6268,7 +6293,7 @@ function campaignPreparationPanel(){
  return pane('campaign-preparation','Chuẩn bị xuất chiến',
   '<p>'+slots.length+'/5 võ tướng · '+fmt(game.reserve)+' quân dự bị · '+fmt(nlAState().orders)+' quân lệnh · '+fmt(game.grain)+' lương</p>'+
   (lastLoss?'<p>Trận trước thất bại. Hãy bổ sung quân, luyện cấp và thay đổi đội hình trước khi tái chiến.</p>':'<p>Chuẩn bị đủ binh lực trước khi xuất chiến. Mốc mở khóa kế tiếp: '+stage+'.</p>')+
-  row('Quân dự bị','Chiêu binh theo chi phí hiện hành',btn('prepare-enlist','','Chiêu binh',!!battle||game.silver<600||game.grain<450))+
+  row('Quân dự bị','Chiêu binh trả phí ngay; Nghĩa Binh miễn phí 2 lần × 80 quân/ngày (mô phỏng)',btn('prepare-enlist','','Chiêu binh',!!battle||game.silver<600||game.grain<450)+btn('claim-militia','','Nghĩa Binh +'+fmt(nlA02MilitiaQuote().gain)+' · '+nlA02MilitiaQuote().remaining+'/2 lượt',!nlA02MilitiaQuote().allowed))+
   (eligible?row('Hoàng Trung','Chiêu mộ theo tuyến phó bản',btn('prepare-recruit','huang','Chiêu mộ',!!battle)):'')+
   slots.map(id=>{const g=game.hero[id],cap=heroCap(id);return row(HEROES[id]?.name||id,'Lv '+g.level+' · '+fmt(g.troops)+'/'+fmt(cap)+' quân',btn('prepare-garrison',id,'Bổ sung',!!battle||game.reserve<=0||g.troops>=cap)+btn('prepare-train',id,'Luyện ×5',!!battle||game.silver<700));}).join('')+
   '<p class="tiny">Tất cả thao tác dùng tài nguyên thật, không cấp miễn phí. Đổi vị trí tướng tại Bày Binh Bố Trận.</p>');
@@ -6291,6 +6316,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nlA02Modal&&documen
   nlItemApply(result,{actionNonce:nonce});return;
  }
  if(a==='prepare-enlist'){if(!battle){nlA02Modal='';enlist();}return;}
+ if(a==='claim-militia'){if(!nlA02MilitiaClaim())toast('Nghĩa Binh đã hết lượt hoặc kho quân đầy.');return;}
  if(a==='prepare-recruit'){if(!battle&&id==='huang')nlARecruitHero(id);return;}
  if(a==='prepare-garrison'){if(!battle&&owned(id))giveTroops(id);return;}
  if(a==='prepare-train'){if(!battle&&owned(id)&&typeof nlCampaignTrainBatch==='function')nlCampaignTrainBatch(id,5);return;}

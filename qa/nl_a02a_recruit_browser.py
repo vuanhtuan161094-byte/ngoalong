@@ -16,10 +16,10 @@ def check(name,val):
 def logistics_inside(page):
  return page.evaluate("""() => {
   const panel=document.querySelector('.nl-a02-logistics');
-  const traits=panel?.querySelector('[data-nlc-a02-modal="traits"]');
-  if(!panel||!traits)return false;
-  const r=panel.getBoundingClientRect(),b=traits.getBoundingClientRect();
-  return b.top>=r.top+4&&b.bottom<=r.bottom-4&&b.left>=r.left+4&&b.right<=r.right-4;
+  const controls=[panel?.querySelector('[data-nlc-a02-modal="traits"]'),panel?.querySelector('[data-nlc-action="claim-militia"]'),panel?.querySelector('[data-nlc-action="prepare-garrison"]')];
+  if(!panel||controls.some(c=>!c))return false;
+  const r=panel.getBoundingClientRect();
+  return controls.every(control=>{const b=control.getBoundingClientRect();return b.top>=r.top+4&&b.bottom<=r.bottom-4&&b.left>=r.left+4&&b.right<=r.right-4;});
  }""")
 def main():
  out.mkdir(parents=True,exist_ok=True)
@@ -74,6 +74,42 @@ def main():
   page.reload(wait_until="domcontentloaded");page.wait_for_function("()=>!!window.__P2_QA__")
   saved=page.evaluate("window.__P2_QA__.getGame()")
   check("Save v5",(saved["version"],saved["reserve"],saved["hero"][hero]["troops"])==(5,340,160))
+  # Hybrid C01: paid enlist remains intact, while free recovery is capped and additive.
+  page.evaluate("window.__P2_QA__.selectTab('barracks')")
+  saved["silver"],saved["grain"],saved["reserve"]=0,0,0
+  saved.setdefault("nlContentC",{})["nlMilitiaA02"]={"day":"2000-01-01","claimed":0}
+  page.evaluate("s=>window.__P2_QA__.setGame(s)",saved)
+  paid=page.locator(".nl-a02-enlist-open:visible")
+  militia=page.locator(".nl-a02-militia:visible")
+  check("paid enlist disabled at zero resources",paid.is_disabled())
+  check("free militia enabled without resources",militia.is_enabled() and "2/2" in militia.inner_text())
+  check("free militia controls fit frame",logistics_inside(page))
+  militia.click()
+  free1=page.evaluate("window.__P2_QA__.getGame()")
+  check("free militia first claim no debit",(free1["reserve"],free1["silver"],free1["grain"])==(80,0,0) and free1["nlContentC"]["nlMilitiaA02"]["claimed"]==1)
+  militia.click()
+  free2=page.evaluate("window.__P2_QA__.getGame()")
+  check("free militia second claim no debit",(free2["reserve"],free2["silver"],free2["grain"])==(160,0,0) and free2["nlContentC"]["nlMilitiaA02"]["claimed"]==2)
+  check("third same-day claim blocked",militia.is_disabled())
+  page.reload(wait_until="domcontentloaded")
+  page.wait_for_function("()=>!!window.__P2_QA__")
+  page.evaluate("window.__P2_QA__.selectTab('barracks')")
+  persisted=page.evaluate("window.__P2_QA__.getGame()")
+  check("free militia Save v5 reload",(persisted["version"],persisted["reserve"],persisted["nlContentC"]["nlMilitiaA02"]["claimed"])==(5,160,2))
+  check("free militia daily limit survives reload",page.locator(".nl-a02-militia:visible").is_disabled())
+  # A free claim consumes only the available warehouse space, never charges currency.
+  persisted["reserve"],persisted["nlContentC"]["nlMilitiaA02"]=cap-13,{"day":"2000-01-01","claimed":0}
+  page.evaluate("s=>window.__P2_QA__.setGame(s)",persisted)
+  check("free militia near-full preview","+13" in page.locator(".nl-a02-militia:visible").inner_text())
+  page.locator(".nl-a02-militia:visible").click()
+  partial=page.evaluate("window.__P2_QA__.getGame()")
+  check("free militia near-full no debit",(partial["reserve"],partial["silver"],partial["grain"])==(cap,0,0))
+  check("militia blocked when warehouse is full",page.locator(".nl-a02-militia:visible").is_disabled())
+  # Monotonic day prevents moving the clock backwards to refresh an exhausted quota.
+  partial["reserve"]=0
+  partial["nlContentC"]["nlMilitiaA02"]={"day":"9999-12-31","claimed":2}
+  page.evaluate("s=>window.__P2_QA__.setGame(s)",partial)
+  check("militia rollback protection",page.locator(".nl-a02-militia:visible").is_disabled())
   browser.close()
  srv.shutdown()
 if __name__=="__main__":main()

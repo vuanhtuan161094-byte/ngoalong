@@ -1087,3 +1087,11 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-detail
 #app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics .nl-a02-enlist-open{min-height:30px!important}
 #app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics .nl-a02-enlist-notice{padding:2px 4px!important;font-size:9px!important;line-height:1.12!important}
 }
+
+/* C01 optional militia recovery: do not add another row to the 1280x720 inset. */
+@media(min-width:900px){
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-logistics .nl-a02-army-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-army-actions .nl-a02-enlist-open{grid-column:1/-1}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-army-actions .nl-a02-militia{border-color:#b7cd9f;background:linear-gradient(110deg,#304c39,#41604b);color:#edffd9;font-weight:700;font-size:9px!important;white-space:nowrap;padding:3px 4px!important}
+#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-army-actions [data-nlc-action="prepare-garrison"]{font-size:9px!important;padding:3px 4px!important}
+}
