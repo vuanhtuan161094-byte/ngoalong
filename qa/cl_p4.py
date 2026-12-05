@@ -226,6 +226,22 @@ def main():
         first_roster_page(page)
         check("B03 roster stays accessible while navigating every native page",
               roster_dialog.is_visible())
+        roster_geometry=roster_dialog.locator('.nlh-roster-grid').evaluate("""grid=>{
+          const cards=[...grid.querySelectorAll('.nlh-portrait-card')];
+          const rect=grid.getBoundingClientRect(),columnString=getComputedStyle(grid).gridTemplateColumns;
+          const colCount=columnString.split(' ').filter(Boolean).length;
+          const measures=cards.map(card=>card.getBoundingClientRect());
+          return {cards:cards.length,columns:colCount,
+            minCardWidth:Math.min(...measures.map(r=>r.width)),
+            minCardHeight:Math.min(...measures.map(r=>r.height)),
+            gridWidth:rect.width,
+            withinGrid:measures.every(r=>r.left>=rect.left-1&&r.right<=rect.right+1&&r.top>=rect.top-1&&r.bottom<=rect.bottom+1)};
+        }""")
+        print("B03_ROSTER_DIALOG_GEOMETRY "+json.dumps(roster_geometry,ensure_ascii=False),flush=True)
+        check("B03 chooser shows eight large V5/V6 portrait cards in a 4x2 grid",
+              roster_geometry["cards"]==8 and roster_geometry["columns"]==4
+              and roster_geometry["minCardWidth"]>=150 and roster_geometry["minCardHeight"]>=110
+              and roster_geometry["withinGrid"])
         page.screenshot(path=str(OUT / "cl-p4-roster-desktop.png"), full_page=False)
         (OUT / "hero-production").mkdir(parents=True, exist_ok=True)
         shutil.copyfile(OUT / "cl-p4-roster-desktop.png", OUT / "hero-production" / "cl-p4-roster-desktop.png")

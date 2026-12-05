@@ -1410,3 +1410,28 @@ dialog.e04-r5-read button{padding:8px 16px;background:#84334f;border:1px solid #
  grid-column:1!important;grid-row:1!important;justify-self:stretch!important;
  align-self:stretch!important;width:100%!important;min-width:0!important;
 }
+
+
+/* B03-R3: the old Royal Crimson 58px filmstrip selectors were still winning
+   inside the new modal. Explicitly scope the 4x2 large-portrait grid to the
+   actual runtime heroine screen, without changing the native roster owner. */
+@media(min-width:741px){
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="1"] .rc-v3-hero-dialog-roster .rc-v3-hero-roster>.nlh-roster>.nlh-roster-grid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-template-rows:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr)!important;
+ grid-auto-flow:row!important;gap:9px!important;padding:9px 12px!important;
+ min-width:0!important;min-height:0!important;width:100%!important;
+ align-items:stretch!important;justify-items:stretch!important;overflow:hidden!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="1"] .rc-v3-hero-dialog-roster .rc-v3-hero-roster .nlh-roster-grid>.nlh-portrait-card{
+ display:block!important;position:relative!important;box-sizing:border-box!important;
+ flex:none!important;width:100%!important;max-width:100%!important;
+ min-width:0!important;min-height:0!important;height:100%!important;
+ justify-self:stretch!important;align-self:stretch!important;
+ border-radius:6px!important;overflow:hidden!important;
+}
+#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="1"] .rc-v3-hero-dialog-roster .nlh-roster-grid>.nlh-portrait-card img{
+ width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;
+ object-fit:cover!important;object-position:center 20%!important;
+}
+}
