@@ -1382,9 +1382,9 @@ function e04ItemSync(){
  const visual=document.createElement('aside');visual.className='e04-item-visual';visual.setAttribute('aria-hidden','true');
  if(key!=='comparison'){
   const image=card.querySelector('img.nli-item-atlas-icon,img.nli-icon');
-  if(image){const art=document.createElement('img');art.src=image.src;art.alt=image.alt;for(const key of ['artBinding','artItemId','artSourceId'])if(image.dataset[key]!=null)art.dataset[key]=image.dataset[key];visual.append(art);}
+  if(image){const art=document.createElement('img');art.src=image.src;art.alt=image.alt;for(const key of ['artBinding','artItemId','artSourceId','artRepresentativeSourceId'])if(image.dataset[key]!=null)art.dataset[key]=image.dataset[key];visual.append(art);}
   else{const glyph=document.createElement('span');glyph.textContent='✧';glyph.className='e04-item-glyph';visual.append(glyph);}
-  const caption=document.createElement('small');caption.textContent=image?.dataset.artBinding==='generated-category'?'Minh họa cùng nhóm':'Chi tiết vật phẩm';visual.append(caption);
+  const caption=document.createElement('small');caption.textContent=['generated-category','representative'].includes(image?.dataset.artBinding)?'Ảnh đại diện cùng nhóm':'Chi tiết vật phẩm';visual.append(caption);
   if(card.dataset.e04Owned==='1'){
    const progress=document.createElement('div');progress.className='e04-enhance-progress';
    const level=document.createElement('b');level.textContent='Cường hóa Lv '+card.dataset.e04Level+' / '+card.dataset.e04Cap;

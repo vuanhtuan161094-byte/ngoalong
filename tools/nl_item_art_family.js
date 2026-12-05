@@ -28,8 +28,53 @@
        (meta.icon&&meta.icon!==source.icon))return null;
    return {src,binding:rec.kind,sourceId:source.sourceId,name:rec.name};
  }
+ // The approved 23 remaining IDs reuse existing representative artwork.
+ // First element: optional same-slot source image; second: offline fallback.
+ const representative=Object.freeze({
+  "b_sword":["1","rc:gear_weapon_sword"],
+  "b_spear":["6","rc:gear_weapon_spear"],
+  "g_sword":["12","rc:gear_weapon_sword"],
+  "g_halberd":["19","rc:gear_weapon_glaive"],
+  "b_armor":["35","rc:gear_armor_breastplate"],
+  "g_armor":["39","rc:gear_armor_breastplate"],
+  "r_armor":["61","rc:gear_armor_breastplate"],
+  "b_book":["124","rc:gear_book_tactics_scroll"],
+  "g_book":["130","rc:gear_book_tactics_scroll"],
+  "r_book":["139","rc:gear_book_tactics_scroll"],
+  "b_horse":["67","family:horse"],
+  "g_horse":["68","family:horse"],
+  "r_horse":["85","family:horse"],
+  "b_cloak":["95","family:cloak"],
+  "g_cloak":["117","family:cloak"],
+  "b_shield":["152","rc:gear_shield_dragon"],
+  "g_shield":["171","rc:gear_shield_dragon"],
+  "b_banner":[null,"rc:gear_artifact_command_seal"],
+  "g_banner":[null,"rc:gear_artifact_command_seal"],
+  "mdt-wiki-index-eq-0197":[null,"rc:gear_artifact_command_seal"],
+  "mdt-wiki-index-eq-0380":[null,"rc:gear_book_tactics_scroll"],
+  "mobile-vng-equipment-204":[null,"rc:gear_artifact_command_seal"],
+  "mobile-vng-equipment-184":[null,"family:jade"]
+ });
+ if(equipmentRecords.size){
+   const remaining=[...equipmentRecords.values()].filter(rec=>!rec.source?.icon).map(rec=>rec.id);
+   if(remaining.length!==Object.keys(representative).length||remaining.some(id=>!Object.hasOwn(representative,id)))
+     throw Error('Equipment representative ID drift');
+ }
+ function representativeBinding(row,id=row?.id){
+   const rec=equipmentRecords.get(String(id)),choice=representative[String(id)];
+   if(!rec||!choice||rec.source?.icon||rec.name!==row?.name||rec.slot!==row?.slot)return null;
+   const [sourceId,key]=choice,[kind,asset]=key.split(':');
+   const icons=window.__NL_PREMIUM_ICONS__||{},source=sourceRows.find(x=>x.sourceId===sourceId);
+   const meta=icons.gearMeta?.equipment?.[sourceId],src=icons.equipment?.[sourceId];
+   const sourceMatches=source&&source.slot===rec.slot&&source.icon&&meta&&src&&
+     fold(meta.name)===fold(source.name)&&Number(meta.quality)===Number(source.quality)&&(!meta.icon||meta.icon===source.icon);
+   const local=kind==='rc'?a[asset]:vector(asset);
+   if(!local)throw Error('Missing representative fallback: '+rec.id);
+   return {src:sourceMatches?src:local,binding:'representative',name:rec.name,
+     representativeSourceId:sourceMatches?sourceId:null,representativeKey:key,representativeMode:sourceMatches?'source-family':'local-family'};
+ }
  function equipmentBinding(row,id=row?.id){
-   return equipmentSource(row,id)||{src:equipment(row),binding:'generated-category',name:row?.name||''};
+   return equipmentSource(row,id)||representativeBinding(row,id)||{src:equipment(row),binding:'generated-category',name:row?.name||''};
  }
  function equipment(row){
   const n=fold(row?.name),s=row?.slot;
@@ -75,7 +120,7 @@
   const rr=pack.registry;
   const counts={equipment:rr.equipment.filter(x=>equipment(x)).length,items:rr.items.filter(x=>item(x)).length,seals:rr.seals.filter(()=>vector('seal')).length};
   if(counts.equipment!==rr.equipment.length||counts.items!==rr.items.length||counts.seals!==rr.seals.length)throw Error('Item art missing');
-  const audit=()=>[...equipmentRecords.values()].map(rec=>{const binding=equipmentBinding(rec);return {id:rec.id,name:rec.name,slot:rec.slot,group:rec.group,level:rec.level??null,sourceId:rec.source?.sourceId||null,expectedSource:!!rec.source?.icon,binding:binding.binding,hasArt:!!binding.src,reason:rec.source?.icon?(binding.binding==='generated-category'?'SOURCE_ASSET_UNAVAILABLE':'SOURCE_BOUND'):rec.source?'SOURCE_ICON_EMPTY':rec.group==='existing-game'?'PROJECT_ORIGINAL':'IDENTITY_OR_SLOT_CONFLICT'}});
+  const audit=()=>[...equipmentRecords.values()].map(rec=>{const binding=equipmentBinding(rec);return {id:rec.id,name:rec.name,slot:rec.slot,group:rec.group,level:rec.level??null,sourceId:rec.source?.sourceId||null,expectedSource:!!rec.source?.icon,binding:binding.binding,hasArt:!!binding.src,representativeSourceId:binding.representativeSourceId||null,representativeKey:binding.representativeKey||null,representativeMode:binding.representativeMode||null,reason:rec.source?.icon?(binding.binding==='generated-category'?'SOURCE_ASSET_UNAVAILABLE':'SOURCE_BOUND'):rec.source?'SOURCE_ICON_EMPTY':rec.group==='existing-game'?'PROJECT_ORIGINAL':'IDENTITY_OR_SLOT_CONFLICT'}});
   window.__NL_ITEM_ART_QA__=Object.freeze({counts,icons:Object.keys(pack.icons),classification:'ID_BOUND_WITH_FAMILY_FALLBACK',audit});
  }
 })();

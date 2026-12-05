@@ -18,7 +18,7 @@ with sync_playwright() as p:
       const before=JSON.stringify(q.getGame()),rows=a.audit(),images=new Set(),wrong=[];
       for(const row of rows){
         const bound=art.equipmentSource(row),all=art.equipmentBinding(row);
-        if(!all?.src||row.expectedSource!==!!bound||bound&&bound.src!==pack.equipment[row.sourceId])wrong.push(row.id);
+        if(!all?.src||row.expectedSource!==!!bound||bound&&bound.src!==pack.equipment[row.sourceId]||(!row.expectedSource&&(all.binding!=='representative'||!all.representativeKey||all.representativeSourceId&&all.src!==pack.equipment[all.representativeSourceId])))wrong.push(row.id);
         if(all?.src)images.add(all.src);
       }
       const sameState=before===JSON.stringify(q.getGame());
@@ -34,7 +34,8 @@ with sync_playwright() as p:
     (OUT/'equipment-art-matrix.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
     print('EQUIPMENT ART MATRIX',json.dumps({'rows':len(result['rows']),'counts':result['counts'],'personalCount':result['personalCount'],'personalLoaded':result['personalLoaded'],'decoded':result['decoded'],'wrong':result['wrong']}),flush=True)
     assert len(result['rows'])==810 and len({r['id'] for r in result['rows']})==810
-    assert counts['source-id']==397 and counts['source-crosswalk']==390 and counts['generated-category']==23,counts
+    assert counts['source-id']==397 and counts['source-crosswalk']==390 and counts['representative']==23,counts
+    assert Counter(r['representativeMode'] for r in result['rows'] if r['binding']=='representative')=={'source-family':17,'local-family':6}
     assert all(r['hasArt'] for r in result['rows']) and not result['wrong'] and result['decoded']==result['totalImages']
     assert result['personalCount']==121 and result['personalLoaded']==121,(result['personalCount'],result['personalLoaded'])
     assert result['saveVersion']==5 and result['sameState'] and not errors,errors

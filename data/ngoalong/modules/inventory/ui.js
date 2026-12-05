@@ -87,12 +87,12 @@
     return null;
   }
   function equipmentArt(row){
-    const exact=globalThis.__NL_ITEM_ART__?.equipmentSource(row),key=equipmentArtKey(row);
-    const src=exact?.src||(key&&globalThis.__RC_UI_ASSETS__?.[key])||globalThis.__NL_ITEM_ART__?.equipment(row);
+    const art=globalThis.__NL_ITEM_ART__?.equipmentBinding(row),key=equipmentArtKey(row);
+    const src=art?.src||(key&&globalThis.__RC_UI_ASSETS__?.[key]);
     if(!src)return '';
     const label=SLOTS.find(x=>x[0]===row.slot)?.[1]||row.slot;
-    const title=exact?row.name+' · '+(exact.binding==='source-id'?'Ảnh đúng ID Mobile':'Ảnh nguồn đã đối chiếu phẩm chất'):'Minh họa nhóm '+label+'; không phải ảnh định danh riêng cho '+row.name;
-    return '<img class="nli-item-atlas-icon nli-icon" data-art-binding="'+escape(exact?.binding||'generated-category')+'" data-art-item-id="'+escape(row.id)+'"'+(exact?' data-art-source-id="'+escape(exact.sourceId)+'"':'')+' src="'+escape(src)+'" alt="'+escape(title)+'" title="'+escape(title)+'">';
+    const title=art?.sourceId?row.name+' · '+(art.binding==='source-id'?'Ảnh đúng ID Mobile':'Ảnh nguồn đã đối chiếu phẩm chất'):'Ảnh đại diện '+label+' · '+row.name;
+    return '<img class="nli-item-atlas-icon nli-icon" data-art-binding="'+escape(art?.binding||'generated-category')+'" data-art-item-id="'+escape(row.id)+'"'+(art?.sourceId?' data-art-source-id="'+escape(art.sourceId)+'"':'')+(art?.representativeSourceId?' data-art-representative-source-id="'+escape(art.representativeSourceId)+'"':'')+' src="'+escape(src)+'" alt="'+escape(title)+'" title="'+escape(title)+'">';
   }
   const money=(n)=>Number.isFinite(n)?Math.round(n).toLocaleString('vi-VN'):'0';
   const priceNames={silver:'bạc',gold:'vàng',grain:'lương',iron:'sắt',prestige:'uy danh'};
