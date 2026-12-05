@@ -130,7 +130,13 @@ def main():
         page.screenshot(path=str(OUT/'u1-equipment.png'))
         page.locator('.nav[data-tab="heroes"]').click()
         assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==second
+        # The canonical native picker now opens on demand instead of occupying
+        # a permanent column. Exercise the visible UI and exact-ID selection.
+        page.locator('[data-rc-hero-open="roster"]').click()
+        page.locator('[data-rc-hero-dialog="roster"]').wait_for(state="visible",timeout=10000)
         page.locator('.nlh-portrait-card[data-nlh-hero="'+chosen+'"]').click()
+        assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen
+        assert not page.locator('[data-rc-hero-dialog="roster"]').is_visible()
         report['u1_equipment_shared_owner']=True
         page.locator('.nav[data-tab="campaign"]').click()
         campaign=page.locator('[data-nlc-panel="campaign"]')

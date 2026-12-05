@@ -60,7 +60,23 @@ def main():
   error_count=len(errors)
   check("tavern exposes a visible return to hero development",page.locator('.nlh-system-button[data-nlh-target="hero"]').is_visible())
   page.locator('.nlh-system-button[data-nlh-target="hero"]').click()
-  check("dirty focused tavern search can leave without reentrant DOM error",page.locator('[data-nlh-system-body="hero"]').is_visible() and len(errors)==error_count)
+  # B03-R2: returning from a focused dirty search now reveals a clean heroine
+  # scene. The original native attribute body is intentionally in a closed
+  # window, not continuously visible as it was in the three-column UI.
+  check("dirty focused tavern search can leave without reentrant DOM error",
+        page.locator('[data-rc-hero-open="stats"]').is_visible()
+        and page.locator('.rc-v3-hero-artwell').is_visible()
+        and not page.locator('[data-rc-hero-dialog="stats"]').is_visible()
+        and len(errors)==error_count)
+  page.locator('[data-rc-hero-open="stats"]').click()
+  check("native hero attributes remain accessible after dirty tavern exit",
+        page.locator('[data-nlh-system-body="hero"]').is_visible()
+        and page.locator('[data-rc-hero-dialog="stats"]').is_visible()
+        and len(errors)==error_count)
+  page.locator('[data-rc-hero-dialog="stats"] [data-rc-hero-close]').click()
+  check("hero stat modal closes before reentering Tavern",
+        not page.locator('[data-rc-hero-dialog="stats"]').is_visible()
+        and len(errors)==error_count)
   page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
   page.locator('[data-nl-recruit-query]').fill(key)
   page.locator('[data-nl-recruit-query]').press("Enter")
