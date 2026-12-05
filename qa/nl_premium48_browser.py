@@ -36,19 +36,18 @@ with sync_playwright() as p:
         assert all(x["id"]==x["want"] and x["idle"] and x["attack"] and x["idle"]["alpha"]>30 and
                    x["attack"]["alpha"]>30 and x["idle"]["index"]!=x["attack"]["index"] and
                    x["idle"]["hash"]!=x["attack"]["hash"] for x in audit["models"]),audit
-        # Check both mirrored sides of every exact model; guard against
-        # reintroducing the visually occluded third rank.
+        # R3: every exact model must occupy three rows of three on both
+        # mirrored sides, with bounded slot footprint and separated ranks.
         for x in audit["models"]:
             p,e=x["player"],x["enemy"]
             assert p["id"]==e["id"]==x["want"]
-            dense=p["family"] in ("infantry","spear","archer") and not p["wide"]
             pts=p["points"]; ys=sorted(set(y for _,y in pts))
-            assert len(pts)==(6 if dense else 4) and len(ys)==2 and ys[1]-ys[0]>=28,(x["want"],pts)
+            assert len(pts)==9 and len({tuple(t) for t in pts})==9 and ys==[-30,0,30],(x["want"],pts)
             assert sorted((-a,b) for a,b in pts)==sorted(tuple(t) for t in e["points"])
             for y in ys:
                 xs=sorted(a for a,b in pts if b==y)
-                assert all(b-a>=33 for a,b in zip(xs,xs[1:])),(x["want"],xs)
-            assert max(abs(a) for a,b in pts)<=40
+                assert len(xs)==3 and all(b-a>=(38 if p["wide"] else 35) for a,b in zip(xs,xs[1:])),(x["want"],xs)
+            assert max(abs(a) for a,b in pts)<=38
         assert all(x["want"]==x["actual"] for x in audit["mobile"]),audit["mobile"]
         if audit["legacy"] is not None: assert audit["legacy"] is True
         page.evaluate("""()=>{const q=__P2_QA__;q.beginBattle(1,'campaign');q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
@@ -69,6 +68,7 @@ with sync_playwright() as p:
         }""")
         assert result["saveVersion"]==5 and result["saveInvariant"] and result["unitInvariant"] and result["eventInvariant"],result
         assert result["premiumDraws"]>0 and result["groups"]>0 and result["attackDraws"]>0 and result["polish"]>0,result
+        assert result["premiumDraws"]==9*result["groups"],result
         for ms in (70,290,520,790):
             page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
             page.locator("#battle-canvas").screenshot(path=str(OUT/f"{width}-{ms}.png"))

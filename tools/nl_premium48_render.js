@@ -38,10 +38,11 @@
  }
  function formation(model,team){
   const dir=team==='e'?-1:1,wide=model.mountedVisual||model.family==='cavalry';
-  const dense=['infantry','spear','archer'].includes(model.family)&&!wide;
-  // Visual-only occupancy: the native screenshot showed three ranks hiding
-  // torsos/feet. Two staggered rows retain a readable squad silhouette.
-  const rows=wide?[[-28,-15],[28,-15],[-32,15],[32,15]]:dense?[[-40,-14],[-7,-14],[26,-14],[-26,14],[7,14],[40,14]]:[[-24,-15],[24,-15],[-29,15],[29,15]];
+  // R3: nine presentation-only figures per squad. Keep the formation
+  // footprint inside the native 112 x 110 slot pitch. A smaller cel and
+  // 30px depth separation leave the heads, bodies and feet readable.
+  const step=wide?38:35, depth=30;
+  const rows=[-1,0,1].flatMap(r=>[-1,0,1].map(col=>[col*step+(wide?0:r*2),r*depth]));
   return rows.map(([x,y])=>[x*dir,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
  }
  function motion(v,now,offset,team){

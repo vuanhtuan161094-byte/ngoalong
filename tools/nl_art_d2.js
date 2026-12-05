@@ -407,16 +407,17 @@ function sourceSquad(ctx,u,now,pos,v){
 function premiumSquad(ctx,u,now,pos,v){
  const model=premiumModel(u);if(!model||!premiumReady()||battle?.nlContentC?.kind==='naval')return false;
  if(u.hp<=0&&!v.hit)return pos;
- const f=model.family,row=Math.floor(u.slot/3),mounted=model.mountedVisual||f==='cavalry',size=(mounted?68:56)*(.94+row*.045);
+ const f=model.family,row=Math.floor(u.slot/3),mounted=model.mountedVisual||f==='cavalry';
+ const size=(mounted?27:32)*(.96+row*.02);
  const display=sourceSquadPosition(u,pos,v),{x,y}=display,offsets=premiumArt.formation(model,u.team);
  const team=u.team==='e'?'#e2816b':'#8ad9ee',cv={...v,moving:display.moving};
  ctx.save();
  for(const [i,[dx,dy]] of offsets.entries()){
-  const px=x+dx,py=y+dy+24;
+  const px=x+dx,py=y+dy+23,celSize=size*(1+dy/1500);
   ctx.save();ctx.globalAlpha=v.action==='disappear'?Math.max(.1,1-v.frame*.23):1;
-  ctx.fillStyle='rgba(9,15,12,.46)';ctx.beginPath();ctx.ellipse(px,py-1,mounted?17:11,mounted?4:3,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle=team;ctx.globalAlpha*=.85;ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(px,py+1,mounted?16:10,mounted?3.6:2.6,0,0,Math.PI);ctx.stroke();ctx.restore();
-  if(premiumArt.paint(ctx,premiumImage,premium48,model,cv,px,py,size,i,now,u.team)){
+  ctx.fillStyle='rgba(8,13,15,.60)';ctx.beginPath();ctx.ellipse(px,py-1,mounted?12:8,2.5,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=team;ctx.globalAlpha*=.90;ctx.lineWidth=1.25;ctx.beginPath();ctx.ellipse(px,py+1,mounted?11:7.5,2.6,0,0,Math.PI);ctx.stroke();ctx.restore();
+  if(premiumArt.paint(ctx,premiumImage,premium48,model,cv,px,py,celSize,i,now,u.team)){
    metrics.premiumTroops++;metrics.soldiers++;metrics.raster++;
    metrics.premiumByModel[model.id]=(metrics.premiumByModel[model.id]||0)+1;
    const frame=premiumArt.motion(cv,now,i,u.team).frame;

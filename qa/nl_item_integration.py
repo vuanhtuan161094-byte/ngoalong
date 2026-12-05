@@ -230,12 +230,27 @@ def main() -> None:
         mobile = open_page(browser, saved, width=390)
         mobile.locator('.nav[data-tab="equipment"]').click()
         visible_window(mobile, '[data-nli-shop="1"]').click()
+        # E04 compact equipment has an intentional three-card page, not the
+        # legacy 30-card list. Keep the pagination gate exact and verify
+        # actual stable item IDs, total pages and no duplicate next-page rows.
+        shop_panel=mobile.locator('.nli-panel:visible')
+        assert shop_panel.count()==1
+        buy=shop_panel.locator('[data-nli-action="buy"]')
+        first_ids=buy.evaluate_all("els=>els.map(e=>e.dataset.item)")
+        total=int(shop_panel.locator('[data-nli-result-count]').get_attribute('data-nli-result-count'))
+        pages=(total+2)//3
+        next_page=shop_panel.locator('[data-nli-page="1"]')
         check("mobile shop paginates expanded gear without rendering a huge list",
-              mobile.locator('[data-nli-action="buy"]').count() == 30 and
-              mobile.locator('[data-nli-page="1"]').count() == 1)
-        visible_window(mobile, '[data-nli-page="1"]').click()
+              total>30 and len(first_ids)==3 and len(set(first_ids))==3 and
+              all(first_ids) and next_page.count()==1 and next_page.is_visible() and
+              next_page.is_enabled() and f'Trang 1/{pages}' in shop_panel.locator('.nli-pages').inner_text())
+        next_page.click()
+        second_ids=buy.evaluate_all("els=>els.map(e=>e.dataset.item)")
         check("mobile equipment next page navigates within current panel",
-              'Trang 2/' in mobile.locator('.nli-pages').inner_text())
+              f'Trang 2/{pages}' in shop_panel.locator('.nli-pages').inner_text() and
+              len(second_ids)==3 and len(set(second_ids))==3 and all(second_ids) and
+              not set(first_ids).intersection(second_ids) and
+              int(shop_panel.locator('[data-nli-result-count]').get_attribute('data-nli-result-count'))==total)
         visible_window(mobile, '[data-nli-search]').fill('Thanh Cương Kiếm')
         check("mobile equipment search filters the current shop",
               mobile.locator('.nli-gear').count() >= 1 and

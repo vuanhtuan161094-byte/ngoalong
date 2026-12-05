@@ -102,8 +102,15 @@ with sync_playwright() as p:
         }))""")
         assert all(r['ok'] for r in metrics),metrics
         return metrics
+    # The empty-state shortcuts legitimately duplicate the destination.
+    # Use the primary mode switch, requiring a unique visible control.
+    switch=panel.locator('.nli-items-switch')
+    assert switch.count()==1 and switch.is_visible()
     for mode in ('wiki','shop'):
-        panel.locator('[data-nli-item-mode="'+mode+'"]').click()
+        control=switch.locator('[data-nli-item-mode="'+mode+'"]')
+        assert control.count()==1 and control.is_visible()
+        control.click()
+        assert switch.locator('[data-nli-item-mode="'+mode+'"][aria-pressed="true"]').count()==1
         panel.locator('.nli-items-card').first.wait_for(state='visible')
         assert_cards()
         page.screenshot(path=str(OUT/('warehouse-'+mode+'.png')))
@@ -118,7 +125,10 @@ with sync_playwright() as p:
       q.setGame(g);return [one.id,two.id,three.id];
     }""")
     chooser.select_option(inventory_option)
-    panel.locator('[data-nli-item-mode="bag"]').click()
+    bag_control=switch.locator('[data-nli-item-mode="bag"]')
+    assert bag_control.count()==1 and bag_control.is_visible()
+    bag_control.click()
+    assert switch.locator('[data-nli-item-mode="bag"][aria-pressed="true"]').count()==1
     panel.locator('.nli-items-card').first.wait_for(state='visible')
     bag=assert_cards()
     assert {x['id'] for x in bag}==set(fixture),bag

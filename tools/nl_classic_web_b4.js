@@ -128,12 +128,38 @@ function nlwB4GradeTerrain(image){
  g.fillStyle=depth;g.fillRect(0,0,1056,480);
  nlwB4GradedTerrain.set(image,layer);return layer;
 }
+// COMBAT R3: an original matte battlefield stage over the existing terrain.
+ // Retain the scenic upper edge and stage identity; let the actual troops,
+ // nameplates, portraits and native effects own contrast in the combat area.
+ const nlwB4QuietTerrain=new WeakMap();
+ function nlwB4StageTerrain(image){
+  let layer=nlwB4QuietTerrain.get(image);if(layer)return layer;
+  layer=document.createElement('canvas');layer.width=1056;layer.height=480;
+  const g=layer.getContext('2d');
+  g.filter='saturate(0.42) brightness(0.72) contrast(0.80) blur(2px)';
+  g.drawImage(image,0,0,1056,480);g.filter='none';
+  const earth=g.createLinearGradient(0,0,0,480);
+  earth.addColorStop(0,'rgba(27,35,35,0.05)');
+  earth.addColorStop(0.18,'rgba(37,43,40,0.22)');
+  earth.addColorStop(0.35,'rgba(53,57,49,0.77)');
+  earth.addColorStop(0.62,'rgba(53,56,49,0.88)');
+  earth.addColorStop(1,'rgba(42,47,45,0.92)');
+  g.fillStyle=earth;g.fillRect(0,0,1056,480);
+  // Broad, barely visible atmospheric light, not bright tile lines or props.
+  const haze=g.createRadialGradient(528,255,60,528,255,620);
+  haze.addColorStop(0,'rgba(186,165,116,0.075)');
+  haze.addColorStop(0.58,'rgba(120,123,99,0.025)');
+  haze.addColorStop(1,'rgba(10,18,25,0.30)');
+  g.fillStyle=haze;g.fillRect(0,0,1056,480);
+  nlwB4QuietTerrain.set(image,layer);return layer;
+ }
 drawBackground=function(ctx,now){
  if(!NLW_B4_BACKGROUND.complete||NLW_B4_BACKGROUND.naturalWidth<1)
    return nlwB4PriorBackground(ctx,now);
  const backgrounds=[NLW_B4_BACKGROUND,...NLW_B4_ALTERNATES],stage=Number(battle?.stage?.id||battle?.stageId||battle?.stage||1)||1;
  const bg=backgrounds[(Math.max(1,stage)-1)%backgrounds.length];const selected=bg.complete&&bg.naturalWidth?bg:NLW_B4_BACKGROUND;
- ctx.save();ctx.drawImage(nlwB4GradeTerrain(selected),0,0,1056,480);
+ const land=battle?.mode!=='cltq'&&battle?.nlContentC?.kind!=='naval';
+ ctx.save();ctx.drawImage(land?nlwB4StageTerrain(selected):nlwB4GradeTerrain(selected),0,0,1056,480);
  let shade=ctx.createLinearGradient(0,0,0,125);shade.addColorStop(0,'rgba(4,17,19,.75)');shade.addColorStop(1,'rgba(4,17,19,0)');
  ctx.fillStyle=shade;ctx.fillRect(0,0,1056,125);
  ctx.textAlign='center';ctx.font='bold 17px Georgia';ctx.fillStyle='#f7e3ba';
