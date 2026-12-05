@@ -413,7 +413,7 @@ function premiumSquad(ctx,u,now,pos,v){
  const team=u.team==='e'?'#e2816b':'#8ad9ee',cv={...v,moving:display.moving};
  ctx.save();
  for(const [i,[dx,dy]] of offsets.entries()){
-  const px=x+dx,py=y+dy+12,celSize=size*(1+dy/1500);
+  const px=x+dx,py=y+dy+8,celSize=size*(1+dy/1500);
   ctx.save();ctx.globalAlpha=v.action==='disappear'?Math.max(.1,1-v.frame*.23):1;
   ctx.fillStyle='rgba(8,13,15,.60)';ctx.beginPath();ctx.ellipse(px,py-1,mounted?12:8,2.5,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle=team;ctx.globalAlpha*=.90;ctx.lineWidth=1.25;ctx.beginPath();ctx.ellipse(px,py+1,mounted?11:7.5,2.6,0,0,Math.PI);ctx.stroke();ctx.restore();
@@ -510,7 +510,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  premium48Ready:premiumReady,
  premium48ModelCount:()=>Object.keys(premium48?.models||{}).length,
  premium48Resolve:u=>premiumModel(u)?.id||null,
- premium48Layout:u=>{const m=premiumModel(u);return m?{id:m.id,family:m.family,wide:!!(m.mountedVisual||m.family==='cavalry'),points:premiumArt.formation(m,u.team),footOffset:12,labelBaseline:-53,slotPitch:110}:null;},
+ premium48Layout:u=>{const m=premiumModel(u);return m?{id:m.id,family:m.family,wide:!!(m.mountedVisual||m.family==='cavalry'),points:premiumArt.formation(m,u.team),footOffset:8,labelBaseline:-53,slotPitch:110}:null;},
  premium48Probe:(u,action=false)=>{
   const model=premiumModel(u);if(!model||!premiumReady())return null;
   const c=document.createElement('canvas');c.width=240;c.height=130;const ctx=c.getContext('2d');

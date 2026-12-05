@@ -48,7 +48,7 @@ with sync_playwright() as p:
                 xs=sorted(a for a,b in pts if b==y)
                 assert len(xs)==3 and all(b-a>=(38 if p["wide"] else 35) for a,b in zip(xs,xs[1:])),(x["want"],xs)
             assert max(abs(a) for a,b in pts)<=38
-            assert p["footOffset"]==e["footOffset"]==12 and p["labelBaseline"]==e["labelBaseline"]==-53 and p["slotPitch"]==e["slotPitch"]==110
+            assert p["footOffset"]==e["footOffset"]==8 and p["labelBaseline"]==e["labelBaseline"]==-53 and p["slotPitch"]==e["slotPitch"]==110
             # Allow 4px shadow/bob below the last feet and 14px above the next name baseline.
             assert p["slotPitch"]+p["labelBaseline"]-14-(max(ys)+p["footOffset"]+4)>=3
         assert all(x["want"]==x["actual"] for x in audit["mobile"]),audit["mobile"]
