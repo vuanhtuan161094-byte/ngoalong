@@ -1872,14 +1872,21 @@ dialog.e04-r5-read.e04-b05-skill .e04-b05-footnote{
   color:#eac497!important;
  }
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="awakening"] .rc-c02-next{
+  position:relative!important;
   margin:0 0 7px!important;padding:10px 12px!important;
   border:1px solid #d0a36e!important;border-radius:6px!important;
   background:linear-gradient(120deg,#49202e,#241723 85%)!important;
   box-shadow:0 4px 12px #0e071255,inset 0 1px #ffe2af22!important;
  }
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="awakening"] .rc-c02-next>b{
-  display:block!important;margin-bottom:5px!important;color:#ffda8d!important;
-  font:700 17px/1.2 "Viaoda Libre",serif!important;
+  display:block!important;margin-bottom:5px!important;padding-right:145px!important;
+  color:#ffda8d!important;font:700 17px/1.2 "Viaoda Libre",serif!important;
+ }
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="awakening"] .rc-c02-gate{
+  position:absolute!important;top:8px!important;right:10px!important;
+  padding:4px 9px!important;border:1px solid #e0b778!important;
+  border-radius:16px!important;background:#7e443a!important;color:#ffe1ac!important;
+  font:700 11px/1.25 "Be Vietnam Pro",sans-serif!important;
  }
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="awakening"] .rc-c02-access{
   margin:0 0 5px!important;color:#f3dcc7!important;

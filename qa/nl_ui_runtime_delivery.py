@@ -531,6 +531,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                     height:row.getBoundingClientRect().height};
                             });
                             const action=nextPanel?.querySelector('button[data-nlh-action="mobileAwaken"]');
+                            const gateBadge=nextPanel?.querySelector('.rc-c02-gate');
+                            const commander=Number(api?.state?.()?.mobileCommanderLevel||0);
                             const rect=action?.getBoundingClientRect(),well=root.querySelector('.rc-v3-hero-infowell')?.getBoundingClientRect();
                             const status=grade?.getBoundingClientRect();
                             const switchRect=root.querySelector('[data-rc-hero-open="roster"]')?.getBoundingClientRect();
@@ -540,6 +542,9 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 currentName,nextName,nextSource:next?.name||'',
                                 nextValid:!!next?.valid,materialCount:items.length,sourceCount:expected.length,
                                 rows,artLoaded:!!img&&img.complete&&img.naturalWidth>0,
+                                gateBadgeExact:!next?.valid||!!gateBadge&&
+                                  Number(gateBadge.dataset.rcC02Current)===commander
+                                  &&Number(gateBadge.dataset.rcC02Required)===Number(next.gate),
                                 gateExact:!next?.valid||!!action&&action.disabled===!api.mobileHeroCanAwaken(id)
                                   &&action.textContent.includes(String(next.gate)),
                                 onlyNativeAwaken:(nextPanel?.querySelectorAll('[data-nlh-action="mobileAwaken"]').length||0) <= 1,
@@ -555,7 +560,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and (not metrics["nextSource"] or metrics["nextSource"] in metrics["nextName"])
                                 and metrics["materialCount"] == metrics["sourceCount"]
                                 and all(x["sourceLabel"] and x["nativeAction"] and x["height"] >= 32 for x in metrics["rows"])
-                                and metrics["gateExact"] and metrics["onlyNativeAwaken"]
+                                and metrics["gateBadgeExact"] and metrics["gateExact"]
+                                and metrics["onlyNativeAwaken"]
                                 and metrics["actionFits"] and metrics["headerClear"]):
                             raise RuntimeError("C02 source quality/material/action/layout regression: "+str(metrics))
                     shot(HERO_NAMES.get(system, f"hero-{system}"), ".nlh-root")

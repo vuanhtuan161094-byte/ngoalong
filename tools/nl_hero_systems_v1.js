@@ -584,6 +584,7 @@ function nlhMobileResetPanel(id){
 function nlhMobileAwakeningPanel(id){
  if(typeof nlMobileHeroApi==='undefined'||!nlMobileHeroApi?.quality(id))return null;
  const exact=nlMobileHeroApi?.quality(id),q=nlMobileHeroApi.next(id),wallet=game.nlContentC?.mobileHeroMaterials||{};
+ const commander=Math.max(0,Number(game.nlContentC?.mobileCommanderLevel)||0);
  const materials=q?.valid?Object.entries(q.material).map(([name,amount])=>{
    const have=wallet[name]||0,missing=Math.max(0,amount-have),quote=missing?nlMobileHeroApi.materialQuote(id,name,missing):null;
    return '<div class="nlh-action-row rc-c02-material-row"><span class="rc-c02-material-label">'+hsEsc(name)+' · '+nlhFmt(have)+'/'+nlhFmt(amount)+'</span>'+
@@ -591,7 +592,9 @@ function nlhMobileAwakeningPanel(id){
  }).join(''):'';
  return '<div class="nlh-section-head rc-c02-head"><span>Giác Ngộ · '+hsEsc(exact.name)+'</span><span class="nlh-status">'+hsEsc(exact.growth.qn)+'</span></div>'+
  '<h3 class="nlh-section-title rc-c02-title">Giác ngộ theo phẩm chất nguồn</h3>'+nlhMobileSourcePanel(id)+
- (!q?'<p>Đã đạt phẩm chất tối đa có dữ liệu.</p>':'<div class="nlh-feature-panel rc-c02-next"><b>Bậc tiếp: '+hsEsc(q.name)+'</b><p class="rc-c02-access">'+hsEsc(q.stage?.access||'Chưa xác minh đường nhận')+'</p>'+materials+
+ (!q?'<p>Đã đạt phẩm chất tối đa có dữ liệu.</p>':'<div class="nlh-feature-panel rc-c02-next"><b>Bậc tiếp: '+hsEsc(q.name)+'</b>'+
+ (q.valid?'<small class="rc-c02-gate" data-rc-c02-current="'+commander+'" data-rc-c02-required="'+q.gate+'">Chỉ huy '+nlhFmt(commander)+' / '+nlhFmt(q.gate)+'</small>':'')+
+ '<p class="rc-c02-access">'+hsEsc(q.stage?.access||'Chưa xác minh đường nhận')+'</p>'+materials+
  (q.valid?'<button class="nlh-button rc-c02-awaken" data-nlh-action="mobileAwaken" '+(!nlMobileHeroApi.canAwaken(id)?'disabled':'')+'>Giác ngộ · cần Chỉ huy '+q.gate+'</button>':'<p>Thiếu bảng chi phí nguồn: chưa mở giao dịch.</p>')+
  '<p class="nlh-source-note">'+(q.classification==='SIMULATED_MISSING_AWAKENING_COST'?'Bảng chi phí nguồn chưa đầy đủ: giữ nguyên nguyên liệu đã biết, bổ sung Ấn Giác Ngộ mô phỏng.':'Số lượng nguyên liệu lấy nguyên Wiki.')+' Đường đổi Bạc và ngưỡng chưa có nguồn là mô phỏng.</p></div>')+nlhMobileResetPanel(id);
 }
