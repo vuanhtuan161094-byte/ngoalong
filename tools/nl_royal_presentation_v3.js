@@ -747,7 +747,66 @@
   if(toolbar){const title=toolbar.querySelector('#nl-screen-title');if(title)title.dataset.rcComponent='screen-title-text';}
   composeMountedCity();battleLayout();
  }
- function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();composeCampaignChapterMap();decorateWorldLegacy();battleLayout();});}
+ /* G01/G03/G05/G06 only: player-facing copy and presentation. Native controls remain intact. */
+ function polishGFinal(){
+  const view=document.getElementById('view'),screen=app.dataset.nlScreen;
+  if(!view)return;
+  const replaceText=(root,pattern,replacement)=>{
+   if(!root)return;
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+   for(let node=walker.nextNode();node;node=walker.nextNode()){
+    const next=node.nodeValue.replace(pattern,replacement);
+    if(next!==node.nodeValue)node.nodeValue=next;
+   }
+  };
+  if(screen==='tech'){
+   const tech=view.querySelector('[data-rc-tech-root]');
+   if(tech){
+    replaceText(tech,/Chiến công là mức phí mô phỏng của dự án\./g,'Cần đủ Chiến công để nghiên cứu.');
+    replaceText(tech,/Tiến trình từng ngành lưu theo Save v5\./g,'Tiến trình từng ngành được lưu tự động.');
+   }
+  }
+  if(screen==='quests'){
+   for(const cost of view.querySelectorAll('.rc-v3-quest-task .cost'))replaceText(cost,/Sắt\s*\(nguyên liệu cũ\)/gi,'Sắt');
+  }
+  // Match the existing backup guidance, not a global screen or item-name rewrite.
+  const journal=[...view.querySelectorAll('p')].find(p=>p.textContent.includes('Heoofgaia')&&p.textContent.includes('JSON'));
+  if(journal){
+   journal.textContent='Xuất dữ liệu để sao lưu tiến độ dưới dạng tệp JSON. Chọn Nhập dữ liệu để khôi phục từ tệp đã lưu. Hãy sao lưu tiến độ hiện tại trước khi thay thế.';
+  }
+  if(journal||[...view.querySelectorAll('p')].some(p=>p.textContent.startsWith('Xuất dữ liệu để sao lưu tiến độ dưới dạng tệp JSON.'))){
+   const exportButton=[...view.querySelectorAll('button')].find(b=>b.textContent.trim()==='Xuất dữ liệu');
+   if(exportButton)exportButton.style.setProperty('margin-inline-end','8px','important');
+  }
+  if(screen==='settings'){
+   const audio=view.querySelector('[data-nl-audio-settings]');
+   if(audio){
+    replaceText(audio.querySelector('.rc-audio-source'),/0 âm thanh trong thư viện offline/g,'Âm thanh tổng hợp trên thiết bị');
+    const master=audio.querySelector('[data-nlaudio-mute]')?.closest('label');
+    if(master){
+     replaceText(master.querySelector('b'),/^Âm thanh hiệu ứng$/,'Âm thanh tổng');
+     replaceText(master.querySelector('small'),/^Tiếng thao tác, kỹ năng và trận chiến$/,'Bật hoặc tắt toàn bộ âm thanh');
+    }
+   }
+  }
+ }
+ function installGFinalStyle(){
+  if(document.getElementById('nl-g-final-polish-style'))return;
+  const style=document.createElement('style');style.id='nl-g-final-polish-style';
+  style.textContent=
+   '#app.nl-rc-v3[data-nl-screen="tech"] #view .rc-tech-advisor img{mask-image:linear-gradient(to right,#000 0%,#000 66%,transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 0%,#000 66%,transparent 100%)}'+
+   '@media(min-width:1000px){#app.nl-rc-v3[data-nl-screen="quests"] #nl-screen-toolbar .nl-screen-ctrl{right:60px!important}#app.nl-rc-v3[data-nl-screen="quests"] #nl-screen-toolbar #nl-screen-select{width:205px!important;max-width:205px!important;min-width:205px!important;flex:0 0 205px!important}}'+
+   '#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row{grid-template-columns:minmax(0,1fr) 36px 48px!important}'+
+   '#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row:after{grid-column:2;grid-row:1;content:"TẮT";color:#cfb4a4;font:600 10px/1.1 "Be Vietnam Pro",sans-serif;text-align:center;pointer-events:none}'+
+   '#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row:has(input[data-nlaudio-mute]:not(:checked)):after,#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row:has(input[data-nlaudio-music]:checked):after{content:"BẬT";color:#f1d18a}'+
+   '#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row input{grid-column:3;grid-row:1;appearance:none!important;width:44px!important;height:25px!important;padding:0!important;border-radius:14px!important;background:#2c2029!important}'+
+   '#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row input:before{display:block!important;transform:none!important}'+
+   '#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row input[data-nlaudio-mute]:not(:checked),#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row input[data-nlaudio-music]:checked{border-color:#e7c77e!important;background:#84334f!important}'+
+   '#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row input[data-nlaudio-mute]:not(:checked):before,#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row input[data-nlaudio-music]:checked:before{transform:translateX(18px)!important}';
+  document.head.append(style);
+ }
+ function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();composeCampaignChapterMap();decorateWorldLegacy();battleLayout();});}
+ installGFinalStyle();
  install();
  if(typeof window.render==='function'&&!window.__NL_RC_V3_INITIALIZED__){
   window.__NL_RC_V3_INITIALIZED__=true;const prior=window.render;
