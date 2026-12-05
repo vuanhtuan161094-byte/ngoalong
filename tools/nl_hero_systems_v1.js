@@ -69,6 +69,12 @@ function nlhHero(id){return HEROES[id]||NL_HERO207_BY_ID?.get(id)||{name:id,role
  * Giả Hủ=Giả Hử. Three fictional CL-P4 heroes have no matching V5/V6
  * source hero and correctly keep their existing labelled no-art fallback. */
 const NLH_CL_P4_HEROINE_ART_IDS=Object.freeze({
+ // Ten pre-existing historical CL-P4 IDs also differ from the V5/V6 Wiki IDs.
+ hua:'wiki-mobile-hero-126',xu:'wiki-mobile-hero-013',
+ sima:'wiki-mobile-hero-157',lu_su:'wiki-mobile-hero-083',
+ gan:'wiki-mobile-hero-079',diao:'wiki-mobile-hero-124',
+ zhang_liao:'wiki-mobile-hero-010',lu_meng:'wiki-mobile-hero-098',
+ pang:'wiki-mobile-hero-041',zhen:'wiki-mobile-hero-002',
  huang_gai:'wiki-mobile-hero-097',cheng_pu:'wiki-mobile-hero-107',
  han_dang:'wiki-mobile-hero-096',taishi_ci:'wiki-mobile-hero-084',
  zhou_tai:'wiki-mobile-hero-080',ling_tong:'wiki-mobile-hero-112',

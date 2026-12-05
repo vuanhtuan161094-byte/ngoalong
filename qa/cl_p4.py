@@ -173,6 +173,10 @@ def main():
         check("visible roster pagination reaches all 49 functional hero cards by stable ID", len(displayed) == 49 and len(set(displayed)) == 49 and set(displayed) == set(all_ids))
         check("all roster cards expose readable full names", len(names) == 49 and all(name and fits for name, fits in names))
         check("production roster shows at least 30 exact-ID illustrated portraits", len(set(portrait_ids)) >= 30)
+        # 24 existing historic commanders + 22 original CL-P4 historical additions.
+        # All must resolve the correct female V5/V6 portrait via exact ID, not
+        # unrelated legacy male/atlas pictures. Three fictional IDs are separate.
+        check("all 46 historical CL-P4 identities have own illustrated heroine art", len(set(portrait_ids)) >= 46)
         first_roster_page(page)
         page.screenshot(path=str(OUT / "cl-p4-roster-desktop.png"), full_page=False)
         (OUT / "hero-production").mkdir(parents=True, exist_ok=True)
