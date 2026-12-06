@@ -871,8 +871,6 @@
   }
   const active=!!step&&!guideDismissed&&!state.battle;
   const objectives=command?.querySelector('.rc-v3-city-objectives');
-  for(const n of document.querySelectorAll('[data-nl-guide-suppressed]'))if(n!==objectives||!active)n.removeAttribute('data-nl-guide-suppressed');
-  if(objectives&&active)objectives.setAttribute('data-nl-guide-suppressed','1');
   let target=null;
   if(active&&!city){
    if(step==='recruit')target=guideFind('.rc-b04-shade [data-nl-unified-recruit-id="zhao"]:not([disabled])')||guideFind('[data-nl-unified-recruit-id="zhao"]:not([disabled])');
@@ -887,9 +885,24 @@
   const popup=guideFind('[data-rc-recruit-success-close], [data-rc-tavern-close]');
   const visible=!!step&&!state.battle&&!popup&&(active?!target:city&&guideDismissed);
   playerGuide.hidden=!visible;
-  const host=command||app;if(playerGuide.parentNode!==host)host.append(playerGuide);
-  playerGuide.classList.toggle('nl-player-guide-city',!!command);
+  // Never overlay the playable canvas. Keep full instructions in the city rail,
+  // use existing desktop title-ribbon space elsewhere, and reserve a normal-flow
+  // compact row when the ribbon is hidden or the viewport is narrow.
+  const view=document.getElementById('view'),main=view?.parentElement;
+  const toolbar=document.getElementById('nl-screen-toolbar');
+  const cityHost=visible&&active?command:null;
+  const ribbon=visible&&!cityHost&&innerWidth>=1000&&guideVisible(toolbar)&&toolbar.querySelector('.nl-screen-ctrl')?toolbar:null;
+  const host=cityHost||ribbon||main||app;
+  const suppressObjectives=!!cityHost&&!!objectives;
+  for(const n of document.querySelectorAll('[data-nl-guide-suppressed]'))if(n!==objectives||!suppressObjectives)n.removeAttribute('data-nl-guide-suppressed');
+  if(suppressObjectives)objectives.setAttribute('data-nl-guide-suppressed','1');
+  toolbar?.classList.toggle('nl-guide-host',!!ribbon);
+  playerGuide.classList.toggle('nl-player-guide-city',!!cityHost);
+  playerGuide.classList.toggle('nl-player-guide-ribbon',!!ribbon);
+  playerGuide.classList.toggle('nl-player-guide-inline',!cityHost&&!ribbon);
+  if(playerGuide.parentNode!==host){if(host===main&&view)main.insertBefore(playerGuide,view);else host.append(playerGuide);}
   playerGuide.dataset.step=step;
+  playerGuide.title=step?guideSteps[step][1]+': '+guideSteps[step][2]:'Hướng dẫn tân thủ';
   const key=(guideDismissed?'closed':step||'done');
   if(key!==guideKey){guideKey=key;
    if(guideDismissed)playerGuide.innerHTML='<button type="button" data-nl-guide="reopen">Hướng dẫn tân thủ</button>';
@@ -898,7 +911,29 @@
   }
  }
  function installPlayerGuideStyle(){
-  const style=document.createElement('style');style.id='nl-player-guide-style';style.textContent="\n  #app [data-nl-guide-suppressed=\"1\"]{display:none!important}\n  #nl-player-guide[hidden]{display:none!important}\n  #nl-player-guide{box-sizing:border-box;position:fixed;right:18px;bottom:86px;z-index:45;width:min(310px,calc(100vw - 36px));padding:11px 13px;border:1px solid #c6a66a;border-radius:7px;background:linear-gradient(135deg,#39212b,#211720);color:#f6e6c8;box-shadow:0 5px 18px #100b10aa;font:13px/1.4 \"Be Vietnam Pro\",sans-serif;pointer-events:auto}\n  #nl-player-guide.nl-player-guide-city{position:static;width:100%;margin:0;box-shadow:none;flex:0 0 auto}\n  #nl-player-guide header{display:flex;justify-content:space-between;align-items:center;color:#e5bb72;font-size:11px;font-weight:700;letter-spacing:.05em}\n  #nl-player-guide h3{margin:5px 0;color:#f9e4b6;font-size:17px;font-weight:700}\n  #nl-player-guide p{margin:4px 0 10px;color:#e9d3bf;font-size:12px;line-height:1.4}\n  #nl-player-guide footer{display:flex;gap:7px;flex-wrap:wrap}\n  #nl-player-guide button{cursor:pointer;border:1px solid #bd9b62;border-radius:5px;background:#58313b;color:#f8e5bf;padding:7px 10px;font:600 12px/1.2 \"Be Vietnam Pro\",sans-serif}\n  #nl-player-guide footer button:first-child{background:#e4c18a;color:#342021;flex:1}\n  #nl-player-guide header button{padding:2px 8px;background:none;border:none;font-size:20px;color:#e9c89d}\n  #app [data-nl-guide-target=\"1\"]{outline:3px solid #f5d18a!important;outline-offset:2px!important;box-shadow:0 0 14px #e2b76d99!important}\n ";document.head.append(style);
+  const style=document.createElement('style');style.id='nl-player-guide-style';style.textContent="\n  #app [data-nl-guide-suppressed=\"1\"]{display:none!important}\n  #nl-player-guide[hidden]{display:none!important}\n  #nl-player-guide{box-sizing:border-box;position:fixed;right:18px;bottom:86px;z-index:45;width:min(310px,calc(100vw - 36px));padding:11px 13px;border:1px solid #c6a66a;border-radius:7px;background:linear-gradient(135deg,#39212b,#211720);color:#f6e6c8;box-shadow:0 5px 18px #100b10aa;font:13px/1.4 \"Be Vietnam Pro\",sans-serif;pointer-events:auto}\n  #nl-player-guide.nl-player-guide-city{position:static;width:100%;margin:0;box-shadow:none;flex:0 0 auto}\n  #nl-player-guide header{display:flex;justify-content:space-between;align-items:center;color:#e5bb72;font-size:11px;font-weight:700;letter-spacing:.05em}\n  #nl-player-guide h3{margin:5px 0;color:#f9e4b6;font-size:17px;font-weight:700}\n  #nl-player-guide p{margin:4px 0 10px;color:#e9d3bf;font-size:12px;line-height:1.4}\n  #nl-player-guide footer{display:flex;gap:7px;flex-wrap:wrap}\n  #nl-player-guide button{cursor:pointer;border:1px solid #bd9b62;border-radius:5px;background:#58313b;color:#f8e5bf;padding:7px 10px;font:600 12px/1.2 \"Be Vietnam Pro\",sans-serif}\n  #nl-player-guide footer button:first-child{background:#e4c18a;color:#342021;flex:1}\n  #nl-player-guide header button{padding:2px 8px;background:none;border:none;font-size:20px;color:#e9c89d}\n  #app [data-nl-guide-target=\"1\"]{outline:3px solid #f5d18a!important;outline-offset:2px!important;box-shadow:0 0 14px #e2b76d99!important}\n ";
+  // Compact ribbon shares layout with the existing title/selector, not the view.
+  style.textContent+=`
+  #app #nl-player-guide{position:static;right:auto;bottom:auto;z-index:auto;max-width:100%;width:100%;min-width:0;box-shadow:none}
+  #app #nl-player-guide[hidden]{display:none!important}
+  #app #nl-player-guide.nl-player-guide-city{display:block;min-height:0;overflow:auto;max-height:100%;align-self:start}
+  #app #nl-screen-toolbar.nl-guide-host{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center!important;gap:6px!important;padding:3px 12px!important}
+  #app #nl-screen-toolbar.nl-guide-host #nl-screen-title{grid-column:2;grid-row:1;max-width:100%!important;min-width:0;font-size:clamp(18px,2vw,27px)!important}
+  #app #nl-screen-toolbar.nl-guide-host #nl-screen-caption{display:none!important}
+  #app #nl-screen-toolbar.nl-guide-host .nl-screen-ctrl{grid-column:3;grid-row:1;position:static!important;justify-self:end;right:auto!important;min-width:0!important;max-width:100%!important}
+  #app #nl-screen-toolbar.nl-guide-host .nl-screen-ctrl select{min-width:0!important;max-width:min(180px,100%)!important}
+  #app #nl-player-guide.nl-player-guide-ribbon,#app #nl-player-guide.nl-player-guide-inline{display:flex;align-items:center;gap:6px;flex:0 0 auto;padding:3px 6px;min-height:30px;border-radius:4px}
+  #app #nl-player-guide.nl-player-guide-ribbon{grid-column:1;grid-row:1;justify-self:start;max-width:100%;overflow:hidden}
+  #app #nl-player-guide.nl-player-guide-inline{margin:0;flex-wrap:wrap;justify-content:space-between}
+  #app #nl-player-guide:is(.nl-player-guide-ribbon,.nl-player-guide-inline) header{display:flex;gap:3px;align-items:center;white-space:nowrap;font-size:9px;flex:0 0 auto}
+  #app #nl-player-guide:is(.nl-player-guide-ribbon,.nl-player-guide-inline) h3,#app #nl-player-guide:is(.nl-player-guide-ribbon,.nl-player-guide-inline) p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
+  #app #nl-player-guide:is(.nl-player-guide-ribbon,.nl-player-guide-inline) footer{display:flex;gap:3px;flex-wrap:wrap;min-width:0;justify-content:flex-end}
+  #app #nl-player-guide:is(.nl-player-guide-ribbon,.nl-player-guide-inline) button{font-size:10px;line-height:1.1;padding:4px 6px;min-height:22px;white-space:nowrap}
+  #app #nl-player-guide:is(.nl-player-guide-ribbon,.nl-player-guide-inline) footer button:first-child{flex:0 0 auto}
+  #app #nl-player-guide:is(.nl-player-guide-ribbon,.nl-player-guide-inline) header button{font-size:15px;padding:0 4px}
+  @media(max-width:650px){#app #nl-player-guide.nl-player-guide-inline{gap:3px;padding:2px 5px;min-height:27px}#app #nl-player-guide.nl-player-guide-inline button{font-size:9px;padding:3px 5px}}
+  `;
+  document.head.append(style);
  }
  function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();composeCampaignChapterMap();decorateWorldLegacy();battleLayout();syncPlayerGuide();});}
  installGFinalStyle();

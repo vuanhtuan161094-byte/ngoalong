@@ -41,13 +41,13 @@ def build_pack(root:Path):
     out["10"]={"id":"thuong","sourceId":"10","family":"spear","pack":"R15","frames":frames}
     r16=base/"troops_r16_core";m=load(r16/"manifest.json")
     hashes={f["path"]:f["sha256"] for f in m["files"]}
-    for sid,family,ident,typ in [("11","cavalry","ky_binh",3),("12","archer","cung_binh",4)]:
+    for sid,family,ident,typ in [("11","cavalry","ky_binh",3),("12","archer","cung_binh",4),("13","strategist","quan_van",5)]:
         assert source["baseRuntimeRoleMap"][family]==sid and source["units"][sid]["type"]==typ
         u=next(x for x in m["units"] if x["id"]==ident)
         frames={f["action"]:frame(r16,f["file"],hashes[f["file"]]) for f in u["frames"]}
         assert set(frames)==POSES
         out[sid]={"id":ident,"sourceId":sid,"family":family,"pack":"R16","frames":frames}
-    # Quan van R16 is not selected until the missing independent original
-    # anticipation file is recovered. All unmapped IDs keep the existing art.
-    assert len(out)==17 and sum(len(v["frames"]) for v in out.values())==52
+    # R16 is complete; Quan Van uses its exact independent original frame.
+    # All unmapped IDs keep the existing art.
+    assert len(out)==18 and sum(len(v["frames"]) for v in out.values())==60
     return out

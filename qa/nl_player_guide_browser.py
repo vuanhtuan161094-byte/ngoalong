@@ -19,12 +19,18 @@ with sync_playwright() as p:
     g=state()
     assert g["version"]==5 and g["silver"]==14000 and len(g["roster"])==3
     assert page.locator("#nl-player-guide").is_visible()
+    assert page.locator("#view .rc-v3-city-command > #nl-player-guide:visible").count()==1
+    # Guide and selector coexist in the city rail without overlap.
+    assert page.evaluate("""()=>{const g=document.querySelector('#nl-player-guide'),c=document.querySelector('.rc-v3-city-command'),s=document.querySelector('#nl-screen-select');const a=g.getBoundingClientRect(),b=c.getBoundingClientRect(),d=s.getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1&&a.left>=b.left-1&&a.right<=b.right+1&&a.top>=d.bottom-1}""")
     # Verify only the redundant text-only page is removed; all state stays native.
     assert page.locator('[data-nl-hero207-link]').count()==0
     assert not any('207 tướng mở rộng' in x for x in page.locator('#nl-screen-select option').all_text_contents())
     page.locator('.nav[data-tab="nation"]:visible').first.click()
     page.wait_for_selector('#view .feature-grid>p.tiny:visible')
     assert page.locator('#nl-screen-select option').count()==1 and page.locator('#view [data-nation]:visible').count()==3
+    page.wait_for_selector('#nl-player-guide:visible')
+    assert page.evaluate("""()=>{const g=document.querySelector('#nl-player-guide'),v=document.querySelector('#view'),a=g.getBoundingClientRect(),b=v.getBoundingClientRect();return !['fixed','absolute'].includes(getComputedStyle(g).position)&&a.bottom<=b.top+1&&document.querySelectorAll('#nl-player-guide').length===1}"""),"Guide must not cover faction controls"
+    page.screenshot(path=str(OUT/"01a-nation-compact-guide.png"))
     assert state()["roster"]==g["roster"] and state()["silver"]==g["silver"] and state()["version"]==5
     page.locator('.nav[data-tab="city"]:visible').first.click()
     page.wait_for_selector('#nl-player-guide:visible')

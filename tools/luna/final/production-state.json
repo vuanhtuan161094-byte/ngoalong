@@ -1,16 +1,16 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "ONE_GAME_FINAL_ACCEPTANCE_CITY_NAVIGATION_FIX_PENDING_EXACT_HEAD",
+  "status": "ONE_GAME_FINAL_CLOSURE_NONOVERLAY_AND_R16_EXACT_PENDING_CI",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
   "current_screen": "One production runtime: exact original chibi source binding, native guided opening, economy display and release asset integrity",
-  "acceptance": "CI #680 and Desktop #139 at d871b000 FAILED visible #nl-screen-select selection. Identical 195313950-byte HTML SHA256 80c803c53108e68fd51c3275725586c8da7f3044be78ac4b16b8a123bcf469ee; Desktop A02A and Save v5 PASS. Source candidate keeps desktop map and command rail together, rehomes controls only into a visible pane and strengthens visible navigation QA. No exact-head runtime acceptance yet.",
-  "known_full_regression": "#680/#139 failed browser gates, release not published; #679/#183/#138 earlier build failures. #137 and #182 older visual evidence, not current-head acceptance.",
+  "acceptance": "#681/#140 b4914097 both failed because onboarding overlay intercepted mobile sortie and desktop arms research. Both built identical 195314854-byte HTML SHA256 a64a38ee19ab631b9dc0f5561a0b3269e50d524d50826e0be764038473921685. Desktop city rail/selector, 15 main screenshots, native formation 3x3 and A02A/Save v5 passed. Candidate uses non-overlay onboarding and exact original Quan Van asset, 18 IDs/60 poses; exact-head acceptance pending.",
+  "known_full_regression": "#681/#140 FAILED visible clicks blocked by onboarding; prior #680/#139 failed selector; 15 main captures and native formation inspected at b4914097. Combat portrait/VFX and full onboarding gates not reached.",
   "benchmark": "MOBILE_PRIMARY",
-  "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. The single unavailable original Quan van frame remains documented; no substitute or unapproved asset activation. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
+  "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
   "canonical_candidate": {
     "code_sha": "dd77a645f040ebeff3e88d055ad9fe3d6415133b",
     "sha256": "62f406f62f99415cd1bd37fb53adcd062dcf298677c1cbfb636c4556c44694ce",
@@ -30,7 +30,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "PENDING_EXACT_HEAD_BROWSER_NAVIGATION_AND_COMBINED_VISUAL_SAVE_GATES_AND_OWNER_PLAYTEST"
+    "current_recovery": "PENDING_EXACT_HEAD_CITY_GUIDE_CHIBI_PORTRAIT_VFX_SAVE_AND_OWNER_PLAYTEST"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -39,11 +39,10 @@
     "style_tree": "9014e0ce4c04ea1447ed9338679f5678d6718173",
     "r15_tree": "13284be914cbcb476772e563dec38e2a44d7ee61",
     "r16_tree": "984331c5466aff2f2165ec17eda90239cd4806b2",
-    "r15_r16": "R15_EXACT; R16_36_OF_37",
-    "r16_recovered_tree": "81bda09ccb76d657206b32fd905a6fbdf1ec2e3f",
-    "r16_missing": "frames/quan_van/attack_anticipation.png (source blob b334b8173bdd1b2387a84c6aec2a13f117c4a313)",
+    "r15_r16": "R15_EXACT; R16_EXACT_37_OF_37",
+    "r16_recovered_tree": "984331c5466aff2f2165ec17eda90239cd4806b2",
     "runtime_bindings": {
-      "status": "IMPLEMENTED_PENDING_FULL_ART_RUNTIME",
+      "status": "18_EXACT_SOURCE_IDS_PENDING_FULL_ART_RUNTIME",
       "mobile_ids": [
         1,
         2,
@@ -53,6 +52,7 @@
         10,
         11,
         12,
+        13,
         14,
         15,
         24,
@@ -63,8 +63,8 @@
         65,
         67
       ],
-      "frames": 52,
-      "fallback": "Keep existing for unmapped/elite/WEB/branch and Quan van ID 13"
+      "frames": 60,
+      "fallback": "Keep existing for unmapped/elite/WEB/branch IDs"
     },
     "additional_source_packs": {
       "infantry_r12": "626787f1437445cb8938b3ca7390edf60f1f7967",
@@ -72,6 +72,11 @@
       "vfx_r01": "ce0d0078fff46f7964770019ebf0de09476c2cf5",
       "classification": "SOURCE_ONLY_PENDING_ART_APPROVAL"
     },
-    "historical_source_archive": "source_archive/ngoalong/manifest.json"
+    "historical_source_archive": "source_archive/ngoalong/manifest.json",
+    "recovered_frame": {
+      "path": "assets/ngoalong/troops_r16_core/frames/quan_van/attack_anticipation.png",
+      "source_git_blob": "b334b8173bdd1b2387a84c6aec2a13f117c4a313",
+      "sha256": "880e71814d957b9b5db8f67c0c0d2afda6e310a36a8c63cab7fb7affbb36fee5"
+    }
   }
 }

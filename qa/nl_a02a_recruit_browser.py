@@ -45,6 +45,14 @@ def main():
   page.evaluate("s=>window.__P2_QA__.setGame(s)",s)
   check("300 quote","+300" in page.locator(".nl-a02-enlist-preview").inner_text())
   check("normal logistics controls remain inside frame",logistics_inside(page))
+  page.wait_for_selector("#nl-player-guide:visible")
+  check("fresh player guide outside barracks canvas",page.evaluate("""()=>{
+    const g=document.querySelector('#nl-player-guide'),v=document.querySelector('#view');
+    const a=g.getBoundingClientRect(),b=v.getBoundingClientRect();
+    if(['fixed','absolute'].includes(getComputedStyle(g).position)||a.bottom>b.top+1||document.querySelectorAll('#nl-player-guide').length!==1)return false;
+    const buttons=[...g.querySelectorAll('button')].filter(n=>n.getClientRects().length);
+    return buttons.length>=2&&buttons.every(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&n.contains(hit)&&r.left>=a.left-1&&r.right<=a.right+1;});
+  }"""))
   page.locator(".nl-a02-enlist-open:visible").click()
   check("dialog present",page.locator(".nl-a02-enlist-window:visible").count()==1)
   before=page.evaluate("window.__P2_QA__.getGame()")
