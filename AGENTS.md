@@ -1,6 +1,7 @@
 # Repository guidance — Mưu Định Tam Quốc
 
 ## Active project and scope
+- **2026-12-06 owner mandate:** ONE GAME consolidation and player-experience recovery supersedes older E04-only and historical active tasks. Read `docs/PRODUCT_AUTHORITY.md`, `docs/CURRENT_CHECKPOINT.md` and `tools/luna/final/production-state.json` before any work. Only the combined gameplay + presentation candidate from `ngoalong-qa.yml` is a player delivery. Other artifacts/branches are evidence or sources. Preserve unique original assets, Save v5 and history; do not restore a separate legacy player mode.
 
 - This repository is `vuanhtuan161094-byte/ngoalong`. [`docs/PRODUCT_AUTHORITY.md`](docs/PRODUCT_AUTHORITY.md) is the single current product authority; it supersedes older WEB-first or other-branch instructions.
 - The primary product benchmark is Ngọa Long Mobile VNG. Current Mobile/H5 play and official Wiki are primary references for UX and system discovery; classic WEB and Chinese builds are supplemental, version-scoped references. Keep Mưu Định Tam Quốc an original offline-first game; do not redirect it to Chiến Loạn, an idle game, or a live multiplayer product.

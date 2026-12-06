@@ -2,7 +2,7 @@ name: Muu Dinh Tam Quoc · Ngọa Long-focused full regression and release
 
 on:
   push:
-    branches: [main-ngoalong, 'codex/**', 'feature/nl-codex-cloud-v1-finish', 'feature/nl-mcv2-08-items-integration', 'feature/nl-integration-review-20261119', 'feature/ngoalong-v1-complete']
+    branches: [feature/ngoalong-v1-complete]
     paths-ignore:
       - 'docs/**'
       - 'qa/finalization-evidence/**'
@@ -46,7 +46,7 @@ jobs:
           scope=$(python -c 'import json,sys; d=set(json.load(open(sys.argv[1]))["domains"]); print("hero" if "hero" in d and d <= {"hero","control","toolkit"} else "control" if d <= {"control","toolkit"} else "broad")' "$RUNNER_TEMP/production-plan.json")
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
           echo "base=$BEFORE" >> "$GITHUB_OUTPUT"
-          if echo "$changed" | grep -Ev '^(docs/|qa/finalization-evidence/|tools/game-production/|\.agents/|README\.md$|AGENTS\.md$)' | grep -Eq '^(index\.html$|data/|tools/|qa/|assets/|\.github/workflows/)'; then
+          if echo "$changed" | grep -Ev '^(docs/|qa/finalization-evidence/|tools/game-production/|\.agents/|README\.md$|AGENTS\.md$)' | grep -Eq '^(index\.html$|data/|tools/|qa/|assets/|\.github/(workflows|actions)/)'; then
             echo "core=true" >> "$GITHUB_OUTPUT"
           else
             echo "core=false" >> "$GITHUB_OUTPUT"
@@ -61,7 +61,7 @@ jobs:
     needs: changed_sources
     if: needs.changed_sources.outputs.core == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,18 +71,13 @@ jobs:
           python-version: '3.11'
       - name: Production control preflight
         run: python tools/luna/final/production.py selftest
+      - name: Prepare identical hash-pinned production assets
+        if: needs.changed_sources.outputs.scope != 'control'
+        uses: ./.github/actions/ngoalong-canonical-assets
       - name: Build canonical single-file game and validate source pack
         if: needs.changed_sources.outputs.scope == 'broad'
         run: |
-          python tools/validate_ngoalong_data.py
-          python tools/build_ngoa_long_mode.py
-          python tools/build_ngoa_long_r03.py
-          python tools/build_ngoa_long_r04.py
-          python tools/build_ngoa_long_items_v1.py
-          python tools/build_ngoa_long_items_v1.py --check
-          python tools/build_ngoa_long_mode.py --check
-          python tools/build_ngoa_long_r03.py --check
-          python tools/build_ngoa_long_r04.py --check
+          python tools/luna/final/production.py build
           git rev-parse HEAD | tee qa/commit-sha.txt
           sha256sum index.html | tee qa/index-sha256.txt
       - name: Hero207, Chat01 and Chat05 focused Node contracts
@@ -143,6 +138,17 @@ jobs:
         if: needs.changed_sources.outputs.scope == 'broad' && contains(github.event.head_commit.message, '[p3-ci]')
         run: python qa/p3_balance.py
 
+      - name: Production visual and VFX checks on the SAME HTML as gameplay
+        if: needs.changed_sources.outputs.scope == 'broad'
+        run: |
+          set -euo pipefail
+          python qa/nl_premium48_browser.py
+          python qa/nl_vfx_native_r1.py
+          python qa/nl_source_barracks_browser.py
+          python qa/nl_a02a_recruit_browser.py
+          python qa/nl_ui_runtime_delivery.py --html index.html --out qa/e-ui-runtime
+          sha256sum -c qa/index-sha256.txt
+          test "$(git rev-parse HEAD)" = "$(cat qa/commit-sha.txt)"
       - name: Upload focused exact-SHA QA evidence (not a release)
         if: always()
         uses: actions/upload-artifact@v4
@@ -153,13 +159,18 @@ jobs:
             qa/commit-sha.txt
             qa/index-sha256.txt
             qa/hero-production/
+            qa/premium48-runtime/
+            qa/vfx-native-r1/
+            qa/e-ui-runtime/
+            qa/e04-a02a/
+            qa/wly2-barracks-*.png
           if-no-files-found: warn
 
-      - name: Upload combined Heroes207 and Items HTML candidate after focused PASS
-        if: success() && needs.changed_sources.outputs.scope != 'control'
+      - name: Publish the sole player candidate after combined gameplay and presentation PASS
+        if: success() && needs.changed_sources.outputs.scope == 'broad' && github.ref == 'refs/heads/feature/ngoalong-v1-complete'
         uses: actions/upload-artifact@v4
         with:
-          name: muu-dinh-tam-quoc-premerge-playable-candidate
+          name: muu-dinh-tam-quoc-player-${{ github.sha }}
           path: |
             index.html
             qa/commit-sha.txt
@@ -182,25 +193,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Prepare identical hash-pinned production assets
+        uses: ./.github/actions/ngoalong-canonical-assets
       - name: Build one canonical offline game
         id: build_game
         run: |
           set -euo pipefail
-          python tools/validate_ngoalong_data.py
-          python tools/build_ngoa_long_mode.py
-          python tools/build_ngoa_long_r03.py
-          python tools/build_ngoa_long_r04.py
-          python tools/build_ngoa_long_items_v1.py
-          python tools/build_ngoa_long_items_v1.py --check
+          python tools/luna/final/production.py build
           node --check tools/nl_content_c_runtime.js
           git rev-parse HEAD | tee qa/d-final-commit.txt
           sha256sum index.html | tee qa/d-final-html.sha256
-      - name: Upload playable build candidate (not gameplay acceptance)
-        uses: actions/upload-artifact@v4
-        with:
-          name: d-final-playable-candidate-${{ github.sha }}
-          path: index.html
-          if-no-files-found: error
       - name: Chromium dependencies
         id: browser_deps
         run: |
@@ -244,12 +246,6 @@ jobs:
             qa/NL_CONTENT_C*.json
             qa/NL_ITEM_INTEGRATION.json
           if-no-files-found: warn
-      - name: Deliver one offline HTML only after gameplay gates pass
-        uses: actions/upload-artifact@v4
-        with:
-          name: d-final-one-game-${{ github.sha }}
-          path: index.html
-          if-no-files-found: error
 
   game:
     # Full historical CL/asset/video regression remains available on every
@@ -260,17 +256,14 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Wiki provenance data and compile canonical R02/R03/R04 Alpha HTML
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare identical hash-pinned production assets
+        uses: ./.github/actions/ngoalong-canonical-assets
+      - name: Build the same canonical HTML for historical regression
         run: |
-          python tools/validate_ngoalong_data.py
-          python tools/build_ngoa_long_mode.py
-          python tools/build_ngoa_long_r03.py
-          python tools/build_ngoa_long_r04.py
-          python tools/build_ngoa_long_items_v1.py
-          python tools/build_ngoa_long_items_v1.py --check
-          python tools/build_ngoa_long_mode.py --check
-          python tools/build_ngoa_long_r03.py --check
-          python tools/build_ngoa_long_r04.py --check
+          python tools/luna/final/production.py build
       - name: Exact SHA and source identity
         run: |
           git rev-parse HEAD | tee qa/commit-sha.txt
@@ -434,13 +427,3 @@ jobs:
             data/ngoalong/alpha_content.json
           if-no-files-found: warn
 
-      - name: Publish single playable HTML after full PASS
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: muu-dinh-tam-quoc-ngoa-long-alpha-playable
-          path: |
-            index.html
-            qa/commit-sha.txt
-            qa/index-sha256.txt
-          if-no-files-found: error

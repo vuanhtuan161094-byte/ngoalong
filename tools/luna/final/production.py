@@ -22,6 +22,7 @@ def classify(paths):
     for p in paths:
         if p.startswith(('docs/','qa/finalization-evidence/','.agents/')) or p in ('README.md','AGENTS.md'): continue
         if p.startswith('tools/game-production/') or p==' .github/workflows/game-production-toolchain.yml'.strip(): domains.add('toolkit');continue
+        if p.startswith('.github/actions/ngoalong-canonical-assets/'): domains.add('integration');continue
         if p.startswith('tools/luna/final/') or p.startswith('.github/workflows/'): domains.add('control');continue
         if p=='index.html': continue
         if re.search(r'hero|recruit|cl_p4|fixed_window|formation',p,re.I): domains.add('hero')

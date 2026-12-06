@@ -173,6 +173,14 @@ def payload(private_wly2=None) -> str:
     web_b4 = json.loads((ROOT / "data/ngoalong/modules/troops/classic_web55_v1.json").read_text(encoding="utf-8"))
     b4 = (TOOLS / "nl_classic_web_b4.js").read_text(encoding="utf-8")
     b4_css = (TOOLS / "nl_classic_web_b4.css").read_text(encoding="utf-8")
+    # Production delivery must never silently build a reduced-asset variant.
+    # Local development without both pinned inputs remains non-distributable.
+    if os.environ.get("NL_CANONICAL_RELEASE") == "1":
+        if private_wly2 is not None or not all(
+            os.environ.get(key) and Path(os.environ[key]).is_file()
+            for key in ("NL_WLY2_PACK", "NL_WLY2_ENV_PACK")
+        ):
+            raise ValueError("Canonical player build requires both pinned production asset packs")
     environment_pack = os.environ.get("NL_WLY2_ENV_PACK")
     environment = json.loads(Path(environment_pack).read_text(encoding="utf-8")) if environment_pack else {}
     if environment:

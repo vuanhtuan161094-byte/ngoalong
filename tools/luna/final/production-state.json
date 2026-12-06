@@ -1,22 +1,44 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "NOT COMPLETE",
+  "status": "PLAYER_EXPERIENCE_RECOVERY; ONE_GAME_CONSOLIDATION_PENDING_CI",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
-  "target": "Web 1280x720",
-  "art": "HOLD",
-  "current_screen": "D — Total gameplay closure / earned Mobile progression",
-  "acceptance": "U1.7_FOCUSED_AND_WLY2_PASS; D_SOURCE_PENDING_RUNTIME",
-  "known_full_regression": "U1.7 full job 46571840263 last observed running at 60-minute onboarding",
-  "benchmark": "NOT_MEASURED",
-  "notes": "U1.7 fresh earned-only first NPC PASS, troop selection not exercised (wrong role-based QA lookup). D adds common troop eligibility, valid NPC clears for commander floor, truthful skill provenance counters, five-win earned-only chain with paid tier1 selection and P2/reload. Full product closure pending.",
+  "target": "Web 1280x720; one offline HTML",
+  "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
+  "current_screen": "ONE GAME — consolidate production inputs, restore original chibi sources, repair fresh-Save onboarding and UI/VFX",
+  "acceptance": "dd77a645 technical Beta passed; owner playtest reopened UX; consolidated build not yet accepted",
+  "known_full_regression": "Full long-run/device/owner acceptance not established; #677 focused and #181 WLY2 passed on different HTML hashes",
+  "benchmark": "MOBILE_PRIMARY",
+  "notes": "Do not distribute raw checked-in index.html or historical artifacts as latest. Both authorized hash-pinned WLY2 packs required for production. Only ngoalong-qa.yml publishes a player candidate after gameplay and visual gates on one unchanged HTML. Other workflows are evidence only. Advance the candidate pointer only after exact-SHA evidence and checksum verification. R11 original source tree restored byte-for-byte; active render binding and R15/R16 recovery pending.",
   "canonical_candidate": {
-    "code_sha": "c146c82069645543e6d256e66db3d5792c641114",
-    "sha256": "8d487d272c859e800587fcea297a511bdede8141e5ec6ce5ed6c0ee8c7bdcf75",
-    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46571840263/artifacts/15451521153",
+    "code_sha": "dd77a645f040ebeff3e88d055ad9fe3d6415133b",
+    "sha256": "62f406f62f99415cd1bd37fb53adcd062dcf298677c1cbfb636c4556c44694ce",
+    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47669057594/artifacts/15996397713",
     "focused": "PASS",
-    "full": "IN_PROGRESS",
-    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/46571840263/artifacts/15451078923"
+    "full": "NOT_RUN",
+    "visual": "DIFFERENT_BUILD_HASH; owner UX rejected",
+    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47669057594/artifacts/15996751121",
+    "classification": "LAST_VERIFIED_TECHNICAL_BETA_ONLY"
+  },
+  "release_policy": {
+    "publisher": ".github/workflows/ngoalong-qa.yml",
+    "artifact_name": "muu-dinh-tam-quoc-player-<exact-sha>",
+    "required_packs": [
+      "NL_WLY2_PACK",
+      "NL_WLY2_ENV_PACK"
+    ],
+    "single_html": "index.html",
+    "history": "not player releases",
+    "current_recovery": "PENDING_COMBINED_CI_AND_OWNER_PLAYTEST"
+  },
+  "original_chibi": {
+    "source_repo": "vuanhtuan161094-byte/Heoofgaia",
+    "source_sha": "2592eb1226e8604b99e8a24ae817d17ae92b735d",
+    "r11_tree": "e1fdcf9d2e9448cec6b19588bfee65da6951d85d",
+    "style_tree": "9014e0ce4c04ea1447ed9338679f5678d6718173",
+    "r15_tree": "13284be914cbcb476772e563dec38e2a44d7ee61",
+    "r16_tree": "984331c5466aff2f2165ec17eda90239cd4806b2",
+    "r15_r16": "RECOVERY_PENDING"
   }
 }

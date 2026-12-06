@@ -1,5 +1,14 @@
 # Mưu Định Tam Quốc — Product Authority
 
+
+## Current mandate — 2026-12-06: ONE GAME consolidation and player-experience recovery
+
+This mandate supersedes older active-task labels, art-stage locks and candidate links elsewhere in this repository. The only active branch is `feature/ngoalong-v1-complete`. Do not merge main, fork a player edition, or start a new engine. Preserve P2, Save v5 and every real transaction/receipt owner. The owner reported confusing first-run navigation and stale UI/VFX; technical Beta PASS is not player acceptance.
+
+The sole player delivery authority is [production-state.json](../tools/luna/final/production-state.json). The only publication workflow is `.github/workflows/ngoalong-qa.yml` after combined native gameplay and actual visual/VFX gates on the same hash-pinned HTML. Other workflows retain QA and source evidence, not independent playable releases. Both authorized WLY2 production asset packs are mandatory for a production build; a local reduced-pack build is development-only. Review old release snapshots as evidence, not live game versions. Do not delete unique original art, provenance, source data, legacy migrations or tests.
+
+Restore exact original chibi source packs and compare them with PREMIUM48 before changing active render bindings. The R11 style lock is preserved under `assets/ngoalong/chibi_style_r11/STYLE_LOCK.md`; style selection is not individual approval of all sprites. The current R11 recovery is source preservation only. Onboarding, primary Mobile routes, stale information/legacy UI, sprite scale, enemy portraits and event-timed VFX remain player-experience acceptance work.
+
 **Effective:** 2026-11-25
 **Release state:** NOT COMPLETE. This file is the single current authority for product direction and implementation. Historical plans and research snapshots remain available, but do not override it.
 
