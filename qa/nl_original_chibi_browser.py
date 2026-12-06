@@ -20,6 +20,21 @@ with sync_playwright() as p:
     assert all(r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["hash"]!=r["attack"]["hash"] for r in audit["rows"]),audit
     page.evaluate("""()=>{const c=__NL_CONTENT_C_QA__,n=c.nextNpc();if(!n||!c.startNpc(n.n.id))throw Error('first native Mobile battle unavailable');const q=__P2_QA__;q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
     page.wait_for_function("()=>__P2_QA__.debugBattle()?.current?.attacker")
+    # First real Mobile NPC has a pinned identity and original V6 portrait.
+    # Require the native enemy HUD to load the matching image, not a generic
+    # fallback or a portrait borrowed from another general.
+    page.wait_for_function("""()=>{const t=document.querySelector('.nl-battle-hero-side.enemy [data-portrait-hero-id="wiki-mobile-hero-163"]');const im=t?.querySelector('img');return !!im&&im.complete&&im.naturalWidth>0}""",timeout=15000)
+    portrait=page.evaluate("""()=>{
+      const b=__P2_QA__.debugBattle(),u=b.e.find(x=>x.name==='Bùi Nguyên Thiệu'),id='wiki-mobile-hero-163';
+      const tile=document.querySelector('.nl-battle-hero-side.enemy [data-portrait-hero-id="'+id+'"]'),im=tile?.querySelector('img');
+      const resolve=window.__NL_BATTLE_HERO_ART_ID__;
+      return {npc:b.nlContentC.id,unit:u?.id,name:u?.name,exact:!!u&&tile?.dataset.heroId===u.id&&im?.src===__NL_HERO_PORTRAIT__(id)&&resolve(u)===id,
+        cinematic:!!u&&__NL_R51_QA__.artIdentity({id:u.id,team:u.team,slot:u.slot})===id,
+        simulatedRejected:!!u&&resolve({...u,nlMobileSource:{...u.nlMobileSource,adapter:'SIMULATED_DONOR_FORMATION'}})===u.id,
+        unknownRejected:!!u&&resolve({...u,name:'UNKNOWN SOURCE ID'})===u.id};
+    }""")
+    assert portrait["npc"]=="wiki-m1-ai75" and portrait["name"]=="Bùi Nguyên Thiệu" and all(portrait[k] for k in ("exact","cinematic","simulatedRejected","unknownRejected")),portrait
+    page.screenshot(path=str(OUT/"native-mobile-enemy-portrait.png"))
     actual=page.evaluate("""()=>{
       const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle(),before=JSON.stringify(q.getGame()),units=JSON.stringify([b.p,b.e]),events=b.events.length,m0=d.metrics();
       for(const ms of [70,290,520,790]){__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now());}
@@ -31,6 +46,6 @@ with sync_playwright() as p:
         page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
         page.screenshot(path=str(OUT/f"native-mobile-{ms}.png"))
     assert not errors,errors
-    (OUT/"report.json").write_text(json.dumps({"audit":audit,"actual":actual,"errors":errors},indent=2))
+    (OUT/"report.json").write_text(json.dumps({"audit":audit,"actual":actual,"portrait":portrait,"errors":errors},indent=2))
     print("PASS 18 exact original source bindings, native Mobile draw and Save/event invariants")
     browser.close()

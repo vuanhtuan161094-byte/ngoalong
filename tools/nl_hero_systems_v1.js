@@ -1069,20 +1069,26 @@ function bindE04BattleDetails(root){
  button.textContent=e04BattleDetails?'Ẩn quân tình':'Quân tình';button.setAttribute('aria-expanded',String(e04BattleDetails));
 }
 function nlhBattlePortraitId(u,enemy){
- const exact=String(u.id||'');
+ const exact=String(u?.id||'');
  if(window.__NL_HERO_PORTRAIT__(exact))return exact;
- const source=u.nlMobileSource;
+ const source=u?.nlMobileSource;
+ // NL_CONTENT_C is the canonical top-level projection. MOBILE_HERO_SOURCE
+ // is private to the Content C closure and is not visible in this module.
+ const heroSource=typeof NL_CONTENT_C!=='undefined'?NL_CONTENT_C.mobileHeroSource:null;
  // Generated NPC combat IDs are slot IDs, not hero identities. Only exact
  // source-backed NPC names with an unambiguous source ID may resolve art.
- if(!enemy||source?.adapter!=='SOURCE_EXACT_WITH_P2_ADAPTER'||!/^wiki-m\d+-ai\d+$/.test(String(source.npcId||''))||typeof MOBILE_HERO_SOURCE==='undefined')return exact;
+ if(!enemy||source?.adapter!=='SOURCE_EXACT_WITH_P2_ADAPTER'||!/^wiki-m\d+-ai\d+$/.test(String(source.npcId||''))||!heroSource)return exact;
  const normalize=v=>String(v||'').normalize('NFC').trim();
  const name=normalize(u.name);
  if(!name)return exact;
- const matches=Object.entries(MOBILE_HERO_SOURCE.index||{}).filter(([,row])=>normalize(row.name)===name);
+ const matches=Object.entries(heroSource.index||{}).filter(([,row])=>normalize(row.name)===name);
  if(matches.length!==1)return exact;
- const aliases=Object.entries(MOBILE_HERO_SOURCE.runtimeAliases||{}).filter(([,id])=>String(id)===matches[0][0]);
+ const aliases=Object.entries(heroSource.runtimeAliases||{}).filter(([,id])=>String(id)===matches[0][0]);
  return aliases.length===1&&window.__NL_HERO_PORTRAIT__(aliases[0][0])?aliases[0][0]:exact;
 }
+// One read-only identity resolver for HUD and cinematic art; never change the
+// actual event attacker, target, slot, combat ID or Save.
+window.__NL_BATTLE_HERO_ART_ID__=u=>nlhBattlePortraitId(u,u?.team==='e');
 function nlhSideBattleCards(root){
  return !!root&&!!battle&&battle.mode!=='cltq'&&battle.nlContentC?.kind!=='naval'&&window.matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches;
 }

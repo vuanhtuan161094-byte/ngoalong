@@ -89,6 +89,11 @@ with sync_playwright() as p:
     # Use actual screen routes, not an HTML mockup. Isolated QA fixture only.
     page.locator('.nav[data-tab="equipment"]').click()
     chooser=page.locator('#nl-screen-select')
+    # The semantic navigator rebuilds options in requestAnimationFrame.
+    # Wait for the actual equipment screen and its native warehouse option.
+    # Do not bypass visibility, change state or skip any original assertions.
+    page.wait_for_function("""()=>document.getElementById('app')?.dataset.nlScreen==='equipment'&&[...document.querySelectorAll('#nl-screen-select option')].some(o=>/kho vật phẩm/i.test(o.textContent||''))""",timeout=15000)
+    chooser.wait_for(state='visible')
     inventory_option=chooser.locator('option').evaluate_all("els=>els.find(el=>/kho vật phẩm/i.test(el.textContent||''))?.value??null")
     assert inventory_option is not None,'Native warehouse subview missing'
     chooser.select_option(inventory_option)
