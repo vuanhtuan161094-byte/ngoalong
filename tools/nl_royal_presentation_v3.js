@@ -772,7 +772,7 @@
   // Match the existing backup guidance, not a global screen or item-name rewrite.
   const journal=[...view.querySelectorAll('p')].find(p=>p.textContent.includes('Heoofgaia')&&p.textContent.includes('JSON'));
   if(journal){
-   journal.textContent='Xuất dữ liệu để sao lưu tiến độ dưới dạng tệp JSON. Chọn Nhập dữ liệu để khôi phục từ tệp đã lưu. Hãy sao lưu tiến độ hiện tại trước khi thay thế.';
+   journal.textContent='Xuất dữ liệu để sao lưu tiến độ dưới dạng tệp JSON. Nếu chuyển từ Heoofgaia cũ, hãy xuất tệp JSON tại Nhật Ký của trang cũ rồi chọn Nhập dữ liệu tại đây. Hãy sao lưu tiến độ hiện tại trước khi thay thế.';
   }
   if(journal||[...view.querySelectorAll('p')].some(p=>p.textContent.startsWith('Xuất dữ liệu để sao lưu tiến độ dưới dạng tệp JSON.'))){
    const exportButton=[...view.querySelectorAll('button')].find(b=>b.textContent.trim()==='Xuất dữ liệu');
