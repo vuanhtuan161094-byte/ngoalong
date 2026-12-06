@@ -18,6 +18,19 @@ function nlProgressionGate(n,g=game){
 // Both native floors 1-20 and the Content C extension use this single gate.
 // A Mobile-first Save must not be forced into the legacy 28-stage route.
 towerAvailable=function(){return nlProgressionGate(3);};
+// Read-only progression projection and navigation; no transaction or Save owner.
+window.__NL_PLAYER_GUIDE_STATE__=()=>{
+ const p=nlUnifiedProgression(game);
+ return {legacyClears:p.legacyClears,mobileClears:p.mobileClears,roster:[...game.roster],slots:[...game.slots],selectedHero,battle:!!battle,trained:(game.heroDevelopment?.receipts||[]).some(r=>r.system==='training-batch')};
+};
+window.__NL_PLAYER_GUIDE_ROUTE__=step=>{
+ if(battle)return false;
+ if(step==='formation'){
+  if(game.roster.includes('zhao'))selectedHero='zhao';tab='formation';render();toast('Đặt Triệu Vân vào một ô trống.');return true;
+ }
+ if(step==='campaign'||step==='barracks'){tab=step;render();if(step==='campaign')toast('Khiêu chiến NPC đang mở trong Chinh Phạt.');return true;}
+ return false;
+};
 if(window.__P2_ENABLE_QA__)window.__NL_PROGRESS_QA__=Object.freeze({snapshot:()=>nlUnifiedProgression(),gate:n=>nlProgressionGate(n)});
 // Shared recruit transaction. Adapters retain their verified route-specific rules;
 // all use the same single debit, roster grant, task, receipt and Save.

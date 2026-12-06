@@ -1,0 +1,75 @@
+"""Fresh-Save player guide; all transactions through real visible native controls."""
+from datetime import datetime,timezone
+from pathlib import Path
+import json
+from playwright.sync_api import sync_playwright
+from nl_native_pve_a1_browser import open_page,errors
+
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/"qa/player-guide-runtime"
+OUT.mkdir(parents=True,exist_ok=True)
+with sync_playwright() as p:
+    browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+    page=open_page(browser,width=1280,fixed_time=datetime(2026,12,6,12,tzinfo=timezone.utc))
+    def state():return page.evaluate("()=>__P2_QA__.getGame()")
+    def click(selector):page.locator(selector+":visible").first.click(timeout=15000)
+    def step(s):
+        page.wait_for_function("(s)=>document.querySelector('#nl-player-guide')?.dataset.step===s",arg=s,timeout=15000)
+    step("recruit")
+    g=state()
+    assert g["version"]==5 and g["silver"]==14000 and len(g["roster"])==3
+    assert page.locator("#nl-player-guide").is_visible()
+    rates=page.evaluate("()=>({rates:__NL_CLASSIC_PRODUCTION_QUOTE__(),mine:[...document.querySelectorAll('#view .rc-v3-city .line')].find(x=>x.textContent.includes('Bạc từ Mỏ / 10 giây'))?.textContent})")
+    assert rates["rates"]=={"market":28,"grain":29,"mine":56} and "+56" in rates["mine"],rates
+    page.screenshot(path=str(OUT/"01-fresh.png"))
+    click('#nl-player-guide [data-nl-guide="dismiss"]')
+    page.wait_for_selector('#nl-player-guide [data-nl-guide="reopen"]:visible')
+    click('#nl-player-guide [data-nl-guide="reopen"]')
+    click('#nl-player-guide [data-nl-guide="recruit"]')
+    page.wait_for_selector('.rc-b04-shade [data-nl-unified-recruit-id="zhao"]:visible')
+    assert state()["roster"]==g["roster"] and state()["silver"]==g["silver"]
+    page.screenshot(path=str(OUT/"02-recruit.png"))
+    click('.rc-b04-shade [data-nl-unified-recruit-id="zhao"]')
+    page.wait_for_function("()=>__P2_QA__.getGame().roster.includes('zhao')")
+    assert state()["silver"]==g["silver"] and len(state()["roster"])==4
+    if page.locator('[data-rc-recruit-success-close]:visible').count():
+        click('[data-rc-recruit-success-close]')
+    step("formation");click('#nl-player-guide [data-nl-guide="formation"]')
+    page.wait_for_function("()=>document.getElementById('app').dataset.nlScreen==='formation'")
+    empty=state()["slots"].index(None)
+    page.screenshot(path=str(OUT/"03-formation.png"))
+    click('#view [data-slot="'+str(empty)+'"]')
+    assert state()["slots"][empty]=="zhao"
+    step("campaign");click('#nl-player-guide [data-nl-guide="campaign"]')
+    page.wait_for_selector('#view [data-nlc-panel="campaign"] [data-nlc-action="npc"]:not([disabled]):visible')
+    page.screenshot(path=str(OUT/"04-campaign.png"))
+    click('#view [data-nlc-panel="campaign"] [data-nlc-action="npc"]:not([disabled])')
+    page.wait_for_function("()=>!!__P2_QA__.debugBattle()")
+    page.wait_for_function("()=>document.querySelector('#nl-player-guide').hidden")
+    assert not page.locator("#nl-player-guide").is_visible()
+    page.screenshot(path=str(OUT/"05-combat.png"))
+    if page.locator('[data-skip-battle="1"]:visible').count():click('[data-skip-battle="1"]')
+    page.wait_for_function("()=>__P2_QA__.debugBattle()?.finished")
+    result=page.evaluate("()=>({won:__P2_QA__.debugBattle().won,progress:__NL_PROGRESS_QA__.snapshot()})")
+    assert result["won"] and result["progress"]["mobileClears"]==1 and result["progress"]["legacyClears"]==0,result
+    page.screenshot(path=str(OUT/"06-reward.png"))
+    click('[data-end-battle="1"]')
+    step("training")
+    click('#nl-player-guide [data-nl-guide="training"]')
+    page.wait_for_selector('.nlh-root[data-premium-system="training"]:visible')
+    before=state()["silver"]
+    page.screenshot(path=str(OUT/"07-training.png"))
+    click('#view .nlh-root[data-premium-system="training"] [data-nlh-action="trainBatch"][data-nlh-count="1"]')
+    assert state()["silver"]==before-700
+    step("")
+    final=state()
+    assert final["version"]==5 and not page.locator("#nl-player-guide").is_visible() and not errors,errors
+    stored=page.evaluate("()=>localStorage.getItem('muu_dinh_tam_quoc_v1')")
+    reopened=open_page(browser,stored=stored,width=1280,fixed_time=datetime(2026,12,6,12,tzinfo=timezone.utc))
+    reopened.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step===''")
+    reloaded=reopened.evaluate("()=>__P2_QA__.getGame()")
+    assert reloaded["version"]==5 and reloaded["slots"]==final["slots"] and reloaded["silver"]==final["silver"]
+    assert not reopened.locator("#nl-player-guide").is_visible() and not errors,errors
+    (OUT/"report.json").write_text(json.dumps({"status":"PASS","source":"fresh Save visible native controls","save":5,"progress":result["progress"],"trainingDebit":700,"errors":errors},indent=2))
+    print("PASS player guide native free recruit, deployment, first Mobile win, paid training, reload")
+    browser.close()

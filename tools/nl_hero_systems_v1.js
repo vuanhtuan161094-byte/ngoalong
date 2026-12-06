@@ -952,6 +952,21 @@ document.addEventListener('click',e=>{
    }
  }
 });
+// Open the existing native UI for the next guide action; no recruit/train transaction here.
+window.__NL_PLAYER_GUIDE_HERO__=kind=>{
+ if(battle)return false;
+ if(kind==='recruit'){
+  const row=nlhRecruitRows().find(r=>r.id==='zhao'&&r.enabled);if(!row)return false;
+  nlhRecruitQuery='zhao';nlhRecruitPage=0;nlhRecruitMethod='all';nlhRecruitFocus='zhao';
+  rcTavernMenu=false;nlhTavernPopup=true;nlhRecruitSuccessId='';
+  tab='heroes';nlhsState().selectedSystem='recruit';save();render();return true;
+ }
+ if(kind==='training'){
+  const id=game.slots.find(h=>h&&game.hero[h]&&h==='zhao')||game.slots.find(h=>h&&game.hero[h]);if(!id)return false;
+  tab='heroes';nlhsState().selectedHero=id;nlhSelectSystem('training');return true;
+ }
+ return false;
+};
 if(window.__P2_ENABLE_QA__)window.__NL_UNIFIED_RECRUIT_QA__=Object.freeze({rows:nlhRecruitRows,recruit:nlhRecruitSubmit});
 
 function nlhSystemBody(system,id){

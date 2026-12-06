@@ -805,15 +805,109 @@
    '#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row input[data-nlaudio-mute]:not(:checked):before,#app.nl-rc-v3[data-nl-screen="settings"] #view .rc-audio-switch-row input[data-nlaudio-music]:checked:before{transform:translateX(18px)!important}';
   document.head.append(style);
  }
- function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();composeCampaignChapterMap();decorateWorldLegacy();battleLayout();});}
+ /* Player guide is presentation-only. The native Save and receipt owners determine each step. */
+ let playerGuide=null,guideDismissed=false,guideKey='',guideTarget=null;
+ const guideSteps={
+  recruit:['1/4','Nhận võ tướng đầu tiên','Triệu Vân được chiêu mộ miễn phí. Mở Tửu Quán và xác nhận chiêu mộ.','Mở Tửu Quán'],
+  formation:['2/4','Bày binh bố trận','Chọn Triệu Vân rồi đặt vào một ô trống của trận đồ 3×3.','Bày trận'],
+  campaign:['3/4','Xuất chinh lần đầu','Khiêu chiến NPC đang mở trong Chinh Phạt. Đánh thắng để nhận chiến lợi phẩm.','Đi chinh phạt'],
+  training:['4/4','Phát triển đội hình','Bổ sung quân tổn thất tại Doanh Trại, sau đó huấn luyện võ tướng.','Huấn luyện']
+ };
+ function playerGuideStep(){
+  const p=window.__NL_PLAYER_GUIDE_STATE__?.();if(!p)return '';
+  if(p.legacyClears>0||p.mobileClears>=2)return '';
+  if(p.mobileClears===0){
+   if(!p.roster.includes('zhao'))return 'recruit';
+   if(!p.slots.includes('zhao')&&p.slots.filter(Boolean).length<5)return 'formation';
+   return 'campaign';
+  }
+  return p.trained?'':'training';
+ }
+ const guideVisible=e=>!!(e?.isConnected&&!e.closest('.nl-pane-hidden,[hidden]')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
+ const guideFind=selector=>[...document.querySelectorAll(selector)].find(guideVisible);
+ function playerGuideNavigate(step){
+  if(window.__NL_PLAYER_GUIDE_STATE__?.().battle)return;
+  if(step==='recruit'){window.__NL_PLAYER_GUIDE_HERO__?.('recruit');return;}
+  if(step==='training'){window.__NL_PLAYER_GUIDE_HERO__?.('training');return;}
+  if(step==='barracks'||step==='formation'){window.__NL_PLAYER_GUIDE_ROUTE__?.(step);return;}
+  if(step==='campaign'){
+   window.__NL_PLAYER_GUIDE_ROUTE__?.('campaign');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const next=guideFind('[data-nlc-action="next-objective"]:not([disabled])');
+    if(next)next.click();
+   }));
+  }
+ }
+ function updateClassicCityReadout(){
+  const city=document.querySelector('#view .rc-v3-city');if(!city)return;
+  const rates=window.__NL_CLASSIC_PRODUCTION_QUOTE__?.();
+  if(rates){for(const line of city.querySelectorAll('.line')){
+   const label=line.querySelector(':scope > span'),amount=line.querySelector(':scope > b.stat');if(!label||!amount)continue;
+   const entries=[[/^Sản lượng bạc|^Bạc từ Chợ/i,'Bạc từ Chợ / 10 giây',rates.market],[/^Sản lượng lương|^Lương từ Nông Trại/i,'Lương từ Nông Trại / 10 giây',rates.grain],[/^Sản lượng sắt|^Bạc từ Mỏ/i,'Bạc từ Mỏ / 10 giây',rates.mine]];
+   const row=entries.find(x=>x[0].test(label.textContent.trim()));if(!row)continue;
+   if(label.textContent!==row[1])label.textContent=row[1];const value='+'+Number(row[2]).toLocaleString('vi-VN');if(amount.textContent!==value)amount.textContent=value;
+  }}
+  const p=window.__NL_PLAYER_GUIDE_STATE__?.();
+  if(p)for(const box of city.querySelectorAll('.small-data .box')){
+   const label=box.querySelector('span'),value=box.querySelector('b');if(label&&value&&/^(Chinh phạt|NPC đã thắng)$/.test(label.textContent.trim())){
+    if(label.textContent!=='NPC đã thắng')label.textContent='NPC đã thắng';const count=Number(p.mobileClears).toLocaleString('vi-VN');if(value.textContent!==count)value.textContent=count;
+   }
+  }
+ }
+ function syncPlayerGuide(){
+  const state=window.__NL_PLAYER_GUIDE_STATE__?.();if(!state)return;
+  updateClassicCityReadout();
+  const step=playerGuideStep(),city=app.dataset.nlScreen==='city',command=city?guideFind('#view .rc-v3-city-command'):null;
+  if(!playerGuide){
+   playerGuide=document.createElement('section');playerGuide.id='nl-player-guide';playerGuide.setAttribute('aria-label','Hướng dẫn tân thủ');
+   playerGuide.addEventListener('click',ev=>{
+    const b=ev.target.closest('button[data-nl-guide]');if(!b)return;const a=b.dataset.nlGuide;
+    if(a==='dismiss'){guideDismissed=true;syncPlayerGuide();return;}
+    if(a==='reopen'){guideDismissed=false;syncPlayerGuide();return;}
+    const current=playerGuideStep();if(a===current||a==='barracks'&&current==='training')playerGuideNavigate(a);
+   });app.append(playerGuide);
+  }
+  const active=!!step&&!guideDismissed&&!state.battle;
+  const objectives=command?.querySelector('.rc-v3-city-objectives');
+  for(const n of document.querySelectorAll('[data-nl-guide-suppressed]'))if(n!==objectives||!active)n.removeAttribute('data-nl-guide-suppressed');
+  if(objectives&&active)objectives.setAttribute('data-nl-guide-suppressed','1');
+  let target=null;
+  if(active&&!city){
+   if(step==='recruit')target=guideFind('.rc-b04-shade [data-nl-unified-recruit-id="zhao"]:not([disabled])')||guideFind('[data-nl-unified-recruit-id="zhao"]:not([disabled])');
+   if(step==='formation'&&app.dataset.nlScreen==='formation'){
+    const empty=state.slots.findIndex(x=>!x);
+    target=state.selectedHero==='zhao'&&empty>=0?guideFind('#view [data-slot="'+empty+'"]'):guideFind('#view [data-choose-hero="zhao"]');
+   }
+   if(step==='campaign'&&app.dataset.nlScreen==='campaign')target=guideFind('#view [data-nlc-panel="campaign"] [data-nlc-action="npc"]:not([disabled])');
+   if(step==='training')target=guideFind('#view .nlh-root[data-premium-system="training"] [data-nlh-action="trainBatch"][data-nlh-count="1"]:not([disabled])');
+  }
+  if(guideTarget!==target){guideTarget?.removeAttribute('data-nl-guide-target');guideTarget=target;target?.setAttribute('data-nl-guide-target','1');}
+  const popup=guideFind('[data-rc-recruit-success-close], [data-rc-tavern-close]');
+  const visible=!!step&&!state.battle&&!popup&&(active?!target:city&&guideDismissed);
+  playerGuide.hidden=!visible;
+  const host=command||app;if(playerGuide.parentNode!==host)host.append(playerGuide);
+  playerGuide.classList.toggle('nl-player-guide-city',!!command);
+  playerGuide.dataset.step=step;
+  const key=(guideDismissed?'closed':step||'done');
+  if(key!==guideKey){guideKey=key;
+   if(guideDismissed)playerGuide.innerHTML='<button type="button" data-nl-guide="reopen">Hướng dẫn tân thủ</button>';
+   else if(step){const [no,title,desc,cta]=guideSteps[step];playerGuide.innerHTML='<header><span>TÂN THỦ · '+no+'</span><button type="button" data-nl-guide="dismiss" aria-label="Ẩn hướng dẫn">×</button></header><h3>'+title+'</h3><p>'+desc+'</p><footer><button type="button" data-nl-guide="'+step+'">'+cta+' →</button>'+(step==='training'?'<button type="button" data-nl-guide="barracks">Bổ sung quân</button>':'')+'</footer>';}
+   else playerGuide.textContent='';
+  }
+ }
+ function installPlayerGuideStyle(){
+  const style=document.createElement('style');style.id='nl-player-guide-style';style.textContent="\n  #app [data-nl-guide-suppressed=\"1\"]{display:none!important}\n  #nl-player-guide[hidden]{display:none!important}\n  #nl-player-guide{box-sizing:border-box;position:fixed;right:18px;bottom:86px;z-index:45;width:min(310px,calc(100vw - 36px));padding:11px 13px;border:1px solid #c6a66a;border-radius:7px;background:linear-gradient(135deg,#39212b,#211720);color:#f6e6c8;box-shadow:0 5px 18px #100b10aa;font:13px/1.4 \"Be Vietnam Pro\",sans-serif;pointer-events:auto}\n  #nl-player-guide.nl-player-guide-city{position:static;width:100%;margin:0;box-shadow:none;flex:0 0 auto}\n  #nl-player-guide header{display:flex;justify-content:space-between;align-items:center;color:#e5bb72;font-size:11px;font-weight:700;letter-spacing:.05em}\n  #nl-player-guide h3{margin:5px 0;color:#f9e4b6;font-size:17px;font-weight:700}\n  #nl-player-guide p{margin:4px 0 10px;color:#e9d3bf;font-size:12px;line-height:1.4}\n  #nl-player-guide footer{display:flex;gap:7px;flex-wrap:wrap}\n  #nl-player-guide button{cursor:pointer;border:1px solid #bd9b62;border-radius:5px;background:#58313b;color:#f8e5bf;padding:7px 10px;font:600 12px/1.2 \"Be Vietnam Pro\",sans-serif}\n  #nl-player-guide footer button:first-child{background:#e4c18a;color:#342021;flex:1}\n  #nl-player-guide header button{padding:2px 8px;background:none;border:none;font-size:20px;color:#e9c89d}\n  #app [data-nl-guide-target=\"1\"]{outline:3px solid #f5d18a!important;outline-offset:2px!important;box-shadow:0 0 14px #e2b76d99!important}\n ";document.head.append(style);
+ }
+ function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();composeCampaignChapterMap();decorateWorldLegacy();battleLayout();syncPlayerGuide();});}
  installGFinalStyle();
+ installPlayerGuideStyle();
  install();
  if(typeof window.render==='function'&&!window.__NL_RC_V3_INITIALIZED__){
   window.__NL_RC_V3_INITIALIZED__=true;const prior=window.render;
   const wrapped=function(){restoreCityControls();const result=prior.apply(this,arguments);scheduleComposition();return result;};wrapped.__rcV3=true;window.render=wrapped;window.render();
  }
  const view=document.getElementById('view');if(view&&typeof MutationObserver==='function')new MutationObserver(scheduleComposition).observe(view,{childList:true,subtree:true});
- const battleMount=document.getElementById('battle-mount');if(battleMount&&typeof MutationObserver==='function')new MutationObserver(()=>requestAnimationFrame(battleLayout)).observe(battleMount,{childList:true,subtree:true});
+ const battleMount=document.getElementById('battle-mount');if(battleMount&&typeof MutationObserver==='function')new MutationObserver(()=>requestAnimationFrame(()=>{battleLayout();syncPlayerGuide();})).observe(battleMount,{childList:true,subtree:true});
  document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-rc-world-open-map]'))return;const select=document.querySelector('#nl-screen-select');if(!select)return;select.value='0';select.dispatchEvent(new Event('change',{bubbles:true}));});
  document.addEventListener('change',ev=>{if(ev.target?.id==='nl-screen-select')scheduleComposition();});
   document.addEventListener('click',handleMarketAction);

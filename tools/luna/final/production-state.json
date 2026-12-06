@@ -1,16 +1,16 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "PLAYER_EXPERIENCE_RECOVERY; ONE_GAME_CONSOLIDATION_PENDING_CI",
+  "status": "ONE_GAME_RECOVERY_SOURCE_IMPLEMENTED; EXACT_HEAD_ACCEPTANCE_PENDING",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "ONE GAME — consolidate production inputs, restore original chibi sources, repair fresh-Save onboarding and UI/VFX",
-  "acceptance": "dd77a645 technical Beta passed; owner playtest reopened UX; consolidated build not yet accepted",
-  "known_full_regression": "Full long-run/device/owner acceptance not established; #677 focused and #181 WLY2 passed on different HTML hashes",
+  "current_screen": "One production runtime: exact original chibi source binding, native guided opening, economy display and release asset integrity",
+  "acceptance": "Owner UX recovery in progress; fresh Save guide native interaction proof passed locally with substitute images; full artwork/runtime acceptance pending",
+  "known_full_regression": "#137 PASS, #182 FAIL (one missing CDN icon); #678 in progress at checkpoint; new exact-HEAD combined gate required",
   "benchmark": "MOBILE_PRIMARY",
-  "notes": "Do not distribute raw checked-in index.html or historical artifacts as latest. Both authorized hash-pinned WLY2 packs required for production. Only ngoalong-qa.yml publishes a player candidate after gameplay and visual gates on one unchanged HTML. Other workflows are evidence only. Advance the candidate pointer only after exact-SHA evidence and checksum verification. R11 original source tree restored byte-for-byte; active render binding and R15/R16 recovery pending.",
+  "notes": "Do not distribute raw tracked HTML or prior technical Beta. Mandatory packs, pinned complete icon inventory and one unchanged HTML for release tests. New source binds 17 exact Mobile troop IDs using 52 original frames, preserves all other bindings. Full UI/VFX/portrait/legacy route audit and owner acceptance remain open.",
   "canonical_candidate": {
     "code_sha": "dd77a645f040ebeff3e88d055ad9fe3d6415133b",
     "sha256": "62f406f62f99415cd1bd37fb53adcd062dcf298677c1cbfb636c4556c44694ce",
@@ -30,7 +30,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "PENDING_COMBINED_CI_AND_OWNER_PLAYTEST"
+    "current_recovery": "PENDING_EXACT_HEAD_COMBINED_CI_AND_OWNER_PLAYTEST"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -39,6 +39,32 @@
     "style_tree": "9014e0ce4c04ea1447ed9338679f5678d6718173",
     "r15_tree": "13284be914cbcb476772e563dec38e2a44d7ee61",
     "r16_tree": "984331c5466aff2f2165ec17eda90239cd4806b2",
-    "r15_r16": "RECOVERY_PENDING"
+    "r15_r16": "R15_EXACT; R16_36_OF_37",
+    "r16_recovered_tree": "81bda09ccb76d657206b32fd905a6fbdf1ec2e3f",
+    "r16_missing": "frames/quan_van/attack_anticipation.png (source blob b334b8173bdd1b2387a84c6aec2a13f117c4a313)",
+    "runtime_bindings": {
+      "status": "IMPLEMENTED_PENDING_FULL_ART_RUNTIME",
+      "mobile_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        10,
+        11,
+        12,
+        14,
+        15,
+        24,
+        25,
+        26,
+        34,
+        64,
+        65,
+        67
+      ],
+      "frames": 52,
+      "fallback": "Keep existing for unmapped/elite/WEB/branch and Quan van ID 13"
+    }
   }
 }

@@ -8,11 +8,13 @@ runs:
         path: |
           ${{ runner.temp }}/wly2-original
           ${{ runner.temp }}/wly2-environment/source
-        key: wly2-originals-v1-${{ hashFiles('data/ngoalong_external_reference_inventory_20261127.json', 'data/ngoalong_wly2_environment_inventory.json') }}
+          ${{ runner.temp }}/wly2-environment/mobile-icons
+        key: wly2-originals-v2-${{ hashFiles('data/ngoalong_external_reference_inventory_20261127.json', 'data/ngoalong_wly2_environment_inventory.json') }}
     - name: Build and verify both production inputs
       shell: bash
       run: |
         set -euo pipefail
+        export NL_CANONICAL_RELEASE=1
         python -m pip install pillow==11.3.0
         python tools/build_wly2_source_pack.py --cache "$RUNNER_TEMP/wly2-original" --out "$RUNNER_TEMP/wly2-pack.json"
         python tools/acquire_wly2_environment.py --out "$RUNNER_TEMP/wly2-environment"

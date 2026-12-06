@@ -303,6 +303,8 @@ def payload(private_wly2=None) -> str:
         raster_d4["wly2"] = {k:wly2[k] for k in ("soldiers","effects")}
     from nl_premium48_pack import build_pack
     raster_d4["premium48"] = build_pack(ROOT)
+    from nl_original_chibi_pack import build_pack as original_chibi_pack
+    raster_d4["originalChibi"] = original_chibi_pack(ROOT)
     assert art_d2.count("__NL_D4_RASTER__") == 1
     art_d2 = art_d2.replace("__NL_D2_SHEETS__", js_json(art_sheets)).replace("__NL_D2_FX__", js_json(art_fx)).replace("__NL_D4_RASTER__", js_json(raster_d4))
     city_dir = ROOT / "assets/ngoalong/original"

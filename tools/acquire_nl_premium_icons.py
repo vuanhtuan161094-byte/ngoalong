@@ -2,11 +2,15 @@
 Download during authorized asset build only. Report all missing assets; runtime offline."""
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-import base64, hashlib, io, json, re, urllib.request
+import base64, hashlib, io, json, os, re, time, urllib.error, urllib.request
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[1]
 RAW=ROOT/"data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data"
 CDN="https://cdn-mainsite-aka.vnggames.com/products/mwly/landing/2026-ngoa-long-wiki-clone/icons/"
+# Exact complete source set from WLY2 #181 (dd77a645), 1564 original icons.
+# SHA-256 of the sorted compact JSON {filename: raw SHA-256}.
+CANONICAL_ICON_COUNT=1564
+CANONICAL_ICON_DIGEST="5ea390793eb99b09394e4a6dd66b16979984d3fd745ee103aa02adaedb863b88"
 def pack_mobile_icons(cache):
     cache.mkdir(parents=True,exist_ok=True)
     def load(name):return json.loads((RAW/name).read_text(encoding="utf-8"))
@@ -62,7 +66,13 @@ def pack_mobile_icons(cache):
             if path.exists():raw=path.read_bytes()
             else:
                 req=urllib.request.Request(CDN+icon,headers={"User-Agent":"Mozilla/5.0"})
-                with urllib.request.urlopen(req,timeout=8) as r:raw=r.read(2_000_001)
+                for attempt in range(4):
+                    try:
+                        with urllib.request.urlopen(req,timeout=20) as r:raw=r.read(2_000_001)
+                        break
+                    except (OSError, urllib.error.URLError):
+                        if attempt==3:raise
+                        time.sleep(2**attempt)
                 if len(raw)>2_000_000:raise ValueError("Icon too large")
             with Image.open(io.BytesIO(raw)) as src:
                 if src.width*src.height>4_000_000:raise ValueError("Image dimensions too large")
@@ -78,7 +88,15 @@ def pack_mobile_icons(cache):
             else:failures[icon]=error
     result={kind:{name:got[icon]["uri"] for name,icon in rows.items() if icon in got} for kind,rows in records.items()}
     report={"source":CDN,"requested":len(names),"downloaded":len(got),"bindings":{k:len(v) for k,v in result.items()},"missing":failures,"hashes":{k:v["sha256"] for k,v in got.items()}}
+    report["hashSetSha256"]=hashlib.sha256(json.dumps(report["hashes"],sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
     (cache/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    if os.environ.get("NL_CANONICAL_RELEASE")=="1" and (
+        failures or len(names)!=CANONICAL_ICON_COUNT or len(got)!=CANONICAL_ICON_COUNT
+        or report["hashSetSha256"]!=CANONICAL_ICON_DIGEST
+    ):
+        raise RuntimeError("Canonical icon inventory changed or incomplete: "+json.dumps({
+            "requested":len(names),"downloaded":len(got),"missing":failures,"hashSetSha256":report["hashSetSha256"]
+        },ensure_ascii=False))
     print("NL premium source icons:",json.dumps({k:v for k,v in report.items() if k not in ("hashes","missing")},ensure_ascii=False))
     result["gearMeta"]=gear_meta
     result["personalWeaponMeta"]=personal_meta

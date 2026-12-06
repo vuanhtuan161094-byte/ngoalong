@@ -143,6 +143,9 @@ jobs:
         run: |
           set -euo pipefail
           python qa/nl_premium48_browser.py
+          python qa/nl_original_chibi_browser.py
+          python qa/nl_player_guide_browser.py
+          python qa/nl_equipment_art_browser.py
           python qa/nl_vfx_native_r1.py
           python qa/nl_source_barracks_browser.py
           python qa/nl_a02a_recruit_browser.py
@@ -160,6 +163,9 @@ jobs:
             qa/index-sha256.txt
             qa/hero-production/
             qa/premium48-runtime/
+            qa/original-chibi-runtime/
+            qa/player-guide-runtime/
+            qa/equipment-art-evidence/
             qa/vfx-native-r1/
             qa/e-ui-runtime/
             qa/e04-a02a/

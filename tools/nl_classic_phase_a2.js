@@ -5,6 +5,12 @@ if(typeof NL_HERO207_ROWS==='undefined'||typeof nlAState!=='function'||typeof BU
    typeof NL_CITY_CATALOG==='undefined'||typeof nlHero207Recruit!=='function')
  throw Error('NL-CLASSIC-A2: missing integration dependency');
 const NL_A2_EXCHANGE_RATE=4; // Original/project silver equivalent of one deprecated construction iron unit.
+window.__NL_CLASSIC_PRODUCTION_QUOTE__=()=>({
+ market:Math.round((12+game.buildings.market*16)*(1+nlTechValue('silverProductionMultiplierBonus'))),
+ grain:Math.round((10+game.buildings.farm*19)*(1+nlTechValue('grainProductionMultiplierBonus'))),
+ mine:(5+game.buildings.mine*9)*NL_A2_EXCHANGE_RATE
+});
+
 const NL_A2_COMPAT_BUILDINGS=Object.freeze([
  'nl_city_ironworks','nl_city_depot','nl_city_bank','nl_city_trade_society','nl_city_hunting',
  'nl_city_mint','nl_city_state_office','nl_city_engraving','nl_city_soul_hall',

@@ -16,6 +16,42 @@ for(const [id,a] of Object.entries(raster.privateWly2||{})){const im=new Image()
 const wly2=raster.wly2||{},sourceTroops=wly2.soldiers||{},sourceEffects=wly2.effects||{};
 const atlasImages=new Map();
 const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
+
+ // Exact original project-owned Mobile troop assets. Same native event and
+ // same formation geometry as PREMIUM48; keep all other IDs on existing art.
+ const originalChibi=raster.originalChibi||{};
+ const originalImages=new Map();
+ for(const [sid,model] of Object.entries(originalChibi)){
+  const images={};for(const [pose,data] of Object.entries(model.frames)){const im=new Image();im.src='data:image/png;base64,'+data;images[pose]=im;}
+  originalImages.set(sid,images);
+ }
+ function originalModel(u){
+  if(!u||u.nlMobileElite?.id!=null||u.nlClassicWebUnit||u.r03Branch||u.branch)return null;
+  const sid=String(u.nlMobileTroop?.id??u.nlMobileSource?.troopId??'');
+  return Object.prototype.hasOwnProperty.call(originalChibi,sid)?originalChibi[sid]:null;
+ }
+ const originalReady=m=>!!m&&Object.values(originalImages.get(m.sourceId)||{}).length===Object.keys(m.frames).length&&Object.values(originalImages.get(m.sourceId)||{}).every(im=>ready(im)&&im.naturalWidth===128&&im.naturalHeight===128);
+ function originalPose(m,v,now,offset){
+  const frames=m.frames,t=Number.isFinite(v.elapsed)?v.elapsed:0;
+  if(v.action==='disappear'&&frames.death)return 'death';
+  if(v.action==='hit'&&frames.hit)return 'hit';
+  if(v.actor){
+   if(t<220&&frames.attack_anticipation)return 'attack_anticipation';
+   if(t>=220&&t<650){if(v.action==='skill'&&frames.skill)return 'skill';return 'attack_contact';}
+   if(t>=650&&frames.attack_recovery)return 'attack_recovery';
+  }
+  return frames.idle_01&&Math.floor(now/330+offset)%2?'idle_01':'idle_00';
+ }
+ function originalPaint(ctx,m,v,x,y,h,offset,now,team){
+  if(!originalReady(m))return null;
+  const pose=originalPose(m,v,now,offset),im=originalImages.get(m.sourceId)[pose],motion=premiumArt.motion(v,now,offset,team),dir=team==='e'?-1:1;
+  ctx.save();ctx.translate(x+motion.x,y+motion.y);ctx.scale(dir,1);
+  if(v.action==='disappear'&&!m.frames.death){ctx.rotate(motion.angle);ctx.globalAlpha*=motion.alpha;}
+  if(motion.flash&&!m.frames.hit)ctx.filter='brightness(1.55) saturate(.8)';
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(im,-h*.5,-h*121/128,h,h);ctx.restore();return pose;
+ }
+
 const premiumImage=premium48?new Image():null;
 if(premiumImage)premiumImage.src='data:image/webp;base64,'+premium48.webp;
 const premiumModel=u=>premiumArt?.resolve(premium48,u)||null;
@@ -92,7 +128,7 @@ const squadLayouts=Object.freeze({
 });
 function squadLayout(f,team){const dir=team==='e'?-1:1;return (squadLayouts[f]||squadLayouts.infantry).map(([x,y])=>[x*dir,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);}
 function advance(v,f,team){if(!v.actor||v.elapsed<0||v.elapsed>=1000||!['infantry','spear','cavalry'].includes(f))return 0;const t=v.elapsed,dir=team==='e'?-1:1,reach=f==='cavalry'?42:28;return dir*reach*(t<220?0:t<430?(t-220)/210:t<650?1:(1000-t)/350);}
-const metrics={groups:0,soldiers:0,fx:0,projectiles:0,raster:0,vector:0,polishFx:0,sourceTroops:0,sourceFx:0,premiumTroops:0,premiumGroups:0,premiumByModel:{},premiumByFrame:{},byAction:{},byFamily:{},byFxKind:{},bySourceFx:{},byPhase:{}};
+const metrics={groups:0,soldiers:0,fx:0,projectiles:0,raster:0,vector:0,polishFx:0,sourceTroops:0,sourceFx:0,premiumTroops:0,premiumGroups:0,premiumByModel:{},premiumByFrame:{},originalTroops:0,originalGroups:0,originalById:{},originalByPose:{},byAction:{},byFamily:{},byFxKind:{},bySourceFx:{},byPhase:{}};
 const ready=im=>im?.complete&&im.naturalWidth>0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function family(u){
@@ -407,6 +443,7 @@ function sourceSquad(ctx,u,now,pos,v){
 function premiumSquad(ctx,u,now,pos,v){
  const model=premiumModel(u);if(!model||!premiumReady()||battle?.nlContentC?.kind==='naval')return false;
  if(u.hp<=0&&!v.hit)return pos;
+ const original=originalModel(u),useOriginal=originalReady(original);
  const f=model.family,row=Math.floor(u.slot/3),mounted=model.mountedVisual||f==='cavalry';
  // Tighter chibi silhouettes: enlarge desktop land figures, retain established narrow layout.
  const sideCards=!!document.querySelector('.nl-side-battle-cards');
@@ -419,7 +456,12 @@ function premiumSquad(ctx,u,now,pos,v){
   ctx.save();ctx.globalAlpha=v.action==='disappear'?Math.max(.1,1-v.frame*.23):1;
   ctx.fillStyle='rgba(8,13,15,.60)';ctx.beginPath();ctx.ellipse(px,py-1,mounted?12:8,2.5,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle=team;ctx.globalAlpha*=.90;ctx.lineWidth=1.25;ctx.beginPath();ctx.ellipse(px,py+1,mounted?11:7.5,2.6,0,0,Math.PI);ctx.stroke();ctx.restore();
-  if(premiumArt.paint(ctx,premiumImage,premium48,model,cv,px,py,celSize,i,now,u.team)){
+  const pose=useOriginal?originalPaint(ctx,original,cv,px,py,celSize,i,now,u.team):null;
+  if(pose){
+   metrics.originalTroops++;metrics.soldiers++;metrics.raster++;
+   metrics.originalById[original.sourceId]=(metrics.originalById[original.sourceId]||0)+1;
+   metrics.originalByPose[pose]=(metrics.originalByPose[pose]||0)+1;
+  }else if(premiumArt.paint(ctx,premiumImage,premium48,model,cv,px,py,celSize,i,now,u.team)){
    metrics.premiumTroops++;metrics.soldiers++;metrics.raster++;
    metrics.premiumByModel[model.id]=(metrics.premiumByModel[model.id]||0)+1;
    const frame=premiumArt.motion(cv,now,i,u.team).frame;
@@ -436,7 +478,7 @@ function premiumSquad(ctx,u,now,pos,v){
  ctx.fillStyle='#efce87';ctx.fillRect(x-33,top+12,66*morale,2);
  const marks=model.sourceAppearanceId?4:model.visualTier||1;ctx.fillStyle=model.sourceAppearanceId?'#f4ca70':team;
  for(let i=0;i<marks;i++)ctx.fillRect(x-(marks-1)*4+i*8-2,top+16,4,2);
- ctx.restore();}metrics.groups++;metrics.premiumGroups++;metrics.byAction[v.action]=(metrics.byAction[v.action]||0)+1;metrics.byFamily[f]=(metrics.byFamily[f]||0)+1;
+ ctx.restore();}metrics.groups++;if(useOriginal)metrics.originalGroups++;else metrics.premiumGroups++;metrics.byAction[v.action]=(metrics.byAction[v.action]||0)+1;metrics.byFamily[f]=(metrics.byFamily[f]||0)+1;
  return display;
 }
 // Barracks: use the same genuine troop atlas as the battlefield, not a
@@ -490,12 +532,13 @@ function premiumPaintHeroTroops(){
   if(model&&premiumReady()){
    const now=performance.now(),v={action:'idle',elapsed:0,actor:false,moving:false};
    const mounted=model.mountedVisual||model.family==='cavalry',height=mounted?83:94;
+   const original=originalModel(appearance),useOriginal=originalReady(original);
    let painted=0;for(const [i,[dx,dy]] of premiumArt.formation(model,'p').entries()){
     const x=c.width/2+dx*3.4,y=c.height*.60+dy*3.25;
     ctx.fillStyle='#11151688';ctx.beginPath();ctx.ellipse(x,y+2,mounted?31:25,7,0,0,Math.PI*2);ctx.fill();
-    if(premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,height,i,now,'p'))painted++;
+    if(useOriginal?originalPaint(ctx,original,v,x,y,height,i,now,'p'):premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,height,i,now,'p'))painted++;
    }
-   c.dataset.e01Model=model.id;c.dataset.e01Painted=String(painted);continue;
+   c.dataset.e01Model=model.id;c.dataset.e01ArtSource=useOriginal?'original-chibi':'premium48';c.dataset.e01Painted=String(painted);continue;
   }
   delete c.dataset.e01Model;c.dataset.e01Painted='0';
  }
@@ -529,6 +572,17 @@ drawUnit=function(ctx,u,now){
 };
 if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  ready:()=>premiumReady()&&[...sheets.values()].every(ready)&&ready(fx)&&ready(p41)&&ready(p5)&&[...privateAtlases.values()].every(a=>ready(a.im)),count:()=>sheets.size,
+ originalChibiReady:()=>Object.keys(originalChibi).length===17&&Object.values(originalChibi).every(originalReady),
+ originalChibiResolve:u=>originalModel(u)?.sourceId||null,
+ originalChibiProbe:(u,action=false)=>{
+  const m=originalModel(u);if(!originalReady(m))return null;
+  const c=document.createElement('canvas');c.width=c.height=160;const ctx=c.getContext('2d');
+  const v={action:action?'attack':'idle',actor:action,elapsed:action?520:0};
+  const pose=originalPaint(ctx,m,v,80,145,128,0,0,u.team||'p');
+  const data=ctx.getImageData(0,0,160,160).data;let alpha=0,hash=2166136261;
+  for(let i=0;i<data.length;i++){if(i%4===3&&data[i]>24)alpha++;hash=Math.imul(hash^data[i],16777619)>>>0;}
+  return {sourceId:m.sourceId,pack:m.pack,pose,alpha,hash};
+ },
  premium48Ready:premiumReady,
  premium48ModelCount:()=>Object.keys(premium48?.models||{}).length,
  premium48Resolve:u=>premiumModel(u)?.id||null,

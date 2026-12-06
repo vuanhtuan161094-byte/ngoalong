@@ -103,12 +103,17 @@ with sync_playwright() as p:
           return {saveVersion:q.getGame().version,saveInvariant:before===JSON.stringify(q.getGame()),
             unitInvariant:units===JSON.stringify([b.p,b.e]),eventInvariant:events===b.events.length,
             premiumDraws:m.premiumTroops-m0.premiumTroops,groups:m.premiumGroups-m0.premiumGroups,
+            originalDraws:m.originalTroops-m0.originalTroops,originalGroups:m.originalGroups-m0.originalGroups,
+            originalAttackDraws:['attack_anticipation','attack_contact','attack_recovery','skill'].reduce((n,key)=>n+(m.originalByPose[key]||0)-(m0.originalByPose[key]||0),0),
             attackDraws:(m.premiumByFrame[1]||0)-(m0.premiumByFrame[1]||0),
             effects:m.fx-m0.fx,polish:m.polishFx-m0.polishFx,byModel:m.premiumByModel};
         }""")
         assert result["saveVersion"]==5 and result["saveInvariant"] and result["unitInvariant"] and result["eventInvariant"],result
-        assert result["premiumDraws"]>0 and result["groups"]>0 and result["attackDraws"]>0 and result["polish"]>0,result
+        # Retain exact 48-model probes above; live units with exact original
+        # Mobile art now use the separate, accurately counted source painter.
+        assert result["premiumDraws"]>0 and result["groups"]>0 and result["originalDraws"]>0 and result["originalGroups"]>0 and result["attackDraws"]+result["originalAttackDraws"]>0 and result["polish"]>0,result
         assert result["premiumDraws"]==9*result["groups"],result
+        assert result["originalDraws"]==9*result["originalGroups"],result
         for ms in (70,290,520,790):
             page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
             assert page.evaluate("()=>__NL_WEB55_QA__.terrain().last")=="ancient-pve-r1"

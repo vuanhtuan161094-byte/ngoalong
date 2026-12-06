@@ -56,6 +56,8 @@ jobs:
           PY
       - name: PREMIUM48 native combat art acceptance
         run: python qa/nl_premium48_browser.py
+      - name: Original exact-ID chibi art in native Mobile combat
+        run: python qa/nl_original_chibi_browser.py
       - name: VFX R2 source visual inventory
         run: python qa/nl_vfx_source_inventory.py
       - name: Native R5.1 four-phase source VFX evidence
@@ -105,6 +107,7 @@ jobs:
             qa/wly2-commit.txt
             ${{ runner.temp }}/wly2-pack.report.json
             qa/premium48-runtime/**
+            qa/original-chibi-runtime/**
             qa/vfx-native-r1/**
             qa/vfx-native-r2/**
             qa/nl-city-art-*.png
