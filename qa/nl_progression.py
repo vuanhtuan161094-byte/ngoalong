@@ -104,7 +104,7 @@ def run() -> int:
         for tech_id in economy["technology"]:
             economy["technology"][tech_id] = 0
         economy["technology"]["commerce"], economy["technology"]["harvest"] = 2, 3
-        economy["buildings"]["market"], economy["buildings"]["farm"] = 1, 1
+        economy["buildings"]["market"], economy["buildings"]["farm"], economy["buildings"]["mine"] = 1, 1, 1
         economy["silver"], economy["grain"] = 0, 0
         # Exact ten-second tick: avoid wall-clock drift between fixture hydration,
         # render and tick on slow CI workers. Keep the production assertion exact.
@@ -117,7 +117,7 @@ def run() -> int:
           }finally{Date.now=original;}
         }""",economy)
         print("Research production exact 10s:", produced["silver"], produced["grain"], flush=True)
-        check("commerce and harvest research data drives real timed resource production", produced["silver"] == 32 and produced["grain"] == 36)
+        check("commerce and harvest drive the active timed production; mine converts to silver without emitting legacy iron", produced["silver"] == 88 and produced["grain"] == 36 and produced["iron"] == economy["iron"])
         reserve = state(page)
         for tech_id in reserve["technology"]:
             reserve["technology"][tech_id] = 0
@@ -165,15 +165,17 @@ def run() -> int:
             page.locator('#rc-open-menu').click()
         nav.click()
         before_first_research = state(page)
+        first_research_quote = page.evaluate("window.__NL_R03_QA__.techCost('arms')")
         visible_window(page, '[data-research="arms"]').click()
         first_research = state(page)
-        check("first research purchase uses the WEB silver cost and preserves legacy iron and prestige", first_research["technology"]["arms"] == 1 and before_first_research["silver"] - first_research["silver"] == 550 and before_first_research["iron"] == first_research["iron"] and before_first_research["prestige"] == first_research["prestige"] and first_research["techSpent"] == before_first_research["techSpent"])
+        check("first research purchase uses the WEB silver cost and preserves legacy iron and prestige", first_research_quote == {"silver": 550, "merit": 35} and first_research["technology"]["arms"] == 1 and before_first_research["nlClassicA"]["merit"] - first_research["nlClassicA"]["merit"] == 35 and before_first_research["silver"] - first_research["silver"] == 550 and before_first_research["iron"] == first_research["iron"] and before_first_research["prestige"] == first_research["prestige"] and first_research["techSpent"] == before_first_research["techSpent"])
         after_first_unit = page.evaluate("id=>window.__NL_R03_QA__.unit(id,'p',2,1)", hero)
         check("research definitions drive real physical and charge attack calculations", after_first_unit["atk"] > before_unit["atk"] and after_first_unit["catk"] > before_unit["catk"] and page.evaluate("window.__NL_R03_QA__.techValue('atkMultiplierBonus')") == 0.04)
         before_second = state(page)
+        second_research_quote = page.evaluate("window.__NL_R03_QA__.techCost('arms')")
         visible_window(page, '[data-research="arms"]').click()
         second_research = state(page)
-        check("next-level research applies its WEB cost formula without charging legacy iron or prestige", second_research["technology"]["arms"] == 2 and before_second["silver"] - second_research["silver"] == 2200 and before_second["iron"] == second_research["iron"] and before_second["prestige"] == second_research["prestige"])
+        check("next-level research applies its WEB cost formula without charging legacy iron or prestige", second_research_quote == {"silver": 2200, "merit": 70} and second_research["technology"]["arms"] == 2 and before_second["nlClassicA"]["merit"] - second_research["nlClassicA"]["merit"] == 70 and before_second["silver"] - second_research["silver"] == 2200 and before_second["iron"] == second_research["iron"] and before_second["prestige"] == second_research["prestige"])
         check("all research effect targets resolve from catalog definitions", all(isinstance(page.evaluate("target=>window.__NL_R03_QA__.techValue(target)", target), (int, float)) for target in {effect["target"] for tech in catalog["research"] for effect in tech["effects"]}))
         if page.locator('[data-rc-tech-root]').count():
             nodes = page.locator('[data-rc-tech-node]')
