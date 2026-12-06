@@ -49,6 +49,33 @@ def main():
               a1.get("nativeSingleAuthority") is True and
               a1.get("dualResolver") is False and a1.get("extraMoraleGrants")==0 and
               a1.get("extraRewardWrites")==0)
+        # A pure Mobile Save must enter the original tower via the same milestone
+        # as the legacy route; validate exact IDs and preserve actual debits.
+        tower_gate=page.evaluate("""()=>{
+          const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,initial=q.getGame();
+          const ids=c.campaignNpcIds().slice(0,3),rows=[];
+          for(const [name,mobile,legacy,allowed] of [
+            ['fresh',[],[],false],['two Mobile',ids.slice(0,2),[],false],
+            ['invalid Mobile ID',[...ids.slice(0,2),'invalid-tower-test-npc'],[],false],
+            ['three Mobile',ids,[],true],['three legacy',[],[1,2,3],true]]){
+            q.closeBattle('city');const g=structuredClone(initial);
+            g.cleared=legacy;g.nlContentC.cleared=Object.fromEntries(mobile.map(id=>[id,true]));
+            g.towerFloor=0;g.activity.towerTries=3;g.grain=10000;q.setGame(g);
+            const pre=q.getGame();q.beginBattle(1,'tower');
+            const b=q.debugBattle(),after=q.getGame();
+            rows.push({name,allowed,started:!!b,mode:b?.mode,stage:b?.stage,
+              grain:pre.grain-after.grain,tries:pre.activity.towerTries-after.activity.towerTries,
+              legacyUnchanged:JSON.stringify(after.cleared)===JSON.stringify(legacy),
+              version:after.version});
+          }
+          q.closeBattle('city');q.setGame(initial);return rows;
+        }""")
+        check("Mobile and legacy milestones open the same native tower; two or invalid clears cannot bypass the gate",
+              len(tower_gate)==5 and all(
+                  row["started"]==row["allowed"] and row["legacyUnchanged"] and row["version"]==5 and
+                  row["grain"]==(125 if row["allowed"] else 0) and row["tries"]==(1 if row["allowed"] else 0) and
+                  (not row["allowed"] or (row["mode"]=="tower" and row["stage"]==1))
+                  for row in tower_gate))
         # This is the original QA game authority, not a secondary battle state.
         one=page.evaluate("""() => {
           const q=window.__P2_QA__,initial=q.getGame();

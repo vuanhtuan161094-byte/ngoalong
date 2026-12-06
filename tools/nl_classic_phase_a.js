@@ -15,6 +15,9 @@ function nlProgressionGate(n,g=game){
  const p=nlUnifiedProgression(g);
  return n===0||p.legacyStages.includes(n)||p.milestone>=n;
 }
+// Both native floors 1-20 and the Content C extension use this single gate.
+// A Mobile-first Save must not be forced into the legacy 28-stage route.
+towerAvailable=function(){return nlProgressionGate(3);};
 if(window.__P2_ENABLE_QA__)window.__NL_PROGRESS_QA__=Object.freeze({snapshot:()=>nlUnifiedProgression(),gate:n=>nlProgressionGate(n)});
 // Shared recruit transaction. Adapters retain their verified route-specific rules;
 // all use the same single debit, roster grant, task, receipt and Save.
