@@ -224,6 +224,17 @@
        if(secondRecruit&&heroRoot&&secondRecruit.parentElement===view&&heroRoot.nextElementSibling!==secondRecruit)
          view.insertBefore(secondRecruit,heroRoot.nextElementSibling);
      }
+     // The unified tavern owns all 374 recruitment IDs. The old 207-only
+     // teaser is a text-only root and no longer needs its own city window.
+     if(tab==='city'&&document.querySelector('.nav[data-tab="heroes"]')){
+       for(const root of roots)if(root.matches('.nl-hero207-cta[data-nl-hero207-link]')&&!root.querySelector('button,a,input,select,textarea,[role="button"]'))root.remove();
+     }
+     // Preserve the actual faction warning in the same window as its controls.
+     if(tab==='nation'){
+       const faction=roots.find(root=>root.matches('.feature-grid')&&root.querySelector('[data-nation]'));
+       const note=roots.find(root=>root.matches('p.tiny')&&root.textContent.trim().startsWith('Lưu ý: thay đổi thế lực'));
+       if(faction&&note&&!note.querySelector('button,a,input,select,textarea')){note.style.gridColumn='1 / -1';note.style.margin='4px 0 0';faction.append(note);}
+     }
      roots=children(view);pages=[];
      let pendingLabel=null;
      for(let i=0;i<roots.length;i++){

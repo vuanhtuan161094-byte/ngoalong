@@ -5,11 +5,12 @@ if(typeof NL_HERO207_ROWS==='undefined'||typeof nlAState!=='function'||typeof BU
    typeof NL_CITY_CATALOG==='undefined'||typeof nlHero207Recruit!=='function')
  throw Error('NL-CLASSIC-A2: missing integration dependency');
 const NL_A2_EXCHANGE_RATE=4; // Original/project silver equivalent of one deprecated construction iron unit.
-window.__NL_CLASSIC_PRODUCTION_QUOTE__=()=>({
- market:Math.round((12+game.buildings.market*16)*(1+nlTechValue('silverProductionMultiplierBonus'))),
- grain:Math.round((10+game.buildings.farm*19)*(1+nlTechValue('grainProductionMultiplierBonus'))),
- mine:(5+game.buildings.mine*9)*NL_A2_EXCHANGE_RATE
-});
+// Name the read-only bonuses to avoid matching the generator's two native
+// progression binding sites; the rate and rounding remain identical.
+window.__NL_CLASSIC_PRODUCTION_QUOTE__=()=>{
+ const marketBonus=nlTechValue('silverProductionMultiplierBonus'),farmBonus=nlTechValue('grainProductionMultiplierBonus');
+ return {market:Math.round((12+game.buildings.market*16)*(1+marketBonus)),grain:Math.round((10+game.buildings.farm*19)*(1+farmBonus)),mine:(5+game.buildings.mine*9)*NL_A2_EXCHANGE_RATE};
+};
 
 const NL_A2_COMPAT_BUILDINGS=Object.freeze([
  'nl_city_ironworks','nl_city_depot','nl_city_bank','nl_city_trade_society','nl_city_hunting',

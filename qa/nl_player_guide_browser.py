@@ -19,6 +19,15 @@ with sync_playwright() as p:
     g=state()
     assert g["version"]==5 and g["silver"]==14000 and len(g["roster"])==3
     assert page.locator("#nl-player-guide").is_visible()
+    # Verify only the redundant text-only page is removed; all state stays native.
+    assert page.locator('[data-nl-hero207-link]').count()==0
+    assert not any('207 tướng mở rộng' in x for x in page.locator('#nl-screen-select option').all_text_contents())
+    page.locator('.nav[data-tab="nation"]:visible').first.click()
+    page.wait_for_selector('#view .feature-grid>p.tiny:visible')
+    assert page.locator('#nl-screen-select option').count()==1 and page.locator('#view [data-nation]:visible').count()==3
+    assert state()["roster"]==g["roster"] and state()["silver"]==g["silver"] and state()["version"]==5
+    page.locator('.nav[data-tab="city"]:visible').first.click()
+    page.wait_for_selector('#nl-player-guide:visible')
     rates=page.evaluate("()=>({rates:__NL_CLASSIC_PRODUCTION_QUOTE__(),mine:[...document.querySelectorAll('#view .rc-v3-city .line')].find(x=>x.textContent.includes('Bạc từ Mỏ / 10 giây'))?.textContent})")
     assert rates["rates"]=={"market":28,"grain":29,"mine":56} and "+56" in rates["mine"],rates
     page.screenshot(path=str(OUT/"01-fresh.png"))

@@ -1,0 +1,2103 @@
+{
+  "schema": 1,
+  "base": "42c3d7ab5c14093480baf4ea31869c8e7bff2a34",
+  "policy": "Preserve exact historical source blobs; not an additional game or renderer input. Do not promote or distribute unapproved variants.",
+  "entries": [
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/art_prompts_v5.json",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/art_prompts_v5.json",
+      "blobSha": "aa091489ec1d530389726355306f57707300e285",
+      "bytes": 214977,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-cao-cao-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-cao-cao-v5-character.webp",
+      "blobSha": "b54e6619b6a4c0c15125f8f8401de3897d0be996",
+      "bytes": 440074,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-cao-cao-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-cao-cao-v5-portrait.webp",
+      "blobSha": "e5f073a1d93a5fbf1ca7a4336513ab79ccee23c9",
+      "bytes": 384288,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-cao-cao-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-cao-cao-v5-splash.webp",
+      "blobSha": "0b68beb77d77fc7b9d9e115381cedb4e6cd38834",
+      "bytes": 343078,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-cao-xiu-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-cao-xiu-v5-character.webp",
+      "blobSha": "21d9d7a4dff7a32a469ccb65b0d99ebd23174af9",
+      "bytes": 377264,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-cao-xiu-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-cao-xiu-v5-portrait.webp",
+      "blobSha": "012bdb838d5a58b0743df438595ee83f8c8d810a",
+      "bytes": 360910,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-cao-xiu-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-cao-xiu-v5-splash.webp",
+      "blobSha": "f4699579852fbc27d48a21572cd083db9dc3adad",
+      "bytes": 390898,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-dian-wei-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-dian-wei-v5-character.webp",
+      "blobSha": "4783adb6a47f51ce81ccb2c4c51a246d813e551c",
+      "bytes": 349974,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-dian-wei-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-dian-wei-v5-portrait.webp",
+      "blobSha": "793302dfbb4e7c6d9fd9d7a1b9aa033549ae06af",
+      "bytes": 367110,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-dian-wei-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-dian-wei-v5-splash.webp",
+      "blobSha": "edf30fea89457cb2f5bb65e21e403fd222f63ef0",
+      "bytes": 375496,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-fa-zheng-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-fa-zheng-v5-character.webp",
+      "blobSha": "b96dec3e878c5aa33bb27ae4250f48e06a313895",
+      "bytes": 330412,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-fa-zheng-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-fa-zheng-v5-portrait.webp",
+      "blobSha": "d74265660c9de37d8c9ab6a91a60711aed5832c2",
+      "bytes": 281940,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-fa-zheng-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-fa-zheng-v5-splash.webp",
+      "blobSha": "3a764499e2ceaa5426ad9d13e8aaf5a642bbec67",
+      "bytes": 371810,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-guan-ping-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-guan-ping-v5-character.webp",
+      "blobSha": "46d1adc928be44be0e010cfb0a3338aaefbcbd4a",
+      "bytes": 394188,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-guan-ping-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-guan-ping-v5-portrait.webp",
+      "blobSha": "9d72a92da7fa88f39021e1b57d2f5101706dc519",
+      "bytes": 348444,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-guan-ping-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-guan-ping-v5-splash.webp",
+      "blobSha": "f449052e08be7bab7eca4456a9db35052f8d1393",
+      "bytes": 424426,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-guan-yu-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-guan-yu-v5-character.webp",
+      "blobSha": "941c8db201f6e3d904ed1b009a1718d14fb31773",
+      "bytes": 519330,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-guan-yu-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-guan-yu-v5-portrait.webp",
+      "blobSha": "c202c66689ba998ecdb6ac5dfbe7be4b54856119",
+      "bytes": 444462,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-guan-yu-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-guan-yu-v5-splash.webp",
+      "blobSha": "666a8a9fbb9b59ac58ba571881dde9b261ccc880",
+      "bytes": 449666,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-han-sui-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-han-sui-v5-character.webp",
+      "blobSha": "6fd9515e1618d4da46f3663dbb387ed52f61df15",
+      "bytes": 476810,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-han-sui-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-han-sui-v5-portrait.webp",
+      "blobSha": "16f307acede54963b8fa5927c162f721a0488a9c",
+      "bytes": 449106,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-han-sui-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-han-sui-v5-splash.webp",
+      "blobSha": "8239c69ef58712b08566eaf1dea3612dff4109a3",
+      "bytes": 517864,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-hao-zhao-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-hao-zhao-v5-character.webp",
+      "blobSha": "73c0038cea2e55e9ce9a0c3d8d6ef3a233aca5a5",
+      "bytes": 382916,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-hao-zhao-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-hao-zhao-v5-portrait.webp",
+      "blobSha": "aefc71383d4bcb8bca79639c1396691982bffe57",
+      "bytes": 361832,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-hao-zhao-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-hao-zhao-v5-splash.webp",
+      "blobSha": "1d29d90e788c3fa231550a6324f423f3f1ad2691",
+      "bytes": 359830,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-huang-yueying-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-huang-yueying-v5-character.webp",
+      "blobSha": "4ca98e9fdcbfa2b8b67aebf7dba582b42121c828",
+      "bytes": 383034,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-huang-yueying-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-huang-yueying-v5-portrait.webp",
+      "blobSha": "69b4eb53d68a2979bb48e3ea0bac00b9cf2b4098",
+      "bytes": 374526,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-huang-yueying-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-huang-yueying-v5-splash.webp",
+      "blobSha": "d1a7d8c63a6c1cbc264f7fbd02f895240c5c5f07",
+      "bytes": 410118,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-huang-zhong-b1-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-huang-zhong-b1-v5-portrait.webp",
+      "blobSha": "c90894db163c9c72e97287505a143333c2a940da",
+      "bytes": 416494,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-huang-zhong-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-huang-zhong-v5-character.webp",
+      "blobSha": "b83bae9cb2db69472df1456589909ba338e9a4e1",
+      "bytes": 427522,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-huang-zhong-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-huang-zhong-v5-splash.webp",
+      "blobSha": "ade300cab09bb38768b8173999b77d6b51078932",
+      "bytes": 427666,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-jian-yong-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-jian-yong-v5-character.webp",
+      "blobSha": "79024171437808f3e3058fd4161beb6181473efc",
+      "bytes": 310842,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-jian-yong-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-jian-yong-v5-portrait.webp",
+      "blobSha": "9a79546a07e17f1d0b75f35b960326152280544e",
+      "bytes": 288104,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-jian-yong-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-jian-yong-v5-splash.webp",
+      "blobSha": "42a39b7530117bb2b797ff9442dd1d86f62edbe4",
+      "bytes": 382018,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-jiang-wei-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-jiang-wei-v5-character.webp",
+      "blobSha": "2fb76641bda96fa46d456cc2ac9eeb812d2c79e1",
+      "bytes": 327602,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-jiang-wei-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-jiang-wei-v5-portrait.webp",
+      "blobSha": "6956e2e7897e0b5baafac1409814799d905412ae",
+      "bytes": 336192,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-jiang-wei-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-jiang-wei-v5-splash.webp",
+      "blobSha": "91b9f1db4df3550acd1a74f0e26e8367f8d8b55e",
+      "bytes": 404196,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-li-dian-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-li-dian-v5-character.webp",
+      "blobSha": "4c0836f284169125ccef41f894b8b13ef18dd126",
+      "bytes": 445500,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-li-dian-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-li-dian-v5-portrait.webp",
+      "blobSha": "fc06961023ac6ac70d2ea2713e4534fe51b0f394",
+      "bytes": 453476,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-li-dian-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-li-dian-v5-splash.webp",
+      "blobSha": "1a49a8e05d316c32cfdc388dd6c9a9546e7cd7f3",
+      "bytes": 436628,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-liu-bei-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-liu-bei-v5-character.webp",
+      "blobSha": "ab55b385afc1bc61e0e5b5aefc1f94caef3c0776",
+      "bytes": 435394,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-liu-bei-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-liu-bei-v5-portrait.webp",
+      "blobSha": "c298d524137d33be27a4b67e61978687e1613409",
+      "bytes": 421906,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-liu-bei-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-liu-bei-v5-splash.webp",
+      "blobSha": "159c8d3c59a39b20a6ca86d3db198efca31e68f2",
+      "bytes": 438434,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-liu-shan-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-liu-shan-v5-character.webp",
+      "blobSha": "bbefc5da10a771aba11b8bd43ef4cb75e3482ee2",
+      "bytes": 380002,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-liu-shan-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-liu-shan-v5-portrait.webp",
+      "blobSha": "1f0dce7284e0b9ae49fed5d3b944a9376578d885",
+      "bytes": 287628,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-liu-shan-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-liu-shan-v5-splash.webp",
+      "blobSha": "5002721cd458a34f97a5ac3eac707dac1f2c1308",
+      "bytes": 450794,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-lu-bu-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-lu-bu-v5-character.webp",
+      "blobSha": "b7c3ddb6dbd4701a0c2cb04505f702ad83c61ced",
+      "bytes": 393306,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-lu-bu-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-lu-bu-v5-portrait.webp",
+      "blobSha": "2791bdeb67e5639b58d5c567197d94090a983585",
+      "bytes": 371652,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-lu-bu-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-lu-bu-v5-splash.webp",
+      "blobSha": "378d6944752260994fb547ce725c7e38f670daca",
+      "bytes": 403354,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-lu-xun-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-lu-xun-v5-character.webp",
+      "blobSha": "2d843d89d517e545f4f4cff7b20319152ff04e3c",
+      "bytes": 411150,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-lu-xun-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-lu-xun-v5-portrait.webp",
+      "blobSha": "666126fe8f897d8c011ba33eff9a25c828ff523a",
+      "bytes": 350094,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-lu-xun-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-lu-xun-v5-splash.webp",
+      "blobSha": "d2d285a831b5591f8cfb5fa72dc9468afa15f791",
+      "bytes": 361348,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-ma-chao-v5-character-r3.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-ma-chao-v5-character-r3.webp",
+      "blobSha": "ef5b537db9be0c5d81f6b722169011f235fa8dfc",
+      "bytes": 425852,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-ma-chao-v5-portrait-r3.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-ma-chao-v5-portrait-r3.webp",
+      "blobSha": "b659aef751ae4cdc9551f5177f61fae8c389f49f",
+      "bytes": 413752,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-ma-chao-v5-splash-r3.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-ma-chao-v5-splash-r3.webp",
+      "blobSha": "3ebf500be9abfd8ea9ababd735f5a0d3d4dcdd6b",
+      "bytes": 438720,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-ma-su-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-ma-su-v5-character.webp",
+      "blobSha": "0f69d4a43969f8978054ca7d062db53d2026bf28",
+      "bytes": 380920,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-ma-su-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-ma-su-v5-portrait.webp",
+      "blobSha": "2d9159c7dd2a23bfcd16427c20547ebdbbb363c7",
+      "bytes": 358168,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-ma-su-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-ma-su-v5-splash.webp",
+      "blobSha": "c683dc764131870d8b5ed721bb91fb730cc4b3fa",
+      "bytes": 408118,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-ma-yunlu-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-ma-yunlu-v5-character.webp",
+      "blobSha": "1c64e83552dcb8be77224da8289ffe27b1e0c731",
+      "bytes": 458216,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-ma-yunlu-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-ma-yunlu-v5-portrait.webp",
+      "blobSha": "2b14eb8514bd2d235ff5daedc188103400a2a17c",
+      "bytes": 443306,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-ma-yunlu-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-ma-yunlu-v5-splash.webp",
+      "blobSha": "ed7c6227f6e0de60906977aef8655f4fef8bdda3",
+      "bytes": 408264,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-mi-dang-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-mi-dang-v5-character.webp",
+      "blobSha": "57ce6fbed0aae49cbc08bb37f9e713bfa586d5f1",
+      "bytes": 506626,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-mi-dang-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-mi-dang-v5-portrait.webp",
+      "blobSha": "8c833c59907cab4f74aab252449bd0edfaba6811",
+      "bytes": 518654,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-mi-dang-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-mi-dang-v5-splash.webp",
+      "blobSha": "d7ae5820b011878223b6f9bd21396db91d72a066",
+      "bytes": 531980,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-pang-de-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-pang-de-v5-character.webp",
+      "blobSha": "e5fc8c173e023e91cfa8d9ee9a53496d48dcba76",
+      "bytes": 362954,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-pang-de-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-pang-de-v5-portrait.webp",
+      "blobSha": "bbbfebe324ec810b35a78b8412214ddd3ce46565",
+      "bytes": 344348,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-pang-de-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-pang-de-v5-splash.webp",
+      "blobSha": "80c37bd3cbde3b0f60f6ae269cb728b1c16bf74a",
+      "bytes": 355294,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-pang-tong-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-pang-tong-v5-character.webp",
+      "blobSha": "7478aac103c09beace07bc2a0a83f4147dc7b8ff",
+      "bytes": 364524,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-pang-tong-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-pang-tong-v5-portrait.webp",
+      "blobSha": "18cc805b92c0a820887b5c9c4f4ee4cfcf3720e9",
+      "bytes": 313370,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-pang-tong-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-pang-tong-v5-splash.webp",
+      "blobSha": "74fd4d5ce56a4a7c10f54d3ed5ce697c97287bc6",
+      "bytes": 427150,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-pang-yi-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-pang-yi-v5-character.webp",
+      "blobSha": "6e7df853133e12bf8f6ab63a4b5d56f631481358",
+      "bytes": 322420,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-pang-yi-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-pang-yi-v5-portrait.webp",
+      "blobSha": "e4cae89e4d4622ecaa898297366eabeee8246ddb",
+      "bytes": 312622,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-pang-yi-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-pang-yi-v5-splash.webp",
+      "blobSha": "e786c9e1b217661b848829d64957ed7c0b450f7f",
+      "bytes": 375486,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-sun-quan-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-sun-quan-v5-character.webp",
+      "blobSha": "8703785e764a4f59028ba0a2a6df40ebf7b6f787",
+      "bytes": 468868,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-sun-quan-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-sun-quan-v5-portrait.webp",
+      "blobSha": "6733f11adc0f1f78fa6fecf5ab63220a48a84858",
+      "bytes": 403184,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-sun-quan-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-sun-quan-v5-splash.webp",
+      "blobSha": "94554813986b9e13cf80af25b10b3316cf457cab",
+      "bytes": 446632,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-sun-shangxiang-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-sun-shangxiang-v5-character.webp",
+      "blobSha": "3116a9c7e0e80d44c5b66a31d83aa8e5b13e616d",
+      "bytes": 420456,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-sun-shangxiang-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-sun-shangxiang-v5-portrait.webp",
+      "blobSha": "3220e83589e767f8a3555bff16e0f97a1faf299a",
+      "bytes": 408412,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-sun-shangxiang-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-sun-shangxiang-v5-splash.webp",
+      "blobSha": "4cf193b3ab12b66ee2418e3c1796d26c0fa717c6",
+      "bytes": 369968,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-wei-yan-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-wei-yan-v5-character.webp",
+      "blobSha": "7b1c407180e1d4734002e29cfb8894d5fc855609",
+      "bytes": 357162,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-wei-yan-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-wei-yan-v5-portrait.webp",
+      "blobSha": "c3e765063eff239793c52dcab502a617433cb3ec",
+      "bytes": 386564,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-wei-yan-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-wei-yan-v5-splash.webp",
+      "blobSha": "4245f0a777e29efc959bb26f3167eb05f823b911",
+      "bytes": 394480,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-xi-zhi-cai-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-xi-zhi-cai-v5-character.webp",
+      "blobSha": "5dca3c814b2cfe5069c6ff16edeb22b5b2cdde99",
+      "bytes": 362378,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-xi-zhi-cai-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-xi-zhi-cai-v5-portrait.webp",
+      "blobSha": "1dcb1024ea104cce55ebd17cfaf9f96d766aa2c1",
+      "bytes": 291588,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-xi-zhi-cai-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-xi-zhi-cai-v5-splash.webp",
+      "blobSha": "68037e547ec62d309a2b6a3ecb260dcccd1a2d41",
+      "bytes": 380354,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-xu-shu-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-xu-shu-v5-character.webp",
+      "blobSha": "9a9227234b4dd91ee776aa0548e67c5bde622c3d",
+      "bytes": 256758,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-xu-shu-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-xu-shu-v5-portrait.webp",
+      "blobSha": "17998b024cf4dad7cd3956f5ac463b70fef24d38",
+      "bytes": 275684,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-xu-shu-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-xu-shu-v5-splash.webp",
+      "blobSha": "c719161009b1d5e0c4e0d205d7c44ab154354062",
+      "bytes": 361000,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-xun-yu-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-xun-yu-v5-character.webp",
+      "blobSha": "de4911989707c358fa8c50188111cad5b52d7e91",
+      "bytes": 348158,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-xun-yu-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-xun-yu-v5-portrait.webp",
+      "blobSha": "46f53419dbb66744451c95f34e7c27f19c9a745b",
+      "bytes": 348826,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-xun-yu-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-xun-yu-v5-splash.webp",
+      "blobSha": "b1875293bd130761451d9f4237957f31d68a1659",
+      "bytes": 352740,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhang-bao-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhang-bao-v5-character.webp",
+      "blobSha": "fa7dc7fa37e70f56610425390862ec0f769ad592",
+      "bytes": 390356,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhang-bao-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhang-bao-v5-portrait.webp",
+      "blobSha": "d5a6ab4bebf6f41106fda50551b1c5aca8def2c0",
+      "bytes": 342384,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhang-bao-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhang-bao-v5-splash.webp",
+      "blobSha": "dc4a0e8e4470e4856859189001403d32daa1b9da",
+      "bytes": 420970,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhang-fei-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhang-fei-v5-character.webp",
+      "blobSha": "82d41024c3a056b27cc90963758beaacdcf8542f",
+      "bytes": 413402,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhang-fei-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhang-fei-v5-portrait.webp",
+      "blobSha": "4affa95afb4b1178343c297fd719ba91c7f65ac1",
+      "bytes": 350710,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhang-fei-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhang-fei-v5-splash.webp",
+      "blobSha": "f161891454252c2b3298881a03cfe956880ccf47",
+      "bytes": 321888,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhao-yun-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhao-yun-v5-character.webp",
+      "blobSha": "390b7119a7aa0b99fcd783156aa0e18b239f1b19",
+      "bytes": 414892,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhao-yun-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhao-yun-v5-portrait.webp",
+      "blobSha": "48f8b0601b966ac3f44ca19fc637dfe9013218d9",
+      "bytes": 299084,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhao-yun-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhao-yun-v5-splash.webp",
+      "blobSha": "05a560687425a4fc282d2496264563bd67b095dd",
+      "bytes": 299252,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhen-ji-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhen-ji-v5-character.webp",
+      "blobSha": "1cf22800e7e5a389b4e38e8e9902ad687a3b6766",
+      "bytes": 343190,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhen-ji-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhen-ji-v5-portrait.webp",
+      "blobSha": "8be86a684ed27d29d14109ad5aa1cf39dbe2336e",
+      "bytes": 303798,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhen-ji-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhen-ji-v5-splash.webp",
+      "blobSha": "541a854aa86be14b8bcd5f280e0cba96b0daa757",
+      "bytes": 356632,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhou-yu-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhou-yu-v5-character.webp",
+      "blobSha": "410652481358b83cac7265a99d7cb5139c78ccc4",
+      "bytes": 425454,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhou-yu-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhou-yu-v5-portrait.webp",
+      "blobSha": "31fff59e92e2fa57ef9159704c5b7ddac41b5c31",
+      "bytes": 423546,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhou-yu-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhou-yu-v5-splash.webp",
+      "blobSha": "a51cc95f1995297ee6c53dba144ce5e6efa5aa0c",
+      "bytes": 446048,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhuge-liang-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhuge-liang-v5-character.webp",
+      "blobSha": "595edb2d5a06df1231367d9a09201d7d426a9e53",
+      "bytes": 329270,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhuge-liang-v5-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhuge-liang-v5-portrait.webp",
+      "blobSha": "c875dfec9c5572206ed3ad0ec09a30da478dfbe4",
+      "bytes": 318320,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/female-zhuge-liang-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/female-zhuge-liang-v5-splash.webp",
+      "blobSha": "44f7955380ecc05d75d019260b064489f5e8ed5e",
+      "bytes": 280452,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/hero_art_v5.json",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/hero_art_v5.json",
+      "blobSha": "bac008244a2079de90e4e65e9fabce5178a5117d",
+      "bytes": 266147,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-004-female-jia-xu-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-004-female-jia-xu-v5-character.webp",
+      "blobSha": "8edfacf44a8c764a655ce33289ce8e5e8391cf73",
+      "bytes": 335002,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-004-female-jia-xu-v5-splash.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-004-female-jia-xu-v5-splash.webp",
+      "blobSha": "32316141e6da8bc7e2ec3924422fed24ab5b2703",
+      "bytes": 447338,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-005-female-xiahou-dun-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-005-female-xiahou-dun-v5-character.webp",
+      "blobSha": "613a1b5326285b61e23fed69bd639b2af915e977",
+      "bytes": 304362,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-006-female-cao-zhang-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-006-female-cao-zhang-v5-character.webp",
+      "blobSha": "1fde117df6aeeea21b13bb2e1059de1a66818520",
+      "bytes": 369962,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-007-female-cao-rui-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-007-female-cao-rui-v5-character.webp",
+      "blobSha": "cf276a2bf705db6e15aedd62bab5b3efba8d9c3b",
+      "bytes": 406728,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-008-female-cao-zhi-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-008-female-cao-zhi-v5-character.webp",
+      "blobSha": "8402215f98fcc8720ca6fdf13a1d13742e2cbacc",
+      "bytes": 348172,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-009-female-zhang-he-wei-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-009-female-zhang-he-wei-v5-character.webp",
+      "blobSha": "a46ce1ef461c2f88aef618a1dcc35147108f8f08",
+      "bytes": 420352,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-010-female-zhang-liao-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-010-female-zhang-liao-v5-character.webp",
+      "blobSha": "7bab0f54a7db413a424b496592b1618507ea736b",
+      "bytes": 342626,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-011-female-xun-yu-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-011-female-xun-yu-v5-character.webp",
+      "blobSha": "7fc0a5c3ceae51afec7ec07663885d7645ebc986",
+      "bytes": 342594,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-012-female-xiahou-yuan-v5-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-012-female-xiahou-yuan-v5-character.webp",
+      "blobSha": "24ca32594b1c49124577b32123e08c1ec94451ed",
+      "bytes": 387908,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/README.md",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/README.md",
+      "blobSha": "7c7c55354337ba9e3e85dfd734f9ff6864a8c98d",
+      "bytes": 2925,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/hero-art-v6-batch1-contact-sheet.jpg",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/hero-art-v6-batch1-contact-sheet.jpg",
+      "blobSha": "6e7c4018ea22c553124b954c14c46e78a9feb563",
+      "bytes": 1051267,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/hero-art-v6-batch1-portrait-sheet.jpg",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/hero-art-v6-batch1-portrait-sheet.jpg",
+      "blobSha": "ec979b31a6af148643163d46e64533d993035215",
+      "bytes": 505494,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/hero-art-v6-batch2-contact-sheet.jpg",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/hero-art-v6-batch2-contact-sheet.jpg",
+      "blobSha": "4314003a98b51fafe7e736abe31f5a2fd512eadb",
+      "bytes": 428647,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/hero-art-v6-batch2-portrait-sheet.jpg",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/hero-art-v6-batch2-portrait-sheet.jpg",
+      "blobSha": "cebf6981b90d7de4c84f6ae1c941ab6b079ac66a",
+      "bytes": 315699,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/hero-art-v6-batch3-contact-sheet.jpg",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/hero-art-v6-batch3-contact-sheet.jpg",
+      "blobSha": "6c8869694ac842b193e55dfa09e9493ae1310207",
+      "bytes": 482872,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/hero-art-v6-batch3-portrait-sheet.jpg",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/hero-art-v6-batch3-portrait-sheet.jpg",
+      "blobSha": "ac5a6b72994285956685fbf8c7d8d53444d23e55",
+      "bytes": 354493,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/hero_art_v6_batch1.json",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/hero_art_v6_batch1.json",
+      "blobSha": "7305b1f44ba80206de7106bfc3a955826b9ff8ff",
+      "bytes": 99367,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/hero_art_v6_batch2.json",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/hero_art_v6_batch2.json",
+      "blobSha": "78393f96ab398b80b60fc0c19b78c253b1b293c1",
+      "bytes": 19202,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/hero_art_v6_batch3.json",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/hero_art_v6_batch3.json",
+      "blobSha": "af9b771a0c27232c4e2a903981b0cf9402721354",
+      "bytes": 19269,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-004-female-jia-xu-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-004-female-jia-xu-v6-character.png",
+      "blobSha": "1f12d9599b9bc87a68eec53f2ae3e1af4db76310",
+      "bytes": 2297423,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-004-female-jia-xu-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-004-female-jia-xu-v6-character.prompt.txt",
+      "blobSha": "c063a3999a7ae202b209105d258c43c71a31e915",
+      "bytes": 3841,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-004-female-jia-xu-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-004-female-jia-xu-v6-character.webp",
+      "blobSha": "ad61d567bdb39898f9f3c0c020070ccd601eaf46",
+      "bytes": 286930,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-004-female-jia-xu-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-004-female-jia-xu-v6-portrait.webp",
+      "blobSha": "bfc2c064e0bd5face7512a0e85d4a21db05a2e64",
+      "bytes": 116180,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-005-female-xiahou-dun-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-005-female-xiahou-dun-v6-character.png",
+      "blobSha": "26df5bd9fba1b75bcd62ac3fe9446d900b413ffb",
+      "bytes": 2648810,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-005-female-xiahou-dun-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-005-female-xiahou-dun-v6-character.prompt.txt",
+      "blobSha": "25309b9b1ff74f9517ed444910d540afa02e301c",
+      "bytes": 3743,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-005-female-xiahou-dun-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-005-female-xiahou-dun-v6-character.webp",
+      "blobSha": "e31359d168d349399538e3d581733bd0948dda33",
+      "bytes": 378848,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-005-female-xiahou-dun-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-005-female-xiahou-dun-v6-portrait.webp",
+      "blobSha": "a2def786285f54a897dbba2620572676bf71a9b9",
+      "bytes": 146434,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-006-female-cao-zhang-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-006-female-cao-zhang-v6-character.png",
+      "blobSha": "4ab487a625af77b74f9e0ccf1e71ac9d14fd92c8",
+      "bytes": 2649722,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-006-female-cao-zhang-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-006-female-cao-zhang-v6-character.prompt.txt",
+      "blobSha": "a71e9806c7fcd969751bbc32b8859293fc54126e",
+      "bytes": 3706,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-006-female-cao-zhang-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-006-female-cao-zhang-v6-character.webp",
+      "blobSha": "c5905463044f5c67da6f09dc4e251bc61dbfbf0f",
+      "bytes": 395676,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-006-female-cao-zhang-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-006-female-cao-zhang-v6-portrait.webp",
+      "blobSha": "f19dd66cfef7af7978837d8a44539eb469801243",
+      "bytes": 182624,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-007-female-cao-rui-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-007-female-cao-rui-v6-character.png",
+      "blobSha": "9e10631a954746e5d7f581095338c70e20dde7dd",
+      "bytes": 2418884,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-007-female-cao-rui-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-007-female-cao-rui-v6-character.prompt.txt",
+      "blobSha": "b25ac7f8998ed29205c065a4f353906fd11debda",
+      "bytes": 3728,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-007-female-cao-rui-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-007-female-cao-rui-v6-character.webp",
+      "blobSha": "77e675fa35ac2ea235a4ede2d7200bc489a89fda",
+      "bytes": 308006,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-007-female-cao-rui-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-007-female-cao-rui-v6-portrait.webp",
+      "blobSha": "49acc052932918ab82383d0f1ea1ad37a14705d2",
+      "bytes": 124610,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-008-female-cao-zhi-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-008-female-cao-zhi-v6-character.png",
+      "blobSha": "92946267464a5cc01e032a230a669f6c3128de38",
+      "bytes": 2656073,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-008-female-cao-zhi-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-008-female-cao-zhi-v6-character.prompt.txt",
+      "blobSha": "ec5d44559fe74857becb1e5210681be83031fc09",
+      "bytes": 3706,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-008-female-cao-zhi-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-008-female-cao-zhi-v6-character.webp",
+      "blobSha": "f73504c8f331c50522cacca5acd41cc6172b3a68",
+      "bytes": 378178,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-008-female-cao-zhi-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-008-female-cao-zhi-v6-portrait.webp",
+      "blobSha": "4e74c9bbc312e47c8f90fae41cf30c121f42daa7",
+      "bytes": 149100,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-009-female-zhang-he-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-009-female-zhang-he-v6-character.png",
+      "blobSha": "332ec6c928d93df1659fb38dab6f3700de6c2d97",
+      "bytes": 2884721,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-009-female-zhang-he-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-009-female-zhang-he-v6-character.prompt.txt",
+      "blobSha": "67dfba3663350efe3b2e8b71a5fc097b973e7ca2",
+      "bytes": 4121,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-009-female-zhang-he-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-009-female-zhang-he-v6-character.webp",
+      "blobSha": "d8cfae566ccf05ca2debf613cfce73ccffb7e65c",
+      "bytes": 460918,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-009-female-zhang-he-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-009-female-zhang-he-v6-portrait.webp",
+      "blobSha": "a92df227fa7877d1cf563e5a9c084de955874654",
+      "bytes": 190626,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-010-female-zhang-liao-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-010-female-zhang-liao-v6-character.png",
+      "blobSha": "b9d26357ccd495b3ea1ca28cc7c216d7eafc3094",
+      "bytes": 2830938,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-010-female-zhang-liao-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-010-female-zhang-liao-v6-character.prompt.txt",
+      "blobSha": "152e51cf596c600189416c3163c68ffa1dd4d1bc",
+      "bytes": 3775,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-010-female-zhang-liao-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-010-female-zhang-liao-v6-character.webp",
+      "blobSha": "ae4a1aaafd4ad41c9dd41fae75f36d2f191fb9b1",
+      "bytes": 428748,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-010-female-zhang-liao-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-010-female-zhang-liao-v6-portrait.webp",
+      "blobSha": "c3e7111bdbf44142ff5a6aca24db7a3ccb2eb30f",
+      "bytes": 167860,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-012-female-xiahou-yuan-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-012-female-xiahou-yuan-v6-character.png",
+      "blobSha": "f5c03dcd6beb910f4234803e064269fb3ff6df0a",
+      "bytes": 2761613,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-012-female-xiahou-yuan-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-012-female-xiahou-yuan-v6-character.prompt.txt",
+      "blobSha": "be32a5d0e23d3afc01b285f462bced27ca1791b5",
+      "bytes": 4144,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-012-female-xiahou-yuan-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-012-female-xiahou-yuan-v6-character.webp",
+      "blobSha": "279ed5ae597b5383803105de03bab8b281378d07",
+      "bytes": 425652,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-012-female-xiahou-yuan-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-012-female-xiahou-yuan-v6-portrait.webp",
+      "blobSha": "e8a57dcff8a857429f96c2090c90b87b1fe8ae11",
+      "bytes": 173578,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-013-female-xu-chu-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-013-female-xu-chu-v6-character.png",
+      "blobSha": "7aba405d26565d1e53ee2eaf08830d50eb3d9381",
+      "bytes": 2614903,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-013-female-xu-chu-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-013-female-xu-chu-v6-character.prompt.txt",
+      "blobSha": "ed3c126f40e5d1022844e1a257aaab68e3928983",
+      "bytes": 1742,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-013-female-xu-chu-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-013-female-xu-chu-v6-character.webp",
+      "blobSha": "e67c4e644442b1edd05c03992ed02d1af38a645e",
+      "bytes": 361008,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-013-female-xu-chu-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-013-female-xu-chu-v6-portrait.webp",
+      "blobSha": "496d829ee79099a3ae1d5da3e075040365efbd91",
+      "bytes": 138188,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-014-female-man-chong-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-014-female-man-chong-v6-character.png",
+      "blobSha": "8738a68eed8b973fb43227d965cfba7e5fa8bda6",
+      "bytes": 2476933,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-014-female-man-chong-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-014-female-man-chong-v6-character.prompt.txt",
+      "blobSha": "d168be23348d95ae1135ed72c578e062e7c6aeec",
+      "bytes": 1765,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-014-female-man-chong-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-014-female-man-chong-v6-character.webp",
+      "blobSha": "1ec05072d961bfe3b49df44e78b792522bb98c03",
+      "bytes": 354702,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-014-female-man-chong-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-014-female-man-chong-v6-portrait.webp",
+      "blobSha": "ca0d61b26428ff7e2e14881c839a2bd245047002",
+      "bytes": 152778,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-015-female-mao-jie-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-015-female-mao-jie-v6-character.png",
+      "blobSha": "85a8716b9c47a936b93a989f00aa02a8d1b3914e",
+      "bytes": 2477986,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-015-female-mao-jie-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-015-female-mao-jie-v6-character.prompt.txt",
+      "blobSha": "dcbdeeca2fdc2ea7bcb39bf46ab78d749eef81ee",
+      "bytes": 1756,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-015-female-mao-jie-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-015-female-mao-jie-v6-character.webp",
+      "blobSha": "3babd0b3aacb48a5d4abafeb2b4397ce7836fc15",
+      "bytes": 315980,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-015-female-mao-jie-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-015-female-mao-jie-v6-portrait.webp",
+      "blobSha": "cbc94c04f9b209ce0a3e34057a2dde31122d95d4",
+      "bytes": 121966,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-016-female-guo-jia-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-016-female-guo-jia-v6-character.png",
+      "blobSha": "c3f64477e01b5eee0e302af09cd81006b25c56ec",
+      "bytes": 2458475,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-016-female-guo-jia-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-016-female-guo-jia-v6-character.prompt.txt",
+      "blobSha": "02d3424bd6ea585ad72c7a721612de859d96d270",
+      "bytes": 1760,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-016-female-guo-jia-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-016-female-guo-jia-v6-character.webp",
+      "blobSha": "4609ff3c589b050770520d1cbfe2e6a352290b36",
+      "bytes": 329632,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-016-female-guo-jia-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-016-female-guo-jia-v6-portrait.webp",
+      "blobSha": "531d63ec54d3335c054b9007db988269ced6b6e4",
+      "bytes": 136626,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-017-female-cao-hong-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-017-female-cao-hong-v6-character.png",
+      "blobSha": "104289c9edfe9e40b8d22d6b9ac657334f7f1cd0",
+      "bytes": 2607907,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-017-female-cao-hong-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-017-female-cao-hong-v6-character.prompt.txt",
+      "blobSha": "4dca33f475cea75b9ca64a5806d12ca82fda849c",
+      "bytes": 1758,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-017-female-cao-hong-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-017-female-cao-hong-v6-character.webp",
+      "blobSha": "5c20efae1e249429b84d465a31ee64356980894a",
+      "bytes": 372436,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-017-female-cao-hong-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-017-female-cao-hong-v6-portrait.webp",
+      "blobSha": "60b963c0b9a1ea3fa854186b1aa6467f04794eb6",
+      "bytes": 153974,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-018-female-cao-ren-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-018-female-cao-ren-v6-character.png",
+      "blobSha": "aab985786aa9c3527eaf9f8c5cb82ef260480ff5",
+      "bytes": 2646049,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-018-female-cao-ren-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-018-female-cao-ren-v6-character.prompt.txt",
+      "blobSha": "f10eaef3affbfcbd4fbec9cdd865e39ae48dfe0a",
+      "bytes": 2157,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-018-female-cao-ren-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-018-female-cao-ren-v6-character.webp",
+      "blobSha": "8e77702c1f838bf094ebead846ef3f34d8c3ebd1",
+      "bytes": 374136,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-018-female-cao-ren-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-018-female-cao-ren-v6-portrait.webp",
+      "blobSha": "1762a41e8d8cce2e8e191a566a456145dad8ea1f",
+      "bytes": 148500,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-019-female-chen-tai-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-019-female-chen-tai-v6-character.png",
+      "blobSha": "0b2a5e1cdadb98a498006db5ecc1ce1e7ca3378e",
+      "bytes": 2680353,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-019-female-chen-tai-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-019-female-chen-tai-v6-character.prompt.txt",
+      "blobSha": "2ecf2430d4bf581cd8a0f0a1d4d3f59fa096175e",
+      "bytes": 2152,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-019-female-chen-tai-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-019-female-chen-tai-v6-character.webp",
+      "blobSha": "815f529b5cff5fbaa07b2e1fcce541ed558fc609",
+      "bytes": 380502,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-019-female-chen-tai-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-019-female-chen-tai-v6-portrait.webp",
+      "blobSha": "17f07bc348a878857540d0c95811f5aa5007e59b",
+      "bytes": 147582,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-020-female-cheng-yu-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-020-female-cheng-yu-v6-character.png",
+      "blobSha": "e415eec40bde7677bc619c39a63b80a3f6e2e9ba",
+      "bytes": 2499540,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-020-female-cheng-yu-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-020-female-cheng-yu-v6-character.prompt.txt",
+      "blobSha": "c3c05cbe98dd450fc77640e9c74c37deec4c9737",
+      "bytes": 2179,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-020-female-cheng-yu-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-020-female-cheng-yu-v6-character.webp",
+      "blobSha": "42c3f98b5cf5a1744890b58a2d32aa5eb709c79b",
+      "bytes": 346316,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-020-female-cheng-yu-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-020-female-cheng-yu-v6-portrait.webp",
+      "blobSha": "81363e8082e0fe9aa12a56856ba3175db0ccc027",
+      "bytes": 131858,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-021-female-xun-you-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-021-female-xun-you-v6-character.png",
+      "blobSha": "2eaa155b56a99926e6afe6f85a1e1644a900b9af",
+      "bytes": 2667214,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-021-female-xun-you-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-021-female-xun-you-v6-character.prompt.txt",
+      "blobSha": "7e04b0b6dac7b3fccef23ea7c4bd77e41b03bdef",
+      "bytes": 2177,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-021-female-xun-you-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-021-female-xun-you-v6-character.webp",
+      "blobSha": "a355a189e6a3604e9948f1413214fd177b42e027",
+      "bytes": 365322,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-021-female-xun-you-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-021-female-xun-you-v6-portrait.webp",
+      "blobSha": "b46b2edbdd0ab21d5f5ffa392ae3c7edde9434c5",
+      "bytes": 145064,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-022-female-xu-huang-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-022-female-xu-huang-v6-character.png",
+      "blobSha": "83b10c4174263b40302ba25e2e10aa52677fe666",
+      "bytes": 2362830,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-022-female-xu-huang-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-022-female-xu-huang-v6-character.prompt.txt",
+      "blobSha": "58b6319f92a9d9e5917dcaff87f2a0809c401f14",
+      "bytes": 2194,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-022-female-xu-huang-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-022-female-xu-huang-v6-character.webp",
+      "blobSha": "162df91a95022c3a445663984fc9ef671e6eaf5d",
+      "bytes": 293332,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-022-female-xu-huang-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-022-female-xu-huang-v6-portrait.webp",
+      "blobSha": "2bc24ee40ef52b4580c98cc5612347c6aaaf54e9",
+      "bytes": 133540,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-024-female-che-zhou-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-024-female-che-zhou-v6-character.png",
+      "blobSha": "e003e4ede8d1a056f1560de63e575748cd5b89e8",
+      "bytes": 2662408,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-024-female-che-zhou-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-024-female-che-zhou-v6-character.prompt.txt",
+      "blobSha": "d3f20e228c1dacf8ecb8a92dd5d5a7ed9c3d1db9",
+      "bytes": 2172,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-024-female-che-zhou-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-024-female-che-zhou-v6-character.webp",
+      "blobSha": "398ad7eec7c88f66977cf20c553ed137f00308e5",
+      "bytes": 383908,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-024-female-che-zhou-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-024-female-che-zhou-v6-portrait.webp",
+      "blobSha": "45fbe27d1b58842ef5854083d5ce9c1f64c8ad9f",
+      "bytes": 144326,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-028-female-wang-shuang-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-028-female-wang-shuang-v6-character.png",
+      "blobSha": "16887656775e847cfbf9621cdf207915ebaf5dc8",
+      "bytes": 2459543,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-028-female-wang-shuang-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-028-female-wang-shuang-v6-character.prompt.txt",
+      "blobSha": "7c944acbbc54f35d0a49b3cef270fa830b1cd0f4",
+      "bytes": 2224,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-028-female-wang-shuang-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-028-female-wang-shuang-v6-character.webp",
+      "blobSha": "b91e33e37549eb7e330e18d611a82f87d33040b8",
+      "bytes": 319114,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-028-female-wang-shuang-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-028-female-wang-shuang-v6-portrait.webp",
+      "blobSha": "e02acdc261177344cf5fe3f1c1dcd0d1f63afe16",
+      "bytes": 128790,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-029-female-zhong-yao-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-029-female-zhong-yao-v6-character.png",
+      "blobSha": "0cb181002a61c686e4eb18863ba8fb4e9e00d287",
+      "bytes": 2720944,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-029-female-zhong-yao-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-029-female-zhong-yao-v6-character.prompt.txt",
+      "blobSha": "5410d5c5d8f34fbeda60410d5520a56eb1d8c9e4",
+      "bytes": 2204,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-029-female-zhong-yao-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-029-female-zhong-yao-v6-character.webp",
+      "blobSha": "10de5b7f11905cdba6477403c6ffc16fb822ccd6",
+      "bytes": 411798,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-029-female-zhong-yao-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-029-female-zhong-yao-v6-portrait.webp",
+      "blobSha": "4ac6ea7b8e4e8cfe7e5e09ae23799fb15787fd17",
+      "bytes": 130018,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-030-female-yang-xiu-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-030-female-yang-xiu-v6-character.png",
+      "blobSha": "7b00959ace0261201ec3468bf7d9941020441c43",
+      "bytes": 2497399,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-030-female-yang-xiu-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-030-female-yang-xiu-v6-character.prompt.txt",
+      "blobSha": "aef3e669518248a8380383e6a2507756087d3049",
+      "bytes": 2193,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-030-female-yang-xiu-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-030-female-yang-xiu-v6-character.webp",
+      "blobSha": "5c176dc507468d73b5e3a7bf6078719cba220b1b",
+      "bytes": 322486,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-030-female-yang-xiu-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-030-female-yang-xiu-v6-portrait.webp",
+      "blobSha": "c3c08acdc7d1b0ca45316c02f2f40ad028236ace",
+      "bytes": 117442,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-031-female-deng-zhong-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-031-female-deng-zhong-v6-character.png",
+      "blobSha": "a9651e0df13472f234cb2861b47b8116ec4af8a7",
+      "bytes": 2428892,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-031-female-deng-zhong-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-031-female-deng-zhong-v6-character.prompt.txt",
+      "blobSha": "18ec9d0d3a94c06b261680348e42f9c72ed669a0",
+      "bytes": 2210,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-031-female-deng-zhong-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-031-female-deng-zhong-v6-character.webp",
+      "blobSha": "ae0d8cdeacb839034d66fe5e501e02a6decce1c8",
+      "bytes": 309284,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-031-female-deng-zhong-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-031-female-deng-zhong-v6-portrait.webp",
+      "blobSha": "61a1ba9777aacd819555e1e7f964b15e992d1981",
+      "bytes": 110302,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-032-female-xiahou-ba-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-032-female-xiahou-ba-v6-character.png",
+      "blobSha": "b362309d067b5c2f0709be1dddfde547ae9efca9",
+      "bytes": 2479106,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-032-female-xiahou-ba-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-032-female-xiahou-ba-v6-character.prompt.txt",
+      "blobSha": "995c6b7a64ec022abb102fa195946d44e675c7c2",
+      "bytes": 2186,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-032-female-xiahou-ba-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-032-female-xiahou-ba-v6-character.webp",
+      "blobSha": "ec3eb5406b26be4ff7f8be7d99c424060c329bf5",
+      "bytes": 314306,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-032-female-xiahou-ba-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-032-female-xiahou-ba-v6-portrait.webp",
+      "blobSha": "8e9fe09500e4496be82206e5fefcdd5dba514ba2",
+      "bytes": 106440,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-034-female-hua-xin-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-034-female-hua-xin-v6-character.png",
+      "blobSha": "8aaa42ebb4fa797f635aa549ab9e67297fc9b5f7",
+      "bytes": 2777312,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-034-female-hua-xin-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-034-female-hua-xin-v6-character.prompt.txt",
+      "blobSha": "c9e74801ad8a377ab4f8cc57ca4facb360467ad1",
+      "bytes": 2217,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-034-female-hua-xin-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-034-female-hua-xin-v6-character.webp",
+      "blobSha": "0e041c6fbb0277acd997a276d66b30bf81fc07a7",
+      "bytes": 421658,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-034-female-hua-xin-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-034-female-hua-xin-v6-portrait.webp",
+      "blobSha": "97a53a7500974df2fcd5fbcdbe8f8df854f885c9",
+      "bytes": 165612,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-035-female-le-jin-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-035-female-le-jin-v6-character.png",
+      "blobSha": "99cc5ceaeeca25daa7ab25ee25228fd9451b0c09",
+      "bytes": 2324270,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-035-female-le-jin-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-035-female-le-jin-v6-character.prompt.txt",
+      "blobSha": "99b7f8eb9605126c132c5c9bdf662026166645d2",
+      "bytes": 2160,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-035-female-le-jin-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-035-female-le-jin-v6-character.webp",
+      "blobSha": "68dbf47116205e8f7e6615eab2d2930361955149",
+      "bytes": 299220,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-035-female-le-jin-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-035-female-le-jin-v6-portrait.webp",
+      "blobSha": "28c9dd4ea8653eab04e4c7ae84d2dd58cdd1375f",
+      "bytes": 103734,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-036-female-liu-ye-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-036-female-liu-ye-v6-character.png",
+      "blobSha": "efd058a9456f857acafd2831b71215137a23b498",
+      "bytes": 2301337,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-036-female-liu-ye-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-036-female-liu-ye-v6-character.prompt.txt",
+      "blobSha": "272d9490183d6324b9b5bc1c3829a682174fef0a",
+      "bytes": 2135,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-036-female-liu-ye-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-036-female-liu-ye-v6-character.webp",
+      "blobSha": "29da0f813256918964f59c15c5be2104908642b4",
+      "bytes": 288784,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-036-female-liu-ye-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-036-female-liu-ye-v6-portrait.webp",
+      "blobSha": "76bb9a7f5c41c7c459f5ef55121ab6346911e35d",
+      "bytes": 128760,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-037-female-li-tong-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-037-female-li-tong-v6-character.png",
+      "blobSha": "676ba2ce78a66f4ce874f7b8c061a426bcc0ed51",
+      "bytes": 2788231,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-037-female-li-tong-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-037-female-li-tong-v6-character.prompt.txt",
+      "blobSha": "578a2cfa4e4272b098d781aaf6f2a9c732032e33",
+      "bytes": 2151,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-037-female-li-tong-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-037-female-li-tong-v6-character.webp",
+      "blobSha": "7e493b7588a8e3a2efa2b24f4d0b54ec50be4632",
+      "bytes": 428142,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-037-female-li-tong-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-037-female-li-tong-v6-portrait.webp",
+      "blobSha": "52137644323ca024056cc4156c12882640938986",
+      "bytes": 125272,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-081-female-da-qiao-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-081-female-da-qiao-v6-character.png",
+      "blobSha": "6413ab280d286d92b1de7e8dfacb11ab7c51ed5f",
+      "bytes": 2867270,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-081-female-da-qiao-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-081-female-da-qiao-v6-character.prompt.txt",
+      "blobSha": "6d43c0403148cbf691eb32ddb9db820050adf81b",
+      "bytes": 2151,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-081-female-da-qiao-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-081-female-da-qiao-v6-character.webp",
+      "blobSha": "6da01dd6c8daf7316bd6c1b8231fd67cd18423fd",
+      "bytes": 439304,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-081-female-da-qiao-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-081-female-da-qiao-v6-portrait.webp",
+      "blobSha": "d75b911659fa4eaeff1a12fef1a6fbaa0356fb49",
+      "bytes": 173416,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-085-female-xiao-qiao-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-085-female-xiao-qiao-v6-character.png",
+      "blobSha": "d6771497e872dcfa4f9b380c7b1110968ec6c6a8",
+      "bytes": 2558767,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-085-female-xiao-qiao-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-085-female-xiao-qiao-v6-character.prompt.txt",
+      "blobSha": "e17a30690985179a4747489c94763291f85f455f",
+      "bytes": 2191,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-085-female-xiao-qiao-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-085-female-xiao-qiao-v6-character.webp",
+      "blobSha": "35342cbec79919933d49a4aae21d78b941d8ea09",
+      "bytes": 369600,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-085-female-xiao-qiao-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-085-female-xiao-qiao-v6-portrait.webp",
+      "blobSha": "dc361ea75295ad058df246941daf00217dddd0e2",
+      "bytes": 162212,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-124-diao-chan-sample.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-124-diao-chan-sample.png",
+      "blobSha": "d28aea0983e0f5270a485f536c49d13d7aca4210",
+      "bytes": 3114093,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-124-diao-chan-sample.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-124-diao-chan-sample.prompt.txt",
+      "blobSha": "28b2ead5552956e1a25e6f2faf4dbd8451507c90",
+      "bytes": 2699,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-124-diao-chan-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-124-diao-chan-v6-character.webp",
+      "blobSha": "0aa3c999bc72bbc33bc1c02c984a9dcf42252395",
+      "bytes": 483962,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-124-diao-chan-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-124-diao-chan-v6-portrait.webp",
+      "blobSha": "39f57e897ce6d3de76b5ef766ea5ac2ce5e726c0",
+      "bytes": 184184,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-183-female-cai-wenji-v6-character.png",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-183-female-cai-wenji-v6-character.png",
+      "blobSha": "08ff9d6de971566ebb5f7a6ad190bf49911a3c93",
+      "bytes": 2730229,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-183-female-cai-wenji-v6-character.prompt.txt",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-183-female-cai-wenji-v6-character.prompt.txt",
+      "blobSha": "21d3d6d5d40d5f26fb7a9cd4aa73bb9c93078d13",
+      "bytes": 2183,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-183-female-cai-wenji-v6-character.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-183-female-cai-wenji-v6-character.webp",
+      "blobSha": "3985bf7210b94452c94e98259e6e23bff6f96bd3",
+      "bytes": 396882,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "9eacc36a10ec4982bd24d4b376cccd1e7c26fd9d",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-183-female-cai-wenji-v6-portrait.webp",
+      "archivePath": "source_archive/ngoalong/art-v6/nl_v1/portraits/staging/art-v6/wiki-mobile-hero-183-female-cai-wenji-v6-portrait.webp",
+      "blobSha": "baef9b93d3fc2c2b1ab18b9628d11f466c29c950",
+      "bytes": 159140,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "62d80184e5bdd9ec52c24519e1d780d181e18a2e",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/hero_art_v5.json",
+      "archivePath": "source_archive/ngoalong/studio-all-heroes/nl_v1/portraits/hero_art_v5.json",
+      "blobSha": "3737049f026825ab26c5b5fdc96c397116f762f8",
+      "bytes": 322384,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "62d80184e5bdd9ec52c24519e1d780d181e18a2e",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/hero_art_v6.json",
+      "archivePath": "source_archive/ngoalong/studio-all-heroes/nl_v1/portraits/hero_art_v6.json",
+      "blobSha": "97a8d47ae50caff6eb9a1f6025e0223d56d5dea9",
+      "bytes": 2033952,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "e9ef19e59558faa9fe27090d894aaf5f0500ef1e",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/hero_art_v5.json",
+      "archivePath": "source_archive/ngoalong/studio-portrait-comparison/nl_v1/portraits/hero_art_v5.json",
+      "blobSha": "3737049f026825ab26c5b5fdc96c397116f762f8",
+      "bytes": 322384,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    },
+    {
+      "sourceCommit": "e9ef19e59558faa9fe27090d894aaf5f0500ef1e",
+      "sourcePath": "assets/ngoalong/nl_v1/portraits/hero_art_v6.json",
+      "archivePath": "source_archive/ngoalong/studio-portrait-comparison/nl_v1/portraits/hero_art_v6.json",
+      "blobSha": "97a8d47ae50caff6eb9a1f6025e0223d56d5dea9",
+      "bytes": 2033952,
+      "classification": "HISTORICAL_SOURCE_ONLY_NOT_ACTIVE_RUNTIME"
+    }
+  ]
+}

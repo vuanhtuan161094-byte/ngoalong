@@ -75,8 +75,12 @@ def main():
                 recruit_system = page.locator('[data-nlh-action="system"][data-nlh-target="recruit"]')
                 check(recruit_system.count() == 1, "premium hero screen exposes the Tửu Quán system")
                 recruit_system.click()
-                page.wait_for_selector('[data-nla-recruit="zhao"]', timeout=10_000)
-                button = select_visible_pane(page, '[data-nla-recruit="zhao"]')
+                # The single current tavern replaced the retired legacy panel.
+                page.wait_for_selector('[data-nl-unified-recruit]:visible', timeout=10_000)
+                page.locator('[data-nl-recruit-query]').fill('zhao')
+                page.locator('[data-nl-recruit-search]').click()
+                button = page.locator('[data-nl-unified-recruit-id="zhao"]:visible').first
+                button.wait_for(timeout=10_000)
                 check(button.is_enabled(), "explicit starter recruitment available")
                 check(page.locator('[data-recruit="1"]').count() == 0,
                       "legacy 1800-silver random recruitment button removed")
@@ -87,6 +91,8 @@ def main():
                       "starter Zhaoyun grant exactly once, no random hero draw")
                 check(owned["silver"] == base["silver"] and not owned["freeRecruit"],
                       "one free legacy recruitment voucher consumed without charge")
+                success=page.locator('[data-rc-recruit-success-close]:visible')
+                if success.count(): success.first.click()
                 page.locator('.nav[data-tab="heroes"]').click()
                 check(not page.evaluate("window.__NL_CLASSIC_A_QA__.recruit('zhao')"),
                       "cannot recruit same hero twice")

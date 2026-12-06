@@ -1,16 +1,16 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "ONE_GAME_RECOVERY_SOURCE_IMPLEMENTED; EXACT_HEAD_ACCEPTANCE_PENDING",
+  "status": "ONE_GAME_RECOVERY_BUILD_FIX_AND_SOURCE_RETENTION_PENDING_EXACT_HEAD",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
   "current_screen": "One production runtime: exact original chibi source binding, native guided opening, economy display and release asset integrity",
-  "acceptance": "Owner UX recovery in progress; fresh Save guide native interaction proof passed locally with substitute images; full artwork/runtime acceptance pending",
-  "known_full_regression": "#137 PASS, #182 FAIL (one missing CDN icon); #678 in progress at checkpoint; new exact-HEAD combined gate required",
+  "acceptance": "Previous #679/#183/#138 failed generator idempotence guard (production quote expression duplicated generator marker). Source fix keeps exactly two original binding sites; full combined CI pending.",
+  "known_full_regression": "#678 cancelled; #679/#183/#138 failed build verification, no artifact for release. Previous #137: 43 runtime JPGs inspected; WLY2 #182 native four-phase evidence inspected, not current-head owner acceptance.",
   "benchmark": "MOBILE_PRIMARY",
-  "notes": "Do not distribute raw tracked HTML or prior technical Beta. Mandatory packs, pinned complete icon inventory and one unchanged HTML for release tests. New source binds 17 exact Mobile troop IDs using 52 original frames, preserves all other bindings. Full UI/VFX/portrait/legacy route audit and owner acceptance remain open.",
+  "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. The single unavailable original Quan van frame remains documented; no substitute or unapproved asset activation. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
   "canonical_candidate": {
     "code_sha": "dd77a645f040ebeff3e88d055ad9fe3d6415133b",
     "sha256": "62f406f62f99415cd1bd37fb53adcd062dcf298677c1cbfb636c4556c44694ce",
@@ -30,7 +30,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "PENDING_EXACT_HEAD_COMBINED_CI_AND_OWNER_PLAYTEST"
+    "current_recovery": "PENDING_NEW_EXACT_HEAD_COMBINED_CI_AND_OWNER_PLAYTEST"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -65,6 +65,13 @@
       ],
       "frames": 52,
       "fallback": "Keep existing for unmapped/elite/WEB/branch and Quan van ID 13"
-    }
+    },
+    "additional_source_packs": {
+      "infantry_r12": "626787f1437445cb8938b3ca7390edf60f1f7967",
+      "infantry_r13": "dba3ba7094ec214ae26dee5c93b2f7036bb0a069",
+      "vfx_r01": "ce0d0078fff46f7964770019ebf0de09476c2cf5",
+      "classification": "SOURCE_ONLY_PENDING_ART_APPROVAL"
+    },
+    "historical_source_archive": "source_archive/ngoalong/manifest.json"
   }
 }

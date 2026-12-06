@@ -1,7 +1,5 @@
 # ACTIVE TASK — ONE GAME RECOVERY ACCEPTANCE
 
-Continue only on feature/ngoalong-v1-complete. Read CURRENT_CHECKPOINT.md and production-state.json. No main merge, no new art, preserve native P2, Save v5, IDs and receipt ownership.
+Fetch exact HEAD. Verify combined CI, WLY2 and Desktop. Prior failures were generator marker collision, corrected without formula change. Only one accepted HTML; no distribution before exact-SHA evidence. Read CURRENT_CHECKPOINT.md and production-state.json.
 
-1. Check exact HEAD combined CI and repair actual failures; validate one unchanged HTML with pinned complete source packs/icons. Do not release separate review or legacy HTML.
-2. Inspect original chibi render/guide screenshots and complete missing Quan van frame plus remaining source inventory without deleting unique art. Verify actual UI, troop scale, enemy portraits, terrain, event VFX/video and Save reload.
-3. Remove duplicate routes only after native replacements and compatibility proven. Verify owner playtest and all remaining release gates. Advance the single candidate pointer only with exact SHA evidence. Do not claim full completion on local interaction proof alone.
+Inspect actual native onboarding, 17 chibi bindings, UI/UX all screens, combat portrait and VFX video; recover remaining unavailable frame only when legitimate source transfer is available. Archived variants are sources, not alternate runtimes. Remove remaining duplicate pages only with native action/receipt and Save compatibility proof. Keep P2 and Save v5, no main merge, no new art. Do not mark CI or owner acceptance before evidence.

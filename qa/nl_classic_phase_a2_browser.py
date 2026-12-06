@@ -84,22 +84,26 @@ def main() -> int:
         # inside its shared panel. Open that screen before checking the A2 bridge.
         page.locator('[data-nlh-action="system"][data-nlh-target="recruit"]').click()
         page.wait_for_timeout(180)
-        check(page.locator('[data-nl-hero207]').count()==1 and page.locator('[data-nl207-select]').count()==1,
-              'all 207 use one unified Heroes panel with existing equipment bridge selectors')
-        check(page.locator('[data-nla2-route]').count()==4, 'search/filter routes are visible in Heroes UI')
-        # Hero207 is a semantic secondary window in the fixed-window shell.
-        # Switch to the actual visible window before selecting an option.
-        found=False
-        for index in range(page.locator('#nl-screen-select option').count()):
-            page.locator('#nl-screen-select').select_option(str(index))
-            if page.locator('[data-nl207-select]').is_visible():
-                found=True
-                break
-        check(found,'207 recruitment selector is reachable through visible window controls')
-        page.locator('[data-nl207-select]').select_option(story['id'])
+        # Retired duplicate 207-only panel is replaced by the unified stable-ID
+        # tavern. Preserve all old routes, costs, and the original receipt owner.
+        coverage=page.evaluate("""()=>{
+          const rows=__NL_UNIFIED_RECRUIT_QA__.rows(),ids=__NL_HERO207_QA__.ids;
+          return {all:rows.length,unique:new Set(rows.map(r=>r.id)).size,old:ids.length,covered:ids.every(id=>rows.some(r=>r.id===id))};
+        }""")
+        check(coverage=={"all":374,"unique":374,"old":207,"covered":True},
+              'single unified tavern retains all 207 original IDs without duplicates')
+        check(page.locator('[data-nl-unified-recruit]:visible').count()==1,
+              'one visible player-facing tavern')
+        check(page.locator('[data-nl-hero207]:visible,[data-nla-recruit-panel]:visible').count()==0,
+              'retired separate recruitment screens do not compete with the unified tavern')
+        page.locator('[data-nl-recruit-method]').select_option('legacy')
+        page.locator('[data-nl-recruit-query]').fill(story['id'])
+        page.locator('[data-nl-recruit-search]').click()
         old=page.evaluate('window.__P2_QA__.getGame()')
         price=page.evaluate('(id)=>window.__NL_HERO207_QA__.getUnlock(id).silverCost',story['id'])
-        page.locator('[data-nl207-recruit]').click()
+        page.locator('[data-nl-unified-recruit-id="'+story['id']+'"]:visible').first.click()
+        success=page.locator('[data-rc-recruit-success-close]:visible')
+        if success.count(): success.first.click()
         new=page.evaluate('window.__P2_QA__.getGame()')
         check(story['id'] in new['roster'] and story['id'] in new['hero'], 'named story hero registers through original authoritative owner')
         check(old['silver']-new['silver']==price,'207 story hero charges exactly its preexisting project cost')
