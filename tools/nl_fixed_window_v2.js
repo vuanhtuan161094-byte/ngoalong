@@ -124,6 +124,10 @@
        const mapSide=sides.find(s=>s.matches('.city-visual')||s.querySelector('.city-visual'));
        if(mapSide){
          root.classList.add('nl-city-map-root');
+         // Desktop city combines the map and native command rail in one page.
+         // Splitting its children can hide the only page selector.
+         // Keep the existing narrow/mobile presentation unchanged.
+         if(!narrow){pushPage(root,'Bản đồ thành trì');return;}
          pushPage(root,'Bản đồ thành trì',[{holder:root,items:sides,allowed:[mapSide]}]);
          for(const side of sides.filter(s=>s!==mapSide))pushPage(root,semanticLabel(side,'Quản lý thành trì'),[{holder:root,items:sides,allowed:[side]}]);
          return;
@@ -365,6 +369,9 @@
      if(fullHeight>budget+8){const scale=Math.max(.62,Math.min(1,budget/fullHeight));root.classList.add('nl-pane-scaling');root.style.transform='scale('+scale+')';root.style.width=(100/scale)+'%';}
    }
    view.scrollTop=0;
+   // Visibility can change without a childList mutation; notify the owner
+   // for all real navigation paths (select, buttons, keyboard and swipe).
+   document.dispatchEvent(new CustomEvent('nl:screen-page-changed',{detail:{tab:activeTab,index:idx}}));
  }
  function schedule(){if(pending||busy)return;pending=true;requestAnimationFrame(()=>{pending=false;rebuild()})}
  prev.addEventListener('click',()=>showPage((pageIndex[activeTab]||0)-1));

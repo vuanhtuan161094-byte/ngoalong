@@ -11,14 +11,16 @@
  function restoreCityControls(){
   if(!cityControlHome)return;
   const {toolbar,controls,marker}=cityControlHome;
-  if(marker?.parentNode)marker.parentNode.insertBefore(controls,marker);
+  if(marker?.isConnected&&marker.parentNode)marker.parentNode.insertBefore(controls,marker);
   else if(toolbar?.isConnected&&controls?.parentNode!==toolbar)toolbar.append(controls);
   marker?.remove();cityControlHome=null;
  }
  function syncCityControls(){
   if(innerWidth<=650){restoreCityControls();return;}
   const view=document.getElementById('view'),toolbar=document.getElementById('nl-screen-toolbar');
-  const command=view?.querySelector('.rc-v3-city:not(.nl-pane-hidden) .rc-v3-city-command');
+  // A visible root can contain a hidden child rail. Never strand the selector.
+  const command=[...(view?.querySelectorAll('.rc-v3-city .rc-v3-city-command')||[])].find(el=>
+   el.isConnected&&!el.closest('.nl-pane-hidden,[hidden]')&&el.getClientRects().length>0);
   const controls=cityControlHome?.controls||toolbar?.querySelector('.nl-screen-ctrl');
   if(!command){if(cityControlHome)restoreCityControls();return;}
   if(!controls||controls.parentElement===command)return;
@@ -909,6 +911,10 @@
  const view=document.getElementById('view');if(view&&typeof MutationObserver==='function')new MutationObserver(scheduleComposition).observe(view,{childList:true,subtree:true});
  const battleMount=document.getElementById('battle-mount');if(battleMount&&typeof MutationObserver==='function')new MutationObserver(()=>requestAnimationFrame(()=>{battleLayout();syncPlayerGuide();})).observe(battleMount,{childList:true,subtree:true});
  document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-rc-world-open-map]'))return;const select=document.querySelector('#nl-screen-select');if(!select)return;select.value='0';select.dispatchEvent(new Event('change',{bubbles:true}));});
+ document.addEventListener('nl:screen-page-changed',()=>{
+  if(app.dataset.nlScreen==='city')syncCityControls();else restoreCityControls();
+  scheduleComposition();
+ });
  document.addEventListener('change',ev=>{if(ev.target?.id==='nl-screen-select')scheduleComposition();});
   document.addEventListener('click',handleMarketAction);
   document.addEventListener('click',handleMineAction);

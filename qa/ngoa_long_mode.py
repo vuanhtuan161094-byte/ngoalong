@@ -26,7 +26,27 @@ def main():
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.add_init_script(STUB.removeprefix("<script>").removesuffix("</script>"))
             page.goto((ROOT/"index.html").as_uri(),wait_until="domcontentloaded",timeout=180000)
-            page.wait_for_selector("#nl-screen-select")
+            page.wait_for_function("document.querySelector('#nl-screen-select')?.options.length > 1")
+            chooser = page.locator("#nl-screen-select")
+            chooser.wait_for(state="visible")
+            check(f"{label}: a single visible city selector on entry", chooser.count() == 1 and chooser.is_visible())
+            if label == "desktop":
+                page.wait_for_selector("#view .rc-v3-city-command:visible")
+                check("desktop: city map and command rail are simultaneously visible",
+                      page.locator("#view .city-visual").is_visible() and
+                      page.locator("#view .rc-v3-city-command").is_visible())
+            # Exercise actual controls: no force, no synthetic click or change.
+            page.locator("#nl-screen-next").click()
+            chooser.wait_for(state="visible")
+            check(f"{label}: next page retains visible selector", chooser.input_value() == "1" and chooser.count() == 1)
+            page.locator("#nl-screen-prev").click()
+            chooser.wait_for(state="visible")
+            check(f"{label}: previous page returns to visible map",
+                  chooser.input_value() == "0" and page.locator("#view .city-visual").is_visible())
+            chooser.select_option("1")
+            chooser.wait_for(state="visible")
+            chooser.select_option("0")
+            check(f"{label}: direct selection roundtrip preserves one selector", chooser.is_visible() and chooser.count() == 1 and chooser.input_value() == "0")
             command = page.locator("[data-nl-command]")
 
             def open_command_window(target):

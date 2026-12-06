@@ -1,5 +1,3 @@
-# ACTIVE TASK — ONE GAME RECOVERY ACCEPTANCE
+# ACTIVE TASK — ONE GAME FINAL ACCEPTANCE
 
-Fetch exact HEAD. Verify combined CI, WLY2 and Desktop. Prior failures were generator marker collision, corrected without formula change. Only one accepted HTML; no distribution before exact-SHA evidence. Read CURRENT_CHECKPOINT.md and production-state.json.
-
-Inspect actual native onboarding, 17 chibi bindings, UI/UX all screens, combat portrait and VFX video; recover remaining unavailable frame only when legitimate source transfer is available. Archived variants are sources, not alternate runtimes. Remove remaining duplicate pages only with native action/receipt and Save compatibility proof. Keep P2 and Save v5, no main merge, no new art. Do not mark CI or owner acceptance before evidence.
+Fetch exact HEAD. CI #680 and Desktop #139 at d871b000 built identical canonical HTML but failed visible city page selection. Verify the focused city window/selector repair and strengthened real Chromium assertions on the new SHA; never bypass the visible controls. Inspect exact-head onboarding, 17 original chibi bindings, combat enemy portrait and VFX four-phase video, all remaining UI pages and Save v5. Recover the single unavailable source frame only if legitimate source transfer is available. No new art or gameplay; remove duplicate presentation only with action/receipt equivalence and Save compatibility proof. Retain one branch, one release authority, one HTML only after combined gates and owner playtest. No main merge.

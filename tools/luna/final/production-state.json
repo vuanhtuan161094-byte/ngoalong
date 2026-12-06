@@ -1,14 +1,14 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "ONE_GAME_RECOVERY_BUILD_FIX_AND_SOURCE_RETENTION_PENDING_EXACT_HEAD",
+  "status": "ONE_GAME_FINAL_ACCEPTANCE_CITY_NAVIGATION_FIX_PENDING_EXACT_HEAD",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
   "current_screen": "One production runtime: exact original chibi source binding, native guided opening, economy display and release asset integrity",
-  "acceptance": "Previous #679/#183/#138 failed generator idempotence guard (production quote expression duplicated generator marker). Source fix keeps exactly two original binding sites; full combined CI pending.",
-  "known_full_regression": "#678 cancelled; #679/#183/#138 failed build verification, no artifact for release. Previous #137: 43 runtime JPGs inspected; WLY2 #182 native four-phase evidence inspected, not current-head owner acceptance.",
+  "acceptance": "CI #680 and Desktop #139 at d871b000 FAILED visible #nl-screen-select selection. Identical 195313950-byte HTML SHA256 80c803c53108e68fd51c3275725586c8da7f3044be78ac4b16b8a123bcf469ee; Desktop A02A and Save v5 PASS. Source candidate keeps desktop map and command rail together, rehomes controls only into a visible pane and strengthens visible navigation QA. No exact-head runtime acceptance yet.",
+  "known_full_regression": "#680/#139 failed browser gates, release not published; #679/#183/#138 earlier build failures. #137 and #182 older visual evidence, not current-head acceptance.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. The single unavailable original Quan van frame remains documented; no substitute or unapproved asset activation. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
   "canonical_candidate": {
@@ -30,7 +30,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "PENDING_NEW_EXACT_HEAD_COMBINED_CI_AND_OWNER_PLAYTEST"
+    "current_recovery": "PENDING_EXACT_HEAD_BROWSER_NAVIGATION_AND_COMBINED_VISUAL_SAVE_GATES_AND_OWNER_PLAYTEST"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
