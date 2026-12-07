@@ -194,6 +194,20 @@ with sync_playwright() as p:
     for material in reinforce_quote.get("materials",[]):
         key=material["id"]
         assert after["nlItemsV1"]["stacks"].get(key,0)==before["nlItemsV1"]["stacks"].get(key,0)-material["quantity"]
+    # Native enhancement intentionally opens its result modal. Finish the
+    # actual player interaction before using the dock; do not force clicks,
+    # remove the overlay or bypass native navigation.
+    forge=reopened.locator('dialog.e04-item-dialog[open][data-e04-item-settled="1"]')
+    forge.wait_for(state="visible",timeout=15000)
+    assert int(forge.get_attribute("data-e04-level"))==updated["lv"]
+    reopened.screenshot(path=str(OUT/"08b-native-reinforcement-result.png"))
+    before_close=current_state()
+    forge.locator(".e04-item-close").click(timeout=15000)
+    reopened.wait_for_function("()=>!document.querySelector('dialog.e04-item-dialog[open]')",timeout=15000)
+    after_close=current_state()
+    for key in ("version","silver","grain","iron","gear","items","nlItemsV1"):
+        assert after_close[key]==before_close[key],("close changed transaction state",key)
+    print("PASS guided real faction, four opening upgrades, first battle, training, militia, garrison, paid enlist, equip, reinforcement and close result",flush=True)
     open_mission("research")
     research=reopened.locator('#view [data-research]:not([disabled]):visible').first
     research.wait_for(state="visible")
