@@ -72,18 +72,20 @@ def pack_mobile_icons(cache):
     legacy_names={icon for rows in records.values() for icon in rows.values()}
     source_ids=set(troop_ids.values())|set(skill_ids.values())
     extra_names=source_ids-legacy_names
+    # The legacy pack used Python's raw JSON insertion order, not JS's numeric-key order.
+    # Exact #685/#186/#143 logs confirm the three inverse collision members below.
     expected_extra={
-        "08107d21-bbcd-4ca2-a34a-2c96dc7fd6e9.e7851.png",
+        "73a1110a-d6c8-41fa-b5d5-8422ed2a0737.e11be.png",
         "0cbe9804-fc3d-45d3-8d3a-74fc6128d0cf.d3d72.png",
         "1fb610e8-088b-4349-b6eb-eee387a939b7.15fb0.png",
         "24976385-4697-4fd8-82b6-e4d5e11925a8.37105.png",
         "30e09efc-a4e0-465c-bb06-31273f704132.2b29c.png",
-        "79732a0e-f67e-43ad-9ab6-c331aaea3efb.3856c.png",
+        "c89de49c-8ea6-4645-b305-f43369cc5c66.a0ef8.png",
         "8e4570fa-16d8-494e-8e87-e7a736d03ab8.72971.png",
         "a0084ddc-9669-418f-a976-1c29b7b1056d.99889.png",
         "ab5d5392-b58f-46b9-a5c4-c3a8e153f6b6.9ba6d.png",
         "b0edafcc-7639-49d6-a308-3dca9ce3f598.feb8c.png",
-        "b3f949f1-561d-4728-9e3e-79284bd63a68.97473.png",
+        "34239df5-00ef-48ad-8c25-16d213105586.cca3f.png",
         "c1ed522f-a6a5-458e-9d05-a08222aa64d6.5da34.png",
         "c51a5563-9074-4179-a1d0-dfb76145dd4e.6f694.png",
         "c6600df9-e326-4dc7-8153-5ece4d4c062b.a5c93.png",

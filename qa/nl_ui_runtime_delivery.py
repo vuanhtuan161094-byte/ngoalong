@@ -540,7 +540,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             raise RuntimeError("C01 native quote/visual/batch acceptance failed: "+str(metrics))
                     if system == "awakening":
                         # Source-locked display only: never transact or rewrite the current Save.
-                        metrics = page.locator('.nlh-root[data-premium-system="awakening"]').evaluate("""root => {
+                        metrics = page.locator('.nlh-root[data-premium-system="awakening"]').evaluate("""async root => {
                             const id=root.dataset.heroId;
                             // Mobile quality is owned by Content C's private runtime closure.
                             // Read through its existing read-only Chromium QA bridge.
@@ -555,6 +555,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             const items=[...root.querySelectorAll('.rc-c02-material-row')];
                             const stock=api?.state?.()?.mobileHeroMaterials||{};
                             const expected=next?.valid?Object.entries(next.material||{}):[];
+                            await Promise.all(items.flatMap(row=>[...row.querySelectorAll('img.nl-source-material-icon')]).map(i=>i.decode().catch(()=>{})));
                             const rows=items.map((row,i)=>{
                                 const pair=expected[i],have=Number(stock[pair?.[0]]||0);
                                 const missing=Math.max(0,Number(pair?.[1]||0)-have);
@@ -608,13 +609,14 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     if system == "troops":
                         # C03: verify source exact six attributes, single transaction
                         # and real sprite-atlas presentation without choosing or buying.
-                        metrics = page.locator('.nlh-root[data-premium-system="troops"]').evaluate("""root => {
+                        metrics = page.locator('.nlh-root[data-premium-system="troops"]').evaluate("""async root => {
                             const api=window.__NL_CONTENT_C_QA__,g=window.__P2_QA__?.getGame?.(),id=root.dataset.heroId;
                             const picker=root.querySelector('.rc-c03-panel'),sel=picker?.querySelector('select[data-hero-troop-preview]');
                             const selected=sel?.value,source=api?.mobileTroopRecord?.(selected);
                             const quote=api?.mobileTroopChoice?.(id,selected),preview=window.__NL_HERO_TROOP_PREVIEW__?.(id);
                             const name=root.querySelector('.rc-c03-summary b')?.textContent?.trim();
                             const icon=root.querySelector('.rc-c03-summary img'),pack=window.__NL_PREMIUM_ICONS__||{};
+                            if(icon)await icon.decode().catch(()=>{});
                             const ref=pack.sourceIconFileRefs?.[source?.icon];
                             const exactIcon=(ref&&pack[ref[0]]?.[ref[1]])||pack.sourceIconExtra?.[source?.icon];
                             if(source?.icon&&(!icon||icon.dataset.sourceIconId!==selected||
@@ -769,7 +771,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             const pack=window.__NL_PREMIUM_ICONS__||{},api=window.__NL_CONTENT_C_QA__;
                             const payload=f=>{const r=pack.sourceIconFileRefs?.[f];return (r&&pack[r[0]]?.[r[1]])||pack.sourceIconExtra?.[f];};
                             const troops=Object.entries(pack.troopIconRefs||{}),skills=Object.entries(pack.eliteSkillIconRefs||{});
-                            const expected={'29':'08107d21-bbcd-4ca2-a34a-2c96dc7fd6e9.e7851.png','31':'79732a0e-f67e-43ad-9ab6-c331aaea3efb.3856c.png','89':'b3f949f1-561d-4728-9e3e-79284bd63a68.97473.png','260':'96ac9a0d-97d3-4e99-ad92-621baa287b1e.ca0fa.png','315':'96ac9a0d-97d3-4e99-ad92-621baa287b1e.ca0fa.png'};
+                            const expected={'29':'08107d21-bbcd-4ca2-a34a-2c96dc7fd6e9.e7851.png','31':'79732a0e-f67e-43ad-9ab6-c331aaea3efb.3856c.png','89':'b3f949f1-561d-4728-9e3e-79284bd63a68.97473.png','260':'96ac9a0d-97d3-4e99-ad92-621baa287b1e.ca0fa.png','315':'96ac9a0d-97d3-4e99-ad92-621baa287b1e.ca0fa.png','142':'73a1110a-d6c8-41fa-b5d5-8422ed2a0737.e11be.png','111':'c89de49c-8ea6-4645-b305-f43369cc5c66.a0ef8.png','206':'34239df5-00ef-48ad-8c25-16d213105586.cca3f.png','405':'2af49e04-9259-4f26-9de2-8251d0782f84.543a8.png','441':'53860957-7fba-405e-a15c-c244439f761e.143c7.png'};
                             const wrong=Object.entries(expected).filter(([id,f])=>pack.troopIconRefs?.[id]!==f);
                             const badTroop=troops.filter(([id,f])=>!payload(f)||(api.mobileTroopRecord(id)&&api.mobileTroopRecord(id).icon!==f));
                             const badSkill=skills.filter(([id,f])=>{const [a,pos]=id.split(':');return api.mobileEliteRecord(a)?.appearance?.skills?.[Number(pos)]?.icon!==f||!payload(f);});
@@ -785,13 +787,14 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         workspace = page.locator('.elite-workspace')
                         workspace.locator('[data-nlc-action="mobile-elite-tab"][data-nlc-id="skills"]').click()
                         workspace.locator('.elite-skill-tabs img.nl-source-skill-icon').last.wait_for()
-                        rendered_icons = workspace.evaluate("""w => {
+                        rendered_icons = workspace.evaluate("""async w => {
                             const pack=window.__NL_PREMIUM_ICONS__||{};
                             const images=[...w.querySelectorAll('.elite-skill-tabs img.nl-source-skill-icon,.elite-skill-detail img.nl-source-skill-icon')];
+                            await Promise.all(images.map(i=>i.decode().catch(()=>{})));
                             return images.length===4&&images.every(i=>{
                               const key=i.dataset.sourceIconId,f=i.dataset.sourceIconFile,r=pack.sourceIconFileRefs?.[f];
                               const src=(r&&pack[r[0]]?.[r[1]])||pack.sourceIconExtra?.[f];
-                              return key.startsWith(w.dataset.c04AppearanceId+':')&&pack.eliteSkillIconRefs?.[key]===f&&i.getAttribute('src')===src;
+                              return key.startsWith(w.dataset.c04AppearanceId+':')&&pack.eliteSkillIconRefs?.[key]===f&&i.getAttribute('src')===src&&i.complete&&i.naturalWidth>0;
                             });
                         }""")
                         if not rendered_icons:
