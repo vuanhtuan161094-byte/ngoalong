@@ -90,6 +90,7 @@
    root.dataset.nlImperialComposed='1';
  }
  function addPageForRoot(root,tab){
+   if(root.matches('[data-nl-guide-roadmap]')){pushPage(root,'Lộ trình tân thủ & phát triển');return;}
    imperialLayout(root,tab);
    root.dataset.rcScreen=tab;
    const narrow=viewportNarrow();
@@ -365,7 +366,7 @@
    for(const root of [p.root]){
      if(!root)continue;
      const fullHeight=root.getBoundingClientRect().height;
-     if(root.matches('.nlh-root,.nl-equipment-workspace,.rc-v3-world-atlas')||(viewportNarrow()&&root.matches('.nl-city-map-root')))continue;
+     if(root.matches('.nlh-root,.nl-equipment-workspace,.rc-v3-world-atlas,.nl-guide-roadmap')||(viewportNarrow()&&root.matches('.nl-city-map-root')))continue;
      if(fullHeight>budget+8){const scale=Math.max(.62,Math.min(1,budget/fullHeight));root.classList.add('nl-pane-scaling');root.style.transform='scale('+scale+')';root.style.width=(100/scale)+'%';}
    }
    view.scrollTop=0;
@@ -373,6 +374,16 @@
    // for all real navigation paths (select, buttons, keyboard and swipe).
    document.dispatchEvent(new CustomEvent('nl:screen-page-changed',{detail:{tab:activeTab,index:idx}}));
  }
+ window.__NL_PLAYER_GUIDE_REVEAL__=(screen,selector)=>{
+   if(currentTab()!==screen)return false;
+   if(!ready||activeTab!==screen||pending||pages.some(p=>p.root&&!p.root.isConnected))rebuild();
+   if(activeTab!==screen)return false;
+   const idx=pages.findIndex(p=>{
+    const targets=p.root?.matches?.(selector)?[p.root]:Array.from(p.root?.querySelectorAll?.(selector)||[]);
+    return targets.some(target=>!(p.choices||[]).some(c=>c.items.some(x=>!c.allowed.includes(x)&&(x===target||x.contains(target)))));
+   });
+   if(idx<0)return false;showPage(idx);return true;
+ };
  function schedule(){if(pending||busy)return;pending=true;requestAnimationFrame(()=>{pending=false;rebuild()})}
  prev.addEventListener('click',()=>showPage((pageIndex[activeTab]||0)-1));
  next.addEventListener('click',()=>showPage((pageIndex[activeTab]||0)+1));

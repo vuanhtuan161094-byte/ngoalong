@@ -48,7 +48,8 @@ with sync_playwright() as p:
     for building,next_step in [("palace","market"),("market","farm"),("farm","mine"),("mine","recruit")]:
         step(building)
         before=state()
-        quote=page.evaluate("(id)=>buildingCost(id)",building)
+        quote=page.evaluate("(id)=>__NL_CLASSIC_A2_QA__.legacyCost(id)",building)
+        assert quote==page.evaluate("(id)=>__NL_GUIDE_NATIVE_QUOTE_QA__.building(id)",building),quote
         click('#nl-player-guide [data-nl-guide="'+building+'"]')
         action='#detail-building [data-upgrade="'+building+'"]'
         page.wait_for_selector(action+':visible',timeout=15000)
@@ -96,20 +97,167 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT/"07-training.png"))
     click('#view .nlh-root[data-premium-system="training"] [data-nlh-action="trainBatch"][data-nlh-count="1"]')
     assert state()["silver"]==before-700
-    step("")
+    step("supply")
     final=state()
-    assert final["version"]==5 and not page.locator("#nl-player-guide").is_visible() and not errors,errors
+    assert final["version"]==5 and not errors,errors
     stored=page.evaluate("()=>localStorage.getItem('muu_dinh_tam_quoc_v1')")
     reopened=open_page(browser,stored=stored,width=1280,fixed_time=datetime(2026,12,6,12,tzinfo=timezone.utc))
-    reopened.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step===''")
+    reopened.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step==='supply'")
     reloaded=reopened.evaluate("()=>__P2_QA__.getGame()")
     assert reloaded["version"]==5 and reloaded["slots"]==final["slots"] and reloaded["silver"]==final["silver"]
     assert reopened.locator("#nl-player-guide").is_visible() and not errors,errors
     reopened.locator('#nl-player-guide [data-nl-guide="roadmap"]:visible').click()
     reopened.wait_for_selector('[data-nl-guide-roadmap]:visible',timeout=15000)
-    assert reopened.locator('[data-nl-guide-mission][data-status="done"]').count()==9
+    assert reopened.locator('[data-nl-guide-mission][data-group="intro"][data-status="done"]').count()==9
+    # Verify the whole roadmap is a projection, including each source building,
+    # not a second mutable save or reward ledger.
     reopened.screenshot(path=str(OUT/"08-roadmap.png"))
-    assert reopened.evaluate("()=>__P2_QA__.getGame().silver")==final["silver"]
+    assert reopened.evaluate("()=>{const before=JSON.stringify(__P2_QA__.getGame());__NL_PLAYER_GUIDE_STATE__();return before===JSON.stringify(__P2_QA__.getGame());}")
+    guide=reopened.evaluate("()=>__NL_PLAYER_GUIDE_STATE__()")
+    assert len(guide["buildings"])==31 and len({b["id"] for b in guide["buildings"]})==31
+    assert len([m for m in guide["missions"] if m["id"].startswith("build:")])==30
+    assert len([m for m in guide["missions"] if m["id"].startswith("research:")])==8
+    assert guide["activeMission"]=="supply" and any(m["id"]=="campaign-next" for m in guide["missions"])
+    assert len({m["id"] for m in guide["missions"]})==len(guide["missions"])
+    # One visible native free enlist action, followed by exact reserve credit.
+    reopened.locator('[data-nl-guide-roadmap] [data-nl-guide-open="supply"]:visible').first.click()
+    reopened.wait_for_selector('#view [data-nlc-panel="mobile-troops"]:visible')
+    army_before=reopened.evaluate("()=>__P2_QA__.getGame()")
+    militia=reopened.locator('#view [data-nlc-action="claim-militia"]:visible')
+    militia_quote=reopened.evaluate("()=>__NL_GUIDE_ARMY_STATUS__().militia")
+    assert militia_quote["allowed"] and militia.is_enabled()
+    militia.click()
+    army_after=reopened.evaluate("()=>__P2_QA__.getGame()")
+    assert army_after["reserve"]==army_before["reserve"]+militia_quote["gain"] and 0<militia_quote["gain"]<=80
+    assert army_after["silver"]==army_before["silver"] and army_after["grain"]==army_before["grain"]
+    def current_state():
+        return reopened.evaluate("()=>__P2_QA__.getGame()")
+    def open_mission(mid):
+        reopened.locator('.nav[data-tab="quests"]:visible').first.click()
+        reopened.wait_for_function("""()=>document.getElementById('app')?.dataset.nlScreen==='quests'&&[...document.querySelectorAll('#nl-screen-select option')].some(o=>o.textContent.includes('Lộ trình tân thủ'))""")
+        option=reopened.locator('#nl-screen-select option').evaluate_all("(opts)=>opts.find(o=>o.textContent.includes('Lộ trình tân thủ')).value")
+        reopened.locator('#nl-screen-select').select_option(option)
+        row=reopened.locator('[data-nl-guide-mission="'+mid+'"]')
+        section=row.locator('xpath=ancestor::details[1]')
+        if section.get_attribute("open") is None:
+            section.locator('summary').click()
+        row.locator('button').click()
+    # Garrison uses the actual hero selected by the guide, no paid resource
+    # mutation other than transfer of reserve soldiers.
+    open_mission("garrison")
+    reopened.wait_for_selector('#view [data-nlc-panel="mobile-troops"]:visible')
+    before=current_state()
+    hero=reopened.evaluate("()=>__NL_PLAYER_GUIDE_STATE__().missions.find(m=>m.id==='garrison').heroId")
+    assert hero
+    reopened.wait_for_function("(id)=>document.querySelector('#view [data-nlc-panel=\"mobile-troops\"] [data-nlc-hero]')?.value===id",arg=hero)
+    gain=reopened.evaluate("(id)=>__NL_GUIDE_NATIVE_QUOTE_QA__.garrison(id)",hero)
+    assert gain>0
+    reopened.locator('#view [data-nlc-action="prepare-garrison"]:visible').click()
+    after=current_state()
+    assert after["hero"][hero]["troops"]==before["hero"][hero]["troops"]+gain
+    assert after["reserve"]==before["reserve"]-gain and after["silver"]==before["silver"] and after["grain"]==before["grain"]
+    quote=reopened.evaluate("()=>__NL_GUIDE_ARMY_STATUS__().enlist")
+    assert quote["allowed"] and quote["gain"]>0
+    reopened.locator(".nl-a02-enlist-open:visible").click()
+    pre=current_state()
+    reopened.locator('.nl-a02-enlist-window [data-nlc-action="prepare-enlist"]:visible').click()
+    post=current_state()
+    assert post["reserve"]==pre["reserve"]+quote["gain"]
+    assert post["silver"]==pre["silver"]-600 and post["grain"]==pre["grain"]-450
+    assert post["activity"]["counts"]["enlist"]==pre["activity"]["counts"].get("enlist",0)+1
+    # Actual starter gear, one item receipt and native level increase.
+    open_mission("equip")
+    equip=reopened.locator('[data-nl-item-bridge] [data-nli-action="equip"]:not([disabled]):visible').first
+    equip.wait_for(state="visible")
+    uid=equip.get_attribute("data-uid")
+    before=current_state()
+    equip.click()
+    after=current_state()
+    assert any(str(v)==uid for slots in after["gear"].values() for v in slots.values())
+    assert after["silver"]==before["silver"] and after["nlItemsV1"]["actionNonce"]==before["nlItemsV1"]["actionNonce"]+1
+    open_mission("reinforce")
+    reinforce=reopened.locator('[data-nl-item-bridge] [data-nli-action="reinforce"]:not([disabled]):visible').first
+    reinforce.wait_for(state="visible")
+    uid=reinforce.get_attribute("data-uid")
+    before=current_state()
+    old=next(i for i in before["items"] if str(i["uid"])==uid)
+    target=int(reinforce.get_attribute("data-target-level") or old["lv"]+1)
+    reinforce_quote=reopened.evaluate("([uid,lv])=>__NL_GUIDE_NATIVE_QUOTE_QA__.reinforcement(uid,lv)",[uid,target])
+    reinforce.click()
+    after=current_state()
+    updated=next(i for i in after["items"] if str(i["uid"])==uid)
+    assert updated["lv"]>old["lv"] and after["nlItemsV1"]["actionNonce"]==before["nlItemsV1"]["actionNonce"]+1
+    assert updated["lv"]==target and after["version"]==5
+    for resource in ("silver","grain","iron","prestige","gems","wood"):
+        if resource in reinforce_quote:
+            assert after[resource]==before[resource]-reinforce_quote[resource],(resource,reinforce_quote)
+    for material in reinforce_quote.get("materials",[]):
+        key=material["id"]
+        assert after["nlItemsV1"]["stacks"].get(key,0)==before["nlItemsV1"]["stacks"].get(key,0)-material["quantity"]
+    open_mission("research")
+    research=reopened.locator('#view [data-research]:not([disabled]):visible').first
+    research.wait_for(state="visible")
+    rid=research.get_attribute("data-research")
+    before=current_state()
+    quote=reopened.evaluate("(id)=>__NL_GUIDE_NATIVE_QUOTE_QA__.research(id)",rid)
+    research.click()
+    after=current_state()
+    assert after["technology"][rid]==before["technology"][rid]+1
+    for resource,amount in quote.items():
+        assert after[resource]==before[resource]-amount,(rid,resource,quote)
+    # One genuine timed construction. The job is not a completed objective
+    # until the native clock settles it; the guide never touches that clock.
+    open_mission("build:nl_city_residence")
+    reopened.wait_for_selector('[data-nl-city-detail="nl_city_residence"]:visible')
+    build_before=current_state()
+    cost=reopened.evaluate("()=>__NL_PLAYER_GUIDE_STATE__().buildings.find(b=>b.id==='nl_city_residence').cost")
+    reopened.locator('[data-nl-city-detail="nl_city_residence"] [data-nl-city-kind="build"]:visible').click()
+    build_after=current_state()
+    job=build_after["nlCity"]["construction"]
+    assert job["id"]=="nl_city_residence"
+    assert build_after["silver"]==build_before["silver"]-cost["silver"] and build_after["grain"]==build_before["grain"]-cost["grain"]
+    reopened.screenshot(path=str(OUT/"09-native-construction.png"))
+    running=reopened.evaluate("()=>__NL_PLAYER_GUIDE_STATE__().missions.find(m=>m.id==='build:nl_city_residence')")
+    assert not running["done"] and "Đang xây" in running["blocked"]
+    assert build_after["version"]==5 and not errors,errors
+    # Advance only the browser test clock (never inject a completed job or
+    # state); let the native tick and existing receipt settle construction.
+    reopened.clock.set_fixed_time(datetime.fromtimestamp((job["finishAt"]+1000)/1000,tz=timezone.utc))
+    reopened.wait_for_function("()=>__P2_QA__.getGame().nlCity?.levels?.nl_city_residence===1",timeout=15000)
+    settled=current_state()
+    assert not settled["nlCity"].get("construction")
+    assert reopened.evaluate("()=>__NL_PLAYER_GUIDE_STATE__().missions.find(m=>m.id==='build:nl_city_residence').done")
+    assert settled["nlCity"]["receiptIndex"]==build_after["nlCity"]["receiptIndex"]
+    assert settled["version"]==5 and not errors,errors
+    # Claim an existing native daily reward, never a tutorial reward.
+    open_mission("daily")
+    claim=reopened.locator('#view [data-claim]:not([disabled]):visible').first
+    claim.wait_for(state="visible")
+    tid=claim.get_attribute("data-claim")
+    reward=reopened.evaluate("(id)=>__NL_GUIDE_NATIVE_QUOTE_QA__.task(id).reward",tid)
+    pre=current_state()
+    claim.click()
+    post=current_state()
+    assert tid not in pre["activity"]["claimed"] and tid in post["activity"]["claimed"]
+    for resource,amount in reward.items():assert post[resource]==pre[resource]+amount
+    assert reopened.locator('#view [data-claim="'+tid+'"]:not([disabled])').count()==0
+    # Route to the next actual eligible native NPC, not a dummy quest page.
+    next_target=reopened.evaluate("()=>__NL_GUIDE_CAMPAIGN_TARGET__().next")
+    assert next_target and next_target["id"] not in post["nlContentC"]["cleared"]
+    open_mission("campaign-next")
+    reopened.wait_for_selector('#view [data-nlc-panel="campaign"] [data-nlc-action="npc"]:not([disabled]):visible')
+    exact_id=reopened.evaluate("""id=>[...document.querySelectorAll('#view [data-nlc-panel="campaign"] [data-nlc-action="npc"]:not([disabled])')].some(b=>Object.values(b.dataset).includes(id)&&b.getClientRects().length>0)""",next_target["id"])
+    assert exact_id,next_target
+    final_progress=current_state()
+    persisted=reopened.evaluate("()=>localStorage.getItem('muu_dinh_tam_quoc_v1')")
+    reload_check=open_page(browser,stored=persisted,width=1280,fixed_time=datetime.fromtimestamp((job["finishAt"]+1000)/1000,tz=timezone.utc))
+    restored=reload_check.evaluate("()=>__P2_QA__.getGame()")
+    for key in ("version","silver","grain","reserve","gear","items","technology","slots"):
+        assert restored[key]==final_progress[key],key
+    assert restored["nlCity"]["levels"]["nl_city_residence"]==1
+    assert restored["nlItemsV1"]["actionNonce"]==final_progress["nlItemsV1"]["actionNonce"]
+    assert restored["nlContentC"]["cleared"]==final_progress["nlContentC"]["cleared"]
+    assert not errors,errors
     alternate=open_page(browser,width=1280,fixed_time=datetime(2026,12,6,12,tzinfo=timezone.utc))
     alternate.locator('#nl-player-guide [data-nl-guide="nation"]:visible').click()
     alternate.locator('#view [data-nation="nguy"]:visible').click()
@@ -118,6 +266,6 @@ with sync_playwright() as p:
     assert alt["silver"]==14000 and alt["grain"]==6500 and alt["version"]==5
     alternate.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step==='palace'")
     assert not errors,errors
-    (OUT/"report.json").write_text(json.dumps({"status":"PASS","source":"fresh Save visible native controls","save":5,"progress":result["progress"],"trainingDebit":700,"errors":errors},indent=2))
-    print("PASS player guide native free recruit, deployment, first Mobile win, paid training, reload")
+    (OUT/"report.json").write_text(json.dumps({"status":"PASS","source":"fresh Save visible native controls","save":5,"progress":result["progress"],"trainingDebit":700,"constructionCompleted":True,"paidEnlist":True,"garrison":True,"equipmentAndResearch":True,"nativeDailyClaim":True,"nextNpc":next_target,"errors":errors},indent=2))
+    print("PASS guided nation, native opening upgrades, free recruit, deployment, battle, training, militia, garrison, gear, reinforcement, research, timed city settlement, roadmap, reload")
     browser.close()

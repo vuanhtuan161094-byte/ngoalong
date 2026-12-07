@@ -961,7 +961,21 @@ document.addEventListener('click',e=>{
  }
 });
 // Open the existing native UI for the next guide action; no recruit/train transaction here.
-window.__NL_PLAYER_GUIDE_HERO__=kind=>{
+window.__NL_GUIDE_HERO_FEATURES__=()=>{
+ const ds=game.heroDevelopment?.heroes||{},rows=Object.values(ds),received=game.heroDevelopment?.receipts||[];
+ return ['commander','specialWeapon','inheritance','destiny','awakening'].map(id=>{
+  const def=SYS[id],gate=def?.unlock?.campaignClears||0;
+  const done=rows.some(h=>id==='commander'?h.commanderLevel>0:id==='specialWeapon'?h.weaponLevel>0||h.mobileBuild?.weapon>0:id==='inheritance'?h.inheritanceLevel>0:id==='destiny'?h.destinyLevel>0||Object.values(h.mobileBuild?.ranks||{}).some(x=>x>0):h.awakening?.orange||h.awakening?.gold)||received.some(r=>String(r.system||'').startsWith(id));
+  return {id,name:def?.label||id,done,blocked:nlhStage()<gate?'Mốc mở hiện tại '+gate+' chiến thắng':'',desc:'Điều kiện cấp tướng, nguyên liệu và nguồn riêng vẫn kiểm tra tại hệ thống gốc.'};
+ });
+};
+window.__NL_GUIDE_TRAINING_READY__=()=>{
+ const ids=(game.slots||[]).filter(id=>id&&game.hero[id]),id=ids.includes('zhao')?'zhao':ids[0];
+ if(!id)return false;
+ const q=nlhTrainQuote(id);
+ return game.hero[id].level<q.cap&&Object.entries(q.cost).every(([key,v])=>(Number(key==='merit'?game.nlClassicA?.merit:game[key])||0)>=v);
+};
+window.__NL_PLAYER_GUIDE_HERO__=(kind,requestedHero)=>{
  if(battle)return false;
  if(kind==='recruit'){
   const row=nlhRecruitRows().find(r=>r.id==='zhao'&&r.enabled);if(!row)return false;
@@ -969,9 +983,10 @@ window.__NL_PLAYER_GUIDE_HERO__=kind=>{
   rcTavernMenu=false;nlhTavernPopup=true;nlhRecruitSuccessId='';
   tab='heroes';nlhsState().selectedSystem='recruit';save();render();return true;
  }
- if(kind==='training'){
-  const id=game.slots.find(h=>h&&game.hero[h]&&h==='zhao')||game.slots.find(h=>h&&game.hero[h]);if(!id)return false;
-  tab='heroes';nlhsState().selectedHero=id;nlhSelectSystem('training');return true;
+ if(kind==='tavern'){tab='heroes';nlhRecruitQuery='';nlhRecruitMethod='all';nlhRecruitPage=0;nlhSelectSystem('recruit');return true;}
+ if(['training','troops','commander','specialWeapon','inheritance','destiny','awakening','equipment','hero'].includes(kind)){
+  const id=nlhOwned(requestedHero)?requestedHero:game.slots.find(h=>h&&game.hero[h]&&h==='zhao')||game.slots.find(h=>h&&game.hero[h])||game.roster.find(nlhOwned);if(!id)return false;
+  tab='heroes';nlhsState().selectedHero=id;nlhSelectSystem(kind);return true;
  }
  return false;
 };

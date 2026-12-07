@@ -30,18 +30,146 @@ const NL_PLAYER_GUIDE_LESSONS=Object.freeze([
  ['campaign','Xuất chinh lần đầu','Kiểm tra quân số rồi khiêu chiến NPC đang mở trong Chinh Phạt. Xem kết quả và chiến lợi phẩm.','Đi chinh phạt'],
  ['training','Phát triển đội hình','Bổ sung quân tổn thất tại Doanh Trại, sau đó huấn luyện võ tướng một lần.','Huấn luyện']
 ]);
+// Guide projection only. The city engine, item API, native research, battle
+// and hero receipts remain the sole owners of all gameplay changes.
+const NL_GUIDE_RESOURCE_NAMES=Object.freeze({silver:'Bạc',grain:'Lương',prestige:'Uy danh',merit:'Chiến công',iron:'Sắt',wood:'Gỗ',gems:'Ngọc'});
+function nlGuideCost(cost){return Object.entries(cost||{}).map(([k,v])=>Number(v).toLocaleString('vi-VN')+' '+(NL_GUIDE_RESOURCE_NAMES[k]||k)).join(' · ');}
+function nlGuideAffordable(g,cost){return !!cost&&Object.entries(cost).every(([k,v])=>Number.isFinite(v)&&v>=0&&(Number(k==='merit'?g.nlClassicA?.merit:g[k])||0)>=v);}
+function nlGuideJourney(g,p,ctx){
+ const levels=g.buildings||{},roster=(g.roster||[]).filter(id=>g.hero?.[id]),slots=(g.slots||[]).filter(id=>roster.includes(id)),receipts=g.heroDevelopment?.receipts||[];
+ const trained=receipts.some(r=>r.system==='training-batch')||Object.values(g.heroDevelopment?.refundLedger||{}).some(a=>Array.isArray(a)&&a.some(r=>r.system==='training-batch'));
+ const developed=Object.values(g.hero||{}).some(h=>h.level>=2);
+ const seen=(re)=>(g.logs||[]).some(l=>re.test(String(l?.msg||'')));
+ const pastItem=(kind)=>Object.values(g.nlItemsV1?.receipts||{}).some(v=>typeof v==='string'&&v.startsWith('["'+kind+'",'));
+ const equipment=Object.values(g.gear||{}).some(x=>Object.values(x||{}).some(Boolean));
+ const strengthened=(g.items||[]).some(x=>x.lv>=2)||pastItem('REINFORCE');
+ const research=Object.values(g.technology||{}).some(v=>v>0);
+ const firstWin=p.milestone>0,experienced=p.legacyClears>0||p.mobileClears>=2;
+ const town=g.nlCity||{},job=town.construction||null,hall=Math.max(Number(levels.palace)||0,Number(town.levels?.nl_city_hall)||0);
+ const missions=[],buildings=[];
+ const add=(id,title,desc,route,done=false,blocked='',extra={})=>{
+  const m={id,title,desc,route,cta:'Đi tới',done:!!done,surpassed:false,blocked:String(blocked||''),group:'main',...extra};
+  if(m.done||m.surpassed)m.blocked='';
+  missions.push(m);return m;
+ };
+ const introDone={nation:!!g.nationLocked||firstWin,palace:hall>=2,market:levels.market>=2,farm:levels.farm>=2,mine:levels.mine>=2,recruit:roster.includes('zhao'),formation:slots.includes('zhao')||slots.length>=5,campaign:firstWin,training:trained||experienced&&developed};
+ NL_PLAYER_GUIDE_LESSONS.forEach(([id,title,desc,cta],i)=>{
+  const isBuild=['palace','market','farm','mine'].includes(id),cost=isBuild?ctx.legacyCost(id):null;
+  let blocked=isBuild&&!introDone[id]&&!nlGuideAffordable(g,cost)?'Thiếu tài nguyên · '+nlGuideCost(cost):'';
+  if(isBuild&&id==='palace'&&job?.id==='nl_city_hall')blocked='Thành Chính đang xây';
+  if(id==='training'&&!firstWin)blocked='Sau trận đầu';
+  if(id==='training'&&firstWin&&ctx.trainingReady===false)blocked='Thiếu tài nguyên hoặc đã đạt giới hạn cấp';
+  add(id,title,desc,isBuild?'legacy:'+id:id,introDone[id],blocked,{cta,group:'intro',surpassed:!introDone[id]&&(experienced||firstWin&&i<7),cost,targetLevel:isBuild?2:null});
+ });
+ // Native army logistics. A full reserve or already full active army does
+ // not require wasteful enlistment. Old experienced saves need not repeat
+ // introductory logistics just to make the tutorial counter turn green.
+ const army=ctx.army||{},enlist=army.enlist||{},militia=army.militia||{};
+ const enlisted=(g.activity?.counts?.enlist||0)>0||(g.nlContentC?.nlMilitiaA02?.claimed||0)>0||seen(/^(Chiêu mộ \d+ quân dự bị|Nghĩa Binh miễn phí)/);
+ const missing=slots.filter(id=>ctx.heroCap(id)>g.hero[id].troops).sort((a,b)=>(ctx.heroCap(b)-g.hero[b].troops)-(ctx.heroCap(a)-g.hero[a].troops));
+ const fullReserve=Number.isFinite(enlist.cap)&&enlist.reserve>=enlist.cap;
+ const supplyDone=enlisted||fullReserve;
+ add('supply','Bổ sung quân dự bị','Doanh Trại: nhận Nghĩa Binh miễn phí nếu còn lượt, hoặc mở Chiêu binh để xem số quân và phí trước khi xác nhận.','barracks',supplyDone,!firstWin?'Sau trận đầu':(!enlist.allowed&&!militia.allowed&&!supplyDone?'Kho quân đầy, hết lượt hoặc thiếu Bạc/Lương':''),{cta:'Đến Doanh Trại',group:'main',surpassed:!supplyDone&&experienced});
+ add('garrison','Cấp quân cho võ tướng','Chọn một tướng đang thiếu quân, bấm Cấp quân. Không tự tiêu Bạc; chuyển quân từ kho dự bị sang tướng.','barracks',seen(/^Cấp \d+ quân cho /)||!missing.length,!firstWin?'Sau trận đầu':g.reserve<=0?'Cần bổ sung quân dự bị':'',{cta:'Cấp quân',heroId:missing[0]||null,group:'main',surpassed:experienced});
+ add('equip','Mặc trang bị đầu tiên','Chọn tướng, xem trang bị đang sở hữu rồi bấm Trang bị. Đồ mở theo cấp tướng và ô trang bị thực tế.','equipment',equipment||pastItem('EQUIP'),!firstWin?'Sau trận đầu':ctx.equipReady===false?'Cần trang bị phù hợp với cấp tướng và ô trang bị':!(g.items||[]).length?'Cần nhận hoặc mua trang bị':'',{cta:'Mở Trang Bị'});
+ add('reinforce','Cường hóa trang bị','Chọn món đồ đang sở hữu, xem phí và cường hóa một lần. Dùng nút xác nhận thật, không tự trừ tài nguyên.','equipment',strengthened,!firstWin?'Sau trận đầu':!(g.items||[]).length?'Chưa có trang bị':ctx.reinforceReady===false?'Chưa đủ tài nguyên hoặc đã đạt cấp tối đa':'',{cta:'Cường hóa'});
+ const techRows=ctx.techs||[];
+ const availableTech=techRows.find(t=>!t.done&&!t.blocked);
+ add('research','Nghiên cứu khoa kỹ','Quân Sư Phủ: chọn một khoa kỹ đủ điều kiện, xem chi phí và nghiên cứu để tăng sức mạnh hoặc sản lượng.','tech',research,!firstWin?'Sau trận đầu':availableTech?'':'Nâng Quân Sư Phủ hoặc tích lũy tài nguyên',{cta:'Nghiên cứu',selector:availableTech?'[data-research="'+availableTech.id+'"]':'[data-research]'});
+ const assigned=Object.values(g.nlContentC?.mobileTroopAssigned||{}).some(Boolean);
+ add('troops','Chọn binh chủng cho tướng','Mở Binh Chủng, xem sáu chỉ số và điều kiện Thành Chính, Doanh Trại, cấp Chỉ huy. Chỉ xác nhận dòng quân hợp lệ.','hero:troops',assigned,!firstWin?'Sau trận đầu':ctx.troop?.ready===false?'Cần mở điều kiện binh chủng tại Doanh Trại / cấp Chỉ huy':'' ,{cta:'Chọn binh chủng',heroId:ctx.troop?.heroId||null,troopId:ctx.troop?.troopId||null});
+ const canClaim=(ctx.tasks||[]).some(t=>!g.activity?.claimed?.includes(t.id)&&(g.activity?.counts?.[t.id]||0)>=t.target);
+ add('daily','Nhận thưởng nhiệm vụ','Nhiệm Vụ: nhận thưởng của nhiệm vụ ngày đã đủ tiến độ; các mục tiêu hướng dẫn không phát sinh thưởng riêng.','quests-native',(g.activity?.claimed||[]).length>0,!canClaim?'Chưa có nhiệm vụ ngày đủ điều kiện':'',{cta:'Nhận thưởng',selector:'[data-claim]:not([disabled])'});
+ // Native city catalogue: one goal per actual building ID, including
+ // compatibility facilities as optional routes, not mandatory blockers.
+ const ordered=[...(ctx.catalog?.buildings||[])].sort((a,b)=>(a.unlock?.hallLevel||1)-(b.unlock?.hallLevel||1));
+ const effects={taxCollectionBonus:'Tăng hiệu quả thu thuế',grainStorageFlat:'Tăng sức chứa Lương',silverStorageFlat:'Tăng sức chứa Bạc',equipmentOfferTier:'Mở bậc hàng trang bị',inventorySlotFlat:'Tăng ô kho đồ',heroTrainingXpMultiplierBonus:'Tăng kinh nghiệm huấn luyện',heroInheritanceFlat:'Hỗ trợ kế thừa',equipmentUpgradeDiscount:'Giảm phí nâng cấp trang bị',troopTierAccessFlat:'Hỗ trợ mở bậc quân',cavalryHpMultiplierBonus:'Tăng HP Kỵ binh',trialTowerAccessFlat:'Hỗ trợ Tháp Thí Luyện',reserveCapacityFlat:'Tăng kho quân dự bị',ironEscrowFlat:'Tăng sức chứa nguyên liệu',tradeRevenueMultiplierBonus:'Tăng thu nhập giao thương',huntRewardBonus:'Tăng thưởng săn bắn',navalShipCapacityFlat:'Tăng sức chứa thuyền',navalTradeTimeReduction:'Giảm thời gian mậu dịch biển',silverProductionMultiplierBonus:'Tăng sản lượng Bạc',navalTrainingXpMultiplierBonus:'Tăng hiệu quả luyện thủy quân',navalTradeCapacityFlat:'Hỗ trợ giao thương biển',navalDurabilityMultiplierBonus:'Tăng độ bền thủy quân',navalStorageFlat:'Tăng kho hải quân',heroSkillPowerMultiplierBonus:'Hỗ trợ sức mạnh chiến pháp',cityTaxCapacityFlat:'Tăng hạn mức thu thuế'};
+ const resource=b=>NL_GUIDE_RESOURCE_NAMES[b.production?.resource]||b.production?.resource;
+ for(const b of ordered){
+  const level=b.id==='nl_city_hall'?hall:Number(town.levels?.[b.id])||0,gate=b.unlock||{},compat=ctx.compat.includes(b.id);
+  const locks=[];if(gate.hallLevel&&hall<gate.hallLevel)locks.push('Thành Chính cấp '+gate.hallLevel);
+  if(gate.legacyBuilding&&(levels[gate.legacyBuilding]||0)<gate.minLevel)locks.push((ctx.legacyNames[gate.legacyBuilding]||gate.legacyBuilding)+' cấp '+gate.minLevel);
+  const cost=level<b.levelCap?ctx.cityCost(b,level+1):null;
+  const purpose=[b.production?'Sản xuất '+resource(b):'',...(b.effects||[]).map(e=>effects[e.target]||'Hỗ trợ '+String(e.consumer||b.category)),...(b.actions||[]).map(a=>a.label)].filter(Boolean).join(' · ')||'Quản lý công trình';
+  const pending=job?.id===b.id;
+  const reason=pending?'Đang xây cấp '+job.targetLevel:locks.length?'Cần '+locks.join(' và '):job?'Đang có công trình khác xây':level>=b.levelCap?'':!nlGuideAffordable(g,cost)?'Thiếu tài nguyên · '+nlGuideCost(cost):'';
+  const row={id:b.id,name:b.name,level,hallLevel:gate.hallLevel||1,maxLevel:b.levelCap,compat,ready:!locks.length,reason,cost,purpose,pending,gate:locks.join(' và ')};
+  buildings.push(row);
+  if(b.id==='nl_city_hall')continue; // alias of the same native palace; never charge twice.
+  add('build:'+b.id,'Xây '+b.name,purpose+'. '+(level?'Đã có cấp '+level:reason||'Mở cửa sổ công trình để xem phí và thời gian.'),'build:'+b.id,level>=1,reason,{cta:'Đến công trình',group:compat?'optional-city':'city',buildingId:b.id,hallLevel:row.hallLevel,cost});
+ }
+ for(const target of [...new Set(ordered.filter(b=>!ctx.compat.includes(b.id)).map(b=>b.unlock?.hallLevel||1))].filter(n=>n>2).sort((a,b)=>a-b)){
+  const cost=ctx.legacyCost('palace');
+  add('hall:'+target,'Thành Chính cấp '+target,'Mở nhóm công trình theo điều kiện cấp '+target+'. Mỗi lần dùng đúng nút nâng cấp Thành Chính.','legacy:palace',hall>=target,job?.id==='nl_city_hall'?'Thành Chính đang xây':hall<target-1?'Nâng lần lượt đến cấp '+(target-1):!nlGuideAffordable(g,cost)?'Thiếu tài nguyên · '+nlGuideCost(cost):'',{cta:'Nâng Thành Chính',group:'city',hallLevel:target,cost});
+ }
+ for(const id of ['barracks','academy','tavern']){
+  const current=Number(levels[id])||0,cost=ctx.legacyCost(id);
+  // Tavern has a real recruitment route; no pretend upgrade control.
+  if(id==='tavern')continue;
+  add('legacy:'+id,(ctx.legacyNames[id]||id)+' cấp 2',id==='barracks'?'Tăng sức chứa và khả năng dẫn quân. Mở cửa sổ nâng Doanh Trại hiện có.':'Mở thêm giới hạn nghiên cứu. Xem giá nâng Quân Sư Phủ.','legacy:'+id,current>=2,!nlGuideAffordable(g,cost)?'Thiếu tài nguyên · '+nlGuideCost(cost):'',{cta:'Đi tới công trình',group:'city',hallLevel:1,cost});
+ }
+ // All eight actual research rows; no parallel research currency or quote.
+ for(const t of techRows)add('research:'+t.id,'Nghiên cứu '+t.name,t.desc||'Xem chỉ số và chi phí tại Quân Sư Phủ.','tech',t.done,t.blocked,{group:'optional-tech',selector:'[data-research="'+t.id+'"]',cta:'Đến khoa kỹ',cost:t.cost});
+ // Hero features retain native per-hero conditions. Offer contextual lessons
+ // at actual system gates, never claim that a generic stage gate suffices.
+ for(const f of ctx.heroFeatures||[])add('hero:'+f.id,f.name,'Kiểm tra điều kiện của tướng đang sở hữu và nguyên liệu thật trong cửa sổ '+f.name+'. '+f.desc,'hero:'+f.id,f.done,f.blocked,{group:'optional-hero',cta:'Mở '+f.name});
+ const campaign=ctx.campaign||{},target=campaign.next;
+ const complete=!!campaign.complete;
+ for(const n of [3,5,10,20,28])add('milestone:'+n,'Thắng '+n+' NPC','Mốc hướng dẫn (không phải điều kiện mở khóa mới). Tiếp tục NPC đủ điều kiện trong Chinh Phạt.','campaign',p.mobileClears>=n,complete?'Đã hoàn tất chiến dịch':target?'':'Kiểm tra cấp Chỉ huy và cửa ải',{group:'milestone',cta:'Đi chinh phạt'});
+ add('campaign-next',complete?'Chiến dịch hoàn thành':target?'Chinh phạt '+target.name:'Tiếp tục chinh phạt',complete?'Đã hoàn thành toàn bộ bản đồ và NPC trong chiến dịch.':target?target.mapName+' · NPC '+(p.mobileClears+1)+'/'+(campaign.total||'?')+'. Kiểm tra đội hình, quân số và Quân lệnh trước khi xuất chiến.':'Kiểm tra cấp Chỉ huy, điều kiện mở bản đồ và tiến độ NPC. Không tự mở phó bản.','campaign',complete,target||complete?'':'Chưa có NPC đủ điều kiện',{group:'continuous',cta:'Đến NPC tiếp'});
+ // Priority is guidance only, not a new unlock. Preserve the opening sequence.
+ // Once the first battle is over, do practical preparation, then attainable
+ // city construction. During timed building or lack of resources, advance the
+ // campaign. Never force compatibility activities or costly side systems.
+ const pending=m=>!m.done&&!m.surpassed&&!m.blocked;
+ let next=missions.find(m=>m.group==='intro'&&pending(m));
+ if(!next&&firstWin)next=missions.find(m=>m.group==='main'&&pending(m));
+ if(!next&&firstWin){
+  const candidates=missions.filter(m=>m.group==='city'&&pending(m));
+  next=candidates.find(m=>m.id.startsWith('build:'))||candidates.find(m=>m.id.startsWith('legacy:'))||candidates.find(m=>m.id.startsWith('hall:'));
+ }
+ if(!next&&firstWin&&complete)next=missions.find(m=>['optional-city','optional-tech'].includes(m.group)&&pending(m));
+ if(!next)next=missions.find(m=>m.id==='campaign-next'&&pending(m));
+ if(!next&&!complete){
+  add('recover','Chuẩn bị tài nguyên và quân lực','Kiểm tra Chợ, Nông Trại, Mỏ Bạc, thu thuế và nhiệm vụ đã đạt. Bổ sung quân, rồi xem lại điều kiện chinh phạt.','city',false,'',{group:'continuous',cta:'Về thành trì'});
+  next=missions.at(-1);
+ }
+ return {missions,buildings,activeMission:next?.id||'',trained,complete,hall};
+}
 window.__NL_PLAYER_GUIDE_STATE__=()=>{
- const p=nlUnifiedProgression(game),levels={...game.buildings},trained=(game.heroDevelopment?.receipts||[]).some(r=>r.system==='training-batch');
- const done={nation:!!game.nationLocked||p.milestone>0,palace:levels.palace>=2,market:levels.market>=2,farm:levels.farm>=2,mine:levels.mine>=2,recruit:game.roster.includes('zhao'),formation:game.slots.includes('zhao')||game.slots.filter(Boolean).length>=5,campaign:p.milestone>0,training:trained};
- const missions=NL_PLAYER_GUIDE_LESSONS.map(([id,title,desc,cta],i)=>({id,title,desc,cta,done:!!done[id],surpassed:!done[id]&&(p.legacyClears>0||p.mobileClears>=2||p.mobileClears>0&&i<7)}));
- const buildings=typeof NL_CITY_CATALOG!=='undefined'?NL_CITY_CATALOG.buildings.map(b=>{
-  const gate=b.unlock||{},hall=Math.max(Number(levels.palace)||0,Number(game.nlCity?.levels?.nl_city_hall)||0);
-  return {id:b.id,name:b.name,level:Number(game.nlCity?.levels?.[b.id])||0,hallLevel:gate.hallLevel||1,
-   ready:(!gate.hallLevel||hall>=gate.hallLevel)&&(!gate.legacyBuilding||(levels[gate.legacyBuilding]||0)>=gate.minLevel),
-   compat:typeof NL_A2_COMPAT_BUILDINGS!=='undefined'&&NL_A2_COMPAT_BUILDINGS.includes(b.id)};
- }):[];
- return {legacyClears:p.legacyClears,mobileClears:p.mobileClears,roster:[...game.roster],slots:[...game.slots],selectedHero,battle:!!battle,trained,levels,missions,buildings,activeMission:missions.find(m=>!m.done&&!m.surpassed)?.id||''};
+ const p=nlUnifiedProgression(game);
+ const ownedGear=new Set(Object.values(game.gear||{}).flatMap(o=>Object.values(o||{})).filter(x=>x!=null).map(String));
+ const gearHeroId=game.roster.includes(game.heroDevelopment?.selectedHero)?game.heroDevelopment.selectedHero:game.roster[0];
+ const gearModels=typeof NL_ITEM_CATALOGUE!=='undefined'?NL_ITEM_CATALOGUE.equipment:null;
+ const ctx={catalog:typeof NL_CITY_CATALOG!=='undefined'?NL_CITY_CATALOG:null,
+  compat:typeof NL_A2_COMPAT_BUILDINGS!=='undefined'?NL_A2_COMPAT_BUILDINGS:[],
+  legacyNames:Object.fromEntries(Object.entries(BUILDINGS).map(([id,b])=>[id,b.name])),
+  legacyCost:id=>buildingCost(id),cityCost:(b,n)=>typeof nlCityHook!=='undefined'?nlCityHook.engine.nextCost(b,n):null,
+  heroCap:id=>heroCap(id),army:window.__NL_GUIDE_ARMY_STATUS__?.()||{},tasks:TASKS,
+  equipReady:gearModels?game.items.some(item=>{const model=gearModels.find(x=>x.id===item.base&&x.integration==='PLAYABLE');return !!model&&!ownedGear.has(String(item.uid))&&(game.hero[gearHeroId]?.level||0)>=(model.requiredLevel||1);}):undefined,
+  trainingReady:window.__NL_GUIDE_TRAINING_READY__?.(),
+  troop:p.milestone>0?window.__NL_GUIDE_TROOP_STATUS__?.():null,
+  reinforceReady:typeof nlItemApi==='undefined'?undefined:(game.items||[]).some(item=>{try{const cost=nlItemApi.reinforcementCost(item.lv,game,item.base),currency=Object.fromEntries(Object.entries(cost).filter(([k])=>Object.hasOwn(NL_GUIDE_RESOURCE_NAMES,k)));return nlGuideAffordable(game,currency)&&(cost.materials||[]).every(m=>(game.nlItemsV1?.stacks?.[m.id]||0)>=m.quantity);}catch(_e){return false;}}),
+  techs:Object.entries(TECHNOLOGY).map(([id,t])=>{
+   const lv=Number(game.technology?.[id])||0,cost=lv<t.max?techCost(id):null;
+   const blocked=lv>=t.max?'Đã tối đa':(game.buildings?.academy||0)<Math.ceil((lv+1)/NLR03_RESEARCH.progression.academyLevelsPerTechLevel)?'Cần nâng Quân Sư Phủ':!nlGuideAffordable(game,cost)?'Thiếu tài nguyên · '+nlGuideCost(cost):'';
+   return {id,name:t.name,desc:t.desc,done:lv>=1,blocked,cost};
+  }),heroFeatures:window.__NL_GUIDE_HERO_FEATURES__?.()||[],campaign:window.__NL_GUIDE_CAMPAIGN_TARGET__?.()||{}};
+ const journey=nlGuideJourney(game,p,ctx);
+ return {...journey,legacyClears:p.legacyClears,mobileClears:p.mobileClears,roster:[...game.roster],slots:[...game.slots],selectedHero,battle:!!battle,levels:{...game.buildings},army:ctx.army};
 };
+// Test only the read-only planner with native-shaped states; the browser QA
+// separately exercises real controls, exact payments and Save reload.
+if(window.__P2_ENABLE_QA__){
+ window.__NL_GUIDE_PLAN_QA__=nlGuideJourney;
+ window.__NL_GUIDE_NATIVE_QUOTE_QA__=Object.freeze({
+  building:id=>BUILDINGS[id]?structuredClone(buildingCost(id)):null,
+  research:id=>TECHNOLOGY[id]?structuredClone(techCost(id)):null,
+  garrison:id=>game.hero[id]?Math.max(0,Math.min(160,game.reserve,heroCap(id)-game.hero[id].troops)):0,
+  reinforcement:(uid,target)=>{const item=game.items.find(x=>String(x.uid)===String(uid));return item?structuredClone(nlItemApi.reinforcementCost(item.lv,game,item.base,target||item.lv+1)):null;},
+  task:id=>structuredClone(TASKS.find(t=>t.id===id)||null)
+ });
+}
 // Confirm the default faction by the same existing lock as another choice.
 const nlGuideNationRender=renderNation,nlGuideNationChange=changeNation;
 renderNation=function(){
@@ -58,18 +186,30 @@ window.__NL_PLAYER_GUIDE_ROUTE__=step=>{
  if(step==='formation'){
   if(game.roster.includes('zhao'))selectedHero='zhao';tab='formation';render();toast('Đặt Triệu Vân vào một ô trống.');return true;
  }
- if(['city','nation','campaign','barracks','quests','equipment','tech'].includes(step)){tab=step;render();if(step==='campaign')toast('Khiêu chiến NPC đang mở trong Chinh Phạt.');return true;}
+ if(['city','nation','campaign','barracks','quests','equipment','tech','tower','arena','world','heroes','journal'].includes(step)){tab=step;render();if(step==='campaign')toast('Khiêu chiến NPC đang mở trong Chinh Phạt.');return true;}
  return false;
 };
-// One permanent reviewable roadmap inside existing daily missions.
+// Select the existing city's panel, never the paid Build action.
+window.__NL_PLAYER_GUIDE_CITY__=id=>{
+ if(battle||!NL_CITY_CATALOG.buildings.some(b=>b.id===id))return false;
+ if(typeof NL_A2_COMPAT_BUILDINGS!=='undefined'&&NL_A2_COMPAT_BUILDINGS.includes(id))nlA2AdvancedCity=true;
+ const result=nlCityHook.panel.select(id);if(!result?.ok)return false;
+ tab='city';render();return true;
+};
+// One existing Nhiem Vu page. All goals and the full building catalogue
+// are available; collapsible chapters avoid hundreds of visible cards.
 const nlGuideQuestRender=renderQuests;
 renderQuests=function(){
- const p=window.__NL_PLAYER_GUIDE_STATE__(),done=p.missions.filter(m=>m.done||m.surpassed).length;
- const next=p.missions.find(m=>m.id===p.activeMission);
- const rows=p.missions.map((m,i)=>'<div class="nl-guide-mission" data-nl-guide-mission="'+m.id+'" data-status="'+(m.done?'done':m.surpassed?'surpassed':m.id===p.activeMission?'active':'pending')+'"><b>'+(i+1)+'. '+esc(m.title)+'</b><small> · '+(m.done?'Hoàn thành':m.surpassed?'Đã vượt giai đoạn':m.id===p.activeMission?'Đang thực hiện':'Tiếp theo')+'</small><p>'+esc(m.desc)+'</p></div>').join('');
- const groups=[...new Set(p.buildings.filter(b=>!b.compat).map(b=>b.hallLevel))].sort((a,b)=>a-b);
- const unlocks=groups.map(l=>'<p><b>Thành Chính '+l+':</b> '+p.buildings.filter(b=>!b.compat&&b.hallLevel===l).map(b=>esc(b.name)+(b.level?' (cấp '+b.level+')':b.ready?' (có thể xây)':' (chưa mở)')).join(' · ')+'</p>').join('');
- return nlGuideQuestRender.apply(this,arguments)+'<section class="panel mini-box nl-guide-roadmap" data-nl-guide-roadmap="1"><h3>Lộ trình tân thủ</h3><div class="nl-guide-roadmap-head"><b>'+done+'/'+p.missions.length+' mục tiêu đã qua · '+(next?esc(next.title):'Tiếp tục phát triển')+'</b><button type="button" class="gold-button" data-nl-guide-open="'+(p.activeMission||'campaign')+'">Đi tới</button></div><div class="nl-guide-mission-list">'+rows+'</div><details><summary>Đường phát triển sau trận đầu</summary><p>Doanh Trại: nhận Nghĩa Binh hoặc tuyển và cấp quân. <button class="dark-button" data-nl-guide-open="barracks">Đi tới</button></p><p>Trang bị: chọn tướng, mặc đồ trong kho rồi cường hóa khi đủ tài nguyên. <button class="dark-button" data-nl-guide-open="equipment">Đi tới</button></p><p>Khoa kỹ: nghiên cứu theo cấp Quân Sư Phủ. <button class="dark-button" data-nl-guide-open="tech">Đi tới</button></p><p>Nhiệm vụ ngày: xây thành, luyện tướng, chiêu binh, chiến thắng và nghiên cứu để nhận các phần thưởng hiện có.</p><p>Thắng NPC kế tiếp để mở tiến trình mới. <button class="dark-button" data-nl-guide-open="campaign">Chinh phạt</button></p></details><details><summary>Công trình mở theo cấp Thành Chính</summary><p>Hiện cấp '+(p.levels.palace||1)+'. Mở khóa không đồng nghĩa đã xây; cần đủ điều kiện và tài nguyên.</p>'+unlocks+'<p>Công trình mở rộng/tương thích nằm trong quản lý thành trì.</p><button class="dark-button" data-nl-guide-open="city">Mở thành trì</button></details></section>';
+ const p=window.__NL_PLAYER_GUIDE_STATE__(),next=p.missions.find(m=>m.id===p.activeMission);
+ const status=m=>m.done?'done':m.surpassed?'surpassed':m.id===p.activeMission?'active':m.blocked?'blocked':'pending';
+ const row=m=>'<div class="nl-guide-mission" data-nl-guide-mission="'+esc(m.id)+'" data-group="'+esc(m.group)+'" data-status="'+status(m)+'"><b>'+esc(m.title)+'</b><small>'+({done:'Hoàn thành',surpassed:'Đã vượt giai đoạn',active:'Đang thực hiện',blocked:'Chưa thực hiện được',pending:m.group==='optional-hero'?'Xem điều kiện':'Có thể thực hiện'}[status(m)])+'</small><p>'+esc(m.desc)+'</p>'+(m.blocked?'<p class="nl-guide-reason">'+esc(m.blocked)+'</p>':'')+(m.cost&&!m.done&&!m.surpassed?'<small>'+esc(nlGuideCost(m.cost))+'</small>':'')+(!m.done&&!m.surpassed?'<button type="button" class="dark-button" data-nl-guide-open="'+esc(m.id)+'">'+esc(m.cta)+'</button>':'')+'</div>';
+ const chapter=(title,groups,open=false)=>{
+  const rows=p.missions.filter(m=>groups.includes(m.group)),done=rows.filter(m=>m.done||m.surpassed).length;
+  return rows.length?'<details '+(open?'open':'')+'><summary>'+esc(title)+' · '+done+'/'+rows.length+'</summary><div class="nl-guide-mission-list">'+rows.map(row).join('')+'</div></details>':'';
+ };
+ const catalog=p.buildings.map(b=>'<div class="nl-guide-building"><b>'+esc(b.name)+'</b><small>Cấp '+b.level+'/'+b.maxLevel+' · '+esc(b.pending?'Đang xây':b.ready?'Đã mở':'Chưa mở')+(b.compat?' · Mở rộng':'')+'</small><p>'+esc(b.purpose)+'</p>'+(b.reason?'<p>'+esc(b.reason)+'</p>':'')+'<button class="dark-button" data-nl-guide-open="'+esc(b.id==='nl_city_hall'?'legacy:palace':'build:'+b.id)+'">Xem công trình</button></div>').join('');
+ const legacy=(typeof NL_CITY_CATALOG!=='undefined'?NL_CITY_CATALOG.legacy:[]).map(b=>'<div class="nl-guide-building"><b>'+esc(b.label)+'</b><small>Cấp '+(p.levels[b.id]||0)+' · Có sẵn</small><p>'+esc(BUILDINGS[b.id]?.desc||b.function||'')+'</p><button class="dark-button" data-nl-guide-open="'+esc(b.id==='barracks'?'barracks':b.id==='tavern'?'hero:recruit':b.id==='academy'?'tech':'legacy:'+b.id)+'">Đi tới</button></div>').join('')+'<div class="nl-guide-building"><b>Tửu Quán</b><small>Cấp '+(p.levels.tavern||1)+'</small><p>Chiêu mộ danh tướng theo điều kiện của từng đường tuyển.</p><button class="dark-button" data-nl-guide-open="hero:recruit">Mở Tửu Quán</button></div>';
+ return nlGuideQuestRender.apply(this,arguments)+'<section class="panel mini-box nl-guide-roadmap" data-nl-guide-roadmap="1"><h3>Lộ trình tân thủ & phát triển</h3><div class="nl-guide-roadmap-head"><div><b>'+(next?'Tiếp theo: '+esc(next.title):'Đã hoàn thành mục tiêu chính hiện có')+'</b><p>Đề xuất theo Save hiện tại; không khóa chức năng và không tự nhận thưởng.</p></div>'+(next?'<button class="gold-button" data-nl-guide-open="'+esc(next.id)+'">Đi tới</button>':'')+'<button class="dark-button" data-nl-guide-open="campaign">Chinh phạt</button></div>'+chapter('I · Lập quốc và trận đầu',['intro'],!p.mobileClears)+chapter('II · Quân nhu, trang bị, khoa kỹ',['main'],!!p.mobileClears&&!!next&&next.group==='main')+chapter('III · Kiến thiết và mở công trình',['city'],next?.group==='city')+chapter('IV · Chinh phạt chính tuyến',['milestone','continuous'],next?.group==='continuous')+chapter('V · Phát triển tướng và khoa kỹ',['optional-hero','optional-tech'])+chapter('VI · Công trình mở rộng',['optional-city'])+'<details><summary>Tất cả công trình và chức năng · '+(p.buildings.length+7)+' bản ghi danh mục + Tửu Quán (Thành Chính dùng chung)</summary><div class="nl-guide-mission-list">'+legacy+catalog+'</div></details></section>';
 };
 if(window.__P2_ENABLE_QA__)window.__NL_PROGRESS_QA__=Object.freeze({snapshot:()=>nlUnifiedProgression(),gate:n=>nlProgressionGate(n)});
 // Shared recruit transaction. Adapters retain their verified route-specific rules;

@@ -758,10 +758,10 @@ function mobileTroopQuote(t){
   silver:tier===0?0:250*tier*tier,merit:tier<3?0:20*tier*tier};
 }
 // Shared exact-ID eligibility/quote for the hero and Barracks controls.
-function mobileTroopChoice(id,tid){
+function mobileTroopChoice(id,tid,projection=null){
  const t=MOBILE_TROOP_SELECTABLE.get(String(tid));
  if(!t)return {id:String(tid),allowed:false,reasons:['Không phải binh chủng bộ chiến có thể chọn']};
- const q=mobileTroopQuote(t),reasons=[],active=mobileTroopAssigned(id)?.id===t.id;
+ const q=mobileTroopQuote(t),reasons=[],active=projection?projection.assigned?.[id]===t.id:mobileTroopAssigned(id)?.id===t.id;
  if(!owned(id))reasons.push('Chưa sở hữu võ tướng');
  if(battle)reasons.push('Đang chiến đấu');
  if(!mobileHeroTroopAllowed(id,t.type))reasons.push('Tướng không tương thích dòng quân');
@@ -769,9 +769,10 @@ function mobileTroopChoice(id,tid){
  // C03: require the existing scoped main city for new advanced troop purchases.
  if(nat(game.nlCity?.levels?.nl_city_hall)<q.hall)reasons.push('Thành Chính cấp '+q.hall);
  if((game.buildings?.barracks||0)<q.barracks)reasons.push('Doanh Trại cấp '+q.barracks);
- if(state().mobileCommanderLevel<q.commander)reasons.push('Chỉ huy cấp '+q.commander);
+ if((projection?projection.commander:state().mobileCommanderLevel)<q.commander)reasons.push('Chỉ huy cấp '+q.commander);
  if(game.silver<q.silver)reasons.push('Thiếu '+fmt(q.silver-game.silver)+' Bạc');
- if(nlAState().merit<q.merit)reasons.push('Thiếu '+fmt(q.merit-nlAState().merit)+' Chiến công');
+ const merit=projection?projection.merit:nlAState().merit;
+ if(merit<q.merit)reasons.push('Thiếu '+fmt(q.merit-merit)+' Chiến công');
  return {id:t.id,name:t.name,tier:t.tier,type:t.type,quote:q,active,allowed:reasons.length===0,reasons};
 }
 function mobileTroopCanSelect(id,tid){return mobileTroopChoice(id,tid).allowed;}
@@ -5906,6 +5907,34 @@ function nextNpc(){
    const n=m.npcs.find(n=>campaignNpcReady(NPC.get(n.id),s));if(n)return {map:m,n};
  }return null;
 }
+function nlGuideCommanderLevel(){
+ return Math.min(440,Math.max(10,nat(game.nlContentC?.mobileCommanderLevel),10+2*window.__NL_MOBILE_CLEAR_COUNT__(game)));
+}
+window.__NL_GUIDE_TROOP_STATUS__=()=>{
+ const assigned=game.nlContentC?.mobileTroopAssigned||{};
+ if(Object.values(assigned).some(Boolean))return {ready:true,assigned:true};
+ const projection={assigned,commander:nlGuideCommanderLevel(),merit:nat(game.nlClassicA?.merit)};
+ const heroes=[...new Set((game.slots||[]).filter(owned).concat((game.roster||[]).filter(owned)))];
+ for(const heroId of heroes){
+  const allowed=mobileHeroAllowedTypes(heroId);
+  for(const t of MOBILE_TROOP_SELECTABLE.values()){
+   if(!allowed.has(t.type))continue;
+   if(mobileTroopChoice(heroId,t.id,projection).allowed)return {ready:true,heroId,troopId:t.id};
+  }
+ }
+ return {ready:false};
+};
+window.__NL_GUIDE_CAMPAIGN_TARGET__=()=>{
+ const saved=game.nlContentC||{};
+ const level=nlGuideCommanderLevel();
+ const projected={cleared:saved.cleared||{},mobileCommanderLevel:level};
+ for(const m of MAPS){if(!campaignMapReady(m,level))continue;
+  const n=m.npcs.find(n=>campaignNpcReady(NPC.get(n.id),projected));
+  if(n)return {next:{id:n.id,name:n.name,mapId:m.id,mapName:m.name},total:NPC.size,level,complete:false};
+ }
+ const actual=mobileCampaignProgress(game);
+ return {next:null,total:NPC.size,level,complete:actual.campaignComplete};
+};
 function jumpNextNpc(){if(battle)return false;const x=nextNpc();if(!x)return false;
  search='';mapId=x.map.id;mapPage=Math.floor(MAP_INDEX.get(mapId)/20);npcPage=Math.floor(NPC.get(x.n.id).index/4);save();render();return true;
 }
@@ -5994,8 +6023,8 @@ function nlA02EnlistQuote(){
 // Two claims of 80 soldiers per local day are PROJECT_SIMULATED (not a VNG formula).
 // Optional recovery only; paid native enlist(), costs, tech and battle are unchanged.
 const NL_A02_MILITIA_CLAIMS=2,NL_A02_MILITIA_PER_CLAIM=80;
-function nlA02MilitiaQuote(){
- const old=state().nlMilitiaA02;
+function nlA02MilitiaQuote(current=state()){
+ const old=current.nlMilitiaA02;
  const day=contentBudgetDay(old?.day,dayId());
  const claimed=old?.day===day?Math.min(NL_A02_MILITIA_CLAIMS,nat(old?.claimed)):0;
  const paidQuote=nlA02EnlistQuote();
@@ -6003,6 +6032,7 @@ function nlA02MilitiaQuote(){
  return {day,claimed,remaining:NL_A02_MILITIA_CLAIMS-claimed,gain,
   allowed:!battle&&!!game.buildings?.barracks&&claimed<NL_A02_MILITIA_CLAIMS&&gain>0};
 }
+window.__NL_GUIDE_ARMY_STATUS__=()=>({enlist:nlA02EnlistQuote(),militia:nlA02MilitiaQuote(game.nlContentC||{})});
 function nlA02MilitiaClaim(){
  const quote=nlA02MilitiaQuote();
  if(!quote.allowed)return false;
