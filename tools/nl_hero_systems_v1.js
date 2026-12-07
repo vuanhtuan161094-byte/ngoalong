@@ -1157,6 +1157,18 @@ function bindBattleHeroPortraits(root){
  });
  nlhSyncBattleCardStats(root);
 }
+// CI #694: P2 applies each frame and refreshes the native roster synchronously.
+ // Mirror its committed HP/morale into the existing desktop cards in that same
+ // presentation pass. The 250 ms poll remains a fallback, not the event owner.
+ if(typeof renderBattleMobileRoster==='function'){
+  const nlhPriorBattleMobileRoster=renderBattleMobileRoster;
+  renderBattleMobileRoster=function(){
+   const out=nlhPriorBattleMobileRoster.apply(this,arguments);
+   const root=document.querySelector('#battle-mount .battle-window');
+   if(root&&battle&&battle.mode!=='cltq'&&root.querySelector('.nl-battle-hero-strip'))nlhSyncBattleCardStats(root);
+   return out;
+  };
+ }
 function nlhBattleArmySummary(side){const live=side.filter(u=>u.hp>0),soldiers=live.reduce((n,u)=>n+Math.max(0,Number(u.troops)||0),0);return nlhFmt(live.length)+'/'+nlhFmt(side.length)+' tướng · '+nlhFmt(soldiers)+' quân';}
 function nlhSyncBattleVersus(header,left,right){
  if(!header||!battle||battle.mode==='cltq')return;
