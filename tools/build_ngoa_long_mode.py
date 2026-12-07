@@ -431,6 +431,15 @@ def build(source: str) -> str:
         "if(['city','barracks'].includes(tab)){const openDetail=tab==='city'&&document.getElementById('detail-building');if(openDetail){renderResources();document.dispatchEvent(new CustomEvent('nl:passive-resource-update'));}else render();}else renderResources();",
         "passive production keeps the existing building detail open",
     )
+    # The retained CL-P3 compatibility economy also runs on the native timer.
+    # Its receipt/credit/upkeep path must stay intact, but it must not replace
+    # a selected legacy building merely to refresh passive resource readouts.
+    source = replace_once_or_same(
+        source,
+        "eco.receipts.unshift(receipt);eco.receipts=eco.receipts.slice(0,100);save();if(['city','world','barracks'].includes(tab)){render();}else renderResources();return receipt;",
+        "eco.receipts.unshift(receipt);eco.receipts=eco.receipts.slice(0,100);save();if(tab==='city'&&document.getElementById('detail-building')){renderResources();document.dispatchEvent(new CustomEvent('nl:passive-resource-update'));}else if(['city','world','barracks'].includes(tab)){render();}else renderResources();return receipt;",
+        "CL-P3 passive compatibility economy preserves selected city detail",
+    )
     base_morale = "function p2Morale(u,delta){u.morale=p2Clamp((u.morale||0)+delta,0,130);}"
     source_morale = "function p2Morale(u,delta){const cap=Math.max(130,Math.min(200,Number(u?.nlSourceMoraleCap)||0));u.morale=p2Clamp((u.morale||0)+delta,0,cap);}"
     if base_morale in source:

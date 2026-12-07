@@ -346,12 +346,22 @@ with sync_playwright() as p:
     assert alternate.locator('#detail-building [data-upgrade="palace"]:visible').count()==1
     t0=alternate.evaluate("()=>__P2_QA__.getGame()")
     alternate.clock.set_fixed_time(datetime.fromtimestamp((t0["lastTick"]+10000)/1000,tz=timezone.utc))
-    alternate.wait_for_function("()=>__P2_QA__.getGame().lastTick>"+str(t0["lastTick"]),timeout=15000)
+    # Both the original 10-second production tick AND retained CL-P3 economy
+    # settle on this same timer. Verify both, without changing their accounting.
+    alternate.wait_for_function("""prior=>{const g=__P2_QA__.getGame();return g.lastTick>prior.base&&g.cltq.economy.lastAt>prior.compat}""",arg={"base":t0["lastTick"],"compat":t0["cltq"]["economy"]["lastAt"]},timeout=15000)
+    alternate.evaluate("""async()=>{for(let i=0;i<5;i++)await new Promise(requestAnimationFrame)}""")
     t1=alternate.evaluate("()=>__P2_QA__.getGame()")
+    eco0,eco1=t0["cltq"]["economy"],t1["cltq"]["economy"]
+    assert eco1["seq"]==eco0["seq"]+1,(eco0["seq"],eco1["seq"])
+    receipt=eco1["receipts"][0]
+    assert receipt["id"]=="economy-"+str(eco0["seq"]) and receipt["ticks"]>=1,receipt
+    assert t1["wood"]==t0["wood"]+receipt["produced"]["wood"],receipt
+    assert t1["version"]==t0["version"]==5
     assert t1["silver"]>t0["silver"] and t1["grain"]>t0["grain"] and t1["buildings"]==t0["buildings"]
     assert alternate.evaluate("()=>window.__keepDetail===document.getElementById('detail-building')"),"passive resource tick must not close selected building"
     assert alternate.locator('#detail-building [data-upgrade="palace"]:visible').count()==1
-    print("PASS passive production keeps selected building mounted",flush=True)
+    print("PASS passive production keeps selected building mounted; both native and CL-P3 economy settled",flush=True)
+    alternate.screenshot(path=str(OUT/"10-passive-building-retained.png"))
     assert not errors,errors
     (OUT/"report.json").write_text(json.dumps({"status":"PASS","source":"fresh Save visible native controls","save":5,"progress":result["progress"],"trainingDebit":700,"constructionCompleted":True,"paidEnlist":True,"garrison":True,"equipmentAndResearch":True,"nativeDailyClaim":True,"nextNpc":next_target,"errors":errors},indent=2))
     print("PASS guided nation, native opening upgrades, free recruit, deployment, battle, training, militia, garrison, gear, reinforcement, research, timed city settlement, roadmap, reload")

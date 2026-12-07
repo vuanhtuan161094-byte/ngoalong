@@ -1,14 +1,14 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "TOTAL_PERFORMANCE_UX_ACCEPTANCE_PENDING_CI",
+  "status": "FINAL_EXACT_HEAD_PASSIVE_COMPAT_RENDER_PENDING_CI",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "User-selected route preference separate from temporary guided route; exact-build Chromium performance diagnostics",
-  "acceptance": "CI #692 confirmed inline reinforcement, native countdown and daily claim before one-click roadmap return failed. Candidate fixes verified navigation blocker and collects measured diagnostic evidence. Passive building identity and final reload still pending.",
-  "known_full_regression": "#692 data/gameplay/Save and 18 chibi PASS; inline reinforcement, detail, research, countdown, daily claim assertions reached; one-click roadmap FAIL; Desktop #148 and WLY2 #189 PASS. #690 remains canonical release.",
+  "current_screen": "Preserve selected city detail through both original production and CL-P3 compatibility economy",
+  "acceptance": "CI #693 roadmap/countdown/inline settlement/reload passed before final passive detail assertion failed. Verified second CL-P3 passive render owner in committed index.html; candidate changes presentation branch only and verifies both receipts/clocks. Actual short headless Chromium diagnostics logged; long-session/device testing pending.",
+  "known_full_regression": "#693 data/gameplay/Save and guided roadmap/inline/countdown/reload passed before final passive detail FAIL. Desktop #149 PASS. #690 remains last canonical release.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
   "canonical_candidate": {
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "TOTAL_PERFORMANCE_UX_EXACT_HEAD_PENDING"
+    "current_recovery": "EXACT_HEAD_PASSIVE_COMPAT_RENDER_GATE_PENDING"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -79,11 +79,11 @@
     }
   },
   "latest_reviewed_build": {
-    "code_sha": "70db1173396de04fad1e23717c6c2cfb4557e6b7",
-    "sha256": "4c393c4a3526d8996e137ad9bb0ee924cc83a34c1c239acc6a6bb9686303b312",
-    "visual": "DESKTOP_148_WLY2_189_PASS",
-    "focused": "CI_692_GAMEPLAY_SAVE_PASS_ROADMAP_RETURN_FAIL",
+    "code_sha": "8a52bb66ab46867fa97d1e9ac8658ceb661c916c",
+    "sha256": "be2fc01fe26e3480b291315f842e711c6aaa2a3860ade758dd5906cb707341ed",
+    "visual": "DESKTOP_149_PASS",
+    "focused": "CI_693_GAMEPLAY_SAVE_ROADMAP_PASS_PASSIVE_DETAIL_FAIL",
     "classification": "BLOCKED_NOT_PLAYER_DELIVERY",
-    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47776745061/artifacts/16042307571"
+    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47781051051/artifacts/16042539756"
   }
 }
