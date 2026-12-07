@@ -359,19 +359,25 @@ def main() -> None:
         mobile.evaluate("""() => {
           const q=window.__P2_QA__,game=q.getGame();
           game.cleared=[];game.silver=100000;
-          game.nlContentC={...(game.nlContentC||{}),mobileCommanderLevel:10,mobileCommanderXp:800,mobileHeroMaterials:{}};
+          game.nlContentC={...(game.nlContentC||{}),mobileCommanderLevel:10,mobileCommanderXp:800,mobileHeroMaterials:{},merchantEconomyBudget:{}};
           game.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};q.setGame(game);
         }""")
         visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="shop"]').click()
         visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("458")
-        exact_material_buy = visible_window(
-            mobile, '[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"]'
-            '[data-nli-item-id="mobile-vng-item-458"]')
-        if exact_material_buy.count() == 1 and exact_material_buy.is_enabled():
-            exact_material_buy.click()
-        exact_material_bought = state(mobile)
-        check("source-exact awakening bundle is purchasable in the live item shop",
-              exact_material_buy.count() == 1 and exact_material_bought["nlItemsV1"]["stacks"].get("mobile-vng-item-458") == 1)
+        # Earned-only route: verify the removed shop button and the canonical
+        # engine rejection, then open an already-owned source reward fixture.
+        exact_material_buy = mobile.locator('[data-nl-consumables-bridge] [data-nli-item-action="buy-source-bundle"][data-nli-item-id="mobile-vng-item-458"]:visible')
+        merchant_probe=mobile.evaluate("window.__NL_ITEM_QA__.economyMerchantProbe()")
+        print("NL_ECONOMY_MERCHANT_PROBE "+json.dumps(merchant_probe,ensure_ascii=False),flush=True)
+        check("actual catalogue rejects instant awakening purchase, enforces tower and shared merchant quotas, and prices deterministic gold safely",
+              exact_material_buy.count()==0 and merchant_probe.get("earnedOnly") and merchant_probe.get("towerBlocked")
+              and merchant_probe.get("towerOnce") and merchant_probe.get("rareShared") and merchant_probe.get("xpShared")
+              and merchant_probe.get("coinNoProfit") and merchant_probe.get("save")==5)
+        mobile.evaluate("""()=>{
+          const q=window.__P2_QA__,g=q.getGame();
+          g.nlItemsV1.stacks['mobile-vng-item-458']=1;
+          q.setGame(g);
+        }""")
         visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-mode="bag"]').click()
         visible_window(mobile, '[data-nl-consumables-bridge] [data-nli-item-search]').fill("458")
         exact_material_card = visible_window(mobile, '[data-nl-consumables-bridge] [data-nl-art-item="mobile-vng-item-458"]')

@@ -306,6 +306,10 @@ function nlAState(){
   a.orders=Math.min(NL_A_ORDERS_CAP,a.orders);
   return a;
 }
+// Daily legacy tasks, arena and tower must not reopen after a clock rollback.
+// Existing daily counters, receipts, and future-dated imported saves are retained.
+const nlAOriginalResetDaily=resetDaily;
+resetDaily=function(){if(game.activity&&nlABudgetDay(game.activity.day,dayId())!==dayId())return;return nlAOriginalResetDaily.apply(this,arguments);};
 // Added to the already migrated v5 game; no delete/rename of old state.
 nlAState();save();
 const nlAOldResourceView=renderResources;

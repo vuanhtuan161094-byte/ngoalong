@@ -34,7 +34,8 @@ function nlhsState(){
   for(const id of game.roster||[])if(!Array.isArray(s.refundLedger[id]))s.refundLedger[id]=s.receipts.filter(r=>r?.heroId===id&&r.currency&&r.materials).map(r=>({...r}));
   if(!s.firstClearClaims||typeof s.firstClearClaims!=='object'||Array.isArray(s.firstClearClaims))s.firstClearClaims={};
   for(const r of s.receipts)if(r?.system==='rewards'&&Number.isInteger(r.stage))s.firstClearClaims[r.stage]=true;
-  if(!s.materialShop||typeof s.materialShop!=='object'||Array.isArray(s.materialShop)||s.materialShop.day!==dayId())s.materialShop={day:dayId(),counts:{}};
+  const materialDay=typeof nlABudgetDay==='function'?nlABudgetDay(s.materialShop?.day,dayId()):dayId();
+  if(!s.materialShop||typeof s.materialShop!=='object'||Array.isArray(s.materialShop)||s.materialShop.day!==materialDay)s.materialShop={day:materialDay,counts:{}};
   if(!s.materialShop.counts||typeof s.materialShop.counts!=='object'||Array.isArray(s.materialShop.counts))s.materialShop.counts={};
   if(!s.artModes||typeof s.artModes!=='object'||Array.isArray(s.artModes))s.artModes={};
   for(const id of Object.keys(NL_HS.materialCatalog))if(!Number.isSafeInteger(s.materials[id])||s.materials[id]<0)s.materials[id]=0;

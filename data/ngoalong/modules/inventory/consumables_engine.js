@@ -158,10 +158,14 @@
       requireOk(safe(old)&&Number.isSafeInteger(old+qty),'RESOURCE_OVERFLOW');
       next[name]=old+qty;
     }
+    function effectiveWeek(state,at=Date.now()){
+      const current=weeklyPeriod(at),prior=state?.nlContentC?.weeklyCampaign?.weekKey;
+      return current&&typeof prior==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(prior)&&prior>current?prior:current;
+    }
     function ensureWeeklyCampaign(state,at){
       requireOk(state&&typeof state==='object','BAD_WEEKLY_STATE');
       if(!state.nlContentC||typeof state.nlContentC!=='object')state.nlContentC={};
-      const key=weeklyPeriod(at);requireOk(key,'BAD_WEEKLY_PERIOD');
+      const key=effectiveWeek(state,at);requireOk(key,'BAD_WEEKLY_PERIOD');
       let week=state.nlContentC.weeklyCampaign;
       if(!week||week.weekKey!==key||typeof week!=='object'||Array.isArray(week))
         state.nlContentC.weeklyCampaign=week={weekKey:key,counts:{},claimed:[],skipped:[]};
@@ -171,7 +175,7 @@
       return week;
     }
     function weeklyTasks(state,at=Date.now()){
-      const key=weeklyPeriod(at),stored=state?.nlContentC?.weeklyCampaign;
+      const key=effectiveWeek(state,at),stored=state?.nlContentC?.weeklyCampaign;
       const week=stored?.weekKey===key?stored:{counts:{},claimed:[],skipped:[]};
       return WEEKLY_TASKS.map(task=>({id:task.id,name:task.name,weekKey:key,target:task.target,
         progress:Math.min(task.target,safe(week.counts?.[task.id])?week.counts[task.id]:0),
@@ -190,7 +194,7 @@
       }catch(e){return {ok:false,state,code:e.code||'BAD_WEEKLY_PROGRESS'};}
     }
     function claimWeeklyTask(state,id,receipt,at=Date.now()){
-      const key=weeklyPeriod(at);
+      const key=effectiveWeek(state,at);
       return execute(state,'CLAIM_WEEKLY_TASK',id,[key],receipt,(next)=>{
         const task=WEEKLY_TASK_BY_ID.get(id),week=ensureWeeklyCampaign(next,at);
         requireOk(task,'UNKNOWN_WEEKLY_TASK');
@@ -202,7 +206,7 @@
       });
     }
     function completeWeeklyTask(state,id,option,receipt,at=Date.now()){
-      const key=weeklyPeriod(at);
+      const key=effectiveWeek(state,at);
       return execute(state,'COMPLETE_WEEKLY_TASK',id,[option,key],receipt,(next,m)=>{
         const row=get(id),rule=row.effectRule;
         requireOk(row.category==='consumable'&&rule?.kind==='COMPLETE_WEEKLY_TASK'&&
@@ -218,6 +222,34 @@
       });
     }
     // Purchases and opening use the same receipt-protected inventory ledger.
+    function merchantPeriod(state,kind,at=Date.now()){
+      const d=new Date(at);if(!Number.isFinite(d.getTime()))return null;
+      const current=kind==='RARE_WEEKLY'?weeklyPeriod(at):d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+      const old=state.nlContentC?.merchantEconomyBudget?.[kind]?.period;
+      return typeof old==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(old)&&old>current?old:current;
+    }
+    function shopAvailability(state,id,at=Date.now()){
+      const row=items[id],policy=row?.acquisitionRule?.economyPolicy;
+      if(!policy)return {ok:true};
+      if(policy.kind==='TOWER_MILESTONE'){
+        const base=Math.min(20,Math.max(0,safe(state.towerFloor)?state.towerFloor:0)),extra=Math.min(480,Math.max(0,safe(state.nlContentC?.extraFloor)?state.nlContentC.extraFloor:0)),floor=base+extra;
+        if(state.nlContentC?.merchantTowerClaims?.[id])return {ok:false,code:'TOWER_MILESTONE_ALREADY_BOUGHT',label:'Đã nhận mốc tháp'};
+        if(floor<policy.floor)return {ok:false,code:'TOWER_MILESTONE_REQUIRED',label:'Vượt tầng '+policy.floor+' ('+floor+'/'+policy.floor+')'};
+        return {ok:true,label:'Một lần / mốc tháp'};
+      }
+      const kind=policy.kind;if(!['RARE_WEEKLY','XP_DAILY'].includes(kind))return {ok:false,code:'INVALID_MERCHANT_POLICY'};
+      const period=merchantPeriod(state,kind,at),prior=state.nlContentC?.merchantEconomyBudget?.[kind];
+      if(!period)return {ok:false,code:'INVALID_MERCHANT_PERIOD'};
+      if(prior?.period===period&&prior.used>=1)return {ok:false,code:'MERCHANT_BUDGET_USED',label:kind==='RARE_WEEKLY'?'Hết lượt vật tư hiếm tuần':'Hết lượt EXP hôm nay'};
+      return {ok:true,period,label:kind==='RARE_WEEKLY'?'1 vật tư hiếm / tuần':'1 rương EXP / ngày'};
+    }
+    function economyShopGuard(next,row,quantity=1){
+      const policy=row.acquisitionRule?.economyPolicy;if(!policy)return;
+      requireOk(quantity===1,'MERCHANT_BUDGET_QUANTITY');const q=shopAvailability(next,row.id);
+      requireOk(q.ok,q.code);const c=next.nlContentC||(next.nlContentC={});
+      if(policy.kind==='TOWER_MILESTONE'){c.merchantTowerClaims=c.merchantTowerClaims||{};c.merchantTowerClaims[row.id]=true;return;}
+      c.merchantEconomyBudget=c.merchantEconomyBudget||{};c.merchantEconomyBudget[policy.kind]={period:q.period,used:1};
+    }
     function awakeningShopGuard(next,row){
       const policy=row.acquisitionRule?.awakeningPolicy;
       requireOk(policy!=='EARNED_ONLY','AWAKENING_EARNED_ONLY');
@@ -234,7 +266,7 @@
         const rule=row.effectRule;
         requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','DIVORCE_BEAUTY'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
-        awakeningShopGuard(next,row);
+        awakeningShopGuard(next,row);economyShopGuard(next,row);
         if(rule.kind==='SOURCE_EVENT_COLLECTION'){
           requireOk(!next.nlContentC?.sourceEventCollections?.[rule.collectionId],'COLLECTION_ALREADY_CLAIMED');
           requireOk(!(m.stacks[id]>0),'COLLECTION_TOKEN_ALREADY_OWNED');
@@ -249,7 +281,7 @@
         const row=get(id),q=row.acquisitionRule;
         requireOk(row.category==='material'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_MATERIAL_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
-        awakeningShopGuard(next,row);
+        awakeningShopGuard(next,row);economyShopGuard(next,row);
         requireOk(safe(next.silver)&&next.silver>=q.shopCost.silver,'INSUFFICIENT_RESOURCES');
         next.silver-=q.shopCost.silver;addStack(m,id,1);return {id,quantity:1,silver:q.shopCost.silver};
       });
@@ -259,7 +291,7 @@
         const row=get(id),q=row.acquisitionRule;
         requireOk(row.category==='material'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0&&safe(quantity)&&quantity>0&&quantity<=10000,'NOT_SOURCE_MATERIAL_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
-        requireOk(q.awakeningPolicy!=='ONE_TIME'||quantity===1,'AWAKENING_ONE_TIME_QUANTITY');awakeningShopGuard(next,row);
+        requireOk(q.awakeningPolicy!=='ONE_TIME'||quantity===1,'AWAKENING_ONE_TIME_QUANTITY');awakeningShopGuard(next,row);economyShopGuard(next,row,quantity);
         const cost=q.shopCost.silver*quantity;
         requireOk(safe(cost)&&safe(next.silver)&&next.silver>=cost,'INSUFFICIENT_RESOURCES');
         next.silver-=cost;addStack(m,id,quantity);return {id,quantity,silver:cost,classification:'SIMULATED_FALLBACK'};
@@ -771,7 +803,7 @@
         effect:row.integration==='PLAYABLE'?copy(row.effectRule):null,
         provenance:row.provenance.classification};
     }
-    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,giveBeautyGiftForSilver,quoteBeautyDivorce,divorceBeauty,grantAwakeningSupply,grantCampaignDropWallets,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
+    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,shopAvailability,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,giveBeautyGiftForSilver,quoteBeautyDivorce,divorceBeauty,grantAwakeningSupply,grantCampaignDropWallets,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
   }
   return {createModule,validatePack};
 });

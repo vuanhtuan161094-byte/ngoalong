@@ -805,6 +805,58 @@ function nlApplyAwakeningAcquisitionPolicy(){
  return audit;
 }
 const NL_AWAKENING_ACQUISITION_AUDIT=nlApplyAwakeningAcquisitionPolicy();
+// DEEP ECONOMY: preserve source quantities and original identities. Apply only
+// to simulated purchase routes, never to first-clear awards or owned stock.
+function nlApplyEconomyMerchantPolicy(){
+ const items=NL_ITEM_CATALOGUE.items.filter(r=>r.integration==='PLAYABLE'),gear=NL_ITEM_CATALOGUE.equipment.filter(r=>r.integration==='PLAYABLE');
+ const lookup=new Map(items.map(r=>[r.id,r]));
+ // Upper bound on actual Gold -> equipment -> Silver liquidation, derived
+ // from the same executable gear catalogue. Promotion fees already cover
+ // the difference in sale value; no new exchange currency.
+ const goldRate=Math.ceil(Math.max(0,...gear.filter(r=>r.acquisitionRule?.kind==='SHOP'&&r.acquisitionRule?.shopCost?.gold>0&&r.mobileSale?.currency==='silver')
+  .map(r=>r.mobileSale.amount/r.acquisitionRule.shopCost.gold)));
+ const audit=[];
+ const high={orders:1,merit:10000,'seal-credit':10000,'hero-soul':10000,'tempering-stone':100,reserve:600};
+ function outputsFor(row,seen=new Set()){
+  if(seen.has(row.id))return {cash:0,rare:false,xp:false,random:false,cycle:true};
+  const chain=new Set(seen);chain.add(row.id);const rule=row.effectRule||{},random=!!rule.randomOne||rule.kind==='SOURCE_CHOICE_EXCHANGE';
+  const parts=[];
+  for(const x of rule.outputs||[]){
+   const n=(x.maxQty||x.qty||0)*(x.factor||1),nested=x.wallet==='stack'&&lookup.has(x.itemId)?outputsFor(lookup.get(x.itemId),chain):null;
+   const sale=x.wallet==='equipment-lottery'?Math.max(x.consolationSilver||0,...gear.filter(g=>Number(g.sourceQuality)===x.quality&&g.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&g.mobileSale?.currency==='silver').map(g=>g.mobileSale.amount)):0;
+   const cash=x.wallet==='silver'||x.wallet==='grain'?n:x.wallet==='gold'?n*goldRate:x.wallet==='equipment-lottery'?sale:nested?n*nested.cash:0;
+   parts.push({cash,rare:x.wallet==='gold'||(Object.hasOwn(high,x.wallet)&&n>=high[x.wallet])||x.wallet==='equipment-lottery'||!!nested?.rare,xp:x.wallet==='commander-xp'||!!nested?.xp,random:!!nested?.random||x.wallet==='equipment-lottery',cycle:!!nested?.cycle});
+  }
+  for(const [id,n] of Object.entries(rule.stacks||{})){const nested=lookup.has(id)?outputsFor(lookup.get(id),chain):null;if(nested)parts.push({...nested,cash:n*nested.cash});}
+  if(rule.resources)parts.push({cash:(rule.resources.silver||0)+(rule.resources.grain||0)+(rule.resources.gold||0)*goldRate,rare:!!rule.resources.gold,xp:false,random:false,cycle:false});
+  return {cash:random?Math.max(0,...parts.map(x=>x.cash)):parts.reduce((s,x)=>s+x.cash,0),rare:parts.some(x=>x.rare),xp:parts.some(x=>x.xp),random:random||parts.some(x=>x.random),cycle:parts.some(x=>x.cycle)};
+ }
+ for(const row of items){
+  const a=row.acquisitionRule,r=row.effectRule||{};
+  if(a?.kind!=='SHOP'||a.classification!=='SIMULATED_FALLBACK'||!Number.isSafeInteger(a.shopCost?.silver)||a.shopCost.silver<=0||r.levelGift||r.kind==='SOURCE_EVENT_COLLECTION')continue;
+  const floor=/^Rương Tầng (\d+)$/u.exec(row.name),old=a.shopCost.silver;
+  if(floor&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'){
+   const n=Number(floor[1]);if(!Number.isSafeInteger(n)||n<1||n>500)continue;
+   // The local tower has actual floors 1..500. A one-time milestone shop
+   // quote keeps the named source reward reachable without an instant shortcut.
+   row.acquisitionRule={...a,awakeningPolicy:a.awakeningPolicy==='EARNED_ONLY'?'TOWER_MILESTONE':a.awakeningPolicy,economyPolicy:{kind:'TOWER_MILESTONE',floor:n,classification:'SIMULATED_EARNED_MILESTONE'}};
+   audit.push({id:row.id,policy:'TOWER_MILESTONE',floor:n,oldSilver:old,silver:old});continue;
+  }
+  if(a.awakeningPolicy==='EARNED_ONLY'||a.awakeningPolicy==='ONE_TIME')continue;
+  const out=outputsFor(row),policy=out.cycle||out.rare||out.random&&out.cash>=old?'RARE_WEEKLY':out.xp?'XP_DAILY':null;
+  // Deterministic cash-equivalent bundles must cost more than their maximum
+  // liquidation value. For random event rewards keep the disclosed entry
+  // price and limit the whole family, not each ID; occasional rewards are
+  // valid but there is no unlimited purchase loop.
+  const price=!out.random&&!out.cycle&&out.cash>=old?Math.max(old,Math.ceil(out.cash*1.05)+1):old;
+  if(price!==old||policy){
+   row.acquisitionRule={...a,shopCost:{...a.shopCost,silver:price},...(policy?{economyPolicy:{kind:policy,classification:'SIMULATED_SHARED_PURCHASE_BUDGET'}}:{})};
+   audit.push({id:row.id,policy:policy||'PRICE_FLOOR',oldSilver:old,silver:price,maxLiquidation:out.cash,random:out.random,cycle:out.cycle});
+  }
+ }
+ return {goldRate,rows:audit};
+}
+const NL_ECONOMY_MERCHANT_AUDIT=nlApplyEconomyMerchantPolicy();
 const NL_MOBILE_EVENT_COLLECTION_ROWS=NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.effectRule?.kind==='SOURCE_EVENT_COLLECTION');
 const NL_MOBILE_EVENT_MEMBER_IDS=NL_MOBILE_EVENT_COLLECTIONS.collections.flatMap(x=>x.members.map(m=>'mobile-vng-item-'+m.sourceId));
 if(NL_MOBILE_EVENT_COLLECTION_ROWS.length!==NL_MOBILE_EVENT_MEMBER_IDS.length||
@@ -1295,6 +1347,21 @@ if(window.__P2_ENABLE_QA__){
         silverReward:claim.state.silver-originalSilver,grainReward:claim.state.grain-originalGrain};
     },
     awakeningAcquisitionAudit:()=>structuredClone(NL_AWAKENING_ACQUISITION_AUDIT),
+    economyMerchantAudit:()=>structuredClone(NL_ECONOMY_MERCHANT_AUDIT),
+    // Exercise the actual merged catalogue and transaction engine; the
+    // fixtures do not modify the player's current Save.
+    economyMerchantProbe:()=>{
+      nlItemHydrate();const fresh=()=>{const g=structuredClone(game);g.version=5;g.silver=100000000;g.gold=0;g.towerFloor=20;g.nlContentC={...(g.nlContentC||{}),extraFloor:0,mobileCommanderLevel:440,mobileAwakeningShopClaims:{},merchantEconomyBudget:{},merchantTowerClaims:{}};g.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};return g;};
+      const buy=(g,id,n)=>nlItemConsumableApi.buySourceBundle(g,'mobile-vng-item-'+id,'qa:economy:'+n);
+      const g=fresh(),blocked=buy(g,'642','tower-early'),unlocked=fresh();unlocked.nlContentC.extraFloor=100;
+      const milestone=buy(unlocked,'642','tower-first'),second=milestone.ok?buy(milestone.state,'642','tower-second'):milestone;
+      const rare=buy(fresh(),'743','rare-first'),other=rare.ok?buy(rare.state,'849','rare-second'):rare;
+      const xp=buy(fresh(),'1105','xp-first'),xpOther=xp.ok?buy(xp.state,'539','xp-second'):xp;
+      const earned=buy(fresh(),'458','earned-only'),coin=NL_ITEM_CATALOGUE.items.find(r=>r.id==='mobile-vng-item-1241');
+      const coinBuy=buy(fresh(),'1241','coin-first'),coinUse=coinBuy.ok?nlItemConsumableApi.use(coinBuy.state,coin.id,'qa:economy:coin-open'):coinBuy;
+      const goldGain=coinUse.ok?coinUse.state.gold:0;
+      return {towerBlocked:!blocked.ok&&blocked.code==='TOWER_MILESTONE_REQUIRED',towerOnce:milestone.ok&&!second.ok&&second.code==='TOWER_MILESTONE_ALREADY_BOUGHT',rareShared:rare.ok&&!other.ok&&other.code==='MERCHANT_BUDGET_USED',xpShared:xp.ok&&!xpOther.ok&&xpOther.code==='MERCHANT_BUDGET_USED',earnedOnly:!earned.ok&&earned.code==='AWAKENING_EARNED_ONLY',coinNoProfit:coinUse.ok&&coin.acquisitionRule.shopCost.silver>goldGain*NL_ECONOMY_MERCHANT_AUDIT.goldRate,save:coinUse.state?.version,counts:NL_ECONOMY_MERCHANT_AUDIT.rows.length};
+    },
     genericFallbackProbe:()=>{
       const bundle=NL_MOBILE_WIKI_GENERIC_FALLBACKS.find(x=>x.effectRule?.classification==='SIMULATED_GENERIC_BUNDLE'&&x.acquisitionRule?.awakeningPolicy!=='EARNED_ONLY');
       const material=NL_MOBILE_WIKI_GENERIC_FALLBACKS.find(x=>x.effectRule?.classification==='SIMULATED_GENERIC_RECYCLING');
@@ -1329,6 +1396,8 @@ if(window.__P2_ENABLE_QA__){
       nlItemHydrate();
       const fixture=structuredClone(game);fixture.version=5;fixture.silver=Math.max(fixture.silver||0,row.acquisitionRule.shopCost.silver+1000);
       fixture.gold=0;if(!fixture.nlContentC)fixture.nlContentC={};fixture.nlContentC.mobileCommanderLevel=440;
+      fixture.nlContentC.merchantEconomyBudget={};fixture.nlContentC.merchantTowerClaims={};fixture.nlContentC.mobileAwakeningShopClaims={};
+      if(row.acquisitionRule.economyPolicy?.kind==='TOWER_MILESTONE'){fixture.towerFloor=20;fixture.nlContentC.extraFloor=Math.max(0,row.acquisitionRule.economyPolicy.floor-20);}
       fixture.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};
       const purchase=nlItemConsumableApi.buySourceBundle(fixture,row.id,'qa:source-bundle:'+sourceId+':buy');
       const earnedOnly=row.acquisitionRule.awakeningPolicy==='EARNED_ONLY';

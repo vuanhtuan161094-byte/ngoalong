@@ -284,7 +284,7 @@ function treasureLootLabel(id){
 }
 function startTreasure(id){
  const s=state(),r=TREASURE_ROUTES.find(x=>x[0]===id),now=Date.now();
- if(battle||!r||s.treasure.job||!completed(r[2])||s.daily.treasure>=1||
+ if(battle||!r||s.treasure.job||s.treasure.pendingLoot||!completed(r[2])||s.daily.treasure>=1||
     (s.treasure.lastTripAt&&now<s.treasure.lastTripAt+TREASURE_COOLDOWN)||!pay({silver:r[4],grain:r[5]}))return false;
  const trip={routeId:id,startedAt:now,until:now+r[3]*60000,reward:{silver:r[6],merit:r[7]},
   lootStage:r[2],lootReceipt:'nla59:treasure:'+id+':'+now};
@@ -293,7 +293,7 @@ function startTreasure(id){
 }
 function collectTreasure(){
  const before=state(),job=before.treasure.job,route=job&&TREASURE_ROUTES.find(x=>x[0]===job.routeId);
- if(battle||!obj(job)||!route||Date.now()<job.until||!canGain(job.reward)||typeof nlItemApi==='undefined'||typeof nlItemLootForStage!=='function')return false;
+ if(battle||!obj(job)||!route||before.treasure.pendingLoot||Date.now()<job.until||!canGain(job.reward)||typeof nlItemApi==='undefined'||typeof nlItemLootForStage!=='function')return false;
  const lootId=nlItemLootForStage(job.lootStage);if(!lootId)return false;
  const grant=nlItemApi.grant(game,[{id:lootId,quantity:1}],job.lootReceipt);
  const capacityErrors=['EQUIPMENT_CAPACITY','STACK_CAPACITY','STACK_KIND_CAPACITY'];
@@ -338,7 +338,7 @@ function panel(){
   if(t.job){const r=TREASURE_ROUTES.find(x=>x[0]===t.job.routeId);b=row(r?.[1]||'Đang Thám Bảo',countdown(t.job)+' · thưởng '+fmt(t.job.reward.silver)+' Bạc + '+fmt(t.job.reward.merit)+' Chiến công + 1 vật phẩm',btn('treasure-collect','','Nhận',locked||now<t.job.until));}
   else b=TREASURE_ROUTES.map(r=>row(r[1],
    'Mở sau ải '+r[2]+' · '+r[3]+' phút · '+fmt(r[4])+' Bạc + '+fmt(r[5])+' Lương → '+fmt(r[6])+' Bạc + '+fmt(r[7])+' Chiến công + trang bị/vật phẩm (SIMULATED)',
-   btn('treasure',r[0],cooling?'Đang hồi lượt':'Khởi hành',locked||!completed(r[2])||s.daily.treasure>=1||Boolean(cooling)))).join('');
+   btn('treasure',r[0],t.pendingLoot?'Nhận vật phẩm cũ trước':cooling?'Đang hồi lượt':'Khởi hành',locked||!!t.pendingLoot||!completed(r[2])||s.daily.treasure>=1||Boolean(cooling)))).join('');
   if(t.pendingLoot)b+=row('Vật phẩm Thám Bảo chờ nhận',treasureLootLabel(t.pendingLoot.id)+' · kho đầy ở lần nhận trước',btn('treasure-loot','','Nhận vật phẩm',locked));
   b+='<p class="tiny">Một chuyến mỗi ngày, kèm hồi lượt 22 giờ. Thời gian chạy khi đóng game; vật phẩm dùng kho trang bị hiện có. Công thức thưởng là SIMULATED.</p>';
  }else if(tabA==='guild'){

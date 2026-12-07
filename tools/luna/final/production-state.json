@@ -1,13 +1,13 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "EARNED_AWAKENING_AND_EXPERIENCE_REPAIR_PENDING_CI",
+  "status": "DEEP_ECONOMY_MERCHANT_AND_BUDGET_REPAIR_PENDING",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "Permanent hero overview geometry, native HUD clearance, earned awakening supply",
-  "acceptance": "Actual a40066e7 screenshots confirmed collapsed roster/overlapping canvas; CI #697/Desktop #152/WLY2 #191 fail. Candidate repairs layout and integrates capped native daily awakening supply; exact HEAD verification pending.",
+  "current_screen": "Economy merchant, floor gates, daily/weekly budgets, earned item retention",
+  "acceptance": "dc214bd4 Desktop153/WLY2 192 PASS, CI698 fails stale earned-only item shop test. Candidate exact transaction fixes and existing QA update pending focused runtime. Broader progression balancing open.",
   "known_full_regression": "#693 data/gameplay/Save and guided roadmap/inline/countdown/reload passed before final passive detail FAIL. Desktop #149 PASS. #690 remains last canonical release.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "EARNED_AWAKENING_EXPERIENCE_PENDING"
+    "current_recovery": "DEEP_ECONOMY_MERCHANT_REPAIR_PENDING"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
