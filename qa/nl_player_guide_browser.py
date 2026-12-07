@@ -4,12 +4,14 @@ from pathlib import Path
 import json
 from playwright.sync_api import sync_playwright
 from nl_native_pve_a1_browser import open_page,errors
+from nl_runtime_perf import RuntimeProfile
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"qa/player-guide-runtime"
 OUT.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+    profile=RuntimeProfile(ROOT,OUT/"performance.json",browser)
     page=open_page(browser,width=1280,fixed_time=datetime(2026,12,6,12,tzinfo=timezone.utc))
     def state():return page.evaluate("()=>__P2_QA__.getGame()")
     def click(selector):page.locator(selector+":visible").first.click(timeout=15000)
@@ -26,6 +28,7 @@ with sync_playwright() as p:
       return {compositions:__NL_UI_PERF_QA__.metrics().compositions-a.compositions,rebuilds:__NL_WINDOW_PERF_QA__.metrics().rebuilds-b.rebuilds,stable:root===document.querySelector('#view .city-visual')};}""")
     assert idle["stable"] and idle["compositions"]<=3 and idle["rebuilds"]<=1,idle
     print("PASS stable idle city composition",idle,flush=True)
+    profile.sample(page,"city-idle")
     g=state()
     assert g["version"]==5 and g["silver"]==14000 and len(g["roster"])==3
     assert page.locator("#nl-player-guide").is_visible()
@@ -35,8 +38,10 @@ with sync_playwright() as p:
     # Verify only the redundant text-only page is removed; all state stays native.
     assert page.locator('[data-nl-hero207-link]').count()==0
     assert not any('207 tướng mở rộng' in x for x in page.locator('#nl-screen-select option').all_text_contents())
+    started=profile.begin_click(page)
     click('#nl-player-guide [data-nl-guide="nation"]')
     page.wait_for_selector('#view .feature-grid>p.tiny:visible')
+    profile.finish_click(page,"city-to-nation",started)
     assert page.locator('#nl-screen-select option').count()==1 and page.locator('#view [data-nation]:visible').count()==3
     page.wait_for_selector('#nl-player-guide:visible')
     assert page.evaluate("""()=>{const g=document.querySelector('#nl-player-guide'),v=document.querySelector('#view'),a=g.getBoundingClientRect(),b=v.getBoundingClientRect();return !['fixed','absolute'].includes(getComputedStyle(g).position)&&a.bottom<=b.top+1&&document.querySelectorAll('#nl-player-guide').length===1}"""),"Guide must not cover faction controls"
@@ -80,20 +85,31 @@ with sync_playwright() as p:
     assert state()["silver"]==g["silver"] and len(state()["roster"])==4
     if page.locator('[data-rc-recruit-success-close]:visible').count():
         click('[data-rc-recruit-success-close]')
-    step("formation");click('#nl-player-guide [data-nl-guide="formation"]')
+    step("formation")
+    started=profile.begin_click(page)
+    click('#nl-player-guide [data-nl-guide="formation"]')
     page.wait_for_function("()=>document.getElementById('app').dataset.nlScreen==='formation'")
+    page.wait_for_selector('#view [data-slot]:visible')
+    profile.finish_click(page,"heroes-to-formation",started)
     empty=state()["slots"].index(None)
     page.screenshot(path=str(OUT/"03-formation.png"))
     click('#view [data-slot="'+str(empty)+'"]')
     assert state()["slots"][empty]=="zhao"
-    step("campaign");click('#nl-player-guide [data-nl-guide="campaign"]')
+    step("campaign")
+    started=profile.begin_click(page)
+    click('#nl-player-guide [data-nl-guide="campaign"]')
     page.wait_for_selector('#view [data-nlc-panel="campaign"] [data-nlc-action="npc"]:not([disabled]):visible')
+    profile.finish_click(page,"formation-to-campaign",started)
     page.screenshot(path=str(OUT/"04-campaign.png"))
+    started=profile.begin_click(page)
     click('#view [data-nlc-panel="campaign"] [data-nlc-action="npc"]:not([disabled])')
     page.wait_for_function("()=>!!__P2_QA__.debugBattle()")
     page.wait_for_function("()=>document.querySelector('#nl-player-guide').hidden")
+    page.wait_for_selector('#battle-mount .battle-window:visible')
+    profile.finish_click(page,"campaign-to-combat",started)
     assert not page.locator("#nl-player-guide").is_visible()
     page.screenshot(path=str(OUT/"05-combat.png"))
+    profile.sample(page,"native-combat")
     if page.locator('[data-skip-battle="1"]:visible').count():click('[data-skip-battle="1"]')
     page.wait_for_function("()=>__P2_QA__.debugBattle()?.finished")
     result=page.evaluate("()=>({won:__P2_QA__.debugBattle().won,progress:__NL_PROGRESS_QA__.snapshot()})")
@@ -145,11 +161,16 @@ with sync_playwright() as p:
     roadmap_visited=False
     def open_mission(mid):
         global roadmap_visited
+        started=profile.begin_click(reopened)
         reopened.locator('.nav[data-tab="quests"]:visible').first.click()
         reopened.wait_for_function("""()=>document.getElementById('app')?.dataset.nlScreen==='quests'&&[...document.querySelectorAll('#nl-screen-select option')].some(o=>o.textContent.includes('Lộ trình tân thủ'))""")
         option=reopened.locator('#nl-screen-select option').evaluate_all("(opts)=>opts.find(o=>o.textContent.includes('Lộ trình tân thủ')).value")
         if roadmap_visited:
+            # A same-tab dock click may complete on the next composition frame.
+            # Wait for the requested visible page; do not select it a second time.
+            reopened.wait_for_selector('[data-nl-guide-roadmap]:visible',timeout=15000)
             assert reopened.locator('#nl-screen-select').input_value()==option, "one-click return must resume roadmap"
+            profile.finish_click(reopened,"one-click-roadmap:"+mid,started)
         else:
             reopened.locator('#nl-screen-select').select_option(option)
             roadmap_visited=True
@@ -334,4 +355,5 @@ with sync_playwright() as p:
     assert not errors,errors
     (OUT/"report.json").write_text(json.dumps({"status":"PASS","source":"fresh Save visible native controls","save":5,"progress":result["progress"],"trainingDebit":700,"constructionCompleted":True,"paidEnlist":True,"garrison":True,"equipmentAndResearch":True,"nativeDailyClaim":True,"nextNpc":next_target,"errors":errors},indent=2))
     print("PASS guided nation, native opening upgrades, free recruit, deployment, battle, training, militia, garrison, gear, reinforcement, research, timed city settlement, roadmap, reload")
+    profile.complete()
     browser.close()

@@ -12,7 +12,9 @@
  const count=bar.querySelector('#nl-screen-count');const title=bar.querySelector('#nl-screen-title');
  // Imperial UI: UI-only page families, no save state or transaction hooks.
  const screenFamily={heroes:'E01',equipment:'E02',city:'E04',formation:'E05',barracks:'E05',tech:'E05',campaign:'E05',world:'E06',tower:'E06',arena:'E06',nation:'E06',quests:'E06',replays:'E06',journal:'E06',settings:'E06'};
- const hidden='nl-pane-hidden';const pageIndex=Object.create(null),pageKey=Object.create(null);
+ const hidden='nl-pane-hidden';const pageIndex=Object.create(null),pageKey=Object.create(null),preferredPageKey=Object.create(null);
+ // User-selected pages and guide-requested temporary pages have different lifetimes.
+ let requestedResumeTab='';
  // Session-only navigation memory; city, formation and campaign keep their canonical entry.
  const resumeTabs=new Set(['heroes','equipment','barracks','tech','quests','world','tower','arena','journal','replays','settings']);
  let pages=[],activeTab='',busy=false,pending=false,ready=false,requestedCityDetail=false,visibleRoot=null,observer=null,rebuildCount=0;
@@ -318,7 +320,10 @@
      if(pages.length===0)pages=[{root:null,label:'Tổng quan',choices:[]}];
      chooser.replaceChildren(...pages.map((p,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=`${i+1} · ${p.label}`;opt.title=p.label;return opt}));
      let idx=Math.min(Math.max(0,pageIndex[tab]||0),pages.length-1);
-     const stable=pageKey[tab]?pages.findIndex(p=>p.key===pageKey[tab]):-1;if(stable>=0)idx=stable;
+     const preferred=requestedResumeTab===tab&&preferredPageKey[tab]?pages.findIndex(p=>p.key===preferredPageKey[tab]):-1;
+     requestedResumeTab='';
+     const stable=pageKey[tab]?pages.findIndex(p=>p.key===pageKey[tab]):-1;
+     if(preferred>=0)idx=preferred;else if(stable>=0)idx=stable;
      else if(oldTab!==tab&&pageKey[tab]&&resumeTabs.has(tab)){idx=0;}
       else if(tab==='city'&&pageKey[tab]){
        // Building detail panes are conditional: an action can remove the detail
@@ -337,9 +342,10 @@
      if(oldTab===tab&&oldKey&&oldKey===pageKey[tab])view.scrollTop=oldScroll;
    }catch(e){restore();console.error('NL screen navigation:',e)}finally{observer?.takeRecords();busy=false}
  }
- function showPage(index){
+ function showPage(index,remember=false){
    if(!pages.length)return;
    const idx=Math.max(0,Math.min(pages.length-1,index));const p=pages[idx];pageIndex[activeTab]=idx;pageKey[activeTab]=p.key||'';
+   if(remember&&resumeTabs.has(activeTab))preferredPageKey[activeTab]=p.key||'';
    restore();
    const roots=children(view),head=roots.find(el=>el.classList.contains('head'));
    const app=document.getElementById('app');
@@ -391,23 +397,23 @@
    if(idx<0)return false;if(chooser.value!==String(idx))showPage(idx);return true;
  };
  function schedule(){if(pending||busy)return;pending=true;requestAnimationFrame(()=>{pending=false;rebuild()})}
- prev.addEventListener('click',()=>showPage((pageIndex[activeTab]||0)-1));
- next.addEventListener('click',()=>showPage((pageIndex[activeTab]||0)+1));
- chooser.addEventListener('change',()=>showPage(Number(chooser.value)));
+ prev.addEventListener('click',()=>showPage((pageIndex[activeTab]||0)-1,true));
+ next.addEventListener('click',()=>showPage((pageIndex[activeTab]||0)+1,true));
+ chooser.addEventListener('change',()=>showPage(Number(chooser.value),true));
  window.addEventListener('resize',schedule);
  document.addEventListener('keydown',ev=>{
    if(!ready||ev.defaultPrevented||ev.altKey||ev.ctrlKey||ev.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;
-   if(ev.key==='PageDown'){ev.preventDefault();showPage((pageIndex[activeTab]||0)+1)}
-   if(ev.key==='PageUp'){ev.preventDefault();showPage((pageIndex[activeTab]||0)-1)}
-   if(ev.key==='Home'){ev.preventDefault();showPage(0)}
-   if(ev.key==='End'){ev.preventDefault();showPage(pages.length-1)}
+   if(ev.key==='PageDown'){ev.preventDefault();showPage((pageIndex[activeTab]||0)+1,true)}
+   if(ev.key==='PageUp'){ev.preventDefault();showPage((pageIndex[activeTab]||0)-1,true)}
+   if(ev.key==='Home'){ev.preventDefault();showPage(0,true)}
+   if(ev.key==='End'){ev.preventDefault();showPage(pages.length-1,true)}
  });
  let swipe=null;
  view.addEventListener('touchstart',ev=>{if(ev.touches.length===1)swipe={x:ev.touches[0].clientX,y:ev.touches[0].clientY}},{passive:true});
  view.addEventListener('touchend',ev=>{
    if(!swipe||ev.changedTouches.length!==1)return;
    const dx=ev.changedTouches[0].clientX-swipe.x,dy=ev.changedTouches[0].clientY-swipe.y;
-   if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*1.6)showPage((pageIndex[activeTab]||0)+(dx<0?1:-1));swipe=null;
+   if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*1.6)showPage((pageIndex[activeTab]||0)+(dx<0?1:-1),true);swipe=null;
  },{passive:true});
  observer=new MutationObserver(m=>{if(!busy&&m.some(x=>x.target===view||x.type==='childList'&&!x.target.closest?.('#nl-screen-toolbar')))schedule()});
  if(window.__P2_ENABLE_QA__)window.__NL_WINDOW_PERF_QA__=Object.freeze({metrics:()=>({rebuilds:rebuildCount,pending})});
@@ -415,6 +421,7 @@
  observer.observe(view,{childList:true});
  document.addEventListener('click',ev=>{
    const tabButton=ev.target.closest?.('.nav[data-tab]');
+   if(tabButton&&resumeTabs.has(tabButton.dataset.tab))requestedResumeTab=tabButton.dataset.tab;
    if(tabButton&&tabButton.dataset.tab!==activeTab&&!resumeTabs.has(tabButton.dataset.tab)){pageIndex[tabButton.dataset.tab]=0;delete pageKey[tabButton.dataset.tab];}
    if(ev.target.closest?.('[data-focus-building]'))requestedCityDetail=true;
    if(viewportNarrow()&&ev.target.closest?.('[data-choose-hero]')){pageIndex.formation=0;delete pageKey.formation;}
