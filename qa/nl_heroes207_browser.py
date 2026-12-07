@@ -60,23 +60,24 @@ def main():
   error_count=len(errors)
   check("tavern exposes a visible return to hero development",page.locator('.nlh-system-button[data-nlh-target="hero"]').is_visible())
   page.locator('.nlh-system-button[data-nlh-target="hero"]').click()
-  # B03-R2: returning from a focused dirty search now reveals a clean heroine
-  # scene. The original native attribute body is intentionally in a closed
-  # window, not continuously visible as it was in the three-column UI.
+  # Owner-approved permanent overview replaces the old modal; preserve
+  # dirty-search exit, actual native stat access and no reentrant DOM error.
+  overview=page.locator('[data-rc-hero-focus="overview"]')
+  overview.wait_for(state="visible")
   check("dirty focused tavern search can leave without reentrant DOM error",
-        page.locator('[data-rc-hero-open="stats"]').is_visible()
-        and page.locator('.rc-v3-hero-artwell').is_visible()
-        and not page.locator('[data-rc-hero-dialog="stats"]').is_visible()
+        overview.locator('.nlh-roster').is_visible()
+        and overview.locator('.rc-v3-hero-artwell').is_visible()
         and len(errors)==error_count)
-  page.locator('[data-rc-hero-open="stats"]').click()
-  check("native hero attributes remain accessible after dirty tavern exit",
-        page.locator('[data-nlh-system-body="hero"]').is_visible()
-        and page.locator('[data-rc-hero-dialog="stats"]').is_visible()
+  check("native hero attributes remain visible after dirty tavern exit",
+        overview.locator('[data-nlh-system-body="hero"]').is_visible()
+        and overview.locator('[data-hero-stat]').count()==9
+        and overview.locator('[data-gear-slot]').count()==7
+        and overview.locator('.nlh-overview-skill').is_visible()
         and len(errors)==error_count)
-  page.locator('[data-rc-hero-dialog="stats"] [data-rc-hero-close]').click()
-  check("hero stat modal closes before reentering Tavern",
-        not page.locator('[data-rc-hero-dialog="stats"]').is_visible()
-        and len(errors)==error_count)
+  card=overview.locator('.nlh-portrait-card.selected')
+  check("selected owned hero remains directly actionable",card.is_visible()
+        and card.bounding_box()["height"]>=44
+        and card.get_attribute("aria-pressed")=="true")
   page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
   page.locator('[data-nl-recruit-query]').fill(key)
   page.locator('[data-nl-recruit-query]').press("Enter")

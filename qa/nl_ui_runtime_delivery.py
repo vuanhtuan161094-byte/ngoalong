@@ -369,57 +369,44 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 screens[-1]["nativeRecruit"] = recruitment
 
                 navigate("heroes")
-                focus_screen = page.locator('.nlh-root[data-rc-hero-focus="1"]')
+                focus_screen = page.locator('.nlh-root[data-rc-hero-focus="overview"]')
                 focus_screen.wait_for(state="visible",timeout=10000)
-                stats_window = page.locator('[data-rc-hero-dialog="stats"]')
-                roster_window = page.locator('[data-rc-hero-dialog="roster"]')
-                if stats_window.is_visible() or roster_window.is_visible():
-                    raise RuntimeError("B03 focused hero scene must not show either side panel by default")
                 page.wait_for_function("""() => {
-                    const img=document.querySelector('#view .nlh-root[data-premium-system="hero"] .nlh-hero-art>img.nlh-character');
-                    return img?.dataset.rcPortraitReady==='1';
+                    const root=document.querySelector('.nlh-root[data-rc-hero-focus="overview"]');
+                    return root?.querySelector('.nlh-hero-art img.nlh-character')?.naturalWidth>0
+                        && [...root.querySelectorAll('.nlh-portrait-card img')].every(i=>i.complete&&i.naturalWidth>0);
                 }""",timeout=15000)
                 portrait_metrics=focus_screen.evaluate("""root => {
-                    const art=root.querySelector('.nlh-hero-art');
-                    const img=art?.querySelector('img.nlh-character');
-                    const backdrop=art?.querySelector('img.rc-v3-hero-softback');
-                    // B03 has a dedicated 36px art-mode tab row above the actual portrait.
-                    // Verify containment against the drawable profile, not the whole well.
-                    const profile=art?.closest('.nlh-profile');
-                    const a=art?.getBoundingClientRect(),w=profile?.getBoundingClientRect();
-                    const m=JSON.parse(img?.dataset.rcPortraitMetrics||'{}');
-                    const heroId=profile?.dataset.heroId;
-                    const saved=window.__P2_QA__?.getGame?.()?.heroDevelopment?.artModes?.[heroId];
-                    const available=[...root.querySelectorAll('.rc-v3-art-tabs-bar .nlh-art-tab')].map(b=>b.dataset.nlhMode);
-                    const mode=available.find(v=>img?.classList.contains('nlh-character-'+v));
-                    const preferred=['splash','portrait','character'].find(v=>available.includes(v));
-                    const expected=saved&&available.includes(saved)?saved:preferred;
-                    const fitRatio=img&&a?.width&&a?.height
-                        ?Math.min(a.width/img.naturalWidth,a.height/img.naturalHeight)*img.naturalWidth/a.width:0;
-                    return {naturalWidth:img?.naturalWidth,naturalHeight:img?.naturalHeight,
-                            imageMode:mode,expectedMode:expected,artWidthCoverage:Number(fitRatio.toFixed(3)),
-                            objectFit:img?getComputedStyle(img).objectFit:null,
-                            sourceMatches:!!backdrop&&backdrop.src===img.src,
-                            alphaSafe:m.alphaSafe,zoom:m.zoom,
-                            fillsScene:!!a&&!!w&&a.width>=w.width-4&&a.height>=w.height-4,
-                            backdropCount:art?.querySelectorAll('img.rc-v3-hero-softback').length||0};
+                    const g=window.__P2_QA__.getGame(),id=root.dataset.heroId;
+                    const img=root.querySelector('.nlh-hero-art img.nlh-character');
+                    const art=root.querySelector('.nlh-hero-art').getBoundingClientRect();
+                    const rect=img.getBoundingClientRect(),available=window.__NL_HERO_SHOWCASE_ART__(id)||{};
+                    const body=root.querySelector('.nlh-main-body').getBoundingClientRect();
+                    const actions=[...root.querySelectorAll('.nlh-hero-actions button')];
+                    const selected=root.querySelector('.nlh-portrait-card.selected');
+                    const roster=[...root.querySelectorAll('.nlh-portrait-card')].map(card=>{
+                        const r=card.getBoundingClientRect(),im=card.querySelector('img'),cid=card.dataset.nlhHero;
+                        return {id:cid,owned:g.roster.includes(cid),height:r.height,width:r.width,
+                          exact:!!im&&im.complete&&im.naturalWidth>0&&im.src===window.__NL_HERO_PORTRAIT__(cid)};
+                    });
+                    return {id,save:g.version,selected:selected?.dataset.nlhHero,roster,
+                        sourceMatches:[available.character,available.portrait,available.splash].includes(img.src),
+                        objectFit:getComputedStyle(img).objectFit,
+                        contained:rect.left>=art.left-1&&rect.top>=art.top-1&&rect.right<=art.right+1&&rect.bottom<=art.bottom+1,
+                        stats:root.querySelectorAll('[data-hero-stat]').length,
+                        gear:root.querySelectorAll('[data-gear-slot]').length,
+                        skill:!!root.querySelector('.nlh-overview-skill .nlh-feature-panel'),
+                        actionFits:actions.length===4&&actions.every(b=>{const r=b.getBoundingClientRect();return r.bottom<=body.bottom+1&&r.top>=body.top-1;})};
                 }""")
-                print("B03_R4_PORTRAIT_GEOMETRY "+json.dumps(portrait_metrics,ensure_ascii=False),flush=True)
-                if not (portrait_metrics["naturalWidth"] and portrait_metrics["naturalHeight"]
-                        and portrait_metrics["objectFit"]=="contain"
-                        and portrait_metrics["imageMode"]==portrait_metrics["expectedMode"]
-                        and portrait_metrics["alphaSafe"] is True
-                        and portrait_metrics["zoom"]>=1
-                        and portrait_metrics["fillsScene"]
-                        and portrait_metrics["sourceMatches"]
-                        and portrait_metrics["backdropCount"]==1):
-                    raise RuntimeError("B03-R4 must keep the original V5/V6 image fully visible: "+str(portrait_metrics))
+                print("B03_NATIVE_OVERVIEW "+json.dumps(portrait_metrics,ensure_ascii=False),flush=True)
+                if not (portrait_metrics["save"]==5 and portrait_metrics["selected"]==portrait_metrics["id"]
+                        and portrait_metrics["roster"] and all(r["owned"] and r["exact"] and r["height"]>=44 and r["width"]>=44 for r in portrait_metrics["roster"])
+                        and portrait_metrics["sourceMatches"] and portrait_metrics["objectFit"]=="contain"
+                        and portrait_metrics["contained"] and portrait_metrics["stats"]==9 and portrait_metrics["gear"]==7
+                        and portrait_metrics["skill"] and portrait_metrics["actionFits"]):
+                    raise RuntimeError("B03 permanent overview geometry/identity regression: "+str(portrait_metrics))
                 shot("B03-chan-dung-toan-man", ".nlh-root")
-                page.locator('[data-rc-hero-open="stats"]').click()
-                stats_window.wait_for(state="visible",timeout=5000)
-                if not stats_window.locator('.nlh-hero-stat-grid').count():
-                    raise RuntimeError("B03 combat attribute dialog lost the native stat grid")
-                shot("B03-cua-so-thuoc-tinh", '[data-rc-hero-dialog="stats"]')
+                shot("B03-cua-so-thuoc-tinh", '[data-nlh-system-body="hero"]')
                 skill_button = page.get_by_role("button",name="Mở thông tin: Chiến pháp",exact=True)
                 skill_button.wait_for(state="visible",timeout=5000)
                 skill_button.click()
@@ -428,8 +415,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 b05_geometry=skill_dialog.evaluate("""dialog => {
                     const root=document.querySelector('#view .nlh-root');
                     const id=root?.dataset.heroId||'';
-                    const skill=[...(root?.querySelectorAll('details.nlh-hero-skill-details')||[])]
-                      .find(d=>/Chi tiết chiến pháp/i.test(d.querySelector('summary')?.textContent||''));
+                    const skill=root?.querySelector('.nlh-overview-skill');
                     const panel=skill?.querySelector('.nlh-feature-panel');
                     const nativeName=panel?.querySelector(':scope>b')?.textContent?.trim()||'';
                     const nativeDesc=panel?.querySelector('.nlh-copy')?.textContent?.trim()||'';
@@ -473,9 +459,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 skill_dialog.get_by_role("button",name="Đóng ✕").click()
                 if skill_dialog.is_visible():
                     raise RuntimeError("B05 skill modal did not close")
-                stats_window.locator('[data-rc-hero-close]').click()
-                if stats_window.is_visible():
-                    raise RuntimeError("B03 stat panel remained visible after its close button")
+                if not focus_screen.locator('[data-nlh-system-body="hero"]').is_visible():
+                    raise RuntimeError("B03 native overview must remain visible after closing optional skill details")
                 systems = page.locator(".nlh-system-button").evaluate_all(
                     "els => els.map(el => el.dataset.nlhTarget).filter(Boolean)"
                 )
@@ -557,7 +542,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             const expected=next?.valid?Object.entries(next.material||{}):[];
                             await Promise.all(items.flatMap(row=>[...row.querySelectorAll('img.nl-source-material-icon')]).map(i=>i.decode().catch(()=>{})));
                             const rows=items.map((row,i)=>{
-                                const pair=expected[i],have=Number(stock[pair?.[0]]||0);
+                                const pair=expected[i],have=Number(api.mobileHeroMaterialAvailable(pair?.[0]));
                                 const missing=Math.max(0,Number(pair?.[1]||0)-have);
                                 const button=row.querySelector('button[data-nlh-action="mobileMaterial"]');
                                 const label=row.querySelector('.rc-c02-material-label');
@@ -568,8 +553,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                   icon.complete&&icon.naturalWidth>0;
                                 return {name:pair?.[0],have,missing,artExact,
                                     sourceLabel:!!pair&&label?.textContent.startsWith(pair[0]+' · '),
-                                    nativeAction:!button||!!pair&&button.dataset.nlhName===pair[0]
-                                      &&Number(button.dataset.nlhCount)===missing,
+                                    nativeAction:!button&&row.querySelector('.nlh-awaken-source')?.textContent.includes(missing?'Thiếu':'Đủ nguyên liệu'),
                                     height:row.getBoundingClientRect().height};
                             });
                             const action=nextPanel?.querySelector('button[data-nlh-action="mobileAwaken"]');

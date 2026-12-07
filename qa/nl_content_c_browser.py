@@ -599,7 +599,25 @@ def main():
           const sourceOwner=v3.roster.find(h=>c.mobileHeroNext(h)?.valid);
           if(sourceOwner){
             const quote=c.mobileHeroNext(sourceOwner),before=c.mobileHeroQuality(sourceOwner).growth.q;
-            checks.mobileAwakeningSource=Object.entries(quote.material).every(([name,n])=>c.mobileHeroBuyMaterial(sourceOwner,name,n))&&c.mobileHeroAwaken(sourceOwner)&&c.mobileHeroQuality(sourceOwner).growth.q===quote.to&&quote.from===before;
+            const fixture=q.getGame();fixture.nlContentC.trainingDaily={day:c.trainingDaily().day,wins:10,claimed:{}};
+            fixture.nlContentC.mobileHeroMaterials={};q.setGame(fixture);
+            const plan=c.mobileHeroSupplyPlan(sourceOwner),silver=q.getGame().silver;
+            const purchaseBlocked=Object.entries(quote.material).every(([name,n])=>!c.mobileHeroBuyMaterial(sourceOwner,name,n));
+            const earned=!!plan?.ready&&c.mobileHeroClaimSupply(sourceOwner);
+            const receipt='nl-awakening:'+plan.day;
+            checks.mobileAwakeningEarned=earned&&Object.entries(plan.preview).every(([name,n])=>c.mobileHeroMaterialAvailable(name)>=n)&&
+              q.getGame().silver===silver&&!!q.getGame().nlItemsV1.receipts[receipt]&&!c.mobileHeroClaimSupply(sourceOwner)&&purchaseBlocked;
+            const finish=q.getGame();
+            // Fixture represents the previously accumulated legal supplies;
+            // actual settlement below still consumes the source quote once.
+            for(const [name,n] of Object.entries(quote.material)){
+              const missing=Math.max(0,n-c.mobileHeroMaterialAvailable(name));
+              finish.nlContentC.mobileHeroMaterials[name]=(finish.nlContentC.mobileHeroMaterials[name]||0)+missing;
+            }
+            q.setGame(finish);
+            const priorWallet=Object.fromEntries(Object.keys(quote.material).map(n=>[n,c.mobileHeroMaterialAvailable(n)]));
+            checks.mobileAwakeningSource=checks.mobileAwakeningEarned&&c.mobileHeroAwaken(sourceOwner)&&c.mobileHeroQuality(sourceOwner).growth.q===quote.to&&quote.from===before&&
+              Object.entries(quote.material).every(([n,v])=>c.mobileHeroMaterialAvailable(n)===priorWallet[n]-v)&&q.getGame().version===5;
           }else checks.mobileAwakeningSource=false;
           checks.mobileBeautySource=c.mobileBeautyCount()===47&&c.mobileBeautyGift('55','fam_9',1)&&c.mobileBeautyUpgrade('55')&&c.mobileBeautyAssign(mobileOwner,'55')&&c.mobileBeautyBonus(mobileOwner)?.raw===3;
           q.setGame(JSON.parse(JSON.stringify(q.getGame())));

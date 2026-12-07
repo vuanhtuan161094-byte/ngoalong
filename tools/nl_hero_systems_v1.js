@@ -763,27 +763,29 @@ function nlhMobileResetPanel(id){
 // Source food art is reused for display only. The native material wallet and quote
 // remain keyed by their original names; no warehouse transaction is introduced.
 function nlhAwakeningMaterialIcon(name){
- const id=({'Bánh Bao':'res_26','Bánh bao':'res_26','Thịt':'res_27','Rượu':'res_28'})[name];
+ const id=({'Bánh Bao':'res_26','Bánh bao':'res_26','Thịt':'res_27','Rượu':'res_28','Trân Châu':'res_39','Ngọc':'res_40','Kim Lô':'res_41','Hổ Phách':'res_55','Lam Bảo Thạch':'res_56','Lang Nha Ngọc':'res_57','Tuyết Liên':'res_67','Linh Chi':'res_68','Hà Thủ Ô':'res_69','Thanh Liên':'res_97','Bàn Đào':'res_98','Nhân Sâm Quả':'res_99','Quỳnh Tương':'res_111','Chu Quả':'res_112'})[name];
+ const expected=({'Ngọc':'Ngọc Bôi','Tuyết Liên':'Băng Tuyết Liên','Linh Chi':'Linh Chi Rừng','Hà Thủ Ô':'Hà Thủ Ô Trăm Năm','Bàn Đào':'Đào','Nhân Sâm Quả':'Quả Nhân Sâm'})[name]||name;
  const pack=window.__NL_PREMIUM_ICONS__||{},meta=id&&pack.itemMeta?.[id],src=id&&pack.item?.[id];
- return src&&meta&&meta.name.toLocaleLowerCase('vi')===name.toLocaleLowerCase('vi')?
+ return src&&meta&&meta.name.toLocaleLowerCase('vi')===expected.toLocaleLowerCase('vi')?
   '<img class="nl-source-material-icon" data-source-item-id="'+id+'" src="'+src+'" alt="">':'';
 }
 function nlhMobileAwakeningPanel(id){
  if(typeof nlMobileHeroApi==='undefined'||!nlMobileHeroApi?.quality(id))return null;
  const exact=nlMobileHeroApi?.quality(id),q=nlMobileHeroApi.next(id),wallet=game.nlContentC?.mobileHeroMaterials||{};
  const commander=Math.max(0,Number(game.nlContentC?.mobileCommanderLevel)||0);
+ const supply=q?.valid?nlMobileHeroApi.supplyPlan(id):null;
  const materials=q?.valid?Object.entries(q.material).map(([name,amount])=>{
-   const have=wallet[name]||0,missing=Math.max(0,amount-have),quote=missing?nlMobileHeroApi.materialQuote(id,name,missing):null;
-   return '<div class="nlh-action-row rc-c02-material-row"><span class="rc-c02-material-label">'+nlhAwakeningMaterialIcon(name)+hsEsc(name)+' · '+nlhFmt(have)+'/'+nlhFmt(amount)+'</span>'+
-   (quote?'<button class="nlh-button rc-c02-material-exchange" data-nlh-action="mobileMaterial" data-nlh-name="'+hsEsc(name)+'" data-nlh-count="'+missing+'" '+(battle||game.silver<quote.silver?'disabled':'')+'>Đổi '+nlhFmt(missing)+' · '+nlhFmt(quote.silver)+' Bạc</button>':'')+'</div>';
+   const have=nlMobileHeroApi.materialAvailable(name),missing=Math.max(0,amount-have),gain=supply?.preview?.[name]||0;
+   return '<div class="nlh-action-row rc-c02-material-row"><span class="rc-c02-material-label">'+nlhAwakeningMaterialIcon(name)+hsEsc(name)+' · '+nlhFmt(have)+'/'+nlhFmt(amount)+'</span><small class="nlh-awaken-source">'+(missing?'Thiếu '+nlhFmt(missing)+(gain?' · Tiếp tế +'+nlhFmt(gain):''):'Đủ nguyên liệu')+'</small></div>';
  }).join(''):'';
+ const supplyPanel=supply?'<section class="nlh-awakening-supply"><b>Tiếp tế giác ngộ hằng ngày</b><span>'+nlhFmt(supply.wins)+'/'+nlhFmt(supply.requiredWins)+' trận thắng · '+(supply.claimed?'Đã nhận hôm nay':commander<supply.gate?'Mở ở Chỉ huy '+supply.gate:'1 lượt/ngày')+'</span><div class="nlh-action-row"><button type="button" class="nlh-button" data-nlh-action="mobileSupply" '+(!supply.ready?'disabled':'')+'>'+(supply.claimed?'Đã nhận':!Object.keys(supply.preview).length?'Đủ nguyên liệu':'Nhận tiếp tế')+'</button><button type="button" class="nlh-button secondary" data-tab="campaign">Chinh phạt</button></div><small>Thắng NPC hoặc tầng tháp; hộp nguồn mở trực tiếp vào ví. Lượng thưởng và cấp mở là cân bằng offline.</small></section>':'';
  return '<div class="nlh-section-head rc-c02-head"><span>Giác Ngộ · '+hsEsc(exact.name)+'</span><span class="nlh-status">'+hsEsc(exact.growth.qn)+'</span></div>'+
  '<h3 class="nlh-section-title rc-c02-title">Giác ngộ theo phẩm chất nguồn</h3>'+nlhMobileSourcePanel(id)+
  (!q?'<p>Đã đạt phẩm chất tối đa có dữ liệu.</p>':'<div class="nlh-feature-panel rc-c02-next"><b>Bậc tiếp: '+hsEsc(q.name)+'</b>'+
  (q.valid?'<small class="rc-c02-gate" data-rc-c02-current="'+commander+'" data-rc-c02-required="'+q.gate+'">Chỉ huy '+nlhFmt(commander)+' / '+nlhFmt(q.gate)+'</small>':'')+
- '<p class="rc-c02-access">'+hsEsc(q.stage?.access||'Chưa xác minh đường nhận')+'</p>'+materials+
+ '<p class="rc-c02-access">'+hsEsc(q.stage?.access||'Chưa xác minh đường nhận')+'</p>'+supplyPanel+materials+
  (q.valid?'<button class="nlh-button rc-c02-awaken" data-nlh-action="mobileAwaken" '+(!nlMobileHeroApi.canAwaken(id)?'disabled':'')+'>Giác ngộ · cần Chỉ huy '+q.gate+'</button>':'<p>Thiếu bảng chi phí nguồn: chưa mở giao dịch.</p>')+
- '<p class="nlh-source-note">'+(q.classification==='SIMULATED_MISSING_AWAKENING_COST'?'Bảng chi phí nguồn chưa đầy đủ: giữ nguyên nguyên liệu đã biết, bổ sung Ấn Giác Ngộ mô phỏng.':'Số lượng nguyên liệu lấy nguyên Wiki.')+' Đường đổi Bạc và ngưỡng chưa có nguồn là mô phỏng.</p></div>')+nlhMobileResetPanel(id);
+ '<p class="nlh-source-note">'+(q.classification==='SIMULATED_MISSING_AWAKENING_COST'?'Bảng chi phí nguồn chưa đầy đủ: giữ nguyên nguyên liệu đã biết, bổ sung Ấn Giác Ngộ mô phỏng.':'Số lượng nguyên liệu lấy nguyên Wiki.')+' Nguồn tiếp tế và ngưỡng mở khóa là cân bằng offline.</p></div>')+nlhMobileResetPanel(id);
 }
 function nlhMobileSourcePanel(id){
  const key=typeof NL_CONTENT_C!=='undefined'?NL_CONTENT_C.mobileHeroSource?.runtimeAliases?.[id]:null;
@@ -1068,7 +1070,7 @@ document.addEventListener('click',e=>{
  else if(action==='sourceEquip')nlhSourceEquip(nlhsState().selectedHero,b.dataset.nlhName);
  else if(action==='c07Focus'){const id=nlhsState().selectedHero;if(nlhSourceOptions(id).some(x=>x.name===b.dataset.nlhName)){nlhC07Preview.set(id,b.dataset.nlhName);render();}}
  else if(action==='materialBuy')nlhMaterialBuy(b.dataset.nlhMaterial);
- else if(action==='mobileMaterial')nlMobileHeroApi.buyMaterial(nlhsState().selectedHero,b.dataset.nlhName,Number(b.dataset.nlhCount));
+ else if(action==='mobileSupply')nlMobileHeroApi.claimSupply(nlhsState().selectedHero);
  else if(action==='mobileAwaken')nlMobileHeroApi.awaken(nlhsState().selectedHero);
  else if(action==='developmentReset'){const id=nlhsState().selectedHero,token=b.dataset.nlhMode,q=nlItemConsumableApi.heroDevelopmentRefundQuote(game,id,token);if(!battle&&q&&window.confirm('Hạ chức '+q.plan.length+' nhóm có đủ chứng từ và hoàn trả '+q.rate+'%?')){const nonce=nlItemHydrate().actionNonce+1;nlItemApply(nlItemConsumableApi.resetHeroDevelopment(game,id,token,'nli:ui:'+nonce),{actionNonce:nonce});}}
  else if(action==='mobileReset'){const id=nlhsState().selectedHero,kind=b.dataset.nlhMode,q=nlMobileHeroApi.resetQuote(id,kind);if(q&&window.confirm('Hạ phẩm chất '+q.from+' về '+q.to+' và dùng một lệnh?'))nlMobileHeroApi.reset(id,kind);}

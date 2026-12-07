@@ -80,7 +80,8 @@ with sync_playwright() as p:
             hud=page.evaluate("""()=>{
               const b=__P2_QA__.debugBattle(),root=document.querySelector('.nl-side-battle-cards');
               const sides=[...root.querySelectorAll('.nl-battle-hero-strip>.nl-battle-hero-side')];
-              return {sides:sides.map((side,i)=>{
+              const wrap=root.querySelector('.battle-canvas-wrap').getBoundingClientRect(),head=root.querySelector('.battle-head').getBoundingClientRect(),foot=root.querySelector('.battle-footer').getBoundingClientRect();
+              return {canvas:{left:wrap.left,right:wrap.right,top:wrap.top,bottom:wrap.bottom},headBottom:head.bottom,footTop:foot.top,sides:sides.map((side,i)=>{
                 const units=i?b.e:b.p,tiles=[...side.querySelectorAll('.nl-battle-hero-tile')];
                 const r=side.getBoundingClientRect();
                 return {count:tiles.length,want:Math.min(5,units.length),x:r.x,right:r.right,top:r.top,bottom:r.bottom,
@@ -90,8 +91,9 @@ with sync_playwright() as p:
                     Number(t.dataset.morale)===Math.max(0,Number(units[j].morale)||0))};
               })};
             }""")
-            assert len(hud["sides"])==2 and all(s["count"]==s["want"] and s["exact"] and s["top"]>=100 and s["bottom"]<650 for s in hud["sides"]),hud
-            assert hud["sides"][0]["right"]<=145 and hud["sides"][1]["x"]>=1135,hud
+            assert len(hud["sides"])==2 and all(s["count"]==s["want"] and s["exact"] and s["top"]>=hud["headBottom"]-1 and s["bottom"]<=hud["footTop"]+1 for s in hud["sides"]),hud
+            assert hud["sides"][0]["right"]<=hud["canvas"]["left"]+1 and hud["sides"][1]["x"]>=hud["canvas"]["right"]-1,hud
+            assert hud["canvas"]["top"]>=hud["headBottom"]-1 and hud["canvas"]["bottom"]<=hud["footTop"]+1,hud
         result=page.evaluate("""()=>{
           const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle();
           const before=JSON.stringify(q.getGame()),units=JSON.stringify([b.p,b.e]),events=b.events.length;

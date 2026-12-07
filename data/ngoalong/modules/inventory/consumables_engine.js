@@ -218,12 +218,23 @@
       });
     }
     // Purchases and opening use the same receipt-protected inventory ledger.
+    function awakeningShopGuard(next,row){
+      const policy=row.acquisitionRule?.awakeningPolicy;
+      requireOk(policy!=='EARNED_ONLY','AWAKENING_EARNED_ONLY');
+      if(policy==='ONE_TIME'){
+        const c=next.nlContentC||(next.nlContentC={});
+        c.mobileAwakeningShopClaims=c.mobileAwakeningShopClaims||{};
+        requireOk(!c.mobileAwakeningShopClaims[row.id],'AWAKENING_MIXED_BOX_ALREADY_BOUGHT');
+        c.mobileAwakeningShopClaims[row.id]=true;
+      }
+    }
     function buySourceBundle(state,id,receipt){
       return execute(state,'BUY_SOURCE_BUNDLE',id,null,receipt,(next,m)=>{
         const row=get(id),q=row.acquisitionRule;
         const rule=row.effectRule;
         requireOk(['OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','DIVORCE_BEAUTY'].includes(rule?.kind)&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_BUNDLE_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
+        awakeningShopGuard(next,row);
         if(rule.kind==='SOURCE_EVENT_COLLECTION'){
           requireOk(!next.nlContentC?.sourceEventCollections?.[rule.collectionId],'COLLECTION_ALREADY_CLAIMED');
           requireOk(!(m.stacks[id]>0),'COLLECTION_TOKEN_ALREADY_OWNED');
@@ -238,6 +249,7 @@
         const row=get(id),q=row.acquisitionRule;
         requireOk(row.category==='material'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0,'NOT_SOURCE_MATERIAL_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
+        awakeningShopGuard(next,row);
         requireOk(safe(next.silver)&&next.silver>=q.shopCost.silver,'INSUFFICIENT_RESOURCES');
         next.silver-=q.shopCost.silver;addStack(m,id,1);return {id,quantity:1,silver:q.shopCost.silver};
       });
@@ -247,6 +259,7 @@
         const row=get(id),q=row.acquisitionRule;
         requireOk(row.category==='material'&&row.sourceEdition==='CURRENT_VNG_MOBILE_WIKI'&&q?.kind==='SHOP'&&q.classification==='SIMULATED_FALLBACK'&&safe(q.shopCost?.silver)&&q.shopCost.silver>0&&safe(quantity)&&quantity>0&&quantity<=10000,'NOT_SOURCE_MATERIAL_SHOP');
         requireOk((next.nlContentC?.mobileCommanderLevel||0)>=(q.minCommander||0),'COMMANDER_LEVEL_REQUIRED');
+        requireOk(q.awakeningPolicy!=='ONE_TIME'||quantity===1,'AWAKENING_ONE_TIME_QUANTITY');awakeningShopGuard(next,row);
         const cost=q.shopCost.silver*quantity;
         requireOk(safe(cost)&&safe(next.silver)&&next.silver>=cost,'INSUFFICIENT_RESOURCES');
         next.silver-=cost;addStack(m,id,quantity);return {id,quantity,silver:cost,classification:'SIMULATED_FALLBACK'};
@@ -474,6 +487,38 @@
     // by exact captured name/category to this existing Save-v5 progression
     // wallet; source quantity is absent, so callers must label the one-per-roll
     // quantity as simulated. Keep the award in the shared receipt ledger.
+    // Native daily victory ledger is the authority, and the source boxes are
+    // settled directly into the existing wallet in a single item receipt.
+    // No warehouse slot, silver debit, new resolver or duplicate award.
+    function grantAwakeningSupply(state,plan,receipt){
+      const heroId=plan?.heroId;
+      return execute(state,'GRANT_AWAKENING_SUPPLY',heroId,plan,receipt,(next,m)=>{
+        const c=next.nlContentC,d=c?.trainingDaily;
+        requireOk(goodId(heroId)&&Array.isArray(next.roster)&&next.roster.includes(heroId)&&next.hero?.[heroId],'HERO_REQUIRED');
+        requireOk(d&&typeof d.day==='string'&&d.day===plan.day&&receipt==='nl-awakening:'+d.day&&!d.awakeningSupply,'AWAKENING_DAILY_ALREADY_CLAIMED');
+        const policies={2:{gate:10,wins:3,boxes:['703']},3:{gate:30,wins:3,boxes:['703','704']},4:{gate:60,wins:3,boxes:[]},5:{gate:80,wins:6,boxes:['705']},6:{gate:130,wins:6,boxes:['706']},7:{gate:300,wins:10,boxes:['858']},8:{gate:380,wins:10,boxes:['1147']}};
+        const policy=policies[plan.stage]||{gate:Math.min(440,Math.max(10,plan.stage*45)),wins:plan.stage>=7?10:plan.stage>=5?6:3,boxes:[]};
+        requireOk(safe(plan.stage)&&plan.stage>0&&safe(plan.gate)&&plan.gate===policy.gate&&plan.requiredWins===policy.wins&&safe(d.wins)&&d.wins>=policy.wins&&c.mobileCommanderLevel>=policy.gate,'AWAKENING_SUPPLY_LOCKED');
+        requireOk(Array.isArray(plan.boxes)&&plan.boxes.length<=2&&Array.isArray(plan.direct)&&plan.direct.length<=19,'INVALID_AWAKENING_SUPPLY');
+        const outputs=[],allowed=new Set(['Bánh Bao','Thịt','Rượu','Trân Châu','Ngọc','Ngọc Bôi','Kim Lô','Hổ Phách','Lam Bảo Thạch','Lang Nha Ngọc','Tuyết Liên','Băng Tuyết Liên','Linh Chi','Linh Chi Rừng','Hà Thủ Ô','Hà Thủ Ô Trăm Năm','Thanh Liên','Bàn Đào','Đào','Nhân Sâm Quả','Quả Nhân Sâm','Quỳnh Tương','Chu Quả','Thiên Mai','Hoàng Trung Lý']);
+        const seen=new Set();
+        for(const b of plan.boxes){
+          requireOk(goodId(b.id)&&!seen.has(b.id)&&policy.boxes.some(id=>b.id==='mobile-vng-item-'+id)&&safe(b.quantity)&&b.quantity>0&&b.quantity<=(b.id.endsWith('-1147')?1:20),'INVALID_AWAKENING_BOX');
+          seen.add(b.id);const row=get(b.id),rule=row.effectRule;
+          requireOk(rule?.kind==='OPEN_SOURCE_BUNDLE'&&rule.outputs?.length>0&&!rule.randomOne&&!rule.requiredKey&&rule.outputs.every(x=>x.wallet==='awakening'&&allowed.has(x.name)&&safe(x.qty)&&x.qty>0),'INVALID_AWAKENING_BOX');
+          for(const x of rule.outputs)outputs.push({name:x.name,qty:x.qty*b.quantity,wallet:'awakening'});
+        }
+        seen.clear();
+        for(const x of plan.direct){
+          requireOk(goodId(x.name)&&!seen.has(x.name)&&(allowed.has(x.name)||x.name==='Ấn Giác Ngộ mô phỏng · bậc '+plan.stage)&&safe(x.qty)&&x.qty>0&&x.qty<=5000,'INVALID_AWAKENING_SUPPLEMENT');
+          seen.add(x.name);outputs.push({name:x.name,qty:x.qty,wallet:'awakening'});
+        }
+        requireOk(outputs.length>0&&outputs.length<=64,'EMPTY_AWAKENING_SUPPLY');
+        grantSourceBundle(next,m,{outputs,minCommander:policy.gate,randomOne:false,requiredKey:null,levelGift:null},receipt,heroId);
+        d.awakeningSupply={heroId,stage:plan.stage,receipt,boxes:copy(plan.boxes),classification:'SIMULATED_EARNED_DAILY_SUPPLY'};
+        return {heroId,stage:plan.stage,boxes:copy(plan.boxes),outputs,classification:'SIMULATED_EARNED_DAILY_SUPPLY'};
+      });
+    }
     function grantCampaignDropWallets(state,outputs,receipt){
       const normalized=Array.isArray(outputs)?outputs.map(x=>({...x})):outputs;
       return execute(state,'GRANT_CAMPAIGN_DROP_WALLETS','mobile-campaign',normalized,receipt,(next,m)=>{
@@ -726,7 +771,7 @@
         effect:row.integration==='PLAYABLE'?copy(row.effectRule):null,
         provenance:row.provenance.classification};
     }
-    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,giveBeautyGiftForSilver,quoteBeautyDivorce,divorceBeauty,grantCampaignDropWallets,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
+    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,giveBeautyGiftForSilver,quoteBeautyDivorce,divorceBeauty,grantAwakeningSupply,grantCampaignDropWallets,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
   }
   return {createModule,validatePack};
 });

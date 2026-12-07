@@ -779,6 +779,32 @@ function nlExposeMobileWikiCatalogue(source){
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);
 const NL_MOBILE_WIKI_GENERIC_FALLBACKS=NL_MOBILE_WIKI_CATALOGUE.genericFallbacks;
+// Derive all direct and nested awakening acquisition routes from the final
+// executable catalogue, not the incomplete source index. Existing stacks
+// remain valid. Level gifts keep their preexisting one-time chain.
+function nlApplyAwakeningAcquisitionPolicy(){
+ const items=NL_ITEM_CATALOGUE.items,ids=new Set(['res_26','res_27','res_28','res_39','res_40','res_41','res_55','res_56','res_57','res_67','res_68','res_69','res_97','res_98','res_99','res_111','res_112','res_113']);
+ for(const row of items.filter(r=>['res_98','res_99'].includes(String(r.sourceId))&&r.sourceEdition==='CURRENT_VNG_MOBILE_WIKI')){
+  // Source explicitly calls these awakening ingredients, not soul currency.
+  row.effectRule={kind:'OPEN_SOURCE_BUNDLE',outputs:[{name:row.name,qty:1,wallet:'awakening'}],minCommander:0,classification:'SOURCE_EXACT_QUANTITIES_SIMULATED_WALLET_ADAPTER'};
+  row.sourceTypedRoute='awakening-resource-correction';
+  row.fieldProvenance={...row.fieldProvenance,effectRule:'SOURCE_EXACT_MATERIAL_SIMULATED_WALLET_ADAPTER'};
+ }
+ const linked=new Set(items.filter(row=>ids.has(String(row.sourceId))||(row.effectRule?.outputs||[]).some(x=>x.wallet==='awakening')).map(row=>row.id));
+ for(let changed=true;changed;){
+  changed=false;
+  for(const row of items)if(!linked.has(row.id)&&((row.effectRule?.outputs||[]).some(x=>x.itemId&&linked.has(x.itemId))||Object.keys(row.effectRule?.stacks||{}).some(id=>linked.has(id)))){linked.add(row.id);changed=true;}
+ }
+ const audit=[];
+ for(const row of items){
+  if(!linked.has(row.id)||row.acquisitionRule?.kind!=='SHOP')continue;
+  const r=row.effectRule||{},policy=r.levelGift?'LEVEL_GIFT_CHAIN':r.kind==='OPEN_SOURCE_BUNDLE'&&r.outputs?.length>0&&r.outputs.every(x=>x.wallet==='awakening')?'EARNED_ONLY':'ONE_TIME';
+  row.acquisitionRule={...row.acquisitionRule,awakeningPolicy:policy};
+  audit.push({id:row.id,sourceId:row.sourceId,policy});
+ }
+ return audit;
+}
+const NL_AWAKENING_ACQUISITION_AUDIT=nlApplyAwakeningAcquisitionPolicy();
 const NL_MOBILE_EVENT_COLLECTION_ROWS=NL_MOBILE_WIKI_GENERIC_FALLBACKS.filter(x=>x.effectRule?.kind==='SOURCE_EVENT_COLLECTION');
 const NL_MOBILE_EVENT_MEMBER_IDS=NL_MOBILE_EVENT_COLLECTIONS.collections.flatMap(x=>x.members.map(m=>'mobile-vng-item-'+m.sourceId));
 if(NL_MOBILE_EVENT_COLLECTION_ROWS.length!==NL_MOBILE_EVENT_MEMBER_IDS.length||
@@ -1268,8 +1294,9 @@ if(window.__P2_ENABLE_QA__){
         repeatCode:secondClaim.code||null,saveVersion:claim.state.version,
         silverReward:claim.state.silver-originalSilver,grainReward:claim.state.grain-originalGrain};
     },
+    awakeningAcquisitionAudit:()=>structuredClone(NL_AWAKENING_ACQUISITION_AUDIT),
     genericFallbackProbe:()=>{
-      const bundle=NL_MOBILE_WIKI_GENERIC_FALLBACKS.find(x=>x.effectRule?.classification==='SIMULATED_GENERIC_BUNDLE');
+      const bundle=NL_MOBILE_WIKI_GENERIC_FALLBACKS.find(x=>x.effectRule?.classification==='SIMULATED_GENERIC_BUNDLE'&&x.acquisitionRule?.awakeningPolicy!=='EARNED_ONLY');
       const material=NL_MOBILE_WIKI_GENERIC_FALLBACKS.find(x=>x.effectRule?.classification==='SIMULATED_GENERIC_RECYCLING');
       if(!bundle||!material)return {ok:false,code:'FALLBACK_FIXTURE_MISSING'};
       nlItemHydrate();
@@ -1303,7 +1330,9 @@ if(window.__P2_ENABLE_QA__){
       const fixture=structuredClone(game);fixture.version=5;fixture.silver=Math.max(fixture.silver||0,row.acquisitionRule.shopCost.silver+1000);
       fixture.gold=0;if(!fixture.nlContentC)fixture.nlContentC={};fixture.nlContentC.mobileCommanderLevel=440;
       fixture.nlItemsV1={serial:0,actionNonce:0,receipts:{},stacks:{}};
-      const buy=nlItemConsumableApi.buySourceBundle(fixture,row.id,'qa:source-bundle:'+sourceId+':buy');
+      const purchase=nlItemConsumableApi.buySourceBundle(fixture,row.id,'qa:source-bundle:'+sourceId+':buy');
+      const earnedOnly=row.acquisitionRule.awakeningPolicy==='EARNED_ONLY';
+      const buy=earnedOnly?nlItemApi.grant(fixture,[{id:row.id,quantity:1}],'qa:source-bundle:'+sourceId+':earned'):purchase;
       const open=buy.ok?nlItemConsumableApi.use(buy.state,row.id,'qa:source-bundle:'+sourceId+':open',nlItemHeroId()):buy;
       const duplicate=open.ok?nlItemConsumableApi.use(open.state,row.id,'qa:source-bundle:'+sourceId+':open',nlItemHeroId()):open;
       const gold=open.ok?open.state.gold||0:0,silverReward=buy.ok&&open.ok?open.state.silver-buy.state.silver:null;
@@ -1319,7 +1348,7 @@ if(window.__P2_ENABLE_QA__){
       }):[];
       const outputsSettled=outputChecks.length===row.effectRule.outputs.length&&outputChecks.every(x=>x.actual!==null&&
         (x.wallet==='gold'&&x.maxExpected>x.expected?x.actual>=x.expected&&x.actual<=x.maxExpected:x.actual===x.expected));
-      return {ok:buy.ok&&open.ok&&duplicate.ok&&duplicate.duplicate&&open.state.version===5&&
+      return {ok:buy.ok&&(!earnedOnly||!purchase.ok)&&open.ok&&duplicate.ok&&duplicate.duplicate&&open.state.version===5&&
           (!goldOutput||gold>=goldOutput.qty&&gold<=goldOutput.maxQty)&&outputsSettled&&open.state.nlItemsV1.stacks[row.id]===undefined,
         sourceId:String(row.sourceId),route:row.sourceTypedRoute,classification:row.effectRule.classification,
         goldReward:gold,silverReward,outputs:outputChecks,duplicate:!!duplicate.duplicate,saveVersion:open.state?.version||null,
@@ -1592,7 +1621,7 @@ function e04R5InfoButtons(app){
  const root=app.querySelector('#view .nlh-root');
  if(root&&root.dataset.premiumSystem==='hero'){
   const details=Array.from(root.querySelectorAll('details.nlh-hero-skill-details'));
-  const skill=details.find(d=>/Chi tiết chiến pháp/i.test(d.querySelector('summary')?.textContent||''));
+  const skill=root.querySelector('.nlh-overview-skill')||details.find(d=>/Chi tiết chiến pháp/i.test(d.querySelector('summary')?.textContent||''));
   if(skill)targets.push([skill,'Chiến pháp']);
  }
  if(root&&['inheritance','destiny'].includes(root.dataset.premiumSystem)){
@@ -1605,6 +1634,7 @@ function e04R5InfoButtons(app){
   const btn=document.createElement('button');btn.type='button';btn.className='e04-r5-info';btn.textContent='Mở thông tin: '+title;
   btn.addEventListener('click',()=>e04R5Show(title,source));
   if(source===enemy){source.classList.add('e04-r6-enemy');source.append(btn);}
+  else if(source.matches('.nlh-overview-skill'))source.append(btn);
   else source.before(btn);
  }
 }
