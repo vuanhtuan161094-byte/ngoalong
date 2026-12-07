@@ -13,6 +13,13 @@ const spots={"palace":[31,0,38,31,"10% 28%, 24% 15%, 35% 3%, 76% 2%, 91% 19%, 87
 const names={"palace":"Thành Chính","academy":"Học Viện","barracks":"Doanh Trại","tavern":"Tửu Quán","market":"Chợ","warehouse":"Kho","farm":"Nông Trại","mine":"Mỏ","lumberyard":"Xưởng Gỗ","wall":"Cổng Thành","walls":"Tường Thành"};
 const css=document.createElement('style');css.dataset.e04CityVfx='1';
 css.textContent=`
+#app #rc-bottom-dock [data-e04-build-dock]{position:absolute;right:3px;top:2px;z-index:3;font:700 10px/1.1 "Be Vietnam Pro",sans-serif;color:#ffe7a2;background:#552b17;border:1px solid #d9a65c;border-radius:4px;padding:2px 3px;font-variant-numeric:tabular-nums;pointer-events:none}
+#app #view .city-visual [data-e04-build-open]{position:absolute;bottom:7px;left:7px;z-index:14;max-width:75%;padding:6px 8px 9px;display:flex;align-items:center;gap:8px;background:#281a1cf2;border:1px solid #d1a75d;border-radius:5px;color:#f9e6bb;font:600 11px/1.2 "Be Vietnam Pro",sans-serif;cursor:pointer;text-align:left;overflow:hidden}
+#app #view .city-visual [data-e04-build-open]>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app #view .city-visual [data-e04-build-open]>b{color:#fff2ac;font-variant-numeric:tabular-nums;flex-shrink:0}
+#app #view .city-visual [data-e04-build-open]>i{position:absolute;bottom:0;left:0;height:3px;background:#d9b76b}
+#app #view .e04-detail-phase{font-variant-numeric:tabular-nums}
+
 @media(min-width:900px){
 #app #view .city-visual[data-e04-modular-city="1"]{container-type:size;isolation:isolate;background-size:contain!important;background-repeat:no-repeat!important;background-position:center!important;background-color:#241e1b!important}
 #app #view .city-visual[data-e04-modular-city="1"]::before,#app #view .city-visual[data-e04-modular-city="1"]::after{display:none!important}
@@ -57,10 +64,38 @@ function smoke(tile,id){
  if(!tile.querySelector('.e04-city-smoke')){const el=document.createElement('span');el.className='e04-city-smoke';el.setAttribute('aria-hidden','true');tile.appendChild(el);}
 }
 const artUrl=s=>'url("'+s+'")';
+const backgroundUrl=artUrl(pack.background);
+function buildCountdown(job,now=Date.now()){
+ if(!job?.id||!Number.isFinite(job.finishAt)||!Number.isFinite(job.startedAt))return null;
+ const seconds=Math.max(0,Math.ceil((job.finishAt-now)/1000)),span=Math.max(1,job.finishAt-job.startedAt);
+ const pad=n=>String(n).padStart(2,'0'),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds/60)%60;
+ return {id:job.id,targetLevel:job.targetLevel,seconds,text:(hours?pad(hours)+':':'')+pad(minutes)+':'+pad(seconds%60),percent:Math.max(0,Math.min(100,100*(now-job.startedAt)/span))};
+}
+function setBuildText(node,value){if(node.textContent!==value)node.textContent=value;}
+function renderBuildReadout(scene){
+ const job=game.nlCity?.construction,quote=buildCountdown(job);
+ const nav=app.querySelector('#rc-bottom-dock .nav[data-tab="city"]');
+ let dock=nav?.querySelector('[data-e04-build-dock]');
+ let button=scene?.querySelector('[data-e04-build-open]');
+ if(!quote){dock?.remove();button?.remove();return;}
+ const label=NL_CITY_CATALOG.buildings.find(b=>b.id===quote.id)?.name||quote.id;
+ if(nav){
+  if(!dock){dock=document.createElement('span');dock.dataset.e04BuildDock='1';dock.dataset.e04BuildReadout='1';dock.setAttribute('aria-hidden','true');nav.append(dock);}
+  dock.title='Đang xây '+label+' → cấp '+quote.targetLevel+' · Còn '+quote.text;
+  setBuildText(dock,quote.text);
+ }
+ if(scene){
+  if(!button){button=document.createElement('button');button.type='button';button.dataset.e04BuildOpen='1';button.dataset.e04BuildReadout='1';button.innerHTML='<span></span><b></b><i aria-hidden="true"></i>';scene.append(button);}
+  button.dataset.e04Building=quote.id;button.title='Xem công trình đang xây';
+  setBuildText(button.firstElementChild,'Đang xây · '+label+' → cấp '+quote.targetLevel);
+  setBuildText(button.querySelector('b'),quote.text);
+  const width=quote.percent.toFixed(1)+'%';if(button.querySelector('i').style.width!==width)button.querySelector('i').style.width=width;
+ }
+}
 const attr=(el,k,v)=>{if(v==null){if(el.hasAttribute(k))el.removeAttribute(k);}else if(el.getAttribute(k)!==String(v))el.setAttribute(k,String(v));};
 const prop=(el,k,v,priority='')=>{if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!==priority)el.style.setProperty(k,v,priority);};
 const cityPages=new Map();
-let selected='', selectedSpot='', owner=null, previous=null, activeJob='', finished=new Map(), queued=false, finishTimer=0;
+let selected='', selectedSpot='', owner=null, previous=null, activeJob='', finished=new Map(), queued=false, finishTimer=0,cityObserver=null,cityPasses=0;
 function snapshot(){ 
  const g=game, levels={...(g.buildings||{}),...(g.nlCity?.levels||{})};
  if(levels.palace!==undefined)levels.nl_city_hall=Math.max(Number(levels.nl_city_hall)||0,Number(levels.palace)||0);
@@ -108,7 +143,10 @@ function paginateCity(){
  }
 }
 function apply(){
- queued=false;if(typeof game==='undefined'||!game)return;
+ queued=true;
+ try{
+ if(typeof game==='undefined'||!game)return;
+ cityPasses++;
  observeState();
  if(window.matchMedia('(min-width:1000px)').matches)paginateCity();
  else{
@@ -117,6 +155,7 @@ function apply(){
   for(const pager of app.querySelectorAll('#view .e04-city-pager'))pager.remove();
  }
  const scene=app.querySelector('#view .city-visual'),desktop=window.matchMedia('(min-width:900px)').matches;
+ renderBuildReadout(scene);
  // The map remains locked; use only the selected native building's exact existing asset in management.
  const legacyDetail=app.querySelector('#view #detail-building');
  if(legacyDetail){
@@ -128,7 +167,10 @@ function apply(){
  }
  if(scene&&desktop){
   attr(scene,'data-e04-modular-city','1');
-  prop(scene,'background-image',artUrl(pack.background),'important');prop(scene,'background-size','contain','important');
+  // Bind the large background only once per mounted scene. All hotspots
+  // reuse the same inherited CSS image instead of copying its data URI.
+  if(!scene.style.getPropertyValue('--e04-shared-background'))scene.style.setProperty('--e04-shared-background',backgroundUrl);
+  prop(scene,'background-image','var(--e04-shared-background)','important');prop(scene,'background-size','contain','important');
   const aspect=1672/941;
   const dim=(p,hor)=>'min('+p+(hor?'cqw':'cqh')+', '+p*(hor?aspect:1/aspect)+(hor?'cqh':'cqw')+')';
   const axis=(p,hor)=>'calc(50% '+(p<50?'-':'+')+' '+dim(Math.abs(p-50),hor)+')';
@@ -146,14 +188,14 @@ function apply(){
    let glow=node.querySelector('.e04-glow');
    if(!glow){glow=document.createElement('span');glow.className='e04-glow';glow.setAttribute('aria-hidden','true');glow.appendChild(document.createElement('i'));node.appendChild(glow);}
    const image=glow.firstElementChild;
-   prop(image,'--e04-mask','polygon('+mask+')');prop(image,'background-image',artUrl(pack.background));
+   prop(image,'--e04-mask','polygon('+mask+')');prop(image,'background-image','var(--e04-shared-background)');
    prop(image,'background-size',(10000/w)+'% '+(10000/h)+'%');prop(image,'background-position',(100*x/(100-w))+'% '+(100*y/(100-h))+'%');
   }
  }else if(scene){
   if(scene.hasAttribute('data-e04-modular-city')){
    for(const n of scene.querySelectorAll('[data-e04-proxy]'))n.remove();
    for(const n of scene.querySelectorAll('.e04-glow'))n.remove();
-   scene.removeAttribute('data-e04-modular-city');scene.style.removeProperty('background-image');scene.style.removeProperty('background-size');
+   scene.removeAttribute('data-e04-modular-city');scene.style.removeProperty('background-image');scene.style.removeProperty('background-size');scene.style.removeProperty('--e04-shared-background');
    for(const node of scene.querySelectorAll('[data-e04-hotspot]')){
     node.removeAttribute('data-e04-hotspot');for(const k of ['left','top','right','bottom','transform','width','height','min-width','min-height','max-width','max-height','margin','padding','box-sizing','border','background','background-image','box-shadow','backdrop-filter','filter','z-index'])node.style.removeProperty(k);
     node.querySelector('.symbol')?.style.removeProperty('display');
@@ -168,26 +210,37 @@ function apply(){
   if(phase==='building'||phase==='complete'){
    if(!line){line=document.createElement('div');line.className='e04-detail-phase';detail.querySelector('h3')?.after(line);}
    const job=game.nlCity?.construction;
-   const seconds=job?Math.max(0,Math.ceil((job.finishAt-Date.now())/1000)):0;
-   const label=phase==='complete'?'HOÀN THÀNH · CẤP '+(previous.levels[id]??''):'ĐANG THI CÔNG · CÒN '+seconds+' GIÂY';
+   const quote=buildCountdown(job);
+   const label=phase==='complete'?'HOÀN THÀNH · CẤP '+(previous.levels[id]??''):'ĐANG THI CÔNG · CÒN '+(quote?.text||'00:00');
+   if(phase==='building'&&quote){line.dataset.e04BuildSeconds=String(quote.seconds);line.dataset.e04BuildReadout='1';}else{delete line.dataset.e04BuildSeconds;delete line.dataset.e04BuildReadout;}
    if(line.textContent!==label)line.textContent=label;
   }else if(line)line.remove();
  }
  for(const node of app.querySelectorAll('#view .nlcity-tile[data-nl-city-id]')){
-  const id=alias(node.dataset.nlCityId),art=pack.sprites[id];if(!art)continue;
-  attr(node,'data-e04-city-art','1');prop(node,'--e04-sprite',artUrl(art));const visualState=state(id);attr(node,'data-e04-city-state',visualState);smoke(node,id);
+  const id=alias(node.dataset.nlCityId),art=pack.sprites[id];
+  if(art){attr(node,'data-e04-city-art','1');prop(node,'--e04-sprite',artUrl(art));}
+  const visualState=state(id);attr(node,'data-e04-city-state',visualState);if(art)smoke(node,id);
   if(node.dataset.nlCityKind==='select'){
    let status=node.querySelector('.e04-city-status');
    if(visualState==='building'||visualState==='complete'){
     if(!status){status=document.createElement('span');status.className='e04-city-status';node.appendChild(status);}
-    const label=visualState==='complete'?'HOÀN THÀNH · CẤP '+(previous.levels[id]??''):'ĐANG THI CÔNG';
+    const quote=buildCountdown(game.nlCity?.construction);
+    const label=visualState==='complete'?'HOÀN THÀNH · CẤP '+(previous.levels[id]??''):'CÒN '+(quote?.text||'00:00');
     if(status.textContent!==label)status.textContent=label;
    }else if(status)status.remove();
   }
  }
+ }finally{cityObserver?.takeRecords();queued=false;}
 }
-function schedule(){if(!queued){queued=true;queueMicrotask(apply);}}
+function schedule(){if(!queued){queued=true;requestAnimationFrame(apply);}}
 document.addEventListener('click',ev=>{
+ const open=ev.target.closest?.('[data-e04-build-open]');
+ if(open){
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const job=game.nlCity?.construction;
+  if(job&&window.__NL_PLAYER_GUIDE_CITY__?.(job.id))requestAnimationFrame(()=>requestAnimationFrame(()=>window.__NL_PLAYER_GUIDE_REVEAL__?.('city','[data-nl-city-detail="'+job.id+'"]')));
+  return;
+ }
  const pageButton=ev.target.closest?.('[data-e04-city-page]');
  if(pageButton&&!pageButton.disabled){
   ev.preventDefault();ev.stopImmediatePropagation();
@@ -215,10 +268,13 @@ document.addEventListener('click',ev=>{
  }
  schedule();
 },true);
-new MutationObserver(schedule).observe(app,{childList:true,subtree:true});
+cityObserver=new MutationObserver(records=>{
+ if(records.some(r=>r.target===app||r.target.closest?.('#view,#rc-bottom-dock')))schedule();
+});
+cityObserver.observe(app,{childList:true,subtree:true});
 window.addEventListener('resize',schedule,{passive:true});
 const priorRender=render;render=function(){const result=priorRender.apply(this,arguments);schedule();return result;};
 const priorTick=tick;tick=function(){const result=priorTick.apply(this,arguments);schedule();return result;};
-if(window.__P2_ENABLE_QA__)window.__NL_E04_CITY_QA__=Object.freeze({source:'E04-APPROVED-BUILDING-MASKS',spriteIds:()=>Object.keys(pack.sprites),isActive:()=>!!app.querySelector('.city-visual[data-e04-modular-city="1"]'),state:id=>state(id),ambient:()=>[...app.querySelectorAll('.e04-city-ambient>i')].map(x=>x.className),sync:apply});
+if(window.__P2_ENABLE_QA__)window.__NL_E04_CITY_QA__=Object.freeze({source:'E04-APPROVED-BUILDING-MASKS',spriteIds:()=>Object.keys(pack.sprites),isActive:()=>!!app.querySelector('.city-visual[data-e04-modular-city="1"]'),state:id=>state(id),ambient:()=>[...app.querySelectorAll('.e04-city-ambient>i')].map(x=>x.className),sync:apply,buildCountdown,metrics:()=>({cityPasses,pending:queued})});
 schedule();
 })();

@@ -44,8 +44,11 @@
  function foundation(){
   app.dataset.nlArchitecture='royal-crimson-v3';app.dataset.nlArtDirection='royal-crimson';
   app.classList.add('nl-rc-v3');
-  if(kit.titlePlaque)app.style.setProperty('--rc-v3-title-plaque','url("'+kit.titlePlaque+'")');
-  if(kit.cornerFiligree)app.style.setProperty('--rc-v3-corner','url("'+kit.cornerFiligree+'")');
+  if(app.dataset.rcV3StaticAssets!=='1'){
+   if(kit.titlePlaque)app.style.setProperty('--rc-v3-title-plaque','url("'+kit.titlePlaque+'")');
+   if(kit.cornerFiligree)app.style.setProperty('--rc-v3-corner','url("'+kit.cornerFiligree+'")');
+   app.dataset.rcV3StaticAssets='1';
+  }
   const shell=app.querySelector(':scope > .shell'),side=app.querySelector(':scope > .shell > .sidebar'),main=app.querySelector(':scope > .shell > .main');
   if(!shell||!side||!main)return;
   shell.classList.add('rc-v3-master-shell');main.classList.add('rc-v3-content');
@@ -55,14 +58,18 @@
   const menu=shell.querySelector('#rc-global-menu');
   if(menu){menu.classList.add('rc-v3-global-menu');menu.setAttribute('role','dialog');menu.setAttribute('aria-modal','false');}
   const opener=document.getElementById('rc-open-menu');
-  if(opener&&dock){opener.classList.add('rc-v3-menu-button');opener.setAttribute('aria-label','Mở tổng menu');const mark=document.createElement('span');mark.className='ico';mark.innerHTML=icon('menu');mark.setAttribute('aria-hidden','true');opener.replaceChildren(mark,document.createTextNode('Danh mục'));dock.prepend(opener);}
+  if(opener&&dock){
+   opener.classList.add('rc-v3-menu-button');opener.setAttribute('aria-label','Mở tổng menu');
+   if(!opener.querySelector('use[href="#rc-ico-menu"]')){const mark=document.createElement('span');mark.className='ico';mark.innerHTML=icon('menu');mark.setAttribute('aria-hidden','true');opener.replaceChildren(mark,document.createTextNode('Danh mục'));}
+   if(dock.firstElementChild!==opener)dock.prepend(opener);
+  }
   const title=document.getElementById('nl-screen-toolbar');
   if(title){title.classList.add('rc-v3-title-ribbon');title.dataset.rcComponent='screen-title';}
   const view=document.getElementById('view');if(view){view.classList.add('rc-v3-screen-canvas');view.dataset.rcComponent='screen-canvas';}
   const tabs={city:'palace',heroes:'hero',formation:'formation',campaign:'campaign',equipment:'equipment',quests:'quests',nation:'nation',settings:'settings'};
   for(const button of dock?.querySelectorAll('.nav[data-tab]')||[]){
    const id=tabs[button.dataset.tab];if(!id)continue;
-   const ico=button.querySelector('.ico');if(ico){ico.innerHTML=icon(id);ico.setAttribute('aria-hidden','true');}
+   const ico=button.querySelector('.ico');if(ico&&!ico.querySelector('use[href="#rc-ico-'+id+'"]')){ico.innerHTML=icon(id);ico.setAttribute('aria-hidden','true');}
    button.dataset.rcComponent='dock-item';
   }
   for(const node of document.querySelectorAll('#resources .res')){
@@ -72,8 +79,8 @@
    const img=node.querySelector('.rc-resource-icon');if(img){img.replaceWith(document.createRange().createContextualFragment(icon(id,'rc-v3-resource-icon')));}
    node.dataset.rcComponent='resource';
   }
-  document.querySelectorAll('.rc-v3-layer').forEach(x=>x.remove());
   for(const [id,label] of [['nl-rc-v3-overlay','Lớp cửa sổ'],['nl-rc-v3-tooltip','Mô tả'],['nl-rc-v3-notify','Thông báo']]){
+   if(document.getElementById(id))continue;
    const layer=document.createElement('div');layer.id=id;layer.className='rc-v3-layer';layer.dataset.rcComponent=id.replace('nl-rc-v3-','');layer.setAttribute('aria-live',id.endsWith('notify')?'polite':'off');layer.setAttribute('aria-label',label);app.append(layer);
   }
  }
@@ -585,6 +592,10 @@
   root.dataset.rcComponent='building-showcase';
   const scene=window.__NL_PREMIUM_SCENES__?.city||window.__NL_RC_CITY_ART__;if(scene)root.style.setProperty('--rc-building-scene','url("'+scene+'")');
   const panel=root.querySelector(':scope>.panel.mini-box')||root.querySelector('.panel');if(!panel)return;
+  for(const upgrade of panel.querySelectorAll('[data-upgrade]:not([disabled])')){
+   if(upgrade.textContent.trim()==='Nâng cấp')upgrade.textContent='Nâng cấp ngay';
+   upgrade.title='Nâng cấp tức thì · Không mất thời gian xây dựng';
+  }
   panel.classList.add('rc-v3-building-detail');panel.dataset.rcComponent='building-detail-card';
   const head=panel.querySelector(':scope>h3');if(!head)return;
   let pill=head.querySelector('.pill');
@@ -983,7 +994,25 @@
 `;
   document.head.append(style);
  }
- function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();composeCampaignChapterMap();decorateWorldLegacy();battleLayout();syncPlayerGuide();});}
+ // At most one composition per frame; consume our own synchronous DOM
+ // mutations so this observer cannot start an endless decoration loop.
+ let compositionPending=false,compositionObserver=null,compositionCount=0;
+ function scheduleComposition(){
+  if(compositionPending)return;
+  compositionPending=true;
+  requestAnimationFrame(()=>{
+   try{
+    compositionCount++;
+    if(app.dataset.nlScreen!=='city')restoreCityControls();
+    promotePresentationStyle();foundation();composeMountedCity();
+    if(app.dataset.nlScreen==='city')syncCityControls();
+    composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();
+    polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();
+    composeCampaignChapterMap();decorateWorldLegacy();battleLayout();syncPlayerGuide();
+   }finally{compositionObserver?.takeRecords();compositionPending=false;}
+  });
+ }
+ if(window.__P2_ENABLE_QA__)window.__NL_UI_PERF_QA__=Object.freeze({schedule:scheduleComposition,metrics:()=>({compositions:compositionCount,pending:compositionPending})});
  installGFinalStyle();
  installPlayerGuideStyle();
  install();
@@ -991,14 +1020,34 @@
   window.__NL_RC_V3_INITIALIZED__=true;const prior=window.render;
   const wrapped=function(){restoreCityControls();const result=prior.apply(this,arguments);scheduleComposition();return result;};wrapped.__rcV3=true;window.render=wrapped;window.render();
  }
- const view=document.getElementById('view');if(view&&typeof MutationObserver==='function')new MutationObserver(scheduleComposition).observe(view,{childList:true,subtree:true});
- const battleMount=document.getElementById('battle-mount');if(battleMount&&typeof MutationObserver==='function')new MutationObserver(()=>requestAnimationFrame(()=>{battleLayout();syncPlayerGuide();})).observe(battleMount,{childList:true,subtree:true});
+ const view=document.getElementById('view');
+ if(view&&typeof MutationObserver==='function'){
+  compositionObserver=new MutationObserver(records=>{
+   // Countdown text is a local readout, not a structural render.
+   if(records.some(r=>!r.target.parentElement?.closest('[data-e04-build-readout],.e04-detail-phase,.e04-city-status')&&!r.target.closest?.('[data-e04-build-readout],.e04-detail-phase,.e04-city-status')))scheduleComposition();
+  });
+  compositionObserver.observe(view,{childList:true,subtree:true});
+ }
+ const battleMount=document.getElementById('battle-mount');
+ let battleLayoutPending=false,lastBattleWindow=!!battleMount?.querySelector('.battle-window');
+ if(battleMount&&typeof MutationObserver==='function')new MutationObserver(()=>{
+  if(battleLayoutPending)return;
+  battleLayoutPending=true;
+  requestAnimationFrame(()=>{
+   battleLayoutPending=false;battleLayout();
+   const mounted=!!battleMount.querySelector('.battle-window');
+   // The full guide projection reads hundreds of records. It is needed on
+   // opening/closing the battle, not for every damage or log animation.
+   if(mounted!==lastBattleWindow){lastBattleWindow=mounted;syncPlayerGuide();}
+  });
+ }).observe(battleMount,{childList:true,subtree:true});
  document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-rc-world-open-map]'))return;const select=document.querySelector('#nl-screen-select');if(!select)return;select.value='0';select.dispatchEvent(new Event('change',{bubbles:true}));});
  document.addEventListener('nl:screen-page-changed',()=>{
   if(app.dataset.nlScreen==='city')syncCityControls();else restoreCityControls();
   scheduleComposition();
  });
  document.addEventListener('change',ev=>{if(ev.target?.id==='nl-screen-select')scheduleComposition();});
+ document.addEventListener('nl:passive-resource-update',scheduleComposition);
   document.addEventListener('click',handleMarketAction);
   document.addEventListener('click',handleMineAction);
   document.addEventListener('click',handleAcademyResearch);

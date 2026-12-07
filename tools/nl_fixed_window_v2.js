@@ -13,7 +13,7 @@
  // Imperial UI: UI-only page families, no save state or transaction hooks.
  const screenFamily={heroes:'E01',equipment:'E02',city:'E04',formation:'E05',barracks:'E05',tech:'E05',campaign:'E05',world:'E06',tower:'E06',arena:'E06',nation:'E06',quests:'E06',replays:'E06',journal:'E06',settings:'E06'};
  const hidden='nl-pane-hidden';const pageIndex=Object.create(null),pageKey=Object.create(null);
- let pages=[],activeTab='',busy=false,pending=false,ready=false,requestedCityDetail=false,visibleRoot=null;
+ let pages=[],activeTab='',busy=false,pending=false,ready=false,requestedCityDetail=false,visibleRoot=null,observer=null,rebuildCount=0;
  const nav=()=>document.querySelector('.nav.active[data-tab]');
  const currentTab=()=>nav()?.dataset.tab||'city';
  const viewportNarrow=()=>window.innerWidth<=650;
@@ -179,7 +179,9 @@
  }
  function rebuild(){
    if(busy)return;busy=true;
+   const oldTab=activeTab,oldKey=pageKey[activeTab],oldScroll=view.scrollTop;
    try{
+     rebuildCount++;
      restore();
      const tab=currentTab();activeTab=tab;document.getElementById('app')?.setAttribute('data-nl-screen',tab);
      title.textContent=(nav()?.getAttribute('title')||nav()?.textContent||'Thành Trì').replace(/\s+/g,' ').trim();
@@ -329,7 +331,8 @@
      }
      requestedCityDetail=false;
      showPage(idx);ready=true;
-   }catch(e){restore();console.error('NL screen navigation:',e)}finally{busy=false}
+     if(oldTab===tab&&oldKey&&oldKey===pageKey[tab])view.scrollTop=oldScroll;
+   }catch(e){restore();console.error('NL screen navigation:',e)}finally{observer?.takeRecords();busy=false}
  }
  function showPage(index){
    if(!pages.length)return;
@@ -403,7 +406,8 @@
    const dx=ev.changedTouches[0].clientX-swipe.x,dy=ev.changedTouches[0].clientY-swipe.y;
    if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*1.6)showPage((pageIndex[activeTab]||0)+(dx<0?1:-1));swipe=null;
  },{passive:true});
- const observer=new MutationObserver(m=>{if(!busy&&m.some(x=>x.target===view||x.type==='childList'&&!x.target.closest?.('#nl-screen-toolbar')))schedule()});
+ observer=new MutationObserver(m=>{if(!busy&&m.some(x=>x.target===view||x.type==='childList'&&!x.target.closest?.('#nl-screen-toolbar')))schedule()});
+ if(window.__P2_ENABLE_QA__)window.__NL_WINDOW_PERF_QA__=Object.freeze({metrics:()=>({rebuilds:rebuildCount,pending})});
  // Original game re-renders entire #view when the selected screen or data changes.
  observer.observe(view,{childList:true});
  document.addEventListener('click',ev=>{

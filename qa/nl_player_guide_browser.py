@@ -16,6 +16,16 @@ with sync_playwright() as p:
     def step(s):
         page.wait_for_function("(s)=>document.querySelector('#nl-player-guide')?.dataset.step===s",arg=s,timeout=15000)
     step("nation")
+    # Wait for an actual stable first screen. Count composition passes over
+    # consecutive frames, not a machine-dependent FPS threshold.
+    page.wait_for_function("()=>window.__NL_UI_PERF_QA__&&window.__NL_WINDOW_PERF_QA__&&window.__NL_E04_CITY_QA__?.metrics")
+    idle=page.evaluate("""async()=>{const raf=()=>new Promise(requestAnimationFrame);for(let i=0;i<5;i++)await raf();
+      const a=__NL_UI_PERF_QA__.metrics(),b=__NL_WINDOW_PERF_QA__.metrics();
+      const root=document.querySelector('#view .city-visual');
+      for(let i=0;i<12;i++)await raf();
+      return {compositions:__NL_UI_PERF_QA__.metrics().compositions-a.compositions,rebuilds:__NL_WINDOW_PERF_QA__.metrics().rebuilds-b.rebuilds,stable:root===document.querySelector('#view .city-visual')};}""")
+    assert idle["stable"] and idle["compositions"]<=3 and idle["rebuilds"]<=1,idle
+    print("PASS stable idle city composition",idle,flush=True)
     g=state()
     assert g["version"]==5 and g["silver"]==14000 and len(g["roster"])==3
     assert page.locator("#nl-player-guide").is_visible()
@@ -238,7 +248,16 @@ with sync_playwright() as p:
     job=build_after["nlCity"]["construction"]
     assert job["id"]=="nl_city_residence"
     assert build_after["silver"]==build_before["silver"]-cost["silver"] and build_after["grain"]==build_before["grain"]-cost["grain"]
+    reopened.wait_for_selector('[data-e04-build-dock]:visible')
+    reopened.wait_for_selector('[data-nl-city-detail="nl_city_residence"] .e04-detail-phase[data-e04-build-seconds]:visible')
+    countdown=reopened.evaluate("""()=>{const node=document.querySelector('[data-nl-city-detail="nl_city_residence"] .e04-detail-phase');window.__guideTimerNode=node;return {seconds:Number(node.dataset.e04BuildSeconds),dock:document.querySelector('[data-e04-build-dock]').textContent};}""")
+    assert countdown["seconds"]==30 and countdown["dock"]=="00:30",countdown
     reopened.screenshot(path=str(OUT/"09-native-construction.png"))
+    reopened.clock.set_fixed_time(datetime.fromtimestamp((job["startedAt"]+5000)/1000,tz=timezone.utc))
+    reopened.wait_for_function("""()=>document.querySelector('[data-nl-city-detail="nl_city_residence"] .e04-detail-phase')?.dataset.e04BuildSeconds==='25'&&document.querySelector('[data-e04-build-dock]')?.textContent==='00:25'""",timeout=15000)
+    assert reopened.evaluate("""()=>window.__guideTimerNode===document.querySelector('[data-nl-city-detail="nl_city_residence"] .e04-detail-phase')"""),"countdown must update in place"
+    assert current_state()["nlCity"]["construction"]==job
+    assert current_state()["nlCity"]["receiptIndex"]==build_after["nlCity"]["receiptIndex"]
     running=reopened.evaluate("()=>__NL_PLAYER_GUIDE_STATE__().missions.find(m=>m.id==='build:nl_city_residence')")
     assert not running["done"] and "Đang xây" in running["blocked"]
     assert build_after["version"]==5 and not errors,errors
@@ -248,6 +267,7 @@ with sync_playwright() as p:
     reopened.wait_for_function("()=>__P2_QA__.getGame().nlCity?.levels?.nl_city_residence===1",timeout=15000)
     settled=current_state()
     assert not settled["nlCity"].get("construction")
+    reopened.wait_for_function("()=>!document.querySelector('[data-e04-build-dock]')",timeout=15000)
     assert reopened.evaluate("()=>__NL_PLAYER_GUIDE_STATE__().missions.find(m=>m.id==='build:nl_city_residence').done")
     assert settled["nlCity"]["receiptIndex"]==build_after["nlCity"]["receiptIndex"]
     assert settled["version"]==5 and not errors,errors
@@ -287,6 +307,17 @@ with sync_playwright() as p:
     assert alt["nation"]=="nguy" and alt["nationLocked"] and set(alt["roster"])=={"cao","dian","xun"}
     assert alt["silver"]==14000 and alt["grain"]==6500 and alt["version"]==5
     alternate.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step==='palace'")
+    alternate.locator('#nl-player-guide [data-nl-guide="palace"]:visible').click()
+    alternate.wait_for_selector('#detail-building [data-upgrade="palace"]:visible')
+    alternate.evaluate("()=>{window.__keepDetail=document.getElementById('detail-building')}")
+    t0=alternate.evaluate("()=>__P2_QA__.getGame()")
+    alternate.clock.set_fixed_time(datetime.fromtimestamp((t0["lastTick"]+10000)/1000,tz=timezone.utc))
+    alternate.wait_for_function("()=>__P2_QA__.getGame().lastTick>"+str(t0["lastTick"]),timeout=15000)
+    t1=alternate.evaluate("()=>__P2_QA__.getGame()")
+    assert t1["silver"]>t0["silver"] and t1["grain"]>t0["grain"] and t1["buildings"]==t0["buildings"]
+    assert alternate.evaluate("()=>window.__keepDetail===document.getElementById('detail-building')"),"passive resource tick must not close selected building"
+    assert alternate.locator('#detail-building [data-upgrade="palace"]:visible').count()==1
+    print("PASS passive production keeps selected building mounted",flush=True)
     assert not errors,errors
     (OUT/"report.json").write_text(json.dumps({"status":"PASS","source":"fresh Save visible native controls","save":5,"progress":result["progress"],"trainingDebit":700,"constructionCompleted":True,"paidEnlist":True,"garrison":True,"equipmentAndResearch":True,"nativeDailyClaim":True,"nextNpc":next_target,"errors":errors},indent=2))
     print("PASS guided nation, native opening upgrades, free recruit, deployment, battle, training, militia, garrison, gear, reinforcement, research, timed city settlement, roadmap, reload")

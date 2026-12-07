@@ -425,6 +425,12 @@ def build(source: str) -> str:
     data_json = json.dumps(pack, ensure_ascii=False, separators=(",", ":"))
     source = prepare_combat_data_bindings(source)
     source = prepare_progression_bindings(source)
+    source = replace_once_or_same(
+        source,
+        "if(['city','barracks'].includes(tab))render();else renderResources();",
+        "if(['city','barracks'].includes(tab)){const openDetail=tab==='city'&&document.getElementById('detail-building');if(openDetail&&!openDetail.closest('.nl-pane-hidden,[hidden]')&&openDetail.getClientRects().length){renderResources();document.dispatchEvent(new CustomEvent('nl:passive-resource-update'));}else render();}else renderResources();",
+        "passive production keeps the existing building detail open",
+    )
     base_morale = "function p2Morale(u,delta){u.morale=p2Clamp((u.morale||0)+delta,0,130);}"
     source_morale = "function p2Morale(u,delta){const cap=Math.max(130,Math.min(200,Number(u?.nlSourceMoraleCap)||0));u.morale=p2Clamp((u.morale||0)+delta,0,cap);}"
     if base_morale in source:

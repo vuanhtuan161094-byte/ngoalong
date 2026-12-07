@@ -1,24 +1,24 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "GUIDED_JOURNEY_QA_MERIT_PATH_PENDING_EXACT_GATE",
+  "status": "PLAYTEST_PERFORMANCE_CONSTRUCTION_UX_PENDING_CI",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "Native guided journey with exact quote adapters and transaction QA",
-  "acceptance": "QA-only fix checks exact native nested merit and meritSpent, silver, research count and unaffected legacy iron/grain. Remaining full guided acceptance pending. No runtime change.",
-  "known_full_regression": "#689 data/gameplay/Save PASS, native guide through reinforcement close PASS; research level increases, QA KeyError merit (nested native wallet). Historical/full D skipped. #188/#146 PASS same HTML.",
+  "current_screen": "UI composition coalescing, stable building navigation and native construction countdown",
+  "acceptance": "Source-based presentation optimization; real countdown and passive-detail QA added. No measured browser FPS yet. Legacy instant upgrades retain timing, native city queue unchanged.",
+  "known_full_regression": "#690 exact HEAD aa0df34d focused gameplay, Save, guide, visual PASS; historical/full D jobs skipped. New playtest correction awaits exact-head gate.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
   "canonical_candidate": {
-    "code_sha": "f19e153bc1abba86ffbe1c454a2102255fb67078",
-    "sha256": "47fdb6783df98021dda98f45c1c231f34750768ea4176de54e3457cb1bca012c",
-    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47733755579/artifacts/16024721413",
+    "code_sha": "aa0df34de7398e8682a6ccfe84bfaedea567911c",
+    "sha256": "af64b959d0115dedd3b6ebf2e6b199668f9527f3eff86d9e689c739972e687b7",
+    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47750299631/artifacts/16030492689",
     "focused": "PASS",
     "full": "NOT_RUN",
-    "visual": "WLY2_187_PASS_DESKTOP_144_PASS_SAME_HTML",
-    "classification": "LAST_VERIFIED_PLAYER_BUILD_OWNER_GUIDE_FEEDBACK_OPEN"
+    "visual": "CI_690_98_RUNTIME_SCREENS_PASS",
+    "classification": "LAST_VERIFIED_PLAYER_BUILD_PLAYTEST_FEEDBACK_OPEN"
   },
   "release_policy": {
     "publisher": ".github/workflows/ngoalong-qa.yml",
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "GUIDED_JOURNEY_EXACT_RUNTIME_ACCEPTANCE_PENDING"
+    "current_recovery": "PLAYTEST_UI_PERFORMANCE_COUNTDOWN_EXACT_ACCEPTANCE_PENDING"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
