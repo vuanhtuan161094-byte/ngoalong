@@ -6075,6 +6075,17 @@ function mobileEliteBuyButtons(costs){
 }
 let eliteUiTab='overview',eliteUiSkill=0;
 // E01.1: read-only contextual windows; no additional save state.
+// Exact source identity, not a display-name lookup. Never borrow a mismatched icon.
+function mobileSourceIcon(kind,id,filename){
+ const pack=window.__NL_PREMIUM_ICONS__||{},refs=kind==='troop'?pack.troopIconRefs:pack.eliteSkillIconRefs;
+ if(!filename||refs?.[String(id)]!==filename)return '';
+ const ref=pack.sourceIconFileRefs?.[filename];
+ return (ref&&pack[ref[0]]?.[ref[1]])||pack.sourceIconExtra?.[filename]||'';
+}
+function mobileEliteSkillIcon(appearanceId,pos,skill){
+ const key=String(appearanceId)+':'+pos,src=mobileSourceIcon('eliteSkill',key,skill?.icon);
+ return src?'<img class="nl-source-skill-icon" data-source-icon-id="'+esc(key)+'" data-source-icon-file="'+esc(skill.icon)+'" src="'+src+'" alt="">':'';
+}
 function mobileEliteSkillPanel(id,appearance,only=null){
  const ranks=mobileEliteSkillLevels(id),level=mobileEliteLevel(id);
  return appearance.skills.map((skill,pos)=>{
@@ -6083,7 +6094,7 @@ function mobileEliteSkillPanel(id,appearance,only=null){
   const costs=quote?.costs||[],can=!!quote&&level>=quote.requiredEliteLevel&&mobileEliteCanPayMaterials(costs),shortage=mobileEliteBuyButtons(costs);
   const materials=costs.map(x=>esc(x.name)+' ×'+fmt(x.quantity)).join(' · ')||'Không cần vật liệu';
   const skillButton=quote?btn('mobile-elite-skill-upgrade',id+':'+pos,'Nâng Lv'+quote.next+' · cần Tinh Nhuệ Lv'+quote.requiredEliteLevel,!!battle||!can):'<small>Đã đạt tối đa</small>';
-  return '<div class="elite-skill-card"><header><b>'+esc(skill.name)+'</b><span>Lv '+current+'/'+skill.levels.length+'</span></header><p class="elite-skill-excerpt" title="'+esc(currentText)+'">'+esc(currentText)+'</p>'+(quote?'<small>Cần Tinh Nhuệ Lv '+quote.requiredEliteLevel+' · '+materials+'</small>':'')+'<div class="elite-inline-actions"><button type="button" data-elite-dialog-open="skill">Xem đầy đủ</button>'+skillButton+shortage+'</div></div>';
+  return '<div class="elite-skill-card"><header><b>'+mobileEliteSkillIcon(id,pos,skill)+esc(skill.name)+'</b><span>Lv '+current+'/'+skill.levels.length+'</span></header><p class="elite-skill-excerpt" title="'+esc(currentText)+'">'+esc(currentText)+'</p>'+(quote?'<small>Cần Tinh Nhuệ Lv '+quote.requiredEliteLevel+' · '+materials+'</small>':'')+'<div class="elite-inline-actions"><button type="button" data-elite-dialog-open="skill">Xem đầy đủ</button>'+skillButton+shortage+'</div></div>';
  }).join('');
 }
 function mobileElitePanel(legacyBody=''){
@@ -6146,7 +6157,7 @@ function mobileElitePanel(legacyBody=''){
  const selectedHero=HEROES[mobileEliteHeroId]?.name||'Chọn tướng';
  const skillRanks=mobileEliteSkillLevels(appearance.id);
  eliteUiSkill=clamp(eliteUiSkill,0,appearance.skills.length-1);
- const skillTabs=appearance.skills.map((sk,i)=>'<button data-nlc-action="mobile-elite-skill-tab" data-nlc-id="'+i+'" class="'+(i===eliteUiSkill?'active':'')+'"><b>'+esc(sk.name)+'</b><small>Lv '+skillRanks[i]+'/'+sk.levels.length+'</small></button>').join('');
+ const skillTabs=appearance.skills.map((sk,i)=>'<button data-nlc-action="mobile-elite-skill-tab" data-nlc-id="'+i+'" class="'+(i===eliteUiSkill?'active':'')+'"><b>'+mobileEliteSkillIcon(appearance.id,i,sk)+esc(sk.name)+'</b><small>Lv '+skillRanks[i]+'/'+sk.levels.length+'</small></button>').join('');
  const overview='<div class="elite-section-label"><b>Sáu chỉ số nguồn</b><button type="button" data-elite-dialog-open="stats">Bảng 20 cấp ›</button></div><div class="elite-stat-grid">'+statsGrid+'</div>'+c04Conditions+'<div class="elite-upgrade"><div><small>Tiến độ Tinh Nhuệ</small><b>'+level+' / 20</b><div class="elite-progress"><i style="width:'+(level*5)+'%"></i></div><small title="'+esc(upgradeLabel)+'">'+esc(upgradeLabel)+'</small><button class="elite-text-button" type="button" data-elite-dialog-open="upgrade">Điều kiện & giá ›</button></div><div class="elite-actions">'+upgradeButton+'</div></div><div class="elite-assignment"><span><small>Đội quân · '+esc(selectedHero)+'</small><b>'+esc(compatible?'Tương thích · '+appearance.troopType:'Cần binh chủng '+appearance.troopType)+'</b></span>'+assignAction+'</div>';
  const materials='<div class="elite-material-list">'+materialWallet+'</div>'+resetRow;
  const assignedOther=Object.entries(s.mobileEliteAssigned||{}).find(([id,v])=>id!==mobileEliteHeroId&&String(v)===String(appearance.id)&&mobileEliteReservationValid(id,v));
@@ -6190,7 +6201,7 @@ function heroTroopPanel(id){
  const current=active||rows.find(t=>t.id===mobileTroopSourceId(game.troopModes?.[id]||HEROES[id]?.type));
  const pick=rows.find(t=>t.id===heroTroopPreview.get(id))||current||rows.find(t=>mobileTroopCanSelect(id,t.id))||rows[0];
  const choice=mobileTroopChoice(id,pick.id),q=choice.quote,on=choice.active,st=pick.stats,allowed=choice.allowed,reasons=choice.reasons.filter(x=>x!=='Đang dùng');
- const icon=window.__NL_PREMIUM_ICONS__?.troop?.[pick.name];
+ const icon=mobileSourceIcon('troop',pick.id,pick.icon);
  const opt=rows.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===pick.id?'selected':'')+'>'+esc(t.name)+' · Bậc '+t.tier+(active?.id===t.id?' · Đang dùng':mobileTroopCanSelect(id,t.id)?'':' · Khóa')+'</option>').join('');
  const stats=[['V.C','Võ công','strengthAtk'],['C.C','Chỉ huy công','leaderAtk'],['M.C','Mưu công','intellectAtk'],['V.P','Võ phòng','strengthDef'],['C.P','Chỉ huy phòng','leaderDef'],['M.P','Mưu phòng','intellectDef']];
  const statStrong=(index)=>{
@@ -6204,7 +6215,7 @@ function heroTroopPanel(id){
  '<div class="nlh-section-head rc-c03-head"><span>Binh chủng · '+esc(HEROES[id]?.name||id)+'</span><span class="rc-c03-count">'+rows.length+' lựa chọn</span></div>'+
  '<p class="rc-c03-active">Đang dùng: <b>'+esc(active?.name||current?.name||'Binh chủng hiện tại')+'</b></p>'+
  '<label class="rc-c03-selector">Chọn binh chủng<select data-hero-troop-preview="'+esc(id)+'">'+opt+'</select></label>'+
- '<div class="nl-hero-troop-summary rc-c03-summary" data-c03-preview-id="'+esc(pick.id)+'">'+(icon?'<img src="'+icon+'" alt="">':'')+'<div><b>'+esc(pick.name)+'</b><small>'+esc(pick.typeName)+' · Bậc '+pick.tier+'</small></div><span class="rc-c03-tier">BẬC '+pick.tier+'</span></div>'+
+ '<div class="nl-hero-troop-summary rc-c03-summary" data-c03-preview-id="'+esc(pick.id)+'">'+(icon?'<img data-source-icon-id="'+esc(pick.id)+'" data-source-icon-file="'+esc(pick.icon)+'" src="'+icon+'" alt="">':'')+'<div><b>'+esc(pick.name)+'</b><small>'+esc(pick.typeName)+' · Bậc '+pick.tier+'</small></div><span class="rc-c03-tier">BẬC '+pick.tier+'</span></div>'+
  '<div class="nl-hero-troop-stats rc-c03-stats">'+stats.map(([abbr,label,key],index)=>'<div class="rc-c03-stat" data-c03-stat="'+key+'" data-c03-peak="'+(statStrong(index)?'1':'0')+'" title="'+esc(label)+'"><small>'+abbr+'<span>'+esc(label)+'</span></small><b>'+esc(String(st[key]))+'</b></div>').join('')+'</div>'+
  '<p class="rc-c03-description">'+esc(pick.desc||'')+'</p>'+
  '<p class="rc-c03-cost" data-c03-silver="'+q.silver+'" data-c03-merit="'+q.merit+'"><span>Phí chuyển</span><strong>'+fmt(q.silver)+' Bạc · '+fmt(q.merit)+' Chiến công</strong></p>'+

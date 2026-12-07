@@ -763,3 +763,6 @@
 #app #view .nlh-destiny-node.active{border-color:#e7c77e;box-shadow:0 0 18px #e7c77e55;background:linear-gradient(145deg,#84334f,#46263d)}
 #app #view .e04-destiny-placeholder{display:grid;place-items:center;width:44px;aspect-ratio:1;border:1px solid #d9aa9e77;border-radius:50%;background:#21131f;color:#e7c77e;font-size:22px;box-shadow:0 0 12px #e7c77e33}
 @media(prefers-reduced-motion:reduce){#app #view .rc-recruit-success,#app #view .rc-recruit-success:before{animation:none!important}}
+
+/* Exact source icons, presentation only. Preserve compact native controls. */
+#app #view .nl-source-skill-icon,#app #view .nl-source-material-icon{display:inline-block;width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:5px;border-radius:3px;flex:none}

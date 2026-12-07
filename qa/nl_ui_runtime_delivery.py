@@ -560,7 +560,12 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 const missing=Math.max(0,Number(pair?.[1]||0)-have);
                                 const button=row.querySelector('button[data-nlh-action="mobileMaterial"]');
                                 const label=row.querySelector('.rc-c02-material-label');
-                                return {name:pair?.[0],have,missing,
+                                const sourceId=({'Bánh Bao':'res_26','Bánh bao':'res_26','Thịt':'res_27','Rượu':'res_28'})[pair?.[0]];
+                                const icon=row.querySelector('img.nl-source-material-icon');
+                                const artExact=!sourceId||!!icon&&icon.dataset.sourceItemId===sourceId&&
+                                  icon.getAttribute('src')===window.__NL_PREMIUM_ICONS__?.item?.[sourceId]&&
+                                  icon.complete&&icon.naturalWidth>0;
+                                return {name:pair?.[0],have,missing,artExact,
                                     sourceLabel:!!pair&&label?.textContent.startsWith(pair[0]+' · '),
                                     nativeAction:!button||!!pair&&button.dataset.nlhName===pair[0]
                                       &&Number(button.dataset.nlhCount)===missing,
@@ -595,7 +600,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["gradeSource"] in metrics["currentName"]
                                 and (not metrics["nextSource"] or metrics["nextSource"] in metrics["nextName"])
                                 and metrics["materialCount"] == metrics["sourceCount"]
-                                and all(x["sourceLabel"] and x["nativeAction"] and x["height"] >= 32 for x in metrics["rows"])
+                                and all(x["sourceLabel"] and x["nativeAction"] and x["artExact"] and x["height"] >= 32 for x in metrics["rows"])
                                 and metrics["gateBadgeExact"] and metrics["gateExact"]
                                 and metrics["onlyNativeAwaken"]
                                 and metrics["actionFits"] and metrics["headerClear"]):
@@ -609,6 +614,12 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             const selected=sel?.value,source=api?.mobileTroopRecord?.(selected);
                             const quote=api?.mobileTroopChoice?.(id,selected),preview=window.__NL_HERO_TROOP_PREVIEW__?.(id);
                             const name=root.querySelector('.rc-c03-summary b')?.textContent?.trim();
+                            const icon=root.querySelector('.rc-c03-summary img'),pack=window.__NL_PREMIUM_ICONS__||{};
+                            const ref=pack.sourceIconFileRefs?.[source?.icon];
+                            const exactIcon=(ref&&pack[ref[0]]?.[ref[1]])||pack.sourceIconExtra?.[source?.icon];
+                            if(source?.icon&&(!icon||icon.dataset.sourceIconId!==selected||
+                               icon.dataset.sourceIconFile!==source.icon||icon.getAttribute('src')!==exactIcon||
+                               !icon.complete||icon.naturalWidth===0))throw Error('C03 exact source icon mismatch: '+selected);
                             const tier=root.querySelector('.rc-c03-tier')?.textContent?.trim()||'';
                             const order=['strengthAtk','leaderAtk','intellectAtk','strengthDef','leaderDef','intellectDef'];
                             const cards=[...(picker?.querySelectorAll('.rc-c03-stat')||[])];
@@ -753,6 +764,40 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["sceneFits"] and metrics["nativeActions"] <= 1
                                 and metrics["personalSeparate"] and metrics["liveLayout"]["fullyVisible"]):
                             raise RuntimeError("C04 source/stat/gate/sprite/layout acceptance failed: "+str(metrics))
+                        # Audit every source-keyed icon and verify real rendered skill controls.
+                        source_icons = page.evaluate("""async () => {
+                            const pack=window.__NL_PREMIUM_ICONS__||{},api=window.__NL_CONTENT_C_QA__;
+                            const payload=f=>{const r=pack.sourceIconFileRefs?.[f];return (r&&pack[r[0]]?.[r[1]])||pack.sourceIconExtra?.[f];};
+                            const troops=Object.entries(pack.troopIconRefs||{}),skills=Object.entries(pack.eliteSkillIconRefs||{});
+                            const expected={'29':'08107d21-bbcd-4ca2-a34a-2c96dc7fd6e9.e7851.png','31':'79732a0e-f67e-43ad-9ab6-c331aaea3efb.3856c.png','89':'b3f949f1-561d-4728-9e3e-79284bd63a68.97473.png','260':'96ac9a0d-97d3-4e99-ad92-621baa287b1e.ca0fa.png','315':'96ac9a0d-97d3-4e99-ad92-621baa287b1e.ca0fa.png'};
+                            const wrong=Object.entries(expected).filter(([id,f])=>pack.troopIconRefs?.[id]!==f);
+                            const badTroop=troops.filter(([id,f])=>!payload(f)||(api.mobileTroopRecord(id)&&api.mobileTroopRecord(id).icon!==f));
+                            const badSkill=skills.filter(([id,f])=>{const [a,pos]=id.split(':');return api.mobileEliteRecord(a)?.appearance?.skills?.[Number(pos)]?.icon!==f||!payload(f);});
+                            const extra=Object.values(pack.sourceIconExtra||{});
+                            const decoded=await Promise.all(extra.map(async src=>{try{const i=new Image();i.src=src;await i.decode();return i.naturalWidth>0;}catch(_){return false;}}));
+                            return {troops:troops.length,skills:skills.length,extra:extra.length,decoded:decoded.every(Boolean),
+                              wrong:wrong.map(x=>x[0]),badTroop:badTroop.map(x=>x[0]),badSkill:badSkill.map(x=>x[0])};
+                        }""")
+                        if not (source_icons["troops"] == 407 and source_icons["skills"] == 60
+                                and source_icons["extra"] == 17 and source_icons["decoded"]
+                                and not source_icons["wrong"] and not source_icons["badTroop"] and not source_icons["badSkill"]):
+                            raise RuntimeError("Exact source icon coverage failed: "+str(source_icons))
+                        workspace = page.locator('.elite-workspace')
+                        workspace.locator('[data-nlc-action="mobile-elite-tab"][data-nlc-id="skills"]').click()
+                        workspace.locator('.elite-skill-tabs img.nl-source-skill-icon').last.wait_for()
+                        rendered_icons = workspace.evaluate("""w => {
+                            const pack=window.__NL_PREMIUM_ICONS__||{};
+                            const images=[...w.querySelectorAll('.elite-skill-tabs img.nl-source-skill-icon,.elite-skill-detail img.nl-source-skill-icon')];
+                            return images.length===4&&images.every(i=>{
+                              const key=i.dataset.sourceIconId,f=i.dataset.sourceIconFile,r=pack.sourceIconFileRefs?.[f];
+                              const src=(r&&pack[r[0]]?.[r[1]])||pack.sourceIconExtra?.[f];
+                              return key.startsWith(w.dataset.c04AppearanceId+':')&&pack.eliteSkillIconRefs?.[key]===f&&i.getAttribute('src')===src;
+                            });
+                        }""")
+                        if not rendered_icons:
+                            raise RuntimeError("C04 source skill icon DOM mismatch")
+                        workspace.locator('[data-nlc-action="mobile-elite-tab"][data-nlc-id="overview"]').click()
+                        print("SOURCE_ID_ICON_RECOVERY "+json.dumps(source_icons),flush=True)
                     if system == "specialWeapon":
                         m = page.locator('.nlh-root[data-premium-system="specialWeapon"]').evaluate("""root => {
                           const api=window.__NL_HERO_SYSTEMS_QA__,g=window.__P2_QA__?.getGame?.(),id=root.dataset.heroId,

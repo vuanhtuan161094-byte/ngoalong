@@ -15,19 +15,27 @@ def pack_mobile_icons(cache):
     cache.mkdir(parents=True,exist_ok=True)
     def load(name):return json.loads((RAW/name).read_text(encoding="utf-8"))
     records={}
+    troop_ids={}
+    skill_ids={}
     def add(kind,row):
         name=row.get("name");icon=row.get("icon")
         if not isinstance(name,str) or not isinstance(icon,str) or not re.fullmatch(r"[A-Za-z0-9_.-]+",icon) or not icon.lower().endswith((".png",".jpg",".jpeg",".webp")):return
         records.setdefault(kind,{})[name]=icon
     for row in load("seal-detail.json").values():
         if isinstance(row,dict):add("seal",row)
-    for row in load("unit-detail.json")["units"].values():
-        if isinstance(row,dict):add("troop",row)
+    def valid_icon(icon):
+        return isinstance(icon,str) and bool(re.fullmatch(r"[A-Za-z0-9_.-]+",icon)) and icon.lower().endswith((".png",".jpg",".jpeg",".webp"))
+    for ident,row in load("unit-detail.json")["units"].items():
+        if isinstance(row,dict):
+            add("troop",row)
+            if valid_icon(row.get("icon")):troop_ids[str(ident)]=row["icon"]
     for force in load("elite-detail.json")["forces"]:
         add("elite",force)
         for appearance in force.get("appearances",[]):
             add("elite",appearance)
-            for skill in appearance.get("skills",[]):add("skill",skill)
+            for pos,skill in enumerate(appearance.get("skills",[])):
+                add("skill",skill)
+                if valid_icon(skill.get("icon")):skill_ids[f'{appearance["id"]}:{pos}']=skill["icon"]
     gear_meta={}
     for filename,kind in (("equip-detail.json","equipment"),("tuongkhi-detail.json","heroGear")):
         for row in load(filename)["items"]:
@@ -59,7 +67,34 @@ def pack_mobile_icons(cache):
         add("personalWeapon",{"name":ident,"icon":weapon.get("image")})
         if ident in records.get("personalWeapon",{}):
             personal_meta[ident]={"name":weapon["name"],"icon":weapon["image"],"heroName":hero["name"]}
-    names=sorted({icon for rows in records.values() for icon in rows.values()})
+    # Preserve the previous exact canonical 1564-image set and its digest.
+    # Identity keys use source filename references, not a last-write-wins name.
+    legacy_names={icon for rows in records.values() for icon in rows.values()}
+    source_ids=set(troop_ids.values())|set(skill_ids.values())
+    extra_names=source_ids-legacy_names
+    expected_extra={
+        "08107d21-bbcd-4ca2-a34a-2c96dc7fd6e9.e7851.png",
+        "0cbe9804-fc3d-45d3-8d3a-74fc6128d0cf.d3d72.png",
+        "1fb610e8-088b-4349-b6eb-eee387a939b7.15fb0.png",
+        "24976385-4697-4fd8-82b6-e4d5e11925a8.37105.png",
+        "30e09efc-a4e0-465c-bb06-31273f704132.2b29c.png",
+        "79732a0e-f67e-43ad-9ab6-c331aaea3efb.3856c.png",
+        "8e4570fa-16d8-494e-8e87-e7a736d03ab8.72971.png",
+        "a0084ddc-9669-418f-a976-1c29b7b1056d.99889.png",
+        "ab5d5392-b58f-46b9-a5c4-c3a8e153f6b6.9ba6d.png",
+        "b0edafcc-7639-49d6-a308-3dca9ce3f598.feb8c.png",
+        "b3f949f1-561d-4728-9e3e-79284bd63a68.97473.png",
+        "c1ed522f-a6a5-458e-9d05-a08222aa64d6.5da34.png",
+        "c51a5563-9074-4179-a1d0-dfb76145dd4e.6f694.png",
+        "c6600df9-e326-4dc7-8153-5ece4d4c062b.a5c93.png",
+        "c6e4a592-5561-43d4-bcc4-d18929789aa7.f40ce.png",
+        "c8c6b2f4-4ccc-41e5-87fa-6c2859bfa6c7.a1525.png",
+        "f9e3c7c0-3377-4487-8d96-918c4365a6bb.e0232.png",
+    }
+    if os.environ.get("NL_CANONICAL_RELEASE")=="1":
+        if len(troop_ids)!=407 or len(skill_ids)!=60 or extra_names!=expected_extra:
+            raise RuntimeError("Source ID icon inventory drift: "+json.dumps({"troops":len(troop_ids),"skills":len(skill_ids),"extra":sorted(extra_names)},ensure_ascii=False))
+    names=sorted(legacy_names|source_ids)
     def pull(icon):
         path=cache/icon
         try:
@@ -87,17 +122,34 @@ def pack_mobile_icons(cache):
             if data:got[icon]=data
             else:failures[icon]=error
     result={kind:{name:got[icon]["uri"] for name,icon in rows.items() if icon in got} for kind,rows in records.items()}
-    report={"source":CDN,"requested":len(names),"downloaded":len(got),"bindings":{k:len(v) for k,v in result.items()},"missing":failures,"hashes":{k:v["sha256"] for k,v in got.items()}}
+    # Reuse existing packed payloads; only supplemental source files add bytes.
+    # A source filename is allowed to be intentionally shared by multiple IDs.
+    file_refs={}
+    for kind,rows in records.items():
+        for key,filename in rows.items():
+            if filename in source_ids and filename in got:
+                file_refs.setdefault(filename,[kind,key])
+    extra_payload={k:got[k]["uri"] for k in sorted(extra_names) if k in got}
+    missing_id_icons=sorted(source_ids-set(file_refs)-set(extra_payload))
+    if os.environ.get("NL_CANONICAL_RELEASE")=="1" and missing_id_icons:
+        raise RuntimeError("Missing exact-ID icons: "+str(missing_id_icons))
+    report={"source":CDN,"requested":len(legacy_names),"downloaded":len(legacy_names&set(got)),"bindings":{k:len(v) for k,v in result.items()},"missing":failures,"hashes":{k:v["sha256"] for k,v in got.items() if k in legacy_names},
+            "sourceIdBindings":{"troop":len(troop_ids),"eliteSkill":len(skill_ids)},"supplementalRequested":len(extra_names),"supplementalDownloaded":len(extra_payload),"supplementalHashes":{k:got[k]["sha256"] for k in sorted(extra_names) if k in got}}
+    report["supplementalHashSetSha256"]=hashlib.sha256(json.dumps(report["supplementalHashes"],sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
     report["hashSetSha256"]=hashlib.sha256(json.dumps(report["hashes"],sort_keys=True,separators=(",",":")).encode("utf-8")).hexdigest()
     (cache/"report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     if os.environ.get("NL_CANONICAL_RELEASE")=="1" and (
-        failures or len(names)!=CANONICAL_ICON_COUNT or len(got)!=CANONICAL_ICON_COUNT
+        failures or len(legacy_names)!=CANONICAL_ICON_COUNT or len(legacy_names&set(got))!=CANONICAL_ICON_COUNT
         or report["hashSetSha256"]!=CANONICAL_ICON_DIGEST
     ):
         raise RuntimeError("Canonical icon inventory changed or incomplete: "+json.dumps({
             "requested":len(names),"downloaded":len(got),"missing":failures,"hashSetSha256":report["hashSetSha256"]
         },ensure_ascii=False))
     print("NL premium source icons:",json.dumps({k:v for k,v in report.items() if k not in ("hashes","missing")},ensure_ascii=False))
+    result["troopIconRefs"]=troop_ids
+    result["eliteSkillIconRefs"]=skill_ids
+    result["sourceIconFileRefs"]=file_refs
+    result["sourceIconExtra"]=extra_payload
     result["gearMeta"]=gear_meta
     result["personalWeaponMeta"]=personal_meta
     result["itemMeta"]=item_meta

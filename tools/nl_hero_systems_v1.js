@@ -756,13 +756,21 @@ function nlhMobileResetPanel(id){
  const rows=['normal','super'].map(kind=>{const q=nlMobileHeroApi.resetQuote(id,kind);return q?'<div class="nlh-feature-panel"><b>'+hsEsc(kind==='super'?'Truyền Thừa Lệnh-Siêu':'Truyền Thừa Lệnh')+'</b><p>Hạ phẩm chất '+q.from+' → '+q.to+' · Hoàn trả '+Object.entries(q.refund).map(([k,v])=>hsEsc(k)+' ×'+nlhFmt(v)).join(' · ')+'</p><button class="nlh-button" data-nlh-action="mobileReset" data-nlh-mode="'+kind+'" '+(battle||!q.owned?'disabled':'')+'>Hạ phẩm chất · Có '+q.owned+' lệnh</button></div>':'';}).join('');
  return nlhDevelopmentRefundPanel(id)+'<h3 class="nlh-section-title">Hạ chức / Truyền thừa</h3><p>Chỉ hoàn trả giác ngộ có chứng từ đầy đủ; không hạ cấp, không đổi trang bị, Mệnh Cách, Quý Tử hoặc các đầu tư khác. Chưa phải toàn bộ cơ chế Mobile.</p>'+(rows||'<p>Chưa đủ chuỗi chứng từ từ phẩm chất gốc hoặc chưa đạt điều kiện.</p>');
 }
+// Source food art is reused for display only. The native material wallet and quote
+// remain keyed by their original names; no warehouse transaction is introduced.
+function nlhAwakeningMaterialIcon(name){
+ const id=({'Bánh Bao':'res_26','Bánh bao':'res_26','Thịt':'res_27','Rượu':'res_28'})[name];
+ const pack=window.__NL_PREMIUM_ICONS__||{},meta=id&&pack.itemMeta?.[id],src=id&&pack.item?.[id];
+ return src&&meta&&meta.name.toLocaleLowerCase('vi')===name.toLocaleLowerCase('vi')?
+  '<img class="nl-source-material-icon" data-source-item-id="'+id+'" src="'+src+'" alt="">':'';
+}
 function nlhMobileAwakeningPanel(id){
  if(typeof nlMobileHeroApi==='undefined'||!nlMobileHeroApi?.quality(id))return null;
  const exact=nlMobileHeroApi?.quality(id),q=nlMobileHeroApi.next(id),wallet=game.nlContentC?.mobileHeroMaterials||{};
  const commander=Math.max(0,Number(game.nlContentC?.mobileCommanderLevel)||0);
  const materials=q?.valid?Object.entries(q.material).map(([name,amount])=>{
    const have=wallet[name]||0,missing=Math.max(0,amount-have),quote=missing?nlMobileHeroApi.materialQuote(id,name,missing):null;
-   return '<div class="nlh-action-row rc-c02-material-row"><span class="rc-c02-material-label">'+hsEsc(name)+' · '+nlhFmt(have)+'/'+nlhFmt(amount)+'</span>'+
+   return '<div class="nlh-action-row rc-c02-material-row"><span class="rc-c02-material-label">'+nlhAwakeningMaterialIcon(name)+hsEsc(name)+' · '+nlhFmt(have)+'/'+nlhFmt(amount)+'</span>'+
    (quote?'<button class="nlh-button rc-c02-material-exchange" data-nlh-action="mobileMaterial" data-nlh-name="'+hsEsc(name)+'" data-nlh-count="'+missing+'" '+(battle||game.silver<quote.silver?'disabled':'')+'>Đổi '+nlhFmt(missing)+' · '+nlhFmt(quote.silver)+' Bạc</button>':'')+'</div>';
  }).join(''):'';
  return '<div class="nlh-section-head rc-c02-head"><span>Giác Ngộ · '+hsEsc(exact.name)+'</span><span class="nlh-status">'+hsEsc(exact.growth.qn)+'</span></div>'+
