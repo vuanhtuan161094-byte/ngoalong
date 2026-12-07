@@ -220,7 +220,11 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT/'warehouse-detail.png'))
         dialog.locator('.e04-item-close').click()
         dialog.wait_for(state='detached')
+        # Wait for the live native card after the restoration/observer cycle;
+        # still require one exact card, visible and on the same inventory page.
+        card.wait_for(state='visible',timeout=5000)
         assert card.count()==1 and card.is_visible()
+        assert card.locator('img[data-art-item-id="'+fixture[0]+'"][data-art-binding="source-id"]').count()==1
         after_detail=page.evaluate('()=>JSON.stringify(__P2_QA__.getGame())')
         initial,current=json.loads(before_detail),json.loads(after_detail)
         changed=sorted(k for k in set(initial)|set(current) if initial.get(k)!=current.get(k))

@@ -1548,14 +1548,31 @@ function e04ItemSync(){
   const banner=document.createElement('div');banner.className='e04-item-settled';banner.setAttribute('role','status');banner.textContent=e04ItemMotion.title+' · '+e04ItemMotion.detail;head.after(banner);
  }
  panel.append(dialog);
- function dismiss(){if(dialog.open)dialog.close();}
- close.addEventListener('click',dismiss);
- dialog.addEventListener('click',ev=>{if(ev.target===dialog)dismiss();});
- dialog.addEventListener('close',()=>{
+ // Restore the executable card synchronously before the next observer pass.
+ // HTMLDialogElement.close dispatches 'close' asynchronously; a pending UI
+ // composition pass could otherwise see a closed dialog with stale intent.
+ const intent=e04ItemWindow,owner=e04ItemOwner(panel);
+ let restored=false;
+ function restore(){
+  if(restored)return;restored=true;
+  if(e04ItemWindow===intent){e04ItemWindow=null;e04ItemMotion=null;}
   if(marker.isConnected)marker.replaceWith(card);
-  dialog.remove();e04ItemWindow=null;e04ItemMotion=null;
-  card.querySelector(':scope>.e04-item-open')?.focus({preventScroll:true});
- },{once:true});
+  if(dialog.open)dialog.close();
+  dialog.remove();
+  // A native render may have rebuilt the warehouse while the dialog was
+  // visible. Restore through its existing renderer, never duplicate controls.
+  if(!card.isConnected&&app.dataset.nlScreen===intent.route&&owner==='warehouse'){
+   const live=Array.from(document.querySelectorAll(e04ItemPanelSelector)).find(p=>e04ItemVisible(p)&&e04ItemOwner(p)===owner);
+   if(live&&!Array.from(live.querySelectorAll('.nli-items-list>.nli-items-card')).some(c=>e04ItemKey(c)===key))nlItemRefreshWarehousePanel();
+  }
+  const original=card.isConnected?card:Array.from(document.querySelectorAll(e04ItemPanelSelector)).filter(p=>e04ItemVisible(p)&&e04ItemOwner(p)===owner).flatMap(p=>Array.from(p.querySelectorAll('.nli-list>.nli-gear,.nli-items-list>.nli-items-card'))).find(c=>e04ItemKey(c)===key);
+  original?.querySelector(':scope>.e04-item-open')?.focus({preventScroll:true});
+  e04ItemSchedule();
+ }
+ close.addEventListener('click',restore);
+ dialog.addEventListener('click',ev=>{if(ev.target===dialog)restore();});
+ dialog.addEventListener('cancel',ev=>{ev.preventDefault();restore();});
+ dialog.addEventListener('close',restore,{once:true});
  dialog.showModal();
 }
 document.addEventListener('click',ev=>{

@@ -1548,6 +1548,9 @@ function settleSeason(o){
  const wins=z.wins+1;
  const rivalWins={...z.rivalWins};if(p.rivalProfile)rivalWins[p.rivalProfile.id]=nat(rivalWins[p.rivalProfile.id])+1;
  state().season={...z,wins,totalWins:z.totalWins+1,bestWins:Math.max(z.bestWins,wins),pending:null,rivalWins};
+ // Seasonal encounters are renewable, order-limited native victories.
+ // Count only after the unique pending encounter has been settled.
+ trainingVictory();
  // Only native finishBattle credits these values; no replay or separate grant.
  return {...p.reward};
 }
@@ -5794,7 +5797,18 @@ p2Target=function(actor,mode){
  try{battle.stage=styleStage;return nlContentCBaseTarget(actor,mode);}finally{battle.stage=stage;}
 };
 const oldReport=p2StoreReport;
-p2StoreReport=function(rewards,loot){oldReport(rewards,loot);if(battle?.nlContentC&&battle.report)battle.report.nlContentC=structuredClone(battle.nlContentC);};
+p2StoreReport=function(rewards,loot){
+ oldReport(rewards,loot);
+ if(battle?.nlContentC&&battle.report)battle.report.nlContentC=structuredClone(battle.nlContentC);
+ // The first 20 native tower floors and the five daily arena attempts use
+ // the original P2 settlement, not nlContentCSettle. They were omitted from
+ // the existing training/supply victory counter. Do not count campaign
+ // legacy replays, custom objectives, defeats or presentation events.
+ if(battle?.finished&&battle.won&&!battle.replay&&!battle.nlContentC&&!battle.nlAdvancedObjective&&
+    ['tower','arena'].includes(battle.mode)&&!battle.nlTrainingVictoryCounted){
+  battle.nlTrainingVictoryCounted=true;trainingVictory();
+ }
+};
 const oldShell=renderBattleShell;
 renderBattleShell=function(){oldShell();const o=battle?.nlContentC||battle?.report?.nlContentC;
  if(o){const head=document.querySelector('.battle-head');if(head&&!document.querySelector('[data-nlc-battle]'))head.insertAdjacentHTML('afterend','<div data-nlc-battle class="nl-a1-live">'+esc(o.title)+' · PROJECT_SIMULATED</div>');}
