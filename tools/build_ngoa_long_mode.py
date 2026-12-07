@@ -428,7 +428,7 @@ def build(source: str) -> str:
     source = replace_once_or_same(
         source,
         "if(['city','barracks'].includes(tab))render();else renderResources();",
-        "if(['city','barracks'].includes(tab)){const openDetail=tab==='city'&&document.getElementById('detail-building');if(openDetail&&!openDetail.closest('.nl-pane-hidden,[hidden]')&&openDetail.getClientRects().length){renderResources();document.dispatchEvent(new CustomEvent('nl:passive-resource-update'));}else render();}else renderResources();",
+        "if(['city','barracks'].includes(tab)){const openDetail=tab==='city'&&document.getElementById('detail-building');if(openDetail){renderResources();document.dispatchEvent(new CustomEvent('nl:passive-resource-update'));}else render();}else renderResources();",
         "passive production keeps the existing building detail open",
     )
     base_morale = "function p2Morale(u,delta){u.morale=p2Clamp((u.morale||0)+delta,0,130);}"

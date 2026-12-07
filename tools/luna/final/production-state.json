@@ -1,14 +1,14 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "PLAYTEST_PERFORMANCE_CONSTRUCTION_UX_PENDING_CI",
+  "status": "DEEP_UX_NAVIGATION_INLINE_SETTLEMENT_PENDING_CI",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "UI composition coalescing, stable building navigation and native construction countdown",
-  "acceptance": "Source-based presentation optimization; real countdown and passive-detail QA added. No measured browser FPS yet. Legacy instant upgrades retain timing, native city queue unchanged.",
-  "known_full_regression": "#690 exact HEAD aa0df34d focused gameplay, Save, guide, visual PASS; historical/full D jobs skipped. New playtest correction awaits exact-head gate.",
+  "current_screen": "Stable construction detail, session-only management navigation and nonblocking inline equipment result",
+  "acceptance": "CI #691 idle structural metric passed; passive detail identity failed. Candidate changes navigation and presentation only; inline settlement, explicit forge, roadmap resume and passive detail identity require exact-head CI.",
+  "known_full_regression": "#691 data/gameplay/Save and 18 chibi PASS; final guide passive detail identity FAIL; Desktop #147 and E04 #15 PASS. #690 remains canonical release.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
   "canonical_candidate": {
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "PLAYTEST_UI_PERFORMANCE_COUNTDOWN_EXACT_ACCEPTANCE_PENDING"
+    "current_recovery": "DEEP_UX_EXACT_RUNTIME_ACCEPTANCE_PENDING"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",

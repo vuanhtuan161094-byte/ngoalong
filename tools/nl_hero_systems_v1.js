@@ -1370,7 +1370,7 @@ renderResources=function(){
  const selected=game.heroDevelopment?.selectedHero||game.slots?.find(Boolean)||game.roster?.find(id=>game.hero?.[id]);
  const portrait=selected&&window.__NL_HERO_PORTRAIT__?.(selected);
  if(brand){const title=brand.querySelector('strong'),caption=brand.querySelector('small');if(title)title.textContent='Chúa Công';if(caption)caption.textContent='MƯU ĐỊNH TAM QUỐC';}
- if(emblem&&portrait){emblem.classList.add('rc-player-portrait');emblem.replaceChildren();const img=document.createElement('img');img.src=portrait;img.alt='Chân dung tướng đang chọn';emblem.append(img);}
+ if(emblem&&portrait){emblem.classList.add('rc-player-portrait');let img=emblem.querySelector('img');if(!img){img=document.createElement('img');img.alt='Chân dung tướng đang chọn';emblem.replaceChildren(img);}if(img.getAttribute('src')!==portrait)img.src=portrait;}
  const keys={'Bạc':'silver','Đồng':'silver','Lương':'grain','Sắt':'iron','Vàng':'gold','Ngọc':'jade','Gỗ':'wood'};
  for(const node of document.querySelectorAll('#resources .res')){
   const label=node.querySelector('span');if(!label)continue;

@@ -13,6 +13,8 @@
  // Imperial UI: UI-only page families, no save state or transaction hooks.
  const screenFamily={heroes:'E01',equipment:'E02',city:'E04',formation:'E05',barracks:'E05',tech:'E05',campaign:'E05',world:'E06',tower:'E06',arena:'E06',nation:'E06',quests:'E06',replays:'E06',journal:'E06',settings:'E06'};
  const hidden='nl-pane-hidden';const pageIndex=Object.create(null),pageKey=Object.create(null);
+ // Session-only navigation memory; city, formation and campaign keep their canonical entry.
+ const resumeTabs=new Set(['heroes','equipment','barracks','tech','quests','world','tower','arena','journal','replays','settings']);
  let pages=[],activeTab='',busy=false,pending=false,ready=false,requestedCityDetail=false,visibleRoot=null,observer=null,rebuildCount=0;
  const nav=()=>document.querySelector('.nav.active[data-tab]');
  const currentTab=()=>nav()?.dataset.tab||'city';
@@ -317,7 +319,8 @@
      chooser.replaceChildren(...pages.map((p,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=`${i+1} · ${p.label}`;opt.title=p.label;return opt}));
      let idx=Math.min(Math.max(0,pageIndex[tab]||0),pages.length-1);
      const stable=pageKey[tab]?pages.findIndex(p=>p.key===pageKey[tab]):-1;if(stable>=0)idx=stable;
-     else if(tab==='city'&&pageKey[tab]){
+     else if(oldTab!==tab&&pageKey[tab]&&resumeTabs.has(tab)){idx=0;}
+      else if(tab==='city'&&pageKey[tab]){
        // Building detail panes are conditional: an action can remove the detail
        // root during render. If its page key disappears, return to the playable
        // city map instead of clamping the old page index to an unrelated screen.
@@ -385,7 +388,7 @@
     const targets=p.root?.matches?.(selector)?[p.root]:Array.from(p.root?.querySelectorAll?.(selector)||[]);
     return targets.some(target=>!(p.choices||[]).some(c=>c.items.some(x=>!c.allowed.includes(x)&&(x===target||x.contains(target)))));
    });
-   if(idx<0)return false;showPage(idx);return true;
+   if(idx<0)return false;if(chooser.value!==String(idx))showPage(idx);return true;
  };
  function schedule(){if(pending||busy)return;pending=true;requestAnimationFrame(()=>{pending=false;rebuild()})}
  prev.addEventListener('click',()=>showPage((pageIndex[activeTab]||0)-1));
@@ -412,7 +415,7 @@
  observer.observe(view,{childList:true});
  document.addEventListener('click',ev=>{
    const tabButton=ev.target.closest?.('.nav[data-tab]');
-   if(tabButton&&tabButton.dataset.tab!==activeTab){pageIndex[tabButton.dataset.tab]=0;delete pageKey[tabButton.dataset.tab];}
+   if(tabButton&&tabButton.dataset.tab!==activeTab&&!resumeTabs.has(tabButton.dataset.tab)){pageIndex[tabButton.dataset.tab]=0;delete pageKey[tabButton.dataset.tab];}
    if(ev.target.closest?.('[data-focus-building]'))requestedCityDetail=true;
    if(viewportNarrow()&&ev.target.closest?.('[data-choose-hero]')){pageIndex.formation=0;delete pageKey.formation;}
    // Actual child-list replacement schedules rebuild. An unrelated click on

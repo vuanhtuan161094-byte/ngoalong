@@ -142,11 +142,17 @@ with sync_playwright() as p:
     assert army_after["silver"]==army_before["silver"] and army_after["grain"]==army_before["grain"]
     def current_state():
         return reopened.evaluate("()=>__P2_QA__.getGame()")
+    roadmap_visited=False
     def open_mission(mid):
+        global roadmap_visited
         reopened.locator('.nav[data-tab="quests"]:visible').first.click()
         reopened.wait_for_function("""()=>document.getElementById('app')?.dataset.nlScreen==='quests'&&[...document.querySelectorAll('#nl-screen-select option')].some(o=>o.textContent.includes('Lộ trình tân thủ'))""")
         option=reopened.locator('#nl-screen-select option').evaluate_all("(opts)=>opts.find(o=>o.textContent.includes('Lộ trình tân thủ')).value")
-        reopened.locator('#nl-screen-select').select_option(option)
+        if roadmap_visited:
+            assert reopened.locator('#nl-screen-select').input_value()==option, "one-click return must resume roadmap"
+        else:
+            reopened.locator('#nl-screen-select').select_option(option)
+            roadmap_visited=True
         row=reopened.locator('[data-nl-guide-mission="'+mid+'"]')
         section=row.locator('xpath=ancestor::details[1]')
         if section.get_attribute("open") is None:
@@ -204,20 +210,25 @@ with sync_playwright() as p:
     for material in reinforce_quote.get("materials",[]):
         key=material["id"]
         assert after["nlItemsV1"]["stacks"].get(key,0)==before["nlItemsV1"]["stacks"].get(key,0)-material["quantity"]
-    # Native enhancement intentionally opens its result modal. Finish the
-    # actual player interaction before using the dock; do not force clicks,
-    # remove the overlay or bypass native navigation.
-    forge=reopened.locator('dialog.e04-item-dialog[open][data-e04-item-settled="1"]')
-    forge.wait_for(state="visible",timeout=15000)
-    assert int(forge.get_attribute("data-e04-level"))==updated["lv"]
+    # Inline reinforcement must not create a blocking dialog. Preserve every
+    # native payment, receipt, and level assertion above.
+    result_card=reopened.locator('.nli-gear[data-uid="'+uid+'"]:visible').first
+    inline_result=result_card.locator('[data-e04-inline-settled]')
+    inline_result.wait_for(state="visible",timeout=15000)
+    assert int(inline_result.get_attribute("data-e04-result-level"))==updated["lv"]
+    assert reopened.locator('dialog.e04-item-dialog[open]').count()==0
     reopened.screenshot(path=str(OUT/"08b-native-reinforcement-result.png"))
     before_close=current_state()
+    result_card.locator('[data-e04-item-open]').click()
+    forge=reopened.locator('dialog.e04-item-dialog[open]')
+    forge.wait_for(state="visible",timeout=15000)
+    assert int(forge.get_attribute("data-e04-level"))==updated["lv"]
     forge.locator(".e04-item-close").click(timeout=15000)
     reopened.wait_for_function("()=>!document.querySelector('dialog.e04-item-dialog[open]')",timeout=15000)
     after_close=current_state()
     for key in ("version","silver","grain","iron","gear","items","nlItemsV1"):
-        assert after_close[key]==before_close[key],("close changed transaction state",key)
-    print("PASS guided real faction, four opening upgrades, first battle, training, militia, garrison, paid enlist, equip, reinforcement and close result",flush=True)
+        assert after_close[key]==before_close[key],("detail navigation changed transaction state",key)
+    print("PASS guided native transactions, inline reinforcement and explicit detail close",flush=True)
     open_mission("research")
     research=reopened.locator('#view [data-research]:not([disabled]):visible').first
     research.wait_for(state="visible")
@@ -309,7 +320,9 @@ with sync_playwright() as p:
     alternate.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step==='palace'")
     alternate.locator('#nl-player-guide [data-nl-guide="palace"]:visible').click()
     alternate.wait_for_selector('#detail-building [data-upgrade="palace"]:visible')
-    alternate.evaluate("()=>{window.__keepDetail=document.getElementById('detail-building')}")
+    # Record identity after the native focus action has completed, before the real tick.
+    alternate.evaluate("""async()=>{for(let i=0;i<5;i++)await new Promise(requestAnimationFrame);window.__keepDetail=document.getElementById('detail-building')}""")
+    assert alternate.locator('#detail-building [data-upgrade="palace"]:visible').count()==1
     t0=alternate.evaluate("()=>__P2_QA__.getGame()")
     alternate.clock.set_fixed_time(datetime.fromtimestamp((t0["lastTick"]+10000)/1000,tz=timezone.utc))
     alternate.wait_for_function("()=>__P2_QA__.getGame().lastTick>"+str(t0["lastTick"]),timeout=15000)

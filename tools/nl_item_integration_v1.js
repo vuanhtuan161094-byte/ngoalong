@@ -935,10 +935,12 @@ function nlItemAction(action,arg){
     action==='mobile-promote'&&!battle?nlItemApi.mobilePromote(game,arg.uid,receipt):
     action==='mobile-refine'&&!battle?nlItemApi.mobileRefine(game,arg.uid,arg.pool,receipt):
     {ok:false,code:'UNSUPPORTED_ACTION'};
+  // Keep an explicitly opened detail, never force one from an inline action.
+  const openedDetail=e04ItemWindow?.key==='uid:'+String(arg.uid)&&document.querySelector('dialog.e04-item-dialog[open]')?{...e04ItemWindow}:null;
   const applied=nlItemApply(result,{actionNonce:nonce});
   if(applied&&prior&&['reinforce','refine','mobile-promote','mobile-refine'].includes(action)){
     const after=game.items?.find(x=>String(x.uid)===String(arg.uid));
-    if(after)e04EquipmentSettled(action,String(arg.uid),prior,after);
+    if(after)e04EquipmentSettled(action,String(arg.uid),prior,after,openedDetail);
   }
   return applied;
 }
@@ -1375,12 +1377,13 @@ function e04ItemKey(card){return card.dataset.uid?'uid:'+card.dataset.uid:'id:'+
 function e04ItemVisible(panel){return !!panel.getClientRects().length&&!panel.closest('.nl-pane-hidden')&&getComputedStyle(panel).visibility!=='hidden';}
 function e04ItemOwner(panel){return panel.closest('[data-nl-hero-equipment]')?'hero:'+panel.closest('[data-nl-hero-equipment]').dataset.nlHeroEquipment:panel.matches('.nli-items-panel')?'warehouse':'equipment';}
 function e04ItemSchedule(){if(!e04ItemQueued){e04ItemQueued=true;requestAnimationFrame(e04ItemSync);}}
-function e04EquipmentSettled(action,uid,before,after){
- const panel=Array.from(document.querySelectorAll(e04ItemPanelSelector)).find(p=>e04ItemVisible(p)&&Array.from(p.querySelectorAll('.nli-gear[data-uid]')).some(c=>String(c.dataset.uid)===uid));
+function e04EquipmentSettled(action,uid,before,after,openedDetail=null){
   const title={reinforce:'Cường hóa hoàn tất',refine:'Tinh luyện hoàn tất','mobile-promote':'Nâng phẩm hoàn tất','mobile-refine':'Phụ ma hoàn tất'}[action];
  const detail=action==='reinforce'?'Lv '+(before.lv||1)+' → Lv '+(after.lv||1):action==='refine'?'Tinh luyện '+(before.refineLv||0)+' → '+(after.refineLv||0):'Đã cập nhật trang bị';
- e04ItemWindow={owner:panel?e04ItemOwner(panel):null,key:'uid:'+uid,route:document.getElementById('app')?.dataset.nlScreen};
- e04ItemMotion={key:'uid:'+uid,title,detail,until:performance.now()+3000};
+ const route=document.getElementById('app')?.dataset.nlScreen;
+ e04ItemWindow=openedDetail;
+ e04ItemMotion={key:'uid:'+uid,title,detail,level:after.lv,route,inline:!openedDetail,until:performance.now()+3000};
+ if(!openedDetail&&typeof toast==='function')toast(title+' · '+detail);
  e04ItemSchedule();
 }
 function e04ItemSync(){
@@ -1392,6 +1395,14 @@ function e04ItemSync(){
   panel.dataset.e04ItemLayout='1';
   if(panel.matches('.nli-panel'))e04R5Loadout(panel);
   for(const card of panel.querySelectorAll('.nli-list>.nli-gear,.nli-items-list>.nli-items-card')){
+   // Inline settlement uses the real item and does not obstruct navigation.
+   const motion=e04ItemMotion,match=motion?.inline&&motion.route===app.dataset.nlScreen&&motion.key===e04ItemKey(card);
+   let status=card.querySelector(':scope>[data-e04-inline-settled]');
+   if(match){
+    if(!status){status=document.createElement('div');status.dataset.e04InlineSettled='1';status.setAttribute('role','status');status.style.cssText='grid-column:1/-1;color:#f1d18a;font-size:11px;font-weight:700;padding:3px 0;';card.append(status);}
+    const message=motion.title+' · '+motion.detail;if(status.textContent!==message)status.textContent=message;
+    if(status.dataset.e04ResultLevel!==String(motion.level))status.dataset.e04ResultLevel=String(motion.level);
+   }else if(status)status.remove();
    if(card.querySelector(':scope>.e04-item-open'))continue;
    const button=document.createElement('button');button.type='button';button.className='e04-item-open';button.dataset.e04ItemOpen=e04ItemKey(card);button.textContent='Chi tiết';
    card.append(button);

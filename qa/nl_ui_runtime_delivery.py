@@ -1254,7 +1254,10 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 }""")
                 uid = reinforce.get_attribute("data-uid")
                 item_before = page.evaluate("(uid)=>window.__P2_QA__.getGame().items.find(x=>String(x.uid)===uid)", uid)
-                reinforce.click()
+                # Explicitly open the native detail to retain the forge presentation.
+                page.locator('.nli-gear[data-uid="'+uid+'"] [data-e04-item-open]:visible').first.click()
+                page.wait_for_selector('dialog.e04-item-dialog[open]')
+                page.locator('dialog.e04-item-dialog[open] [data-nli-action="reinforce"][data-uid="'+uid+'"]:not([disabled])').first.click()
                 page.wait_for_selector('dialog.e04-item-dialog[open][data-e04-item-settled="1"]', timeout=10000)
                 page.wait_for_timeout(450)
                 reinforcement_after = page.evaluate("""() => {
