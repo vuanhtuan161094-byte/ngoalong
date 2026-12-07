@@ -1,23 +1,23 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "FINAL_EXACT_HEAD_PASSIVE_COMPAT_RENDER_PENDING_CI",
+  "status": "TOTAL_GAME_EXPERIENCE_HERO_COMBAT_CANDIDATE_PENDING",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "Preserve selected city detail through both original production and CL-P3 compatibility economy",
-  "acceptance": "CI #693 roadmap/countdown/inline settlement/reload passed before final passive detail assertion failed. Verified second CL-P3 passive render owner in committed index.html; candidate changes presentation branch only and verifies both receipts/clocks. Actual short headless Chromium diagnostics logged; long-session/device testing pending.",
+  "current_screen": "Permanent desktop hero overview and combat safe area; earned awakening material route audit open",
+  "acceptance": "Owner approved UX redesign; CI #696 and Desktop #151 verified baseline, actual new runtime pending. Preserve source gates and exact identity; no new release until focused and visual acceptance.",
   "known_full_regression": "#693 data/gameplay/Save and guided roadmap/inline/countdown/reload passed before final passive detail FAIL. Desktop #149 PASS. #690 remains last canonical release.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
   "canonical_candidate": {
-    "code_sha": "aa0df34de7398e8682a6ccfe84bfaedea567911c",
-    "sha256": "af64b959d0115dedd3b6ebf2e6b199668f9527f3eff86d9e689c739972e687b7",
-    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47750299631/artifacts/16030492689",
+    "code_sha": "195820ff91feacc66a3f5519174a682d8233677d",
+    "sha256": "64bbe456a3c4708064ae6fc769dc91615d1cb2452e0c9ef6fba99c09c24b7b38",
+    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47800183369/artifacts/16051373942",
     "focused": "PASS",
     "full": "NOT_RUN",
-    "visual": "CI_690_98_RUNTIME_SCREENS_PASS",
+    "visual": "DESKTOP_151_PASS_OWNER_FEEDBACK_OPEN",
     "classification": "LAST_VERIFIED_PLAYER_BUILD_PLAYTEST_FEEDBACK_OPEN"
   },
   "release_policy": {
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "EXACT_HEAD_PASSIVE_COMPAT_RENDER_GATE_PENDING"
+    "current_recovery": "HERO_COMBAT_EXPERIENCE_CANDIDATE_PENDING"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",

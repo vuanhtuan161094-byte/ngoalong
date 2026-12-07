@@ -1,3 +1,11 @@
+# Current checkpoint — TOTAL GAME EXPERIENCE REBUILD
+Owner approved permanent hero overview, earned awakening materials and compact combat on 2026-12-07. Parent 195820ff91feacc66a3f5519174a682d8233677d. CI #696 and Desktop #151 success; owner feedback remains open. Downloaded exact player artifact 16051373942: 195754934 bytes, SHA256 64bbe456a3c4708064ae6fc769dc91615d1cb2452e0c9ef6fba99c09c24b7b38 independently verified. No new release until exact-HEAD acceptance.
+- Candidate source: one permanent desktop hero overview uses native roster, exact V5/V6 art, live P2 attributes, actual seven gear slots and selected skill. Existing subpage transactions remain. Name search, quality, HP, XP, troop and level visible. Other hero screens retain their native action panel and selected identity in title.
+- Combat: reserve side HUD/top/bottom space outside canvas; no whole-canvas CSS filter; cached R1 terrain grade and shorter top shade; 48/96 sprites and 3x3 slot pitch unchanged. Front lines 48 logical pixels closer. R5.1 standard cinematic 1800ms, optional cinematic 2400ms; cut-in occupies 48% canvas height, native x2/x3 skip it. Preserve recorded hits/Save/rewards. QA samples actual four phases at 80/440/900/1450ms; preserve state invariants. HP synchronization, image clarity and exact speed behavior still require real runtime review.
+- Economy audit: direct awakening material quote and Wiki merchant resource/box outputs both allow cheap silver acquisition. Source evidence includes VNG 2022 guide and 2026-09-30 community guide plus recent event rewards and current Wiki child awakening. Do not retire direct purchase until legitimate earned alternatives, source IDs, aliases, sink quantities and all indirect boxes are checked; numeric quantities/gates not presented as official. Economy redesign remains OPEN.
+- Local browser file navigation blocked by administrator; no managed /workspace/ngoalong checkout, GitHub connector source commit on existing branch. Actual Chromium acceptance pending. No new art, no gameplay/P2 or Save schema changes, no merge. Focused existing CI only, no release tag.
+ 
+## Previous checkpoint (preserved)
 # Current checkpoint — ONE GAME FINAL ACCEPTANCE
 
 Parent 42c3d7ab. Preserve native P2, Save v5, one active branch and one release authority. No merge main. No new art generation.

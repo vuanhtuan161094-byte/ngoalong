@@ -21,8 +21,11 @@ def select_hero_system(page, tab):
     button.wait_for(state='visible',timeout=10000)
     button.click()
     if tab=='hero':
-        page.locator('[data-rc-hero-open="stats"]').wait_for(state='visible',timeout=10000)
-        assert not page.locator('[data-rc-hero-dialog="stats"]').is_visible()
+        page.locator('[data-rc-hero-focus="overview"] .nlh-hero-overview').wait_for(state='visible',timeout=10000)
+        assert page.locator('[data-rc-hero-focus="overview"] .nlh-roster').is_visible()
+        assert page.locator('[data-hero-stat]').count()==9
+        assert page.locator('[data-gear-slot]').count()==7
+        assert page.locator('.nlh-overview-skill').is_visible()
     else:
         page.locator('[data-nlh-system-body="'+tab+'"]').wait_for(state='visible',timeout=10000)
 
@@ -68,31 +71,28 @@ def main():
         roster=report['runtime']['roster']
         assert len(roster)>=2, 'Expected two owned heroes in fresh game'
         chosen=roster[1]
-        opener=page.locator('[data-rc-hero-open="roster"]')
-        opener.wait_for(state="visible",timeout=10000)
-        assert not page.locator('[data-rc-hero-dialog="roster"]').is_visible()
-        opener.click()
-        page.locator('[data-rc-hero-dialog="roster"]').wait_for(state="visible",timeout=10000)
+        select_hero_system(page,'hero')
         page.locator('.nlh-portrait-card[data-nlh-hero="'+chosen+'"]').click()
-        assert not page.locator('[data-rc-hero-dialog="roster"]').is_visible()
+        assert page.locator('[data-nlh-hero-summary="'+chosen+'"]').is_visible()
+        assert page.locator('.nlh-portrait-card[data-nlh-hero="'+chosen+'"]').get_attribute('aria-pressed')=='true'
         assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen
         report['selectedHero']=chosen
         for tab in TABS:
             select_hero_system(page,tab)
             body=page.locator('[data-nlh-system-body="'+tab+'"]')
             if tab=='hero':
-                # Keep an actual screenshot of the unobstructed default heroine.
+                # One screenshot contains the actual selected identity, stats, equipment and skill.
                 page.screenshot(path=str(OUT/'hero-focused-default.png'))
-                page.locator('[data-rc-hero-open="stats"]').click()
-                page.locator('[data-rc-hero-dialog="stats"]').wait_for(state='visible',timeout=10000)
+                assert page.locator('[data-nlh-hero-summary="'+chosen+'"]').is_visible()
+                assert page.locator('[data-hero-stat]').count()==9
+                assert page.locator('[data-gear-slot]').count()==7
             body.wait_for(state='visible',timeout=10000)
             assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen,tab
             page.evaluate("()=>Promise.all([...document.querySelectorAll('.nlh-root img')].map(i=>i.decode().catch(()=>null)))")
             metrics=body.evaluate("""el=>({documentOverflow:document.documentElement.scrollWidth>innerWidth+2||document.documentElement.scrollHeight>innerHeight+2,bodyHeight:el.clientHeight,bodyScrollHeight:el.scrollHeight,images:[...document.querySelectorAll('.nlh-root img')].map(i=>({loaded:i.complete&&i.naturalWidth>0,visible:!!i.getClientRects().length}))})""")
             page.screenshot(path=str(OUT/(tab+'.png')))
             if tab=='hero':
-                page.locator('[data-rc-hero-dialog="stats"] [data-rc-hero-close]').click()
-                assert not page.locator('[data-rc-hero-dialog="stats"]').is_visible()
+                assert page.locator('[data-nlh-hero-summary="'+chosen+'"]').is_visible()
             metrics['visibleBrokenImages']=sum(1 for im in metrics['images'] if im['visible'] and not im['loaded'])
             report['screens'].append({'tab':tab,**metrics})
         # U1: real default navigation, shared hero selection, legacy reachability.
@@ -130,13 +130,11 @@ def main():
         page.screenshot(path=str(OUT/'u1-equipment.png'))
         page.locator('.nav[data-tab="heroes"]').click()
         assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==second
-        # The canonical native picker now opens on demand instead of occupying
-        # a permanent column. Exercise the visible UI and exact-ID selection.
-        page.locator('[data-rc-hero-open="roster"]').click()
-        page.locator('[data-rc-hero-dialog="roster"]').wait_for(state="visible",timeout=10000)
+        # Desktop overview has one permanent native picker, not a popup.
+        select_hero_system(page,'hero')
         page.locator('.nlh-portrait-card[data-nlh-hero="'+chosen+'"]').click()
         assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen
-        assert not page.locator('[data-rc-hero-dialog="roster"]').is_visible()
+        assert page.locator('[data-nlh-hero-summary="'+chosen+'"]').is_visible()
         report['u1_equipment_shared_owner']=True
         page.locator('.nav[data-tab="campaign"]').click()
         campaign=page.locator('[data-nlc-panel="campaign"]')

@@ -424,7 +424,7 @@ function effects(ctx,u,now,pos,v){
 }
 // Source-native squads replace legacy drawing; fallback only if assets are unavailable.
 const legacyCoords=coords;
-coords=function(u){if((!Object.keys(sourceTroops).length&&!premiumReady())||battle?.mode==='cltq')return legacyCoords(u);const row=Math.floor(u.slot/3),col=u.slot%3;return {x:u.team==='p'?176+col*112:880-col*112,y:148+row*110};};
+coords=function(u){if((!Object.keys(sourceTroops).length&&!premiumReady())||battle?.mode==='cltq')return legacyCoords(u);const row=Math.floor(u.slot/3),col=u.slot%3;const desktop=!!document.querySelector('.nl-side-battle-cards');return {x:u.team==='p'?(desktop?200:176)+col*112:(desktop?856:880)-col*112,y:148+row*110};};
 function sourceSquadPosition(u,pos,v){
  const f=family(u),target=(v.ev?.hits||[]).find(h=>h.target&&hitRole(h)==='damage'&&!same(h.target,u))?.target;let mx=0,my=0;
  const moving=v.actor&&['infantry','spear','cavalry'].includes(f)&&target&&v.elapsed>=170&&v.elapsed<940;

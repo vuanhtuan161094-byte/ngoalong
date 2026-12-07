@@ -168,10 +168,11 @@ drawBackground=function(ctx,now){
  const backgrounds=[NLW_B4_BACKGROUND,...NLW_B4_ALTERNATES],stage=Number(battle?.stage?.id||battle?.stageId||battle?.stage||1)||1;
  const bg=backgrounds[(Math.max(1,stage)-1)%backgrounds.length];const selected=bg.complete&&bg.naturalWidth?bg:NLW_B4_BACKGROUND;
  const land=battle?.mode!=='cltq'&&battle?.nlContentC?.kind!=='naval';
- ctx.save();ctx.drawImage(ancient?nlwB4AncientPve:land?nlwB4StageTerrain(selected):nlwB4GradeTerrain(selected),0,0,1056,480);
+ ctx.save();ctx.drawImage(ancient?nlwB4GradeTerrain(nlwB4AncientPve):land?nlwB4StageTerrain(selected):nlwB4GradeTerrain(selected),0,0,1056,480);
  if(window.__P2_ENABLE_QA__)nlwB4LastTerrain=ancient?'ancient-pve-r1':land?'land-r3':'legacy-r2';
- let shade=ctx.createLinearGradient(0,0,0,125);shade.addColorStop(0,'rgba(4,17,19,.75)');shade.addColorStop(1,'rgba(4,17,19,0)');
- ctx.fillStyle=shade;ctx.fillRect(0,0,1056,125);
+ const sideCards=!!document.querySelector('.nl-side-battle-cards'),shadeH=sideCards?54:125;
+ let shade=ctx.createLinearGradient(0,0,0,shadeH);shade.addColorStop(0,sideCards?'rgba(4,17,19,.32)':'rgba(4,17,19,.75)');shade.addColorStop(1,'rgba(4,17,19,0)');
+ ctx.fillStyle=shade;ctx.fillRect(0,0,1056,shadeH);
  ctx.textAlign='center';ctx.font='bold 17px Georgia';ctx.fillStyle='#f7e3ba';
  ctx.shadowColor='#132126';ctx.shadowBlur=5;
  if(!document.querySelector('.nl-premium-versus')){ctx.fillText((NATIONS[game.nation]?.name||'ĐỒNG MINH').toUpperCase()+' QUÂN',190,43);ctx.fillText('QUÂN ĐỊCH',858,43);ctx.font='bold 27px Georgia';ctx.fillText('VS',526,51);}

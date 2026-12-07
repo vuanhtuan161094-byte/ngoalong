@@ -268,6 +268,11 @@
   }
   if(detail){detail.dataset.rcComponent=system==='equipment'?'equipment-native-workbench':'hero-native-profile';info.append(detail);}
   main.className='nlh-main rc-v3-hero-main';
+  if(system==='hero'&&matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){
+   main.replaceChildren(rail,art,info);systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
+   root.classList.add('rc-v3-hero-screen');root.dataset.rcV3Composed='1';root.dataset.rcHeroFocus='overview';root.dataset.rcLayout='profile';root.setAttribute('aria-label','Tổng quan võ tướng');
+   root.replaceChildren(main,systems);rcHeroOverlayMode='';return;
+  }
   if(system==='hero')main.replaceChildren(art);else main.replaceChildren(art,info);
   systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
   root.classList.add('rc-v3-hero-screen');root.dataset.rcV3Composed='1';
@@ -312,7 +317,9 @@
   const system=document.querySelector('#view .nlh-root')?.dataset.premiumSystem;
   const title=document.getElementById('nl-screen-title');
   const labels={hero:'Võ Tướng',training:'Huấn Luyện',troops:'Binh Chủng',commander:'Thống Soái',specialWeapon:'Vũ Khí Đặc Biệt',inheritance:'Ấn Kế Thừa',destiny:'Mệnh Cách',equipment:'Trang Bị Tướng',formation:'Trận Pháp',rewards:'Thưởng Phát Triển',recruit:'Tửu Quán',awakening:'Giác Ngộ'};
-  if(title&&labels[system]&&title.textContent!==labels[system])title.textContent=labels[system];
+  const name=document.querySelector('#view .nlh-root')?.dataset.heroName;
+  const heading=labels[system]&&(system!=='recruit'&&name?labels[system]+' · '+name:labels[system]);
+  if(title&&heading&&title.textContent!==heading)title.textContent=heading;
  }
  function decorateEquipmentCards(){
   const roots=document.querySelectorAll('#view .nlh-root[data-rc-layout="equipment"]');
