@@ -1,14 +1,14 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "FINAL_EXACT_HEAD_ENEMY_PORTRAIT_AND_WAREHOUSE_SYNC_CANDIDATE",
+  "status": "EXACT_HEAD_VISUAL_PASS_SAVE_TRANSFER_QA_RECOVERY_PENDING",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
   "current_screen": "One production runtime: exact original chibi source binding, native guided opening, economy display and release asset integrity",
-  "acceptance": "Desktop #141 PASS on 1a730532 (43 runtime images reviewed). WLY2 #184 FAIL at warehouse selector read; PREMIUM48, 18 exact original ID draws and R5.1 VFX PASS. Shared HTML SHA256 eb64d917bf378d969a72ae4ac52304fcb296a644657b19279667e2864d6bd9d9. Actual E03 enemy portrait fallback confirmed. Candidate fixes private-scope identity lookup and real warehouse option synchronization. Exact-head CI and owner acceptance pending.",
-  "known_full_regression": "#141 PASS, #184 FAIL warehouse option; #682 running at inspection. No release. Remaining legacy unique action equivalence pending.",
+  "acceptance": "9ddc07a0 WLY2 #185 and Desktop #142 PASS. 43 JPGs inspected, exact first NPC HUD and cinematic ID, chibi 18/60, 3x3, VFX and warehouse PASS. CI #683 FAIL at damaged replay wait after valid import/malformed/cancel PASS. Identical HTML d541d760d569575675225c7d7245022a5a71ff69d1bcf66927292656fe4017f6 (195576700 bytes). QA-only deterministic startup/storage/wall-clock fix pending exact-head browser proof.",
+  "known_full_regression": "#683 focused FAIL Save transfer wait; full historical jobs skipped. #682 focused PASS older SHA. #185/#142 PASS 9ddc07a0. No release.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
   "canonical_candidate": {
@@ -30,7 +30,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "PENDING_EXACT_HEAD_CITY_GUIDE_CHIBI_PORTRAIT_VFX_SAVE_AND_OWNER_PLAYTEST"
+    "current_recovery": "PENDING_EXACT_HEAD_DAMAGED_SAVE_RECOVERY_AND_OWNER_ACCEPTANCE"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -42,7 +42,7 @@
     "r15_r16": "R15_EXACT; R16_EXACT_37_OF_37",
     "r16_recovered_tree": "984331c5466aff2f2165ec17eda90239cd4806b2",
     "runtime_bindings": {
-      "status": "18_EXACT_IDS_AND_NATIVE_DRAW_PASS_1a730532_WLY2_184",
+      "status": "18_EXACT_IDS_NATIVE_DRAW_PASS_9ddc07a0_WLY2_185",
       "mobile_ids": [
         1,
         2,
@@ -78,5 +78,14 @@
       "source_git_blob": "b334b8173bdd1b2387a84c6aec2a13f117c4a313",
       "sha256": "880e71814d957b9b5db8f67c0c0d2afda6e310a36a8c63cab7fb7affbb36fee5"
     }
+  },
+  "latest_reviewed_build": {
+    "code_sha": "9ddc07a0c921ccd9c6c992d6cc0acfc7427da600",
+    "sha256": "d541d760d569575675225c7d7245022a5a71ff69d1bcf66927292656fe4017f6",
+    "bytes": 195576700,
+    "visual": "WLY2_185_PASS_DESKTOP_142_PASS",
+    "focused": "CI_683_FAIL_SAVE_TRANSFER",
+    "classification": "BLOCKED_NOT_PLAYER_DELIVERY",
+    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47682990102/artifacts/16001759578"
   }
 }

@@ -7,10 +7,11 @@ import json
 import os
 import shutil
 import threading
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +28,11 @@ def main() -> int:
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{server.server_port}/index.html"
+    origin = f"http://127.0.0.1:{server.server_port}"
+    url = origin + "/index.html"
+    # Save integrity is not an elapsed-time production test. Freeze only
+    # wall time before startup; native timers, RAF, dialogs and storage run.
+    fixed_time = datetime(2026, 12, 6, 12, tzinfo=timezone.utc)
     work = ROOT / "qa" / ".nl-save-transfer-tmp"
     work.mkdir(exist_ok=True)
     errors: list[str] = []
@@ -35,7 +40,7 @@ def main() -> int:
 
     def check(name: str, condition: bool) -> None:
         checks.append((name, bool(condition)))
-        print(("PASS" if condition else "FAIL") + " " + name)
+        print(("PASS" if condition else "FAIL") + " " + name, flush=True)
 
     try:
         with sync_playwright() as playwright:
@@ -48,6 +53,7 @@ def main() -> int:
             try:
                 page = browser.new_page(viewport={"width": 1280, "height": 720})
                 page.on("pageerror", lambda error: errors.append(str(error)))
+                page.clock.set_fixed_time(fixed_time)
                 page.goto(url, wait_until="domcontentloaded")
                 journal = page.locator('.nav[data-tab="journal"]')
                 if not journal.is_visible():
@@ -164,13 +170,34 @@ def main() -> int:
                 damaged_replay["battleReportsEncoding"] = "keys-v1"
                 damaged_replay["battleReportKeyTable"] = []
                 damaged_replay["battleReports"] = [{"~0": "invalid key reference"}]
-                page.evaluate(
-                    "(key,record)=>localStorage.setItem(key,JSON.stringify(record))",
-                    [SAVE_KEY, damaged_replay],
+                # A running game's beforeunload save can overwrite an injected
+                # corrupt fixture. Start with genuine persisted origin storage
+                # instead, and prove those exact bytes reached native startup.
+                damaged_raw = json.dumps(damaged_replay, ensure_ascii=False)
+                recovery_context = browser.new_context(
+                    viewport={"width": 1280, "height": 720},
+                    storage_state={
+                        "cookies": [],
+                        "origins": [{"origin": origin, "localStorage": [
+                            {"name": SAVE_KEY, "value": damaged_raw}
+                        ]}],
+                    },
                 )
-                page.reload(wait_until="domcontentloaded")
-                page.wait_for_function(
-                    """([key,silver])=>{
+                try:
+                    recovery_page = recovery_context.new_page()
+                    recovery_page.on("pageerror", lambda error: errors.append(str(error)))
+                    recovery_page.clock.set_fixed_time(fixed_time)
+                    recovery_page.add_init_script(
+                        "window.__NL_SAVE_TRANSFER_STARTUP_RAW__=localStorage.getItem("
+                        + json.dumps(SAVE_KEY) + ");"
+                    )
+                    recovery_page.goto(url, wait_until="domcontentloaded")
+                    check(
+                        "Corrupt replay fixture reaches native startup loader",
+                        recovery_page.evaluate("()=>window.__NL_SAVE_TRANSFER_STARTUP_RAW__")
+                        == damaged_raw,
+                    )
+                    recovered_predicate = """([key,silver])=>{
                         const raw=localStorage.getItem(key);
                         if(!raw)return false;
                         const game=JSON.parse(raw);
@@ -178,19 +205,40 @@ def main() -> int:
                           JSON.stringify(game.cleared)==='[1,2]'&&
                           game.battleReportsEncoding==='keys-v1'&&
                           Array.isArray(game.battleReports)&&game.battleReports.length===0;
-                    }""",
-                    arg=[SAVE_KEY, legacy["silver"]],
-                )
-                recovered = page.evaluate(
-                    "key=>JSON.parse(localStorage.getItem(key))", SAVE_KEY
-                )
-                check(
-                    "Damaged replay archive preserves Save v5 campaign state",
-                    recovered["version"] == 5
-                    and recovered["silver"] == legacy["silver"]
-                    and recovered["cleared"] == legacy["cleared"]
-                    and recovered["battleReports"] == [],
-                )
+                    }"""
+                    def wait_recovered():
+                        try:
+                            recovery_page.wait_for_function(
+                                recovered_predicate, arg=[SAVE_KEY, legacy["silver"]]
+                            )
+                        except PlaywrightTimeoutError:
+                            print("SAVE RECOVERY STATE", recovery_page.evaluate(
+                                """key=>{const g=JSON.parse(localStorage.getItem(key)||'null');
+                                  return {version:g?.version,silver:g?.silver,grain:g?.grain,
+                                  cleared:g?.cleared,lastTick:g?.lastTick,now:Date.now(),
+                                  encoding:g?.battleReportsEncoding,
+                                  reports:g?.battleReports?.length};}""", SAVE_KEY
+                            ), "errors", errors, flush=True)
+                            raise
+                    wait_recovered()
+                    recovered = recovery_page.evaluate(
+                        """key=>JSON.parse(localStorage.getItem(key))""", SAVE_KEY
+                    )
+                    check(
+                        "Damaged replay archive preserves Save v5 campaign state",
+                        recovered["version"] == 5
+                        and recovered["silver"] == legacy["silver"]
+                        and recovered["grain"] == preserved["grain"]
+                        and recovered["cleared"] == legacy["cleared"]
+                        and recovered["roster"] == preserved["roster"]
+                        and recovered["slots"] == preserved["slots"]
+                        and recovered["battleReports"] == [],
+                    )
+                    recovery_page.reload(wait_until="domcontentloaded")
+                    wait_recovered()
+                    check("Recovered Save v5 survives real browser reload", True)
+                finally:
+                    recovery_context.close()
                 check("No uncaught browser errors", not errors)
             finally:
                 browser.close()
