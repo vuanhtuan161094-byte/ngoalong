@@ -268,10 +268,31 @@ def main():
         result = settle_victory(page)
         state = page.evaluate("window.__P2_QA__.getGame()")
         check("winning first campaign battle advances persisted progress and grants four resources", result["finished"] and result["won"] and state["cltq"]["p4"]["progress"] == 1 and state["cltq"]["p4"]["rewardedStages"] == [1] and state["wood"] > 50000 and state["iron"] > 50000)
-        settled = (state["silver"], state["grain"], state["wood"], state["iron"], state["cltq"]["receipts"][:])
-        page.evaluate("window.__CLTQ_P4_QA__.finish()")
-        duplicate = page.evaluate("window.__P2_QA__.getGame()")
-        check("calling the completed battle settlement again cannot duplicate rewards or troop receipts", settled == (duplicate["silver"], duplicate["grain"], duplicate["wood"], duplicate["iron"], duplicate["cltq"]["receipts"][:]))
+        # Snapshot and retry in one browser task: the independent native and
+        # CL-P3 production timers must not run between the two observations.
+        duplicate_check = page.evaluate("""()=>{
+          const qa=window.__P2_QA__;
+          const snapshot=()=>{
+            const g=qa.getGame(),b=qa.debugBattle();
+            return {silver:g.silver,grain:g.grain,wood:g.wood,iron:g.iron,
+              receipts:structuredClone(g.cltq.receipts),p4:structuredClone(g.cltq.p4),
+              troops:Object.fromEntries(Object.entries(g.hero).map(([id,h])=>[id,h.troops])),
+              reports:g.battleReports.length,version:g.version,finished:b.finished,
+              lastTick:g.lastTick,compatTick:g.cltq.economy?.lastAt??null};
+          };
+          const before=snapshot();
+          window.__CLTQ_P4_QA__.finish();
+          return {before,after:snapshot()};
+        }""")
+        if duplicate_check["before"] != duplicate_check["after"]:
+            print("CL-P4_DUPLICATE_SETTLEMENT_DIFF " + json.dumps({
+                key: [duplicate_check["before"][key], duplicate_check["after"][key]]
+                for key in duplicate_check["before"]
+                if duplicate_check["before"][key] != duplicate_check["after"][key]
+            }, ensure_ascii=False), flush=True)
+        check("calling the completed battle settlement again cannot duplicate rewards or troop receipts",
+              duplicate_check["before"]["finished"] and duplicate_check["before"]["version"] == 5
+              and duplicate_check["before"] == duplicate_check["after"])
         page.locator('[data-end-battle="1"]').click()
         open_world_campaign(page)
         check("next campaign stage unlocks only after a recorded win", page.locator('[data-cl-p4-stage="2"]').is_enabled() and page.locator('[data-cl-p4-stage="3"]').is_disabled())

@@ -33,9 +33,12 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
+          # Explicit release closure must run the combined gates even for a
+          # narrow hero/QA-only patch; normal change-based routing is unchanged.
+          RELEASE_CI: ${{ contains(github.event.head_commit.message, '[release-ci]') }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$RELEASE_CI" = "true" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
             echo "core=true" >> "$GITHUB_OUTPUT"
             echo "scope=broad" >> "$GITHUB_OUTPUT"
             exit 0
@@ -137,6 +140,10 @@ jobs:
       - name: Targeted legacy P3 balance acceptance
         if: needs.changed_sources.outputs.scope == 'broad' && contains(github.event.head_commit.message, '[p3-ci]')
         run: python qa/p3_balance.py
+
+      - name: CL-P4 exact-once settlement on the same release candidate
+        if: needs.changed_sources.outputs.scope == 'broad' && contains(github.event.head_commit.message, '[release-ci]')
+        run: python qa/cl_p4.py
 
       - name: Production visual and VFX checks on the SAME HTML as gameplay
         if: needs.changed_sources.outputs.scope == 'broad'
