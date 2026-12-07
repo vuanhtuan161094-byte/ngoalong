@@ -809,29 +809,32 @@
  }
  /* Player guide is presentation-only. The native Save and receipt owners determine each step. */
  let playerGuide=null,guideDismissed=false,guideKey='',guideTarget=null;
- const guideSteps={
-  recruit:['1/4','Nhận võ tướng đầu tiên','Triệu Vân được chiêu mộ miễn phí. Mở Tửu Quán và xác nhận chiêu mộ.','Mở Tửu Quán'],
-  formation:['2/4','Bày binh bố trận','Chọn Triệu Vân rồi đặt vào một ô trống của trận đồ 3×3.','Bày trận'],
-  campaign:['3/4','Xuất chinh lần đầu','Khiêu chiến NPC đang mở trong Chinh Phạt. Đánh thắng để nhận chiến lợi phẩm.','Đi chinh phạt'],
-  training:['4/4','Phát triển đội hình','Bổ sung quân tổn thất tại Doanh Trại, sau đó huấn luyện võ tướng.','Huấn luyện']
- };
- function playerGuideStep(){
-  const p=window.__NL_PLAYER_GUIDE_STATE__?.();if(!p)return '';
-  if(p.legacyClears>0||p.mobileClears>=2)return '';
-  if(p.mobileClears===0){
-   if(!p.roster.includes('zhao'))return 'recruit';
-   if(!p.slots.includes('zhao')&&p.slots.filter(Boolean).length<5)return 'formation';
-   return 'campaign';
-  }
-  return p.trained?'':'training';
- }
+ const guideBuildings=['palace','market','farm','mine'];
+ function playerGuideStep(){return window.__NL_PLAYER_GUIDE_STATE__?.().activeMission||'';}
  const guideVisible=e=>!!(e?.isConnected&&!e.closest('.nl-pane-hidden,[hidden]')&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');
  const guideFind=selector=>[...document.querySelectorAll(selector)].find(guideVisible);
+ function guidePage(label){
+  const chooser=guideFind('#nl-screen-select');
+  const option=chooser&&Array.from(chooser.options).find(o=>o.textContent.includes(label));
+  if(option&&chooser.value!==option.value){chooser.value=option.value;chooser.dispatchEvent(new Event('change',{bubbles:true}));}
+ }
+ document.addEventListener('click',ev=>{const b=ev.target.closest?.('[data-nl-guide-open]');if(b&&!b.disabled)playerGuideNavigate(b.dataset.nlGuideOpen);});
  function playerGuideNavigate(step){
   if(window.__NL_PLAYER_GUIDE_STATE__?.().battle)return;
   if(step==='recruit'){window.__NL_PLAYER_GUIDE_HERO__?.('recruit');return;}
   if(step==='training'){window.__NL_PLAYER_GUIDE_HERO__?.('training');return;}
-  if(step==='barracks'||step==='formation'){window.__NL_PLAYER_GUIDE_ROUTE__?.(step);return;}
+  if(guideBuildings.includes(step)){
+   window.__NL_PLAYER_GUIDE_ROUTE__?.('city');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    guidePage('Bản đồ thành trì');
+    requestAnimationFrame(()=>{const node=guideFind('#view .city-visual [data-focus-building="'+step+'"]');if(node)node.click();});
+   }));return;
+  }
+  if(step==='roadmap'){
+   window.__NL_PLAYER_GUIDE_ROUTE__?.('quests');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>guidePage('Lộ trình tân thủ')));return;
+  }
+  if(['barracks','formation','nation','city','quests','tech','equipment'].includes(step)){window.__NL_PLAYER_GUIDE_ROUTE__?.(step);return;}
   if(step==='campaign'){
    window.__NL_PLAYER_GUIDE_ROUTE__?.('campaign');
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -866,7 +869,7 @@
     const b=ev.target.closest('button[data-nl-guide]');if(!b)return;const a=b.dataset.nlGuide;
     if(a==='dismiss'){guideDismissed=true;syncPlayerGuide();return;}
     if(a==='reopen'){guideDismissed=false;syncPlayerGuide();return;}
-    const current=playerGuideStep();if(a===current||a==='barracks'&&current==='training')playerGuideNavigate(a);
+    const current=playerGuideStep();if(a===current||['roadmap','campaign','barracks'].includes(a))playerGuideNavigate(a);
    });app.append(playerGuide);
   }
   const active=!!step&&!guideDismissed&&!state.battle;
@@ -883,17 +886,17 @@
   }
   if(guideTarget!==target){guideTarget?.removeAttribute('data-nl-guide-target');guideTarget=target;target?.setAttribute('data-nl-guide-target','1');}
   const popup=guideFind('[data-rc-recruit-success-close], [data-rc-tavern-close]');
-  const visible=!!step&&!state.battle&&!popup&&(active?!target:city&&guideDismissed);
+  const visible=!state.battle&&!popup&&(active?!target:city&&(guideDismissed||!step));
   playerGuide.hidden=!visible;
   // Never overlay the playable canvas. Keep full instructions in the city rail,
   // use existing desktop title-ribbon space elsewhere, and reserve a normal-flow
   // compact row when the ribbon is hidden or the viewport is narrow.
   const view=document.getElementById('view'),main=view?.parentElement;
   const toolbar=document.getElementById('nl-screen-toolbar');
-  const cityHost=visible&&active?command:null;
+  const cityHost=visible?command:null;
   const ribbon=visible&&!cityHost&&innerWidth>=1000&&guideVisible(toolbar)&&toolbar.querySelector('.nl-screen-ctrl')?toolbar:null;
   const host=cityHost||ribbon||main||app;
-  const suppressObjectives=!!cityHost&&!!objectives;
+  const suppressObjectives=!!cityHost&&!!objectives&&active;
   for(const n of document.querySelectorAll('[data-nl-guide-suppressed]'))if(n!==objectives||!suppressObjectives)n.removeAttribute('data-nl-guide-suppressed');
   if(suppressObjectives)objectives.setAttribute('data-nl-guide-suppressed','1');
   toolbar?.classList.toggle('nl-guide-host',!!ribbon);
@@ -902,12 +905,13 @@
   playerGuide.classList.toggle('nl-player-guide-inline',!cityHost&&!ribbon);
   if(playerGuide.parentNode!==host){if(host===main&&view)main.insertBefore(playerGuide,view);else host.append(playerGuide);}
   playerGuide.dataset.step=step;
-  playerGuide.title=step?guideSteps[step][1]+': '+guideSteps[step][2]:'Hướng dẫn tân thủ';
-  const key=(guideDismissed?'closed':step||'done');
+  const mission=state.missions.find(m=>m.id===step),done=state.missions.filter(m=>m.done||m.surpassed).length;
+  playerGuide.title=mission?mission.title+': '+mission.desc:'Lộ trình phát triển';
+  const key=(guideDismissed?'closed':step||'done')+'|'+done;
   if(key!==guideKey){guideKey=key;
    if(guideDismissed)playerGuide.innerHTML='<button type="button" data-nl-guide="reopen">Hướng dẫn tân thủ</button>';
-   else if(step){const [no,title,desc,cta]=guideSteps[step];playerGuide.innerHTML='<header><span>TÂN THỦ · '+no+'</span><button type="button" data-nl-guide="dismiss" aria-label="Ẩn hướng dẫn">×</button></header><h3>'+title+'</h3><p>'+desc+'</p><footer><button type="button" data-nl-guide="'+step+'">'+cta+' →</button>'+(step==='training'?'<button type="button" data-nl-guide="barracks">Bổ sung quân</button>':'')+'</footer>';}
-   else playerGuide.textContent='';
+   else if(mission){const no=(state.missions.indexOf(mission)+1)+'/'+state.missions.length;playerGuide.innerHTML='<header><span>NHIỆM VỤ · '+no+'</span><button type="button" data-nl-guide="dismiss" aria-label="Ẩn hướng dẫn">×</button></header><h3>'+mission.title+'</h3><p>'+mission.desc+'</p><footer><button type="button" data-nl-guide="'+step+'">'+mission.cta+' →</button>'+(step==='training'||step==='formation'||step==='campaign'?'<button type="button" data-nl-guide="barracks">Bổ sung quân</button>':'')+'<button type="button" data-nl-guide="roadmap">Lộ trình</button></footer>';}
+   else playerGuide.innerHTML='<footer><button type="button" data-nl-guide="roadmap">Lộ trình phát triển</button><button type="button" data-nl-guide="campaign">Chinh phạt tiếp</button></footer>';
   }
  }
  function installPlayerGuideStyle(){
@@ -933,6 +937,20 @@
   #app #nl-player-guide:is(.nl-player-guide-ribbon,.nl-player-guide-inline) header button{font-size:15px;padding:0 4px}
   @media(max-width:650px){#app #nl-player-guide.nl-player-guide-inline{gap:3px;padding:2px 5px;min-height:27px}#app #nl-player-guide.nl-player-guide-inline button{font-size:9px;padding:3px 5px}}
   `;
+  style.textContent+=`
+#app #nl-player-guide:not(.nl-player-guide-city) [data-nl-guide="roadmap"]{display:none}
+#app .nl-guide-roadmap{max-height:100%;overflow:auto;box-sizing:border-box;padding:12px 16px}
+#app .nl-guide-roadmap-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}
+#app .nl-guide-mission-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#app .nl-guide-mission{padding:8px;border:1px solid #78624e;border-radius:5px;background:#21191e;min-width:0;color:#f3e1c5}
+#app .nl-guide-mission small{color:#d7bc92;font-size:10px}
+#app .nl-guide-mission p{font-size:11px;margin:4px 0;line-height:1.35}
+#app .nl-guide-mission[data-status=active]{border-color:#f4ce87}
+#app .nl-guide-mission:is([data-status=done],[data-status=surpassed]){border-color:#68805a}
+#app .nl-guide-roadmap details{margin-top:9px;border:1px solid #78624e;padding:7px;border-radius:4px}
+#app .nl-guide-roadmap details p{font-size:12px;line-height:1.5}
+@media(max-width:650px){#app .nl-guide-mission-list{grid-template-columns:1fr}}
+`;
   document.head.append(style);
  }
  function scheduleComposition(){requestAnimationFrame(()=>{if(app.dataset.nlScreen!=='city')restoreCityControls();promotePresentationStyle();foundation();composeMountedCity();if(app.dataset.nlScreen==='city')syncCityControls();composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();composeCampaignChapterMap();decorateWorldLegacy();battleLayout();syncPlayerGuide();});}

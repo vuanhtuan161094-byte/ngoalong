@@ -15,7 +15,7 @@ with sync_playwright() as p:
     def click(selector):page.locator(selector+":visible").first.click(timeout=15000)
     def step(s):
         page.wait_for_function("(s)=>document.querySelector('#nl-player-guide')?.dataset.step===s",arg=s,timeout=15000)
-    step("recruit")
+    step("nation")
     g=state()
     assert g["version"]==5 and g["silver"]==14000 and len(g["roster"])==3
     assert page.locator("#nl-player-guide").is_visible()
@@ -25,13 +25,18 @@ with sync_playwright() as p:
     # Verify only the redundant text-only page is removed; all state stays native.
     assert page.locator('[data-nl-hero207-link]').count()==0
     assert not any('207 tướng mở rộng' in x for x in page.locator('#nl-screen-select option').all_text_contents())
-    page.locator('.nav[data-tab="nation"]:visible').first.click()
+    click('#nl-player-guide [data-nl-guide="nation"]')
     page.wait_for_selector('#view .feature-grid>p.tiny:visible')
     assert page.locator('#nl-screen-select option').count()==1 and page.locator('#view [data-nation]:visible').count()==3
     page.wait_for_selector('#nl-player-guide:visible')
     assert page.evaluate("""()=>{const g=document.querySelector('#nl-player-guide'),v=document.querySelector('#view'),a=g.getBoundingClientRect(),b=v.getBoundingClientRect();return !['fixed','absolute'].includes(getComputedStyle(g).position)&&a.bottom<=b.top+1&&document.querySelectorAll('#nl-player-guide').length===1}"""),"Guide must not cover faction controls"
     page.screenshot(path=str(OUT/"01a-nation-compact-guide.png"))
     assert state()["roster"]==g["roster"] and state()["silver"]==g["silver"] and state()["version"]==5
+    assert not state()["nationLocked"]
+    click('#view [data-nation="thuc"]')
+    assert state()["nationLocked"] and state()["nation"]=="thuc"
+    assert state()["roster"]==g["roster"] and state()["silver"]==g["silver"] and state()["grain"]==g["grain"]
+    step("palace")
     page.locator('.nav[data-tab="city"]:visible').first.click()
     page.wait_for_selector('#nl-player-guide:visible')
     rates=page.evaluate("()=>({rates:__NL_CLASSIC_PRODUCTION_QUOTE__(),mine:[...document.querySelectorAll('#view .rc-v3-city .line')].find(x=>x.textContent.includes('Bạc từ Mỏ / 10 giây'))?.textContent})")
@@ -40,6 +45,21 @@ with sync_playwright() as p:
     click('#nl-player-guide [data-nl-guide="dismiss"]')
     page.wait_for_selector('#nl-player-guide [data-nl-guide="reopen"]:visible')
     click('#nl-player-guide [data-nl-guide="reopen"]')
+    for building,next_step in [("palace","market"),("market","farm"),("farm","mine"),("mine","recruit")]:
+        step(building)
+        before=state()
+        quote=page.evaluate("(id)=>buildingCost(id)",building)
+        click('#nl-player-guide [data-nl-guide="'+building+'"]')
+        action='#detail-building [data-upgrade="'+building+'"]'
+        page.wait_for_selector(action+':visible',timeout=15000)
+        page.screenshot(path=str(OUT/("01b-"+building+".png")))
+        click(action)
+        step(next_step)
+        after=state()
+        assert after["buildings"][building]==2 and before["buildings"][building]==1
+        assert after["silver"]==before["silver"]-quote["silver"] and after["grain"]==before["grain"]-quote["grain"]
+        assert after["version"]==5 and after["iron"]==before["iron"]
+    g=state()
     click('#nl-player-guide [data-nl-guide="recruit"]')
     page.wait_for_selector('.rc-b04-shade [data-nl-unified-recruit-id="zhao"]:visible')
     assert state()["roster"]==g["roster"] and state()["silver"]==g["silver"]
@@ -84,7 +104,20 @@ with sync_playwright() as p:
     reopened.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step===''")
     reloaded=reopened.evaluate("()=>__P2_QA__.getGame()")
     assert reloaded["version"]==5 and reloaded["slots"]==final["slots"] and reloaded["silver"]==final["silver"]
-    assert not reopened.locator("#nl-player-guide").is_visible() and not errors,errors
+    assert reopened.locator("#nl-player-guide").is_visible() and not errors,errors
+    reopened.locator('#nl-player-guide [data-nl-guide="roadmap"]:visible').click()
+    reopened.wait_for_selector('[data-nl-guide-roadmap]:visible',timeout=15000)
+    assert reopened.locator('[data-nl-guide-mission][data-status="done"]').count()==9
+    reopened.screenshot(path=str(OUT/"08-roadmap.png"))
+    assert reopened.evaluate("()=>__P2_QA__.getGame().silver")==final["silver"]
+    alternate=open_page(browser,width=1280,fixed_time=datetime(2026,12,6,12,tzinfo=timezone.utc))
+    alternate.locator('#nl-player-guide [data-nl-guide="nation"]:visible').click()
+    alternate.locator('#view [data-nation="nguy"]:visible').click()
+    alt=alternate.evaluate("()=>__P2_QA__.getGame()")
+    assert alt["nation"]=="nguy" and alt["nationLocked"] and set(alt["roster"])=={"cao","dian","xun"}
+    assert alt["silver"]==14000 and alt["grain"]==6500 and alt["version"]==5
+    alternate.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step==='palace'")
+    assert not errors,errors
     (OUT/"report.json").write_text(json.dumps({"status":"PASS","source":"fresh Save visible native controls","save":5,"progress":result["progress"],"trainingDebit":700,"errors":errors},indent=2))
     print("PASS player guide native free recruit, deployment, first Mobile win, paid training, reload")
     browser.close()

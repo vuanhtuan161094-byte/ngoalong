@@ -18,18 +18,58 @@ function nlProgressionGate(n,g=game){
 // Both native floors 1-20 and the Content C extension use this single gate.
 // A Mobile-first Save must not be forced into the legacy 28-stage route.
 towerAvailable=function(){return nlProgressionGate(3);};
-// Read-only progression projection and navigation; no transaction or Save owner.
+// Observed native tutorial goals. No new reward or gameplay gate.
+const NL_PLAYER_GUIDE_LESSONS=Object.freeze([
+ ['nation','Chọn quốc gia','Chọn Ngụy, Thục hoặc Ngô. Mỗi nước có ba tướng khởi đầu. Xác nhận trước khi xây thành và xuất chinh.','Chọn quốc gia'],
+ ['palace','Thành Chính cấp 2','Nâng Thành Chính lên cấp 2 để mở điều kiện xây Kho Lương, Cửa Hiệu, Kho và Thao Trường. Xem chi phí trước khi nâng.','Đến Thành Chính'],
+ ['market','Chợ cấp 2','Chợ tăng thu nhập Bạc tự động mỗi 10 giây. Nâng lên cấp 2.','Đến Chợ'],
+ ['farm','Nông Trại cấp 2','Nông Trại tạo Lương để xây dựng, tuyển binh và xuất chinh. Nâng lên cấp 2.','Đến Nông Trại'],
+ ['mine','Mỏ Bạc cấp 2','Mỏ Bạc tạo Bạc tự động. Nâng lên cấp 2 và xem sản lượng thật.','Đến Mỏ Bạc'],
+ ['recruit','Nhận võ tướng đầu tiên','Triệu Vân được chiêu mộ miễn phí. Mở Tửu Quán và xác nhận chiêu mộ.','Mở Tửu Quán'],
+ ['formation','Bày binh bố trận','Đặt Triệu Vân vào ô trống của trận đồ 3×3. Tối đa 5 tướng. Nếu thiếu quân, nhận Nghĩa Binh hoặc tuyển và cấp quân ở Doanh Trại.','Bày trận'],
+ ['campaign','Xuất chinh lần đầu','Kiểm tra quân số rồi khiêu chiến NPC đang mở trong Chinh Phạt. Xem kết quả và chiến lợi phẩm.','Đi chinh phạt'],
+ ['training','Phát triển đội hình','Bổ sung quân tổn thất tại Doanh Trại, sau đó huấn luyện võ tướng một lần.','Huấn luyện']
+]);
 window.__NL_PLAYER_GUIDE_STATE__=()=>{
- const p=nlUnifiedProgression(game);
- return {legacyClears:p.legacyClears,mobileClears:p.mobileClears,roster:[...game.roster],slots:[...game.slots],selectedHero,battle:!!battle,trained:(game.heroDevelopment?.receipts||[]).some(r=>r.system==='training-batch')};
+ const p=nlUnifiedProgression(game),levels={...game.buildings},trained=(game.heroDevelopment?.receipts||[]).some(r=>r.system==='training-batch');
+ const done={nation:!!game.nationLocked||p.milestone>0,palace:levels.palace>=2,market:levels.market>=2,farm:levels.farm>=2,mine:levels.mine>=2,recruit:game.roster.includes('zhao'),formation:game.slots.includes('zhao')||game.slots.filter(Boolean).length>=5,campaign:p.milestone>0,training:trained};
+ const missions=NL_PLAYER_GUIDE_LESSONS.map(([id,title,desc,cta],i)=>({id,title,desc,cta,done:!!done[id],surpassed:!done[id]&&(p.legacyClears>0||p.mobileClears>=2||p.mobileClears>0&&i<7)}));
+ const buildings=typeof NL_CITY_CATALOG!=='undefined'?NL_CITY_CATALOG.buildings.map(b=>{
+  const gate=b.unlock||{},hall=Math.max(Number(levels.palace)||0,Number(game.nlCity?.levels?.nl_city_hall)||0);
+  return {id:b.id,name:b.name,level:Number(game.nlCity?.levels?.[b.id])||0,hallLevel:gate.hallLevel||1,
+   ready:(!gate.hallLevel||hall>=gate.hallLevel)&&(!gate.legacyBuilding||(levels[gate.legacyBuilding]||0)>=gate.minLevel),
+   compat:typeof NL_A2_COMPAT_BUILDINGS!=='undefined'&&NL_A2_COMPAT_BUILDINGS.includes(b.id)};
+ }):[];
+ return {legacyClears:p.legacyClears,mobileClears:p.mobileClears,roster:[...game.roster],slots:[...game.slots],selectedHero,battle:!!battle,trained,levels,missions,buildings,activeMission:missions.find(m=>!m.done&&!m.surpassed)?.id||''};
+};
+// Confirm the default faction by the same existing lock as another choice.
+const nlGuideNationRender=renderNation,nlGuideNationChange=changeNation;
+renderNation=function(){
+ const html=nlGuideNationRender.apply(this,arguments);
+ return game.nationLocked||game.cleared.length||battle?html:html.replace('data-nation="'+game.nation+'" disabled>Đã chọn','data-nation="'+game.nation+'">Chọn thế lực');
+};
+changeNation=function(id){
+ if(id!==game.nation)return nlGuideNationChange.apply(this,arguments);
+ if(!NATIONS[id]||game.nationLocked||game.cleared.length||battle)return;
+ game.nationLocked=true;log('Tuyên thệ quốc gia '+NATIONS[id].name+'.');save();toast('Đã chọn phe '+NATIONS[id].name);render();
 };
 window.__NL_PLAYER_GUIDE_ROUTE__=step=>{
  if(battle)return false;
  if(step==='formation'){
   if(game.roster.includes('zhao'))selectedHero='zhao';tab='formation';render();toast('Đặt Triệu Vân vào một ô trống.');return true;
  }
- if(step==='campaign'||step==='barracks'){tab=step;render();if(step==='campaign')toast('Khiêu chiến NPC đang mở trong Chinh Phạt.');return true;}
+ if(['city','nation','campaign','barracks','quests','equipment','tech'].includes(step)){tab=step;render();if(step==='campaign')toast('Khiêu chiến NPC đang mở trong Chinh Phạt.');return true;}
  return false;
+};
+// One permanent reviewable roadmap inside existing daily missions.
+const nlGuideQuestRender=renderQuests;
+renderQuests=function(){
+ const p=window.__NL_PLAYER_GUIDE_STATE__(),done=p.missions.filter(m=>m.done||m.surpassed).length;
+ const next=p.missions.find(m=>m.id===p.activeMission);
+ const rows=p.missions.map((m,i)=>'<div class="nl-guide-mission" data-nl-guide-mission="'+m.id+'" data-status="'+(m.done?'done':m.surpassed?'surpassed':m.id===p.activeMission?'active':'pending')+'"><b>'+(i+1)+'. '+esc(m.title)+'</b><small> · '+(m.done?'Hoàn thành':m.surpassed?'Đã vượt giai đoạn':m.id===p.activeMission?'Đang thực hiện':'Tiếp theo')+'</small><p>'+esc(m.desc)+'</p></div>').join('');
+ const groups=[...new Set(p.buildings.filter(b=>!b.compat).map(b=>b.hallLevel))].sort((a,b)=>a-b);
+ const unlocks=groups.map(l=>'<p><b>Thành Chính '+l+':</b> '+p.buildings.filter(b=>!b.compat&&b.hallLevel===l).map(b=>esc(b.name)+(b.level?' (cấp '+b.level+')':b.ready?' (có thể xây)':' (chưa mở)')).join(' · ')+'</p>').join('');
+ return nlGuideQuestRender.apply(this,arguments)+'<section class="panel mini-box nl-guide-roadmap" data-nl-guide-roadmap="1"><h3>Lộ trình tân thủ</h3><div class="nl-guide-roadmap-head"><b>'+done+'/'+p.missions.length+' mục tiêu đã qua · '+(next?esc(next.title):'Tiếp tục phát triển')+'</b><button type="button" class="gold-button" data-nl-guide-open="'+(p.activeMission||'campaign')+'">Đi tới</button></div><div class="nl-guide-mission-list">'+rows+'</div><details><summary>Đường phát triển sau trận đầu</summary><p>Doanh Trại: nhận Nghĩa Binh hoặc tuyển và cấp quân. <button class="dark-button" data-nl-guide-open="barracks">Đi tới</button></p><p>Trang bị: chọn tướng, mặc đồ trong kho rồi cường hóa khi đủ tài nguyên. <button class="dark-button" data-nl-guide-open="equipment">Đi tới</button></p><p>Khoa kỹ: nghiên cứu theo cấp Quân Sư Phủ. <button class="dark-button" data-nl-guide-open="tech">Đi tới</button></p><p>Nhiệm vụ ngày: xây thành, luyện tướng, chiêu binh, chiến thắng và nghiên cứu để nhận các phần thưởng hiện có.</p><p>Thắng NPC kế tiếp để mở tiến trình mới. <button class="dark-button" data-nl-guide-open="campaign">Chinh phạt</button></p></details><details><summary>Công trình mở theo cấp Thành Chính</summary><p>Hiện cấp '+(p.levels.palace||1)+'. Mở khóa không đồng nghĩa đã xây; cần đủ điều kiện và tài nguyên.</p>'+unlocks+'<p>Công trình mở rộng/tương thích nằm trong quản lý thành trì.</p><button class="dark-button" data-nl-guide-open="city">Mở thành trì</button></details></section>';
 };
 if(window.__P2_ENABLE_QA__)window.__NL_PROGRESS_QA__=Object.freeze({snapshot:()=>nlUnifiedProgression(),gate:n=>nlProgressionGate(n)});
 // Shared recruit transaction. Adapters retain their verified route-specific rules;
