@@ -217,8 +217,16 @@ with sync_playwright() as p:
     research.click()
     after=current_state()
     assert after["technology"][rid]==before["technology"][rid]+1
-    for resource,amount in quote.items():
-        assert after[resource]==before[resource]-amount,(rid,resource,quote)
+    # The native late-bound research owner charges Bạc and Chiến công.
+    # Chiến công lives inside nlClassicA in Save v5, never at game.merit.
+    assert set(quote)=={"silver","merit"} and quote["merit"]==after["technology"][rid]*35
+    assert after["silver"]==before["silver"]-quote["silver"],(rid,quote)
+    assert after["nlClassicA"]["merit"]==before["nlClassicA"]["merit"]-quote["merit"],(rid,quote)
+    assert after["nlClassicA"]["meritSpent"]==before["nlClassicA"]["meritSpent"]+quote["merit"]
+    assert after["iron"]==before["iron"] and after["grain"]==before["grain"]
+    assert after["activity"]["counts"]["research"]==before["activity"]["counts"].get("research",0)+1
+    assert after["version"]==5 and not errors,errors
+    print("PASS guided native research level, exact silver and nested merit debit, meritSpent and unchanged iron/grain",flush=True)
     # One genuine timed construction. The job is not a completed objective
     # until the native clock settles it; the guide never touches that clock.
     open_mission("build:nl_city_residence")

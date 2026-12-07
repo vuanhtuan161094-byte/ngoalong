@@ -1,14 +1,14 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "GUIDED_JOURNEY_QA_MODAL_CLOSE_PENDING_EXACT_GATE",
+  "status": "GUIDED_JOURNEY_QA_MERIT_PATH_PENDING_EXACT_GATE",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
   "current_screen": "Native guided journey with exact quote adapters and transaction QA",
-  "acceptance": "Actual guided native transactions through reinforcement reached/passed. QA-only close existing result modal, assert exact level/unchanged Save, resume remaining real checks. No runtime change. Exact-head acceptance pending.",
-  "known_full_regression": "#688 focused gameplay/data/Save/replay PASS; final presentation guide stopped at research navigation because settled reinforcement dialog remained open. WLY2 #188/Desktop #146 PASS. Historical/full D jobs skipped.",
+  "acceptance": "QA-only fix checks exact native nested merit and meritSpent, silver, research count and unaffected legacy iron/grain. Remaining full guided acceptance pending. No runtime change.",
+  "known_full_regression": "#689 data/gameplay/Save PASS, native guide through reinforcement close PASS; research level increases, QA KeyError merit (nested native wallet). Historical/full D skipped. #188/#146 PASS same HTML.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
   "canonical_candidate": {
@@ -79,12 +79,12 @@
     }
   },
   "latest_reviewed_build": {
-    "code_sha": "7eac3be2357675c209d643965dce30aed82568f7",
+    "code_sha": "9da3de736fdb9fe527b5fe0e919a27a1aeae7272",
     "sha256": "af64b959d0115dedd3b6ebf2e6b199668f9527f3eff86d9e689c739972e687b7",
     "bytes": 195745396,
-    "visual": "WLY2_188_PASS_DESKTOP_146_PASS",
-    "focused": "CI_688_GAMEPLAY_SAVE_PASS_GUIDE_MODAL_NAVIGATION_FAIL",
+    "visual": "WLY2_188_PASS_DESKTOP_146_PASS_SAME_HTML",
+    "focused": "CI_689_GAMEPLAY_SAVE_PASS_GUIDE_RESEARCH_QA_MERIT_PATH_FAIL",
     "classification": "BLOCKED_NOT_PLAYER_DELIVERY",
-    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47743297159/artifacts/16027607305"
+    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47746508292/artifacts/16028899743"
   }
 }
