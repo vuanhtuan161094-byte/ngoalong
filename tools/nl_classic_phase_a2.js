@@ -6,10 +6,10 @@ if(typeof NL_HERO207_ROWS==='undefined'||typeof nlAState!=='function'||typeof BU
  throw Error('NL-CLASSIC-A2: missing integration dependency');
 const NL_A2_EXCHANGE_RATE=4; // Original/project silver equivalent of one deprecated construction iron unit.
 // Name the read-only bonuses to avoid matching the generator's two native
-// progression binding sites; the rate and rounding remain identical.
+// progression binding sites. Match the measured CI702 SIMULATED native rates.
 window.__NL_CLASSIC_PRODUCTION_QUOTE__=()=>{
  const marketBonus=nlTechValue('silverProductionMultiplierBonus'),farmBonus=nlTechValue('grainProductionMultiplierBonus');
- return {market:Math.round((12+game.buildings.market*16)*(1+marketBonus)),grain:Math.round((10+game.buildings.farm*19)*(1+farmBonus)),mine:(5+game.buildings.mine*9)*NL_A2_EXCHANGE_RATE};
+ return {market:Math.round((4+game.buildings.market*5)*(1+marketBonus)),grain:Math.round((1+game.buildings.farm*2)*(1+farmBonus)),mine:(2+game.buildings.mine*3)*NL_A2_EXCHANGE_RATE};
 };
 
 const NL_A2_COMPAT_BUILDINGS=Object.freeze([

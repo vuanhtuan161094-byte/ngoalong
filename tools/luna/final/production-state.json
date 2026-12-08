@@ -1,24 +1,24 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "ECONOMY_MEASURED_SCOPE_AND_BULK_CAPACITY_FIX_PENDING",
+  "status": "ECONOMY_MEASURED_CALIBRATION_PENDING",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "Native 90-day economy fixture, exact source bulk currency capacity",
-  "acceptance": "CI701 69/69 contracts PASS; 90d failed scope. Derived local Chromium 90/90 days and 478 native fights with zero wallet residuals, not exact-HEAD release/reload. Candidate scope and bulk stack cap repairs need exact-head 90d and remaining release gates.",
+  "current_screen": "Native market/farm/mine measured production and Q2/Q3/Q5 earned supply pacing",
+  "acceptance": "CI702/Desktop156/WLY2 195 PASS exact 21e7ab7a; 90 days/521 wins/zero residuals/three reloads. New calibrated simulated rates and early awakening caps pending existing exact 90-day regression.",
   "known_full_regression": "#693 data/gameplay/Save and guided roadmap/inline/countdown/reload passed before final passive detail FAIL. Desktop #149 PASS. #690 remains last canonical release.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
   "canonical_candidate": {
-    "code_sha": "195820ff91feacc66a3f5519174a682d8233677d",
-    "sha256": "64bbe456a3c4708064ae6fc769dc91615d1cb2452e0c9ef6fba99c09c24b7b38",
-    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47800183369/artifacts/16051373942",
+    "code_sha": "21e7ab7a4f0d317a3821ed88d35e142f3ffc2784",
+    "sha256": "096d4e088b1be18f542c7761b0a17d203d462a67237224b73ca812f5cc2a2cbd",
+    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47981490197/artifacts/16133209011",
     "focused": "PASS",
     "full": "NOT_RUN",
-    "visual": "DESKTOP_151_PASS_OWNER_FEEDBACK_OPEN",
-    "classification": "LAST_VERIFIED_PLAYER_BUILD_PLAYTEST_FEEDBACK_OPEN"
+    "visual": "DESKTOP_156_WLY2_195_PASS_OWNER_FEEDBACK_OPEN",
+    "classification": "LAST_VERIFIED_PLAYER_BUILD_BALANCE_CANDIDATE_PENDING"
   },
   "release_policy": {
     "publisher": ".github/workflows/ngoalong-qa.yml",
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "ECONOMY_MEASURED_FIX_PENDING"
+    "current_recovery": "ECONOMY_MEASURED_CALIBRATION_PENDING"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",

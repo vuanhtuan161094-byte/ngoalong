@@ -390,10 +390,13 @@ function mobileHeroNext(id){
 // offline aliases are DERIVED/SIMULATED equivalences, not asserted VNG identities.
 // Thiên Mai and Hoàng Trung Lý deliberately remain independent.
 const AWAKENING_ALIASES=Object.freeze({'Ngọc':'Ngọc Bôi','Tuyết Liên':'Băng Tuyết Liên','Linh Chi':'Linh Chi Rừng','Hà Thủ Ô':'Hà Thủ Ô Trăm Năm','Bàn Đào':'Đào','Nhân Sâm Quả':'Quả Nhân Sâm'});
+// SIMULATED earned supply pace: CI702 used 88 daily claims before all five reached Q3.
+// Double early caps only (Q2/Q3/Q5); preserve exact source costs, win/city gates,
+// one shared daily receipt, all higher rank caps and bundle provenance.
 const AWAKENING_DAILY=Object.freeze({
- 2:{wins:3,caps:{'Bánh Bao':300,'Thịt':150,'Rượu':30},boxes:['703']},
- 3:{wins:3,caps:{'Bánh Bao':600,'Thịt':300,'Rượu':75,'Trân Châu':800,'Ngọc':350,'Kim Lô':120},boxes:['703','704']},
- 5:{wins:6,caps:{'Hổ Phách':1000,'Lam Bảo Thạch':450,'Lang Nha Ngọc':120},boxes:['705']},
+ 2:{wins:3,caps:{'Bánh Bao':600,'Thịt':300,'Rượu':60},boxes:['703']},
+ 3:{wins:3,caps:{'Bánh Bao':1200,'Thịt':600,'Rượu':150,'Trân Châu':1600,'Ngọc':700,'Kim Lô':240},boxes:['703','704']},
+ 5:{wins:6,caps:{'Hổ Phách':2000,'Lam Bảo Thạch':900,'Lang Nha Ngọc':240},boxes:['705']},
  6:{wins:6,caps:{'Tuyết Liên':1200,'Linh Chi':500,'Hà Thủ Ô':140},boxes:['706']},
  7:{wins:10,caps:{'Thanh Liên':1200,'Bàn Đào':300,'Nhân Sâm Quả':120},boxes:['858']},
  8:{wins:10,caps:{'Quỳnh Tương':1200,'Chu Quả':300,'Thiên Mai':120},boxes:['1147']}
@@ -419,7 +422,7 @@ function mobileHeroSupplyPlan(id){
  const target=Object.create(null);
  for(const [name,n] of Object.entries(q.material)){
   // Only incomplete-source simulated seals use a proportional cap.
-  const cap=policy.caps[name]||Math.max(1,Math.ceil(n/14));
+  const cap=policy.caps[name]||Math.max(1,Math.ceil(n/(q.to===5?7:14)));
   const quantity=Math.min(Math.max(0,n-mobileHeroMaterialAvailable(name,s.mobileHeroMaterials)),cap);
   if(quantity>0)target[name]=quantity;
  }

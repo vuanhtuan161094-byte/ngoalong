@@ -394,6 +394,14 @@ def prepare_progression_bindings(source: str) -> str:
     replacements = [
         ("1+game.technology.commerce*.08", "1+nlTechValue('silverProductionMultiplierBonus')", 2, "silver production effect"),
         ("1+game.technology.harvest*.08", "1+nlTechValue('grainProductionMultiplierBonus')", 2, "grain production effect"),
+        # SIMULATED economy calibration, measured CI702 (90-day exact-source run).
+        # Keep legacy 10-second/offline clock and separate scoped-city escrow.
+        # Native producer and legacy city display share the same coefficients;
+        # the A2 quote is compiled from nl_classic_phase_a2.js below.
+        ("(12+game.buildings.market*16)*(1+nlTechValue('silverProductionMultiplierBonus'))", "(4+game.buildings.market*5)*(1+nlTechValue('silverProductionMultiplierBonus'))", 2, "measured market production"),
+        ("(10+game.buildings.farm*19)*(1+nlTechValue('grainProductionMultiplierBonus'))", "(1+game.buildings.farm*2)*(1+nlTechValue('grainProductionMultiplierBonus'))", 2, "measured farm production"),
+        ("game.iron+=ticks*(5+game.buildings.mine*9)", "game.iron+=ticks*(2+game.buildings.mine*3)", 1, "measured mine production"),
+        ("${5+game.buildings.mine*9}", "${2+game.buildings.mine*3}", 1, "measured mine production display"),
         ("game.technology.recruit*50", "nlTechValue('reserveCapacityFlat')", 2, "reserve capacity effect"),
         ("(1+t.command*.05)", "(1+nlTechValue('hpMultiplierBonus'))", 1, "hero HP research effect"),
         ("(1+t.arms*.04)", "(1+nlTechValue('atkMultiplierBonus'))", 2, "physical/strategy attack research effect"),
