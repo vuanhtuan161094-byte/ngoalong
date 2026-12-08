@@ -78,11 +78,9 @@ def open_world_campaign(page, stage: int = 1) -> str:
 
 
 def collect_production_roster(page):
-    """Open the user-visible picker, visit every native page, verify exact IDs/art."""
-    picker=page.locator('[data-rc-hero-open="roster"]')
-    picker.wait_for(state="visible", timeout=10000)
-    picker.click()
-    page.locator('[data-rc-hero-dialog="roster"]').wait_for(state="visible", timeout=10000)
+    """Visit every page of the approved permanent desktop roster; verify exact IDs/art."""
+    page.locator('[data-rc-hero-focus="overview"] .nlh-roster').wait_for(state="visible", timeout=10000)
+    first_roster_page(page)
     ids, portraits, names = [], [], []
     inspected = []
     page_number = 0
@@ -174,34 +172,26 @@ def main():
 
         make_roster_fixture(page, base, all_ids)
         page.evaluate("window.__P2_QA__.selectTab('heroes')")
-        roster_dialog=page.locator('[data-rc-hero-dialog="roster"]')
-        stats_dialog=page.locator('[data-rc-hero-dialog="stats"]')
-        page.locator('[data-rc-hero-open="roster"]').wait_for(state="visible",timeout=10000)
-        stage_bounds=page.locator('.nlh-root[data-rc-hero-focus="1"]').evaluate("""root=>{
-          const art=root.querySelector('.rc-v3-hero-artwell');
-          const main=root.querySelector(':scope > .nlh-main');
-          if(!art||!main)return {valid:false};
-          const a=art.getBoundingClientRect(),m=main.getBoundingClientRect(),r=root.getBoundingClientRect();
-          return {valid:a.width>=r.width*.78&&m.width>=r.width*.9
-                   &&Math.abs(a.left-r.left)<=12&&a.right<=r.right+12
-                   &&a.width>=800&&a.height>=300,
-                  artworkWidth:a.width,workAreaWidth:r.width,artworkLeft:a.left,rootLeft:r.left};
+        overview=page.locator('[data-rc-hero-focus="overview"]')
+        overview.wait_for(state="visible",timeout=10000)
+        roster=overview.locator('.nlh-roster')
+        stage_bounds=overview.evaluate("""root=>{
+          const parts=['.rc-v3-hero-roster','.rc-v3-hero-artwell','.rc-v3-hero-infowell'].map(sel=>root.querySelector(sel)?.getBoundingClientRect());
+          const r=root.getBoundingClientRect();
+          return {valid:parts.every(x=>x&&x.width>=140&&x.height>=300&&x.left>=r.left-1&&x.right<=r.right+1)
+                    &&parts[0].right<=parts[1].left+1&&parts[1].right<=parts[2].left+1,
+                  widths:parts.map(x=>x?.width||0)};
         }""")
-        print("B03_FOCUS_GEOMETRY "+json.dumps(stage_bounds,ensure_ascii=False),flush=True)
-        check("B03 starts with one big heroine scene and both side panels hidden",
-              stage_bounds["valid"] and page.locator('.rc-v3-hero-artwell').is_visible()
-              and not roster_dialog.is_visible() and not stats_dialog.is_visible()
-              and page.locator('.nlh-root[data-rc-hero-focus="1"]').count()==1)
+        print("B03_OVERVIEW_GEOMETRY "+json.dumps(stage_bounds,ensure_ascii=False),flush=True)
+        check("B03 permanent overview exposes roster, original artwork and native attributes without modal",
+              stage_bounds["valid"] and roster.is_visible() and overview.locator('.rc-v3-hero-artwell').is_visible()
+              and overview.locator('[data-hero-stat]').count()==9 and overview.locator('[data-gear-slot]').count()==7
+              and overview.locator('.nlh-overview-skill').is_visible())
         page.screenshot(path=str(OUT / "cl-p4-hero-clean-default.png"),full_page=False)
-        page.locator('[data-rc-hero-open="stats"]').click()
-        check("B03 battle attributes open on demand with original combat values",
-              stats_dialog.is_visible() and stats_dialog.get_attribute('role')=='dialog'
-              and stats_dialog.locator('.nlh-hero-stat-grid').count()>=1
-              and 'THUỘC TÍNH CHIẾN ĐẤU' in stats_dialog.inner_text())
+        check("B03 native combat values are displayed directly",
+              overview.locator('[data-hero-stat] b').count()==9
+              and all(x.strip() for x in overview.locator('[data-hero-stat] b').all_text_contents()))
         page.screenshot(path=str(OUT / "cl-p4-hero-battle-stats-dialog.png"),full_page=False)
-        page.locator('[data-rc-hero-dialog="stats"] [data-rc-hero-close]').click()
-        check("B03 combat window closes back to the single heroine scene",
-              not stats_dialog.is_visible() and not roster_dialog.is_visible())
         displayed, portrait_ids, names = collect_production_roster(page)
         check("visible roster pagination reaches all 49 functional hero cards by stable ID", len(displayed) == 49 and len(set(displayed)) == 49 and set(displayed) == set(all_ids))
         check("all roster cards expose readable full names", len(names) == 49 and all(name and fits for name, fits in names))
@@ -225,8 +215,8 @@ def main():
               canonical_art["count"] == 32 and canonical_art["allLinked"] and canonical_art["fictionalIntact"])
         first_roster_page(page)
         check("B03 roster stays accessible while navigating every native page",
-              roster_dialog.is_visible())
-        roster_geometry=roster_dialog.locator('.nlh-roster-grid').evaluate("""grid=>{
+              roster.is_visible())
+        roster_geometry=roster.locator('.nlh-roster-grid').evaluate("""grid=>{
           const cards=[...grid.querySelectorAll('.nlh-portrait-card')];
           const rect=grid.getBoundingClientRect(),columnString=getComputedStyle(grid).gridTemplateColumns;
           const colCount=columnString.split(' ').filter(Boolean).length;
@@ -237,10 +227,10 @@ def main():
             gridWidth:rect.width,
             withinGrid:measures.every(r=>r.left>=rect.left-1&&r.right<=rect.right+1&&r.top>=rect.top-1&&r.bottom<=rect.bottom+1)};
         }""")
-        print("B03_ROSTER_DIALOG_GEOMETRY "+json.dumps(roster_geometry,ensure_ascii=False),flush=True)
-        check("B03 chooser shows eight large V5/V6 portrait cards in a 4x2 grid",
-              roster_geometry["cards"]==8 and roster_geometry["columns"]==4
-              and roster_geometry["minCardWidth"]>=150 and roster_geometry["minCardHeight"]>=110
+        print("B03_ROSTER_OVERVIEW_GEOMETRY "+json.dumps(roster_geometry,ensure_ascii=False),flush=True)
+        check("B03 permanent roster shows eight exact-ID cards in the current 2x4 grid",
+              roster_geometry["cards"]==8 and roster_geometry["columns"]==2
+              and roster_geometry["minCardWidth"]>=55 and roster_geometry["minCardHeight"]>=44
               and roster_geometry["withinGrid"])
         page.screenshot(path=str(OUT / "cl-p4-roster-desktop.png"), full_page=False)
         (OUT / "hero-production").mkdir(parents=True, exist_ok=True)
@@ -248,7 +238,9 @@ def main():
         page.locator('.nlh-roster-pages [data-nlh-page="next"]').click()
         page.locator('.nlh-portrait-card[data-nlh-hero="' + all_ids[8] + '"]').click()
         check("second roster page selects a hero and persists its exact ID", page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero") == all_ids[8])
-        check("B03 chooser closes after choosing a hero",not page.locator('[data-rc-hero-dialog="roster"]').is_visible())
+        check("B03 roster remains mounted after choosing a hero, with the exact selection visible",
+              roster.is_visible() and roster.locator('.nlh-portrait-card[data-nlh-hero="'+all_ids[8]+'"]').get_attribute('aria-pressed')=='true'
+              and not page.locator('[data-rc-hero-dialog="roster"]').is_visible())
 
         campaign_label = open_world_campaign(page)
         check("CL-P4 campaign is reachable through its named semantic window", "Trường chinh năm chương" in campaign_label and page.locator('[data-cl-p4-stage="1"]').is_visible())

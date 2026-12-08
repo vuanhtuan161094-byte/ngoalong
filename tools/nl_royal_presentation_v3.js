@@ -358,6 +358,12 @@
   const mapHead=document.createElement('header');mapHead.className='rc-v3-campaign-map-head';
   const mapCaption=document.createElement('small');mapCaption.textContent='TUYẾN CHIẾN DỊCH ĐANG CHỌN';mapHead.append(mapCaption,mapTitle);
   const stageBoard=document.createElement('div');stageBoard.className='rc-v3-campaign-stage-board';stageBoard.append(stages);
+  for(const card of stages.querySelectorAll('.nl-imperial-operation-card')){
+   const action=card.querySelector('[data-nlc-action="npc"],[data-nlc-action="npc-repeat"]');
+   if(!action)continue;
+   card.dataset.rcRaidReady=action.disabled?'locked':'ready';
+   const crest=document.createElement('span');crest.className='rc-raid-npc-crest';crest.setAttribute('aria-hidden','true');crest.innerHTML=icon(action.disabled?'campaign':'palace');card.prepend(crest);
+  }
   const mapFoot=document.createElement('footer');mapFoot.className='rc-v3-campaign-map-foot';mapFoot.append(stageNav);
   map.append(tools,mapHead,stageBoard,mapFoot);
   const intel=document.createElement('aside');intel.className='rc-v3-campaign-intel';intel.dataset.rcComponent='campaign-intel';
@@ -701,12 +707,53 @@
  function composeCampaignChapterMap(){
   if(app.dataset.nlScreen!=='campaign')return;
   const layout=document.querySelector('#view>.grid-2:not(.rc-v3-campaign-atlas)'),scene=layout?.querySelector('.campaign-scene'),stages=scene?.querySelector('.stage-grid'),panel=layout?.querySelector('.chapter-panel');
-  if(!layout||!scene||!stages||!panel)return;
+  if(!layout||!scene||!stages||!panel||layout.dataset.rcRaidRoute==='1')return;
   layout.classList.remove('nl-pane-scaling');layout.classList.add('rc-v3-campaign-chapter-map');layout.dataset.rcChapterMap='1';layout.dataset.rcComponent='campaign-stage-select';layout.style.transform='none';layout.style.transformOrigin='top left';layout.style.width='100%';layout.style.height='100%';
   const art=window.__NL_PREMIUM_SCENES__?.campaign;if(art)scene.style.setProperty('--rc-v3-chapter-art','url("'+art+'")');
   for(const button of stages.querySelectorAll('[data-stage]')){button.dataset.rcComponent='campaign-stage-node';const mark=button.querySelector('.stage-icon');if(mark&&!mark.dataset.rcIconComposed){const glyph=button.disabled?'campaign':'palace';mark.innerHTML=icon(glyph,'rc-v3-stage-icon');mark.setAttribute('aria-hidden','true');mark.dataset.rcIconComposed='1';}}
   const intel=panel.querySelector('.nl-enemy-intel'),simNote=intel?.querySelector('p:last-child'),v2Note=panel.querySelector('.nl-v2-intel>small');
   for(const note of [simNote,v2Note])if(note&&!note.dataset.rcDisclosure){note.title=note.textContent.trim();note.dataset.rcDisclosure='simulated';note.textContent=note===simNote?(note.title.includes('Wiki chưa xác nhận')?'SIMULATED · Wiki chưa xác nhận':note.title):'SIMULATED · Native P2 xử lý chiến đấu và thưởng';}
+  if(!matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches||layout.dataset.rcRaidRoute==='1')return;
+  const nodes=[...stages.querySelectorAll(':scope > [data-stage]')];
+  const launch=panel.querySelector(':scope > button[data-battle]'),heading=panel.querySelector(':scope > h2'),desc=panel.querySelector(':scope > p.muted');
+  if(!nodes.length||!launch||!heading||!desc)return;
+  layout.dataset.rcRaidRoute='1';
+  const columns=Math.ceil(nodes.length/4),rows=Math.ceil(nodes.length/columns),cleared=nodes.filter(n=>n.classList.contains('done')).length;
+  stages.style.setProperty('--raid-columns',String(columns));stages.style.setProperty('--raid-rows',String(rows));
+  const routeHead=document.createElement('header');routeHead.className='rc-raid-route-head';
+  const routeTitle=document.createElement('h3');routeTitle.textContent='Đường chinh phạt';
+  const routeCount=document.createElement('span');routeCount.textContent=cleared+'/'+nodes.length+' ải đã vượt';
+  routeHead.append(routeTitle,routeCount);
+  const progress=document.createElement('div');progress.className='rc-raid-progress';progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','Tiến độ chinh phạt');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax',String(nodes.length));progress.setAttribute('aria-valuenow',String(cleared));
+  const fill=document.createElement('i');fill.style.width=100*cleared/nodes.length+'%';progress.append(fill);routeHead.append(progress);
+  const legend=document.createElement('footer');legend.className='rc-raid-legend';
+  for(const [state,label] of [['cleared','Đã vượt'],['current','Đang chọn'],['open','Có thể đánh'],['locked','Chưa mở']]){
+   const item=document.createElement('span');item.dataset.raidLegend=state;item.textContent=label;legend.append(item);
+  }
+  scene.prepend(routeHead);scene.append(legend);
+  const points=[];
+  nodes.forEach((node,index)=>{
+   const row=Math.floor(index/columns),offset=index%columns,col=row%2?columns-1-offset:offset;
+   node.style.setProperty('--raid-col',String(col+1));node.style.setProperty('--raid-row',String(row+1));
+   points.push([(col+.5)*100,row*100+26]);
+   const mark=node.querySelector('.stage-icon');
+   if(mark){const number=document.createElement('span');number.className='rc-raid-stage-no';number.textContent=String(node.dataset.stage).padStart(2,'0');mark.append(number);}
+   node.setAttribute('aria-current',node.classList.contains('chosen')?'step':'false');
+  });
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','rc-raid-route-line');svg.setAttribute('viewBox','0 0 '+columns*100+' '+rows*100);svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
+  const path=(points,cls)=>{if(points.length<2)return;const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('class',cls);line.setAttribute('points',points.map(p=>p.join(',')).join(' '));svg.append(line);};
+  path(points,'rc-raid-route-track');path(points.slice(0,Math.min(points.length,cleared+1)),'rc-raid-route-travelled');stages.prepend(svg);
+  // Reparent, never clone, the native dossier and launch control. The
+  // reading pane may scroll for long boss/preparation data; the CTA never does.
+  const header=document.createElement('header');header.className='rc-raid-dossier-head';
+  const eyebrow=panel.querySelector(':scope > .section-label');if(eyebrow)header.append(eyebrow);header.append(heading,desc);
+  const body=document.createElement('div');body.className='rc-raid-dossier-body';body.setAttribute('aria-label','Thông tin chuẩn bị xuất chiến');
+  const reward=panel.querySelector(':scope > .reward'),lines=[...panel.querySelectorAll(':scope > .line')],rewardLabel=[...panel.querySelectorAll(':scope > .tiny')].find(n=>n.textContent.includes('Chiến lợi phẩm'));
+  if(reward){const section=document.createElement('section');section.className='rc-raid-rewards';if(rewardLabel)section.append(rewardLabel);section.append(reward);body.append(section);}
+  if(lines.length){const stats=document.createElement('div');stats.className='rc-raid-stats';stats.append(...lines);body.append(stats);}
+  for(const child of [...panel.children]){if(child!==launch)body.append(child);}
+  const foot=document.createElement('footer');foot.className='rc-raid-launch';foot.append(launch);
+  panel.replaceChildren(header,body,foot);
  }
  function handleWorldPane(event){
   const node=event.target.closest?.('[data-cl-node]');if(node){worldPane='march';const march=node.closest('.rc-v3-world-atlas')?.querySelector('[data-rc-world-pane="march"]');if(march)march.click();return;}
