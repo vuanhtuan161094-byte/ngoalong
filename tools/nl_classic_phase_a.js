@@ -315,10 +315,17 @@ nlAState();save();
 const nlAOldResourceView=renderResources;
 renderResources=function(){
   const a=nlAState();
-  const rows=[['🪙','Bạc',game.silver],['🌾','Lương',game.grain],
-    ['🏅','Uy danh',game.prestige],['⚔️','Chiến công',a.merit],['📜','Quân lệnh',a.orders]];
+  const rows=[['silver','🪙','Bạc',game.silver],['grain','🌾','Lương',game.grain],
+    ['prestige','🏅','Uy danh',game.prestige],['merit','⚔️','Chiến công',a.merit],['orders','📜','Quân lệnh',a.orders]];
   const el=$('resources');if(!el)return nlAOldResourceView();
-  el.innerHTML=rows.map(x=>'<div class="res" title="Tài nguyên chính Ngọa Long web; các hệ số trong Mưu Định Tam Quốc do dự án thiết kế"><span>'+x[0]+' '+x[1]+'</span><b>'+fmt(x[2])+'</b></div>').join('');
+  // Keep the existing eight-wallet presentation mounted. Only rebuild on
+  // initialization or structural loss; the Mobile adapter owns its three rows.
+  const mounted=Array.from(el.querySelectorAll(':scope > [data-nla-wallet]'));
+  if(mounted.length!==rows.length||rows.some((x,i)=>mounted[i].dataset.nlaWallet!==x[0]||!mounted[i].querySelector('b'))){
+    el.innerHTML=rows.map(x=>'<div class="res" data-nla-wallet="'+x[0]+'" title="Tài nguyên chính Ngọa Long web; các hệ số trong Mưu Định Tam Quốc do dự án thiết kế"><span>'+x[1]+' '+x[2]+'</span><b>'+fmt(x[3])+'</b></div>').join('');
+    return;
+  }
+  rows.forEach((x,i)=>{const b=mounted[i].querySelector('b'),value=fmt(x[3]);if(b.textContent!==value)b.textContent=value;});
 };
 // The legacy conversion state is retained; it remains usable by old inventory,
 // city and offline imports but no longer masquerades as classic WEB currency.

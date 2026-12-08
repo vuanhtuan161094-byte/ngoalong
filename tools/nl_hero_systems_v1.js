@@ -1390,13 +1390,19 @@ renderResources=function(){
  const brand=document.querySelector('#app>.topbar .logo'),emblem=brand?.querySelector('.emblem');
  const selected=game.heroDevelopment?.selectedHero||game.slots?.find(Boolean)||game.roster?.find(id=>game.hero?.[id]);
  const portrait=selected&&window.__NL_HERO_PORTRAIT__?.(selected);
- if(brand){const title=brand.querySelector('strong'),caption=brand.querySelector('small');if(title)title.textContent='Chúa Công';if(caption)caption.textContent='MƯU ĐỊNH TAM QUỐC';}
+ if(brand){const title=brand.querySelector('strong'),caption=brand.querySelector('small');if(title&&title.textContent!=='Chúa Công')title.textContent='Chúa Công';if(caption&&caption.textContent!=='MƯU ĐỊNH TAM QUỐC')caption.textContent='MƯU ĐỊNH TAM QUỐC';}
  if(emblem&&portrait){emblem.classList.add('rc-player-portrait');let img=emblem.querySelector('img');if(!img){img=document.createElement('img');img.alt='Chân dung tướng đang chọn';emblem.replaceChildren(img);}if(img.getAttribute('src')!==portrait)img.src=portrait;}
  const keys={'Bạc':'silver','Đồng':'silver','Lương':'grain','Sắt':'iron','Vàng':'gold','Ngọc':'jade','Gỗ':'wood'};
  for(const node of document.querySelectorAll('#resources .res')){
   const label=node.querySelector('span');if(!label)continue;
   const key=Object.keys(keys).find(k=>label.textContent.includes(k)),src=key&&rcAssets['icon_'+keys[key]];
-  if(src){node.classList.add('rc-resource-raster');const img=document.createElement('img');img.className='rc-resource-icon';img.src=src;img.alt='';label.textContent=key;label.prepend(img);}
+  if(src){node.classList.add('rc-resource-raster');
+   // Royal V3 may promote the raster to its shared SVG. Preserve either
+   // correct existing icon so a wallet tick never tears down its artwork.
+   const raster=label.querySelector('img.rc-resource-icon');
+   if(label.textContent===key&&(raster?.getAttribute('src')===src||label.querySelector('svg.rc-v3-resource-icon')))continue;
+   const img=document.createElement('img');img.className='rc-resource-icon';img.src=src;img.alt='';label.textContent=key;label.prepend(img);
+  }
  }
 };
 document.addEventListener('click',e=>{
