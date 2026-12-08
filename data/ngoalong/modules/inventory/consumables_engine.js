@@ -474,9 +474,9 @@
         }
         if(x.wallet==='mobile-ngoc'){
           requireOk(x.itemId==='mobile-vng-resource-res_16','INVALID_MOBILE_NGOC_TARGET');
-          const prior=m.stacks[x.itemId]||0,keys=new Set(Object.keys(m.stacks).filter(k=>m.stacks[k]>0));
-          requireOk(safe(prior)&&safe(prior+x.qty)&&prior+x.qty<=limit.quantityEach,'SOURCE_BUNDLE_OVERFLOW');
-          keys.add(x.itemId);requireOk(keys.size<=limit.stacksKinds,'STACK_KIND_CAPACITY');m.stacks[x.itemId]=prior+x.qty;continue;
+          // The same per-ID bulk capacity and atomic checks as every
+          // other stack grant; do not reintroduce the old blanket 999 cap.
+          addStack(m,x.itemId,x.qty);continue;
         }
         if(['silver','grain','gold','prestige'].includes(x.wallet)){addResource(next,x.wallet,amountFor(x));continue;}
         if(x.wallet==='hero-gem'){

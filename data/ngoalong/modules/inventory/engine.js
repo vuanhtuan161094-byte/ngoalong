@@ -174,7 +174,8 @@
           if (row.category === 'equipment') equipmentCount += qty;
           else {
             assert(integer(m.stacks[id] || 0), 'CORRUPT_STACK');
-            assert((m.stacks[id] || 0) + qty <= limits.stackQuantity, 'STACK_CAPACITY');
+            const cap=integer(row.stackLimit,limits.stackQuantity)?row.stackLimit:limits.stackQuantity;
+            assert(integer((m.stacks[id] || 0)+qty)&& (m.stacks[id] || 0)+qty<=cap, 'STACK_CAPACITY');
           }
         }
         assert(next.items.length + equipmentCount <= equipmentCapacity(next), 'EQUIPMENT_CAPACITY');

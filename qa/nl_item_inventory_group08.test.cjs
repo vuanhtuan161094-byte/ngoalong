@@ -109,6 +109,20 @@ test('07 capacity and invalid input cannot create duplicates or lose resources',
   bad.items=[{uid:'dup',base:'b_sword',lv:1},{uid:'dup',base:'b_sword',lv:1}];
   rejected(inventory.grant(bad,[{id:'b_sword',quantity:1}],'drop:bad'),'DUPLICATE_INSTANCE_UID',bad);
 });
+test('07b bulk source currency retains per-ID capacity and normal items keep 999 cap',()=>{
+  const source=structuredClone(pack);
+  const id='mobile-vng-resource-res_16';
+  source.items.push({id,name:'Tranh ngoc',category:'material',integration:'PLAYABLE',sourceEdition:'CURRENT_VNG_MOBILE_WIKI',
+    provenance:{classification:'SOURCE_EXACT'},acquisitionRule:{kind:'MOBILE_DROP',classification:'SOURCE_EXACT'},effectRule:null,stackLimit:1000000});
+  const bulk=createModule(source,rules);
+  let s=fresh();
+  for(let day=1;day<=18;day++)s=done(bulk.grant(s,[{id,quantity:100}],'earned-ngoc:'+day));
+  assert.equal(s.nlItemsV1.stacks[id],1800);
+  assert.equal(bulk.grant(s,[{id,quantity:100}],'earned-ngoc:18').duplicate,true);
+  assert.equal(s.version,5);
+  s=done(bulk.grant(s,[{id:'mdt-tem-tiep-te',quantity:999}],'normal-full'));
+  rejected(bulk.grant(s,[{id:'mdt-tem-tiep-te',quantity:1}],'normal-over'),'STACK_CAPACITY',s);
+});
 test('08 legacy Save v5 shape, seven-slot alias and unknown Wiki stats stay safe', () => {
   let s=fresh();
   s.items=[{uid:'legacy-uid',base:'b_banner',lv:1}];

@@ -779,6 +779,18 @@ function nlExposeMobileWikiCatalogue(source){
 }
 const NL_MOBILE_WIKI_CATALOGUE=nlExposeMobileWikiCatalogue(NL_MOBILE_INVENTORY);
 const NL_MOBILE_WIKI_GENERIC_FALLBACKS=NL_MOBILE_WIKI_CATALOGUE.genericFallbacks;
+// Some exact-source gear prices exceed the old 999 stack cap (e.g.
+// Tranh ngoc 1800). Apply the existing bulk-capacity adapter only to rows
+// with an actual source sink requiring it, not every warehouse item.
+for(const gear of NL_ITEM_CATALOGUE.equipment.filter(r=>r.integration==='PLAYABLE')){
+ for(const material of gear.acquisitionRule?.shopMaterials||[]){
+  if(!Number.isSafeInteger(material.quantity)||material.quantity<=999)continue;
+  const row=NL_ITEM_CATALOGUE.items.find(r=>r.id===material.id&&r.integration==='PLAYABLE');
+  if(!row)continue;
+  row.stackLimit=Math.max(row.stackLimit||0,1000000,material.quantity);
+  row.fieldProvenance={...row.fieldProvenance,stackLimit:'SIMULATED_CAPACITY_ADAPTER_SOURCE_SINK'};
+ }
+}
 // Derive all direct and nested awakening acquisition routes from the final
 // executable catalogue, not the incomplete source index. Existing stacks
 // remain valid. Level gifts keep their preexisting one-time chain.

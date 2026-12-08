@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from functools import partial
-import json, shutil
+import json, shutil, tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
 class Quiet(SimpleHTTPRequestHandler):
@@ -14,21 +14,10 @@ class Quiet(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT)))
 Thread(target=server.serve_forever,daemon=True).start()
 rows=[];errors=[];reloads=[]
-CLOCK="""window.__P2_ENABLE_QA__=true;window.__NL_VIRTUAL_NOW__=Number(sessionStorage.getItem('nl-qa-virtual-clock'))||Date.now();const NativeDate=Date;window.Date=class extends NativeDate{constructor(...a){super(...(a.length?a:[window.__NL_VIRTUAL_NOW__]))}static now(){return window.__NL_VIRTUAL_NOW__}};"""
-try:
-    with sync_playwright() as p:
-        launch={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage']}
-        if shutil.which('chromium'): launch['executable_path']=shutil.which('chromium')
-        browser=p.chromium.launch(**launch);ctx=browser.new_context(viewport={'width':1280,'height':720})
-        ctx.add_init_script(CLOCK);page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
-        page.goto(f'http://127.0.0.1:{server.server_port}/index.html',wait_until='domcontentloaded',timeout=120000)
-        assert page.evaluate("!!window.__NL_CONTENT_C_QA__ && !!window.__NL_HERO_SYSTEMS_QA__")
-        # The same native handlers used by the actual game. No setGame,
-        # injected grants, forced victories, shortened build jobs or extra orders.
-        # An opening snapshot includes actual initial resources; recruitment is
-        # performed inside day 1 so all expenditure is reconciled.
-        for day in range(1,91):
-            row=page.evaluate("""day=>{
+# The canonical HTML deliberately keeps game and catalogue inside its outer
+# closure. Mount this existing driver only in a disposable test copy, within
+# that same lexical scope. No production API, reward injection or second game.
+DRIVER = r"""day=>{
               const q=window.__P2_QA__,a=window.__NL_CLASSIC_A_QA__,h=window.__NL_HERO_SYSTEMS_QA__,r=window.__NL_R03_QA__,c=window.__NL_CONTENT_C_QA__,city=window.__NL_CITY_QA__;
               const ledger={},blocked={},events={},battles=[],wallet=()=>{
                 const z=game.nlContentC||{},v=game.nlClassicA||{};
@@ -131,7 +120,12 @@ try:
                 });
               }
               if(game.cleared.length<28)fight('legacy',()=>q.beginBattle(game.cleared.length+1,'campaign'),0);
-              for(let attempt=1;attempt<=5;attempt++){
+              // The previous fixed five eligible fights made Q5+ unattainable in
+              // this policy, regardless of resources. Use native gates and
+              // capped attempts; stop at the current earned supply milestone.
+              const targetWins=Math.max(3,...team.map(id=>c.mobileHeroSupplyPlan(id)).filter(p=>p&&!p.claimed&&(game.nlContentC?.mobileCommanderLevel||0)>=p.gate).map(p=>p.requiredWins));
+              const eligibleAttempts=Math.min(10,Math.max(5,targetWins));
+              for(let attempt=1;attempt<=eligibleAttempts;attempt++){
                 const next=c.nextNpc();let ok=false;
                 if(next?.n?.id&&next.n.id!==lastNpc){
                   lastNpc=next.n.id;ok=fight('npc',()=>c.startNpc(lastNpc),attempt);
@@ -249,7 +243,14 @@ try:
                 else break;
               }
               if(c.childState().stage==='chooseSkill'){const skill=c.childSkills()[0];if(skill)run('child-graduate',()=>c.childGraduate(skill[0]));}
-              if(c.childState().stage==='graduated'){const next=c.childNextPhase();if(next?.choices.length&&affordable({silver:next.silver,merit:next.merit},buffer()))run('child-promote',()=>c.childPromote(next.choices[0].id));}
+              if(c.childState().stage==='graduated'){
+                const next=c.childNextPhase(),childId='mobile-quy-tu',train=game.hero[childId]?h.trainQuote(childId):null;
+                if(next&&train&&train.level<next.level&&train.level<train.cap){
+                  const cost=Object.fromEntries(Object.entries(train.cost).map(([k,n])=>[k,n*5]));
+                  if(affordable(cost,buffer()))run('child-train',()=>h.trainBatch(childId,5));
+                }
+                if(next?.choices.length&&game.hero[childId]?.level>=next.level&&commander>=next.commander&&affordable({silver:next.silver,merit:next.merit},buffer()))run('child-promote',()=>c.childPromote(next.choices[0].id));
+              }
               // Native pending rewards are not consumed or lost at capacity.
               for(const key of Object.keys(game.nlItemsV1?.pendingAwards||{}).slice(0,3))run('pending-loot',()=>nlItemClaimPending(key));
               // Capture end-of-day state after every clock-derived accessor,
@@ -259,7 +260,31 @@ try:
               const residual=Object.fromEntries(Object.keys(initial).map(k=>[k,end[k]-initial[k]-(totals[k]||0)]));
               const g=q.getGame(),supplyRows=team.map(id=>{const p=c.mobileHeroSupplyPlan(id),n=c.mobileHeroNext(id);return {id,rank:c.mobileHeroQuality(id)?.growth?.q||0,next:n?.to||null,gate:n?.gate||null,missing:n?.valid?Object.fromEntries(Object.entries(n.material).map(([name,qty])=>[name,Math.max(0,qty-c.mobileHeroMaterialAvailable(name))])):{},ready:!!p?.ready};});
               return {day,stage:g.cleared.length+1,npc:lastNpc,won:battles.some(x=>x.won),valid,train:ledger.train?.success||0,cleared:g.cleared.length,mobile:Object.keys(cd.cleared||{}).length,silver:g.silver,grain:g.grain,reserve:g.reserve,orders:end.orders,levels:team.map(id=>g.hero[id].level),troops:team.map(id=>g.hero[id].troops),version:g.version,initial,closing:end,ledger,residual,blocked,battles,commander:cd.mobileCommanderLevel,tower:c.floor(),team,heroDevelopment:team.map(id=>({id,commander:hd.heroes[id]?.commanderLevel||0,weapon:hd.heroes[id]?.mobileBuild?.weapon||0,inheritance:hd.heroes[id]?.inheritanceLevel||0,destiny:hd.heroes[id]?.mobileBuild?.destiny||null,gear:Object.entries(g.gear[id]||{}).map(([slot,uid])=>({slot,uid,level:g.items.find(x=>String(x.uid)===String(uid))?.lv||0})),power:h.stats(id).power})),city:{legacy:g.buildings,scoped:Object.fromEntries(cv.buildings.map(x=>[x.id,x.level])),production:cv.buildings.filter(x=>x.productionResource).map(x=>({id:x.id,stock:x.stock,capacity:x.capacity,perMinute:x.productionPerMinute})),construction:cv.construction},supply:supplyRows,awakeningMaterials:cd.mobileHeroMaterials,elite:cd.mobileEliteLevels,books:cd.bookGrades,bookLevels:cd.bookLevels,horses:cd.horseTiers,horseStars:cd.horseStars,beauty:c.mobileBeautyLevel(beauty),child:c.childState().stage,trainingWins:c.trainingDaily().wins,events};
-            }""",day)
+            }"""
+ANCHOR = "setInterval(tick,1000);setInterval(save,15000);window.addEventListener('beforeunload',save);tick();render();\n})();"
+fixture_path = None
+CLOCK="""window.__P2_ENABLE_QA__=true;window.__NL_VIRTUAL_NOW__=Number(sessionStorage.getItem('nl-qa-virtual-clock'))||Date.now();const NativeDate=Date;window.Date=class extends NativeDate{constructor(...a){super(...(a.length?a:[window.__NL_VIRTUAL_NOW__]))}static now(){return window.__NL_VIRTUAL_NOW__}};"""
+try:
+    markup=(ROOT/'index.html').read_text(encoding='utf-8')
+    assert markup.count(ANCHOR)==1,'canonical outer runtime injection anchor drift'
+    fixture=markup.replace(ANCHOR,'if(window.__P2_ENABLE_QA__)window.__NL_PROGRESSION_DAY__=('+DRIVER+');\n'+ANCHOR,1)
+    with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',suffix='.html',prefix='.nl-economy-90d-',dir=ROOT,delete=False) as stream:
+        stream.write(fixture)
+        fixture_path=Path(stream.name)
+    del fixture,markup
+    with sync_playwright() as p:
+        launch={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage']}
+        if shutil.which('chromium'): launch['executable_path']=shutil.which('chromium')
+        browser=p.chromium.launch(**launch);ctx=browser.new_context(viewport={'width':1280,'height':720})
+        ctx.add_init_script(CLOCK);page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+        page.goto(f'http://127.0.0.1:{server.server_port}/{fixture_path.name}',wait_until='domcontentloaded',timeout=120000)
+        assert page.evaluate("!!window.__NL_CONTENT_C_QA__ && !!window.__NL_HERO_SYSTEMS_QA__ && typeof window.__NL_PROGRESSION_DAY__==='function'")
+        # The same native handlers used by the actual game. No setGame,
+        # injected grants, forced victories, shortened build jobs or extra orders.
+        # An opening snapshot includes actual initial resources; recruitment is
+        # performed inside day 1 so all expenditure is reconciled.
+        for day in range(1,91):
+            row=page.evaluate("day=>window.__NL_PROGRESSION_DAY__(day)",day)
             rows.append(row)
             if day in (30,60,90):
                 snapshot="""()=>{const g=window.__P2_QA__.getGame();return {version:g.version,roster:g.roster,slots:g.slots,cleared:g.cleared,mobile:g.nlContentC.cleared,hero:g.hero,reports:g.battleReports.length,items:g.nlItemsV1?.stacks||{},gear:g.gear,ownedEquipment:g.items,mapsCleared:g.nlContentC.mapsCleared,merit:g.nlClassicA.merit,recruitReceipts:g.nlClassicA.recruitReceipts||[],itemReceipts:g.nlItemsV1?.receipts||{},mobileTroops:g.nlContentC.mobileTroopAssigned||{},eliteAssignments:g.nlContentC.mobileEliteAssigned||{}}}"""
@@ -275,7 +300,7 @@ try:
                 print('ECONOMY_CHECKPOINT '+json.dumps({k:row[k] for k in ('day','silver','grain','orders','commander','cleared','mobile','tower','levels','team','trainingWins','beauty','child','ledger','residual','blocked','supply','heroDevelopment')},ensure_ascii=False),flush=True)
         assert all(r['version']==5 and r['valid'] and min(r['silver'],r['grain'],r['reserve'],*r['troops'])>=0 for r in rows)
         assert all(all(v==0 for v in r['residual'].values()) for r in rows),[(r['day'],r['residual']) for r in rows if any(r['residual'].values())]
-        assert all(len(r['battles'])<=6 for r in rows)
+        assert all(len(r['battles'])<=11 for r in rows)
         assert len(rows[-1]['team'])==5 and sum(r['ledger'].get('city-build',{}).get('success',0) for r in rows)>0
         assert sum(r['ledger'].get('gear-enhance',{}).get('success',0) for r in rows)>0
         assert rows[-1]['cleared']==28 and rows[-1]['mobile']>0,rows[-1]
@@ -283,6 +308,7 @@ try:
         assert not errors,errors
         browser.close()
 finally:
-    (ROOT/'qa'/'NL_PROGRESSION_90D.json').write_text(json.dumps({'method':'earned-only native Chromium, up to 6 battles/day; actual five-hero, city and advanced transactions; action-boundary wallet delta ledger (net per action)','rows':rows,'saveCheckpoints':reloads,'pageErrors':errors,'completedDays':len(rows),'checkpoints':[r for r in rows if r['day'] in (1,7,30,90)]},ensure_ascii=False,indent=2))
+    (ROOT/'qa'/'NL_PROGRESSION_90D.json').write_text(json.dumps({'method':'earned-only native Chromium, 5-10 eligible battles plus at most 1 legacy battle/day; actual five-hero, city and advanced transactions; action-boundary wallet delta ledger (net per action)','rows':rows,'saveCheckpoints':reloads,'pageErrors':errors,'completedDays':len(rows),'checkpoints':[r for r in rows if r['day'] in (1,7,30,90)]},ensure_ascii=False,indent=2))
     server.shutdown()
     server.server_close()
+    if fixture_path is not None: fixture_path.unlink(missing_ok=True)
