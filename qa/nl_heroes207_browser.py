@@ -35,6 +35,18 @@ def main():
   page.locator('.nav[data-tab="heroes"]').click()
   page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
   check("one unified tavern includes the 207 Hero207 candidates",page.locator('[data-nl-unified-recruit]').count()==1 and page.evaluate("window.__NL_UNIFIED_RECRUIT_QA__.rows().filter(x=>x.originalAdapter==='hero207').length===207"))
+  # Existing native tavern: filter by the actual live acquisition state without
+  # a new transaction or Save field; accent-free search should resolve the same ID.
+  page.locator('[data-nl-recruit-availability]').select_option('ready')
+  check("ready filter exposes only native eligible candidates",page.evaluate("""()=>{const rows=__NL_UNIFIED_RECRUIT_QA__.rows(),cards=[...document.querySelectorAll('[data-nl-recruit-candidate]')];return cards.length>0&&cards.every(c=>rows.some(r=>r.id===c.dataset.nlRecruitCandidate&&r.enabled));}"""))
+  page.locator('[data-nl-recruit-availability]').select_option('owned')
+  check("owned filter exposes only current roster IDs",page.evaluate("""()=>{const rows=__NL_UNIFIED_RECRUIT_QA__.rows(),cards=[...document.querySelectorAll('[data-nl-recruit-candidate]')];return cards.length>0&&cards.every(c=>rows.some(r=>r.id===c.dataset.nlRecruitCandidate&&r.owned));}"""))
+  page.locator('[data-nl-recruit-availability]').select_option('all')
+  page.locator('[data-nl-recruit-query]').fill("trieu van")
+  page.locator('[data-nl-recruit-query]').press("Enter")
+  check("Vietnamese accent-free search resolves the same native Zhao ID",page.locator('[data-nl-recruit-candidate="zhao"]').is_visible())
+  page.locator('[data-nl-recruit-query]').fill("")
+  page.locator('[data-nl-recruit-query]').press("Enter")
   original=page.evaluate("window.__P2_QA__.getGame()")
   check("new heroes not auto-recruited on new save",page.evaluate("window.__NL_HERO207_QA__.owned()") == 0)
   first=next((x for x in PACK["heroes"]["hero207Roster"] if PACK["heroes"]["hero207Unlocks"][x["id"]]["stage"]==1),None)
