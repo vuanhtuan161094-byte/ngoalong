@@ -68,9 +68,9 @@ try:
               for(const [id,target] of wanted){const b=city.view().buildings.find(x=>x.id===id);if(b&&b.level<target&&build(id))break;}
               if(day%2===1){
                 const target=day<15?3:day<45?5:8;
-                for(const id of ['market','farm','mine','academy','barracks']){
+                for(const id of ['palace','market','farm','mine','academy','barracks']){
                   const lv=game.buildings[id],cost=buildingCost(id);
-                  if(lv<target&&lv<game.buildings.palace+2&&affordable(cost,buffer())){
+                  if(lv<target&&(id==='palace'||lv<game.buildings.palace+2)&&affordable(cost,buffer())){
                     run('legacy-build',()=>{upgrade(id);return game.buildings[id]>lv;});break;
                   }
                 }
@@ -87,7 +87,9 @@ try:
               const canon=s=>s==='banner'?'artifact':s;
               const equip=(id,uid)=>run('equip',()=>{h.selectHero(id);return nlItemAction('equip',{uid});});
               for(const id of team){
-                const quote=h.trainQuote(id);if(quote.level<quote.cap&&affordable(quote.cost,buffer()))run('train',()=>h.trainBatch(id,day<31?5:1));
+                const quote=h.trainQuote(id),batch=day<31?5:1;
+                const maxCost=Object.fromEntries(Object.entries(quote.cost).map(([k,n])=>[k,n*batch]));
+                if(quote.level<quote.cap&&affordable(maxCost,buffer()))run('train',()=>h.trainBatch(id,batch));
                 else note('train','CAP_OR_BUDGET');
                 if(game.reserve<160&&affordable({silver:600,grain:450},buffer()))run('enlist',()=>{const n=game.reserve;q.enlist();return game.reserve>n;});
                 for(let i=0;i<2;i++){const n=game.hero[id].troops;if(game.reserve<=0)break;run('troop-fill',()=>{q.giveTroops(id);return game.hero[id].troops>n;});if(game.hero[id].troops===n)break;}
@@ -166,7 +168,7 @@ try:
               // recorded rather than bypassed.
               const id=team[(day-1)%Math.max(1,team.length)],commander=game.nlContentC.mobileCommanderLevel||0,slotDay=day%6;
               if(id&&slotDay===0){
-                const sys=h.state().heroes[id],lv=(sys?.commanderLevel||0)+1;
+                const sys=h.state().heroes?.[id],lv=(sys?.commanderLevel||0)+1;
                 if(lv<=5&&affordable({silver:1400*lv,merit:75*lv},buffer())){
                   if(!(h.materials().commandManual>=lv))run('commander-material',()=>h.materialBuy('commandManual'));
                   run('commander',()=>h.upgrade('commander',id));
@@ -180,7 +182,7 @@ try:
                 }else note('special-weapon','NO_SOURCE_OR_BUDGET');
               }
               if(id&&slotDay===2){
-                const dev=h.state().heroes[id],lv=(dev?.inheritanceLevel||0)+1;
+                const dev=h.state().heroes?.[id],lv=(dev?.inheritanceLevel||0)+1;
                 if(lv<=5&&affordable({silver:1500*lv,merit:50*lv},buffer())){
                   if((h.materials().inheritanceSeal||0)<lv)run('inheritance-material',()=>h.materialBuy('inheritanceSeal'));
                   run('inheritance',()=>h.upgrade('inheritance',id));
@@ -196,7 +198,7 @@ try:
                 }else note('destiny','COMMANDER_OR_SOURCE_GATE');
               }
               if(id&&slotDay===4){
-                const b=NL_CONTENT_C.mobileBooks.books.find(x=>c.bookGrade(String(x.key))===0&&commander>=x.unlockLevel);
+                const b=(NL_CONTENT_C.mobileBooks?.books||[]).find(x=>c.bookGrade(String(x.key))===0&&commander>=x.unlockLevel);
                 const bkey=b&&String(b.key),quote=bkey&&c.bookStepQuote(bkey);
                 if(quote){
                   const shortage=Math.max(0,quote.exp-(game.nlContentC.bookExp||0));
@@ -205,11 +207,11 @@ try:
                   if(frag&&affordable({silver:150*frag},buffer()))run('book-buy',()=>c.trainingBuy('fragment',frag));
                   run('book',()=>c.bookStep(bkey));if(c.bookGrade(bkey)>0)run('book-equip',()=>c.trainingAssign('book',id,bkey));
                 }else note('book','COMMANDER_GATE');
-                const horses=NL_CONTENT_C.mobileHorses.horses;
+                const horses=NL_CONTENT_C.mobileHorses?.horses||[];
                 const horse=horses.find(x=>{const k=String(x.key),p=c.horseStepQuote(k);return p?.gate&&!Object.entries(game.nlContentC.horseAssigned||{}).some(([owner,v])=>owner!==id&&String(v)===k);});
                 if(horse){const k=String(horse.key),p=c.horseStepQuote(k),shortage=Math.max(0,p.points-(game.nlContentC.horsePoints||0));
                   if(shortage&&affordable({silver:shortage},buffer()))run('horse-buy',()=>c.trainingBuy('horse',shortage));
-                  run('horse',()=>c.horseStep(k));if(game.nlContentC.horseAssigned[id]!==k)run('horse-equip',()=>c.trainingAssign('horse',id,k));
+                  run('horse',()=>c.horseStep(k));if(game.nlContentC.horseAssigned?.[id]!==k)run('horse-equip',()=>c.trainingAssign('horse',id,k));
                 }else note('horse','GATE');
               }
               if(id&&slotDay===5){
@@ -226,14 +228,14 @@ try:
                 }else note('elite','OPEN_LEVEL_OR_ROLE_GATE');
               }
               // Family path uses earned Silver/Merit, not gold acceleration.
-              const beauty='55',parent=team[0],gift=NL_CONTENT_C.mobileBeauties.gifts.find(x=>x.id==='fam_7'),bq=c.mobileBeautyQuote(beauty);
-              if(parent&&bq&&game.nlCity.levels.nl_city_manor>=1&&c.mobileBeautyLevel(beauty)<10){
+              const beauty='55',parent=team[0],gift=NL_CONTENT_C.mobileBeauties?.gifts?.find(x=>x.id==='fam_7'),bq=c.mobileBeautyQuote(beauty);
+              if(parent&&gift&&bq&&game.nlCity.levels.nl_city_manor>=1&&c.mobileBeautyLevel(beauty)<10){
                 const exp=Math.max(0,bq.exp-(game.nlContentC.mobileBeautyExp[beauty]||0)),qty=Math.ceil(exp/gift.effect);
                 if(qty>0&&qty<=1000&&affordable({silver:2*qty*gift.effect},buffer()))run('beauty-gift',()=>c.mobileBeautyGift(beauty,gift.id,qty));
                 const pendants=Math.max(0,bq.material-game.nlContentC.mobileBeautyPendants);
                 if(pendants&&pendants<=1000&&affordable({silver:1000*pendants,merit:10*pendants},buffer()))run('beauty-pendant',()=>c.mobileBeautyBuyPendants(pendants));
                 run('beauty',()=>c.mobileBeautyUpgrade(beauty));
-                if(c.mobileBeautyLevel(beauty)>0&&game.nlContentC.mobileBeautyAssigned[parent]!==beauty)run('beauty-equip',()=>c.mobileBeautyAssign(parent,beauty));
+                if(c.mobileBeautyLevel(beauty)>0&&game.nlContentC.mobileBeautyAssigned?.[parent]!==beauty)run('beauty-equip',()=>c.mobileBeautyAssign(parent,beauty));
               }else if(c.mobileBeautyLevel(beauty)<10)note('beauty','MANOR_OR_BUDGET_GATE');
               const child=c.childState();
               if(parent&&child.stage==='none'&&c.mobileBeautyLevel(beauty)>=10)run('child-start',()=>c.childStart(parent));
@@ -281,6 +283,6 @@ try:
         assert not errors,errors
         browser.close()
 finally:
-    (ROOT/'qa'/'NL_PROGRESSION_90D.json').write_text(json.dumps({'method':'earned-only native Chromium, up to 6 battles/day; actual five-hero, city and advanced transactions; action-boundary wallet delta ledger (net per action)','rows':rows,'saveCheckpoints':reloads,'pageErrors':errors},ensure_ascii=False,indent=2))
+    (ROOT/'qa'/'NL_PROGRESSION_90D.json').write_text(json.dumps({'method':'earned-only native Chromium, up to 6 battles/day; actual five-hero, city and advanced transactions; action-boundary wallet delta ledger (net per action)','rows':rows,'saveCheckpoints':reloads,'pageErrors':errors,'completedDays':len(rows),'checkpoints':[r for r in rows if r['day'] in (1,7,30,90)]},ensure_ascii=False,indent=2))
     server.shutdown()
     server.server_close()

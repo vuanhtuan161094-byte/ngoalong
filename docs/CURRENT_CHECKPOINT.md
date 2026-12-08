@@ -1,3 +1,10 @@
+# Current checkpoint — ECONOMY EXECUTION FIX
+Parent 8ce87c29ddd042c3033d1e0df5c1cb6762b1c2a2: Desktop #155 and WLY2 #194 PASS. CI #700 failed 4 extracted season unit tests with ReferenceError trainingVictory is not defined (65/69 passed). It stopped before running the expanded 90-day browser driver. No current 90-day data; prior stored report is historical.
+- Existing season fixture now extracts the exact production trainingDaily/trainingVictory functions, preserving actual daily cap and clock rollback behavior; existing tests assert daily wins and rollover, not a stub.
+- Existing 90d driver checked against native city/hero/item/research/Content C QA adapters. Fix palace investment starvation, reserve whole batch training budget, optional source catalogue access, and explicit current completedDays/checkpoints. No balance parameter change in absence of completed measured result.
+- Existing [economy-90d] focused step requested again. No cancellation, no merge, no new game or Save schema. Keep original release gates; exact current Chromium result remains pending until runner reaches the step.
+
+## Previous checkpoint
 # Current checkpoint — TOTAL ECONOMY PROGRESSION BALANCE
 Parent f8a0482376674562560a68191cc7d4c22c13dd11; CI #699 and Desktop #154 PASS, WLY2 #193 FAIL at qa/nl_equipment_art_browser.py:223 after detail close. Independently verified downloaded #699 index.html, 195794477 bytes SHA256 64076d9607e6388e7cc9c43df9bf44c63c377c5b7796adc4525ffbb7db8ffbca. WLY2 report: 810 gear, 121 personal weapon exact loads, 1415 warehouse IDs, zero wrong IDs, full Save equality on open. Closing card restoration not accepted. Candidate restores the real card synchronously before the observer pass, clears stale intent, keeps original exact identity and whole-Save assertions.
 - Existing 90d historical report: 1/7/30/90 Silver 40930/182100/744790/2238550, Grain 48275/295440/1244245/3746110, five heroes, legacy clears 1/7/19/28, Mobile clears 0/0/0/37. Not exact current gameplay and lacks investment sinks.
