@@ -1,13 +1,13 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "ECONOMY_MEASURED_CALIBRATION_PENDING",
+  "status": "ECONOMY_NATIVE_TARGET_MET_RELEASE_GATE_PENDING",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "Native market/farm/mine measured production and Q2/Q3/Q5 earned supply pacing",
-  "acceptance": "CI702/Desktop156/WLY2 195 PASS exact 21e7ab7a; 90 days/521 wins/zero residuals/three reloads. New calibrated simulated rates and early awakening caps pending existing exact 90-day regression.",
+  "current_screen": "Exact calibrated economy acceptance and stale timed-production/guide regression oracles",
+  "acceptance": "CI703 90-day native PASS: 587/587 wins, 5/5 Q5+, 2 Q6, zero residuals/errors, 3 reloads; Desktop157 PASS. Combined CI703 FAIL on stale 88/36 oracle; existing regression expectations aligned, final exact-head release still pending.",
   "known_full_regression": "#693 data/gameplay/Save and guided roadmap/inline/countdown/reload passed before final passive detail FAIL. Desktop #149 PASS. #690 remains last canonical release.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "ECONOMY_MEASURED_CALIBRATION_PENDING"
+    "current_recovery": "ECONOMY_NATIVE_TARGET_MET_RELEASE_GATE_PENDING"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",

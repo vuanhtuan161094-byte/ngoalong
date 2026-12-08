@@ -117,7 +117,9 @@ def run() -> int:
           }finally{Date.now=original;}
         }""",economy)
         print("Research production exact 10s:", produced["silver"], produced["grain"], flush=True)
-        check("commerce and harvest drive the active timed production; mine converts to silver without emitting legacy iron", produced["silver"] == 88 and produced["grain"] == 36 and produced["iron"] == economy["iron"])
+        # Calibrated SIMULATED level-1 rates: round(9*1.16)+5*4=30,
+        # round(3*1.24)=4. Keep the exact ten-second and iron invariants.
+        check("commerce and harvest drive the active timed production; mine converts to silver without emitting legacy iron", produced["silver"] == 30 and produced["grain"] == 4 and produced["iron"] == economy["iron"])
         reserve = state(page)
         for tech_id in reserve["technology"]:
             reserve["technology"][tech_id] = 0

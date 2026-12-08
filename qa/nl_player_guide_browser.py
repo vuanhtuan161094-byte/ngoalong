@@ -55,7 +55,9 @@ with sync_playwright() as p:
     page.locator('.nav[data-tab="city"]:visible').first.click()
     page.wait_for_selector('#nl-player-guide:visible')
     rates=page.evaluate("()=>({rates:__NL_CLASSIC_PRODUCTION_QUOTE__(),mine:[...document.querySelectorAll('#view .rc-v3-city .line')].find(x=>x.textContent.includes('Bạc từ Mỏ / 10 giây'))?.textContent})")
-    assert rates["rates"]=={"market":28,"grain":29,"mine":56} and "+56" in rates["mine"],rates
+    # The independent fresh-save oracle matches the calibrated level-1
+    # SIMULATED economy; the live mine label must still match the quote.
+    assert rates["rates"]=={"market":9,"grain":3,"mine":20} and "+20" in rates["mine"],rates
     page.screenshot(path=str(OUT/"01-fresh.png"))
     click('#nl-player-guide [data-nl-guide="dismiss"]')
     page.wait_for_selector('#nl-player-guide [data-nl-guide="reopen"]:visible')
