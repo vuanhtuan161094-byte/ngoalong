@@ -56,6 +56,29 @@ const premiumImage=premium48?new Image():null;
 if(premiumImage)premiumImage.src='data:image/webp;base64,'+premium48.webp;
 const premiumModel=u=>premiumArt?.resolve(premium48,u)||null;
 const premiumReady=()=>!!premium48&&!!premiumArt&&ready(premiumImage)&&premiumImage.naturalWidth===premium48.cols*premium48.cell[0]&&premiumImage.naturalHeight===premium48.rows*premium48.cell[1];
+// Static scouting preview: reuse the already decoded native battle artwork.
+// This does not create an atlas, animate, change combat metrics or mutate a unit.
+window.__NL_RAID_TROOP_PREVIEW__=(canvas,{role,sourceId}={})=>{
+ if(!canvas||!role)return null;
+ const id=String(sourceId||''),unit=id?{troop:role,nlMobileTroop:{id}}:{troop:role};
+ const original=originalModel(unit),model=original?null:premiumModel(unit);
+ const im=original?originalImages.get(id)?.idle_00:model?premiumImage:null;
+ if(!im)return null;
+ const binding=original?'original-source-id':id?'premium-source-family-tier':'premium-family-representative';
+ const draw=()=>{
+  if(!ready(im))return;
+  const [sw,sh]=original?[im.naturalWidth,im.naturalHeight]:premium48.cell;
+  const index=original?0:model.frames[0].index,sx=original?0:index%premium48.cols*sw,sy=original?0:Math.floor(index/premium48.cols)*sh;
+  if(!sw||!sh)return;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const scale=Math.min(canvas.width/sw,canvas.height/sh),w=sw*scale,h=sh*scale;
+  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(im,sx,sy,sw,sh,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+  canvas.dataset.raidFrameReady='1';
+ };
+ if(ready(im))draw();else im.addEventListener('load',draw,{once:true});
+ return {binding,id:original?id:model.id};
+};
 function atlasImage(id,atlas){if(!atlasImages.has(id)){const im=new Image();im.src='data:image/webp;base64,'+atlas.webp;atlasImages.set(id,im);}return atlasImages.get(id);}
 for(const [id,a] of Object.entries(sourceTroops))atlasImage(id,a);
 // Only preload effects used by the current event adapter; the other source
