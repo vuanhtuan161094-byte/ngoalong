@@ -882,7 +882,7 @@
    copy.append(raidBadge(encounter?.boss?'BOSS · THỦ LĨNH':'THỦ LĨNH ĐỊCH',encounter?.boss?'boss':''),name);
    const note=document.createElement('small');note.textContent=art.binding==='catalogue-name'?'Chân dung đối chiếu theo tên':!art.src?'Chưa có chân dung xác nhận':'Chân dung theo hero ID';copy.append(note);leader.append(copy);header.append(leader);
   }
-  const body=document.createElement('div');body.className='rc-raid-dossier-body';body.setAttribute('aria-label','Thông tin chuẩn bị xuất chiến');
+  const body=document.createElement('div');body.className='rc-raid-dossier-body';body.setAttribute('aria-label','Thông tin chuẩn bị xuất chiến, lộ trình chương và chiến thuật');body.tabIndex=0;
   const reward=panel.querySelector(':scope > .reward'),lines=[...panel.querySelectorAll(':scope > .line')],rewardLabel=[...panel.querySelectorAll(':scope > .tiny')].find(n=>n.textContent.includes('Chiến lợi phẩm'));
   if(reward){const section=document.createElement('section');section.className='rc-raid-rewards';if(rewardLabel)section.append(rewardLabel);section.append(reward);body.append(section);}
   if(lines.length){const stats=document.createElement('div');stats.className='rc-raid-stats';stats.append(...lines);body.append(stats);}
@@ -896,20 +896,22 @@
    }
    body.append(intel);
   }
-  // CI709 revealed the native V2 dossier was concealed by the outer
-  // disclosure. Keep its actual tactical content in the main reading pane.
+  // CI709/710: the native tactical dossier and multi-NPC chapter route
+  // are core content, not optional disclosures. Preserve all original
+  // nodes and IDs in the accessible main reading pane.
+  const chapter=panel.querySelector(':scope > .nl-chapter-route');if(chapter)body.append(chapter);
   const v2=panel.querySelector(':scope > .nl-v2-intel');if(v2)body.append(v2);
-  // Optional chapter detail and preparation stay in the expandable area.
+  // Only supplemental preparation and description remain expandable.
   const sameDossier=rcRaidDossierState.stage===selected;
   if(!sameDossier)rcRaidDossierState={stage:selected,expanded:false,scrollTop:0};
   const extras=document.createElement('details');extras.className='rc-raid-extra';
   extras.open=rcRaidDossierState.expanded;
-  const summary=document.createElement('summary');summary.textContent='Chiến thuật, lộ trình chương và chuẩn bị';extras.append(summary);
+  const summary=document.createElement('summary');summary.textContent='Thông tin chuẩn bị bổ sung';extras.append(summary);
   extras.addEventListener('toggle',()=>{if(extras.isConnected&&rcRaidDossierState.stage===selected)rcRaidDossierState.expanded=extras.open;});
   body.addEventListener('scroll',()=>{if(body.isConnected&&rcRaidDossierState.stage===selected)rcRaidDossierState.scrollTop=body.scrollTop;},{passive:true});
   extras.append(desc);
   for(const child of [...panel.children]){if(child!==launch){
-   if(child.matches('.nl-chapter-route,[data-nl-preparation],p.tiny'))extras.append(child);
+   if(child.matches('[data-nl-preparation],p.tiny'))extras.append(child);
    else body.append(child);
   }}
   body.append(extras);
