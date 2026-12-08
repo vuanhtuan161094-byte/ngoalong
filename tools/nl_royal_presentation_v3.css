@@ -238,6 +238,10 @@ body:has(#app.nl-rc-v3) .rc-v3-battle .battle-mobile-roster{border-top:1px solid
 body:has(#app.nl-rc-v3) #battle-result[data-e04-settled=true]{border:2px solid #e4bd6c!important;border-radius:8px!important;background:var(--rc-v3-panel)!important;color:#fff0d5!important;box-shadow:0 0 0 5px #4e1f27,0 15px 40px #090607!important}
 
 /* Shared dialogs, toast and quick information layers. */
+/* CLICK-FIRST: the real legacy toast-mount is outside #app, not rc-v3-notify.
+   Keep transient status above the 72px dock/82px battle footer, never in the hit path. */
+#toast-mount .toast{pointer-events:none}
+body:has(#app.nl-rc-v3) #toast-mount .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px));right:20px;max-width:min(410px,calc(100vw - 40px))}
 #app.nl-rc-v3 .rc-v3-layer{position:fixed;inset:0;z-index:100;pointer-events:none}
 #app.nl-rc-v3 .rc-v3-layer[aria-label="Thông báo"]{inset:auto 20px 86px auto;width:min(400px,40vw);height:auto}
 #app.nl-rc-v3 .rc-modal-shade{z-index:110!important;background:#120b0dd9!important;backdrop-filter:blur(3px)}
