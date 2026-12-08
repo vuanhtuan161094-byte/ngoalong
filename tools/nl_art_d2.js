@@ -4,6 +4,50 @@
 // Expose only immutable display fields to the separate fixed-window art script.
 window.__NL_ART_CATALOG__=Object.freeze(Object.fromEntries(Object.entries({...Object.fromEntries(NL_HERO207_ROWS.map(h=>[h.id,h])),...HEROES}).map(([id,h])=>[id,Object.freeze({name:h.name,faction:h.faction,type:h.type,role:h.role,skill:typeof h.skill==='string'?h.skill:''})])));
 window.__NL_ART_MAP_CATALOG__=Object.freeze(Object.fromEntries(NL_CONTENT_C.maps.map(m=>[m.id,Object.freeze({name:m.name,level:m.sourceLevel})])));
+// R11: the native game runs in a closed IIFE; the later Royal presentation
+// script cannot read its lexical data. Expose bounded, detached display
+// projections, not the catalogue, game, battle or any transaction function.
+const raidCampaign=NL_GAME_DATA.campaign;
+const raidStages=new Map(raidCampaign.encounters.map(e=>[e.stage,e]));
+const raidNpcs=new Map(raidCampaign.npcs.map(n=>[n.id,n]));
+const raidMaps=new Map(NL_CONTENT_C.maps.map(m=>[String(m.id),m]));
+const raidNameKey=v=>String(v||'').normalize('NFC').trim();
+let raidAliasesByName=null;
+const raidSeenBattles=new WeakSet();
+window.__NL_RAID_PRESENTATION__=Object.freeze({
+ bossStages:Object.freeze(raidCampaign.encounters.filter(e=>e.boss===true).map(e=>e.stage)),
+ classicStage(stage){
+  const e=raidStages.get(Number(stage)),n=e&&raidNpcs.get(e.npcId);if(!e||!n)return null;
+  const explicit=(n.units||[]).find(u=>u.heroId&&raidNameKey(u.nameOverride)===raidNameKey(n.name))?.heroId||null;
+  return Object.freeze({stage:e.stage,boss:e.boss===true,npc:Object.freeze({id:n.id,name:n.name,heroId:explicit})});
+ },
+ mobileNpc(mapId,npcId){
+  const n=raidMaps.get(String(mapId))?.npcs?.find(x=>String(x.id)===String(npcId));if(!n)return null;
+  return Object.freeze({id:n.id,name:n.name,boss:n.boss===true,level:n.level,
+   sourceFormationIncomplete:!!n.sourceFormationIncomplete,
+   source:Object.freeze({level:n.source?.level,troops:n.source?.troops,power:n.source?.power}),
+   units:Object.freeze((n.units||[]).map(u=>Object.freeze({slot:u.slot,name:u.name,role:u.role,sourceTroopId:u.sourceTroopId,sourceTroopType:u.sourceTroopType,sourceHp:u.sourceHp,provenance:u.provenance})))});
+ },
+ heroAlias(name){
+  if(!raidAliasesByName){
+   raidAliasesByName=new Map();const source=NL_CONTENT_C.mobileHeroSource,byId=new Map();
+   for(const [runtimeId,sid] of Object.entries(source?.runtimeAliases||{})){
+    const key=String(sid),ids=byId.get(key)||[];ids.push(runtimeId);byId.set(key,ids);
+   }
+   for(const [id,entry] of Object.entries(source?.index||{})){
+    const key=raidNameKey(entry.name),ids=byId.get(id)||[];if(!key)continue;
+    raidAliasesByName.set(key,raidAliasesByName.has(key)||ids.length!==1?null:ids[0]);
+   }
+  }
+  return raidAliasesByName.get(raidNameKey(name))||'';
+ },
+ takeCampaignEntry(){
+  // One-shot presentation receipt; not a combat or Save receipt.
+  const b=battle;
+  if(!b||typeof b!=='object'||b.mode!=='campaign'||b.replay||b.finished||(b.nlContentC&&b.nlContentC.kind!=='npc')||raidSeenBattles.has(b))return false;
+  raidSeenBattles.add(b);return true;
+ }
+});
 const source=__NL_D2_SHEETS__, sheets=new Map();
 for(const [id,src] of Object.entries(source)){const im=new Image();im.src='data:image/svg+xml;base64,'+src;sheets.set(id,im)}
 const fx=new Image();fx.src='data:image/svg+xml;base64,'+__NL_D2_FX__;
@@ -57,7 +101,26 @@ if(premiumImage)premiumImage.src='data:image/webp;base64,'+premium48.webp;
 const premiumModel=u=>premiumArt?.resolve(premium48,u)||null;
 const premiumReady=()=>!!premium48&&!!premiumArt&&ready(premiumImage)&&premiumImage.naturalWidth===premium48.cols*premium48.cell[0]&&premiumImage.naturalHeight===premium48.rows*premium48.cell[1];
 // Static scouting preview: reuse the already decoded native battle artwork.
-// This does not create an atlas, animate, change combat metrics or mutate a unit.
+// Crop transparent padding once per model; no extra decoded atlas or animation.
+const raidCropCache=new Map();
+function raidCrop(im,key,sx,sy,sw,sh){
+ if(raidCropCache.has(key))return raidCropCache.get(key);
+ let bounds=[0,0,sw,sh];
+ try{
+  const c=document.createElement('canvas');c.width=sw;c.height=sh;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  if(ctx){
+   ctx.drawImage(im,sx,sy,sw,sh,0,0,sw,sh);
+   const pixels=ctx.getImageData(0,0,sw,sh).data;
+   let x0=sw,y0=sh,x1=-1,y1=-1;
+   for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)if(pixels[(y*sw+x)*4+3]>20){
+    if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   }
+   if(x1>=x0&&y1>=y0){x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(sw-1,x1+2);y1=Math.min(sh-1,y1+2);bounds=[x0,y0,x1-x0+1,y1-y0+1];}
+  }
+ }catch(_){/* retain the whole native cell if pixel access is unavailable */}
+ raidCropCache.set(key,bounds);return bounds;
+}
 window.__NL_RAID_TROOP_PREVIEW__=(canvas,{role,sourceId}={})=>{
  if(!canvas||!role)return null;
  const id=String(sourceId||''),unit=id?{troop:role,nlMobileTroop:{id}}:{troop:role};
@@ -71,9 +134,10 @@ window.__NL_RAID_TROOP_PREVIEW__=(canvas,{role,sourceId}={})=>{
   const index=original?0:model.frames[0].index,sx=original?0:index%premium48.cols*sw,sy=original?0:Math.floor(index/premium48.cols)*sh;
   if(!sw||!sh)return;
   const ctx=canvas.getContext('2d');if(!ctx)return;
-  const scale=Math.min(canvas.width/sw,canvas.height/sh),w=sw*scale,h=sh*scale;
+  const [cx,cy,cw,ch]=raidCrop(im,binding+':'+(original?id:model.id),sx,sy,sw,sh);
+  const scale=Math.min((canvas.width-4)/cw,(canvas.height-4)/ch),w=cw*scale,h=ch*scale;
   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(im,sx,sy,sw,sh,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+  ctx.drawImage(im,sx+cx,sy+cy,cw,ch,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
   canvas.dataset.raidFrameReady='1';
  };
  if(ready(im))draw();else im.addEventListener('load',draw,{once:true});

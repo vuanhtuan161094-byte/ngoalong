@@ -2829,3 +2829,41 @@ body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="tru
 #app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-extra .nl-chapter-steps{display:grid!important;grid-auto-rows:auto!important}
 #app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-extra .nl-v2-intel{padding:6px!important}
 #app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-extra [data-nl-preparation]{padding:6px!important}
+
+/* R10 campaign feedback: static artwork and event-driven effects, no
+   perpetual animation, no overlay above native controls. */
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-route-shadow{stroke:#171516;stroke-width:5;opacity:.6}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-route-track{stroke:#ead2a1;stroke-width:2;stroke-dasharray:5 7;opacity:.72}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-route-travelled{stroke:#f4d182;stroke-width:3;opacity:.98}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-progress i{transform-origin:left center}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-legend{gap:clamp(4px,.9vw,12px);flex-wrap:wrap}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-legend [data-raid-legend="boss"]:before{background:#9f5a3b;border-color:#e0ad78;border-radius:2px}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .stage-grid>.stage[data-raid-state="cleared"] .rc-raid-stage-no{background:#2d5040;border-color:#b6d5a3;color:#e2f1d0}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .stage-grid>.stage[data-raid-state="open"] .stage-icon{border-color:#c5b475!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .stage-grid>.stage:focus-visible,#app.nl-rc-v3[data-nl-screen="campaign"] #view button.rc-raid-npc-crest:focus-visible,#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-extra>summary:focus-visible{outline:2px solid #ffe3a1!important;outline-offset:-2px}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-launch>button[data-battle]:not(:disabled):hover{filter:brightness(1.06)}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-launch>button[data-battle]:not(:disabled):active{filter:brightness(.93)}
+
+/* R11 exact R9 visual closure: actual commander and eight boss identities,
+   readable native tactical dossier, larger alpha-cropped idle artwork. */
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-dossier-head:has(>.rc-raid-classic-leader){grid-template-columns:minmax(0,1fr) minmax(145px,41%)!important;grid-template-rows:auto auto!important;column-gap:8px!important;align-items:center!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-dossier-head>.section-label{grid-area:1/1/2/2!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-dossier-head>h2{grid-area:2/1/3/2!important;white-space:normal!important;overflow-wrap:anywhere}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-dossier-head>.rc-raid-classic-leader{grid-area:1/2/3/3!important;grid-template-columns:50px minmax(0,1fr)!important;min-height:54px!important;gap:5px!important;padding:3px!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-classic-leader>div{gap:1px!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-classic-leader b{font-size:15px!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-classic-leader small{font-size:9px!important;line-height:1.2!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .stage-grid>.stage[data-rc-raid-boss="1"] .stage-icon{border-color:#da9a61!important;background:radial-gradient(ellipse at 50% 70%,#9b6840,#49282b)!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .stage-grid>.stage[data-rc-raid-boss="1"].locked .rc-raid-stage-art{filter:saturate(.85) brightness(.9) drop-shadow(0 2px 2px #10100e)!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-boss-tag{position:absolute;top:-3px;left:-4px;padding:2px 3px;background:#763c28;border:1px solid #e8be84;color:#ffe0ab;border-radius:3px;font:700 8px/1 "Be Vietnam Pro",sans-serif;z-index:2;pointer-events:none}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-troop-mark{height:36px!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-troop-mark>canvas{width:auto!important;max-width:100%!important;height:36px!important;aspect-ratio:3/2}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .nl-enemy-intel>.nl-intel-grid{grid-template-rows:repeat(3,minmax(51px,auto))!important;gap:3px!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .nl-intel-grid>[data-raid-troop]{min-height:51px!important;padding:2px!important;gap:1px!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view .rc-raid-mobile-slot{min-height:52px!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-dossier-body{gap:5px!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-dossier-body>.nl-v2-intel{flex:0 0 auto!important;gap:3px!important;position:relative!important;min-height:min-content!important;max-height:none!important;padding:6px!important;overflow:visible!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-dossier-body>.nl-v2-intel>h3{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;font:600 12px/1.25 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-dossier-body>.nl-v2-intel>:is(p,small){white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font:11px/1.3 "Be Vietnam Pro",sans-serif!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-dossier-body>.nl-v2-intel>details{height:auto!important;width:100%!important;overflow:visible!important;position:static!important}
+#app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"] .rc-raid-dossier-body>.nl-v2-intel>details>summary{height:auto!important;white-space:normal!important;font-size:11px!important}

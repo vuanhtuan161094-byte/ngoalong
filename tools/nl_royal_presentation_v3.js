@@ -342,24 +342,22 @@
  }
  // Campaign premium: read-only presentation. NPC identity and actual battle
  // transactions remain native; never use a different hero as a portrait fallback.
- let rcRaidNpcPreview='',rcRaidNameAliases=null;
+ let rcRaidNpcPreview='';
+ // R10: transient visual state only. No Save fields, timer, gameplay
+ // callback, canvas animation loop or additional combat action.
+ let rcRaidLastStage=null,rcRaidLastCleared=null;
+ let rcRaidDossierState={stage:null,expanded:false,scrollTop:0};
+ function raidAnimate(node,frames,duration){
+  if(!node||typeof node.animate!=='function'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  node.animate(frames,{duration,easing:'cubic-bezier(.2,.75,.25,1)',fill:'none'});
+ }
+ function raidSelectionEffect(node){
+  raidAnimate(node?.querySelector('.stage-icon')||node,[{transform:'scale(.88)',opacity:.85},{transform:'scale(1.08)',opacity:1,offset:.62},{transform:'scale(1)',opacity:1}],240);
+ }
  const raidRoleIcons={infantry:'shield',spear:'weapon',cavalry:'horse',archer:'battle',strategist:'tome',support:'hero',drum:'formation',dancer:'hero'};
  const raidRoleNames={infantry:'Bộ binh',spear:'Thương binh',cavalry:'Kỵ binh',archer:'Cung binh',strategist:'Quan Văn',support:'Hỗ trợ',drum:'Trống trận',dancer:'Vũ cơ'};
  function raidNameKey(v){return String(v||'').normalize('NFC').trim();}
- function raidHeroByUniqueName(name){
-  if(!rcRaidNameAliases){
-   rcRaidNameAliases=new Map();
-   const source=typeof NL_CONTENT_C!=='undefined'?NL_CONTENT_C.mobileHeroSource:null;
-   for(const [id,entry] of Object.entries(source?.index||{})){
-    const key=raidNameKey(entry.name);
-    const aliases=Object.entries(source.runtimeAliases||{}).filter(([,sid])=>String(sid)===id);
-    if(!key)continue;
-    if(rcRaidNameAliases.has(key)||aliases.length!==1)rcRaidNameAliases.set(key,null);
-    else rcRaidNameAliases.set(key,aliases[0][0]);
-   }
-  }
-  return rcRaidNameAliases.get(raidNameKey(name))||'';
- }
+ function raidHeroByUniqueName(name){return window.__NL_RAID_PRESENTATION__?.heroAlias(name)||'';}
  function raidPortrait(name,heroId,npc){
   let id=String(heroId||''),binding=id?'hero-id':'unbound';
   if(!id&&npc){
@@ -444,13 +442,13 @@
   const mapHead=document.createElement('header');mapHead.className='rc-v3-campaign-map-head';
   const mapCaption=document.createElement('small');mapCaption.textContent='TUYẾN CHIẾN DỊCH ĐANG CHỌN';mapHead.append(mapCaption,mapTitle);
   const stageBoard=document.createElement('div');stageBoard.className='rc-v3-campaign-stage-board';stageBoard.append(stages);
-  const sourceMap=typeof NL_CONTENT_C!=='undefined'?NL_CONTENT_C.maps?.find(m=>String(m.id)===mapSelect.value):null;
+  const raidSource=window.__NL_RAID_PRESENTATION__;
   const previewRows=[];
   for(const card of stages.querySelectorAll('.nl-imperial-operation-card')){
    const action=card.querySelector('[data-nlc-action="npc"],[data-nlc-action="npc-repeat"]');
    if(!action)continue;
    card.dataset.rcRaidReady=action.disabled?'locked':'ready';
-   const npc=sourceMap?.npcs?.find(n=>String(n.id)===action.dataset.nlcId);
+   const npc=raidSource?.mobileNpc(mapSelect.value,action.dataset.nlcId);
    if(!npc){const crest=document.createElement('span');crest.className='rc-raid-npc-crest';crest.setAttribute('aria-hidden','true');crest.innerHTML=icon(action.disabled?'campaign':'palace');card.prepend(crest);continue;}
    card.dataset.rcRaidNpc=npc.id;if(npc.boss)card.dataset.rcRaidBoss='1';
    const crest=document.createElement('button');crest.type='button';crest.className='rc-raid-npc-crest';crest.dataset.rcRaidPreview=npc.id;crest.setAttribute('aria-label','Trinh sát '+npc.name);crest.title='Trinh sát '+npc.name;crest.setAttribute('aria-pressed','false');
@@ -464,12 +462,17 @@
   const intelHeading=document.createElement('h4');intelHeading.textContent='Quân lệnh hành trình';
   const intelCopy=document.createElement('p');intelCopy.textContent='Chọn một cửa ải đang mở để xem đội hình địch và xuất chiến. Tiến độ, phần thưởng và điều kiện lấy từ dữ liệu chiến dịch hiện tại.';
   intel.append(seal,intelHeading,reward,intelCopy);
-  const selectPreview=row=>{
-   if(!row)return;rcRaidNpcPreview=row.npc.id;
+  const selectPreview=(row,interactive=false)=>{
+   if(!row||intel.dataset.raidPreviewNpc===row.npc.id)return;
+   rcRaidNpcPreview=row.npc.id;
    for(const x of previewRows){x.crest.setAttribute('aria-pressed',String(x===row));x.card.dataset.rcRaidSelected=x===row?'yes':'no';}
    raidMobileIntel(intel,row.npc,reward,row.action);
+   if(interactive){
+    raidSelectionEffect(row.crest);
+    raidAnimate(intel.querySelector('.rc-raid-mobile-enemy'),[{opacity:.75,transform:'translateX(5px)'},{opacity:1,transform:'translateX(0)'}],180);
+   }
   };
-  for(const row of previewRows)row.crest.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();selectPreview(row);});
+  for(const row of previewRows)row.crest.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();selectPreview(row,true);});
   selectPreview(previewRows.find(x=>x.npc.id===rcRaidNpcPreview)||previewRows.find(x=>!x.action.disabled)||previewRows[0]);
   const workspace=document.createElement('div');workspace.className='rc-v3-campaign-workspace';workspace.append(map,intel);
   const weeklyWindow=document.createElement('section');weeklyWindow.className='rc-v3-campaign-weekly-window';weeklyWindow.dataset.rcCampaignWeeklyPanel='1';weeklyWindow.setAttribute('role','dialog');weeklyWindow.setAttribute('aria-label','Nhiệm vụ chinh chiến tuần');weeklyWindow.setAttribute('aria-hidden','true');
@@ -818,10 +821,18 @@
   const launch=panel.querySelector(':scope > button[data-battle]'),heading=panel.querySelector(':scope > h2'),desc=panel.querySelector(':scope > p.muted');
   if(!nodes.length||!launch||!heading||!desc)return;
   layout.dataset.rcRaidRoute='1';
-  const catalogue=typeof NL_GAME_DATA!=='undefined'?NL_GAME_DATA.campaign:null;
-  const selected=Number(launch.dataset.battle),encounter=catalogue?.encounters?.find(e=>e.stage===selected),npc=catalogue?.npcs?.find(n=>n.id===encounter?.npcId);
-  const bossStages=new Set((catalogue?.encounters||[]).filter(e=>e.boss===true).map(e=>e.stage));
-  const columns=Math.ceil(nodes.length/4),rows=Math.ceil(nodes.length/columns),cleared=nodes.filter(n=>n.classList.contains('done')).length;
+  const raidSource=window.__NL_RAID_PRESENTATION__;
+  const selected=Number(launch.dataset.battle),encounter=raidSource?.classicStage(selected),npc=encounter?.npc;
+  const bossStages=new Set(raidSource?.bossStages||[]);
+  const columns=Math.ceil(nodes.length/4),rows=Math.ceil(nodes.length/columns);
+  const currentCleared=new Set(nodes.filter(n=>n.classList.contains('done')).map(n=>Number(n.dataset.stage)));
+  const cleared=currentCleared.size,previousCleared=rcRaidLastCleared;
+  const newlyCleared=previousCleared?[...currentCleared].filter(id=>!previousCleared.has(id)):[];
+  // Reflect only a single forward native progression. No celebrations on
+  // initial load, rollback or a large imported-save jump.
+  const advanced=previousCleared&&newlyCleared.length===1&&[...previousCleared].every(id=>currentCleared.has(id));
+  const changedSelection=rcRaidLastStage!==null&&rcRaidLastStage!==selected;
+  rcRaidLastStage=selected;rcRaidLastCleared=currentCleared;
   const architecture=window.__NL_F03_ARCHITECTURE__||{};
   stages.style.setProperty('--raid-columns',String(columns));stages.style.setProperty('--raid-rows',String(rows));
   const routeHead=document.createElement('header');routeHead.className='rc-raid-route-head';
@@ -831,7 +842,7 @@
   const progress=document.createElement('div');progress.className='rc-raid-progress';progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','Tiến độ chinh phạt');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax',String(nodes.length));progress.setAttribute('aria-valuenow',String(cleared));
   const fill=document.createElement('i');fill.style.width=100*cleared/nodes.length+'%';progress.append(fill);routeHead.append(progress);
   const legend=document.createElement('footer');legend.className='rc-raid-legend';
-  for(const [state,label] of [['cleared','Đã vượt'],['current','Đang chọn'],['open','Có thể đánh'],['locked','Chưa mở']]){
+  for(const [state,label] of [['cleared','Đã vượt'],['current','Đang chọn'],['open','Có thể đánh'],['locked','Chưa mở'],['boss','Boss']]){
    const item=document.createElement('span');item.dataset.raidLegend=state;item.textContent=label;legend.append(item);
   }
   scene.prepend(routeHead);scene.append(legend);
@@ -849,20 +860,23 @@
      mark.replaceChildren(img);node.dataset.raidArchitecture=asset;node.dataset.raidArchitectureBinding='representative';
     }else if(isBoss)mark.innerHTML=icon('tower','rc-v3-stage-icon');
     const number=document.createElement('span');number.className='rc-raid-stage-no';number.textContent=String(node.dataset.stage).padStart(2,'0');mark.append(number);
+    if(isBoss){const bossTag=document.createElement('span');bossTag.className='rc-raid-boss-tag';bossTag.textContent='BOSS';mark.append(bossTag);}
    }
-   node.setAttribute('aria-current',node.classList.contains('chosen')?'step':'false');
+   const chosen=node.classList.contains('chosen'),done=node.classList.contains('done');
+   node.setAttribute('aria-current',chosen?'step':'false');
+   node.dataset.raidState=chosen?'current':done?'cleared':node.disabled?'locked':'open';
   });
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','rc-raid-route-line');svg.setAttribute('viewBox','0 0 '+columns*100+' '+rows*100);svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');
   const path=(points,cls)=>{if(points.length<2)return;const line=document.createElementNS(svg.namespaceURI,'polyline');line.setAttribute('class',cls);line.setAttribute('points',points.map(p=>p.join(',')).join(' '));svg.append(line);};
-  path(points,'rc-raid-route-track');path(points.slice(0,Math.min(points.length,cleared+1)),'rc-raid-route-travelled');stages.prepend(svg);
+  path(points,'rc-raid-route-shadow');path(points,'rc-raid-route-track');
+  path(points.slice(0,Math.min(points.length,cleared+1)),'rc-raid-route-travelled');stages.prepend(svg);
   // Reparent, never clone, the native dossier and launch control. The
   // reading pane may scroll for long boss/preparation data; the CTA never does.
   const header=document.createElement('header');header.className='rc-raid-dossier-head';
   const eyebrow=panel.querySelector(':scope > .section-label');if(eyebrow)header.append(eyebrow);header.append(heading);
   if(npc){
    const leader=document.createElement('div');leader.className='rc-raid-classic-leader';
-   const explicit=(npc.units||[]).find(u=>u.heroId&&raidNameKey(u.nameOverride)===raidNameKey(npc.name))?.heroId;
-   const art=raidPortrait(npc.name,explicit,null);
+   const art=raidPortrait(npc.name,npc.heroId,null);
    leader.append(raidPortraitNode(npc.name,art,encounter?.boss));
    const copy=document.createElement('div'),name=document.createElement('b');name.textContent=npc.name;
    copy.append(raidBadge(encounter?.boss?'BOSS · THỦ LĨNH':'THỦ LĨNH ĐỊCH',encounter?.boss?'boss':''),name);
@@ -882,18 +896,34 @@
    }
    body.append(intel);
   }
-  // Extra tactical notes and the chapter route remain reachable without
-  // consuming the default decision area. Retain every native child and action.
+  // CI709 revealed the native V2 dossier was concealed by the outer
+  // disclosure. Keep its actual tactical content in the main reading pane.
+  const v2=panel.querySelector(':scope > .nl-v2-intel');if(v2)body.append(v2);
+  // Optional chapter detail and preparation stay in the expandable area.
+  const sameDossier=rcRaidDossierState.stage===selected;
+  if(!sameDossier)rcRaidDossierState={stage:selected,expanded:false,scrollTop:0};
   const extras=document.createElement('details');extras.className='rc-raid-extra';
+  extras.open=rcRaidDossierState.expanded;
   const summary=document.createElement('summary');summary.textContent='Chiến thuật, lộ trình chương và chuẩn bị';extras.append(summary);
+  extras.addEventListener('toggle',()=>{if(extras.isConnected&&rcRaidDossierState.stage===selected)rcRaidDossierState.expanded=extras.open;});
+  body.addEventListener('scroll',()=>{if(body.isConnected&&rcRaidDossierState.stage===selected)rcRaidDossierState.scrollTop=body.scrollTop;},{passive:true});
   extras.append(desc);
   for(const child of [...panel.children]){if(child!==launch){
-   if(child.matches('.nl-chapter-route,.nl-v2-intel,[data-nl-preparation],p.tiny'))extras.append(child);
+   if(child.matches('.nl-chapter-route,[data-nl-preparation],p.tiny'))extras.append(child);
    else body.append(child);
   }}
   body.append(extras);
   const foot=document.createElement('footer');foot.className='rc-raid-launch';foot.append(launch);
   panel.replaceChildren(header,body,foot);
+  if(sameDossier&&rcRaidDossierState.scrollTop>0)body.scrollTop=rcRaidDossierState.scrollTop;
+  if(changedSelection)raidSelectionEffect(nodes.find(n=>n.classList.contains('chosen')));
+  if(advanced){
+   const finished=nodes.find(n=>Number(n.dataset.stage)===newlyCleared[0]);
+   raidAnimate(finished?.querySelector('.stage-icon'),[{transform:'scale(1)',opacity:.8},{transform:'scale(1.16)',opacity:1,offset:.45},{transform:'scale(1)',opacity:1}],420);
+   const next=nodes.find(n=>Number(n.dataset.stage)===newlyCleared[0]+1&&!n.disabled&&!n.classList.contains('done'));
+   if(next)raidAnimate(next.querySelector('.stage-icon'),[{opacity:.45,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],380);
+   if(cleared>0)raidAnimate(fill,[{transform:'scaleX('+previousCleared.size/cleared+')'},{transform:'scaleX(1)'}],350);
+  }
  }
  function handleWorldPane(event){
   const node=event.target.closest?.('[data-cl-node]');if(node){worldPane='march';const march=node.closest('.rc-v3-world-atlas')?.querySelector('[data-rc-world-pane="march"]');if(march)march.click();return;}
@@ -945,6 +975,12 @@
   root.querySelectorAll('.battle-tools button').forEach(b=>b.dataset.rcComponent='battle-control');
   root.querySelectorAll('.nl-battle-hero-tile').forEach(b=>b.dataset.rcComponent='battle-commander');
   const canvas=root.querySelector('.battle-canvas-wrap canvas');if(canvas){canvas.dataset.rcComponent='native-p2-battle-canvas';canvas.setAttribute('aria-label','Chiến trường Native P2 đang diễn ra');}
+  // Animate the command header only once per real native campaign battle.
+  // The battlefield and hitboxes are never covered or delayed.
+  const command=root.querySelector('.battle-head');
+  if(command&&window.__NL_RAID_PRESENTATION__?.takeCampaignEntry()){
+   raidAnimate(command,[{opacity:.8,transform:'translateY(-5px)'},{opacity:1,transform:'translateY(0)'}],200);
+  }
  }
  function install(){
   mountSprite();promotePresentationStyle();foundation();
