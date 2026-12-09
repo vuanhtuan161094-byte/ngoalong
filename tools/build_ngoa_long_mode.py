@@ -179,6 +179,10 @@ function nlChapterRoute(stage){
   const count=chapter.encounterIds.filter(id=>game.cleared.includes(all.find(e=>e.id===id).stage)).length;
   return `<section class="nl-chapter-route" data-nl-chapter="${chapter.id}" aria-label="Lộ trình chương chiến dịch"><h3>🗺️ ${esc(chapter.name)} · ${count}/${chapter.encounterIds.length} trận</h3><div class="nl-chapter-steps">${steps}</div></section>`;
 }
+// R12 chapter navigation is a fresh, read-only projection of the native catalogue.
+window.__NL_RAID_CHAPTERS__=()=>NL_GAME_DATA.campaign.chapters.map(chapter=>({
+  id:chapter.id,name:chapter.name,stages:chapter.encounterIds.map(id=>NL_GAME_DATA.campaign.encounters.find(e=>e.id===id)?.stage).filter(Number.isInteger)
+}));
 const nlPrepRenderCampaign=renderCampaign;
 renderCampaign=function(){
   let html=nlPrepRenderCampaign();

@@ -807,6 +807,79 @@
   });
   deck.append(tabs,panes);layout.classList.remove('nl-pane-scaling');layout.classList.add('rc-v3-world-atlas');layout.dataset.rcWorldComposed='1';layout.dataset.rcComponent='world-atlas';layout.style.transform='none';layout.style.transformOrigin='top left';layout.style.width='100%';layout.style.height='100%';layout.replaceChildren(scene,deck);
  }
+
+ // F02 R12 Chapter II pilot. No new encounter, reward, selection authority or Save.
+ // Existing stage buttons and launch action are never cloned or replaced.
+ function composeCinematicChapterII(ctx){
+  const {layout,scene,stages,panel,nodes,selected,raidSource,architecture,routeHead,routeTitle,routeCount,progress,fill,legend,svg,body,intel,chapter,v2,extras}=ctx;
+  const chapters=window.__NL_RAID_CHAPTERS__?.();
+  if(!Array.isArray(chapters)||chapters.length!==8||nodes.length!==28||chapter?.dataset.nlChapter!=='nl-chapter-02')return false;
+  const group=chapters.find(c=>c.id===chapter.dataset.nlChapter),byStage=new Map(nodes.map(n=>[Number(n.dataset.stage),n]));
+  const all=chapters.flatMap(c=>c.stages);
+  if(all.length!==28||new Set(all).size!==28||all.some(id=>!byStage.has(id))||!group||group.stages.length!==3||!group.stages.includes(selected))return false;
+  const pilots=group.stages.map(id=>({id,node:byStage.get(id),enc:raidSource?.classicStage(id)}));
+  if(pilots.map(p=>p.enc?.npc?.name).join('|')!=='Hồ Chẩn|Hoa Hùng|Lý Giác')return false;
+  layout.dataset.rcCinematic='chapter-02';
+  const tabs=document.createElement('nav');tabs.className='rc-cinematic-chapters';tabs.setAttribute('aria-label','Tám chương chiến dịch');
+  const romans=['I','II','III','IV','V','VI','VII','VIII'];
+  chapters.forEach((c,i)=>{
+   const candidates=c.stages.map(id=>byStage.get(id)),available=candidates.filter(n=>!n.disabled);
+   const target=available.find(n=>!n.classList.contains('done'))||available[available.length-1];
+   const b=document.createElement('button');b.type='button';b.className='rc-cinematic-chapter-tab';b.dataset.rcChapterTab=c.id;
+   b.setAttribute('aria-current',c.id===group.id?'page':'false');b.disabled=!target;
+   const numeral=document.createElement('b');numeral.textContent=romans[i];const count=document.createElement('small');count.textContent=candidates.filter(n=>n.classList.contains('done')).length+'/'+candidates.length;
+   b.title=c.name+(target?'':' · Chưa mở');b.setAttribute('aria-label',c.name+' · '+count.textContent);
+   b.append(numeral,count);b.addEventListener('click',()=>{if(c.id!==group.id&&target&&!target.disabled)target.click();});tabs.append(b);
+  });
+  const summary=document.createElement('div');summary.className='rc-cinematic-total';summary.textContent=chapters.length+' chương · '+all.length+' ải';tabs.append(summary);
+  scene.prepend(tabs);
+  const completed=pilots.filter(p=>p.node.classList.contains('done')).length;
+  routeTitle.textContent='II · '+group.name;routeCount.textContent=completed+'/'+pilots.length+' ải';
+  progress.setAttribute('aria-valuemax',String(pilots.length));progress.setAttribute('aria-valuenow',String(completed));fill.style.width=(100*completed/pilots.length)+'%';
+  const positions=[[19,57],[49,77],[79,55]];
+  nodes.forEach(n=>{n.dataset.rcCinematicOutside=group.stages.includes(Number(n.dataset.stage))?'0':'1';});
+  pilots.forEach(({id,node,enc},i)=>{
+   const [x,y]=positions[i];node.style.setProperty('--cin-x',x+'%');node.style.setProperty('--cin-y',y+'%');
+   const npc=enc.npc,mark=node.querySelector('.stage-icon'),name=node.querySelector('strong');
+   if(name){node.title=(name.textContent||'')+' · '+npc.name;name.textContent=npc.name;}
+   if(mark){
+    const art=raidPortrait(npc.name,npc.heroId,null);
+    if(art.src){const portrait=raidPortraitNode(npc.name,art,enc.boss);const tags=[...mark.querySelectorAll('.rc-raid-stage-no,.rc-raid-boss-tag')];mark.replaceChildren(portrait,...tags);}
+   }
+  });
+  const gate=architecture.art_gate;
+  if(typeof gate==='string'&&gate.startsWith('data:image/webp;base64,')){
+   const img=document.createElement('img');img.className='rc-cinematic-gate';img.src=gate;img.alt='';img.draggable=false;img.decoding='async';img.dataset.rcArchitecture='art_gate';stages.prepend(img);
+  }
+  svg.setAttribute('viewBox','0 0 100 100');svg.replaceChildren();
+  const route=(d,cls)=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);p.setAttribute('class',cls);p.setAttribute('fill','none');p.setAttribute('vector-effect','non-scaling-stroke');svg.append(p);};
+  const segments=['M 19 57 C 30 57 31 77 49 77','M 49 77 C 61 77 66 55 79 55'];
+  const whole=segments[0]+segments[1].replace('M 49 77','');
+  route(whole,'rc-raid-route-shadow');route(whole,'rc-raid-route-track');
+  for(let i=0;i<segments.length;i++)if(pilots[i].node.classList.contains('done'))route(segments[i],'rc-raid-route-travelled');
+  // Preserve the original chapter route as a compact journey strip, not a second stage list.
+  chapter.classList.add('rc-cinematic-journey');
+  chapter.querySelectorAll('.nl-chapter-step').forEach(step=>{step.title=step.textContent.trim();});
+  scene.insertBefore(chapter,legend);
+  // Three contextual views, same native reward/scouting/preparation nodes.
+  // The first view is the no-scroll battle preview. Long source detail remains accessible.
+  const menu=document.createElement('nav');menu.className='rc-cinematic-dossier-tabs';menu.setAttribute('aria-label','Hồ sơ cửa ải');
+  const sections=[...body.children];
+  const pages=[['preview','Trận hình'],['tactics','Chiến thuật'],['prepare','Chuẩn bị']];
+  const pageButtons=[];
+  const activate=id=>{
+   body.dataset.rcCinematicActive=id;body.scrollTop=0;
+   sections.forEach(child=>{
+    const show=child===intel?(id==='preview'||id==='tactics'):child.classList.contains('rc-raid-rewards')?id==='preview':child===v2?id==='tactics':id==='prepare';
+    child.hidden=!show;
+   });
+   if(id==='prepare'&&extras)extras.open=true;
+   pageButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rcCinematicPage===id)));
+  };
+  pages.forEach(([id,label])=>{const b=document.createElement('button');b.type='button';b.dataset.rcCinematicPage=id;b.textContent=label;b.addEventListener('click',()=>activate(id));menu.append(b);pageButtons.push(b);});
+  body.prepend(menu);activate('preview');
+  return true;
+ }
  function composeCampaignChapterMap(){
   if(app.dataset.nlScreen!=='campaign')return;
   const layout=document.querySelector('#view>.grid-2:not(.rc-v3-campaign-atlas)'),scene=layout?.querySelector('.campaign-scene'),stages=scene?.querySelector('.stage-grid'),panel=layout?.querySelector('.chapter-panel');
@@ -917,14 +990,15 @@
   body.append(extras);
   const foot=document.createElement('footer');foot.className='rc-raid-launch';foot.append(launch);
   panel.replaceChildren(header,body,foot);
-  if(sameDossier&&rcRaidDossierState.scrollTop>0)body.scrollTop=rcRaidDossierState.scrollTop;
+  const cinematic=composeCinematicChapterII({layout,scene,stages,panel,nodes,selected,raidSource,architecture,routeHead,routeTitle,routeCount,progress,fill,legend,svg,body,intel,chapter,v2,extras});
+  if(!cinematic&&sameDossier&&rcRaidDossierState.scrollTop>0)body.scrollTop=rcRaidDossierState.scrollTop;
   if(changedSelection)raidSelectionEffect(nodes.find(n=>n.classList.contains('chosen')));
   if(advanced){
    const finished=nodes.find(n=>Number(n.dataset.stage)===newlyCleared[0]);
    raidAnimate(finished?.querySelector('.stage-icon'),[{transform:'scale(1)',opacity:.8},{transform:'scale(1.16)',opacity:1,offset:.45},{transform:'scale(1)',opacity:1}],420);
    const next=nodes.find(n=>Number(n.dataset.stage)===newlyCleared[0]+1&&!n.disabled&&!n.classList.contains('done'));
    if(next)raidAnimate(next.querySelector('.stage-icon'),[{opacity:.45,transform:'scale(.9)'},{opacity:1,transform:'scale(1)'}],380);
-   if(cleared>0)raidAnimate(fill,[{transform:'scaleX('+previousCleared.size/cleared+')'},{transform:'scaleX(1)'}],350);
+   if(cleared>0&&!cinematic)raidAnimate(fill,[{transform:'scaleX('+previousCleared.size/cleared+')'},{transform:'scaleX(1)'}],350);
   }
  }
  function handleWorldPane(event){
