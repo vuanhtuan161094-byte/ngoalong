@@ -170,12 +170,25 @@ def main() -> int:
                                     const slots=[...root.querySelectorAll('.nli-slot')];
                                     const cards=[...root.querySelectorAll('.nli-list .nli-gear')];
                                     const vr=view.getBoundingClientRect(),rr=root.getBoundingClientRect();
+                                    const fits=(r)=>!!r&&r.width>0&&r.height>0&&r.left>=rr.left-1&&r.right<=Math.min(rr.right,vr.right)+1
+                                            &&r.top>=vr.top-1&&r.bottom<=vr.bottom+1;
+                                    const d09=root.hasAttribute('data-d09-armory');
+                                    const tiles=[...root.querySelectorAll('.d09-icon-grid>.d09-tile')];
+                                    const cells=[...root.querySelectorAll('.d09-icon-grid>*')];
+                                    const selected=cards.filter(c=>c.dataset.d09Selected==='1');
                                     const last=cards.at(-1)?.getBoundingClientRect();
+                                    // The native action cards are deliberately hidden until a tile is
+                                    // selected. Check every player-visible icon and the real inspector,
+                                    // rather than accepting the zero-sized old last card.
+                                    const iconFit=d09&&cells.length===24&&tiles.length===cards.length
+                                        &&cells.every(c=>{const r=c.getBoundingClientRect();return fits(r)&&r.width>=24&&r.height>=24;})
+                                        &&tiles.every(c=>{const r=c.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&c.contains(hit);})
+                                        &&(!cards.length||selected.length===1&&fits(selected[0].getBoundingClientRect()))
+                                        &&fits(root.querySelector('.e04-r5-loadout-open')?.getBoundingClientRect());
                                     return {present:true,slotCount:slots.length,filterCount:root.querySelectorAll('[data-nli-tab]').length,
-                                        cardCount:cards.length,resultCount:Number(root.querySelector('[data-nli-result-count]')?.dataset.nlResultCount||0),
-                                        panelWidth:root.scrollWidth,clientWidth:root.clientWidth,
-                                        lastCardVisible:!last||(last.left>=rr.left-1&&last.right<=Math.min(rr.right,vr.right)+1
-                                            &&last.top>=vr.top-1&&last.bottom<=vr.bottom+1)};
+                                        cardCount:cards.length,resultCount:Number(root.querySelector('[data-nli-result-count]')?.getAttribute('data-nli-result-count')||0),
+                                        panelWidth:root.scrollWidth,clientWidth:root.clientWidth,d09,tileCount:tiles.length,cellCount:cells.length,
+                                        lastCardVisible:d09?iconFit:!last||fits(last)};
                                 }""")
                                 if (not slot_check.get("present") or slot_check.get("slotCount") != 7
                                         or slot_check.get("filterCount") != 8 or not slot_check.get("lastCardVisible")

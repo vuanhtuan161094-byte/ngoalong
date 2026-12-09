@@ -135,3 +135,16 @@ body>.d09-tooltip .d09-tip-group>b{display:block;font-size:11px;color:#dfb876;ma
 body>.d09-tooltip .d09-tip-group>div{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font:11px/1.2 system-ui}
 .d09-positive,.nli-compare-grid .up{color:#a6e4a2!important}.d09-negative,.nli-compare-grid .down{color:#f59b8d!important}
 @media(prefers-reduced-motion:reduce){.d09-tile::before,.d09-forge-orbit{animation:none!important}}
+
+/* D09-R1: Desktop177 / WLY2 208 evidence. The bridge had auto height,
+   collapsing its flex child below the filter row. Use the real page budget. */
+@media(min-width:1000px){
+#app#app#app #view>[data-nl-item-bridge]:has(>.nli-panel[data-d09-armory]):not(.nl-pane-hidden){display:flex!important;flex-direction:column!important;box-sizing:border-box!important;width:100%!important;height:var(--d09-window-height,100%)!important;min-height:0!important;max-height:var(--d09-window-height,100%)!important;gap:5px!important;padding:0!important;margin:0!important;overflow:hidden!important;transform:none!important}
+#app#app#app #view>[data-nl-item-bridge]:has(>.nli-panel[data-d09-armory])>.nli-owner-switch{display:flex!important;align-items:center!important;gap:8px!important;flex:0 0 30px!important;height:30px!important;min-height:30px!important;max-height:30px!important;margin:0!important;padding:0 4px!important;overflow:hidden!important;font-size:11px!important}
+#app#app#app #view>[data-nl-item-bridge]:has(>.nli-panel[data-d09-armory])>.nli-owner-switch select{height:28px!important;min-height:28px!important;padding:3px 6px!important;font-size:12px!important}
+#app#app#app #view>[data-nl-item-bridge]:has(>.nli-panel[data-d09-armory])>.nli-owner-switch img{width:26px!important;height:26px!important;object-fit:cover!important;flex:0 0 26px!important}
+#app#app#app #view>[data-nl-item-bridge]:has(>.nli-panel[data-d09-armory])>.nli-pending{flex:0 0 auto!important;max-height:42px!important;overflow:auto!important;margin:0!important}
+#app#app#app #view>[data-nl-item-bridge]>.nli-panel[data-d09-armory]{height:auto!important;max-height:none!important;min-height:0!important;flex:1 1 0px!important;margin:0!important}
+#app#app#app #view>[data-nl-item-bridge]>.nli-panel[data-d09-armory]>.d09-workbench{flex:1 1 0px!important;min-height:0!important;max-height:none!important}
+#app#app#app #view>[data-nl-item-bridge] .d09-icon-grid{min-height:0!important;grid-template-rows:repeat(4,minmax(0,1fr))!important}
+}

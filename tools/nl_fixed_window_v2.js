@@ -377,6 +377,12 @@
    const budget=Math.max(100,view.clientHeight-(head?head.getBoundingClientRect().height+12:0));
    for(const root of [p.root]){
      if(!root)continue;
+     // D09 has a flex workbench, not an intrinsic-height list. Give its actual
+     // semantic page the viewport budget instead of shrinking a collapsed parent.
+     if(root.matches('[data-nl-item-bridge]')&&root.querySelector('[data-d09-armory]')){
+       root.style.setProperty('--d09-window-height',Math.max(100,budget-8)+'px');
+       continue;
+     }
      const fullHeight=root.getBoundingClientRect().height;
      if(root.matches('.nlh-root,.nl-equipment-workspace,.rc-v3-world-atlas,.nl-guide-roadmap')||(viewportNarrow()&&root.matches('.nl-city-map-root')))continue;
      if(fullHeight>budget+8){const scale=Math.max(.62,Math.min(1,budget/fullHeight));root.classList.add('nl-pane-scaling');root.style.transform='scale('+scale+')';root.style.width=(100/scale)+'%';}
