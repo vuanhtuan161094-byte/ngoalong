@@ -90,9 +90,22 @@ def main():
               tactics.get("liveV2CombatEnabled") is True and
               tactics.get("rewardAuthority") == "native-p2")
         page.locator('.nav[data-tab="campaign"]').click()
-        stage_one = visible_window(page, '[data-nl-v2-intel="1"]')
+        # R17 keeps the native V2 dossier in the player-facing Tactics tab.
+        # Follow the real control; do not accept hidden DOM as visual evidence.
+        tactics_tab = page.locator('#view [data-rc-cinematic-page="tactics"]')
+        tactics_open = True
+        if tactics_tab.count():
+            tactics_tab = visible_window(page, '#view [data-rc-cinematic-page="tactics"]')
+            tactics_open = tactics_tab.is_visible() and tactics_tab.is_enabled()
+            if tactics_open:
+                tactics_tab.click()
+                tactics_open = tactics_tab.get_attribute("aria-pressed") == "true"
+            stage_one = page.locator('#view [data-nl-v2-intel="1"]')
+        else:
+            stage_one = visible_window(page, '[data-nl-v2-intel="1"]')
         check("stage-one V2 tactical data appears inside the real campaign UI",
-              stage_one.count() == 1 and stage_one.is_visible())
+              tactics_open and stage_one.count() == 1 and stage_one.is_visible()
+              and bool(stage_one.inner_text().strip()))
         check("Boss 28 authored tactical dossier comes from the same source pack",
               "final-war-drum" in page.evaluate("window.__NL_TACTICS_QA__.renderStage(28)"))
         page.locator('.nav[data-tab="city"]').click()
