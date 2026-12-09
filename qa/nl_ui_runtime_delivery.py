@@ -1348,6 +1348,56 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     page.wait_for_timeout(160)
                 shot("F02-chon-ai", '#view .stage[data-stage="1"]')
 
+                # R12: capture the exact Chapter II presentation in the same
+                # canonical HTML / browser, with a disposable visual fixture.
+                # Do not weaken the original stage-1 capture, or claim earned progression.
+                fixture_original = page.evaluate("() => window.__P2_QA__.getGame()")
+                try:
+                    for stage_number, label in [(3, "ho-chan"), (4, "hoa-hung"), (5, "ly-giac")]:
+                        page.evaluate("""n => {
+                            const g=window.__P2_QA__.getGame();
+                            g.cleared=Array.from({length:n-1},(_,i)=>i+1);
+                            window.__P2_QA__.setGame(g);
+                        }""", stage_number)
+                        selector = f'#view .stage[data-stage="{stage_number}"]'
+                        target = page.locator(selector)
+                        target.wait_for(state="visible", timeout=10000)
+                        target.click(timeout=10000)
+                        page.wait_for_function("""n => !!document.querySelector(
+                            '#view button[data-battle="'+n+'"]') &&
+                            !!document.querySelector('#view [data-stage="'+n+'"].chosen')
+                        """, arg=stage_number, timeout=10000)
+                        page.wait_for_timeout(500)
+                        shot(f"F02-II-{stage_number:02d}-{label}-runtime", selector)
+                        evidence = page.evaluate("""() => {
+                            const root=document.querySelector('#view [data-rc-raid-route="1"]');
+                            const box=n=>{if(!n)return null;const r=n.getBoundingClientRect();
+                              return {x:r.x,y:r.y,w:r.width,h:r.height,
+                                      scroll:n.scrollHeight,client:n.clientHeight};};
+                            const body=root?.querySelector('.rc-raid-dossier-body');
+                            return {
+                              cinematic:root?.dataset.rcCinematic||null,
+                              selected:root?.querySelector('[data-stage].chosen')?.dataset.stage,
+                              chapter:root?.querySelector('[data-nl-chapter]')?.dataset.nlChapter,
+                              stages:[...(root?.querySelectorAll('[data-stage]')||[])].filter(n=>n.getClientRects().length).map(n=>({id:n.dataset.stage,disabled:n.disabled,name:n.querySelector('strong')?.textContent})),
+                              chapters:[...(root?.querySelectorAll('[data-rc-chapter-tab]')||[])].map(n=>({id:n.dataset.rcChapterTab,disabled:n.disabled})),
+                              portraits:[...(root?.querySelectorAll('[data-raid-hero-id]')||[])].map(n=>({id:n.dataset.raidHeroId,binding:n.dataset.raidArtBinding,ready:!!n.querySelector('img')?.naturalWidth})),
+                              cells:[...(root?.querySelectorAll('[data-nl-intel-slot]')||[])].map(n=>({slot:n.dataset.nlIntelSlot,empty:n.classList.contains('empty'),sprite:n.querySelector('canvas')?.dataset.raidFrameReady||null})),
+                              reward:root?.querySelector('.rc-raid-rewards')?.innerText,
+                              scene:box(root?.querySelector('.campaign-scene')),
+                              body:box(body),grid:box(root?.querySelector('.nl-intel-grid')),
+                              launch:box(root?.querySelector('button[data-battle]')),
+                              saveVersion:window.__P2_QA__.getGame().version
+                            };
+                        }""")
+                        evidence["visualFixture"] = "QA-only sequential clears; not earned gameplay"
+                        screens[-1]["f02ChapterII"] = evidence
+                        print("F02_CHAPTER_II", json.dumps(evidence, ensure_ascii=False), flush=True)
+                finally:
+                    page.evaluate("g => window.__P2_QA__.setGame(g)", fixture_original)
+                    page.locator('#view .stage[data-stage="1"]').click(timeout=10000)
+
+
                 # Record the battle separately, not the preceding navigation montage.
                 flow_video = page.video
                 flow_context.close()
