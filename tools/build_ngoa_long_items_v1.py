@@ -483,7 +483,45 @@ def payload(private_wly2=None) -> str:
     f02_pack = {"revision":f02_manifest["revision"],"ui":f02_ui,"portraits":[row for row in f02_rows if row["kind"]=="portrait"]}
     if len(f02_ui) != 11 or len(f02_pack["portraits"]) != 3:
         raise ValueError("F02 modular pack missing layer")
-    rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + "window.__NL_F02_CHAPTER_ART__=" + js_json(f02_art) + ";\n" + "window.__NL_F02_MODULAR__=" + js_json(f02_pack) + ";\n" + item_art
+    # R18: separate owner-approved NPC art; the R14 kit and Chapter II stay immutable.
+    r18_root = f02_root / "r18"
+    r18_manifest = json.loads((r18_root / "manifest.json").read_text(encoding="utf-8"))
+    r18_pack = {"portraits": {}, "fullbody": {}, "environments": {}}
+    r18_npcs = {"nl-npc-16", "nl-npc-25", "nl-npc-26", "nl-npc-27", "nl-npc-28"}
+    r18_cards = r18_npcs - {"nl-npc-28"}
+    r18_chapters = {
+        "nl-chapter-01": "chapter-01-yellow-turban-changshe.webp",
+        "nl-chapter-03": "chapter-03-puyang-guandu.webp",
+        "nl-chapter-04": "chapter-04-xinye-chibi.webp",
+        "nl-chapter-05": "chapter-05-jiangling-hanzhong.webp",
+        "nl-chapter-06": "chapter-06-jingzhou-qishan.webp",
+        "nl-chapter-07": "chapter-07-wuzhang-unification.webp",
+        "nl-chapter-08": "chapter-08-military-trials.webp",
+    }
+    if r18_manifest.get("revision") != "R18":
+        raise ValueError("F02 R18 invalid revision")
+    for row in r18_manifest["assets"]:
+        asset_id, kind = row["id"], row["kind"]
+        if kind == "portrait" and asset_id in r18_npcs:
+            target, filename = r18_pack["portraits"], asset_id + "-female-portrait.webp"
+        elif kind == "fullbody" and asset_id in r18_cards:
+            target, filename = r18_pack["fullbody"], asset_id + "-fullbody.webp"
+        elif kind == "environment" and asset_id in r18_chapters:
+            target, filename = r18_pack["environments"], r18_chapters[asset_id]
+        else:
+            raise ValueError("F02 R18 unknown asset identity: " + asset_id)
+        if row["path"] != filename or asset_id in target:
+            raise ValueError("F02 R18 invalid or duplicate path: " + asset_id)
+        data = (r18_root / filename).read_bytes()
+        if (data[:4] != b"RIFF" or data[8:12] != b"WEBP" or len(data) != row["bytes"]
+                or hashlib.sha256(data).hexdigest() != row["sha256"]):
+            raise ValueError("F02 R18 raster identity mismatch: " + asset_id)
+        target[asset_id] = {"name": row.get("name", ""), "asset": filename[:-5],
+                            "src": "data:image/webp;base64," + b64encode(data).decode("ascii")}
+    if (set(r18_pack["portraits"]) != r18_npcs or set(r18_pack["fullbody"]) != r18_cards
+            or "nl-chapter-01" not in r18_pack["environments"]):
+        raise ValueError("F02 R18 incomplete approved assets")
+    rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + "window.__NL_F02_CHAPTER_ART__=" + js_json(f02_art) + ";\n" + "window.__NL_F02_MODULAR__=" + js_json(f02_pack) + ";\n" + "window.__NL_F02_R18__=" + js_json(r18_pack) + ";\n" + item_art
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")
     if any(hero_systems.count(marker) != 1 for marker in placeholders) or "</script" in hero_systems.lower() or "</style" in hero_style.lower():
         raise ValueError("Invalid hero systems source or art/style placeholder")

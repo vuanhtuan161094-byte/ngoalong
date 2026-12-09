@@ -376,10 +376,30 @@
   const src=id&&window.__NL_HERO_PORTRAIT__?.(id);
   return src?{id,src,binding}:{id:'',src:null,binding:'unbound'};
  }
+ // R18 exact native NPC overrides, independent of the hero catalogue.
+ function raidClassicPortrait(npc){
+  const pack=window.__NL_F02_R18__;
+  const entry=pack?.portraits?.[npc.id];
+  if(!npc.heroId&&entry?.src&&raidNameKey(entry.name)===raidNameKey(npc.name)){
+   const card=pack?.fullbody?.[npc.id];
+   return {id:'',npcId:npc.id,src:entry.src,binding:'native-npc-art',fullbody:card&&raidNameKey(card.name)===raidNameKey(npc.name)?card.src:null};
+  }
+  return raidPortrait(npc.name,npc.heroId,null);
+ }
+ function raidR18Fullbody(name,src,leader){
+  const button=document.createElement('button');button.type='button';button.className='rc-f02-fullbody-button';button.textContent='Xem toàn thân';
+  const dialog=document.createElement('dialog');dialog.className='rc-f02-fullbody-dialog';dialog.setAttribute('aria-label','Toàn thân '+name);
+  const image=document.createElement('img');image.src=src;image.alt='Ảnh toàn thân '+name;image.draggable=false;
+  const close=document.createElement('button');close.type='button';close.className='rc-f02-fullbody-close';close.textContent='Đóng';
+  close.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
+  dialog.append(close,image);leader.append(dialog);
+  button.addEventListener('click',()=>{if(!dialog.open&&typeof dialog.showModal==='function')dialog.showModal();});
+  return button;
+ }
  function raidPortraitNode(name,art,boss){
   const frame=document.createElement('span');frame.className='rc-raid-portrait';frame.dataset.raidArtBinding=art.binding;
   if(art.src){
-   frame.dataset.raidHeroId=art.id;const img=document.createElement('img');img.alt='Chân dung '+name;img.decoding='async';img.src=art.src;frame.append(img);
+   if(art.id)frame.dataset.raidHeroId=art.id;if(art.npcId)frame.dataset.raidNpcId=art.npcId;const img=document.createElement('img');img.alt='Chân dung '+name;img.decoding='async';img.src=art.src;frame.append(img);
    if(art.binding==='catalogue-name')frame.title='Chân dung danh tướng đối chiếu theo tên; chưa có liên kết NPC–heroId xác nhận';
   }else{frame.innerHTML=icon(boss?'tower':'battle');frame.title='Chưa có chân dung thủ lĩnh được xác nhận';frame.setAttribute('aria-label',frame.title);}
   return frame;
@@ -836,9 +856,10 @@
   // Do not duplicate it with the old small representative gate.
   // Other chapters reuse existing production campaign scenery as REPRESENTATIVE,
   // not as a verified or newly authored location-specific environment.
-  const environment=chapterII?window.__NL_F02_CHAPTER_ART__?.['chapter-02']:window.__NL_PREMIUM_SCENES__?.campaign;
+  const r18Environment=window.__NL_F02_R18__?.environments?.[group.id];
+  const environment=chapterII?window.__NL_F02_CHAPTER_ART__?.['chapter-02']:r18Environment?.src||window.__NL_PREMIUM_SCENES__?.campaign;
   if(typeof environment==='string'&&environment.startsWith('data:image/webp;base64,')){
-   layout.dataset.rcF02Environment=chapterII?'chapter-02-hulao-luoyang':'campaign-representative';
+   layout.dataset.rcF02Environment=chapterII?'chapter-02-hulao-luoyang':r18Environment?.asset||'campaign-representative';
    stages.style.setProperty('--rc-f02-environment','url("'+environment+'")');
   }
   const tabs=document.createElement('nav');tabs.className='rc-cinematic-chapters';tabs.setAttribute('aria-label','Tám chương chiến dịch');
@@ -865,7 +886,7 @@
    const npc=enc.npc,mark=node.querySelector('.stage-icon'),name=node.querySelector('strong');
    if(name){node.title=(name.textContent||'')+' · '+npc.name;name.textContent=npc.name;}
    if(mark){
-    const art=raidPortrait(npc.name,npc.heroId,null);
+    const art=raidClassicPortrait(npc);
     if(art.src){const portrait=raidPortraitNode(npc.name,art,enc.boss);const tags=[...mark.querySelectorAll('.rc-raid-stage-no,.rc-raid-boss-tag')];mark.replaceChildren(portrait,...tags);
      const identity=modular?.portraits?.find(p=>p.stage===id&&p.npcId===npc.id&&p.name===npc.name&&p.catalogueHeroId===art.id);
      if(identity)portrait.dataset.f02Asset=identity.id;
@@ -1026,11 +1047,12 @@
   const eyebrow=panel.querySelector(':scope > .section-label');if(eyebrow)header.append(eyebrow);header.append(heading);
   if(npc){
    const leader=document.createElement('div');leader.className='rc-raid-classic-leader';
-   const art=raidPortrait(npc.name,npc.heroId,null);
+   const art=raidClassicPortrait(npc);
    leader.append(raidPortraitNode(npc.name,art,encounter?.boss));
    const copy=document.createElement('div'),name=document.createElement('b');name.textContent=npc.name;
    copy.append(raidBadge(encounter?.boss?'BOSS · THỦ LĨNH':'THỦ LĨNH ĐỊCH',encounter?.boss?'boss':''),name);
-   const note=document.createElement('small');note.textContent=art.binding==='catalogue-name'?'Chân dung đối chiếu theo tên':!art.src?'Chưa có chân dung xác nhận':'Chân dung theo hero ID';copy.append(note);leader.append(copy);header.append(leader);
+   const note=document.createElement('small');note.textContent=art.binding==='native-npc-art'?'Chân dung NPC':art.binding==='catalogue-name'?'Chân dung đối chiếu theo tên':!art.src?'Chưa có chân dung xác nhận':'Chân dung theo hero ID';
+   copy.append(art.fullbody?raidR18Fullbody(npc.name,art.fullbody,leader):note);leader.append(copy);header.append(leader);
   }
   const body=document.createElement('div');body.className='rc-raid-dossier-body';body.setAttribute('aria-label','Thông tin chuẩn bị xuất chiến, lộ trình chương và chiến thuật');body.tabIndex=0;
   const reward=panel.querySelector(':scope > .reward'),lines=[...panel.querySelectorAll(':scope > .line')],rewardLabel=[...panel.querySelectorAll(':scope > .tiny')].find(n=>n.textContent.includes('Chiến lợi phẩm'));

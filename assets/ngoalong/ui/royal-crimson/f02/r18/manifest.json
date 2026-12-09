@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "revision": "R18",
+  "baseline": "d45513ceb2547758137d1bb02764ddef00520430",
+  "research": "fff3525d47da666a4be70034104afb8369400598",
+  "status": "LOCAL_ASSET_CANDIDATE",
+  "assets": [
+    {
+      "id": "nl-npc-16",
+      "kind": "portrait",
+      "path": "nl-npc-16-female-portrait.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 24424,
+      "sha256": "cfe1eb0d07abf5f90e675135968bedae543d097037a5dbb7afcc999a921ca894",
+      "source": "nl-npc-16-portrait.png",
+      "name": "Tào Chân",
+      "classification": "OWNER_APPROVED_GENERATED_NPC_ART",
+      "sourceSha256": "6b07907b155bae6e503572681ae78b2ccf2515c5c868cadfe2479bbaa1c773b5"
+    },
+    {
+      "id": "nl-npc-25",
+      "kind": "portrait",
+      "path": "nl-npc-25-female-portrait.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 35282,
+      "sha256": "d1ea141314f4a971633747f79b5e4c1ef5e0e854aed9d7e223992ce5824fe56e",
+      "source": "nl-npc-25-portrait.png",
+      "name": "Đội trưởng Thiết Môn",
+      "classification": "OWNER_APPROVED_GENERATED_NPC_ART",
+      "sourceSha256": "ef515af2feec15d567bbefcc9de231dd4c6cda4e25fe371d18ea7672d101320c"
+    },
+    {
+      "id": "nl-npc-26",
+      "kind": "portrait",
+      "path": "nl-npc-26-female-portrait.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 35990,
+      "sha256": "37aff4d1b67124c194c85f0576fbe17375d272a3dba5a26adcf8a781c0fdae6a",
+      "source": "nl-npc-26-portrait.png",
+      "name": "Tư Tế Hỏa Tinh",
+      "classification": "OWNER_APPROVED_GENERATED_NPC_ART",
+      "sourceSha256": "6c316d427718feeb5568c0b6b90e774b2b59c4d59fc79ed88f544a37efe7ff5b"
+    },
+    {
+      "id": "nl-npc-27",
+      "kind": "portrait",
+      "path": "nl-npc-27-female-portrait.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 21974,
+      "sha256": "ab80d603127ed297f5a58e611b1e379c7c9858919b5368a45899642aab6e79e2",
+      "source": "nl-npc-27-portrait.png",
+      "name": "Chỉ Huy Kỵ Phục",
+      "classification": "OWNER_APPROVED_GENERATED_NPC_ART",
+      "sourceSha256": "0903504702f66f156338fcaabb861a241589e46a8f91acebcb322c63e4d56cf9"
+    },
+    {
+      "id": "nl-npc-28",
+      "kind": "portrait",
+      "path": "nl-npc-28-female-portrait.webp",
+      "width": 384,
+      "height": 384,
+      "bytes": 28856,
+      "sha256": "7f66632684cfd3db232f7b7b022e26ad54643ab56a2167c89c99023ac8049124",
+      "source": "nl-npc-28-portrait.png",
+      "name": "Đại Hiệu Úy",
+      "classification": "OWNER_APPROVED_GENERATED_NPC_ART",
+      "sourceSha256": "730a16fca44f9588e887bad8627b8a7e9fdff46a4b50b1a1576a6fe62e8a99a4"
+    },
+    {
+      "id": "nl-npc-16",
+      "kind": "fullbody",
+      "path": "nl-npc-16-fullbody.webp",
+      "width": 418,
+      "height": 941,
+      "bytes": 77968,
+      "sha256": "1f6addf1b624bdccf0b05c57e9afa784104e20d7d06908b86e50869df95695f0",
+      "source": "four-fullbody-cards.png",
+      "name": "Tào Chân",
+      "crop": [
+        0,
+        0,
+        418,
+        941
+      ],
+      "classification": "OWNER_APPROVED_GENERATED_CARD",
+      "sourceSha256": "bd33d2bb1850a06514c16d488b400979247ee76a1dd14568480c984355ef056a",
+      "note": "Original card border and lettering retained; not a transparent combat sprite."
+    },
+    {
+      "id": "nl-npc-25",
+      "kind": "fullbody",
+      "path": "nl-npc-25-fullbody.webp",
+      "width": 418,
+      "height": 941,
+      "bytes": 92386,
+      "sha256": "93e0f87615e848aa631002f1623338ba911a394921b8fc09d84d3dccfec7a8ca",
+      "source": "four-fullbody-cards.png",
+      "name": "Đội trưởng Thiết Môn",
+      "crop": [
+        418,
+        0,
+        836,
+        941
+      ],
+      "classification": "OWNER_APPROVED_GENERATED_CARD",
+      "sourceSha256": "bd33d2bb1850a06514c16d488b400979247ee76a1dd14568480c984355ef056a",
+      "note": "Original card border and lettering retained; not a transparent combat sprite."
+    },
+    {
+      "id": "nl-npc-26",
+      "kind": "fullbody",
+      "path": "nl-npc-26-fullbody.webp",
+      "width": 418,
+      "height": 941,
+      "bytes": 83324,
+      "sha256": "8ff74e89f713abe6f9c10b562ba211d724eb3a7d0957d095b88545483b30df5c",
+      "source": "four-fullbody-cards.png",
+      "name": "Tư Tế Hỏa Tinh",
+      "crop": [
+        836,
+        0,
+        1254,
+        941
+      ],
+      "classification": "OWNER_APPROVED_GENERATED_CARD",
+      "sourceSha256": "bd33d2bb1850a06514c16d488b400979247ee76a1dd14568480c984355ef056a",
+      "note": "Original card border and lettering retained; not a transparent combat sprite."
+    },
+    {
+      "id": "nl-npc-27",
+      "kind": "fullbody",
+      "path": "nl-npc-27-fullbody.webp",
+      "width": 418,
+      "height": 941,
+      "bytes": 77368,
+      "sha256": "4717363a7da490644337e9c1f0aa73a41fa51f9bff1b762354b4d13bb3ce3c71",
+      "source": "four-fullbody-cards.png",
+      "name": "Chỉ Huy Kỵ Phục",
+      "crop": [
+        1254,
+        0,
+        1672,
+        941
+      ],
+      "classification": "OWNER_APPROVED_GENERATED_CARD",
+      "sourceSha256": "bd33d2bb1850a06514c16d488b400979247ee76a1dd14568480c984355ef056a",
+      "note": "Original card border and lettering retained; not a transparent combat sprite."
+    },
+    {
+      "id": "nl-chapter-01",
+      "kind": "environment",
+      "path": "chapter-01-yellow-turban-changshe.webp",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 502412,
+      "sha256": "f85afcd8bf1970825fa21b939a41355397c065ad77af9f26fdfd14e547235806",
+      "source": "chapter-01-yellow-turban-changshe.webp",
+      "classification": "GENERATED_CHAPTER_ART_CANDIDATE"
+    }
+  ],
+  "preserved": [
+    "nl-chapter-02",
+    "23 existing portraits",
+    "P2",
+    "Save v5"
+  ],
+  "missingEnvironments": [
+    "nl-chapter-03",
+    "nl-chapter-04",
+    "nl-chapter-05",
+    "nl-chapter-06",
+    "nl-chapter-07",
+    "nl-chapter-08"
+  ]
+}
