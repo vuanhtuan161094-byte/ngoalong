@@ -1479,7 +1479,7 @@ if(window.__P2_ENABLE_QA__){
       // compatible lineages are installed. Never use an over-cap reserve.
       const g=structuredClone(game);
       for(const id of g.roster)g.hero[id].troops=heroCap(id);
-      g.reserve=500+(g.buildings?.barracks||0)*400+nlTechValue('reserveCapacityFlat');
+      g.reserve=window.__NL_CONTENT_C_QA__.enlistQuote().cap;
       return g;
     },
     fullOptionsAudit:(contract)=>{
@@ -1498,7 +1498,7 @@ if(window.__P2_ENABLE_QA__){
       summary.registeredHero207=contract.registeredHero207;
       summary.fullArmyHeroes=game.roster.filter(id=>game.hero[id].troops===heroCap(id)).length;
       summary.reserve=game.reserve;
-      summary.reserveCap=500+(game.buildings?.barracks||0)*400+nlTechValue('reserveCapacityFlat');
+      summary.reserveCap=c.enlistQuote().cap;
       summary.valid=summary.fullArmyHeroes===summary.heroes&&summary.reserve===summary.reserveCap&&summary.save===5&&summary.heroes===contract.canonicalHeroes&&maxHeroes===summary.heroes&&maxRanks===summary.sourceRanks&&maxSeals===summary.heroes&&summary.team.length===5&&summary.teamFull&&summary.completeGearHeroes===contract.equippedHeroes.length&&summary.gear===summary.gearCapacity&&gearMax===summary.gear&&summary.bagKinds===contract.stackKinds&&maxCity===summary.cityTotal&&maxResearch===summary.researchTotal&&summary.commander===440&&summary.classicClears===28;
       return summary;
     },
