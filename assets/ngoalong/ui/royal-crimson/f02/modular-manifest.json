@@ -238,8 +238,8 @@
       "alpha": true,
       "format": "svg",
       "kind": "ui",
-      "gitSha": "e905f059d58cf7576384a7fbfa38092a40fa3544",
-      "provenance": "Project-authored reusable static vector geometry, R14. No text; no baked animation."
+      "gitSha": "bbb2fb515c9e4334222bb1b07e04171d86ba53a2",
+      "provenance": "Project-authored reusable static vector geometry, R14. No text; no baked animation. R16: viewport stretch correction on the existing vector; no replacement artwork."
     }
   ],
   "consumers": {

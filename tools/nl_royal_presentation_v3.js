@@ -867,7 +867,12 @@
     const seal=document.createElement('span');seal.className='rc-f02-march-seal';
     const badge=node.disabled?'badge-locked':node.classList.contains('done')?'badge-cleared':'';
     const badgeArt=badge&&f02Image(badge,'rc-f02-status-art');
-    if(badgeArt){seal.append(badgeArt);seal.dataset.f02Badge=badge;}else seal.innerHTML=icon(node.disabled?'shield':node.classList.contains('done')?'palace':'battle');
+    if(badgeArt){seal.append(badgeArt);seal.dataset.f02Badge=badge;}
+    else if(!badge){
+     // Use the existing imperial battle glyph geometry directly. No hidden
+     // external SVG-symbol gradient dependency inside the small seal.
+     seal.innerHTML='<svg class="rc-f02-seal-glyph" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 8 40 40M40 8 8 40M5 5l12 2-10 10L5 5Zm38 38-12-2 10-10 2 12ZM43 5 41 17 31 7l12-2ZM5 43l2-12 10 10-12 2Z" fill="none" stroke="#ffe5a0" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    }else seal.innerHTML=icon(node.disabled?'shield':'palace');
     seal.setAttribute('aria-hidden','true');mark.append(seal);
     if(enc.boss){const tag=mark.querySelector('.rc-raid-boss-tag'),bossArt=f02Image('badge-boss','rc-f02-boss-art');if(tag&&bossArt)tag.prepend(bossArt);}
 
@@ -889,7 +894,18 @@
   }
   // Preserve the original chapter route as a compact journey strip, not a second stage list.
   chapter.classList.add('rc-cinematic-journey');
-  chapter.querySelectorAll('.nl-chapter-step').forEach(step=>{step.title=step.textContent.trim();});
+  chapter.querySelectorAll('.nl-chapter-step').forEach(step=>{
+   step.title=step.textContent.trim();
+   // This compact strip shows progression, not an untranslated tactical rule.
+   // Preserve the exact source rule in the existing title and data attribute.
+   if(step.dataset.nlBoss==='1'){
+    const node=byStage.get(Number(step.dataset.nlChapterStep)),small=step.querySelector('small');
+    if(node&&small){
+     small.dataset.rcBossRuleSource=small.textContent;small.title=small.textContent;
+     small.textContent=node.classList.contains('done')?'Đã thắng':node.disabled?'Chưa mở':Number(node.dataset.stage)===selected?'Đang chọn':'Có thể đánh';
+    }
+   }
+  });
   scene.insertBefore(chapter,legend);
   // Resource artwork is presentation only: retain native quantity text and IDs.
   const nativeReward=body.querySelector('.rc-raid-rewards>.reward');
