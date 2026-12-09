@@ -820,6 +820,15 @@
   const pilots=group.stages.map(id=>({id,node:byStage.get(id),enc:raidSource?.classicStage(id)}));
   if(pilots.map(p=>p.enc?.npc?.name).join('|')!=='Hồ Chẩn|Hoa Hùng|Lý Giác')return false;
   layout.dataset.rcCinematic='chapter-02';
+  const modular=window.__NL_F02_MODULAR__,ui=modular?.ui||{};
+  if(modular?.revision==='R14'){
+   layout.dataset.rcF02Pack='r14';
+   for(const [id,uri] of Object.entries(ui))layout.style.setProperty('--f02-'+id,'url("'+uri+'")');
+  }
+  const f02Image=(id,cls)=>{
+   if(!ui[id])return null;
+   const img=document.createElement('img');img.src=ui[id];img.className=cls;img.alt='';img.draggable=false;img.dataset.f02Asset=id;img.setAttribute('aria-hidden','true');return img;
+  };
   // New original environment includes the large fortress in the same perspective.
   // Do not duplicate it with the old small representative gate.
   const environment=window.__NL_F02_CHAPTER_ART__?.['chapter-02'];
@@ -843,7 +852,7 @@
   const completed=pilots.filter(p=>p.node.classList.contains('done')).length;
   routeTitle.textContent='II · '+group.name;routeCount.textContent=completed+'/'+pilots.length+' ải';
   progress.setAttribute('aria-valuemax',String(pilots.length));progress.setAttribute('aria-valuenow',String(completed));fill.style.width=(100*completed/pilots.length)+'%';
-  const positions=[[19,53],[49,76],[80,61]];
+  const positions=[[19,48],[49,68],[80,54]];
   nodes.forEach(n=>{n.dataset.rcCinematicOutside=group.stages.includes(Number(n.dataset.stage))?'0':'1';});
   pilots.forEach(({id,node,enc},i)=>{
    const [x,y]=positions[i];node.style.setProperty('--cin-x',x+'%');node.style.setProperty('--cin-y',y+'%');
@@ -851,10 +860,17 @@
    if(name){node.title=(name.textContent||'')+' · '+npc.name;name.textContent=npc.name;}
    if(mark){
     const art=raidPortrait(npc.name,npc.heroId,null);
-    if(art.src){const portrait=raidPortraitNode(npc.name,art,enc.boss);const tags=[...mark.querySelectorAll('.rc-raid-stage-no,.rc-raid-boss-tag')];mark.replaceChildren(portrait,...tags);}
+    if(art.src){const portrait=raidPortraitNode(npc.name,art,enc.boss);const tags=[...mark.querySelectorAll('.rc-raid-stage-no,.rc-raid-boss-tag')];mark.replaceChildren(portrait,...tags);
+     const identity=modular?.portraits?.find(p=>p.stage===id&&p.npcId===npc.id&&p.name===npc.name&&p.catalogueHeroId===art.id);
+     if(identity)portrait.dataset.f02Asset=identity.id;
+    }
     const seal=document.createElement('span');seal.className='rc-f02-march-seal';
-    seal.innerHTML=icon(node.disabled?'shield':node.classList.contains('done')?'palace':'battle');
+    const badge=node.disabled?'badge-locked':node.classList.contains('done')?'badge-cleared':'';
+    const badgeArt=badge&&f02Image(badge,'rc-f02-status-art');
+    if(badgeArt){seal.append(badgeArt);seal.dataset.f02Badge=badge;}else seal.innerHTML=icon(node.disabled?'shield':node.classList.contains('done')?'palace':'battle');
     seal.setAttribute('aria-hidden','true');mark.append(seal);
+    if(enc.boss){const tag=mark.querySelector('.rc-raid-boss-tag'),bossArt=f02Image('badge-boss','rc-f02-boss-art');if(tag&&bossArt)tag.prepend(bossArt);}
+
    }
   });
   const gate=architecture.art_gate;
@@ -863,10 +879,14 @@
   }
   svg.setAttribute('viewBox','0 0 100 100');svg.replaceChildren();
   const route=(d,cls)=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);p.setAttribute('class',cls);p.setAttribute('fill','none');p.setAttribute('vector-effect','non-scaling-stroke');svg.append(p);};
-  const segments=['M 19 58 C 30 58 31 81 49 81','M 49 81 C 61 81 67 66 80 66'];
-  const whole=segments[0]+segments[1].replace('M 49 81','');
-  route(whole,'rc-raid-route-shadow');route(whole,'rc-raid-route-track');
-  for(let i=0;i<segments.length;i++)if(pilots[i].node.classList.contains('done'))route(segments[i],'rc-raid-route-travelled');
+  const segments=['M 19 58 C 29 59 34 78 49 78','M 49 78 C 64 78 66 65 80 64'];
+  for(let i=0;i<segments.length;i++){
+   const d=segments[i],next=pilots[i+1].node,open=!next.disabled,done=pilots[i].node.classList.contains('done');
+   route(d,'rc-raid-route-shadow');
+   route(d,'rc-raid-route-track '+(open?'rc-f02-path-open':'rc-f02-path-locked'));
+   if(done&&open)route(d,'rc-raid-route-travelled');
+   if(open)route(d,'rc-f02-route-flow');
+  }
   // Preserve the original chapter route as a compact journey strip, not a second stage list.
   chapter.classList.add('rc-cinematic-journey');
   chapter.querySelectorAll('.nl-chapter-step').forEach(step=>{step.title=step.textContent.trim();});
@@ -881,8 +901,10 @@
     const label=document.createElement('span');label.className='rc-f02-reward-value';label.textContent=raw.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'').trim();
     if(!label.textContent)continue;
     chip.dataset.rcF02Reward=id;chip.title=raw;chip.setAttribute('aria-label',raw);
-    const artwork=document.createElement('span');artwork.className='rc-f02-reward-icon';artwork.innerHTML=icon(id);artwork.setAttribute('aria-hidden','true');
-    chip.replaceChildren(artwork,label);
+    const artwork=document.createElement('span');artwork.className='rc-f02-reward-icon';
+    const rewardArt=f02Image('reward-'+id,'rc-f02-reward-art');
+    if(rewardArt)artwork.append(rewardArt);else artwork.innerHTML=icon(id);
+    artwork.setAttribute('aria-hidden','true');chip.replaceChildren(artwork,label);
    }
   }
   // Three contextual views, same native reward/scouting/preparation nodes.
@@ -1016,6 +1038,16 @@
   panel.replaceChildren(header,body,foot);
   const cinematic=composeCinematicChapterII({layout,scene,stages,panel,nodes,selected,raidSource,architecture,routeHead,routeTitle,routeCount,progress,fill,legend,svg,body,intel,chapter,v2,extras});
   if(!cinematic&&sameDossier&&rcRaidDossierState.scrollTop>0)body.scrollTop=rcRaidDossierState.scrollTop;
+  if(cinematic){
+   if(changedSelection)layout.dataset.rcF02Effect='select';
+   if(advanced){
+    layout.dataset.rcF02Effect='advance';
+    const won=nodes.find(n=>Number(n.dataset.stage)===newlyCleared[0]);
+    const unlocked=nodes.find(n=>Number(n.dataset.stage)===newlyCleared[0]+1&&!n.disabled&&!n.classList.contains('done'));
+    if(won)won.dataset.rcF02Event='victory';
+    if(unlocked)unlocked.dataset.rcF02Event='unlock';
+   }
+  }
   if(changedSelection)raidSelectionEffect(nodes.find(n=>n.classList.contains('chosen')));
   if(advanced){
    const finished=nodes.find(n=>Number(n.dataset.stage)===newlyCleared[0]);

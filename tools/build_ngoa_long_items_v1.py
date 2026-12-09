@@ -455,7 +455,35 @@ def payload(private_wly2=None) -> str:
         hashlib.sha256(f02_environment).hexdigest() != "cbec71f5a9d2828ac44e281e9974d87703602031fb8bf8bd268dfc062488f715"):
         raise ValueError("F02 Chapter II environment asset identity mismatch")
     f02_art = {"chapter-02": "data:image/webp;base64," + b64encode(f02_environment).decode("ascii")}
-    rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + "window.__NL_F02_CHAPTER_ART__=" + js_json(f02_art) + ";\n" + item_art
+    # R14: standalone asset inventory. Existing portrait provider remains authoritative.
+    f02_root = ROOT / "assets/ngoalong/ui/royal-crimson/f02"
+    f02_manifest = json.loads((f02_root / "modular-manifest.json").read_text(encoding="utf-8"))
+    f02_rows = f02_manifest["assets"]
+    f02_ui = {}
+    if len(f02_rows) != 15 or len({row["id"] for row in f02_rows}) != 15:
+        raise ValueError("F02 R14 modular inventory drift")
+    for row in f02_rows:
+        if row["kind"] != "ui":
+            continue
+        data = (f02_root / row["path"]).read_bytes()
+        blob_id = hashlib.sha1(("blob " + str(len(data)) + "\0").encode("ascii") + data).hexdigest()
+        if blob_id != row["gitSha"]:
+            raise ValueError("F02 modular asset identity mismatch: " + row["id"])
+        if row["format"] == "webp":
+            if data[:4] != b"RIFF" or data[8:12] != b"WEBP" or hashlib.sha256(data).hexdigest() != row["sha256"]:
+                raise ValueError("F02 raster asset drift: " + row["id"])
+            mime = "image/webp"
+        elif row["format"] == "svg":
+            if not data.startswith(b"<svg ") or b"<script" in data.lower():
+                raise ValueError("Invalid F02 vector asset: " + row["id"])
+            mime = "image/svg+xml"
+        else:
+            raise ValueError("Unknown F02 asset format")
+        f02_ui[row["id"]] = "data:" + mime + ";base64," + b64encode(data).decode("ascii")
+    f02_pack = {"revision":f02_manifest["revision"],"ui":f02_ui,"portraits":[row for row in f02_rows if row["kind"]=="portrait"]}
+    if len(f02_ui) != 11 or len(f02_pack["portraits"]) != 3:
+        raise ValueError("F02 modular pack missing layer")
+    rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + "window.__NL_F02_CHAPTER_ART__=" + js_json(f02_art) + ";\n" + "window.__NL_F02_MODULAR__=" + js_json(f02_pack) + ";\n" + item_art
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")
     if any(hero_systems.count(marker) != 1 for marker in placeholders) or "</script" in hero_systems.lower() or "</style" in hero_style.lower():
         raise ValueError("Invalid hero systems source or art/style placeholder")

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import subprocess
 import sys
@@ -1352,6 +1353,14 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 # canonical HTML / browser, with a disposable visual fixture.
                 # Do not weaken the original stage-1 capture, or claim earned progression.
                 fixture_original = page.evaluate("() => window.__P2_QA__.getGame()")
+                f02_motion_frames = []
+
+                def f02_motion_sample(count):
+                    for _ in range(count):
+                        with Image.open(io.BytesIO(page.screenshot(full_page=False))) as frame:
+                            f02_motion_frames.append(frame.convert("RGB"))
+                        page.wait_for_timeout(100)
+
                 try:
                     for stage_number, label in [(3, "ho-chan"), (4, "hoa-hung"), (5, "ly-giac")]:
                         page.evaluate("""n => {
@@ -1359,6 +1368,10 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             g.cleared=Array.from({length:n-1},(_,i)=>i+1);
                             window.__P2_QA__.setGame(g);
                         }""", stage_number)
+                        # Capture the native progression presentation before selecting
+                        # the next stage. The visual fixture does not represent earned wins.
+                        if stage_number > 3:
+                            f02_motion_sample(2)
                         selector = f'#view .stage[data-stage="{stage_number}"]'
                         target = page.locator(selector)
                         target.wait_for(state="visible", timeout=10000)
@@ -1367,7 +1380,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             '#view button[data-battle="'+n+'"]') &&
                             !!document.querySelector('#view [data-stage="'+n+'"].chosen')
                         """, arg=stage_number, timeout=10000)
-                        page.wait_for_timeout(500)
+                        f02_motion_sample(4)
+                        page.wait_for_timeout(350)
                         shot(f"F02-II-{stage_number:02d}-{label}-runtime", selector)
                         evidence = page.evaluate("""() => {
                             const root=document.querySelector('#view [data-rc-raid-route="1"]');
@@ -1377,6 +1391,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             const body=root?.querySelector('.rc-raid-dossier-body');
                             return {
                               cinematic:root?.dataset.rcCinematic||null,
+                              modularPack:root?.dataset.rcF02Pack||null,
+                              assetImages:[...(root?.querySelectorAll('img[data-f02-asset]')||[])].map(i=>({id:i.dataset.f02Asset,ready:i.complete&&i.naturalWidth>0})),
                               selected:root?.querySelector('[data-stage].chosen')?.dataset.stage,
                               chapter:root?.querySelector('[data-nl-chapter]')?.dataset.nlChapter,
                               stages:[...(root?.querySelectorAll('[data-stage]')||[])].filter(n=>n.getClientRects().length).map(n=>({id:n.dataset.stage,disabled:n.disabled,name:n.querySelector('strong')?.textContent})),
@@ -1401,6 +1417,10 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     page.evaluate("g => window.__P2_QA__.setGame(g)", fixture_original)
                     restored = page.evaluate("() => {const g=window.__P2_QA__.getGame();return {version:g.version,cleared:g.cleared};}")
                     assert restored["version"] == fixture_original["version"] and restored["cleared"] == fixture_original["cleared"], "F02 visual fixture restoration drift"
+                if f02_motion_frames:
+                    f02_gif = video_dir / "F02-chapter-II-runtime-vfx.gif"
+                    f02_motion_frames[0].save(f02_gif, save_all=True, append_images=f02_motion_frames[1:], duration=200, loop=0, optimize=True)
+                    screens[-1]["f02Motion"] = {"file":str(f02_gif.relative_to(output.parent)), "sha256":sha256(f02_gif), "samples":len(f02_motion_frames), "method":"actual Chromium frame samples from the disposable visual fixture; playback not realtime"}
 
 
                 # Record the battle separately, not the preceding navigation montage.
