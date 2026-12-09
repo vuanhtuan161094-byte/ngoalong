@@ -1349,8 +1349,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     page.wait_for_timeout(160)
                 shot("F02-chon-ai", '#view .stage[data-stage="1"]')
 
-                # R12: capture the exact Chapter II presentation in the same
-                # canonical HTML / browser, with a disposable visual fixture.
+                # R17: reuse the existing disposable visual fixture to cover all
+                # eight native chapters; preserve the three R16 Chapter II shots/GIF.
                 # Do not weaken the original stage-1 capture, or claim earned progression.
                 fixture_original = page.evaluate("() => window.__P2_QA__.getGame()")
                 f02_motion_frames = []
@@ -1360,6 +1360,23 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         with Image.open(io.BytesIO(page.screenshot(full_page=False))) as frame:
                             f02_motion_frames.append(frame.convert("RGB"))
                         page.wait_for_timeout(100)
+
+                def f02_select_stage(stage_number):
+                    # Other chapters keep their native stage buttons in the DOM,
+                    # but only the selected chapter is visible. Navigate via the
+                    # real chapter tab, then click the original native stage.
+                    chapter_id = page.evaluate("""n => window.__NL_RAID_CHAPTERS__().find(c=>c.stages.includes(n)).id""", stage_number)
+                    selector = f'#view .stage[data-stage="{stage_number}"]'
+                    target = page.locator(selector)
+                    if not target.is_visible():
+                        page.locator(f'#view button[data-rc-chapter-tab="{chapter_id}"]').click(timeout=10000)
+                    target.wait_for(state="visible", timeout=10000)
+                    target.click(timeout=10000)
+                    page.wait_for_function("""n => !!document.querySelector(
+                        '#view button[data-battle="'+n+'"]') &&
+                        !!document.querySelector('#view [data-stage="'+n+'"].chosen')
+                    """, arg=stage_number, timeout=10000)
+                    return selector
 
                 try:
                     for stage_number, label in [(3, "ho-chan"), (4, "hoa-hung"), (5, "ly-giac")]:
@@ -1372,14 +1389,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         # the next stage. The visual fixture does not represent earned wins.
                         if stage_number > 3:
                             f02_motion_sample(2)
-                        selector = f'#view .stage[data-stage="{stage_number}"]'
-                        target = page.locator(selector)
-                        target.wait_for(state="visible", timeout=10000)
-                        target.click(timeout=10000)
-                        page.wait_for_function("""n => !!document.querySelector(
-                            '#view button[data-battle="'+n+'"]') &&
-                            !!document.querySelector('#view [data-stage="'+n+'"].chosen')
-                        """, arg=stage_number, timeout=10000)
+                        selector = f02_select_stage(stage_number)
                         f02_motion_sample(4)
                         page.wait_for_timeout(350)
                         shot(f"F02-II-{stage_number:02d}-{label}-runtime", selector)
@@ -1409,6 +1419,41 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         evidence["visualFixture"] = "QA-only sequential clears; not earned gameplay"
                         screens[-1]["f02ChapterII"] = evidence
                         print("F02_CHAPTER_II", json.dumps(evidence, ensure_ascii=False), flush=True)
+                    # One real runtime capture per remaining chapter, at its
+                    # final native stage. Each includes all 2-4 local nodes.
+                    for stage_number, label in [(2,"I"),(8,"III"),(12,"IV"),(16,"V"),(20,"VI"),(24,"VII"),(28,"VIII")]:
+                        page.evaluate("""n => {
+                            const g=window.__P2_QA__.getGame();
+                            g.cleared=Array.from({length:n-1},(_,i)=>i+1);
+                            window.__P2_QA__.setGame(g);
+                        }""", stage_number)
+                        selector = f02_select_stage(stage_number)
+                        page.wait_for_timeout(400)
+                        shot(f"F02-R17-{label}-boss-{stage_number:02d}-runtime", selector)
+                        evidence = page.evaluate("""() => {
+                            const root=document.querySelector('#view [data-rc-raid-route="1"]');
+                            const group=window.__NL_RAID_CHAPTERS__().find(c=>c.id===root?.querySelector('[data-nl-chapter]')?.dataset.nlChapter);
+                            const stages=[...root.querySelectorAll('.stage[data-stage]')].filter(n=>n.getClientRects().length);
+                            const body=root.querySelector('.rc-raid-dossier-body');
+                            return {chapter:group?.id,expected:group?.stages,selected:Number(root.querySelector('.stage.chosen')?.dataset.stage),
+                              visible:stages.map(n=>Number(n.dataset.stage)),nativeTotal:root.querySelectorAll('.stage[data-stage]').length,
+                              tabs:root.querySelectorAll('[data-rc-chapter-tab]').length,pack:root.dataset.rcF02Pack,
+                              environment:root.dataset.rcF02Environment,
+                              nodes:stages.map(n=>({id:Number(n.dataset.stage),name:n.querySelector('strong')?.textContent,boss:n.dataset.rcRaidBoss==='1',
+                                heroId:n.querySelector('[data-raid-hero-id]')?.dataset.raidHeroId||null,portraitReady:!!n.querySelector('.rc-raid-portrait>img')?.naturalWidth,
+                                binding:n.dataset.rcF02Identity||null})),
+                              body:{height:body.clientHeight,scroll:body.scrollHeight},
+                              grid:root.querySelectorAll('[data-nl-intel-slot]').length,
+                              launch:Number(root.querySelector('button[data-battle]')?.dataset.battle),
+                              reward:root.querySelector('.rc-raid-rewards')?.innerText,
+                              saveVersion:window.__P2_QA__.getGame().version};
+                        }""")
+                        assert evidence["nativeTotal"] == 28 and evidence["tabs"] == 8, "R17 native campaign inventory drift"
+                        assert evidence["visible"] == evidence["expected"] and evidence["selected"] == evidence["launch"] == stage_number, "R17 native chapter selection drift"
+                        assert evidence["grid"] == 9 and evidence["saveVersion"] == fixture_original["version"], "R17 native formation or Save drift"
+                        evidence["visualFixture"] = "QA-only sequential clears; not earned gameplay"
+                        screens[-1]["f02R17"] = evidence
+                        print("F02_R17_CHAPTER", json.dumps(evidence, ensure_ascii=False), flush=True)
                 finally:
                     # The cinematic view hides stages outside its selected chapter.
                     # Restore the disposable fixture, then close this context as before.
@@ -1420,7 +1465,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 if f02_motion_frames:
                     f02_gif = video_dir / "F02-chapter-II-runtime-vfx.gif"
                     f02_motion_frames[0].save(f02_gif, save_all=True, append_images=f02_motion_frames[1:], duration=200, loop=0, optimize=True)
-                    screens[-1]["f02Motion"] = {"file":str(f02_gif.relative_to(output.parent)), "sha256":sha256(f02_gif), "samples":len(f02_motion_frames), "method":"actual Chromium frame samples from the disposable visual fixture; playback not realtime"}
+                    next(item for item in screens if item["name"] == "F02-II-05-ly-giac-runtime")["f02Motion"] = {"file":str(f02_gif.relative_to(output.parent)), "sha256":sha256(f02_gif), "samples":len(f02_motion_frames), "method":"actual Chromium frame samples from the disposable visual fixture; playback not realtime"}
 
 
                 # Record the battle separately, not the preceding navigation montage.

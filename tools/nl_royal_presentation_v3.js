@@ -808,18 +808,21 @@
   deck.append(tabs,panes);layout.classList.remove('nl-pane-scaling');layout.classList.add('rc-v3-world-atlas');layout.dataset.rcWorldComposed='1';layout.dataset.rcComponent='world-atlas';layout.style.transform='none';layout.style.transformOrigin='top left';layout.style.width='100%';layout.style.height='100%';layout.replaceChildren(scene,deck);
  }
 
- // F02 R12 Chapter II pilot. No new encounter, reward, selection authority or Save.
+ // F02 R17: one chapter-aware composer; Chapter II retains its accepted R16 art and geometry.
  // Existing stage buttons and launch action are never cloned or replaced.
- function composeCinematicChapterII(ctx){
+ function composeCinematicChapter(ctx){
   const {layout,scene,stages,panel,nodes,selected,raidSource,architecture,routeHead,routeTitle,routeCount,progress,fill,legend,svg,body,intel,chapter,v2,extras}=ctx;
   const chapters=window.__NL_RAID_CHAPTERS__?.();
-  if(!Array.isArray(chapters)||chapters.length!==8||nodes.length!==28||chapter?.dataset.nlChapter!=='nl-chapter-02')return false;
+  if(!Array.isArray(chapters)||chapters.length!==8||nodes.length!==28||!chapter?.dataset.nlChapter)return false;
   const group=chapters.find(c=>c.id===chapter.dataset.nlChapter),byStage=new Map(nodes.map(n=>[Number(n.dataset.stage),n]));
   const all=chapters.flatMap(c=>c.stages);
-  if(all.length!==28||new Set(all).size!==28||all.some(id=>!byStage.has(id))||!group||group.stages.length!==3||!group.stages.includes(selected))return false;
+  if(all.length!==28||new Set(all).size!==28||all.some(id=>!byStage.has(id))||!group||![2,3,4].includes(group.stages.length)||!group.stages.includes(selected))return false;
   const pilots=group.stages.map(id=>({id,node:byStage.get(id),enc:raidSource?.classicStage(id)}));
-  if(pilots.map(p=>p.enc?.npc?.name).join('|')!=='Hồ Chẩn|Hoa Hùng|Lý Giác')return false;
-  layout.dataset.rcCinematic='chapter-02';
+  if(pilots.some(p=>!p.enc?.npc?.name||p.enc.stage!==p.id))return false;
+  const chapterII=group.id==='nl-chapter-02';
+  if(chapterII&&pilots.map(p=>p.enc?.npc?.name).join('|')!=='Hồ Chẩn|Hoa Hùng|Lý Giác')return false;
+  layout.dataset.rcCinematic=group.id.replace(/^nl-/,'');
+  layout.dataset.rcChapterSize=String(pilots.length);
   const modular=window.__NL_F02_MODULAR__,ui=modular?.ui||{};
   if(modular?.revision==='R14'){
    layout.dataset.rcF02Pack='r14';
@@ -831,9 +834,11 @@
   };
   // New original environment includes the large fortress in the same perspective.
   // Do not duplicate it with the old small representative gate.
-  const environment=window.__NL_F02_CHAPTER_ART__?.['chapter-02'];
+  // Other chapters reuse existing production campaign scenery as REPRESENTATIVE,
+  // not as a verified or newly authored location-specific environment.
+  const environment=chapterII?window.__NL_F02_CHAPTER_ART__?.['chapter-02']:window.__NL_PREMIUM_SCENES__?.campaign;
   if(typeof environment==='string'&&environment.startsWith('data:image/webp;base64,')){
-   layout.dataset.rcF02Environment='chapter-02-hulao-luoyang';
+   layout.dataset.rcF02Environment=chapterII?'chapter-02-hulao-luoyang':'campaign-representative';
    stages.style.setProperty('--rc-f02-environment','url("'+environment+'")');
   }
   const tabs=document.createElement('nav');tabs.className='rc-cinematic-chapters';tabs.setAttribute('aria-label','Tám chương chiến dịch');
@@ -850,9 +855,10 @@
   const summary=document.createElement('div');summary.className='rc-cinematic-total';summary.textContent=chapters.length+' chương · '+all.length+' ải';tabs.append(summary);
   scene.prepend(tabs);
   const completed=pilots.filter(p=>p.node.classList.contains('done')).length;
-  routeTitle.textContent='II · '+group.name;routeCount.textContent=completed+'/'+pilots.length+' ải';
+  routeTitle.textContent=romans[chapters.indexOf(group)]+' · '+group.name;routeCount.textContent=completed+'/'+pilots.length+' ải';
   progress.setAttribute('aria-valuemax',String(pilots.length));progress.setAttribute('aria-valuenow',String(completed));fill.style.width=(100*completed/pilots.length)+'%';
-  const positions=[[19,48],[49,68],[80,54]];
+  // R16 Chapter II coordinates and curves remain exactly unchanged.
+  const positions=pilots.length===2?[[27,49],[73,63]]:pilots.length===3?[[19,48],[49,68],[80,54]]:[[14,42],[38,65],[62,43],[86,65]];
   nodes.forEach(n=>{n.dataset.rcCinematicOutside=group.stages.includes(Number(n.dataset.stage))?'0':'1';});
   pilots.forEach(({id,node,enc},i)=>{
    const [x,y]=positions[i];node.style.setProperty('--cin-x',x+'%');node.style.setProperty('--cin-y',y+'%');
@@ -863,6 +869,12 @@
     if(art.src){const portrait=raidPortraitNode(npc.name,art,enc.boss);const tags=[...mark.querySelectorAll('.rc-raid-stage-no,.rc-raid-boss-tag')];mark.replaceChildren(portrait,...tags);
      const identity=modular?.portraits?.find(p=>p.stage===id&&p.npcId===npc.id&&p.name===npc.name&&p.catalogueHeroId===art.id);
      if(identity)portrait.dataset.f02Asset=identity.id;
+     if(!chapterII)node.dataset.rcF02Identity=art.binding;
+    }else if(!chapterII){
+     // No verified hero match: retain the existing representative structure,
+     // never substitute an unrelated female portrait or invent a hero binding.
+     node.dataset.rcF02Identity='unbound';
+     mark.title='Biểu trưng đại diện · chưa có chân dung xác nhận';
     }
     const seal=document.createElement('span');seal.className='rc-f02-march-seal';
     const badge=node.disabled?'badge-locked':node.classList.contains('done')?'badge-cleared':'';
@@ -884,7 +896,10 @@
   }
   svg.setAttribute('viewBox','0 0 100 100');svg.replaceChildren();
   const route=(d,cls)=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);p.setAttribute('class',cls);p.setAttribute('fill','none');p.setAttribute('vector-effect','non-scaling-stroke');svg.append(p);};
-  const segments=['M 19 58 C 29 59 34 78 49 78','M 49 78 C 64 78 66 65 80 64'];
+  const segments=chapterII?['M 19 58 C 29 59 34 78 49 78','M 49 78 C 64 78 66 65 80 64']:positions.slice(1).map(([x,y],i)=>{
+   const [px,py]=positions[i],mid=(px+x)/2;
+   return 'M '+px+' '+(py+10)+' C '+mid+' '+(py+10)+' '+mid+' '+(y+10)+' '+x+' '+(y+10);
+  });
   for(let i=0;i<segments.length;i++){
    const d=segments[i],next=pilots[i+1].node,open=!next.disabled,done=pilots[i].node.classList.contains('done');
    route(d,'rc-raid-route-shadow');
@@ -1052,7 +1067,7 @@
   body.append(extras);
   const foot=document.createElement('footer');foot.className='rc-raid-launch';foot.append(launch);
   panel.replaceChildren(header,body,foot);
-  const cinematic=composeCinematicChapterII({layout,scene,stages,panel,nodes,selected,raidSource,architecture,routeHead,routeTitle,routeCount,progress,fill,legend,svg,body,intel,chapter,v2,extras});
+  const cinematic=composeCinematicChapter({layout,scene,stages,panel,nodes,selected,raidSource,architecture,routeHead,routeTitle,routeCount,progress,fill,legend,svg,body,intel,chapter,v2,extras});
   if(!cinematic&&sameDossier&&rcRaidDossierState.scrollTop>0)body.scrollTop=rcRaidDossierState.scrollTop;
   if(cinematic){
    if(changedSelection)layout.dataset.rcF02Effect='select';
