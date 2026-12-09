@@ -1353,7 +1353,10 @@ if(window.__P2_ENABLE_QA__){
     d08ProgressFixture:(heroId)=>{
       const g=structuredClone(game),dev=g.heroDevelopment?.heroes?.[heroId];
       if(!dev)throw Error('D08 development state missing');
-      const opts=nlhSourceOptions(heroId),seal=nlhSourceSeal(heroId);
+      // Use the existing hero-system QA projection across its private IIFE.
+      const hs=window.__NL_HERO_SYSTEMS_QA__;
+      if(!hs?.c07Audit||!hs?.c06Audit)throw Error('D08 hero audit unavailable');
+      const opts=hs.c07Audit(heroId).options,seal=hs.c06Audit(heroId).seal;
       if(!opts.length||!seal?.skillDescs?.length)throw Error('D08 source progress options unavailable');
       dev.mobileBuild={...(dev.mobileBuild||{}),weapon:8,destiny:opts[0].name,ranks:Object.fromEntries(opts.map((x,i)=>[x.name,i===0?7:4])),migration:'qa-d08-visual-only'};
       dev.inheritanceLevel=Math.min(3,seal.skillDescs.length);
