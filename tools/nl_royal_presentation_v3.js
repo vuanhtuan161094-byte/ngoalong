@@ -381,20 +381,9 @@
   const pack=window.__NL_F02_R18__;
   const entry=pack?.portraits?.[npc.id];
   if(!npc.heroId&&entry?.src&&raidNameKey(entry.name)===raidNameKey(npc.name)){
-   const card=pack?.fullbody?.[npc.id];
-   return {id:'',npcId:npc.id,src:entry.src,binding:'native-npc-art',fullbody:card&&raidNameKey(card.name)===raidNameKey(npc.name)?card.src:null};
+   return {id:'',npcId:npc.id,src:entry.src,binding:'native-npc-art'};
   }
   return raidPortrait(npc.name,npc.heroId,null);
- }
- function raidR18Fullbody(name,src,leader){
-  const button=document.createElement('button');button.type='button';button.className='rc-f02-fullbody-button';button.textContent='Xem toàn thân';
-  const dialog=document.createElement('dialog');dialog.className='rc-f02-fullbody-dialog';dialog.setAttribute('aria-label','Toàn thân '+name);
-  const image=document.createElement('img');image.src=src;image.alt='Ảnh toàn thân '+name;image.draggable=false;
-  const close=document.createElement('button');close.type='button';close.className='rc-f02-fullbody-close';close.textContent='Đóng';
-  close.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
-  dialog.append(close,image);leader.append(dialog);
-  button.addEventListener('click',()=>{if(!dialog.open&&typeof dialog.showModal==='function')dialog.showModal();});
-  return button;
  }
  function raidPortraitNode(name,art,boss){
   const frame=document.createElement('span');frame.className='rc-raid-portrait';frame.dataset.raidArtBinding=art.binding;
@@ -1052,7 +1041,7 @@
    const copy=document.createElement('div'),name=document.createElement('b');name.textContent=npc.name;
    copy.append(raidBadge(encounter?.boss?'BOSS · THỦ LĨNH':'THỦ LĨNH ĐỊCH',encounter?.boss?'boss':''),name);
    const note=document.createElement('small');note.textContent=art.binding==='native-npc-art'?'Chân dung NPC':art.binding==='catalogue-name'?'Chân dung đối chiếu theo tên':!art.src?'Chưa có chân dung xác nhận':'Chân dung theo hero ID';
-   copy.append(art.fullbody?raidR18Fullbody(npc.name,art.fullbody,leader):note);leader.append(copy);header.append(leader);
+   copy.append(note);leader.append(copy);header.append(leader);
   }
   const body=document.createElement('div');body.className='rc-raid-dossier-body';body.setAttribute('aria-label','Thông tin chuẩn bị xuất chiến, lộ trình chương và chiến thuật');body.tabIndex=0;
   const reward=panel.querySelector(':scope > .reward'),lines=[...panel.querySelectorAll(':scope > .line')],rewardLabel=[...panel.querySelectorAll(':scope > .tiny')].find(n=>n.textContent.includes('Chiến lợi phẩm'));

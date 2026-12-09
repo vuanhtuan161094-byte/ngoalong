@@ -519,8 +519,10 @@ def payload(private_wly2=None) -> str:
         target[asset_id] = {"name": row.get("name", ""), "asset": filename[:-5],
                             "src": "data:image/webp;base64," + b64encode(data).decode("ascii")}
     if (set(r18_pack["portraits"]) != r18_npcs or set(r18_pack["fullbody"]) != r18_cards
-            or "nl-chapter-01" not in r18_pack["environments"]):
+            or set(r18_pack["environments"]) != set(r18_chapters)):
         raise ValueError("F02 R18 incomplete approved assets")
+    # Owner: full-body cards are source-only. Validate and retain their files, never embed them.
+    del r18_pack["fullbody"]
     rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + "window.__NL_F02_CHAPTER_ART__=" + js_json(f02_art) + ";\n" + "window.__NL_F02_MODULAR__=" + js_json(f02_pack) + ";\n" + "window.__NL_F02_R18__=" + js_json(r18_pack) + ";\n" + item_art
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")
     if any(hero_systems.count(marker) != 1 for marker in placeholders) or "</script" in hero_systems.lower() or "</style" in hero_style.lower():

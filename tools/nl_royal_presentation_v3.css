@@ -3048,11 +3048,3 @@ body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="tru
 #app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"][data-rc-cinematic][data-rc-chapter-size="4"] .stage-grid>.stage[data-rc-cinematic-outside="0"] strong{min-width:0!important;width:100%;padding-left:8px!important;padding-right:8px!important;font-size:13px!important;overflow:hidden!important;text-overflow:ellipsis!important}
 #app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"][data-rc-cinematic][data-rc-f02-environment="campaign-representative"] .rc-raid-route-head h3{font-size:17px!important}
 #app.nl-rc-v3[data-nl-screen="campaign"] #view [data-rc-raid-route="1"][data-rc-cinematic][data-rc-cinematic="chapter-08"] .stage-grid>.stage[data-rc-cinematic-outside="0"] .rc-raid-stage-art{object-fit:contain!important;max-width:84px!important;max-height:84px!important}
-
-/* R18 owner-approved full-body card viewer; cosmetic only, no gameplay transaction. */
-#app.nl-rc-v3 #view .rc-f02-fullbody-button{justify-self:start;padding:2px 5px!important;min-height:0!important;font-size:10px!important;line-height:1.15!important;color:#ffe4a6!important;background:#38252c!important;border:1px solid #a58150!important;border-radius:4px!important;cursor:pointer}
-#app.nl-rc-v3 #view .rc-f02-fullbody-dialog:not([open]){display:none!important}
-#app.nl-rc-v3 #view .rc-f02-fullbody-dialog[open]{position:fixed!important;inset:0!important;margin:auto!important;width:min(90vw,440px)!important;max-width:90vw!important;height:auto!important;max-height:94vh!important;overflow:auto!important;padding:8px!important;border:1px solid #d6b477!important;border-radius:8px!important;background:#1e151a!important;color:#ffe6b4!important;box-shadow:0 12px 60px #000c!important}
-#app.nl-rc-v3 #view .rc-f02-fullbody-dialog::backdrop{background:#110d12ca}
-#app.nl-rc-v3 #view .rc-f02-fullbody-dialog>img{display:block!important;margin:auto!important;max-width:100%!important;width:auto!important;height:auto!important;max-height:82vh!important;object-fit:contain!important}
-#app.nl-rc-v3 #view .rc-f02-fullbody-close{display:block!important;margin:0 0 5px auto!important;cursor:pointer}

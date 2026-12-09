@@ -94,7 +94,16 @@ def main():
               and intel.locator('[data-nl-intel-slot="1"]').get_attribute("aria-label") == "Ô địch 2: Thương binh"
               and intel.locator('[data-nl-intel-slot="3"]').get_attribute("aria-label") == "Ô địch 4: Thương binh"
               and intel.locator('[data-nl-intel-slot="4"]').get_attribute("aria-label") == "Ô địch 5: Hỗ trợ"
-              and "Wiki chưa xác nhận" in intel.inner_text())
+              and intel.locator('.nl-intel-grid').is_visible())
+        # The cinematic preview intentionally hides the verbose provenance note;
+        # it remains player-accessible through the existing read-only disclosure.
+        disclosure = intel.get_by_role("button", name="Mở thông tin: Trinh sát địch")
+        disclosure.click()
+        dossier = page.get_by_role("dialog", name="Trinh sát địch")
+        dossier.wait_for(state="visible")
+        check("campaign reconnaissance retains unverified Wiki provenance in its live disclosure",
+              "Wiki chưa xác nhận" in dossier.inner_text())
+        dossier.get_by_role("button", name="Đóng ✕").click()
 
         page.evaluate(f"{qa}.beginBattle(1,'campaign')")
         counter_rows = page.evaluate(f"""() => {{

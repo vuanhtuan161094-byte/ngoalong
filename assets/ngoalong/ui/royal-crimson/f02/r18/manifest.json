@@ -3,7 +3,7 @@
   "revision": "R18",
   "baseline": "d45513ceb2547758137d1bb02764ddef00520430",
   "research": "fff3525d47da666a4be70034104afb8369400598",
-  "status": "LOCAL_ASSET_CANDIDATE",
+  "status": "SOURCE_COMPLETE_RUNTIME_PENDING",
   "assets": [
     {
       "id": "nl-npc-16",
@@ -88,7 +88,8 @@
       ],
       "classification": "OWNER_APPROVED_GENERATED_CARD",
       "sourceSha256": "bd33d2bb1850a06514c16d488b400979247ee76a1dd14568480c984355ef056a",
-      "note": "Original card border and lettering retained; not a transparent combat sprite."
+      "note": "Original card border and lettering retained; not a transparent combat sprite.",
+      "runtimePolicy": "ARCHIVE_ONLY; preserve bytes; do not embed or expose in campaign"
     },
     {
       "id": "nl-npc-25",
@@ -108,7 +109,8 @@
       ],
       "classification": "OWNER_APPROVED_GENERATED_CARD",
       "sourceSha256": "bd33d2bb1850a06514c16d488b400979247ee76a1dd14568480c984355ef056a",
-      "note": "Original card border and lettering retained; not a transparent combat sprite."
+      "note": "Original card border and lettering retained; not a transparent combat sprite.",
+      "runtimePolicy": "ARCHIVE_ONLY; preserve bytes; do not embed or expose in campaign"
     },
     {
       "id": "nl-npc-26",
@@ -128,7 +130,8 @@
       ],
       "classification": "OWNER_APPROVED_GENERATED_CARD",
       "sourceSha256": "bd33d2bb1850a06514c16d488b400979247ee76a1dd14568480c984355ef056a",
-      "note": "Original card border and lettering retained; not a transparent combat sprite."
+      "note": "Original card border and lettering retained; not a transparent combat sprite.",
+      "runtimePolicy": "ARCHIVE_ONLY; preserve bytes; do not embed or expose in campaign"
     },
     {
       "id": "nl-npc-27",
@@ -148,7 +151,8 @@
       ],
       "classification": "OWNER_APPROVED_GENERATED_CARD",
       "sourceSha256": "bd33d2bb1850a06514c16d488b400979247ee76a1dd14568480c984355ef056a",
-      "note": "Original card border and lettering retained; not a transparent combat sprite."
+      "note": "Original card border and lettering retained; not a transparent combat sprite.",
+      "runtimePolicy": "ARCHIVE_ONLY; preserve bytes; do not embed or expose in campaign"
     },
     {
       "id": "nl-chapter-01",
@@ -160,6 +164,126 @@
       "sha256": "f85afcd8bf1970825fa21b939a41355397c065ad77af9f26fdfd14e547235806",
       "source": "chapter-01-yellow-turban-changshe.webp",
       "classification": "GENERATED_CHAPTER_ART_CANDIDATE"
+    },
+    {
+      "id": "nl-chapter-03",
+      "kind": "environment",
+      "path": "chapter-03-puyang-guandu.webp",
+      "width": 766,
+      "height": 339,
+      "bytes": 101346,
+      "sha256": "4cc878eeaa98e632a4ad6f8432efe1024623f9cb0f56d43dd20be5b71d8aedfb",
+      "source": "R18-six-environment-atlas.png",
+      "sourceSha256": "321921a99cb98ea3c0cb6714b1a15af55b7447eb4684336d68fef527ac031472",
+      "crop": [
+        0,
+        0,
+        766,
+        339
+      ],
+      "classification": "GENERATED_CHAPTER_ART_CANDIDATE",
+      "masterSha256": "d528071654f68af767e039f1f1dacf33e97b359668003ff0119204a931831f70",
+      "note": "Native-width landscape derivative from separate atlas cell; no upscale, no UI baked into art."
+    },
+    {
+      "id": "nl-chapter-04",
+      "kind": "environment",
+      "path": "chapter-04-xinye-chibi.webp",
+      "width": 766,
+      "height": 339,
+      "bytes": 106742,
+      "sha256": "4327399f4e2ef011e901bfb87d126a1d27eec99b1a0ceaded7843547a67617c7",
+      "source": "R18-six-environment-atlas.png",
+      "sourceSha256": "321921a99cb98ea3c0cb6714b1a15af55b7447eb4684336d68fef527ac031472",
+      "crop": [
+        770,
+        0,
+        1536,
+        339
+      ],
+      "classification": "GENERATED_CHAPTER_ART_CANDIDATE",
+      "masterSha256": "651cc54a3e9050e76a3f6801c2eadfd6cbe3eb9302bb93f3998e8d6b94b9b4c0",
+      "note": "Native-width landscape derivative from separate atlas cell; no upscale, no UI baked into art."
+    },
+    {
+      "id": "nl-chapter-05",
+      "kind": "environment",
+      "path": "chapter-05-jiangling-hanzhong.webp",
+      "width": 766,
+      "height": 338,
+      "bytes": 116136,
+      "sha256": "5b0b414a663bd2ef8d3ba9a28eca771705141cec827bcc662f51ff10b6d7e49f",
+      "source": "R18-six-environment-atlas.png",
+      "sourceSha256": "321921a99cb98ea3c0cb6714b1a15af55b7447eb4684336d68fef527ac031472",
+      "crop": [
+        0,
+        343,
+        766,
+        681
+      ],
+      "classification": "GENERATED_CHAPTER_ART_CANDIDATE",
+      "masterSha256": "499980dae0416c6219573d135e10e3e5038e255e74f987037105a0dc68d643e0",
+      "note": "Native-width landscape derivative from separate atlas cell; no upscale, no UI baked into art."
+    },
+    {
+      "id": "nl-chapter-06",
+      "kind": "environment",
+      "path": "chapter-06-jingzhou-qishan.webp",
+      "width": 766,
+      "height": 338,
+      "bytes": 117748,
+      "sha256": "b705f3f25dd2ce3be941828ccfa50df7e71549aa7fc2a450acb75765cd6e20dd",
+      "source": "R18-six-environment-atlas.png",
+      "sourceSha256": "321921a99cb98ea3c0cb6714b1a15af55b7447eb4684336d68fef527ac031472",
+      "crop": [
+        770,
+        343,
+        1536,
+        681
+      ],
+      "classification": "GENERATED_CHAPTER_ART_CANDIDATE",
+      "masterSha256": "d7fb72f7700077d98be4a207b677bfe39f93a272495da7c87675d9dc1d4a69fa",
+      "note": "Native-width landscape derivative from separate atlas cell; no upscale, no UI baked into art."
+    },
+    {
+      "id": "nl-chapter-07",
+      "kind": "environment",
+      "path": "chapter-07-wuzhang-unification.webp",
+      "width": 766,
+      "height": 339,
+      "bytes": 110476,
+      "sha256": "477b59bd7e6172003f7b4a61b478b91824b57dd26ab155779dd8535769cbec67",
+      "source": "R18-six-environment-atlas.png",
+      "sourceSha256": "321921a99cb98ea3c0cb6714b1a15af55b7447eb4684336d68fef527ac031472",
+      "crop": [
+        0,
+        685,
+        766,
+        1024
+      ],
+      "classification": "GENERATED_CHAPTER_ART_CANDIDATE",
+      "masterSha256": "a98de7272bee0d3c382e3f12203e6f21ee8552a943fabd827781a2a2b6ed7919",
+      "note": "Native-width landscape derivative from separate atlas cell; no upscale, no UI baked into art."
+    },
+    {
+      "id": "nl-chapter-08",
+      "kind": "environment",
+      "path": "chapter-08-military-trials.webp",
+      "width": 766,
+      "height": 339,
+      "bytes": 115798,
+      "sha256": "a2fc02ed3350a19497e8d32cab87472bba1964e0c80cb677d7cac94691ff6756",
+      "source": "R18-six-environment-atlas.png",
+      "sourceSha256": "321921a99cb98ea3c0cb6714b1a15af55b7447eb4684336d68fef527ac031472",
+      "crop": [
+        770,
+        685,
+        1536,
+        1024
+      ],
+      "classification": "GENERATED_CHAPTER_ART_CANDIDATE",
+      "masterSha256": "cacdbf62ddf39a8c9b8f19ba80573f9c7185e1da7bfc99507fa4a2a96b79fee2",
+      "note": "Native-width landscape derivative from separate atlas cell; no upscale, no UI baked into art."
     }
   ],
   "preserved": [
@@ -168,12 +292,12 @@
     "P2",
     "Save v5"
   ],
-  "missingEnvironments": [
-    "nl-chapter-03",
-    "nl-chapter-04",
-    "nl-chapter-05",
-    "nl-chapter-06",
-    "nl-chapter-07",
-    "nl-chapter-08"
-  ]
+  "missingEnvironments": [],
+  "environmentSource": {
+    "generationId": "12393bf4-52a8-496c-8291-8e1c6530ddc3",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "321921a99cb98ea3c0cb6714b1a15af55b7447eb4684336d68fef527ac031472",
+    "method": "Six independent crop cells, native map dimensions; no upscaling."
+  }
 }
