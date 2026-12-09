@@ -1304,7 +1304,28 @@ if(window.__P2_ENABLE_QA__){
         if(picks.length<4)throw Error('D08 insufficient source models: '+slot);
         chosen.push(...picks);
       }
-      const bag=[...new Map(NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='PLAYABLE'&&x.category!=='equipment'&&!g.nlItemsV1?.stacks?.[x.id]).map(x=>[x.id,x])).values()].slice(0,48);
+      // Round-robin actual source categories, preferring distinct artwork.
+      // Desktop174 showed 46 reward-box records in the initial fixture.
+      const pool=[...new Map(NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='PLAYABLE'&&x.category!=='equipment'&&!g.nlItemsV1?.stacks?.[x.id]).map(x=>[x.id,x])).values()];
+      const groups=new Map();
+      for(const row of pool){const k=row.sourceCategory||row.category||'other';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(row);}
+      const bag=[],seen=new Set(),usedArt=new Set();
+      for(const distinct of [true,false]){
+        const queues=[...groups.values()].map(rows=>rows.slice());
+        let moved=true;
+        while(bag.length<48&&moved){
+          moved=false;
+          for(const q of queues){
+            while(q.length){
+              const row=q.shift();if(seen.has(row.id))continue;
+              const art=window.__NL_ITEM_ART__?.itemBinding(row)?.src;
+              if(distinct&&(!art||usedArt.has(art)))continue;
+              bag.push(row);seen.add(row.id);if(art)usedArt.add(art);moved=true;break;
+            }
+            if(bag.length===48)break;
+          }
+        }
+      }
       if(bag.length!==48)throw Error('D08 bag fixture insufficient');
       const grant=nlItemApi.grant(g,[...chosen.map(x=>({id:x.id,quantity:1})),...bag.map(x=>({id:x.id,quantity:1}))],'qa:d08:visual:grant');
       if(!grant.ok)throw Error('D08 grant: '+grant.code);g=grant.state;
@@ -1324,7 +1345,19 @@ if(window.__P2_ENABLE_QA__){
         }
         for(const id of Object.keys(g.heroDevelopment.materials||{}))g.heroDevelopment.materials[id]=Math.max(g.heroDevelopment.materials[id]||0,100);
       }
-      return {game:g,heroId,gear:ids.length,bag:bag.length,occupied:Object.keys(g.gear[heroId]).length,levels};
+      return {game:g,heroId,gear:ids.length,bag:bag.length,occupied:Object.keys(g.gear[heroId]).length,levels,compareUid:String(ids[1]),compareName:chosen[1].name,highUid:String(ids[0]),highName:chosen[0].name,bagGroups:[...new Set(bag.map(x=>x.sourceCategory||x.category))],distinctBagArt:usedArt.size};
+    },
+    // QA only: resolve the source options after the first fixture has become
+    // the active state. Desktop174 revealed that pre-install resolution used
+    // the earlier hero quality and left the displayed seal/destiny at rank 0.
+    d08ProgressFixture:(heroId)=>{
+      const g=structuredClone(game),dev=g.heroDevelopment?.heroes?.[heroId];
+      if(!dev)throw Error('D08 development state missing');
+      const opts=nlhSourceOptions(heroId),seal=nlhSourceSeal(heroId);
+      if(!opts.length||!seal?.skillDescs?.length)throw Error('D08 source progress options unavailable');
+      dev.mobileBuild={...(dev.mobileBuild||{}),weapon:8,destiny:opts[0].name,ranks:Object.fromEntries(opts.map((x,i)=>[x.name,i===0?7:4])),migration:'qa-d08-visual-only'};
+      dev.inheritanceLevel=Math.min(3,seal.skillDescs.length);
+      return {game:g,seal:seal.name,sealRank:dev.inheritanceLevel,destiny:opts[0].name,destinyRank:7};
     },
     // D01-R1 read-only projection from the one source-backed inventory authority.
     d01AuditHero:(heroId)=>{

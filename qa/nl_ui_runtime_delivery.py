@@ -1272,6 +1272,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 try:
                     assert d08_fixture["gear"]==28 and d08_fixture["bag"]==48 and d08_fixture["occupied"]==7
                     page.evaluate("g=>window.__P2_QA__.setGame(g)",d08_fixture["game"])
+                    d08_progress=page.evaluate("id=>window.__NL_ITEM_QA__.d08ProgressFixture(id)",d08_fixture["heroId"])
+                    page.evaluate("g=>window.__P2_QA__.setGame(g)",d08_progress["game"])
                     navigate("equipment")
                     chooser.select_option("0")
                     panel=page.locator('#view .nli-panel:visible').first
@@ -1283,16 +1285,31 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     grid=page.locator('#view .nli-panel[data-d08-grid="1"]:visible .nli-list')
                     assert grid.locator(':scope>.nli-gear').count()==12
                     shot("D08-D01-populated-gear-grid",'#view .nli-panel[data-d08-grid="1"]')
-                    grid.locator('.e04-item-open').first.hover()
+                    high=grid.locator('.nli-gear[data-uid="'+d08_fixture["highUid"]+'"] .e04-item-open')
+                    high.wait_for(state="visible")
+                    high.hover()
                     page.wait_for_selector('#d08-item-tooltip')
                     shot("D08-D01-native-tooltip","#d08-item-tooltip")
-                    grid.locator('.e04-item-open').first.click()
+                    high.click()
                     detail=page.locator('dialog.e04-item-dialog[open]')
                     detail.wait_for(state="visible")
                     shot("D08-D04-native-detail",'dialog.e04-item-dialog[open]')
                     detail.locator('.e04-item-close').click()
                     panel=page.locator('#view .nli-panel:visible').first
                     panel.locator('[data-nli-d08-grid]').click()
+                    # Compare two real populated items in the same slot, not an empty slot.
+                    panel.locator('[data-nli-search]').fill(d08_fixture["compareName"])
+                    compare=page.locator('#view .nli-list [data-nli-preview="'+d08_fixture["compareUid"]+'"]')
+                    compare.wait_for(state="visible")
+                    compare.click()
+                    panel=page.locator('#view .nli-panel:visible').first
+                    panel.locator('.nli-comparison [data-e04-item-open="comparison"]').click()
+                    comp=page.locator('dialog.e04-item-dialog[open] .nli-comparison')
+                    comp.wait_for(state="visible")
+                    assert comp.locator('.nli-compare-art img').count()==2
+                    shot("D08-D03-populated-comparison",'dialog.e04-item-dialog[open]')
+                    page.locator('dialog.e04-item-dialog[open] .e04-item-close').click()
+                    page.locator('#view .nli-panel:visible [data-nli-search]').fill("")
                     # Existing warehouse 6x4 grid, seeded with real IDs via native grant.
                     warehouse_option=chooser.locator('option').evaluate_all("els=>els.find(el=>/kho vật phẩm/i.test(el.textContent||''))?.value??null")
                     assert warehouse_option is not None
@@ -1313,8 +1330,17 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         if system=="equipment":
                             occupied=page.locator('.nlh-gear-art-slot[data-d01-uid]:not([data-d01-uid=""])')
                             assert occupied.count()==7
+                        if system=="inheritance":
+                            assert int(page.locator('.rc-c06-shell').get_attribute("data-c06-rank"))==d08_progress["sealRank"]>0
+                        if system=="destiny":
+                            # The older read-only smoke leaves a temporary preview; select
+                            # the actually equipped source option before capturing.
+                            choice=page.locator('.rc-c07-choice.equipped')
+                            choice.wait_for(state="visible")
+                            choice.click()
+                            assert int(page.locator('.rc-c07-shell').get_attribute("data-c07-level"))==d08_progress["destinyRank"]>0
                         shot("D08-"+label+"-populated",'.nlh-root[data-premium-system="'+system+'"]')
-                    screens[-1]["d08Fixture"]={k:v for k,v in d08_fixture.items() if k!="game"}
+                    screens[-1]["d08Fixture"]={**{k:v for k,v in d08_fixture.items() if k!="game"},**{k:v for k,v in d08_progress.items() if k!="game"}}
                     print("D08_VISUAL_FIXTURE",json.dumps(screens[-1]["d08Fixture"],ensure_ascii=False),flush=True)
                 finally:
                     page.evaluate("g=>window.__P2_QA__.setGame(g)",d08_original)

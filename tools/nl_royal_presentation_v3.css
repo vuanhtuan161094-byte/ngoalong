@@ -3093,3 +3093,16 @@ body>.d08-tooltip header small{display:block;color:#d8b98f;margin-top:3px}
 body>.d08-tooltip p{margin:5px 0;overflow-wrap:anywhere}
 body>.d08-tooltip .d08-tip-description{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhance{color:#f1d095;font-weight:600}body>.d08-tooltip .d08-tip-source{font-size:10px;color:#d3bca4}
+/* D08-R1 — Desktop174 evidence: an old comparison overlapped the icon grid
+   and pushed the page controls below the viewport. Keep the full comparison
+   in its existing dialog and reserve a compact non-overlapping launcher. */
+@media(min-width:1000px){
+#app#app #view .nli-panel[data-d08-grid] .nli-comparison:not(.e04-item-dialog-body *){flex:0 0 32px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:32px!important;max-height:32px!important;overflow:hidden!important;box-sizing:border-box!important;margin:3px 0!important;padding:3px 8px!important}
+#app#app #view .nli-panel[data-d08-grid] .nli-comparison:not(.e04-item-dialog-body *)>:not(header):not(.e04-item-open){display:none!important}
+#app#app #view .nli-panel[data-d08-grid] .nli-comparison:not(.e04-item-dialog-body *)>header{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;flex:1 1 auto!important;margin:0!important}
+#app#app #view .nli-panel[data-d08-grid] .nli-comparison:not(.e04-item-dialog-body *)>header>span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#app#app #view .nli-panel[data-d08-grid] .nli-comparison:not(.e04-item-dialog-body *)>.e04-item-open{position:static!important;flex:0 0 auto!important;min-height:24px!important;padding:2px 8px!important}
+#app#app #view .nli-panel[data-d08-grid][data-e04-r5-list] .nli-list{flex:1 1 0!important;min-height:0!important;max-height:none!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
+#app#app #view .nli-panel[data-d08-grid] .nli-pages{flex:0 0 27px!important;min-height:27px!important;margin:3px 0 0!important}
+#app#app #view .nli-panel [data-nli-d08-grid][aria-pressed="true"]{background:#c69a5f!important;color:#21141d!important;border-color:#ffe0a1!important;font-weight:700!important}
+}
