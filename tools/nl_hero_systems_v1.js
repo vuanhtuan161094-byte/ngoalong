@@ -1280,10 +1280,10 @@ if(nlhPreviousFormation)renderFormation=function(){
   const scene=window.__NL_PREMIUM_SCENES__?.battle;
   if(typeof scene==='string'&&scene.startsWith('data:image/'))field.style.setProperty('--e01-scene','url("'+scene+'")');
  }
- function deployPortrait(button,id){
+ function deployPortrait(button,id,lazy=false){
   const src=window.__NL_HERO_PORTRAIT__(id);
   if(!src){const mark=document.createElement('span');mark.className='e04-deploy-no-art';mark.textContent='Chưa có ảnh riêng';button.append(mark);return;}
-  const img=document.createElement('img');img.className='nl-native-hero-portrait';img.src=src;img.alt='';img.dataset.heroId=id;img.decoding='async';button.classList.add('nl-native-hero-bound');button.append(img);
+  const img=document.createElement('img');img.className='nl-native-hero-portrait';img.src=src;img.alt='';img.dataset.heroId=id;img.decoding='async';if(lazy)img.loading='lazy';button.classList.add('nl-native-hero-bound');button.append(img);
  }
  for(const button of slots){
   const i=Number(button.dataset.slot),id=game.slots[i];button.classList.add('nl-deploy-position');button.replaceChildren();
@@ -1303,7 +1303,7 @@ if(nlhPreviousFormation)renderFormation=function(){
   grid.append(button);
  }
  for(const button of buttons){
-  const id=button.dataset.chooseHero,h=nlhHero(id),d=game.hero[id]||{};button.classList.add('nl-deploy-card');button.replaceChildren();deployPortrait(button,id);
+  const id=button.dataset.chooseHero,h=nlhHero(id),d=game.hero[id]||{};button.classList.add('nl-deploy-card');button.replaceChildren();deployPortrait(button,id,true);
   const text=document.createElement('span');text.className='nl-deploy-card-copy';text.innerHTML='<b>'+hsEsc(h.name)+'</b><small>Cấp '+nlhFmt(d.level||1)+' · '+hsEsc(e01Desktop?deployTroopName(id):nlhCurrentTroop(id).name)+'</small><small>'+nlhFmt(d.troops||0)+' quân</small>';button.append(text);
   const badge=document.createElement('span');badge.className='nl-deploy-card-state';badge.textContent=game.slots.includes(id)?'Xuất trận':'Dự bị';button.append(badge);
   if(e01Desktop)button.dataset.e01Deployed=game.slots.includes(id)?'1':'0';pick.append(button);

@@ -210,3 +210,47 @@ body>.d09-tooltip .d09-tip-group>div{display:flex;justify-content:space-between;
   min-height:27px!important;padding:4px 8px!important;gap:5px!important;font-size:11px!important;
 }
 }
+/* FULL OPTIONS R3: high-rank source stats + auto comparison must not overlap
+   the native forge launcher. Keep both panes reachable within the viewport. */
+@media(min-width:1000px){
+#app#app#app #view .nli-panel[data-d09-armory] .d09-inspector:has(>.nli-comparison)>.nli-list{
+ overflow:auto!important;min-height:0!important;scrollbar-width:thin;
+}
+#app#app#app #view .nli-panel[data-d09-armory] .d09-inspector:has(>.nli-comparison)>.nli-list>.nli-gear[data-d09-selected="1"]{
+ flex:1 0 auto!important;min-height:216px!important;max-height:none!important;grid-template-rows:minmax(27px,auto) minmax(29px,auto) minmax(36px,1fr) auto auto auto auto!important;
+}
+#app#app#app #view .nli-panel[data-d09-armory] .d09-inspector>.nli-comparison{
+ flex:0 1 92px!important;max-height:92px!important;min-height:48px!important;overflow:auto!important;
+}
+#app#app#app #view .nli-panel[data-d09-armory] .d09-inspector .nli-list>.nli-gear>.e04-item-open{
+ position:relative!important;z-index:2!important;isolation:isolate;
+}
+#app#app#app #view .nlh-root[data-premium-system="equipment"] .d09-inspector:has(>.nli-comparison)>.nli-list>.nli-gear[data-d09-selected="1"]{
+ min-height:152px!important;grid-template-rows:minmax(21px,auto) minmax(22px,auto) minmax(22px,1fr) auto auto auto auto!important;
+}
+#app#app#app #view .nlh-root[data-premium-system="equipment"] .d09-inspector>.nli-comparison{
+ flex:0 0 auto!important;max-height:54px!important;min-height:27px!important;
+}
+}
+@media(min-width:1150px){
+/* Use the same header row for counts and navigation; reserve the remaining
+   shelf height for real item art rather than squeezing it between two bars. */
+#app#app#app #view .nlh-root[data-premium-system="equipment"] .nli-panel[data-d09-armory]>.d09-workbench{
+ grid-template-rows:94px minmax(0,1fr)!important;
+}
+#app#app#app #view .nlh-root[data-premium-system="equipment"] .d09-shelf{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:22px minmax(0,1fr)!important;gap:3px 8px!important;
+}
+#app#app#app #view .nlh-root[data-premium-system="equipment"] .d09-shelf .nli-tools{
+ grid-area:1/1/2/2!important;justify-content:flex-start!important;gap:10px!important;
+}
+#app#app#app #view .nlh-root[data-premium-system="equipment"] .d09-shelf .nli-pages{
+ grid-area:1/2/2/3!important;min-height:22px!important;gap:4px!important;
+}
+#app#app#app #view .nlh-root[data-premium-system="equipment"] .d09-shelf .nli-pages button{
+ min-height:21px!important;padding:2px 7px!important;
+}
+#app#app#app #view .nlh-root[data-premium-system="equipment"] .d09-shelf .d09-icon-grid{
+ grid-area:2/1/3/3!important;min-height:0!important;
+}
+}

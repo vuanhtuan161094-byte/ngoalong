@@ -3106,3 +3106,13 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app #view .nli-panel[data-d08-grid] .nli-pages{flex:0 0 27px!important;min-height:27px!important;margin:3px 0 0!important}
 #app#app #view .nli-panel [data-nli-d08-grid][aria-pressed="true"]{background:#c69a5f!important;color:#21141d!important;border-color:#ffe0a1!important;font-weight:700!important}
 }
+/* FULL OPTIONS R3: make the existing six-card semantic roster pages win
+   over the premium display rule; keep the full miniature diagram visible. */
+@media(min-width:1000px){
+#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .nl-deploy-roster .nl-deploy-card.nl-pane-hidden{display:none!important;}
+#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-formation-info{gap:5px!important;padding:8px!important;}
+#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-modifier{padding:4px 5px!important;}
+#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] h3.e01-section-title{margin:2px 0!important;padding-bottom:3px!important;white-space:nowrap;font-size:13px!important;}
+#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-mini-wrap{gap:3px!important;}
+#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-mini-grid span{height:19px!important;}
+}

@@ -735,6 +735,8 @@
   if(!description||!line)return;
   pill=head.querySelector('.pill');
   const currentLevel=Number(pill?.textContent.match(/\d+/)?.[0])||1;
+  const upgradeControl=line.querySelector('[data-upgrade]');
+  const capped=!!upgradeControl?.disabled&&/tối đa/i.test(upgradeControl.textContent||'');
   const showcase=document.createElement('section');showcase.className='rc-v3-building-showcase';
   const top=document.createElement('div');top.className='rc-v3-building-showcase-top';
   const bigMark=head.querySelector('.rc-v3-panel-mark')?.cloneNode(true);if(bigMark){bigMark.className='rc-v3-building-emblem';bigMark.setAttribute('aria-hidden','true');}
@@ -744,13 +746,14 @@
   const returnButton=document.createElement('button');returnButton.type='button';returnButton.className='rc-v3-building-back';returnButton.dataset.rcWorldOpenMap='1';returnButton.innerHTML=icon('city')+'<span>Toàn cảnh thành trì</span>';
   showcase.append(top,overview,returnButton);
   const transactionTitle=document.createElement('div');transactionTitle.className='rc-v3-building-transaction-title';
-  transactionTitle.innerHTML='<small>ĐIỀU HÀNH THÀNH TRÌ</small><h2>Chi phí nâng cấp</h2>';
+  transactionTitle.innerHTML='<small>ĐIỀU HÀNH THÀNH TRÌ</small><h2>'+(capped?'Đã đạt cấp tối đa':'Chi phí nâng cấp')+'</h2>';
   const levelTrack=document.createElement('div');levelTrack.className='rc-v3-building-level-track';
   const current=document.createElement('div');current.innerHTML='<small>CẤP HIỆN TẠI</small><b>Cấp '+currentLevel+'</b>';
-  const next=document.createElement('div');next.innerHTML='<small>CẤP SAU KHI NÂNG</small><b>Cấp '+(currentLevel+1)+'</b>';
+  const next=document.createElement('div');next.innerHTML=capped?'<small>TRẠNG THÁI</small><b>Đã tối đa</b>':'<small>CẤP SAU KHI NÂNG</small><b>Cấp '+(currentLevel+1)+'</b>';
   const arrow=document.createElement('span');arrow.className='rc-v3-building-level-arrow';arrow.textContent='›';
   levelTrack.append(current,arrow,next);
-  if(cost){
+  if(capped&&cost)cost.remove();
+  if(cost&&!capped){
    const raw=cost.textContent.trim(),items=raw.split('·').map(part=>part.trim()).filter(Boolean),resourceNames=[];
    for(const part of items){
     const clean=part.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu,' ').replace(/\s+/g,' ').trim();
@@ -762,11 +765,11 @@
    if(resourceNames.length){cost.classList.add('rc-v3-building-costs');cost.replaceChildren(...resourceNames);}
   }
   const resourceGroup=document.createElement('div');resourceGroup.className='rc-v3-building-resource-group';
-  if(cost?.classList.contains('rc-v3-building-costs')){
+  if(!capped&&cost?.classList.contains('rc-v3-building-costs')){
    const resourceHeading=document.createElement('small');resourceHeading.className='rc-v3-building-resource-heading';resourceHeading.textContent='TÀI NGUYÊN YÊU CẦU';
    resourceGroup.append(resourceHeading,cost);
   }
-  const costNote=document.createElement('p');costNote.className='rc-v3-building-native-note';costNote.textContent='Tài nguyên cần thiết lấy từ trạng thái thành chủ hiện tại.';
+  const costNote=document.createElement('p');costNote.className='rc-v3-building-native-note';costNote.textContent=capped?'Công trình đã đạt giới hạn hiện hành. Không cần thêm tài nguyên nâng cấp.':'Tài nguyên cần thiết lấy từ trạng thái thành chủ hiện tại.';
   const inner=document.createElement('div');inner.className='rc-v3-building-transaction-body';inner.append(transactionTitle,levelTrack);if(resourceGroup.childElementCount)inner.append(resourceGroup);inner.append(costNote,line);
   panel.replaceChildren(inner);panel.dataset.rcBuildingComposed='1';
   const layout=document.createElement('div');layout.className='rc-v3-building-layout';layout.append(showcase,panel);root.replaceChildren(layout);root.classList.add('rc-v3-building-screen');

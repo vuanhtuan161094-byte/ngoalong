@@ -1404,12 +1404,20 @@ if(window.__P2_ENABLE_QA__){
       const slots=window.NLItemEquipmentUI.SLOTS.slice(1).map(x=>x[0]);
       const rows=NL_ITEM_CATALOGUE.equipment.filter(x=>x.integration==='PLAYABLE'&&(x.requiredLevel||1)<=heroCap&&window.__NL_ITEM_ART__?.equipmentBinding(x,x.id)?.src);
       const sorted=rows.slice().sort((a,b)=>(Number(b.sourceQuality)||Number(b.rarity)||0)-(Number(a.sourceQuality)||Number(a.rarity)||0)||(Number(b.displayedLevel)||0)-(Number(a.displayedLevel)||0)||a.id.localeCompare(b.id));
-      const chosen=slots.map(slot=>sorted.find(x=>x.slot===slot));
-      if(chosen.some(x=>!x))throw Error('FULL_OPTIONS_MISSING_SLOT_MODEL');
+      const modelsBySlot=new Map(slots.map(slot=>[slot,sorted.filter(x=>x.slot===slot)]));
+      if([...modelsBySlot.values()].some(rows=>!rows.length))throw Error('FULL_OPTIONS_MISSING_SLOT_MODEL');
       const equippedCount=Math.min(g.roster.length,Math.floor((capacity-24)/slots.length));
       const equippedHeroes=g.roster.slice(0,equippedCount);
+      // A five-general high-end team, with varied high-quality gear for
+      // the other fully equipped heroes. Interleave slots in the bag for
+      // representative UI evidence instead of 24 copies of one spear.
+      const plans=equippedHeroes.map((id,index)=>({id,models:slots.map(slot=>{
+        const list=modelsBySlot.get(slot);
+        return list[index<team.length?0:1+(index-team.length)%Math.max(1,Math.min(5,list.length-1))]||list[0];
+      })}));
+      const usedModels=new Set(plans.flatMap(p=>p.models.map(x=>x.id)));
       const spareCount=capacity-equippedCount*slots.length;
-      const sparePool=sorted.filter(x=>!chosen.some(y=>y.id===x.id));
+      const sparePool=sorted.filter(x=>!usedModels.has(x.id));
       const spares=[];
       for(let i=0;i<spareCount;i++){
         const slot=slots[i%slots.length],model=sparePool.find(x=>x.slot===slot&&!spares.includes(x));
@@ -1421,8 +1429,8 @@ if(window.__P2_ENABLE_QA__){
           if(!r.ok)throw Error('FULL_OPTIONS_GRANT '+key+' '+r.code);g=r.state;
         }
       };
-      grant([...chosen.map(x=>({id:x.id,quantity:equippedCount})),...spares.map(x=>({id:x.id,quantity:1}))],'equipment');
-      const byModel=new Map(rows.map(x=>[x.id,x])),queues=new Map(chosen.map(x=>[x.id,[]]));
+      grant([...plans.flatMap(p=>p.models.map(x=>({id:x.id,quantity:1}))),...spares.map(x=>({id:x.id,quantity:1}))],'equipment');
+      const byModel=new Map(rows.map(x=>[x.id,x])),queues=new Map([...usedModels].map(id=>[id,[]]));
       for(const item of g.items){
         const model=byModel.get(item.base);item.lv=model.mobileEnhancement?.maxLevel||NL_ITEM_CATALOGUE.rules.reinforcement.maxLevel;
         if(!model.mobileEnhancement)item.refineLv=NL_ITEM_CATALOGUE.rules.refinement.maxLevel;
@@ -1437,10 +1445,13 @@ if(window.__P2_ENABLE_QA__){
         }
         queues.get(item.base)?.push(item.uid);
       }
-      for(const id of equippedHeroes)for(const model of chosen){
+      const interleaved=[];
+      for(const {id,models} of plans)for(const model of models){
         const uid=queues.get(model.id).shift(),r=nlItemApi.equip(g,id,uid,'qa:full-options:equip:'+id+':'+model.slot);
-        if(!r.ok)throw Error('FULL_OPTIONS_EQUIP '+id+' '+model.slot+' '+r.code);g=r.state;
+        if(!r.ok)throw Error('FULL_OPTIONS_EQUIP '+id+' '+model.slot+' '+r.code);g=r.state;interleaved.push(String(uid));
       }
+      const positions=new Map(interleaved.map((uid,index)=>[uid,index]));
+      g.items.sort((a,b)=>(positions.get(String(a.uid))??capacity)-(positions.get(String(b.uid))??capacity));
       // Fill distinct playable material kinds up to the native capacity, with
       // legal grant quantities. Ensure forge materials are included first.
       const bagRows=NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='PLAYABLE'&&x.category!=='equipment');

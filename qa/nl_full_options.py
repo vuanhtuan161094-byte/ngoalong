@@ -55,7 +55,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
         try:
             func()
         except Exception as exc:
-            report['errors'].append(name+': '+type(exc).__name__+': '+str(exc)[:500])
+            report['errors'].append(name+': '+type(exc).__name__+': '+str(exc)[:2500])
     def nav(tab):
         started=perf_counter()
         dock=page.locator(f'#rc-bottom-dock .nav[data-tab="{tab}"]')
@@ -122,8 +122,19 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                     if not hot.count():
                         raise RuntimeError('Native city hotspot missing: '+focus)
                     hot.click(timeout=10000)
-                    shot('city-'+focus,'#detail-building')
-                    page.locator('#detail-building [data-rc-world-open-map]').click(timeout=8000)
+                    # These two hotspots are native direct destinations, not
+                    # legacy building-detail windows. Prove the actual route.
+                    if focus=='barracks':
+                        page.wait_for_function("()=>document.querySelector('.nav.active[data-tab]')?.dataset.tab==='barracks'",timeout=10000)
+                        shot('city-barracks','.nl-rc-barracks-layout:visible')
+                    elif focus=='tavern':
+                        page.wait_for_function("()=>document.querySelector('.nav.active[data-tab]')?.dataset.tab==='heroes'",timeout=10000)
+                        if not page.locator('.nlh-root[data-premium-system="recruit"]:visible').count():
+                            page.locator('.nlh-system-button[data-nlh-target="recruit"]:visible').click(timeout=10000)
+                        shot('city-tavern','.nlh-root[data-premium-system="recruit"]:visible')
+                    else:
+                        shot('city-'+focus,'#detail-building')
+                        page.locator('#detail-building [data-rc-world-open-map]').click(timeout=8000)
                 run('city-'+focus,building)
                 if not page.locator('.city-visual').is_visible():
                     nav('city')
@@ -150,7 +161,16 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                 panel.locator('[data-nli-search]').fill(f['name'])
                 tile=page.locator(f'#view .d09-tile[data-uid="{f["uid"]}"]')
                 tile.click(timeout=10000)
-                page.locator('#view .nli-gear[data-d09-selected="1"]:visible .e04-item-open').click(timeout=10000)
+                selected=page.locator('#view .nli-gear[data-d09-selected="1"]:visible')
+                assert selected.get_attribute('data-uid')==f['uid']
+                forge_button=selected.locator('.e04-item-open')
+                forge_button.scroll_into_view_if_needed(timeout=5000)
+                try:
+                    forge_button.click(timeout=10000)
+                except Exception:
+                    shot('D04-forge-blocker','#view .nli-panel[data-d09-armory]')
+                    report['forgeHit']=forge_button.evaluate("""b=>{const r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {rect:{x:r.x,y:r.y,w:r.width,h:r.height},hit:hit?.outerHTML?.slice(0,700),inside:b.contains(hit)};}""")
+                    raise
                 dialog=page.locator('dialog.e04-item-dialog[open][data-d09-forge]')
                 shot('D04-cap-minus-one','dialog.e04-item-dialog[open][data-d09-forge]')
                 before=page.evaluate("uid=>{const g=__P2_QA__.getGame();return {level:g.items.find(i=>String(i.uid)===uid).lv,silver:g.silver,nonce:g.nlItemsV1.actionNonce,materials:structuredClone(g.nlItemsV1.stacks)}}",f['uid'])
