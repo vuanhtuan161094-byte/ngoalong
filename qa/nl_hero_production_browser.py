@@ -49,6 +49,14 @@ def open_recruit(page,hero_id):
     if confirmation.count():
         confirmation.first.click()
         assert not page.locator('.rc-recruit-success-shade:visible').count()
+def select_equipment_tile(bridge, key):
+    # D09 desktop uses a single visible native inspector. Select the real
+    # catalogue/owned tile before its original transaction button.
+    bridge.locator('[data-d09-armory]').wait_for(state='visible',timeout=10000)
+    tile=bridge.locator('[data-d09-select="'+key+'"]:visible')
+    tile.wait_for(state='visible',timeout=10000)
+    tile.click()
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     report={'viewport':[1280,720],'html_sha256':hashlib.sha256((ROOT/'index.html').read_bytes()).hexdigest(),'screens':[],'page_errors':[],'acceptance':'PENDING_OWNER_VISUAL_REVIEW'}
@@ -333,10 +341,12 @@ def main():
         assert bridge.locator('[data-nli-hero]').input_value()=='liu'
         bridge.locator('[data-nli-shop="1"]').click()
         bridge.locator('[data-nli-search]').fill("Thiết Kiếm")
-        bridge.locator('[data-nli-action="buy"][data-item="mdt-equip02-1"]').click()
+        select_equipment_tile(bridge, 'id:mdt-equip02-1')
+        bridge.locator('[data-nli-action="buy"][data-item="mdt-equip02-1"]:visible').click()
         uid=journey.evaluate("window.__P2_QA__.getGame().items.find(x=>x.base==='mdt-equip02-1').uid")
         bridge.locator('[data-nli-shop="0"]').click()
-        bridge.locator('[data-nli-action="equip"][data-uid="'+uid+'"]').click()
+        select_equipment_tile(bridge, 'uid:'+uid)
+        bridge.locator('[data-nli-action="equip"][data-uid="'+uid+'"]:visible').click()
         assert journey.evaluate("window.__P2_QA__.getGame().gear.liu.weapon")==uid
         journey.screenshot(path=str(OUT/'journey-equipment.png'))
         journey.locator('.nav[data-tab="formation"]').click()
@@ -409,11 +419,13 @@ def main():
         bridge.wait_for(state='visible',timeout=10000)
         bridge.locator('[data-nli-shop="1"]').click()
         bridge.locator('[data-nli-search]').fill("Thiết Kiếm")
-        weapon=bridge.locator('[data-nli-action="buy"][data-item="mdt-equip02-1"]')
+        select_equipment_tile(bridge, 'id:mdt-equip02-1')
+        weapon=bridge.locator('[data-nli-action="buy"][data-item="mdt-equip02-1"]:visible')
         weapon.click()
         earned_uid=earned.evaluate("window.__P2_QA__.getGame().items.find(x=>x.base==='mdt-equip02-1').uid")
         bridge.locator('[data-nli-shop="0"]').click()
-        bridge.locator('[data-nli-action="equip"][data-uid="'+earned_uid+'"]').click()
+        select_equipment_tile(bridge, 'uid:'+earned_uid)
+        bridge.locator('[data-nli-action="equip"][data-uid="'+earned_uid+'"]:visible').click()
         assert earned.evaluate("window.__P2_QA__.getGame().gear.liu.weapon")==earned_uid
         earned_target=earned.evaluate("window.__NL_CONTENT_C_QA__.nextNpc().n.id")
         attempts=[]
