@@ -119,7 +119,7 @@
     return ' data-e04-quality="'+quality+'" data-e04-quality-system="'+(mobile?'mobile':'legacy')+'" data-e04-enhance-band="'+band+'" data-e04-level="'+level+'" data-e04-cap="'+cap+'" data-e04-owned="'+(item?'1':'0')+'"';
   }
 
-  function makeView(pack,api,state,heroId,{tab='all',search='',shop=false,page=0,reinforceTargets={},previewUid=null,heroLoadout=false,heroName=null,compactLayout=false}={}){
+  function makeView(pack,api,state,heroId,{tab='all',search='',shop=false,page=0,reinforceTargets={},previewUid=null,heroLoadout=false,heroName=null,compactLayout=false,d08Grid=false}={}){
     if(!state||!state.hero||!state.hero[heroId])throw new Error('HERO_NOT_FOUND');
     const model=pack.equipment.filter(x=>x.integration==='PLAYABLE');
     const map=Object.fromEntries(model.map(x=>[x.id,x]));
@@ -141,8 +141,8 @@
     const compareRows=previewBonuses?Object.keys(statNames).map(key=>({key,label:statNames[key],before:Number(bonuses[key]||0),after:Number(previewBonuses[key]||0)}))
       .filter(row=>row.before!==row.after):[];
     const currentItem=previewItem&&owned.find(item=>String(item.uid)===String(equipped[previewItem.definition.slot]));
-    const comparisonArt=item=>item?equipmentArt(item.definition)+'<small>'+escape(item.definition.name)+'</small>':'<small>Chưa trang bị</small>';
-    const comparison=previewBonuses?'<section class="nli-comparison" aria-label="So sánh chỉ số trang bị"><header><strong>So sánh sau khi trang bị</strong><span>'+escape(previewItem.definition.name)+'</span></header><div class="nli-compare-art" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:5px 0"><div>'+comparisonArt(currentItem)+'</div><div>'+comparisonArt(previewItem)+'</div></div>'+
+    const comparisonArt=(item,label)=>'<b class="d08-compare-label">'+label+'</b>'+(item?equipmentArt(item.definition)+'<strong>'+escape(item.definition.name)+'</strong><small>'+escape(item.definition.rarity)+' · Cường hóa +'+Math.max(0,(item.lv||1)-1)+'</small>':'<small>Chưa trang bị</small>');
+    const comparison=previewBonuses?'<section class="nli-comparison" aria-label="So sánh chỉ số trang bị"><header><strong>So sánh sau khi trang bị</strong><span>'+escape(previewItem.definition.name)+'</span></header><div class="nli-compare-art" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:5px 0"><div>'+comparisonArt(currentItem,'Đang mặc')+'</div><div>'+comparisonArt(previewItem,'Xem trước')+'</div></div>'+
       (compareRows.length?'<div class="nli-compare-grid"><b>Thuộc tính</b><b>Hiện tại</b><b>Sau trang bị</b>'+compareRows.map(row=>'<span>'+escape(row.label)+'</span><span>'+money(row.before)+'</span><strong class="'+(row.after>row.before?'up':row.after<row.before?'down':'')+'">'+money(row.after)+(row.after>row.before?' (+'+money(row.after-row.before)+')':row.after<row.before?' (−'+money(row.before-row.after)+')':'')+'</strong>').join('')+'</div>':'<p>Không thay đổi chỉ số đang hiển thị.</p>')+'</section>':'';
     const setActivations=api.sets(state,heroId);
     const slotCards=SLOTS.slice(1).map(([slot,label])=>{
@@ -160,7 +160,7 @@
     const candidates=shop?model.filter(row=>['SHOP','SHOP_OR_AUTHORIZED_REWARD'].includes(row.acquisitionRule?.kind))
       .filter(row=>(tab==='all'||tab===row.slot)&&
         (!search||row.name.toLocaleLowerCase('vi-VN').includes(search.toLocaleLowerCase('vi-VN')))):ownedFiltered;
-    const perPage=heroLoadout?2:compactLayout?3:30,pages=Math.max(1,Math.ceil(candidates.length/perPage));
+    const perPage=heroLoadout?2:d08Grid&&compactLayout?12:compactLayout?3:30,pages=Math.max(1,Math.ceil(candidates.length/perPage));
     const currentPage=Math.min(Math.max(0,Math.floor(Number(page)||0)),pages-1);
     const visible=candidates.slice(currentPage*perPage,(currentPage+1)*perPage);
     const bagCards=(shop?[]:visible).map(item=>{
@@ -242,7 +242,7 @@
           (locked||!affordable(state,cost)?'disabled':'')+'>'+(locked?'Chưa mở':'Mua')+'</button></div></article>';
       }).join('');
     return '<style data-nli-style="1">'+STYLES+'</style>'+
-      '<section class="nli-panel '+(heroLoadout?'e04-loadout-panel':'')+'" data-nli-root="1" '+(heroLoadout?'data-nli-hero-loadout="1" data-d01-hero="'+escape(heroId)+'" data-d01-slots="7" data-d01-owned="'+owned.length+'"':'')+' aria-label="Trang bị">'+
+      '<section class="nli-panel '+(heroLoadout?'e04-loadout-panel':'')+'" data-nli-root="1" '+(!heroLoadout&&d08Grid&&compactLayout?'data-d08-grid="1" ':'')+(heroLoadout?'data-nli-hero-loadout="1" data-d01-hero="'+escape(heroId)+'" data-d01-slots="7" data-d01-owned="'+owned.length+'"':'')+' aria-label="Trang bị">'+
       '<header class="nli-heading"><h2>'+(heroLoadout?'Trang bị võ tướng <small class="d01-equipped-count">'+SLOTS.slice(1).filter(([s])=>equipped[s]||(s==='artifact'&&equipped.banner)).length+'/7 ô đang mặc</small>':'Trang bị · Kho chiến cụ')+'</h2>'+
       '<div class="nli-balance">Bạc: '+money(state.silver)+
       ' · Vàng: '+money(state.gold||0)+
@@ -252,7 +252,7 @@
       SLOTS.map(([key,label])=>'<button data-nli-tab="'+key+'" '+(tab===key?'aria-pressed="true"':'')+'>'+escape(label)+'</button>').join('')+'</div>'+
       '<label>Tìm trang bị <input type="search" data-nli-search="1" value="'+escape(search)+'" placeholder="Nhập tên trang bị"/></label>'+
       (heroLoadout?'':'<div class="nli-switch"><button data-nli-shop="0" '+(!shop?'aria-pressed="true"':'')+'>Kho của tôi</button>'+
-      '<button data-nli-shop="1" '+(shop?'aria-pressed="true"':'')+'>Tiệm trang bị</button></div>')+
+      '<button data-nli-shop="1" '+(shop?'aria-pressed="true"':'')+'>Tiệm trang bị</button>'+(compactLayout?'<button type="button" data-nli-d08-grid="1" aria-pressed="'+(d08Grid?'true':'false')+'">'+(d08Grid?'Lưới icon · Bật':'Lưới icon')+'</button>':'')+'</div>')+
       '<h3>Tướng '+escape(heroName||heroId)+' · Cấp '+Number(state.hero[heroId].level||1)+'</h3>'+
       '<div class="nli-slots '+(heroLoadout?'e04-loadout-slots':'')+'">'+slotCards+'</div>'+
       '<p class="nli-total"><strong>Chỉ số trang bị:</strong> '+byStat(bonuses)+'</p>'+
@@ -316,5 +316,5 @@
     return {render,dispose(){host.removeEventListener('click',handle);
       host.removeEventListener('input',search)}};
   }
-  return {SLOTS,STYLES,makeView,mount};
+  return {SLOTS,STYLES,makeView,mount,effectAttrs,statNames};
 });

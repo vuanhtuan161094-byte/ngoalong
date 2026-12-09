@@ -944,7 +944,8 @@ equipmentStats=function(heroId){
 };
 if(window.__NL_R03_QA__) window.__NL_R03_QA__.equipmentStats=equipmentStats;
 
-const nlItemSelected={heroId:null,tab:'all',search:'',shop:false,page:0,reinforceTargets:{},previewUid:null,compactLayout:true};
+const nlItemSelected={heroId:null,tab:'all',search:'',shop:false,page:0,reinforceTargets:{},previewUid:null,compactLayout:true,d08Grid:false};
+window.__NL_D08_GEAR_ATTRS__=item=>{const row=item&&NL_ITEM_CATALOGUE.equipment.find(x=>x.id===item.base);return row?window.NLItemEquipmentUI.effectAttrs(row,item,NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel):'';};
 function nlItemHeroEquipmentView(heroId){
   if(!game.hero?.[heroId])return '<div class="e04-loadout-empty">Chọn một võ tướng để xem trang bị.</div>';
   nlItemSelected.heroId=heroId;
@@ -1167,9 +1168,12 @@ function nlItemRefreshHeroEquipmentPanel(){
   if(body)body.scrollTop=scrollTop;
 }
 document.addEventListener('click',function(ev){
-  const control=ev.target.closest?.('[data-nli-action],[data-nli-tab],[data-nli-shop],[data-nli-page],[data-nli-pending],[data-nli-preview]');
+  const control=ev.target.closest?.('[data-nli-action],[data-nli-tab],[data-nli-shop],[data-nli-page],[data-nli-pending],[data-nli-preview],[data-nli-d08-grid]');
   if(!control || !control.closest('.nli-panel'))return;
   ev.preventDefault();ev.stopPropagation();
+  if(control.hasAttribute('data-nli-d08-grid')){
+    nlItemSelected.d08Grid=!nlItemSelected.d08Grid;nlItemSelected.page=0;nlItemRefreshEquipmentPanel();return;
+  }
   if(control.hasAttribute('data-nli-preview')){
     nlItemSelected.previewUid=control.getAttribute('data-nli-preview');
     nlItemRefreshEquipmentPanel();return;
@@ -1280,6 +1284,48 @@ document.addEventListener('input',function(ev){
 },true);
 if(window.__P2_ENABLE_QA__){
   window.__NL_ITEM_QA__={
+
+    // D08 isolated visual fixture: use the real grant/equip engine on a clone.
+    // It cannot mutate the live Save until the existing QA-only setGame call.
+    d08VisualFixture:()=>{
+      let g=structuredClone(game);const heroId=g.roster.includes('zhao')?'zhao':g.roster[0];
+      if(!heroId||!g.hero[heroId])throw Error('D08 hero fixture missing');
+      g.hero[heroId].level=Math.max(g.hero[heroId].level||1,Math.min(40,typeof nlhHeroCap==='function'?nlhHeroCap(heroId):40));
+      g.silver=Math.max(g.silver||0,100000000);g.grain=Math.max(g.grain||0,100000000);g.iron=Math.max(g.iron||0,1000000);
+      g.cleared=Array.from({length:28},(_,i)=>i+1);
+      g.nlContentC=g.nlContentC||{};g.nlContentC.mobileCommanderLevel=440;
+      if(g.nlClassicA)g.nlClassicA.merit=Math.max(g.nlClassicA.merit||0,1000000);
+      const slots=window.NLItemEquipmentUI.SLOTS.slice(1).map(x=>x[0]);
+      const chosen=[];
+      for(const slot of slots){
+        const rows=NL_ITEM_CATALOGUE.equipment.filter(x=>x.integration==='PLAYABLE'&&x.slot===slot&&(x.requiredLevel||1)<=g.hero[heroId].level&&window.__NL_ITEM_ART__?.equipmentBinding(x,x.id)?.src).sort((a,b)=>(Number(b.sourceQuality)||0)-(Number(a.sourceQuality)||0));
+        const indices=[0,Math.floor(rows.length/3),Math.floor(rows.length*2/3),rows.length-1];
+        const picks=[...new Set(indices.map(i=>rows[i]).filter(Boolean))];
+        if(picks.length<4)throw Error('D08 insufficient source models: '+slot);
+        chosen.push(...picks);
+      }
+      const bag=[...new Map(NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='PLAYABLE'&&x.category!=='equipment'&&!g.nlItemsV1?.stacks?.[x.id]).map(x=>[x.id,x])).values()].slice(0,48);
+      if(bag.length!==48)throw Error('D08 bag fixture insufficient');
+      const grant=nlItemApi.grant(g,[...chosen.map(x=>({id:x.id,quantity:1})),...bag.map(x=>({id:x.id,quantity:1}))],'qa:d08:visual:grant');
+      if(!grant.ok)throw Error('D08 grant: '+grant.code);g=grant.state;
+      const ids=grant.detail.created;const levels=[];
+      ids.forEach((uid,i)=>{const item=g.items.find(x=>x.uid===uid),row=chosen[i],cap=row.mobileEnhancement?.maxLevel||NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel||1;
+        item.lv=Math.max(1,Math.min(cap,1+Math.floor((cap-1)*[.8,.5,.22,0][i%4])));levels.push(item.lv);});
+      g.gear[heroId]={};
+      for(let i=0;i<slots.length;i++){const result=nlItemApi.equip(g,heroId,ids[i*4],'qa:d08:visual:equip:'+i);if(!result.ok)throw Error('D08 equip '+slots[i]+': '+result.code);g=result.state;}
+      if(g.heroDevelopment){
+        g.heroDevelopment.selectedHero=heroId;g.heroDevelopment.selectedSystem='equipment';
+        const dev=g.heroDevelopment.heroes[heroId];
+        if(dev){
+          const opts=typeof nlhSourceOptions==='function'?nlhSourceOptions(heroId):[];
+          const seal=typeof nlhSourceSeal==='function'?nlhSourceSeal(heroId):null;
+          dev.mobileBuild={...(dev.mobileBuild||{}),weapon:8,destiny:opts[0]?.name||null,ranks:Object.fromEntries(opts.map((x,i)=>[x.name,i===0?7:4])),migration:'qa-d08-visual-only'};
+          if(seal)dev.inheritanceLevel=Math.min(3,seal.skillDescs.length);
+        }
+        for(const id of Object.keys(g.heroDevelopment.materials||{}))g.heroDevelopment.materials[id]=Math.max(g.heroDevelopment.materials[id]||0,100);
+      }
+      return {game:g,heroId,gear:ids.length,bag:bag.length,occupied:Object.keys(g.gear[heroId]).length,levels};
+    },
     // D01-R1 read-only projection from the one source-backed inventory authority.
     d01AuditHero:(heroId)=>{
       const slots=window.NLItemEquipmentUI.SLOTS.slice(1).map(([slot,label])=>{
@@ -1494,10 +1540,11 @@ function e04EquipmentSettled(action,uid,before,after,openedDetail=null){
  e04ItemWindow=openedDetail;
  e04ItemMotion={key:'uid:'+uid,title,detail,level:after.lv,route,inline:!openedDetail,until:performance.now()+3000};
  if(!openedDetail&&typeof toast==='function')toast(title+' · '+detail);
- e04ItemSchedule();
+ e04ItemSchedule();setTimeout(e04ItemSchedule,3100);
 }
 function e04ItemSync(){
  e04ItemQueued=false;
+ if(d08Anchor&&!d08Anchor.isConnected)d08Close();
  const app=document.getElementById('app');if(!app)return;
  const panels=Array.from(document.querySelectorAll(e04ItemPanelSelector));
  for(const panel of panels){
@@ -1506,9 +1553,10 @@ function e04ItemSync(){
   if(panel.matches('.nli-panel'))e04R5Loadout(panel);
   for(const card of panel.querySelectorAll('.nli-list>.nli-gear,.nli-items-list>.nli-items-card')){
    // Inline settlement uses the real item and does not obstruct navigation.
-   const motion=e04ItemMotion,match=motion?.inline&&motion.route===app.dataset.nlScreen&&motion.key===e04ItemKey(card);
+   const motion=e04ItemMotion,match=motion?.inline&&performance.now()<motion.until&&motion.route===app.dataset.nlScreen&&motion.key===e04ItemKey(card);
    let status=card.querySelector(':scope>[data-e04-inline-settled]');
    if(match){
+    if(card.dataset.d08Settled!==String(motion.until)){card.dataset.d08Settled=String(motion.until);if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof card.animate==='function')card.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)',offset:.3},{filter:'brightness(1)'}],{duration:680,easing:'ease-out'});}
     if(!status){status=document.createElement('div');status.dataset.e04InlineSettled='1';status.setAttribute('role','status');status.style.cssText='grid-column:1/-1;color:#f1d18a;font-size:11px;font-weight:700;padding:3px 0;';card.append(status);}
     const message=motion.title+' · '+motion.detail;if(status.textContent!==message)status.textContent=message;
     if(status.dataset.e04ResultLevel!==String(motion.level))status.dataset.e04ResultLevel=String(motion.level);
@@ -1556,7 +1604,7 @@ function e04ItemSync(){
  body.append(card);dialog.append(head,body);
  if(e04ItemMotion?.key===key&&performance.now()<e04ItemMotion.until){
   dialog.dataset.e04ItemSettled='1';
-  if(key!=='comparison'){const sparks=document.createElement('div');sparks.className='e04-forge-sparks';sparks.setAttribute('aria-hidden','true');const n=6+2*Number(dialog.dataset.e04EnhanceBand||0);for(let i=0;i<n;i++){const p=document.createElement('i');p.style.setProperty('--a',i*360/n+'deg');p.style.setProperty('--d',i%3*65+'ms');sparks.append(p);}visual.append(sparks);}
+  if(key!=='comparison'){const sparks=document.createElement('div');sparks.className='e04-forge-sparks';sparks.setAttribute('aria-hidden','true');const n=12+3*Number(dialog.dataset.e04EnhanceBand||0);for(let i=0;i<n;i++){const p=document.createElement('i');p.style.setProperty('--a',i*360/n+'deg');p.style.setProperty('--d',i%3*65+'ms');sparks.append(p);}visual.append(sparks);}
   const banner=document.createElement('div');banner.className='e04-item-settled';banner.setAttribute('role','status');banner.textContent=e04ItemMotion.title+' · '+e04ItemMotion.detail;head.after(banner);
  }
  panel.append(dialog);
@@ -1594,6 +1642,66 @@ document.addEventListener('click',ev=>{
  e04ItemWindow={owner:e04ItemOwner(panel),key:button.dataset.e04ItemOpen,route:document.getElementById('app')?.dataset.nlScreen};
  e04ItemMotion=null;e04ItemSchedule();
 },true);
+
+
+/* D08: one read-only, viewport-clamped tooltip, shared by existing native cards.
+ * No Save writes, catalogue mutation, or duplicated transaction controls. */
+let d08Tip=null,d08Anchor=null;
+const d08Selector='#view .nli-list>.nli-gear,#view .nli-items-list>.nli-items-card,#view .nlh-gear-art-slot[data-d01-uid]:not([data-d01-uid=""]),#view .nli-slot[data-d01-uid]:not([data-d01-uid=""])';
+function d08Close(){
+ if(d08Anchor?.getAttribute('aria-describedby')==='d08-item-tooltip')d08Anchor.removeAttribute('aria-describedby');
+ d08Tip?.remove();d08Tip=null;d08Anchor=null;
+}
+function d08Position(){
+ if(!d08Anchor?.isConnected||!d08Tip||!d08Anchor.getClientRects().length){d08Close();return;}
+ const r=d08Anchor.getBoundingClientRect(),w=d08Tip.offsetWidth,h=d08Tip.offsetHeight;
+ const x=r.right+w+12<=innerWidth?r.right+8:Math.max(8,r.left-w-8);
+ d08Tip.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';
+ d08Tip.style.top=Math.max(8,Math.min(r.top,innerHeight-h-8))+'px';
+}
+function d08Show(card){
+ if(!card?.isConnected||card===d08Anchor||innerWidth<1000||document.querySelector('dialog[open]'))return;
+ d08Close();
+ const uid=card.dataset.uid||card.dataset.d01Uid;
+ const item=uid&&game.items?.find(x=>String(x.uid)===String(uid));
+ const id=item?.base||card.dataset.nlArtItem||card.dataset.d01ModelId;
+ const row=id&&NL_ITEM_CATALOGUE.equipment.find(x=>x.id===id&&x.integration==='PLAYABLE');
+ const isGear=!!row;
+ const name=row?.name||card.querySelector('header strong,:scope>b')?.textContent?.trim();
+ if(!name)return;
+ const img=card.querySelector('img[data-art-item-id],img.nli-item-atlas-icon,img.nli-icon');
+ const detail=card.querySelector('.d02-item-detail')||card;
+ const tooltip=document.createElement('aside');tooltip.id='d08-item-tooltip';tooltip.className='d08-tooltip';tooltip.setAttribute('role','tooltip');
+ const color=getComputedStyle(card).getPropertyValue('--e04-quality-color').trim()||getComputedStyle(card).getPropertyValue('--d02-frame').trim()||'#d8b676';
+ tooltip.style.setProperty('--d08-accent',color);
+ const head=document.createElement('header'),names=document.createElement('div'),title=document.createElement('b'),quality=document.createElement('small');
+ title.textContent=name;quality.textContent=isGear?[row.rarity,Number.isInteger(row.sourceQuality)?'Phẩm nguồn '+row.sourceQuality:null].filter(Boolean).join(' · '):(card.dataset.d02Quality||card.dataset.nlArtRarity||'Vật phẩm');
+ if(img?.src){const preview=document.createElement('img');preview.src=img.src;preview.alt='';head.append(preview);}
+ names.append(title,quality);head.append(names);tooltip.append(head);
+ const add=(text,cls='')=>{if(!text?.trim())return;const p=document.createElement('p');p.className=cls;p.textContent=text.trim();tooltip.append(p);};
+ if(isGear){
+  const cap=row.mobileEnhancement?.maxLevel||NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel||1;
+  add((window.NLItemEquipmentUI.SLOTS.find(s=>s[0]===row.slot)?.[1]||row.slot)+' · '+(row.mobileEnhancement?'Cấp Wiki '+(row.displayedLevel||0):'Yêu cầu Lv '+(row.requiredLevel||1)));
+  if(item)add('Cường hóa +'+Math.max(0,(item.lv||1)-1)+' · Lv '+(item.lv||1)+'/'+cap+' · Tinh luyện '+(item.refineLv||0),'d08-tip-enhance');
+  const labels=window.NLItemEquipmentUI.statNames||{};
+  add(Object.entries(row.stats||{}).filter(([k,v])=>labels[k]&&Number(v)>0).map(([k,v])=>labels[k]+': +'+Number(v).toLocaleString('vi-VN')).join(' · '),'d08-tip-stats');
+  if(Object.values(game.gear||{}).some(slots=>Object.values(slots||{}).some(v=>uid!=null&&String(v)===String(uid))))add('Đang được trang bị','d08-tip-enhance');
+ }else{
+  add(detail.querySelector(':scope>small')?.textContent||'');
+  add(detail.querySelector(':scope>p')?.textContent||'','d08-tip-description');
+ }
+ const binding=img?.dataset.artBinding;
+ if(binding)add(({representative:'Ảnh đại diện cùng nhóm','generated-category':'Ảnh đại diện cùng nhóm','source-id':'Ảnh nguồn theo ID','source-crosswalk':'Ảnh nguồn đối chiếu','source-shared':'Ảnh nguồn dùng chung'})[binding]||'Ảnh minh họa dự án','d08-tip-source');
+ add(card.matches('.nlh-gear-art-slot,.nli-slot')?'Thông tin trang bị đang mặc':'Chi tiết và thao tác trong cửa sổ vật phẩm','d08-tip-source');
+ document.body.append(tooltip);d08Tip=tooltip;d08Anchor=card;card.setAttribute('aria-describedby',tooltip.id);d08Position();
+}
+document.addEventListener('pointerover',e=>{const card=e.target.closest?.(d08Selector);if(card)d08Show(card);},true);
+document.addEventListener('pointerout',e=>{if(d08Anchor&&d08Anchor.contains(e.target)&&!d08Anchor.contains(e.relatedTarget))d08Close();},true);
+document.addEventListener('focusin',e=>{const card=e.target.closest?.(d08Selector);if(card)d08Show(card);else d08Close();},true);
+document.addEventListener('focusout',e=>{if(d08Anchor&&d08Anchor.contains(e.target)&&!d08Anchor.contains(e.relatedTarget))d08Close();},true);
+document.addEventListener('click',d08Close,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')d08Close();},true);
+window.addEventListener('resize',d08Close);document.addEventListener('scroll',d08Close,true);
 
 // R5: independent read-only presentation windows; executable controls remain native.
 let e04R5ReadDialog=null;

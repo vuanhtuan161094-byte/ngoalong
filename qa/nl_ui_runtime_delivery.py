@@ -1264,6 +1264,63 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 page.locator("dialog.e04-item-dialog .e04-item-close").click()
                 screens[-1]["nativeReinforcement"] = {"before": reinforcement_before, "after": reinforcement_after}
 
+
+                # D08: additional populated visual captures, strictly disposable.
+                # Preserve the earned flow and its original settlement checks.
+                d08_original = page.evaluate("()=>structuredClone(window.__P2_QA__.getGame())")
+                d08_fixture = page.evaluate("()=>window.__NL_ITEM_QA__.d08VisualFixture()")
+                try:
+                    assert d08_fixture["gear"]==28 and d08_fixture["bag"]==48 and d08_fixture["occupied"]==7
+                    page.evaluate("g=>window.__P2_QA__.setGame(g)",d08_fixture["game"])
+                    navigate("equipment")
+                    chooser.select_option("0")
+                    panel=page.locator('#view .nli-panel:visible').first
+                    toggle=panel.locator('[data-nli-d08-grid]')
+                    toggle.wait_for(state="visible")
+                    if toggle.get_attribute("aria-pressed")!="true":
+                        toggle.click()
+                    page.wait_for_selector('#view .nli-panel[data-d08-grid="1"] .nli-list>.nli-gear')
+                    grid=page.locator('#view .nli-panel[data-d08-grid="1"]:visible .nli-list')
+                    assert grid.locator(':scope>.nli-gear').count()==12
+                    shot("D08-D01-populated-gear-grid",'#view .nli-panel[data-d08-grid="1"]')
+                    grid.locator('.e04-item-open').first.hover()
+                    page.wait_for_selector('#d08-item-tooltip')
+                    shot("D08-D01-native-tooltip","#d08-item-tooltip")
+                    grid.locator('.e04-item-open').first.click()
+                    detail=page.locator('dialog.e04-item-dialog[open]')
+                    detail.wait_for(state="visible")
+                    shot("D08-D04-native-detail",'dialog.e04-item-dialog[open]')
+                    detail.locator('.e04-item-close').click()
+                    panel=page.locator('#view .nli-panel:visible').first
+                    panel.locator('[data-nli-d08-grid]').click()
+                    # Existing warehouse 6x4 grid, seeded with real IDs via native grant.
+                    warehouse_option=chooser.locator('option').evaluate_all("els=>els.find(el=>/kho vật phẩm/i.test(el.textContent||''))?.value??null")
+                    assert warehouse_option is not None
+                    chooser.select_option(warehouse_option)
+                    bag=page.locator('#view [data-d02-layout]:visible')
+                    bag.wait_for(state="visible")
+                    bag.locator('.nli-items-switch [data-nli-item-mode="bag"]').click()
+                    page.wait_for_selector('#view [data-d02-layout] .nli-items-card')
+                    assert bag.locator('.nli-items-list>.nli-items-card').count()==24
+                    shot("D08-D02-populated-warehouse",'#view [data-d02-layout]')
+                    bag.locator('.nli-items-card .d02-select').first.hover()
+                    page.wait_for_selector('#d08-item-tooltip')
+                    shot("D08-D02-warehouse-tooltip","#d08-item-tooltip")
+                    navigate("heroes")
+                    for system,label in [("equipment","D03"),("specialWeapon","D05"),("inheritance","D06"),("destiny","D07")]:
+                        page.locator('.nlh-system-button[data-nlh-target="'+system+'"]').click()
+                        page.wait_for_selector('.nlh-root[data-premium-system="'+system+'"]',state="visible")
+                        if system=="equipment":
+                            occupied=page.locator('.nlh-gear-art-slot[data-d01-uid]:not([data-d01-uid=""])')
+                            assert occupied.count()==7
+                        shot("D08-"+label+"-populated",'.nlh-root[data-premium-system="'+system+'"]')
+                    screens[-1]["d08Fixture"]={k:v for k,v in d08_fixture.items() if k!="game"}
+                    print("D08_VISUAL_FIXTURE",json.dumps(screens[-1]["d08Fixture"],ensure_ascii=False),flush=True)
+                finally:
+                    page.evaluate("g=>window.__P2_QA__.setGame(g)",d08_original)
+                    assert page.evaluate("()=>window.__P2_QA__.getGame().version")==d08_original["version"]
+                    assert page.evaluate("()=>window.__P2_QA__.getGame().cleared")==d08_original["cleared"]
+
                 # Native city resource ticks rerender the entire view every 10s.
                 # Capture this read-only sequence within one controlled clock
                 # window, without bypassing any click, native route, or image.
