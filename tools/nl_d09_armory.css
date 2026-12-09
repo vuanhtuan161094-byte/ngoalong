@@ -199,3 +199,14 @@ body>.d09-tooltip .d09-tip-group>div{display:flex;justify-content:space-between;
 #app#app#app #view .nlh-root[data-premium-system="equipment"] .nli-panel[data-d09-armory]>.d09-workbench{grid-template-rows:88px minmax(0,1fr)!important;}
 #app#app#app #view .nlh-root[data-premium-system="equipment"] .nli-panel[data-d09-armory] .d09-tile>img{inset:3px!important;width:calc(100% - 6px)!important;height:calc(100% - 6px)!important;}
 }
+/* D09-R3: Desktop179 showed the global roster launcher covering the native
+   loadout launcher in the right header. Keep both actual controls reachable.
+   The left portrait stage has a free top-left header area above its first slot. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+#app#app#app #view .nlh-root[data-premium-system="equipment"]>.rc-v3-hero-quick-actions{
+  left:14px!important;right:auto!important;top:10px!important;justify-content:flex-start!important;
+}
+#app#app#app #view .nlh-root[data-premium-system="equipment"]>.rc-v3-hero-quick-actions>.rc-v3-hero-quick-button{
+  min-height:27px!important;padding:4px 8px!important;gap:5px!important;font-size:11px!important;
+}
+}

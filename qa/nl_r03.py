@@ -57,6 +57,29 @@ def visible_window(page, selector):
     raise AssertionError(f"No visible pane contains {selector}; windows={windows}; matches={matches}")
 
 
+def chapter_tab_for_stage(page, stage):
+    # R17/F02 replaced the old flat stage pages with eight real chapter tabs.
+    # Resolve the chapter from the same native catalogue as the runtime.
+    chapter = page.evaluate(
+        "n=>window.__NL_RAID_CHAPTERS__().find(c=>c.stages.includes(n))?.id",
+        stage,
+    )
+    assert chapter, f"No native chapter for stage {stage}"
+    return visible_window(page, f'button[data-rc-chapter-tab="{chapter}"]')
+
+
+def reveal_campaign_stage(page, stage):
+    selector = f'#view .stage[data-stage="{stage}"]'
+    target = page.locator(selector)
+    if not target.is_visible():
+        chapter = chapter_tab_for_stage(page, stage)
+        assert chapter.is_enabled(), f"Chapter for unlocked stage {stage} is not reachable"
+        chapter.click(timeout=10000)
+    target.wait_for(state="visible", timeout=10000)
+    assert target.count() == 1, f"Stage {stage} must retain its unique native button"
+    return target
+
+
 def choose_branch(page, hero, branch):
     # The branch selector and its action live in one row. Keep the action
     # scoped to that row and perform it immediately; rescanning all five
@@ -97,8 +120,12 @@ def run():
         if not nav.is_visible():
             page.locator('#rc-open-menu').click()
         nav.click()
-        stage25 = visible_window(page, '[data-stage="25"]')
-        check("late encounter 25 stays locked until the first 24 campaign wins", stage25.count() == 1 and stage25.is_visible() and stage25.is_disabled())
+        locked_chapter = chapter_tab_for_stage(page, 25)
+        stage25 = page.locator('#view .stage[data-stage="25"]')
+        # A future chapter is intentionally hidden and cannot be opened before
+        # its prerequisite. Assert both its visible chapter gate and the
+        # underlying unique disabled stage, rather than forcing a hidden click.
+        check("late encounter 25 stays locked until the first 24 campaign wins", locked_chapter.is_visible() and locked_chapter.is_disabled() and stage25.count() == 1 and stage25.is_disabled())
 
         # Give QA fixtures five original hero classes and ample real resources.
         fixture = state(page)
@@ -261,10 +288,13 @@ def run():
         if not nav.is_visible():
             page.locator('#rc-open-menu').click()
         nav.click()
-        stage25 = visible_window(page, '[data-stage="25"]')
-        stage26 = visible_window(page, '[data-stage="26"]')
-        check("stage 25 opens after real preceding-clearance state and stage 26 remains gated", not stage25.is_disabled() and stage26.is_disabled())
-        visible_window(page, '[data-stage="25"]').click()
+        stage25 = reveal_campaign_stage(page, 25)
+        stage26 = page.locator('#view .stage[data-stage="26"]')
+        check("stage 25 opens after real preceding-clearance state and stage 26 remains gated", stage25.is_visible() and stage25.is_enabled() and stage26.count() == 1 and stage26.is_visible() and stage26.is_disabled())
+        stage25.click(timeout=10000)
+        page.wait_for_function("""() => !!document.querySelector(
+            '#view [data-stage="25"].chosen') && !!document.querySelector(
+            '#view button[data-battle="25"]')""", timeout=10000)
         visible_window(page, '[data-battle="25"]').click()
         first = page.evaluate("window.__P2_QA__.getBattle()")
         check("stage 25 starts a real battle with its visible defensive rule", first["r03Encounter"]["id"] == "r03-bulwark" and "thế thủ" in page.locator('[data-r03-encounter]').inner_text() and all(any(e["kind"] == "guard" for e in unit["effects"]) for unit in first["e"][:2]))
