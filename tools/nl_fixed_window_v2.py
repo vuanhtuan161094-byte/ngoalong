@@ -47,6 +47,21 @@ def presentation_bundle() -> tuple[str, str]:
         "cornerFiligree": data_url("corner-filigree"),
     }
     css = PRESENTATION_CSS.read_text(encoding="utf-8")
+    # D09 original vector kit is an offline, reusable production asset set.
+    d09_dir = ROOT / "assets/ngoalong/ui/royal-crimson/d09"
+    d09_manifest = json.loads((d09_dir / "manifest.json").read_text(encoding="utf-8"))
+    expected_d09 = {"filigree-frame.svg", "imperial-plaque.svg", "forge-orbit.svg", "forge-sanctum.svg"}
+    if d09_manifest.get("schemaVersion") != 1 or {a["file"] for a in d09_manifest["assets"]} != expected_d09:
+        raise ValueError("D09 asset kit coverage mismatch")
+    d09_vars = []
+    for asset in d09_manifest["assets"]:
+        raw = (d09_dir / asset["file"]).read_bytes()
+        git_sha = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\x00" + raw).hexdigest()
+        if git_sha != asset["gitBlobSha"] or not raw.lstrip().startswith(b"<svg"):
+            raise ValueError("D09 vector asset hash mismatch: " + asset["file"])
+        key = asset["file"][:-4]
+        d09_vars.append("--d09-" + key + ":url('data:image/svg+xml;base64," + base64.b64encode(raw).decode("ascii") + "')")
+    css += "\n:root{" + ";".join(d09_vars) + "}\n" + (HERE / "nl_d09_armory.css").read_text(encoding="utf-8")
     js = PRESENTATION_JS.read_text(encoding="utf-8")
     if "NL ROYAL PRESENTATION V3" not in css or "NL-ROYAL-PRESENTATION-V3" not in js:
         raise ValueError("Royal Crimson presentation source marker missing")

@@ -1071,11 +1071,11 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                       &&up.disabled===!payable&&up.dataset.uid===row.uid
                       &&[...c.querySelectorAll('.d01-native-actions button')].length===3
                       &&!!c.querySelector('[data-nli-preview]')
-                      &&!!tagBox&&!!infoBox&&tagBox.height>=13&&tagBox.top>=infoBox.bottom-1
+                      &&!!tagBox&&!!infoBox&&(c.dataset.d09Selected!=='1'||(tagBox.height>=13&&tagBox.top>=infoBox.bottom-1))
                       &&(row.quote?tag.textContent.startsWith('Phí nâng:'):tag.textContent.includes('tối đa'));
                   });
                   const workbench=panel?.getBoundingClientRect(),list=panel?.querySelector('.nli-list')?.getBoundingClientRect();
-                  const buttons=cards.flatMap(c=>[...c.querySelectorAll('button')]),cardFit=cards.every(c=>{
+                  const buttons=cards.flatMap(c=>[...c.querySelectorAll('button')]),visibleCards=cards.filter(c=>c.getClientRects().length),cardFit=visibleCards.length===1&&visibleCards.every(c=>{
                     const b=c.getBoundingClientRect();
                     return b.width>100&&b.height>100
                       &&[...c.querySelectorAll('button')].every(x=>{
@@ -1084,7 +1084,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                   const searchRect=panel?.querySelector('input[data-nli-search]')?.getBoundingClientRect();
                   const searchWidth=Math.round(searchRect?.width||0);
                   const fit=!!workbench&&!!list&&list.top>=workbench.top-2&&list.bottom<=workbench.bottom+2
-                    &&cardFit&&buttons.length>=cards.length*4&&searchWidth>=190;
+                    &&cardFit&&buttons.length>=cards.length*4&&searchWidth>=190&&panel.querySelectorAll('.d09-tile').length===cards.length;
                   const counts=window.__NL_ITEM_QA__?.getCounts?.();
                   return {hero:h,save:game?.version,models:audit?.modelCount,project:audit?.projectCount,
                     mobile:counts?.mobilePlayable,slots:slots.length,sceneSlots:scene.length,
@@ -1129,7 +1129,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 if not preview_result["same"] or not preview_result["comparison"] or not comparison.count():
                     raise RuntimeError("D03 preview mutated Save or omitted stat deltas: "+str(preview_result))
                 clipped_action = page.locator('[data-nli-hero-loadout] .nli-loadout-card').evaluate_all(
-                    """cards => cards.some(card => {
+                    """cards => cards.filter(card=>card.getClientRects().length).some(card => {
                         const bounds = card.getBoundingClientRect();
                         return [...card.querySelectorAll('button')].some(button => {
                             const rect = button.getBoundingClientRect();
@@ -1148,7 +1148,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     raise RuntimeError("D01 native comparison details disappeared")
                 shot("13-trang-bi-tuong-so-sanh", "dialog.e04-item-dialog[open]")
                 comparison_dialog.locator('.e04-item-close').click()
-                equip = page.locator('[data-nl-hero-equipment] [data-nli-action="equip"]:not([disabled])').first
+                equip = page.locator('[data-nl-hero-equipment] [data-nli-action="equip"]:not([disabled]):visible').first
                 if not equip.count():
                     raise RuntimeError("D03 has no eligible owned item for native equip smoke")
                 uid = equip.get_attribute("data-uid")
@@ -1163,7 +1163,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     raise RuntimeError(f"D03 native equip did not settle under Save v5: {settled}")
                 shot("13-trang-bi-tuong-sau-trang-bi", "[data-nl-hero-equipment] [data-nli-action=unequip]")
                 screens[-1]["nativeEquip"] = settled
-                upgrade = page.locator('[data-nl-hero-equipment] .nli-loadout-card [data-nli-action="reinforce"]:not([disabled])').first
+                upgrade = page.locator('[data-nl-hero-equipment] .nli-loadout-card [data-nli-action="reinforce"]:not([disabled]):visible').first
                 if not upgrade.count():
                     raise RuntimeError("D01 has no affordable native reinforcement action")
                 upgrade_uid=upgrade.get_attribute("data-uid")
@@ -1230,7 +1230,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 navigate("equipment")
                 chooser.select_option("0")
                 page.wait_for_timeout(160)
-                reinforce = page.locator('#view [data-nli-action="reinforce"]:not([disabled])').first
+                reinforce = page.locator('#view [data-nli-action="reinforce"]:not([disabled]):visible').first
                 if not reinforce.count():
                     raise RuntimeError("D04 native reinforcement action is missing or gated in the smoke state")
                 reinforcement_before = page.evaluate("""() => {
@@ -1277,37 +1277,50 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     navigate("equipment")
                     chooser.select_option("0")
                     panel=page.locator('#view .nli-panel:visible').first
-                    toggle=panel.locator('[data-nli-d08-grid]')
-                    toggle.wait_for(state="visible")
-                    if toggle.get_attribute("aria-pressed")!="true":
-                        toggle.click()
-                    page.wait_for_selector('#view .nli-panel[data-d08-grid="1"] .nli-list>.nli-gear')
-                    grid=page.locator('#view .nli-panel[data-d08-grid="1"]:visible .nli-list')
-                    assert grid.locator(':scope>.nli-gear').count()==12
-                    shot("D08-D01-populated-gear-grid",'#view .nli-panel[data-d08-grid="1"]')
-                    high=grid.locator('.nli-gear[data-uid="'+d08_fixture["highUid"]+'"] .e04-item-open')
+                    page.wait_for_selector('#view .nli-panel[data-d09-armory] .d09-tile')
+                    panel.locator('[data-nli-tab="all"]').click()
+                    panel=page.locator('#view .nli-panel[data-d09-armory]:visible').first
+                    assert panel.locator('.d09-tile').count()==24
+                    shot("D09-D01-armory-populated",'#view [data-d09-armory]')
+                    high=panel.locator('.d09-tile[data-uid="'+d08_fixture["highUid"]+'"]')
                     high.wait_for(state="visible")
                     high.hover()
                     page.wait_for_selector('#d08-item-tooltip')
-                    shot("D08-D01-native-tooltip","#d08-item-tooltip")
+                    shot("D09-D01-native-tooltip","#d08-item-tooltip")
                     high.click()
-                    detail=page.locator('dialog.e04-item-dialog[open]')
+                    selected=page.locator('#view .nli-gear[data-d09-selected="1"]:visible')
+                    assert selected.get_attribute("data-uid")==d08_fixture["highUid"]
+                    selected.locator('.e04-item-open').click()
+                    detail=page.locator('dialog.e04-item-dialog[open][data-d09-forge]')
                     detail.wait_for(state="visible")
-                    shot("D08-D04-native-detail",'dialog.e04-item-dialog[open]')
-                    detail.locator('.e04-item-close').click()
-                    panel=page.locator('#view .nli-panel:visible').first
-                    panel.locator('[data-nli-d08-grid]').click()
-                    # Compare two real populated items in the same slot, not an empty slot.
+                    shot("D09-D04-forge-before",'dialog.e04-item-dialog[open][data-d09-forge]')
+                    before=page.evaluate("uid=>{const g=__P2_QA__.getGame();return {level:g.items.find(x=>String(x.uid)===uid).lv,silver:g.silver,ngoc:g.nlItemsV1.stacks['mobile-vng-resource-res_16']||0}}",d08_fixture["highUid"])
+                    detail.locator('[data-nli-action="reinforce"]:not([disabled])').click()
+                    page.wait_for_selector('dialog.e04-item-dialog[open][data-e04-item-settled="1"]')
+                    after=page.evaluate("uid=>{const g=__P2_QA__.getGame();return {level:g.items.find(x=>String(x.uid)===uid).lv,silver:g.silver,ngoc:g.nlItemsV1.stacks['mobile-vng-resource-res_16']||0}}",d08_fixture["highUid"])
+                    assert after["level"]>before["level"] and after["silver"]<before["silver"] and after["ngoc"]<before["ngoc"]
+                    # Capture actual event-timed frames, never a mockup or synthetic GIF.
+                    frames=[]
+                    for _ in range(10):
+                        frames.append(Image.open(io.BytesIO(page.screenshot(full_page=False))).convert("RGB"))
+                        page.wait_for_timeout(90)
+                    gif=output.parent/"video"/"D09-forge-high-tier.gif"
+                    frames[0].save(gif,save_all=True,append_images=frames[1:],duration=135,loop=0,optimize=True)
+                    shot("D09-D04-forge-settled",'dialog.e04-item-dialog[open]')
+                    screens[-1]["d09Forge"]={"before":before,"after":after,"gif":"video/"+gif.name}
+                    page.locator('dialog.e04-item-dialog[open] .e04-item-close').click()
+                    panel=page.locator('#view .nli-panel[data-d09-armory]:visible').first
                     panel.locator('[data-nli-search]').fill(d08_fixture["compareName"])
-                    compare=page.locator('#view .nli-list [data-nli-preview="'+d08_fixture["compareUid"]+'"]')
-                    compare.wait_for(state="visible")
-                    compare.click()
-                    panel=page.locator('#view .nli-panel:visible').first
-                    panel.locator('.nli-comparison [data-e04-item-open="comparison"]').click()
+                    candidate=page.locator('#view .d09-tile[data-uid="'+d08_fixture["compareUid"]+'"]')
+                    candidate.click()
+                    comp=page.locator('#view .d09-inspector .nli-comparison')
+                    comp.wait_for(state="visible")
+                    shot("D09-D01-inline-comparison",'#view .d09-inspector .nli-comparison')
+                    comp.locator('[data-e04-item-open="comparison"]').click()
                     comp=page.locator('dialog.e04-item-dialog[open] .nli-comparison')
                     comp.wait_for(state="visible")
                     assert comp.locator('.nli-compare-art img').count()==2
-                    shot("D08-D03-populated-comparison",'dialog.e04-item-dialog[open]')
+                    shot("D09-D03-populated-comparison",'dialog.e04-item-dialog[open]')
                     page.locator('dialog.e04-item-dialog[open] .e04-item-close').click()
                     page.locator('#view .nli-panel:visible [data-nli-search]').fill("")
                     # Existing warehouse 6x4 grid, seeded with real IDs via native grant.
@@ -1330,6 +1343,12 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         if system=="equipment":
                             occupied=page.locator('.nlh-gear-art-slot[data-d01-uid]:not([data-d01-uid=""])')
                             assert occupied.count()==7
+                            shot("D09-D03-hero-armory",'.nlh-root[data-premium-system="equipment"]')
+                            page.locator('.nlh-gear-art-slot[data-d01-slot="weapon"]').click()
+                            page.wait_for_selector('.nlh-gear-art-slot[data-d01-slot="weapon"][data-d09-slot-active="1"]')
+                            assert page.locator('.d09-tile:visible').evaluate_all("els=>els.length>0&&els.every(x=>x.dataset.nlArtKind==='weapon')")
+                            shot("D09-D03-quick-slot-filter",'.nlh-root[data-premium-system="equipment"]')
+                            page.locator('[data-nli-hero-loadout] [data-nli-tab="all"]').click()
                         if system=="inheritance":
                             assert int(page.locator('.rc-c06-shell').get_attribute("data-c06-rank"))==d08_progress["sealRank"]>0
                         if system=="destiny":

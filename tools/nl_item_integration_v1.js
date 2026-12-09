@@ -944,10 +944,13 @@ equipmentStats=function(heroId){
 };
 if(window.__NL_R03_QA__) window.__NL_R03_QA__.equipmentStats=equipmentStats;
 
-const nlItemSelected={heroId:null,tab:'all',search:'',shop:false,page:0,reinforceTargets:{},previewUid:null,compactLayout:true,d08Grid:false};
+const nlItemSelected={heroId:null,tab:'all',search:'',shop:false,page:0,reinforceTargets:{},previewUid:null,compactLayout:true,d08Grid:false,d09:true,d09Key:null};
+window.__NL_D09_HERO_NAME__=id=>HEROES[id]?.name||id;
+let d09EquipMotion=null;
 window.__NL_D08_GEAR_ATTRS__=item=>{const row=item&&NL_ITEM_CATALOGUE.equipment.find(x=>x.id===item.base);return row?window.NLItemEquipmentUI.effectAttrs(row,item,NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel):'';};
 function nlItemHeroEquipmentView(heroId){
   if(!game.hero?.[heroId])return '<div class="e04-loadout-empty">Chọn một võ tướng để xem trang bị.</div>';
+  if(nlItemSelected.heroId!==heroId){nlItemSelected.d09Key=null;nlItemSelected.previewUid=null;}
   nlItemSelected.heroId=heroId;
   const viewState={...nlItemSelected,shop:false,heroLoadout:true,heroName:HEROES[heroId]?.name||heroId};
   return '<div class="e04-hero-loadout" data-nl-hero-equipment="'+esc(heroId)+'">'+
@@ -1029,6 +1032,7 @@ function nlItemAction(action,arg){
   // Keep an explicitly opened detail, never force one from an inline action.
   const openedDetail=e04ItemWindow?.key==='uid:'+String(arg.uid)&&document.querySelector('dialog.e04-item-dialog[open]')?{...e04ItemWindow}:null;
   const applied=nlItemApply(result,{actionNonce:nonce});
+  if(applied&&action==='equip'){d09EquipMotion={heroId,uid:String(arg.uid),until:performance.now()+1000};e04ItemSchedule();}
   if(applied&&prior&&['reinforce','refine','mobile-promote','mobile-refine'].includes(action)){
     const after=game.items?.find(x=>String(x.uid)===String(arg.uid));
     if(after)e04EquipmentSettled(action,String(arg.uid),prior,after,openedDetail);
@@ -1168,6 +1172,22 @@ function nlItemRefreshHeroEquipmentPanel(){
   if(body)body.scrollTop=scrollTop;
 }
 document.addEventListener('click',function(ev){
+  const tile=ev.target.closest?.('[data-d09-select]');
+  const slot=ev.target.closest?.('.nlh-gear-art-slot[data-d01-slot]');
+  const pick=ev.target.closest?.('[data-d09-hero]:not([data-nlh-action])');
+  if(tile&&tile.closest('[data-d09-armory]')){
+    ev.preventDefault();ev.stopPropagation();nlItemSelected.d09Key=tile.dataset.d09Select;
+    nlItemSelected.previewUid=tile.dataset.uid||null;d08Close();nlItemRefreshEquipmentPanel();return;
+  }
+  if(slot&&innerWidth>=1000&&slot.closest('.nlh-root[data-premium-system="equipment"]')){
+    ev.preventDefault();ev.stopPropagation();nlItemSelected.tab=slot.dataset.d01Slot;nlItemSelected.page=0;nlItemSelected.search='';
+    nlItemSelected.d09Key=slot.dataset.d01Uid?'uid:'+slot.dataset.d01Uid:null;nlItemSelected.previewUid=null;
+    d08Close();nlItemRefreshEquipmentPanel();return;
+  }
+  if(pick){const select=pick.closest('[data-nl-item-bridge]')?.querySelector('[data-nli-hero]');if(select){ev.preventDefault();ev.stopPropagation();select.value=pick.dataset.d09Hero;select.dispatchEvent(new Event('change',{bubbles:true}));return;}}
+},true);
+document.addEventListener('keydown',ev=>{const slot=ev.target.closest?.('.nlh-gear-art-slot[data-d01-slot]');if(slot&&['Enter',' '].includes(ev.key)&&innerWidth>=1000){ev.preventDefault();slot.click();}},true);
+document.addEventListener('click',function(ev){
   const control=ev.target.closest?.('[data-nli-action],[data-nli-tab],[data-nli-shop],[data-nli-page],[data-nli-pending],[data-nli-preview],[data-nli-d08-grid]');
   if(!control || !control.closest('.nli-panel'))return;
   ev.preventDefault();ev.stopPropagation();
@@ -1175,20 +1195,20 @@ document.addEventListener('click',function(ev){
     nlItemSelected.d08Grid=!nlItemSelected.d08Grid;nlItemSelected.page=0;nlItemRefreshEquipmentPanel();return;
   }
   if(control.hasAttribute('data-nli-preview')){
-    nlItemSelected.previewUid=control.getAttribute('data-nli-preview');
+    nlItemSelected.previewUid=control.getAttribute('data-nli-preview');nlItemSelected.d09Key='uid:'+nlItemSelected.previewUid;
     nlItemRefreshEquipmentPanel();return;
   }
   if(control.hasAttribute('data-nli-pending')) {
     nlItemClaimPending(control.getAttribute('data-nli-pending'));return;
   }
   if(control.hasAttribute('data-nli-tab')){
-    nlItemSelected.tab=control.getAttribute('data-nli-tab');nlItemSelected.page=0;nlItemRefreshEquipmentPanel();return;
+    nlItemSelected.tab=control.getAttribute('data-nli-tab');nlItemSelected.page=0;nlItemSelected.d09Key=null;nlItemSelected.previewUid=null;nlItemRefreshEquipmentPanel();return;
   }
   if(control.hasAttribute('data-nli-shop')){
-    nlItemSelected.shop=control.getAttribute('data-nli-shop')==='1';nlItemSelected.page=0;nlItemRefreshEquipmentPanel();return;
+    nlItemSelected.shop=control.getAttribute('data-nli-shop')==='1';nlItemSelected.page=0;nlItemSelected.d09Key=null;nlItemSelected.previewUid=null;nlItemRefreshEquipmentPanel();return;
   }
   if(control.hasAttribute('data-nli-page')){
-    nlItemSelected.page=Math.max(0,Number(control.getAttribute('data-nli-page'))||0);
+    nlItemSelected.page=Math.max(0,Number(control.getAttribute('data-nli-page'))||0);nlItemSelected.d09Key=null;nlItemSelected.previewUid=null;
     nlItemRefreshEquipmentPanel();return;
   }
   const action=control.getAttribute('data-nli-action');
@@ -1209,7 +1229,7 @@ document.addEventListener('change',function(ev){
   if(!ev.target.matches?.('[data-nli-hero]'))return;
   const id=ev.target.value;
   if(!game.roster.includes(id)||!game.hero[id])return;
-  nlItemSelected.heroId=id;
+  nlItemSelected.heroId=id;nlItemSelected.d09Key=null;nlItemSelected.previewUid=null;
   if(game.heroDevelopment)game.heroDevelopment.selectedHero=id;
   save();render();
 },true);
@@ -1217,7 +1237,7 @@ document.addEventListener('input',function(ev){
   if(!ev.target.matches?.('[data-nli-search]') ||
     !ev.target.closest('[data-nl-item-bridge],[data-nl-hero-equipment]'))return;
   nlItemSelected.search=ev.target.value;
-  nlItemSelected.page=0;
+  nlItemSelected.page=0;nlItemSelected.d09Key=null;nlItemSelected.previewUid=null;
   // Search updates only the equipment panel, avoiding loss of game scene state.
   const position=ev.target.selectionStart;
   const inHeroLoadout=!!ev.target.closest('[data-nl-hero-equipment]');
@@ -1327,7 +1347,16 @@ if(window.__P2_ENABLE_QA__){
         }
       }
       if(bag.length!==48)throw Error('D08 bag fixture insufficient');
-      const grant=nlItemApi.grant(g,[...chosen.map(x=>({id:x.id,quantity:1})),...bag.map(x=>({id:x.id,quantity:1}))],'qa:d08:visual:grant');
+      const ngocId='mobile-vng-resource-res_16';
+      const ngoc=NL_ITEM_CATALOGUE.items.find(x=>x.id===ngocId&&x.integration==='PLAYABLE');
+      if(!ngoc)throw Error('D09 forge material missing');
+      const alreadyNgoc=g.nlItemsV1?.stacks?.[ngocId]||0;
+      if(!alreadyNgoc&&!bag.some(x=>x.id===ngocId))bag[bag.length-1]=ngoc;
+      const cap=ngoc.stackLimit||NL_ITEM_CATALOGUE.rules?.limits?.stackQuantity||999;
+      const quantity=Math.min(999,Math.max(0,cap-alreadyNgoc),800);
+      const entries=[...chosen.map(x=>({id:x.id,quantity:1})),...bag.map(x=>({id:x.id,quantity:x.id===ngocId?Math.max(1,quantity):1}))];
+      if(quantity&&!entries.some(x=>x.id===ngocId))entries.push({id:ngocId,quantity});
+      const grant=nlItemApi.grant(g,entries,'qa:d08:visual:grant');
       if(!grant.ok)throw Error('D08 grant: '+grant.code);g=grant.state;
       const ids=grant.detail.created;const levels=[];
       ids.forEach((uid,i)=>{const item=g.items.find(x=>x.uid===uid),row=chosen[i],cap=row.mobileEnhancement?.maxLevel||NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel||1;
@@ -1345,7 +1374,7 @@ if(window.__P2_ENABLE_QA__){
         }
         for(const id of Object.keys(g.heroDevelopment.materials||{}))g.heroDevelopment.materials[id]=Math.max(g.heroDevelopment.materials[id]||0,100);
       }
-      return {game:g,heroId,gear:ids.length,bag:bag.length,occupied:Object.keys(g.gear[heroId]).length,levels,compareUid:String(ids[1]),compareName:chosen[1].name,highUid:String(ids[0]),highName:chosen[0].name,bagGroups:[...new Set(bag.map(x=>x.sourceCategory||x.category))],distinctBagArt:usedArt.size};
+      return {game:g,heroId,gear:ids.length,bag:bag.length,occupied:Object.keys(g.gear[heroId]).length,levels,compareUid:String(ids[1]),compareName:chosen[1].name,highUid:String(ids[0]),highName:chosen[0].name,bagGroups:[...new Set(bag.map(x=>x.sourceCategory||x.category))],distinctBagArt:new Set(bag.map(x=>window.__NL_ITEM_ART__?.itemBinding(x)?.src).filter(Boolean)).size};
     },
     // QA only: resolve the source options after the first fixture has become
     // the active state. Desktop174 revealed that pre-install resolution used
@@ -1578,11 +1607,39 @@ function e04EquipmentSettled(action,uid,before,after,openedDetail=null){
  if(!openedDetail&&typeof toast==='function')toast(title+' · '+detail);
  e04ItemSchedule();setTimeout(e04ItemSchedule,3100);
 }
+function d09ForgeQuote(card){
+ const item=game.items.find(x=>String(x.uid)===card.dataset.uid),row=item&&NL_ITEM_CATALOGUE.equipment.find(x=>x.id===item.base);
+ if(!item||!row)return null;
+ const level=item.lv||1,cap=row.mobileEnhancement?.maxLevel||NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel||1;
+ const control=card.querySelector('[data-nli-action="reinforce"]'),target=Math.min(cap,Math.max(level+1,Number(control?.dataset.targetLevel)||level+1));
+ const section=document.createElement('section');section.className='d09-forge-quote';
+ const title=document.createElement('h3');title.textContent=level<cap?'Lv '+level+' → '+target:'Đã đạt Lv '+cap;section.append(title);
+ if(level>=cap)return section;
+ const api=window.NLItemEquipmentUI,heroId=nlItemHeroId();
+ const a=api.d09ItemStats(nlItemApi,game,heroId,row,item),b=api.d09ItemStats(nlItemApi,game,heroId,row,{...item,lv:target});
+ const group=(name,rows)=>{if(!rows.length)return;const box=document.createElement('div');box.className='d09-forge-lines';const h=document.createElement('b');h.textContent=name;box.append(h);for(const [label,val,delta] of rows){const line=document.createElement('div'),l=document.createElement('span'),v=document.createElement('strong');l.textContent=label;v.textContent=val;if(delta)v.className='d09-positive';line.append(l,v);box.append(line);}section.append(box);};
+ group('Thuộc tính P2 sau nâng',b.rows.filter(s=>s.current!==(a.current[s.key]||0)).map(s=>[s.label,api.nativeNumber(a.current[s.key]||0)+' → '+api.nativeNumber(s.current)+' ('+(s.current>(a.current[s.key]||0)?'+':'')+api.nativeNumber(s.current-(a.current[s.key]||0))+')',true]));
+ const quote=nlItemApi.reinforcementCost(level,game,row.mobileEnhancement?row.id:undefined,row.mobileEnhancement?target:undefined);
+ const names={silver:'Bạc',gold:'Vàng',grain:'Lương',iron:'Sắt',prestige:'Uy danh'};
+ group('Chi phí native · Cần / Đang có',Object.entries(quote||{}).filter(([k,v])=>names[k]&&Number.isFinite(v)).map(([k,v])=>[names[k],api.nativeNumber(v)+' / '+api.nativeNumber(game[k]||0)]).concat((quote?.materials||[]).map(m=>[m.name,api.nativeNumber(m.quantity)+' / '+api.nativeNumber(game.nlItemsV1?.stacks?.[m.id]||0)])));
+ return section;
+}
 function e04ItemSync(){
  e04ItemQueued=false;
  if(d08Anchor&&!d08Anchor.isConnected)d08Close();
  const app=document.getElementById('app');if(!app)return;
  const panels=Array.from(document.querySelectorAll(e04ItemPanelSelector));
+ const heroRoot=app.querySelector('.nlh-root[data-premium-system="equipment"]');
+ if(heroRoot&&innerWidth>=1000){
+   for(const slot of heroRoot.querySelectorAll('.nlh-gear-art-slot')){
+     const active=slot.dataset.d01Slot===nlItemSelected.tab?'1':'0';
+     if(slot.dataset.d09SlotActive!==active)slot.dataset.d09SlotActive=active;
+     if(d09EquipMotion?.heroId===heroRoot.dataset.heroId&&d09EquipMotion.uid===slot.dataset.d01Uid&&performance.now()<d09EquipMotion.until&&slot.dataset.d09EquipFlash!==String(d09EquipMotion.until)){
+       slot.dataset.d09EquipFlash=String(d09EquipMotion.until);
+       if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof slot.animate==='function')slot.animate([{filter:'brightness(1)'},{filter:'brightness(1.8)',offset:.3},{filter:'brightness(1)'}],{duration:750,easing:'ease-out'});
+     }
+   }
+ }
  for(const panel of panels){
   if(!e04ItemVisible(panel))continue;
   panel.dataset.e04ItemLayout='1';
@@ -1598,7 +1655,7 @@ function e04ItemSync(){
     if(status.dataset.e04ResultLevel!==String(motion.level))status.dataset.e04ResultLevel=String(motion.level);
    }else if(status)status.remove();
    if(card.querySelector(':scope>.e04-item-open'))continue;
-   const button=document.createElement('button');button.type='button';button.className='e04-item-open';button.dataset.e04ItemOpen=e04ItemKey(card);button.textContent='Chi tiết';
+   const button=document.createElement('button');button.type='button';button.className='e04-item-open';button.dataset.e04ItemOpen=e04ItemKey(card);button.textContent=panel.dataset.d09Armory&&card.dataset.uid?'Rèn luyện · Chi tiết':'Chi tiết';
    card.append(button);
   }
   const comp=panel.querySelector('.nli-comparison');
@@ -1617,7 +1674,8 @@ function e04ItemSync(){
  const card=key==='comparison'?panel.querySelector('.nli-comparison'):Array.from(panel.querySelectorAll('.nli-list>.nli-gear,.nli-items-list>.nli-items-card')).find(c=>e04ItemKey(c)===key);
  if(!card){e04ItemWindow=null;e04ItemMotion=null;return;}
  const marker=document.createComment('e04 original item position');card.before(marker);
- dialog=document.createElement('dialog');dialog.className='e04-item-dialog';
+ const d09Forge=panel.dataset.d09Armory==='1'&&key.startsWith('uid:')&&card.matches('.nli-gear');
+ dialog=document.createElement('dialog');dialog.className='e04-item-dialog';if(d09Forge)dialog.dataset.d09Forge='1';
  for(const key of ['e04Quality','e04QualitySystem','e04EnhanceBand','e04Level','e04Cap','e04Owned'])if(card.dataset[key]!=null)dialog.dataset[key]=card.dataset[key];
  dialog.setAttribute('aria-label',key==='comparison'?'So sánh trang bị':'Chi tiết trang bị và vật phẩm');
  const head=document.createElement('header');head.className='e04-item-dialog-head';
@@ -1635,8 +1693,10 @@ function e04ItemSync(){
    const level=document.createElement('b');level.textContent='Cường hóa Lv '+card.dataset.e04Level+' / '+card.dataset.e04Cap;
    const meter=document.createElement('progress');meter.max=Math.max(1,Number(card.dataset.e04Cap)-1);meter.value=Math.max(0,Number(card.dataset.e04Level)-1);meter.setAttribute('aria-label','Tiến độ cường hóa');progress.append(level,meter);visual.append(progress);
   }
+  if(d09Forge){const orbit=document.createElement('div');orbit.className='d09-forge-orbit';visual.prepend(orbit);}
   body.append(visual);
  }
+ const forgeProjection=d09Forge?d09ForgeQuote(card):null;if(forgeProjection)card.insertBefore(forgeProjection,card.querySelector('.nli-buttons'));
  body.append(card);dialog.append(head,body);
  if(e04ItemMotion?.key===key&&performance.now()<e04ItemMotion.until){
   dialog.dataset.e04ItemSettled='1';
@@ -1652,7 +1712,7 @@ function e04ItemSync(){
  function restore(){
   if(restored)return;restored=true;
   if(e04ItemWindow===intent){e04ItemWindow=null;e04ItemMotion=null;}
-  if(marker.isConnected)marker.replaceWith(card);
+  forgeProjection?.remove();if(marker.isConnected)marker.replaceWith(card);
   if(dialog.open)dialog.close();
   dialog.remove();
   // A native render may have rebuilt the warehouse while the dialog was
@@ -1683,7 +1743,7 @@ document.addEventListener('click',ev=>{
 /* D08: one read-only, viewport-clamped tooltip, shared by existing native cards.
  * No Save writes, catalogue mutation, or duplicated transaction controls. */
 let d08Tip=null,d08Anchor=null;
-const d08Selector='#view .nli-list>.nli-gear,#view .nli-items-list>.nli-items-card,#view .nlh-gear-art-slot[data-d01-uid]:not([data-d01-uid=""]),#view .nli-slot[data-d01-uid]:not([data-d01-uid=""])';
+const d08Selector='#view .d09-tile,#view .nli-list>.nli-gear,#view .nli-items-list>.nli-items-card,#view .nlh-gear-art-slot[data-d01-uid]:not([data-d01-uid=""]),#view .nli-slot[data-d01-uid]:not([data-d01-uid=""])';
 function d08Close(){
  if(d08Anchor?.getAttribute('aria-describedby')==='d08-item-tooltip')d08Anchor.removeAttribute('aria-describedby');
  d08Tip?.remove();d08Tip=null;d08Anchor=null;
@@ -1707,28 +1767,44 @@ function d08Show(card){
  if(!name)return;
  const img=card.querySelector('img[data-art-item-id],img.nli-item-atlas-icon,img.nli-icon');
  const detail=card.querySelector('.d02-item-detail')||card;
- const tooltip=document.createElement('aside');tooltip.id='d08-item-tooltip';tooltip.className='d08-tooltip';tooltip.setAttribute('role','tooltip');
+ const tooltip=document.createElement('aside');tooltip.id='d08-item-tooltip';tooltip.className='d08-tooltip d09-tooltip';tooltip.setAttribute('role','tooltip');
  const color=getComputedStyle(card).getPropertyValue('--e04-quality-color').trim()||getComputedStyle(card).getPropertyValue('--d02-frame').trim()||'#d8b676';
- tooltip.style.setProperty('--d08-accent',color);
+ tooltip.style.setProperty('--d08-accent',color);tooltip.dataset.d09Tier=card.dataset.d09Tier||'0';
  const head=document.createElement('header'),names=document.createElement('div'),title=document.createElement('b'),quality=document.createElement('small');
  title.textContent=name;quality.textContent=isGear?[row.rarity,Number.isInteger(row.sourceQuality)?'Phẩm nguồn '+row.sourceQuality:null].filter(Boolean).join(' · '):(card.dataset.d02Quality||card.dataset.nlArtRarity||'Vật phẩm');
  if(img?.src){const preview=document.createElement('img');preview.src=img.src;preview.alt='';head.append(preview);}
  names.append(title,quality);head.append(names);tooltip.append(head);
  const add=(text,cls='')=>{if(!text?.trim())return;const p=document.createElement('p');p.className=cls;p.textContent=text.trim();tooltip.append(p);};
  if(isGear){
-  const cap=row.mobileEnhancement?.maxLevel||NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel||1;
-  add((window.NLItemEquipmentUI.SLOTS.find(s=>s[0]===row.slot)?.[1]||row.slot)+' · '+(row.mobileEnhancement?'Cấp Wiki '+(row.displayedLevel||0):'Yêu cầu Lv '+(row.requiredLevel||1)));
-  if(item)add('Cường hóa +'+Math.max(0,(item.lv||1)-1)+' · Lv '+(item.lv||1)+'/'+cap+' · Tinh luyện '+(item.refineLv||0),'d08-tip-enhance');
-  const labels=window.NLItemEquipmentUI.statNames||{};
-  add(Object.entries(row.stats||{}).filter(([k,v])=>labels[k]&&Number(v)>0).map(([k,v])=>labels[k]+': +'+Number(v).toLocaleString('vi-VN')).join(' · '),'d08-tip-stats');
-  if(Object.values(game.gear||{}).some(slots=>Object.values(slots||{}).some(v=>uid!=null&&String(v)===String(uid))))add('Đang được trang bị','d08-tip-enhance');
+  const cap=row.mobileEnhancement?.maxLevel||NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel||1,api=window.NLItemEquipmentUI;
+  const slot=api.SLOTS.find(s=>s[0]===row.slot)?.[1]||row.slot;
+  add(slot+' · '+(row.mobileEnhancement?'Cấp Wiki '+(row.displayedLevel||0):'Yêu cầu Lv '+(row.requiredLevel||1)));
+  const section=(title,rows)=>{if(!rows.length)return;const block=document.createElement('section');block.className='d09-tip-group';const h=document.createElement('b');h.textContent=title;block.append(h);for(const [label,value,style] of rows){const line=document.createElement('div'),l=document.createElement('span'),v=document.createElement('strong');l.textContent=label;v.textContent=value;if(style)v.className=style;line.append(l,v);block.append(line);}tooltip.append(block);};
+  const heroId=nlItemHeroId(),stats=api.d09ItemStats(nlItemApi,game,heroId,row,item);
+  section('Thuộc tính cơ bản · P2',stats.rows.filter(s=>s.base).map(s=>[s.label,api.nativeNumber(s.base)]));
+  if(item){
+    add('Cường hóa +'+Math.max(0,(item.lv||1)-1)+' · Lv '+(item.lv||1)+'/'+cap+' · Tinh luyện '+(item.refineLv||0),'d08-tip-enhance');
+    section('Cường hóa & tinh luyện',stats.rows.filter(s=>s.delta).map(s=>[s.label,(s.delta>0?'+':'')+api.nativeNumber(s.delta),s.delta>0?'d09-positive':'d09-negative']));
+    const rolls=Object.values(item.mobileRefines||{}).flat().filter(x=>x?.name);
+    section('Phụ ma đã có',rolls.map(x=>[x.name,String(x.value)]));
+    const already=Object.values(game.gear?.[heroId]||{}).some(x=>String(x)===String(uid));
+    const other=Object.entries(game.gear||{}).find(([id,slots])=>id!==heroId&&Object.values(slots||{}).some(v=>String(v)===String(uid)));
+    if(already)add('Đang mặc trên '+(HEROES[heroId]?.name||heroId),'d08-tip-enhance');
+    else if(other)add('Đang mặc trên '+(HEROES[other[0]]?.name||other[0]),'d08-tip-enhance');
+    else {
+      const preview=nlItemApi.equip(game,heroId,String(uid),'preview:d09:'+heroId+':'+String(uid));
+      if(preview.ok){const before=nlItemApi.bonuses(game,heroId),after=nlItemApi.bonuses(preview.state,heroId);
+        section('So với trang bị đang mặc',Object.entries(api.statNames).filter(([k])=>!['weaponAtk','horseAtk'].includes(k)&&(before[k]||0)!==(after[k]||0)).map(([k,label])=>{const d=(after[k]||0)-(before[k]||0);return[label,(d>0?'+':'')+api.nativeNumber(d),d>0?'d09-positive':'d09-negative'];}));}
+    }
+  }
+  if(row.effectRule?.setId)add('Bộ: '+(row.sourceGroup||row.effectRule.setId),'d08-tip-enhance');
  }else{
   add(detail.querySelector(':scope>small')?.textContent||'');
   add(detail.querySelector(':scope>p')?.textContent||'','d08-tip-description');
  }
  const binding=img?.dataset.artBinding;
  if(binding)add(({representative:'Ảnh đại diện cùng nhóm','generated-category':'Ảnh đại diện cùng nhóm','source-id':'Ảnh nguồn theo ID','source-crosswalk':'Ảnh nguồn đối chiếu','source-shared':'Ảnh nguồn dùng chung'})[binding]||'Ảnh minh họa dự án','d08-tip-source');
- add(card.matches('.nlh-gear-art-slot,.nli-slot')?'Thông tin trang bị đang mặc':'Chi tiết và thao tác trong cửa sổ vật phẩm','d08-tip-source');
+ add(card.matches('.d09-tile')?'Bấm icon để chọn · So sánh và rèn luyện ngay tại kho':card.matches('.nlh-gear-art-slot,.nli-slot')?'Bấm ô để lọc trang bị cùng loại':'Chi tiết và thao tác trong cửa sổ vật phẩm','d08-tip-source');
  document.body.append(tooltip);d08Tip=tooltip;d08Anchor=card;card.setAttribute('aria-describedby',tooltip.id);d08Position();
 }
 document.addEventListener('pointerover',e=>{const card=e.target.closest?.(d08Selector);if(card)d08Show(card);},true);
