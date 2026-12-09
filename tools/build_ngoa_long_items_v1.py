@@ -449,7 +449,13 @@ def payload(private_wly2=None) -> str:
                 "equipmentRows":art_rows,"mobileEquipment":art_source_rows,
                 "itemRows":item_art_rows,"mobileItems":item_source_rows}
     item_art = item_art.replace("__NL_ITEM_ART_PACK__", js_json(art_pack))
-    rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + item_art
+    # F02 R13 original environment, kept separate from the live map controls.
+    f02_environment = (ROOT / "assets/ngoalong/ui/royal-crimson/f02/chapter-02-hulao-luoyang.webp").read_bytes()
+    if (f02_environment[:4] != b"RIFF" or f02_environment[8:12] != b"WEBP" or
+        hashlib.sha256(f02_environment).hexdigest() != "cbec71f5a9d2828ac44e281e9974d87703602031fb8bf8bd268dfc062488f715"):
+        raise ValueError("F02 Chapter II environment asset identity mismatch")
+    f02_art = {"chapter-02": "data:image/webp;base64," + b64encode(f02_environment).decode("ascii")}
+    rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + "window.__NL_F02_CHAPTER_ART__=" + js_json(f02_art) + ";\n" + item_art
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")
     if any(hero_systems.count(marker) != 1 for marker in placeholders) or "</script" in hero_systems.lower() or "</style" in hero_style.lower():
         raise ValueError("Invalid hero systems source or art/style placeholder")

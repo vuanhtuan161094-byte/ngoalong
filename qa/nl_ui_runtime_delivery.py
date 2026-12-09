@@ -1394,8 +1394,13 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         screens[-1]["f02ChapterII"] = evidence
                         print("F02_CHAPTER_II", json.dumps(evidence, ensure_ascii=False), flush=True)
                 finally:
+                    # The cinematic view hides stages outside its selected chapter.
+                    # Restore the disposable fixture, then close this context as before.
+                    # Do not click an invisible stage-1 button; the next battle starts
+                    # in a fresh independent browser context.
                     page.evaluate("g => window.__P2_QA__.setGame(g)", fixture_original)
-                    page.locator('#view .stage[data-stage="1"]').click(timeout=10000)
+                    restored = page.evaluate("() => {const g=window.__P2_QA__.getGame();return {version:g.version,cleared:g.cleared};}")
+                    assert restored["version"] == fixture_original["version"] and restored["cleared"] == fixture_original["cleared"], "F02 visual fixture restoration drift"
 
 
                 # Record the battle separately, not the preceding navigation montage.

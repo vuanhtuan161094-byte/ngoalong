@@ -820,6 +820,13 @@
   const pilots=group.stages.map(id=>({id,node:byStage.get(id),enc:raidSource?.classicStage(id)}));
   if(pilots.map(p=>p.enc?.npc?.name).join('|')!=='Hồ Chẩn|Hoa Hùng|Lý Giác')return false;
   layout.dataset.rcCinematic='chapter-02';
+  // New original environment includes the large fortress in the same perspective.
+  // Do not duplicate it with the old small representative gate.
+  const environment=window.__NL_F02_CHAPTER_ART__?.['chapter-02'];
+  if(typeof environment==='string'&&environment.startsWith('data:image/webp;base64,')){
+   layout.dataset.rcF02Environment='chapter-02-hulao-luoyang';
+   stages.style.setProperty('--rc-f02-environment','url("'+environment+'")');
+  }
   const tabs=document.createElement('nav');tabs.className='rc-cinematic-chapters';tabs.setAttribute('aria-label','Tám chương chiến dịch');
   const romans=['I','II','III','IV','V','VI','VII','VIII'];
   chapters.forEach((c,i)=>{
@@ -836,7 +843,7 @@
   const completed=pilots.filter(p=>p.node.classList.contains('done')).length;
   routeTitle.textContent='II · '+group.name;routeCount.textContent=completed+'/'+pilots.length+' ải';
   progress.setAttribute('aria-valuemax',String(pilots.length));progress.setAttribute('aria-valuenow',String(completed));fill.style.width=(100*completed/pilots.length)+'%';
-  const positions=[[19,57],[49,77],[79,55]];
+  const positions=[[19,53],[49,76],[80,61]];
   nodes.forEach(n=>{n.dataset.rcCinematicOutside=group.stages.includes(Number(n.dataset.stage))?'0':'1';});
   pilots.forEach(({id,node,enc},i)=>{
    const [x,y]=positions[i];node.style.setProperty('--cin-x',x+'%');node.style.setProperty('--cin-y',y+'%');
@@ -845,22 +852,39 @@
    if(mark){
     const art=raidPortrait(npc.name,npc.heroId,null);
     if(art.src){const portrait=raidPortraitNode(npc.name,art,enc.boss);const tags=[...mark.querySelectorAll('.rc-raid-stage-no,.rc-raid-boss-tag')];mark.replaceChildren(portrait,...tags);}
+    const seal=document.createElement('span');seal.className='rc-f02-march-seal';
+    seal.innerHTML=icon(node.disabled?'shield':node.classList.contains('done')?'palace':'battle');
+    seal.setAttribute('aria-hidden','true');mark.append(seal);
    }
   });
   const gate=architecture.art_gate;
-  if(typeof gate==='string'&&gate.startsWith('data:image/webp;base64,')){
+  if(!layout.dataset.rcF02Environment&&typeof gate==='string'&&gate.startsWith('data:image/webp;base64,')){
    const img=document.createElement('img');img.className='rc-cinematic-gate';img.src=gate;img.alt='';img.draggable=false;img.decoding='async';img.dataset.rcArchitecture='art_gate';stages.prepend(img);
   }
   svg.setAttribute('viewBox','0 0 100 100');svg.replaceChildren();
   const route=(d,cls)=>{const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);p.setAttribute('class',cls);p.setAttribute('fill','none');p.setAttribute('vector-effect','non-scaling-stroke');svg.append(p);};
-  const segments=['M 19 57 C 30 57 31 77 49 77','M 49 77 C 61 77 66 55 79 55'];
-  const whole=segments[0]+segments[1].replace('M 49 77','');
+  const segments=['M 19 58 C 30 58 31 81 49 81','M 49 81 C 61 81 67 66 80 66'];
+  const whole=segments[0]+segments[1].replace('M 49 81','');
   route(whole,'rc-raid-route-shadow');route(whole,'rc-raid-route-track');
   for(let i=0;i<segments.length;i++)if(pilots[i].node.classList.contains('done'))route(segments[i],'rc-raid-route-travelled');
   // Preserve the original chapter route as a compact journey strip, not a second stage list.
   chapter.classList.add('rc-cinematic-journey');
   chapter.querySelectorAll('.nl-chapter-step').forEach(step=>{step.title=step.textContent.trim();});
   scene.insertBefore(chapter,legend);
+  // Resource artwork is presentation only: retain native quantity text and IDs.
+  const nativeReward=body.querySelector('.rc-raid-rewards>.reward');
+  if(nativeReward){
+   for(const chip of nativeReward.querySelectorAll(':scope>span')){
+    const raw=chip.textContent.trim();
+    const id=raw.includes('đồng')?'silver':raw.includes('lương')?'grain':raw.includes('uy danh')?'merit':'';
+    if(!id)continue;
+    const label=document.createElement('span');label.className='rc-f02-reward-value';label.textContent=raw.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u,'').trim();
+    if(!label.textContent)continue;
+    chip.dataset.rcF02Reward=id;chip.title=raw;chip.setAttribute('aria-label',raw);
+    const artwork=document.createElement('span');artwork.className='rc-f02-reward-icon';artwork.innerHTML=icon(id);artwork.setAttribute('aria-hidden','true');
+    chip.replaceChildren(artwork,label);
+   }
+  }
   // Three contextual views, same native reward/scouting/preparation nodes.
   // The first view is the no-scroll battle preview. Long source detail remains accessible.
   const menu=document.createElement('nav');menu.className='rc-cinematic-dossier-tabs';menu.setAttribute('aria-label','Hồ sơ cửa ải');
