@@ -1314,8 +1314,19 @@ if(window.__P2_ENABLE_QA__){
       if(!hs||!c)throw Error('FULL_OPTIONS_NATIVE_APIS_MISSING');
       const systems=Object.fromEntries(hs.config.systems.map(x=>[x.id,x]));
       const source=NL_CONTENT_C.mobileHeroSource;
-      const ids=[...new Set([...Object.keys(source.runtimeAliases||{}),'xun'])].filter(id=>Object.hasOwn(HEROES,id));
+      // Hero207 registers its native profile and P2 skill lazily on owned
+      // Save hydration. The fresh page contains only 167 of the 374 canonical
+      // IDs. Register the exact missing canonical IDs in this QA-only context
+      // through the SAME native registration function, never invent profiles.
+      const ids=[...new Set([...Object.keys(source.runtimeAliases||{}),'xun'])];
       if(ids.length!==374)throw Error('FULL_OPTIONS_CANONICAL_HERO_COUNT '+ids.length);
+      const initiallyRegistered=ids.filter(id=>Object.hasOwn(HEROES,id)).length;
+      const registered=[];
+      for(const id of ids)if(!Object.hasOwn(HEROES,id)&&typeof nlHero207Register==='function'&&NL_HERO207_BY_ID.has(id)){
+        if(nlHero207Register(id))registered.push(id);
+      }
+      const missing=ids.filter(id=>!Object.hasOwn(HEROES,id));
+      if(missing.length)throw Error('FULL_OPTIONS_MISSING_NATIVE_PROFILES '+JSON.stringify({initiallyRegistered,registered:registered.length,missing}));
       const team=['zhao','liu','guan','zhang','cao'].filter(id=>ids.includes(id));
       for(const id of ids){if(team.length===5)break;if(!team.includes(id))team.push(id);}
       let g=structuredClone(game);
@@ -1437,7 +1448,7 @@ if(window.__P2_ENABLE_QA__){
       const unique=[...new Map([...priority.map(id=>bagRows.find(x=>x.id===id)).filter(Boolean),...bagRows].map(x=>[x.id,x])).values()].slice(0,limits.stackKinds);
       grant(unique.map(x=>({id:x.id,quantity:Math.min(999,x.stackLimit||limits.stackQuantity)})),'bag');
       nlItemApi.validateState(g);
-      return {game:g,contract:{profile:'FULL_OPTIONS_V1',classification:'QA_ONLY_NOT_EARNED',canonicalHeroes:ids.length,heroCap,rebirth,team,slotsPerHero:slots.length,equippedHeroes,gearCapacity:capacity,spareCount,stackKinds:unique.length,rankCaps,sealCaps,destinyCaps,scopedBuildingCaps:g.nlCity.levels}};
+      return {game:g,contract:{profile:'FULL_OPTIONS_V1',classification:'QA_ONLY_NOT_EARNED',canonicalHeroes:ids.length,initiallyRegistered,registeredHero207:registered.length,heroCap,rebirth,team,slotsPerHero:slots.length,equippedHeroes,gearCapacity:capacity,spareCount,stackKinds:unique.length,rankCaps,sealCaps,destinyCaps,scopedBuildingCaps:g.nlCity.levels}};
     },
     fullOptionsTroops:()=>{
       // Resolve eligibility after the main fixture has been installed. Use
@@ -1463,6 +1474,14 @@ if(window.__P2_ENABLE_QA__){
       }
       return {game:g,selected,eliteAssignments:reserved.size};
     },
+    fullOptionsArmyCaps:()=>{
+      // Resolve the actual native troop cap only AFTER the full state and its
+      // compatible lineages are installed. Never use an over-cap reserve.
+      const g=structuredClone(game);
+      for(const id of g.roster)g.hero[id].troops=heroCap(id);
+      g.reserve=500+(g.buildings?.barracks||0)*400+nlTechValue('reserveCapacityFlat');
+      return g;
+    },
     fullOptionsAudit:(contract)=>{
       const c=window.__NL_CONTENT_C_QA__,slots=window.NLItemEquipmentUI.SLOTS.slice(1).map(x=>x[0]);
       nlItemApi.validateState(game);
@@ -1475,7 +1494,12 @@ if(window.__P2_ENABLE_QA__){
       const maxCity=Object.entries(contract.scopedBuildingCaps).filter(([id,lv])=>game.nlCity.levels[id]===lv).length;
       const maxResearch=Object.entries(TECHNOLOGY).filter(([id,t])=>game.technology[id]===t.max).length;
       const summary={profile:contract.profile,classification:contract.classification,save:game.version,heroes:game.roster.length,maxHeroes,maxRanks,sourceRanks:Object.keys(contract.rankCaps).length,maxSeals,team:game.slots.filter(Boolean),completeGearHeroes:complete.length,teamFull:contract.team.every(id=>complete.includes(id)),gear:game.items.length,gearMax,gearCapacity:contract.gearCapacity,bagKinds:Object.keys(game.nlItemsV1.stacks).length,cityMax:maxCity,cityTotal:Object.keys(contract.scopedBuildingCaps).length,researchMax:maxResearch,researchTotal:Object.keys(TECHNOLOGY).length,commander:game.nlContentC.mobileCommanderLevel,classicClears:game.cleared.length,mobileClears:Object.keys(game.nlContentC.cleared).length,troopAssignments:Object.keys(game.nlContentC.mobileTroopAssigned).length,eliteAssignments:Object.keys(game.nlContentC.mobileEliteAssigned).length,horseTop:Object.values(game.nlContentC.horseTiers).length};
-      summary.valid=summary.save===5&&summary.heroes===contract.canonicalHeroes&&maxHeroes===summary.heroes&&maxRanks===summary.sourceRanks&&maxSeals===summary.heroes&&summary.team.length===5&&summary.teamFull&&summary.completeGearHeroes===contract.equippedHeroes.length&&summary.gear===summary.gearCapacity&&gearMax===summary.gear&&summary.bagKinds===contract.stackKinds&&maxCity===summary.cityTotal&&maxResearch===summary.researchTotal&&summary.commander===440&&summary.classicClears===28;
+      summary.initiallyRegistered=contract.initiallyRegistered;
+      summary.registeredHero207=contract.registeredHero207;
+      summary.fullArmyHeroes=game.roster.filter(id=>game.hero[id].troops===heroCap(id)).length;
+      summary.reserve=game.reserve;
+      summary.reserveCap=500+(game.buildings?.barracks||0)*400+nlTechValue('reserveCapacityFlat');
+      summary.valid=summary.fullArmyHeroes===summary.heroes&&summary.reserve===summary.reserveCap&&summary.save===5&&summary.heroes===contract.canonicalHeroes&&maxHeroes===summary.heroes&&maxRanks===summary.sourceRanks&&maxSeals===summary.heroes&&summary.team.length===5&&summary.teamFull&&summary.completeGearHeroes===contract.equippedHeroes.length&&summary.gear===summary.gearCapacity&&gearMax===summary.gear&&summary.bagKinds===contract.stackKinds&&maxCity===summary.cityTotal&&maxResearch===summary.researchTotal&&summary.commander===440&&summary.classicClears===28;
       return summary;
     },
     fullOptionsForgeFixture:()=>{

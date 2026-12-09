@@ -2,6 +2,7 @@
 from __future__ import annotations
 import io
 import json
+from time import perf_counter
 from pathlib import Path
 
 
@@ -14,7 +15,7 @@ HERO_SYSTEMS = ('hero','training','awakening','troops','commander','specialWeapo
 def capture_full_options(browser, url: str, out: Path) -> dict:
     """Use only a fresh QA context; retain existing native early-game gates."""
     report = {'profile':'FULL_OPTIONS_V1','classification':'QA_ONLY_NOT_EARNED',
-              'screens':[], 'errors':[], 'transactionOnly':['B04 unowned candidate',
+              'screens':[], 'errors':[], 'performance':{'navigation':[],'frames':[]}, 'transactionOnly':['B04 unowned candidate',
               'B06 recruit success','first upgrade/build/earned progression',
               'max-minus-one forge uses a disposable clone']}
     page = browser.new_page(viewport={'width':1280,'height':720},device_scale_factor=1)
@@ -32,6 +33,22 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
           caption:document.querySelector('#nl-screen-caption')?.textContent||'',
           visible:!!document.querySelector('#view')?.getClientRects().length})""")
         report['screens'].append({'name':name,'image':png,**metrics})
+        if name in ('main-city','main-heroes','main-equipment','battle-live'):
+            # Diagnostic only: the actual Chromium runner, not a claim about
+            # device FPS. No arbitrary new pass threshold.
+            frame=page.evaluate("""()=>new Promise(resolve=>{
+              const samples=[];let start,last;
+              const next=now=>{
+                if(start===undefined){start=last=now;}
+                else {samples.push(now-last);last=now;}
+                if(now-start<600){requestAnimationFrame(next);return;}
+                samples.sort((a,b)=>a-b);
+                resolve({frames:samples.length,elapsedMs:now-start,
+                  fps:1000*samples.length/(now-start),
+                  p95FrameMs:samples[Math.max(0,Math.ceil(samples.length*.95)-1)]||0});
+              };requestAnimationFrame(next);
+            })""")
+            report['performance']['frames'].append({'screen':name,**frame})
         if metrics['width']>1282 or metrics['height']>722 or not metrics['visible']:
             report['errors'].append(name+': viewport overflow or collapsed view')
     def run(name, func):
@@ -40,6 +57,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
         except Exception as exc:
             report['errors'].append(name+': '+type(exc).__name__+': '+str(exc)[:500])
     def nav(tab):
+        started=perf_counter()
         dock=page.locator(f'#rc-bottom-dock .nav[data-tab="{tab}"]')
         if dock.count() and dock.is_visible(): dock.click(timeout=10000)
         else:
@@ -47,6 +65,8 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                 page.locator('#rc-open-menu').click(timeout=10000)
             page.locator(f'#rc-global-menu .nav[data-tab="{tab}"]').click(timeout=10000)
         page.wait_for_function("(tab)=>document.querySelector('.nav.active[data-tab]')?.dataset.tab===tab",arg=tab,timeout=15000)
+        page.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))")
+        report['performance']['navigation'].append({'screen':tab,'clickToTwoFramesMs':round((perf_counter()-started)*1000,1)})
         page.wait_for_timeout(220)
     def reveal(selector):
         target=page.locator(selector).first
@@ -76,6 +96,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
         contract=page.evaluate("""()=>{
           const q=__P2_QA__,f=__NL_ITEM_QA__.fullOptionsFixture();
           q.setGame(f.game);const troop=__NL_ITEM_QA__.fullOptionsTroops();q.setGame(troop.game);
+          q.setGame(__NL_ITEM_QA__.fullOptionsArmyCaps());
           return {contract:f.contract,troopAssignments:troop.selected,eliteAssignments:troop.eliteAssignments};
         }""")
         report['fixture']=page.evaluate("(c)=>__NL_ITEM_QA__.fullOptionsAudit(c)",contract['contract'])

@@ -81,6 +81,15 @@ def visible_window(page, selector):
     raise AssertionError(f"No visible pane contains {selector}")
 
 
+def select_native_equipment_card(page, key):
+    # D09 shows one native card at a time. Select its visible exact-ID tile,
+    # rather than attempting to click the hidden original transaction button.
+    armory=page.locator('[data-d09-armory]:visible')
+    if armory.count():
+        tile=visible_window(page, '[data-d09-select="'+key+'"]')
+        tile.click(timeout=5000)
+
+
 def main() -> None:
     with HTML_PATH.open("rb") as html_file:
         with mmap.mmap(html_file.fileno(), 0, access=mmap.ACCESS_READ) as content:
@@ -141,6 +150,7 @@ def main() -> None:
         # Search by real source name before requiring the exact ID; never assume
         # a particular entry occupies page one of the paginated 810-item shop.
         visible_window(page, '[data-nli-search="1"]').fill("Thiết Kiếm")
+        select_native_equipment_card(page, 'id:mdt-equip02-1')
         purchase = visible_window(page, '[data-nli-action="buy"][data-item="mdt-equip02-1"]')
         check("new project equipment is purchasable from real game screen",
               purchase.count() == 1 and purchase.is_enabled())
@@ -166,6 +176,7 @@ def main() -> None:
                   .map(x=>x.outerHTML.slice(0,500))
               })""", selected["uid"])
             print("NL_ITEM_UI_AFTER_SHOP_SWITCH " + json.dumps(snap,ensure_ascii=False), flush=True)
+            select_native_equipment_card(page, 'uid:'+str(selected["uid"]))
             target = visible_window(page, '[data-nli-action="equip"][data-uid="' + selected["uid"] + '"]')
             check("newly bought item visible in real bag UI after shop switch",
                   target.count() == 1)
@@ -180,6 +191,7 @@ def main() -> None:
               equipped["gear"][hero]["weapon"] == selected["uid"] and
               actual_bonus["weaponAtk"] == 8 and actual_bonus == legacy_qa_bonus)
         if selected:
+            select_native_equipment_card(page, 'uid:'+str(selected["uid"]))
             visible_window(page, '[data-nli-action="reinforce"][data-uid="' + selected["uid"] + '"]').click()
         enhanced = state(page)
         bonus_after = page.evaluate("h=>window.__NL_ITEM_QA__.bonus(h)", hero)
