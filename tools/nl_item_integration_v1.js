@@ -1305,6 +1305,193 @@ document.addEventListener('input',function(ev){
 if(window.__P2_ENABLE_QA__){
   window.__NL_ITEM_QA__={
 
+
+    // Owner FULL OPTIONS gate: disposable visual-only Save v5, never a player
+    // progression receipt or a new runtime/save authority. The caller uses a
+    // fresh isolated Chromium context and installs this clone via QA setGame.
+    fullOptionsFixture:()=>{
+      const hs=window.__NL_HERO_SYSTEMS_QA__,c=window.__NL_CONTENT_C_QA__;
+      if(!hs||!c)throw Error('FULL_OPTIONS_NATIVE_APIS_MISSING');
+      const systems=Object.fromEntries(hs.config.systems.map(x=>[x.id,x]));
+      const source=NL_CONTENT_C.mobileHeroSource;
+      const ids=[...new Set([...Object.keys(source.runtimeAliases||{}),'xun'])].filter(id=>Object.hasOwn(HEROES,id));
+      if(ids.length!==374)throw Error('FULL_OPTIONS_CANONICAL_HERO_COUNT '+ids.length);
+      const team=['zhao','liu','guan','zhang','cao'].filter(id=>ids.includes(id));
+      for(const id of ids){if(team.length===5)break;if(!team.includes(id))team.push(id);}
+      let g=structuredClone(game);
+      g.roster=[...team,...ids.filter(id=>!team.includes(id))];
+      g.hero={};g.gear={};g.items=[];g.slots=Array.from({length:9},(_,i)=>team[i]||null);
+      g.troopModes={};g.p3TroopTier={};
+      g.nlClassicAdvanced=g.nlClassicAdvanced||{};g.nlClassicAdvanced.growth={};
+      g.nlClassicWorldA4=g.nlClassicWorldA4||{};g.nlClassicWorldA4.rebirth={};
+      g.heroDevelopment=g.heroDevelopment||{};g.heroDevelopment.heroes={};
+      g.heroDevelopment.selectedHero=team[0];g.heroDevelopment.selectedSystem='hero';
+      g.heroDevelopment.materials=Object.fromEntries(Object.keys(hs.config.materialCatalog).map(id=>[id,999]));
+      g.heroDevelopment.artModes={};
+      g.nlContentC=g.nlContentC||{};const s=g.nlContentC;
+      s.mobileHeroRanks={};s.mobileTroopAssigned={};s.mobileTroopTraits={};s.mobileEliteAssigned={};
+      g.nlr03={schema:1,evolutions:{}};
+      const rebirth=nlClassicGrowthPolicy.limit,heroCap=60+5*rebirth;
+      const rankCaps={},sealCaps={},destinyCaps={};
+      for(const id of g.roster){
+        g.hero[id]={level:heroCap,xp:0,troops:900};
+        g.gear[id]={};g.p3TroopTier[id]=systems.troops.maxLevel;
+        g.troopModes[id]=HEROES[id].type;
+        g.nlClassicAdvanced.growth[id]={advanced:true,awakened:true};
+        g.nlClassicWorldA4.rebirth[id]=rebirth;
+        const record=source.details?.[source.runtimeAliases?.[id]];
+        const ranks=(record?.growth||[]).filter(r=>Number.isInteger(r.q)&&[r.lead,r.war,r.int].every(Number.isFinite)).sort((a,b)=>a.q-b.q);
+        const rank=ranks.at(-1)?.q;
+        if(rank!=null){s.mobileHeroRanks[id]=rank;rankCaps[id]=rank;}
+        const stages=(record?.stages||[]).filter(x=>x.q<=(rank||0)).sort((a,b)=>b.q-a.q);
+        const seal=stages.find(x=>x.seals?.some(y=>!y.isChild&&y.skillDescs?.length))?.seals.find(y=>!y.isChild&&y.skillDescs?.length);
+        const options=stages.find(x=>x.kismets?.length)?.kismets||[];
+        const optionRanks=Object.fromEntries(options.map(x=>[x.name,Math.min(10,...(x.effects||[]).map(e=>e.series?.length||0))]));
+        sealCaps[id]=seal?.skillDescs.length||systems.inheritance.maxLevel;
+        destinyCaps[id]=options.length?optionRanks:systems.destiny.maxLevel;
+        g.heroDevelopment.heroes[id]={
+          commanderLevel:systems.commander.maxLevel,weaponLevel:systems.specialWeapon.maxLevel,
+          inheritanceLevel:sealCaps[id],destinyId:'war',destinyLevel:systems.destiny.maxLevel,
+          awakening:{orange:true,gold:true},skillLevel:10,ancientLevel:5,
+          illusionUnlocked:['assault','guardian','strategist'],illusionMode:'assault',
+          mobileBuild:{weapon:record?.weapon?.stats?.length?10:systems.specialWeapon.maxLevel,
+            destiny:options[0]?.name||null,ranks:optionRanks,migration:'qa-full-options-only'}
+        };
+      }
+      g.cleared=Array.from({length:28},(_,i)=>i+1);
+      s.cleared=Object.fromEntries(c.campaignNpcIds().map(id=>[id,true]));
+      s.mapsCleared=Object.fromEntries((NL_CONTENT_C.maps||[]).map(m=>[m.id,true]));
+      s.mobileCommanderLevel=440;s.mobileCommanderXp=0;
+      s.mobileTechLevels=Object.fromEntries((NL_CONTENT_C.mobileAdvancedTech?.tech||[]).map(t=>[String(t.key),t.effect.length]));
+      s.mobileTechPoints=100000;s.mobileTechTripods=100000;
+      s.bookGrades=Object.fromEntries((NL_CONTENT_C.mobileBooks?.books||[]).map(b=>[String(b.key),b.grades.length]));
+      s.bookLevels=Object.fromEntries(Object.keys(s.bookGrades).map(id=>[id,0]));
+      s.horseTiers=Object.fromEntries((NL_CONTENT_C.mobileHorses?.horses||[]).map(h=>[String(h.key),h.tiers.length-1]));
+      s.horseStars=Object.fromEntries((NL_CONTENT_C.mobileHorses?.horses||[]).map(h=>[String(h.key),h.tiers.at(-1)?.top?0:(h.tiers.at(-1)?.star||0)]));
+      s.bookFragments=100000;s.bookExp=100000;s.horsePoints=100000;
+      s.mobileBeautyLevels=Object.fromEntries(Object.entries(NL_CONTENT_C.mobileBeauties?.beauties||{}).map(([id,b])=>[id,Math.max(0,b.growth.length-1)]));
+      s.mobileBeautyPendants=100000;
+      s.mobileEliteUnlocked={};s.mobileEliteLevels={};s.mobileEliteSkills={};s.mobileElitePending={};
+      for(const f of NL_CONTENT_C.mobileElite?.forces||[])for(const a of f.appearances||[]){
+        const id=String(a.id);s.mobileEliteUnlocked[id]=true;s.mobileEliteLevels[id]=20;
+        s.mobileEliteSkills[id]=a.skills.map(skill=>skill.levels.length);
+      }
+      g.towerFloor=NL_CONTENT_C_TOWER.nativeFloors;s.extraFloor=NL_CONTENT_C_TOWER.maxFloor-NL_CONTENT_C_TOWER.nativeFloors;
+      g.nlCity=g.nlCity||{};g.nlCity.levels=Object.fromEntries(NL_CITY_CATALOG.buildings.map(b=>[b.id,b.levelCap]));
+      // Legacy buildings without a separately declared cap are shown at the
+      // scoped hall level; do not invent a new legacy cap or change its rules.
+      const hall=g.nlCity.levels.nl_city_hall;
+      for(const id of Object.keys(g.buildings||{}))g.buildings[id]=Math.min(hall,Number.isInteger(BUILDINGS[id]?.max)?BUILDINGS[id].max:hall);
+      g.buildings.palace=hall;
+      g.technology=Object.fromEntries(Object.entries(TECHNOLOGY).map(([id,t])=>[id,t.max]));
+      for(const k of ['silver','grain','iron','wood','prestige','gold','reserve','gems'])if(Object.hasOwn(g,k))g[k]=1000000000;
+      if(g.nlClassicA)g.nlClassicA.merit=100000000;
+      // Fill the existing native inventory capacity, never extend it. Leave
+      // a whole spare shelf to exercise paging, tooltip, comparison and forge.
+      g.nlItemsV1={...g.nlItemsV1,stacks:{},receipts:{},serial:0,actionNonce:0,pendingAwards:{},rewardBaseline:g.cleared.slice()};
+      const limits=NL_ITEM_CATALOGUE.rules.limits,capacity=limits.equipmentInstances+5*Math.min(20,g.nlCity.levels.nl_city_warehouse||0);
+      const slots=window.NLItemEquipmentUI.SLOTS.slice(1).map(x=>x[0]);
+      const rows=NL_ITEM_CATALOGUE.equipment.filter(x=>x.integration==='PLAYABLE'&&(x.requiredLevel||1)<=heroCap&&window.__NL_ITEM_ART__?.equipmentBinding(x,x.id)?.src);
+      const sorted=rows.slice().sort((a,b)=>(Number(b.sourceQuality)||Number(b.rarity)||0)-(Number(a.sourceQuality)||Number(a.rarity)||0)||(Number(b.displayedLevel)||0)-(Number(a.displayedLevel)||0)||a.id.localeCompare(b.id));
+      const chosen=slots.map(slot=>sorted.find(x=>x.slot===slot));
+      if(chosen.some(x=>!x))throw Error('FULL_OPTIONS_MISSING_SLOT_MODEL');
+      const equippedCount=Math.min(g.roster.length,Math.floor((capacity-24)/slots.length));
+      const equippedHeroes=g.roster.slice(0,equippedCount);
+      const spareCount=capacity-equippedCount*slots.length;
+      const sparePool=sorted.filter(x=>!chosen.some(y=>y.id===x.id));
+      const spares=[];
+      for(let i=0;i<spareCount;i++){
+        const slot=slots[i%slots.length],model=sparePool.find(x=>x.slot===slot&&!spares.includes(x));
+        if(!model)throw Error('FULL_OPTIONS_SPARE_MODEL '+slot);spares.push(model);
+      }
+      const grant=(entries,key)=>{
+        for(let i=0;i<entries.length;i+=100){
+          const r=nlItemApi.grant(g,entries.slice(i,i+100),'qa:full-options:'+key+':'+i);
+          if(!r.ok)throw Error('FULL_OPTIONS_GRANT '+key+' '+r.code);g=r.state;
+        }
+      };
+      grant([...chosen.map(x=>({id:x.id,quantity:equippedCount})),...spares.map(x=>({id:x.id,quantity:1}))],'equipment');
+      const byModel=new Map(rows.map(x=>[x.id,x])),queues=new Map(chosen.map(x=>[x.id,[]]));
+      for(const item of g.items){
+        const model=byModel.get(item.base);item.lv=model.mobileEnhancement?.maxLevel||NL_ITEM_CATALOGUE.rules.reinforcement.maxLevel;
+        if(!model.mobileEnhancement)item.refineLv=NL_ITEM_CATALOGUE.rules.refinement.maxLevel;
+        else if(model.mobileRefinement?.sourcePools){
+          item.mobileRefines={};
+          for(const pool of ['so','cao','dacKy']){
+            const q=nlItemApi.mobileRefineQuote(g,item.uid,pool);
+            if(!q||item.lv<q.gate)continue;
+            const values=model.mobileRefinement.sourcePools[pool].slice().sort((a,b)=>b.value-a.value);
+            item.mobileRefines[pool]=Array.from({length:q.count},()=>structuredClone(values[0]));
+          }
+        }
+        queues.get(item.base)?.push(item.uid);
+      }
+      for(const id of equippedHeroes)for(const model of chosen){
+        const uid=queues.get(model.id).shift(),r=nlItemApi.equip(g,id,uid,'qa:full-options:equip:'+id+':'+model.slot);
+        if(!r.ok)throw Error('FULL_OPTIONS_EQUIP '+id+' '+model.slot+' '+r.code);g=r.state;
+      }
+      // Fill distinct playable material kinds up to the native capacity, with
+      // legal grant quantities. Ensure forge materials are included first.
+      const bagRows=NL_ITEM_CATALOGUE.items.filter(x=>x.integration==='PLAYABLE'&&x.category!=='equipment');
+      const priority=['mobile-vng-resource-res_16','mobile-vng-resource-res_62',NL_ITEM_CATALOGUE.rules.refinement.materialId];
+      const unique=[...new Map([...priority.map(id=>bagRows.find(x=>x.id===id)).filter(Boolean),...bagRows].map(x=>[x.id,x])).values()].slice(0,limits.stackKinds);
+      grant(unique.map(x=>({id:x.id,quantity:Math.min(999,x.stackLimit||limits.stackQuantity)})),'bag');
+      nlItemApi.validateState(g);
+      return {game:g,contract:{profile:'FULL_OPTIONS_V1',classification:'QA_ONLY_NOT_EARNED',canonicalHeroes:ids.length,heroCap,rebirth,team,slotsPerHero:slots.length,equippedHeroes,gearCapacity:capacity,spareCount,stackKinds:unique.length,rankCaps,sealCaps,destinyCaps,scopedBuildingCaps:g.nlCity.levels}};
+    },
+    fullOptionsTroops:()=>{
+      // Resolve eligibility after the main fixture has been installed. Use
+      // the same runtime source filters; never mix WEB/R03 and Mobile lineages.
+      const c=window.__NL_CONTENT_C_QA__,g=structuredClone(game),s=g.nlContentC;
+      const rows=c.mobileTroopPlayable().map(id=>c.mobileTroopRecord(id)).filter(Boolean).sort((a,b)=>b.tier-a.tier||String(a.id).localeCompare(String(b.id)));
+      const cache=new Map(),roles={1:'infantry',2:'spear',3:'cavalry',4:'archer',5:'strategist'};
+      const elites=(NL_CONTENT_C.mobileElite?.forces||[]).flatMap(f=>f.appearances||[]);
+      const reserved=new Set(),selected={};
+      for(const id of g.roster){
+        const types=[1,2,3,4,5].filter(t=>c.mobileHeroTroopAllowed(id,t)),key=types.join(',');
+        if(!cache.has(key))cache.set(key,rows.find(t=>types.includes(t.type))||null);
+        const t=cache.get(key);
+        if(t){s.mobileTroopAssigned[id]=String(t.id);g.troopModes[id]=roles[t.type];selected[id]=t.tier;
+          const trait=(NL_CONTENT_C.mobileTroops.specials||[]).findIndex(x=>x.types?.includes(t.type));
+          if(trait>=0&&t.tier>0)s.mobileTroopTraits[id]={id:String(trait),rank:Math.min(3,t.tier)};
+          const a=elites.find(a=>!reserved.has(String(a.id))&&NL_CONTENT_C.mobileElite.runtimeAdapter.roleByAppearanceId[String(a.id)]===roles[t.type]);
+          if(a){s.mobileEliteAssigned[id]=String(a.id);reserved.add(String(a.id));}
+        }else{
+          const branch=window.__NL_R03_QA__?.branchOptions(id)?.at(-1);
+          if(branch)g.nlr03.evolutions[id]=branch.id;
+        }
+      }
+      return {game:g,selected,eliteAssignments:reserved.size};
+    },
+    fullOptionsAudit:(contract)=>{
+      const c=window.__NL_CONTENT_C_QA__,slots=window.NLItemEquipmentUI.SLOTS.slice(1).map(x=>x[0]);
+      nlItemApi.validateState(game);
+      const models=new Map(NL_ITEM_CATALOGUE.equipment.map(x=>[x.id,x]));
+      const gearMax=game.items.filter(i=>i.lv===(models.get(i.base)?.mobileEnhancement?.maxLevel||NL_ITEM_CATALOGUE.rules.reinforcement.maxLevel)).length;
+      const maxHeroes=game.roster.filter(id=>game.hero[id]?.level===nlClassicGrowthPolicy.cap(id)&&game.hero[id]?.level===contract.heroCap&&game.nlClassicWorldA4.rebirth[id]===contract.rebirth).length;
+      const maxRanks=Object.entries(contract.rankCaps).filter(([id,rank])=>c.mobileHeroQuality(id)?.growth.q===rank).length;
+      const maxSeals=Object.entries(contract.sealCaps).filter(([id,rank])=>game.heroDevelopment.heroes[id]?.inheritanceLevel===rank).length;
+      const complete=game.roster.filter(id=>slots.every(slot=>game.gear[id]?.[slot]!=null));
+      const maxCity=Object.entries(contract.scopedBuildingCaps).filter(([id,lv])=>game.nlCity.levels[id]===lv).length;
+      const maxResearch=Object.entries(TECHNOLOGY).filter(([id,t])=>game.technology[id]===t.max).length;
+      const summary={profile:contract.profile,classification:contract.classification,save:game.version,heroes:game.roster.length,maxHeroes,maxRanks,sourceRanks:Object.keys(contract.rankCaps).length,maxSeals,team:game.slots.filter(Boolean),completeGearHeroes:complete.length,teamFull:contract.team.every(id=>complete.includes(id)),gear:game.items.length,gearMax,gearCapacity:contract.gearCapacity,bagKinds:Object.keys(game.nlItemsV1.stacks).length,cityMax:maxCity,cityTotal:Object.keys(contract.scopedBuildingCaps).length,researchMax:maxResearch,researchTotal:Object.keys(TECHNOLOGY).length,commander:game.nlContentC.mobileCommanderLevel,classicClears:game.cleared.length,mobileClears:Object.keys(game.nlContentC.cleared).length,troopAssignments:Object.keys(game.nlContentC.mobileTroopAssigned).length,eliteAssignments:Object.keys(game.nlContentC.mobileEliteAssigned).length,horseTop:Object.values(game.nlContentC.horseTiers).length};
+      summary.valid=summary.save===5&&summary.heroes===contract.canonicalHeroes&&maxHeroes===summary.heroes&&maxRanks===summary.sourceRanks&&maxSeals===summary.heroes&&summary.team.length===5&&summary.teamFull&&summary.completeGearHeroes===contract.equippedHeroes.length&&summary.gear===summary.gearCapacity&&gearMax===summary.gear&&summary.bagKinds===contract.stackKinds&&maxCity===summary.cityTotal&&maxResearch===summary.researchTotal&&summary.commander===440&&summary.classicClears===28;
+      return summary;
+    },
+    fullOptionsForgeFixture:()=>{
+      const g=structuredClone(game),equipped=new Set(Object.values(g.gear).flatMap(x=>Object.values(x||{})).map(String));
+      for(const item of g.items){
+        const row=NL_ITEM_CATALOGUE.equipment.find(x=>x.id===item.base);
+        if(!row?.mobileEnhancement||equipped.has(String(item.uid)))continue;
+        const cap=row.mobileEnhancement.maxLevel;
+        const q=nlItemApi.reinforcementCost(cap-1,g,row.id,cap);
+        if(!q||(q.materials||[]).some(m=>(g.nlItemsV1.stacks[m.id]||0)<m.quantity))continue;
+        if(Object.entries(q).some(([k,v])=>Number.isFinite(v)&&Object.hasOwn(g,k)&&g[k]<v))continue;
+        item.lv=cap-1;return {game:g,uid:String(item.uid),name:row.name,cap};
+      }
+      throw Error('FULL_OPTIONS_NO_LEGAL_MAX_MINUS_ONE_FORGE');
+    },
+
     // D08 isolated visual fixture: use the real grant/equip engine on a clone.
     // It cannot mutate the live Save until the existing QA-only setGame call.
     d08VisualFixture:()=>{

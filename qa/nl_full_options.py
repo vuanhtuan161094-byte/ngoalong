@@ -1,0 +1,202 @@
+"""Owner-mandated 1280x720 FULL OPTIONS visual pass, separate from earned QA."""
+from __future__ import annotations
+import io
+import json
+from pathlib import Path
+
+
+MAIN_TABS = ('city','heroes','barracks','tech','equipment','formation','campaign',
+             'tower','arena','world','quests','nation','replays','journal','settings')
+HERO_SYSTEMS = ('hero','training','awakening','troops','commander','specialWeapon',
+                'inheritance','destiny','equipment','formation','rewards','recruit')
+
+
+def capture_full_options(browser, url: str, out: Path) -> dict:
+    """Use only a fresh QA context; retain existing native early-game gates."""
+    report = {'profile':'FULL_OPTIONS_V1','classification':'QA_ONLY_NOT_EARNED',
+              'screens':[], 'errors':[], 'transactionOnly':['B04 unowned candidate',
+              'B06 recruit success','first upgrade/build/earned progression',
+              'max-minus-one forge uses a disposable clone']}
+    page = browser.new_page(viewport={'width':1280,'height':720},device_scale_factor=1)
+    page.add_init_script('window.__P2_ENABLE_QA__=true;')
+    page.on('pageerror',lambda error: report['errors'].append('JS: '+str(error)))
+    def shot(name, selector=None):
+        if selector:
+            page.locator(selector).first.wait_for(state='visible',timeout=8000)
+        page.wait_for_timeout(180)
+        png='FULL-'+name+'.png'
+        page.screenshot(path=str(out/png),full_page=False)
+        metrics=page.evaluate("""()=>({width:document.documentElement.scrollWidth,
+          height:document.documentElement.scrollHeight,viewport:[innerWidth,innerHeight],
+          active:document.querySelector('.nav.active[data-tab]')?.dataset.tab,
+          caption:document.querySelector('#nl-screen-caption')?.textContent||'',
+          visible:!!document.querySelector('#view')?.getClientRects().length})""")
+        report['screens'].append({'name':name,'image':png,**metrics})
+        if metrics['width']>1282 or metrics['height']>722 or not metrics['visible']:
+            report['errors'].append(name+': viewport overflow or collapsed view')
+    def run(name, func):
+        try:
+            func()
+        except Exception as exc:
+            report['errors'].append(name+': '+type(exc).__name__+': '+str(exc)[:500])
+    def nav(tab):
+        dock=page.locator(f'#rc-bottom-dock .nav[data-tab="{tab}"]')
+        if dock.count() and dock.is_visible(): dock.click(timeout=10000)
+        else:
+            if page.locator('#rc-global-menu').get_attribute('aria-hidden')!='false':
+                page.locator('#rc-open-menu').click(timeout=10000)
+            page.locator(f'#rc-global-menu .nav[data-tab="{tab}"]').click(timeout=10000)
+        page.wait_for_function("(tab)=>document.querySelector('.nav.active[data-tab]')?.dataset.tab===tab",arg=tab,timeout=15000)
+        page.wait_for_timeout(220)
+    def reveal(selector):
+        target=page.locator(selector).first
+        if target.is_visible():return target
+        chooser=page.locator('#nl-screen-select')
+        for i in range(chooser.locator('option').count()):
+            chooser.select_option(str(i))
+            page.wait_for_timeout(90)
+            if target.is_visible():return target
+        raise RuntimeError('No native visible route: '+selector)
+    def hero_system(system):
+        nav('heroes')
+        button=page.locator(f'.nlh-system-button[data-nlh-target="{system}"]')
+        if not button.is_visible():
+            reveal('[data-rc-tavern-menu]').click(timeout=10000)
+        button.click(timeout=10000)
+        page.locator(f'.nlh-root[data-premium-system="{system}"]').wait_for(state='visible',timeout=15000)
+        shot('hero-'+system,f'.nlh-root[data-premium-system="{system}"]')
+        if system=='equipment':
+            loadout=page.locator('[data-nl-hero-equipment] .e04-r5-loadout-open')
+            loadout.click(timeout=10000)
+            shot('D03-full-seven-slots','dialog.e04-r5-read[open]')
+            page.locator('dialog.e04-r5-read[open]').get_by_role('button',name='Đóng ✕').click()
+    try:
+        page.goto(url,wait_until='domcontentloaded',timeout=180000)
+        page.wait_for_function("()=>typeof window.__NL_ITEM_QA__?.fullOptionsFixture==='function'&&!!window.__NL_CONTENT_C_QA__",timeout=60000)
+        contract=page.evaluate("""()=>{
+          const q=__P2_QA__,f=__NL_ITEM_QA__.fullOptionsFixture();
+          q.setGame(f.game);const troop=__NL_ITEM_QA__.fullOptionsTroops();q.setGame(troop.game);
+          return {contract:f.contract,troopAssignments:troop.selected,eliteAssignments:troop.eliteAssignments};
+        }""")
+        report['fixture']=page.evaluate("(c)=>__NL_ITEM_QA__.fullOptionsAudit(c)",contract['contract'])
+        report['fixture']['troopProfiles']=len(contract['troopAssignments'])
+        report['fixture']['expectedEliteAssignments']=contract['eliteAssignments']
+        print('FULL_OPTIONS_FIXTURE '+json.dumps(report['fixture'],ensure_ascii=False),flush=True)
+        if not report['fixture']['valid']:
+            raise RuntimeError('FULL OPTIONS fixture does not satisfy native caps: '+str(report['fixture']))
+        # Preserve one immutable baseline in the isolated browser; reset only
+        # this context after test-only state changes. No player storage touched.
+        page.evaluate("()=>{window.__NL_FULL_OPTIONS_BASELINE__=structuredClone(__P2_QA__.getGame())}")
+        def restore():
+            page.evaluate("()=>__P2_QA__.setGame(structuredClone(window.__NL_FULL_OPTIONS_BASELINE__))")
+        for tab in MAIN_TABS:
+            run('main-'+tab,lambda tab=tab:(nav(tab),shot('main-'+tab)))
+        for system in HERO_SYSTEMS:
+            run('hero-'+system,lambda system=system:hero_system(system))
+        def city():
+            nav('city')
+            for focus in ('palace','farm','market','mine','academy','barracks','tavern','walls'):
+                def building(focus=focus):
+                    hot=page.locator(f'.city-visual .building[data-focus-building="{focus}"]')
+                    if not hot.count():
+                        raise RuntimeError('Native city hotspot missing: '+focus)
+                    hot.click(timeout=10000)
+                    shot('city-'+focus,'#detail-building')
+                    page.locator('#detail-building [data-rc-world-open-map]').click(timeout=8000)
+                run('city-'+focus,building)
+                if not page.locator('.city-visual').is_visible():
+                    nav('city')
+                    page.locator('#nl-screen-select').select_option('0')
+        run('city-subviews',city)
+        def bag():
+            nav('equipment')
+            chooser=page.locator('#nl-screen-select')
+            option=chooser.locator('option').filter(has_text='Kho vật phẩm').first
+            chooser.select_option(option.get_attribute('value'))
+            shot('D02-full-warehouse','[data-nl-consumables-bridge] .nli-items-panel')
+        run('warehouse',bag)
+        def forge():
+            from PIL import Image
+            restore()
+            f=page.evaluate("""()=>{
+              const p=__NL_ITEM_QA__.fullOptionsForgeFixture();__P2_QA__.setGame(p.game);
+              return {uid:p.uid,name:p.name,cap:p.cap};
+            }""")
+            try:
+                nav('equipment')
+                panel=reveal('#view .nli-panel[data-d09-armory]')
+                panel.locator('[data-nli-tab="all"]').click()
+                panel.locator('[data-nli-search]').fill(f['name'])
+                tile=page.locator(f'#view .d09-tile[data-uid="{f["uid"]}"]')
+                tile.click(timeout=10000)
+                page.locator('#view .nli-gear[data-d09-selected="1"]:visible .e04-item-open').click(timeout=10000)
+                dialog=page.locator('dialog.e04-item-dialog[open][data-d09-forge]')
+                shot('D04-cap-minus-one','dialog.e04-item-dialog[open][data-d09-forge]')
+                before=page.evaluate("uid=>{const g=__P2_QA__.getGame();return {level:g.items.find(i=>String(i.uid)===uid).lv,silver:g.silver,nonce:g.nlItemsV1.actionNonce,materials:structuredClone(g.nlItemsV1.stacks)}}",f['uid'])
+                dialog.locator('[data-nli-action="reinforce"]:not([disabled])').click(timeout=10000)
+                page.wait_for_selector('dialog.e04-item-dialog[open][data-e04-item-settled="1"]',timeout=10000)
+                frames=[]
+                for _ in range(10):
+                    with Image.open(io.BytesIO(page.screenshot(full_page=False))) as im:frames.append(im.convert('RGB'))
+                    page.wait_for_timeout(90)
+                gif=out.parent/'video'/'FULL-D04-cap-settlement.gif'
+                gif.parent.mkdir(parents=True,exist_ok=True)
+                frames[0].save(gif,save_all=True,append_images=frames[1:],duration=135,loop=0,optimize=True)
+                after=page.evaluate("uid=>{const g=__P2_QA__.getGame();return {level:g.items.find(i=>String(i.uid)===uid).lv,silver:g.silver,nonce:g.nlItemsV1.actionNonce,materials:structuredClone(g.nlItemsV1.stacks)}}",f['uid'])
+                assert before['level']==f['cap']-1 and after['level']==f['cap'] and after['silver']<before['silver'] and after['nonce']==before['nonce']+1
+                assert any(after['materials'].get(k,0)<v for k,v in before['materials'].items())
+                report['forge']={'uid':f['uid'],'cap':f['cap'],'before':before['level'],'after':after['level'],'gif':str(gif.relative_to(out.parent))}
+                shot('D04-max-settled','dialog.e04-item-dialog[open][data-e04-item-settled="1"]')
+                page.locator('dialog.e04-item-dialog[open] .e04-item-close').click()
+            finally:
+                restore()
+        run('forge',forge)
+        def campaign():
+            nav('campaign')
+            reveal('#view [data-rc-chapter-tab]')
+            for stage in (2,5,8,12,16,20,24,28):
+                def chapter(stage=stage):
+                    chapter_id=page.evaluate("n=>__NL_RAID_CHAPTERS__().find(c=>c.stages.includes(n)).id",stage)
+                    target=page.locator(f'#view .stage[data-stage="{stage}"]')
+                    if not target.is_visible():
+                        page.locator(f'#view button[data-rc-chapter-tab="{chapter_id}"]').click(timeout=10000)
+                    target.click(timeout=10000)
+                    page.wait_for_function("n=>!!document.querySelector('#view [data-stage=\"'+n+'\"].chosen')",arg=stage,timeout=10000)
+                    shot('campaign-stage-'+str(stage),f'#view .stage[data-stage="{stage}"]')
+                run('campaign-stage-'+str(stage),chapter)
+            launch=reveal('#view button[data-battle="28"]')
+            launch.click(timeout=10000)
+            page.wait_for_selector('.nl-premium-battle .battle-canvas-wrap canvas',timeout=15000)
+            shot('battle-live','.nl-premium-battle .battle-canvas-wrap canvas')
+            b=page.evaluate("()=>{const b=__P2_QA__.debugBattle();return {players:b.p.length,enemies:b.e.length}}")
+            assert b['players']==5 and b['enemies']>0,b
+            report['battle']=b
+            page.evaluate("()=>__P2_QA__.skipBattle()")
+            shot('battle-result','#battle-result[data-e04-settled="true"] .result-box')
+            page.locator('#battle-result [data-replay-last]').click(timeout=10000)
+            shot('battle-replay','.nl-premium-battle')
+            page.evaluate("()=>__P2_QA__.closeBattle('city')")
+            nav('replays')
+            shot('battle-reports','#view')
+        run('campaign-and-battle',campaign)
+        def menu():
+            nav('city')
+            page.locator('#rc-open-menu').click()
+            shot('global-menu','#rc-global-menu[aria-hidden="false"]')
+        run('global-menu',menu)
+    except Exception as exc:
+        report['errors'].append('fixture/capture: '+type(exc).__name__+': '+str(exc)[:1200])
+    finally:
+        page.close()
+    names={x['name'] for x in report['screens']}
+    mandatory={*('main-'+t for t in MAIN_TABS),*('hero-'+s for s in HERO_SYSTEMS),
+               *('city-'+b for b in ('palace','farm','market','mine','academy','barracks','tavern','walls')),
+               'D03-full-seven-slots','D02-full-warehouse','D04-cap-minus-one','D04-max-settled',
+               *('campaign-stage-'+str(i) for i in (2,5,8,12,16,20,24,28)),
+               'battle-live','battle-result','battle-replay','battle-reports','global-menu'}
+    report['missing']=sorted(mandatory-names)
+    report['status']='PASS' if report.get('fixture',{}).get('valid') and not report['missing'] and not report['errors'] else 'BLOCKED_OR_FAIL'
+    (out/'FULL-options-results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    print('FULL_OPTIONS_STATUS',report['status'],'screens',len(names),'missing',report['missing'],flush=True)
+    for e in report['errors']:print('FULL_OPTIONS_ERROR',e,flush=True)
+    return report

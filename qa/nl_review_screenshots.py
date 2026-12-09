@@ -13,6 +13,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from nl_full_options import capture_full_options
 
 
 def main() -> int:
@@ -55,6 +56,11 @@ def main() -> int:
                 if args.landscape:
                     viewports.append((844, 390))
                 for width, height in viewports:
+                    if (width, height) == (1280, 720):
+                        full = capture_full_options(browser, url, args.out)
+                        results["fullOptions"] = full
+                        if full["status"] != "PASS":
+                            results["errors"].append("FULL OPTIONS visual gate failed; inspect FULL-options-results.json")
                     page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
                     # Enable the game's own read-only QA state bridge, as used by
                     # canonical premerge tests; it survives a page.reload().

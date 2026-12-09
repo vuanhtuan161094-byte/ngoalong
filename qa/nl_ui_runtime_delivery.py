@@ -1740,6 +1740,7 @@ def main() -> int:
         "saveVersion": 5,
         "screens": [],
         "nativeRuntimeEvidence": extra,
+        "fullOptions": results.get("fullOptions"),
         "battleVideo": {"file": "video/battle-runtime-1280x720.webm",
                         "sha256": sha256(args.out / "video" / "battle-runtime-1280x720.webm")},
         "navigationVideo": {"file": "video/gameplay-navigation-1280x720.webm",
