@@ -100,7 +100,9 @@
    const kind=root?.getAttribute('data-nlc-panel')||root?.getAttribute('data-nlw-b4-panel')||root?.id||'';
    // Stable semantic identity for the lineage screen across native rerenders.
    const lineage=root?.matches('[data-r03-lineage]');
-   pages.push({root,label,choices,key:lineage?'barracks:r03-lineage':kind+'|'+label});
+   // Stable native identities are independent of the lazy placeholder heading.
+   const stable=root?.matches('[data-nl-consumables-bridge]')?'equipment:warehouse':root?.matches('[data-nl-item-bridge]')?'equipment:armory':lineage?'barracks:r03-lineage':'';
+   pages.push({root,label,choices,key:stable||kind+'|'+label});
  }
  function makeChunks(root,holder,items,chunkSize,label){
     for(let i=0;i<items.length;i+=chunkSize){
@@ -251,7 +253,7 @@
    pushPage(root,semanticLabel(root,'Cửa sổ'));
  }
  function rebuild(){
-   if(busy)return;busy=true;
+   if(busy)return;pending=false;busy=true;
    const oldTab=activeTab,oldKey=pageKey[activeTab],oldScroll=view.scrollTop,start=performance.now();
    try{
      rebuildCount++;
@@ -477,7 +479,9 @@
        root.style.setProperty('--d09-window-height',Math.max(100,budget-8)+'px');
        continue;
      }
-     if(root.matches('.nlh-root,.nl-equipment-workspace,.rc-v3-world-atlas,.nl-guide-roadmap')||(viewportNarrow()&&root.matches('.nl-city-map-root')))continue;
+     // Royal world composition owns the final desktop geometry; do not force
+     // layout/scale of the temporary full native grid immediately before it.
+     if(root.matches('.nlh-root,.nl-equipment-workspace,.rc-v3-world-atlas,.nl-guide-roadmap')||(!viewportNarrow()&&root.matches('.cl-map-grid')&&window.NLPresentationV3)||(viewportNarrow()&&root.matches('.nl-city-map-root')))continue;
      const fullHeight=root.getBoundingClientRect().height;
      if(fullHeight>budget+8){const scale=Math.max(.62,Math.min(1,budget/fullHeight));root.classList.add('nl-pane-scaling');root.style.transform='scale('+scale+')';root.style.width=(100/scale)+'%';}
    }
@@ -504,10 +508,26 @@
    }
    if(idx<0)return false;if(chooser.value!==String(idx)||pages[idx].root?.dataset.nlLazyPanel)showPage(idx);return true;
  };
- function schedule(){if(pending||busy)return;pending=true;requestAnimationFrame(()=>{pending=false;rebuild()})}
- prev.addEventListener('click',()=>showPage((pageIndex[activeTab]||0)-1,true));
- next.addEventListener('click',()=>showPage((pageIndex[activeTab]||0)+1,true));
- chooser.addEventListener('change',()=>showPage(Number(chooser.value),true));
+ function schedule(){if(pending||busy)return;pending=true;requestAnimationFrame(()=>{if(!pending)return;pending=false;rebuild()})}
+ // Native actions may replace #view synchronously before its RAF rebuild.
+ // Resolve a user-selected semantic page against the CURRENT connected roots,
+ // retaining the requested native key instead of using a stale numeric index.
+ function choosePage(index){
+   const requested=pages[index],screen=currentTab();
+   if(!ready||activeTab!==screen||pages.some(p=>p.root&&!p.root.isConnected)){
+     const key=activeTab===screen?requested?.key:null,label=activeTab===screen?requested?.label:null;
+     rebuild();
+     const exact=key?pages.findIndex(p=>p.key===key):-1;
+     const byLabel=label?pages.findIndex(p=>p.label===label):-1;
+     if(exact>=0)index=exact;
+     else if(byLabel>=0)index=byLabel;
+     else return;
+   }
+   showPage(index,true);
+ }
+ prev.addEventListener('click',()=>choosePage(Math.max(0,(pageIndex[activeTab]||0)-1)));
+ next.addEventListener('click',()=>choosePage(Math.min(pages.length-1,(pageIndex[activeTab]||0)+1)));
+ chooser.addEventListener('change',()=>choosePage(Number(chooser.value)));
  window.addEventListener('resize',schedule);
  document.addEventListener('keydown',ev=>{
    if(!ready||ev.defaultPrevented||ev.altKey||ev.ctrlKey||ev.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;

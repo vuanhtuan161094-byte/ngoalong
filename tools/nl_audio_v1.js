@@ -110,11 +110,20 @@ if(!NAV.some(item=>item[0]==='settings'))NAV.push(['settings','⚙️','Cài Đ�
 const oldRender=render;
 render=function(){
  if(tab!=='settings')return oldRender();
- resetDaily();tickSafe();renderResources();renderSidebar();
- $('view').innerHTML=head('Thiết lập trải nghiệm','Cài đặt','Âm thanh được lưu riêng trên thiết bị này.')+panel();
+ // R4.1: settings is a genuine separate native renderer. Publish its own
+ // measured phases, not a renamed or reused previous tab's sample.
+ const start=performance.now();
+ resetDaily();tickSafe();const stateDone=performance.now();renderResources();renderSidebar();
+ const markupAt=performance.now(),html=head('Thiết lập trải nghiệm','Cài đặt','Âm thanh được lưu riêng trên thiết bị này.')+panel(),built=performance.now();
+ document.dispatchEvent(new CustomEvent('nl:native-view-before',{detail:{tab:'settings'}}));
+ $('view').innerHTML=html;
  const atmosphere=$('view').querySelector('.rc-audio-atmosphere');
  const scene=window.__RC_UI_ASSETS__?.scene_campaign||window.__NL_PREMIUM_SCENES__?.campaign;
  if(atmosphere&&scene)atmosphere.style.setProperty('--rc-audio-scene',`url("${scene}")`);
+ const done=performance.now(),round=n=>Math.round(n*10)/10;
+ const metrics={tab:'settings',sequence:(window.__NL_NATIVE_RENDER_PERF__?.sequence||0)+1,totalMs:round(done-start),stateMs:round(stateDone-start),chromeMs:round(markupAt-stateDone),markupMs:round(built-markupAt),mountMs:round(done-built)};
+ if(window.__P2_ENABLE_QA__)window.__NL_NATIVE_RENDER_PERF__=metrics;
+ document.dispatchEvent(new CustomEvent('nl:native-view-rendered',{detail:metrics}));
 };
 document.addEventListener('change',ev=>{
  const t=ev.target;if(t.matches?.('[data-nlaudio-mute]'))update({muted:t.checked});

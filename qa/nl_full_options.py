@@ -61,10 +61,10 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
         # actual native navigation click, excluding menu opening/poll setup.
         page.evaluate("""tab=>{
           window.__nlFullNavAbort?.abort();const controller=new AbortController();
-          window.__nlFullNavAbort=controller;window.__nlFullNavAt=null;
+          window.__nlFullNavAbort=controller;window.__nlFullNavAt=null;window.__nlFullNavSequence=null;
           window.addEventListener('click',ev=>{
             if(ev.target.closest?.('.nav[data-tab]')?.dataset.tab!==tab)return;
-            window.__nlFullNavAt=performance.now();controller.abort();
+            window.__nlFullNavAt=performance.now();window.__nlFullNavSequence=window.__NL_NATIVE_RENDER_PERF__?.sequence||0;controller.abort();
           },{capture:true,signal:controller.signal});
         }""",tab)
         started=perf_counter()
@@ -80,6 +80,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
           resolve({browserClickToTwoFramesMs:at==null?null:Math.round((performance.now()-at)*10)/10,
             viewDomNodes:view.querySelectorAll('*').length,
             nativeRender:window.__NL_NATIVE_RENDER_PERF__||null,
+            beforeNativeSequence:window.__nlFullNavSequence,
             deferredPanels:view.querySelectorAll('[data-nl-lazy-panel],[data-nl-lazy-group]').length,
             deferredRosterLists:view.querySelectorAll('option[data-nl-roster-rows]').length,
             hydratedRosterLists:view.querySelectorAll('select[data-nl-roster-hydrated]').length,
@@ -364,8 +365,14 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                'battle-live','battle-result','battle-replay','battle-reports','global-menu'}
     report['missing']=sorted(mandatory-names)
     main=[m for m in report['performance']['navigation'] if m.get('main')]
-    if any(not n.get('nativeRender') or n['nativeRender'].get('tab')!=n['screen'] or n['nativeRender'].get('sequence',0)<1 for n in main):
-        report['errors'].append('R4 missing exact native renderer timing for a measured main screen')
+    for n in main:
+        timing=n.get('nativeRender')
+        before=n.get('beforeNativeSequence')
+        if not timing or timing.get('tab')!=n['screen'] or before is None or timing.get('sequence',0)<=before:
+            report['errors'].append('R4.1 missing fresh exact native renderer timing: '+n['screen'])
+    # Keep per-screen measured evidence available even when the artifact is
+    # large or the visual gate fails. Do not change the 200ms target.
+    print('FULL_OPTIONS_PER_SCREEN '+json.dumps([{'screen':n['screen'],'browserMs':n['browserClickToTwoFramesMs'],'driverMs':n['clickToTwoFramesMs'],'nodes':n['viewDomNodes'],'native':n.get('nativeRender'),'windowing':n.get('windowing'),'composition':n.get('composition')} for n in main],ensure_ascii=False),flush=True)
     report['performance']['main15']={'targetMs':200,'measured':len(main),
       'driverWithinTarget':sum(m['clickToTwoFramesMs']<200 for m in main),
       'browserWithinTarget':sum(m['browserClickToTwoFramesMs'] is not None and m['browserClickToTwoFramesMs']<200 for m in main),

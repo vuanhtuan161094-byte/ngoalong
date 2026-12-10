@@ -1266,13 +1266,11 @@ function nlhDeployPageDetails(event){
  if(!root)return;
  // The existing fixed-window paginator owns the native button nodes and has
  // already applied its visibility classes. No new selector or gameplay action.
- for(const button of root.querySelectorAll('[data-nlh-deploy-deferred]')){
-  const visible=!button.classList.contains('nl-pane-hidden');
-  if(visible&&!button.dataset.nlhDeployReady)nlhDeployCardDetail(button,true);
-  else if(!visible&&button.dataset.nlhDeployReady){
+ // Only the old rich page and the new visible page need detail work.
+ for(const button of root.querySelectorAll('[data-nlh-deploy-deferred].nl-pane-hidden[data-nlh-deploy-ready]')){
    button.replaceChildren();button.classList.remove('nl-native-hero-bound');delete button.dataset.nlhDeployReady;
-  }
  }
+ for(const button of root.querySelectorAll('[data-nlh-deploy-deferred]:not(.nl-pane-hidden):not([data-nlh-deploy-ready])'))nlhDeployCardDetail(button,true);
 }
 document.addEventListener('nl:screen-page-changed',nlhDeployPageDetails);
 // Rebuild native deployment presentation, preserving the original data-slot and
@@ -1340,7 +1338,10 @@ if(nlhPreviousFormation)renderFormation=function(){
    button.setAttribute('aria-label','Chọn '+nlhHero(id).name);
    button.dataset.e01Deployed=game.slots.includes(id)?'1':'0';
   }
-  if(!defer||index<pageSize)nlhDeployCardDetail(button,e01Desktop);
+  // Desktop fixed-window activation hydrates the visible six buttons after
+  // mounting. Avoid constructing and serializing the same base64 portraits
+  // in a detached template before that real page activation.
+  if(!defer||(!window.__NL_DEFER_PANEL__&&index<pageSize))nlhDeployCardDetail(button,e01Desktop);
   pick.append(button);
  }
  old.replaceWith(shell);return t.innerHTML;

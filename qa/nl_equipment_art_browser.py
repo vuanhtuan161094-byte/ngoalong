@@ -171,8 +171,17 @@ with sync_playwright() as p:
       g.nlItemsV1=g.nlItemsV1||{};g.nlItemsV1.stacks={[one.id]:1,[two.id]:1,[three.id]:1};
       q.setGame(g);return [one.id,two.id,three.id];
     }""")
+    # setGame replaces the native DOM. Resolve the current semantic route,
+    # not an index captured before the replacement; still use the real UI.
+    page.wait_for_function("""()=>document.getElementById('app')?.dataset.nlScreen==='equipment'&&
+      [...document.querySelectorAll('#nl-screen-select option')].some(o=>/kho vật phẩm/i.test(o.textContent||''))&&
+      !window.__NL_WINDOW_PERF_QA__?.metrics().pending""",timeout=15000)
+    inventory_option=chooser.locator('option').evaluate_all("els=>els.find(el=>/kho vật phẩm/i.test(el.textContent||''))?.value??null")
+    assert inventory_option is not None,'Native warehouse subview missing after replacement'
     chooser.select_option(inventory_option)
+    panel.wait_for(state='visible',timeout=15000)
     bag_control=switch.locator('[data-nli-item-mode="bag"]')
+    bag_control.wait_for(state='visible',timeout=15000)
     assert bag_control.count()==1 and bag_control.is_visible()
     bag_control.click()
     assert switch.locator('[data-nli-item-mode="bag"][aria-pressed="true"]').count()==1
