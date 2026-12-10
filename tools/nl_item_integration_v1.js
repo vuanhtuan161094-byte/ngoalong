@@ -966,7 +966,7 @@ function nlItemHeroId(){
   return nlItemSelected.heroId;
 }
 const nlItemPriorRenderEquipment=renderEquipment;
-renderEquipment=function(){
+function nlItemLegacyEquipment(){
   // Legacy pane stays present (19 existing IDs, QA/data-buy selectors intact).
   // The legacy renderer is the 19-item shop; 392 new gear are exposed by the
   // paginated Group04 panel, not duplicated in the old mobile grid.
@@ -981,8 +981,16 @@ renderEquipment=function(){
   let previous;
   try{previous=nlItemPriorRenderEquipment();}
   finally{for(const [id,row] of hidden)EQUIPMENT[id]=row;}
+  return previous;
+}
+function nlItemWarehouseMarkup(){
+ return '<div data-nl-consumables-bridge="1">'+
+ window.NLItemConsumablesUI.view(NL_ITEM_CATALOGUE,nlItemConsumableApi,game,nlD02WarehouseOptions())+'</div>';
+}
+renderEquipment=function(){
   const heroId=nlItemHeroId();
-  if(!heroId) return previous;
+  if(!heroId)return nlItemLegacyEquipment();
+  const previous=window.__NL_RENDER_LEGACY_EQUIPMENT__?.(nlItemLegacyEquipment)??nlItemLegacyEquipment();
   const selector='<label class="nli-owner-switch">Chọn võ tướng <select data-nli-hero>'+
     (game.roster||[]).filter(id=>game.hero?.[id]).map(id=>
       '<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+
@@ -996,9 +1004,7 @@ renderEquipment=function(){
   }).join('');
   return previous+'<div data-nl-item-bridge="1">'+selector+pending+
     window.NLItemEquipmentUI.makeView(NL_ITEM_CATALOGUE,nlItemApi,game,heroId,nlItemSelected)+
-    '</div><div data-nl-consumables-bridge="1">'+
-    window.NLItemConsumablesUI.view(NL_ITEM_CATALOGUE,nlItemConsumableApi,game,nlD02WarehouseOptions())+
-    '</div>';
+    '</div>'+(window.__NL_DEFER_PANEL__?.('item-warehouse','data-nl-consumables-bridge="1"','Kho vật phẩm',nlItemWarehouseMarkup)??nlItemWarehouseMarkup());
 };
 function nlItemApply(result,meta){
   if (!result.ok) {

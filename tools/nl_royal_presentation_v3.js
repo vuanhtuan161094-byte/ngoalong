@@ -85,10 +85,12 @@
   }
  }
  function parse(html){const t=document.createElement('template');t.innerHTML=String(html||'');return t;}
- function cityLayout(html){
-  if(innerWidth<=650)return html;
-  const t=parse(html),content=t.content,scene=content.querySelector('.city-visual'),grid=scene?.closest('.grid-2');
-  if(!scene||!grid||content.querySelector('.rc-v3-city'))return html;
+ // Apply the exact existing city composition directly to the mounted nodes.
+ // Avoid parsing and serializing the complete city HTML a second time.
+ function cityLayout(content){
+  if(innerWidth<=650||!content)return;
+  const scene=content.querySelector('.city-visual'),grid=scene?.closest('.grid-2');
+  if(!scene||!grid||content.querySelector('.rc-v3-city'))return;
   const head=content.querySelector(':scope > .head');
   const stats=grid.querySelector('.small-data');
   const sourceSide=grid.children[1];
@@ -109,7 +111,6 @@
   root.replaceChildren(panorama,command);
   content.replaceChildren(root,...nativeDetails);
   if(head){const description=head.querySelector('p');if(description){const kicker=document.createElement('div');kicker.className='rc-v3-city-kicker';kicker.textContent=description.textContent||'';root.prepend(kicker);}}
-  return t.innerHTML;
  }
  function decorateCityPanels(edict,objectives){
   for(const [panel,id] of [[edict,'palace'],[objectives,'quests']]){
@@ -1161,7 +1162,6 @@
  }
  function install(){
   mountSprite();promotePresentationStyle();foundation();
-  if(typeof window.renderCity==='function'&&!window.renderCity.__rcV3){const prior=window.renderCity;const next=function(){return cityLayout(prior.apply(this,arguments));};next.__rcV3=true;window.renderCity=next;}
   if(typeof window.renderBattleShell==='function'&&!window.renderBattleShell.__rcV3){const prior=window.renderBattleShell;const next=function(){const result=prior.apply(this,arguments);requestAnimationFrame(battleLayout);return result;};next.__rcV3=true;window.renderBattleShell=next;}
   const toolbar=document.getElementById('nl-screen-toolbar');
   if(toolbar){const title=toolbar.querySelector('#nl-screen-title');if(title)title.dataset.rcComponent='screen-title-text';}
@@ -1404,6 +1404,8 @@
  // At most one composition per frame; consume our own synchronous DOM
  // mutations so this observer cannot start an endless decoration loop.
  let compositionPending=false,compositionRunning=false,compositionObserver=null,compositionCount=0,passiveCount=0,fullCompositionRequested=false;
+ let lastRenderMs=0,lastCityComposeMs=0,lastCompositionMs=0,lastGuideMs=0;
+ function measuredGuide(){const start=performance.now();syncPlayerGuide();lastGuideMs=performance.now()-start;}
  function scheduleComposition(mode){
   // Coalesce queued requests, but consume synchronous self-decoration just
   // as before. Do not turn a page-changed callback into a fresh RAF loop.
@@ -1412,7 +1414,7 @@
   if(compositionPending)return;
   compositionPending=true;
   requestAnimationFrame(()=>{
-   const full=fullCompositionRequested;fullCompositionRequested=false;compositionRunning=true;
+   const full=fullCompositionRequested,start=performance.now();fullCompositionRequested=false;compositionRunning=true;
    try{
     if(full){
      compositionCount++;
@@ -1421,24 +1423,31 @@
      if(app.dataset.nlScreen==='city')syncCityControls();
      composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();
      polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();
-     composeCampaignChapterMap();decorateWorldLegacy();battleLayout();syncPlayerGuide();
+     composeCampaignChapterMap();decorateWorldLegacy();battleLayout();measuredGuide();
     }else{
      // Passive resource updates do not replace the view. Refresh the HUD and
      // native guide quote, not every scene/card/layout/portrait again.
-     passiveCount++;foundation();syncPlayerGuide();
+     passiveCount++;foundation();measuredGuide();
     }
    }finally{
-    compositionObserver?.takeRecords();compositionPending=false;compositionRunning=false;
+    compositionObserver?.takeRecords();lastCompositionMs=performance.now()-start;compositionPending=false;compositionRunning=false;
    }
   });
  }
- if(window.__P2_ENABLE_QA__)window.__NL_UI_PERF_QA__=Object.freeze({schedule:scheduleComposition,metrics:()=>({compositions:compositionCount,passiveUpdates:passiveCount,pending:compositionPending})});
+ if(window.__P2_ENABLE_QA__)window.__NL_UI_PERF_QA__=Object.freeze({schedule:scheduleComposition,metrics:()=>({compositions:compositionCount,passiveUpdates:passiveCount,pending:compositionPending,lastRenderMs:Math.round(lastRenderMs*10)/10,lastCityComposeMs:Math.round(lastCityComposeMs*10)/10,lastCompositionMs:Math.round(lastCompositionMs*10)/10,lastGuideMs:Math.round(lastGuideMs*10)/10})});
  installGFinalStyle();
  installPlayerGuideStyle();
  install();
  if(typeof window.render==='function'&&!window.__NL_RC_V3_INITIALIZED__){
   window.__NL_RC_V3_INITIALIZED__=true;const prior=window.render;
-  const wrapped=function(){restoreCityControls();const result=prior.apply(this,arguments);scheduleComposition();return result;};wrapped.__rcV3=true;window.render=wrapped;window.render();
+  const wrapped=function(){
+   const start=performance.now();restoreCityControls();const result=prior.apply(this,arguments);
+   lastRenderMs=performance.now()-start;lastCityComposeMs=0;
+   if(document.querySelector('.nav.active[data-tab]')?.dataset.tab==='city'){
+     const at=performance.now();cityLayout(document.getElementById('view'));lastCityComposeMs=performance.now()-at;
+   }
+   scheduleComposition();return result;
+  };wrapped.__rcV3=true;window.render=wrapped;window.render();
  }
  const view=document.getElementById('view');
  if(view&&typeof MutationObserver==='function'){

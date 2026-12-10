@@ -140,7 +140,7 @@ document.addEventListener('change',ev=>{
  if(select)nlr03Draft[select.dataset.r03Select]=select.value;
 });
 const nlr03PriorBarracks=renderBarracks;
-renderBarracks=function(){return nlr03PriorBarracks()+nlr03LineagePanel();};
+renderBarracks=function(){return nlr03PriorBarracks()+(window.__NL_DEFER_PANEL__?.('r03-lineage','data-r03-lineage="1"','Tiến hóa · tương thích R03',nlr03LineagePanel)??nlr03LineagePanel());};
 document.addEventListener('click',ev=>{
  const button=ev.target.closest('[data-r03-evolve]');if(!button||button.disabled)return;
  const row=button.closest('[data-r03-row]'),select=row?.querySelector('[data-r03-select]');

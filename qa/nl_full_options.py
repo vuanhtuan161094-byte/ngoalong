@@ -79,6 +79,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
           const view=document.getElementById('view'),at=window.__nlFullNavAt;
           resolve({browserClickToTwoFramesMs:at==null?null:Math.round((performance.now()-at)*10)/10,
             viewDomNodes:view.querySelectorAll('*').length,
+            deferredPanels:view.querySelectorAll('[data-nl-lazy-panel],[data-nl-lazy-group]').length,
             deferredRosterLists:view.querySelectorAll('option[data-nl-roster-rows]').length,
             hydratedRosterLists:view.querySelectorAll('select[data-nl-roster-hydrated]').length,
             deploymentDetailCards:view.querySelectorAll('.nl-deploy-card[data-nlh-deploy-ready]').length,
@@ -169,10 +170,41 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             panel.locator('[data-d09-roster-page="'+initial+'"]').click(timeout=10000)
             assert panel.locator('.d09-roster [data-d09-hero]').evaluate_all("els=>els.map(b=>b.dataset.d09Hero)")==ids
             report['performance']['armoryPaging']={'total':374,'firstIds':ids,'otherIds':other,'detailCards':1}
+        def check_lazy_barracks():
+            chooser=page.locator('#nl-screen-select')
+            initial=chooser.input_value()
+            stub=page.locator('[data-nl-lazy-panel="r03-lineage"]')
+            assert stub.count()==1 and stub.locator('[data-r03-row]').count()==0
+            try:
+                option=chooser.locator('option').filter(has_text='Tiến hóa · tương thích R03').first
+                chooser.select_option(option.get_attribute('value'))
+                panel=page.locator('[data-r03-lineage]:visible')
+                ids=panel.locator('[data-r03-row]').evaluate_all("els=>els.map(e=>e.dataset.r03Row)")
+                roster=page.evaluate("()=>__P2_QA__.getGame().roster")
+                assert ids and len(ids)==len(set(ids)) and set(ids)<=set(roster)
+                assert panel.locator('[data-r03-evolve]').count()==len(ids)
+                assert stub.count()==0
+                report['performance']['lazyLineage']={'nativeRows':len(ids),'exactIds':True}
+            finally:
+                chooser.select_option(initial)
+        def check_lazy_equipment():
+            chooser=page.locator('#nl-screen-select')
+            assert page.locator('[data-nl-lazy-group="equipment-legacy"]').count()==1
+            assert page.locator('.nl-equipment-workspace').count()==0
+            option=chooser.locator('option').filter(has_text='Trang bị di sản · danh mục').first
+            chooser.select_option(option.get_attribute('value'))
+            assert page.locator('[data-nl-lazy-group="equipment-legacy"]').count()==0
+            assert page.locator('.equipment-slots').count()>0 and page.locator('[data-equip]').count()>0
+            report['performance']['lazyLegacyEquipment']={'nativeSlots':page.locator('.equipment-slots').count(),'nativeControls':page.locator('[data-equip]').count()}
+            armory=chooser.locator('option').filter(has_text='Trang bị · Kho chung').first
+            chooser.select_option(armory.get_attribute('value'))
         for tab in MAIN_TABS:
             run('main-'+tab,lambda tab=tab:(nav(tab,primary=True),shot('main-'+tab)))
             if tab=='formation':run('formation-native-paging',check_formation_pages)
-            if tab=='equipment':run('armory-native-paging',check_armory_pages)
+            if tab=='equipment':
+                run('armory-native-paging',check_armory_pages)
+                run('lazy-legacy-equipment',check_lazy_equipment)
+            if tab=='barracks':run('lazy-lineage-native',check_lazy_barracks)
         for system in HERO_SYSTEMS:
             run('hero-'+system,lambda system=system:hero_system(system))
         def city():
@@ -205,7 +237,11 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             nav('equipment')
             chooser=page.locator('#nl-screen-select')
             option=chooser.locator('option').filter(has_text='Kho vật phẩm').first
+            stub=page.locator('[data-nl-lazy-panel="item-warehouse"]')
+            was_deferred=stub.count()==1
             chooser.select_option(option.get_attribute('value'))
+            assert stub.count()==0
+            report['performance']['lazyWarehouse']={'wasDeferred':was_deferred,'mounted':page.locator('[data-nl-consumables-bridge] .nli-items-panel:visible').count()==1}
             shot('D02-full-warehouse','[data-nl-consumables-bridge] .nli-items-panel')
         run('warehouse',bag)
         def forge():

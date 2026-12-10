@@ -50,6 +50,48 @@
  for(const type of ['focusin','pointerdown'])document.addEventListener(type,event=>{
    const select=event.target.closest?.('#view select');if(select)hydrateRosterSelect(select);
  },true);
+ // R3: factories are view-session presentation state only. The native
+ // renderer is invoked at page activation, with live Save and original handlers.
+ // Keep small-roster and narrow compatibility paths unchanged.
+ const lazyFactories=new Map();
+ let lazyMounts=0,lazyBuildMs=0,lastRebuildMs=0,legacyEquipmentOpen=false,requestedLegacyDetail=false;
+ function deferHeavy(){return innerWidth>=1000&&(game.roster||[]).length>32;}
+ window.__NL_DEFER_PANEL__=(id,attrs,label,factory)=>{
+   if(!deferHeavy())return factory();
+   lazyFactories.set(id,factory);
+   return '<section '+attrs+' data-nl-lazy-panel="'+rosterEscape(id)+'"><h3>'+rosterEscape(label)+'</h3></section>';
+ };
+ window.__NL_RENDER_LEGACY_EQUIPMENT__=factory=>{
+   if(!deferHeavy()||legacyEquipmentOpen)return factory();
+   lazyFactories.set('equipment-legacy',factory);
+   return '<section data-nl-lazy-group="equipment-legacy"><h3>Trang bị di sản · danh mục</h3></section>';
+ };
+ function mountLazyPanel(root){
+   const id=root?.dataset.nlLazyPanel;if(!id)return root;
+   const factory=lazyFactories.get(id);if(!factory)throw Error('Missing native lazy factory: '+id);
+   const start=performance.now(),template=document.createElement('template');
+   template.innerHTML=factory();
+   const nodes=children(template.content);
+   if(nodes.length!==1)throw Error('Expected one native semantic root: '+id);
+   const next=nodes[0];next.classList.toggle(hidden,root.classList.contains(hidden));
+   next.dataset.rcScreen=activeTab;imperialLayout(next,activeTab);
+   root.replaceWith(next);
+   for(const page of pages)if(page.root===root)page.root=next;
+   // No semantic page count change for these single-root factories.
+   observer?.takeRecords();lazyMounts++;lazyBuildMs+=performance.now()-start;
+   return next;
+ }
+ function legacyPage(p){return !!p.root&&!p.root.matches('[data-nl-item-bridge],[data-nl-consumables-bridge],[data-nl-lazy-group]');}
+ function mountLegacyGroup(root){
+   if(!root?.isConnected)return;
+   const factory=lazyFactories.get('equipment-legacy');if(!factory)throw Error('Missing native legacy equipment factory');
+   const start=performance.now(),template=document.createElement('template');
+   template.innerHTML=factory();
+   if(!template.content.children.length)throw Error('Empty native legacy equipment');
+   root.replaceWith(template.content);
+   observer?.takeRecords();legacyEquipmentOpen=true;requestedLegacyDetail=true;
+   lazyMounts++;lazyBuildMs+=performance.now()-start;rebuild();
+ }
  function pushPage(root,label,choices=[]){
    const kind=root?.getAttribute('data-nlc-panel')||root?.getAttribute('data-nlw-b4-panel')||root?.id||'';
    // Stable semantic identity for the lineage screen across native rerenders.
@@ -206,7 +248,7 @@
  }
  function rebuild(){
    if(busy)return;busy=true;
-   const oldTab=activeTab,oldKey=pageKey[activeTab],oldScroll=view.scrollTop;
+   const oldTab=activeTab,oldKey=pageKey[activeTab],oldScroll=view.scrollTop,start=performance.now();
    try{
      rebuildCount++;
      restore();
@@ -373,15 +415,27 @@
        if(hit>=0)idx=hit;
      }
      requestedCityDetail=false;
+     if(requestedLegacyDetail&&tab==='equipment'){
+       const hit=pages.findIndex(legacyPage);
+       if(hit>=0){idx=hit;preferredPageKey.equipment=pages[hit].key;}
+     }
+     requestedLegacyDetail=false;
      showPage(idx,false,true);ready=true;
      if(oldTab===tab&&oldKey&&oldKey===pageKey[tab])view.scrollTop=oldScroll;
-   }catch(e){restore();console.error('NL screen navigation:',e)}finally{observer?.takeRecords();busy=false}
+   }catch(e){restore();console.error('NL screen navigation:',e)}finally{observer?.takeRecords();lastRebuildMs=performance.now()-start;busy=false}
  }
  function showPage(index,remember=false,alreadyRestored=false){
    if(!pages.length)return;
-   const idx=Math.max(0,Math.min(pages.length-1,index));const p=pages[idx];pageIndex[activeTab]=idx;pageKey[activeTab]=p.key||'';
-   if(remember&&resumeTabs.has(activeTab))preferredPageKey[activeTab]=p.key||'';
+   const idx=Math.max(0,Math.min(pages.length-1,index));const p=pages[idx];
+   if(p.root?.dataset.nlLazyGroup==='equipment-legacy'){
+     if(busy)queueMicrotask(()=>mountLegacyGroup(p.root));else mountLegacyGroup(p.root);
+     return;
+   }
    if(!alreadyRestored)restore();
+   if(p.root?.dataset.nlLazyPanel)mountLazyPanel(p.root);
+   pageIndex[activeTab]=idx;pageKey[activeTab]=p.key||'';
+   if(remember&&resumeTabs.has(activeTab))preferredPageKey[activeTab]=p.key||'';
+   if(activeTab==='equipment')legacyEquipmentOpen=legacyPage(p);
    const roots=children(view),head=roots.find(el=>el.classList.contains('head'));
    const app=document.getElementById('app');
    const recruit=activeTab==='heroes'&&!!(p.root?.matches('[data-nla-recruit-panel],[data-nl-hero207],.nlh-root[data-premium-system="recruit"]')||p.root?.querySelector('[data-nla-recruit-panel],[data-nl-hero207],.nlh-root[data-premium-system="recruit"]'));
@@ -432,11 +486,19 @@
    if(currentTab()!==screen)return false;
    if(!ready||activeTab!==screen||pending||pages.some(p=>p.root&&!p.root.isConnected))rebuild();
    if(activeTab!==screen)return false;
-   const idx=pages.findIndex(p=>{
+   const containsTarget=p=>{
     const targets=p.root?.matches?.(selector)?[p.root]:Array.from(p.root?.querySelectorAll?.(selector)||[]);
     return targets.some(target=>!(p.choices||[]).some(c=>c.items.some(x=>!c.allowed.includes(x)&&(x===target||x.contains(target)))));
-   });
-   if(idx<0)return false;if(chooser.value!==String(idx))showPage(idx);return true;
+   };
+   let idx=pages.findIndex(containsTarget);
+   // Explicit guide navigation can request a descendant of a deferred root.
+   if(idx<0){
+     for(const page of pages){
+       if(!page.root?.dataset.nlLazyPanel)continue;
+       mountLazyPanel(page.root);if(containsTarget(page)){idx=pages.indexOf(page);break;}
+     }
+   }
+   if(idx<0)return false;if(chooser.value!==String(idx)||pages[idx].root?.dataset.nlLazyPanel)showPage(idx);return true;
  };
  function schedule(){if(pending||busy)return;pending=true;requestAnimationFrame(()=>{pending=false;rebuild()})}
  prev.addEventListener('click',()=>showPage((pageIndex[activeTab]||0)-1,true));
@@ -458,7 +520,7 @@
    if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*1.6)showPage((pageIndex[activeTab]||0)+(dx<0?1:-1),true);swipe=null;
  },{passive:true});
  observer=new MutationObserver(m=>{if(!busy&&m.some(x=>x.target===view||x.type==='childList'&&!x.target.closest?.('#nl-screen-toolbar')))schedule()});
- if(window.__P2_ENABLE_QA__)window.__NL_WINDOW_PERF_QA__=Object.freeze({metrics:()=>({rebuilds:rebuildCount,pending})});
+ if(window.__P2_ENABLE_QA__)window.__NL_WINDOW_PERF_QA__=Object.freeze({metrics:()=>({rebuilds:rebuildCount,pending,lastRebuildMs:Math.round(lastRebuildMs*10)/10,lazyMounts,lazyBuildMs:Math.round(lazyBuildMs*10)/10})});
  // Original game re-renders entire #view when the selected screen or data changes.
  observer.observe(view,{childList:true});
  document.addEventListener('click',ev=>{

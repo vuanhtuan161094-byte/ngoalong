@@ -1083,13 +1083,24 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                   });
                   const searchRect=panel?.querySelector('input[data-nli-search]')?.getBoundingClientRect();
                   const searchWidth=Math.round(searchRect?.width||0);
+                  // D01 uses an eight-cell shelf and one selected native card,
+                  // not eight hidden transaction cards. Match the R2 D09 contract.
+                  const tiles=[...panel.querySelectorAll('.d09-tile')],cells=[...panel.querySelectorAll('.d09-icon-grid>*')];
+                  const resultCount=Number(panel.querySelector('[data-nli-result-count]')?.dataset.nliResultCount||0);
+                  const pageIndex=Number(panel.querySelector('.nli-pages [data-nli-page]')?.dataset.nliPage||-1)+1;
+                  const expectedTiles=Math.max(0,Math.min(8,resultCount-pageIndex*8));
+                  const chosen=tiles.filter(t=>t.dataset.d09Selected==='1');
+                  const inspectorExact=cells.length===8&&tiles.length===expectedTiles&&expectedTiles>0
+                    &&cards.length===1&&cards[0].dataset.d09Selected==='1'&&chosen.length===1
+                    &&chosen[0].dataset.d09Select==='uid:'+cards[0].dataset.uid
+                    &&tiles.every(t=>audit.candidates.some(row=>String(row.uid)===t.dataset.uid));
                   const fit=!!workbench&&!!list&&list.top>=workbench.top-2&&list.bottom<=workbench.bottom+2
-                    &&cardFit&&buttons.length>=cards.length*4&&searchWidth>=190&&panel.querySelectorAll('.d09-tile').length===cards.length;
+                    &&cardFit&&buttons.length>=cards.length*4&&searchWidth>=190&&inspectorExact;
                   const counts=window.__NL_ITEM_QA__?.getCounts?.();
                   return {hero:h,save:game?.version,models:audit?.modelCount,project:audit?.projectCount,
                     mobile:counts?.mobilePlayable,slots:slots.length,sceneSlots:scene.length,
                     occupied:audit?.slots.filter(s=>!!s.uid).length,identity,art,native,fit,
-                    cards:cards.length,searchWidth,slotKeys,sceneKeys,sourceBindings:scene.map(s=>s.dataset.d01ArtProvenance)};
+                    cards:cards.length,tileCount:tiles.length,expectedTiles,inspectorExact,searchWidth,slotKeys,sceneKeys,sourceBindings:scene.map(s=>s.dataset.d01ArtProvenance)};
                 }""")
                 print("D01_R1_NATIVE_EQUIPMENT "+json.dumps(d01,ensure_ascii=False),flush=True)
                 if not (d01["save"]==5 and d01["models"]==810 and d01["project"]==411
