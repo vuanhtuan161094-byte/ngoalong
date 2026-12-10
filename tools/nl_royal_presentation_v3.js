@@ -779,6 +779,11 @@
   if(id==='mine'){const desk=createMineDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-mine-back');top.append(back);}}
  }
  let worldPane='march';
+ function mountActiveWorldCommander(deck){
+  const pane=deck?.querySelector('[data-rc-world-panel="commanders"]:not([hidden])');
+  const stub=pane?.querySelector('[data-nl-lazy-panel="world-commanders"]');
+  if(stub)window.__NL_MOUNT_LAZY_PANEL__?.(stub);
+ }
  function composeWorldMap(){
   const layout=document.querySelector('#view .cl-map-grid');
   if(!layout||layout.dataset.rcWorldComposed==='1')return;
@@ -819,6 +824,7 @@
    item.replaceChildren(mark,document.createTextNode(text));item.dataset.rcComponent='world-map-legend';
   });
   deck.append(tabs,panes);layout.classList.remove('nl-pane-scaling');layout.classList.add('rc-v3-world-atlas');layout.dataset.rcWorldComposed='1';layout.dataset.rcComponent='world-atlas';layout.style.transform='none';layout.style.transformOrigin='top left';layout.style.width='100%';layout.style.height='100%';layout.replaceChildren(scene,deck);
+  mountActiveWorldCommander(deck);
  }
 
  // F02 R17: one chapter-aware composer; Chapter II retains its accepted R16 art and geometry.
@@ -1110,6 +1116,7 @@
   const id=button.dataset.rcWorldPane;worldPane=id;
   for(const tab of deck.querySelectorAll('[data-rc-world-pane]'))tab.setAttribute('aria-pressed',tab===button?'true':'false');
   for(const pane of deck.querySelectorAll('[data-rc-world-panel]'))pane.hidden=pane.dataset.rcWorldPanel!==id;
+  if(id==='commanders')mountActiveWorldCommander(deck);
  }
  function decorateTowerArena(){
   if(app.dataset.nlScreen==='tower'){
@@ -1419,7 +1426,8 @@
     if(full){
      compositionCount++;
      if(app.dataset.nlScreen!=='city')restoreCityControls();
-     promotePresentationStyle();foundation();composeMountedCity();
+     promotePresentationStyle();foundation();
+     const cityAt=performance.now();composeMountedCity();if(app.dataset.nlScreen==='city')lastCityComposeMs=performance.now()-cityAt;
      if(app.dataset.nlScreen==='city')syncCityControls();
      composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();
      polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();
@@ -1438,17 +1446,12 @@
  installGFinalStyle();
  installPlayerGuideStyle();
  install();
- if(typeof window.render==='function'&&!window.__NL_RC_V3_INITIALIZED__){
-  window.__NL_RC_V3_INITIALIZED__=true;const prior=window.render;
-  const wrapped=function(){
-   const start=performance.now();restoreCityControls();const result=prior.apply(this,arguments);
-   lastRenderMs=performance.now()-start;lastCityComposeMs=0;
-   if(document.querySelector('.nav.active[data-tab]')?.dataset.tab==='city'){
-     const at=performance.now();cityLayout(document.getElementById('view'));lastCityComposeMs=performance.now()-at;
-   }
-   scheduleComposition();return result;
-  };wrapped.__rcV3=true;window.render=wrapped;window.render();
- }
+ // Native renderer lives inside the engine closure, not window.render.
+ document.addEventListener('nl:native-view-before',restoreCityControls);
+ document.addEventListener('nl:native-view-rendered',event=>{
+   lastRenderMs=Number(event.detail?.totalMs)||0;lastCityComposeMs=0;
+   scheduleComposition();
+ });
  const view=document.getElementById('view');
  if(view&&typeof MutationObserver==='function'){
   compositionObserver=new MutationObserver(records=>{

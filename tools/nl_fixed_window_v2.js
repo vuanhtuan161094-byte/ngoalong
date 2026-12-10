@@ -83,6 +83,8 @@
    observer?.takeRecords();lazyMounts++;lazyBuildMs+=performance.now()-start;
    return next;
  }
+ // A composed world pane can own a deferred native child, not a new page.
+ window.__NL_MOUNT_LAZY_PANEL__=root=>root?.isConnected?mountLazyPanel(root):null;
  function legacyPage(p){return !!p.root&&!p.root.matches('[data-nl-item-bridge],[data-nl-consumables-bridge],[data-nl-lazy-group]');}
  function mountLegacyGroup(root){
    if(!root?.isConnected)return;

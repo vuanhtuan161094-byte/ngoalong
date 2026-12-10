@@ -96,7 +96,7 @@ function nlB3HeroSkillPanel(){
 const nlB3PriorBarracks=renderBarracks;
 renderBarracks=function(){return nlB3PriorBarracks()+(window.__NL_DEFER_PANEL__?.('b3-troops','data-nlb3-troops="1"','⚔️ B3 · Danh mục 25 binh chủng',nlB3TroopPanel,game.roster?.length??0)??nlB3TroopPanel());};
 const nlB3PriorFormation=renderFormation;
-renderFormation=function(){return nlB3PriorFormation()+nlB3FormationPanel();};
+renderFormation=function(){return nlB3PriorFormation()+(window.__NL_DEFER_PANEL__?.('b3-formations','data-nlb3-formations="1"','♟️ B3 · Thông số trận pháp',nlB3FormationPanel,game.roster.length)??nlB3FormationPanel());};
 const nlB3PriorHeroes=renderHeroes;
 renderHeroes=function(){return nlB3PriorHeroes()+nlB3HeroSkillPanel();};
 document.addEventListener('change',e=>{

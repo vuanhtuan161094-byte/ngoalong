@@ -625,8 +625,8 @@ document.addEventListener('click',event=>{
 function nlhHeaderTitle(system){return SYS[system]?.label||'Võ Tướng';}
 function nlhMaterialsBar(){const s=nlhsState();return '<div class="nlh-materials">'+Object.entries(NL_HS.materialCatalog).map(([id,m])=>'<span class="nlh-material">'+hsEsc(m.name)+'<b>×'+nlhFmt(s.materials[id]||0)+'</b></span>').join('')+'</div>';}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches?.('[data-nlh-roster-query]')){e.preventDefault();e.target.closest('.nlh-roster')?.querySelector('[data-nlh-action="rosterFilter"]')?.click();}});
-function nlhProfile(heroId,system='hero'){
- const h=nlhHero(heroId),d=nlhHeroStats(heroId),art=nlhArt(heroId),dev=nlhsHero(heroId);
+function nlhProfile(heroId,system='hero',stats=null){
+ const h=nlhHero(heroId),d=stats||nlhHeroStats(heroId),art=nlhArt(heroId),dev=nlhsHero(heroId);
  // B03-R4: prefer the original wide splash (or face portrait) in the main
  // hero viewer only. Honor every explicitly saved V5 art mode, and keep
  // Training / Awakening native defaults and Save v5 completely unchanged.
@@ -698,8 +698,8 @@ function nlhFastArt(system,id,name){
  }
  return null;
 }
-function nlhPremiumStage(system,id){
- if(system==='hero'||system==='training'||system==='awakening')return nlhProfile(id,system);
+function nlhPremiumStage(system,id,stats=null){
+ if(system==='hero'||system==='training'||system==='awakening')return nlhProfile(id,system,stats);
  const h=nlhHero(id),a=nlhArt(id),troop=nlhCurrentTroop(id);
  const previewTroop=system==='troops'&&typeof window.__NL_HERO_TROOP_PREVIEW__==='function'?window.__NL_HERO_TROOP_PREVIEW__(id):null;
  const names={troops:previewTroop?.name||troop.name,commander:'Chỉ huy cá nhân',specialWeapon:nlhSourceWeapon(id)?.name||'Bảo binh bản mệnh',inheritance:nlhSourceSeal(id)?.name||'Dấu ấn truyền thừa',destiny:nlhSourceProgress(id).destiny||'Thiên mệnh',equipment:'Bộ trang bị',formation:'Trận đồ',rewards:'Chiến công',recruit:'Tửu quán'};
@@ -1008,8 +1008,8 @@ window.__NL_PLAYER_GUIDE_HERO__=(kind,requestedHero)=>{
 };
 if(window.__P2_ENABLE_QA__)window.__NL_UNIFIED_RECRUIT_QA__=Object.freeze({rows:nlhRecruitRows,recruit:nlhRecruitSubmit});
 
-function nlhSystemBody(system,id){
- const h=nlhHero(id),d=nlhHeroStats(id),state=nlhsState(),dev=nlhsHero(id),skill=SYS[system];
+function nlhSystemBody(system,id,stats=null){
+ const h=nlhHero(id),raw=game.hero?.[id]||{},d=stats||(system==='hero'?nlhHeroStats(id):{level:raw.level||1,xp:raw.xp||0,troops:raw.troops||0}),state=nlhsState(),dev=nlhsHero(id),skill=SYS[system];
  if(system==='hero'){
   const troop=nlhCurrentTroop(id),levelCap=nlhHeroCap(id),train=nlhTrainQuote(id);
   const mobile=typeof nlMobileHeroApi!=='undefined'?nlMobileHeroApi?.skill(id):null;
@@ -1061,7 +1061,8 @@ function nlhSystemBody(system,id){
 }
 function renderNlhHeroScreen(){
  const s=nlhsState(),heroId=nlhOwned(s.selectedHero)?s.selectedHero:(game.roster.find(nlhOwned)||'liu'),system=PICKABLE.includes(s.selectedSystem)?s.selectedSystem:'hero';
- return '<div class="nlh-root e04-hero-screen" data-nlh-screen="1" data-premium-system="'+system+'" data-hero-id="'+hsEsc(heroId)+'" data-hero-name="'+hsEsc(nlhHero(heroId).name)+'" data-rc-tavern-menu-open="'+(system==='recruit'&&rcTavernMenu?'yes':'no')+'">'+nlhRoster(heroId)+'<main class="nlh-main">'+(['commander','recruit'].includes(system)?'':nlhPremiumStage(system,heroId))+'<div class="nlh-detail"><section class="nlh-main-body" data-nlh-system-body="'+system+'">'+nlhSystemBody(system,heroId)+(['specialWeapon','inheritance','destiny','awakening','rewards'].includes(system)&&system!=='inheritance'&&system!=='destiny'&&!(system==='specialWeapon'&&nlhSourceWeapon(heroId))?'<details class="nlh-material-drawer"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details>':'')+'</section><div class="nlh-detail-pager" aria-label="Trang chi tiết"><button data-nlh-page="prev" aria-label="Trang trước">‹</button><span></span><button data-nlh-page="next" aria-label="Trang sau">›</button></div></div></main>'+nlhSystemMenu(system,heroId)+'</div>';
+ const stats=['hero','training','awakening'].includes(system)?nlhHeroStats(heroId):null;
+ return '<div class="nlh-root e04-hero-screen" data-nlh-screen="1" data-premium-system="'+system+'" data-hero-id="'+hsEsc(heroId)+'" data-hero-name="'+hsEsc(nlhHero(heroId).name)+'" data-rc-tavern-menu-open="'+(system==='recruit'&&rcTavernMenu?'yes':'no')+'">'+nlhRoster(heroId)+'<main class="nlh-main">'+(['commander','recruit'].includes(system)?'':nlhPremiumStage(system,heroId,stats))+'<div class="nlh-detail"><section class="nlh-main-body" data-nlh-system-body="'+system+'">'+nlhSystemBody(system,heroId,stats)+(['specialWeapon','inheritance','destiny','awakening','rewards'].includes(system)&&system!=='inheritance'&&system!=='destiny'&&!(system==='specialWeapon'&&nlhSourceWeapon(heroId))?'<details class="nlh-material-drawer"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details>':'')+'</section><div class="nlh-detail-pager" aria-label="Trang chi tiết"><button data-nlh-page="prev" aria-label="Trang trước">‹</button><span></span><button data-nlh-page="next" aria-label="Trang sau">›</button></div></div></main>'+nlhSystemMenu(system,heroId)+'</div>';
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-nlh-action]');if(!b||b.disabled)return;const action=b.dataset.nlhAction;
@@ -1313,12 +1314,12 @@ if(nlhPreviousFormation)renderFormation=function(){
   const scene=window.__NL_PREMIUM_SCENES__?.battle;
   if(typeof scene==='string'&&scene.startsWith('data:image/'))field.style.setProperty('--e01-scene','url("'+scene+'")');
  }
- const deployPortrait=nlhDeployPortrait;
+ const deployPortrait=nlhDeployPortrait,previewStage=Math.max(1,Math.min(28,nlhStage()+1));
  for(const button of slots){
   const i=Number(button.dataset.slot),id=game.slots[i];button.classList.add('nl-deploy-position');button.replaceChildren();
   const n=document.createElement('span');n.className='nl-deploy-index';n.textContent=String(i+1);button.append(n);
   if(id&&HEROES[id]){
-   const h=nlhHero(id),unit=p2Unit(id,'p',i,Math.max(1,Math.min(28,nlhStage()+1))),canvas=document.createElement('canvas');
+   const h=nlhHero(id),unit=p2Unit(id,'p',i,previewStage),canvas=document.createElement('canvas');
    canvas.className='nl-deploy-army';canvas.width=480;canvas.height=370;canvas.dataset.premiumTroop=unit?.troop||h.type||'infantry';canvas.dataset.premiumBranch=unit?.branch||'';canvas.setAttribute('aria-hidden','true');
    if(e01Desktop&&unit){
     // Only the immutable appearance inputs used by the battle resolver.
@@ -1344,6 +1345,7 @@ if(nlhPreviousFormation)renderFormation=function(){
  }
  old.replaceWith(shell);return t.innerHTML;
 };
+if(nlhPreviousFormation)window.__NL_DEPLOY_COMPOSER_READY__=true;
 document.addEventListener('change',e=>{
  const sel=e.target.closest?.('[data-nl-command-formation]');if(!sel||!sel.value||battle)return;
  const f=typeof NLW_B4_FORM_BY_ID!=='undefined'&&NLW_B4_FORM_BY_ID.get(sel.value);

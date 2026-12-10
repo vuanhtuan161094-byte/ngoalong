@@ -79,6 +79,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
           const view=document.getElementById('view'),at=window.__nlFullNavAt;
           resolve({browserClickToTwoFramesMs:at==null?null:Math.round((performance.now()-at)*10)/10,
             viewDomNodes:view.querySelectorAll('*').length,
+            nativeRender:window.__NL_NATIVE_RENDER_PERF__||null,
             deferredPanels:view.querySelectorAll('[data-nl-lazy-panel],[data-nl-lazy-group]').length,
             deferredRosterLists:view.querySelectorAll('option[data-nl-roster-rows]').length,
             hydratedRosterLists:view.querySelectorAll('select[data-nl-roster-hydrated]').length,
@@ -198,13 +199,42 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             report['performance']['lazyLegacyEquipment']={'nativeSlots':page.locator('.equipment-slots').count(),'nativeControls':page.locator('[data-equip]').count()}
             armory=chooser.locator('option').filter(has_text='Trang bị · Kho chung').first
             chooser.select_option(armory.get_attribute('value'))
+        def check_r4_native_garrison():
+            chooser=page.locator('#nl-screen-select')
+            initial=chooser.input_value()
+            stub=page.locator('[data-nl-lazy-panel="legacy-garrison"]')
+            assert stub.count()==1 and stub.locator('[data-garrison]').count()==0
+            try:
+                option=chooser.locator('option').filter(has_text='Quân số các tướng').first
+                chooser.select_option(option.get_attribute('value'))
+                ids=page.locator('[data-nl-legacy-garrison]:visible [data-garrison]').evaluate_all("els=>els.map(e=>e.dataset.garrison)")
+                roster=page.evaluate("()=>__P2_QA__.getGame().roster")
+                assert ids==roster and stub.count()==0
+                report['performance']['r4NativeGarrison']={'nativeIds':len(ids),'exact':True}
+            finally:
+                chooser.select_option(initial)
+        def check_r4_world():
+            stub=page.locator('[data-nl-lazy-panel="world-commanders"]')
+            assert stub.count()==1 and stub.locator('select').count()==0
+            try:
+                page.locator('[data-rc-world-pane="commanders"]').click(timeout=10000)
+                rows=page.locator('[data-nl-world-commanders]:visible select[data-cl-commander]').evaluate_all("els=>els.map(e=>({slot:Number(e.dataset.clCommander),ids:[...e.options].map(o=>o.value),value:e.value}))")
+                state=page.evaluate("()=>{const g=__P2_QA__.getGame();return {roster:g.roster,commanders:g.cltq.commanders}}")
+                assert len(rows)==5 and all(r['ids']==['']+state['roster'] and r['value']==(state['commanders'][r['slot']] or '') for r in rows)
+                assert stub.count()==0
+                report['performance']['r4WorldCommanders']={'lists':5,'idsPerList':len(rows[0]['ids']),'exact':True}
+            finally:
+                page.locator('[data-rc-world-pane="march"]').click(timeout=10000)
         for tab in MAIN_TABS:
             run('main-'+tab,lambda tab=tab:(nav(tab,primary=True),shot('main-'+tab)))
             if tab=='formation':run('formation-native-paging',check_formation_pages)
             if tab=='equipment':
                 run('armory-native-paging',check_armory_pages)
                 run('lazy-legacy-equipment',check_lazy_equipment)
-            if tab=='barracks':run('lazy-lineage-native',check_lazy_barracks)
+            if tab=='barracks':
+                run('lazy-lineage-native',check_lazy_barracks)
+                run('r4-native-garrison',check_r4_native_garrison)
+            if tab=='world':run('r4-world-commanders',check_r4_world)
         for system in HERO_SYSTEMS:
             run('hero-'+system,lambda system=system:hero_system(system))
         def city():
@@ -334,6 +364,8 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                'battle-live','battle-result','battle-replay','battle-reports','global-menu'}
     report['missing']=sorted(mandatory-names)
     main=[m for m in report['performance']['navigation'] if m.get('main')]
+    if any(not n.get('nativeRender') or n['nativeRender'].get('tab')!=n['screen'] or n['nativeRender'].get('sequence',0)<1 for n in main):
+        report['errors'].append('R4 missing exact native renderer timing for a measured main screen')
     report['performance']['main15']={'targetMs':200,'measured':len(main),
       'driverWithinTarget':sum(m['clickToTwoFramesMs']<200 for m in main),
       'browserWithinTarget':sum(m['browserClickToTwoFramesMs'] is not None and m['browserClickToTwoFramesMs']<200 for m in main),

@@ -5,6 +5,20 @@
 // Mobile supplies its validated NPC count after its registry initializes.
 // One unique first-clear = one simulated legacy milestone, capped at 28;
 // existing legacy progress is preserved, never added to Mobile progress.
+// R4: temporary read projection for a single synchronous UI call. No state survives it.
+var nlR4ReadProjection;
+function nlR4WithProgressProjection(g,read){
+ if(nlR4ReadProjection?.game===g)return read();
+ const previous=nlR4ReadProjection;
+ nlR4ReadProjection={game:g,values:new Map()};
+ try{return read();}finally{nlR4ReadProjection=previous;}
+}
+function nlR4MemoRead(g,key,read){
+ const scope=nlR4ReadProjection;
+ if(!scope||scope.game!==g)return read();
+ if(!scope.values.has(key))scope.values.set(key,read());
+ return scope.values.get(key);
+}
 function nlUnifiedProgression(g=game){
  const legacy=[...new Set((Array.isArray(g.cleared)?g.cleared:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=28))];
  const mobile=typeof window!=='undefined'&&typeof window.__NL_MOBILE_CLEAR_COUNT__==='function'?window.__NL_MOBILE_CLEAR_COUNT__(g):0;
@@ -136,7 +150,7 @@ function nlGuideJourney(g,p,ctx){
  }
  return {missions,buildings,activeMission:next?.id||'',trained,complete,hall};
 }
-window.__NL_PLAYER_GUIDE_STATE__=()=>{
+window.__NL_PLAYER_GUIDE_STATE__=()=>nlR4WithProgressProjection(game,()=>{
  const p=nlUnifiedProgression(game);
  const ownedGear=new Set(Object.values(game.gear||{}).flatMap(o=>Object.values(o||{})).filter(x=>x!=null).map(String));
  const gearHeroId=game.roster.includes(game.heroDevelopment?.selectedHero)?game.heroDevelopment.selectedHero:game.roster[0];
@@ -146,10 +160,10 @@ window.__NL_PLAYER_GUIDE_STATE__=()=>{
   legacyNames:Object.fromEntries(Object.entries(BUILDINGS).map(([id,b])=>[id,b.name])),
   legacyCost:id=>buildingCost(id),cityCost:(b,n)=>typeof nlCityHook!=='undefined'?nlCityHook.engine.nextCost(b,n):null,
   heroCap:id=>heroCap(id),army:window.__NL_GUIDE_ARMY_STATUS__?.()||{},tasks:TASKS,
-  equipReady:gearModels?game.items.some(item=>{const model=gearModels.find(x=>x.id===item.base&&x.integration==='PLAYABLE');return !!model&&!ownedGear.has(String(item.uid))&&(game.hero[gearHeroId]?.level||0)>=(model.requiredLevel||1);}):undefined,
+  equipReady:gearModels&&!Object.values(game.gear||{}).some(x=>Object.values(x||{}).some(Boolean))?game.items.some(item=>{const model=gearModels.find(x=>x.id===item.base&&x.integration==='PLAYABLE');return !!model&&!ownedGear.has(String(item.uid))&&(game.hero[gearHeroId]?.level||0)>=(model.requiredLevel||1);}):undefined,
   trainingReady:window.__NL_GUIDE_TRAINING_READY__?.(),
   troop:p.milestone>0?window.__NL_GUIDE_TROOP_STATUS__?.():null,
-  reinforceReady:typeof nlItemApi==='undefined'?undefined:(game.items||[]).some(item=>{try{const cost=nlItemApi.reinforcementCost(item.lv,game,item.base),currency=Object.fromEntries(Object.entries(cost).filter(([k])=>Object.hasOwn(NL_GUIDE_RESOURCE_NAMES,k)));return nlGuideAffordable(game,currency)&&(cost.materials||[]).every(m=>(game.nlItemsV1?.stacks?.[m.id]||0)>=m.quantity);}catch(_e){return false;}}),
+  reinforceReady:typeof nlItemApi==='undefined'||(game.items||[]).some(x=>x.lv>=2)?undefined:(game.items||[]).some(item=>{try{const cost=nlItemApi.reinforcementCost(item.lv,game,item.base),currency=Object.fromEntries(Object.entries(cost).filter(([k])=>Object.hasOwn(NL_GUIDE_RESOURCE_NAMES,k)));return nlGuideAffordable(game,currency)&&(cost.materials||[]).every(m=>(game.nlItemsV1?.stacks?.[m.id]||0)>=m.quantity);}catch(_e){return false;}}),
   techs:Object.entries(TECHNOLOGY).map(([id,t])=>{
    const lv=Number(game.technology?.[id])||0,cost=lv<t.max?techCost(id):null;
    const blocked=lv>=t.max?'Đã tối đa':(game.buildings?.academy||0)<Math.ceil((lv+1)/NLR03_RESEARCH.progression.academyLevelsPerTechLevel)?'Cần nâng Quân Sư Phủ':!nlGuideAffordable(game,cost)?'Thiếu tài nguyên · '+nlGuideCost(cost):'';
@@ -157,7 +171,7 @@ window.__NL_PLAYER_GUIDE_STATE__=()=>{
   }),heroFeatures:window.__NL_GUIDE_HERO_FEATURES__?.()||[],campaign:window.__NL_GUIDE_CAMPAIGN_TARGET__?.()||{}};
  const journey=nlGuideJourney(game,p,ctx);
  return {...journey,legacyClears:p.legacyClears,mobileClears:p.mobileClears,roster:[...game.roster],slots:[...game.slots],selectedHero,battle:!!battle,levels:{...game.buildings},army:ctx.army};
-};
+});
 // Test only the read-only planner with native-shaped states; the browser QA
 // separately exercises real controls, exact payments and Save reload.
 if(window.__P2_ENABLE_QA__){

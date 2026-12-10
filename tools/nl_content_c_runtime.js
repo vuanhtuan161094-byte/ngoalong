@@ -1402,16 +1402,19 @@ const MAPS=NL_CONTENT_C.maps, HERO=new Map(NL_CONTENT_C.heroes.map(h=>[h.id,h]))
 const NPC=new Map(), MAP=new Map(MAPS.map(m=>[m.id,m])),MAP_INDEX=new Map(MAPS.map((m,i)=>[m.id,i]));
 for(const m of MAPS)m.npcs.forEach((n,i)=>NPC.set(n.id,{map:m,n,index:i}));
 // Read valid, unique source NPC IDs only; no save mutation or fake clear.
-window.__NL_MOBILE_CLEAR_COUNT__=g=>Object.entries(g?.nlContentC?.cleared||{}).filter(([id,won])=>won===true&&NPC.has(id)).length;
+window.__NL_MOBILE_CLEAR_COUNT__=g=>nlR4MemoRead(g,'mobile-clears',()=>Object.entries(g?.nlContentC?.cleared||{}).filter(([id,won])=>won===true&&NPC.has(id)).length);
 // A03/F01/G01: actual campaign progress is distinct from the legacy 28-step
 // compatibility band and from map reward receipts. Read only; never grant or repair a save.
 function mobileCampaignProgress(g,maps=MAPS,npcs=NPC){
+ const standard=maps===MAPS&&npcs===NPC,read=()=>{
  const cleared=g?.nlContentC?.cleared||{},rewarded=g?.nlContentC?.mapsCleared||{};
- const npcCleared=Object.entries(cleared).filter(([id,won])=>won===true&&npcs.has(id)).length;
+ const npcCleared=standard?window.__NL_MOBILE_CLEAR_COUNT__(g):Object.entries(cleared).filter(([id,won])=>won===true&&npcs.has(id)).length;
  const mapsCompleted=maps.filter(m=>m.npcs.length>0&&m.npcs.every(n=>npcs.has(n.id)&&cleared[n.id]===true)).length;
  const mapsRewarded=maps.filter(m=>rewarded[m.id]===true).length;
  return {npcCleared,npcTotal:npcs.size,mapsCompleted,mapsRewarded,mapTotal:maps.length,
   campaignComplete:npcs.size>0&&maps.length>0&&npcCleared===npcs.size&&mapsCompleted===maps.length};
+ };
+ return standard?nlR4MemoRead(g,'mobile-campaign-progress',read):read();
 }
 window.__NL_MOBILE_CAMPAIGN_PROGRESS__=g=>mobileCampaignProgress(g);
 // === I05-I06 SEASON CORE BEGIN ===
@@ -6001,6 +6004,7 @@ window.__NL_GUIDE_TROOP_STATUS__=()=>{
 window.__NL_GUIDE_CAMPAIGN_TARGET__=()=>{
  const saved=game.nlContentC||{};
  const level=nlGuideCommanderLevel();
+ if(level>=440&&mobileCampaignProgress(game).campaignComplete)return {next:null,total:NPC.size,level,complete:true};
  const projected={cleared:saved.cleared||{},mobileCommanderLevel:level};
  for(const m of MAPS){if(!campaignMapReady(m,level))continue;
   const n=m.npcs.find(n=>campaignNpcReady(NPC.get(n.id),projected));
@@ -6370,7 +6374,7 @@ function towerPanel(){
  const progress=locked?'Đã vượt '+completed+'/'+NL_CONTENT_C_TOWER.nativeFloors+' tầng gốc':`Đã vượt ${completed}/${NL_CONTENT_C_TOWER.maxFloor}`;
  return pane('tower','Tháp Thí Luyện · '+NL_CONTENT_C_TOWER.maxFloor+' tầng','<p>'+progress+' · lượt hôm nay '+tries+'/3 · Tướng Hồn '+state().soul+'</p>'+preview+loot+row(done?'Hoàn tất':locked?'Tầng '+NL_CONTENT_C_TOWER.nativeFloors+' → '+next:'Tầng '+next,locked?'Mở rộng sau khi vượt đủ 20 tầng gốc.':done?'Đã hoàn thành Tháp Thí Luyện.':'Đội hình '+plan.units.length+' quân · '+plan.aiStyle+' · PROJECT_SIMULATED',btn('tower','','Khiêu chiến',!!battle||locked||done||!tries)));
 }
-function sealPanel(){
+function sealPanel(part='both'){
  const s=state(),query=sealSearch.trim().toLocaleLowerCase('vi'),list=SEALS.filter(r=>[r.id,r.name,r.linkedFormation||'Ấn cơ bản',...r.attributes.map(a=>a.label)].join(' ').toLocaleLowerCase('vi').includes(query));
  sealPage=Math.max(0,Math.min(sealPage,Math.max(0,Math.ceil(list.length/4)-1)));
  let r=SEAL_BY_ID.get(sealId);if(!r||!list.some(x=>x.id===r.id))r=list[0]||SEALS[0];if(r)sealId=r.id;
@@ -6392,7 +6396,8 @@ function sealPanel(){
    '<div class="nlc-seal-calc"><b>Tính chỉ số và chi phí cường hóa</b><label>Từ Lv <input data-nlc-seal-from type="number" min="1" max="250" value="'+sealFrom+'"></label><label>đến Lv <input data-nlc-seal-to type="number" min="1" max="250" value="'+sealTo+'"></label>'+
    '<span>Chiến Tích '+fmt(quote.chienTich)+' · Hổ Phù '+fmt(quote.hoPhu)+'</span>'+btn('upgrade-seal',r.id,'Cường hóa → Lv'+sealTo,upgradeDisabled)+'</div>'+
    '<p class="tiny">Giá gốc theo từng cấp Wiki; Hổ Phù chỉ trừ tại các mốc có trong bảng. Quy tắc giảm giá riêng của Ấn chưa được công bố, nên chưa áp dụng. P2 quy đổi chỉ số phẳng theo hệ số 1/1000; số Wiki hiển thị giữ nguyên.</p></div>';
- return pane('seals','Ấn Trận Mobile · '+SEALS.length+' mẫu',listBody)+pane('seal-detail','Chi tiết Ấn Trận · '+r.name,detail);
+ const listMarkup=()=>pane('seals','Ấn Trận Mobile · '+SEALS.length+' mẫu',listBody),detailMarkup=()=>pane('seal-detail','Chi tiết Ấn Trận · '+r.name,detail);
+ return part==='list'?listMarkup():part==='detail'?detailMarkup():listMarkup()+detailMarkup();
 }
 nlContentCHeroPanel=heroPanel;
 // Adapter supplies the original Content C eligibility and price, not a second catalogue UI.
@@ -6477,7 +6482,7 @@ renderCity=function(){
  +deferredContent('mobile-child','Quý Tử · Tư Thục',childPanel)
  +deferredContent('mobile-training','Binh Thư · Mã Trường · Khắc Văn',trainingPanel);
 };
-renderCampaign=function(){return c0()+deferredContent('campaign-preparation','Chuẩn bị xuất chiến',campaignPreparationPanel)+campaignPanel()+seasonPanel();};renderHeroes=function(){return h0()+heroPanel();};renderBarracks=function(){return b0()+deferredContent('troops','Quân WEB cấp 4 · '+tier4.size,troopPanel)+mobileTroopPanel();};renderTower=function(){return t0()+towerPanel();};renderFormation=function(){return f0()+sealPanel();};
+renderCampaign=function(){return c0()+deferredContent('campaign-preparation','Chuẩn bị xuất chiến',campaignPreparationPanel)+campaignPanel()+seasonPanel();};renderHeroes=function(){return h0()+heroPanel();};renderBarracks=function(){return b0()+deferredContent('troops','Quân WEB cấp 4 · '+tier4.size,troopPanel)+mobileTroopPanel();};renderTower=function(){return t0()+towerPanel();};renderFormation=function(){return f0()+deferredContent('seals','Ấn Trận Mobile · '+SEALS.length+' mẫu',()=>sealPanel('list'))+deferredContent('seal-detail','Chi tiết Ấn Trận',()=>sealPanel('detail'));};
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-nlc-map]')&&MAP.has(e.target.value)){mapId=e.target.value;npcPage=0;render();}else if(e.target.matches?.('[data-nlc-train-hero]')){trainHero=e.target.value;render();}else if(e.target.matches?.('[data-nlc-child-name]')){childName=e.target.value;}else if(e.target.matches?.('[data-nlc-beauty-gift]')){beautyGiftId=e.target.value;render();}else if(e.target.matches?.('[data-nlc-beauty-hero]')){beautyHero=e.target.value;render();}else if(e.target.matches?.('[data-nlc-mobile-troop-search]')){mobileTroopSearch=e.target.value;mobileTroopPage=0;render();}else if(e.target.matches?.('[data-nlc-mobile-troop-type]')){mobileTroopType=e.target.value;mobileTroopPage=0;render();}else if(e.target.matches?.('[data-nlc-elite-force]')){mobileEliteForceId=e.target.value;const f=MOBILE_ELITE_FORCES.get(mobileEliteForceId);mobileEliteAppearanceId=String(f?.appearances?.[0]?.id||'');render();}else if(e.target.matches?.('[data-nlc-elite-appearance]')){mobileEliteAppearanceId=e.target.value;render();}else if(e.target.matches?.('[data-nlc-elite-hero]')){if(mobileSelectHero(e.target.value))render();}else if(e.target.matches?.('[data-nlc-elite-mode]')){state().mobileEliteNationMode=e.target.value;save();render();}else if(e.target.matches?.('[data-nlc-hero-search]')){heroSearch=e.target.value;heroPage=0;render();}else if(e.target.matches?.('[data-nlc-hero]')){if(mobileSelectHero(e.target.value))render();}else if(e.target.matches?.('[data-nlc-search]')){search=e.target.value;mapPage=0;const match=MAPS.find(x=>x.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));if(match){mapId=match.id;npcPage=0;}render();}else if(e.target.matches?.('[data-nlc-seal-search]')){sealSearch=e.target.value;sealPage=0;render();}else if(e.target.matches?.('[data-nlc-seal-from]')){sealFrom=clamp(Math.trunc(Number(e.target.value)||1),1,SEAL_MAX);render();}else if(e.target.matches?.('[data-nlc-seal-to]')){sealTo=clamp(Math.trunc(Number(e.target.value)||1),1,SEAL_MAX);render();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nlA02Modal&&document.querySelector('.nl-a02-overlay')){nlA02Modal='';render();}});
  document.addEventListener('click',e=>{const p=e.target.closest?.('[data-nlc-a02-preview]');if(p){nlA02Preview=p.dataset.nlcA02Preview;nlA02Modal='';nlA02Pose='idle';render();return;}const pose=e.target.closest?.('[data-nlc-a02-pose]');if(pose&&!pose.disabled){nlA02Pose=pose.dataset.nlcA02Pose;render();return;}const modal=e.target.closest?.('[data-nlc-a02-modal]');if(modal){nlA02Modal=modal.dataset.nlcA02Modal;render();return;}if(e.target.closest?.('[data-nlc-a02-close]')){nlA02Modal='';render();return;}const b=e.target.closest?.('[data-nlc-action]');if(!b||b.disabled)return;const a=b.dataset.nlcAction,id=b.dataset.nlcId,delta=id==='next'?1:-1;

@@ -246,7 +246,7 @@ function nlwB4FormationPanel(){
  '<p class="tiny">Các preset 24 phương án dự án và trận Huyền Vũ cũ vẫn được giữ để Save v5 không mất đội hình.</p></section>';
 }
 const nlwB4PriorFormation=renderFormation;
-renderFormation=function(){return nlwB4PriorFormation()+nlwB4FormationPanel();};
+renderFormation=function(){return nlwB4PriorFormation()+(window.__NL_DEFER_PANEL__?.('b4-formations','data-nlw-b4-panel="formations"','Thập Đại Trận Pháp · 10 Trận Cổ Điển',nlwB4FormationPanel,game.roster.length)??nlwB4FormationPanel());};
 document.addEventListener('click',ev=>{
  const b=ev.target.closest?.('[data-nlw-filter],[data-nlw-page],[data-nlw-choose],[data-nlw-formation]');
  if(!b||b.disabled)return;
