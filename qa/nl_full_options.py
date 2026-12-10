@@ -79,6 +79,8 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
           const view=document.getElementById('view'),at=window.__nlFullNavAt;
           resolve({browserClickToTwoFramesMs:at==null?null:Math.round((performance.now()-at)*10)/10,
             viewDomNodes:view.querySelectorAll('*').length,
+            deferredRosterLists:view.querySelectorAll('option[data-nl-roster-rows]').length,
+            hydratedRosterLists:view.querySelectorAll('select[data-nl-roster-hydrated]').length,
             deploymentDetailCards:view.querySelectorAll('.nl-deploy-card[data-nlh-deploy-ready]').length,
             armoryDetailCards:view.querySelectorAll('[data-d09-armory] .nli-list>.nli-gear').length,
             armoryHeroCards:view.querySelectorAll('[data-d09-armory] .d09-hero-pick').length,

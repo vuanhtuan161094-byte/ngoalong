@@ -213,7 +213,7 @@ function nlwB4Panel(){
  const tabs=[['all','Toàn bộ'],...Object.entries(NLW_B4_FAMILIES)];
  return '<section class="panel mini-box nlw-panel" data-nlw-b4-panel="troops">'+
  '<div class="nlw-title"><span class="nlw-seal">兵</span><div><h3>Ngũ Đại Binh Hệ · 55 Quân Chủng</h3><p class="tiny">5 cơ bản · 10 cấp hai · 40 cấp ba · Dữ liệu tên và chỉ số tham chiếu Lequ 2018; hiệu lực trận đánh thiết kế mô phỏng.</p></div></div>'+
- '<div class="nlw-toolbar"><label>Võ tướng <select data-nlw-hero>'+known.map(id=>'<option value="'+esc(id)+'" '+(id===nlwB4SelectedHero?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select></label>'+
+ '<div class="nlw-toolbar"><label>Võ tướng <select data-nlw-hero>'+(window.__NL_RENDER_ROSTER_OPTIONS__?.(known,nlwB4SelectedHero,id=>HEROES[id]?.name||id)??known.map(id=>'<option value="'+esc(id)+'" '+(id===nlwB4SelectedHero?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join(''))+'</select></label>'+
  '<span class="nlw-current">'+esc(selected?'Đang chỉ huy: '+selected.name:'Chưa chọn quân chủng cổ điển')+'</span></div>'+
  '<div class="nlw-tabs">'+tabs.map(([id,n])=>'<button class="dark-button '+(id===nlwB4ActiveFamily?'picked':'')+'" data-nlw-filter="'+id+'">'+esc(n)+'</button>').join('')+'</div>'+
  '<label class="nlw-search">Tìm quân chủng <input type="search" data-nlw-search value="'+esc(nlwB4Search)+'" placeholder="Ví dụ: Hổ Báo Kỵ / 舞姬"></label>'+

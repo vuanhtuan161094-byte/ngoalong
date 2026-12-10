@@ -1444,7 +1444,9 @@
  if(view&&typeof MutationObserver==='function'){
   compositionObserver=new MutationObserver(records=>{
    // Countdown text is a local readout, not a structural render.
-   if(records.some(r=>!r.target.parentElement?.closest('[data-e04-build-readout],.e04-detail-phase,.e04-city-status')&&!r.target.closest?.('[data-e04-build-readout],.e04-detail-phase,.e04-city-status')))scheduleComposition();
+   // These detail mutations already belong to the fixed-window page event.
+   const local='[data-e04-build-readout],.e04-detail-phase,.e04-city-status,select[data-nl-roster-hydrated],[data-nlh-deploy-deferred]';
+   if(records.some(r=>!r.target.parentElement?.closest(local)&&!r.target.closest?.(local)))scheduleComposition();
   });
   compositionObserver.observe(view,{childList:true,subtree:true});
  }

@@ -112,7 +112,8 @@
  function heroForName(name){const n=norm(name).trim();return Object.entries(heroMap()).find(([id,h])=>norm(h.name).trim()===n);}
  function art(kind,id,h){const suppliedPortrait=kind==='hero'&&(window.__NL_HERO_PORTRAIT__?.(id)||supplied.heroPortraits?.[id]);if(suppliedPortrait)return suppliedPortrait;const key=kind+':'+id;if(!cache.has(key))cache.set(key,uri(kind==='hero'?portrait(id,h):kind==='architecture'?architecture(id,h?.name):kind==='landscape'?landscape(id):kind==='loot'?lootArt(id,h):families.includes(kind)?troop(kind,id):icon(kind,id)));return cache.get(key)}
  function decorate(el,kind,id,h,replace=false){
-   if(!el||el.dataset.nlArtD===kind+':'+id)return;
+   // Offscreen native pages get the exact same source art when opened.
+   if(!el||(window.innerWidth>=1000&&el.closest('#view .nl-pane-hidden'))||el.dataset.nlArtD===kind+':'+id)return;
    if(kind==='hero'&&el.querySelector(':scope > .nl-native-hero-portrait'))return;
    el.dataset.nlArtD=kind+':'+id;
    let im=el.querySelector(':scope > .nl-art-d-img');
@@ -178,6 +179,7 @@
  // Resource-only ticks must not trigger a full view/art scan.
  const artView=document.getElementById('view');if(artView)new MutationObserver(schedule).observe(artView,{childList:true});
  document.addEventListener('change',schedule,true);document.addEventListener('click',schedule,true);
+ document.addEventListener('nl:screen-page-changed',schedule);
  if(window.__P2_ENABLE_QA__)window.__NL_ART_D_QA__={count:()=>Object.keys(heroMap()).length,portrait:id=>art('hero',id,heroMap()[id]),heroPortraitIds:Object.keys(supplied.heroPortraits||{}),troop:(f,id)=>art(f,id),icons:Object.keys(shapes),apply,architecture:(id,name)=>art('architecture',id,{name}),landscape:id=>art('landscape',id),loot:(id,kind,rarity)=>art('loot',id,{kind,rarity}),mapCount:()=>Object.keys(window.__NL_ART_MAP_CATALOG__||{}).length};
  apply();
 })();

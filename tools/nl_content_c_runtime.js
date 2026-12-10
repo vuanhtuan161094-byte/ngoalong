@@ -6042,7 +6042,9 @@ function campaignPanel(){const s=state(),list=MAPS.filter(x=>x.name.toLocaleLowe
  mapPage=clamp(mapPage,0,Math.max(0,Math.ceil(list.length/20)-1));npcPage=clamp(npcPage,0,Math.max(0,Math.ceil(m.npcs.length/4)-1));
  const options=list.slice(mapPage*20,mapPage*20+20).map(x=>'<option value="'+esc(x.id)+'" '+(x.id===m.id?'selected':'')+'>'+esc(x.name)+' · '+x.npcs.length+' NPC · Cấp mở Wiki '+esc(campaignGateLabel(x))+'</option>').join('');
  if(!list.length)return pane('campaign','Thiên Hạ Wiki','<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><p>Không tìm thấy phó bản.</p>');
- const progress=m.npcs.filter(n=>s.cleared[n.id]===true).length,bonus=mapBonus(m),next=nextNpc(),actual=mobileCampaignProgress(game);
+ const progress=m.npcs.filter(n=>s.cleared[n.id]===true).length,bonus=mapBonus(m),actual=mobileCampaignProgress(game);
+ // All NPCs cleared means campaignNpcReady cannot return an eligible NPC.
+ const next=actual.campaignComplete?null:nextNpc();
  return pane('campaign','Chinh Phạt · Thiên Hạ','<p>Đã vượt '+actual.npcCleared+'/'+actual.npcTotal+' NPC · '+actual.mapsCompleted+'/'+actual.mapTotal+' bản đồ · Cấp Chỉ huy '+s.mobileCommanderLevel+' · EXP '+s.mobileCommanderXp+'/1000 · '+s.soul+' Tướng Hồn. Cấp chỉ huy tăng theo nhịp mô phỏng; ngưỡng mở bản đồ dùng đúng Cấp mở Wiki.</p>'+weeklyCampaignPanel()+(next?row('Mục tiêu tiếp theo',next.map.name+' · '+next.n.name,btn('next-objective','','Đi tới',!!battle)):actual.campaignComplete?'<p>Đã hoàn thành chiến dịch chính.</p>':'<p>Không còn NPC đang mở. Kiểm tra cấp Chỉ huy và điều kiện mở bản đồ.</p>')+'<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><select data-nlc-map>'+options+'</select><div class="nlc-nav">'+btn('map-page','prev','Bản đồ trước',mapPage===0)+btn('map-page','next','Bản đồ sau',mapPage>=Math.ceil(list.length/20)-1)+'</div><b>'+esc(m.name)+' · '+progress+'/'+m.npcs.length+' · Cấp mở '+esc(campaignGateLabel(m))+'</b><p>Thành tựu Wiki: '+fmt(bonus.silver)+' Bạc · '+fmt(bonus.gold)+' Vàng · '+fmt(bonus.soul)+' Tướng Hồn '+(bonus.sourceExact?'(Bạc/Vàng theo nguồn; Tướng Hồn mô phỏng)':'(mô phỏng)')+'</p>'+pages(m.npcs,npcPage,n=>row(n.name,(n.boss?'Boss · ':'')+n.units.length+' đội · Wiki Lv '+fmt(n.source?.level||n.level)+' · '+fmt(n.source?.troops||0)+' quân · lực '+fmt(n.source?.power||0)+' · '+fmt(npcReward(NPC.get(n.id),s.cleared[n.id]===true).silver)+' Bạc mô phỏng · '+npcMerit(NPC.get(n.id),s.cleared[n.id]===true)+' Chiến công Wiki · '+(n.sourceFormationIncomplete?'ngoại suy đội hình':'đội hình nguồn 3×3'),s.cleared[n.id]===true?btn('npc-repeat',n.id,'Tái chiến '+npcRepeatCount(n.id)+'/'+REPEAT_LIMIT,!!battle||!canReplayNpc(n.id)):btn('npc',n.id,'Xuất chiến',!readyNpc(n.id)||!!battle)),'npc-page'));
 }
 function heroPanel(){const s=state(),query=heroSearch.trim().toLocaleLowerCase('vi'),rows=[...HERO.values()].filter(h=>[h.name,h.faction,h.skill].some(v=>String(v||'').toLocaleLowerCase('vi').includes(query)));heroPage=Math.max(0,Math.min(heroPage,Math.ceil(rows.length/4)-1));return pane('heroes','Danh tướng mở rộng · '+HERO.size,'<p>Wiki index 364 danh tính; nguồn client có 373 hồ sơ. Ba ID Lưu Bị/Tôn Quyền/Tào Tháo nối vào tướng nền, sáu võ tướng ngoài index đã thêm theo ID detail. Điều kiện NPC và Tín Vật đã nối nguồn cho các ID tương ứng; những đường chiêu mộ còn lại và hệ số P2 có thể là mô phỏng. Chỉ số, phe và mô tả kỹ năng lấy từ nguồn.</p><input data-nlc-hero-search placeholder="Tìm tên, phe hoặc kỹ năng" value="'+esc(heroSearch)+'"><p>Kết quả: '+rows.length+' · '+NL_CONTENT_C.counts.runtimeHeroes+' danh tính runtime</p>'+pages(rows,heroPage,h=>row(h.name,(h.faction||'')+' · '+h.skill+' · '+(mobileHeroAcquisition(h)?.method==='voucher'?'Ghép Tín Vật':mobileHeroNpcRecruitGate(h)?'Thắng '+mobileHeroNpcRecruitGate(h).npcName+' · '+mobileHeroNpcRecruitGate(h).mapName:h.towerGate?'Tháp '+h.towerGate+' · '+h.soulCost+' Tướng Hồn':'ải '+h.gate)+(mobileHeroAcquisition(h)?.method==='voucher'?'':' · '+h.silver+' Bạc'),btn('recruit',h.id,owned(h.id)?'Đã có':'Chiêu mộ',owned(h.id)||!!battle||!heroReady(h)||game.silver<h.silver)),'hero-page'));}
@@ -6050,7 +6052,15 @@ let mobileTroopSearch='',mobileTroopType='all',mobileTroopPage=0;
 
 let nlA02Preview='',nlA02Pose='idle',nlA02Modal='';
 const nlA02Fields=[['strengthAtk','Vật công'],['leaderAtk','Chiến công'],['intellectAtk','Mưu công'],['strengthDef','Vật phòng'],['leaderDef','Chiến phòng'],['intellectDef','Mưu phòng']];
+// Source troop rows are static catalogue identities, not player state.
+const nlA02GradeCache=new WeakMap();
 function nlA02Grade(t,key){
+ if(!t||typeof t!=='object')return '';
+ let cache=nlA02GradeCache.get(t);if(!cache){cache=new Map();nlA02GradeCache.set(t,cache);}
+ if(cache.has(key))return cache.get(key);
+ const grade=nlA02ComputeGrade(t,key);cache.set(key,grade);return grade;
+}
+function nlA02ComputeGrade(t,key){
  const value=Number(t?.stats?.[key]);
  if(!t?.stats||!Number.isFinite(value))return '';
  const peers=MOBILE_TROOP_PLAYABLE.filter(x=>x.tier===t.tier&&Number.isFinite(Number(x.stats?.[key])));
@@ -6120,7 +6130,8 @@ function nlA02MilitiaClaim(){
 function mobileTroopPanel(){
  heroId=mobileSelectedHero(heroId);
  const active=mobileTroopAssigned(heroId),hero=HEROES[heroId]||{},gameHero=game.hero[heroId];
- const matches=MOBILE_TROOP_ROWS.filter(t=>(mobileTroopType==='all'||String(t.type)===mobileTroopType)&&mobileTextKey([t.name,t.typeName,t.id,t.desc||''].join(' ')).includes(mobileTextKey(mobileTroopSearch)));
+ const query=mobileTextKey(mobileTroopSearch);
+ const matches=MOBILE_TROOP_ROWS.filter(t=>(mobileTroopType==='all'||String(t.type)===mobileTroopType)&&(!query||mobileTextKey([t.name,t.typeName,t.id,t.desc||''].join(' ')).includes(query)));
  const per=7,pgCount=Math.max(1,Math.ceil(matches.length/per));mobileTroopPage=clamp(mobileTroopPage,0,pgCount-1);
  const pick=MOBILE_TROOP_ROWS.find(t=>t.id===nlA02Preview)||active||MOBILE_TROOP_PLAYABLE.find(t=>mobileHeroTroopAllowed(heroId,t.type))||MOBILE_TROOP_PLAYABLE[0];
  if(!pick)return pane('mobile-troops','Doanh Trại','<p>Chưa có dữ liệu binh chủng.</p>');
@@ -6128,7 +6139,7 @@ function mobileTroopPanel(){
  const heroArt=window.__NL_HERO_SHOWCASE_ART__?.(heroId)||{},heroSrc=heroArt.portrait||heroArt.character||heroArt.splash||'';
  const current=armyProfile(heroId),enlistQuote=nlA02EnlistQuote(),militiaQuote=nlA02MilitiaQuote(),reserveCap=enlistQuote.cap;
   const garrisonGain=gameHero?Math.max(0,Math.min(160,game.reserve,heroCap(heroId)-gameHero.troops)):0;
- const heroOptions=game.roster.map(id=>'<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('');
+ const heroOptions=(window.__NL_RENDER_ROSTER_OPTIONS__?.(game.roster,heroId,id=>HEROES[id]?.name||id)??game.roster.map(id=>'<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join(''));
  const typeOptions=[['all','Tất cả'],['1','Bộ'],['2','Thương'],['3','Kỵ'],['4','Cung'],['5','Mưu sĩ'],['6','Thuyền nhỏ'],['7','Thuyền vừa'],['8','Thuyền lớn']].map(([id,name])=>'<option value="'+id+'" '+(mobileTroopType===id?'selected':'')+'>'+name+'</option>').join('');
  const highest=nlA02Fields.map(([key,label])=>({key,label,rank:nlA02Grade(pick,key),n:Number(pick.stats?.[key])})).filter(x=>x.rank).sort((a,b)=>b.rank.length-a.rank.length||b.n-a.n).slice(0,3);
  const aura='<div class="nl-a02-aura" aria-hidden="true"></div><div class="nl-a02-particles" aria-hidden="true">'+Array.from({length:16},(_,i)=>'<i style="--px:'+(18+(i*29)%69)+'%;--py:'+(13+(i*17)%65)+'%;--delay:'+(i%8*.32)+'s"></i>').join('')+'</div>';
@@ -6225,7 +6236,7 @@ function mobileElitePanel(legacyBody=''){
  const forceRows=pages(MOBILE_ELITE.forces,mobileEliteForcePage,f=>row(f.name,f.camp+' · '+f.appearances.length+' ngoại hình · '+mobileEliteGateLabel(Math.min(...f.appearances.map(a=>a.openLevel))),
   btn('mobile-elite-force',String(f.id),String(f.id)===mobileEliteForceId?'Đang chọn':'Chọn')),'mobile-elite-force-page');
  const appearanceOptions=force.appearances.map(a=>'<option value="'+esc(a.id)+'" '+(String(a.id)===mobileEliteAppearanceId?'selected':'')+'>'+esc(a.name)+' · '+esc(a.troopType||'')+'</option>').join('');
- const heroOptions=game.roster.filter(id=>owned(id)).map(id=>'<option value="'+esc(id)+'" '+(id===mobileEliteHeroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('');
+ const heroOptions=(window.__NL_RENDER_ROSTER_OPTIONS__?.(game.roster.filter(id=>owned(id)),mobileEliteHeroId,id=>HEROES[id]?.name||id)??game.roster.filter(id=>owned(id)).map(id=>'<option value="'+esc(id)+'" '+(id===mobileEliteHeroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join(''));
  const modeOptions=[['same','Cùng nước ×1'],['quan','Quần ×1,5'],['diff','Khác nước ×2']].map(([id,label])=>'<option value="'+id+'" '+(s.mobileEliteNationMode===id?'selected':'')+'>'+label+'</option>').join('');
  const currentStats=activeStats?Object.entries({leaderAtk:'Công Chỉ Huy',leaderDef:'Thủ Chỉ Huy',strengthAtk:'Công Võ',strengthDef:'Thủ Võ',intellectAtk:'Công Trí',intellectDef:'Thủ Trí'}).map(([key,label])=>label+' '+fmt(activeStats[key])).join(' · '):'Chưa mở cấp';
  const nextPreview=level<20&&nextStats?'Tiếp theo Lv'+(level+1)+': '+Object.entries({leaderAtk:'C.C',strengthAtk:'V.C',intellectAtk:'M.C',leaderDef:'C.P',strengthDef:'V.P',intellectDef:'M.P'}).map(([key,label])=>label+' '+fmt(nextStats[key])).join(' · '):'';
@@ -6348,7 +6359,7 @@ document.addEventListener('click',e=>{
  if(close){close.closest('dialog')?.close();return;}
  if(step){const d=step.closest('dialog'),pages=[...d.querySelectorAll('[data-elite-dialog-page]')],i=pages.findIndex(p=>!p.hidden),next=clamp(i+Number(step.dataset.eliteDialogStep),0,pages.length-1);pages.forEach((p,j)=>p.hidden=j!==next);d.querySelector('[data-elite-dialog-counter]').textContent=(next+1)+' / '+pages.length;d.querySelector('[data-elite-dialog-step="-1"]').disabled=next===0;d.querySelector('[data-elite-dialog-step="1"]').disabled=next===pages.length-1;}
 });
-function troopPanel(){heroId=mobileSelectedHero(heroId);return pane('troops','Quân WEB cấp 4 · '+tier4.size,'<p>Nhánh WEB 2011 · yêu cầu 10 lần chuyển sinh, Tháp 40, Doanh Trại 4 · 300 Tướng Hồn + 5.000 Bạc.</p><select data-nlc-hero>'+game.roster.map(id=>'<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select>'+pages(NL_C_TIER4,unitPage,t=>row(t.name,t.sourceName+' · '+t.familyName,btn('tier4',t.id,nlwB4Active(heroId)?.id===t.id?'Đang dùng':'Chuyển quân',!!battle||!owned(heroId)||floor()<40||nat(game.nlClassicWorldA4?.rebirth?.[heroId])<10||game.buildings.barracks<4||state().soul<300||game.silver<5000)),'unit-page'));}
+function troopPanel(){heroId=mobileSelectedHero(heroId);return pane('troops','Quân WEB cấp 4 · '+tier4.size,'<p>Nhánh WEB 2011 · yêu cầu 10 lần chuyển sinh, Tháp 40, Doanh Trại 4 · 300 Tướng Hồn + 5.000 Bạc.</p><select data-nlc-hero>'+(window.__NL_RENDER_ROSTER_OPTIONS__?.(game.roster,heroId,id=>HEROES[id]?.name||id)??game.roster.map(id=>'<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join(''))+'</select>'+pages(NL_C_TIER4,unitPage,t=>row(t.name,t.sourceName+' · '+t.familyName,btn('tier4',t.id,nlwB4Active(heroId)?.id===t.id?'Đang dùng':'Chuyển quân',!!battle||!owned(heroId)||floor()<40||nat(game.nlClassicWorldA4?.rebirth?.[heroId])<10||game.buildings.barracks<4||state().soul<300||game.silver<5000)),'unit-page'));}
 function towerPanel(){
  const completed=floor(),locked=completed<NL_CONTENT_C_TOWER.nativeFloors,done=completed>=NL_CONTENT_C_TOWER.maxFloor,
   next=locked?NL_CONTENT_C_TOWER.nativeFloors+1:Math.min(NL_CONTENT_C_TOWER.maxFloor,completed+1),plan=!locked&&!done?towerPlan(next):null,

@@ -27,6 +27,29 @@
    view.querySelectorAll('.'+hidden).forEach(el=>el.classList.remove(hidden));
    view.querySelectorAll('.nl-pane-scaling').forEach(el=>{el.classList.remove('nl-pane-scaling');el.style.transform='';el.style.transformOrigin='';el.style.width=''});
  }
+ // R2: retain exact ordered native option identities. Large inactive
+ // lists carry one selected option and a compact snapshot until their page opens.
+ const rosterEscape=value=>String(value??'').replace(/[&"<>]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]));
+ window.__NL_RENDER_ROSTER_OPTIONS__=(ids,selected,name)=>{
+   if(window.innerWidth<1000||!Array.isArray(ids)||ids.length<=32)return null;
+   const rows=ids.map(id=>[String(id),String(name(id)??id)]);
+   const exact=String(selected??''),row=rows.find(r=>r[0]===exact)||rows[0];
+   return '<option data-nl-roster-rows="'+rosterEscape(JSON.stringify(rows))+'" data-nl-roster-selected="'+rosterEscape(exact)+'" value="'+rosterEscape(row[0])+'"'+(row[0]===exact?' selected':'')+'>'+rosterEscape(row[1])+'</option>';
+ };
+ function hydrateRosterSelect(select){
+   const stub=select?.querySelector('option[data-nl-roster-rows]');if(!stub)return;
+   const rows=JSON.parse(stub.dataset.nlRosterRows),selected=stub.dataset.nlRosterSelected,current=select.value;
+   const fragment=document.createDocumentFragment();
+   for(const [id,name] of rows)fragment.append(new Option(name,id,id===selected,id===current));
+   select.dataset.nlRosterHydrated='1';select.replaceChildren(fragment);select.value=current;
+ }
+ function hydrateVisibleRoster(root){
+   if(!root)return;
+   for(const select of root.querySelectorAll('select'))if(!select.closest('.'+hidden))hydrateRosterSelect(select);
+ }
+ for(const type of ['focusin','pointerdown'])document.addEventListener(type,event=>{
+   const select=event.target.closest?.('#view select');if(select)hydrateRosterSelect(select);
+ },true);
  function pushPage(root,label,choices=[]){
    const kind=root?.getAttribute('data-nlc-panel')||root?.getAttribute('data-nlw-b4-panel')||root?.id||'';
    // Stable semantic identity for the lineage screen across native rerenders.
@@ -258,7 +281,14 @@
      if(pendingLabel)pushPage(pendingLabel,semanticLabel(pendingLabel,'Mục'));
      // U1: canonical Mobile entry first; old routes remain reachable until
      // legacy gate migration is verified. No state, reward or payment mutation.
-     const has=(p,sel)=>!!(p.root?.matches?.(sel)||p.root?.querySelector?.(sel));
+     // Semantic pages may share a native root.
+     const rootMatches=new Map();
+     const has=(p,sel)=>{
+       if(!p.root)return false;
+       let cache=rootMatches.get(p.root);if(!cache){cache=new Map();rootMatches.set(p.root,cache);}
+       if(!cache.has(sel))cache.set(sel,!!(p.root.matches(sel)||p.root.querySelector(sel)));
+       return cache.get(sel);
+     };
      const promote=(sel,label)=>{
        const primary=pages.find(p=>has(p,sel));
        if(primary){primary.label=label;pages=[primary,...pages.filter(p=>p!==primary)];}
@@ -343,15 +373,15 @@
        if(hit>=0)idx=hit;
      }
      requestedCityDetail=false;
-     showPage(idx);ready=true;
+     showPage(idx,false,true);ready=true;
      if(oldTab===tab&&oldKey&&oldKey===pageKey[tab])view.scrollTop=oldScroll;
    }catch(e){restore();console.error('NL screen navigation:',e)}finally{observer?.takeRecords();busy=false}
  }
- function showPage(index,remember=false){
+ function showPage(index,remember=false,alreadyRestored=false){
    if(!pages.length)return;
    const idx=Math.max(0,Math.min(pages.length-1,index));const p=pages[idx];pageIndex[activeTab]=idx;pageKey[activeTab]=p.key||'';
    if(remember&&resumeTabs.has(activeTab))preferredPageKey[activeTab]=p.key||'';
-   restore();
+   if(!alreadyRestored)restore();
    const roots=children(view),head=roots.find(el=>el.classList.contains('head'));
    const app=document.getElementById('app');
    const recruit=activeTab==='heroes'&&!!(p.root?.matches('[data-nla-recruit-panel],[data-nl-hero207],.nlh-root[data-premium-system="recruit"]')||p.root?.querySelector('[data-nla-recruit-panel],[data-nl-hero207],.nlh-root[data-premium-system="recruit"]'));
@@ -370,7 +400,8 @@
      }
    }
    for(const root of roots)if(root!==head&&root!==p.root&&root!==p.preLabel)root.classList.add(hidden);
-   for(const pick of p.choices){for(const item of pick.items)if(!pick.allowed.includes(item))item.classList.add(hidden)}
+   for(const pick of p.choices){const allowed=new Set(pick.allowed);for(const item of pick.items)if(!allowed.has(item))item.classList.add(hidden)}
+   hydrateVisibleRoster(p.root);
    bar.classList.toggle('nl-single-page',pages.length===1);
    const tavernRoot=!!p.root?.matches('.nlh-root[data-premium-system="recruit"]');
    bar.classList.toggle('rc-tavern-single',tavernRoot&&pages.length===1);
@@ -388,8 +419,8 @@
        root.style.setProperty('--d09-window-height',Math.max(100,budget-8)+'px');
        continue;
      }
-     const fullHeight=root.getBoundingClientRect().height;
      if(root.matches('.nlh-root,.nl-equipment-workspace,.rc-v3-world-atlas,.nl-guide-roadmap')||(viewportNarrow()&&root.matches('.nl-city-map-root')))continue;
+     const fullHeight=root.getBoundingClientRect().height;
      if(fullHeight>budget+8){const scale=Math.max(.62,Math.min(1,budget/fullHeight));root.classList.add('nl-pane-scaling');root.style.transform='scale('+scale+')';root.style.width=(100/scale)+'%';}
    }
    view.scrollTop=0;

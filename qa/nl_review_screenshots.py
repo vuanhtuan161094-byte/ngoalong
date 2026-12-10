@@ -186,13 +186,23 @@ def main() -> int:
                                     // The native action cards are deliberately hidden until a tile is
                                     // selected. Check every player-visible icon and the real inspector,
                                     // rather than accepting the zero-sized old last card.
-                                    const iconFit=d09&&cells.length===24&&tiles.length===cards.length
+                                    const resultCount=Number(root.querySelector('[data-nli-result-count]')?.getAttribute('data-nli-result-count')||0);
+                                    const currentPage=Number(root.querySelector('.nli-pages [data-nli-page]')?.dataset.nliPage||-1)+1;
+                                    const expectedTiles=Math.max(0,Math.min(24,resultCount-currentPage*24));
+                                    const activeTiles=tiles.filter(t=>t.dataset.d09Selected==='1');
+                                    // R1 mounts exactly one native inspector, not a hidden card per tile.
+                                    // Verify exact item identity as well as the original geometry/hit gates.
+                                    const cardKey=c=>c.dataset.uid?'uid:'+c.dataset.uid:'id:'+c.dataset.nlArtItem;
+                                    const inspectorExact=expectedTiles===0?cards.length===0&&activeTiles.length===0:
+                                        cards.length===1&&selected.length===1&&activeTiles.length===1
+                                        &&cardKey(selected[0])===activeTiles[0].dataset.d09Select;
+                                    const iconFit=d09&&cells.length===24&&tiles.length===expectedTiles&&inspectorExact
                                         &&cells.every(c=>{const r=c.getBoundingClientRect();return fits(r)&&r.width>=24&&r.height>=24;})
                                         &&tiles.every(c=>{const r=c.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&c.contains(hit);})
                                         &&(!cards.length||selected.length===1&&fits(selected[0].getBoundingClientRect()))
                                         &&fits(root.querySelector('.e04-r5-loadout-open')?.getBoundingClientRect());
                                     return {present:true,slotCount:slots.length,filterCount:root.querySelectorAll('[data-nli-tab]').length,
-                                        cardCount:cards.length,resultCount:Number(root.querySelector('[data-nli-result-count]')?.getAttribute('data-nli-result-count')||0),
+                                        cardCount:cards.length,resultCount,expectedTiles,inspectorExact,
                                         panelWidth:root.scrollWidth,clientWidth:root.clientWidth,d09,tileCount:tiles.length,cellCount:cells.length,
                                         lastCardVisible:d09?iconFit:!last||fits(last)};
                                 }""")
