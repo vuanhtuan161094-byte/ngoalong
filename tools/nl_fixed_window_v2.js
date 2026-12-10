@@ -55,14 +55,16 @@
  // Keep small-roster and narrow compatibility paths unchanged.
  const lazyFactories=new Map();
  let lazyMounts=0,lazyBuildMs=0,lastRebuildMs=0,legacyEquipmentOpen=false,requestedLegacyDetail=false;
- function deferHeavy(){return innerWidth>=1000&&(game.roster||[]).length>32;}
- window.__NL_DEFER_PANEL__=(id,attrs,label,factory)=>{
-   if(!deferHeavy())return factory();
+ // Engine Save is lexical/private to its script. Native callers supply only
+ // the roster count; this independent DOM controller never reads game or QA.
+ function deferHeavy(rosterCount){return innerWidth>=1000&&Number.isSafeInteger(rosterCount)&&rosterCount>32;}
+ window.__NL_DEFER_PANEL__=(id,attrs,label,factory,rosterCount)=>{
+   if(!deferHeavy(rosterCount))return factory();
    lazyFactories.set(id,factory);
    return '<section '+attrs+' data-nl-lazy-panel="'+rosterEscape(id)+'"><h3>'+rosterEscape(label)+'</h3></section>';
  };
- window.__NL_RENDER_LEGACY_EQUIPMENT__=factory=>{
-   if(!deferHeavy()||legacyEquipmentOpen)return factory();
+ window.__NL_RENDER_LEGACY_EQUIPMENT__=(factory,rosterCount)=>{
+   if(!deferHeavy(rosterCount)||legacyEquipmentOpen)return factory();
    lazyFactories.set('equipment-legacy',factory);
    return '<section data-nl-lazy-group="equipment-legacy"><h3>Trang bị di sản · danh mục</h3></section>';
  };

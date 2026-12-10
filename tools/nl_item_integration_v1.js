@@ -990,7 +990,7 @@ function nlItemWarehouseMarkup(){
 renderEquipment=function(){
   const heroId=nlItemHeroId();
   if(!heroId)return nlItemLegacyEquipment();
-  const previous=window.__NL_RENDER_LEGACY_EQUIPMENT__?.(nlItemLegacyEquipment)??nlItemLegacyEquipment();
+  const previous=window.__NL_RENDER_LEGACY_EQUIPMENT__?.(nlItemLegacyEquipment,game.roster?.length??0)??nlItemLegacyEquipment();
   const selector='<label class="nli-owner-switch">Chọn võ tướng <select data-nli-hero>'+
     (game.roster||[]).filter(id=>game.hero?.[id]).map(id=>
       '<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+
@@ -1004,7 +1004,7 @@ renderEquipment=function(){
   }).join('');
   return previous+'<div data-nl-item-bridge="1">'+selector+pending+
     window.NLItemEquipmentUI.makeView(NL_ITEM_CATALOGUE,nlItemApi,game,heroId,nlItemSelected)+
-    '</div>'+(window.__NL_DEFER_PANEL__?.('item-warehouse','data-nl-consumables-bridge="1"','Kho vật phẩm',nlItemWarehouseMarkup)??nlItemWarehouseMarkup());
+    '</div>'+(window.__NL_DEFER_PANEL__?.('item-warehouse','data-nl-consumables-bridge="1"','Kho vật phẩm',nlItemWarehouseMarkup,game.roster?.length??0)??nlItemWarehouseMarkup());
 };
 function nlItemApply(result,meta){
   if (!result.ok) {

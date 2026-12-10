@@ -6469,7 +6469,7 @@ renderArena=function(){// Source route is invariant; only arena candidates need 
  const rows=[...HERO.values()].filter(h=>mobileArenaRecruitRule(mobileHeroAcquisition(h))).map(mobileHeroRecruitQuote).filter(q=>q.arenaGate);return arena0()+pane('mobile-arena-exchange','Đổi võ tướng Đấu Trường','<p>Điểm đổi: '+fmt(mobileArenaCredits())+' · +25 mỗi trận thắng NPC; không trừ điểm xếp hạng.</p>'+rows.map(q=>row(q.name,'Chỉ huy '+q.arenaGate.commanderRequired+' · Thành Chính 1 · '+q.arenaGate.cost+' điểm đổi',btn('recruit',q.id,owned(q.id)?'Đã có':'Đổi tướng',owned(q.id)||!!battle||!q.ready))).join(''));};
 // Preserve the original selected beauty hero initialization before the
 // independently accessible child panel. Native transaction/Save logic is unchanged.
-const deferredContent=(id,label,factory)=>window.__NL_DEFER_PANEL__?.(id,'data-nlc-panel="'+id+'"',label,factory)??factory();
+const deferredContent=(id,label,factory)=>window.__NL_DEFER_PANEL__?.(id,'data-nlc-panel="'+id+'"',label,factory,game.roster?.length??0)??factory();
 renderCity=function(){
  if(!owned(beautyHero))beautyHero=game.roster[0]||'';
  return city0()+deferredContent('mobile-tech','Khoa kỹ cao cấp · '+MOBILE_TECH.length+' loại',mobileTechPanel)

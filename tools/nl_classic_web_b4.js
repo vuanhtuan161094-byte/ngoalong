@@ -232,7 +232,7 @@ function nlwB4Panel(){
  '<p class="tiny">Khi chuyển quân, đội hình và quân số vẫn giữ nguyên; chỉ số, chức năng dòng quân được áp dụng trong P2 và không tính hai lần. Cấp Doanh Trại/phí chuyển và hiệu ứng chiến thuật do dự án mô phỏng.</p></section>';
 }
 const nlwB4PriorBarracks=renderBarracks;
-renderBarracks=function(){return nlwB4PriorBarracks()+(window.__NL_DEFER_PANEL__?.('b4-troops','data-nlw-b4-panel="troops"','Ngũ Đại Binh Hệ · 55 Quân Chủng',nlwB4Panel)??nlwB4Panel());};
+renderBarracks=function(){return nlwB4PriorBarracks()+(window.__NL_DEFER_PANEL__?.('b4-troops','data-nlw-b4-panel="troops"','Ngũ Đại Binh Hệ · 55 Quân Chủng',nlwB4Panel,game.roster?.length??0)??nlwB4Panel());};
 function nlwB4FormationPanel(){
  const current=NLW_B4.formations.find(f=>game.formation===f.id);
  return '<section class="panel mini-box nlw-panel" data-nlw-b4-panel="formations">'+
