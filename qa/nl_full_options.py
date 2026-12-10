@@ -80,6 +80,8 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
           resolve({browserClickToTwoFramesMs:at==null?null:Math.round((performance.now()-at)*10)/10,
             viewDomNodes:view.querySelectorAll('*').length,
             nativeRender:window.__NL_NATIVE_RENDER_PERF__||null,
+            frameCoordinator:window.__NL_UI_FRAME__?.metrics?.()||null,
+            shell:window.__NL_R5_SHELL_QA__?.metrics()||null,
             beforeNativeSequence:window.__nlFullNavSequence,
             deferredPanels:view.querySelectorAll('[data-nl-lazy-panel],[data-nl-lazy-group]').length,
             deferredRosterLists:view.querySelectorAll('option[data-nl-roster-rows]').length,
@@ -141,17 +143,21 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             assert len(options)==(len(roster)+5)//6, 'Expected native six-hero roster pages'
             def snapshot():
                 return page.evaluate("""()=>{const root=document.querySelector('#view .nl-command-deployment'),all=[...root.querySelectorAll('.nl-deploy-roster [data-choose-hero]')],visible=all.filter(b=>!b.classList.contains('nl-pane-hidden')),rich=all.filter(b=>b.dataset.nlhDeployReady==='1'),slots=__P2_QA__.getGame().slots;
-                  return {all:all.map(b=>b.dataset.chooseHero),visible:visible.map(b=>b.dataset.chooseHero),rich:rich.map(b=>b.dataset.chooseHero),exact:visible.every(b=>{const id=b.dataset.chooseHero,src=__NL_HERO_PORTRAIT__(id),im=b.querySelector('img[data-hero-id]');return b.dataset.nlhDeployReady==='1'&&b.dataset.e01Deployed===(slots.includes(id)?'1':'0')&&(src?im?.dataset.heroId===id&&im.getAttribute('src')===src:!im);})};}""")
-            order=snapshot()['all']
+                  const registry=__NL_WINDOW_PERF_QA__.formationRoster();
+                  return {all:registry.ids,pages:registry.pages,mounted:all.map(b=>b.dataset.chooseHero),visible:visible.map(b=>b.dataset.chooseHero),rich:rich.map(b=>b.dataset.chooseHero),exact:visible.every(b=>{const id=b.dataset.chooseHero,src=__NL_HERO_PORTRAIT__(id),im=b.querySelector('img[data-hero-id]');return b.dataset.nlhDeployReady==='1'&&b.dataset.e01Deployed===(slots.includes(id)?'1':'0')&&(src?im?.dataset.heroId===id&&im.getAttribute('src')===src:!im);})};}""")
+            initial_snapshot=snapshot()
+            order=initial_snapshot['all']
             assert sorted(order)==sorted(roster), 'Every native owned hero must remain selectable'
+            assert [hero for group in initial_snapshot['pages'] for hero in group]==order
+            assert len(initial_snapshot['mounted'])<=6, 'R5 must mount only the live roster page'
             initial=chooser.input_value()
             receipts=[]
             try:
                 for option,expected in ((options[0],order[:6]),(options[-1],order[(len(options)-1)*6:])):
                     chooser.select_option(option)
                     result=snapshot()
-                    assert result['all']==order and result['visible']==expected and result['rich']==expected and result['exact'], 'Native roster page identity/portrait mismatch'
-                    receipts.append({'page':option,'allIds':len(result['all']),'visibleIds':result['visible'],'richCards':len(result['rich']),'exact':result['exact']})
+                    assert result['all']==order and result['mounted']==expected and result['visible']==expected and result['rich']==expected and result['exact'], 'Native roster page identity/portrait mismatch'
+                    receipts.append({'page':option,'allIds':len(result['all']),'mountedIds':result['mounted'],'visibleIds':result['visible'],'richCards':len(result['rich']),'exact':result['exact']})
                 report['performance']['formationPaging']=receipts
             finally:
                 chooser.select_option(initial)
@@ -226,6 +232,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                 report['performance']['r4WorldCommanders']={'lists':5,'idsPerList':len(rows[0]['ids']),'exact':True}
             finally:
                 page.locator('[data-rc-world-pane="march"]').click(timeout=10000)
+        page.evaluate("""()=>{window.__NL_R5_SHELL_BASELINE__=new Map([...document.querySelectorAll('#rc-bottom-dock .nav[data-tab],#rc-global-menu .nav[data-tab]')].map(b=>[b.dataset.tab,b]));}""")
         for tab in MAIN_TABS:
             run('main-'+tab,lambda tab=tab:(nav(tab,primary=True),shot('main-'+tab)))
             if tab=='formation':run('formation-native-paging',check_formation_pages)
@@ -236,6 +243,10 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                 run('lazy-lineage-native',check_lazy_barracks)
                 run('r4-native-garrison',check_r4_native_garrison)
             if tab=='world':run('r4-world-commanders',check_r4_world)
+        shell=page.evaluate("""()=>{const now=[...document.querySelectorAll('#rc-bottom-dock .nav[data-tab],#rc-global-menu .nav[data-tab]')],old=window.__NL_R5_SHELL_BASELINE__,metrics=__NL_R5_SHELL_QA__.metrics(),frame=__NL_UI_FRAME__.metrics();return {routes:now.length,sameNodes:now.every(b=>old.get(b.dataset.tab)===b),metrics,frame};}""")
+        report['performance']['r5Architecture']=shell
+        if shell['routes']!=len(MAIN_TABS) or not shell['sameNodes'] or not shell['metrics']['updates'] or not shell['frame']['frames']:
+            report['errors'].append('R5 persistent native shell / coordinator identity mismatch')
         for system in HERO_SYSTEMS:
             run('hero-'+system,lambda system=system:hero_system(system))
         def city():

@@ -148,6 +148,9 @@ function apply(){
  if(typeof game==='undefined'||!game)return;
  cityPasses++;
  observeState();
+ // Keep native completion observation even offscreen, but do not scan or
+ // decorate absent city DOM on unrelated routes.
+ if(!app.querySelector('#view .city-visual,#view #detail-building,#view [data-nl-city-panel]'))return;
  if(window.matchMedia('(min-width:1000px)').matches)paginateCity();
  else{
   // Desktop-only pagination must not leave stale hidden tiles on a narrow viewport.
@@ -232,7 +235,7 @@ function apply(){
  }
  }finally{cityObserver?.takeRecords();queued=false;}
 }
-function schedule(){if(!queued){queued=true;requestAnimationFrame(apply);}}
+function schedule(){if(!queued){queued=true;if(window.__NL_UI_FRAME__)window.__NL_UI_FRAME__.enqueue('city',20,apply);else requestAnimationFrame(apply);}}
 document.addEventListener('click',ev=>{
  const open=ev.target.closest?.('[data-e04-build-open]');
  if(open){
@@ -269,7 +272,7 @@ document.addEventListener('click',ev=>{
  schedule();
 },true);
 cityObserver=new MutationObserver(records=>{
- if(records.some(r=>r.target===app||r.target.closest?.('#view,#rc-bottom-dock')))schedule();
+ if(records.some(r=>r.target===app||r.target.closest?.('#view .city-visual,#view #detail-building,#view [data-nl-city-panel]')||r.target.id==='view'))schedule();
 });
 cityObserver.observe(app,{childList:true,subtree:true});
 window.addEventListener('resize',schedule,{passive:true});

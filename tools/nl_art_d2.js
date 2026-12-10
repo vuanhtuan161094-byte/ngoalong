@@ -575,7 +575,7 @@ function paintBarracksTroops(){
  barracksScheduled=false;
  if(!Object.keys(sourceTroops).length)return;
  for(const card of document.querySelectorAll('#view .nlw-unit')){
-  if(card.querySelector('.nlw-source-preview'))continue;
+  if(card.closest('.nl-pane-hidden,[hidden]')||card.querySelector('.nlw-source-preview'))continue;
   const crest=card.querySelector('.nlw-crest');if(!crest)continue;
   const familyClass=[...crest.classList].find(v=>v.startsWith('nlw-family-'))||'';
   const type=familyClass.replace('nlw-family-','');
@@ -594,19 +594,19 @@ function paintBarracksTroops(){
 }
 function scheduleBarracks(){
  if(barracksScheduled)return;barracksScheduled=true;
- requestAnimationFrame(paintBarracksTroops);
+ if(window.__NL_UI_FRAME__)window.__NL_UI_FRAME__.enqueue('troop-catalogue',80,paintBarracksTroops);else requestAnimationFrame(paintBarracksTroops);
 }
 const barracksRoot=document.getElementById('view');
 if(barracksRoot){
  new MutationObserver(scheduleBarracks).observe(barracksRoot,{childList:true});
  for(const id of Object.keys(sourceTroops))atlasImages.get(id)?.addEventListener('load',scheduleBarracks,{once:true});
- document.addEventListener('click',scheduleBarracks,true);scheduleBarracks();
+ document.addEventListener('nl:screen-page-changed',scheduleBarracks);scheduleBarracks();
 }
 
 
 let premiumPreviewTimer=0;
 function premiumPaintHeroTroops(){
- for(const c of document.querySelectorAll('.nlh-stage-troop,.nl-deploy-army')){if(!c.isConnected||!c.offsetWidth)continue;
+ for(const c of document.querySelectorAll('#view .nlh-stage-troop,#view .nl-deploy-army')){if(!c.isConnected||c.closest('.nl-pane-hidden,[hidden]')||!c.offsetWidth)continue;
  const u={team:'p',troop:c.dataset.premiumTroop,branch:c.dataset.premiumBranch},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImages.get(id);
  const ctx=c.getContext('2d');if(!ctx)continue;
  ctx.clearRect(0,0,c.width,c.height);
@@ -639,7 +639,7 @@ const nlA02SourcePainter=premiumPaintHeroTroops;
 premiumPaintHeroTroops=function(){
  nlA02SourcePainter();
  for(const c of document.querySelectorAll('#view .nl-a02-mini-sprite')){
-  if(!c.isConnected||!c.offsetWidth)continue;
+  if(!c.isConnected||c.closest('.nl-pane-hidden,[hidden]')||!c.offsetWidth)continue;
   const ctx=c.getContext('2d');if(!ctx)continue;ctx.clearRect(0,0,c.width,c.height);
   const u={team:'p',troop:c.dataset.premiumTroop},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImages.get(id),clip=a&&(a.clips.idle||a.clips.stand||a.clips.attack);
   const frame=Math.floor(performance.now()/160);

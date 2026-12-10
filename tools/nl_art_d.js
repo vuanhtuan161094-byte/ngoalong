@@ -173,12 +173,12 @@
      decorate(preview,'hero',sel.value,heroMap()[sel.value]);
    }
  }
- let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;apply()})}
+ let pending=false;function schedule(){if(pending)return;pending=true;const run=()=>{pending=false;apply()};if(window.__NL_UI_FRAME__)window.__NL_UI_FRAME__.enqueue('native-art',40,run);else requestAnimationFrame(run);}
  // Observe native render boundaries, not subtree edits made by this presentation layer.
  // This layer decorates navigation and the view, never the resource HUD.
  // Resource-only ticks must not trigger a full view/art scan.
  const artView=document.getElementById('view');if(artView)new MutationObserver(schedule).observe(artView,{childList:true});
- document.addEventListener('change',schedule,true);document.addEventListener('click',schedule,true);
+ document.addEventListener('change',ev=>{if(ev.target.closest?.('#view'))schedule();},true);
  document.addEventListener('nl:screen-page-changed',schedule);
  if(window.__P2_ENABLE_QA__)window.__NL_ART_D_QA__={count:()=>Object.keys(heroMap()).length,portrait:id=>art('hero',id,heroMap()[id]),heroPortraitIds:Object.keys(supplied.heroPortraits||{}),troop:(f,id)=>art(f,id),icons:Object.keys(shapes),apply,architecture:(id,name)=>art('architecture',id,{name}),landscape:id=>art('landscape',id),loot:(id,kind,rarity)=>art('loot',id,{kind,rarity}),mapCount:()=>Object.keys(window.__NL_ART_MAP_CATALOG__||{}).length};
  apply();

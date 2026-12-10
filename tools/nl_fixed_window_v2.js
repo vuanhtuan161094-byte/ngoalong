@@ -1,3 +1,29 @@
+/* === R5: single ordered presentation-frame coordinator. UI only. === */
+(()=>{
+ if(window.__NL_UI_FRAME__)return;
+ const jobs=new Map(),samples=Object.create(null);
+ let frame=0,flushing=false,frames=0,lastMs=0,lastOrder=[],maxMs=0;
+ function request(){if(!frame&&!flushing)frame=requestAnimationFrame(flush);}
+ function enqueue(key,priority,run){jobs.set(key,{key,priority,run});request();}
+ function flush(){
+  frame=0;flushing=true;frames++;const start=performance.now(),seen=new Set();lastOrder=[];
+  try{
+   // Jobs raised by an earlier phase run in the same frame. A requeued
+   // already-run phase waits for the next frame, preventing observer loops.
+   while(true){
+    const job=[...jobs.values()].filter(x=>!seen.has(x.key)).sort((a,b)=>a.priority-b.priority)[0];
+    if(!job)break;jobs.delete(job.key);seen.add(job.key);lastOrder.push(job.key);
+    const at=performance.now();
+    try{job.run();}catch(error){console.error('R5 UI phase '+job.key,error);window.dispatchEvent(new ErrorEvent('error',{error,message:String(error)}));}
+    const ms=performance.now()-at,old=samples[job.key]||{count:0,maxMs:0};
+    samples[job.key]={count:old.count+1,lastMs:Math.round(ms*10)/10,maxMs:Math.max(old.maxMs,Math.round(ms*10)/10)};
+   }
+  }finally{lastMs=Math.round((performance.now()-start)*10)/10;maxMs=Math.max(maxMs,lastMs);flushing=false;if(jobs.size)request();}
+ }
+ const api={enqueue};
+ if(window.__P2_ENABLE_QA__)api.metrics=()=>({frames,pending:[...jobs.keys()],lastMs,maxMs,lastOrder:[...lastOrder],jobs:structuredClone(samples)});
+ window.__NL_UI_FRAME__=Object.freeze(api);
+})();
 /* === NL-WINDOW-UI-V2: semantic screens, no per-word atomization === */
 (()=>{'use strict';
  const view=document.getElementById('view');
@@ -104,10 +130,13 @@
    const stable=root?.matches('[data-nl-consumables-bridge]')?'equipment:warehouse':root?.matches('[data-nl-item-bridge]')?'equipment:armory':lineage?'barracks:r03-lineage':'';
    pages.push({root,label,choices,key:stable||kind+'|'+label});
  }
- function makeChunks(root,holder,items,chunkSize,label){
+ // R5: one live roster page. Native button identities for every owned ID
+ // remain in an ordered per-render registry, not in the document/layout tree.
+ const virtualRosters=new WeakMap();
+ function makeChunks(root,holder,items,chunkSize,label,virtual=false){
     for(let i=0;i<items.length;i+=chunkSize){
       const allowed=items.slice(i,i+chunkSize);
-      pushPage(root,label+' · '+(Math.floor(i/chunkSize)+1),[{holder,items,allowed}]);
+      pushPage(root,label+' · '+(Math.floor(i/chunkSize)+1),[{holder,items,allowed,virtual}]);
     }
  }
  // Read-only composition of real native controls. Moving nodes preserves data
@@ -186,9 +215,10 @@
    // selectable native roster controls, never cloning or replacing handlers.
    if(!narrow&&tab==='formation'&&root.matches('.nl-command-deployment')){
      const roster=root.querySelector('.nl-deploy-roster');
-     const cards=roster?children(roster):[];
-     const size=window.innerHeight<700?4:6;
-     if(cards.length>size){makeChunks(root,roster,cards,size,'Bày binh · Võ tướng');return;}
+     const cards=roster?(virtualRosters.get(roster)||children(roster)):[];
+     const size=window.innerHeight<700?4:6,virtual=cards.length>32&&innerWidth>=1000;
+     if(virtual)virtualRosters.set(roster,cards);
+     if(cards.length>size){makeChunks(root,roster,cards,size,'Bày binh · Võ tướng',virtual);return;}
    }
    if(recruitRows&&recruitRows.length>4){
      makeChunks(root,recruitList,recruitRows,narrow?3:8,'Chiêu mộ');
@@ -460,7 +490,19 @@
      }
    }
    for(const root of roots)if(root!==head&&root!==p.root&&root!==p.preLabel)root.classList.add(hidden);
-   for(const pick of p.choices){const allowed=new Set(pick.allowed);for(const item of pick.items)if(!allowed.has(item))item.classList.add(hidden)}
+   // Reconcile only the live page. Detaching offscreen native buttons keeps
+   // their identity and data attributes, and frees expensive portrait markup.
+   const roster=view.querySelector('.nl-command-deployment .nl-deploy-roster');
+   if(roster&&virtualRosters.has(roster)){
+     const active=p.choices.find(x=>x.virtual&&x.holder===roster),desired=active?.allowed||[],keep=new Set(desired);
+     const mounted=children(roster);
+     for(const button of mounted)if(!keep.has(button)&&button.dataset.nlhDeployReady){
+       button.replaceChildren();button.classList.remove('nl-native-hero-bound');delete button.dataset.nlhDeployReady;
+     }
+     if(mounted.length!==desired.length||mounted.some((button,i)=>button!==desired[i]))roster.replaceChildren(...desired);
+     for(const button of desired)button.classList.remove(hidden);
+   }
+   for(const pick of p.choices){if(pick.virtual)continue;const allowed=new Set(pick.allowed);for(const item of pick.items)if(!allowed.has(item))item.classList.add(hidden)}
    hydrateVisibleRoster(p.root);
    bar.classList.toggle('nl-single-page',pages.length===1);
    const tavernRoot=!!p.root?.matches('.nlh-root[data-premium-system="recruit"]');
@@ -495,6 +537,10 @@
    if(!ready||activeTab!==screen||pending||pages.some(p=>p.root&&!p.root.isConnected))rebuild();
    if(activeTab!==screen)return false;
    const containsTarget=p=>{
+    // Virtual controls are disconnected until selected; resolve their exact
+    // native IDs for guide navigation as well as ordinary mounted selectors.
+    const hero=selector.match(/\[data-choose-hero=["']([^"']+)["']\]/)?.[1];
+    if(hero&&p.choices?.some(c=>c.virtual&&c.allowed.some(x=>x.dataset.chooseHero===hero)))return true;
     const targets=p.root?.matches?.(selector)?[p.root]:Array.from(p.root?.querySelectorAll?.(selector)||[]);
     return targets.some(target=>!(p.choices||[]).some(c=>c.items.some(x=>!c.allowed.includes(x)&&(x===target||x.contains(target)))));
    };
@@ -508,7 +554,7 @@
    }
    if(idx<0)return false;if(chooser.value!==String(idx)||pages[idx].root?.dataset.nlLazyPanel)showPage(idx);return true;
  };
- function schedule(){if(pending||busy)return;pending=true;requestAnimationFrame(()=>{if(!pending)return;pending=false;rebuild()})}
+ function schedule(){if(pending||busy)return;pending=true;window.__NL_UI_FRAME__.enqueue('window',10,()=>{if(!pending)return;pending=false;rebuild()})}
  // Native actions may replace #view synchronously before its RAF rebuild.
  // Resolve a user-selected semantic page against the CURRENT connected roots,
  // retaining the requested native key instead of using a stale numeric index.
@@ -544,7 +590,10 @@
    if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*1.6)showPage((pageIndex[activeTab]||0)+(dx<0?1:-1),true);swipe=null;
  },{passive:true});
  observer=new MutationObserver(m=>{if(!busy&&m.some(x=>x.target===view||x.type==='childList'&&!x.target.closest?.('#nl-screen-toolbar')))schedule()});
- if(window.__P2_ENABLE_QA__)window.__NL_WINDOW_PERF_QA__=Object.freeze({metrics:()=>({rebuilds:rebuildCount,pending,lastRebuildMs:Math.round(lastRebuildMs*10)/10,lazyMounts,lazyBuildMs:Math.round(lazyBuildMs*10)/10})});
+ if(window.__P2_ENABLE_QA__)window.__NL_WINDOW_PERF_QA__=Object.freeze({metrics:()=>({rebuilds:rebuildCount,pending,lastRebuildMs:Math.round(lastRebuildMs*10)/10,lazyMounts,lazyBuildMs:Math.round(lazyBuildMs*10)/10}),formationRoster:()=>{
+   const roster=view.querySelector('.nl-command-deployment .nl-deploy-roster'),items=roster&&(virtualRosters.get(roster)||children(roster));
+   return {ids:(items||[]).map(x=>x.dataset.chooseHero),mounted:roster?children(roster).map(x=>x.dataset.chooseHero):[],pages:pages.flatMap(p=>p.choices.filter(c=>c.virtual).map(c=>c.allowed.map(x=>x.dataset.chooseHero)))};
+ }});
  // Original game re-renders entire #view when the selected screen or data changes.
  observer.observe(view,{childList:true});
  document.addEventListener('click',ev=>{
@@ -560,6 +609,6 @@
  // Native form handlers and the childList observer already refresh pages.
  // Scheduling on each select/input event hid the R03 evolution selector
  // while the user was choosing a branch on slower browsers.
- requestAnimationFrame(rebuild);
+ schedule();
 })();
 /* === END NL-WINDOW-UI-V2 === */

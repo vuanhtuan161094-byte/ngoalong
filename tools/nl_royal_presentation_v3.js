@@ -1420,7 +1420,7 @@
   if(mode!=='passive')fullCompositionRequested=true;
   if(compositionPending)return;
   compositionPending=true;
-  requestAnimationFrame(()=>{
+  const run=()=>{
    const full=fullCompositionRequested,start=performance.now();fullCompositionRequested=false;compositionRunning=true;
    try{
     if(full){
@@ -1440,7 +1440,8 @@
    }finally{
     compositionObserver?.takeRecords();lastCompositionMs=performance.now()-start;compositionPending=false;compositionRunning=false;
    }
-  });
+  };
+  if(window.__NL_UI_FRAME__)window.__NL_UI_FRAME__.enqueue('royal',30,run);else requestAnimationFrame(run);
  }
  if(window.__P2_ENABLE_QA__)window.__NL_UI_PERF_QA__=Object.freeze({schedule:scheduleComposition,metrics:()=>({compositions:compositionCount,passiveUpdates:passiveCount,pending:compositionPending,lastRenderMs:Math.round(lastRenderMs*10)/10,lastCityComposeMs:Math.round(lastCityComposeMs*10)/10,lastCompositionMs:Math.round(lastCompositionMs*10)/10,lastGuideMs:Math.round(lastGuideMs*10)/10})});
  installGFinalStyle();

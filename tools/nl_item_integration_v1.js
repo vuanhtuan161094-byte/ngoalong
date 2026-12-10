@@ -1832,7 +1832,7 @@ const e04ItemPanelSelector='#view .nli-panel,#view .nli-items-panel';
 function e04ItemKey(card){return card.dataset.uid?'uid:'+card.dataset.uid:'id:'+card.dataset.nlArtItem;}
 function e04ItemVisible(panel){return !!panel.getClientRects().length&&!panel.closest('.nl-pane-hidden')&&getComputedStyle(panel).visibility!=='hidden';}
 function e04ItemOwner(panel){return panel.closest('[data-nl-hero-equipment]')?'hero:'+panel.closest('[data-nl-hero-equipment]').dataset.nlHeroEquipment:panel.matches('.nli-items-panel')?'warehouse':'equipment';}
-function e04ItemSchedule(){if(!e04ItemQueued){e04ItemQueued=true;requestAnimationFrame(e04ItemSync);}}
+function e04ItemSchedule(){if(!e04ItemQueued){e04ItemQueued=true;if(window.__NL_UI_FRAME__)window.__NL_UI_FRAME__.enqueue('items',70,e04ItemSync);else requestAnimationFrame(e04ItemSync);}}
 function e04EquipmentSettled(action,uid,before,after,openedDetail=null){
   const title={reinforce:'Cường hóa hoàn tất',refine:'Tinh luyện hoàn tất','mobile-promote':'Nâng phẩm hoàn tất','mobile-refine':'Phụ ma hoàn tất'}[action];
  const detail=action==='reinforce'?'Lv '+(before.lv||1)+' → Lv '+(after.lv||1):action==='refine'?'Tinh luyện '+(before.refineLv||0)+' → '+(after.refineLv||0):'Đã cập nhật trang bị';
@@ -2192,8 +2192,14 @@ function e04R5InfoButtons(app){
  }
 }
 
-const e04ItemObserver=new MutationObserver(e04ItemSchedule);
-e04ItemObserver.observe(document.getElementById('app'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-nl-screen','class']});
+// Observe only actual inventory/detail view mutations; dock/HUD class
+// changes and battle animation no longer request an inventory scan.
+const e04ItemObserver=new MutationObserver(records=>{
+ const relevant='.nli-panel,.nli-items-panel,.nlh-root,.chapter-panel';
+ if(records.some(r=>r.target.id==='view'||r.target.closest?.(relevant)||[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.(relevant)||n.querySelector?.(relevant)))))e04ItemSchedule();
+});
+e04ItemObserver.observe(document.getElementById('view'),{subtree:true,childList:true});
+document.addEventListener('nl:screen-page-changed',e04ItemSchedule);
 e04ItemSchedule();
 
 // === end NL-ITEMS-V1 ===
