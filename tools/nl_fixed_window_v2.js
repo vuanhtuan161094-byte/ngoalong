@@ -306,7 +306,12 @@
      }
      // On mobile the native board and hero picker are the first two windows.
      // B4 presets and C seals remain selectable, but must not displace slot editing.
-     if(tab==='formation'){
+     if(tab==='formation'&&!viewportNarrow()&&pages.some(p=>p.root?.matches('.nl-command-deployment'))){
+       // Desktop native board and picker are already one composed root.
+       // Avoid testing every roster button against all 63 semantic pages.
+       const main=pages.find(p=>p.root?.matches('.nl-command-deployment'));
+       pages=[main,...pages.filter(p=>p!==main)];
+     }else if(tab==='formation'){
        const includesVisible=(p,selector)=>{
          const target=p.root?.matches?.(selector)?p.root:p.root?.querySelector?.(selector);
          return !!target&&!(p.choices||[]).some(pick=>pick.items.some(item=>

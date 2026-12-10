@@ -1403,23 +1403,36 @@
  }
  // At most one composition per frame; consume our own synchronous DOM
  // mutations so this observer cannot start an endless decoration loop.
- let compositionPending=false,compositionObserver=null,compositionCount=0;
- function scheduleComposition(){
+ let compositionPending=false,compositionRunning=false,compositionObserver=null,compositionCount=0,passiveCount=0,fullCompositionRequested=false;
+ function scheduleComposition(mode){
+  // Coalesce queued requests, but consume synchronous self-decoration just
+  // as before. Do not turn a page-changed callback into a fresh RAF loop.
+  if(compositionRunning)return;
+  if(mode!=='passive')fullCompositionRequested=true;
   if(compositionPending)return;
   compositionPending=true;
   requestAnimationFrame(()=>{
+   const full=fullCompositionRequested;fullCompositionRequested=false;compositionRunning=true;
    try{
-    compositionCount++;
-    if(app.dataset.nlScreen!=='city')restoreCityControls();
-    promotePresentationStyle();foundation();composeMountedCity();
-    if(app.dataset.nlScreen==='city')syncCityControls();
-    composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();
-    polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();
-    composeCampaignChapterMap();decorateWorldLegacy();battleLayout();syncPlayerGuide();
-   }finally{compositionObserver?.takeRecords();compositionPending=false;}
+    if(full){
+     compositionCount++;
+     if(app.dataset.nlScreen!=='city')restoreCityControls();
+     promotePresentationStyle();foundation();composeMountedCity();
+     if(app.dataset.nlScreen==='city')syncCityControls();
+     composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();
+     polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();
+     composeCampaignChapterMap();decorateWorldLegacy();battleLayout();syncPlayerGuide();
+    }else{
+     // Passive resource updates do not replace the view. Refresh the HUD and
+     // native guide quote, not every scene/card/layout/portrait again.
+     passiveCount++;foundation();syncPlayerGuide();
+    }
+   }finally{
+    compositionObserver?.takeRecords();compositionPending=false;compositionRunning=false;
+   }
   });
  }
- if(window.__P2_ENABLE_QA__)window.__NL_UI_PERF_QA__=Object.freeze({schedule:scheduleComposition,metrics:()=>({compositions:compositionCount,pending:compositionPending})});
+ if(window.__P2_ENABLE_QA__)window.__NL_UI_PERF_QA__=Object.freeze({schedule:scheduleComposition,metrics:()=>({compositions:compositionCount,passiveUpdates:passiveCount,pending:compositionPending})});
  installGFinalStyle();
  installPlayerGuideStyle();
  install();
@@ -1454,7 +1467,7 @@
   scheduleComposition();
  });
  document.addEventListener('change',ev=>{if(ev.target?.id==='nl-screen-select')scheduleComposition();});
- document.addEventListener('nl:passive-resource-update',scheduleComposition);
+ document.addEventListener('nl:passive-resource-update',()=>scheduleComposition('passive'));
   document.addEventListener('click',handleMarketAction);
   document.addEventListener('click',handleMineAction);
   document.addEventListener('click',handleAcademyResearch);

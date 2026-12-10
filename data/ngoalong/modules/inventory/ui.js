@@ -140,7 +140,7 @@
     const source=(row.sourceStats||[]).length?'<details><summary>Thuộc tính gốc Wiki</summary>'+row.sourceStats.map(s=>'<div><span>'+escape(s.label)+'</span><b>'+nativeNumber(s.base)+(s.pct?'%':'')+'</b>'+(s.growth?'<em>+'+nativeNumber(s.growth)+'/Lv</em>':'')+'</div>').join('')+'</details>':'';
     return '<div class="d09-stat-sheet"><section><h4>Thuộc tính P2 <small>Tổng · tăng thêm</small></h4>'+(statRows||'<p>Chưa có chỉ số áp dụng.</p>')+'</section>'+special+set+source+'</div>';
   }
-  function makeView(pack,api,state,heroId,{tab='all',search='',shop=false,page=0,reinforceTargets={},previewUid=null,heroLoadout=false,heroName=null,compactLayout=false,d08Grid=false,d09=false,d09Key=null}={}){
+  function makeView(pack,api,state,heroId,{tab='all',search='',shop=false,page=0,reinforceTargets={},previewUid=null,heroLoadout=false,heroName=null,compactLayout=false,d08Grid=false,d09=false,d09Key=null,d09RosterPage=null}={}){
     const armory=d09&&compactLayout&&Number(globalThis.innerWidth)>=1000;
     if(!state||!state.hero||!state.hero[heroId])throw new Error('HERO_NOT_FOUND');
     const model=pack.equipment.filter(x=>x.integration==='PLAYABLE');
@@ -188,6 +188,10 @@
     const keyOf=x=>shop?'id:'+x.id:'uid:'+String(x.uid);
     const selected=visible.find(x=>keyOf(x)===d09Key)||visible[0];
     const activeKey=selected?keyOf(selected):'';
+    // D09 icons contain identity and tooltip data. Only the selected item
+    // needs a native transactional card; a tile click regenerates that card.
+    // Non-D09/legacy/mobile rendering is deliberately unchanged.
+    const detailVisible=armory?(selected?[selected]:[]):visible;
     const nativeAttrs=key=>armory?' data-d09-native="1" data-d09-selected="'+(key===activeKey?'1':'0')+'"':'';
     const summary=(row,item,key)=>armory&&key===activeKey?d09Summary(api,state,heroId,row,item):'';
     const tiles=armory?visible.map(x=>{
@@ -197,11 +201,15 @@
         equipmentArt(row).replace(/ title="[^"]*"/,'')+(item?'<span class="d09-enhance-badge">+'+Math.max(0,(item.lv||1)-1)+'</span>':'')+(occupied?'<i class="d09-worn-mark" aria-label="Đang mặc">●</i>':other?'<i class="d09-worn-mark d09-other" aria-label="Tướng khác đang mặc">●</i>':'')+
         '<span class="d09-tile-name">'+escape(row.name)+'</span></button>';
     }).join(''):'';
-    const roster=armory?'<div class="d09-roster" aria-label="Chọn võ tướng">'+(state.roster||[]).filter(id=>state.hero[id]).map(id=>{
+    const rosterIds=armory?(state.roster||[]).filter(id=>state.hero[id]):[],rosterPageSize=8;
+    const rosterPages=Math.max(1,Math.ceil(rosterIds.length/rosterPageSize));
+    const rosterPage=Math.max(0,Math.min(rosterPages-1,d09RosterPage==null?Math.floor(Math.max(0,rosterIds.indexOf(heroId))/rosterPageSize):Math.floor(Number(d09RosterPage)||0)));
+    const rosterPager=rosterPages>1?'<span class="d09-roster-pager"><button type="button" data-d09-roster-page="'+(rosterPage-1)+'" aria-label="Trang tướng trước" '+(!rosterPage?'disabled':'')+'>‹</button><small>'+ (rosterPage+1)+'/'+rosterPages+'</small><button type="button" data-d09-roster-page="'+(rosterPage+1)+'" aria-label="Trang tướng tiếp" '+(rosterPage===rosterPages-1?'disabled':'')+'>›</button></span>':'';
+    const roster=armory?'<div class="d09-roster" data-d09-roster-total="'+rosterIds.length+'" data-d09-roster-index="'+rosterPage+'" aria-label="Chọn võ tướng">'+rosterPager+rosterIds.slice(rosterPage*rosterPageSize,(rosterPage+1)*rosterPageSize).map(id=>{
       const name=globalThis.__NL_D09_HERO_NAME__?.(id)||id,src=globalThis.__NL_HERO_PORTRAIT__?.(id);
       return '<button type="button" class="d09-hero-pick" data-d09-hero="'+escape(id)+'" '+(heroLoadout?'data-nlh-action="hero" data-nlh-hero="'+escape(id)+'" ':'')+'aria-pressed="'+(id===heroId?'true':'false')+'">'+(src?'<img src="'+escape(src)+'" alt="">':'')+'<span>'+escape(name)+'</span></button>';
     }).join('')+'</div>':'';
-    const bagCards=(shop?[]:visible).map(item=>{
+    const bagCards=(shop?[]:detailVisible).map(item=>{
       const row=item.definition,uid=String(item.uid),isWorn=Object.prototype.hasOwnProperty.call(worn,uid);
       const need=row.requiredLevel||1,allowed=heroLevel>=need&&!wornByOther[uid];
       if(heroLoadout){
@@ -268,7 +276,7 @@
         (row.mobileSale?'<div class="nli-meta">Giá trị bán theo Wiki; quy đổi thành Bạc là mô phỏng vì nguồn không ghi loại tiền.</div>':'')+
         (sourceRefine?sourceRefineDetail:'<div class="nli-meta">Tinh khoáng: '+haveMat+' · '+(canRefine?'Đủ nguyên liệu':'Chưa đủ điều kiện tinh luyện')+'</div>')+'</article>';
     }).join('');
-    const shopCards=(shop?visible:[]).map(row=>{
+    const shopCards=(shop?detailVisible:[]).map(row=>{
         const cost={...(row.acquisitionRule.shopCost||{}),materials:row.acquisitionRule.shopMaterials||[]};
         const fallback=row.acquisitionRule.classification==='SIMULATED_FALLBACK',min=row.acquisitionRule.minCommander||1;
         const locked=fallback&&Math.max(10,Number(state.nlContentC?.mobileCommanderLevel)||10)<min;

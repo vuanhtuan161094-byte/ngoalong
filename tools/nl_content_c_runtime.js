@@ -1611,7 +1611,10 @@ function state(){
  if(!obj(s.mobileSealLevels))s.mobileSealLevels={};
  if(!obj(s.mobileSealActivations))s.mobileSealActivations={};
  s.chienTich=nat(s.chienTich);s.hoPhu=nat(s.hoPhu);if(!Number.isSafeInteger(game.gold)||game.gold<0)game.gold=0;
- s.mobileCommanderLevel=Math.min(440,Math.max(10,nat(s.mobileCommanderLevel),10+2*window.__NL_MOBILE_CLEAR_COUNT__(game)));s.mobileCommanderXp=s.mobileCommanderLevel===440?0:Math.min(999,nat(s.mobileCommanderXp));
+ // The immutable ceiling dominates the inferred clear-based lower bound.
+ // At cap, re-counting all 5063 NPC records cannot change the result.
+ const storedCommander=nat(s.mobileCommanderLevel);
+ s.mobileCommanderLevel=storedCommander>=440?440:Math.min(440,Math.max(10,storedCommander,10+2*window.__NL_MOBILE_CLEAR_COUNT__(game)));s.mobileCommanderXp=s.mobileCommanderLevel===440?0:Math.min(999,nat(s.mobileCommanderXp));
  migrateMobileSeals(s);
  s.version=2;
  const repeatDay=contentBudgetDay(s.repeatDay,dayId());
@@ -5978,7 +5981,8 @@ function nextNpc(){
  }return null;
 }
 function nlGuideCommanderLevel(){
- return Math.min(440,Math.max(10,nat(game.nlContentC?.mobileCommanderLevel),10+2*window.__NL_MOBILE_CLEAR_COUNT__(game)));
+ const stored=nat(game.nlContentC?.mobileCommanderLevel);
+ return stored>=440?440:Math.min(440,Math.max(10,stored,10+2*window.__NL_MOBILE_CLEAR_COUNT__(game)));
 }
 window.__NL_GUIDE_TROOP_STATUS__=()=>{
  const assigned=game.nlContentC?.mobileTroopAssigned||{};
@@ -6450,7 +6454,8 @@ function campaignPreparationPanel(){
   '<p class="tiny">Tất cả thao tác dùng tài nguyên thật, không cấp miễn phí. Đổi vị trí tướng tại Bày Binh Bố Trận.</p>');
 }
 const c0=renderCampaign,h0=renderHeroes,b0=renderBarracks,t0=renderTower,f0=renderFormation,city0=renderCity,arena0=renderArena;
-renderArena=function(){const rows=[...HERO.values()].map(mobileHeroRecruitQuote).filter(q=>q.arenaGate);return arena0()+pane('mobile-arena-exchange','Đổi võ tướng Đấu Trường','<p>Điểm đổi: '+fmt(mobileArenaCredits())+' · +25 mỗi trận thắng NPC; không trừ điểm xếp hạng.</p>'+rows.map(q=>row(q.name,'Chỉ huy '+q.arenaGate.commanderRequired+' · Thành Chính 1 · '+q.arenaGate.cost+' điểm đổi',btn('recruit',q.id,owned(q.id)?'Đã có':'Đổi tướng',owned(q.id)||!!battle||!q.ready))).join(''));};
+renderArena=function(){// Source route is invariant; only arena candidates need dynamic quotes.
+ const rows=[...HERO.values()].filter(h=>mobileArenaRecruitRule(mobileHeroAcquisition(h))).map(mobileHeroRecruitQuote).filter(q=>q.arenaGate);return arena0()+pane('mobile-arena-exchange','Đổi võ tướng Đấu Trường','<p>Điểm đổi: '+fmt(mobileArenaCredits())+' · +25 mỗi trận thắng NPC; không trừ điểm xếp hạng.</p>'+rows.map(q=>row(q.name,'Chỉ huy '+q.arenaGate.commanderRequired+' · Thành Chính 1 · '+q.arenaGate.cost+' điểm đổi',btn('recruit',q.id,owned(q.id)?'Đã có':'Đổi tướng',owned(q.id)||!!battle||!q.ready))).join(''));};
 renderCity=function(){return city0()+mobileTechPanel()+mobileBeautyPanel()+childPanel()+trainingPanel();};
 renderCampaign=function(){return c0()+campaignPreparationPanel()+campaignPanel()+seasonPanel();};renderHeroes=function(){return h0()+heroPanel();};renderBarracks=function(){return b0()+troopPanel()+mobileTroopPanel();};renderTower=function(){return t0()+towerPanel();};renderFormation=function(){return f0()+sealPanel();};
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-nlc-map]')&&MAP.has(e.target.value)){mapId=e.target.value;npcPage=0;render();}else if(e.target.matches?.('[data-nlc-train-hero]')){trainHero=e.target.value;render();}else if(e.target.matches?.('[data-nlc-child-name]')){childName=e.target.value;}else if(e.target.matches?.('[data-nlc-beauty-gift]')){beautyGiftId=e.target.value;render();}else if(e.target.matches?.('[data-nlc-beauty-hero]')){beautyHero=e.target.value;render();}else if(e.target.matches?.('[data-nlc-mobile-troop-search]')){mobileTroopSearch=e.target.value;mobileTroopPage=0;render();}else if(e.target.matches?.('[data-nlc-mobile-troop-type]')){mobileTroopType=e.target.value;mobileTroopPage=0;render();}else if(e.target.matches?.('[data-nlc-elite-force]')){mobileEliteForceId=e.target.value;const f=MOBILE_ELITE_FORCES.get(mobileEliteForceId);mobileEliteAppearanceId=String(f?.appearances?.[0]?.id||'');render();}else if(e.target.matches?.('[data-nlc-elite-appearance]')){mobileEliteAppearanceId=e.target.value;render();}else if(e.target.matches?.('[data-nlc-elite-hero]')){if(mobileSelectHero(e.target.value))render();}else if(e.target.matches?.('[data-nlc-elite-mode]')){state().mobileEliteNationMode=e.target.value;save();render();}else if(e.target.matches?.('[data-nlc-hero-search]')){heroSearch=e.target.value;heroPage=0;render();}else if(e.target.matches?.('[data-nlc-hero]')){if(mobileSelectHero(e.target.value))render();}else if(e.target.matches?.('[data-nlc-search]')){search=e.target.value;mapPage=0;const match=MAPS.find(x=>x.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));if(match){mapId=match.id;npcPage=0;}render();}else if(e.target.matches?.('[data-nlc-seal-search]')){sealSearch=e.target.value;sealPage=0;render();}else if(e.target.matches?.('[data-nlc-seal-from]')){sealFrom=clamp(Math.trunc(Number(e.target.value)||1),1,SEAL_MAX);render();}else if(e.target.matches?.('[data-nlc-seal-to]')){sealTo=clamp(Math.trunc(Number(e.target.value)||1),1,SEAL_MAX);render();}});

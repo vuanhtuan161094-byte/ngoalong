@@ -33,7 +33,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
           caption:document.querySelector('#nl-screen-caption')?.textContent||'',
           visible:!!document.querySelector('#view')?.getClientRects().length})""")
         report['screens'].append({'name':name,'image':png,**metrics})
-        if name in ('main-city','main-heroes','main-equipment','battle-live'):
+        if name.startswith('main-') or name=='battle-live':
             # Diagnostic only: the actual Chromium runner, not a claim about
             # device FPS. No arbitrary new pass threshold.
             frame=page.evaluate("""()=>new Promise(resolve=>{
@@ -56,7 +56,17 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             func()
         except Exception as exc:
             report['errors'].append(name+': '+type(exc).__name__+': '+str(exc)[:2500])
-    def nav(tab):
+    def nav(tab,primary=False):
+        # Retain the previous driver metric and add the browser clock at the
+        # actual native navigation click, excluding menu opening/poll setup.
+        page.evaluate("""tab=>{
+          window.__nlFullNavAbort?.abort();const controller=new AbortController();
+          window.__nlFullNavAbort=controller;window.__nlFullNavAt=null;
+          window.addEventListener('click',ev=>{
+            if(ev.target.closest?.('.nav[data-tab]')?.dataset.tab!==tab)return;
+            window.__nlFullNavAt=performance.now();controller.abort();
+          },{capture:true,signal:controller.signal});
+        }""",tab)
         started=perf_counter()
         dock=page.locator(f'#rc-bottom-dock .nav[data-tab="{tab}"]')
         if dock.count() and dock.is_visible(): dock.click(timeout=10000)
@@ -65,8 +75,17 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                 page.locator('#rc-open-menu').click(timeout=10000)
             page.locator(f'#rc-global-menu .nav[data-tab="{tab}"]').click(timeout=10000)
         page.wait_for_function("(tab)=>document.querySelector('.nav.active[data-tab]')?.dataset.tab===tab",arg=tab,timeout=15000)
-        page.evaluate("()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))")
-        report['performance']['navigation'].append({'screen':tab,'clickToTwoFramesMs':round((perf_counter()-started)*1000,1)})
+        metric=page.evaluate("""()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          const view=document.getElementById('view'),at=window.__nlFullNavAt;
+          resolve({browserClickToTwoFramesMs:at==null?null:Math.round((performance.now()-at)*10)/10,
+            viewDomNodes:view.querySelectorAll('*').length,
+            deploymentDetailCards:view.querySelectorAll('.nl-deploy-card[data-nlh-deploy-ready]').length,
+            armoryDetailCards:view.querySelectorAll('[data-d09-armory] .nli-list>.nli-gear').length,
+            armoryHeroCards:view.querySelectorAll('[data-d09-armory] .d09-hero-pick').length,
+            composition:window.__NL_UI_PERF_QA__?.metrics(),windowing:window.__NL_WINDOW_PERF_QA__?.metrics()});
+        })))""")
+        report['performance']['navigation'].append({'screen':tab,'main':primary,
+            'clickToTwoFramesMs':round((perf_counter()-started)*1000,1),**metric})
         page.wait_for_timeout(220)
     def reveal(selector):
         target=page.locator(selector).first
@@ -110,8 +129,48 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
         page.evaluate("()=>{window.__NL_FULL_OPTIONS_BASELINE__=structuredClone(__P2_QA__.getGame())}")
         def restore():
             page.evaluate("()=>__P2_QA__.setGame(structuredClone(window.__NL_FULL_OPTIONS_BASELINE__))")
+        def check_formation_pages():
+            chooser=page.locator('#nl-screen-select')
+            options=chooser.locator('option').evaluate_all("""els=>els.filter(e=>e.textContent.includes('Bày binh · Võ tướng')).map(e=>e.value)""")
+            roster=page.evaluate("()=>__P2_QA__.getGame().roster")
+            assert len(options)==(len(roster)+5)//6, 'Expected native six-hero roster pages'
+            def snapshot():
+                return page.evaluate("""()=>{const root=document.querySelector('#view .nl-command-deployment'),all=[...root.querySelectorAll('.nl-deploy-roster [data-choose-hero]')],visible=all.filter(b=>!b.classList.contains('nl-pane-hidden')),rich=all.filter(b=>b.dataset.nlhDeployReady==='1'),slots=__P2_QA__.getGame().slots;
+                  return {all:all.map(b=>b.dataset.chooseHero),visible:visible.map(b=>b.dataset.chooseHero),rich:rich.map(b=>b.dataset.chooseHero),exact:visible.every(b=>{const id=b.dataset.chooseHero,src=__NL_HERO_PORTRAIT__(id),im=b.querySelector('img[data-hero-id]');return b.dataset.nlhDeployReady==='1'&&b.dataset.e01Deployed===(slots.includes(id)?'1':'0')&&(src?im?.dataset.heroId===id&&im.getAttribute('src')===src:!im);})};}""")
+            order=snapshot()['all']
+            assert sorted(order)==sorted(roster), 'Every native owned hero must remain selectable'
+            initial=chooser.input_value()
+            receipts=[]
+            try:
+                for option,expected in ((options[0],order[:6]),(options[-1],order[(len(options)-1)*6:])):
+                    chooser.select_option(option)
+                    result=snapshot()
+                    assert result['all']==order and result['visible']==expected and result['rich']==expected and result['exact'], 'Native roster page identity/portrait mismatch'
+                    receipts.append({'page':option,'allIds':len(result['all']),'visibleIds':result['visible'],'richCards':len(result['rich']),'exact':result['exact']})
+                report['performance']['formationPaging']=receipts
+            finally:
+                chooser.select_option(initial)
+        def check_armory_pages():
+            reveal('#view [data-nl-item-bridge] [data-d09-armory]')
+            panel=page.locator('#view [data-nl-item-bridge] [data-d09-armory]:visible').first
+            strip=panel.locator('.d09-roster')
+            assert int(strip.get_attribute('data-d09-roster-total'))==374
+            assert panel.locator('.nli-list>.nli-gear').count()==1
+            initial=strip.get_attribute('data-d09-roster-index')
+            ids=strip.locator('[data-d09-hero]').evaluate_all("els=>els.map(b=>b.dataset.d09Hero)")
+            assert 0<len(ids)<=8
+            step=-1 if initial=='46' else 1
+            target=str(int(initial)+step)
+            strip.locator('[data-d09-roster-page="'+target+'"]').click(timeout=10000)
+            other=panel.locator('.d09-roster [data-d09-hero]').evaluate_all("els=>els.map(b=>b.dataset.d09Hero)")
+            assert other and not set(ids).intersection(other) and len(other)<=8
+            panel.locator('[data-d09-roster-page="'+initial+'"]').click(timeout=10000)
+            assert panel.locator('.d09-roster [data-d09-hero]').evaluate_all("els=>els.map(b=>b.dataset.d09Hero)")==ids
+            report['performance']['armoryPaging']={'total':374,'firstIds':ids,'otherIds':other,'detailCards':1}
         for tab in MAIN_TABS:
-            run('main-'+tab,lambda tab=tab:(nav(tab),shot('main-'+tab)))
+            run('main-'+tab,lambda tab=tab:(nav(tab,primary=True),shot('main-'+tab)))
+            if tab=='formation':run('formation-native-paging',check_formation_pages)
+            if tab=='equipment':run('armory-native-paging',check_armory_pages)
         for system in HERO_SYSTEMS:
             run('hero-'+system,lambda system=system:hero_system(system))
         def city():
@@ -236,6 +295,13 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                *('campaign-stage-'+str(i) for i in (2,5,8,12,16,20,24,28)),
                'battle-live','battle-result','battle-replay','battle-reports','global-menu'}
     report['missing']=sorted(mandatory-names)
+    main=[m for m in report['performance']['navigation'] if m.get('main')]
+    report['performance']['main15']={'targetMs':200,'measured':len(main),
+      'driverWithinTarget':sum(m['clickToTwoFramesMs']<200 for m in main),
+      'browserWithinTarget':sum(m['browserClickToTwoFramesMs'] is not None and m['browserClickToTwoFramesMs']<200 for m in main),
+      'allDriverWithinTarget':len(main)==len(MAIN_TABS) and all(m['clickToTwoFramesMs']<200 for m in main),
+      'allBrowserWithinTarget':len(main)==len(MAIN_TABS) and all(m['browserClickToTwoFramesMs'] is not None and m['browserClickToTwoFramesMs']<200 for m in main)}
+    print('FULL_OPTIONS_PERFORMANCE '+json.dumps(report['performance']['main15']),flush=True)
     report['status']='PASS' if report.get('fixture',{}).get('valid') and not report['missing'] and not report['errors'] else 'BLOCKED_OR_FAIL'
     (out/'FULL-options-results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('FULL_OPTIONS_STATUS',report['status'],'screens',len(names),'missing',report['missing'],flush=True)
