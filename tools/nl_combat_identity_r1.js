@@ -59,6 +59,7 @@ function summarize(event,previous){
  const actor=after.get(actorKey)||before.get(actorKey);
  return {actor:actor?.name||String(event.actor||''),actorId:actor?.id||null,team:event.actorTeam,slot:event.actorSlot,skill:event.skill||null,mode:event.mode,kind:event.kind,
   round:event.round,profile:event.nativeV2?.profile||null,phase:event.nativeV2?.phase||null,
+  ai:event.aiDecision?{reason:String(event.aiDecision.reason||''),style:event.aiDecision.style,edge:event.aiDecision.edge,targetSlot:event.aiDecision.targetSlot}:null,
   damage:rows.reduce((s,r)=>s+r.damage,0),healing:rows.reduce((s,r)=>s+r.heal,0),rows};
 }
 function getSummary(){
@@ -76,7 +77,11 @@ function compactText(s){
  const action=s.skill||({drum:'Cổ vũ',dancer:'Nhiễu loạn',stunned:'Bị khống chế',dot:'Hiệu ứng duy trì',normal:'Đánh thường'}[s.mode]||'Giao tranh');
  const changed=s.rows.filter(r=>r.allyGain||r.hostileDrain||r.block||r.counter||r.defeated);
  const extras=changed.slice(0,2).map(r=>r.name+' '+r.tags[0]).filter(Boolean);
- return [s.actor+' · '+action,s.damage?fmt(s.damage)+' ST':'',s.healing?'Hồi '+fmt(s.healing):'',...extras].filter(Boolean).join('  |  ');
+ const styleNames={pressure:'dồn ép',counter:'khắc chế',finish:'kết liễu',protect:'bảo vệ'};
+ const troops={infantry:'Bộ',spear:'Thương',cavalry:'Kỵ',archer:'Cung',strategist:'Mưu sĩ',drum:'Trống',support:'Hỗ trợ'};
+ const reason=s.ai?.reason.split(';')[0].replace(/\b(infantry|spear|cavalry|archer|strategist|drum|support|pressure|counter|finish|protect)\b/g,k=>troops[k]||styleNames[k]||k).trim();
+ const ai=s.ai&&reason?'AI: '+reason:'';
+ return [s.actor+' · '+action,s.damage?fmt(s.damage)+' ST':'',s.healing?'Hồi '+fmt(s.healing):'',ai,...extras].filter(Boolean).join('  |  ');
 }
 function setText(node,value){if(node&&node.textContent!==value)node.textContent=value;}
 function syncHeader(s){
@@ -92,9 +97,8 @@ function syncHeader(s){
 function label(ctx,x,y,t,color,alpha){
  ctx.save();ctx.globalAlpha=alpha;ctx.font='bold 13px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
  const w=Math.min(146,ctx.measureText(t).width+16);
- ctx.fillStyle='#161719e8';ctx.strokeStyle=color;ctx.lineWidth=1;
- ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,20,4);ctx.fill();ctx.stroke();
- ctx.fillStyle=color;ctx.fillText(t,x,y,w-8);ctx.restore();
+ ctx.lineJoin='round';ctx.strokeStyle='#181514';ctx.lineWidth=3.5;
+ ctx.strokeText(t,x,y,w-8);ctx.fillStyle=color;ctx.fillText(t,x,y,w-8);ctx.restore();
 }
 function pulse(ctx,pos,color,alpha,t){
  ctx.save();ctx.globalAlpha=alpha*.52;ctx.strokeStyle=color;ctx.lineWidth=2;

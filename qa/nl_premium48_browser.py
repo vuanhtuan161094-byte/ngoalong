@@ -106,6 +106,7 @@ with sync_playwright() as p:
             unitInvariant:units===JSON.stringify([b.p,b.e]),eventInvariant:events===b.events.length,
             premiumDraws:m.premiumTroops-m0.premiumTroops,groups:m.premiumGroups-m0.premiumGroups,
             originalDraws:m.originalTroops-m0.originalTroops,originalGroups:m.originalGroups-m0.originalGroups,
+            premiumExpected:m.premiumExpectedTroops-m0.premiumExpectedTroops,originalExpected:m.originalExpectedTroops-m0.originalExpectedTroops,
             originalAttackDraws:['attack_anticipation','attack_contact','attack_recovery','skill'].reduce((n,key)=>n+(m.originalByPose[key]||0)-(m0.originalByPose[key]||0),0),
             attackDraws:(m.premiumByFrame[1]||0)-(m0.premiumByFrame[1]||0),
             effects:m.fx-m0.fx,polish:m.polishFx-m0.polishFx,byModel:m.premiumByModel};
@@ -114,8 +115,11 @@ with sync_playwright() as p:
         # Retain exact 48-model probes above; live units with exact original
         # Mobile art now use the separate, accurately counted source painter.
         assert result["premiumDraws"]>0 and result["groups"]>0 and result["originalDraws"]>0 and result["originalGroups"]>0 and result["attackDraws"]+result["originalAttackDraws"]>0 and result["polish"]>0,result
-        assert result["premiumDraws"]==9*result["groups"],result
-        assert result["originalDraws"]==9*result["originalGroups"],result
+        # Full-strength model geometry remains nine figures (probes above).
+        # On actual battle frames the native HP-driven roster may be smaller.
+        # Verify exact successful draws against the planned visible figures.
+        assert result["premiumDraws"]==result["premiumExpected"] and result["groups"]<=result["premiumExpected"]<=9*result["groups"],result
+        assert result["originalDraws"]==result["originalExpected"] and result["originalGroups"]<=result["originalExpected"]<=9*result["originalGroups"],result
         for ms in (70,290,520,790):
             page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
             assert page.evaluate("()=>__NL_WEB55_QA__.terrain().last")=="ancient-pve-r1"

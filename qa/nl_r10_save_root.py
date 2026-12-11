@@ -78,6 +78,10 @@ def main(evidence):
             def import_file(page,path):
                 open_journal(page)
                 page.locator("#import-save").wait_for(state="attached")
+                # Every import must observe its OWN result. The previous
+                # identical success toast stays mounted for 3.2 seconds.
+                # Wait for the old toast to expire before choosing a file.
+                page.locator("#toast-mount .toast").wait_for(state="detached",timeout=15000)
                 page.once("dialog",lambda d:d.accept())
                 page.locator("#import-save").set_input_files(str(path))
             ctx,page=open_page()
@@ -119,7 +123,9 @@ def main(evidence):
             check("retention keeps exactly ten newest-first summaries", [r["id"] for r in live(page)["battleReports"]]==["lean-"+str(i) for i in range(10)])
             import_file(page,source)
             page.get_by_text("Đã nhập Save và tiếp tục tại Thành Trì.",exact=False).wait_for(timeout=120000)
-            check("original fixture reimport restores expected summary set",critical(live(page))==critical(restored))
+            reimported=live(page)
+            differing=[k for k,v in critical(restored).items() if critical(reimported).get(k)!=v]
+            check("original fixture reimport restores expected summary set",not differing,{"differentFields":differing,"reportIds":[r.get("id") for r in reimported["battleReports"]]})
             export_button=open_journal(page)
             with page.expect_download(timeout=120000) as event:
                 export_button.click()

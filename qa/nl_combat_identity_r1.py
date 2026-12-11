@@ -26,7 +26,7 @@ def main():
                   const q=__P2_QA__,g=structuredClone(window.__NL_CIR1_INITIAL__);
                   q.closeBattle('city');g.cleared=Array.from({length:stage-1},(_,i)=>i+1);
                   g.grain=1000000;g.silver=1000000;g.iron=1000000;
-                  g.slots=['liu',null,'guan','zhuge',null,'zhang',null,'huang',null];
+                  g.slots=['liu',null,'guan','zhuge',null,'zhang',null,'huang',null].map(id=>id&&g.roster.includes(id)?id:null);
                   g.troopModes={...g.troopModes,liu:'drum'};
                   for(const id of g.slots.filter(Boolean))if(g.hero[id]){
                     g.hero[id].troops=450+stage*55;g.hero[id].level=8+stage;
@@ -34,20 +34,31 @@ def main():
                   q.setGame(g);q.beginBattle(stage,'campaign');
                   const b=q.debugBattle();if(!b)throw Error('Native battle did not open '+stage);
                   b.next=Date.now()+999999;b.seed=246813579+stage;
-                  const rows=[],captures=[];
-                  for(let i=0;i<45&&!b.finished;i++){
+                  const rows=[],captures=[],captured=new Set(),openingRoster=b.p.map(u=>u.id);
+                  for(let i=0;i<180&&!b.finished;i++){
                     const n=b.events.length;q.stepBattle();b.next=Date.now()+999999;
                     if(b.events.length===n||!b.current)continue;
                     const event=b.events.at(-1),s=__NL_COMBAT_IDENTITY_QA__.state();if(!s)continue;
                     const native=event.nativeV2||null;
                     rows.push({actor:s.actor,skill:s.skill,mode:s.mode,profile:s.profile,phase:s.phase,damage:s.damage,healing:s.healing,
                        changes:s.rows.filter(r=>r.tags.length),native});
-                    const relevant=stage===1?s.rows.some(r=>r.allyGain):event.actorTeam==='e'&&(!!event.skill||!!native);
-                    if(!captures.length&&relevant&&!b.finished){
+                    const type=event.actorTeam==='e'&&event.skill&&native?.skillId?'boss-signature':
+                      event.actorTeam==='p'&&event.skill&&event.mode==='skill'?'hero-signature':
+                      s.rows.some(r=>r.allyGain||r.hostileDrain)&&event.mode==='drum'?'morale':
+                      event.actorTeam==='e'&&native?'enemy-action':null;
+                    if(type&&!captured.has(type)&&!b.finished){
+                      captured.add(type);
                       const before=JSON.stringify({game:q.getGame(),events:b.events,p:b.p,e:b.e});
-                      const frame=__NL_COMBAT_IDENTITY_QA__.captureAt(event.skill?1300:560);
+                      // Record real native phases of the first signature cast
+                      // and one contact frame for support/ordinary AI action.
+                      const first=__NL_COMBAT_IDENTITY_QA__.captureAt(type.includes('signature')?80:560);
+                      const frames=[first];
+                      if(type.includes('signature')){
+                        const offsets=first.phase==='native'?[290,520,790]:[440,900,1450];
+                        for(const t of offsets)frames.push(__NL_COMBAT_IDENTITY_QA__.captureAt(t));
+                      }
                       const after=JSON.stringify({game:q.getGame(),events:b.events,p:b.p,e:b.e});
-                      captures.push({...frame,unchanged:before===after});
+                      for(const frame of frames)captures.push({...frame,type,unchanged:before===after});
                     }
                   }
                   if(!captures.length&&b.current){
@@ -59,7 +70,7 @@ def main():
                   q.skipBattle();
                   const settled=q.getGame(),report=settled.battleReports[0];
                   q.finishBattle();const again=q.getGame();
-                  return {stage,boss:b.nlA1?.identity||null,rows,captures,finished:b.finished,won:b.won,
+                  return {stage,boss:b.nlA1?.identity||null,openingRoster,rows,captures,finished:b.finished,won:b.won,
                     events:b.events.length,version:settled.version,once:JSON.stringify(settled)===JSON.stringify(again),
                     native:stage===1||rows.some(r=>r.native?.boss===true),reportMatches:report?.won===b.won,
                     finalBefore};

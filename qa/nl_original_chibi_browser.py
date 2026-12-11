@@ -39,9 +39,9 @@ with sync_playwright() as p:
       const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle(),before=JSON.stringify(q.getGame()),units=JSON.stringify([b.p,b.e]),events=b.events.length,m0=d.metrics();
       for(const ms of [70,290,520,790]){__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now());}
       const m=d.metrics();
-      return {draws:m.originalTroops-m0.originalTroops,groups:m.originalGroups-m0.originalGroups,byId:m.originalById,byPose:m.originalByPose,save:before===JSON.stringify(q.getGame()),units:units===JSON.stringify([b.p,b.e]),events:events===b.events.length,version:q.getGame().version};
+      return {draws:m.originalTroops-m0.originalTroops,groups:m.originalGroups-m0.originalGroups,expected:m.originalExpectedTroops-m0.originalExpectedTroops,byId:m.originalById,byPose:m.originalByPose,save:before===JSON.stringify(q.getGame()),units:units===JSON.stringify([b.p,b.e]),events:events===b.events.length,version:q.getGame().version};
     }""")
-    assert actual["draws"]>0 and actual["draws"]==9*actual["groups"] and actual["save"] and actual["units"] and actual["events"] and actual["version"]==5,actual
+    assert actual["draws"]>0 and actual["draws"]==actual["expected"] and actual["groups"]<=actual["expected"]<=9*actual["groups"] and actual["save"] and actual["units"] and actual["events"] and actual["version"]==5,actual
     for ms in (70,290,520,790):
         page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
         page.screenshot(path=str(OUT/f"native-mobile-{ms}.png"))

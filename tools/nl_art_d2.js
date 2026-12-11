@@ -215,7 +215,7 @@ const squadLayouts=Object.freeze({
 });
 function squadLayout(f,team){const dir=team==='e'?-1:1;return (squadLayouts[f]||squadLayouts.infantry).map(([x,y])=>[x*dir,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);}
 function advance(v,f,team){if(!v.actor||v.elapsed<0||v.elapsed>=1000||!['infantry','spear','cavalry'].includes(f))return 0;const t=v.elapsed,dir=team==='e'?-1:1,reach=f==='cavalry'?42:28;return dir*reach*(t<220?0:t<430?(t-220)/210:t<650?1:(1000-t)/350);}
-const metrics={groups:0,soldiers:0,fx:0,projectiles:0,raster:0,vector:0,polishFx:0,sourceTroops:0,sourceFx:0,premiumTroops:0,premiumGroups:0,premiumByModel:{},premiumByFrame:{},originalTroops:0,originalGroups:0,originalById:{},originalByPose:{},byAction:{},byFamily:{},byFxKind:{},bySourceFx:{},byPhase:{}};
+const metrics={groups:0,soldiers:0,fx:0,projectiles:0,raster:0,vector:0,polishFx:0,sourceTroops:0,sourceFx:0,premiumTroops:0,premiumGroups:0,premiumByModel:{},premiumByFrame:{},originalTroops:0,originalGroups:0,premiumExpectedTroops:0,originalExpectedTroops:0,originalById:{},originalByPose:{},byAction:{},byFamily:{},byFxKind:{},bySourceFx:{},byPhase:{}};
 const ready=im=>im?.complete&&im.naturalWidth>0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function family(u){
@@ -509,6 +509,32 @@ function effects(ctx,u,now,pos,v){
  }
  }
 }
+// R2 visual evidence: the legacy P4 aura is an opaque cropped illustration
+// (a visible gold rectangle in drum-support and morale-lock screenshots).
+// Native land combat already has exact source atlas FX. Do not stack the
+// old illustration over it. CL/naval/asset-load fallback stays unchanged.
+const legacyP41Aura=p41DrawAura;
+p41DrawAura=function(ctx,kind,x,y,progress,alpha,scale=1){
+ if(!battle||battle.mode==='cltq'||battle.nlContentC?.kind==='naval'||!premiumReady())
+  return legacyP41Aura.apply(this,arguments);
+ if(kind!==0)return; // exact D2 strike/heal/status sprites own these effects
+ // A drum is a rally, not a damaging explosion. Two small ground ripples;
+ // actual morale recipients are rendered separately from the native event.
+ const t=clamp(progress||0,0,1),a=clamp(alpha||0,0,1);
+ ctx.save();ctx.globalAlpha=a*.62;ctx.strokeStyle='#efca7a';ctx.lineWidth=2;
+ ctx.shadowColor='#e5b866';ctx.shadowBlur=5;
+ for(const r of [25+14*t,36+16*t]){
+  ctx.beginPath();ctx.ellipse(x,y+56,r,r*.30,0,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.restore();
+};
+const legacyP41Trajectory=p41DrawTrajectory;
+p41DrawTrajectory=function(ctx,from,to,t,kind){
+ if(!battle||battle.mode==='cltq'||battle.nlContentC?.kind==='naval'||!premiumReady())
+  return legacyP41Trajectory.apply(this,arguments);
+ // Source D2 owns the actual projectile or melee approach, not an
+ // additional generic glowing orb over every attack.
+};
 // Source-native squads replace legacy drawing; fallback only if assets are unavailable.
 const legacyCoords=coords;
 coords=function(u){if((!Object.keys(sourceTroops).length&&!premiumReady())||battle?.mode==='cltq')return legacyCoords(u);const row=Math.floor(u.slot/3),col=u.slot%3;const desktop=!!document.querySelector('.nl-side-battle-cards');return {x:u.team==='p'?(desktop?200:176)+col*112:(desktop?856:880)-col*112,y:148+row*110};};
@@ -550,8 +576,10 @@ function premiumSquad(ctx,u,now,pos,v){
  const size=premiumArt.height(model,sideCards,row);
  const display=sourceSquadPosition(u,pos,v),{x,y}=display,offsets=premiumArt.formation(model,u.team,sideCards);
  const team=u.team==='e'?'#e2816b':'#8ad9ee',cv={...v,moving:display.moving};
+ const figures=identityFormation(offsets,u,v);
+ if(useOriginal)metrics.originalExpectedTroops+=figures.length;else metrics.premiumExpectedTroops+=figures.length;
  ctx.save();
- for(const [i,[dx,dy]] of identityFormation(offsets,u,v).entries()){
+ for(const [i,[dx,dy]] of figures.entries()){
   const px=x+dx,py=y+dy+8,celSize=size*(1+dy/1500);
   ctx.save();ctx.globalAlpha=v.action==='disappear'?Math.max(.1,1-v.frame*.23):1;
   ctx.fillStyle='rgba(8,13,15,.60)';ctx.beginPath();ctx.ellipse(px,py-1,mounted?12:8,2.5,0,0,Math.PI*2);ctx.fill();
