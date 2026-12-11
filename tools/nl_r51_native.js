@@ -5,7 +5,7 @@
 const artUris=__NL_R51_ART__, palette={fire:['#ff6936','#3c140f'],dragon:['#55e8ad','#10372d'],bagua:['#f7c56e','#423014'],flame:['#ff743b','#3c140f'],slash:['#efb84c','#423014'],comet:['#81dafa','#102a3b'],lotus:['#3ce4a6','#10372d'],glint:['#b487ff','#291a38']};
 const originals={scene:drawScene,battle:drawBattle};
 const cache=new Map(), featherCache=new WeakMap();
-let owner=null, flow=null, mode='adaptive';
+let owner=null, flow=null, mode='adaptive',seenCasts=new Set(),skipped=null;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 function image(src){if(!src)return null;if(!cache.has(src)){const im=new Image();im.src=src;cache.set(src,im);}return cache.get(src);}
 const ready=im=>im?.complete&&im.naturalWidth>0;
@@ -17,7 +17,7 @@ function artIdentity(u){
  return window.__NL_BATTLE_HERO_ART_ID__?.(live||u)||String(u?.id||'');
 }
 function artFor(u){return window.__NL_HERO_SHOWCASE_ART__?.(artIdentity(u))?.character||null;}
-function prepare(){if(!battle)return;if(owner!==battle){owner=battle;flow=null;cache.clear();}for(const u of [...battle.p,...battle.e])image(artFor(u));for(const uri of Object.values(artUris))image(uri);}
+function prepare(){if(!battle)return;if(owner!==battle){owner=battle;flow=null;seenCasts.clear();skipped=null;cache.clear();}for(const u of [...battle.p,...battle.e])image(artFor(u));for(const uri of Object.values(artUris))image(uri);}
 function choose(cur){
  const kind=String(cur.kind||'').toLowerCase(),troop=String(cur.attacker?.troop||'');
  const p=window.__NL_ART_D2_PRESENTATION__?.actionProfile(cur);
@@ -35,6 +35,10 @@ function choose(cur){
  return 'slash';
 }
 function update(now){prepare();const cur=battle?.current;if(!cur||battle.mode==='cltq'||battle.finished||mode==='fast'||battle.speed!==1||!cur.skill||!cur.attacker?.id||cur.mode==='stunned'||cur.mode==='dot'){if(cur&&flow?.cur===cur&&!battle.finished&&(mode==='fast'||battle.speed!==1))battle.next=Math.min(battle.next,Date.now()+Math.max(170,1100/battle.speed));flow=null;return null;}if(flow?.cur===cur)return flow;if(!ready(image(artFor(cur.attacker)))){flow=null;return null;}
+ const key=cur.attacker.team+':'+cur.attacker.id+':'+cur.skill;
+ // Adaptive mode keeps the first signature cast cinematic; repeats use native rhythm.
+ if(mode==='adaptive'&&(skipped===cur||seenCasts.has(key))){skipped=cur;flow=null;return null;}
+ seenCasts.add(key);
  const duration=mode==='cinematic'?2400:1800,lead=mode==='cinematic'?220:160,cutEnd=mode==='cinematic'?1080:720,impact=mode==='cinematic'?1670:1120;
  flow={cur,start:cur.time,duration,lead,cutEnd,impact,art:choose(cur)};return flow;
 }

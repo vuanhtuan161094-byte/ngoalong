@@ -512,17 +512,30 @@ function effects(ctx,u,now,pos,v){
 // Source-native squads replace legacy drawing; fallback only if assets are unavailable.
 const legacyCoords=coords;
 coords=function(u){if((!Object.keys(sourceTroops).length&&!premiumReady())||battle?.mode==='cltq')return legacyCoords(u);const row=Math.floor(u.slot/3),col=u.slot%3;const desktop=!!document.querySelector('.nl-side-battle-cards');return {x:u.team==='p'?(desktop?200:176)+col*112:(desktop?856:880)-col*112,y:148+row*110};};
+// R1: troop silhouette strength follows recorded HP, never changes troops/HP.
+function identityFormation(points,u,v){
+ const current=recordedFrames.get(v.ev),timeline=battle?.replay?battle.report?.events:battle?.events;
+ const idx=current&&Array.isArray(timeline)?timeline.indexOf(current):-1;
+ const before=idx>0?timeline[idx-1]?.state:idx===0?(battle?.replay?battle.report?.opening:battle?.opening):null;
+ const old=before?.[u.team]?.find(x=>x.slot===u.slot);
+ // Do not remove figures before the actual contact. Preserve death poses.
+ const hp=(v.active&&(v.elapsed<430||v.action==='disappear')&&old)?old.hp:u.hp;
+ const ratio=clamp(Number(hp||0)/Math.max(1,Number(u.maxHp||1)),0,1);
+ const count=ratio<=0?1:Math.max(Math.min(2,points.length),Math.ceil(points.length*ratio));
+ if(count>=points.length)return points;
+ return [...points].sort((a,b)=>Math.hypot(...a)-Math.hypot(...b)||a[1]-b[1]||a[0]-b[0]).slice(0,count).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+}
 function sourceSquadPosition(u,pos,v){
  const f=family(u),target=(v.ev?.hits||[]).find(h=>h.target&&hitRole(h)==='damage'&&!same(h.target,u))?.target;let mx=0,my=0;
  const moving=v.actor&&['infantry','spear','cavalry'].includes(f)&&target&&v.elapsed>=170&&v.elapsed<940;
- if(moving){const end=coords(target),dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;const distance=Math.max(0,dist-94);const t=v.elapsed<430?clamp((v.elapsed-170)/260,0,1):v.elapsed<650?1:clamp((940-v.elapsed)/290,0,1);mx=dx/dist*distance*t;my=dy/dist*distance*t;}
+ if(moving){const end=coords(target),dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;const gap=f==='spear'?112:f==='cavalry'?76:94;const distance=Math.max(0,dist-gap);const q=clamp((v.elapsed-170)/260,0,1),back=clamp((940-v.elapsed)/290,0,1);const t=v.elapsed<430?(f==='cavalry'?q*q*(3-2*q):f==='spear'?Math.sin(q*Math.PI/2):q):v.elapsed<650?1:back*back*(3-2*back);mx=dx/dist*distance*t;my=dy/dist*distance*t;}
  return {x:pos.x+mx,y:pos.y+my,moving:Boolean(moving&&v.elapsed<430)};
 }
 function sourceSquad(ctx,u,now,pos,v){
  const f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id];if(!a||!ready(atlasImages.get(id)))return false;if(u.hp<=0&&!v.hit)return pos;
  const row=Math.floor(u.slot/3),sz=(f==='cavalry'?53:42)*(0.86+row*.07),display=sourceSquadPosition(u,pos,v),{x,y}=display;
  const dense=['infantry','spear','archer'].includes(f),dir=u.team==='e'?-1:1;const offsets=(dense?[-1,0,1].flatMap(r=>[-1,0,1].map(c=>[(c*27+r*8)*dir,r*18])):[[0,-13],[-26,2],[26,2],[-17,20],[17,20]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);ctx.save();if(v.action==='disappear')ctx.globalAlpha=1-v.frame*.23;
- for(const [i,[dx,dy]] of offsets.entries()){const px=x+dx,py=y+dy+22;ctx.fillStyle='rgba(12,20,13,.36)';ctx.beginPath();ctx.ellipse(px,py-2,sz*.19,2.7,0,0,Math.PI*2);ctx.fill();if(sourceTroopCel(ctx,u,f,{...v,moving:display.moving},px,py,sz,sz,i)){metrics.soldiers++;metrics.raster++;}}
+ for(const [i,[dx,dy]] of identityFormation(offsets,u,v).entries()){const px=x+dx,py=y+dy+22;ctx.fillStyle='rgba(12,20,13,.36)';ctx.beginPath();ctx.ellipse(px,py-2,sz*.19,2.7,0,0,Math.PI*2);ctx.fill();if(sourceTroopCel(ctx,u,f,{...v,moving:display.moving},px,py,sz,sz,i)){metrics.soldiers++;metrics.raster++;}}
  ctx.restore();if(!document.querySelector('.nl-side-battle-cards')){const name=String(u.name||u.id||''),bx=x-39,by=y+38,hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp((u.morale||0)/100,0,1);ctx.save();ctx.textAlign='center';ctx.font='600 12px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#14201b';ctx.strokeText(name,x,y-38);ctx.fillStyle='#f7ead3';ctx.fillText(name,x,y-38);ctx.fillStyle='rgba(15,22,20,.84)';ctx.fillRect(x-30,y-31,60,5);ctx.fillStyle=u.team==='e'?'#d87b69':'#7ccce1';ctx.fillRect(x-30,y-31,60*hp,5);ctx.fillStyle='#efce87';ctx.fillRect(x-30,y-24,60*morale,2);ctx.restore();}metrics.groups++;metrics.byAction[v.action]=(metrics.byAction[v.action]||0)+1;metrics.byFamily[f]=(metrics.byFamily[f]||0)+1;return display;
 }
 // PREMIUM48 presentation consumes the native event and exact assigned appearance.
@@ -538,7 +551,7 @@ function premiumSquad(ctx,u,now,pos,v){
  const display=sourceSquadPosition(u,pos,v),{x,y}=display,offsets=premiumArt.formation(model,u.team,sideCards);
  const team=u.team==='e'?'#e2816b':'#8ad9ee',cv={...v,moving:display.moving};
  ctx.save();
- for(const [i,[dx,dy]] of offsets.entries()){
+ for(const [i,[dx,dy]] of identityFormation(offsets,u,v).entries()){
   const px=x+dx,py=y+dy+8,celSize=size*(1+dy/1500);
   ctx.save();ctx.globalAlpha=v.action==='disappear'?Math.max(.1,1-v.frame*.23):1;
   ctx.fillStyle='rgba(8,13,15,.60)';ctx.beginPath();ctx.ellipse(px,py-1,mounted?12:8,2.5,0,0,Math.PI*2);ctx.fill();
@@ -725,6 +738,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  sourceReady:()=>premiumReady()&&Object.keys(sourceTroops).every(id=>ready(atlasImages.get(id)))&&[...liveFxIds].filter(id=>sourceEffects[id]).every(id=>ready(atlasImages.get(id))),
  raster:()=>({p41:[p41.naturalWidth,p41.naturalHeight],p5:[p5.naturalWidth,p5.naturalHeight]}),
  sourcePosition:(u,now)=>sourceSquadPosition(u,coords(u),visual(u,now)),
+ identityCount:(u,now,n=9)=>identityFormation(Array.from({length:n},(_,i)=>[i%3-1,Math.floor(i/3)-1]),u,visual(u,now)).length,
  layout:(f,team)=>squadLayout(f,team),advance:(elapsed,f,team)=>advance({actor:true,elapsed},f,team),
  visual:(u,now)=>{const v=visual(u,now);return {action:v.action,phase:v.phase,actor:v.actor,hit:v.hit,damage:v.damage,sheet:sheet(u)}},
  metrics:()=>JSON.parse(JSON.stringify(metrics)),

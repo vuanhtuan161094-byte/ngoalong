@@ -100,6 +100,7 @@ def apply_save_storage(source):
     source=change(source,"game=nlDecodeSavedReports(g);hydrateExtension();","game=nlLeanSaveRecord(nlDecodeSavedReports(g));hydrateExtension();","lean QA fixture import")
     source=change(source,"game.battleReports=game.battleReports.slice(0,5);game.version=4;save();","game.battleReports=game.battleReports.slice(0,10);game.version=4;save();","ten retained summaries")
     source=change(source,"game.battleReports.unshift(report);game.battleReports=game.battleReports.slice(0,5);battle.report=report;","game.battleReports=nlLeanReportList(game.battleReports);game.battleReports.unshift(report);game.battleReports=game.battleReports.slice(0,10);battle.report=report;","one transient full report")
+    source=change(source,"decodeSavedReports:value=>nlDecodeSavedReports(value)};}", "decodeSavedReports:value=>nlDecodeSavedReports(value),encodeLegacyReportArchive:value=>JSON.stringify({...value,battleReportsEncoding:'nl-lz1',battleReports:NL_SAVE_CODEC.encode(JSON.stringify(value.battleReports))})};}", "QA legacy codec fixture bridge")
     start="function renderReplays(){"
     end="function p2LoadReplayFrame(idx){"
     if source.count(start)!=1 or source.count(end)!=1:

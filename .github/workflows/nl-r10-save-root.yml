@@ -5,6 +5,8 @@ on:
     paths:
       - 'tools/nl_save_storage_v1.*'
       - 'qa/nl_r10_save_root.py'
+      - 'tools/nl_combat_identity_r1.js'
+      - 'qa/nl_combat_identity_r1.py'
       - '.github/workflows/nl-r10-save-root.yml'
   workflow_dispatch:
 permissions:
@@ -23,15 +25,21 @@ jobs:
       - name: Validate source
         run: |
           node --check tools/nl_save_storage_v1.js
+          node --check tools/nl_combat_identity_r1.js
+          node --check tools/nl_art_d2.js
+          node --check tools/nl_r51_native.js
+          node --check tools/nl_audio_v1.js
           python -m py_compile tools/nl_save_storage_v1.py qa/nl_r10_save_root.py qa/nl_save_transfer.py
       - name: Prepare identical hash-pinned production assets
         uses: ./.github/actions/ngoalong-canonical-assets
-      - name: Build canonical ONE GAME
+      - id: build
+        name: Build canonical ONE GAME
         run: |
           python tools/luna/final/production.py build
           git rev-parse HEAD
           sha256sum index.html
-      - name: Install browser
+      - id: browser
+        name: Install browser
         run: |
           python -m pip install playwright==1.58.0
           python -m playwright install --with-deps chromium
@@ -46,10 +54,19 @@ jobs:
         run: python qa/nl_r10_save_root.py --evidence "${{ runner.temp }}/r91-save"
       - name: Legacy Save transfer and protected corrupt archive
         run: python qa/nl_save_transfer.py
+      - name: Native combat identity sample encounters
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.browser.outcome == 'success' }}
+        run: python qa/nl_combat_identity_r1.py
+      - name: A02 real source sprite previews
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.browser.outcome == 'success' }}
+        run: python qa/nl_source_barracks_browser.py
       - name: Upload evidence only
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: nl-r10-save-${{ github.sha }}
-          path: qa/nl-r10-save/
+          path: |
+            qa/nl-r10-save/
+            qa/nl-combat-identity-r1/
+            qa/wly2-barracks-*.png
           if-no-files-found: warn

@@ -93,19 +93,20 @@ def main(evidence):
             page.reload(wait_until="domcontentloaded",timeout=180000)
             check("real browser reload retains exact earned core and summaries",critical(live(page))==critical(restored))
             # Build a real R10-format archive with the unchanged legacy codec; do not use it for new writes.
-            legacy_packed=page.evaluate("r=>JSON.stringify({...r,battleReportsEncoding:'nl-lz1',battleReports:NL_SAVE_CODEC.encode(JSON.stringify(r.battleReports))})",fixture)
+            legacy_packed=page.evaluate("r=>window.__P2_QA__.encodeLegacyReportArchive(r)",fixture)
             # Verify all retained report statistics against the source events, not the migrated object.
             def damage_by_slot(r):
                 sums={u["slot"]:{"damage":0,"healing":0} for u in r["opening"]["p"]}
                 for e in r["events"]:
-                    if e.get("actorTeam")!="p" or e.get("actorSlot") not in sums:continue
-                    s=sums[e["actorSlot"]]
+                    team=e.get("actorTeam") or (e.get("attacker") or {}).get("team");slot=e.get("actorSlot", (e.get("attacker") or {}).get("slot"))
+                    if team!="p" or slot not in sums:continue
+                    s=sums[slot]
                     for h in e.get("hits",[]):
                         v=h.get("amount",0)
                         if not isinstance(v,(int,float)) or v<=0:continue
                         if h.get("heal") or h.get("kind")=="heal":
-                            if h.get("team")=="p":s["healing"]+=v
-                        elif h.get("team")=="e":s["damage"]+=v
+                            if (h.get("team") or (h.get("target") if isinstance(h.get("target"),dict) else {}).get("team"))=="p":s["healing"]+=v
+                        elif (h.get("team") or (h.get("target") if isinstance(h.get("target"),dict) else {}).get("team"))=="e":s["damage"]+=v
                 return sums
             check("hero statistics agree with original native recorded hit rows",all(
                 {u["slot"]:{"damage":u["damage"],"healing":u["healing"]} for u in a["heroStats"]}==damage_by_slot(b)

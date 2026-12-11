@@ -567,7 +567,10 @@ def payload(private_wly2=None) -> str:
     if set(r51_art) != r51_keys or r51_native.count("__NL_R51_ART__") != 1 or "</script" in r51_native.lower():
         raise ValueError("Invalid original R4 art / native R5.1 presentation source")
     r51_native = r51_native.replace("__NL_R51_ART__", js_json(r51_art))
-    return "\n".join([BEGIN, rc_runtime, engine.rstrip(), ui.rstrip(), balance_engine.rstrip(), item_engine.rstrip(), item_ui.rstrip(), bridge.rstrip(), classic_a2.rstrip(), classic_a3.rstrip(), classic_b1.rstrip(), classic_b3.rstrip(), b4.rstrip(), world_a4.rstrip(), advanced.rstrip(), c_runtime.rstrip(), art_d2.rstrip(), city_art.rstrip(), audio.rstrip(), hero_systems.rstrip(), i04_engine.rstrip(), i04_bridge.rstrip(), e04_city.rstrip(), r51_native.rstrip(), END])
+    combat_identity = (TOOLS / "nl_combat_identity_r1.js").read_text(encoding="utf-8")
+    if combat_identity.count("// === NL COMBAT IDENTITY R1 ===") != 1 or "</script" in combat_identity.lower():
+        raise ValueError("Invalid combat identity runtime")
+    return "\n".join([BEGIN, rc_runtime, engine.rstrip(), ui.rstrip(), balance_engine.rstrip(), item_engine.rstrip(), item_ui.rstrip(), bridge.rstrip(), classic_a2.rstrip(), classic_a3.rstrip(), classic_b1.rstrip(), classic_b3.rstrip(), b4.rstrip(), world_a4.rstrip(), advanced.rstrip(), c_runtime.rstrip(), art_d2.rstrip(), city_art.rstrip(), audio.rstrip(), hero_systems.rstrip(), i04_engine.rstrip(), i04_bridge.rstrip(), e04_city.rstrip(), r51_native.rstrip(), combat_identity.rstrip(), END])
 
 
 def render(html: str, insertion: str) -> str:

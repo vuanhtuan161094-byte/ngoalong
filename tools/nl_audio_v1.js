@@ -15,7 +15,7 @@ function read(){
  };}catch{}
  return {muted:false,music:false,effects:.18,musicVolume:.08};
 }
-let settings=read(),context=null,master=null,effectsBus=null,musicBus=null,musicTimer=0,musicIndex=0,lastEffectAt=0;
+let settings=read(),context=null,master=null,effectsBus=null,musicBus=null,musicTimer=0,musicIndex=0,lastEffectAt=-Infinity,pendingImpact=null;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch{}}
 function ensure(){
  if(context)return true;
@@ -48,6 +48,8 @@ const CUES={
  click:[{f:659,d:.055,a:.11,w:'sine'}],
  preview:[{f:392,d:.24,a:.22,w:'triangle'},{f:523,d:.3,a:.18,w:'sine',delay:.12},{f:784,d:.38,a:.12,w:'sine',delay:.25}],
  strike:[{f:196,d:.09,a:.17,w:'triangle',end:115},{f:392,d:.07,a:.06,w:'sine',delay:.025,end:290}],
+ drum:[{f:92,d:.19,a:.32,w:'sine',end:48},{f:180,d:.08,a:.10,w:'triangle',end:85,delay:.075},{f:85,d:.14,a:.23,w:'sine',end:42,delay:.14}],
+ shield:[{f:720,d:.16,a:.10,w:'triangle',end:460},{f:1120,d:.09,a:.065,w:'sine',delay:.015,end:840}],
  heal:[{f:523,d:.16,a:.12,w:'sine'},{f:659,d:.2,a:.1,w:'sine',delay:.09}],
  victory:[{f:392,d:.4,a:.18,w:'triangle'},{f:494,d:.45,a:.16,w:'sine',delay:.12},{f:587,d:.5,a:.16,w:'sine',delay:.24},{f:784,d:.7,a:.13,w:'sine',delay:.38}],
  defeat:[{f:392,d:.35,a:.16,w:'triangle',end:350},{f:330,d:.42,a:.15,w:'sine',delay:.16,end:294},{f:262,d:.55,a:.13,w:'sine',delay:.36,end:220}]
@@ -147,16 +149,27 @@ const oldPerform=p2Perform;
 p2Perform=function(actor){
  const current=battle,count=current?.events?.length||0;oldPerform(actor);if(settings.music&&!settings.muted)startMusic();
  if(!current||current!==battle||current.replay)return;
- const event=current.events?.[count];if(event){
- const t=String(actor?.troop||actor?.type||'');
- const k=String(event.kind||'');
- if((event.hits||[]).some(hit=>hit.heal))play('heal');
- else if(/magic|spell/i.test(k)||t==='strategist')play('magic');
- else if(/skill|tactic/i.test(k)||event.skill)play('skill');
- else if(t==='archer')play('ranged');else play('melee');
- const hitId=1+((count+Math.max(0,Number(actor?.slot)||0))%13);
- if((event.hits||[]).some(h=>Number(h.amount)>0))play('hit'+hitId);
+ const event=current.events?.[count];if(event&&current.current){
+ const t=String(actor?.troop||actor?.type||''),k=String(event.kind||''),hits=event.hits||[];
+ const cue=event.mode==='drum'||event.mode==='dancer'?'drum':hits.some(h=>h.heal||h.kind==='heal')?'heal':
+  /magic|spell/i.test(k)||t==='strategist'?'magic':event.skill?'skill':t==='archer'?'ranged':'melee';
+ // Synchronous skip/auto-resolution must not create a storm of sounds.
+ const now=performance.now();if(now-lastEffectAt>=75){play(cue);lastEffectAt=now;}
+ const damage=hits.filter(h=>!h.heal&&h.kind!=='heal'&&Number(h.amount)>0);
+ const hitId=damage.some(h=>h.crit)?7:t==='cavalry'?5:t==='archer'?3:/magic|spell/i.test(k)?9:1;
+ pendingImpact={owner:current,cur:current.current,cue:hits.some(h=>h.nlEffectBlock)?'shield':damage.length?'hit'+hitId:null};
  }
+};
+// R5.1 remaps draw time into the same native 430ms contact phase. Play
+// impact once when the visible contact occurs, not in the resolver.
+const audioScene=drawScene;
+drawScene=function(now){
+ const result=audioScene.apply(this,arguments),p=pendingImpact;
+ if(p&&(!battle||p.owner!==battle||p.cur!==battle.current)){pendingImpact=null;return result;}
+ if(p&&now>=p.cur.time&&((now-p.cur.time)*(battle.speed||1)>=430||battle.finished)){
+   pendingImpact=null;if(p.cue&&!battle.finished)play(p.cue);
+ }
+ return result;
 };
 const oldFinish=finishBattle;
 finishBattle=function(){
