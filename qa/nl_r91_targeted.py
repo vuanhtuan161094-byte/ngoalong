@@ -304,6 +304,7 @@ SAVE_BLOCK=r'''                        info=page.evaluate("""()=>{const q=window
 
 def diagnose():
     verify_html()
+    OUT.mkdir(parents=True,exist_ok=True)
     # Reuse the exact R9 trajectory; omit independent seed-fork calculations
     # which never change earned state. Stop at the original day420 failure.
     # Execute only a temporary QA-source transformation; no repository runtime

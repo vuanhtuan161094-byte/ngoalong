@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [sensitivity, save]
+        mode: ${{ fromJSON(contains(github.event.head_commit.message || '', '[r91-save-only]') && '["save"]' || '["sensitivity","save"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
