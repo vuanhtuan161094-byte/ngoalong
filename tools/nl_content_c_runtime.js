@@ -4754,22 +4754,23 @@ function mobileAppendSourceRedirectHits(event){
  event.hits.push(...redirected);event.description+=' · Bát Quái chuyển '+redirected.map(hit=>hit.amount+' sát thương sang '+hit.unit).join(', ');
  event.state=p2Snapshot();battle.log=event.description;return redirected.length;
 }
-// R5 scale candidate: monotonic compression of source direct-damage
-// coefficients, NOT the attack/defense stats or damage already settled.
-// Only an explicitly enabled QA session can choose a profile. Normal
-// production always keeps the current source coefficient pending review.
+// R5.1 selected source direct-damage conversion, not a stat or HP nerf.
+// Expressive was measured on the earned NPC266/Tower500 anchors. Keep the
+// source descriptors untouched, apply only at the existing direct-hit path.
+// Explicit QA overrides remain isolated for exact baseline comparisons.
 const nlR5ScaleProfiles=Object.freeze({conservative:.10,expressive:.30});
 function nlR5SourceCoefficient(value,profile){
  const gain=nlR5ScaleProfiles[profile],pivot=2.5;
  return Number.isFinite(value)&&value>pivot&&Number.isFinite(gain)?pivot+gain*Math.log(value/pivot):value;
 }
 function nlR5SourceScale(d,mult){
- const mode=window.__P2_ENABLE_QA__===true&&battle&&!battle.replay&&battle.mode!=='cltq'?window.__NL_R5_SCALE_PROFILE__:null;
+ const live=!!battle&&!battle.replay&&battle.mode!=='cltq';
+ const mode=live?(window.__P2_ENABLE_QA__===true&&Object.hasOwn(window,'__NL_R5_SCALE_PROFILE__')?window.__NL_R5_SCALE_PROFILE__:'expressive'):null;
  const eligible=d?.sourceSkillClassification==='SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED'&&d.pattern!=='heal'&&Number.isFinite(d.mult)&&d.mult>0;
  if(!eligible||!Object.hasOwn(nlR5ScaleProfiles,mode))return {mult,perHit:d?.sourceHitMultipliers,receipt:null};
  const mapped=nlR5SourceCoefficient(d.mult,mode),perHit=Array.isArray(d.sourceHitMultipliers)?
   d.sourceHitMultipliers.map(x=>Number.isFinite(x)?nlR5SourceCoefficient(d.mult*x,mode)/mapped:x):d.sourceHitMultipliers;
- return {mult:mult*mapped/d.mult,perHit,receipt:{profile:mode,sourceMultiplier:d.mult,projectMultiplier:mapped,classification:'PROJECT_CALIBRATION_CANDIDATE_NOT_APPROVED'}};
+ return {mult:mult*mapped/d.mult,perHit,receipt:{profile:mode,sourceMultiplier:d.mult,projectMultiplier:mapped,classification:'PROJECT_R51_DIRECT_DAMAGE_SCALE'}};
 }
 if(window.__P2_ENABLE_QA__===true)window.__NL_R5_SCALE_QA__=Object.freeze({coefficient:nlR5SourceCoefficient});
 p2Hit=function(attacker,target,kind,mult=1,opts={}){
