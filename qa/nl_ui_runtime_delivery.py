@@ -1475,19 +1475,47 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         page.wait_for_timeout(100)
 
                 def f02_select_stage(stage_number):
-                    # Other chapters keep their native stage buttons in the DOM,
-                    # but only the selected chapter is visible. Navigate via the
-                    # real chapter tab, then click the original native stage.
+                    # Native setGame replaces #view synchronously; the Royal
+                    # composer and fixed-window layout finish in a later frame.
+                    # A raw uncomposed stage may look visible briefly, causing
+                    # is_visible() to skip the necessary chapter tab. Wait for
+                    # the actual chapter-aware DOM, then decide by chapter ID.
                     chapter_id = page.evaluate("""n => window.__NL_RAID_CHAPTERS__().find(c=>c.stages.includes(n)).id""", stage_number)
                     selector = f'#view .stage[data-stage="{stage_number}"]'
+                    ready = """expected => {
+                        const root=document.querySelector('#view [data-rc-raid-route="1"][data-rc-cinematic]');
+                        if(!root||!root.getClientRects().length)return false;
+                        const tabs=[...root.querySelectorAll('button[data-rc-chapter-tab]')];
+                        const active=tabs.filter(t=>t.getAttribute('aria-current')==='page');
+                        const chapter=root.querySelector('[data-nl-chapter]')?.dataset.nlChapter;
+                        const chosen=root.querySelector('.stage[data-stage].chosen');
+                        const launch=root.querySelector('button[data-battle]');
+                        const groups=window.__NL_RAID_CHAPTERS__();
+                        const group=groups.find(c=>c.id===chapter);
+                        if(tabs.length!==8||active.length!==1||active[0].dataset.rcChapterTab!==chapter||
+                           root.dataset.rcCinematic!==chapter?.replace(/^nl-/,'')||
+                           !group||!chosen||!launch||chosen.dataset.stage!==launch.dataset.battle||
+                           !group.stages.includes(Number(chosen.dataset.stage)))return false;
+                        const nodes=[...root.querySelectorAll('.stage[data-stage]')];
+                        return nodes.length===28&&nodes.every(n=>n.dataset.rcCinematicOutside===
+                          (group.stages.includes(Number(n.dataset.stage))?'0':'1'))&&(!expected||chapter===expected);
+                    }"""
+                    page.wait_for_function(ready, arg=None, timeout=15000)
+                    root = page.locator('#view [data-rc-raid-route="1"][data-rc-cinematic]')
+                    active = root.locator('button[data-rc-chapter-tab][aria-current="page"]')
+                    if active.get_attribute('data-rc-chapter-tab') != chapter_id:
+                        chapter_tab = root.locator(f'button[data-rc-chapter-tab="{chapter_id}"]')
+                        assert chapter_tab.is_enabled(), f"Unlocked chapter {chapter_id} is not reachable"
+                        chapter_tab.click(timeout=10000)
+                        page.wait_for_function(ready, arg=chapter_id, timeout=15000)
                     target = page.locator(selector)
-                    if not target.is_visible():
-                        page.locator(f'#view button[data-rc-chapter-tab="{chapter_id}"]').click(timeout=10000)
                     target.wait_for(state="visible", timeout=10000)
+                    assert target.count() == 1 and target.is_enabled(), f"Stage {stage_number} native button missing or locked"
                     target.click(timeout=10000)
+                    page.wait_for_function(ready, arg=chapter_id, timeout=15000)
                     page.wait_for_function("""n => !!document.querySelector(
                         '#view button[data-battle="'+n+'"]') &&
-                        !!document.querySelector('#view [data-stage="'+n+'"].chosen')
+                        !!document.querySelector('#view [data-stage="'+n+'"].chosen[data-rc-cinematic-outside="0"]')
                     """, arg=stage_number, timeout=10000)
                     return selector
 

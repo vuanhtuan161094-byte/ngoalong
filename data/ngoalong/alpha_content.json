@@ -8886,8 +8886,8 @@
         "qaExpectations": {
           "sameSeedFormationChoice": {
             "seed": 11475393,
-            "lowerLossPreset": "shield-kich",
-            "higherLossPreset": "shield-dieu",
+            "lowerLossPreset": "spear-kich",
+            "higherLossPreset": "shield-van",
             "minimumCasualtyGap": 80,
             "provenance": {
               "classification": "SIMULATED",
