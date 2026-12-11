@@ -1,0 +1,46 @@
+# NL-COMBAT R4 — tactical identities and real counterplay
+Owner C, baseline ed5fb66f16f563dcbf6b348f4c696d20e3c27cc1. ONE GAME, P2, Save v5, ECONOMY LOCK, D01–D12B, R9/R9.1 D29–32B. No main merge, no gameplay coefficient change in R4.
+ 
+## Exact R3 receipt
+Acceptance #6 48717855662 PASS, artifact 16489385866, canonical HTML SHA256 fb92e44e6ca9f2f4fd37b383361ceda523657e48c257636ab006f10850a91a2c. Reviewed 32 actual canvas PNGs and a 1280x720 34.24-second WebM (10 real-time events; no audio). All four natural three-hero encounters settled once and conserved Save v5; events 11,16,68,42 = 137. Three actual owned heroes, not five. R3 larger units and clearer morale are an improvement, but visual quality remains provisional: regular symmetric clusters, large cut-in, similar impact art. Stage2 did not cast a named boss signature, not evidence its mechanic failed. Stage5 actual Hổ Vệ Loạn Tâm 1, Tư Mã Ý Quỷ Mưu 4, Lý Giác Cổ Vũ 5; stage8 Tiền Quân Thiết Bích 1, Nhan Lương Đột Kích 2, Hổ Vệ Cổ Vũ 2. Real traces: Lưu Bị Hiệu Lệnh +45 allied morale (clipped by cap); Trương Phi Nộ Sát deals damage and drains (e.g. -100 morale to each of three enemies in stage5). Tư Mã Ý Quỷ Mưu applied morale-seal 4 casts; CI747 native test proves it blocks positive gain while negative drain remains legal. Do not confuse this effective Mobile skill with alpha fallback Hổ Khiếu or call all Lưu Bị casts Nhân Đức. Live troop mode and source adapter determine skill.
+ 
+## Major new evidence from CI747
+CI747 log: actual 5 generals, level 5, 220 soldiers each, stage5 enemyPower 2.25, seed8675309. All four spear-family plans won in 19 rounds. All four shield-family plans lost in 23 rounds, 420 total casualties and no loot; arc plans won in 21–22 rounds. Thus offensive/defensive family modifiers matter. Equal rounds across each of two families do NOT prove placement irrelevant: compare per-target, HP, cast timing, casualty and slot-only forks. Do not rebalance based on one seed. CI747 failure is separate player-guide roadmap return assertion at qa/nl_player_guide_browser.py:174, not stage5 puzzle or combat settlement. WLY2 223 and Acceptance #5 PASS. R3 Acceptance #6 PASS; other R3 workflow conclusions at review time pending.
+ 
+## Native mechanics deep audit
+- Three physical/tactic/magic attack and defense lanes, native morale gate and legal source exceptions; P3 chooses foremost/rearmost legal depth before target score. Row distance, vulnerable target, troop counter and threat scores operate within depth. Explicit source targeting overrides (random enemy, lowest HP, rear-depth line etc.) must remain scoped to casts; confusion can hit allies.
+- Project counter triangle: infantry > spear > cavalry > infantry; advantage 1.22, reverse .82 (existing project numbers, not claimed VNG coefficients). Do not promote simplistic archer/mage universal counters. Family bonuses and troop choice are distinct levers.
+- Legacy six formation families with four plans: P3 assignment changes BOTH slots and family/style. To isolate geometry keep family, style, gear, hero/troop levels and roster; swap Zhang and Liu in same occupied slots. To isolate family keep slots and pressure style fixed; change spear to shield. To isolate support keep placement and family fixed; Liu drum mode. R4 tests baseline+three forks at stages2,5,8, three seeds = 36 native matches. Stage5 uses established synthetic power2.25, others 1.0. No win-rate target; no retuning fixture to force desired outcome.
+- P2 base p2Hit computes pre-HP-cap damage then returns actual=min(damage,target.hp). mobileSingleHit derives baseRawDamage from HP delta after that cap, then applies cast-morale amplification and later incoming modifiers, caps, shield/absorption/redirect/revival. Source code around 4414–4478. Risk: a second-stage reduction after early saturation may change effective damage near low HP; high-level burst measurements may mask actual pre-cap magnitude. This is a formula-audit hypothesis, not proven balance error. R9.1 measured 930/930 wins; tower500 HP x1→3.6 still two rounds. Universal HP buff rejected. R4 temporary instrumented HTML records exact base raw/applied and Mobile per-hit cast/guard/vector factors, settled amount; no hit object schema or formula edits. Each base row is a native invocation (including legitimate secondary hits); each Mobile row is separately recorded; don't sum two layers as two damage streams. Trace event morale net change is not a causal attribution when mixed/passive effects occur. No claim of exact full source rule equivalence.
+- Actual earned Save420 has 946 troops, five Lv40 heroes, reserve100, 451145909 silver, daily enlist8/battle9, tower78 (base20 + extra58). Preserve source SHA. One legal next NPC after native paid refill (respect daily caps). Disposable fixture removes only old battle history; no fake clears, stats, funds or gates. If gate closed report it, don't force launch. This is not tower500 evidence or proof of late campaign balance.
+ 
+## Hero identity cards: native tactical contribution
+| Family | Verified or candidate source behavior | Decision in battle | Counterplay |
+|---|---|---|---|
+| Morale relay (Liu/drum) | +25 normal, Hiệu Lệnh +45 observed | align action order and protect relay; capped gains can waste turn | seal/drain, focus legal target, independent damage |
+| Morale breaker (Zhang) | Nộ Sát actual multi-target damage + morale reduction | strike charged enemies before their cast | lower dependence on skill, resist control where actually implemented |
+| Execution / pressure (Guan) | Yển Nguyệt observed; late source Thanh Long Yển Nguyệt strong burst | choose attack lane and actual affected line | compatible guard, legal depth and protection, avoid putting all fragile units in one pattern |
+| Disruptive strategist (Sima NPC) | Quỷ Mưu damage and seal proven | deny enemy support loop | protect relay, use unsealed units, cleanse only when native skill supports seal |
+| Vanguard (Tiền Quân) | Thiết Bích guard observed in stage8 | shield/guard creates window for backline | attack lane, armor break or native backline targeting |
+| Rear assault (Nhan Lương NPC) | Đột Kích observed, verify precise target rows | threaten exposed unit in legal depth | adjust rear protection and actual target geometry |
+| Archer, medic, other casters | candidates; exact equipped source descriptors and real events required | independent backline pressure or recovery | no speculative anti-heal or invented dodge/taunt. |
+No need to give each of 374 heroes a new artificial skill. Preserve source descriptors; use identity cards only after observed action receipts and precise source mapping. First cast, actual target scope, actual denied morale, damage lane, effective heal, guard absorb, missed actions and counter triggers are the primary metrics. Winning is an outcome, not the sole design target.
+ 
+## Boss/NPC design matrix, implementation gated by evidence
+Stage2: shield wall; use actual defense/cap/guard receipt before tuning. Compare front swap and damage family, check whether phase/guard actually matters.
+Stage5: morale-lock; compare support-only fork with family and slot-only forks; examine first cast, enemy net morale loss, control and surviving troops.
+Stage8: protected rear; inspect target legality, per-slot damage and cast delay, not just outcome. Named flank and guard behaviors should contribute, not become unavoidable scripted loss.
+Stage12: sustain vs burst; observe real recovery and phase shift; no free heal or boss-only invented rule.
+Stage16: twin flank; measure coverage of two attack directions.
+Stage20: armored core; separate actual physical/tactic/magic matchup and charge.
+Stage24: five-unit coordinated attack; different legal priority targets and real support chain.
+Stage28: morale chain; frozen R03 late campaign mechanics stay intact.
+Mobile NPC: actual style per troop or season/tower profile. Only adjust target score/skill selection within legal depth if matched trials show identity absent; source known abilities never replaced. Avoid hidden stat bonuses, fixed roster requirement, or damage immunity without source.
+ 
+## Owner choices for subsequent implementation
+D33 B proposed: preserve family stats; isolate placement and AI style, then improve actual target geometry only where weak. A: leave all tactical positioning unchanged. C: replace targeting wholesale (rejected).
+D34 B proposed: identity by equipped native skill + actual effects, not hero name or color. A: identical all hero animations. C: rewrite every ability (rejected).
+D35 B proposed: targeted raw-hit and post-cap measurement; if evidence supports, change formula ordering in isolated candidate with exact parity check for non-overkill and owner approval. A: HP inflation only (R9.1 rejected). C: universal damage nerf (not supported).
+D36 B proposed: eight Boss doctrines use existing skills and legal counterplay; first resolve actual weak/absent behaviors in 2/5/8. A: freeze all NPC behavior; C: separate new resolver (LOCK violation).
+ 
+R4 is evidence-based design + one focused lab, not a claim that new mechanics or balance are implemented. No new Save acceptance, no new 420-day simulation, no broad 374-hero QA. Existing R3 visuals and production formulas stay unchanged until measured evidence is approved.
