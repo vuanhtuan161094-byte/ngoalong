@@ -38,7 +38,21 @@
  }
  function formation(model,team,desktop=false){
   const dir=team==='e'?-1:1,wide=model.mountedVisual||model.family==='cavalry';
-  // R3: nine presentation-only figures per squad. Keep the formation
+  // CIR3: desktop focuses on larger, distinct troop silhouettes instead
+  // of a dense nine-figure stamp. Preserve the narrow/mobile contract.
+  if(desktop){
+   const formations={
+    infantry:[[-30,-27],[30,-27],[-30,27],[30,27]],
+    spear:[[-30,-28],[34,-25],[-34,25],[30,28]],
+    cavalry:[[-34,-28],[30,-24],[-30,24],[34,28]],
+    archer:[[-33,-27],[33,-27],[-26,27],[26,27]],
+    strategist:[[-28,-28],[32,-25],[-32,25],[28,28]],
+    support:[[-30,-27],[30,-27],[-25,27],[35,27]],
+    drum:[[-30,-28],[30,-28],[-30,28],[30,28]]
+   };
+   return (formations[model.family]||formations.infantry).map(([x,y])=>[x*dir,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+  }
+  // Narrow screen: nine presentation-only figures per squad. Keep the formation
   // footprint inside the native 112 x 110 slot pitch. A smaller cel and
   // 28px depth separation leaves space for the next native slot's label.
   const step=wide?38:35, depth=desktop?33:28;
@@ -48,7 +62,7 @@
  // Desktop side cards free the old nameplate area; do not enlarge narrow/legacy squads.
  function height(model,desktop=false,row=2){
   const wide=model.mountedVisual||model.family==='cavalry';
-  return (desktop?(model.id==='ELT26'?40:wide?37:42):(wide?27:32))*(.96+row*.02);
+  return (desktop?(model.id==='ELT26'?54:wide?52:58):(wide?27:32))*(.96+row*.02);
  }
  function motion(v,now,offset,team){
   const t=Number.isFinite(v.elapsed)?v.elapsed:0,dir=team==='e'?-1:1;
@@ -58,11 +72,14 @@
   const phase=clamp((t-210)/440,0,1),strike=v.actor&&t>=220&&t<650;
   const recoil=hit?Math.sin(Math.PI*clamp((t-430)/210,0,1)):0;
   const fall=dead?clamp((t-430)/570,0,1):0;
-  return {frame:strike?1:0,x:dir*((strike?Math.sin(Math.PI*phase)*4:0)-recoil*5),y:moving?-Math.abs(Math.sin(now/62+offset*.85))*3:dead?fall*3:idle*.65,angle:dead?dir*fall*.92:dir*recoil*-.09,alpha:dead?1-fall*.94:1,flash:hit&&t>=430&&t<510};
+  const f=v.family||'infantry',stride=f==='cavalry'?5.8:f==='spear'?2.5:3.8;
+  const thrust=f==='spear'?6.5:f==='cavalry'?8:f==='infantry'?5:1.6;
+  const bob=moving?-Math.abs(Math.sin(now/(f==='cavalry'?48:78)+offset*.85))*stride:dead?fall*3:idle*.65;
+  return {frame:strike?1:0,x:dir*((strike?Math.sin(Math.PI*phase)*thrust:0)-recoil*(f==='cavalry'?8:5)),y:bob,angle:dead?dir*fall*.92:dir*recoil*-.12,alpha:dead?1-fall*.94:1,flash:hit&&t>=430&&t<510};
  }
  function paint(ctx,im,pack,model,v,x,y,height,offset,now,team){
   if(!im?.complete||!im.naturalWidth||!model)return false;
-  const m=motion(v,now,offset,team),index=model.frames[m.frame].index;
+  const m=motion({...v,family:model.family},now,offset,team),index=model.frames[m.frame].index;
   const [cw,ch]=pack.cell,[ax,ay]=pack.anchor,s=height/ch,dir=team==='e'?-1:1;
   ctx.save();ctx.translate(x+m.x,y+m.y);ctx.rotate(m.angle);ctx.scale(dir,1);ctx.globalAlpha*=m.alpha;
   // Preserve faction palette on elites; visually distinguish sides via team footing/HP bars.

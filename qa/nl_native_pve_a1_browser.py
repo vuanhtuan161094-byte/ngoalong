@@ -19,8 +19,9 @@ def check(name,value):
     ok=bool(value);checks.append({"name":name,"pass":ok})
     print(("PASS " if ok else "FAIL ")+name,flush=True)
 
-def open_page(browser,stored=None,width=1280,base_url=None,fixed_time=None):
-    page=browser.new_page(viewport={"width":width,"height":720 if width>600 else 844})
+def open_page(browser,stored=None,width=1280,base_url=None,fixed_time=None,record_video_dir=None):
+    options={"record_video_dir":str(record_video_dir),"record_video_size":{"width":width,"height":720 if width>600 else 844}} if record_video_dir else {}
+    page=browser.new_page(viewport={"width":width,"height":720 if width>600 else 844},**options)
     page.on("pageerror",lambda e:errors.append(str(e)))
     if fixed_time is not None:
         # Install before app startup: city integration captures Date.now by reference.

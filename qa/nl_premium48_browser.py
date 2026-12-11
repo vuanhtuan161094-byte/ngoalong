@@ -61,10 +61,10 @@ with sync_playwright() as p:
                 for phase in x["phases"]:
                     p,e=phase["p"],phase["e"]
                     assert p["id"]==e["id"]==x["want"] and p["minAlpha"]>30 and e["minAlpha"]>30,x
-                    assert p["height"]==e["height"]==(40 if x["want"]=="ELT26" else 37 if audit["models"][scale.index(x)]["player"]["wide"] else 42),x
+                    assert p["height"]==e["height"]==(54 if x["want"]=="ELT26" else 52 if audit["models"][scale.index(x)]["player"]["wide"] else 58),x
                     for side in (p,e):
-                        assert len(side["points"])==9 and sorted(set(y for _,y in side["points"]))==[-33,0,33],x
-                        assert max(abs(a) for a,b in side["points"])<=39 and side["overlap"]<=.10,x
+                        assert len(side["points"])==4 and len({tuple(t) for t in side["points"]})==4,x
+                        assert max(abs(a) for a,b in side["points"])<=35 and max(abs(b) for a,b in side["points"])<=28 and side["overlap"]<=.10,x
                     assert sorted((-a,b) for a,b in p["points"])==sorted(tuple(t) for t in e["points"]),x
             audit["desktopScale"]=scale
         assert all(x["want"]==x["actual"] for x in audit["mobile"]),audit["mobile"]
@@ -118,8 +118,9 @@ with sync_playwright() as p:
         # Full-strength model geometry remains nine figures (probes above).
         # On actual battle frames the native HP-driven roster may be smaller.
         # Verify exact successful draws against the planned visible figures.
-        assert result["premiumDraws"]==result["premiumExpected"] and result["groups"]<=result["premiumExpected"]<=9*result["groups"],result
-        assert result["originalDraws"]==result["originalExpected"] and result["originalGroups"]<=result["originalExpected"]<=9*result["originalGroups"],result
+        full_count=4 if width==1280 else 9
+        assert result["premiumDraws"]==result["premiumExpected"] and result["groups"]<=result["premiumExpected"]<=full_count*result["groups"],result
+        assert result["originalDraws"]==result["originalExpected"] and result["originalGroups"]<=result["originalExpected"]<=full_count*result["originalGroups"],result
         for ms in (70,290,520,790):
             page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
             assert page.evaluate("()=>__NL_WEB55_QA__.terrain().last")=="ancient-pve-r1"

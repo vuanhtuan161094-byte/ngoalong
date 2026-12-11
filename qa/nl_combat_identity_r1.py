@@ -41,7 +41,7 @@ def main():
                     const event=b.events.at(-1),s=__NL_COMBAT_IDENTITY_QA__.state();if(!s)continue;
                     const native=event.nativeV2||null;
                     rows.push({actor:s.actor,skill:s.skill,mode:s.mode,profile:s.profile,phase:s.phase,damage:s.damage,healing:s.healing,
-                       changes:s.rows.filter(r=>r.tags.length),native});
+                       changes:s.rows.filter(r=>r.tags.length),identity:s.identity,native});
                     const type=event.actorTeam==='e'&&event.skill&&native?.skillId?'boss-signature':
                       event.actorTeam==='p'&&event.skill&&event.mode==='skill'?'hero-signature':
                       s.rows.some(r=>r.allyGain||r.hostileDrain)&&event.mode==='drum'?'morale':
@@ -98,6 +98,25 @@ def main():
             }""")
             receipt["checks"]=checks
             assert all(checks.values()),checks
+            assert any(r['identity']['role']=='rally' for sample in receipt['samples'] for r in sample['rows']), 'No actual native rally action'
+            assert any(r['identity']['role']=='drain' for sample in receipt['samples'] for r in sample['rows']), 'No actual native morale drain'
+            assert all(r['identity']['targetCount']>=0 for sample in receipt['samples'] for r in sample['rows'])
+            # Short live recording: actual P2 scheduler, no forced event offsets.
+            # Playwright's video is visual-only; do not claim recorded audio.
+            clip=open_page(browser,width=1280,record_video_dir=OUT/"video")
+            clip.wait_for_function("window.__NL_ART_D2_QA__?.sourceReady()",timeout=120000)
+            clip.evaluate("""()=>{const q=__P2_QA__,g=q.getGame();
+                g.cleared=[1,2,3,4];g.grain=1000000;g.silver=1000000;
+                g.slots=['liu',null,'guan',null,null,'zhang',null,null,null].map(id=>id&&g.roster.includes(id)?id:null);
+                g.troopModes={...g.troopModes,liu:'drum'};
+                for(const id of g.slots.filter(Boolean)){g.hero[id].level=13;g.hero[id].troops=725;}
+                q.setGame(g);q.beginBattle(5,'campaign');
+                if(!q.debugBattle())throw Error('Live capture battle unavailable');
+            }""")
+            clip.wait_for_function("__P2_QA__.debugBattle()?.events?.length>=3",timeout=45000)
+            clip.wait_for_timeout(8000)
+            receipt["liveVideoEvents"]=clip.evaluate("__P2_QA__.debugBattle()?.events?.length||0")
+            clip.close()
             assert not errors,errors
             browser.close()
             receipt["completed"]=True

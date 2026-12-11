@@ -496,14 +496,14 @@ function effects(ctx,u,now,pos,v){
    ctx.restore();
  }
  // Ranged trail is anchored to actual native recorded hit targets.
- if(v.actor&&phase===1&&(['archer','strategist','spear'].includes(f)||Boolean(v.ev?.skill))){
+ if(v.actor&&phase===1&&(['archer','strategist'].includes(f)||k==='magic')){
    const targets=targetRoles(v.ev,v.ev.hits||[]).filter(x=>x.role==='damage'&&!same(x.target,v.ev.attacker)).map(x=>x.target);for(const target of targets){
    const end=coords(target);if(!end||!Number.isFinite(end.x))continue;
    const t=clamp((v.elapsed-220)/210,0,1),x=pos.x+(end.x-pos.x)*t,y=pos.y+(end.y-pos.y)*t-18-Math.sin(t*Math.PI)*22;
    const dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;
    ctx.save();ctx.strokeStyle=f==='strategist'?'#b6e4ff':'#f6dd96';ctx.lineWidth=f==='strategist'?2.5:1.6;ctx.shadowBlur=5;ctx.shadowColor=ctx.strokeStyle;
    // Ranged squads share the recorded target; extra trails are visual only.
-   const lanes=f==='archer'?[-5,0,5]:[0];
+   const lanes=f==='archer'?[-7,0,7]:[0];
    for(const lane of lanes){const ox=-dy/dist*lane,oy=dx/dist*lane;ctx.beginPath();ctx.moveTo(x+ox-dx/dist*21,y+oy-dy/dist*21);ctx.lineTo(x+ox,y+oy);ctx.stroke();metrics.projectiles++;}
    ctx.restore();
  }
@@ -547,21 +547,21 @@ function identityFormation(points,u,v){
  // Do not remove figures before the actual contact. Preserve death poses.
  const hp=(v.active&&(v.elapsed<430||v.action==='disappear')&&old)?old.hp:u.hp;
  const ratio=clamp(Number(hp||0)/Math.max(1,Number(u.maxHp||1)),0,1);
- const count=ratio<=0?1:Math.max(Math.min(2,points.length),Math.ceil(points.length*ratio));
+ const count=ratio<=0?1:Math.max(1,Math.ceil(points.length*ratio));
  if(count>=points.length)return points;
  return [...points].sort((a,b)=>Math.hypot(...a)-Math.hypot(...b)||a[1]-b[1]||a[0]-b[0]).slice(0,count).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
 }
 function sourceSquadPosition(u,pos,v){
  const f=family(u),target=(v.ev?.hits||[]).find(h=>h.target&&hitRole(h)==='damage'&&!same(h.target,u))?.target;let mx=0,my=0;
  const moving=v.actor&&['infantry','spear','cavalry'].includes(f)&&target&&v.elapsed>=170&&v.elapsed<940;
- if(moving){const end=coords(target),dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;const gap=f==='spear'?112:f==='cavalry'?76:94;const distance=Math.max(0,dist-gap);const q=clamp((v.elapsed-170)/260,0,1),back=clamp((940-v.elapsed)/290,0,1);const t=v.elapsed<430?(f==='cavalry'?q*q*(3-2*q):f==='spear'?Math.sin(q*Math.PI/2):q):v.elapsed<650?1:back*back*(3-2*back);mx=dx/dist*distance*t;my=dy/dist*distance*t;}
+ if(moving){const end=coords(target),dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;const gap=document.querySelector('.nl-side-battle-cards')?(f==='spear'?132:f==='cavalry'?104:112):(f==='spear'?112:f==='cavalry'?76:94);const distance=Math.max(0,dist-gap);const q=clamp((v.elapsed-170)/260,0,1),back=clamp((940-v.elapsed)/290,0,1);const t=v.elapsed<430?(f==='cavalry'?q*q*(3-2*q):f==='spear'?Math.sin(q*Math.PI/2):q):v.elapsed<650?1:back*back*(3-2*back);mx=dx/dist*distance*t;my=dy/dist*distance*t;}
  return {x:pos.x+mx,y:pos.y+my,moving:Boolean(moving&&v.elapsed<430)};
 }
 function sourceSquad(ctx,u,now,pos,v){
  const f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id];if(!a||!ready(atlasImages.get(id)))return false;if(u.hp<=0&&!v.hit)return pos;
- const row=Math.floor(u.slot/3),sz=(f==='cavalry'?53:42)*(0.86+row*.07),display=sourceSquadPosition(u,pos,v),{x,y}=display;
- const dense=['infantry','spear','archer'].includes(f),dir=u.team==='e'?-1:1;const offsets=(dense?[-1,0,1].flatMap(r=>[-1,0,1].map(c=>[(c*27+r*8)*dir,r*18])):[[0,-13],[-26,2],[26,2],[-17,20],[17,20]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);ctx.save();if(v.action==='disappear')ctx.globalAlpha=1-v.frame*.23;
- for(const [i,[dx,dy]] of identityFormation(offsets,u,v).entries()){const px=x+dx,py=y+dy+22;ctx.fillStyle='rgba(12,20,13,.36)';ctx.beginPath();ctx.ellipse(px,py-2,sz*.19,2.7,0,0,Math.PI*2);ctx.fill();if(sourceTroopCel(ctx,u,f,{...v,moving:display.moving},px,py,sz,sz,i)){metrics.soldiers++;metrics.raster++;}}
+ const row=Math.floor(u.slot/3),desktop=!!document.querySelector('.nl-side-battle-cards'),model={family:f,mountedVisual:f==='cavalry'},sz=desktop?premiumArt.height(model,true,row):(f==='cavalry'?53:42)*(0.86+row*.07),display=sourceSquadPosition(u,pos,v),{x,y}=display;
+ const dense=['infantry','spear','archer'].includes(f),dir=u.team==='e'?-1:1;const offsets=desktop?premiumArt.formation(model,u.team,true):(dense?[-1,0,1].flatMap(r=>[-1,0,1].map(c=>[(c*27+r*8)*dir,r*18])):[[0,-13],[-26,2],[26,2],[ -17,20],[17,20]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);ctx.save();if(v.action==='disappear')ctx.globalAlpha=1-v.frame*.23;
+ for(const [i,[dx,dy]] of identityFormation(offsets,u,v).entries()){const px=x+dx,py=y+dy+(desktop?8:22);ctx.fillStyle='rgba(12,20,13,.36)';ctx.beginPath();ctx.ellipse(px,py-2,sz*.19,2.7,0,0,Math.PI*2);ctx.fill();if(sourceTroopCel(ctx,u,f,{...v,moving:display.moving},px,py,sz,sz,i)){metrics.soldiers++;metrics.raster++;}}
  ctx.restore();if(!document.querySelector('.nl-side-battle-cards')){const name=String(u.name||u.id||''),bx=x-39,by=y+38,hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp((u.morale||0)/100,0,1);ctx.save();ctx.textAlign='center';ctx.font='600 12px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#14201b';ctx.strokeText(name,x,y-38);ctx.fillStyle='#f7ead3';ctx.fillText(name,x,y-38);ctx.fillStyle='rgba(15,22,20,.84)';ctx.fillRect(x-30,y-31,60,5);ctx.fillStyle=u.team==='e'?'#d87b69':'#7ccce1';ctx.fillRect(x-30,y-31,60*hp,5);ctx.fillStyle='#efce87';ctx.fillRect(x-30,y-24,60*morale,2);ctx.restore();}metrics.groups++;metrics.byAction[v.action]=(metrics.byAction[v.action]||0)+1;metrics.byFamily[f]=(metrics.byFamily[f]||0)+1;return display;
 }
 // PREMIUM48 presentation consumes the native event and exact assigned appearance.
@@ -575,7 +575,7 @@ function premiumSquad(ctx,u,now,pos,v){
  const sideCards=!!document.querySelector('.nl-side-battle-cards');
  const size=premiumArt.height(model,sideCards,row);
  const display=sourceSquadPosition(u,pos,v),{x,y}=display,offsets=premiumArt.formation(model,u.team,sideCards);
- const team=u.team==='e'?'#e2816b':'#8ad9ee',cv={...v,moving:display.moving};
+ const team=u.team==='e'?'#e2816b':'#8ad9ee',cv={...v,moving:display.moving,family:f};
  const figures=identityFormation(offsets,u,v);
  if(useOriginal)metrics.originalExpectedTroops+=figures.length;else metrics.premiumExpectedTroops+=figures.length;
  ctx.save();

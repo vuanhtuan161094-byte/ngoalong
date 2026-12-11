@@ -577,6 +577,14 @@ def render(html: str, insertion: str) -> str:
     from nl_content_c_native import apply_c_native
     from nl_fixed_window_v2 import apply_fixed_window
     html = apply_c_native(html)
+    # CIR3: strengthen authoritative native damage numbers without duplicating
+    # a hit, modifying its amount or adding a second floating-number owner.
+    number_old = "ctx.fillText(h.number,to.x,to.y-67-p*32);ctx.restore();"
+    number_new = "ctx.lineJoin='round';ctx.strokeStyle='#19100f';ctx.lineWidth=3.5;ctx.strokeText(h.number,to.x,to.y-67-p*32);ctx.fillText(h.number,to.x,to.y-67-p*32);ctx.restore();"
+    if html.count(number_new) != 1:
+        if html.count(number_old) != 1:
+            raise ValueError("CIR3 native damage number anchor drift")
+        html = html.replace(number_old, number_new, 1)
     if html.count(BOOT) != 1:
         raise ValueError(f"Canonical bootstrap marker mismatch: {html.count(BOOT)}")
     if html.count(BEGIN) != html.count(END) or html.count(BEGIN) > 1:

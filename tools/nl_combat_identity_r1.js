@@ -11,6 +11,27 @@ const names={guard:'HỘ VỆ',ward:'HỘ THUẪN',ironwall:'THIẾT BÍCH',brea
 const doctrines={'shield-wall':'Thiết vệ thủ trận','morale-lock':'Khóa quân tâm','protected-rear':'Bảo vệ hậu quân','last-stand-rally':'Phản công khi suy yếu','dual-flank':'Hai mũi giáp công','armored-core':'Thiết vệ và khinh kỵ','elite-five':'Ngũ tướng tinh nhuệ','final-war-drum':'Tổng công sĩ khí'};
 const profiles={'morale-siege':'Cướp sĩ khí','counter-offense':'Khắc chế binh chủng','rear-hunter':'Tập kích hậu quân','rear-guard':'Bảo vệ hậu tuyến','medic':'Cứu viện','boss-guard':'Phòng thủ','boss-pressure':'Tấn công dồn ép','boss-desperate':'Phản công cuối trận','boss-support':'Hiệp lực'};
 const phaseNames={opening:'Khai trận',pressure:'Giao tranh',desperate:'Phản công cuối trận',defeated:'Tan trận'};
+const counterplay={
+ 'shield-wall':'Ưu tiên phá phòng ngự, tập trung hạ tuyến trước; không dàn đều sát thương.',
+ 'morale-lock':'Duy trì nguồn sĩ khí, bảo vệ tướng hỗ trợ, cân nhắc chủ lực ít phụ thuộc chiến pháp.',
+ 'protected-rear':'Đánh giá đường tiếp cận hậu tuyến; dùng cung hoặc chiến pháp đúng phạm vi.',
+ 'last-stand-rally':'Tập trung dứt điểm đơn vị yếu, ngăn hỗ trợ hồi phục hoặc tích sĩ khí.',
+ 'dual-flank':'Bảo vệ cả hai cánh; chọn binh chủng khắc chế theo đội hình thực.',
+ 'armored-core':'Phân biệt mũi giáp dày và mũi kỵ; chọn tuyến sát thương phù hợp.',
+ 'elite-five':'Xác định tướng hỗ trợ, khống chế và chủ lực đối phương trước khi bố trận.',
+ 'final-war-drum':'Ngăn chuỗi tiếp sức sĩ khí; bố trí tướng chống chịu bảo vệ đội chủ lực.'
+};
+const roleNames={control:'Khống chế',rally:'Tiếp sức',drain:'Phá sĩ khí',heal:'Trị liệu',guard:'Phòng hộ',multi:'Đánh nhiều mục tiêu',pierce:'Công phá',strike:'Chủ công',normal:'Đánh thường',status:'Hiệu ứng'};
+function classifyAction(event,rows,actor){
+ const enemy=rows.filter(r=>r.team!==event.actorTeam&&r.damage>0),ally=rows.filter(r=>r.team===event.actorTeam);
+ const distinct=enemy.length;
+ const support=ally.some(r=>r.allyGain),drain=rows.some(r=>r.hostileDrain),heal=ally.some(r=>r.heal>0),guard=ally.some(r=>r.block||r.gained.some(k=>['guard','ward','ironwall'].includes(k)));
+ const control=rows.some(r=>r.team!==event.actorTeam&&r.gained.some(k=>['daze','sleep','fear','morale-seal','mobile-source-silence'].includes(k)));
+ const traits=[control&&'control',drain&&'drain',support&&'rally',heal&&'heal',guard&&'guard',distinct>1&&'multi',enemy.some(r=>r.gained.includes('break'))&&'pierce'].filter(Boolean);
+ const role=traits[0]||(event.mode==='dot'?'status':event.skill?'strike':'normal');
+ const shape=distinct>1?(new Set(enemy.map(r=>Math.floor(r.slot/3))).size===1?'row':new Set(enemy.map(r=>r.slot%3)).size===1?'column':'spread'):distinct===1?'single':'none';
+ return {role,traits,shape,targetCount:distinct,actorTroop:actor?.troop||actor?.type||null};
+}
 const origFrame=p2ApplyFrame;
 p2ApplyFrame=function(event){
  const result=origFrame.apply(this,arguments);
@@ -54,11 +75,11 @@ function summarize(event,previous){
   if(allyGain||hostileDrain)tags.push((delta>0?'+':'')+delta+' KHÍ');
   if(crossing)tags.push('ĐỦ 100 KHÍ');
   if(gainedNames.length)tags.push(...gainedNames.slice(0,1));
-  if(tags.length||damage||heal)rows.push({team,slot:u.slot,name:u.name||u.id,delta,allyGain,hostileDrain,crossing,block,counter,heal,damage,defeated,tags:tags.slice(0,2)});
+  if(tags.length||damage||heal||gained.length)rows.push({team,slot:u.slot,name:u.name||u.id,delta,allyGain,hostileDrain,crossing,block,counter,heal,damage,defeated,gained:gained.map(e=>String(e.kind)),tags:tags.slice(0,2)});
  }
- const actor=after.get(actorKey)||before.get(actorKey);
+ const actor=after.get(actorKey)||before.get(actorKey),identity=classifyAction(event,rows,actor);
  return {actor:actor?.name||String(event.actor||''),actorId:actor?.id||null,team:event.actorTeam,slot:event.actorSlot,skill:event.skill||null,mode:event.mode,kind:event.kind,
-  round:event.round,profile:event.nativeV2?.profile||null,phase:event.nativeV2?.phase||null,
+  round:event.round,profile:event.nativeV2?.profile||null,phase:event.nativeV2?.phase||null,identity,
   ai:event.aiDecision?{reason:String(event.aiDecision.reason||''),style:event.aiDecision.style,edge:event.aiDecision.edge,targetSlot:event.aiDecision.targetSlot}:null,
   damage:rows.reduce((s,r)=>s+r.damage,0),healing:rows.reduce((s,r)=>s+r.heal,0),rows};
 }
@@ -81,7 +102,7 @@ function compactText(s){
  const troops={infantry:'Bộ',spear:'Thương',cavalry:'Kỵ',archer:'Cung',strategist:'Mưu sĩ',drum:'Trống',support:'Hỗ trợ'};
  const reason=s.ai?.reason.split(';')[0].replace(/\b(infantry|spear|cavalry|archer|strategist|drum|support|pressure|counter|finish|protect)\b/g,k=>troops[k]||styleNames[k]||k).trim();
  const ai=s.ai&&reason?'AI: '+reason:'';
- return [s.actor+' · '+action,s.damage?fmt(s.damage)+' ST':'',s.healing?'Hồi '+fmt(s.healing):'',ai,...extras].filter(Boolean).join('  |  ');
+ return [s.actor+' · '+action,s.identity.role!=='normal'?roleNames[s.identity.role]:'',s.damage?fmt(s.damage)+' ST':'',s.healing?'Hồi '+fmt(s.healing):'',ai,...extras].filter(Boolean).join('  |  ');
 }
 function setText(node,value){if(node&&node.textContent!==value)node.textContent=value;}
 function syncHeader(s){
@@ -90,6 +111,7 @@ function syncHeader(s){
   const identity=doctrines[battle.nlA1.identity]||'Đội hình thủ lĩnh';
   const detail=profiles[s?.profile]||phaseNames[s?.phase]||'';
   setText(banner,'THỦ LĨNH · '+identity+(detail?'  ·  '+detail:''));
+  banner.title='Gợi ý đối sách: '+(counterplay[battle.nlA1.identity]||'Quan sát đội hình và vai trò chiến pháp thực tế.');
  }
  const log=document.getElementById('combat-log');
  if(log&&s){setText(log,compactText(s));log.dataset.nlCombatIdentity='1';log.title=String(findEvent(battle.current)?.description||'');}
