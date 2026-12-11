@@ -1,0 +1,57 @@
+name: NL-R9.1 targeted native P2 calibration
+on:
+  push:
+    branches: [feature/ngoalong-v1-complete]
+    paths:
+      - 'qa/nl_r91_targeted.py'
+      - '.github/workflows/nl-r91-targeted-calibration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  targeted:
+    if: github.ref == 'refs/heads/feature/ngoalong-v1-complete'
+    name: R9.1 ${{ matrix.mode }} exact native evidence
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [sensitivity, save]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate QA syntax
+        run: python -m py_compile qa/nl_r91_targeted.py
+      - name: Prepare identical hash-pinned production assets
+        uses: ./.github/actions/ngoalong-canonical-assets
+      - name: Build canonical game for isolated measurement
+        run: |
+          python tools/luna/final/production.py build
+          git rev-parse HEAD
+          sha256sum index.html
+      - name: Install native browser
+        run: |
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps chromium
+      - name: Retrieve exact R9 earned Save evidence
+        if: matrix.mode == 'sensitivity'
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48690496069
+          pattern: nl-r9-*
+          path: ${{ runner.temp }}/r9-evidence
+          merge-multiple: false
+      - name: Execute targeted native P2 lab
+        run: python qa/nl_r91_targeted.py --mode ${{ matrix.mode }} --evidence "${{ runner.temp }}/r9-evidence"
+      - name: Upload measurement evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nl-r91-${{ matrix.mode }}-${{ github.sha }}
+          path: qa/nl-r91/${{ matrix.mode }}/
+          if-no-files-found: warn
