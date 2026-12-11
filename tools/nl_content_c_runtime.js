@@ -4253,6 +4253,9 @@ function mobileApplySourceThiHuyetOnHit(attacker,target,hit,targetTroopRatio,opt
 // when no magnitude is exposed. Do not bypass one-hit shields or settle rewards twice.
 function wikiHitLimits(hp,maxHp,damage,cap,threshold,revive){
  let n=Math.min(hp,Math.max(0,Math.floor(damage)));
+ // Preserve a lethal fractional remainder rather than flooring it twice.
+ // Integral combat units are unaffected; CL remains unchanged.
+ if(battle?.mode!=='cltq'&&hp>0&&hp<1&&damage>=hp)n=hp;
  if(n>0&&cap>0)n=Math.min(n,Math.max(1,Math.floor(maxHp*Math.min(1,cap))));
  if(n>0&&threshold>0&&(hp-n)/Math.max(1,maxHp)<Math.min(.95,threshold))n=hp;
  let restored=0;
@@ -4443,7 +4446,12 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
    sourceCritScale=Number.isFinite(sourceCritTarget)?sourceCritTarget/MOBILE_P2_BASE_CRIT_DAMAGE_MULTIPLIER+otherCritDamageAdd:null,
    criticalHit=hit.critical===true||hit.crit===true,
    criticalDamageScale=sourceCritScale??(1+otherCritDamageAdd);
- let damage=Math.min(beforeHp,Math.floor(rawDamage*damageReduction*(criticalHit?criticalDamageScale:1)*sourceFuryDamageMultiplier));
+ // R5: live deployment HP is integral. Preserve the actual last fraction
+ // in a pre-R5 transient/diagnostic target if a positive scaled hit is lethal.
+ // Never turn an explicit zero/immunity or shield absorption into damage.
+ const scaledDamage=rawDamage*damageReduction*(criticalHit?criticalDamageScale:1)*sourceFuryDamageMultiplier;
+ let damage=Math.min(beforeHp,Math.floor(scaledDamage));
+ if(battle?.mode!=='cltq'&&beforeHp>0&&beforeHp<1&&scaledDamage>=beforeHp)damage=beforeHp;
  if(sourceFuryOutgoingMultiplier!==1||sourceFuryIncomingMultiplier!==1)hit.mobileSourceFuryDamageScaling={sourceEffectId:'119',
   multiplier:sourceFuryOutgoingMultiplier*sourceFuryIncomingMultiplier,
   outgoingMultiplier:sourceFuryOutgoingMultiplier,incomingMultiplier:sourceFuryIncomingMultiplier,
@@ -4746,6 +4754,24 @@ function mobileAppendSourceRedirectHits(event){
  event.hits.push(...redirected);event.description+=' · Bát Quái chuyển '+redirected.map(hit=>hit.amount+' sát thương sang '+hit.unit).join(', ');
  event.state=p2Snapshot();battle.log=event.description;return redirected.length;
 }
+// R5 scale candidate: monotonic compression of source direct-damage
+// coefficients, NOT the attack/defense stats or damage already settled.
+// Only an explicitly enabled QA session can choose a profile. Normal
+// production always keeps the current source coefficient pending review.
+const nlR5ScaleProfiles=Object.freeze({conservative:.10,expressive:.30});
+function nlR5SourceCoefficient(value,profile){
+ const gain=nlR5ScaleProfiles[profile],pivot=2.5;
+ return Number.isFinite(value)&&value>pivot&&Number.isFinite(gain)?pivot+gain*Math.log(value/pivot):value;
+}
+function nlR5SourceScale(d,mult){
+ const mode=window.__P2_ENABLE_QA__===true&&battle&&!battle.replay&&battle.mode!=='cltq'?window.__NL_R5_SCALE_PROFILE__:null;
+ const eligible=d?.sourceSkillClassification==='SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED'&&d.pattern!=='heal'&&Number.isFinite(d.mult)&&d.mult>0;
+ if(!eligible||!Object.hasOwn(nlR5ScaleProfiles,mode))return {mult,perHit:d?.sourceHitMultipliers,receipt:null};
+ const mapped=nlR5SourceCoefficient(d.mult,mode),perHit=Array.isArray(d.sourceHitMultipliers)?
+  d.sourceHitMultipliers.map(x=>Number.isFinite(x)?nlR5SourceCoefficient(d.mult*x,mode)/mapped:x):d.sourceHitMultipliers;
+ return {mult:mult*mapped/d.mult,perHit,receipt:{profile:mode,sourceMultiplier:d.mult,projectMultiplier:mapped,classification:'PROJECT_CALIBRATION_CANDIDATE_NOT_APPROVED'}};
+}
+if(window.__P2_ENABLE_QA__===true)window.__NL_R5_SCALE_QA__=Object.freeze({coefficient:nlR5SourceCoefficient});
 p2Hit=function(attacker,target,kind,mult=1,opts={}){
  const cast=mobileMoraleDamageCast;
  if(cast?.actor===attacker&&!opts.mobileHeroCounter&&!opts.mobileSourceNoStatusTriggers){opts={...opts,nlProjectCastMorale:cast.morale};}
@@ -4768,10 +4794,12 @@ p2Hit=function(attacker,target,kind,mult=1,opts={}){
  if(moonEffects.length)target.effects=target.effects.filter(e=>!moonEffects.includes(e));
  const moonBonus=moonEffects.length?1+clamp(Number(moonBreak.values?.moonSoulDamageBonus)||0,0,2):1;
  const count=clamp((Number.isSafeInteger(d?.sourceHitCount)?d.sourceHitCount:1)+holyExtra+(!battle?.replay&&battle?.mode!=='cltq'?Math.floor(wikiValue(attacker,'wikiExtraHits')):0),1,20);
- const lowTroopMultiplier=mobileSourceLowTroopDamageMultiplier(d,target),highTroopMultiplier=d?.sourceR8TargetHighTroopScaling?1+.5*clamp(target.hp/Math.max(1,target.maxHp),0,1):1,adjustedMult=mult*lowTroopMultiplier*highTroopMultiplier*moonBonus;
- const perHitMultipliers=d?.sourcePerHitScaling?((index,u)=>index===0?1+.5*clamp(u.morale/Math.max(130,Number(u.nlSourceMoraleCap)||130),0,1):1+.5*(1-clamp(u.hp/Math.max(1,u.maxHp),0,1))):d?.sourceMoraleDamageScaling?((index,currentTarget)=>mobileSourceMoraleDamageMultiplier(d,currentTarget,index)):d?.sourceHitMultipliers;
+ const sourceScale=nlR5SourceScale(d,mult);
+ const lowTroopMultiplier=mobileSourceLowTroopDamageMultiplier(d,target),highTroopMultiplier=d?.sourceR8TargetHighTroopScaling?1+.5*clamp(target.hp/Math.max(1,target.maxHp),0,1):1,adjustedMult=sourceScale.mult*lowTroopMultiplier*highTroopMultiplier*moonBonus;
+ const perHitMultipliers=d?.sourcePerHitScaling?((index,u)=>index===0?1+.5*clamp(u.morale/Math.max(130,Number(u.nlSourceMoraleCap)||130),0,1):1+.5*(1-clamp(u.hp/Math.max(1,u.maxHp),0,1))):d?.sourceMoraleDamageScaling?((index,currentTarget)=>mobileSourceMoraleDamageMultiplier(d,currentTarget,index)):sourceScale.perHit;
  // Each hit is the existing P2 hit path; no additional action, reward or skill settlement.
  const hit=count>1&&!battle?.replay?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,opts,count,perHitMultipliers,d?.sourceHitKinds):mobileSingleHit(attacker,target,kind,adjustedMult,opts);
+ if(hit&&sourceScale.receipt)hit.nlR5ScaleCandidate=sourceScale.receipt;
  if(hit&&holyExtra)hit.mobileSourceHolyBreak={sourceEffectId:'87',extraHits:holyExtra};
  if(hit&&moonEffects.length)hit.mobileSourceMoonBreak={sourceEffectId:'221',removed:moonEffects.map(e=>String(e.mobileSource?.sourceEffectId)),multiplier:moonBonus,classification:moonBreak.formulaClassification};
  if(hit&&lowTroopMultiplier>1){hit.mobileSourceLowTroopMultiplier=lowTroopMultiplier;hit.mobileSourceLowTroopScaling=d.sourceLowTroopScaling;}

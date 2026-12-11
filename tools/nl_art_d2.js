@@ -174,7 +174,7 @@ function semanticProfile(ev,f,k){
  if(token('lôi|sấm|sét'))return 'lightning';
  if(token('băng|hàn|thủy|sóng'))return 'water';
  if(token('kịch độc|độc tố|độc công|độc khí|độc vụ|độc vũ|trúng độc|nhiễm độc|ôn dịch')||name==='độc')return 'poison';
- if(/thanh long|long ngâm|long kích/.test(name))return 'dragon';
+ if(/thanh long|thiên long|ngân long|long ngâm|long kích/.test(name))return 'dragon';
  if(/thiết bích|hộ thể|hộ chủ|kim cương|phòng ngự/.test(name))return 'guard';
  if(/hỗn loạn|nguyền|mê hoặc|ám chú/.test(name))return 'curse';
  if(/bát quái|kỳ môn|thiên cơ|mưu|trận pháp/.test(name))return 'strategy';
@@ -393,7 +393,7 @@ function actionProfile(cur){
 window.__NL_ART_D2_PRESENTATION__=Object.freeze({actionProfile,targetRoles});
 function polishedFx(ctx,u,pos,v,f){
  const k=effectKind(v,f),palette={physical:['#fff0bb','#d4944f'],tactic:['#ffe3a4','#f39852'],magic:['#d6f1ff','#6ba8da'],heal:['#d5f7b8','#75ca99'],support:['#ffefb3','#d2b86d']}[k];
- const phase=v.phase,at=phase==='charge'?v.elapsed/220:phase==='release'?(v.elapsed-220)/210:phase==='contact'?(v.elapsed-430)/220:(v.elapsed-650)/350;
+ const profile=semanticProfile(v.ev,f,k),phase=v.phase,at=phase==='charge'?v.elapsed/220:phase==='release'?(v.elapsed-220)/210:phase==='contact'?(v.elapsed-430)/220:(v.elapsed-650)/350;
  const t=clamp(at,0,1),x=pos.x,y=pos.y+7,side=u.team==='e'?-1:1;
  ctx.save();ctx.globalCompositeOperation='screen';
  const ring=(rx,ry,alpha,w)=>{ctx.globalAlpha=alpha;ctx.strokeStyle=palette[0];ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke();};
@@ -402,12 +402,33 @@ function polishedFx(ctx,u,pos,v,f){
    for(let i=0;i<5;i++){const a=i*1.256+t*2.2;ctx.globalAlpha=.5;ctx.fillStyle=palette[1];ctx.fillRect(x+Math.cos(a)*(21-9*t),y-13+Math.sin(a)*10-11*t,2,4);}
  }else if(v.actor&&phase==='release'){
    if(k==='heal'||k==='support'){ring(18+15*t,8+7*t,.65*(1-t),2);ring(11+10*t,5+4*t,.5*(1-t),1);}
-   else{ctx.globalAlpha=.72*(1-t*.5);ctx.strokeStyle=palette[0];ctx.lineWidth=2.5;ctx.shadowColor=palette[1];ctx.shadowBlur=9;ctx.beginPath();ctx.moveTo(x-side*9,y+3);ctx.quadraticCurveTo(x+side*20,y-39,x+side*(37+13*t),y-12);ctx.stroke();}
+   else if(['archer','strategist'].includes(f)||k==='magic'){
+     // Ranged and spell release do not swing a generic melee blade.
+     ctx.globalAlpha=.52*(1-t);ctx.strokeStyle=palette[0];ctx.lineWidth=1.7;
+     if(k==='magic'||['strategy','curse','lightning','water','fire','poison'].includes(profile)){ring(20+12*t,8+7*t,.45*(1-t),1.6);}
+     else {ctx.beginPath();ctx.moveTo(x-side*12,y-15);ctx.lineTo(x+side*(28+16*t),y-18);ctx.stroke();}
+   }else{
+     const reach=profile==='dragon'||f==='spear'?54:f==='cavalry'?46:35;
+     ctx.globalAlpha=.76*(1-t*.65);ctx.strokeStyle=palette[0];ctx.lineWidth=profile==='rage'?4:2.8;ctx.shadowColor=palette[1];ctx.shadowBlur=7;
+     ctx.beginPath();ctx.moveTo(x-side*12,y+2);
+     if(f==='spear'||profile==='dragon')ctx.quadraticCurveTo(x+side*21,y-16,x+side*(reach+13*t),y-19);
+     else ctx.quadraticCurveTo(x+side*23,y-43,x+side*(reach+13*t),y-12);
+     ctx.stroke();
+   }
  }else if(v.hit&&(phase==='contact'||phase==='fade')){
    const a=phase==='contact'?1-t*.55:.45*(1-t);
-   ring(14+20*t,8+10*t,.55*a,2);
-   ctx.globalAlpha=a;ctx.strokeStyle=palette[0];ctx.lineWidth=1.7;
-   for(let i=0;i<7;i++){const ang=i*Math.PI*2/7;const r=9+20*t;ctx.beginPath();ctx.moveTo(x+Math.cos(ang)*r,y-16+Math.sin(ang)*r*.65);ctx.lineTo(x+Math.cos(ang)*(r+7),y-16+Math.sin(ang)*(r+7)*.65);ctx.stroke();}
+   // Match contact accent to the native hit lane/profile; no additional hit.
+   if(k==='heal'||k==='support'){ring(16+20*t,7+10*t,.6*a,2);ring(9+15*t,4+8*t,.35*a,1.2);}
+   else if(profile==='guard'){ctx.globalAlpha=.62*a;ctx.strokeStyle=palette[0];ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(x,y-12,21+8*t,25,0,-Math.PI*.82,Math.PI*.82);ctx.stroke();}
+   else if(k==='magic'||['fire','water','lightning','strategy','curse','poison'].includes(profile)){
+     ring(17+23*t,8+12*t,.45*a,1.7);
+     ctx.globalAlpha=.75*a;ctx.strokeStyle=palette[0];ctx.lineWidth=1.5;
+     for(let i=0;i<5;i++){const dx=(i-2)*9*(1+t);ctx.beginPath();ctx.moveTo(x+dx,y-5);ctx.lineTo(x+dx*.75,y-22-19*t-(i%2)*8);ctx.stroke();}
+   }else{
+     ctx.globalAlpha=.8*a;ctx.strokeStyle=palette[0];ctx.lineWidth=profile==='rage'?2.6:1.7;
+     const dir=v.ev?.attacker?.team==='e'?-1:1;
+     for(let i=0;i<5;i++){const dx=(7+i*4)*(1+t);ctx.beginPath();ctx.moveTo(x+dir*dx*.3,y-13+(i-2)*5);ctx.lineTo(x+dir*(dx+15*t),y-25+(i-2)*10);ctx.stroke();}
+   }
  }else{ctx.restore();return;}
  ctx.restore();metrics.polishFx++;metrics.byFxKind[k]=(metrics.byFxKind[k]||0)+1;
 }

@@ -54,7 +54,7 @@ def main():
                       const first=__NL_COMBAT_IDENTITY_QA__.captureAt(type.includes('signature')?80:560);
                       const frames=[first];
                       if(type.includes('signature')){
-                        const offsets=first.phase==='native'?[290,520,790]:[440,900,1450];
+                        const offsets=first.phase==='native'?[290,520,790]:[270,590,1050];
                         for(const t of offsets)frames.push(__NL_COMBAT_IDENTITY_QA__.captureAt(t));
                       }
                       const after=JSON.stringify({game:q.getGame(),events:b.events,p:b.p,e:b.e});

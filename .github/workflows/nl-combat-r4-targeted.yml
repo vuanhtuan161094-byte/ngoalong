@@ -36,7 +36,7 @@ jobs:
           run-id: 48698296223
           name: nl-r91-save-09bcde15ec956dee2572ad7269e9dab031082133
           path: ${{ runner.temp }}/r91-save
-      - name: Measure 36 paired native encounters and one legal earned battle
+      - name: Verify integer HP, 27 targeted native matches and 4 earned scale/order forks
         run: python tools/game-production/nl_combat_r4_targeted.py --evidence "${{ runner.temp }}/r91-save"
       - uses: actions/upload-artifact@v4
         if: always()

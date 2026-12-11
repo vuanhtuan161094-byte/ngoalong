@@ -32,6 +32,22 @@ function classifyAction(event,rows,actor){
  const shape=distinct>1?(new Set(enemy.map(r=>Math.floor(r.slot/3))).size===1?'row':new Set(enemy.map(r=>r.slot%3)).size===1?'column':'spread'):distinct===1?'single':'none';
  return {role,traits,shape,targetCount:distinct,actorTroop:actor?.troop||actor?.type||null};
 }
+// R5 root: quantize exactly once at the OUTERMOST unit constructor,
+// after equipment, seals, training, troop capacity and hero development.
+// All existing P2 state mutators consume whole HP; no Save/replay migration.
+// A live unit with positive fractional construction HP remains alive at 1.
+function normalizeConstructedHp(u){
+ if(!u||!Number.isFinite(u.maxHp)||!Number.isFinite(u.hp))return u;
+ u.maxHp=Math.max(1,Math.round(u.maxHp));
+ u.hp=u.hp>0?Math.max(1,Math.min(u.maxHp,Math.round(u.hp))):0;
+ u.alive=u.hp>0;
+ return u;
+}
+const r5PriorUnit=p2Unit;
+p2Unit=function(id,team,slot,stage){
+ const u=r5PriorUnit.apply(this,arguments);
+ return battle?.mode==='cltq'||battle?.replay?u:normalizeConstructedHp(u);
+};
 const origFrame=p2ApplyFrame;
 p2ApplyFrame=function(event){
  const result=origFrame.apply(this,arguments);

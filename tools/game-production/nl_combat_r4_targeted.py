@@ -19,14 +19,19 @@ def instrument(s):
     # Add external measurements only. Do not change hit object, combat state,
     # random sequence, ordering, native formula, or Save/receipt authority.
     a="return {team:t.team,slot:t.slot,number:'-'+actual,amount:actual,crit:critical,kind};"
-    s=once(s,a,"""if(window.__NL_R4_TRACE__)window.__NL_R4_TRACE__.base.push({
+    s=once(s,a,"""if(opts.nlR5RawProbe)opts.nlR5RawProbe.raw=damage;
+    if(window.__NL_R4_TRACE__)window.__NL_R4_TRACE__.base.push({
       actor:a.id,actorTeam:a.team,actorSlot:a.slot,target:t.id,targetTeam:t.team,targetSlot:t.slot,
       round:battle?.round,kind,mult,attackerPower,defenderPower,advantage,variance,critical,
       beforeHp:t.hp+actual,raw:damage,applied:actual
     });
     """+a)
+    # Optional D39 candidate uses the SAME raw hit calculation, no extra RNG.
+    # Only the temporary instrumented HTML can select it.
+    s=once(s," let hit;\n if(skillAccuracy", " let hit;\n if(window.__NL_R5_UNCAP_PROBE__===true)opts={...opts,nlR5RawProbe:{}};\n if(skillAccuracy")
     b="const rawDamage=baseRawDamage*(100+moraleBonus)/100;"
-    s=once(s,b,b+"""
+    s=once(s,b,"""const rawDamage=(window.__NL_R5_UNCAP_PROBE__===true&&baseRawDamage>0&&Number.isFinite(opts.nlR5RawProbe?.raw)?opts.nlR5RawProbe.raw:baseRawDamage)*(100+moraleBonus)/100;
+    """+"""
     if(window.__NL_R4_TRACE__)window.__NL_R4_TRACE__.mobile.push({
       actor:attacker.id,actorTeam:attacker.team,actorSlot:attacker.slot,
       target:target.id,targetTeam:target.team,targetSlot:target.slot,
@@ -92,6 +97,7 @@ MEASURE=r"""()=>{
   survival:sum(b.p,'hp')/Math.max(1,sum(b.p,'maxHp')),casualties:sum(losses,'casualties'),losses,
   reportOK:!!report&&report.won===b.won&&losses.every(r=>r.initial-r.casualties===r.remaining),
   version:q.getGame().version,stats:Object.values(stats),events,rawTrace:{base,mobile},
+  integerHp:[b.opening,...b.events.map(e=>e.state),{p:b.p,e:b.e}].filter(Boolean).every(st=>['p','e'].every(t=>(st[t]||[]).every(u=>Number.isSafeInteger(u.hp)&&Number.isSafeInteger(u.maxHp)&&u.hp>=0&&u.hp<=u.maxHp))),
   traceSummary:{baseHits:base.length,mobileHits:mobile.length,baseOverkillRows:base.filter(h=>h.raw>h.applied).length,
    baseRaw:sum(base,'raw'),baseApplied:sum(base,'applied'),afterMorale:sum(mobile,'afterMorale'),mobileSettled:sum(mobile,'settled')}};
 }"""
@@ -108,7 +114,7 @@ def main(evidence):
     fixed=datetime.fromtimestamp(fixture["lastTick"]/1000,timezone.utc)
     result={"head":subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),
         "canonicalSha256":production_sha,"earnedFixtureSha256":SOURCE_SHA,
-        "classification":"QA_MEASUREMENT_ONLY_NO_COEFFICIENT_CHANGE","trials":[],"earned":None}
+        "classification":"R5_HP_ROOT_FIX_WITH_ISOLATED_SCALE_AND_ORDER_CANDIDATES","trials":[],"earned":None,"earnedCandidates":[]}
     errors=[]
     try:
         with tempfile.TemporaryDirectory(prefix="nl-r4-") as tmp:
@@ -145,7 +151,7 @@ def main(evidence):
                 }""")
                 for stage in [2,5,8]:
                     for seed in [8675309,8780038,8884767]:
-                        for variant in ["baseline","family-only","position-only","drum-only"]:
+                        for variant in (["baseline"] if stage==2 else ["baseline","family-only","position-only","drum-only"]):
                             setup=page.evaluate("""({stage,seed,variant})=>{
                               const q=__P2_QA__,g=structuredClone(window.__NL_R4_FIXTURE__);
                               q.closeBattle('city');
@@ -173,21 +179,38 @@ def main(evidence):
                             }""",{"stage":stage,"seed":seed,"variant":variant})
                             row={**setup,**page.evaluate(MEASURE)}
                             result["trials"].append(row)
-                            assert row["finished"] and row["reportOK"] and row["version"]==5,row["stage"]
+                            assert row["finished"] and row["reportOK"] and row["version"]==5 and row["integerHp"],(row["stage"],row["variant"],"HP contract")
                             print("R4",json.dumps({k:row[k] for k in ("stage","seed","variant","won","rounds","casualties","survival","traceSummary")},ensure_ascii=False),flush=True)
                     # Check all paired native opponent stats, owned gear and levels.
                     for seed in [8675309,8780038,8884767]:
                         pair=[r for r in result["trials"] if r["stage"]==stage and r["seed"]==seed]
-                        assert len(pair)==4
+                        assert len(pair)==(1 if stage==2 else 4)
                         base=pair[0]
                         for other in pair[1:]:
                             assert other["opening"]["e"]==base["opening"]["e"],("enemy drift",stage,seed,other["variant"])
                             assert other["owned"]==base["owned"],("owned drift",stage,seed,other["variant"])
+                # Direct boundary probes on the real native hit path: former
+                # fractional ghost, ordinary lethal hit, actual P2 ironwall.
+                root=page.evaluate("""()=>{
+                  const q=__P2_QA__;q.closeBattle('city');q.setGame(structuredClone(window.__NL_R4_FIXTURE__));
+                  q.beginBattle(2,'campaign');const b=q.debugBattle();b.next=Date.now()+999999;
+                  const a=b.e[0],t=b.p[0],rows=[];
+                  for(const hp of [.37760000000002947,1,12]){
+                    t.effects=[];t.hp=hp;t.alive=true;b.seed=8675309;
+                    const h=q.p2Hit(a,t,'physical',10);
+                    rows.push({hp,amount:h.amount,after:t.hp,alive:t.alive});
+                  }
+                  return rows;
+                }""")
+                result["rootProbes"]=root
+                assert all(x["after"]==0 and not x["alive"] for x in root),root
                 page.close()
-                # Exact earned day420: no fabricated clear, currency, hero level,
-                # army or replay. One real next legal Mobile NPC only.
-                page=open_page()
-                earned=page.evaluate("""g=>{
+                # Exact earned day420: independent disposable contexts.
+                # Same native paid refill, target, seed; no fake progression.
+                for profile,uncap in [(None,False),("conservative",False),("expressive",False),(None,True)]:
+                    page=open_page()
+                    page.evaluate("x=>{window.__NL_R5_SCALE_PROFILE__=x.profile;window.__NL_R5_UNCAP_PROBE__=x.uncap;}",{"profile":profile,"uncap":uncap})
+                    earned=page.evaluate("""g=>{
                   const q=__P2_QA__,c=__NL_CONTENT_C_QA__;
                   q.setGame(g);
                   const start=q.getGame(),team=start.slots.filter(Boolean),calls=[];
@@ -212,12 +235,15 @@ def main(evidence):
                   q.skipBattle();
                   return {...receipt,launched:true};
                 }""",fixture)
-                if earned["launched"]:
-                    earned["battle"]=page.evaluate(MEASURE)
-                    assert earned["battle"]["finished"] and earned["battle"]["reportOK"] and earned["battle"]["version"]==5
-                result["earned"]=earned
-                print("R4 EARNED",json.dumps({k:v for k,v in earned.items() if k!="battle"},ensure_ascii=False),flush=True)
-                page.close();browser.close()
+                    if earned["launched"]:
+                        earned["battle"]=page.evaluate(MEASURE)
+                        assert earned["battle"]["finished"] and earned["battle"]["reportOK"] and earned["battle"]["version"]==5 and earned["battle"]["integerHp"],"earned HP contract"
+                    earned["profile"]=profile or ("raw-order" if uncap else "current")
+                    if profile is None and not uncap:result["earned"]=earned
+                    else:result["earnedCandidates"].append(earned)
+                    print("R5 EARNED",json.dumps({**{k:v for k,v in earned.items() if k not in ("battle","calls")},"measurement":{k:earned["battle"][k] for k in ("won","rounds","casualties","survival","traceSummary")} if earned["launched"] else None},ensure_ascii=False),flush=True)
+                    page.close()
+                browser.close()
         assert not errors,errors
         result["completed"]=True
     finally:
