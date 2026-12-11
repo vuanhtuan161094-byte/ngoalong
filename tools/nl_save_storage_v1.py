@@ -28,6 +28,9 @@ def apply_save_storage(source):
         anchor="function nlDecodeSavedReports(record){"
         if source.count(anchor)!=1:raise ValueError("R10 decode anchor drift")
         source=source.replace(anchor,codec+"\n"+anchor,1)
+    # Also accept an HTML already assembled by the previous R10 builder.
+    source=source.replace("try{return nlDecodeSavedReports(value);}catch(e){\n  // Keep the original raw archive", "try{return nlLeanSaveRecord(nlDecodeSavedReports(value));}catch(e){\n  // Keep the original raw archive",1)
+    source=source.replace("nlSaveBlockedRaw:JSON.stringify(game,null,2);let blob", "nlSaveBlockedRaw:JSON.stringify(nlLeanSaveRecord(game),null,2);let blob",1)
     source=change(source,
         "function nlDecodeSavedReports(record){\n if(!record||record.battleReportsEncoding!=='keys-v1')return record;",
         """function nlDecodeSavedReports(record){
@@ -51,7 +54,7 @@ def apply_save_storage(source):
  try{raw=localStorage.getItem(STORAGE);if(raw===null)return fresh();value=JSON.parse(raw);}
  catch(e){nlSaveBlock(raw);return fresh();}
  if(!(value&&(value.version===1||value.version===2||value.version===3||value.version===4||value.version===5)&&value.buildings&&value.hero&&Array.isArray(value.slots)&&Array.isArray(value.roster)&&value.slots.length===9)){nlSaveBlock(raw);return fresh();}
- try{return nlDecodeSavedReports(value);}catch(e){
+ try{return nlLeanSaveRecord(nlDecodeSavedReports(value));}catch(e){
   // Keep the original raw archive byte-for-byte, block ALL automatic writes.
   // In-memory core recovery permits exporting the protected original file.
   nlSaveBlock(raw);value.battleReports=[];delete value.battleReportsEncoding;delete value.battleReportKeyTable;return value;
@@ -62,7 +65,7 @@ def apply_save_storage(source):
         "function save(){return nlSavePersist(game);}","atomic persist")
     source=change(source,
         "function exportSave(){save();let blob=new Blob([JSON.stringify(game,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');",
-        "function exportSave(){if(!nlSaveReadBlocked)save();const text=nlSaveReadBlocked&&nlSaveBlockedRaw!==null?nlSaveBlockedRaw:JSON.stringify(game,null,2);let blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');","portable export / raw recovery")
+        "function exportSave(){if(!nlSaveReadBlocked)save();const text=nlSaveReadBlocked&&nlSaveBlockedRaw!==null?nlSaveBlockedRaw:JSON.stringify(nlLeanSaveRecord(game),null,2);let blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');","portable export / raw recovery")
     source=change(source,
         "function resetSave(){if(!confirm('Xóa toàn bộ tiến độ và chơi lại từ đầu?'))return;",
         "function resetSave(){if(nlSaveReadBlocked)return toast('Hãy xuất Save gốc hoặc nhập Save hợp lệ trước.');if(!confirm('Xóa toàn bộ tiến độ và chơi lại từ đầu?'))return;","block destructive reset while protected")
@@ -93,4 +96,14 @@ def apply_save_storage(source):
    if(nlSaveReadBlocked)nlSaveWarning('Save đang được bảo vệ do lỗi đọc. Xuất bản lưu gốc hoặc nhập bản lưu hợp lệ.');
    // Rendering may invoke legacy save hooks; stage rollback rendering as well.
    nlSaveImportPending=true;try{render();}catch{}finally{nlSaveImportPending=false;}""","rollback without overwriting original")
+    source=change(source,"data=nlDecodeSavedReports(data);","data=nlLeanSaveRecord(nlDecodeSavedReports(data));","lean legacy import")
+    source=change(source,"game=nlDecodeSavedReports(g);hydrateExtension();","game=nlLeanSaveRecord(nlDecodeSavedReports(g));hydrateExtension();","lean QA fixture import")
+    source=change(source,"game.battleReports=game.battleReports.slice(0,5);game.version=4;save();","game.battleReports=game.battleReports.slice(0,10);game.version=4;save();","ten retained summaries")
+    source=change(source,"game.battleReports.unshift(report);game.battleReports=game.battleReports.slice(0,5);battle.report=report;","game.battleReports=nlLeanReportList(game.battleReports);game.battleReports.unshift(report);game.battleReports=game.battleReports.slice(0,10);battle.report=report;","one transient full report")
+    start="function renderReplays(){"
+    end="function p2LoadReplayFrame(idx){"
+    if source.count(start)!=1 or source.count(end)!=1:
+        raise ValueError("R10.1 report renderer anchor drift")
+    a=source.index(start);b=source.index(end,a)
+    source=source[:a]+"function renderReplays(){return nlLeanRenderReports();}\n"+source[b:]
     return source

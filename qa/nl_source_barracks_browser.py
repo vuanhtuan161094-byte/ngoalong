@@ -22,10 +22,13 @@ def run():
      page.locator('#rc-open-menu').click()
     menu.locator('.nav[data-tab="barracks"]').click()
    page.wait_for_function("window.__NL_ART_D2_QA__?.sourceReady()",timeout=120000)
-   page.wait_for_function("document.querySelectorAll('#view .nlw-source-preview').length>=6",timeout=45000)
-   count=page.locator('#view .nlw-source-preview').count()
-   ids=page.locator('#view .nlw-source-preview').evaluate_all('(els)=>els.map(x=>x.dataset.sourceAtlas)')
-   assert count>=6 and all(s.startswith('BZ') for s in ids),(width,count,ids)
+   # A02 mounts a paginated roster of animated native canvases, not the retired .nlw-unit cards.
+   selector='#view .nl-a02-mini-sprite[data-source-atlas]:visible'
+   page.wait_for_function("Array.from(document.querySelectorAll('#view .nl-a02-mini-sprite[data-source-atlas]')).filter(c=>c.offsetWidth&&c.offsetHeight).length>=6",timeout=45000)
+   count=page.locator(selector).count()
+   ids=page.locator(selector).evaluate_all('(els)=>els.map(x=>x.dataset.sourceAtlas)')
+   pixels=page.locator(selector).evaluate_all('(els)=>els.map(c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>24))')
+   assert count>=6 and all(s.startswith('BZ') for s in ids) and all(pixels),(width,count,ids,pixels)
    page.screenshot(path=str(ROOT/'qa'/f'wly2-barracks-{width}.png'),full_page=False)
    print('PASS source Barracks preview',width,count,ids,flush=True)
    page.close()

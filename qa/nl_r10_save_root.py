@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""R10 real Chromium, exact R9.1 day420 Save, no replay/settlement changes."""
+"""R10.1 Chromium: exact R9.1 Save420 migration, lean history and R10 protection."""
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from threading import Thread
@@ -37,6 +37,16 @@ def main(evidence):
     origin=f"http://127.0.0.1:{server.server_port}"
     def critical(g):
         return {k:g.get(k) for k in ("version","silver","grain","reserve","hero","slots","roster","gear","items","cleared","towerFloor","battleReports","technology","formation")}
+    def core(g):
+        return {k:v for k,v in critical(g).items() if k!="battleReports"}
+    def summaries_match(new,old):
+        rows=new["battleReports"];source=old["battleReports"][:10]
+        fields=("id","created","stage","mode","won","formation","seed","turns","rounds","loot","rewards","troopLosses")
+        return len(rows)==len(source) and all(
+            a.get("summaryVersion")==1 and not any(k in a for k in ("events","opening","final"))
+            and all(a.get(k)==b.get(k) for k in fields)
+            and (not isinstance(b.get("final",{}).get("e"),list) or a.get("enemyDefeated")==sum(u["hp"]<=0 for u in b["final"]["e"]))
+            for a,b in zip(rows,source))
     try:
         with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
             launch={"headless":True,"args":["--no-sandbox","--disable-dev-shm-usage"]}
@@ -74,35 +84,47 @@ def main(evidence):
             import_file(page,source)
             page.get_by_text("Đã nhập Save và tiếp tục tại Thành Trì.",exact=False).wait_for(timeout=120000)
             restored=live(page)
-            check("exact earned day420 core and every report imported",critical(restored)==critical(fixture),{"reportCount":len(restored["battleReports"]),"troops":sum(restored["hero"][i]["troops"] for i in restored["slots"] if i)})
+            check("exact earned day420 core and report metadata migrated",core(restored)==core(fixture) and summaries_match(restored,fixture),{"reportCount":len(restored["battleReports"])})
             check("native persist succeeds",page.evaluate("()=>window.__P2_QA__.persist()") is True)
             packed=raw(page);envelope=json.loads(packed)
-            check("real localStorage compact envelope below 2 million chars",envelope["version"]==5 and envelope["battleReportsEncoding"]=="nl-lz1" and len(packed)<2000000,{"storedChars":len(packed),"reportUtf8Bytes":envelope["battleReports"]["bytes"],"payloadChars":len(envelope["battleReports"]["payload"])})
-            decoded=page.evaluate("key=>window.__P2_QA__.decodeSavedReports(JSON.parse(localStorage.getItem(key)))",KEY)
-            check("decode is exact entire live Save",decoded==live(page))
+            report_bytes=len(json.dumps(envelope["battleReports"],ensure_ascii=False,separators=(",",":")).encode("utf-8"))
+            check("real localStorage contains only bounded summary data",envelope["version"]==5 and "battleReportsEncoding" not in envelope and report_bytes<=20000 and summaries_match(envelope,fixture),{"storedChars":len(packed),"reportBytes":report_bytes})
+            check("stored Save matches live migrated core",critical(envelope)==critical(restored))
             page.reload(wait_until="domcontentloaded",timeout=180000)
-            check("real browser reload retains exact earned core and reports",critical(live(page))==critical(restored))
-            # Exercise native replay for every persisted frame, no resolver/reward.
-            replay=page.evaluate("""()=>{
-              const q=window.__P2_QA__,g=q.getGame(),reports=g.battleReports,rows=[];
-              const before=JSON.stringify(g);
-              for(const r of reports){
-                q.p2OpenReplay(r);let ok=true;
-                for(let i=0;i<=r.events.length;i++){
-                  q.p2LoadReplayFrame(i);const b=q.debugBattle(),s=i?r.events[i-1].state:r.opening;
-                  if(!b?.replay||JSON.stringify(b.p)!==JSON.stringify(s.p)||JSON.stringify(b.e)!==JSON.stringify(s.e)){ok=false;break;}
-                }
-                q.closeBattle('city');rows.push({id:r.id,frames:r.events.length+1,ok});
-              }
-              const a=q.getGame();return {rows,unchanged:before===JSON.stringify(a)};
-            }""")
-            check("all existing reports replay every recorded frame without state mutation",replay["unchanged"] and len(replay["rows"])==5 and all(r["ok"] for r in replay["rows"]),replay)
+            check("real browser reload retains exact earned core and summaries",critical(live(page))==critical(restored))
+            # Build a real R10-format archive with the unchanged legacy codec; do not use it for new writes.
+            legacy_packed=page.evaluate("r=>JSON.stringify({...r,battleReportsEncoding:'nl-lz1',battleReports:NL_SAVE_CODEC.encode(JSON.stringify(r.battleReports))})",fixture)
+            # Verify all retained report statistics against the source events, not the migrated object.
+            def damage_by_slot(r):
+                sums={u["slot"]:{"damage":0,"healing":0} for u in r["opening"]["p"]}
+                for e in r["events"]:
+                    if e.get("actorTeam")!="p" or e.get("actorSlot") not in sums:continue
+                    s=sums[e["actorSlot"]]
+                    for h in e.get("hits",[]):
+                        v=h.get("amount",0)
+                        if not isinstance(v,(int,float)) or v<=0:continue
+                        if h.get("heal") or h.get("kind")=="heal":
+                            if h.get("team")=="p":s["healing"]+=v
+                        elif h.get("team")=="e":s["damage"]+=v
+                return sums
+            check("hero statistics agree with original native recorded hit rows",all(
+                {u["slot"]:{"damage":u["damage"],"healing":u["healing"]} for u in a["heroStats"]}==damage_by_slot(b)
+                for a,b in zip(restored["battleReports"],fixture["battleReports"])))
+            # Same-page import of 12 distinct summaries exercises retention without another long simulation.
+            stress=json.loads(json.dumps(restored));stress["battleReports"]=[{**restored["battleReports"][0],"id":"lean-"+str(i)} for i in range(12)]
+            stressfile=Path(tmp)/"lean-cap.json";stressfile.write_text(json.dumps(stress,ensure_ascii=False),encoding="utf-8")
+            import_file(page,stressfile)
+            page.get_by_text("Đã nhập Save và tiếp tục tại Thành Trì.",exact=False).wait_for(timeout=120000)
+            check("retention keeps exactly ten newest-first summaries", [r["id"] for r in live(page)["battleReports"]]==["lean-"+str(i) for i in range(10)])
+            import_file(page,source)
+            page.get_by_text("Đã nhập Save và tiếp tục tại Thành Trì.",exact=False).wait_for(timeout=120000)
+            check("original fixture reimport restores expected summary set",critical(live(page))==critical(restored))
             export_button=open_journal(page)
             with page.expect_download(timeout=120000) as event:
                 export_button.click()
             export=Path(tmp)/"r10-export.json";event.value.save_as(export)
             portable=json.loads(export.read_text(encoding="utf-8"))
-            check("portable export retains unpacked Save v5 and all replay fields",critical(portable)==critical(restored) and "battleReportsEncoding" not in portable)
+            check("portable export retains Save v5 and all summary fields",critical(portable)==critical(restored) and "battleReportsEncoding" not in portable)
             import_file(page,export)
             page.get_by_text("Đã nhập Save và tiếp tục tại Thành Trì.",exact=False).wait_for(timeout=120000)
             check("portable exported Save reimports with all earned core and reports",critical(live(page))==critical(restored))
@@ -122,18 +144,18 @@ def main(evidence):
             check("save recovers after quota obstruction removed",page.evaluate("()=>window.__P2_QA__.persist()") is True and page.locator("#nl-save-storage-warning").count()==0)
             packed=raw(page);ctx.close()
             # Cold-start and import from both formats.
-            ctx,page=open_page(packed)
-            check("cold startup of compressed Save",critical(live(page))==critical(restored))
-            compressed_file=Path(tmp)/"r10-packed.json";compressed_file.write_text(packed,encoding="utf-8")
+            ctx,page=open_page(legacy_packed)
+            check("cold startup of legacy compressed Save migrates summaries",critical(live(page))==critical(restored))
+            compressed_file=Path(tmp)/"r10-packed.json";compressed_file.write_text(legacy_packed,encoding="utf-8")
             import_file(page,compressed_file)
             page.get_by_text("Đã nhập Save và tiếp tục tại Thành Trì.",exact=False).wait_for(timeout=120000)
             check("compressed import uses native validated transfer",critical(live(page))==critical(restored))
             ctx.close()
             ctx,page=open_page(old_raw)
             old_state=page.evaluate("raw=>window.__P2_QA__.decodeSavedReports(JSON.parse(raw))",old_raw)
-            check("real old keys-v1 Save opens without dropping reports",critical(live(page))==critical(old_state))
+            check("real old keys-v1 Save opens and retains report metadata",core(live(page))==core(old_state) and summaries_match(live(page),old_state))
             ctx.close()
-            corrupt=json.loads(packed);corrupt["battleReports"]["crc32"]^=1
+            corrupt=json.loads(legacy_packed);corrupt["battleReports"]["crc32"]^=1
             corrupt_raw=json.dumps(corrupt,ensure_ascii=False,separators=(",",":"))
             ctx,page=open_page(corrupt_raw)
             check("bad checksum protects original storage instead of resetting",raw(page)==corrupt_raw and page.evaluate("()=>window.__P2_QA__.persist()") is False and page.locator("#nl-save-storage-warning").is_visible())

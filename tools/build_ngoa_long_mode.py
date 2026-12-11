@@ -286,7 +286,7 @@ const foot=game.roster.filter(id=>HEROES[id]?.type==='infantry').map(id=>`<div c
 };
 const nlBaseRenderCampaign=renderCampaign;
 renderCampaign=function(){
-  return nlBaseRenderCampaign().replace('Lõi P3: Bộ thắng Kỵ · Kỵ thắng Cung · Cung thắng Bộ; cột 3 là tuyến trước; cung ưu tiên hàng sau. Sĩ khí 100 kích hoạt chiến pháp riêng. Trống tăng sĩ khí, bỏ sát thương. Có lưu replay từng lượt.','Bộ → Thương → Kỵ → Bộ. Cung đánh xa; Quan Văn hỗ trợ. Sĩ khí 100 kích hoạt chiến pháp; hiệu ứng khóa quân tâm có thể chặn tăng sĩ khí. 6 trận pháp / 24 phương án, replay đọc sự kiện đã lưu.');
+  return nlBaseRenderCampaign().replace('Lõi P3: Bộ thắng Kỵ · Kỵ thắng Cung · Cung thắng Bộ; cột 3 là tuyến trước; cung ưu tiên hàng sau. Sĩ khí 100 kích hoạt chiến pháp riêng. Trống tăng sĩ khí, bỏ sát thương. Có lưu replay từng lượt.','Bộ → Thương → Kỵ → Bộ. Cung đánh xa; Quan Văn hỗ trợ. Sĩ khí 100 kích hoạt chiến pháp; hiệu ứng khóa quân tâm có thể chặn tăng sĩ khí. 6 trận pháp / 24 phương án; lưu 10 chiến báo tóm tắt.');
 };
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-nl-spear]');if(!button||button.disabled)return;

@@ -643,8 +643,8 @@ premiumPaintHeroTroops=function(){
   const ctx=c.getContext('2d');if(!ctx)continue;ctx.clearRect(0,0,c.width,c.height);
   const u={team:'p',troop:c.dataset.premiumTroop},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImages.get(id),clip=a&&(a.clips.idle||a.clips.stand||a.clips.attack);
   const frame=Math.floor(performance.now()/160);
-  if(a&&ready(im)&&clip?.length)atlasCel(ctx,id,a,clip[frame%clip.length],50,108,90,102);
-  else rasterCel(ctx,f,'p',{action:'idle',frame:frame%4,moving:false,elapsed:0},50,104,90,102,0);
+  if(a&&ready(im)&&clip?.length&&atlasCel(ctx,id,a,clip[frame%clip.length],50,108,90,102)){c.dataset.sourceAtlas=id;}
+  else {delete c.dataset.sourceAtlas;rasterCel(ctx,f,'p',{action:'idle',frame:frame%4,moving:false,elapsed:0},50,104,90,102,0);}
  }
 };
 premiumPreviewTimer=setInterval(premiumPaintHeroTroops,120);

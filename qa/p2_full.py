@@ -79,7 +79,7 @@ def run():
   check('replay does not append new report',len(state_after['battleReports'])==1)
   visible_window(page,'[data-end-battle]').click()
   check('replay listing visible',page.locator('[data-watch-replay="0"]').count()==1)
-  # Replay persists in storage, reload context
+  # Only the bounded summary persists; replay is session-only.
   persisted=page.evaluate("__P2_TEST_DATA__['muu_dinh_tam_quoc_v1']")
   # use a fresh document to avoid duplicate global declarations during set_content
   html2=HTML.replace('const __data={};','const __data='+json.dumps({'muu_dinh_tam_quoc_v1':persisted},ensure_ascii=False)+';')
@@ -87,9 +87,8 @@ def run():
   loaded=page.evaluate('window.__P2_QA__.getGame()')
   check('V0.3 cross-document save roundtrip',len(loaded['battleReports'])==1 and loaded['troopModes'].get('liu')=='drum')
   click_game_tab(page, "replays")
-  visible_window(page,'[data-watch-replay="0"]').click()
-  check('stored report remains replayable after reload',page.evaluate('window.__P2_QA__.getBattle().replay'))
-  visible_window(page,'[data-end-battle]').click()
+  check('stored report is a visible summary after reload',page.locator('[data-nl-lean-report="0"]').count()==1 and loaded['battleReports'][0]['summaryVersion']==1)
+  check('no replay snapshots or replay button survive reload',not any(k in loaded['battleReports'][0] for k in ('events','opening','final')) and page.locator('[data-watch-replay]').count()==0)
   # v2 save migrations, strip p2 and downgrade
   v2=json.loads(persisted);v2['version']=2;v2.pop('troopModes',None);v2.pop('battleReports',None)
   # Keep the migration assertion independent of the live production timer.
