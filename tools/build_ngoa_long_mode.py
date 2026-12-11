@@ -436,6 +436,8 @@ def replace_marked_block(source: str, start: str, end: str, replacement: str, wh
     return source[:start_at] + replacement.strip("\n") + source[end_at:]
 
 def build(source: str) -> str:
+    from nl_save_storage_v1 import apply_save_storage
+    source = apply_save_storage(source)
     pack = runtime_pack(load_pack(ROOT))
     data_json = json.dumps(pack, ensure_ascii=False, separators=(",", ":"))
     source = prepare_combat_data_bindings(source)

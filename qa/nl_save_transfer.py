@@ -188,7 +188,7 @@ def main() -> int:
                     recovery_page.on("pageerror", lambda error: errors.append(str(error)))
                     recovery_page.clock.set_fixed_time(fixed_time)
                     recovery_page.add_init_script(
-                        "window.__NL_SAVE_TRANSFER_STARTUP_RAW__=localStorage.getItem("
+                        "window.__P2_ENABLE_QA__=true;window.__NL_SAVE_TRANSFER_STARTUP_RAW__=localStorage.getItem("
                         + json.dumps(SAVE_KEY) + ");"
                     )
                     recovery_page.goto(url, wait_until="domcontentloaded")
@@ -197,46 +197,30 @@ def main() -> int:
                         recovery_page.evaluate("()=>window.__NL_SAVE_TRANSFER_STARTUP_RAW__")
                         == damaged_raw,
                     )
-                    recovered_predicate = """([key,silver])=>{
-                        const raw=localStorage.getItem(key);
-                        if(!raw)return false;
-                        const game=JSON.parse(raw);
-                        return game.version===5&&game.silver===silver&&
-                          JSON.stringify(game.cleared)==='[1,2]'&&
-                          game.battleReportsEncoding==='keys-v1'&&
-                          Array.isArray(game.battleReports)&&game.battleReports.length===0;
-                    }"""
-                    def wait_recovered():
-                        try:
-                            recovery_page.wait_for_function(
-                                recovered_predicate, arg=[SAVE_KEY, legacy["silver"]]
-                            )
-                        except PlaywrightTimeoutError:
-                            print("SAVE RECOVERY STATE", recovery_page.evaluate(
-                                """key=>{const g=JSON.parse(localStorage.getItem(key)||'null');
-                                  return {version:g?.version,silver:g?.silver,grain:g?.grain,
-                                  cleared:g?.cleared,lastTick:g?.lastTick,now:Date.now(),
-                                  encoding:g?.battleReportsEncoding,
-                                  reports:g?.battleReports?.length};}""", SAVE_KEY
-                            ), "errors", errors, flush=True)
-                            raise
-                    wait_recovered()
-                    recovered = recovery_page.evaluate(
-                        """key=>JSON.parse(localStorage.getItem(key))""", SAVE_KEY
+                    recovered = recovery_page.evaluate("()=>window.__P2_QA__.getGame()") if recovery_page.evaluate("!!window.__P2_QA__") else None
+                    # Existing invalid legacy archive must not be silently discarded.
+                    # Core is recoverable in memory; raw storage remains protected.
+                    check(
+                        "Damaged legacy replay archive is retained byte-for-byte",
+                        recovery_page.evaluate("key=>localStorage.getItem(key)", SAVE_KEY) == damaged_raw
+                        and recovery_page.locator("#nl-save-storage-warning").is_visible(),
                     )
                     check(
-                        "Damaged replay archive preserves Save v5 campaign state",
-                        recovered["version"] == 5
-                        and recovered["silver"] == legacy["silver"]
-                        and recovered["grain"] == preserved["grain"]
-                        and recovered["cleared"] == legacy["cleared"]
-                        and recovered["roster"] == preserved["roster"]
-                        and recovered["slots"] == preserved["slots"]
-                        and recovered["battleReports"] == [],
+                        "Damaged legacy archive preserves core and blocks overwrite",
+                        recovered is not None and recovered["version"]==5
+                        and recovered["silver"]==legacy["silver"]
+                        and recovered["grain"]==preserved["grain"]
+                        and recovered["cleared"]==legacy["cleared"]
+                        and recovered["roster"]==preserved["roster"]
+                        and recovered["slots"]==preserved["slots"]
+                        and recovered["battleReports"]==[]
+                        and recovery_page.evaluate("()=>window.__P2_QA__.persist()") is False
+                        and recovery_page.evaluate("key=>localStorage.getItem(key)", SAVE_KEY)==damaged_raw,
                     )
                     recovery_page.reload(wait_until="domcontentloaded")
-                    wait_recovered()
-                    check("Recovered Save v5 survives real browser reload", True)
+                    check("Damaged legacy original survives real browser reload",
+                          recovery_page.evaluate("key=>localStorage.getItem(key)", SAVE_KEY)==damaged_raw
+                          and recovery_page.locator("#nl-save-storage-warning").is_visible())
                 finally:
                     recovery_context.close()
                 check("No uncaught browser errors", not errors)

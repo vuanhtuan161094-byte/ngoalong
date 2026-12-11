@@ -1,0 +1,55 @@
+name: NL-R10 Save root acceptance
+on:
+  push:
+    branches: [feature/ngoalong-v1-complete]
+    paths:
+      - 'tools/nl_save_storage_v1.*'
+      - 'qa/nl_r10_save_root.py'
+      - '.github/workflows/nl-r10-save-root.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  exact:
+    if: github.ref == 'refs/heads/feature/ngoalong-v1-complete'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate source
+        run: |
+          node --check tools/nl_save_storage_v1.js
+          python -m py_compile tools/nl_save_storage_v1.py qa/nl_r10_save_root.py qa/nl_save_transfer.py
+      - name: Prepare identical hash-pinned production assets
+        uses: ./.github/actions/ngoalong-canonical-assets
+      - name: Build canonical ONE GAME
+        run: |
+          python tools/luna/final/production.py build
+          git rev-parse HEAD
+          sha256sum index.html
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps chromium
+      - name: Retrieve exact R9.1 Save420 evidence
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48698296223
+          name: nl-r91-save-09bcde15ec956dee2572ad7269e9dab031082133
+          path: ${{ runner.temp }}/r91-save
+      - name: Verify exact Save420 storage, transfer and replay
+        run: python qa/nl_r10_save_root.py --evidence "${{ runner.temp }}/r91-save"
+      - name: Legacy Save transfer and protected corrupt archive
+        run: python qa/nl_save_transfer.py
+      - name: Upload evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nl-r10-save-${{ github.sha }}
+          path: qa/nl-r10-save/
+          if-no-files-found: warn
