@@ -1,0 +1,53 @@
+name: NL-R9 native P2 calibration lab
+on:
+  push:
+    branches: [feature/ngoalong-v1-complete]
+    paths:
+      - 'qa/nl_r9_native_calibration.py'
+      - '.github/workflows/nl-r9-native-calibration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    if: github.ref == 'refs/heads/feature/ngoalong-v1-complete'
+    name: Native P2 ${{ matrix.track }} earned trajectory
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - track: campaign
+            days: 650
+          - track: tower
+            days: 200
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate lab syntax and production control
+        run: |
+          python -m py_compile qa/nl_r9_native_calibration.py
+          python tools/luna/final/production.py selftest
+      - name: Prepare identical hash-pinned production assets
+        uses: ./.github/actions/ngoalong-canonical-assets
+      - name: Build canonical game for measurement only
+        run: |
+          python tools/luna/final/production.py build
+          git rev-parse HEAD
+          sha256sum index.html
+      - name: Install browser
+        run: |
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps chromium
+      - name: Measure native P2 on legal earned Saves
+        run: python qa/nl_r9_native_calibration.py --track ${{ matrix.track }} --days ${{ matrix.days }}
+      - name: Upload raw lab evidence (not a player candidate)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nl-r9-${{ matrix.track }}-${{ github.sha }}
+          path: qa/nl-r9-${{ matrix.track }}/
+          if-no-files-found: warn
