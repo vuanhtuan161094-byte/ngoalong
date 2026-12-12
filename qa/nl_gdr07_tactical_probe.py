@@ -14,6 +14,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from functools import partial
 from playwright.sync_api import sync_playwright
+from nl_native_pve_a1_browser import open_page, errors as native_errors
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"qa/nl-gdr07"
@@ -36,6 +37,21 @@ PROBE=r"""() => {
  };
  let b;
  try{
+   // One real native Save-owner transaction, no synthetic wallet or troop grant.
+   const starter=q.getGame(),slot=starter.slots.findIndex(Boolean),hero=starter.slots[slot];
+   if(slot<0)throw Error('NO_STARTER_HERO');
+   const axes=u=>Object.fromEntries(['atk','catk','matk','def','tdef','mdef','hp','maxHp','nlSealHealingMultiplier'].map(k=>[k,u[k]]));
+   const legacyUnit=axes(c.p2Unit(hero,'p',slot,1)),legacyIds=c.gdr08ActiveSealIds(),baseWallet=wallet(),owned0=c.state();
+   const candidate=c.gdr08SealComparators().candidates.find(x=>x.name==='Phòng thủ và hồi phục');
+   const ids=candidate?.projection.entries.map(x=>x.id)||[];
+   if(!c.gdr08CommitDeck(true,ids))throw Error('GDR08_APPLY_FAILED');
+   const deckUnit=axes(c.p2Unit(hero,'p',slot,1)),deckState=q.getGame(),deckIds=c.gdr08ActiveSealIds(),deckWallet=wallet();
+   check('GDR08 finite deck changes actual P2 unit, no wallet or investment change',ids.length===4&&deckIds.length===4&&ids.every(id=>deckIds.includes(id))&&JSON.stringify(deckWallet)===JSON.stringify(baseWallet)&&JSON.stringify(c.state().mobileSealLevels)===JSON.stringify(owned0.mobileSealLevels)&&JSON.stringify(c.state().mobileSealActivations)===JSON.stringify(owned0.mobileSealActivations)&&Math.abs(deckUnit.nlSealHealingMultiplier-candidate.projection.healingMultiplier)<1e-9&&JSON.stringify(legacyUnit)!==JSON.stringify(deckUnit),{legacyUnit,deckUnit,legacyIds,deckIds});
+   q.setGame(structuredClone(deckState));
+   check('GDR08 Save-v5 normalization preserves explicit deck',q.getGame().version===5&&c.gdr08DeckConfig()?.enabled===true&&JSON.stringify(c.gdr08ActiveSealIds())===JSON.stringify(deckIds));
+   if(!c.gdr08CommitDeck(false,[]))throw Error('GDR08_RESTORE_FAILED');
+   check('GDR08 restore legacy exact native stats',JSON.stringify(c.gdr08ActiveSealIds())===JSON.stringify(legacyIds)&&JSON.stringify(axes(c.p2Unit(hero,'p',slot,1)))===JSON.stringify(legacyUnit)&&JSON.stringify(wallet())===JSON.stringify(baseWallet));
+   q.setGame(structuredClone(initial));
    const first=c.nextNpc()?.n,id=first?.id;
    if(!id||!c.readyNpc(id))throw Error('NO_LEGAL_STARTER_NPC');
    const preScout=JSON.stringify(q.getGame()),scout=window.__NL_GDR_NPC_INTEL__(id),postScout=JSON.stringify(q.getGame());
@@ -155,13 +171,15 @@ def main():
         try:
             with sync_playwright() as p:
                 browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
-                page=browser.new_page(viewport={"width":1280,"height":720})
+                native_errors.clear()
+                page=open_page(browser,base_url=Path(tmp).as_uri())
                 page.on("pageerror",lambda exc:errors.append(str(exc)))
-                page.add_init_script("""window.__P2_ENABLE_QA__=true;
-                const fixed=Date.now(),NativeDate=Date;window.Date=class extends NativeDate{
-                constructor(...a){super(...(a.length?a:[fixed]))}static now(){return fixed}};""")
-                page.goto(f"http://127.0.0.1:{server.server_port}/index.html",wait_until="domcontentloaded",timeout=180000)
-                page.wait_for_function("window.__P2_QA__ && window.__NL_CONTENT_C_QA__ && window.__NL_GDR_NPC_INTEL__",timeout=120000)
+                boot=page.evaluate("()=>({ready:document.readyState,qa:window.__P2_ENABLE_QA__===true,p2:!!window.__P2_QA__,content:!!window.__NL_CONTENT_C_QA__,intel:typeof window.__NL_GDR_NPC_INTEL__,title:document.title})")
+                dump(OUT/"boot.json",{**boot,"pageErrors":list(native_errors)})
+                # The prior expression returned the intel function itself; Playwright
+                # invokes callable results with undefined, yielding null forever.
+                page.wait_for_function("()=>!!window.__P2_QA__ && !!window.__NL_CONTENT_C_QA__ && typeof window.__NL_GDR_NPC_INTEL__ === 'function'",timeout=30000)
+                errors.extend(native_errors)
                 result=page.evaluate(PROBE)
                 dump(OUT/"measurements.json",result)
                 dump(OUT/"receipt.json",{**receipt,"pageErrors":errors,"checks":result["checks"],"saveVersion":result["saveVersion"],"rows":len(result["rows"])})
