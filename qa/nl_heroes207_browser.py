@@ -5,6 +5,7 @@ import shutil
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from nl_hero_ui_routes import open_tavern
 
 if hasattr(sys.stdout,"reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8",errors="replace")
@@ -33,7 +34,7 @@ def main():
   check("Hero207 module loaded from the generated single-file index",page.evaluate("Boolean(window.__NL_HERO207_QA__) && window.__NL_HERO207_QA__.count===207"))
   check("preserved 14 old roster identities",page.evaluate("window.__NL_HERO207_QA__.originalHeroesRemainUntouched && window.__NL_R03_QA__.catalog.heroes.length===14"))
   page.locator('.nav[data-tab="heroes"]').click()
-  page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  open_tavern(page)
   check("one unified tavern includes the 207 Hero207 candidates",page.locator('[data-nl-unified-recruit]').count()==1 and page.evaluate("window.__NL_UNIFIED_RECRUIT_QA__.rows().filter(x=>x.originalAdapter==='hero207').length===207"))
   # Existing native tavern: filter by the actual live acquisition state without
   # a new transaction or Save field; accent-free search should resolve the same ID.
@@ -60,7 +61,7 @@ def main():
   original["silver"]=50000
   page.evaluate("(g)=>window.__P2_QA__.setGame(g)",original)
   page.locator('.nav[data-tab="heroes"]').click()
-  page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  open_tavern(page)
   page.locator('[data-nl-recruit-method]').select_option('legacy')
   search=page.locator('[data-nl-recruit-query]')
   search.fill(key);page.locator('[data-nl-recruit-search]').click()
@@ -70,8 +71,8 @@ def main():
   # a navigation action removes it. Verify no new page error and actual route.
   page.locator('[data-nl-recruit-query]').fill(key+" draft")
   error_count=len(errors)
-  check("tavern exposes a visible return to hero development",page.locator('.nlh-system-button[data-nlh-target="hero"]').is_visible())
-  page.locator('.nlh-system-button[data-nlh-target="hero"]').click()
+  check("tavern exposes a visible return to hero development",page.locator('.rc-return-hero:visible').is_visible())
+  page.locator('.rc-return-hero:visible').click()
   # Owner-approved permanent overview replaces the old modal; preserve
   # dirty-search exit, actual native stat access and no reentrant DOM error.
   overview=page.locator('[data-rc-hero-focus="overview"]')
@@ -90,7 +91,7 @@ def main():
   check("selected owned hero remains directly actionable",card.is_visible()
         and card.bounding_box()["height"]>=44
         and card.get_attribute("aria-pressed")=="true")
-  page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  open_tavern(page)
   page.locator('[data-nl-recruit-query]').fill(key)
   page.locator('[data-nl-recruit-query]').press("Enter")
   check("Enter commits the search and restores the eligible candidate",page.locator('[data-nl-unified-recruit-id="'+key+'"]').is_enabled())
@@ -120,7 +121,7 @@ def main():
   page.screenshot(path=str(ROOT/"qa/nl-heroes207-desktop.png"),full_page=False)
   mobile=open_page(browser,390,stored)
   mobile.locator('.nav[data-tab="heroes"]').click()
-  mobile.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  open_tavern(mobile)
   check("mobile 390px Heroes panel renders without horizontal overflow",mobile.locator('[data-nl-unified-recruit]').count()==1 and mobile.evaluate("document.documentElement.scrollWidth <= innerWidth + 4"))
   mobile.screenshot(path=str(ROOT/"qa/nl-heroes207-mobile.png"),full_page=False)
   check("no browser JavaScript exceptions on desktop/mobile/Save reload",not errors)

@@ -318,7 +318,7 @@ def main() -> int:
                                     recruit_visible=page.locator('#view [data-nl-unified-recruit]').is_visible() and page.locator('#view [data-nl-recruit-query]').is_visible() and page.locator('#view [data-nl-recruit-candidate]').count()>0
                                     if not recruit_visible:
                                         results["errors"].append(f"{width}x{height}/heroes: recruit flow missing from development rail")
-                                    page.locator('.nlh-system-button[data-nlh-target="hero"]').click()
+                                    page.locator('.rc-return-hero:visible').click()
                                     results.setdefault("interactions", []).append({
                                         "viewport": f"{width}x{height}",
                                         "flow": "portrait grid -> development rail -> live recruitment -> hero profile",

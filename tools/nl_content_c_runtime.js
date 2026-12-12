@@ -6549,7 +6549,7 @@ function heroTroopPanel(id){
  return '<section class="nl-hero-troop-picker rc-c03-panel" data-hero-troop-owner="'+esc(id)+'" data-c03-unit-id="'+esc(pick.id)+'" data-c03-tier="'+pick.tier+'">'+
  '<div class="nlh-section-head rc-c03-head"><span>Binh chủng · '+esc(HEROES[id]?.name||id)+'</span><span class="rc-c03-count">'+rows.length+' lựa chọn</span></div>'+
  '<p class="rc-c03-active">Đang dùng: <b>'+esc(active?.name||current?.name||'Binh chủng hiện tại')+'</b></p>'+
- cards+'<details class="nlh-ux-troop-names"><summary>Tìm trong danh sách đầy đủ</summary><label class="rc-c03-selector">Chọn theo tên<select data-hero-troop-preview="'+esc(id)+'">'+opt+'</select></label></details>'+
+ '<aside class="nlh-ux-troop-browser">'+cards+'<details class="nlh-ux-troop-names"><summary>Tìm trong danh sách đầy đủ</summary><label class="rc-c03-selector">Chọn theo tên<select data-hero-troop-preview="'+esc(id)+'">'+opt+'</select></label></details></aside><section class="nlh-ux-troop-inspector">'+
  '<div class="nl-hero-troop-summary rc-c03-summary" data-c03-preview-id="'+esc(pick.id)+'">'+(icon?'<img data-source-icon-id="'+esc(pick.id)+'" data-source-icon-file="'+esc(pick.icon)+'" src="'+icon+'" alt="">':'')+'<div><b>'+esc(pick.name)+'</b><small>'+esc(pick.typeName)+' · Bậc '+pick.tier+'</small></div><span class="rc-c03-tier">BẬC '+pick.tier+'</span></div>'+
  '<div class="nl-hero-troop-stats rc-c03-stats">'+stats.map(([abbr,label,key],index)=>'<div class="rc-c03-stat" data-c03-stat="'+key+'" data-c03-peak="'+(statStrong(index)?'1':'0')+'" title="'+esc(label)+'"><small>'+abbr+'<span>'+esc(label)+'</span></small><b>'+esc(String(st[key]))+'</b>'+(current?.stats&&Number.isFinite(Number(current.stats[key]))?'<em class="nlh-ux-troop-delta">'+((Number(st[key])-Number(current.stats[key]))>0?'+':'')+String(Math.round((Number(st[key])-Number(current.stats[key]))*1000)/1000)+'</em>':'')+'</div>').join('')+'</div>'+
  '<p class="rc-c03-description">'+esc(pick.desc||'')+'</p>'+
@@ -6557,7 +6557,7 @@ function heroTroopPanel(id){
  '<div class="rc-c03-gates" aria-label="Điều kiện chuyển binh chủng">'+gateHtml+'</div>'+
  (reasons.length?'<p class="nl-hero-troop-lock rc-c03-lock">'+esc(reasons.join(' · '))+'</p>':'')+
  '<button class="nlh-button rc-c03-switch" data-hero-troop-confirm="'+esc(id)+'" data-hero-troop-id="'+esc(pick.id)+'" '+(!allowed?'disabled':'')+'>'+(on?'Đang dùng':allowed?'Chuyển binh chủng':'Chưa đủ điều kiện')+'</button>'+
- '<small class="nlh-source-note rc-c03-note">Điều kiện và phí chuyển quân là quy tắc mô phỏng của game offline.</small></section>';
+ '<small class="nlh-source-note rc-c03-note">Điều kiện và phí chuyển quân là quy tắc mô phỏng của game offline.</small></section></section>';
 }
 window.__NL_HERO_TROOP_VIEW__=heroTroopPanel;
 document.addEventListener('click',e=>{

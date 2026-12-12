@@ -2,6 +2,7 @@
 import hashlib,json,os,shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from nl_hero_ui_routes import open_tavern, open_hero_group, leave_tavern
 ROOT=Path(__file__).resolve().parents[1]
 OUT=Path(os.environ.get('NL_HERO_EVIDENCE',str(ROOT/'qa'/'hero-production')))
 GAME_URL=os.environ.get('NGOA_LONG_TEST_BASE_URL') or (ROOT/'index.html').as_uri()
@@ -13,13 +14,15 @@ def open_nav(page, tab):
     control.click()
 
 def select_hero_system(page, tab):
-    button=page.locator('.nlh-system-button[data-nlh-target="'+tab+'"]')
-    if not button.is_visible():
-        menu=page.locator('[data-rc-tavern-menu]')
-        assert menu.is_visible(), f'No visible route to {tab}'
-        menu.click()
-    button.wait_for(state='visible',timeout=10000)
-    button.click()
+    if tab=='recruit':
+        open_tavern(page)
+    elif tab=='formation':
+        # Compatibility summary only; actual formation dock exercised below.
+        leave_tavern(page)
+        page.evaluate("()=>__NL_HERO_SYSTEMS_QA__.selectSystem('formation')")
+        page.locator('.nlh-root[data-premium-system="formation"]:visible').wait_for(timeout=15000)
+    else:
+        open_hero_group(page,tab)
     if tab=='hero':
         page.locator('[data-rc-hero-focus="overview"] .nlh-hero-overview').wait_for(state='visible',timeout=10000)
         assert page.locator('[data-rc-hero-focus="overview"] .nlh-roster').is_visible()
@@ -126,8 +129,11 @@ def main():
         report['u17_single_elite_route']=True
         elite=page.locator('[data-nlh-system-body="commander"] [data-nlc-elite-hero]')
         assert elite.input_value()==second
-        elite.select_option(chosen)
+        # Use the shared native roster, not the retired duplicate selector.
+        page.locator('.nlh-root[data-premium-system="commander"] [data-rc-hero-open="roster"]:visible').click()
+        page.locator('.nlh-root[data-premium-system="commander"] .nlh-portrait-card[data-nlh-hero="'+chosen+'"]:visible').click()
         page.wait_for_function("(id)=>window.__P2_QA__.getGame().heroDevelopment.selectedHero===id",arg=chosen)
+        assert elite.input_value()==chosen
         # U1.5: inventory owner selection follows the same saved general.
         page.locator('.nav[data-tab="equipment"]').click()
         equipment=page.locator('[data-nl-item-bridge]')

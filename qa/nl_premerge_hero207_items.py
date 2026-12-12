@@ -5,6 +5,7 @@ import shutil
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from nl_hero_ui_routes import open_tavern
 
 ROOT=Path(__file__).resolve().parents[1]
 HTML=(ROOT/"index.html").read_text(encoding="utf-8")
@@ -45,7 +46,7 @@ def run():
   game=state(page);game["silver"]=100000;game["iron"]=20000;game["cleared"]=[1]
   page.evaluate("g=>window.__P2_QA__.setGame(g)",game)
   page.locator('.nav[data-tab="heroes"]').click()
-  page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  open_tavern(page)
   # This fixture uses the established stage-1 project route, not the source NPC route.
   page.locator('[data-nl-recruit-method]').select_option('legacy')
   search=page.locator('[data-nl-recruit-query]')
@@ -102,7 +103,7 @@ def run():
   check("after reload, both modules can create combat unit and read bonuses",reload.evaluate("(id)=>window.__NL_HERO207_QA__.owned()===1 && window.__NL_ITEM_QA__.bonus(id).weaponAtk>0 && !!window.__NL_R03_QA__.unit(id,'p',2,1)",key))
   mobile=open_page(browser,saved,width=390)
   mobile.locator('.nav[data-tab="heroes"]').click()
-  mobile.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  open_tavern(mobile)
   hero_ui=visible_window(mobile,"[data-nl-unified-recruit]").count()==1
   mobile.locator('.nav[data-tab="equipment"]').click()
   item_ui=visible_window(mobile,"[data-nl-item-bridge]").count()==1

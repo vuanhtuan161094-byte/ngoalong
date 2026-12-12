@@ -3277,3 +3277,47 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 
 /* Selected hero is owned by the shared Hero roster, not a duplicate elite selector. */
 #app.nl-rc-v3 #view .nlh-root[data-premium-system="commander"] .elite-top-controls label:has([data-nlc-elite-hero]){display:none!important}
+
+
+/* UX R1.3 — screen-by-screen exact runtime comparison; native controls only. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="overview"] .nlh-main-body{box-sizing:border-box!important;overflow:auto!important;min-height:0!important}
+ #app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="overview"] .nlh-hero-overview{height:100%!important;min-height:0!important;box-sizing:border-box!important;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto!important;gap:4px!important}
+ #app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="overview"] .nlh-overview-skill{min-height:0!important;max-height:none!important;overflow:auto!important;scrollbar-width:thin!important}
+ #app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="overview"] .nlh-hero-actions{position:sticky!important;bottom:0!important;z-index:3!important;background:#2b1926!important;align-self:end!important;padding:3px 0!important;min-height:34px!important;box-sizing:border-box!important}
+ #app.nl-rc-v3 #view [data-rc-hero-focus="overview"] .nlh-ux-skill-preview{gap:2px!important;margin:2px 0!important}
+ #app.nl-rc-v3 #view [data-rc-hero-focus="overview"] .nlh-ux-skill-preview p{margin:2px 0!important}
+ #app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-rc-hero-focus="overview"] .rc-v3-hero-roster>.nlh-roster{grid-template-rows:47px 30px 30px minmax(0,1fr)!important}
+ #app.nl-rc-v3 #view [data-rc-hero-focus="overview"] .nlh-roster-head{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;gap:2px 5px!important;padding:4px 6px!important;min-height:0!important;align-items:center!important}
+ #app.nl-rc-v3 #view [data-rc-hero-focus="overview"] .nlh-roster-head strong{font-size:12px!important;white-space:nowrap!important}
+ #app.nl-rc-v3 #view [data-rc-hero-focus="overview"] .nlh-roster-head small{font-size:10px!important;white-space:nowrap!important}
+ #app.nl-rc-v3 #view [data-rc-hero-focus="overview"] .nlh-roster-head .nlh-ux-tavern-link{grid-column:1/-1!important;width:100%!important;min-height:18px!important;line-height:1.1!important}
+ /* Reuse the existing dock for contextual children, not the full-height native panel. */
+ #app.nl-rc-v3 #view .nlh-root.rc-v3-hero-screen>.nlh-ux-groups.rc-v3-system-dock{display:flex!important;flex-direction:row!important;align-items:center!important;gap:4px!important;overflow:auto hidden!important}
+ #app.nl-rc-v3 #view .nlh-root.rc-v3-hero-screen>.nlh-ux-groups.rc-v3-system-dock>.nlh-ux-group{flex:1 1 0!important;min-width:86px!important;width:auto!important;max-width:none!important;min-height:31px!important;padding:3px 6px!important;font-size:12px!important;white-space:nowrap!important}
+ #app.nl-rc-v3 #view .nlh-ux-groups>.nlh-ux-subnav{display:flex!important;flex:0 0 auto!important;align-items:center!important;flex-wrap:nowrap!important;gap:4px!important;margin:0!important;padding:0 0 0 7px!important;border:0!important;border-left:1px solid #bd9461!important;min-height:0!important}
+ #app.nl-rc-v3 #view .nlh-ux-groups>.nlh-ux-subnav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;min-height:31px!important;min-width:83px!important;padding:2px 7px!important;font-size:11px!important;white-space:nowrap!important;line-height:1.1!important}
+ #app.nl-rc-v3 #view .nlh-ux-groups>.nlh-ux-subnav small{font-size:9px!important;line-height:1.1!important}
+ #app.nl-rc-v3 #view .nlh-ux-groups>.nlh-ux-subnav .selected{border-color:#ffe4a0!important;background:#825936!important}
+ /* C03: separate catalogue and native comparison/confirmation. */
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-panel{display:grid!important;height:100%!important;min-height:0!important;grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;gap:5px 8px!important;overflow:hidden!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-panel>:is(.rc-c03-head,.rc-c03-active){grid-column:1/-1!important}
+ #app.nl-rc-v3 #view .nlh-ux-troop-browser,#app.nl-rc-v3 #view .nlh-ux-troop-inspector{min-width:0!important;min-height:0!important;overflow:auto!important;scrollbar-width:thin!important}
+ #app.nl-rc-v3 #view .nlh-ux-troop-browser{padding:3px 6px 3px 0!important;border-right:1px solid #936e4855!important}
+ #app.nl-rc-v3 #view .nlh-ux-troop-browser .nlh-ux-troop-cards{grid-template-columns:minmax(0,1fr)!important}
+ #app.nl-rc-v3 #view .nlh-ux-troop-inspector{display:flex!important;flex-direction:column!important;gap:5px!important;padding-right:2px!important}
+ #app.nl-rc-v3 #view .nlh-ux-troop-inspector>*{flex-shrink:0!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector .rc-c03-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector .rc-c03-stat{min-height:39px!important;padding:4px 6px!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector .rc-c03-switch{position:sticky!important;bottom:0!important;z-index:2!important}
+ /* D03: optional read-only skill guide shares the bounded workbench height. */
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="equipment"] .rc-v3-hero-infowell .nlh-main-body:has(>.nlh-ux-gear-guide){display:flex!important;flex-direction:column!important;min-height:0!important;gap:4px!important;overflow:auto!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="equipment"] .nlh-main-body>.nlh-ux-gear-guide{flex:0 0 auto!important;margin:0!important;padding:3px 5px!important;font-size:11px!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="equipment"] .nlh-main-body>[data-nl-hero-equipment]{flex:1 1 0!important;min-height:0!important;height:auto!important}
+}
+@media(max-width:999px){
+ #app.nl-rc-v3 #view .nlh-root.rc-v3-hero-screen>.nlh-ux-groups.rc-v3-system-dock{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important}
+ #app.nl-rc-v3 #view .nlh-root.rc-v3-hero-screen>.nlh-ux-groups.rc-v3-system-dock>.nlh-ux-group{flex:0 0 auto!important;width:auto!important;min-width:65px!important}
+ #app.nl-rc-v3 #view .nlh-ux-groups>.nlh-ux-subnav{flex:0 0 auto!important;flex-wrap:nowrap!important;margin:0!important;padding:0 0 0 5px!important;border-bottom:0!important;border-left:1px solid #bd9461!important}
+ #app.nl-rc-v3 #view .nlh-ux-troop-inspector{display:flex;flex-direction:column;gap:5px}
+}
