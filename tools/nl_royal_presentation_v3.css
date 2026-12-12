@@ -3116,3 +3116,30 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-mini-wrap{gap:3px!important;}
 #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-mini-grid span{height:19px!important;}
 }
+
+/* BUX01–BUX06: original Royal Crimson assets, native desktop product only. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-formation-choice{display:grid!important;gap:5px!important}
+ #app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-formation-choice select{width:100%!important;max-width:100%;font-size:12px!important;min-height:29px}
+ #app#app[data-nl-screen="formation"] #view .nl-command-deployment .bux-selected{outline:3px solid #f3d28c!important;outline-offset:-3px;box-shadow:inset 0 0 20px #e6b95b5a!important}
+ #app#app[data-nl-screen="formation"] #view .nl-command-deployment .nl-deploy-card.selected{outline:2px solid #f3d28c!important;outline-offset:-2px}
+ #app#app[data-nl-screen="formation"] #view .nl-command-deployment [data-bux-ready="0"] .nl-deploy-name small{color:#ffae99!important}
+ #app#app[data-nl-screen="formation"] #view .nl-command-deployment .e01-mini-grid [data-bux-suggested="1"]{outline:1px solid #dfb568;outline-offset:-2px}
+ #app#app[data-nl-screen="formation"] #view .nl-command-deployment .nl-deploy-foot{flex-wrap:wrap!important}
+ #app#app[data-nl-screen="formation"] #view .nl-command-deployment .bux-selection-copy{flex:1 1 100%;font-size:12px;color:#ffe2b4;line-height:1.25}
+ #app#app[data-nl-screen="formation"] #view .nl-command-deployment .nl-deploy-foot button{min-height:28px;font-size:11px}
+ .bux-launch-brief{display:grid;gap:3px;padding:6px;border:1px solid #9b7950;background:#2a2029;color:#ffe3b1;font-size:11px}
+ .bux-launch-brief h5{margin:0;font-size:12px;color:#f7ce88}
+ .bux-launch-brief>small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bux-launch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+ .bux-launch-grid span{padding:3px 2px;border:1px solid #6b5143;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .bux-launch-grid [data-bux-ready="true"]{background:#384d43;color:#d9f5c9}
+ .bux-launch-grid [data-bux-ready="false"]{background:#632c35;color:#ffd0b0}
+ .bux-launch-brief button{min-height:25px;padding:2px 5px}
+ body:has(#app.nl-rc-v3) .nl-premium-battle.nl-side-battle-cards .nl-battle-card-value{font-size:11px!important;font-weight:700!important;color:#fff3d7!important;font-variant-numeric:tabular-nums}
+ body:has(#app.nl-rc-v3) .nl-premium-battle.nl-side-battle-cards .bux-battle-troops{display:block;font-size:10px;line-height:1.25;color:#e7c8a0;font-variant-numeric:tabular-nums}
+ body:has(#app.nl-rc-v3) .nl-premium-battle.nl-side-battle-cards .nl-battle-card-track{min-height:5px}
+ .bux-result-summary{display:grid;gap:4px;text-align:center;padding:6px;border-bottom:1px solid #b89563;color:#fbe0ae}
+ .bux-result-summary strong{font-size:18px;letter-spacing:1px}
+ .bux-result-summary span{font-size:12px}
+}

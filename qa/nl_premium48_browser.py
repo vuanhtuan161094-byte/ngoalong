@@ -61,7 +61,7 @@ with sync_playwright() as p:
                 for phase in x["phases"]:
                     p,e=phase["p"],phase["e"]
                     assert p["id"]==e["id"]==x["want"] and p["minAlpha"]>30 and e["minAlpha"]>30,x
-                    assert p["height"]==e["height"]==(54 if x["want"]=="ELT26" else 52 if audit["models"][scale.index(x)]["player"]["wide"] else 58),x
+                    assert p["height"]==e["height"]==(76 if x["want"]=="ELT26" else 74 if audit["models"][scale.index(x)]["player"]["wide"] else 80),x
                     for side in (p,e):
                         assert len(side["points"])==4 and len({tuple(t) for t in side["points"]})==4,x
                         assert max(abs(a) for a,b in side["points"])<=35 and max(abs(b) for a,b in side["points"])<=28 and side["overlap"]<=.10,x

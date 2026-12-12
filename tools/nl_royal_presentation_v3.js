@@ -431,7 +431,15 @@
   }
   board.append(grid);
   const status=document.createElement('p');status.className='rc-raid-mobile-status';status.textContent=action.disabled?'Chưa thể xuất chiến hoặc tái chiến':'Có thể '+(action.dataset.nlcAction==='npc-repeat'?'tái chiến':'xuất chiến')+' ngay ở thẻ NPC.';
-  intel.replaceChildren(top,stats,board,status,reward);
+  const brief=window.__NL_BATTLE_DEPLOYMENT_BRIEF__?.(),own=document.createElement('section');own.className='bux-launch-brief';
+  if(brief){
+   const ready=brief.slots.filter(x=>x?.ready),header=document.createElement('h5');header.textContent='Quân ta · '+ready.length+'/5 đủ quân';own.append(header);
+   const formation=document.createElement('small');formation.textContent=brief.formation+' · '+brief.plan;own.append(formation);
+   const grid=document.createElement('div');grid.className='bux-launch-grid';
+   brief.slots.forEach((u,i)=>{const cell=document.createElement('span');cell.dataset.buxPreviewSlot=String(i);if(u){cell.dataset.buxHero=u.id;cell.dataset.buxReady=String(u.ready);cell.title=u.name+' · '+u.troop+' · '+u.troops+' quân';cell.textContent=u.name+' · '+u.troops;}else cell.textContent='—';grid.append(cell);});own.append(grid);
+   const edit=document.createElement('button');edit.type='button';edit.className='dark-button';edit.textContent='Chỉnh bày trận';edit.addEventListener('click',()=>document.querySelector('.nav[data-tab="formation"]')?.click());own.append(edit);
+  }
+  intel.replaceChildren(top,stats,board,status,own,reward);
   intel.dataset.raidPreviewNpc=npc.id;
  }
  function composeCampaignAtlas(panel){

@@ -248,6 +248,38 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         and e01["mini"] and e01["nativeChoice"]==1 and all(isinstance(m["value"],(int,float)) for m in e01["mods"])):
                     raise RuntimeError("E01 native slots/portrait/preview/layout: "+str(e01))
                 shot("E01-R1-native-formation","[data-e01-premium]")
+                # BUX01: native click path, not direct QA formation mutation.
+                before_bux=page.evaluate("() => __P2_QA__.getGame()")
+                before_slots=before_bux["slots"]
+                occupied=[i for i,id in enumerate(before_slots) if id]
+                empty=[i for i,id in enumerate(before_slots) if not id]
+                if len(occupied)>=2 and empty:
+                    a,b=occupied[:2]
+                    deployment.locator(f'[data-slot="{a}"]').click()
+                    deployment.locator(f'[data-slot="{b}"]').click()
+                    swapped=page.evaluate("() => __P2_QA__.getGame().slots")
+                    expected=list(before_slots);expected[a],expected[b]=expected[b],expected[a]
+                    if swapped!=expected:
+                        raise RuntimeError("BUX01 native swap lost or changed deployed hero")
+                    deployment.locator(f'[data-slot="{a}"]').click()
+                    deployment.locator('[data-bux-remove]').click()
+                    removed=page.evaluate("() => __P2_QA__.getGame().slots")
+                    if removed[a] or sum(bool(x) for x in removed)!=len(occupied)-1:
+                        raise RuntimeError("BUX01 native remove failed")
+                    family=deployment.locator('[data-nl-command-formation]')
+                    choices=family.locator('option').evaluate_all("(els)=>els.map(e=>e.value)")
+                    different=next(x for x in choices if x!=before_bux["formation"])
+                    family.select_option(different)
+                    changed=page.evaluate("() => __P2_QA__.getGame()")
+                    if changed["formation"]!=different or changed["slots"]!=removed:
+                        raise RuntimeError("BUX01 family selection silently rearranged heroes")
+                    deployment.locator('[data-bux-arrange]').click()
+                    arranged=page.evaluate("() => __P2_QA__.getGame()")
+                    if sorted(x for x in arranged["slots"] if x)!=sorted(x for x in removed if x):
+                        raise RuntimeError("BUX01 preset added reserve or lost deployed hero")
+                    print("BUX01_NATIVE_SWAP_REMOVE_FAMILY_PRESET PASS",flush=True)
+                    page.evaluate("g=>__P2_QA__.setGame(g)",before_bux)
+                    deployment.wait_for(state="visible",timeout=15000)
 
                 # G01: category controls are display filters; selection is a
                 # read-only preview. The research button still uses the native
@@ -1627,6 +1659,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 if not launch.count():
                     raise RuntimeError("Campaign has no native unlocked NPC battle entry")
                 stage_id = launch.get_attribute("data-nlc-id")
+                expected_launch=page.evaluate("() => __P2_QA__.getGame().slots.map((id,slot)=>id&&__P2_QA__.getGame().hero[id]?.troops>=30?[id,slot]:null).filter(Boolean)")
                 launch.click()
                 page.wait_for_selector(".nl-premium-battle .battle-canvas-wrap canvas", timeout=10000)
                 page.wait_for_timeout(180)
@@ -1634,10 +1667,12 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                   const g=window.__P2_QA__?.getGame?.();
                   const b=window.__P2_QA__?.debugBattle?.();
                   return {ready:!!b,stageId:id,mode:b?.mode,players:b?.p?.length||0,
-                          enemies:b?.e?.length||0,saveVersion:g?.version};
+                          enemies:b?.e?.length||0,saveVersion:g?.version,lineup:(b?.p||[]).map(u=>[u.id,u.slot])};
                 }""", stage_id)
                 if not battle.get("ready") or battle.get("saveVersion") != 5 or not battle.get("enemies"):
                     raise RuntimeError(f"Native P2 battle did not start from the campaign UI: {battle}")
+                if sorted(battle["lineup"])!=sorted(expected_launch):
+                    raise RuntimeError(f"BUX03 native launch differs from eligible deployment: {battle['lineup']} vs {expected_launch}")
                 shot("30-chien-dau-dang-dien-ra", ".nl-premium-battle .battle-canvas-wrap canvas")
                 screens[-1]["battle"] = battle
                 live_index = len(screens) - 1
