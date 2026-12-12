@@ -5956,6 +5956,70 @@ function sealStatsForRuntime(id,level,rank){
  return r.attributes.map(a=>({label:a.label,kind:a.kind,sourceValue:a.kind==='fixedPercent'?a.fixed:a.series[clamp(nat(level)||1,1,SEAL_MAX)-1],
   value:a.kind==='fixedPercent'?a.fixed:a.series[clamp(nat(level)||1,1,SEAL_MAX)-1]+each+(flat.indexOf(a)<rem?1:0)}));
 }
+// === GDR06 READ-ONLY SEAL DECK CALIBRATION ===
+// Same stored levels/ranks, same formation, same P2 stat mapping; no equip, save or payment.
+// This compares the seal layer only, not final hero stats or a new combat resolver.
+const GDR_SEAL_AXES=['atk','catk','matk','def','tdef','mdef'];
+function gdrSealProjection(s,ids,formationName){
+ if(!Array.isArray(ids)||ids.length>SEALS.length)return null;
+ const keys=ids.map(sealKey);
+ if(new Set(keys).size!==keys.length)return null;
+ const pct=Object.fromEntries(GDR_SEAL_AXES.map(k=>[k,0])),flat={...pct},entries=[];
+ let troopCapacity=0,healing=0;
+ for(const id of keys){
+  const r=SEAL_BY_ID.get(id),level=sealLevel(s,id),rank=sealActivation(s,id);
+  if(!r||!level||(r.linkedFormation&&r.linkedFormation!==formationName))return null;
+  entries.push({id:r.id,name:r.name,level,rank,linked:r.linkedFormation||null});
+  for(const a of sealStatsForRuntime(id,level,rank)){
+   const targets=SEAL_ADAPTER.statTargets[a.label];if(!targets)continue;
+   for(const k of (Array.isArray(targets)?targets:[targets])){
+    if(a.kind==='fixedPercent'){
+     if(k==='healingMultiplier')healing+=a.value/100;
+     else pct[k]=(pct[k]||0)+a.value/100;
+    }else{
+     const bonus=a.value*SEAL_FLAT_SCALE;
+     if(k==='troopCapacity')troopCapacity+=bonus;
+     else if(k==='healingMultiplier')healing+=bonus;
+     else flat[k]=(flat[k]||0)+bonus;
+    }
+   }
+  }
+ }
+ return {entries,pct,flat,troopCapacity,hpBonus:troopCapacity*.82,healingMultiplier:1+healing};
+}
+function gdrSealComparators(s,formationName){
+ const active=SEALS.filter(r=>sealReady(r)&&(!r.linkedFormation||r.linkedFormation===formationName));
+ const current=gdrSealProjection(s,active.map(r=>r.id),formationName);
+ const linked=active.find(r=>r.linkedFormation)?.id||null;
+ const defs=[
+  ['Vật công',['1001','1010','1012'], '1005'],
+  ['Chiến pháp',['1002','1011','1012'], '1006'],
+  ['Mưu công',['1003','1010','1011'], '1007'],
+  ['Phòng thủ và hồi phục',['1004','1005','1009'], '1008'],
+  ['Cân bằng',['1001','1002','1003','1004','1005','1006','1007','1009','1012'], '1008']
+ ];
+ return {formationName,current,candidates:defs.map(([name,ids,fallback])=>({name,projection:gdrSealProjection(s,[...ids,linked||fallback],formationName)})).filter(x=>x.projection)};
+}
+function gdrSealCompareMarkup(s){
+ const c=gdrSealComparators(s,FORMATIONS[game.formation]?.name||'');
+ if(!c.current)return '';
+ const labels=['Vật công','Pháp công','Mưu công','Vật phòng','Pháp phòng','Mưu phòng'];
+ const number=n=>Number(n.toFixed(3)).toLocaleString('vi-VN');
+ const signed=n=>(n>=0?'+':'')+number(n);
+ const layers=p=>GDR_SEAL_AXES.map((k,i)=>({label:labels[i],pct:p.pct[k]*100,flat:p.flat[k]}));
+ const baseline=layers(c.current);
+ const line=(label,oldValue,newValue,suffix='')=>'<tr><td>'+esc(label)+'</td><td>'+number(oldValue)+suffix+'</td><td>'+number(newValue)+suffix+'</td><td>'+signed(newValue-oldValue)+suffix+'</td></tr>';
+ const comparisons=c.candidates.map(({name,projection:p})=>{
+  const rows=layers(p).map((x,i)=>line(x.label+' %',baseline[i].pct,x.pct,'%')+line(x.label+' phẳng',baseline[i].flat,x.flat)).join('')
+   +line('Hồi phục',(c.current.healingMultiplier-1)*100,(p.healingMultiplier-1)*100,'%')
+   +line('Dẫn binh',c.current.troopCapacity,p.troopCapacity)
+   +line('HP từ dẫn binh',c.current.hpBonus,p.hpBonus);
+  const entries=p.entries.map(x=>esc(x.name)+' Lv'+x.level+' / Bậc '+x.rank+(x.linked?' (liên kết)':'')).join(' · ');
+  return '<details style="margin:5px 0"><summary>'+esc(name)+' · '+p.entries.length+' ấn</summary><p class="tiny">'+entries+'</p><div style="overflow:auto;max-height:190px"><table style="width:100%;font-size:11px;text-align:right"><thead><tr><th>Chỉ số</th><th>Hiện tại</th><th>Thử</th><th>Chênh</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>';
+ }).join('');
+ return '<details data-gdr06-seal-preview="1" style="margin:5px 0"><summary>So sánh bộ ấn · 4 / 10 ô thử nghiệm</summary><p class="tiny">Cùng '+esc(c.formationName||'trận pháp hiện tại')+' · '+c.current.entries.length+' ấn đang tác dụng. Dùng cấp và bậc kích hoạt thật; chỉ so lớp ấn, chưa phải chỉ số cuối của tướng. Không trang bị, không trừ tài nguyên, không đổi Save.</p>'+comparisons+'</details>';
+}
+// === END GDR06 READ-ONLY SEAL DECK CALIBRATION ===
 function legacySealStats(){return {classification:'SIMULATED',activationCost:'500 + 250 × destination rank Chiến Tích',flatPointScale:SEAL_FLAT_SCALE,discount:'UNRESOLVED'};}
 const oldMobileSealCredit=credit;
 // Saturate only at JS's representable integer ceiling, never wrap or reset an earned wallet.
@@ -6444,7 +6508,7 @@ function sealPanel(part='both'){
  const rows=pages(list,sealPage,x=>{const ok=sealReady(x),on=sealActive(x),lv=sealLevel(s,x.id),detail=x.linkedFormation?(on?'· Đang dùng với '+x.linkedFormation:ok?'· Đổi sang '+x.linkedFormation+' để kích hoạt':'· Chưa có trận pháp'): '· Ấn cơ bản';return row(x.name,'ID '+x.id+' · '+(x.linkedFormation||'Cơ bản')+' · '+(ok?'Lv '+lv+'/'+SEAL_MAX:'Khóa')+' '+detail,btn('select-seal',x.id,x.id===r.id?'Đang xem':'Chi tiết'));},'seal-page');
  const activationText=rank<SEAL_ACTIVATION_MAX?'<p class="tiny">Bậc kế '+nextRank+'/'+SEAL_ACTIVATION_MAX+': mô phỏng +'+fmt(rankGain)+' tổng chỉ số · '+fmt(rankCost.chienTich)+' Chiến Tích.</p>'+btn('activate-seal',r.id,'Kích hoạt bậc '+nextRank,!!battle||!eligible||!level||s.chienTich<rankCost.chienTich):'<p class="tiny">Đã đạt tổng kích hoạt tối đa theo Wiki: +'+fmt(r.activation.maxTotal)+'.</p>';
  const upgradeDisabled=!!battle||!eligible||!level||sealFrom!==level||sealTo<=level||s.chienTich<quote.chienTich||s.hoPhu<quote.hoPhu;
- const listBody='<div class="nlc-seal-wallet">Chiến Tích <b>'+fmt(s.chienTich)+'</b> · Hổ Phù <b>'+fmt(s.hoPhu)+'</b> · '+SEALS.filter(sealActive).length+' ấn đang tác dụng</div><p class="tiny">Hiện tại: ấn cơ bản tác dụng đồng thời; ấn liên kết theo trận pháp đang dùng. Bộ ấn hữu hạn chưa kích hoạt.</p>'+
+ const listBody='<div class="nlc-seal-wallet">Chiến Tích <b>'+fmt(s.chienTich)+'</b> · Hổ Phù <b>'+fmt(s.hoPhu)+'</b> · '+SEALS.filter(sealActive).length+' ấn đang tác dụng</div><p class="tiny">Hiện tại: ấn cơ bản tác dụng đồng thời; ấn liên kết theo trận pháp đang dùng. Bộ ấn hữu hạn chưa kích hoạt.</p>'+gdrSealCompareMarkup(s)+
   '<input data-nlc-seal-search placeholder="Tìm ấn, chỉ số hoặc trận pháp" value="'+esc(sealSearch)+'"><div class="nlc-seal-rows">'+rows+'</div>';
  const detail='<div class="nlc-seal-detail"><h4>'+esc(r.name)+' <small>ID '+esc(r.id)+(r.new?' · Mới':'')+'</small></h4><p>'+esc(unlock)+(r.linkedFormation&&active?' · Hiệu lực trong đội hình hiện tại':'')+'</p>'+attrHtml+
    '<p class="tiny">Kích hoạt tối đa: +'+fmt(r.activation.maxTotal)+' qua 25 bậc. Phân bổ từng bậc và chi phí kích hoạt: SIMULATED vì Wiki chỉ công bố tổng.</p>'+activationText+
