@@ -599,7 +599,7 @@
  document.addEventListener('click',ev=>{
    const tabButton=ev.target.closest?.('.nav[data-tab]');
    if(tabButton&&resumeTabs.has(tabButton.dataset.tab))requestedResumeTab=tabButton.dataset.tab;
-   if(tabButton&&tabButton.dataset.tab!==activeTab&&!resumeTabs.has(tabButton.dataset.tab)){pageIndex[tabButton.dataset.tab]=0;delete pageKey[tabButton.dataset.tab];}
+   if(tabButton&&(tabButton.dataset.tab==='city'||(tabButton.dataset.tab!==activeTab&&!resumeTabs.has(tabButton.dataset.tab)))){pageIndex[tabButton.dataset.tab]=0;delete pageKey[tabButton.dataset.tab];}
    if(ev.target.closest?.('[data-focus-building]'))requestedCityDetail=true;
    if(viewportNarrow()&&ev.target.closest?.('[data-choose-hero]')){pageIndex.formation=0;delete pageKey.formation;}
    // Actual child-list replacement schedules rebuild. An unrelated click on

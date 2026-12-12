@@ -215,7 +215,7 @@
   if(!view||!toolbar)return;
   let back=toolbar.querySelector('[data-city-ux-back]');
   if(!back){back=document.createElement('button');back.type='button';back.className='dark-button city-ux-back';back.dataset.cityUxBack='1';back.dataset.cityUxRoute='map';back.textContent='← Thành Trì';toolbar.append(back);}
-  const city=app.dataset.nlScreen==='city',map=!!view.querySelector('.nl-city-map-root:not(.nl-pane-hidden) .city-visual');
+  const city=app.dataset.nlScreen==='city',map=app.dataset.cityContext==='map';
   back.hidden=!city||map;
   const detail=city?view.querySelector('#detail-building:not(.nl-pane-hidden)'):null;
   if(detail&&!detail.querySelector('[data-city-ux-context]')){
@@ -1581,7 +1581,7 @@
    if(mounted!==lastBattleWindow){lastBattleWindow=mounted;syncPlayerGuide();}
   });
  }).observe(battleMount,{childList:true,subtree:true});
- document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-rc-world-open-map]'))return;const select=document.querySelector('#nl-screen-select');if(!select)return;select.value='0';select.dispatchEvent(new Event('change',{bubbles:true}));});
+ document.addEventListener('click',ev=>{if(!ev.target.closest?.('[data-rc-world-open-map]'))return;if(app.dataset.nlScreen==='city'){cityUXNavigate('map');return;}const select=document.querySelector('#nl-screen-select');if(!select)return;select.value='0';select.dispatchEvent(new Event('change',{bubbles:true}));});
  document.addEventListener('nl:screen-page-changed',()=>{
   if(app.dataset.nlScreen==='city')syncCityControls();else restoreCityControls();
   scheduleComposition();

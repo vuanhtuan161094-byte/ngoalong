@@ -105,11 +105,31 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
         raise RuntimeError('No native visible route: '+selector)
     def hero_system(system):
         nav('heroes')
-        button=page.locator(f'.nlh-system-button[data-nlh-target="{system}"]')
-        if not button.is_visible():
-            reveal('[data-rc-tavern-menu]').click(timeout=10000)
-        button.click(timeout=10000)
-        page.locator(f'.nlh-root[data-premium-system="{system}"]').wait_for(state='visible',timeout=15000)
+        # R1: Tavern is a separate native menu destination; formation uses
+        # the actual deployment screen. Preserve the compatibility hero
+        # formation panel in nl_ui_runtime_delivery, not as a fake live route.
+        if system=='recruit':
+            if not page.locator('.nlh-root[data-premium-system="recruit"]:visible').count():
+                if page.locator('#rc-global-menu').get_attribute('aria-hidden')!='false':
+                    page.locator('#rc-open-menu').click(timeout=10000)
+                page.locator('.rc-menu-tavern:visible').click(timeout=10000)
+        else:
+            if page.locator('.nlh-root[data-premium-system="recruit"]:visible').count():
+                page.locator('.nlh-root[data-premium-system="recruit"] .nlh-system-button[data-nlh-target="hero"]:visible').first.click(timeout=10000)
+                page.locator('.nlh-root[data-premium-system="hero"]:visible').wait_for(timeout=10000)
+            if system=='formation':
+                nav('formation')
+                page.locator('.formation-board:visible').wait_for(timeout=15000)
+                shot('hero-formation','.formation-board:visible')
+                report['screens'][-1]['route']='native deployment dock; legacy summary separately inspected'
+                return
+            parent={'rewards':'training','specialWeapon':'equipment','commander':'troops','inheritance':'awakening','destiny':'awakening'}.get(system)
+            button=page.locator(f'.nlh-root .nlh-system-button[data-nlh-target="{system}"]:visible')
+            if not button.count() and parent:
+                page.locator(f'[data-hero-ux-group-button][data-nlh-target="{parent}"]:visible').click(timeout=10000)
+                button.first.wait_for(state='visible',timeout=10000)
+            button.first.click(timeout=10000)
+        page.locator(f'.nlh-root[data-premium-system="{system}"]:visible').wait_for(timeout=15000)
         shot('hero-'+system,f'.nlh-root[data-premium-system="{system}"]')
         if system=='equipment':
             loadout=page.locator('[data-nl-hero-equipment] .e04-r5-loadout-open')
@@ -253,7 +273,11 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             nav('city')
             for focus in ('palace','farm','market','mine','academy','barracks','tavern','walls'):
                 def building(focus=focus):
-                    hot=page.locator(f'.city-visual .building[data-focus-building="{focus}"]')
+                    if not page.locator('.city-visual:visible').count():
+                        nav('city')
+                    page.locator('.city-visual:visible').wait_for(timeout=15000)
+                    page.locator('[data-city-ux-resources]:visible').wait_for(timeout=15000)
+                    hot=page.locator(f'.city-visual .building[data-focus-building="{focus}"]:visible')
                     if not hot.count():
                         raise RuntimeError('Native city hotspot missing: '+focus)
                     hot.click(timeout=10000)
@@ -264,16 +288,14 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                         shot('city-barracks','.nl-rc-barracks-layout:visible')
                     elif focus=='tavern':
                         page.wait_for_function("()=>document.querySelector('.nav.active[data-tab]')?.dataset.tab==='heroes'",timeout=10000)
-                        if not page.locator('.nlh-root[data-premium-system="recruit"]:visible').count():
-                            page.locator('.nlh-system-button[data-nlh-target="recruit"]:visible').click(timeout=10000)
+                        # The Tavern hotspot must itself open recruitment.
+                        page.locator('.nlh-root[data-premium-system="recruit"]:visible').wait_for(timeout=15000)
                         shot('city-tavern','.nlh-root[data-premium-system="recruit"]:visible')
                     else:
                         shot('city-'+focus,'#detail-building')
-                        page.locator('#detail-building [data-rc-world-open-map]').click(timeout=8000)
+                        page.locator('#detail-building [data-rc-world-open-map]:visible').click(timeout=8000)
+                        page.locator('.city-visual:visible').wait_for(timeout=15000)
                 run('city-'+focus,building)
-                if not page.locator('.city-visual').is_visible():
-                    nav('city')
-                    page.locator('#nl-screen-select').select_option('0')
         run('city-subviews',city)
         def bag():
             nav('equipment')

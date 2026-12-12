@@ -3223,7 +3223,23 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app.nl-rc-v3[data-nl-screen="city"] .city-ux-note{font-size:10px!important;line-height:1.35!important;color:#c8b09a!important;margin:6px 0 0!important}
 #app.nl-rc-v3[data-nl-screen="city"] .city-ux-services h4{margin:0 0 6px;font-size:13px;color:#eed19b}
 #app.nl-rc-v3[data-nl-screen="city"] .city-ux-context{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;padding:7px;border:1px solid #936e4b;border-radius:5px}
-@media(max-width:650px){#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-city-command{height:auto!important;max-height:none!important;overflow:visible!important}#app.nl-rc-v3[data-nl-screen="city"] #view .nl-city-map-root.rc-v3-city{overflow:visible!important;height:auto!important}}
+/* R1.2 compatibility: override the more specific E04 two-column grid.
+   Keep the existing map and native command rail in one scrollable window. */
+@media(max-width:650px){
+ #app.nl-rc-v3[data-e04-ui="royal-crimson"][data-nl-screen="city"] #view>.nl-city-map-root.rc-v3-city:not(.nl-pane-hidden){
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;grid-template-columns:none!important;grid-template-rows:none!important;
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;height:100%!important;max-height:100%!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;gap:6px!important;transform:none!important
+ }
+ #app.nl-rc-v3[data-e04-ui="royal-crimson"][data-nl-screen="city"] #view>.nl-city-map-root.rc-v3-city>.rc-v3-city-panorama{
+  flex:0 0 auto!important;grid-area:auto!important;box-sizing:border-box!important;width:100%!important;height:auto!important;min-height:0!important
+ }
+ #app.nl-rc-v3[data-e04-ui="royal-crimson"][data-nl-screen="city"] #view>.nl-city-map-root.rc-v3-city>.rc-v3-city-panorama>.city-visual{
+  display:block!important;position:relative!important;inset:auto!important;box-sizing:border-box!important;width:100%!important;height:clamp(215px,calc(100dvh - 310px),330px)!important;min-height:215px!important
+ }
+ #app.nl-rc-v3[data-e04-ui="royal-crimson"][data-nl-screen="city"] #view>.nl-city-map-root.rc-v3-city>.rc-v3-city-command{
+  flex:0 0 auto!important;grid-area:auto!important;box-sizing:border-box!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important
+ }
+}
 /* === END CITY UX R1 === */
 
 /* === HERO UX R1 === */
