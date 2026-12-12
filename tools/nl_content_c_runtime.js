@@ -3977,7 +3977,7 @@ function startTroopTrial(id){
  return openObjective({kind:'troop-trial',id:String(id),title:'Diễn võ · '+row.name,boss:false,scale,xp:95+scale*12},[{slot:4,name:row.name,role,label:row.typeName,sourceTroopId:String(id),sourceTroopType:row.type,troops:250+scale*90,skill:'Diễn võ',provenance:'SIMULATED_TRIAL_SOURCE_COEFFICIENTS'}],scale);
 }
 // GDR04: deterministic read-only encounter projection; never construct P2 units or spend an order.
-window.__NL_GDR_NPC_INTEL__=id=>{
+if(typeof window!=='undefined')window.__NL_GDR_NPC_INTEL__=id=>{
  const r=NPC.get(String(id));if(!r)return null;
  const units=r.n.units||[],scale=npcDifficulty(r);
  return units.map((raw,i)=>{
