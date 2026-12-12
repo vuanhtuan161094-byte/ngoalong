@@ -3143,3 +3143,22 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  .bux-result-summary strong{font-size:18px;letter-spacing:1px}
  .bux-result-summary span{font-size:12px}
 }
+
+/* Desktop196 actual E01: lower two rows of the mini board were below the panel edge.
+   Compact the information, not the main native slots. Preserve all four modifiers. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-formation-info{gap:3px!important;padding:7px!important}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-formation-info header{padding-bottom:2px!important}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-formation-info header h3{font-size:16px!important;margin:0!important}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-formation-choice{gap:3px!important}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-formation-choice label{gap:2px!important}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-formation-choice select{min-height:27px!important;padding:3px!important}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-formation-choice [data-bux-arrange]{min-height:26px!important;padding:3px!important}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-modifiers{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px!important}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-modifier{padding:3px!important;gap:2px;font-size:10px!important;white-space:nowrap}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-modifier b{font-size:12px!important}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-mini-wrap{flex-shrink:0;gap:2px!important}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-mini-grid{gap:2px!important}
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-e01-premium] .e01-mini-grid span{height:17px!important}
+ .bux-result-summary{border-bottom:0;padding:2px}
+}

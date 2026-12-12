@@ -62,7 +62,8 @@
  // Desktop side cards free the old nameplate area; do not enlarge narrow/legacy squads.
  function height(model,desktop=false,row=2){
   const wide=model.mountedVisual||model.family==='cavalry';
-  return (desktop?(model.id==='ELT26'?76:wide?74:80):(wide?27:32))*(.96+row*.02);
+  // Desktop196: adjacent ranks touch; WLY2 226 measured SPR04 overlap 10.02024% > 10%. Preserve slot pitch and footprint; leave separation headroom.
+  return (desktop?(model.id==='ELT26'?68:wide?66:72):(wide?27:32))*(.96+row*.02);
  }
  function motion(v,now,offset,team){
   const t=Number.isFinite(v.elapsed)?v.elapsed:0,dir=team==='e'?-1:1;

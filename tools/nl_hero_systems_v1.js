@@ -602,9 +602,8 @@ function nlhSyncBattleResult(){
  const box=node.querySelector('.result-box');
  if(box&&!box.querySelector('.bux-result-summary')){
   const summary=document.createElement('section');summary.className='bux-result-summary';
-  const title=document.createElement('strong');title.textContent=battle.won?'CHIẾN THẮNG':'THẤT BẠI';
   const units=document.createElement('span');units.textContent='Quân ta '+(battle.p||[]).filter(u=>u.hp>0).length+'/'+(battle.p||[]).length+' tướng còn chiến đấu · Quân địch '+(battle.e||[]).filter(u=>u.hp>0).length+'/'+(battle.e||[]).length;
-  summary.append(title,units);box.prepend(summary);
+  summary.append(units);box.prepend(summary);
  }
  // A settled native result owns interaction; no live battlefield click may intercept it.
  if(mount&&!mount.contains(node))mount.setAttribute('inert','');
@@ -1371,7 +1370,7 @@ if(nlhPreviousFormation)renderFormation=function(){
  const planLabel=document.createElement('label');planLabel.className='bux-plan-label';planLabel.textContent='Chiến thuật';
  const planSelect=document.createElement('select');planSelect.dataset.buxPlan='1';planSelect.setAttribute('aria-label','Chọn chiến thuật');
  const plans=P3_PRESETS.filter(p=>p.formation===game.formation);
- for(const p of plans){const o=document.createElement('option');o.value=p.id;o.textContent=p.title;if(p.id===currentPlan?.id)o.setAttribute('selected','');planSelect.append(o);}
+ for(const p of plans){const o=document.createElement('option');o.value=p.id;const name=FORMATIONS[p.formation]?.name||'';o.textContent=p.title.startsWith(name+' · ')?p.title.slice(name.length+3):p.title;o.title=p.title;if(p.id===currentPlan?.id)o.setAttribute('selected','');planSelect.append(o);}
  planSelect.disabled=!!battle||!plans.length;planLabel.append(planSelect);
  const arrange=document.createElement('button');arrange.type='button';arrange.dataset.buxArrange='1';arrange.className='nl-deploy-launch';arrange.textContent='Xếp theo mẫu';arrange.disabled=!!battle||!currentPlan||currentPlan.formation!==game.formation;
  const selection=shell.querySelector('.bux-selection-copy');

@@ -247,6 +247,9 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         and e01["roster"]>0 and e01["rosterExact"] and e01["miniCount"]==9
                         and e01["mini"] and e01["nativeChoice"]==1 and all(isinstance(m["value"],(int,float)) for m in e01["mods"])):
                     raise RuntimeError("E01 native slots/portrait/preview/layout: "+str(e01))
+                mini_fit=deployment.locator('.e01-formation-info').evaluate("""root=>{const r=root.getBoundingClientRect();return [...root.querySelectorAll('[data-e01-mini-slot]')].every(x=>{const b=x.getBoundingClientRect();return b.width>0&&b.height>0&&b.top>=r.top&&b.bottom<=r.bottom+1;});}""")
+                if not mini_fit:
+                    raise RuntimeError('BUX01 formation preview is clipped inside left panel')
                 shot("E01-R1-native-formation","[data-e01-premium]")
                 # BUX01: native click path, not direct QA formation mutation.
                 before_bux=page.evaluate("() => __P2_QA__.getGame()")
