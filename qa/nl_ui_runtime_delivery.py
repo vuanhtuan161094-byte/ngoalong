@@ -1688,6 +1688,9 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 bt_copy=bt_panel.inner_text()
                 if bt_panel.get_attribute('data-bt-key')!=bt_key or not all(x in bt_copy for x in ('HP','Sĩ khí','Đánh thường','Kỹ năng')):
                     raise RuntimeError('BT inspector did not bind actual unit: '+bt_copy)
+                bt_scope_fits=bt_panel.evaluate("""root=>{const el=root.querySelector('.bt-scope-preview');if(!el)return true;const a=root.getBoundingClientRect(),b=el.getBoundingClientRect();return b.top>=a.top&&b.bottom<=a.bottom+1&&b.left>=a.left&&b.right<=a.right+1;}""")
+                if not bt_scope_fits:
+                    raise RuntimeError('BT04 scope preview clipped in actual inspector')
                 shot("BT04-unit-inspector",".bt-unit-inspector")
                 page.get_by_role('button',name='Đóng chi tiết đạo quân',exact=True).click()
                 bt_panel.wait_for(state='hidden',timeout=3000)

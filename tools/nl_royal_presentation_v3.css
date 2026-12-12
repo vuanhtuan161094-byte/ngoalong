@@ -3177,3 +3177,16 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 .bt-deploy-dialog{position:fixed;inset:0;margin:auto;width:min(540px,90vw);padding:20px;border:1px solid #d4a76a;border-radius:8px;background:#2b2028;color:#fff0ce;font:14px/1.7 system-ui;z-index:9999}.bt-deploy-dialog::backdrop{background:#0009}.bt-deploy-dialog button{margin-top:10px}
 
 .bt-scope-preview{display:flex;align-items:center;gap:8px;margin:4px 0}.bt-deploy-dialog .bt-hit-grid{display:grid;grid-template-columns:repeat(3,16px);gap:2px}.bt-deploy-dialog .bt-hit-grid i{display:grid;place-items:center;height:16px;font:10px/1 sans-serif;background:#59493b;color:#eee4c8}.bt-deploy-dialog .bt-hit-grid [data-bt-hit="damage"]{background:#9c3e37}
+
+/* GDR01: Desktop198 BT04 inspector clipped its scope preview. Keep native canvas and all gameplay unchanged. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ .nl-side-battle-cards .bt-unit-inspector{width:min(660px,94%);max-height:180px;padding:8px 32px 8px 12px}
+ .nl-side-battle-cards .bt-unit-body:has(.bt-scope-preview){display:grid;grid-template-columns:minmax(0,1fr) 116px;column-gap:14px;align-items:start}
+ .nl-side-battle-cards .bt-unit-body:has(.bt-scope-preview)>:not(.bt-scope-preview){grid-column:1;min-width:0;overflow-wrap:anywhere}
+ .nl-side-battle-cards .bt-unit-body>.bt-scope-preview{grid-column:2;grid-row:1/span 6;flex-direction:column;justify-content:center;align-self:center;margin:0;gap:4px;text-align:center}
+ .nl-side-battle-cards .bt-scope-preview .bt-hit-grid{grid-template-columns:repeat(3,19px);gap:2px}
+ .nl-side-battle-cards .bt-scope-preview .bt-hit-grid i{height:19px;font-size:11px}
+ .nl-side-battle-cards .bt-action-receipt{bottom:1px;min-height:51px;gap:14px}
+ .nl-side-battle-cards .bt-action-receipt .bt-hit-grid{grid-template-columns:repeat(3,15px)}
+ .nl-side-battle-cards .bt-action-receipt .bt-hit-grid i{height:15px;font-size:10px}
+}
