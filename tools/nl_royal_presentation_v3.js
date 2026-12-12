@@ -430,6 +430,23 @@
    grid.append(slot);
   }
   board.append(grid);
+  // GDR04: scout from the native deterministic descriptor, not a second simulation.
+  const scout=window.__NL_GDR_NPC_INTEL__?.(npc.id);
+  if(scout?.length){
+   const details=document.createElement('details');details.className='rc-raid-tactical-intel';
+   const summary=document.createElement('summary');summary.textContent='Quân tình · '+scout.length+' đạo quân';details.append(summary);
+   const patterns={single:'Đơn mục tiêu',row:'Cùng hàng màn hình',column:'Cùng cột màn hình',all:'Toàn phe',back:'Hậu quân',heal:'Hồi phục',morale:'Sĩ khí',double:'Hai đòn'},kinds={physical:'Vật lý',tactic:'Chiến pháp',magic:'Mưu thuật'};
+   const label=p=>patterns[p]||'Chưa xác minh';
+   for(const unit of scout){
+    const item=document.createElement('div'),name=document.createElement('b'),normal=document.createElement('small'),skill=document.createElement('small');
+    name.textContent='Ô '+(unit.slot+1)+' · '+unit.name+' · '+unit.troop;
+    const p=unit.normal,a=p?[label(p.pattern),p.selfMorale?'Tự +'+p.selfMorale+' SK':'',p.teamMorale?'Đồng đội +'+p.teamMorale+' SK':'',p.drain?'Địch -'+p.drain+' SK':'',p.noMorale?'Không tăng SK địch':p.oneMorale?'Chỉ tăng SK một địch':'',p.moraleGuard?'Giữ SK '+p.moraleGuard+' lượt':'',p.defDown==='def'?'Giảm vật phòng':p.defDown?'Giảm phòng thủ':''].filter(Boolean):['Chưa xác minh binh chủng nguồn'];
+    normal.textContent='Thường: '+a.join(' · ');
+    skill.textContent='Kỹ năng: '+unit.skill+' · '+[kinds[unit.kind],label(unit.pattern),unit.cost+' SK'].filter(Boolean).join(' · ')+(unit.donor?' · P2 thích nghi NPC':'');
+    name.style.display=normal.style.display=skill.style.display='block';item.style.margin='5px 0';item.append(name,normal,skill);details.append(item);
+   }
+   const note=document.createElement('small');note.textContent='Dự kiến từ descriptor xuất chiến; đòn đánh thực tế theo trạng thái P2.';details.append(note);board.append(details);
+  }
   const status=document.createElement('p');status.className='rc-raid-mobile-status';status.textContent=action.disabled?'Chưa thể xuất chiến hoặc tái chiến':'Có thể '+(action.dataset.nlcAction==='npc-repeat'?'tái chiến':'xuất chiến')+' ngay ở thẻ NPC.';
   const brief=window.__NL_BATTLE_DEPLOYMENT_BRIEF__?.(),own=document.createElement('section');own.className='bux-launch-brief';
   if(brief){

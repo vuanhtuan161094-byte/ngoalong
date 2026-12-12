@@ -1279,7 +1279,19 @@ function mobileEliteRuntimeAudit(){
 // === WIKI-TROOP-DESCRIPTION-ADAPTER ===
 // Parse source normal-attack clauses separately from hero skills and selectable traits.
 // Unknown probabilities/coefficients use bounded, labeled offline defaults.
-function wikiTroopPlan(source){
+// GDR03: native slot depth; both teams are mirrored only by the renderer.
+function gdrRearDepth(unit){return Number(unit.slot)%3;}
+function gdrRearPrimary(living){return living.filter(u=>u.hp>0).sort((a,b)=>gdrRearDepth(a)-gdrRearDepth(b)||a.hp-b.hp||a.slot-b.slot)[0]||null;}
+function gdrRearLine(living,primary){return primary?living.filter(u=>u.hp>0&&gdrRearDepth(u)===gdrRearDepth(primary)):[];}
+function gdrTroopPlanOverrides(p,sourceId){
+ switch(String(sourceId)){
+  case '182':p.defDown='def';break;
+  case '281':p.selfMorale=50;p.moraleGuard=2;p.noMorale=true;break;
+  case '298':p.teamMorale=15;p.noMorale=true;break;
+ }
+ return p;
+}
+function wikiTroopPlan(source,sourceId=null){
  const f=mobileTextKey(source?.desc||''),p={pattern:'single',kind:null,control:0,moraleLock:0,drain:0,selfMorale:0,teamMorale:0,allMorale:false,oneMorale:false,noMorale:false,burn:0,poison:0,defDown:0,defTurns:2,lowDamage:0,extraMagic:0,cleanse:0,moraleGuard:0,lifeSteal:0,classification:'SIMULATED_SOURCE_TROOP_SEMANTICS'};
  if(!f||source?.npc||source?.type>5)return p;
  if(/tan cong.{0,30}(?:hang ngang|duong ngang)/.test(f))p.pattern='row';
@@ -1309,7 +1321,7 @@ function wikiTroopPlan(source){
  if(/xoa hieu qua bat loi cua ban than/.test(f))p.cleanse=1;
  if(/ban than khong giam si khi|si khi ban than khong bi anh huong/.test(f))p.moraleGuard=Number(f.match(/(\d+) luot/)?.[1])||2;
  if(/hap huyet|hut hp/.test(f))p.lifeSteal=.10;
- return p;
+ return gdrTroopPlanOverrides(p,sourceId??source?.id);
 }
 function wikiTroopAction(actor,event,moraleStart){
  if(!battle||battle.replay||battle.mode==='cltq'||actor?.hp<=0||!event||event.actor!==actor.name||event.mode!=='normal'||actor.nlMobileConfusionRedirect||actor.nlMobileElite?.plans?.some(p=>p.pos===0))return false;
@@ -1317,7 +1329,7 @@ function wikiTroopAction(actor,event,moraleStart){
  const opposing=actor.team==='p'?battle.e:battle.p,allies=actor.team==='p'?battle.p:battle.e,first=(event.hits||[]).find(h=>h.team!==actor.team&&!h.heal&&!h.mobileSourceRedirect);
  const primary=first&&opposing.find(u=>u.slot===first.slot),living=opposing.filter(u=>u.hp>0);
  if(!primary)return false;
- const targets=p.pattern==='all'?living:p.pattern==='row'?living.filter(u=>Math.floor(u.slot/3)===Math.floor(primary.slot/3)):p.pattern==='column'?living.filter(u=>u.slot%3===primary.slot%3):p.pattern==='back'?living.filter(u=>Math.floor(u.slot/3)===Math.max(...living.map(x=>Math.floor(x.slot/3)))):living.filter(u=>u===primary);
+ const targets=p.pattern==='all'?living:p.pattern==='row'?living.filter(u=>Math.floor(u.slot/3)===Math.floor(primary.slot/3)):p.pattern==='column'?living.filter(u=>u.slot%3===primary.slot%3):p.pattern==='back'?gdrRearLine(living,primary):living.filter(u=>u===primary);
  const affected=[...new Set([primary,...targets])],done=new Set((event.hits||[]).filter(h=>h.team!==actor.team&&!h.heal&&!h.mobileSourceRedirect).map(h=>h.slot));
  let changed=false;
  for(const u of targets)if(!done.has(u.slot)&&u.hp>0&&actor.hp>0){
@@ -1350,7 +1362,7 @@ function mobileTroopCoefficients(u,sourceId,statsOverride=null){
  for(const [key,target] of Object.entries(MOBILE_TROOP_ATTACK))if(Number.isFinite(u[target]))u[target]=Math.max(1,Math.round(u[target]*stats[key]));
  for(const [key,target] of Object.entries(MOBILE_TROOP_DEFENSE))if(Number.isFinite(u[target]))u[target]=Math.max(1,Math.round(u[target]*stats[key]));
  const classCrit=u.type==='archer'?.10:.04;u.crit=Math.max(0,(Number(u.crit)||0)-classCrit+(Number(stats.critical)||0));
- u.nlMobileTroop={id:String(sourceId),name:source.name,typeName:source.typeName,tier:source.tier,critical:stats.critical,strikeBack:stats.strikeBack,sourceEdition:MOBILE_TROOPS.sourceEdition,plan:wikiTroopPlan(source)};return u;
+ u.nlMobileTroop={id:String(sourceId),name:source.name,typeName:source.typeName,tier:source.tier,critical:stats.critical,strikeBack:stats.strikeBack,sourceEdition:MOBILE_TROOPS.sourceEdition,plan:wikiTroopPlan(source,sourceId)};return u;
 }
 function mobileTroopRuntimeProfileAudit(){
  let applied=0,attackDefenseExact=true,criticalExact=true,counterChanceExact=true;
@@ -3964,6 +3976,17 @@ function startTroopTrial(id){
  if(!troopTrialReady(id))return false;const row=MOBILE_TROOPS.units[id],scale=clamp(2+nat(row.tier)*3,2,28),role=MOBILE_TROOP_ROLES[row.type]||'infantry';
  return openObjective({kind:'troop-trial',id:String(id),title:'Diễn võ · '+row.name,boss:false,scale,xp:95+scale*12},[{slot:4,name:row.name,role,label:row.typeName,sourceTroopId:String(id),sourceTroopType:row.type,troops:250+scale*90,skill:'Diễn võ',provenance:'SIMULATED_TRIAL_SOURCE_COEFFICIENTS'}],scale);
 }
+// GDR04: deterministic read-only encounter projection; never construct P2 units or spend an order.
+window.__NL_GDR_NPC_INTEL__=id=>{
+ const r=NPC.get(String(id));if(!r)return null;
+ const units=r.n.units||[],scale=npcDifficulty(r);
+ return units.map((raw,i)=>{
+  const u=Array.isArray(raw)?{slot:raw[0],name:raw[1],label:raw[2],skill:raw[3],troops:raw[4],level:raw[5]}:raw;
+  const role=u.role||family(u.label),boss=!!r.n.boss&&i===units.length-1,d=mobileNpcPlayableSkill(u,role,boss,scale,r.n.id||String(id),false);
+  const sourceId=String(u.sourceTroopId||''),source=MOBILE_TROOPS.units[sourceId],p=source?wikiTroopPlan(source,sourceId):null;
+  return {slot:u.slot,name:u.name||'',troop:source?.name||u.sourceTroopType||role,normal:p?{pattern:p.pattern,selfMorale:p.selfMorale,teamMorale:p.teamMorale,drain:p.drain,noMorale:p.noMorale,oneMorale:p.oneMorale,moraleGuard:p.moraleGuard,defDown:p.defDown}:null,skill:d.tag||u.skill?.name||u.skill||'Chiến pháp',kind:d.kind||null,pattern:d.pattern||null,cost:Math.max(100,Math.min(200,Number(d.sourceMoraleCost)||100)),donor:!!d.npcSkillAdapter,sourceSkill:d.npcSkillAdapter?.sourceSkill||null};
+ });
+};
 function startNpc(id,repeat=false,sourceProbe=false){
  if(repeat?!canReplayNpc(id):!readyNpc(id))return false;const r=NPC.get(id),scale=npcDifficulty(r);
  return openObjective({kind:'npc',id,mapId:r.map.id,title:r.map.name+' · '+r.n.name+(repeat?' · Tái chiến':''),boss:r.n.boss,scale,repeat:!!repeat,xp:repeat?Math.floor((95+scale*12)*.4):95+scale*12,
@@ -5829,7 +5852,7 @@ p2Target=function(actor,mode){
    if(allies.length)return allies[Math.floor(p2Random()*allies.length)];
  }
  if(actor?.team==='p'&&sourceSkill?.sourceTargetMode==='LEAST_TROOPS')return battle.e.filter(u=>u.hp>0).sort((a,b)=>a.hp-b.hp||a.slot-b.slot)[0]||null;
- if(actor?.nlWikiTroopNormal&&actor.nlMobileTroop?.plan?.pattern==='back'&&!actor.nlMobileElite?.plans?.some(p=>p.pos===0)){const targets=(actor.team==='p'?battle.e:battle.p).filter(u=>u.hp>0).sort((a,b)=>Math.floor(b.slot/3)-Math.floor(a.slot/3)||a.hp-b.hp);if(targets.length)return targets[0];}
+ if(actor?.nlWikiTroopNormal&&actor.nlMobileTroop?.plan?.pattern==='back'&&!actor.nlMobileElite?.plans?.some(p=>p.pos===0)){const target=gdrRearPrimary(actor.team==='p'?battle.e:battle.p);if(target)return target;}
  if(actor?.team!=='e'||!plan)return nlContentCBaseTarget(actor,mode);
  if(sourceSkill?.sourceTargetMode==='LEAST_TROOPS')
    return battle.p.filter(unit=>unit.hp>0).sort((a,b)=>(Number(a.hp)||0)-(Number(b.hp)||0)||a.slot-b.slot)[0]||null;
@@ -6421,7 +6444,7 @@ function sealPanel(part='both'){
  const rows=pages(list,sealPage,x=>{const ok=sealReady(x),on=sealActive(x),lv=sealLevel(s,x.id),detail=x.linkedFormation?(on?'· Đang dùng với '+x.linkedFormation:ok?'· Đổi sang '+x.linkedFormation+' để kích hoạt':'· Chưa có trận pháp'): '· Ấn cơ bản';return row(x.name,'ID '+x.id+' · '+(x.linkedFormation||'Cơ bản')+' · '+(ok?'Lv '+lv+'/'+SEAL_MAX:'Khóa')+' '+detail,btn('select-seal',x.id,x.id===r.id?'Đang xem':'Chi tiết'));},'seal-page');
  const activationText=rank<SEAL_ACTIVATION_MAX?'<p class="tiny">Bậc kế '+nextRank+'/'+SEAL_ACTIVATION_MAX+': mô phỏng +'+fmt(rankGain)+' tổng chỉ số · '+fmt(rankCost.chienTich)+' Chiến Tích.</p>'+btn('activate-seal',r.id,'Kích hoạt bậc '+nextRank,!!battle||!eligible||!level||s.chienTich<rankCost.chienTich):'<p class="tiny">Đã đạt tổng kích hoạt tối đa theo Wiki: +'+fmt(r.activation.maxTotal)+'.</p>';
  const upgradeDisabled=!!battle||!eligible||!level||sealFrom!==level||sealTo<=level||s.chienTich<quote.chienTich||s.hoPhu<quote.hoPhu;
- const listBody='<div class="nlc-seal-wallet">Chiến Tích <b>'+fmt(s.chienTich)+'</b> · Hổ Phù <b>'+fmt(s.hoPhu)+'</b> · '+SEALS.filter(sealActive).length+' ấn đang tác dụng</div>'+
+ const listBody='<div class="nlc-seal-wallet">Chiến Tích <b>'+fmt(s.chienTich)+'</b> · Hổ Phù <b>'+fmt(s.hoPhu)+'</b> · '+SEALS.filter(sealActive).length+' ấn đang tác dụng</div><p class="tiny">Hiện tại: ấn cơ bản tác dụng đồng thời; ấn liên kết theo trận pháp đang dùng. Bộ ấn hữu hạn chưa kích hoạt.</p>'+
   '<input data-nlc-seal-search placeholder="Tìm ấn, chỉ số hoặc trận pháp" value="'+esc(sealSearch)+'"><div class="nlc-seal-rows">'+rows+'</div>';
  const detail='<div class="nlc-seal-detail"><h4>'+esc(r.name)+' <small>ID '+esc(r.id)+(r.new?' · Mới':'')+'</small></h4><p>'+esc(unlock)+(r.linkedFormation&&active?' · Hiệu lực trong đội hình hiện tại':'')+'</p>'+attrHtml+
    '<p class="tiny">Kích hoạt tối đa: +'+fmt(r.activation.maxTotal)+' qua 25 bậc. Phân bổ từng bậc và chi phí kích hoạt: SIMULATED vì Wiki chỉ công bố tổng.</p>'+activationText+

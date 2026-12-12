@@ -1,0 +1,22 @@
+# GDR02–GDR04 — Tactical implementation candidate (2026-12-12)
+
+Parent 9632a5113222c7d4f75da172420d23da2694a0a8. Owner approved GDR01 D01–D07=B. ONE GAME, P2, Save v5, ECONOMY LOCK, 374 female heroes, no new art, no merge. No Codex. This is a partial candidate, not a release or a completed TD01–07 acceptance.
+
+## GDR02 / TD01–02: gated, non-destructive
+- Record D01–D07=B. Keep all existing formation IDs/masks/capacity/coefficients, legacy seal investment and current stats. Explicitly display existing passive and linked seal behavior in the native seal panel. No actual new deck, no extra modifiers, price, upgrade, migration or forced capacity change.
+- HOLD formation level and 2/5/10 activation: original Mobile masks/axes, earned milestones, effective research prices and comparable progression are unresolved. HOLD finite deck activation: slot milestone numbers and stat delta/earned balance must be accepted; max 10 is approved direction only. Existing research comparator is not a payable quote. Preserve historical progression.
+- Exact source: prior GDR01 matrix and source edition research; no newly invented source claims.
+
+## GDR03 / TD03–04: implemented candidate
+- Native slot depth = slot % 3; depth 0 rear, depth 2 front for both teams (mirrored display). Both wikiTroopAction and p2Target use the same helper. Primary is deepest living unit, existing low-HP tie-break preserved, slot tie-break deterministic. Existing rear-line secondary policy stays, anchored to the primary's depth even if the primary dies on hit, so no accidental next-depth spill. Empty rear selects next occupied depth; no added target if no living target. Do not globally swap row/column; source straight/ngang conflict remains HOLD.
+- Source-ID corrections, scoped inside existing wikiTroopPlan and existing normal action owner: 182 Sương Hồn applies previously existing simulated reduction to physical defense only (not all axes; no new coefficient or duration); 281 Bạo Nộ Chùy source +50 self SK, 2-round morale guard, no enemy morale gain, using existing morale cap/status; 298 Băng Chùy +15 other allies SK, no enemy gain using existing owner. Values from prior pinned GDR01_NATIVE_DEPTH_MATRIX source descriptions. No extra trigger/resolver, preserve elite-normal priority, no duplicated source proc. Source-value correction is not proof of native outcome.
+- HOLD 67/182 two-hit budgets, 84 hoa mắt effect ID, 88/150 source orientation, 200 next-normal timing and pending coefficients, 223 -50% unspecified defense axis, 226 sequence, 276 extra-phase magnitude, 300 guard/shield magnitude/scope, 307 support recipient/mode. 185/187/204 already parsed; no new duplicates. Do not mark all 225 playable troops verified.
+- 9/9 pure helper assertions passed before submission (same functions inserted verbatim): rear fallback, occupied depth, primary killed, empty field, ID override and untouched 307. Not browser/real P2 event tests. Existing native QA remains authority.
+
+## GDR04 / TD05–07: implemented candidate / HOLD remainder
+- In the actual selected NPC scout, expandable Quân tình shows slot, troop, normal pattern, known morale effects, exact deterministic launch descriptor (including donor label), lane and SK requirement. Uses npcDifficulty and mobileNpcPlayableSkill exactly as openObjective; no p2Unit, p2Target, p2Perform, RNG, order debit, Save or transaction in the preview. Source coefficients versus native effective stats not conflated; no fabricated win probability. Existing GDR01 canvas/receipt unchanged.
+- HOLD same-investment build recommendation and exact 6-axis projected stats until a read-only projection/real matched-seed data are available. Do not add generic power or guaranteed combos. Verify existing BT scope CSS after CI.
+- Acceptance: exact-HEAD existing focused CI; one targeted native scenario for rear with primary death and both sides, one legal 281/298 normal action each, physical-only debuff 182, and selected NPC scout vs actual event (including donor) on Desktop. No additional workflow/full CI request or broad sweep. Runtime/screenshots not yet run or accepted in this environment.
+
+## No changed economy/Save/art
+Runtime source and presentation only; no generator-owned HTML hand edit, no source data, asset, Save fields, wallet, rewards, formation gates or CI changes. Changes may affect battle outcomes; do not equate unchanged reward formulas with earned economy revalidation. Preserve all previously settled progress.
