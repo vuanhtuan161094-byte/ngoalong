@@ -95,7 +95,7 @@
         }
       }
       if(dto.construction&&dto.construction.id===b.id){
-        html+='<p class="nlcity-hint">Đang nâng cấp, hoàn thành lúc '+num(dto.construction.finishAt)+'</p>';
+        html+='<p class="nlcity-hint">Hoàn thành dự kiến: '+escape(new Date(dto.construction.finishAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit'}))+'</p>';
       }
       if(b.pendingOperation){
         html+='<p class="nlcity-hint">Lệnh đang xử lý: '+escape(b.pendingOperation.operationId)+
@@ -149,9 +149,9 @@
       return '<section class="nlcity" data-nl-city-panel="1">'+
         '<div class="nlcity-toolbar">'+finance+'</div>'+
         '<div class="nlcity-layout"><div>'+
-        '<h3>Thành trì · '+dto.buildings.length+' công trình mới</h3>'+
+        '<h3>Quản lý thành trì · '+dto.buildings.length+' công trình</h3>'+
         '<div class="nlcity-grid">'+owned+'</div>'+
-        '<h3 class="nlcity-section">'+dto.legacy.length+' công trình đang hoạt động</h3>'+
+        '<h3 class="nlcity-section">'+dto.legacy.length+' công trình nền · cùng thành trì</h3>'+
         '<div class="nlcity-grid">'+legacy+'</div></div>'+
         '<div>'+detail(dto)+researchPanel(dto)+'</div></div>'+
         '</section>';

@@ -1,0 +1,3 @@
+# ACTIVE TASK — FINAL EXACT-HEAD RELEASE
+
+CI #693 at 8a52bb66 confirmed gameplay/Save, inline settlement, countdown, one-click roadmap, reward and reload before failing final passive building DOM assertion. Desktop #149 passed. Actual runtime diagnostics are in CI logs and partial performance.json in evidence artifact 16042539756. Root cause verified in source: second passive render in cltqP3ProcessEconomy, invoked by cltqTick after original tick. Patch presentation branch only through canonical generator, preserve all native accounting and compatibility receipts; verify both tick paths in the existing browser QA. No new release until combined exact-head PASS, no merge main, no cancellation, no gameplay change.

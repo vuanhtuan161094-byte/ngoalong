@@ -1,0 +1,2 @@
+# P0 — Content visibility
+Previous 6cc19da runtime screenshots showed all 15 main screens blank although DOM-based QA passed. Fix isolates main stacking context and clips full-shell sidebar to L-shaped rail/dock; no gameplay changes. Desktop capture now checks actual main/view geometry, native navigation overlap, view hit-testing and paint order/clip contract. Inspect 15 new screenshots before accepting P0; no claim of visual acceptance before exact-SHA CI evidence.

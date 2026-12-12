@@ -2,7 +2,14 @@ name: Muu Dinh Tam Quoc · Ngọa Long-focused full regression and release
 
 on:
   push:
-    branches: [main-ngoalong, 'codex/**', 'feature/nl-codex-cloud-v1-finish', 'feature/nl-mcv2-08-items-integration', 'feature/nl-integration-review-20261119']
+    branches: [feature/ngoalong-v1-complete]
+    paths-ignore:
+      - 'docs/**'
+      - 'qa/finalization-evidence/**'
+      - 'tools/game-production/**'
+      - '.agents/**'
+      - 'README.md'
+      - 'AGENTS.md'
   workflow_dispatch:
 
 permissions:
@@ -14,6 +21,8 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       core: ${{ steps.paths.outputs.core }}
+      scope: ${{ steps.paths.outputs.scope }}
+      base: ${{ steps.paths.outputs.base }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,15 +33,23 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
+          # Explicit release closure must run the combined gates even for a
+          # narrow hero/QA-only patch; normal change-based routing is unchanged.
+          RELEASE_CI: ${{ contains(github.event.head_commit.message, '[release-ci]') }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$RELEASE_CI" = "true" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
             echo "core=true" >> "$GITHUB_OUTPUT"
+            echo "scope=broad" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           changed="$(git diff --name-only "$BEFORE" "$AFTER")"
           echo "$changed"
-          if echo "$changed" | grep -Eq '^(index\.html$|data/|tools/|qa/|assets/|\.github/workflows/)'; then
+          python tools/luna/final/production.py plan --base "$BEFORE" --head "$AFTER" > "$RUNNER_TEMP/production-plan.json"
+          scope=$(python -c 'import json,sys; d=set(json.load(open(sys.argv[1]))["domains"]); print("hero" if "hero" in d and d <= {"hero","control","toolkit"} else "control" if d <= {"control","toolkit"} else "broad")' "$RUNNER_TEMP/production-plan.json")
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "base=$BEFORE" >> "$GITHUB_OUTPUT"
+          if echo "$changed" | grep -Ev '^(docs/|qa/finalization-evidence/|tools/game-production/|\.agents/|README\.md$|AGENTS\.md$)' | grep -Eq '^(index\.html$|data/|tools/|qa/|assets/|\.github/(workflows|actions)/)'; then
             echo "core=true" >> "$GITHUB_OUTPUT"
           else
             echo "core=false" >> "$GITHUB_OUTPUT"
@@ -40,33 +57,34 @@ jobs:
 
   quick:
     name: Focused gameplay, Save and data regression
-    # Drop obsolete quick runs when newer code lands; never cancel full release.
+    # Owner rule: finish the prior baseline before the new focused run.
     concurrency:
       group: ngoalong-focused-${{ github.ref }}
-      cancel-in-progress: true
+      cancel-in-progress: false
     needs: changed_sources
     if: needs.changed_sources.outputs.core == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Production control preflight
+        run: python tools/luna/final/production.py selftest
+      - name: Prepare identical hash-pinned production assets
+        if: needs.changed_sources.outputs.scope != 'control'
+        uses: ./.github/actions/ngoalong-canonical-assets
       - name: Build canonical single-file game and validate source pack
+        if: needs.changed_sources.outputs.scope == 'broad'
         run: |
-          python tools/validate_ngoalong_data.py
-          python tools/build_ngoa_long_mode.py
-          python tools/build_ngoa_long_r03.py
-          python tools/build_ngoa_long_r04.py
-          python tools/build_ngoa_long_items_v1.py
-          python tools/build_ngoa_long_items_v1.py --check
-          python tools/build_ngoa_long_mode.py --check
-          python tools/build_ngoa_long_r03.py --check
-          python tools/build_ngoa_long_r04.py --check
+          python tools/luna/final/production.py build
           git rev-parse HEAD | tee qa/commit-sha.txt
           sha256sum index.html | tee qa/index-sha256.txt
       - name: Hero207, Chat01 and Chat05 focused Node contracts
+        if: needs.changed_sources.outputs.scope == 'broad'
         run: |
           node qa/nl_heroes207_runtime_v1.test.cjs
           node --test qa/modules/combat/*.test.cjs
@@ -74,15 +92,21 @@ jobs:
           node --test qa/nl_native_pve_a1.test.cjs
           node --test qa/modules/heroes/*.test.cjs qa/nl_hero_catalogue.test.cjs qa/nl_hero_development.test.cjs
       - name: Chat02 Troops, Chat03 City and Chat06 Campaign source contract QA
+        if: needs.changed_sources.outputs.scope == 'broad'
         run: |
           node --test qa/modules/troops/*.test.cjs
           node --test qa/modules/city/*.test.cjs qa/nl_city_*.test.cjs
           node --test qa/modules/campaign/*.test.cjs qa/nl_campaign_*.test.cjs
       - name: Install minimal browser QA dependencies
+        if: needs.changed_sources.outputs.scope != 'control'
         run: |
           python -m pip install playwright==1.58.0
           python -m playwright install --with-deps chromium
+      - name: Earned-only 90-day economy progression (owner-directed)
+        if: needs.changed_sources.outputs.scope == 'broad' && contains(github.event.head_commit.message, '[economy-90d]')
+        run: python qa/nl_progression_90d.py
       - name: Data, tactical combat, progression and Save/legacy safety gates
+        if: needs.changed_sources.outputs.scope == 'broad'
         run: |
           python qa/nl_data.py
           python qa/nl_wiki_troop_facts.py
@@ -93,17 +117,51 @@ jobs:
           python qa/ngoa_long_mode.py
           python qa/nl_heroes207_browser.py
           python qa/nl_premerge_hero207_items.py
+          python qa/nl_hero_production_browser.py
+          python qa/nl_hero_demotion_browser.py
+          python qa/nl_save_transfer.py
           python qa/nl_city_integration.py
           python qa/nl_native_pve_a1_browser.py
+          python qa/nl_audio_browser.py
           python qa/nl_r02.py
           python qa/nl_r03.py
           python qa/nl_progression.py
-          node --test qa/nl_item_inventory_group08.test.cjs qa/nl_item_equipment_ui_group08.test.cjs qa/nl_item_balance_v3.test.cjs qa/nl_item_economy_b2.test.cjs
+          node --test qa/nl_item_inventory_group08.test.cjs qa/nl_item_equipment_ui_group08.test.cjs qa/nl_item_balance_v3.test.cjs qa/nl_item_economy_b2.test.cjs qa/nl_item_mobile_exact_bundles_group04.test.cjs
           python qa/nl_item_integration.py
           python qa/cl_p1_p2.py
           python qa/cl_p6.py
           python qa/p2_full.py
           python qa/p2_advanced.py
+          python qa/nl_city_art_browser.py
+      - name: Targeted hero regression and production capture
+        if: needs.changed_sources.outputs.scope == 'hero'
+        run: |
+          python -m pip install Pillow==11.3.0 rectpack==0.2.2
+          python tools/luna/final/production.py run --base '${{ needs.changed_sources.outputs.base }}' --head HEAD --browser
+          git rev-parse HEAD | tee qa/commit-sha.txt
+          sha256sum index.html | tee qa/index-sha256.txt
+      - name: Targeted legacy P3 balance acceptance
+        if: needs.changed_sources.outputs.scope == 'broad' && contains(github.event.head_commit.message, '[p3-ci]')
+        run: python qa/p3_balance.py
+
+      - name: CL-P4 exact-once settlement on the same release candidate
+        if: needs.changed_sources.outputs.scope == 'broad' && contains(github.event.head_commit.message, '[release-ci]')
+        run: python qa/cl_p4.py
+
+      - name: Production visual and VFX checks on the SAME HTML as gameplay
+        if: needs.changed_sources.outputs.scope == 'broad'
+        run: |
+          set -euo pipefail
+          python qa/nl_premium48_browser.py
+          python qa/nl_original_chibi_browser.py
+          python qa/nl_player_guide_browser.py
+          python qa/nl_equipment_art_browser.py
+          python qa/nl_vfx_native_r1.py
+          python qa/nl_source_barracks_browser.py
+          python qa/nl_a02a_recruit_browser.py
+          python qa/nl_ui_runtime_delivery.py --html index.html --out qa/e-ui-runtime
+          sha256sum -c qa/index-sha256.txt
+          test "$(git rev-parse HEAD)" = "$(cat qa/commit-sha.txt)"
       - name: Upload focused exact-SHA QA evidence (not a release)
         if: always()
         uses: actions/upload-artifact@v4
@@ -113,18 +171,97 @@ jobs:
             qa/*.json
             qa/commit-sha.txt
             qa/index-sha256.txt
+            qa/hero-production/
+            qa/premium48-runtime/
+            qa/original-chibi-runtime/
+            qa/player-guide-runtime/
+            qa/equipment-art-evidence/
+            qa/vfx-native-r1/
+            qa/e-ui-runtime/
+            qa/e04-a02a/
+            qa/wly2-barracks-*.png
           if-no-files-found: warn
 
-      - name: Upload combined Heroes207 and Items HTML candidate after focused PASS
-        if: success()
+      - name: Publish the sole player candidate after combined gameplay and presentation PASS
+        if: success() && needs.changed_sources.outputs.scope == 'broad' && github.ref == 'refs/heads/feature/ngoalong-v1-complete'
         uses: actions/upload-artifact@v4
         with:
-          name: muu-dinh-tam-quoc-premerge-playable-candidate
+          name: muu-dinh-tam-quoc-player-${{ github.sha }}
           path: |
             index.html
             qa/commit-sha.txt
             qa/index-sha256.txt
           if-no-files-found: error
+
+  d-final-playthrough:
+    name: D final gameplay acceptance (offline HTML, no art deployment)
+    if: github.ref == 'refs/heads/feature/ngoalong-v1-complete' && (contains(github.event.head_commit.message, '[d-final]') || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    concurrency:
+      group: ngoalong-d-final-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare identical hash-pinned production assets
+        uses: ./.github/actions/ngoalong-canonical-assets
+      - name: Build one canonical offline game
+        id: build_game
+        run: |
+          set -euo pipefail
+          python tools/luna/final/production.py build
+          node --check tools/nl_content_c_runtime.js
+          git rev-parse HEAD | tee qa/d-final-commit.txt
+          sha256sum index.html | tee qa/d-final-html.sha256
+      - name: Chromium dependencies
+        id: browser_deps
+        run: |
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps chromium
+      - name: Native P2 and full source catalogue
+        if: '!cancelled() && steps.build_game.outcome == ''success'' && steps.browser_deps.outcome == ''success'''
+        run: python qa/nl_content_c_browser.py
+      - name: Early game through real controls and save
+        run: python qa/nl_onboarding_30min.py --minutes 30
+      - name: Hero development and recruitment
+        if: '!cancelled() && steps.build_game.outcome == ''success'' && steps.browser_deps.outcome == ''success'''
+        run: |
+          status=0
+          python qa/nl_heroes207_browser.py || status=1
+          python qa/nl_hero_production_browser.py || status=1
+          exit "$status"
+      - name: Item mechanics
+        if: '!cancelled() && steps.build_game.outcome == ''success'' && steps.browser_deps.outcome == ''success'''
+        run: python qa/nl_item_integration.py
+      - name: Earned-only campaign and Save checkpoints
+        if: '!cancelled() && steps.build_game.outcome == ''success'' && steps.browser_deps.outcome == ''success'''
+        run: python qa/nl_progression_90d.py
+      - name: Direct file startup and native combat
+        if: '!cancelled() && steps.build_game.outcome == ''success'' && steps.browser_deps.outcome == ''success'''
+        run: |
+          python qa/nl_native_pve_a1_browser.py
+          sha256sum -c qa/d-final-html.sha256
+      - name: Upload exact-SHA gameplay evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: d-final-gameplay-evidence-${{ github.sha }}
+          path: |
+            qa/d-final-commit.txt
+            qa/d-final-html.sha256
+            qa/NL_ONBOARDING_30MIN.json
+            qa/NL_PROGRESSION_90D.json
+            qa/NL_HERO207.json
+            qa/NL_HERO_PRODUCTION.json
+            qa/NL_CONTENT_C*.json
+            qa/NL_ITEM_INTEGRATION.json
+          if-no-files-found: warn
 
   game:
     # Full historical CL/asset/video regression remains available on every
@@ -135,17 +272,14 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Wiki provenance data and compile canonical R02/R03/R04 Alpha HTML
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare identical hash-pinned production assets
+        uses: ./.github/actions/ngoalong-canonical-assets
+      - name: Build the same canonical HTML for historical regression
         run: |
-          python tools/validate_ngoalong_data.py
-          python tools/build_ngoa_long_mode.py
-          python tools/build_ngoa_long_r03.py
-          python tools/build_ngoa_long_r04.py
-          python tools/build_ngoa_long_items_v1.py
-          python tools/build_ngoa_long_items_v1.py --check
-          python tools/build_ngoa_long_mode.py --check
-          python tools/build_ngoa_long_r03.py --check
-          python tools/build_ngoa_long_r04.py --check
+          python tools/luna/final/production.py build
       - name: Exact SHA and source identity
         run: |
           git rev-parse HEAD | tee qa/commit-sha.txt
@@ -179,23 +313,31 @@ jobs:
         run: python qa/nl_heroes207_browser.py
       - name: Combined Hero207 + Items browser/save/replay gate
         run: python qa/nl_premerge_hero207_items.py
+      - name: Cross-origin Save transfer, validation, confirmation and rollback
+        run: python qa/nl_save_transfer.py
       - name: CHAT03 City real browser, shared Save and mobile integration
         run: python qa/nl_city_integration.py
       - name: A1 28-stage native Combat V2, Boss AI, troop, replay and receipt browser gate
         run: python qa/nl_native_pve_a1_browser.py
+      - name: Original synthesized audio settings and native battle cue browser gate
+        run: python qa/nl_audio_browser.py
       - name: P2 smoke Chromium
         run: python qa/smoke.py
       - name: Ngọa Long 3x3 command center desktop/mobile browser gate
         run: python qa/ngoa_long_mode.py
+      - name: Original capital art, offline asset and building interaction browser gate
+        run: python qa/nl_city_art_browser.py
       - name: NL-R02 same-seed combat, morale, AI and save migration Chromium gate
         run: python qa/nl_r02.py
       - name: NL-R03 data-driven evolutions and tactical encounters Chromium gate
         run: python qa/nl_r03.py
       - name: NL-R03 hero training, equipment and research progression gate
         run: python qa/nl_progression.py
+      - name: G02 receipt-backed hero demotion and Save v5 browser gate
+        run: python qa/nl_hero_demotion_browser.py
       - name: NL-V2 Item inventory, seven slots, Save v5, real battle bonus and unique rewards
         run: |
-          node --test qa/nl_item_inventory_group08.test.cjs qa/nl_item_equipment_ui_group08.test.cjs qa/nl_item_balance_v3.test.cjs qa/nl_item_economy_b2.test.cjs
+          node --test qa/nl_item_inventory_group08.test.cjs qa/nl_item_equipment_ui_group08.test.cjs qa/nl_item_balance_v3.test.cjs qa/nl_item_economy_b2.test.cjs qa/nl_item_mobile_exact_bundles_group04.test.cjs
           python qa/nl_item_integration.py
       - name: NL-R04 reproduce event-gated scout pose and run Chromium art gate
         run: |
@@ -301,13 +443,3 @@ jobs:
             data/ngoalong/alpha_content.json
           if-no-files-found: warn
 
-      - name: Publish single playable HTML after full PASS
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: muu-dinh-tam-quoc-ngoa-long-alpha-playable
-          path: |
-            index.html
-            qa/commit-sha.txt
-            qa/index-sha256.txt
-          if-no-files-found: error

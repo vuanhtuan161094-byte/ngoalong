@@ -1,0 +1,226 @@
+{
+  "schema": "NL_ART_R13_V1",
+  "date": "2026-11-19",
+  "artGroup": "07",
+  "sourceBranch": "feature/nl-v2-art",
+  "sourceWiki": "https://ngoalong.vnggames.com/ngoa-long-wiki/binh-chung",
+  "wikiEdition": "Mobile",
+  "wikiFact": {
+    "id": "hoang_bo",
+    "name": "Hoàng Bộ",
+    "level": 3,
+    "role": "Năng lực tổng hợp mạnh, bạo kích và phản kích xuất sắc.",
+    "status": "VERIFIED"
+  },
+  "originality": "AI_GENERATED_ORIGINAL; no VNG pixels/assets",
+  "artSource": "IMAGE_GENERATION",
+  "artState": "VISUAL_CANDIDATE",
+  "unit": {
+    "id": "hoang_bo",
+    "label": "Hoàng Bộ",
+    "pose": "IDLE",
+    "footPivot": [
+      64,
+      121
+    ],
+    "canvas": [
+      128,
+      128
+    ],
+    "masterCanvas": [
+      512,
+      512
+    ],
+    "displayPx": 80,
+    "equipment": {
+      "armor": "golden lamellar with beast pauldrons",
+      "mainHand": "war axe",
+      "offHand": "round buckler"
+    },
+    "distinctionFromR11": "gold-and-red heavy armor, lion buckler and broad axe, independent silhouette; owner approval pending",
+    "alphaThreshold": 8,
+    "alphaBBox": [
+      21,
+      9,
+      106,
+      121
+    ],
+    "borderClipped": false,
+    "attack": "NOT_PRODUCED",
+    "animation": "NONE"
+  },
+  "files": [
+    {
+      "path": "sprites/idle/hoang_bo.png",
+      "bytes": 21995,
+      "sha256": "4da4ed5349465a60318c31e1547a1698b8b323f9542a822e39edc17f764533f7",
+      "gitBlobSha": "a812a077e7b6a749bca0bd7eff84a05144225428",
+      "format": "PNG",
+      "mode": "RGBA",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "path": "sources/hoang_bo_idle_512.png",
+      "bytes": 254845,
+      "sha256": "b713c0c6ac25f95e71b8c50158a95b6070c69d70664c80635ef1e8b788c20067",
+      "gitBlobSha": "cddb190a89757442f2db84172c329fee1146d223",
+      "format": "PNG",
+      "mode": "RGBA",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "preview/compare_80px_dark_light.png",
+      "bytes": 124043,
+      "sha256": "cf8f27f4921004f0446361865e1be0512e0b62a9427ef7c442962ee02f9cd501",
+      "gitBlobSha": "2c34eacef25ae488f32d858f548c01e656376957",
+      "format": "PNG",
+      "mode": "RGB",
+      "dimensions": [
+        960,
+        272
+      ]
+    },
+    {
+      "path": "sprites/idle/phan_quan.png",
+      "bytes": 25317,
+      "sha256": "81aa5ed5a48e70efdf93d634750b26a04cdc4525406f58f69c5cd5beb5dee155",
+      "gitBlobSha": "a5c7cf09c87e5f627d480100479a7908aad43177",
+      "format": "PNG",
+      "mode": "RGBA",
+      "dimensions": [
+        128,
+        128
+      ]
+    },
+    {
+      "path": "sources/phan_quan_source_512.png",
+      "bytes": 285042,
+      "sha256": "82e2492c09be68aec8d407a2aeb9117f22c0a038a29d066d4cc38caa180969c9",
+      "gitBlobSha": "a543ded0899ccb9681416519d82762e455df7da5",
+      "format": "PNG",
+      "mode": "RGBA",
+      "dimensions": [
+        512,
+        512
+      ]
+    },
+    {
+      "path": "preview/phan_quan_vs_r11_at_80px.png",
+      "bytes": 135764,
+      "sha256": "43fa481e46e3b0ce0cfa71d635bc8cc45902374b4dae0a0ca3f29ed953a22c6c",
+      "gitBlobSha": "4ab690405bb2d27848e4c354fc6f823aaff123af",
+      "format": "PNG",
+      "mode": "RGB",
+      "dimensions": [
+        798,
+        425
+      ]
+    }
+  ],
+  "excludedResults": [
+    "poster/multi-identity generation rejected: not a usable sprite",
+    "R10 poster crops quarantined and not reused"
+  ],
+  "integration": "NOT_IN_GAME",
+  "approval": "PENDING_OWNER",
+  "qa": {
+    "localAlphaAndCanvas": "PASS_BOTH",
+    "clipping": "PASS",
+    "footPivot": "PASS_BOTH",
+    "realSizeComparison": "PREVIEWED_80PX",
+    "playtest": "PENDING_CHAT08",
+    "fullCI": "NOT_RUN_ART_ONLY",
+    "perSpriteFullChromium": "NOT_RUN_ART_ONLY"
+  },
+  "units": [
+    {
+      "id": "hoang_bo",
+      "label": "Hoàng Bộ",
+      "pose": "IDLE",
+      "footPivot": [
+        64,
+        121
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "masterCanvas": [
+        512,
+        512
+      ],
+      "displayPx": 80,
+      "equipment": {
+        "armor": "golden lamellar with beast pauldrons",
+        "mainHand": "war axe",
+        "offHand": "round buckler"
+      },
+      "distinctionFromR11": "gold-and-red heavy armor, lion buckler and broad axe, independent silhouette; owner approval pending",
+      "alphaThreshold": 8,
+      "alphaBBox": [
+        21,
+        9,
+        106,
+        121
+      ],
+      "borderClipped": false,
+      "attack": "NOT_PRODUCED",
+      "animation": "NONE"
+    },
+    {
+      "id": "phan_quan",
+      "label": "Phán Quan",
+      "tier": 3,
+      "pose": "IDLE",
+      "footPivot": [
+        64,
+        121
+      ],
+      "canvas": [
+        128,
+        128
+      ],
+      "masterCanvas": [
+        512,
+        512
+      ],
+      "displayPx": 80,
+      "equipment": {
+        "mainHand": "gem-inlaid magistrate staff",
+        "offHand": "sealed decree"
+      },
+      "role": "Kế Sách mạnh, khi tấn công có 5% khiến đối phương Mất Sĩ Khí 1 lượt",
+      "provenance": "ORIGINAL_IMAGE_GENERATION",
+      "state": "VISUAL_CANDIDATE",
+      "integration": "NOT_IN_GAME",
+      "attack": "NOT_PRODUCED"
+    }
+  ],
+  "wikiFacts": [
+    {
+      "id": "hoang_bo",
+      "name": "Hoàng Bộ",
+      "level": 3,
+      "role": "Năng lực tổng hợp mạnh, bạo kích và phản kích xuất sắc.",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "phan_quan",
+      "name": "Phán Quan",
+      "level": 3,
+      "role": "Kế Sách mạnh, khi tấn công có 5% khiến đối phương Mất Sĩ Khí 1 lượt",
+      "status": "VERIFIED"
+    }
+  ],
+  "artNotes": "R13 contains 2 independent isolated character IDLE candidates. Hoàng Bộ added earlier in parallel; Phán Quan original transparent image appended without altering it. Remaining Lôi Kiếm Sĩ, Văn Khúc quarantined. No poster crops; no rig; no attack/animation.",
+  "rejectedStill": [
+    "loi_kiem_si",
+    "van_khuc"
+  ]
+}

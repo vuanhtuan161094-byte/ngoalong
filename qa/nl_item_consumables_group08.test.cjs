@@ -1,40 +1,11 @@
 'use strict';
 const test=require('node:test'), assert=require('node:assert/strict');
 const rules=require('../data/ngoalong/modules/inventory/item_groups_v1.json');
-const fullPack=require('../data/ngoalong/modules/inventory/catalogue.json');
-const pack={...fullPack,items:fullPack.items.filter(x=>
-  x.id==='mdt-tem-tiep-te'||x.id==='mdt-tinh-khoang'||/^wiki-mobile-item02-[1-4]$/.test(x.id))};
-// Synthetic QA uses the original 2+4 baseline; live-index cases are tested separately.
-const {build}=require('../data/ngoalong/modules/inventory/index_builder.js');
+const pack=require('../data/ngoalong/modules/inventory/catalogue.json');
 const {createModule,validatePack}=require('../data/ngoalong/modules/inventory/consumables_engine.js');
 const categories=rules.sourceCounts;
-function fixture(){
- const rows=[];
- const prior=pack.items.filter(x=>x.integration==='REFERENCE_ONLY');
- for(const p of prior){
-   rows.push({id:'wiki-item-index-'+String(rows.length+1).padStart(4,'0'),
-     name:p.name,sourceGroup:p.sourceGroup,sourceCategory:'Rương',
-     displayedLevel:p.displayedLevel,integration:'REFERENCE_ONLY',
-     stats:null,effectRule:null,acquisitionRule:null,
-     fieldProvenance:{displayedLevel:'VERIFIED'},
-     provenance:{classification:'VERIFIED'}});
- }
- for(const [group,count] of Object.entries(categories)){
-   const expected=(group==='Rương'?count-4:
-      ['Truyền Thừa Lệnh','Lệnh','Chìa Khóa','Khác'].includes(group)?0:count);
-   for(let i=0;i<expected;i++){
-     rows.push({id:'wiki-item-index-'+String(rows.length+1).padStart(4,'0'),
-       name:'Nội dung '+group+' '+i,sourceGroup:group,sourceCategory:group,
-       displayedLevel:(i%20)+1,integration:'REFERENCE_ONLY',
-       stats:null,effectRule:null,acquisitionRule:null,
-       fieldProvenance:{displayedLevel:'VERIFIED'},
-       provenance:{classification:'VERIFIED'}});
-   }
- }
- return {declaredCount:674,extractedCount:rows.length,categoryCounts:categories,rows};
-}
-const sample=fixture();
-const built=build(pack,sample,rules);
+const built=pack;
+const packBefore=JSON.stringify(pack);
 const api=createModule(built,rules);
 const original=()=>({version:5,hero:{liu:{level:1,xp:0}},
  items:[],gear:{liu:{}},silver:25000,iron:200,grain:100,
@@ -42,16 +13,18 @@ const original=()=>({version:5,hero:{liu:{level:1,xp:0}},
 const get=(group,kind)=>built.items.find(x=>x.sourceCategory===group&&x.integration==='PLAYABLE'&&
  (!kind||x.effectRule.kind===kind));
 const copy=x=>JSON.parse(JSON.stringify(x));
-test('01 index 674 declared / 667 visible preserves four old refs and 2 authored projects',()=>{
- assert.equal(sample.rows.length,667);
- assert.equal(built.projectItemsExpansion.transcribed,667);
- assert.equal(built.projectItemsExpansion.unresolved,7);
- assert.equal(built.items.filter(x=>x.integration==='REFERENCE_ONLY').length,667);
+test('01 current source index preserves all 674 references and the authored project items',()=>{
+ assert.equal(built.projectItemsExpansion.declared,674);
+ assert.equal(built.projectItemsExpansion.transcribed,674);
+ assert.equal(built.projectItemsExpansion.unresolved,0);
+ assert.equal(built.projectItemsExpansion.playableProjectModels,667);
+ assert.equal(built.projectItemsExpansion.unsupportedReferenceOnly,7);
+ assert.equal(built.items.filter(x=>x.integration==='REFERENCE_ONLY').length,674);
  assert.equal(built.items.filter(x=>x.integration==='PLAYABLE').length,669);
  assert.equal(built.items.find(x=>x.id==='mdt-tem-tiep-te').effectRule.amount,200);
  assert.equal(built.items.find(x=>x.id==='mdt-tinh-khoang').integration,'PLAYABLE');
- assert.equal(Object.keys(validatePack(built,rules)).length,1336);
- assert.deepEqual(build(built,sample,rules),built);
+ assert.equal(Object.keys(validatePack(built,rules)).length,1343);
+ assert.equal(JSON.stringify(built),packBefore);
 });
 test('02 model all 7 supported categories with distinct project action types, preserve null Wiki effects',()=>{
  const expected={'Rương':'OPEN_BUNDLE','Vật Liệu':'CRAFT_REAGENT',
@@ -138,9 +111,12 @@ test('07 original Save v5 receipt ledger and equipment IDs survive consumable ac
  assert.equal(out.state.nlItemsV1.receipts['nli:stage:2'],'original-stage-receipt');
 });
 test('08 reject malformed index, source count changes and unsupported model actions',()=>{
- const bad=copy(sample);bad.declaredCount=673;
- assert.throws(()=>build(pack,bad,rules),/SOURCE_COVERAGE_TOO_SMALL/);
  const malformed=copy(built);
  malformed.items.find(x=>x.integration==='REFERENCE_ONLY').effectRule={kind:'GRANT_RESOURCE'};
  assert.throws(()=>validatePack(malformed,rules),/REFERENCE_EFFECT_FORBIDDEN/);
+ const duplicate=copy(built);duplicate.items.push(copy(duplicate.items[0]));
+ assert.throws(()=>validatePack(duplicate,rules),/INVALID_OR_DUPLICATE_ITEM_ID/);
+ const unsupported=copy(built),playable=unsupported.items.find(x=>x.integration==='PLAYABLE'&&x.category==='consumable');
+ playable.effectRule={kind:'UNSUPPORTED_ACTION'};
+ assert.throws(()=>validatePack(unsupported,rules),/BAD_CONSUMABLE_RULE/);
 });

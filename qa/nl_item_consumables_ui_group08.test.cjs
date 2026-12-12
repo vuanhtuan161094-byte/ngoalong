@@ -1,9 +1,16 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const fullPack=require('../data/ngoalong/modules/inventory/catalogue.json');
+const currentMobileItems=require('../data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/item-detail.json').items;
+const currentGift=currentMobileItems.find(x=>x.id==='500');
+if(!currentGift)throw Error('CURRENT_MOBILE_WIKI_ITEM_500_MISSING');
+const currentWikiFixture={...currentGift,id:'mobile-vng-item-'+currentGift.id,sourceId:String(currentGift.id),
+  sourceEdition:'CURRENT_VNG_MOBILE_WIKI',sourceCategory:currentGift.typeName,sourceDesc:currentGift.desc,
+  sourceReference:currentGift,category:'consumable',integration:'REFERENCE_ONLY',
+  provenance:{classification:'SOURCE_EXACT',sourceId:'W04:item-detail.json'}};
 const pack={...fullPack,items:fullPack.items.filter(x=>
-  x.id==='mdt-tem-tiep-te'||x.id==='mdt-tinh-khoang'||/^wiki-mobile-item02-[1-4]$/.test(x.id))};
-// Synthetic QA uses the original 2+4 baseline; live-index cases are tested separately.
+  x.id==='mdt-tem-tiep-te'||x.id==='mdt-tinh-khoang').concat(currentWikiFixture)};
+// The reference browser fixture uses a current W04 detail record, not an archived alias from the old catalogue.
 const rules=require('../data/ngoalong/modules/inventory/item_groups_v1.json');
 const {createModule}=require('../data/ngoalong/modules/inventory/consumables_engine.js');
 const ui=require('../data/ngoalong/modules/inventory/consumables_ui.js');
@@ -77,7 +84,7 @@ test('03 selectors and page controls trigger rendering without inventing items',
 });
 test('04 source names and user search never inject markup',()=>{
  const clone=JSON.parse(JSON.stringify(pack));
- clone.items.find(x=>x.integration==='REFERENCE_ONLY').name='<img src=x onerror=alert(1)>';
+ clone.items.find(x=>x.sourceEdition==='CURRENT_VNG_MOBILE_WIKI').name='<img src=x onerror=alert(1)>';
  const html=ui.view(clone,engine,state(),{mode:'wiki'});
  assert.equal(html.includes('<img src=x'),false);
  assert.match(html,/&lt;img/);

@@ -4,10 +4,13 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
+import shutil
 import sys
 from pathlib import Path
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from nl_browser_navigation import navigate_markup
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -22,10 +25,31 @@ def check(name, condition):
 def open_page(browser,width,height):
     page=browser.new_page(viewport={"width":width,"height":height},device_scale_factor=1)
     page.on("pageerror",lambda e:errors.append(str(e)))
-    page.set_content(HTML.replace("__NL_STORE__",json.dumps({},ensure_ascii=False),1).replace("<script>",STUB.replace("__NL_STORE__",json.dumps({},ensure_ascii=False))+"<script>",1),wait_until="domcontentloaded")
+    navigate_markup(page, HTML.replace("__NL_STORE__",json.dumps({},ensure_ascii=False),1).replace("<script>",STUB.replace("__NL_STORE__",json.dumps({},ensure_ascii=False))+"<script>",1),wait_until="domcontentloaded")
     return page
 def stage25_fixture(page):
     page.evaluate("""()=>{const g=__P2_QA__.getGame();g.cleared=Array.from({length:24},(_,i)=>i+1);for(const id of ["sun","zhou"]){if(!g.roster.includes(id))g.roster.push(id);g.hero[id]={level:32,xp:0,troops:900}}g.slots=["guan","zhang","liu","sun","zhou",null,null,null,null];g.silver=50000;g.grain=30000;g.iron=18000;for(const id of g.roster)g.hero[id]={...(g.hero[id]||{}),level:32,xp:0,troops:900};g.p3TroopTier=Object.fromEntries(g.roster.map(id=>[id,4]));__P2_QA__.setGame(g)}""")
+def select_campaign_stage_window(page, stage):
+    windows=page.locator("#nl-screen-select")
+    if windows.count()!=1:
+        raise AssertionError("campaign stage window selector is missing")
+    target=page.locator(f'[data-stage="{stage}"]')
+    for index in range(windows.locator("option").count()):
+        windows.select_option(str(index))
+        page.wait_for_timeout(80)
+        if target.is_visible():
+            return
+    raise AssertionError(f"campaign stage {stage} is not reachable through the visible window selector")
+def select_campaign_action_window(page, selector):
+    windows=page.locator("#nl-screen-select")
+    action=page.locator(selector)
+    for index in range(windows.locator("option").count()):
+        if action.is_visible():
+            return
+        windows.select_option(str(index))
+        page.wait_for_timeout(80)
+    if not action.is_visible():
+        raise AssertionError(f"campaign action {selector} is not reachable through the visible window selector")
 def main():
     manifest=json.loads((ROOT/"assets/r04/r04-original-visual-pilot-v1.json").read_text(encoding="utf-8"))
     records={item["id"]:item for item in manifest["characters"]}
@@ -48,11 +72,12 @@ def main():
         check("attack-contact pose browser payload is byte-identical to its registered PNG",f'scoutAttack:"{expected_pose}"' in HTML)
     check("manifest records a limited two-pose scout pilot and pinned registration provenance",manifest["status"]=="RECREATED" and manifest["animationStatus"]=="TWO_POSE_SCOUT_DIRECTIONAL_PILOT" and len(records)==2 and set(poses)=={"scout-attack-contact"} and pose.get("registrationPillow")=="11.3.0")
     with sync_playwright() as p:
-        browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+        executable=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH") or shutil.which("chromium")
+        browser=p.chromium.launch(headless=True,executable_path=executable,args=["--no-sandbox","--disable-dev-shm-usage"])
         page=open_page(browser,1280,720)
         page.on("pageerror",lambda e:errors.append(str(e)))
         stage25_fixture(page)
-        page.locator('.nav[data-tab="campaign"]').click(); page.locator('[data-stage="25"]').click(); page.locator('[data-battle="25"]').click()
+        page.locator('.nav[data-tab="campaign"]').click(); select_campaign_stage_window(page,25); page.locator('[data-stage="25"]').click(); select_campaign_action_window(page,'[data-battle="25"]'); page.locator('[data-battle="25"]').click()
         scout=page.locator('.nlr03-encounter [data-r04-pilot-art="scout"]')
         check("real stage-25 battle callout renders its exact scout portrait",scout.count()==1 and scout.get_attribute("src")==page.evaluate("window.__NL_R04_QA__.art.scout") and scout.evaluate("e=>e.complete&&e.naturalWidth===512&&e.naturalHeight===640"))
         expected_scout="data:image/png;base64,"+base64.b64encode((ROOT/"assets/r04"/records["scout"]["registeredMaster"]).read_bytes()).decode("ascii")
@@ -76,7 +101,7 @@ def main():
         check("embedded tactician browser payload is byte-identical to its registered PNG",page.evaluate("window.__NL_R04_QA__.art.tactician")==expected_tactician)
         check("pilot portraits are presentation-only and do not mutate battle power or unit roster",page.evaluate("__P2_QA__.getBattle().p.length===5&&__P2_QA__.getBattle().e.length===5"))
         page.screenshot(path=str(ROOT/"qa/nl-r04-pilot-ember-desktop.png"),full_page=False)
-        mobile=open_page(browser,390,844); stage25_fixture(mobile); mobile.locator('.nav[data-tab="campaign"]').click(); mobile.locator('[data-stage="25"]').click(); mobile.locator('[data-battle="25"]').click()
+        mobile=open_page(browser,390,844); stage25_fixture(mobile); mobile.locator('.nav[data-tab="campaign"]').click(); select_campaign_stage_window(mobile,25); mobile.locator('[data-stage="25"]').click(); select_campaign_action_window(mobile,'[data-battle="25"]'); mobile.locator('[data-battle="25"]').click()
         mportrait=mobile.locator('.nlr03-encounter [data-r04-pilot-art="scout"]')
         check("390px Chromium renders the full-alpha portrait and callout without horizontal overflow",mportrait.count()==1 and mportrait.evaluate("e=>e.complete&&e.naturalWidth===512&&e.naturalHeight===640") and mobile.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         mobile.evaluate("""()=>{const q=window.__P2_QA__;let i=0;for(;i<80;i++){if(q.debugBattle()?.finished||document.querySelector('.nlr03-encounter [data-r04-pilot-art="scout"]')?.dataset.pose==='attack-contact')break;q.stepBattle()}return i}""")

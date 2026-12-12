@@ -13,7 +13,7 @@ function nlHero207Unlock(id) { return NL_HERO207_UNLOCKS[id] || null; }
 function nlHero207CanRecruit(id) {
  const gate=nlHero207Unlock(id);
  return Boolean(gate && !battle && !nlHero207Owned(id) && Array.isArray(game.cleared) &&
-   game.cleared.includes(gate.stage) && Number.isFinite(game.silver) && game.silver>=gate.silverCost);
+   (typeof nlProgressionGate==='function'?nlProgressionGate(gate.stage):game.cleared.includes(gate.stage)) && Number.isFinite(game.silver) && game.silver>=gate.silverCost);
 }
 function nlHero207Register(id) {
  const entry=NL_HERO207_BY_ID.get(id);
@@ -35,6 +35,9 @@ nlHero207Hydrate();
 function nlHero207Recruit(id) {
  const entry=NL_HERO207_BY_ID.get(id),gate=nlHero207Unlock(id);
  if(!entry || !gate || !nlHero207CanRecruit(id))return false;
+ // The integrated game uses the shared recruit transaction. The isolated
+ // historical VM module keeps its original fallback for standalone tests.
+ if(typeof nlRecruitCommit==='function')return nlRecruitCommit({id,name:entry.name,method:'story',stage:gate.stage,silver:gate.silverCost,type:entry.type,ready:()=>nlHero207CanRecruit(id),after:()=>nlHero207Register(id)});
  // Single-owner settlement: payment first, roster and unit authority second, Save once.
  if(!payment({silver:gate.silverCost}))return false;
  if(!Array.isArray(game.roster) || !game.hero || typeof game.hero!=="object")throw Error("NL-HERO207: missing Save-v5 roster authority");
@@ -52,6 +55,7 @@ function nlHero207Recruit(id) {
 }
 function nlHero207Panel() {
  const cleared=new Set(Array.isArray(game.cleared)?game.cleared:[]);
+ if(typeof nlProgressionGate==='function')for(let n=1;n<=28;n++)if(nlProgressionGate(n))cleared.add(n);
  const available=NL_HERO207_ROWS.filter(h=>!nlHero207Owned(h.id) && cleared.has(NL_HERO207_UNLOCKS[h.id].stage));
  const owned=NL_HERO207_ROWS.filter(h=>nlHero207Owned(h.id)).length;
  const eligible=available.length;
@@ -67,7 +71,7 @@ function nlHero207Panel() {
  const more=next.length?'Kế tiếp: '+next.map(h=>esc(h.name)+' (ải '+NL_HERO207_UNLOCKS[h.id].stage+')').join(', '):'';
  return '<section class="panel mini-box" data-nl-hero207="1">'+
    '<h3>⚔️ Tướng Tam Quốc · 207 nhân vật mở rộng</h3>'+
-   '<p class="tiny">Đã chiêu mộ '+owned+'/207 · đủ điều kiện tuyển '+eligible+' · đã vượt ải '+maxStage+'/28. Chỉ số và kỹ năng mở rộng là thiết kế SIMULATED, không phải công thức VNG.</p>'+
+   '<p class="tiny">Đã chiêu mộ '+owned+'/207 · đủ điều kiện tuyển '+eligible+' · mốc mở khóa '+maxStage+'/28. Chỉ số và kỹ năng mở rộng là thiết kế SIMULATED, không phải công thức VNG.</p>'+
    (eligible?'<div class="nl207-recruit"><select aria-label="Chọn tướng mở rộng" data-nl207-select>'+options+'</select><button class="gold-button" data-nl207-recruit>Chiêu mộ</button></div>'
      :'<p class="tiny">Chưa có tướng mở khóa mới. Vượt ải để nhận quyền chiêu mộ.</p>')+
    '<p class="tiny">'+more+'</p></section>';

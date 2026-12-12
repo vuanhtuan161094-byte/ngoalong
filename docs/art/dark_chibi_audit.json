@@ -1,0 +1,2409 @@
+{
+  "baseline": "ffafdd5fd50c5bc95e2197be1e65d7ffaa60eab3",
+  "baseHtmlSha256": "9a60f3b30d80dbf2a8deb06840db6f6dfb47f8f68fa154fc8bf828dc4d07e704",
+  "oldAtlasSha256": "7dbe720b4bf375c295903c692a08cbbe18ea12b7e83ce9959e6cca156c2ba130",
+  "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+  "atlasBytes": 838236,
+  "frames": [
+    {
+      "batch": 1,
+      "id": "INF01",
+      "action": "idle",
+      "index": 0,
+      "sheet": "a_high_detail_2d_chibi_sprite_sheet_on_a_transpare.png",
+      "sheetSha256": "4f1a4947861dd77dd1685cf9f3b082bfc4d7f3b1eb2b1f552b0432ddf6d8906a",
+      "frameSha256": "68459c49226686d2add15ebb11914355261f348bf1864bf5a770de9f5fa52de0",
+      "scale": 0.23696682464454977,
+      "cellBox": [
+        88,
+        9,
+        161,
+        109
+      ],
+      "sourceBox": [
+        68,
+        34,
+        376,
+        456
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 81629,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 1,
+      "id": "INF01",
+      "action": "attack",
+      "index": 1,
+      "sheet": "a_high_detail_2d_chibi_sprite_sheet_on_a_transpare.png",
+      "sheetSha256": "4f1a4947861dd77dd1685cf9f3b082bfc4d7f3b1eb2b1f552b0432ddf6d8906a",
+      "frameSha256": "e80bfbb67cbe4ec5176ec09535c04cbea01021e4c4cf300e0aaf56953f34fd00",
+      "scale": 0.23696682464454977,
+      "cellBox": [
+        81,
+        19,
+        163,
+        109
+      ],
+      "sourceBox": [
+        7,
+        493,
+        355,
+        871
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 73624,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 1,
+      "id": "INF02",
+      "action": "idle",
+      "index": 2,
+      "sheet": "a_high_detail_2d_chibi_sprite_sheet_on_a_transpare.png",
+      "sheetSha256": "4f1a4947861dd77dd1685cf9f3b082bfc4d7f3b1eb2b1f552b0432ddf6d8906a",
+      "frameSha256": "0140569f0706356403156586a3af23598dc72121e8189f25fb644d96e0f55b14",
+      "scale": 0.22624434389140272,
+      "cellBox": [
+        81,
+        9,
+        157,
+        109
+      ],
+      "sourceBox": [
+        486,
+        10,
+        824,
+        452
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 93367,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 1,
+      "id": "INF02",
+      "action": "attack",
+      "index": 3,
+      "sheet": "a_high_detail_2d_chibi_sprite_sheet_on_a_transpare.png",
+      "sheetSha256": "4f1a4947861dd77dd1685cf9f3b082bfc4d7f3b1eb2b1f552b0432ddf6d8906a",
+      "frameSha256": "4f761872d1ea4e3250d49ac6edc6f8e8c49c5f6258fff7ca4595f288092c5d42",
+      "scale": 0.22624434389140272,
+      "cellBox": [
+        81,
+        19,
+        168,
+        109
+      ],
+      "sourceBox": [
+        418,
+        476,
+        802,
+        873
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 86839,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 1,
+      "id": "INF03",
+      "action": "idle",
+      "index": 4,
+      "sheet": "a_high_detail_2d_chibi_sprite_sheet_on_a_transpare.png",
+      "sheetSha256": "4f1a4947861dd77dd1685cf9f3b082bfc4d7f3b1eb2b1f552b0432ddf6d8906a",
+      "frameSha256": "900caba392ef4118a5a28eee5793e341478e085217bd3d63e88fb77db29013e2",
+      "scale": 0.22271714922049,
+      "cellBox": [
+        69,
+        9,
+        157,
+        109
+      ],
+      "sourceBox": [
+        883,
+        7,
+        1276,
+        456
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 112515,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 1,
+      "id": "INF03",
+      "action": "attack",
+      "index": 5,
+      "sheet": "a_high_detail_2d_chibi_sprite_sheet_on_a_transpare.png",
+      "sheetSha256": "4f1a4947861dd77dd1685cf9f3b082bfc4d7f3b1eb2b1f552b0432ddf6d8906a",
+      "frameSha256": "68b76245ec2c45e30b682d547ba93c1fc602ed47536feabf2566f2efd76ceda1",
+      "scale": 0.22271714922049,
+      "cellBox": [
+        72,
+        19,
+        164,
+        109
+      ],
+      "sourceBox": [
+        848,
+        469,
+        1261,
+        873
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 99796,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 1,
+      "id": "INF04",
+      "action": "idle",
+      "index": 6,
+      "sheet": "a_high_detail_2d_chibi_sprite_sheet_on_a_transpare.png",
+      "sheetSha256": "4f1a4947861dd77dd1685cf9f3b082bfc4d7f3b1eb2b1f552b0432ddf6d8906a",
+      "frameSha256": "541c645b43b85c813a981533c319af62d1775d6bd7131cdcc43590a5e1b02506",
+      "scale": 0.22271714922049,
+      "cellBox": [
+        67,
+        9,
+        165,
+        109
+      ],
+      "sourceBox": [
+        1307,
+        7,
+        1745,
+        456
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 127838,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 1,
+      "id": "INF04",
+      "action": "attack",
+      "index": 7,
+      "sheet": "a_high_detail_2d_chibi_sprite_sheet_on_a_transpare.png",
+      "sheetSha256": "4f1a4947861dd77dd1685cf9f3b082bfc4d7f3b1eb2b1f552b0432ddf6d8906a",
+      "frameSha256": "2afcf312dd92fb65488769eeef476d10381e0b925a562471d9545479f82330d1",
+      "scale": 0.22271714922049,
+      "cellBox": [
+        58,
+        19,
+        168,
+        109
+      ],
+      "sourceBox": [
+        1274,
+        469,
+        1767,
+        873
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 126642,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 2,
+      "id": "SPR01",
+      "action": "idle",
+      "index": 8,
+      "sheet": "a_clean_game_sprite_sheet_illustration_on_transpar.png",
+      "sheetSha256": "dcae3e9b3f282c6f7adaa059cc40a9f89a2ac7a64e1a4999d027617e661bf55d",
+      "frameSha256": "fb7c5006a1bc81adb85e1848b30a1d26b1a5372842a396bcc4273390b9553489",
+      "scale": 0.24096385542168675,
+      "cellBox": [
+        90,
+        9,
+        179,
+        109
+      ],
+      "sourceBox": [
+        17,
+        30,
+        386,
+        445
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 65629,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 2,
+      "id": "SPR01",
+      "action": "attack",
+      "index": 9,
+      "sheet": "a_clean_game_sprite_sheet_illustration_on_transpar.png",
+      "sheetSha256": "dcae3e9b3f282c6f7adaa059cc40a9f89a2ac7a64e1a4999d027617e661bf55d",
+      "frameSha256": "6c67beda3483c5588e1c3cd0be1b3d47dc40e0e7a28e8551a08d19a57754dfe0",
+      "scale": 0.24096385542168675,
+      "cellBox": [
+        93,
+        24,
+        188,
+        109
+      ],
+      "sourceBox": [
+        10,
+        496,
+        403,
+        850
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 53930,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 2,
+      "id": "SPR02",
+      "action": "idle",
+      "index": 10,
+      "sheet": "a_clean_game_sprite_sheet_illustration_on_transpar.png",
+      "sheetSha256": "dcae3e9b3f282c6f7adaa059cc40a9f89a2ac7a64e1a4999d027617e661bf55d",
+      "frameSha256": "e29889d7edd08169a16f400fd7840795a7670f186dcf1cf1b2a13fdd790a8694",
+      "scale": 0.234192037470726,
+      "cellBox": [
+        89,
+        9,
+        181,
+        109
+      ],
+      "sourceBox": [
+        428,
+        18,
+        821,
+        445
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 77330,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 2,
+      "id": "SPR02",
+      "action": "attack",
+      "index": 11,
+      "sheet": "a_clean_game_sprite_sheet_illustration_on_transpar.png",
+      "sheetSha256": "dcae3e9b3f282c6f7adaa059cc40a9f89a2ac7a64e1a4999d027617e661bf55d",
+      "frameSha256": "007d75ee78f433c0cfcdb628b40a6921f82eb8a2854c28cace08f0c1d09cd8e9",
+      "scale": 0.234192037470726,
+      "cellBox": [
+        89,
+        27,
+        194,
+        109
+      ],
+      "sourceBox": [
+        376,
+        500,
+        825,
+        850
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 63254,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 2,
+      "id": "SPR03",
+      "action": "idle",
+      "index": 12,
+      "sheet": "a_clean_game_sprite_sheet_illustration_on_transpar.png",
+      "sheetSha256": "dcae3e9b3f282c6f7adaa059cc40a9f89a2ac7a64e1a4999d027617e661bf55d",
+      "frameSha256": "626edb92d7a4273595b1f5a85122add2a35b8e4303ddcf5163935e50039772ab",
+      "scale": 0.23094688221709006,
+      "cellBox": [
+        82,
+        9,
+        183,
+        109
+      ],
+      "sourceBox": [
+        808,
+        12,
+        1247,
+        445
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 98377,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 2,
+      "id": "SPR03",
+      "action": "attack",
+      "index": 13,
+      "sheet": "a_clean_game_sprite_sheet_illustration_on_transpar.png",
+      "sheetSha256": "dcae3e9b3f282c6f7adaa059cc40a9f89a2ac7a64e1a4999d027617e661bf55d",
+      "frameSha256": "d5d1ffecf1c085e256f92c9c5a0d5eb231e4b7d477c85771e0c295dd0cd40cd5",
+      "scale": 0.23094688221709006,
+      "cellBox": [
+        90,
+        26,
+        199,
+        109
+      ],
+      "sourceBox": [
+        796,
+        491,
+        1266,
+        850
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 75590,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 2,
+      "id": "SPR04",
+      "action": "idle",
+      "index": 14,
+      "sheet": "a_clean_game_sprite_sheet_illustration_on_transpar.png",
+      "sheetSha256": "dcae3e9b3f282c6f7adaa059cc40a9f89a2ac7a64e1a4999d027617e661bf55d",
+      "frameSha256": "7d2ef5138b2ad44ced10add105dccc3a3b4398877b2069901116f94676208470",
+      "scale": 0.2304147465437788,
+      "cellBox": [
+        67,
+        9,
+        194,
+        109
+      ],
+      "sourceBox": [
+        1224,
+        11,
+        1774,
+        445
+      ],
+      "sourceEdge": true,
+      "opaquePixels": 130946,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 2,
+      "id": "SPR04",
+      "action": "attack",
+      "index": 15,
+      "sheet": "a_clean_game_sprite_sheet_illustration_on_transpar.png",
+      "sheetSha256": "dcae3e9b3f282c6f7adaa059cc40a9f89a2ac7a64e1a4999d027617e661bf55d",
+      "frameSha256": "3cd7014d26ba93fefd6a161f45a1bb099053427a972265bc14c62dae256d55db",
+      "scale": 0.2304147465437788,
+      "cellBox": [
+        87,
+        25,
+        215,
+        109
+      ],
+      "sourceBox": [
+        1218,
+        485,
+        1774,
+        850
+      ],
+      "sourceEdge": true,
+      "opaquePixels": 92703,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 3,
+      "id": "CAV01",
+      "action": "idle",
+      "index": 16,
+      "sheet": "a_high_detail_fantasy_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "34820b49d2c50e180713955d7fb088ecb2f52074e67c3056e7a776d732dc28c4",
+      "frameSha256": "e53ec86d7c0a7575bac665f14ffef421a1aeae288932cf8b37951372e3cfa743",
+      "scale": 0.2364066193853428,
+      "cellBox": [
+        83,
+        9,
+        178,
+        109
+      ],
+      "sourceBox": [
+        32,
+        13,
+        432,
+        436
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 79615,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 3,
+      "id": "CAV01",
+      "action": "attack",
+      "index": 17,
+      "sheet": "a_high_detail_fantasy_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "34820b49d2c50e180713955d7fb088ecb2f52074e67c3056e7a776d732dc28c4",
+      "frameSha256": "9143f873e1ef18b8cace3661a6cbbcee583e5a3247618d0a8647f989f282560d",
+      "scale": 0.2364066193853428,
+      "cellBox": [
+        85,
+        12,
+        183,
+        109
+      ],
+      "sourceBox": [
+        8,
+        458,
+        423,
+        869
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 78726,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 3,
+      "id": "CAV02",
+      "action": "idle",
+      "index": 18,
+      "sheet": "a_high_detail_fantasy_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "34820b49d2c50e180713955d7fb088ecb2f52074e67c3056e7a776d732dc28c4",
+      "frameSha256": "b2958766a61852a8a8ceb2b1833a475a192e21ae2b0fc4079c2431ed141649c5",
+      "scale": 0.2331002331002331,
+      "cellBox": [
+        78,
+        9,
+        175,
+        109
+      ],
+      "sourceBox": [
+        440,
+        8,
+        855,
+        437
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 88999,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 3,
+      "id": "CAV02",
+      "action": "attack",
+      "index": 19,
+      "sheet": "a_high_detail_fantasy_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "34820b49d2c50e180713955d7fb088ecb2f52074e67c3056e7a776d732dc28c4",
+      "frameSha256": "b1b2d35a690dc651b5a4d50d6869a1ffe1c659ccc5e45de2512c73a52f20c2a2",
+      "scale": 0.2331002331002331,
+      "cellBox": [
+        83,
+        12,
+        186,
+        109
+      ],
+      "sourceBox": [
+        404,
+        453,
+        847,
+        869
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 86193,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 3,
+      "id": "CAV03",
+      "action": "idle",
+      "index": 20,
+      "sheet": "a_high_detail_fantasy_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "34820b49d2c50e180713955d7fb088ecb2f52074e67c3056e7a776d732dc28c4",
+      "frameSha256": "10f81cd58c742953760c33a184c060b567f592640ba9917c3bdef4da9e3eeec6",
+      "scale": 0.2331002331002331,
+      "cellBox": [
+        77,
+        9,
+        182,
+        109
+      ],
+      "sourceBox": [
+        841,
+        9,
+        1291,
+        438
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 106862,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 3,
+      "id": "CAV03",
+      "action": "attack",
+      "index": 21,
+      "sheet": "a_high_detail_fantasy_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "34820b49d2c50e180713955d7fb088ecb2f52074e67c3056e7a776d732dc28c4",
+      "frameSha256": "e67ed5dd3b7d85e426b8fb25356e4e25053fa8c71c016f860e6665287c777cc0",
+      "scale": 0.2331002331002331,
+      "cellBox": [
+        77,
+        15,
+        185,
+        109
+      ],
+      "sourceBox": [
+        807,
+        456,
+        1272,
+        861
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 98359,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 3,
+      "id": "CAV04",
+      "action": "idle",
+      "index": 22,
+      "sheet": "a_high_detail_fantasy_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "34820b49d2c50e180713955d7fb088ecb2f52074e67c3056e7a776d732dc28c4",
+      "frameSha256": "7c0908916e6d5a78943c142b07e1f42377abfa63ae2f20991ba9e376bfb7301e",
+      "scale": 0.2331002331002331,
+      "cellBox": [
+        69,
+        9,
+        186,
+        109
+      ],
+      "sourceBox": [
+        1271,
+        6,
+        1773,
+        435
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 121233,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 3,
+      "id": "CAV04",
+      "action": "attack",
+      "index": 23,
+      "sheet": "a_high_detail_fantasy_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "34820b49d2c50e180713955d7fb088ecb2f52074e67c3056e7a776d732dc28c4",
+      "frameSha256": "e76594cc55310589d41c8d45ea46c407b47fa9177c404540d58c00506181810c",
+      "scale": 0.2331002331002331,
+      "cellBox": [
+        68,
+        12,
+        189,
+        109
+      ],
+      "sourceBox": [
+        1252,
+        442,
+        1770,
+        860
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 119425,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 4,
+      "id": "ARC01",
+      "action": "idle",
+      "index": 24,
+      "sheet": "a_clean_transparent_background_sprite_sheet_no_ba.png",
+      "sheetSha256": "83af78e90f208bd68480fd2c7b74529a431fe66ee89515eb27af4f1c6e337c58",
+      "frameSha256": "fca4bd903c6fbfa3e2b5750a86f8dd8d043ad6a9d07e1c50d7a168659f1f038a",
+      "scale": 0.24271844660194175,
+      "cellBox": [
+        77,
+        9,
+        154,
+        109
+      ],
+      "sourceBox": [
+        58,
+        17,
+        375,
+        429
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 72964,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 4,
+      "id": "ARC01",
+      "action": "attack",
+      "index": 25,
+      "sheet": "a_clean_transparent_background_sprite_sheet_no_ba.png",
+      "sheetSha256": "83af78e90f208bd68480fd2c7b74529a431fe66ee89515eb27af4f1c6e337c58",
+      "frameSha256": "b5c66a226e519daaa29fb01e03db1b2a3762f7ed38930d892eb1702b7d5ecf70",
+      "scale": 0.24271844660194175,
+      "cellBox": [
+        77,
+        10,
+        173,
+        109
+      ],
+      "sourceBox": [
+        22,
+        456,
+        419,
+        865
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 77902,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 4,
+      "id": "ARC02",
+      "action": "idle",
+      "index": 26,
+      "sheet": "a_clean_transparent_background_sprite_sheet_no_ba.png",
+      "sheetSha256": "83af78e90f208bd68480fd2c7b74529a431fe66ee89515eb27af4f1c6e337c58",
+      "frameSha256": "da92e9a69bd8412a5aacb4b45051d1e91422ab7f6a75fd21813f1acd705ca59c",
+      "scale": 0.2386634844868735,
+      "cellBox": [
+        80,
+        9,
+        166,
+        109
+      ],
+      "sourceBox": [
+        453,
+        10,
+        813,
+        429
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 78201,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 4,
+      "id": "ARC02",
+      "action": "attack",
+      "index": 27,
+      "sheet": "a_clean_transparent_background_sprite_sheet_no_ba.png",
+      "sheetSha256": "83af78e90f208bd68480fd2c7b74529a431fe66ee89515eb27af4f1c6e337c58",
+      "frameSha256": "84a8bc51052ccd026cc995842976c1013ab34d4cd4ac09025f6c6f2491bb3e04",
+      "scale": 0.2386634844868735,
+      "cellBox": [
+        76,
+        10,
+        170,
+        109
+      ],
+      "sourceBox": [
+        438,
+        451,
+        833,
+        866
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 85624,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 4,
+      "id": "ARC03",
+      "action": "idle",
+      "index": 28,
+      "sheet": "a_clean_transparent_background_sprite_sheet_no_ba.png",
+      "sheetSha256": "83af78e90f208bd68480fd2c7b74529a431fe66ee89515eb27af4f1c6e337c58",
+      "frameSha256": "4b170e551ac0bd614dfdbfabec1a4d655c2adbd6a54bede64207c23b1ff401fe",
+      "scale": 0.2403846153846154,
+      "cellBox": [
+        74,
+        11,
+        169,
+        109
+      ],
+      "sourceBox": [
+        879,
+        23,
+        1274,
+        430
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 92259,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 4,
+      "id": "ARC03",
+      "action": "attack",
+      "index": 29,
+      "sheet": "a_clean_transparent_background_sprite_sheet_no_ba.png",
+      "sheetSha256": "83af78e90f208bd68480fd2c7b74529a431fe66ee89515eb27af4f1c6e337c58",
+      "frameSha256": "19271d359bf088676b337360805c255b7127b3ce02a8f66293789f584b742404",
+      "scale": 0.2403846153846154,
+      "cellBox": [
+        67,
+        9,
+        173,
+        109
+      ],
+      "sourceBox": [
+        842,
+        450,
+        1283,
+        866
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 98643,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 4,
+      "id": "ARC04",
+      "action": "idle",
+      "index": 30,
+      "sheet": "a_clean_transparent_background_sprite_sheet_no_ba.png",
+      "sheetSha256": "83af78e90f208bd68480fd2c7b74529a431fe66ee89515eb27af4f1c6e337c58",
+      "frameSha256": "7a3272bc49865bb2b683aa8097e039d43edb905e68a1a0c48c3afc8db0728d39",
+      "scale": 0.2375296912114014,
+      "cellBox": [
+        73,
+        9,
+        183,
+        109
+      ],
+      "sourceBox": [
+        1303,
+        9,
+        1767,
+        430
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 110859,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 4,
+      "id": "ARC04",
+      "action": "attack",
+      "index": 31,
+      "sheet": "a_clean_transparent_background_sprite_sheet_no_ba.png",
+      "sheetSha256": "83af78e90f208bd68480fd2c7b74529a431fe66ee89515eb27af4f1c6e337c58",
+      "frameSha256": "3c8b9804de6d19ef1d478ca4b8b3f707cae837135e84796fd614258ac395f3a7",
+      "scale": 0.2375296912114014,
+      "cellBox": [
+        71,
+        10,
+        185,
+        109
+      ],
+      "sourceBox": [
+        1289,
+        449,
+        1768,
+        866
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 111004,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 5,
+      "id": "STR01",
+      "action": "idle",
+      "index": 32,
+      "sheet": "a_clean_high_detail_chibi_style_2d_game_sprite_sh.png",
+      "sheetSha256": "eec11cd1a3579a3654552dc89a2364845cde42746680e0d4869a78c03957d26f",
+      "frameSha256": "ae6e2ad1ca65f0b18818931c3f7397896338f1e025edd6fec4f9c4d1b9cd8fab",
+      "scale": 0.23923444976076555,
+      "cellBox": [
+        89,
+        9,
+        160,
+        109
+      ],
+      "sourceBox": [
+        82,
+        22,
+        377,
+        440
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 74521,
+      "seedThreshold": 245
+    },
+    {
+      "batch": 5,
+      "id": "STR01",
+      "action": "attack",
+      "index": 33,
+      "sheet": "a_clean_high_detail_chibi_style_2d_game_sprite_sh.png",
+      "sheetSha256": "eec11cd1a3579a3654552dc89a2364845cde42746680e0d4869a78c03957d26f",
+      "frameSha256": "c9e275399e4fe1343015261485984361d47221dbefb4291454fed03e667c8785",
+      "scale": 0.23923444976076555,
+      "cellBox": [
+        77,
+        13,
+        173,
+        109
+      ],
+      "sourceBox": [
+        17,
+        463,
+        417,
+        865
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 77018,
+      "seedThreshold": 245
+    },
+    {
+      "batch": 5,
+      "id": "STR02",
+      "action": "idle",
+      "index": 34,
+      "sheet": "a_clean_high_detail_chibi_style_2d_game_sprite_sh.png",
+      "sheetSha256": "eec11cd1a3579a3654552dc89a2364845cde42746680e0d4869a78c03957d26f",
+      "frameSha256": "cf013f01ed0ec7c1a9488668ac4f262f852022a4953fb783386159a2a7f79104",
+      "scale": 0.23255813953488372,
+      "cellBox": [
+        81,
+        9,
+        166,
+        109
+      ],
+      "sourceBox": [
+        420,
+        11,
+        784,
+        441
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 91141,
+      "seedThreshold": 245
+    },
+    {
+      "batch": 5,
+      "id": "STR02",
+      "action": "attack",
+      "index": 35,
+      "sheet": "a_clean_high_detail_chibi_style_2d_game_sprite_sh.png",
+      "sheetSha256": "eec11cd1a3579a3654552dc89a2364845cde42746680e0d4869a78c03957d26f",
+      "frameSha256": "39e65a45fe7a5c5615cd0c995b869e2bee9f59e60ff34ec30e0d4c1ac5a09720",
+      "scale": 0.23255813953488372,
+      "cellBox": [
+        81,
+        13,
+        181,
+        109
+      ],
+      "sourceBox": [
+        376,
+        454,
+        807,
+        866
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 92395,
+      "seedThreshold": 245
+    },
+    {
+      "batch": 5,
+      "id": "STR03",
+      "action": "idle",
+      "index": 36,
+      "sheet": "a_clean_high_detail_chibi_style_2d_game_sprite_sh.png",
+      "sheetSha256": "eec11cd1a3579a3654552dc89a2364845cde42746680e0d4869a78c03957d26f",
+      "frameSha256": "11efffeeff4d2b7449e7825ea6f01251f4422c8635bdbb310c6fa11993bdeddf",
+      "scale": 0.2386634844868735,
+      "cellBox": [
+        76,
+        9,
+        181,
+        109
+      ],
+      "sourceBox": [
+        810,
+        22,
+        1249,
+        441
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 105456,
+      "seedThreshold": 245
+    },
+    {
+      "batch": 5,
+      "id": "STR03",
+      "action": "attack",
+      "index": 37,
+      "sheet": "a_clean_high_detail_chibi_style_2d_game_sprite_sh.png",
+      "sheetSha256": "eec11cd1a3579a3654552dc89a2364845cde42746680e0d4869a78c03957d26f",
+      "frameSha256": "28f7c11de5295a39b06de2caa02e75920ff393c0ee1a304976407e27cc8e415b",
+      "scale": 0.2386634844868735,
+      "cellBox": [
+        67,
+        15,
+        191,
+        109
+      ],
+      "sourceBox": [
+        751,
+        474,
+        1269,
+        866
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 99577,
+      "seedThreshold": 245
+    },
+    {
+      "batch": 5,
+      "id": "STR04",
+      "action": "idle",
+      "index": 38,
+      "sheet": "a_clean_high_detail_chibi_style_2d_game_sprite_sh.png",
+      "sheetSha256": "eec11cd1a3579a3654552dc89a2364845cde42746680e0d4869a78c03957d26f",
+      "frameSha256": "e4507dbd72b5913020af1271311c8787a90b82f0677771993568b58b2e7dc521",
+      "scale": 0.22935779816513763,
+      "cellBox": [
+        69,
+        9,
+        186,
+        109
+      ],
+      "sourceBox": [
+        1255,
+        5,
+        1767,
+        441
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 131894,
+      "seedThreshold": 245
+    },
+    {
+      "batch": 5,
+      "id": "STR04",
+      "action": "attack",
+      "index": 39,
+      "sheet": "a_clean_high_detail_chibi_style_2d_game_sprite_sh.png",
+      "sheetSha256": "eec11cd1a3579a3654552dc89a2364845cde42746680e0d4869a78c03957d26f",
+      "frameSha256": "a245d6a19e7a0d257a1edde981bb24e23dd8dbc5291ad8cd21767295ac059301",
+      "scale": 0.22935779816513763,
+      "cellBox": [
+        76,
+        14,
+        208,
+        109
+      ],
+      "sourceBox": [
+        1193,
+        453,
+        1768,
+        868
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 116320,
+      "seedThreshold": 245
+    },
+    {
+      "batch": 6,
+      "id": "SUP01",
+      "action": "idle",
+      "index": 40,
+      "sheet": "chibi_three_kingdoms_support_sprite_sheet.png",
+      "sheetSha256": "55b8751e120110bcca44309d3671751417b98dabd666d0ed5ea71b6916830d6d",
+      "frameSha256": "ef92dc1b4c29b357b5ec9cb21975a130e460404a31088948d27259f817d6f4cd",
+      "scale": 0.25773195876288657,
+      "cellBox": [
+        85,
+        9,
+        150,
+        109
+      ],
+      "sourceBox": [
+        61,
+        47,
+        314,
+        435
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 67209,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 6,
+      "id": "SUP01",
+      "action": "attack",
+      "index": 41,
+      "sheet": "chibi_three_kingdoms_support_sprite_sheet.png",
+      "sheetSha256": "55b8751e120110bcca44309d3671751417b98dabd666d0ed5ea71b6916830d6d",
+      "frameSha256": "0403a01151a45fcbc7d4adea4138b21edccbb3b9cea0d05200df1e2bcccb9317",
+      "scale": 0.25773195876288657,
+      "cellBox": [
+        84,
+        11,
+        163,
+        109
+      ],
+      "sourceBox": [
+        45,
+        494,
+        353,
+        875
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 73955,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 6,
+      "id": "SUP02",
+      "action": "idle",
+      "index": 42,
+      "sheet": "chibi_three_kingdoms_support_sprite_sheet.png",
+      "sheetSha256": "55b8751e120110bcca44309d3671751417b98dabd666d0ed5ea71b6916830d6d",
+      "frameSha256": "545f2741bfe3bb8c1bd79ada628ca43d92488bf0d6e4b864e6c53a13a6b2783b",
+      "scale": 0.2336448598130841,
+      "cellBox": [
+        76,
+        9,
+        165,
+        109
+      ],
+      "sourceBox": [
+        426,
+        8,
+        805,
+        436
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 100396,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 6,
+      "id": "SUP02",
+      "action": "attack",
+      "index": 43,
+      "sheet": "chibi_three_kingdoms_support_sprite_sheet.png",
+      "sheetSha256": "55b8751e120110bcca44309d3671751417b98dabd666d0ed5ea71b6916830d6d",
+      "frameSha256": "7e42b4b541ed203671bccd6e313522f6dbab9d194624917e220f732bad169f18",
+      "scale": 0.2336448598130841,
+      "cellBox": [
+        78,
+        10,
+        174,
+        109
+      ],
+      "sourceBox": [
+        400,
+        454,
+        809,
+        876
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 106066,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 6,
+      "id": "SUP03",
+      "action": "idle",
+      "index": 44,
+      "sheet": "chibi_three_kingdoms_support_sprite_sheet.png",
+      "sheetSha256": "55b8751e120110bcca44309d3671751417b98dabd666d0ed5ea71b6916830d6d",
+      "frameSha256": "2b629ed21dbf0c07b12b06fdbb33f3e02cfe52b9b579181449e75ceb5f820202",
+      "scale": 0.23148148148148148,
+      "cellBox": [
+        79,
+        9,
+        158,
+        109
+      ],
+      "sourceBox": [
+        876,
+        4,
+        1217,
+        436
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 93818,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 6,
+      "id": "SUP03",
+      "action": "attack",
+      "index": 45,
+      "sheet": "chibi_three_kingdoms_support_sprite_sheet.png",
+      "sheetSha256": "55b8751e120110bcca44309d3671751417b98dabd666d0ed5ea71b6916830d6d",
+      "frameSha256": "300bcf2ed329c6d998c9b16a2b030077f2eed53716ce4d31530fa2efd40227a4",
+      "scale": 0.23148148148148148,
+      "cellBox": [
+        78,
+        11,
+        179,
+        109
+      ],
+      "sourceBox": [
+        829,
+        451,
+        1267,
+        876
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 113507,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 6,
+      "id": "SUP04",
+      "action": "idle",
+      "index": 46,
+      "sheet": "chibi_three_kingdoms_support_sprite_sheet.png",
+      "sheetSha256": "55b8751e120110bcca44309d3671751417b98dabd666d0ed5ea71b6916830d6d",
+      "frameSha256": "16b845e08f29a45aaa4990610ea781fcd4aa76da9052b7aa831a7b7f54a950bb",
+      "scale": 0.2288329519450801,
+      "cellBox": [
+        73,
+        9,
+        176,
+        109
+      ],
+      "sourceBox": [
+        1293,
+        0,
+        1742,
+        437
+      ],
+      "sourceEdge": true,
+      "opaquePixels": 127681,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 6,
+      "id": "SUP04",
+      "action": "attack",
+      "index": 47,
+      "sheet": "chibi_three_kingdoms_support_sprite_sheet.png",
+      "sheetSha256": "55b8751e120110bcca44309d3671751417b98dabd666d0ed5ea71b6916830d6d",
+      "frameSha256": "77a9ea99eab9c017fbcf12df443da36b55605708308b38a6c44d13be73953731",
+      "scale": 0.2288329519450801,
+      "cellBox": [
+        74,
+        12,
+        195,
+        109
+      ],
+      "sourceBox": [
+        1241,
+        452,
+        1770,
+        876
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 132099,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 7,
+      "id": "DRM01",
+      "action": "idle",
+      "index": 48,
+      "sheet": "a_crisp_high_detail_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "73fb44302c8a97c2b03a1e80411abb6a3526d2c37370017456dee63a2196b3dc",
+      "frameSha256": "6318897ce64e0096364b68d0d6fb4ff569e81375cde1c4a40736e6218a105e8c",
+      "scale": 0.2331002331002331,
+      "cellBox": [
+        78,
+        9,
+        153,
+        109
+      ],
+      "sourceBox": [
+        49,
+        9,
+        371,
+        438
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 81396,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 7,
+      "id": "DRM01",
+      "action": "attack",
+      "index": 49,
+      "sheet": "a_crisp_high_detail_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "73fb44302c8a97c2b03a1e80411abb6a3526d2c37370017456dee63a2196b3dc",
+      "frameSha256": "0ea334a7b9adb070bbe294b03677d7cb109f95fb5a4a949a861290602c6b958f",
+      "scale": 0.2331002331002331,
+      "cellBox": [
+        80,
+        11,
+        158,
+        109
+      ],
+      "sourceBox": [
+        50,
+        451,
+        386,
+        872
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 81720,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 7,
+      "id": "DRM02",
+      "action": "idle",
+      "index": 50,
+      "sheet": "a_crisp_high_detail_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "73fb44302c8a97c2b03a1e80411abb6a3526d2c37370017456dee63a2196b3dc",
+      "frameSha256": "55906613261b87d34315931127602c9ce6209df5d72d276e6c4f12bb425b3e58",
+      "scale": 0.23094688221709006,
+      "cellBox": [
+        71,
+        9,
+        162,
+        109
+      ],
+      "sourceBox": [
+        446,
+        5,
+        842,
+        438
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 111129,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 7,
+      "id": "DRM02",
+      "action": "attack",
+      "index": 51,
+      "sheet": "a_crisp_high_detail_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "73fb44302c8a97c2b03a1e80411abb6a3526d2c37370017456dee63a2196b3dc",
+      "frameSha256": "f1ff974cf417c542e2d4c01be1e1980e36d8a91f8d06f2cf0125dd7219e9aee1",
+      "scale": 0.23094688221709006,
+      "cellBox": [
+        69,
+        11,
+        164,
+        109
+      ],
+      "sourceBox": [
+        445,
+        449,
+        855,
+        874
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 114853,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 7,
+      "id": "DRM03",
+      "action": "idle",
+      "index": 52,
+      "sheet": "a_crisp_high_detail_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "73fb44302c8a97c2b03a1e80411abb6a3526d2c37370017456dee63a2196b3dc",
+      "frameSha256": "36f80ed753f5cb7748370dc1bee5766bb8768324ae46a79e5d0965ea4838502b",
+      "scale": 0.23201856148491878,
+      "cellBox": [
+        75,
+        9,
+        159,
+        109
+      ],
+      "sourceBox": [
+        894,
+        4,
+        1254,
+        435
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 101560,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 7,
+      "id": "DRM03",
+      "action": "attack",
+      "index": 53,
+      "sheet": "a_crisp_high_detail_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "73fb44302c8a97c2b03a1e80411abb6a3526d2c37370017456dee63a2196b3dc",
+      "frameSha256": "f44f74a3d1dd4623ecf9f7ab7b3d2478f058525ba6f8346ac0943ace9c580528",
+      "scale": 0.23201856148491878,
+      "cellBox": [
+        71,
+        12,
+        162,
+        109
+      ],
+      "sourceBox": [
+        892,
+        452,
+        1284,
+        872
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 102135,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 7,
+      "id": "DRM04",
+      "action": "idle",
+      "index": 54,
+      "sheet": "a_crisp_high_detail_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "73fb44302c8a97c2b03a1e80411abb6a3526d2c37370017456dee63a2196b3dc",
+      "frameSha256": "dcaf8ecface31fc8a074d62d6fe440255b42eed2262bc82516702e47a52806b1",
+      "scale": 0.2288329519450801,
+      "cellBox": [
+        67,
+        9,
+        168,
+        109
+      ],
+      "sourceBox": [
+        1302,
+        1,
+        1745,
+        438
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 126095,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 7,
+      "id": "DRM04",
+      "action": "attack",
+      "index": 55,
+      "sheet": "a_crisp_high_detail_chibi_game_sprite_sheet_on_a.png",
+      "sheetSha256": "73fb44302c8a97c2b03a1e80411abb6a3526d2c37370017456dee63a2196b3dc",
+      "frameSha256": "fef4bc49acaf4590288be806142cc2faf1f5becd4783d2424b77e8ee82dcbb78",
+      "scale": 0.2288329519450801,
+      "cellBox": [
+        62,
+        11,
+        160,
+        109
+      ],
+      "sourceBox": [
+        1317,
+        446,
+        1746,
+        874
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 122337,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 8,
+      "id": "ELT09",
+      "action": "idle",
+      "index": 56,
+      "sheet": "a_clean_high_detail_fantasy_chibi_sprite_sheet_on.png",
+      "sheetSha256": "dc3191413a2985b1d02dc3c80a0e5b7155b9d5204e480bdb109e544cba6aa1a3",
+      "frameSha256": "fa27329e97d8eb895e79e3e9a7d681e8ecbd2e15e879ae7a123c062d8c2fbbcc",
+      "scale": 0.2403846153846154,
+      "cellBox": [
+        77,
+        9,
+        181,
+        109
+      ],
+      "sourceBox": [
+        17,
+        11,
+        448,
+        427
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 96643,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 8,
+      "id": "ELT09",
+      "action": "attack",
+      "index": 57,
+      "sheet": "a_clean_high_detail_fantasy_chibi_sprite_sheet_on.png",
+      "sheetSha256": "dc3191413a2985b1d02dc3c80a0e5b7155b9d5204e480bdb109e544cba6aa1a3",
+      "frameSha256": "e2d521a24c0379720ec8b7a583b7bfad271d20bb8c46940d40fa45c6e459b7b0",
+      "scale": 0.2403846153846154,
+      "cellBox": [
+        74,
+        13,
+        186,
+        109
+      ],
+      "sourceBox": [
+        5,
+        447,
+        470,
+        847
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 92555,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 8,
+      "id": "ELT29",
+      "action": "idle",
+      "index": 58,
+      "sheet": "a_clean_high_detail_fantasy_chibi_sprite_sheet_on.png",
+      "sheetSha256": "dc3191413a2985b1d02dc3c80a0e5b7155b9d5204e480bdb109e544cba6aa1a3",
+      "frameSha256": "cace7430d37304e20674e83fc009c722f4e97ffaadabf5ce607a40cdef55bd62",
+      "scale": 0.23923444976076555,
+      "cellBox": [
+        71,
+        9,
+        180,
+        109
+      ],
+      "sourceBox": [
+        436,
+        9,
+        892,
+        427
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 117183,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 8,
+      "id": "ELT29",
+      "action": "attack",
+      "index": 59,
+      "sheet": "a_clean_high_detail_fantasy_chibi_sprite_sheet_on.png",
+      "sheetSha256": "dc3191413a2985b1d02dc3c80a0e5b7155b9d5204e480bdb109e544cba6aa1a3",
+      "frameSha256": "437da4a5c2b3daac78505f946e49c2fed94e951978ed469626ebf539e5c6fc25",
+      "scale": 0.23923444976076555,
+      "cellBox": [
+        75,
+        13,
+        193,
+        109
+      ],
+      "sourceBox": [
+        439,
+        446,
+        933,
+        847
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 104261,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 8,
+      "id": "ELT12",
+      "action": "idle",
+      "index": 60,
+      "sheet": "a_clean_high_detail_fantasy_chibi_sprite_sheet_on.png",
+      "sheetSha256": "dc3191413a2985b1d02dc3c80a0e5b7155b9d5204e480bdb109e544cba6aa1a3",
+      "frameSha256": "c116ca08e55365832e3e6a15284abaf5297744803569ea7f7a9f48ed985427a6",
+      "scale": 0.2770083102493075,
+      "cellBox": [
+        57,
+        9,
+        166,
+        109
+      ],
+      "sourceBox": [
+        881,
+        66,
+        1275,
+        427
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 100197,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 8,
+      "id": "ELT12",
+      "action": "attack",
+      "index": 61,
+      "sheet": "a_clean_high_detail_fantasy_chibi_sprite_sheet_on.png",
+      "sheetSha256": "dc3191413a2985b1d02dc3c80a0e5b7155b9d5204e480bdb109e544cba6aa1a3",
+      "frameSha256": "3557caaf9d38e64cbcd28732def85b8bb7bee143007ac15aceba591b30879406",
+      "scale": 0.2770083102493075,
+      "cellBox": [
+        65,
+        15,
+        180,
+        109
+      ],
+      "sourceBox": [
+        881,
+        506,
+        1296,
+        847
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 85767,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 8,
+      "id": "ELT23",
+      "action": "idle",
+      "index": 62,
+      "sheet": "a_clean_high_detail_fantasy_chibi_sprite_sheet_on.png",
+      "sheetSha256": "dc3191413a2985b1d02dc3c80a0e5b7155b9d5204e480bdb109e544cba6aa1a3",
+      "frameSha256": "7da531b8078458314e913d1d466a2e780363e518d2cd49326222ec57d6d0b58f",
+      "scale": 0.24096385542168675,
+      "cellBox": [
+        78,
+        9,
+        190,
+        109
+      ],
+      "sourceBox": [
+        1303,
+        12,
+        1768,
+        427
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 93041,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 8,
+      "id": "ELT23",
+      "action": "attack",
+      "index": 63,
+      "sheet": "a_clean_high_detail_fantasy_chibi_sprite_sheet_on.png",
+      "sheetSha256": "dc3191413a2985b1d02dc3c80a0e5b7155b9d5204e480bdb109e544cba6aa1a3",
+      "frameSha256": "cde6ab77d4a57333f7e04158c31576300c6f89912c0724e470dc98745b2cc723",
+      "scale": 0.24096385542168675,
+      "cellBox": [
+        77,
+        15,
+        194,
+        109
+      ],
+      "sourceBox": [
+        1285,
+        456,
+        1769,
+        847
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 80435,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 9,
+      "id": "ELT01",
+      "action": "idle",
+      "index": 64,
+      "sheet": "a_high_resolution_transparent_background_illustrat.png",
+      "sheetSha256": "b0fe0d5e117b5be1e1290efc1bb2d0d740d553246f882160c1a32b7cc675b9c6",
+      "frameSha256": "14ed56e9ab53b53acd76670f9b9c20627ef8cd1976f30341925dedbdc476bc26",
+      "scale": 0.22988505747126436,
+      "cellBox": [
+        80,
+        9,
+        181,
+        109
+      ],
+      "sourceBox": [
+        11,
+        8,
+        451,
+        443
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 91107,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 9,
+      "id": "ELT01",
+      "action": "attack",
+      "index": 65,
+      "sheet": "a_high_resolution_transparent_background_illustrat.png",
+      "sheetSha256": "b0fe0d5e117b5be1e1290efc1bb2d0d740d553246f882160c1a32b7cc675b9c6",
+      "frameSha256": "281fd566c2ccef607c1492964c12530e2f3df824c61aa16fde4df94f8c31d020",
+      "scale": 0.22988505747126436,
+      "cellBox": [
+        77,
+        14,
+        187,
+        109
+      ],
+      "sourceBox": [
+        4,
+        462,
+        484,
+        874
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 93517,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 9,
+      "id": "ELT03",
+      "action": "idle",
+      "index": 66,
+      "sheet": "a_high_resolution_transparent_background_illustrat.png",
+      "sheetSha256": "b0fe0d5e117b5be1e1290efc1bb2d0d740d553246f882160c1a32b7cc675b9c6",
+      "frameSha256": "a38c0b54526116f286e8a85fb0243bcfc091252e7198f1253f4485eebb7508d9",
+      "scale": 0.2358490566037736,
+      "cellBox": [
+        75,
+        9,
+        166,
+        109
+      ],
+      "sourceBox": [
+        454,
+        19,
+        839,
+        443
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 92230,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 9,
+      "id": "ELT03",
+      "action": "attack",
+      "index": 67,
+      "sheet": "a_high_resolution_transparent_background_illustrat.png",
+      "sheetSha256": "b0fe0d5e117b5be1e1290efc1bb2d0d740d553246f882160c1a32b7cc675b9c6",
+      "frameSha256": "8ce6e73b05bbeea703febf4058d4f0bd57668b72749f2d5e39c9d64b357e38ff",
+      "scale": 0.2358490566037736,
+      "cellBox": [
+        82,
+        11,
+        173,
+        109
+      ],
+      "sourceBox": [
+        465,
+        458,
+        851,
+        874
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 98278,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 9,
+      "id": "ELT21",
+      "action": "idle",
+      "index": 68,
+      "sheet": "a_high_resolution_transparent_background_illustrat.png",
+      "sheetSha256": "b0fe0d5e117b5be1e1290efc1bb2d0d740d553246f882160c1a32b7cc675b9c6",
+      "frameSha256": "cea48501a799863c5be29acf030e34b878a775e198b4baef52f90b9aae3b8b6c",
+      "scale": 0.22624434389140272,
+      "cellBox": [
+        73,
+        9,
+        174,
+        109
+      ],
+      "sourceBox": [
+        874,
+        4,
+        1322,
+        446
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 103564,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 9,
+      "id": "ELT21",
+      "action": "attack",
+      "index": 69,
+      "sheet": "a_high_resolution_transparent_background_illustrat.png",
+      "sheetSha256": "b0fe0d5e117b5be1e1290efc1bb2d0d740d553246f882160c1a32b7cc675b9c6",
+      "frameSha256": "ea78598f44d3f8178f9aa1d8536e614954613a6aebd0bd0085ba9f7b051397a7",
+      "scale": 0.22624434389140272,
+      "cellBox": [
+        74,
+        11,
+        183,
+        109
+      ],
+      "sourceBox": [
+        861,
+        450,
+        1342,
+        881
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 111151,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 9,
+      "id": "ELT28",
+      "action": "idle",
+      "index": 70,
+      "sheet": "a_high_resolution_transparent_background_illustrat.png",
+      "sheetSha256": "b0fe0d5e117b5be1e1290efc1bb2d0d740d553246f882160c1a32b7cc675b9c6",
+      "frameSha256": "9920e3d69ee293fd109c8a3fa0273fa1e9c32cab04a187af835c1048ddd4ed83",
+      "scale": 0.22573363431151242,
+      "cellBox": [
+        69,
+        10,
+        165,
+        109
+      ],
+      "sourceBox": [
+        1323,
+        8,
+        1750,
+        446
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 115605,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 9,
+      "id": "ELT28",
+      "action": "attack",
+      "index": 71,
+      "sheet": "a_high_resolution_transparent_background_illustrat.png",
+      "sheetSha256": "b0fe0d5e117b5be1e1290efc1bb2d0d740d553246f882160c1a32b7cc675b9c6",
+      "frameSha256": "365a3f4fd3fbcdada5989303c5e6461717eb609f9448ed34425a4c320144400c",
+      "scale": 0.22573363431151242,
+      "cellBox": [
+        72,
+        9,
+        177,
+        109
+      ],
+      "sourceBox": [
+        1311,
+        442,
+        1774,
+        885
+      ],
+      "sourceEdge": true,
+      "opaquePixels": 126074,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 10,
+      "id": "ELT05",
+      "action": "idle",
+      "index": 72,
+      "sheet": "a_high_detail_2d_chibi_game_sprite_sheet_on_a_tran.png",
+      "sheetSha256": "17b2feb4b93efc96de3c2862909cd8b5b26691e228f2068d6146a4329c6df1d3",
+      "frameSha256": "321812a843ebb9dcdac5f20f2a9e2e1f477c2705aadf106eab0e0bca4b92cc94",
+      "scale": 0.2336448598130841,
+      "cellBox": [
+        77,
+        9,
+        179,
+        109
+      ],
+      "sourceBox": [
+        36,
+        7,
+        473,
+        435
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 102151,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 10,
+      "id": "ELT05",
+      "action": "attack",
+      "index": 73,
+      "sheet": "a_high_detail_2d_chibi_game_sprite_sheet_on_a_tran.png",
+      "sheetSha256": "17b2feb4b93efc96de3c2862909cd8b5b26691e228f2068d6146a4329c6df1d3",
+      "frameSha256": "1c18a372909dec4540e84c4db22388b0a052aaff05c8c4e758a1814796663ebd",
+      "scale": 0.2336448598130841,
+      "cellBox": [
+        75,
+        13,
+        184,
+        109
+      ],
+      "sourceBox": [
+        5,
+        454,
+        473,
+        867
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 98291,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 10,
+      "id": "ELT08",
+      "action": "idle",
+      "index": 74,
+      "sheet": "a_high_detail_2d_chibi_game_sprite_sheet_on_a_tran.png",
+      "sheetSha256": "17b2feb4b93efc96de3c2862909cd8b5b26691e228f2068d6146a4329c6df1d3",
+      "frameSha256": "af4066a348331cd86b2de44db70bc678b6c460171d234e5f833ac7085c3019e6",
+      "scale": 0.24213075060532688,
+      "cellBox": [
+        77,
+        9,
+        160,
+        109
+      ],
+      "sourceBox": [
+        492,
+        21,
+        834,
+        434
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 78239,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 10,
+      "id": "ELT08",
+      "action": "attack",
+      "index": 75,
+      "sheet": "a_high_detail_2d_chibi_game_sprite_sheet_on_a_tran.png",
+      "sheetSha256": "17b2feb4b93efc96de3c2862909cd8b5b26691e228f2068d6146a4329c6df1d3",
+      "frameSha256": "3e92a9db4d70e60255c1cf78bd3817a2d856de8bab0be4892af84aaa179e4c67",
+      "scale": 0.24213075060532688,
+      "cellBox": [
+        78,
+        9,
+        171,
+        109
+      ],
+      "sourceBox": [
+        480,
+        455,
+        865,
+        868
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 79510,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 10,
+      "id": "ELT22",
+      "action": "idle",
+      "index": 76,
+      "sheet": "a_high_detail_2d_chibi_game_sprite_sheet_on_a_tran.png",
+      "sheetSha256": "17b2feb4b93efc96de3c2862909cd8b5b26691e228f2068d6146a4329c6df1d3",
+      "frameSha256": "a6f5db7de2c9370b24a3e96eb418451f3bffea3a8f8f866bd3f3c4d900b8d29b",
+      "scale": 0.2386634844868735,
+      "cellBox": [
+        70,
+        9,
+        174,
+        109
+      ],
+      "sourceBox": [
+        882,
+        15,
+        1319,
+        434
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 98580,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 10,
+      "id": "ELT22",
+      "action": "attack",
+      "index": 77,
+      "sheet": "a_high_detail_2d_chibi_game_sprite_sheet_on_a_tran.png",
+      "sheetSha256": "17b2feb4b93efc96de3c2862909cd8b5b26691e228f2068d6146a4329c6df1d3",
+      "frameSha256": "90518b2d38ae85531c143f8b06622133df2a16452f631313da141dd5dd051e6a",
+      "scale": 0.2386634844868735,
+      "cellBox": [
+        73,
+        15,
+        190,
+        109
+      ],
+      "sourceBox": [
+        862,
+        471,
+        1351,
+        864
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 97853,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 10,
+      "id": "ELT30",
+      "action": "idle",
+      "index": 78,
+      "sheet": "a_high_detail_2d_chibi_game_sprite_sheet_on_a_tran.png",
+      "sheetSha256": "17b2feb4b93efc96de3c2862909cd8b5b26691e228f2068d6146a4329c6df1d3",
+      "frameSha256": "dffee5c85ff75bd976314fbb527388433706641f0edc047c704008a4aada9996",
+      "scale": 0.2347417840375587,
+      "cellBox": [
+        75,
+        9,
+        177,
+        109
+      ],
+      "sourceBox": [
+        1314,
+        7,
+        1748,
+        433
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 86437,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 10,
+      "id": "ELT30",
+      "action": "attack",
+      "index": 79,
+      "sheet": "a_high_detail_2d_chibi_game_sprite_sheet_on_a_tran.png",
+      "sheetSha256": "17b2feb4b93efc96de3c2862909cd8b5b26691e228f2068d6146a4329c6df1d3",
+      "frameSha256": "5ea290db0d4675633c05df3b69528bfd836fc40a3d79fa636005c1882e1cf272",
+      "scale": 0.2347417840375587,
+      "cellBox": [
+        77,
+        13,
+        185,
+        109
+      ],
+      "sourceBox": [
+        1309,
+        455,
+        1770,
+        863
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 78159,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 11,
+      "id": "ELT24",
+      "action": "idle",
+      "index": 80,
+      "sheet": "a_crisp_highly_detailed_chibi_chibi_anime_game_sp.png",
+      "sheetSha256": "e7a6dabd5e47290a1f5a3d1e1b6f14c8c06cff972c076f71dc8801487f53b704",
+      "frameSha256": "c10eb5d807452a937ae43d244f7463fffb5ce870fa4ebb3f3d33388b9eaa6b9d",
+      "scale": 0.23980815347721823,
+      "cellBox": [
+        75,
+        9,
+        177,
+        109
+      ],
+      "sourceBox": [
+        13,
+        20,
+        437,
+        437
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 101048,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 11,
+      "id": "ELT24",
+      "action": "attack",
+      "index": 81,
+      "sheet": "a_crisp_highly_detailed_chibi_chibi_anime_game_sp.png",
+      "sheetSha256": "e7a6dabd5e47290a1f5a3d1e1b6f14c8c06cff972c076f71dc8801487f53b704",
+      "frameSha256": "b8963dd2591c13bd41e8573c537dd816203a66c5c18e539614bd3f8ace663670",
+      "scale": 0.23980815347721823,
+      "cellBox": [
+        69,
+        17,
+        173,
+        109
+      ],
+      "sourceBox": [
+        6,
+        456,
+        440,
+        840
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 88904,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 11,
+      "id": "ELT16",
+      "action": "idle",
+      "index": 82,
+      "sheet": "a_crisp_highly_detailed_chibi_chibi_anime_game_sp.png",
+      "sheetSha256": "e7a6dabd5e47290a1f5a3d1e1b6f14c8c06cff972c076f71dc8801487f53b704",
+      "frameSha256": "b6afb417a79d6082453ccb8d228053af16bac4c61003dab182c4f01a8215d1a0",
+      "scale": 0.23148148148148148,
+      "cellBox": [
+        75,
+        9,
+        175,
+        109
+      ],
+      "sourceBox": [
+        451,
+        9,
+        881,
+        441
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 107953,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 11,
+      "id": "ELT16",
+      "action": "attack",
+      "index": 83,
+      "sheet": "a_crisp_highly_detailed_chibi_chibi_anime_game_sp.png",
+      "sheetSha256": "e7a6dabd5e47290a1f5a3d1e1b6f14c8c06cff972c076f71dc8801487f53b704",
+      "frameSha256": "e7be05dcddb841cc05920f6176b01578736f5cc37d725939b24936806465f2bc",
+      "scale": 0.23148148148148148,
+      "cellBox": [
+        82,
+        24,
+        184,
+        109
+      ],
+      "sourceBox": [
+        443,
+        472,
+        885,
+        838
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 79624,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 11,
+      "id": "ELT31",
+      "action": "idle",
+      "index": 84,
+      "sheet": "a_crisp_highly_detailed_chibi_chibi_anime_game_sp.png",
+      "sheetSha256": "e7a6dabd5e47290a1f5a3d1e1b6f14c8c06cff972c076f71dc8801487f53b704",
+      "frameSha256": "2ecfacce1eaf25926c570ee9659ea8d8534064ee2eba51a550d5424739180853",
+      "scale": 0.2347417840375587,
+      "cellBox": [
+        83,
+        9,
+        184,
+        109
+      ],
+      "sourceBox": [
+        894,
+        17,
+        1324,
+        443
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 103283,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 11,
+      "id": "ELT31",
+      "action": "attack",
+      "index": 85,
+      "sheet": "a_crisp_highly_detailed_chibi_chibi_anime_game_sp.png",
+      "sheetSha256": "e7a6dabd5e47290a1f5a3d1e1b6f14c8c06cff972c076f71dc8801487f53b704",
+      "frameSha256": "f570740ece06ca7219e9c84d22b550355c7c111be9806143bb5d48684a04fa33",
+      "scale": 0.2347417840375587,
+      "cellBox": [
+        79,
+        27,
+        184,
+        109
+      ],
+      "sourceBox": [
+        874,
+        487,
+        1321,
+        838
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 78645,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 11,
+      "id": "ELT32",
+      "action": "idle",
+      "index": 86,
+      "sheet": "a_crisp_highly_detailed_chibi_chibi_anime_game_sp.png",
+      "sheetSha256": "e7a6dabd5e47290a1f5a3d1e1b6f14c8c06cff972c076f71dc8801487f53b704",
+      "frameSha256": "1858a86e09ccf688039ee917b723adf296491f9b545ee7fd15db2e1a532a9635",
+      "scale": 0.2358490566037736,
+      "cellBox": [
+        76,
+        9,
+        176,
+        109
+      ],
+      "sourceBox": [
+        1340,
+        11,
+        1764,
+        435
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 120159,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 11,
+      "id": "ELT32",
+      "action": "attack",
+      "index": 87,
+      "sheet": "a_crisp_highly_detailed_chibi_chibi_anime_game_sp.png",
+      "sheetSha256": "e7a6dabd5e47290a1f5a3d1e1b6f14c8c06cff972c076f71dc8801487f53b704",
+      "frameSha256": "d11e8e41931bec8e289f29ab05cd8a59444b7aa0696ec40c23f19572ef0f9210",
+      "scale": 0.2358490566037736,
+      "cellBox": [
+        75,
+        18,
+        179,
+        109
+      ],
+      "sourceBox": [
+        1326,
+        453,
+        1768,
+        839
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 100465,
+      "seedThreshold": 100
+    },
+    {
+      "batch": 12,
+      "id": "ELT20",
+      "action": "idle",
+      "index": 88,
+      "sheet": "a_high_quality_detailed_chibi_sd_game_sprite_sh.png",
+      "sheetSha256": "8680a0a26f38ec1b34072bbf4de0a18071374ab6b0403a600e77ca7d61eff412",
+      "frameSha256": "a6cf704bc4909d3454a5db529f318d32bcf4aa43d98186c144df0698407dd339",
+      "scale": 0.2386634844868735,
+      "cellBox": [
+        77,
+        9,
+        187,
+        109
+      ],
+      "sourceBox": [
+        25,
+        26,
+        486,
+        445
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 105010,
+      "seedThreshold": 210
+    },
+    {
+      "batch": 12,
+      "id": "ELT20",
+      "action": "attack",
+      "index": 89,
+      "sheet": "a_high_quality_detailed_chibi_sd_game_sprite_sh.png",
+      "sheetSha256": "8680a0a26f38ec1b34072bbf4de0a18071374ab6b0403a600e77ca7d61eff412",
+      "frameSha256": "bde2e0d7f3c2a748a69fe8fc4851a1738be067d265af1bff5b1033e4b7cf7bb9",
+      "scale": 0.2386634844868735,
+      "cellBox": [
+        83,
+        17,
+        200,
+        109
+      ],
+      "sourceBox": [
+        12,
+        473,
+        503,
+        859
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 90347,
+      "seedThreshold": 210
+    },
+    {
+      "batch": 12,
+      "id": "ELT27",
+      "action": "idle",
+      "index": 90,
+      "sheet": "a_high_quality_detailed_chibi_sd_game_sprite_sh.png",
+      "sheetSha256": "8680a0a26f38ec1b34072bbf4de0a18071374ab6b0403a600e77ca7d61eff412",
+      "frameSha256": "106fb0c67acf5c9ba2ed0ed4d83ab30fd612e2284c8160e8d0786420593fa17e",
+      "scale": 0.2347417840375587,
+      "cellBox": [
+        75,
+        9,
+        164,
+        109
+      ],
+      "sourceBox": [
+        470,
+        20,
+        851,
+        446
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 95663,
+      "seedThreshold": 210
+    },
+    {
+      "batch": 12,
+      "id": "ELT27",
+      "action": "attack",
+      "index": 91,
+      "sheet": "a_high_quality_detailed_chibi_sd_game_sprite_sh.png",
+      "sheetSha256": "8680a0a26f38ec1b34072bbf4de0a18071374ab6b0403a600e77ca7d61eff412",
+      "frameSha256": "e5cd9b80ba60b7b9caea78d36f0793f27d0cb474ff161c5c20803d79a6d871dc",
+      "scale": 0.2347417840375587,
+      "cellBox": [
+        80,
+        15,
+        171,
+        109
+      ],
+      "sourceBox": [
+        461,
+        461,
+        849,
+        860
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 85716,
+      "seedThreshold": 210
+    },
+    {
+      "batch": 12,
+      "id": "ELT26",
+      "action": "idle",
+      "index": 92,
+      "sheet": "a_high_quality_detailed_chibi_sd_game_sprite_sh.png",
+      "sheetSha256": "8680a0a26f38ec1b34072bbf4de0a18071374ab6b0403a600e77ca7d61eff412",
+      "frameSha256": "de88f22f1197edb8d8fbabcaac41ac1714812c6282c40837e49f91881240536d",
+      "scale": 0.22779043280182232,
+      "cellBox": [
+        69,
+        9,
+        182,
+        109
+      ],
+      "sourceBox": [
+        866,
+        11,
+        1360,
+        450
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 132078,
+      "seedThreshold": 210
+    },
+    {
+      "batch": 12,
+      "id": "ELT26",
+      "action": "attack",
+      "index": 93,
+      "sheet": "a_high_quality_detailed_chibi_sd_game_sprite_sh.png",
+      "sheetSha256": "8680a0a26f38ec1b34072bbf4de0a18071374ab6b0403a600e77ca7d61eff412",
+      "frameSha256": "a158d1206d5fcb86bdb775a15a699db78891c2d40942b8abecbc113cf2527255",
+      "scale": 0.22779043280182232,
+      "cellBox": [
+        73,
+        16,
+        186,
+        109
+      ],
+      "sourceBox": [
+        864,
+        459,
+        1360,
+        866
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 122308,
+      "seedThreshold": 210
+    },
+    {
+      "batch": 12,
+      "id": "ELT25",
+      "action": "idle",
+      "index": 94,
+      "sheet": "a_high_quality_detailed_chibi_sd_game_sprite_sh.png",
+      "sheetSha256": "8680a0a26f38ec1b34072bbf4de0a18071374ab6b0403a600e77ca7d61eff412",
+      "frameSha256": "a9dc90e565f8dca2e7a58ac2bfab5028264e8607b9695fd23dd0e8ff2f84ad86",
+      "scale": 0.23255813953488372,
+      "cellBox": [
+        85,
+        9,
+        170,
+        109
+      ],
+      "sourceBox": [
+        1375,
+        16,
+        1740,
+        446
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 90153,
+      "seedThreshold": 210
+    },
+    {
+      "batch": 12,
+      "id": "ELT25",
+      "action": "attack",
+      "index": 95,
+      "sheet": "a_high_quality_detailed_chibi_sd_game_sprite_sh.png",
+      "sheetSha256": "8680a0a26f38ec1b34072bbf4de0a18071374ab6b0403a600e77ca7d61eff412",
+      "frameSha256": "56a7f867fda9f06b9dc44186fe73a396570bcc643f337b86727913e4548d545c",
+      "scale": 0.23255813953488372,
+      "cellBox": [
+        82,
+        17,
+        176,
+        109
+      ],
+      "sourceBox": [
+        1364,
+        462,
+        1767,
+        859
+      ],
+      "sourceEdge": false,
+      "opaquePixels": 84863,
+      "seedThreshold": 210
+    }
+  ]
+}

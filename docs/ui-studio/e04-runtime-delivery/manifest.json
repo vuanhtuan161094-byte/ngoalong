@@ -1,0 +1,1309 @@
+{
+  "sourceCommit": "5e740ed830392b116896df497be7d96ce82ee938",
+  "canonicalHtml": "index.html",
+  "canonicalHtmlBytes": 88593604,
+  "canonicalHtmlSha256": "9d1e687d6d094f29403d2a37082ec38e1f019236ffd570034ff50d0034401328",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "rendering": "Chromium runtime, offline canonical single-file game",
+  "mainScreenCount": 15,
+  "subscreenCount": 33,
+  "e04ScreenCount": 43,
+  "saveVersion": 5,
+  "screens": [
+    {
+      "file": "jpg/01-thanh-tri.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 294314,
+      "jpgSha256": "82032f153afaf0b14c8608f6b701185c06493ca563ccb8e90165469532277434",
+      "sourcePngSha256": "34862eda5bddc4dce7a16b8afbb95b26eaf4360629f712e33a32187e1a17db8b"
+    },
+    {
+      "file": "jpg/02-tuu-quan.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 237237,
+      "jpgSha256": "e8c6eac84781f9baa6089e47825a33253ae3545d4c9cc8c7ffd566c2cf4f843b",
+      "sourcePngSha256": "605f05c6214a92e737993feee4c6f19fd336c9ab95c8b784d9d8462ba1b91462"
+    },
+    {
+      "file": "jpg/03-vo-tuong.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 249625,
+      "jpgSha256": "70d67427e3345753380983fcd7f3eae5f7c98fc2ef2bad32ffdf856a5e7ec08d",
+      "sourcePngSha256": "a5ce769ec5d8e7b0df4ff4b4863e3637a68d4a15e9458896880633a886641a3d"
+    },
+    {
+      "file": "jpg/04-huan-luyen.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 249878,
+      "jpgSha256": "c2014c1f7b9b3f40c0b6cbad34bd1199efccfcde4758584b23ca7b93127a793e",
+      "sourcePngSha256": "6e14d8f8d1768d0c14b86509d5f11c2258888ad9e3a1b8519662ea4e99f25aff"
+    },
+    {
+      "file": "jpg/05-giac-ngo.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 259675,
+      "jpgSha256": "3b69c386c7491cbd14f6258ed2039dbafbd9bf80cffdd6fc016c7d82ba12c348",
+      "sourcePngSha256": "599a261f2190ef116537abdf5ede95cb5ea9adaa934c97803bd18799bc87ce99"
+    },
+    {
+      "file": "jpg/06-doanh-trai.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 228397,
+      "jpgSha256": "d6fcf1f36ab7f0af4cad5e3176b1c767fcbd1b9ef035997d380aa0eba00a9620",
+      "sourcePngSha256": "decae99ab57bacbaacf5c004612d66afdb1a1a5dcd6c9762ce3500eb4c47036a"
+    },
+    {
+      "file": "jpg/07-binh-chung.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 227854,
+      "jpgSha256": "b53744d3383123118ac07c36163c98da8f94ac85771035a8477cd3033717e8e7",
+      "sourcePngSha256": "2c61663574403f63e5fdbe35c7bf609590c8b21cabf55c707c78dd434ff6653b"
+    },
+    {
+      "file": "jpg/08-thong-soai.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 252587,
+      "jpgSha256": "50e57109c6acb18069064d95b472b679252a0f53893d2deb02e5e83c5b8c3269",
+      "sourcePngSha256": "d78a641a958a29558cecf2c7ff4e920f408cbffbcc4678265d098a87267de6e4"
+    },
+    {
+      "file": "jpg/09-trang-bi.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 180701,
+      "jpgSha256": "c09eb0c6eb9db14155aa9ee8e9bf5ff2deecd7ebc89aba30d3f7860e09970fd8",
+      "sourcePngSha256": "0d9507b27ad40d29d0f10327b15e79464f659449aef0434f4e4d4239a1722b34"
+    },
+    {
+      "file": "jpg/10-vu-khi-dac-biet.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 213778,
+      "jpgSha256": "ca9312dfb39c012cd0f3ab594b46a5b33c7342d6585dc73d1d707e1bb02eebb4",
+      "sourcePngSha256": "5f42cf92b24e6e797ab51fb6ca76f867acb26037585ebc7739adc09ef91a2510"
+    },
+    {
+      "file": "jpg/11-an-ke-thua.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 256653,
+      "jpgSha256": "f6f0be1034beb817964ddf88a1ffbade6bfa4a09f88d216252b3d846dcc70a0c",
+      "sourcePngSha256": "87821c91864d8a435b282b1d2e4283da4333b7cf20240571a149f4227339c527"
+    },
+    {
+      "file": "jpg/12-menh-cach.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 205032,
+      "jpgSha256": "c95f68dabdd6cb7e059f4e2ffb6e9dca1ff3efdabb73ff1105ca73f0e0767a8d",
+      "sourcePngSha256": "e2d833205e03a5c92e943dd0835e028d45f97ee8acd6c25c9a3f421ec7938622"
+    },
+    {
+      "file": "jpg/13-trang-bi-tuong-sau-trang-bi.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 268613,
+      "jpgSha256": "6b9b92ec39add826f67526e6a7296cf0141a1c45f9244aca0743d8d51e05bf37",
+      "sourcePngSha256": "57e158293a93e98709a942ca1ddbcd4887c8702da36db8f4b789710c1a565fc7"
+    },
+    {
+      "file": "jpg/13-trang-bi-tuong-so-sanh.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 265206,
+      "jpgSha256": "7204970b2ade6e6392b5fac077be45f3b3f445f297075868e1839c5b2462680e",
+      "sourcePngSha256": "4de66629d187e3fee156ad73cbcd88cbbff7a04723632b939d5f07b3f4679392"
+    },
+    {
+      "file": "jpg/13-trang-bi-tuong.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 263893,
+      "jpgSha256": "1c31f95bb01ba37c52334250842a62da3a6ebefc9ec6d62f2264fe791d27b5ca",
+      "sourcePngSha256": "62341d91f5f590c0252583f91c7dfcb8055b4ef1cb3a2ef1edc757fe6a498c84"
+    },
+    {
+      "file": "jpg/14-thap-thi-luyen.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 187695,
+      "jpgSha256": "439a821476d72aa4e75b8d93547d4ea92710b750884f6e17a42d9fb993fbd382",
+      "sourcePngSha256": "c1a6d2223fc09adc24aa53bbd5ba3c72c58153b162a3234b10888e342f98ee68"
+    },
+    {
+      "file": "jpg/15-dau-truong.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 163364,
+      "jpgSha256": "eb016a26b79fcd6c5bade29002740d420f6822e1b7f1922c09dad56db2b61d6f",
+      "sourcePngSha256": "d5c905f848fcad379185be32070a0157b762a0dc7066e69566fb1bce487896a9"
+    },
+    {
+      "file": "jpg/16-bay-tran.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 235806,
+      "jpgSha256": "65688752f91ccf2a59afe135ae073c7ddcf4159eceb8e17c4c6429c6b0a982df",
+      "sourcePngSha256": "5c7bf27d9c04771197bac01cc9bcffd31e4144ce7054cf80ebc36e2c5b234d32"
+    },
+    {
+      "file": "jpg/17-chinh-phat.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 222551,
+      "jpgSha256": "50887463ae1b80f4420862fece1b468c2acc1fa9fefe43b644c1048c7c8de057",
+      "sourcePngSha256": "636a671aec584635b8f2e1bd13c00fba233d1411e6d9b92e4011afc5bd7d2c3e"
+    },
+    {
+      "file": "jpg/18-khoa-ky-filter-and-detail.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 197386,
+      "jpgSha256": "472f72f7befc21120a502eca47cd284a77fe6eb549a955aa627a8b565a3937a2",
+      "sourcePngSha256": "3d1a17ba77bf102ef9e66bbdbd29d3be11b9e9b783f83fbced88cf68666a8e3d"
+    },
+    {
+      "file": "jpg/18-khoa-ky-sau-nghien-cuu.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 201816,
+      "jpgSha256": "020e8996e8c6ae2a2f5d15dbfc02b577540bdae29a1943c3350b72fc7fb6f7b9",
+      "sourcePngSha256": "e614c4988d911579d9fa949c5fd3ed6eb391ac3743feab1707b69ff2c0d0abf8"
+    },
+    {
+      "file": "jpg/18-khoa-ky.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 200569,
+      "jpgSha256": "14fde4b749843fb013668f0086c0389dde8c02c51769b9daba8d0587012576e3",
+      "sourcePngSha256": "66145af5638d8ed70dc419ba167dd769d2c236eaeadb4064c51f6a1eabb64efe"
+    },
+    {
+      "file": "jpg/19-ban-do-the-gioi.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 219910,
+      "jpgSha256": "cf827d314375cd24cbaa8e4fa324a81dda1d9b23f3d3ac20b1cd30be3c2c87f4",
+      "sourcePngSha256": "f0261c964ff7b006e8536501521ce75b47fc00ec8f3bae71c2af267877427a05"
+    },
+    {
+      "file": "jpg/20-nhiem-vu.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 199643,
+      "jpgSha256": "7bf7765f8cdeb883fd47494437ea2eb56817d1a66ed72a4d649d73d98829403b",
+      "sourcePngSha256": "2d5f477e7af4aa4368c6f3530052f9ea88118a923ac0a5684b58fb1b70cf6097"
+    },
+    {
+      "file": "jpg/21-quoc-gia.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 229181,
+      "jpgSha256": "46a201548235a57a58aa6795f27782b2c2869693485ea2f6089f93d5a73230e6",
+      "sourcePngSha256": "759abf23c2f9710ed17543756f14d5162170c58d2445932226d4e540115ace37"
+    },
+    {
+      "file": "jpg/22-chien-bao.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 172056,
+      "jpgSha256": "5bf1ca51f44eb445c2230f97013463456dbaef1653c4b5c01ddb74a77e77e3ad",
+      "sourcePngSha256": "8b42ca269aef055ea689723bee6b538cfbf0b01f74b21f315c5fa1349c0a247d"
+    },
+    {
+      "file": "jpg/23-nhat-ky.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 142975,
+      "jpgSha256": "e8336d3940a020130230a58a5e5e8f5c57ad733e51dce639faca8d08f816878f",
+      "sourcePngSha256": "621f7e54d7ccc89246c65985b062d4aeca070665033c1ac1f5ea52e47ee54d7f"
+    },
+    {
+      "file": "jpg/24-cai-dat.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 184287,
+      "jpgSha256": "4af96d4ec80a964dc2c5708ea0ea49a3d80a6dd05bf5d4588b36a2a06158b432",
+      "sourcePngSha256": "3c744752d493baedfe3cc312f6404279e34590dcb05883856f4c03d8d1c924fc"
+    },
+    {
+      "file": "jpg/25-tran-phap-tuong.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 223391,
+      "jpgSha256": "198b67986c89135a2c370150de190efb6101dca6a22957509ea30df24411775d",
+      "sourcePngSha256": "5bbda1c26cf21d1031201140dc86daf78a61c574c0567d8c8e000f67f65f271c"
+    },
+    {
+      "file": "jpg/26-thuong-phat-trien.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 251683,
+      "jpgSha256": "ca4f729379b5e2498fa3dd3d624b7e05e2bccb598da72d1b2e55a736ed8fd925",
+      "sourcePngSha256": "94baf69f4c67002f43b66f9948dd8e4cecc5898ced9b7f85523e09a07a57ad35"
+    },
+    {
+      "file": "jpg/28-kho-vat-pham.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 145586,
+      "jpgSha256": "98696bd268384edbb21aa8a3a49084568bd8dceff5cc0cb963d006ac0b30ea5a",
+      "sourcePngSha256": "ca7d206bc2d3b35d4e0f53ed7466c488d244d65bcaa71f77b8fe7b03622198d8"
+    },
+    {
+      "file": "jpg/29-popup-cong-trinh.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 167311,
+      "jpgSha256": "d8e31a5e6ec7e32748425ce017d361b1c75d05cf4e1daac88902573f61e5e57b",
+      "sourcePngSha256": "531a18791a2c5ebdb8b71399c9c006a597fef250e020430c82981ced0a64aa40"
+    },
+    {
+      "file": "jpg/30-chien-dau-dang-dien-ra.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 214539,
+      "jpgSha256": "84065a9bfd05999c00eb5b5f459a2495e047e62df49dd1b246189c2da5d163aa",
+      "sourcePngSha256": "dd8850843adc732ce772dbca339670cb76ad17e2fbfce1ef0e5320eafc5d3778"
+    },
+    {
+      "file": "jpg/31-ket-qua-chien-dau.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 212535,
+      "jpgSha256": "5a911fa6e0e19b4c1b0b0fe5eb69470a9a51a21a869b3e998c59193c46be9c77",
+      "sourcePngSha256": "d2172f065aa709ee9b888509b027e26d65964f63773579bbb19cdb91b047d964"
+    },
+    {
+      "file": "jpg/32-replay-chien-dau.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 219404,
+      "jpgSha256": "868c6ac9518c6fc14e947cc272c272955ef7e92a14082ae137ec1a89df4a2fbc",
+      "sourcePngSha256": "5543a02a754ed4e64ad65d805f6b398602ba5b248348f3adf5075b43be20f07d"
+    },
+    {
+      "file": "jpg/33-chien-bao-sau-tran.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 186843,
+      "jpgSha256": "d2d08e1bb44c036a68605783711c263133ea2d09bdc82b2d44b7565f0f3a88b7",
+      "sourcePngSha256": "58a53a10e9669216a8e7df7b3fe71efbf2227db9a390503c26dd4c5c2bd8c185"
+    },
+    {
+      "file": "jpg/A01-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 294314,
+      "jpgSha256": "82032f153afaf0b14c8608f6b701185c06493ca563ccb8e90165469532277434",
+      "sourcePngSha256": "34862eda5bddc4dce7a16b8afbb95b26eaf4360629f712e33a32187e1a17db8b"
+    },
+    {
+      "file": "jpg/A02-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 228397,
+      "jpgSha256": "d6fcf1f36ab7f0af4cad5e3176b1c767fcbd1b9ef035997d380aa0eba00a9620",
+      "sourcePngSha256": "decae99ab57bacbaacf5c004612d66afdb1a1a5dcd6c9762ce3500eb4c47036a"
+    },
+    {
+      "file": "jpg/A03-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 163219,
+      "jpgSha256": "7734be9edc52af2c895749fda83881adb93d157a7d9f5633d09107bcca5e0f76",
+      "sourcePngSha256": "f787756334b7f13c4335f7adf6bb474c63e7ff1a5569187970421353ab19a71f"
+    },
+    {
+      "file": "jpg/A03-thanh-chinh.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 163219,
+      "jpgSha256": "7734be9edc52af2c895749fda83881adb93d157a7d9f5633d09107bcca5e0f76",
+      "sourcePngSha256": "f787756334b7f13c4335f7adf6bb474c63e7ff1a5569187970421353ab19a71f"
+    },
+    {
+      "file": "jpg/A04-nong-trai.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 161483,
+      "jpgSha256": "dc42ca709392bd06027a5e50df6b6a555a99af1e0680d96c21d5e613ef0d9575",
+      "sourcePngSha256": "2d63e61f52e63d5ba113e6ea40ef5abc339efd527612d323c59cb51450709e81"
+    },
+    {
+      "file": "jpg/A04-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 161483,
+      "jpgSha256": "dc42ca709392bd06027a5e50df6b6a555a99af1e0680d96c21d5e613ef0d9575",
+      "sourcePngSha256": "2d63e61f52e63d5ba113e6ea40ef5abc339efd527612d323c59cb51450709e81"
+    },
+    {
+      "file": "jpg/A05-cho.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 185675,
+      "jpgSha256": "1b392e2cad3f2885122311315bbcc5c2bdad276fa2501f98bc806e61fdc31e67",
+      "sourcePngSha256": "5dc756ad4b80e10f47ac7ee6b49f464288af2ef565cf96a2833a36556cd74949"
+    },
+    {
+      "file": "jpg/A05-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 185675,
+      "jpgSha256": "1b392e2cad3f2885122311315bbcc5c2bdad276fa2501f98bc806e61fdc31e67",
+      "sourcePngSha256": "5dc756ad4b80e10f47ac7ee6b49f464288af2ef565cf96a2833a36556cd74949"
+    },
+    {
+      "file": "jpg/A06-mo.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 189264,
+      "jpgSha256": "b67f91b5f19594d07915916b2d8d371a273cbf2a8cec511505f2aa179f9efccb",
+      "sourcePngSha256": "5d0a47baf1a31986cbef41bb8a0f6ad3376adbe364738e0fae3dcf1ed9ba3875"
+    },
+    {
+      "file": "jpg/A06-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 189264,
+      "jpgSha256": "b67f91b5f19594d07915916b2d8d371a273cbf2a8cec511505f2aa179f9efccb",
+      "sourcePngSha256": "5d0a47baf1a31986cbef41bb8a0f6ad3376adbe364738e0fae3dcf1ed9ba3875"
+    },
+    {
+      "file": "jpg/A07-hoc-vien.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 167311,
+      "jpgSha256": "d8e31a5e6ec7e32748425ce017d361b1c75d05cf4e1daac88902573f61e5e57b",
+      "sourcePngSha256": "531a18791a2c5ebdb8b71399c9c006a597fef250e020430c82981ced0a64aa40"
+    },
+    {
+      "file": "jpg/A07-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 167311,
+      "jpgSha256": "d8e31a5e6ec7e32748425ce017d361b1c75d05cf4e1daac88902573f61e5e57b",
+      "sourcePngSha256": "531a18791a2c5ebdb8b71399c9c006a597fef250e020430c82981ced0a64aa40"
+    },
+    {
+      "file": "jpg/A08-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 237237,
+      "jpgSha256": "e8c6eac84781f9baa6089e47825a33253ae3545d4c9cc8c7ffd566c2cf4f843b",
+      "sourcePngSha256": "605f05c6214a92e737993feee4c6f19fd336c9ab95c8b784d9d8462ba1b91462"
+    },
+    {
+      "file": "jpg/B01-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 237237,
+      "jpgSha256": "e8c6eac84781f9baa6089e47825a33253ae3545d4c9cc8c7ffd566c2cf4f843b",
+      "sourcePngSha256": "605f05c6214a92e737993feee4c6f19fd336c9ab95c8b784d9d8462ba1b91462"
+    },
+    {
+      "file": "jpg/B02-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 249625,
+      "jpgSha256": "70d67427e3345753380983fcd7f3eae5f7c98fc2ef2bad32ffdf856a5e7ec08d",
+      "sourcePngSha256": "a5ce769ec5d8e7b0df4ff4b4863e3637a68d4a15e9458896880633a886641a3d"
+    },
+    {
+      "file": "jpg/B03-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 249625,
+      "jpgSha256": "70d67427e3345753380983fcd7f3eae5f7c98fc2ef2bad32ffdf856a5e7ec08d",
+      "sourcePngSha256": "a5ce769ec5d8e7b0df4ff4b4863e3637a68d4a15e9458896880633a886641a3d"
+    },
+    {
+      "file": "jpg/B04-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 135684,
+      "jpgSha256": "0c6b16916cdffe85364ed9437fe8fd48f52e5bd1fb1cb26d8808eae7da93252f",
+      "sourcePngSha256": "b69553be8ce986de0584974144cf2a558d56ac9aab1d727465a21d86116d71a0"
+    },
+    {
+      "file": "jpg/B04-tuong-chua-so-huu.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 135684,
+      "jpgSha256": "0c6b16916cdffe85364ed9437fe8fd48f52e5bd1fb1cb26d8808eae7da93252f",
+      "sourcePngSha256": "b69553be8ce986de0584974144cf2a558d56ac9aab1d727465a21d86116d71a0"
+    },
+    {
+      "file": "jpg/B05-chien-phap.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 251512,
+      "jpgSha256": "1159297d802d6ddb782f6e89968857216f93d62cfeffd0d86701d8f7214ca211",
+      "sourcePngSha256": "18dca3e5cebe01e7435086361d02c0d2f510d7069e4e2c4fdbcf0bc5cdf20fd3"
+    },
+    {
+      "file": "jpg/B05-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 251512,
+      "jpgSha256": "1159297d802d6ddb782f6e89968857216f93d62cfeffd0d86701d8f7214ca211",
+      "sourcePngSha256": "18dca3e5cebe01e7435086361d02c0d2f510d7069e4e2c4fdbcf0bc5cdf20fd3"
+    },
+    {
+      "file": "jpg/B06-ket-qua-chieu-mo.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 134088,
+      "jpgSha256": "882cc4bb73ae1712002f70b0382c1c72c61589e10600fa9d50cbf59c529cdf5d",
+      "sourcePngSha256": "9b15ac57553566fdcec210dda557bc0ecc905467f5894199e966a368d106c08e"
+    },
+    {
+      "file": "jpg/B06-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 134088,
+      "jpgSha256": "882cc4bb73ae1712002f70b0382c1c72c61589e10600fa9d50cbf59c529cdf5d",
+      "sourcePngSha256": "9b15ac57553566fdcec210dda557bc0ecc905467f5894199e966a368d106c08e"
+    },
+    {
+      "file": "jpg/C01-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 249878,
+      "jpgSha256": "c2014c1f7b9b3f40c0b6cbad34bd1199efccfcde4758584b23ca7b93127a793e",
+      "sourcePngSha256": "6e14d8f8d1768d0c14b86509d5f11c2258888ad9e3a1b8519662ea4e99f25aff"
+    },
+    {
+      "file": "jpg/C02-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 259675,
+      "jpgSha256": "3b69c386c7491cbd14f6258ed2039dbafbd9bf80cffdd6fc016c7d82ba12c348",
+      "sourcePngSha256": "599a261f2190ef116537abdf5ede95cb5ea9adaa934c97803bd18799bc87ce99"
+    },
+    {
+      "file": "jpg/C03-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 227854,
+      "jpgSha256": "b53744d3383123118ac07c36163c98da8f94ac85771035a8477cd3033717e8e7",
+      "sourcePngSha256": "2c61663574403f63e5fdbe35c7bf609590c8b21cabf55c707c78dd434ff6653b"
+    },
+    {
+      "file": "jpg/C04-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 252587,
+      "jpgSha256": "50e57109c6acb18069064d95b472b679252a0f53893d2deb02e5e83c5b8c3269",
+      "sourcePngSha256": "d78a641a958a29558cecf2c7ff4e920f408cbffbcc4678265d098a87267de6e4"
+    },
+    {
+      "file": "jpg/C05-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 251683,
+      "jpgSha256": "ca4f729379b5e2498fa3dd3d624b7e05e2bccb598da72d1b2e55a736ed8fd925",
+      "sourcePngSha256": "94baf69f4c67002f43b66f9948dd8e4cecc5898ced9b7f85523e09a07a57ad35"
+    },
+    {
+      "file": "jpg/D01-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 180701,
+      "jpgSha256": "c09eb0c6eb9db14155aa9ee8e9bf5ff2deecd7ebc89aba30d3f7860e09970fd8",
+      "sourcePngSha256": "0d9507b27ad40d29d0f10327b15e79464f659449aef0434f4e4d4239a1722b34"
+    },
+    {
+      "file": "jpg/D02-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 145586,
+      "jpgSha256": "98696bd268384edbb21aa8a3a49084568bd8dceff5cc0cb963d006ac0b30ea5a",
+      "sourcePngSha256": "ca7d206bc2d3b35d4e0f53ed7466c488d244d65bcaa71f77b8fe7b03622198d8"
+    },
+    {
+      "file": "jpg/D03-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 268613,
+      "jpgSha256": "6b9b92ec39add826f67526e6a7296cf0141a1c45f9244aca0743d8d51e05bf37",
+      "sourcePngSha256": "57e158293a93e98709a942ca1ddbcd4887c8702da36db8f4b789710c1a565fc7"
+    },
+    {
+      "file": "jpg/D04-cuong-hoa.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 169980,
+      "jpgSha256": "d7bcf48c3830a670b142b3fa7e0d1616d88cf163514a36fd6284630895a08763",
+      "sourcePngSha256": "fd5b79ac32a48515cce1eb51f57fffe3c123f3e558bce12ca6cc2c9c5cf5a912"
+    },
+    {
+      "file": "jpg/D04-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 169980,
+      "jpgSha256": "d7bcf48c3830a670b142b3fa7e0d1616d88cf163514a36fd6284630895a08763",
+      "sourcePngSha256": "fd5b79ac32a48515cce1eb51f57fffe3c123f3e558bce12ca6cc2c9c5cf5a912"
+    },
+    {
+      "file": "jpg/D05-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 213778,
+      "jpgSha256": "ca9312dfb39c012cd0f3ab594b46a5b33c7342d6585dc73d1d707e1bb02eebb4",
+      "sourcePngSha256": "5f42cf92b24e6e797ab51fb6ca76f867acb26037585ebc7739adc09ef91a2510"
+    },
+    {
+      "file": "jpg/D06-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 256653,
+      "jpgSha256": "f6f0be1034beb817964ddf88a1ffbade6bfa4a09f88d216252b3d846dcc70a0c",
+      "sourcePngSha256": "87821c91864d8a435b282b1d2e4283da4333b7cf20240571a149f4227339c527"
+    },
+    {
+      "file": "jpg/D07-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 205032,
+      "jpgSha256": "c95f68dabdd6cb7e059f4e2ffb6e9dca1ff3efdabb73ff1105ca73f0e0767a8d",
+      "sourcePngSha256": "e2d833205e03a5c92e943dd0835e028d45f97ee8acd6c25c9a3f421ec7938622"
+    },
+    {
+      "file": "jpg/E01-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 235806,
+      "jpgSha256": "65688752f91ccf2a59afe135ae073c7ddcf4159eceb8e17c4c6429c6b0a982df",
+      "sourcePngSha256": "5c7bf27d9c04771197bac01cc9bcffd31e4144ce7054cf80ebc36e2c5b234d32"
+    },
+    {
+      "file": "jpg/E02-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 223391,
+      "jpgSha256": "198b67986c89135a2c370150de190efb6101dca6a22957509ea30df24411775d",
+      "sourcePngSha256": "5bbda1c26cf21d1031201140dc86daf78a61c574c0567d8c8e000f67f65f271c"
+    },
+    {
+      "file": "jpg/E03-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 214539,
+      "jpgSha256": "84065a9bfd05999c00eb5b5f459a2495e047e62df49dd1b246189c2da5d163aa",
+      "sourcePngSha256": "dd8850843adc732ce772dbca339670cb76ad17e2fbfce1ef0e5320eafc5d3778"
+    },
+    {
+      "file": "jpg/E04-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 212535,
+      "jpgSha256": "5a911fa6e0e19b4c1b0b0fe5eb69470a9a51a21a869b3e998c59193c46be9c77",
+      "sourcePngSha256": "d2172f065aa709ee9b888509b027e26d65964f63773579bbb19cdb91b047d964"
+    },
+    {
+      "file": "jpg/E05-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 219404,
+      "jpgSha256": "868c6ac9518c6fc14e947cc272c272955ef7e92a14082ae137ec1a89df4a2fbc",
+      "sourcePngSha256": "5543a02a754ed4e64ad65d805f6b398602ba5b248348f3adf5075b43be20f07d"
+    },
+    {
+      "file": "jpg/F01-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 222551,
+      "jpgSha256": "50887463ae1b80f4420862fece1b468c2acc1fa9fefe43b644c1048c7c8de057",
+      "sourcePngSha256": "636a671aec584635b8f2e1bd13c00fba233d1411e6d9b92e4011afc5bd7d2c3e"
+    },
+    {
+      "file": "jpg/F02-chon-ai.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 222867,
+      "jpgSha256": "9e8ccee6895c043c7d81dfb6d8d3025b601d0bb75bb369d53d6ba20be502f998",
+      "sourcePngSha256": "8de25832f1022a91fecd7cecc97bb74d737c658853fda122a24d4a425d29c9f8"
+    },
+    {
+      "file": "jpg/F02-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 222867,
+      "jpgSha256": "9e8ccee6895c043c7d81dfb6d8d3025b601d0bb75bb369d53d6ba20be502f998",
+      "sourcePngSha256": "8de25832f1022a91fecd7cecc97bb74d737c658853fda122a24d4a425d29c9f8"
+    },
+    {
+      "file": "jpg/F03-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 219910,
+      "jpgSha256": "cf827d314375cd24cbaa8e4fa324a81dda1d9b23f3d3ac20b1cd30be3c2c87f4",
+      "sourcePngSha256": "f0261c964ff7b006e8536501521ce75b47fc00ec8f3bae71c2af267877427a05"
+    },
+    {
+      "file": "jpg/F04-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 187695,
+      "jpgSha256": "439a821476d72aa4e75b8d93547d4ea92710b750884f6e17a42d9fb993fbd382",
+      "sourcePngSha256": "c1a6d2223fc09adc24aa53bbd5ba3c72c58153b162a3234b10888e342f98ee68"
+    },
+    {
+      "file": "jpg/F05-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 163364,
+      "jpgSha256": "eb016a26b79fcd6c5bade29002740d420f6822e1b7f1922c09dad56db2b61d6f",
+      "sourcePngSha256": "d5c905f848fcad379185be32070a0157b762a0dc7066e69566fb1bce487896a9"
+    },
+    {
+      "file": "jpg/G01-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 200569,
+      "jpgSha256": "14fde4b749843fb013668f0086c0389dde8c02c51769b9daba8d0587012576e3",
+      "sourcePngSha256": "66145af5638d8ed70dc419ba167dd769d2c236eaeadb4064c51f6a1eabb64efe"
+    },
+    {
+      "file": "jpg/G02-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 229181,
+      "jpgSha256": "46a201548235a57a58aa6795f27782b2c2869693485ea2f6089f93d5a73230e6",
+      "sourcePngSha256": "759abf23c2f9710ed17543756f14d5162170c58d2445932226d4e540115ace37"
+    },
+    {
+      "file": "jpg/G03-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 199643,
+      "jpgSha256": "7bf7765f8cdeb883fd47494437ea2eb56817d1a66ed72a4d649d73d98829403b",
+      "sourcePngSha256": "2d5f477e7af4aa4368c6f3530052f9ea88118a923ac0a5684b58fb1b70cf6097"
+    },
+    {
+      "file": "jpg/G04-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 186843,
+      "jpgSha256": "d2d08e1bb44c036a68605783711c263133ea2d09bdc82b2d44b7565f0f3a88b7",
+      "sourcePngSha256": "58a53a10e9669216a8e7df7b3fe71efbf2227db9a390503c26dd4c5c2bd8c185"
+    },
+    {
+      "file": "jpg/G05-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 142975,
+      "jpgSha256": "e8336d3940a020130230a58a5e5e8f5c57ad733e51dce639faca8d08f816878f",
+      "sourcePngSha256": "621f7e54d7ccc89246c65985b062d4aeca070665033c1ac1f5ea52e47ee54d7f"
+    },
+    {
+      "file": "jpg/G06-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 184287,
+      "jpgSha256": "4af96d4ec80a964dc2c5708ea0ea49a3d80a6dd05bf5d4588b36a2a06158b432",
+      "sourcePngSha256": "3c744752d493baedfe3cc312f6404279e34590dcb05883856f4c03d8d1c924fc"
+    },
+    {
+      "file": "jpg/G07-menu-tong.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 228325,
+      "jpgSha256": "00a2ff3496020fbe8700ffb35743ebb86dd73df594728ac2380e4931a250e088",
+      "sourcePngSha256": "0363fbc2e0d72903f5437888a10e7bc4b3d193821cfd4a616900aa99a471ff8e"
+    },
+    {
+      "file": "jpg/G07-runtime.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 228325,
+      "jpgSha256": "00a2ff3496020fbe8700ffb35743ebb86dd73df594728ac2380e4931a250e088",
+      "sourcePngSha256": "0363fbc2e0d72903f5437888a10e7bc4b3d193821cfd4a616900aa99a471ff8e"
+    },
+    {
+      "file": "jpg/hero-hero.jpg",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 249121,
+      "jpgSha256": "1430b9708eeb63af13afb59ff95e595839c9829af5c49f99d16a79b3286bad76",
+      "sourcePngSha256": "ac0a0e38b9996f8d30d6252cbf448c8ff622f8470b35bed3d8e49a595e29e459"
+    }
+  ],
+  "battleVideo": {
+    "file": "video/battle-runtime-1280x720.webm",
+    "sha256": "5408feaafd0ed3f5f50872e4081586bcbfa27880fa9eabbb47d188dd1054e47a"
+  },
+  "navigationVideo": {
+    "file": "video/gameplay-navigation-1280x720.webm",
+    "sha256": "058643af91157b39e9b0653774ba1500efeac6eb26100b64bd905ac53934b8d5"
+  },
+  "e04Screens": [
+    {
+      "id": "A01",
+      "title": "Thành trì",
+      "runtimeImage": "jpg/A01-runtime.jpg",
+      "runtimeSource": "01-thanh-tri.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/A01.png",
+      "comparisonImage": "comparisons/A01-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Inspected at 1280×720: city panorama, top resources, command rail, mission controls, and full scene bounds are visible."
+    },
+    {
+      "id": "A02",
+      "title": "Doanh trại",
+      "runtimeImage": "jpg/A02-runtime.jpg",
+      "runtimeSource": "06-doanh-trai.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/A02.png",
+      "comparisonImage": "comparisons/A02-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "A03",
+      "title": "Thành chính",
+      "runtimeImage": "jpg/A03-runtime.jpg",
+      "runtimeSource": "A03-thanh-chinh.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/A03.png",
+      "comparisonImage": "comparisons/A03-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "A04",
+      "title": "Nông trại",
+      "runtimeImage": "jpg/A04-runtime.jpg",
+      "runtimeSource": "A04-nong-trai.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/A04.png",
+      "comparisonImage": "comparisons/A04-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "A05",
+      "title": "Chợ",
+      "runtimeImage": "jpg/A05-runtime.jpg",
+      "runtimeSource": "A05-cho.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/A05.png",
+      "comparisonImage": "comparisons/A05-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "A06",
+      "title": "Mỏ",
+      "runtimeImage": "jpg/A06-runtime.jpg",
+      "runtimeSource": "A06-mo.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/A06.png",
+      "comparisonImage": "comparisons/A06-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "A07",
+      "title": "Học viện",
+      "runtimeImage": "jpg/A07-runtime.jpg",
+      "runtimeSource": "A07-hoc-vien.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/A07.png",
+      "comparisonImage": "comparisons/A07-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "A08",
+      "title": "Tửu quán",
+      "runtimeImage": "jpg/A08-runtime.jpg",
+      "runtimeSource": "02-tuu-quan.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/A08.png",
+      "comparisonImage": "comparisons/A08-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": "A08 and B01 intentionally use the same native tavern owner.",
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "B01",
+      "title": "Chiêu mộ",
+      "runtimeImage": "jpg/B01-runtime.jpg",
+      "runtimeSource": "02-tuu-quan.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/B01.png",
+      "comparisonImage": "comparisons/B01-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": "A08 and B01 intentionally use the same native tavern owner.",
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "B02",
+      "title": "Danh mục",
+      "runtimeImage": "jpg/B02-runtime.jpg",
+      "runtimeSource": "03-vo-tuong.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/B02.png",
+      "comparisonImage": "comparisons/B02-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "B03",
+      "title": "Hồ sơ sở hữu",
+      "runtimeImage": "jpg/B03-runtime.jpg",
+      "runtimeSource": "03-vo-tuong.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/B03.png",
+      "comparisonImage": "comparisons/B03-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Inspected at 1280×720: exact owned portrait, profile data, skills, and native hero actions remain in the redesigned shell."
+    },
+    {
+      "id": "B04",
+      "title": "Chưa sở hữu",
+      "runtimeImage": "jpg/B04-runtime.jpg",
+      "runtimeSource": "B04-tuong-chua-so-huu.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/B04.png",
+      "comparisonImage": "comparisons/B04-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "B05",
+      "title": "Chiến pháp",
+      "runtimeImage": "jpg/B05-runtime.jpg",
+      "runtimeSource": "B05-chien-phap.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/B05.png",
+      "comparisonImage": "comparisons/B05-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "B06",
+      "title": "Kết quả chiêu mộ",
+      "runtimeImage": "jpg/B06-runtime.jpg",
+      "runtimeSource": "B06-ket-qua-chieu-mo.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/B06.png",
+      "comparisonImage": "comparisons/B06-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "C01",
+      "title": "Huấn luyện",
+      "runtimeImage": "jpg/C01-runtime.jpg",
+      "runtimeSource": "04-huan-luyen.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/C01.png",
+      "comparisonImage": "comparisons/C01-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "C02",
+      "title": "Giác ngộ",
+      "runtimeImage": "jpg/C02-runtime.jpg",
+      "runtimeSource": "05-giac-ngo.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/C02.png",
+      "comparisonImage": "comparisons/C02-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "C03",
+      "title": "Binh chủng",
+      "runtimeImage": "jpg/C03-runtime.jpg",
+      "runtimeSource": "07-binh-chung.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/C03.png",
+      "comparisonImage": "comparisons/C03-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "C04",
+      "title": "Thống soái",
+      "runtimeImage": "jpg/C04-runtime.jpg",
+      "runtimeSource": "08-thong-soai.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/C04.png",
+      "comparisonImage": "comparisons/C04-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "C05",
+      "title": "Thưởng phát triển",
+      "runtimeImage": "jpg/C05-runtime.jpg",
+      "runtimeSource": "26-thuong-phat-trien.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/C05.png",
+      "comparisonImage": "comparisons/C05-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "D01",
+      "title": "Trang bị",
+      "runtimeImage": "updates/equipment-atlas/D01-runtime.jpg",
+      "runtimeSource": "09-trang-bi.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/D01.png",
+      "comparisonImage": "comparisons/D01-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "UPDATED — EQUIPMENT ATLAS RUNTIME REVIEWED",
+      "reviewNote": "Chromium runtime at 1280x720: sword, armor and tactics category art loads in three equipment cards; no scroll or page errors.",
+      "latestCaptureSourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "latestCaptureArtifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "latestCaptureHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db"
+    },
+    {
+      "id": "D02",
+      "title": "Kho đồ",
+      "runtimeImage": "jpg/D02-runtime.jpg",
+      "runtimeSource": "28-kho-vat-pham.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/D02.png",
+      "comparisonImage": "comparisons/D02-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "D03",
+      "title": "Trang bị tướng",
+      "runtimeImage": "updates/equipment-atlas/D03-runtime.jpg",
+      "runtimeSource": "13-trang-bi-tuong-sau-trang-bi.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/D03.png",
+      "comparisonImage": "comparisons/D03-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "UPDATED — EQUIPMENT ATLAS RUNTIME REVIEWED",
+      "reviewNote": "Chromium runtime at 1280x720: sword and armor category art loads in the hero equipment inventory; no scroll or page errors.",
+      "latestCaptureSourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "latestCaptureArtifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "latestCaptureHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db"
+    },
+    {
+      "id": "D04",
+      "title": "Cường hóa",
+      "runtimeImage": "jpg/D04-runtime.jpg",
+      "runtimeSource": "D04-cuong-hoa.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/D04.png",
+      "comparisonImage": "comparisons/D04-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "D05",
+      "title": "Vũ khí đặc biệt",
+      "runtimeImage": "updates/equipment-atlas/D05-runtime.jpg",
+      "runtimeSource": "10-vu-khi-dac-biet.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/D05.png",
+      "comparisonImage": "comparisons/D05-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "UPDATED — EQUIPMENT ATLAS RUNTIME REVIEWED",
+      "reviewNote": "Chromium runtime at 1280x720 on a Save v5 QA fixture with Triệu Vân owned: exact Long Đảm Thương image loaded at 246x1536; no page errors.",
+      "latestCaptureSourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "latestCaptureArtifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "latestCaptureHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db"
+    },
+    {
+      "id": "D06",
+      "title": "Ấn kế thừa",
+      "runtimeImage": "jpg/D06-runtime.jpg",
+      "runtimeSource": "11-an-ke-thua.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/D06.png",
+      "comparisonImage": "comparisons/D06-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "D07",
+      "title": "Mệnh cách",
+      "runtimeImage": "jpg/D07-runtime.jpg",
+      "runtimeSource": "12-menh-cach.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/D07.png",
+      "comparisonImage": "comparisons/D07-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "E01",
+      "title": "Bày trận",
+      "runtimeImage": "jpg/E01-runtime.jpg",
+      "runtimeSource": "16-bay-tran.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/E01.png",
+      "comparisonImage": "comparisons/E01-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "E02",
+      "title": "Trận pháp",
+      "runtimeImage": "jpg/E02-runtime.jpg",
+      "runtimeSource": "25-tran-phap-tuong.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/E02.png",
+      "comparisonImage": "comparisons/E02-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "E03",
+      "title": "Chiến đấu",
+      "runtimeImage": "jpg/E03-runtime.jpg",
+      "runtimeSource": "30-chien-dau-dang-dien-ra.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/E03.png",
+      "comparisonImage": "comparisons/E03-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Inspected at 1280×720 during an active Native P2 battle; battlefield, troops, status bars, and combat log are visible."
+    },
+    {
+      "id": "E04",
+      "title": "Kết quả trận",
+      "runtimeImage": "jpg/E04-runtime.jpg",
+      "runtimeSource": "31-ket-qua-chien-dau.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/E04.png",
+      "comparisonImage": "comparisons/E04-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "E05",
+      "title": "Replay",
+      "runtimeImage": "jpg/E05-runtime.jpg",
+      "runtimeSource": "32-replay-chien-dau.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/E05.png",
+      "comparisonImage": "comparisons/E05-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "F01",
+      "title": "Chinh phạt",
+      "runtimeImage": "jpg/F01-runtime.jpg",
+      "runtimeSource": "17-chinh-phat.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/F01.png",
+      "comparisonImage": "comparisons/F01-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "F02",
+      "title": "Chọn ải",
+      "runtimeImage": "jpg/F02-runtime.jpg",
+      "runtimeSource": "F02-chon-ai.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/F02.png",
+      "comparisonImage": "comparisons/F02-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "F03",
+      "title": "Thế giới",
+      "runtimeImage": "jpg/F03-runtime.jpg",
+      "runtimeSource": "19-ban-do-the-gioi.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/F03.png",
+      "comparisonImage": "comparisons/F03-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "F04",
+      "title": "Tháp",
+      "runtimeImage": "jpg/F04-runtime.jpg",
+      "runtimeSource": "14-thap-thi-luyen.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/F04.png",
+      "comparisonImage": "comparisons/F04-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "F05",
+      "title": "Đấu trường",
+      "runtimeImage": "jpg/F05-runtime.jpg",
+      "runtimeSource": "15-dau-truong.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/F05.png",
+      "comparisonImage": "comparisons/F05-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "G01",
+      "title": "Khoa kỹ",
+      "runtimeImage": "jpg/G01-runtime.jpg",
+      "runtimeSource": "18-khoa-ky.png",
+      "referenceImage": null,
+      "comparisonImage": null,
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "G02",
+      "title": "Quốc gia",
+      "runtimeImage": "jpg/G02-runtime.jpg",
+      "runtimeSource": "21-quoc-gia.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/G02.png",
+      "comparisonImage": "comparisons/G02-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "G03",
+      "title": "Nhiệm vụ",
+      "runtimeImage": "jpg/G03-runtime.jpg",
+      "runtimeSource": "20-nhiem-vu.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/G03.png",
+      "comparisonImage": "comparisons/G03-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "G04",
+      "title": "Chiến báo",
+      "runtimeImage": "jpg/G04-runtime.jpg",
+      "runtimeSource": "33-chien-bao-sau-tran.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/G04.png",
+      "comparisonImage": "comparisons/G04-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Inspected at 1280×720 with a real Save v5 battle report; replay list, cinematic preview, and native replay action are present."
+    },
+    {
+      "id": "G05",
+      "title": "Nhật ký",
+      "runtimeImage": "jpg/G05-runtime.jpg",
+      "runtimeSource": "23-nhat-ky.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/G05.png",
+      "comparisonImage": "comparisons/G05-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "G06",
+      "title": "Thiết lập",
+      "runtimeImage": "jpg/G06-runtime.jpg",
+      "runtimeSource": "24-cai-dat.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/G06.png",
+      "comparisonImage": "comparisons/G06-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    },
+    {
+      "id": "G07",
+      "title": "Menu tổng",
+      "runtimeImage": "jpg/G07-runtime.jpg",
+      "runtimeSource": "G07-menu-tong.png",
+      "referenceImage": "docs/ui-studio/e04-design-lock/mockups/G07.png",
+      "comparisonImage": "comparisons/G07-mockup-vs-runtime.jpg",
+      "sharedOwnerNote": null,
+      "status": "VISUALLY REVIEWED",
+      "reviewNote": "Reviewed in the 1280×720 runtime contact sheets. The route and primary content are visible without a blank or cropped screen; detailed native transaction assertions remain scoped to the flows recorded in this manifest."
+    }
+  ],
+  "visualReview": {
+    "method": "Four runtime contact sheets inspected at 1280×720, with full-resolution checks of city, tavern/recruit, hero profile, hero equipment, live battle, campaign stages and settings.",
+    "allE04RoutesReviewed": true,
+    "scope": "Visual fit and content presence. Native transaction assertions are recorded separately in runtimeSubscreens/results from the production capture."
+  },
+  "phoneViewing": {
+    "format": "1280×720 landscape JPEG, high quality; open directly on phone and rotate to landscape for readable inspection.",
+    "responsivePortraitClaimed": false,
+    "note": "The approved E04 layout target remains desktop landscape. A 390×844 portrait capture showed clipped resource/nav labels and is not included as a passing mobile layout."
+  },
+  "runtimeUpdates": [
+    {
+      "id": "D01",
+      "title": "Trang bị",
+      "runtimeImage": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D01-runtime.jpg",
+      "sourcePng": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/png/D01-runtime.png",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 200783,
+      "jpgSha256": "526c78563ed3eea03f8921494b26efb51b1fa557ca3f420317436f7fb8e75db8",
+      "sourcePngSha256": "109e74daa8f4710174466476e8ffd77b4d8ef025bffac29568ee417d31cf8ff9",
+      "sourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "artifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "canonicalHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db",
+      "saveVersion": 5,
+      "fixture": "Save v5 with default starter state",
+      "reviewStatus": "Chromium runtime at 1280x720: sword, armor and tactics category art loads in three equipment cards; no scroll or page errors."
+    },
+    {
+      "id": "D03",
+      "title": "Trang bị tướng",
+      "runtimeImage": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D03-runtime.jpg",
+      "sourcePng": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/png/D03-runtime.png",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 285801,
+      "jpgSha256": "a5eb3ed1ac04198fe506c6361a88e106c2b1e6d6db6b963fd84ed22fb77d714e",
+      "sourcePngSha256": "28ee938ecf79b70fd9c8361703ca8aa559fc1609a27c39ae6f985b8491d3ab9d",
+      "sourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "artifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "canonicalHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db",
+      "saveVersion": 5,
+      "fixture": "Save v5 with default starter state",
+      "reviewStatus": "Chromium runtime at 1280x720: sword and armor category art loads in the hero equipment inventory; no scroll or page errors."
+    },
+    {
+      "id": "D05",
+      "title": "Vũ khí đặc biệt",
+      "runtimeImage": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D05-runtime.jpg",
+      "sourcePng": "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/png/D05-runtime.png",
+      "width": 1280,
+      "height": 720,
+      "jpgBytes": 215589,
+      "jpgSha256": "96dd57048dc7ae92a244d65a5c1ac7ead576731fd9b33e3c593a70101e3d1ea7",
+      "sourcePngSha256": "f6cfdfd400e4f7dc9def2613f8293ae79fea5ce07c4d39f5b2c60b1402c28034",
+      "sourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "artifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "canonicalHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db",
+      "saveVersion": 5,
+      "fixture": "Save v5 QA state adds owned Triệu Vân; navigation and screen rendered by the game UI",
+      "reviewStatus": "Chromium runtime at 1280x720 on a Save v5 QA fixture with Triệu Vân owned: exact Long Đảm Thương image loaded at 246x1536; no page errors."
+    }
+  ],
+  "latestBuild": {
+    "sourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+    "artifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+    "canonicalHtml": "index.html",
+    "canonicalHtmlBytes": 89819431,
+    "canonicalHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db",
+    "saveVersion": 5,
+    "buildCommand": "python tools/luna/final/production.py build"
+  }
+}

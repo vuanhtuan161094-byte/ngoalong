@@ -1,0 +1,463 @@
+{
+  "status": "CANDIDATE_RUNTIME_REVIEW_REQUIRED",
+  "source": "User-approved Royal Crimson concept boards; existing extracted WebP asset candidates; hostess and interior are temporary extracted/composited layers, not original standalone masters.",
+  "assets": {
+    "icon_silver": "405d9c24c823e2e9c2899502615293297d8c67c0",
+    "icon_wood": "f8f12bfc8dbd61ee55ed1b61b5ce67fd00aaf7a9",
+    "icon_barracks": "699cec2a14fc7cf451eeab34d81ecd5d229b8c39",
+    "icon_jade": "fe77e57c610ea5e341cfad352fc525d623ffb000",
+    "icon_equipment": "736f3b1536eae637001a61e9bd22d5b9088b569c",
+    "icon_campaign": "d8ab091c75b97bf2b725f157f2e1c44ebf33a9ac",
+    "icon_iron": "e38e89a9da38c8f64bf67224e143c4bdc0e7a35b",
+    "icon_grain": "5f224bcb3a7988ac91183ac7a850950fb8ae2725",
+    "icon_heroes": "37506ec474c741899158292ad2638fec634c8c9e",
+    "icon_gold": "ec39e1ec9c8cc31252525d7c114301c652e5a032",
+    "icon_city": "5a523e57716721be75f911c241d5cbf79300df42",
+    "imperial_dragon_frame_candidate": "1f0fbe35db9da481b7c42924ba26917ea34f396e",
+    "icon_world": "b8e2df399c26ebe5429ff6445c13a3be207f3d73",
+    "icon_commander": "b2cd1c3f31b910fdec64c6eea91426bf26b65264",
+    "icon_tavern": "4e027b833760e6123e3785d094e7557a020405e9",
+    "tavern_interior": "ea7495d8eaf56dd30dab3c9a2e5595dddc8a4dc7",
+    "tavern_hostess": "ef64c260db8bfc3cbbfe2066f265a49bfea0f67f",
+    "portrait_zhao": "951b4de331290b5775cb618e854296507a070b36",
+    "portrait_huang": "01ad11cb63ccf56fae7fcf2cc7e0010eb95452a1",
+    "portrait_zhang": "887d80f17d7a7f792839f4413d1a36ea4b627e11"
+  },
+  "fonts": "Existing pinned OFL fonts",
+  "noFullMockup": true,
+  "notes": "Hostess manually alpha-masked to remove striped temporary background; interior seam softened. Extracted candidates still require runtime visual review.",
+  "finalArtPolish": {
+    "source": "ImageGen output 21630ce5-5875-44a6-9f61-b831d6f57aa7; candidate crops of three explicitly named portraits. Full UI image not embedded.",
+    "portraits": {
+      "zhao": "Triệu Vân",
+      "huang": "Hoàng Trung",
+      "zhang": "Trương Phi"
+    },
+    "status": "CROPPED_ART_CANDIDATES_REVIEW_PENDING",
+    "previousPortraitsPreserved": true
+  },
+  "runtimeScenes": {
+    "scene_campaign": {
+      "source": "OpenAI image_gen.imagegen, original environment art",
+      "sourceFile": "/workspace/generated_images/exec-74a7793f-0401-4c1c-9e7f-f317188447b1.png",
+      "sourceSize": [
+        1672,
+        941
+      ],
+      "runtimeFile": "scene_campaign.webp",
+      "runtimeSha256": "9d958565101f20e2d41c6ca3161056acb0e7d1a59c093c0bcd3e7e969555de13",
+      "runtimeBytes": 346336,
+      "sourceSha256": "5bdde0c17a84f909ad84d9c16393b9dee2cf22d5e0389c549a91c08d64c6ebb5",
+      "reviewStatus": "INTEGRATED_OFFLINE; rendered in the 1280x720 Chromium screen review",
+      "promptSummary": "Premium 16:9 Three Kingdoms campaign map at sunset with ancient Chinese fortified settlements, mountain passes, river roads and red standards; semi-realistic painterly Royal Crimson game art; no text or UI; clear space for gameplay overlays."
+    },
+    "scene_barracks": {
+      "source": "OpenAI image_gen.imagegen, original environment art",
+      "sourceFile": "/workspace/generated_images/exec-5382be97-0bcd-464e-98e0-3a909856cebb.png",
+      "sourceSize": [
+        1672,
+        941
+      ],
+      "runtimeFile": "scene_barracks.webp",
+      "runtimeSha256": "44dbe70b8482187c0d11d45ce40f9e8a44e4a1d8c7605dd07c45e74df436e625",
+      "runtimeBytes": 246194,
+      "sourceSha256": "13def0af943735f22280936ef5271635b3ad5da8e47959399e5462fb42a824f5",
+      "reviewStatus": "INTEGRATED_OFFLINE; rendered in the 1280x720 Chromium screen review",
+      "promptSummary": "Premium 16:9 ancient Chinese imperial military training ground and barracks at dusk, Han-era timber halls, weapon racks, red lacquer banners, fortified walls and distant mountains; semi-realistic painterly Royal Crimson game art; no text or UI; open courtyard and clear overlay region."
+    }
+  },
+  "generatedRuntimeAssets": {
+    "nationFactionScenes": {
+      "status": "IMAGE_CREATED_AND_EXPORTED; asset QC pending runtime integration review",
+      "provider": "OpenAI image_gen.imagegen",
+      "promptVersion": "e04-nation-triptych-v1",
+      "creationTimeUtc": "2026-12-03T13:04:11+00:00",
+      "prompt": "Premium Three Kingdoms Royal Crimson environment art triptych. Left: Shu Chengdu basin, jade mountains and palace; center: Wei Xuchang imperial fortress and northern mountains; right: Wu Jianye river palace on the Yangtze. Three equal vertical scenery panels with subtle gutters. Painterly semi-realistic game art. No UI, card frames, icons, people, text, logo or watermark.",
+      "original": {
+        "file": "assets/ngoalong/ui/royal-crimson/nation-scenes/factions-triptych.png",
+        "dimensions": [
+          1881,
+          836
+        ],
+        "sha256": "4a7b8dc2ffb6accdf41adb43b05d081e7f5ec1da47bbdffe38a3a7e6b41d57e7",
+        "bytes": 3281858,
+        "toolOutputId": "exec-82da6be9-bafe-409d-95ae-2ada38e53441"
+      },
+      "target": "Standalone offline faction-card background scenery; source panels cropped from original triptych; CSS cover crop at runtime.",
+      "costEstimate": "Unknown; provider returned no spend estimate.",
+      "derivatives": {
+        "shu": {
+          "file": "assets/ngoalong/ui/royal-crimson/nation-scenes/nation-shu-chengdu.webp",
+          "size": [
+            622,
+            836
+          ],
+          "sha256": "0bfa2c8070164b0e55919be9b1072991ce6b32f72b94d7fa2dcbf29abaf83b3e",
+          "bytes": 187122,
+          "mime": "image/webp"
+        },
+        "wei": {
+          "file": "assets/ngoalong/ui/royal-crimson/nation-scenes/nation-wei-xuchang.webp",
+          "size": [
+            623,
+            836
+          ],
+          "sha256": "af02a1da9cdb99a72d1d8b78e0aaa6acd62052e9950b570a5e0f1841e49fd6b5",
+          "bytes": 168504,
+          "mime": "image/webp"
+        },
+        "wu": {
+          "file": "assets/ngoalong/ui/royal-crimson/nation-scenes/nation-wu-jianye.webp",
+          "size": [
+            622,
+            836
+          ],
+          "sha256": "7298dfaca1cce7d183a1350e54f4668f8b1a3ffc1dcffe73906a04c9ac6b2978",
+          "bytes": 155186,
+          "mime": "image/webp"
+        }
+      },
+      "reviewStatus": "Runtime review passed in Chromium at 1280x720; three source-matched faction cards rendered with distinct WebP art; no scrolling or JS errors.",
+      "states": {
+        "image_created": true,
+        "file_exported": true,
+        "asset_qc_pass": true,
+        "integrated_in_game": true
+      },
+      "runtimeScreenshot": "/workspace/shared/e04r2-v3/local-review/G02-quoc-gia-art.jpg"
+    },
+    "longDanSpear": {
+      "status": "RECREATED; source master retained; showcase now also has a framed spear icon through the equipment atlas.",
+      "provider": "OpenAI image_gen.imagegen",
+      "creationTimeUtc": "2026-12-03T15:31:55+00:00",
+      "prompt": "Create one production-ready item illustration for the premium Royal Crimson Three Kingdoms strategy game Mưu Định Tam Quốc: Zhao Yun's legendary Long Dan Liang Yin Qiang, the silver dragon spear. Show exactly one complete, tall Chinese spear, isolated and centered, from pointed blade to pommel, 3/4 view with a clear elegant silhouette. The leaf-shaped polished silver blade has restrained rose-gold filigree, a carved coiling dragon motif and a small crimson tassel; the dark lacquered shaft has subtle silver rings and a compact jade accent. Premium semi-realistic anime game CG, refined metal highlights, painterly material depth, controlled cinematic glints, clean readable silhouette at small screen size. Keep the weapon upright and fully inside a 2:3 portrait canvas with safe transparent margins. No character, no hand, no stand, no ground, no scene, no cards, no frame, no labels, no Chinese characters, no words, no watermark, no extra weapons.",
+      "original": {
+        "file": "assets/ngoalong/ui/royal-crimson/weapon-art/long-dam-thuong-master.png",
+        "dimensions": [
+          1024,
+          1536
+        ],
+        "sha256": "aa9c29f518f272d770e991933c5ba4525328d5509920355de654df9ee4c03a04",
+        "bytes": 1053429,
+        "toolOutputId": "exec-f4d764b2-a348-46aa-b4c0-f86b9a532f16"
+      },
+      "target": "Standalone transparent weapon sprite for Triệu Vân special weapon Long Đảm Thương in D05 hero systems. No gameplay data or stats changed.",
+      "derivatives": {
+        "runtime": {
+          "file": "assets/ngoalong/ui/royal-crimson/weapon-art/long-dam-thuong.webp",
+          "size": [
+            246,
+            1536
+          ],
+          "sha256": "4b7020176d791fcf5e0cf42b6d5f8f500e0bf0490578209f716de59c674584eb",
+          "bytes": 72358,
+          "mime": "image/webp",
+          "crop": "Alpha>10 bounds with 24px horizontal/vertical safety margin",
+          "runtimeKey": "weapon_long_dan",
+          "alpha": "Preserved; transparent background; no forced opaque fill"
+        }
+      },
+      "costEstimate": "Unknown; provider returned no spend estimate.",
+      "reviewStatus": "Passed Chromium runtime review: correct Zhao Yun special-weapon route, image loaded at 246×1536, missing-art placeholder absent, Save v5 retained, and no JavaScript page errors.",
+      "states": {
+        "image_created": true,
+        "file_exported": true,
+        "asset_qc_pass": true,
+        "integrated_in_game": true
+      },
+      "runtimeScreenshot": "docs/ui-studio/e04-runtime-delivery/updates/D05-long-dan/D05-runtime.jpg"
+    },
+    "royalCrimsonEquipmentAtlas": {
+      "status": "INTEGRATED_CATEGORY_ILLUSTRATIONS; 16 generated icons are category-bound in inventory, shop, and hero equipment views; no per-item identity claim.",
+      "provider": "OpenAI image_gen.imagegen",
+      "creationTimeUtc": "2026-12-03T15:51:34+00:00",
+      "promptVersion": "e04-equipment-atlas-4x4-v1",
+      "prompt": "Create one production-ready 4 by 4 sprite atlas of exactly sixteen distinct premium Three Kingdoms fantasy equipment icons for the Royal Crimson game Mưu Định Tam Quốc. The canvas is a perfectly regular 4-column by 4-row grid; every icon is centered in its own equal square cell with wide transparent gutters, no overlap and safe margins. Each icon is a complete standalone square game item icon wrapped in the same consistent Imperial Dragon frame: a refined raised rose-gold and antique-gold Chinese dragon frame with deep burgundy lacquer inset, elegant engraved corners, controlled luminous highlights, premium but readable at small size. Keep the frame geometry and scale identical in all sixteen cells; only each central item and its restrained accent color differ. Row 1: silver dragon spear, jade straight sword, crescent glaive, recurved tiger bow. Row 2: feathered commander helmet, lamellar breastplate, pair of ornate bracers, long cavalry boots. Row 3: jade ring, pearl necklace, engraved command seal, phoenix hairpin brooch. Row 4: feather fan, bamboo tactics scroll, dragon shield, red tassel war drum. Use one item per cell, clear silhouette, rich material detail, semi-realistic anime game CG, refined Three Kingdoms fantasy craftsmanship. The frame must fully surround each icon without covering the item. Make gutters fully transparent; preserve true transparent alpha outside the sixteen individual frames, no panel background. No character, no hands, no extra items, no labels, no numerals, no Chinese characters, no text, no watermark, no outer sheet border.",
+      "original": {
+        "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/royal-crimson-equipment-4x4-master.png",
+        "dimensions": [
+          1254,
+          1254
+        ],
+        "sha256": "be0e8b0b972eaff11a899981cb41f576967c121027cd28d2ab9c7e55e35d7598",
+        "bytes": 3211152,
+        "toolOutputId": "exec-ca50d68b-7580-471c-913e-a9cef3bec2a6"
+      },
+      "target": "Sixteen standalone framed Royal Crimson item illustrations, cropped to individual icon files and embedded in the canonical offline runtime. They are category illustrations, not authoritative identity portraits or game data.",
+      "costEstimate": "Unknown; provider returned no spend estimate.",
+      "derivatives": {
+        "gear_weapon_spear": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/weapon-spear.webp",
+          "size": [
+            314,
+            314
+          ],
+          "sha256": "6c115e6c948ab2e7758bcdd3085544119616d97b4dd2b1fa924a180a552858be",
+          "bytes": 49798,
+          "mime": "image/webp",
+          "atlasCell": [
+            1,
+            1
+          ],
+          "categoryLabel": "Vũ khí · thương",
+          "binding": "generated-category-illustration"
+        },
+        "gear_weapon_sword": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/weapon-sword.webp",
+          "size": [
+            313,
+            314
+          ],
+          "sha256": "cef7ffb38a9087b5222c2217fccdfa49670c8ecf7c6d9b3c7d4cb786ad5063f5",
+          "bytes": 48692,
+          "mime": "image/webp",
+          "atlasCell": [
+            1,
+            2
+          ],
+          "categoryLabel": "Vũ khí · kiếm",
+          "binding": "generated-category-illustration"
+        },
+        "gear_weapon_glaive": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/weapon-glaive.webp",
+          "size": [
+            313,
+            314
+          ],
+          "sha256": "f790fd08da94b680c50ea017195e3269bd7142f80864b7263f8b92e925d1c404",
+          "bytes": 48938,
+          "mime": "image/webp",
+          "atlasCell": [
+            1,
+            3
+          ],
+          "categoryLabel": "Vũ khí · đại đao",
+          "binding": "generated-category-illustration"
+        },
+        "gear_weapon_bow": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/weapon-bow.webp",
+          "size": [
+            314,
+            314
+          ],
+          "sha256": "5591c83bf71cb4f87db8c679c87be8f09ebb0535be2d383a532ec15fc1c0056b",
+          "bytes": 47000,
+          "mime": "image/webp",
+          "atlasCell": [
+            1,
+            4
+          ],
+          "categoryLabel": "Vũ khí · cung",
+          "binding": "generated-category-illustration"
+        },
+        "gear_armor_helmet": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/armor-helmet.webp",
+          "size": [
+            314,
+            313
+          ],
+          "sha256": "f425fab3c6dea2305e735bd1a7e826e81de27ed1b3a16e2087aa0d850e12bb9f",
+          "bytes": 54874,
+          "mime": "image/webp",
+          "atlasCell": [
+            2,
+            1
+          ],
+          "categoryLabel": "Giáp · mũ",
+          "binding": "generated-category-illustration"
+        },
+        "gear_armor_breastplate": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/armor-breastplate.webp",
+          "size": [
+            313,
+            313
+          ],
+          "sha256": "c230db23f89d45389e256c80eb4a2da1fe9b42ee1dcd58372d87e1277996e6b4",
+          "bytes": 58780,
+          "mime": "image/webp",
+          "atlasCell": [
+            2,
+            2
+          ],
+          "categoryLabel": "Giáp · thân",
+          "binding": "generated-category-illustration"
+        },
+        "gear_armor_bracers": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/armor-bracers.webp",
+          "size": [
+            313,
+            313
+          ],
+          "sha256": "660478e4a0d2946ef040cdbfd8fdbb11449bb3199b0eac3eb21453fc746cc54f",
+          "bytes": 53878,
+          "mime": "image/webp",
+          "atlasCell": [
+            2,
+            3
+          ],
+          "categoryLabel": "Giáp · hộ thủ",
+          "binding": "generated-category-illustration"
+        },
+        "gear_armor_boots": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/armor-boots.webp",
+          "size": [
+            314,
+            313
+          ],
+          "sha256": "18260b11072191b90dfb63c1977da1944912acde69de153a02dced6680dea4ad",
+          "bytes": 51980,
+          "mime": "image/webp",
+          "atlasCell": [
+            2,
+            4
+          ],
+          "categoryLabel": "Giáp · ủng",
+          "binding": "generated-category-illustration"
+        },
+        "gear_artifact_jade_ring": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/artifact-jade-ring.webp",
+          "size": [
+            314,
+            313
+          ],
+          "sha256": "6752535ee3bfa9a0a6cbe86c6616d3344c160006a4d04108a2689e21dbe35a9c",
+          "bytes": 50038,
+          "mime": "image/webp",
+          "atlasCell": [
+            3,
+            1
+          ],
+          "categoryLabel": "Bảo vật · nhẫn",
+          "binding": "generated-category-illustration"
+        },
+        "gear_artifact_pearl_necklace": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/artifact-pearl-necklace.webp",
+          "size": [
+            313,
+            313
+          ],
+          "sha256": "208e124eebb6abf173063a802d48499c37d273eda6047ed4aa92ea4f4571e09d",
+          "bytes": 47194,
+          "mime": "image/webp",
+          "atlasCell": [
+            3,
+            2
+          ],
+          "categoryLabel": "Bảo vật · dây chuyền",
+          "binding": "generated-category-illustration"
+        },
+        "gear_artifact_command_seal": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/artifact-command-seal.webp",
+          "size": [
+            313,
+            313
+          ],
+          "sha256": "07eb1d1534aaef6f9fd621dc117cf0346c89967310fb578ec889f1b27ac9abfb",
+          "bytes": 52850,
+          "mime": "image/webp",
+          "atlasCell": [
+            3,
+            3
+          ],
+          "categoryLabel": "Bảo vật · ấn",
+          "binding": "generated-category-illustration"
+        },
+        "gear_artifact_phoenix_hairpin": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/artifact-phoenix-hairpin.webp",
+          "size": [
+            314,
+            313
+          ],
+          "sha256": "2c47e1b427c36c3dc293043d73103a1a0aefbc640a8878b68fa7d825367c10ae",
+          "bytes": 48818,
+          "mime": "image/webp",
+          "atlasCell": [
+            3,
+            4
+          ],
+          "categoryLabel": "Bảo vật · trâm",
+          "binding": "generated-category-illustration"
+        },
+        "gear_book_feather_fan": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/book-feather-fan.webp",
+          "size": [
+            314,
+            314
+          ],
+          "sha256": "1d5c6651a29e6c2643177240fc4570f62434f8fdf30ec4b828315c27afa7166c",
+          "bytes": 51026,
+          "mime": "image/webp",
+          "atlasCell": [
+            4,
+            1
+          ],
+          "categoryLabel": "Binh thư · quạt",
+          "binding": "generated-category-illustration"
+        },
+        "gear_book_tactics_scroll": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/book-tactics-scroll.webp",
+          "size": [
+            313,
+            314
+          ],
+          "sha256": "5cc2cd3f799eb9bd8e081d795a1c1a20cf6121edf8de368d9d9be010d9bb40f1",
+          "bytes": 52386,
+          "mime": "image/webp",
+          "atlasCell": [
+            4,
+            2
+          ],
+          "categoryLabel": "Binh thư · thẻ trúc",
+          "binding": "generated-category-illustration"
+        },
+        "gear_shield_dragon": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/shield-dragon.webp",
+          "size": [
+            313,
+            314
+          ],
+          "sha256": "108b4cc9e9b02e1351aff901a4b0d1c5e04857227f71cb702d51cd99925b078c",
+          "bytes": 56812,
+          "mime": "image/webp",
+          "atlasCell": [
+            4,
+            3
+          ],
+          "categoryLabel": "Thuẫn · long văn",
+          "binding": "generated-category-illustration"
+        },
+        "gear_support_war_drum": {
+          "file": "assets/ngoalong/ui/royal-crimson/equipment-atlas/icons/support-war-drum.webp",
+          "size": [
+            314,
+            314
+          ],
+          "sha256": "3b3dd4dea8bf57401a655b7aa1f677e1f9dec8075c7cc3e848c1bf4f1faa785c",
+          "bytes": 52446,
+          "mime": "image/webp",
+          "atlasCell": [
+            4,
+            4
+          ],
+          "categoryLabel": "Phụ trợ · trống trận",
+          "binding": "generated-category-illustration"
+        }
+      },
+      "reviewStatus": "Passed focused Chromium review at 1280x720. D01 showed category art on sword, armor, and tactics cards; D03 showed sword and armor art in hero equipment inventory; D05 retained Zhao Yun exact Long Dan spear art. Save v5 loaded, no screen overflow or JavaScript page errors.",
+      "states": {
+        "image_created": true,
+        "file_exported": true,
+        "asset_qc_pass": true,
+        "integrated_in_game": true
+      },
+      "runtimeScreenshots": [
+        "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D01-runtime.jpg",
+        "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D03-runtime.jpg",
+        "docs/ui-studio/e04-runtime-delivery/updates/equipment-atlas/D05-runtime.jpg"
+      ],
+      "runtimeCaptureSourceCommit": "e7c79d1ba0bd395c924e2035ce1cfc7a3ec80ed0",
+      "runtimeCaptureArtifactCommit": "13212bd3fd1aa79ff7d175e8bef674a7c291f89a",
+      "runtimeCaptureCanonicalHtmlSha256": "594bebcda89553880a69514ed52b829d63140be0cf0cfa576bc5baeeef4d42db"
+    }
+  }
+}

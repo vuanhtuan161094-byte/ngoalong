@@ -1,0 +1,56 @@
+name: NL Combat R4 targeted tactical measurement
+on:
+  push:
+    branches: [feature/ngoalong-v1-complete]
+    paths:
+      - 'tools/game-production/nl_combat_r4_targeted.py'
+      - 'tools/game-production/nl_combat_r51_decision.py'
+      - '.github/workflows/nl-combat-r4-targeted.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  tactical:
+    if: github.ref == 'refs/heads/feature/ngoalong-v1-complete'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate exact R5.1 decision lab
+        run: python -m py_compile tools/game-production/nl_combat_r4_targeted.py tools/game-production/nl_combat_r51_decision.py
+      - name: Prepare pinned canonical assets
+        uses: ./.github/actions/ngoalong-canonical-assets
+      - name: Build existing ONE GAME
+        run: python tools/luna/final/production.py build
+      - name: Install Chromium
+        run: |
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps chromium
+      - name: Retrieve exact earned Save420
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48698296223
+          name: nl-r91-save-09bcde15ec956dee2572ad7269e9dab031082133
+          path: ${{ runner.temp }}/r91-save
+      - name: Retrieve the two original earned R9 anchors
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48690496069
+          pattern: nl-r9-*
+          path: ${{ runner.temp }}/r9-evidence
+          merge-multiple: false
+      - name: Decide stage5 power and source skill scale on earned NPC250 and Tower500
+        run: python tools/game-production/nl_combat_r51_decision.py --evidence "${{ runner.temp }}/r91-save" --r9 "${{ runner.temp }}/r9-evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nl-combat-r51-${{ github.sha }}
+          path: qa/nl-combat-r51/
+          if-no-files-found: warn
+          retention-days: 14

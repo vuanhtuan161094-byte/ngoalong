@@ -1,6 +1,7 @@
 """Focused real-Chromium Hero207 UI, campaign recruitment, combat registry, Save-v5 reload."""
 from __future__ import annotations
 import json
+import shutil
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -22,17 +23,30 @@ def open_page(browser,width=1280,stored=None):
  page=browser.new_page(viewport={"width":width,"height":720 if width>600 else 844},device_scale_factor=1)
  page.on("pageerror",lambda err:errors.append(str(err)))
  store={} if stored is None else {SAVE_KEY:stored}
- markup=HTML.replace("<script>",STUB.replace("__NL_STORE__",json.dumps(store,ensure_ascii=False))+"<script>",1)
- page.set_content(markup,wait_until="domcontentloaded")
+ page.add_init_script(STUB.replace("__NL_STORE__",json.dumps(store,ensure_ascii=False)).removeprefix("<script>").removesuffix("</script>"))
+ page.goto((ROOT/"index.html").as_uri(),wait_until="domcontentloaded",timeout=180000)
  return page
 def main():
  with sync_playwright() as p:
-  browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+  browser=p.chromium.launch(headless=True,executable_path=shutil.which("chromium"),args=["--no-sandbox","--disable-dev-shm-usage"])
   page=open_page(browser)
   check("Hero207 module loaded from the generated single-file index",page.evaluate("Boolean(window.__NL_HERO207_QA__) && window.__NL_HERO207_QA__.count===207"))
   check("preserved 14 old roster identities",page.evaluate("window.__NL_HERO207_QA__.originalHeroesRemainUntouched && window.__NL_R03_QA__.catalog.heroes.length===14"))
   page.locator('.nav[data-tab="heroes"]').click()
-  check("Heroes view contains an actual 207 candidate selection panel",page.locator('[data-nl-hero207]').count()==1)
+  page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  check("one unified tavern includes the 207 Hero207 candidates",page.locator('[data-nl-unified-recruit]').count()==1 and page.evaluate("window.__NL_UNIFIED_RECRUIT_QA__.rows().filter(x=>x.originalAdapter==='hero207').length===207"))
+  # Existing native tavern: filter by the actual live acquisition state without
+  # a new transaction or Save field; accent-free search should resolve the same ID.
+  page.locator('[data-nl-recruit-availability]').select_option('ready')
+  check("ready filter exposes only native eligible candidates",page.evaluate("""()=>{const rows=__NL_UNIFIED_RECRUIT_QA__.rows(),cards=[...document.querySelectorAll('[data-nl-recruit-candidate]')];return cards.length>0&&cards.every(c=>rows.some(r=>r.id===c.dataset.nlRecruitCandidate&&r.enabled));}"""))
+  page.locator('[data-nl-recruit-availability]').select_option('owned')
+  check("owned filter exposes only current roster IDs",page.evaluate("""()=>{const rows=__NL_UNIFIED_RECRUIT_QA__.rows(),cards=[...document.querySelectorAll('[data-nl-recruit-candidate]')];return cards.length>0&&cards.every(c=>rows.some(r=>r.id===c.dataset.nlRecruitCandidate&&r.owned));}"""))
+  page.locator('[data-nl-recruit-availability]').select_option('all')
+  page.locator('[data-nl-recruit-query]').fill("trieu van")
+  page.locator('[data-nl-recruit-query]').press("Enter")
+  check("Vietnamese accent-free search resolves the same native Zhao ID",page.locator('[data-nl-recruit-candidate="zhao"]').is_visible())
+  page.locator('[data-nl-recruit-query]').fill("")
+  page.locator('[data-nl-recruit-query]').press("Enter")
   original=page.evaluate("window.__P2_QA__.getGame()")
   check("new heroes not auto-recruited on new save",page.evaluate("window.__NL_HERO207_QA__.owned()") == 0)
   first=next((x for x in PACK["heroes"]["hero207Roster"] if PACK["heroes"]["hero207Unlocks"][x["id"]]["stage"]==1),None)
@@ -46,7 +60,40 @@ def main():
   original["silver"]=50000
   page.evaluate("(g)=>window.__P2_QA__.setGame(g)",original)
   page.locator('.nav[data-tab="heroes"]').click()
-  check("after clearing stage 1, live UI lists recruit candidates",page.locator('[data-nl207-select]').count()==1)
+  page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  page.locator('[data-nl-recruit-method]').select_option('legacy')
+  search=page.locator('[data-nl-recruit-query]')
+  search.fill(key);page.locator('[data-nl-recruit-search]').click()
+  candidate=page.locator('[data-nl-unified-recruit-id="'+key+'"]')
+  check("after clearing stage 1, live UI lists the eligible candidate",candidate.count()==1 and candidate.is_visible() and candidate.is_enabled())
+  # Regression: a focused dirty search must not re-enter native render when
+  # a navigation action removes it. Verify no new page error and actual route.
+  page.locator('[data-nl-recruit-query]').fill(key+" draft")
+  error_count=len(errors)
+  check("tavern exposes a visible return to hero development",page.locator('.nlh-system-button[data-nlh-target="hero"]').is_visible())
+  page.locator('.nlh-system-button[data-nlh-target="hero"]').click()
+  # Owner-approved permanent overview replaces the old modal; preserve
+  # dirty-search exit, actual native stat access and no reentrant DOM error.
+  overview=page.locator('[data-rc-hero-focus="overview"]')
+  overview.wait_for(state="visible")
+  check("dirty focused tavern search can leave without reentrant DOM error",
+        overview.locator('.nlh-roster').is_visible()
+        and overview.locator('.rc-v3-hero-artwell').is_visible()
+        and len(errors)==error_count)
+  check("native hero attributes remain visible after dirty tavern exit",
+        overview.locator('[data-nlh-system-body="hero"]').is_visible()
+        and overview.locator('[data-hero-stat]').count()==9
+        and overview.locator('[data-gear-slot]').count()==7
+        and overview.locator('.nlh-overview-skill').is_visible()
+        and len(errors)==error_count)
+  card=overview.locator('.nlh-portrait-card.selected')
+  check("selected owned hero remains directly actionable",card.is_visible()
+        and card.bounding_box()["height"]>=44
+        and card.get_attribute("aria-pressed")=="true")
+  page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  page.locator('[data-nl-recruit-query]').fill(key)
+  page.locator('[data-nl-recruit-query]').press("Enter")
+  check("Enter commits the search and restores the eligible candidate",page.locator('[data-nl-unified-recruit-id="'+key+'"]').is_enabled())
   gate=PACK["heroes"]["hero207Unlocks"][key]
   before=page.evaluate("window.__P2_QA__.getGame()")
   recruited=page.evaluate("(id)=>window.__NL_HERO207_QA__.recruit(id)",key)
@@ -60,6 +107,12 @@ def main():
   check("recruited general builds into actual PvE combat unit",isinstance(binding.get("unit"),dict) and binding["unit"].get("id")==key)
   stored=page.evaluate("localStorage.getItem('muu_dinh_tam_quoc_v1')")
   check("Save v5 writes a persisted post-recruit state",isinstance(stored,str) and len(stored)>100 and '"version":5' in stored)
+  # Freeze passive production so this assertion checks Save persistence, not
+  # silver accrued while the large offline bundle is reloaded in Chromium.
+  frozen=page.evaluate("window.__P2_QA__.getGame()")
+  frozen["lastTick"]=page.evaluate("Date.now()+86400000")
+  page.evaluate("(g)=>{window.__P2_QA__.setGame(g);localStorage.setItem('muu_dinh_tam_quoc_v1',JSON.stringify(window.__P2_QA__.getGame()));}",frozen)
+  stored=page.evaluate("localStorage.getItem('muu_dinh_tam_quoc_v1')")
   reloaded=open_page(browser,1280,stored)
   fresh=reloaded.evaluate("window.__P2_QA__.getGame()")
   check("browser reload preserves recruited hero + silver",key in fresh["roster"] and fresh["silver"]==after["silver"])
@@ -67,7 +120,8 @@ def main():
   page.screenshot(path=str(ROOT/"qa/nl-heroes207-desktop.png"),full_page=False)
   mobile=open_page(browser,390,stored)
   mobile.locator('.nav[data-tab="heroes"]').click()
-  check("mobile 390px Heroes panel renders without horizontal overflow",mobile.locator('[data-nl-hero207]').count()==1 and mobile.evaluate("document.documentElement.scrollWidth <= innerWidth + 4"))
+  mobile.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+  check("mobile 390px Heroes panel renders without horizontal overflow",mobile.locator('[data-nl-unified-recruit]').count()==1 and mobile.evaluate("document.documentElement.scrollWidth <= innerWidth + 4"))
   mobile.screenshot(path=str(ROOT/"qa/nl-heroes207-mobile.png"),full_page=False)
   check("no browser JavaScript exceptions on desktop/mobile/Save reload",not errors)
   page.close()

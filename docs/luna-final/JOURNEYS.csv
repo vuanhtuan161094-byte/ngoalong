@@ -1,0 +1,12 @@
+id,action,authority,evidence,negative,status
+J01,new save city and upgrade,city engine and shared state,real cost timer output,unaffordable no debit,VERIFY_LIVE
+J02,recruit and train hero,hero catalogue and progression,owned ID and stats,duplicate/locked reject,VERIFY_LIVE
+J03,troop and elite selection,Content C and native P2,real selected hero and combat effect,ineligible blocked,VERIFY_LIVE
+J04,formation and fight,native P2,actual 3x3 battle event clip,invalid sixth or duplicate slot rejected,VERIFY_LIVE
+J05,campaign first clear,reward receipt and Save v5,real cost reward and reload,duplicate reward blocked,VERIFY_LIVE
+J06,shop equip gems and use,inventory engine and item adapter,wallet and P2 stat delta,unknown/invalid not fake,VERIFY_LIVE
+J07,advanced hero book horse child,Content C and P2,actual legal unlock and effects,locked payment denied,VERIFY_LIVE
+J08,weekly quest events world tower,shared Save and settlement,local simulation and receipt,duplicate progress blocked,VERIFY_LIVE
+J09,replay and save transfer,Save v5 native replay,immutable trace and reload,no repeat reward,VERIFY_LIVE
+J10,all semantic screens landscape,fixed window V2,visible actions before after,clipping not acceptable,VERIFY_LIVE
+J11,offline one HTML,canonical generator,exact artifact and browser,unverified not release,VERIFY_LIVE

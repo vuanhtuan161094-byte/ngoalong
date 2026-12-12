@@ -1,0 +1,397 @@
+"""Owner-mandated 1280x720 FULL OPTIONS visual pass, separate from earned QA."""
+from __future__ import annotations
+import io
+import json
+from time import perf_counter
+from pathlib import Path
+
+
+MAIN_TABS = ('city','heroes','barracks','tech','equipment','formation','campaign',
+             'tower','arena','world','quests','nation','replays','journal','settings')
+HERO_SYSTEMS = ('hero','training','awakening','troops','commander','specialWeapon',
+                'inheritance','destiny','equipment','formation','rewards','recruit')
+
+
+def capture_full_options(browser, url: str, out: Path) -> dict:
+    """Use only a fresh QA context; retain existing native early-game gates."""
+    report = {'profile':'FULL_OPTIONS_V1','classification':'QA_ONLY_NOT_EARNED',
+              'screens':[], 'errors':[], 'performance':{'navigation':[],'frames':[]}, 'transactionOnly':['B04 unowned candidate',
+              'B06 recruit success','first upgrade/build/earned progression',
+              'max-minus-one forge uses a disposable clone']}
+    page = browser.new_page(viewport={'width':1280,'height':720},device_scale_factor=1)
+    page.add_init_script('window.__P2_ENABLE_QA__=true;')
+    page.on('pageerror',lambda error: report['errors'].append('JS: '+str(error)))
+    def shot(name, selector=None):
+        if selector:
+            page.locator(selector).first.wait_for(state='visible',timeout=8000)
+        page.wait_for_timeout(180)
+        png='FULL-'+name+'.png'
+        page.screenshot(path=str(out/png),full_page=False)
+        metrics=page.evaluate("""()=>({width:document.documentElement.scrollWidth,
+          height:document.documentElement.scrollHeight,viewport:[innerWidth,innerHeight],
+          active:document.querySelector('.nav.active[data-tab]')?.dataset.tab,
+          caption:document.querySelector('#nl-screen-caption')?.textContent||'',
+          visible:!!document.querySelector('#view')?.getClientRects().length})""")
+        report['screens'].append({'name':name,'image':png,**metrics})
+        if name.startswith('main-') or name=='battle-live':
+            # Diagnostic only: the actual Chromium runner, not a claim about
+            # device FPS. No arbitrary new pass threshold.
+            frame=page.evaluate("""()=>new Promise(resolve=>{
+              const samples=[];let start,last;
+              const next=now=>{
+                if(start===undefined){start=last=now;}
+                else {samples.push(now-last);last=now;}
+                if(now-start<600){requestAnimationFrame(next);return;}
+                samples.sort((a,b)=>a-b);
+                resolve({frames:samples.length,elapsedMs:now-start,
+                  fps:1000*samples.length/(now-start),
+                  p95FrameMs:samples[Math.max(0,Math.ceil(samples.length*.95)-1)]||0});
+              };requestAnimationFrame(next);
+            })""")
+            report['performance']['frames'].append({'screen':name,**frame})
+        if metrics['width']>1282 or metrics['height']>722 or not metrics['visible']:
+            report['errors'].append(name+': viewport overflow or collapsed view')
+    def run(name, func):
+        try:
+            func()
+        except Exception as exc:
+            report['errors'].append(name+': '+type(exc).__name__+': '+str(exc)[:2500])
+    def nav(tab,primary=False):
+        # Retain the previous driver metric and add the browser clock at the
+        # actual native navigation click, excluding menu opening/poll setup.
+        page.evaluate("""tab=>{
+          window.__nlFullNavAbort?.abort();const controller=new AbortController();
+          window.__nlFullNavAbort=controller;window.__nlFullNavAt=null;window.__nlFullNavSequence=null;
+          window.addEventListener('click',ev=>{
+            if(ev.target.closest?.('.nav[data-tab]')?.dataset.tab!==tab)return;
+            window.__nlFullNavAt=performance.now();window.__nlFullNavSequence=window.__NL_NATIVE_RENDER_PERF__?.sequence||0;controller.abort();
+          },{capture:true,signal:controller.signal});
+        }""",tab)
+        started=perf_counter()
+        dock=page.locator(f'#rc-bottom-dock .nav[data-tab="{tab}"]')
+        if dock.count() and dock.is_visible(): dock.click(timeout=10000)
+        else:
+            if page.locator('#rc-global-menu').get_attribute('aria-hidden')!='false':
+                page.locator('#rc-open-menu').click(timeout=10000)
+            page.locator(f'#rc-global-menu .nav[data-tab="{tab}"]').click(timeout=10000)
+        page.wait_for_function("(tab)=>document.querySelector('.nav.active[data-tab]')?.dataset.tab===tab",arg=tab,timeout=15000)
+        metric=page.evaluate("""()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          const view=document.getElementById('view'),at=window.__nlFullNavAt;
+          resolve({browserClickToTwoFramesMs:at==null?null:Math.round((performance.now()-at)*10)/10,
+            viewDomNodes:view.querySelectorAll('*').length,
+            nativeRender:window.__NL_NATIVE_RENDER_PERF__||null,
+            frameCoordinator:window.__NL_UI_FRAME__?.metrics?.()||null,
+            shell:window.__NL_R5_SHELL_QA__?.metrics()||null,
+            beforeNativeSequence:window.__nlFullNavSequence,
+            deferredPanels:view.querySelectorAll('[data-nl-lazy-panel],[data-nl-lazy-group]').length,
+            deferredRosterLists:view.querySelectorAll('option[data-nl-roster-rows]').length,
+            hydratedRosterLists:view.querySelectorAll('select[data-nl-roster-hydrated]').length,
+            deploymentDetailCards:view.querySelectorAll('.nl-deploy-card[data-nlh-deploy-ready]').length,
+            armoryDetailCards:view.querySelectorAll('[data-d09-armory] .nli-list>.nli-gear').length,
+            armoryHeroCards:view.querySelectorAll('[data-d09-armory] .d09-hero-pick').length,
+            composition:window.__NL_UI_PERF_QA__?.metrics(),windowing:window.__NL_WINDOW_PERF_QA__?.metrics()});
+        })))""")
+        report['performance']['navigation'].append({'screen':tab,'main':primary,
+            'clickToTwoFramesMs':round((perf_counter()-started)*1000,1),**metric})
+        page.wait_for_timeout(220)
+    def reveal(selector):
+        target=page.locator(selector).first
+        if target.is_visible():return target
+        chooser=page.locator('#nl-screen-select')
+        for i in range(chooser.locator('option').count()):
+            chooser.select_option(str(i))
+            page.wait_for_timeout(90)
+            if target.is_visible():return target
+        raise RuntimeError('No native visible route: '+selector)
+    def hero_system(system):
+        nav('heroes')
+        button=page.locator(f'.nlh-system-button[data-nlh-target="{system}"]')
+        if not button.is_visible():
+            reveal('[data-rc-tavern-menu]').click(timeout=10000)
+        button.click(timeout=10000)
+        page.locator(f'.nlh-root[data-premium-system="{system}"]').wait_for(state='visible',timeout=15000)
+        shot('hero-'+system,f'.nlh-root[data-premium-system="{system}"]')
+        if system=='equipment':
+            loadout=page.locator('[data-nl-hero-equipment] .e04-r5-loadout-open')
+            loadout.click(timeout=10000)
+            shot('D03-full-seven-slots','dialog.e04-r5-read[open]')
+            page.locator('dialog.e04-r5-read[open]').get_by_role('button',name='Đóng ✕').click()
+    try:
+        page.goto(url,wait_until='domcontentloaded',timeout=180000)
+        page.wait_for_function("()=>typeof window.__NL_ITEM_QA__?.fullOptionsFixture==='function'&&!!window.__NL_CONTENT_C_QA__",timeout=60000)
+        contract=page.evaluate("""()=>{
+          const q=__P2_QA__,f=__NL_ITEM_QA__.fullOptionsFixture();
+          q.setGame(f.game);const troop=__NL_ITEM_QA__.fullOptionsTroops();q.setGame(troop.game);
+          q.setGame(__NL_ITEM_QA__.fullOptionsArmyCaps());
+          return {contract:f.contract,troopAssignments:troop.selected,eliteAssignments:troop.eliteAssignments};
+        }""")
+        report['fixture']=page.evaluate("(c)=>__NL_ITEM_QA__.fullOptionsAudit(c)",contract['contract'])
+        report['fixture']['troopProfiles']=len(contract['troopAssignments'])
+        report['fixture']['expectedEliteAssignments']=contract['eliteAssignments']
+        print('FULL_OPTIONS_FIXTURE '+json.dumps(report['fixture'],ensure_ascii=False),flush=True)
+        if not report['fixture']['valid']:
+            raise RuntimeError('FULL OPTIONS fixture does not satisfy native caps: '+str(report['fixture']))
+        # Preserve one immutable baseline in the isolated browser; reset only
+        # this context after test-only state changes. No player storage touched.
+        page.evaluate("()=>{window.__NL_FULL_OPTIONS_BASELINE__=structuredClone(__P2_QA__.getGame())}")
+        def restore():
+            page.evaluate("()=>__P2_QA__.setGame(structuredClone(window.__NL_FULL_OPTIONS_BASELINE__))")
+        def check_formation_pages():
+            chooser=page.locator('#nl-screen-select')
+            options=chooser.locator('option').evaluate_all("""els=>els.filter(e=>e.textContent.includes('Bày binh · Võ tướng')).map(e=>e.value)""")
+            roster=page.evaluate("()=>__P2_QA__.getGame().roster")
+            assert len(options)==(len(roster)+5)//6, 'Expected native six-hero roster pages'
+            def snapshot():
+                return page.evaluate("""()=>{const root=document.querySelector('#view .nl-command-deployment'),all=[...root.querySelectorAll('.nl-deploy-roster [data-choose-hero]')],visible=all.filter(b=>!b.classList.contains('nl-pane-hidden')),rich=all.filter(b=>b.dataset.nlhDeployReady==='1'),slots=__P2_QA__.getGame().slots;
+                  const registry=__NL_WINDOW_PERF_QA__.formationRoster();
+                  return {all:registry.ids,pages:registry.pages,mounted:all.map(b=>b.dataset.chooseHero),visible:visible.map(b=>b.dataset.chooseHero),rich:rich.map(b=>b.dataset.chooseHero),exact:visible.every(b=>{const id=b.dataset.chooseHero,src=__NL_HERO_PORTRAIT__(id),im=b.querySelector('img[data-hero-id]');return b.dataset.nlhDeployReady==='1'&&b.dataset.e01Deployed===(slots.includes(id)?'1':'0')&&(src?im?.dataset.heroId===id&&im.getAttribute('src')===src:!im);})};}""")
+            initial_snapshot=snapshot()
+            order=initial_snapshot['all']
+            assert sorted(order)==sorted(roster), 'Every native owned hero must remain selectable'
+            assert [hero for group in initial_snapshot['pages'] for hero in group]==order
+            assert len(initial_snapshot['mounted'])<=6, 'R5 must mount only the live roster page'
+            initial=chooser.input_value()
+            receipts=[]
+            try:
+                for option,expected in ((options[0],order[:6]),(options[-1],order[(len(options)-1)*6:])):
+                    chooser.select_option(option)
+                    result=snapshot()
+                    assert result['all']==order and result['mounted']==expected and result['visible']==expected and result['rich']==expected and result['exact'], 'Native roster page identity/portrait mismatch'
+                    receipts.append({'page':option,'allIds':len(result['all']),'mountedIds':result['mounted'],'visibleIds':result['visible'],'richCards':len(result['rich']),'exact':result['exact']})
+                report['performance']['formationPaging']=receipts
+            finally:
+                chooser.select_option(initial)
+        def check_armory_pages():
+            reveal('#view [data-nl-item-bridge] [data-d09-armory]')
+            panel=page.locator('#view [data-nl-item-bridge] [data-d09-armory]:visible').first
+            strip=panel.locator('.d09-roster')
+            assert int(strip.get_attribute('data-d09-roster-total'))==374
+            assert panel.locator('.nli-list>.nli-gear').count()==1
+            initial=strip.get_attribute('data-d09-roster-index')
+            ids=strip.locator('[data-d09-hero]').evaluate_all("els=>els.map(b=>b.dataset.d09Hero)")
+            assert 0<len(ids)<=8
+            step=-1 if initial=='46' else 1
+            target=str(int(initial)+step)
+            strip.locator('[data-d09-roster-page="'+target+'"]').click(timeout=10000)
+            other=panel.locator('.d09-roster [data-d09-hero]').evaluate_all("els=>els.map(b=>b.dataset.d09Hero)")
+            assert other and not set(ids).intersection(other) and len(other)<=8
+            panel.locator('[data-d09-roster-page="'+initial+'"]').click(timeout=10000)
+            assert panel.locator('.d09-roster [data-d09-hero]').evaluate_all("els=>els.map(b=>b.dataset.d09Hero)")==ids
+            report['performance']['armoryPaging']={'total':374,'firstIds':ids,'otherIds':other,'detailCards':1}
+        def check_lazy_barracks():
+            chooser=page.locator('#nl-screen-select')
+            initial=chooser.input_value()
+            stub=page.locator('[data-nl-lazy-panel="r03-lineage"]')
+            assert stub.count()==1 and stub.locator('[data-r03-row]').count()==0
+            try:
+                option=chooser.locator('option').filter(has_text='Tiến hóa · tương thích R03').first
+                chooser.select_option(option.get_attribute('value'))
+                panel=page.locator('[data-r03-lineage]:visible')
+                ids=panel.locator('[data-r03-row]').evaluate_all("els=>els.map(e=>e.dataset.r03Row)")
+                roster=page.evaluate("()=>__P2_QA__.getGame().roster")
+                assert ids and len(ids)==len(set(ids)) and set(ids)<=set(roster)
+                assert panel.locator('[data-r03-evolve]').count()==len(ids)
+                assert stub.count()==0
+                report['performance']['lazyLineage']={'nativeRows':len(ids),'exactIds':True}
+            finally:
+                chooser.select_option(initial)
+        def check_lazy_equipment():
+            chooser=page.locator('#nl-screen-select')
+            assert page.locator('[data-nl-lazy-group="equipment-legacy"]').count()==1
+            assert page.locator('.nl-equipment-workspace').count()==0
+            option=chooser.locator('option').filter(has_text='Trang bị di sản · danh mục').first
+            chooser.select_option(option.get_attribute('value'))
+            assert page.locator('[data-nl-lazy-group="equipment-legacy"]').count()==0
+            assert page.locator('.equipment-slots').count()>0 and page.locator('[data-equip]').count()>0
+            report['performance']['lazyLegacyEquipment']={'nativeSlots':page.locator('.equipment-slots').count(),'nativeControls':page.locator('[data-equip]').count()}
+            armory=chooser.locator('option').filter(has_text='Trang bị · Kho chung').first
+            chooser.select_option(armory.get_attribute('value'))
+        def check_r4_native_garrison():
+            chooser=page.locator('#nl-screen-select')
+            initial=chooser.input_value()
+            stub=page.locator('[data-nl-lazy-panel="legacy-garrison"]')
+            assert stub.count()==1 and stub.locator('[data-garrison]').count()==0
+            try:
+                option=chooser.locator('option').filter(has_text='Quân số các tướng').first
+                chooser.select_option(option.get_attribute('value'))
+                ids=page.locator('[data-nl-legacy-garrison]:visible [data-garrison]').evaluate_all("els=>els.map(e=>e.dataset.garrison)")
+                roster=page.evaluate("()=>__P2_QA__.getGame().roster")
+                assert ids==roster and stub.count()==0
+                report['performance']['r4NativeGarrison']={'nativeIds':len(ids),'exact':True}
+            finally:
+                chooser.select_option(initial)
+        def check_r4_world():
+            stub=page.locator('[data-nl-lazy-panel="world-commanders"]')
+            assert stub.count()==1 and stub.locator('select').count()==0
+            try:
+                page.locator('[data-rc-world-pane="commanders"]').click(timeout=10000)
+                rows=page.locator('[data-nl-world-commanders]:visible select[data-cl-commander]').evaluate_all("els=>els.map(e=>({slot:Number(e.dataset.clCommander),ids:[...e.options].map(o=>o.value),value:e.value}))")
+                state=page.evaluate("()=>{const g=__P2_QA__.getGame();return {roster:g.roster,commanders:g.cltq.commanders}}")
+                assert len(rows)==5 and all(r['ids']==['']+state['roster'] and r['value']==(state['commanders'][r['slot']] or '') for r in rows)
+                assert stub.count()==0
+                report['performance']['r4WorldCommanders']={'lists':5,'idsPerList':len(rows[0]['ids']),'exact':True}
+            finally:
+                page.locator('[data-rc-world-pane="march"]').click(timeout=10000)
+        page.evaluate("""()=>{window.__NL_R5_SHELL_BASELINE__=new Map([...document.querySelectorAll('#rc-bottom-dock .nav[data-tab],#rc-global-menu .nav[data-tab]')].map(b=>[b.dataset.tab,b]));}""")
+        for tab in MAIN_TABS:
+            run('main-'+tab,lambda tab=tab:(nav(tab,primary=True),shot('main-'+tab)))
+            if tab=='formation':run('formation-native-paging',check_formation_pages)
+            if tab=='equipment':
+                run('armory-native-paging',check_armory_pages)
+                run('lazy-legacy-equipment',check_lazy_equipment)
+            if tab=='barracks':
+                run('lazy-lineage-native',check_lazy_barracks)
+                run('r4-native-garrison',check_r4_native_garrison)
+            if tab=='world':run('r4-world-commanders',check_r4_world)
+        shell=page.evaluate("""()=>{const now=[...document.querySelectorAll('#rc-bottom-dock .nav[data-tab],#rc-global-menu .nav[data-tab]')],old=window.__NL_R5_SHELL_BASELINE__,metrics=__NL_R5_SHELL_QA__.metrics(),frame=__NL_UI_FRAME__.metrics();return {routes:now.length,sameNodes:now.every(b=>old.get(b.dataset.tab)===b),metrics,frame};}""")
+        report['performance']['r5Architecture']=shell
+        if shell['routes']!=len(MAIN_TABS) or not shell['sameNodes'] or not shell['metrics']['updates'] or not shell['frame']['frames']:
+            report['errors'].append('R5 persistent native shell / coordinator identity mismatch')
+        for system in HERO_SYSTEMS:
+            run('hero-'+system,lambda system=system:hero_system(system))
+        def city():
+            nav('city')
+            for focus in ('palace','farm','market','mine','academy','barracks','tavern','walls'):
+                def building(focus=focus):
+                    hot=page.locator(f'.city-visual .building[data-focus-building="{focus}"]')
+                    if not hot.count():
+                        raise RuntimeError('Native city hotspot missing: '+focus)
+                    hot.click(timeout=10000)
+                    # These two hotspots are native direct destinations, not
+                    # legacy building-detail windows. Prove the actual route.
+                    if focus=='barracks':
+                        page.wait_for_function("()=>document.querySelector('.nav.active[data-tab]')?.dataset.tab==='barracks'",timeout=10000)
+                        shot('city-barracks','.nl-rc-barracks-layout:visible')
+                    elif focus=='tavern':
+                        page.wait_for_function("()=>document.querySelector('.nav.active[data-tab]')?.dataset.tab==='heroes'",timeout=10000)
+                        if not page.locator('.nlh-root[data-premium-system="recruit"]:visible').count():
+                            page.locator('.nlh-system-button[data-nlh-target="recruit"]:visible').click(timeout=10000)
+                        shot('city-tavern','.nlh-root[data-premium-system="recruit"]:visible')
+                    else:
+                        shot('city-'+focus,'#detail-building')
+                        page.locator('#detail-building [data-rc-world-open-map]').click(timeout=8000)
+                run('city-'+focus,building)
+                if not page.locator('.city-visual').is_visible():
+                    nav('city')
+                    page.locator('#nl-screen-select').select_option('0')
+        run('city-subviews',city)
+        def bag():
+            nav('equipment')
+            chooser=page.locator('#nl-screen-select')
+            option=chooser.locator('option').filter(has_text='Kho vật phẩm').first
+            stub=page.locator('[data-nl-lazy-panel="item-warehouse"]')
+            was_deferred=stub.count()==1
+            chooser.select_option(option.get_attribute('value'))
+            assert stub.count()==0
+            report['performance']['lazyWarehouse']={'wasDeferred':was_deferred,'mounted':page.locator('[data-nl-consumables-bridge] .nli-items-panel:visible').count()==1}
+            shot('D02-full-warehouse','[data-nl-consumables-bridge] .nli-items-panel')
+        run('warehouse',bag)
+        def forge():
+            from PIL import Image
+            restore()
+            f=page.evaluate("""()=>{
+              const p=__NL_ITEM_QA__.fullOptionsForgeFixture();__P2_QA__.setGame(p.game);
+              return {uid:p.uid,name:p.name,cap:p.cap};
+            }""")
+            try:
+                nav('equipment')
+                panel=reveal('#view .nli-panel[data-d09-armory]')
+                panel.locator('[data-nli-tab="all"]').click()
+                panel.locator('[data-nli-search]').fill(f['name'])
+                tile=page.locator(f'#view .d09-tile[data-uid="{f["uid"]}"]')
+                tile.click(timeout=10000)
+                selected=page.locator('#view .nli-gear[data-d09-selected="1"]:visible')
+                assert selected.get_attribute('data-uid')==f['uid']
+                forge_button=selected.locator('.e04-item-open')
+                forge_button.scroll_into_view_if_needed(timeout=5000)
+                try:
+                    forge_button.click(timeout=10000)
+                except Exception:
+                    shot('D04-forge-blocker','#view .nli-panel[data-d09-armory]')
+                    report['forgeHit']=forge_button.evaluate("""b=>{const r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {rect:{x:r.x,y:r.y,w:r.width,h:r.height},hit:hit?.outerHTML?.slice(0,700),inside:b.contains(hit)};}""")
+                    raise
+                dialog=page.locator('dialog.e04-item-dialog[open][data-d09-forge]')
+                shot('D04-cap-minus-one','dialog.e04-item-dialog[open][data-d09-forge]')
+                before=page.evaluate("uid=>{const g=__P2_QA__.getGame();return {level:g.items.find(i=>String(i.uid)===uid).lv,silver:g.silver,nonce:g.nlItemsV1.actionNonce,materials:structuredClone(g.nlItemsV1.stacks)}}",f['uid'])
+                dialog.locator('[data-nli-action="reinforce"]:not([disabled])').click(timeout=10000)
+                page.wait_for_selector('dialog.e04-item-dialog[open][data-e04-item-settled="1"]',timeout=10000)
+                frames=[]
+                for _ in range(10):
+                    with Image.open(io.BytesIO(page.screenshot(full_page=False))) as im:frames.append(im.convert('RGB'))
+                    page.wait_for_timeout(90)
+                gif=out.parent/'video'/'FULL-D04-cap-settlement.gif'
+                gif.parent.mkdir(parents=True,exist_ok=True)
+                frames[0].save(gif,save_all=True,append_images=frames[1:],duration=135,loop=0,optimize=True)
+                after=page.evaluate("uid=>{const g=__P2_QA__.getGame();return {level:g.items.find(i=>String(i.uid)===uid).lv,silver:g.silver,nonce:g.nlItemsV1.actionNonce,materials:structuredClone(g.nlItemsV1.stacks)}}",f['uid'])
+                assert before['level']==f['cap']-1 and after['level']==f['cap'] and after['silver']<before['silver'] and after['nonce']==before['nonce']+1
+                assert any(after['materials'].get(k,0)<v for k,v in before['materials'].items())
+                report['forge']={'uid':f['uid'],'cap':f['cap'],'before':before['level'],'after':after['level'],'gif':str(gif.relative_to(out.parent))}
+                shot('D04-max-settled','dialog.e04-item-dialog[open][data-e04-item-settled="1"]')
+                page.locator('dialog.e04-item-dialog[open] .e04-item-close').click()
+            finally:
+                restore()
+        run('forge',forge)
+        def campaign():
+            nav('campaign')
+            reveal('#view [data-rc-chapter-tab]')
+            for stage in (2,5,8,12,16,20,24,28):
+                def chapter(stage=stage):
+                    chapter_id=page.evaluate("n=>__NL_RAID_CHAPTERS__().find(c=>c.stages.includes(n)).id",stage)
+                    target=page.locator(f'#view .stage[data-stage="{stage}"]')
+                    if not target.is_visible():
+                        page.locator(f'#view button[data-rc-chapter-tab="{chapter_id}"]').click(timeout=10000)
+                    target.click(timeout=10000)
+                    page.wait_for_function("n=>!!document.querySelector('#view [data-stage=\"'+n+'\"].chosen')",arg=stage,timeout=10000)
+                    shot('campaign-stage-'+str(stage),f'#view .stage[data-stage="{stage}"]')
+                run('campaign-stage-'+str(stage),chapter)
+            launch=reveal('#view button[data-battle="28"]')
+            launch.click(timeout=10000)
+            page.wait_for_selector('.nl-premium-battle .battle-canvas-wrap canvas',timeout=15000)
+            shot('battle-live','.nl-premium-battle .battle-canvas-wrap canvas')
+            b=page.evaluate("()=>{const b=__P2_QA__.debugBattle();return {players:b.p.length,enemies:b.e.length}}")
+            assert b['players']==5 and b['enemies']>0,b
+            report['battle']=b
+            page.evaluate("()=>__P2_QA__.skipBattle()")
+            shot('battle-result','#battle-result[data-e04-settled="true"] .result-box')
+            page.locator('#battle-result [data-replay-last]').click(timeout=10000)
+            shot('battle-replay','.nl-premium-battle')
+            page.evaluate("()=>__P2_QA__.closeBattle('city')")
+            nav('replays')
+            shot('battle-reports','#view')
+        run('campaign-and-battle',campaign)
+        def menu():
+            nav('city')
+            page.locator('#rc-open-menu').click()
+            shot('global-menu','#rc-global-menu[aria-hidden="false"]')
+        run('global-menu',menu)
+    except Exception as exc:
+        report['errors'].append('fixture/capture: '+type(exc).__name__+': '+str(exc)[:1200])
+    finally:
+        page.close()
+    names={x['name'] for x in report['screens']}
+    mandatory={*('main-'+t for t in MAIN_TABS),*('hero-'+s for s in HERO_SYSTEMS),
+               *('city-'+b for b in ('palace','farm','market','mine','academy','barracks','tavern','walls')),
+               'D03-full-seven-slots','D02-full-warehouse','D04-cap-minus-one','D04-max-settled',
+               *('campaign-stage-'+str(i) for i in (2,5,8,12,16,20,24,28)),
+               'battle-live','battle-result','battle-replay','battle-reports','global-menu'}
+    report['missing']=sorted(mandatory-names)
+    main=[m for m in report['performance']['navigation'] if m.get('main')]
+    for n in main:
+        timing=n.get('nativeRender')
+        before=n.get('beforeNativeSequence')
+        if not timing or timing.get('tab')!=n['screen'] or before is None or timing.get('sequence',0)<=before:
+            report['errors'].append('R4.1 missing fresh exact native renderer timing: '+n['screen'])
+    # Keep per-screen measured evidence available even when the artifact is
+    # large or the visual gate fails. Do not change the 200ms target.
+    print('FULL_OPTIONS_PER_SCREEN '+json.dumps([{'screen':n['screen'],'browserMs':n['browserClickToTwoFramesMs'],'driverMs':n['clickToTwoFramesMs'],'nodes':n['viewDomNodes'],'native':n.get('nativeRender'),'windowing':n.get('windowing'),'composition':n.get('composition')} for n in main],ensure_ascii=False),flush=True)
+    report['performance']['main15']={'targetMs':200,'measured':len(main),
+      'driverWithinTarget':sum(m['clickToTwoFramesMs']<200 for m in main),
+      'browserWithinTarget':sum(m['browserClickToTwoFramesMs'] is not None and m['browserClickToTwoFramesMs']<200 for m in main),
+      'allDriverWithinTarget':len(main)==len(MAIN_TABS) and all(m['clickToTwoFramesMs']<200 for m in main),
+      'allBrowserWithinTarget':len(main)==len(MAIN_TABS) and all(m['browserClickToTwoFramesMs'] is not None and m['browserClickToTwoFramesMs']<200 for m in main)}
+    print('FULL_OPTIONS_PERFORMANCE '+json.dumps(report['performance']['main15']),flush=True)
+    report['status']='PASS' if report.get('fixture',{}).get('valid') and not report['missing'] and not report['errors'] else 'BLOCKED_OR_FAIL'
+    (out/'FULL-options-results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    print('FULL_OPTIONS_STATUS',report['status'],'screens',len(names),'missing',report['missing'],flush=True)
+    for e in report['errors']:print('FULL_OPTIONS_ERROR',e,flush=True)
+    return report

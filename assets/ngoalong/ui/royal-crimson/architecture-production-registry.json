@@ -1,0 +1,452 @@
+{
+  "schema": 1,
+  "auditSource": "b1be559f8b7329182b1eab47ab5f6699afdcc8d5",
+  "scope": "E04 art only; 38 catalogue IDs; not runtime acceptance",
+  "sourceMapping": "tools/acquire_wly2_environment.py:74-82; tools/nl_city_art_v1.js; city_panel_v1.js",
+  "status": "EMBEDDED_CANDIDATE_RUNTIME_QA_PENDING",
+  "entries": [
+    {
+      "id": "market",
+      "name": "Chợ",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": "mj3.png",
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.market",
+      "visualAcceptance": false
+    },
+    {
+      "id": "farm",
+      "name": "Nông Trại",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": "nt1.png",
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.farm",
+      "visualAcceptance": false
+    },
+    {
+      "id": "mine",
+      "name": "Mỏ",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": "dzs.png",
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.mine",
+      "visualAcceptance": false
+    },
+    {
+      "id": "academy",
+      "name": "Quân Sư Phủ",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": "jg.png",
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.academy",
+      "visualAcceptance": false
+    },
+    {
+      "id": "barracks",
+      "name": "Doanh Trại",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": "xby.png",
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.barracks",
+      "visualAcceptance": false
+    },
+    {
+      "id": "walls",
+      "name": "Tường Thành",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": 1,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.walls",
+      "visualAcceptance": false
+    },
+    {
+      "id": "lumberyard",
+      "name": "Lâm Trại",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": 2,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.lumberyard",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_ironworks",
+      "name": "Lò Luyện Thiết",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_ironworks",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_mill",
+      "name": "Cối Xay Lương",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_mill",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_depot",
+      "name": "Quân Nhu Doanh",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": 4,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_depot",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_workshop",
+      "name": "Xưởng — Công Tượng Phường",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": 3,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_workshop",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_hall",
+      "name": "Thành Chính",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": "zd.png",
+      "runtimeAlias": "palace",
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_hall",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_residence",
+      "name": "Dân Cư",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_residence",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_treasury",
+      "name": "Ngân Khố",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_treasury",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_tax_office",
+      "name": "Tài Vụ",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_tax_office",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_granary",
+      "name": "Kho Lương",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_granary",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_shop",
+      "name": "Cửa Hiệu",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_shop",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_drillground",
+      "name": "Thao Trường",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_drillground",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_bank",
+      "name": "Tiền Trang",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_bank",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_trade_society",
+      "name": "Thương Xã",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_trade_society",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_hunting",
+      "name": "Rừng Săn Bắn",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_hunting",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_mint",
+      "name": "Xưởng Đúc Tiền",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_mint",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_military_office",
+      "name": "Quân Sự Phủ",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_military_office",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_general_altar",
+      "name": "Tướng Đài",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_general_altar",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_state_office",
+      "name": "Quốc Chính",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_state_office",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_manor",
+      "name": "Dinh Phủ",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_manor",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_trial_tower",
+      "name": "Tháp Thí Luyện",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_trial_tower",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_engraving",
+      "name": "Khắc Văn",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_engraving",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_stable",
+      "name": "Mã Trường",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_stable",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_soul_hall",
+      "name": "Võ Hồn",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_soul_hall",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_warehouse",
+      "name": "Kho",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_warehouse",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_naval_port",
+      "name": "Hải Cảng",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_naval_port",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_naval_drill",
+      "name": "Thao Trường Thủy Quân",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_naval_drill",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_cargo_port",
+      "name": "Cảng Hàng Hóa",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_cargo_port",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_dock",
+      "name": "Bến Thuyền",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_dock",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_navy_hall",
+      "name": "Thủy Sư Đường",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_navy_hall",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_navy_warehouse",
+      "name": "Kho Hải Quân",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_navy_warehouse",
+      "visualAcceptance": false
+    },
+    {
+      "id": "nl_city_lighthouse",
+      "name": "Hải Đăng",
+      "status": "EMBEDDED_CANDIDATE",
+      "sourceFile": null,
+      "runtimeAlias": null,
+      "atlasCell": null,
+      "sourceMaster": null,
+      "runtimeDerivative": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json#sprites.nl_city_lighthouse",
+      "visualAcceptance": false
+    }
+  ],
+  "otherMapKeys": [
+    {
+      "id": "palace",
+      "source": "zd.png"
+    },
+    {
+      "id": "tavern",
+      "source": "clf.png"
+    }
+  ],
+  "batch": {
+    "id": "B01-A01",
+    "cells": [
+      "walls",
+      "lumberyard",
+      "nl_city_workshop",
+      "nl_city_depot"
+    ],
+    "prompt": "Original premium colored ink-wash East Asian Three Kingdoms 2.5D strategy city architecture atlas, Sơn Hà Đan Thanh, matching the owner-selected four-building reference. Square 2x2 equal cells, independent fully visible silhouettes and 14% clear margins. Top left walls: fortified grey stone wall segment with gate tower and muted cinnabar tiled roof. Top right lumberyard: timber yard, stacked logs, saw benches and roofed shed. Bottom left nl_city_workshop: artisan forge with chimney, anvil, open crafting bay and tools. Bottom right nl_city_depot: military supply compound with storage halls, sacks, barrels and carts. Consistent orthographic elevated three-quarter view facing lower-left, soft upper-left daylight; refined gongbi linework, mineral pigments, warm timber, grey stone, restrained cinnabar, naturally varied brush texture. No glossy CG, heavy gold or toy miniatures. Compact foundations; no crossing cells, cropped edges, characters, labels, text, UI or frames. Neutral separable background suitable for individually prepared alpha masters; no baked paper rectangle in final runtime derivatives. City-only R2 scope.",
+    "status": "B01_B05_EMBEDDED_CANDIDATE",
+    "notes": "R2 style only; existing source mappings remain representative, not visual PASS. Review and cut each cell separately. Retain PNG masters and use tools/prepare_e04_city_assets.py for alpha-safe candidate derivatives. Do not activate before integration and review. No new artwork in this registry update."
+  },
+  "artDirectionAuthority": "docs/PRODUCT_AUTHORITY.md#2026-12-04--owner-approved-e04-hybrid-visual-direction-r2",
+  "runtimePack": "assets/ngoalong/ui/royal-crimson/city-modular-runtime.json",
+  "runtimePackBlob": "b982dbf908cc5961b472436bbe2e2957127807ff"
+}

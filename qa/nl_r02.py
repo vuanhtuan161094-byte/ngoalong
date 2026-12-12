@@ -4,6 +4,7 @@ import json
 import sys
 import time
 from playwright.sync_api import sync_playwright
+from nl_browser_navigation import navigate_markup
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -27,8 +28,26 @@ def open_page(browser, width=1280, height=720, stored=None):
     page.on("pageerror", lambda error: errors.append(str(error)))
     storage = {} if stored is None else {SAVE_KEY: stored}
     stub = STUB.replace("__NL_STORE__", json.dumps(storage, ensure_ascii=False))
-    page.set_content(HTML.replace("<script>", stub + "<script>", 1), wait_until="domcontentloaded")
+    # Freeze only the isolated migration page's wall clock at its saved tick.
+    # The real income and migration code still run; prevent 60 s HTML transfer from accruing income.
+    if stored is not None:
+        saved_tick = json.loads(stored).get('lastTick')
+        if isinstance(saved_tick, int):
+            stub = stub.replace('</script>', f'Date.now=()=>{saved_tick};</script>')
+    navigate_markup(page, HTML.replace("<script>", stub + "<script>", 1), wait_until="domcontentloaded")
     return page
+
+
+def visible_window(page, selector):
+    element = page.locator(selector).first
+    chooser = page.locator("#nl-screen-select")
+    if chooser.count():
+        for index in range(chooser.locator("option").count()):
+            chooser.select_option(str(index))
+            page.wait_for_timeout(60)
+            if element.is_visible():
+                return element
+    return element
 
 
 def main():
@@ -36,41 +55,56 @@ def main():
         browser = playwright.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
         page = open_page(browser)
         qa = "window.__P2_QA__"
+        page.evaluate("()=>{window.__NL_R51_QA_BASE__=structuredClone(__P2_QA__.getGame());}")
         check("real desktop hub has 3x3 and six formation families / 24 variants", page.locator('[data-nl-command] .nl-slot').count() == 9 and page.locator('[data-p3-preset]').count() == 0 and page.locator('[data-nl-command]').count() == 1)
-        page.locator('[data-nl-route="formation"]').click()
+        formation_route = visible_window(page, '[data-nl-route="formation"]')
+        check("formation route is reachable from the city command window", formation_route.count() == 1 and formation_route.is_visible())
+        formation_route.click()
+        page.wait_for_function("document.querySelector('.nav.active[data-tab=formation]') !== null")
         presets = page.evaluate("window.__P3_QA__.presets")
-        check("preset catalog preserves all 24 IDs across six formations and four variants", len(presets) == 24 and len({p["id"] for p in presets}) == 24 and len({p["formation"] for p in presets}) == 6 and len({p["style"] for p in presets}) == 4 and "6 trận pháp / 24 phương án" in page.locator("#view").inner_text())
+        preset = visible_window(page, '[data-p3-preset]')
+        check("preset catalog preserves all 24 IDs across six formations and four variants", len(presets) == 24 and len({p["id"] for p in presets}) == 24 and len({p["formation"] for p in presets}) == 6 and len({p["style"] for p in presets}) == 4 and preset.count() > 0 and preset.is_visible() and "6 trận pháp / 24 phương án" in page.locator("#view").inner_text())
         catalog_binding = page.evaluate("""() => {
           const data=window.__P2_QA__.data.formations,actual=window.__P3_QA__.presets.map(p=>p.id).sort();
           const expected=data.families.flatMap(f=>data.plans.map(p=>`${f.id}-${p.key}`)).sort();
           return {actual,expected,match:JSON.stringify(actual)===JSON.stringify(expected)};
         }""")
         check("live formation families and plans are instantiated from the validated JSON catalog", catalog_binding["match"] and len(catalog_binding["actual"]) == 24)
-        check("Thương selector is available for owned infantry generals", page.locator('[data-nl-spear="zhang"]').count() == 1 and "Bộ → Thương → Kỵ → Bộ" in page.locator("#view").inner_text())
+        spear = visible_window(page, '[data-nl-spear="zhang"]')
+        check("Thương selector is available for owned infantry generals", spear.count() == 1 and spear.is_visible() and "Bộ → Thương → Kỵ → Bộ" in page.locator("#view").inner_text())
 
         before = page.evaluate(f"{qa}.getGame()")
-        page.locator('[data-nl-spear="zhang"]').click()
+        spear.click()
         after = page.evaluate(f"{qa}.getGame()")
         unit = page.evaluate(f"{qa}.makeUnit('zhang','p',2,1)")
         check("switching an infantry general to spear spends real silver/grain and changes battle unit", after["troopModes"].get("zhang") == "spear" and before["silver"] - after["silver"] == 120 and before["grain"] - after["grain"] == 60 and unit["troop"] == "spear")
 
         # Visible pre-battle dossier is driven by the same selected NPC slots as runtime.
         page.locator('.nav[data-tab="campaign"]').click()
-        intel = page.locator('[data-nl-enemy-intel="1"]')
-        chapter = page.locator('[data-nl-chapter="nl-chapter-01"]')
+        chapter = visible_window(page, '[data-nl-chapter="nl-chapter-01"]')
+        intel = visible_window(page, '[data-nl-enemy-intel="1"]')
         check("selected campaign chapter shows both NPC fights from validated data",
-              chapter.count() == 1 and chapter.locator('[data-nl-chapter-step]').count() == 2
+              chapter.count() == 1 and chapter.is_visible() and chapter.locator('[data-nl-chapter-step]').count() == 2
               and "Trương Bảo" in chapter.inner_text() and "Ba Tài" in chapter.inner_text()
               and "0/2 trận" in chapter.inner_text())
         check("campaign reconnaissance shows the live stage-one enemy 3x3 deployment",
-              intel.count() == 1
+              intel.count() == 1 and intel.is_visible()
               and intel.locator('[data-nl-intel-slot]').count() == 9
               and "Trương Bảo" in intel.inner_text()
               and "3 đơn vị tham chiến" in intel.inner_text()
               and intel.locator('[data-nl-intel-slot="1"]').get_attribute("aria-label") == "Ô địch 2: Thương binh"
               and intel.locator('[data-nl-intel-slot="3"]').get_attribute("aria-label") == "Ô địch 4: Thương binh"
               and intel.locator('[data-nl-intel-slot="4"]').get_attribute("aria-label") == "Ô địch 5: Hỗ trợ"
-              and "Wiki chưa xác nhận" in intel.inner_text())
+              and intel.locator('.nl-intel-grid').is_visible())
+        # The cinematic preview intentionally hides the verbose provenance note;
+        # it remains player-accessible through the existing read-only disclosure.
+        disclosure = intel.get_by_role("button", name="Mở thông tin: Trinh sát địch")
+        disclosure.click()
+        dossier = page.get_by_role("dialog", name="Trinh sát địch")
+        dossier.wait_for(state="visible")
+        check("campaign reconnaissance retains unverified Wiki provenance in its live disclosure",
+              "Wiki chưa xác nhận" in dossier.inner_text())
+        dossier.get_by_role("button", name="Đóng ✕").click()
 
         page.evaluate(f"{qa}.beginBattle(1,'campaign')")
         counter_rows = page.evaluate(f"""() => {{
@@ -136,7 +170,7 @@ def main():
           }}
           q.closeBattle('city');return rows;
         }}""")
-        check("same-seed one/two/three-drum A/B changes skill timing and respects morale cap", drum_results[0]["ready"] < 100 and drum_results[0]["mode"] == "normal" and drum_results[1]["ready"] >= 100 and drum_results[1]["mode"] == "skill" and drum_results[2]["ready"] <= 130 and drum_results[2]["mode"] == "skill")
+        check("same-seed 25-morale WEB drum tempo delays skill until the third drummer and respects the cap", drum_results[0]["ready"] == 65 and drum_results[0]["mode"] == "normal" and drum_results[1]["ready"] == 90 and drum_results[1]["mode"] == "normal" and drum_results[2]["ready"] == 115 and drum_results[2]["mode"] == "skill" and drum_results[2]["morale"] <= 100)
 
         # Stage 5's named strategist applies a morale seal through its real skill event.
         page.evaluate(f"g=>{qa}.setGame(g)", base)
@@ -167,26 +201,37 @@ def main():
         }}""")
         check("new status definitions drive refresh/stack caps and per-stack damage while CL ignores stack modifiers", status_probe["refreshed"] == 3 and status_probe["affected"] > status_probe["baseline"] and status_probe["moraleFactor"] == .4 and status_probe["morale"] == 30 and status_probe["tick"] == status_probe["expectedTick"] and status_probe["remaining"] == 2 and status_probe["stackCount"] == 3 and status_probe["stackTick"] == status_probe["stackExpected"] and status_probe["cltqStackTick"] == status_probe["cltqBaseTick"] and status_probe["controlMode"] == "stunned" and status_probe["controlRemoved"])
 
-        # Verify the authored fifth-map A/B at one exact NPC tuning and seed.
+        # R5.1: exact measured fresh Lv5/220 fixture, identical slots and
+        # same Tiên Phong style, actual production enemyPower. Old 2.25
+        # oracle was contaminated by fractional immortal HP. Keep a strict
+        # deterministic losing/winning pair plus all six measured seeds.
         puzzle = page.evaluate(f"""() => {{
-          const q=window.__P2_QA__,presets=window.__P3_QA__.presets,base=q.getGame(),out=[],encounter=q.data.campaign.encounters.find(item=>item.stage===5),expected=encounter.qaExpectations.sameSeedFormationPuzzle,recommendation=encounter.recommendedPreparation;
+          const q=window.__P2_QA__,base=structuredClone(window.__NL_R51_QA_BASE__),out=[],encounter=q.data.campaign.encounters.find(item=>item.stage===5),expected=encounter.qaExpectations.sameSeedFormationPuzzle,recommendation=encounter.recommendedPreparation;
+          q.closeBattle('city');
           base.roster=['guan','zhang','liu','zhuge','huang'];
-          for(const id of base.roster)base.hero[id]=base.hero[id]||{{level:expected.heroLevel,xp:0,troops:expected.soldiersPerHero}};
-          for(const id of base.roster){{base.hero[id].level=expected.heroLevel;base.hero[id].xp=0;base.hero[id].troops=expected.soldiersPerHero;}}
-          base.slots=['guan','zhang','liu','zhuge','huang',null,null,null,null];base.cleared=[1,2,3,4];base.troopModes={{}};
-          for(const preset of presets){{
-            q.closeBattle('city');q.setGame(structuredClone(base));q.setEncounterPower(5,expected.enemyPower);window.__P3_QA__.assign(preset.id);q.beginBattle(5,'campaign');
-            const battle=q.debugBattle();battle.seed=expected.seed;q.skipBattle();const report=q.getGame().battleReports[0];out.push({{id:preset.id,won:battle.won,rounds:battle.round,settlement:!battle.won?{{troopLosses:report?.troopLosses||null,rewards:report?.rewards||null}}:null}});
+          for(const id of base.roster){{base.hero[id]=base.hero[id]||{{level:expected.heroLevel,xp:0,troops:expected.soldiersPerHero}};Object.assign(base.hero[id],{{level:expected.heroLevel,xp:0,troops:expected.soldiersPerHero}});}}
+          base.slots=[...base.roster,null,null,null,null];base.cleared=[1,2,3,4];base.troopModes={{}};
+          base.grain=1000000;base.silver=1000000;base.iron=1000000;
+          q.setGame(base);window.__P3_QA__.assign('spear-van');const fixture=structuredClone(q.getGame());
+          for(const seed of [8675309,8780038,8884767,8989496,9094225,9198954]){{
+            for(const id of [expected.winningPreset,expected.losingPreset]){{
+              q.closeBattle('city');const g=structuredClone(fixture);g.formation=id.split('-')[0];g.p3PresetId=id;q.setGame(g);
+              const ready=q.getGame();if(ready.slots.join('|')!==fixture.slots.join('|')||ready.formation!==g.formation||ready.p3PresetId!==id)throw Error('R51 fixture drift');
+              q.setEncounterPower(5,encounter.enemyPower);
+              q.beginBattle(5,'campaign');const battle=q.debugBattle();battle.seed=seed;battle.next=Date.now()+999999;q.skipBattle();const report=q.getGame().battleReports[0];
+              out.push({{id,seed,won:battle.won,rounds:battle.round,integerHp:[battle.opening,...battle.events.map(e=>e.state),{{p:battle.p,e:battle.e}}].filter(Boolean).every(s=>['p','e'].every(t=>(s[t]||[]).every(u=>Number.isSafeInteger(u.hp)&&Number.isSafeInteger(u.maxHp)&&u.hp>=0&&u.hp<=u.maxHp))),settlement:!battle.won?{{troopLosses:report?.troopLosses||null,rewards:report?.rewards||null}}:null}});
+            }}
           }}
-          const losing=out.find(row=>row.id===expected.losingPreset&&!row.won),winning=out.find(row=>row.id===expected.winningPreset&&row.won);
-          q.closeBattle('city');return {{rows:out,loss:losing?.id||null,win:winning?.id||null,lossSettlement:losing?.settlement||null,expected,recommendation}};
+          const losing=out.find(row=>row.seed===expected.seed&&row.id===expected.losingPreset&&!row.won),winning=out.find(row=>row.seed===expected.seed&&row.id===expected.winningPreset&&row.won);
+          const counts=Object.fromEntries([expected.winningPreset,expected.losingPreset].map(id=>[id,out.filter(r=>r.id===id&&r.won).length]));
+          q.closeBattle('city');return {{rows:out,loss:losing?.id||null,win:winning?.id||null,lossSettlement:losing?.settlement||null,expected,recommendation,counts,productionPower:encounter.enemyPower}};
         }}""")
         check("same-seed fifth-map formation A/B has a real losing setup and a winning setup at equal hero power", bool(puzzle["loss"] and puzzle["win"]))
-        check("stage-5 data fixture reproduces its recorded same-seed loss/win pair", puzzle["loss"] == puzzle["expected"]["losingPreset"] and puzzle["win"] == puzzle["expected"]["winningPreset"])
+        check("stage-5 data fixture reproduces its measured six-seed split at live encounter power and integer HP", puzzle["productionPower"] == puzzle["expected"]["enemyPower"] == 1.2 and puzzle["loss"] == puzzle["expected"]["losingPreset"] and puzzle["win"] == puzzle["expected"]["winningPreset"] and puzzle["counts"] == {"spear-van": 6, "shield-van": 2} and len(puzzle["rows"]) == 12 and all(row["integerHp"] for row in puzzle["rows"]))
         check("stage-5 recommendation matches its playable same-seed five-general level and formation setup", puzzle["recommendation"].get("recommendedPreset") == puzzle["win"] == puzzle["expected"]["winningPreset"] and puzzle["recommendation"]["minimumGenerals"] == 5 and puzzle["recommendation"]["averageHeroLevel"] == puzzle["expected"]["heroLevel"] == 5)
         loss_rows = puzzle["lossSettlement"]["troopLosses"] if puzzle["lossSettlement"] else []
         check("loss settlement records exact per-general troop casualties without granting rewards", len(loss_rows) == 5 and all(row["initial"] == puzzle["expected"]["soldiersPerHero"] and row["casualties"] == row["initial"] - row["remaining"] and row["casualties"] > 0 for row in loss_rows) and puzzle["lossSettlement"]["rewards"] == {})
-        print(f"PUZZLE A/B: loss={puzzle['loss']} win={puzzle['win']} seed={puzzle['expected']['seed']}", flush=True)
+        print(f"PUZZLE R51: counts={puzzle['counts']} power={puzzle['productionPower']} rows={json.dumps(puzzle['rows'], ensure_ascii=False)}", flush=True)
 
         # One settlement, immutable replay, and v1-v4 save migration.
         settle = page.evaluate(f"""() => {{
@@ -230,8 +275,47 @@ def main():
         page.evaluate(f"{qa}.selectTab('city')")
         page.evaluate(f"{qa}.beginBattle(5,'campaign')")
         page.evaluate(f"""() => {{const q=window.__P2_QA__,b=q.debugBattle(),s=b.e.find(u=>u.skillKey==='nl-sima');b.seed=81173;s.morale=100;q.perform(s);}}""")
-        page.screenshot(path=str(ROOT / "qa" / "nl-r02-desktop-battle.png"), full_page=False)
-        check("desktop Chromium screenshot captures the real battle and AI combat log", page.locator("#battle-canvas").count() == 1 and "AI:" in page.locator("#combat-log").inner_text())
+        # E04 intentionally opens army intelligence on demand. Open it using
+        # the real player control before capturing evidence of the AI log.
+        details = page.locator(".e04-battle-details-toggle")
+        if details.count() and details.get_attribute("aria-expanded") == "false":
+            details.click()
+        page.locator("#battle-mobile-roster").wait_for(state="visible", timeout=10000)
+        log = page.locator("#combat-log")
+        log.wait_for(state="visible", timeout=10000)
+        # Allow the real battle renderer to publish the explanation after the
+        # panel opens. Do not inject text or substitute the event for DOM proof.
+        from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+        try:
+            page.wait_for_function("() => document.querySelector('#combat-log')?.innerText.includes('AI:')", timeout=10000)
+        except PlaywrightTimeoutError:
+            print("AI log actual:", log.inner_text()[-1500:], flush=True)
+        # AI explanation can be replaced by the next live battle frame between
+        # waiting and screenshot. Only accept a frame that shows the real AI
+        # log both immediately before and after screenshot; never synthesize it.
+        capture_ok = False
+        capture_debug = {}
+        shot_path = str(ROOT / "qa" / "nl-r02-desktop-battle.png")
+        for attempt in range(24):
+            canvas = page.locator("#battle-canvas")
+            before = log.inner_text()
+            visible = canvas.count() == 1 and canvas.is_visible() and log.is_visible()
+            if visible and "AI:" in before:
+                page.screenshot(path=shot_path, full_page=False)
+                after = log.inner_text()
+                if canvas.is_visible() and log.is_visible() and "AI:" in after:
+                    capture_ok = True
+                    break
+                capture_debug = {"attempt": attempt, "reason": "AI log changed during screenshot",
+                                 "before": before[-300:], "after": after[-300:]}
+            else:
+                capture_debug = {"attempt": attempt, "visible": visible,
+                                 "log": before[-300:]}
+            page.wait_for_timeout(125)
+        if not capture_ok:
+            page.screenshot(path=shot_path, full_page=False)
+            print("NL_R02_DESKTOP_CAPTURE_DIAGNOSTIC " + json.dumps(capture_debug, ensure_ascii=False), flush=True)
+        check("desktop Chromium screenshot captures the real battle and AI combat log", capture_ok)
         desktop_roster = page.evaluate("""() => {
           const root=document.querySelector('#battle-mobile-roster'),windowBox=document.querySelector('.battle-window').getBoundingClientRect(),cards=[...root.querySelectorAll('.mobile-roster-unit')];
           return {visible:getComputedStyle(root).display!=='none'&&root.getBoundingClientRect().height>0,cards:cards.map(card=>({slot:card.dataset.rosterSlot,text:card.innerText,box:(()=>{const r=card.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height};})(),nameSize:parseFloat(getComputedStyle(card.querySelector('.mobile-roster-name')).fontSize),metaSize:parseFloat(getComputedStyle(card.querySelector('.mobile-roster-meta')).fontSize)})),window:{bottom:windowBox.bottom}};
@@ -246,6 +330,10 @@ def main():
         mobile.evaluate(f"{qa}.beginBattle(1,'campaign')")
         mobile.wait_for_timeout(180)
         mobile.screenshot(path=str(ROOT / "qa" / "nl-r02-mobile-battle.png"), full_page=False)
+        details = mobile.locator(".e04-battle-details-toggle")
+        if details.count() and details.get_attribute("aria-expanded") == "false":
+            details.click()
+        mobile.locator("#battle-mobile-roster").wait_for(state="visible", timeout=10000)
         mobile_metrics = mobile.evaluate("""() => {
           const rect = selector => { const node=document.querySelector(selector); if(!node)return null; const r=node.getBoundingClientRect(); return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}; };
           const head=rect('.battle-head'), title=rect('.battle-head>div:first-child'), tools=rect('.battle-tools'), canvas=rect('#battle-canvas'), roster=rect('#battle-mobile-roster'), log=rect('#combat-log');

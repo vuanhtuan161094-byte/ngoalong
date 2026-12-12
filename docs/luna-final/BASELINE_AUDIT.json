@@ -1,0 +1,97 @@
+{
+  "baseline": "5e29b30ba462dc78aa8235dd4d26bfeb9349b2df",
+  "branch": "feature/ngoalong-v1-complete",
+  "source_audit": {
+    "counts": {
+      "source_maps": 249,
+      "source_npc_rows": 4903,
+      "repair_maps": 249,
+      "unit_profiles": 408,
+      "special_traits": 21,
+      "elite_forces": 16,
+      "elite_appearances": 20,
+      "elite_tracks": 60,
+      "elite_ranks": 256,
+      "city_buildings": 31,
+      "troop_crosswalk": 346,
+      "skill_crosswalk": 1972
+    },
+    "duplicates": {
+      "campaign": [],
+      "queue": [],
+      "buildings": [],
+      "elite": []
+    },
+    "missing_queue_ids": [],
+    "unexpected_queue_ids": [],
+    "source_gaps": {
+      "maps": 249,
+      "npcRows": 4903,
+      "observedUnitRows": 23914,
+      "rosterComplete": 170,
+      "missingUnitSoldiers": 17850,
+      "missingTroopIds": 0,
+      "missingSkillLabels": 0,
+      "sourceSoldierDiscrepancies": 344,
+      "nonExhaustiveFormations": 97,
+      "arithmeticReviewCandidates": 0,
+      "zeroRemainderAmbiguities": 3,
+      "historicalMapMatches": 59,
+      "corroboratedSelectedUnitFacts": 32,
+      "conflictingSelectedUnitFacts": 0,
+      "actualBackfills": 0,
+      "gameplayReady": 0
+    },
+    "repair_priorities": {
+      "P0": 8,
+      "P1": 2,
+      "P2": 0,
+      "P3": 18,
+      "P4": 63,
+      "P5": 3,
+      "P6": 155
+    },
+    "note": "Reference tables only; not native P2 coverage or source parity. Historical audit counts differ from Content C current projection."
+  },
+  "helper_selftest": "PASS synthetic audit, exact ID and normalization",
+  "runtime_checkpoint": {
+    "maps": 249,
+    "npcs": 5063,
+    "formation_rows": 25195,
+    "item_fallback": 585,
+    "npc_secondary_effects_incomplete": 10196,
+    "missing_exact_hero_art": 6,
+    "html_bytes": 84090824
+  },
+  "ci": {
+    "web_review": {
+      "run": 46242543150,
+      "job": 141282389738,
+      "status": "failure",
+      "tests_pass": 31,
+      "tests_fail": 7,
+      "shared_exception": "NL_MOBILE_EVENT_COLLECTIONS is not defined",
+      "artifact": 15303090318,
+      "artifact_status": "UNVERIFIED"
+    },
+    "earned90d": {
+      "job": 141282389499,
+      "status": "success",
+      "artifact": 15302553199
+    },
+    "regression": {
+      "run": 46242529519,
+      "status": "success; gameplay jobs skipped"
+    }
+  },
+  "visual": {
+    "inspected_historical": [
+      "qa/nl-r04-pilot-desktop.png",
+      "qa/nl-city-art-mobile.png",
+      "qa/nl-hero-v5-mobile.png",
+      "qa/nl-treasure-mobile.png"
+    ],
+    "latest_zip": 15303230391,
+    "latest_review": "NOT_INSPECTED"
+  }
+}

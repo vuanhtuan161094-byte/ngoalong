@@ -10,7 +10,7 @@
   const finiteInt=n=>Number.isSafeInteger(n)&&n>=0;
   const clone=x=>JSON.parse(JSON.stringify(x));
   const error=(code,more)=>Object.assign({ok:false,code},more||{});
-  function createEngine(catalog,researchPack) {
+  function createEngine(catalog,researchPack,options={}) {
     if(!catalog||catalog.schemaVersion!==1||!Array.isArray(catalog.buildings)) throw Error('INVALID_CITY_CATALOG');
     const refs=new Map(catalog.buildings.map(b=>[b.id,b]));
     if(refs.size!==catalog.buildings.length||catalog.buildings.some(b=>!b.id.startsWith('nl_city_'))) throw Error('DUPLICATE_OR_UNSCOPED_CITY_ID');
@@ -37,6 +37,15 @@
         if(!finiteInt(s.levels[b.id])||s.levels[b.id]>b.levelCap||!finiteInt(s.stock[b.id])||
            !finiteInt(s.remainder[b.id])||s.remainder[b.id]>=60000) throw Error('INVALID_CITY_LEVEL_OR_STOCK');
       }
+      // Runtime-only alias: native palace and City Hall are one level.
+      // Never sum levels, refund costs, or invalidate an existing paid job.
+      if(options.unifyHall&&finiteInt(game.buildings?.palace)&&refs.has('nl_city_hall')){
+        const cap=refs.get('nl_city_hall').levelCap;
+        if(s.construction?.id!=='nl_city_hall'){
+          const level=Math.min(cap,Math.max(1,s.levels.nl_city_hall,game.buildings.palace));
+          s.levels.nl_city_hall=level;game.buildings.palace=Math.max(game.buildings.palace,level);
+        }else game.buildings.palace=Math.max(game.buildings.palace,s.levels.nl_city_hall);
+      }
       return s;
     }
     // The escrow always has an explicit two-hour base, extended by storage investments.
@@ -53,7 +62,7 @@
         const level=s.levels[building.id],p=building.production;
         if(!level||!p)continue;
         const cap=productionCapacity(s,building,level);
-        if(s.stock[building.id]>=cap){s.remainder[building.id]=0;continue;}
+        if(s.stock[building.id]>=cap){s.remainder[building.id]=0;s.productionBonusRemainder[building.id]=0;continue;}
         const numerator=s.remainder[building.id]+ms*p.perMinutePerLevel*level;
         const grown=Math.floor(numerator/60000);
         let additional=0;
@@ -65,6 +74,7 @@
         }
         s.stock[building.id]=Math.min(cap,s.stock[building.id]+grown+additional);
         s.remainder[building.id]=s.stock[building.id]===cap?0:numerator%60000;
+        if(s.stock[building.id]===cap)s.productionBonusRemainder[building.id]=0;
       }
     }
     function advance(game,now) {
@@ -77,6 +87,10 @@
         if(s.levels[job.id]!==job.targetLevel-1)throw Error('CITY_BUILD_STATE_MISMATCH');
         s.levels[job.id]=job.targetLevel;
         s.construction=null;
+        if(options.unifyHall&&job.id==='nl_city_hall'&&finiteInt(game.buildings?.palace)){
+          s.levels.nl_city_hall=Math.min(refs.get(job.id).levelCap,Math.max(job.targetLevel,game.buildings.palace));
+          game.buildings.palace=Math.max(game.buildings.palace,s.levels.nl_city_hall);
+        }
         accrue(s,split,now);
       }else accrue(s,start,now);
       for(const operation of Object.values(s.operations)) {
@@ -221,12 +235,19 @@
     function dailyCap(game,s,a) {
       const base=(balance.dailyLimits&&balance.dailyLimits[a.id])||balance.defaultDailyLimit||Number.MAX_SAFE_INTEGER;
       const effect=balance.dailyLimitExtras&&balance.dailyLimitExtras[a.id];
-      if(!effect)return base;
-      const extra=bonuses(game,s.lastAt)[effect]||0;
-      return base+extra;
+      const extra=effect?(bonuses(game,s.lastAt)[effect]||0):0;
+      const limit=base+extra;
+      // Preserve the office-specific cap while sharing the native tax budget.
+      // The city receipt/day counter remains authoritative for this route.
+      if(a.id==='tax'&&typeof options.classicTaxUsed==='function'){
+        const used=options.classicTaxUsed(game);
+        return Math.max(0,Math.min(limit,12-used));
+      }
+      return limit;
     }
     function dailyWindow(s,key,now) {
-      const day=Math.floor(now/86400000),previous=s.dailyUsage[key];
+      const previous=s.dailyUsage[key],current=Math.floor(now/86400000);
+      const day=Number.isSafeInteger(previous?.day)?Math.max(current,previous.day):current;
       return {day,used:previous&&previous.day===day?previous.used:0};
     }
     function operate(game,s,input) {
@@ -317,17 +338,18 @@
               durationSeconds:operationSeconds(game,s,a),
               availableAt:s.cooldowns[b.id+'|'+a.id]||0,
               dailyLimit:dailyCap(game,s,a),
-              dailyUsed:dailyWindow(s,b.id+'|'+a.id,now).used})),
+              dailyUsed:dailyWindow(s,b.id+'|'+a.id,s.lastAt).used})),
             pendingOperation:s.operations[b.id]&&clone(s.operations[b.id]),
             provenance:b.provenance.classification};
         }),legacy:catalog.legacy.map(b=>({id:b.id,name:b.label,policy:b.owner,
           level:(game.buildings&&game.buildings[b.id])||0,
           operations:(b.actions||[]).map(a=>({id:a.id,label:a.label,
             cost:scaledAmounts(a.cost,Math.max(1,(game.buildings&&game.buildings[b.id])||0)),
-            reward:scaledAmounts(a.reward,Math.max(1,(game.buildings&&game.buildings[b.id])||0)),
+            reward:revenueBonus(game,s,b,a,scaledAmounts(a.reward,Math.max(1,(game.buildings&&game.buildings[b.id])||0))),
+            durationSeconds:operationSeconds(game,s,a),
             availableAt:s.cooldowns[b.id+'|'+a.id]||0,
             dailyLimit:dailyCap(game,s,a),
-            dailyUsed:dailyWindow(s,b.id+'|'+a.id,now).used})),
+            dailyUsed:dailyWindow(s,b.id+'|'+a.id,s.lastAt).used})),
           pendingOperation:s.operations[b.id]&&clone(s.operations[b.id])})),
         bonuses:bonuses(game,now)};
     }

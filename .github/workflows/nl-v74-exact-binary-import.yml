@@ -1,0 +1,87 @@
+name: V74 exact binary import
+on:
+  push:
+    branches: [feature/ngoalong-v1-complete]
+    paths:
+      - 'assets/ngoalong/v74-import/NgoaLong_V74_119_Draft_Assets.zip.part*'
+      - '.github/workflows/nl-v74-exact-binary-import.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: v74-exact-binary-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/feature/ngoalong-v1-complete'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/ngoalong-v1-complete
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate the two exact source parts
+        run: |
+          set -euo pipefail
+          cd assets/ngoalong/v74-import
+          echo '204c5bac7431226c2f07765e9742794d6339ed99376f1fbaa418de2ec0230409  NgoaLong_V74_119_Draft_Assets.zip.part01' | sha256sum -c -
+          echo '08cc58c4b8c69d49343549453982ae9016d7e8d82a2a0d490afbd9c1c3599eeb  NgoaLong_V74_119_Draft_Assets.zip.part02' | sha256sum -c -
+          cat NgoaLong_V74_119_Draft_Assets.zip.part01 NgoaLong_V74_119_Draft_Assets.zip.part02 > "$RUNNER_TEMP/v74.zip"
+          echo "e9941eb8bc6fbefb2c2b963464125bd562d26048801e5cf92d3c767088b4817b  $RUNNER_TEMP/v74.zip" | sha256sum -c -
+      - name: Production preflight and guarded native import
+        run: |
+          set -euo pipefail
+          python -m pip install pillow==11.3.0
+          export PYTHONDONTWRITEBYTECODE=1
+          git switch feature/ngoalong-v1-complete
+          test "$(git branch --show-current)" = feature/ngoalong-v1-complete
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+          python tools/luna/final/production.py state
+          python tools/luna/final/production.py plan --base HEAD^ --head HEAD
+          python tools/import_hero_art_v74.py "$RUNNER_TEMP/v74.zip" --accept-provisional
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+          python tools/import_hero_art_v74.py "$RUNNER_TEMP/v74.zip" --accept-provisional --apply
+      - name: Canonical validation and build before source commit
+        run: |
+          set -euo pipefail
+          python tools/validate_ngoalong_data.py
+          python tools/nl_hero_runtime_assets.py --check
+          python tools/build_ngoa_long_mode.py
+          python tools/build_ngoa_long_r03.py
+          python tools/build_ngoa_long_r04.py
+          python tools/build_ngoa_long_items_v1.py
+          python tools/build_ngoa_long_items_v1.py --check
+          python tools/build_ngoa_long_mode.py --check
+          python tools/build_ngoa_long_r03.py --check
+          python tools/build_ngoa_long_r04.py --check
+      - name: Commit only imported hero sources to the authorized feature branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/ngoalong/nl_v1/portraits/hero_art_v5.json assets/ngoalong/nl_v1/portraits/hero_art_v6.json
+          git add assets/ngoalong/nl_v1/portraits/*-v74-draft-*.png assets/ngoalong/nl_v1/portraits/*-v74-draft-*.webp
+          git diff --cached --stat
+          git commit -m 'art(V7.4): import exact owner-approved draft assets for 119 heroes'
+          git push origin HEAD:refs/heads/feature/ngoalong-v1-complete
+          git rev-parse HEAD | tee "$RUNNER_TEMP/v74-head.txt"
+      - name: Actual native hero browser acceptance
+        run: |
+          python -m pip install playwright==1.58.0
+          python -m playwright install --with-deps chromium
+          python qa/nl_hero_production_browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v74-native-import-evidence
+          path: |
+            ${{ runner.temp }}/v74-head.txt
+            qa/hero-production*
+            qa/nl-hero-production*
+          if-no-files-found: warn

@@ -4,17 +4,218 @@
 // Expose only immutable display fields to the separate fixed-window art script.
 window.__NL_ART_CATALOG__=Object.freeze(Object.fromEntries(Object.entries({...Object.fromEntries(NL_HERO207_ROWS.map(h=>[h.id,h])),...HEROES}).map(([id,h])=>[id,Object.freeze({name:h.name,faction:h.faction,type:h.type,role:h.role,skill:typeof h.skill==='string'?h.skill:''})])));
 window.__NL_ART_MAP_CATALOG__=Object.freeze(Object.fromEntries(NL_CONTENT_C.maps.map(m=>[m.id,Object.freeze({name:m.name,level:m.sourceLevel})])));
+// R11: the native game runs in a closed IIFE; the later Royal presentation
+// script cannot read its lexical data. Expose bounded, detached display
+// projections, not the catalogue, game, battle or any transaction function.
+const raidCampaign=NL_GAME_DATA.campaign;
+const raidStages=new Map(raidCampaign.encounters.map(e=>[e.stage,e]));
+const raidNpcs=new Map(raidCampaign.npcs.map(n=>[n.id,n]));
+const raidMaps=new Map(NL_CONTENT_C.maps.map(m=>[String(m.id),m]));
+const raidNameKey=v=>String(v||'').normalize('NFC').trim();
+let raidAliasesByName=null;
+const raidSeenBattles=new WeakSet();
+window.__NL_RAID_PRESENTATION__=Object.freeze({
+ bossStages:Object.freeze(raidCampaign.encounters.filter(e=>e.boss===true).map(e=>e.stage)),
+ classicStage(stage){
+  const e=raidStages.get(Number(stage)),n=e&&raidNpcs.get(e.npcId);if(!e||!n)return null;
+  const explicit=(n.units||[]).find(u=>u.heroId&&raidNameKey(u.nameOverride)===raidNameKey(n.name))?.heroId||null;
+  return Object.freeze({stage:e.stage,boss:e.boss===true,npc:Object.freeze({id:n.id,name:n.name,heroId:explicit})});
+ },
+ mobileNpc(mapId,npcId){
+  const n=raidMaps.get(String(mapId))?.npcs?.find(x=>String(x.id)===String(npcId));if(!n)return null;
+  return Object.freeze({id:n.id,name:n.name,boss:n.boss===true,level:n.level,
+   sourceFormationIncomplete:!!n.sourceFormationIncomplete,
+   source:Object.freeze({level:n.source?.level,troops:n.source?.troops,power:n.source?.power}),
+   units:Object.freeze((n.units||[]).map(u=>Object.freeze({slot:u.slot,name:u.name,role:u.role,sourceTroopId:u.sourceTroopId,sourceTroopType:u.sourceTroopType,sourceHp:u.sourceHp,provenance:u.provenance})))});
+ },
+ heroAlias(name){
+  if(!raidAliasesByName){
+   raidAliasesByName=new Map();const source=NL_CONTENT_C.mobileHeroSource,byId=new Map();
+   for(const [runtimeId,sid] of Object.entries(source?.runtimeAliases||{})){
+    const key=String(sid),ids=byId.get(key)||[];ids.push(runtimeId);byId.set(key,ids);
+   }
+   for(const [id,entry] of Object.entries(source?.index||{})){
+    const key=raidNameKey(entry.name),ids=byId.get(id)||[];if(!key)continue;
+    raidAliasesByName.set(key,raidAliasesByName.has(key)||ids.length!==1?null:ids[0]);
+   }
+  }
+  return raidAliasesByName.get(raidNameKey(name))||'';
+ },
+ takeCampaignEntry(){
+  // One-shot presentation receipt; not a combat or Save receipt.
+  const b=battle;
+  if(!b||typeof b!=='object'||b.mode!=='campaign'||b.replay||b.finished||(b.nlContentC&&b.nlContentC.kind!=='npc')||raidSeenBattles.has(b))return false;
+  raidSeenBattles.add(b);return true;
+ }
+});
 const source=__NL_D2_SHEETS__, sheets=new Map();
 for(const [id,src] of Object.entries(source)){const im=new Image();im.src='data:image/svg+xml;base64,'+src;sheets.set(id,im)}
 const fx=new Image();fx.src='data:image/svg+xml;base64,'+__NL_D2_FX__;
 // D4: original P41/P5 raster sprites are used for four family groups; the
 // specialist R06 spear, support and war-drum art remains identifiable.
 const raster=__NL_D4_RASTER__;
+// Optional, local-only source atlas preview. Canonical/public builds contain none.
+const privateAtlases=new Map();
+for(const [id,a] of Object.entries(raster.privateWly2||{})){const im=new Image();im.src='data:image/png;base64,'+a.png;privateAtlases.set(id,{...a,im});}
+const wly2=raster.wly2||{},sourceTroops=wly2.soldiers||{},sourceEffects=wly2.effects||{};
+const atlasImages=new Map();
+const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
+
+ // Exact original project-owned Mobile troop assets. Same native event and
+ // same formation geometry as PREMIUM48; keep all other IDs on existing art.
+ const originalChibi=raster.originalChibi||{};
+ const originalImages=new Map();
+ for(const [sid,model] of Object.entries(originalChibi)){
+  const images={};for(const [pose,data] of Object.entries(model.frames)){const im=new Image();im.src='data:image/png;base64,'+data;images[pose]=im;}
+  originalImages.set(sid,images);
+ }
+ function originalModel(u){
+  if(!u||u.nlMobileElite?.id!=null||u.nlClassicWebUnit||u.r03Branch||u.branch)return null;
+  const sid=String(u.nlMobileTroop?.id??u.nlMobileSource?.troopId??'');
+  return Object.prototype.hasOwnProperty.call(originalChibi,sid)?originalChibi[sid]:null;
+ }
+ const originalReady=m=>!!m&&Object.values(originalImages.get(m.sourceId)||{}).length===Object.keys(m.frames).length&&Object.values(originalImages.get(m.sourceId)||{}).every(im=>ready(im)&&im.naturalWidth===128&&im.naturalHeight===128);
+ function originalPose(m,v,now,offset){
+  const frames=m.frames,t=Number.isFinite(v.elapsed)?v.elapsed:0;
+  if(v.action==='disappear'&&frames.death)return 'death';
+  if(v.action==='hit'&&frames.hit)return 'hit';
+  if(v.actor){
+   if(t<220&&frames.attack_anticipation)return 'attack_anticipation';
+   if(t>=220&&t<650){if(v.action==='skill'&&frames.skill)return 'skill';return 'attack_contact';}
+   if(t>=650&&frames.attack_recovery)return 'attack_recovery';
+  }
+  return frames.idle_01&&Math.floor(now/330+offset)%2?'idle_01':'idle_00';
+ }
+ function originalPaint(ctx,m,v,x,y,h,offset,now,team){
+  if(!originalReady(m))return null;
+  const pose=originalPose(m,v,now,offset),im=originalImages.get(m.sourceId)[pose],motion=premiumArt.motion(v,now,offset,team),dir=team==='e'?-1:1;
+  ctx.save();ctx.translate(x+motion.x,y+motion.y);ctx.scale(dir,1);
+  if(v.action==='disappear'&&!m.frames.death){ctx.rotate(motion.angle);ctx.globalAlpha*=motion.alpha;}
+  if(motion.flash&&!m.frames.hit)ctx.filter='brightness(1.55) saturate(.8)';
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(im,-h*.5,-h*121/128,h,h);ctx.restore();return pose;
+ }
+
+const premiumImage=premium48?new Image():null;
+if(premiumImage)premiumImage.src='data:image/webp;base64,'+premium48.webp;
+const premiumModel=u=>premiumArt?.resolve(premium48,u)||null;
+const premiumReady=()=>!!premium48&&!!premiumArt&&ready(premiumImage)&&premiumImage.naturalWidth===premium48.cols*premium48.cell[0]&&premiumImage.naturalHeight===premium48.rows*premium48.cell[1];
+// Static scouting preview: reuse the already decoded native battle artwork.
+// Crop transparent padding once per model; no extra decoded atlas or animation.
+const raidCropCache=new Map();
+function raidCrop(im,key,sx,sy,sw,sh){
+ if(raidCropCache.has(key))return raidCropCache.get(key);
+ let bounds=[0,0,sw,sh];
+ try{
+  const c=document.createElement('canvas');c.width=sw;c.height=sh;
+  const ctx=c.getContext('2d',{willReadFrequently:true});
+  if(ctx){
+   ctx.drawImage(im,sx,sy,sw,sh,0,0,sw,sh);
+   const pixels=ctx.getImageData(0,0,sw,sh).data;
+   let x0=sw,y0=sh,x1=-1,y1=-1;
+   for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)if(pixels[(y*sw+x)*4+3]>20){
+    if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   }
+   if(x1>=x0&&y1>=y0){x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(sw-1,x1+2);y1=Math.min(sh-1,y1+2);bounds=[x0,y0,x1-x0+1,y1-y0+1];}
+  }
+ }catch(_){/* retain the whole native cell if pixel access is unavailable */}
+ raidCropCache.set(key,bounds);return bounds;
+}
+window.__NL_RAID_TROOP_PREVIEW__=(canvas,{role,sourceId}={})=>{
+ if(!canvas||!role)return null;
+ const id=String(sourceId||''),unit=id?{troop:role,nlMobileTroop:{id}}:{troop:role};
+ const original=originalModel(unit),model=original?null:premiumModel(unit);
+ const im=original?originalImages.get(id)?.idle_00:model?premiumImage:null;
+ if(!im)return null;
+ const binding=original?'original-source-id':id?'premium-source-family-tier':'premium-family-representative';
+ const draw=()=>{
+  if(!ready(im))return;
+  const [sw,sh]=original?[im.naturalWidth,im.naturalHeight]:premium48.cell;
+  const index=original?0:model.frames[0].index,sx=original?0:index%premium48.cols*sw,sy=original?0:Math.floor(index/premium48.cols)*sh;
+  if(!sw||!sh)return;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const [cx,cy,cw,ch]=raidCrop(im,binding+':'+(original?id:model.id),sx,sy,sw,sh);
+  const scale=Math.min((canvas.width-4)/cw,(canvas.height-4)/ch),w=cw*scale,h=ch*scale;
+  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(im,sx+cx,sy+cy,cw,ch,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+  canvas.dataset.raidFrameReady='1';
+ };
+ if(ready(im))draw();else im.addEventListener('load',draw,{once:true});
+ return {binding,id:original?id:model.id};
+};
+function atlasImage(id,atlas){if(!atlasImages.has(id)){const im=new Image();im.src='data:image/webp;base64,'+atlas.webp;atlasImages.set(id,im);}return atlasImages.get(id);}
+for(const [id,a] of Object.entries(sourceTroops))atlasImage(id,a);
+// Only preload effects used by the current event adapter; the other source
+// effects stay encoded and are decoded on demand, not during startup.
+const mappedFxIds=['TX_juqi_BUFF','TX_sf_0104','TX_shiqi_BUFF','TX_sf_0106','TX_hit_0104','TX_hit_0106','TX_zhongdu_BUFF','TX_zhuoshao_BUFF','TX_hunluan_BUFF','TX_tiebi_BUFF','TX_xixue_BUFF','TX_yinyun_BUFF','TX_sf_0115','TX_hit_0115','TX_sf_0125','TX_hit_0125','TX_sf_0111','TX_hit_0111'];
+// Source IDs describe presentation phases, not VNG skill identities. Numeric
+// txf groups and card/UI effects are inventoried but not arbitrarily fired.
+const fxStatus=Object.freeze({
+ poison:'TX_zhongdu_BUFF',burn:'TX_zhuoshao_BUFF',confusion:'TX_hunluan_BUFF',
+ guard:'TX_tiebi_BUFF',ward:'TX_tiebi_BUFF',ironwall:'TX_tiebi_BUFF',
+ lifesteal:'TX_xixue_BUFF',stun:'TX_yinyun_BUFF',daze:'TX_yinyun_BUFF',
+ focus:'TX_shifa_BUFF'
+});
+const extraFxIds=['TX_shifa_BUFF','TX_yayi_BUFF'];
+// R3: visually reviewed source motifs (nine sheets, CI #137).
+// These are original project presentation adaptations, not source skill-ID equivalences.
+const semanticProfiles=Object.freeze({"rage":["txf_96_2","TX_sf_0122","TX_hit_0122"],"fire":["txf_72_1","TX_skill_0027","TX_hit_1052"],"water":["txf_26_3","TX_skill_0019","TX_hit_0019"],"lightning":["txf_17_2","TX_sf_0138","TX_hit_1082"],"poison":["TX_sf_0147","txf_3_8","TX_hit_0147"],"heal":["txf_96_4","TX_hit_0107","TX_hit_0129"],"guard":["txf_0_10","TX_sf_0130","TX_hit_0130"],"strategy":["txf_6_3","TX_sf_0146","TX_hit_0146"],"curse":["TX_anji_BUFF","TX_sf_0020","TX_hit_0020"],"dragon":["txf_14_1","TX_skill_0015","TX_hit_0154"],"blade":["txf_0_1","TX_sf_0122","TX_hit_0152"],"arrow":["txf_16_9","TX_sf_0152","TX_hit_0157"],"charge":["txf_36_3","TX_sf_0108","TX_hit_0108"],"morale":["txf_0_0","TX_shiqi_BUFF","TX_shiqi_BUFF"]});
+const liveFxIds=new Set([...mappedFxIds,...extraFxIds,...Object.values(semanticProfiles).flat()]);
+function semanticProfile(ev,f,k){
+ if(!ev?.skill)return null;
+ // Project fallback descriptors append " · Hero name"; that is not the skill.
+ const raw=String(ev.skill).trim().normalize('NFC'),suffix=' · '+String(ev.attacker?.name||'').trim().normalize('NFC');
+ const name=(suffix.length>3&&raw.endsWith(suffix)?raw.slice(0,-suffix.length):raw).toLowerCase();
+ const token=words=>new RegExp('(^|[^\\p{L}])(?:'+words+')(?=$|[^\\p{L}])','u').test(name);
+ if(k==='heal')return 'heal';
+ if(!k&&token('hồi xuân|hồi phục|trị liệu|tử sanh|cứu viện'))return 'heal';
+ if(/nộ sát|cuồng nộ|bạo nộ/.test(name))return 'rage';
+ if(token('hỏa|liệt diễm|phần thiên|thiêu|đại viêm đế'))return 'fire';
+ if(token('lôi|sấm|sét'))return 'lightning';
+ if(token('băng|hàn|thủy|sóng'))return 'water';
+ if(token('kịch độc|độc tố|độc công|độc khí|độc vụ|độc vũ|trúng độc|nhiễm độc|ôn dịch')||name==='độc')return 'poison';
+ if(/thanh long|thiên long|ngân long|long ngâm|long kích/.test(name))return 'dragon';
+ if(/thiết bích|hộ thể|hộ chủ|kim cương|phòng ngự/.test(name))return 'guard';
+ if(/hỗn loạn|nguyền|mê hoặc|ám chú/.test(name))return 'curse';
+ if(/bát quái|kỳ môn|thiên cơ|mưu|trận pháp/.test(name))return 'strategy';
+ if(k==='support'||(!k&&token('sĩ khí|cổ vũ|hiệu lệnh')))return 'morale';
+ if(k==='magic')return 'strategy';
+ if(f==='archer')return 'arrow';
+ if(f==='cavalry')return 'charge';
+ return 'blade';
+}
+function sourceClass(id){
+ if(liveFxIds.has(id))return 'mapped-native';
+ if(/^TX_(?:hit|hit1|hit2)_/.test(id))return 'impact-unreviewed';
+ if(/^TX_sf_/.test(id))return 'release-unreviewed';
+ if(/^TX_skill_/.test(id))return 'skill-unreviewed';
+ if(/^TX_.*_BUFF$/.test(id))return 'status-unreviewed';
+ if(/^txf_/.test(id))return 'numbered-unreviewed';
+ if(/^CK_|^kapaifanzhuan$|^zhanlitisheng$/.test(id))return 'noncombat-card-ui';
+ return 'misc-unreviewed';
+}
+const fxInventory=Object.freeze(Object.keys(sourceEffects).sort().map(id=>Object.freeze({
+ id,category:sourceClass(id),frames:sourceEffects[id].frames,cell:sourceEffects[id].cell
+})));
+for(const id of liveFxIds)if(sourceEffects[id])atlasImage(id,sourceEffects[id]);
+function atlasCel(ctx,id,a,i,x,y,w,h){if(!a||!Number.isInteger(i)||i<0||i>=a.frames)return false;const im=atlasImage(id,a);if(!ready(im))return false;ctx.drawImage(im,(i%a.cols)*a.cell,Math.floor(i/a.cols)*a.cell,a.cell,a.cell,x-w/2,y-h,w,h);return true;}
 const p41=new Image(),p5=new Image();
 p41.src='data:image/webp;base64,'+raster.p41;p5.src='data:image/webp;base64,'+raster.p5;
 const families=['infantry','spear','cavalry','archer','strategist','support','drum'];
 const actions=['idle','attack','hit','skill','disappear'];
-const metrics={groups:0,soldiers:0,fx:0,projectiles:0,raster:0,vector:0,polishFx:0,byAction:{},byFamily:{},byFxKind:{}};
+// Original presentation layouts, independent of the logical 3x3 formation.
+const squadLayouts=Object.freeze({
+ infantry:[[-21,-24],[21,-24],[-38,-6],[38,-6],[-24,10],[24,10]],
+ spear:[[-23,-24],[23,-24],[-40,-7],[40,-7],[-25,10],[25,10]],
+ cavalry:[[-26,-19],[26,-19],[-34,5],[34,5]],
+ archer:[[-22,-27],[22,-27],[-39,-11],[39,-11],[-23,6],[23,6]],
+ strategist:[[-26,-19],[26,-19],[-30,6],[30,6]],
+ support:[[-26,-19],[26,-19],[-30,6],[30,6]],
+ drum:[[-27,-19],[27,-19],[-31,6],[31,6]]
+});
+function squadLayout(f,team){const dir=team==='e'?-1:1;return (squadLayouts[f]||squadLayouts.infantry).map(([x,y])=>[x*dir,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);}
+function advance(v,f,team){if(!v.actor||v.elapsed<0||v.elapsed>=1000||!['infantry','spear','cavalry'].includes(f))return 0;const t=v.elapsed,dir=team==='e'?-1:1,reach=f==='cavalry'?42:28;return dir*reach*(t<220?0:t<430?(t-220)/210:t<650?1:(1000-t)/350);}
+const metrics={groups:0,soldiers:0,fx:0,projectiles:0,raster:0,vector:0,polishFx:0,sourceTroops:0,sourceFx:0,premiumTroops:0,premiumGroups:0,premiumByModel:{},premiumByFrame:{},originalTroops:0,originalGroups:0,premiumExpectedTroops:0,originalExpectedTroops:0,originalById:{},originalByPose:{},byAction:{},byFamily:{},byFxKind:{},bySourceFx:{},byPhase:{}};
 const ready=im=>im?.complete&&im.naturalWidth>0;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function family(u){
@@ -28,28 +229,111 @@ function sheet(u){
  return candidates.find(x=>sheets.has(x))||family(u);
 }
 const same=(a,b)=>!!a&&!!b&&(a===b||(a.id===b.id&&a.team===b.team&&a.slot===b.slot));
+// Read the exact event passed to the existing native frame owner. No event,
+ // unit, resolver or Save field is changed here, including during replay.
+const recordedFrames=new WeakMap(),baseFrame=p2ApplyFrame;
+p2ApplyFrame=function(event){
+ const result=baseFrame.apply(this,arguments);
+ if(battle?.current&&event)recordedFrames.set(battle.current,event);
+ return result;
+};
+// Read final authoritative hit rows (including post-native extensions); never
+// edit battle.current or the recorded event. Current rows remain the fallback.
+function displayHits(cur){
+ const recorded=recordedFrames.get(cur)?.hits;
+ if(Array.isArray(recorded)&&recorded.length&&battle){
+   const resolved=recorded.map(h=>({...h,target:battle[h.team]?.find(u=>u.slot===h.slot)}));
+   if(resolved.every(h=>h.target))return resolved;
+ }
+ return cur?.hits||[];
+}
+function hitRole(h){
+ if(h?.heal===true||(typeof h?.heal==='number'&&h.heal>0)||h?.kind==='heal')return 'heal';
+ if(/^(?:buff|morale|support|drum)$/.test(String(h?.kind||'')))return 'support';
+ return 'damage';
+}
+function targetRoles(cur,rows=displayHits(cur)){
+ const targets=new Map();
+ for(const h of rows){if(!h.target)continue;const key=h.target.team+':'+h.target.slot,prev=targets.get(key),role=hitRole(h);
+   // Mixed hits on one unit retain damage semantics, rather than painting an
+   // allied damage recipient as a healer's target.
+   if(!prev||role==='damage'||(role==='heal'&&prev.role==='support'))targets.set(key,{target:h.target,role});
+ }
+ return [...targets.values()];
+}
+function statusFx(kind){
+ const key=String(kind||'');
+ return fxStatus[key]||fxStatus[key.replace(/^mobile-source-/,'')]||
+   (key==='mobile-source-heavenly-fire'?fxStatus.burn:null);
+}
+function recordedCue(current,u){
+ const e=recordedFrames.get(current);if(!e||!u)return null;
+ const idx=battle.events?.indexOf(e)??-1;
+ const prev=idx>0?battle.events[idx-1]?.state:idx===0?battle.opening:null;
+ const old=prev?.[u.team]?.find(x=>x.slot===u.slot);
+ const next=e.state?.[u.team]?.find(x=>x.slot===u.slot);
+ const newEffects=(next?.effects||[]).filter(x=>!(old?.effects||[]).some(y=>y.kind===x.kind&&Number(y.turns||0)>=Number(x.turns||0)&&Number(y.stacks||0)>=Number(x.stacks||0)));
+ const status=newEffects.find(x=>statusFx(x.kind))?.kind;
+ if(old&&next&&status)return statusFx(status);
+ // Target IDs are accepted only when unambiguous in the actual battle.
+ const units=[...battle.p,...battle.e],unique=units.filter(x=>x.id===u.id).length===1;
+ const changes=unique?(e.mobileSourceMoraleChanges||[]).filter(x=>x.targetId===u.id):[];
+ if(changes.some(x=>x.appliedDelta<0))return 'TX_yayi_BUFF';
+ if(changes.some(x=>x.appliedDelta>0))return 'TX_shiqi_BUFF';
+ return null;
+}
 function visual(u,now){
  const ev=battle?.current,elapsed=ev?now-ev.time:Infinity;
  const active=Number.isFinite(elapsed)&&elapsed>=0&&elapsed<1000;
- const hit=active&&(ev.hits||[]).some(h=>same(h.target,u));
+ const cue=active?recordedCue(ev,u):null;
+ const rows=active?displayHits(ev).filter(h=>same(h.target,u)):[],hit=rows.length>0,damage=rows.some(h=>hitRole(h)==='damage');
  const actor=active&&same(ev.attacker,u);
  const phase=elapsed<220?'charge':elapsed<430?'release':elapsed<650?'contact':'fade';
  const skill=actor&&(/skill|tactic|magic|heal|buff|morale/i.test(String(ev.kind))||Boolean(ev.skill));
  let action='idle',frame=Math.floor(now/180)%4;
- if(hit&&elapsed>=430){action=u.hp<=0?'disappear':'hit';frame=clamp(Math.floor((elapsed-430)/100),0,3)}
+ if(damage&&elapsed>=430){action=u.hp<=0?'disappear':'hit';frame=clamp(Math.floor((elapsed-430)/100),0,3)}
  else if(actor){action=skill?'skill':'attack';frame=clamp(Math.floor(elapsed/180),0,3)}
- return {ev,elapsed,phase,actor,hit,action,frame,active};
+ return {ev,elapsed,phase,actor,hit,damage,rows,cue,action,frame,active};
 }
 function cel(ctx,im,row,frame,x,y,w,h,flip){
  if(!ready(im))return false;
  ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);
  ctx.drawImage(im,frame*160,row*168,160,168,-w/2,-h,w,h);ctx.restore();return true;
 }
+function privateCel(ctx,f,team,v,x,y,w,h,offset){
+ const a=privateAtlases.get(f+'/'+(team==='e'?2:1));if(!a||!ready(a.im))return false;
+ const action=v.moving?'move':v.action==='disappear'?'death':v.action;
+ const clip=a.clips[action]||(action==='skill'?a.clips.attack:null)||a.clips.idle;if(!clip?.length)return false;
+ const n=clip.length,i=action==='idle'?(Math.floor(performance.now()/110)+offset)%n:Math.min(n-1,Math.floor(clamp(v.frame/3,0,1)*(n-1)));
+ const d=a.frames[clip[i]];if(!d)return false;
+ const [sx,sy,sw,sh,rot,ox,oy,fw,fh,tw,th]=d;
+ const scale=Math.min(w/fw,h/fh),dw=tw*scale,dh=th*scale;
+ const dx=x+ox*scale-dw/2,dy=y-fh*scale/2-oy*scale-dh/2;
+ ctx.save();
+ if(rot){ctx.translate(dx,dy+dh);ctx.rotate(-Math.PI/2);ctx.drawImage(a.im,sx,sy,sw,sh,0,0,dh,dw);}
+ else ctx.drawImage(a.im,sx,sy,sw,sh,dx,dy,dw,dh);
+ ctx.restore();return true;
+}
+function sourceTroopId(u,f){
+ const t=String(u?.branch||u?.troop||u?.type||'').toLowerCase();
+ const specific={bulwark:'BZ1100',crusher:'BZ1200',spearwall:'BZ2100',halberd:'BZ2200',shock:'BZ3100',raider:'BZ3200',marksman:'BZ4100',volley:'BZ4100',ember:'BZ5100',disrupt:'BZ5100',medic:'BZ5000',rally:'BZ5230'};
+ const base={infantry:'BZ1000',spear:'BZ2000',cavalry:'BZ3000',archer:'BZ4000',strategist:'BZ5100',support:'BZ5000',drum:'BZ5230'};
+ return (specific[t]||base[f]||'BZ1000')+'_'+(u?.team==='e'?2:1);
+}
+function sourceTroopCel(ctx,u,f,v,x,y,w,h,offset){
+ const id=sourceTroopId(u,f),a=sourceTroops[id];if(!a)return false;
+ const action=v.moving?'move':v.action==='disappear'?'death':v.action;
+ const clip=a.clips[action]||(action==='skill'?a.clips.attack:null)||a.clips.idle;
+ const t=action==='idle'?Math.floor(performance.now()/100)+offset:action==='move'?Math.floor(clamp((v.elapsed-220)/210,0,1)*(clip.length-1)):action==='hit'||action==='death'?Math.floor(clamp((v.elapsed-430)/570,0,1)*(clip.length-1)):Math.floor(clamp(v.elapsed/650,0,1)*(clip.length-1));
+ if(atlasCel(ctx,id,a,clip[t%clip.length],x,y,w,h)){metrics.sourceTroops++;return true;}return false;
+}
 function rasterCel(ctx,f,team,v,x,y,w,h,offset){
+ if(privateCel(ctx,f,team,v,x,y,w,h,offset))return true;
  const dir=team==='e'?'left':'right';
  if(f==='infantry'&&ready(p5)){
-   const act=v.action==='disappear'?'death':v.action==='hit'?'hurt':v.action==='skill'?'attack':v.action;
-   const row=raster.p5Rows.indexOf(act+'/'+dir);
+   const act=v.moving?'move':v.action==='disappear'?'death':v.action==='hit'?'hurt':v.action==='skill'?'attack':v.action;
+   let row=raster.p5Rows.indexOf(act+'/'+dir);
+   if(row<0&&v.moving)row=raster.p5Rows.indexOf('attack/'+dir);
    if(row<0)return false;
    const frame=v.action==='idle'?(v.frame+offset)%4:v.frame;
    ctx.drawImage(p5,frame*100,row*144,100,144,x-w/2,y-h,w,h);
@@ -66,38 +350,50 @@ function rasterCel(ctx,f,team,v,x,y,w,h,offset){
 function companions(ctx,u,now,pos,v){
  const im=sheets.get(sheet(u));if(!ready(im)||(!v.hit&&u.hp<=0))return;
  const f=family(u),dir=u.team==='e'?-1:1;
- const lift=v.actor&&v.phase==='release'&&['infantry','spear','cavalry'].includes(f)?dir*9:0;
- const frame=v.frame,row=actions.indexOf(v.action),sz=f==='cavalry'?40:36;
- // The native commander remains the large middle actor. Two smaller escorts
- // share the exact logical slot and event, never become additional combat units.
+ const lift=advance(v,f,u.team);
+ const frame=v.frame,row=actions.indexOf(v.action),sz=f==='cavalry'?43:33;
+ const offsets=squadLayout(f,u.team);
  ctx.save();
  if(v.action==='disappear')ctx.globalAlpha=1-frame*.24;
- const offsets=[[-27,-12],[27,-12]];
  for(let i=0;i<offsets.length;i++){
-   const [dx,dy]=offsets[i],x=pos.x+dx+lift,y=pos.y+dy+26;
-   ctx.fillStyle='rgba(8,18,19,.29)';ctx.beginPath();ctx.ellipse(x,y-1,12,3,0,0,Math.PI*2);ctx.fill();
-   // Match the original commander scale with directional painted miniatures.
-   // The native slot, hitbox, HP and target are not altered.
-   if(rasterCel(ctx,f,u.team,v,x,y,sz,sz*1.44,i)){metrics.soldiers++;metrics.raster++;}
+   const [dx,dy]=offsets[i],x=pos.x+dx+lift,y=pos.y+dy+24;
+   const moving=v.actor&&['infantry','spear','cavalry'].includes(f)&&v.phase==='release';
+   const cv={...v,moving};
+   ctx.fillStyle='rgba(8,18,19,.29)';ctx.beginPath();ctx.ellipse(x,y-1,sz*.30,3,0,0,Math.PI*2);ctx.fill();
+   if(sourceTroopCel(ctx,u,f,cv,x,y,sz*1.44,sz*1.44,i)||rasterCel(ctx,f,u.team,cv,x,y,sz,sz*1.44,i)){metrics.soldiers++;metrics.raster++;}
    else if(cel(ctx,im,row,frame,x,y,sz,sz*1.05,dir<0)){metrics.soldiers++;metrics.vector++;}
-   // Small faction pennant at the base; does not obscure the actor.
    ctx.fillStyle=u.team==='e'?'#b36a54':'#6ea0a3';
-   ctx.fillRect(x-4,y+1,8,1.5);
+   ctx.fillRect(x-3,y+1,6,1.5);
  }
  ctx.restore();
  metrics.groups++;metrics.byAction[v.action]=(metrics.byAction[v.action]||0)+1;metrics.byFamily[f]=(metrics.byFamily[f]||0)+1;
 }
 function effectKind(v,f){
- const e=v.ev||{},kind=String([e.kind,e.type,e.tag,e.skill?.kind,e.skill?.tag, ...((e.hits||[]).slice(0,3).map(h=>h.kind))].join(' ')).toLowerCase();
- if(/heal|restore|hồi|trị/.test(kind))return 'heal';
- if(/buff|morale|support|sĩ khí/.test(kind)||f==='drum'||f==='support')return 'support';
- if(/magic|spell|pháp/.test(kind)||f==='strategist')return 'magic';
- if(/tactic|skill|chiến pháp/.test(kind))return 'tactic';
+ const e=v.ev||{},rows=v.actor?displayHits(e):(v.rows||displayHits(e));
+ const damage=rows.filter(h=>hitRole(h)==='damage');
+ if(rows.length&&!damage.length)return rows.some(h=>hitRole(h)==='heal')?'heal':'support';
+ if(!rows.length&&!v.actor&&v.cue)return 'support';
+ const recorded=recordedFrames.get(e);
+ const kind=String([e.kind,e.type,e.mode,recorded?.kind,recorded?.mode,...damage.map(h=>h.kind)].join(' ')).toLowerCase();
+ if(!damage.length&&/heal|restore|hồi|trị/.test(kind))return 'heal';
+ if(!damage.length&&(/buff|morale|support|drum|sĩ khí/.test(kind)||recorded?.mobileSourceHeroMoraleCast))return 'support';
+ if(/magic|spell|mưu công/.test(kind))return 'magic';
+ if(/tactic|chiến pháp/.test(kind))return 'tactic';
+ if(/physical|vật công/.test(kind))return 'physical';
+ if(f==='strategist')return 'magic';
+ if(!damage.length&&(f==='drum'||f==='support'))return 'support';
+ if(/skill/.test(kind))return 'tactic';
  return 'physical';
 }
+function actionProfile(cur){
+ const f=family(cur?.attacker),k=effectKind({ev:cur,actor:true},f);
+ return semanticProfile(cur,f,k);
+}
+// Both sprite and R4 cut-in read the same action classification.
+window.__NL_ART_D2_PRESENTATION__=Object.freeze({actionProfile,targetRoles});
 function polishedFx(ctx,u,pos,v,f){
  const k=effectKind(v,f),palette={physical:['#fff0bb','#d4944f'],tactic:['#ffe3a4','#f39852'],magic:['#d6f1ff','#6ba8da'],heal:['#d5f7b8','#75ca99'],support:['#ffefb3','#d2b86d']}[k];
- const phase=v.phase,at=phase==='charge'?v.elapsed/220:phase==='release'?(v.elapsed-220)/210:phase==='contact'?(v.elapsed-430)/220:(v.elapsed-650)/350;
+ const profile=semanticProfile(v.ev,f,k),phase=v.phase,at=phase==='charge'?v.elapsed/220:phase==='release'?(v.elapsed-220)/210:phase==='contact'?(v.elapsed-430)/220:(v.elapsed-650)/350;
  const t=clamp(at,0,1),x=pos.x,y=pos.y+7,side=u.team==='e'?-1:1;
  ctx.save();ctx.globalCompositeOperation='screen';
  const ring=(rx,ry,alpha,w)=>{ctx.globalAlpha=alpha;ctx.strokeStyle=palette[0];ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke();};
@@ -106,47 +402,423 @@ function polishedFx(ctx,u,pos,v,f){
    for(let i=0;i<5;i++){const a=i*1.256+t*2.2;ctx.globalAlpha=.5;ctx.fillStyle=palette[1];ctx.fillRect(x+Math.cos(a)*(21-9*t),y-13+Math.sin(a)*10-11*t,2,4);}
  }else if(v.actor&&phase==='release'){
    if(k==='heal'||k==='support'){ring(18+15*t,8+7*t,.65*(1-t),2);ring(11+10*t,5+4*t,.5*(1-t),1);}
-   else{ctx.globalAlpha=.72*(1-t*.5);ctx.strokeStyle=palette[0];ctx.lineWidth=2.5;ctx.shadowColor=palette[1];ctx.shadowBlur=9;ctx.beginPath();ctx.moveTo(x-side*9,y+3);ctx.quadraticCurveTo(x+side*20,y-39,x+side*(37+13*t),y-12);ctx.stroke();}
+   else if(['archer','strategist'].includes(f)||k==='magic'){
+     // Ranged and spell release do not swing a generic melee blade.
+     ctx.globalAlpha=.52*(1-t);ctx.strokeStyle=palette[0];ctx.lineWidth=1.7;
+     if(k==='magic'||['strategy','curse','lightning','water','fire','poison'].includes(profile)){ring(20+12*t,8+7*t,.45*(1-t),1.6);}
+     else {ctx.beginPath();ctx.moveTo(x-side*12,y-15);ctx.lineTo(x+side*(28+16*t),y-18);ctx.stroke();}
+   }else{
+     const reach=profile==='dragon'||f==='spear'?54:f==='cavalry'?46:35;
+     ctx.globalAlpha=.76*(1-t*.65);ctx.strokeStyle=palette[0];ctx.lineWidth=profile==='rage'?4:2.8;ctx.shadowColor=palette[1];ctx.shadowBlur=7;
+     ctx.beginPath();ctx.moveTo(x-side*12,y+2);
+     if(f==='spear'||profile==='dragon')ctx.quadraticCurveTo(x+side*21,y-16,x+side*(reach+13*t),y-19);
+     else ctx.quadraticCurveTo(x+side*23,y-43,x+side*(reach+13*t),y-12);
+     ctx.stroke();
+   }
  }else if(v.hit&&(phase==='contact'||phase==='fade')){
    const a=phase==='contact'?1-t*.55:.45*(1-t);
-   ring(14+20*t,8+10*t,.55*a,2);
-   ctx.globalAlpha=a;ctx.strokeStyle=palette[0];ctx.lineWidth=1.7;
-   for(let i=0;i<7;i++){const ang=i*Math.PI*2/7;const r=9+20*t;ctx.beginPath();ctx.moveTo(x+Math.cos(ang)*r,y-16+Math.sin(ang)*r*.65);ctx.lineTo(x+Math.cos(ang)*(r+7),y-16+Math.sin(ang)*(r+7)*.65);ctx.stroke();}
+   // Match contact accent to the native hit lane/profile; no additional hit.
+   if(k==='heal'||k==='support'){ring(16+20*t,7+10*t,.6*a,2);ring(9+15*t,4+8*t,.35*a,1.2);}
+   else if(profile==='guard'){ctx.globalAlpha=.62*a;ctx.strokeStyle=palette[0];ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(x,y-12,21+8*t,25,0,-Math.PI*.82,Math.PI*.82);ctx.stroke();}
+   else if(k==='magic'||['fire','water','lightning','strategy','curse','poison'].includes(profile)){
+     ring(17+23*t,8+12*t,.45*a,1.7);
+     ctx.globalAlpha=.75*a;ctx.strokeStyle=palette[0];ctx.lineWidth=1.5;
+     for(let i=0;i<5;i++){const dx=(i-2)*9*(1+t);ctx.beginPath();ctx.moveTo(x+dx,y-5);ctx.lineTo(x+dx*.75,y-22-19*t-(i%2)*8);ctx.stroke();}
+   }else{
+     ctx.globalAlpha=.8*a;ctx.strokeStyle=palette[0];ctx.lineWidth=profile==='rage'?2.6:1.7;
+     const dir=v.ev?.attacker?.team==='e'?-1:1;
+     for(let i=0;i<5;i++){const dx=(7+i*4)*(1+t);ctx.beginPath();ctx.moveTo(x+dir*dx*.3,y-13+(i-2)*5);ctx.lineTo(x+dir*(dx+15*t),y-25+(i-2)*10);ctx.stroke();}
+   }
  }else{ctx.restore();return;}
  ctx.restore();metrics.polishFx++;metrics.byFxKind[k]=(metrics.byFxKind[k]||0)+1;
 }
+// Short sprite clips: one release and one continuous impact. No new
+// particle system, atlas generation, event or gameplay clock.
+// The 570 ms impact runs once instead of restarting its animation at fade.
+const spriteTints=Object.freeze({rage:'#f8be65',fire:'#ff994d',water:'#84d9ff',lightning:'#c8adff',poison:'#9ede7a',heal:'#a9efb3',guard:'#f5d897',strategy:'#e3c68d',curse:'#ba89e8',dragon:'#81e1b8',blade:'#ffe2a0',arrow:'#f5dfa0',charge:'#edb67d',morale:'#ffe0a0'});
+// Owner-approved reusable hero signatures. The key is the exact canonical
+// art ID; the family still comes from the real equipped Native P2 action.
+// No skill semantics, target selection, resolver, sprite assets or Save writes.
+const heroSpriteRegistry=Object.freeze({"cao":{"n":"Tào Tháo","style":0},"dian":{"n":"Điển Vi","style":1},"guan":{"n":"Quan Vũ","style":2},"huang":{"n":"Hoàng Trung","style":3},"liu":{"n":"Lưu Bị","style":4},"lu":{"n":"Lữ Bố","style":5},"ma":{"n":"Mã Siêu","style":6},"mobile-vng-hero-3488":{"n":"Mã Hưu","style":7},"mobile-vng-hero-3531":{"n":"Vương Nguyên Cơ","style":8},"mobile-vng-hero-3972":{"n":"Phục Thọ","style":9},"mobile-vng-hero-3973":{"n":"Tào Tiết","style":10},"mobile-vng-hero-3974":{"n":"Trương Tinh Thái","style":11},"mobile-vng-hero-3975":{"n":"Bộ Luyện Sư","style":12},"sun":{"n":"Tôn Thượng Hương","style":13},"sunquan":{"n":"Tôn Quyền","style":14},"wiki-mobile-hero-001":{"n":"Bàng Đức","style":15},"wiki-mobile-hero-002":{"n":"Chân Cơ","style":16},"wiki-mobile-hero-004":{"n":"Giả Hử","style":17},"wiki-mobile-hero-005":{"n":"Hạ Hầu Đôn","style":18},"wiki-mobile-hero-006":{"n":"Tào Chương","style":19},"wiki-mobile-hero-007":{"n":"Tào Duệ","style":20},"wiki-mobile-hero-008":{"n":"Tào Thực","style":21},"wiki-mobile-hero-009":{"n":"Trương Hợp","style":22},"wiki-mobile-hero-010":{"n":"Trương Liêu","style":23},"wiki-mobile-hero-011":{"n":"Tuân Vực","style":24},"wiki-mobile-hero-012":{"n":"Hạ Hầu Uyên","style":25},"wiki-mobile-hero-013":{"n":"Hứa Chử","style":26},"wiki-mobile-hero-014":{"n":"Mãn Sủng","style":27},"wiki-mobile-hero-015":{"n":"Mao Giới","style":28},"wiki-mobile-hero-016":{"n":"Quách Gia","style":29},"wiki-mobile-hero-017":{"n":"Tào Hồng","style":30},"wiki-mobile-hero-018":{"n":"Tào Nhân","style":31},"wiki-mobile-hero-019":{"n":"Trần Thái","style":32},"wiki-mobile-hero-020":{"n":"Trình Dục","style":33},"wiki-mobile-hero-021":{"n":"Tuân Du","style":34},"wiki-mobile-hero-022":{"n":"Từ Hoảng","style":35},"wiki-mobile-hero-023":{"n":"Tào Phi","style":36},"wiki-mobile-hero-024":{"n":"Xa Trụ","style":37},"wiki-mobile-hero-025":{"n":"Hách Chiêu","style":38},"wiki-mobile-hero-026":{"n":"Lý Điển","style":39},"wiki-mobile-hero-027":{"n":"Tào Hưu","style":40},"wiki-mobile-hero-028":{"n":"Vương Song","style":41},"wiki-mobile-hero-029":{"n":"Chung Dao","style":42},"wiki-mobile-hero-030":{"n":"Dương Tu","style":43},"wiki-mobile-hero-031":{"n":"Đặng Trung","style":44},"wiki-mobile-hero-032":{"n":"Hạ Hầu Bá","style":45},"wiki-mobile-hero-033":{"n":"Hí Chí Tài","style":46},"wiki-mobile-hero-034":{"n":"Hoa Hâm","style":47},"wiki-mobile-hero-035":{"n":"Lạc Tiến","style":48},"wiki-mobile-hero-036":{"n":"Lưu Diệp","style":49},"wiki-mobile-hero-037":{"n":"Lý Thông","style":50},"wiki-mobile-hero-038":{"n":"Trần Quần","style":51},"wiki-mobile-hero-039":{"n":"Vu Cấm","style":52},"wiki-mobile-hero-040":{"n":"Nghiêm Chính","style":53},"wiki-mobile-hero-041":{"n":"Bàng Thống","style":54},"wiki-mobile-hero-042":{"n":"Giản Ung","style":55},"wiki-mobile-hero-043":{"n":"Hoàng Nguyệt Anh","style":56},"wiki-mobile-hero-045":{"n":"Lưu Thiện","style":57},"wiki-mobile-hero-046":{"n":"Mã Tốc","style":58},"wiki-mobile-hero-047":{"n":"Ngụy Diên","style":59},"wiki-mobile-hero-051":{"n":"Từ Thứ","style":60},"wiki-mobile-hero-053":{"n":"Khương Duy","style":61},"wiki-mobile-hero-054":{"n":"Mã Lương","style":62},"wiki-mobile-hero-056":{"n":"Mã Vân Lộc","style":63},"wiki-mobile-hero-057":{"n":"Pháp Chính","style":64},"wiki-mobile-hero-058":{"n":"Quan Bình","style":65},"wiki-mobile-hero-059":{"n":"Tôn Càn","style":66},"wiki-mobile-hero-060":{"n":"Trương Bao","style":67},"wiki-mobile-hero-061":{"n":"Trương Nghi","style":68},"wiki-mobile-hero-062":{"n":"Y Tịch","style":69},"wiki-mobile-hero-063":{"n":"Chu Thương","style":70},"wiki-mobile-hero-064":{"n":"Mã Đại","style":71},"wiki-mobile-hero-065":{"n":"Tưởng Uyển","style":72},"wiki-mobile-hero-066":{"n":"Bào Tam Nương","style":73},"wiki-mobile-hero-067":{"n":"Liêu Hóa","style":74},"wiki-mobile-hero-068":{"n":"Quan Hưng","style":75},"wiki-mobile-hero-069":{"n":"Sa Ma Kha","style":76},"wiki-mobile-hero-070":{"n":"Lưu Phong","style":77},"wiki-mobile-hero-071":{"n":"Lý Khôi","style":78},"wiki-mobile-hero-072":{"n":"Mạnh Đạt","style":79},"wiki-mobile-hero-073":{"n":"Phí Huy","style":80},"wiki-mobile-hero-074":{"n":"Phó Thiêm","style":81},"wiki-mobile-hero-075":{"n":"Quan Sách","style":82},"wiki-mobile-hero-076":{"n":"Trần Đăng","style":83},"wiki-mobile-hero-077":{"n":"Triệu Quảng","style":84},"wiki-mobile-hero-078":{"n":"Triệu Thống","style":85},"wiki-mobile-hero-079":{"n":"Cam Ninh","style":86},"wiki-mobile-hero-080":{"n":"Chu Thái","style":87},"wiki-mobile-hero-081":{"n":"Đại Kiều","style":88},"wiki-mobile-hero-082":{"n":"Lỗ Túc","style":89},"wiki-mobile-hero-083":{"n":"Lục Tốn","style":90},"wiki-mobile-hero-084":{"n":"Thái Sử Từ","style":91},"wiki-mobile-hero-085":{"n":"Tiểu Kiều","style":92},"wiki-mobile-hero-086":{"n":"Tôn Kiên","style":93},"wiki-mobile-hero-087":{"n":"Tôn Lượng","style":94},"wiki-mobile-hero-088":{"n":"Tôn Sách","style":95},"wiki-mobile-hero-091":{"n":"Chu Hoàn","style":96},"wiki-mobile-hero-092":{"n":"Chu Trị","style":97},"wiki-mobile-hero-093":{"n":"Cố Ung","style":98},"wiki-mobile-hero-094":{"n":"Gia Cát Cẩn","style":99},"wiki-mobile-hero-095":{"n":"Gia Cát Khác","style":100},"wiki-mobile-hero-096":{"n":"Hàn Đương","style":101},"wiki-mobile-hero-097":{"n":"Hoàng Cái","style":102},"wiki-mobile-hero-098":{"n":"Lữ Mông","style":103},"wiki-mobile-hero-099":{"n":"Phan Chương","style":104},"wiki-mobile-hero-100":{"n":"Từ Thịnh","style":105},"wiki-mobile-hero-101":{"n":"Chu Nhiên","style":106},"wiki-mobile-hero-102":{"n":"Lục Kháng","style":107},"wiki-mobile-hero-103":{"n":"Lữ Đại","style":108},"wiki-mobile-hero-104":{"n":"Trương Hoành","style":109},"wiki-mobile-hero-105":{"n":"Tôn Hoàn","style":110},"wiki-mobile-hero-106":{"n":"Tôn Thiều","style":111},"wiki-mobile-hero-107":{"n":"Trình Phổ","style":112},"wiki-mobile-hero-108":{"n":"Trương Thừa","style":113},"wiki-mobile-hero-109":{"n":"Đinh Phụng","style":114},"wiki-mobile-hero-110":{"n":"Đổng Tập","style":115},"wiki-mobile-hero-111":{"n":"Lăng Tháo","style":116},"wiki-mobile-hero-112":{"n":"Lăng Thống","style":117},"wiki-mobile-hero-113":{"n":"Tổ Mậu","style":118},"wiki-mobile-hero-114":{"n":"Tôn Hưu","style":119},"wiki-mobile-hero-115":{"n":"Trần Võ","style":120},"wiki-mobile-hero-116":{"n":"Trương Chiêu","style":121},"wiki-mobile-hero-117":{"n":"Tưởng Khâm","style":122},"wiki-mobile-hero-118":{"n":"Cao Lãm","style":123},"wiki-mobile-hero-119":{"n":"Cao Thuận","style":124},"wiki-mobile-hero-120":{"n":"Chúc Dung","style":125},"wiki-mobile-hero-121":{"n":"Chung Hội","style":126},"wiki-mobile-hero-122":{"n":"Công Tôn Toản","style":127},"wiki-mobile-hero-123":{"n":"Đặng Ngải","style":128},"wiki-mobile-hero-124":{"n":"Điêu Thuyền","style":129},"wiki-mobile-hero-125":{"n":"Đổng Trác","style":130},"wiki-mobile-hero-126":{"n":"Hoa Đà","style":131},"wiki-mobile-hero-127":{"n":"Hoa Hùng","style":132},"wiki-mobile-hero-129":{"n":"Mạnh Hoạch","style":133},"wiki-mobile-hero-130":{"n":"Tả Từ","style":134},"wiki-mobile-hero-131":{"n":"Trần Cung","style":135},"wiki-mobile-hero-132":{"n":"Trương Giác","style":136},"wiki-mobile-hero-133":{"n":"Tư Mã Huy","style":137},"wiki-mobile-hero-134":{"n":"Văn Phượng Khanh","style":138},"wiki-mobile-hero-135":{"n":"Văn Sính","style":139},"wiki-mobile-hero-136":{"n":"Viên Thiệu","style":140},"wiki-mobile-hero-137":{"n":"Vu Cát","style":141},"wiki-mobile-hero-138":{"n":"Công Tôn Tu","style":142},"wiki-mobile-hero-139":{"n":"Củng Chí","style":143},"wiki-mobile-hero-140":{"n":"Điền Phong","style":144},"wiki-mobile-hero-141":{"n":"Đồng Uyên","style":145},"wiki-mobile-hero-142":{"n":"Gia Cát Đản","style":146},"wiki-mobile-hero-143":{"n":"Lữ Linh Khởi","style":147},"wiki-mobile-hero-144":{"n":"Lư Thực","style":148},"wiki-mobile-hero-145":{"n":"Lưu Biểu","style":149},"wiki-mobile-hero-146":{"n":"Lý Nho","style":150},"wiki-mobile-hero-147":{"n":"Nhan Lương","style":151},"wiki-mobile-hero-148":{"n":"Thái Văn Cơ","style":152},"wiki-mobile-hero-149":{"n":"Trương Nhiệm","style":153},"wiki-mobile-hero-150":{"n":"Trương Ninh","style":154},"wiki-mobile-hero-151":{"n":"Trương Trọng Cảnh","style":155},"wiki-mobile-hero-152":{"n":"Trương Tú","style":156},"wiki-mobile-hero-153":{"n":"Trương Xuân Hoa","style":157},"wiki-mobile-hero-154":{"n":"Tư Mã Chiêu","style":158},"wiki-mobile-hero-155":{"n":"Tư Mã Du","style":159},"wiki-mobile-hero-156":{"n":"Tư Mã Viêm","style":160},"wiki-mobile-hero-157":{"n":"Tư Mã Ý","style":161},"wiki-mobile-hero-158":{"n":"Văn Sửu","style":162},"wiki-mobile-hero-159":{"n":"Văn Ương","style":163},"wiki-mobile-hero-160":{"n":"Vương Dị","style":164},"wiki-mobile-hero-161":{"n":"Vương Doãn","style":165},"wiki-mobile-hero-162":{"n":"Phan Phượng","style":166},"wiki-mobile-hero-163":{"n":"Bùi Nguyên Thiệu","style":167},"wiki-mobile-hero-164":{"n":"Hàn Toại","style":168},"wiki-mobile-hero-165":{"n":"Khoái Lương","style":169},"wiki-mobile-hero-166":{"n":"Mã Đằng","style":170},"wiki-mobile-hero-167":{"n":"Mã Thiết","style":171},"wiki-mobile-hero-168":{"n":"Mê Đương","style":172},"wiki-mobile-hero-169":{"n":"Nha Đan","style":173},"wiki-mobile-hero-170":{"n":"Phí Sạn","style":174},"wiki-mobile-hero-171":{"n":"Thẩm Phối","style":175},"wiki-mobile-hero-172":{"n":"Tiên Vu Phụ","style":176},"wiki-mobile-hero-173":{"n":"Tỏa Nô","style":177},"wiki-mobile-hero-174":{"n":"Công Tôn Phạm","style":178},"wiki-mobile-hero-175":{"n":"Dương Bách","style":179},"wiki-mobile-hero-176":{"n":"Dương Cổ","style":180},"wiki-mobile-hero-177":{"n":"Hoàng Loạn","style":181},"wiki-mobile-hero-178":{"n":"Kha Ngô","style":182},"wiki-mobile-hero-179":{"n":"Lãnh Bao","style":183},"wiki-mobile-hero-180":{"n":"Ngạc Hoán","style":184},"wiki-mobile-hero-181":{"n":"Ngô Ý","style":185},"wiki-mobile-hero-182":{"n":"Ô Diên","style":186},"wiki-mobile-hero-183":{"n":"Thái Diễm","style":187},"wiki-mobile-hero-184":{"n":"Tữ Thụ","style":188},"wiki-mobile-hero-185":{"n":"Việt Cát","style":189},"wiki-mobile-hero-186":{"n":"Ba Tài","style":190},"wiki-mobile-hero-187":{"n":"Bào Long","style":191},"wiki-mobile-hero-188":{"n":"Cao Bái","style":192},"wiki-mobile-hero-189":{"n":"Chu Chỉ","style":193},"wiki-mobile-hero-190":{"n":"Cốt Tiến","style":194},"wiki-mobile-hero-191":{"n":"Diêm Phố","style":195},"wiki-mobile-hero-192":{"n":"Diêm Tượng","style":196},"wiki-mobile-hero-193":{"n":"Dương Nghi","style":197},"wiki-mobile-hero-194":{"n":"Điền Dự","style":198},"wiki-mobile-hero-195":{"n":"Đóa Tư Vương","style":199},"wiki-mobile-hero-196":{"n":"Đổng Thừa","style":200},"wiki-mobile-hero-197":{"n":"Kỷ Linh","style":201},"wiki-mobile-hero-198":{"n":"Lạc Tựu","style":202},"wiki-mobile-hero-199":{"n":"Lôi Bạc","style":203},"wiki-mobile-hero-200":{"n":"Lôi Đồng","style":204},"wiki-mobile-hero-201":{"n":"Lưu Chương","style":205},"wiki-mobile-hero-202":{"n":"Lưu Hiền","style":206},"wiki-mobile-hero-203":{"n":"Lưu Tông","style":207},"wiki-mobile-hero-204":{"n":"Lý Nghiêm","style":208},"wiki-mobile-hero-205":{"n":"Mộc Lộc Vương","style":209},"wiki-mobile-hero-206":{"n":"Nghiêm Nhan","style":210},"wiki-mobile-hero-207":{"n":"Ngô Ban","style":211},"wiki-mobile-hero-208":{"n":"Ngu Phiên","style":212},"wiki-mobile-hero-209":{"n":"Ngưu Kim","style":213},"wiki-mobile-hero-210":{"n":"Tang Bá","style":214},"wiki-mobile-hero-211":{"n":"Tào Tính","style":215},"wiki-mobile-hero-212":{"n":"Tân Tì","style":216},"wiki-mobile-hero-213":{"n":"Thái Mạo","style":217},"wiki-mobile-hero-214":{"n":"Thạp Đốn","style":218},"wiki-mobile-hero-215":{"n":"Thuần Vu Quỳnh","style":219},"wiki-mobile-hero-216":{"n":"Tống Hiến","style":220},"wiki-mobile-hero-217":{"n":"Trình Viễn Chí","style":221},"wiki-mobile-hero-218":{"n":"Trương Anh","style":222},"wiki-mobile-hero-219":{"n":"Trương Bảo","style":223},"wiki-mobile-hero-220":{"n":"Trương Doãn","style":224},"wiki-mobile-hero-221":{"n":"Trương Hổ","style":225},"wiki-mobile-hero-222":{"n":"Trương Lương","style":226},"wiki-mobile-hero-223":{"n":"Trương Tùng","style":227},"wiki-mobile-hero-224":{"n":"Trương Vệ","style":228},"wiki-mobile-hero-225":{"n":"Trương Yên","style":229},"wiki-mobile-hero-226":{"n":"Từ Vinh","style":230},"wiki-mobile-hero-227":{"n":"Vu Độc","style":231},"wiki-mobile-hero-228":{"n":"Vương Cơ","style":232},"wiki-mobile-hero-229":{"n":"Vương Lãng","style":233},"wiki-mobile-hero-230":{"n":"A Hội Nam","style":234},"wiki-mobile-hero-231":{"n":"A Quý","style":235},"wiki-mobile-hero-232":{"n":"Bộ Độ Căn","style":236},"wiki-mobile-hero-233":{"n":"Công Tôn Độ","style":237},"wiki-mobile-hero-234":{"n":"Công Tôn Uyên","style":238},"wiki-mobile-hero-235":{"n":"Cung Đô","style":239},"wiki-mobile-hero-236":{"n":"Dương Ngang","style":240},"wiki-mobile-hero-237":{"n":"Dương Nhiệm","style":241},"wiki-mobile-hero-238":{"n":"Dương Tùng","style":242},"wiki-mobile-hero-239":{"n":"Điền Khải","style":243},"wiki-mobile-hero-240":{"n":"Đinh Nguyên","style":244},"wiki-mobile-hero-241":{"n":"Đơn Kinh","style":245},"wiki-mobile-hero-242":{"n":"Giả Phạm","style":246},"wiki-mobile-hero-243":{"n":"Hà Tiến","style":247},"wiki-mobile-hero-244":{"n":"Hàn Hạo","style":248},"wiki-mobile-hero-245":{"n":"Hàn Huyền","style":249},"wiki-mobile-hero-246":{"n":"Hàn Tung","style":250},"wiki-mobile-hero-247":{"n":"Hình Đạo Vinh","style":251},"wiki-mobile-hero-248":{"n":"Hoàng Tổ","style":252},"wiki-mobile-hero-249":{"n":"Kha Tỉ Năng","style":253},"wiki-mobile-hero-250":{"n":"Khoái Việt","style":254},"wiki-mobile-hero-251":{"n":"Khứ Ti","style":255},"wiki-mobile-hero-252":{"n":"Kim Hoàn","style":256},"wiki-mobile-hero-253":{"n":"Lâu Ban","style":257},"wiki-mobile-hero-254":{"n":"Lưu Độ","style":258},"wiki-mobile-hero-255":{"n":"Lưu Kỳ","style":259},"wiki-mobile-hero-256":{"n":"Lý Giác","style":260},"wiki-mobile-hero-257":{"n":"Mang Trung","style":261},"wiki-mobile-hero-258":{"n":"Nga Hà Thiêu","style":262},"wiki-mobile-hero-259":{"n":"Nghị Già Tắc","style":263},"wiki-mobile-hero-260":{"n":"Nghiêm Bạch Hổ","style":264},"wiki-mobile-hero-261":{"n":"Nghiêm Cương","style":265},"wiki-mobile-hero-262":{"n":"Ngột Đột Cốt","style":266},"wiki-mobile-hero-263":{"n":"Ngụy Tục","style":267},"wiki-mobile-hero-264":{"n":"Phan Lâm","style":268},"wiki-mobile-hero-265":{"n":"Phàn Thị","style":269},"wiki-mobile-hero-266":{"n":"Phạt Đồng","style":270},"wiki-mobile-hero-267":{"n":"Phù Kiện","style":271},"wiki-mobile-hero-268":{"n":"Quách Đồ","style":272},"wiki-mobile-hero-269":{"n":"Quách Tị","style":273},"wiki-mobile-hero-270":{"n":"Quản Lộ","style":274},"wiki-mobile-hero-271":{"n":"Quan Tịnh","style":275},"wiki-mobile-hero-272":{"n":"Thái Hòa","style":276},"wiki-mobile-hero-273":{"n":"Thái Trung","style":277},"wiki-mobile-hero-274":{"n":"Thành Luật Quy","style":278},"wiki-mobile-hero-275":{"n":"Tố Lợi","style":279},"wiki-mobile-hero-276":{"n":"Trần Đam","style":280},"wiki-mobile-hero-277":{"n":"Trần Lâm","style":281},"wiki-mobile-hero-278":{"n":"Trần Ưng","style":282},"wiki-mobile-hero-279":{"n":"Trâu Đan","style":283},"wiki-mobile-hero-280":{"n":"Triệt Lý Cát","style":284},"wiki-mobile-hero-281":{"n":"Triệu Hoằng","style":285},"wiki-mobile-hero-282":{"n":"Triệu Phạm","style":286},"wiki-mobile-hero-283":{"n":"Trịnh Thái","style":287},"wiki-mobile-hero-284":{"n":"Trương Khải","style":288},"wiki-mobile-hero-285":{"n":"Trương Lỗ","style":289},"wiki-mobile-hero-286":{"n":"Văn Khâm","style":290},"wiki-mobile-hero-287":{"n":"Viên Thuật","style":291},"wiki-mobile-hero-288":{"n":"Vô Khâu Kiệm","style":292},"wiki-mobile-hero-289":{"n":"Vu Phù La","style":293},"wiki-mobile-hero-290":{"n":"Vương Lũy","style":294},"wiki-mobile-hero-291":{"n":"Vương Môn","style":295},"wiki-mobile-hero-292":{"n":"Bàng Nghĩa","style":296},"wiki-mobile-hero-293":{"n":"Cao Can","style":297},"wiki-mobile-hero-294":{"n":"Cao Định","style":298},"wiki-mobile-hero-295":{"n":"Cao Nhu","style":299},"wiki-mobile-hero-296":{"n":"Cao Thăng","style":300},"wiki-mobile-hero-297":{"n":"Chu Bao","style":301},"wiki-mobile-hero-298":{"n":"Chu Hân","style":302},"wiki-mobile-hero-299":{"n":"Cúc Nghĩa","style":303},"wiki-mobile-hero-300":{"n":"Du Thiệp","style":304},"wiki-mobile-hero-301":{"n":"Dương Hoài","style":305},"wiki-mobile-hero-302":{"n":"Dương Hoằng","style":306},"wiki-mobile-hero-303":{"n":"Dương Sửu","style":307},"wiki-mobile-hero-304":{"n":"Dương Thu","style":308},"wiki-mobile-hero-305":{"n":"Đặng Mậu","style":309},"wiki-mobile-hero-306":{"n":"Đổng Hòa","style":310},"wiki-mobile-hero-307":{"n":"Đổng Mân","style":311},"wiki-mobile-hero-308":{"n":"Đổng Trà Na","style":312},"wiki-mobile-hero-309":{"n":"Hà Nghi","style":313},"wiki-mobile-hero-310":{"n":"Hàn Dận","style":314},"wiki-mobile-hero-311":{"n":"Hàn Trung","style":315},"wiki-mobile-hero-312":{"n":"Hầu Thành","style":316},"wiki-mobile-hero-313":{"n":"Hậu Tuyển","style":317},"wiki-mobile-hero-314":{"n":"Hoàng Quyền","style":318},"wiki-mobile-hero-315":{"n":"Hoàng Sùng","style":319},"wiki-mobile-hero-316":{"n":"Hồ Chẩn","style":320},"wiki-mobile-hero-317":{"n":"Hứa Cống","style":321},"wiki-mobile-hero-318":{"n":"Hứa Du","style":322},"wiki-mobile-hero-319":{"n":"Kiều Nhuy","style":323},"wiki-mobile-hero-320":{"n":"Lữ Khoáng","style":324},"wiki-mobile-hero-321":{"n":"Lữ Tường","style":325},"wiki-mobile-hero-322":{"n":"Lữ Uy Hoàng","style":326},"wiki-mobile-hero-323":{"n":"Lương Hưng","style":327},"wiki-mobile-hero-324":{"n":"Lưu Dao","style":328},"wiki-mobile-hero-325":{"n":"Lưu Huân","style":329},"wiki-mobile-hero-326":{"n":"Lưu Nhàn","style":330},"wiki-mobile-hero-327":{"n":"Lưu Tích","style":331},"wiki-mobile-hero-328":{"n":"Lưu Tuân","style":332},"wiki-mobile-hero-329":{"n":"Lý Kham","style":333},"wiki-mobile-hero-330":{"n":"Lý Túc","style":334},"wiki-mobile-hero-331":{"n":"Mã Ngoạn","style":335},"wiki-mobile-hero-332":{"n":"Mang Nha Trường","style":336},"wiki-mobile-hero-333":{"n":"Mạnh Ưu","style":337},"wiki-mobile-hero-334":{"n":"Nghiêm Dư","style":338},"wiki-mobile-hero-335":{"n":"Ngô Lan","style":339},"wiki-mobile-hero-336":{"n":"Ngu Tị","style":340},"wiki-mobile-hero-337":{"n":"Ngưu Phụ","style":341},"wiki-mobile-hero-338":{"n":"Phàn Trù","style":342},"wiki-mobile-hero-339":{"n":"Phùng Kỷ","style":343},"wiki-mobile-hero-340":{"n":"Quản Hợi","style":344},"wiki-mobile-hero-341":{"n":"Thành Nghi","style":345},"wiki-mobile-hero-342":{"n":"Thôi Diễm","style":346},"wiki-mobile-hero-343":{"n":"Tô Do","style":347},"wiki-mobile-hero-344":{"n":"Trách Dung","style":348},"wiki-mobile-hero-345":{"n":"Trần Chấn","style":349},"wiki-mobile-hero-346":{"n":"Trần Hoành","style":350},"wiki-mobile-hero-347":{"n":"Trần Kỷ","style":351},"wiki-mobile-hero-348":{"n":"Trần Lan","style":352},"wiki-mobile-hero-349":{"n":"Trình Ngân","style":353},"wiki-mobile-hero-350":{"n":"Trương Dương","style":354},"wiki-mobile-hero-351":{"n":"Trương Hoành","style":355},"wiki-mobile-hero-352":{"n":"Trương Huân","style":356},"wiki-mobile-hero-353":{"n":"Trương Mạc","style":357},"wiki-mobile-hero-354":{"n":"Trương Man Thành","style":358},"wiki-mobile-hero-355":{"n":"Trương Tế","style":359},"wiki-mobile-hero-356":{"n":"Tưởng Nghĩa Cừ","style":360},"wiki-mobile-hero-357":{"n":"Ung Khải","style":361},"wiki-mobile-hero-358":{"n":"Viên Dận","style":362},"wiki-mobile-hero-359":{"n":"Viên Diệu","style":363},"wiki-mobile-hero-360":{"n":"Viên Đàm","style":364},"wiki-mobile-hero-361":{"n":"Viên Hi","style":365},"wiki-mobile-hero-362":{"n":"Viên Thượng","style":366},"wiki-mobile-hero-363":{"n":"Vương Túc","style":367},"wiki-mobile-hero-364":{"n":"Vương Uy","style":368},"xun":{"n":"Tuân Úc","style":369},"zhang":{"n":"Trương Phi","style":370},"zhao":{"n":"Triệu Vân","style":371},"zhou":{"n":"Chu Du","style":372},"zhuge":{"n":"Gia Cát Lượng","style":373}});
+const signatureCache=new Map();
+function heroSpriteSignature(id){
+ const row=heroSpriteRegistry[id];if(!row)return null;
+ if(signatureCache.has(id))return signatureCache.get(id);
+ const n=row.style;
+ // 374 distinct combinations: subtle hue, scale and pulse accent, not 374
+ // independently authored sprites. Keep element colors recognizable.
+ const signature=Object.freeze({id,name:row.n,style:n,
+   hue:((n%17)-8)*1.5,scale:0.94+Math.floor(n/17)*0.006,
+   glow:4+(n%5)*0.5,curve:0.92+(n%11)*0.016});
+ signatureCache.set(id,signature);return signature;
+}
+function spriteTiming(elapsed,phase,secondary){
+ const start=phase===0?0:phase===1?220:secondary&&elapsed>=800?800:430;
+ const end=phase===0?220:phase===1?430:secondary&&elapsed<800?800:1000;
+ const t=clamp((elapsed-start)/(end-start),0,1);
+ const alpha=clamp(t/.10,0,1)*clamp((1-t)/.24,0,1);
+ return {t,alpha:alpha*.97,scale:1+.10*Math.sin(Math.PI*t)};
+}
 function effects(ctx,u,now,pos,v){
- if(!v.active||(!v.actor&&!v.hit))return;
- const f=family(u),row=families.indexOf(f),phase=['charge','release','contact','fade'].indexOf(v.phase);
- polishedFx(ctx,u,pos,v,f);
- const show=v.actor&&phase<2||v.hit&&phase>=2;
+ if(!v.active||(!v.actor&&!v.hit&&!v.cue))return;
+ const f=family(u),af=family(v.ev?.attacker),row=families.indexOf(af),phase=['charge','release','contact','fade'].indexOf(v.phase);
+ polishedFx(ctx,u,pos,v,af);
+ // Explicit presentation mappings; do not equate WLY2 IDs with Mobile skill IDs.
+ const direct=v.rows||[];
+ const k=direct.length&&phase>=2?effectKind({...v,actor:false},af):effectKind(v,af),sourceId=v.actor&&phase===0?'TX_juqi_BUFF':v.actor&&phase===1?(k==='magic'?'TX_sf_0104':k==='support'||k==='heal'?'TX_shiqi_BUFF':'TX_sf_0106'):v.hit&&phase>=2?(k==='magic'?'TX_hit_0104':'TX_hit_0106'):null;
+ // Only recorded hit data is used for status cues. The target's troop
+ // family must never determine the attacker's impact visual.
+ const hitRows=direct;
+ const tags=String(hitRows.map(h=>[h.kind,h.tag,h.status?.kind||h.status,h.statusId,h.nlEffectBlock].join(' ')).join(' ')).toLowerCase();
+ const statusRules=[[/poison|trúng độc|nhiễm độc/,'poison'],[/burn|thiêu đốt/,'burn'],[/confus|hỗn loạn/,'confusion'],[/ironwall|shield|guard|ward|khiên/,'guard'],[/lifesteal|hút máu/,'lifesteal'],[/stun|daze|choáng/,'daze'],[/focus/,'focus']];
+ const statusId=fxStatus[statusRules.find(([re])=>re.test(tags))?.[1]];
+ const familyPair={infantry:['TX_sf_0106','TX_hit_0106'],spear:['TX_sf_0115','TX_hit_0115'],cavalry:['TX_sf_0125','TX_hit_0125'],archer:['TX_sf_0111','TX_hit_0111'],strategist:['TX_sf_0104','TX_hit_0104'],support:['TX_shiqi_BUFF','TX_shiqi_BUFF'],drum:['TX_shiqi_BUFF','TX_shiqi_BUFF']}[af];
+ const skill=Boolean(v.ev?.skill);
+ let desired=null;
+ const profile=semanticProfile(v.ev,af,k),motif=semanticProfiles[profile];
+ const signature=skill?heroSpriteSignature(v.ev?.attacker?.id):null;
+ if(v.actor&&phase===0)desired=motif?.[0]||(skill?'TX_shifa_BUFF':'TX_juqi_BUFF');
+ else if(v.actor&&phase===1)desired=motif?.[1]||(k==='heal'||k==='support'?'TX_shiqi_BUFF':k==='magic'?'TX_sf_0104':familyPair?.[0]);
+ else if((v.hit||v.cue)&&phase>=2){
+   // A status cue must not swallow the actual damage impact.
+   const impact=motif?.[2]||(k==='heal'||k==='support'?'TX_shiqi_BUFF':k==='magic'?'TX_hit_0104':familyPair?.[1]);
+   const secondary=v.cue||statusId;
+   desired=v.hit&&v.elapsed<800?impact:(secondary||impact);
+ }
+ const actualId=sourceEffects[desired]?desired:sourceEffects[sourceId]?sourceId:null;
+ const a=sourceEffects[actualId];
+ let painted=false;
+ if(a){
+   const secondary=Boolean(v.hit&&(v.cue||statusId));
+   const timing=spriteTiming(v.elapsed,phase,secondary);
+   // Single source sprite per unit. Modest glow and a smooth fade, no extra
+   // full-screen layers; use actual atlas frames in chronological order.
+   const size=(skill?(phase===0?126:152):98)*timing.scale*(signature?.scale||1);
+   const index=Math.floor(Math.pow(timing.t,signature?.curve||1)*(a.frames-1));
+   ctx.save();ctx.globalAlpha=timing.alpha;
+   ctx.shadowColor=spriteTints[profile]||'#efd6a2';ctx.shadowBlur=skill?(signature?.glow||5):2;
+   // Filter the source cel only; never alter troop, cinematic or status colors.
+   if(signature&&!(v.cue||statusId)&&signature.hue)ctx.filter='hue-rotate('+signature.hue+'deg)';
+   painted=atlasCel(ctx,actualId,a,index,pos.x,pos.y+28,size,size);
+   if(painted&&timing.alpha>.01){
+     metrics.sourceFx++;metrics.bySourceFx[actualId]=(metrics.bySourceFx[actualId]||0)+1;metrics.byPhase[v.phase]=(metrics.byPhase[v.phase]||0)+1;
+     metrics.lastSprite={id:actualId,index,frames:a.frames,elapsed:v.elapsed,alpha:timing.alpha,phase:v.phase,hero:signature?.id||null,style:signature?.style??null,profile};
+   }
+   ctx.restore();
+ }
+ const show=v.actor&&phase<2||(v.hit||v.cue)&&phase>=2;
  if(show&&ready(fx)){
    ctx.save();ctx.globalAlpha=phase===3?.55:.88;ctx.globalCompositeOperation='screen';
-   if(cel(ctx,fx,row,phase,pos.x,pos.y+22,74,77,u.team==='e'))metrics.fx++;
+   if(!painted){
+     const timing=spriteTiming(v.elapsed,phase,Boolean(v.hit&&(v.cue||statusId)));
+     ctx.globalAlpha=timing.alpha;
+     if(cel(ctx,fx,row,phase,pos.x,pos.y+22,skill?100:82,skill?105:85,u.team==='e'))metrics.fx++;
+   }else metrics.fx++;
    ctx.restore();
  }
  // Ranged trail is anchored to actual native recorded hit targets.
- if(v.actor&&phase===1&&['archer','strategist','spear'].includes(f)){
-   const target=v.ev.hits?.[0]?.target;if(!target)return;
-   const end=coords(target);if(!end||!Number.isFinite(end.x))return;
+ if(v.actor&&phase===1&&(['archer','strategist'].includes(f)||k==='magic')){
+   const targets=targetRoles(v.ev,v.ev.hits||[]).filter(x=>x.role==='damage'&&!same(x.target,v.ev.attacker)).map(x=>x.target);for(const target of targets){
+   const end=coords(target);if(!end||!Number.isFinite(end.x))continue;
    const t=clamp((v.elapsed-220)/210,0,1),x=pos.x+(end.x-pos.x)*t,y=pos.y+(end.y-pos.y)*t-18-Math.sin(t*Math.PI)*22;
    const dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;
-   ctx.save();ctx.strokeStyle=f==='strategist'?'#b6e4ff':'#f6dd96';ctx.lineWidth=2.5;ctx.shadowBlur=7;ctx.shadowColor=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(x-dx/dist*21,y-dy/dist*21);ctx.lineTo(x,y);ctx.stroke();ctx.restore();metrics.projectiles++;
+   ctx.save();ctx.strokeStyle=f==='strategist'?'#b6e4ff':'#f6dd96';ctx.lineWidth=f==='strategist'?2.5:1.6;ctx.shadowBlur=5;ctx.shadowColor=ctx.strokeStyle;
+   // Ranged squads share the recorded target; extra trails are visual only.
+   const lanes=f==='archer'?[-7,0,7]:[0];
+   for(const lane of lanes){const ox=-dy/dist*lane,oy=dx/dist*lane;ctx.beginPath();ctx.moveTo(x+ox-dx/dist*21,y+oy-dy/dist*21);ctx.lineTo(x+ox,y+oy);ctx.stroke();metrics.projectiles++;}
+   ctx.restore();
+ }
  }
 }
+// R2 visual evidence: the legacy P4 aura is an opaque cropped illustration
+// (a visible gold rectangle in drum-support and morale-lock screenshots).
+// Native land combat already has exact source atlas FX. Do not stack the
+// old illustration over it. CL/naval/asset-load fallback stays unchanged.
+const legacyP41Aura=p41DrawAura;
+p41DrawAura=function(ctx,kind,x,y,progress,alpha,scale=1){
+ if(!battle||battle.mode==='cltq'||battle.nlContentC?.kind==='naval'||!premiumReady())
+  return legacyP41Aura.apply(this,arguments);
+ if(kind!==0)return; // exact D2 strike/heal/status sprites own these effects
+ // A drum is a rally, not a damaging explosion. Two small ground ripples;
+ // actual morale recipients are rendered separately from the native event.
+ const t=clamp(progress||0,0,1),a=clamp(alpha||0,0,1);
+ ctx.save();ctx.globalAlpha=a*.62;ctx.strokeStyle='#efca7a';ctx.lineWidth=2;
+ ctx.shadowColor='#e5b866';ctx.shadowBlur=5;
+ for(const r of [25+14*t,36+16*t]){
+  ctx.beginPath();ctx.ellipse(x,y+56,r,r*.30,0,0,Math.PI*2);ctx.stroke();
+ }
+ ctx.restore();
+};
+const legacyP41Trajectory=p41DrawTrajectory;
+p41DrawTrajectory=function(ctx,from,to,t,kind){
+ if(!battle||battle.mode==='cltq'||battle.nlContentC?.kind==='naval'||!premiumReady())
+  return legacyP41Trajectory.apply(this,arguments);
+ // Source D2 owns the actual projectile or melee approach, not an
+ // additional generic glowing orb over every attack.
+};
+// Source-native squads replace legacy drawing; fallback only if assets are unavailable.
+const legacyCoords=coords;
+coords=function(u){if((!Object.keys(sourceTroops).length&&!premiumReady())||battle?.mode==='cltq')return legacyCoords(u);const row=Math.floor(u.slot/3),col=u.slot%3;const desktop=!!document.querySelector('.nl-side-battle-cards');return {x:u.team==='p'?(desktop?200:176)+col*112:(desktop?856:880)-col*112,y:148+row*110};};
+// R1: troop silhouette strength follows recorded HP, never changes troops/HP.
+function identityFormation(points,u,v){
+ const current=recordedFrames.get(v.ev),timeline=battle?.replay?battle.report?.events:battle?.events;
+ const idx=current&&Array.isArray(timeline)?timeline.indexOf(current):-1;
+ const before=idx>0?timeline[idx-1]?.state:idx===0?(battle?.replay?battle.report?.opening:battle?.opening):null;
+ const old=before?.[u.team]?.find(x=>x.slot===u.slot);
+ // Do not remove figures before the actual contact. Preserve death poses.
+ const hp=(v.active&&(v.elapsed<430||v.action==='disappear')&&old)?old.hp:u.hp;
+ const ratio=clamp(Number(hp||0)/Math.max(1,Number(u.maxHp||1)),0,1);
+ const count=ratio<=0?1:Math.max(1,Math.ceil(points.length*ratio));
+ if(count>=points.length)return points;
+ return [...points].sort((a,b)=>Math.hypot(...a)-Math.hypot(...b)||a[1]-b[1]||a[0]-b[0]).slice(0,count).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+}
+function sourceSquadPosition(u,pos,v){
+ const f=family(u),target=(v.ev?.hits||[]).find(h=>h.target&&hitRole(h)==='damage'&&!same(h.target,u))?.target;let mx=0,my=0;
+ const moving=v.actor&&['infantry','spear','cavalry'].includes(f)&&target&&v.elapsed>=170&&v.elapsed<940;
+ if(moving){const end=coords(target),dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;const gap=document.querySelector('.nl-side-battle-cards')?(f==='spear'?132:f==='cavalry'?104:112):(f==='spear'?112:f==='cavalry'?76:94);const distance=Math.max(0,dist-gap);const q=clamp((v.elapsed-170)/260,0,1),back=clamp((940-v.elapsed)/290,0,1);const t=v.elapsed<430?(f==='cavalry'?q*q*(3-2*q):f==='spear'?Math.sin(q*Math.PI/2):q):v.elapsed<650?1:back*back*(3-2*back);mx=dx/dist*distance*t;my=dy/dist*distance*t;}
+ return {x:pos.x+mx,y:pos.y+my,moving:Boolean(moving&&v.elapsed<430)};
+}
+function sourceSquad(ctx,u,now,pos,v){
+ const f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id];if(!a||!ready(atlasImages.get(id)))return false;if(u.hp<=0&&!v.hit)return pos;
+ const row=Math.floor(u.slot/3),desktop=!!document.querySelector('.nl-side-battle-cards'),model={family:f,mountedVisual:f==='cavalry'},sz=desktop?premiumArt.height(model,true,row):(f==='cavalry'?53:42)*(0.86+row*.07),display=sourceSquadPosition(u,pos,v),{x,y}=display;
+ const dense=['infantry','spear','archer'].includes(f),dir=u.team==='e'?-1:1;const offsets=desktop?premiumArt.formation(model,u.team,true):(dense?[-1,0,1].flatMap(r=>[-1,0,1].map(c=>[(c*27+r*8)*dir,r*18])):[[0,-13],[-26,2],[26,2],[ -17,20],[17,20]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);ctx.save();if(v.action==='disappear')ctx.globalAlpha=1-v.frame*.23;
+ for(const [i,[dx,dy]] of identityFormation(offsets,u,v).entries()){const px=x+dx,py=y+dy+(desktop?8:22);ctx.fillStyle='rgba(12,20,13,.36)';ctx.beginPath();ctx.ellipse(px,py-2,sz*.19,2.7,0,0,Math.PI*2);ctx.fill();if(sourceTroopCel(ctx,u,f,{...v,moving:display.moving},px,py,sz,sz,i)){metrics.soldiers++;metrics.raster++;}}
+ ctx.restore();if(!document.querySelector('.nl-side-battle-cards')){const name=String(u.name||u.id||''),bx=x-39,by=y+38,hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp((u.morale||0)/100,0,1);ctx.save();ctx.textAlign='center';ctx.font='600 12px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#14201b';ctx.strokeText(name,x,y-38);ctx.fillStyle='#f7ead3';ctx.fillText(name,x,y-38);ctx.fillStyle='rgba(15,22,20,.84)';ctx.fillRect(x-30,y-31,60,5);ctx.fillStyle=u.team==='e'?'#d87b69':'#7ccce1';ctx.fillRect(x-30,y-31,60*hp,5);ctx.fillStyle='#efce87';ctx.fillRect(x-30,y-24,60*morale,2);ctx.restore();}metrics.groups++;metrics.byAction[v.action]=(metrics.byAction[v.action]||0)+1;metrics.byFamily[f]=(metrics.byFamily[f]||0)+1;return display;
+}
+// PREMIUM48 presentation consumes the native event and exact assigned appearance.
+// Keep sourceSquad as the fallback for excluded NPCs, naval units and load failures.
+function premiumSquad(ctx,u,now,pos,v){
+ const model=premiumModel(u);if(!model||!premiumReady()||battle?.nlContentC?.kind==='naval')return false;
+ if(u.hp<=0&&!v.hit)return pos;
+ const original=originalModel(u),useOriginal=originalReady(original);
+ const f=model.family,row=Math.floor(u.slot/3),mounted=model.mountedVisual||f==='cavalry';
+ // Tighter chibi silhouettes: enlarge desktop land figures, retain established narrow layout.
+ const sideCards=!!document.querySelector('.nl-side-battle-cards');
+ const size=premiumArt.height(model,sideCards,row);
+ const display=sourceSquadPosition(u,pos,v),{x,y}=display,offsets=premiumArt.formation(model,u.team,sideCards);
+ const team=u.team==='e'?'#e2816b':'#8ad9ee',cv={...v,moving:display.moving,family:f};
+ const figures=identityFormation(offsets,u,v);
+ if(useOriginal)metrics.originalExpectedTroops+=figures.length;else metrics.premiumExpectedTroops+=figures.length;
+ ctx.save();
+ for(const [i,[dx,dy]] of figures.entries()){
+  const px=x+dx,py=y+dy+8,celSize=size*(1+dy/1500);
+  ctx.save();ctx.globalAlpha=v.action==='disappear'?Math.max(.1,1-v.frame*.23):1;
+  ctx.fillStyle='rgba(8,13,15,.60)';ctx.beginPath();ctx.ellipse(px,py-1,mounted?12:8,2.5,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=team;ctx.globalAlpha*=.90;ctx.lineWidth=1.25;ctx.beginPath();ctx.ellipse(px,py+1,mounted?11:7.5,2.6,0,0,Math.PI);ctx.stroke();ctx.restore();
+  const pose=useOriginal?originalPaint(ctx,original,cv,px,py,celSize,i,now,u.team):null;
+  if(pose){
+   metrics.originalTroops++;metrics.soldiers++;metrics.raster++;
+   metrics.originalById[original.sourceId]=(metrics.originalById[original.sourceId]||0)+1;
+   metrics.originalByPose[pose]=(metrics.originalByPose[pose]||0)+1;
+  }else if(premiumArt.paint(ctx,premiumImage,premium48,model,cv,px,py,celSize,i,now,u.team)){
+   metrics.premiumTroops++;metrics.soldiers++;metrics.raster++;
+   metrics.premiumByModel[model.id]=(metrics.premiumByModel[model.id]||0)+1;
+   const frame=premiumArt.motion(cv,now,i,u.team).frame;
+   metrics.premiumByFrame[frame]=(metrics.premiumByFrame[frame]||0)+1;
+  }
+ }
+ ctx.restore();
+ // Read the native HP and morale values; team identity remains unambiguous
+ // even if a historical elite uniform or tier-IV armor has the enemy color.
+ if(!document.querySelector('.nl-side-battle-cards')){
+ const name=String(u.name||u.id||''),top=y-53,hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp((u.morale||0)/100,0,1);
+ ctx.save();ctx.textAlign='center';ctx.font='600 12px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#121e20';ctx.strokeText(name,x,top);ctx.fillStyle='#fff2d7';ctx.fillText(name,x,top);
+ ctx.fillStyle='rgba(11,20,20,.92)';ctx.fillRect(x-33,top+5,66,6);ctx.fillStyle=team;ctx.fillRect(x-33,top+5,66*hp,6);
+ ctx.fillStyle='#efce87';ctx.fillRect(x-33,top+12,66*morale,2);
+ const marks=model.sourceAppearanceId?4:model.visualTier||1;ctx.fillStyle=model.sourceAppearanceId?'#f4ca70':team;
+ for(let i=0;i<marks;i++)ctx.fillRect(x-(marks-1)*4+i*8-2,top+16,4,2);
+ ctx.restore();}metrics.groups++;if(useOriginal)metrics.originalGroups++;else metrics.premiumGroups++;metrics.byAction[v.action]=(metrics.byAction[v.action]||0)+1;metrics.byFamily[f]=(metrics.byFamily[f]||0)+1;
+ return display;
+}
+// Barracks: use the same genuine troop atlas as the battlefield, not a
+// placeholder badge. No troop selection, Save or battle-rule changes.
+let barracksDrawn=0,barracksScheduled=false;
+function paintBarracksTroops(){
+ barracksScheduled=false;
+ if(!Object.keys(sourceTroops).length)return;
+ for(const card of document.querySelectorAll('#view .nlw-unit')){
+  if(card.closest('.nl-pane-hidden,[hidden]')||card.querySelector('.nlw-source-preview'))continue;
+  const crest=card.querySelector('.nlw-crest');if(!crest)continue;
+  const familyClass=[...crest.classList].find(v=>v.startsWith('nlw-family-'))||'';
+  const type=familyClass.replace('nlw-family-','');
+  const name=(card.querySelector('.nlw-txt b')?.textContent||'').toLowerCase();
+  const mapping={infantry:'BZ1000',spear:'BZ2000',cavalry:'BZ3000',archer:'BZ4000',strategist:'BZ5100',drum:'BZ5230',dancer:'BZ5000'};
+  const id=(/trống|đánh trống|cổ vũ/.test(name)?'BZ5230':/vũ cơ|ca cơ/.test(name)?'BZ5000':mapping[type]||'BZ1000')+'_1';
+  const a=sourceTroops[id],im=a&&atlasImages.get(id);
+  if(!a||!ready(im))continue;
+  const preview=document.createElement('canvas');preview.width=100;preview.height=100;
+  preview.className='nlw-source-preview';preview.dataset.sourceAtlas=id;
+  preview.setAttribute('role','img');preview.setAttribute('aria-label','Hình binh chủng trong chiến đấu');
+  const ctx=preview.getContext('2d'),idle=a.clips.idle||a.clips.stand||a.clips.attack;
+  if(!ctx||!idle?.length||!atlasCel(ctx,id,a,idle[0],50,95,79,88))continue;
+  crest.replaceWith(preview);barracksDrawn++;
+ }
+}
+function scheduleBarracks(){
+ if(barracksScheduled)return;barracksScheduled=true;
+ if(window.__NL_UI_FRAME__)window.__NL_UI_FRAME__.enqueue('troop-catalogue',80,paintBarracksTroops);else requestAnimationFrame(paintBarracksTroops);
+}
+const barracksRoot=document.getElementById('view');
+if(barracksRoot){
+ new MutationObserver(scheduleBarracks).observe(barracksRoot,{childList:true});
+ for(const id of Object.keys(sourceTroops))atlasImages.get(id)?.addEventListener('load',scheduleBarracks,{once:true});
+ document.addEventListener('nl:screen-page-changed',scheduleBarracks);scheduleBarracks();
+}
+
+
+let premiumPreviewTimer=0;
+function premiumPaintHeroTroops(){
+ for(const c of document.querySelectorAll('#view .nlh-stage-troop,#view .nl-deploy-army')){if(!c.isConnected||c.closest('.nl-pane-hidden,[hidden]')||!c.offsetWidth)continue;
+ const u={team:'p',troop:c.dataset.premiumTroop,branch:c.dataset.premiumBranch},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImages.get(id);
+ const ctx=c.getContext('2d');if(!ctx)continue;
+ ctx.clearRect(0,0,c.width,c.height);
+ // E01 desktop formation only: reuse the exact battle appearance resolver
+ // and existing two-pose atlas. Neither this preview nor its fallback
+ // creates units, events or writes game state.
+ if(c.dataset.e01Appearance&&c.closest('[data-e01-premium]')){
+  let appearance;try{appearance=JSON.parse(c.dataset.e01Appearance);}catch(_e){}
+  const model=premiumModel(appearance);
+  if(model&&premiumReady()){
+   const now=performance.now(),v={action:'idle',elapsed:0,actor:false,moving:false};
+   const mounted=model.mountedVisual||model.family==='cavalry',height=mounted?83:94;
+   const original=originalModel(appearance),useOriginal=originalReady(original);
+   let painted=0;for(const [i,[dx,dy]] of premiumArt.formation(model,'p').entries()){
+    const x=c.width/2+dx*3.4,y=c.height*.60+dy*3.25;
+    ctx.fillStyle='#11151688';ctx.beginPath();ctx.ellipse(x,y+2,mounted?31:25,7,0,0,Math.PI*2);ctx.fill();
+    if(useOriginal?originalPaint(ctx,original,v,x,y,height,i,now,'p'):premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,height,i,now,'p'))painted++;
+   }
+   c.dataset.e01Model=model.id;c.dataset.e01ArtSource=useOriginal?'original-chibi':'premium48';c.dataset.e01Painted=String(painted);continue;
+  }
+  delete c.dataset.e01Model;c.dataset.e01Painted='0';
+ }
+ const pose=c.dataset.nlA02Pose||'idle',clip=a&&((pose==='hit'&&(a.clips.hit||a.clips.hurt))||a.clips[pose]||a.clips.idle||a.clips.attack);const frame=Math.floor(performance.now()/130);
+ const points=Array.from({length:9},(_,i)=>[145+(i%3)*86+Math.floor(i/3)*12,174+Math.floor(i/3)*67]);
+ for(const [i,[x,y]] of points.entries()){ctx.fillStyle='#060b1460';ctx.beginPath();ctx.ellipse(x,y+5,24,6,0,0,Math.PI*2);ctx.fill();if(a&&ready(im)&&clip?.length)atlasCel(ctx,id,a,clip[(frame+i)%clip.length],x,y,88,88);else rasterCel(ctx,f,'p',{action:'idle',frame:frame%4,moving:false,elapsed:0},x,y,88,88,i);}
+ }
+}
+
+const nlA02SourcePainter=premiumPaintHeroTroops;
+premiumPaintHeroTroops=function(){
+ nlA02SourcePainter();
+ for(const c of document.querySelectorAll('#view .nl-a02-mini-sprite')){
+  if(!c.isConnected||c.closest('.nl-pane-hidden,[hidden]')||!c.offsetWidth)continue;
+  const ctx=c.getContext('2d');if(!ctx)continue;ctx.clearRect(0,0,c.width,c.height);
+  const u={team:'p',troop:c.dataset.premiumTroop},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImages.get(id),clip=a&&(a.clips.idle||a.clips.stand||a.clips.attack);
+  const frame=Math.floor(performance.now()/160);
+  if(a&&ready(im)&&clip?.length&&atlasCel(ctx,id,a,clip[frame%clip.length],50,108,90,102)){c.dataset.sourceAtlas=id;}
+  else {delete c.dataset.sourceAtlas;rasterCel(ctx,f,'p',{action:'idle',frame:frame%4,moving:false,elapsed:0},50,104,90,102,0);}
+ }
+};
+premiumPreviewTimer=setInterval(premiumPaintHeroTroops,120);
+
+/* BT04–07: rendered troop coordinates and native hit receipt. */
+const btPositions=new WeakMap();
+window.__NL_BT_PICK__=(x,y)=>{
+ if(!battle)return '';const rows=btPositions.get(battle);if(!rows)return '';
+ let best='',distance=Infinity;
+ for(const [key,p] of rows){const [side,slot]=key.split(':');if(!battle[side]?.some(u=>String(u.slot)===slot&&u.hp>0))continue;const dx=x-p.x,dy=y-(p.y-18),d=(dx/51)**2+(dy/56)**2;if(d<=1&&d<distance){best=key;distance=d;}}
+ return best;
+};
+window.__NL_BT_ACTION__=()=>{
+ const c=battle?.current;if(!c?.attacker)return null;const event=recordedFrames.get(c),targets=new Map();
+ for(const h of displayHits(c)){const u=h.target;if(!u)continue;const key=u.team+':'+u.slot,role=hitRole(h);if(!targets.has(key)||role==='damage')targets.set(key,{team:u.team,slot:u.slot,role});}
+ return {actorKey:c.attacker.team+':'+c.attacker.slot,actor:String(c.attacker.name||event?.actor||''),name:String(event?.skill||c.skill||(event?.mode==='drum'?'Cổ vũ':event?.mode==='stunned'?'Mất lượt':'Đánh thường')),targets:[...targets.values()]};
+};
+function btDrawIdentity(ctx,u,pos){
+ if(!document.querySelector('.nl-side-battle-cards')||battle?.nlContentC?.kind==='naval')return;
+ let rows=btPositions.get(battle);if(!rows){rows=new Map();btPositions.set(battle,rows);}
+ const key=u.team+':'+u.slot;if(u.hp<=0){rows.delete(key);return;}rows.set(key,{x:pos.x,y:pos.y});
+ const x=pos.x,y=pos.y-57,team=u.team==='e'?'#f5a095':'#a9e9eb',focused=window.__NL_BT_FOCUS__?.()===key,hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp(Number(u.morale||0)/Math.max(100,Number(u.nlSourceMoraleCap)||100),0,1);
+ ctx.save();
+ if(focused){ctx.strokeStyle='#ffe4a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,pos.y+30,50,15,0,0,Math.PI*2);ctx.stroke();}
+ ctx.font='700 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(18,19,22,.92)';ctx.fillRect(x-48,y-12,96,23);ctx.strokeStyle=focused?'#ffe4a1':team;ctx.lineWidth=.8;ctx.strokeRect(x-48,y-12,96,23);
+ ctx.fillStyle='#fff5df';ctx.fillText(String(u.name||u.id||''),x,y-2,91);
+ ctx.fillStyle='#515054';ctx.fillRect(x-44,y+1,88,4);ctx.fillRect(x-44,y+7,88,2);
+ ctx.fillStyle=team;ctx.fillRect(x-44,y+1,88*hp,4);ctx.fillStyle='#f5ca65';ctx.fillRect(x-44,y+7,88*morale,2);
+ ctx.restore();
+}
+
 const oldDraw=drawUnit;
 drawUnit=function(ctx,u,now){
  if(!u||!battle||battle.mode==='cltq'||!Number.isFinite(now))return oldDraw.apply(this,arguments);
  const pos=coords(u);if(!pos||!Number.isFinite(pos.x)||!Number.isFinite(pos.y))return oldDraw.apply(this,arguments);
  const v=visual(u,now);
- companions(ctx,u,now,pos,v);
- oldDraw.apply(this,arguments);
- effects(ctx,u,now,pos,v);
+ const display=premiumSquad(ctx,u,now,pos,v)||sourceSquad(ctx,u,now,pos,v);
+ if(!display){companions(ctx,u,now,pos,v);oldDraw.apply(this,arguments);}
+ effects(ctx,u,now,display||pos,v);
+ btDrawIdentity(ctx,u,display||pos);
 };
 if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
- ready:()=>[...sheets.values()].every(ready)&&ready(fx)&&ready(p41)&&ready(p5),count:()=>sheets.size,
+ ready:()=>premiumReady()&&[...sheets.values()].every(ready)&&ready(fx)&&ready(p41)&&ready(p5)&&[...privateAtlases.values()].every(a=>ready(a.im)),count:()=>sheets.size,
+ originalChibiReady:()=>Object.keys(originalChibi).length===18&&Object.values(originalChibi).every(originalReady),
+ originalChibiResolve:u=>originalModel(u)?.sourceId||null,
+ originalChibiProbe:(u,action=false)=>{
+  const m=originalModel(u);if(!originalReady(m))return null;
+  const c=document.createElement('canvas');c.width=c.height=160;const ctx=c.getContext('2d');
+  const v={action:action?'attack':'idle',actor:action,elapsed:action?520:0};
+  const pose=originalPaint(ctx,m,v,80,145,128,0,0,u.team||'p');
+  const data=ctx.getImageData(0,0,160,160).data;let alpha=0,hash=2166136261;
+  for(let i=0;i<data.length;i++){if(i%4===3&&data[i]>24)alpha++;hash=Math.imul(hash^data[i],16777619)>>>0;}
+  return {sourceId:m.sourceId,pack:m.pack,pose,alpha,hash};
+ },
+ premium48Ready:premiumReady,
+ premium48ModelCount:()=>Object.keys(premium48?.models||{}).length,
+ premium48Resolve:u=>premiumModel(u)?.id||null,
+ premium48Layout:u=>{const m=premiumModel(u);return m?{id:m.id,family:m.family,wide:!!(m.mountedVisual||m.family==='cavalry'),points:premiumArt.formation(m,u.team),footOffset:8,labelBaseline:-53,slotPitch:110}:null;},
+ premium48DesktopScaleProbe:(u,action=false)=>{
+  const model=premiumModel(u);if(!model||!premiumReady())return null;
+  const c=document.createElement('canvas');c.width=c.height=180;const ctx=c.getContext('2d',{willReadFrequently:true});
+  const team=u.team||'p',points=premiumArt.formation(model,team,true),height=premiumArt.height(model,true,2);
+  const v={action:action?'attack':'idle',actor:action,elapsed:action?430:0};
+  const masks=[],counts=[];
+  // Resting/attack silhouette check uses the exact runtime atlas and painter.
+  // Equal time and phase intentionally exclude charge translation between squads.
+  for(const [dx,dy] of points){
+   ctx.clearRect(0,0,180,180);
+   premiumArt.paint(ctx,premiumImage,premium48,model,v,90+dx,90+dy+8,height*(1+dy/1500),0,0,team);
+   const raw=ctx.getImageData(0,0,180,180).data,mask=new Uint8Array(180*180);
+   let n=0;for(let k=0;k<mask.length;k++){mask[k]=raw[k*4+3]>=128?1:0;n+=mask[k];}
+   masks.push(mask);counts.push(n);
+  }
+  let overlap=0;for(let i=0;i<masks.length;i++)for(let j=i+1;j<masks.length;j++){
+   let n=0;for(let k=0;k<masks[i].length;k++)n+=masks[i][k]&masks[j][k];
+   overlap=Math.max(overlap,n/Math.max(1,Math.min(counts[i],counts[j])));
+  }
+  return {id:model.id,height,points,minAlpha:Math.min(...counts),overlap};
+ },
+ premium48Probe:(u,action=false)=>{
+  const model=premiumModel(u);if(!model||!premiumReady())return null;
+  const c=document.createElement('canvas');c.width=240;c.height=130;const ctx=c.getContext('2d');
+  const v={action:action?'attack':'idle',actor:action,elapsed:action?300:0};
+  if(!premiumArt.paint(ctx,premiumImage,premium48,model,v,120,110,110,0,1000,u.team||'p'))return null;
+  const data=ctx.getImageData(0,0,c.width,c.height).data;let alpha=0,hash=2166136261;
+  for(let i=0;i<data.length;i++){if(i%4===3&&data[i]>24)alpha++;hash=Math.imul(hash^data[i],16777619)>>>0;}
+  return {id:model.id,index:model.frames[action?1:0].index,alpha,hash};
+ },
+ premium48LegacyProbe:()=>{
+  const c=document.createElement('canvas');c.width=96;c.height=96;
+  const id='BZ1000_1',a=sourceTroops[id];if(!a)return null;
+  return atlasCel(c.getContext('2d'),id,a,a.clips.idle[0],48,90,88,88);
+ },
+ sourceAtlasCount:()=>Object.keys(sourceTroops).length||privateAtlases.size,
+ nativeSourceRenderer:()=>Object.keys(sourceTroops).length>0,
+ barracksPreviews:()=>document.querySelectorAll('#view .nlw-source-preview').length,
+ barracksCumulative:()=>barracksDrawn,
+ sourceEffectCount:()=>Object.keys(sourceEffects).length,
+ sourceInventory:()=>fxInventory.map(x=>({...x})),
+ semanticProfiles:()=>JSON.parse(JSON.stringify(semanticProfiles)),
+ heroSpriteSignatures:()=>Object.keys(heroSpriteRegistry).map(heroSpriteSignature),
+ heroSpriteSignature:id=>heroSpriteSignature(id),
+ semanticProfile:(ev,f,k)=>semanticProfile(ev,f,k),
+ actionProfile,targetRoles,hitRole,statusFx,
+ skillAuditRecords:id=>({base:P2_SKILLS[id]||NL_GAME_DATA.skills.heroById?.[id]||NL_GAME_DATA.skills.hero207ById?.[id]||NL_CONTENT_C.heroes.find(h=>h.id===id)?.descriptor||null,awakening:NL_CONTENT_C.awakeningSkills?.[id]?.stages||{}}),
+ spriteTiming:(elapsed,phase,secondary=false)=>spriteTiming(elapsed,phase,secondary),
+ sourceReady:()=>premiumReady()&&Object.keys(sourceTroops).every(id=>ready(atlasImages.get(id)))&&[...liveFxIds].filter(id=>sourceEffects[id]).every(id=>ready(atlasImages.get(id))),
  raster:()=>({p41:[p41.naturalWidth,p41.naturalHeight],p5:[p5.naturalWidth,p5.naturalHeight]}),
- visual:(u,now)=>{const v=visual(u,now);return {action:v.action,phase:v.phase,actor:v.actor,hit:v.hit,sheet:sheet(u)}},
+ sourcePosition:(u,now)=>sourceSquadPosition(u,coords(u),visual(u,now)),
+ identityCount:(u,now,n=9)=>identityFormation(Array.from({length:n},(_,i)=>[i%3-1,Math.floor(i/3)-1]),u,visual(u,now)).length,
+ layout:(f,team)=>squadLayout(f,team),advance:(elapsed,f,team)=>advance({actor:true,elapsed},f,team),
+ visual:(u,now)=>{const v=visual(u,now);return {action:v.action,phase:v.phase,actor:v.actor,hit:v.hit,damage:v.damage,sheet:sheet(u)}},
  metrics:()=>JSON.parse(JSON.stringify(metrics)),
 });
 })(); // === END NL-ART-D2-V1 ===

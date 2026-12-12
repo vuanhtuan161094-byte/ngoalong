@@ -1,0 +1,12 @@
+# E04 F03 — Exact asset native integration (2026-12-06)
+
+Status: GROUP F FINAL ACCEPTED — ART AND UI LOCKED. Owner approved F03 exact-asset mockup; F01/F02/F04/F05 accepted unchanged. No new asset generation. Source pack: assets/ngoalong/ui/royal-crimson/city-modular-runtime.json (embedded WebP). Mapping: capital=nl_city_hall; outpost=barracks; farm=farm; river=nl_city_naval_port; mine=mine; village=nl_city_residence; pass=art_gate; fort=walls; city=nl_city_state_office; capital2=nl_city_manor. Existing inline native coordinates and route SVG retained; labels/status and command panes retained. Desktop QA clicks each native map node, verifies exact source image and graph, and returns via the native building detail back button instead of clicking hidden map hotspots. No gameplay, Save v5, battle, route topology or action changes. The approved mockup PNG itself is not tracked in this commit; mapping is based on the recorded approval and existing pack. Runtime evidence reviewed; group F is closed.
+
+## Final acceptance — 2026-12-06 (UTC+7)
+
+- Owner authorized conditional final lock after Desktop #133, CI #670, and F03 runtime image review. Both exact-SHA workflows completed successfully; City Visual #14 also passed.
+- Accepted source SHA: `8fbcf9ea39ab76b4066079e6638d274dd6fe710f`. Desktop run: https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47556170754 ; CI run: https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47556170731 .
+- Exact-SHA JPG gallery artifact 15947763966 downloaded and F03-runtime.jpg visually reviewed at 1280x720. SHA-256 verified: `729a76538e07f558889359d7467c6a69069f4e9974c162590781325d098a6997`. Manifest confirms 10 native nodes, 18 routes, exact asset mapping, 10 native clicks and Save v5. No blocking visual issue identified. The approved mockup PNG was not tracked; acceptance is based on the actual runtime image and native evidence, not a pixel-identical mockup comparison.
+- F01/F02/F04/F05 retain owner acceptance unchanged; F03 accepted. **F01–F05 LOCKED.** No further art/UI polish for group F. Preserve gameplay, route topology, assets and native actions.
+- Current branch before documentation lock was `2b78cc075014d9afb2dd27bfa25dd3798e78beb0`, one Premium48 combat commit beyond accepted SHA; F03 integration files unchanged in that diff. The lock is documentation-only, not a new runtime test of the later combat commit.
+- Next scope: group G (G01–G07) runtime review only; no group F reopening, no main merge, no Codex Cloud. ONE GAME, Save v5, Web only.

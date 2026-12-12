@@ -67,7 +67,7 @@ p2Unit=function(id,team,slot,stage){
    if(Number.isFinite(u[prop]))u[prop]=Math.max(1,Math.round(u[prop]*nlwB4Factor(prop,k[source],troop.tier)));
  }
  u.nlClassicWebUnit=troop.id;u.nlClassicWebName=troop.name;
- u.nlClassicWebAbility=troop.ability;u.nlClassicWebPattern=troop.skillPattern;
+ u.nlClassicWebAbility=troop.ability;u.nlClassicWebPattern=troop.skillPattern;u.nlClassicWebTier=troop.tier;
  u.troop=troop.ability==='drum'?'drum':troop.ability==='dancer'?'dancer':troop.family;
  u.type=troop.family==='spear'?'infantry':troop.family;
  if(troop.ability==='drum'||troop.ability==='dancer')u.type='support';
@@ -86,9 +86,10 @@ p2Skill=function(actor){
  const descriptor=nlwB4PriorSkill(actor);
  if(!actor||actor.team!=='p'||battle?.mode!=='campaign'||!descriptor)return descriptor;
  const kind=actor.nlClassicWebPattern;
- if(['row','column','back'].includes(kind)&&descriptor.pattern==='single')
-   return {...descriptor,pattern:kind,mult:descriptor.mult*.75};
- return descriptor;
+ let out={...descriptor};
+ if(['row','column','back'].includes(kind)&&out.pattern==='single'){out.pattern=kind;out.mult*=.75;}
+ if(actor.nlClassicWebAbility==='control'&&out.pattern!=='heal'&&!out.apply){out.apply='daze';out.applyChance=.18+.03*(actor.nlClassicWebTier||1);}
+ return out;
 };
 const nlwB4PriorHit=p2Hit;
 p2Hit=function(actor,target,kind,mult=1,opts={}){
@@ -96,29 +97,91 @@ p2Hit=function(actor,target,kind,mult=1,opts={}){
  if(actor.team==='p'&&actor.nlClassicWebAbility==='crit'&&['physical','tactic'].includes(kind))
    opts={...opts,crit:(opts.crit||0)+.045};
  if(target.team==='p'&&target.nlClassicWebAbility==='guard'&&kind==='physical')mult*=.93;
+ // Counter specialists exploit an existing matchup advantage; no extra hit or retaliation resolver.
+ if(actor.team==='p'&&actor.nlClassicWebAbility==='counter'&&typeof p3CounterFactor==='function'&&p3CounterFactor(actor.troop,target.troop)>1)mult*=1.12;
  return nlwB4PriorHit(actor,target,kind,mult,opts);
 };
 // Original 2D courtyard art: project-generated, NOT a source-game image.
 const NLW_B4_BACKGROUND=new Image();
 NLW_B4_BACKGROUND.src='data:image/webp;base64,__NL_B4_IMAGE_BASE64__';
+const NLW_B4_ALTERNATES=__NL_WLY2_BATTLE_ALTERNATES__.map(src=>{const im=new Image();im.src=src;return im;});
+// Approved original R1 art: campaign land only; other modes retain their terrain.
+const nlwB4AncientPve=new Image();
+nlwB4AncientPve.src='data:image/webp;base64,__NL_B4_ANCIENT_PVE_BASE64__';
+const nlwB4AncientEligible=b=>b?.mode==='campaign'&&b?.nlContentC?.kind!=='naval';
+const nlwB4AncientReady=()=>nlwB4AncientPve.complete&&nlwB4AncientPve.naturalWidth===1056&&nlwB4AncientPve.naturalHeight===480;
+let nlwB4LastTerrain='none';
 const nlwB4PriorBackground=drawBackground;
+// COMBAT R2: grade only terrain, never the live canvas, units or effects.
+const nlwB4GradedTerrain=new WeakMap();
+function nlwB4GradeTerrain(image){
+ let layer=nlwB4GradedTerrain.get(image);if(layer)return layer;
+ layer=document.createElement('canvas');layer.width=1056;layer.height=480;
+ const g=layer.getContext('2d');
+ g.filter='saturate(0.72) brightness(0.88) contrast(0.96)';
+ g.drawImage(image,0,0,1056,480);g.filter='none';
+ g.fillStyle='rgba(44,35,28,0.08)';g.fillRect(0,0,1056,480);
+ const light=g.createRadialGradient(528,258,100,528,258,560);
+ light.addColorStop(0,'rgba(231,214,171,0.045)');
+ light.addColorStop(0.52,'rgba(24,38,38,0.025)');
+ light.addColorStop(1,'rgba(12,23,28,0.32)');
+ g.fillStyle=light;g.fillRect(0,0,1056,480);
+ const depth=g.createLinearGradient(0,0,0,480);
+ depth.addColorStop(0,'rgba(20,32,38,0.18)');
+ depth.addColorStop(0.28,'rgba(20,32,38,0)');
+ depth.addColorStop(0.82,'rgba(20,32,38,0)');
+ depth.addColorStop(1,'rgba(20,28,32,0.16)');
+ g.fillStyle=depth;g.fillRect(0,0,1056,480);
+ nlwB4GradedTerrain.set(image,layer);return layer;
+}
+// COMBAT R3: an original matte battlefield stage over the existing terrain.
+ // Retain the scenic upper edge and stage identity; let the actual troops,
+ // nameplates, portraits and native effects own contrast in the combat area.
+ const nlwB4QuietTerrain=new WeakMap();
+ function nlwB4StageTerrain(image){
+  let layer=nlwB4QuietTerrain.get(image);if(layer)return layer;
+  layer=document.createElement('canvas');layer.width=1056;layer.height=480;
+  const g=layer.getContext('2d');
+  g.filter='saturate(0.42) brightness(0.72) contrast(0.80) blur(2px)';
+  g.drawImage(image,0,0,1056,480);g.filter='none';
+  const earth=g.createLinearGradient(0,0,0,480);
+  earth.addColorStop(0,'rgba(27,35,35,0.05)');
+  earth.addColorStop(0.18,'rgba(37,43,40,0.22)');
+  earth.addColorStop(0.35,'rgba(53,57,49,0.77)');
+  earth.addColorStop(0.62,'rgba(53,56,49,0.88)');
+  earth.addColorStop(1,'rgba(42,47,45,0.92)');
+  g.fillStyle=earth;g.fillRect(0,0,1056,480);
+  // Broad, barely visible atmospheric light, not bright tile lines or props.
+  const haze=g.createRadialGradient(528,255,60,528,255,620);
+  haze.addColorStop(0,'rgba(186,165,116,0.075)');
+  haze.addColorStop(0.58,'rgba(120,123,99,0.025)');
+  haze.addColorStop(1,'rgba(10,18,25,0.30)');
+  g.fillStyle=haze;g.fillRect(0,0,1056,480);
+  nlwB4QuietTerrain.set(image,layer);return layer;
+ }
 drawBackground=function(ctx,now){
- if(!NLW_B4_BACKGROUND.complete||NLW_B4_BACKGROUND.naturalWidth<1)
+ const ancient=nlwB4AncientEligible(battle)&&nlwB4AncientReady();
+ if(!ancient&&(!NLW_B4_BACKGROUND.complete||NLW_B4_BACKGROUND.naturalWidth<1)){
+   if(window.__P2_ENABLE_QA__)nlwB4LastTerrain='fallback';
    return nlwB4PriorBackground(ctx,now);
- ctx.save();ctx.drawImage(NLW_B4_BACKGROUND,0,0,1056,480);
- ctx.fillStyle='rgba(3,21,23,.17)';ctx.fillRect(0,0,1056,480);
- let shade=ctx.createLinearGradient(0,0,0,125);shade.addColorStop(0,'rgba(4,17,19,.75)');shade.addColorStop(1,'rgba(4,17,19,0)');
- ctx.fillStyle=shade;ctx.fillRect(0,0,1056,125);
+ }
+ const backgrounds=[NLW_B4_BACKGROUND,...NLW_B4_ALTERNATES],stage=Number(battle?.stage?.id||battle?.stageId||battle?.stage||1)||1;
+ const bg=backgrounds[(Math.max(1,stage)-1)%backgrounds.length];const selected=bg.complete&&bg.naturalWidth?bg:NLW_B4_BACKGROUND;
+ const land=battle?.mode!=='cltq'&&battle?.nlContentC?.kind!=='naval';
+ ctx.save();ctx.drawImage(ancient?nlwB4GradeTerrain(nlwB4AncientPve):land?nlwB4StageTerrain(selected):nlwB4GradeTerrain(selected),0,0,1056,480);
+ if(window.__P2_ENABLE_QA__)nlwB4LastTerrain=ancient?'ancient-pve-r1':land?'land-r3':'legacy-r2';
+ const sideCards=!!document.querySelector('.nl-side-battle-cards'),shadeH=sideCards?54:125;
+ let shade=ctx.createLinearGradient(0,0,0,shadeH);shade.addColorStop(0,sideCards?'rgba(4,17,19,.32)':'rgba(4,17,19,.75)');shade.addColorStop(1,'rgba(4,17,19,0)');
+ ctx.fillStyle=shade;ctx.fillRect(0,0,1056,shadeH);
  ctx.textAlign='center';ctx.font='bold 17px Georgia';ctx.fillStyle='#f7e3ba';
  ctx.shadowColor='#132126';ctx.shadowBlur=5;
- ctx.fillText((NATIONS[game.nation]?.name||'ĐỒNG MINH').toUpperCase()+' QUÂN',190,43);
- ctx.fillText('QUÂN ĐỊCH',858,43);ctx.font='bold 27px Georgia';ctx.fillText('VS',526,51);
+ if(!document.querySelector('.nl-premium-versus')){ctx.fillText((NATIONS[game.nation]?.name||'ĐỒNG MINH').toUpperCase()+' QUÂN',190,43);ctx.fillText('QUÂN ĐỊCH',858,43);ctx.font='bold 27px Georgia';ctx.fillText('VS',526,51);}
  ctx.restore();
 };
 const nlwB4PriorDrawUnit=drawUnit;
 drawUnit=function(ctx,unit,now){
  nlwB4PriorDrawUnit(ctx,unit,now);
- if(!unit?.nlClassicWebName)return;
+ if(!unit?.nlClassicWebName||document.querySelector('.nl-side-battle-cards'))return;
  const pos=coords(unit);ctx.save();ctx.textAlign='center';ctx.font='bold 10px sans-serif';
  ctx.lineWidth=3;ctx.strokeStyle='rgba(7,19,19,.85)';ctx.fillStyle='#fff1cb';
  ctx.strokeText(unit.nlClassicWebName,pos.x,pos.y+61);ctx.fillText(unit.nlClassicWebName,pos.x,pos.y+61);
@@ -137,7 +200,9 @@ function nlwB4Glyph(u){return '<span class="nlw-crest nlw-family-'+u.family+' nl
 let nlwB4ActiveFamily='all',nlwB4Search='',nlwB4SelectedHero='',nlwB4Page=0;
 function nlwB4Panel(){
  const known=game.roster.filter(id=>game.hero?.[id]);
- if(!known.includes(nlwB4SelectedHero))nlwB4SelectedHero=known[0]||'';
+ const shared=game.heroDevelopment?.selectedHero;
+ if(known.includes(shared))nlwB4SelectedHero=shared;
+ else if(!known.includes(nlwB4SelectedHero))nlwB4SelectedHero=known[0]||'';
  const phrase=nlwB4Search.trim().toLocaleLowerCase('vi-VN');
  const list=NLW_B4.troops.filter(u=>
    (nlwB4ActiveFamily==='all'||u.family===nlwB4ActiveFamily)&&
@@ -148,7 +213,7 @@ function nlwB4Panel(){
  const tabs=[['all','Toàn bộ'],...Object.entries(NLW_B4_FAMILIES)];
  return '<section class="panel mini-box nlw-panel" data-nlw-b4-panel="troops">'+
  '<div class="nlw-title"><span class="nlw-seal">兵</span><div><h3>Ngũ Đại Binh Hệ · 55 Quân Chủng</h3><p class="tiny">5 cơ bản · 10 cấp hai · 40 cấp ba · Dữ liệu tên và chỉ số tham chiếu Lequ 2018; hiệu lực trận đánh thiết kế mô phỏng.</p></div></div>'+
- '<div class="nlw-toolbar"><label>Võ tướng <select data-nlw-hero>'+known.map(id=>'<option value="'+esc(id)+'" '+(id===nlwB4SelectedHero?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select></label>'+
+ '<div class="nlw-toolbar"><label>Võ tướng <select data-nlw-hero>'+(window.__NL_RENDER_ROSTER_OPTIONS__?.(known,nlwB4SelectedHero,id=>HEROES[id]?.name||id)??known.map(id=>'<option value="'+esc(id)+'" '+(id===nlwB4SelectedHero?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join(''))+'</select></label>'+
  '<span class="nlw-current">'+esc(selected?'Đang chỉ huy: '+selected.name:'Chưa chọn quân chủng cổ điển')+'</span></div>'+
  '<div class="nlw-tabs">'+tabs.map(([id,n])=>'<button class="dark-button '+(id===nlwB4ActiveFamily?'picked':'')+'" data-nlw-filter="'+id+'">'+esc(n)+'</button>').join('')+'</div>'+
  '<label class="nlw-search">Tìm quân chủng <input type="search" data-nlw-search value="'+esc(nlwB4Search)+'" placeholder="Ví dụ: Hổ Báo Kỵ / 舞姬"></label>'+
@@ -157,42 +222,123 @@ function nlwB4Panel(){
      fee=nlwB4Cost(u.tier);
    return '<article class="nlw-unit" data-nlw-unit="'+esc(u.id)+'">'+nlwB4Glyph(u)+
    '<div class="nlw-txt"><b>'+esc(u.name)+'</b><small>'+esc(u.sourceName)+' · '+esc(u.familyName)+' · cấp '+u.tier+'</small>'+
-   '<small>'+esc(({drum:'Cổ vũ sĩ khí',dancer:'Nhiễu loạn sĩ khí',line:'Đòn lan tuyến',back:'Tập kích hậu quân',guard:'Chống đỡ',crit:'Đòn chí mạng',counter:'Phản kích',control:'Kiềm chế',standard:'Công thủ cân bằng'})[u.ability]||'Hỗ trợ')+'</small></div>'+
+   '<small>'+esc(({drum:'Cổ vũ sĩ khí',dancer:'Nhiễu loạn sĩ khí',line:'Đòn lan tuyến',back:'Tập kích hậu quân',guard:'Chống đỡ',crit:'Đòn chí mạng',counter:'Tăng 12% sát thương khi khắc chế',control:'Chiến pháp có xác suất choáng',standard:'Công thủ cân bằng'})[u.ability]||'Hỗ trợ')+'</small></div>'+
    '<button class="gold-button" data-nlw-choose="'+esc(u.id)+'" '+(!ready||owned?'disabled':'')+'>'+
      (owned?'Đang dùng':level<u.tier?'Doanh Trại '+u.tier:'Chọn'+(fee?' · '+fmt(fee)+' Bạc':''))+'</button></article>';
  }).join('')+'</div>'+(!shown.length?'<p class="tiny">Không có kết quả.</p>':'')+
  '<div class="nlw-page"><button class="dark-button" data-nlw-page="prev" '+(nlwB4Page===0?'disabled':'')+'>◀ Trước</button>'+
  '<span>Trang '+(nlwB4Page+1)+'/'+(pageMax+1)+' · '+list.length+' loại quân</span>'+
  '<button class="dark-button" data-nlw-page="next" '+(nlwB4Page>=pageMax?'disabled':'')+'>Sau ▶</button></div>'+
- '<p class="tiny">Khi chuyển quân, đội hình và quân số vẫn giữ nguyên; chỉ số, chức năng dòng quân được áp dụng trong P2 và không tính hai lần. Cấp Doanh Trại/phí chuyển do dự án mô phỏng.</p></section>';
+ '<p class="tiny">Khi chuyển quân, đội hình và quân số vẫn giữ nguyên; chỉ số, chức năng dòng quân được áp dụng trong P2 và không tính hai lần. Cấp Doanh Trại/phí chuyển và hiệu ứng chiến thuật do dự án mô phỏng.</p></section>';
 }
 const nlwB4PriorBarracks=renderBarracks;
-renderBarracks=function(){return nlwB4PriorBarracks()+nlwB4Panel();};
-function nlwB4FormationPanel(){
- const current=NLW_B4.formations.find(f=>game.formation===f.id);
- return '<section class="panel mini-box nlw-panel" data-nlw-b4-panel="formations">'+
- '<div class="nlw-title"><span class="nlw-seal">陣</span><div><h3>Thập Đại Trận Pháp · 10 Trận Cổ Điển</h3><p class="tiny">Mười tên trận pháp WEB; các ô triển khai 3×3 và chỉ số là mô phỏng dự án, không sao chép bí quyết gốc.</p></div></div>'+
- '<div class="nlw-form-grid">'+NLW_B4.formations.map(f=>{
-  const on=current?.id===f.id,settled=P3_PRESETS.some(p=>p.id===f.id+'-van');
-  return '<div class="nlw-form" data-nlw-form="'+esc(f.id)+'"><div class="nlw-mini-grid">'+Array.from({length:9},(_,i)=>'<span class="'+(f.slots.includes(i)?'filled':'')+'"></span>').join('')+'</div>'+
-   '<div><b>'+esc(f.name)+'</b><small>'+esc(f.role)+'</small><small>'+esc(f.lane)+' · '+(settled?'bổ sung runtime':'tương thích Save cũ')+'</small></div>'+
-   '<button class="gold-button" data-nlw-formation="'+esc(f.id)+'" '+(on||battle?'disabled':'')+'>'+(on?'Đang dùng':'Bày trận')+'</button></div>';
- }).join('')+'</div>'+
- '<p class="tiny">Các preset 24 phương án dự án và trận Huyền Vũ cũ vẫn được giữ để Save v5 không mất đội hình.</p></section>';
+renderBarracks=function(){return nlwB4PriorBarracks()+(window.__NL_DEFER_PANEL__?.('b4-troops','data-nlw-b4-panel="troops"','Ngũ Đại Binh Hệ · 55 Quân Chủng',nlwB4Panel,game.roster?.length??0)??nlwB4Panel());};
+// === GDR10 NATIVE FORMATION PLANS ===
+// One source of geometry: the P3 preset that p3AssignPreset actually consumes.
+// B4 historical reference masks are never shown as the active native preset.
+let gdr10PlanOwner=null,gdr10PlanCurrent=null,gdr10DraftPlans={};
+function gdr10FamilyPlans(id){
+ return P3_PRESETS.filter(p=>p.formation===id&&Array.isArray(p.slots)&&p.slots.length===5&&new Set(p.slots).size===5&&p.slots.every(i=>Number.isInteger(i)&&i>=0&&i<9));
 }
+function gdr10ResolvePlan(id,requested,active){
+ const plans=gdr10FamilyPlans(id);
+ return plans.find(p=>p.id===requested)||plans.find(p=>p.id===active)||plans.find(p=>p.id===id+'-van')||plans[0]||null;
+}
+function gdr10PlanDraft(id){
+ if(gdr10PlanOwner!==game||gdr10PlanCurrent!==game.p3PresetId){
+  gdr10PlanOwner=game;gdr10PlanCurrent=game.p3PresetId;gdr10DraftPlans={};
+ }
+ return gdr10ResolvePlan(id,gdr10DraftPlans[id],game.formation===id?game.p3PresetId:null);
+}
+function gdr10SelectPlan(id,preset){
+ if(battle||!gdr10FamilyPlans(id).some(p=>p.id===preset))return false;
+ gdr10PlanDraft(id);gdr10DraftPlans[id]=preset;render();return true;
+}
+function gdr10ApplyPlan(id){
+ if(battle)return false;
+ const p=gdr10PlanDraft(id);
+ if(!p||!FORMATIONS[p.formation])return false;
+ return !!p3AssignPreset(p.id);
+}
+// D01/D02 B are approved for calibration, not active formation modifiers or fees.
+// The current native geometry is a project-original mask; candidate levels use
+// its ordered positions only for preview. Do not remove deployed generals.
+const GDR10_AXES=Object.freeze({fish:'Vật công',spear:'Chiến công',arc:'Chiến phòng',shield:'Vật phòng',goose:'Mưu phòng',jihang:'Mưu công',hutao:'Chí mạng'});
+function gdr10ProgressionPreview(p){
+ if(!p||!gdr10FamilyPlans(p.formation).some(x=>x.id===p.id))return null;
+ const native=gdr10FamilyPlans(p.formation).find(x=>x.id===p.id),axis=GDR10_AXES[p.formation]||null;
+ return {axis,preset:native.id,rows:[[1,2],[2,3],[5,4],[10,5]].map(([level,cap])=>{
+  let silver=0,merit=0;for(let l=2;l<=level;l++){silver+=550*l*l;merit+=35*l;}
+  return {level,cap,slots:native.slots.slice(0,cap),bonus:axis?Number((level*(p.formation==='hutao'?.5:1.5)).toFixed(2)):null,
+   bonusUnit:p.formation==='hutao'?'đ.%':'%',silver,merit,academy:Math.ceil(level/2)};
+ })};
+}
+function gdr10Grid(slots,occupied=null){
+ return '<div class="nlw-mini-grid" aria-label="'+(occupied?'Đội hình hiện tại':'Vị trí mẫu')+'">'+Array.from({length:9},(_,i)=>'<span class="'+(slots.includes(i)?'filled':'')+'" title="'+(occupied&&occupied[i]?esc(HEROES[occupied[i]]?.name||occupied[i]):'Ô '+(i+1))+'">'+(occupied&&occupied[i]?'●':'')+'</span>').join('')+'</div>';
+}
+function gdr10NativeEffectText(f){
+ const labels={atk:'Công',def:'Thủ',int:'Mưu',crit:'Chí mạng'};
+ return Object.entries(labels).filter(([key])=>Number.isFinite(f?.[key])&&f[key]!==0).map(([key,label])=>label+' '+(f[key]>0?'+':'')+Number((f[key]*100).toFixed(2))+(key==='crit'?' đ.%':'%')).join(' · ')||'Không đổi';
+}
+function gdr10LinkedText(f){
+ // Read the same active-set helper used by the native seal stat layer.
+ // No p2Unit/army normalization or save is called while previewing.
+ if(!f||typeof gdr08ActiveSeals!=='function')return '';
+ const s=game.nlContentC;if(!s)return '';
+ const linked=gdr08ActiveSeals(s,f.name).find(r=>r.linkedFormation===f.name);
+ return linked?'Ấn liên kết có hiệu lực: '+linked.name:'Không có ấn liên kết tác dụng với bộ ấn hiện tại';
+}
+function gdr10FormationCard(id,source,legacy=false){
+ const f=FORMATIONS[id],p=gdr10PlanDraft(id),plans=gdr10FamilyPlans(id);
+ if(!f||!p)return '';
+ const on=game.formation===id&&game.p3PresetId===p.id,linked=gdr10LinkedText(f);
+ const select=plans.length>1?'<label class="tiny">Thế trận <select data-gdr10-formation-plan="'+esc(id)+'" '+(battle?'disabled':'')+'>'+plans.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===p.id?'selected':'')+'>'+esc(x.title||x.id)+'</option>').join('')+'</select></label>':'';
+ const attr=legacy?'data-gdr10-legacy-family="'+esc(id)+'"':'data-nlw-form="'+esc(id)+'"';
+ return '<div class="nlw-form" '+attr+' data-gdr10-preset="'+esc(p.id)+'">'+gdr10Grid(p.slots)+
+  '<div><b>'+esc(f.name)+'</b><small>'+esc(f.desc||source?.role||'')+'</small><small>'+esc(gdr10NativeEffectText(f))+'</small>'+select+
+  (linked?'<small>'+esc(linked)+'</small>':'')+'</div>'+
+  '<button class="gold-button" data-nlw-formation="'+esc(id)+'" '+(on||battle?'disabled':'')+'>'+(on?'Đang dùng':'Bày trận')+'</button></div>';
+}
+function gdr10ProgressionMarkup(){
+ const id=game.formation,p=gdr10PlanDraft(id),plan=gdr10ProgressionPreview(p);
+ if(!plan)return '';
+ const deployed=game.slots.filter(Boolean).length,academy=Number(game.buildings?.academy)||0;
+ const rows=plan.rows.map(r=>'<tr><td>Lv'+r.level+'</td><td>'+r.cap+'/5'+(deployed>r.cap?' · thiếu ô':'')+'</td><td>'+(r.bonus===null?'Chưa chốt':'+'+r.bonus+r.bonusUnit)+'</td><td>'+fmt(r.silver)+' / '+fmt(r.merit)+'</td><td>'+r.academy+(academy>=r.academy?' ✓':'')+'</td></tr>').join('');
+ return '<details data-gdr10-formation-progression="1"><summary>Tiến trình trận pháp · dự kiến Lv1–10</summary><p class="tiny">'+esc(FORMATIONS[id]?.name||'')+' · '+esc(plan.axis||'Chưa xác định trục chỉ số')+' · Học viện Lv'+academy+'. Bản xem trước theo D01/D02; không mua cấp, không đổi hệ số, không giảm ô hiện tại.</p><div style="overflow:auto"><table style="width:100%;font-size:11px"><thead><tr><th>Cấp</th><th>Ô</th><th>Hiệu ứng thử</th><th>Bạc / Chiến công từ Lv1</th><th>Học viện</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="tiny">Mức phí chỉ để đối chiếu với nghiên cứu native. Chưa áp dụng thanh toán. Giữ 5 trận vị hiện có; mẫu 2/3/4/5 ô không ép rút tướng.</p></details>';
+}
+function nlwB4FormationPanel(){
+ const active=P3_PRESETS.find(p=>p.id===game.p3PresetId&&p.formation===game.formation),occupied=game.slots||[];
+ const current=gdr10Grid(occupied.flatMap((id,i)=>id?[i]:[]),occupied);
+ const known=new Set(NLW_B4.formations.map(f=>f.id));
+ const legacy=Object.keys(FORMATIONS).filter(id=>!known.has(id)&&gdr10FamilyPlans(id).length);
+ return '<section class="panel mini-box nlw-panel" data-nlw-b4-panel="formations">'+
+ '<div class="nlw-title"><span class="nlw-seal">陣</span><div><h3>Thập Đại Trận Pháp · 10 Trận Cổ Điển</h3><p class="tiny">Trận đồ lấy trực tiếp từ preset P2. Chọn thế trận rồi Bày trận để áp dụng; không đổi binh lực hoặc trang bị.</p></div></div>'+
+ '<div class="nlc-row" data-gdr10-current-formation="1">'+current+'<div><b>'+esc(FORMATIONS[game.formation]?.name||'')+' · '+occupied.filter(Boolean).length+'/5 tướng</b><small>'+esc(active?.title||'Bày trận thủ công')+'</small><small>Vị trí tướng hiện tại</small></div></div>'+
+ '<div class="nlw-form-grid">'+NLW_B4.formations.map(f=>gdr10FormationCard(f.id,f)).join('')+'</div>'+
+ (legacy.length?'<details><summary>Trận pháp tương thích Save cũ</summary><div class="nlw-form-grid">'+legacy.map(id=>gdr10FormationCard(id,null,true)).join('')+'</div></details>':'')+
+ gdr10ProgressionMarkup()+'<p class="tiny">Giữ nguyên toàn bộ '+P3_PRESETS.length+' mẫu và các ID Save v5. Các thế trận và hệ số hiện hành là mô phỏng của dự án.</p></section>';
+}
+// === END GDR10 NATIVE FORMATION PLANS ===
 const nlwB4PriorFormation=renderFormation;
-renderFormation=function(){return nlwB4PriorFormation()+nlwB4FormationPanel();};
+renderFormation=function(){return nlwB4PriorFormation()+(window.__NL_DEFER_PANEL__?.('b4-formations','data-nlw-b4-panel="formations"','Thập Đại Trận Pháp · 10 Trận Cổ Điển',nlwB4FormationPanel,game.roster.length)??nlwB4FormationPanel());};
 document.addEventListener('click',ev=>{
  const b=ev.target.closest?.('[data-nlw-filter],[data-nlw-page],[data-nlw-choose],[data-nlw-formation]');
  if(!b||b.disabled)return;
  if(b.dataset.nlwFilter){nlwB4ActiveFamily=b.dataset.nlwFilter;nlwB4Page=0;render();}
  else if(b.dataset.nlwPage){nlwB4Page=Math.max(0,nlwB4Page+(b.dataset.nlwPage==='next'?1:-1));render();}
  else if(b.dataset.nlwChoose)nlwB4Select(nlwB4SelectedHero,b.dataset.nlwChoose);
- else if(b.dataset.nlwFormation){const f=NLW_B4_FORM_BY_ID.get(b.dataset.nlwFormation);
-   if(f){const ok=p3AssignPreset(f.id+'-van');if(ok)toast('Đã dùng '+f.name);}}
+ else if(b.dataset.nlwFormation){const id=b.dataset.nlwFormation;
+   if(gdr10ApplyPlan(id))toast('Đã dùng '+FORMATIONS[id].name);}
 });
 document.addEventListener('change',ev=>{
- if(ev.target.matches?.('[data-nlw-hero]')){nlwB4SelectedHero=ev.target.value;render();}
+ if(ev.target.matches?.('[data-gdr10-formation-plan]')){
+  gdr10SelectPlan(ev.target.dataset.gdr10FormationPlan,ev.target.value);return;
+ }
+ if(ev.target.matches?.('[data-nlw-hero]')){
+  nlwB4SelectedHero=ev.target.value;
+  if(game.roster.includes(nlwB4SelectedHero)&&typeof nlhsState==='function'){nlhsState().selectedHero=nlwB4SelectedHero;save();}
+  render();
+ }
  if(ev.target.matches?.('[data-nlw-search]')){nlwB4Search=ev.target.value;nlwB4Page=0;render();}
 });
 const nlwB4Style=document.createElement('style');
@@ -200,6 +346,7 @@ nlwB4Style.textContent=__NL_B4_CSS__;document.head.appendChild(nlwB4Style);
 if(window.__P2_ENABLE_QA__)window.__NL_WEB55_QA__=Object.freeze({
  troops:NLW_B4.troops,formations:NLW_B4.formations,choose:nlwB4Select,
  state:()=>structuredClone(nlwB4State()),active:nlwB4Active,
+ terrain:()=>({ready:nlwB4AncientReady(),width:nlwB4AncientPve.naturalWidth,height:nlwB4AncientPve.naturalHeight,last:nlwB4LastTerrain,eligible:nlwB4AncientEligible(battle),scope:['campaign','arena','cltq','naval'].map(mode=>nlwB4AncientEligible(mode==='naval'?{mode:'campaign',nlContentC:{kind:'naval'}}:{mode}))}),
  unit:p2Unit,panel:nlwB4Panel,formationPanel:nlwB4FormationPanel,
  oldPresets:NLW_B4_OLD_P3_COUNT,newPresets:P3_PRESETS.length,
  source:'2018_DETAILS_2011_STRUCTURE',effectCoefficients:'PROJECT_SIMULATED',nativeAuthority:'P2_ONLY'});

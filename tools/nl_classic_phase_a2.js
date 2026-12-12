@@ -5,6 +5,13 @@ if(typeof NL_HERO207_ROWS==='undefined'||typeof nlAState!=='function'||typeof BU
    typeof NL_CITY_CATALOG==='undefined'||typeof nlHero207Recruit!=='function')
  throw Error('NL-CLASSIC-A2: missing integration dependency');
 const NL_A2_EXCHANGE_RATE=4; // Original/project silver equivalent of one deprecated construction iron unit.
+// Name the read-only bonuses to avoid matching the generator's two native
+// progression binding sites. Match the measured CI702 SIMULATED native rates.
+window.__NL_CLASSIC_PRODUCTION_QUOTE__=()=>{
+ const marketBonus=nlTechValue('silverProductionMultiplierBonus'),farmBonus=nlTechValue('grainProductionMultiplierBonus');
+ return {market:Math.round((4+game.buildings.market*5)*(1+marketBonus)),grain:Math.round((1+game.buildings.farm*2)*(1+farmBonus)),mine:(2+game.buildings.mine*3)*NL_A2_EXCHANGE_RATE};
+};
+
 const NL_A2_COMPAT_BUILDINGS=Object.freeze([
  'nl_city_ironworks','nl_city_depot','nl_city_bank','nl_city_trade_society','nl_city_hunting',
  'nl_city_mint','nl_city_state_office','nl_city_engraving','nl_city_soul_hall',
@@ -19,16 +26,23 @@ function nlA2BuildingCost(id){
  const level=game.buildings[id];if(!Number.isInteger(level)||level<1)return null;
  const oldSilver=Math.round(b.base*Math.pow(1.75,level-1));
  const oldIron=Math.round(b.iron*Math.pow(1.65,level-1));
- return {silver:oldSilver+oldIron*NL_A2_EXCHANGE_RATE,grain:Math.ceil(oldIron/2)};
+ const cost={silver:oldSilver+oldIron*NL_A2_EXCHANGE_RATE,grain:Math.ceil(oldIron/2)};
+ // CL-P3's lumberyard consumes its actual wood stock in addition to the A2
+ // silver/grain projection of the retired construction iron cost.
+ if(id==='lumberyard'&&Number.isSafeInteger(game.wood))cost.wood=Math.round(120*Math.pow(1.65,level-1));
+ return cost;
 }
 buildingCost=nlA2BuildingCost;
 upgrade=function(id){
  if(!BUILDINGS[id])return;
  const b=BUILDINGS[id],level=game.buildings[id],c=buildingCost(id);
  if(level>=12)return toast('Công trình đã đạt cấp tối đa.');
+ if(id==='palace'&&game.nlCity?.construction?.id==='nl_city_hall')return toast('Thành Chính đang được nâng cấp.');
  if(id!=='palace'&&level>=game.buildings.palace+2)return toast('Cần nâng cấp Thành Chính trước.');
  if(!payment(c))return toast('Không đủ Bạc hoặc Lương để nâng cấp.');
- game.buildings[id]++;countTask('upgrade');log('Nâng cấp '+b.name+' lên cấp '+(level+1)+' (giá mô phỏng A2).');
+ game.buildings[id]++;
+ if(id==='palace'&&game.nlCity?.levels)game.nlCity.levels.nl_city_hall=Math.max(game.nlCity.levels.nl_city_hall||1,game.buildings.palace);
+ countTask('upgrade');log('Nâng cấp '+b.name+' lên cấp '+(level+1)+' (giá mô phỏng A2).');
  save();toast(b.name+' đã lên cấp '+(level+1));render();
 };
 if(BUILDINGS.palace){BUILDINGS.palace.name='Thành Chính';BUILDINGS.palace.desc='Trung tâm quản lý, nâng cấp mở khóa công trình.';}
@@ -72,6 +86,12 @@ const nlA2Before207Recruit=nlHero207Recruit;
 nlHero207Recruit=function(id){
  const route=nlA2Route(id);
  if(!route||!nlHero207CanRecruit(id))return false;
+ if(typeof nlRecruitCommit==='function'){
+  const hero=NL_HERO207_BY_ID.get(id),a=nlAState();
+  return nlRecruitCommit({id,name:hero.name,method:route.method,stage:route.stage,silver:route.silver,type:hero.type,ready:()=>nlHero207CanRecruit(id),after:()=>{
+   nlHero207Register(id);if(route.method==='tavern')a.talkUsed++;
+  }});
+ }
  const wasOwned=nlHero207Owned(id),beforeSilver=game.silver;
  const done=nlA2Before207Recruit(id);
  if(!done||wasOwned||!nlHero207Owned(id))return false;
@@ -106,7 +126,7 @@ nlHero207Panel=function(){
  }).join('');
  const rows=visible.map(h=>{
    const route=nlA2Route(h.id),ready=nlHero207CanRecruit(h.id);
-   return '<div class="nl-a2-hero-row"><span>'+esc(h.icon+' '+h.name)+'</span><small>'+esc(nlA2RouteDescription(route))+' · '+fmt(route.silver)+' Bạc</small><b>'+(ready?'Có thể mời':'Chưa đủ điều kiện')+'</b></div>';
+   return '<div class="nl-a2-hero-row" data-nla2-hero="'+esc(h.id)+'"><span>'+esc(h.icon+' '+h.name)+'</span><small>'+esc(nlA2RouteDescription(route))+' · '+fmt(route.silver)+' Bạc</small><b>'+(ready?'Có thể mời':'Chưa đủ điều kiện')+'</b></div>';
  }).join('');
  const buttons=nlA2Routes.map(([id,label])=>'<button type="button" class="dark-button '+(nlA2HeroRoute===id?'picked':'')+'" data-nla2-route="'+id+'">'+label+'</button>').join('');
  return '<section class="panel mini-box nl-a2-recruits" data-nl-hero207="1"><h3>🍵 Danh Tướng · 207 nhân vật mở rộng</h3>'+

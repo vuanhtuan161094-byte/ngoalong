@@ -26,7 +26,7 @@ const DAILY=[
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
 const nat=x=>Number.isSafeInteger(x)&&x>=0?x:0;
 const owned=id=>typeof id==='string'&&game.roster.includes(id)&&Object.hasOwn(game.hero,id);
-const completed=n=>n===0||game.cleared.includes(n);
+const completed=n=>typeof nlProgressionGate==='function'?nlProgressionGate(n):n===0||game.cleared.includes(n);
 function state(){
  if(!obj(game.nlClassicWorldA4))game.nlClassicWorldA4={};
  const s=game.nlClassicWorldA4;
@@ -36,7 +36,9 @@ function state(){
  if(!obj(s.plots))s.plots={};
  if(!obj(s.rebirth))s.rebirth={};
  if(!Array.isArray(s.receipts))s.receipts=[];
- if(s.day!==dayId()){s.day=dayId();s.progress={};s.claimed=[];}
+ const current=dayId(),iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+ const day=((iso(s.day)&&iso(current))||(Number.isSafeInteger(s.day)&&Number.isSafeInteger(current)))&&s.day>current?s.day:current;
+ if(s.day!==day){s.day=day;s.progress={};s.claimed=[];}
  if(!obj(s.progress))s.progress={};
  if(!Array.isArray(s.claimed))s.claimed=[];
  for(const k of ['patrol','trade','train','harvest'])s.progress[k]=nat(s.progress[k]);
@@ -77,7 +79,7 @@ function patrol(){
  const level=Math.max(1,nat(game.buildings.palace)),type=n%3,delta=type===0?{silver:level*110}:type===1?{prestige:level*8}:{merit:level*20};
  for(const [k,v] of Object.entries(delta)){const o=k==='merit'?nlAState():game;if(!Number.isSafeInteger(o[k]+v))return false;}
  for(const [k,v] of Object.entries(delta)){const o=k==='merit'?nlAState():game;o[k]+=v;}
- s.progress.patrol++;return done(s,'patrol:'+s.day+':'+n,delta);
+ s.progress.patrol++;countTask('patrol');return done(s,'patrol:'+s.day+':'+n,delta);
 }
 function trade(direction){
  const s=state();if(battle||!completed(2)||s.progress.trade>=10||!['buy','sell'].includes(direction))return false;
@@ -90,6 +92,7 @@ const growthPolicy=()=>typeof nlClassicGrowthPolicy==='undefined'?null:nlClassic
 const levelCap=id=>growthPolicy()?.cap(id)??NL_GAME_DATA.heroes.training.maxLevel;
 const rebirthGate=id=>growthPolicy()?.rebirthGate(id)??NL_GAME_DATA.heroes.training.maxLevel;
 const rebirthLimit=()=>growthPolicy()?.limit??3;
+const rebirthCityReady=id=>growthPolicy()?.canRebirth(id)??true;
 function meritTrain(id){
  const s=state(),h=owned(id)?game.hero[id]:null,d=NL_GAME_DATA.heroes.training;
  if(battle||!h||h.level>=levelCap(id)||s.progress.train>=10||!payment({merit:50}))return false;
@@ -99,7 +102,7 @@ function meritTrain(id){
 }
 function rebirth(id){
  const s=state(),h=owned(id)?game.hero[id]:null,n=nat(s.rebirth[id]);
- if(battle||!h||h.level<rebirthGate(id)||n>=rebirthLimit()||!payment({merit:500,silver:2000}))return false;
+ if(battle||!h||h.level<rebirthGate(id)||n>=rebirthLimit()||!rebirthCityReady(id)||!payment({merit:500,silver:2000}))return false;
  // A7 supplies WEB-inspired level gate; standalone A4 retains its old test contract.
  h.level=1;h.xp=0;s.rebirth[id]=n+1;
  return done(s,'rebirth:'+id+':'+(n+1),{merit:-500,silver:-2000});
@@ -142,7 +145,7 @@ function panel(){
   const h=owned(heroId)?game.hero[heroId]:null,n=nat(s.rebirth[heroId]);
   body='<label>Chọn võ tướng <select data-nla4-hero>'+game.roster.filter(owned).map(id=>'<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select></label>'+
   (h?line('Huấn luyện chiến công','Cấp '+h.level+' · XP '+fmt(h.xp)+' · 50 Chiến công/lượt',button('train',heroId,'Huấn luyện',disabled||h.level>=levelCap(heroId)||s.progress.train>=10||nlAState().merit<50))+
-  line('Chuyển sinh','Lần '+n+'/'+rebirthLimit()+' · yêu cầu '+(Number.isFinite(rebirthGate(heroId))?'cấp '+rebirthGate(heroId):'đột phá A7 trước')+' · +3% công/thủ; về cấp 1',button('rebirth',heroId,'Chuyển sinh',disabled||h.level<rebirthGate(heroId)||n>=rebirthLimit()||nlAState().merit<500||game.silver<2000)):'<p>Chưa có tướng.</p>');
+  line('Chuyển sinh','Lần '+n+'/'+rebirthLimit()+' · yêu cầu '+(Number.isFinite(rebirthGate(heroId))?'cấp '+rebirthGate(heroId):'đột phá A7 trước')+(growthPolicy()?' · Thành Chính '+growthPolicy().rebirthHall(heroId):'')+' · +3% công/thủ; về cấp 1',button('rebirth',heroId,'Chuyển sinh',disabled||h.level<rebirthGate(heroId)||n>=rebirthLimit()||!rebirthCityReady(heroId)||nlAState().merit<500||game.silver<2000)):'<p>Chưa có tướng.</p>');
  }else{
   body=DAILY.map(q=>line(q[1],Math.min(s.progress[q[0]],q[2])+'/'+q[2]+' · '+q[3]+' Bạc + '+q[4]+' Chiến công',button('claim',q[0],s.claimed.includes(q[0])?'Đã nhận':'Nhận thưởng',disabled||s.claimed.includes(q[0])||s.progress[q[0]]<q[2]))).join('');
  }
@@ -159,6 +162,25 @@ document.addEventListener('click',e=>{
  const fn=actions[b.dataset.nla4Action];if(typeof fn==='function'&&!fn(b.dataset.nla4Id))toast('Chưa đủ điều kiện hoặc tài nguyên.');
 });
 document.addEventListener('change',e=>{if(e.target.matches?.('[data-nla4-hero]')&&owned(e.target.value)){heroId=e.target.value;render();}});
+window.__NL_WORLD_PRESENTATION_BRIDGE__=Object.freeze({
+ silverMineView:()=>{const s=state(),plot=s.plots.silver,plotCity=plot&&CITY.find(row=>row[0]===plot.city);return {plot:plot?structuredClone(plot):null,city:city()[1],plotCity:plotCity?.[1]||null,orders:nlAState().orders,unlocked:completed(2),inBattle:Boolean(battle),source:'PROJECT_SIMULATED'};},
+ silverMineAction:action=>{
+  if(!['lease','harvest'].includes(action))return {ok:false,code:'INVALID_LEASE_ACTION'};
+  section='plots';render();
+  const root=document.querySelector('[data-nla4-panel]'),button=[...(root?.querySelectorAll('[data-nla4-action]')||[])].find(node=>node.dataset.nla4Action===action&&node.dataset.nla4Id==='silver');
+  if(!button||button.disabled)return {ok:false,code:'LEASE_ACTION_UNAVAILABLE'};
+  const before=state(),oldPlot=before.plots.silver,oldSilver=game.silver,oldOrders=nlAState().orders,oldReceipt=before.receipts.at(-1);
+  button.click();
+  // Receipt history is capped at 160. A legal action at the cap replaces
+  // the oldest receipt, so length alone cannot establish settlement.
+  const after=state(),receipt=after.receipts.at(-1);
+  const changed=!!receipt&&receipt!==oldReceipt&&receipt.id===action+':silver'&&
+   (action==='lease'?!oldPlot&&Boolean(after.plots.silver)&&nlAState().orders===oldOrders-1&&receipt.delta?.orders===-1:
+    !!oldPlot&&!after.plots.silver&&game.silver-oldSilver===oldPlot.amount&&receipt.delta?.silver===oldPlot.amount);
+  const mine=document.querySelector('.city-visual .building[data-focus-building="mine"]');if(mine)mine.click();
+  return {ok:changed,code:changed?'OK':'ACTION_NOT_SETTLED',action,hadPlot:Boolean(oldPlot)};
+ }
+});
 const style=document.createElement('style');style.textContent='.nla4-panel{color:#f0e0bd}.nla4-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.nla4-tabs button{font-size:11px;padding:5px 8px}.nla4-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #665e43}.nla4-line b,.nla4-line small{display:block}.nla4-line small{font-size:10px;color:#c4bda8}.nla4-line button{font-size:11px;padding:5px 8px;white-space:nowrap}.nla4-panel p{margin:5px 0;font-size:11px}@media(max-width:480px){.nla4-line{padding:3px 0}.nla4-line b{font-size:12px}.nla4-panel{padding:6px}.nla4-tabs button{padding:4px 6px}}';document.head.appendChild(style);
 if(window.__P2_ENABLE_QA__)window.__NL_WORLD_A4_QA__=Object.freeze({state:()=>structuredClone(state()),cities:CITY.map(c=>[...c]),move,lease,harvest,patrol,trade,train:meritTrain,rebirth,claim,source:'PROJECT_SIMULATED'});
 })();
