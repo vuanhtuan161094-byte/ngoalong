@@ -40,7 +40,12 @@ def visible_window(page, selector):
     chooser = page.locator("#nl-screen-select")
     if chooser.count():
         for index in range(chooser.locator("option").count()):
-            chooser.select_option(str(index))
+            # City UI has explicit building routes; retain internal coverage of
+            # the same native panels, not a forced click on the retired widget.
+            if page.locator('#app[data-nl-screen="city"]').count():
+                page.evaluate("(i)=>{const c=document.getElementById('nl-screen-select');c.value=String(i);c.dispatchEvent(new Event('change',{bubbles:true}));}", index)
+            else:
+                chooser.select_option(str(index))
             page.wait_for_timeout(60)
             if element.is_visible():
                 return element

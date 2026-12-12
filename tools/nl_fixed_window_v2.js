@@ -233,10 +233,7 @@
          // Desktop city combines the map and native command rail in one page.
          // Splitting its children can hide the only page selector.
          // Keep the existing narrow/mobile presentation unchanged.
-         if(!narrow){pushPage(root,'Bản đồ thành trì');return;}
-         pushPage(root,'Bản đồ thành trì',[{holder:root,items:sides,allowed:[mapSide]}]);
-         for(const side of sides.filter(s=>s!==mapSide))pushPage(root,semanticLabel(side,'Quản lý thành trì'),[{holder:root,items:sides,allowed:[side]}]);
-         return;
+         pushPage(root,'Bản đồ thành trì');return;
        }
      }
      const scene=tab==='campaign'?root.querySelector('.stage-grid'):null;
@@ -289,6 +286,7 @@
      rebuildCount++;
      restore();
      const tab=currentTab();activeTab=tab;document.getElementById('app')?.setAttribute('data-nl-screen',tab);
+     bar.querySelector('.nl-screen-ctrl')?.toggleAttribute('inert',tab==='city');
      title.textContent=(nav()?.getAttribute('title')||nav()?.textContent||'Thành Trì').replace(/\s+/g,' ').trim();
      bar.querySelector('#nl-screen-caption').textContent=tab==='formation'&&viewportNarrow()?'Chọn võ tướng → đặt ô trận đồ':tab==='city'?'Chọn công trình để quản lý':'Chọn mục chức năng';
      let roots=children(view);const head=roots.find(el=>el.classList.contains('head'));
@@ -509,6 +507,8 @@
    bar.classList.toggle('rc-tavern-single',tavernRoot&&pages.length===1);
    title.textContent=tavernRoot?'Tửu Quán':(nav()?.getAttribute('title')||nav()?.textContent||'Thành Trì').replace(/\s+/g,' ').trim();
    bar.dataset.imperialSection=p.label;
+   if(app&&activeTab==='city')app.dataset.cityContext=p.root?.querySelector?.('.city-visual')?'map':'detail';
+   else if(app)delete app.dataset.cityContext;
    bar.querySelector('#nl-screen-caption').textContent=p.label;
    count.textContent=`${idx+1}/${pages.length}`;chooser.value=String(idx);chooser.title=p.label;prev.disabled=idx===0;next.disabled=idx===pages.length-1;
    // Fit a complete semantic component, never break a battle grid or hide all its cells.
@@ -571,12 +571,12 @@
    }
    showPage(index,true);
  }
- prev.addEventListener('click',()=>choosePage(Math.max(0,(pageIndex[activeTab]||0)-1)));
- next.addEventListener('click',()=>choosePage(Math.min(pages.length-1,(pageIndex[activeTab]||0)+1)));
+ prev.addEventListener('click',()=>{if(activeTab!=='city')choosePage(Math.max(0,(pageIndex[activeTab]||0)-1));});
+ next.addEventListener('click',()=>{if(activeTab!=='city')choosePage(Math.min(pages.length-1,(pageIndex[activeTab]||0)+1));});
  chooser.addEventListener('change',()=>choosePage(Number(chooser.value)));
  window.addEventListener('resize',schedule);
  document.addEventListener('keydown',ev=>{
-   if(!ready||ev.defaultPrevented||ev.altKey||ev.ctrlKey||ev.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;
+   if(activeTab==='city'||!ready||ev.defaultPrevented||ev.altKey||ev.ctrlKey||ev.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||''))return;
    if(ev.key==='PageDown'){ev.preventDefault();showPage((pageIndex[activeTab]||0)+1,true)}
    if(ev.key==='PageUp'){ev.preventDefault();showPage((pageIndex[activeTab]||0)-1,true)}
    if(ev.key==='Home'){ev.preventDefault();showPage(0,true)}
@@ -587,7 +587,7 @@
  view.addEventListener('touchend',ev=>{
    if(!swipe||ev.changedTouches.length!==1)return;
    const dx=ev.changedTouches[0].clientX-swipe.x,dy=ev.changedTouches[0].clientY-swipe.y;
-   if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*1.6)showPage((pageIndex[activeTab]||0)+(dx<0?1:-1),true);swipe=null;
+   if(activeTab!=='city'&&Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*1.6)showPage((pageIndex[activeTab]||0)+(dx<0?1:-1),true);swipe=null;
  },{passive:true});
  observer=new MutationObserver(m=>{if(!busy&&m.some(x=>x.target===view||x.type==='childList'&&!x.target.closest?.('#nl-screen-toolbar')))schedule()});
  if(window.__P2_ENABLE_QA__)window.__NL_WINDOW_PERF_QA__=Object.freeze({metrics:()=>({rebuilds:rebuildCount,pending,lastRebuildMs:Math.round(lastRebuildMs*10)/10,lazyMounts,lazyBuildMs:Math.round(lazyBuildMs*10)/10}),formationRoster:()=>{

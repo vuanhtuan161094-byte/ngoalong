@@ -3190,3 +3190,38 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  .nl-side-battle-cards .bt-action-receipt .bt-hit-grid{grid-template-columns:repeat(3,15px)}
  .nl-side-battle-cards .bt-action-receipt .bt-hit-grid i{height:15px;font-size:10px}
 }
+
+/* === CITY UX R1: building-led navigation and resource hierarchy === */
+#app[data-nl-screen="city"] #nl-screen-toolbar .nl-screen-ctrl,
+#app[data-nl-screen="city"] #view .rc-v3-city-command>.nl-screen-ctrl,
+#app[data-nl-screen="city"] #view .nl-city-map-root [data-rc-component="city-stat-strip"],
+#app[data-nl-screen="city"] #view .nl-city-map-root .small-data[hidden]{display:none!important}
+#app[data-nl-screen="city"][data-city-context="map"] #nl-screen-toolbar{display:none!important}
+#app[data-nl-screen="city"][data-city-context="detail"] #nl-screen-toolbar{display:flex!important;position:relative!important;inset:auto!important;transform:none!important;align-items:center!important;justify-content:space-between!important;width:100%!important;min-height:36px!important}
+#app[data-nl-screen="city"] #nl-screen-toolbar .city-ux-back{position:static!important;flex:0 0 auto!important;min-height:30px!important}
+#app #nl-screen-toolbar .city-ux-back[hidden]{display:none!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-city-command{display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0!important;min-height:0!important;overflow:auto!important;scrollbar-width:thin!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-city-command>:is(.rc-v3-city-resources,.city-ux-services,#nl-player-guide,.rc-v3-city-objectives,.rc-v3-city-edict){position:static!important;inset:auto!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;margin:0!important;box-sizing:border-box!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-city-command>.rc-v3-city-edict{display:none!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-city-command>#nl-player-guide{order:3!important}
+#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-city-command>.rc-v3-city-objectives{order:4!important}
+#app.nl-rc-v3[data-nl-screen="city"] .rc-v3-city-resources,#app.nl-rc-v3[data-nl-screen="city"] .city-ux-services{padding:10px!important;border:1px solid #b98a52!important;border-radius:6px!important;background:linear-gradient(145deg,#48252d,#21151e)!important;color:#f6e4bf!important}
+#app.nl-rc-v3[data-nl-screen="city"] .rc-v3-city-resources h3{margin:2px 0 7px!important;padding:0 0 6px!important;font-size:18px!important}
+#app.nl-rc-v3[data-nl-screen="city"] .rc-v3-city-resources header small{font-size:10px;color:#dab478;letter-spacing:.08em}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-income{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-income>div{display:grid;gap:2px;padding:7px;border:1px solid #906638;border-radius:4px;background:#22171f;min-width:0}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-income>div>span{display:flex;align-items:center;gap:4px;font-size:11px}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-income .rc-v3-icon{width:19px;height:19px;color:#e4bd71}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-income b{font-size:clamp(16px,1.6vw,23px);line-height:1.15;color:#ffdf94;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-income small,#app.nl-rc-v3[data-nl-screen="city"] .city-ux-tax small{font-size:10px;color:#d8bea1}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-breakdown{display:grid;gap:3px;margin:6px 0;font-size:11px;color:#e4ccb0}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-tax{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #c1935b55;padding-top:7px;margin-bottom:7px}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-tax>div{display:grid;gap:3px;font-size:12px}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-tax button{flex:0 0 auto;min-height:32px}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+#app.nl-rc-v3[data-nl-screen="city"] :is(.city-ux-actions,.city-ux-context) button{min-width:0!important;white-space:normal!important;min-height:30px!important;padding:5px 7px!important;font-size:11px!important;overflow-wrap:anywhere}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-note{font-size:10px!important;line-height:1.35!important;color:#c8b09a!important;margin:6px 0 0!important}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-services h4{margin:0 0 6px;font-size:13px;color:#eed19b}
+#app.nl-rc-v3[data-nl-screen="city"] .city-ux-context{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;padding:7px;border:1px solid #936e4b;border-radius:5px}
+@media(max-width:650px){#app.nl-rc-v3[data-nl-screen="city"] #view .rc-v3-city-command{height:auto!important;max-height:none!important;overflow:visible!important}#app.nl-rc-v3[data-nl-screen="city"] #view .nl-city-map-root.rc-v3-city{overflow:visible!important;height:auto!important}}
+/* === END CITY UX R1 === */

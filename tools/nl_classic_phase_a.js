@@ -367,6 +367,7 @@ function nlACityTaxUsed(){
  return Number.isSafeInteger(row?.day)&&row.day>=Math.floor(Date.now()/86400000)&&Number.isSafeInteger(row.used)&&row.used>=0?row.used:0;
 }
 function nlATaxRemaining(){return Math.max(0,NL_A_TAX_DAILY-nlAState().taxUsed-nlACityTaxUsed());}
+window.__NL_CITY_TAX_QUOTE__=()=>({remaining:nlATaxRemaining(),limit:NL_A_TAX_DAILY,silver:100+(game.buildings.palace||1)*125+(game.buildings.market||1)*35,inBattle:!!battle});
 function nlATax(){
   if(battle)return false;
   const a=nlAState();

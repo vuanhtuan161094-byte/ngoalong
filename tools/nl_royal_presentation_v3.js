@@ -15,18 +15,7 @@
   else if(toolbar?.isConnected&&controls?.parentNode!==toolbar)toolbar.append(controls);
   marker?.remove();cityControlHome=null;
  }
- function syncCityControls(){
-  if(innerWidth<=650){restoreCityControls();return;}
-  const view=document.getElementById('view'),toolbar=document.getElementById('nl-screen-toolbar');
-  // A visible root can contain a hidden child rail. Never strand the selector.
-  const command=[...(view?.querySelectorAll('.rc-v3-city .rc-v3-city-command')||[])].find(el=>
-   el.isConnected&&!el.closest('.nl-pane-hidden,[hidden]')&&el.getClientRects().length>0);
-  const controls=cityControlHome?.controls||toolbar?.querySelector('.nl-screen-ctrl');
-  if(!command){if(cityControlHome)restoreCityControls();return;}
-  if(!controls||controls.parentElement===command)return;
-  if(!cityControlHome){const marker=document.createComment('royal-city-control-home');controls.parentNode.insertBefore(marker,controls);cityControlHome={toolbar,controls,marker};controls.dataset.rcComponent='city-page-controls';}
-  command.prepend(controls);
- }
+ function syncCityControls(){restoreCityControls();}
  const mountSprite=()=>{
   if(document.getElementById('nl-rc-v3-sprite'))return;
   const holder=document.createElement('div');holder.innerHTML=kit.spriteMarkup;
@@ -128,7 +117,6 @@
   }
  }
  function composeMountedCity(){
-  if(innerWidth<=650)return;
   const view=document.getElementById('view');
   if(!view||view.querySelector('.rc-v3-city'))return;
   const grid=view.querySelector('.nl-city-map-root.grid-2,.grid-2:has(.city-visual)');
@@ -148,14 +136,105 @@
    building.dataset.rcComponent='city-building';
   }
   const command=document.createElement('aside');command.className='rc-v3-city-command';command.dataset.rcComponent='city-command';
-  if(stats){stats.dataset.rcComponent='city-stat-strip';command.append(stats);}
+  if(stats){stats.dataset.rcComponent='city-stat-strip';stats.hidden=true;stats.setAttribute('aria-hidden','true');command.append(stats);}
   if(edict){edict.classList.add('rc-v3-panel','rc-v3-city-edict');edict.classList.remove('nl-pane-hidden');command.append(edict);}
   if(objectives){objectives.classList.add('rc-v3-panel','rc-v3-city-objectives');objectives.classList.remove('nl-pane-hidden');command.append(objectives);}
   decorateCityPanels(edict,objectives);
+  command.prepend(cityUXResourceDesk());
+  command.append(cityUXServiceDesk());
   const title=document.createElement('div');title.className='rc-v3-city-title';title.dataset.rcComponent='screen-title';title.textContent=document.getElementById('nl-screen-title')?.textContent||'Thành Trì';
   panorama.append(title);
   root.replaceChildren(panorama,command);
  }
+
+ // === CITY UX R1: direct native routes, no alternate transaction owner ===
+ const CITY_UX_ROUTES=Object.freeze({
+  map:{selector:'.city-visual',label:'Bản đồ thành trì'},
+  tax:{selector:'[data-nla-tax-panel]',label:'Thành Chính · Trưng thu'},
+  buildings:{selector:'#nl-city-panel-root',label:'Quản lý xây dựng'},
+  exterior:{selector:'[data-nla4-panel]',label:'Ngoại thành · Chính vụ'},
+  court:{selector:'[data-nla59-panel]',label:'Triều chính · Quốc gia'},
+  advancedTech:{selector:'[data-nlc-panel="mobile-tech"]',label:'Khoa kỹ cao cấp'},
+  beauties:{selector:'[data-nlc-panel="mobile-beauties"]',label:'Dinh Phủ · Tri kỷ'},
+  child:{selector:'[data-nlc-panel="mobile-child"]',label:'Dinh Phủ · Tư thục'},
+  training:{selector:'[data-nlc-panel="mobile-training"]',label:'Huấn luyện chuyên sâu'},
+  residence:{building:'nl_city_residence',label:'Dân Cư · Thu Bạc'},
+  mill:{building:'nl_city_mill',label:'Cối Xay · Thu Lương'},
+  granary:{building:'nl_city_granary',label:'Kho Lương'},
+  warehouse:{building:'nl_city_warehouse',label:'Kho'},
+  manor:{building:'nl_city_manor',label:'Dinh Phủ'},
+  tech:{screen:'tech',label:'Học Viện · Khoa kỹ'},
+  campaign:{screen:'campaign',label:'Chinh Phạt'},
+  quests:{screen:'quests',label:'Nhiệm Vụ'},
+  formation:{screen:'formation',label:'Bày Trận'}
+ });
+ const cityUXNumber=n=>Number(n||0).toLocaleString('vi-VN');
+ const cityUXButton=(id,label,primary=false)=>'<button type="button" class="'+(primary?'gold-button':'dark-button')+'" data-city-ux-route="'+id+'">'+(label||CITY_UX_ROUTES[id].label)+'</button>';
+ function cityUXProduction(rates){
+  if(!rates||!['market','mine','grain'].every(k=>Number.isFinite(Number(rates[k]))))return null;
+  const market=Number(rates.market),mine=Number(rates.mine),grain=Number(rates.grain);
+  return {market,mine,grain,silver:market+mine,silverHour:(market+mine)*360,grainHour:grain*360};
+ }
+ function cityUXNavigate(id){
+  const route=CITY_UX_ROUTES[id];if(!route)return false;
+  if(route.screen)return !!window.__NL_PLAYER_GUIDE_ROUTE__?.(route.screen);
+  if(route.building){
+   if(!window.__NL_PLAYER_GUIDE_CITY__?.(route.building))return false;
+   guideReveal('city','[data-nl-city-detail="'+route.building+'"]');return true;
+  }
+  return !!window.__NL_PLAYER_GUIDE_REVEAL__?.('city',route.selector);
+ }
+ function cityUXResourceDesk(){
+  const root=document.createElement('section');root.className='rc-v3-city-resources';root.dataset.cityUxResources='1';
+  root.innerHTML='<header><small>NGÂN KHỐ · QUÂN LƯƠNG</small><h3>Thu nhập thành trì</h3></header>'+
+   '<div class="city-ux-income"><div><span>'+icon('silver')+' Bạc tự động</span><b data-city-ux-value="silverHour">—</b><small>/ giờ</small></div><div><span>'+icon('grain')+' Lương tự động</span><b data-city-ux-value="grainHour">—</b><small>/ giờ</small></div></div>'+
+   '<div class="city-ux-breakdown"><span>Chợ +<b data-city-ux-value="market">—</b> · Mỏ +<b data-city-ux-value="mine">—</b> Bạc / 10 giây</span><span>Nông Trại +<b data-city-ux-value="grain">—</b> Lương / 10 giây</span></div>'+
+   '<div class="city-ux-tax"><div><b>Trưng thu <span data-city-ux-value="taxSilver">—</span> Bạc</b><small>Còn <span data-city-ux-value="taxRemaining">—</span> lượt hôm nay</small></div><button type="button" class="gold-button" data-nla-tax="1" data-city-ux-tax="1" disabled>Thu thuế</button></div>'+
+   '<div class="city-ux-actions">'+cityUXButton('residence')+cityUXButton('mill')+'</div>'+
+   '<p class="city-ux-note">Sản lượng gộp, chưa trừ chi phí. Dân Cư/Cối Xay cần thu hoạch kho. Chiến thắng và nhiệm vụ có thưởng riêng.</p>';
+  return root;
+ }
+ function cityUXRefreshResources(){
+  const root=document.querySelector('#view [data-city-ux-resources]');if(!root)return;
+  const r=cityUXProduction(window.__NL_CLASSIC_PRODUCTION_QUOTE__?.()),q=window.__NL_CITY_TAX_QUOTE__?.();
+  const values={...(r||{}),taxSilver:q?.silver,taxRemaining:q?String(q.remaining)+'/'+String(q.limit):undefined};
+  for(const el of root.querySelectorAll('[data-city-ux-value]')){
+   const value=values[el.dataset.cityUxValue],next=value===undefined?'—':typeof value==='string'?value:cityUXNumber(value);
+   if(el.textContent!==next)el.textContent=next;
+  }
+  const button=root.querySelector('[data-city-ux-tax]'),disabled=!q||q.inBattle||q.remaining<=0;
+  if(button&&button.disabled!==disabled)button.disabled=disabled;
+ }
+ function cityUXServiceDesk(){
+  const root=document.createElement('section');root.className='city-ux-services';root.dataset.cityUxServices='1';
+  root.innerHTML='<h4>Điều hành thành trì</h4><div class="city-ux-actions">'+cityUXButton('buildings','Quản lý xây dựng',true)+cityUXButton('exterior','Ngoại thành')+cityUXButton('court','Triều chính')+cityUXButton('manor','Dinh Phủ')+'</div>';
+  return root;
+ }
+ function cityUXContextLinks(){
+  const view=document.getElementById('view'),toolbar=document.getElementById('nl-screen-toolbar');
+  if(!view||!toolbar)return;
+  let back=toolbar.querySelector('[data-city-ux-back]');
+  if(!back){back=document.createElement('button');back.type='button';back.className='dark-button city-ux-back';back.dataset.cityUxBack='1';back.dataset.cityUxRoute='map';back.textContent='← Thành Trì';toolbar.append(back);}
+  const city=app.dataset.nlScreen==='city',map=!!view.querySelector('.nl-city-map-root:not(.nl-pane-hidden) .city-visual');
+  back.hidden=!city||map;
+  const detail=city?view.querySelector('#detail-building:not(.nl-pane-hidden)'):null;
+  if(detail&&!detail.querySelector('[data-city-ux-context]')){
+   const title=detail.querySelector('h3')?.textContent||'',row=document.createElement('div');row.className='city-ux-context';row.dataset.cityUxContext='1';
+   const id=/nông|ruộng|điền/i.test(title)?'farm':/chợ/i.test(title)?'market':/mỏ/i.test(title)?'mine':/học|quân sư/i.test(title)?'academy':/thành chính/i.test(title)?'palace':'';
+   const ids=id==='palace'?['tax','buildings','court','residence']:id==='farm'?['mill','granary']:id==='academy'?['tech','advancedTech','training']:id==='market'?['exterior']:id==='mine'?['exterior']:[];
+   if(ids.length){row.innerHTML=ids.map(k=>cityUXButton(k)).join('');detail.append(row);}
+  }
+  const project=city?view.querySelector('#nl-city-panel-root:not(.nl-pane-hidden) [data-nl-city-detail]'):null;
+  if(project&&!project.querySelector('[data-city-ux-context]')){
+   const id=project.dataset.nlCityDetail,ids=id==='nl_city_manor'?['beauties','child']:['nl_city_stable','nl_city_engraving','nl_city_drillground','nl_city_general_altar','nl_city_military_office'].includes(id)?['training']:id==='nl_city_hall'||id==='nl_city_tax_office'?['tax','court']:[];
+   if(ids.length){const row=document.createElement('div');row.className='city-ux-context';row.dataset.cityUxContext='1';row.innerHTML=ids.map(k=>cityUXButton(k)).join('');project.append(row);}
+  }
+ }
+ document.addEventListener('click',ev=>{
+  const b=ev.target.closest?.('[data-city-ux-route]');if(!b||b.disabled)return;
+  ev.preventDefault();cityUXNavigate(b.dataset.cityUxRoute);
+ });
+ // === END CITY UX R1 ===
  // B03-R4: crop only transparent padding, never painted V5/V6 portrait pixels.
  function fitFocusedHeroArt(root){
   if(!root?.isConnected||root.dataset.premiumSystem!=='hero'||innerWidth<741)return;
@@ -1320,6 +1399,7 @@
  }
  document.addEventListener('click',ev=>{const b=ev.target.closest?.('[data-nl-guide-open]');if(b&&!b.disabled)playerGuideNavigate(b.dataset.nlGuideOpen);});
  function updateClassicCityReadout(p){
+  cityUXRefreshResources();
   const city=document.querySelector('#view .rc-v3-city');if(!city)return;
   const rates=window.__NL_CLASSIC_PRODUCTION_QUOTE__?.();
   if(rates){for(const line of city.querySelectorAll('.line')){
@@ -1374,7 +1454,7 @@
   const view=document.getElementById('view'),main=view?.parentElement;
   const toolbar=document.getElementById('nl-screen-toolbar');
   const cityHost=visible?command:null;
-  const ribbon=visible&&!cityHost&&innerWidth>=1000&&guideVisible(toolbar)&&toolbar.querySelector('.nl-screen-ctrl')?toolbar:null;
+  const ribbon=visible&&!city&&!cityHost&&innerWidth>=1000&&guideVisible(toolbar)&&toolbar.querySelector('.nl-screen-ctrl')?toolbar:null;
   const host=cityHost||ribbon||main||app;
   const suppressObjectives=!!cityHost&&!!objectives&&active;
   for(const n of document.querySelectorAll('[data-nl-guide-suppressed]'))if(n!==objectives||!suppressObjectives)n.removeAttribute('data-nl-guide-suppressed');
@@ -1455,7 +1535,7 @@
      const cityAt=performance.now();composeMountedCity();if(app.dataset.nlScreen==='city')lastCityComposeMs=performance.now()-cityAt;
      if(app.dataset.nlScreen==='city')syncCityControls();
      composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();
-     polishGFinal();decorateReplayArchive();decorateBuildingDetail();decorateTowerArena();
+     polishGFinal();decorateReplayArchive();decorateBuildingDetail();cityUXContextLinks();decorateTowerArena();
      composeCampaignChapterMap();decorateWorldLegacy();battleLayout();measuredGuide();
     }else{
      // Passive resource updates do not replace the view. Refresh the HUD and
