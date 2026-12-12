@@ -3258,3 +3258,6 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app.nl-rc-v3 #view .nlh-ux-troop-pager{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:4px 0}
 #app.nl-rc-v3 #view .nlh-ux-troop-delta{font:normal 10px system-ui;color:#e3c594}
 @media(max-width:650px){#app.nl-rc-v3 #view .nlh-root>.nlh-ux-groups .nlh-system-no{display:none!important}#app.nl-rc-v3 #view .nlh-ux-troop-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Selected hero is owned by the shared Hero roster, not a duplicate elite selector. */
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="commander"] .elite-top-controls label:has([data-nlc-elite-hero]){display:none!important}

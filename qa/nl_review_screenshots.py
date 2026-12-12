@@ -276,7 +276,12 @@ def main() -> int:
                                     results["errors"].append(f"{width}x{height}/{tab['id']}: invalid pane count {pane_count}")
                                 else:
                                     for index in range(pane_count):
-                                        page.locator("#nl-screen-select").select_option(str(index))
+                                        if tab["id"] == "city":
+                                            # Compatibility inspection only; player-facing city routes
+                                            # are exercised through native visible buttons in the entry gate.
+                                            page.evaluate("(i)=>{const c=document.getElementById('nl-screen-select');c.value=String(i);c.dispatchEvent(new Event('change',{bubbles:true}));}", index)
+                                        else:
+                                            page.locator("#nl-screen-select").select_option(str(index))
                                         visible = page.evaluate("""() => {
                                             const v=document.querySelector('#view');
                                             return Array.from(v?.children || []).some(el =>
@@ -286,12 +291,15 @@ def main() -> int:
                                         }""")
                                         if not visible:
                                             results["errors"].append(f"{width}x{height}/{tab['id']}: blank subwindow {index + 1}/{pane_count}")
-                                    page.locator("#nl-screen-select").select_option("0")
+                                    if tab["id"] == "city":
+                                        page.evaluate("()=>window.__NL_PLAYER_GUIDE_REVEAL__('city','.city-visual')")
+                                    else:
+                                        page.locator("#nl-screen-select").select_option("0")
                             if tab["id"] == "heroes" and width <= 650:
                                 hero_screen=page.evaluate("""() => {
                                     const root=document.querySelector('#view .nlh-root');
                                     const roster=root?.querySelector('.nlh-roster-grid');
-                                    const nav=root?.querySelectorAll('.nlh-system-button')||[];
+                                    const nav=root?.querySelectorAll('[data-hero-ux-group-button]')||[];
                                     const art=root?.querySelector('.nlh-character');
                                     return {root:!!root,portraitCount:root?.querySelectorAll('.nlh-portrait-card').length||0,
                                         rosterColumns:roster?getComputedStyle(roster).gridTemplateColumns:'',
@@ -300,11 +308,12 @@ def main() -> int:
                                         screenWidth:root?.scrollWidth,screenClientWidth:root?.clientWidth};
                                 }""")
                                 if (not hero_screen["root"] or hero_screen["portraitCount"] < 3
-                                        or hero_screen["systemCount"] != 12 or not hero_screen["artLoaded"]
+                                        or hero_screen["systemCount"] != 5 or not hero_screen["artLoaded"]
                                         or hero_screen["bodyScroll"] or hero_screen["screenWidth"] > hero_screen["screenClientWidth"]+2):
                                     results["errors"].append(f"{width}x{height}/heroes: fixed-window hero layout failed: {hero_screen}")
                                 else:
-                                    page.locator('.nlh-system-button[data-nlh-target="recruit"]').click()
+                                    page.locator('[data-rc-hero-open="roster"]:visible').click()
+                                    page.locator('[data-nlh-target="recruit"]:visible').first.click()
                                     page.wait_for_timeout(100)
                                     recruit_visible=page.locator('#view [data-nl-unified-recruit]').is_visible() and page.locator('#view [data-nl-recruit-query]').is_visible() and page.locator('#view [data-nl-recruit-candidate]').count()>0
                                     if not recruit_visible:

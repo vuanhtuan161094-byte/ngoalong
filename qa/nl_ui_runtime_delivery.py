@@ -497,16 +497,22 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     raise RuntimeError("B05 skill modal did not close")
                 if not focus_screen.locator('[data-nlh-system-body="hero"]').is_visible():
                     raise RuntimeError("B03 native overview must remain visible after closing optional skill details")
-                systems = page.locator(".nlh-system-button").evaluate_all(
-                    "els => els.map(el => el.dataset.nlhTarget).filter(Boolean)"
-                )
+                def open_hero_system(system):
+                    parent = {"rewards":"training","specialWeapon":"equipment","commander":"troops","inheritance":"awakening","destiny":"awakening"}.get(system)
+                    if system == "formation":
+                        # Compatibility view retained; normal deployment uses the dock.
+                        page.evaluate("()=>__NL_HERO_SYSTEMS_QA__.selectSystem('formation')")
+                        page.wait_for_selector('.nlh-root[data-premium-system="formation"]:visible')
+                        return
+                    button = page.locator(f'.nlh-system-button[data-nlh-target="{system}"]:visible')
+                    if not button.count() and parent:
+                        page.locator(f'[data-hero-ux-group-button][data-nlh-target="{parent}"]').click()
+                        button.first.wait_for(state="visible",timeout=10000)
+                    button.first.click()
+                    page.wait_for_selector('.nlh-root[data-premium-system="'+system+'"]:visible')
+                systems = ["hero","training","troops","commander","specialWeapon","inheritance","destiny","equipment","formation","rewards","awakening"]
                 for system in systems:
-                    if system == "recruit":
-                        continue  # Tavern is already captured through its native direct route.
-                    button = page.locator(f'.nlh-system-button[data-nlh-target="{system}"]')
-                    if not button.count():
-                        raise RuntimeError(f"Hero development route disappeared: {system}")
-                    button.click()
+                    open_hero_system(system)
                     page.wait_for_timeout(180)
                     if system == "training":
                         # C01: visual controls read the existing quote only. This test
@@ -1014,6 +1020,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         }""")
                         if not preview_before["alt"]:
                             raise RuntimeError("C03 preview smoke: compatible alternative source ID not available")
+                        page.locator('.nlh-ux-troop-names summary').click()
                         page.locator('.nl-hero-troop-picker select[data-hero-troop-preview]').select_option(preview_before["alt"])
                         page.wait_for_timeout(250)
                         preview_after = page.locator('.nlh-root[data-premium-system="troops"]').evaluate("""root => {
@@ -1048,6 +1055,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             "pass": preview_pass, "before": preview_before, "after": preview_after},ensure_ascii=False),flush=True)
                         if not preview_pass:
                             raise RuntimeError("C03 preview role/identity/Save invariance regression")
+                        page.locator('.nlh-ux-troop-names summary').click()
                         page.locator('.nl-hero-troop-picker select[data-hero-troop-preview]').select_option(preview_before["selected"])
                         page.wait_for_timeout(130)
 
@@ -1384,7 +1392,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     shot("D08-D02-warehouse-tooltip","#d08-item-tooltip")
                     navigate("heroes")
                     for system,label in [("equipment","D03"),("specialWeapon","D05"),("inheritance","D06"),("destiny","D07")]:
-                        page.locator('.nlh-system-button[data-nlh-target="'+system+'"]').click()
+                        open_hero_system(system)
                         page.wait_for_selector('.nlh-root[data-premium-system="'+system+'"]',state="visible")
                         if system=="equipment":
                             occupied=page.locator('.nlh-gear-art-slot[data-d01-uid]:not([data-d01-uid=""])')
