@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """GDR07: narrowly scoped action-level measurement on canonical native P2.
 
-Only a disposable QA HTML copy gets an opt-in two-hit pilot. Production HTML,
-source, Save, stats, rewards and player assets are not edited. Battle fixtures
-are synthetic action cases, not earned-account or win-rate evidence.
+GDR09: compare native live two-hit implementation with a one-hit control.
+Only the disposable QA HTML disables the new source-specific branch for the
+explicit control marker. Candidate actions use the production path unchanged.
+Synthetic action fixtures are not earned-account or win-rate evidence.
 """
 import hashlib
 import json
@@ -18,8 +19,8 @@ from nl_native_pve_a1_browser import open_page, errors as native_errors
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"qa/nl-gdr07"
-ANCHOR="const hit=count>1&&!battle?.replay?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,opts,count,perHitMultipliers,d?.sourceHitKinds):mobileSingleHit(attacker,target,kind,adjustedMult,opts);"
-PATCH="const gdr07Pilot=window.__P2_ENABLE_QA__===true&&attacker?.nlGdr07Pilot===true&&attacker.nlWikiTroopNormal&&!d&&!opts.mobileHeroCounter&&!opts.mobileSourceNoStatusTriggers&&!battle?.replay&&battle?.mode!=='cltq'&&count===1&&attacker.team!==target.team&&!attacker.nlMobileElite?.plans?.some(p=>p.pos===0)&&['67','182'].includes(attacker.nlMobileTroop?.id);\n const hit=gdr07Pilot?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,opts,2,[.5,.5]):count>1&&!battle?.replay?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,opts,count,perHitMultipliers,d?.sourceHitKinds):mobileSingleHit(attacker,target,kind,adjustedMult,opts);\n if(gdr07Pilot&&hit)hit.gdr07Pilot=true;"
+ANCHOR="const gdr09TroopMulti=!!(attacker?.nlWikiTroopNormal&&!d&&!opts.mobileHeroCounter&&!opts.mobileSourceNoStatusTriggers&&!battle?.replay&&battle?.mode!=='cltq'&&count===1&&attacker.team!==target.team&&!attacker.nlMobileElite?.plans?.some(p=>p.pos===0)&&['67','182'].includes(attacker.nlMobileTroop?.id));"
+PATCH="const gdr09TroopMulti=!!((!window.__P2_ENABLE_QA__||attacker?.nlGdr07Pilot!==false)&&attacker?.nlWikiTroopNormal&&!d&&!opts.mobileHeroCounter&&!opts.mobileSourceNoStatusTriggers&&!battle?.replay&&battle?.mode!=='cltq'&&count===1&&attacker.team!==target.team&&!attacker.nlMobileElite?.plans?.some(p=>p.pos===0)&&['67','182'].includes(attacker.nlMobileTroop?.id));"
 PROBE=r"""() => {
  const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__;
  if(!q||!c)throw Error('native QA authorities unavailable');
@@ -27,7 +28,7 @@ PROBE=r"""() => {
  const check=(name,pass,detail=null)=>checks.push({name,pass:!!pass,detail});
  const wallet=()=>{const g=q.getGame();return {version:g.version,silver:g.silver,grain:g.grain,iron:g.iron,wood:g.wood,gold:g.gold,prestige:g.prestige,reserve:g.reserve,orders:g.nlClassicA?.orders,merit:g.nlClassicA?.merit,ct:g.nlContentC?.chienTich,hp:g.nlContentC?.hoPhu,reports:g.battleReports?.length};};
  const state=u=>({id:u.id,team:u.team,slot:u.slot,hp:u.hp,maxHp:u.maxHp,morale:u.morale,atk:u.atk,catk:u.catk,matk:u.matk,def:u.def,tdef:u.tdef,mdef:u.mdef,crit:u.crit,source:u.nlMobileTroop?.id||null,effects:(u.effects||[]).map(e=>({kind:e.kind,turns:e.turns,sourceId:e.mobileSource?.sourceEffectId||null,values:e.mobileSourceValues||{}}))});
- const hrow=h=>({team:h.team,slot:h.slot,amount:h.amount,kind:h.kind,crit:h.crit??h.critical??null,shield:!!h.mobileSourceShieldBlocked,counter:!!h.mobileCounter,periodic:!!h.mobilePeriodic,heal:!!h.heal,redirect:!!h.mobileSourceRedirect,followup:!!h.mobileTroopFollowup,pilot:!!h.gdr07Pilot,requested:h.mobileSourceRequestedHits??null,count:h.mobileSourceHitCount??null,sub:(h.mobileSourceHits||[]).map(x=>({team:x.team,slot:x.slot,amount:x.amount,crit:x.crit??x.critical??null,shield:!!x.mobileSourceShieldBlocked}))});
+ const hrow=h=>({team:h.team,slot:h.slot,amount:h.amount,kind:h.kind,crit:h.crit??h.critical??null,shield:!!h.mobileSourceShieldBlocked,counter:!!h.mobileCounter,periodic:!!h.mobilePeriodic,heal:!!h.heal,redirect:!!h.mobileSourceRedirect,followup:!!h.mobileTroopFollowup,pilot:!!h.gdr09TroopMultiHit,receipt:h.gdr09TroopMultiHit||null,requested:h.mobileSourceRequestedHits??null,count:h.mobileSourceHitCount??null,sub:(h.mobileSourceHits||[]).map(x=>({team:x.team,slot:x.slot,amount:x.amount,crit:x.crit??x.critical??null,shield:!!x.mobileSourceShieldBlocked,baseMoraleReceipt:!!x.gdr09BaseMoraleReceipt}))});
  const action=(b,a)=>{
    const before=b.events.length,turns=b.turns,prior=wallet();
    q.perform(a);
@@ -81,12 +82,15 @@ PROBE=r"""() => {
      for(const k of ['nlHeroReactiveQueue','nlContentCPendingHuyetCucHits','nlContentCPendingThiHuyetTriggers'])delete b[k];
    }
    function direct(ev,team){return ev.hits.filter(h=>h.team!==team&&!h.counter&&!h.periodic&&!h.heal&&!h.redirect);}
-   function trial(id,seed,shield,pilot,counter=false){
-     const a=make('p',2,id),ally=make('p',5,null,10000,1),t=make('e',2,counter?185:null),backup=make('e',5);
-     a.nlGdr07Pilot=pilot;reset(seed,[a,ally],[t,backup]);
+   function trial(id,seed,shield,pilot,counter=false,variant='standard'){
+     const team=variant==='enemy'?'e':'p',other=team==='p'?'e':'p';
+     const a=make(team,2,id),ally=make(team,5,null,10000,1),t=make(other,2,counter?185:null,variant==='lethal'?1:10000),backup=make(other,variant==='lethal'?0:5);
+     if(pilot!==undefined)a.nlGdr07Pilot=pilot;
+     if(variant==='strategist')t.type='strategist';
+     reset(seed,team==='p'?[a,ally]:[t,backup],team==='e'?[a,ally]:[t,backup]);
      // Isolate the target: do not let an ordinary AI choose a different unit.
-     backup.hp=0;backup.alive=false;
-     // Keep this a nonlethal action: fixture HP is deliberately high.
+     if(variant!=='lethal'){backup.hp=0;backup.alive=false;}
+     // For the lethal fixture leave another opponent alive; no reward settlement.
      if(shield){const rule=c.mobileBuffSourceInfo('37')?.rule;
        if(!rule?.kind||!c.applyMobileSourceStatus(t,{sourceId:'37',sourceName:'Hộ Thuẫn',kind:rule.kind,turns:1,values:{},formulaClassification:'SOURCE_EXACT_QA_FIXTURE'}))throw Error('SHIELD_FIXTURE_FAILED');}
      const before={actor:state(a),target:state(t)},ev=action(b,a),after={actor:state(a),target:state(t)},hits=direct(ev,a.team);
@@ -100,6 +104,19 @@ PROBE=r"""() => {
    const pairs=rows.slice();
    check('48 paired seeds reached actual native normal action',pairs.length===48&&pairs.every(x=>[x.baseline,x.pilot].every(y=>y.event.mode==='normal'&&y.event.walletUnchanged&&!y.event.finished&&Number.isFinite(y.metrics.damage))&&x.baseline.metrics.pilotApplied===false&&x.pilot.metrics.pilotApplied===true));
    check('pilot emits one aggregate with two actual native sub-hits',pairs.every(x=>x.pilot.event.hits.some(h=>h.pilot&&h.requested===2&&h.count===2&&h.sub.length===2&&h.amount===h.sub.reduce((n,v)=>n+v.amount,0))));
+   check('one base morale receipt per landed two-hit action',pairs.every(x=>x.pilot.metrics.targetMoraleDelta===25&&x.pilot.metrics.actorMoraleDelta===x.baseline.metrics.actorMoraleDelta&&x.pilot.event.hits.some(h=>h.pilot&&h.receipt?.baseMoraleReceipts===1&&h.sub.filter(s=>s.baseMoraleReceipt).length===1&&h.sub.find(s=>s.baseMoraleReceipt)?.amount>0)));
+   check('shield consumes only first hit; later hit retains one base morale receipt',pairs.filter(x=>x.pilot.shield).every(x=>x.baseline.metrics.damage===0&&x.pilot.metrics.damage>0&&x.pilot.metrics.blocked===1&&x.pilot.event.hits.some(h=>h.pilot&&h.sub[0].shield&&!h.sub[0].baseMoraleReceipt&&h.sub[1].baseMoraleReceipt)));
+   check('182 applies one physical defense status, not tactic or magic',pairs.filter(x=>x.pilot.id===182).every(x=>{
+     const defs=x.pilot.after.target.effects.filter(e=>e.kind.startsWith('mobile-wiki-troop-def-'));
+     return defs.length===1&&defs[0].turns===2&&defs[0].values['wiki-def']===-.15&&!Object.hasOwn(defs[0].values,'wiki-tdef')&&!Object.hasOwn(defs[0].values,'wiki-mdef');
+   }));
+   for(const id of [67,182]){
+     const natural=trial(id,8675309,false,undefined,false,'strategist'),enemy=trial(id,8675309,false,undefined,false,'enemy'),lethal=trial(id,8675309,false,undefined,false,'lethal');
+     rows.push({kind:'native-multihit-boundaries',id,natural,enemy,lethal});
+     check('default native split and strategist budget '+id,natural.event.mode==='normal'&&natural.metrics.pilotApplied&&natural.metrics.attempts===2&&natural.metrics.targetMoraleDelta===34&&natural.event.walletUnchanged);
+     check('enemy native split '+id,enemy.event.mode==='normal'&&enemy.metrics.pilotApplied&&enemy.metrics.attempts===2&&enemy.metrics.targetMoraleDelta===25&&enemy.event.walletUnchanged);
+     check('lethal first subhit stops without additional target or settlement '+id,lethal.event.mode==='normal'&&lethal.metrics.pilotApplied&&lethal.metrics.attempts===1&&lethal.after.target.hp===0&&lethal.event.walletUnchanged&&!lethal.event.finished&&lethal.event.turns===1);
+   }
    // Counter fixture is a separate pair, not a claim about all reactive effects.
    const counterBase=trial(67,8675309,false,false,true),counterPilot=trial(67,8675309,false,true,true);
    rows.push({kind:'counter-185',baseline:counterBase,pilot:counterPilot});
@@ -154,7 +171,7 @@ def main():
     sha=hashlib.sha256(canonical).hexdigest()
     commit=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
     receipt={"commit":commit,"canonicalHtmlSha256":sha,"canonicalBytes":len(canonical),
-             "classification":"QA_ONLY_NATIVE_ACTION_PILOT_NOT_LIVE_ACTIVATION"}
+             "classification":"NATIVE_GDR09_IMPLEMENTATION_WITH_DISPOSABLE_BASELINE_CONTROL"}
     if canonical.count(ANCHOR.encode())!=1:
         dump(OUT/"receipt.json",{**receipt,"error":"NATIVE_HIT_ANCHOR_DRIFT"})
         raise RuntimeError("native hit anchor drift")

@@ -4426,8 +4426,15 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
  if(Number.isFinite(previousGuard))resolvedTarget[guardField]=Math.max(0,(previousGuard+mobileBookAttribute(target))*guardFactor-(ar?.pierceFlat||0));
  let hit;
  if(skillAccuracy&&Number.isFinite(d03PriorDodge))resolvedTarget.dodge=Math.max(0,d03PriorDodge-skillAccuracy);
+ // GDR09: only the native default morale receipt is budgeted across a troop's
+ // two direct sub-hits. Source-specific reactions below still run per hit.
+ const gdr09Budget=opts.gdr09TroopMoraleBudget,gdr09Spent=gdr09Budget?.spent===true;
+ const gdr09PriorMorale=p2Morale;
+ if(gdr09Spent)p2Morale=function(unit,delta){
+   return gdr09PriorMorale(unit,unit===resolvedTarget&&delta===(unit.type==='strategist'?34:25)?0:delta);
+ };
  try{hit=nlContentCBaseHit(effectiveAttacker,resolvedTarget,kind,mult*vectorMultiplier*purificationMultiplier*baiRenMultiplier*nghiaTuyetMultiplier*dragonAttackMultiplier*bountyDamageMultiplier*progressiveDamageMultiplier*fortuneMultiplier*fireGodDamageMultiplier*tauntFactor,opts);}
- finally{if(Number.isFinite(previousGuard))resolvedTarget[guardField]=previousGuard;if(Number.isFinite(d03PriorDodge))resolvedTarget.dodge=d03PriorDodge;}
+ finally{if(gdr09Spent)p2Morale=gdr09PriorMorale;if(Number.isFinite(previousGuard))resolvedTarget[guardField]=previousGuard;if(Number.isFinite(d03PriorDodge))resolvedTarget.dodge=d03PriorDodge;}
  if(baiRenStatus&&baiRenStacks>0)hit.mobileSourceBaiRenDamage={sourceEffectId:'120',stacks:baiRenStacks,bonusPerStack:baiRenPerStack,
   multiplier:baiRenMultiplier,classification:'SIMULATED_SOURCE_PERCENT_PER_STACK_SKILL_DAMAGE'};
  if(nghiaTuyetStatus&&nghiaTuyetStacks>0)hit.mobileSourceNghiaTuyetAttack={sourceEffectId:'99',stacks:nghiaTuyetStacks,bonusPerCounter:nghiaTuyetPerCounter,
@@ -4521,8 +4528,12 @@ function mobileSingleHit(attacker,target,kind,mult=1,opts={}){
    hit.mobileSourceOneLife={sourceEffectId:'133',ratio:clamp(Number(oneLife.mobileSourceValues?.oneLifeRecovery)||.20,.01,1)};
  }
  if(damage!==baseRawDamage||mobileSourceShieldAbsorbed>0){target.hp=beforeHp-damage;target.alive=target.hp>0;target.morale=beforeMorale;
-   if(damage>0)p2Morale(target,target.type==='strategist'?34:25);
+   if(damage>0&&!gdr09Spent)p2Morale(target,target.type==='strategist'?34:25);
    hit.amount=damage;hit.number='-'+damage;}
+ if(gdr09Budget&&damage>0&&!gdr09Spent){
+   gdr09Budget.spent=true;
+   hit.gdr09BaseMoraleReceipt=true;
+ }
  if(hit.mobileSourceOneLife){const healed=mobileSourceRestoreFlat(target,Math.floor(target.maxHp*hit.mobileSourceOneLife.ratio));hit.mobileSourceOneLife.healed=healed;
    applyMobileSourceStatus(target,{sourceId:'3',sourceName:'Vô Địch · Bất Khuất 2',kind:MOBILE_DAMAGE_ONE_STATUS,turns:1,values:{},formulaClassification:'SOURCE_ONE_USE_RECOVERY_WITH_SIMULATED_HP_RATIO'});}
  if(mobileSourceShieldAbsorbed>0)hit.mobileSourceShieldAbsorbed=mobileSourceShieldAbsorbed;
@@ -4823,7 +4834,10 @@ p2Hit=function(attacker,target,kind,mult=1,opts={}){
  const lowTroopMultiplier=mobileSourceLowTroopDamageMultiplier(d,target),highTroopMultiplier=d?.sourceR8TargetHighTroopScaling?1+.5*clamp(target.hp/Math.max(1,target.maxHp),0,1):1,adjustedMult=sourceScale.mult*lowTroopMultiplier*highTroopMultiplier*moonBonus;
  const perHitMultipliers=d?.sourcePerHitScaling?((index,u)=>index===0?1+.5*clamp(u.morale/Math.max(130,Number(u.nlSourceMoraleCap)||130),0,1):1+.5*(1-clamp(u.hp/Math.max(1,u.maxHp),0,1))):d?.sourceMoraleDamageScaling?((index,currentTarget)=>mobileSourceMoraleDamageMultiplier(d,currentTarget,index)):sourceScale.perHit;
  // Each hit is the existing P2 hit path; no additional action, reward or skill settlement.
- const hit=count>1&&!battle?.replay?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,opts,count,perHitMultipliers,d?.sourceHitKinds):mobileSingleHit(attacker,target,kind,adjustedMult,opts);
+ const gdr09TroopMulti=!!(attacker?.nlWikiTroopNormal&&!d&&!opts.mobileHeroCounter&&!opts.mobileSourceNoStatusTriggers&&!battle?.replay&&battle?.mode!=='cltq'&&count===1&&attacker.team!==target.team&&!attacker.nlMobileElite?.plans?.some(p=>p.pos===0)&&['67','182'].includes(attacker.nlMobileTroop?.id));
+ const troopMoraleBudget=gdr09TroopMulti?{spent:false}:null;
+ const hit=gdr09TroopMulti?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,{...opts,gdr09TroopMoraleBudget:troopMoraleBudget},2,[.5,.5]):count>1&&!battle?.replay?mobileRepeatHit(mobileSingleHit,attacker,target,kind,adjustedMult,opts,count,perHitMultipliers,d?.sourceHitKinds):mobileSingleHit(attacker,target,kind,adjustedMult,opts);
+ if(gdr09TroopMulti&&hit)hit.gdr09TroopMultiHit={sourceId:attacker.nlMobileTroop.id,weights:[.5,.5],baseMoraleReceipts:troopMoraleBudget.spent?1:0,classification:'PROJECT_SIMULATED_TWO_HITS_ONE_BASE_MORALE_BUDGET'};
  if(hit&&sourceScale.receipt)hit.nlR5ScaleCandidate=sourceScale.receipt;
  if(hit&&holyExtra)hit.mobileSourceHolyBreak={sourceEffectId:'87',extraHits:holyExtra};
  if(hit&&moonEffects.length)hit.mobileSourceMoonBreak={sourceEffectId:'221',removed:moonEffects.map(e=>String(e.mobileSource?.sourceEffectId)),multiplier:moonBonus,classification:moonBreak.formulaClassification};
