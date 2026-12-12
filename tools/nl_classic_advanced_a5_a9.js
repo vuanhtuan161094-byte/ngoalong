@@ -379,6 +379,12 @@ function panel(){
  return '<section class="panel mini-box nla59" data-nla59-panel><h3>Triều Chính · Quân Đoàn · Thiên Hạ</h3><div class="nla59-tabs">'+tabs.map(t=>'<button class="dark-button '+(tabA===t[0]?'picked':'')+'" data-nla59-tab="'+t[0]+'">'+t[1]+'</button>').join('')+'</div>'+b+'<p class="tiny">Mô phỏng WEB cổ điển · offline · Save v5.</p></section>';
 }
 const previousCity=renderCity;renderCity=function(){return previousCity()+panel();};
+window.__NL_HERO_GROWTH_ROUTE__=id=>{
+ if(battle||!owned(id))return false;
+ hero=id;tabA='growth';page=0;tab='city';render();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>window.__NL_PLAYER_GUIDE_REVEAL__?.('city','[data-nla59-panel]')));
+ return true;
+};
 document.addEventListener('click',e=>{
  const t=e.target.closest?.('[data-nla59-tab]');if(t){tabA=t.dataset.nla59Tab;page=0;render();return;}
  const b=e.target.closest?.('[data-nla59-action]');if(!b||b.disabled)return;

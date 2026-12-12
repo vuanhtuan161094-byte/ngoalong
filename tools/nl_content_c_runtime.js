@@ -4123,6 +4123,13 @@ function mobileHeroSkill(id){
  d.nlMobileHeroSkill=true;d.sourceHeroId=quality.sourceId;d.sourceQuality=quality.growth.q;
  return d;
 }
+// VT-D08: quality/base preview only. Actual cast remains native P2.
+window.__NL_HERO_SKILL_READOUT__=id=>{
+ if(!HEROES[id])return null;
+ const mobile=mobileHeroSkill(id),chosen=awakeningDescriptor(id),source=mobileHeroQuality(id);
+ return {descriptor:mobile||chosen?.descriptor||P2_SKILLS[id]||null,quality:source?.growth?.qn||null,
+  provenance:mobile?'quality':chosen?.descriptor?'awakening':'base',roleOverride:['drum','dancer'].includes(game.troopModes?.[id])};
+};
 const nlContentCSourceCostBaseUnit=p2Unit;
 p2Unit=function(id,team,slot,stage){
  const unit=nlContentCSourceCostBaseUnit(id,team,slot,stage);
@@ -6501,7 +6508,7 @@ function mobileElitePanel(legacyBody=''){
  return '<section class="elite-workspace elite-art-workspace nl-e-elite nlc-pane" data-nlc-panel="mobile-elite" data-c04-force-id="'+esc(force.id)+'" data-c04-appearance-id="'+esc(appearance.id)+'" data-c04-hero-id="'+esc(mobileEliteHeroId)+'" data-c04-level="'+level+'"'+(sceneArt?' style="--nl-e-elite-scene:url(\''+sceneArt+'\')"':'')+'><header class="elite-top nl-e-banner"><div><small>QUÂN ĐOÀN TINH NHUỆ</small><h2>Thống Soái</h2><span>Chỉ huy tinh binh · Bày trận thiên hạ</span></div><div class="elite-top-controls"><label>Võ tướng<select data-nlc-elite-hero>'+heroOptions+'</select></label><label>Hệ số nước<select data-nlc-elite-mode>'+modeOptions+'</select></label><span class="elite-hall">Thành Chính <b>Lv '+hall+'</b></span></div></header><div class="elite-art-main nl-e-elite-main">'+heroVisual+'<article class="nl-e-elite-panel"><div class="nl-e-elite-visual">'+unitVisual+'<label class="elite-appearance-select">Ngoại hình<select data-nlc-elite-appearance>'+appearanceOptions+'</select></label></div><div class="nl-e-elite-controls">'+title+'<nav class="elite-tabs" aria-label="Chi tiết Tinh Nhuệ">'+tabBar+'</nav><div class="elite-tab-body" data-elite-tab="'+eliteUiTab+'">'+body+'</div></div></article></div>'+gallery+dialogs+'</section>';
 }
 // Hero screen: explicitly bind to selected hero, not Barracks' separate heroId.
-const heroTroopPreview=new Map();
+const heroTroopPreview=new Map(),heroTroopTierView=new Map(),heroTroopPageView=new Map();
 // C03-R1: a read-only stage projection of the exact native troop choice.
 // Preview never buys, equips, saves or changes the combat resolver.
 function heroTroopVisual(id){
@@ -6524,6 +6531,14 @@ function heroTroopPanel(id){
  const icon=mobileSourceIcon('troop',pick.id,pick.icon);
  const opt=rows.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===pick.id?'selected':'')+'>'+esc(t.name)+' · Bậc '+t.tier+(active?.id===t.id?' · Đang dùng':mobileTroopCanSelect(id,t.id)?'':' · Khóa')+'</option>').join('');
  const stats=[['V.C','Võ công','strengthAtk'],['C.C','Chỉ huy công','leaderAtk'],['M.C','Mưu công','intellectAtk'],['V.P','Võ phòng','strengthDef'],['C.P','Chỉ huy phòng','leaderDef'],['M.P','Mưu phòng','intellectDef']];
+ const tiers=[...new Set(rows.map(t=>t.tier))],tier=tiers.includes(heroTroopTierView.get(id))?heroTroopTierView.get(id):pick.tier;
+ const tierRows=rows.filter(t=>t.tier===tier),pages=Math.max(1,Math.ceil(tierRows.length/6)),page=Math.max(0,Math.min(pages-1,heroTroopPageView.get(id)||0));
+ const projection={assigned:state().mobileTroopAssigned,commander:state().mobileCommanderLevel,merit:nlAState().merit};
+ const tierCards=tierRows.slice(page*6,page*6+6).map(t=>{
+  const c=mobileTroopChoice(id,t.id,projection),art=mobileSourceIcon('troop',t.id,t.icon),on=current?.id===t.id;
+  return '<button type="button" class="nlh-ux-troop-card '+(t.id===pick.id?'selected':'')+'" data-vt-troop-card="'+esc(t.id)+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(t.id===pick.id)+'">'+(art?'<img src="'+art+'" alt="">':'')+'<b>'+esc(t.name)+'</b><small>'+esc(t.typeName)+' · '+(on?'Đang dùng':c.allowed?'Có thể chuyển':'Chưa đủ điều kiện')+'</small></button>';
+ }).join('');
+ const cards='<section class="nlh-ux-troop-list"><div class="nlh-ux-troop-tiers">'+tiers.map(t=>'<button type="button" data-vt-troop-tier="'+t+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(tier===t)+'">Bậc '+t+'</button>').join('')+'</div><div class="nlh-ux-troop-cards">'+tierCards+'</div><div class="nlh-ux-troop-pager"><button type="button" data-vt-troop-page="-1" data-vt-troop-owner="'+esc(id)+'" '+(page===0?'disabled':'')+'>‹</button><span>'+(page+1)+'/'+pages+'</span><button type="button" data-vt-troop-page="1" data-vt-troop-owner="'+esc(id)+'" '+(page>=pages-1?'disabled':'')+'>›</button></div><small>Nhóm theo bậc nguồn; chưa xác minh mọi quan hệ tiến hóa.</small></section>';
  const statStrong=(index)=>{
   const values=stats.slice(index<3?0:3,index<3?3:6).map(x=>Number(st[x[2]])||0),value=Number(st[stats[index][2]])||0;
   return value>0&&values.filter(v=>v>=value).length===1;
@@ -6534,9 +6549,9 @@ function heroTroopPanel(id){
  return '<section class="nl-hero-troop-picker rc-c03-panel" data-hero-troop-owner="'+esc(id)+'" data-c03-unit-id="'+esc(pick.id)+'" data-c03-tier="'+pick.tier+'">'+
  '<div class="nlh-section-head rc-c03-head"><span>Binh chủng · '+esc(HEROES[id]?.name||id)+'</span><span class="rc-c03-count">'+rows.length+' lựa chọn</span></div>'+
  '<p class="rc-c03-active">Đang dùng: <b>'+esc(active?.name||current?.name||'Binh chủng hiện tại')+'</b></p>'+
- '<label class="rc-c03-selector">Chọn binh chủng<select data-hero-troop-preview="'+esc(id)+'">'+opt+'</select></label>'+
+ cards+'<details class="nlh-ux-troop-names"><summary>Tìm trong danh sách đầy đủ</summary><label class="rc-c03-selector">Chọn theo tên<select data-hero-troop-preview="'+esc(id)+'">'+opt+'</select></label></details>'+
  '<div class="nl-hero-troop-summary rc-c03-summary" data-c03-preview-id="'+esc(pick.id)+'">'+(icon?'<img data-source-icon-id="'+esc(pick.id)+'" data-source-icon-file="'+esc(pick.icon)+'" src="'+icon+'" alt="">':'')+'<div><b>'+esc(pick.name)+'</b><small>'+esc(pick.typeName)+' · Bậc '+pick.tier+'</small></div><span class="rc-c03-tier">BẬC '+pick.tier+'</span></div>'+
- '<div class="nl-hero-troop-stats rc-c03-stats">'+stats.map(([abbr,label,key],index)=>'<div class="rc-c03-stat" data-c03-stat="'+key+'" data-c03-peak="'+(statStrong(index)?'1':'0')+'" title="'+esc(label)+'"><small>'+abbr+'<span>'+esc(label)+'</span></small><b>'+esc(String(st[key]))+'</b></div>').join('')+'</div>'+
+ '<div class="nl-hero-troop-stats rc-c03-stats">'+stats.map(([abbr,label,key],index)=>'<div class="rc-c03-stat" data-c03-stat="'+key+'" data-c03-peak="'+(statStrong(index)?'1':'0')+'" title="'+esc(label)+'"><small>'+abbr+'<span>'+esc(label)+'</span></small><b>'+esc(String(st[key]))+'</b>'+(current?.stats&&Number.isFinite(Number(current.stats[key]))?'<em class="nlh-ux-troop-delta">'+((Number(st[key])-Number(current.stats[key]))>0?'+':'')+String(Math.round((Number(st[key])-Number(current.stats[key]))*1000)/1000)+'</em>':'')+'</div>').join('')+'</div>'+
  '<p class="rc-c03-description">'+esc(pick.desc||'')+'</p>'+
  '<p class="rc-c03-cost" data-c03-silver="'+q.silver+'" data-c03-merit="'+q.merit+'"><span>Phí chuyển</span><strong>'+fmt(q.silver)+' Bạc · '+fmt(q.merit)+' Chiến công</strong></p>'+
  '<div class="rc-c03-gates" aria-label="Điều kiện chuyển binh chủng">'+gateHtml+'</div>'+
@@ -6545,11 +6560,24 @@ function heroTroopPanel(id){
  '<small class="nlh-source-note rc-c03-note">Điều kiện và phí chuyển quân là quy tắc mô phỏng của game offline.</small></section>';
 }
 window.__NL_HERO_TROOP_VIEW__=heroTroopPanel;
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-vt-troop-owner]');if(!b||b.disabled)return;
+ const id=b.dataset.vtTroopOwner;if(id!==game.heroDevelopment?.selectedHero||!owned(id))return;
+ if(b.hasAttribute('data-vt-troop-card')){
+  const t=MOBILE_TROOP_SELECTABLE.get(b.dataset.vtTroopCard);if(!t||!mobileHeroTroopAllowed(id,t.type))return;
+  heroTroopPreview.set(id,t.id);heroTroopTierView.set(id,t.tier);
+ }else if(b.hasAttribute('data-vt-troop-tier')){
+  const tier=Number(b.dataset.vtTroopTier);if(!MOBILE_TROOP_PLAYABLE.some(t=>t.tier===tier&&mobileHeroTroopAllowed(id,t.type)))return;
+  heroTroopTierView.set(id,tier);heroTroopPageView.set(id,0);
+ }else if(b.hasAttribute('data-vt-troop-page'))heroTroopPageView.set(id,Math.max(0,(heroTroopPageView.get(id)||0)+Number(b.dataset.vtTroopPage)));
+ else return;
+ render();
+});
 document.addEventListener('change',e=>{
  const el=e.target;if(!el.matches?.('[data-hero-troop-preview]'))return;
  const id=el.dataset.heroTroopPreview,t=MOBILE_TROOP_SELECTABLE.get(el.value);
  if(id!==game.heroDevelopment?.selectedHero||!owned(id)||!t||!mobileHeroTroopAllowed(id,t.type))return;
- heroTroopPreview.set(id,t.id);render();
+ heroTroopPreview.set(id,t.id);heroTroopTierView.set(id,t.tier);heroTroopPageView.set(id,0);render();
 });
 document.addEventListener('click',e=>{
  const el=e.target.closest?.('[data-hero-troop-confirm]');if(!el||el.disabled)return;
@@ -6557,7 +6585,7 @@ document.addEventListener('click',e=>{
  if(id!==game.heroDevelopment?.selectedHero)return;
  if(mobileTroopChoose(id,tid))heroTroopPreview.set(id,tid);
 });
-window.__NL_PREMIUM_ELITE_VIEW__=mobileElitePanel;
+window.__NL_PREMIUM_ELITE_VIEW__=(legacy,id)=>{if(id&&owned(id))mobileEliteHeroId=id;return mobileElitePanel(legacy);};
 document.addEventListener('click',e=>{
  const open=e.target.closest?.('[data-elite-dialog-open]'),close=e.target.closest?.('[data-elite-dialog-close]'),step=e.target.closest?.('[data-elite-dialog-step]');
  if(open){const d=open.closest('.elite-workspace')?.querySelector('dialog[data-elite-dialog="'+open.dataset.eliteDialogOpen+'"]');if(d&&!d.open)d.showModal();return;}
