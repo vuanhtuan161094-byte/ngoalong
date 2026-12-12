@@ -1679,6 +1679,19 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 shot("30-chien-dau-dang-dien-ra", ".nl-premium-battle .battle-canvas-wrap canvas")
                 screens[-1]["battle"] = battle
                 live_index = len(screens) - 1
+                # BT04: native visible portrait click must select the exact P2 team+slot.
+                bt_tile=page.locator('.nl-battle-hero-side.ally .nl-battle-hero-tile[data-bt-key]').first
+                bt_key=bt_tile.get_attribute('data-bt-key')
+                bt_tile.click(timeout=3000)
+                bt_panel=page.locator('.bt-unit-inspector')
+                bt_panel.wait_for(state='visible',timeout=3000)
+                bt_copy=bt_panel.inner_text()
+                if bt_panel.get_attribute('data-bt-key')!=bt_key or not all(x in bt_copy for x in ('HP','Sĩ khí','Đánh thường','Kỹ năng')):
+                    raise RuntimeError('BT inspector did not bind actual unit: '+bt_copy)
+                shot("BT04-unit-inspector",".bt-unit-inspector")
+                page.get_by_role('button',name='Đóng chi tiết đạo quân',exact=True).click()
+                bt_panel.wait_for(state='hidden',timeout=3000)
+                print('BT04 native hero inspection PASS',flush=True)
                 intelligence = page.get_by_role("button", name="Quân tình", exact=True)
                 roster = page.locator("#battle-mobile-roster")
                 if roster.is_visible():

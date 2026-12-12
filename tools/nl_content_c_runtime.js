@@ -4104,7 +4104,8 @@ const nlContentCSourceCostBaseUnit=p2Unit;
 p2Unit=function(id,team,slot,stage){
  const unit=nlContentCSourceCostBaseUnit(id,team,slot,stage);
  if(unit&&team==='p'){
-  const cost=Number(mobileHeroSkill(id)?.sourceMoraleCost);
+  const preview=mobileHeroSkill(id),cost=Number(preview?.sourceMoraleCost);
+  if(preview){try{window.__NL_BT_CAPTURE_PREVIEW__?.(unit,preview);}catch(_){/* no simulation changes */}}
   if(Number.isFinite(cost)&&cost>130)unit.nlSourceMoraleCap=clamp(cost,131,200);
  }
  return unit;
@@ -5696,7 +5697,9 @@ p2Perform=function(actor){
    }
    if(actor?.nlMobileTrait?.name==='Kình Nỏ')actor.nlMobilePierceActive=p2Random()<mobileTraitRate(actor,[.15,.24,.40]);
    if(actor){
-     actor.nlMobileActionPattern=actor.morale>=100?(p2Skill(actor)?.pattern||'single'):'single';
+     const resolved=actor.morale>=100?p2Skill(actor):null;
+     actor.nlMobileActionPattern=resolved?.pattern||'single';
+     if(resolved){try{window.__NL_BT_CAPTURE_SKILL__?.(actor,resolved);}catch(_){/* presentation must not affect native resolution */}}
    }
    if(actor?.nlMobileElite?.plans?.length&&battle?.mode!=='cltq')actor.nlWikiEliteNormal=actor.morale<100;
    if(actor?.nlMobileTroop?.plan&&battle?.mode!=='cltq'&&!battle?.replay&&!confusionActive)actor.nlWikiTroopNormal=actor.morale<100;

@@ -710,6 +710,34 @@ premiumPaintHeroTroops=function(){
  }
 };
 premiumPreviewTimer=setInterval(premiumPaintHeroTroops,120);
+
+/* BT04–07: rendered troop coordinates and native hit receipt. */
+const btPositions=new WeakMap();
+window.__NL_BT_PICK__=(x,y)=>{
+ if(!battle)return '';const rows=btPositions.get(battle);if(!rows)return '';
+ let best='',distance=Infinity;
+ for(const [key,p] of rows){const [side,slot]=key.split(':');if(!battle[side]?.some(u=>String(u.slot)===slot&&u.hp>0))continue;const dx=x-p.x,dy=y-(p.y-18),d=(dx/51)**2+(dy/56)**2;if(d<=1&&d<distance){best=key;distance=d;}}
+ return best;
+};
+window.__NL_BT_ACTION__=()=>{
+ const c=battle?.current;if(!c?.attacker)return null;const event=recordedFrames.get(c),targets=new Map();
+ for(const h of displayHits(c)){const u=h.target;if(!u)continue;const key=u.team+':'+u.slot,role=hitRole(h);if(!targets.has(key)||role==='damage')targets.set(key,{team:u.team,slot:u.slot,role});}
+ return {actorKey:c.attacker.team+':'+c.attacker.slot,actor:String(c.attacker.name||event?.actor||''),name:String(event?.skill||c.skill||(event?.mode==='drum'?'Cổ vũ':event?.mode==='stunned'?'Mất lượt':'Đánh thường')),targets:[...targets.values()]};
+};
+function btDrawIdentity(ctx,u,pos){
+ if(!document.querySelector('.nl-side-battle-cards')||battle?.nlContentC?.kind==='naval')return;
+ let rows=btPositions.get(battle);if(!rows){rows=new Map();btPositions.set(battle,rows);}
+ const key=u.team+':'+u.slot;if(u.hp<=0){rows.delete(key);return;}rows.set(key,{x:pos.x,y:pos.y});
+ const x=pos.x,y=pos.y-57,team=u.team==='e'?'#f5a095':'#a9e9eb',focused=window.__NL_BT_FOCUS__?.()===key,hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp(Number(u.morale||0)/Math.max(100,Number(u.nlSourceMoraleCap)||100),0,1);
+ ctx.save();
+ if(focused){ctx.strokeStyle='#ffe4a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,pos.y+30,50,15,0,0,Math.PI*2);ctx.stroke();}
+ ctx.font='700 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(18,19,22,.92)';ctx.fillRect(x-48,y-12,96,23);ctx.strokeStyle=focused?'#ffe4a1':team;ctx.lineWidth=.8;ctx.strokeRect(x-48,y-12,96,23);
+ ctx.fillStyle='#fff5df';ctx.fillText(String(u.name||u.id||''),x,y-2,91);
+ ctx.fillStyle='#515054';ctx.fillRect(x-44,y+1,88,4);ctx.fillRect(x-44,y+7,88,2);
+ ctx.fillStyle=team;ctx.fillRect(x-44,y+1,88*hp,4);ctx.fillStyle='#f5ca65';ctx.fillRect(x-44,y+7,88*morale,2);
+ ctx.restore();
+}
+
 const oldDraw=drawUnit;
 drawUnit=function(ctx,u,now){
  if(!u||!battle||battle.mode==='cltq'||!Number.isFinite(now))return oldDraw.apply(this,arguments);
@@ -718,6 +746,7 @@ drawUnit=function(ctx,u,now){
  const display=premiumSquad(ctx,u,now,pos,v)||sourceSquad(ctx,u,now,pos,v);
  if(!display){companions(ctx,u,now,pos,v);oldDraw.apply(this,arguments);}
  effects(ctx,u,now,display||pos,v);
+ btDrawIdentity(ctx,u,display||pos);
 };
 if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  ready:()=>premiumReady()&&[...sheets.values()].every(ready)&&ready(fx)&&ready(p41)&&ready(p5)&&[...privateAtlases.values()].every(a=>ready(a.im)),count:()=>sheets.size,
