@@ -32,11 +32,11 @@ with sync_playwright() as p:
     g=state()
     assert g["version"]==5 and g["silver"]==14000 and len(g["roster"])==3
     assert page.locator("#nl-player-guide").is_visible()
-    assert page.locator("#view .rc-v3-city-command > #nl-player-guide:visible").count()==1
+    assert page.locator("#view .nlux-city-guide-host > #nl-player-guide.nlux-guide-compact:visible").count()==1
     # Resource desk and guide coexist in normal flow, no visible dropdown.
     assert not page.locator('#nl-screen-select').is_visible()
     assert page.locator('[data-city-ux-resources]:visible').count()==1
-    assert page.evaluate("""()=>{const g=document.querySelector('#nl-player-guide'),c=document.querySelector('.rc-v3-city-command'),s=document.querySelector('[data-city-ux-resources]');const a=g.getBoundingClientRect(),b=c.getBoundingClientRect(),d=s.getBoundingClientRect();return a.left>=b.left-1&&a.right<=b.right+1&&a.top>=d.bottom-1&&getComputedStyle(g).position==='static'}""")
+    assert page.evaluate("""()=>{const g=document.querySelector('#nl-player-guide'),v=document.querySelector('#view'),scene=v.querySelector('.city-visual'),cta=g.querySelector('footer button');const a=g.getBoundingClientRect(),b=v.getBoundingClientRect(),d=scene.getBoundingClientRect(),t=cta.getBoundingClientRect(),hit=document.elementFromPoint(t.x+t.width/2,t.y+t.height/2);return a.left>=b.left-1&&a.right<=b.right+1&&a.top>=d.bottom-1&&a.bottom<=b.bottom+1&&t.bottom<=a.bottom+1&&t.top>=a.top&&cta.contains(hit)&&getComputedStyle(g).position==='static'}"""), "Native guide strip must fit and not cover map or primary CTA"
     assert page.locator('[data-rc-component="city-stat-strip"]:visible').count()==0
     assert page.evaluate("""()=>{const r=__NL_CLASSIC_PRODUCTION_QUOTE__(),p=document.querySelector('[data-city-ux-value="silverHour"]');return p.textContent===((r.market+r.mine)*360).toLocaleString('vi-VN')}""")
     # Verify only the redundant text-only page is removed; all state stays native.

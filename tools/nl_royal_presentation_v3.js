@@ -1588,7 +1588,7 @@
   }
   if(guideTarget!==target){guideTarget?.removeAttribute('data-nl-guide-target');guideTarget=target;target?.setAttribute('data-nl-guide-target','1');}
   const popup=guideFind('[data-rc-recruit-success-close], [data-rc-tavern-close]');
-  const cityAtlas=city&&app.dataset.nluxCityMode==='atlas',compactCity=!!adaptive&&app.dataset.nluxCityMode==='map';
+  const cityAtlas=city&&app.dataset.nluxCityMode==='atlas',compactCity=!!adaptive&&['map','context'].includes(app.dataset.nluxCityMode);
   const visible=!state.battle&&!popup&&!cityAtlas&&(active?!target:city&&(guideDismissed||!step));
   playerGuide.hidden=!visible;
   // Never overlay the playable canvas. Keep full instructions in the city rail,
