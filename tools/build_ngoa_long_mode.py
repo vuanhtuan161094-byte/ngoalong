@@ -592,6 +592,7 @@ nlCityHook.advance();
 // values come from the existing city engine and all transactions still pass
 // through the bound native City Panel action, receipt key and Save callback.
 window.__NL_CITY_PRESENTATION_BRIDGE__=Object.freeze({
+  adaptiveView:()=>({...nlCityHook.engine.view(game,game.nlCity.lastAt),legacyLevels:{...game.buildings},inBattle:!!battle}),
   legacyView:id=>{const view=nlCityHook.engine.view(game,Date.now());return {building:view.legacy.find(row=>row.id===id)||null,resources:view.resources};},
   miningView:()=>{const view=nlCityHook.engine.view(game,Date.now());return {classicLevel:Number(game.buildings&&game.buildings.mine)||0,legacyIron:Number(game.iron)||0,resources:view.resources,construction:view.construction,ironworks:view.buildings.find(row=>row.id==='nl_city_ironworks')||null};},
   cityAction:(kind,id)=>{

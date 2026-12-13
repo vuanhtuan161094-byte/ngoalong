@@ -33,6 +33,29 @@
 .nlcity-hint{opacity:.75;font-size:.88em;margin:6px 0;overflow-wrap:anywhere}
 .nlcity-section{margin:16px 0 8px}
 @media(max-width:760px){.nlcity-layout{grid-template-columns:1fr}.nlcity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
+  const groupNames={government:'Thành Chính',economy:'Kinh tế',military:'Quân sự',production:'Sản xuất & thương mại',hero:'Phát triển tướng',naval:'Hải Cảng'};
+  function adaptiveGroup(b,legacy){
+    if(legacy)return ({market:'economy',farm:'economy',mine:'production',academy:'hero',barracks:'military',walls:'military',lumberyard:'production'})[b.id]||'government';
+    if(['nl_city_mill','nl_city_mint'].includes(b.id))return 'economy';
+    if(b.id==='nl_city_depot')return 'military';
+    if(['commerce','support','quest'].includes(b.category))return 'production';
+    if(b.category==='equipment')return 'hero';
+    return Object.hasOwn(groupNames,b.category)?b.category:'government';
+  }
+  function adaptiveFlags(b,dto,legacy=false){
+    const a=[];
+    if(!legacy){
+      if(dto.construction?.id===b.id)a.push('building');
+      if(b.unlocked===false)a.push('locked');
+      if(Number(b.stock)>0)a.push('harvest');
+      if(b.level>=b.maxLevel)a.push('max');
+      if(b.unlocked!==false&&b.level<b.maxLevel&&!dto.construction&&b.nextCost&&Object.entries(b.nextCost).every(([k,n])=>Number.isSafeInteger(dto.resources[k])&&dto.resources[k]>=n))a.push('upgrade');
+    }
+    if(b.pendingOperation?.ready)a.unshift('collect');
+    return a;
+  }
+  const statusLabels={building:'Đang xây',collect:'Có thành phẩm',harvest:'Có thu hoạch',upgrade:'Có thể nâng',locked:'Chưa mở',max:'Tối đa'};
+  function adaptiveStatus(flags,legacy=false){return flags.length?statusLabels[flags[0]]:legacy?'Công trình nền':'Xem chi tiết';}
   function createPanel(deps){
     if(!deps||!deps.engine||typeof deps.getGame!=='function'||typeof deps.save!=='function')
       throw Error('NL_CITY_PANEL_DEPENDENCIES_REQUIRED');
@@ -63,13 +86,13 @@
         '" data-nl-city-action-id="'+escape(token(kind,id,operationId))+
         '"'+(disabled?' disabled':'')+'>'+label+'</button>';
     }
-    function tile(b,legacy=false){
+    function tile(b,legacy=false,dto){
       const isSelected=selected===b.id;
-      const level=b.level||0;
+      const level=b.level||0,group=adaptiveGroup(b,legacy),flags=adaptiveFlags(b,dto,legacy);
       return '<button type="button" class="nlcity-tile" aria-pressed="'+isSelected+
-        '" data-nl-city-kind="select" data-nl-city-id="'+escape(b.id)+'">'+
+        '" data-nl-city-kind="select" data-nl-city-id="'+escape(b.id)+'" data-nlux-city-group="'+group+'" data-nlux-city-flags="'+flags.join(' ')+'">'+
         '<b>'+escape(b.name)+'</b><small>Cấp '+num(level)+(b.maxLevel?'/'+num(b.maxLevel):'')+'</small>'+
-        '<small>'+escape(legacy?'Công trình hiện có':b.category)+(b.unlocked===false?' · Chưa mở':'')+'</small></button>';
+        '<small>'+escape(legacy?'Công trình hiện có':groupNames[group])+(b.unlocked===false?' · Chưa mở':'')+'</small><span class="nlux-atlas-state">'+escape(adaptiveStatus(flags,legacy))+'</span></button>';
     }
     function detail(dto){
       const b=[...dto.buildings,...dto.legacy].find(x=>x.id===selected)||dto.buildings[0];
@@ -89,7 +112,11 @@
             !b.unlocked||Boolean(dto.construction));
         }else html+='<p class="nlcity-hint">Đã đạt cấp tối đa.</p>';
         if(b.productionResource){
-          html+='<p class="nlcity-hint">Sản xuất '+escape(resources[b.productionResource]||b.productionResource)+
+          const base=catalog.buildings.find(x=>x.id===b.id)?.production?.perMinutePerLevel;
+          html+='<section class="nlux-atlas-yield"><small>SẢN LƯỢNG CƠ SỞ</small><strong>'+num(b.productionPerMinute)+'/phút</strong>'+
+            (b.level<b.maxLevel&&Number.isFinite(base)?'<span>Cấp kế tiếp: '+num((b.level+1)*base)+'/phút (chưa tính thưởng bổ sung)</span>':'')+
+            '<span>'+escape(resources[b.productionResource]||b.productionResource)+' · Kho '+num(b.stock)+'/'+num(b.capacity)+'</span></section>';
+          html+='<p class="nlcity-hint nlux-yield-compat">Sản xuất '+escape(resources[b.productionResource]||b.productionResource)+
             ': '+num(b.productionPerMinute)+'/phút · Kho '+num(b.stock)+'/'+num(b.capacity)+'</p>';
           html+=button('harvest',b.id,'','Thu hoạch',!(b.stock>0));
         }
@@ -144,16 +171,17 @@
       if(!allIds.has(selected))selected=dto.buildings[0].id;
       const finance=Object.entries(dto.resources).map(([id,n])=>
         '<span class="nlcity-pill">'+escape(resources[id]||id)+': '+num(n)+'</span>').join('');
-      const owned=dto.buildings.map(b=>tile(b)).join('');
-      const legacy=dto.legacy.map(b=>tile(b,true)).join('');
-      return '<section class="nlcity" data-nl-city-panel="1">'+
+      const owned=dto.buildings.map(b=>tile(b,false,dto)).join('');
+      const legacy=dto.legacy.map(b=>tile(b,true,dto)).join('');
+      const filters='<section class="nlux-atlas-controls"><header><small>THÀNH CHÍNH</small><h3>Danh mục kiến trúc</h3></header><div class="nlux-atlas-fields"><label>Nghiệp vụ<select data-nlux-atlas-group aria-label="Nghiệp vụ"><option value="all">Tất cả</option>'+Object.entries(groupNames).map(([key,name])=>'<option value="'+key+'">'+escape(name)+'</option>').join('')+'</select></label><label>Trạng thái<select data-nlux-atlas-status aria-label="Trạng thái"><option value="all">Tất cả</option><option value="upgrade">Có thể nâng cấp</option><option value="building">Đang xây dựng</option><option value="harvest">Có thu hoạch</option><option value="collect">Có thành phẩm</option><option value="locked">Chưa mở khóa</option><option value="max">Đạt cấp tối đa</option></select></label><label>Tìm công trình<input data-nlux-atlas-query placeholder="Nhập tên" aria-label="Tìm công trình"></label></div><output data-nlux-atlas-count aria-live="polite">38 công trình</output></section>';
+      return '<section class="nlcity" data-nl-city-panel="1" data-nlux-city-atlas="1">'+
         '<div class="nlcity-toolbar">'+finance+'</div>'+
-        '<div class="nlcity-layout"><div>'+
+        '<div class="nlcity-layout"><div class="nlux-atlas-list">'+filters+
         '<h3>Quản lý thành trì · '+dto.buildings.length+' công trình</h3>'+
         '<div class="nlcity-grid">'+owned+'</div>'+
         '<h3 class="nlcity-section">'+dto.legacy.length+' công trình nền · cùng thành trì</h3>'+
         '<div class="nlcity-grid">'+legacy+'</div></div>'+
-        '<div>'+detail(dto)+researchPanel(dto)+'</div></div>'+
+        '<div class="nlux-atlas-inspector">'+detail(dto)+researchPanel(dto)+'</div></div>'+
         '</section>';
     }
     function handle(input){
@@ -211,5 +239,5 @@
       coverage:Object.freeze({cityBuildings:catalog.buildings.length,legacyBuildings:catalog.legacy.length,
         techs:techIds.size})});
   }
-  return Object.freeze({createPanel,stylesheet});
+  return Object.freeze({createPanel,stylesheet,adaptiveFlags,adaptiveStatus});
 });

@@ -507,8 +507,15 @@
    bar.classList.toggle('rc-tavern-single',tavernRoot&&pages.length===1);
    title.textContent=tavernRoot?'Tửu Quán':(nav()?.getAttribute('title')||nav()?.textContent||'Thành Trì').replace(/\s+/g,' ').trim();
    bar.dataset.imperialSection=p.label;
-   if(app&&activeTab==='city')app.dataset.cityContext=p.root?.querySelector?.('.city-visual')?'map':'detail';
-   else if(app)delete app.dataset.cityContext;
+   if(app&&activeTab==='city'){
+     app.dataset.cityContext=p.root?.querySelector?.('.city-visual')?'map':'detail';
+     if(matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){
+       const mapRoot=roots.find(r=>r.querySelector('.city-visual'));
+       const contextual=p.root?.matches('#detail-building')&&mapRoot&&mapRoot!==p.root;
+       app.dataset.nluxCityMode=contextual?'context':p.root===mapRoot?'map':p.root?.querySelector('[data-nl-city-panel]')?'atlas':'detail';
+       if(contextual)mapRoot.classList.remove(hidden);
+     }else delete app.dataset.nluxCityMode;
+   }else if(app){delete app.dataset.cityContext;delete app.dataset.nluxCityMode;}
    bar.querySelector('#nl-screen-caption').textContent=p.label;
    count.textContent=`${idx+1}/${pages.length}`;chooser.value=String(idx);chooser.title=p.label;prev.disabled=idx===0;next.disabled=idx===pages.length-1;
    // Fit a complete semantic component, never break a battle grid or hide all its cells.
@@ -523,6 +530,7 @@
      }
      // Royal world composition owns the final desktop geometry; do not force
      // layout/scale of the temporary full native grid immediately before it.
+     if(activeTab==='city'&&app?.dataset.nluxCityMode&&['map','context','atlas'].includes(app.dataset.nluxCityMode))continue;
      if(root.matches('.nlh-root,.nl-equipment-workspace,.rc-v3-world-atlas,.nl-guide-roadmap')||(!viewportNarrow()&&root.matches('.cl-map-grid')&&window.NLPresentationV3)||(viewportNarrow()&&root.matches('.nl-city-map-root')))continue;
      const fullHeight=root.getBoundingClientRect().height;
      if(fullHeight>budget+8){const scale=Math.max(.62,Math.min(1,budget/fullHeight));root.classList.add('nl-pane-scaling');root.style.transform='scale('+scale+')';root.style.width=(100/scale)+'%';}

@@ -95,6 +95,17 @@ function renderBuildReadout(scene){
 const attr=(el,k,v)=>{if(v==null){if(el.hasAttribute(k))el.removeAttribute(k);}else if(el.getAttribute(k)!==String(v))el.setAttribute(k,String(v));};
 const prop=(el,k,v,priority='')=>{if(el.style.getPropertyValue(k)!==v||el.style.getPropertyPriority(k)!==priority)el.style.setProperty(k,v,priority);};
 const cityPages=new Map();
+const atlasBrowse={group:'all',status:'all',query:''};
+const atlasKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim();
+window.__NL_CITY_ATLAS_FILTER__=(status='all')=>{
+ if(!['all','upgrade','building','harvest','collect','locked','max'].includes(status))return false;
+ atlasBrowse.group='all';atlasBrowse.status=status;atlasBrowse.query='';cityPages.clear();schedule();return true;
+};
+for(const type of ['input','change'])document.addEventListener(type,ev=>{
+ const target=ev.target,field=target?.hasAttribute?.('data-nlux-atlas-query')?'query':target?.hasAttribute?.('data-nlux-atlas-group')?'group':target?.hasAttribute?.('data-nlux-atlas-status')?'status':'';
+ if(!field||!target.closest('[data-nlux-city-atlas]')||atlasBrowse[field]===target.value)return;
+ atlasBrowse[field]=target.value;cityPages.clear();schedule();
+});
 let selected='', selectedSpot='', owner=null, previous=null, activeJob='', finished=new Map(), queued=false, finishTimer=0,cityObserver=null,cityPasses=0;
 function snapshot(){ 
  const g=game, levels={...(g.buildings||{}),...(g.nlCity?.levels||{})};
@@ -122,25 +133,44 @@ function paginateCity(){
  const root=app.querySelector('#view [data-nl-city-panel]');
  if(!root)return;
  const groups=Array.from(root.querySelectorAll('.nlcity-grid'));
+ const adaptive=root.matches('[data-nlux-city-atlas]')&&app.dataset.nluxCityMode==='atlas'&&matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches;
+ const dto=adaptive?window.__NL_CITY_PRESENTATION_BRIDGE__?.adaptiveView?.():null;
+ const rows=dto?new Map([...dto.buildings.map(b=>[b.id,{b,legacy:false}]),...dto.legacy.map(b=>[b.id,{b,legacy:true}])]):null;
+ if(adaptive)for(const field of ['group','status','query']){
+  const control=root.querySelector('[data-nlux-atlas-'+field+']');if(control&&control.value!==atlasBrowse[field])control.value=atlasBrowse[field];
+ }
+ let matchesTotal=0;
  for(const [index,grid] of groups.entries()){
-  const tiles=Array.from(grid.querySelectorAll(':scope > .nlcity-tile'));
-  const size=9,total=Math.ceil(tiles.length/size);
-  if(total<=1)continue;
+  const all=Array.from(grid.querySelectorAll(':scope > .nlcity-tile'));
+  if(rows)for(const tile of all){
+   const row=rows.get(tile.dataset.nlCityId);if(!row)continue;
+   const flags=NLCityPanel.adaptiveFlags(row.b,dto,row.legacy);
+   attr(tile,'data-nlux-city-flags',flags.join(' '));
+   const state=tile.querySelector('.nlux-atlas-state'),label=NLCityPanel.adaptiveStatus(flags,row.legacy);if(state&&state.textContent!==label)state.textContent=label;
+  }
+  const tiles=adaptive?all.filter(t=>(atlasBrowse.group==='all'||t.dataset.nluxCityGroup===atlasBrowse.group)&&(atlasBrowse.status==='all'||String(t.dataset.nluxCityFlags||'').split(' ').includes(atlasBrowse.status))&&(!atlasBrowse.query||atlasKey(t.querySelector('b')?.textContent+' '+t.dataset.nlCityId).includes(atlasKey(atlasBrowse.query)))):all;
+  matchesTotal+=tiles.length;
+  const size=9,total=Math.max(1,Math.ceil(tiles.length/size));
   const key='city-grid-'+index;
   let page=Math.min(total-1,Math.max(0,cityPages.get(key)||0));
   const selectedIndex=tiles.findIndex(t=>t.getAttribute('aria-pressed')==='true');
   if(!cityPages.has(key)&&selectedIndex>=0)page=Math.floor(selectedIndex/size);
-  for(const [i,tile] of tiles.entries())attr(tile,'data-e04-page-hidden',Math.floor(i/size)===page?null:'1');
+  const visible=new Set(tiles.slice(page*size,(page+1)*size));
+  for(const tile of all)attr(tile,'data-e04-page-hidden',visible.has(tile)?null:'1');
+  attr(grid,'data-nlux-empty',adaptive&&!tiles.length?'1':null);
   let pager=grid.nextElementSibling;
+  if(total<=1){if(pager?.matches('.e04-city-pager'))pager.hidden=true;continue;}
   if(!pager?.matches('.e04-city-pager')){
    pager=document.createElement('div');pager.className='e04-city-pager';pager.dataset.e04CityGrid=key;
    pager.innerHTML='<button type="button" data-e04-city-page="-1">Trước</button><span></span><button type="button" data-e04-city-page="1">Sau</button>';
    grid.after(pager);
   }
+  pager.hidden=false;
   const label='Trang '+(page+1)+'/'+total+' · '+tiles.length+' công trình';
   if(pager.querySelector('span').textContent!==label)pager.querySelector('span').textContent=label;
   pager.firstElementChild.disabled=page===0;pager.lastElementChild.disabled=page===total-1;
  }
+ const count=root.querySelector('[data-nlux-atlas-count]');if(adaptive&&count){const label=matchesTotal+'/38 công trình phù hợp';if(count.textContent!==label)count.textContent=label;}
 }
 function apply(){
  queued=true;
@@ -174,6 +204,8 @@ function apply(){
   // reuse the same inherited CSS image instead of copying its data URI.
   if(!scene.style.getPropertyValue('--e04-shared-background'))scene.style.setProperty('--e04-shared-background',backgroundUrl);
   prop(scene,'background-image','var(--e04-shared-background)','important');prop(scene,'background-size','contain','important');
+  const adaptive=scene.closest('[data-nlux-rebuild="city-r3"]');
+  const cityView=adaptive?window.__NL_CITY_PRESENTATION_BRIDGE__?.adaptiveView?.():null,rows=cityView?new Map(cityView.buildings.map(b=>[b.id,b])):null;
   const aspect=1672/941;
   const dim=(p,hor)=>'min('+p+(hor?'cqw':'cqh')+', '+p*(hor?aspect:1/aspect)+(hor?'cqh':'cqw')+')';
   const axis=(p,hor)=>'calc(50% '+(p<50?'-':'+')+' '+dim(Math.abs(p-50),hor)+')';
@@ -193,11 +225,21 @@ function apply(){
    const image=glow.firstElementChild;
    prop(image,'--e04-mask','polygon('+mask+')');prop(image,'background-image','var(--e04-shared-background)');
    prop(image,'background-size',(10000/w)+'% '+(10000/h)+'%');prop(image,'background-position',(100*x/(100-w))+'% '+(100*y/(100-h))+'%');
+   if(cityView){
+    const row=rows.get(alias(id)),level=row?.level??cityView.legacyLevels[id==='wall'?'walls':id];
+    const flags=row?NLCityPanel.adaptiveFlags(row,cityView):[],flag=phase==='building'?'building':flags.includes('harvest')?'harvest':flags.includes('locked')?'locked':flags.includes('upgrade')?'upgrade':'';
+    let label=node.querySelector('.nlux-city-level');
+    if(!label){label=document.createElement('span');label.className='nlux-city-level';label.setAttribute('aria-hidden','true');node.append(label);}
+    const text=flag==='building'?'Đang xây':flag==='locked'?'Chưa mở':level==null?'':(level?'Cấp '+level:'Chưa xây')+(flag==='upgrade'?' ↑':flag==='harvest'?' •':'');
+    if(label.textContent!==text)label.textContent=text;
+    attr(label,'data-nlux-city-flag',flag||null);label.hidden=!text;
+    attr(node,'aria-label',names[id]+(text?' · '+text:''));
+   }
   }
  }else if(scene){
   if(scene.hasAttribute('data-e04-modular-city')){
    for(const n of scene.querySelectorAll('[data-e04-proxy]'))n.remove();
-   for(const n of scene.querySelectorAll('.e04-glow'))n.remove();
+   for(const n of scene.querySelectorAll('.e04-glow,.nlux-city-level'))n.remove();
    scene.removeAttribute('data-e04-modular-city');scene.style.removeProperty('background-image');scene.style.removeProperty('background-size');scene.style.removeProperty('--e04-shared-background');
    for(const node of scene.querySelectorAll('[data-e04-hotspot]')){
     node.removeAttribute('data-e04-hotspot');for(const k of ['left','top','right','bottom','transform','width','height','min-width','min-height','max-width','max-height','margin','padding','box-sizing','border','background','background-image','box-shadow','backdrop-filter','filter','z-index'])node.style.removeProperty(k);

@@ -270,7 +270,46 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
         for system in HERO_SYSTEMS:
             run('hero-'+system,lambda system=system:hero_system(system))
         def city():
+            from PIL import Image
             nav('city')
+            page.locator('[data-nlux-rebuild="city-r3"]:visible').wait_for(timeout=10000)
+            frames=[]
+            def city_frame():
+                with Image.open(io.BytesIO(page.screenshot(full_page=False))) as im: frames.append(im.convert('RGB'))
+            page.wait_for_timeout(180)
+            geometry=page.evaluate("""()=>{const map=document.querySelector('.city-visual'),v=document.getElementById('view'),r=map.getBoundingClientRect(),p=v.getBoundingClientRect(),a=1672/941,w=Math.min(r.width,r.height*a),h=w/a;return {paintedAreaShare:w*h/(p.width*p.height),hotspots:map.querySelectorAll('[data-focus-building]').length};}""")
+            assert geometry['paintedAreaShare']>=.65 and geometry['hotspots']==11, geometry
+            seq=page.evaluate("()=>__P2_QA__.getGame().nlCity.seq")
+            city_frame()
+            page.locator('.city-visual [data-focus-building="farm"]').click()
+            page.locator('#detail-building[data-nlux-city-context="1"]:visible').wait_for(timeout=10000)
+            page.wait_for_timeout(180)
+            context=page.evaluate("""()=>{const map=document.querySelector('.city-visual').getBoundingClientRect(),dock=document.getElementById('detail-building').getBoundingClientRect(),b=document.querySelector('#detail-building [data-upgrade="farm"]'),r=b?.getBoundingClientRect();return {mapVisible:map.width>0&&map.height>0,split:map.right<=dock.left+2,actionFits:!!r&&r.width>0&&r.top>=dock.top&&r.bottom<=dock.bottom};}""")
+            assert all(context.values()),context
+            city_frame()
+            shot('city-context-farm','#detail-building')
+            page.locator('#detail-building [data-rc-world-open-map]:visible').click()
+            page.locator('[data-city-ux-route="buildings"]:visible').click()
+            atlas=page.locator('[data-nlux-city-atlas="1"]:visible')
+            atlas.wait_for(timeout=10000)
+            page.wait_for_timeout(180)
+            assert atlas.locator('.nlcity-tile').count()==38
+            city_frame()
+            shot('city-management','[data-nlux-city-atlas="1"]:visible')
+            atlas.locator('[data-nlux-atlas-status]').select_option('max')
+            page.wait_for_timeout(180)
+            assert atlas.locator('.nlcity-tile:visible').evaluate_all("(els)=>els.every(el=>el.dataset.nluxCityFlags.split(' ').includes('max'))")
+            city_frame()
+            shot('city-management-filtered','[data-nlux-city-atlas="1"]:visible')
+            atlas.locator('[data-nlux-atlas-status]').select_option('all')
+            page.locator('[data-city-ux-back]:visible').click()
+            page.locator('.city-visual:visible').wait_for(timeout=10000)
+            city_frame()
+            assert page.evaluate("()=>__P2_QA__.getGame().nlCity.seq")==seq
+            video=out.parent/'video'/'FULL-city-adaptive.gif'
+            video.parent.mkdir(parents=True,exist_ok=True)
+            frames[0].save(video,save_all=True,append_images=frames[1:],duration=1000,loop=0,optimize=True)
+            report['cityAdaptive']={**geometry,**context,'nativeTileCount':38,'navigationOnlyReceiptSeq':seq,'gif':'video/'+video.name}
             for focus in ('palace','farm','market','mine','academy','barracks','tavern','walls'):
                 def building(focus=focus):
                     if not page.locator('.city-visual:visible').count():
@@ -393,6 +432,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
     names={x['name'] for x in report['screens']}
     mandatory={*('main-'+t for t in MAIN_TABS),*('hero-'+s for s in HERO_SYSTEMS),
                *('city-'+b for b in ('palace','farm','market','mine','academy','barracks','tavern','walls')),
+               'city-context-farm','city-management','city-management-filtered',
                'D03-full-seven-slots','D02-full-warehouse','D04-cap-minus-one','D04-max-settled',
                *('campaign-stage-'+str(i) for i in (2,5,8,12,16,20,24,28)),
                'battle-live','battle-result','battle-replay','battle-reports','global-menu'}

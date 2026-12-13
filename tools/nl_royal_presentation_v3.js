@@ -145,28 +145,39 @@
   const title=document.createElement('div');title.className='rc-v3-city-title';title.dataset.rcComponent='screen-title';title.textContent=document.getElementById('nl-screen-title')?.textContent||'Thành Trì';
   panorama.append(title);
   if(matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){
-   root.dataset.nluxRebuild='city-r2';
-   const controlTitle=document.createElement('header');controlTitle.className='nlux-city-desk-title';
-   controlTitle.innerHTML='<small>THÀNH CHÍNH</small><h2>Điều hành thành trì</h2><p>Ngân khố · xây dựng · chính vụ</p>';
-   command.prepend(controlTitle);
-   const rail=document.createElement('section');rail.className='nlux-city-building-rail';rail.dataset.nluxCityBuildingRail='1';
-   const h=document.createElement('header');h.innerHTML='<b>ĐIỂM QUẢN LÝ</b><small>Chọn công trình trên bản đồ hoặc tại đây</small>';rail.append(h);
-   const shortcuts=document.createElement('div');
-   for(const [key,label,mark] of [['palace','Thành Chính','palace'],['market','Chợ','market'],['farm','Nông Trại','grain'],['mine','Mỏ','mine'],['academy','Học Viện','academy'],['barracks','Doanh Trại','barracks'],['tavern','Tửu Quán','tavern'],['walls','Thành Tường','palace']]){
-    const native=scene.querySelector('.building[data-focus-building="'+key+'"]');if(!native)continue;
-    const b=document.createElement('button');b.type='button';b.dataset.nluxCityHotspot=key;b.disabled=!!native.disabled;b.innerHTML=icon(mark)+'<span>'+label+'</span>';shortcuts.append(b);
-   }
-   rail.append(shortcuts);panorama.append(rail);
-   title.textContent='Bản đồ thành trì';
-   root.replaceChildren(command,panorama);
+   root.dataset.nluxRebuild='city-r3';title.remove();
+   const resources=command.querySelector('.rc-v3-city-resources'),services=command.querySelector('.city-ux-services');
+   const heading=resources?.querySelector('header');if(heading)heading.innerHTML='<small>NGÂN KHỐ</small><h3>Thu nhập</h3>';
+   const breakdown=resources?.querySelector('.city-ux-breakdown'),note=resources?.querySelector('.city-ux-note');
+   if(breakdown&&note){const more=document.createElement('details');more.className='nlux-city-income-more';const summary=document.createElement('summary');summary.textContent='Chi tiết';more.append(summary,breakdown,note);resources.append(more);}
+   for(const [key,label] of [['residence','Dân Cư'],['mill','Cối Xay']]){const b=resources?.querySelector('[data-city-ux-route="'+key+'"]');if(b)b.textContent=label;}
+   const right=document.createElement('aside');right.className='nlux-city-edge';
+   const crest=document.createElement('header');crest.className='nlux-city-crest';crest.innerHTML=icon('palace')+'<small>THÀNH TRÌ</small><b>Toàn cảnh</b>';
+   const manage=services?.querySelector('[data-city-ux-route="buildings"]');if(manage){manage.classList.add('nlux-city-manage');manage.textContent='Quản lý ›';}
+   const tasks=document.createElement('section');tasks.className='nlux-city-tasks';tasks.innerHTML='<h4>Việc cần xử lý</h4><button type="button" data-nlux-city-open-filter="building"><small>Xây dựng</small><strong data-nlux-city-task="building">—</strong></button><button type="button" data-nlux-city-open-filter="harvest"><small>Thu hoạch</small><strong data-nlux-city-task="harvest">—</strong></button><button type="button" data-nlux-city-open-filter="collect"><small>Thành phẩm</small><strong data-nlux-city-task="collect">—</strong></button>';
+   const guide=document.createElement('section');guide.className='nlux-city-guide-host';
+   if(objectives){objectives.classList.add('nlux-city-objectives');guide.append(objectives);}
+   right.append(crest);if(manage)right.append(manage);right.append(tasks);
+   if(services){services.querySelector('h4').textContent='Chính vụ';right.append(services);}
+   right.append(guide);root.replaceChildren(command,panorama,right);
   }else root.replaceChildren(panorama,command);
  }
  document.addEventListener('click',ev=>{
-  const b=ev.target.closest?.('[data-nlux-city-hotspot]');if(!b||b.disabled)return;
-  const root=b.closest('[data-nlux-rebuild="city-r2"]'),native=root?.querySelector('.city-visual .building[data-focus-building="'+b.dataset.nluxCityHotspot+'"]');
-  if(native&&!native.disabled)native.click();
+  const b=ev.target.closest?.('[data-nlux-city-open-filter]');if(!b||b.disabled)return;
+  window.__NL_CITY_ATLAS_FILTER__?.(b.dataset.nluxCityOpenFilter);cityUXNavigate('buildings');
  });
-
+ function refreshAdaptiveCity(){
+  if(app.dataset.nlScreen!=='city')return;
+  const root=document.querySelector('#view [data-nlux-rebuild="city-r3"]:not(.nl-pane-hidden)');if(!root)return;
+  const dto=window.__NL_CITY_PRESENTATION_BRIDGE__?.adaptiveView?.();if(!dto)return;
+  const totals={building:dto.construction?'1 / 1':'Trống',harvest:dto.buildings.filter(b=>Number(b.stock)>0).length+' kho',collect:[...dto.buildings,...dto.legacy].filter(b=>b.pendingOperation?.ready).length+' lệnh'};
+  for(const n of root.querySelectorAll('[data-nlux-city-task]')){const value=totals[n.dataset.nluxCityTask];if(n.textContent!==value)n.textContent=value;}
+  const job=root.querySelector('[data-nlux-city-open-filter="building"]');if(job)job.title=dto.construction?'Đang xây '+(dto.buildings.find(b=>b.id===dto.construction.id)?.name||'công trình'):'Chưa có công trình đang xây';
+  const yieldNode=document.querySelector('#detail-building .nlux-context-yield');
+  if(yieldNode){const rates=cityUXProduction(window.__NL_CLASSIC_PRODUCTION_QUOTE__?.()),key=yieldNode.dataset.nluxRate;
+   if(rates&&Number.isFinite(rates[key])){const label='+'+cityUXNumber(rates[key])+' '+(key==='grain'?'Lương':'Bạc')+' / 10 giây · +'+cityUXNumber(rates[key]*360)+' / giờ';if(yieldNode.textContent!==label)yieldNode.textContent=label;}
+  }
+ }
  // === CITY UX R1: direct native routes, no alternate transaction owner ===
  const CITY_UX_ROUTES=Object.freeze({
   map:{selector:'.city-visual',label:'Bản đồ thành trì'},
@@ -199,7 +210,7 @@
   const route=CITY_UX_ROUTES[id];if(!route)return false;
   if(route.screen)return !!window.__NL_PLAYER_GUIDE_ROUTE__?.(route.screen);
   if(route.building){
-   if(!window.__NL_PLAYER_GUIDE_CITY__?.(route.building))return false;
+   window.__NL_CITY_ATLAS_FILTER__?.('all');if(!window.__NL_PLAYER_GUIDE_CITY__?.(route.building))return false;
    guideReveal('city','[data-nl-city-detail="'+route.building+'"]');return true;
   }
   return !!window.__NL_PLAYER_GUIDE_REVEAL__?.('city',route.selector);
@@ -242,7 +253,7 @@
    const title=detail.querySelector('h3')?.textContent||'',row=document.createElement('div');row.className='city-ux-context';row.dataset.cityUxContext='1';
    const id=/nông|ruộng|điền/i.test(title)?'farm':/chợ/i.test(title)?'market':/mỏ/i.test(title)?'mine':/học|quân sư/i.test(title)?'academy':/thành chính/i.test(title)?'palace':'';
    const ids=id==='palace'?['tax','buildings','court','residence']:id==='farm'?['mill','granary']:id==='academy'?['tech','advancedTech','training']:id==='market'?['exterior']:id==='mine'?['exterior']:[];
-   if(ids.length){row.innerHTML=ids.map(k=>cityUXButton(k)).join('');detail.append(row);}
+   if(ids.length){row.innerHTML=ids.map(k=>cityUXButton(k)).join('');(detail.querySelector('.nlux-city-context-more')||detail).append(row);}
   }
   const project=city?view.querySelector('#nl-city-panel-root:not(.nl-pane-hidden) [data-nl-city-detail]'):null;
   if(project&&!project.querySelector('[data-city-ux-context]')){
@@ -933,6 +944,17 @@
   if(id==='academy'){const actions=document.createElement('div');actions.className='rc-v3-building-actions';const research=document.createElement('button');research.type='button';research.className='gold-button rc-v3-building-research-link';research.dataset.rcOpenNativeScreen='tech';research.innerHTML=icon('academy')+'<span>Mở Khoa Kỹ</span>';returnButton.replaceWith(actions);actions.append(returnButton,research);}
   if(id==='market'){const desk=createMarketDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-market-back');top.append(back);}}
   if(id==='mine'){const desk=createMineDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-mine-back');top.append(back);}}
+  if(matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){
+   root.dataset.nluxCityContext='1';layout.classList.add('nlux-city-context-layout');
+   const header=document.createElement('header');header.className='nlux-city-context-head';
+   const back=showcase.querySelector('[data-rc-world-open-map]');if(back){back.textContent='‹ Toàn cảnh';header.append(back);}
+   const details=showcase.querySelector('.rc-v3-building-overview');if(details)header.append(details);
+   const rateKey=id==='grain'?'grain':id==='market'?'market':id==='mine'?'mine':'';
+   if(rateKey){const yieldNode=document.createElement('p');yieldNode.className='nlux-context-yield';yieldNode.dataset.nluxRate=rateKey;header.append(yieldNode);}
+   const more=document.createElement('section');more.className='nlux-city-context-more';
+   for(const node of showcase.querySelectorAll('.rc-v3-market-desk,.rc-v3-mine-desk,.rc-v3-building-research-link'))more.append(node);
+   layout.replaceChildren(header,panel,more);
+  }
  }
  let worldPane='march';
  function mountActiveWorldCommander(deck){
@@ -1514,7 +1536,7 @@
  }
  document.addEventListener('click',ev=>{const b=ev.target.closest?.('[data-nl-guide-open]');if(b&&!b.disabled)playerGuideNavigate(b.dataset.nlGuideOpen);});
  function updateClassicCityReadout(p){
-  cityUXRefreshResources();
+  cityUXRefreshResources();refreshAdaptiveCity();
   const city=document.querySelector('#view .rc-v3-city');if(!city)return;
   const rates=window.__NL_CLASSIC_PRODUCTION_QUOTE__?.();
   if(rates){for(const line of city.querySelectorAll('.line')){
@@ -1532,7 +1554,7 @@
  function syncPlayerGuide(){
   const state=window.__NL_PLAYER_GUIDE_STATE__?.();if(!state)return;
   updateClassicCityReadout(state);
-  const step=state.activeMission||'',city=app.dataset.nlScreen==='city',command=city?guideFind('#view .rc-v3-city-command'):null;
+  const step=state.activeMission||'',city=app.dataset.nlScreen==='city',command=city?(['map','context'].includes(app.dataset.nluxCityMode)?document.querySelector('#view [data-nlux-rebuild="city-r3"] .rc-v3-city-command')||guideFind('#view .rc-v3-city-command'):guideFind('#view .rc-v3-city-command')):null;
   if(!playerGuide){
    playerGuide=document.createElement('section');playerGuide.id='nl-player-guide';playerGuide.setAttribute('aria-label','Hướng dẫn tân thủ');
    playerGuide.addEventListener('click',ev=>{
@@ -1543,7 +1565,8 @@
    });app.append(playerGuide);
   }
   const active=!!step&&!guideDismissed&&!state.battle;
-  const objectives=command?.querySelector('.rc-v3-city-objectives');
+  const adaptive=command?.closest('[data-nlux-rebuild="city-r3"]');
+  const objectives=(adaptive||command)?.querySelector('.rc-v3-city-objectives');
   let target=null;
   if(active&&!city){
    if(step==='recruit')target=guideFind('.rc-b04-shade [data-nl-unified-recruit-id="zhao"]:not([disabled])')||guideFind('[data-nl-unified-recruit-id="zhao"]:not([disabled])');
@@ -1568,7 +1591,7 @@
   // compact row when the ribbon is hidden or the viewport is narrow.
   const view=document.getElementById('view'),main=view?.parentElement;
   const toolbar=document.getElementById('nl-screen-toolbar');
-  const cityHost=visible?command:null;
+  const cityHost=visible?(adaptive?.querySelector('.nlux-city-guide-host')||command):null;
   const ribbon=visible&&!city&&!cityHost&&innerWidth>=1000&&guideVisible(toolbar)&&toolbar.querySelector('.nl-screen-ctrl')?toolbar:null;
   const host=cityHost||ribbon||main||app;
   const suppressObjectives=!!cityHost&&!!objectives&&active;
