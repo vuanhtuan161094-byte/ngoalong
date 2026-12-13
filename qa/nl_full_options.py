@@ -2,6 +2,7 @@
 from __future__ import annotations
 import io
 import json
+import unicodedata
 from time import perf_counter
 from pathlib import Path
 
@@ -87,6 +88,8 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             deferredRosterLists:view.querySelectorAll('option[data-nl-roster-rows]').length,
             hydratedRosterLists:view.querySelectorAll('select[data-nl-roster-hydrated]').length,
             deploymentDetailCards:view.querySelectorAll('.nl-deploy-card[data-nlh-deploy-ready]').length,
+            formationComposer:document.querySelector('.nav.active[data-tab]')?.dataset.tab==='formation'?window.__NL_WAR_RENDER_METRICS__||null:null,
+            formationRoots:document.querySelector('.nav.active[data-tab]')?.dataset.tab==='formation'?[...view.children].map(r=>({kind:r.dataset.nlcPanel||r.dataset.nlLazyPanel||r.className,nodes:r.querySelectorAll('*').length,hidden:r.classList.contains('nl-pane-hidden')})):null,
             armoryDetailCards:view.querySelectorAll('[data-d09-armory] .nli-list>.nli-gear').length,
             armoryHeroCards:view.querySelectorAll('[data-d09-armory] .d09-hero-pick').length,
             composition:window.__NL_UI_PERF_QA__?.metrics(),windowing:window.__NL_WINDOW_PERF_QA__?.metrics()});
@@ -231,6 +234,65 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             video.parent.mkdir(parents=True,exist_ok=True)
             frames[0].save(video,save_all=True,append_images=frames[1:],duration=1100,loop=0,optimize=True)
             report['formationWarRoom']={'nativeRegistry':len(order),'filteredActive':expected,'previewNoChange':True,'selectedActionsCollapsed':collapsed,'selectedActionsExpanded':expanded,'gif':'video/'+video.name}
+            # FA06: drive the real controls and compare every filtered page
+            # against the native roster/troop state, never against the filter itself.
+            oracle={row['id']:row for row in page.evaluate("()=>__NL_WAR_ROSTER_QA__()")}
+            assert set(oracle)==set(order)
+            def norm(value):
+                return ''.join(c for c in unicodedata.normalize('NFD',str(value)) if not '\u0300'<=c<='\u036f').lower().replace('đ','d').strip()
+            def check_filter(label,ids):
+                result=snapshot()
+                assert result['all']==order and [i for p in result['pages'] for i in p]==ids and result['mounted']==ids[:6] and result['exact'],(label,result,ids[:6])
+                assert root.locator('[data-nlux-roster-status]').inner_text()==str(len(ids))+'/'+str(len(order))+' phù hợp'
+                return {'case':label,'matches':len(ids),'firstPage':result['mounted']}
+            def reset_filter():
+                root.locator('[data-war-clear-filter]').click()
+            receipts=[]
+            search=root.locator('[data-nlux-roster-query]')
+            for label,value in [('id',order[-1]),('name_without_accents',norm(oracle[order[0]]['name'])),('no_match','__no_owned_hero_01_2__')]:
+                reset_filter();search.fill(value)
+                root.locator('[data-war-filter] button[type="submit"]').click()
+                ids=[i for i in order if norm(value) in norm(i) or norm(value) in norm(oracle[i]['name'])]
+                receipts.append(check_filter(label,ids))
+            for state,ids in [('reserve',[i for i in order if i not in before['slots']]),('ready',[i for i in order if oracle[i]['troops']>=30]),('short',[i for i in order if oracle[i]['troops']<30])]:
+                reset_filter();root.locator('[data-war-roster-state]').select_option(state)
+                receipts.append(check_filter(state,ids))
+            reset_filter()
+            troop=oracle[expected[0]]['troop']
+            select=root.locator('[data-war-roster-troop]');select.focus()
+            assert set(select.locator('option').evaluate_all("els=>els.map(e=>e.value)"))=={'',*(row['troop'] for row in oracle.values())}
+            select.select_option(troop)
+            receipts.append(check_filter('troop',[i for i in order if oracle[i]['troop']==troop]))
+            root.locator('[data-war-roster-state]').select_option('active')
+            receipts.append(check_filter('active_and_troop',[i for i in expected if oracle[i]['troop']==troop]))
+            reset_filter();receipts.append(check_filter('reset',order))
+            assert page.evaluate("()=>{const g=__P2_QA__.getGame();return {slots:g.slots,formation:g.formation,plan:g.p3PresetId}}")==before
+            # FA07: actual native footer navigation and campaign preparation
+            # must receive the exact deployed IDs, order and formation.
+            brief=page.evaluate("()=>__NL_BATTLE_DEPLOYMENT_BRIEF__()")
+            root.locator('[data-nl-deploy-route="campaign"]').click()
+            page.wait_for_function("()=>document.querySelector('.nav.active[data-tab]')?.dataset.tab==='campaign'",timeout=15000)
+            assert page.evaluate("()=>__NL_PLAYER_GUIDE_REVEAL__('campaign','[data-nlc-panel=\\\"campaign-preparation\\\"]')")
+            panel=page.locator('[data-nlc-panel="campaign-preparation"]:visible')
+            panel.wait_for(state='visible')
+            prepared=panel.locator('[data-nlc-action="prepare-garrison"]').evaluate_all("els=>els.map(e=>e.dataset.nlcId)")
+            assert prepared==[i for i in before['slots'] if i] and page.evaluate("()=>__NL_BATTLE_DEPLOYMENT_BRIEF__()")==brief
+            assert page.evaluate("()=>{const g=__P2_QA__.getGame();return {slots:g.slots,formation:g.formation,plan:g.p3PresetId}}")==before
+            report['formationWarRoom']['campaignRoute']={'native':True,'preparedIds':prepared,'sameDeployment':True}
+            nav('formation')
+            # FULL OPTIONS normally has no short troops. Verify the positive
+            # boundary on a disposable QA-only clone, then restore its state.
+            if not any(row['troops']<30 for row in oracle.values()):
+                short_id=next(i for i in reversed(order) if i not in before['slots'])
+                try:
+                    page.evaluate("(id)=>{const q=__P2_QA__,g=structuredClone(q.getGame());g.hero[id].troops=29;q.setGame(g)}",short_id)
+                    nav('formation')
+                    root.locator('[data-war-roster-state]').select_option('short')
+                    receipts.append(check_filter('short_positive_29',[short_id]))
+                finally:
+                    if root.locator('[data-war-clear-filter]').is_visible():reset_filter()
+                    restore();nav('formation')
+            report['formationWarRoom']['filterReceipts']=receipts
         def check_armory_pages():
             reveal('#view [data-nl-item-bridge] [data-d09-armory]')
             panel=page.locator('#view [data-nl-item-bridge] [data-d09-armory]:visible').first
@@ -524,6 +586,11 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
       'allDriverWithinTarget':len(main)==len(MAIN_TABS) and all(m['clickToTwoFramesMs']<200 for m in main),
       'allBrowserWithinTarget':len(main)==len(MAIN_TABS) and all(m['browserClickToTwoFramesMs'] is not None and m['browserClickToTwoFramesMs']<200 for m in main)}
     print('FULL_OPTIONS_PERFORMANCE '+json.dumps(report['performance']['main15']),flush=True)
+    measured=[m for m in report['performance']['navigation'] if m['screen']=='formation']
+    report['performance']['formation01_2']={'targetMs':200,'measurements':[{'main':m['main'],'browserMs':m['browserClickToTwoFramesMs'],'driverMs':m['clickToTwoFramesMs'],'nodes':m['viewDomNodes'],'composer':m.get('formationComposer'),'roots':m.get('formationRoots')} for m in measured],
+      'allBrowserWithinTarget':bool(measured) and all(m['browserClickToTwoFramesMs'] is not None and m['browserClickToTwoFramesMs']<200 for m in measured)}
+    print('FORMATION_01_2_PERFORMANCE '+json.dumps(report['performance']['formation01_2'],ensure_ascii=False),flush=True)
+    if 'formationWarRoom' in report:print('FORMATION_01_2_RECEIPTS '+json.dumps(report['formationWarRoom'],ensure_ascii=False),flush=True)
     report['status']='PASS' if report.get('fixture',{}).get('valid') and not report['missing'] and not report['errors'] else 'BLOCKED_OR_FAIL'
     (out/'FULL-options-results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('FULL_OPTIONS_STATUS',report['status'],'screens',len(names),'missing',report['missing'],flush=True)

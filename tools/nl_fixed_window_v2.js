@@ -215,7 +215,14 @@
    // selectable native roster controls, never cloning or replacing handlers.
    if(!narrow&&tab==='formation'&&root.matches('.nl-command-deployment')){
      const roster=root.querySelector('.nl-deploy-roster');
-     const cards=roster?(virtualRosters.get(roster)||children(roster)):[];
+     let cards=roster?(virtualRosters.get(roster)||children(roster)):[];
+     const stash=root.dataset.warRoom==='1'?roster?.querySelector(':scope > template[data-war-roster-stash]'):null;
+     if(stash){
+       // Native order is the live first page followed by the inert remainder.
+       // Detach the template once: subsequent filters reuse the same registry.
+       cards=cards.filter(card=>card!==stash).concat(children(stash.content));
+       stash.remove();
+     }
      const size=window.innerHeight<700?4:6,war=root.dataset.warRoom==='1',virtual=war||cards.length>32&&innerWidth>=1000;
      if(virtual&&roster)virtualRosters.set(roster,cards);
      if(war&&roster){

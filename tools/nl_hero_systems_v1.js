@@ -1422,6 +1422,8 @@ function nlhWarMatchCards(cards){
  });
 }
 window.__NL_WAR_MATCH_ROSTER__=nlhWarMatchCards;
+// QA oracle is the native roster and actual troop resolver, independent of filter state.
+if(window.__P2_ENABLE_QA__)window.__NL_WAR_ROSTER_QA__=()=>game.roster.map(id=>({id,name:nlhHero(id).name,troop:nlhDeployTroopName(id),troops:Number(game.hero[id]?.troops)||0}));
 window.__NL_WAR_FILTER_ACTIVE__=()=>!!(nlhWarFilters.query||nlhWarFilters.troop||nlhWarFilters.state!=='all');
 function nlhWarSyncFilter(form){
  if(!form)return;
@@ -1490,10 +1492,10 @@ function nlhWarOpenPlans(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-war-plans]');if(b&&!b.disabled)nlhWarOpenPlans();});
 
-function nlhDeployPortrait(button,id,lazy=false){
+function nlhDeployPortrait(button,id,lazy=false,late=false){
  const src=window.__NL_HERO_PORTRAIT__(id);
  if(!src){const mark=document.createElement('span');mark.className='e04-deploy-no-art';mark.textContent='Chưa có ảnh riêng';button.append(mark);return;}
- const img=document.createElement('img');img.className='nl-native-hero-portrait';img.src=src;img.alt='';img.dataset.heroId=id;img.decoding='async';if(lazy)img.loading='lazy';button.classList.add('nl-native-hero-bound');button.append(img);
+ const img=document.createElement('img');img.className='nl-native-hero-portrait';if(late)img.dataset.warPortraitPending='1';else img.src=src;img.alt='';img.dataset.heroId=id;img.decoding='async';if(lazy)img.loading='lazy';button.classList.add('nl-native-hero-bound');button.append(img);
 }
 function nlhDeployCardDetail(button,desktop){
  const id=button.dataset.chooseHero,h=nlhHero(id),d=game.hero[id]||{};
@@ -1515,6 +1517,16 @@ function nlhDeployPageDetails(event){
  if(event.detail?.tab!=='formation')return;
  const root=document.querySelector('#view .nl-command-deployment:not(.nl-pane-hidden)');
  if(!root)return;
+ // Bind exact existing art on the mounted board, not in the detached HTML.
+ // The page-change event is synchronous in the native window activation.
+ if(root.dataset.warRoom==='1'){
+  const field=root.querySelector('.nl-deploy-board'),scene=window.__NL_PREMIUM_SCENES__?.battle;
+  if(field&&typeof scene==='string'&&scene.startsWith('data:image/')&&!field.style.getPropertyValue('--e01-scene'))field.style.setProperty('--e01-scene','url("'+scene+'")');
+  for(const img of root.querySelectorAll('img[data-war-portrait-pending]')){
+   const src=window.__NL_HERO_PORTRAIT__(img.dataset.heroId);if(src)img.src=src;
+   delete img.dataset.warPortraitPending;
+  }
+ }
  // The existing fixed-window paginator owns the native button nodes and has
  // already applied its visibility classes. No new selector or gameplay action.
  // Only the old rich page and the new visible page need detail work.
@@ -1594,15 +1606,29 @@ document.addEventListener('click',e=>{
 const nlhPreviousFormation=typeof renderFormation==='function'?renderFormation:null;
 if(nlhPreviousFormation)renderFormation=function(){
  const html=nlhPreviousFormation.apply(this,arguments);
- const t=document.createElement('template');t.innerHTML=html;
+ const e01Desktop=window.matchMedia('(min-width:1000px)').matches;
+ const warDesktop=e01Desktop&&window.matchMedia('(min-aspect-ratio:4/3)').matches;
+ const warWindow=warDesktop&&typeof window.__NL_WAR_REPAGE__==='function';
+ const parseStart=performance.now(),t=document.createElement('template');
+ // The native generator places the deployment root immediately before its
+ // legacy formation selector. Preserve all unrelated HTML byte-for-byte;
+ // if the exact boundary ever changes, use the previous full-template path.
+ let start=0,end=html.length,isolated=false;
+ if(warWindow){
+  const a=html.indexOf('<div class="formation-wrap">'),b=a<0?-1:html.indexOf('<div class="panel mini-box" style="margin-top:16px"><h3>Trận pháp đang sử dụng</h3>',a);
+  if(a>=0&&b>a){
+   t.innerHTML=html.slice(a,b);
+   if(t.content.children.length===1&&t.content.firstElementChild?.matches('.formation-wrap')){start=a;end=b;isolated=true;}
+  }
+ }
+ if(!isolated)t.innerHTML=html;
+ const parseMs=performance.now()-parseStart;
  const old=t.content.querySelector('.formation-wrap'),board=old?.querySelector('.formation-board'),roster=old?.querySelector('.roster-list');
  if(!old||!board||!roster)return html;
  const slots=[...board.querySelectorAll('[data-slot]')],buttons=[...roster.querySelectorAll('[data-choose-hero]')];
  if(slots.length!==9||!buttons.length)return html;
  const shell=document.createElement('section');shell.className='formation-wrap nl-command-deployment';
  shell.innerHTML='<section class="nl-deployment-field"><header class="nl-deploy-head"><div><small>QUÂN CƠ PHỦ</small><h2>Bày Binh Bố Trận</h2></div><label>Trận pháp<select data-nl-command-formation aria-label="Chọn trận pháp"></select></label><strong class="nl-deploy-count">'+game.slots.filter(Boolean).length+'/5 xuất trận</strong></header><div class="formation-board nl-deploy-board" aria-label="Trận đồ 3 nhân 3"><div class="nl-deploy-lanes"><span>Hậu quân</span><span>Trung quân</span><span>Tiền quân →</span></div><div class="nl-deploy-grid"></div></div><footer class="nl-deploy-foot"><span class="bux-selection-copy"></span><button type="button" data-bux-remove="1" class="nl-deploy-launch">Rút tướng</button><button type="button" data-bux-clear-selection="1" class="nl-deploy-launch">Bỏ chọn</button><button class="nl-deploy-launch" data-nl-deploy-army="1">Binh chủng</button><button class="nl-deploy-launch" data-nl-deploy-route="campaign">Chinh phạt ›</button></footer></section><aside class="nl-deploy-command"><header><small>ĐẠO QUÂN</small><h3>Võ tướng</h3><span>'+buttons.length+' tướng sở hữu</span></header><div class="roster-list nl-deploy-roster"></div></aside>';
- const e01Desktop=window.matchMedia('(min-width:1000px)').matches;
- const warDesktop=e01Desktop&&window.matchMedia('(min-aspect-ratio:4/3)').matches;
  if(warDesktop)shell.dataset.warRoom='1';
  const choice=shell.querySelector('[data-nl-command-formation]');
  const forms=Object.entries(FORMATIONS);
@@ -1690,7 +1716,7 @@ if(nlhPreviousFormation)renderFormation=function(){
   // Keep the native root and actual placement buttons for windowing and Save.
   shell.prepend(rosterPanel);shell.append(side);
   const scene=window.__NL_PREMIUM_SCENES__?.battle;
-  if(typeof scene==='string'&&scene.startsWith('data:image/'))field.style.setProperty('--e01-scene','url("'+scene+'")');
+  if(!warWindow&&typeof scene==='string'&&scene.startsWith('data:image/'))field.style.setProperty('--e01-scene','url("'+scene+'")');
  }
  if(!e01Desktop){shell.querySelector('.nl-deploy-head').append(planLabel,arrange);}
  const deployPortrait=nlhDeployPortrait,previewStage=Math.max(1,Math.min(28,nlhStage()+1));
@@ -1707,7 +1733,7 @@ if(nlhPreviousFormation)renderFormation=function(){
     canvas.dataset.e01Appearance=JSON.stringify(appearance);canvas.dataset.e01Hero=id;
    }
    button.append(canvas);
-   deployPortrait(button,id);
+   deployPortrait(button,id,false,warWindow);
    const name=document.createElement('span');name.className='nl-deploy-name';const troops=Number(game.hero[id]?.troops)||0,troop=e01Desktop?deployTroopName(id):nlhCurrentTroop(id).name;
    name.innerHTML=warDesktop?'<b>'+hsEsc(h.name)+'</b><span class="war-unit-count">'+nlhFmt(troops)+' quân'+(troops<30?' · thiếu':'')+'</span><small>'+hsEsc(troop)+'</small>':'<b>'+hsEsc(h.name)+'</b><small>'+hsEsc(troop)+' · '+nlhFmt(troops)+(troops<30?' · thiếu quân':'')+'</small>';button.dataset.buxReady=troops>=30?'1':'0';button.append(name);
    if(unit){if(id===selectedHero)selectedUnit=unit;const detail=btNormal(unit)+' | '+btText(unit,false);button.title=h.name+' · '+detail;const hint=document.createElement('span');hint.className='bt-deploy-skill';hint.textContent=btSkill(unit,false)?.name||'Chưa xác minh';hint.title=detail;button.append(hint);}
@@ -1732,6 +1758,10 @@ if(nlhPreviousFormation)renderFormation=function(){
   }
  }
  const pageSize=innerHeight<700?4:6,defer=e01Desktop&&(buttons.length>pageSize||warDesktop);
+ // Keep the first page in the live markup and the other exact native controls
+ // in inert template content until the existing window registry takes them.
+ const stash=warWindow&&defer&&buttons.length>pageSize?document.createElement('template'):null;
+ if(stash)stash.dataset.warRosterStash='1';
  for(const [index,button] of buttons.entries()){
   const id=button.dataset.chooseHero;button.classList.add('nl-deploy-card');button.replaceChildren();
   if(warDesktop)button.dataset.warCard='1';
@@ -1744,9 +1774,13 @@ if(nlhPreviousFormation)renderFormation=function(){
   // mounting. Avoid constructing and serializing the same base64 portraits
   // in a detached template before that real page activation.
   if(!defer||(!window.__NL_DEFER_PANEL__&&index<pageSize))nlhDeployCardDetail(button,e01Desktop);
-  pick.append(button);
+  if(stash&&index>=pageSize)stash.content.append(button);else pick.append(button);
  }
- old.replaceWith(shell);return t.innerHTML;
+ if(stash)pick.append(stash);
+ old.replaceWith(shell);
+ const serializeStart=performance.now(),composed=t.innerHTML;
+ if(window.__P2_ENABLE_QA__&&warDesktop)window.__NL_WAR_RENDER_METRICS__={isolated,sourceChars:html.length,parsedChars:end-start,parseMs:Math.round(parseMs*10)/10,serializeMs:Math.round((performance.now()-serializeStart)*10)/10,registry:buttons.length,inertCards:stash?buttons.length-pageSize:0,lateArt:warWindow};
+ return html.slice(0,start)+composed+html.slice(end);
 };
 if(nlhPreviousFormation)window.__NL_DEPLOY_COMPOSER_READY__=true;
 // Search only reveals an existing roster page, never recruits or deploys.
