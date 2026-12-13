@@ -195,6 +195,16 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             root.locator('.war-intel-troop').wait_for(state='visible')
             shot('formation-war-selected','[data-war-room="1"]')
             frame()
+            # Auto-scroll is not proof of a visible action. Test both states.
+            def selected_actions():
+                return root.evaluate("""root=>{const rail=root.querySelector('.e01-formation-info'),r=rail.getBoundingClientRect(),detail=rail.querySelector('.war-plan-details'),buttons=[...rail.querySelectorAll('.nlux-position-actions>button')];return {open:detail.open,count:buttons.length,fit:buttons.every(b=>{const x=b.getBoundingClientRect(),hit=document.elementFromPoint(x.x+x.width/2,x.y+x.height/2);return !b.disabled&&x.width>0&&x.height>0&&x.left>=r.left&&x.right<=r.right+1&&x.top>=r.top&&x.bottom<=r.bottom+1&&x.bottom<=innerHeight&&!!hit&&b.contains(hit);})};}""")
+            collapsed=selected_actions()
+            assert collapsed=={'open':False,'count':3,'fit':True},collapsed
+            root.locator('.war-plan-details>summary').click()
+            expanded=selected_actions()
+            assert expanded=={'open':True,'count':3,'fit':True},expanded
+            root.locator('.war-plan-details>summary').click()
+            assert selected_actions()==collapsed
             root.locator('[data-bux-clear-selection]').click()
             root.locator('[data-war-plans]').click()
             dialog=page.locator('.war-plan-dialog[open]')
@@ -220,7 +230,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             video=out.parent/'video'/'FULL-formation-war-room.gif'
             video.parent.mkdir(parents=True,exist_ok=True)
             frames[0].save(video,save_all=True,append_images=frames[1:],duration=1100,loop=0,optimize=True)
-            report['formationWarRoom']={'nativeRegistry':len(order),'filteredActive':expected,'previewNoChange':True,'gif':'video/'+video.name}
+            report['formationWarRoom']={'nativeRegistry':len(order),'filteredActive':expected,'previewNoChange':True,'selectedActionsCollapsed':collapsed,'selectedActionsExpanded':expanded,'gif':'video/'+video.name}
         def check_armory_pages():
             reveal('#view [data-nl-item-bridge] [data-d09-armory]')
             panel=page.locator('#view [data-nl-item-bridge] [data-d09-armory]:visible').first

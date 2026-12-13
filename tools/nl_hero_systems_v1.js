@@ -1664,8 +1664,16 @@ if(nlhPreviousFormation)renderFormation=function(){
    const compact=document.createElement('div');compact.className='war-plan-strip';compact.append(side.querySelector('.e01-mini-wrap'),side.querySelector('.e01-formation-choice'));sh.after(compact);
    compact.querySelector('.e01-mini-wrap h3').textContent='Vị trí mẫu';
    compact.querySelector('.e01-mini-wrap>p').textContent='Viền: mẫu · nền: quân';
-   side.querySelector('.e01-section-title:not(.war-plan-strip .e01-section-title)').textContent='Hiệu quả P2';
+   const sectionTitle=side.querySelector(':scope>h3.e01-section-title');sectionTitle.textContent='Hiệu quả P2';
    const detail=side.querySelector('.e01-formation-desc');detail.title=detail.textContent;
+   // Keep the selected hero's controls in view. Native formation nodes remain
+   // available behind a real disclosure, expanded on the unselected board.
+   const formationDetails=document.createElement('details');formationDetails.className='war-plan-details';
+   formationDetails.open=!(selectedHero&&game.roster.includes(selectedHero)&&game.hero[selectedHero]);
+   const disclosure=document.createElement('summary');disclosure.textContent='Chi tiết trận pháp';
+   const content=document.createElement('div');content.className='war-plan-detail-body';
+   content.append(compact,sectionTitle,detail,side.querySelector('.e01-modifiers'),side.querySelector('.e01-provenance'));
+   formationDetails.append(disclosure,content);sh.after(formationDetails);
   }
   const footer=shell.querySelector('.nl-deploy-foot');footer.querySelector('[data-nl-deploy-route]').textContent='Tiếp tục chinh phạt ›';
   footer.querySelector('[data-nl-deploy-army]').textContent=warDesktop?'Đổi binh chủng ›':'Binh chủng của tướng';
