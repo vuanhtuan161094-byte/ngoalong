@@ -3557,6 +3557,7 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  --nlux-surface:#282e29;--nlux-deep:#1c2622;--nlux-panel:#34382e;--nlux-text:#f4e6c8;--nlux-muted:#c1bbab;
  --nlux-line:#b29b6b;--nlux-primary:#7b3228;--nlux-primary-hi:#a24d3d;--nlux-ready:#cce2ad;--nlux-focus:#ffe3a0;
  --nlux-space-1:4px;--nlux-space-2:8px;--nlux-space-3:12px;--nlux-radius:4px;
+ --nlux-frame:#b49b69;--nlux-frame-subtle:#ad95694d;--nlux-inset:#18241e;--nlux-raised:#374238;--nlux-highlight:#ffe4a2;--nlux-pending:#c98756;--nlux-locked:#b8b9ad;
  --nlux-body:12px/1.35 "Be Vietnam Pro",system-ui,sans-serif;--nlux-label:600 11px/1.25 "Be Vietnam Pro",system-ui,sans-serif;
 }
 /* NUX05 approved adaptive city: map, context and native atlas. */
@@ -3594,8 +3595,8 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r3"] .nlux-city-guide-host #nl-player-guide{min-width:0!important;width:100%!important;padding:5px!important;background:#302e27!important;border-color:#9f916d!important;max-height:none!important;overflow:visible!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r3"] .nlux-city-guide-host #nl-player-guide h3{font:600 12px/1.2 system-ui!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r3"] .nlux-city-guide-host #nl-player-guide p{font:11px/1.3 system-ui!important}
-#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r3"] .nlux-city-guide-host #nl-player-guide footer{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
-#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r3"] .nlux-city-guide-host #nl-player-guide button{min-width:0!important;min-height:30px!important;font:11px/1.2 system-ui!important;white-space:normal!important;padding:4px!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r3"] .nlux-city-guide-host #nl-player-guide:not(.nlux-guide-compact) footer{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r3"] .nlux-city-guide-host #nl-player-guide:not(.nlux-guide-compact) button{min-width:0!important;min-height:30px!important;font:11px/1.2 system-ui!important;white-space:normal!important;padding:4px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r3"] .nlux-city-guide-host .rc-v3-city-objectives{position:static!important;display:block!important;width:100%!important;min-width:0!important;height:auto!important;padding:5px!important;overflow-wrap:anywhere!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r3"] .nlux-city-guide-host .rc-v3-city-objectives[data-nl-guide-suppressed="1"]{display:none!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r3"] .city-visual .building[data-e04-hotspot]>.nlux-city-level{position:absolute;right:4%;top:5%;z-index:2;pointer-events:none;display:block!important;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 6px;background:#1c2923e8;color:#f7e0b3;border:1px solid #c3a66b;border-radius:3px;font:600 11px/1.1 system-ui!important;text-shadow:0 1px #111b17}
@@ -3679,12 +3680,12 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app.nl-rc-v3[data-nl-screen="city"][data-nlux-city-mode="map"] #view>.nl-city-map-root.rc-v3-city[data-nlux-city-design="r4"]:not(.nl-pane-hidden){grid-template-rows:minmax(0,1fr) 42px!important;gap:4px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"][data-nlux-city-mode="context"] #view>.nl-city-map-root.rc-v3-city[data-nlux-city-design="r4"]:not(.nl-pane-hidden){grid-template-rows:minmax(0,1fr) 42px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"]>.nlux-city-guide-host{grid-area:2/1/3/-1!important;position:relative!important;z-index:16;display:flex!important;align-items:stretch!important;min-height:0!important;overflow:visible!important;padding:0!important;background:var(--nlux-deep);border-top:1px solid var(--nlux-line)}
-#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"]>.nlux-city-guide-host>#nl-player-guide.nlux-guide-compact:not([hidden]){display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-height:0!important;width:100%!important;height:100%!important;box-sizing:border-box!important;padding:3px 8px!important;border:0!important;border-radius:0!important;background:linear-gradient(90deg,#332e24,#222e28)!important;overflow:visible!important}
-#app#app#app.nl-rc-v3[data-nl-screen="city"] #view #nl-player-guide.nlux-guide-compact>header{flex:0 0 auto!important;gap:7px!important;font:var(--nlux-label)!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"]>.nlux-city-guide-host>#nl-player-guide.nlux-guide-compact:not([hidden]){position:static!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-self:stretch!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-height:0!important;width:100%!important;height:100%!important;box-sizing:border-box!important;padding:3px 8px!important;border:0!important;border-radius:0!important;background:linear-gradient(90deg,#332e24,#222e28)!important;overflow:visible!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view #nl-player-guide.nlux-guide-compact>header{display:flex!important;flex:0 0 auto!important;align-items:center!important;white-space:nowrap!important;gap:7px!important;font:var(--nlux-label)!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view #nl-player-guide.nlux-guide-compact>header>button{min-height:26px!important;width:26px!important;font-size:16px!important;padding:0!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view #nl-player-guide.nlux-guide-compact>h3{flex:1 1 auto!important;min-width:0!important;font:700 14px/1.2 system-ui!important;color:var(--nlux-text)!important;margin:0!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#app#app#app.nl-rc-v3[data-nl-screen="city"] #view #nl-player-guide.nlux-guide-compact>footer{display:flex!important;flex:0 0 auto!important;gap:5px!important;align-items:center!important;flex-wrap:nowrap!important}
-#app#app#app.nl-rc-v3[data-nl-screen="city"] #view #nl-player-guide.nlux-guide-compact>footer>button{min-height:30px!important;padding:4px 9px!important;font:600 12px/1.2 system-ui!important;white-space:nowrap!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view #nl-player-guide.nlux-guide-compact>footer{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;margin:0!important;padding:0!important;gap:5px!important;align-items:center!important;flex-wrap:nowrap!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view #nl-player-guide.nlux-guide-compact>footer>button{flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;height:32px!important;min-height:32px!important;margin:0!important;padding:4px 9px!important;font:600 12px/1.2 system-ui!important;white-space:nowrap!important;overflow:visible!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view #nl-player-guide.nlux-guide-compact>footer>button:first-child{background:linear-gradient(180deg,var(--nlux-primary-hi),var(--nlux-primary))!important;color:var(--nlux-text)!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view .nlux-guide-explain{position:relative;flex:0 0 auto;color:var(--nlux-text);font:var(--nlux-body);padding:3px 5px}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view .nlux-guide-explain summary{cursor:pointer;list-style:none;text-decoration:underline;text-underline-offset:3px}
@@ -3725,4 +3726,51 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view :is([data-nlux-city-design="r4"],[data-nlux-city-atlas],[data-nlux-city-context]) button:not(:disabled):not([data-focus-building]):active{filter:brightness(.92)}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view :is([data-nlux-city-design="r4"],[data-nlux-city-atlas],[data-nlux-city-context]) button:disabled{cursor:not-allowed!important;filter:saturate(.35)!important;opacity:.64!important}
 @media(prefers-reduced-motion:reduce){#app[data-nl-screen="city"] #view :is(.e04-glow,.nlcity-tile){animation:none!important;transition:none!important}}
+}
+
+
+/* NUX05-R5 — game UI toolchain pilot, desktop city only.
+   References: Penpot design tokens/variants (penpot/penpot);
+   RmlUi decorators (mikke89/RmlUi); native feedback components
+   (tiny-playworks/game-ui-lab); Playwright visual comparisons.
+   Original CSS, existing SVGs and native actions only. No external runtime,
+   no new assets, no changes to the hitbox geometry or transaction owners. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] :is(.rc-v3-city-command,.nlux-city-edge){
+ background:linear-gradient(165deg,#34362b 0%,var(--nlux-deep) 58%,#18231f 100%)!important;
+}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-ux-income>div{
+ border-color:var(--nlux-frame-subtle)!important;border-radius:var(--nlux-radius)!important;
+ background:linear-gradient(160deg,#30382c,var(--nlux-inset))!important;
+ box-shadow:inset 0 1px 0 #e1c98918,inset 0 -2px 5px #0002!important;
+}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-ux-income>div>span{color:var(--nlux-text)!important;font:600 11px/1.2 system-ui!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-ux-income b{font-variant-numeric:tabular-nums;letter-spacing:.015em;color:var(--nlux-highlight)!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-ux-income small,#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-ux-tax small{color:var(--nlux-muted)!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] :is(.city-ux-actions>button,.nlux-city-tasks>button,.nlux-city-manage){
+ border:1px solid var(--nlux-frame)!important;border-radius:var(--nlux-radius)!important;
+ box-shadow:inset 0 1px 0 #f8d28e30,inset 0 -2px 0 #080e0a40!important;
+}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-tasks button strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-tasks button small{min-width:0;white-space:normal;color:var(--nlux-text)}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-visual .building[data-e04-hotspot]>.nlux-city-level[data-nlux-city-flag="upgrade"]{border-color:#b9ce8d!important;color:#e4f2ca!important;background:#293d27f0!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-visual .building[data-e04-hotspot]>.nlux-city-level[data-nlux-city-flag="building"]{border-color:var(--nlux-pending)!important;color:#fff1cd!important;background:#663b2ef2!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-visual .building[data-e04-hotspot]>.nlux-city-level[data-nlux-city-flag="locked"]{border-color:#b8b9ad!important;color:var(--nlux-locked)!important;background:#333733f0!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-visual .building[data-e04-hotspot]:focus-visible{outline:2px solid var(--nlux-highlight)!important;outline-offset:-2px!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .nlux-city-context-head,#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .rc-v3-building-detail,#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-atlas="1"] .nlcity-detail{
+ border:1px solid var(--nlux-frame)!important;
+ background:linear-gradient(155deg,#343a30,var(--nlux-deep))!important;
+ box-shadow:inset 0 1px 0 #e1c98922,inset 0 0 0 3px #00000012!important;
+}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .rc-v3-building-level-track{border:1px solid var(--nlux-frame-subtle)!important;border-radius:var(--nlux-radius)!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-atlas="1"] .nlux-atlas-controls{background:linear-gradient(155deg,var(--nlux-raised),var(--nlux-deep))!important;border-color:var(--nlux-frame)!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-atlas="1"] .nlcity-tile{border-color:var(--nlux-frame-subtle)!important;border-radius:var(--nlux-radius)!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-atlas="1"] .nlcity-tile[data-nlux-city-flags~="upgrade"]{border-left:3px solid #b4c991!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-atlas="1"] .nlcity-tile[data-nlux-city-flags~="locked"]{border-left:3px solid #8b9186!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-atlas="1"] .nlcity-tile[data-nlux-city-flags~="building"]{border-left:3px solid var(--nlux-pending)!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view :is([data-nlux-city-design="r4"],[data-nlux-city-atlas],[data-nlux-city-context]) button:not(:disabled):not([data-focus-building]){
+ transition:filter 100ms ease,border-color 100ms ease;
+}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view :is([data-nlux-city-design="r4"],[data-nlux-city-atlas],[data-nlux-city-context]) button:not(:disabled):not([data-focus-building]):active{box-shadow:inset 0 2px 4px #0008!important}
+@media(prefers-reduced-motion:reduce){#app#app#app.nl-rc-v3[data-nl-screen="city"] #view :is([data-nlux-city-design="r4"],[data-nlux-city-atlas],[data-nlux-city-context]) button{transition:none!important}}
 }
