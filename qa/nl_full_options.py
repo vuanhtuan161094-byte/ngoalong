@@ -294,10 +294,14 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             atlas.wait_for(timeout=10000)
             page.wait_for_timeout(180)
             assert atlas.locator('.nlcity-tile').count()==38
+            pager=atlas.locator('.e04-city-pager:visible').first
+            pager.wait_for(state='visible',timeout=5000)
+            assert pager.evaluate("""el=>{const r=el.getBoundingClientRect(),p=el.closest('.nlux-atlas-list').getBoundingClientRect(),b=el.querySelector('button:last-child').getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return r.top>=p.top&&r.bottom<=p.bottom+1&&!!hit?.closest('.e04-city-pager')}"""), 'Native pager fits catalogue before grid'
             city_frame()
             shot('city-management','[data-nlux-city-atlas="1"]:visible')
             atlas.locator('[data-nlux-atlas-status]').select_option('max')
             page.wait_for_timeout(180)
+            assert atlas.locator('.nlcity-tile:visible').count()>0
             assert atlas.locator('.nlcity-tile:visible').evaluate_all("(els)=>els.every(el=>el.dataset.nluxCityFlags.split(' ').includes('max'))")
             city_frame()
             shot('city-management-filtered','[data-nlux-city-atlas="1"]:visible')

@@ -158,13 +158,19 @@ function paginateCity(){
   const visible=new Set(tiles.slice(page*size,(page+1)*size));
   for(const tile of all)attr(tile,'data-e04-page-hidden',visible.has(tile)?null:'1');
   attr(grid,'data-nlux-empty',adaptive&&!tiles.length?'1':null);
-  let pager=grid.nextElementSibling;
-  if(total<=1){if(pager?.matches('.e04-city-pager'))pager.hidden=true;continue;}
+  let pager=root.querySelector('.e04-city-pager[data-e04-city-grid="'+key+'"]');
+  const empty=grid.parentElement.querySelector('[data-nlux-atlas-empty="'+key+'"]');
+  if(adaptive&&!tiles.length){
+   if(!empty){const info=document.createElement('p');info.className='nlux-atlas-empty';info.dataset.nluxAtlasEmpty=key;info.textContent='Không có công trình phù hợp.';grid.after(info);}
+  }else empty?.remove();
+  if(total<=1){if(pager)pager.hidden=true;continue;}
   if(!pager?.matches('.e04-city-pager')){
    pager=document.createElement('div');pager.className='e04-city-pager';pager.dataset.e04CityGrid=key;
    pager.innerHTML='<button type="button" data-e04-city-page="-1">Trước</button><span></span><button type="button" data-e04-city-page="1">Sau</button>';
    grid.after(pager);
   }
+  if(adaptive&&pager.nextElementSibling!==grid)grid.before(pager);
+  else if(!adaptive&&grid.nextElementSibling!==pager)grid.after(pager);
   pager.hidden=false;
   const label='Trang '+(page+1)+'/'+total+' · '+tiles.length+' công trình';
   if(pager.querySelector('span').textContent!==label)pager.querySelector('span').textContent=label;

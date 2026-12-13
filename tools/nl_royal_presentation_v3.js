@@ -156,15 +156,18 @@
    const manage=services?.querySelector('[data-city-ux-route="buildings"]');if(manage){manage.classList.add('nlux-city-manage');manage.textContent='Quản lý ›';}
    const tasks=document.createElement('section');tasks.className='nlux-city-tasks';tasks.innerHTML='<h4>Việc cần xử lý</h4><button type="button" data-nlux-city-open-filter="building"><small>Xây dựng</small><strong data-nlux-city-task="building">—</strong></button><button type="button" data-nlux-city-open-filter="harvest"><small>Thu hoạch</small><strong data-nlux-city-task="harvest">—</strong></button><button type="button" data-nlux-city-open-filter="collect"><small>Thành phẩm</small><strong data-nlux-city-task="collect">—</strong></button>';
    const guide=document.createElement('section');guide.className='nlux-city-guide-host';
-   if(objectives){objectives.classList.add('nlux-city-objectives');guide.append(objectives);}
+   if(objectives){objectives.classList.add('nlux-city-objectives');right.append(objectives);}
    right.append(crest);if(manage)right.append(manage);right.append(tasks);
    if(services){services.querySelector('h4').textContent='Chính vụ';right.append(services);}
-   right.append(guide);root.replaceChildren(command,panorama,right);
+   root.replaceChildren(command,panorama,right,guide);root.dataset.nluxCityDesign='r4';
   }else root.replaceChildren(panorama,command);
  }
+ let cityAtlasIntent=false;
  document.addEventListener('click',ev=>{
   const b=ev.target.closest?.('[data-nlux-city-open-filter]');if(!b||b.disabled)return;
-  window.__NL_CITY_ATLAS_FILTER__?.(b.dataset.nluxCityOpenFilter);cityUXNavigate('buildings');
+  cityAtlasIntent=true;
+  try{window.__NL_CITY_ATLAS_FILTER__?.(b.dataset.nluxCityOpenFilter);cityUXNavigate('buildings');}
+  finally{cityAtlasIntent=false;}
  });
  function refreshAdaptiveCity(){
   if(app.dataset.nlScreen!=='city')return;
@@ -209,6 +212,7 @@
  function cityUXNavigate(id){
   const route=CITY_UX_ROUTES[id];if(!route)return false;
   if(route.screen)return !!window.__NL_PLAYER_GUIDE_ROUTE__?.(route.screen);
+  if(id==='buildings'&&app.dataset.nluxCityMode==='map'&&!cityAtlasIntent)window.__NL_CITY_ATLAS_FILTER__?.('all');
   if(route.building){
    window.__NL_CITY_ATLAS_FILTER__?.('all');if(!window.__NL_PLAYER_GUIDE_CITY__?.(route.building))return false;
    guideReveal('city','[data-nl-city-detail="'+route.building+'"]');return true;
@@ -1584,7 +1588,8 @@
   }
   if(guideTarget!==target){guideTarget?.removeAttribute('data-nl-guide-target');guideTarget=target;target?.setAttribute('data-nl-guide-target','1');}
   const popup=guideFind('[data-rc-recruit-success-close], [data-rc-tavern-close]');
-  const visible=!state.battle&&!popup&&(active?!target:city&&(guideDismissed||!step));
+  const cityAtlas=city&&app.dataset.nluxCityMode==='atlas',compactCity=!!adaptive&&app.dataset.nluxCityMode==='map';
+  const visible=!state.battle&&!popup&&!cityAtlas&&(active?!target:city&&(guideDismissed||!step));
   playerGuide.hidden=!visible;
   // Never overlay the playable canvas. Keep full instructions in the city rail,
   // use existing desktop title-ribbon space elsewhere, and reserve a normal-flow
@@ -1605,11 +1610,16 @@
   playerGuide.dataset.step=step;
   const mission=state.missions.find(m=>m.id===step),done=state.missions.filter(m=>m.done||m.surpassed).length;
   playerGuide.title=mission?mission.title+': '+mission.desc:'Lộ trình phát triển';
-  const key=(guideDismissed?'closed':step||'done')+'|'+done+'|'+(mission?.title||'')+'|'+(mission?.desc||'');
+  playerGuide.classList.toggle('nlux-guide-compact',compactCity);
+  const key=(guideDismissed?'closed':step||'done')+'|'+done+'|'+(mission?.title||'')+'|'+(mission?.desc||'')+'|'+(compactCity?'compact':'normal');
   if(key!==guideKey){guideKey=key;
    if(guideDismissed)playerGuide.innerHTML='<button type="button" data-nl-guide="reopen">Hướng dẫn tân thủ</button>';
    else if(mission){const no=mission.group==='intro'?(state.missions.filter(m=>m.group==='intro').indexOf(mission)+1)+'/9':({main:'CƯỜNG QUÂN',city:'KIẾN THÀNH',continuous:'CHINH PHẠT','optional-city':'MỞ RỘNG','optional-tech':'KHOA KỸ','optional-hero':'VÕ TƯỚNG'}[mission.group]||'CHÍNH TUYẾN');playerGuide.innerHTML='<header><span>NHIỆM VỤ · '+no+'</span><button type="button" data-nl-guide="dismiss" aria-label="Ẩn hướng dẫn">×</button></header><h3>'+String(mission.title).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</h3><p>'+String(mission.desc).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</p><footer><button type="button" data-nl-guide="'+step+'">'+mission.cta+' →</button>'+(step==='training'||step==='formation'||step==='campaign'?'<button type="button" data-nl-guide="barracks">Bổ sung quân</button>':'')+'<button type="button" data-nl-guide="roadmap">Lộ trình</button></footer>';}
    else playerGuide.innerHTML='<footer><button type="button" data-nl-guide="roadmap">Lộ trình phát triển</button><button type="button" data-nl-guide="campaign">Chinh phạt tiếp</button></footer>';
+   if(compactCity&&mission&&!guideDismissed){
+    const description=playerGuide.querySelector(':scope>p');
+    if(description){const disclosure=document.createElement('details');disclosure.className='nlux-guide-explain';const summary=document.createElement('summary');summary.textContent='Chi tiết';description.before(disclosure);disclosure.append(summary,description);}
+   }
   }
  }
  function installPlayerGuideStyle(){

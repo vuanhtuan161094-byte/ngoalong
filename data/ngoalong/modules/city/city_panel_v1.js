@@ -98,17 +98,17 @@
       const b=[...dto.buildings,...dto.legacy].find(x=>x.id===selected)||dto.buildings[0];
       if(!b)return '';
       const legacy=dto.legacy.some(x=>x.id===b.id);
-      let html='<section class="nlcity-detail" data-nl-city-detail="'+escape(b.id)+'"><h3>'+
+      let html='<section class="nlcity-detail" data-nl-city-detail="'+escape(b.id)+'"><header class="nlux-atlas-building-head"><small>HỒ SƠ CÔNG TRÌNH</small><h3>'+
         escape(b.name)+'</h3><p class="nlcity-hint">Cấp '+num(b.level)+
-        (b.maxLevel?'/'+num(b.maxLevel):'')+'</p>';
+        (b.maxLevel?'/'+num(b.maxLevel):'')+'</p></header>',primary='';
       if(legacy){
         html+='<p class="nlcity-hint">Công trình có sẵn: sử dụng nâng cấp và tính năng bản gốc, không tạo bản sao.</p>';
-        html+=button('navigateLegacy',b.id,'','Mở công trình gốc');
+        primary+=button('navigateLegacy',b.id,'','Mở công trình gốc');
       }else{
         if(!b.unlocked)html+='<p class="nlcity-hint">Chưa đủ điều kiện mở khóa (xem Thành Chính / Doanh Trại / Quân Sư Phủ).</p>';
         if(b.level<b.maxLevel){
           html+='<p class="nlcity-hint">Nâng cấp: '+amount(b.nextCost)+' · '+num(b.nextSeconds)+' giây</p>';
-          html+=button('build',b.id,'','Xây / nâng cấp',
+          primary+=button('build',b.id,'',b.level?'Nâng cấp':'Xây công trình',
             !b.unlocked||Boolean(dto.construction));
         }else html+='<p class="nlcity-hint">Đã đạt cấp tối đa.</p>';
         if(b.productionResource){
@@ -118,7 +118,7 @@
             '<span>'+escape(resources[b.productionResource]||b.productionResource)+' · Kho '+num(b.stock)+'/'+num(b.capacity)+'</span></section>';
           html+='<p class="nlcity-hint nlux-yield-compat">Sản xuất '+escape(resources[b.productionResource]||b.productionResource)+
             ': '+num(b.productionPerMinute)+'/phút · Kho '+num(b.stock)+'/'+num(b.capacity)+'</p>';
-          html+=button('harvest',b.id,'','Thu hoạch',!(b.stock>0));
+          primary+=button('harvest',b.id,'','Thu hoạch',!(b.stock>0));
         }
       }
       if(dto.construction&&dto.construction.id===b.id){
@@ -127,15 +127,16 @@
       if(b.pendingOperation){
         html+='<p class="nlcity-hint">Lệnh đang xử lý: '+escape(b.pendingOperation.operationId)+
           (b.pendingOperation.ready?' · Đã hoàn thành':' · Chờ đến '+num(b.pendingOperation.finishAt))+'</p>';
-        html+=button('collect',b.id,b.pendingOperation.operationId,'Nhận thành phẩm',
+        primary+=button('collect',b.id,b.pendingOperation.operationId,'Nhận thành phẩm',
           !b.pendingOperation.ready);
       }
+      if(primary)html+='<div class="nlux-atlas-primary">'+primary+'</div>';
       if(b.operations&&b.operations.length){
-        html+='<h4 class="nlcity-section">Thao tác thực tế</h4><div class="nlcity-operations">';
+        html+='<h4 class="nlcity-section">Thao tác</h4><div class="nlcity-operations">';
         for(const a of b.operations){
-          html+=button('operate',b.id,a.id,escape(a.label)+' · Phí '+amount(a.cost)+
+          html+=button('operate',b.id,a.id,'<strong class="nlux-op-name">'+escape(a.label)+'</strong><span class="nlux-op-quote">Phí '+amount(a.cost)+
             ' · Nhận '+amount(a.reward)+(a.durationSeconds?' · '+num(a.durationSeconds)+'s':'')+
-            (Number.isFinite(a.dailyLimit)?' · '+num(a.dailyUsed)+'/'+num(a.dailyLimit)+' lượt/ngày':''),
+            (Number.isFinite(a.dailyLimit)?' · '+num(a.dailyUsed)+'/'+num(a.dailyLimit)+' lượt/ngày':'')+'</span>',
             !b.level||Boolean(b.pendingOperation)||clock()<a.availableAt||
             (Number.isFinite(a.dailyLimit)&&a.dailyUsed>=a.dailyLimit));
         }
@@ -143,7 +144,7 @@
       }
       if(b.effects&&b.effects.length){
         html+='<h4 class="nlcity-section">Hiệu ứng</h4><p class="nlcity-hint">'+
-          b.effects.map(x=>escape(x.target)+' (+'+num(x.perLevel)+'/cấp)').join(' · ')+
+          b.effects.map(x=>escape(({cityTier:'Bậc thành trì',grainStorageFlat:'Sức chứa Lương',silverStorageFlat:'Sức chứa Bạc',taxCollectionBonus:'Hiệu quả trưng thu',reserveCapacityFlat:'Sức chứa quân dự bị',ironEscrowFlat:'Sức chứa Sắt',inventorySlotFlat:'Ô kho trang bị'})[x.target]||x.target)+' (+'+num(x.perLevel)+'/cấp)').join(' · ')+
           '</p><p class="nlcity-hint">Hiệu ứng ngoài kinh tế chờ module chuyên trách tiếp nhận.</p>';
       }
       return html+'</section>';
@@ -177,9 +178,9 @@
       return '<section class="nlcity" data-nl-city-panel="1" data-nlux-city-atlas="1">'+
         '<div class="nlcity-toolbar">'+finance+'</div>'+
         '<div class="nlcity-layout"><div class="nlux-atlas-list">'+filters+
-        '<h3>Quản lý thành trì · '+dto.buildings.length+' công trình</h3>'+
+        '<h3 class="nlux-atlas-group-title">Kiến trúc · '+dto.buildings.length+' công trình</h3>'+
         '<div class="nlcity-grid">'+owned+'</div>'+
-        '<h3 class="nlcity-section">'+dto.legacy.length+' công trình nền · cùng thành trì</h3>'+
+        '<h3 class="nlcity-section nlux-atlas-group-title">Công trình nền · '+dto.legacy.length+'</h3>'+
         '<div class="nlcity-grid">'+legacy+'</div></div>'+
         '<div class="nlux-atlas-inspector">'+detail(dto)+researchPanel(dto)+'</div></div>'+
         '</section>';

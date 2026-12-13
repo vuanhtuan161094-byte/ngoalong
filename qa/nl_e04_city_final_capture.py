@@ -16,17 +16,21 @@ def visible(page, selector):
     el = page.locator(selector).first
     if el.is_visible():
         return el
-    chooser = page.locator("#nl-screen-select")
-    if chooser.count():
-        for opt in chooser.locator("option").all():
-            value = opt.get_attribute("value")
-            if value is None:
-                continue
-            chooser.select_option(value)
-            page.wait_for_timeout(80)
-            if el.is_visible():
-                return el
-    raise AssertionError("No visible runtime control: " + selector)
+    if "[data-nl-city-kind=" in selector:
+        manage = page.locator('[data-city-ux-route="buildings"]:visible').first
+        if manage.count():
+            manage.click()
+            el.wait_for(state="visible", timeout=8000)
+            return el
+    if ".city-visual" in selector:
+        back = page.locator('[data-city-ux-back]:visible').first
+        if not back.count():
+            back = page.locator('#detail-building [data-rc-world-open-map]:visible').first
+        if back.count():
+            back.click()
+            el.wait_for(state="visible",timeout=8000)
+            return el
+    raise AssertionError("No visible runtime control through native city routes: " + selector)
 
 def state(page, value):
     page.wait_for_function(
@@ -57,6 +61,9 @@ def main():
         })"""), "All native hotspots individually clickable; no overlaid building sprites"
         assert not page.locator(".e04-iso-ground").count(), "No procedural terrain overlay"
         page.locator(".city-visual").scroll_into_view_if_needed()
+        guide = page.locator('#nl-player-guide.nlux-guide-compact footer button').first
+        guide.wait_for(state="visible",timeout=8000)
+        assert guide.evaluate("""el=>{const r=el.getBoundingClientRect(),v=document.getElementById('view').getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return r.width>0&&r.height>=28&&r.top>=v.top&&r.bottom<=v.bottom+1&&el.contains(hit)}"""), "Native guide CTA fits and receives input"
         frames = [capture(page, "01-overview")]
         game = page.evaluate("window.__P2_QA__.getGame()")
         game.update({"silver":100000,"grain":50000,"iron":20000})
