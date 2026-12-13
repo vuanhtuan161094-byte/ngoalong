@@ -268,3 +268,26 @@ body>.d09-tooltip .d09-tip-group>div{display:flex;justify-content:space-between;
 }
 #app#app#app #view .d09-roster-pager button:disabled{opacity:.4!important}
 }
+
+
+/* NUX08 — three-zone armory: owner/filter column, inventory shelf, native inspector. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app#app#app#app[data-nl-screen="equipment"] #view>[data-nl-item-bridge][data-nlux-rebuild="equipment-r2"]{position:relative!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view>[data-nl-item-bridge][data-nlux-rebuild="equipment-r2"]>.nli-owner-switch{padding-right:150px!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view .nlux-item-route{position:absolute!important;right:5px!important;top:1px!important;min-height:28px!important;z-index:4;padding:4px 10px!important;font:600 11px system-ui!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view>[data-nl-item-bridge][data-nlux-rebuild="equipment-r2"]>.nli-panel[data-d09-armory]{display:grid!important;grid-template-columns:minmax(165px,.34fr) minmax(0,1.14fr) minmax(0,.72fr)!important;grid-template-rows:32px 31px minmax(125px,.7fr) minmax(0,1fr)!important;gap:6px 8px!important;padding:8px!important;background:linear-gradient(145deg,#30292c,#1c2025)!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"]>.nli-panel[data-d09-armory]>.nli-heading{grid-area:1/1/2/-1!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"]>.nli-panel[data-d09-armory]>.d09-roster{grid-area:2/1/4/2!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:38px!important;align-content:start!important;align-items:stretch!important;gap:4px!important;min-height:0!important;overflow:auto!important;scrollbar-width:thin;padding:6px!important;border:1px solid #a78d66!important;border-radius:4px;background:#222a2c!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"] .d09-roster .d09-hero-pick{min-width:0!important;height:38px!important;min-height:38px!important;display:flex!important;align-items:center!important;gap:3px!important;padding:2px!important;font-size:10px!important;white-space:normal!important;overflow:hidden!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"] .d09-roster .d09-hero-pick img{width:28px!important;height:31px!important;flex:0 0 28px!important;object-fit:cover!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"] .d09-roster .d09-roster-pager{grid-column:1/-1!important;width:100%!important;justify-content:center!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"]>.nli-panel[data-d09-armory]>.nli-tabs{grid-area:4/1/5/2!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(31px,1fr)!important;align-content:stretch!important;gap:5px!important;min-height:0!important;overflow:auto!important;padding:6px!important;border:1px solid #a78d66!important;border-radius:4px;background:#28242b!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"] .nli-tabs button{font-size:11px!important;min-width:0!important;min-height:31px!important;white-space:normal!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"]>.nli-panel[data-d09-armory]>label:has(input[data-nli-search]){grid-area:2/2/3/3!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"]>.nli-panel[data-d09-armory]>.nli-switch{grid-area:2/3/3/4!important;justify-content:flex-end!important;overflow:hidden!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"]>.nli-panel[data-d09-armory]>.d09-workbench{grid-area:3/2/5/4!important;grid-template-columns:minmax(0,1.22fr) minmax(255px,.78fr)!important;gap:7px!important;min-width:0!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"] .d09-shelf{background:linear-gradient(145deg,#202a2a,#151b20)!important;border-color:#8da28b!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"] .d09-inspector{background:linear-gradient(145deg,#3b2e34,#221c26)!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"] .d09-icon-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(0,1fr))!important}
+ #app#app#app#app[data-nl-screen="equipment"] #view [data-nl-consumables-bridge]>.nlux-return-armory{position:relative!important;right:auto!important;top:auto!important;display:block!important;margin:0 0 4px auto!important}
+}

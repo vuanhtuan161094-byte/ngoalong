@@ -144,8 +144,28 @@
   command.append(cityUXServiceDesk());
   const title=document.createElement('div');title.className='rc-v3-city-title';title.dataset.rcComponent='screen-title';title.textContent=document.getElementById('nl-screen-title')?.textContent||'Thành Trì';
   panorama.append(title);
-  root.replaceChildren(panorama,command);
+  if(matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){
+   root.dataset.nluxRebuild='city-r2';
+   const controlTitle=document.createElement('header');controlTitle.className='nlux-city-desk-title';
+   controlTitle.innerHTML='<small>THÀNH CHÍNH</small><h2>Điều hành thành trì</h2><p>Ngân khố · xây dựng · chính vụ</p>';
+   command.prepend(controlTitle);
+   const rail=document.createElement('section');rail.className='nlux-city-building-rail';rail.dataset.nluxCityBuildingRail='1';
+   const h=document.createElement('header');h.innerHTML='<b>ĐIỂM QUẢN LÝ</b><small>Chọn công trình trên bản đồ hoặc tại đây</small>';rail.append(h);
+   const shortcuts=document.createElement('div');
+   for(const [key,label,mark] of [['palace','Thành Chính','palace'],['market','Chợ','market'],['farm','Nông Trại','grain'],['mine','Mỏ','mine'],['academy','Học Viện','academy'],['barracks','Doanh Trại','barracks'],['tavern','Tửu Quán','tavern'],['walls','Thành Tường','palace']]){
+    const native=scene.querySelector('.building[data-focus-building="'+key+'"]');if(!native)continue;
+    const b=document.createElement('button');b.type='button';b.dataset.nluxCityHotspot=key;b.disabled=!!native.disabled;b.innerHTML=icon(mark)+'<span>'+label+'</span>';shortcuts.append(b);
+   }
+   rail.append(shortcuts);panorama.append(rail);
+   title.textContent='Bản đồ thành trì';
+   root.replaceChildren(command,panorama);
+  }else root.replaceChildren(panorama,command);
  }
+ document.addEventListener('click',ev=>{
+  const b=ev.target.closest?.('[data-nlux-city-hotspot]');if(!b||b.disabled)return;
+  const root=b.closest('[data-nlux-rebuild="city-r2"]'),native=root?.querySelector('.city-visual .building[data-focus-building="'+b.dataset.nluxCityHotspot+'"]');
+  if(native&&!native.disabled)native.click();
+ });
 
  // === CITY UX R1: direct native routes, no alternate transaction owner ===
  const CITY_UX_ROUTES=Object.freeze({
@@ -349,9 +369,20 @@
   if(detail){detail.dataset.rcComponent=system==='equipment'?'equipment-native-workbench':'hero-native-profile';info.append(detail);}
   main.className='nlh-main rc-v3-hero-main';
   if(system==='hero'&&matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){
-   main.replaceChildren(rail,art,info);systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
+   root.dataset.nluxRebuild='heroes-r2';
+   const overview=info.querySelector('.nlh-hero-overview');
+   if(overview){
+    const stats=overview.querySelector('.nlh-hero-stat-grid'),skill=overview.querySelector('.nlh-overview-skill');
+    if(stats&&skill){
+     const combat=document.createElement('section');combat.className='nlux-hero-combat-sheet';
+     const label=document.createElement('h4');label.textContent='Năng lực chiến đấu';
+     stats.before(combat);combat.append(label,stats);
+     const skillLabel=document.createElement('h4');skillLabel.className='nlux-hero-skill-title';skillLabel.textContent='Chiến pháp hiện tại';skill.prepend(skillLabel);
+    }
+   }
+   main.replaceChildren(art,info,rail);systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
    root.classList.add('rc-v3-hero-screen');root.dataset.rcV3Composed='1';root.dataset.rcHeroFocus='overview';root.dataset.rcLayout='profile';root.setAttribute('aria-label','Tổng quan võ tướng');
-   root.replaceChildren(main,systems);rcHeroOverlayMode='';return;
+   root.replaceChildren(systems,main);rcHeroOverlayMode='';return;
   }
   if(system==='hero')main.replaceChildren(art);else main.replaceChildren(art,info);
   systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
@@ -401,6 +432,27 @@
   const heading=labels[system]&&(system!=='recruit'&&name?labels[system]+' · '+name:labels[system]);
   if(title&&heading&&title.textContent!==heading)title.textContent=heading;
  }
+ function rebuildBarracksWorkspace(){
+  if(app.dataset.nlScreen!=='barracks'||!matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches)return;
+  const root=document.querySelector('#view .nl-a02-layout');if(!root||root.dataset.nluxRebuild)return;
+  const head=root.querySelector(':scope>.nl-rc-barracks-heading'),catalog=root.querySelector(':scope>.nl-a02-catalog'),stage=root.querySelector(':scope>.nl-a02-stage'),logistics=stage?.querySelector('.nl-a02-logistics');
+  if(!head||!catalog||!stage||!logistics)return;
+  root.dataset.nluxRebuild='barracks-r2';
+  const tray=document.createElement('section');tray.className='nlux-army-logistics';
+  const title=document.createElement('header');title.innerHTML='<small>QUÂN NHU</small><h3>Quân số &amp; bổ sung</h3>';tray.append(title,logistics);
+  root.insertBefore(catalog,stage);stage.after(tray);
+  const roster=catalog.querySelector('.nl-a02-roster'),toolbar=catalog.querySelector('header');
+  if(toolbar&&roster){
+   const nav=document.createElement('div');nav.className='nlux-army-pages';
+   for(const el of [...toolbar.children])if(el.matches('button[data-nlc-action="mobile-troop-page"],span'))nav.append(el);
+   if(nav.children.length)roster.after(nav);
+  }
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-nlux-item-route]');if(!b||b.disabled)return;
+  const selector=b.dataset.nluxItemRoute==='warehouse'?'[data-nl-consumables-bridge]':'[data-nl-item-bridge]';
+  window.__NL_PLAYER_GUIDE_REVEAL__?.('equipment',selector);
+ });
  function decorateEquipmentCards(){
   const roots=document.querySelectorAll('#view .nlh-root[data-rc-layout="equipment"]');
   for(const root of roots){
@@ -1597,7 +1649,7 @@
      promotePresentationStyle();foundation();
      const cityAt=performance.now();composeMountedCity();if(app.dataset.nlScreen==='city')lastCityComposeMs=performance.now()-cityAt;
      if(app.dataset.nlScreen==='city')syncCityControls();
-     composeMountedHero();syncHeroTitle();decorateEquipmentCards();decorateFeatureCards();
+     composeMountedHero();syncHeroTitle();rebuildBarracksWorkspace();decorateEquipmentCards();decorateFeatureCards();
      polishGFinal();decorateReplayArchive();decorateBuildingDetail();cityUXContextLinks();decorateTowerArena();
      composeCampaignChapterMap();decorateWorldLegacy();battleLayout();measuredGuide();
     }else{

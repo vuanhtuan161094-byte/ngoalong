@@ -1715,7 +1715,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                   const toggle=root.querySelector('.e04-battle-details-toggle'),side=root.querySelector('.nl-battle-hero-side.enemy');
                   const footer=root.querySelector('.battle-footer'),tools=footer.querySelector('.battle-tools'),round=footer.querySelector('#battle-round');
                   const field=root.querySelector('.battle-canvas-wrap'),receipt=root.querySelector(':scope>.bt-action-receipt');
-                  return {rebuild:root.dataset.nluxRebuild==='combat-r2'&&!!receipt&&!!field&&!overlap(box(receipt),box(field))&&!overlap(box(receipt),box(footer)),toggleClear:!overlap(box(toggle),box(side)),controls:!!tools&&tools.querySelectorAll('[data-speed]').length===3,
+                  const meters=[...root.querySelectorAll('.nlux-team-hp')],header=root.querySelector('.battle-head'),barFits=meters.length===2&&meters.every(m=>{const r=box(m),h=box(header);return r.width>60&&r.height>=5&&r.top>=h.top&&r.bottom<=h.bottom+1;});
+                  return {rebuild:root.dataset.nluxRebuild==='combat-r2'&&!!receipt&&!!field&&!overlap(box(receipt),box(field))&&!overlap(box(receipt),box(footer)),barFits,toggleClear:!overlap(box(toggle),box(side)),controls:!!tools&&tools.querySelectorAll('[data-speed]').length===3,
                     statusClear:!!tools&&!overlap(box(round),box(tools)),hit:[...tools.querySelectorAll('button:not(:disabled)')].every(b=>{const r=box(b),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return b.contains(hit);})};
                 }""")
                 print("E03_HUD "+json.dumps(hud),flush=True)

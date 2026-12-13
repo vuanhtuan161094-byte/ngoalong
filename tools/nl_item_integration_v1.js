@@ -984,7 +984,7 @@ function nlItemLegacyEquipment(){
   return previous;
 }
 function nlItemWarehouseMarkup(){
- return '<div data-nl-consumables-bridge="1">'+
+ return '<div data-nl-consumables-bridge="1"><button type="button" class="gold-button nlux-item-route nlux-return-armory" data-nlux-item-route="armory">‹ Trang bị</button>'+
  window.NLItemConsumablesUI.view(NL_ITEM_CATALOGUE,nlItemConsumableApi,game,nlD02WarehouseOptions())+'</div>';
 }
 renderEquipment=function(){
@@ -1002,7 +1002,7 @@ renderEquipment=function(){
     esc(names.join(', ')||EQUIPMENT[drop.id]?.name||drop.id||'Vật phẩm')+
     ' <button data-nli-pending="'+esc(stage)+'">Nhận thưởng</button></div>';
   }).join('');
-  return previous+'<div data-nl-item-bridge="1">'+selector+pending+
+  return previous+'<div data-nl-item-bridge="1" data-nlux-rebuild="equipment-r2">'+selector+'<button type="button" class="gold-button nlux-item-route" data-nlux-item-route="warehouse">Kho vật phẩm ›</button>'+pending+
     window.NLItemEquipmentUI.makeView(NL_ITEM_CATALOGUE,nlItemApi,game,heroId,nlItemSelected)+
     '</div>'+(window.__NL_DEFER_PANEL__?.('item-warehouse','data-nl-consumables-bridge="1"','Kho vật phẩm',nlItemWarehouseMarkup,game.roster?.length??0)??nlItemWarehouseMarkup());
 };

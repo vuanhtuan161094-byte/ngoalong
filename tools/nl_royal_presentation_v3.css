@@ -3455,3 +3455,99 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  .nlux-arena-hero>span{grid-row:1/-1;display:grid;place-items:center;text-align:center;font:11px system-ui;color:#a9a092;background:repeating-linear-gradient(135deg,#27242d 0 8px,#2e2931 8px 16px)}
  .nlux-arena-squad>footer{display:flex;justify-content:flex-end}
 }
+
+
+/* NUX01/02 corrections from exact Desktop209 and verified Asset232 raster. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .e01-mini-wrap{order:0;flex:0 0 auto!important;margin:0!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .e01-formation-info>header{flex:0 0 auto!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nlux-selected-intel{margin-top:4px;flex:0 0 auto}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-premium-versus>.nlux-versus-side{
+  height:60px!important;min-height:0!important;max-height:60px!important;box-sizing:border-box!important;padding:4px 12px!important;display:grid!important;grid-template-rows:19px 15px 8px!important;gap:3px!important;align-content:center!important;justify-items:stretch!important;text-align:center!important;box-shadow:none!important
+ }
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-premium-versus .nlux-team-hp{height:8px!important;min-height:8px!important;max-height:8px!important;width:100%!important;box-sizing:border-box!important;display:block!important;overflow:hidden!important;background:#111a1b!important;border:1px solid #99896a!important;border-radius:3px!important;padding:0!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-premium-versus .nlux-team-hp>i{display:block!important;height:100%!important;min-height:0!important;border:0!important;padding:0!important;background:linear-gradient(90deg,#51897b,#b3e4be)!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nlux-versus-side:last-child .nlux-team-hp>i{background:linear-gradient(90deg,#a94e46,#f2b397)!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nlux-round{height:60px!important;box-sizing:border-box!important;padding:3px!important;grid-template-rows:12px 28px!important;align-content:center!important}
+ .nlux-round em{font:700 24px/1 system-ui!important;font-style:normal!important;color:#ffe5aa!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-card-value{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.14!important;text-overflow:clip!important;max-width:none!important}
+ /* NUX05 — actual city map and command deck, not a second city. */
+ #app#app.nl-rc-v3[data-e04-ui="royal-crimson"][data-nl-screen="city"] #view>.nl-city-map-root.rc-v3-city[data-nlux-rebuild="city-r2"]:not(.nl-pane-hidden){display:grid!important;grid-template-columns:minmax(265px,.85fr) minmax(0,2.35fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:10px!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box!important}
+ #app#app.nl-rc-v3[data-e04-ui="royal-crimson"][data-nl-screen="city"] #view>.nl-city-map-root.rc-v3-city[data-nlux-rebuild="city-r2"]>.rc-v3-city-command{grid-area:1/1/2/2!important;display:flex!important;flex-direction:column!important;min-height:0!important;min-width:0!important;height:100%!important;gap:7px!important;padding:7px!important;overflow:auto!important;scrollbar-width:thin;background:linear-gradient(145deg,#30272b,#211c24)!important;border:1px solid #aa8a5c!important;box-sizing:border-box!important}
+ .nlux-city-desk-title{padding:7px 5px 9px;border-bottom:1px solid #b99a6555;color:#f3ddaa;flex:0 0 auto}
+ .nlux-city-desk-title small{font:700 10px system-ui;color:#c7ad7c;letter-spacing:.12em}
+ .nlux-city-desk-title h2{font:700 21px/1.1 Georgia,serif;margin:3px 0}
+ .nlux-city-desk-title p{font:11px system-ui;margin:4px 0 0;color:#d9c9ae}
+ #app#app.nl-rc-v3[data-e04-ui="royal-crimson"][data-nl-screen="city"] #view>.nl-city-map-root.rc-v3-city[data-nlux-rebuild="city-r2"]>.rc-v3-city-panorama{grid-area:1/2/2/3!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:0!important;position:relative!important;height:100%!important;min-height:0!important;width:auto!important;overflow:hidden!important;background:#292721!important;border:1px solid #bf9c60!important;box-sizing:border-box!important}
+ #app#app.nl-rc-v3[data-e04-ui="royal-crimson"][data-nl-screen="city"] #view [data-nlux-rebuild="city-r2"] .rc-v3-city-panorama>.city-visual{position:relative!important;inset:auto!important;grid-area:1/1/2/2!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important}
+ #app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r2"] .rc-v3-city-title{top:7px!important;bottom:auto!important;pointer-events:none}
+ #app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-rebuild="city-r2"] .nlux-city-building-rail{grid-area:2/1/3/2!important;position:relative;z-index:5;display:grid;gap:4px;padding:7px;background:#28252a;border-top:1px solid #c5a46a}
+ .nlux-city-building-rail header{display:flex;justify-content:space-between;gap:5px;align-items:center;color:#f6dba3;font:11px system-ui}
+ .nlux-city-building-rail header small{color:#d3c5ad;font:10px system-ui}
+ .nlux-city-building-rail>div{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+ #app#app .nlux-city-building-rail button{display:grid!important;justify-items:center!important;align-content:center!important;gap:3px!important;min-width:0!important;min-height:47px!important;padding:4px 2px!important;background:linear-gradient(150deg,#413238,#24272a)!important;border:1px solid #ac9367!important;border-radius:4px!important;color:#f0dcb7!important;font:600 10px/1.15 system-ui!important;white-space:normal!important}
+ .nlux-city-building-rail button .rc-v3-icon{width:20px!important;height:20px!important;color:#e8c680}
+ #app#app .nlux-city-building-rail button:hover{border-color:#ffdb92!important;background:#645044!important}
+ #app#app.nl-rc-v3[data-nl-screen="city"] [data-nlux-rebuild="city-r2"] .city-ux-services .city-ux-actions{grid-template-columns:1fr 1fr!important}
+ #app#app.nl-rc-v3[data-nl-screen="city"] [data-nlux-rebuild="city-r2"] .rc-v3-city-resources{background:#242b2c!important}
+ /* NUX06 — portrait-led hero dossier, top progression navigation, owned roster on right. */
+ #app#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-nlux-rebuild="heroes-r2"]{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:42px minmax(0,1fr)!important;gap:7px!important}
+ #app#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-nlux-rebuild="heroes-r2"]>.rc-v3-system-dock{grid-area:1/1/2/2!important;background:linear-gradient(100deg,#34252e,#51343e,#34252e)!important}
+ #app#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-nlux-rebuild="heroes-r2"]>.nlh-main.rc-v3-hero-main{grid-area:2/1/3/2!important;grid-template-columns:minmax(255px,.85fr) minmax(0,1.65fr) minmax(210px,.68fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:9px!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .rc-v3-hero-artwell{grid-area:1/1/2/2!important;background:#221c26!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .rc-v3-hero-infowell{grid-area:1/2/2/3!important;background:#27252c!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .rc-v3-hero-roster{grid-area:1/3/2/4!important}
+ #app#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-nlux-rebuild="heroes-r2"] .nlh-hero-overview{display:grid!important;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important;grid-template-rows:auto auto auto minmax(100px,1fr) auto auto!important;gap:6px!important;height:100%!important;min-height:0!important;align-content:stretch!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-hero-overview>:is(.nlh-section-head,.nlh-hero-power,.nlh-overview-meta,.nlh-hero-gear-preview,.nlh-hero-actions){grid-column:1/-1!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-hero-power{background:linear-gradient(100deg,#314540,#29262e)!important;border-color:#95ae89!important;padding:8px!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-overview-meta{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;white-space:normal!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-overview-meta>span{display:grid;gap:3px;background:#1d2326;border:1px solid #826c4e55;padding:4px 6px;color:#d7cdb4;font-size:10px}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-overview-meta b{font-size:13px;color:#ffe5ac}
+ .nlux-hero-combat-sheet{grid-column:1;grid-row:4;display:flex;flex-direction:column;gap:5px;min-height:0;min-width:0;overflow:auto;padding:6px;border:1px solid #9c815b;background:#222a2b;border-radius:4px;scrollbar-width:thin}
+ .nlux-hero-combat-sheet h4,.nlux-hero-skill-title{font:700 12px/1.2 system-ui;color:#f1d5a2;margin:0 0 3px}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-hero-stat-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(35px,auto)!important;gap:4px!important;margin:0!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-hero-stat{min-width:0!important;padding:4px!important;background:#182325!important;border-color:#8b9f8266!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-hero-stat b{font-size:13px!important;overflow-wrap:anywhere}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-hero-stat small{font-size:9px!important}
+ #app#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-nlux-rebuild="heroes-r2"] .nlh-overview-skill{grid-column:2;grid-row:4;position:relative!important;min-height:0!important;max-height:none!important;overflow:auto!important;padding:6px!important;border:1px solid #ae8959;background:#31262e!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-overview-skill .nlh-feature-panel>b{padding-right:0!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-overview-skill>.e04-r5-info{position:relative!important;inset:auto!important;margin-bottom:3px!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-hero-actions{position:static!important;align-self:stretch!important;grid-row:6}
+ #app#app.nl-rc-v3[data-e04-ui="royal-crimson"] #view .nlh-root[data-nlux-rebuild="heroes-r2"] .rc-v3-hero-roster .nlh-roster-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(0,1fr))!important}
+ #app#app.nl-rc-v3 #view [data-nlux-rebuild="heroes-r2"] .nlh-portrait-card b{font-size:11px!important}
+ /* NUX07 — actual barracks split: catalogue | parade | logistics. */
+ #app#app[data-nl-art-direction="royal-crimson"] #view .nl-a02-layout[data-nlux-rebuild="barracks-r2"]{display:grid!important;grid-template-columns:minmax(278px,.85fr) minmax(0,1.6fr) minmax(225px,.68fr)!important;grid-template-rows:44px minmax(0,1fr)!important;gap:9px!important;padding:8px!important;align-items:stretch!important;overflow:hidden!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"]>.nl-rc-barracks-heading{grid-area:1/1/2/-1!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"]>.nl-a02-catalog{grid-area:2/1/3/2!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) 27px auto!important;gap:5px!important;padding:7px!important;background:#28232b!important;min-height:0!important;overflow:hidden!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-catalog>header{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px!important;align-items:center}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-catalog>header>strong,#app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-catalog>header>.nl-a02-search{grid-column:1/-1!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-catalog label{display:grid!important;gap:3px!important;min-width:0!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-roster{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(52px,auto)!important;gap:5px!important;overflow:auto!important;scrollbar-width:thin}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card{min-height:50px!important;align-items:center!important;padding:4px!important;gap:4px!important;transform:none!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-mini-sprite{height:100%!important;max-height:65px!important;width:36%!important;flex:0 0 36%!important;min-height:0!important;object-fit:contain!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card-label{gap:2px!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card-label b{font-size:11px!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card-label em{font-size:8px!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card>.nl-a02-badge{top:2px!important;right:2px!important;font-size:9px!important;padding:1px 3px!important}
+ .nlux-army-pages{display:flex;align-items:center;justify-content:center;gap:8px;color:#f1d8ac;font:11px system-ui}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-catalog footer{white-space:normal!important;line-height:1.25!important;font-size:9px!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"]>.nl-a02-stage{grid-area:2/2/3/3!important;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;gap:6px!important;padding:10px!important;box-sizing:border-box!important;background:linear-gradient(180deg,#241d27af,#1c263166 42%,#201e25cc),var(--nl-rc-barracks-scene,none) center/cover!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-intro{grid-row:1!important;position:relative!important;inset:auto!important;width:100%!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:3px 7px!important;z-index:4;align-content:start!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-intro>small,#app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-intro>p,#app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-intro .nl-a02-strengths{grid-column:1!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-intro h3{grid-column:1!important;font-size:27px!important;margin:0!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-intro button{grid-area:2/2/4/3!important;align-self:center!important;margin:0!important;white-space:normal!important;max-width:120px!important;font-size:11px!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-squad{grid-row:2!important;position:relative!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;width:100%!important;height:100%!important;min-height:0!important;object-fit:contain!important;max-height:100%!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nlux-army-axis{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-row:3;gap:4px;z-index:4;padding:5px;background:#182326e8;border:1px solid #a89160;border-radius:4px}
+ .nlux-army-axis h4{grid-column:1/-1;margin:0;font:700 10px system-ui;color:#e3cc95;letter-spacing:.08em}
+ .nlux-army-axis>div{display:flex;justify-content:space-between;gap:3px;min-width:0;padding:4px;background:#252e30;color:#e2d7c0;border:1px solid #748a7955}
+ .nlux-army-axis small{font:10px/1.2 system-ui}.nlux-army-axis b{font:700 12px system-ui;color:#ffe0a1}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-pose{grid-row:4!important;position:relative!important;inset:auto!important;justify-self:center!important;left:auto!important;bottom:auto!important;z-index:4}
+ .nlux-army-logistics{grid-area:2/3/3/4;display:flex;flex-direction:column;gap:7px;min-height:0;min-width:0;padding:8px;background:#29252c;border:1px solid #b38f65;border-radius:5px;overflow:auto;scrollbar-width:thin}
+ .nlux-army-logistics>header{border-bottom:1px solid #a7896655;padding:4px 0 8px;color:#f6dcab}
+ .nlux-army-logistics>header small{font:700 10px system-ui;letter-spacing:.1em;color:#c3ad86}.nlux-army-logistics>header h3{font:700 18px Georgia,serif;margin:3px 0 0}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-logistics{position:relative!important;inset:auto!important;width:100%!important;min-width:0!important;min-height:0!important;flex:1 1 auto!important;gap:9px!important;padding:7px!important;background:#222a2b!important;overflow:visible!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-army-actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;margin-top:auto!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-logistics button{min-height:34px!important;white-space:normal!important;font-size:11px!important}
+}
+.nlux-army-axis{display:none}
+@media(max-width:999px){.nlux-item-route{display:none!important}}

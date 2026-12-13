@@ -1250,7 +1250,7 @@ function btSync(root){
  const key=s.pinned||s.hover||'',u=btUnit(key),a=window.__NL_BT_ACTION__?.()||null;
  root.querySelectorAll('.nl-battle-hero-tile[data-bt-key]').forEach(x=>{const sel=!!u&&x.dataset.btKey===key;x.classList.toggle('bt-focused',sel);x.setAttribute('aria-pressed',String(sel));});
  s.panel.hidden=!u;if(u){const h=btCard(u);if(s.body.innerHTML!==h)s.body.innerHTML=h;s.panel.dataset.btKey=key;}else delete s.panel.dataset.btKey;
- const line=a?(a.actor+' · '+a.name+' · '+a.targets.length+' đạo quân tác động'):'Rê chuột / nhấp đạo quân hoặc chân dung để xem chi tiết';
+ const line=a?(a.actor+' · '+a.name+' · '+(a.targets.length?a.targets.length+' đạo quân tác động':'Chưa có tác động ghi nhận')):'Rê chuột / nhấp đạo quân hoặc chân dung để xem chi tiết';
  const h='<div class="nlux-action-copy"><small>'+(a?'LƯỢT ĐÁNH VỪA GHI NHẬN':'QUÂN TÌNH')+'</small><b>'+hsEsc(line)+'</b></div>'+btMap(a);if(s.action.innerHTML!==h)s.action.innerHTML=h;
  for(const tile of root.querySelectorAll('.nl-battle-hero-tile[data-bt-key]')){
   const acting=String(!!a&&tile.dataset.btKey===a.actorKey);if(tile.dataset.nluxActing!==acting)tile.dataset.nluxActing=acting;
@@ -1346,8 +1346,8 @@ function nlhSyncBattleVersus(header,left,right){
  const total=units=>{const hp=units.reduce((n,u)=>n+Math.max(0,Number(u.hp)||0),0),max=units.reduce((n,u)=>n+Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0);return {hp,max,ratio:max?Math.max(0,Math.min(100,100*hp/max)):0};};
  const allies=total(battle.p||[]),enemies=total(battle.e||[]),signature=JSON.stringify([left,right,round,nlhBattleArmySummary(battle.p||[]),nlhBattleArmySummary(battle.e||[]),allies,enemies]);
  if(banner.dataset.nativeSummary===signature)return;banner.dataset.nativeSummary=signature;
- const side=(name,units,v)=>'<span class="nlux-versus-side"><strong>'+hsEsc(name)+'</strong><small>'+nlhBattleArmySummary(units)+'</small><span class="nlux-team-hp" role="meter" aria-label="Sinh lực đội" aria-valuemin="0" aria-valuemax="'+Math.max(1,v.max)+'" aria-valuenow="'+v.hp+'"><i style="width:'+v.ratio+'%"></i></span></span>';
- banner.innerHTML=side(left,battle.p||[],allies)+'<b class="nlux-round"><small>HIỆP</small>'+round+'</b>'+side(right,battle.e||[],enemies);
+ const side=(name,units,v)=>'<span class="nlux-versus-side"><strong>'+hsEsc(name)+'</strong><small>'+nlhBattleArmySummary(units)+'</small><div class="nlux-team-hp" role="meter" aria-label="Sinh lực đội" aria-valuemin="0" aria-valuemax="'+Math.max(1,v.max)+'" aria-valuenow="'+v.hp+'"><i style="width:'+v.ratio+'%"></i></div></span>';
+ banner.innerHTML=side(left,battle.p||[],allies)+'<b class="nlux-round"><small>HIỆP</small><em>'+round+'</em></b>'+side(right,battle.e||[],enemies);
 }
 if(typeof renderBattleShell==='function'){
 const premiumPriorBattleShell=renderBattleShell;
@@ -1560,7 +1560,8 @@ if(nlhPreviousFormation)renderFormation=function(){
   const intelTitle=document.createElement('h4');intelTitle.textContent='Hồ sơ trận vị';const intelBody=document.createElement('div');intelBody.className='nlux-intel-body';intel.append(intelTitle,intelBody);
   const edit=document.createElement('div');edit.className='nlux-position-actions';
   edit.append(inspect,shell.querySelector('[data-bux-remove]'),shell.querySelector('[data-bux-clear-selection]'));intel.append(edit);
-  side.querySelector('header').after(intel);rebuildIntel=intelBody;
+  side.querySelector('header').after(side.querySelector('.e01-mini-wrap'));
+  side.append(intel);rebuildIntel=intelBody;
   const footer=shell.querySelector('.nl-deploy-foot');footer.querySelector('[data-nl-deploy-route]').textContent='Tiếp tục chinh phạt ›';
   footer.querySelector('[data-nl-deploy-army]').textContent='Binh chủng của tướng';
   const legend=document.createElement('div');legend.className='nlux-board-legend';legend.innerHTML='<span><i></i> Đang xuất trận</span><span><i></i> Vị trí mẫu</span><span><i></i> Ô trống</span>';

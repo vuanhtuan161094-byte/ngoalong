@@ -6368,7 +6368,7 @@ function mobileTroopPanel(){
   +'<button type="button" class="nl-a02-militia" data-nlc-action="claim-militia" title="Nghĩa Binh miễn phí; hạn mức 2 lượt × 80 quân mỗi ngày là mô phỏng của Mưu Định Tam Quốc." '+(militiaQuote.allowed?'':'disabled')+'>'+(militiaQuote.remaining<=0?'Nghĩa Binh · Hết lượt':militiaQuote.gain<=0?'Nghĩa Binh · Kho đầy':'Nghĩa Binh +'+fmt(militiaQuote.gain)+' ('+militiaQuote.remaining+'/2)')+'</button>'
   +btn('prepare-garrison',heroId,'Cấp +'+fmt(garrisonGain)+' cho tướng',!!battle||!gameHero||garrisonGain<=0)
   +'</div><button type="button" data-nlc-a02-modal="traits">Đặc tính binh chủng ›</button></aside>'
-  +'<div class="nl-a02-pose">'+[['idle','Đứng chờ'],['attack','Tấn công'],['hit','Trúng đòn']].map(([id,name])=>'<button type="button" data-nlc-a02-pose="'+id+'" aria-pressed="'+(nlA02Pose===id)+'" '+(role?'':'disabled')+'>'+name+'</button>').join('')+'</div></section>';
+  +'<section class="nlux-army-axis"><h4>HỆ SỐ BINH CHỦNG</h4>'+nlA02Fields.map(([key,label])=>'<div><small>'+esc(label)+'</small><b>'+esc(String(pick.stats?.[key]??'—'))+'</b></div>').join('')+'</section><div class="nl-a02-pose">'+[['idle','Đứng chờ'],['attack','Tấn công'],['hit','Trúng đòn']].map(([id,name])=>'<button type="button" data-nlc-a02-pose="'+id+'" aria-pressed="'+(nlA02Pose===id)+'" '+(role?'':'disabled')+'>'+name+'</button>').join('')+'</div></section>';
  const cards=matches.slice(mobileTroopPage*per,mobileTroopPage*per+per).map(t=>{
   const tRole=MOBILE_TROOP_ROLES[t.type]||'',isCurrent=active?.id===t.id,isPick=pick.id===t.id,playable=MOBILE_TROOP_SELECTABLE.has(t.id);
   const top=nlA02Fields.map(([key])=>({key,g:nlA02Grade(t,key)})).filter(x=>x.g).sort((a,b)=>b.g.length-a.g.length)[0];
