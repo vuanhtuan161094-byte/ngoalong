@@ -3694,8 +3694,8 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-crest{gap:2px!important;padding:2px 0 5px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-tasks button{min-height:36px!important;display:grid!important;grid-template-columns:1fr auto!important;align-items:center!important;padding:5px!important;gap:2px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-tasks button strong{font-size:12px!important}
-#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-edge>.rc-v3-city-objectives{flex:0 0 auto!important;max-width:100%!important;min-width:0!important;padding:5px!important;font:var(--nlux-body)!important}
-#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-edge>.rc-v3-city-objectives[data-nl-guide-suppressed="1"]{display:none!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-edge .rc-v3-city-objectives{flex:0 0 auto!important;position:static!important;max-width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;margin:0!important;padding:5px!important;font:var(--nlux-body)!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-edge .rc-v3-city-objectives[data-nl-guide-suppressed="1"],#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-daily:has(>[data-nl-guide-suppressed="1"]){display:none!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-visual .building[data-e04-hotspot]>.nlux-city-level{right:5%;top:5%;padding:2px 5px!important;border-radius:2px!important;font:var(--nlux-label)!important;box-shadow:0 1px 3px #0009!important;background:#18251fe8!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-level[data-nlux-city-flag="upgrade"]{color:var(--nlux-ready)!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-level[data-nlux-city-flag="building"]{background:var(--nlux-primary)!important}
@@ -3784,10 +3784,10 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-action-icon{display:block!important;width:17px!important;height:17px!important;min-width:17px!important;flex:0 0 17px!important;color:#e3c589!important;pointer-events:none!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] :is(.city-ux-actions>button,.nlux-city-manage,[data-city-ux-tax]){
  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:5px!important;text-align:left!important;
- background:linear-gradient(180deg,#43473a,#28352d)!important;
  box-shadow:inset 0 1px 0 #ecd49a29,inset 0 0 0 2px #151c1729,0 1px 2px #0003!important;
 }
-#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] :is(.nlux-city-manage,[data-city-ux-tax]){background:linear-gradient(180deg,#a05240,#713027)!important;color:#fff1d5!important;border-color:#d3b077!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-ux-actions>button:not(.nlux-city-manage):not([data-city-ux-tax]){background:linear-gradient(180deg,#43473a,#28352d)!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] button[data-nlux-city-decorated="1"]:is(.nlux-city-manage,[data-city-ux-tax]){background:linear-gradient(180deg,#a05240,#713027)!important;color:#fff1d5!important;border-color:#d3b077!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] [data-city-ux-tax]{justify-content:center!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-ux-income>div{padding:7px 6px!important;gap:3px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-ux-income>div>span{font-size:12px!important;white-space:nowrap!important;letter-spacing:.025em}
@@ -3817,4 +3817,28 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .rc-v3-building-resource{box-shadow:inset 0 1px 0 #cab78416}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .rc-v3-building-resource b{font-variant-numeric:tabular-nums}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view :is([data-nlux-city-design="r4"],[data-nlux-city-atlas],[data-nlux-city-context]) button:not(:disabled):not([data-focus-building]):active{box-shadow:inset 0 2px 4px #0008!important}
+}
+
+/* NUX05-R7 — targeted corrections from exact R6 screenshots, no new skin. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-edge>:is(.nlux-city-crest,.nlux-city-manage,.nlux-city-tasks,.city-ux-services,.nlux-city-daily){flex:0 0 auto!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-daily{box-sizing:border-box;min-width:0;border:1px solid var(--nlux-frame-subtle);border-radius:var(--nlux-radius);background:var(--nlux-inset);color:var(--nlux-text)}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-daily>summary{display:flex;align-items:center;gap:4px;min-height:32px;padding:3px 5px;box-sizing:border-box;list-style:none;cursor:pointer;font:600 11px/1.2 system-ui}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-daily>summary::-webkit-details-marker{display:none}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-daily>summary::after{content:'›';margin-left:auto;color:var(--nlux-highlight);font-size:16px}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-daily[open]>summary::after{transform:rotate(90deg)}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-daily>summary .rc-v3-icon{width:15px!important;height:15px!important;flex:0 0 15px;color:#e3c589}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-daily>summary>span{min-width:0}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-daily>.rc-v3-city-objectives{width:100%!important;box-sizing:border-box!important;box-shadow:none!important;border-radius:0!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-daily:not([open])>.rc-v3-city-objectives{display:none!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .nlux-city-daily[open]>.rc-v3-city-objectives>h3{display:none!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] .city-ux-tax>div>b{font-size:12px!important;line-height:1.3!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view .nlux-guide-explain{padding:0!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view .nlux-guide-explain>summary{display:flex;align-items:center;gap:4px;min-height:28px;padding:0 6px;border:1px solid var(--nlux-frame-subtle);border-radius:var(--nlux-radius);box-sizing:border-box;text-decoration:none!important;white-space:nowrap}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view .nlux-guide-explain>summary::before{content:'i';display:inline-grid;place-items:center;width:13px;height:13px;box-sizing:border-box;border:1px solid var(--nlux-line);border-radius:50%;font:700 10px/1 system-ui;color:var(--nlux-highlight)}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-atlas="1"] .nlcity-tile[data-nlux-city-flags~="max"]:not([data-nlux-city-flags~="harvest"]):not([data-nlux-city-flags~="collect"]) .nlux-atlas-state{color:var(--nlux-muted)!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .rc-v3-building-detail[data-nlux-capped="1"] .rc-v3-building-transaction-body{grid-template-rows:auto auto auto auto!important;gap:4px!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .rc-v3-building-detail[data-nlux-capped="1"] .rc-v3-building-level-track{padding:4px 6px!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .rc-v3-building-detail[data-nlux-capped="1"] .rc-v3-building-native-note{font-size:11px!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .rc-v3-building-detail[data-nlux-capped="1"] .rc-v3-building-transaction-body>.line>button{min-height:30px!important}
 }

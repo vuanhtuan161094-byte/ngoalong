@@ -279,7 +279,18 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             page.wait_for_timeout(180)
             geometry=page.evaluate("""()=>{const map=document.querySelector('.city-visual'),v=document.getElementById('view'),r=map.getBoundingClientRect(),p=v.getBoundingClientRect(),a=1672/941,w=Math.min(r.width,r.height*a),h=w/a;return {paintedAreaShare:w*h/(p.width*p.height),hotspots:map.querySelectorAll('[data-focus-building]').length};}""")
             assert geometry['paintedAreaShare']>=.65 and geometry['hotspots']==11, geometry
+            # R7: actual full-options rail commands must fit and be hittable,
+            # not merely exist in a scroll container below the playable view.
+            rail=page.evaluate("""()=>{const edge=document.querySelector('.nlux-city-edge'),r=edge.getBoundingClientRect(),buttons=[...edge.querySelectorAll('button[data-city-ux-route],button[data-nlux-city-open-filter]')],daily=edge.querySelector('.nlux-city-daily'),summary=daily?.querySelector('summary'),tax=document.querySelector('[data-city-ux-tax]'),manage=edge.querySelector('.nlux-city-manage');const fits=b=>{const t=b.getBoundingClientRect(),hit=document.elementFromPoint(t.x+t.width/2,t.y+t.height/2);return t.width>0&&t.height>0&&t.top>=r.top&&t.bottom<=r.bottom+1&&b.contains(hit)};const primary=b=>getComputedStyle(b).backgroundImage.includes('rgb(160, 82, 64)');return {commandCount:buttons.length,commandsFit:buttons.length===7&&buttons.every(fits),summaryFits:!!summary&&fits(summary),dailyClosed:!!daily&&!daily.open,primaryColors:!!tax&&!!manage&&primary(tax)&&primary(manage)};}""")
+            assert rail['commandsFit'] and rail['summaryFits'] and rail['dailyClosed'] and rail['primaryColors'],rail
             seq=page.evaluate("()=>__P2_QA__.getGame().nlCity.seq")
+            daily=page.locator('.nlux-city-daily:visible')
+            daily.locator('summary').click()
+            assert daily.evaluate("el=>el.open&&!!el.querySelector('.rc-v3-city-objectives button')") and daily.locator('.rc-v3-city-objectives button:visible').count()>0
+            daily.locator('summary').click()
+            assert not daily.evaluate("el=>el.open")
+            assert page.evaluate("()=>__P2_QA__.getGame().nlCity.seq")==seq
+            rail['disclosureWorks']=True
             city_frame()
             page.locator('.city-visual [data-focus-building="farm"]').click()
             page.locator('#detail-building[data-nlux-city-context="1"]:visible').wait_for(timeout=10000)
@@ -313,7 +324,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             video=out.parent/'video'/'FULL-city-adaptive.gif'
             video.parent.mkdir(parents=True,exist_ok=True)
             frames[0].save(video,save_all=True,append_images=frames[1:],duration=1000,loop=0,optimize=True)
-            report['cityAdaptive']={**geometry,**context,'nativeTileCount':38,'navigationOnlyReceiptSeq':seq,'gif':'video/'+video.name}
+            report['cityAdaptive']={**geometry,**context,**rail,'nativeTileCount':38,'navigationOnlyReceiptSeq':seq,'gif':'video/'+video.name}
             for focus in ('palace','farm','market','mine','academy','barracks','tavern','walls'):
                 def building(focus=focus):
                     if not page.locator('.city-visual:visible').count():

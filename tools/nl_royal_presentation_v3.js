@@ -156,9 +156,16 @@
    const manage=services?.querySelector('[data-city-ux-route="buildings"]');if(manage){manage.classList.add('nlux-city-manage');manage.textContent='Quản lý ›';}
    const tasks=document.createElement('section');tasks.className='nlux-city-tasks';tasks.innerHTML='<h4>Việc cần xử lý</h4><button type="button" data-nlux-city-open-filter="building"><small>Xây dựng</small><strong data-nlux-city-task="building">—</strong></button><button type="button" data-nlux-city-open-filter="harvest"><small>Thu hoạch</small><strong data-nlux-city-task="harvest">—</strong></button><button type="button" data-nlux-city-open-filter="collect"><small>Thành phẩm</small><strong data-nlux-city-task="collect">—</strong></button>';
    const guide=document.createElement('section');guide.className='nlux-city-guide-host';
-   if(objectives){objectives.classList.add('nlux-city-objectives');right.append(objectives);}
    right.append(crest);if(manage)right.append(manage);right.append(tasks);
    if(services){services.querySelector('h4').textContent='Chính vụ';right.append(services);}
+   // Keep the native objectives and their action node; defer only the details
+   // disclosure so a full-options account can still reach every command.
+   if(objectives){
+    objectives.classList.add('nlux-city-objectives');
+    const daily=document.createElement('details');daily.className='nlux-city-daily';
+    const summary=document.createElement('summary');summary.innerHTML=icon('quests')+'<span>Mục tiêu hôm nay</span>';
+    daily.append(summary,objectives);right.append(daily);
+   }
    root.replaceChildren(command,panorama,right,guide);root.dataset.nluxCityDesign='r4';
    decorateCityCommandDeck(root);
   }else root.replaceChildren(panorama,command);
@@ -976,6 +983,7 @@
   if(id==='mine'){const desk=createMineDesk(),overview=showcase.querySelector('.rc-v3-building-overview'),top=showcase.querySelector('.rc-v3-building-showcase-top'),back=showcase.querySelector('.rc-v3-building-back');if(desk&&overview)overview.after(desk);if(top&&back){back.classList.add('rc-v3-mine-back');top.append(back);}}
   if(matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){
    root.dataset.nluxCityContext='1';layout.classList.add('nlux-city-context-layout');
+   if(capped){panel.dataset.nluxCapped='1';costNote.textContent='Không cần thêm tài nguyên nâng cấp.';}
    const header=document.createElement('header');header.className='nlux-city-context-head';
    const back=showcase.querySelector('[data-rc-world-open-map]');if(back){back.textContent='‹ Toàn cảnh';header.append(back);}
    const details=showcase.querySelector('.rc-v3-building-overview');if(details)header.append(details);
