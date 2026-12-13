@@ -160,7 +160,27 @@
    right.append(crest);if(manage)right.append(manage);right.append(tasks);
    if(services){services.querySelector('h4').textContent='Chính vụ';right.append(services);}
    root.replaceChildren(command,panorama,right,guide);root.dataset.nluxCityDesign='r4';
+   decorateCityCommandDeck(root);
   }else root.replaceChildren(panorama,command);
+ }
+ // NUX05-R6: decorate the existing controls without replacing their native
+ // action nodes or creating a second state model. Icons are from our sprite.
+ function decorateCityCommandDeck(root){
+  const actions={residence:'silver',mill:'grain',buildings:'palace',exterior:'world',court:'nation',manor:'hero'};
+  const tasks={building:'equipment',harvest:'grain',collect:'inventory'};
+  for(const button of root.querySelectorAll('button[data-city-ux-route],button[data-nlux-city-open-filter],button[data-city-ux-tax]')){
+   const key=button.hasAttribute('data-city-ux-tax')?'silver':actions[button.dataset.cityUxRoute]||tasks[button.dataset.nluxCityOpenFilter];
+   if(!key||button.querySelector('.nlux-city-action-icon'))continue;
+   button.insertAdjacentHTML('afterbegin',icon(key,'nlux-city-action-icon'));
+   button.dataset.nluxCityDecorated='1';
+  }
+  for(const [key,label,tip] of [['silverHour','Bạc','Sản lượng bạc tự động mỗi giờ'],['grainHour','Lương','Sản lượng lương tự động mỗi giờ']]){
+   const card=root.querySelector('[data-city-ux-value="'+key+'"]')?.parentElement;
+   const name=card?.querySelector(':scope > span');
+   if(name){name.replaceChildren(document.createRange().createContextualFragment(icon(key==='silverHour'?'silver':'grain')),document.createTextNode(label));card.title=tip;}
+  }
+  const manage=root.querySelector('.nlux-city-manage');
+  if(manage)manage.title='Quản lý xây dựng';
  }
  let cityAtlasIntent=false;
  document.addEventListener('click',ev=>{
@@ -173,8 +193,14 @@
   if(app.dataset.nlScreen!=='city')return;
   const root=document.querySelector('#view [data-nlux-rebuild="city-r3"]:not(.nl-pane-hidden)');if(!root)return;
   const dto=window.__NL_CITY_PRESENTATION_BRIDGE__?.adaptiveView?.();if(!dto)return;
-  const totals={building:dto.construction?'1 / 1':'Trống',harvest:dto.buildings.filter(b=>Number(b.stock)>0).length+' kho',collect:[...dto.buildings,...dto.legacy].filter(b=>b.pendingOperation?.ready).length+' lệnh'};
-  for(const n of root.querySelectorAll('[data-nlux-city-task]')){const value=totals[n.dataset.nluxCityTask];if(n.textContent!==value)n.textContent=value;}
+  const harvest=dto.buildings.filter(b=>Number(b.stock)>0).length,collect=[...dto.buildings,...dto.legacy].filter(b=>b.pendingOperation?.ready).length;
+  const totals={building:dto.construction?'1 / 1':'Trống',harvest:harvest+' kho',collect:collect+' lệnh'};
+  const states={building:dto.construction?'busy':'idle',harvest:harvest?'ready':'idle',collect:collect?'ready':'idle'};
+  for(const n of root.querySelectorAll('[data-nlux-city-task]')){
+   const key=n.dataset.nluxCityTask,value=totals[key],button=n.closest('button');
+   if(n.textContent!==value)n.textContent=value;
+   if(button&&button.dataset.nluxTaskState!==states[key])button.dataset.nluxTaskState=states[key];
+  }
   const job=root.querySelector('[data-nlux-city-open-filter="building"]');if(job)job.title=dto.construction?'Đang xây '+(dto.buildings.find(b=>b.id===dto.construction.id)?.name||'công trình'):'Chưa có công trình đang xây';
   const yieldNode=document.querySelector('#detail-building .nlux-context-yield');
   if(yieldNode){const rates=cityUXProduction(window.__NL_CLASSIC_PRODUCTION_QUOTE__?.()),key=yieldNode.dataset.nluxRate;
