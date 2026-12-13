@@ -3842,3 +3842,11 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .rc-v3-building-detail[data-nlux-capped="1"] .rc-v3-building-native-note{font-size:11px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .rc-v3-building-detail[data-nlux-capped="1"] .rc-v3-building-transaction-body>.line>button{min-height:30px!important}
 }
+
+/* NUX05-R7.1: academy native CTA was reparented outside .rc-v3-building-actions,
+   so its former icon and flex sizing rules no longer applied. Desktop city only. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .nlux-city-context-more>.rc-v3-building-research-link{display:inline-flex!important;flex-direction:row!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:7px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:38px!important;max-height:none!important;margin:0!important;padding:7px 10px!important;white-space:normal!important;font:600 12px/1.25 "Be Vietnam Pro",sans-serif!important;border:1px solid #f0c977!important;background:linear-gradient(180deg,#f7e4b3,#d5a75d)!important;color:#2a1920!important;box-shadow:inset 0 1px #fff5d7!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .nlux-city-context-more>.rc-v3-building-research-link>.rc-v3-icon{display:block!important;width:18px!important;height:18px!important;min-width:18px!important;max-width:18px!important;min-height:18px!important;max-height:18px!important;flex:0 0 18px!important;color:inherit!important;pointer-events:none}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-context="1"] .nlux-city-context-more>.rc-v3-building-research-link>span{display:block!important;flex:0 1 auto!important;min-width:0!important;white-space:normal!important;line-height:1.25!important}
+}

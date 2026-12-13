@@ -346,6 +346,12 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                         page.locator('.nlh-root[data-premium-system="recruit"]:visible').wait_for(timeout=15000)
                         shot('city-tavern','.nlh-root[data-premium-system="recruit"]:visible')
                     else:
+                        if focus=='academy':
+                            link=page.locator('#detail-building .nlux-city-context-more>.rc-v3-building-research-link:visible')
+                            link.wait_for(timeout=10000)
+                            academy=link.evaluate("""b=>{const r=b.getBoundingClientRect(),parent=b.parentElement.getBoundingClientRect(),label=b.querySelector('span')?.getBoundingClientRect(),ico=b.querySelector('svg')?.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {height:r.height,iconWidth:ico?.width||0,iconHeight:ico?.height||0,labelFits:!!label&&label.width>0&&label.height>0&&label.left>=r.left-1&&label.right<=r.right+1&&label.top>=r.top-1&&label.bottom<=r.bottom+1,buttonFits:r.left>=parent.left-1&&r.right<=parent.right+1&&r.top>=parent.top-1&&r.bottom<=parent.bottom+1,hit:!!hit&&b.contains(hit),nativeRoute:b.dataset.rcOpenNativeScreen==='tech'};}""")
+                            assert 30<=academy['height']<=56 and 12<=academy['iconWidth']<=24 and 12<=academy['iconHeight']<=24 and academy['labelFits'] and academy['buttonFits'] and academy['hit'] and academy['nativeRoute'],academy
+                            report['cityAdaptive']['academyCTA']=academy
                         shot('city-'+focus,'#detail-building')
                         page.locator('#detail-building [data-rc-world-open-map]:visible').click(timeout=8000)
                         page.locator('.city-visual:visible').wait_for(timeout=15000)
