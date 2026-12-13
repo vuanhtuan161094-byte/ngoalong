@@ -1222,7 +1222,70 @@
   for(const pane of deck.querySelectorAll('[data-rc-world-panel]'))pane.hidden=pane.dataset.rcWorldPanel!==id;
   if(id==='commanders')mountActiveWorldCommander(deck);
  }
+ function trialRouteButton(key,label){const b=document.createElement('button');b.type='button';b.className='gold-button nlux-trial-route';b.dataset.nluxTrialRoute=key;b.textContent=label;return b;}
+ function trialMetric(label,value){const box=document.createElement('span'),small=document.createElement('small'),b=document.createElement('b');small.textContent=label;b.textContent=String(value);box.append(small,b);return box;}
+ function rebuildTowerDesk(root,v){
+  const art=root.querySelector('.tower-art'),iconNode=art?.querySelector('.tower-icon'),reward=root.children[1];if(!art||!iconNode||!reward||!v)return false;
+  root.dataset.nluxRebuild='tower-r2';
+  const source=window.__NL_PREMIUM_SCENES__?.towerBackground||window.__NL_PREMIUM_SCENES__?.battle;if(source)art.style.setProperty('--rc-v3-tower-art','url("'+source+'")');
+  const completed=Math.min(v.nativeFloors,v.completed),next=Math.min(v.nativeFloors,completed+1);
+  const monument=document.createElement('section');monument.className='nlux-tower-monument';
+  const k=document.createElement('small');k.textContent=completed===v.nativeFloors?'TUYẾN GỐC HOÀN TẤT':'TẦNG KẾ TIẾP';
+  const num=document.createElement('strong');num.textContent=completed===v.nativeFloors?String(v.nativeFloors)+'/'+v.nativeFloors:String(next).padStart(2,'0');
+  const mark=document.createElement('div');mark.className='nlux-tower-mark';mark.innerHTML=icon('tower');const progress=document.createElement('p');progress.textContent=completed+'/'+v.nativeFloors+' tầng gốc đã vượt';
+  monument.append(mark,k,num,progress);iconNode.replaceChildren(monument);iconNode.removeAttribute('aria-hidden');
+  const track=document.createElement('div');track.className='rc-v3-tower-track nlux-tower-track';track.setAttribute('aria-label','Tiến độ tầng gốc');
+  for(let hi=v.nativeFloors;hi>0;hi-=5){
+   const lo=Math.max(1,hi-4),band=document.createElement('section');band.className='nlux-tower-band';
+   const label=document.createElement('header');label.textContent='TẦNG '+lo+'–'+hi;const row=document.createElement('div');
+   for(let n=hi;n>=lo;n--){
+    const cell=document.createElement('span');cell.className='rc-v3-tower-floor'+(n<=completed?' is-cleared':'')+(n===completed+1?' is-next':'')+(n%5===0?' is-milestone':'');cell.dataset.towerFloor=String(n);cell.textContent=String(n).padStart(2,'0');cell.title='Tầng '+n+' · '+(n<=completed?'Đã vượt':n===completed+1?'Kế tiếp':'Chưa vượt');row.append(cell);
+   }band.append(label,row);track.append(band);
+  }
+  art.append(track);
+  const overview=document.createElement('section');overview.className='nlux-trial-overview';
+  overview.append(trialMetric('TOÀN TUYẾN',v.completed+'/'+v.maxFloor),trialMetric('LƯỢT CÒN LẠI',v.towerTries+'/3'),trialMetric('TƯỚNG HỒN',v.soul));
+  const extension=document.createElement('section');extension.className='nlux-trial-extension';
+  const title=document.createElement('h4');title.textContent='Tuyến mở rộng · tầng '+(v.nativeFloors+1)+'–'+v.maxFloor;
+  const copy=document.createElement('p');copy.textContent=v.completed<v.nativeFloors?'Mở sau khi hoàn thành tuyến gốc.':'Đã mở · xem thử thách, đội hình địch và thưởng hiện hành.';
+  extension.append(title,copy,trialRouteButton('tower-extension','Xem tuyến mở rộng ›'));
+  reward.prepend(overview);reward.append(extension);root.dataset.rcTowerComposed='1';root.dataset.rcComponent='trial-tower';return true;
+ }
+ function rebuildArenaDesk(root,v){
+  const emblem=root.querySelector('.arena-emblem'),right=root.children[1],brief=window.__NL_BATTLE_DEPLOYMENT_BRIEF__?.();if(!emblem||!right||!brief||!v)return false;
+  root.dataset.nluxRebuild='arena-r2';
+  const scene=window.__NL_PREMIUM_SCENES__?.arenaBackground||window.__NL_PREMIUM_SCENES__?.battle;if(scene)emblem.style.setProperty('--rc-v3-arena-art','url("'+scene+'")');
+  const active=brief.slots.filter(Boolean),ready=active.filter(x=>x.ready).length,showcase=document.createElement('section');showcase.className='nlux-arena-squad';
+  const head=document.createElement('header');const name=document.createElement('h3');name.textContent='Đội hình lôi đài';const status=document.createElement('span');status.textContent=ready+'/'+active.length+' sẵn sàng · '+(brief.formation||'Trận pháp hiện tại');head.append(name,status);
+  const cards=document.createElement('div');cards.className='nlux-arena-cards';
+  for(let i=0;i<5;i++){
+   const u=active[i],card=document.createElement('article');card.className='nlux-arena-hero';card.dataset.ready=String(!!u?.ready);
+   if(u){const src=window.__NL_HERO_PORTRAIT__?.(u.id);if(src){const img=document.createElement('img');img.src=src;img.alt='';img.dataset.heroId=u.id;card.append(img);}
+    const b=document.createElement('b');b.textContent=u.name;const small=document.createElement('small');small.textContent=u.troop+' · '+Number(u.troops||0).toLocaleString('vi-VN')+' quân';card.append(b,small);
+   }else{const empty=document.createElement('span');empty.textContent='Vị trí dự bị';card.append(empty);}
+   cards.append(card);
+  }
+  const foot=document.createElement('footer');foot.append(trialRouteButton('formation','Chỉnh đội hình ›'));showcase.append(head,cards,foot);emblem.replaceChildren(showcase);emblem.removeAttribute('role');emblem.setAttribute('aria-label','Đội hình hiện tại');
+  const summary=document.createElement('section');summary.className='nlux-trial-overview';summary.append(trialMetric('THẮNG NPC',v.arenaWins),trialMetric('ĐIỂM ĐỔI TƯỚNG',v.arenaCredits));
+  const exchange=document.createElement('section');exchange.className='nlux-trial-extension';const title=document.createElement('h4');title.textContent='Đổi võ tướng';const desc=document.createElement('p');desc.textContent='Dùng điểm đổi hiện có, không trừ điểm xếp hạng.';exchange.append(title,desc,trialRouteButton('arena-exchange','Mở danh mục đổi tướng ›'));
+  right.prepend(summary);right.append(exchange);root.dataset.rcArenaComposed='1';root.dataset.rcComponent='offline-arena';return true;
+ }
+ document.addEventListener('click',e=>{
+  const b=e.target.closest?.('[data-nlux-trial-route]');if(!b||b.disabled)return;
+  const key=b.dataset.nluxTrialRoute;
+  if(key==='formation'){guideRoute('formation','.formation-board');return;}
+  const routes={'tower-extension':['tower','[data-nlc-panel="tower"]'],'tower-main':['tower','.grid-2[data-rc-screen="tower"]'],'arena-exchange':['arena','[data-nlc-panel="mobile-arena-exchange"]'],'arena-main':['arena','.grid-2[data-rc-screen="arena"]']};
+  const r=routes[key];if(r)window.__NL_PLAYER_GUIDE_REVEAL__?.(r[0],r[1]);
+ });
  function decorateTowerArena(){
+  const desktop=matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches,v=window.__NL_TRIAL_HUB_VIEW__?.();
+  if(desktop&&['tower','arena'].includes(app.dataset.nlScreen)){
+   const screen=app.dataset.nlScreen,root=document.querySelector('#view .grid-2[data-rc-screen="'+screen+'"]');
+   if(root&&!root.dataset.nluxRebuild){if(screen==='tower')rebuildTowerDesk(root,v);else rebuildArenaDesk(root,v);}
+   const extra=document.querySelector('#view [data-nlc-panel="'+(screen==='tower'?'tower':'mobile-arena-exchange')+'"]');
+   if(extra&&!extra.querySelector('[data-nlux-trial-route]'))extra.prepend(trialRouteButton(screen+'-main',screen==='tower'?'‹ Tuyến gốc':'‹ Lôi đài'));
+   if(root?.dataset.nluxRebuild)return;
+  }
   if(app.dataset.nlScreen==='tower'){
    const root=document.querySelector('#view .grid-2[data-rc-screen="tower"]');
    if(root&&!root.dataset.rcTowerComposed){

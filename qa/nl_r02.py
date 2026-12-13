@@ -40,7 +40,9 @@ def open_page(browser, width=1280, height=720, stored=None):
 
 def visible_window(page, selector):
     element = page.locator(selector).first
-    chooser = page.locator("#nl-screen-select")
+    if element.is_visible():
+        return element
+    chooser = page.locator("#nl-screen-select:visible")
     if chooser.count():
         for index in range(chooser.locator("option").count()):
             chooser.select_option(str(index))
@@ -57,8 +59,10 @@ def main():
         qa = "window.__P2_QA__"
         page.evaluate("()=>{window.__NL_R51_QA_BASE__=structuredClone(__P2_QA__.getGame());}")
         check("real desktop hub has 3x3 and six formation families / 24 variants", page.locator('[data-nl-command] .nl-slot').count() == 9 and page.locator('[data-p3-preset]').count() == 0 and page.locator('[data-nl-command]').count() == 1)
-        formation_route = visible_window(page, '[data-nl-route="formation"]')
-        check("formation route is reachable from the city command window", formation_route.count() == 1 and formation_route.is_visible())
+        # City R1 retired the old command-center page selector. The live dock
+        # is the actual native deployment route from the city map.
+        formation_route = page.locator('.nav[data-tab="formation"]:visible')
+        check("formation route is reachable from the city through the native dock", formation_route.count() == 1 and formation_route.is_visible())
         formation_route.click()
         page.wait_for_function("document.querySelector('.nav.active[data-tab=formation]') !== null")
         presets = page.evaluate("window.__P3_QA__.presets")

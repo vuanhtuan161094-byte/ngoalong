@@ -247,6 +247,9 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         and e01["roster"]>0 and e01["rosterExact"] and e01["miniCount"]==9
                         and e01["mini"] and e01["nativeChoice"]==1 and all(isinstance(m["value"],(int,float)) for m in e01["mods"])):
                     raise RuntimeError("E01 native slots/portrait/preview/layout: "+str(e01))
+                rebuild_layout=deployment.evaluate("""root=>{const r=root.getBoundingClientRect(),a=root.querySelector('.nl-deploy-command').getBoundingClientRect(),b=root.querySelector('.nl-deployment-field').getBoundingClientRect(),c=root.querySelector('.e01-formation-info').getBoundingClientRect();return root.dataset.nluxRebuild==='formation-r2'&&a.right<=b.left+1&&b.right<=c.left+1&&a.left>=r.left-1&&c.right<=r.right+1&&!!root.querySelector('[data-nlux-roster-search]')&&!!root.querySelector('[data-nlux-selected-intel]');}""")
+                if not rebuild_layout:
+                    raise RuntimeError("NUX01 native command workspace geometry")
                 mini_fit=deployment.locator('.e01-formation-info').evaluate("""root=>{const r=root.getBoundingClientRect();return [...root.querySelectorAll('[data-e01-mini-slot]')].every(x=>{const b=x.getBoundingClientRect();return b.width>0&&b.height>0&&b.top>=r.top&&b.bottom<=r.bottom+1;});}""")
                 if not mini_fit:
                     raise RuntimeError('BUX01 formation preview is clipped inside left panel')
@@ -1711,7 +1714,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                   const box=e=>e.getBoundingClientRect(),overlap=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
                   const toggle=root.querySelector('.e04-battle-details-toggle'),side=root.querySelector('.nl-battle-hero-side.enemy');
                   const footer=root.querySelector('.battle-footer'),tools=footer.querySelector('.battle-tools'),round=footer.querySelector('#battle-round');
-                  return {toggleClear:!overlap(box(toggle),box(side)),controls:!!tools&&tools.querySelectorAll('[data-speed]').length===3,
+                  const field=root.querySelector('.battle-canvas-wrap'),receipt=root.querySelector(':scope>.bt-action-receipt');
+                  return {rebuild:root.dataset.nluxRebuild==='combat-r2'&&!!receipt&&!!field&&!overlap(box(receipt),box(field))&&!overlap(box(receipt),box(footer)),toggleClear:!overlap(box(toggle),box(side)),controls:!!tools&&tools.querySelectorAll('[data-speed]').length===3,
                     statusClear:!!tools&&!overlap(box(round),box(tools)),hit:[...tools.querySelectorAll('button:not(:disabled)')].every(b=>{const r=box(b),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return b.contains(hit);})};
                 }""")
                 print("E03_HUD "+json.dumps(hud),flush=True)

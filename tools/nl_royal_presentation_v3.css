@@ -3321,3 +3321,137 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  #app.nl-rc-v3 #view .nlh-ux-groups>.nlh-ux-subnav{flex:0 0 auto!important;flex-wrap:nowrap!important;margin:0!important;padding:0 0 0 5px!important;border-bottom:0!important;border-left:1px solid #bd9461!important}
  #app.nl-rc-v3 #view .nlh-ux-troop-inspector{display:flex;flex-direction:column;gap:5px}
 }
+
+
+/* NUX01-04: replace primary desktop workspaces, preserve native nodes and Royal Crimson art. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-nlux-rebuild="formation-r2"]:not(.nl-pane-hidden){
+  grid-template-columns:minmax(214px,.76fr) minmax(0,2.28fr) minmax(242px,.88fr)!important;gap:10px!important;align-items:stretch!important
+ }
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"]>.nl-deploy-command{grid-column:1!important;grid-row:1!important;display:flex!important;flex-direction:column!important;background:#211e25!important;border-color:#9b7b4f!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"]>.nl-deployment-field{grid-column:2!important;grid-row:1!important;background:#272b29!important;border-color:#c5a66d!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"]>.e01-formation-info{grid-column:3!important;grid-row:1!important;background:linear-gradient(155deg,#372b32,#211b24)!important;padding:10px!important;gap:6px!important;overflow:auto!important;scrollbar-width:thin}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-command>header{display:grid!important;grid-template-columns:1fr auto;gap:4px!important;padding:9px!important}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-command>header>small{grid-column:1/-1;font-size:9px!important;letter-spacing:.1em}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-command>header>h3{font-size:18px!important;margin:0!important}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-command>header>span{position:static!important;align-self:center;font-size:10px!important}
+ .nlux-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+ #app#app[data-nl-screen="formation"] #view .nlux-roster-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;padding:7px;background:#251e27;border-bottom:1px solid #a6885855}
+ .nlux-roster-search label,.nlux-roster-search input{min-width:0;width:100%;box-sizing:border-box}
+ .nlux-roster-search input{height:30px;border:1px solid #977c58;background:#17191f;color:#f9e8c7;padding:4px 6px;font:12px system-ui}
+ .nlux-roster-search button{font-size:11px!important;padding:4px 8px!important}
+ .nlux-roster-search small{grid-column:1/-1;min-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:10px system-ui;color:#d4c1a4}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-roster{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(94px,1fr)!important;align-content:start!important;gap:6px!important;padding:7px!important;overflow:auto!important;scrollbar-width:thin}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-roster .nl-deploy-card:not(.nl-pane-hidden){position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(40px,1fr) auto!important;min-height:94px!important;height:auto!important;max-height:160px!important;padding:0!important;gap:0!important;overflow:hidden!important;border:1px solid #8a7357!important;border-radius:5px!important;background:#211c24!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-card>.nl-native-hero-portrait{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;object-fit:cover!important;object-position:center 25%!important;border:0!important;border-radius:0!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-card-copy{position:relative!important;inset:auto!important;display:grid!important;gap:2px!important;padding:5px!important;background:linear-gradient(100deg,#30212b,#201a24)!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-card-copy b{font-size:12px!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-card-copy small{font-size:10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-card-state{position:absolute!important;inset:4px 4px auto auto!important;max-width:none!important;padding:3px 5px!important;font-size:9px!important;background:#1b1c22dd!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-card.selected{outline:2px solid #f0cd8a!important;outline-offset:-2px}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-head{display:grid!important;grid-template-columns:1fr auto!important;gap:5px!important;padding:9px 12px!important;background:linear-gradient(100deg,#343a34,#26282a)!important}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-head h2{font-size:23px!important}
+ #app#app[data-nl-screen="formation"] #view .nlux-deploy-summary{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .nlux-deploy-summary>span{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:5px 7px;background:#171f22;border:1px solid #a58c5955;border-radius:3px;min-width:0}
+ .nlux-deploy-summary small{font:9px system-ui!important;letter-spacing:0!important;color:#cdbfa1!important}
+ .nlux-deploy-summary b{font:700 14px system-ui;color:#f9df9f;white-space:nowrap}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-board{padding:4px 9px!important;background:linear-gradient(180deg,#182c2c7a,#20352fa3),var(--e01-scene,none) center/cover!important}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-lanes{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;text-align:center;font:700 12px system-ui!important;color:#f4e2b9!important;padding:6px 0!important}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-grid{gap:7px!important;padding:4px!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-grid .nl-deploy-position{border:1px dashed #c6c0a67f!important;border-radius:6px!important;background:linear-gradient(145deg,#13232265,#253a306e)!important;box-shadow:none!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-grid .nl-deploy-position[data-nlux-suggested="true"]{border:1px solid #d9bc77!important;box-shadow:inset 0 0 0 1px #e5c88650!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-grid .nl-deploy-position.occupied{background:radial-gradient(ellipse at 50% 64%,#d1b97752,#25413aaa 70%)!important;border:1px solid #9fc0a1!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-grid .nl-deploy-position.bux-selected{outline:3px solid #ffdc8d!important;outline-offset:-3px}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-position>.nl-native-hero-portrait{width:38px!important;height:38px!important;top:5px!important;left:5px!important}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-index{position:absolute!important;left:auto!important;right:5px!important;top:5px!important;bottom:auto!important;z-index:4}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-army{inset:0 0 30px!important;height:calc(100% - 30px)!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-name{min-height:30px!important;padding:3px 6px!important;background:#1b2525ed!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-name b{font-size:12px!important}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .bt-deploy-skill{left:49px!important;right:26px!important;max-width:none!important;text-align:center}
+ #app#app[data-nl-screen="formation"] #view .nlux-empty-caption{position:absolute;bottom:12px;left:0;right:0;text-align:center;font:11px system-ui;color:#d6d0b7}
+ #app#app[data-nl-screen="formation"] #view .nlux-board-legend{display:flex;justify-content:center;gap:12px;flex:0 0 auto;padding:4px;color:#e1d3b7;font:10px system-ui}
+ .nlux-board-legend span{display:flex;align-items:center;gap:4px}.nlux-board-legend i{width:8px;height:8px;border:1px dashed #a7b6a0}.nlux-board-legend span:first-child i{background:#87a993;border-style:solid}.nlux-board-legend span:nth-child(2) i{border:1px solid #d9bc77}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .nl-deploy-foot{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:4px!important;padding:7px!important;background:#262f2d!important}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .bux-selection-copy{grid-column:1/-1;font-size:11px!important}
+ #app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] [data-nl-deploy-route]{background:linear-gradient(#ddbd78,#ac8048)!important;color:#241a17!important;font-weight:800!important}
+ .nlux-selected-intel{display:grid;gap:5px;padding:7px;border:1px solid #b8945c77;border-radius:4px;background:#211c25;color:#eee0c5}
+ .nlux-selected-intel h4{font:700 11px system-ui;color:#d4b783;margin:0;text-transform:uppercase;letter-spacing:.05em}
+ .nlux-intel-body{min-width:0;display:grid;gap:4px;font:11px/1.3 system-ui}
+ .nlux-intel-name{display:flex;align-items:baseline;justify-content:space-between;gap:4px}.nlux-intel-name b{font-size:16px;color:#ffe2a5}.nlux-intel-name span{font-size:10px;color:#d7c3a7}
+ .nlux-intel-empty{display:grid;gap:4px}.nlux-intel-empty b{font-size:13px}.nlux-intel-empty span{color:#bdb4a6}
+ .nlux-intel-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.nlux-intel-facts span{display:flex;justify-content:space-between;gap:4px;background:#342a30;padding:4px;font-size:10px}.nlux-intel-facts b{font-size:12px;color:#f9dfaa}
+ .nlux-intel-body p{margin:0;color:#d6cdb7}.nlux-intel-skill{display:grid;gap:3px;border-top:1px solid #806a4b77;padding-top:4px}.nlux-intel-skill small{font-size:9px;color:#c7af7d}.nlux-intel-skill b{font-size:12px}.nlux-intel-skill span{color:#d8c6a7}
+ .nlux-position-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.nlux-position-actions button{min-width:0!important;font-size:10px!important;min-height:27px!important;padding:3px!important;white-space:normal!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .e01-formation-info .e01-mini-wrap{margin-top:0!important}
+ #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .e01-formation-desc{font-size:11px!important;line-height:1.3!important;margin:0!important}
+ /* Battle: action receipt gets a dedicated band outside the canvas. Native controls and hit coordinates remain. */
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .battle-canvas-wrap{inset:72px 168px 130px!important;background:#172321!important;border:1px solid #947c54!important;border-radius:5px!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"].e04-battle-details-open .battle-canvas-wrap{bottom:calc(130px + var(--nl-army-band,90px))!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .battle-head{height:72px!important;padding:5px 172px!important;background:linear-gradient(90deg,#233b3d,#252129 49%,#503036)!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .battle-head>.nl-premium-versus{grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr)!important;gap:10px!important;max-width:none!important;align-items:center!important;margin:0!important}
+ .nlux-versus-side{display:grid!important;gap:3px!important;align-content:center!important;min-width:0}
+ .nlux-versus-side strong{font:700 16px system-ui!important;color:#ffe7c0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .nlux-versus-side small{font:11px system-ui!important;color:#dfd3bd!important}
+ .nlux-team-hp{display:block!important;height:6px;overflow:hidden;background:#13181c;border:1px solid #afab8155;border-radius:3px}
+ .nlux-team-hp i{display:block;height:100%;background:linear-gradient(90deg,#527e78,#a8d8bc)}
+ .nlux-versus-side:last-child .nlux-team-hp i{background:linear-gradient(90deg,#ac5956,#ecb08a)}
+ .nlux-round{display:grid!important;place-content:center!important;text-align:center!important;gap:0!important;font:700 28px/1 system-ui!important;color:#ffdf9e!important;border:1px solid #b79b61;background:#2b2128;border-radius:5px;padding:5px}
+ .nlux-round small{font:10px system-ui!important;color:#e0c797!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .battle-head>.nl-battle-hero-strip{position:absolute!important;inset:78px 8px auto!important;transform:none!important;margin:0!important;max-width:none!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-side{width:152px!important;gap:5px!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-tile{width:152px!important;min-height:75px!important;grid-template-columns:47px minmax(0,1fr)!important;gap:5px!important;padding:5px!important;border-radius:4px!important;background:linear-gradient(120deg,#304b4b,#20282c)!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .enemy .nl-battle-hero-tile{background:linear-gradient(120deg,#5d383c,#2e232a)!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-tile>img,body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-fallback{width:47px!important;height:61px!important;object-fit:cover!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-card-details small{font-size:12px!important;line-height:1.15!important}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-card-value{font-size:10px!important;white-space:nowrap!important;letter-spacing:-.2px}
+ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] [data-nlux-acting="true"]{outline:2px solid #ffe1a0!important;outline-offset:-2px;box-shadow:0 0 12px #f3c96d77!important}
+ .nl-premium-battle[data-nlux-rebuild="combat-r2"] .nl-battle-hero-tile:after{content:attr(data-nlux-battle-slot);position:absolute;top:3px;left:3px;background:#151c21e0;border:1px solid #b9a06b;border-radius:3px;padding:2px 3px;color:#ffe4b0;font:9px system-ui;pointer-events:none}
+ body:has(#app.nl-rc-v3) .nl-premium-battle[data-nlux-rebuild="combat-r2"]>.bt-action-receipt{position:absolute!important;inset:auto 168px 82px!important;height:46px!important;min-height:46px!important;box-sizing:border-box!important;display:flex!important;justify-content:space-between!important;padding:4px 10px!important;gap:8px!important;background:linear-gradient(90deg,#243735,#33242c)!important;border:1px solid #a3885a!important;border-radius:4px;overflow:hidden!important}
+ body:has(#app.nl-rc-v3) .nl-premium-battle[data-nlux-rebuild="combat-r2"].e04-battle-details-open>.bt-action-receipt{bottom:calc(82px + var(--nl-army-band,90px))!important}
+ .nlux-action-copy{display:grid;gap:2px;min-width:0;flex:1}
+ .nlux-action-copy small{font:9px system-ui;color:#d4bf8f;letter-spacing:.07em}
+ .nlux-action-copy b{font:700 12px/1.25 system-ui;color:#fff0d1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .nl-premium-battle[data-nlux-rebuild="combat-r2"] .bt-action-receipt .bt-hit-grid{grid-template-columns:repeat(3,11px)!important;gap:1px!important}
+ .nl-premium-battle[data-nlux-rebuild="combat-r2"] .bt-action-receipt .bt-hit-grid i{height:11px!important;font-size:8px!important}
+ /* Tower: four ascending flight bands instead of a tiny 20-cell footer. */
+ #app#app.nl-rc-v3[data-nl-screen="tower"] #view>.grid-2[data-nlux-rebuild="tower-r2"]{grid-template-columns:minmax(0,1.52fr) minmax(330px,.85fr)!important;gap:12px!important}
+ #app#app.nl-rc-v3[data-nl-screen="tower"] #view>.grid-2[data-nlux-rebuild="tower-r2"]>.panel:first-child .tower-art{display:grid!important;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:12px!important;align-items:center!important;padding:12px!important;min-height:0!important;background:linear-gradient(90deg,#171e24a1,#241b28bb),var(--rc-v3-tower-art,none) center/cover!important}
+ #app#app.nl-rc-v3[data-nl-screen="tower"] #view [data-nlux-rebuild="tower-r2"] .tower-icon{position:relative!important;inset:auto!important;transform:none!important;grid-column:1!important;grid-row:1!important;width:100%!important;height:auto!important;margin:0!important}
+ #app#app.nl-rc-v3[data-nl-screen="tower"] #view [data-nlux-rebuild="tower-r2"] .tower-floor{grid-column:1/-1!important;grid-row:2!important;margin:0!important}
+ #app#app.nl-rc-v3[data-nl-screen="tower"] #view [data-nlux-rebuild="tower-r2"] .tower-sun{position:absolute!important;pointer-events:none}
+ .nlux-tower-monument{display:grid;place-items:center;align-content:center;gap:9px;text-align:center;color:#f6db9d}
+ .nlux-tower-mark{display:grid;place-items:center;width:88px;height:88px;border:1px solid #cdb47c;border-radius:50%;background:#23222eaa;box-shadow:0 0 25px #dab26944}
+ .nlux-tower-mark .rc-v3-icon{width:56px!important;height:56px!important}
+ .nlux-tower-monument>small{font:700 11px system-ui;letter-spacing:.09em;color:#e0c48e}
+ .nlux-tower-monument>strong{font:700 clamp(40px,6vw,84px)/1 Georgia;color:#ffe7ac;text-shadow:0 4px 12px #080b12}
+ .nlux-tower-monument p{font:12px/1.2 system-ui;margin:0;color:#f2ddba}
+ #app#app.nl-rc-v3[data-nl-screen="tower"] #view [data-nlux-rebuild="tower-r2"] .nlux-tower-track{position:relative!important;inset:auto!important;grid-column:2!important;grid-row:1!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(4,minmax(0,1fr))!important;height:100%!important;min-height:0!important;gap:7px!important;padding:8px!important;background:#171c24cc!important;box-sizing:border-box!important}
+ .nlux-tower-band{display:grid;grid-template-rows:auto minmax(0,1fr);gap:4px;min-height:0;border:1px solid #a08a5555;border-radius:4px;padding:5px;background:#2c2930a0}
+ .nlux-tower-band header{font:700 10px system-ui;color:#e2c790;letter-spacing:.08em}
+ .nlux-tower-band>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;min-height:0}
+ #app#app.nl-rc-v3[data-nl-screen="tower"] #view [data-nlux-rebuild="tower-r2"] .rc-v3-tower-floor{font:700 15px system-ui!important;min-height:24px!important}
+ #app#app.nl-rc-v3[data-nl-screen="tower"] #view [data-nlux-rebuild="tower-r2"]>.panel:nth-child(2),#app#app.nl-rc-v3[data-nl-screen="arena"] #view [data-nlux-rebuild="arena-r2"]>.panel:nth-child(2){justify-content:flex-start!important;padding:12px!important;overflow:auto!important;scrollbar-width:thin}
+ .nlux-trial-overview{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;flex:0 0 auto}
+ .nlux-trial-overview>span{display:grid;gap:4px;min-width:0;padding:8px 6px;background:#202a2b;border:1px solid #b79b6577;border-radius:4px;color:#f9e3aa}
+ .nlux-trial-overview small{font:9px system-ui;color:#c9c2ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .nlux-trial-overview b{font:700 19px system-ui;white-space:nowrap}
+ .nlux-trial-extension{display:grid;gap:6px;padding:10px;background:linear-gradient(110deg,#382d36,#211c27);border:1px solid #bfa26b;border-radius:4px;margin-top:auto}
+ .nlux-trial-extension h4{font:700 15px system-ui;color:#ffdfaa;margin:0}
+ .nlux-trial-extension p{font:12px/1.4 system-ui;color:#dcd0b8;margin:0}
+ .nlux-trial-route{font-size:12px!important;min-height:30px!important}
+ /* Arena: actual owned lineup in place of a decorative empty trophy. */
+ #app#app.nl-rc-v3[data-nl-screen="arena"] #view>.grid-2[data-nlux-rebuild="arena-r2"]{grid-template-columns:minmax(0,1.65fr) minmax(330px,.85fr)!important;gap:12px!important}
+ #app#app.nl-rc-v3[data-nl-screen="arena"] #view [data-nlux-rebuild="arena-r2"] .arena-emblem{display:block!important;min-height:0!important;padding:10px!important;background:linear-gradient(180deg,#19292b5c,#261d2ad9),var(--rc-v3-arena-art,none) center/cover!important}
+ #app#app.nl-rc-v3[data-nl-screen="arena"] #view [data-nlux-rebuild="arena-r2"] .arena-emblem:after{display:none!important;content:none!important}
+ .nlux-arena-squad{height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:9px;color:#f2e5c8}
+ .nlux-arena-squad>header{display:flex;justify-content:space-between;align-items:center;gap:6px}.nlux-arena-squad h3{font:700 17px system-ui!important;margin:0!important;color:#ffe4ae!important}
+ .nlux-arena-squad>header span{font:11px system-ui;color:#d7d9c4;text-align:right}
+ .nlux-arena-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));min-height:0;gap:6px}
+ .nlux-arena-hero{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-width:0;min-height:0;overflow:hidden;background:#221f29;border:1px solid #ae9366;border-radius:5px;color:#ffe6b9}
+ .nlux-arena-hero[data-ready="true"]{border-color:#93b99a}
+ .nlux-arena-hero>img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:center 25%}
+ .nlux-arena-hero>b{font:700 12px/1.2 system-ui;padding:5px 4px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+ .nlux-arena-hero>small{font:10px/1.2 system-ui;padding:3px 4px 5px;color:#d7cbb2;text-align:center;overflow-wrap:anywhere}
+ .nlux-arena-hero>span{grid-row:1/-1;display:grid;place-items:center;text-align:center;font:11px system-ui;color:#a9a092;background:repeating-linear-gradient(135deg,#27242d 0 8px,#2e2931 8px 16px)}
+ .nlux-arena-squad>footer{display:flex;justify-content:flex-end}
+}

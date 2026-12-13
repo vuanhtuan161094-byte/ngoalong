@@ -1251,7 +1251,10 @@ function btSync(root){
  root.querySelectorAll('.nl-battle-hero-tile[data-bt-key]').forEach(x=>{const sel=!!u&&x.dataset.btKey===key;x.classList.toggle('bt-focused',sel);x.setAttribute('aria-pressed',String(sel));});
  s.panel.hidden=!u;if(u){const h=btCard(u);if(s.body.innerHTML!==h)s.body.innerHTML=h;s.panel.dataset.btKey=key;}else delete s.panel.dataset.btKey;
  const line=a?(a.actor+' · '+a.name+' · '+a.targets.length+' đạo quân tác động'):'Rê chuột / nhấp đạo quân hoặc chân dung để xem chi tiết';
- const h='<span>'+hsEsc(line)+'</span>'+btMap(a);if(s.action.innerHTML!==h)s.action.innerHTML=h;
+ const h='<div class="nlux-action-copy"><small>'+(a?'LƯỢT ĐÁNH VỪA GHI NHẬN':'QUÂN TÌNH')+'</small><b>'+hsEsc(line)+'</b></div>'+btMap(a);if(s.action.innerHTML!==h)s.action.innerHTML=h;
+ for(const tile of root.querySelectorAll('.nl-battle-hero-tile[data-bt-key]')){
+  const acting=String(!!a&&tile.dataset.btKey===a.actorKey);if(tile.dataset.nluxActing!==acting)tile.dataset.nluxActing=acting;
+ }
 }
 window.__NL_BT_FOCUS__=()=>{const root=document.querySelector('#battle-mount .battle-window'),s=root&&btStates.get(root);return s?.pinned||s?.hover||'';};
 function btBind(root){
@@ -1262,7 +1265,7 @@ function btBind(root){
   const panel=document.createElement('aside');panel.className='bt-unit-inspector';panel.hidden=true;panel.setAttribute('aria-label','Chi tiết đạo quân');
   const close=document.createElement('button');close.type='button';close.className='bt-close';close.textContent='×';close.setAttribute('aria-label','Đóng chi tiết đạo quân');
   const body=document.createElement('div');body.className='bt-unit-body';panel.append(close,body);
-  const action=document.createElement('div');action.className='bt-action-receipt';wrap.append(panel,action);
+  const action=document.createElement('div');action.className='bt-action-receipt';wrap.append(panel);root.append(action);
   s={canvas,panel,body,action,hover:'',pinned:''};btStates.set(root,s);
   close.addEventListener('click',()=>{s.pinned=s.hover='';btSync(root);});
   const pick=e=>{const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/canvas.width,r.height/canvas.height);if(!scale)return '';return window.__NL_BT_PICK__?.((e.clientX-r.left-(r.width-canvas.width*scale)/2)/scale,(e.clientY-r.top-(r.height-canvas.height*scale)/2)/scale)||'';};
@@ -1310,7 +1313,7 @@ function bindBattleHeroPortraits(root){
  if(strip.dataset.signature===signature){nlhSyncBattleCardStats(root);return;}strip.dataset.signature=signature;
  strip.replaceChildren();
  rows.forEach((group,index)=>{const side=document.createElement('div');side.className='nl-battle-hero-side '+(index?'enemy':'ally');
- group.slice(0,5).forEach(u=>{const tile=document.createElement('div');tile.className='nl-battle-hero-tile';tile.dataset.heroId=String(u.id||'');tile.dataset.btKey=btKey(u);tile.setAttribute('role','button');tile.tabIndex=0;tile.title=String(u.name||u.id||'');
+ group.slice(0,5).forEach(u=>{const tile=document.createElement('div');tile.className='nl-battle-hero-tile';tile.dataset.heroId=String(u.id||'');tile.dataset.btKey=btKey(u);tile.dataset.nluxBattleSlot=String(Number(u.slot)+1);tile.setAttribute('role','button');tile.tabIndex=0;tile.title=String(u.name||u.id||'');
  const portraitId=nlhBattlePortraitId(u,index===1),src=window.__NL_HERO_PORTRAIT__(portraitId);
  tile.dataset.portraitHeroId=src?portraitId:'';
  if(src){const img=document.createElement('img');img.src=src;img.alt='';img.decoding='async';tile.append(img);}
@@ -1339,9 +1342,12 @@ function nlhBattleArmySummary(side){const live=side.filter(u=>u.hp>0),soldiers=l
 function nlhSyncBattleVersus(header,left,right){
  if(!header||!battle||battle.mode==='cltq')return;
  let banner=header.querySelector('.nl-premium-versus');if(!banner){banner=document.createElement('div');banner.className='nl-premium-versus';header.prepend(banner);}
- const round=Math.max(1,Math.floor(Number(battle.round)||1)),signature=JSON.stringify([left,right,round,nlhBattleArmySummary(battle.p||[]),nlhBattleArmySummary(battle.e||[])]);
+ const round=Math.max(1,Math.floor(Number(battle.round)||1));
+ const total=units=>{const hp=units.reduce((n,u)=>n+Math.max(0,Number(u.hp)||0),0),max=units.reduce((n,u)=>n+Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0);return {hp,max,ratio:max?Math.max(0,Math.min(100,100*hp/max)):0};};
+ const allies=total(battle.p||[]),enemies=total(battle.e||[]),signature=JSON.stringify([left,right,round,nlhBattleArmySummary(battle.p||[]),nlhBattleArmySummary(battle.e||[]),allies,enemies]);
  if(banner.dataset.nativeSummary===signature)return;banner.dataset.nativeSummary=signature;
- banner.innerHTML='<span><small>'+nlhBattleArmySummary(battle.p||[])+'</small><strong>'+hsEsc(left)+'</strong></span><b>HIỆP '+round+'</b><span><small>'+nlhBattleArmySummary(battle.e||[])+'</small><strong>'+hsEsc(right)+'</strong></span>';
+ const side=(name,units,v)=>'<span class="nlux-versus-side"><strong>'+hsEsc(name)+'</strong><small>'+nlhBattleArmySummary(units)+'</small><span class="nlux-team-hp" role="meter" aria-label="Sinh lực đội" aria-valuemin="0" aria-valuemax="'+Math.max(1,v.max)+'" aria-valuenow="'+v.hp+'"><i style="width:'+v.ratio+'%"></i></span></span>';
+ banner.innerHTML=side(left,battle.p||[],allies)+'<b class="nlux-round"><small>HIỆP</small>'+round+'</b>'+side(right,battle.e||[],enemies);
 }
 if(typeof renderBattleShell==='function'){
 const premiumPriorBattleShell=renderBattleShell;
@@ -1361,7 +1367,7 @@ renderBattleShell=function(){
  // header's lower stacking context into the visible command footer.
  if(window.matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){
   const tools=root.querySelector('.battle-tools'),footer=root.querySelector('.battle-footer');
-  if(tools&&footer){root.dataset.e03CommandBar='1';root.dataset.e05Replay=battle.replay?'1':'0';footer.append(tools);}
+  if(tools&&footer){root.dataset.e03CommandBar='1';root.dataset.e05Replay=battle.replay?'1':'0';if(nlhSideBattleCards(root))root.dataset.nluxRebuild='combat-r2';footer.append(tools);}
  }
  nlhSyncBattleResult();
  return out;
@@ -1411,6 +1417,11 @@ function nlhDeployCardDetail(button,desktop){
  const badge=document.createElement('span');badge.className='nl-deploy-card-state';badge.textContent=game.slots.includes(id)?'Xuất trận':'Dự bị';button.append(badge);
  if(desktop)button.dataset.e01Deployed=game.slots.includes(id)?'1':'0';
  button.dataset.nlhDeployReady='1';
+ if(desktop){
+  button.classList.toggle('selected',id===selectedHero);
+  button.setAttribute('aria-pressed',String(id===selectedHero));
+  button.dataset.nluxReady=String((Number(d.troops)||0)>=30);
+ }
 }
 function nlhDeployPageDetails(event){
  if(event.detail?.tab!=='formation')return;
@@ -1523,14 +1534,37 @@ if(nlhPreviousFormation)renderFormation=function(){
  // E01 only: compose the existing deployment controls in a three-column
  // desktop workbench. Formation IDs and the native slot order are unchanged.
  const deployTroopName=nlhDeployTroopName;
+ let rebuildIntel=null,selectedUnit=null;
  if(e01Desktop){
-  shell.dataset.e01Premium='1';
+  shell.dataset.e01Premium='1';shell.dataset.nluxRebuild='formation-r2';
   const f=FORMATIONS[game.formation]||{},side=document.createElement('aside');
   side.className='e01-formation-info';
   side.innerHTML='<header><small>QUÂN CƠ PHỦ</small><h3>Trận hình</h3></header><div class="e01-formation-choice"></div><h3 class="e01-section-title">Hiệu quả trận pháp</h3><p class="e01-formation-desc">'+hsEsc(f.desc||'Trận hình hiện tại')+'</p><div class="e01-modifiers"></div><small class="e01-provenance">Hệ số mô phỏng dự án · Native P2</small><div class="e01-mini-wrap"><h3 class="e01-section-title">Sơ đồ triển khai</h3><div class="e01-mini-lanes"><span>Hậu</span><span>Trung</span><span>Tiền</span></div><div class="e01-mini-grid" aria-label="Chín vị trí trận hình"></div><p>Tiền quân ở bên phải</p></div>';
   const label=choice.closest('label');side.querySelector('.e01-formation-choice').append(label,planLabel,arrange);
   side.querySelector('.e01-mini-wrap>p').textContent='Ô sáng: quân thật · viền: mẫu gợi ý';
   side.querySelector('.e01-provenance').textContent='P2 hiện hành · chưa có cấp trận riêng';
+  const active=game.slots.filter(id=>id&&game.hero[id]),ready=active.filter(id=>Number(game.hero[id].troops)>=30);
+  const troopTotal=active.reduce((n,id)=>n+Math.max(0,Number(game.hero[id].troops)||0),0);
+  const rosterPanel=shell.querySelector('.nl-deploy-command');
+  const rosterHead=rosterPanel.querySelector('header');
+  rosterHead.innerHTML='<small>DANH SÁCH QUÂN ĐOÀN</small><h3>Chọn võ tướng</h3><span>'+buttons.length+' sở hữu</span>';
+  const find=document.createElement('form');find.className='nlux-roster-search';find.dataset.nluxRosterSearch='1';
+  find.innerHTML='<label><span class="nlux-visually-hidden">Tìm võ tướng theo tên</span><input data-nlux-roster-query placeholder="Tìm tên tướng" autocomplete="off"></label><button type="submit">Tìm</button><small data-nlux-roster-status aria-live="polite">Chọn tướng → chọn trận vị</small>';
+  rosterHead.after(find);
+  const head=shell.querySelector('.nl-deploy-head');
+  head.querySelector('div').innerHTML='<small>ĐIỀU BINH KHIỂN TƯỚNG</small><h2>Trận đồ xuất chiến</h2>';
+  const summary=document.createElement('div');summary.className='nlux-deploy-summary';
+  summary.innerHTML='<span><small>SẴN SÀNG</small><b>'+ready.length+'/'+active.length+'</b></span><span><small>BINH LỰC</small><b>'+nlhFmt(troopTotal)+'</b></span><span><small>DỰ BỊ</small><b>'+nlhFmt(game.reserve||0)+'</b></span>';
+  head.append(summary);
+  const intel=document.createElement('section');intel.className='nlux-selected-intel';intel.dataset.nluxSelectedIntel='1';
+  const intelTitle=document.createElement('h4');intelTitle.textContent='Hồ sơ trận vị';const intelBody=document.createElement('div');intelBody.className='nlux-intel-body';intel.append(intelTitle,intelBody);
+  const edit=document.createElement('div');edit.className='nlux-position-actions';
+  edit.append(inspect,shell.querySelector('[data-bux-remove]'),shell.querySelector('[data-bux-clear-selection]'));intel.append(edit);
+  side.querySelector('header').after(intel);rebuildIntel=intelBody;
+  const footer=shell.querySelector('.nl-deploy-foot');footer.querySelector('[data-nl-deploy-route]').textContent='Tiếp tục chinh phạt ›';
+  footer.querySelector('[data-nl-deploy-army]').textContent='Binh chủng của tướng';
+  const legend=document.createElement('div');legend.className='nlux-board-legend';legend.innerHTML='<span><i></i> Đang xuất trận</span><span><i></i> Vị trí mẫu</span><span><i></i> Ô trống</span>';
+  field.append(legend);
   for(const [key,name] of [['atk','Công'],['def','Thủ'],['int','Mưu'],['crit','Bạo kích']]){
    const value=f[key];if(typeof value!=='number'||!Number.isFinite(value))continue;
    const row=document.createElement('div');row.className='e01-modifier';row.dataset.e01Mod=key;row.dataset.value=String(value);
@@ -1538,7 +1572,9 @@ if(nlhPreviousFormation)renderFormation=function(){
    const number=document.createElement('b');number.textContent=(value>0?'+':'')+Number((value*100).toFixed(2)).toLocaleString('vi-VN')+'%';number.dataset.sign=value>0?'positive':value<0?'negative':'neutral';row.append(title,number);side.querySelector('.e01-modifiers').append(row);
   }
   for(let i=0;i<9;i++){const cell=document.createElement('span');cell.dataset.e01MiniSlot=String(i);cell.dataset.occupied=game.slots[i]?'1':'0';cell.dataset.buxSuggested=currentPlan?.slots.includes(i)?'1':'0';cell.textContent=String(i+1);side.querySelector('.e01-mini-grid').append(cell);}
-  shell.prepend(side);
+  // New board-first workbench: roster | real 3x3 | tactical inspector.
+  // Keep the native root and actual placement buttons for windowing and Save.
+  shell.prepend(rosterPanel);shell.append(side);
   const scene=window.__NL_PREMIUM_SCENES__?.battle;
   if(typeof scene==='string'&&scene.startsWith('data:image/'))field.style.setProperty('--e01-scene','url("'+scene+'")');
  }
@@ -1546,6 +1582,7 @@ if(nlhPreviousFormation)renderFormation=function(){
  const deployPortrait=nlhDeployPortrait,previewStage=Math.max(1,Math.min(28,nlhStage()+1));
  for(const button of slots){
   const i=Number(button.dataset.slot),id=game.slots[i];button.classList.add('nl-deploy-position');button.classList.toggle('bux-selected',!!id&&id===selectedHero);button.setAttribute('aria-pressed',String(!!id&&id===selectedHero));button.setAttribute('aria-label','Ô '+(i+1)+(id?' · '+nlhHero(id).name:' · trống'));button.replaceChildren();
+  if(e01Desktop){button.dataset.nluxLane=['rear','middle','front'][i%3];button.dataset.nluxSuggested=String(!!currentPlan?.slots?.includes(i));button.classList.toggle('occupied',!!id);}
   const n=document.createElement('span');n.className='nl-deploy-index';n.textContent=String(i+1);button.append(n);
   if(id&&HEROES[id]){
    const h=nlhHero(id),unit=p2Unit(id,'p',i,previewStage),canvas=document.createElement('canvas');
@@ -1558,9 +1595,18 @@ if(nlhPreviousFormation)renderFormation=function(){
    button.append(canvas);
    deployPortrait(button,id);
    const name=document.createElement('span');name.className='nl-deploy-name';const troops=Number(game.hero[id]?.troops)||0;name.innerHTML='<b>'+hsEsc(h.name)+'</b><small>'+hsEsc(e01Desktop?deployTroopName(id):nlhCurrentTroop(id).name)+' · '+nlhFmt(troops)+(troops<30?' · thiếu quân':'')+'</small>';button.dataset.buxReady=troops>=30?'1':'0';button.append(name);
-   if(unit){const detail=btNormal(unit)+' | '+btText(unit,false);button.title=h.name+' · '+detail;const hint=document.createElement('span');hint.className='bt-deploy-skill';hint.textContent=btSkill(unit,false)?.name||'Chưa xác minh';hint.title=detail;button.append(hint);}
-  }else{const mark=document.createElement('span');mark.className='nl-deploy-empty';mark.textContent='＋';button.append(mark);}
+   if(unit){if(id===selectedHero)selectedUnit=unit;const detail=btNormal(unit)+' | '+btText(unit,false);button.title=h.name+' · '+detail;const hint=document.createElement('span');hint.className='bt-deploy-skill';hint.textContent=btSkill(unit,false)?.name||'Chưa xác minh';hint.title=detail;button.append(hint);}
+  }else{const mark=document.createElement('span');mark.className='nl-deploy-empty';mark.textContent='＋';button.append(mark);if(e01Desktop){const caption=document.createElement('small');caption.className='nlux-empty-caption';caption.textContent=currentPlan?.slots?.includes(i)?'Vị trí mẫu':'Trận vị trống';button.append(caption);}}
   grid.append(button);
+ }
+ if(rebuildIntel){
+  const id=selectedHero&&game.roster.includes(selectedHero)&&game.hero[selectedHero]?selectedHero:null;
+  if(id){
+   const slot=game.slots.indexOf(id),d=game.hero[id],unit=selectedUnit||p2Unit(id,'p',Math.max(0,slot),previewStage),skill=unit?btSkill(unit,false):null;
+   rebuildIntel.innerHTML='<div class="nlux-intel-name"><b>'+hsEsc(nlhHero(id).name)+'</b><span>'+(slot>=0?'Ô '+(slot+1)+' · '+['Hậu','Trung','Tiền'][slot%3]+' quân':'Dự bị')+'</span></div><div class="nlux-intel-facts"><span>QUÂN <b>'+nlhFmt(d.troops||0)+'</b></span><span>CẤP <b>'+nlhFmt(d.level||1)+'</b></span></div><p>'+hsEsc(deployTroopName(id))+' · '+(Number(d.troops)>=30?'Sẵn sàng':'Thiếu quân')+'</p><div class="nlux-intel-skill"><small>CHIẾN PHÁP</small><b>'+hsEsc(skill?.name||'Chờ P2 phân giải')+'</b><span>'+hsEsc(skill?btPattern(skill.pattern):'Chưa xác minh')+'</span></div>';
+  }else{
+   rebuildIntel.innerHTML='<div class="nlux-intel-empty"><b>Chưa chọn tướng</b><span>Chọn một võ tướng hoặc trận vị có quân. Di chuyển, đổi chỗ và rút tướng đều dùng đội hình hiện tại.</span></div>';
+  }
  }
  const pageSize=innerHeight<700?4:6,defer=e01Desktop&&buttons.length>pageSize;
  for(const [index,button] of buttons.entries()){
@@ -1579,6 +1625,20 @@ if(nlhPreviousFormation)renderFormation=function(){
  old.replaceWith(shell);return t.innerHTML;
 };
 if(nlhPreviousFormation)window.__NL_DEPLOY_COMPOSER_READY__=true;
+// Search only reveals an existing roster page, never recruits or deploys.
+document.addEventListener('submit',e=>{
+ const form=e.target.closest?.('[data-nlux-roster-search]');if(!form)return;e.preventDefault();
+ const root=form.closest('.nl-command-deployment'),input=form.querySelector('[data-nlux-roster-query]'),status=form.querySelector('[data-nlux-roster-status]');
+ const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim();
+ const q=norm(input.value);if(!q){status.textContent='Nhập tên hoặc ID võ tướng';return;}
+ const matches=game.roster.filter(id=>norm(nlhHero(id).name).includes(q)||norm(id).includes(q));
+ if(!matches.length){status.textContent='Không tìm thấy tướng sở hữu';return;}
+ const i=root.dataset.nluxSearchKey===q?(Number(root.dataset.nluxSearchIndex||0)+1)%matches.length:0;
+ root.dataset.nluxSearchKey=q;root.dataset.nluxSearchIndex=String(i);
+ const id=matches[i],selector='[data-choose-hero='+JSON.stringify(id)+']';
+ if(window.__NL_PLAYER_GUIDE_REVEAL__?.('formation',selector)){status.textContent=nlhHero(id).name+' · '+(i+1)+'/'+matches.length;requestAnimationFrame(()=>root.querySelector(selector)?.focus({preventScroll:true}));}
+ else status.textContent='Không mở được trang tướng';
+});
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-bt-deploy-inspect]');if(!b||b.disabled||battle||!selectedHero||!game.roster.includes(selectedHero))return;const u=p2Unit(selectedHero,'p',Math.max(0,game.slots.indexOf(selectedHero)),Math.max(1,Math.min(28,nlhStage()+1)));if(!u)return;const dlg=document.createElement('dialog');dlg.className='bt-deploy-dialog';dlg.innerHTML=btCard(u)+'<button type="button">Đóng</button>';dlg.querySelector('button').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal();});
 document.addEventListener('change',e=>{
  const sel=e.target.closest?.('[data-nl-command-formation],[data-bux-plan]');if(!sel||!sel.value||battle)return;
@@ -1589,7 +1649,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-nl-deplo
 
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-nl-deploy-army]');if(!b||battle)return;
- const s=nlhsState();s.selectedSystem='troops';save();
+ const s=nlhsState();if(selectedHero&&game.roster.includes(selectedHero)&&game.hero[selectedHero])s.selectedHero=selectedHero;s.selectedSystem='troops';save();
  document.querySelector('.nav[data-tab="heroes"]')?.click();
 });
 document.addEventListener('click',e=>{
