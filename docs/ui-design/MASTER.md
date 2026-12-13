@@ -1,6 +1,6 @@
 # Ngọa Long UI/UX design authority — working component standard
 
-Owner decision 2026-12-13: address UI/UX as a production bottleneck, work on one screen at a time. The approved active screen is Thành Trì (NUX05); this standard does not authorize redesign of other screens.
+Owner decision 2026-12-13: address UI/UX as a production bottleneck, work on one screen at a time. Thành Trì (NUX05) is visually accepted and frozen at 8b5a368f (combined regression still pending at acceptance). On 2026-12-14 the owner explicitly approved FORMATION-01 C (Adaptive Imperial War Room) and FA01–FA09. The active screen is Bày Trận only; no other screen redesign is authorized.
 
 ## Research and adoption
 - https://github.com/nextlevelbuilder/ui-ux-pro-max-skill (MIT): design-system Master + Overrides, clear task hierarchy, compact labels, progressive disclosure, native focus/disabled feedback and visual validation. Adapt principles only, do not run an unreviewed installer or use generic SaaS layouts.

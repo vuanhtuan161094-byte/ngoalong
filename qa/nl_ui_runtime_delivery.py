@@ -247,13 +247,31 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         and e01["roster"]>0 and e01["rosterExact"] and e01["miniCount"]==9
                         and e01["mini"] and e01["nativeChoice"]==1 and all(isinstance(m["value"],(int,float)) for m in e01["mods"])):
                     raise RuntimeError("E01 native slots/portrait/preview/layout: "+str(e01))
-                rebuild_layout=deployment.evaluate("""root=>{const r=root.getBoundingClientRect(),a=root.querySelector('.nl-deploy-command').getBoundingClientRect(),b=root.querySelector('.nl-deployment-field').getBoundingClientRect(),c=root.querySelector('.e01-formation-info').getBoundingClientRect();return root.dataset.nluxRebuild==='formation-r2'&&a.right<=b.left+1&&b.right<=c.left+1&&a.left>=r.left-1&&c.right<=r.right+1&&!!root.querySelector('[data-nlux-roster-search]')&&!!root.querySelector('[data-nlux-selected-intel]');}""")
+                rebuild_layout=deployment.evaluate("""root=>{const r=root.getBoundingClientRect(),a=root.querySelector('.nl-deploy-command').getBoundingClientRect(),b=root.querySelector('.nl-deployment-field').getBoundingClientRect(),c=root.querySelector('.e01-formation-info').getBoundingClientRect();return root.dataset.warRoom==='1'&&a.top>=b.bottom-1&&Math.abs(a.left-b.left)<=2&&Math.abs(a.right-b.right)<=2&&b.right<=c.left+1&&a.left>=r.left-1&&a.bottom<=r.bottom+1&&c.right<=r.right+1&&c.bottom<=r.bottom+1&&!!root.querySelector('[data-nlux-roster-search]')&&!!root.querySelector('[data-nlux-selected-intel]');}""")
                 if not rebuild_layout:
                     raise RuntimeError("NUX01 native command workspace geometry")
                 mini_fit=deployment.locator('.e01-formation-info').evaluate("""root=>{const r=root.getBoundingClientRect();return [...root.querySelectorAll('[data-e01-mini-slot]')].every(x=>{const b=x.getBoundingClientRect();return b.width>0&&b.height>0&&b.top>=r.top&&b.bottom<=r.bottom+1;});}""")
                 if not mini_fit:
                     raise RuntimeError('BUX01 formation preview is clipped inside left panel')
                 shot("E01-R1-native-formation","[data-e01-premium]")
+                # Formation visual chooser: verify selection alone does not move units.
+                war_before=page.evaluate("()=>__P2_QA__.getGame()")
+                deployment.locator('[data-war-plans]').click()
+                dialog=page.locator('.war-plan-dialog[open]')
+                dialog.wait_for(state='visible')
+                plan_cards=dialog.locator('[data-war-plan-id]')
+                assert plan_cards.count()==29, 'Exact GDR10 preset catalogue'
+                alternate=plan_cards.first
+                plan_id=alternate.get_attribute('data-war-plan-id')
+                alternate.click()
+                assert dialog.locator('.war-plan-preview').get_attribute('data-war-preview-id')==plan_id
+                assert page.evaluate("()=>__P2_QA__.getGame().slots")==war_before['slots']
+                assert page.evaluate("()=>__P2_QA__.getGame().formation")==war_before['formation']
+                dialog.locator('[data-war-apply-plan]').click()
+                assert page.evaluate("()=>__P2_QA__.getGame().p3PresetId")==plan_id
+                assert page.evaluate("()=>__P2_QA__.getGame().slots")==war_before['slots']
+                page.evaluate("g=>__P2_QA__.setGame(g)",war_before)
+                deployment.wait_for(state='visible')
                 # BUX01: native click path, not direct QA formation mutation.
                 before_bux=page.evaluate("() => __P2_QA__.getGame()")
                 before_slots=before_bux["slots"]

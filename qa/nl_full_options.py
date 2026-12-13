@@ -181,6 +181,46 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                 report['performance']['formationPaging']=receipts
             finally:
                 chooser.select_option(initial)
+            # FORMATION-01: retain the exact native registry through filtering,
+            # capture the real player interactions in the existing evidence job.
+            from PIL import Image
+            root=page.locator('[data-war-room="1"]:visible')
+            root.wait_for(state='visible')
+            frames=[]
+            def frame():
+                with Image.open(io.BytesIO(page.screenshot(full_page=False))) as im: frames.append(im.convert('RGB'))
+            before=page.evaluate("()=>{const g=__P2_QA__.getGame();return {slots:g.slots,formation:g.formation,plan:g.p3PresetId}}")
+            frame()
+            root.locator('.nl-deploy-position.occupied').first.click()
+            root.locator('.war-intel-troop').wait_for(state='visible')
+            shot('formation-war-selected','[data-war-room="1"]')
+            frame()
+            root.locator('[data-bux-clear-selection]').click()
+            root.locator('[data-war-plans]').click()
+            dialog=page.locator('.war-plan-dialog[open]')
+            dialog.wait_for(state='visible')
+            assert dialog.locator('[data-war-plan-id]').count()==29
+            plan=dialog.locator('[data-war-plan-id][aria-pressed="false"]').first
+            plan.click()
+            assert dialog.locator('.war-plan-preview [data-war-mask-slot]').count()==9
+            shot('formation-war-plans','.war-plan-dialog[open]')
+            frame()
+            dialog.locator('[data-war-close]').click()
+            root.locator('[data-war-roster-state]').select_option('active')
+            expected=[id for id in order if id in before['slots']]
+            filtered=snapshot()
+            assert filtered['all']==order and filtered['mounted']==expected and filtered['exact'],filtered
+            shot('formation-war-filtered','[data-war-room="1"]')
+            frame()
+            root.locator('[data-war-clear-filter]').click()
+            reset=snapshot()
+            assert reset['all']==order and reset['mounted']==order[:6] and reset['exact'],reset
+            assert page.evaluate("()=>{const g=__P2_QA__.getGame();return {slots:g.slots,formation:g.formation,plan:g.p3PresetId}}")==before
+            frame()
+            video=out.parent/'video'/'FULL-formation-war-room.gif'
+            video.parent.mkdir(parents=True,exist_ok=True)
+            frames[0].save(video,save_all=True,append_images=frames[1:],duration=1100,loop=0,optimize=True)
+            report['formationWarRoom']={'nativeRegistry':len(order),'filteredActive':expected,'previewNoChange':True,'gif':'video/'+video.name}
         def check_armory_pages():
             reveal('#view [data-nl-item-bridge] [data-d09-armory]')
             panel=page.locator('#view [data-nl-item-bridge] [data-d09-armory]:visible').first
@@ -454,6 +494,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
     mandatory={*('main-'+t for t in MAIN_TABS),*('hero-'+s for s in HERO_SYSTEMS),
                *('city-'+b for b in ('palace','farm','market','mine','academy','barracks','tavern','walls')),
                'city-context-farm','city-management','city-management-filtered',
+               'formation-war-selected','formation-war-plans','formation-war-filtered',
                'D03-full-seven-slots','D02-full-warehouse','D04-cap-minus-one','D04-max-settled',
                *('campaign-stage-'+str(i) for i in (2,5,8,12,16,20,24,28)),
                'battle-live','battle-result','battle-replay','battle-reports','global-menu'}

@@ -216,8 +216,15 @@
    if(!narrow&&tab==='formation'&&root.matches('.nl-command-deployment')){
      const roster=root.querySelector('.nl-deploy-roster');
      const cards=roster?(virtualRosters.get(roster)||children(roster)):[];
-     const size=window.innerHeight<700?4:6,virtual=cards.length>32&&innerWidth>=1000;
-     if(virtual)virtualRosters.set(roster,cards);
+     const size=window.innerHeight<700?4:6,war=root.dataset.warRoom==='1',virtual=war||cards.length>32&&innerWidth>=1000;
+     if(virtual&&roster)virtualRosters.set(roster,cards);
+     if(war&&roster){
+       const filtered=window.__NL_WAR_MATCH_ROSTER__?.(cards)||cards;
+       const status=root.querySelector('[data-nlux-roster-status]');if(status)status.textContent=filtered.length+'/'+cards.length+' phù hợp';
+       if(filtered.length)makeChunks(root,roster,filtered,size,'Bày binh · Võ tướng',true);
+       else pushPage(root,'Bày binh · Võ tướng · Không có kết quả',[{holder:roster,items:cards,allowed:[],virtual:true}]);
+       return;
+     }
      if(cards.length>size){makeChunks(root,roster,cards,size,'Bày binh · Võ tướng',virtual);return;}
    }
    if(recruitRows&&recruitRows.length>4){
@@ -502,6 +509,11 @@
    }
    for(const pick of p.choices){if(pick.virtual)continue;const allowed=new Set(pick.allowed);for(const item of pick.items)if(!allowed.has(item))item.classList.add(hidden)}
    hydrateVisibleRoster(p.root);
+   if(activeTab==='formation'&&p.root?.dataset.warRoom==='1'){
+     const local=pages.filter(x=>x.root===p.root),i=local.indexOf(p);
+     const output=p.root.querySelector('[data-war-roster-page]');if(output)output.textContent=(i+1)+'/'+local.length;
+     for(const b of p.root.querySelectorAll('[data-war-roster-step]'))b.disabled=Number(b.dataset.warRosterStep)<0?i<=0:i>=local.length-1;
+   }
    bar.classList.toggle('nl-single-page',pages.length===1);
    const tavernRoot=!!p.root?.matches('.nlh-root[data-premium-system="recruit"]');
    bar.classList.toggle('rc-tavern-single',tavernRoot&&pages.length===1);
@@ -531,6 +543,7 @@
      // Royal world composition owns the final desktop geometry; do not force
      // layout/scale of the temporary full native grid immediately before it.
      if(activeTab==='city'&&app?.dataset.nluxCityMode&&['map','context','atlas'].includes(app.dataset.nluxCityMode))continue;
+     if(activeTab==='formation'&&root.dataset.warRoom==='1')continue;
      if(root.matches('.nlh-root,.nl-equipment-workspace,.rc-v3-world-atlas,.nl-guide-roadmap')||(!viewportNarrow()&&root.matches('.cl-map-grid')&&window.NLPresentationV3)||(viewportNarrow()&&root.matches('.nl-city-map-root')))continue;
      const fullHeight=root.getBoundingClientRect().height;
      if(fullHeight>budget+8){const scale=Math.max(.62,Math.min(1,budget/fullHeight));root.classList.add('nl-pane-scaling');root.style.transform='scale('+scale+')';root.style.width=(100/scale)+'%';}
@@ -553,6 +566,13 @@
     return targets.some(target=>!(p.choices||[]).some(c=>c.items.some(x=>!c.allowed.includes(x)&&(x===target||x.contains(target)))));
    };
    let idx=pages.findIndex(containsTarget);
+   // A native guide may reveal an owned hero outside the user's session filter.
+   if(idx<0&&screen==='formation'&&window.__NL_WAR_FILTER_ACTIVE__?.()){
+     const root=view.querySelector('[data-war-room="1"]'),roster=root?.querySelector('.nl-deploy-roster'),hero=selector.match(/\[data-choose-hero=["']([^"']+)["']\]/)?.[1];
+     if(hero&&roster&&(virtualRosters.get(roster)||children(roster)).some(b=>b.dataset.chooseHero===hero)){
+       window.__NL_WAR_CLEAR_FILTERS__?.(root);delete pageKey.formation;pageIndex.formation=0;rebuild();idx=pages.findIndex(containsTarget);
+     }
+   }
    // Explicit guide navigation can request a descendant of a deferred root.
    if(idx<0){
      for(const page of pages){
@@ -562,6 +582,12 @@
    }
    if(idx<0)return false;if(chooser.value!==String(idx)||pages[idx].root?.dataset.nlLazyPanel)showPage(idx);return true;
  };
+ window.__NL_WAR_REPAGE__=()=>{if(currentTab()!=='formation'||busy)return;delete pageKey.formation;pageIndex.formation=0;rebuild();};
+ document.addEventListener('click',e=>{
+   const b=e.target.closest?.('[data-war-roster-step]'),root=b?.closest('[data-war-room="1"]');if(!root||b.disabled||activeTab!=='formation')return;
+   const local=pages.map((p,i)=>({p,i})).filter(x=>x.p.root===root),at=local.findIndex(x=>x.i===pageIndex.formation),to=local[at+Number(b.dataset.warRosterStep)];
+   if(to)showPage(to.i,true);
+ });
  function schedule(){if(pending||busy)return;pending=true;window.__NL_UI_FRAME__.enqueue('window',10,()=>{if(!pending)return;pending=false;rebuild()})}
  // Native actions may replace #view synchronously before its RAF rebuild.
  // Resolve a user-selected semantic page against the CURRENT connected roots,

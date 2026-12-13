@@ -1405,6 +1405,91 @@ window.__NL_BATTLE_DEPLOYMENT_BRIEF__=()=>{
  const slots=game.slots.map((id,slot)=>id&&game.hero[id]?{id,slot,name:nlhHero(id).name,troop:nlhDeployTroopName(id),troops:Number(game.hero[id].troops)||0,ready:game.hero[id].troops>=30}:null);
  return {formation:FORMATIONS[game.formation]?.name||'',plan:P3_PRESETS.find(p=>p.id===game.p3PresetId)?.title||'',slots};
 };
+
+// FORMATION-01 — desktop presentation only. Filters and dialog previews are
+// session state; all formation/slot transactions still use BUX native owners.
+let nlhWarFilters={query:'',state:'all',troop:''};
+const nlhWarNorm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim();
+function nlhWarMatchCards(cards){
+ const {query,state,troop}=nlhWarFilters,q=nlhWarNorm(query);
+ if(!q&&state==='all'&&!troop)return cards;
+ const deployed=new Set(game.slots.filter(Boolean));
+ return cards.filter(b=>{
+  const id=b.dataset.chooseHero,d=game.hero[id]||{},active=deployed.has(id),ready=Number(d.troops)>=30;
+  return (!q||nlhWarNorm(nlhHero(id).name).includes(q)||nlhWarNorm(id).includes(q))
+   &&(state==='all'||(state==='active'&&active)||(state==='reserve'&&!active)||(state==='ready'&&ready)||(state==='short'&&!ready))
+   &&(!troop||nlhDeployTroopName(id)===troop);
+ });
+}
+window.__NL_WAR_MATCH_ROSTER__=nlhWarMatchCards;
+window.__NL_WAR_FILTER_ACTIVE__=()=>!!(nlhWarFilters.query||nlhWarFilters.troop||nlhWarFilters.state!=='all');
+function nlhWarSyncFilter(form){
+ if(!form)return;
+ form.querySelector('[data-nlux-roster-query]').value=nlhWarFilters.query;
+ form.querySelector('[data-war-roster-state]').value=nlhWarFilters.state;
+ const s=form.querySelector('[data-war-roster-troop]');
+ if(nlhWarFilters.troop&&![...s.options].some(o=>o.value===nlhWarFilters.troop))s.add(new Option(nlhWarFilters.troop,nlhWarFilters.troop));
+ s.value=nlhWarFilters.troop;
+}
+window.__NL_WAR_CLEAR_FILTERS__=root=>{
+ nlhWarFilters={query:'',state:'all',troop:''};nlhWarSyncFilter(root?.querySelector('[data-war-filter]'));
+};
+function nlhWarApplyFilter(form){
+ nlhWarFilters={query:form.querySelector('[data-nlux-roster-query]').value.trim(),state:form.querySelector('[data-war-roster-state]').value,troop:form.querySelector('[data-war-roster-troop]').value};
+ window.__NL_WAR_REPAGE__?.();
+}
+function nlhWarFillTroops(select){
+ if(!select||select.dataset.warFilled==='1')return;
+ const current=select.value,items=[...new Set(game.roster.map(nlhDeployTroopName).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'vi'));
+ select.replaceChildren(new Option('Mọi binh chủng',''),...items.map(name=>new Option(name,name)));
+ if(current&&items.includes(current))select.value=current;
+ select.dataset.warFilled='1';
+}
+document.addEventListener('focusin',e=>{const s=e.target.closest?.('[data-war-roster-troop]');if(s)nlhWarFillTroops(s);});
+document.addEventListener('pointerdown',e=>{const s=e.target.closest?.('[data-war-roster-troop]');if(s)nlhWarFillTroops(s);},true);
+document.addEventListener('change',e=>{const s=e.target.closest?.('[data-war-roster-state],[data-war-roster-troop]');if(s)nlhWarApplyFilter(s.closest('[data-war-filter]'));});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-war-clear-filter]');if(!b)return;window.__NL_WAR_CLEAR_FILTERS__(b.closest('[data-war-room]'));window.__NL_WAR_REPAGE__?.();});
+function nlhWarMask(plan){
+ const cells=Array.isArray(plan?.slots)?plan.slots:[];
+ return '<span class="war-mask" aria-label="Mẫu trận vị">'+Array.from({length:9},(_,i)=>'<i data-war-mask-slot="'+i+'" data-war-mask-on="'+String(cells.includes(i))+'">'+(i+1)+'</i>').join('')+'</span>';
+}
+function nlhWarScope(d){
+ const mask=({single:[4],row:[3,4,5],column:[1,4,7],all:[0,1,2,3,4,5,6,7,8]})[d?.pattern];
+ if(!mask)return '<small class="war-scope-note">Phạm vi có điều kiện hoặc chưa xác minh.</small>';
+ return '<div class="war-scope" data-war-scope="'+hsEsc(d.pattern)+'"><span class="war-mask" aria-label="Phạm vi minh họa">'+Array.from({length:9},(_,i)=>'<i data-war-mask-slot="'+i+'" data-war-mask-on="'+String(mask.includes(i))+'"></i>').join('')+'</span><small><b>'+hsEsc(btPattern(d.pattern))+'</b>Phạm vi mẫu, không phải mục tiêu thật.</small></div>';
+}
+function nlhWarOpenPlans(){
+ if(battle||document.querySelector('.war-plan-dialog'))return;
+ const valid=P3_PRESETS.filter(p=>FORMATIONS[p.formation]&&Array.isArray(p.slots)&&p.slots.every(i=>Number.isInteger(i)&&i>=0&&i<9)&&new Set(p.slots).size===p.slots.length);
+ if(!valid.length)return;
+ let choice=valid.find(p=>p.id===game.p3PresetId)||valid[0];
+ const dlg=document.createElement('dialog');dlg.className='war-plan-dialog';dlg.setAttribute('aria-label','Trận pháp và mẫu triển khai');
+ dlg.innerHTML='<header><div><small>QUÂN CƠ PHỦ</small><h2>Chọn trận hình</h2></div><button type="button" data-war-close>Đóng ×</button></header><div class="war-plan-layout"><section class="war-plan-list" aria-label="Danh mục trận hình"></section><aside class="war-plan-preview" aria-live="polite"></aside></div><footer><span>Chọn mẫu không di chuyển tướng. Xếp theo mẫu là thao tác riêng.</span><button type="button" data-war-apply-plan>Chọn phương án</button></footer>';
+ const list=dlg.querySelector('.war-plan-list'),preview=dlg.querySelector('.war-plan-preview');
+ for(const [family,f] of Object.entries(FORMATIONS)){
+  const plans=valid.filter(p=>p.formation===family);if(!plans.length)continue;
+  const group=document.createElement('section');group.className='war-plan-group';const h=document.createElement('h3');h.textContent=f.name;group.append(h);
+  const grid=document.createElement('div');grid.className='war-plan-cards';
+  for(const p of plans){const b=document.createElement('button');b.type='button';b.dataset.warPlanId=p.id;b.innerHTML=nlhWarMask(p)+'<b>'+hsEsc(p.title.startsWith(f.name+' · ')?p.title.slice(f.name.length+3):p.title)+'</b>';grid.append(b);}
+  group.append(grid);list.append(group);
+ }
+ function paint(){
+  const f=FORMATIONS[choice.formation]||{};
+  for(const b of list.querySelectorAll('[data-war-plan-id]'))b.setAttribute('aria-pressed',String(b.dataset.warPlanId===choice.id));
+  preview.dataset.warPreviewId=choice.id;
+  preview.innerHTML='<small>PHƯƠNG ÁN XEM TRƯỚC</small><h3>'+hsEsc(choice.title)+'</h3>'+nlhWarMask(choice)+'<p>'+hsEsc(f.desc||'')+'</p><div class="war-plan-mods">'+[['atk','Công'],['def','Thủ'],['int','Mưu'],['crit','Bạo kích']].filter(([k])=>typeof f[k]==='number'&&Number.isFinite(f[k])).map(([k,label])=>'<span>'+label+' <b>'+(f[k]>0?'+':'')+Number((100*f[k]).toFixed(2)).toLocaleString('vi-VN')+'%</b></span>').join('')+'</div><small>Hệ số P2 hiện hành · chưa có cấp trận riêng. Vị trí mẫu không phải vị trí bắt buộc.</small>';
+ }
+ dlg.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-war-close')){dlg.close();return;}
+  if(b.hasAttribute('data-war-apply-plan')){const id=choice.id;dlg.close();nlhBuxSetPlan(id,false);return;}
+  const next=valid.find(p=>p.id===b.dataset.warPlanId);if(next){choice=next;paint();}
+ });
+ dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+ document.body.append(dlg);paint();dlg.showModal();
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-war-plans]');if(b&&!b.disabled)nlhWarOpenPlans();});
+
 function nlhDeployPortrait(button,id,lazy=false){
  const src=window.__NL_HERO_PORTRAIT__(id);
  if(!src){const mark=document.createElement('span');mark.className='e04-deploy-no-art';mark.textContent='Chưa có ảnh riêng';button.append(mark);return;}
@@ -1413,7 +1498,10 @@ function nlhDeployPortrait(button,id,lazy=false){
 function nlhDeployCardDetail(button,desktop){
  const id=button.dataset.chooseHero,h=nlhHero(id),d=game.hero[id]||{};
  button.replaceChildren();nlhDeployPortrait(button,id,true);
- const text=document.createElement('span');text.className='nl-deploy-card-copy';text.innerHTML='<b>'+hsEsc(h.name)+'</b><small>Cấp '+nlhFmt(d.level||1)+' · '+hsEsc(desktop?nlhDeployTroopName(id):nlhCurrentTroop(id).name)+'</small><small>'+nlhFmt(d.troops||0)+' quân</small>';button.append(text);
+ const text=document.createElement('span');text.className='nl-deploy-card-copy';
+ const war=button.dataset.warCard==='1',troop=desktop?nlhDeployTroopName(id):nlhCurrentTroop(id).name;
+ text.innerHTML='<b>'+hsEsc(h.name)+'</b><small>Cấp '+nlhFmt(d.level||1)+(war?'':' · '+hsEsc(troop))+'</small><small>'+nlhFmt(d.troops||0)+' quân</small>';button.append(text);
+ if(war)button.title=h.name+' · '+troop+' · '+nlhFmt(d.troops||0)+' quân';
  const badge=document.createElement('span');badge.className='nl-deploy-card-state';badge.textContent=game.slots.includes(id)?'Xuất trận':'Dự bị';button.append(badge);
  if(desktop)button.dataset.e01Deployed=game.slots.includes(id)?'1':'0';
  button.dataset.nlhDeployReady='1';
@@ -1514,6 +1602,8 @@ if(nlhPreviousFormation)renderFormation=function(){
  const shell=document.createElement('section');shell.className='formation-wrap nl-command-deployment';
  shell.innerHTML='<section class="nl-deployment-field"><header class="nl-deploy-head"><div><small>QUÂN CƠ PHỦ</small><h2>Bày Binh Bố Trận</h2></div><label>Trận pháp<select data-nl-command-formation aria-label="Chọn trận pháp"></select></label><strong class="nl-deploy-count">'+game.slots.filter(Boolean).length+'/5 xuất trận</strong></header><div class="formation-board nl-deploy-board" aria-label="Trận đồ 3 nhân 3"><div class="nl-deploy-lanes"><span>Hậu quân</span><span>Trung quân</span><span>Tiền quân →</span></div><div class="nl-deploy-grid"></div></div><footer class="nl-deploy-foot"><span class="bux-selection-copy"></span><button type="button" data-bux-remove="1" class="nl-deploy-launch">Rút tướng</button><button type="button" data-bux-clear-selection="1" class="nl-deploy-launch">Bỏ chọn</button><button class="nl-deploy-launch" data-nl-deploy-army="1">Binh chủng</button><button class="nl-deploy-launch" data-nl-deploy-route="campaign">Chinh phạt ›</button></footer></section><aside class="nl-deploy-command"><header><small>ĐẠO QUÂN</small><h3>Võ tướng</h3><span>'+buttons.length+' tướng sở hữu</span></header><div class="roster-list nl-deploy-roster"></div></aside>';
  const e01Desktop=window.matchMedia('(min-width:1000px)').matches;
+ const warDesktop=e01Desktop&&window.matchMedia('(min-aspect-ratio:4/3)').matches;
+ if(warDesktop)shell.dataset.warRoom='1';
  const choice=shell.querySelector('[data-nl-command-formation]');
  const forms=Object.entries(FORMATIONS);
  for(const [id,f] of forms){const o=document.createElement('option');o.value=id;o.textContent=f.name;if(id===game.formation)o.setAttribute('selected','');choice.append(o);}
@@ -1551,6 +1641,12 @@ if(nlhPreviousFormation)renderFormation=function(){
   const find=document.createElement('form');find.className='nlux-roster-search';find.dataset.nluxRosterSearch='1';
   find.innerHTML='<label><span class="nlux-visually-hidden">Tìm võ tướng theo tên</span><input data-nlux-roster-query placeholder="Tìm tên tướng" autocomplete="off"></label><button type="submit">Tìm</button><small data-nlux-roster-status aria-live="polite">Chọn tướng → chọn trận vị</small>';
   rosterHead.after(find);
+  if(warDesktop){
+   rosterHead.innerHTML='<h3>Võ tướng</h3><span data-war-roster-total>'+buttons.length+' sở hữu</span>';
+   find.dataset.warFilter='1';
+   find.innerHTML='<label><span class="nlux-visually-hidden">Tìm tên hoặc ID võ tướng</span><input data-nlux-roster-query placeholder="Tìm tướng" autocomplete="off"></label><select data-war-roster-state aria-label="Trạng thái võ tướng"><option value="all">Tất cả tướng</option><option value="active">Đang xuất trận</option><option value="reserve">Dự bị</option><option value="ready">Đủ quân</option><option value="short">Thiếu quân</option></select><select data-war-roster-troop aria-label="Binh chủng"><option value="">Mọi binh chủng</option></select><button type="submit">Tìm</button><button type="button" data-war-clear-filter>×</button><small data-nlux-roster-status aria-live="polite"></small><div class="war-roster-pager"><button type="button" data-war-roster-step="-1" aria-label="Trang tướng trước">‹</button><output data-war-roster-page>1/1</output><button type="button" data-war-roster-step="1" aria-label="Trang tướng sau">›</button></div>';
+   nlhWarSyncFilter(find);
+  }
   const head=shell.querySelector('.nl-deploy-head');
   head.querySelector('div').innerHTML='<small>ĐIỀU BINH KHIỂN TƯỚNG</small><h2>Trận đồ xuất chiến</h2>';
   const summary=document.createElement('div');summary.className='nlux-deploy-summary';
@@ -1562,8 +1658,17 @@ if(nlhPreviousFormation)renderFormation=function(){
   edit.append(inspect,shell.querySelector('[data-bux-remove]'),shell.querySelector('[data-bux-clear-selection]'));intel.append(edit);
   side.querySelector('header').after(side.querySelector('.e01-mini-wrap'));
   side.append(intel);rebuildIntel=intelBody;
+  if(warDesktop){
+   const sh=side.querySelector('header');sh.querySelector('small').textContent='TRẬN PHÁP HIỆN HÀNH';sh.querySelector('h3').textContent=f.name||'Trận pháp';
+   const open=document.createElement('button');open.type='button';open.dataset.warPlans='1';open.textContent='Đổi mẫu ›';open.disabled=!!battle;sh.append(open);
+   const compact=document.createElement('div');compact.className='war-plan-strip';compact.append(side.querySelector('.e01-mini-wrap'),side.querySelector('.e01-formation-choice'));sh.after(compact);
+   compact.querySelector('.e01-mini-wrap h3').textContent='Vị trí mẫu';
+   compact.querySelector('.e01-mini-wrap>p').textContent='Viền: mẫu · nền: quân';
+   side.querySelector('.e01-section-title:not(.war-plan-strip .e01-section-title)').textContent='Hiệu quả P2';
+   const detail=side.querySelector('.e01-formation-desc');detail.title=detail.textContent;
+  }
   const footer=shell.querySelector('.nl-deploy-foot');footer.querySelector('[data-nl-deploy-route]').textContent='Tiếp tục chinh phạt ›';
-  footer.querySelector('[data-nl-deploy-army]').textContent='Binh chủng của tướng';
+  footer.querySelector('[data-nl-deploy-army]').textContent=warDesktop?'Đổi binh chủng ›':'Binh chủng của tướng';
   const legend=document.createElement('div');legend.className='nlux-board-legend';legend.innerHTML='<span><i></i> Đang xuất trận</span><span><i></i> Vị trí mẫu</span><span><i></i> Ô trống</span>';
   field.append(legend);
   for(const [key,name] of [['atk','Công'],['def','Thủ'],['int','Mưu'],['crit','Bạo kích']]){
@@ -1595,7 +1700,8 @@ if(nlhPreviousFormation)renderFormation=function(){
    }
    button.append(canvas);
    deployPortrait(button,id);
-   const name=document.createElement('span');name.className='nl-deploy-name';const troops=Number(game.hero[id]?.troops)||0;name.innerHTML='<b>'+hsEsc(h.name)+'</b><small>'+hsEsc(e01Desktop?deployTroopName(id):nlhCurrentTroop(id).name)+' · '+nlhFmt(troops)+(troops<30?' · thiếu quân':'')+'</small>';button.dataset.buxReady=troops>=30?'1':'0';button.append(name);
+   const name=document.createElement('span');name.className='nl-deploy-name';const troops=Number(game.hero[id]?.troops)||0,troop=e01Desktop?deployTroopName(id):nlhCurrentTroop(id).name;
+   name.innerHTML=warDesktop?'<b>'+hsEsc(h.name)+'</b><span class="war-unit-count">'+nlhFmt(troops)+' quân'+(troops<30?' · thiếu':'')+'</span><small>'+hsEsc(troop)+'</small>':'<b>'+hsEsc(h.name)+'</b><small>'+hsEsc(troop)+' · '+nlhFmt(troops)+(troops<30?' · thiếu quân':'')+'</small>';button.dataset.buxReady=troops>=30?'1':'0';button.append(name);
    if(unit){if(id===selectedHero)selectedUnit=unit;const detail=btNormal(unit)+' | '+btText(unit,false);button.title=h.name+' · '+detail;const hint=document.createElement('span');hint.className='bt-deploy-skill';hint.textContent=btSkill(unit,false)?.name||'Chưa xác minh';hint.title=detail;button.append(hint);}
   }else{const mark=document.createElement('span');mark.className='nl-deploy-empty';mark.textContent='＋';button.append(mark);if(e01Desktop){const caption=document.createElement('small');caption.className='nlux-empty-caption';caption.textContent=currentPlan?.slots?.includes(i)?'Vị trí mẫu':'Trận vị trống';button.append(caption);}}
   grid.append(button);
@@ -1605,13 +1711,22 @@ if(nlhPreviousFormation)renderFormation=function(){
   if(id){
    const slot=game.slots.indexOf(id),d=game.hero[id],unit=selectedUnit||p2Unit(id,'p',Math.max(0,slot),previewStage),skill=unit?btSkill(unit,false):null;
    rebuildIntel.innerHTML='<div class="nlux-intel-name"><b>'+hsEsc(nlhHero(id).name)+'</b><span>'+(slot>=0?'Ô '+(slot+1)+' · '+['Hậu','Trung','Tiền'][slot%3]+' quân':'Dự bị')+'</span></div><div class="nlux-intel-facts"><span>QUÂN <b>'+nlhFmt(d.troops||0)+'</b></span><span>CẤP <b>'+nlhFmt(d.level||1)+'</b></span></div><p>'+hsEsc(deployTroopName(id))+' · '+(Number(d.troops)>=30?'Sẵn sàng':'Thiếu quân')+'</p><div class="nlux-intel-skill"><small>CHIẾN PHÁP</small><b>'+hsEsc(skill?.name||'Chờ P2 phân giải')+'</b><span>'+hsEsc(skill?btPattern(skill.pattern):'Chưa xác minh')+'</span></div>';
+   if(warDesktop){
+    const scope=nlhWarScope(skill),origin=skill?.origin||'Chưa xác minh';
+    const troop=document.createElement('div');troop.className='war-intel-troop';troop.innerHTML='<small>ĐÁNH THƯỜNG</small><span>'+hsEsc(unit?btNormal(unit):'Chưa xác minh')+'</span>';
+    rebuildIntel.querySelector('.nlux-intel-skill').insertAdjacentHTML('beforeend',scope+'<small class="war-skill-origin">'+hsEsc(origin)+(skill?.cost!=null?' · '+nlhFmt(skill.cost)+' SK':'')+'</small>');
+    rebuildIntel.append(troop);
+    {const name=rebuildIntel.querySelector('.nlux-intel-name'),portrait=window.__NL_HERO_PORTRAIT__(id);if(portrait){const im=document.createElement('img');im.className='war-intel-portrait';im.src=portrait;im.alt='';name.prepend(im);}}
+    shell.dataset.warSelected=id;
+   }
   }else{
    rebuildIntel.innerHTML='<div class="nlux-intel-empty"><b>Chưa chọn tướng</b><span>Chọn một võ tướng hoặc trận vị có quân. Di chuyển, đổi chỗ và rút tướng đều dùng đội hình hiện tại.</span></div>';
   }
  }
- const pageSize=innerHeight<700?4:6,defer=e01Desktop&&buttons.length>pageSize;
+ const pageSize=innerHeight<700?4:6,defer=e01Desktop&&(buttons.length>pageSize||warDesktop);
  for(const [index,button] of buttons.entries()){
   const id=button.dataset.chooseHero;button.classList.add('nl-deploy-card');button.replaceChildren();
+  if(warDesktop)button.dataset.warCard='1';
   if(defer){
    button.dataset.nlhDeployDeferred='1';
    button.setAttribute('aria-label','Chọn '+nlhHero(id).name);
@@ -1629,6 +1744,7 @@ if(nlhPreviousFormation)window.__NL_DEPLOY_COMPOSER_READY__=true;
 // Search only reveals an existing roster page, never recruits or deploys.
 document.addEventListener('submit',e=>{
  const form=e.target.closest?.('[data-nlux-roster-search]');if(!form)return;e.preventDefault();
+ if(form.hasAttribute('data-war-filter')){nlhWarApplyFilter(form);return;}
  const root=form.closest('.nl-command-deployment'),input=form.querySelector('[data-nlux-roster-query]'),status=form.querySelector('[data-nlux-roster-status]');
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d').trim();
  const q=norm(input.value);if(!q){status.textContent='Nhập tên hoặc ID võ tướng';return;}
