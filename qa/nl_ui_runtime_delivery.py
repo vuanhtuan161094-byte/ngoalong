@@ -221,7 +221,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 page.wait_for_function("""()=>{const root=document.querySelector('[data-e01-premium]');
                   return !!root&&window.__NL_ART_D2_QA__?.premium48Ready()&&[...root.querySelectorAll('canvas[data-e01-appearance]')].every(c=>{
                     const expected=__NL_ART_D2_QA__.premium48Resolve(JSON.parse(c.dataset.e01Appearance));
-                    return !expected||(c.dataset.e01Model===expected&&Number(c.dataset.e01Painted)===9);
+                    return !expected||(c.dataset.e01Model===expected&&Number(c.dataset.e01Painted)===(c.dataset.warTroopShowcase==='1'?1:9)&&(c.dataset.warTroopShowcase!=='1'||(c.dataset.warShowcaseReady==='1'&&!!c.dataset.warShowcaseSource&&['original-chibi','premium48'].includes(c.dataset.e01ArtSource))));
                   });}""",timeout=30000)
                 e01=deployment.evaluate("""root=>{
                   const g=__P2_QA__.getGame(),board=root.querySelector('.nl-deploy-grid'),r=board.getBoundingClientRect();
@@ -233,7 +233,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     const i=Number(s.dataset.slot),id=g.slots[i],b=s.getBoundingClientRect(),c=s.querySelector('canvas[data-e01-appearance]');
                     const expected=c?__NL_ART_D2_QA__.premium48Resolve(JSON.parse(c.dataset.e01Appearance)):null;
                     return {i,id:id||null,fit:b.width>0&&b.height>0&&b.left>=r.left-1&&b.right<=r.right+1&&b.top>=r.top-1&&b.bottom<=r.bottom+1,
-                      portrait:!id||validPortrait(s,id),preview:!id||!!c&&c.dataset.e01Hero===id&&(!expected||c.dataset.e01Model===expected&&Number(c.dataset.e01Painted)===9)};
+                      portrait:!id||validPortrait(s,id),preview:!id||!!c&&c.dataset.e01Hero===id&&(!expected||(c.dataset.e01Model===expected&&Number(c.dataset.e01Painted)===(c.dataset.warTroopShowcase==='1'?1:9)&&(c.dataset.warTroopShowcase!=='1'||(c.dataset.warShowcaseReady==='1'&&!!c.dataset.warShowcaseSource&&['original-chibi','premium48'].includes(c.dataset.e01ArtSource)))))};
                   }),roster:roster.length,rosterExact:roster.every(s=>g.roster.includes(s.dataset.chooseHero)&&validPortrait(s,s.dataset.chooseHero)&&s.dataset.e01Deployed===(g.slots.includes(s.dataset.chooseHero)?'1':'0')),
                   mini:[...root.querySelectorAll('[data-e01-mini-slot]')].every(s=>s.dataset.occupied===(g.slots[Number(s.dataset.e01MiniSlot)]?'1':'0')),
                   mods:mods.map(s=>({key:s.dataset.e01Mod,value:Number(s.dataset.value)})),miniCount:root.querySelectorAll('[data-e01-mini-slot]').length,
