@@ -406,7 +406,6 @@ def payload(private_wly2=None) -> str:
     # AF-R3: only reviewed, exact-name source illustrations enter the offline build.
     from base64 import b64decode
     from re import fullmatch
-    import hashlib
     af_pack = json.loads((ROOT / "assets/ngoalong/asset_factory/r3/skill-art-runtime.json").read_text(encoding="utf-8"))
     af_skill_art = af_pack["art"]
     af_source_names = {
