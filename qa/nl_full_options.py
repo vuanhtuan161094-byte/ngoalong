@@ -226,6 +226,36 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             hover_receipt.update({'keyboard':True,'escapeCleanup':True,'nativeTitleRestored':True,'readOnly':True,'selectedPulse':True})
             shot('formation-war-selected','[data-war-room="1"]')
             frame()
+            # FORMATION-01.4: two separate native-derived readouts and
+            # mirrored spatial shapes, never a simulated P2 action.
+            models=root.locator('[data-war-impact-open]').evaluate("b=>JSON.parse(b.dataset.warImpactModels)")
+            assert len(models)==2 and models[0]['title']=='Chiến pháp' and models[1]['title']=='Binh chủng · đánh thường'
+            assert root.locator('.war-impact-mini').count()==2
+            assert page.evaluate("""()=>{const f=__NL_WAR_IMPACT_QA__.cells,e=(p,a)=>f({side:'enemy',pattern:p},a,'enemy').join(',');return e('row',1)==='0,1,2'&&e('column',1)==='1,4,7'&&e('row',7)==='6,7,8'&&e('back',3)==='0,3,6'&&e('all',4)==='0,1,2,3,4,5,6,7,8'&&e('single',6)==='6'&&e('double',4)===''&&e('unknown',4)===''&&f({side:'ally',mode:'SELF',slot:2},4,'ally').join(',')==='2'&&f({side:'both',mode:'ALL_UNITS_EXCEPT_SELF',slot:4},4,'ally').length===8;}""")
+            root.locator('[data-war-impact-open]').click()
+            impact_dialog=page.locator('.war-impact-dialog[open]')
+            impact_dialog.wait_for(state='visible')
+            assert impact_dialog.locator('[data-war-impact-card]').count()==2
+            for board in impact_dialog.locator('.war-impact-board').all():
+                expected_order=[2,1,0,5,4,3,8,7,6] if board.get_attribute('data-war-impact-side')=='enemy' else list(range(9))
+                assert board.locator('[data-war-impact-slot]').evaluate_all("els=>els.map(e=>Number(e.dataset.warImpactSlot))")==expected_order
+            shot('formation-war-impact','.war-impact-dialog[open]')
+            selectable=impact_dialog.locator('[data-war-impact-slot]:not([disabled])[aria-pressed="false"]').first
+            if selectable.count():
+                target=int(selectable.get_attribute('data-war-impact-slot'))
+                card_id=int(selectable.locator('xpath=ancestor::section[@data-war-impact-card]').get_attribute('data-war-impact-card'))
+                selectable.click()
+                card=impact_dialog.locator(f'[data-war-impact-card="{card_id}"]')
+                actual=card.locator('[data-war-impact-hit="damage"],[data-war-impact-hit="support"]').evaluate_all("els=>els.map(e=>Number(e.dataset.warImpactSlot)).sort((a,b)=>a-b)")
+                expected=page.evaluate("([m,a])=>__NL_WAR_IMPACT_QA__.cells(m,a,m.side).sort((x,y)=>x-y)",[models[card_id],target])
+                assert actual==expected,(actual,expected)
+            shot('formation-war-impact-alt','.war-impact-dialog[open]')
+            frame()
+            impact_dialog.locator('[data-war-impact-close]').click()
+            impact_dialog.wait_for(state='detached')
+            assert page.evaluate("()=>{const g=__P2_QA__.getGame();return {slots:g.slots,formation:g.formation,plan:g.p3PresetId}}")==before
+            hover_receipt['impactReadout']={'models':models,'spatialOracle':True,'readOnly':True}
+
             # Auto-scroll is not proof of a visible action. Test both states.
             def selected_actions():
                 return root.evaluate("""root=>{const rail=root.querySelector('.e01-formation-info'),r=rail.getBoundingClientRect(),detail=rail.querySelector('.war-plan-details'),buttons=[...rail.querySelectorAll('.nlux-position-actions>button')];return {open:detail.open,count:buttons.length,fit:buttons.every(b=>{const x=b.getBoundingClientRect(),hit=document.elementFromPoint(x.x+x.width/2,x.y+x.height/2);return !b.disabled&&x.width>0&&x.height>0&&x.left>=r.left&&x.right<=r.right+1&&x.top>=r.top&&x.bottom<=r.bottom+1&&x.bottom<=innerHeight&&!!hit&&b.contains(hit);})};}""")
@@ -594,7 +624,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
     mandatory={*('main-'+t for t in MAIN_TABS),*('hero-'+s for s in HERO_SYSTEMS),
                *('city-'+b for b in ('palace','farm','market','mine','academy','barracks','tavern','walls')),
                'city-context-farm','city-management','city-management-filtered',
-               'formation-war-selected','formation-war-plans','formation-war-filtered','formation-war-tooltip',
+               'formation-war-selected','formation-war-plans','formation-war-filtered','formation-war-tooltip','formation-war-impact','formation-war-impact-alt',
                'D03-full-seven-slots','D02-full-warehouse','D04-cap-minus-one','D04-max-settled',
                *('campaign-stage-'+str(i) for i in (2,5,8,12,16,20,24,28)),
                'battle-live','battle-result','battle-replay','battle-reports','global-menu'}

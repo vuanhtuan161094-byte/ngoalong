@@ -4032,3 +4032,57 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] :is(.nl-deploy-position,.nl-deploy-card,.nl-deploy-launch,[data-war-plans],.nlux-roster-search button,[data-bux-arrange]),.war-plan-dialog .war-plan-cards button{transition:none!important}
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] :is(.nl-deploy-position,.nl-deploy-card).war-ui-pulse::after,.war-plan-dialog button.war-ui-pulse::after{animation:none!important;content:none!important}
 }
+
+/* FORMATION-01.4 — two-sided tactical readout; original native transactions. */
+.war-impact-inline{display:grid;gap:4px;padding:5px;border:1px solid #bda16a70;border-radius:5px;background:linear-gradient(150deg,#2f3e31,#1a2921);min-width:0}
+.war-impact-inline>header{display:flex;gap:4px;align-items:center;justify-content:space-between;color:#e5cca0;font:600 10px/1.2 system-ui}
+.war-impact-inline>header button,.war-impact-dialog>header button{background:#334735;border:1px solid #bc9e65;border-radius:4px;color:#f5deb0;font:600 10px/1.2 system-ui;padding:4px 6px;cursor:pointer;white-space:nowrap}
+.war-impact-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.war-impact-mini{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;align-content:start;min-width:0;padding:4px;background:#19291f;border:1px solid #81916e55;border-radius:4px}
+.war-impact-mini>small{font:9px/1.15 system-ui;color:#c4b48a}
+.war-impact-mini>b{font:600 10px/1.15 system-ui;color:#f4ddb1;overflow-wrap:anywhere}
+.war-impact-note{font:9px/1.15 system-ui;color:#c5c8ac}
+.war-impact-board{display:grid;gap:4px;justify-items:center;min-width:0}
+.war-impact-board>small{font:600 9px/1.1 system-ui;color:#d9c394;text-align:center}
+.war-impact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;width:100%;max-width:150px;aspect-ratio:1;box-sizing:border-box}
+.war-impact-mini .war-impact-grid{max-width:64px;gap:2px}
+.war-impact-grid>i,.war-impact-grid>button{position:relative!important;display:grid!important;place-items:center;isolation:isolate;min-width:0;min-height:0;aspect-ratio:1;padding:0!important;border:1px solid #71836c!important;border-radius:4px;background:#182a21!important;color:#b8c6ae!important;font:600 11px/1 system-ui!important;font-style:normal}
+.war-impact-mini .war-impact-grid>i{font:9px/1 system-ui!important;border-radius:2px}
+.war-impact-grid>[data-war-impact-hit="damage"]{background:linear-gradient(145deg,#9b533c,#68352b)!important;color:#fff0ce!important;border-color:#e0a66c!important;box-shadow:inset 0 0 7px #e8a15c55}
+.war-impact-grid>[data-war-impact-hit="support"]{background:linear-gradient(145deg,#467955,#294c38)!important;color:#e1f9d3!important;border-color:#a0d6a0!important;box-shadow:inset 0 0 7px #b9e3a44d}
+.war-impact-grid>[data-war-impact-primary="true"]{outline:2px solid #ffe0a0;outline-offset:-2px}
+.war-impact-grid>button:not(:disabled){cursor:pointer}
+.war-impact-grid>button:not(:disabled):hover{outline:2px solid #ffe0a0;outline-offset:-2px}
+.war-impact-grid>button:disabled{opacity:1!important;cursor:default}
+.war-impact-dialog{width:min(820px,92vw);max-height:88vh;box-sizing:border-box;background:linear-gradient(145deg,#324133,#19271f 80%)!important;border:1px solid #c8a96d!important;border-radius:9px;color:#f3e1bd!important;padding:12px!important;overflow:hidden;box-shadow:0 14px 50px #07100ddd}
+.war-impact-dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:9px}
+.war-impact-dialog::backdrop{background:#0e1912ba}
+.war-impact-dialog>header{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #bda16a66;padding-bottom:7px}
+.war-impact-dialog>header small{font:10px/1.2 system-ui;color:#c8b785;letter-spacing:.08em}
+.war-impact-dialog h2{font:700 21px/1.2 Georgia,serif;color:#f3d699;margin:3px 0}
+.war-impact-dialog>header button{font-size:12px;min-height:30px}
+.war-impact-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-height:0;max-height:66vh;overflow:auto}
+.war-impact-card{display:flex;flex-direction:column;gap:8px;min-width:0;padding:10px;border:1px solid #b79b6555;border-radius:6px;background:#1d2c23}
+.war-impact-title{display:grid;gap:3px;min-width:0}
+.war-impact-title small,.war-impact-source{font:10px/1.25 system-ui;color:#c4b78d;overflow-wrap:anywhere}
+.war-impact-title h3{font:700 18px/1.15 Georgia,serif;margin:0;color:#f6db9f;overflow-wrap:anywhere}
+.war-impact-title strong{font:700 13px/1.2 system-ui;color:#f1b87b}
+.war-impact-title span{font:11px/1.25 system-ui;color:#bfcdb5}
+.war-impact-boards{display:flex;justify-content:center;align-items:flex-start;gap:12px;padding:6px;background:radial-gradient(ellipse at center,#51634570,#17271f 75%);border:1px solid #8f9c7050;border-radius:5px}
+.war-impact-boards>.war-impact-board{width:min(150px,100%);flex:0 1 150px}
+.war-impact-target{margin:0;color:#e4d2a9;font:11px/1.3 system-ui}
+.war-impact-effects{padding:7px;border-top:1px solid #bba16a55;min-width:0}
+.war-impact-effects>b{font:700 12px/1.25 system-ui;color:#e9d39e}
+.war-impact-effects ul{margin:5px 0 0;padding-left:15px;font:11px/1.45 system-ui;color:#dce0c8}
+.war-impact-effects p{margin:5px 0 0;font:11px/1.35 system-ui;color:#b9c7b2}
+.war-impact-dialog>footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;border-top:1px solid #bba16a55;padding-top:6px;font:10px/1.2 system-ui;color:#dfd3b3}
+.war-impact-dialog>footer span{display:flex;align-items:center;gap:4px}
+.war-impact-dialog>footer i{display:inline-block;width:9px;height:9px;border:1px solid #d9b26e;border-radius:2px}
+.war-impact-dialog>footer [data-hit="damage"]{background:#a75f42}
+.war-impact-dialog>footer [data-hit="support"]{background:#4f8b62;border-color:#96cb9a}
+.war-impact-dialog>footer small{flex:1 1 230px;font:10px/1.3 system-ui;color:#b9c8ad}
+@keyframes warImpactReveal{from{opacity:.9;transform:scale(.72)}to{opacity:0;transform:scale(1.03)}}
+@media(prefers-reduced-motion:no-preference){
+.war-impact-animate .war-impact-grid>[data-war-impact-hit]:not([data-war-impact-hit="none"])::after{content:'';position:absolute;inset:0;border:1px solid #ffe0a1;border-radius:4px;pointer-events:none;background:linear-gradient(135deg,transparent 15%,#fff0b87a 48%,transparent 80%);animation:warImpactReveal .3s var(--war-impact-delay,0ms) ease-out both}
+}
+@media(prefers-reduced-motion:reduce){.war-impact-grid>button{transition:none!important}}

@@ -1206,7 +1206,8 @@ const btSkills=new WeakMap(),btPreviews=new WeakMap(),btStates=new WeakMap();
 const btKey=u=>u?u.team+':'+u.slot:'';
 const btPattern=p=>({single:'Đơn mục tiêu',double:'Hai đòn (P2)',row:'Cùng hàng màn hình',column:'Cùng cột màn hình',all:'Toàn phe',back:'Hậu quân (adapter)',heal:'Hồi phục đồng minh',morale:'Hỗ trợ sĩ khí'})[p]||'Chưa xác minh';
 const btLane=k=>({physical:'Vật lý',tactic:'Chiến pháp',magic:'Mưu thuật'})[k]||'';
-function btDesc(d,origin){return d?{name:String(d.tag||d.name||'Chưa rõ'),pattern:d.pattern,kind:d.kind,cost:Number.isFinite(Number(d.sourceMoraleCost))?Math.max(100,Math.min(200,Number(d.sourceMoraleCost))):null,target:d.sourceTargetMode||d.sourceHealTargetMode||'',origin}:null;}
+function btDesc(d,origin){return d?{name:String(d.tag||d.name||'Chưa rõ'),pattern:d.pattern,kind:d.kind,cost:Number.isFinite(Number(d.sourceMoraleCost))?Math.max(100,Math.min(200,Number(d.sourceMoraleCost))):null,target:d.sourceTargetMode||d.sourceHealTargetMode||'',origin,
+ warImpact:{target:d.sourceTargetMode||'',healTarget:d.sourceHealTargetMode||'',moraleScope:d.sourceMoraleScope||'',mult:Number.isFinite(d.mult)?d.mult:null,hits:d.sourceHitCount||null,apply:d.apply||'',applyChance:d.applyChance,drainMorale:d.drainMorale,bonusMorale:d.bonusMorale,enemyMorale:d.sourceEnemyMorale,noHealing:!!d.sourceNoHealing,classification:d.sourceSkillClassification||'',applications:(d.sourceApplications||[]).map(a=>({name:a.sourceName,kind:a.kind,scope:a.scope,turns:a.turns,chance:a.chance}))}}:null;}
 window.__NL_BT_CAPTURE_SKILL__=(actor,d)=>{if(actor&&d)btSkills.set(actor,btDesc(d,'P2 đã phân giải'));};
 window.__NL_BT_CAPTURE_PREVIEW__=(actor,d)=>{if(actor&&d)btPreviews.set(actor,btDesc(d,'Mobile · dự kiến trước lượt đánh'));};
 function btSkill(u,preview=true){
@@ -1460,6 +1461,153 @@ function nlhWarScope(d){
  if(!mask)return '<small class="war-scope-note">Phạm vi có điều kiện hoặc chưa xác minh.</small>';
  return '<div class="war-scope" data-war-scope="'+hsEsc(d.pattern)+'"><span class="war-mask" aria-label="Phạm vi minh họa">'+Array.from({length:9},(_,i)=>'<i data-war-mask-slot="'+i+'" data-war-mask-on="'+String(mask.includes(i))+'"></i>').join('')+'</span><small><b>'+hsEsc(btPattern(d.pattern))+'</b>Phạm vi mẫu, không phải mục tiêu thật.</small></div>';
 }
+
+// FORMATION-01.4 — read-only tactical intelligence.
+// All shapes come from native descriptors/plans; sample anchors are not predictions.
+// Never invoke p2Skill/p2Target/p2Perform, RNG, or any Save action in this viewer.
+const warImpactLabels={single:'Đơn mục tiêu',double:'Hai đòn · có điều kiện',row:'Hàng ngang',column:'Hàng dọc',all:'Toàn phe',back:'Tuyến hậu quân',heal:'Hồi phục',morale:'Hỗ trợ sĩ khí',unknown:'Chưa xác minh'};
+const warImpactTargets={RANDOM_ENEMY:'Địch ngẫu nhiên',LOWEST_HP_ENEMY:'Địch có HP thấp nhất',LEAST_TROOPS:'Địch có HP thấp nhất (adapter ít quân)',REAR_DEPTH_LINE:'Tuyến sâu nhất theo P2',ALL_ENEMIES:'Toàn phe địch',ALL_UNITS_EXCEPT_SELF:'Mọi đơn vị trừ bản thân',SELF:'Bản thân',RANDOM_ALLY:'Đồng minh ngẫu nhiên',ALL_ALLIES:'Toàn phe ta',OTHER_ALLIES:'Đồng minh khác bản thân'};
+const warImpactScopes={targets:'Mục tiêu trúng đòn',enemies:'Toàn phe địch',allies:'Toàn phe ta',self:'Bản thân','other-allies':'Đồng minh khác bản thân','lowest-ally':'Đồng minh thấp nhất','highest-ally':'Đồng minh cao nhất','least-enemy':'Địch thấp nhất','highest-enemy':'Địch cao nhất','least-troops-enemy':'Địch ít quân'};
+const warImpactPct=n=>Number((n*100).toFixed(2)).toLocaleString('vi-VN')+'%';
+function nlhWarSkillDescriptor(u){
+ if(!u)return null;
+ if(btPreviews.has(u)||u.r03Branch||(['drum','dancer'].includes(u.troop)&&game.troopModes?.[u.id]===u.troop))return btSkill(u,false);
+ // Use the existing read-only quality/awakening API, not a simulated cast.
+ const readout=window.__NL_HERO_SKILL_READOUT__?.(u.id);
+ if(readout?.descriptor){
+  const d={...readout.descriptor};
+  if(readout.provenance==='awakening'&&['row','column','back'].includes(u.nlClassicWebPattern)&&d.pattern==='single'){
+   d.pattern=u.nlClassicWebPattern;
+   if(Number.isFinite(d.mult))d.mult*=.75;
+  }
+  return btDesc(d,readout.provenance==='quality'?'Mobile · phẩm chất hiện tại':readout.provenance==='awakening'?'Thức tỉnh · adapter có thể đổi':'Descriptor nền · adapter có thể đổi');
+ }
+ return btSkill(u,false);
+}
+function nlhWarImpactModels(u,skill,slot){
+ const effects=[],raw=skill?.warImpact||{},pattern=warImpactLabels[skill?.pattern]?skill.pattern:'unknown';
+ const push=(a,v)=>{if(v)a.push(v);};
+ const field=(label,v,unit='')=>Number.isFinite(v)&&v!==0?label+' '+nlhFmt(v)+unit:'';
+ if(Number.isFinite(raw.mult)&&raw.mult>0)effects.push('Hệ số descriptor: ×'+Number(raw.mult.toFixed(4)).toLocaleString('vi-VN')+' (chưa gồm phòng thủ / buff / sĩ khí)');
+ if(raw.hits>1)effects.push(raw.hits+' đòn theo descriptor; số đòn thực tế còn phụ thuộc trận.');
+ push(effects,field('Giảm sĩ khí địch',raw.drainMorale,' SK'));push(effects,field('Hỗ trợ sĩ khí',raw.bonusMorale,' SK'));push(effects,field('Giảm sĩ khí địch',raw.enemyMorale,' SK'));
+ if(raw.apply)effects.push('Hiệu ứng: '+(NL_GAME_DATA.statusEffects?.effects?.[raw.apply]?.name||raw.apply)+(Number.isFinite(raw.applyChance)?' · '+warImpactPct(raw.applyChance):''));
+ for(const a of raw.applications||[]){
+  const name=a.name||a.kind;if(!name)continue;
+  effects.push(name+' · '+(warImpactScopes[a.scope]||a.scope||'phạm vi có điều kiện')+(Number.isFinite(a.turns)&&a.turns>0?' · '+a.turns+' lượt':'')+(Number.isFinite(a.chance)?' · '+warImpactPct(a.chance):''));
+ }
+ let side=['heal','morale'].includes(pattern)?'ally':pattern==='unknown'?'unknown':'enemy';
+ if(raw.target==='ALL_UNITS_EXCEPT_SELF')side='both';
+ let mode=raw.healTarget||raw.target||raw.moraleScope||'';
+ const skillModel={title:'Chiến pháp',name:skill?.name||'Chưa xác minh',pattern,side,mode,slot,kind:btLane(skill?.kind),cost:skill?.cost??null,origin:skill?.origin||'Chờ P2 phân giải',classification:raw.classification||'',effects:[...new Set(effects)],noHealing:!!raw.noHealing};
+ // Elite normal plan explicitly replaces the ordinary Mobile troop plan.
+ const elite=u?.nlMobileElite?.plans?.find(p=>p.pos===0),ordinary=u?.nlMobileTroop?.plan,p=elite||ordinary;
+ const normalEffects=[],support=['drum','dancer'].includes(u?.troop);
+ let np=support?'unknown':warImpactLabels[p?.pattern]?p.pattern:warImpactLabels[u?.nlClassicWebPattern]?u.nlClassicWebPattern:'unknown';
+ let ns=support?'ally':np==='unknown'?'unknown':'enemy';
+ let nm=np==='back'?'REAR_DEPTH_LINE':'';
+ if(p){
+  push(normalEffects,field('Bản thân hồi',p.selfMorale,' SK'));push(normalEffects,field('Đồng đội hồi',p.teamMorale,' SK'));
+  push(normalEffects,field('Đồng minh khác hồi',p.otherMorale,' SK'));
+  if(p.drain)normalEffects.push((p.allMorale?'Toàn phe địch':'Mục tiêu trúng đòn')+' −'+p.drain+' SK');
+  if(p.enemyMorale)normalEffects.push('Mục tiêu −'+p.enemyMorale+' SK');
+  if(p.noMorale)normalEffects.push('Không tăng sĩ khí địch');
+  if(p.oneMorale)normalEffects.push('Chỉ tăng sĩ khí một mục tiêu');
+  if(p.control)normalEffects.push('Hỗn loạn · '+warImpactPct(p.control)+' · 1 lượt theo adapter');
+  if(p.moraleLock)normalEffects.push('Mất sĩ khí · '+warImpactPct(p.moraleLock)+' · 1 lượt theo adapter');
+  if(p.burn)normalEffects.push('Thiêu đốt · '+p.burn+' lượt');
+  if(p.poison)normalEffects.push('Trúng độc · '+p.poison+' lượt');
+  if(p.defDown)normalEffects.push('Giảm phòng thủ '+p.defDown+' · '+(p.defTurns||2)+' lượt');
+  if(p.enemyDefense)normalEffects.push('Giảm phòng thủ mục tiêu '+warImpactPct(p.enemyDefense));
+  if(p.enemyAttack)normalEffects.push('Giảm tấn công mục tiêu '+warImpactPct(p.enemyAttack));
+  if(p.extraMagic)normalEffects.push('Thêm mưu thuật ×'+Number(p.extraMagic.toFixed(3)));
+  if(p.repeat>1)normalEffects.push(p.repeat+' đòn theo kế hoạch tinh nhuệ');
+  if(p.randomHits)normalEffects.push('Thêm '+p.randomHits+' đòn ngẫu nhiên');
+  if(p.moraleGuard)normalEffects.push('Bảo vệ sĩ khí · '+p.moraleGuard+' lượt');
+  if(p.healChance)normalEffects.push('Có thể hồi phục · '+warImpactPct(p.healChance));
+  if(p.cleanse)normalEffects.push('Giải hiệu ứng bất lợi bản thân');
+  if(p.lifeSteal)normalEffects.push('Hút HP · '+warImpactPct(p.lifeSteal));
+  if(p.teamShield)normalEffects.push('Hộ thuẫn đồng đội theo adapter');
+ }
+ if(support)normalEffects.unshift(u.troop==='drum'?'Cổ vũ / hỗ trợ sĩ khí':'Vũ nữ / hỗ trợ');
+ const normal={title:'Binh chủng · đánh thường',name:u?btTroop(u):'Chưa xác minh',pattern:np,side:ns,mode:nm,slot,kind:p?.kind?btLane(p.kind):'',origin:elite?'Kế hoạch đánh thường Tinh Nhuệ':ordinary?'Adapter đánh thường Mobile':support?'Vai trò hỗ trợ native':'Legacy / chưa xác minh phạm vi riêng',classification:p?.classification||'',effects:normalEffects};
+ return [skillModel,normal];
+}
+function nlhWarImpactCells(m,anchor,side){
+ const ids=[0,1,2,3,4,5,6,7,8],valid=Number.isInteger(anchor)&&anchor>=0&&anchor<9;
+ if(m.side==='unknown'||(m.side!=='both'&&m.side!==side))return [];
+ if(m.mode==='ALL_UNITS_EXCEPT_SELF')return side==='enemy'?ids:ids.filter(i=>i!==m.slot);
+ if(side==='ally'){
+  if(m.mode==='SELF')return m.slot>=0?[m.slot]:[];
+  if(m.mode==='ALL_ALLIES')return ids;
+  if(m.mode==='OTHER_ALLIES')return ids.filter(i=>i!==m.slot);
+  // Random/conditional ally selection is not a certain hit. Mark one sample only.
+  if(m.mode==='RANDOM_ALLY'&&valid)return [anchor];
+  return [];
+ }
+ if(!valid)return [];
+ if(m.pattern==='single')return [anchor];
+ if(m.pattern==='row')return ids.filter(i=>Math.floor(i/3)===Math.floor(anchor/3));
+ if(m.pattern==='column'||m.pattern==='back')return ids.filter(i=>i%3===anchor%3);
+ if(m.pattern==='all')return ids;
+ // Double and conditional patterns do not prove a spatial target count.
+ return [];
+}
+function nlhWarImpactDefault(m){return m.pattern==='back'||m.mode==='REAR_DEPTH_LINE'?3:4;}
+function nlhWarImpactGrid(m,anchor,side,interactive=false){
+ const ids=side==='enemy'?[2,1,0,5,4,3,8,7,6]:[0,1,2,3,4,5,6,7,8],hit=new Set(nlhWarImpactCells(m,anchor,side));
+ const tag=interactive?'button':'i',canPick=interactive&&((side==='enemy'&&['single','row','column','back'].includes(m.pattern)&&m.mode!=='ALL_UNITS_EXCEPT_SELF')||(side==='ally'&&m.mode==='RANDOM_ALLY'));
+ const head=side==='enemy'?'ĐỊCH · Tiền → Hậu':'TA · Hậu → Tiền';
+ return '<div class="war-impact-board" data-war-impact-side="'+side+'"><small>'+head+'</small><div class="war-impact-grid" role="group" aria-label="'+(side==='enemy'?'Trận đồ địch':'Trận đồ ta')+'">'+ids.map((i,index)=>{
+  const h=hit.has(i),primary=canPick&&i===anchor,attrs=' data-war-impact-slot="'+i+'" data-war-impact-hit="'+(h?side==='enemy'?'damage':'support':'none')+'" data-war-impact-primary="'+String(primary)+'" style="--war-impact-delay:'+((index%3+Math.floor(index/3))*32)+'ms"';
+  return '<'+tag+(interactive?' type="button" aria-label="Ô '+(i+1)+(h?' · phạm vi mẫu':'')+'"'+(canPick?' aria-pressed="'+String(primary)+'"':' disabled'):'')+attrs+'><span>'+(i+1)+'</span></'+tag+'>';
+ }).join('')+'</div></div>';
+}
+function nlhWarImpactShort(m){
+ const pattern=warImpactLabels[m.pattern]||warImpactLabels.unknown;
+ if(m.mode==='ALL_UNITS_EXCEPT_SELF')return 'Hai phe · trừ bản thân';
+ if(m.side==='ally')return warImpactTargets[m.mode]|| (m.pattern==='unknown'?'Hỗ trợ · tùy điều kiện':pattern);
+ return pattern;
+}
+function nlhWarImpactInline(models){
+ const wrap=document.createElement('section');wrap.className='war-impact-inline';
+ wrap.innerHTML='<header><b>PHẠM VI TÁC ĐỘNG</b><button type="button" data-war-impact-open aria-label="Xem bản đồ tác động chi tiết">Xem chi tiết ›</button></header><div class="war-impact-compare">'+models.map((m,i)=>'<div class="war-impact-mini"><small>'+ (i===0?'CHIẾN PHÁP':'ĐÁNH THƯỜNG')+'</small><b>'+hsEsc(nlhWarImpactShort(m))+'</b>'+nlhWarImpactGrid(m,nlhWarImpactDefault(m),m.side==='ally'?'ally':'enemy')+'</div>').join('')+'</div><small class="war-impact-note">Ô sáng: phạm vi mẫu, không phải mục tiêu chắc chắn.</small>';
+ wrap.querySelector('[data-war-impact-open]').dataset.warImpactModels=JSON.stringify(models);
+ return wrap;
+}
+function nlhWarImpactOpen(models,name){
+ if(battle||document.querySelector('.war-impact-dialog')||!Array.isArray(models)||models.length!==2)return;
+ const dlg=document.createElement('dialog');dlg.className='war-impact-dialog';dlg.setAttribute('aria-label','Bản đồ tác động chiến thuật');
+ dlg.innerHTML='<header><div><small>QUÂN CƠ PHỦ · P2</small><h2>'+hsEsc(name)+' · Bản đồ tác động</h2></div><button type="button" data-war-impact-close>Đóng ×</button></header><div class="war-impact-layout"></div><footer><span><i data-hit="damage"></i> Phạm vi địch mẫu</span><span><i data-hit="support"></i> Phạm vi đồng minh mẫu</span><small>Chọn ô minh họa · P2 quyết định mục tiêu thật, số đòn, hiệu ứng và sát thương.</small></footer>';
+ const layout=dlg.querySelector('.war-impact-layout'),anchors=models.map(nlhWarImpactDefault);
+ function paint(i,animate=false){
+  const m=models[i],a=anchors[i];let card=layout.querySelector('[data-war-impact-card="'+i+'"]');
+  if(!card){card=document.createElement('section');card.dataset.warImpactCard=String(i);card.className='war-impact-card';layout.append(card);}
+  const boards=m.side==='both'?['enemy','ally']:[m.side==='ally'?'ally':'enemy'];
+  const target=warImpactTargets[m.mode]|| (m.pattern==='unknown'||m.pattern==='double'||m.side==='ally'?'Theo điều kiện P2 · chưa xác minh ô cụ thể':'Xung quanh mục tiêu chính do P2 chọn');
+  const notes=m.effects?.length?'<ul>'+m.effects.map(s=>'<li>'+hsEsc(s)+'</li>').join('')+'</ul>':'<p>Chưa có hiệu ứng phụ xác minh trong descriptor này.</p>';
+  card.innerHTML='<div class="war-impact-title"><small>'+hsEsc(m.title)+'</small><h3>'+hsEsc(m.name)+'</h3><strong>'+hsEsc(nlhWarImpactShort(m))+'</strong><span>'+hsEsc([m.kind,m.cost!=null?m.cost+' SK':'',m.noHealing?'Không trực tiếp hồi HP':''].filter(Boolean).join(' · '))+'</span></div><div class="war-impact-boards">'+boards.map(side=>nlhWarImpactGrid(m,a,side,true)).join('')+'</div><p class="war-impact-target">'+hsEsc(target)+'</p><section class="war-impact-effects"><b>Tác động / điều kiện</b>'+notes+'</section><small class="war-impact-source">'+hsEsc(m.origin)+(m.classification?' · '+hsEsc(m.classification):'')+'</small>';
+  if(animate){card.classList.add('war-impact-animate');setTimeout(()=>card.classList.remove('war-impact-animate'),450);}
+ }
+ models.forEach((_,i)=>paint(i,true));
+ dlg.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.matches('[data-war-impact-close]')){dlg.close();return;}
+  if(!b.matches('[data-war-impact-slot]')||b.disabled)return;
+  const i=Number(b.closest('[data-war-impact-card]')?.dataset.warImpactCard),a=Number(b.dataset.warImpactSlot);
+  if(!models[i]||!Number.isInteger(a)||a<0||a>8)return;
+  anchors[i]=a;paint(i,true);
+  const next=layout.querySelector('[data-war-impact-card="'+i+'"] [data-war-impact-slot="'+a+'"]:not([disabled])');next?.focus({preventScroll:true});
+ });
+ dlg.addEventListener('close',()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest?.('[data-war-impact-open]');
+ if(!b||!b.closest('[data-war-room="1"]'))return;
+ try{const models=JSON.parse(b.dataset.warImpactModels||'[]');const id=b.closest('[data-war-room="1"]').dataset.warSelected;nlhWarImpactOpen(models,nlhHero(id).name);}catch(_){/* Invalid display data cannot affect native state. */}
+});
+if(window.__P2_ENABLE_QA__)window.__NL_WAR_IMPACT_QA__=Object.freeze({cells:nlhWarImpactCells,defaultAnchor:nlhWarImpactDefault});
+
 function nlhWarOpenPlans(){
  if(battle||document.querySelector('.war-plan-dialog'))return;
  const valid=P3_PRESETS.filter(p=>FORMATIONS[p.formation]&&Array.isArray(p.slots)&&p.slots.every(i=>Number.isInteger(i)&&i>=0&&i<9)&&new Set(p.slots).size===p.slots.length);
@@ -1858,13 +2006,14 @@ if(nlhPreviousFormation)renderFormation=function(){
  if(rebuildIntel){
   const id=selectedHero&&game.roster.includes(selectedHero)&&game.hero[selectedHero]?selectedHero:null;
   if(id){
-   const slot=game.slots.indexOf(id),d=game.hero[id],unit=selectedUnit||p2Unit(id,'p',Math.max(0,slot),previewStage),skill=unit?btSkill(unit,false):null;
-   rebuildIntel.innerHTML='<div class="nlux-intel-name"><b>'+hsEsc(nlhHero(id).name)+'</b><span>'+(slot>=0?'Ô '+(slot+1)+' · '+['Hậu','Trung','Tiền'][slot%3]+' quân':'Dự bị')+'</span></div><div class="nlux-intel-facts"><span>QUÂN <b>'+nlhFmt(d.troops||0)+'</b></span><span>CẤP <b>'+nlhFmt(d.level||1)+'</b></span></div><p>'+hsEsc(deployTroopName(id))+' · '+(Number(d.troops)>=30?'Sẵn sàng':'Thiếu quân')+'</p><div class="nlux-intel-skill"><small>CHIẾN PHÁP</small><b>'+hsEsc(skill?.name||'Chờ P2 phân giải')+'</b><span>'+hsEsc(skill?btPattern(skill.pattern):'Chưa xác minh')+'</span></div>';
+   const slot=game.slots.indexOf(id),d=game.hero[id],unit=selectedUnit||p2Unit(id,'p',Math.max(0,slot),previewStage),skill=unit?(warDesktop?nlhWarSkillDescriptor(unit):btSkill(unit,false)):null;
+   rebuildIntel.innerHTML='<div class="nlux-intel-name"><b>'+hsEsc(nlhHero(id).name)+'</b><span>'+(slot>=0?'Ô '+(slot+1)+' · '+['Hậu','Trung','Tiền'][slot%3]+' quân':'Dự bị')+'</span></div><div class="nlux-intel-facts"><span>QUÂN <b>'+nlhFmt(d.troops||0)+'</b></span><span>CẤP <b>'+nlhFmt(d.level||1)+'</b></span></div><p>'+hsEsc(deployTroopName(id))+' · '+(Number(d.troops)>=30?'Sẵn sàng':'Thiếu quân')+'</p><div class="nlux-intel-skill"><small>CHIẾN PHÁP</small><b>'+hsEsc(skill?.name||'Chờ P2 phân giải')+'</b><span>'+hsEsc(skill?(warDesktop?warImpactLabels[skill.pattern]||'Chưa xác minh':btPattern(skill.pattern)):'Chưa xác minh')+'</span></div>';
    if(warDesktop){
-    const scope=nlhWarScope(skill),origin=skill?.origin||'Chưa xác minh';
+    const scope='',origin=skill?.origin||'Chưa xác minh';
     const troop=document.createElement('div');troop.className='war-intel-troop';troop.innerHTML='<small>ĐÁNH THƯỜNG</small><span>'+hsEsc(unit?btNormal(unit):'Chưa xác minh')+'</span>';
     rebuildIntel.querySelector('.nlux-intel-skill').insertAdjacentHTML('beforeend',scope+'<small class="war-skill-origin">'+hsEsc(origin)+(skill?.cost!=null?' · '+nlhFmt(skill.cost)+' SK':'')+'</small>');
     rebuildIntel.append(troop);
+    rebuildIntel.querySelector('.nlux-intel-facts').after(nlhWarImpactInline(nlhWarImpactModels(unit,skill,slot)));
     {const name=rebuildIntel.querySelector('.nlux-intel-name'),portrait=window.__NL_HERO_PORTRAIT__(id);if(portrait){const im=document.createElement('img');im.className='war-intel-portrait';im.src=portrait;im.alt='';name.prepend(im);}}
     shell.dataset.warSelected=id;
    }
