@@ -42,6 +42,13 @@ Desktop222 / cdddfa97: exact runtime artifact 16709498396, manifest sourceCommit
 
 ## FORMATION-01.6 — premium tactical icons
 Owner selected B after 5d1e0739 technical acceptance. CI783/Desktop223/Asset239 PASS; browser navigation 10/10 under 200 ms across focused and desktop evidence, driver overhead separately reported. Retain lazy CL panel and all native locks.
-- Original 28 vector insignia, no external packs/new raster assets. Pattern pairs on occupied slots: gold skill / jade normal. Same descriptor and existing native normal pattern; unknown remains neutral. No extra p2Unit/target/cast/RNG calls.
+- Original 30 vector insignia, no external packs/new raster assets. Pattern pairs on occupied slots: gold skill / jade normal. Same descriptor and existing native normal pattern; unknown remains neutral. No extra p2Unit/target/cast/RNG calls.
 - Typed icon tokens retain exact original detail strings and numeric values; source application mechanic maps to explicit icon family, unrecognized mechanic maps to neutral effect. No invented probability, effect or balance. Full effect list and provenance accessible in native details and keyboard/hover tooltip. Two compact effect chips plus overflow in inspector; all chips in impact dialog. Static SVG, reduced motion and pointer-transparent slot decoration.
 - Existing FULL OPTIONS verifies semantic mapping, same exact details, keyboard tooltip bounds and cleanup, non-intercepting slot glyphs, real images/GIF. No new workflow, no other screen, no merge. Owner visual approval and exact-SHA performance pending.
+
+## FORMATION-01.7 — tactical visual polish
+Owner selected B before 01.6 exact-SHA captures were available. Reference: Desktop223 5d1e0739 artifact 16711990184, inspected main/selected/impact captures; canonical player HTML SHA256 verified. Observed small troop sprites, duplicated skill/normal text and lower inspector content clipped. No generated art.
+- Combine each mechanic's name, target diagram, compact effect tokens and source into one stacked card; remove the duplicate summaries, not underlying data. Keep exact detail dialog and all 3 native position actions, keyboard/hover access, selected/expanded behavior, native roster and CL lazy mount.
+- Enlarged existing army canvas by 1.22 visual scale only, slightly richer jade/gold card framing, more legible hero header/facts, explain gold versus jade marks in board legend; no renderer, asset, gameplay or Save change.
+- Existing FULL OPTIONS asserts two ordered native-derived cards, no duplicate summary, both cards entirely inside collapsed inspector, marks inside slots, no horizontal overflow; prior action, icon and performance checks retained.
+- Local browser blocked file and loopback loading by environment policy, so new visuals are unverified pending exact-SHA CI. Do not present a mockup as runtime. No other screen, no merge, no new workflow.

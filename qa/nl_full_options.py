@@ -251,6 +251,21 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             if models[1]['name']=='Hồng Hoang Thần Thương' and models[1]['origin']=='Kế hoạch đánh thường Tinh Nhuệ':
                 assert models[1]['pattern']=='single' and models[1]['side']=='enemy', models[1]
             assert root.locator('.war-impact-mini').count()==2
+            # FORMATION-01.7: one readable card per mechanic; no duplicated
+            # skill/troop summary below the comparison. Verify real bounds in
+            # the collapsed selected rail, before the existing action checks.
+            assert root.locator('.nlux-intel-body .nlux-intel-skill').count()==1
+            assert root.locator('.nlux-intel-body .war-intel-troop').count()==1
+            assert root.locator('.war-intel-unified .war-mechanic-name').all_inner_texts()==[m['name'] for m in models]
+            assert root.locator('.nlux-intel-body > .nlux-intel-skill,.nlux-intel-body > .war-intel-troop').count()==0
+            visual_receipt=root.evaluate("""r=>{
+              const body=r.querySelector('.nlux-intel-body'),box=body.getBoundingClientRect(),cards=[...r.querySelectorAll('.war-intel-unified .war-impact-mini')],rects=cards.map(x=>x.getBoundingClientRect());
+              const inside=(a,b)=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
+              const marks=[...r.querySelectorAll('.war-slot-marks')];
+              return {twoCards:cards.length===2,stacked:rects.length===2&&rects[1].top>=rects[0].bottom-1,visible:rects.every(x=>x.width>0&&x.height>0&&inside(x,box)),glyphsFit:marks.every(x=>inside(x.getBoundingClientRect(),x.closest('[data-slot]').getBoundingClientRect())),noHorizontalScroll:body.scrollWidth<=body.clientWidth+2};
+            }""")
+            assert all(visual_receipt.values()),visual_receipt
+            report['performance']['formationVisualPolish']=visual_receipt
             # FORMATION-01.6: every effect token retains its exact descriptor
             # detail; semantic icons never infer new mechanics.
             assert all([t['detail'] for t in m['icons']]==m['effects'] for m in models)

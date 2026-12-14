@@ -1651,8 +1651,13 @@ function nlhWarImpactShort(m){
  return pattern;
 }
 function nlhWarImpactInline(models){
- const wrap=document.createElement('section');wrap.className='war-impact-inline';
- wrap.innerHTML='<header><b>PHẠM VI TÁC ĐỘNG</b><button type="button" data-war-impact-open aria-label="Xem bản đồ tác động chi tiết">Xem chi tiết ›</button></header><div class="war-impact-compare">'+models.map((m,i)=>'<div class="war-impact-mini"><small>'+ (i===0?'CHIẾN PHÁP':'ĐÁNH THƯỜNG')+'</small><b class="war-pattern-title">'+nlhWarIcon(nlhWarPatternToken(m).icon)+hsEsc(nlhWarImpactShort(m))+'</b>'+nlhWarImpactGrid(m,nlhWarImpactDefault(m),m.side==='ally'?'ally':'enemy')+nlhWarChipStrip((m.icons||[]).filter(t=>t.icon!=='single'),true)+'</div>').join('')+'</div><small class="war-impact-note">Phạm vi mẫu · P2 chọn mục tiêu thật.</small>';
+ // FORMATION-01.7: one visual card per actual mechanic, no duplicated
+ // name/target rows. Keep the exact model in the established detail action.
+ const wrap=document.createElement('section');wrap.className='war-impact-inline war-intel-unified';
+ wrap.innerHTML='<header><b>CHIẾN THUẬT</b><button type="button" data-war-impact-open aria-label="Xem bản đồ tác động chi tiết">'+nlhWarIcon('all')+' Chi tiết ›</button></header><div class="war-impact-compare">'+models.map((m,i)=>{
+  const pattern=nlhWarImpactShort(m),side=m.side==='ally'?'ally':'enemy';
+  return '<div class="war-impact-mini '+(i===0?'nlux-intel-skill':'war-intel-troop')+'" data-war-intel-mechanic="'+(i===0?'skill':'normal')+'"><div class="war-intel-mechanic-map">'+nlhWarImpactGrid(m,nlhWarImpactDefault(m),side)+'</div><div class="war-intel-mechanic-copy"><small class="war-mechanic-kicker">'+(i===0?'CHIẾN PHÁP':'ĐÁNH THƯỜNG')+'</small><b class="war-mechanic-name">'+hsEsc(m.name)+'</b><span class="war-pattern-title">'+nlhWarIcon(nlhWarPatternToken(m).icon)+hsEsc(pattern)+(m.cost!=null?' <em>'+hsEsc(m.cost)+' SK</em>':'')+'</span>'+nlhWarChipStrip((m.icons||[]).filter(t=>t.icon!=='single'),true)+'</div><span class="war-mechanic-source" hidden>'+hsEsc(m.origin||'')+'</span></div>';
+ }).join('')+'</div><small class="war-impact-note">Ô sáng = phạm vi mẫu.</small>';
  wrap.querySelector('[data-war-impact-open]').dataset.warImpactModels=JSON.stringify(models);
  return wrap;
 }
@@ -1770,6 +1775,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-war-plan
   if(a.matches('.nlux-deploy-summary>span')){
    const label=txt(a,'small'),detail={'SẴN SÀNG':'Số tướng xuất trận có ít nhất 30 quân theo điều kiện sẵn sàng hiện hành.','BINH LỰC':'Tổng quân số của các tướng đang xuất trận.','DỰ BỊ':'Quân dự bị hiện có; không tính vào binh lực xuất trận.'};
    return {heading:label+' · '+txt(a,'b'),note:detail[label]||''};
+  }
+  if(a.matches('[data-war-intel-mechanic]')){
+   return {heading:txt(a,'.war-mechanic-name'),meta:a.dataset.warIntelMechanic==='skill'?'Chiến pháp':'Binh chủng · đánh thường',rows:[['Phạm vi',txt(a,'.war-pattern-title')],['Nguồn',txt(a,'.war-mechanic-source')]],note:'Mở Chi tiết để xem đầy đủ hiệu ứng, phạm vi mẫu và điều kiện P2.'};
   }
   if(a.matches('.nlux-intel-skill'))return {heading:txt(a,'b'),meta:'Chiến pháp của tướng đang chọn',rows:[['Phạm vi',txt(a,':scope>span')],['Nguồn',a.querySelector('.war-skill-origin')?.getAttribute('title')||''],['Sĩ khí',txt(a,'.war-skill-origin'),'morale']],note:'Sơ đồ chỉ minh họa phạm vi. P2 xác định mục tiêu và hiệu quả thực tế.'};
   if(a.matches('.war-intel-troop'))return {heading:'Đánh thường',note:txt(a,'span')};
@@ -2033,7 +2041,7 @@ if(nlhPreviousFormation)renderFormation=function(){
   side.querySelector('header').after(side.querySelector('.e01-mini-wrap'));
   side.append(intel);rebuildIntel=intelBody;
   if(warDesktop){
-   const sh=side.querySelector('header');sh.querySelector('small').textContent='TRẬN PHÁP HIỆN HÀNH';sh.querySelector('h3').textContent=f.name||'Trận pháp';
+   const sh=side.querySelector('header');sh.querySelector('small').textContent='TRẬN PHÁP';sh.querySelector('h3').textContent=f.name||'Trận pháp';
    const open=document.createElement('button');open.type='button';open.dataset.warPlans='1';open.textContent='Đổi mẫu ›';open.disabled=!!battle;sh.append(open);
    const compact=document.createElement('div');compact.className='war-plan-strip';compact.append(side.querySelector('.e01-mini-wrap'),side.querySelector('.e01-formation-choice'));sh.after(compact);
    compact.querySelector('.e01-mini-wrap h3').textContent='Vị trí mẫu';
@@ -2044,14 +2052,14 @@ if(nlhPreviousFormation)renderFormation=function(){
    // available behind a real disclosure, expanded on the unselected board.
    const formationDetails=document.createElement('details');formationDetails.className='war-plan-details';
    formationDetails.open=!(selectedHero&&game.roster.includes(selectedHero)&&game.hero[selectedHero]);
-   const disclosure=document.createElement('summary');disclosure.textContent='Chi tiết trận pháp';
+   const disclosure=document.createElement('summary');disclosure.innerHTML='<span>'+nlhWarIcon('all')+' Trận hình &amp; hệ số</span>';
    const content=document.createElement('div');content.className='war-plan-detail-body';
    content.append(compact,sectionTitle,detail,side.querySelector('.e01-modifiers'),side.querySelector('.e01-provenance'));
    formationDetails.append(disclosure,content);sh.after(formationDetails);
   }
   const footer=shell.querySelector('.nl-deploy-foot');footer.querySelector('[data-nl-deploy-route]').textContent='Tiếp tục chinh phạt ›';
   footer.querySelector('[data-nl-deploy-army]').textContent=warDesktop?'Đổi binh chủng ›':'Binh chủng của tướng';
-  const legend=document.createElement('div');legend.className='nlux-board-legend';legend.innerHTML='<span><i></i> Đang xuất trận</span><span><i></i> Vị trí mẫu</span><span><i></i> Ô trống</span>';
+  const legend=document.createElement('div');legend.className='nlux-board-legend';legend.innerHTML=warDesktop?'<span><i></i> Xuất trận</span><span><i></i> Mẫu</span><span><i></i> Trống</span><span class="war-legend-skill">'+nlhWarIcon('damage')+' Chiến pháp</span><span class="war-legend-normal">'+nlhWarIcon('troop')+' Đánh thường</span>':'<span><i></i> Đang xuất trận</span><span><i></i> Vị trí mẫu</span><span><i></i> Ô trống</span>';
   field.append(legend);
   for(const [key,name] of [['atk','Công'],['def','Thủ'],['int','Mưu'],['crit','Bạo kích']]){
    const value=f[key];if(typeof value!=='number'||!Number.isFinite(value))continue;
@@ -2094,17 +2102,18 @@ if(nlhPreviousFormation)renderFormation=function(){
    const slot=game.slots.indexOf(id),d=game.hero[id],unit=selectedUnit||p2Unit(id,'p',Math.max(0,slot),previewStage),skill=unit?(warDesktop?nlhWarSkillDescriptor(unit):btSkill(unit,false)):null;
    rebuildIntel.innerHTML='<div class="nlux-intel-name"><b>'+hsEsc(nlhHero(id).name)+'</b><span>'+(slot>=0?'Ô '+(slot+1)+' · '+['Hậu','Trung','Tiền'][slot%3]+' quân':'Dự bị')+'</span></div><div class="nlux-intel-facts"><span>QUÂN <b>'+nlhFmt(d.troops||0)+'</b></span><span>CẤP <b>'+nlhFmt(d.level||1)+'</b></span></div><p>'+hsEsc(deployTroopName(id))+' · '+(Number(d.troops)>=30?'Sẵn sàng':'Thiếu quân')+'</p><div class="nlux-intel-skill"><small>CHIẾN PHÁP</small><b>'+hsEsc(skill?.name||'Chờ P2 phân giải')+'</b><span>'+hsEsc(skill?(warDesktop?warImpactLabels[skill.pattern]||'Chưa xác minh':btPattern(skill.pattern)):'Chưa xác minh')+'</span></div>';
    if(warDesktop){
-    const models=nlhWarImpactModels(unit,skill,slot),origin=skill?.origin||'Chưa xác minh',skillLine=rebuildIntel.querySelector('.nlux-intel-skill');
-    const troop=document.createElement('div');troop.className='war-intel-troop';troop.innerHTML='<small>ĐÁNH THƯỜNG</small><span class="war-pattern-title">'+nlhWarIcon(nlhWarPatternToken(models[1]).icon)+hsEsc(nlhWarImpactShort(models[1]))+'</span>';
-    const pattern=skillLine.querySelector(':scope>span');pattern.classList.add('war-pattern-title');pattern.insertAdjacentHTML('afterbegin',nlhWarIcon(nlhWarPatternToken(models[0]).icon));
-    skillLine.insertAdjacentHTML('beforeend','<small class="war-skill-origin" title="'+hsEsc(origin)+'">'+(skill?.cost!=null?nlhWarIcon('morale')+nlhFmt(skill.cost)+' SK':'')+'</small>');
-    rebuildIntel.append(troop);
-    rebuildIntel.querySelector('.nlux-intel-facts').after(nlhWarImpactInline(models));
+    const models=nlhWarImpactModels(unit,skill,slot);
+    rebuildIntel.querySelector(':scope>.nlux-intel-skill')?.remove();
+    rebuildIntel.querySelector(':scope>p')?.remove();
+    const facts=rebuildIntel.querySelector('.nlux-intel-facts');
+    facts.classList.add('war-facts-compact');
+    facts.innerHTML='<span title="Quân số">'+nlhWarIcon('troop')+'<b>'+nlhFmt(d.troops||0)+'</b></span><span title="Cấp tướng"><small>CẤP</small><b>'+nlhFmt(d.level||1)+'</b></span><span class="war-ready-fact" data-ready="'+(Number(d.troops)>=30?'1':'0')+'">'+nlhWarIcon(Number(d.troops)>=30?'shield':'unknown')+'<small>'+(Number(d.troops)>=30?'ĐỦ QUÂN':'THIẾU QUÂN')+'</small></span>';
+    facts.after(nlhWarImpactInline(models));
     {const name=rebuildIntel.querySelector('.nlux-intel-name'),portrait=window.__NL_HERO_PORTRAIT__(id);if(portrait){const im=document.createElement('img');im.className='war-intel-portrait';im.src=portrait;im.alt='';name.prepend(im);}}
     shell.dataset.warSelected=id;
    }
   }else{
-   rebuildIntel.innerHTML='<div class="nlux-intel-empty"><b>Chưa chọn tướng</b><span>Chọn một võ tướng hoặc trận vị có quân. Di chuyển, đổi chỗ và rút tướng đều dùng đội hình hiện tại.</span></div>';
+   rebuildIntel.innerHTML=warDesktop?'<div class="nlux-intel-empty war-intel-empty-compact">'+nlhWarIcon('troop')+'<b>Chọn võ tướng</b><span>Chạm tướng hoặc trận vị để xem chiến thuật.</span></div>':'<div class="nlux-intel-empty"><b>Chưa chọn tướng</b><span>Chọn một võ tướng hoặc trận vị có quân. Di chuyển, đổi chỗ và rút tướng đều dùng đội hình hiện tại.</span></div>';
   }
  }
  const pageSize=innerHeight<700?4:6,defer=e01Desktop&&(buttons.length>pageSize||warDesktop);
