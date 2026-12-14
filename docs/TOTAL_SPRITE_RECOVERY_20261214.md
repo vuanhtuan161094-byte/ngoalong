@@ -1,0 +1,14 @@
+# TOTAL SPRITE RECOVERY — 2026-12-14
+
+Parent 1deb55e7a26f1b1fed98861e4dba26629871684a. Existing asset bytes unchanged. The complete 225 ordinary and 20 elite presentation binding ledger is `docs/art/troop_sprite_recovery_20261214.json`.
+
+## Inventory and actual source review
+- Opened the actual PREMIUM48 3840x720 atlas (48 identities, 96 poses), R11 80px board (14 identities, 28 poses), R15 and R16 boards (4 identities, 32 poses), R11 wrong-scale comparison, and P4.1 atlas (4 families, 288 frame cells). The pinned Heoofgaia source tree contains the same recovered R11/R12/R13/R15/R16/P4.1 assets. Historical R07-R10 handoffs were inspected; their original Library ZIP bytes were not retrievable by listing/search. Historical 262-entry source archive contains no additional named troop sprite packs. No new image generation, no replacement atlas.
+- All 225 selectable normal land troops resolve 18 original exact ID models or 207 existing representative bindings (17 distinct PREMIUM48 models actually selected). Eleven other ordinary PREMIUM48 models remain available for their established legacy/family paths; they cannot be arbitrarily relabelled as higher tiers or elite IDs. The 20 Elite appearance IDs are a separate namespace and all have exact PREMIUM48 models. 225/225 source icon filenames present. Registry proof and existing browser draw checks are separate from owner aesthetic acceptance.
+- Preserve R12 Giap Bo and R13 Phan Quan quarantine; R13 Hoang Bo remains source-only pending individual approval. R06 rejected. P4.1, WLY2 28 directional fallback atlases, and existing CL/WEB render paths preserved. Do not resurrect historical posters, failed crops, or previous-style alternates.
+## Concrete repair
+- A02 cards formerly suppressed the representative sprite whenever the exact icon existed. Show both the existing native chibi and the exact source icon; keep original 18 precedence, generic label and unsupported portrait-only fallback.
+- C04 Thong Soai stage formerly used a role-only WLY2 squad, despite all 20 existing exact Elite IDs. Render four larger native PREMIUM48 figures using the existing selected appearance ID and real locked atlas. Retain original controls, portrait, badge, fees, conditions and layout. No art bytes changed.
+- Formation and Combat already resolved exact native IDs. Add truthful model/source receipts to actual drawn Formation preview and existing Combat HUD/inspector, and correct the troop name to prefer the Elite identity when applicable. Do not alter native target selection, troop geometry, attack timing, Save, or gameplay.
+- Existing browser tests retain all original 48/18/Save/geometry checks, add exact all-225/all-20 resolver/portrait checks, real A02 representative card and C04 stage checks, and Formation/Combat visible identity receipts.
+- Exact-head CI and actual screenshot review pending. Not a claim that 225 identities have 225 distinct original chibi sets.

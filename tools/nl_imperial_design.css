@@ -1126,3 +1126,10 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-detail
  #app#app #view .nl-a02-card-art{height:48px;max-width:60px}
  #app#app #view .nl-a02-parade{min-height:160px;margin:5px 0}
 }
+
+/* SPRITE RECOVERY — ordinary cards use both the existing model and exact source icon.
+   No atlas, role mapping, grid geometry, or global UI changes. */
+#app#app #view .nl-a02-card-art[data-a02-art-binding="premium-source-family-tier"] .nl-a02-mini-sprite{display:block!important}
+#app#app #view .nl-a02-card-art[data-a02-art-binding="premium-source-family-tier"][data-a02-has-portrait="1"] .nl-a02-mini-sprite{width:82%!important;left:0!important;right:auto!important}
+#app#app #view .nl-a02-card-art[data-a02-art-binding="premium-source-family-tier"] .nl-a02-source-portrait{position:absolute;z-index:2;right:0;bottom:0;width:23px;height:23px;border:1px solid #c9a56f;border-radius:3px;background:#2b222b}
+#app#app #view .nl-a02-card-art[data-a02-art-binding="unavailable"] .nl-a02-mini-sprite,#app#app #view .nl-a02-card-art[data-a02-art-binding="source-portrait"] .nl-a02-mini-sprite{display:none!important}

@@ -1251,7 +1251,8 @@ function btNormal(u){
  if(p){const a=[btPattern(p.pattern)];if(p.selfMorale)a.push('Bản thân +'+p.selfMorale+' SK');if(p.teamMorale)a.push('Đồng đội +'+p.teamMorale+' SK');if(p.drain)a.push('Giảm '+p.drain+' SK');if(p.noMorale)a.push('Không tăng SK địch');if(p.oneMorale)a.push('Chỉ tăng SK một mục tiêu');return a.join(' · ');}
  return u.nlClassicWebPattern?btPattern(u.nlClassicWebPattern)+' · legacy':'Theo đòn thường P2 · chưa xác minh phạm vi riêng';
 }
-function btTroop(u){return u.nlMobileTroop?.name||u.nlMobileElite?.name||(u.team==='p'&&!battle?.replay?nlhDeployTroopName(u.id):nlhDeployTroopLabels[u.troop]||u.troop||'Chưa rõ');}
+function btTroop(u){return u.nlMobileElite?.name||u.nlMobileTroop?.name||(u.team==='p'&&!battle?.replay?nlhDeployTroopName(u.id):nlhDeployTroopLabels[u.troop]||u.troop||'Chưa rõ');}
+function btArtLabel(a){return !a?'':a.binding==='original-source-id'?'Chibi gốc · '+a.pack:a.binding==='elite-source-id'?'Chibi tinh nhuệ · '+a.modelId:'Chibi đại diện · '+a.modelId;}
 function btUnit(key){const [team,slot]=String(key||'').split(':');return ['p','e'].includes(team)?battle?.[team]?.find(u=>String(u.slot)===slot):null;}
 function btText(u,preview=true){const d=btSkill(u,preview);return (d?.name||'Chưa xác minh')+' · '+[btLane(d?.kind),btPattern(d?.pattern),d?.cost!=null?d.cost+' SK':'',d?.target||''].filter(Boolean).join(' · ');}
 function btScope(d){
@@ -1262,7 +1263,7 @@ function btScope(d){
 function btCard(u){
  const d=btSkill(u),hp=Math.max(0,Number(u.hp)||0),max=Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),m=Math.max(0,Number(u.morale)||0);
  const status=(u.effects||[]).filter(e=>Number(e.turns)>0).slice(0,6).map(e=>String(e.mobileSource?.sourceName||e.name||NL_GAME_DATA.statusEffects?.effects?.[e.kind]?.name||e.kind)+' '+e.turns+'l').join(' · ')||'Không có';
- return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span>'+hsEsc(btTroop(u))+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-facts">HP '+nlhFmt(hp)+'/'+nlhFmt(max)+' · Sĩ khí '+nlhFmt(m)+' · Quân '+nlhFmt(Math.max(0,Number(u.troops)||0))+'</div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div><b>Kỹ năng:</b> '+hsEsc(btText(u))+'</div><div><b>Trạng thái:</b> '+hsEsc(status)+'</div><small>'+hsEsc(d?.origin||'Theo dữ liệu trận đang xem')+'</small>'+btScope(d);
+ return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span title="'+hsEsc(btArtLabel(window.__NL_TROOP_ART_IDENTITY__?.(u)))+'">'+hsEsc(btTroop(u))+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-facts">HP '+nlhFmt(hp)+'/'+nlhFmt(max)+' · Sĩ khí '+nlhFmt(m)+' · Quân '+nlhFmt(Math.max(0,Number(u.troops)||0))+'</div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div><b>Kỹ năng:</b> '+hsEsc(btText(u))+'</div><div><b>Trạng thái:</b> '+hsEsc(status)+'</div><small>'+hsEsc(d?.origin||'Theo dữ liệu trận đang xem')+'</small>'+btScope(d);
 }
 function btMap(a){
  if(!a?.targets?.length)return '';
@@ -1325,7 +1326,9 @@ function nlhSyncBattleCardStats(root){
    const info=bars.querySelector('.bux-battle-troops');if(info)info.textContent='Sĩ khí '+nlhFmt(morale)+' · Quân '+nlhFmt(Math.max(0,Number(u.troops)||0));
    tile.dataset.hp=String(current);tile.dataset.maxHp=String(maximum);tile.dataset.morale=String(morale);
    tile.classList.toggle('nl-battle-card-fallen',current<=0);
-   tile.title=String(u.name||u.id||'')+' · HP '+current+'/'+maximum+' · Sĩ khí '+morale+' · Quân '+Math.max(0,Number(u.troops)||0);
+   const art=window.__NL_TROOP_ART_IDENTITY__?.(u);
+   if(art){tile.dataset.troopArtBinding=art.binding;tile.dataset.troopArtModel=art.modelId;tile.dataset.troopArtSourceId=art.sourceId;}
+   tile.title=String(u.name||u.id||'')+' · '+btTroop(u)+(art?' · '+btArtLabel(art):'')+' · HP '+current+'/'+maximum+' · Sĩ khí '+morale+' · Quân '+Math.max(0,Number(u.troops)||0);
   });
  });
 }
@@ -1796,7 +1799,8 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-war-plan
   if(a.matches('[data-slot]')){
    const i=Number(a.dataset.slot),name=txt(a,'.nl-deploy-name>b'),lane=['Hậu quân','Trung quân','Tiền quân'][i%3];
    const marks=a.querySelector('.war-slot-marks'),sk=marks?.querySelector('[data-war-slot-kind="skill"]')?.dataset.pattern,np=marks?.querySelector('[data-war-slot-kind="normal"]')?.dataset.pattern;
-   return {heading:name||'Trận vị '+(i+1),meta:'Ô '+(i+1)+' · '+lane,rows:name?[['Binh chủng',txt(a,'.nl-deploy-name>small'),'troop'],['Quân số',txt(a,'.war-unit-count'),'troop'],['Chiến pháp',txt(a,'.bt-deploy-skill'),'damage'],['Phạm vi skill',warImpactLabels[sk]||'Chưa xác minh',sk||'unknown'],['Đánh thường',warImpactLabels[np]||'Chưa xác minh',np||'unknown']]:[],note:name?(marks?'Chọn tướng để xem hiệu ứng chi tiết.':(title||'').replace(name+' · ','')):(a.dataset.nluxSuggested==='true'?'Vị trí trong mẫu trận pháp hiện tại. ':'')+'Chọn võ tướng trước, sau đó chọn ô để bố trí.',tone:a.dataset.buxReady==='0'?'warn':name?'ready':'gold',portrait:!!name};
+   const canvas=a.querySelector('canvas[data-war-troop-showcase="1"]'),binding=canvas?.dataset.troopArtBinding,artText=binding==='original-source-id'?'Chibi gốc theo ID':binding==='elite-source-id'?'Chibi tinh nhuệ đúng ID':binding==='premium-source-family-tier'?'Chibi đại diện theo loại/bậc':'';
+   return {heading:name||'Trận vị '+(i+1),meta:'Ô '+(i+1)+' · '+lane,rows:name?[['Binh chủng',txt(a,'.nl-deploy-name>small'),'troop'],...(artText?[['Mỹ thuật',artText]]:[]),['Quân số',txt(a,'.war-unit-count'),'troop'],['Chiến pháp',txt(a,'.bt-deploy-skill'),'damage'],['Phạm vi skill',warImpactLabels[sk]||'Chưa xác minh',sk||'unknown'],['Đánh thường',warImpactLabels[np]||'Chưa xác minh',np||'unknown']]:[],note:name?(marks?'Chọn tướng để xem hiệu ứng chi tiết.':(title||'').replace(name+' · ','')):(a.dataset.nluxSuggested==='true'?'Vị trí trong mẫu trận pháp hiện tại. ':'')+'Chọn võ tướng trước, sau đó chọn ô để bố trí.',tone:a.dataset.buxReady==='0'?'warn':name?'ready':'gold',portrait:!!name};
   }
   if(a.matches('[data-choose-hero]')){
    const id=a.dataset.chooseHero,d=game.hero[id],name=txt(a,'.nl-deploy-card-copy>b')||nlhHero(id).name,slot=game.slots.indexOf(id);

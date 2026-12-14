@@ -16,6 +16,7 @@ for m in MAN["models"].values():
     if "sourceAppearanceId" in m:
         probes.append({"u":{"troop":m["family"],"nlMobileElite":{"id":m["sourceAppearanceId"]},"team":"e"},"want":m["id"]})
 assert len(probes)==48
+RECOVERY=json.loads((ROOT/"docs/art/troop_sprite_recovery_20261214.json").read_text(encoding="utf-8"))
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
     results=[]
@@ -32,6 +33,14 @@ with sync_playwright() as p:
           const mobile=Object.entries(examples).map(([id,want])=>({id,want,actual:d.premium48Resolve({troop:'infantry',nlMobileTroop:{id}})}));
           return {count:d.premium48ModelCount(),models,mobile,save:JSON.stringify(q.getGame())===before,legacy:d.premium48LegacyProbe()};
         }""",probes)
+        audit["recovery"]=page.evaluate("""ledger=>{
+          const q=__P2_QA__,before=JSON.stringify(q.getGame()),api=window.__NL_CONTENT_C_QA__,icons=window.__NL_PREMIUM_ICONS__||{};
+          const ordinary=ledger.ordinary.map(r=>{const a=__NL_TROOP_ART_IDENTITY__({troop:r.role,nlMobileTroop:{id:r.id}}),src=api.mobileTroopRecord(r.id),f=icons.troopIconRefs?.[r.id],ref=icons.sourceIconFileRefs?.[f],uri=(ref&&icons[ref[0]]?.[ref[1]])||icons.sourceIconExtra?.[f];return {id:r.id,valid:a?.ready&&a.binding===r.binding&&a.modelId===r.modelId&&a.sourceId===r.id&&src?.name===r.name&&src?.tier===r.tier&&f===r.iconFilename&&typeof uri==='string'&&uri.startsWith('data:image/')};});
+          const elite=ledger.elite.map(r=>{const a=__NL_TROOP_ART_IDENTITY__({troop:r.role,nlMobileElite:{id:r.id}});return {id:r.id,valid:a?.ready&&a.binding==='elite-source-id'&&a.modelId===r.modelId&&a.sourceId===r.id};});
+          return {ordinary:ordinary.length,elite:elite.length,wrongOrdinary:ordinary.filter(r=>!r.valid).map(r=>r.id),wrongElite:elite.filter(r=>!r.valid).map(r=>r.id),save:before===JSON.stringify(q.getGame())};
+        }""",RECOVERY)
+        assert audit["recovery"]=={"ordinary":225,"elite":20,"wrongOrdinary":[],"wrongElite":[],"save":True},audit["recovery"]
+        print("SPRITE_RECOVERY_FULL_ID_AUDIT",width,json.dumps(audit["recovery"],ensure_ascii=False),flush=True)
         assert audit["count"]==48 and audit["save"],audit
         assert all(x["id"]==x["want"] and x["idle"] and x["attack"] and x["idle"]["alpha"]>30 and
                    x["attack"]["alpha"]>30 and x["idle"]["index"]!=x["attack"]["index"] and
@@ -88,7 +97,7 @@ with sync_playwright() as p:
                   exact:tiles.every((t,j)=>t.dataset.heroId===String(units[j].id||'')&&
                     t.querySelector('small').textContent===String(units[j].name||units[j].id||'')&&
                     Number(t.dataset.hp)===Math.max(0,Number(units[j].hp)||0)&&
-                    Number(t.dataset.morale)===Math.max(0,Number(units[j].morale)||0))};
+                    Number(t.dataset.morale)===Math.max(0,Number(units[j].morale)||0)&&(()=>{const a=window.__NL_TROOP_ART_IDENTITY__(units[j]);return !a||(t.dataset.troopArtBinding===a.binding&&t.dataset.troopArtModel===a.modelId&&t.dataset.troopArtSourceId===a.sourceId);})())};
               })};
             }""")
             assert len(hud["sides"])==2 and all(s["count"]==s["want"] and s["exact"] and s["top"]>=hud["headBottom"]-1 and s["bottom"]<=hud["footTop"]+1 for s in hud["sides"]),hud

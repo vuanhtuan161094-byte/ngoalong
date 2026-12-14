@@ -733,7 +733,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["titleClear"] and metrics["originalArt"]):
                             raise RuntimeError("C03 source/stat/sprite/gate/transaction acceptance failed: "+str(metrics))
                     if system == "commander":
-                        # C04: native source quantities and layout, without buying or reassigning.
+                        # C04: native source quantities, exact elite chibi and layout; read-only.
+                        page.wait_for_function("""()=>{const w=document.querySelector('.nlh-root[data-premium-system="commander"] .elite-workspace'),c=w?.querySelector('canvas.rc-c04-squad');return c?.dataset.c04Painted==='4'&&c.dataset.troopArtBinding==='elite-source-id'&&c.dataset.troopArtSourceId===w.dataset.c04AppearanceId;}""",timeout=15000)
                         metrics = page.locator('.nlh-root[data-premium-system="commander"]').evaluate("""root => {
                             const api=window.__NL_CONTENT_C_QA__,game=window.__P2_QA__?.getGame?.(),w=root.querySelector('.elite-workspace');
                             const id=w?.dataset.c04AppearanceId,hero=w?.dataset.c04HeroId,source=api?.mobileEliteRecord?.(id);
@@ -779,7 +780,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                               rows:rows.length,skills:source?.appearance.skills?.length,
                               forceCards:w?.querySelectorAll('.elite-force-card').length,exactStats:exact,gateExact,costExact,
                               actionExact,assignExact,role:canvas?.dataset.premiumTroop,sourceRole:source?.role,
-                              canvasId:canvas?.dataset.c04AppearanceId,painted,
+                              canvasId:canvas?.dataset.c04AppearanceId,painted,artBinding:canvas?.dataset.troopArtBinding,artId:canvas?.dataset.troopArtSourceId,artModel:canvas?.dataset.troopArtModel,expectedArt:window.__NL_ART_D2_QA__?.premium48Resolve({troop:source?.role,nlMobileElite:{id}}),
                               sceneFits:!!well&&!!scene&&scene.left>=well.left-2&&scene.right<=well.right+2
                                 &&scene.top>=well.top-2&&scene.bottom<=well.bottom+2,
                               personalSeparate:!!w?.querySelector('[data-nlc-id="command"]'),
@@ -810,6 +811,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["actionExact"] and metrics["assignExact"]
                                 and metrics["role"] == metrics["sourceRole"]
                                 and metrics["canvasId"] == metrics["appearance"] and metrics["painted"] > 4500
+                                and metrics["artBinding"] == "elite-source-id" and metrics["artId"] == metrics["appearance"]
+                                and metrics["artModel"] and metrics["artModel"] == metrics["expectedArt"]
                                 and metrics["sceneFits"] and metrics["nativeActions"] <= 1
                                 and metrics["personalSeparate"] and metrics["liveLayout"]["fullyVisible"]):
                             raise RuntimeError("C04 source/stat/gate/sprite/layout acceptance failed: "+str(metrics))
