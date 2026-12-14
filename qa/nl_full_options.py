@@ -174,6 +174,24 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             assert [hero for group in initial_snapshot['pages'] for hero in group]==order
             assert len(initial_snapshot['mounted'])<=6, 'R5 must mount only the live roster page'
             initial=chooser.input_value()
+            # FORMATION-01.5: the five native CL selects must be deferred on
+            # the primary page but still fully accessible on their own page.
+            legacy=page.locator('#view [data-nl-lazy-panel="formation-cl-commanders"]')
+            assert legacy.count()==1 and page.locator('#view [data-cl-commander]').count()==0
+            commander_before=page.evaluate("()=>JSON.stringify(__P2_QA__.getGame().cltq.commanders)")
+            cl_option=chooser.locator('option').filter(has_text='Năm vị trí chỉ huy')
+            assert cl_option.count()==1
+            chooser.select_option(cl_option.get_attribute('value'))
+            commander_root=page.locator('#view [data-nl-world-commanders="1"]:visible')
+            commander_root.wait_for(state='visible')
+            cl_controls=commander_root.locator('[data-cl-commander]')
+            assert cl_controls.count()==5
+            cl_orders=cl_controls.evaluate_all("els=>els.map(e=>[...e.options].map(o=>o.value))")
+            assert all(ids==['',*roster] for ids in cl_orders), 'Native CL commander options must preserve every owned ID'
+            assert page.evaluate("()=>JSON.stringify(__P2_QA__.getGame().cltq.commanders)")==commander_before
+            chooser.select_option(initial)
+            assert snapshot()['mounted']==initial_snapshot['mounted']
+            report['performance']['formationLazyCommander']={'deferredAtEntry':True,'nativeSelects':5,'ownedOptionsPerSelect':len(roster),'readOnly':True}
             receipts=[]
             try:
                 for option,expected in ((options[0],order[:6]),(options[-1],order[(len(options)-1)*6:])):
@@ -230,8 +248,10 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             # mirrored spatial shapes, never a simulated P2 action.
             models=root.locator('[data-war-impact-open]').evaluate("b=>JSON.parse(b.dataset.warImpactModels)")
             assert len(models)==2 and models[0]['title']=='Chiến pháp' and models[1]['title']=='Binh chủng · đánh thường'
+            if models[1]['name']=='Hồng Hoang Thần Thương' and models[1]['origin']=='Kế hoạch đánh thường Tinh Nhuệ':
+                assert models[1]['pattern']=='single' and models[1]['side']=='enemy', models[1]
             assert root.locator('.war-impact-mini').count()==2
-            assert page.evaluate("""()=>{const f=__NL_WAR_IMPACT_QA__.cells,e=(p,a)=>f({side:'enemy',pattern:p},a,'enemy').join(',');return e('row',1)==='0,1,2'&&e('column',1)==='1,4,7'&&e('row',7)==='6,7,8'&&e('back',3)==='0,3,6'&&e('all',4)==='0,1,2,3,4,5,6,7,8'&&e('single',6)==='6'&&e('double',4)===''&&e('unknown',4)===''&&f({side:'ally',mode:'SELF',slot:2},4,'ally').join(',')==='2'&&f({side:'both',mode:'ALL_UNITS_EXCEPT_SELF',slot:4},4,'ally').length===8;}""")
+            assert page.evaluate("""()=>{const f=__NL_WAR_IMPACT_QA__.cells,e=(p,a)=>f({side:'enemy',pattern:p},a,'enemy').join(',');return e('row',1)==='0,1,2'&&e('column',1)==='1,4,7'&&e('row',7)==='6,7,8'&&e('back',3)==='0,3,6'&&e('all',4)==='0,1,2,3,4,5,6,7,8'&&e('single',6)==='6'&&e('double',4)===''&&e('unknown',4)===''&&f({title:'Chiến pháp',side:'enemy',pattern:'back'},3,'enemy').join(',')==='3'&&f({side:'ally',mode:'SELF',slot:2},4,'ally').join(',')==='2'&&f({side:'both',mode:'ALL_UNITS_EXCEPT_SELF',slot:4},4,'ally').length===8;}""")
             root.locator('[data-war-impact-open]').click()
             impact_dialog=page.locator('.war-impact-dialog[open]')
             impact_dialog.wait_for(state='visible')

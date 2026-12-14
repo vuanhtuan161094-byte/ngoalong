@@ -473,6 +473,13 @@ def build(source: str) -> str:
         "if(['city','barracks'].includes(tab)){const openDetail=tab==='city'&&document.getElementById('detail-building');if(openDetail){renderResources();document.dispatchEvent(new CustomEvent('nl:passive-resource-update'));}else render();}else renderResources();",
         "passive production keeps the existing building detail open",
     )
+    # FORMATION-01.5: the measured hidden CL commander root owns 1,899 DOM
+    # nodes in the 374-hero fixture. Reuse the existing semantic lazy factory
+    # without changing the commander panel or its native transaction owner.
+    source = replace_once_or_same(source,
+        "renderFormation=function(){return cltqLegacyFormation()+cltqCommanderPanel();};",
+        "renderFormation=function(){return cltqLegacyFormation()+(matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches?(window.__NL_DEFER_PANEL__?.('formation-cl-commanders','class=\\\"panel mini-box cl-map-panel\\\" data-nl-world-commanders=\\\"1\\\"','🛡 Năm vị trí chỉ huy',cltqCommanderPanel,game.roster.length)??cltqCommanderPanel()):cltqCommanderPanel());};",
+        "FORMATION-01.5 defer native CL commander panel in desktop formation")
     # The retained CL-P3 compatibility economy also runs on the native timer.
     # Its receipt/credit/upkeep path must stay intact, but it must not replace
     # a selected legacy building merely to refresh passive resource readouts.

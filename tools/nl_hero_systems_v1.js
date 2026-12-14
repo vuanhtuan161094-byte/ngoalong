@@ -1503,7 +1503,10 @@ function nlhWarImpactModels(u,skill,slot){
  // Elite normal plan explicitly replaces the ordinary Mobile troop plan.
  const elite=u?.nlMobileElite?.plans?.find(p=>p.pos===0),ordinary=u?.nlMobileTroop?.plan,p=elite||ordinary;
  const normalEffects=[],support=['drum','dancer'].includes(u?.troop);
- let np=support?'unknown':warImpactLabels[p?.pattern]?p.pattern:warImpactLabels[u?.nlClassicWebPattern]?u.nlClassicWebPattern:'unknown';
+ // The native P2 ordinary action starts with one primary target.
+ // Mobile Elite pos=0 replaces ordinary troop followups, and may add a
+ // separate explicit pattern. Legacy skillPattern is not normal spread.
+ let np=!u||support?'unknown':warImpactLabels[p?.pattern]?p.pattern:'single';
  let ns=support?'ally':np==='unknown'?'unknown':'enemy';
  let nm=np==='back'?'REAR_DEPTH_LINE':'';
  if(p){
@@ -1529,6 +1532,7 @@ function nlhWarImpactModels(u,skill,slot){
   if(p.lifeSteal)normalEffects.push('Hút HP · '+warImpactPct(p.lifeSteal));
   if(p.teamShield)normalEffects.push('Hộ thuẫn đồng đội theo adapter');
  }
+ if(u&&!support&&np==='single')normalEffects.unshift('Đòn chính P2: một mục tiêu; đòn phụ và chuyển hướng còn tùy điều kiện.');
  if(support)normalEffects.unshift(u.troop==='drum'?'Cổ vũ / hỗ trợ sĩ khí':'Vũ nữ / hỗ trợ');
  const normal={title:'Binh chủng · đánh thường',name:u?btTroop(u):'Chưa xác minh',pattern:np,side:ns,mode:nm,slot,kind:p?.kind?btLane(p.kind):'',origin:elite?'Kế hoạch đánh thường Tinh Nhuệ':ordinary?'Adapter đánh thường Mobile':support?'Vai trò hỗ trợ native':'Legacy / chưa xác minh phạm vi riêng',classification:p?.classification||'',effects:normalEffects};
  return [skillModel,normal];
@@ -1548,6 +1552,9 @@ function nlhWarImpactCells(m,anchor,side){
  if(!valid)return [];
  if(m.pattern==='single')return [anchor];
  if(m.pattern==='row')return ids.filter(i=>Math.floor(i/3)===Math.floor(anchor/3));
+ // Base P2 skill "back" selects one rear target; the troop adapter
+ // "back" follows the target's depth line. A column descriptor stays a column.
+ if(m.pattern==='back'&&m.title==='Chiến pháp')return [anchor];
  if(m.pattern==='column'||m.pattern==='back')return ids.filter(i=>i%3===anchor%3);
  if(m.pattern==='all')return ids;
  // Double and conditional patterns do not prove a spatial target count.
@@ -1566,6 +1573,7 @@ function nlhWarImpactGrid(m,anchor,side,interactive=false){
 function nlhWarImpactShort(m){
  const pattern=warImpactLabels[m.pattern]||warImpactLabels.unknown;
  if(m.mode==='ALL_UNITS_EXCEPT_SELF')return 'Hai phe · trừ bản thân';
+ if(m.pattern==='back'&&m.title==='Chiến pháp')return 'Hậu quân · một mục tiêu';
  if(m.side==='ally')return warImpactTargets[m.mode]|| (m.pattern==='unknown'?'Hỗ trợ · tùy điều kiện':pattern);
  return pattern;
 }
