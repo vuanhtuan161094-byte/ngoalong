@@ -271,7 +271,24 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             assert all([t['detail'] for t in m['icons']]==m['effects'] for m in models)
             assert page.evaluate("""()=>{const q=__NL_WAR_IMPACT_QA__;return q.iconKeys().length>=24&&q.effectIcon('periodic-burn')==='fire'&&q.effectIcon('periodic-poison')==='poison'&&q.effectIcon('negative-morale-immunity')==='moraleGuard'&&q.effectIcon('unmapped-effect')==='effect'}""")
             assert root.locator('.nl-deploy-position.occupied .war-slot-marks').count()==root.locator('.nl-deploy-position.occupied').count()
-            assert root.locator('.nl-deploy-position.occupied .war-slot-marks').evaluate_all("els=>els.every(e=>e.querySelectorAll('svg').length===2&&getComputedStyle(e).pointerEvents==='none')")
+            assert root.locator('.nl-deploy-position.occupied .war-slot-marks').evaluate_all("els=>els.every(e=>e.querySelectorAll('.war-raster-glyph').length===2&&e.querySelectorAll('svg').length===0&&getComputedStyle(e).pointerEvents==='none'&&[...e.children].every(x=>getComputedStyle(x).pointerEvents==='auto'&&x.closest('[data-slot]')&&x.getAttribute('aria-label')))")
+            inventory=page.evaluate("()=>__NL_WAR_IMPACT_QA__.rasterInventory()")
+            assert len(inventory)==30 and all(x['valid'] for x in inventory),inventory
+            assert root.locator('svg.war-tactical-glyph').count()==0
+            assert root.locator('.war-tactical-chip').evaluate_all("els=>els.every(e=>e.textContent.trim()===''&&e.querySelector('.war-raster-glyph')&&e.getAttribute('aria-label'))")
+            assert page.evaluate("""async()=>{const nodes=[...document.querySelectorAll('[data-war-room="1"] .war-raster-glyph')],images=[...new Set(nodes.map(e=>getComputedStyle(e).backgroundImage))];if(!images.length||images.some(s=>!s.startsWith('url("data:image/')))return false;return (await Promise.all(images.map(async s=>{try{const im=new Image();im.src=s.slice(5,-2);await im.decode();return im.naturalWidth>0&&im.naturalHeight>0;}catch(_){return false;}}))).every(Boolean);}""")
+            mark=root.locator('.nl-deploy-position.bux-selected [data-war-slot-kind="skill"]')
+            page.mouse.move(5,5)
+            page.wait_for_timeout(400)
+            mark.hover()
+            tip.wait_for(state='visible',timeout=3000)
+            assert tip.locator('header>b').inner_text()=='Chiến pháp'
+            assert tip.locator('p').inner_text()==mark.get_attribute('data-war-icon-note')
+            assert mark.evaluate("e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&e.contains(hit)&&!!hit.closest('[data-slot]');}")
+            shot('formation-war-slot-icon-tooltip','[data-war-room="1"]')
+            page.mouse.move(5,5)
+            tip.wait_for(state='detached',timeout=3000)
+            report['performance']['formationRasterIcons']={'categories':len(inventory),'uniquePaintings':len(set(x['asset'] for x in inventory)),'decodedVisible':True,'slotHover':True,'noSvg':True,'iconOnly':True}
             assert page.evaluate("""()=>{const f=__NL_WAR_IMPACT_QA__.cells,e=(p,a)=>f({side:'enemy',pattern:p},a,'enemy').join(',');return e('row',1)==='0,1,2'&&e('column',1)==='1,4,7'&&e('row',7)==='6,7,8'&&e('back',3)==='0,3,6'&&e('all',4)==='0,1,2,3,4,5,6,7,8'&&e('single',6)==='6'&&e('double',4)===''&&e('unknown',4)===''&&f({title:'Chiến pháp',side:'enemy',pattern:'back'},3,'enemy').join(',')==='3'&&f({side:'ally',mode:'SELF',slot:2},4,'ally').join(',')==='2'&&f({side:'both',mode:'ALL_UNITS_EXCEPT_SELF',slot:4},4,'ally').length===8;}""")
             root.locator('[data-war-impact-open]').click()
             impact_dialog=page.locator('.war-impact-dialog[open]')
@@ -286,7 +303,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                 chips=card.locator('[data-war-tactical-icon]')
                 assert chips.count()==len(model['icons'])
                 assert chips.evaluate_all("els=>els.map(e=>e.getAttribute('aria-label'))")==model['effects']
-                assert chips.evaluate_all("els=>els.every(e=>e.querySelector('svg')&&e.tabIndex===0)")
+                assert chips.evaluate_all("els=>els.every(e=>e.querySelector('.war-raster-glyph')&&!e.querySelector('svg')&&e.textContent.trim()===''&&e.tabIndex===0)")
                 if model['effects']:
                     detail=card.locator('.war-impact-detail')
                     assert detail.count()==1 and detail.get_attribute('open') is None
@@ -321,7 +338,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             impact_dialog.locator('[data-war-impact-close]').click()
             impact_dialog.wait_for(state='detached')
             assert page.evaluate("()=>{const g=__P2_QA__.getGame();return {slots:g.slots,formation:g.formation,plan:g.p3PresetId}}")==before
-            hover_receipt['impactReadout']={'models':models,'spatialOracle':True,'readOnly':True,'iconReceipt':{'semanticTokens':True,'fullDetailsRetained':True,'keyboardTooltip':True,'slotGlyphs':True}}
+            hover_receipt['impactReadout']={'models':models,'spatialOracle':True,'readOnly':True,'iconReceipt':{'semanticTokens':True,'fullDetailsRetained':True,'keyboardTooltip':True,'slotGlyphs':True,'rasterOnly':True,'slotHover':True,'iconOnly':True}}
 
             # Auto-scroll is not proof of a visible action. Test both states.
             def selected_actions():
@@ -691,7 +708,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
     mandatory={*('main-'+t for t in MAIN_TABS),*('hero-'+s for s in HERO_SYSTEMS),
                *('city-'+b for b in ('palace','farm','market','mine','academy','barracks','tavern','walls')),
                'city-context-farm','city-management','city-management-filtered',
-               'formation-war-selected','formation-war-plans','formation-war-filtered','formation-war-tooltip','formation-war-impact','formation-war-impact-alt','formation-war-icons','formation-war-icon-tooltip',
+               'formation-war-selected','formation-war-plans','formation-war-filtered','formation-war-tooltip','formation-war-impact','formation-war-impact-alt','formation-war-icons','formation-war-icon-tooltip','formation-war-slot-icon-tooltip',
                'D03-full-seven-slots','D02-full-warehouse','D04-cap-minus-one','D04-max-settled',
                *('campaign-stage-'+str(i) for i in (2,5,8,12,16,20,24,28)),
                'battle-live','battle-result','battle-replay','battle-reports','global-menu'}

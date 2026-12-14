@@ -1470,40 +1470,31 @@ const warImpactTargets={RANDOM_ENEMY:'Địch ngẫu nhiên',LOWEST_HP_ENEMY:'Đ
 const warImpactScopes={targets:'Mục tiêu trúng đòn',enemies:'Toàn phe địch',allies:'Toàn phe ta',self:'Bản thân','other-allies':'Đồng minh khác bản thân','lowest-ally':'Đồng minh thấp nhất','highest-ally':'Đồng minh cao nhất','least-enemy':'Địch thấp nhất','highest-enemy':'Địch cao nhất','least-troops-enemy':'Địch ít quân'};
 const warImpactPct=n=>Number((n*100).toFixed(2)).toLocaleString('vi-VN')+'%';
 
-// FORMATION-01.6 — original vector insignia, bounded presentation-only.
-// Each symbol is semantic; an unrecognized native effect stays neutral.
-const warIconPaths=Object.freeze({
- single:'<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>',
- row:'<path d="M3 5h18M3 19h18" opacity=".35"/><path d="M3 12h18m-4-4 4 4-4 4M7 8l-4 4 4 4"/>',
- column:'<path d="M5 3v18M19 3v18" opacity=".35"/><path d="M12 3v18m-4-4 4 4 4-4M8 7l4-4 4 4"/>',
- all:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16m5.4-16v16"/>',
- back:'<path d="M3 5h3v14H3zM9 5h3v14H9z" opacity=".4"/><path d="M17 4v16m-3-12 3-4 3 4m-6 8 3 4 3-4"/>',
- double:'<path d="m3 20 6-6m-2-2 5 5M9 14 19 4l1 1L10 15M4 4l11 11m-1 4 5-5m-2 3 4 4"/>',
- heal:'<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor" fill-opacity=".18"/>',
- morale:'<path d="M12 2 5 13h6l-1 9 9-13h-7z" fill="currentColor" fill-opacity=".17"/>',
- moraleUp:'<path d="m9 3 5 8h-4l1 9-7-11h5zM16 15V4m-4 4 4-4 4 4"/>',
- moraleDown:'<path d="m9 3 5 8h-4l1 9-7-11h5zM18 4v15m-4-4 4 4 4-4"/>',
- moraleGuard:'<path d="m12 2 8 3v7c0 4-4 8-8 10-4-2-8-6-8-10V5z"/><path d="m12 6-4 7h4l-1 5 5-8h-4z" fill="currentColor"/>',
- moraleLock:'<path d="m7 3 5 7H8l1 10-6-11h4z"/><rect x="13" y="11" width="9" height="9" rx="2"/><path d="M15 11V8a2.5 2.5 0 0 1 5 0v3"/>',
- damage:'<path d="m19 3-1 7-9 9-4-4 9-9z" fill="currentColor" fill-opacity=".17"/><path d="m3 17 4 4m-4 0 4-4M11 13l4 4"/>',
- attackUp:'<path d="m3 20 8-8m-2-2 5 5m-3-3 7-8 2-1-1 3-7 7M5 11V3M2 6l3-3 3 3"/>',
- attackDown:'<path d="m3 20 8-8m-2-2 5 5m-3-3 7-8 2-1-1 3-7 7M5 3v8M2 8l3 3 3-3"/>',
- shield:'<path d="m12 2 8 3v7c0 5-5 8-8 10-3-2-8-5-8-10V5z" fill="currentColor" fill-opacity=".13"/><path d="m8 12 3 3 5-6"/>',
- break:'<path d="m12 2 8 3v7c0 5-5 8-8 10-3-2-8-5-8-10V5z"/><path d="m13 3-4 7 6 2-5 10"/>',
- control:'<path d="M12 3c5 0 9 4 9 9s-4 9-9 9-9-4-9-9 4-9 9-9zM12 8c3 0 5 2 5 5s-2 4-5 4-4-2-4-4 2-3 4-3"/>',
- silence:'<path d="M4 5h16v11h-8l-5 4v-4H4zM3 3l18 18"/>',
- fire:'<path d="M12 2c2 6 8 8 8 13a8 8 0 0 1-16 0c0-4 3-6 5-9 0 3 1 4 3 4 2-3 1-5 0-8z" fill="currentColor" fill-opacity=".18"/><path d="M12 12c1 3 4 4 4 6a4 4 0 0 1-8 0c0-2 2-3 4-6z"/>',
- poison:'<path d="M9 3h6m-5 0v6L4 18a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-9V3M7 15h10"/><circle cx="10" cy="17.5" r="1" fill="currentColor"/><circle cx="14" cy="18.5" r="1" fill="currentColor"/>',
- cleanse:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z" fill="currentColor" fill-opacity=".12"/><path d="M19 2v5m-2.5-2.5h5"/>',
- leech:'<path d="M12 3C9 8 5 12 5 16a7 7 0 0 0 14 0c0-4-4-8-7-13z" fill="currentColor" fill-opacity=".13"/><path d="M9 16h6m-3-3v6"/>',
- crit:'<path d="m12 2 2 6 6-3-3 6 5 1-5 2 3 6-6-3-2 5-2-5-6 3 3-6-5-2 5-1-3-6 6 3z" fill="currentColor" fill-opacity=".16"/>',
- counter:'<path d="M4 10a8 8 0 0 1 14-4l2 3m0-5v5h-5M20 14a8 8 0 0 1-14 4l-2-3m0 5v-5h5"/>',
- magic:'<path d="m12 2 7 10-7 10-7-10z" fill="currentColor" fill-opacity=".15"/><path d="M12 7v10m-5-5h10"/>',
- troop:'<path d="M4 3v18m0-17h15l-4 4 4 4H4M8 21h8"/>',
- info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7" r=".8" fill="currentColor"/>',
- unknown:'<path d="M4 12a8 8 0 1 1 16 0 8 8 0 0 1-16 0zM9 9a3 3 0 1 1 4 3c-1 .5-1 1.5-1 2.5"/><circle cx="12" cy="17" r=".7" fill="currentColor"/>',
- effect:'<path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m12 7 5 5-5 5-5-5z" fill="currentColor" fill-opacity=".17"/>'
+// FORMATION-01.8 — owner rejected the hand-drawn SVG set.
+// Reuse the original painted Royal Crimson WebP art and the original R4
+// battle paintings already embedded in the same offline HTML. These are
+// category motifs, not claims that an item is equipped or a new effect exists.
+const warIconArt=Object.freeze({
+ single:'gear_weapon_spear',row:'gear_weapon_glaive',column:'gear_weapon_spear',all:'gear_book_tactics_scroll',back:'gear_weapon_bow',double:'icon_campaign',
+ heal:'gear_artifact_pearl_necklace',morale:'gear_support_war_drum',moraleUp:'gear_support_war_drum',moraleDown:'gear_support_war_drum',moraleGuard:'gear_shield_dragon',moraleLock:'gear_artifact_command_seal',
+ damage:'gear_weapon_sword',attackUp:'gear_weapon_glaive',attackDown:'gear_weapon_glaive',shield:'gear_shield_dragon',break:'gear_weapon_spear',
+ control:'gear_artifact_command_seal',silence:'gear_book_tactics_scroll',fire:'r4_fire',poison:'gear_artifact_jade_ring',cleanse:'gear_book_feather_fan',leech:'gear_artifact_phoenix_hairpin',
+ crit:'icon_campaign',counter:'gear_armor_bracers',magic:'r4_bagua',troop:'icon_barracks',info:'gear_book_tactics_scroll',unknown:'icon_jade',effect:'icon_jade'
 });
+const warRasterBound=new Set();
+function nlhWarRasterUri(asset){return window.__RC_UI_ASSETS__?.[asset]||window.__NL_WAR_R51_ART__?.[asset]||'';}
+function nlhWarRasterValid(src){return typeof src==='string'&&/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(src);}
+function nlhWarBindRaster(asset){
+ if(warRasterBound.has(asset))return asset;
+ const src=nlhWarRasterUri(asset);
+ if(!nlhWarRasterValid(src))return asset==='icon_jade'?'':nlhWarBindRaster('icon_jade');
+ let style=document.getElementById('nl-war-raster-art');
+ if(!style){style=document.createElement('style');style.id='nl-war-raster-art';document.head.append(style);}
+ // One style rule per unique original asset; never serialize a data URI
+ // into all the troop slots or into the per-render hero roster markup.
+ style.sheet.insertRule('.war-raster-glyph[data-war-art="'+asset+'"]{background-image:url("'+src+'")}',style.sheet.cssRules.length);
+ warRasterBound.add(asset);return asset;
+}
 const warIconTones={single:'gold',row:'gold',column:'gold',all:'gold',back:'gold',double:'gold',heal:'jade',morale:'amber',moraleUp:'jade',moraleDown:'red',moraleGuard:'jade',moraleLock:'violet',damage:'gold',attackUp:'gold',attackDown:'red',shield:'jade',break:'red',control:'violet',silence:'violet',fire:'ember',poison:'venom',cleanse:'jade',leech:'red',crit:'gold',counter:'gold',magic:'violet',troop:'gold',info:'neutral',unknown:'neutral',effect:'neutral'};
 const warIconMechanics=Object.freeze({
  'periodic-poison':'poison','poison-transmission':'poison','periodic-burn':'fire','spreading-burn':'fire','fire-god':'fire',
@@ -1517,18 +1508,23 @@ const warIconMechanics=Object.freeze({
  'critical-increase':'crit','critical-damage-target':'crit','counter-increase':'counter','damage-triggered-counter':'counter'
 });
 const warLegacyIcons={burn:'fire',poison:'poison',daze:'control',stun:'control',silence:'silence',guard:'shield',heal:'heal'};
-function nlhWarIconKey(key){return Object.hasOwn(warIconPaths,key)?key:'effect';}
+function nlhWarIconKey(key){return Object.hasOwn(warIconArt,key)?key:'effect';}
 function nlhWarIcon(key){
  key=nlhWarIconKey(key);
- return '<svg class="war-tactical-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+warIconPaths[key]+'</svg>';
+ const asset=nlhWarBindRaster(warIconArt[key]);
+ return '<span class="war-tactical-glyph war-raster-glyph" data-war-art="'+asset+'" aria-hidden="true"></span>';
+}
+function nlhWarIconAttrs(t,focus=false){
+ const full=t.detail||t.label,key=nlhWarIconKey(t.icon);
+ return ' data-war-tactical-icon="'+key+'" data-war-icon-label="'+hsEsc(t.label)+'" data-war-icon-note="'+hsEsc(full)+'" data-tone="'+warIconTones[key]+'"'+(focus?' tabindex="0"':'')+' role="img" aria-label="'+hsEsc(full)+'" title="'+hsEsc(full)+'"';
 }
 function nlhWarToken(icon,label,value,detail){return {icon:nlhWarIconKey(icon),label:String(label),value:String(value||''),detail:String(detail||label)};}
 function nlhWarChip(t,compact=false){
- const key=nlhWarIconKey(t.icon),full=t.detail||t.label;
- return '<span class="war-tactical-chip'+(compact?' war-tactical-compact':'')+'" data-war-tactical-icon="'+key+'" data-war-icon-label="'+hsEsc(t.label)+'" data-war-icon-note="'+hsEsc(full)+'" data-tone="'+warIconTones[key]+'" tabindex="0" role="img" aria-label="'+hsEsc(full)+'" title="'+hsEsc(full)+'">'+nlhWarIcon(key)+(compact?'':'<span class="war-chip-label">'+hsEsc(t.label)+'</span>')+(t.value?'<b>'+hsEsc(t.value)+'</b>':'')+'</span>';
+ const key=nlhWarIconKey(t.icon);
+ return '<span class="war-tactical-chip'+(compact?' war-tactical-compact':'')+'"'+nlhWarIconAttrs(t,true)+'>'+nlhWarIcon(key)+'</span>';
 }
 function nlhWarChipStrip(tokens,compact=false){
- const list=Array.isArray(tokens)?tokens:[],shown=compact?list.slice(0,2):list;
+ const list=Array.isArray(tokens)?tokens:[],shown=compact?list.slice(0,4):list;
  return '<div class="war-tactical-strip'+(compact?' war-tactical-compact-strip':'')+'">'+shown.map(t=>nlhWarChip(t,compact)).join('')+(shown.length<list.length?nlhWarChip(nlhWarToken('info','Hiệu ứng bổ sung','+'+(list.length-shown.length),list.slice(shown.length).map(t=>t.detail).join(' · ')),true):'')+'</div>';
 }
 function nlhWarNormalPattern(u){
@@ -1541,7 +1537,13 @@ function nlhWarPatternToken(m){
 }
 function nlhWarSlotMarks(skill,u){
  const sk=Object.hasOwn(warImpactLabels,skill?.pattern)?skill.pattern:'unknown',np=nlhWarNormalPattern(u);
- return '<span class="war-slot-marks" aria-hidden="true"><i data-war-slot-kind="skill" data-pattern="'+sk+'">'+nlhWarIcon(sk)+'</i><i data-war-slot-kind="normal" data-pattern="'+np+'">'+nlhWarIcon(np)+'</i></span>';
+ const kind=sk==='heal'?'heal':sk==='morale'?'morale':skill?.kind==='magic'?'magic':'damage';
+ const skillNote=(skill?.name||'Chưa xác minh')+' · '+warImpactLabels[sk]+(skill?.cost!=null?' · '+skill.cost+' SK':'')+' · P2 quyết định mục tiêu thật.';
+ const normalNote=(u?btTroop(u):'Chưa xác minh')+' · '+warImpactLabels[np]+' · '+(u?btNormal(u):'Chưa xác minh');
+ const st=nlhWarToken(kind,'Chiến pháp','',skillNote),nt=nlhWarToken('troop','Đánh thường','',normalNote);
+ // The marks are children of the native slot button. They can be hovered,
+ // but have no independent focus or mutation handler; clicks bubble.
+ return '<span class="war-slot-marks"><i data-war-slot-kind="skill" data-pattern="'+sk+'"'+nlhWarIconAttrs(st)+'>'+nlhWarIcon(st.icon)+'</i><i data-war-slot-kind="normal" data-pattern="'+np+'"'+nlhWarIconAttrs(nt)+'>'+nlhWarIcon(nt.icon)+'</i></span>';
 }
 
 function nlhWarSkillDescriptor(u){
@@ -1651,12 +1653,13 @@ function nlhWarImpactShort(m){
  return pattern;
 }
 function nlhWarImpactInline(models){
- // FORMATION-01.7: one visual card per actual mechanic, no duplicated
- // name/target rows. Keep the exact model in the established detail action.
  const wrap=document.createElement('section');wrap.className='war-impact-inline war-intel-unified';
- wrap.innerHTML='<header><b>CHIẾN THUẬT</b><button type="button" data-war-impact-open aria-label="Xem bản đồ tác động chi tiết">'+nlhWarIcon('all')+' Chi tiết ›</button></header><div class="war-impact-compare">'+models.map((m,i)=>{
+ wrap.innerHTML='<header><b>CHIẾN THUẬT</b><button type="button" data-war-impact-open data-war-icon-label="Bản đồ tác động" data-war-icon-note="Mở đầy đủ phạm vi, hiệu ứng, số lượt, tỷ lệ và nguồn của hai cơ chế." data-war-tactical-icon="all" aria-label="Xem bản đồ tác động chi tiết">'+nlhWarIcon('all')+' Chi tiết ›</button></header><div class="war-impact-compare">'+models.map((m,i)=>{
   const pattern=nlhWarImpactShort(m),side=m.side==='ally'?'ally':'enemy';
-  return '<div class="war-impact-mini '+(i===0?'nlux-intel-skill':'war-intel-troop')+'" data-war-intel-mechanic="'+(i===0?'skill':'normal')+'"><div class="war-intel-mechanic-map">'+nlhWarImpactGrid(m,nlhWarImpactDefault(m),side)+'</div><div class="war-intel-mechanic-copy"><small class="war-mechanic-kicker">'+(i===0?'CHIẾN PHÁP':'ĐÁNH THƯỜNG')+'</small><b class="war-mechanic-name">'+hsEsc(m.name)+'</b><span class="war-pattern-title">'+nlhWarIcon(nlhWarPatternToken(m).icon)+hsEsc(pattern)+(m.cost!=null?' <em>'+hsEsc(m.cost)+' SK</em>':'')+'</span>'+nlhWarChipStrip((m.icons||[]).filter(t=>t.icon!=='single'),true)+'</div><span class="war-mechanic-source" hidden>'+hsEsc(m.origin||'')+'</span></div>';
+  const range=nlhWarToken(nlhWarPatternToken(m).icon,'Phạm vi · '+pattern,'',pattern+' · '+(warImpactTargets[m.mode]||'Mục tiêu thật do P2 quyết định')+' · Ô sáng là minh họa.');
+  const tokens=(m.icons||[]).filter(t=>t.icon!=='single');
+  if(m.cost!=null)tokens.unshift(nlhWarToken('morale','Sĩ khí thi triển',m.cost+' SK','Sĩ khí thi triển: '+m.cost+' SK'));
+  return '<div class="war-impact-mini '+(i===0?'nlux-intel-skill':'war-intel-troop')+'" data-war-intel-mechanic="'+(i===0?'skill':'normal')+'"><div class="war-intel-mechanic-map"'+nlhWarIconAttrs(range,true)+'>'+nlhWarImpactGrid(m,nlhWarImpactDefault(m),side)+'</div><div class="war-intel-mechanic-copy"><small class="war-mechanic-kicker">'+(i===0?'CHIẾN PHÁP':'ĐÁNH THƯỜNG')+'</small><b class="war-mechanic-name">'+hsEsc(m.name)+'</b>'+nlhWarChipStrip(tokens,true)+'</div><span class="war-mechanic-pattern" hidden>'+hsEsc(pattern)+'</span><span class="war-mechanic-source" hidden>'+hsEsc(m.origin||'')+'</span></div>';
  }).join('')+'</div><small class="war-impact-note">Ô sáng = phạm vi mẫu.</small>';
  wrap.querySelector('[data-war-impact-open]').dataset.warImpactModels=JSON.stringify(models);
  return wrap;
@@ -1693,7 +1696,7 @@ document.addEventListener('click',e=>{
  if(!b||!b.closest('[data-war-room="1"]'))return;
  try{const models=JSON.parse(b.dataset.warImpactModels||'[]');const id=b.closest('[data-war-room="1"]').dataset.warSelected;nlhWarImpactOpen(models,nlhHero(id).name);}catch(_){/* Invalid display data cannot affect native state. */}
 });
-if(window.__P2_ENABLE_QA__)window.__NL_WAR_IMPACT_QA__=Object.freeze({cells:nlhWarImpactCells,defaultAnchor:nlhWarImpactDefault,iconKeys:()=>Object.keys(warIconPaths),effectIcon:mechanic=>warIconMechanics[mechanic]||'effect'});
+if(window.__P2_ENABLE_QA__)window.__NL_WAR_IMPACT_QA__=Object.freeze({cells:nlhWarImpactCells,defaultAnchor:nlhWarImpactDefault,iconKeys:()=>Object.keys(warIconArt),effectIcon:mechanic=>warIconMechanics[mechanic]||'effect',rasterInventory:()=>Object.entries(warIconArt).map(([icon,asset])=>({icon,asset,valid:nlhWarRasterValid(nlhWarRasterUri(asset))}))});
 
 function nlhWarOpenPlans(){
  if(battle||document.querySelector('.war-plan-dialog'))return;
@@ -1755,7 +1758,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-war-plan
   ['[data-bux-plan]','Chiến thuật','Chọn phương án của trận pháp hiện hành. Xếp theo mẫu là thao tác riêng.']
  ];
  function payload(a,title){
-  if(a.matches('[data-war-icon-label]'))return {heading:a.dataset.warIconLabel,note:a.dataset.warIconNote,icon:a.dataset.warTacticalIcon};
+  if(a.matches('[data-war-icon-label]'))return {heading:a.dataset.warIconLabel,note:a.dataset.warIconNote,icon:a.dataset.warTacticalIcon,tone:a.dataset.tone==='red'?'warn':'gold'};
   if(a.matches('[data-slot]')){
    const i=Number(a.dataset.slot),name=txt(a,'.nl-deploy-name>b'),lane=['Hậu quân','Trung quân','Tiền quân'][i%3];
    const marks=a.querySelector('.war-slot-marks'),sk=marks?.querySelector('[data-war-slot-kind="skill"]')?.dataset.pattern,np=marks?.querySelector('[data-war-slot-kind="normal"]')?.dataset.pattern;
@@ -1777,7 +1780,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-war-plan
    return {heading:label+' · '+txt(a,'b'),note:detail[label]||''};
   }
   if(a.matches('[data-war-intel-mechanic]')){
-   return {heading:txt(a,'.war-mechanic-name'),meta:a.dataset.warIntelMechanic==='skill'?'Chiến pháp':'Binh chủng · đánh thường',rows:[['Phạm vi',txt(a,'.war-pattern-title')],['Nguồn',txt(a,'.war-mechanic-source')]],note:'Mở Chi tiết để xem đầy đủ hiệu ứng, phạm vi mẫu và điều kiện P2.'};
+   return {heading:txt(a,'.war-mechanic-name'),meta:a.dataset.warIntelMechanic==='skill'?'Chiến pháp':'Binh chủng · đánh thường',rows:[['Phạm vi',txt(a,'.war-mechanic-pattern')],['Nguồn',txt(a,'.war-mechanic-source')]],note:'Mở Chi tiết để xem đầy đủ hiệu ứng, phạm vi mẫu và điều kiện P2.'};
   }
   if(a.matches('.nlux-intel-skill'))return {heading:txt(a,'b'),meta:'Chiến pháp của tướng đang chọn',rows:[['Phạm vi',txt(a,':scope>span')],['Nguồn',a.querySelector('.war-skill-origin')?.getAttribute('title')||''],['Sĩ khí',txt(a,'.war-skill-origin'),'morale']],note:'Sơ đồ chỉ minh họa phạm vi. P2 xác định mục tiêu và hiệu quả thực tế.'};
   if(a.matches('.war-intel-troop'))return {heading:'Đánh thường',note:txt(a,'span')};
@@ -1833,7 +1836,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-war-plan
  // Observe only actual native changes after the established event owner.
  function pulse(el){if(!el)return;el.classList.add('war-ui-pulse');setTimeout(()=>el.classList.remove('war-ui-pulse'),700);}
  window.addEventListener('click',e=>{
-  const a=anchor(e.target);if(target)hide();if(!a)return;mutedUntil=performance.now()+350;
+  const hit=anchor(e.target),a=hit?.closest('[data-slot],[data-choose-hero],[data-bux-arrange]')||hit;if(target)hide();if(!a)return;mutedUntil=performance.now()+350;
   if(a.matches('[data-war-plan-id]')){requestAnimationFrame(()=>{if(a.isConnected&&a.getAttribute('aria-pressed')==='true')pulse(a);});return;}
   if(!a.matches('[data-slot],[data-choose-hero],[data-bux-arrange]')||a.disabled)return;
   const before=game.slots.slice(),previous=selectedHero;

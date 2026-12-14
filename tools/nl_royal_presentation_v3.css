@@ -4181,3 +4181,43 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-empty-compact>.war-tactical-glyph{width:25px!important;height:25px!important;color:#dfc58d}
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-empty-compact>span{max-width:210px;color:#bfcbb4;font-size:11px!important}
 }
+
+/* FORMATION-01.8 — raster art only. Existing painted originals, no line SVG.
+   Hide all effect captions and coefficients until hover/focus. */
+.war-raster-glyph{display:inline-block!important;box-sizing:border-box!important;background-repeat:no-repeat!important;background-position:center!important;background-size:contain!important;vertical-align:middle;flex:0 0 auto;pointer-events:none!important}
+.war-tactical-chip,.war-tactical-chip.war-tactical-compact{padding:1px!important;gap:0!important;line-height:0!important;min-width:0!important;min-height:0!important;border-radius:4px!important;border:1px solid #a88e5a55!important;background:linear-gradient(145deg,#272a21,#131f18)!important;box-shadow:0 1px 3px #080e0a80!important;cursor:help;flex:0 0 auto}
+.war-tactical-chip[data-tone="jade"]{border-color:#80b48b9c!important}
+.war-tactical-chip[data-tone="red"],.war-tactical-chip[data-tone="ember"]{border-color:#ce806dba!important}
+.war-tactical-chip[data-tone="violet"]{border-color:#9f90bfb5!important}
+.war-tactical-chip[data-tone="venom"]{border-color:#a6be7aa8!important}
+.war-tactical-chip[data-tone="neutral"]{border-color:#88958180!important}
+.war-tactical-chip:hover,.war-tactical-chip:focus-visible{outline:1px solid #f4d18c!important;outline-offset:2px!important;border-color:#f0cf8c!important;background:#293d2c!important}
+.war-tactical-chip .war-raster-glyph{width:36px!important;height:36px!important}
+.war-tactical-chip.war-tactical-compact .war-raster-glyph{width:26px!important;height:26px!important}
+.war-tactical-strip{gap:5px!important}
+.war-tactical-compact-strip{gap:4px!important;min-height:0!important}
+.war-tactical-chip [data-war-art^="r4_"]{background-size:cover!important;border-radius:3px}
+.war-tactical-chip:is([data-war-tactical-icon="moraleUp"],[data-war-tactical-icon="attackUp"])::after,
+.war-tactical-chip:is([data-war-tactical-icon="moraleDown"],[data-war-tactical-icon="attackDown"])::after{content:'';position:absolute;right:2px;bottom:2px;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;filter:drop-shadow(0 1px 1px #000);pointer-events:none}
+.war-tactical-chip:is([data-war-tactical-icon="moraleUp"],[data-war-tactical-icon="attackUp"])::after{border-bottom:7px solid #a7dda5}
+.war-tactical-chip:is([data-war-tactical-icon="moraleDown"],[data-war-tactical-icon="attackDown"])::after{border-top:7px solid #f69c85}
+.war-ui-tooltip .war-tooltip-glyph-head{grid-template-columns:42px minmax(0,1fr)!important;column-gap:7px!important;min-height:40px}
+.war-ui-tooltip .war-tooltip-glyph-head>.war-raster-glyph{width:40px!important;height:40px!important}
+.war-ui-tooltip .war-tooltip-glyph-label>.war-raster-glyph{width:18px!important;height:18px!important}
+.war-impact-dialog .war-impact-effects .war-tactical-strip{gap:7px!important;margin:5px 0!important}
+.war-impact-dialog .war-impact-effects .war-tactical-chip .war-raster-glyph{width:42px!important;height:42px!important}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-slot-marks{right:27px;top:2px;gap:3px;pointer-events:none!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-slot-marks>i{width:27px!important;height:27px!important;background:#14231bd9!important;pointer-events:auto!important;cursor:help;border-radius:4px!important;box-shadow:0 1px 3px #0009!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-slot-marks>i[data-war-slot-kind="skill"]{border-color:#d8ba7b99!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-slot-marks>i[data-war-slot-kind="normal"]{border-color:#91ba9799!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-slot-marks>i:hover{outline:1px solid #efd496!important;outline-offset:1px}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-slot-marks .war-raster-glyph{width:24px!important;height:24px!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-mechanic-copy .war-tactical-compact-strip{gap:3px!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-mechanic-map{cursor:help;outline-offset:2px;border-radius:3px}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-mechanic-map:focus-visible,#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-mechanic-map:hover{outline:1px solid #e8cc8c}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-mechanic-map .war-impact-board>small{display:none!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-facts-compact .war-raster-glyph{width:18px!important;height:18px!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-unified [data-war-impact-open] .war-raster-glyph{width:20px!important;height:20px!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .nlux-board-legend .war-raster-glyph{width:17px!important;height:17px!important}
+}

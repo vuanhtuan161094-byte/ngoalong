@@ -3,6 +3,9 @@
 (()=>{
 'use strict';
 const artUris=__NL_R51_ART__, palette={fire:['#ff6936','#3c140f'],dragon:['#55e8ad','#10372d'],bagua:['#f7c56e','#423014'],flame:['#ff743b','#3c140f'],slash:['#efb84c','#423014'],comet:['#81dafa','#102a3b'],lotus:['#3ce4a6','#10372d'],glint:['#b487ff','#291a38']};
+// Read-only art references for the formation tooltip/insignia; no duplicate
+// image bytes, no new combat hook and no changes to draw/resolve timing.
+window.__NL_WAR_R51_ART__=Object.freeze({r4_fire:artUris.r4_fire,r4_bagua:artUris.r4_bagua,r4_dragon:artUris.r4_dragon});
 const originals={scene:drawScene,battle:drawBattle};
 const cache=new Map(), featherCache=new WeakMap();
 let owner=null, flow=null, mode='adaptive',seenCasts=new Set(),skipped=null;
