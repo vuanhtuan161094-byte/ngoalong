@@ -3990,3 +3990,45 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"][data-war-selected] .nlux-intel-body{flex:1 1 auto!important;min-height:0!important;align-content:start!important;overflow:auto;scrollbar-width:thin}
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"][data-war-selected] .nlux-position-actions{flex:0 0 auto!important;position:relative!important;padding-top:4px;border-top:1px solid #ad986844}
 }
+
+/* FORMATION-01.3 — tactical UI micro-effects; scoped, geometry-neutral. */
+.war-ui-tooltip{position:fixed;z-index:100000;box-sizing:border-box;width:max-content;max-width:310px;overflow:hidden;pointer-events:none!important;padding:10px 12px;color:#eee7d4;background:linear-gradient(150deg,#303b30,#1b2721 48%,#141d18);border:1px solid #c4a66d;border-radius:6px;box-shadow:0 8px 26px #090e0bcc,inset 0 0 0 1px #e5ca8b20;font:12px/1.4 system-ui;text-align:left;animation:warUiTipIn .12s ease-out both}
+.war-ui-tooltip[data-tone="ready"]{border-color:#91b998}.war-ui-tooltip[data-tone="warn"]{border-color:#d49a72}
+.war-ui-tooltip header{display:grid;gap:3px;padding:0 0 7px;border-bottom:1px solid #c4a66d55;margin:0 0 6px}
+.war-ui-tooltip header:has(img){grid-template-columns:46px minmax(0,1fr);column-gap:9px;align-items:center}
+.war-ui-tooltip header img{width:46px;height:52px;grid-row:1/3;object-fit:cover;object-position:center 20%;border:1px solid #b99b63;border-radius:4px}
+.war-ui-tooltip header b{font:700 16px/1.15 Georgia,serif;color:#f9dfa3;overflow-wrap:anywhere}
+.war-ui-tooltip header small{font:11px/1.2 system-ui;color:#bbd4bc;overflow-wrap:anywhere}
+.war-ui-tooltip dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 9px}
+.war-ui-tooltip dt{color:#b9c5ae}.war-ui-tooltip dd{margin:0;color:#fff1ce;text-align:right;overflow-wrap:anywhere;font-weight:600;font-variant-numeric:tabular-nums}
+.war-ui-tooltip p{margin:7px 0 0;color:#dfd5bd;overflow-wrap:anywhere}
+@keyframes warUiTipIn{from{opacity:0}to{opacity:1}}
+@keyframes warUiArrival{from{opacity:.95;transform:scale(.88)}to{opacity:0;transform:scale(1.04)}}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] :is(.nl-deploy-position,.nl-deploy-card,.nl-deploy-launch,[data-war-plans],.nlux-roster-search button,[data-bux-arrange]){transition:background-color .14s,border-color .14s,box-shadow .14s}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .nl-deploy-grid .nl-deploy-position.occupied:hover{background:radial-gradient(ellipse at 57% 55%,#b4d19e70 0 34%,#c9b57920 58%,transparent 73%)!important;border-color:#dfc58980!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .nl-deploy-grid .nl-deploy-position.bux-selected{background:radial-gradient(ellipse at 55% 52%,#b6c99572 0 33%,#d8b36832 61%,transparent 85%)!important;outline-color:#ffe4a5!important;box-shadow:inset 0 0 15px #eac67f58!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .nl-deploy-grid .nl-deploy-position:not(.bux-selected):hover{border-color:#f4d391!important;box-shadow:inset 0 0 20px #d5b66a44!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .nl-deploy-card:hover{border-color:#d8b975!important;background-color:#3a4c38!important;box-shadow:inset 0 0 12px #dfbf792e!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .nl-deploy-card.selected{box-shadow:inset 0 0 14px #eecb7852!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] :is(.nl-deploy-position,.nl-deploy-card).war-ui-pulse::after{content:'';position:absolute;inset:2px;z-index:5;border:2px solid #ffe0a0;border-radius:5px;box-shadow:inset 0 0 12px #f2cc7c99,0 0 8px #eacb7280;pointer-events:none;animation:warUiArrival .48s ease-out both}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .nlux-deploy-summary>span{border-color:#c6ab6a66!important;background:linear-gradient(155deg,#344334,#1b2921)!important;box-shadow:inset 0 1px #eacb6f20}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] :is([data-war-plans],.nlux-roster-search button:not(:disabled)){background:linear-gradient(180deg,#4a5340,#28382c)!important;border-color:#bba16e!important;color:#f5e1ad!important;border-radius:4px!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] :is([data-war-plans],.nlux-roster-search button:not(:disabled)):hover{background:linear-gradient(180deg,#5c6449,#3b4d37)!important;border-color:#f2d59a!important;color:#fff3d4!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] [data-nl-deploy-route]{background:linear-gradient(180deg,#f2d59b,#c19b5c)!important;color:#291c0e!important;border-color:#f5dfaa!important;box-shadow:inset 0 1px #fff0c480!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] [data-nl-deploy-route]:hover{background:linear-gradient(180deg,#ffe5ae,#d8af66)!important;box-shadow:inset 0 1px #fff3d1,0 0 9px #eac57d42!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] :is([data-nlux-roster-query],[tabindex="0"]):focus-visible{outline:2px solid #e6cd95!important;outline-offset:-2px!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] :is(.e01-modifier,.nlux-deploy-summary>span,.nlux-intel-skill,.war-intel-troop,.e01-provenance):hover{cursor:help}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .e01-modifier:hover{background:#304132!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-mask i[data-war-mask-on="true"]{box-shadow:inset 0 1px #ffe5aa66}
+.war-plan-dialog .war-plan-cards button{position:relative;transition:background-color .14s,border-color .14s}
+.war-plan-dialog .war-plan-cards button:hover{border-color:#f2d39b;background:#45523d}
+.war-plan-dialog .war-plan-cards button[aria-pressed="true"]{background:linear-gradient(155deg,#5b6545,#3b4933);box-shadow:inset 0 0 12px #ead09535}
+.war-plan-dialog .war-mask i[data-war-mask-on="true"]{background:linear-gradient(150deg,#ebcf89,#ad8950);border-color:#f0d99c}
+.war-plan-dialog button.war-ui-pulse::after{content:'';position:absolute;inset:2px;z-index:5;border:2px solid #ffe0a0;border-radius:5px;box-shadow:inset 0 0 12px #f2cc7c99;pointer-events:none;animation:warUiArrival .48s ease-out both}
+}
+@media(prefers-reduced-motion:reduce){
+.war-ui-tooltip{animation:none!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] :is(.nl-deploy-position,.nl-deploy-card,.nl-deploy-launch,[data-war-plans],.nlux-roster-search button,[data-bux-arrange]),.war-plan-dialog .war-plan-cards button{transition:none!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] :is(.nl-deploy-position,.nl-deploy-card).war-ui-pulse::after,.war-plan-dialog button.war-ui-pulse::after{animation:none!important;content:none!important}
+}

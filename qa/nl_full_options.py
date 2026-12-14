@@ -194,8 +194,36 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                 with Image.open(io.BytesIO(page.screenshot(full_page=False))) as im: frames.append(im.convert('RGB'))
             before=page.evaluate("()=>{const g=__P2_QA__.getGame();return {slots:g.slots,formation:g.formation,plan:g.p3PresetId}}")
             frame()
-            root.locator('.nl-deploy-position.occupied').first.click()
+            # FORMATION-01.3: real hover, exact content, keyboard and cleanup.
+            hovered=root.locator('.nl-deploy-position.occupied').first
+            hero_name=hovered.locator('.nl-deploy-name>b').inner_text()
+            troop_name=hovered.locator('.nl-deploy-name>small').inner_text()
+            native_title=hovered.get_attribute('title')
+            page.mouse.move(5,5)
+            page.wait_for_timeout(400)
+            hovered.hover()
+            tip=page.locator('#nl-war-ui-tooltip[role="tooltip"]')
+            tip.wait_for(state='visible',timeout=3000)
+            assert tip.locator('header>b').inner_text()==hero_name
+            assert troop_name in tip.inner_text()
+            hover_receipt=hovered.evaluate("""a=>{const t=document.querySelector('#nl-war-ui-tooltip'),r=t.getBoundingClientRect(),b=a.getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return {single:document.querySelectorAll('#nl-war-ui-tooltip').length===1,within:r.x>=0&&r.y>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1,transparent:getComputedStyle(t).pointerEvents==='none',targetHit:!!hit&&a.contains(hit),described:(a.getAttribute('aria-describedby')||'').includes(t.id)};}""")
+            assert all(hover_receipt.values()),hover_receipt
+            shot('formation-war-tooltip','#nl-war-ui-tooltip')
+            page.mouse.move(5,5)
+            tip.wait_for(state='detached',timeout=3000)
+            assert hovered.get_attribute('title')==native_title
+            roster_card=root.locator('.nl-deploy-card:not(.nl-pane-hidden)').first
+            roster_card.focus()
+            tip.wait_for(state='visible',timeout=3000)
+            assert tip.locator('header>b').inner_text()==roster_card.locator('.nl-deploy-card-copy>b').inner_text()
+            page.keyboard.press('Escape')
+            tip.wait_for(state='detached',timeout=3000)
+            assert page.evaluate("()=>{const g=__P2_QA__.getGame();return {slots:g.slots,formation:g.formation,plan:g.p3PresetId}}")==before
+            hovered.click()
             root.locator('.war-intel-troop').wait_for(state='visible')
+            root.locator('.nl-deploy-position.bux-selected.war-ui-pulse').wait_for(state='visible',timeout=3000)
+            assert root.locator('.nl-deploy-position.bux-selected').evaluate("a=>getComputedStyle(a,'::after').pointerEvents==='none'||matchMedia('(prefers-reduced-motion:reduce)').matches")
+            hover_receipt.update({'keyboard':True,'escapeCleanup':True,'nativeTitleRestored':True,'readOnly':True,'selectedPulse':True})
             shot('formation-war-selected','[data-war-room="1"]')
             frame()
             # Auto-scroll is not proof of a visible action. Test both states.
@@ -233,7 +261,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             video=out.parent/'video'/'FULL-formation-war-room.gif'
             video.parent.mkdir(parents=True,exist_ok=True)
             frames[0].save(video,save_all=True,append_images=frames[1:],duration=1100,loop=0,optimize=True)
-            report['formationWarRoom']={'nativeRegistry':len(order),'filteredActive':expected,'previewNoChange':True,'selectedActionsCollapsed':collapsed,'selectedActionsExpanded':expanded,'gif':'video/'+video.name}
+            report['formationWarRoom']={'nativeRegistry':len(order),'filteredActive':expected,'previewNoChange':True,'selectedActionsCollapsed':collapsed,'selectedActionsExpanded':expanded,'gif':'video/'+video.name,'tooltipFeedback':hover_receipt}
             # FA06: drive the real controls and compare every filtered page
             # against the native roster/troop state, never against the filter itself.
             oracle={row['id']:row for row in page.evaluate("()=>__NL_WAR_ROSTER_QA__()")}
@@ -566,7 +594,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
     mandatory={*('main-'+t for t in MAIN_TABS),*('hero-'+s for s in HERO_SYSTEMS),
                *('city-'+b for b in ('palace','farm','market','mine','academy','barracks','tavern','walls')),
                'city-context-farm','city-management','city-management-filtered',
-               'formation-war-selected','formation-war-plans','formation-war-filtered',
+               'formation-war-selected','formation-war-plans','formation-war-filtered','formation-war-tooltip',
                'D03-full-seven-slots','D02-full-warehouse','D04-cap-minus-one','D04-max-settled',
                *('campaign-stage-'+str(i) for i in (2,5,8,12,16,20,24,28)),
                'battle-live','battle-result','battle-replay','battle-reports','global-menu'}

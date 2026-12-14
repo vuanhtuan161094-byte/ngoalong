@@ -1492,6 +1492,121 @@ function nlhWarOpenPlans(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-war-plans]');if(b&&!b.disabled)nlhWarOpenPlans();});
 
+
+// FORMATION-01.3 — contextual RPG tooltip and native action feedback.
+// One lazily created tooltip; no simulation, idle loop, new asset or render.
+(()=>{
+ const rootSelector='#view .nl-command-deployment[data-war-room="1"]:not(.nl-pane-hidden)',dialogSelector='.war-plan-dialog[open]';
+ const desktop=matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)');
+ const selector='[data-slot],[data-choose-hero],[data-war-plans],[data-bux-arrange],[data-bux-remove],[data-bux-clear-selection],[data-bt-deploy-inspect],[data-nl-deploy-route],[data-nl-deploy-army],[data-war-roster-step],[data-war-clear-filter],[data-nlux-roster-query],[data-war-roster-state],[data-war-roster-troop],[data-nl-command-formation],[data-bux-plan],.e01-modifier,.nlux-deploy-summary>span,.nlux-intel-skill,.war-intel-troop,.e01-provenance,[data-war-plan-id],[data-war-apply-plan]';
+ const txt=(el,sel)=>el.querySelector(sel)?.textContent.trim()||'';
+ let target=null,tip=null,timer=0,oldTitle=null,mutedUntil=0;
+ function anchor(el){if(!desktop.matches)return null;const a=el?.closest?.(selector);return a&&(a.closest(rootSelector)||a.closest(dialogSelector))?a:null;}
+ const help=[
+  ['[data-war-plans]','Đổi mẫu trận','Xem 29 mẫu thuộc 11 họ trận pháp. Xem trước không thay đổi đội hình.'],
+  ['[data-war-apply-plan]','Chọn phương án','Áp dụng mẫu đã chọn; không tự xếp lại tướng.'],
+  ['[data-bux-arrange]','Xếp theo mẫu','Sắp xếp lại các tướng đang xuất trận vào vị trí mẫu. Không bổ sung tướng dự bị.'],
+  ['[data-bux-remove]','Rút tướng','Rút tướng đã chọn khỏi trận vị, không giải tán võ tướng.'],
+  ['[data-bux-clear-selection]','Bỏ chọn','Đóng lựa chọn; không thay đổi đội hình.'],
+  ['[data-bt-deploy-inspect]','Chi tiết tướng','Mở hồ sơ chiến đấu của tướng đang chọn.'],
+  ['[data-nl-deploy-route]','Tiếp tục chinh phạt','Mở chuẩn bị chiến dịch với đội hình hiện tại. Chưa bắt đầu trận đánh.'],
+  ['[data-nl-deploy-army]','Đổi binh chủng','Mở chức năng binh chủng native; không đổi quân tại đây.'],
+  ['[data-war-roster-step]','Đổi trang võ tướng','Chuyển trang trong danh sách đã lọc.'],
+  ['[data-war-clear-filter]','Xóa bộ lọc','Khôi phục toàn bộ võ tướng sở hữu; không thay đổi trận vị.'],
+  ['[data-nlux-roster-query]','Tìm võ tướng','Tìm theo tên hoặc ID; hỗ trợ tên không dấu.'],
+  ['[data-war-roster-state]','Trạng thái võ tướng','Lọc xuất trận, dự bị, đủ quân hoặc thiếu quân.'],
+  ['[data-war-roster-troop]','Binh chủng','Lọc theo tên binh chủng thực tế của tướng.'],
+  ['[data-nl-command-formation]','Trận pháp','Chọn họ trận pháp; không tự di chuyển tướng.'],
+  ['[data-bux-plan]','Chiến thuật','Chọn phương án của trận pháp hiện hành. Xếp theo mẫu là thao tác riêng.']
+ ];
+ function payload(a,title){
+  if(a.matches('[data-slot]')){
+   const i=Number(a.dataset.slot),name=txt(a,'.nl-deploy-name>b'),lane=['Hậu quân','Trung quân','Tiền quân'][i%3];
+   return {heading:name||'Trận vị '+(i+1),meta:'Ô '+(i+1)+' · '+lane,rows:name?[['Binh chủng',txt(a,'.nl-deploy-name>small')],['Quân số',txt(a,'.war-unit-count')],['Chiến pháp',txt(a,'.bt-deploy-skill')]]:[],note:name?(title||'').replace(name+' · ',''):(a.dataset.nluxSuggested==='true'?'Vị trí trong mẫu trận pháp hiện tại. ':'')+'Chọn võ tướng trước, sau đó chọn ô để bố trí.',tone:a.dataset.buxReady==='0'?'warn':name?'ready':'gold',portrait:!!name};
+  }
+  if(a.matches('[data-choose-hero]')){
+   const id=a.dataset.chooseHero,d=game.hero[id],name=txt(a,'.nl-deploy-card-copy>b')||nlhHero(id).name,slot=game.slots.indexOf(id);
+   return {heading:name,meta:slot>=0?'Đang xuất trận · ô '+(slot+1):'Tướng dự bị',rows:[['Cấp',nlhFmt(d?.level||1)],['Binh chủng',nlhDeployTroopName(id)],['Quân số',nlhFmt(d?.troops||0)]],note:'Chọn tướng để xem chiến pháp và bố trí trận vị.',tone:Number(d?.troops)>=30?'ready':'warn',portrait:true};
+  }
+  if(a.matches('[data-war-plan-id]')){
+   const p=P3_PRESETS.find(p=>p.id===a.dataset.warPlanId),f=p&&FORMATIONS[p.formation];if(!p||!f)return null;
+   const rows=[['Vị trí mẫu',p.slots.map(i=>i+1).join(' · ')]];
+   for(const [k,label] of [['atk','Công'],['def','Thủ'],['int','Mưu'],['crit','Bạo kích']])if(Number.isFinite(f[k]))rows.push([label,(f[k]>0?'+':'')+Number((100*f[k]).toFixed(2)).toLocaleString('vi-VN')+'%']);
+   return {heading:p.title,meta:'Xem trước trận hình · P2',rows,note:(f.desc||'')+' Chọn mẫu không tự di chuyển tướng.'};
+  }
+  if(a.matches('.e01-modifier')){const v=Number(a.dataset.value);return {heading:txt(a,'span')+' '+txt(a,'b'),meta:'Hiệu quả trận pháp · P2',note:'Hệ số trận pháp hiện hành, không phải cấp trận hoặc chỉ số trang bị riêng.',tone:v<0?'warn':v>0?'ready':'gold'};}
+  if(a.matches('.nlux-deploy-summary>span')){
+   const label=txt(a,'small'),detail={'SẴN SÀNG':'Số tướng xuất trận có ít nhất 30 quân theo điều kiện sẵn sàng hiện hành.','BINH LỰC':'Tổng quân số của các tướng đang xuất trận.','DỰ BỊ':'Quân dự bị hiện có; không tính vào binh lực xuất trận.'};
+   return {heading:label+' · '+txt(a,'b'),note:detail[label]||''};
+  }
+  if(a.matches('.nlux-intel-skill'))return {heading:txt(a,'b'),meta:'Chiến pháp của tướng đang chọn',rows:[['Phạm vi',txt(a,':scope>span')],['Nguồn / sĩ khí',txt(a,'.war-skill-origin')]],note:'Sơ đồ chỉ minh họa phạm vi. P2 xác định mục tiêu và hiệu quả thực tế.'};
+  if(a.matches('.war-intel-troop'))return {heading:'Đánh thường',note:txt(a,'span')};
+  if(a.matches('.e01-provenance'))return {heading:'Hệ số P2 hiện hành',note:'Chưa có cấp trận riêng. Trận hình sử dụng các hệ số native đã có.'};
+  const row=help.find(([s])=>a.matches(s));return row?{heading:row[1],note:row[2]+(a.disabled?' Thao tác hiện không khả dụng.':''),tone:a.disabled?'warn':'gold'}:null;
+ }
+ function hide(){
+  clearTimeout(timer);timer=0;
+  if(target){
+   if(oldTitle!==null&&!target.hasAttribute('title'))target.setAttribute('title',oldTitle);
+   const desc=(target.getAttribute('aria-describedby')||'').split(/\s+/).filter(x=>x&&x!=='nl-war-ui-tooltip');
+   if(desc.length)target.setAttribute('aria-describedby',desc.join(' '));else target.removeAttribute('aria-describedby');
+  }
+  target=null;oldTitle=null;if(tip)tip.remove();
+ }
+ function show(a){
+  if(a!==target||!a.isConnected||!anchor(a)||!a.getClientRects().length){hide();return;}
+  const d=payload(a,oldTitle);if(!d){hide();return;}
+  if(!tip){tip=document.createElement('div');tip.id='nl-war-ui-tooltip';tip.className='war-ui-tooltip';tip.setAttribute('role','tooltip');}
+  const head=document.createElement('header'),name=document.createElement('b');name.textContent=d.heading;
+  const img=d.portrait&&a.querySelector('.nl-native-hero-portrait');
+  if(img?.getAttribute('src')){const portrait=document.createElement('img');portrait.src=img.getAttribute('src');portrait.alt='';head.append(portrait);}
+  head.append(name);if(d.meta){const m=document.createElement('small');m.textContent=d.meta;head.append(m);}
+  tip.replaceChildren(head);tip.dataset.tone=d.tone||'gold';
+  if(d.rows?.some(row=>row[1])){
+   const dl=document.createElement('dl');
+   for(const [label,value] of d.rows){if(!value)continue;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;dl.append(dt,dd);}
+   tip.append(dl);
+  }
+  if(d.note){const p=document.createElement('p');p.textContent=d.note;tip.append(p);}
+  const dlg=a.closest(dialogSelector),bounds=dlg?dlg.getBoundingClientRect():{left:0,top:0,right:innerWidth,bottom:innerHeight};
+  const left=Math.max(8,bounds.left+8),right=Math.min(innerWidth-8,bounds.right-8),top=Math.max(8,bounds.top+8),bottom=Math.min(innerHeight-8,bounds.bottom-8);
+  tip.style.maxWidth=Math.max(120,Math.min(310,right-left))+'px';tip.style.maxHeight=Math.max(40,bottom-top)+'px';
+  tip.style.left=left+'px';tip.style.top=top+'px';tip.style.visibility='hidden';(dlg||document.body).append(tip);
+  const r=a.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,gap=10;let x,y;
+  if(r.right+gap+w<=right){x=r.right+gap;y=r.top+(r.height-h)/2;}
+  else if(r.left-gap-w>=left){x=r.left-gap-w;y=r.top+(r.height-h)/2;}
+  else{x=r.left+(r.width-w)/2;y=r.top-gap-h>=top?r.top-gap-h:r.bottom+gap;}
+  tip.style.left=Math.max(left,Math.min(x,right-w))+'px';tip.style.top=Math.max(top,Math.min(y,bottom-h))+'px';tip.style.visibility='visible';
+  const desc=new Set((a.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean));desc.add(tip.id);a.setAttribute('aria-describedby',[...desc].join(' '));
+ }
+ function enter(a,delay){if(!a||target===a||performance.now()<mutedUntil)return;hide();target=a;oldTitle=a.getAttribute('title');if(oldTitle!==null)a.removeAttribute('title');timer=setTimeout(()=>show(a),delay);}
+ document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')enter(anchor(e.target),180);});
+ document.addEventListener('pointerout',e=>{if(target&&target.contains(e.target)&&!target.contains(e.relatedTarget))hide();});
+ document.addEventListener('focusin',e=>enter(anchor(e.target),100));
+ document.addEventListener('focusout',e=>{if(target&&target.contains(e.target)&&!target.contains(e.relatedTarget))hide();});
+ window.addEventListener('pointerdown',()=>{if(target){mutedUntil=performance.now()+350;hide();}},true);
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')hide();},true);
+ window.addEventListener('resize',hide);
+ document.addEventListener('scroll',()=>{if(target)hide();},true);
+ document.addEventListener('nl:screen-page-changed',()=>{if(target)hide();});
+ // Observe only actual native changes after the established event owner.
+ function pulse(el){if(!el)return;el.classList.add('war-ui-pulse');setTimeout(()=>el.classList.remove('war-ui-pulse'),700);}
+ window.addEventListener('click',e=>{
+  const a=anchor(e.target);if(target)hide();if(!a)return;mutedUntil=performance.now()+350;
+  if(a.matches('[data-war-plan-id]')){requestAnimationFrame(()=>{if(a.isConnected&&a.getAttribute('aria-pressed')==='true')pulse(a);});return;}
+  if(!a.matches('[data-slot],[data-choose-hero],[data-bux-arrange]')||a.disabled)return;
+  const before=game.slots.slice(),previous=selectedHero;
+  requestAnimationFrame(()=>{
+   const root=document.querySelector(rootSelector);if(!root)return;
+   game.slots.forEach((id,i)=>{if(id!==before[i])pulse(root.querySelector('[data-slot="'+i+'"]'));});
+   if(selectedHero&&selectedHero!==previous){
+    const i=game.slots.indexOf(selectedHero);if(i>=0)pulse(root.querySelector('[data-slot="'+i+'"]'));
+    pulse([...root.querySelectorAll('[data-choose-hero]')].find(b=>b.dataset.chooseHero===selectedHero));
+   }
+  });
+ },true);
+})();
+
 function nlhDeployPortrait(button,id,lazy=false,late=false){
  const src=window.__NL_HERO_PORTRAIT__(id);
  if(!src){const mark=document.createElement('span');mark.className='e04-deploy-no-art';mark.textContent='Chưa có ảnh riêng';button.append(mark);return;}
@@ -1777,6 +1892,11 @@ if(nlhPreviousFormation)renderFormation=function(){
   if(stash&&index>=pageSize)stash.content.append(button);else pick.append(button);
  }
  if(stash)pick.append(stash);
+ if(warDesktop){
+  // Secondary facts remain available to keyboard and mouse; no new controls.
+  for(const el of shell.querySelectorAll('.e01-modifier,.nlux-deploy-summary>span,.nlux-intel-skill,.war-intel-troop,.e01-provenance'))el.tabIndex=0;
+  const provenance=shell.querySelector('.e01-provenance');if(provenance)provenance.textContent='Hệ số P2 hiện hành';
+ }
  old.replaceWith(shell);
  const serializeStart=performance.now(),composed=t.innerHTML;
  if(window.__P2_ENABLE_QA__&&warDesktop)window.__NL_WAR_RENDER_METRICS__={isolated,sourceChars:html.length,parsedChars:end-start,parseMs:Math.round(parseMs*10)/10,serializeMs:Math.round((performance.now()-serializeStart)*10)/10,registry:buttons.length,inertCards:stash?buttons.length-pageSize:0,lateArt:warWindow};
