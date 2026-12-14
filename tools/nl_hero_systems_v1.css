@@ -773,3 +773,11 @@
 
 /* Exact source icons, presentation only. Preserve compact native controls. */
 #app #view .nl-source-skill-icon,#app #view .nl-source-material-icon{display:inline-block;width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:5px;border-radius:3px;flex:none}
+
+/* AF-R3 exact-name skill illustration; preserve native slot geometry. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ .nlh-ux-skill-preview>.af-skill-heading,.war-impact-title>.af-skill-heading{display:flex!important;align-items:center;gap:7px;min-width:0}
+ .af-skill-heading>.af-skill-art{display:inline-block;flex:0 0 42px;width:42px!important;height:42px!important;background-size:cover!important;background-position:center;border:1px solid #d4b579;box-sizing:border-box;border-radius:4px;box-shadow:0 1px 4px #0b1511aa}
+ .af-skill-heading>.af-skill-label{font:inherit!important;color:inherit!important;min-width:0;overflow-wrap:anywhere}
+ .war-slot-marks .af-skill-art,.war-tooltip-glyph-head .af-skill-art{background-size:cover!important}
+}

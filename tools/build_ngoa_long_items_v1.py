@@ -403,6 +403,31 @@ def payload(private_wly2=None) -> str:
     print("NL HERO ART COVERAGE:", json.dumps({"runtimeIds":len(runtime_roster), "portraitCovered":len(runtime_roster)-len(missing_portrait),
           "characterCovered":len(runtime_roster)-len(missing_character), "missingPortrait":missing_portrait,
           "missingCharacter":missing_character,"unusedArtIds":unused_art_ids}, ensure_ascii=False))
+    # AF-R3: only reviewed, exact-name source illustrations enter the offline build.
+    from base64 import b64decode
+    from re import fullmatch
+    import hashlib
+    af_pack = json.loads((ROOT / "assets/ngoalong/asset_factory/r3/skill-art-runtime.json").read_text(encoding="utf-8"))
+    af_skill_art = af_pack["art"]
+    af_source_names = {
+        st["skill"]["name"] for h in content_c["mobileHeroSource"]["details"].values()
+        for st in h.get("stages", []) if isinstance(st.get("skill"), dict) and st["skill"].get("name")
+    }
+    if af_pack.get("schemaVersion") != 1 or not af_skill_art or not set(af_skill_art).issubset(af_source_names):
+        raise ValueError("AF-R3 skill source registry mismatch")
+    af_ids = set()
+    af_total_bytes = 0
+    for name, row in af_skill_art.items():
+        uri = row["uri"]
+        if not fullmatch(r"[A-Z0-9-]+", row["id"]) or row["id"] in af_ids or not uri.startswith("data:image/webp;base64,"):
+            raise ValueError("AF-R3 invalid asset identity: " + name)
+        pixels = b64decode(uri.split(",", 1)[1], validate=True)
+        if pixels[:4] != b"RIFF" or pixels[8:12] != b"WEBP" or hashlib.sha256(pixels).hexdigest() != row["sha256"]:
+            raise ValueError("AF-R3 asset bytes/hash mismatch: " + name)
+        af_ids.add(row["id"])
+        af_total_bytes += len(pixels)
+    if af_total_bytes > 2_000_000:
+        raise ValueError("AF-R3 offline payload budget exceeded")
     hero_systems = (TOOLS / "nl_hero_systems_v1.js").read_text(encoding="utf-8")
     hero_style = (TOOLS / "nl_hero_systems_v1.css").read_text(encoding="utf-8") + "\n" + (TOOLS / "nl_imperial_design.css").read_text(encoding="utf-8")
     rc_root = ROOT / "assets/ngoalong/ui/royal-crimson"
@@ -523,7 +548,7 @@ def payload(private_wly2=None) -> str:
         raise ValueError("F02 R18 incomplete approved assets")
     # Owner: full-body cards are source-only. Validate and retain their files, never embed them.
     del r18_pack["fullbody"]
-    rc_runtime = "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + "window.__NL_F02_CHAPTER_ART__=" + js_json(f02_art) + ";\n" + "window.__NL_F02_MODULAR__=" + js_json(f02_pack) + ";\n" + "window.__NL_F02_R18__=" + js_json(r18_pack) + ";\n" + item_art
+    rc_runtime = "window.__NL_AF_SKILL_ART__=" + js_json(af_skill_art) + ";\n" + "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + "window.__NL_F02_CHAPTER_ART__=" + js_json(f02_art) + ";\n" + "window.__NL_F02_MODULAR__=" + js_json(f02_pack) + ";\n" + "window.__NL_F02_R18__=" + js_json(r18_pack) + ";\n" + item_art
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")
     if any(hero_systems.count(marker) != 1 for marker in placeholders) or "</script" in hero_systems.lower() or "</style" in hero_style.lower():
         raise ValueError("Invalid hero systems source or art/style placeholder")

@@ -3,6 +3,29 @@
 let nlCampaignTrainBatch;
 (()=>{'use strict';
 const NL_HS=__NL_HERO_SYSTEM_CONFIG__, NL_HS_ART_PACK=__NL_HERO_ART__;
+// AF-R3: original raster illustrations, presentation only. No combat or Save mutations.
+const AF_SKILL_ART=window.__NL_AF_SKILL_ART__||{}, afArtBound=new Set();
+function nlhAfGlyph(asset,uri,extra=''){
+ if(typeof uri!=='string'||!/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(uri)||!/^[a-zA-Z0-9:_-]+$/.test(asset))return '';
+ if(!afArtBound.has(asset)){
+  let style=document.getElementById('nl-af-skill-raster');
+  if(!style){style=document.createElement('style');style.id='nl-af-skill-raster';document.head.append(style);}
+  style.sheet.insertRule('.af-skill-art[data-war-art="'+asset+'"]{background-image:url("'+uri+'")}',style.sheet.cssRules.length);
+  afArtBound.add(asset);
+ }
+ return '<span class="war-tactical-glyph war-raster-glyph af-skill-art" data-war-art="'+asset+'" '+extra+' aria-hidden="true"></span>';
+}
+function nlhAfSkillArt(name){
+ if(typeof name!=='string'||!Object.hasOwn(AF_SKILL_ART,name))return '';
+ const row=AF_SKILL_ART[name];
+ return nlhAfGlyph('af-skill-'+row.id,row.uri,'data-af-skill-name="'+hsEsc(name)+'" data-af-skill-art="'+hsEsc(row.id)+'"');
+}
+function nlhAfEliteNormalArt(u){
+ const id=String(u?.nlMobileElite?.id||'');if(!/^\d+$/.test(id))return '';
+ const pack=window.__NL_PREMIUM_ICONS__||{},ref=pack.eliteSkillIconRefs?.[id+':0'];if(!ref)return '';
+ const pair=pack.sourceIconFileRefs?.[ref],uri=pack.sourceIconExtra?.[ref]||(Array.isArray(pair)&&pair[0]==='skill'?pack.skill?.[pair[1]]:'');
+ return nlhAfGlyph('af-elite-'+id+'-0',uri,'data-af-elite-normal="'+id+'"');
+}
 const NL_HS_ART=NL_HS_ART_PACK.pool?Object.fromEntries(Object.entries(NL_HS_ART_PACK.refs).map(([id,m])=>[id,Object.fromEntries(Object.entries(m).map(([kind,i])=>[kind,NL_HS_ART_PACK.pool[i]]))])):NL_HS_ART_PACK;
 if(NL_HS.schemaVersion!==1||NL_HS.systems?.length!==12||Object.keys(NL_HS.materialCatalog||{}).length!==10)
   throw new Error('NL-HERO-SYSTEMS: source database drift');
@@ -867,7 +890,7 @@ function nlhUXSkillReadout(id){
 }
 function nlhUXSkillMarkup(id){
  const s=nlhUXSkillReadout(id);
- return '<div class="nlh-ux-skill-preview"><small>'+(s.quality?hsEsc(s.quality)+' · ':'')+(s.provenance==='quality'?'Chiến pháp theo phẩm chất':'Chiến pháp nền / dự kiến')+'</small><b>'+hsEsc(s.name)+'</b>'+(s.mechanics?'<p>'+hsEsc(s.mechanics)+'</p>':'')+'<small>'+hsEsc(s.note)+'</small>'+(s.sourceDescription?'<details><summary>Mô tả nguồn</summary><p>'+hsEsc(s.sourceDescription)+'</p></details>':'')+'</div>';
+ return '<div class="nlh-ux-skill-preview"><small>'+(s.quality?hsEsc(s.quality)+' · ':'')+(s.provenance==='quality'?'Chiến pháp theo phẩm chất':'Chiến pháp nền / dự kiến')+'</small><b class="af-skill-heading">'+(matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches?nlhAfSkillArt(s.name):'')+'<span class="af-skill-label">'+hsEsc(s.name)+'</span></b>'+(s.mechanics?'<p>'+hsEsc(s.mechanics)+'</p>':'')+'<small>'+hsEsc(s.note)+'</small>'+(s.sourceDescription?'<details><summary>Mô tả nguồn</summary><p>'+hsEsc(s.sourceDescription)+'</p></details>':'')+'</div>';
 }
 function nlhSkillPanel(id){
  const exact=typeof nlMobileHeroApi!=='undefined'?nlMobileHeroApi?.skill(id):null;
@@ -1553,7 +1576,7 @@ function nlhWarSlotMarks(skill,u){
  const st=nlhWarToken(kind,'Chiến pháp','',skillNote),nt=nlhWarToken(normalKind,'Đánh thường','',normalNote);
  // The marks are children of the native slot button. They can be hovered,
  // but have no independent focus or mutation handler; clicks bubble.
- return '<span class="war-slot-marks"><i data-war-slot-kind="skill" data-pattern="'+sk+'"'+nlhWarIconAttrs(st)+'>'+nlhWarIcon(st.icon)+'</i><i data-war-slot-kind="normal" data-pattern="'+np+'"'+nlhWarIconAttrs(nt)+'>'+nlhWarIcon(nt.icon)+'</i></span>';
+ return '<span class="war-slot-marks"><i data-war-slot-kind="skill" data-pattern="'+sk+'"'+nlhWarIconAttrs(st)+'>'+(nlhAfSkillArt(skill?.name)||nlhWarIcon(st.icon))+'</i><i data-war-slot-kind="normal" data-pattern="'+np+'"'+nlhWarIconAttrs(nt)+'>'+(nlhAfEliteNormalArt(u)||nlhWarIcon(nt.icon))+'</i></span>';
 }
 
 function nlhWarSkillDescriptor(u){
@@ -1686,7 +1709,7 @@ function nlhWarImpactOpen(models,name){
   const target=warImpactTargets[m.mode]|| (m.pattern==='unknown'||m.pattern==='double'||m.side==='ally'?'Theo điều kiện P2 · chưa xác minh ô cụ thể':'Xung quanh mục tiêu chính do P2 chọn');
   const expanded=!!card.querySelector('.war-impact-detail[open]');
   const notes=m.effects?.length?nlhWarChipStrip(m.icons||[])+'<details class="war-impact-detail"'+(expanded?' open':'')+'><summary>Thông số & nguồn</summary><ul>'+m.effects.map(s=>'<li>'+hsEsc(s)+'</li>').join('')+'</ul><small class="war-impact-source">'+hsEsc(m.origin)+(m.classification?' · '+hsEsc(m.classification):'')+'</small></details>':'<p>Chưa xác minh hiệu ứng phụ.</p><small class="war-impact-source">'+hsEsc(m.origin)+'</small>';
-  card.innerHTML='<div class="war-impact-title"><small>'+hsEsc(m.title)+'</small><h3>'+hsEsc(m.name)+'</h3><strong class="war-pattern-title">'+nlhWarIcon(nlhWarPatternToken(m).icon)+hsEsc(nlhWarImpactShort(m))+'</strong><span>'+hsEsc([m.kind,m.cost!=null?m.cost+' SK':'',m.noHealing?'Không trực tiếp hồi HP':''].filter(Boolean).join(' · '))+'</span></div><div class="war-impact-boards">'+boards.map(side=>nlhWarImpactGrid(m,a,side,true)).join('')+'</div><p class="war-impact-target">'+hsEsc(target)+'</p><section class="war-impact-effects"><b>Hiệu ứng</b>'+notes+'</section>';
+  card.innerHTML='<div class="war-impact-title"><small>'+hsEsc(m.title)+'</small><h3 class="af-skill-heading af-skill-heading-detail">'+(i===0?nlhAfSkillArt(m.name):'')+'<span class="af-skill-label">'+hsEsc(m.name)+'</span></h3><strong class="war-pattern-title">'+nlhWarIcon(nlhWarPatternToken(m).icon)+hsEsc(nlhWarImpactShort(m))+'</strong><span>'+hsEsc([m.kind,m.cost!=null?m.cost+' SK':'',m.noHealing?'Không trực tiếp hồi HP':''].filter(Boolean).join(' · '))+'</span></div><div class="war-impact-boards">'+boards.map(side=>nlhWarImpactGrid(m,a,side,true)).join('')+'</div><p class="war-impact-target">'+hsEsc(target)+'</p><section class="war-impact-effects"><b>Hiệu ứng</b>'+notes+'</section>';
   if(animate){card.classList.add('war-impact-animate');setTimeout(()=>card.classList.remove('war-impact-animate'),450);}
  }
  models.forEach((_,i)=>paint(i,true));
@@ -1813,7 +1836,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-war-plan
   const head=document.createElement('header'),name=document.createElement('b');name.textContent=d.heading;
   const img=d.portrait&&a.querySelector('.nl-native-hero-portrait');
   if(img?.getAttribute('src')){const portrait=document.createElement('img');portrait.src=img.getAttribute('src');portrait.alt='';head.append(portrait);}
-  if(d.icon){head.classList.add('war-tooltip-glyph-head');head.insertAdjacentHTML('beforeend',nlhWarIcon(d.icon));}
+  if(d.icon){head.classList.add('war-tooltip-glyph-head');const af=a.querySelector(':scope>.af-skill-art');if(af)head.append(af.cloneNode(true));else head.insertAdjacentHTML('beforeend',nlhWarIcon(d.icon));}
   head.append(name);if(d.meta){const m=document.createElement('small');m.textContent=d.meta;head.append(m);}
   tip.replaceChildren(head);tip.dataset.tone=d.tone||'gold';
   if(d.rows?.some(row=>row[1])){

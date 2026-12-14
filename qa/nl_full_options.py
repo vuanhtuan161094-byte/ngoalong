@@ -260,6 +260,19 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             # mirrored spatial shapes, never a simulated P2 action.
             models=root.locator('[data-war-impact-open]').evaluate("b=>JSON.parse(b.dataset.warImpactModels)")
             assert len(models)==2 and models[0]['title']=='Chiến pháp' and models[1]['title']=='Binh chủng · đánh thường'
+            # AF-R3: exact descriptor-name artwork and native elite source identity.
+            af_receipt=root.evaluate("""r=>{
+              const pack=window.__NL_AF_SKILL_ART__||{};
+              const rows=[...r.querySelectorAll('.nl-deploy-position.occupied')].map(e=>{
+                const name=e.querySelector('.bt-deploy-skill')?.textContent||'',a=e.querySelector('[data-war-slot-kind="skill"] .af-skill-art'),normal=e.querySelector('[data-war-slot-kind="normal"] .af-skill-art'),expected=Object.hasOwn(pack,name)?pack[name]:null;
+                return {name,expected:expected?.id||null,observed:a?.dataset.afSkillArt||null,exact:expected?!!a&&a.dataset.afSkillArt===expected.id&&a.dataset.afSkillName===name:!a,normalElite:normal?.dataset.afEliteNormal||null};
+              });
+              return {packCount:Object.keys(pack).length,rows};
+            }""")
+            assert af_receipt['packCount']==79 and af_receipt['rows'],af_receipt
+            assert all(row['exact'] for row in af_receipt['rows']),af_receipt
+            assert any(row['expected'] for row in af_receipt['rows']),af_receipt
+            report['performance']['assetFactorySkillArt']=af_receipt
             if models[1]['name']=='Hồng Hoang Thần Thương' and models[1]['origin']=='Kế hoạch đánh thường Tinh Nhuệ':
                 assert models[1]['pattern']=='single' and models[1]['side']=='enemy', models[1]
             assert root.locator('.war-impact-mini').count()==2
@@ -296,6 +309,8 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             tip.wait_for(state='visible',timeout=3000)
             assert tip.locator('header>b').inner_text()=='Chiến pháp'
             assert tip.locator('p').inner_text()==mark.get_attribute('data-war-icon-note')
+            if mark.locator('.af-skill-art').count():
+                assert tip.locator('.af-skill-art').get_attribute('data-war-art')==mark.locator('.af-skill-art').get_attribute('data-war-art')
             assert mark.evaluate("e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&e.contains(hit)&&!!hit.closest('[data-slot]');}")
             shot('formation-war-slot-icon-tooltip','[data-war-room="1"]')
             page.mouse.move(5,5)
@@ -306,6 +321,9 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             impact_dialog=page.locator('.war-impact-dialog[open]')
             impact_dialog.wait_for(state='visible')
             assert impact_dialog.locator('[data-war-impact-card]').count()==2
+            af_expected=page.evaluate("(name)=>window.__NL_AF_SKILL_ART__?.[name]?.id||null",models[0]['name'])
+            if af_expected:
+                assert impact_dialog.locator('[data-war-impact-card="0"] .af-skill-art').get_attribute('data-af-skill-art')==af_expected
             for board in impact_dialog.locator('.war-impact-board').all():
                 expected_order=[2,1,0,5,4,3,8,7,6] if board.get_attribute('data-war-impact-side')=='enemy' else list(range(9))
                 assert board.locator('[data-war-impact-slot]').evaluate_all("els=>els.map(e=>Number(e.dataset.warImpactSlot))")==expected_order
