@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "baseline": "1deb55e7a26f1b1fed98861e4dba26629871684a",
-  "scope": "read-only existing art mapping; not owner aesthetic approval; ordinary and elite namespaces separate",
+  "scope": "existing art and DTA02 partial candidate mapping; owner aesthetic acceptance pending; ordinary and elite namespaces separate",
   "sourceTroopSha256": "4651f561e568627472608a60d84e0f0bbb79a424bf1171888699bbcc1761b906",
   "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
   "ordinaryCount": 225,
-  "exactOriginalCount": 18,
-  "representativeCount": 207,
+  "exactOriginalCount": 21,
+  "representativeCount": 204,
   "distinctOrdinaryRepresentativeModels": [
     "ARC02",
     "ARC03",
@@ -17,7 +17,6 @@
     "DRM03",
     "DRM04",
     "INF04",
-    "SPR02",
     "SPR03",
     "SPR04",
     "STR02",
@@ -35,6 +34,7 @@
     "INF02",
     "INF03",
     "SPR01",
+    "SPR02",
     "STR01",
     "SUP01",
     "SUP02"
@@ -168,10 +168,14 @@
       "role": "spear",
       "tier": 1,
       "iconFilename": "348fd010-33ae-46ce-a37b-32054f5fc50e.117ba.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR02",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR02"
+      "binding": "original-source-id",
+      "modelId": "dta02_16",
+      "pack": "DTA02",
+      "fallbackModel": "SPR02",
+      "artStatus": "VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00"
+      ]
     },
     {
       "id": "17",
@@ -179,10 +183,14 @@
       "role": "spear",
       "tier": 1,
       "iconFilename": "67f041ef-7cae-451c-bfd4-bd445b57805d.82f51.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR02",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR02"
+      "binding": "original-source-id",
+      "modelId": "dta02_17",
+      "pack": "DTA02",
+      "fallbackModel": "SPR02",
+      "artStatus": "VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00"
+      ]
     },
     {
       "id": "18",
@@ -212,10 +220,14 @@
       "role": "archer",
       "tier": 1,
       "iconFilename": "a007c8a5-c02a-4676-8cdf-ae587e6e9c36.1fc4c.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC02",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC02"
+      "binding": "original-source-id",
+      "modelId": "dta02_20",
+      "pack": "DTA02",
+      "fallbackModel": "ARC02",
+      "artStatus": "VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00"
+      ]
     },
     {
       "id": "21",
@@ -2706,5 +2718,11 @@
     "R06 vector rejected",
     "historical R07-R10 superseded or quarantined",
     "P4.1 and WLY2 legacy fallbacks preserved; not exact Mobile identities"
+  ],
+  "dta02CandidateBaseline": "8f2d786f99e223cfd962874c52730aed3187d2b4",
+  "dta02CandidateIds": [
+    "16",
+    "17",
+    "20"
   ]
 }

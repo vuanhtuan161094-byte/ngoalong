@@ -50,4 +50,19 @@ def build_pack(root:Path):
     # R16 is complete; Quan Van uses its exact independent original frame.
     # All unmapped IDs keep the existing art.
     assert len(out)==18 and sum(len(v["frames"]) for v in out.values())==60
+    # DTA02 candidate: original isolated idle only; the renderer falls back to idle
+    # during genuine attack events. Keep all historical packs and HOLDs untouched.
+    dta=base/"troops_dta02"; m=load(dta/"manifest.json")
+    assert m["status"]=="PARTIAL_VISUAL_CANDIDATE_NOT_IN_GAME" and m["cell"]==[128,128]
+    assert hashlib.sha256((dta/"dta02_idle.webp").read_bytes()).hexdigest()==m["atlas_sha256"]
+    wanted={"16":("Trùng Thương","spear",2),"17":("Trùng Kích","spear",2),"20":("Nỏ Binh","archer",4)}
+    assert set(x["id"] for x in m["models"])==set(wanted) and len(m["models"])==3
+    assert set(m["hold_ids"])=={"60","61","62","63","66"}
+    for u in m["models"]:
+        sid=u["id"]; name,family,typ=wanted[sid]; row=source["units"][sid]
+        assert sid not in out and row["name"]==name and row["type"]==typ and row["tier"]==u["tier"]==1
+        assert u["role"]==family and u["status"]=="VISUAL_CANDIDATE" and u["pose"]=="idle"
+        out[sid]={"id":"dta02_"+sid,"sourceId":sid,"family":family,"pack":"DTA02",
+                  "frames":{"idle_00":frame(dta,"sprites/"+sid+"_idle.png",u["sprite_sha256"])}}
+    assert len(out)==21 and sum(len(v["frames"]) for v in out.values())==63
     return out

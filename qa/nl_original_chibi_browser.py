@@ -18,6 +18,14 @@ with sync_playwright() as p:
     }""",IDS)
     assert audit["excluded"] and audit["save"] and len(audit["rows"])==18
     assert all(r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["hash"]!=r["attack"]["hash"] for r in audit["rows"]),audit
+    candidate=page.evaluate("""()=>{
+      const d=__NL_ART_D2_QA__,q=__P2_QA__,before=JSON.stringify(q.getGame());
+      const rows=['16','17','20'].map(id=>{const u={nlMobileTroop:{id},team:'p'};return {id,idle:d.originalChibiProbe(u),attack:d.originalChibiProbe(u,true),binding:__NL_TROOP_ART_IDENTITY__(u)};});
+      return {rows,save:before===JSON.stringify(q.getGame()),held:['60','61','62','63','66'].every(id=>d.originalChibiResolve({nlMobileTroop:{id}})===null)};
+    }""")
+    assert candidate["save"] and candidate["held"] and len(candidate["rows"])==3,candidate
+    assert all(r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["pose"]==r["attack"]["pose"]=="idle_00" and r["binding"]["pack"]=="DTA02" and r["binding"]["modelId"]=="dta02_"+r["id"] for r in candidate["rows"]),candidate
+    print("DTA02 three isolated idle candidates, native attack fallback and HOLD",json.dumps(candidate),flush=True)
     page.evaluate("""()=>{const c=__NL_CONTENT_C_QA__,n=c.nextNpc();if(!n||!c.startNpc(n.n.id))throw Error('first native Mobile battle unavailable');const q=__P2_QA__;q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
     page.wait_for_function("()=>__P2_QA__.debugBattle()?.current?.attacker")
     # First real Mobile NPC has a pinned identity and original V6 portrait.
@@ -46,6 +54,6 @@ with sync_playwright() as p:
         page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
         page.screenshot(path=str(OUT/f"native-mobile-{ms}.png"))
     assert not errors,errors
-    (OUT/"report.json").write_text(json.dumps({"audit":audit,"actual":actual,"portrait":portrait,"errors":errors},indent=2))
+    (OUT/"report.json").write_text(json.dumps({"audit":audit,"dta02Candidate":candidate,"actual":actual,"portrait":portrait,"errors":errors},indent=2))
     print("PASS 18 exact original source bindings, native Mobile draw and Save/event invariants")
     browser.close()

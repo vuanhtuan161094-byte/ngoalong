@@ -81,7 +81,7 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   if(v.action==='hit'&&frames.hit)return 'hit';
   if(v.actor){
    if(t<220&&frames.attack_anticipation)return 'attack_anticipation';
-   if(t>=220&&t<650){if(v.action==='skill'&&frames.skill)return 'skill';return 'attack_contact';}
+   if(t>=220&&t<650){if(v.action==='skill'&&frames.skill)return 'skill';return frames.attack_contact?'attack_contact':'idle_00';}
    if(t>=650&&frames.attack_recovery)return 'attack_recovery';
   }
   return frames.idle_01&&Math.floor(now/330+offset)%2?'idle_01':'idle_00';
@@ -877,7 +877,7 @@ drawUnit=function(ctx,u,now){
 };
 if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  ready:()=>premiumReady()&&[...sheets.values()].every(ready)&&ready(fx)&&ready(p41)&&ready(p5)&&[...privateAtlases.values()].every(a=>ready(a.im)),count:()=>sheets.size,
- originalChibiReady:()=>Object.keys(originalChibi).length===18&&Object.values(originalChibi).every(originalReady),
+ originalChibiReady:()=>Object.keys(originalChibi).length===21&&Object.values(originalChibi).every(originalReady),
  originalChibiResolve:u=>originalModel(u)?.sourceId||null,
  originalChibiProbe:(u,action=false)=>{
   const m=originalModel(u);if(!originalReady(m))return null;
