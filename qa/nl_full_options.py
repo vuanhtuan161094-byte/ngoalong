@@ -251,6 +251,12 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             if models[1]['name']=='Hồng Hoang Thần Thương' and models[1]['origin']=='Kế hoạch đánh thường Tinh Nhuệ':
                 assert models[1]['pattern']=='single' and models[1]['side']=='enemy', models[1]
             assert root.locator('.war-impact-mini').count()==2
+            # FORMATION-01.6: every effect token retains its exact descriptor
+            # detail; semantic icons never infer new mechanics.
+            assert all([t['detail'] for t in m['icons']]==m['effects'] for m in models)
+            assert page.evaluate("""()=>{const q=__NL_WAR_IMPACT_QA__;return q.iconKeys().length>=24&&q.effectIcon('periodic-burn')==='fire'&&q.effectIcon('periodic-poison')==='poison'&&q.effectIcon('negative-morale-immunity')==='moraleGuard'&&q.effectIcon('unmapped-effect')==='effect'}""")
+            assert root.locator('.nl-deploy-position.occupied .war-slot-marks').count()==root.locator('.nl-deploy-position.occupied').count()
+            assert root.locator('.nl-deploy-position.occupied .war-slot-marks').evaluate_all("els=>els.every(e=>e.querySelectorAll('svg').length===2&&getComputedStyle(e).pointerEvents==='none')")
             assert page.evaluate("""()=>{const f=__NL_WAR_IMPACT_QA__.cells,e=(p,a)=>f({side:'enemy',pattern:p},a,'enemy').join(',');return e('row',1)==='0,1,2'&&e('column',1)==='1,4,7'&&e('row',7)==='6,7,8'&&e('back',3)==='0,3,6'&&e('all',4)==='0,1,2,3,4,5,6,7,8'&&e('single',6)==='6'&&e('double',4)===''&&e('unknown',4)===''&&f({title:'Chiến pháp',side:'enemy',pattern:'back'},3,'enemy').join(',')==='3'&&f({side:'ally',mode:'SELF',slot:2},4,'ally').join(',')==='2'&&f({side:'both',mode:'ALL_UNITS_EXCEPT_SELF',slot:4},4,'ally').length===8;}""")
             root.locator('[data-war-impact-open]').click()
             impact_dialog=page.locator('.war-impact-dialog[open]')
@@ -260,6 +266,32 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                 expected_order=[2,1,0,5,4,3,8,7,6] if board.get_attribute('data-war-impact-side')=='enemy' else list(range(9))
                 assert board.locator('[data-war-impact-slot]').evaluate_all("els=>els.map(e=>Number(e.dataset.warImpactSlot))")==expected_order
             shot('formation-war-impact','.war-impact-dialog[open]')
+            for i,model in enumerate(models):
+                card=impact_dialog.locator(f'[data-war-impact-card="{i}"]')
+                chips=card.locator('[data-war-tactical-icon]')
+                assert chips.count()==len(model['icons'])
+                assert chips.evaluate_all("els=>els.map(e=>e.getAttribute('aria-label'))")==model['effects']
+                assert chips.evaluate_all("els=>els.every(e=>e.querySelector('svg')&&e.tabIndex===0)")
+                if model['effects']:
+                    detail=card.locator('.war-impact-detail')
+                    assert detail.count()==1 and detail.get_attribute('open') is None
+                    detail.locator('summary').click()
+                    assert detail.locator('li').all_inner_texts()==model['effects']
+                    detail.locator('summary').click()
+            chip=impact_dialog.locator('[data-war-tactical-icon]').first
+            if chip.count():
+                page.mouse.move(5,5)
+                page.wait_for_timeout(400)
+                chip.focus()
+                tip.wait_for(state='visible',timeout=3000)
+                assert tip.locator('header>b').inner_text()==chip.get_attribute('data-war-icon-label')
+                assert tip.locator('p').inner_text()==chip.get_attribute('data-war-icon-note')
+                assert tip.evaluate("t=>{const r=t.getBoundingClientRect(),d=t.closest('dialog').getBoundingClientRect();return r.left>=d.left&&r.top>=d.top&&r.right<=d.right+1&&r.bottom<=d.bottom+1&&getComputedStyle(t).pointerEvents==='none';}")
+                shot('formation-war-icon-tooltip','.war-impact-dialog[open]')
+                impact_dialog.locator('[data-war-impact-close]').focus()
+                tip.wait_for(state='detached',timeout=3000)
+            shot('formation-war-icons','.war-impact-dialog[open]')
+            frame()
             selectable=impact_dialog.locator('[data-war-impact-slot]:not([disabled])[aria-pressed="false"]').first
             if selectable.count():
                 target=int(selectable.get_attribute('data-war-impact-slot'))
@@ -274,7 +306,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             impact_dialog.locator('[data-war-impact-close]').click()
             impact_dialog.wait_for(state='detached')
             assert page.evaluate("()=>{const g=__P2_QA__.getGame();return {slots:g.slots,formation:g.formation,plan:g.p3PresetId}}")==before
-            hover_receipt['impactReadout']={'models':models,'spatialOracle':True,'readOnly':True}
+            hover_receipt['impactReadout']={'models':models,'spatialOracle':True,'readOnly':True,'iconReceipt':{'semanticTokens':True,'fullDetailsRetained':True,'keyboardTooltip':True,'slotGlyphs':True}}
 
             # Auto-scroll is not proof of a visible action. Test both states.
             def selected_actions():
@@ -644,7 +676,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
     mandatory={*('main-'+t for t in MAIN_TABS),*('hero-'+s for s in HERO_SYSTEMS),
                *('city-'+b for b in ('palace','farm','market','mine','academy','barracks','tavern','walls')),
                'city-context-farm','city-management','city-management-filtered',
-               'formation-war-selected','formation-war-plans','formation-war-filtered','formation-war-tooltip','formation-war-impact','formation-war-impact-alt',
+               'formation-war-selected','formation-war-plans','formation-war-filtered','formation-war-tooltip','formation-war-impact','formation-war-impact-alt','formation-war-icons','formation-war-icon-tooltip',
                'D03-full-seven-slots','D02-full-warehouse','D04-cap-minus-one','D04-max-settled',
                *('campaign-stage-'+str(i) for i in (2,5,8,12,16,20,24,28)),
                'battle-live','battle-result','battle-replay','battle-reports','global-menu'}
