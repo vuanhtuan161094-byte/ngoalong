@@ -171,6 +171,6 @@
   const counts={equipment:rr.equipment.filter(x=>equipment(x)).length,items:rr.items.filter(x=>item(x)).length,seals:rr.seals.filter(()=>vector('seal')).length};
   if(counts.equipment!==rr.equipment.length||counts.items!==rr.items.length||counts.seals!==rr.seals.length)throw Error('Item art missing');
   const audit=()=>[...equipmentRecords.values()].map(rec=>{const binding=equipmentBinding(rec);return {id:rec.id,name:rec.name,slot:rec.slot,group:rec.group,level:rec.level??null,sourceId:rec.source?.sourceId||null,expectedSource:!!rec.source?.icon,binding:binding.binding,hasArt:!!binding.src,representativeSourceId:binding.representativeSourceId||null,representativeKey:binding.representativeKey||null,representativeMode:binding.representativeMode||null,reason:rec.source?.icon?(binding.binding==='generated-category'?'SOURCE_ASSET_UNAVAILABLE':'SOURCE_BOUND'):rec.source?'SOURCE_ICON_EMPTY':rec.group==='existing-game'?'PROJECT_ORIGINAL':'IDENTITY_OR_SLOT_CONFLICT'}});
-  window.__NL_ITEM_ART_QA__=Object.freeze({counts,icons:Object.keys(pack.icons),classification:'ID_BOUND_WITH_FAMILY_FALLBACK',audit});
+  window.__NL_ITEM_ART_QA__=Object.freeze({counts,icons:Object.keys(pack.icons),classification:'ID_BOUND_WITH_FAMILY_FALLBACK',audit,familyArt:()=>Object.fromEntries(Object.entries(pack.icons))});
  }
 })();

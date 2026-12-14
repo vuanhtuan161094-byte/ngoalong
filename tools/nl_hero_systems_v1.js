@@ -1508,7 +1508,8 @@ const warIconArt=Object.freeze({
  heal:'gear_artifact_pearl_necklace',morale:'gear_support_war_drum',moraleUp:'gear_support_war_drum',moraleDown:'gear_support_war_drum',moraleGuard:'gear_shield_dragon',moraleLock:'gear_artifact_command_seal',
  damage:'gear_weapon_sword',attackUp:'gear_weapon_glaive',attackDown:'gear_weapon_glaive',shield:'gear_shield_dragon',break:'gear_weapon_spear',
  control:'gear_artifact_command_seal',silence:'gear_book_tactics_scroll',fire:'r4_fire',poison:'gear_artifact_jade_ring',cleanse:'gear_book_feather_fan',leech:'gear_artifact_phoenix_hairpin',
- crit:'icon_campaign',counter:'gear_armor_bracers',magic:'r4_bagua',troop:'icon_barracks',info:'gear_book_tactics_scroll',unknown:'icon_jade',effect:'icon_jade'
+ crit:'icon_campaign',counter:'gear_armor_bracers',magic:'r4_bagua',troop:'icon_barracks',info:'gear_book_tactics_scroll',unknown:'icon_jade',effect:'icon_jade',
+ ...(window.__NL_AF_WAR_ICONS__||{})
 });
 const warRasterBound=new Set();
 function nlhWarRasterUri(asset){return window.__RC_UI_ASSETS__?.[asset]||window.__NL_WAR_R51_ART__?.[asset]||'';}

@@ -260,16 +260,22 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             # mirrored spatial shapes, never a simulated P2 action.
             models=root.locator('[data-war-impact-open]').evaluate("b=>JSON.parse(b.dataset.warImpactModels)")
             assert len(models)==2 and models[0]['title']=='Chiến pháp' and models[1]['title']=='Binh chủng · đánh thường'
-            # AF-R3: exact descriptor-name artwork and native elite source identity.
-            af_receipt=root.evaluate("""r=>{
+            # AF-R3/R4: preserve every original ID and verify the complete additive registry.
+            af_root=Path(__file__).resolve().parents[1]/"assets/ngoalong/asset_factory"
+            af_r3=json.loads((af_root/"r3/skill-art-runtime.json").read_text(encoding="utf-8"))["art"]
+            af_r4=json.loads((af_root/"r4/reviewed-bindings.json").read_text(encoding="utf-8"))["bindings"]
+            expected_af={name: {"id": row["id"], "sha256": row["sha256"]} for name,row in af_r3.items()}
+            expected_af.update({row["key"]: {"id":row["assetId"], "sha256":row["sha256"]} for row in af_r4 if row["kind"]=="heroSkill"})
+            af_receipt=root.evaluate("""async r=>{
               const pack=window.__NL_AF_SKILL_ART__||{};
               const rows=[...r.querySelectorAll('.nl-deploy-position.occupied')].map(e=>{
                 const name=e.querySelector('.bt-deploy-skill')?.textContent||'',a=e.querySelector('[data-war-slot-kind="skill"] .af-skill-art'),normal=e.querySelector('[data-war-slot-kind="normal"] .af-skill-art'),expected=Object.hasOwn(pack,name)?pack[name]:null;
                 return {name,expected:expected?.id||null,observed:a?.dataset.afSkillArt||null,exact:expected?!!a&&a.dataset.afSkillArt===expected.id&&a.dataset.afSkillName===name:!a,normalElite:normal?.dataset.afEliteNormal||null};
               });
-              return {packCount:Object.keys(pack).length,rows};
+              const entries=Object.entries(pack), decoded=await Promise.all(entries.map(async ([name,row])=>{try{const im=new Image();im.src=row.uri;await im.decode();return im.naturalWidth===128&&im.naturalHeight===128;}catch(_){return false;}}));
+              return {packCount:entries.length,rows,bindings:Object.fromEntries(entries.map(([name,row])=>[name,{id:row.id,sha256:row.sha256}])),decoded:decoded.filter(Boolean).length};
             }""")
-            assert af_receipt['packCount']==79 and af_receipt['rows'],af_receipt
+            assert af_receipt['packCount']==len(expected_af) and af_receipt['bindings']==expected_af and af_receipt['decoded']==len(expected_af) and af_receipt['rows'],af_receipt
             assert all(row['exact'] for row in af_receipt['rows']),af_receipt
             assert any(row['expected'] for row in af_receipt['rows']),af_receipt
             report['performance']['assetFactorySkillArt']=af_receipt
@@ -299,6 +305,13 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             assert root.locator('.nl-deploy-position.occupied .war-slot-marks').evaluate_all("els=>els.every(e=>e.querySelectorAll('.war-raster-glyph').length===2&&e.querySelectorAll('svg').length===0&&getComputedStyle(e).pointerEvents==='none'&&[...e.children].every(x=>getComputedStyle(x).pointerEvents==='auto'&&x.closest('[data-slot]')&&x.getAttribute('aria-label')))")
             inventory=page.evaluate("()=>__NL_WAR_IMPACT_QA__.rasterInventory()")
             assert len(inventory)==30 and all(x['valid'] for x in inventory),inventory
+            expected_war={row['key']:'af_r4_'+row['assetId'] for row in af_r4 if row['kind']=='warIcon'}
+            actual_war={row['icon']:row['asset'] for row in inventory}
+            assert all(actual_war.get(k)==v for k,v in expected_war.items()),inventory
+            expected_families=sorted(row['key'] for row in af_r4 if row['kind']=='itemFamily')
+            family_receipt=page.evaluate("""async keys=>{const art=window.__NL_ITEM_ART_QA__.familyArt(); const rows=await Promise.all(keys.map(async key=>{try{const src=art[key],im=new Image();im.src=src;await im.decode();return {key,valid:src.startsWith('data:image/webp;base64,')&&im.naturalWidth===128&&im.naturalHeight===128};}catch(_){return {key,valid:false};}}));return {count:Object.keys(art).length,rows};}""",expected_families)
+            assert family_receipt['count']==16 and [row['key'] for row in family_receipt['rows']]==expected_families and all(row['valid'] for row in family_receipt['rows']),family_receipt
+            report['performance']['assetFactoryR4']={'tacticalOverrides':expected_war,'families':family_receipt}
             assert root.locator('svg.war-tactical-glyph').count()==0
             assert root.locator('.war-tactical-chip').evaluate_all("els=>els.every(e=>e.textContent.trim()===''&&e.querySelector('.war-raster-glyph')&&e.getAttribute('aria-label'))")
             assert page.evaluate("""async()=>{const nodes=[...document.querySelectorAll('[data-war-room="1"] .war-raster-glyph')],images=[...new Set(nodes.map(e=>getComputedStyle(e).backgroundImage))];if(!images.length||images.some(s=>!s.startsWith('url("data:image/')))return false;return (await Promise.all(images.map(async s=>{try{const im=new Image();im.src=s.slice(5,-2);await im.decode();return im.naturalWidth>0&&im.naturalHeight>0;}catch(_){return false;}}))).every(Boolean);}""")

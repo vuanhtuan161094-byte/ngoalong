@@ -414,8 +414,12 @@ def payload(private_wly2=None) -> str:
     }
     if af_pack.get("schemaVersion") != 1 or not af_skill_art or not set(af_skill_art).issubset(af_source_names):
         raise ValueError("AF-R3 skill source registry mismatch")
+    # AF-R4 overlay: preserve R3 entries and source archive; embed reviewed crops only.
+    from nl_af_r4_assets import load_r4_assets
+    af_r4 = load_r4_assets(ROOT, af_pack, af_source_names)
+    af_skill_art = {**af_skill_art, **af_r4["skills"]}
     af_ids = set()
-    af_total_bytes = 0
+    af_total_bytes = af_r4["extraBytes"]
     for name, row in af_skill_art.items():
         uri = row["uri"]
         if not fullmatch(r"[A-Z0-9-]+", row["id"]) or row["id"] in af_ids or not uri.startswith("data:image/webp;base64,"):
@@ -437,6 +441,9 @@ def payload(private_wly2=None) -> str:
             hero_style += "\n@font-face{font-family:\"" + family + "\";src:url(data:font/ttf;base64," + b64encode(font.read_bytes()).decode("ascii") + ") format(\"truetype\");font-style:normal;font-weight:" + weight + ";font-display:swap;}"
     rc_pack = rc_root / "runtime.json"
     rc_assets = json.loads(rc_pack.read_text(encoding="utf-8")) if rc_pack.is_file() else {}
+    if set(rc_assets) & set(af_r4["warAssets"]):
+        raise ValueError("AF-R4 tactical art key collision")
+    rc_assets.update(af_r4["warAssets"])
     item_art_dir = rc_root / "item-art"
     item_art_registry = json.loads((item_art_dir / "registry.json").read_text(encoding="utf-8"))
     for group, rows in (("equipment", playable), ("items", item_playables)):
@@ -445,6 +452,10 @@ def payload(private_wly2=None) -> str:
     item_art_icons = {p.stem: "data:image/svg+xml;base64," + b64encode(p.read_bytes()).decode("ascii") for p in sorted(item_art_dir.glob("*.svg"))}
     if len(item_art_icons) != 16:
         raise ValueError("Item artwork family count drift")
+    # Only representative fallback families change; exact source-ID priority is untouched.
+    if set(af_r4["families"]) - set(item_art_icons):
+        raise ValueError("AF-R4 unknown item fallback family")
+    item_art_icons.update(af_r4["families"])
     item_art = (TOOLS / "nl_item_art_family.js").read_text(encoding="utf-8")
     if item_art.count("__NL_ITEM_ART_PACK__") != 1 or "</script" in item_art.lower():
         raise ValueError("Invalid original item artwork adapter")
@@ -547,7 +558,7 @@ def payload(private_wly2=None) -> str:
         raise ValueError("F02 R18 incomplete approved assets")
     # Owner: full-body cards are source-only. Validate and retain their files, never embed them.
     del r18_pack["fullbody"]
-    rc_runtime = "window.__NL_AF_SKILL_ART__=" + js_json(af_skill_art) + ";\n" + "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + "window.__NL_F02_CHAPTER_ART__=" + js_json(f02_art) + ";\n" + "window.__NL_F02_MODULAR__=" + js_json(f02_pack) + ";\n" + "window.__NL_F02_R18__=" + js_json(r18_pack) + ";\n" + item_art
+    rc_runtime = "window.__NL_AF_SKILL_ART__=" + js_json(af_skill_art) + ";\n" + "window.__NL_AF_WAR_ICONS__=" + js_json(af_r4["warKeys"]) + ";\n" + "window.__RC_UI_ASSETS__=" + js_json(rc_assets) + ";\n" + "window.__NL_F02_CHAPTER_ART__=" + js_json(f02_art) + ";\n" + "window.__NL_F02_MODULAR__=" + js_json(f02_pack) + ";\n" + "window.__NL_F02_R18__=" + js_json(r18_pack) + ";\n" + item_art
     placeholders = ("__NL_HERO_SYSTEM_CONFIG__", "__NL_HERO_ART__", "__NL_HERO_SYSTEM_STYLE__")
     if any(hero_systems.count(marker) != 1 for marker in placeholders) or "</script" in hero_systems.lower() or "</style" in hero_style.lower():
         raise ValueError("Invalid hero systems source or art/style placeholder")
