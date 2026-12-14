@@ -666,9 +666,33 @@ if(barracksRoot){
 }
 
 
+// FORMATION-01.9: a single large representative of the exact active battle model.
+// Crop transparent source padding once; never paint a miniature 9-soldier grid
+// in desktop War Room. The logical army, combat renderer and formation stay unchanged.
+const warShowcasePainted=new WeakMap();
+function paintWarTroopShowcase(c,ctx,appearance,model){
+ const original=originalModel(appearance),useOriginal=originalReady(original);
+ const image=useOriginal?originalImages.get(original.sourceId)?.idle_00:premiumImage;
+ if(!model||!ready(image)||(!useOriginal&&!premiumReady()))return false;
+ const [sw,sh]=useOriginal?[image.naturalWidth,image.naturalHeight]:premium48.cell;
+ const index=useOriginal?0:model.frames[0].index;
+ const sx=useOriginal?0:index%premium48.cols*sw,sy=useOriginal?0:Math.floor(index/premium48.cols)*sh;
+ const source=useOriginal?'original-chibi':'premium48';
+ const [cx,cy,cw,ch]=raidCrop(image,'war-showcase:'+source+':'+(useOriginal?original.sourceId:model.id),sx,sy,sw,sh);
+ const scale=Math.min((c.width-8)/cw,(c.height-8)/ch),w=cw*scale,h=ch*scale;
+ ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(image,sx+cx,sy+cy,cw,ch,(c.width-w)/2,(c.height-h)/2,w,h);
+ c.dataset.e01Model=model.id;c.dataset.e01ArtSource=source;c.dataset.e01Painted='1';
+ c.dataset.warShowcaseReady='1';c.dataset.warShowcaseSource=useOriginal?String(original.sourceId):model.id;
+ // If an exact original is still decoding, keep repainting until it is available.
+ if(!original||useOriginal)warShowcasePainted.set(c,c.dataset.e01Appearance);
+ return true;
+}
 let premiumPreviewTimer=0;
 function premiumPaintHeroTroops(){
  for(const c of document.querySelectorAll('#view .nlh-stage-troop,#view .nl-deploy-army')){if(!c.isConnected||c.closest('.nl-pane-hidden,[hidden]')||!c.offsetWidth)continue;
+ const showcase=c.dataset.warTroopShowcase==='1';
+ if(showcase&&c.dataset.e01Appearance&&warShowcasePainted.get(c)===c.dataset.e01Appearance)continue;
  const u={team:'p',troop:c.dataset.premiumTroop,branch:c.dataset.premiumBranch},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImages.get(id);
  const ctx=c.getContext('2d');if(!ctx)continue;
  ctx.clearRect(0,0,c.width,c.height);
@@ -678,7 +702,8 @@ function premiumPaintHeroTroops(){
  if(c.dataset.e01Appearance&&c.closest('[data-e01-premium]')){
   let appearance;try{appearance=JSON.parse(c.dataset.e01Appearance);}catch(_e){}
   const model=premiumModel(appearance);
-  if(model&&premiumReady()){
+  if(showcase&&paintWarTroopShowcase(c,ctx,appearance,model))continue;
+  if(!showcase&&model&&premiumReady()){
    const now=performance.now(),v={action:'idle',elapsed:0,actor:false,moving:false};
    const mounted=model.mountedVisual||model.family==='cavalry',height=mounted?83:94;
    const original=originalModel(appearance),useOriginal=originalReady(original);
@@ -689,9 +714,17 @@ function premiumPaintHeroTroops(){
    }
    c.dataset.e01Model=model.id;c.dataset.e01ArtSource=useOriginal?'original-chibi':'premium48';c.dataset.e01Painted=String(painted);continue;
   }
-  delete c.dataset.e01Model;c.dataset.e01Painted='0';
+  delete c.dataset.e01Model;delete c.dataset.e01ArtSource;delete c.dataset.warShowcaseReady;delete c.dataset.warShowcaseSource;c.dataset.e01Painted='0';
  }
  const pose=c.dataset.nlA02Pose||'idle',clip=a&&((pose==='hit'&&(a.clips.hit||a.clips.hurt))||a.clips[pose]||a.clips.idle||a.clips.attack);const frame=Math.floor(performance.now()/130);
+ if(showcase){
+  // Temporary one-figure fallback until the exact model atlas is ready.
+  // Do not claim an exact-model receipt on the fallback.
+  const size=Math.min(c.width,c.height)-12,x=c.width/2,y=c.height-6;
+  if(a&&ready(im)&&clip?.length)atlasCel(ctx,id,a,clip[0],x,y,size,size);
+  else rasterCel(ctx,f,'p',{action:'idle',frame:0,moving:false,elapsed:0},x,y,size,size,0);
+  continue;
+ }
  const points=Array.from({length:9},(_,i)=>[145+(i%3)*86+Math.floor(i/3)*12,174+Math.floor(i/3)*67]);
  for(const [i,[x,y]] of points.entries()){ctx.fillStyle='#060b1460';ctx.beginPath();ctx.ellipse(x,y+5,24,6,0,0,Math.PI*2);ctx.fill();if(a&&ready(im)&&clip?.length)atlasCel(ctx,id,a,clip[(frame+i)%clip.length],x,y,88,88);else rasterCel(ctx,f,'p',{action:'idle',frame:frame%4,moving:false,elapsed:0},x,y,88,88,i);}
  }

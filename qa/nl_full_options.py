@@ -207,6 +207,18 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             from PIL import Image
             root=page.locator('[data-war-room="1"]:visible')
             root.wait_for(state='visible')
+            # FORMATION-01.9: use actual decoded pixels, not canvas element size alone.
+            page.wait_for_function("""()=>{const slots=[...document.querySelectorAll('[data-war-room="1"] .nl-deploy-position.occupied')];return slots.length>0&&slots.every(s=>{const c=s.querySelector('canvas[data-war-troop-showcase="1"]');return c?.dataset.warShowcaseReady==='1'&&c.dataset.e01Painted==='1'&&c.dataset.e01Model&&c.dataset.warShowcaseSource;});}""",timeout=12000)
+            showcase=root.evaluate("""r=>[...r.querySelectorAll('.nl-deploy-position.occupied')].map(s=>{
+              const c=s.querySelector('canvas[data-war-troop-showcase="1"]'),p=s.querySelector('.nl-native-hero-portrait'),n=s.querySelector('.nl-deploy-name'),b=s.getBoundingClientRect(),cr=c.getBoundingClientRect(),pr=p.getBoundingClientRect(),nr=n.getBoundingClientRect(),pixels=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+              let x0=c.width,y0=c.height,x1=-1,y1=-1;
+              for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(pixels[(y*c.width+x)*4+3]>20){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+              const k=Math.min(cr.width/c.width,cr.height/c.height),inside=a=>a.left>=b.left-1&&a.right<=b.right+1&&a.top>=b.top-1&&a.bottom<=b.bottom+1;
+              return {slot:s.dataset.slot,hero:s.querySelector('.nl-deploy-name>b').textContent,troop:s.querySelector('.nl-deploy-name>small').textContent,model:c.dataset.e01Model,source:c.dataset.e01ArtSource,sourceId:c.dataset.warShowcaseSource,portrait:[Math.round(pr.width),Math.round(pr.height)],sprite:[Math.round(Math.max(0,x1-x0+1)*k),Math.round(Math.max(0,y1-y0+1)*k)],separate:pr.right<=cr.left+1&&cr.right<=nr.left+1&&inside(pr)&&inside(cr)&&inside(nr),textFits:n.scrollHeight<=n.clientHeight+2&&n.scrollWidth<=n.clientWidth+2};
+            })""")
+            assert showcase and all(s['source'] in ('original-chibi','premium48') and s['separate'] and s['textFits'] and min(s['portrait'])>=64 and max(s['sprite'])>=56 and min(s['sprite'])>=28 for s in showcase),showcase
+            report['performance']['formationTroopShowcase']=showcase
+            shot('formation-war-showcase','[data-war-room="1"]')
             frames=[]
             def frame():
                 with Image.open(io.BytesIO(page.screenshot(full_page=False))) as im: frames.append(im.convert('RGB'))
@@ -708,7 +720,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
     mandatory={*('main-'+t for t in MAIN_TABS),*('hero-'+s for s in HERO_SYSTEMS),
                *('city-'+b for b in ('palace','farm','market','mine','academy','barracks','tavern','walls')),
                'city-context-farm','city-management','city-management-filtered',
-               'formation-war-selected','formation-war-plans','formation-war-filtered','formation-war-tooltip','formation-war-impact','formation-war-impact-alt','formation-war-icons','formation-war-icon-tooltip','formation-war-slot-icon-tooltip',
+               'formation-war-showcase','formation-war-selected','formation-war-plans','formation-war-filtered','formation-war-tooltip','formation-war-impact','formation-war-impact-alt','formation-war-icons','formation-war-icon-tooltip','formation-war-slot-icon-tooltip',
                'D03-full-seven-slots','D02-full-warehouse','D04-cap-minus-one','D04-max-settled',
                *('campaign-stage-'+str(i) for i in (2,5,8,12,16,20,24,28)),
                'battle-live','battle-result','battle-replay','battle-reports','global-menu'}
