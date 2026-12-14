@@ -3379,7 +3379,7 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  .nlux-intel-body{min-width:0;display:grid;gap:4px;font:11px/1.3 system-ui}
  .nlux-intel-name{display:flex;align-items:baseline;justify-content:space-between;gap:4px}.nlux-intel-name b{font-size:16px;color:#ffe2a5}.nlux-intel-name span{font-size:10px;color:#d7c3a7}
  .nlux-intel-empty{display:grid;gap:4px}.nlux-intel-empty b{font-size:13px}.nlux-intel-empty span{color:#bdb4a6}
- .nlux-intel-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.nlux-intel-facts span{display:flex;justify-content:space-between;gap:4px;background:#342a30;padding:4px;font-size:10px}.nlux-intel-facts b{font-size:12px;color:#f9dfaa}
+ .nlux-intel-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.nlux-intel-facts>span{display:flex;justify-content:space-between;gap:4px;background:#342a30;padding:4px;font-size:10px}.nlux-intel-facts b{font-size:12px;color:#f9dfaa}
  .nlux-intel-body p{margin:0;color:#d6cdb7}.nlux-intel-skill{display:grid;gap:3px;border-top:1px solid #806a4b77;padding-top:4px}.nlux-intel-skill small{font-size:9px;color:#c7af7d}.nlux-intel-skill b{font-size:12px}.nlux-intel-skill span{color:#d8c6a7}
  .nlux-position-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.nlux-position-actions button{min-width:0!important;font-size:10px!important;min-height:27px!important;padding:3px!important;white-space:normal!important}
  #app#app#app[data-nl-screen="formation"] #view [data-nlux-rebuild="formation-r2"] .e01-formation-info .e01-mini-wrap{margin-top:0!important}
@@ -3936,7 +3936,7 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-portrait{grid-row:1/3;width:36px;height:40px;object-fit:cover;object-position:center 20%;border-radius:4px;border:1px solid #c5a870}
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .nlux-intel-name b{font-size:14px!important;overflow-wrap:anywhere}
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .nlux-intel-name span{font-size:10px!important}
-#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .nlux-intel-facts span{background:#283a2d!important;padding:3px!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .nlux-intel-facts>span{background:#283a2d!important;padding:3px!important}
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-troop{display:grid;gap:2px;border-top:1px solid #b69b6444;padding-top:3px;color:#d7d8c1}
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-troop small{font-size:9px;color:#cbb783}
 #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] .war-intel-troop span{font:11px/1.15 system-ui}
