@@ -6339,6 +6339,26 @@ function nlA02MilitiaClaim(){
  save();render();toast('Nhận '+quote.gain+' Nghĩa Binh miễn phí.');
  return true;
 }
+
+ // A02-ID-ART: exact source portrait and original chibi are separate art identities.
+ // Source catalogue IDs are presentation-only; no selection or army transaction here.
+ function nlA02Portrait(t){
+  const src=mobileSourceIcon('troop',t.id,t.icon);
+  return src?'<img class="nl-a02-source-portrait" data-source-icon-id="'+esc(t.id)+'" data-source-icon-file="'+esc(t.icon)+'" src="'+src+'" alt="'+esc(t.name)+'" draggable="false">':'';
+ }
+ function nlA02CardArt(t,role){
+  const portrait=nlA02Portrait(t);
+  return '<span class="nl-a02-card-art" data-a02-card-art-id="'+esc(t.id)+'" data-a02-has-portrait="'+(portrait?'1':'0')+'">'+portrait+
+   (role?'<canvas class="nl-a02-mini-sprite" width="128" height="128" data-premium-troop="'+esc(role)+'" data-a02-troop-id="'+esc(t.id)+'" role="img" aria-label="'+esc(t.name)+'"></canvas>':portrait?'':'<span class="nl-a02-no-art">Chưa có hình</span>')+'</span>';
+ }
+ function nlA02Parade(t,role,detail=false){
+  const portrait=nlA02Portrait(t),pose=detail?'idle':nlA02Pose;
+  return '<div class="nl-a02-parade'+(detail?' nl-a02-parade-detail':'')+'" data-a02-preview-id="'+esc(t.id)+'"><figure class="nl-a02-identity">'+
+   '<div class="nl-a02-identity-art">'+(portrait||'<span class="nl-a02-no-art">Chưa có ảnh nguồn</span>')+'</div><figcaption>'+esc(t.name)+'</figcaption><small>'+(portrait?'Ảnh nguồn theo ID':'Chưa có ảnh nguồn')+'</small></figure>'+
+   '<div class="nl-a02-parade-scene">'+(role?'<canvas class="nlh-stage-troop '+(detail?'nl-a02-detail-squad':'nl-a02-squad')+'" width="420" height="210" data-premium-troop="'+esc(role)+'" data-a02-troop-id="'+esc(t.id)+'" data-nl-a02-pose="'+esc(pose)+'" role="img" aria-label="'+esc('Duyệt binh '+t.name)+'"></canvas>':'')+
+   '<span class="nl-a02-art-note">'+(role?'Đang nạp chibi…':'Chưa có sprite thủy quân')+'</span></div></div>';
+ }
+
 function mobileTroopPanel(){
  heroId=mobileSelectedHero(heroId);
  const active=mobileTroopAssigned(heroId),hero=HEROES[heroId]||{},gameHero=game.hero[heroId];
@@ -6357,7 +6377,7 @@ function mobileTroopPanel(){
  const aura='<div class="nl-a02-aura" aria-hidden="true"></div><div class="nl-a02-particles" aria-hidden="true">'+Array.from({length:16},(_,i)=>'<i style="--px:'+(18+(i*29)%69)+'%;--py:'+(13+(i*17)%65)+'%;--delay:'+(i%8*.32)+'s"></i>').join('')+'</div>';
  const stage='<section class="nl-a02-stage" data-nl-a02-family="'+esc(role||'naval')+'">'+aura
   +'<div class="nl-a02-intro"><small>DUYỆT BINH · '+(on?'ĐANG DÙNG':'XEM TRƯỚC')+'</small><h3>'+esc(pick.name)+'</h3><p>'+esc(pick.typeName||'')+' · Bậc '+fmt(pick.tier)+'</p><div class="nl-a02-strengths">'+(highest.length?highest.map(x=>'<span>'+nlA02Badge(pick,x.key)+' '+x.label+'</span>').join(''):'<span>Chỉ số cân bằng cùng bậc</span>')+'</div><button type="button" data-nlc-a02-modal="detail">Hồ sơ & chuyển quân ›</button></div>'
-  +(role?'<canvas class="nlh-stage-troop nl-a02-squad" width="480" height="370" data-premium-troop="'+esc(role)+'" data-nl-a02-pose="'+nlA02Pose+'" role="img" aria-label="Đội quân sprite gốc của game"></canvas>':'<p class="nl-a02-no-sprite">Thủy quân chưa có sprite trình diễn</p>')
+  +nlA02Parade(pick,role)
   +'<aside class="nl-a02-logistics"><header>'+(heroSrc?'<img src="'+heroSrc+'" alt="">':'')+'<span><small>VÕ TƯỚNG</small><b>'+esc(hero.name||heroId)+'</b></span></header>'
   +'<p>Đang dùng <b>'+esc(current.name)+'</b></p><p>Quân dự bị <b>'+fmt(enlistQuote.reserve)+' / '+fmt(reserveCap)+'</b></p>'
   +'<div class="nl-a02-reserve-meter" role="progressbar" aria-label="Quân dự bị" aria-valuemin="0" aria-valuemax="'+reserveCap+'" aria-valuenow="'+enlistQuote.reserve+'"><i style="width:'+Math.min(100,Math.max(0,enlistQuote.reserve/Math.max(1,reserveCap)*100))+'%"></i></div>'
@@ -6373,7 +6393,7 @@ function mobileTroopPanel(){
   const tRole=MOBILE_TROOP_ROLES[t.type]||'',isCurrent=active?.id===t.id,isPick=pick.id===t.id,playable=MOBILE_TROOP_SELECTABLE.has(t.id);
   const top=nlA02Fields.map(([key])=>({key,g:nlA02Grade(t,key)})).filter(x=>x.g).sort((a,b)=>b.g.length-a.g.length)[0];
   return '<button type="button" class="nl-a02-card '+(isPick?'is-picked ':'')+(isCurrent?'is-current ':'')+'" data-nlc-a02-preview="'+esc(t.id)+'" aria-pressed="'+isPick+'" title="'+esc(t.name+' · '+(t.desc||t.typeName))+'">'
-  +(tRole?'<canvas class="nl-a02-mini-sprite" width="100" height="110" data-premium-troop="'+esc(tRole)+'" aria-label="'+esc(t.typeName)+'"></canvas>':'<span class="nl-a02-no-art">CHƯA CÓ ART</span>')
+  +nlA02CardArt(t,tRole)
   +'<span class="nl-a02-card-label"><small>'+esc(t.typeName||'')+' · Bậc '+fmt(t.tier)+'</small><b>'+esc(t.name)+'</b><em>'+(isCurrent?'ĐANG DÙNG':playable?'XEM QUÂN':'THAM KHẢO')+'</em></span>'
   +(top?nlA02Badge(t,top.key):'')+'</button>';
  }).join('');
@@ -6385,7 +6405,7 @@ function mobileTroopPanel(){
   +'<p>Đang có '+fmt(game.silver)+' Bạc · '+fmt(game.grain)+' Lương.</p><footer class="nl-a02-enlist-confirm-actions"><button type="button" data-nlc-a02-close="1">Quay lại</button>'+btn('prepare-enlist','','Xác nhận tuyển +'+fmt(enlistQuote.gain)+' quân',!enlistQuote.allowed)+'</footer></div></div></div>';
  const modal=nlA02Modal==='enlist'?nlA02EnlistDialog:nlA02Modal?'<div class="nl-a02-overlay"><div class="nl-a02-detail-window" role="dialog" aria-modal="true" aria-label="Hồ sơ quân vụ"><header><div><small>HỒ SƠ QUÂN VỤ</small><h3>'+esc(nlA02Modal==='traits'?'Đặc tính đang sử dụng':pick.name)+'</h3></div><button type="button" data-nlc-a02-close="1">Đóng ✕</button></header>'
   +(nlA02Modal==='traits'?'<p class="nl-a02-trait-note">Đặc tính áp dụng cho binh chủng tướng đang sử dụng, không phải binh chủng xem trước.</p><div class="nl-a02-trait-rows">'+mobileTraitPanel()+'</div>'
-   :'<div class="nl-a02-detail-grid"><div class="nl-a02-detail-art">'+(role?'<canvas class="nlh-stage-troop nl-a02-detail-squad" width="480" height="370" data-premium-troop="'+esc(role)+'"></canvas>':'<p>Chưa có sprite duyệt binh</p>')+'</div><div class="nl-a02-metrics"><h4>Sở trường chiến đấu</h4>'+nlA02Stats(pick)+'<p>Bạo kích '+(Number(pick.stats?.critical||0)*100).toLocaleString('vi-VN')+'% · Phản kích '+(Number(pick.stats?.strikeBack||0)*100).toLocaleString('vi-VN')+'%</p><p class="nl-a02-desc">'+esc(pick.desc||pick.typeName||'')+'</p></div></div><section class="nl-a02-gates"><b>ĐIỀU KIỆN CHUYỂN QUÂN</b><span>'+(quote?.quote?'Thành Chính cấp '+quote.quote.hall+' · Doanh Trại cấp '+quote.quote.barracks+' · Chỉ huy cấp '+quote.quote.commander:'Không có giao dịch chuyển quân cho hồ sơ này')+'</span><span>'+(quote?.quote?fmt(quote.quote.silver)+' Bạc · '+fmt(quote.quote.merit)+' Chiến công':'')+'</span><span>'+esc(quote?.active?'Đang sử dụng':quote?.reasons?.join(' · ')||'')+'</span></section><footer class="nl-a02-modal-actions">'+(quote?btn('mobile-troop',pick.id,quote.active?'Đang dùng':quote.allowed?'Xác nhận chuyển quân':'Chưa đủ điều kiện',!quote.allowed):MOBILE_TROOP_TRIAL_IDS.has(pick.id)?btn('mobile-troop-trial',pick.id,'Diễn võ',!troopTrialReady(pick.id)):'<span>Chỉ tham khảo</span>')+'</footer>')+'</div></div>':'';
+   :'<div class="nl-a02-detail-grid"><div class="nl-a02-detail-art">'+nlA02Parade(pick,role,true)+'</div><div class="nl-a02-metrics"><h4>Sở trường chiến đấu</h4>'+nlA02Stats(pick)+'<p>Bạo kích '+(Number(pick.stats?.critical||0)*100).toLocaleString('vi-VN')+'% · Phản kích '+(Number(pick.stats?.strikeBack||0)*100).toLocaleString('vi-VN')+'%</p><p class="nl-a02-desc">'+esc(pick.desc||pick.typeName||'')+'</p></div></div><section class="nl-a02-gates"><b>ĐIỀU KIỆN CHUYỂN QUÂN</b><span>'+(quote?.quote?'Thành Chính cấp '+quote.quote.hall+' · Doanh Trại cấp '+quote.quote.barracks+' · Chỉ huy cấp '+quote.quote.commander:'Không có giao dịch chuyển quân cho hồ sơ này')+'</span><span>'+(quote?.quote?fmt(quote.quote.silver)+' Bạc · '+fmt(quote.quote.merit)+' Chiến công':'')+'</span><span>'+esc(quote?.active?'Đang sử dụng':quote?.reasons?.join(' · ')||'')+'</span></section><footer class="nl-a02-modal-actions">'+(quote?btn('mobile-troop',pick.id,quote.active?'Đang dùng':quote.allowed?'Xác nhận chuyển quân':'Chưa đủ điều kiện',!quote.allowed):MOBILE_TROOP_TRIAL_IDS.has(pick.id)?btn('mobile-troop-trial',pick.id,'Diễn võ',!troopTrialReady(pick.id)):'<span>Chỉ tham khảo</span>')+'</footer>')+'</div></div>':'';
  const body='<div class="nl-rc-barracks-layout nl-a02-layout"><header class="nl-rc-barracks-heading"><div><small>QUÂN VỤ HOÀNG GIA</small><h2>Doanh Trại</h2><span>Duyệt binh · chuyển quân · quản lý quân dự bị</span></div><button class="gold-button" data-nl-army-commander="1">Thống Soái · Tinh Nhuệ</button></header>'+stage+catalog+modal+'</div>';
  return pane('mobile-troops','Doanh Trại · '+MOBILE_TROOP_ROWS.length+' hồ sơ',body);
 }

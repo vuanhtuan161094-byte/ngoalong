@@ -1,15 +1,15 @@
-"""Real Chromium: 55 troop catalog has original source atlas thumbnails."""
+"""Real Chromium: Barracks uses exact Mobile-ID art, preserving original chibi."""
 from pathlib import Path
+import json
 from playwright.sync_api import sync_playwright
 from nl_native_pve_a1_browser import open_page,errors
 ROOT=Path(__file__).resolve().parents[1]
+ORIGINAL_IDS={"1","2","3","4","5","10","11","12","13","14","15","24","25","26","34","64","65","67"}
 def run():
  with sync_playwright() as p:
   browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
   for width in (1280,390):
    page=open_page(browser,width=width)
-   # Navigate through the real E04 dock or the grouped global menu.
-   # Keep both viewport checks and all original source-art assertions.
    dock=page.locator('#rc-bottom-dock .nav[data-tab="barracks"]')
    visible=page.locator('.nav[data-tab="barracks"]:visible')
    if dock.count() and dock.is_visible():
@@ -21,16 +21,33 @@ def run():
     if menu.get_attribute('aria-hidden') != 'false':
      page.locator('#rc-open-menu').click()
     menu.locator('.nav[data-tab="barracks"]').click()
-   page.wait_for_function("window.__NL_ART_D2_QA__?.sourceReady()",timeout=120000)
-   # A02 mounts a paginated roster of animated native canvases, not the retired .nlw-unit cards.
-   selector='#view .nl-a02-mini-sprite[data-source-atlas]:visible'
-   page.wait_for_function("Array.from(document.querySelectorAll('#view .nl-a02-mini-sprite[data-source-atlas]')).filter(c=>c.offsetWidth&&c.offsetHeight).length>=6",timeout=45000)
-   count=page.locator(selector).count()
-   ids=page.locator(selector).evaluate_all('(els)=>els.map(x=>x.dataset.sourceAtlas)')
-   pixels=page.locator(selector).evaluate_all('(els)=>els.map(c=>c.getContext("2d").getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>24))')
-   assert count>=6 and all(s.startswith('BZ') for s in ids) and all(pixels),(width,count,ids,pixels)
+   page.wait_for_function("window.__NL_ART_D2_QA__?.sourceReady() && window.__NL_ART_D2_QA__?.originalChibiReady()",timeout=120000)
+   selector='#view .nl-a02-card:visible'
+   page.wait_for_function("""()=>{const cards=[...document.querySelectorAll('#view .nl-a02-card')].filter(c=>c.offsetWidth&&c.offsetHeight);return cards.length>=6&&cards.every(c=>{const a=c.querySelector('canvas');return a?.dataset.a02ArtBinding==='original-source-id'&&a.dataset.a02ArtSourceId===c.dataset.nlcA02Preview&&a.dataset.a02Painted==='1';});}""",timeout=45000)
+   rows=page.locator(selector).evaluate_all("""els=>els.map(card=>{
+    const c=card.querySelector('canvas'),im=card.querySelector('.nl-a02-source-portrait'),id=card.dataset.nlcA02Preview,pack=window.__NL_PREMIUM_ICONS__,f=pack.troopIconRefs[id],ref=pack.sourceIconFileRefs[f],src=(ref&&pack[ref[0]]?.[ref[1]])||pack.sourceIconExtra?.[f];
+    const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let alpha=0,hash=2166136261;
+    for(let i=0;i<data.length;i++){if(i%4===3&&data[i]>24)alpha++;hash=Math.imul(hash^data[i],16777619)>>>0;}
+    return {id,model:c.dataset.a02ArtModel,binding:c.dataset.a02ArtBinding,alpha,hash,portrait:!!im&&im.dataset.sourceIconId===id&&im.dataset.sourceIconFile===f&&im.getAttribute('src')===src&&im.complete&&im.naturalWidth>0};
+   })""")
+   assert len(rows)>=6 and all(r["id"] in ORIGINAL_IDS and r["binding"]=="original-source-id" and r["alpha"]>30 and r["portrait"] for r in rows),rows
+   assert len({r["model"] for r in rows})==len(rows) and len({r["hash"] for r in rows})==len(rows),rows
+   before=page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")
+   for r in rows:
+    sid=r["id"]
+    page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible').click()
+    page.wait_for_function("""id=>{const p=document.querySelector('.nl-a02-stage .nl-a02-parade'),c=p?.querySelector('canvas'),im=p?.querySelector('img');return p?.dataset.a02PreviewId===id&&c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02Painted==='4'&&im?.dataset.sourceIconId===id&&im.complete&&im.naturalWidth>0;}""",arg=sid,timeout=15000)
+    if width==1280:
+     page.screenshot(path=str(ROOT/'qa'/f'A02-original-{sid}.png'),full_page=False)
+   # Preview actions and real state are separate. Clicking art or changing pose cannot transfer troops.
+   page.locator('.nl-a02-pose [data-nlc-a02-pose="attack"]:visible').click()
+   page.wait_for_function("""()=>document.querySelector('.nl-a02-stage canvas[data-nl-a02-pose="attack"]')?.dataset.a02ActualPose==='attack_contact'""",timeout=8000)
+   page.locator('.nl-a02-pose [data-nlc-a02-pose="hit"]:visible').click()
+   page.wait_for_function("""()=>document.querySelector('.nl-a02-stage canvas[data-nl-a02-pose="hit"]')?.dataset.a02Painted==='4'""",timeout=8000)
+   after=page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")
+   assert before==after and after["version"]==5,(before,after)
    page.screenshot(path=str(ROOT/'qa'/f'wly2-barracks-{width}.png'),full_page=False)
-   print('PASS source Barracks preview',width,count,ids,flush=True)
+   print('PASS A02 exact original chibi and portrait',width,json.dumps(rows,ensure_ascii=False),flush=True)
    page.close()
   assert not errors,errors
   browser.close()

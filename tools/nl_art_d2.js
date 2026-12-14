@@ -688,9 +688,69 @@ function paintWarTroopShowcase(c,ctx,appearance,model){
  if(!original||useOriginal)warShowcasePainted.set(c,c.dataset.e01Appearance);
  return true;
 }
+
+ // A02-ID-ART: use the selected Mobile ID, never resolve a named troop by role alone.
+ // Existing original images are reused without modifying the combat renderer.
+ const a02StaticPainted=new WeakMap();
+ function paintA02Troop(c){
+  const id=String(c.dataset.a02TroopId||'');
+  if(!id)return;
+  const card=c.closest('.nl-a02-card-art'),parade=c.closest('.nl-a02-parade');
+  if(!(card||c).offsetWidth)return;
+  const u={team:'p',troop:c.dataset.premiumTroop,nlMobileTroop:{id}},
+    original=originalModel(u),model=original?null:premiumModel(u),
+    binding=original?'original-source-id':model?'premium-source-family-tier':'unavailable',
+    modelId=original?original.id:model?.id||'';
+  if(card&&card.dataset.a02HasPortrait==='1'&&!original){
+   // Exact source portrait remains primary for troops without their own chibi.
+   card.dataset.a02ArtBinding='source-portrait';return;
+  }
+  const ctx=c.getContext('2d');if(!ctx)return;
+  const note=parade?.querySelector('.nl-a02-art-note');
+  if(!original&&!model){
+   c.dataset.a02ArtBinding='unavailable';c.dataset.a02ArtModel='';c.dataset.a02Painted='0';
+   if(card)card.dataset.a02ArtBinding='unavailable';
+   if(note)note.textContent='Chưa có sprite riêng';
+   return;
+  }
+  if(original?!originalReady(original):!premiumReady())return;
+  if(card){
+   const key=binding+':'+id+':'+modelId;
+   if(a02StaticPainted.get(c)===key)return;
+   const im=original?originalImages.get(id).idle_00:premiumImage;
+   const [sw,sh]=original?[128,128]:premium48.cell;
+   const index=original?0:model.frames[0].index,sx=original?0:index%premium48.cols*sw,sy=original?0:Math.floor(index/premium48.cols)*sh;
+   const [cx,cy,cw,ch]=raidCrop(im,'a02:'+key,sx,sy,sw,sh);
+   const scale=Math.min((c.width-4)/cw,(c.height-4)/ch),w=cw*scale,h=ch*scale;
+   ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(im,sx+cx,sy+cy,cw,ch,(c.width-w)/2,(c.height-h)/2,w,h);
+   a02StaticPainted.set(c,key);card.dataset.a02ArtBinding=binding;
+   c.dataset.a02Painted='1';
+  }else{
+   const now=performance.now(),pose=c.dataset.nlA02Pose||'idle';
+   const family=original?.family||model.family,mounted=family==='cavalry'||model?.mountedVisual;
+   // A larger four-figure parade is a read-only inspection scene, not the combat squad size.
+   const h=mounted?102:112,elapsed=pose==='idle'?0:Math.floor(now%950),
+     v={action:pose,actor:pose==='attack',elapsed,moving:false,family};
+   const points=[[.28,.51],[.72,.51],[.28,.94],[.72,.94]];
+   ctx.clearRect(0,0,c.width,c.height);let painted=0,actualPose='';
+   for(const [i,[px,py]] of points.entries()){
+    const x=c.width*px,y=c.height*py;
+    ctx.fillStyle='rgba(12,14,20,.48)';ctx.beginPath();ctx.ellipse(x,y+1,mounted?35:26,6,0,0,Math.PI*2);ctx.fill();
+    if(original){const frame=originalPaint(ctx,original,v,x,y,h,i,now,'p');if(frame){painted++;actualPose=frame;}}
+    else if(premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,h,i,now,'p')){painted++;actualPose=String(premiumArt.motion(v,now,i,'p').frame);}
+   }
+   c.dataset.a02Painted=String(painted);c.dataset.a02ActualPose=actualPose;
+   if(note){const label=original?'Chibi gốc · '+original.pack:'Chibi đại diện theo loại / bậc';if(note.textContent!==label)note.textContent=label;}
+  }
+  c.dataset.a02ArtBinding=binding;c.dataset.a02ArtModel=modelId;
+  c.dataset.a02ArtSourceId=id;
+ }
+
 let premiumPreviewTimer=0;
 function premiumPaintHeroTroops(){
  for(const c of document.querySelectorAll('#view .nlh-stage-troop,#view .nl-deploy-army')){if(!c.isConnected||c.closest('.nl-pane-hidden,[hidden]')||!c.offsetWidth)continue;
+ if(c.dataset.a02TroopId){paintA02Troop(c);continue;}
  const showcase=c.dataset.warTroopShowcase==='1';
  if(showcase&&c.dataset.e01Appearance&&warShowcasePainted.get(c)===c.dataset.e01Appearance)continue;
  const u={team:'p',troop:c.dataset.premiumTroop,branch:c.dataset.premiumBranch},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImages.get(id);
@@ -733,13 +793,9 @@ function premiumPaintHeroTroops(){
 const nlA02SourcePainter=premiumPaintHeroTroops;
 premiumPaintHeroTroops=function(){
  nlA02SourcePainter();
- for(const c of document.querySelectorAll('#view .nl-a02-mini-sprite')){
-  if(!c.isConnected||c.closest('.nl-pane-hidden,[hidden]')||!c.offsetWidth)continue;
-  const ctx=c.getContext('2d');if(!ctx)continue;ctx.clearRect(0,0,c.width,c.height);
-  const u={team:'p',troop:c.dataset.premiumTroop},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImages.get(id),clip=a&&(a.clips.idle||a.clips.stand||a.clips.attack);
-  const frame=Math.floor(performance.now()/160);
-  if(a&&ready(im)&&clip?.length&&atlasCel(ctx,id,a,clip[frame%clip.length],50,108,90,102)){c.dataset.sourceAtlas=id;}
-  else {delete c.dataset.sourceAtlas;rasterCel(ctx,f,'p',{action:'idle',frame:frame%4,moving:false,elapsed:0},50,104,90,102,0);}
+ for(const c of document.querySelectorAll('#view .nl-a02-mini-sprite[data-a02-troop-id]')){
+  if(!c.isConnected||c.closest('.nl-pane-hidden,[hidden]'))continue;
+  paintA02Troop(c);
  }
 };
 premiumPreviewTimer=setInterval(premiumPaintHeroTroops,120);

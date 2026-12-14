@@ -1095,3 +1095,34 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.e04-battle-detail
 #app[data-nl-art-direction="royal-crimson"] #view .nl-a02-army-actions .nl-a02-militia{border-color:#b7cd9f;background:linear-gradient(110deg,#304c39,#41604b);color:#edffd9;font-weight:700;font-size:9px!important;white-space:nowrap;padding:3px 4px!important}
 #app[data-nl-art-direction="royal-crimson"] #view .nl-a02-army-actions [data-nlc-action="prepare-garrison"]{font-size:9px!important;padding:3px 4px!important}
 }
+
+/* A02-ID-ART: dedicated original chibi / exact source portrait inspection.
+   No gameplay, combat or unrelated screen styling. */
+#app#app #view .nl-a02-card-art{position:relative;display:block;flex:0 0 39%;width:39%;height:58px;min-width:0;min-height:0;overflow:hidden;border-radius:4px;background:radial-gradient(ellipse at 50% 70%,#d6a66a33,transparent 72%)}
+#app#app #view .nl-a02-card-art .nl-a02-source-portrait{display:block;width:100%;height:100%;object-fit:contain}
+#app#app #view .nl-a02-card-art .nl-a02-mini-sprite{display:none!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;object-fit:contain!important;filter:drop-shadow(0 2px 3px #100b10)!important}
+#app#app #view .nl-a02-card-art[data-a02-art-binding="original-source-id"] .nl-a02-mini-sprite,#app#app #view .nl-a02-card-art[data-a02-has-portrait="0"] .nl-a02-mini-sprite{display:block!important}
+#app#app #view .nl-a02-card-art[data-a02-art-binding="original-source-id"] .nl-a02-source-portrait{position:absolute;z-index:2;right:0;bottom:0;width:20px;height:20px;border:1px solid #c9a56f;border-radius:3px;background:#2b222b}
+#app#app #view .nl-a02-parade{position:relative;display:grid;grid-template-columns:minmax(0,28%) minmax(0,1fr);align-items:stretch;gap:8px;min-width:0;min-height:150px;isolation:isolate}
+#app#app #view .nl-a02-identity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;padding:7px;min-width:0;min-height:0;overflow:hidden;border:1px solid #ab8c65;border-radius:5px;background:linear-gradient(155deg,#442c38bb,#15191edb);text-align:center}
+#app#app #view .nl-a02-identity-art{display:grid;place-items:center;width:100%;min-height:0;flex:1 1 auto;max-height:130px}
+#app#app #view .nl-a02-identity-art img{width:100%;height:100%;max-height:130px;object-fit:contain;border-radius:4px}
+#app#app #view .nl-a02-identity figcaption{font:700 12px/1.2 system-ui;color:#ffe3af;overflow-wrap:anywhere}
+#app#app #view .nl-a02-identity small,#app#app #view .nl-a02-art-note{font:10px/1.2 system-ui;color:#e4d0ae;text-align:center}
+#app#app #view .nl-a02-parade-scene{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;min-width:0}
+#app#app #view .nl-a02-parade-scene .nl-a02-squad,#app#app #view .nl-a02-parade-scene .nl-a02-detail-squad{position:relative!important;inset:auto!important;left:auto!important;top:auto!important;transform:none!important;display:block;width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;object-fit:contain!important;filter:none!important}
+#app#app #view .nl-a02-parade-scene:has(canvas[data-a02-art-binding="unavailable"]) canvas{visibility:hidden}
+#app#app #view .nl-a02-art-note{z-index:3;align-self:end;justify-self:center;padding:3px 7px;border-radius:4px;background:#251c26cf}
+#app#app #view .nl-a02-detail-art .nl-a02-parade-detail{height:100%;min-height:0;padding:8px;box-sizing:border-box}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-parade{grid-row:2!important;min-height:0!important;height:100%;z-index:2}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card-art{height:100%;max-height:65px;min-height:0}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card-art .nl-a02-mini-sprite{width:100%!important;height:100%!important;max-height:none!important;flex:none!important}
+}
+@media(min-width:900px) and (max-width:999px){
+ #app#app #view .nl-a02-stage>.nl-a02-parade{position:absolute;left:25%;right:29%;top:8px;bottom:36px;min-height:0;z-index:2}
+}
+@media(max-width:899px){
+ #app#app #view .nl-a02-card-art{height:48px;max-width:60px}
+ #app#app #view .nl-a02-parade{min-height:160px;margin:5px 0}
+}
