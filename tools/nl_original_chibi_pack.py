@@ -65,4 +65,36 @@ def build_pack(root:Path):
         out[sid]={"id":"dta02_"+sid,"sourceId":sid,"family":family,"pack":"DTA02",
                   "frames":{"idle_00":frame(dta,"sprites/"+sid+"_idle.png",u["sprite_sha256"])}}
     assert len(out)==21 and sum(len(v["frames"]) for v in out.values())==63
+    # Factory R6 only adds complete, verified art candidates. Existing originals,
+    # DTA02 idle fallbacks and elite/source namespaces remain unchanged.
+    factory=base/"troops_factory_r6"
+    receipt=load(factory/"manifest.json")
+    assert receipt["base"]=="f11377faafe9d95ff0eaed11c6d160e9246c4aab"
+    eligible={u["id"]:u for u in receipt["eligible"]}
+    held=set(map(str,receipt["hold_ids"]))|set(map(str,receipt["idle_only_ids"]))
+    excluded={str(u["id"]) for u in receipt["excluded_pairs"]}
+    assert len(eligible)==receipt["eligible_pairs"]==163 and not set(eligible)&(held|excluded|set(out))
+    roles={"infantry":1,"spear":2,"cavalry":3,"archer":4,"strategist":5}
+    seen=set()
+    for pack_file in receipt["runtime_files"]:
+        path=factory/pack_file["name"]
+        raw=path.read_bytes()
+        assert len(raw)==pack_file["bytes"] and hashlib.sha256(raw).hexdigest()==pack_file["sha256"],path
+        payload=json.loads(raw)
+        assert payload["schema"]==1 and payload["cell"]==[128,128] and payload["pivot"]==[64,121] and payload["format"]=="webp"
+        for u in payload["units"]:
+            sid=u["id"]; row=source["units"][sid]; expected=eligible[sid]
+            assert sid not in out and sid not in held and sid not in excluded and u["status"]=="RUNTIME_VISUAL_CANDIDATE",sid
+            assert row["name"]==u["name"]==expected["name"] and row["tier"]==u["tier"]==expected["tier"] and row["type"]==roles[u["role"]] and u["role"]==expected["role"],sid
+            assert set(u["frames"])==set(u["sha256"])=={"idle_00","attack_contact"},sid
+            for pose,encoded in u["frames"].items():
+                data=base64.b64decode(encoded,validate=True)
+                digest=hashlib.sha256(data).hexdigest()
+                assert digest==u["sha256"][pose] and digest not in seen,(sid,pose)
+                assert data[:4]==b"RIFF" and data[8:16]==b"WEBPVP8X" and data[20]&16,(sid,pose)
+                assert int.from_bytes(data[24:27],"little")==127 and int.from_bytes(data[27:30],"little")==127,(sid,pose)
+                seen.add(digest)
+            out[sid]={"id":"factory_r6_"+sid,"sourceId":sid,"family":u["role"],"pack":"FACTORY_R6","format":"webp","frames":u["frames"]}
+    assert len(out)==184 and len(seen)==326 and sum(len(v["frames"]) for v in out.values())==389
+    assert set(eligible)=={sid for sid,u in out.items() if u["pack"]=="FACTORY_R6"}
     return out

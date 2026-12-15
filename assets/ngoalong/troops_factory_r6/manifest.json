@@ -1,0 +1,1716 @@
+{
+  "base": "f11377faafe9d95ff0eaed11c6d160e9246c4aab",
+  "registry_count": 225,
+  "new_sprites": 14,
+  "eligible_pairs": 163,
+  "eligible_frames": 326,
+  "eligible_by_tier": {
+    "1": 4,
+    "2": 32,
+    "3": 9,
+    "4": 40,
+    "5": 35,
+    "6": 34,
+    "7": 9
+  },
+  "excluded_pairs": [
+    {
+      "id": 18,
+      "name": "Kích Kỵ",
+      "tier": 1,
+      "reason": [
+        "SOURCE_EDGE"
+      ],
+      "notes": [
+        " Source edge contact; possible clipping."
+      ]
+    },
+    {
+      "id": 71,
+      "name": "Thánh Thương",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Male temple guard and oval shield not delivered."
+      ]
+    },
+    {
+      "id": 72,
+      "name": "Lục Mâu",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Serpentine scaled face and forked spear not clear."
+      ]
+    },
+    {
+      "id": 74,
+      "name": "Cang Chùy",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Female stone spirit replaced by human male."
+      ]
+    },
+    {
+      "id": 75,
+      "name": "Đường Võ",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Dual hook weapons and male martial master missing."
+      ]
+    },
+    {
+      "id": 76,
+      "name": "Phủ Kỵ",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Female axe rider replaced by male rider."
+      ]
+    },
+    {
+      "id": 77,
+      "name": "Hoàng Kỵ",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Male desert spirit replaced by female rider."
+      ]
+    },
+    {
+      "id": 81,
+      "name": "Bạch Kỵ",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Cropped black hair not delivered; resembles Tier 2 and other white riders."
+      ]
+    },
+    {
+      "id": 82,
+      "name": "Hỏa Ngưu",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Pole hammer replaced by axe."
+      ]
+    },
+    {
+      "id": 83,
+      "name": "Di Tộc",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Yak anatomy and compact saber not delivered."
+      ]
+    },
+    {
+      "id": 85,
+      "name": "Hoàng Nỏ",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Female earth spirit replaced by human male."
+      ]
+    },
+    {
+      "id": 86,
+      "name": "Hồi Phiêu",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Male fox anatomy missing; humanoid female."
+      ]
+    },
+    {
+      "id": 87,
+      "name": "Liên Nỏ Xa",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Female engineer replaced by male; machine has different structure."
+      ]
+    },
+    {
+      "id": 89,
+      "name": "Diệm Cung",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Phoenix feather anatomy missing; horned demon instead."
+      ]
+    },
+    {
+      "id": 90,
+      "name": "Liệp Cung",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Wolf muzzle and anatomy not clear."
+      ]
+    },
+    {
+      "id": 91,
+      "name": "Long Pháo",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Female engineer replaced by bearded male."
+      ]
+    },
+    {
+      "id": 92,
+      "name": "Diệm Sách",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Male/female identity and fire tablet too close to Tier 2; redesign."
+      ]
+    },
+    {
+      "id": 93,
+      "name": "VânĐào",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Male cloud spirit replaced by Tier 2-like female fan user."
+      ]
+    },
+    {
+      "id": 94,
+      "name": "Ngự Thuật",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Female formation tactician replaced by male; Tier 2-like design."
+      ]
+    },
+    {
+      "id": 95,
+      "name": "Lôi Thuật",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Male ram beastfolk replaced by female spiritfolk."
+      ]
+    },
+    {
+      "id": 96,
+      "name": "Lãng Sách",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Male aquatic spirit replaced by female; Tier 2-like design."
+      ]
+    },
+    {
+      "id": 97,
+      "name": "Hoa Khôi",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Dual fans instead of single round fan; Tier 2-like design."
+      ]
+    },
+    {
+      "id": 98,
+      "name": "Lôi Cổ",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Panda on drum stand replaced by bear carrying drum."
+      ]
+    },
+    {
+      "id": 99,
+      "name": "VuĐộc Sĩ",
+      "tier": 3,
+      "reason": [
+        "REDESIGN_REQUIRED"
+      ],
+      "notes": [
+        "Male spectral shaman replaced by female; Tier 2-like design."
+      ]
+    },
+    {
+      "id": 199,
+      "name": "Hỏa Sư",
+      "tier": 5,
+      "reason": [
+        "RECOVERED_T5_VISUAL_CANDIDATE SOURCE_EDGE"
+      ],
+      "notes": [
+        "Source silhouette touches image edge; possible clipping, review before runtime."
+      ]
+    },
+    {
+      "id": 203,
+      "name": "Hỏa Kỵ",
+      "tier": 5,
+      "reason": [
+        "RECOVERED_T5_ALPHA_APPROX_CANDIDATE"
+      ],
+      "notes": [
+        "Approximate RGB checkerboard recovery; pale edge review pending."
+      ]
+    },
+    {
+      "id": 204,
+      "name": "Diệm Kỵ",
+      "tier": 5,
+      "reason": [
+        "RECOVERED_T5_ALPHA_APPROX_CANDIDATE"
+      ],
+      "notes": [
+        "Approximate RGB checkerboard recovery; pale edge review pending."
+      ]
+    },
+    {
+      "id": 223,
+      "name": "Thiên Kỵ",
+      "tier": 5,
+      "reason": [
+        "RECOVERED_T5_ALPHA_APPROX_CANDIDATE"
+      ],
+      "notes": [
+        "Approximate RGB checkerboard recovery; porcelain edge review pending."
+      ]
+    },
+    {
+      "id": 224,
+      "name": "Thiên Thú",
+      "tier": 5,
+      "reason": [
+        "RECOVERED_T5_ALPHA_APPROX_CANDIDATE"
+      ],
+      "notes": [
+        "Approximate RGB checkerboard recovery; six legs not verified."
+      ]
+    },
+    {
+      "id": 238,
+      "name": "Tu La Chùy",
+      "tier": 6,
+      "reason": [
+        "RECOVERED_T6_DESIGN_REVIEW_REQUIRED",
+        "RECOVERED_T6_DESIGN_REVIEW_REQUIRED SOURCE_EDGE"
+      ],
+      "notes": [
+        "Four-arm support anatomy not clearly readable; verify or replace only this pair.",
+        "Four-arm support anatomy not clearly readable; verify or replace only this pair. Source silhouette touches image border; possible truncation."
+      ]
+    },
+    {
+      "id": 239,
+      "name": "Tử Hồn Trảo",
+      "tier": 6,
+      "reason": [
+        "RECOVERED_T6_DESIGN_REVIEW_REQUIRED"
+      ],
+      "notes": [
+        "Skull-like operator anatomy is not fully explicit."
+      ]
+    },
+    {
+      "id": 280,
+      "name": "Minh Hỏa Thiết Kỵ",
+      "tier": 6,
+      "reason": [
+        "RECOVERED_T6_ALPHA_APPROX_CANDIDATE"
+      ],
+      "notes": [
+        "Smooth version follows R4 tracked design, not later six-wheel brief. Alpha reconstruction approximate."
+      ]
+    },
+    {
+      "id": 281,
+      "name": "Bạo Nộ Chùy",
+      "tier": 6,
+      "reason": [
+        "RECOVERED_T6_ALPHA_APPROX_CANDIDATE"
+      ],
+      "notes": [
+        "Pilot appears human rather than stone spirit; alpha reconstruction approximate."
+      ]
+    },
+    {
+      "id": 302,
+      "name": "Băng Kỵ",
+      "tier": 6,
+      "reason": [
+        "RECOVERED_T6_ALPHA_APPROX_CANDIDATE"
+      ],
+      "notes": [
+        "Hover chassis follows original R4 design, not later four-leg brief; alpha reconstruction approximate."
+      ]
+    },
+    {
+      "id": 303,
+      "name": "Băng Tượng",
+      "tier": 6,
+      "reason": [
+        "RECOVERED_T6_ALPHA_APPROX_CANDIDATE"
+      ],
+      "notes": [
+        "Alpha reconstruction approximate."
+      ]
+    },
+    {
+      "id": 450,
+      "name": "Thiên Khiển Thần Cơ Nỏ",
+      "tier": 7,
+      "reason": [
+        "RECOVERED_T7_VISUAL_CANDIDATE SOURCE_EDGE"
+      ],
+      "notes": [
+        "Candidate; divine crossbow mech reads clearly; preserve silhouette.",
+        "Candidate; divine crossbow mech reads clearly; preserve silhouette. Source silhouette touches image border; possible truncation."
+      ]
+    }
+  ],
+  "hold_ids": [
+    60,
+    61,
+    62,
+    63,
+    66
+  ],
+  "idle_only_ids": [
+    16,
+    17,
+    20
+  ],
+  "runtime_files": [
+    {
+      "name": "tier1.json",
+      "sha256": "bfc21045a2d536833a853940aede9dae0d864463e7a181397fba348f5138aaf9",
+      "git_blob_sha1": "8a77d697d53f3cdfff553ee7001de4776af937d9",
+      "bytes": 67206,
+      "payload_lines": 176
+    },
+    {
+      "name": "tier2.json",
+      "sha256": "70d5d2abc70d90ab11281a0aedf9f1dc7204eb3b115ea4d7021bf87fb6fff0a8",
+      "git_blob_sha1": "55adf776cbac5320d8d333f19d705fb75e8081f8",
+      "bytes": 686637,
+      "payload_lines": 1789
+    },
+    {
+      "name": "tier3.json",
+      "sha256": "5cbb39f54510cd5b41d3a2dae4d59a4247a6e6f6691589ca06a1fa39c6a3fed8",
+      "git_blob_sha1": "f5884fb0e90a2ce5b4cceefc57b957beec1c2db1",
+      "bytes": 168194,
+      "payload_lines": 439
+    },
+    {
+      "name": "tier4.json",
+      "sha256": "4aa01b29940126727a1b2afa78d0309cd04e84f5da9c7c980ffd481d51210e9f",
+      "git_blob_sha1": "60d53cc14a5829029ffc6e4c8b594457018aef4b",
+      "bytes": 798832,
+      "payload_lines": 2081
+    },
+    {
+      "name": "tier5.json",
+      "sha256": "4afdf4680fef343bddaafe3a8a3103be7f0711572d5cac56a906e0184ade1dee",
+      "git_blob_sha1": "e7ba9cd24254b1e24bf81a63c654fe8786816a2c",
+      "bytes": 839776,
+      "payload_lines": 2187
+    },
+    {
+      "name": "tier6.json",
+      "sha256": "aae62c885d1de365149f60ac70b3dfd3a0f1974aa65a827a96432665e5b04ca8",
+      "git_blob_sha1": "ab1704acf06ce0b910f13cc022c7f590cf905b9b",
+      "bytes": 610912,
+      "payload_lines": 1591
+    },
+    {
+      "name": "tier7.json",
+      "sha256": "93baf0446cd64a127387385c9defb325f3ed83a09cadc710ad6ca6fc158a2ce9",
+      "git_blob_sha1": "df0afc0d46f36d2469fe4794ed1a9a85e807170a",
+      "bytes": 183057,
+      "payload_lines": 477
+    }
+  ],
+  "eligible": [
+    {
+      "id": "19",
+      "name": "Trùng Kỵ",
+      "tier": 1,
+      "role": "cavalry",
+      "notes": [
+        "Armor uses more metal scales than leather brief; role is readable."
+      ]
+    },
+    {
+      "id": "21",
+      "name": "Trường Cung",
+      "tier": 1,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "22",
+      "name": "Mưu Sĩ",
+      "tier": 1,
+      "role": "strategist",
+      "notes": [
+        "Feather fan rather than bamboo fan; military strategist remains readable."
+      ]
+    },
+    {
+      "id": "23",
+      "name": "Sách Sĩ",
+      "tier": 1,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "27",
+      "name": "Chùy Giáp",
+      "tier": 2,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "28",
+      "name": "Kim Thương",
+      "tier": 2,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "29",
+      "name": "Ngân Thương",
+      "tier": 2,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "30",
+      "name": "Liệt Hỏa",
+      "tier": 2,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "31",
+      "name": "Huyền Vũ",
+      "tier": 2,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "32",
+      "name": "Kỳ Tập Mâu",
+      "tier": 2,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "33",
+      "name": "Đại Kích Sĩ",
+      "tier": 2,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "35",
+      "name": "Đoản Kích",
+      "tier": 2,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "36",
+      "name": "Vân Kỵ",
+      "tier": 2,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "37",
+      "name": "Bạch Mã",
+      "tier": 2,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "38",
+      "name": "Hổ Báo Kỵ",
+      "tier": 2,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "39",
+      "name": "Ngân Kỵ",
+      "tier": 2,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "40",
+      "name": "Giáp Ngưu",
+      "tier": 2,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "41",
+      "name": "Voi Chiến",
+      "tier": 2,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "42",
+      "name": "Phiêu Kỵ",
+      "tier": 2,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "43",
+      "name": "Kim Kỵ",
+      "tier": 2,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "44",
+      "name": "Phong Phiêu",
+      "tier": 2,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "45",
+      "name": "Nỏ Pháo Xa",
+      "tier": 2,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "46",
+      "name": "Thích Khách",
+      "tier": 2,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "47",
+      "name": "Kim Nỏ",
+      "tier": 2,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "48",
+      "name": "Hỏa Cung",
+      "tier": 2,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "49",
+      "name": "Ưng Nhãn",
+      "tier": 2,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "50",
+      "name": "Xung Xa",
+      "tier": 2,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "51",
+      "name": "Lôi Oanh",
+      "tier": 2,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "52",
+      "name": "Hỏa Sách Sĩ",
+      "tier": 2,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "53",
+      "name": "Phong Hành",
+      "tier": 2,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "54",
+      "name": "Khống Thuật",
+      "tier": 2,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "55",
+      "name": "Tử Điện Sứ",
+      "tier": 2,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "56",
+      "name": "Thủy Sách Sĩ",
+      "tier": 2,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "57",
+      "name": "Vũ Nữ",
+      "tier": 2,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "58",
+      "name": "Kỳ Cổ Thủ",
+      "tier": 2,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "59",
+      "name": "Vu Thuật Sư",
+      "tier": 2,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "68",
+      "name": "Diệm Long",
+      "tier": 3,
+      "role": "spear",
+      "notes": [
+        "Dragonkin muzzle, scales, horns and glaive now distinct; weapon ornament varies from brief."
+      ]
+    },
+    {
+      "id": "69",
+      "name": "Viên Võ",
+      "tier": 3,
+      "role": "spear",
+      "notes": [
+        "Simian face and tail present; ringed staff recognizable."
+      ]
+    },
+    {
+      "id": "70",
+      "name": "Hoàng Thương",
+      "tier": 3,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "73",
+      "name": "Si Vưu Sĩ",
+      "tier": 3,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "78",
+      "name": "Long Kỵ",
+      "tier": 3,
+      "role": "cavalry",
+      "notes": [
+        "Wingless reptilian drake replaces horse; both poses consistent."
+      ]
+    },
+    {
+      "id": "79",
+      "name": "Thần Kỵ",
+      "tier": 3,
+      "role": "cavalry",
+      "notes": [
+        "Antlered stag replaces horse; male spiritfolk silhouette."
+      ]
+    },
+    {
+      "id": "80",
+      "name": "Nghê Kỵ",
+      "tier": 3,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "84",
+      "name": "Ảnh Vệ",
+      "tier": 3,
+      "role": "archer",
+      "notes": [
+        "Hooded pale spectral scout with two blades instead of bow."
+      ]
+    },
+    {
+      "id": "88",
+      "name": "Hỏa Lôi",
+      "tier": 3,
+      "role": "archer",
+      "notes": [
+        "Boar beastfolk and held sealed sphere instead of cannon."
+      ]
+    },
+    {
+      "id": "133",
+      "name": "Hoành Đao Thủ",
+      "tier": 4,
+      "role": "infantry",
+      "notes": [
+        "Hair is longer than brief; weapon and identity clear."
+      ]
+    },
+    {
+      "id": "134",
+      "name": "Tử Thần",
+      "tier": 4,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "135",
+      "name": "Lôi Binh",
+      "tier": 4,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "136",
+      "name": "Điện Sĩ",
+      "tier": 4,
+      "role": "infantry",
+      "notes": [
+        "Hair longer than brief; twin weapons remain distinct."
+      ]
+    },
+    {
+      "id": "137",
+      "name": "Mặc Giáp Binh",
+      "tier": 4,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "138",
+      "name": "Bàn Cổ Vệ",
+      "tier": 4,
+      "role": "infantry",
+      "notes": [
+        "Stone guardian anatomy resembles ID135; shield distinguishes."
+      ]
+    },
+    {
+      "id": "139",
+      "name": "Trì Pháp Quan",
+      "tier": 4,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "140",
+      "name": "Lang Hàng Giả",
+      "tier": 4,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "141",
+      "name": "Linh Thương",
+      "tier": 4,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "142",
+      "name": "Ngân Thương",
+      "tier": 4,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "143",
+      "name": "Võ Tăng",
+      "tier": 4,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "144",
+      "name": "Thi Ma",
+      "tier": 4,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "145",
+      "name": "Huyết Lục",
+      "tier": 4,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "146",
+      "name": "Xi Vưu Kích",
+      "tier": 4,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "147",
+      "name": "Phá Không Chùy",
+      "tier": 4,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "148",
+      "name": "Song Kích",
+      "tier": 4,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "149",
+      "name": "Diêm Long Kỵ",
+      "tier": 4,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "150",
+      "name": "Phong Dực Kỵ",
+      "tier": 4,
+      "role": "cavalry",
+      "notes": [
+        "Wing position differs slightly from folded-wing brief."
+      ]
+    },
+    {
+      "id": "151",
+      "name": "Bạch Hổ Kỵ",
+      "tier": 4,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "152",
+      "name": "Ngân Luyện Kỵ",
+      "tier": 4,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "153",
+      "name": "Bách Luân Thú",
+      "tier": 4,
+      "role": "cavalry",
+      "notes": [
+        "Only near-side wheels and partial far-side wheel visible; exact six-wheel count unverified."
+      ]
+    },
+    {
+      "id": "154",
+      "name": "Ma Mút",
+      "tier": 4,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "155",
+      "name": "Huyết Đồ",
+      "tier": 4,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "156",
+      "name": "Linh Kỵ",
+      "tier": 4,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "157",
+      "name": "Liệp Binh",
+      "tier": 4,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "158",
+      "name": "Thiết Nỏ",
+      "tier": 4,
+      "role": "archer",
+      "notes": [
+        "Shoulder-braced crossbow pose readable; lever detail not verified."
+      ]
+    },
+    {
+      "id": "159",
+      "name": "Ảnh Hồn",
+      "tier": 4,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "160",
+      "name": "Linh Nỏ",
+      "tier": 4,
+      "role": "archer",
+      "notes": [
+        "Crossbow similar to ID158; jade and weight differentiate."
+      ]
+    },
+    {
+      "id": "161",
+      "name": "Xích Cung",
+      "tier": 4,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "162",
+      "name": "Tinh Không",
+      "tier": 4,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "163",
+      "name": "Long Chùy",
+      "tier": 4,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "164",
+      "name": "Cuồng Lôi",
+      "tier": 4,
+      "role": "archer",
+      "notes": [
+        "Recoil less distinct than specified."
+      ]
+    },
+    {
+      "id": "165",
+      "name": "Viêm Thần",
+      "tier": 4,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "166",
+      "name": "Khống Vân",
+      "tier": 4,
+      "role": "strategist",
+      "notes": [
+        "Cloud-like hair and hinged disk clear."
+      ]
+    },
+    {
+      "id": "167",
+      "name": "Địa Sư",
+      "tier": 4,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "168",
+      "name": "Lôi Thần",
+      "tier": 4,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "169",
+      "name": "Băng Di",
+      "tier": 4,
+      "role": "strategist",
+      "notes": [
+        "Hair/crystal crown differs from brief; staff identifiable."
+      ]
+    },
+    {
+      "id": "170",
+      "name": "Hoa Lạc Sư",
+      "tier": 4,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "171",
+      "name": "Cổ Hiệu Quân",
+      "tier": 4,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "172",
+      "name": "Độc Âm Sư",
+      "tier": 4,
+      "role": "strategist",
+      "notes": [
+        "Serpentine lower body and flute clear."
+      ]
+    },
+    {
+      "id": "180",
+      "name": "Hắc Điện Sĩ",
+      "tier": 5,
+      "role": "infantry",
+      "notes": [
+        "Living shell mechanism is stylized."
+      ]
+    },
+    {
+      "id": "181",
+      "name": "Hàn Giáp Bộ",
+      "tier": 5,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "182",
+      "name": "Sương Hồn",
+      "tier": 5,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "183",
+      "name": "Ma Thương",
+      "tier": 5,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "184",
+      "name": "Yêu Chùy",
+      "tier": 5,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "185",
+      "name": "Võ Sư",
+      "tier": 5,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "186",
+      "name": "Thiên Ma Kỵ",
+      "tier": 5,
+      "role": "cavalry",
+      "notes": [
+        "Six legs not fully verifiable."
+      ]
+    },
+    {
+      "id": "187",
+      "name": "Hắc Diệu",
+      "tier": 5,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "188",
+      "name": "Hắc Ma Kỵ",
+      "tier": 5,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "189",
+      "name": "Tu La Cung",
+      "tier": 5,
+      "role": "archer",
+      "notes": [
+        "Four-arm anatomy not equally readable in both poses."
+      ]
+    },
+    {
+      "id": "190",
+      "name": "Liệt Hồn",
+      "tier": 5,
+      "role": "archer",
+      "notes": [
+        "Artificial anatomy less pronounced than brief."
+      ]
+    },
+    {
+      "id": "191",
+      "name": "Phệ Thiên",
+      "tier": 5,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "192",
+      "name": "Yêu Sư",
+      "tier": 5,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "193",
+      "name": "Thiên Sư",
+      "tier": 5,
+      "role": "strategist",
+      "notes": [
+        "Construct anatomy less explicit."
+      ]
+    },
+    {
+      "id": "194",
+      "name": "Âm Minh Sư",
+      "tier": 5,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "196",
+      "name": "Diệm Thủ",
+      "tier": 5,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "197",
+      "name": "Viêm Vệ",
+      "tier": 5,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "198",
+      "name": "Nham Giáp",
+      "tier": 5,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "200",
+      "name": "Diệm Thương",
+      "tier": 5,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "201",
+      "name": "Xi Vưu Phủ",
+      "tier": 5,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "202",
+      "name": "Viêm Kỵ",
+      "tier": 5,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "205",
+      "name": "Diệm Binh",
+      "tier": 5,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "206",
+      "name": "Diệm Cung",
+      "tier": 5,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "207",
+      "name": "Viêm Pháo",
+      "tier": 5,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "208",
+      "name": "Viêm Sư",
+      "tier": 5,
+      "role": "strategist",
+      "notes": [
+        "Lion silhouette resembles ID199; reactor and staff differentiate roles."
+      ]
+    },
+    {
+      "id": "209",
+      "name": "Hỏa Sứ",
+      "tier": 5,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "210",
+      "name": "Thiên Ma",
+      "tier": 5,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "219",
+      "name": "Thiên Giáp",
+      "tier": 5,
+      "role": "infantry",
+      "notes": [
+        "Armor remains close to Tier 4 styling."
+      ]
+    },
+    {
+      "id": "220",
+      "name": "Thiên Vệ",
+      "tier": 5,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "221",
+      "name": "Cương Vệ",
+      "tier": 5,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "222",
+      "name": "Kích Vương",
+      "tier": 5,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "225",
+      "name": "Thiên Nỏ",
+      "tier": 5,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "226",
+      "name": "Thiên Tiễn",
+      "tier": 5,
+      "role": "archer",
+      "notes": [
+        "Avian facial anatomy subtle."
+      ]
+    },
+    {
+      "id": "227",
+      "name": "Thiên Nhan",
+      "tier": 5,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "228",
+      "name": "Thiên Âm",
+      "tier": 5,
+      "role": "strategist",
+      "notes": [
+        "Musician resembles T4 ID170; instrument engineering not strongly differentiated."
+      ]
+    },
+    {
+      "id": "234",
+      "name": "Trấn Ngục Giáp",
+      "tier": 6,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "235",
+      "name": "Hắc Sơn Liệm",
+      "tier": 6,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "236",
+      "name": "Cô Hành Giả",
+      "tier": 6,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "237",
+      "name": "Trấn Ngục Thương",
+      "tier": 6,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "240",
+      "name": "Dạ Tuần Kỵ",
+      "tier": 6,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "241",
+      "name": "Dị Ngục Quỷ",
+      "tier": 6,
+      "role": "cavalry",
+      "notes": [
+        "Gorilla has organic facial anatomy and limb shell; piloted frame less explicit."
+      ]
+    },
+    {
+      "id": "242",
+      "name": "Trấn Ngục Kỵ",
+      "tier": 6,
+      "role": "cavalry",
+      "notes": []
+    },
+    {
+      "id": "243",
+      "name": "Ngục Liên Nỏ",
+      "tier": 6,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "244",
+      "name": "Truy Mệnh Ma Hồn",
+      "tier": 6,
+      "role": "archer",
+      "notes": [
+        "Hooded spectral bird silhouette and blades follow R4; mechanical tether detail weak."
+      ]
+    },
+    {
+      "id": "245",
+      "name": "Minh Hỏa Xa",
+      "tier": 6,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "246",
+      "name": "Ngục Hỏa Thần Phán",
+      "tier": 6,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "247",
+      "name": "Thu Hồn Sứ",
+      "tier": 6,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "248",
+      "name": "Ma Ngục Trưởng",
+      "tier": 6,
+      "role": "strategist",
+      "notes": [
+        "Seal press follows R4; resembles hammer silhouette."
+      ]
+    },
+    {
+      "id": "273",
+      "name": "Minh Giới Lực Sĩ",
+      "tier": 6,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "274",
+      "name": "Trảm Phong Vệ Sĩ",
+      "tier": 6,
+      "role": "infantry",
+      "notes": [
+        "Blue/silver coloring deviates from warm Minh Gioi palette."
+      ]
+    },
+    {
+      "id": "275",
+      "name": "U Linh Giám Quân",
+      "tier": 6,
+      "role": "infantry",
+      "notes": [
+        "Blue/silver coloring resembles frost family; command-board detail weak."
+      ]
+    },
+    {
+      "id": "276",
+      "name": "Lôi Đình Võ Tăng",
+      "tier": 6,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "277",
+      "name": "Linh Diệm Tử Sĩ",
+      "tier": 6,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "278",
+      "name": "Lực Phù Tướng",
+      "tier": 6,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "279",
+      "name": "Tử Điện Kỵ",
+      "tier": 6,
+      "role": "cavalry",
+      "notes": [
+        "Ram mount follows R4 design; differs from later eagle concept."
+      ]
+    },
+    {
+      "id": "282",
+      "name": "Yêu Tiêu Thủ",
+      "tier": 6,
+      "role": "archer",
+      "notes": [
+        "Aquatic fin anatomy follows R4; throwing harness detail weak."
+      ]
+    },
+    {
+      "id": "283",
+      "name": "Thiên Vũ Tinh Binh",
+      "tier": 6,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "284",
+      "name": "Thiên Long Pháo",
+      "tier": 6,
+      "role": "archer",
+      "notes": [
+        "Operator riding platform rather than standing beside it; B06 Smooth style anchor kept."
+      ]
+    },
+    {
+      "id": "285",
+      "name": "Linh Hỏa Mưu Sĩ",
+      "tier": 6,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "286",
+      "name": "Thiên Lôi Sứ",
+      "tier": 6,
+      "role": "strategist",
+      "notes": [
+        "Forked ritual instrument is present; induction ring geometry is stylized."
+      ]
+    },
+    {
+      "id": "287",
+      "name": "Chấp Hỏa Thiên Quan",
+      "tier": 6,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "298",
+      "name": "Băng Chùy",
+      "tier": 6,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "299",
+      "name": "Băng Giáp",
+      "tier": 6,
+      "role": "infantry",
+      "notes": []
+    },
+    {
+      "id": "300",
+      "name": "Băng Thương",
+      "tier": 6,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "301",
+      "name": "Băng Kích",
+      "tier": 6,
+      "role": "spear",
+      "notes": []
+    },
+    {
+      "id": "304",
+      "name": "Băng Nỏ",
+      "tier": 6,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "305",
+      "name": "Băng Cung",
+      "tier": 6,
+      "role": "archer",
+      "notes": []
+    },
+    {
+      "id": "306",
+      "name": "Băng Hồ",
+      "tier": 6,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "307",
+      "name": "Băng Cầm",
+      "tier": 6,
+      "role": "strategist",
+      "notes": []
+    },
+    {
+      "id": "443",
+      "name": "Trấn Ngục Kim Cang",
+      "tier": 7,
+      "role": "infantry",
+      "notes": [
+        "Candidate; divine guard armor reads more fantasy knight than advanced god-mecha."
+      ]
+    },
+    {
+      "id": "444",
+      "name": "Huyền Nhạc Minh Liêm",
+      "tier": 7,
+      "role": "infantry",
+      "notes": [
+        "Candidate; scythe silhouette readable, advanced divine engineering not fully established."
+      ]
+    },
+    {
+      "id": "445",
+      "name": "Hồng Hoang Thần Thương",
+      "tier": 7,
+      "role": "spear",
+      "notes": [
+        "Candidate; divine spear and dragonkin silhouette, engineering detail limited."
+      ]
+    },
+    {
+      "id": "446",
+      "name": "Thông Thiên Minh Thương",
+      "tier": 7,
+      "role": "spear",
+      "notes": [
+        "Candidate; divine spear silhouette readable but similar to Tier 6 frost lancer."
+      ]
+    },
+    {
+      "id": "447",
+      "name": "Tử Tiêu Lôi Kỵ",
+      "tier": 7,
+      "role": "cavalry",
+      "notes": [
+        "God-mecha dragon cavalry, divine tier candidate."
+      ]
+    },
+    {
+      "id": "448",
+      "name": "Ảm Diệt Thần Kỵ",
+      "tier": 7,
+      "role": "cavalry",
+      "notes": [
+        "God-mecha qilin cavalry, divine tier candidate."
+      ]
+    },
+    {
+      "id": "449",
+      "name": "Tật Phong Yêu Ẩn",
+      "tier": 7,
+      "role": "archer",
+      "notes": [
+        "Candidate; ranged role via crescent throwing weapon; no VFX."
+      ]
+    },
+    {
+      "id": "451",
+      "name": "Cửu U Pháp Tôn",
+      "tier": 7,
+      "role": "strategist",
+      "notes": [
+        "Candidate; ring ritual apparatus is visible; confirm physical pose continuity."
+      ]
+    },
+    {
+      "id": "452",
+      "name": "Ly Hỏa Pháp Tôn",
+      "tier": 7,
+      "role": "strategist",
+      "notes": [
+        "Candidate; divine phoenix fan/lotus ritual device readable; confirm Tier 7 distinction."
+      ]
+    }
+  ],
+  "status": "CANDIDATE_NOT_OWNER_FINAL"
+}

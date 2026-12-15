@@ -1,43 +1,43 @@
 {
   "schema": 1,
   "baseline": "1deb55e7a26f1b1fed98861e4dba26629871684a",
-  "scope": "existing art and DTA02 partial candidate mapping; owner aesthetic acceptance pending; ordinary and elite namespaces separate",
+  "scope": "Factory R6 runtime visual candidates; exact original and representative bindings; owner acceptance pending; ordinary and elite namespaces separate",
   "sourceTroopSha256": "4651f561e568627472608a60d84e0f0bbb79a424bf1171888699bbcc1761b906",
   "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
   "ordinaryCount": 225,
-  "exactOriginalCount": 21,
-  "representativeCount": 204,
+  "exactOriginalCount": 184,
+  "representativeCount": 41,
   "distinctOrdinaryRepresentativeModels": [
-    "ARC02",
-    "ARC03",
     "ARC04",
     "CAV02",
-    "CAV03",
     "CAV04",
-    "DRM03",
     "DRM04",
     "INF04",
-    "SPR03",
     "SPR04",
-    "STR02",
-    "STR03",
     "STR04",
-    "SUP03",
     "SUP04"
   ],
   "ordinaryModelsNotSelectedInThisScope": [
     "ARC01",
+    "ARC02",
+    "ARC03",
     "CAV01",
+    "CAV03",
     "DRM01",
     "DRM02",
+    "DRM03",
     "INF01",
     "INF02",
     "INF03",
     "SPR01",
     "SPR02",
+    "SPR03",
     "STR01",
+    "STR02",
+    "STR03",
     "SUP01",
-    "SUP02"
+    "SUP02",
+    "SUP03"
   ],
   "eliteAppearanceCount": 20,
   "ordinary": [
@@ -201,7 +201,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV02",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV02"
+      "fallbackModel": "CAV02",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "SOURCE_EDGE",
+        " Source edge contact; possible clipping."
+      ]
     },
     {
       "id": "19",
@@ -209,10 +214,18 @@
       "role": "cavalry",
       "tier": 1,
       "iconFilename": "e1aae813-5d62-429a-b765-ebc504c075ff.758cb.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV02",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV02"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_19",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV02",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Armor uses more metal scales than leather brief; role is readable."
+      ]
     },
     {
       "id": "20",
@@ -235,10 +248,15 @@
       "role": "archer",
       "tier": 1,
       "iconFilename": "e63e9e7f-d666-4c6d-8e02-b5f25dcdece6.d89a5.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC02",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC02"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_21",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC02",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "22",
@@ -246,10 +264,18 @@
       "role": "strategist",
       "tier": 1,
       "iconFilename": "987bde3c-371f-4f3f-af05-e36bc7e94106.a48da.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR02",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR02"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_22",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR02",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Feather fan rather than bamboo fan; military strategist remains readable."
+      ]
     },
     {
       "id": "23",
@@ -257,10 +283,15 @@
       "role": "strategist",
       "tier": 1,
       "iconFilename": "f2dfc7ec-3a8c-4712-908e-df25e8211fa0.2c698.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR02",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR02"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_23",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR02",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "24",
@@ -301,10 +332,15 @@
       "role": "spear",
       "tier": 2,
       "iconFilename": "c073cfe3-acf2-4726-9959-2ebf5415a716.8a96c.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_27",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "28",
@@ -312,10 +348,15 @@
       "role": "spear",
       "tier": 2,
       "iconFilename": "528d8807-ca5f-4a54-b280-7945086ccb10.ebd67.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_28",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "29",
@@ -323,10 +364,15 @@
       "role": "spear",
       "tier": 2,
       "iconFilename": "08107d21-bbcd-4ca2-a34a-2c96dc7fd6e9.e7851.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_29",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "30",
@@ -334,10 +380,15 @@
       "role": "spear",
       "tier": 2,
       "iconFilename": "8e3ffe48-3d51-4929-9668-c2edbc86f802.b2d20.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_30",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "31",
@@ -345,10 +396,15 @@
       "role": "spear",
       "tier": 2,
       "iconFilename": "79732a0e-f67e-43ad-9ab6-c331aaea3efb.3856c.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_31",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "32",
@@ -356,10 +412,15 @@
       "role": "spear",
       "tier": 2,
       "iconFilename": "5653daaf-de2b-4de3-b6c2-3321ceee4c62.e6f6f.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_32",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "33",
@@ -367,10 +428,15 @@
       "role": "spear",
       "tier": 2,
       "iconFilename": "2182bafd-8722-4587-896e-ae0f9eabf1d3.85484.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_33",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "34",
@@ -389,10 +455,15 @@
       "role": "spear",
       "tier": 2,
       "iconFilename": "8022ac54-dd0f-499c-82a5-975169fef88c.53326.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_35",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "36",
@@ -400,10 +471,15 @@
       "role": "cavalry",
       "tier": 2,
       "iconFilename": "d3ce2c2d-8aad-40bd-91ea-3206c977a0a8.a2919.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_36",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "37",
@@ -411,10 +487,15 @@
       "role": "cavalry",
       "tier": 2,
       "iconFilename": "f8ac6c4b-23c8-4a80-adb2-e94c096155a0.6fadf.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_37",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "38",
@@ -422,10 +503,15 @@
       "role": "cavalry",
       "tier": 2,
       "iconFilename": "f2ab025d-f46f-45d4-93cf-e34de8653b6d.1ae47.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_38",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "39",
@@ -433,10 +519,15 @@
       "role": "cavalry",
       "tier": 2,
       "iconFilename": "fa89a241-88a9-4417-bd56-dc30c8346d34.49695.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_39",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "40",
@@ -444,10 +535,15 @@
       "role": "cavalry",
       "tier": 2,
       "iconFilename": "49d1193f-9d48-4412-9579-331a9328e59e.5a48d.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_40",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "41",
@@ -455,10 +551,15 @@
       "role": "cavalry",
       "tier": 2,
       "iconFilename": "e9f41ae3-e9f0-488a-8ab8-38eb4ad630dd.86784.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_41",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "42",
@@ -466,10 +567,15 @@
       "role": "cavalry",
       "tier": 2,
       "iconFilename": "9cfc534c-1d30-48f3-9808-d85a716182e5.231b6.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_42",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "43",
@@ -477,10 +583,15 @@
       "role": "cavalry",
       "tier": 2,
       "iconFilename": "116b3661-4e19-449e-854c-5cc1405dd528.909ae.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_43",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "44",
@@ -488,10 +599,15 @@
       "role": "archer",
       "tier": 2,
       "iconFilename": "3e37aa54-527e-40bd-8f79-369f14e8ea96.8e87e.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_44",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "45",
@@ -499,10 +615,15 @@
       "role": "archer",
       "tier": 2,
       "iconFilename": "c03fd01e-802f-41f3-9734-7c67fe10842a.573a0.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_45",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "46",
@@ -510,10 +631,15 @@
       "role": "archer",
       "tier": 2,
       "iconFilename": "ba151073-b31e-4500-a7fe-325b0b17107b.9c251.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_46",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "47",
@@ -521,10 +647,15 @@
       "role": "archer",
       "tier": 2,
       "iconFilename": "e617f9e1-7bcb-4a6d-a9f4-a9a791ff27b9.cb4c0.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_47",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "48",
@@ -532,10 +663,15 @@
       "role": "archer",
       "tier": 2,
       "iconFilename": "a471bb6a-9311-41a9-b3eb-0180bd559b02.354d2.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_48",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "49",
@@ -543,10 +679,15 @@
       "role": "archer",
       "tier": 2,
       "iconFilename": "7144c439-47bb-46dd-a16b-47fff2278d44.575e0.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_49",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "50",
@@ -554,10 +695,15 @@
       "role": "archer",
       "tier": 2,
       "iconFilename": "bd55864f-1b13-44b1-ab75-db870b315f60.1d2d0.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_50",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "51",
@@ -565,10 +711,15 @@
       "role": "archer",
       "tier": 2,
       "iconFilename": "80ef2cdc-4f73-442c-825a-3d177fb06a50.d80ef.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_51",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "52",
@@ -576,10 +727,15 @@
       "role": "strategist",
       "tier": 2,
       "iconFilename": "16c86551-2cfa-421c-a924-3120aa7f1150.c6024.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_52",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "53",
@@ -587,10 +743,15 @@
       "role": "strategist",
       "tier": 2,
       "iconFilename": "b950bb8b-8928-4ae3-a3c6-d27cd786ee0f.78b80.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_53",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "54",
@@ -598,10 +759,15 @@
       "role": "strategist",
       "tier": 2,
       "iconFilename": "72e9f026-6ad0-4e01-b744-4fd045c8a7da.945a9.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_54",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "55",
@@ -609,10 +775,15 @@
       "role": "strategist",
       "tier": 2,
       "iconFilename": "83a3afc7-fe4c-4ffc-8b7f-b0ad14dd799a.d04f1.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_55",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "56",
@@ -620,10 +791,15 @@
       "role": "strategist",
       "tier": 2,
       "iconFilename": "14882fb7-2653-49f2-861e-b29da6adbb24.04dec.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_56",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "57",
@@ -631,10 +807,15 @@
       "role": "strategist",
       "tier": 2,
       "iconFilename": "4cce6462-a162-418a-b8b0-32d76285df12.e0954.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SUP03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SUP03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_57",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SUP03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "58",
@@ -642,10 +823,15 @@
       "role": "strategist",
       "tier": 2,
       "iconFilename": "cb0b9097-b723-40a0-8279-6c5768d06f35.02e97.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "DRM03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "DRM03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_58",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "DRM03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "59",
@@ -653,10 +839,15 @@
       "role": "strategist",
       "tier": 2,
       "iconFilename": "8fcf5d27-55c0-4373-95e2-12dc3e2e935b.3b966.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR03",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR03"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_59",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR03",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "60",
@@ -752,10 +943,18 @@
       "role": "spear",
       "tier": 3,
       "iconFilename": "3b25261f-f8ca-4fff-a870-2fa2765bfe06.0826d.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_68",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Dragonkin muzzle, scales, horns and glaive now distinct; weapon ornament varies from brief."
+      ]
     },
     {
       "id": "69",
@@ -763,10 +962,18 @@
       "role": "spear",
       "tier": 3,
       "iconFilename": "20ac1aed-6e67-4a7c-b31e-16e2cdc6175a.4fa55.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_69",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Simian face and tail present; ringed staff recognizable."
+      ]
     },
     {
       "id": "70",
@@ -774,10 +981,15 @@
       "role": "spear",
       "tier": 3,
       "iconFilename": "2f127c2b-7074-4f03-9870-79af91d9beaf.a3113.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_70",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "71",
@@ -788,7 +1000,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "SPR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "fallbackModel": "SPR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Male temple guard and oval shield not delivered."
+      ]
     },
     {
       "id": "72",
@@ -799,7 +1016,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "SPR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "fallbackModel": "SPR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Serpentine scaled face and forked spear not clear."
+      ]
     },
     {
       "id": "73",
@@ -807,10 +1029,15 @@
       "role": "spear",
       "tier": 3,
       "iconFilename": "6c7797e7-0f81-42d7-bb0c-3dc7aed71d21.058cd.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_73",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "74",
@@ -821,7 +1048,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "SPR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "fallbackModel": "SPR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Female stone spirit replaced by human male."
+      ]
     },
     {
       "id": "75",
@@ -832,7 +1064,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "SPR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "fallbackModel": "SPR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Dual hook weapons and male martial master missing."
+      ]
     },
     {
       "id": "76",
@@ -843,7 +1080,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Female axe rider replaced by male rider."
+      ]
     },
     {
       "id": "77",
@@ -854,7 +1096,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Male desert spirit replaced by female rider."
+      ]
     },
     {
       "id": "78",
@@ -862,10 +1109,18 @@
       "role": "cavalry",
       "tier": 3,
       "iconFilename": "fee0f2db-c535-4373-8797-d6ea3795f74d.4d0b6.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_78",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Wingless reptilian drake replaces horse; both poses consistent."
+      ]
     },
     {
       "id": "79",
@@ -873,10 +1128,18 @@
       "role": "cavalry",
       "tier": 3,
       "iconFilename": "1173178b-95f8-45cc-8393-06f5d1d23d6b.97c66.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_79",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Antlered stag replaces horse; male spiritfolk silhouette."
+      ]
     },
     {
       "id": "80",
@@ -884,10 +1147,15 @@
       "role": "cavalry",
       "tier": 3,
       "iconFilename": "3ad4b235-0992-45d4-adee-2953043b6866.4e517.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_80",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "81",
@@ -898,7 +1166,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Cropped black hair not delivered; resembles Tier 2 and other white riders."
+      ]
     },
     {
       "id": "82",
@@ -909,7 +1182,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Pole hammer replaced by axe."
+      ]
     },
     {
       "id": "83",
@@ -920,7 +1198,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Yak anatomy and compact saber not delivered."
+      ]
     },
     {
       "id": "84",
@@ -928,10 +1211,18 @@
       "role": "archer",
       "tier": 3,
       "iconFilename": "0a717e12-c685-4ff3-99d1-9271146d8522.54e4b.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_84",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Hooded pale spectral scout with two blades instead of bow."
+      ]
     },
     {
       "id": "85",
@@ -942,7 +1233,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "ARC04",
       "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "fallbackModel": "ARC04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Female earth spirit replaced by human male."
+      ]
     },
     {
       "id": "86",
@@ -953,7 +1249,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "ARC04",
       "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "fallbackModel": "ARC04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Male fox anatomy missing; humanoid female."
+      ]
     },
     {
       "id": "87",
@@ -964,7 +1265,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "ARC04",
       "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "fallbackModel": "ARC04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Female engineer replaced by male; machine has different structure."
+      ]
     },
     {
       "id": "88",
@@ -972,10 +1278,18 @@
       "role": "archer",
       "tier": 3,
       "iconFilename": "5e338a68-180e-476a-a5ac-ac0b5d07bf97.20241.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_88",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Boar beastfolk and held sealed sphere instead of cannon."
+      ]
     },
     {
       "id": "89",
@@ -986,7 +1300,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "ARC04",
       "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "fallbackModel": "ARC04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Phoenix feather anatomy missing; horned demon instead."
+      ]
     },
     {
       "id": "90",
@@ -997,7 +1316,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "ARC04",
       "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "fallbackModel": "ARC04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Wolf muzzle and anatomy not clear."
+      ]
     },
     {
       "id": "91",
@@ -1008,7 +1332,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "ARC04",
       "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "fallbackModel": "ARC04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Female engineer replaced by bearded male."
+      ]
     },
     {
       "id": "92",
@@ -1019,7 +1348,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "STR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "fallbackModel": "STR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Male/female identity and fire tablet too close to Tier 2; redesign."
+      ]
     },
     {
       "id": "93",
@@ -1030,7 +1364,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "STR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "fallbackModel": "STR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Male cloud spirit replaced by Tier 2-like female fan user."
+      ]
     },
     {
       "id": "94",
@@ -1041,7 +1380,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "STR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "fallbackModel": "STR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Female formation tactician replaced by male; Tier 2-like design."
+      ]
     },
     {
       "id": "95",
@@ -1052,7 +1396,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "STR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "fallbackModel": "STR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Male ram beastfolk replaced by female spiritfolk."
+      ]
     },
     {
       "id": "96",
@@ -1063,7 +1412,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "STR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "fallbackModel": "STR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Male aquatic spirit replaced by female; Tier 2-like design."
+      ]
     },
     {
       "id": "97",
@@ -1074,7 +1428,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "SUP04",
       "pack": "PREMIUM48",
-      "fallbackModel": "SUP04"
+      "fallbackModel": "SUP04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Dual fans instead of single round fan; Tier 2-like design."
+      ]
     },
     {
       "id": "98",
@@ -1085,7 +1444,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "DRM04",
       "pack": "PREMIUM48",
-      "fallbackModel": "DRM04"
+      "fallbackModel": "DRM04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Panda on drum stand replaced by bear carrying drum."
+      ]
     },
     {
       "id": "99",
@@ -1096,7 +1460,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "STR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "fallbackModel": "STR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "REDESIGN_REQUIRED",
+        "Male spectral shaman replaced by female; Tier 2-like design."
+      ]
     },
     {
       "id": "133",
@@ -1104,10 +1473,18 @@
       "role": "infantry",
       "tier": 4,
       "iconFilename": "39dafecc-bb30-4db9-b682-756be8d42c2a.48eba.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_133",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Hair is longer than brief; weapon and identity clear."
+      ]
     },
     {
       "id": "134",
@@ -1115,10 +1492,15 @@
       "role": "infantry",
       "tier": 4,
       "iconFilename": "964d16ca-d154-4e63-9b45-283ce85ac639.875ae.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_134",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "135",
@@ -1126,10 +1508,15 @@
       "role": "infantry",
       "tier": 4,
       "iconFilename": "7cca962f-6801-4531-94ca-d8d580379eb4.6e8f5.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_135",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "136",
@@ -1137,10 +1524,18 @@
       "role": "infantry",
       "tier": 4,
       "iconFilename": "d71fb2b3-c743-4ec0-83da-4c8c53ef64e7.c263f.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_136",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Hair longer than brief; twin weapons remain distinct."
+      ]
     },
     {
       "id": "137",
@@ -1148,10 +1543,15 @@
       "role": "infantry",
       "tier": 4,
       "iconFilename": "1112ba53-b417-4844-94fb-54b6c22cef28.6b4ac.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_137",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "138",
@@ -1159,10 +1559,18 @@
       "role": "infantry",
       "tier": 4,
       "iconFilename": "79ee35f7-a4cc-413e-817b-079088f4f6ae.6a5fb.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_138",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Stone guardian anatomy resembles ID135; shield distinguishes."
+      ]
     },
     {
       "id": "139",
@@ -1170,10 +1578,15 @@
       "role": "infantry",
       "tier": 4,
       "iconFilename": "7afdca8f-3f4a-4a27-942f-e6340cdb54d7.11b40.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_139",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "140",
@@ -1181,10 +1594,15 @@
       "role": "infantry",
       "tier": 4,
       "iconFilename": "7e1730fc-9c7b-44d4-822e-ea628cf8556c.9e402.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_140",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "141",
@@ -1192,10 +1610,15 @@
       "role": "spear",
       "tier": 4,
       "iconFilename": "50dd96e5-e873-4244-8e04-f5531b118ad0.e6bee.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_141",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "142",
@@ -1203,10 +1626,15 @@
       "role": "spear",
       "tier": 4,
       "iconFilename": "73a1110a-d6c8-41fa-b5d5-8422ed2a0737.e11be.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_142",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "143",
@@ -1214,10 +1642,15 @@
       "role": "spear",
       "tier": 4,
       "iconFilename": "269eb19a-735c-4b08-8f5f-c3f9fd3b5b26.a085c.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_143",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "144",
@@ -1225,10 +1658,15 @@
       "role": "spear",
       "tier": 4,
       "iconFilename": "8dc91101-75db-426b-907e-cdf4fee74945.f104c.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_144",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "145",
@@ -1236,10 +1674,15 @@
       "role": "spear",
       "tier": 4,
       "iconFilename": "08f85b9c-e4f8-4d35-b7c6-d2dfd4d3a47c.fc200.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_145",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "146",
@@ -1247,10 +1690,15 @@
       "role": "spear",
       "tier": 4,
       "iconFilename": "f2889d38-f39a-46de-a740-d096c08cb118.e9f5e.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_146",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "147",
@@ -1258,10 +1706,15 @@
       "role": "spear",
       "tier": 4,
       "iconFilename": "315a9d79-b2a7-45e5-8708-097ef5011ad2.31efc.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_147",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "148",
@@ -1269,10 +1722,15 @@
       "role": "spear",
       "tier": 4,
       "iconFilename": "2bde402f-d563-4962-92cb-99be901496a4.fcbf1.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_148",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "149",
@@ -1280,10 +1738,15 @@
       "role": "cavalry",
       "tier": 4,
       "iconFilename": "fbe171fe-0e68-4cae-bf4e-b828aa1b043b.892c9.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_149",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "150",
@@ -1291,10 +1754,18 @@
       "role": "cavalry",
       "tier": 4,
       "iconFilename": "910862ef-4790-4df2-b3da-8e5005aa21e4.237d3.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_150",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Wing position differs slightly from folded-wing brief."
+      ]
     },
     {
       "id": "151",
@@ -1302,10 +1773,15 @@
       "role": "cavalry",
       "tier": 4,
       "iconFilename": "9e6a45ef-43a9-4128-8994-d8e4bc1a84b4.4e632.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_151",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "152",
@@ -1313,10 +1789,15 @@
       "role": "cavalry",
       "tier": 4,
       "iconFilename": "e8edf9ef-aaa6-4cdc-9dcd-24ac7bd81c49.f1491.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_152",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "153",
@@ -1324,10 +1805,18 @@
       "role": "cavalry",
       "tier": 4,
       "iconFilename": "13b8e396-252b-4eb0-8c4a-67dbe841b9b9.48932.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_153",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Only near-side wheels and partial far-side wheel visible; exact six-wheel count unverified."
+      ]
     },
     {
       "id": "154",
@@ -1335,10 +1824,15 @@
       "role": "cavalry",
       "tier": 4,
       "iconFilename": "d0ddab64-ea31-41f7-bb7d-07a033f765c0.a40d9.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_154",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "155",
@@ -1346,10 +1840,15 @@
       "role": "cavalry",
       "tier": 4,
       "iconFilename": "cdbb42a7-52f1-4f51-b31e-4f4bd1e5bd42.aca1b.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_155",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "156",
@@ -1357,10 +1856,15 @@
       "role": "cavalry",
       "tier": 4,
       "iconFilename": "a9483a1a-7800-478c-b5cb-72a46fc33c06.b32f7.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_156",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "157",
@@ -1368,10 +1872,15 @@
       "role": "archer",
       "tier": 4,
       "iconFilename": "e6a3742d-e02f-479a-8760-7672b6aea190.3c6f0.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_157",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "158",
@@ -1379,10 +1888,18 @@
       "role": "archer",
       "tier": 4,
       "iconFilename": "d7099cb0-99f6-4cfc-a11c-e499da72bf58.fd144.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_158",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Shoulder-braced crossbow pose readable; lever detail not verified."
+      ]
     },
     {
       "id": "159",
@@ -1390,10 +1907,15 @@
       "role": "archer",
       "tier": 4,
       "iconFilename": "99e1f7dc-a61a-4504-89da-e1b1b40d931d.54697.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_159",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "160",
@@ -1401,10 +1923,18 @@
       "role": "archer",
       "tier": 4,
       "iconFilename": "593fa57d-fe56-4be8-b8a1-77f28f091a64.36b50.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_160",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Crossbow similar to ID158; jade and weight differentiate."
+      ]
     },
     {
       "id": "161",
@@ -1412,10 +1942,15 @@
       "role": "archer",
       "tier": 4,
       "iconFilename": "da88124c-7fc3-49b0-ab96-5b491b721784.b3ed7.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_161",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "162",
@@ -1423,10 +1958,15 @@
       "role": "archer",
       "tier": 4,
       "iconFilename": "7659fd35-2eee-4370-bf2c-359cf378f216.46a82.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_162",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "163",
@@ -1434,10 +1974,15 @@
       "role": "archer",
       "tier": 4,
       "iconFilename": "03e7feaf-2e0f-475e-8074-5a2b121a4c33.bd3a8.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_163",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "164",
@@ -1445,10 +1990,18 @@
       "role": "archer",
       "tier": 4,
       "iconFilename": "ead8225a-6eab-4c86-86fa-daf80305131c.a9ceb.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_164",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Recoil less distinct than specified."
+      ]
     },
     {
       "id": "165",
@@ -1456,10 +2009,15 @@
       "role": "strategist",
       "tier": 4,
       "iconFilename": "f5d5180c-b323-42df-abd5-8cfea6dc8e0f.eb478.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_165",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "166",
@@ -1467,10 +2025,18 @@
       "role": "strategist",
       "tier": 4,
       "iconFilename": "873d3272-c39a-48b9-8212-46bd39aa69e3.79ff1.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_166",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Cloud-like hair and hinged disk clear."
+      ]
     },
     {
       "id": "167",
@@ -1478,10 +2044,15 @@
       "role": "strategist",
       "tier": 4,
       "iconFilename": "c05a5b52-6fff-4fdc-a767-36c127a19052.13682.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_167",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "168",
@@ -1489,10 +2060,15 @@
       "role": "strategist",
       "tier": 4,
       "iconFilename": "4effc524-33d5-4ada-884e-285dbc9c8541.18dbc.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_168",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "169",
@@ -1500,10 +2076,18 @@
       "role": "strategist",
       "tier": 4,
       "iconFilename": "a8ca0bda-dc44-4805-bb9c-277374a59ab8.898ef.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_169",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Hair/crystal crown differs from brief; staff identifiable."
+      ]
     },
     {
       "id": "170",
@@ -1511,10 +2095,15 @@
       "role": "strategist",
       "tier": 4,
       "iconFilename": "15b860ef-4c97-4399-92ff-4169e440595e.e4734.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SUP04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SUP04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_170",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SUP04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "171",
@@ -1522,10 +2111,15 @@
       "role": "strategist",
       "tier": 4,
       "iconFilename": "d4b5c94e-c664-4e3d-8845-20e0ab72e73f.22e5f.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "DRM04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "DRM04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_171",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "DRM04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "172",
@@ -1533,10 +2127,18 @@
       "role": "strategist",
       "tier": 4,
       "iconFilename": "5480aaeb-490b-4f07-bd1e-ea253eae12b5.1aa2b.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_172",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Serpentine lower body and flute clear."
+      ]
     },
     {
       "id": "180",
@@ -1544,10 +2146,18 @@
       "role": "infantry",
       "tier": 5,
       "iconFilename": "7f71766f-f661-4715-adc4-736cfbd7787c.c0442.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_180",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Living shell mechanism is stylized."
+      ]
     },
     {
       "id": "181",
@@ -1555,10 +2165,15 @@
       "role": "infantry",
       "tier": 5,
       "iconFilename": "76914d3e-ce39-49dc-b7f3-c6ff1decfc87.b8dfa.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_181",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "182",
@@ -1566,10 +2181,15 @@
       "role": "infantry",
       "tier": 5,
       "iconFilename": "7c1c6dea-f862-4890-adaa-df66478ac1d9.0050b.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_182",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "183",
@@ -1577,10 +2197,15 @@
       "role": "spear",
       "tier": 5,
       "iconFilename": "c6b1b6f9-ca42-4e02-bc49-9c249d621a45.d4984.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_183",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "184",
@@ -1588,10 +2213,15 @@
       "role": "spear",
       "tier": 5,
       "iconFilename": "d90c9ccc-a153-4c91-b2db-803e228754d9.ce895.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_184",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "185",
@@ -1599,10 +2229,15 @@
       "role": "spear",
       "tier": 5,
       "iconFilename": "a070a2c6-c7b0-4c89-b92e-f2acc9276d86.7e3cb.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_185",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "186",
@@ -1610,10 +2245,18 @@
       "role": "cavalry",
       "tier": 5,
       "iconFilename": "67594ee9-0d8f-48bc-92ca-d89ff09011e5.3f682.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_186",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Six legs not fully verifiable."
+      ]
     },
     {
       "id": "187",
@@ -1621,10 +2264,15 @@
       "role": "cavalry",
       "tier": 5,
       "iconFilename": "872817f6-b09e-45a4-abbd-eea1077858e9.04cc2.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_187",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "188",
@@ -1632,10 +2280,15 @@
       "role": "cavalry",
       "tier": 5,
       "iconFilename": "ef529946-0335-4208-b6fb-2e52dcc9ec03.22724.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_188",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "189",
@@ -1643,10 +2296,18 @@
       "role": "archer",
       "tier": 5,
       "iconFilename": "e0a9bc7c-8fd8-43a8-b13b-4176652ed562.90101.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_189",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Four-arm anatomy not equally readable in both poses."
+      ]
     },
     {
       "id": "190",
@@ -1654,10 +2315,18 @@
       "role": "archer",
       "tier": 5,
       "iconFilename": "5e8f8f1b-0e07-4192-993e-d7fc524c4fcf.35026.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_190",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Artificial anatomy less pronounced than brief."
+      ]
     },
     {
       "id": "191",
@@ -1665,10 +2334,15 @@
       "role": "archer",
       "tier": 5,
       "iconFilename": "d6e79ece-6b14-4b64-b4b3-a55d0804c41c.aa13c.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_191",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "192",
@@ -1676,10 +2350,15 @@
       "role": "strategist",
       "tier": 5,
       "iconFilename": "09448c6c-61c0-4c70-b57e-719a88c57ccd.61cdb.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_192",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "193",
@@ -1687,10 +2366,18 @@
       "role": "strategist",
       "tier": 5,
       "iconFilename": "44e1a682-0885-417b-b10f-9af5d61daf3e.c9300.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_193",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Construct anatomy less explicit."
+      ]
     },
     {
       "id": "194",
@@ -1698,10 +2385,15 @@
       "role": "strategist",
       "tier": 5,
       "iconFilename": "754e8472-d630-4f0f-b77a-3a51da55562b.ca728.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_194",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "196",
@@ -1709,10 +2401,15 @@
       "role": "infantry",
       "tier": 5,
       "iconFilename": "f73f56e3-241d-4371-b20c-4c398ebaeac1.5c24e.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_196",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "197",
@@ -1720,10 +2417,15 @@
       "role": "infantry",
       "tier": 5,
       "iconFilename": "661158ea-4a3a-4c02-b9d5-67c0b384bbb7.fcfd4.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_197",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "198",
@@ -1731,10 +2433,15 @@
       "role": "infantry",
       "tier": 5,
       "iconFilename": "a0583998-b420-421a-ab2c-fdc45696c822.1b3a7.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_198",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "199",
@@ -1745,7 +2452,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "SPR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "fallbackModel": "SPR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T5_VISUAL_CANDIDATE SOURCE_EDGE",
+        "Source silhouette touches image edge; possible clipping, review before runtime."
+      ]
     },
     {
       "id": "200",
@@ -1753,10 +2465,15 @@
       "role": "spear",
       "tier": 5,
       "iconFilename": "25eb1607-76d8-4e85-9e0b-c4891156478c.7e5db.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_200",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "201",
@@ -1764,10 +2481,15 @@
       "role": "spear",
       "tier": 5,
       "iconFilename": "61a8bf47-ac37-4032-aac7-9a06f275920e.e7945.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_201",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "202",
@@ -1775,10 +2497,15 @@
       "role": "cavalry",
       "tier": 5,
       "iconFilename": "269169dc-61f8-4606-9fe6-484c83539814.e024b.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_202",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "203",
@@ -1789,7 +2516,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T5_ALPHA_APPROX_CANDIDATE",
+        "Approximate RGB checkerboard recovery; pale edge review pending."
+      ]
     },
     {
       "id": "204",
@@ -1800,7 +2532,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T5_ALPHA_APPROX_CANDIDATE",
+        "Approximate RGB checkerboard recovery; pale edge review pending."
+      ]
     },
     {
       "id": "205",
@@ -1808,10 +2545,15 @@
       "role": "archer",
       "tier": 5,
       "iconFilename": "a9dc6a09-4b2f-445f-b798-66ed289741ef.44d50.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_205",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "206",
@@ -1819,10 +2561,15 @@
       "role": "archer",
       "tier": 5,
       "iconFilename": "34239df5-00ef-48ad-8c25-16d213105586.cca3f.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_206",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "207",
@@ -1830,10 +2577,15 @@
       "role": "archer",
       "tier": 5,
       "iconFilename": "87f5d124-f09b-4c9f-b678-98c5fee5220d.2ca8e.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_207",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "208",
@@ -1841,10 +2593,18 @@
       "role": "strategist",
       "tier": 5,
       "iconFilename": "3ba623e2-a35e-444b-acf4-a1e3fe66aa93.212ab.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_208",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Lion silhouette resembles ID199; reactor and staff differentiate roles."
+      ]
     },
     {
       "id": "209",
@@ -1852,10 +2612,15 @@
       "role": "strategist",
       "tier": 5,
       "iconFilename": "357d43b2-8507-402f-9242-e7cf2c9ea76a.6f5e5.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_209",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "210",
@@ -1863,10 +2628,15 @@
       "role": "strategist",
       "tier": 5,
       "iconFilename": "47555cde-c5d7-46ee-88e9-397f945d4ee3.acda7.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_210",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "219",
@@ -1874,10 +2644,18 @@
       "role": "infantry",
       "tier": 5,
       "iconFilename": "5c326886-1464-4fde-9923-fe291fcb4546.6b99b.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_219",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Armor remains close to Tier 4 styling."
+      ]
     },
     {
       "id": "220",
@@ -1885,10 +2663,15 @@
       "role": "infantry",
       "tier": 5,
       "iconFilename": "1899eb0b-f5e6-46b8-8407-1ad87595603c.285c0.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_220",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "221",
@@ -1896,10 +2679,15 @@
       "role": "spear",
       "tier": 5,
       "iconFilename": "df64e070-96fd-41b0-a591-35c20b73c51d.3b969.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_221",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "222",
@@ -1907,10 +2695,15 @@
       "role": "spear",
       "tier": 5,
       "iconFilename": "2ede4e31-d050-46c9-9f18-4add3da8dc72.9e8b5.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_222",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "223",
@@ -1921,7 +2714,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T5_ALPHA_APPROX_CANDIDATE",
+        "Approximate RGB checkerboard recovery; porcelain edge review pending."
+      ]
     },
     {
       "id": "224",
@@ -1932,7 +2730,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T5_ALPHA_APPROX_CANDIDATE",
+        "Approximate RGB checkerboard recovery; six legs not verified."
+      ]
     },
     {
       "id": "225",
@@ -1940,10 +2743,15 @@
       "role": "archer",
       "tier": 5,
       "iconFilename": "30dccac8-5e2f-4a30-9934-efdc149e74a2.2a4bf.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_225",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "226",
@@ -1951,10 +2759,18 @@
       "role": "archer",
       "tier": 5,
       "iconFilename": "cd362062-1ee1-46ad-93b8-166786d22b4a.1d232.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_226",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Avian facial anatomy subtle."
+      ]
     },
     {
       "id": "227",
@@ -1962,10 +2778,15 @@
       "role": "strategist",
       "tier": 5,
       "iconFilename": "c073f105-29b2-48a8-8329-c7cba29cbd5e.7bf6f.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SUP04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SUP04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_227",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SUP04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "228",
@@ -1973,10 +2794,18 @@
       "role": "strategist",
       "tier": 5,
       "iconFilename": "70fb7def-7605-4a77-ac07-935a2f057a7b.ef1f6.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "DRM04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "DRM04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_228",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "DRM04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Musician resembles T4 ID170; instrument engineering not strongly differentiated."
+      ]
     },
     {
       "id": "234",
@@ -1984,10 +2813,15 @@
       "role": "infantry",
       "tier": 6,
       "iconFilename": "74075b1a-22a4-4d8a-8112-5ad087efc385.cd057.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_234",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "235",
@@ -1995,10 +2829,15 @@
       "role": "infantry",
       "tier": 6,
       "iconFilename": "6074599e-9bef-4adc-a319-37f0efd8834b.3bf92.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_235",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "236",
@@ -2006,10 +2845,15 @@
       "role": "infantry",
       "tier": 6,
       "iconFilename": "b38a4d01-b4b6-48cd-8aa9-0f327dc695e1.0d529.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_236",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "237",
@@ -2017,10 +2861,15 @@
       "role": "spear",
       "tier": 6,
       "iconFilename": "0fd217f1-e3d8-43a8-8f9b-8ce1ff321f5f.f559b.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_237",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "238",
@@ -2031,7 +2880,14 @@
       "binding": "premium-source-family-tier",
       "modelId": "SPR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "fallbackModel": "SPR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T6_DESIGN_REVIEW_REQUIRED",
+        "RECOVERED_T6_DESIGN_REVIEW_REQUIRED SOURCE_EDGE",
+        "Four-arm support anatomy not clearly readable; verify or replace only this pair.",
+        "Four-arm support anatomy not clearly readable; verify or replace only this pair. Source silhouette touches image border; possible truncation."
+      ]
     },
     {
       "id": "239",
@@ -2042,7 +2898,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "SPR04",
       "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "fallbackModel": "SPR04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T6_DESIGN_REVIEW_REQUIRED",
+        "Skull-like operator anatomy is not fully explicit."
+      ]
     },
     {
       "id": "240",
@@ -2050,10 +2911,15 @@
       "role": "cavalry",
       "tier": 6,
       "iconFilename": "84648607-fb56-4b42-a0f4-a9d15e0a090a.4bf2a.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_240",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "241",
@@ -2061,10 +2927,18 @@
       "role": "cavalry",
       "tier": 6,
       "iconFilename": "70e5336f-a9f2-4d9f-a405-11d5d89be753.577c4.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_241",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Gorilla has organic facial anatomy and limb shell; piloted frame less explicit."
+      ]
     },
     {
       "id": "242",
@@ -2072,10 +2946,15 @@
       "role": "cavalry",
       "tier": 6,
       "iconFilename": "cc4f7f08-aeab-4884-85f1-85779a78ae6f.46330.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_242",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "243",
@@ -2083,10 +2962,15 @@
       "role": "archer",
       "tier": 6,
       "iconFilename": "a2b3c408-2eee-4130-8c32-4cbcb12fba5c.45520.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_243",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "244",
@@ -2094,10 +2978,18 @@
       "role": "archer",
       "tier": 6,
       "iconFilename": "d32e0996-9e9d-4d72-aa92-515b9a679f61.31316.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_244",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Hooded spectral bird silhouette and blades follow R4; mechanical tether detail weak."
+      ]
     },
     {
       "id": "245",
@@ -2105,10 +2997,15 @@
       "role": "archer",
       "tier": 6,
       "iconFilename": "9bd29895-9b86-4fdf-a006-f4df136385be.9d16c.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_245",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "246",
@@ -2116,10 +3013,15 @@
       "role": "strategist",
       "tier": 6,
       "iconFilename": "5fd6b5f7-1f3d-44a4-b720-6073a27e8a8c.94562.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_246",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "247",
@@ -2127,10 +3029,15 @@
       "role": "strategist",
       "tier": 6,
       "iconFilename": "f4ec7bc2-d8ff-486e-a9c9-81d2f755e0a2.9094c.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_247",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "248",
@@ -2138,10 +3045,18 @@
       "role": "strategist",
       "tier": 6,
       "iconFilename": "0551a3bc-a584-4248-b6b8-ae2fec878d34.24bc1.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_248",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Seal press follows R4; resembles hammer silhouette."
+      ]
     },
     {
       "id": "273",
@@ -2149,10 +3064,15 @@
       "role": "infantry",
       "tier": 6,
       "iconFilename": "b2ce99f0-5f3f-40d1-ba45-38f8e0ba67f7.5ddef.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_273",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "274",
@@ -2160,10 +3080,18 @@
       "role": "infantry",
       "tier": 6,
       "iconFilename": "059a1c00-086d-4eab-881d-542601b54a3d.14dad.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_274",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Blue/silver coloring deviates from warm Minh Gioi palette."
+      ]
     },
     {
       "id": "275",
@@ -2171,10 +3099,18 @@
       "role": "infantry",
       "tier": 6,
       "iconFilename": "ec3d7746-cc00-4c5a-96a5-a726ef9a5d26.bae40.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_275",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Blue/silver coloring resembles frost family; command-board detail weak."
+      ]
     },
     {
       "id": "276",
@@ -2182,10 +3118,15 @@
       "role": "spear",
       "tier": 6,
       "iconFilename": "bf599014-44f8-4832-83ef-61b0d6fb56fc.74873.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_276",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "277",
@@ -2193,10 +3134,15 @@
       "role": "spear",
       "tier": 6,
       "iconFilename": "4f0b7223-a9fa-4bef-925e-9f9b60f75fde.8185a.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_277",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "278",
@@ -2204,10 +3150,15 @@
       "role": "spear",
       "tier": 6,
       "iconFilename": "2df2e43a-f562-4618-8809-653866905960.5119e.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_278",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "279",
@@ -2215,10 +3166,18 @@
       "role": "cavalry",
       "tier": 6,
       "iconFilename": "22fec21e-a4ce-41d5-8637-6e619e727a46.bd4a7.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_279",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Ram mount follows R4 design; differs from later eagle concept."
+      ]
     },
     {
       "id": "280",
@@ -2229,7 +3188,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T6_ALPHA_APPROX_CANDIDATE",
+        "Smooth version follows R4 tracked design, not later six-wheel brief. Alpha reconstruction approximate."
+      ]
     },
     {
       "id": "281",
@@ -2240,7 +3204,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T6_ALPHA_APPROX_CANDIDATE",
+        "Pilot appears human rather than stone spirit; alpha reconstruction approximate."
+      ]
     },
     {
       "id": "282",
@@ -2248,10 +3217,18 @@
       "role": "archer",
       "tier": 6,
       "iconFilename": "4c4d7326-38fb-4350-97ec-f28d0379d279.2866b.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_282",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Aquatic fin anatomy follows R4; throwing harness detail weak."
+      ]
     },
     {
       "id": "283",
@@ -2259,10 +3236,15 @@
       "role": "archer",
       "tier": 6,
       "iconFilename": "8b0b9346-f2ab-4acf-a2cd-747a597295c9.d3988.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_283",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "284",
@@ -2270,10 +3252,18 @@
       "role": "archer",
       "tier": 6,
       "iconFilename": "f94cb499-00ba-4719-94cb-d6f51cd32c2f.7d280.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_284",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Operator riding platform rather than standing beside it; B06 Smooth style anchor kept."
+      ]
     },
     {
       "id": "285",
@@ -2281,10 +3271,15 @@
       "role": "strategist",
       "tier": 6,
       "iconFilename": "dc1cc93e-156c-4f9d-8871-6917bead0dc1.5e2a5.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_285",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "286",
@@ -2292,10 +3287,18 @@
       "role": "strategist",
       "tier": 6,
       "iconFilename": "9b8880cc-d304-4a6e-ab0b-76e87fed66dd.7aef4.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_286",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Forked ritual instrument is present; induction ring geometry is stylized."
+      ]
     },
     {
       "id": "287",
@@ -2303,10 +3306,15 @@
       "role": "strategist",
       "tier": 6,
       "iconFilename": "eee479f9-217a-4234-814b-aa5c429e4706.3f71c.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_287",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "298",
@@ -2314,10 +3322,15 @@
       "role": "infantry",
       "tier": 6,
       "iconFilename": "b54069a0-b937-4f97-b70b-fe8625341bc3.e79c4.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_298",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "299",
@@ -2325,10 +3338,15 @@
       "role": "infantry",
       "tier": 6,
       "iconFilename": "0847d949-90ef-4f59-9d25-7b0a7b703cdb.9ead5.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_299",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "300",
@@ -2336,10 +3354,15 @@
       "role": "spear",
       "tier": 6,
       "iconFilename": "66265e54-5fe3-4b1b-832a-b24cdfa90677.990f3.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_300",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "301",
@@ -2347,10 +3370,15 @@
       "role": "spear",
       "tier": 6,
       "iconFilename": "8a3f3367-362e-4adf-9e2c-1d977c664169.1ec55.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_301",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "302",
@@ -2361,7 +3389,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T6_ALPHA_APPROX_CANDIDATE",
+        "Hover chassis follows original R4 design, not later four-leg brief; alpha reconstruction approximate."
+      ]
     },
     {
       "id": "303",
@@ -2372,7 +3405,12 @@
       "binding": "premium-source-family-tier",
       "modelId": "CAV04",
       "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "fallbackModel": "CAV04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T6_ALPHA_APPROX_CANDIDATE",
+        "Alpha reconstruction approximate."
+      ]
     },
     {
       "id": "304",
@@ -2380,10 +3418,15 @@
       "role": "archer",
       "tier": 6,
       "iconFilename": "3e133603-7c7f-460b-a870-4d3c15e3c916.d1946.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_304",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "305",
@@ -2391,10 +3434,15 @@
       "role": "archer",
       "tier": 6,
       "iconFilename": "c69c9e3d-7ff6-4b2b-8c51-07e627480b92.36465.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_305",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "306",
@@ -2402,10 +3450,15 @@
       "role": "strategist",
       "tier": 6,
       "iconFilename": "3fe1f6dc-72bd-40ea-beb5-78331f6c1acc.17570.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SUP04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SUP04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_306",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SUP04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "307",
@@ -2413,10 +3466,15 @@
       "role": "strategist",
       "tier": 6,
       "iconFilename": "8a56f99e-12e2-413a-adce-5ec65dfccda3.87e1a.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "DRM04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "DRM04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_307",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "DRM04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ]
     },
     {
       "id": "443",
@@ -2424,10 +3482,18 @@
       "role": "infantry",
       "tier": 7,
       "iconFilename": "731d211a-fbc1-46d8-91ea-cdff8a9c2ca7.f40bf.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_443",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Candidate; divine guard armor reads more fantasy knight than advanced god-mecha."
+      ]
     },
     {
       "id": "444",
@@ -2435,10 +3501,18 @@
       "role": "infantry",
       "tier": 7,
       "iconFilename": "df13a9ad-cb6b-41b2-b8b1-2a94b255172e.1ed46.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "INF04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_444",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "INF04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Candidate; scythe silhouette readable, advanced divine engineering not fully established."
+      ]
     },
     {
       "id": "445",
@@ -2446,10 +3520,18 @@
       "role": "spear",
       "tier": 7,
       "iconFilename": "e57bf416-d483-428e-9868-6243342aad1d.c8fa2.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_445",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Candidate; divine spear and dragonkin silhouette, engineering detail limited."
+      ]
     },
     {
       "id": "446",
@@ -2457,10 +3539,18 @@
       "role": "spear",
       "tier": 7,
       "iconFilename": "637f839b-5190-495e-ae20-b310546f022e.63688.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "SPR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_446",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "SPR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Candidate; divine spear silhouette readable but similar to Tier 6 frost lancer."
+      ]
     },
     {
       "id": "447",
@@ -2468,10 +3558,18 @@
       "role": "cavalry",
       "tier": 7,
       "iconFilename": "59a19ac3-c6b1-4bb2-974e-6d17b661d374.e214e.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_447",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "God-mecha dragon cavalry, divine tier candidate."
+      ]
     },
     {
       "id": "448",
@@ -2479,10 +3577,18 @@
       "role": "cavalry",
       "tier": 7,
       "iconFilename": "f0131f98-88fb-43e2-b463-aed78b84729a.01733.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "CAV04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_448",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "CAV04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "God-mecha qilin cavalry, divine tier candidate."
+      ]
     },
     {
       "id": "449",
@@ -2490,10 +3596,18 @@
       "role": "archer",
       "tier": 7,
       "iconFilename": "b4d622b8-1a61-4e8e-9f44-899912026999.8b964.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_449",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "ARC04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Candidate; ranged role via crescent throwing weapon; no VFX."
+      ]
     },
     {
       "id": "450",
@@ -2504,7 +3618,13 @@
       "binding": "premium-source-family-tier",
       "modelId": "ARC04",
       "pack": "PREMIUM48",
-      "fallbackModel": "ARC04"
+      "fallbackModel": "ARC04",
+      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artNotes": [
+        "RECOVERED_T7_VISUAL_CANDIDATE SOURCE_EDGE",
+        "Candidate; divine crossbow mech reads clearly; preserve silhouette.",
+        "Candidate; divine crossbow mech reads clearly; preserve silhouette. Source silhouette touches image border; possible truncation."
+      ]
     },
     {
       "id": "451",
@@ -2512,10 +3632,18 @@
       "role": "strategist",
       "tier": 7,
       "iconFilename": "10f6316f-54f7-4cb6-b219-c0a1f9d696b7.68276.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_451",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Candidate; ring ritual apparatus is visible; confirm physical pose continuity."
+      ]
     },
     {
       "id": "452",
@@ -2523,10 +3651,18 @@
       "role": "strategist",
       "tier": 7,
       "iconFilename": "142cadb7-10d5-4a81-b811-647a1da94652.676c7.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "STR04",
-      "pack": "PREMIUM48",
-      "fallbackModel": "STR04"
+      "binding": "original-source-id",
+      "modelId": "factory_r6_452",
+      "pack": "FACTORY_R6",
+      "fallbackModel": "STR04",
+      "artStatus": "RUNTIME_VISUAL_CANDIDATE",
+      "poseCoverage": [
+        "idle_00",
+        "attack_contact"
+      ],
+      "artNotes": [
+        "Candidate; divine phoenix fan/lotus ritual device readable; confirm Tier 7 distinction."
+      ]
     }
   ],
   "elite": [
@@ -2724,5 +3860,15 @@
     "16",
     "17",
     "20"
-  ]
+  ],
+  "factoryR6Baseline": "f11377faafe9d95ff0eaed11c6d160e9246c4aab",
+  "factoryR6CandidateCount": 163,
+  "factoryR6HoldIds": [
+    "60",
+    "61",
+    "62",
+    "63",
+    "66"
+  ],
+  "factoryR6Manifest": "assets/ngoalong/troops_factory_r6/manifest.json"
 }

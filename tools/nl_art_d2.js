@@ -66,7 +66,7 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
  const originalChibi=raster.originalChibi||{};
  const originalImages=new Map();
  for(const [sid,model] of Object.entries(originalChibi)){
-  const images={};for(const [pose,data] of Object.entries(model.frames)){const im=new Image();im.src='data:image/png;base64,'+data;images[pose]=im;}
+  const images={};for(const [pose,data] of Object.entries(model.frames)){const im=new Image();im.src='data:image/'+(model.format==='webp'?'webp':'png')+';base64,'+data;images[pose]=im;}
   originalImages.set(sid,images);
  }
  function originalModel(u){
@@ -877,7 +877,7 @@ drawUnit=function(ctx,u,now){
 };
 if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  ready:()=>premiumReady()&&[...sheets.values()].every(ready)&&ready(fx)&&ready(p41)&&ready(p5)&&[...privateAtlases.values()].every(a=>ready(a.im)),count:()=>sheets.size,
- originalChibiReady:()=>Object.keys(originalChibi).length===21&&Object.values(originalChibi).every(originalReady),
+ originalChibiReady:()=>Object.keys(originalChibi).length===184&&Object.values(originalChibi).every(originalReady),
  originalChibiResolve:u=>originalModel(u)?.sourceId||null,
  originalChibiProbe:(u,action=false)=>{
   const m=originalModel(u);if(!originalReady(m))return null;

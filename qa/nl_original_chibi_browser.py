@@ -26,6 +26,16 @@ with sync_playwright() as p:
     assert candidate["save"] and candidate["held"] and len(candidate["rows"])==3,candidate
     assert all(r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["pose"]==r["attack"]["pose"]=="idle_00" and r["binding"]["pack"]=="DTA02" and r["binding"]["modelId"]=="dta02_"+r["id"] for r in candidate["rows"]),candidate
     print("DTA02 three isolated idle candidates, native attack fallback and HOLD",json.dumps(candidate),flush=True)
+    receipt=json.loads((Path(__file__).resolve().parents[1]/"assets/ngoalong/troops_factory_r6/manifest.json").read_text(encoding="utf-8"))
+    factory=page.evaluate("""manifest=>{
+      const d=__NL_ART_D2_QA__,q=__P2_QA__,before=JSON.stringify(q.getGame());
+      const rows=manifest.eligible.map(r=>{const u={troop:r.role,nlMobileTroop:{id:r.id},team:'p'};return {id:r.id,idle:d.originalChibiProbe(u),attack:d.originalChibiProbe(u,true),binding:__NL_TROOP_ART_IDENTITY__(u)};});
+      const excluded=manifest.excluded_pairs.every(r=>d.originalChibiResolve({nlMobileTroop:{id:String(r.id)}})===null);
+      return {rows,excluded,save:before===JSON.stringify(q.getGame())};
+    }""",receipt)
+    assert factory["excluded"] and factory["save"] and len(factory["rows"])==163,factory
+    assert all(r["idle"] and r["attack"] and r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["pose"]=="idle_00" and r["attack"]["pose"]=="attack_contact" and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["hash"]!=r["attack"]["hash"] and r["binding"]["pack"]=="FACTORY_R6" and r["binding"]["modelId"]=="factory_r6_"+r["id"] for r in factory["rows"]),factory
+    print("FACTORY_R6 exact Idle/Attack probes 163/163 and fallback exclusion",flush=True)
     page.evaluate("""()=>{const c=__NL_CONTENT_C_QA__,n=c.nextNpc();if(!n||!c.startNpc(n.n.id))throw Error('first native Mobile battle unavailable');const q=__P2_QA__;q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
     page.wait_for_function("()=>__P2_QA__.debugBattle()?.current?.attacker")
     # First real Mobile NPC has a pinned identity and original V6 portrait.
@@ -54,6 +64,6 @@ with sync_playwright() as p:
         page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
         page.screenshot(path=str(OUT/f"native-mobile-{ms}.png"))
     assert not errors,errors
-    (OUT/"report.json").write_text(json.dumps({"audit":audit,"dta02Candidate":candidate,"actual":actual,"portrait":portrait,"errors":errors},indent=2))
+    (OUT/"report.json").write_text(json.dumps({"audit":audit,"dta02Candidate":candidate,"factoryR6":factory,"actual":actual,"portrait":portrait,"errors":errors},indent=2))
     print("PASS 18 exact original source bindings, native Mobile draw and Save/event invariants")
     browser.close()

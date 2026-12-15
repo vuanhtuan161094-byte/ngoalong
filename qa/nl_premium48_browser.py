@@ -22,7 +22,7 @@ with sync_playwright() as p:
     results=[]
     for width in (1280,390):
         page=open_page(browser,width=width)
-        page.wait_for_function("__NL_ART_D2_QA__?.ready() && __NL_ART_D2_QA__?.premium48Ready()",timeout=120000)
+        page.wait_for_function("__NL_ART_D2_QA__?.ready() && __NL_ART_D2_QA__?.premium48Ready() && __NL_ART_D2_QA__?.originalChibiReady()",timeout=120000)
         audit=page.evaluate("""rows=>{
           const d=__NL_ART_D2_QA__,q=__P2_QA__,before=JSON.stringify(q.getGame());
           const models=rows.map(({u,want})=>{

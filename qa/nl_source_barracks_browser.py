@@ -73,6 +73,19 @@ def run():
      page.screenshot(path=str(ROOT/'qa'/f'A02-dta02-{sid}.png'),full_page=False)
     assert page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")==before
     print("PASS DTA02 native Barracks candidates 16/17/20",flush=True)
+    receipt=json.loads((ROOT/"assets/ngoalong/troops_factory_r6/manifest.json").read_text(encoding="utf-8"))
+    for tier in range(1,8):
+     unit=next(x for x in receipt["eligible"] if x["tier"]==tier)
+     sid,name=unit["id"],unit["name"]
+     search.fill(name);search.press("Tab")
+     card=page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible')
+     card.wait_for(timeout=15000)
+     page.wait_for_function("""id=>{const card=[...document.querySelectorAll('.nl-a02-card')].find(x=>x.dataset.nlcA02Preview===id&&x.offsetWidth);const c=card?.querySelector('canvas'),im=card?.querySelector('img.nl-a02-source-portrait');return c?.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02ArtModel==='factory_r6_'+id&&c.dataset.a02Painted==='1'&&im?.dataset.sourceIconId===id&&im.complete&&im.naturalWidth>0;}""",arg=sid,timeout=15000)
+     card.click()
+     page.wait_for_function("""id=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtModel==='factory_r6_'+id&&c.dataset.a02Painted==='4';}""",arg=sid,timeout=15000)
+     page.screenshot(path=str(ROOT/'qa'/f'wly2-barracks-factory-tier{tier}-{sid}.png'),full_page=False)
+    assert page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")==before
+    print("PASS FACTORY_R6 real Barracks sample each tier",flush=True)
    page.close()
   assert not errors,errors
   browser.close()
