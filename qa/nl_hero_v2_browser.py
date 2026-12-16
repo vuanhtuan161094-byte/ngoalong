@@ -39,10 +39,17 @@ with sync_playwright() as p:
         before=page.evaluate("()=>__NL_CONTENT_C_QA__.mobileHeroQuality('liu').growth.q")
         page.locator('[data-nlh-action="mobileAwaken"]:visible').click()
         page.locator('.nlh-aw-fx').wait_for(timeout=3000)
+        page.wait_for_function("()=>{const f=document.querySelector('.nlh-aw-atlas');return f?.dataset.phase==='gather'&&Number(f.dataset.draws)>0}",timeout=3000)
+        page.screenshot(path=str(OUT/'hero-v3-awakening-gather.png'),animations='allow')
+        page.wait_for_function("()=>{const f=document.querySelector('.nlh-aw-atlas');return f?.dataset.phase==='ascend'&&Number(f.dataset.elapsed)>800&&Number(f.dataset.draws)>=2}",timeout=3000)
+        page.screenshot(path=str(OUT/'hero-v3-awakening-ascend.png'),animations='allow')
+        page.wait_for_function("()=>{const f=document.querySelector('.nlh-aw-atlas');return f?.dataset.phase==='burst'&&Number(f.dataset.draws)>=2}",timeout=3000)
+        receipt=page.locator('.nlh-aw-atlas').evaluate("(f)=>({ids:f.dataset.atlasIds.split(','),phase:f.dataset.phase,draws:Number(f.dataset.draws)})")
         page.screenshot(path=str(OUT/'hero-v3-awakening-fx.png'),animations='allow')
+        check('awakening reuses four native atlas clips',len(receipt['ids'])==4 and receipt['draws']>=2,receipt)
         after=page.evaluate("()=>__NL_CONTENT_C_QA__.mobileHeroQuality('liu').growth.q")
         check('Liu awakening native transaction and success VFX',after>before,{'from':before,'to':after})
-        page.locator('.nlh-aw-fx').wait_for(state='detached',timeout=3000)
+        page.locator('.nlh-aw-fx').wait_for(state='detached',timeout=5000)
         page.evaluate("(g)=>__P2_QA__.setGame(g)",base)
         result=page.evaluate("""()=>{const g=__P2_QA__.getGame(),id='liu',h=__NL_HERO_SYSTEMS_QA__,w=__NL_WORLD_A4_QA__,a=__NL_ADVANCED_QA__;
           g.hero[id].level=60;g.hero[id].xp=17;g.silver=100000;g.nlClassicA.merit=10000;

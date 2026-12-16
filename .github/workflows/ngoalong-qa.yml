@@ -47,7 +47,7 @@ jobs:
           echo "$changed"
           # Screen 04: narrow Hero V2 source and runtime acceptance.
           if [ "${{ contains(github.event.head_commit.message, '[hero-v2-ci]') }}" = "true" ] &&
-             ! echo "$changed" | grep -Ev '^(\.github/workflows/ngoalong-qa\.yml|tools/nl_classic_world_a4\.js|tools/nl_classic_advanced_a5_a9\.js|tools/nl_classic_phase_a\.js|tools/nl_content_c_runtime\.js|tools/nl_hero_systems_v1\.js|qa/nl_hero_v2_browser\.py|qa/nl_progression_calibration_browser\.py|tools/nl_item_integration_v1\.js|data/ngoalong/modules/inventory/consumables_engine\.js|tools/build_ngoa_long_mode\.py|docs/gameplay-audit/NL_PROGRESSION_V3_IMPLEMENTATION\.md|docs/gameplay-audit/NL_HERO_V2_IMPLEMENTATION\.md)$' | grep -q .; then
+             ! echo "$changed" | grep -Ev '^(\.github/workflows/ngoalong-qa\.yml|tools/nl_classic_world_a4\.js|tools/nl_classic_advanced_a5_a9\.js|tools/nl_classic_phase_a\.js|tools/nl_content_c_runtime\.js|tools/nl_hero_systems_v1\.js|tools/nl_art_d2\.js|qa/nl_hero_v2_browser\.py|qa/nl_progression_calibration_browser\.py|tools/nl_item_integration_v1\.js|data/ngoalong/modules/inventory/consumables_engine\.js|tools/build_ngoa_long_mode\.py|docs/gameplay-audit/NL_PROGRESSION_V3_IMPLEMENTATION\.md|docs/gameplay-audit/NL_HERO_V2_IMPLEMENTATION\.md)$' | grep -q .; then
             echo "core=true" >> "$GITHUB_OUTPUT"
             echo "scope=hero-v2" >> "$GITHUB_OUTPUT"
             echo "base=$BEFORE" >> "$GITHUB_OUTPUT"

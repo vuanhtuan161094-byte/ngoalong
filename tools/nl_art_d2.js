@@ -207,6 +207,14 @@ function atlasImage(id,atlas){
  }
  return requestImage(atlasImages.get(id));
 }
+// Awakening presentation consumes only these reviewed native atlas clips.
+window.__NL_AWAKENING_ATLAS__=Object.freeze({
+ get(id){
+  if(!['txf_6_3','TX_sf_0146','TX_hit_0107','TX_juqi_BUFF'].includes(id))return null;
+  const a=sourceEffects[id];if(!a)return null;
+  return Object.freeze({image:atlasImage(id,a),cell:a.cell,cols:a.cols,frames:a.frames});
+ }
+});
 // Only preload effects used by the current event adapter; the other source
 // effects stay encoded and are decoded on demand, not during startup.
 const mappedFxIds=['TX_juqi_BUFF','TX_sf_0104','TX_shiqi_BUFF','TX_sf_0106','TX_hit_0104','TX_hit_0106','TX_zhongdu_BUFF','TX_zhuoshao_BUFF','TX_hunluan_BUFF','TX_tiebi_BUFF','TX_xixue_BUFF','TX_yinyun_BUFF','TX_sf_0115','TX_hit_0115','TX_sf_0125','TX_hit_0125','TX_sf_0111','TX_hit_0111'];

@@ -866,14 +866,55 @@ function nlhMobileAwakeningPanel(id){
 }
 function nlhAwakeningFx(id){
  const root=document.querySelector('.nlh-root[data-premium-system="awakening"]');if(!root||root.dataset.heroId!==id)return;
- const hero=root.querySelector('.nlh-character'),target=hero?.parentElement||root.querySelector('.nlh-main');if(!target)return;
+ const target=root.querySelector('.nlh-hero-art');if(!target)return;
  const r=target.getBoundingClientRect();if(r.width<1||r.height<1)return;
  document.querySelector('.nlh-aw-fx')?.remove();
- const quality=nlMobileHeroApi.quality(id),alias=NL_CONTENT_C.mobileHeroSource?.runtimeAliases?.[id],ranks=(NL_CONTENT_C.mobileHeroSource?.details?.[alias]?.growth||[]).filter(x=>Number.isInteger(x.q)).sort((a,b)=>a.q-b.q),tone=nlhAwakeningTone(Math.max(0,ranks.findIndex(x=>x.q===quality?.growth?.q))),fx=document.createElement('div');fx.className='nlh-aw-fx';fx.setAttribute('aria-hidden','true');
- Object.assign(fx.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+ const quality=nlMobileHeroApi.quality(id),alias=NL_CONTENT_C.mobileHeroSource?.runtimeAliases?.[id],ranks=(NL_CONTENT_C.mobileHeroSource?.details?.[alias]?.growth||[]).filter(x=>Number.isInteger(x.q)).sort((a,b)=>a.q-b.q),rank=Math.max(0,ranks.findIndex(x=>x.q===quality?.growth?.q)),tone=nlhAwakeningTone(rank);
+ const fx=document.createElement('div'),canvas=document.createElement('canvas'),label=document.createElement('span');
+ fx.className='nlh-aw-fx nlh-aw-atlas';fx.setAttribute('aria-hidden','true');fx.dataset.phase='loading';
+ Object.assign(fx.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',animation:'none',zIndex:'10000'});
  fx.style.setProperty('--aw-fx-tone',tone);
- fx.innerHTML='<i class="nlh-aw-aura"></i><i class="nlh-aw-beam"></i><i class="nlh-aw-ring"></i><i class="nlh-aw-ring second"></i><i class="nlh-aw-flash"></i>'+Array.from({length:24},(_,i)=>'<i class="nlh-aw-spark" style="--a:'+i*15+'deg;--delay:'+(i%6)*28+'ms;--distance:'+(85+(i%5)*21)+'px"></i>').join('')+'<span>'+hsEsc(quality?.growth?.qn||'')+'</span>';
- document.body.append(fx);setTimeout(()=>fx.remove(),1600);
+ const dpr=Math.min(1.5,window.devicePixelRatio||1),w=r.width,h=r.height;
+ canvas.width=Math.ceil(w*dpr);canvas.height=Math.ceil(h*dpr);Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%'});
+ label.textContent=quality?.growth?.qn||'';label.style.opacity='0';label.style.animation='none';
+ fx.append(canvas,label);document.body.append(fx);
+ const ctx=canvas.getContext('2d'),ids=['txf_6_3','TX_sf_0146','TX_hit_0107','TX_juqi_BUFF'],clips=ids.map(k=>window.__NL_AWAKENING_ATLAS__?.get(k));
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v);};
+ const hue=[0,-25,25,76,180,205,160][rank]||0,base=Math.min(w,h);
+ const ready=a=>a?.image?.complete&&a.image.naturalWidth>0;
+ const loaded=a=>ready(a)?Promise.resolve():a?.image?new Promise(resolve=>{a.image.addEventListener('load',resolve,{once:true});a.image.addEventListener('error',resolve,{once:true});if(a.image.complete)resolve();}):Promise.resolve();
+ const paint=(a,t,x,y,size,alpha,filter='none',stretch=1)=>{
+  if(!ready(a)||alpha<=0)return false;
+  const frame=Math.min(a.frames-1,Math.floor(clamp(t)*a.frames)),sx=frame%a.cols*a.cell,sy=Math.floor(frame/a.cols)*a.cell;
+  ctx.save();ctx.globalAlpha=clamp(alpha);ctx.globalCompositeOperation='screen';ctx.filter=filter;
+  ctx.drawImage(a.image,sx,sy,a.cell,a.cell,x-size/2,y-size*stretch/2,size,size*stretch);ctx.restore();return true;
+ };
+ let timer=setTimeout(()=>fx.remove(),5000);
+ Promise.race([Promise.all(clips.map(loaded)),new Promise(resolve=>setTimeout(resolve,800))]).then(()=>{
+  if(!fx.isConnected)return;
+  clearTimeout(timer);const begin=performance.now(),duration=reduced?1000:2550;
+  fx.dataset.atlasIds=ids.filter((k,i)=>ready(clips[i])).join(',');
+  const frame=now=>{
+   if(!fx.isConnected)return;
+   const elapsed=now-begin,t=reduced?1100:elapsed;
+   if(elapsed>=duration){fx.remove();return;}
+   const phase=t<600?'gather':t<1350?'ascend':t<2050?'burst':'settle';
+   fx.dataset.phase=phase;fx.dataset.elapsed=String(Math.round(t));
+   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+   let draws=0;
+   const draw=(...args)=>{if(paint(...args))draws++;};
+   const fade=smooth(t/200)*(1-smooth((t-1950)/500));
+   draw(clips[0],(t%850)/850,w*.5,h*.76,base*1.17,.85*fade,'none');
+   draw(clips[1],(t-280)/1350,w*.5,h*.49,base*1.24,smooth((t-280)/240)*(1-smooth((t-1450)/350))*.9,'none',1.13);
+   const swirl=smooth((t-850)/200)*(1-smooth((t-1900)/400));
+   draw(clips[2],(t-820)/1280,w*.5,h*.52,base*1.12,swirl,'hue-rotate('+hue+'deg) saturate(1.08)');
+   draw(clips[3],(t-1050)/650,w*.5,h*.44,base*.9,smooth((t-1050)/80)*(1-smooth((t-1550)/250))*.92);
+   label.style.opacity=String(smooth((t-1350)/220)*(1-smooth((t-2230)/300)));
+   fx.dataset.draws=String(draws);
+   requestAnimationFrame(frame);
+  };requestAnimationFrame(frame);
+ });
 }
 if(!document.getElementById('nlh-aw-v3-style')){
  const style=document.createElement('style');style.id='nlh-aw-v3-style';style.textContent=`
@@ -893,7 +934,8 @@ if(!document.getElementById('nlh-aw-v3-style')){
 .nlh-aw-fx{isolation:isolate;animation:nlhAwFade 1.6s ease-out forwards;background:none}.nlh-aw-fx>i{pointer-events:none}.nlh-aw-aura{position:absolute;inset:6% 12%;background:radial-gradient(ellipse,color-mix(in srgb,var(--aw-fx-tone) 34%,transparent),transparent 67%);animation:nlhAwAura 1.45s ease-out both;mix-blend-mode:screen}.nlh-aw-beam{position:absolute;left:50%;bottom:12%;width:40%;height:88%;transform:translateX(-50%);background:linear-gradient(0deg,var(--aw-fx-tone),transparent 80%);clip-path:polygon(0 100%,38% 0,62% 0,100% 100%);mix-blend-mode:screen;animation:nlhAwBeam 1.25s ease-out both}.nlh-aw-flash{position:absolute;left:50%;top:47%;width:64%;aspect-ratio:1;background:radial-gradient(circle,#fff8 0%,color-mix(in srgb,var(--aw-fx-tone) 42%,transparent) 22%,transparent 65%);mix-blend-mode:screen;animation:nlhAwFlash .7s .2s ease-out both}.nlh-aw-ring{top:80%;width:66%;border:1px solid var(--aw-fx-tone);box-shadow:0 0 12px var(--aw-fx-tone),inset 0 0 9px var(--aw-fx-tone);animation:nlhAwFoot 1.25s ease-out both}.nlh-aw-ring.second{border-color:#fff4d6;animation-delay:.16s}.nlh-aw-spark{top:58%;width:3px;height:18px;border-radius:80%;background:linear-gradient(transparent,var(--aw-fx-tone),#fff);box-shadow:0 0 7px var(--aw-fx-tone);animation:nlhAwRise 1s var(--delay) ease-out both}.nlh-aw-fx>span{bottom:9%;padding:0 12px;border:0;border-radius:0;background:none;font-size:22px;letter-spacing:1px;color:#fff4df;text-shadow:0 0 6px var(--aw-fx-tone),0 2px 5px #100d13,0 0 20px var(--aw-fx-tone);animation:nlhAwLabel 1.4s ease-out both}
 @keyframes nlhAwAura{0%{opacity:0;transform:scale(.6)}25%{opacity:1}100%{opacity:0;transform:scale(1.2)}}@keyframes nlhAwBeam{0%{opacity:0;transform:translateX(-50%) scaleX(.16)}22%{opacity:.65}100%{opacity:0;transform:translateX(-50%) scaleX(1.25)}}@keyframes nlhAwFlash{0%{opacity:0;transform:translate(-50%,-50%) scale(.1)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}@keyframes nlhAwFoot{0%{opacity:0;transform:translate(-50%,-50%) scale(.2,.05)}25%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35,.34)}}@keyframes nlhAwRise{0%{opacity:0;transform:rotate(var(--a)) translateY(-20px) scale(.4)}25%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(calc(-1 * var(--distance))) scale(.1)}}@keyframes nlhAwLabel{0%,15%{opacity:0;transform:translateY(9px)}35%,75%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){.nlh-aw-fx>i{display:none}.nlh-aw-fx>span{animation:none}}
 
-/* CI822 runtime: keep rank track clear of the overlay hero picker; override shared small resource icons. */
+.nlh-aw-atlas>span{bottom:8%;font-size:26px;line-height:1.2;color:#fff4df;text-shadow:0 2px 5px #100d13,0 0 12px var(--aw-fx-tone);background:none;border:0;animation:none}
+ /* CI822 runtime: keep rank track clear of the overlay hero picker; override shared small resource icons. */
 [data-nlh-system-body="awakening"] .nlh-aw-card .nlh-aw-track{margin-inline-end:132px}
 [data-nlh-system-body="awakening"] .nlh-aw-card .nlh-aw-material img.nl-source-material-icon{width:42px!important;height:42px!important;max-width:42px!important;max-height:42px!important;object-fit:contain!important;display:block}
 [data-nlh-system-body="awakening"] .nlh-aw-card .nlh-aw-cta:disabled{background:#392c37!important;color:#c8afb7!important;border-color:#745462!important;opacity:1}
