@@ -1,11 +1,7 @@
 name: GDR07 targeted native tactical action evidence
 on:
-  push:
-    branches: [feature/ngoalong-v1-complete]
-    paths:
-      - 'qa/nl_gdr07_tactical_probe.py'
-      - '.github/workflows/nl-gdr07-tactical-probe.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

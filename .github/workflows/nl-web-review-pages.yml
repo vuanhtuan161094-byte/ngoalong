@@ -1,18 +1,12 @@
 name: Muu Dinh Tam Quoc - Web runtime QA evidence (no separate release)
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches: [main]
-    types: [opened, reopened, ready_for_review]
   workflow_dispatch:
 
 concurrency:
   group: nl-web-review-pages-${{ github.head_ref || github.ref }}
   # Do not strand the latest visual review behind an obsolete hour-long QA run.
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read

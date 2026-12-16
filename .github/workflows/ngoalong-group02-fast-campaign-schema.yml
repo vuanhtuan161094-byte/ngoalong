@@ -1,8 +1,7 @@
 name: Group02 fast inspect public per-map source JSON
 on:
-  push:
-    branches: ['codex/nl-wiki-01-r02-20261117']
-    paths: ['.github/workflows/ngoalong-group02-fast-campaign-schema.yml']
+  workflow_dispatch:
+
 permissions: {contents: read}
 jobs:
   inspect:

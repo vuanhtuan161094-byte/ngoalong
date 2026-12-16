@@ -1,11 +1,7 @@
 name: V74 exact binary import
 on:
-  push:
-    branches: [feature/ngoalong-v1-complete]
-    paths:
-      - 'assets/ngoalong/v74-import/NgoaLong_V74_119_Draft_Assets.zip.part*'
-      - '.github/workflows/nl-v74-exact-binary-import.yml'
   workflow_dispatch:
+
 permissions:
   contents: write
 concurrency:

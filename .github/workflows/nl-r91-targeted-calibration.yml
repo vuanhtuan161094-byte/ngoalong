@@ -1,11 +1,7 @@
 name: NL-R9.1 targeted native P2 calibration
 on:
-  push:
-    branches: [feature/ngoalong-v1-complete]
-    paths:
-      - 'qa/nl_r91_targeted.py'
-      - '.github/workflows/nl-r91-targeted-calibration.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
   actions: read

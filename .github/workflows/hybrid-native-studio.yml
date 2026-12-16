@@ -1,9 +1,7 @@
 name: Hybrid Native Visual Studio
 on:
-  push:
-    branches: [feature/ngoalong-v1-complete]
-    paths: ['tools/ui-studio/hybrid-native/**','.github/workflows/hybrid-native-studio.yml']
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

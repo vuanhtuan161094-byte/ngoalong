@@ -1,11 +1,7 @@
 name: NL-R9 native P2 calibration lab
 on:
-  push:
-    branches: [feature/ngoalong-v1-complete]
-    paths:
-      - 'qa/nl_r9_native_calibration.py'
-      - '.github/workflows/nl-r9-native-calibration.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

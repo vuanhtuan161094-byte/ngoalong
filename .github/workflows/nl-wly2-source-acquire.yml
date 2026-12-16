@@ -1,9 +1,7 @@
 name: WLY2 source atlas acquisition and playable review
 on:
-  push:
-    branches: [feature/ngoalong-v1-complete]
-    paths: ['.github/workflows/nl-wly2-source-acquire.yml', 'tools/import_wly2_private.py']
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

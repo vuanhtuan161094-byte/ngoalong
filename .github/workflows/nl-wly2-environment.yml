@@ -1,9 +1,7 @@
 name: WLY2 environment asset acquisition
 on:
-  push:
-    branches: [feature/ngoalong-v1-complete]
-    paths: ['.github/workflows/nl-wly2-environment.yml','tools/acquire_wly2_environment.py','data/ngoalong_wly2_environment_inventory.json']
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

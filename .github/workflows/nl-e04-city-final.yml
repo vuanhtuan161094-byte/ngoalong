@@ -1,17 +1,12 @@
 name: E04 city visual acceptance
 on:
-  push:
-    branches: [feature/ngoalong-v1-complete]
-    paths:
-      - "tools/nl_e04_city_modular.js"
-      - "qa/nl_e04_city_final_capture.py"
-      - ".github/workflows/nl-e04-city-final.yml"
   workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:
   group: nl-e04-city-final-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   city:
     runs-on: ubuntu-24.04

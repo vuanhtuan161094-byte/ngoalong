@@ -1,12 +1,7 @@
 name: NL Combat R4 targeted tactical measurement
 on:
-  push:
-    branches: [feature/ngoalong-v1-complete]
-    paths:
-      - 'tools/game-production/nl_combat_r4_targeted.py'
-      - 'tools/game-production/nl_combat_r51_decision.py'
-      - '.github/workflows/nl-combat-r4-targeted.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
   actions: read

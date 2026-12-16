@@ -1,14 +1,7 @@
 name: NL-R10 Save root acceptance
 on:
-  push:
-    branches: [feature/ngoalong-v1-complete]
-    paths:
-      - 'tools/nl_save_storage_v1.*'
-      - 'qa/nl_r10_save_root.py'
-      - 'tools/nl_combat_identity_r1.js'
-      - 'qa/nl_combat_identity_r1.py'
-      - '.github/workflows/nl-r10-save-root.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
   actions: read
