@@ -32,6 +32,18 @@ with sync_playwright() as p:
         for name in ('training','development','troops','equipment','inheritance','recruit'):
             page.locator('[data-hero-ux-group-button="'+name+'"]:visible').first.click(timeout=15000)
             page.screenshot(path=str(OUT/('hero-v2-'+name+'.png')))
+        base=page.evaluate("()=>__P2_QA__.getGame()")
+        page.evaluate("""()=>{const h=__NL_HERO_SYSTEMS_QA__,p=__P2_QA__,c=__NL_CONTENT_C_QA__,g=p.getGame(),q=c.mobileHeroNext('liu');if(!q?.valid)throw Error('LIU_AWAKEN_QUOTE');g.nlContentC.mobileCommanderLevel=Math.max(g.nlContentC.mobileCommanderLevel,q.gate);g.nlContentC.mobileHeroMaterials={...q.material};p.setGame(g);p.selectTab('heroes');h.selectHero('liu');h.selectSystem('awakening');}""")
+        page.locator('.nlh-aw-card:visible').wait_for()
+        page.screenshot(path=str(OUT/'hero-v3-awakening-ready.png'))
+        before=page.evaluate("()=>__NL_CONTENT_C_QA__.mobileHeroQuality('liu').growth.q")
+        page.locator('[data-nlh-action="mobileAwaken"]:visible').click()
+        page.locator('.nlh-aw-fx').wait_for(timeout=3000)
+        page.screenshot(path=str(OUT/'hero-v3-awakening-fx.png'),animations='allow')
+        after=page.evaluate("()=>__NL_CONTENT_C_QA__.mobileHeroQuality('liu').growth.q")
+        check('Liu awakening native transaction and success VFX',after>before,{'from':before,'to':after})
+        page.locator('.nlh-aw-fx').wait_for(state='detached',timeout=3000)
+        page.evaluate("(g)=>__P2_QA__.setGame(g)",base)
         result=page.evaluate("""()=>{const g=__P2_QA__.getGame(),id='liu',h=__NL_HERO_SYSTEMS_QA__,w=__NL_WORLD_A4_QA__,a=__NL_ADVANCED_QA__;
           g.hero[id].level=60;g.hero[id].xp=17;g.silver=100000;g.nlClassicA.merit=10000;
           g.nlClassicAdvanced.growth[id]={advanced:true};g.nlCity.levels.nl_city_hall=12;
@@ -46,6 +58,48 @@ with sync_playwright() as p:
         check('rebirth keeps level and XP, exact debit',result['ok'] and result['level']==60 and result['xp']==17 and result['rank']==1 and result['silver']==2000 and result['merit']==500 and result['danAfter']==0,result)
         check('next rebirth price and gate',result['next']['silver']==3000 and result['next']['merit']==550 and result['next']['gate']==65 and not result['duplicate'],result['next'])
         check('parallel legacy awakening and ancient purchases blocked',not result['oldAwake'] and not result['oldAncient'] and result['saved']==5,result)
+        # Transaction acceptance: real P2 settlement on isolated strong-party fixture.
+        # Hero power is seeded; stage clears, commander XP and pills are not.
+        page.evaluate("""(base)=>{const q=__P2_QA__,g=structuredClone(base);q.closeBattle();
+          g.roster=['liu','guan','zhang','zhao','huang'];
+          for(const id of g.roster){g.hero[id]={...(g.hero[id]||{}),level:100,xp:0,troops:2000};g.nlClassicAdvanced.growth[id]={advanced:true};g.nlClassicWorldA4.rebirth[id]=8;}
+          g.buildings.palace=12;g.nlCity.levels.nl_city_hall=12;g.silver=1000000;g.grain=1000000;g.reserve=50000;g.nlClassicA.orders=60;
+          g.cleared=[];g.nlContentC.cleared={};g.nlContentC.mapsCleared={};g.nlContentC.mobileCommanderLevel=10;g.nlContentC.mobileCommanderXp=0;g.nlContentC.progressionV3Commander=true;
+          g.nlProgressionV3={version:1,legacyMobileFloor:0,legacyCommanderFloor:10,danMilestones:{},danDaily:{day:null,count:0}};
+          delete g.nlItemsV1.stacks['nl-v3-rebirth-pill'];q.setGame(g);__P3_QA__.assign('spear-van');}""",base)
+        # All rewards below come from actual victories, not calls to the grant helper.
+        result=page.evaluate("""()=>{const p=__P2_QA__,c=__NL_CONTENT_C_QA__,item='nl-v3-rebirth-pill',rows=[];
+          const snap=()=>{const g=p.getGame(),s=c.state();let xp=s.mobileCommanderXp;for(let i=10;i<s.mobileCommanderLevel;i++)xp+=100+5*i;return {level:s.mobileCommanderLevel,xp,pills:g.nlItemsV1.stacks[item]||0,clears:g.cleared.length,repeat:g.nlProgressionV3?.repeatXp?.count||0,danDaily:g.nlProgressionV3?.danDaily?.count||0};};
+          const fight=(kind,target)=>{p.closeBattle();const g=p.getGame();for(const id of g.roster)g.hero[id].troops=2000;g.grain=Math.max(g.grain,100000);p.setGame(g);
+            const before=snap();if(kind==='web')p.beginBattle(target);else c.startNpc(target);
+            const b=p.debugBattle();if(!b||b.finished)throw Error('LAUNCH_BLOCKED:'+kind+':'+target);
+            b.seed=7777;p.skipBattle();const done=p.getBattle();if(!done?.finished||!done.won)throw Error('VICTORY_REQUIRED:'+kind+':'+target);
+            const after=snap();p.finishBattle();const second=snap();if(JSON.stringify(after)!==JSON.stringify(second))throw Error('DUPLICATE_SETTLEMENT');
+            rows.push({kind,target,before,after});p.closeBattle();return after;};
+          const map1=c.map('wiki-map-1'),map2=c.map('wiki-map-2');if(!map1?.npcs?.length||!map2?.npcs?.length)throw Error('MAP_IDS');
+          const initial=snap(),locked=!c.readyNpc(map2.npcs[0].id);
+          for(let s=1;s<=12;s++)fight('web',s);
+          const web=snap();
+          for(const n of map1.npcs)fight('mobile',n.id);
+          const map=snap(),open=c.readyNpc(map2.npcs[0].id);
+          for(let i=0;i<11;i++)fight('web',12);
+          const end=snap();p.persist();return {initial,locked,web,map,open,end,rows,map2Gate:map2.sourceUnlockLevel};}""")
+        report['progressionTransactions']=result
+        print('PROGRESSION V3 TRANSACTIONS',json.dumps(result,ensure_ascii=False),flush=True)
+        check('fresh commander and genuine sequential Web unlock',result['initial']['level']==10 and result['locked'] and result['web']['clears']==12,result['web'])
+        check('Web first-clear commander XP and five milestone pills',result['web']['xp']-result['initial']['xp']==1374 and result['web']['pills']==5,result['web'])
+        check('combined Web and Mobile route opens map 2',result['open'] and result['map']['level']>=result['map2Gate'],result['map'])
+        check('daily repeat limits, no duplicate settlement',result['end']['pills']-result['map']['pills']==5 and result['end']['repeat']==10 and result['end']['danDaily']==5,result['end'])
+        saved=page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,commander:g.nlContentC.mobileCommanderLevel,xp:g.nlContentC.mobileCommanderXp,pills:g.nlItemsV1.stacks['nl-v3-rebirth-pill'],progress:g.nlProgressionV3};}""")
+        page.reload(wait_until='domcontentloaded',timeout=180000)
+        page.wait_for_function("()=>document.getElementById('nl-boot-screen')?.hidden && window.__NL_HERO_SYSTEMS_QA__",timeout=180000)
+        loaded=page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,commander:g.nlContentC.mobileCommanderLevel,xp:g.nlContentC.mobileCommanderXp,pills:g.nlItemsV1.stacks['nl-v3-rebirth-pill'],progress:g.nlProgressionV3};}""")
+        check('actual reload Save v5 preserves earned progression',saved==loaded and loaded['version']==5,loaded)
+        # Legacy migration: preserve permission and stored commander floor, not new rewards.
+        legacy=page.evaluate("""()=>{const p=__P2_QA__,g=p.getGame(),c=__NL_CONTENT_C_QA__;delete g.nlProgressionV3;delete g.nlContentC.progressionV3Commander;
+          const oldLevel=g.nlContentC.mobileCommanderLevel,oldPills=g.nlItemsV1.stacks['nl-v3-rebirth-pill'],oldRoster=JSON.stringify(g.roster);
+          p.setGame(g);const s=c.state(),a=p.getGame();return {version:a.version,oldLevel,level:s.mobileCommanderLevel,oldPills,pills:a.nlItemsV1.stacks['nl-v3-rebirth-pill'],roster:JSON.stringify(a.roster)===oldRoster,floor:a.nlProgressionV3?.legacyMobileFloor};}""")
+        check('old Save v5 migration preserves commander, roster and items',legacy['version']==5 and legacy['level']>=legacy['oldLevel'] and legacy['pills']==legacy['oldPills'] and legacy['roster'],legacy)
         check('no JavaScript errors',not report['pageErrors'],report['pageErrors'])
     finally:
         (OUT/'hero-v2-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')

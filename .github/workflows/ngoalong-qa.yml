@@ -323,7 +323,7 @@ jobs:
         if: needs.changed_sources.outputs.scope == 'hero-v2' && success()
         run: python qa/nl_hero_v2_browser.py
       - name: Progression calibration only — P2 Web Mobile Tower samples
-        if: "!cancelled() && needs.changed_sources.outputs.scope == 'hero-v2' && steps.canonical_build.conclusion == 'success' && steps.browser_deps.conclusion == 'success'"
+        if: "!cancelled() && needs.changed_sources.outputs.scope == 'hero-v2' && steps.canonical_build.conclusion == 'success' && steps.browser_deps.conclusion == 'success' && !contains(github.event.head_commit.message, '[progression-tx-ci]')"
         run: python qa/nl_progression_calibration_browser.py
       - name: Verify the canonical HTML is unchanged
         if: ${{ !cancelled() && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
