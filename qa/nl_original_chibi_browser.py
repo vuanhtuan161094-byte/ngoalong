@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from nl_native_pve_a1_browser import open_page,errors
+from nl_hero_ui_routes import open_hero_group
 OUT=Path(__file__).resolve().parents[1]/"qa/original-chibi-runtime"
 OUT.mkdir(parents=True,exist_ok=True)
 IDS=["1","2","3","4","5","10","11","12","13","14","15","24","25","26","34","64","65","67"]
@@ -91,6 +92,25 @@ with sync_playwright() as p:
         }""",candidates)
         assert chosen["version"]==5 and chosen["profile"]["id"]==chosen["id"] and chosen["profile"]["tier"]==tier,chosen
         assert chosen["silverDebit"]==chosen["quote"]["silver"] and chosen["meritDebit"]==chosen["quote"]["merit"],chosen
+        # R8: real C03 inspector and parade must share the selected original.
+        nav=hp.locator('.nav[data-tab="heroes"]:visible')
+        if nav.count(): nav.first.click()
+        else:
+            hp.locator('#rc-open-menu').click()
+            hp.locator('#rc-global-menu .nav[data-tab="heroes"]').click()
+        hero_card=hp.locator('.nlh-portrait-card[data-nlh-hero="liu"]:visible')
+        if hero_card.count(): hero_card.first.click()
+        open_hero_group(hp,'troops')
+        picker=hp.locator('select[data-hero-troop-preview="liu"]')
+        if picker.input_value()!=chosen["id"]:
+            hp.locator('.nlh-ux-troop-names summary:visible').click()
+            picker.select_option(chosen["id"])
+        hp.wait_for_function("""id=>{
+          const c=document.querySelector('canvas.nlh-stage-troop[data-c03-preview-id="'+id+'"]'),
+           im=document.querySelector('.rc-c03-summary img[data-original-troop-id="'+id+'"]');
+          return !!c&&c.offsetWidth&&c.dataset.troopArtSourceId===id&&c.dataset.troopArtBinding==='original-source-id'&&Number(c.dataset.c03Painted)>0&&!!im&&im.complete&&im.naturalWidth>0&&im.src===__NL_TROOP_ORIGINAL_IMAGE__(id)?.src;
+        }""",arg=chosen["id"],timeout=30000)
+        hp.screenshot(path=str(OUT/f"native-tier{tier}-hero-troop.png"))
         nav=hp.locator('.nav[data-tab="formation"]:visible')
         if nav.count(): nav.first.click()
         else:

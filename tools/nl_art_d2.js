@@ -74,6 +74,11 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   const sid=String(u.nlMobileTroop?.id??u.nlMobileSource?.troopId??'');
   return Object.prototype.hasOwnProperty.call(originalChibi,sid)?originalChibi[sid]:null;
  }
+ // R8: exact original Idle raster, never borrowed from another ID.
+ window.__NL_TROOP_ORIGINAL_IMAGE__=id=>{
+  const m=originalModel({nlMobileTroop:{id:String(id??'')}});
+  return m&&m.frames.idle_00?{src:originalImages.get(m.sourceId).idle_00.src,sourceId:String(m.sourceId),pack:m.pack,binding:'original-source-id'}:null;
+ };
  const originalCell=m=>m.cell||[128,128];
  const originalReady=m=>!!m&&Object.values(originalImages.get(m.sourceId)||{}).length===Object.keys(m.frames).length&&Object.values(originalImages.get(m.sourceId)||{}).every(im=>ready(im)&&im.naturalWidth===originalCell(m)[0]&&im.naturalHeight===originalCell(m)[1]);
  function originalPose(m,v,now,offset){
@@ -791,6 +796,26 @@ function premiumPaintHeroTroops(){
  for(const c of document.querySelectorAll('#view .nlh-stage-troop,#view .nl-deploy-army')){if(!c.isConnected||c.closest('.nl-pane-hidden,[hidden]')||!c.offsetWidth)continue;
  if(c.dataset.a02TroopId){paintA02Troop(c);continue;}
  if(c.classList.contains('rc-c04-squad')&&c.dataset.c04AppearanceId){paintC04Elite(c);continue;}
+ // C03: respect the selected Mobile ID instead of the generic role atlas.
+ if(c.dataset.c03PreviewId){
+  const u={team:'p',troop:c.dataset.premiumTroop,nlMobileTroop:{id:c.dataset.c03PreviewId}},
+   original=originalModel(u),model=premiumModel(u),ctx=c.getContext('2d');
+  if(!ctx)continue;
+  if(original?!originalReady(original):model&&!premiumReady())continue;
+  ctx.clearRect(0,0,c.width,c.height);
+  if(!original&&!model){troopArtReceipt(c,null);c.dataset.c03Painted='0';c.dataset.c03ArtBinding='unavailable';continue;}
+  const now=performance.now(),v={action:'idle',actor:false,elapsed:0,moving:false,family:original?.family||model.family};
+  const points=Array.from({length:9},(_,i)=>[145+(i%3)*86+Math.floor(i/3)*12,174+Math.floor(i/3)*67]);
+  let painted=0;
+  for(const [i,[x,y]] of points.entries()){
+   ctx.fillStyle='#060b1460';ctx.beginPath();ctx.ellipse(x,y+5,24,6,0,Math.PI*2);ctx.fill();
+   if(original?originalPaint(ctx,original,v,x,y,88,i,now,'p'):premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,88,i,now,'p'))painted++;
+  }
+  const binding=original?'original-source-id':'premium-source-family-tier';
+  troopArtReceipt(c,{binding,modelId:original?.id||model.id,sourceId:String(c.dataset.c03PreviewId)});
+  c.dataset.c03Painted=String(painted);c.dataset.c03ArtBinding=binding;
+  continue;
+ }
  const showcase=c.dataset.warTroopShowcase==='1';
  if(showcase&&c.dataset.e01Appearance&&warShowcasePainted.get(c)===c.dataset.e01Appearance)continue;
  const u={team:'p',troop:c.dataset.premiumTroop,branch:c.dataset.premiumBranch},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImages.get(id);

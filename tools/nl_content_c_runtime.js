@@ -6346,15 +6346,20 @@ function nlA02MilitiaClaim(){
   const src=mobileSourceIcon('troop',t.id,t.icon);
   return src?'<img class="nl-a02-source-portrait" data-source-icon-id="'+esc(t.id)+'" data-source-icon-file="'+esc(t.icon)+'" src="'+src+'" alt="'+esc(t.name)+'" draggable="false">':'';
  }
+ // R8: prominent illustrations prefer integrated owner-created exact art.
+ function nlExactTroopIllustration(t,cls=''){
+  const a=window.__NL_TROOP_ORIGINAL_IMAGE__?.(t.id);
+  return a?.sourceId===String(t.id)?'<img'+(cls?' class="'+esc(cls)+'"':'')+' data-original-troop-id="'+esc(t.id)+'" data-troop-art-binding="original-source-id" data-troop-art-pack="'+esc(a.pack)+'" src="'+a.src+'" alt="'+esc(t.name)+'" draggable="false">':'';
+ }
  function nlA02CardArt(t,role){
   const portrait=nlA02Portrait(t);
   return '<span class="nl-a02-card-art" data-a02-card-art-id="'+esc(t.id)+'" data-a02-has-portrait="'+(portrait?'1':'0')+'">'+portrait+
    (role?'<canvas class="nl-a02-mini-sprite" width="128" height="128" data-premium-troop="'+esc(role)+'" data-a02-troop-id="'+esc(t.id)+'" role="img" aria-label="'+esc(t.name)+'"></canvas>':portrait?'':'<span class="nl-a02-no-art">Chưa có hình</span>')+'</span>';
  }
  function nlA02Parade(t,role,detail=false){
-  const portrait=nlA02Portrait(t),pose=detail?'idle':nlA02Pose;
+  const original=nlExactTroopIllustration(t,'nl-a02-source-portrait'),portrait=original||nlA02Portrait(t),pose=detail?'idle':nlA02Pose;
   return '<div class="nl-a02-parade'+(detail?' nl-a02-parade-detail':'')+'" data-a02-preview-id="'+esc(t.id)+'"><figure class="nl-a02-identity">'+
-   '<div class="nl-a02-identity-art">'+(portrait||'<span class="nl-a02-no-art">Chưa có ảnh nguồn</span>')+'</div><figcaption>'+esc(t.name)+'</figcaption><small>'+(portrait?'Ảnh nguồn theo ID':'Chưa có ảnh nguồn')+'</small></figure>'+
+   '<div class="nl-a02-identity-art">'+(portrait||'<span class="nl-a02-no-art">Chưa có ảnh nguồn</span>')+'</div><figcaption>'+esc(t.name)+'</figcaption><small>'+(original?'Chibi gốc đúng ID':portrait?'Ảnh nguồn theo ID':'Chưa có ảnh nguồn')+'</small></figure>'+
    '<div class="nl-a02-parade-scene">'+(role?'<canvas class="nlh-stage-troop '+(detail?'nl-a02-detail-squad':'nl-a02-squad')+'" width="420" height="210" data-premium-troop="'+esc(role)+'" data-a02-troop-id="'+esc(t.id)+'" data-nl-a02-pose="'+esc(pose)+'" role="img" aria-label="'+esc('Duyệt binh '+t.name)+'"></canvas>':'')+
    '<span class="nl-a02-art-note">'+(role?'Đang nạp chibi…':'Chưa có sprite thủy quân')+'</span></div></div>';
  }
@@ -6548,15 +6553,15 @@ function heroTroopPanel(id){
  const current=active||rows.find(t=>t.id===mobileTroopSourceId(game.troopModes?.[id]||HEROES[id]?.type));
  const pick=rows.find(t=>t.id===heroTroopPreview.get(id))||current||rows.find(t=>mobileTroopCanSelect(id,t.id))||rows[0];
  const choice=mobileTroopChoice(id,pick.id),q=choice.quote,on=choice.active,st=pick.stats,allowed=choice.allowed,reasons=choice.reasons.filter(x=>x!=='Đang dùng');
- const icon=mobileSourceIcon('troop',pick.id,pick.icon);
+ const icon=mobileSourceIcon('troop',pick.id,pick.icon),original=nlExactTroopIllustration(pick);
  const opt=rows.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===pick.id?'selected':'')+'>'+esc(t.name)+' · Bậc '+t.tier+(active?.id===t.id?' · Đang dùng':mobileTroopCanSelect(id,t.id)?'':' · Khóa')+'</option>').join('');
  const stats=[['V.C','Võ công','strengthAtk'],['C.C','Chỉ huy công','leaderAtk'],['M.C','Mưu công','intellectAtk'],['V.P','Võ phòng','strengthDef'],['C.P','Chỉ huy phòng','leaderDef'],['M.P','Mưu phòng','intellectDef']];
  const tiers=[...new Set(rows.map(t=>t.tier))],tier=tiers.includes(heroTroopTierView.get(id))?heroTroopTierView.get(id):pick.tier;
  const tierRows=rows.filter(t=>t.tier===tier),pages=Math.max(1,Math.ceil(tierRows.length/6)),page=Math.max(0,Math.min(pages-1,heroTroopPageView.get(id)||0));
  const projection={assigned:state().mobileTroopAssigned,commander:state().mobileCommanderLevel,merit:nlAState().merit};
  const tierCards=tierRows.slice(page*6,page*6+6).map(t=>{
-  const c=mobileTroopChoice(id,t.id,projection),art=mobileSourceIcon('troop',t.id,t.icon),on=current?.id===t.id;
-  return '<button type="button" class="nlh-ux-troop-card '+(t.id===pick.id?'selected':'')+'" data-vt-troop-card="'+esc(t.id)+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(t.id===pick.id)+'">'+(art?'<img src="'+art+'" alt="">':'')+'<b>'+esc(t.name)+'</b><small>'+esc(t.typeName)+' · '+(on?'Đang dùng':c.allowed?'Có thể chuyển':'Chưa đủ điều kiện')+'</small></button>';
+  const c=mobileTroopChoice(id,t.id,projection),original=nlExactTroopIllustration(t),art=mobileSourceIcon('troop',t.id,t.icon),on=current?.id===t.id;
+  return '<button type="button" class="nlh-ux-troop-card '+(t.id===pick.id?'selected':'')+'" data-vt-troop-card="'+esc(t.id)+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(t.id===pick.id)+'">'+(original||(art?'<img src="'+art+'" data-troop-art-binding="source-icon" alt="">':''))+'<b>'+esc(t.name)+'</b><small>'+esc(t.typeName)+' · '+(on?'Đang dùng':c.allowed?'Có thể chuyển':'Chưa đủ điều kiện')+'</small></button>';
  }).join('');
  const cards='<section class="nlh-ux-troop-list"><div class="nlh-ux-troop-tiers">'+tiers.map(t=>'<button type="button" data-vt-troop-tier="'+t+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(tier===t)+'">Bậc '+t+'</button>').join('')+'</div><div class="nlh-ux-troop-cards">'+tierCards+'</div><div class="nlh-ux-troop-pager"><button type="button" data-vt-troop-page="-1" data-vt-troop-owner="'+esc(id)+'" '+(page===0?'disabled':'')+'>‹</button><span>'+(page+1)+'/'+pages+'</span><button type="button" data-vt-troop-page="1" data-vt-troop-owner="'+esc(id)+'" '+(page>=pages-1?'disabled':'')+'>›</button></div><small>Nhóm theo bậc nguồn; chưa xác minh mọi quan hệ tiến hóa.</small></section>';
  const statStrong=(index)=>{
@@ -6570,7 +6575,7 @@ function heroTroopPanel(id){
  '<div class="nlh-section-head rc-c03-head"><span>Binh chủng · '+esc(HEROES[id]?.name||id)+'</span><span class="rc-c03-count">'+rows.length+' lựa chọn</span></div>'+
  '<p class="rc-c03-active">Đang dùng: <b>'+esc(active?.name||current?.name||'Binh chủng hiện tại')+'</b></p>'+
  '<aside class="nlh-ux-troop-browser">'+cards+'<details class="nlh-ux-troop-names"><summary>Tìm trong danh sách đầy đủ</summary><label class="rc-c03-selector">Chọn theo tên<select data-hero-troop-preview="'+esc(id)+'">'+opt+'</select></label></details></aside><section class="nlh-ux-troop-inspector">'+
- '<div class="nl-hero-troop-summary rc-c03-summary" data-c03-preview-id="'+esc(pick.id)+'">'+(icon?'<img data-source-icon-id="'+esc(pick.id)+'" data-source-icon-file="'+esc(pick.icon)+'" src="'+icon+'" alt="">':'')+'<div><b>'+esc(pick.name)+'</b><small>'+esc(pick.typeName)+' · Bậc '+pick.tier+'</small></div><span class="rc-c03-tier">BẬC '+pick.tier+'</span></div>'+
+ '<div class="nl-hero-troop-summary rc-c03-summary" data-c03-preview-id="'+esc(pick.id)+'">'+(original||(icon?'<img data-source-icon-id="'+esc(pick.id)+'" data-source-icon-file="'+esc(pick.icon)+'" data-troop-art-binding="source-icon" src="'+icon+'" alt="">':''))+'<div><b>'+esc(pick.name)+'</b><small>'+esc(pick.typeName)+' · Bậc '+pick.tier+'</small></div><span class="rc-c03-tier">BẬC '+pick.tier+'</span></div>'+
  '<div class="nl-hero-troop-stats rc-c03-stats">'+stats.map(([abbr,label,key],index)=>'<div class="rc-c03-stat" data-c03-stat="'+key+'" data-c03-peak="'+(statStrong(index)?'1':'0')+'" title="'+esc(label)+'"><small>'+abbr+'<span>'+esc(label)+'</span></small><b>'+esc(String(st[key]))+'</b>'+(current?.stats&&Number.isFinite(Number(current.stats[key]))?'<em class="nlh-ux-troop-delta">'+((Number(st[key])-Number(current.stats[key]))>0?'+':'')+String(Math.round((Number(st[key])-Number(current.stats[key]))*1000)/1000)+'</em>':'')+'</div>').join('')+'</div>'+
  '<p class="rc-c03-description">'+esc(pick.desc||'')+'</p>'+
  '<p class="rc-c03-cost" data-c03-silver="'+q.silver+'" data-c03-merit="'+q.merit+'"><span>Phí chuyển</span><strong>'+fmt(q.silver)+' Bạc · '+fmt(q.merit)+' Chiến công</strong></p>'+
