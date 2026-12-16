@@ -97,4 +97,33 @@ def build_pack(root:Path):
             out[sid]={"id":"factory_r6_"+sid,"sourceId":sid,"family":u["role"],"pack":"FACTORY_R6","format":"webp","frames":u["frames"]}
     assert len(out)==184 and len(seen)==326 and sum(len(v["frames"]) for v in out.values())==389
     assert set(eligible)=={sid for sid,u in out.items() if u["pack"]=="FACTORY_R6"}
+    # HD derivative is an overlay on the exact R6 IDs, not a new identity or
+    # approval of quarantined art. Keep the baseline receipt and old frames.
+    hd=load(factory/"hd-manifest.json")
+    assert hd["base"]=="593310b470962be9b6d11aff11deaa1b356d9b84" and hd["pairs"]==76
+    hd_expected={sid for sid,u in eligible.items() if u["tier"] in (5,6,7)}-{"447","448"}
+    hd_seen=set(); hd_hashes=set()
+    for entry in hd["files"]:
+        raw=(factory/entry["name"]).read_bytes()
+        assert len(raw)==entry["bytes"] and hashlib.sha256(raw).hexdigest()==entry["sha256"]
+        payload=json.loads(raw)
+        assert payload["schema"]==2 and payload["cell"]==[192,192] and payload["pivot"]==[96,181.5] and payload["format"]=="webp"
+        for u in payload["units"]:
+            sid=u["id"]; prev=out[sid]; ref=eligible[sid]
+            assert sid in hd_expected and sid not in hd_seen and prev["pack"]=="FACTORY_R6"
+            assert u["name"]==ref["name"] and u["tier"]==ref["tier"] and u["role"]==ref["role"]
+            assert set(u["frames"])==set(u["sha256"])==set(u["master_receipt"])==set(prev["frames"])
+            for pose,enc in u["frames"].items():
+                old=base64.b64decode(prev["frames"][pose],validate=True)
+                src=u["master_receipt"][pose]
+                assert hashlib.sha256(old).hexdigest()==src["r6_sha256"] and len(src["master_sha256"])==64
+                data=base64.b64decode(enc,validate=True); digest=hashlib.sha256(data).hexdigest()
+                assert digest==u["sha256"][pose] and digest not in hd_hashes
+                assert data[:4]==b"RIFF" and data[8:16]==b"WEBPVP8X" and data[20]&16
+                assert int.from_bytes(data[24:27],"little")==191 and int.from_bytes(data[27:30],"little")==191
+                hd_hashes.add(digest)
+            out[sid]={**prev,"cell":[192,192],"pivot":[96,181.5],"frames":u["frames"]}
+            hd_seen.add(sid)
+    assert hd_seen==hd_expected and len(hd_seen)==76 and len(hd_hashes)==152
     return out
+

@@ -35,7 +35,10 @@ with sync_playwright() as p:
     }""",receipt)
     assert factory["excluded"] and factory["save"] and len(factory["rows"])==163,factory
     assert all(r["idle"] and r["attack"] and r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["pose"]=="idle_00" and r["attack"]["pose"]=="attack_contact" and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["hash"]!=r["attack"]["hash"] and r["binding"]["pack"]=="FACTORY_R6" and r["binding"]["modelId"]=="factory_r6_"+r["id"] for r in factory["rows"]),factory
-    print("FACTORY_R6 exact Idle/Attack probes 163/163 and fallback exclusion",flush=True)
+    hd_ids={u["id"] for u in receipt["eligible"] if u["tier"] in (5,6,7)}-{"447","448"}
+    assert len(hd_ids)==76
+    assert all(r["idle"]["cell"]==r["attack"]["cell"]==([192,192] if r["id"] in hd_ids else [128,128]) for r in factory["rows"]),factory
+    print("FACTORY_R6 exact Idle/Attack probes 163/163, 76 master HD pairs and fallback exclusion",flush=True)
     page.evaluate("""()=>{const c=__NL_CONTENT_C_QA__,n=c.nextNpc();if(!n||!c.startNpc(n.n.id))throw Error('first native Mobile battle unavailable');const q=__P2_QA__;q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
     page.wait_for_function("()=>__P2_QA__.debugBattle()?.current?.attacker")
     # First real Mobile NPC has a pinned identity and original V6 portrait.
@@ -63,7 +66,57 @@ with sync_playwright() as p:
     for ms in (70,290,520,790):
         page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
         page.screenshot(path=str(OUT/f"native-mobile-{ms}.png"))
+    # Real native high-tier deployment. Only fixture prerequisites are seeded;
+    # use the same troop purchase method, formation and NPC resolver as players.
+    # Separate battles keep every tier and its exact art directly observable.
+    high=[]
+    for tier in (5,6,7):
+        hp=open_page(browser,width=1280)
+        hp.wait_for_function("()=>__NL_ART_D2_QA__?.premium48Ready() && __NL_ART_D2_QA__?.originalChibiReady()",timeout=120000)
+        candidates=[u for u in receipt["eligible"] if u["id"] in hd_ids and u["tier"]==tier]
+        chosen=hp.evaluate("""candidates=>{
+          const q=__P2_QA__,c=__NL_CONTENT_C_QA__,g=q.getGame();
+          g.silver=1000000;g.grain=1000000;g.nlClassicA.merit=100000;
+          g.nlContentC.mobileCommanderLevel=440;g.buildings.barracks=4;
+          g.nlCity.levels.nl_city_hall=Math.max(1,g.nlCity.levels.nl_city_hall||0);
+          g.slots=['liu',null,null,null,null,null,null,null,null];
+          q.setGame(g);
+          const initial=q.getGame(),choice=candidates.find(u=>c.mobileTroopChoice('liu',u.id).allowed);
+          if(!choice)throw Error('No eligible tier fixture troop: '+JSON.stringify(candidates.map(u=>c.mobileTroopChoice('liu',u.id))));
+          const quote=c.mobileTroopChoice('liu',choice.id).quote;
+          if(!c.mobileTroopChoose('liu',choice.id))throw Error('Native troop purchase failed');
+          const after=q.getGame();
+          return {id:choice.id,tier:choice.tier,hero:'liu',profile:c.mobileTroopAssigned('liu'),
+             silverDebit:initial.silver-after.silver,meritDebit:initial.nlClassicA.merit-after.nlClassicA.merit,quote,version:after.version};
+        }""",candidates)
+        assert chosen["version"]==5 and chosen["profile"]["id"]==chosen["id"] and chosen["profile"]["tier"]==tier,chosen
+        assert chosen["silverDebit"]==chosen["quote"]["silver"] and chosen["meritDebit"]==chosen["quote"]["merit"],chosen
+        nav=hp.locator('.nav[data-tab="formation"]:visible')
+        if nav.count(): nav.first.click()
+        else:
+            hp.locator('#rc-open-menu').click()
+            hp.locator('#rc-global-menu .nav[data-tab="formation"]').click()
+        hp.wait_for_function("""id=>[...document.querySelectorAll('#view canvas')].some(c=>c.offsetWidth&&c.dataset.troopArtSourceId===id&&c.dataset.troopArtBinding==='original-source-id'&&Number(c.dataset.e01Painted)>0)""",arg=chosen["id"],timeout=30000)
+        hp.screenshot(path=str(OUT/f"native-tier{tier}-formation.png"))
+        hp.evaluate("""()=>{const c=__NL_CONTENT_C_QA__,n=c.nextNpc();if(!n||!c.startNpc(n.n.id))throw Error('native NPC deployment failed');const q=__P2_QA__;q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
+        hp.wait_for_function("()=>__P2_QA__.debugBattle()?.current?.attacker",timeout=30000)
+        actual_tier=hp.evaluate("""id=>{
+          const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle(),u=b.p.find(u=>u.id==='liu');
+          if(!u||String(u.nlMobileTroop?.id)!==id)throw Error('Native deployed ID mismatch');
+          const before=JSON.stringify(q.getGame()),units=JSON.stringify([b.p,b.e]),events=b.events.length;
+          const m0=d.metrics().originalById[id]||0;
+          for(const ms of [70,290,520,790]){__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now());}
+          return {id:u.nlMobileTroop.id,tier:u.nlMobileTroop.tier,draws:(d.metrics().originalById[id]||0)-m0,
+             exact:__NL_TROOP_ART_IDENTITY__(u)?.binding==='original-source-id',
+             save:before===JSON.stringify(q.getGame()),units:units===JSON.stringify([b.p,b.e]),events:events===b.events.length};
+        }""",chosen["id"])
+        assert actual_tier["tier"]==tier and actual_tier["id"]==chosen["id"] and actual_tier["draws"]>0 and all(actual_tier[k] for k in ("exact","save","units","events")),actual_tier
+        hp.screenshot(path=str(OUT/f"native-tier{tier}-combat.png"))
+        high.append({"purchase":chosen,"combat":actual_tier})
+        hp.close()
+    (OUT/"high-tier-native-report.json").write_text(json.dumps(high,ensure_ascii=False,indent=2))
     assert not errors,errors
     (OUT/"report.json").write_text(json.dumps({"audit":audit,"dta02Candidate":candidate,"factoryR6":factory,"actual":actual,"portrait":portrait,"errors":errors},indent=2))
     print("PASS 18 exact original source bindings, native Mobile draw and Save/event invariants")
     browser.close()
+

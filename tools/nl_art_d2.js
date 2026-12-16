@@ -74,7 +74,8 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   const sid=String(u.nlMobileTroop?.id??u.nlMobileSource?.troopId??'');
   return Object.prototype.hasOwnProperty.call(originalChibi,sid)?originalChibi[sid]:null;
  }
- const originalReady=m=>!!m&&Object.values(originalImages.get(m.sourceId)||{}).length===Object.keys(m.frames).length&&Object.values(originalImages.get(m.sourceId)||{}).every(im=>ready(im)&&im.naturalWidth===128&&im.naturalHeight===128);
+ const originalCell=m=>m.cell||[128,128];
+ const originalReady=m=>!!m&&Object.values(originalImages.get(m.sourceId)||{}).length===Object.keys(m.frames).length&&Object.values(originalImages.get(m.sourceId)||{}).every(im=>ready(im)&&im.naturalWidth===originalCell(m)[0]&&im.naturalHeight===originalCell(m)[1]);
  function originalPose(m,v,now,offset){
   const frames=m.frames,t=Number.isFinite(v.elapsed)?v.elapsed:0;
   if(v.action==='disappear'&&frames.death)return 'death';
@@ -93,7 +94,8 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   if(v.action==='disappear'&&!m.frames.death){ctx.rotate(motion.angle);ctx.globalAlpha*=motion.alpha;}
   if(motion.flash&&!m.frames.hit)ctx.filter='brightness(1.55) saturate(.8)';
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  ctx.drawImage(im,-h*.5,-h*121/128,h,h);ctx.restore();return pose;
+  const [sw,sh]=originalCell(m),[px,py]=m.pivot||[64,121];
+  ctx.drawImage(im,-h*px/sw,-h*py/sh,h,h);ctx.restore();return pose;
  }
 
 const premiumImage=premium48?new Image():null;
@@ -733,7 +735,7 @@ function paintWarTroopShowcase(c,ctx,appearance,model){
    const key=binding+':'+id+':'+modelId;
    if(a02StaticPainted.get(c)===key)return;
    const im=original?originalImages.get(id).idle_00:premiumImage;
-   const [sw,sh]=original?[128,128]:premium48.cell;
+   const [sw,sh]=original?originalCell(original):premium48.cell;
    const index=original?0:model.frames[0].index,sx=original?0:index%premium48.cols*sw,sy=original?0:Math.floor(index/premium48.cols)*sh;
    const [cx,cy,cw,ch]=raidCrop(im,'a02:'+binding+':'+modelId,sx,sy,sw,sh);
    const scale=Math.min((c.width-4)/cw,(c.height-4)/ch),w=cw*scale,h=ch*scale;
@@ -886,7 +888,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
   const pose=originalPaint(ctx,m,v,80,145,128,0,0,u.team||'p');
   const data=ctx.getImageData(0,0,160,160).data;let alpha=0,hash=2166136261;
   for(let i=0;i<data.length;i++){if(i%4===3&&data[i]>24)alpha++;hash=Math.imul(hash^data[i],16777619)>>>0;}
-  return {sourceId:m.sourceId,pack:m.pack,pose,alpha,hash};
+  return {sourceId:m.sourceId,pack:m.pack,pose,alpha,hash,cell:originalCell(m)};
  },
  premium48Ready:premiumReady,
  premium48ModelCount:()=>Object.keys(premium48?.models||{}).length,
@@ -949,3 +951,4 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  metrics:()=>JSON.parse(JSON.stringify(metrics)),
 });
 })(); // === END NL-ART-D2-V1 ===
+
