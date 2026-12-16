@@ -47,7 +47,7 @@ jobs:
           echo "$changed"
           # Screen 03: only the city runtime probe and CI routing.
           if [ "${{ contains(github.event.head_commit.message, '[city-ci]') }}" = "true" ] &&
-             ! echo "$changed" | grep -Ev '^(\.github/workflows/ngoalong-qa\.yml|qa/nl_city_direct_browser\.py|tools/build_ngoa_long_mode\.py|tools/nl_city_engine\.js|data/ngoalong/modules/city/city_panel_v1\.js|tools/nl_e04_city_modular\.js|tools/nl_classic_phase_a2\.js|tools/nl_classic_phase_a\.js|tools/nl_classic_advanced_a5_a9\.js|data/ngoalong/modules/inventory/engine\.js|data/ngoalong/modules/city/city_runtime_hook_v1\.js|data/ngoalong/modules/city/consolidation_v2\.json)$' | grep -q .; then
+             ! echo "$changed" | grep -Ev '^(\.github/workflows/ngoalong-qa\.yml|qa/nl_city_direct_browser\.py|tools/build_ngoa_long_mode\.py|tools/nl_royal_presentation_v3\.js|tools/nl_city_engine\.js|data/ngoalong/modules/city/city_panel_v1\.js|tools/nl_e04_city_modular\.js|tools/nl_classic_phase_a2\.js|tools/nl_classic_phase_a\.js|tools/nl_classic_advanced_a5_a9\.js|data/ngoalong/modules/inventory/engine\.js|data/ngoalong/modules/city/city_runtime_hook_v1\.js|data/ngoalong/modules/city/consolidation_v2\.json)$' | grep -q .; then
             echo "core=true" >> "$GITHUB_OUTPUT"
             echo "scope=city" >> "$GITHUB_OUTPUT"
             echo "base=$BEFORE" >> "$GITHUB_OUTPUT"

@@ -226,8 +226,8 @@
   child:{selector:'[data-nlc-panel="mobile-child"]',label:'Dinh Phủ · Tư thục'},
   training:{selector:'[data-nlc-panel="mobile-training"]',label:'Huấn luyện chuyên sâu'},
   residence:{building:'nl_city_residence',label:'Dân Cư · Thu Bạc'},
-  mill:{building:'nl_city_mill',label:'Cối Xay · Thu Lương'},
-  granary:{building:'nl_city_granary',label:'Kho Lương'},
+  mill:{building:'nl_city_mill',label:'Cối Xay · Tương thích'},
+  granary:{building:'nl_city_granary',label:'Kho Lương · Tương thích'},
   warehouse:{building:'nl_city_warehouse',label:'Kho'},
   manor:{building:'nl_city_manor',label:'Dinh Phủ'},
   tech:{screen:'tech',label:'Học Viện · Khoa kỹ'},
@@ -258,8 +258,8 @@
    '<div class="city-ux-income"><div><span>'+icon('silver')+' Bạc tự động</span><b data-city-ux-value="silverHour">—</b><small>/ giờ</small></div><div><span>'+icon('grain')+' Lương tự động</span><b data-city-ux-value="grainHour">—</b><small>/ giờ</small></div></div>'+
    '<div class="city-ux-breakdown"><span>Chợ +<b data-city-ux-value="market">—</b> · Mỏ +<b data-city-ux-value="mine">—</b> Bạc / 10 giây</span><span>Nông Trại +<b data-city-ux-value="grain">—</b> Lương / 10 giây</span></div>'+
    '<div class="city-ux-tax"><div><b>Trưng thu <span data-city-ux-value="taxSilver">—</span> Bạc</b><small>Còn <span data-city-ux-value="taxRemaining">—</span> lượt hôm nay</small></div><button type="button" class="gold-button" data-nla-tax="1" data-city-ux-tax="1" disabled>Thu thuế</button></div>'+
-   '<div class="city-ux-actions">'+cityUXButton('residence')+cityUXButton('mill')+'</div>'+
-   '<p class="city-ux-note">Sản lượng gộp, chưa trừ chi phí. Dân Cư/Cối Xay cần thu hoạch kho. Chiến thắng và nhiệm vụ có thưởng riêng.</p>';
+   '<div class="city-ux-actions">'+cityUXButton('residence')+'</div>'+
+   '<p class="city-ux-note">Sản lượng gộp, chưa trừ chi phí. Dân Cư cần thu hoạch kho. Cối Xay cũ nằm trong hồ sơ tương thích. Chiến thắng và nhiệm vụ có thưởng riêng.</p>';
   return root;
  }
  function cityUXRefreshResources(){

@@ -52,6 +52,7 @@ with sync_playwright() as p:
         click('#view [data-nation="thuc"]')
         guide("palace")
         city()
+        check("no retired mill primary shortcut",page.locator('[data-city-ux-resources] [data-city-ux-route="mill"]').count()==0)
         page.screenshot(path=str(OUT/"city-map.png"))
         rates=page.evaluate("()=>__NL_CLASSIC_PRODUCTION_QUOTE__()")
         check("fresh native production",rates=={"market":9,"grain":3,"mine":20},rates)
@@ -90,6 +91,12 @@ with sync_playwright() as p:
                 build=[a for a in actions if a["kind"]=="build"]
                 retired=id in policy["aliases"] and id not in policy["compatBuild"] and id not in legacy
                 valid=(any(a["kind"]=="navigateLegacy" for a in actions) if id in legacy or id=="nl_city_hall" else (not build if retired else (not locked or bool(build) and all(a["disabled"] for a in build))))
+                if retired:
+                    tile=page.locator('[data-nl-city-kind="select"][data-nl-city-id="'+id+'"]:visible')
+                    flags=(tile.get_attribute("data-nlux-city-flags") or "").split()
+                    valid=valid and "upgrade" not in flags and "Cấp kế tiếp:" not in detail.inner_text()
+                if id=="nl_city_residence":
+                    valid=valid and "Tăng 3% tiền trưng thu mỗi cấp" in detail.inner_text()
                 check("open "+id,valid,{"name":name,"locked":locked,"actions":actions})
                 page.screenshot(path=str(OUT/f"city-building-{id}.png"))
             except Exception as exc:
@@ -117,6 +124,9 @@ with sync_playwright() as p:
             detail.locator('[data-nl-city-kind="harvest"]:visible').click()
             after=state()
             check("residence harvest exact credit",after["silver"]==before["silver"]+stock and after["nlCity"]["stock"]["nl_city_residence"]==0,{"stock":stock})
+            quote=page.evaluate("()=>__NL_CITY_TAX_QUOTE__()")
+            expected_tax=round((100+after["buildings"]["palace"]*125+after["buildings"]["market"]*35)*1.03)
+            check("residence 3 percent tax quote",quote["silver"]==expected_tax,quote)
             page.screenshot(path=str(OUT/"city-harvest.png"))
         city()
         before=state()

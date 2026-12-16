@@ -48,13 +48,14 @@
       if(dto.construction?.id===b.id)a.push('building');
       if(b.unlocked===false)a.push('locked');
       if(Number(b.stock)>0)a.push('harvest');
-      if(b.level>=b.maxLevel)a.push('max');
-      if(b.unlocked!==false&&b.level<b.maxLevel&&!dto.construction&&b.nextCost&&Object.entries(b.nextCost).every(([k,n])=>Number.isSafeInteger(dto.resources[k])&&dto.resources[k]>=n))a.push('upgrade');
+      if(b.retired)a.push('compat');
+      else if(b.level>=b.maxLevel)a.push('max');
+      if(!b.retired&&b.unlocked!==false&&b.level<b.maxLevel&&!dto.construction&&b.nextCost&&Object.entries(b.nextCost).every(([k,n])=>Number.isSafeInteger(dto.resources[k])&&dto.resources[k]>=n))a.push('upgrade');
     }
     if(b.pendingOperation?.ready)a.unshift('collect');
     return a;
   }
-  const statusLabels={building:'Đang xây',collect:'Có thành phẩm',harvest:'Có thu hoạch',upgrade:'Có thể nâng',locked:'Chưa mở',max:'Tối đa'};
+  const statusLabels={building:'Đang xây',collect:'Có thành phẩm',harvest:'Có thu hoạch',upgrade:'Có thể nâng',locked:'Chưa mở',max:'Tối đa',compat:'Tương thích'};
   function adaptiveStatus(flags,legacy=false){return flags.length?statusLabels[flags[0]]:legacy?'Công trình nền':'Xem chi tiết';}
   function createPanel(deps){
     if(!deps||!deps.engine||typeof deps.getGame!=='function'||typeof deps.save!=='function')
@@ -121,7 +122,7 @@
         if(b.productionResource){
           const base=catalog.buildings.find(x=>x.id===b.id)?.production?.perMinutePerLevel;
           html+='<section class="nlux-atlas-yield"><small>SẢN LƯỢNG CƠ SỞ</small><strong>'+num(b.productionPerMinute)+'/phút</strong>'+
-            (b.level<b.maxLevel&&Number.isFinite(base)?'<span>Cấp kế tiếp: '+num((b.level+1)*base)+'/phút (chưa tính thưởng bổ sung)</span>':'')+
+            (!b.retired&&b.level<b.maxLevel&&Number.isFinite(base)?'<span>Cấp kế tiếp: '+num((b.level+1)*base)+'/phút (chưa tính thưởng bổ sung)</span>':'')+
             '<span>'+escape(resources[b.productionResource]||b.productionResource)+' · Kho '+num(b.stock)+'/'+num(b.capacity)+'</span></section>';
           html+='<p class="nlcity-hint nlux-yield-compat">Sản xuất '+escape(resources[b.productionResource]||b.productionResource)+
             ': '+num(b.productionPerMinute)+'/phút · Kho '+num(b.stock)+'/'+num(b.capacity)+'</p>';
@@ -149,7 +150,23 @@
         }
         html+='</div>';
       }
-      if(b.effects&&b.effects.length){
+      // Describe the actual V2 consumers, not obsolete V1 catalog metadata.
+      const v2Descriptions={
+        nl_city_hall:'Mở khóa công trình theo cấp Thành Chính; tăng 125 Bạc mỗi cấp trong công thức trưng thu.',
+        nl_city_residence:'Tăng 3% tiền trưng thu mỗi cấp (tối đa 18%). Thu hoạch Bạc theo sản lượng kho.',
+        nl_city_trade_society:'Tăng 4% Bạc ủy phái mỗi cấp (tối đa 24% từ cấp mới). Quyền lợi Tiền Trang cũ được giữ theo mức cao hơn, trần chung 25%.',
+        nl_city_workshop:'Giảm phí cường hóa tương thích theo cấp 1–6: 2%, 4%, 6%, 9%, 12%, 16%. Giữ ưu đãi Khắc Văn cũ nếu cao hơn, trần 16%. Không thay đổi giá gốc trang bị Mobile.',
+        nl_city_warehouse:'Tăng 5 ô trang bị mỗi cấp.',
+        nl_city_drillground:'Tăng 3% EXP huấn luyện nâng cao mỗi cấp; dùng chung trần 18% với Dinh Phủ.',
+        nl_city_manor:'Mở Tri kỷ và con cái theo điều kiện tiến trình; tăng 2% EXP huấn luyện nâng cao mỗi cấp, trần chung 18%.',
+        nl_city_state_office:'Mỗi cấp tăng 4 Uy danh khi đầu tư chính vụ.',
+        nl_city_naval_port:'Mở vận tải và tuyến hải chiến theo điều kiện. Tăng 3% Bạc vận tải và giảm 2% thời gian vận tải mỗi cấp (trần 12% thời gian); giữ quyền lợi cảng cũ theo mức cao hơn.',
+        nl_city_dock:'Tăng sức chứa tàu 1 chiếc/cấp và sức chứa vận tải 200/cấp; giữ quyền lợi kho hải quân cũ nếu cao hơn.',
+        nl_city_naval_drill:'Tăng 3,5% chỉ số chiến thuyền mỗi cấp và hiệu quả vận tải theo cấp huấn luyện.'
+      };
+      if(v2&&v2Descriptions[b.id]){
+        html+='<h4 class="nlcity-section">Hiệu ứng</h4><p class="nlcity-hint">'+escape(v2Descriptions[b.id])+'</p>';
+      }else if(b.effects&&b.effects.length){
         html+='<h4 class="nlcity-section">Hiệu ứng</h4><p class="nlcity-hint">'+
           b.effects.map(x=>escape(({cityTier:'Bậc thành trì',grainStorageFlat:'Sức chứa Lương',silverStorageFlat:'Sức chứa Bạc',taxCollectionBonus:'Hiệu quả trưng thu',reserveCapacityFlat:'Sức chứa quân dự bị',ironEscrowFlat:'Sức chứa Sắt',inventorySlotFlat:'Ô kho trang bị'})[x.target]||x.target)+' (+'+num(x.perLevel)+'/cấp)').join(' · ')+
           '</p><p class="nlcity-hint">Hiệu ứng ngoài kinh tế chờ module chuyên trách tiếp nhận.</p>';
