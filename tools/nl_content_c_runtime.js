@@ -2014,7 +2014,7 @@ function mobileCanonicalSourceRecruit(id){
  const q=mobileCanonicalSourceQuote(id),h=HERO.get(id)||HEROES[id]||(typeof NL_HERO207_BY_ID!=='undefined'?NL_HERO207_BY_ID.get(id):null);
  if(!q?.ready||!h||battle||owned(id)||typeof nlRecruitCommit!=='function')return false;
  const profile=mobileSourceRecruitProfile(h,q);
- return nlRecruitCommit({...q,type:profile.type,ready:()=>!!mobileCanonicalSourceQuote(id)?.ready&&!owned(id),after:()=>mobileSourceRecruitFinalize(q,profile)});
+ return nlRecruitCommit({...q,canonicalSource:true,type:profile.type,ready:()=>!!mobileCanonicalSourceQuote(id)?.ready&&!owned(id),after:()=>mobileSourceRecruitFinalize(q,profile)});
 }
 function recruit(id){
  const h=HERO.get(id),s=state();
@@ -2022,7 +2022,7 @@ function recruit(id){
  const q=mobileHeroRecruitQuote(h);if(!q.ready)return false;
  if(typeof nlRecruitCommit==='function'){
    const hasSource=!!(q.npcGate||q.arenaGate||q.sourceProgression),profile=hasSource?mobileSourceRecruitProfile(h,q):{type:h.type};
-   return nlRecruitCommit({...q,type:profile.type,ready:()=>mobileHeroRecruitQuote(h).ready&&!owned(id),after:()=>mobileSourceRecruitFinalize(q,profile)});
+   return nlRecruitCommit({...q,canonicalSource:!!mobileCanonicalSourceQuote(id),type:profile.type,ready:()=>mobileHeroRecruitQuote(h).ready&&!owned(id),after:()=>mobileSourceRecruitFinalize(q,profile)});
  }
  if(q.method==='arena')return false;
  if(!payment({silver:q.silver}))return false;
@@ -6657,6 +6657,15 @@ function sealPanel(part='both'){
 }
 nlContentCHeroPanel=heroPanel;
 // Adapter supplies the original Content C eligibility and price, not a second catalogue UI.
+// Canonical route policy shared by UI and existing paid transaction.
+const heroV2CanonicalIds=new Set([...Object.keys(MOBILE_HERO_SOURCE.runtimeAliases),'xun']);
+function heroV2Tutorial(id){return id==='zhao'&&game.freeRecruit===true;}
+window.__NL_HERO_V2_ROUTE__=Object.freeze({
+ ids:()=>[...heroV2CanonicalIds],
+ tutorial:heroV2Tutorial,
+ requiresSource:id=>heroV2CanonicalIds.has(id)&&!heroV2Tutorial(id)&&!!mobileCanonicalSourceQuote(id),
+ allows:q=>heroV2CanonicalIds.has(q.id)&&(heroV2Tutorial(q.id)||!mobileCanonicalSourceQuote(q.id)||q.canonicalSource===true)
+});
 window.__NL_MOBILE_RECRUIT__=Object.freeze({guideQuote,guideRecruit,sourceQuote:mobileCanonicalSourceQuote,sourceRecruit:mobileCanonicalSourceRecruit,routeRegistry:mobileRecruitRouteRegistry,acquisition:id=>mobileHeroAcquisition({id}),resources:()=>({floor:floor(),soul:state().soul,arenaCredits:mobileArenaCredits()}),acquisitionRows:()=>Object.entries(MOBILE_HERO_SOURCE.runtimeAliases).map(([id,sourceId])=>({id,sourceId,acquisition:mobileHeroAcquisition({id})})),rows:()=>[...HERO.values()].map(mobileHeroRecruitQuote),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
 let beautyPage=0,beautyHero='',beautyGiftId='fam_9';
 function mobileBeautyPanel(){

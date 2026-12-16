@@ -251,6 +251,7 @@ function nlRecruitKnownId(id){
   (Object.hasOwn(HEROES,id)||(typeof NL_HERO207_BY_ID!=='undefined'&&NL_HERO207_BY_ID.has(id)));
 }
 function nlRecruitCommit(q){
+ if(q&&window.__NL_HERO_V2_ROUTE__&&!window.__NL_HERO_V2_ROUTE__.allows(q))return false;
  if(battle||!q||!nlRecruitKnownId(q.id)||!Number.isSafeInteger(q.silver)||q.silver<0||!Number.isSafeInteger(q.soul??0)||(q.soul??0)<0||typeof q.ready!=='function'||!Array.isArray(game.roster)||!game.hero||typeof game.hero!=='object'||Array.isArray(game.hero)||game.roster.includes(q.id)||Object.hasOwn(game.hero,q.id)||!q.ready())return false;
  const a=nlAState();
  if(a.recruitReceipts.some(x=>x.id===q.id)||!payment({silver:q.silver}))return false;

@@ -205,11 +205,8 @@ function advancedTrain(id){
  while(h.level<nlClassicGrowthPolicy.cap(id)&&h.xp>=h.level*d.xpRequiredPerHeroLevel){h.xp-=h.level*d.xpRequiredPerHeroLevel;h.level++;}
  countTask('train');return done(s,'advanced-train:'+id,{silver:-900,merit:-60});
 }
-function awaken(id){
- const s=state(),h=owned(id)?game.hero[id]:null,g=growth(id);
- if(!h||!g.advanced||g.awakened||h.level<50||nat(game.nlClassicWorldA4?.rebirth?.[id])<1||!pay({silver:5000,merit:800}))return false;
- g.awakened=true;return done(s,'awaken:'+id,{silver:-5000,merit:-800});
-}
+// Keep already purchased A7 bonuses; future awakening uses the canonical hero panel.
+function awaken(id){return false;}
 // Dinh Phủ / Tri kỷ / Quý tử — offline original progression (all rates SIMULATED).
 const FAMILY_PATHS=[['martial','Võ học','atk','catk'],['guardian','Hộ quốc','def','tdef'],['strategy','Mưu học','matk','mdef']];
 function familyState(){const s=state(),f=s.family;
@@ -355,8 +352,8 @@ function panel(){
   b='<label>Võ tướng <select data-nla59-hero>'+game.roster.filter(owned).map(id=>'<option value="'+esc(id)+'" '+(id===hero?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select></label>';
   if(h)b+=row('Đột phá','Cấp '+h.level+' · mở trần '+(g.advanced?nlClassicGrowthPolicy.cap(hero):60)+' · qua ải 12 · Thành Chính '+nlClassicGrowthPolicy.breakthroughHall(),btn('breakthrough',hero,'Đột phá',locked||g.advanced||h.level<40||!completed(12)||!nlClassicGrowthPolicy.canBreakthrough()))+
   row('Huấn luyện cao cấp','900 Bạc + 60 Chiến công · XP chịu ảnh hưởng Thao Trường/Dinh Phủ',btn('train',hero,'Luyện',locked||!g.advanced||h.level>=nlClassicGrowthPolicy.cap(hero)))+
-  row('Chuyển sinh','Lần '+n+'/10 · yêu cầu cấp '+(g.advanced?nlClassicGrowthPolicy.rebirthGate(hero):'60 sau đột phá')+' · Thành Chính '+nlClassicGrowthPolicy.rebirthHall(hero)+' · về cấp 1 · 2.000 Bạc + 500 Chiến công',btn('rebirth',hero,'Chuyển sinh',locked||!g.advanced||n>=10||h.level<nlClassicGrowthPolicy.rebirthGate(hero)||!nlClassicGrowthPolicy.canRebirth(hero)))+
-  row('Giác ngộ',g.awakened?'Đã giác ngộ':'Cấp 50, chuyển sinh ≥1 · +5% công',btn('awaken',hero,'Giác ngộ',locked||!g.advanced||g.awakened||h.level<50||n<1));
+  row('Chuyển sinh','Lần '+n+'/10 · yêu cầu cấp '+(g.advanced?nlClassicGrowthPolicy.rebirthGate(hero):'60 sau đột phá')+' · Thành Chính '+nlClassicGrowthPolicy.rebirthHall(hero)+' · giữ cấp và EXP · '+fmt(nlHeroV2RebirthQuote(hero).silver)+' Bạc + '+fmt(nlHeroV2RebirthQuote(hero).merit)+' Chiến công',btn('rebirth',hero,'Chuyển sinh',locked||!g.advanced||n>=10||h.level<nlClassicGrowthPolicy.rebirthGate(hero)||!nlClassicGrowthPolicy.canRebirth(hero)||game.silver<nlHeroV2RebirthQuote(hero).silver||nlAState().merit<nlHeroV2RebirthQuote(hero).merit))+
+  row('Giác ngộ',g.awakened?'Đã giác ngộ cũ · bảo lưu +5% công':'Giác ngộ theo phẩm chất tại Võ Tướng','<button class="dark-button" data-tab="heroes">Võ Tướng</button>');
  }else if(tabA==='family'){
   const p=familyProfile(hero),open=familyOpen(hero),heirOpen=open&&completed(16)&&(p.bond?.level||0)>=3&&lv('nl_city_manor')>=2;
   b='<label>Võ tướng <select data-nla59-hero>'+game.roster.map(id=>'<option value="'+esc(id)+'" '+(id===hero?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select></label>';
@@ -390,7 +387,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-nla59-action]');if(!b||b.disabled)return;
  const k=b.dataset.nla59Action,id=b.dataset.nla59Id;
  if(k==='page'){page=Math.max(0,page+(id==='next'?1:-1));render();return;}
- if(k==='rebirth'){if(window.confirm('Chuyển sinh đưa tướng về cấp 1, tốn 2.000 Bạc và 500 Chiến công. Xác nhận?')&&!nlClassicA4Rebirth(id))toast('Chưa đủ điều kiện.');return;}
+ if(k==='rebirth'){if(window.confirm('Chuyển sinh giữ cấp và EXP, tốn '+fmt(nlHeroV2RebirthQuote(id).silver)+' Bạc và '+fmt(nlHeroV2RebirthQuote(id).merit)+' Chiến công. Xác nhận?')&&!nlClassicA4Rebirth(id))toast('Chưa đủ điều kiện.');return;}
  const actions={rank:rankUp,salary,relief,invest,dispatch,'dispatch-collect':collectDispatch,treasure:startTreasure,'treasure-collect':collectTreasure,'treasure-loot':claimTreasureLoot,join:joinGuild,donate,territory:territoryIncome,fortify,defend,war:id=>challenge('war',id),trial:id=>challenge('trial',id),breakthrough,train:advancedTrain,awaken,event,achievement,ship:buildShip,sea:seaTrade,'sea-collect':collectSea,'naval-fight':id=>typeof nlContentCNaval!=='undefined'&&nlContentCNaval?.start(id)};
  if(typeof actions[k]==='function'&&!actions[k](id))toast('Chưa đủ điều kiện hoặc tài nguyên.');
 });

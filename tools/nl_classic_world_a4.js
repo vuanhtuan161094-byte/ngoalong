@@ -2,7 +2,7 @@
 // Historical inspiration: Lequ 2011/09/17537, 07073 491232, SNSFun 20121123/41601.
 // All city gates, costs, rewards, market rates, rebirth balance and peaceful resource leases
 // are PROJECT_SIMULATED, not original VNG mechanics. One Save v5, no additional timer/solver.
-let nlClassicA4Rebirth;
+let nlClassicA4Rebirth,nlHeroV2RebirthQuote;
 (()=>{
 'use strict';
 const CITY=[
@@ -100,14 +100,18 @@ function meritTrain(id){
  while(h.level<levelCap(id)&&h.xp>=h.level*d.xpRequiredPerHeroLevel){h.xp-=h.level*d.xpRequiredPerHeroLevel;h.level++;}
  s.progress.train++;countTask('train');return done(s,'merit-train:'+id,{merit:-50});
 }
-function rebirth(id){
- const s=state(),h=owned(id)?game.hero[id]:null,n=nat(s.rebirth[id]);
- if(battle||!h||h.level<rebirthGate(id)||n>=rebirthLimit()||!rebirthCityReady(id)||!payment({merit:500,silver:2000}))return false;
- // A7 supplies WEB-inspired level gate; standalone A4 retains its old test contract.
- h.level=1;h.xp=0;s.rebirth[id]=n+1;
- return done(s,'rebirth:'+id+':'+(n+1),{merit:-500,silver:-2000});
+function rebirthQuote(id){
+ const n=nat(state().rebirth[id]),rank=n+1;
+ return {rank,silver:2000+1000*n,merit:500+50*n,gate:rebirthGate(id),limit:rebirthLimit(),ready:n<rebirthLimit()&&rebirthCityReady(id)};
 }
-nlClassicA4Rebirth=rebirth;
+function rebirth(id){
+ const s=state(),h=owned(id)?game.hero[id]:null,q=rebirthQuote(id);
+ if(battle||!h||h.level<q.gate||!q.ready||!payment({merit:q.merit,silver:q.silver}))return false;
+ // Hero V2: preserve earned level and XP, using the existing transaction owner.
+ s.rebirth[id]=q.rank;
+ return done(s,'rebirth:'+id+':'+q.rank,{merit:-q.merit,silver:-q.silver});
+}
+nlClassicA4Rebirth=rebirth;nlHeroV2RebirthQuote=rebirthQuote;
 function claim(id){
  const s=state(),q=DAILY.find(x=>x[0]===id);
  if(battle||!q||s.claimed.includes(id)||s.progress[id]<q[2])return false;
@@ -145,7 +149,7 @@ function panel(){
   const h=owned(heroId)?game.hero[heroId]:null,n=nat(s.rebirth[heroId]);
   body='<label>Chọn võ tướng <select data-nla4-hero>'+game.roster.filter(owned).map(id=>'<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select></label>'+
   (h?line('Huấn luyện chiến công','Cấp '+h.level+' · XP '+fmt(h.xp)+' · 50 Chiến công/lượt',button('train',heroId,'Huấn luyện',disabled||h.level>=levelCap(heroId)||s.progress.train>=10||nlAState().merit<50))+
-  line('Chuyển sinh','Lần '+n+'/'+rebirthLimit()+' · yêu cầu '+(Number.isFinite(rebirthGate(heroId))?'cấp '+rebirthGate(heroId):'đột phá A7 trước')+(growthPolicy()?' · Thành Chính '+growthPolicy().rebirthHall(heroId):'')+' · +3% công/thủ; về cấp 1',button('rebirth',heroId,'Chuyển sinh',disabled||h.level<rebirthGate(heroId)||n>=rebirthLimit()||!rebirthCityReady(heroId)||nlAState().merit<500||game.silver<2000)):'<p>Chưa có tướng.</p>');
+  line('Chuyển sinh','Lần '+n+'/'+rebirthLimit()+' · yêu cầu '+(Number.isFinite(rebirthGate(heroId))?'cấp '+rebirthGate(heroId):'đột phá A7 trước')+(growthPolicy()?' · Thành Chính '+growthPolicy().rebirthHall(heroId):'')+' · +3% công/thủ; giữ cấp và EXP · '+fmt(rebirthQuote(heroId).silver)+' Bạc + '+fmt(rebirthQuote(heroId).merit)+' Chiến công',button('rebirth',heroId,'Chuyển sinh',disabled||h.level<rebirthGate(heroId)||n>=rebirthLimit()||!rebirthCityReady(heroId)||nlAState().merit<rebirthQuote(heroId).merit||game.silver<rebirthQuote(heroId).silver)):'<p>Chưa có tướng.</p>');
  }else{
   body=DAILY.map(q=>line(q[1],Math.min(s.progress[q[0]],q[2])+'/'+q[2]+' · '+q[3]+' Bạc + '+q[4]+' Chiến công',button('claim',q[0],s.claimed.includes(q[0])?'Đã nhận':'Nhận thưởng',disabled||s.claimed.includes(q[0])||s.progress[q[0]]<q[2]))).join('');
  }
@@ -157,7 +161,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest?.('[data-nla4-tab]');if(t){section=t.dataset.nla4Tab;render();return;}
  const b=e.target.closest?.('[data-nla4-action]');if(!b||b.disabled)return;
  if(b.dataset.nla4Action==='city-page'){worldPage=b.dataset.nla4Id==='1'?1:0;render();return;}
- if(b.dataset.nla4Action==='rebirth'&&!window.confirm('Chuyển sinh sẽ đưa tướng về cấp 1, tốn 2.000 Bạc và 500 Chiến công. Xác nhận?'))return;
+ if(b.dataset.nla4Action==='rebirth'&&!window.confirm('Chuyển sinh giữ nguyên cấp và EXP, tốn '+fmt(rebirthQuote(b.dataset.nla4Id).silver)+' Bạc và '+fmt(rebirthQuote(b.dataset.nla4Id).merit)+' Chiến công. Xác nhận?'))return;
  const actions={move,lease,harvest,patrol,trade,train:meritTrain,rebirth,claim};
  const fn=actions[b.dataset.nla4Action];if(typeof fn==='function'&&!fn(b.dataset.nla4Id))toast('Chưa đủ điều kiện hoặc tài nguyên.');
 });
@@ -182,6 +186,6 @@ window.__NL_WORLD_PRESENTATION_BRIDGE__=Object.freeze({
  }
 });
 const style=document.createElement('style');style.textContent='.nla4-panel{color:#f0e0bd}.nla4-tabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.nla4-tabs button{font-size:11px;padding:5px 8px}.nla4-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #665e43}.nla4-line b,.nla4-line small{display:block}.nla4-line small{font-size:10px;color:#c4bda8}.nla4-line button{font-size:11px;padding:5px 8px;white-space:nowrap}.nla4-panel p{margin:5px 0;font-size:11px}@media(max-width:480px){.nla4-line{padding:3px 0}.nla4-line b{font-size:12px}.nla4-panel{padding:6px}.nla4-tabs button{padding:4px 6px}}';document.head.appendChild(style);
-if(window.__P2_ENABLE_QA__)window.__NL_WORLD_A4_QA__=Object.freeze({state:()=>structuredClone(state()),cities:CITY.map(c=>[...c]),move,lease,harvest,patrol,trade,train:meritTrain,rebirth,claim,source:'PROJECT_SIMULATED'});
+if(window.__P2_ENABLE_QA__)window.__NL_WORLD_A4_QA__=Object.freeze({state:()=>structuredClone(state()),cities:CITY.map(c=>[...c]),move,lease,harvest,patrol,trade,train:meritTrain,rebirth,rebirthQuote,claim,source:'PROJECT_SIMULATED'});
 })();
 // === end NL-CLASSIC-WORLD-A4-V1 ===

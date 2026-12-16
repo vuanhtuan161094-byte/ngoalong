@@ -45,6 +45,14 @@ jobs:
           fi
           changed="$(git diff --name-only "$BEFORE" "$AFTER")"
           echo "$changed"
+          # Screen 04: narrow Hero V2 source and runtime acceptance.
+          if [ "${{ contains(github.event.head_commit.message, '[hero-v2-ci]') }}" = "true" ] &&
+             ! echo "$changed" | grep -Ev '^(\.github/workflows/ngoalong-qa\.yml|tools/nl_classic_world_a4\.js|tools/nl_classic_advanced_a5_a9\.js|tools/nl_classic_phase_a\.js|tools/nl_content_c_runtime\.js|tools/nl_hero_systems_v1\.js|qa/nl_hero_v2_browser\.py|docs/gameplay-audit/NL_HERO_V2_IMPLEMENTATION\.md)$' | grep -q .; then
+            echo "core=true" >> "$GITHUB_OUTPUT"
+            echo "scope=hero-v2" >> "$GITHUB_OUTPUT"
+            echo "base=$BEFORE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Screen 03: only the city runtime probe and CI routing.
           if [ "${{ contains(github.event.head_commit.message, '[city-ci]') }}" = "true" ] &&
              ! echo "$changed" | grep -Ev '^(\.github/workflows/ngoalong-qa\.yml|qa/nl_city_direct_browser\.py|tools/build_ngoa_long_mode\.py|tools/nl_royal_presentation_v3\.js|tools/nl_city_engine\.js|data/ngoalong/modules/city/city_panel_v1\.js|tools/nl_e04_city_modular\.js|tools/nl_classic_phase_a2\.js|tools/nl_classic_phase_a\.js|tools/nl_classic_advanced_a5_a9\.js|data/ngoalong/modules/inventory/engine\.js|data/ngoalong/modules/city/city_runtime_hook_v1\.js|data/ngoalong/modules/city/consolidation_v2\.json)$' | grep -q .; then
@@ -110,7 +118,7 @@ jobs:
         uses: ./.github/actions/ngoalong-canonical-assets
       - name: Build canonical single-file game and validate source pack
         id: canonical_build
-        if: needs.changed_sources.outputs.scope == 'broad' || needs.changed_sources.outputs.scope == 'startup' || needs.changed_sources.outputs.scope == 'nation' || needs.changed_sources.outputs.scope == 'city'
+        if: needs.changed_sources.outputs.scope == 'broad' || needs.changed_sources.outputs.scope == 'startup' || needs.changed_sources.outputs.scope == 'nation' || needs.changed_sources.outputs.scope == 'city' || needs.changed_sources.outputs.scope == 'hero-v2'
         run: |
           python tools/luna/final/production.py build
           git rev-parse HEAD | tee qa/commit-sha.txt
@@ -147,7 +155,7 @@ jobs:
           CI_SCOPE: ${{ needs.changed_sources.outputs.scope }}
         run: |
           python -m pip install playwright==1.58.0
-          if [ "$CI_SCOPE" = "startup" ] || [ "$CI_SCOPE" = "nation" ] || [ "$CI_SCOPE" = "city" ]; then
+          if [ "$CI_SCOPE" = "startup" ] || [ "$CI_SCOPE" = "nation" ] || [ "$CI_SCOPE" = "city" ] || [ "$CI_SCOPE" = "hero-v2" ]; then
             # The hosted Ubuntu image already ships Chromium runtime libraries.
             # Avoid unrelated apt repositories unless a real launch proves they are needed.
             python -m playwright install chromium
@@ -311,6 +319,9 @@ jobs:
       - name: City only — actual offline building controls
         if: needs.changed_sources.outputs.scope == 'city' && success()
         run: python qa/nl_city_direct_browser.py
+      - name: Hero V2 only — offline controls and transaction contract
+        if: needs.changed_sources.outputs.scope == 'hero-v2' && success()
+        run: python qa/nl_hero_v2_browser.py
       - name: Verify the canonical HTML is unchanged
         if: ${{ !cancelled() && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
