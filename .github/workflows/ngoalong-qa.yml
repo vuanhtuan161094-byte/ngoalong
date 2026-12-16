@@ -49,7 +49,7 @@ jobs:
           # real startup probe. Exact path allowlist; any other change falls back
           # to normal routing. Explicit release gates above always take priority.
           if [ "${{ contains(github.event.head_commit.message, '[startup-ci]') }}" = "true" ] &&
-             ! echo "$changed" | grep -Ev '^(\.github/workflows/ngoalong-qa\.yml|tools/nl_fixed_window_v2\.py|tools/build_nl_web_review\.py|qa/nl_player_guide_browser\.py)$' | grep -q .; then
+             ! echo "$changed" | grep -Ev '^(\.github/workflows/ngoalong-qa\.yml|tools/nl_fixed_window_v2\.py|tools/nl_art_d2\.js|tools/build_nl_web_review\.py|qa/nl_player_guide_browser\.py)$' | grep -q .; then
             echo "core=true" >> "$GITHUB_OUTPUT"
             echo "scope=startup" >> "$GITHUB_OUTPUT"
             echo "base=$BEFORE" >> "$GITHUB_OUTPUT"

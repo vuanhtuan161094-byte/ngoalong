@@ -48,15 +48,36 @@ window.__NL_RAID_PRESENTATION__=Object.freeze({
   raidSeenBattles.add(b);return true;
  }
 });
+// Keep the exact encoded assets offline, but do not request battle images
+// until a visible consumer asks for them. The cache keeps native Image objects.
+const pendingImageSources=new WeakMap();
+let imageRequests=0;
+function deferredImage(src){
+ const im=new Image();
+ pendingImageSources.set(im,src);
+ return im;
+}
+function requestImage(im){
+ if(im&&pendingImageSources.has(im)){
+  const src=pendingImageSources.get(im);
+  pendingImageSources.delete(im);
+  im.src=src;
+  imageRequests++;
+  const timing=window.__NL_BOOT_TIMING__;
+  if(timing&&timing.readyMs===null)timing.spriteImagesRequested=imageRequests;
+ }
+ return im;
+}
+if(window.__NL_BOOT_TIMING__)window.__NL_BOOT_TIMING__.spriteImagesRequested=0;
 const source=__NL_D2_SHEETS__, sheets=new Map();
-for(const [id,src] of Object.entries(source)){const im=new Image();im.src='data:image/svg+xml;base64,'+src;sheets.set(id,im)}
-const fx=new Image();fx.src='data:image/svg+xml;base64,'+__NL_D2_FX__;
+for(const [id,src] of Object.entries(source))sheets.set(id,deferredImage('data:image/svg+xml;base64,'+src));
+const fx=deferredImage('data:image/svg+xml;base64,'+__NL_D2_FX__);
 // D4: original P41/P5 raster sprites are used for four family groups; the
 // specialist R06 spear, support and war-drum art remains identifiable.
 const raster=__NL_D4_RASTER__;
 // Optional, local-only source atlas preview. Canonical/public builds contain none.
 const privateAtlases=new Map();
-for(const [id,a] of Object.entries(raster.privateWly2||{})){const im=new Image();im.src='data:image/png;base64,'+a.png;privateAtlases.set(id,{...a,im});}
+for(const [id,a] of Object.entries(raster.privateWly2||{}))privateAtlases.set(id,{...a,im:deferredImage('data:image/png;base64,'+a.png)});
 const wly2=raster.wly2||{},sourceTroops=wly2.soldiers||{},sourceEffects=wly2.effects||{};
 const atlasImages=new Map();
 const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
@@ -65,9 +86,14 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
  // same formation geometry as PREMIUM48; keep all other IDs on existing art.
  const originalChibi=raster.originalChibi||{};
  const originalImages=new Map();
- for(const [sid,model] of Object.entries(originalChibi)){
-  const images={};for(const [pose,data] of Object.entries(model.frames)){const im=new Image();im.src='data:image/'+(model.format==='webp'?'webp':'png')+';base64,'+data;images[pose]=im;}
-  originalImages.set(sid,images);
+ function originalImageSet(model){
+  const sid=String(model.sourceId);
+  if(!originalImages.has(sid)){
+   const images={};
+   for(const [pose,data] of Object.entries(model.frames))images[pose]=deferredImage('data:image/'+(model.format==='webp'?'webp':'png')+';base64,'+data);
+   originalImages.set(sid,images);
+  }
+  return originalImages.get(sid);
  }
  function originalModel(u){
   if(!u||u.nlMobileElite?.id!=null||u.nlClassicWebUnit||u.r03Branch||u.branch)return null;
@@ -77,10 +103,15 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
  // R8: exact original Idle raster, never borrowed from another ID.
  window.__NL_TROOP_ORIGINAL_IMAGE__=id=>{
   const m=originalModel({nlMobileTroop:{id:String(id??'')}});
-  return m&&m.frames.idle_00?{src:originalImages.get(m.sourceId).idle_00.src,sourceId:String(m.sourceId),pack:m.pack,binding:'original-source-id'}:null;
+  return m&&m.frames.idle_00?{src:'data:image/'+(m.format==='webp'?'webp':'png')+';base64,'+m.frames.idle_00,sourceId:String(m.sourceId),pack:m.pack,binding:'original-source-id'}:null;
  };
  const originalCell=m=>m.cell||[128,128];
- const originalReady=m=>!!m&&Object.values(originalImages.get(m.sourceId)||{}).length===Object.keys(m.frames).length&&Object.values(originalImages.get(m.sourceId)||{}).every(im=>ready(im)&&im.naturalWidth===originalCell(m)[0]&&im.naturalHeight===originalCell(m)[1]);
+ function originalReady(m){
+  if(!m)return false;
+  const images=Object.values(originalImageSet(m));
+  images.forEach(requestImage);
+  return images.length===Object.keys(m.frames).length&&images.every(im=>ready(im)&&im.naturalWidth===originalCell(m)[0]&&im.naturalHeight===originalCell(m)[1]);
+ }
  function originalPose(m,v,now,offset){
   const frames=m.frames,t=Number.isFinite(v.elapsed)?v.elapsed:0;
   if(v.action==='disappear'&&frames.death)return 'death';
@@ -104,8 +135,7 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   ctx.drawImage(im,-h*px/sw,-h*py/sh,h,h);ctx.restore();return pose;
  }
 
-const premiumImage=premium48?new Image():null;
-if(premiumImage)premiumImage.src='data:image/webp;base64,'+premium48.webp;
+const premiumImage=premium48?deferredImage('data:image/webp;base64,'+premium48.webp):null;
 const premiumModel=u=>premiumArt?.resolve(premium48,u)||null;
 const premiumReady=()=>!!premium48&&!!premiumArt&&ready(premiumImage)&&premiumImage.naturalWidth===premium48.cols*premium48.cell[0]&&premiumImage.naturalHeight===premium48.rows*premium48.cell[1];
 
@@ -150,7 +180,7 @@ window.__NL_RAID_TROOP_PREVIEW__=(canvas,{role,sourceId}={})=>{
  if(!canvas||!role)return null;
  const id=String(sourceId||''),unit=id?{troop:role,nlMobileTroop:{id}}:{troop:role};
  const original=originalModel(unit),model=original?null:premiumModel(unit);
- const im=original?originalImages.get(id)?.idle_00:model?premiumImage:null;
+ const im=original?originalImageSet(original).idle_00:model?premiumImage:null;
  if(!im)return null;
  const binding=original?'original-source-id':id?'premium-source-family-tier':'premium-family-representative';
  const draw=()=>{
@@ -168,8 +198,15 @@ window.__NL_RAID_TROOP_PREVIEW__=(canvas,{role,sourceId}={})=>{
  if(ready(im))draw();else im.addEventListener('load',draw,{once:true});
  return {binding,id:original?id:model.id};
 };
-function atlasImage(id,atlas){if(!atlasImages.has(id)){const im=new Image();im.src='data:image/webp;base64,'+atlas.webp;atlasImages.set(id,im);}return atlasImages.get(id);}
-for(const [id,a] of Object.entries(sourceTroops))atlasImage(id,a);
+function atlasImage(id,atlas){
+ if(!atlas)return null;
+ if(!atlasImages.has(id)){
+  const im=deferredImage('data:image/webp;base64,'+atlas.webp);
+  atlasImages.set(id,im);
+  if(sourceTroops[id])im.addEventListener('load',scheduleBarracks,{once:true});
+ }
+ return requestImage(atlasImages.get(id));
+}
 // Only preload effects used by the current event adapter; the other source
 // effects stay encoded and are decoded on demand, not during startup.
 const mappedFxIds=['TX_juqi_BUFF','TX_sf_0104','TX_shiqi_BUFF','TX_sf_0106','TX_hit_0104','TX_hit_0106','TX_zhongdu_BUFF','TX_zhuoshao_BUFF','TX_hunluan_BUFF','TX_tiebi_BUFF','TX_xixue_BUFF','TX_yinyun_BUFF','TX_sf_0115','TX_hit_0115','TX_sf_0125','TX_hit_0125','TX_sf_0111','TX_hit_0111'];
@@ -222,10 +259,9 @@ function sourceClass(id){
 const fxInventory=Object.freeze(Object.keys(sourceEffects).sort().map(id=>Object.freeze({
  id,category:sourceClass(id),frames:sourceEffects[id].frames,cell:sourceEffects[id].cell
 })));
-for(const id of liveFxIds)if(sourceEffects[id])atlasImage(id,sourceEffects[id]);
+// Mapped VFX atlases are requested by the existing phase renderer on demand.
 function atlasCel(ctx,id,a,i,x,y,w,h){if(!a||!Number.isInteger(i)||i<0||i>=a.frames)return false;const im=atlasImage(id,a);if(!ready(im))return false;ctx.drawImage(im,(i%a.cols)*a.cell,Math.floor(i/a.cols)*a.cell,a.cell,a.cell,x-w/2,y-h,w,h);return true;}
-const p41=new Image(),p5=new Image();
-p41.src='data:image/webp;base64,'+raster.p41;p5.src='data:image/webp;base64,'+raster.p5;
+const p41=deferredImage('data:image/webp;base64,'+raster.p41),p5=deferredImage('data:image/webp;base64,'+raster.p5);
 const families=['infantry','spear','cavalry','archer','strategist','support','drum'];
 const actions=['idle','attack','hit','skill','disappear'];
 // Original presentation layouts, independent of the logical 3x3 formation.
@@ -241,7 +277,7 @@ const squadLayouts=Object.freeze({
 function squadLayout(f,team){const dir=team==='e'?-1:1;return (squadLayouts[f]||squadLayouts.infantry).map(([x,y])=>[x*dir,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);}
 function advance(v,f,team){if(!v.actor||v.elapsed<0||v.elapsed>=1000||!['infantry','spear','cavalry'].includes(f))return 0;const t=v.elapsed,dir=team==='e'?-1:1,reach=f==='cavalry'?42:28;return dir*reach*(t<220?0:t<430?(t-220)/210:t<650?1:(1000-t)/350);}
 const metrics={groups:0,soldiers:0,fx:0,projectiles:0,raster:0,vector:0,polishFx:0,sourceTroops:0,sourceFx:0,premiumTroops:0,premiumGroups:0,premiumByModel:{},premiumByFrame:{},originalTroops:0,originalGroups:0,premiumExpectedTroops:0,originalExpectedTroops:0,originalById:{},originalByPose:{},byAction:{},byFamily:{},byFxKind:{},bySourceFx:{},byPhase:{}};
-const ready=im=>im?.complete&&im.naturalWidth>0;
+const ready=im=>{requestImage(im);return !!im?.complete&&im.naturalWidth>0;};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function family(u){
  const t=u?.troop||u?.type||'infantry';
@@ -604,7 +640,7 @@ function sourceSquadPosition(u,pos,v){
  return {x:pos.x+mx,y:pos.y+my,moving:Boolean(moving&&v.elapsed<430)};
 }
 function sourceSquad(ctx,u,now,pos,v){
- const f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id];if(!a||!ready(atlasImages.get(id)))return false;if(u.hp<=0&&!v.hit)return pos;
+ const f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id];if(!a||!ready(atlasImage(id,a)))return false;if(u.hp<=0&&!v.hit)return pos;
  const row=Math.floor(u.slot/3),desktop=!!document.querySelector('.nl-side-battle-cards'),model={family:f,mountedVisual:f==='cavalry'},sz=desktop?premiumArt.height(model,true,row):(f==='cavalry'?53:42)*(0.86+row*.07),display=sourceSquadPosition(u,pos,v),{x,y}=display;
  const dense=['infantry','spear','archer'].includes(f),dir=u.team==='e'?-1:1;const offsets=desktop?premiumArt.formation(model,u.team,true):(dense?[-1,0,1].flatMap(r=>[-1,0,1].map(c=>[(c*27+r*8)*dir,r*18])):[[0,-13],[-26,2],[26,2],[ -17,20],[17,20]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);ctx.save();if(v.action==='disappear')ctx.globalAlpha=1-v.frame*.23;
  for(const [i,[dx,dy]] of identityFormation(offsets,u,v).entries()){const px=x+dx,py=y+dy+(desktop?8:22);ctx.fillStyle='rgba(12,20,13,.36)';ctx.beginPath();ctx.ellipse(px,py-2,sz*.19,2.7,0,0,Math.PI*2);ctx.fill();if(sourceTroopCel(ctx,u,f,{...v,moving:display.moving},px,py,sz,sz,i)){metrics.soldiers++;metrics.raster++;}}
@@ -669,7 +705,7 @@ function paintBarracksTroops(){
   const name=(card.querySelector('.nlw-txt b')?.textContent||'').toLowerCase();
   const mapping={infantry:'BZ1000',spear:'BZ2000',cavalry:'BZ3000',archer:'BZ4000',strategist:'BZ5100',drum:'BZ5230',dancer:'BZ5000'};
   const id=(/trống|đánh trống|cổ vũ/.test(name)?'BZ5230':/vũ cơ|ca cơ/.test(name)?'BZ5000':mapping[type]||'BZ1000')+'_1';
-  const a=sourceTroops[id],im=a&&atlasImages.get(id);
+  const a=sourceTroops[id],im=a&&atlasImage(id,a);
   if(!a||!ready(im))continue;
   const preview=document.createElement('canvas');preview.width=100;preview.height=100;
   preview.className='nlw-source-preview';preview.dataset.sourceAtlas=id;
@@ -686,7 +722,7 @@ function scheduleBarracks(){
 const barracksRoot=document.getElementById('view');
 if(barracksRoot){
  new MutationObserver(scheduleBarracks).observe(barracksRoot,{childList:true});
- for(const id of Object.keys(sourceTroops))atlasImages.get(id)?.addEventListener('load',scheduleBarracks,{once:true});
+ // The atlas cache attaches the repaint listener when each atlas is requested.
  document.addEventListener('nl:screen-page-changed',scheduleBarracks);scheduleBarracks();
 }
 
@@ -820,7 +856,7 @@ function premiumPaintHeroTroops(){
  }
  const showcase=c.dataset.warTroopShowcase==='1';
  if(showcase&&c.dataset.e01Appearance&&warShowcasePainted.get(c)===c.dataset.e01Appearance)continue;
- const u={team:'p',troop:c.dataset.premiumTroop,branch:c.dataset.premiumBranch},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImages.get(id);
+ const u={team:'p',troop:c.dataset.premiumTroop,branch:c.dataset.premiumBranch},f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id],im=a&&atlasImage(id,a);
  const ctx=c.getContext('2d');if(!ctx)continue;
  ctx.clearRect(0,0,c.width,c.height);
  // E01 desktop formation only: reuse the exact battle appearance resolver
@@ -905,8 +941,15 @@ drawUnit=function(ctx,u,now){
  btDrawIdentity(ctx,u,display||pos);
 };
 if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
- ready:()=>premiumReady()&&[...sheets.values()].every(ready)&&ready(fx)&&ready(p41)&&ready(p5)&&[...privateAtlases.values()].every(a=>ready(a.im)),count:()=>sheets.size,
- originalChibiReady:()=>Object.keys(originalChibi).length===184&&Object.values(originalChibi).every(originalReady),
+ ready:()=>{
+  const images=[premiumImage,...sheets.values(),fx,p41,p5,...[...privateAtlases.values()].map(a=>a.im)].filter(Boolean);
+  images.forEach(requestImage);
+  return premiumReady()&&images.every(ready);
+ },count:()=>sheets.size,
+ originalChibiReady:()=>{
+  const states=Object.values(originalChibi).map(originalReady);
+  return states.length===184&&states.every(Boolean);
+ },
  originalChibiResolve:u=>originalModel(u)?.sourceId||null,
  originalChibiProbe:(u,action=false)=>{
   const m=originalModel(u);if(!originalReady(m))return null;
@@ -969,7 +1012,10 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  actionProfile,targetRoles,hitRole,statusFx,
  skillAuditRecords:id=>({base:P2_SKILLS[id]||NL_GAME_DATA.skills.heroById?.[id]||NL_GAME_DATA.skills.hero207ById?.[id]||NL_CONTENT_C.heroes.find(h=>h.id===id)?.descriptor||null,awakening:NL_CONTENT_C.awakeningSkills?.[id]?.stages||{}}),
  spriteTiming:(elapsed,phase,secondary=false)=>spriteTiming(elapsed,phase,secondary),
- sourceReady:()=>premiumReady()&&Object.keys(sourceTroops).every(id=>ready(atlasImages.get(id)))&&[...liveFxIds].filter(id=>sourceEffects[id]).every(id=>ready(atlasImages.get(id))),
+ sourceReady:()=>{
+  const images=[...Object.entries(sourceTroops).map(([id,a])=>atlasImage(id,a)),...[...liveFxIds].filter(id=>sourceEffects[id]).map(id=>atlasImage(id,sourceEffects[id]))];
+  return premiumReady()&&images.every(ready);
+ },
  raster:()=>({p41:[p41.naturalWidth,p41.naturalHeight],p5:[p5.naturalWidth,p5.naturalHeight]}),
  sourcePosition:(u,now)=>sourceSquadPosition(u,coords(u),visual(u,now)),
  identityCount:(u,now,n=9)=>identityFormation(Array.from({length:n},(_,i)=>[i%3-1,Math.floor(i/3)-1]),u,visual(u,now)).length,
