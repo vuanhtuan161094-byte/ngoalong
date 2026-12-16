@@ -127,9 +127,30 @@ jobs:
       - name: Install minimal browser QA dependencies
         id: browser_deps
         if: ${{ !cancelled() && (steps.canonical_build.outcome == 'success' || (success() && needs.changed_sources.outputs.scope == 'hero')) }}
+        env:
+          CI_SCOPE: ${{ needs.changed_sources.outputs.scope }}
         run: |
           python -m pip install playwright==1.58.0
-          python -m playwright install --with-deps chromium
+          if [ "$CI_SCOPE" = "startup" ]; then
+            # The hosted Ubuntu image already ships Chromium runtime libraries.
+            # Avoid unrelated apt repositories unless a real launch proves they are needed.
+            python -m playwright install chromium
+            probe='from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()'
+            if ! python -c "$probe"; then
+              # Remove only dedicated third-party Microsoft apt source files from
+              # this ephemeral runner, never Ubuntu system repositories.
+              for f in /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+                [ -f "$f" ] || continue
+                if grep -q 'packages.microsoft.com/ubuntu/' "$f" && ! grep -Eq 'archive.ubuntu.com|security.ubuntu.com|ports.ubuntu.com|azure.archive.ubuntu.com' "$f"; then
+                  sudo mv "$f" "$RUNNER_TEMP/$(basename "$f").startup-disabled"
+                fi
+              done
+              python -m playwright install-deps chromium
+              python -c "$probe"
+            fi
+          else
+            python -m playwright install --with-deps chromium
+          fi
       - name: Earned-only 90-day economy progression (owner-directed)
         if: needs.changed_sources.outputs.scope == 'broad' && contains(github.event.head_commit.message, '[economy-90d]') && !contains(github.event.head_commit.message, '[d-final]') && github.event_name != 'workflow_dispatch'
         run: python qa/nl_progression_90d.py
