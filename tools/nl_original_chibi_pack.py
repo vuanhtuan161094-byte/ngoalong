@@ -122,7 +122,24 @@ def build_pack(root:Path):
                 assert data[:4]==b"RIFF" and data[8:16]==b"WEBPVP8X" and data[20]&16
                 assert int.from_bytes(data[24:27],"little")==191 and int.from_bytes(data[27:30],"little")==191
                 hd_hashes.add(digest)
-            out[sid]={**prev,"cell":[192,192],"pivot":[96,181.5],"frames":u["frames"]}
+            # R8 scale candidate: measure the verified normalized silhouette,
+            # not the larger HD cell. Preserve one factor for both poses and
+            # the exact foot pivot. Use conservative battle spacing limits.
+            display={}
+            if u["tier"]==6:
+                boxes=[v["r6_bbox"] for v in u["master_receipt"].values()]
+                assert all(0<=x0<x1<=128 and 0<=y0<y1<=128 for x0,y0,x1,y1 in boxes),sid
+                idle=u["master_receipt"]["idle_00"]["r6_bbox"]
+                height=idle[3]-idle[1]
+                width=max(b[2]-b[0] for b in boxes)
+                max_height=max(b[3]-b[1] for b in boxes)
+                # Reference Tier5 role medians, measured from the same R7 receipts.
+                target={"infantry":93,"spear":97,"archer":111,"strategist":104,"cavalry":81}[u["role"]]
+                preview=max(1,min(1.35,target/height,118/width,114/max_height))
+                battle=max(1,min(1.20,preview,104/width,96/max_height))
+                display={"displayScale":{"preview":round(preview,4),"battle":round(battle,4)},
+                         "scaleReceipt":{"idleHeight":height,"pairWidth":width,"pairHeight":max_height,"roleTarget":target}}
+            out[sid]={**prev,"cell":[192,192],"pivot":[96,181.5],"frames":u["frames"],**display}
             hd_seen.add(sid)
     assert hd_seen==hd_expected and len(hd_seen)==76 and len(hd_hashes)==152
     return out

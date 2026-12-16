@@ -92,7 +92,8 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   }
   return frames.idle_01&&Math.floor(now/330+offset)%2?'idle_01':'idle_00';
  }
- function originalPaint(ctx,m,v,x,y,h,offset,now,team){
+ function originalPaint(ctx,m,v,x,y,h,offset,now,team,scaleMode='battle'){
+  h*=m.displayScale?.[scaleMode]||1;
   if(!originalReady(m))return null;
   const pose=originalPose(m,v,now,offset),im=originalImages.get(m.sourceId)[pose],motion=premiumArt.motion(v,now,offset,team),dir=team==='e'?-1:1;
   ctx.save();ctx.translate(x+motion.x,y+motion.y);ctx.scale(dir,1);
@@ -760,7 +761,7 @@ function paintWarTroopShowcase(c,ctx,appearance,model){
    for(const [i,[px,py]] of points.entries()){
     const x=c.width*px,y=c.height*py;
     ctx.fillStyle='rgba(12,14,20,.48)';ctx.beginPath();ctx.ellipse(x,y+1,mounted?35:26,6,0,0,Math.PI*2);ctx.fill();
-    if(original){const frame=originalPaint(ctx,original,v,x,y,h,i,now,'p');if(frame){painted++;actualPose=frame;}}
+    if(original){const frame=originalPaint(ctx,original,v,x,y,h,i,now,'p','preview');if(frame){painted++;actualPose=frame;}}
     else if(premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,h,i,now,'p')){painted++;actualPose=String(premiumArt.motion(v,now,i,'p').frame);}
    }
    c.dataset.a02Painted=String(painted);c.dataset.a02ActualPose=actualPose;
@@ -809,7 +810,7 @@ function premiumPaintHeroTroops(){
   let painted=0;
   for(const [i,[x,y]] of points.entries()){
    ctx.fillStyle='#060b1460';ctx.beginPath();ctx.ellipse(x,y+5,24,6,0,0,Math.PI*2);ctx.fill();
-   if(original?originalPaint(ctx,original,v,x,y,88,i,now,'p'):premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,88,i,now,'p'))painted++;
+   if(original?originalPaint(ctx,original,v,x,y,88,i,now,'p','preview'):premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,88,i,now,'p'))painted++;
   }
   const binding=original?'original-source-id':'premium-source-family-tier';
   troopArtReceipt(c,{binding,modelId:original?.id||model.id,sourceId:String(c.dataset.c03PreviewId)});
@@ -835,7 +836,7 @@ function premiumPaintHeroTroops(){
    let painted=0;for(const [i,[dx,dy]] of premiumArt.formation(model,'p').entries()){
     const x=c.width/2+dx*3.4,y=c.height*.60+dy*3.25;
     ctx.fillStyle='#11151688';ctx.beginPath();ctx.ellipse(x,y+2,mounted?31:25,7,0,0,Math.PI*2);ctx.fill();
-    if(useOriginal?originalPaint(ctx,original,v,x,y,height,i,now,'p'):premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,height,i,now,'p'))painted++;
+    if(useOriginal?originalPaint(ctx,original,v,x,y,height,i,now,'p','preview'):premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,height,i,now,'p'))painted++;
    }
    c.dataset.e01Model=model.id;c.dataset.e01ArtSource=useOriginal?'original-chibi':'premium48';c.dataset.e01Painted=String(painted);troopArtReceipt(c,resolvedTroopArtIdentity(appearance));continue;
   }
@@ -913,7 +914,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
   const pose=originalPaint(ctx,m,v,80,145,128,0,0,u.team||'p');
   const data=ctx.getImageData(0,0,160,160).data;let alpha=0,hash=2166136261;
   for(let i=0;i<data.length;i++){if(i%4===3&&data[i]>24)alpha++;hash=Math.imul(hash^data[i],16777619)>>>0;}
-  return {sourceId:m.sourceId,pack:m.pack,pose,alpha,hash,cell:originalCell(m)};
+  return {sourceId:m.sourceId,pack:m.pack,pose,alpha,hash,cell:originalCell(m),displayScale:m.displayScale||{preview:1,battle:1},scaleReceipt:m.scaleReceipt||null};
  },
  premium48Ready:premiumReady,
  premium48ModelCount:()=>Object.keys(premium48?.models||{}).length,

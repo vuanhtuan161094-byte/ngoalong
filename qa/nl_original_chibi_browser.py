@@ -39,6 +39,17 @@ with sync_playwright() as p:
     hd_ids={u["id"] for u in receipt["eligible"] if u["tier"] in (5,6,7)}-{"447","448"}
     assert len(hd_ids)==76
     assert all(r["idle"]["cell"]==r["attack"]["cell"]==([192,192] if r["id"] in hd_ids else [128,128]) for r in factory["rows"]),factory
+    tier6_ids={u["id"] for u in receipt["eligible"] if u["tier"]==6}
+    scales=[r for r in factory["rows"] if r["id"] in tier6_ids]
+    assert len(scales)==34 and any(r["idle"]["displayScale"]["battle"]>1 for r in scales)
+    for r in scales:
+        d=r["idle"]["displayScale"]; b=r["idle"]["scaleReceipt"]
+        assert d==r["attack"]["displayScale"] and 1<=d["battle"]<=1.20 and d["battle"]<=d["preview"]<=1.35
+        if d["battle"]>1:
+            assert d["battle"]*b["pairWidth"]<=104.02 and d["battle"]*b["pairHeight"]<=96.02
+        if d["preview"]>1:
+            assert d["preview"]*b["pairWidth"]<=118.02 and d["preview"]*b["pairHeight"]<=114.02
+    print("R8 Tier6 same-pose scale bounds",json.dumps(scales),flush=True)
     print("FACTORY_R6 exact Idle/Attack probes 163/163, 76 master HD pairs and fallback exclusion",flush=True)
     page.evaluate("""()=>{const c=__NL_CONTENT_C_QA__,n=c.nextNpc();if(!n||!c.startNpc(n.n.id))throw Error('first native Mobile battle unavailable');const q=__P2_QA__;q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
     page.wait_for_function("()=>__P2_QA__.debugBattle()?.current?.attacker")
@@ -120,6 +131,9 @@ with sync_playwright() as p:
         hp.screenshot(path=str(OUT/f"native-tier{tier}-formation.png"))
         hp.evaluate("""()=>{const c=__NL_CONTENT_C_QA__,n=c.nextNpc();if(!n||!c.startNpc(n.n.id))throw Error('native NPC deployment failed');const q=__P2_QA__;q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
         hp.wait_for_function("()=>__P2_QA__.debugBattle()?.current?.attacker",timeout=30000)
+        # Keep the native event on-screen during evidence capture. This is a QA
+        # clock override only, not gameplay. Do not accept a victory overlay.
+        hp.evaluate("()=>{const b=__P2_QA__.debugBattle();b.next=Date.now()+999999}")
         actual_tier=hp.evaluate("""id=>{
           const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle(),u=b.p.find(u=>u.id==='liu');
           if(!u||String(u.nlMobileTroop?.id)!==id)throw Error('Native deployed ID mismatch');
@@ -131,6 +145,7 @@ with sync_playwright() as p:
              save:before===JSON.stringify(q.getGame()),units:units===JSON.stringify([b.p,b.e]),events:events===b.events.length};
         }""",chosen["id"])
         assert actual_tier["tier"]==tier and actual_tier["id"]==chosen["id"] and actual_tier["draws"]>0 and all(actual_tier[k] for k in ("exact","save","units","events")),actual_tier
+        assert hp.evaluate("()=>!__P2_QA__.debugBattle()?.finished"),"Battle ended before live evidence"
         hp.screenshot(path=str(OUT/f"native-tier{tier}-combat.png"))
         high.append({"purchase":chosen,"combat":actual_tier})
         hp.close()
