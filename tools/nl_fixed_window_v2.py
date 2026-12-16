@@ -96,7 +96,7 @@ BOOT_MARKUP = """<!-- NL-BOOT-START -->
     <button type="button" id="nl-boot-retry" hidden>Tải lại game</button>
   </div>
 </div>
-<script id="nl-boot-script">
+<script>
 (()=>{
   const screen=document.getElementById('nl-boot-screen');
   const message=document.getElementById('nl-boot-message');
@@ -149,6 +149,7 @@ def apply_startup(html: str) -> str:
     if html.count("</title>") != 1 or html.count("<body>") != 1:
         raise ValueError("Canonical early boot anchors drift")
     html = html.replace("</title>", "</title>\n" + BOOT_STYLE, 1)
+    # Keep one classic script anchor before native modules for legacy storage fixtures.
     html = html.replace("<body>", "<body>\n" + BOOT_MARKUP + "\n", 1)
     return html
 
