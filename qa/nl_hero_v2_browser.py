@@ -35,7 +35,11 @@ with sync_playwright() as p:
         result=page.evaluate("""()=>{const g=__P2_QA__.getGame(),id='liu',h=__NL_HERO_SYSTEMS_QA__,w=__NL_WORLD_A4_QA__,a=__NL_ADVANCED_QA__;
           g.hero[id].level=60;g.hero[id].xp=17;g.silver=100000;g.nlClassicA.merit=10000;
           g.nlClassicAdvanced.growth[id]={advanced:true};g.nlCity.levels.nl_city_hall=12;
-          const q=w.rebirthQuote(id),s=g.silver,m=g.nlClassicA.merit,ok=w.rebirth(id),after=__P2_QA__.getGame();
+          g.buildings.palace=12;g.cleared=Array.from({length:28},(_,i)=>i+1);
+          __P2_QA__.setGame(g);
+          const loaded=__P2_QA__.getGame();
+          if(loaded.hero[id].level!==60||loaded.hero[id].xp!==17||!loaded.nlClassicAdvanced.growth[id].advanced)throw Error('FIXTURE_NOT_LOADED');
+          const q=w.rebirthQuote(id),s=loaded.silver,m=loaded.nlClassicA.merit,ok=w.rebirth(id),after=__P2_QA__.getGame();
           const duplicate=w.rebirth(id),oldAwake=a.awaken(id),oldAncient=h.ancientUpgrade(id);
           return {q,ok,duplicate,oldAwake,oldAncient,level:after.hero[id].level,xp:after.hero[id].xp,rank:after.nlClassicWorldA4.rebirth[id],silver:s-after.silver,merit:m-after.nlClassicA.merit,next:w.rebirthQuote(id),saved:JSON.parse(localStorage.getItem('muu_dinh_tam_quoc_v1')).version};}""")
         check('rebirth keeps level and XP, exact debit',result['ok'] and result['level']==60 and result['xp']==17 and result['rank']==1 and result['silver']==2000 and result['merit']==500,result)
