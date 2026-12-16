@@ -36,7 +36,7 @@ def run():
    for r in rows:
     sid=r["id"]
     page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible').click()
-    page.wait_for_function("""id=>{const p=document.querySelector('.nl-a02-stage .nl-a02-parade'),c=p?.querySelector('canvas'),im=p?.querySelector('img');return p?.dataset.a02PreviewId===id&&c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02Painted==='4'&&im?.dataset.sourceIconId===id&&im.complete&&im.naturalWidth>0;}""",arg=sid,timeout=15000)
+    page.wait_for_function("""id=>{const p=document.querySelector('.nl-a02-stage .nl-a02-parade'),c=p?.querySelector('canvas'),im=p?.querySelector('img');return p?.dataset.a02PreviewId===id&&c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02Painted==='4'&&im?.dataset.originalTroopId===id&&im.dataset.troopArtBinding==='original-source-id'&&im.getAttribute('src')===window.__NL_TROOP_ORIGINAL_IMAGE__(id)?.src&&im.complete&&im.naturalWidth>0;}""",arg=sid,timeout=15000)
     if width==1280:
      page.screenshot(path=str(ROOT/'qa'/f'A02-original-{sid}.png'),full_page=False)
    # Preview actions and real state are separate. Clicking art or changing pose cannot transfer troops.

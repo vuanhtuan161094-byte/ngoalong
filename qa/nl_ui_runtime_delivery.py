@@ -666,7 +666,13 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             if(icon)await icon.decode().catch(()=>{});
                             const ref=pack.sourceIconFileRefs?.[source?.icon];
                             const exactIcon=(ref&&pack[ref[0]]?.[ref[1]])||pack.sourceIconExtra?.[source?.icon];
-                            if(source?.icon&&(!icon||icon.dataset.sourceIconId!==selected||
+                            const original=window.__NL_TROOP_ORIGINAL_IMAGE__?.(selected);
+                            if(original){
+                                if(!icon||original.sourceId!==selected||icon.dataset.originalTroopId!==selected||
+                                   icon.dataset.troopArtBinding!=='original-source-id'||icon.dataset.troopArtPack!==original.pack||
+                                   icon.getAttribute('src')!==original.src||!icon.complete||icon.naturalWidth===0)
+                                    throw Error('C03 exact original image mismatch: '+selected);
+                            }else if(source?.icon&&(!icon||icon.dataset.sourceIconId!==selected||
                                icon.dataset.sourceIconFile!==source.icon||icon.getAttribute('src')!==exactIcon||
                                !icon.complete||icon.naturalWidth===0))throw Error('C03 exact source icon mismatch: '+selected);
                             const tier=root.querySelector('.rc-c03-tier')?.textContent?.trim()||'';
@@ -692,6 +698,9 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 .every(el=>el.textContent.includes('Không yêu cầu'));
                             const cta=picker?.querySelector('[data-hero-troop-confirm]'),
                                 canv=root.querySelector('.e04-stage-troops canvas.nlh-stage-troop');
+                            if(original&&(!canv||canv.dataset.troopArtSourceId!==selected||
+                               canv.dataset.troopArtBinding!=='original-source-id'||Number(canv.dataset.c03Painted)<=0))
+                                throw Error('C03 exact original parade mismatch: '+selected);
                             let alpha=0;
                             if(canv){try{const data=canv.getContext('2d').getImageData(0,0,canv.width,canv.height).data;
                                 for(let p=3;p<data.length;p+=4)if(data[p]>0)alpha++;}catch(_e){}}
