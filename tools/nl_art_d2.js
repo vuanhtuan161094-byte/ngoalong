@@ -808,7 +808,7 @@ function premiumPaintHeroTroops(){
   const points=Array.from({length:9},(_,i)=>[145+(i%3)*86+Math.floor(i/3)*12,174+Math.floor(i/3)*67]);
   let painted=0;
   for(const [i,[x,y]] of points.entries()){
-   ctx.fillStyle='#060b1460';ctx.beginPath();ctx.ellipse(x,y+5,24,6,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#060b1460';ctx.beginPath();ctx.ellipse(x,y+5,24,6,0,0,Math.PI*2);ctx.fill();
    if(original?originalPaint(ctx,original,v,x,y,88,i,now,'p'):premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,88,i,now,'p'))painted++;
   }
   const binding=original?'original-source-id':'premium-source-family-tier';
