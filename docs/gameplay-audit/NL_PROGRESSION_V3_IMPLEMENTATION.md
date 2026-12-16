@@ -5,3 +5,12 @@
 - Exact Mobile recruit routes retained, new Mobile map completions unlock only onboarding 1..3; old permission floor retained. No unverified high-tier equivalence.
 - Web multipliers 1/1.12/1.35/1.50/1.75/2/2.25 by four-stage band, provisional. Mobile combat unchanged. Tower fixture now has real stage-3 gate.
 - Pending: runtime, item UI, earned-only economy, gate reachability, all reward paths, Mobile/Tower equivalence, old Save reload. No merge main or Codex Cloud.
+
+## Scoped final acceptance — 2026-12-16
+**LOCKED: Progression V3 transaction scope and Awakening R3 presentation (reviewed Liu fixture).**
+- Exact runtime baseline `78c317325659695fb9b21f50da1dfcc60b3a6f2f`, canonical CI #824 run 49854248265, focused job 153622285547, artifact 17025778873. All 16 assertions pass; no JavaScript errors. No calibration rerun (276 previously accepted battles); no release publish.
+- Liu awakening rank 1 -> 2; native four atlas clips `txf_6_3`, `TX_sf_0146`, `TX_hit_0107`, `TX_juqi_BUFF` loaded; burst receipt records four draw calls. Reviewed actual 1280x720 ready, gather, ascend and burst captures. Ascend/burst visible, contained in hero art, material controls readable. Gather capture is early and not conclusive on its own; still frames are not a full-motion or all-rank art acceptance. No further visual change required in this scoped review.
+- Actual victory settlement with seeded hero power, not a fresh-account earned-only balance run: 12 sequential Web wins yielded 1374 commander XP and five pills at stage 12; Mobile map 1 yielded +716 XP, commander 21 opens map 2 (gate 20). Eleven repeats of Web 12 yielded +310 XP over ten rewarded wins and five pills; duplicate settlement blocked. Final commander 23, residual XP 60, ten pills; Save v5 reload preserves reward counters and legacy migration preserves roster and items.
+- Rebirth first rank debits 2000 silver, 500 merit, one pill; level 60 and XP 17 retained. Duplicate/parallel legacy purchases blocked. Next gate level 65, 3000 silver, 550 merit, two pills.
+- Remaining out of scope: full earned-only campaign reachability, source EXP-item economy, unverified high-tier Mobile/Tower equivalence, every reward route and all-rank visual review. Earlier candidate pending list is superseded only for the evidenced checks above. Do not interpret this lock as a full game release or earned-only progression proof.
+- Documentation-only lock; no gameplay, asset, CI, Save or main changes. Continue remaining player-journey audit; reopen only on concrete regression or explicit owner direction.
