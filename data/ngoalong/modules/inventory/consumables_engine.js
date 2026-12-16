@@ -51,7 +51,7 @@
         if(row.category==='consumable')requireOk(row.effectRule&&
           ['GRANT_RESOURCE','OPEN_BUNDLE','OPEN_SOURCE_BUNDLE','SOURCE_CHOICE_EXCHANGE','SOURCE_EVENT_COLLECTION','COMPLETE_WEEKLY_TASK','TRAIN_HERO_XP','DIVORCE_BEAUTY'].includes(row.effectRule.kind),'BAD_CONSUMABLE_RULE');
         else if(!mobileSourceMaterial&&!mobileExchange)requireOk(row.effectRule?.kind==='CRAFT_REAGENT'||
-          row.effectRule?.kind==='REFINEMENT_REAGENT','BAD_MATERIAL_RULE');
+          row.effectRule?.kind==='REFINEMENT_REAGENT'||(row.id==='nl-v3-rebirth-pill'&&row.effectRule?.kind==='HERO_REBIRTH_REAGENT'),'BAD_MATERIAL_RULE');
       }
       lookup[row.id]=row;
     }
@@ -112,6 +112,15 @@
       const row=items[id];
       requireOk(row.integration==='PLAYABLE','REFERENCE_ONLY');
       return row;
+    }
+    function advanceCommanderXp(c,earned){
+      requireOk(c&&safe(earned),'INVALID_COMMANDER_XP');
+      let level=Math.min(440,Math.max(10,safe(c.mobileCommanderLevel)?c.mobileCommanderLevel:10));
+      let xp=safe(c.mobileCommanderXp)?c.mobileCommanderXp:0;
+      requireOk(safe(xp+earned),'SOURCE_BUNDLE_OVERFLOW');xp+=earned;
+      while(level<440&&xp>=100+5*level){xp-=100+5*level;level++;}
+      c.mobileCommanderLevel=level;c.mobileCommanderXp=level===440?0:xp;
+      return {level:c.mobileCommanderLevel,xp:c.mobileCommanderXp};
     }
     function execute(state,action,id,args,receipt,body){
       try{
@@ -497,10 +506,8 @@
         }
         if(x.wallet==='commander-xp'){
           requireOk(safe(x.maxQty)&&x.maxQty>=x.qty&&x.maxQty<=1000000,'INVALID_EXP_RANGE');
-          const level=Math.min(440,Math.max(10,safe(c.mobileCommanderLevel)?c.mobileCommanderLevel:10,10+2*Object.keys(c.cleared||{}).length));
-          requireOk(level<440,'COMMANDER_LEVEL_CAP');
-          const earned=amountFor(x),xp=safe(c.mobileCommanderXp)?c.mobileCommanderXp:0;requireOk(safe(xp+earned),'SOURCE_BUNDLE_OVERFLOW');
-          const total=xp+earned,levels=Math.min(440-level,Math.floor(total/1000));c.mobileCommanderLevel=level+levels;c.mobileCommanderXp=c.mobileCommanderLevel===440?0:total-levels*1000;continue;
+          requireOk((c.mobileCommanderLevel||10)<440,'COMMANDER_LEVEL_CAP');
+          advanceCommanderXp(c,amountFor(x));continue;
         }
         if(x.wallet==='stack'){requireOk(goodId(x.itemId),'INVALID_SOURCE_BUNDLE_OUTPUT');addStack(m,x.itemId,x.qty);continue;}
         const map={'tiger-token':'hoPhu','beauty-pendant':'mobileBeautyPendants','seal-credit':'chienTich','blank':'blank','science':'mobileTechPoints','tripod':'mobileTechTripods','book-exp':'bookExp','horse-points':'horsePoints','weapon-core':'weaponCore','destiny-jade':'destinyJade','tempering-stone':'temperingStone'};
@@ -803,7 +810,7 @@
         effect:row.integration==='PLAYABLE'?copy(row.effectRule):null,
         provenance:row.provenance.classification};
     }
-    return {use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,shopAvailability,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,giveBeautyGiftForSilver,quoteBeautyDivorce,divorceBeauty,grantAwakeningSupply,grantCampaignDropWallets,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
+    return {advanceCommanderXp,use,exchangeSourceChoice,completeWeeklyTask,claimWeeklyTask,recordWeeklyTask,weeklyTasks,shopAvailability,process,buySourceBundle,buySourceMaterial,buySourceMaterials,consumeSourceMaterials,giveBeautyGift,giveBeautyGiftForSilver,quoteBeautyDivorce,divorceBeauty,grantAwakeningSupply,grantCampaignDropWallets,resetMobileQuality,quoteEliteReset,resetElite,heroDevelopmentRefundQuote,resetHeroDevelopment,inspect,validate:()=>validatePack(pack,config)};
   }
   return {createModule,validatePack};
 });

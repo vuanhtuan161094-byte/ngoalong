@@ -102,14 +102,17 @@ function meritTrain(id){
 }
 function rebirthQuote(id){
  const n=nat(state().rebirth[id]),rank=n+1;
- return {rank,silver:2000+1000*n,merit:500+50*n,gate:rebirthGate(id),limit:rebirthLimit(),ready:n<rebirthLimit()&&rebirthCityReady(id)};
+ const stage=nlV3RebirthStage(rank),dan=rank,ownedDan=nlV3DanBalance(),campaignReady=nlV3WebGate(stage);
+ return {rank,silver:2000+1000*n,merit:500+50*n,gate:rebirthGate(id),limit:rebirthLimit(),stage,dan,ownedDan,campaignReady,ready:n<rebirthLimit()&&rebirthCityReady(id)&&campaignReady&&ownedDan>=dan};
 }
 function rebirth(id){
  const s=state(),h=owned(id)?game.hero[id]:null,q=rebirthQuote(id);
  if(battle||!h||h.level<q.gate||!q.ready||!payment({merit:q.merit,silver:q.silver}))return false;
  // Hero V2: preserve earned level and XP, using the existing transaction owner.
+ const stacks=game.nlItemsV1.stacks;
+ if(stacks[NL_V3_REBIRTH_ITEM]===q.dan)delete stacks[NL_V3_REBIRTH_ITEM];else stacks[NL_V3_REBIRTH_ITEM]-=q.dan;
  s.rebirth[id]=q.rank;
- return done(s,'rebirth:'+id+':'+q.rank,{merit:-q.merit,silver:-q.silver});
+ return done(s,'rebirth:'+id+':'+q.rank,{merit:-q.merit,silver:-q.silver,[NL_V3_REBIRTH_ITEM]:-q.dan});
 }
 nlClassicA4Rebirth=rebirth;nlHeroV2RebirthQuote=rebirthQuote;
 function claim(id){
@@ -149,7 +152,7 @@ function panel(){
   const h=owned(heroId)?game.hero[heroId]:null,n=nat(s.rebirth[heroId]);
   body='<label>Chọn võ tướng <select data-nla4-hero>'+game.roster.filter(owned).map(id=>'<option value="'+esc(id)+'" '+(id===heroId?'selected':'')+'>'+esc(HEROES[id]?.name||id)+'</option>').join('')+'</select></label>'+
   (h?line('Huấn luyện chiến công','Cấp '+h.level+' · XP '+fmt(h.xp)+' · 50 Chiến công/lượt',button('train',heroId,'Huấn luyện',disabled||h.level>=levelCap(heroId)||s.progress.train>=10||nlAState().merit<50))+
-  line('Chuyển sinh','Lần '+n+'/'+rebirthLimit()+' · yêu cầu '+(Number.isFinite(rebirthGate(heroId))?'cấp '+rebirthGate(heroId):'đột phá A7 trước')+(growthPolicy()?' · Thành Chính '+growthPolicy().rebirthHall(heroId):'')+' · +3% công/thủ; giữ cấp và EXP · '+fmt(rebirthQuote(heroId).silver)+' Bạc + '+fmt(rebirthQuote(heroId).merit)+' Chiến công',button('rebirth',heroId,'Chuyển sinh',disabled||h.level<rebirthGate(heroId)||n>=rebirthLimit()||!rebirthCityReady(heroId)||nlAState().merit<rebirthQuote(heroId).merit||game.silver<rebirthQuote(heroId).silver)):'<p>Chưa có tướng.</p>');
+  line('Chuyển sinh','Lần '+n+'/'+rebirthLimit()+' · yêu cầu '+(Number.isFinite(rebirthGate(heroId))?'cấp '+rebirthGate(heroId):'đột phá A7 trước')+(growthPolicy()?' · Thành Chính '+growthPolicy().rebirthHall(heroId):'')+' · +3% công/thủ; giữ cấp và EXP · '+fmt(rebirthQuote(heroId).silver)+' Bạc + '+fmt(rebirthQuote(heroId).merit)+' Chiến công · '+rebirthQuote(heroId).dan+' Chuyển Sinh Đan (có '+rebirthQuote(heroId).ownedDan+') · Ải Web '+rebirthQuote(heroId).stage,button('rebirth',heroId,'Chuyển sinh',disabled||h.level<rebirthGate(heroId)||n>=rebirthLimit()||!rebirthQuote(heroId).ready||nlAState().merit<rebirthQuote(heroId).merit||game.silver<rebirthQuote(heroId).silver)):'<p>Chưa có tướng.</p>');
  }else{
   body=DAILY.map(q=>line(q[1],Math.min(s.progress[q[0]],q[2])+'/'+q[2]+' · '+q[3]+' Bạc + '+q[4]+' Chiến công',button('claim',q[0],s.claimed.includes(q[0])?'Đã nhận':'Nhận thưởng',disabled||s.claimed.includes(q[0])||s.progress[q[0]]<q[2]))).join('');
  }
@@ -161,7 +164,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest?.('[data-nla4-tab]');if(t){section=t.dataset.nla4Tab;render();return;}
  const b=e.target.closest?.('[data-nla4-action]');if(!b||b.disabled)return;
  if(b.dataset.nla4Action==='city-page'){worldPage=b.dataset.nla4Id==='1'?1:0;render();return;}
- if(b.dataset.nla4Action==='rebirth'&&!window.confirm('Chuyển sinh giữ nguyên cấp và EXP, tốn '+fmt(rebirthQuote(b.dataset.nla4Id).silver)+' Bạc và '+fmt(rebirthQuote(b.dataset.nla4Id).merit)+' Chiến công. Xác nhận?'))return;
+ if(b.dataset.nla4Action==='rebirth'&&!window.confirm('Chuyển sinh giữ nguyên cấp và EXP, tốn '+fmt(rebirthQuote(b.dataset.nla4Id).silver)+' Bạc và '+fmt(rebirthQuote(b.dataset.nla4Id).merit)+' Chiến công, '+rebirthQuote(b.dataset.nla4Id).dan+' Chuyển Sinh Đan. Xác nhận?'))return;
  const actions={move,lease,harvest,patrol,trade,train:meritTrain,rebirth,claim};
  const fn=actions[b.dataset.nla4Action];if(typeof fn==='function'&&!fn(b.dataset.nla4Id))toast('Chưa đủ điều kiện hoặc tài nguyên.');
 });

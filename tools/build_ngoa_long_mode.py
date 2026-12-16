@@ -218,7 +218,8 @@ p2Unit=function(id,team,slot,stage){
   // deterministic normal profile loses 24/24 there but wins 24/24 at 24.
   // These two scoped PROJECT_SIMULATED candidates retain the P3 test bands.
   const legacyBossPower={16:1.06,24:1.32};
-  const power=encounter?(battle?.nlContentC?encounter.enemyPower:(legacyBossPower[stage]??encounter.enemyPower)):1;
+  const v3WebBand=stage<=4?1:stage<=8?1.12:stage<=12?1.35:stage<=16?1.50:stage<=20?1.75:stage<=24?2.0:2.25;
+  const power=encounter?(battle?.nlContentC?encounter.enemyPower:(legacyBossPower[stage]??encounter.enemyPower)*v3WebBand):1;
   if(power!==1){
     for(const key of ['atk','catk','matk','def','tdef','mdef'])unit[key]=Math.max(1,Math.round(unit[key]*power));
     unit.hp=unit.maxHp=Math.max(1,Math.round(unit.maxHp*power));

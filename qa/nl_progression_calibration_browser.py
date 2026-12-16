@@ -49,7 +49,7 @@ with sync_playwright() as p:
                       for(const id of g.roster){g.hero[id]={...(g.hero[id]||{}),level:profile.level,xp:0,troops:profile.troops};g.nlClassicAdvanced.growth[id]={advanced:profile.level>40};g.nlClassicWorldA4.rebirth[id]=profile.rebirth;}
                       g.buildings.palace=profile.hall;g.nlCity.levels.nl_city_hall=profile.hall;
                       g.silver=1000000;g.grain=1000000;g.reserve=50000;g.nlClassicA.orders=60;
-                      g.cleared=Array.from({length:o.kind==='web'?o.stage-1:1},(_,i)=>i+1);
+                      g.cleared=Array.from({length:o.kind==='web'?o.stage-1:o.kind==='tower'?3:1},(_,i)=>i+1);
                       g.nlContentC.cleared={};g.nlContentC.mobileCommanderLevel=440;
                       g.activity.towerTries=3;
                       if(o.kind==='mobile')for(const id of o.previous)g.nlContentC.cleared[id]=true;

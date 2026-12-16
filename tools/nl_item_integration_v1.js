@@ -877,6 +877,7 @@ const NL_ITEM_RULES = __NL_ITEMS_RULES__;
 // UI-only access to upgrade costs; authoritative mechanics remain in engine.js.
 NL_ITEM_CATALOGUE.rules=NL_ITEM_RULES;
 const NL_ITEM_GROUP_RULES = __NL_ITEM_GROUP_RULES__;
+NL_ITEM_CATALOGUE.items.push({id:'nl-v3-rebirth-pill',name:'Chuyển Sinh Đan',category:'material',integration:'PLAYABLE',provenance:{classification:'SIMULATED'},sourceCategory:'Vật Liệu',sourceDesc:'Tiêu hao khi chuyển sinh võ tướng. Thưởng mốc chiến dịch Web và tái chiến Boss; không bán.',acquisitionRule:{kind:'CAMPAIGN_REWARD',classification:'SIMULATED'},effectRule:{kind:'HERO_REBIRTH_REAGENT'}});
 const nlItemApi = window.NLItemInventory.createModule(NL_ITEM_CATALOGUE, NL_ITEM_RULES);
 const nlItemConsumableApi=window.NLItemConsumables.createModule(NL_ITEM_CATALOGUE,NL_ITEM_GROUP_RULES,nlItemApi);
 const nlItemWarehouseView={mode:'bag',category:'all',search:'',page:0,compactLayout:true,selectedId:null,sort:'native'};

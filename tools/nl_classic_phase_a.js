@@ -19,10 +19,61 @@ function nlR4MemoRead(g,key,read){
  if(!scope.values.has(key))scope.values.set(key,read());
  return scope.values.get(key);
 }
+// V3: separate verified Web stages from Mobile onboarding and old Save permissions.
+const NL_V3_REBIRTH_ITEM='nl-v3-rebirth-pill';
+const NL_V3_REBIRTH_STAGES=Object.freeze([12,14,16,18,20,22,24,26,28,28]);
+const NL_V3_REBIRTH_BOSSES=Object.freeze([12,16,20,24,28]);
+function nlV3State(g=game){
+ const mobile=typeof window.__NL_MOBILE_CLEAR_COUNT__==='function'?window.__NL_MOBILE_CLEAR_COUNT__(g):0;
+ if(!g.nlProgressionV3||typeof g.nlProgressionV3!=='object'){
+  g.nlProgressionV3={version:1,legacyMobileFloor:Math.min(28,mobile),legacyCommanderFloor:Math.min(440,10+2*mobile),danMilestones:{},danDaily:{day:null,count:0}};
+ }
+ const s=g.nlProgressionV3;
+ s.legacyMobileFloor=Math.max(0,Math.min(28,Number.isSafeInteger(s.legacyMobileFloor)?s.legacyMobileFloor:0));
+ if(!s.danMilestones||typeof s.danMilestones!=='object')s.danMilestones={};
+ if(!s.danDaily||typeof s.danDaily!=='object')s.danDaily={day:null,count:0};
+ return s;
+}
 function nlUnifiedProgression(g=game){
  const legacy=[...new Set((Array.isArray(g.cleared)?g.cleared:[]).filter(n=>Number.isInteger(n)&&n>=1&&n<=28))];
- const mobile=typeof window!=='undefined'&&typeof window.__NL_MOBILE_CLEAR_COUNT__==='function'?window.__NL_MOBILE_CLEAR_COUNT__(g):0;
- return {legacyClears:legacy.length,mobileClears:mobile,milestone:Math.min(28,Math.max(legacy.length,mobile)),legacyStages:legacy,classification:'PROJECT_SIMULATED_COMPATIBILITY'};
+ const mobile=typeof window.__NL_MOBILE_CLEAR_COUNT__==='function'?window.__NL_MOBILE_CLEAR_COUNT__(g):0;
+ const maps=typeof window.__NL_MOBILE_CAMPAIGN_PROGRESS__==='function'?window.__NL_MOBILE_CAMPAIGN_PROGRESS__(g).mapsCompleted:0;
+ const baseline=typeof window.__NL_MOBILE_CLEAR_COUNT__==='function'?nlV3State(g).legacyMobileFloor:Math.min(28,Number(g.nlProgressionV3?.legacyMobileFloor)||0);
+ return {legacyClears:legacy.length,mobileClears:mobile,mobileMaps:maps,milestone:Math.min(28,Math.max(legacy.length,baseline,Math.min(3,maps))),legacyStages:legacy,classification:'V3_WEB_AND_MOBILE_ONBOARDING_WITH_GRANDFATHERED_FLOOR'};
+}
+function nlV3WebGate(stage,g=game){return Array.isArray(g.cleared)&&g.cleared.includes(stage);}
+function nlV3DanBalance(g=game){const n=g.nlItemsV1?.stacks?.[NL_V3_REBIRTH_ITEM];return Number.isSafeInteger(n)&&n>=0?n:0;}
+function nlV3RebirthStage(rank){return NL_V3_REBIRTH_STAGES[Math.max(0,Math.min(9,rank-1))];}
+function nlV3CommanderEarn(amount){
+ if(!Number.isSafeInteger(amount)||amount<1||typeof nlItemConsumableApi==='undefined')return;
+ const s=game.nlContentC||(game.nlContentC={});nlItemConsumableApi.advanceCommanderXp(s,amount);
+}
+function nlV3DailyCounter(key){
+ const s=nlV3State(),today=dayId(),prior=s[key];
+ const day=prior?.day!=null&&prior.day>today?prior.day:today;
+ if(!prior||prior.day!==day)s[key]={day,count:0};
+ const d=s[key];d.count=Number.isSafeInteger(d.count)&&d.count>=0?d.count:0;return d;
+}
+function nlV3RepeatXp(scale,boss){
+ const d=nlV3DailyCounter('repeatXp');if(d.count>=10)return 0;
+ const amount=Math.floor((30+2*scale)*(boss?3:1)*.1);d.count++;nlV3CommanderEarn(amount);return amount;
+}
+function nlV3GrantDan(qty,receipt){
+ if(typeof nlItemApi==='undefined'||typeof nlItemHydrate!=='function')return false;
+ nlItemHydrate();const result=nlItemApi.grant(game,[{id:NL_V3_REBIRTH_ITEM,quantity:qty}],receipt);
+ if(!result.ok||result.duplicate)return false;
+ Object.assign(game,result.state);return true;
+}
+function nlV3WebVictory(stage,first){
+ const scale=Math.max(1,Math.min(90,Math.round(1+(stage-1)*89/27))),boss=[2,5,8,12,16,20,24,28].includes(stage);
+ if(first)nlV3CommanderEarn((30+2*scale)*(boss?3:1));else nlV3RepeatXp(scale,boss);
+ if(NL_V3_REBIRTH_STAGES.includes(stage)&&!nlV3State().danMilestones[stage]){
+  if(nlV3GrantDan(5,'nli:v3-dan:milestone:'+stage))nlV3State().danMilestones[stage]=true;
+ }else if(!first&&NL_V3_REBIRTH_BOSSES.includes(stage)){
+  const d=nlV3DailyCounter('danDaily');
+  if(d.count<5&&nlV3GrantDan(1,'nli:v3-dan:repeat:'+d.day+':'+(d.count+1)))nlV3DailyCounter('danDaily').count++;
+ }
+ save();renderResources();
 }
 function nlProgressionGate(n,g=game){
  if(!Number.isInteger(n)||n<0)return false;
@@ -473,7 +524,9 @@ const nlAPriorFinish=finishBattle;
 finishBattle=function(){
   if(!battle||battle.finished||battle.replay)return nlAPriorFinish();
   const stage=battle.stage,mode=battle.mode,first=(mode==='campaign'&&!battle.nlContentC&&!battle.nlAdvancedObjective&&!game.cleared.includes(stage));
+  const nativeWeb=mode==='campaign'&&!battle.nlContentC&&!battle.nlAdvancedObjective;
   const out=nlAPriorFinish();
+  if(battle?.finished&&battle.won&&nativeWeb)nlV3WebVictory(stage,first);
   if(battle?.finished && battle.won && first && mode==='campaign'){
     const a=nlAState(),receipt='first-clear:'+stage;
     if(!a.meritReceipts.includes(receipt)){
