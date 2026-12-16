@@ -383,6 +383,9 @@
        const primary=pages.find(p=>has(p,sel));
        if(primary){primary.label=label;pages=[primary,...pages.filter(p=>p!==primary)];}
      };
+     // The single nation window contains all three cards; its label must
+     // describe the window, not the heading of its first (Shu) card.
+     if(tab==='nation')promote('[data-nation]','Thế lực');
      if(tab==='campaign'){
        for(const p of pages){
          if(has(p,'[data-nlc-panel="campaign-preparation"]'))p.label='Chuẩn bị xuất chiến';

@@ -31,6 +31,7 @@ with sync_playwright() as p:
             assert set(buttons.evaluate_all("els=>els.map(el=>el.dataset.nation)")) == {"nguy", "thuc", "ngo"}
             selected = page.locator(f'#view [data-nation="{nation}"]:visible')
             assert selected.count() == 1
+            page.wait_for_function("()=>document.querySelector('#nl-screen-select')?.selectedOptions[0]?.textContent.includes('Thế lực')")
             if nation == "nguy":
                 page.screenshot(path=str(OUT / "nation-choices.png"))
             selected.click()
@@ -44,6 +45,7 @@ with sync_playwright() as p:
             if nation == "thuc":
                 assert after["roster"] == before["roster"], after
             page.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step==='palace'")
+            page.wait_for_function("()=>document.querySelector('#nl-screen-select')?.selectedOptions[0]?.textContent.includes('Thế lực')")
             page.screenshot(path=str(OUT / f"nation-{nation}-selected.png"))
             page.locator('.nav[data-tab="city"]:visible').first.click()
             page.wait_for_function("()=>document.querySelector('#app')?.dataset.nlScreen==='city' && document.querySelector('#nl-player-guide')?.dataset.step==='palace'")
