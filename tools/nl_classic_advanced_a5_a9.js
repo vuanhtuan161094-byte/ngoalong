@@ -87,7 +87,7 @@ nlATax=function(){const before=nlAState().taxUsed,out=priorTax.apply(this,argume
 function dispatch(id){
  const s=state(),m=MERCHANTS.find(x=>x[0]===id);
  if(!m||s.dispatch.job||!completed(4)||!pay({silver:m[2]}))return false;
- const bonus=Math.min(.25,lv('nl_city_bank')*.04+lv('nl_city_trade_society')*.02);
+ const bonus=Math.min(.25,Math.max(lv('nl_city_bank')*.04+lv('nl_city_trade_society')*.02,lv('nl_city_trade_society')*.04));
  const reward={silver:Math.floor(m[4]*(1+bonus)),merit:m[5]};
  s.dispatch.job={id,until:Date.now()+m[3]*HOUR,reward};return done(s,'dispatch:'+id,{silver:-m[2]});
 }
@@ -269,9 +269,9 @@ function buildShip(){
  s.naval.ships++;return done(s,'ship-build:'+s.naval.ships,{silver:-2500,grain:-600});
 }
 function seaTrade(){
- const s=state();if(!s.naval.ships||s.naval.job||lv('nl_city_cargo_port')<1||s.daily.ship>=2||!pay({grain:400,silver:600}))return false;
- const cap=Math.min(2000,lv('nl_city_navy_warehouse')*200),training=Math.min(.21,lv('nl_city_naval_drill')*.035),
- bonus=Math.min(.25,lv('nl_city_cargo_port')*.03),time=Math.floor(2*HOUR*(1-Math.min(.12,lv('nl_city_lighthouse')*.02)));
+ const s=state();if(!s.naval.ships||s.naval.job||Math.max(lv('nl_city_cargo_port'),lv('nl_city_naval_port'))<1||s.daily.ship>=2||!pay({grain:400,silver:600}))return false;
+ const cap=Math.min(2000,Math.max(lv('nl_city_navy_warehouse'),lv('nl_city_dock'))*200),training=Math.min(.21,lv('nl_city_naval_drill')*.035),
+ bonus=Math.min(.25,Math.max(lv('nl_city_cargo_port'),lv('nl_city_naval_port'))*.03),time=Math.floor(2*HOUR*(1-Math.min(.12,Math.max(lv('nl_city_lighthouse'),lv('nl_city_naval_port'))*.02)));
  const reward={silver:Math.floor((1100+s.naval.ships*100+cap*.1)*(1+bonus)),merit:Math.floor(50*(1+training))};
  s.naval.job={until:Date.now()+time,reward};s.daily.ship++;return done(s,'sea-start:'+today()+':'+s.daily.ship,{grain:-400,silver:-600});
 }
@@ -371,7 +371,7 @@ function panel(){
   b=pages(TASKS,q=>row(q[1],Math.min(nat(s.milestones[q[0]]),q[2])+'/'+q[2]+' · '+q[3]+' Bạc + '+q[4]+' Chiến công',btn('achievement',q[0],s.claimed.includes(q[0])?'Đã nhận':'Nhận',locked||s.claimed.includes(q[0])||nat(s.milestones[q[0]])<q[2])));
  }else if(tabA==='naval'){
   b=row('Đóng tàu hậu cần','Tàu '+s.naval.ships+'/'+Math.min(10,lv('nl_city_dock'))+' · cần Hải Cảng, Bến Thuyền',btn('ship','','Đóng tàu',locked||lv('nl_city_naval_port')<1||s.naval.ships>=Math.min(10,lv('nl_city_dock'))))+
-  (s.naval.job?row('Vận tải biển',countdown(s.naval.job),btn('sea-collect','','Nhận',locked||Date.now()<s.naval.job.until)):row('Vận tải biển','600 Bạc + 400 Lương · cần Cảng Hàng Hóa',btn('sea','','Xuất hải',locked||!s.naval.ships||lv('nl_city_cargo_port')<1||s.daily.ship>=2)));
+  (s.naval.job?row('Vận tải biển',countdown(s.naval.job),btn('sea-collect','','Nhận',locked||Date.now()<s.naval.job.until)):row('Vận tải biển','600 Bạc + 400 Lương · cần Cảng Hàng Hóa',btn('sea','','Xuất hải',locked||!s.naval.ships||Math.max(lv('nl_city_cargo_port'),lv('nl_city_naval_port'))<1||s.daily.ship>=2)));
   if(typeof nlContentCNaval!=='undefined'&&nlContentCNaval){const routes=nlContentCNaval.routes();b+='<h4>Hải chiến PvE · '+routes[0].attempts+'/2 lượt hôm nay</h4>'+routes.map(q=>row(q.name,'Ải '+q.gate+' · Hải Cảng '+q.port+' · '+q.ships+' tàu · Thao Trường Thủy Quân 1 · '+q.reward.silver+' Bạc / '+q.reward.merit+' Chiến công',btn('naval-fight',q.id,q.first?'Khiêu chiến':'Tái chiến',locked||!q.ready))).join('')+'<p class="tiny">Hải chiến offline, thuyền nguồn Mobile, trận pháp và phần thưởng mô phỏng. Dùng đội hình P2 hiện hữu; mỹ thuật tàu chưa sản xuất.</p>';}
  }else{
   b=pages([['nl_city_drillground','Thao Trường','XP huấn luyện'],['nl_city_manor','Dinh Phủ','XP huấn luyện'],['nl_city_state_office','Quốc Chính','Uy danh khi đầu tư'],['nl_city_bank','Tiền Trang','Lợi nhuận ủy phái'],['nl_city_trade_society','Thương Xã','Lợi nhuận ủy phái'],['nl_city_dock','Bến Thuyền','Số tàu vận tải'],['nl_city_cargo_port','Cảng Hàng Hóa','Thu nhập hải vận'],['nl_city_naval_drill','Thao Trường Thủy Quân','Chiến công hải vận'],['nl_city_navy_warehouse','Kho Hải Quân','Sức chứa hải vận'],['nl_city_lighthouse','Hải Đăng','Thời gian vận tải'],['nl_city_workshop','Công Tượng Phường','Giảm Bạc khi cường hóa'],['nl_city_engraving','Khắc Văn','Giảm Bạc khi cường hóa'],['nl_city_warehouse','Kho','+5 ô trang bị mỗi cấp']],x=>row(x[1],'Cấp '+lv(x[0])+' · '+x[2]));

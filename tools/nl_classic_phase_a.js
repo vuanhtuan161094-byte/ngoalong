@@ -366,13 +366,17 @@ function nlACityTaxUsed(){
  const row=game.nlCity?.dailyUsage?.['nl_city_tax_office|tax'];
  return Number.isSafeInteger(row?.day)&&row.day>=Math.floor(Date.now()/86400000)&&Number.isSafeInteger(row.used)&&row.used>=0?row.used:0;
 }
+function nlCityTaxSilver(){
+ const base=100+(game.buildings.palace||1)*125+(game.buildings.market||1)*35;
+ return Math.round(base*(1+Math.min(.18,(game.nlCity?.levels?.nl_city_residence||0)*.03)));
+}
 function nlATaxRemaining(){return Math.max(0,NL_A_TAX_DAILY-nlAState().taxUsed-nlACityTaxUsed());}
-window.__NL_CITY_TAX_QUOTE__=()=>({remaining:nlATaxRemaining(),limit:NL_A_TAX_DAILY,silver:100+(game.buildings.palace||1)*125+(game.buildings.market||1)*35,inBattle:!!battle});
+window.__NL_CITY_TAX_QUOTE__=()=>({remaining:nlATaxRemaining(),limit:NL_A_TAX_DAILY,silver:nlCityTaxSilver(),inBattle:!!battle});
 function nlATax(){
   if(battle)return false;
   const a=nlAState();
   if(nlATaxRemaining()===0){toast('Hôm nay đã đủ 12 lượt trưng thu.');return false;}
-  const silver=100+(game.buildings.palace||1)*125+(game.buildings.market||1)*35;
+  const silver=nlCityTaxSilver();
   const prestige=2+Math.floor((game.buildings.palace||1)/4);
   const receipt='tax:'+a.taxDay+':'+(a.taxUsed+1);
   if(a.taxReceipts.includes(receipt)||!Number.isSafeInteger(game.silver+silver)||!Number.isSafeInteger(game.prestige+prestige))return false;
@@ -445,7 +449,7 @@ renderHeroes=function(){
 };
 function nlATaxPanel(){
   const a=nlAState(),remaining=nlATaxRemaining();
-  const silver=100+(game.buildings.palace||1)*125+(game.buildings.market||1)*35;
+  const silver=nlCityTaxSilver();
   return '<section class="panel mini-box nl-a-taxes" data-nla-tax-panel="1"><h3>🏯 Thành Chính · Trưng Thu</h3>'+
     '<p class="tiny">Thu bạc và một ít Uy danh. Giới hạn chung <b>12 lượt/ngày</b> (Thành Chính và Tài Vụ); số bạc mỗi lượt dựa vào cấp Thành Chính/Chợ. Tỷ lệ là thiết kế SIMULATED.</p>'+
     '<div class="line"><span>Hôm nay còn '+remaining+'/12 lượt · mỗi lượt +'+fmt(silver)+' Bạc</span>'+

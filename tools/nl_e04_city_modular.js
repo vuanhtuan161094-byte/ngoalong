@@ -78,7 +78,7 @@ function renderBuildReadout(scene){
  let dock=nav?.querySelector('[data-e04-build-dock]');
  let button=scene?.querySelector('[data-e04-build-open]');
  if(!quote){dock?.remove();button?.remove();return;}
- const label=NL_CITY_CATALOG.buildings.find(b=>b.id===quote.id)?.name||quote.id;
+ const label=NL_CITY_CATALOG.buildings.find(b=>b.id===alias(quote.id))?.name||BUILDINGS[quote.id]?.name||quote.id;
  if(nav){
   if(!dock){dock=document.createElement('span');dock.dataset.e04BuildDock='1';dock.dataset.e04BuildReadout='1';dock.setAttribute('aria-hidden','true');nav.append(dock);}
   dock.title='Đang xây '+label+' → cấp '+quote.targetLevel+' · Còn '+quote.text;
@@ -176,7 +176,7 @@ function paginateCity(){
   if(pager.querySelector('span').textContent!==label)pager.querySelector('span').textContent=label;
   pager.firstElementChild.disabled=page===0;pager.lastElementChild.disabled=page===total-1;
  }
- const count=root.querySelector('[data-nlux-atlas-count]');if(adaptive&&count){const label=matchesTotal+'/38 công trình phù hợp';if(count.textContent!==label)count.textContent=label;}
+ const count=root.querySelector('[data-nlux-atlas-count]');if(adaptive&&count){const total=root.querySelectorAll('[data-nl-city-kind="select"]').length;const label=matchesTotal+'/'+total+' công trình phù hợp';if(count.textContent!==label)count.textContent=label;}
 }
 function apply(){
  queued=true;
@@ -289,7 +289,8 @@ document.addEventListener('click',ev=>{
  if(open){
   ev.preventDefault();ev.stopImmediatePropagation();
   const job=game.nlCity?.construction;
-  if(job&&window.__NL_PLAYER_GUIDE_CITY__?.(job.id))requestAnimationFrame(()=>requestAnimationFrame(()=>window.__NL_PLAYER_GUIDE_REVEAL__?.('city','[data-nl-city-detail="'+job.id+'"]')));
+  if(job?.native){window.__NL_PLAYER_GUIDE_REVEAL__?.('city','.city-visual');requestAnimationFrame(()=>requestAnimationFrame(()=>app.querySelector('[data-focus-building="'+job.id+'"]')?.click()));}
+  else if(job&&window.__NL_PLAYER_GUIDE_CITY__?.(job.id))requestAnimationFrame(()=>requestAnimationFrame(()=>window.__NL_PLAYER_GUIDE_REVEAL__?.('city','[data-nl-city-detail="'+job.id+'"]')));
   return;
  }
  const pageButton=ev.target.closest?.('[data-e04-city-page]');

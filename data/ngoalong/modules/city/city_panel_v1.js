@@ -63,7 +63,9 @@
     const catalog=deps.catalog,research=deps.research;
     if(!catalog||!Array.isArray(catalog.buildings)||catalog.buildings.length!==31||
        !Array.isArray(catalog.legacy)||catalog.legacy.length!==7)throw Error('NL_CITY_CATALOG_COVERAGE_MISMATCH');
-    let selected='nl_city_hall';
+    const v2=catalog.policy.cityV2||null;
+    const main=id=>!v2||v2.primary.includes(id);
+    let selected='nl_city_hall',showCompatibility=false;
     let rootElement=null;
     const allIds=new Set([...catalog.buildings,...catalog.legacy].map(b=>b.id));
     if(allIds.size!==38)throw Error('NL_CITY_DUPLICATE_BUILDING_ID');
@@ -101,12 +103,17 @@
       let html='<section class="nlcity-detail" data-nl-city-detail="'+escape(b.id)+'"><header class="nlux-atlas-building-head"><small>HỒ SƠ CÔNG TRÌNH</small><h3>'+
         escape(b.name)+'</h3><p class="nlcity-hint">Cấp '+num(b.level)+
         (b.maxLevel?'/'+num(b.maxLevel):'')+'</p></header>',primary='';
-      if(legacy){
+      if(v2&&b.id==='nl_city_hall'){
+        html+='<p class="nlcity-hint">Thành Chính dùng cùng cấp và hàng đợi với bản đồ.</p>';
+        primary+=button('navigateLegacy','palace','','Mở Thành Chính');
+      }else if(legacy){
         html+='<p class="nlcity-hint">Công trình có sẵn: sử dụng nâng cấp và tính năng bản gốc, không tạo bản sao.</p>';
         primary+=button('navigateLegacy',b.id,'','Mở công trình gốc');
       }else{
         if(!b.unlocked)html+='<p class="nlcity-hint">Chưa đủ điều kiện mở khóa (xem Thành Chính / Doanh Trại / Quân Sư Phủ).</p>';
-        if(b.level<b.maxLevel){
+        if(b.retired){
+          html+='<p class="nlcity-hint">Công trình tương thích · giữ cấp, kho, lợi ích và giao dịch đã có. Không nâng mới.</p>';
+        }else if(b.level<b.maxLevel){
           html+='<p class="nlcity-hint">Nâng cấp: '+amount(b.nextCost)+' · '+num(b.nextSeconds)+' giây</p>';
           primary+=button('build',b.id,'',b.level?'Nâng cấp':'Xây công trình',
             !b.unlocked||Boolean(dto.construction));
@@ -172,28 +179,39 @@
       if(!allIds.has(selected))selected=dto.buildings[0].id;
       const finance=Object.entries(dto.resources).map(([id,n])=>
         '<span class="nlcity-pill">'+escape(resources[id]||id)+': '+num(n)+'</span>').join('');
-      const owned=dto.buildings.map(b=>tile(b,false,dto)).join('');
-      const legacy=dto.legacy.map(b=>tile(b,true,dto)).join('');
-      const filters='<section class="nlux-atlas-controls"><header><small>THÀNH CHÍNH</small><h3>Danh mục kiến trúc</h3></header><div class="nlux-atlas-fields"><label>Nghiệp vụ<select data-nlux-atlas-group aria-label="Nghiệp vụ"><option value="all">Tất cả</option>'+Object.entries(groupNames).map(([key,name])=>'<option value="'+key+'">'+escape(name)+'</option>').join('')+'</select></label><label>Trạng thái<select data-nlux-atlas-status aria-label="Trạng thái"><option value="all">Tất cả</option><option value="upgrade">Có thể nâng cấp</option><option value="building">Đang xây dựng</option><option value="harvest">Có thu hoạch</option><option value="collect">Có thành phẩm</option><option value="locked">Chưa mở khóa</option><option value="max">Đạt cấp tối đa</option></select></label><label>Tìm công trình<input data-nlux-atlas-query placeholder="Nhập tên" aria-label="Tìm công trình"></label></div><output data-nlux-atlas-count aria-live="polite">38 công trình</output></section>';
+      const show=b=>!v2||showCompatibility||main(b.id);
+      const visibleBuildings=dto.buildings.filter(show),visibleLegacy=dto.legacy.filter(show);
+      const owned=visibleBuildings.map(b=>tile(b,false,dto)).join('');
+      const legacy=visibleLegacy.map(b=>tile(b,true,dto)).join('');
+      const count=visibleBuildings.length+visibleLegacy.length;
+      const compat=v2?'<button type="button" class="dark-button" data-nl-city-kind="toggleCompatibility">'+(showCompatibility?'Chỉ xem 17 công trình chính':'Hồ sơ tương thích · 21 công trình')+'</button>':'';
+      const stock=v2&&showCompatibility?'<p class="nlcity-hint">Kho di sản: '+amount(dto.warehouse)+' · giữ nguyên, chưa tự chuyển đổi.</p>':'';
+      const filters='<section class="nlux-atlas-controls"><header><small>THÀNH CHÍNH</small><h3>Danh mục kiến trúc</h3></header><div class="nlux-atlas-fields"><label>Nghiệp vụ<select data-nlux-atlas-group aria-label="Nghiệp vụ"><option value="all">Tất cả</option>'+Object.entries(groupNames).map(([key,name])=>'<option value="'+key+'">'+escape(name)+'</option>').join('')+'</select></label><label>Trạng thái<select data-nlux-atlas-status aria-label="Trạng thái"><option value="all">Tất cả</option><option value="upgrade">Có thể nâng cấp</option><option value="building">Đang xây dựng</option><option value="harvest">Có thu hoạch</option><option value="collect">Có thành phẩm</option><option value="locked">Chưa mở khóa</option><option value="max">Đạt cấp tối đa</option></select></label><label>Tìm công trình<input data-nlux-atlas-query placeholder="Nhập tên" aria-label="Tìm công trình"></label></div><output data-nlux-atlas-count aria-live="polite">'+count+' công trình</output>'+compat+stock+'</section>';
       return '<section class="nlcity" data-nl-city-panel="1" data-nlux-city-atlas="1">'+
         '<div class="nlcity-toolbar">'+finance+'</div>'+
         '<div class="nlcity-layout"><div class="nlux-atlas-list">'+filters+
-        '<h3 class="nlux-atlas-group-title">Kiến trúc · '+dto.buildings.length+' công trình</h3>'+
+        '<h3 class="nlux-atlas-group-title">Kiến trúc · '+visibleBuildings.length+' công trình</h3>'+
         '<div class="nlcity-grid">'+owned+'</div>'+
-        '<h3 class="nlcity-section nlux-atlas-group-title">Công trình nền · '+dto.legacy.length+'</h3>'+
+        '<h3 class="nlcity-section nlux-atlas-group-title">Công trình nền · '+visibleLegacy.length+'</h3>'+
         '<div class="nlcity-grid">'+legacy+'</div></div>'+
         '<div class="nlux-atlas-inspector">'+detail(dto)+researchPanel(dto)+'</div></div>'+
         '</section>';
     }
     function handle(input){
       if(!input||typeof input!=='object'||typeof input.kind!=='string')return {ok:false,code:'INVALID_UI_INTENT'};
+      if(input.kind==='toggleCompatibility'&&v2){
+        showCompatibility=!showCompatibility;
+        if(!showCompatibility&&!main(selected))selected='nl_city_hall';
+        return {ok:true,selected};
+      }
       if(input.kind==='select'){
         if(!allIds.has(input.id))return {ok:false,code:'UNKNOWN_BUILDING'};
+        if(!main(input.id))showCompatibility=true;
         selected=input.id;
         return {ok:true,selected};
       }
       if(input.kind==='navigateLegacy'){
-        if(!catalog.legacy.some(b=>b.id===input.id))return {ok:false,code:'INVALID_LEGACY_BUILDING'};
+        if(!(v2&&input.id==='palace')&&!catalog.legacy.some(b=>b.id===input.id))return {ok:false,code:'INVALID_LEGACY_BUILDING'};
         if(typeof deps.openLegacy!=='function')return {ok:false,code:'LEGACY_HANDLER_REQUIRED'};
         deps.openLegacy(input.id);
         return {ok:true,kind:'navigateLegacy'};

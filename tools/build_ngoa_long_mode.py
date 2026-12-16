@@ -568,6 +568,19 @@ def build(source: str) -> str:
         "legacyBalancesRetained":True, "researchOwner":"NL-R03",
         "classicPriorityIds":classic_priority
     }
+    # Consolidated management surface; retain old IDs, receipts and balances.
+    city_v2 = json.loads((ROOT / "data/ngoalong/modules/city/consolidation_v2.json").read_text(encoding="utf-8"))
+    city_catalog["policy"]["cityV2"] = city_v2
+    for facility in city_catalog["buildings"]:
+        key = facility["id"]
+        if key in city_v2["prices"]:
+            silver, grain = city_v2["prices"][key]
+            facility["baseCost"] = {"silver": silver, "grain": grain}
+        if key == "nl_city_naval_drill":
+            facility["name"] = "Thủy Quân"
+        if key == "nl_city_workshop":
+            facility["levelCap"] = 6
+            facility["buildSeconds"].append(450)
     city_parts = [
         (ROOT / "tools/nl_city_engine.js").read_text(encoding="utf-8"),
         city_panel_source,
@@ -583,6 +596,7 @@ const nlCityHook=NLCityRuntimeHook.createIntegration({
   classicTaxUsed:()=>typeof nlAState==='function'?nlAState().taxUsed:0,
   findRoot:id=>document.getElementById(id),
   openLegacy:id=>{
+    if(id==='palace'){const btn=document.querySelector('[data-focus-building="palace"]');if(btn){btn.click();return;}}
     if(id==='academy'){tab='tech';render();return;}
     if(id==='barracks'){tab='barracks';render();return;}
     const nativeBtn=document.querySelector('[data-focus-building="'+id+'"]');

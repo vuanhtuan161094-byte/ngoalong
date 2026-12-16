@@ -13,10 +13,10 @@ window.__NL_CLASSIC_PRODUCTION_QUOTE__=()=>{
 };
 
 const NL_A2_COMPAT_BUILDINGS=Object.freeze([
- 'nl_city_ironworks','nl_city_depot','nl_city_bank','nl_city_trade_society','nl_city_hunting',
- 'nl_city_mint','nl_city_state_office','nl_city_engraving','nl_city_soul_hall',
- 'nl_city_naval_port','nl_city_naval_drill','nl_city_cargo_port','nl_city_dock',
- 'nl_city_navy_hall','nl_city_navy_warehouse','nl_city_lighthouse'
+ 'nl_city_ironworks','nl_city_depot','nl_city_bank','nl_city_hunting',
+ 'nl_city_mint','nl_city_engraving','nl_city_soul_hall',
+ 'nl_city_cargo_port','nl_city_navy_hall','nl_city_navy_warehouse','nl_city_lighthouse',
+ 'nl_city_mill','nl_city_granary','nl_city_tax_office','nl_city_treasury','nl_city_shop','nl_city_general_altar','nl_city_military_office','nl_city_stable','nl_city_trial_tower'
 ]);
 let nlA2HeroRoute='all',nlA2HeroSearch='',nlA2HeroPage=0,nlA2AdvancedCity=false;
 // Compatibility note: this bridge does not mutate old inventory/gear or convert a saved iron balance.
@@ -24,6 +24,8 @@ let nlA2HeroRoute='all',nlA2HeroSearch='',nlA2HeroPage=0,nlA2AdvancedCity=false;
 function nlA2BuildingCost(id){
  const b=BUILDINGS[id];if(!b)return null;
  const level=game.buildings[id];if(!Number.isInteger(level)||level<1)return null;
+ const v2=NL_CITY_CATALOG.policy.cityV2;
+ if(v2?.prices[id])return nlCityHook.engine.nativeCost(id,level);
  const oldSilver=Math.round(b.base*Math.pow(1.75,level-1));
  const oldIron=Math.round(b.iron*Math.pow(1.65,level-1));
  const cost={silver:oldSilver+oldIron*NL_A2_EXCHANGE_RATE,grain:Math.ceil(oldIron/2)};
@@ -37,6 +39,11 @@ upgrade=function(id){
  if(!BUILDINGS[id])return;
  const b=BUILDINGS[id],level=game.buildings[id],c=buildingCost(id);
  if(level>=12)return toast('Công trình đã đạt cấp tối đa.');
+ if(NL_CITY_CATALOG.policy.cityV2?.prices[id]){
+   const result=nlCityHook.engine.act(game,{kind:'nativeBuild',id,actionId:'city-v2-native:'+((game.nlCity?.seq||0)+1)+':'+id,now:Date.now()});
+   if(!result.ok)return toast('Không thể nâng cấp: '+result.code);
+   countTask('upgrade');save();render();toast(result.job?'Đã bắt đầu xây dựng.':'Nâng cấp hoàn tất.');return;
+ }
  if(id==='palace'&&game.nlCity?.construction?.id==='nl_city_hall')return toast('Thành Chính đang được nâng cấp.');
  if(id!=='palace'&&level>=game.buildings.palace+2)return toast('Cần nâng cấp Thành Chính trước.');
  if(!payment(c))return toast('Không đủ Bạc hoặc Lương để nâng cấp.');

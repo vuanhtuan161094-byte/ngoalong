@@ -364,7 +364,7 @@
         : {silver,iron:Math.round(r.ironBase*Math.pow(level,r.ironExponent))};
       const levels=state?.nlCity?.levels||{};
       const safeLevel=id=>Number.isSafeInteger(levels[id])?Math.max(0,Math.min(20,levels[id])):0;
-      const discount=Math.min(.16,Math.min(.10,safeLevel('nl_city_workshop')*.02)+Math.min(.06,safeLevel('nl_city_engraving')*.01));
+      const discount=Math.min(.16,Math.max(Math.min(.10,safeLevel('nl_city_workshop')*.02)+Math.min(.06,safeLevel('nl_city_engraving')*.01),([0,.02,.04,.06,.09,.12,.16][Math.min(6,safeLevel('nl_city_workshop'))])));
       if(discount)cost.silver=Math.ceil(cost.silver*(1-discount));
       return cost;
     }

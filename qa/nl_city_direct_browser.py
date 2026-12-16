@@ -75,15 +75,21 @@ with sync_playwright() as p:
         check("tax collection",after["silver"]==before["silver"]+quote["silver"] and next_quote["remaining"]==quote["remaining"]-1,{"before":quote,"after":next_quote})
         atlas()
         ids=set(page.locator('[data-nl-city-kind="select"]').evaluate_all("els=>els.map(e=>e.dataset.nlCityId)"))
-        check("catalog exactly 38",ids==expected,{"found":len(ids),"missing":sorted(expected-ids),"extra":sorted(ids-expected)})
+        policy=json.loads((ROOT/"data/ngoalong/modules/city/consolidation_v2.json").read_text(encoding="utf-8"))
+        check("17 primary buildings",ids==set(policy["primary"]),{"found":len(ids),"missing":sorted(set(policy["primary"])-ids),"extra":sorted(ids-set(policy["primary"]))})
         page.screenshot(path=str(OUT/"city-atlas.png"))
+        click('[data-nl-city-kind="toggleCompatibility"]')
+        page.wait_for_function("()=>document.querySelectorAll('[data-nl-city-kind=select]').length===38")
+        ids=set(page.locator('[data-nl-city-kind="select"]').evaluate_all("els=>els.map(e=>e.dataset.nlCityId)"))
+        check("all 38 compatibility identities preserved",ids==expected,{"found":len(ids)})
         for id in sorted(expected):
             try:
                 detail,name=select_building(id)
                 actions=detail.locator('[data-nl-city-kind]').evaluate_all("els=>els.map(e=>({kind:e.dataset.nlCityKind,disabled:e.disabled,label:e.textContent.trim().slice(0,140)}))")
                 locked="Chưa đủ điều kiện mở khóa" in detail.inner_text()
                 build=[a for a in actions if a["kind"]=="build"]
-                valid=(any(a["kind"]=="navigateLegacy" for a in actions) if id in legacy else (not locked or bool(build) and all(a["disabled"] for a in build)))
+                retired=id in policy["aliases"] and id not in policy["compatBuild"] and id not in legacy
+                valid=(any(a["kind"]=="navigateLegacy" for a in actions) if id in legacy or id=="nl_city_hall" else (not build if retired else (not locked or bool(build) and all(a["disabled"] for a in build))))
                 check("open "+id,valid,{"name":name,"locked":locked,"actions":actions})
                 page.screenshot(path=str(OUT/f"city-building-{id}.png"))
             except Exception as exc:
@@ -98,7 +104,7 @@ with sync_playwright() as p:
         if job and job["id"]=="nl_city_residence":
             page.wait_for_selector('[data-e04-build-dock]:visible')
             page.screenshot(path=str(OUT/"city-construction.png"))
-            detail,_=select_building("nl_city_mill")
+            detail,_=select_building("nl_city_warehouse")
             check("single construction queue blocks another job",detail.locator('[data-nl-city-kind="build"]').is_disabled())
             page.clock.set_fixed_time(datetime.fromtimestamp((job["finishAt"]+1000)/1000,tz=timezone.utc))
             page.wait_for_function("()=>__P2_QA__.getGame().nlCity?.levels?.nl_city_residence===1 && !__P2_QA__.getGame().nlCity?.construction",timeout=20000)
@@ -112,6 +118,17 @@ with sync_playwright() as p:
             after=state()
             check("residence harvest exact credit",after["silver"]==before["silver"]+stock and after["nlCity"]["stock"]["nl_city_residence"]==0,{"stock":stock})
             page.screenshot(path=str(OUT/"city-harvest.png"))
+        city()
+        before=state()
+        quote=page.evaluate("()=>__NL_CLASSIC_A2_QA__.legacyCost('market')")
+        click('#view .city-visual [data-focus-building="market"]')
+        click('#detail-building [data-upgrade="market"]')
+        after=state()
+        native=after["nlCity"].get("construction")
+        check("V2 native shared timed queue",bool(native) and native.get("native") is True and native["id"]=="market" and native["finishAt"]-native["startedAt"]==90000 and after["buildings"]["market"]==2 and before["silver"]-after["silver"]==quote["silver"],native)
+        if native:
+            page.clock.set_fixed_time(datetime.fromtimestamp((native["finishAt"]+1000)/1000,tz=timezone.utc))
+            page.wait_for_function("()=>__P2_QA__.getGame().buildings.market===3 && !__P2_QA__.getGame().nlCity.construction",timeout=20000)
         saved=page.evaluate("()=>JSON.parse(localStorage.getItem('muu_dinh_tam_quoc_v1'))")
         check("native Save v5 persists city",saved["version"]==5 and saved["nlCity"]["levels"]==state()["nlCity"]["levels"] and saved["nlCity"]["receiptIndex"]==state()["nlCity"]["receiptIndex"])
     except Exception as exc:
