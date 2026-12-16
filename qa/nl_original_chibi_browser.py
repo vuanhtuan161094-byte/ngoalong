@@ -129,7 +129,25 @@ with sync_playwright() as p:
             hp.locator('#rc-global-menu .nav[data-tab="formation"]').click()
         hp.wait_for_function("""id=>[...document.querySelectorAll('#view canvas')].some(c=>c.offsetWidth&&c.dataset.troopArtSourceId===id&&c.dataset.troopArtBinding==='original-source-id'&&Number(c.dataset.e01Painted)>0)""",arg=chosen["id"],timeout=30000)
         hp.screenshot(path=str(OUT/f"native-tier{tier}-formation.png"))
-        hp.evaluate("""()=>{const c=__NL_CONTENT_C_QA__,n=c.nextNpc();if(!n||!c.startNpc(n.n.id))throw Error('native NPC deployment failed');const q=__P2_QA__;q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
+        # Disposable visual fixture: prevent an elite-tier first hit from ending
+        # the encounter before the native renderer can be inspected. Only the
+        # in-memory enemy HP pool is seeded; purchase, deployment, event resolver
+        # and rendering are the production paths. No settlement is requested.
+        live=hp.evaluate("""()=>{
+          const c=__NL_CONTENT_C_QA__,n=c.nextNpc();
+          if(!n||!c.startNpc(n.n.id))throw Error('native NPC deployment failed');
+          const q=__P2_QA__,b=q.debugBattle(),u=b.p.find(x=>x.id==='liu');
+          if(!u||!b.e.some(x=>x.hp>0)||b.finished)throw Error('invalid live fixture');
+          b.next=Date.now()+999999;
+          for(const e of b.e.filter(x=>x.hp>0)){e.maxHp=1000000000;e.hp=e.maxHp;}
+          const events=b.events.length;
+          q.perform(u);b.next=Date.now()+999999;
+          return {fixture:'QA-only enemy HP reserve',eventsBefore:events,eventsAfter:b.events.length,
+            actor:b.current?.attacker?.id||b.current?.attacker,finished:!!b.finished,
+            livingEnemies:b.e.filter(e=>e.hp>0).length};
+        }""")
+        assert not live["finished"] and live["livingEnemies"]>0 and live["eventsAfter"]>live["eventsBefore"],live
+        print("R8 high-tier live fixture",tier,json.dumps(live),flush=True)
         hp.wait_for_function("()=>__P2_QA__.debugBattle()?.current?.attacker",timeout=30000)
         # Keep the native event on-screen during evidence capture. This is a QA
         # clock override only, not gameplay. Do not accept a victory overlay.
@@ -147,7 +165,7 @@ with sync_playwright() as p:
         assert actual_tier["tier"]==tier and actual_tier["id"]==chosen["id"] and actual_tier["draws"]>0 and all(actual_tier[k] for k in ("exact","save","units","events")),actual_tier
         assert hp.evaluate("()=>!__P2_QA__.debugBattle()?.finished"),"Battle ended before live evidence"
         hp.screenshot(path=str(OUT/f"native-tier{tier}-combat.png"))
-        high.append({"purchase":chosen,"combat":actual_tier})
+        high.append({"purchase":chosen,"combat":actual_tier,"liveFixture":live})
         hp.close()
     (OUT/"high-tier-native-report.json").write_text(json.dumps(high,ensure_ascii=False,indent=2))
     assert not errors,errors
