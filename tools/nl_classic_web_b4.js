@@ -172,7 +172,10 @@ drawBackground=function(ctx,now){
  const terrain=ancient?nlwB4GradeTerrain(nlwB4AncientPve):land?(desktop?nlwB4GradeTerrain(selected):nlwB4StageTerrain(selected)):nlwB4GradeTerrain(selected);
  ctx.save();
  // Ground-biased crop of the same raster, unchanged aspect and effect coordinates.
- if(desktop)ctx.drawImage(terrain,110,100,836,380,0,0,1056,480);
+ // Ancient courtyard has painted rocks below y~385 and distant scenery
+ // above y~180. Frame the actual ground; keep the other maps' existing crop.
+ if(desktop&&ancient)ctx.drawImage(terrain,242,142,572,260,0,0,1056,480);
+ else if(desktop)ctx.drawImage(terrain,110,100,836,380,0,0,1056,480);
  else ctx.drawImage(terrain,0,0,1056,480);
  if(window.__P2_ENABLE_QA__)nlwB4LastTerrain=ancient?'ancient-pve-r1':land?'land-r3':'legacy-r2';
  const sideCards=!!document.querySelector('.nl-side-battle-cards'),shadeH=sideCards?54:125;

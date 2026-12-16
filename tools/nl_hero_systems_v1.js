@@ -1318,11 +1318,13 @@ function nlhSyncBattleCardStats(root){
    const current=Math.max(0,Number(u.hp)||0),maximum=Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1));
    const morale=Math.max(0,Number(u.morale)||0),hp=Math.max(0,Math.min(1,current/maximum));
    const bars=tile.querySelector('.nl-battle-card-stats');if(!bars)return;
-   const signature=JSON.stringify([current,maximum,morale,u.troops]);
+   const signature=JSON.stringify([current,maximum,morale,u.troops,enabled]);
    if(bars.dataset.stats===signature)return;bars.dataset.stats=signature;
    bars.querySelector('.nl-battle-card-hp').style.width=(hp*100)+'%';
    bars.querySelector('.nl-battle-card-morale').style.width=Math.min(100,morale)+'%';
-   bars.querySelector('.nl-battle-card-value').textContent='HP '+nlhFmt(current)+' / '+nlhFmt(maximum);
+   const hpValue=bars.querySelector('.nl-battle-card-value'),hpFull='HP '+nlhFmt(current)+' / '+nlhFmt(maximum);
+   hpValue.textContent=enabled?'HP '+nlhFmt(current):hpFull;
+   hpValue.title=hpFull;hpValue.setAttribute('aria-label',hpFull);
    const info=bars.querySelector('.bux-battle-troops');if(info)info.textContent='Sĩ khí '+nlhFmt(morale)+' · Quân '+nlhFmt(Math.max(0,Number(u.troops)||0));
    tile.dataset.hp=String(current);tile.dataset.maxHp=String(maximum);tile.dataset.morale=String(morale);
    tile.classList.toggle('nl-battle-card-fallen',current<=0);
