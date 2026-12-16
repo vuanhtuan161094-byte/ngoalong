@@ -2,6 +2,7 @@
 from datetime import datetime,timezone
 from pathlib import Path
 import json
+import os
 from playwright.sync_api import sync_playwright
 from nl_native_pve_a1_browser import open_page,errors
 from nl_runtime_perf import RuntimeProfile
@@ -9,6 +10,30 @@ from nl_runtime_perf import RuntimeProfile
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"qa/player-guide-runtime"
 OUT.mkdir(parents=True,exist_ok=True)
+if os.environ.get("NL_STARTUP_ONLY") == "1":
+    # Real player entrypoint, no storage stub, no QA mode, no gameplay replay.
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+        context=browser.new_context(viewport={"width":1280,"height":720},offline=True,record_video_dir=str(OUT),record_video_size={"width":1280,"height":720})
+        page=context.new_page()
+        page_errors=[]
+        page.on("pageerror",lambda e:page_errors.append(str(e)))
+        try:
+            page.goto((ROOT/"index.html").as_uri(),wait_until="domcontentloaded",timeout=180000)
+            page.wait_for_function("()=>document.getElementById('nl-boot-screen')?.hidden===true && typeof window.__NL_BOOT_TIMING__?.readyMs==='number'",timeout=30000)
+            page.wait_for_function("()=>performance.getEntriesByName('first-contentful-paint').length>0",timeout=10000)
+            page.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step==='nation' && document.querySelector('#app')?.dataset.nlScreen==='city'")
+            receipt=page.evaluate("""()=>({...window.__NL_BOOT_TIMING__,firstContentfulPaintMs:performance.getEntriesByName('first-contentful-paint')[0].startTime,guide:document.querySelector('#nl-player-guide').dataset.step,screen:document.querySelector('#app').dataset.nlScreen})""")
+            receipt["pageErrors"]=page_errors
+            (OUT/"startup.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2),encoding="utf-8")
+            print("ACTUAL STARTUP",json.dumps(receipt,ensure_ascii=False),flush=True)
+            page.screenshot(path=str(OUT/"startup-ready.png"))
+            assert not page_errors, page_errors
+            assert receipt["firstContentfulPaintMs"] < receipt["readyMs"],receipt
+        finally:
+            context.close()
+            browser.close()
+    raise SystemExit(0)
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
     profile=RuntimeProfile(ROOT,OUT/"performance.json",browser)
