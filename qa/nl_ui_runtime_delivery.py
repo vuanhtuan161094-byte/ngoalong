@@ -699,8 +699,10 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             const cta=picker?.querySelector('[data-hero-troop-confirm]'),
                                 canv=root.querySelector('.e04-stage-troops canvas.nlh-stage-troop');
                             if(original&&(!canv||canv.dataset.troopArtSourceId!==selected||
-                               canv.dataset.troopArtBinding!=='original-source-id'||Number(canv.dataset.c03Painted)<=0))
+                               canv.dataset.troopArtBinding!=='original-source-id'||canv.dataset.c03Painted!=='9'))
                                 throw Error('C03 exact original parade mismatch: '+selected);
+                            const troopStage=root.querySelector('.e04-stage-troops'),troopScene=window.__NL_PREMIUM_SCENES__?.battle;
+                            if(troopScene&&!troopStage?.style.getPropertyValue('--nlh-stage-bg').includes(troopScene))throw Error('C03 troop-only stage background mismatch');
                             let alpha=0;
                             if(canv){try{const data=canv.getContext('2d').getImageData(0,0,canv.width,canv.height).data;
                                 for(let p=3;p<data.length;p+=4)if(data[p]>0)alpha++;}catch(_e){}}
@@ -743,7 +745,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             raise RuntimeError("C03 source/stat/sprite/gate/transaction acceptance failed: "+str(metrics))
                     if system == "commander":
                         # C04: native source quantities, exact elite chibi and layout; read-only.
-                        page.wait_for_function("""()=>{const w=document.querySelector('.nlh-root[data-premium-system="commander"] .elite-workspace'),c=w?.querySelector('canvas.rc-c04-squad');return c?.dataset.c04Painted==='4'&&c.dataset.troopArtBinding==='elite-source-id'&&c.dataset.troopArtSourceId===w.dataset.c04AppearanceId;}""",timeout=15000)
+                        page.wait_for_function("""()=>{const w=document.querySelector('.nlh-root[data-premium-system="commander"] .elite-workspace'),c=w?.querySelector('canvas.rc-c04-squad');return c?.dataset.c04Painted==='9'&&c.dataset.troopArtBinding==='elite-source-id'&&c.dataset.troopArtSourceId===w.dataset.c04AppearanceId;}""",timeout=15000)
                         metrics = page.locator('.nlh-root[data-premium-system="commander"]').evaluate("""root => {
                             const api=window.__NL_CONTENT_C_QA__,game=window.__P2_QA__?.getGame?.(),w=root.querySelector('.elite-workspace');
                             const id=w?.dataset.c04AppearanceId,hero=w?.dataset.c04HeroId,source=api?.mobileEliteRecord?.(id);
@@ -905,6 +907,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                           return {hero:id,save:g?.version,coverage,sourceId:a?.sourceId,name:w?.name,
                             statCount:w?.stats.length||0,stats,rank,cost,action,fits,headerClear,materialAccessible,pagerHidden,
                             binding,artReady:!!art&&art.complete&&art.naturalWidth>0,
+                            enlarged:!!art&&art.getBoundingClientRect().height>=art.closest('.nlh-showcase').getBoundingClientRect().height*.70,
                             honestArt:binding==='exact'||(['family','generated'].includes(binding)&&!!label),
                             height:Math.round(panel?.height||0)};
                         }""")
@@ -917,7 +920,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and m["statCount"]>0 and m["stats"] and m["rank"] and m["cost"]
                                 and m["action"] and m["fits"] and m["headerClear"]
                                 and m["materialAccessible"] and m["pagerHidden"]
-                                and m["artReady"] and m["honestArt"]):
+                                and m["artReady"] and m["honestArt"] and m["enlarged"]):
                             raise RuntimeError("C05 source, 10 ranks, art and native action: "+str(m))
                     if system == "inheritance":
                         m=page.locator('.nlh-root[data-premium-system="inheritance"]').evaluate("""root=>{
@@ -956,7 +959,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             pager=root.querySelector('.nlh-detail-pager'),
                             resource=!!drawer&&!extra&&(!pager||getComputedStyle(pager).display==='none');
                           return {hero:id,save:g?.version,coverage:cov,sourceId:a?.sourceId,seal:a?.seal?.name||'',src,
-                            levels,gate,price,validAction,passive,fits,clear,artwork,binding,resource,rank:a?.rank,cap:a?.cap};
+                            levels,gate,price,validAction,passive,fits,clear,artwork,binding,resource,rank:a?.rank,cap:a?.cap,
+                            framed:!!art&&parseFloat(getComputedStyle(art).borderTopWidth)>=2&&art.getBoundingClientRect().width<=202};
                         }""")
                         print("C06_R1_SOURCE_INHERITANCE "+json.dumps(m,ensure_ascii=False),flush=True)
                         cov=m.get("coverage") or {}
@@ -967,7 +971,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and m["src"] and m["seal"] and m["cap"]>=1
                                 and m["levels"] and m["gate"] and m["price"] and m["validAction"]
                                 and m["passive"] and m["fits"] and m["clear"]
-                                and m["artwork"] and m["resource"]):
+                                and m["artwork"] and m["resource"] and m["framed"]):
                             raise RuntimeError("C06 native source seal, P2 and layout acceptance: "+str(m))
                     if system == "destiny":
                         m=page.locator('.nlh-root[data-premium-system="destiny"]').evaluate("""root=>{
@@ -1017,7 +1021,9 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             resource=!!drawer&&!old&&(!pager||getComputedStyle(pager).display==='none');
                           return {hero:id,save:g?.version,coverage:cov,sourceId:a?.sourceId,count:a?.options.length,
                             selected:a?.selected,exact,levels,cost,actions,selectedState:selected,fits,clear,art,resource,
-                            bindings:images.map(i=>i?.dataset.artBinding||'')};
+                            bindings:images.map(i=>i?.dataset.artBinding||''),
+                            distinctLabels:stage.every((n,i)=>n.querySelector('.nlh-destiny-index')?.textContent===String(i+1).padStart(2,'0')&&!!n.dataset.destinyCategory),
+                            iconSize:images.every(i=>i&&i.getBoundingClientRect().width>=63)};
                         }""")
                         print("C07_R1_SOURCE_DESTINY_RUNTIME "+json.dumps(m,ensure_ascii=False),flush=True)
                         cov=m.get("coverage") or {}
@@ -1027,7 +1033,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and cov.get("source",0)+cov.get("fallback",0)==374
                                 and m["exact"] and m["levels"] and m["cost"] and m["actions"]
                                 and m["selectedState"] and m["fits"] and m["clear"]
-                                and m["art"] and m["resource"]):
+                                and m["art"] and m["resource"] and m["distinctLabels"] and m["iconSize"]):
                             raise RuntimeError("C07 source/rank/cost/P2/art/Save/layout: "+str(m))
                         before=page.evaluate("JSON.stringify(window.__P2_QA__.getGame().heroDevelopment)")
                         page.locator('.rc-c07-choice').nth(1).click()

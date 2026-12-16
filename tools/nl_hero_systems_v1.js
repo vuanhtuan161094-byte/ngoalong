@@ -723,10 +723,10 @@ function nlhFastArt(system,id,name){
  if(system==='destiny'){
   const opts=nlhSourceOptions(id),active=nlhSourceProgress(id).destiny,preview=nlhC07Preview.get(id);
   const legacy=[{name:'Chiến',category:'attack'},{name:'Thủ',category:'defense'},{name:'Mưu',category:'tactic'}];
-  const nodes=(opts.length?opts:legacy).map(o=>{
+  const nodes=(opts.length?opts:legacy).map((o,index)=>{
    const cat=o.category||'tactic',key=cat==='attack'?'Hổ Khiếu Sư Hống':cat==='defense'?'Công Thủ Kiêm Bị':'Di Tinh Hoán Nhật';
    const src=pack.seal?.[key]||window.__NL_ITEM_ART__?.seal(),binding=pack.seal?.[key]?'category':'family';
-   return '<button type="button" data-nlh-action="c07Focus" data-nlh-name="'+hsEsc(o.name)+'" class="nlh-destiny-node '+(active===o.name?'active':'')+' '+(preview===o.name?'preview':'')+'">'+(src?'<img data-art-binding="'+binding+'" src="'+src+'" alt="">':'<span class="e04-destiny-placeholder" aria-hidden="true">✧</span>')+'<small class="rc-c07-artlabel">'+(src?(binding==='category'?'Biểu trưng theo loại':'Ảnh đại diện cùng loại'):'Chưa có ảnh')+'</small><b>'+hsEsc(o.name)+'</b><small>'+nlhSourceRank(id,o.name)+'/10</small></button>';
+   return '<button type="button" data-nlh-action="c07Focus" data-nlh-name="'+hsEsc(o.name)+'" class="nlh-destiny-node '+(active===o.name?'active':'')+' '+(preview===o.name?'preview':'')+'" data-destiny-category="'+hsEsc(cat)+'"><span class="nlh-destiny-index">'+String(index+1).padStart(2,'0')+'</span>'+(src?'<img data-art-binding="'+binding+'" src="'+src+'" alt="">':'<span class="e04-destiny-placeholder" aria-hidden="true">✧</span>')+'<small class="rc-c07-artlabel">'+(src?(binding==='category'?'Biểu trưng theo loại':'Ảnh đại diện cùng loại'):'Chưa có ảnh')+'</small><b>'+hsEsc(o.name)+'</b><small>'+nlhSourceRank(id,o.name)+'/10</small></button>';
   }).join('');
   return {background:scenes.towerBackground||scenes.battle,picture:'<div class="nlh-destiny-orbit">'+nodes+'</div>'};
  }
@@ -749,7 +749,8 @@ function nlhPremiumStage(system,id,stats=null){
  const name=names[system]||SYS[system]?.label||h.name;
  const level=system==='specialWeapon'&&nlhSourceWeapon(id)?nlhSourceProgress(id).weapon:system==='destiny'&&nlhSourceProgress(id).destiny?nlhSourceRank(id,nlhSourceProgress(id).destiny):nlhLevel(system,id);
  const fast=nlhFastArt(system,id,name);
- const stageBackground=system==='recruit'?(window.__NL_PREMIUM_SCENES__?.city||a.splash||''):(fast?.background||(!fast&&a.splash)||'');
+ // C03 is a troop-only parade. Never use the hero splash behind the squad.
+ const stageBackground=system==='troops'?(window.__NL_PREMIUM_SCENES__?.battle||''):system==='recruit'?(window.__NL_PREMIUM_SCENES__?.city||a.splash||''):(fast?.background||(!fast&&a.splash)||'');
  const background=stageBackground?' style="--nlh-stage-bg:url(\''+stageBackground+'\')"':'';
  const isArmy=system==='troops'||system==='commander';
  const unit=isArmy?p2Unit(id,'p',0,Math.max(1,Math.min(28,nlhStage()+1))):null;

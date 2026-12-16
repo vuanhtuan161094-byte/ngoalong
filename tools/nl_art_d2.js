@@ -753,10 +753,10 @@ function paintWarTroopShowcase(c,ctx,appearance,model){
   }else{
    const now=performance.now(),pose=c.dataset.nlA02Pose||'idle';
    const family=original?.family||model.family,mounted=family==='cavalry'||model?.mountedVisual;
-   // A larger four-figure parade is a read-only inspection scene, not the combat squad size.
-   const h=mounted?102:112,elapsed=pose==='idle'?0:Math.floor(now%950),
+   // A02: nine presentation-only figures, same selected identity and pose.
+   const h=mounted?78:82,elapsed=pose==='idle'?0:Math.floor(now%950),
      v={action:pose,actor:pose==='attack',elapsed,moving:false,family};
-   const points=[[.28,.51],[.72,.51],[.28,.94],[.72,.94]];
+   const points=[.42,.68,.94].flatMap((py,r)=>[.20,.50,.80].map(px=>[px+(mounted?0:(r-1)*.018),py]));
    ctx.clearRect(0,0,c.width,c.height);let painted=0,actualPose='';
    for(const [i,[px,py]] of points.entries()){
     const x=c.width*px,y=c.height*py;
@@ -780,8 +780,8 @@ function paintC04Elite(c){
  if(!premiumReady()||c04Painted.get(c)===id)return;
  const ctx=c.getContext('2d');if(!ctx)return;
  ctx.clearRect(0,0,c.width,c.height);
- const mounted=model.mountedVisual||model.family==='cavalry',h=mounted?124:142,
-  points=[[.28,.49],[.72,.49],[.28,.88],[.72,.88]],v={action:'idle',actor:false,elapsed:0,moving:false};
+ const mounted=model.mountedVisual||model.family==='cavalry',h=mounted?121:129,
+  points=[.36,.63,.90].flatMap((py,r)=>[.20,.50,.80].map(px=>[px+(mounted?0:(r-1)*.018),py])),v={action:'idle',actor:false,elapsed:0,moving:false};
  let n=0;
  for(const [i,[px,py]] of points.entries()){
   const x=c.width*px,y=c.height*py;
@@ -806,11 +806,12 @@ function premiumPaintHeroTroops(){
   ctx.clearRect(0,0,c.width,c.height);
   if(!original&&!model){troopArtReceipt(c,null);c.dataset.c03Painted='0';c.dataset.c03ArtBinding='unavailable';continue;}
   const now=performance.now(),v={action:'idle',actor:false,elapsed:0,moving:false,family:original?.family||model.family};
-  const points=Array.from({length:9},(_,i)=>[145+(i%3)*86+Math.floor(i/3)*12,174+Math.floor(i/3)*67]);
+  const mounted=v.family==='cavalry'||model?.mountedVisual,h=mounted?96:104;
+  const points=Array.from({length:9},(_,i)=>[c.width*(.20+(i%3)*.30+(mounted?0:(Math.floor(i/3)-1)*.015)),c.height*(.38+Math.floor(i/3)*.27)]);
   let painted=0;
   for(const [i,[x,y]] of points.entries()){
    ctx.fillStyle='#060b1460';ctx.beginPath();ctx.ellipse(x,y+5,24,6,0,0,Math.PI*2);ctx.fill();
-   if(original?originalPaint(ctx,original,v,x,y,88,i,now,'p','preview'):premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,88,i,now,'p'))painted++;
+   if(original?originalPaint(ctx,original,v,x,y,h,i,now,'p','preview'):premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,h,i,now,'p'))painted++;
   }
   const binding=original?'original-source-id':'premium-source-family-tier';
   troopArtReceipt(c,{binding,modelId:original?.id||model.id,sourceId:String(c.dataset.c03PreviewId)});

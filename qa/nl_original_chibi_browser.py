@@ -119,7 +119,7 @@ with sync_playwright() as p:
         hp.wait_for_function("""id=>{
           const c=document.querySelector('canvas.nlh-stage-troop[data-c03-preview-id="'+id+'"]'),
            im=document.querySelector('.rc-c03-summary img[data-original-troop-id="'+id+'"]');
-          return !!c&&c.offsetWidth&&c.dataset.troopArtSourceId===id&&c.dataset.troopArtBinding==='original-source-id'&&Number(c.dataset.c03Painted)>0&&!!im&&im.complete&&im.naturalWidth>0&&im.src===__NL_TROOP_ORIGINAL_IMAGE__(id)?.src;
+          return !!c&&c.offsetWidth&&c.dataset.troopArtSourceId===id&&c.dataset.troopArtBinding==='original-source-id'&&c.dataset.c03Painted==='9'&&!!im&&im.complete&&im.naturalWidth>0&&im.src===__NL_TROOP_ORIGINAL_IMAGE__(id)?.src;
         }""",arg=chosen["id"],timeout=30000)
         hp.screenshot(path=str(OUT/f"native-tier{tier}-hero-troop.png"))
         nav=hp.locator('.nav[data-tab="formation"]:visible')
