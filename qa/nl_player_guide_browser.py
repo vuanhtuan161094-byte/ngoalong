@@ -18,6 +18,8 @@ with sync_playwright() as p:
     def step(s):
         page.wait_for_function("(s)=>document.querySelector('#nl-player-guide')?.dataset.step===s",arg=s,timeout=15000)
     step("nation")
+    page.wait_for_function("()=>document.getElementById('nl-boot-screen')?.hidden===true && window.__NL_BOOT_TIMING__?.readyMs!==null")
+    print("ACTUAL STARTUP",page.evaluate("()=>({...window.__NL_BOOT_TIMING__,firstContentfulPaintMs:performance.getEntriesByName('first-contentful-paint')[0]?.startTime??null})"),flush=True)
     # Wait for an actual stable first screen. Count composition passes over
     # consecutive frames, not a machine-dependent FPS threshold.
     page.wait_for_function("()=>window.__NL_UI_PERF_QA__&&window.__NL_WINDOW_PERF_QA__&&window.__NL_E04_CITY_QA__?.metrics")

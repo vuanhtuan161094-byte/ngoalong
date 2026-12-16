@@ -15,9 +15,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 STYLE_TAG = '<style id="nl-review-art-d-style">'
-SCRIPT_TAG = '<script id="nl-review-art-d-script">'
+SCRIPT_TAG = '<script id="nl-review-art-d-script" type="module">'
 FIXED_STYLE_TAG = '<style id="nl-fixed-window-v2-style">'
-FIXED_SCRIPT_TAG = '<script id="nl-fixed-window-v2-script">'
+FIXED_SCRIPT_TAG = '<script id="nl-fixed-window-v2-script" type="module">'
 
 
 def build(html: Path) -> str:
@@ -70,7 +70,7 @@ def build(html: Path) -> str:
     if raw.count(STYLE_TAG) > 1 or raw.count(SCRIPT_TAG) > 1:
         raise ValueError('Duplicate review art bundle')
     raw = re.sub(r'<style id="nl-review-art-d-style">.*?</style>\s*', '', raw, flags=re.S)
-    raw = re.sub(r'<script id="nl-review-art-d-script">.*?</script>\s*', '', raw, flags=re.S)
+    raw = re.sub(r'<script id="nl-review-art-d-script"(?: type="module")?>.*?</script>\s*', '', raw, flags=re.S)
     raw = raw.replace('</head>', f'{STYLE_TAG}\n{css}</style>\n</head>', 1)
     raw = raw.replace('</body>', f'{SCRIPT_TAG}\n{js}</script>\n</body>', 1)
     if raw.count(STYLE_TAG) != 1 or raw.count(SCRIPT_TAG) != 1:
