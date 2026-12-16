@@ -583,7 +583,7 @@ p41DrawTrajectory=function(ctx,from,to,t,kind){
 };
 // Source-native squads replace legacy drawing; fallback only if assets are unavailable.
 const legacyCoords=coords;
-coords=function(u){if((!Object.keys(sourceTroops).length&&!premiumReady())||battle?.mode==='cltq')return legacyCoords(u);const row=Math.floor(u.slot/3),col=u.slot%3;const desktop=!!document.querySelector('.nl-side-battle-cards');return {x:u.team==='p'?(desktop?200:176)+col*112:(desktop?856:880)-col*112,y:148+row*110};};
+coords=function(u){if((!Object.keys(sourceTroops).length&&!premiumReady())||battle?.mode==='cltq')return legacyCoords(u);const row=Math.floor(u.slot/3),col=u.slot%3;const desktop=!!document.querySelector('.nl-side-battle-cards');return {x:u.team==='p'?(desktop?104:176)+col*(desktop?148:112):(desktop?952:880)-col*(desktop?148:112),y:desktop?104+row*140:148+row*110};};
 // R1: troop silhouette strength follows recorded HP, never changes troops/HP.
 function identityFormation(points,u,v){
  const current=recordedFrames.get(v.ev),timeline=battle?.replay?battle.report?.events:battle?.events;
@@ -871,7 +871,7 @@ const btPositions=new WeakMap();
 window.__NL_BT_PICK__=(x,y)=>{
  if(!battle)return '';const rows=btPositions.get(battle);if(!rows)return '';
  let best='',distance=Infinity;
- for(const [key,p] of rows){const [side,slot]=key.split(':');if(!battle[side]?.some(u=>String(u.slot)===slot&&u.hp>0))continue;const dx=x-p.x,dy=y-(p.y-18),d=(dx/51)**2+(dy/56)**2;if(d<=1&&d<distance){best=key;distance=d;}}
+ for(const [key,p] of rows){const [side,slot]=key.split(':');if(!battle[side]?.some(u=>String(u.slot)===slot&&u.hp>0))continue;const dx=x-p.x,dy=y-(p.y-18),d=(dx/70)**2+(dy/67)**2;if(d<=1&&d<distance){best=key;distance=d;}}
  return best;
 };
 window.__NL_BT_ACTION__=()=>{
@@ -883,9 +883,9 @@ function btDrawIdentity(ctx,u,pos){
  if(!document.querySelector('.nl-side-battle-cards')||battle?.nlContentC?.kind==='naval')return;
  let rows=btPositions.get(battle);if(!rows){rows=new Map();btPositions.set(battle,rows);}
  const key=u.team+':'+u.slot;if(u.hp<=0){rows.delete(key);return;}rows.set(key,{x:pos.x,y:pos.y});
- const x=pos.x,y=pos.y-57,team=u.team==='e'?'#f5a095':'#a9e9eb',focused=window.__NL_BT_FOCUS__?.()===key,hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp(Number(u.morale||0)/Math.max(100,Number(u.nlSourceMoraleCap)||100),0,1);
+ const x=pos.x,y=pos.y-78,team=u.team==='e'?'#f5a095':'#a9e9eb',focused=window.__NL_BT_FOCUS__?.()===key,hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp(Number(u.morale||0)/Math.max(100,Number(u.nlSourceMoraleCap)||100),0,1);
  ctx.save();
- if(focused){ctx.strokeStyle='#ffe4a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,pos.y+30,50,15,0,0,Math.PI*2);ctx.stroke();}
+ if(focused){ctx.strokeStyle='#ffe4a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,pos.y+40,65,15,0,0,Math.PI*2);ctx.stroke();}else{ctx.restore();return;}
  ctx.font='700 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(18,19,22,.92)';ctx.fillRect(x-48,y-12,96,23);ctx.strokeStyle=focused?'#ffe4a1':team;ctx.lineWidth=.8;ctx.strokeRect(x-48,y-12,96,23);
  ctx.fillStyle='#fff5df';ctx.fillText(String(u.name||u.id||''),x,y-2,91);
  ctx.fillStyle='#515054';ctx.fillRect(x-44,y+1,88,4);ctx.fillRect(x-44,y+7,88,2);

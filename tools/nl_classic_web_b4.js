@@ -168,7 +168,12 @@ drawBackground=function(ctx,now){
  const backgrounds=[NLW_B4_BACKGROUND,...NLW_B4_ALTERNATES],stage=Number(battle?.stage?.id||battle?.stageId||battle?.stage||1)||1;
  const bg=backgrounds[(Math.max(1,stage)-1)%backgrounds.length];const selected=bg.complete&&bg.naturalWidth?bg:NLW_B4_BACKGROUND;
  const land=battle?.mode!=='cltq'&&battle?.nlContentC?.kind!=='naval';
- ctx.save();ctx.drawImage(ancient?nlwB4GradeTerrain(nlwB4AncientPve):land?nlwB4StageTerrain(selected):nlwB4GradeTerrain(selected),0,0,1056,480);
+ const desktop=land&&!!document.querySelector('.nl-side-battle-cards');
+ const terrain=ancient?nlwB4GradeTerrain(nlwB4AncientPve):land?(desktop?nlwB4GradeTerrain(selected):nlwB4StageTerrain(selected)):nlwB4GradeTerrain(selected);
+ ctx.save();
+ // Ground-biased crop of the same raster, unchanged aspect and effect coordinates.
+ if(desktop)ctx.drawImage(terrain,110,100,836,380,0,0,1056,480);
+ else ctx.drawImage(terrain,0,0,1056,480);
  if(window.__P2_ENABLE_QA__)nlwB4LastTerrain=ancient?'ancient-pve-r1':land?'land-r3':'legacy-r2';
  const sideCards=!!document.querySelector('.nl-side-battle-cards'),shadeH=sideCards?54:125;
  let shade=ctx.createLinearGradient(0,0,0,shadeH);shade.addColorStop(0,sideCards?'rgba(4,17,19,.32)':'rgba(4,17,19,.75)');shade.addColorStop(1,'rgba(4,17,19,0)');

@@ -38,19 +38,10 @@
  }
  function formation(model,team,desktop=false){
   const dir=team==='e'?-1:1,wide=model.mountedVisual||model.family==='cavalry';
-  // CIR3: desktop focuses on larger, distinct troop silhouettes instead
-  // of a dense nine-figure stamp. Preserve the narrow/mobile contract.
+  // R8 desktop: restore nine presentation figures without changing logical slots.
   if(desktop){
-   const formations={
-    infantry:[[-30,-27],[30,-27],[-30,27],[30,27]],
-    spear:[[-30,-28],[34,-25],[-34,25],[30,28]],
-    cavalry:[[-34,-28],[30,-24],[-30,24],[34,28]],
-    archer:[[-33,-27],[33,-27],[-26,27],[26,27]],
-    strategist:[[-28,-28],[32,-25],[-32,25],[28,28]],
-    support:[[-30,-27],[30,-27],[-25,27],[35,27]],
-    drum:[[-30,-28],[30,-28],[-30,28],[30,28]]
-   };
-   return (formations[model.family]||formations.infantry).map(([x,y])=>[x*dir,y]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+   const step=wide?46:43,depth=38;
+   return [-1,0,1].flatMap(r=>[-1,0,1].map(col=>[(col*step+(wide?0:r*3))*dir,r*depth])).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
   }
   // Narrow screen: nine presentation-only figures per squad. Keep the formation
   // footprint inside the native 112 x 110 slot pitch. A smaller cel and
@@ -63,7 +54,7 @@
  function height(model,desktop=false,row=2){
   const wide=model.mountedVisual||model.family==='cavalry';
   // Desktop196: adjacent ranks touch; WLY2 226 measured SPR04 overlap 10.02024% > 10%. Preserve slot pitch and footprint; leave separation headroom.
-  return (desktop?(model.id==='ELT26'?68:wide?66:72):(wide?27:32))*(.96+row*.02);
+  return (desktop?(wide?47:50):(wide?27:32))*(.96+row*.02);
  }
  function motion(v,now,offset,team){
   const t=Number.isFinite(v.elapsed)?v.elapsed:0,dir=team==='e'?-1:1;

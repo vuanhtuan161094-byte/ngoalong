@@ -70,10 +70,10 @@ with sync_playwright() as p:
                 for phase in x["phases"]:
                     p,e=phase["p"],phase["e"]
                     assert p["id"]==e["id"]==x["want"] and p["minAlpha"]>30 and e["minAlpha"]>30,x
-                    assert p["height"]==e["height"]==(68 if x["want"]=="ELT26" else 66 if audit["models"][scale.index(x)]["player"]["wide"] else 72),x
+                    assert p["height"]==e["height"]==(47 if audit["models"][scale.index(x)]["player"]["wide"] else 50),x
                     for side in (p,e):
-                        assert len(side["points"])==4 and len({tuple(t) for t in side["points"]})==4,x
-                        assert max(abs(a) for a,b in side["points"])<=35 and max(abs(b) for a,b in side["points"])<=28 and side["overlap"]<=.10,x
+                        assert len(side["points"])==9 and len({tuple(t) for t in side["points"]})==9 and sorted(set(b for a,b in side["points"]))==[-38,0,38],x
+                        assert max(abs(a) for a,b in side["points"])<=46 and max(abs(b) for a,b in side["points"])<=38 and side["overlap"]<=.10,x
                     assert sorted((-a,b) for a,b in p["points"])==sorted(tuple(t) for t in e["points"]),x
             audit["desktopScale"]=scale
         assert all(x["want"]==x["actual"] for x in audit["mobile"]),audit["mobile"]
@@ -100,8 +100,8 @@ with sync_playwright() as p:
                     Number(t.dataset.morale)===Math.max(0,Number(units[j].morale)||0)&&(()=>{const a=window.__NL_TROOP_ART_IDENTITY__(units[j]);return !a||(t.dataset.troopArtBinding===a.binding&&t.dataset.troopArtModel===a.modelId&&t.dataset.troopArtSourceId===a.sourceId);})())};
               })};
             }""")
-            assert len(hud["sides"])==2 and all(s["count"]==s["want"] and s["exact"] and s["top"]>=hud["headBottom"]-1 and s["bottom"]<=hud["footTop"]+1 for s in hud["sides"]),hud
-            assert hud["sides"][0]["right"]<=hud["canvas"]["left"]+1 and hud["sides"][1]["x"]>=hud["canvas"]["right"]-1,hud
+            assert len(hud["sides"])==2 and all(s["count"]==s["want"] and s["exact"] and s["top"]>=0 and s["bottom"]<=hud["headBottom"]+1 for s in hud["sides"]),hud
+            assert hud["sides"][0]["right"]<=hud["sides"][1]["x"] and hud["canvas"]["right"]-hud["canvas"]["left"]>=1240 and hud["canvas"]["bottom"]-hud["canvas"]["top"]>=540,hud
             assert hud["canvas"]["top"]>=hud["headBottom"]-1 and hud["canvas"]["bottom"]<=hud["footTop"]+1,hud
         result=page.evaluate("""()=>{
           const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle();
@@ -127,7 +127,7 @@ with sync_playwright() as p:
         # Full-strength model geometry remains nine figures (probes above).
         # On actual battle frames the native HP-driven roster may be smaller.
         # Verify exact successful draws against the planned visible figures.
-        full_count=4 if width==1280 else 9
+        full_count=9
         assert result["premiumDraws"]==result["premiumExpected"] and result["groups"]<=result["premiumExpected"]<=full_count*result["groups"],result
         assert result["originalDraws"]==result["originalExpected"] and result["originalGroups"]<=result["originalExpected"]<=full_count*result["originalGroups"],result
         for ms in (70,290,520,790):
