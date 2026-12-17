@@ -393,6 +393,19 @@
   head.append(close);dialog.append(head,content);
   return dialog;
  }
+ // B03 only: already embedded, original offline art. No new payload or native action owner.
+ function bindB03Art(){
+  const rc=window.__RC_UI_ASSETS__||{},f02=window.__NL_F02_MODULAR__?.ui||{};
+  const set=(node,key,src)=>{if(typeof src==='string'&&src.startsWith('data:image/')){node.style.setProperty(key,'url("'+src+'")');return true;}return false;};
+  set(app,'--rc-b03-city',window.__NL_PREMIUM_SCENES__?.originalCourtyard);
+  set(app,'--rc-b03-banner',f02['title-banner']);
+  set(app,'--rc-b03-action',f02['battle-button']);
+  const keys={city:'icon_city',heroes:'icon_heroes',formation:'icon_commander',campaign:'icon_campaign',equipment:'icon_equipment',quests:'icon_quests',nation:'icon_nation',settings:'icon_settings'};
+  for(const button of app.querySelectorAll('#rc-bottom-dock .nav[data-tab]')){
+   const mark=button.querySelector('.ico');
+   if(mark&&set(mark,'--rc-b03-nav',rc[keys[button.dataset.tab]]))mark.dataset.b03Raster='1';
+  }
+ }
  function composeHeroRoot(root){
   if(!root||root.dataset.rcV3Composed)return;
   const system=root.dataset.premiumSystem||'hero';if(system==='recruit')return;
@@ -420,6 +433,7 @@
    root.dataset.nluxRebuild='heroes-r2';
    const overview=info.querySelector('.nlh-hero-overview');
    if(overview){
+    bindB03Art();
     // B03: reparent live nodes; never clone native transactions or data.
     const heading=overview.querySelector(':scope > .nlh-section-head');
     const power=overview.querySelector(':scope > .nlh-hero-power');

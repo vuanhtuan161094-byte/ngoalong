@@ -3,11 +3,12 @@
 'use strict';
 const env=__NL_WLY2_ENV_DATA__;
 const rc=window.__RC_UI_ASSETS__||{};
+const originalCourtyard=__NL_CITY_ART_DATA_URL__;
 window.__NL_PREMIUM_ICONS__=Object.freeze(env.mobileIcons||{});
 const presentation={...(env.presentation||{}),campaign:rc.scene_campaign||env.presentation?.campaign||env.world||'',barracks:rc.scene_barracks||'',towerBackground:rc.scene_barracks||env.presentation?.towerBackground||'',arenaBackground:rc.scene_barracks||env.presentation?.arenaBackground||''};
-window.__NL_PREMIUM_SCENES__=Object.freeze({city:env.castle||'',battle:env.battle||rc.scene_barracks||'',world:env.world||'',...presentation});
+window.__NL_PREMIUM_SCENES__=Object.freeze({city:env.castle||'',originalCourtyard,battle:env.battle||rc.scene_barracks||'',world:env.world||'',...presentation});
 const sourceCity=Boolean(env.castle);
-const image=env.castle||__NL_CITY_ART_DATA_URL__;
+const image=env.castle||originalCourtyard;
 const rcBuildingIcons={palace:'icon_city',farm:'icon_grain',market:'icon_silver',mine:'icon_iron',barracks:'icon_barracks',academy:'icon_commander',tavern:'icon_tavern',lumberyard:'icon_wood',warehouse:'icon_wood',wall:'icon_city',walls:'icon_city'};
 if(typeof image!=='string'||!image.startsWith('data:image/webp;base64,'))
  throw Error('NL_CITY_ART_V1: embedded city scene is missing');
