@@ -420,12 +420,23 @@
    root.dataset.nluxRebuild='heroes-r2';
    const overview=info.querySelector('.nlh-hero-overview');
    if(overview){
-    const stats=overview.querySelector('.nlh-hero-stat-grid'),skill=overview.querySelector('.nlh-overview-skill');
-    if(stats&&skill){
+    // B03: reparent live nodes; never clone native transactions or data.
+    const heading=overview.querySelector(':scope > .nlh-section-head');
+    const power=overview.querySelector(':scope > .nlh-hero-power');
+    const meta=overview.querySelector(':scope > .nlh-overview-meta');
+    const stats=overview.querySelector(':scope > .nlh-hero-stat-grid');
+    const skill=overview.querySelector(':scope > .nlh-overview-skill');
+    if(heading&&power&&meta&&stats&&skill){
+     const summary=document.createElement('header');summary.className='nlux-hero-summary';
+     heading.before(summary);summary.append(heading,power,meta);
+     const readout=document.createElement('section');readout.className='nlux-hero-readout';
+     readout.setAttribute('aria-label','Năng lực và chiến pháp');
+     stats.before(readout);
      const combat=document.createElement('section');combat.className='nlux-hero-combat-sheet';
      const label=document.createElement('h4');label.textContent='Năng lực chiến đấu';
-     stats.before(combat);combat.append(label,stats);
+     combat.append(label,stats);
      const skillLabel=document.createElement('h4');skillLabel.className='nlux-hero-skill-title';skillLabel.textContent='Chiến pháp hiện tại';skill.prepend(skillLabel);
+     readout.append(combat,skill);
     }
    }
    main.replaceChildren(art,info,rail);systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
