@@ -439,9 +439,13 @@
      readout.append(combat,skill);
     }
    }
-   main.replaceChildren(art,info,rail);systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
+   // B03 design lock: keep the native roster available on demand, not as a permanent third column.
+   const picker=document.createElement('details');picker.className='nlux-b03-picker';
+   const toggle=document.createElement('summary');toggle.textContent='Đổi võ tướng';
+   const pickerPanel=document.createElement('div');pickerPanel.className='nlux-b03-picker-panel';pickerPanel.append(rail);picker.append(toggle,pickerPanel);
+   main.replaceChildren(art,info);systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
    root.classList.add('rc-v3-hero-screen');root.dataset.rcV3Composed='1';root.dataset.rcHeroFocus='overview';root.dataset.rcLayout='profile';root.setAttribute('aria-label','Tổng quan võ tướng');
-   root.replaceChildren(systems,main);rcHeroOverlayMode='';return;
+   root.replaceChildren(systems,main,picker);rcHeroOverlayMode='';return;
   }
   if(system==='hero')main.replaceChildren(art);else main.replaceChildren(art,info);
   systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
