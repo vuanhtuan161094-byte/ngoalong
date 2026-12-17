@@ -6,9 +6,17 @@ const core=file.split('// === I05-I06 SEASON CORE BEGIN ===')[1].split('// === I
 const dailyStart=file.indexOf('function trainingDaily(){'),dailyEnd=file.indexOf('function trainingClaim(index){',dailyStart);
 assert.ok(dailyStart>=0&&dailyEnd>dailyStart,'native training counter missing');
 const trainingCore=file.slice(dailyStart,dailyEnd);
+const difficultyStart=file.indexOf('function npcDifficulty(row){'),difficultyEnd=file.indexOf('function npcMerit(',difficultyStart);
+assert.ok(difficultyStart>=0&&difficultyEnd>difficultyStart,'native difficulty missing');
+const difficultyCore=file.slice(difficultyStart,difficultyEnd);
+const itemEngine=fs.readFileSync(require('node:path').join(__dirname,'../data/ngoalong/modules/inventory/consumables_engine.js'),'utf8');
+const xpStart=itemEngine.indexOf('function advanceCommanderXp(c,earned){'),xpEnd=itemEngine.indexOf('function execute(',xpStart);
+assert.ok(xpStart>=0&&xpEnd>xpStart,'native commander XP missing');
+const xpCore=itemEngine.slice(xpStart,xpEnd);
 function setup(){
  const ctx=vm.createContext({game:{silver:10000,grain:10000,slots:['h'],hero:{h:{troops:100}},nlContentC:{cleared:{a:true}}},battle:null,day:'d1',complete:false,orders:5,started:null,save(){},render(){},nat:x=>Number.isSafeInteger(x)&&x>=0?x:0});
- vm.runInContext(`const dayId=()=>day,state=()=>game.nlContentC,mobileCampaignProgress=()=>({campaignComplete:complete}),nlAState=()=>({orders}),openObjective=(o,u,s)=>{started=o;return true};`+core+'\n'+trainingCore,ctx);
+ vm.runInContext(`const dayId=()=>day,state=()=>game.nlContentC,mobileCampaignProgress=()=>({campaignComplete:complete}),nlAState=()=>({orders}),openObjective=(o,u,s)=>{started=o;return true};`+core+'\n'+trainingCore+'\n'+difficultyCore+'\n'+xpCore+
+ '\nconst safe=n=>Number.isSafeInteger(n)&&n>=0,requireOk=(ok,code)=>{if(!ok)throw Error(code)},clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),nlItemConsumableApi={advanceCommanderXp};let MAPS=[],MAP_INDEX=new Map(),NPC=new Map();function fixtureAudit(maps){MAPS=maps;MAP_INDEX=new Map(maps.map((m,i)=>[m.id,i]));NPC=new Map(maps.flatMap(m=>m.npcs.map((n,index)=>[n.id,{map:m,n,index}])));return campaignGateAudit(maps)}',ctx);
  return {ctx,run:code=>vm.runInContext(code,ctx)};
 }
 test('exact source gates retain unknown without inventing numeric fact',()=>{const {run}=setup();assert.equal(run('campaignMapReady({sourceUnlockLevel:20},10)'),false);assert.equal(run('campaignMapReady({sourceUnlockLevel:null},10)'),true);assert.match(run('campaignGateLabel({sourceUnlockLevel:null})'),/Chưa xác nhận/);});
@@ -18,7 +26,7 @@ test('defeat retry cannot pay old attempt; new season preserves best and total',
 test('unsafe resource credit rejected before launch',()=>{const {run}=setup();run('complete=true;startSeason();game.silver=Number.MAX_SAFE_INTEGER');assert.equal(run('startSeasonEncounter(seasonQuote().plan.id)'),false);});
 
 test('six stable recurrent AI profiles grow within caps and own real stat modifiers',()=>{const {run}=setup();assert.equal(run('new Set(Array.from({length:6},(_,i)=>seasonPlan(1,5+i*5).rivalProfile.id)).size'),6);assert.equal(run('seasonPlan(1,5).rivalProfile.id===seasonPlan(1,35).rivalProfile.id'),true);assert.ok(run('seasonPlan(1,35).rivalProfile.training>seasonPlan(1,5).rivalProfile.training'));assert.equal(run('seasonPlan(1000,1000000).rivalProfile.enhancement'),12);assert.ok(run('seasonApplyGear({atk:1000,def:1000},seasonGear("infantry",seasonRivalProfile(1,5))).atk')>1000);assert.equal(run('seasonLeaderboard({number:1,wins:0}).length'),7);assert.equal(run('seasonLeaderboard({number:1,wins:0}).filter(x=>x.kind==="AI_OFFLINE").length'),6);assert.equal(run('seasonLeaderboard({number:1,wins:10000})[0].id'),'player');});
-test('static campaign reachability reports unknown and blocked without mutating inputs',()=>{const {run}=setup();assert.equal(run('campaignGateAudit([{id:"a",sourceUnlockLevel:null,npcs:Array(5).fill(1)},{id:"b",sourceUnlockLevel:20,npcs:[1]},{id:"c",sourceUnlockLevel:441,npcs:[1]}]).reachable'),2);assert.equal(run('campaignGateAudit([{id:"a",sourceUnlockLevel:20,npcs:[1]}]).reachable'),0);});
+test('static campaign reachability reports unknown and blocked without mutating inputs',()=>{const {run}=setup();const result=run('(()=>{const maps=[{id:"a",sourceUnlockLevel:null,npcs:Array.from({length:60},(_,i)=>({id:"a"+i,boss:false}))},{id:"b",sourceUnlockLevel:20,npcs:[{id:"b1",boss:true}]},{id:"c",sourceUnlockLevel:441,npcs:[{id:"c1",boss:false}]}],before=JSON.stringify(maps),audit=fixtureAudit(maps);return {reachable:audit.reachable,unknown:audit.unknown,blocked:audit.blocked,unchanged:JSON.stringify(maps)===before}})()');assert.equal(result.reachable,2);assert.equal(JSON.stringify(result.unknown),'["a"]');assert.equal(JSON.stringify(result.blocked),'[{"id":"c","required":441}]');assert.equal(result.unchanged,true);assert.equal(run('fixtureAudit([{id:"a",sourceUnlockLevel:20,npcs:[{id:"a1",boss:false}]}]).reachable'),0);});
 
 test('rival wins are persisted exactly once and reset only for the next season',()=>{const {run}=setup();run('complete=true;startSeason()');for(let i=1;i<=10;i++)run('day="d"+('+i+'+1);startSeasonEncounter(seasonQuote().plan.id);settleSeason(started);settleSeason(started)');assert.equal(run('seasonQuote().state.rivalWins["white-tiger"]'),1);assert.equal(run('seasonQuote().state.rivalWins["azure-dragon"]'),1);assert.equal(run('startSeason()'),true);assert.equal(run('seasonQuote().state.rivalWins["white-tiger"]'),0);assert.equal(run('seasonQuote().state.totalWins'),10);});
 

@@ -458,11 +458,23 @@ def build(root):
             if pairs and all(x is not None and x==pairs[0] for x in pairs):
                 troop_pairs[rid]={"types":pairs[0],"classification":"DERIVED_GUIDE_PROFESSION","sourceId":sid,
                     "guideRecordIds":[g["guideRecordId"] for g in gs]}
+    unresolved_pairs={}
+    for rid,sid in source_hero_aliases.items():
+        if rid in troop_pairs: continue
+        row=hero_details[sid];raw=row.get("units") or []
+        key=pair_key(row["name"],row["faction"])
+        gs=guide_by_key.get(key,[])
+        reason=("PARTIAL_OR_UNMAPPED_SOURCE_UNITS" if raw else
+                "NONUNIQUE_SOURCE_IDENTITY" if len(mini_by_key.get(key,[]))!=1 else
+                "GUIDE_PROFESSION_UNMAPPED_OR_CONFLICTING" if gs else "NO_CURRENT_PROFESSION_EVIDENCE")
+        unresolved_pairs[rid]={"sourceId":sid,"name":row["name"],"faction":row["faction"],
+            "units":raw,"reason":reason,"guideRecordIds":[g["guideRecordId"] for g in gs]}
     pair_counts={k:sum(x["classification"]==k for x in troop_pairs.values()) for k in ("SOURCE_EXACT","DERIVED_GUIDE_PROFESSION")}
+    print("B03_TROOP_PAIR_GAPS",json.dumps({k:sum(x["reason"]==k for x in unresolved_pairs.values()) for k in sorted(set(x["reason"] for x in unresolved_pairs.values()))},ensure_ascii=False))
     print("B03_TROOP_PAIR_COVERAGE",json.dumps({"mappedRuntimeAliases":len(source_hero_aliases),
         "resolved":len(troop_pairs),"unresolved":len(source_hero_aliases)-len(troop_pairs),**pair_counts},ensure_ascii=False))
     return {"source":"CURRENT_VNG_MOBILE_WIKI_VIETNAMESE_WITH_PROJECT_P2_ADAPTER",
-            "mobileTroopFamilies":{"byHero":troop_pairs,"coverage":pair_counts,"rollTerms":None,
+            "mobileTroopFamilies":{"byHero":troop_pairs,"unresolved":unresolved_pairs,"coverage":pair_counts,"rollTerms":None,
                 "professionSource":"https://www.gaoshouyou.com/zhuanqu/900322.html",
                 "guideSource":"data/ngoalong/modules/heroes/guide_thuc_ngo_20260930_v1.json"},
             "mobileHeroSource":{"index":{k:{"name":v["n"],"faction":v.get("p")} for k,v in hero_mini.items()},
