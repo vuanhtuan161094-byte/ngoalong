@@ -1,3 +1,5 @@
+> **Historical checkpoint, not active-session startup.** This file records older economy/release evidence. For current task read [NEXT_TASK.md](luna-final/NEXT_TASK.md); read this record only when its evidence is relevant. Existing contents preserved below.
+
 # Current checkpoint — FINAL ECONOMY RELEASE / measured balance accepted, release gate pending
 
 Parent `7f43207fbb9535845c3f7259dfc974e2dd910a64`: Desktop #157 PASS. CI #703 native 90-day step PASS, combined regression FAIL (23/24 progression checks). Exact evidence artifact 16154217145 ZIP SHA256 2fc3f20a5ca892fc57494939867a3bf90e9a307a1a0df0dee859a68d97adf0c0 verified; commit receipt matches parent. Candidate HTML hash recorded by CI703: 097825f49c43b9b415847c174221b370b81bb8e2614bc7726752a702f23f6030 (not a published player artifact; HTML bytes not independently verified).

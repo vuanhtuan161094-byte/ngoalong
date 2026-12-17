@@ -1,5 +1,16 @@
 # Repository guidance — Mưu Định Tam Quốc
 
+## Active-session routing — 2026-12-17 (owner context optimization)
+
+**Read this section and `docs/luna-final/NEXT_TASK.md` first.** This is the only mutable active-task handoff. It supersedes earlier active-task labels and blanket onboarding/read-all instructions below, not product, safety, source, build, Save or release invariants.
+
+- Start with live feature-branch HEAD + NEXT_TASK. A historical handoff SHA is not necessarily the current HEAD. Check exact SHA of relevant CI, only the active screen/source and its evidence. Do not load full PR diffs, whole generated index.html, all assets, all historical checkpoints or entire logs/artifact ZIPs into model context. Use metadata, targeted line slices, failed-step excerpts, one relevant screenshot per evidence state. Process binary files outside text context.
+- Read PRODUCT_AUTHORITY, production-state (release pointer), old checkpoints, design/source matrices and historical skill sections on demand only when the active change requires them; no blanket reread. Never treat a historical release pointer as the current task. Preserve full underlying records and never weaken QA.
+- Budget guideline: <= 2,500 UTF-8 bytes for NEXT_TASK; overwrite it, do not append history. Initial retrieval <= 12 KB textual excerpts, then expand only for concrete need. One active screen/task, one relevant source patch, one scoped evidence set per iteration. Keep known locks unless concrete regression or explicit owner decision.
+- At each durable handoff (including blocked CI), replace NEXT_TASK with task, last verified runtime SHA/run, pending evidence, next concrete action, locks and unresolved blocker. Record large evidence in its existing source/CI location by link only. No duplicated reports or fresh management system. Documentation-only handoff must not request full CI. Check live HEAD before writes; no force-push or merge.
+- Current scope is B03 commercial visual reconstruction, not a new game, studio or progression pass. A green CI is not owner art approval. Do not proceed to B04 until B03 is accepted.
+
+
 ## Active project and scope
 - **2026-12-06 owner mandate:** ONE GAME consolidation and player-experience recovery supersedes older E04-only and historical active tasks. Read `docs/PRODUCT_AUTHORITY.md`, `docs/CURRENT_CHECKPOINT.md` and `tools/luna/final/production-state.json` before any work. Only the combined gameplay + presentation candidate from `ngoalong-qa.yml` is a player delivery. Other artifacts/branches are evidence or sources. Preserve unique original assets, Save v5 and history; do not restore a separate legacy player mode.
 
