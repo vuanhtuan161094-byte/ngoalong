@@ -413,6 +413,8 @@
   const main=root.querySelector(':scope > .nlh-main');
   const systems=root.querySelector(':scope > .nlh-toolbar');
   if(!roster||!main||!systems)return;
+  // Shared original art for every composed hero workspace.
+  bindB03Art();
   const stage=main.querySelector(':scope > .nlh-showcase,:scope > .nlh-profile');
   const detail=main.querySelector(':scope > .nlh-detail');
   const rail=document.createElement('aside');rail.className='rc-v3-hero-roster';
@@ -433,7 +435,6 @@
    root.dataset.nluxRebuild='heroes-r2';
    const overview=info.querySelector('.nlh-hero-overview');
    if(overview){
-    bindB03Art();
     // B03: reparent live nodes; never clone native transactions or data.
     const heading=overview.querySelector(':scope > .nlh-section-head');
     const power=overview.querySelector(':scope > .nlh-hero-power');
@@ -472,7 +473,7 @@
   const shade=document.createElement('button');shade.type='button';
   shade.className='rc-v3-hero-modal-shade';shade.dataset.rcHeroClose='1';
   shade.setAttribute('aria-label','Đóng cửa sổ võ tướng');shade.tabIndex=-1;
-  const pieces=[main,systems,buttons,shade,heroDialog('roster','Danh sách võ tướng',rail,'Chọn tướng theo chân dung V5/V6')];
+  const pieces=[systems,main,buttons,shade,heroDialog('roster','Danh sách võ tướng',rail,'Chọn tướng theo chân dung V5/V6')];
   if(system==='hero')pieces.push(heroDialog('stats','Thuộc tính chiến đấu',info,'Chỉ số hiện hành'));
   root.replaceChildren(...pieces);
   setRcHeroOverlay(root,rcHeroOverlayMode,false);
