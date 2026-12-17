@@ -427,7 +427,44 @@ def build(root):
         source_hero_aliases[hid]=source_id
     if len(set(source_hero_aliases.values()))!=len(source_hero_aliases):
         raise ValueError("Mobile hero alias collision")
+    # B03: two-family authority. Direct current source wins; uniquely linked
+    # VNG-hosted 2026 guide profession + 2025 CN Mobile profession table is DERIVED.
+    # Do not assign a second family from a single simulated combat role.
+    troop_type_codes={"步兵":1,"枪兵":2,"槍兵":2,"骑兵":3,"騎兵":3,"弓兵":4,"文官":5,"官文":5}
+    profession_pairs={"cấm quân":[1,2],"thống lĩnh":[1,4],"tiên phong":[2,3],
+        "trí tướng":[4,5],"chiến tướng":[3,4],"hùng sư":[1,3],"mưu thần":[2,5],
+        "quân sư":[1,5],"nguyên soái":[2,4],"kỳ binh":[3,5]}
+    guide=read(base/"heroes/guide_thuc_ngo_20260930_v1.json")
+    def pair_key(name,faction):
+        return (unicodedata.normalize("NFC",str(name)).strip().casefold(),str(faction).strip())
+    guide_by_key={}
+    for g in guide["records"]:
+        faction={"THUC":"Thục","NGO":"Ngô"}.get(g.get("guideRealm"))
+        if faction: guide_by_key.setdefault(pair_key(g["sourceName"],faction),[]).append(g)
+    mini_by_key={}
+    for sid,m in hero_mini.items():
+        mini_by_key.setdefault(pair_key(m["n"],m.get("p")),[]).append(sid)
+    troop_pairs={}
+    for rid,sid in source_hero_aliases.items():
+        row=hero_details[sid]
+        raw=row.get("units") or []
+        mapped=[troop_type_codes.get(x) for x in raw if isinstance(x,str)]
+        key=pair_key(row["name"],row["faction"])
+        if len(mapped)==len(raw) and None not in mapped and len(set(mapped))==2:
+            troop_pairs[rid]={"types":sorted(set(mapped)),"classification":"SOURCE_EXACT","sourceId":sid}
+        elif not raw and len(mini_by_key.get(key,[]))==1:
+            gs=guide_by_key.get(key,[])
+            pairs=[profession_pairs.get(unicodedata.normalize("NFC",g.get("listedRole") or "").strip().casefold()) for g in gs]
+            if pairs and all(x is not None and x==pairs[0] for x in pairs):
+                troop_pairs[rid]={"types":pairs[0],"classification":"DERIVED_GUIDE_PROFESSION","sourceId":sid,
+                    "guideRecordIds":[g["guideRecordId"] for g in gs]}
+    pair_counts={k:sum(x["classification"]==k for x in troop_pairs.values()) for k in ("SOURCE_EXACT","DERIVED_GUIDE_PROFESSION")}
+    print("B03_TROOP_PAIR_COVERAGE",json.dumps({"mappedRuntimeAliases":len(source_hero_aliases),
+        "resolved":len(troop_pairs),"unresolved":len(source_hero_aliases)-len(troop_pairs),**pair_counts},ensure_ascii=False))
     return {"source":"CURRENT_VNG_MOBILE_WIKI_VIETNAMESE_WITH_PROJECT_P2_ADAPTER",
+            "mobileTroopFamilies":{"byHero":troop_pairs,"coverage":pair_counts,"rollTerms":None,
+                "professionSource":"https://www.gaoshouyou.com/zhuanqu/900322.html",
+                "guideSource":"data/ngoalong/modules/heroes/guide_thuc_ngo_20260930_v1.json"},
             "mobileHeroSource":{"index":{k:{"name":v["n"],"faction":v.get("p")} for k,v in hero_mini.items()},
                                 "details":hero_details,"runtimeAliases":source_hero_aliases,"missing":hero_missing},
             "mobileAdvancedTech":mobile_tech,

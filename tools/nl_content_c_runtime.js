@@ -502,6 +502,8 @@ function mobileHeroTypePolicy(units,baseRole,assignedType){
 }
 function mobileHeroAllowedTypes(id){
  const profile=HEROES[id],record=mobileHeroRecord(id);
+ const verifiedPair=NL_CONTENT_C.mobileTroopFamilies?.byHero?.[id]?.types;
+ if(Array.isArray(verifiedPair)&&verifiedPair.length===2&&new Set(verifiedPair).size===2)return new Set(verifiedPair);
  const assigned=game.nlContentC?.mobileTroopAssigned?.[id];
  const current=assigned?MOBILE_TROOP_SELECTABLE.get(assigned):null;
  const policy=mobileHeroTypePolicy(record?.units,profile?.type,current?.type);
@@ -795,6 +797,8 @@ function normalizeArmy(id){
  }else if(nlwB4Active(id)&&branches?.[id]){
   archiveArmy(id,{r03:branches[id]});delete branches[id];
  }
+ const info=mobileTroopSlotInfo(id);
+ if(info)s.mobileTroopSlots[id]={types:info.types,slots:info.slots,activeType:info.activeType,classification:info.classification};
 }
 function armyProfile(id){
  normalizeArmy(id);
@@ -808,29 +812,69 @@ function armyProfile(id){
 window.__NL_ARMY_PROFILE__=armyProfile;
 if(window.__P2_ENABLE_QA__)window.__NL_ARMY_QA__=Object.freeze({profile:armyProfile,normalize:normalizeArmy});
 
-// OWNER CORRECTION: direct variant purchase is not troop retraining.
- // No current-Mobile fee, probability or two-slot migration contract has been verified.
- // Fail closed for the obsolete transaction; preserve the existing active army and Save v5.
-function mobileTroopQuote(t){
- return {currency:'gold',gold:null,classification:'ROLL_TERMS_UNVERIFIED'};
+// B03: two independently retained family slots. Only source-backed pairs may
+// initialize a second base slot. No arbitrary exact-ID purchase or paid roll.
+const MOBILE_TROOP_FAMILY_AUTHORITY=NL_CONTENT_C.mobileTroopFamilies||{byHero:{}};
+function mobileTroopSlotInfo(id){
+ const pair=MOBILE_TROOP_FAMILY_AUTHORITY.byHero?.[id],types=pair?.types;
+ if(!owned(id)||!Array.isArray(types)||types.length!==2||new Set(types).size!==2||!types.every(t=>Object.hasOwn(MOBILE_TROOP_ROLES,t)))return null;
+ const st=game.nlContentC||{},assigned=MOBILE_TROOP_SELECTABLE.get(st.mobileTroopAssigned?.[id]);
+ // Never supersede an active classic/legacy army or a saved out-of-pair selection.
+ if(!assigned&&(nlwB4State().assigned[id]||game.nlr03?.evolutions?.[id]))return null;
+ const active=assigned||MOBILE_TROOP_SELECTABLE.get(mobileTroopSourceId(game.troopModes?.[id]||HEROES[id]?.type));
+ if(!active||!types.includes(active.type))return null;
+ const stored=st.mobileTroopSlots?.[id],slots={};
+ for(const type of types){
+  const previous=MOBILE_TROOP_SELECTABLE.get(stored?.slots?.[type]);
+  const starter=MOBILE_TROOP_SELECTABLE.get(mobileTroopSourceId(MOBILE_TROOP_ROLES[type]));
+  // Source initial family variant is the pinned tier-0 base, not an advanced grant.
+  const unit=type===active.type?active:previous?.type===type?previous:starter?.type===type&&starter.tier===0?starter:null;
+  if(unit)slots[type]=unit.id;
+ }
+ return {types:[...types],slots,activeType:active.type,activeId:active.id,classification:pair.classification};
+}
+function mobileTroopQuote(t,switching=false){
+ return switching?{operation:'switch',currency:null,gold:0,classification:'SOURCE_DERIVED_FREE_SWITCH'}:
+  {operation:'retrain',currency:'gold',gold:null,classification:'ROLL_TERMS_UNVERIFIED'};
 }
 function mobileTroopChoice(id,tid,projection=null){
  const t=MOBILE_TROOP_SELECTABLE.get(String(tid));
  if(!t)return {id:String(tid),allowed:false,reasons:['Không phải binh chủng bộ chiến có thể chọn']};
- const active=projection?projection.assigned?.[id]===t.id:mobileTroopAssigned(id)?.id===t.id;
+ const info=mobileTroopSlotInfo(id),active=projection?projection.assigned?.[id]===t.id||info?.activeId===t.id:(info?.activeId||mobileTroopAssigned(id)?.id)===t.id;
+ const switching=!!info&&info.activeType!==t.type&&info.slots[t.type]===t.id;
  const reasons=[];
  if(!owned(id))reasons.push('Chưa sở hữu võ tướng');
  if(battle)reasons.push('Đang chiến đấu');
- if(!mobileHeroTroopAllowed(id,t.type))reasons.push('Tướng không tương thích dòng quân');
  if(active)reasons.push('Đang dùng');
- else reasons.push('Trùng tu bằng Vàng: chưa xác minh phí và nhóm roll');
- return {id:t.id,name:t.name,tier:t.tier,type:t.type,quote:mobileTroopQuote(t),active,allowed:false,reasons};
+ else if(!info)reasons.push('Chưa xác minh đủ hai dòng hoặc đang dùng quân di sản');
+ else if(!info.types.includes(t.type))reasons.push('Tướng không tương thích dòng quân');
+ else if(!switching)reasons.push('Hồ sơ tham khảo · Chưa xác minh phí và nhóm roll Vàng');
+ return {id:t.id,name:t.name,tier:t.tier,type:t.type,quote:mobileTroopQuote(t,switching),active,allowed:switching&&reasons.length===0,reasons};
 }
 function mobileTroopCanSelect(id,tid){return mobileTroopChoice(id,tid).allowed;}
 function mobileTroopChoose(id,tid){
- // Both Hero and Barracks legacy exact-ID commands must reject without debit or mutation.
- return false;
+ const choice=mobileTroopChoice(id,tid);if(!choice.allowed||choice.quote.operation!=='switch')return false;
+ const t=MOBILE_TROOP_SELECTABLE.get(String(tid)),info=mobileTroopSlotInfo(id);
+ if(!info||info.activeType===t.type||info.slots[t.type]!==t.id)return false;
+ const st=state(),eliteId=st.mobileEliteAssigned[id],eliteRole=MOBILE_ELITE.runtimeAdapter.roleByAppearanceId[eliteId];
+ // All validation before mutation. Same-target replay is rejected; no resource debit.
+ st.mobileTroopSlots[id]={types:info.types,slots:{...info.slots},activeType:t.type,classification:info.classification};
+ st.mobileTroopAssigned[id]=t.id;game.troopModes[id]=MOBILE_TROOP_ROLES[t.type];
+ if(eliteId&&eliteRole!==game.troopModes[id]){archiveArmy(id,{elite:eliteId});delete st.mobileEliteAssigned[id];}
+ st.mobileTroopSwitchReceipts[id]={from:info.activeId,to:t.id,fromType:info.activeType,toType:t.type,gold:0};
+ save();render();return true;
 }
+function mobileTroopSlotButtons(id,heroView){
+ const info=mobileTroopSlotInfo(id);
+ if(!info)return '<small>Hai dòng: chưa đủ dữ liệu tương thích; giữ quân hiện có.</small>';
+ return '<div class="nlh-ux-troop-tiers" aria-label="Hai dòng binh chủng">'+info.types.map(type=>{
+  const t=MOBILE_TROOP_SELECTABLE.get(info.slots[type]);if(!t)return '<span>Chưa có quân</span>';
+  const choice=mobileTroopChoice(id,t.id),label=t.typeName+' · '+t.name+(choice.active?' (Đang dùng)':' (Đổi dòng)');
+  return heroView?'<button type="button" class="nlh-button" data-hero-troop-confirm="'+esc(id)+'" data-hero-troop-id="'+esc(t.id)+'" '+(!choice.allowed?'disabled':'')+'>'+esc(label)+'</button>':
+   btn('mobile-troop',t.id,label,!choice.allowed);
+ }).join('')+'</div>';
+}
+window.__NL_TROOP_FAMILY_AUDIT__=()=>{const ids=Object.keys(HEROES),rows=MOBILE_TROOP_FAMILY_AUTHORITY.byHero||{};return {total:ids.length,exact:ids.filter(id=>rows[id]?.classification==='SOURCE_EXACT').length,derived:ids.filter(id=>rows[id]?.classification==='DERIVED_GUIDE_PROFESSION').length,unresolved:ids.filter(id=>!rows[id]).length,rollTermsVerified:false};};
 // Mobile source trait rates; one equipped trait and purchase/rank gates are offline design.
 const MOBILE_TRAITS=new Map(MOBILE_TROOPS.specials.map((t,i)=>[String(i),t]));
 const MOBILE_TRAIT_SUPPORTED=new Set(MOBILE_TROOPS.specials.map(t=>t.name));
@@ -1599,6 +1643,8 @@ function state(){
  for(const k of ['cleared','mapsCleared','seals','recruits','sealLevels','sealActivations','npcRepeat'])if(!obj(s[k]))s[k]={};
  if(!Array.isArray(s.equippedSeals))s.equippedSeals=[];
  if(!obj(s.mobileTroopAssigned))s.mobileTroopAssigned={};
+ if(!obj(s.mobileTroopSlots))s.mobileTroopSlots={};
+ if(!obj(s.mobileTroopSwitchReceipts))s.mobileTroopSwitchReceipts={};
  if(!obj(s.mobileTroopLegacy))s.mobileTroopLegacy={};
  if(!obj(s.mobileTroopTraits))s.mobileTroopTraits={};
  for(const k of ['mobileEliteUnlocked','mobileEliteLevels','mobileEliteAssigned','mobileElitePending','mobileEliteSkills'])if(!obj(s[k]))s[k]={};
@@ -6374,7 +6420,7 @@ function mobileTroopPanel(){
   +'<div class="nl-a02-intro"><small>DUYỆT BINH · '+(on?'ĐANG DÙNG':'XEM TRƯỚC')+'</small><h3>'+esc(pick.name)+'</h3><p>'+esc(pick.typeName||'')+' · Bậc '+fmt(pick.tier)+'</p><div class="nl-a02-strengths">'+(highest.length?highest.map(x=>'<span>'+nlA02Badge(pick,x.key)+' '+x.label+'</span>').join(''):'<span>Chỉ số cân bằng cùng bậc</span>')+'</div><button type="button" data-nlc-a02-modal="detail">Hồ sơ & chuyển quân ›</button></div>'
   +nlA02Parade(pick,role)
   +'<aside class="nl-a02-logistics"><header>'+(heroSrc?'<img src="'+heroSrc+'" alt="">':'')+'<span><small>VÕ TƯỚNG</small><b>'+esc(hero.name||heroId)+'</b></span></header>'
-  +'<p>Đang dùng <b>'+esc(current.name)+'</b></p><p>Quân dự bị <b>'+fmt(enlistQuote.reserve)+' / '+fmt(reserveCap)+'</b></p>'
+  +'<p>Đang dùng <b>'+esc(current.name)+'</b></p>'+mobileTroopSlotButtons(heroId,false)+'<p>Quân dự bị <b>'+fmt(enlistQuote.reserve)+' / '+fmt(reserveCap)+'</b></p>'
   +'<div class="nl-a02-reserve-meter" role="progressbar" aria-label="Quân dự bị" aria-valuemin="0" aria-valuemax="'+reserveCap+'" aria-valuenow="'+enlistQuote.reserve+'"><i style="width:'+Math.min(100,Math.max(0,enlistQuote.reserve/Math.max(1,reserveCap)*100))+'%"></i></div>'
   +'<p class="nl-a02-enlist-preview">Lượt này nhận <b>+'+fmt(enlistQuote.gain)+' / 300 quân</b></p>'
   +(enlistQuote.gain>0&&enlistQuote.gain<300?'<p class="nl-a02-enlist-notice">Kho gần đầy — vẫn thu đủ 600 Bạc + 450 Lương.</p>':'')
@@ -6400,7 +6446,7 @@ function mobileTroopPanel(){
   +'<p>Đang có '+fmt(game.silver)+' Bạc · '+fmt(game.grain)+' Lương.</p><footer class="nl-a02-enlist-confirm-actions"><button type="button" data-nlc-a02-close="1">Quay lại</button>'+btn('prepare-enlist','','Xác nhận tuyển +'+fmt(enlistQuote.gain)+' quân',!enlistQuote.allowed)+'</footer></div></div></div>';
  const modal=nlA02Modal==='enlist'?nlA02EnlistDialog:nlA02Modal?'<div class="nl-a02-overlay"><div class="nl-a02-detail-window" role="dialog" aria-modal="true" aria-label="Hồ sơ quân vụ"><header><div><small>HỒ SƠ QUÂN VỤ</small><h3>'+esc(nlA02Modal==='traits'?'Đặc tính đang sử dụng':pick.name)+'</h3></div><button type="button" data-nlc-a02-close="1">Đóng ✕</button></header>'
   +(nlA02Modal==='traits'?'<p class="nl-a02-trait-note">Đặc tính áp dụng cho binh chủng tướng đang sử dụng, không phải binh chủng xem trước.</p><div class="nl-a02-trait-rows">'+mobileTraitPanel()+'</div>'
-   :'<div class="nl-a02-detail-grid"><div class="nl-a02-detail-art">'+nlA02Parade(pick,role,true)+'</div><div class="nl-a02-metrics"><h4>Sở trường chiến đấu</h4>'+nlA02Stats(pick)+'<p>Bạo kích '+(Number(pick.stats?.critical||0)*100).toLocaleString('vi-VN')+'% · Phản kích '+(Number(pick.stats?.strikeBack||0)*100).toLocaleString('vi-VN')+'%</p><p class="nl-a02-desc">'+esc(pick.desc||pick.typeName||'')+'</p></div></div><section class="nl-a02-gates"><b>ĐIỀU KIỆN CHUYỂN QUÂN</b><span>'+(quote?.quote?'Trùng tu bằng Vàng · Chưa xác minh phí và nhóm roll':'Không có giao dịch chuyển quân cho hồ sơ này')+'</span><span>'+(quote?.quote?'Không trừ tài nguyên khi xem trước':'')+'</span><span>'+esc(quote?.active?'Đang sử dụng':quote?.reasons?.join(' · ')||'')+'</span></section><footer class="nl-a02-modal-actions">'+(quote?btn('mobile-troop',pick.id,quote.active?'Đang dùng':'Trùng tu chưa mở',!quote.allowed):MOBILE_TROOP_TRIAL_IDS.has(pick.id)?btn('mobile-troop-trial',pick.id,'Diễn võ',!troopTrialReady(pick.id)):'<span>Chỉ tham khảo</span>')+'</footer>')+'</div></div>':'';
+   :'<div class="nl-a02-detail-grid"><div class="nl-a02-detail-art">'+nlA02Parade(pick,role,true)+'</div><div class="nl-a02-metrics"><h4>Sở trường chiến đấu</h4>'+nlA02Stats(pick)+'<p>Bạo kích '+(Number(pick.stats?.critical||0)*100).toLocaleString('vi-VN')+'% · Phản kích '+(Number(pick.stats?.strikeBack||0)*100).toLocaleString('vi-VN')+'%</p><p class="nl-a02-desc">'+esc(pick.desc||pick.typeName||'')+'</p></div></div><section class="nl-a02-gates"><b>ĐIỀU KIỆN CHUYỂN QUÂN</b><span>'+(quote?.quote?(quote.quote.operation==='switch'?'Đổi dòng đã lưu · Miễn phí':'Trùng tu bằng Vàng · Chưa xác minh phí và nhóm roll'):'Không có giao dịch chuyển quân cho hồ sơ này')+'</span><span>'+(quote?.quote?'Không trừ tài nguyên khi xem trước':'')+'</span><span>'+esc(quote?.active?'Đang sử dụng':quote?.reasons?.join(' · ')||'')+'</span></section><footer class="nl-a02-modal-actions">'+(quote?btn('mobile-troop',pick.id,quote.active?'Đang dùng':quote.allowed?'Đổi dòng':'Trùng tu chưa mở',!quote.allowed):MOBILE_TROOP_TRIAL_IDS.has(pick.id)?btn('mobile-troop-trial',pick.id,'Diễn võ',!troopTrialReady(pick.id)):'<span>Chỉ tham khảo</span>')+'</footer>')+'</div></div>':'';
  const body='<div class="nl-rc-barracks-layout nl-a02-layout"><header class="nl-rc-barracks-heading"><div><small>QUÂN VỤ HOÀNG GIA</small><h2>Doanh Trại</h2><span>Duyệt binh · chuyển quân · quản lý quân dự bị</span></div><button class="gold-button" data-nl-army-commander="1">Thống Soái · Tinh Nhuệ</button></header>'+stage+catalog+modal+'</div>';
  return pane('mobile-troops','Doanh Trại · '+MOBILE_TROOP_ROWS.length+' hồ sơ',body);
 }
@@ -6551,7 +6597,7 @@ function heroTroopPanel(id){
  const projection={assigned:state().mobileTroopAssigned,commander:state().mobileCommanderLevel,merit:nlAState().merit};
  const tierCards=tierRows.slice(page*6,page*6+6).map(t=>{
   const c=mobileTroopChoice(id,t.id,projection),original=nlExactTroopIllustration(t),art=mobileSourceIcon('troop',t.id,t.icon),on=current?.id===t.id;
-  return '<button type="button" class="nlh-ux-troop-card '+(t.id===pick.id?'selected':'')+'" data-vt-troop-card="'+esc(t.id)+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(t.id===pick.id)+'">'+(original||(art?'<img src="'+art+'" data-troop-art-binding="source-icon" alt="">':''))+'<b>'+esc(t.name)+'</b><small>'+esc(t.typeName)+' · '+(on?'Đang dùng':'Tham khảo')+'</small></button>';
+  return '<button type="button" class="nlh-ux-troop-card '+(t.id===pick.id?'selected':'')+'" data-vt-troop-card="'+esc(t.id)+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(t.id===pick.id)+'">'+(original||(art?'<img src="'+art+'" data-troop-art-binding="source-icon" alt="">':''))+'<b>'+esc(t.name)+'</b><small>'+esc(t.typeName)+' · '+(on?'Đang dùng':c.allowed?'Đổi dòng':'Tham khảo')+'</small></button>';
  }).join('');
  const cards='<section class="nlh-ux-troop-list"><div class="nlh-ux-troop-tiers">'+tiers.map(t=>'<button type="button" data-vt-troop-tier="'+t+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(tier===t)+'">Bậc '+t+'</button>').join('')+'</div><div class="nlh-ux-troop-cards">'+tierCards+'</div><div class="nlh-ux-troop-pager"><button type="button" data-vt-troop-page="-1" data-vt-troop-owner="'+esc(id)+'" '+(page===0?'disabled':'')+'>‹</button><span>'+(page+1)+'/'+pages+'</span><button type="button" data-vt-troop-page="1" data-vt-troop-owner="'+esc(id)+'" '+(page>=pages-1?'disabled':'')+'>›</button></div><small>Nhóm theo bậc nguồn; chưa xác minh mọi quan hệ tiến hóa.</small></section>';
  const statStrong=(index)=>{
@@ -6560,15 +6606,15 @@ function heroTroopPanel(id){
  };
  return '<section class="nl-hero-troop-picker rc-c03-panel" data-hero-troop-owner="'+esc(id)+'" data-c03-unit-id="'+esc(pick.id)+'" data-c03-tier="'+pick.tier+'">'+
  '<div class="nlh-section-head rc-c03-head"><span>Binh chủng · '+esc(HEROES[id]?.name||id)+'</span><span class="rc-c03-count">'+rows.length+' hồ sơ tham khảo</span></div>'+
- '<p class="rc-c03-active">Đang dùng: <b>'+esc(active?.name||current?.name||'Binh chủng hiện tại')+'</b></p>'+
+ '<p class="rc-c03-active">Đang dùng: <b>'+esc(active?.name||current?.name||'Binh chủng hiện tại')+'</b></p>'+mobileTroopSlotButtons(id,true)+
  '<aside class="nlh-ux-troop-browser">'+cards+'<details class="nlh-ux-troop-names"><summary>Tìm trong danh sách đầy đủ</summary><label class="rc-c03-selector">Chọn theo tên<select data-hero-troop-preview="'+esc(id)+'">'+opt+'</select></label></details></aside><section class="nlh-ux-troop-inspector">'+
  '<div class="nl-hero-troop-summary rc-c03-summary" data-c03-preview-id="'+esc(pick.id)+'">'+(original||(icon?'<img data-source-icon-id="'+esc(pick.id)+'" data-source-icon-file="'+esc(pick.icon)+'" data-troop-art-binding="source-icon" src="'+icon+'" alt="">':''))+'<div><b>'+esc(pick.name)+'</b><small>'+esc(pick.typeName)+' · Bậc '+pick.tier+'</small></div><span class="rc-c03-tier">BẬC '+pick.tier+'</span></div>'+
  '<div class="nl-hero-troop-stats rc-c03-stats">'+stats.map(([abbr,label,key],index)=>'<div class="rc-c03-stat" data-c03-stat="'+key+'" data-c03-peak="'+(statStrong(index)?'1':'0')+'" title="'+esc(label)+'"><small>'+abbr+'<span>'+esc(label)+'</span></small><b>'+esc(String(st[key]))+'</b>'+(current?.stats&&Number.isFinite(Number(current.stats[key]))?'<em class="nlh-ux-troop-delta">'+((Number(st[key])-Number(current.stats[key]))>0?'+':'')+String(Math.round((Number(st[key])-Number(current.stats[key]))*1000)/1000)+'</em>':'')+'</div>').join('')+'</div>'+
  '<p class="rc-c03-description">'+esc(pick.desc||'')+'</p>'+
- '<p class="rc-c03-cost"><span>Trùng tu</span><strong>Vàng · Chưa xác minh phí</strong></p>'+
+ '<p class="rc-c03-cost"><span>'+ (q.operation==='switch'?'Đổi dòng':'Trùng tu')+'</span><strong>'+(q.operation==='switch'?'Miễn phí':'Vàng · Chưa xác minh phí')+'</strong></p>'+
 
  (reasons.length?'<p class="nl-hero-troop-lock rc-c03-lock">'+esc(reasons.join(' · '))+'</p>':'')+
- '<button class="nlh-button rc-c03-switch" data-hero-troop-confirm="'+esc(id)+'" data-hero-troop-id="'+esc(pick.id)+'" '+(!allowed?'disabled':'')+'>'+(on?'Đang dùng':'Trùng tu chưa mở')+'</button>'+
+ '<button class="nlh-button rc-c03-switch" data-hero-troop-confirm="'+esc(id)+'" data-hero-troop-id="'+esc(pick.id)+'" '+(!allowed?'disabled':'')+'>'+(on?'Đang dùng':allowed?'Đổi dòng':'Trùng tu chưa mở')+'</button>'+
  '<small class="nlh-source-note rc-c03-note">Xem hồ sơ không phải mua quân. Chờ xác minh hai dòng, nhóm roll và phí Vàng.</small></section></section>';
 }
 window.__NL_HERO_TROOP_VIEW__=heroTroopPanel;
@@ -6595,7 +6641,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest?.('[data-hero-troop-confirm]');if(!el||el.disabled)return;
  const id=el.dataset.heroTroopConfirm,tid=el.dataset.heroTroopId;
  if(id!==game.heroDevelopment?.selectedHero)return;
- if(mobileTroopChoose(id,tid))heroTroopPreview.set(id,tid);
+ if(mobileTroopCanSelect(id,tid)){heroTroopPreview.set(id,tid);mobileTroopChoose(id,tid);}
 });
 window.__NL_PREMIUM_ELITE_VIEW__=(legacy,id)=>{if(id&&owned(id))mobileEliteHeroId=id;return mobileElitePanel(legacy);};
 document.addEventListener('click',e=>{
