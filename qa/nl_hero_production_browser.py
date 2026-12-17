@@ -307,7 +307,8 @@ def main():
         journey.goto(GAME_URL,wait_until='domcontentloaded',timeout=180000)
         journey.evaluate("""()=>{
           const q=window.__P2_QA__,g=structuredClone(q.getGame());
-          g.silver=200000;g.grain=100000;g.iron=20000;g.lastTick=Date.now()+86400000;
+          g.silver=200000;g.grain=100000;g.iron=20000;g.gold=100;g.lastTick=Date.now()+86400000;
+          g.nlCity.levels.nl_city_hall=Math.max(1,g.nlCity.levels.nl_city_hall||0);
           g.nlContentC.mobileCommanderLevel=20;q.setGame(g);
         }""")
         journey.locator('.nav[data-tab="city"]').click()
@@ -334,13 +335,16 @@ def main():
           const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,h=window.__NL_HERO_SYSTEMS_QA__,a=window.__NL_CLASSIC_A2_QA__;
           const g=q.getGame(),before=g.buildings.barracks;
           if(before<2)a.upgrade('barracks');
-          const owner='liu',chosen=c.mobileTroopChoose(owner,'15');
+          const owner='zhao',r=window.__NL_TROOP_ROLL_QA__,info=r.slots(owner);
+          const quote=info?r.quote(owner,info.activeType,1):null,balance=q.getGame().gold;
+          const started=!!quote?.allowed&&r.start(owner,quote.type,quote.tier,quote.serial,quote.day,quote.fee);
+          const pending=r.ledger().pending,chosen=started&&r.resolve(owner,pending.serial,true);
           // Train through the paid native progression owner, not direct stat edits.
           for(const id of q.getGame().roster)for(let i=0;i<5;i++)h.trainBatch(id,10);
-          h.selectHero(owner);
-          return {before,after:q.getGame().buildings.barracks,chosen,profile:c.mobileTroopAssigned(owner),levels:Object.fromEntries(q.getGame().roster.map(id=>[id,q.getGame().hero[id].level]))};
+          h.selectHero('liu');
+          return {before,after:q.getGame().buildings.barracks,chosen,quote,receipt:pending,goldDebit:balance-q.getGame().gold,profile:c.mobileTroopAssigned(owner),levels:Object.fromEntries(q.getGame().roster.map(id=>[id,q.getGame().hero[id].level]))};
         }""")
-        assert army_result['after']>=2 and army_result['chosen'] and army_result['profile']['id']=='15',army_result
+        assert army_result['after']>=2 and army_result['chosen'] and army_result['profile']['id']==army_result['receipt']['result'] and army_result['profile']['tier']==1 and army_result['goldDebit']==army_result['quote']['fee'],army_result
         journey.locator('.nav[data-tab="equipment"]').click()
         bridge=journey.locator('[data-nl-item-bridge]')
         bridge.wait_for(state='visible',timeout=10000)
@@ -381,7 +385,7 @@ def main():
         report['u1_connected_journey']={'classification':'PREPARED_STARTER_NATIVE_ACTIONS_NO_FORCED_WIN','city':city_result,'army':army_result,'equipmentUID':uid,'npc':target,'battle':outcome}
         (OUT/'journey-report.json').write_text(json.dumps(report['u1_connected_journey'],indent=2))
         assert outcome['finished'] and outcome['won'] and outcome['events']>0 and outcome['cleared'] and outcome['duplicateSafe'] and outcome['version']==5 and outcome['next']!=target,outcome
-        assert any(x['id']=='liu' and x['troop']=='15' for x in outcome['deployed']) and any(x['id']=='zhao' for x in outcome['deployed']),outcome
+        assert any(x['id']=='zhao' and x['troop']==army_result['receipt']['result'] for x in outcome['deployed']) and any(x['id']=='liu' for x in outcome['deployed']),outcome
         journey.screenshot(path=str(OUT/'journey-result.png'))
         journey.reload(wait_until='domcontentloaded',timeout=180000)
         persisted=journey.evaluate("""(id)=>{const q=window.__P2_QA__,g=q.getGame();return {clear:window.__NL_CONTENT_C_QA__.state().cleared[id]===true,gear:g.gear.liu.weapon,roster:g.roster,version:g.version,slots:g.slots}}""",target)
@@ -411,15 +415,15 @@ def main():
         # All spending and troop recovery use the existing native authorities.
         actions=earned.evaluate("""()=>{
           const q=window.__P2_QA__,h=window.__NL_HERO_SYSTEMS_QA__,c=window.__NL_CONTENT_C_QA__;
-          const choices=c.mobileTroopPlayable().filter(id=>c.mobileTroopCanSelect('liu',id));
-          const troop=choices.find(id=>c.mobileTroopChoice('liu',id).tier===0);
-          const chosen=troop?c.mobileTroopChoose('liu',troop):false;
+          const r=window.__NL_TROOP_ROLL_QA__,info=r.slots('zhao');
+          const troop=info?.slots[info.types.find(t=>t!==info.activeType)];
+          const beforeGold=q.getGame().gold,chosen=troop?c.mobileTroopChoose('zhao',troop):false;
           let trained=0;
           for(const id of q.getGame().roster){if(h.trainBatch(id,1))trained++;}
           h.selectHero('liu');
-          return {trained,troop:chosen?troop:null,silver:q.getGame().silver};
+          return {trained,troop:chosen?troop:null,silver:q.getGame().silver,goldDebit:beforeGold-q.getGame().gold};
         }""")
-        assert actions['trained']>0 and actions['troop'],actions
+        assert actions['trained']>0 and actions['troop'] and actions['goldDebit']==0,actions
         earned.locator('.nav[data-tab="equipment"]').click()
         bridge=earned.locator('[data-nl-item-bridge]')
         bridge.wait_for(state='visible',timeout=10000)
@@ -516,18 +520,18 @@ def main():
           const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,a=window.__NL_CLASSIC_A2_QA__,tax=window.__NL_CLASSIC_A_QA__,p=window.__NL_PROGRESS_QA__;
           for(let n=0;n<12&&tax.taxRemaining()>0&&q.getGame().silver<3500;n++){if(!tax.tax())break;}
           if(q.getGame().buildings.barracks<2)a.upgrade('barracks');
-          const rows=c.mobileTroopPlayable().map(id=>c.mobileTroopChoice('liu',id));
-          const choice=rows.find(x=>x.id==='15'&&x.allowed)||rows.find(x=>x.tier===1&&x.allowed);
-          const balance=q.getGame().silver,chosen=choice?c.mobileTroopChoose('liu',choice.id):false,after=q.getGame();
-          return {choice:choice||null,chosen,unit:c.p2Unit('liu','p',0,1).nlArmyProfile,price:balance-after.silver,commander:c.state().mobileCommanderLevel,milestone:p.snapshot().milestone,legacy:after.cleared,barracks:after.buildings.barracks,saveVersion:after.version,blocked:rows.filter(x=>x.tier===1&&!x.allowed).slice(0,8)};
+          const r=window.__NL_TROOP_ROLL_QA__,info=r.slots('zhao'),quote=info?r.quote('zhao',info.activeType,1):null;
+          const balance=q.getGame().gold,started=!!quote?.allowed&&r.start('zhao',quote.type,quote.tier,quote.serial,quote.day,quote.fee);
+          const receipt=r.ledger().pending,chosen=started&&r.resolve('zhao',receipt.serial,true),after=q.getGame();
+          return {quote,receipt,chosen,unit:c.p2Unit('zhao','p',0,1).nlArmyProfile,price:balance-after.gold,commander:c.state().mobileCommanderLevel,milestone:p.snapshot().milestone,legacy:after.cleared,barracks:after.buildings.barracks,saveVersion:after.version};
         }""")
         report['d_earned_tier1']=promotion
         print('D earned mobile chain:',json.dumps({'sequence':sequence,'promotion':promotion}),flush=True)
-        assert promotion['chosen'] and promotion['choice']['tier']==1 and promotion['price']==promotion['choice']['quote']['silver'] and promotion['unit']['id']==promotion['choice']['id'],promotion
+        assert promotion['chosen'] and promotion['receipt']['tier']==1 and promotion['price']==promotion['quote']['fee'] and promotion['unit']['id']==promotion['receipt']['result'],promotion
         assert promotion['commander']>=20 and promotion['milestone']>=5 and not promotion['legacy'] and promotion['saveVersion']==5,promotion
         earned.reload(wait_until='domcontentloaded',timeout=180000)
-        final_save=earned.evaluate("""()=>{const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,g=q.getGame(),s=c.state();return {troop:c.mobileTroopAssigned('liu')?.id,clears:Object.keys(s.cleared).filter(id=>s.cleared[id]===true),gear:g.gear.liu.weapon,version:g.version,legacy:g.cleared}}""")
-        assert final_save['troop']==promotion['choice']['id'] and len(final_save['clears'])==5 and final_save['gear']==earned_uid and final_save['version']==5 and not final_save['legacy'],final_save
+        final_save=earned.evaluate("""()=>{const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,g=q.getGame(),s=c.state();return {troop:c.mobileTroopAssigned('zhao')?.id,clears:Object.keys(s.cleared).filter(id=>s.cleared[id]===true),gear:g.gear.liu.weapon,version:g.version,legacy:g.cleared}}""")
+        assert final_save['troop']==promotion['receipt']['result'] and len(final_save['clears'])==5 and final_save['gear']==earned_uid and final_save['version']==5 and not final_save['legacy'],final_save
         report['d_earned_reload']=final_save
         earned.close()
         browser.close()
