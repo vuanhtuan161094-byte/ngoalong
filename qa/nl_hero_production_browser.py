@@ -25,12 +25,32 @@ def select_hero_system(page, tab):
         open_hero_group(page,tab)
     if tab=='hero':
         page.locator('[data-rc-hero-focus="overview"] .nlh-hero-overview').wait_for(state='visible',timeout=10000)
-        assert page.locator('[data-rc-hero-focus="overview"] .nlh-roster').is_visible()
+        # B03 desktop design lock: native roster is available on demand.
+        picker=page.locator('[data-rc-hero-focus="overview"] details.nlux-b03-picker')
+        assert picker.count()==1 and picker.locator('summary').is_visible()
+        assert picker.locator('.nlh-roster').count()==1
         assert page.locator('[data-hero-stat]').count()==9
         assert page.locator('[data-gear-slot]').count()==7
         assert page.locator('.nlh-overview-skill').is_visible()
     else:
         page.locator('[data-nlh-system-body="'+tab+'"]').wait_for(state='visible',timeout=10000)
+
+def choose_overview_hero(page,hero_id):
+    picker=page.locator('[data-rc-hero-focus="overview"] details.nlux-b03-picker')
+    if picker.get_attribute('open') is None:
+        picker.locator('summary').click()
+    card=picker.locator('.nlh-portrait-card[data-nlh-hero="'+hero_id+'"]')
+    assert picker.locator('.nlh-roster').is_visible() and card.is_visible()
+    card.click()
+    page.wait_for_function("(id)=>window.__P2_QA__.getGame().heroDevelopment.selectedHero===id",arg=hero_id)
+    # A native render can rebuild the details closed; reopen to inspect the
+    # actual pressed state, then restore the normal closed overview.
+    if picker.get_attribute('open') is None:
+        picker.locator('summary').click()
+    assert card.get_attribute('aria-pressed')=='true'
+    if picker.get_attribute('open') is not None:
+        picker.locator('summary').click()
+    assert picker.get_attribute('open') is None
 
 def open_recruit(page,hero_id):
     page.locator('.nav[data-tab="heroes"]').click()
@@ -83,9 +103,8 @@ def main():
         assert len(roster)>=2, 'Expected two owned heroes in fresh game'
         chosen=roster[1]
         select_hero_system(page,'hero')
-        page.locator('.nlh-portrait-card[data-nlh-hero="'+chosen+'"]').click()
+        choose_overview_hero(page,chosen)
         assert page.locator('[data-nlh-hero-summary="'+chosen+'"]').is_visible()
-        assert page.locator('.nlh-portrait-card[data-nlh-hero="'+chosen+'"]').get_attribute('aria-pressed')=='true'
         assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen
         report['selectedHero']=chosen
         for tab in TABS:
@@ -144,9 +163,9 @@ def main():
         page.screenshot(path=str(OUT/'u1-equipment.png'))
         page.locator('.nav[data-tab="heroes"]').click()
         assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==second
-        # Desktop overview has one permanent native picker, not a popup.
+        # Desktop overview has one on-demand native picker, not duplicated controls.
         select_hero_system(page,'hero')
-        page.locator('.nlh-portrait-card[data-nlh-hero="'+chosen+'"]').click()
+        choose_overview_hero(page,chosen)
         assert page.evaluate("window.__P2_QA__.getGame().heroDevelopment.selectedHero")==chosen
         assert page.locator('[data-nlh-hero-summary="'+chosen+'"]').is_visible()
         report['u1_equipment_shared_owner']=True

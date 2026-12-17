@@ -50,7 +50,7 @@ def node_tests(patterns):
     files=sorted({str(f) for p in patterns for f in ROOT.glob(p)})
     if not files: raise RuntimeError('No tests matched '+str(patterns))
     run(['node','--test',*files])
-def focused(domains, browser=False):
+def focused(domains, browser=False, paths=()):
     d=set(domains)
     if 'control' in d: selftest()
     if 'toolkit' in d: print('Toolkit verification uses its independent on-demand workflow.')
@@ -63,6 +63,10 @@ def focused(domains, browser=False):
     if 'asset' in d: run([sys.executable,'tools/nl_hero_runtime_assets.py','--check'])
     if browser:
         if 'hero' in d:
+            # Existing B03 cross-workspace browser gate was omitted by hero-only
+            # routing. Capture it on relevant diffs, on the same canonical HTML.
+            if set(paths)&{'qa/nl_a02a_recruit_browser.py','qa/nl_hero_production_browser.py'}:
+                run([sys.executable,'qa/nl_a02a_recruit_browser.py'])
             run([sys.executable,'qa/nl_hero_production_browser.py'])
             # Reuse the installed asset toolkit on actual runtime evidence, not synthetic art.
             from tempfile import TemporaryDirectory
@@ -126,8 +130,12 @@ def main():
         info=plan(changed(a.base,a.head));emit(info)
         if a.cmd=='run':
             start=time.monotonic()
-            if info['runtime']:build()
-            focused(info['domains'],a.browser)
+            if info['runtime']:
+                build()
+                # Preserve exact candidate receipt even when the browser fails.
+                (ROOT/'qa/commit-sha.txt').write_text(git('rev-parse','HEAD')+'\n',encoding='utf-8')
+                (ROOT/'qa/index-sha256.txt').write_text(digest(ROOT/'index.html')+'  index.html\n',encoding='utf-8')
+            focused(info['domains'],a.browser,info['paths'])
             emit({'elapsed_seconds':round(time.monotonic()-start,2),'domains':info['domains'],'result':'focused checks passed; not release'})
     elif a.cmd=='audit':
         if a.domain=='source':run(['node','tools/luna/final/ngoalong.mjs','audit'])
