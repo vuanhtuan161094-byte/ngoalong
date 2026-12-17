@@ -3297,8 +3297,11 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  #app.nl-rc-v3 #view .nlh-ux-groups>.nlh-ux-subnav small{font-size:9px!important;line-height:1.1!important}
  #app.nl-rc-v3 #view .nlh-ux-groups>.nlh-ux-subnav .selected{border-color:#ffe4a0!important;background:#825936!important}
  /* C03: separate catalogue and native comparison/confirmation. */
- #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-panel{display:grid!important;height:100%!important;min-height:0!important;grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;gap:5px 8px!important;overflow:hidden!important}
- #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-panel>:is(.rc-c03-head,.rc-c03-active){grid-column:1/-1!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-panel{display:grid!important;height:100%!important;min-height:0!important;grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr)!important;grid-template-rows:auto auto auto minmax(0,1fr)!important;gap:5px 8px!important;overflow:hidden!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-panel>:is(.rc-c03-head,.rc-c03-active,.nlh-ux-troop-tiers){grid-column:1/-1!important}
+ /* B03 retained slots occupy their own row; catalogue and inspector share the bounded fourth row. */
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-panel>.nlh-ux-troop-browser{grid-row:4!important;grid-column:1!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-panel>.nlh-ux-troop-inspector{grid-row:4!important;grid-column:2!important}
  #app.nl-rc-v3 #view .nlh-ux-troop-browser,#app.nl-rc-v3 #view .nlh-ux-troop-inspector{min-width:0!important;min-height:0!important;overflow:auto!important;scrollbar-width:thin!important}
  #app.nl-rc-v3 #view .nlh-ux-troop-browser{padding:3px 6px 3px 0!important;border-right:1px solid #936e4855!important}
  #app.nl-rc-v3 #view .nlh-ux-troop-browser .nlh-ux-troop-cards{grid-template-columns:minmax(0,1fr)!important}
