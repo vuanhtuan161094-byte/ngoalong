@@ -100,20 +100,48 @@ def selftest():
     assert classify(['tools/unknown.py'])==['integration']
     assert len({x['id'] for x in load(ERRORS)})==len(load(ERRORS))
     for e in load(ERRORS): assert Path(e['test']).is_file(),e
+    assert route('B03 runtime roll')['selected']==['ngoalong-luna-final','game-ui-studio','game-production-toolchain']
+    assert route('Save v5 transaction')['selected']==['ngoalong-luna-final']
+    assert route('mỹ thuật mockup')['selected']==['ngoalong-luna-final','game-ui-studio']
+    assert route('unknown topic')['needs_discovery']
     print('PRODUCTION_CONTROL_SELFTEST_PASS')
-def context_budget():
-    paths=['AGENTS.md','docs/luna-final/NEXT_TASK.md']+[
+def route(task):
+    """Metadata-only advisory route; never executes game or external skills."""
+    registry=load(ROOT/'.agents/skills/registry.json')
+    if registry.get('version')!=3: raise ValueError('unsupported skill registry')
+    import unicodedata
+    def norm(s):
+        return ''.join(c for c in unicodedata.normalize('NFD',s.casefold().replace('đ','d')) if not unicodedata.combining(c))
+    query=norm(task)
+    entries=registry['skills']
+    names=[e['name'] for e in entries]
+    if len(names)!=len(set(names)) or not names or names[0]!='ngoalong-luna-final':
+        raise ValueError('invalid registry')
+    if set(names)!={'ngoalong-luna-final','game-ui-studio','game-production-toolchain'}:
+        raise ValueError('unreviewed skill in registry')
+    matches={e['name']:[t for t in e['triggers'] if re.search(r'(?<!\w)'+re.escape(norm(t))+r'(?!\w)',query)] for e in entries}
+    selected=[names[0]]+[n for n in names[1:] if matches[n]]
+    return {'selected':selected,'matched':{n:matches[n] for n in selected},
+            'needs_discovery':not any(matches.values()),'advisory':True,
+            'load':['AGENTS.md','docs/luna-final/NEXT_TASK.md']+['.agents/skills/'+n+'/SKILL.md' for n in selected]}
+
+def context_budget(task=None):
+    metadata='.agents/skills/registry.json'
+    selected=route(task) if task is not None else None
+    paths=selected['load'] if selected else ['AGENTS.md','docs/luna-final/NEXT_TASK.md']+[
         '.agents/skills/'+name+'/SKILL.md' for name in
         ('ngoalong-luna-final','game-ui-studio','game-production-toolchain')]
-    sizes={p:Path(p).stat().st_size for p in paths}
+    sizes={p:Path(p).stat().st_size for p in paths+[metadata]}
     total=sum(sizes.values())
     ok=total<=8000 and sizes[paths[1]]<=2500
     emit({'startup_bytes':total,'startup_limit':8000,'handoff_bytes':sizes[paths[1]],
-          'handoff_limit':2500,'files':sizes,'pass':ok})
+          'handoff_limit':2500,'files':sizes,'route':selected,'pass':ok})
     if not ok: raise SystemExit(1)
 def main():
     p=argparse.ArgumentParser(); sub=p.add_subparsers(dest='cmd',required=True)
-    sub.add_parser('state');sub.add_parser('selftest');sub.add_parser('context')
+    sub.add_parser('state');sub.add_parser('selftest')
+    q=sub.add_parser('context');q.add_argument('--task')
+    q=sub.add_parser('route');q.add_argument('--task',required=True)
     for name in ['plan','run']:
         q=sub.add_parser(name);q.add_argument('--base',default='HEAD^');q.add_argument('--head',default='HEAD')
         if name=='run': q.add_argument('--browser',action='store_true')
@@ -121,7 +149,8 @@ def main():
     q=sub.add_parser('doctor');q.add_argument('logs',nargs='+')
     q=sub.add_parser('audit');q.add_argument('domain',choices=['source','assets','runtime','visual','benchmark']);q.add_argument('args',nargs='*')
     a=p.parse_args()
-    if a.cmd=='context': context_budget()
+    if a.cmd=='context': context_budget(a.task)
+    elif a.cmd=='route': emit(route(a.task))
     elif a.cmd=='selftest': selftest()
     elif a.cmd=='state':emit(state())
     elif a.cmd=='build':build(a.check)

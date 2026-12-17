@@ -1,9 +1,7 @@
 ---
 name: game-ui-studio
-description: Commercial UI from approved mockup, original assets and native runtime.
+description: Commercial UI and exact native visual acceptance.
 metadata:
-  version: "2.1"
+  version: "3.0"
 ---
-# Commercial UI / Context Guard
-One locked reference + prior/candidate 1280x720 screenshots; same state where possible, note different hero/fixture, preserve actual identity/stats. Decompose environment, ornaments, stage, header, info, controls, icons, nav and motion. Reuse real original raster assets/9-slice; no screenshot-as-UI, flat dashboard boxes, generic SVG replacement or invented labels.
-Map native buttons/tooltips before reparenting; no duplicate transactions; preserve keyboard/focus/disabled/selected. Primary actions visible; local secondary scroll, long text and full equipment/skill state. Scoped owning CSS, no global overrides/!important escalation or arbitrary shrink. Compare clipping, hit targets, contrast and art hierarchy; selected DOM only, visual diff not beauty score. No gameplay or new mockups. Exact-SHA runtime and owner art acceptance required; else OPEN. V2 detail at 0b1142bc.
+S04/08. Input locked mockup + prior/candidate 1280x720, same state if possible; note fixture/hero differences. Decompose ornaments, stage, header, controls, icons, navigation, Royal Crimson materials/typography. Reuse original raster/9-slice; no screenshot-as-UI, generic SVG or dashboard boxes. Map native controls before reparenting; preserve transactions, focus, disabled/selected; visible primary actions, local scroll, full gear/skill state. Owning CSS, no global override or arbitrary shrink. Output real-size screenshot, clipping/hit targets/hierarchy checks; pixel diff not beauty. No gameplay/new mockup. Exact-SHA runtime + owner art approval or OPEN.
