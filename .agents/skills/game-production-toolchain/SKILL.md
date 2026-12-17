@@ -1,7 +1,14 @@
 ---
 name: game-production-toolchain
-description: Use shared on-demand art, map, animation, asset-processing and browser tools for actual game implementation.
+description: Use existing game asset, atlas, image, animation, browser and build tools for scoped production and visual diagnosis; use for asset recovery, UI, VFX and runtime captures.
+metadata:
+  version: "2.0"
 ---
-# Shared game production tools
-Read root AGENTS.md and current scoped authority first. Use the relevant install profile and real commands in tools/game-production/README.md. Retain existing engine/version, gameplay rules, saves, branch ownership and release gates. ImageGen is a ChatGPT capability, not an installable CLI. Phaser/PixiJS are isolated research only; never migrate engine without explicit authorization. No automatic Codex Cloud or extra agents. Preserve approved original art and asset licensing/provenance.
-For visual work: reference -> source art -> alpha/dimension inspection -> sprite/atlas or layered map -> integrate real code -> playable build -> actual browser/runtime screenshots and video -> correct issues. Frame-by-frame animation, no rig unless owner explicitly changes it; align feet/pivots and preserve timing. Use Tiled layers and spawn/collision metadata when relevant; Blender for environment renders. Do not invent gameplay in mockups. Do not count tool smoke as game or art PASS. Use existing focused CI, never add broad QA fan-out. Install only needed profile; full setup is on-demand. Report exact SHA, tools actually used, evidence and blockers.
+# Game production toolchain V2
+- Read AGENTS/NEXT_TASK, then relevant commands in tools/game-production/README.md. Reuse Pillow/OpenCV/rectpack, FFmpeg, ImageMagick, Playwright and production.py; install only needed existing profile. No engine migration, new Studio, automatic Cloud or unreviewed third-party scripts.
+- Inventory only relevant asset paths/IDs; preserve source hashes, alpha, dimensions, license/provenance. Process binary locally/runner, not as base64 text. Extract only selected ZIP members; verify commit-sha and index-sha receipts before labeling evidence. For 9-slice preserve corners and compatible edges, do not cut protected art arbitrarily.
+- Visual work: approved reference -> source asset -> inspect -> integrate authoritative generator/CSS/JS -> canonical build -> real runtime screenshot/video -> targeted correction. Use same viewport, hero/state and asset readiness; note fixture vs player state. No ImageGen when owner art hold applies. No tool-smoke-as-product-PASS.
+- Browser: reuse existing real Playwright controls, capture screenshot and only relevant DOM rects/console errors; don't export full DOM or entire logs. CLI approach is a pattern, not a mandatory new dependency. If local navigation blocked, use existing canonical CI, not security bypass. Do not pretend a generated HTML overlay is a tested build.
+- Debug: reproduce specific fault, read scoped source and failing assertion, distinguish source bug vs stale test vs unrelated gate; patch only demonstrated cause. Preserve all gates and native state; no broad QA fan-out.
+- Frame-by-frame sprites, no rig unless approved; preserve feet/pivots and timing. Tiled layers/spawn/collision only when relevant, Blender for environment renders when authorized. No fabricated missing frames.
+- Report exact source SHA, real commands, asset IDs, actual evidence, pending checks. Keep handoff compact. References: [Playwright CLI](https://github.com/microsoft/playwright-cli), [Superpowers](https://github.com/obra/superpowers), [OpenAI harness engineering](https://openai.com/index/harness-engineering/).
