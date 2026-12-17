@@ -97,9 +97,19 @@ def selftest():
     assert len({x['id'] for x in load(ERRORS)})==len(load(ERRORS))
     for e in load(ERRORS): assert Path(e['test']).is_file(),e
     print('PRODUCTION_CONTROL_SELFTEST_PASS')
+def context_budget():
+    paths=['AGENTS.md','docs/luna-final/NEXT_TASK.md']+[
+        '.agents/skills/'+name+'/SKILL.md' for name in
+        ('ngoalong-luna-final','game-ui-studio','game-production-toolchain')]
+    sizes={p:Path(p).stat().st_size for p in paths}
+    total=sum(sizes.values())
+    ok=total<=8000 and sizes[paths[1]]<=2500
+    emit({'startup_bytes':total,'startup_limit':8000,'handoff_bytes':sizes[paths[1]],
+          'handoff_limit':2500,'files':sizes,'pass':ok})
+    if not ok: raise SystemExit(1)
 def main():
     p=argparse.ArgumentParser(); sub=p.add_subparsers(dest='cmd',required=True)
-    sub.add_parser('state');sub.add_parser('selftest')
+    sub.add_parser('state');sub.add_parser('selftest');sub.add_parser('context')
     for name in ['plan','run']:
         q=sub.add_parser(name);q.add_argument('--base',default='HEAD^');q.add_argument('--head',default='HEAD')
         if name=='run': q.add_argument('--browser',action='store_true')
@@ -107,7 +117,8 @@ def main():
     q=sub.add_parser('doctor');q.add_argument('logs',nargs='+')
     q=sub.add_parser('audit');q.add_argument('domain',choices=['source','assets','runtime','visual','benchmark']);q.add_argument('args',nargs='*')
     a=p.parse_args()
-    if a.cmd=='selftest': selftest()
+    if a.cmd=='context': context_budget()
+    elif a.cmd=='selftest': selftest()
     elif a.cmd=='state':emit(state())
     elif a.cmd=='build':build(a.check)
     elif a.cmd=='doctor':emit(doctor(a.logs))
