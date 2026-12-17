@@ -79,40 +79,64 @@ with sync_playwright() as p:
         page.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
         page.screenshot(path=str(OUT/f"native-mobile-{ms}.png"))
     # Real native high-tier deployment. Only fixture prerequisites are seeded;
-    # use the same troop purchase method, formation and NPC resolver as players.
+    # use the same paid roll, result settlement, formation and NPC resolver as players.
+    # Triệu Vân source 4124 has exact spear/cavalry; never inject a family mapping.
     # Separate battles keep every tier and its exact art directly observable.
     high=[]
     for tier in (5,6,7):
         hp=open_page(browser,width=1280)
         hp.wait_for_function("()=>__NL_ART_D2_QA__?.premium48Ready() && __NL_ART_D2_QA__?.originalChibiReady()",timeout=120000)
         candidates=[u for u in receipt["eligible"] if u["id"] in hd_ids and u["tier"]==tier]
-        chosen=hp.evaluate("""candidates=>{
-          const q=__P2_QA__,c=__NL_CONTENT_C_QA__,g=q.getGame();
-          g.silver=1000000;g.grain=1000000;g.nlClassicA.merit=100000;
+        chosen=hp.evaluate("""({candidates,tier})=>{
+          const q=__P2_QA__,c=__NL_CONTENT_C_QA__,r=__NL_TROOP_ROLL_QA__,g=q.getGame(),owner='zhao';
+          // Prepared visual fixture, not earned progression. Seed only existing
+          // owned hero, currency and gate prerequisites; no troop result.
+          if(!g.roster.includes(owner)){
+            g.roster.push(owner);g.hero[owner]={level:1,xp:0,troops:160};g.troopModes[owner]='cavalry';
+          }
+          g.gold=500;g.silver=1000000;g.grain=1000000;g.nlClassicA.merit=100000;
           g.nlContentC.mobileCommanderLevel=440;g.buildings.barracks=4;
           g.nlCity.levels.nl_city_hall=Math.max(1,g.nlCity.levels.nl_city_hall||0);
-          g.slots=['liu',null,null,null,null,null,null,null,null];
+          g.slots=[owner,null,null,null,null,null,null,null,null];
           q.setGame(g);
-          const initial=q.getGame(),choice=candidates.find(u=>c.mobileTroopChoice('liu',u.id).allowed);
-          if(!choice)throw Error('No eligible tier fixture troop: '+JSON.stringify(candidates.map(u=>c.mobileTroopChoice('liu',u.id))));
-          const quote=c.mobileTroopChoice('liu',choice.id).quote;
-          if(!c.mobileTroopChoose('liu',choice.id))throw Error('Native troop purchase failed');
-          const after=q.getGame();
-          return {id:choice.id,tier:choice.tier,hero:'liu',profile:c.mobileTroopAssigned('liu'),
-             silverDebit:initial.silver-after.silver,meritDebit:initial.nlClassicA.merit-after.nlClassicA.merit,quote,version:after.version};
-        }""",candidates)
+          const info=r.slots(owner);
+          if(!info||info.classification!=='SOURCE_EXACT'||JSON.stringify([...info.types].sort())!=='[2,3]')throw Error('Source-exact Zhao pair unavailable');
+          const type=2,starter=info.slots[type],initial=structuredClone(q.getGame()),accepted=new Set(candidates.map(x=>x.id));
+          if(info.activeType!==type&&!c.mobileTroopChoose(owner,starter))throw Error('Free switch to spear failed');
+          if(q.getGame().gold!==initial.gold)throw Error('Switch debited gold');
+          const attempts=[];
+          // Keep non-HD results through the real settlement path. Do not
+          // narrow the production pool, force RNG or substitute an art ID.
+          for(let i=0;i<16;i++){
+            const quote=r.quote(owner,type,tier),wallet=q.getGame().gold;
+            if(!quote.allowed||!quote.pool.some(id=>accepted.has(id)))throw Error('No eligible art roll: '+JSON.stringify(quote));
+            if(!r.start(owner,type,tier,quote.serial,quote.day,quote.fee))throw Error('Native roll failed');
+            const pending=structuredClone(r.ledger().pending);
+            if(!pending||!quote.pool.includes(pending.result)||wallet-q.getGame().gold!==quote.fee)throw Error('Roll receipt mismatch');
+            if(r.start(owner,type,tier,quote.serial,quote.day,quote.fee)||q.getGame().gold!==wallet-quote.fee)throw Error('Duplicate debit');
+            const keep=accepted.has(pending.result);
+            if(!r.resolve(owner,pending.serial,keep)||r.resolve(owner,pending.serial,keep))throw Error('Settlement/replay mismatch');
+            if(q.getGame().gold!==wallet-quote.fee)throw Error('Unexpected settlement refund/debit');
+            attempts.push({quote,receipt:pending,accepted:keep});
+            if(!keep)continue;
+            const after=q.getGame();
+            return {id:pending.result,tier,hero:owner,profile:c.mobileTroopAssigned(owner),quote,attempts,
+              goldDebit:initial.gold-after.gold,silverDebit:initial.silver-after.silver,meritDebit:initial.nlClassicA.merit-after.nlClassicA.merit,version:after.version};
+          }
+          throw Error('No HD result in 16 genuine rolls; visual fixture not accepted');
+        }""",{"candidates":candidates,"tier":tier})
         assert chosen["version"]==5 and chosen["profile"]["id"]==chosen["id"] and chosen["profile"]["tier"]==tier,chosen
-        assert chosen["silverDebit"]==chosen["quote"]["silver"] and chosen["meritDebit"]==chosen["quote"]["merit"],chosen
+        assert chosen["goldDebit"]==sum(a["quote"]["fee"] for a in chosen["attempts"]) and chosen["silverDebit"]==chosen["meritDebit"]==0,chosen
+        assert chosen["attempts"][-1]["accepted"] and chosen["id"] in hd_ids,chosen
         # R8: real C03 inspector and parade must share the selected original.
         nav=hp.locator('.nav[data-tab="heroes"]:visible')
         if nav.count(): nav.first.click()
         else:
             hp.locator('#rc-open-menu').click()
             hp.locator('#rc-global-menu .nav[data-tab="heroes"]').click()
-        hero_card=hp.locator('.nlh-portrait-card[data-nlh-hero="liu"]:visible')
-        if hero_card.count(): hero_card.first.click()
+        hp.evaluate("id=>__NL_HERO_SYSTEMS_QA__.selectHero(id)",chosen["hero"])
         open_hero_group(hp,'troops')
-        picker=hp.locator('select[data-hero-troop-preview="liu"]')
+        picker=hp.locator('select[data-hero-troop-preview="'+chosen["hero"]+'"]')
         if picker.input_value()!=chosen["id"]:
             hp.locator('.nlh-ux-troop-names summary:visible').click()
             picker.select_option(chosen["id"])
@@ -131,12 +155,12 @@ with sync_playwright() as p:
         hp.screenshot(path=str(OUT/f"native-tier{tier}-formation.png"))
         # Disposable visual fixture: prevent an elite-tier first hit from ending
         # the encounter before the native renderer can be inspected. Only the
-        # in-memory enemy HP pool is seeded; purchase, deployment, event resolver
+        # in-memory enemy HP pool is seeded; retraining, deployment, event resolver
         # and rendering are the production paths. No settlement is requested.
         live=hp.evaluate("""()=>{
           const c=__NL_CONTENT_C_QA__,n=c.nextNpc();
           if(!n||!c.startNpc(n.n.id))throw Error('native NPC deployment failed');
-          const q=__P2_QA__,b=q.debugBattle(),u=b.p.find(x=>x.id==='liu');
+          const q=__P2_QA__,b=q.debugBattle(),u=b.p.find(x=>x.id==='zhao');
           if(!u||!b.e.some(x=>x.hp>0)||b.finished)throw Error('invalid live fixture');
           b.next=Date.now()+999999;
           for(const e of b.e.filter(x=>x.hp>0)){e.maxHp=1000000000;e.hp=e.maxHp;}
@@ -153,7 +177,7 @@ with sync_playwright() as p:
         # clock override only, not gameplay. Do not accept a victory overlay.
         hp.evaluate("()=>{const b=__P2_QA__.debugBattle();b.next=Date.now()+999999}")
         actual_tier=hp.evaluate("""id=>{
-          const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle(),u=b.p.find(u=>u.id==='liu');
+          const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle(),u=b.p.find(u=>u.id==='zhao');
           if(!u||String(u.nlMobileTroop?.id)!==id)throw Error('Native deployed ID mismatch');
           const before=JSON.stringify(q.getGame()),units=JSON.stringify([b.p,b.e]),events=b.events.length;
           const m0=d.metrics().originalById[id]||0;
@@ -165,7 +189,7 @@ with sync_playwright() as p:
         assert actual_tier["tier"]==tier and actual_tier["id"]==chosen["id"] and actual_tier["draws"]>0 and all(actual_tier[k] for k in ("exact","save","units","events")),actual_tier
         assert hp.evaluate("()=>!__P2_QA__.debugBattle()?.finished"),"Battle ended before live evidence"
         hp.screenshot(path=str(OUT/f"native-tier{tier}-combat.png"))
-        high.append({"purchase":chosen,"combat":actual_tier,"liveFixture":live})
+        high.append({"retraining":chosen,"combat":actual_tier,"liveFixture":live})
         hp.close()
     (OUT/"high-tier-native-report.json").write_text(json.dumps(high,ensure_ascii=False,indent=2))
     assert not errors,errors
