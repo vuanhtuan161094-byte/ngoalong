@@ -104,6 +104,15 @@ def selftest():
     assert route('Save v5 transaction')['selected']==['ngoalong-luna-final']
     assert route('mỹ thuật mockup')['selected']==['ngoalong-luna-final','game-ui-studio']
     assert route('unknown topic')['needs_discovery']
+    receipt=load(ROOT/'docs/luna-final/HARNESS_V3_EXECUTION_B03.json')
+    assert execution_gate(receipt)['pass']
+    assert not execution_gate({**receipt,'loaded':[]})['pass']
+    assert not execution_gate({**receipt,'outcome':'planned','requested':'execute'})['pass']
+    assert not execution_gate({**receipt,'outcome':'blocked','blocker':{'kind':'github','detail':'unsupported claim'}})['pass']
+    assert not execution_gate({**receipt,'options':[]})['pass']
+    assert not execution_gate({**receipt,'repeated':[{'task':'repeat CI848'}]})['pass']
+    assert not execution_gate({**receipt,'visual':'accepted'})['pass']
+    print('EXECUTION_GATE_SELFTEST_PASS')
     print('PRODUCTION_CONTROL_SELFTEST_PASS')
 def route(task):
     """Metadata-only advisory route; never executes game or external skills."""
@@ -137,9 +146,53 @@ def context_budget(task=None):
     emit({'startup_bytes':total,'startup_limit':8000,'handoff_bytes':sizes[paths[1]],
           'handoff_limit':2500,'files':sizes,'route':selected,'pass':ok})
     if not ok: raise SystemExit(1)
+def execution_gate(receipt):
+    """Structural handoff check; does not authenticate self-reported evidence."""
+    errors=[]
+    def require(condition,message):
+        if not condition: errors.append(message)
+    task=receipt.get('task')
+    require(isinstance(task,str) and bool(task.strip()),'task missing')
+    expected=route(task)['load']+['.agents/skills/registry.json'] if isinstance(task,str) and task.strip() else []
+    loaded=receipt.get('loaded',[])
+    require(isinstance(loaded,list) and all(p in loaded for p in expected),'required skill/checkpoint not loaded')
+    require(bool(re.fullmatch(r'[0-9a-f]{40}',str(receipt.get('head','')))),'baseline HEAD missing')
+    require(receipt.get('mode') in ('checkout','connector'),'execution mode missing')
+    requested=receipt.get('requested')
+    outcome=receipt.get('outcome')
+    require(requested in ('execute','review','plan'),'request kind missing')
+    require(outcome in ('changed','verified','blocked','planned'),'outcome missing')
+    require(outcome!='planned' or requested=='plan','plan substituted for requested action')
+    access=receipt.get('access',{})
+    require(access.get('read') in ('ok','error','unavailable'),'actual access probe missing')
+    require(access.get('write') in ('allowed','denied','unknown'),'write permission missing')
+    require(bool(access.get('probe')),'access probe evidence missing')
+    blocker=receipt.get('blocker',{})
+    if outcome=='blocked':
+        require(bool(blocker.get('detail')),'blocker evidence missing')
+        if blocker.get('kind')=='github':
+            require(access.get('read')!='ok' or access.get('write')!='allowed' or bool(access.get('failure')),'unsupported GitHub blocker')
+    if outcome=='changed':
+        require(bool(receipt.get('changes')) and bool(re.fullmatch(r'[0-9a-f]{40}',str(receipt.get('commit','')))),'change receipt missing')
+    evidence=receipt.get('evidence',[])
+    require(isinstance(evidence,list) and (outcome not in ('changed','verified') or bool(evidence)),'evidence missing')
+    require(isinstance(receipt.get('reused'),list),'reused evidence not recorded')
+    repeated=receipt.get('repeated',[])
+    require(isinstance(repeated,list) and all(isinstance(x,dict) and x.get('reason') for x in repeated),'repeat work without reason')
+    visual=receipt.get('visual','not_applicable')
+    require(visual in ('open','accepted','not_applicable'),'visual status invalid')
+    if visual=='accepted':
+        require(bool(receipt.get('owner_approval')) and bool(receipt.get('visual_evidence')),'beauty acceptance unsupported')
+    options=receipt.get('options',[])
+    require(isinstance(options,list) and len(options)>=2 and all(isinstance(o,dict) and o.get('id') and o.get('action') for o in options),'next options missing')
+    if isinstance(options,list) and all(isinstance(o,dict) for o in options):
+        require(len({o.get('id') for o in options})==len(options) and sum(o.get('recommended') is True for o in options)==1,'options need distinct IDs and one recommendation')
+    return {'pass':not errors,'errors':errors,'scope':'structural only; evidence/permissions/beauty need independent verification'}
+
 def main():
     p=argparse.ArgumentParser(); sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('state');sub.add_parser('selftest')
+    q=sub.add_parser('execution');q.add_argument('receipt')
     q=sub.add_parser('context');q.add_argument('--task')
     q=sub.add_parser('route');q.add_argument('--task',required=True)
     for name in ['plan','run']:
@@ -152,6 +205,9 @@ def main():
     if a.cmd=='context': context_budget(a.task)
     elif a.cmd=='route': emit(route(a.task))
     elif a.cmd=='selftest': selftest()
+    elif a.cmd=='execution':
+        result=execution_gate(load(a.receipt));emit(result)
+        if not result['pass']: raise SystemExit(1)
     elif a.cmd=='state':emit(state())
     elif a.cmd=='build':build(a.check)
     elif a.cmd=='doctor':emit(doctor(a.logs))
