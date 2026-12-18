@@ -2,6 +2,7 @@
 """Bounded production controller. Local tools only; no implicit push or full CI."""
 import argparse, hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
+import asset_persistence
 ROOT=Path(__file__).resolve().parents[3]
 os.chdir(ROOT)
 HERE=Path(__file__).resolve().parent
@@ -40,6 +41,8 @@ def plan(paths):
     d=classify(paths)
     return {'paths':paths,'domains':d,'runtime':bool(set(d)&{'hero','combat','item','integration','asset'}),'regressions':[e['id'] for e in load(ERRORS) if e['domain'] in d],'full':'explicit milestone only'}
 def build(check=False):
+    result=asset_persistence.admission(ROOT);emit(result)
+    if not result['pass']: raise SystemExit(1)
     scripts=['validate_ngoalong_data.py','nl_hero_runtime_assets.py','build_ngoa_long_mode.py','build_ngoa_long_r03.py','build_ngoa_long_r04.py','build_ngoa_long_items_v1.py']
     for s in scripts:
         if check and s.startswith('build_'): continue
@@ -112,6 +115,10 @@ def selftest():
     assert not execution_gate({**receipt,'options':[]})['pass']
     assert not execution_gate({**receipt,'repeated':[{'task':'repeat CI848'}]})['pass']
     assert not execution_gate({**receipt,'visual':'accepted'})['pass']
+    asset_persistence.selftest()
+    if os.getenv('GITHUB_ACTIONS')=='true':
+        result=asset_persistence.admission(ROOT);emit(result)
+        if not result['pass']: raise SystemExit(1)
     print('EXECUTION_GATE_SELFTEST_PASS')
     print('PRODUCTION_CONTROL_SELFTEST_PASS')
 def route(task):
@@ -183,6 +190,21 @@ def execution_gate(receipt):
     require(visual in ('open','accepted','not_applicable'),'visual status invalid')
     if visual=='accepted':
         require(bool(receipt.get('owner_approval')) and bool(receipt.get('visual_evidence')),'beauty acceptance unsupported')
+    # Art production handoff must pass persisted batch evidence, not a text claim.
+    art_task=bool(isinstance(task,str) and re.search(r'asset|render|mỹ thuật|art production|display art|master|atlas|sprite',task,re.I))
+    art_change=any(isinstance(x,str) and x.startswith(('assets/','source_archive/')) for x in receipt.get('changes',[]) if isinstance(receipt.get('changes'),list))
+    if (art_task or art_change or receipt.get('asset_batch')) and outcome in ('changed','verified') and requested!='plan':
+        batch_path=receipt.get('asset_batch')
+        require(isinstance(batch_path,str) and batch_path.startswith(asset_persistence.BATCH_DIR+'/'),'durable asset batch manifest required')
+        if isinstance(batch_path,str) and batch_path.startswith(asset_persistence.BATCH_DIR+'/'):
+            try:
+                batch=json.loads(asset_persistence.committed(ROOT,batch_path))
+                closure=outcome=='verified' or visual=='accepted' or receipt.get('asset_complete') is True
+                gate=asset_persistence.verify_batch(ROOT,batch,closure=closure)
+                require(gate['pass'],'asset persistence: '+'; '.join(gate['errors']))
+                if batch.get('stage')!='accepted': require(visual=='open' and not closure,'asset runtime acceptance pending')
+            except (ValueError,KeyError,OSError,subprocess.CalledProcessError) as exc:
+                require(False,'asset persistence: '+str(exc))
     options=receipt.get('options',[])
     require(isinstance(options,list) and len(options)>=2 and all(isinstance(o,dict) and o.get('id') and o.get('action') for o in options),'next options missing')
     if isinstance(options,list) and all(isinstance(o,dict) for o in options):
@@ -193,6 +215,7 @@ def main():
     p=argparse.ArgumentParser(); sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('state');sub.add_parser('selftest')
     q=sub.add_parser('execution');q.add_argument('receipt')
+    q=sub.add_parser('asset-persistence');q.add_argument('--base');q.add_argument('--batch');q.add_argument('--accept',action='store_true')
     q=sub.add_parser('context');q.add_argument('--task')
     q=sub.add_parser('route');q.add_argument('--task',required=True)
     for name in ['plan','run']:
@@ -207,6 +230,11 @@ def main():
     elif a.cmd=='selftest': selftest()
     elif a.cmd=='execution':
         result=execution_gate(load(a.receipt));emit(result)
+        if not result['pass']: raise SystemExit(1)
+    elif a.cmd=='asset-persistence':
+        if a.accept and not a.batch: p.error('--accept requires --batch')
+        result=asset_persistence.verify_batch(ROOT,json.loads(asset_persistence.committed(ROOT,a.batch)),closure=a.accept) if a.batch else asset_persistence.admission(ROOT,base=a.base)
+        emit(result)
         if not result['pass']: raise SystemExit(1)
     elif a.cmd=='state':emit(state())
     elif a.cmd=='build':build(a.check)
