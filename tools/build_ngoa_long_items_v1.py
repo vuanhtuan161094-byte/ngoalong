@@ -305,8 +305,9 @@ def payload(private_wly2=None) -> str:
     raster_d4["premium48"] = build_pack(ROOT)
     from nl_original_chibi_pack import build_pack as original_chibi_pack, build_display_pack
     raster_d4["originalChibi"] = original_chibi_pack(ROOT)
-    raster_d4["troopDisplay"] = build_display_pack(ROOT)
-    print("B03_DISPLAY_MASTER_RECEIPT",json.dumps({sid:{k:v for k,v in u.items() if k!="frames"} for sid,u in raster_d4["troopDisplay"].items()},ensure_ascii=False))
+    raster_d4["troopDisplay"] = build_display_pack(ROOT,raster_d4["originalChibi"])
+    print("B03_DISPLAY_MASTER_RECEIPT",json.dumps({sid:{k:v for k,v in u.items() if k!="frames"} for sid,u in raster_d4["troopDisplay"].items() if u["binding"]=="master-display-id"},ensure_ascii=False))
+    print("B03_DISPLAY_HD_RECEIPT",json.dumps({sid:{k:v for k,v in u.items() if k!="frames"} for sid,u in raster_d4["troopDisplay"].items() if u["binding"]=="hd-derivative-display-id"},ensure_ascii=False))
     assert art_d2.count("__NL_D4_RASTER__") == 1
     art_d2 = art_d2.replace("__NL_D2_SHEETS__", js_json(art_sheets)).replace("__NL_D2_FX__", js_json(art_fx)).replace("__NL_D4_RASTER__", js_json(raster_d4))
     city_dir = ROOT / "assets/ngoalong/original"

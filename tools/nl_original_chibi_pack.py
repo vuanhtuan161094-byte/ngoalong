@@ -146,8 +146,8 @@ def build_pack(root:Path):
 
 
 
-def build_display_pack(root:Path):
-    """Batch display-only Idle crops from registry-verified original bytes; no resampling."""
+def build_display_pack(root:Path, original_chibi):
+    """Display-only crops: original masters first, verified existing HD derivatives second."""
     from io import BytesIO
     from PIL import Image
     ledger=json.loads((root/"docs/art/troop_sprite_recovery_20261214.json").read_text(encoding="utf-8"))
@@ -206,4 +206,35 @@ def build_display_pack(root:Path):
                       "crop":list(crop),"dimensions":list(display.size),
                       "frames":{"idle_00":base64.b64encode(data).decode("ascii")}}
     assert set(out)==expected
+    # Existing R7 HD frame bytes were validated by build_pack, not original masters.
+    hd_ids={sid for sid,row in rows.items()
+            if row["pack"]=="FACTORY_R6" and row["assetLayers"]["combat"].get("active",{}).get("cell")==[192,192]}
+    assert len(hd_ids)==76
+    assert hd_ids=={sid for sid,m in original_chibi.items() if m.get("pack")=="FACTORY_R6" and m.get("cell")==[192,192]}
+    for sid in sorted(hd_ids-expected,key=int):
+        row=rows[sid]; m=original_chibi[sid]
+        assert row["binding"]=="original-source-id" and m["sourceId"]==sid and m["id"]==row["modelId"],sid
+        assert m["format"]=="webp" and m["cell"]==[192,192],sid
+        source=base64.b64decode(m["frames"]["idle_00"],validate=True)
+        source_hash=hashlib.sha256(source).hexdigest()
+        with Image.open(BytesIO(source)) as im:
+            assert im.format=="WEBP" and im.size==(192,192) and "A" in im.getbands(),sid
+            tile=im.convert("RGBA")
+        bb=tile.getchannel("A").getbbox()
+        assert bb,sid
+        crop=(max(0,bb[0]-2),max(0,bb[1]-2),min(tile.width,bb[2]+2),min(tile.height,bb[3]+2))
+        display=tile.crop(crop)
+        assert display.width<=192 and display.height<=192,sid
+        buf=BytesIO()
+        display.save(buf,format="PNG",optimize=True,compress_level=9)
+        data=buf.getvalue()
+        with Image.open(BytesIO(data)) as check:
+            assert check.convert("RGBA").tobytes()==display.tobytes(),sid
+        out[sid]={"sourceId":sid,"modelId":row["modelId"],"pack":row["pack"],
+                  "binding":"hd-derivative-display-id","pose":"idle_00","format":"png",
+                  "sourceDerivativeSha256":source_hash,"sourceCell":[192,192],
+                  "sha256":hashlib.sha256(data).hexdigest(),"crop":list(crop),
+                  "dimensions":list(display.size),"frames":{"idle_00":base64.b64encode(data).decode("ascii")}}
+    assert set(out)==expected|hd_ids
+    assert sum(v["binding"]=="hd-derivative-display-id" for v in out.values())==len(hd_ids-expected)
     return out

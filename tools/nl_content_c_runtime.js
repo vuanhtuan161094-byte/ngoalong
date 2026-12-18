@@ -6523,7 +6523,7 @@ function nlA02MilitiaClaim(){
  // Combat preview. Catalogue references never become master-derived art.
  function nlDisplayTroopIllustration(t,cls=''){
   const a=window.__NL_TROOP_DISPLAY_IMAGE__?.(t.id);
-  return a?.sourceId===String(t.id)?'<img class="nl-troop-display-art '+esc(cls)+'" data-display-troop-id="'+esc(t.id)+'" data-troop-art-binding="master-display-id" data-troop-art-model="'+esc(a.modelId)+'" data-troop-art-pack="'+esc(a.pack)+'" data-display-master-sha256="'+esc(a.masterSha256)+'" data-display-sha256="'+esc(a.sha256)+'" src="'+a.src+'" alt="'+esc(t.name)+'" draggable="false">':'';
+  return a?.sourceId===String(t.id)?'<img class="nl-troop-display-art '+esc(cls)+'" data-display-troop-id="'+esc(t.id)+'" data-troop-art-binding="'+esc(a.binding)+'" data-troop-art-model="'+esc(a.modelId)+'" data-troop-art-pack="'+esc(a.pack)+'"'+(a.masterSha256?' data-display-master-sha256="'+esc(a.masterSha256)+'"':' data-display-derivative-sha256="'+esc(a.sourceDerivativeSha256)+'"')+' data-display-sha256="'+esc(a.sha256)+'" src="'+a.src+'" alt="'+esc(t.name)+'" draggable="false">':'';
  }
  function nlFeaturedTroopIllustration(t,cls=''){
   return nlDisplayTroopIllustration(t,cls)||nlCombatTroopIllustration(t,cls);
@@ -6540,7 +6540,7 @@ function nlA02MilitiaClaim(){
  function nlA02Parade(t,role,detail=false){
   const display=nlDisplayTroopIllustration(t,'nl-a02-source-portrait'),original=nlExactTroopIllustration(t,'nl-a02-source-portrait'),portrait=display||original||(role?nlCombatTroopIllustration(t,'nl-a02-source-portrait'):nlA02Portrait(t)),pose=detail?'idle':nlA02Pose;
   return '<div class="nl-a02-parade'+(detail?' nl-a02-parade-detail':'')+'" data-a02-preview-id="'+esc(t.id)+'"><figure class="nl-a02-identity">'+
-   '<div class="nl-a02-identity-art">'+(portrait||'<span class="nl-a02-no-art">Chưa có ảnh nguồn</span>')+'</div><figcaption>'+esc(t.name)+'</figcaption><small>'+(display?'Ảnh gốc · Idle':original?'Chibi gốc đúng ID':role?'Model Combat':portrait?'Ảnh nguồn tham chiếu':'Chưa có ảnh nguồn')+'</small></figure>'+
+   '<div class="nl-a02-identity-art">'+(portrait||'<span class="nl-a02-no-art">Chưa có ảnh nguồn</span>')+'</div><figcaption>'+esc(t.name)+'</figcaption><small>'+(display?(window.__NL_TROOP_DISPLAY_IMAGE__?.(t.id)?.binding==='master-display-id'?'Ảnh gốc · Idle':'HD · Idle'):original?'Chibi gốc đúng ID':role?'Model Combat':portrait?'Ảnh nguồn tham chiếu':'Chưa có ảnh nguồn')+'</small></figure>'+
    '<div class="nl-a02-parade-scene">'+(role?'<canvas class="nlh-stage-troop '+(detail?'nl-a02-detail-squad':'nl-a02-squad')+'" width="420" height="260" data-premium-troop="'+esc(role)+'" data-a02-troop-id="'+esc(t.id)+'" data-nl-a02-pose="'+esc(pose)+'" role="img" aria-label="'+esc('Duyệt binh '+t.name)+'"></canvas>':'')+
    '<span class="nl-a02-art-note">'+(role?'Đang nạp chibi…':'Chưa có sprite thủy quân')+'</span></div></div>';
  }

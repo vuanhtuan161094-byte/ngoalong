@@ -103,9 +103,10 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
  // Display-only derivative. Combat pack, originalModel and pose selection are unchanged.
  window.__NL_TROOP_DISPLAY_IMAGE__=id=>{
   const sid=String(id??''),m=raster.troopDisplay?.[sid];
-  if(!m||m.sourceId!==sid||m.binding!=='master-display-id')return null;
+  if(!m||m.sourceId!==sid||!['master-display-id','hd-derivative-display-id'].includes(m.binding))return null;
   return {src:'data:image/png;base64,'+m.frames.idle_00,sourceId:sid,modelId:m.modelId,pack:m.pack,
-   binding:m.binding,masterSha256:m.masterSha256,sha256:m.sha256,dimensions:[...m.dimensions],crop:[...m.crop]};
+   binding:m.binding,masterSha256:m.masterSha256||null,sourceDerivativeSha256:m.sourceDerivativeSha256||null,
+   sha256:m.sha256,dimensions:[...m.dimensions],crop:[...m.crop]};
  };
  // R8: exact original Idle raster, never borrowed from another ID.
  window.__NL_TROOP_ORIGINAL_IMAGE__=id=>{

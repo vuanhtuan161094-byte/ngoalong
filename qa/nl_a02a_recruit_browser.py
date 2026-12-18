@@ -185,7 +185,7 @@ def main():
   art_check=page.evaluate("""p=>['old','result'].every((key,i)=>{
     const id=String(p[key]),box=document.querySelector('#nl-troop-roll-dialog [data-c03-state="'+(i?'new':'old')+'"]');
     const display=window.__NL_TROOP_DISPLAY_IMAGE__?.(id),im=box?.querySelector('img[data-display-troop-id]');
-    if(display)return !!im&&im.dataset.displayTroopId===id&&im.dataset.troopArtBinding==='master-display-id'&&im.dataset.troopArtModel===display.modelId&&im.dataset.displayMasterSha256===display.masterSha256&&im.dataset.displaySha256===display.sha256&&im.getAttribute('src')===display.src&&im.naturalWidth===display.dimensions[0]&&im.naturalHeight===display.dimensions[1]&&Math.max(im.naturalWidth,im.naturalHeight)>128;
+    if(display)return !!im&&im.dataset.displayTroopId===id&&im.dataset.troopArtBinding===display.binding&&im.dataset.troopArtModel===display.modelId&&(display.binding==='master-display-id'?(im.dataset.displayMasterSha256===display.masterSha256&&Math.max(im.naturalWidth,im.naturalHeight)>128):(display.binding==='hd-derivative-display-id'&&!im.hasAttribute('data-display-master-sha256')&&im.dataset.displayDerivativeSha256===display.sourceDerivativeSha256&&Math.max(im.naturalWidth,im.naturalHeight)<=192))&&im.dataset.displaySha256===display.sha256&&im.getAttribute('src')===display.src&&im.naturalWidth===display.dimensions[0]&&im.naturalHeight===display.dimensions[1];
     if(im)return false;
     const c=box?.querySelector('canvas[data-combat-preview-id]'),role=c?.dataset.combatPreviewRole;
     const expected=window.__NL_TROOP_ART_IDENTITY__({troop:role,nlMobileTroop:{id}},{preferOriginal:true});
@@ -193,7 +193,7 @@ def main():
     const alpha=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
     return alpha.some((v,i)=>i%4===3&&v>24);
   })""",pending)
-  check("B03 pending modal exact master display or combat art parity",art_check)
+  check("B03 pending modal exact display or combat art parity",art_check)
   check("B03 saved roll does not replay reveal",dialog.get_attribute("data-roll-reveal") is None)
   page.screenshot(path=str(out/"B03-hero-roll-pending.png"))
   dialog.locator('[data-nl-roll-resolve="keep"]').click()

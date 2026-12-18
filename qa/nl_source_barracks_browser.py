@@ -84,8 +84,21 @@ def run():
     assert page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")==before
     print("PASS DTA02 native Barracks candidates 16/17/20",flush=True)
     receipt=json.loads((ROOT/"assets/ngoalong/troops_factory_r6/manifest.json").read_text(encoding="utf-8"))
+    hd_manifest=json.loads((ROOT/"assets/ngoalong/troops_factory_r6/hd-manifest.json").read_text(encoding="utf-8"))
+    hd_rows={}
+    for entry in hd_manifest["files"]:
+     payload=json.loads((ROOT/"assets/ngoalong/troops_factory_r6"/entry["name"]).read_text(encoding="utf-8"))
+     for u in payload["units"]:
+      assert u["id"] not in hd_rows
+      hd_rows[u["id"]]={"id":u["id"],"sha256":u["sha256"]["idle_00"],"tier":u["tier"]}
+    assert len(hd_rows)==76
+    # Read-only resolver identities; reuse existing three HD tier captures.
+    hd_receipt=page.evaluate("""rows=>rows.map(u=>{const a=window.__NL_TROOP_DISPLAY_IMAGE__(u.id),b=window.__NL_TROOP_ORIGINAL_IMAGE__(u.id);if(!a||a.binding!=='hd-derivative-display-id'||a.masterSha256||a.sourceId!==u.id||a.modelId!=='factory_r6_'+u.id||a.sourceDerivativeSha256!==u.sha256||!b||b.sourceId!==u.id||Math.max(...a.dimensions)>192)return null;const {src,...meta}=a;return meta;})""",list(hd_rows.values()))
+    assert len(hd_receipt)==76 and all(hd_receipt),hd_receipt
+    (ROOT/'qa'/'B03-display-hd-receipt.json').write_text(json.dumps(hd_receipt,indent=2),encoding="utf-8")
+    print("PASS B03 existing HD display resolver 76 exact IDs; original master debt unchanged",flush=True)
     for tier in range(1,8):
-     unit=next(x for x in receipt["eligible"] if x["tier"]==tier)
+     unit=next(x for x in receipt["eligible"] if x["tier"]==tier and (tier<5 or x["id"] in hd_rows))
      sid,name=unit["id"],unit["name"]
      search.fill(name);search.press("Tab")
      card=page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible')
@@ -93,6 +106,8 @@ def run():
      page.wait_for_function("""id=>{const card=[...document.querySelectorAll('.nl-a02-card')].find(x=>x.dataset.nlcA02Preview===id&&x.offsetWidth);const c=card?.querySelector('canvas'),im=card?.querySelector('img.nl-a02-source-portrait');return c?.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02ArtModel==='factory_r6_'+id&&c.dataset.a02Painted==='1'&&im?.dataset.sourceIconId===id&&im.complete&&im.naturalWidth>0;}""",arg=sid,timeout=15000)
      card.click()
      page.wait_for_function("""id=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtModel==='factory_r6_'+id&&c.dataset.a02Painted==='9';}""",arg=sid,timeout=15000)
+     if tier>=5:
+      page.wait_for_function("""id=>{const a=window.__NL_TROOP_DISPLAY_IMAGE__(id),im=document.querySelector('.nl-a02-stage .nl-a02-parade img[data-display-troop-id]');return !!a&&im?.dataset.displayTroopId===id&&im.dataset.troopArtBinding==='hd-derivative-display-id'&&!im.hasAttribute('data-display-master-sha256')&&im.dataset.displayDerivativeSha256===a.sourceDerivativeSha256&&im.dataset.displaySha256===a.sha256&&im.getAttribute('src')===a.src&&im.complete&&im.naturalWidth===a.dimensions[0]&&im.naturalHeight===a.dimensions[1]&&getComputedStyle(im).objectFit==='scale-down';}""",arg=sid,timeout=15000)
      page.screenshot(path=str(ROOT/'qa'/f'wly2-barracks-factory-tier{tier}-{sid}.png'),full_page=False)
     assert page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")==before
     print("PASS FACTORY_R6 real Barracks sample each tier",flush=True)
