@@ -148,8 +148,29 @@ def main():
   quote=page.evaluate("(t)=>__NL_TROOP_ROLL_QA__.quote('zhao',t,1)",info["activeType"])
   check("B03 first real roll quote",quote["allowed"] and quote["fee"]==5 and bool(quote["pool"]))
   page.screenshot(path=str(out/"B03-barracks-roll-quote.png"))
+  # Observe real CSS animation on the existing paid roll, not a forced result or replay.
+  page.emulate_media(reduced_motion="no-preference")
+  page.evaluate("""()=>{
+    window.__B03_ROLL_MOTION_EVIDENCE__={events:[],samples:[]};
+    const trace=window.__B03_ROLL_MOTION_EVIDENCE__;
+    for(const kind of ['animationstart','animationend'])document.addEventListener(kind,e=>{
+      if(!e.target.matches('#nl-troop-roll-dialog[data-roll-reveal="1"] [data-c03-state="new"] .rc-b03-roll-figure')||!['nlRollReveal','nlRollAura'].includes(e.animationName))return;
+      trace.events.push({event:kind,name:e.animationName,elapsed:e.elapsedTime});
+      if(kind==='animationstart'&&e.animationName==='nlRollReveal'){
+        const started=performance.now();
+        const frame=now=>{const s=getComputedStyle(e.target);trace.samples.push({ms:Math.round(now-started),transform:s.transform,filter:s.filter});if(now-started<680&&e.target.isConnected)requestAnimationFrame(frame);};
+        requestAnimationFrame(frame);
+      }
+    });
+  }""")
   dialog.locator('[data-nl-roll-start]').click()
   pending=page.evaluate("__NL_TROOP_ROLL_QA__.ledger().pending")
+  page.wait_for_function("""()=>{const t=window.__B03_ROLL_MOTION_EVIDENCE__;return t?.events.some(e=>e.event==='animationend'&&e.name==='nlRollReveal')&&t.events.some(e=>e.event==='animationend'&&e.name==='nlRollAura')&&t.samples.some(s=>s.ms>=580)}""",timeout=10000)
+  motion=page.evaluate("window.__B03_ROLL_MOTION_EVIDENCE__")
+  check("B03 fresh roll actual reveal motion",any(s["transform"]!="none" and s["transform"]!="matrix(1, 0, 0, 1, 0, 0)" for s in motion["samples"]) and any(e["event"]=="animationstart" and e["name"]=="nlRollReveal" for e in motion["events"]))
+  import json
+  (out/"B03-roll-motion-receipt.json").write_text(json.dumps(motion,indent=2),encoding="utf-8")
+  page.screenshot(path=str(out/"B03-roll-fresh-settled.png"))
   check("B03 debit once and valid result",pending["result"] in quote["pool"] and page.evaluate("__P2_QA__.getGame().gold")==before-5)
   check("B03 stale quote cannot debit twice",not page.evaluate("q=>__NL_TROOP_ROLL_QA__.start(q.id,q.type,q.tier,q.serial,q.day,q.fee)",quote) and page.evaluate("__P2_QA__.getGame().gold")==before-5)
   page.reload(wait_until="domcontentloaded")
@@ -167,6 +188,7 @@ def main():
     return (art?.dataset.troopArtBinding==='source-icon'&&art.dataset.sourceIconId===id)||(art?.dataset.troopArtBinding==='missing'&&art.dataset.troopArtId===id);
   })""",pending)
   check("B03 pending modal exact art binding",art_check)
+  check("B03 saved roll does not replay reveal",dialog.get_attribute("data-roll-reveal") is None)
   page.screenshot(path=str(out/"B03-hero-roll-pending.png"))
   dialog.locator('[data-nl-roll-resolve="keep"]').click()
   check("B03 keep old no refund",page.evaluate("__NL_TROOP_ROLL_QA__.slots('zhao').activeId")==info["activeId"] and page.evaluate("__P2_QA__.getGame().gold")==before-5)
