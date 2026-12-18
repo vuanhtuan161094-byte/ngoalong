@@ -3305,8 +3305,14 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  #app.nl-rc-v3 #view .nlh-ux-troop-browser,#app.nl-rc-v3 #view .nlh-ux-troop-inspector{min-width:0!important;min-height:0!important;overflow:auto!important;scrollbar-width:thin!important}
  #app.nl-rc-v3 #view .nlh-ux-troop-browser{padding:3px 6px 3px 0!important;border-right:1px solid #936e4855!important}
  #app.nl-rc-v3 #view .nlh-ux-troop-browser .nlh-ux-troop-cards{grid-template-columns:minmax(0,1fr)!important}
- #app.nl-rc-v3 #view .nlh-ux-troop-inspector{display:flex!important;flex-direction:column!important;gap:5px!important;padding-right:2px!important}
- #app.nl-rc-v3 #view .nlh-ux-troop-inspector>*{flex-shrink:0!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector{display:grid!important;grid-template-rows:minmax(0,1fr) auto!important;gap:6px!important;padding:3px 4px 3px 6px!important;overflow:hidden!important;box-sizing:border-box!important;border:1px solid #a57e545e;border-radius:4px;background:var(--rc-v3-corner,none) right top/32px 32px no-repeat,linear-gradient(145deg,#472b35a6,#24151fc9)!important}
+ #app.nl-rc-v3 #view .nlh-ux-troop-inspector>.rc-b03-inspector-scroll{min-height:0;min-width:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:5px;padding:3px 3px 4px}
+ #app.nl-rc-v3 #view .rc-b03-inspector-scroll>*{flex-shrink:0!important}
+ #app.nl-rc-v3 #view .rc-b03-inspector-actions{min-width:0;display:grid;gap:4px;align-content:start;padding:6px 3px 1px;border-top:1px solid #c9a06a88}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-inspector-actions .rc-c03-switch{min-height:38px!important;background:linear-gradient(90deg,#29151a1a,#2e172977 45%,#2e172977 55%,#29151a1a),var(--rc-b03-action,var(--rc-v3-title-plaque,none)) center/100% 100% no-repeat,#542b35!important;color:#fff1c9!important;border-color:#b99160!important;text-shadow:0 1px 3px #1b0b10!important;font:600 16px/1.2 "Viaoda Libre",Georgia,serif!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-inspector-actions .rc-c03-switch:focus-visible{outline:2px solid #ffe3a4;outline-offset:-3px}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-inspector-actions .rc-c03-cost{margin:0!important}
+ #app#app.nl-rc-v3[data-e04-ui="royal-crimson"]:has(#view .nlh-root[data-premium-system="troops"]) #rc-bottom-dock .nav.active{background:linear-gradient(90deg,#34181c22,#34181c8c 50%,#34181c22),var(--rc-b03-action,var(--rc-v3-title-plaque,none)) center/100% 100% no-repeat,#542b35!important;color:#fff1c9!important}
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector .rc-c03-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector .rc-c03-stat{min-height:39px!important;padding:4px 6px!important}
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector .rc-c03-switch{position:static!important;bottom:auto!important;z-index:auto!important}
@@ -4394,7 +4400,7 @@ dialog#nl-troop-roll-dialog::backdrop{background:#140a13a8}
 #nl-troop-roll-dialog *,#nl-troop-roll-dialog *::before,#nl-troop-roll-dialog *::after{box-sizing:border-box}
 #nl-troop-roll-dialog .rc-b03-roll-head{display:flex;align-items:center;gap:8px;justify-content:space-between;
  min-height:48px;margin:0 0 15px;padding:7px 9px 8px;
- background:var(--rc-b03-banner,var(--rc-v3-title-plaque,none)) center/100% 100% no-repeat,linear-gradient(90deg,#45202e,#6a2b38,#45202e);
+ background:linear-gradient(90deg,transparent,#321720c9 20%,#321720e0 50%,#321720c9 80%,transparent),var(--rc-b03-banner,var(--rc-v3-title-plaque,none)) center/100% 100% no-repeat,linear-gradient(90deg,#45202e,#6a2b38,#45202e);
  border-bottom:1px solid #c49a65}
 #nl-troop-roll-dialog .rc-b03-roll-head h3{flex:1;min-width:0;margin:0;color:#fff1d0;
  font:600 22px/1.2 "Viaoda Libre",Georgia,serif;text-align:center;text-shadow:0 2px 4px #180910}
@@ -4405,7 +4411,7 @@ dialog#nl-troop-roll-dialog::backdrop{background:#140a13a8}
 #nl-troop-roll-dialog button[data-nl-roll-close]{flex:0 0 auto;padding:5px 10px;min-height:30px;font-size:12px}
 #nl-troop-roll-dialog button[data-nl-roll-start],#nl-troop-roll-dialog button[data-nl-roll-resolve="accept"]{
  min-height:42px;padding:8px 24px;color:#fff0c8;border:1px solid #e2b66c;
- background:var(--rc-b03-action,none) center/100% 100% no-repeat,linear-gradient(180deg,#9b532c,#54262b);
+ background:linear-gradient(90deg,transparent,#351922b8 27%,#351922b8 73%,transparent),var(--rc-b03-action,none) center/100% 100% no-repeat,linear-gradient(180deg,#9b532c,#54262b);
  box-shadow:inset 0 1px #ffe9a366}
 #nl-troop-roll-dialog button[data-nl-roll-start]{display:block;margin:14px auto 0;min-width:210px}
 #nl-troop-roll-dialog button:hover:not(:disabled){filter:brightness(1.15)}
