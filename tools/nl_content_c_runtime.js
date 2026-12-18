@@ -947,21 +947,29 @@ function mobileTroopRollDialog(id,type=null,tier=null){
  const ledger=mobileTroopRollLedger(),pending=ledger?.pending;
  if(pending)id=pending.heroId;
  const info=mobileTroopSlotInfo(id);if(!info&&!pending)return;
- const d=document.createElement('dialog');d.id='nl-troop-roll-dialog';d.className='nl-a02-detail-window';d.style.cssText='width:min(560px,90vw);max-height:85vh;overflow:auto;margin:auto;padding:20px;position:fixed;inset:0;background:#21131f;color:#f7e5df;border:2px solid #b48c63;border-radius:12px';
+ const d=document.createElement('dialog');d.id='nl-troop-roll-dialog';d.className='nl-a02-detail-window rc-b03-roll-dialog';d.setAttribute('aria-labelledby','rc-b03-roll-title');
+ const app=document.getElementById('app'),artKit=window.__NL_F02_MODULAR__?.ui||{};
+ const appStyle=app?getComputedStyle(app):null;
+ for(const key of ['--rc-v3-corner','--rc-v3-title-plaque','--rc-b03-banner','--rc-b03-action']){
+  const value=appStyle?.getPropertyValue(key).trim();if(value&&value!=='none')d.style.setProperty(key,value);
+ }
+ for(const [key,src] of [['--rc-b03-banner',artKit['title-banner']],['--rc-b03-action',artKit['battle-button']]]){
+  if(!d.style.getPropertyValue(key)&&typeof src==='string'&&src.startsWith('data:image/'))d.style.setProperty(key,'url("'+src+'")');
+ }
  const name=HEROES[id]?.name||id;
  let body='';
  const unitHtml=tid=>{const u=MOBILE_TROOP_SELECTABLE.get(tid);if(!u)return '<b>Quân cũ</b>';const art=mobileSourceIcon('troop',u.id,u.icon);return (art?'<img src="'+art+'" alt="" style="width:54px;height:54px;object-fit:contain">':'')+'<b>'+esc(u.name)+'</b><small> · Bậc '+u.tier+'</small>';};
  if(pending){
-  body='<p>Đã trả '+pending.fee+' Vàng · Không hoàn phí</p><div style="display:flex;gap:20px;justify-content:space-around;align-items:center"><div>'+unitHtml(pending.old)+'</div><div aria-hidden="true">→</div><div>'+unitHtml(pending.result)+'</div></div><p>Giữ quân cũ hoặc nhận biến thể mới. Kết quả đã lưu.</p><div class="nl-a02-modal-actions"><button type="button" data-nl-roll-resolve="keep" '+(battle?'disabled':'')+'>Giữ cũ</button><button type="button" data-nl-roll-resolve="accept" '+(battle?'disabled':'')+'>Nhận mới</button></div>';
+  body='<p class="rc-b03-roll-fee">Đã trả '+pending.fee+' Vàng · Không hoàn phí</p><div class="rc-b03-roll-compare"><div class="rc-b03-roll-unit"><small class="rc-b03-roll-unit-label">Quân cũ</small>'+unitHtml(pending.old)+'</div><div class="rc-b03-roll-arrow" aria-hidden="true">→</div><div class="rc-b03-roll-unit"><small class="rc-b03-roll-unit-label">Biến thể mới</small>'+unitHtml(pending.result)+'</div></div><p>Giữ quân cũ hoặc nhận biến thể mới. Kết quả đã lưu.</p><div class="nl-a02-modal-actions"><button type="button" data-nl-roll-resolve="keep" '+(battle?'disabled':'')+'>Giữ cũ</button><button type="button" data-nl-roll-resolve="accept" '+(battle?'disabled':'')+'>Nhận mới</button></div>';
  }else{
   const selected=info.types.includes(Number(type))?Number(type):info.activeType;
   const selectedTier=Number.isInteger(Number(tier))&&Number(tier)>=1&&Number(tier)<=7?Number(tier):Math.max(1,MOBILE_TROOP_SELECTABLE.get(info.slots[selected])?.tier||1);
   const q=mobileTroopRollQuote(id,selected,selectedTier);
-  body='<label>Dòng quân <select data-nl-roll-type>'+info.types.map(t=>'<option value="'+t+'" '+(t===selected?'selected':'')+'>'+esc(MOBILE_TROOP_SELECTABLE.get(info.slots[t])?.typeName||MOBILE_TROOP_ROLES[t])+'</option>').join('')+'</select></label> <label>Bậc <select data-nl-roll-tier>'+Array.from({length:7},(_,i)=>i+1).map(k=>'<option value="'+k+'" '+(k===selectedTier?'selected':'')+'>'+k+'</option>').join('')+'</select></label><p>Đang lưu: '+unitHtml(info.slots[selected])+'</p><p>Phí lượt này: <b>'+q.fee+' Vàng</b> · Số dư '+fmt(game.gold)+'</p><p>'+q.pool.length+' biến thể khác · '+(q.pool.length?(100/q.pool.length).toLocaleString('vi-VN',{maximumFractionDigits:2})+'% mỗi loại':'—')+'</p><details><summary>Nhóm kết quả</summary><p>'+q.pool.map(tid=>esc(MOBILE_TROOP_SELECTABLE.get(tid).name)).join(' · ')+'</p></details><p>'+esc(q.reasons.join(' · '))+'</p><button type="button" data-nl-roll-start="1" '+(!q.allowed?'disabled':'')+'>Trùng tu · '+q.fee+' Vàng</button>';
+  body='<div class="rc-b03-roll-fields"><label>Dòng quân <select data-nl-roll-type>'+info.types.map(t=>'<option value="'+t+'" '+(t===selected?'selected':'')+'>'+esc(MOBILE_TROOP_SELECTABLE.get(info.slots[t])?.typeName||MOBILE_TROOP_ROLES[t])+'</option>').join('')+'</select></label> <label>Bậc <select data-nl-roll-tier>'+Array.from({length:7},(_,i)=>i+1).map(k=>'<option value="'+k+'" '+(k===selectedTier?'selected':'')+'>'+k+'</option>').join('')+'</select></label></div><p class="rc-b03-roll-current">Đang lưu: '+unitHtml(info.slots[selected])+'</p><p class="rc-b03-roll-fee">Phí lượt này: <b>'+q.fee+' Vàng</b> · Số dư '+fmt(game.gold)+'</p><p>'+q.pool.length+' biến thể khác · '+(q.pool.length?(100/q.pool.length).toLocaleString('vi-VN',{maximumFractionDigits:2})+'% mỗi loại':'—')+'</p><details><summary>Nhóm kết quả</summary><p>'+q.pool.map(tid=>esc(MOBILE_TROOP_SELECTABLE.get(tid).name)).join(' · ')+'</p></details><p>'+esc(q.reasons.join(' · '))+'</p><button type="button" data-nl-roll-start="1" '+(!q.allowed?'disabled':'')+'>Trùng tu · '+q.fee+' Vàng</button>';
   d.addEventListener('change',e=>{if(e.target.matches('[data-nl-roll-type],[data-nl-roll-tier]'))mobileTroopRollDialog(id,Number(d.querySelector('[data-nl-roll-type]').value),Number(d.querySelector('[data-nl-roll-tier]').value));});
   d.addEventListener('click',e=>{if(e.target.closest('[data-nl-roll-start]')&&mobileTroopRollStart(id,selected,selectedTier,q.serial,q.day,q.fee))mobileTroopRollDialog(id);});
  }
- d.innerHTML='<header><h3>Trùng tu binh chủng · '+esc(name)+'</h3><button type="button" data-nl-roll-close="1">Đóng</button></header>'+body;
+ d.innerHTML='<header class="rc-b03-roll-head"><h3 id="rc-b03-roll-title">Trùng tu binh chủng · '+esc(name)+'</h3><button type="button" data-nl-roll-close="1">Đóng ×</button></header>'+body;
  d.addEventListener('click',e=>{if(e.target.closest('[data-nl-roll-close]')){d.close();d.remove();return;}const b=e.target.closest('[data-nl-roll-resolve]');if(b&&!b.disabled&&pending&&mobileTroopRollResolve(id,pending.serial,b.dataset.nlRollResolve==='accept'))mobileTroopRollDialog(id);});
  d.addEventListener('close',()=>d.remove(),{once:true});
  document.body.appendChild(d);d.showModal();

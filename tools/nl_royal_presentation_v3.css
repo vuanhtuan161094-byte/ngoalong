@@ -3309,7 +3309,7 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  #app.nl-rc-v3 #view .nlh-ux-troop-inspector>*{flex-shrink:0!important}
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector .rc-c03-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector .rc-c03-stat{min-height:39px!important;padding:4px 6px!important}
- #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector .rc-c03-switch{position:sticky!important;bottom:0!important;z-index:2!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector .rc-c03-switch{position:static!important;bottom:auto!important;z-index:auto!important}
  /* D03: optional read-only skill guide shares the bounded workbench height. */
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="equipment"] .rc-v3-hero-infowell .nlh-main-body:has(>.nlh-ux-gear-guide){display:flex!important;flex-direction:column!important;min-height:0!important;gap:4px!important;overflow:auto!important}
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="equipment"] .nlh-main-body>.nlh-ux-gear-guide{flex:0 0 auto!important;margin:0!important;padding:3px 5px!important;font-size:11px!important}
@@ -4376,3 +4376,52 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 #app #view .nlh-destiny-node[data-destiny-category="attack"] .nlh-destiny-index{color:#efa8a0}
 #app #view .nlh-destiny-node[data-destiny-category="defense"] .nlh-destiny-index{color:#b8d6aa}
 #app #view .nlh-destiny-node[data-destiny-category="tactic"] .nlh-destiny-index{color:#b4cbe3}
+
+
+/* B03: native top-layer retraining dialog is appended to body, outside #app.
+   Reuse already embedded Royal Crimson art; no new artwork or action owner. */
+dialog#nl-troop-roll-dialog.rc-b03-roll-dialog{
+ box-sizing:border-box;width:min(590px,90vw);max-width:90vw;max-height:85vh;overflow:auto;
+ margin:auto;padding:20px 24px 23px;position:fixed;inset:0;
+ border:1px solid #d9ad61;border-radius:7px;
+ color:#f7e5df;background:var(--rc-v3-corner,none) left top/54px 54px no-repeat,
+ var(--rc-v3-corner,none) right bottom/54px 54px no-repeat,
+ radial-gradient(ellipse at 50% 0%,#632a38 0%,#3b202d 44%,#21131f 100%);
+ box-shadow:0 0 0 3px #522733,0 0 0 4px #80512b,0 15px 45px #130912d9,inset 0 0 30px #190b14a6;
+ font:400 14px/1.45 "Be Vietnam Pro",system-ui,sans-serif;color-scheme:dark;
+}
+dialog#nl-troop-roll-dialog::backdrop{background:#140a13a8}
+#nl-troop-roll-dialog *,#nl-troop-roll-dialog *::before,#nl-troop-roll-dialog *::after{box-sizing:border-box}
+#nl-troop-roll-dialog .rc-b03-roll-head{display:flex;align-items:center;gap:8px;justify-content:space-between;
+ min-height:48px;margin:0 0 15px;padding:7px 9px 8px;
+ background:var(--rc-b03-banner,var(--rc-v3-title-plaque,none)) center/100% 100% no-repeat,linear-gradient(90deg,#45202e,#6a2b38,#45202e);
+ border-bottom:1px solid #c49a65}
+#nl-troop-roll-dialog .rc-b03-roll-head h3{flex:1;min-width:0;margin:0;color:#fff1d0;
+ font:600 22px/1.2 "Viaoda Libre",Georgia,serif;text-align:center;text-shadow:0 2px 4px #180910}
+#nl-troop-roll-dialog p{margin:8px 0;color:#f1d9cd}
+#nl-troop-roll-dialog b{color:#ffe9b6}
+#nl-troop-roll-dialog button,#nl-troop-roll-dialog select{font:600 13px/1.25 "Be Vietnam Pro",system-ui,sans-serif;min-height:34px}
+#nl-troop-roll-dialog button{cursor:pointer;padding:8px 16px;color:#fbe6bd;border:1px solid #b88c59;border-radius:4px;background:linear-gradient(180deg,#683344,#3b202e);text-shadow:0 1px 3px #18090d}
+#nl-troop-roll-dialog button[data-nl-roll-close]{flex:0 0 auto;padding:5px 10px;min-height:30px;font-size:12px}
+#nl-troop-roll-dialog button[data-nl-roll-start],#nl-troop-roll-dialog button[data-nl-roll-resolve="accept"]{
+ min-height:42px;padding:8px 24px;color:#fff0c8;border:1px solid #e2b66c;
+ background:var(--rc-b03-action,none) center/100% 100% no-repeat,linear-gradient(180deg,#9b532c,#54262b);
+ box-shadow:inset 0 1px #ffe9a366}
+#nl-troop-roll-dialog button[data-nl-roll-start]{display:block;margin:14px auto 0;min-width:210px}
+#nl-troop-roll-dialog button:hover:not(:disabled){filter:brightness(1.15)}
+#nl-troop-roll-dialog button:active:not(:disabled){filter:brightness(.9)}
+#nl-troop-roll-dialog button:disabled{cursor:not-allowed;opacity:.55;filter:saturate(.5)}
+#nl-troop-roll-dialog :is(button,select,summary):focus-visible{outline:2px solid #ffe3a4;outline-offset:2px}
+#nl-troop-roll-dialog .rc-b03-roll-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,.42fr);gap:12px;margin:4px 0 12px}
+#nl-troop-roll-dialog .rc-b03-roll-fields label{display:flex;flex-direction:column;gap:4px;color:#e6ba85;font-weight:600}
+#nl-troop-roll-dialog select{width:100%;min-width:0;padding:6px 9px;border:1px solid #b98e60;border-radius:4px;background:#35202b;color:#fff0d8}
+#nl-troop-roll-dialog select option{background:#35202b;color:#fff0d8}
+#nl-troop-roll-dialog .rc-b03-roll-current{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#nl-troop-roll-dialog .rc-b03-roll-fee{padding:9px 10px;border-block:1px solid #b98e6066;color:#ffdfaa;background:#bd825518}
+#nl-troop-roll-dialog .rc-b03-roll-compare{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
+#nl-troop-roll-dialog .rc-b03-roll-unit{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:124px;padding:8px;border-block:1px solid #ac825a80;background:radial-gradient(ellipse at 50% 42%,#b4824b35,transparent 72%);text-align:center}
+#nl-troop-roll-dialog .rc-b03-roll-unit img{width:64px!important;height:64px!important;object-fit:contain;filter:drop-shadow(0 4px 4px #160b15b3)}
+#nl-troop-roll-dialog .rc-b03-roll-unit-label,#nl-troop-roll-dialog .rc-b03-roll-arrow{color:#eac18c;text-align:center;font-weight:600}
+#nl-troop-roll-dialog details{padding:7px 9px;border-bottom:1px solid #ad845c66}
+#nl-troop-roll-dialog summary{cursor:pointer;color:#f2d3a4}
+#nl-troop-roll-dialog .nl-a02-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 0}
