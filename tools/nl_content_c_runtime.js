@@ -979,10 +979,10 @@ if(window.__P2_ENABLE_QA__)window.__NL_TROOP_ROLL_QA__=Object.freeze({quote:mobi
 function mobileTroopSlotButtons(id,heroView){
  const info=mobileTroopSlotInfo(id);
  if(!info)return '<small>Hai dòng: chưa đủ dữ liệu tương thích; giữ quân hiện có.</small>'+mobileTroopRollOpenButton(id);
- return '<div class="nlh-ux-troop-tiers" aria-label="Hai dòng binh chủng">'+info.types.map(type=>{
+ return '<div class="nlh-ux-troop-tiers'+(heroView?' rc-b03-retained-slots':'')+'" aria-label="Hai dòng binh chủng">'+info.types.map(type=>{
   const t=MOBILE_TROOP_SELECTABLE.get(info.slots[type]);if(!t)return '<span>Chưa có quân</span>';
   const choice=mobileTroopChoice(id,t.id),label=t.typeName+' · '+t.name+(choice.active?' (Đang dùng)':' (Đổi dòng)');
-  return heroView?'<button type="button" class="nlh-button" data-hero-troop-confirm="'+esc(id)+'" data-hero-troop-id="'+esc(t.id)+'" '+(!choice.allowed?'disabled':'')+'>'+esc(label)+'</button>':
+  return heroView?'<button type="button" class="nlh-button rc-b03-retained-slot" aria-pressed="'+choice.active+'" data-hero-troop-confirm="'+esc(id)+'" data-hero-troop-id="'+esc(t.id)+'" '+(!choice.allowed?'disabled':'')+'><small>'+esc(t.typeName)+'</small><strong>'+esc(t.name)+'</strong><span>'+ (choice.active?'Đang dùng':'Đổi dòng')+'</span></button>':
    btn('mobile-troop',t.id,label,!choice.allowed);
  }).join('')+mobileTroopRollOpenButton(id)+'</div>';
 }

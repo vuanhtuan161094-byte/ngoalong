@@ -400,6 +400,8 @@
   set(app,'--rc-b03-city',window.__NL_PREMIUM_SCENES__?.originalCourtyard);
   set(app,'--rc-b03-banner',f02['title-banner']);
   set(app,'--rc-b03-action',f02['battle-button']);
+  set(app,'--rc-b03-nameplate',f02['nameplate']);
+  set(app,'--rc-b03-gold',rc.icon_gold);
   const keys={city:'icon_city',heroes:'icon_heroes',formation:'icon_commander',campaign:'icon_campaign',equipment:'icon_equipment',quests:'icon_quests',nation:'icon_nation',settings:'icon_settings'};
   for(const button of app.querySelectorAll('#rc-bottom-dock .nav[data-tab]')){
    const mark=button.querySelector('.ico');
