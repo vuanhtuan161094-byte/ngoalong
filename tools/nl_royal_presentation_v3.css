@@ -1977,7 +1977,7 @@ dialog.e04-r5-read.e04-b05-skill .e04-b05-footnote{
   border:1px solid #a97a53!important;border-left:3px solid #e7b877!important;
   border-radius:5px!important;background:linear-gradient(120deg,#582631,#2e1b28)!important;
  }
- #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-summary img{
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-summary :is(img,canvas.nl-combat-troop-preview){
   width:42px!important;height:42px!important;flex:0 0 42px!important;object-fit:contain!important;
  }
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-summary>div{
@@ -3264,7 +3264,7 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app.nl-rc-v3 #view .nlh-ux-troop-tiers [aria-pressed="true"]{background:#8e633d}
 #app.nl-rc-v3 #view .nlh-ux-troop-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #app.nl-rc-v3 #view .nlh-ux-troop-card{display:grid;grid-template-columns:35px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:2px 4px;padding:4px;min-height:43px;min-width:0;text-align:left;border:1px solid #936e48;border-radius:4px;background:#39242e;color:#f4dcb5}
-#app.nl-rc-v3 #view .nlh-ux-troop-card img{grid-row:1/3;width:42px;height:42px;object-fit:contain}
+#app.nl-rc-v3 #view .nlh-ux-troop-card :is(img,canvas.nl-combat-troop-preview){grid-row:1/3;width:42px;height:42px;object-fit:contain}
 #app.nl-rc-v3 #view .nlh-ux-troop-card b{font-size:11px;overflow-wrap:anywhere}
 #app.nl-rc-v3 #view .nlh-ux-troop-card small{font-size:9px;color:#d3ba9a}
 #app.nl-rc-v3 #view .nlh-ux-troop-card.selected{border:2px solid #e6bb73;background:#63412e}
@@ -4482,7 +4482,7 @@ dialog#nl-troop-roll-dialog::backdrop{background:#140a13a8}
 #nl-troop-roll-dialog .rc-b03-roll-compare{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
 #nl-troop-roll-dialog .rc-b03-roll-unit{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:124px;padding:8px;border-block:1px solid #ac825a80;background:radial-gradient(ellipse at 50% 42%,#b4824b35,transparent 72%);text-align:center}
 #nl-troop-roll-dialog .rc-b03-roll-figure{display:block;position:relative;width:144px;height:144px;flex:none;overflow:hidden;isolation:isolate}
-#nl-troop-roll-dialog .rc-b03-roll-figure img{position:absolute!important;width:var(--roll-art-w,100%)!important;height:var(--roll-art-h,100%)!important;left:var(--roll-art-x,0%)!important;top:var(--roll-art-y,0%)!important;max-width:none!important;max-height:none!important;object-fit:contain;filter:drop-shadow(0 5px 4px #160b15b3)}
+#nl-troop-roll-dialog .rc-b03-roll-figure .nl-combat-troop-preview{display:block;width:100%;height:100%;object-fit:contain;padding:7%;filter:drop-shadow(0 5px 4px #160b15b3)}
 #nl-troop-roll-dialog .rc-b03-roll-current .rc-b03-roll-figure{width:76px;height:76px}
 #nl-troop-roll-dialog .rc-b03-roll-figure .rc-b03-art-missing{display:grid;place-items:center;height:100%;color:#c8b7d0}
 #nl-troop-roll-dialog .rc-b03-roll-unit b{font:600 20px/1.2 "Viaoda Libre",Georgia,serif}
@@ -4533,3 +4533,7 @@ dialog#nl-troop-roll-dialog[data-roll-mode="compare"]{width:min(740px,94vw);max-
 @keyframes nlRollAura{0%{opacity:.25;transform:scale(.65)}50%{opacity:1;transform:scale(1.12)}100%{opacity:.7;transform:none}}
 @media(prefers-reduced-motion:reduce){#nl-troop-roll-dialog[data-roll-reveal="1"] .rc-b03-roll-figure,#nl-troop-roll-dialog[data-roll-reveal="1"] .rc-b03-roll-figure:before{animation:none!important}}
 @media(max-width:560px){#nl-troop-roll-dialog[data-roll-mode="compare"]{padding:10px 12px}#nl-troop-roll-dialog .rc-b03-roll-figure{width:104px;height:104px}#nl-troop-roll-dialog .rc-b03-roll-stats{grid-template-columns:1fr;gap:5px}}
+
+/* B03 shared Combat atlas presentation, not source Wiki icons. */
+#app #view .nl-a02-identity-art canvas.nl-combat-troop-preview{width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%}
+.nl-combat-troop-preview{display:block;object-fit:contain}

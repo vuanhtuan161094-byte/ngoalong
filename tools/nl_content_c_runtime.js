@@ -942,23 +942,6 @@ function mobileTroopRollOpenButton(id){
  if(pending)return '<button type="button" class="nlh-button" data-nl-roll-open="'+esc(pending.heroId)+'">Kết quả Trùng tu</button>';
  return mobileTroopSlotInfo(id)?'<button type="button" class="nlh-button" data-nl-roll-open="'+esc(id)+'" '+(battle?'disabled':'')+'>Trùng tu · Vàng</button>':'';
 }
-// Visual-only alpha framing: preserve original image bytes and source binding.
-function nlRollFrameArt(dialog){
- for(const img of dialog.querySelectorAll('.rc-b03-roll-figure img')){
-  const fit=()=>{try{
-   const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h||!img.isConnected)return;
-   const ratio=Math.min(1,512/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*ratio));c.height=Math.max(1,Math.round(h*ratio));
-   const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)return;ctx.drawImage(img,0,0,c.width,c.height);
-   const a=ctx.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
-   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(a[(y*c.width+x)*4+3]>24){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
-   if(x1<x0||y1<y0)return;const s=.88/Math.max(x1-x0+1,y1-y0+1);
-   img.style.setProperty('--roll-art-w',100*c.width*s+'%');img.style.setProperty('--roll-art-h',100*c.height*s+'%');
-   img.style.setProperty('--roll-art-x',100*(.5-(x0+x1+1)*s/2)+'%');img.style.setProperty('--roll-art-y',100*(.94-(y1+1)*s)+'%');
-   img.dataset.rollFraming='alpha-fit';
-  }catch(_){/* Keep intact original image if pixel access fails. */}};
-  if(img.complete)fit();else img.addEventListener('load',fit,{once:true});
- }
-}
 function mobileTroopRollDialog(id,type=null,tier=null,fresh=false){
  const old=document.getElementById('nl-troop-roll-dialog');if(old){old.close();old.remove();}
  const ledger=mobileTroopRollLedger(),pending=ledger?.pending;
@@ -977,7 +960,7 @@ function mobileTroopRollDialog(id,type=null,tier=null,fresh=false){
  let body='';
  const goldIcon=window.__RC_UI_ASSETS__?.icon_gold;
  if(typeof goldIcon==='string'&&goldIcon.startsWith('data:image/'))d.style.setProperty('--rc-b03-gold','url("'+goldIcon+'")');
- const unitHtml=tid=>{const u=MOBILE_TROOP_SELECTABLE.get(tid);if(!u)return '<b>Chưa có quân</b>';return '<span class="rc-b03-roll-figure">'+nlUnifiedTroopIllustration(u,'rc-b03-roll-unit-art')+'</span><b>'+esc(u.name)+'</b><small class="rc-b03-unit-tier">Bậc '+u.tier+'</small>';};
+ const unitHtml=tid=>{const u=MOBILE_TROOP_SELECTABLE.get(tid);if(!u)return '<b>Chưa có quân</b>';return '<span class="rc-b03-roll-figure">'+nlCombatTroopIllustration(u,'rc-b03-roll-unit-art')+'</span><b>'+esc(u.name)+'</b><small class="rc-b03-unit-tier">Bậc '+u.tier+'</small>';};
  const compareStats=(oldId,newId)=>{
   const a=MOBILE_TROOP_SELECTABLE.get(oldId)?.stats,b=MOBILE_TROOP_SELECTABLE.get(newId)?.stats;
   if(!a||!b)return '';
@@ -1002,7 +985,7 @@ function mobileTroopRollDialog(id,type=null,tier=null,fresh=false){
  d.innerHTML='<header class="rc-b03-roll-head"><h3 id="rc-b03-roll-title">Trùng tu · '+esc(name)+'</h3><button type="button" data-nl-roll-close="1">Đóng ×</button></header>'+body;
  d.addEventListener('click',e=>{if(e.target.closest('[data-nl-roll-close]')){d.close();d.remove();return;}const b=e.target.closest('[data-nl-roll-resolve]');if(b&&!b.disabled&&pending&&mobileTroopRollResolve(id,pending.serial,b.dataset.nlRollResolve==='accept'))mobileTroopRollDialog(id);});
  d.addEventListener('close',()=>d.remove(),{once:true});
- document.body.appendChild(d);d.showModal();nlRollFrameArt(d);
+ document.body.appendChild(d);d.showModal();window.__NL_PAINT_STATIC_COMBAT_TROOPS__?.(d);
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-nl-roll-open]');if(b&&!b.disabled)mobileTroopRollDialog(b.dataset.nlRollOpen);});
 if(window.__P2_ENABLE_QA__)window.__NL_TROOP_ROLL_QA__=Object.freeze({quote:mobileTroopRollQuote,start:mobileTroopRollStart,resolve:mobileTroopRollResolve,ledger:mobileTroopRollLedger,slots:mobileTroopSlotInfo});
@@ -6529,13 +6512,15 @@ function nlA02MilitiaClaim(){
   const a=window.__NL_TROOP_ORIGINAL_IMAGE__?.(t.id);
   return a?.sourceId===String(t.id)?'<img'+(cls?' class="'+esc(cls)+'"':'')+' data-original-troop-id="'+esc(t.id)+'" data-troop-art-binding="original-source-id" data-troop-art-pack="'+esc(a.pack)+'" src="'+a.src+'" alt="'+esc(t.name)+'" draggable="false">':'';
  }
- // Shared presentation resolver: exact original source ID, then ID-checked icon.
- // Never substitute another troop's sprite; keep missing art explicit.
+ // Combat is the visual authority. Existing exact idle images use the same
+ // originalModel source as battle; other units use the native combat atlas.
+ // Source catalogue icons remain references only, never a combat-art fallback.
+ function nlCombatTroopIllustration(t,cls=''){
+  const role=MOBILE_TROOP_ROLES[t.type];
+  return role?'<canvas class="nl-combat-troop-preview '+esc(cls)+'" width="160" height="160" data-combat-preview-id="'+esc(t.id)+'" data-combat-preview-role="'+esc(role)+'" role="img" aria-label="'+esc(t.name)+'"></canvas>':'<span class="rc-b03-art-missing '+esc(cls)+'" title="Chưa có model Combat" aria-label="Chưa có model Combat">—</span>';
+ }
  function nlUnifiedTroopIllustration(t,cls=''){
-  const exact=nlExactTroopIllustration(t,cls);
-  if(exact)return exact;
-  const src=mobileSourceIcon('troop',t.id,t.icon);
-  return src?'<img'+(cls?' class="'+esc(cls)+'"':'')+' data-source-icon-id="'+esc(t.id)+'" data-source-icon-file="'+esc(t.icon)+'" data-troop-art-binding="source-icon" title="Ảnh nguồn · chưa có chibi đúng ID" src="'+src+'" alt="'+esc(t.name)+' · ảnh nguồn" draggable="false">':'<span class="rc-b03-art-missing '+esc(cls)+'" data-troop-art-binding="missing" data-troop-art-id="'+esc(t.id)+'" title="Chưa có ảnh đúng ID" aria-label="Chưa có ảnh đúng ID">—</span>';
+  return nlExactTroopIllustration(t,cls)||nlCombatTroopIllustration(t,cls);
  }
  function nlA02CardArt(t,role){
   // Keep the source catalogue reference alongside the exact-ID original canvas.
@@ -6544,9 +6529,9 @@ function nlA02MilitiaClaim(){
    (role?'<canvas class="nl-a02-mini-sprite" width="128" height="128" data-premium-troop="'+esc(role)+'" data-a02-troop-id="'+esc(t.id)+'" role="img" aria-label="'+esc(t.name)+'"></canvas>':portrait?'':'<span class="nl-a02-no-art">Chưa có hình</span>')+'</span>';
  }
  function nlA02Parade(t,role,detail=false){
-  const original=nlExactTroopIllustration(t,'nl-a02-source-portrait'),portrait=original||nlA02Portrait(t),pose=detail?'idle':nlA02Pose;
+  const original=nlExactTroopIllustration(t,'nl-a02-source-portrait'),portrait=original||(role?nlCombatTroopIllustration(t,'nl-a02-source-portrait'):nlA02Portrait(t)),pose=detail?'idle':nlA02Pose;
   return '<div class="nl-a02-parade'+(detail?' nl-a02-parade-detail':'')+'" data-a02-preview-id="'+esc(t.id)+'"><figure class="nl-a02-identity">'+
-   '<div class="nl-a02-identity-art">'+(portrait||'<span class="nl-a02-no-art">Chưa có ảnh nguồn</span>')+'</div><figcaption>'+esc(t.name)+'</figcaption><small>'+(original?'Chibi gốc đúng ID':portrait?'Ảnh nguồn theo ID':'Chưa có ảnh nguồn')+'</small></figure>'+
+   '<div class="nl-a02-identity-art">'+(portrait||'<span class="nl-a02-no-art">Chưa có ảnh nguồn</span>')+'</div><figcaption>'+esc(t.name)+'</figcaption><small>'+(original?'Chibi gốc đúng ID':role?'Model Combat':portrait?'Ảnh nguồn tham chiếu':'Chưa có ảnh nguồn')+'</small></figure>'+
    '<div class="nl-a02-parade-scene">'+(role?'<canvas class="nlh-stage-troop '+(detail?'nl-a02-detail-squad':'nl-a02-squad')+'" width="420" height="260" data-premium-troop="'+esc(role)+'" data-a02-troop-id="'+esc(t.id)+'" data-nl-a02-pose="'+esc(pose)+'" role="img" aria-label="'+esc('Duyệt binh '+t.name)+'"></canvas>':'')+
    '<span class="nl-a02-art-note">'+(role?'Đang nạp chibi…':'Chưa có sprite thủy quân')+'</span></div></div>';
  }

@@ -141,8 +141,9 @@ const premiumReady=()=>!!premium48&&!!premiumArt&&ready(premiumImage)&&premiumIm
 
 // SPRITE RECOVERY: ordinary Mobile IDs and Elite appearance IDs are separate.
 // This is a read-only presentation receipt; never owns native assignment or combat.
-function resolvedTroopArtIdentity(u){
+function resolvedTroopArtIdentity(u,{preferOriginal=false}={}){
  const model=premiumModel(u),original=originalModel(u);
+ if(preferOriginal&&original)return {binding:'original-source-id',modelId:original.id,sourceId:String(original.sourceId),pack:original.pack,ready:ready(originalImageSet(original).idle_00)};
  if(!model)return null;
  if(original&&originalReady(original))return {binding:'original-source-id',modelId:original.id,sourceId:String(original.sourceId),pack:original.pack,ready:true};
  const elite=model.sourceAppearanceId!=null;
@@ -183,6 +184,7 @@ window.__NL_RAID_TROOP_PREVIEW__=(canvas,{role,sourceId}={})=>{
  const im=original?originalImageSet(original).idle_00:model?premiumImage:null;
  if(!im)return null;
  const binding=original?'original-source-id':id?'premium-source-family-tier':'premium-family-representative';
+ const identity={binding,modelId:original?.id||model.id,sourceId:id,pack:original?.pack||'PREMIUM48'};
  const draw=()=>{
   if(!ready(im))return;
   const [sw,sh]=original?[im.naturalWidth,im.naturalHeight]:premium48.cell;
@@ -193,11 +195,21 @@ window.__NL_RAID_TROOP_PREVIEW__=(canvas,{role,sourceId}={})=>{
   const scale=Math.min((canvas.width-4)/cw,(canvas.height-4)/ch),w=cw*scale,h=ch*scale;
   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(im,sx+cx,sy+cy,cw,ch,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
-  canvas.dataset.raidFrameReady='1';
+  troopArtReceipt(canvas,identity);canvas.dataset.troopArtPack=identity.pack;canvas.dataset.raidFrameReady='1';
  };
- if(ready(im))draw();else im.addEventListener('load',draw,{once:true});
- return {binding,id:original?id:model.id};
+ if(ready(im))draw();else {im.addEventListener('load',draw,{once:true});requestImage(im);}
+ return {binding,id:original?id:model.id,modelId:identity.modelId,sourceId:id,pack:identity.pack};
 };
+// Reuse the existing raid preview painter for visible B03 static combat art.
+function paintStaticCombatTroops(root=document){
+ for(const c of root.querySelectorAll('canvas[data-combat-preview-id]')){
+  if(!c.isConnected||!c.offsetWidth||c.dataset.combatPreviewRequested)continue;
+  const receipt=window.__NL_RAID_TROOP_PREVIEW__(c,{role:c.dataset.combatPreviewRole,sourceId:c.dataset.combatPreviewId});
+  if(receipt){c.dataset.combatPreviewRequested='1';c.title=receipt.binding==='original-source-id'?'Chibi Combat đúng ID':'Model Combat dùng chung · '+receipt.modelId;}
+  else {c.dataset.combatPreviewRequested='missing';c.title='Chưa có model Combat';c.setAttribute('aria-label',c.getAttribute('aria-label')+' · Chưa có model Combat');}
+ }
+}
+window.__NL_PAINT_STATIC_COMBAT_TROOPS__=paintStaticCombatTroops;
 function atlasImage(id,atlas){
  if(!atlas)return null;
  if(!atlasImages.has(id)){
@@ -903,7 +915,7 @@ function premiumPaintHeroTroops(){
 
 const nlA02SourcePainter=premiumPaintHeroTroops;
 premiumPaintHeroTroops=function(){
- nlA02SourcePainter();
+ nlA02SourcePainter();paintStaticCombatTroops();
  for(const c of document.querySelectorAll('#view .nl-a02-mini-sprite[data-a02-troop-id]')){
   if(!c.isConnected||c.closest('.nl-pane-hidden,[hidden]'))continue;
   paintA02Troop(c);

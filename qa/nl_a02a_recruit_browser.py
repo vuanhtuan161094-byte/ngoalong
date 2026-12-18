@@ -170,6 +170,7 @@ def main():
   check("B03 fresh roll actual reveal motion",any(s["transform"]!="none" and s["transform"]!="matrix(1, 0, 0, 1, 0, 0)" for s in motion["samples"]) and any(e["event"]=="animationstart" and e["name"]=="nlRollReveal" for e in motion["events"]))
   import json
   (out/"B03-roll-motion-receipt.json").write_text(json.dumps(motion,indent=2),encoding="utf-8")
+  page.wait_for_function("""()=>[...document.querySelectorAll('#nl-troop-roll-dialog canvas[data-combat-preview-id]')].length===2&&[...document.querySelectorAll('#nl-troop-roll-dialog canvas[data-combat-preview-id]')].every(c=>c.dataset.raidFrameReady==='1')""",timeout=15000)
   page.screenshot(path=str(out/"B03-roll-fresh-settled.png"))
   check("B03 debit once and valid result",pending["result"] in quote["pool"] and page.evaluate("__P2_QA__.getGame().gold")==before-5)
   check("B03 stale quote cannot debit twice",not page.evaluate("q=>__NL_TROOP_ROLL_QA__.start(q.id,q.type,q.tier,q.serial,q.day,q.fee)",quote) and page.evaluate("__P2_QA__.getGame().gold")==before-5)
@@ -179,15 +180,17 @@ def main():
   page.evaluate("()=>{__P2_QA__.selectTab('heroes');__NL_HERO_SYSTEMS_QA__.selectHero('zhao');__NL_HERO_SYSTEMS_QA__.selectSystem('troops')}")
   page.locator('[data-nlh-system-body="troops"]:visible').wait_for()
   page.locator('[data-nl-roll-open="zhao"]:visible').click()
-  # Check the actual random roll, not a fabricated/forced result.
+  # Compare actual rendered combat model/pack, including shared PREMIUM48 fallback.
+  page.wait_for_function("""()=>[...document.querySelectorAll('#nl-troop-roll-dialog canvas[data-combat-preview-id]')].length===2&&[...document.querySelectorAll('#nl-troop-roll-dialog canvas[data-combat-preview-id]')].every(c=>c.dataset.raidFrameReady==='1')""",timeout=15000)
   art_check=page.evaluate("""p=>['old','result'].every((key,i)=>{
     const id=String(p[key]),box=document.querySelector('#nl-troop-roll-dialog [data-c03-state="'+(i?'new':'old')+'"]');
-    const art=box?.querySelector('[data-troop-art-binding]');
-    const original=window.__NL_TROOP_ORIGINAL_IMAGE__?.(id);
-    if(original?.sourceId===id)return art?.dataset.originalTroopId===id&&art.dataset.troopArtBinding==='original-source-id'&&art.getAttribute('src')===original.src;
-    return (art?.dataset.troopArtBinding==='source-icon'&&art.dataset.sourceIconId===id)||(art?.dataset.troopArtBinding==='missing'&&art.dataset.troopArtId===id);
+    const c=box?.querySelector('canvas[data-combat-preview-id]'),role=c?.dataset.combatPreviewRole;
+    const expected=window.__NL_TROOP_ART_IDENTITY__({troop:role,nlMobileTroop:{id}},{preferOriginal:true});
+    if(!c||!expected||c.dataset.troopArtSourceId!==id||c.dataset.troopArtBinding!==expected.binding||c.dataset.troopArtModel!==expected.modelId||c.dataset.troopArtPack!==expected.pack)return false;
+    const alpha=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+    return alpha.some((v,i)=>i%4===3&&v>24);
   })""",pending)
-  check("B03 pending modal exact art binding",art_check)
+  check("B03 pending modal combat art parity",art_check)
   check("B03 saved roll does not replay reveal",dialog.get_attribute("data-roll-reveal") is None)
   page.screenshot(path=str(out/"B03-hero-roll-pending.png"))
   dialog.locator('[data-nl-roll-resolve="keep"]').click()
@@ -225,6 +228,20 @@ def main():
    print("B03_EXACT_VARIANT",page.evaluate("""()=>{const c=document.querySelector('.e04-stage-troops canvas');return c?{dataset:{...c.dataset},width:c.width,height:c.height}:null}"""),flush=True)
    page.screenshot(path=str(out/"B03-exact-variant-16.png"))
   check("B03 exact preview retains accepted slot",page.evaluate("__NL_TROOP_ROLL_QA__.slots('zhao').activeId")==pending2["result"])
+  # One read-only catalogue sweep: all playable IDs have a native Combat binding.
+  catalogue=json.loads((root/"data/ngoalong/modules/troops/mobile_units_v1.json").read_text(encoding="utf-8"))
+  roles={1:"infantry",2:"spear",3:"cavalry",4:"archer",5:"strategist"}
+  bases=set(catalogue["baseRuntimeRoleMap"].values())
+  units=[{"id":sid,"role":roles[row["type"]]} for sid,row in catalogue["units"].items() if row["type"] in roles and not row.get("npc") and not row.get("pbOnly") and (sid in bases or row["tier"]>0)]
+  mapping=page.evaluate("""rows=>rows.map(u=>({id:u.id,art:window.__NL_TROOP_ART_IDENTITY__({troop:u.role,nlMobileTroop:{id:u.id}},{preferOriginal:true})}))""",units)
+  check("B03 Combat catalogue 225 / 184 exact / 41 shared",len(mapping)==225 and sum(bool(x["art"] and x["art"]["binding"]=="original-source-id") for x in mapping)==184 and sum(bool(x["art"] and x["art"]["binding"]=="premium-source-family-tier") for x in mapping)==41 and all(x["art"] and x["art"]["sourceId"]==x["id"] for x in mapping))
+  check("B03 ID18 Combat CAV02",next(x["art"]["modelId"] for x in mapping if x["id"]=="18")=="CAV02")
+  (out/"B03-combat-art-map.json").write_text(json.dumps(mapping,indent=2),encoding="utf-8")
+  # Read-only fallback preview, no forced roll.
+  page.locator('[data-vt-troop-card="18"]:visible').click()
+  page.wait_for_function("""()=>{const c=document.querySelector('.e04-stage-troops canvas[data-c03-preview-id="18"]'),s=document.querySelector('.rc-c03-summary canvas[data-combat-preview-id="18"]'),l=document.querySelector('[data-vt-troop-card="18"] canvas');return c?.dataset.c03Painted==='9'&&[c,s,l].every(x=>x?.dataset.troopArtModel==='CAV02'&&x.dataset.troopArtSourceId==='18'&&x.dataset.troopArtBinding==='premium-source-family-tier')&&s.dataset.raidFrameReady==='1'&&l.dataset.raidFrameReady==='1'}""",timeout=15000)
+  page.screenshot(path=str(out/"B03-combat-fallback-18.png"))
+  check("B03 fallback preview retains accepted slot",page.evaluate("__NL_TROOP_ROLL_QA__.slots('zhao').activeId")==pending2["result"])
   browser.close()
  srv.shutdown()
 if __name__=="__main__":main()
