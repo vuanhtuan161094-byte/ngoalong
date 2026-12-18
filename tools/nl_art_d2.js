@@ -192,7 +192,12 @@ window.__NL_RAID_TROOP_PREVIEW__=(canvas,{role,sourceId}={})=>{
   if(!sw||!sh)return;
   const ctx=canvas.getContext('2d');if(!ctx)return;
   const [cx,cy,cw,ch]=raidCrop(im,binding+':'+(original?id:model.id),sx,sy,sw,sh);
-  const scale=Math.min((canvas.width-4)/cw,(canvas.height-4)/ch),w=cw*scale,h=ch*scale;
+  const inset=canvas.hasAttribute('data-combat-preview-id')?Math.max(1,Math.round(Math.min(canvas.width,canvas.height)*.025)):4;
+  const scale=Math.min((canvas.width-inset)/cw,(canvas.height-inset)/ch),w=cw*scale,h=ch*scale;
+  if(canvas.hasAttribute('data-combat-preview-id')){
+   canvas.dataset.combatSourceCrop=cw+'x'+ch;
+   canvas.dataset.combatPreviewScale=scale.toFixed(3);
+  }
   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.drawImage(im,sx+cx,sy+cy,cw,ch,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
   troopArtReceipt(canvas,identity);canvas.dataset.troopArtPack=identity.pack;canvas.dataset.raidFrameReady='1';
@@ -204,6 +209,15 @@ window.__NL_RAID_TROOP_PREVIEW__=(canvas,{role,sourceId}={})=>{
 function paintStaticCombatTroops(root=document){
  for(const c of root.querySelectorAll('canvas[data-combat-preview-id]')){
   if(!c.isConnected||!c.offsetWidth||c.dataset.combatPreviewRequested)continue;
+  // Match the backing store to the visible square content box, not an
+  // intermediate 160px canvas resampled a second time by CSS. Preserve art.
+  const style=getComputedStyle(c),padding=k=>parseFloat(style[k])||0;
+  const w=c.clientWidth-padding('paddingLeft')-padding('paddingRight');
+  const h=c.clientHeight-padding('paddingTop')-padding('paddingBottom');
+  if(Math.min(w,h)<4)continue;
+  const dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+  const side=Math.max(4,Math.round(Math.min(w,h)*dpr));
+  c.width=side;c.height=side;
   const receipt=window.__NL_RAID_TROOP_PREVIEW__(c,{role:c.dataset.combatPreviewRole,sourceId:c.dataset.combatPreviewId});
   if(receipt){c.dataset.combatPreviewRequested='1';c.title=receipt.binding==='original-source-id'?'Chibi Combat đúng ID':'Model Combat dùng chung · '+receipt.modelId;}
   else {c.dataset.combatPreviewRequested='missing';c.title='Chưa có model Combat';c.setAttribute('aria-label',c.getAttribute('aria-label')+' · Chưa có model Combat');}

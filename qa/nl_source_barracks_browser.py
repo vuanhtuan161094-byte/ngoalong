@@ -58,7 +58,7 @@ def run():
     card.click()
     page.wait_for_function("""id=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='premium-source-family-tier'&&c.dataset.a02Painted==='9';}""",arg="61",timeout=15000)
     assert card.locator('canvas').get_attribute('data-a02-art-model')=="INF04"
-    assert page.locator('.nl-a02-stage canvas').get_attribute('data-a02-art-model')=="INF04"
+    assert page.locator('.nl-a02-stage canvas[data-a02-troop-id="61"]').get_attribute('data-a02-art-model')=="INF04"
     state=page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")
     assert state==before,(state,before)
     page.screenshot(path=str(ROOT/'qa'/'A02-representative-and-exact-portrait.png'),full_page=False)
