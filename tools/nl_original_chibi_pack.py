@@ -144,3 +144,44 @@ def build_pack(root:Path):
     assert hd_seen==hd_expected and len(hd_seen)==76 and len(hd_hashes)==152
     return out
 
+
+
+def build_display_pack(root:Path):
+    """Display-only Idle crop from verified owner lossless sheets; no resampling."""
+    from io import BytesIO
+    from PIL import Image
+    ledger=json.loads((root/"docs/art/troop_sprite_recovery_20261214.json").read_text(encoding="utf-8"))
+    rows={u["id"]:u for u in ledger["ordinary"]}
+    out={}
+    for sid in ("10","11","12","13"):
+        row=rows[sid]
+        master=row["assetLayers"]["master"]
+        assert master["status"]=="VERIFIED_SOURCE_BYTES" and master["format"]=="WebP lossless"
+        asset=master["asset"]
+        path=root/asset["path"]
+        raw=path.read_bytes()
+        digest=hashlib.sha256(raw).hexdigest()
+        assert digest==asset["sha256"] and raw[:4]==b"RIFF" and raw[8:16]==b"WEBPVP8L",sid
+        with Image.open(BytesIO(raw)) as im:
+            assert list(im.size)==asset["dimensions"]==[1774,887] and im.format=="WEBP"
+            assert asset["idleCell"]==[0,0]
+            # Same 4x2 pose coordinates and alpha rule as R16 rebuild_from_sources.py.
+            sheet=im.convert("RGBA")
+            tile=sheet.crop((0,0,round(sheet.width/4),round(sheet.height/2)))
+            bb=tile.getchannel("A").point(lambda a:255 if a>=12 else 0).getbbox()
+            assert bb and 0<bb[0]<bb[2]<tile.width and 0<bb[1]<bb[3]<tile.height,(sid,bb)
+            crop=(max(0,bb[0]-2),max(0,bb[1]-2),min(tile.width,bb[2]+2),min(tile.height,bb[3]+2))
+            display=tile.crop(crop)
+            assert max(display.size)>128 and display.getchannel("A").getextrema()[0]==0
+            buf=BytesIO()
+            display.save(buf,format="PNG",optimize=True,compress_level=9)
+            data=buf.getvalue()
+            with Image.open(BytesIO(data)) as check:
+                assert check.convert("RGBA").tobytes()==display.tobytes(),sid
+            out[sid]={"sourceId":sid,"modelId":row["modelId"],"pack":row["pack"],
+                      "binding":"master-display-id","pose":"idle_00","format":"png",
+                      "masterSha256":digest,"sha256":hashlib.sha256(data).hexdigest(),
+                      "crop":list(crop),"dimensions":list(display.size),
+                      "frames":{"idle_00":base64.b64encode(data).decode("ascii")}}
+    assert set(out)=={"10","11","12","13"}
+    return out

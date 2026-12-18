@@ -170,7 +170,7 @@ def main():
   check("B03 fresh roll actual reveal motion",any(s["transform"]!="none" and s["transform"]!="matrix(1, 0, 0, 1, 0, 0)" for s in motion["samples"]) and any(e["event"]=="animationstart" and e["name"]=="nlRollReveal" for e in motion["events"]))
   import json
   (out/"B03-roll-motion-receipt.json").write_text(json.dumps(motion,indent=2),encoding="utf-8")
-  page.wait_for_function("""()=>[...document.querySelectorAll('#nl-troop-roll-dialog canvas[data-combat-preview-id]')].length===2&&[...document.querySelectorAll('#nl-troop-roll-dialog canvas[data-combat-preview-id]')].every(c=>c.dataset.raidFrameReady==='1')""",timeout=15000)
+  page.wait_for_function("""()=>{const a=[...document.querySelectorAll('#nl-troop-roll-dialog .rc-b03-roll-figure :is(canvas[data-combat-preview-id],img[data-display-troop-id])')];return a.length===2&&a.every(c=>c.tagName==='IMG'?c.complete&&c.naturalWidth>0:c.dataset.raidFrameReady==='1')}""",timeout=15000)
   page.screenshot(path=str(out/"B03-roll-fresh-settled.png"))
   check("B03 debit once and valid result",pending["result"] in quote["pool"] and page.evaluate("__P2_QA__.getGame().gold")==before-5)
   check("B03 stale quote cannot debit twice",not page.evaluate("q=>__NL_TROOP_ROLL_QA__.start(q.id,q.type,q.tier,q.serial,q.day,q.fee)",quote) and page.evaluate("__P2_QA__.getGame().gold")==before-5)
@@ -181,16 +181,19 @@ def main():
   page.locator('[data-nlh-system-body="troops"]:visible').wait_for()
   page.locator('[data-nl-roll-open="zhao"]:visible').click()
   # Compare actual rendered combat model/pack, including shared PREMIUM48 fallback.
-  page.wait_for_function("""()=>[...document.querySelectorAll('#nl-troop-roll-dialog canvas[data-combat-preview-id]')].length===2&&[...document.querySelectorAll('#nl-troop-roll-dialog canvas[data-combat-preview-id]')].every(c=>c.dataset.raidFrameReady==='1')""",timeout=15000)
+  page.wait_for_function("""()=>{const a=[...document.querySelectorAll('#nl-troop-roll-dialog .rc-b03-roll-figure :is(canvas[data-combat-preview-id],img[data-display-troop-id])')];return a.length===2&&a.every(c=>c.tagName==='IMG'?c.complete&&c.naturalWidth>0:c.dataset.raidFrameReady==='1')}""",timeout=15000)
   art_check=page.evaluate("""p=>['old','result'].every((key,i)=>{
     const id=String(p[key]),box=document.querySelector('#nl-troop-roll-dialog [data-c03-state="'+(i?'new':'old')+'"]');
+    const display=window.__NL_TROOP_DISPLAY_IMAGE__?.(id),im=box?.querySelector('img[data-display-troop-id]');
+    if(display)return !!im&&im.dataset.displayTroopId===id&&im.dataset.troopArtBinding==='master-display-id'&&im.dataset.troopArtModel===display.modelId&&im.dataset.displayMasterSha256===display.masterSha256&&im.dataset.displaySha256===display.sha256&&im.getAttribute('src')===display.src&&im.naturalWidth===display.dimensions[0]&&im.naturalHeight===display.dimensions[1]&&Math.max(im.naturalWidth,im.naturalHeight)>128;
+    if(im)return false;
     const c=box?.querySelector('canvas[data-combat-preview-id]'),role=c?.dataset.combatPreviewRole;
     const expected=window.__NL_TROOP_ART_IDENTITY__({troop:role,nlMobileTroop:{id}},{preferOriginal:true});
     if(!c||!expected||c.dataset.troopArtSourceId!==id||c.dataset.troopArtBinding!==expected.binding||c.dataset.troopArtModel!==expected.modelId||c.dataset.troopArtPack!==expected.pack)return false;
     const alpha=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
     return alpha.some((v,i)=>i%4===3&&v>24);
   })""",pending)
-  check("B03 pending modal combat art parity",art_check)
+  check("B03 pending modal exact master display or combat art parity",art_check)
   check("B03 saved roll does not replay reveal",dialog.get_attribute("data-roll-reveal") is None)
   page.screenshot(path=str(out/"B03-hero-roll-pending.png"))
   dialog.locator('[data-nl-roll-resolve="keep"]').click()

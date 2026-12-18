@@ -36,7 +36,7 @@ def run():
    for r in rows:
     sid=r["id"]
     page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible').click()
-    page.wait_for_function("""id=>{const p=document.querySelector('.nl-a02-stage .nl-a02-parade'),c=p?.querySelector('canvas'),im=p?.querySelector('img');return p?.dataset.a02PreviewId===id&&c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02Painted==='9'&&im?.dataset.originalTroopId===id&&im.dataset.troopArtBinding==='original-source-id'&&im.getAttribute('src')===window.__NL_TROOP_ORIGINAL_IMAGE__(id)?.src&&im.complete&&im.naturalWidth>0;}""",arg=sid,timeout=15000)
+    page.wait_for_function("""id=>{const p=document.querySelector('.nl-a02-stage .nl-a02-parade'),c=p?.querySelector('canvas'),im=p?.querySelector('img');return p?.dataset.a02PreviewId===id&&c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02Painted==='9'&&im?.complete&&im.naturalWidth>0&&(window.__NL_TROOP_DISPLAY_IMAGE__?.(id)?(im.dataset.displayTroopId===id&&im.dataset.troopArtBinding==='master-display-id'&&im.dataset.displayMasterSha256===window.__NL_TROOP_DISPLAY_IMAGE__(id).masterSha256&&im.getAttribute('src')===window.__NL_TROOP_DISPLAY_IMAGE__(id).src&&Math.max(im.naturalWidth,im.naturalHeight)>128):(im.dataset.originalTroopId===id&&im.dataset.troopArtBinding==='original-source-id'&&im.getAttribute('src')===window.__NL_TROOP_ORIGINAL_IMAGE__(id)?.src));}""",arg=sid,timeout=15000)
     if width==1280:
      page.screenshot(path=str(ROOT/'qa'/f'A02-original-{sid}.png'),full_page=False)
    # Preview actions and real state are separate. Clicking art or changing pose cannot transfer troops.
@@ -49,8 +49,18 @@ def run():
    page.screenshot(path=str(ROOT/'qa'/f'wly2-barracks-{width}.png'),full_page=False)
    print('PASS A02 exact original chibi and portrait',width,json.dumps(rows,ensure_ascii=False),flush=True)
    if width==1280:
-    # Native search and preview; representative card must keep its exact source portrait.
+    # Read-only existing Barracks search: capture the four master-derived displays.
     search=page.locator('.nl-a02-catalog [data-nlc-mobile-troop-search]')
+    display_receipt=[]
+    for sid,name in (("10","Thương"),("11","Kỵ"),("12","Cung"),("13","Quan văn")):
+     search.fill(name);search.press('Tab')
+     page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible').click(timeout=15000)
+     page.wait_for_function("""id=>{const p=document.querySelector('.nl-a02-stage .nl-a02-parade'),im=p?.querySelector('img[data-display-troop-id]'),c=p?.querySelector('canvas[data-a02-troop-id]'),a=window.__NL_TROOP_DISPLAY_IMAGE__(id);return !!a&&p?.dataset.a02PreviewId===id&&im?.dataset.displayTroopId===id&&im.getAttribute('src')===a.src&&im.dataset.displayMasterSha256===a.masterSha256&&im.complete&&im.naturalWidth===a.dimensions[0]&&im.naturalHeight===a.dimensions[1]&&Math.max(...a.dimensions)>128&&c?.dataset.a02ArtSourceId===id&&c.dataset.a02Painted==='9';}""",arg=sid,timeout=15000)
+     display_receipt.append(page.evaluate("""id=>{const {src,...a}=window.__NL_TROOP_DISPLAY_IMAGE__(id);return a}""",sid))
+     page.screenshot(path=str(ROOT/'qa'/f'A02-display-master-{sid}.png'),full_page=False)
+    (ROOT/'qa'/'B03-display-master-receipt.json').write_text(json.dumps(display_receipt,indent=2),encoding='utf-8')
+    print("PASS B03 four native master displays",json.dumps(display_receipt,ensure_ascii=False),flush=True)
+    # Native search and preview; representative card must keep its exact source portrait.
     search.fill("Giáp Bộ");search.press('Tab')
     card=page.locator('#view .nl-a02-card[data-nlc-a02-preview="61"]:visible')
     card.wait_for(timeout=15000)
