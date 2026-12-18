@@ -179,6 +179,21 @@ def main():
   page.reload(wait_until="domcontentloaded")
   page.wait_for_function("()=>!!window.__NL_TROOP_ROLL_QA__")
   check("B03 accepted slot survives reload",page.evaluate("__NL_TROOP_ROLL_QA__.slots('zhao').activeId")==pending2["result"] and page.evaluate("__P2_QA__.getGame().version")==5)
+  # CI841 exact blank-stage variant: read-only catalogue preview, not a forced roll.
+  page.evaluate("()=>{__P2_QA__.selectTab('heroes');__NL_HERO_SYSTEMS_QA__.selectHero('zhao');__NL_HERO_SYSTEMS_QA__.selectSystem('troops')}")
+  page.locator('[data-nlh-system-body="troops"]:visible').wait_for()
+  page.locator('[data-vt-troop-tier="1"]:visible').click()
+  exact=page.locator('[data-vt-troop-card="16"]:visible')
+  check("B03 exact variant identity", "Trùng Thương" in exact.inner_text())
+  exact.click()
+  canvas=page.locator('.e04-stage-troops canvas[data-c03-preview-id="16"]:visible')
+  try:
+   canvas.wait_for(timeout=10000)
+   page.wait_for_function("""()=>{const c=document.querySelector('.e04-stage-troops canvas[data-c03-preview-id="16"]');return c?.dataset.c03Painted==='9'&&c.dataset.troopArtBinding==='original-source-id'&&c.dataset.troopArtModel==='dta02_16'&&c.dataset.troopArtSourceId==='16'}""",timeout=10000)
+  finally:
+   print("B03_EXACT_VARIANT",page.evaluate("""()=>{const c=document.querySelector('.e04-stage-troops canvas');return c?{dataset:{...c.dataset},width:c.width,height:c.height}:null}"""),flush=True)
+   page.screenshot(path=str(out/"B03-exact-variant-16.png"))
+  check("B03 exact preview retains accepted slot",page.evaluate("__NL_TROOP_ROLL_QA__.slots('zhao').activeId")==pending2["result"])
   browser.close()
  srv.shutdown()
 if __name__=="__main__":main()
