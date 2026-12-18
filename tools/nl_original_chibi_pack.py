@@ -147,27 +147,49 @@ def build_pack(root:Path):
 
 
 def build_display_pack(root:Path):
-    """Display-only Idle crop from verified owner lossless sheets; no resampling."""
+    """Batch display-only Idle crops from registry-verified original bytes; no resampling."""
     from io import BytesIO
     from PIL import Image
     ledger=json.loads((root/"docs/art/troop_sprite_recovery_20261214.json").read_text(encoding="utf-8"))
     rows={u["id"]:u for u in ledger["ordinary"]}
     out={}
-    for sid in ("10","11","12","13"):
+    # Admission is registry-driven, not a hard-coded list of troop IDs.
+    # Receipt-only/unlocated masters remain on their current presentation fallback.
+    expected={sid for sid,row in rows.items() if row["assetLayers"]["master"]["status"]=="VERIFIED_SOURCE_BYTES"}
+    assert {"10","11","12","13"}<=expected
+    for sid in sorted(expected,key=int):
         row=rows[sid]
         master=row["assetLayers"]["master"]
-        assert master["status"]=="VERIFIED_SOURCE_BYTES" and master["format"]=="WebP lossless"
         asset=master["asset"]
-        path=root/asset["path"]
+        assert row["binding"]=="original-source-id",("unapproved exact identity",sid)
+        path=(root/asset["path"]).resolve()
+        assert path.is_relative_to((root/"assets/ngoalong").resolve()),sid
         raw=path.read_bytes()
         digest=hashlib.sha256(raw).hexdigest()
-        assert digest==asset["sha256"] and raw[:4]==b"RIFF" and raw[8:16]==b"WEBPVP8L",sid
+        assert digest==asset["sha256"],sid
+        if master["format"]=="WebP lossless":
+            assert raw[:4]==b"RIFF" and raw[8:16]==b"WEBPVP8L",sid
+            fmt="WEBP"
+        elif master["format"]=="PNG RGBA":
+            assert raw.startswith(b"\x89PNG\r\n\x1a\n"),sid
+            fmt="PNG"
+        else:
+            raise ValueError(("unsupported verified master format",sid))
         with Image.open(BytesIO(raw)) as im:
-            assert list(im.size)==asset["dimensions"]==[1774,887] and im.format=="WEBP"
-            assert asset["idleCell"]==[0,0]
-            # Same 4x2 pose coordinates and alpha rule as R16 rebuild_from_sources.py.
+            assert list(im.size)==asset["dimensions"] and im.format==fmt and "A" in im.getbands(),sid
             sheet=im.convert("RGBA")
-            tile=sheet.crop((0,0,round(sheet.width/4),round(sheet.height/2)))
+            layout=asset.get("layout")
+            if layout=="sheet-4x2":
+                assert asset["idleCell"]==[0,0] and list(im.size)==[1774,887],sid
+                # Same coordinates as the existing R15/R16 compiler.
+                tile=sheet.crop((0,0,round(sheet.width/4),round(sheet.height/2)))
+            elif layout=="isolated-idle":
+                # Only an independently verified original Idle with exact identity
+                # may be admitted. No preview, thumbnail or derivative promotion.
+                assert asset["sourceId"]==sid and asset["pose"]=="idle_00",sid
+                tile=sheet
+            else:
+                raise ValueError(("unsupported verified master layout",sid,layout))
             bb=tile.getchannel("A").point(lambda a:255 if a>=12 else 0).getbbox()
             assert bb and 0<bb[0]<bb[2]<tile.width and 0<bb[1]<bb[3]<tile.height,(sid,bb)
             crop=(max(0,bb[0]-2),max(0,bb[1]-2),min(tile.width,bb[2]+2),min(tile.height,bb[3]+2))
@@ -183,5 +205,5 @@ def build_display_pack(root:Path):
                       "masterSha256":digest,"sha256":hashlib.sha256(data).hexdigest(),
                       "crop":list(crop),"dimensions":list(display.size),
                       "frames":{"idle_00":base64.b64encode(data).decode("ascii")}}
-    assert set(out)=={"10","11","12","13"}
+    assert set(out)==expected
     return out

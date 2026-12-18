@@ -284,15 +284,43 @@
             "idleCell": [
               0,
               0
-            ]
+            ],
+            "layout": "sheet-4x2"
           },
           "verificationRef": "5b096977a276fd4574e10d7db20bc3718c0ad3fd",
           "format": "WebP lossless",
           "poseCount": 8
         },
         "display": {
-          "status": "SOURCE_READY_DERIVATIVE_NOT_BUILT",
-          "asset": null
+          "status": "RUNTIME_VERIFIED",
+          "asset": {
+            "sourceId": "10",
+            "modelId": "thuong",
+            "pack": "R15",
+            "binding": "master-display-id",
+            "masterSha256": "741d2f0ee8373241ab52d421ab8775119c36320baf46094d22121b17adc3e6f6",
+            "sha256": "7d230549fc7a24691116087426ccce71a56a932d4a74bc60b769a2dca248b17f",
+            "dimensions": [
+              269,
+              397
+            ],
+            "crop": [
+              50,
+              15,
+              319,
+              412
+            ],
+            "pose": "idle_00",
+            "format": "png",
+            "compiler": "tools/nl_original_chibi_pack.py:build_display_pack",
+            "evidence": {
+              "commit": "9b12173c4f9a70bd96be47aa850b10e8eda12623",
+              "runId": 50316461879,
+              "canonicalArtifact": 17236640732,
+              "runtimeArtifact": 17237485077,
+              "screenshot": "A02-display-master-10.png"
+            }
+          }
         },
         "combat": {
           "binding": "original-source-id",
@@ -372,15 +400,43 @@
               14,
               371,
               403
-            ]
+            ],
+            "layout": "sheet-4x2"
           },
           "verificationRef": "5b096977a276fd4574e10d7db20bc3718c0ad3fd",
           "format": "WebP lossless",
           "poseCount": 8
         },
         "display": {
-          "status": "SOURCE_READY_DERIVATIVE_NOT_BUILT",
-          "asset": null
+          "status": "RUNTIME_VERIFIED",
+          "asset": {
+            "sourceId": "11",
+            "modelId": "ky_binh",
+            "pack": "R16",
+            "binding": "master-display-id",
+            "masterSha256": "c1e0f4bd6ee7173d7f55ddaaa65deac324cd379736bca1aac4e3b6a03a4d9e46",
+            "sha256": "fcccd84e358d7a383fdca827ec9bc2f7c8e82ee7586a4f28b5bd27e1fdee2d88",
+            "dimensions": [
+              285,
+              389
+            ],
+            "crop": [
+              86,
+              14,
+              371,
+              403
+            ],
+            "pose": "idle_00",
+            "format": "png",
+            "compiler": "tools/nl_original_chibi_pack.py:build_display_pack",
+            "evidence": {
+              "commit": "9b12173c4f9a70bd96be47aa850b10e8eda12623",
+              "runId": 50316461879,
+              "canonicalArtifact": 17236640732,
+              "runtimeArtifact": 17237485077,
+              "screenshot": "A02-display-master-11.png"
+            }
+          }
         },
         "combat": {
           "binding": "original-source-id",
@@ -460,15 +516,43 @@
               34,
               369,
               411
-            ]
+            ],
+            "layout": "sheet-4x2"
           },
           "verificationRef": "5b096977a276fd4574e10d7db20bc3718c0ad3fd",
           "format": "WebP lossless",
           "poseCount": 8
         },
         "display": {
-          "status": "SOURCE_READY_DERIVATIVE_NOT_BUILT",
-          "asset": null
+          "status": "RUNTIME_VERIFIED",
+          "asset": {
+            "sourceId": "12",
+            "modelId": "cung_binh",
+            "pack": "R16",
+            "binding": "master-display-id",
+            "masterSha256": "c6b5997322d583f375b6d28cd63cc3bef2b986d7652c7d46683c3c1407ecd61e",
+            "sha256": "2695358fc1235a8f57cfb1047033728738e3a130c30fd380fbc05a8aa04b179b",
+            "dimensions": [
+              288,
+              377
+            ],
+            "crop": [
+              81,
+              34,
+              369,
+              411
+            ],
+            "pose": "idle_00",
+            "format": "png",
+            "compiler": "tools/nl_original_chibi_pack.py:build_display_pack",
+            "evidence": {
+              "commit": "9b12173c4f9a70bd96be47aa850b10e8eda12623",
+              "runId": 50316461879,
+              "canonicalArtifact": 17236640732,
+              "runtimeArtifact": 17237485077,
+              "screenshot": "A02-display-master-12.png"
+            }
+          }
         },
         "combat": {
           "binding": "original-source-id",
@@ -548,15 +632,43 @@
               27,
               336,
               381
-            ]
+            ],
+            "layout": "sheet-4x2"
           },
           "verificationRef": "5b096977a276fd4574e10d7db20bc3718c0ad3fd",
           "format": "WebP lossless",
           "poseCount": 8
         },
         "display": {
-          "status": "SOURCE_READY_DERIVATIVE_NOT_BUILT",
-          "asset": null
+          "status": "RUNTIME_VERIFIED",
+          "asset": {
+            "sourceId": "13",
+            "modelId": "quan_van",
+            "pack": "R16",
+            "binding": "master-display-id",
+            "masterSha256": "bcef25bf3191b640464059272a21c1f8416ae3db36e10841c6c6fd3a7fca32ee",
+            "sha256": "f9c948e35d9b472fcce0ced8edacce62b6bc46d713afe7e7abbe30c545d1d907",
+            "dimensions": [
+              244,
+              354
+            ],
+            "crop": [
+              92,
+              27,
+              336,
+              381
+            ],
+            "pose": "idle_00",
+            "format": "png",
+            "compiler": "tools/nl_original_chibi_pack.py:build_display_pack",
+            "evidence": {
+              "commit": "9b12173c4f9a70bd96be47aa850b10e8eda12623",
+              "runId": 50316461879,
+              "canonicalArtifact": 17236640732,
+              "runtimeArtifact": 17237485077,
+              "screenshot": "A02-display-master-13.png"
+            }
+          }
         },
         "combat": {
           "binding": "original-source-id",
@@ -12172,7 +12284,7 @@
       "masterBytesVerified": 4,
       "masterReceiptReferences": 76,
       "masterUnlocated": 145,
-      "displayReady": 0,
+      "displayReady": 4,
       "combatExact": 184,
       "combatShared": 41
     },
@@ -12180,11 +12292,20 @@
       "tier5": "8797724c7e560f7359be21660fa5ce03c52046f749edbc25cbbbb06c4b87236b",
       "tier6_7": "1021916c438e0749ffff0a1cd9ae6a5cf1ed9b6a0e687fc00ac362c49bab0494"
     },
-    "policy": "Master = verified original source bytes, receipt-only is not recovered bytes; Display = independently verified master derivative; Combat = existing exact/shared runtime model; Thumbnail = catalogue reference only. Do not use Wiki as master. No runtime asset change.",
+    "policy": "Master = verified original source bytes; receipt-only is not recovered bytes. Display = master-derived native-pixel crop with exact source ID and evidence. Combat remains existing exact/shared runtime model; Thumbnail catalogue reference only. Never substitute Wiki or upscale for master.",
     "archiveSearch": {
       "sourceArchive": "AF-R3 README confirms 128px candidate crops only; originals not included",
       "drive": "Targeted NgoaLong/FACTORY_R/Factory R4/R5 search returned no verified master ZIP",
       "asset251": "Historical visual evidence only"
+    },
+    "displayEvidence": {
+      "commit": "9b12173c4f9a70bd96be47aa850b10e8eda12623",
+      "runId": 50316461879,
+      "canonicalArtifact": 17236640732,
+      "runtimeArtifact": 17237485077,
+      "canonicalSha256": "7131e8179516b065176fd0a90ce9528a2521cadbd10496a3b952daee7946478c",
+      "status": "FOUR_NATIVE_DISPLAY_PASS_GLOBAL_CI_FAIL",
+      "ownerBeauty": "OPEN"
     }
   }
 }
