@@ -953,7 +953,7 @@ function mobileTroopRollDialog(id,type=null,tier=null){
  for(const key of ['--rc-v3-corner','--rc-v3-title-plaque','--rc-b03-banner','--rc-b03-action']){
   const value=appStyle?.getPropertyValue(key).trim();if(value&&value!=='none')d.style.setProperty(key,value);
  }
- for(const [key,src] of [['--rc-b03-banner',artKit['title-banner']],['--rc-b03-action',artKit['battle-button']]]){
+ for(const [key,src] of [['--rc-b03-banner',artKit['title-banner']],['--rc-b03-action',artKit['battle-button']],['--rc-b03-nameplate',artKit['nameplate']]]){
   if(!d.style.getPropertyValue(key)&&typeof src==='string'&&src.startsWith('data:image/'))d.style.setProperty(key,'url("'+src+'")');
  }
  const name=HEROES[id]?.name||id;

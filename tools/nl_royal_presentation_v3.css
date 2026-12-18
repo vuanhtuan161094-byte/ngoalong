@@ -3313,6 +3313,10 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-inspector-actions .rc-c03-switch:focus-visible{outline:2px solid #ffe3a4;outline-offset:-3px}
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-inspector-actions .rc-c03-cost{margin:0!important}
  #app#app.nl-rc-v3[data-e04-ui="royal-crimson"]:has(#view .nlh-root[data-premium-system="troops"]) #rc-bottom-dock .nav.active{background:linear-gradient(90deg,#34181c22,#34181c8c 50%,#34181c22),var(--rc-b03-action,var(--rc-v3-title-plaque,none)) center/100% 100% no-repeat,#542b35!important;color:#fff1c9!important}
+ /* CI846: reserve the existing title's right-hand space for the roster trigger.
+    Keep its native modal owner; it must never cover the retained-slot actions. */
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"]>.rc-v3-hero-quick-actions{top:14px!important;right:25px!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-v3-hero-quick-button{min-height:30px!important;padding:5px 10px!important;background:var(--rc-b03-nameplate,var(--rc-b03-action,none)) center/100% 100% no-repeat,#48252c!important;border-color:transparent!important;box-shadow:none!important;color:#ffe8b7!important}
  /* B03 art direction: lacquer, bronze, silk and the existing raster nameplate.
     Native controls stay in place; no new image payload or generated mockup. */
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-retained-slots{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(88px,.62fr)!important;gap:6px!important;margin:0!important;align-items:stretch}
@@ -4429,9 +4433,9 @@ dialog#nl-troop-roll-dialog::backdrop{background:#140a13a8}
 #nl-troop-roll-dialog *,#nl-troop-roll-dialog *::before,#nl-troop-roll-dialog *::after{box-sizing:border-box}
 #nl-troop-roll-dialog .rc-b03-roll-head{display:flex;align-items:center;gap:8px;justify-content:space-between;
  min-height:48px;margin:0 0 15px;padding:7px 9px 8px;
- background:linear-gradient(90deg,transparent,#321720c9 20%,#321720e0 50%,#321720c9 80%,transparent),var(--rc-b03-banner,var(--rc-v3-title-plaque,none)) center/100% 100% no-repeat,linear-gradient(90deg,#45202e,#6a2b38,#45202e);
+ background:var(--rc-b03-nameplate,var(--rc-b03-banner,none)) center/100% 100% no-repeat,#45202e;
  border-bottom:1px solid #c49a65}
-#nl-troop-roll-dialog .rc-b03-roll-head h3{flex:1;min-width:0;margin:0;color:#fff1d0;
+#nl-troop-roll-dialog .rc-b03-roll-head h3{flex:1;min-width:0;margin:0 0 0 16px;color:#fff1d0;
  font:600 22px/1.2 "Viaoda Libre",Georgia,serif;text-align:center;text-shadow:0 2px 4px #180910}
 #nl-troop-roll-dialog p{margin:8px 0;color:#f1d9cd}
 #nl-troop-roll-dialog b{color:#ffe9b6}
