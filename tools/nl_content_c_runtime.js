@@ -960,7 +960,7 @@ function mobileTroopRollDialog(id,type=null,tier=null){
  let body='';
  const unitHtml=tid=>{const u=MOBILE_TROOP_SELECTABLE.get(tid);if(!u)return '<b>Quân cũ</b>';const art=mobileSourceIcon('troop',u.id,u.icon);return (art?'<img src="'+art+'" alt="" style="width:54px;height:54px;object-fit:contain">':'')+'<b>'+esc(u.name)+'</b><small> · Bậc '+u.tier+'</small>';};
  if(pending){
-  body='<p class="rc-b03-roll-fee">Đã trả '+pending.fee+' Vàng · Không hoàn phí</p><div class="rc-b03-roll-compare"><div class="rc-b03-roll-unit"><small class="rc-b03-roll-unit-label">Quân cũ</small>'+unitHtml(pending.old)+'</div><div class="rc-b03-roll-arrow" aria-hidden="true">→</div><div class="rc-b03-roll-unit"><small class="rc-b03-roll-unit-label">Biến thể mới</small>'+unitHtml(pending.result)+'</div></div><p>Giữ quân cũ hoặc nhận biến thể mới. Kết quả đã lưu.</p><div class="nl-a02-modal-actions"><button type="button" data-nl-roll-resolve="keep" '+(battle?'disabled':'')+'>Giữ cũ</button><button type="button" data-nl-roll-resolve="accept" '+(battle?'disabled':'')+'>Nhận mới</button></div>';
+  body='<p class="rc-b03-roll-fee">Đã trả '+pending.fee+' Vàng · Không hoàn phí</p><div class="rc-b03-roll-compare"><div class="rc-b03-roll-unit" data-c03-state="old"><small class="rc-b03-roll-unit-label">Quân cũ</small>'+unitHtml(pending.old)+'</div><div class="rc-b03-roll-arrow" aria-hidden="true">→</div><div class="rc-b03-roll-unit" data-c03-state="new"><small class="rc-b03-roll-unit-label">Biến thể mới</small>'+unitHtml(pending.result)+'</div></div><p>Kết quả đã lưu.</p><div class="nl-a02-modal-actions"><button type="button" data-nl-roll-resolve="keep" '+(battle?'disabled':'')+'>Giữ cũ</button><button type="button" data-nl-roll-resolve="accept" '+(battle?'disabled':'')+'>Nhận mới</button></div>';
  }else{
   const selected=info.types.includes(Number(type))?Number(type):info.activeType;
   const selectedTier=Number.isInteger(Number(tier))&&Number(tier)>=1&&Number(tier)<=7?Number(tier):Math.max(1,MOBILE_TROOP_SELECTABLE.get(info.slots[selected])?.tier||1);
@@ -969,7 +969,7 @@ function mobileTroopRollDialog(id,type=null,tier=null){
   d.addEventListener('change',e=>{if(e.target.matches('[data-nl-roll-type],[data-nl-roll-tier]'))mobileTroopRollDialog(id,Number(d.querySelector('[data-nl-roll-type]').value),Number(d.querySelector('[data-nl-roll-tier]').value));});
   d.addEventListener('click',e=>{if(e.target.closest('[data-nl-roll-start]')&&mobileTroopRollStart(id,selected,selectedTier,q.serial,q.day,q.fee))mobileTroopRollDialog(id);});
  }
- d.innerHTML='<header class="rc-b03-roll-head"><h3 id="rc-b03-roll-title">Trùng tu binh chủng · '+esc(name)+'</h3><button type="button" data-nl-roll-close="1">Đóng ×</button></header>'+body;
+ d.innerHTML='<header class="rc-b03-roll-head"><h3 id="rc-b03-roll-title">Trùng tu · '+esc(name)+'</h3><button type="button" data-nl-roll-close="1">Đóng ×</button></header>'+body;
  d.addEventListener('click',e=>{if(e.target.closest('[data-nl-roll-close]')){d.close();d.remove();return;}const b=e.target.closest('[data-nl-roll-resolve]');if(b&&!b.disabled&&pending&&mobileTroopRollResolve(id,pending.serial,b.dataset.nlRollResolve==='accept'))mobileTroopRollDialog(id);});
  d.addEventListener('close',()=>d.remove(),{once:true});
  document.body.appendChild(d);d.showModal();
@@ -982,7 +982,7 @@ function mobileTroopSlotButtons(id,heroView){
  return '<div class="nlh-ux-troop-tiers'+(heroView?' rc-b03-retained-slots':'')+'" aria-label="Hai dòng binh chủng">'+info.types.map(type=>{
   const t=MOBILE_TROOP_SELECTABLE.get(info.slots[type]);if(!t)return '<span>Chưa có quân</span>';
   const choice=mobileTroopChoice(id,t.id),label=t.typeName+' · '+t.name+(choice.active?' (Đang dùng)':' (Đổi dòng)');
-  return heroView?'<button type="button" class="nlh-button rc-b03-retained-slot" aria-pressed="'+choice.active+'" data-hero-troop-confirm="'+esc(id)+'" data-hero-troop-id="'+esc(t.id)+'" '+(!choice.allowed?'disabled':'')+'><small>'+esc(t.typeName)+'</small><strong>'+esc(t.name)+'</strong><span>'+ (choice.active?'Đang dùng':'Đổi dòng')+'</span></button>':
+  return heroView?'<button type="button" class="nlh-button rc-b03-retained-slot" aria-pressed="'+choice.active+'" data-hero-troop-confirm="'+esc(id)+'" data-hero-troop-id="'+esc(t.id)+'" '+(!choice.allowed?'disabled':'')+'><small>'+esc(t.typeName)+'</small><strong>'+esc(t.name)+'</strong><span data-c03-state="'+(choice.active?'active':'switch')+'">'+ (choice.active?'✓ Đang dùng':'Đổi dòng')+'</span></button>':
    btn('mobile-troop',t.id,label,!choice.allowed);
  }).join('')+mobileTroopRollOpenButton(id)+'</div>';
 }
@@ -6704,28 +6704,33 @@ function heroTroopPanel(id){
  const icon=mobileSourceIcon('troop',pick.id,pick.icon),original=nlExactTroopIllustration(pick);
  const opt=rows.map(t=>'<option value="'+esc(t.id)+'" '+(t.id===pick.id?'selected':'')+'>'+esc(t.name)+' · Bậc '+t.tier+(active?.id===t.id?' · Đang dùng':' · Tham khảo')+'</option>').join('');
  const stats=[['V.C','Võ công','strengthAtk'],['C.C','Chỉ huy công','leaderAtk'],['M.C','Mưu công','intellectAtk'],['V.P','Võ phòng','strengthDef'],['C.P','Chỉ huy phòng','leaderDef'],['M.P','Mưu phòng','intellectDef']];
+ const deltaHtml=key=>{
+  if(!current?.stats||!Number.isFinite(Number(current.stats[key]))||!Number.isFinite(Number(st[key])))return '';
+  const delta=Math.round((Number(st[key])-Number(current.stats[key]))*1000)/1000;
+  return delta===0?'':'<em class="nlh-ux-troop-delta" data-c03-delta="'+(delta>0?'up':'down')+'" aria-label="'+(delta>0?'Tăng ':'Giảm ')+Math.abs(delta)+'">'+(delta>0?'+':'')+delta+'</em>';
+ };
  const tiers=[...new Set(rows.map(t=>t.tier))],tier=tiers.includes(heroTroopTierView.get(id))?heroTroopTierView.get(id):pick.tier;
  const tierRows=rows.filter(t=>t.tier===tier),pages=Math.max(1,Math.ceil(tierRows.length/6)),page=Math.max(0,Math.min(pages-1,heroTroopPageView.get(id)||0));
  const projection={assigned:state().mobileTroopAssigned,commander:state().mobileCommanderLevel,merit:nlAState().merit};
  const tierCards=tierRows.slice(page*6,page*6+6).map(t=>{
   const c=mobileTroopChoice(id,t.id,projection),original=nlExactTroopIllustration(t),art=mobileSourceIcon('troop',t.id,t.icon),on=current?.id===t.id;
-  return '<button type="button" class="nlh-ux-troop-card '+(t.id===pick.id?'selected':'')+'" data-vt-troop-card="'+esc(t.id)+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(t.id===pick.id)+'">'+(original||(art?'<img src="'+art+'" data-troop-art-binding="source-icon" alt="">':''))+'<b>'+esc(t.name)+'</b><small>'+esc(t.typeName)+' · '+(on?'Đang dùng':c.allowed?'Đổi dòng':'Tham khảo')+'</small></button>';
+  return '<button type="button" class="nlh-ux-troop-card '+(t.id===pick.id?'selected':'')+'" data-vt-troop-card="'+esc(t.id)+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(t.id===pick.id)+'">'+(original||(art?'<img src="'+art+'" data-troop-art-binding="source-icon" alt="">':''))+'<b>'+esc(t.name)+'</b><small>'+esc(t.typeName)+' <span class="rc-b03-card-state" data-c03-state="'+(on?'active':c.allowed?'switch':'reference')+'">'+(on?'✓ Đang dùng':c.allowed?'Đổi dòng':'Tham khảo')+'</span></small></button>';
  }).join('');
- const cards='<section class="nlh-ux-troop-list"><div class="nlh-ux-troop-tiers">'+tiers.map(t=>'<button type="button" data-vt-troop-tier="'+t+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(tier===t)+'">Bậc '+t+'</button>').join('')+'</div><div class="nlh-ux-troop-cards">'+tierCards+'</div><div class="nlh-ux-troop-pager"><button type="button" data-vt-troop-page="-1" data-vt-troop-owner="'+esc(id)+'" '+(page===0?'disabled':'')+'>‹</button><span>'+(page+1)+'/'+pages+'</span><button type="button" data-vt-troop-page="1" data-vt-troop-owner="'+esc(id)+'" '+(page>=pages-1?'disabled':'')+'>›</button></div><small>Nhóm theo bậc nguồn; chưa xác minh mọi quan hệ tiến hóa.</small></section>';
+ const cards='<section class="nlh-ux-troop-list"><div class="nlh-ux-troop-tiers">'+tiers.map(t=>'<button type="button" data-vt-troop-tier="'+t+'" data-vt-troop-owner="'+esc(id)+'" aria-pressed="'+(tier===t)+'">Bậc '+t+'</button>').join('')+'</div><div class="nlh-ux-troop-cards">'+tierCards+'</div><div class="nlh-ux-troop-pager"><button type="button" data-vt-troop-page="-1" data-vt-troop-owner="'+esc(id)+'" '+(page===0?'disabled':'')+'>‹</button><span>'+(page+1)+'/'+pages+'</span><button type="button" data-vt-troop-page="1" data-vt-troop-owner="'+esc(id)+'" '+(page>=pages-1?'disabled':'')+'>›</button></div><details class="rc-b03-source-help"><summary>ⓘ Nguồn dữ liệu</summary><small>Nhóm theo bậc nguồn; chưa xác minh mọi quan hệ tiến hóa.</small></details></section>';
  const statStrong=(index)=>{
   const values=stats.slice(index<3?0:3,index<3?3:6).map(x=>Number(st[x[2]])||0),value=Number(st[stats[index][2]])||0;
   return value>0&&values.filter(v=>v>=value).length===1;
  };
  return '<section class="nl-hero-troop-picker rc-c03-panel" data-hero-troop-owner="'+esc(id)+'" data-c03-unit-id="'+esc(pick.id)+'" data-c03-tier="'+pick.tier+'">'+
- '<div class="nlh-section-head rc-c03-head"><span>Binh chủng · '+esc(HEROES[id]?.name||id)+'</span><span class="rc-c03-count">'+rows.length+' hồ sơ tham khảo</span></div>'+
- '<p class="rc-c03-active">Đang dùng: <b>'+esc(active?.name||current?.name||'Binh chủng hiện tại')+'</b></p>'+mobileTroopSlotButtons(id,true)+
+ '<div class="nlh-section-head rc-c03-head"><span>Hai dòng quân</span><span class="rc-c03-count" title="'+rows.length+' hồ sơ tham khảo">'+rows.length+' hồ sơ</span></div>'+
+ '<p class="rc-c03-active'+(mobileTroopSlotInfo(id)?' rc-b03-active-duplicate':'')+'">Đang dùng: <b>'+esc(active?.name||current?.name||'Binh chủng hiện tại')+'</b></p>'+mobileTroopSlotButtons(id,true)+
  '<aside class="nlh-ux-troop-browser">'+cards+'<details class="nlh-ux-troop-names"><summary>Tìm trong danh sách đầy đủ</summary><label class="rc-c03-selector">Chọn theo tên<select data-hero-troop-preview="'+esc(id)+'">'+opt+'</select></label></details></aside><section class="nlh-ux-troop-inspector"><div class="rc-b03-inspector-scroll">'+
- '<div class="nl-hero-troop-summary rc-c03-summary" data-c03-preview-id="'+esc(pick.id)+'">'+(original||(icon?'<img data-source-icon-id="'+esc(pick.id)+'" data-source-icon-file="'+esc(pick.icon)+'" data-troop-art-binding="source-icon" src="'+icon+'" alt="">':''))+'<div><b>'+esc(pick.name)+'</b><small>'+esc(pick.typeName)+' · Bậc '+pick.tier+'</small></div><span class="rc-c03-tier">BẬC '+pick.tier+'</span></div>'+
- '<div class="nl-hero-troop-stats rc-c03-stats">'+stats.map(([abbr,label,key],index)=>'<div class="rc-c03-stat" data-c03-stat="'+key+'" data-c03-peak="'+(statStrong(index)?'1':'0')+'" title="'+esc(label)+'"><small>'+abbr+'<span>'+esc(label)+'</span></small><b>'+esc(String(st[key]))+'</b>'+(current?.stats&&Number.isFinite(Number(current.stats[key]))?'<em class="nlh-ux-troop-delta">'+((Number(st[key])-Number(current.stats[key]))>0?'+':'')+String(Math.round((Number(st[key])-Number(current.stats[key]))*1000)/1000)+'</em>':'')+'</div>').join('')+'</div>'+
+ '<div class="nl-hero-troop-summary rc-c03-summary" data-c03-preview-id="'+esc(pick.id)+'">'+(original||(icon?'<img data-source-icon-id="'+esc(pick.id)+'" data-source-icon-file="'+esc(pick.icon)+'" data-troop-art-binding="source-icon" src="'+icon+'" alt="">':''))+'<div><b>'+esc(pick.name)+'</b><small>'+esc(pick.typeName)+' · <span class="rc-b03-card-state" data-c03-state="'+(on?'active':allowed?'switch':'reference')+'">'+(on?'✓ Đang dùng':allowed?'Đổi dòng':'Tham khảo')+'</span></small></div><span class="rc-c03-tier">BẬC '+pick.tier+'</span></div>'+
+ '<div class="nl-hero-troop-stats rc-c03-stats">'+stats.map(([abbr,label,key],index)=>'<div class="rc-c03-stat" data-c03-stat="'+key+'" data-c03-kind="'+(index<3?'attack':'defense')+'" data-c03-peak="'+(statStrong(index)?'1':'0')+'" title="'+esc(label)+'"><small>'+abbr+'<span>'+esc(label)+'</span></small><b>'+esc(String(st[key]))+'</b>'+deltaHtml(key)+'</div>').join('')+'</div>'+
  '<p class="rc-c03-description">'+esc(pick.desc||'')+'</p>'+
 
  (reasons.length?'<p class="nl-hero-troop-lock rc-c03-lock">'+esc(reasons.join(' · '))+'</p>':'')+
- '<small class="nlh-source-note rc-c03-note">Xem hồ sơ không phải mua quân. Trùng tu riêng dòng; giữ cũ hoặc nhận mới.</small></div>'+ 
+ '<details class="rc-b03-source-help rc-c03-note"><summary>ⓘ Cơ chế binh chủng</summary><small>Xem hồ sơ không phải mua quân. Trùng tu riêng dòng; giữ cũ hoặc nhận mới.</small></details></div>'+ 
  '<footer class="rc-b03-inspector-actions">'+
  '<p class="rc-c03-cost"><span>'+ (q.operation==='switch'?'Đổi dòng':'Trùng tu')+'</span><strong>'+(q.operation==='switch'?'Miễn phí':'5–20 Vàng/lượt')+'</strong></p>'+
  '<button class="nlh-button rc-c03-switch" data-hero-troop-confirm="'+esc(id)+'" data-hero-troop-id="'+esc(pick.id)+'" '+(!allowed?'disabled':'')+'>'+(on?'Đang dùng':allowed?'Đổi dòng':'Xem trước')+'</button>'+

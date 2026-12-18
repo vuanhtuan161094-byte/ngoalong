@@ -3349,6 +3349,28 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  #app#app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .e04-stage-troops .nlh-stage-heading h2{background:var(--rc-b03-nameplate,none) left center/min(280px,100%) 100% no-repeat;padding:7px 18px!important;max-width:100%;color:#ffebbf!important;text-shadow:0 2px 3px #1b0b0d!important}
 
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-inspector .rc-c03-switch{position:static!important;bottom:auto!important;z-index:auto!important}
+ /* B03 semantic information palette — color is a cue, never the sole state label. */
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-active-duplicate{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-retained-slots{grid-row:3!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-card-state{font:600 10px/1.25 "Be Vietnam Pro",sans-serif;white-space:nowrap}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] [data-c03-state="active"]{color:#94e4bc!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] [data-c03-state="switch"]{color:#85d8f4!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] [data-c03-state="reference"]{color:#c8b7d0!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-retained-slot[aria-pressed="true"]{outline-color:#9ee0b7!important;filter:none!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-retained-slot strong{font-size:17px!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-card small{display:flex;justify-content:space-between;align-items:center;gap:4px;color:#d5b998!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat[data-c03-kind="attack"] small span,#app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat[data-c03-kind="attack"] b{color:#ffad96!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat[data-c03-kind="defense"] small span,#app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat[data-c03-kind="defense"] b{color:#9bdcfa!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat[data-c03-peak="1"] b{color:#ffdc85!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat [data-c03-delta="up"]{color:#91e4b0!important;font-size:11px!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat [data-c03-delta="down"]{color:#ff9a99!important;font-size:11px!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat{background:linear-gradient(90deg,#5a2e2d33,transparent)!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-stat[data-c03-kind="defense"]{background:linear-gradient(90deg,#30526a33,transparent)!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-cost strong{color:#ffda80!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-source-help{color:#c9b8ce;font:500 10px/1.4 "Be Vietnam Pro",sans-serif}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-source-help summary{cursor:pointer;color:#c9b8ce}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-source-help[open] small{display:block;margin:4px 0;color:#e5d4c4}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-tier{background:#664a23!important;color:#ffdf87!important;border-color:#c8a45e!important}
  /* D03: optional read-only skill guide shares the bounded workbench height. */
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="equipment"] .rc-v3-hero-infowell .nlh-main-body:has(>.nlh-ux-gear-guide){display:flex!important;flex-direction:column!important;min-height:0!important;gap:4px!important;overflow:auto!important}
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="equipment"] .nlh-main-body>.nlh-ux-gear-guide{flex:0 0 auto!important;margin:0!important;padding:3px 5px!important;font-size:11px!important}
@@ -4464,3 +4486,9 @@ dialog#nl-troop-roll-dialog::backdrop{background:#140a13a8}
 #nl-troop-roll-dialog details{padding:7px 9px;border-bottom:1px solid #ad845c66}
 #nl-troop-roll-dialog summary{cursor:pointer;color:#f2d3a4}
 #nl-troop-roll-dialog .nl-a02-modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 0}
+
+/* B03 modal state colors; retain explicit irreversible-fee warning. */
+#nl-troop-roll-dialog .rc-b03-roll-fee{color:#ffda83!important}
+#nl-troop-roll-dialog .rc-b03-roll-unit[data-c03-state="new"]{background:radial-gradient(ellipse at center,#39765b45,transparent 76%);border-block-color:#80cba088}
+#nl-troop-roll-dialog .rc-b03-roll-unit[data-c03-state="new"] :is(b,.rc-b03-roll-unit-label){color:#a7e8bf!important}
+#nl-troop-roll-dialog .rc-b03-roll-unit[data-c03-state="old"] :is(b,.rc-b03-roll-unit-label){color:#d9c6b8!important}
