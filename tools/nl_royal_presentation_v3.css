@@ -3264,7 +3264,7 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
 #app.nl-rc-v3 #view .nlh-ux-troop-tiers [aria-pressed="true"]{background:#8e633d}
 #app.nl-rc-v3 #view .nlh-ux-troop-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #app.nl-rc-v3 #view .nlh-ux-troop-card{display:grid;grid-template-columns:35px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;gap:2px 4px;padding:4px;min-height:43px;min-width:0;text-align:left;border:1px solid #936e48;border-radius:4px;background:#39242e;color:#f4dcb5}
-#app.nl-rc-v3 #view .nlh-ux-troop-card img{grid-row:1/3;width:35px;height:35px;object-fit:contain}
+#app.nl-rc-v3 #view .nlh-ux-troop-card img{grid-row:1/3;width:42px;height:42px;object-fit:contain}
 #app.nl-rc-v3 #view .nlh-ux-troop-card b{font-size:11px;overflow-wrap:anywhere}
 #app.nl-rc-v3 #view .nlh-ux-troop-card small{font-size:9px;color:#d3ba9a}
 #app.nl-rc-v3 #view .nlh-ux-troop-card.selected{border:2px solid #e6bb73;background:#63412e}
@@ -3321,10 +3321,10 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
     Native controls stay in place; no new image payload or generated mockup. */
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-retained-slots{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(88px,.62fr)!important;gap:6px!important;margin:0!important;align-items:stretch}
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-retained-slots>button{min-width:0!important;min-height:48px!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;background:var(--rc-b03-nameplate,var(--rc-b03-action,none)) center/100% 100% no-repeat,#341d24!important;color:#ffe7b2!important;text-shadow:0 1px 2px #170a0a!important;padding:6px 12px!important;box-shadow:none!important;font:600 14px/1.15 "Viaoda Libre",Georgia,serif!important;white-space:normal!important}
- #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-retained-slot{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:1px 4px;align-content:center;text-align:left}
- #app.nl-rc-v3 #view .rc-b03-retained-slot strong{grid-column:1/-1;font:600 16px/1.15 "Viaoda Libre",Georgia,serif;overflow-wrap:anywhere}
- #app.nl-rc-v3 #view .rc-b03-retained-slot small{grid-column:1;grid-row:1;font:500 9px/1.15 "Be Vietnam Pro",sans-serif;color:#d5bd97}
- #app.nl-rc-v3 #view .rc-b03-retained-slot span{grid-column:2;grid-row:1;font:500 9px/1.15 "Be Vietnam Pro",sans-serif;color:#f3dcb1}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-retained-slot{display:grid!important;grid-template-columns:34px minmax(0,1fr) auto;gap:1px 4px;align-items:center;align-content:center;text-align:left}
+ #app.nl-rc-v3 #view .rc-b03-retained-slot strong{grid-column:2/-1;font:600 16px/1.15 "Viaoda Libre",Georgia,serif;overflow-wrap:anywhere}
+ #app.nl-rc-v3 #view .rc-b03-retained-slot small{grid-column:2;grid-row:1;font:500 9px/1.15 "Be Vietnam Pro",sans-serif;color:#d5bd97}
+ #app.nl-rc-v3 #view .rc-b03-retained-slot span[data-c03-state]{grid-column:3;grid-row:1;font:500 9px/1.15 "Be Vietnam Pro",sans-serif;color:#f3dcb1}
  #app.nl-rc-v3 #view .rc-b03-retained-slots>button[aria-pressed="true"]{opacity:1!important;filter:brightness(1.23)!important;outline:1px solid #dbaf61;outline-offset:-3px}
  #app.nl-rc-v3 #view .rc-b03-retained-slots>button:disabled:not([aria-pressed="true"]){opacity:.55!important}
  #app.nl-rc-v3 #view .rc-b03-retained-slots>button:not(:disabled):hover{filter:brightness(1.2)}
@@ -4481,7 +4481,12 @@ dialog#nl-troop-roll-dialog::backdrop{background:#140a13a8}
 #nl-troop-roll-dialog .rc-b03-roll-fee{padding:9px 10px;border-block:1px solid #b98e6066;color:#ffdfaa;background:#bd825518}
 #nl-troop-roll-dialog .rc-b03-roll-compare{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
 #nl-troop-roll-dialog .rc-b03-roll-unit{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:124px;padding:8px;border-block:1px solid #ac825a80;background:radial-gradient(ellipse at 50% 42%,#b4824b35,transparent 72%);text-align:center}
-#nl-troop-roll-dialog .rc-b03-roll-unit img{width:64px!important;height:64px!important;object-fit:contain;filter:drop-shadow(0 4px 4px #160b15b3)}
+#nl-troop-roll-dialog .rc-b03-roll-unit img{width:112px!important;height:112px!important;object-fit:contain;filter:drop-shadow(0 7px 5px #160b15b3)}
+#nl-troop-roll-dialog .rc-b03-roll-current .rc-b03-roll-unit-art{width:72px;height:72px;object-fit:contain}
+#nl-troop-roll-dialog .rc-b03-roll-unit b{font:600 20px/1.2 "Viaoda Libre",Georgia,serif}
+#nl-troop-roll-dialog .rc-b03-unit-tier{color:#ffdc86;font:600 11px/1.25 "Be Vietnam Pro",sans-serif}
+#nl-troop-roll-dialog .rc-b03-roll-unit .rc-b03-art-missing{min-height:112px;display:grid;place-items:center;color:#c8b7d0}
+#nl-troop-roll-dialog .rc-b03-roll-arrow{font-size:22px;color:#e8bb76!important}
 #nl-troop-roll-dialog .rc-b03-roll-unit-label,#nl-troop-roll-dialog .rc-b03-roll-arrow{color:#eac18c;text-align:center;font-weight:600}
 #nl-troop-roll-dialog details{padding:7px 9px;border-bottom:1px solid #ad845c66}
 #nl-troop-roll-dialog summary{cursor:pointer;color:#f2d3a4}
@@ -4492,3 +4497,9 @@ dialog#nl-troop-roll-dialog::backdrop{background:#140a13a8}
 #nl-troop-roll-dialog .rc-b03-roll-unit[data-c03-state="new"]{background:radial-gradient(ellipse at center,#39765b45,transparent 76%);border-block-color:#80cba088}
 #nl-troop-roll-dialog .rc-b03-roll-unit[data-c03-state="new"] :is(b,.rc-b03-roll-unit-label){color:#a7e8bf!important}
 #nl-troop-roll-dialog .rc-b03-roll-unit[data-c03-state="old"] :is(b,.rc-b03-roll-unit-label){color:#d9c6b8!important}
+
+/* B03: same source-ID artwork in slots and list. Preserve native controls. */
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-retained-slot .rc-b03-slot-art{grid-column:1;grid-row:1/3;width:34px;height:34px;object-fit:contain}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-retained-slot small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .nlh-ux-troop-card{grid-template-columns:42px minmax(0,1fr)!important;min-height:48px!important}
+#app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-b03-art-missing{display:grid;place-items:center;color:#c8b7d0}

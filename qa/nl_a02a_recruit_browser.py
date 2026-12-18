@@ -158,6 +158,15 @@ def main():
   page.evaluate("()=>{__P2_QA__.selectTab('heroes');__NL_HERO_SYSTEMS_QA__.selectHero('zhao');__NL_HERO_SYSTEMS_QA__.selectSystem('troops')}")
   page.locator('[data-nlh-system-body="troops"]:visible').wait_for()
   page.locator('[data-nl-roll-open="zhao"]:visible').click()
+  # Check the actual random roll, not a fabricated/forced result.
+  art_check=page.evaluate("""p=>['old','result'].every((key,i)=>{
+    const id=String(p[key]),box=document.querySelector('#nl-troop-roll-dialog [data-c03-state="'+(i?'new':'old')+'"]');
+    const art=box?.querySelector('[data-troop-art-binding]');
+    const original=window.__NL_TROOP_ORIGINAL_IMAGE__?.(id);
+    if(original?.sourceId===id)return art?.dataset.originalTroopId===id&&art.dataset.troopArtBinding==='original-source-id'&&art.getAttribute('src')===original.src;
+    return (art?.dataset.troopArtBinding==='source-icon'&&art.dataset.sourceIconId===id)||(art?.dataset.troopArtBinding==='missing'&&art.dataset.troopArtId===id);
+  })""",pending)
+  check("B03 pending modal exact art binding",art_check)
   page.screenshot(path=str(out/"B03-hero-roll-pending.png"))
   dialog.locator('[data-nl-roll-resolve="keep"]').click()
   check("B03 keep old no refund",page.evaluate("__NL_TROOP_ROLL_QA__.slots('zhao').activeId")==info["activeId"] and page.evaluate("__P2_QA__.getGame().gold")==before-5)
