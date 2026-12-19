@@ -22,9 +22,9 @@ with sync_playwright() as p:
     candidate=page.evaluate("""()=>{
       const d=__NL_ART_D2_QA__,q=__P2_QA__,before=JSON.stringify(q.getGame());
       const rows=['16','17','20'].map(id=>{const u={nlMobileTroop:{id},team:'p'};return {id,idle:d.originalChibiProbe(u),attack:d.originalChibiProbe(u,true),binding:__NL_TROOP_ART_IDENTITY__(u)};});
-      return {rows,save:before===JSON.stringify(q.getGame()),held:['60','61','62','63','66'].every(id=>d.originalChibiResolve({nlMobileTroop:{id}})===null)};
+      return {rows,save:before===JSON.stringify(q.getGame()),superseded:['60','61','62','63','66'].every(id=>d.originalChibiResolve({nlMobileTroop:{id}})===id)};
     }""")
-    assert candidate["save"] and candidate["held"] and len(candidate["rows"])==3,candidate
+    assert candidate["save"] and candidate["superseded"] and len(candidate["rows"])==3,candidate
     assert all(r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["pose"]==r["attack"]["pose"]=="idle_00" and r["binding"]["pack"]=="DTA02" and r["binding"]["modelId"]=="dta02_"+r["id"] for r in candidate["rows"]),candidate
     print("DTA02 three isolated idle candidates, native attack fallback and HOLD",json.dumps(candidate),flush=True)
     receipt=json.loads((Path(__file__).resolve().parents[1]/"assets/ngoalong/troops_factory_r6/manifest.json").read_text(encoding="utf-8"))
@@ -32,10 +32,20 @@ with sync_playwright() as p:
     direct_ids={row["id"] for row in direct["frames"]}
     assert len(direct_ids)==157 and set(page.evaluate("()=>__NL_ART_D2_QA__.directMasterIds()"))==direct_ids and not direct_ids.intersection(direct["holdIds"])
     print("DIRECT_MASTER_BINDINGS 157 exact IDs / 314 poses; HOLD excluded",flush=True)
+    new_ids=["18","60","61","62","63","66"]
+    new_master=page.evaluate("""ids=>ids.map(id=>{
+      const d=__NL_ART_D2_QA__,u={troop:id==='18'?'cavalry':'infantry',nlMobileTroop:{id},team:'p'};
+      const idle=d.originalChibiProbe(u),attack=d.originalChibiProbe(u,true);
+      const display=__NL_TROOP_DISPLAY_IMAGE__(id),original=__NL_TROOP_ORIGINAL_IMAGE__(id);
+      return {id,idle,attack,exact:__NL_TROOP_ART_IDENTITY__(u)?.modelId==='master_a01_a02_'+id,
+        display:!!display&&!!original&&display.sourceId===id&&display.src===original.src&&display.masterSha256===display.sha256};
+    })""",new_ids)
+    assert len(new_master)==6 and all(r["exact"] and r["display"] and r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["hash"]!=r["attack"]["hash"] for r in new_master),new_master
+    print("A01_A02 six exact native source/Idle/Attack/display probes",json.dumps(new_master),flush=True)
     factory=page.evaluate("""manifest=>{
       const d=__NL_ART_D2_QA__,q=__P2_QA__,before=JSON.stringify(q.getGame());
       const rows=manifest.eligible.map(r=>{const u={troop:r.role,nlMobileTroop:{id:r.id},team:'p'};return {id:r.id,idle:d.originalChibiProbe(u),attack:d.originalChibiProbe(u,true),binding:__NL_TROOP_ART_IDENTITY__(u)};});
-      const excluded=manifest.excluded_pairs.every(r=>d.originalChibiResolve({nlMobileTroop:{id:String(r.id)}})===null);
+      const excluded=manifest.excluded_pairs.filter(r=>String(r.id)!=='18').every(r=>d.originalChibiResolve({nlMobileTroop:{id:String(r.id)}})===null);
       return {rows,excluded,save:before===JSON.stringify(q.getGame())};
     }""",receipt)
     assert factory["excluded"] and factory["save"] and len(factory["rows"])==163,factory
@@ -208,7 +218,7 @@ with sync_playwright() as p:
         hp.close()
     (OUT/"high-tier-native-report.json").write_text(json.dumps(high,ensure_ascii=False,indent=2))
     assert not errors,errors
-    (OUT/"report.json").write_text(json.dumps({"audit":audit,"dta02Candidate":candidate,"factoryR6":factory,"actual":actual,"portrait":portrait,"errors":errors},indent=2))
+    (OUT/"report.json").write_text(json.dumps({"audit":audit,"dta02Candidate":candidate,"newMaster":new_master,"factoryR6":factory,"actual":actual,"portrait":portrait,"errors":errors},indent=2))
     print("PASS 18 exact original source bindings, native Mobile draw and Save/event invariants")
     browser.close()
 

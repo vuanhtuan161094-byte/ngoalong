@@ -142,7 +142,7 @@ def build_pack(root:Path):
             out[sid]={**prev,"cell":[192,192],"pivot":[96,181.5],"frames":u["frames"],**display}
             hd_seen.add(sid)
     assert hd_seen==hd_expected and len(hd_seen)==76 and len(hd_hashes)==152
-    return _direct_combat_masters(root, out)
+    return _new_master_candidates(root, _direct_combat_masters(root, out), source)
 
 
 # Direct master source intake. Original PNG bytes stay archived, no raster derivative.
@@ -187,6 +187,91 @@ def _direct_combat_masters(root, models):
                 count += 1
     assert len(ids) == 157 and count == 314
     assert all(set(models[sid]["directCombatMaster"]) == {"idle_00","attack_contact"} for sid in ids)
+    return models
+
+
+
+# Owner-approved A01/A02: new artwork, not recovered historical masters.
+# Original atlas fragments are byte-joined and verified; pose PNGs stay native.
+# Never mix these six exact IDs with the 157 historical direct-master IDs.
+def _new_master_candidates(root, models, source):
+    from io import BytesIO
+    from PIL import Image
+    import zipfile
+    folder = root / "assets/ngoalong/troops_new_master_a01_a02"
+    receipt = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    assert receipt["batch"] == "NGOA_LONG_A01_A02_MASTER_V1"
+    expected = {"18":("Kích Kỵ",1,3,"cavalry","CAV02"), "60":("Hoàng Bộ",3,1,"infantry","INF04"),
+                "61":("Giáp Bộ",3,1,"infantry","INF04"), "62":("Lôi Kiếm Sĩ",3,1,"infantry","INF04"),
+                "63":("Phán Quan",3,1,"infantry","INF04"), "66":("Văn Khúc",3,1,"infantry","INF04")}
+    archives = {r["path"]:r for r in receipt["archives"]}
+    assert len(archives)==12 and len(receipt["frames"])==12 and len(receipt["atlases"])==2
+    raw_files = {}
+    for name, row in archives.items():
+        path = folder / name
+        assert path.parent==folder
+        raw = path.read_bytes()
+        assert len(raw)==row["size"] and hashlib.sha256(raw).hexdigest()==row["sha256"]
+        raw_files[name]=raw
+    for a in receipt["atlases"]:
+        names=sorted(n for n in raw_files if n.startswith(a["id"]+"_original.png.part"))
+        assert names and a["mode"]=="RGBA"
+        raw=b"".join(raw_files[n] for n in names)
+        assert hashlib.sha256(raw).hexdigest()==a["sha256"]
+        with Image.open(BytesIO(raw)) as im:
+            assert im.mode=="RGBA" and list(im.size)==a["size"]
+    # Baseline geometry is measured from the exact fallback atlas, not guessed.
+    premium=root/"assets/ngoalong/premium48"
+    pm=json.loads((premium/"manifest.json").read_text(encoding="utf-8"))
+    raw=(premium/"premium48.webp").read_bytes()
+    assert hashlib.sha256(raw).hexdigest()==pm["atlasSha256"]
+    atlas=Image.open(BytesIO(raw)).convert("RGBA")
+    cw,ch=pm["cell"]; ax,ay=pm["anchor"]
+    for sid,(name,tier,typ,family,fallback) in expected.items():
+        assert sid not in models
+        unit=source["units"][sid]
+        assert (unit["name"],unit["tier"],unit["type"])==(name,tier,typ)
+        rows=[r for r in receipt["frames"] if r["id"]==sid]
+        assert len(rows)==2 and {r["pose"] for r in rows}=={"idle","attack_contact"}
+        frames={}; sizes={}; bounds={}; old_boxes={}
+        for pose, old in zip(("idle_00","attack_contact"),pm["models"][fallback]["frames"]):
+            i=old["index"]; x=(i%pm["cols"])*cw; y=(i//pm["cols"])*ch
+            alpha=atlas.crop((x,y,x+cw,y+ch)).getchannel("A")
+            bb=alpha.point(lambda a:255 if a>30 else 0).getbbox()
+            assert bb
+            old_boxes[pose]=bb
+        archive_name=f"troop_{int(sid):03d}.zip"
+        with zipfile.ZipFile(BytesIO(raw_files[archive_name])) as z:
+            assert set(z.namelist())=={f"masters/{sid}/idle_00.png",f"masters/{sid}/attack_contact.png"}
+            for r in rows:
+                pose="idle_00" if r["pose"]=="idle" else r["pose"]
+                assert (r["name"],r["tier"],r["type"])==(name,tier,typ)
+                assert r["archive"]==archive_name and r["member"]==f"masters/{sid}/{pose}.png"
+                raw=z.read(r["member"])
+                assert hashlib.sha256(raw).hexdigest()==r["sha256"]
+                with Image.open(BytesIO(raw)) as im:
+                    assert im.mode=="RGBA" and list(im.size)==r["size"]
+                    x,y,w,h=r["core_bbox"]; cx,cy,_,_=r["crop"]
+                    bb=(x-cx,y-cy,x-cx+w,y-cy+h)
+                    assert 0<=bb[0]<bb[2]<=im.width and 0<=bb[1]<bb[3]<=im.height
+                    assert im.getchannel("A").getextrema()[0]==0
+                frames[pose]=base64.b64encode(raw).decode("ascii")
+                sizes[pose]=r["size"]; bounds[pose]=bb
+        # One scale for both poses; preserve the old pair's maximum silhouette
+        # envelope and bottom alignment. New longer weapons cannot grow squads.
+        max_w=max(bb[2]-bb[0] for bb in old_boxes.values())/ch
+        max_h=max(bb[3]-bb[1] for bb in old_boxes.values())/ch
+        scale=min(max_w/max(bb[2]-bb[0] for bb in bounds.values()),
+                  max_h/max(bb[3]-bb[1] for bb in bounds.values()))
+        rects={}
+        for pose,bb in bounds.items():
+            old=old_boxes[pose]; w,h=sizes[pose]
+            center=((old[0]+old[2])/2-ax)/ch
+            bottom=(old[3]-ay)/ch
+            rects[pose]=[center-(bb[0]+bb[2])/2*scale,bottom-bb[3]*scale,w*scale,h*scale]
+        models[sid]={"id":"master_a01_a02_"+sid,"sourceId":sid,"family":family,
+                     "pack":"MASTER_A01_A02","format":"png","frames":frames,
+                     "nativeFrameSizes":sizes,"nativeRects":rects}
     return models
 
 
@@ -281,4 +366,15 @@ def build_display_pack(root:Path, original_chibi):
                   "dimensions":list(display.size),"frames":{"idle_00":base64.b64encode(data).decode("ascii")}}
     assert set(out)==expected|hd_ids
     assert sum(v["binding"]=="hd-derivative-display-id" for v in out.values())==len(hd_ids-expected)
+    # The six owner-approved new native masters use the same Idle bytes in
+    # the hero, barracks, roll and formation display resolvers.
+    for sid,m in original_chibi.items():
+        if m["pack"]!="MASTER_A01_A02": continue
+        assert sid not in out and m["sourceId"]==sid
+        raw=base64.b64decode(m["frames"]["idle_00"],validate=True)
+        digest=hashlib.sha256(raw).hexdigest(); w,h=m["nativeFrameSizes"]["idle_00"]
+        out[sid]={"sourceId":sid,"modelId":m["id"],"pack":m["pack"],
+                  "binding":"master-display-id","pose":"idle_00","format":"png",
+                  "masterSha256":digest,"sha256":digest,"crop":[0,0,w,h],"dimensions":[w,h],
+                  "frames":{"idle_00":m["frames"]["idle_00"]}}
     return out

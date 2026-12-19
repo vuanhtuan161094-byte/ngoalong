@@ -1,18 +1,16 @@
 {
   "schema": 1,
   "baseline": "1deb55e7a26f1b1fed98861e4dba26629871684a",
-  "scope": "Factory R6 runtime visual candidates; exact original and representative bindings; owner acceptance pending; ordinary and elite namespaces separate",
+  "scope": "Factory R6 runtime visual candidates; exact original and representative bindings; owner acceptance pending; ordinary and elite namespaces separate; A01/A02 six owner-approved new native master candidates; historical 35 HOLD unchanged",
   "sourceTroopSha256": "4651f561e568627472608a60d84e0f0bbb79a424bf1171888699bbcc1761b906",
   "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
   "ordinaryCount": 225,
-  "exactOriginalCount": 184,
-  "representativeCount": 41,
+  "exactOriginalCount": 190,
+  "representativeCount": 35,
   "distinctOrdinaryRepresentativeModels": [
     "ARC04",
-    "CAV02",
     "CAV04",
     "DRM04",
-    "INF04",
     "SPR04",
     "STR04",
     "SUP04"
@@ -901,32 +899,47 @@
       "role": "cavalry",
       "tier": 1,
       "iconFilename": "0b73e1e3-0eab-4059-9b0f-7e679791ec76.94594.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV02",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "master_a01_a02_18",
+      "pack": "MASTER_A01_A02",
       "fallbackModel": "CAV02",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "NATIVE_VISUAL_CANDIDATE",
       "artNotes": [
-        "SOURCE_EDGE",
-        " Source edge contact; possible clipping."
+        "Owner-approved newly generated A01/A02 artwork; historical source holds are superseded only for these six IDs; runtime acceptance pending."
       ],
       "assetLayers": {
         "master": {
-          "status": "UNLOCATED",
-          "asset": null
+          "status": "VERIFIED_ARCHIVED_MASTER",
+          "asset": {
+            "archive": "assets/ngoalong/troops_new_master_a01_a02/troop_018.zip",
+            "member": "masters/18/idle_00.png",
+            "sha256": "47b88ebe79a6b121e855bf8d855a011d39ea8daa67c5db47a76c2323b428fcee",
+            "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+            "provenance": "Owner-approved ImageGen A01/A02 2026-12-19"
+          }
         },
         "display": {
-          "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
-          "asset": null
+          "status": "MASTER_DISPLAY_CANDIDATE",
+          "asset": {
+            "sourceId": "18",
+            "sha256": "47b88ebe79a6b121e855bf8d855a011d39ea8daa67c5db47a76c2323b428fcee"
+          }
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "CAV02",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "master_a01_a02_18",
+          "pack": "MASTER_A01_A02",
+          "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "shared": false,
+          "legacyFallback": {
+            "binding": "premium-source-family-tier",
+            "modelId": "CAV02",
+            "pack": "PREMIUM48",
+            "atlas": "assets/ngoalong/premium48/premium48.webp",
+            "manifest": "assets/ngoalong/premium48/manifest.json",
+            "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+            "shared": true
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
@@ -3110,33 +3123,53 @@
       "role": "infantry",
       "tier": 3,
       "iconFilename": "1e17cf23-6667-4fce-ab08-57530311f8fd.7b228.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "master_a01_a02_60",
+      "pack": "MASTER_A01_A02",
       "fallbackModel": "INF04",
       "assetLayers": {
         "master": {
-          "status": "UNLOCATED",
-          "asset": null
+          "status": "VERIFIED_ARCHIVED_MASTER",
+          "asset": {
+            "archive": "assets/ngoalong/troops_new_master_a01_a02/troop_060.zip",
+            "member": "masters/60/idle_00.png",
+            "sha256": "79b9024e038dfdea9725851c42b7ed8cf6125c04b69cbc927e945ed8f772a886",
+            "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+            "provenance": "Owner-approved ImageGen A01/A02 2026-12-19"
+          }
         },
         "display": {
-          "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
-          "asset": null
+          "status": "MASTER_DISPLAY_CANDIDATE",
+          "asset": {
+            "sourceId": "60",
+            "sha256": "79b9024e038dfdea9725851c42b7ed8cf6125c04b69cbc927e945ed8f772a886"
+          }
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "INF04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "master_a01_a02_60",
+          "pack": "MASTER_A01_A02",
+          "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "shared": false,
+          "legacyFallback": {
+            "binding": "premium-source-family-tier",
+            "modelId": "INF04",
+            "pack": "PREMIUM48",
+            "atlas": "assets/ngoalong/premium48/premium48.webp",
+            "manifest": "assets/ngoalong/premium48/manifest.json",
+            "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+            "shared": true
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
           "file": "1e17cf23-6667-4fce-ab08-57530311f8fd.7b228.png"
         }
-      }
+      },
+      "artStatus": "NATIVE_VISUAL_CANDIDATE",
+      "artNotes": [
+        "Owner-approved newly generated A01/A02 artwork; historical source holds are superseded only for these six IDs; runtime acceptance pending."
+      ]
     },
     {
       "id": "61",
@@ -3144,33 +3177,53 @@
       "role": "infantry",
       "tier": 3,
       "iconFilename": "51cca56a-0bca-4966-94cd-9e010fc754b1.8e9b4.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "master_a01_a02_61",
+      "pack": "MASTER_A01_A02",
       "fallbackModel": "INF04",
       "assetLayers": {
         "master": {
-          "status": "UNLOCATED",
-          "asset": null
+          "status": "VERIFIED_ARCHIVED_MASTER",
+          "asset": {
+            "archive": "assets/ngoalong/troops_new_master_a01_a02/troop_061.zip",
+            "member": "masters/61/idle_00.png",
+            "sha256": "42fd5b79887a2dbf71500a267e68b8a12b7ebc4772e9d34441b8f33e5d4cb230",
+            "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+            "provenance": "Owner-approved ImageGen A01/A02 2026-12-19"
+          }
         },
         "display": {
-          "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
-          "asset": null
+          "status": "MASTER_DISPLAY_CANDIDATE",
+          "asset": {
+            "sourceId": "61",
+            "sha256": "42fd5b79887a2dbf71500a267e68b8a12b7ebc4772e9d34441b8f33e5d4cb230"
+          }
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "INF04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "master_a01_a02_61",
+          "pack": "MASTER_A01_A02",
+          "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "shared": false,
+          "legacyFallback": {
+            "binding": "premium-source-family-tier",
+            "modelId": "INF04",
+            "pack": "PREMIUM48",
+            "atlas": "assets/ngoalong/premium48/premium48.webp",
+            "manifest": "assets/ngoalong/premium48/manifest.json",
+            "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+            "shared": true
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
           "file": "51cca56a-0bca-4966-94cd-9e010fc754b1.8e9b4.png"
         }
-      }
+      },
+      "artStatus": "NATIVE_VISUAL_CANDIDATE",
+      "artNotes": [
+        "Owner-approved newly generated A01/A02 artwork; historical source holds are superseded only for these six IDs; runtime acceptance pending."
+      ]
     },
     {
       "id": "62",
@@ -3178,33 +3231,53 @@
       "role": "infantry",
       "tier": 3,
       "iconFilename": "1b824981-e293-4c5c-bdc9-35a3519d483f.748d7.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "master_a01_a02_62",
+      "pack": "MASTER_A01_A02",
       "fallbackModel": "INF04",
       "assetLayers": {
         "master": {
-          "status": "UNLOCATED",
-          "asset": null
+          "status": "VERIFIED_ARCHIVED_MASTER",
+          "asset": {
+            "archive": "assets/ngoalong/troops_new_master_a01_a02/troop_062.zip",
+            "member": "masters/62/idle_00.png",
+            "sha256": "035e2db33088b5c4bec76d22dcc72959dd3e4a1a514b389fa28f71aaa1f6031b",
+            "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+            "provenance": "Owner-approved ImageGen A01/A02 2026-12-19"
+          }
         },
         "display": {
-          "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
-          "asset": null
+          "status": "MASTER_DISPLAY_CANDIDATE",
+          "asset": {
+            "sourceId": "62",
+            "sha256": "035e2db33088b5c4bec76d22dcc72959dd3e4a1a514b389fa28f71aaa1f6031b"
+          }
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "INF04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "master_a01_a02_62",
+          "pack": "MASTER_A01_A02",
+          "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "shared": false,
+          "legacyFallback": {
+            "binding": "premium-source-family-tier",
+            "modelId": "INF04",
+            "pack": "PREMIUM48",
+            "atlas": "assets/ngoalong/premium48/premium48.webp",
+            "manifest": "assets/ngoalong/premium48/manifest.json",
+            "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+            "shared": true
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
           "file": "1b824981-e293-4c5c-bdc9-35a3519d483f.748d7.png"
         }
-      }
+      },
+      "artStatus": "NATIVE_VISUAL_CANDIDATE",
+      "artNotes": [
+        "Owner-approved newly generated A01/A02 artwork; historical source holds are superseded only for these six IDs; runtime acceptance pending."
+      ]
     },
     {
       "id": "63",
@@ -3212,33 +3285,53 @@
       "role": "infantry",
       "tier": 3,
       "iconFilename": "8b4f5d30-3c4d-4a3e-bfe5-5430e294dc57.40ea2.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "master_a01_a02_63",
+      "pack": "MASTER_A01_A02",
       "fallbackModel": "INF04",
       "assetLayers": {
         "master": {
-          "status": "UNLOCATED",
-          "asset": null
+          "status": "VERIFIED_ARCHIVED_MASTER",
+          "asset": {
+            "archive": "assets/ngoalong/troops_new_master_a01_a02/troop_063.zip",
+            "member": "masters/63/idle_00.png",
+            "sha256": "2a4dacc4facae30795892d322a12e24d6b1dff33f7ada5402ba6f525cc2c43e8",
+            "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+            "provenance": "Owner-approved ImageGen A01/A02 2026-12-19"
+          }
         },
         "display": {
-          "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
-          "asset": null
+          "status": "MASTER_DISPLAY_CANDIDATE",
+          "asset": {
+            "sourceId": "63",
+            "sha256": "2a4dacc4facae30795892d322a12e24d6b1dff33f7ada5402ba6f525cc2c43e8"
+          }
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "INF04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "master_a01_a02_63",
+          "pack": "MASTER_A01_A02",
+          "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "shared": false,
+          "legacyFallback": {
+            "binding": "premium-source-family-tier",
+            "modelId": "INF04",
+            "pack": "PREMIUM48",
+            "atlas": "assets/ngoalong/premium48/premium48.webp",
+            "manifest": "assets/ngoalong/premium48/manifest.json",
+            "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+            "shared": true
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
           "file": "8b4f5d30-3c4d-4a3e-bfe5-5430e294dc57.40ea2.png"
         }
-      }
+      },
+      "artStatus": "NATIVE_VISUAL_CANDIDATE",
+      "artNotes": [
+        "Owner-approved newly generated A01/A02 artwork; historical source holds are superseded only for these six IDs; runtime acceptance pending."
+      ]
     },
     {
       "id": "64",
@@ -3334,33 +3427,53 @@
       "role": "infantry",
       "tier": 3,
       "iconFilename": "cfcfcb6d-0390-4f64-9f8b-ebaa98346d26.5a7a8.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "INF04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "master_a01_a02_66",
+      "pack": "MASTER_A01_A02",
       "fallbackModel": "INF04",
       "assetLayers": {
         "master": {
-          "status": "UNLOCATED",
-          "asset": null
+          "status": "VERIFIED_ARCHIVED_MASTER",
+          "asset": {
+            "archive": "assets/ngoalong/troops_new_master_a01_a02/troop_066.zip",
+            "member": "masters/66/idle_00.png",
+            "sha256": "a00742bb339d356b700454d4f40af91e7a1d6469f000732c76b9571fc765e557",
+            "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+            "provenance": "Owner-approved ImageGen A01/A02 2026-12-19"
+          }
         },
         "display": {
-          "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
-          "asset": null
+          "status": "MASTER_DISPLAY_CANDIDATE",
+          "asset": {
+            "sourceId": "66",
+            "sha256": "a00742bb339d356b700454d4f40af91e7a1d6469f000732c76b9571fc765e557"
+          }
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "INF04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "master_a01_a02_66",
+          "pack": "MASTER_A01_A02",
+          "manifest": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "shared": false,
+          "legacyFallback": {
+            "binding": "premium-source-family-tier",
+            "modelId": "INF04",
+            "pack": "PREMIUM48",
+            "atlas": "assets/ngoalong/premium48/premium48.webp",
+            "manifest": "assets/ngoalong/premium48/manifest.json",
+            "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+            "shared": true
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
           "file": "cfcfcb6d-0390-4f64-9f8b-ebaa98346d26.5a7a8.png"
         }
-      }
+      },
+      "artStatus": "NATIVE_VISUAL_CANDIDATE",
+      "artNotes": [
+        "Owner-approved newly generated A01/A02 artwork; historical source holds are superseded only for these six IDs; runtime acceptance pending."
+      ]
     },
     {
       "id": "67",
@@ -15197,6 +15310,20 @@
       "status": "FOUR_NATIVE_DISPLAY_PASS_GLOBAL_CI_FAIL",
       "ownerBeauty": "OPEN"
     },
-    "hdDisplayPolicy": "CI858 canonical crop PNG receipt + 76 native resolver IDs PASS. Hero and Barracks UI acceptance pending; original master debt unchanged, four master displayReady unchanged."
+    "hdDisplayPolicy": "CI858 canonical crop PNG receipt + 76 native resolver IDs PASS. Hero and Barracks UI acceptance pending; original master debt unchanged, four master displayReady unchanged.",
+    "newMasterA01A02": {
+      "ids": [
+        "18",
+        "60",
+        "61",
+        "62",
+        "63",
+        "66"
+      ],
+      "masterArchivedGenerated": 6,
+      "combatExactCandidate": 190,
+      "combatSharedRemaining": 35,
+      "visualStatus": "OPEN"
+    }
   }
 }

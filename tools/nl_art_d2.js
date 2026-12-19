@@ -133,9 +133,12 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
  const originalCell=m=>m.cell||[128,128];
  function originalReady(m){
   if(!m)return false;
-  const images=Object.values(originalImageSet(m));
-  images.forEach(requestImage);
-  return images.length===Object.keys(m.frames).length&&images.every(im=>ready(im)&&im.naturalWidth===originalCell(m)[0]&&im.naturalHeight===originalCell(m)[1]);
+  const entries=Object.entries(originalImageSet(m));
+  entries.forEach(([,im])=>requestImage(im));
+  return entries.length===Object.keys(m.frames).length&&entries.every(([pose,im])=>{
+   const [w,h]=m.nativeFrameSizes?.[pose]||originalCell(m);
+   return ready(im)&&im.naturalWidth===w&&im.naturalHeight===h;
+  });
  }
  function originalPose(m,v,now,offset){
   const frames=m.frames,t=Number.isFinite(v.elapsed)?v.elapsed:0;
@@ -161,6 +164,7 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   if(master){const [dx,dy,dw,dh]=master.rect;ctx.drawImage(master.im,h*dx,h*dy,h*dw,h*dh);
    if(window.__P2_ENABLE_QA__){const counts=directCombatMasterDraws[m.sourceId]||=(Object.create(null));counts[pose]=(counts[pose]||0)+1;}
   }
+  else if(m.nativeRects?.[pose]){const [dx,dy,dw,dh]=m.nativeRects[pose];ctx.drawImage(im,h*dx,h*dy,h*dw,h*dh);}
   else ctx.drawImage(im,-h*px/sw,-h*py/sh,h,h);
   ctx.restore();return pose;
  }

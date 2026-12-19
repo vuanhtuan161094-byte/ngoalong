@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "batch_id": "b03-a01-a02-new-master-six",
+  "stage": "admitted",
+  "notes": "Admitted only, runtime and owner visual closure pending. Original atlas byte chunks reassembled and validated by native pack builder; twelve PNG master derivatives are exact isolated original RGBA pixels.",
+  "assets": [
+    {
+      "id": "A01_original.png.part01",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_a01_a02/A01_original.png.part01",
+        "sha256": "2a76ce0b5402b1549b8a780e421fe69c426ee1b39e23e348a8e313d699b201bf",
+        "kind": "original",
+        "provenance": "Owner-approved 2026-12-19 ImageGen original atlas byte fragment; reconstruct in numeric order and verify full source SHA256 in manifest; complete original also retained in private Drive and Library."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_018.zip",
+          "sha256": "3c4e4931cc4e187eeaf3b56bd40f9a6f4e5e0839b84e86b7ed109b4ddfe1418d"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "sha256": "5eafea6d15731980fec051223aff979c708d66dafa68ba149e0c111c2e256ef2",
+          "token": "A01_original.png.part01"
+        }
+      ]
+    },
+    {
+      "id": "A01_original.png.part02",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_a01_a02/A01_original.png.part02",
+        "sha256": "64c22e40ef4561887c16ae8554bb182a46ec2a36cbd09ec113b979b73975b8b6",
+        "kind": "original",
+        "provenance": "Owner-approved 2026-12-19 ImageGen original atlas byte fragment; reconstruct in numeric order and verify full source SHA256 in manifest; complete original also retained in private Drive and Library."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_018.zip",
+          "sha256": "3c4e4931cc4e187eeaf3b56bd40f9a6f4e5e0839b84e86b7ed109b4ddfe1418d"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "sha256": "5eafea6d15731980fec051223aff979c708d66dafa68ba149e0c111c2e256ef2",
+          "token": "A01_original.png.part02"
+        }
+      ]
+    },
+    {
+      "id": "A02_original.png.part01",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_a01_a02/A02_original.png.part01",
+        "sha256": "6693b4647c18d34ef3c6506a1492646253cf632061dddae955c3408a7d10360b",
+        "kind": "original",
+        "provenance": "Owner-approved 2026-12-19 ImageGen original atlas byte fragment; reconstruct in numeric order and verify full source SHA256 in manifest; complete original also retained in private Drive and Library."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_060.zip",
+          "sha256": "aeb7778498ebe236bffb26e2ba26ec3e4e4b04119c656848e47228d1937ab80d"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_061.zip",
+          "sha256": "8890f8e3c66361fda607018068e997a230f7b658331ce224b85fa38a34366fbc"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_062.zip",
+          "sha256": "dd02e4acd9ef869a01703a7853c96b7cc4d5fa5862ffde3f99aa099579f0440d"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_063.zip",
+          "sha256": "6ffe187ef57c6fac43185817262fecc332badfbb2285549fd169c5dd7b044e4f"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_066.zip",
+          "sha256": "c31fe38730bc672f84cd6fdc1a08f2ff3b5bc19c457e0f1147616deb3d05744f"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "sha256": "5eafea6d15731980fec051223aff979c708d66dafa68ba149e0c111c2e256ef2",
+          "token": "A02_original.png.part01"
+        }
+      ]
+    },
+    {
+      "id": "A02_original.png.part02",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_a01_a02/A02_original.png.part02",
+        "sha256": "43ead8f782f752e52ce82a459d36d77a19dfc6f7756091a09dcb6b9f8b8b95fc",
+        "kind": "original",
+        "provenance": "Owner-approved 2026-12-19 ImageGen original atlas byte fragment; reconstruct in numeric order and verify full source SHA256 in manifest; complete original also retained in private Drive and Library."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_060.zip",
+          "sha256": "aeb7778498ebe236bffb26e2ba26ec3e4e4b04119c656848e47228d1937ab80d"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_061.zip",
+          "sha256": "8890f8e3c66361fda607018068e997a230f7b658331ce224b85fa38a34366fbc"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_062.zip",
+          "sha256": "dd02e4acd9ef869a01703a7853c96b7cc4d5fa5862ffde3f99aa099579f0440d"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_063.zip",
+          "sha256": "6ffe187ef57c6fac43185817262fecc332badfbb2285549fd169c5dd7b044e4f"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_066.zip",
+          "sha256": "c31fe38730bc672f84cd6fdc1a08f2ff3b5bc19c457e0f1147616deb3d05744f"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "sha256": "5eafea6d15731980fec051223aff979c708d66dafa68ba149e0c111c2e256ef2",
+          "token": "A02_original.png.part02"
+        }
+      ]
+    },
+    {
+      "id": "A02_original.png.part03",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_a01_a02/A02_original.png.part03",
+        "sha256": "d0bb6921c5b6b8cf9768f85e5480248bb9b880e3d988d5be0c7ef8bee0742d3d",
+        "kind": "original",
+        "provenance": "Owner-approved 2026-12-19 ImageGen original atlas byte fragment; reconstruct in numeric order and verify full source SHA256 in manifest; complete original also retained in private Drive and Library."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_060.zip",
+          "sha256": "aeb7778498ebe236bffb26e2ba26ec3e4e4b04119c656848e47228d1937ab80d"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_061.zip",
+          "sha256": "8890f8e3c66361fda607018068e997a230f7b658331ce224b85fa38a34366fbc"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_062.zip",
+          "sha256": "dd02e4acd9ef869a01703a7853c96b7cc4d5fa5862ffde3f99aa099579f0440d"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_063.zip",
+          "sha256": "6ffe187ef57c6fac43185817262fecc332badfbb2285549fd169c5dd7b044e4f"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_066.zip",
+          "sha256": "c31fe38730bc672f84cd6fdc1a08f2ff3b5bc19c457e0f1147616deb3d05744f"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "sha256": "5eafea6d15731980fec051223aff979c708d66dafa68ba149e0c111c2e256ef2",
+          "token": "A02_original.png.part03"
+        }
+      ]
+    },
+    {
+      "id": "A02_original.png.part04",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_a01_a02/A02_original.png.part04",
+        "sha256": "ed61bb8f9e537819f31f33d9762cf010ede39713c582173e3e46cbab030609ee",
+        "kind": "original",
+        "provenance": "Owner-approved 2026-12-19 ImageGen original atlas byte fragment; reconstruct in numeric order and verify full source SHA256 in manifest; complete original also retained in private Drive and Library."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_060.zip",
+          "sha256": "aeb7778498ebe236bffb26e2ba26ec3e4e4b04119c656848e47228d1937ab80d"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_061.zip",
+          "sha256": "8890f8e3c66361fda607018068e997a230f7b658331ce224b85fa38a34366fbc"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_062.zip",
+          "sha256": "dd02e4acd9ef869a01703a7853c96b7cc4d5fa5862ffde3f99aa099579f0440d"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_063.zip",
+          "sha256": "6ffe187ef57c6fac43185817262fecc332badfbb2285549fd169c5dd7b044e4f"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/troop_066.zip",
+          "sha256": "c31fe38730bc672f84cd6fdc1a08f2ff3b5bc19c457e0f1147616deb3d05744f"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_a01_a02/manifest.json",
+          "sha256": "5eafea6d15731980fec051223aff979c708d66dafa68ba149e0c111c2e256ef2",
+          "token": "A02_original.png.part04"
+        }
+      ]
+    }
+  ]
+}
