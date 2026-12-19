@@ -56,10 +56,23 @@ with sync_playwright() as p:
     }""",b05_b08_ids)
     assert b05_b08["save"] and len(b05_b08["rows"])==9 and all(r["exact"] and r["display"] and r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["pose"]=="idle_00" and r["attack"]["pose"]=="attack_contact" and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["hash"]!=r["attack"]["hash"] for r in b05_b08["rows"]),b05_b08
     print("B05_B08 nine native source/Idle/Attack/display probes",json.dumps(b05_b08),flush=True)
+    b02_b04_ids=["76","77","81","82","85","87","89","90","91","92","93","94","95","96","97"]
+    b02_b04=page.evaluate("""ids=>{
+      const d=__NL_ART_D2_QA__,q=__P2_QA__,before=JSON.stringify(q.getGame());
+      const rows=ids.map(id=>{
+        const u={nlMobileTroop:{id},team:'p'},idle=d.originalChibiProbe(u),attack=d.originalChibiProbe(u,true);
+        const display=__NL_TROOP_DISPLAY_IMAGE__(id),original=__NL_TROOP_ORIGINAL_IMAGE__(id);
+        return {id,idle,attack,exact:__NL_TROOP_ART_IDENTITY__(u,{preferOriginal:true})?.modelId==='master_b02_b04_'+id,
+          display:!!display&&!!original&&display.sourceId===id&&display.src===original.src&&display.masterSha256===display.sha256};
+      });
+      return {rows,save:before===JSON.stringify(q.getGame())};
+    }""",b02_b04_ids)
+    assert b02_b04["save"] and len(b02_b04["rows"])==15 and all(r["exact"] and r["display"] and r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["pose"]=="idle_00" and r["attack"]["pose"]=="attack_contact" and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["hash"]!=r["attack"]["hash"] for r in b02_b04["rows"]),b02_b04
+    print("B02_B04 fifteen native source/Idle/Attack/display probes",json.dumps(b02_b04),flush=True)
     factory=page.evaluate("""manifest=>{
       const d=__NL_ART_D2_QA__,q=__P2_QA__,before=JSON.stringify(q.getGame());
       const rows=manifest.eligible.map(r=>{const u={troop:r.role,nlMobileTroop:{id:r.id},team:'p'};return {id:r.id,idle:d.originalChibiProbe(u),attack:d.originalChibiProbe(u,true),binding:__NL_TROOP_ART_IDENTITY__(u)};});
-      const excluded=manifest.excluded_pairs.filter(r=>!["18","98","99","204","238","239","280","302","303","450"].includes(String(r.id))).every(r=>d.originalChibiResolve({nlMobileTroop:{id:String(r.id)}})===null);
+      const excluded=manifest.excluded_pairs.filter(r=>!["18","98","99","204","238","239","280","302","303","450","76","77","81","82","85","87","89","90","91","92","93","94","95","96","97"].includes(String(r.id))).every(r=>d.originalChibiResolve({nlMobileTroop:{id:String(r.id)}})===null);
       return {rows,excluded,save:before===JSON.stringify(q.getGame())};
     }""",receipt)
     assert factory["excluded"] and factory["save"] and len(factory["rows"])==163,factory
@@ -232,7 +245,7 @@ with sync_playwright() as p:
         hp.close()
     (OUT/"high-tier-native-report.json").write_text(json.dumps(high,ensure_ascii=False,indent=2))
     assert not errors,errors
-    (OUT/"report.json").write_text(json.dumps({"audit":audit,"dta02Candidate":candidate,"newMaster":new_master,"factoryR6":factory,"actual":actual,"portrait":portrait,"errors":errors},indent=2))
+    (OUT/"report.json").write_text(json.dumps({"audit":audit,"dta02Candidate":candidate,"newMaster":new_master,"b02B04":b02_b04,"factoryR6":factory,"actual":actual,"portrait":portrait,"errors":errors},indent=2))
     print("PASS 18 exact original source bindings, native Mobile draw and Save/event invariants")
     browser.close()
 
