@@ -142,8 +142,13 @@ with sync_playwright() as p:
             picker.select_option(chosen["id"])
         hp.wait_for_function("""id=>{
           const c=document.querySelector('canvas.nlh-stage-troop[data-c03-preview-id="'+id+'"]'),
-           im=document.querySelector('.rc-c03-summary img[data-original-troop-id="'+id+'"]');
-          return !!c&&c.offsetWidth&&c.dataset.troopArtSourceId===id&&c.dataset.troopArtBinding==='original-source-id'&&c.dataset.c03Painted==='9'&&!!im&&im.complete&&im.naturalWidth>0&&im.src===__NL_TROOP_ORIGINAL_IMAGE__(id)?.src;
+           im=document.querySelector('.rc-c03-summary img[data-display-troop-id="'+id+'"]'),
+           display=window.__NL_TROOP_DISPLAY_IMAGE__?.(id),original=window.__NL_TROOP_ORIGINAL_IMAGE__?.(id);
+          return !!c&&c.offsetWidth&&c.dataset.troopArtSourceId===id&&c.dataset.troopArtBinding==='original-source-id'&&c.dataset.c03Painted==='9'&&
+            !!original&&original.sourceId===id&&!!display&&display.sourceId===id&&display.binding==='hd-derivative-display-id'&&!display.masterSha256&&
+            !!im&&im.complete&&im.dataset.displayTroopId===id&&im.dataset.troopArtBinding===display.binding&&im.dataset.troopArtModel==='factory_r6_'+id&&
+            !im.hasAttribute('data-display-master-sha256')&&im.dataset.displayDerivativeSha256===display.sourceDerivativeSha256&&im.dataset.displaySha256===display.sha256&&
+            im.getAttribute('src')===display.src&&im.naturalWidth===display.dimensions[0]&&im.naturalHeight===display.dimensions[1]&&Math.max(...display.dimensions)<=192&&getComputedStyle(im).objectFit==='scale-down';
         }""",arg=chosen["id"],timeout=30000)
         hp.screenshot(path=str(OUT/f"native-tier{tier}-hero-troop.png"))
         nav=hp.locator('.nav[data-tab="formation"]:visible')
