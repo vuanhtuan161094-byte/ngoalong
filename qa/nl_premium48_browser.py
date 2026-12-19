@@ -77,7 +77,11 @@ with sync_playwright() as p:
                     assert sorted((-a,b) for a,b in p["points"])==sorted(tuple(t) for t in e["points"]),x
             audit["desktopScale"]=scale
         assert all(x["want"]==x["actual"] for x in audit["mobile"]),audit["mobile"]
-        if audit["legacy"] is not None: assert audit["legacy"] is True
+        if audit["legacy"] is not None:
+            # The first probe requests the deferred legacy image; wait for decode, not just its request.
+            page.wait_for_function("() => __NL_ART_D2_QA__.premium48LegacyProbe() === true",timeout=120000)
+            audit["legacy"]=page.evaluate("() => __NL_ART_D2_QA__.premium48LegacyProbe()")
+            assert audit["legacy"] is True
         page.evaluate("""()=>{const q=__P2_QA__;q.beginBattle(1,'campaign');q.debugBattle().next=Date.now()+999999;q.stepBattle()}""")
         page.wait_for_function("__P2_QA__.debugBattle()?.current?.attacker && __P2_QA__.debugBattle()?.current?.hits?.length")
         page.wait_for_function("__NL_WEB55_QA__?.terrain().ready && __NL_WEB55_QA__.terrain().last==='ancient-pve-r1'",timeout=120000)
