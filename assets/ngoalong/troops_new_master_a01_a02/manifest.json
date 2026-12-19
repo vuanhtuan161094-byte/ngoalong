@@ -1,0 +1,470 @@
+{
+  "schema": 1,
+  "batch": "NGOA_LONG_A01_A02_MASTER_V1",
+  "stage": "persisted_candidate_pending_runtime",
+  "notes": "Original atlas bytes retained. Component-based alpha segmentation; no resizing, recoloring or background generation. All nonzero alpha pixels assigned uniquely, native pixel RGBA retained. Not runtime acceptance.",
+  "atlases": [
+    {
+      "id": "A01",
+      "path": "original/A01_original.png",
+      "sha256": "37fb551d0b85ad82ffa9d28c4d56c29002d4ab3abb201c85b7ee84384d9a3e54",
+      "size": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "alpha_nonzero_pixels": 586694
+    },
+    {
+      "id": "A02",
+      "path": "original/A02_original.png",
+      "sha256": "2053acccdd1bdd3154aaf8506e4afce83b899c9bde9e57a55e3fd7dbf71a8654",
+      "size": [
+        1024,
+        1536
+      ],
+      "mode": "RGBA",
+      "alpha_nonzero_pixels": 677131
+    }
+  ],
+  "frames": [
+    {
+      "id": "18",
+      "name": "Kích Kỵ",
+      "tier": 1,
+      "type": 3,
+      "pose": "idle",
+      "path": "masters/troop_018__idle.png",
+      "sha256": "47b88ebe79a6b121e855bf8d855a011d39ea8daa67c5db47a76c2323b428fcee",
+      "sourceAtlas": "A01",
+      "crop": [
+        0,
+        9,
+        950,
+        863
+      ],
+      "size": [
+        950,
+        854
+      ],
+      "alpha_nonzero_pixels": 293953,
+      "core_bbox": [
+        31,
+        45,
+        743,
+        791
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_018.zip",
+      "member": "masters/18/idle_00.png"
+    },
+    {
+      "id": "18",
+      "name": "Kích Kỵ",
+      "tier": 1,
+      "type": 3,
+      "pose": "attack_contact",
+      "path": "masters/troop_018__attack_contact.png",
+      "sha256": "5ab2c6b63e6ff415708c2447c80aa2f25cd4055cc69b52049a2d95f51d81ee77",
+      "sourceAtlas": "A01",
+      "crop": [
+        743,
+        23,
+        1766,
+        887
+      ],
+      "size": [
+        1023,
+        864
+      ],
+      "alpha_nonzero_pixels": 292741,
+      "core_bbox": [
+        798,
+        83,
+        963,
+        730
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_018.zip",
+      "member": "masters/18/attack_contact.png"
+    },
+    {
+      "id": "60",
+      "name": "Hoàng Bộ",
+      "tier": 3,
+      "type": 1,
+      "pose": "idle",
+      "path": "masters/troop_060__idle.png",
+      "sha256": "79b9024e038dfdea9725851c42b7ed8cf6125c04b69cbc927e945ed8f772a886",
+      "sourceAtlas": "A02",
+      "crop": [
+        45,
+        0,
+        480,
+        352
+      ],
+      "size": [
+        435,
+        352
+      ],
+      "alpha_nonzero_pixels": 63165,
+      "core_bbox": [
+        58,
+        10,
+        365,
+        310
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_060.zip",
+      "member": "masters/60/idle_00.png"
+    },
+    {
+      "id": "60",
+      "name": "Hoàng Bộ",
+      "tier": 3,
+      "type": 1,
+      "pose": "attack_contact",
+      "path": "masters/troop_060__attack_contact.png",
+      "sha256": "65de1dc604b94c420c5f752b2312be4c0a61626dbe08adb70d74e56047d99620",
+      "sourceAtlas": "A02",
+      "crop": [
+        452,
+        16,
+        976,
+        392
+      ],
+      "size": [
+        524,
+        376
+      ],
+      "alpha_nonzero_pixels": 67657,
+      "core_bbox": [
+        517,
+        21,
+        456,
+        295
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_060.zip",
+      "member": "masters/60/attack_contact.png"
+    },
+    {
+      "id": "61",
+      "name": "Giáp Bộ",
+      "tier": 3,
+      "type": 1,
+      "pose": "idle",
+      "path": "masters/troop_061__idle.png",
+      "sha256": "42fd5b79887a2dbf71500a267e68b8a12b7ebc4772e9d34441b8f33e5d4cb230",
+      "sourceAtlas": "A02",
+      "crop": [
+        37,
+        318,
+        478,
+        666
+      ],
+      "size": [
+        441,
+        348
+      ],
+      "alpha_nonzero_pixels": 63701,
+      "core_bbox": [
+        69,
+        323,
+        318,
+        290
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_061.zip",
+      "member": "masters/61/idle_00.png"
+    },
+    {
+      "id": "61",
+      "name": "Giáp Bộ",
+      "tier": 3,
+      "type": 1,
+      "pose": "attack_contact",
+      "path": "masters/troop_061__attack_contact.png",
+      "sha256": "a9e9268105e2eb8c14b4b3dae7b264d1868ab9f16b8ae707efb515b27d35cd9b",
+      "sourceAtlas": "A02",
+      "crop": [
+        455,
+        313,
+        990,
+        694
+      ],
+      "size": [
+        535,
+        381
+      ],
+      "alpha_nonzero_pixels": 74041,
+      "core_bbox": [
+        508,
+        332,
+        415,
+        279
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_061.zip",
+      "member": "masters/61/attack_contact.png"
+    },
+    {
+      "id": "62",
+      "name": "Lôi Kiếm Sĩ",
+      "tier": 3,
+      "type": 1,
+      "pose": "idle",
+      "path": "masters/troop_062__idle.png",
+      "sha256": "035e2db33088b5c4bec76d22dcc72959dd3e4a1a514b389fa28f71aaa1f6031b",
+      "sourceAtlas": "A02",
+      "crop": [
+        25,
+        609,
+        482,
+        968
+      ],
+      "size": [
+        457,
+        359
+      ],
+      "alpha_nonzero_pixels": 62866,
+      "core_bbox": [
+        38,
+        618,
+        375,
+        295
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_062.zip",
+      "member": "masters/62/idle_00.png"
+    },
+    {
+      "id": "62",
+      "name": "Lôi Kiếm Sĩ",
+      "tier": 3,
+      "type": 1,
+      "pose": "attack_contact",
+      "path": "masters/troop_062__attack_contact.png",
+      "sha256": "6a55dae3e4a2ee4628c78bbe20dd3ad2164141d500f9ae663df0a9c8302c30fc",
+      "sourceAtlas": "A02",
+      "crop": [
+        429,
+        608,
+        1008,
+        976
+      ],
+      "size": [
+        579,
+        368
+      ],
+      "alpha_nonzero_pixels": 73984,
+      "core_bbox": [
+        510,
+        619,
+        493,
+        294
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_062.zip",
+      "member": "masters/62/attack_contact.png"
+    },
+    {
+      "id": "63",
+      "name": "Phán Quan",
+      "tier": 3,
+      "type": 1,
+      "pose": "idle",
+      "path": "masters/troop_063__idle.png",
+      "sha256": "2a4dacc4facae30795892d322a12e24d6b1dff33f7ada5402ba6f525cc2c43e8",
+      "sourceAtlas": "A02",
+      "crop": [
+        35,
+        895,
+        464,
+        1268
+      ],
+      "size": [
+        429,
+        373
+      ],
+      "alpha_nonzero_pixels": 67522,
+      "core_bbox": [
+        46,
+        908,
+        375,
+        310
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_063.zip",
+      "member": "masters/63/idle_00.png"
+    },
+    {
+      "id": "63",
+      "name": "Phán Quan",
+      "tier": 3,
+      "type": 1,
+      "pose": "attack_contact",
+      "path": "masters/troop_063__attack_contact.png",
+      "sha256": "78f551b8c5327e27977a841a75838e631f823a0f911d8ea0c004da507c90837a",
+      "sourceAtlas": "A02",
+      "crop": [
+        439,
+        911,
+        996,
+        1269
+      ],
+      "size": [
+        557,
+        358
+      ],
+      "alpha_nonzero_pixels": 73530,
+      "core_bbox": [
+        496,
+        921,
+        497,
+        292
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_063.zip",
+      "member": "masters/63/attack_contact.png"
+    },
+    {
+      "id": "66",
+      "name": "Văn Khúc",
+      "tier": 3,
+      "type": 1,
+      "pose": "idle",
+      "path": "masters/troop_066__idle.png",
+      "sha256": "a00742bb339d356b700454d4f40af91e7a1d6469f000732c76b9571fc765e557",
+      "sourceAtlas": "A02",
+      "crop": [
+        55,
+        1209,
+        472,
+        1536
+      ],
+      "size": [
+        417,
+        327
+      ],
+      "alpha_nonzero_pixels": 59865,
+      "core_bbox": [
+        76,
+        1215,
+        328,
+        311
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_066.zip",
+      "member": "masters/66/idle_00.png"
+    },
+    {
+      "id": "66",
+      "name": "Văn Khúc",
+      "tier": 3,
+      "type": 1,
+      "pose": "attack_contact",
+      "path": "masters/troop_066__attack_contact.png",
+      "sha256": "f9ef7f5921921d9ddcff814ec6672053657073a898cc886ab7c88dbcbd4555f0",
+      "sourceAtlas": "A02",
+      "crop": [
+        431,
+        1215,
+        990,
+        1536
+      ],
+      "size": [
+        559,
+        321
+      ],
+      "alpha_nonzero_pixels": 70800,
+      "core_bbox": [
+        499,
+        1218,
+        487,
+        306
+      ],
+      "status": "candidate_unbound",
+      "archive": "troop_066.zip",
+      "member": "masters/66/attack_contact.png"
+    }
+  ],
+  "archive_layout": {
+    "original_parts": "concatenate in numeric order; validate against atlas sha256",
+    "pose_archives": "ZIP_STORED, members masters/{id}/idle_00.png and attack_contact.png"
+  },
+  "archives": [
+    {
+      "path": "A01_original.png.part01",
+      "sha256": "2a76ce0b5402b1549b8a780e421fe69c426ee1b39e23e348a8e313d699b201bf",
+      "git_sha": "9cd64e06515b7f01f8d3294ee4d713784926710a",
+      "size": 800000
+    },
+    {
+      "path": "A01_original.png.part02",
+      "sha256": "64c22e40ef4561887c16ae8554bb182a46ec2a36cbd09ec113b979b73975b8b6",
+      "git_sha": "b5c9650a5616e78a086fa6028a0ed0293d93c689",
+      "size": 650504
+    },
+    {
+      "path": "A02_original.png.part01",
+      "sha256": "6693b4647c18d34ef3c6506a1492646253cf632061dddae955c3408a7d10360b",
+      "git_sha": "63dddd9db02b41d9809547db8948e5bd341f8bc1",
+      "size": 800000
+    },
+    {
+      "path": "A02_original.png.part02",
+      "sha256": "43ead8f782f752e52ce82a459d36d77a19dfc6f7756091a09dcb6b9f8b8b95fc",
+      "git_sha": "e2070887ff6d4c2fc070c3721a057e4689faa36a",
+      "size": 800000
+    },
+    {
+      "path": "A02_original.png.part03",
+      "sha256": "d0bb6921c5b6b8cf9768f85e5480248bb9b880e3d988d5be0c7ef8bee0742d3d",
+      "git_sha": "123925122ba5978591fb4008f88dc2cc04f7df5b",
+      "size": 800000
+    },
+    {
+      "path": "A02_original.png.part04",
+      "sha256": "ed61bb8f9e537819f31f33d9762cf010ede39713c582173e3e46cbab030609ee",
+      "git_sha": "b6bd058be3815d0956400f1a629593b3c8ac5f4e",
+      "size": 103028
+    },
+    {
+      "path": "troop_018.zip",
+      "sha256": "3c4e4931cc4e187eeaf3b56bd40f9a6f4e5e0839b84e86b7ed109b4ddfe1418d",
+      "git_sha": "44167c388ea31a1e6f8b67d2207907b4ff588c96",
+      "size": 1391129
+    },
+    {
+      "path": "troop_060.zip",
+      "sha256": "aeb7778498ebe236bffb26e2ba26ec3e4e4b04119c656848e47228d1937ab80d",
+      "git_sha": "71820af7b77131750d0d89c2dfc62b74d3ddc1b6",
+      "size": 354337
+    },
+    {
+      "path": "troop_061.zip",
+      "sha256": "8890f8e3c66361fda607018068e997a230f7b658331ce224b85fa38a34366fbc",
+      "git_sha": "89014f06a7b9a6d7b3c9fb2b45c76c0a593bb264",
+      "size": 375812
+    },
+    {
+      "path": "troop_062.zip",
+      "sha256": "dd02e4acd9ef869a01703a7853c96b7cc4d5fa5862ffde3f99aa099579f0440d",
+      "git_sha": "61c52f59cb44ab77ccc042a2509450c1de1ce11a",
+      "size": 373310
+    },
+    {
+      "path": "troop_063.zip",
+      "sha256": "6ffe187ef57c6fac43185817262fecc332badfbb2285549fd169c5dd7b044e4f",
+      "git_sha": "a1a82b36f6484ebaed3304e48333953c87032eab",
+      "size": 379030
+    },
+    {
+      "path": "troop_066.zip",
+      "sha256": "c31fe38730bc672f84cd6fdc1a08f2ff3b5bc19c457e0f1147616deb3d05744f",
+      "git_sha": "fcac7545606d8157811e2c2894a09ecf814d9233",
+      "size": 349974
+    }
+  ]
+}
