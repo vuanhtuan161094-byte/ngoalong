@@ -237,14 +237,16 @@ def main():
   bases=set(catalogue["baseRuntimeRoleMap"].values())
   units=[{"id":sid,"role":roles[row["type"]]} for sid,row in catalogue["units"].items() if row["type"] in roles and not row.get("npc") and not row.get("pbOnly") and (sid in bases or row["tier"]>0)]
   mapping=page.evaluate("""rows=>rows.map(u=>({id:u.id,art:window.__NL_TROOP_ART_IDENTITY__({troop:u.role,nlMobileTroop:{id:u.id}},{preferOriginal:true})}))""",units)
-  check("B03 Combat catalogue 225 / 184 exact / 41 shared",len(mapping)==225 and sum(bool(x["art"] and x["art"]["binding"]=="original-source-id") for x in mapping)==184 and sum(bool(x["art"] and x["art"]["binding"]=="premium-source-family-tier") for x in mapping)==41 and all(x["art"] and x["art"]["sourceId"]==x["id"] for x in mapping))
-  check("B03 ID18 Combat CAV02",next(x["art"]["modelId"] for x in mapping if x["id"]=="18")=="CAV02")
+  ledger_art=json.loads((root/"docs/art/troop_sprite_recovery_20261214.json").read_text(encoding="utf-8"))
+  expected_art={r["id"]:r for r in ledger_art["ordinary"]}
+  check("B03 Combat catalogue 225 / 199 exact / 26 shared",len(mapping)==len(expected_art)==225 and sum(bool(x["art"] and x["art"]["binding"]=="original-source-id") for x in mapping)==199 and sum(bool(x["art"] and x["art"]["binding"]=="premium-source-family-tier") for x in mapping)==26 and all(x["art"] and x["art"]["sourceId"]==x["id"] and x["art"]["binding"]==expected_art[x["id"]]["binding"] and x["art"]["modelId"]==expected_art[x["id"]]["modelId"] for x in mapping))
+  check("B03 ID18 native exact Combat",next(x["art"]["modelId"] for x in mapping if x["id"]=="18")=="master_a01_a02_18")
   (out/"B03-combat-art-map.json").write_text(json.dumps(mapping,indent=2),encoding="utf-8")
-  # Read-only fallback preview, no forced roll.
+  # Read-only exact native ID18 preview, no forced roll; legacy screenshot filename retained.
   page.locator('[data-vt-troop-card="18"]:visible').click()
-  page.wait_for_function("""()=>{const c=document.querySelector('.e04-stage-troops canvas[data-c03-preview-id="18"]'),s=document.querySelector('.rc-c03-summary canvas[data-combat-preview-id="18"]'),l=document.querySelector('[data-vt-troop-card="18"] canvas');return c?.dataset.c03Painted==='9'&&[c,s,l].every(x=>x?.dataset.troopArtModel==='CAV02'&&x.dataset.troopArtSourceId==='18'&&x.dataset.troopArtBinding==='premium-source-family-tier')&&s.dataset.raidFrameReady==='1'&&l.dataset.raidFrameReady==='1'}""",timeout=15000)
+  page.wait_for_function("""()=>{const c=document.querySelector('.e04-stage-troops canvas[data-c03-preview-id="18"]'),s=document.querySelector('.rc-c03-summary :is(canvas[data-combat-preview-id="18"],img[data-display-troop-id="18"])'),l=document.querySelector('[data-vt-troop-card="18"] :is(canvas[data-combat-preview-id="18"],img[data-display-troop-id="18"])'),d=__NL_TROOP_DISPLAY_IMAGE__('18');const same=n=>n&&(n.tagName==='IMG'?d&&n.complete&&n.naturalWidth===d.dimensions[0]&&n.naturalHeight===d.dimensions[1]&&n.dataset.troopArtModel===d.modelId&&n.dataset.displayTroopId==='18'&&n.dataset.displaySha256===d.sha256&&n.getAttribute('src')===d.src:n.dataset.troopArtModel==='master_a01_a02_18'&&n.dataset.troopArtSourceId==='18'&&n.dataset.troopArtBinding==='original-source-id');return c?.dataset.c03Painted==='9'&&same(c)&&same(s)&&same(l)&&[s,l].every(n=>n.tagName==='IMG'||n.dataset.raidFrameReady==='1')}""",timeout=15000)
   page.screenshot(path=str(out/"B03-combat-fallback-18.png"))
-  check("B03 fallback preview retains accepted slot",page.evaluate("__NL_TROOP_ROLL_QA__.slots('zhao').activeId")==pending2["result"])
+  check("B03 exact ID18 preview retains accepted slot",page.evaluate("__NL_TROOP_ROLL_QA__.slots('zhao').activeId")==pending2["result"])
   browser.close()
  srv.shutdown()
 if __name__=="__main__":main()
