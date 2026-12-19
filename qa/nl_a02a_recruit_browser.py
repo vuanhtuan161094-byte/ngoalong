@@ -239,7 +239,7 @@ def main():
   mapping=page.evaluate("""rows=>rows.map(u=>({id:u.id,art:window.__NL_TROOP_ART_IDENTITY__({troop:u.role,nlMobileTroop:{id:u.id}},{preferOriginal:true})}))""",units)
   ledger_art=json.loads((root/"docs/art/troop_sprite_recovery_20261214.json").read_text(encoding="utf-8"))
   expected_art={r["id"]:r for r in ledger_art["ordinary"]}
-  check("B03 Combat catalogue 225 / 214 exact / 11 shared",len(mapping)==len(expected_art)==225 and sum(bool(x["art"] and x["art"]["binding"]=="original-source-id") for x in mapping)==214 and sum(bool(x["art"] and x["art"]["binding"]=="premium-source-family-tier") for x in mapping)==11 and all(x["art"] and x["art"]["sourceId"]==x["id"] and x["art"]["binding"]==expected_art[x["id"]]["binding"] and x["art"]["modelId"]==expected_art[x["id"]]["modelId"] for x in mapping))
+  check("B03 Combat catalogue 225 / 219 exact / 6 shared",len(mapping)==len(expected_art)==225 and sum(bool(x["art"] and x["art"]["binding"]=="original-source-id") for x in mapping)==219 and sum(bool(x["art"] and x["art"]["binding"]=="premium-source-family-tier") for x in mapping)==6 and all(x["art"] and x["art"]["sourceId"]==x["id"] and x["art"]["binding"]==expected_art[x["id"]]["binding"] and x["art"]["modelId"]==expected_art[x["id"]]["modelId"] for x in mapping))
   check("B03 ID18 native exact Combat",next(x["art"]["modelId"] for x in mapping if x["id"]=="18")=="master_a01_a02_18")
   (out/"B03-combat-art-map.json").write_text(json.dumps(mapping,indent=2),encoding="utf-8")
   # Read-only exact native ID18 preview, no forced roll; legacy screenshot filename retained.

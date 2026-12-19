@@ -1016,7 +1016,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  },count:()=>sheets.size,
  originalChibiReady:()=>{
   const states=Object.values(originalChibi).map(originalReady);
-  return states.length===214&&states.every(Boolean);
+  return states.length===219&&states.every(Boolean);
  },
  originalChibiResolve:u=>originalModel(u)?.sourceId||null,
  directMasterIds:()=>Object.keys(originalChibi).filter(id=>originalChibi[id].directCombatMaster),

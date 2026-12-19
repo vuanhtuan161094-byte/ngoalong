@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "baseline": "1deb55e7a26f1b1fed98861e4dba26629871684a",
-  "scope": "Factory R6 runtime visual candidates; exact original and representative bindings; owner acceptance pending; ordinary and elite namespaces separate; A01/A02 six owner-approved new native master candidates; historical 35 HOLD unchanged; B02/B03/B04 fifteen native RGBA candidates, remaining eleven share fallback.",
+  "scope": "Factory R6 runtime visual candidates; exact original and representative bindings; owner acceptance pending; ordinary and elite namespaces separate; A01/A02 six owner-approved new native master candidates; historical 35 HOLD unchanged; B02/B03/B04 fifteen native RGBA candidates, remaining eleven share fallback.; B01 four RGB-derived alpha and B02 yak one RGBA source-ID candidates, six shared.",
   "sourceTroopSha256": "4651f561e568627472608a60d84e0f0bbb79a424bf1171888699bbcc1761b906",
   "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
   "ordinaryCount": 225,
-  "exactOriginalCount": 214,
-  "representativeCount": 11,
+  "exactOriginalCount": 219,
+  "representativeCount": 6,
   "distinctOrdinaryRepresentativeModels": [
     "ARC04",
     "CAV04",
@@ -3690,32 +3690,59 @@
       "role": "spear",
       "tier": 3,
       "iconFilename": "f46dd246-6fff-42ab-b7a5-1f799a9581bf.48fe6.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "master_b01_b02_71",
+      "pack": "MASTER_B01_B02",
       "fallbackModel": "SPR04",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "DERIVED_ALPHA_VISUAL_CANDIDATE",
       "artNotes": [
         "REDESIGN_REQUIRED",
-        "Male temple guard and oval shield not delivered."
+        "Male temple guard and oval shield not delivered.",
+        "Original B01 RGB checkerboard archived; all opaque RGB pixels match original, edge transparency recovered/approximate; visual review on dark/light static backgrounds; native runtime and owner acceptance pending."
       ],
       "assetLayers": {
         "master": {
-          "status": "UNLOCATED",
-          "asset": null
+          "status": "VERIFIED_ARCHIVED_RGB_ALPHA_DERIVATIVE",
+          "asset": {
+            "archiveParts": [
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03"
+            ],
+            "member": "masters/71/idle_00.png",
+            "sha256": "5afd7722c2083cce3874b1026ff0bca31367742aff7ca00b25a599d2d54d4979",
+            "manifest": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+            "sourceParts": [
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part01",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part02",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part03",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part04"
+            ],
+            "provenance": "Archived original RGB; derived alpha is not original transparency."
+          }
         },
         "display": {
-          "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
-          "asset": null
+          "status": "MASTER_DISPLAY_CANDIDATE",
+          "asset": {
+            "sourceId": "71",
+            "sha256": "5afd7722c2083cce3874b1026ff0bca31367742aff7ca00b25a599d2d54d4979"
+          }
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "SPR04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "master_b01_b02_71",
+          "pack": "MASTER_B01_B02",
+          "manifest": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "shared": false,
+          "legacyFallback": {
+            "binding": "premium-source-family-tier",
+            "modelId": "SPR04",
+            "pack": "PREMIUM48",
+            "atlas": "assets/ngoalong/premium48/premium48.webp",
+            "manifest": "assets/ngoalong/premium48/manifest.json",
+            "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+            "shared": true
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
@@ -3729,32 +3756,59 @@
       "role": "spear",
       "tier": 3,
       "iconFilename": "ba231255-4360-4ac4-b8d5-ab63d65c5802.37077.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "master_b01_b02_72",
+      "pack": "MASTER_B01_B02",
       "fallbackModel": "SPR04",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "DERIVED_ALPHA_VISUAL_CANDIDATE",
       "artNotes": [
         "REDESIGN_REQUIRED",
-        "Serpentine scaled face and forked spear not clear."
+        "Serpentine scaled face and forked spear not clear.",
+        "Original B01 RGB checkerboard archived; all opaque RGB pixels match original, edge transparency recovered/approximate; visual review on dark/light static backgrounds; native runtime and owner acceptance pending."
       ],
       "assetLayers": {
         "master": {
-          "status": "UNLOCATED",
-          "asset": null
+          "status": "VERIFIED_ARCHIVED_RGB_ALPHA_DERIVATIVE",
+          "asset": {
+            "archiveParts": [
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03"
+            ],
+            "member": "masters/72/idle_00.png",
+            "sha256": "eef7014a105774aecb8263547f57e60efb6361ca0e6d1f156b6acccdbb04bbab",
+            "manifest": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+            "sourceParts": [
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part01",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part02",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part03",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part04"
+            ],
+            "provenance": "Archived original RGB; derived alpha is not original transparency."
+          }
         },
         "display": {
-          "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
-          "asset": null
+          "status": "MASTER_DISPLAY_CANDIDATE",
+          "asset": {
+            "sourceId": "72",
+            "sha256": "eef7014a105774aecb8263547f57e60efb6361ca0e6d1f156b6acccdbb04bbab"
+          }
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "SPR04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "master_b01_b02_72",
+          "pack": "MASTER_B01_B02",
+          "manifest": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "shared": false,
+          "legacyFallback": {
+            "binding": "premium-source-family-tier",
+            "modelId": "SPR04",
+            "pack": "PREMIUM48",
+            "atlas": "assets/ngoalong/premium48/premium48.webp",
+            "manifest": "assets/ngoalong/premium48/manifest.json",
+            "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+            "shared": true
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
@@ -3822,32 +3876,59 @@
       "role": "spear",
       "tier": 3,
       "iconFilename": "62861b6d-e9f6-4e87-9a74-86b0a22c8349.4199c.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "master_b01_b02_74",
+      "pack": "MASTER_B01_B02",
       "fallbackModel": "SPR04",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "DERIVED_ALPHA_VISUAL_CANDIDATE",
       "artNotes": [
         "REDESIGN_REQUIRED",
-        "Female stone spirit replaced by human male."
+        "Female stone spirit replaced by human male.",
+        "Original B01 RGB checkerboard archived; all opaque RGB pixels match original, edge transparency recovered/approximate; visual review on dark/light static backgrounds; native runtime and owner acceptance pending."
       ],
       "assetLayers": {
         "master": {
-          "status": "UNLOCATED",
-          "asset": null
+          "status": "VERIFIED_ARCHIVED_RGB_ALPHA_DERIVATIVE",
+          "asset": {
+            "archiveParts": [
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03"
+            ],
+            "member": "masters/74/idle_00.png",
+            "sha256": "45552bd941a464c1eb8d708648a809be528bcbc6a68a6e302040b636c976375c",
+            "manifest": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+            "sourceParts": [
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part01",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part02",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part03",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part04"
+            ],
+            "provenance": "Archived original RGB; derived alpha is not original transparency."
+          }
         },
         "display": {
-          "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
-          "asset": null
+          "status": "MASTER_DISPLAY_CANDIDATE",
+          "asset": {
+            "sourceId": "74",
+            "sha256": "45552bd941a464c1eb8d708648a809be528bcbc6a68a6e302040b636c976375c"
+          }
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "SPR04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "master_b01_b02_74",
+          "pack": "MASTER_B01_B02",
+          "manifest": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "shared": false,
+          "legacyFallback": {
+            "binding": "premium-source-family-tier",
+            "modelId": "SPR04",
+            "pack": "PREMIUM48",
+            "atlas": "assets/ngoalong/premium48/premium48.webp",
+            "manifest": "assets/ngoalong/premium48/manifest.json",
+            "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+            "shared": true
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
@@ -3861,32 +3942,59 @@
       "role": "spear",
       "tier": 3,
       "iconFilename": "130dbe31-1b60-436d-84f6-72ab00bd8b2d.7ebac.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "master_b01_b02_75",
+      "pack": "MASTER_B01_B02",
       "fallbackModel": "SPR04",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "DERIVED_ALPHA_VISUAL_CANDIDATE",
       "artNotes": [
         "REDESIGN_REQUIRED",
-        "Dual hook weapons and male martial master missing."
+        "Dual hook weapons and male martial master missing.",
+        "Original B01 RGB checkerboard archived; all opaque RGB pixels match original, edge transparency recovered/approximate; visual review on dark/light static backgrounds; native runtime and owner acceptance pending."
       ],
       "assetLayers": {
         "master": {
-          "status": "UNLOCATED",
-          "asset": null
+          "status": "VERIFIED_ARCHIVED_RGB_ALPHA_DERIVATIVE",
+          "asset": {
+            "archiveParts": [
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03"
+            ],
+            "member": "masters/75/idle_00.png",
+            "sha256": "0075606b36424f5aebd046e9b293570faa7fe88ee8f22dfed69cd853693b116e",
+            "manifest": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+            "sourceParts": [
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part01",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part02",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part03",
+              "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part04"
+            ],
+            "provenance": "Archived original RGB; derived alpha is not original transparency."
+          }
         },
         "display": {
-          "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
-          "asset": null
+          "status": "MASTER_DISPLAY_CANDIDATE",
+          "asset": {
+            "sourceId": "75",
+            "sha256": "0075606b36424f5aebd046e9b293570faa7fe88ee8f22dfed69cd853693b116e"
+          }
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "SPR04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "master_b01_b02_75",
+          "pack": "MASTER_B01_B02",
+          "manifest": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "shared": false,
+          "legacyFallback": {
+            "binding": "premium-source-family-tier",
+            "modelId": "SPR04",
+            "pack": "PREMIUM48",
+            "atlas": "assets/ngoalong/premium48/premium48.webp",
+            "manifest": "assets/ngoalong/premium48/manifest.json",
+            "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+            "shared": true
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
@@ -4328,32 +4436,59 @@
       "role": "cavalry",
       "tier": 3,
       "iconFilename": "55523721-33a2-433e-83c8-8ba962c6a802.cc212.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "master_b01_b02_83",
+      "pack": "MASTER_B01_B02",
       "fallbackModel": "CAV04",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "NATIVE_VISUAL_CANDIDATE",
       "artNotes": [
         "REDESIGN_REQUIRED",
-        "Yak anatomy and compact saber not delivered."
+        "Yak anatomy and compact saber not delivered.",
+        "B02 yak matches historical design note; archived RGBA retained pixels verified; native runtime and owner acceptance pending."
       ],
       "assetLayers": {
         "master": {
-          "status": "UNLOCATED",
-          "asset": null
+          "status": "VERIFIED_ARCHIVED_MASTER",
+          "asset": {
+            "archiveParts": [
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+              "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03"
+            ],
+            "member": "masters/83/idle_00.png",
+            "sha256": "58cf06b104b2367f1f8a3f63e2071e5c3f974b578a9bac8e556c39a9816a2e3c",
+            "manifest": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+            "sourceParts": [
+              "assets/ngoalong/troops_new_master_b02_b04/B02_original.png.part01",
+              "assets/ngoalong/troops_new_master_b02_b04/B02_original.png.part02",
+              "assets/ngoalong/troops_new_master_b02_b04/B02_original.png.part03",
+              "assets/ngoalong/troops_new_master_b02_b04/B02_original.png.part04"
+            ],
+            "provenance": "Existing original RGBA; exact retained pixel comparison."
+          }
         },
         "display": {
-          "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
-          "asset": null
+          "status": "MASTER_DISPLAY_CANDIDATE",
+          "asset": {
+            "sourceId": "83",
+            "sha256": "58cf06b104b2367f1f8a3f63e2071e5c3f974b578a9bac8e556c39a9816a2e3c"
+          }
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "CAV04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "master_b01_b02_83",
+          "pack": "MASTER_B01_B02",
+          "manifest": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "shared": false,
+          "legacyFallback": {
+            "binding": "premium-source-family-tier",
+            "modelId": "CAV04",
+            "pack": "PREMIUM48",
+            "atlas": "assets/ngoalong/premium48/premium48.webp",
+            "manifest": "assets/ngoalong/premium48/manifest.json",
+            "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
+            "shared": true
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",

@@ -1,0 +1,287 @@
+{
+  "schema": 1,
+  "batch_id": "B03_NEW_MASTER_B01_B02",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "B01_original.png.part01",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part01",
+        "sha256": "5ff39a03f3f740291136de3e9bc37593a97cf5f83413edbff0b85f944e0b52ed",
+        "kind": "original",
+        "provenance": "Existing owner-authorized B01 original RGB checkerboard byte fragment. Alpha is derived; opaque source RGB comparison exact."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+          "sha256": "505b4488f4ac7f329e078a95f5102d8cab8774a0592fa5996c9892dbbd93c7bb"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+          "sha256": "f5df05ee6975786471f12f413c7fd2896bf8d842c944819d97575205b4ce1d35"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03",
+          "sha256": "d25ce2be6d1ce0dcc24de2d907439cb538e907dd502620aa123c8f9269c57a59"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "sha256": "2a7b234d21d73cca8f605c24e156b9fa1cfccb4f19bf63a4a15cdf6b6f9724c7",
+          "token": "B01_original.png.part01"
+        },
+        {
+          "path": "tools/nl_new_master_b01_b02.py",
+          "sha256": "9678fd6d72e28beba87859f25fe722daaaa3d761c3fd4eb9d2ff1c7a6d9f9381",
+          "token": "MASTER_B01_B02"
+        }
+      ]
+    },
+    {
+      "id": "B01_original.png.part02",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part02",
+        "sha256": "10dbd8a45ad8a5099b68d9ff8e9f6f24a324643b49434ebad00b5ac2993d3214",
+        "kind": "original",
+        "provenance": "Existing owner-authorized B01 original RGB checkerboard byte fragment. Alpha is derived; opaque source RGB comparison exact."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+          "sha256": "505b4488f4ac7f329e078a95f5102d8cab8774a0592fa5996c9892dbbd93c7bb"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+          "sha256": "f5df05ee6975786471f12f413c7fd2896bf8d842c944819d97575205b4ce1d35"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03",
+          "sha256": "d25ce2be6d1ce0dcc24de2d907439cb538e907dd502620aa123c8f9269c57a59"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "sha256": "2a7b234d21d73cca8f605c24e156b9fa1cfccb4f19bf63a4a15cdf6b6f9724c7",
+          "token": "B01_original.png.part02"
+        },
+        {
+          "path": "tools/nl_new_master_b01_b02.py",
+          "sha256": "9678fd6d72e28beba87859f25fe722daaaa3d761c3fd4eb9d2ff1c7a6d9f9381",
+          "token": "MASTER_B01_B02"
+        }
+      ]
+    },
+    {
+      "id": "B01_original.png.part03",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part03",
+        "sha256": "4169f231a2768139b8319f6a6381ba3da995c1c9a3b0bd35fa69a5724a33609f",
+        "kind": "original",
+        "provenance": "Existing owner-authorized B01 original RGB checkerboard byte fragment. Alpha is derived; opaque source RGB comparison exact."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+          "sha256": "505b4488f4ac7f329e078a95f5102d8cab8774a0592fa5996c9892dbbd93c7bb"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+          "sha256": "f5df05ee6975786471f12f413c7fd2896bf8d842c944819d97575205b4ce1d35"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03",
+          "sha256": "d25ce2be6d1ce0dcc24de2d907439cb538e907dd502620aa123c8f9269c57a59"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "sha256": "2a7b234d21d73cca8f605c24e156b9fa1cfccb4f19bf63a4a15cdf6b6f9724c7",
+          "token": "B01_original.png.part03"
+        },
+        {
+          "path": "tools/nl_new_master_b01_b02.py",
+          "sha256": "9678fd6d72e28beba87859f25fe722daaaa3d761c3fd4eb9d2ff1c7a6d9f9381",
+          "token": "MASTER_B01_B02"
+        }
+      ]
+    },
+    {
+      "id": "B01_original.png.part04",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b01_b02/B01_original.png.part04",
+        "sha256": "1d264c3ffe8a1e9a0596715d160e6b0e5988502b12bb316e3373898eb5d04831",
+        "kind": "original",
+        "provenance": "Existing owner-authorized B01 original RGB checkerboard byte fragment. Alpha is derived; opaque source RGB comparison exact."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+          "sha256": "505b4488f4ac7f329e078a95f5102d8cab8774a0592fa5996c9892dbbd93c7bb"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+          "sha256": "f5df05ee6975786471f12f413c7fd2896bf8d842c944819d97575205b4ce1d35"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03",
+          "sha256": "d25ce2be6d1ce0dcc24de2d907439cb538e907dd502620aa123c8f9269c57a59"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "sha256": "2a7b234d21d73cca8f605c24e156b9fa1cfccb4f19bf63a4a15cdf6b6f9724c7",
+          "token": "B01_original.png.part04"
+        },
+        {
+          "path": "tools/nl_new_master_b01_b02.py",
+          "sha256": "9678fd6d72e28beba87859f25fe722daaaa3d761c3fd4eb9d2ff1c7a6d9f9381",
+          "token": "MASTER_B01_B02"
+        }
+      ]
+    },
+    {
+      "id": "B02_original.png.part01",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b02_b04/B02_original.png.part01",
+        "sha256": "fa86b83c7453f46853905a65ee3d2f2689694da4afa6e9ad71e93fd32feb2ae0",
+        "kind": "original",
+        "provenance": "Previously archived B02 RGBA original byte fragment reused for yak 83; original retained pixels exact."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+          "sha256": "505b4488f4ac7f329e078a95f5102d8cab8774a0592fa5996c9892dbbd93c7bb"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+          "sha256": "f5df05ee6975786471f12f413c7fd2896bf8d842c944819d97575205b4ce1d35"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03",
+          "sha256": "d25ce2be6d1ce0dcc24de2d907439cb538e907dd502620aa123c8f9269c57a59"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "sha256": "2a7b234d21d73cca8f605c24e156b9fa1cfccb4f19bf63a4a15cdf6b6f9724c7",
+          "token": "B02_original.png.part01"
+        },
+        {
+          "path": "tools/nl_new_master_b01_b02.py",
+          "sha256": "9678fd6d72e28beba87859f25fe722daaaa3d761c3fd4eb9d2ff1c7a6d9f9381",
+          "token": "MASTER_B01_B02"
+        }
+      ]
+    },
+    {
+      "id": "B02_original.png.part02",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b02_b04/B02_original.png.part02",
+        "sha256": "b98a050b9ff313b08070fc2a053eaf7c2fafcc49abab92ad831af5c986d4e028",
+        "kind": "original",
+        "provenance": "Previously archived B02 RGBA original byte fragment reused for yak 83; original retained pixels exact."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+          "sha256": "505b4488f4ac7f329e078a95f5102d8cab8774a0592fa5996c9892dbbd93c7bb"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+          "sha256": "f5df05ee6975786471f12f413c7fd2896bf8d842c944819d97575205b4ce1d35"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03",
+          "sha256": "d25ce2be6d1ce0dcc24de2d907439cb538e907dd502620aa123c8f9269c57a59"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "sha256": "2a7b234d21d73cca8f605c24e156b9fa1cfccb4f19bf63a4a15cdf6b6f9724c7",
+          "token": "B02_original.png.part02"
+        },
+        {
+          "path": "tools/nl_new_master_b01_b02.py",
+          "sha256": "9678fd6d72e28beba87859f25fe722daaaa3d761c3fd4eb9d2ff1c7a6d9f9381",
+          "token": "MASTER_B01_B02"
+        }
+      ]
+    },
+    {
+      "id": "B02_original.png.part03",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b02_b04/B02_original.png.part03",
+        "sha256": "f994b6f01c0972e4b938d826263060a86263697f9ee492f66617656651e0c2a5",
+        "kind": "original",
+        "provenance": "Previously archived B02 RGBA original byte fragment reused for yak 83; original retained pixels exact."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+          "sha256": "505b4488f4ac7f329e078a95f5102d8cab8774a0592fa5996c9892dbbd93c7bb"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+          "sha256": "f5df05ee6975786471f12f413c7fd2896bf8d842c944819d97575205b4ce1d35"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03",
+          "sha256": "d25ce2be6d1ce0dcc24de2d907439cb538e907dd502620aa123c8f9269c57a59"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "sha256": "2a7b234d21d73cca8f605c24e156b9fa1cfccb4f19bf63a4a15cdf6b6f9724c7",
+          "token": "B02_original.png.part03"
+        },
+        {
+          "path": "tools/nl_new_master_b01_b02.py",
+          "sha256": "9678fd6d72e28beba87859f25fe722daaaa3d761c3fd4eb9d2ff1c7a6d9f9381",
+          "token": "MASTER_B01_B02"
+        }
+      ]
+    },
+    {
+      "id": "B02_original.png.part04",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b02_b04/B02_original.png.part04",
+        "sha256": "2593ac292fc95562c6dab348d78bcd382f42ab9942556414e901467c2ce89d49",
+        "kind": "original",
+        "provenance": "Previously archived B02 RGBA original byte fragment reused for yak 83; original retained pixels exact."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part01",
+          "sha256": "505b4488f4ac7f329e078a95f5102d8cab8774a0592fa5996c9892dbbd93c7bb"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part02",
+          "sha256": "f5df05ee6975786471f12f413c7fd2896bf8d842c944819d97575205b4ce1d35"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/native_poses.zip.part03",
+          "sha256": "d25ce2be6d1ce0dcc24de2d907439cb538e907dd502620aa123c8f9269c57a59"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b01_b02/manifest.json",
+          "sha256": "2a7b234d21d73cca8f605c24e156b9fa1cfccb4f19bf63a4a15cdf6b6f9724c7",
+          "token": "B02_original.png.part04"
+        },
+        {
+          "path": "tools/nl_new_master_b01_b02.py",
+          "sha256": "9678fd6d72e28beba87859f25fe722daaaa3d761c3fd4eb9d2ff1c7a6d9f9381",
+          "token": "MASTER_B01_B02"
+        }
+      ]
+    }
+  ]
+}

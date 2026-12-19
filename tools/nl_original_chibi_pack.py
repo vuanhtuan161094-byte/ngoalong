@@ -145,7 +145,9 @@ def build_pack(root:Path):
     from nl_new_master_b05_b08 import load as load_native_b05_b08
     from nl_new_master_b02_b04 import load as load_native_b02_b04
     previous = load_native_b05_b08(root, _new_master_candidates(root, _direct_combat_masters(root, out), source), source)
-    return load_native_b02_b04(root, previous, source)
+    from nl_new_master_b01_b02 import load as load_native_b01_b02
+    previous = load_native_b02_b04(root, previous, source)
+    return load_native_b01_b02(root, previous, source)
 
 
 # Direct master source intake. Original PNG bytes stay archived, no raster derivative.
@@ -372,7 +374,7 @@ def build_display_pack(root:Path, original_chibi):
     # The six owner-approved new native masters use the same Idle bytes in
     # the hero, barracks, roll and formation display resolvers.
     for sid,m in original_chibi.items():
-        if m["pack"] not in ("MASTER_A01_A02","MASTER_B05_B08","MASTER_B02_B04"): continue
+        if m["pack"] not in ("MASTER_A01_A02","MASTER_B05_B08","MASTER_B02_B04","MASTER_B01_B02"): continue
         assert sid not in out and m["sourceId"]==sid
         raw=base64.b64decode(m["frames"]["idle_00"],validate=True)
         digest=hashlib.sha256(raw).hexdigest(); w,h=m["nativeFrameSizes"]["idle_00"]
