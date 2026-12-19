@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 1,
+  "revision": "R18-RESEARCH",
+  "baseline": "d45513ceb2547758137d1bb02764ddef00520430",
+  "referenceVisualHead": "4a67171592e252a1e9a80ebe1652ff52866a327b",
+  "desktopRun": 48251505309,
+  "ci719Run": 48253182047,
+  "status": "DESIGN_ONLY_PENDING_INTEGRATION",
+  "authority": "docs/PRODUCT_AUTHORITY.md (E04 hybrid R2, 2026-12-04): non-city Royal Crimson and approved CG retained",
+  "audit": {
+    "treeEntries": 5098,
+    "imagePathsExcludingQA": 2750,
+    "wikiCatalogueCount": 364,
+    "manifestChecks": [
+      "wiki_catalogue_v1.json",
+      "hero_art_v5.json",
+      "hero_art_v6.json",
+      "heroes207_runtime_manifest_v1.json"
+    ],
+    "exactRecoveredMissingPortraits": 0,
+    "exactRecoveredMissingChapterScenes": 0,
+    "scopeLimit": "Current repository tree, named source archives, catalogue manifests, limited Library search; no claim that unindexed conversation masters or all historical Git revisions are exhausted."
+  },
+  "preserve": {
+    "chapterId": "nl-chapter-02",
+    "path": "assets/ngoalong/ui/royal-crimson/f02/chapter-02-hulao-luoyang.webp",
+    "sha256": "cbec71f5a9d2828ac44e281e9974d87703602031fb8bf8bd268dfc062488f715",
+    "gitSha": "5af55b043136fe8e0dd67f6d34c68285830257cd",
+    "width": 1536,
+    "height": 1024,
+    "kitCount": 11,
+    "existingPortraits": 23
+  },
+  "reusable": [
+    {
+      "path": "assets/ngoalong/ui/royal-crimson/scene_campaign.webp",
+      "gitSha": "05f206f0b22d435d17d7431c604900e26a9b98f7",
+      "classification": "REPRESENTATIVE_EXISTING_RUNTIME"
+    },
+    {
+      "path": "assets/ngoalong/original/pve_ancient_battlefield_r1.webp",
+      "gitSha": "4b2f47d229434cf57dee0a6a8a72806a5ed7bdee",
+      "classification": "REFERENCE_CANDIDATE; do not replace combat background"
+    },
+    {
+      "path": "assets/ngoalong/ui/royal-crimson/scene_barracks.webp",
+      "gitSha": "6a5ba584da74d2c3e7074d260006770c2f8fd5c2",
+      "classification": "REFERENCE_CANDIDATE"
+    },
+    {
+      "path": "assets/ngoalong/ui/royal-crimson/nation-scenes/nation-shu-chengdu.webp",
+      "gitSha": "b608bf9df00d03d90e6c3d07f0b32a781f2c9feb",
+      "classification": "REFERENCE_CANDIDATE; not entire chapter"
+    },
+    {
+      "path": "assets/ngoalong/ui/royal-crimson/nation-scenes/nation-wu-jianye.webp",
+      "gitSha": "669852d410fada8e9d8cd68795fa08ab0dc7278b",
+      "classification": "REFERENCE_CANDIDATE; not Xich Bich"
+    }
+  ],
+  "chapters": [
+    {
+      "asset": "chapter-01-yellow-turban-changshe.webp",
+      "concept": "Khởi loạn nông thôn và Trường Xã: đường đất, ruộng khô, làng ngoài thành, trại quân cờ vàng ở xa, tháp canh gỗ cuối tuyến.",
+      "palette": "Ochre, olive, muted straw; subdued gray-brown earth",
+      "positions": [
+        [
+          27,
+          49
+        ],
+        [
+          73,
+          63
+        ]
+      ],
+      "recovery": "scene_campaign as general terrain reference; pve_ancient_battlefield_r1 as candidate terrain reference only",
+      "chapterId": "nl-chapter-01",
+      "name": "Dẹp loạn Khăn Vàng",
+      "stages": [
+        {
+          "stage": 1,
+          "encounterId": "nl-campaign-01",
+          "mapId": "nl-map-01",
+          "name": "Khăn Vàng Nổi Dậy"
+        },
+        {
+          "stage": 2,
+          "encounterId": "nl-campaign-02",
+          "mapId": "nl-map-02",
+          "name": "Trường Xã"
+        }
+      ],
+      "status": "NEEDS_EXACT_ART; representative fallback retained"
+    },
+    {
+      "asset": "chapter-03-puyang-guandu.webp",
+      "concept": "Đồng bằng Bắc Địa, đường quân từ Bộc Dương qua kho lương tiền tuyến tới doanh lũy Quan Độ. Bờ sông, trại lương, thành đất thấp ở xa.",
+      "palette": "Desaturated cool earth, steel blue, aged amber",
+      "positions": [
+        [
+          19,
+          48
+        ],
+        [
+          49,
+          68
+        ],
+        [
+          80,
+          54
+        ]
+      ],
+      "recovery": "scene_campaign and pve_ancient_battlefield_r1 are representative only; preserve troop battle art",
+      "chapterId": "nl-chapter-03",
+      "name": "Bắc Địa - Quan Độ",
+      "stages": [
+        {
+          "stage": 6,
+          "encounterId": "nl-campaign-06",
+          "mapId": "nl-map-06",
+          "name": "Bộc Dương"
+        },
+        {
+          "stage": 7,
+          "encounterId": "nl-campaign-07",
+          "mapId": "nl-map-07",
+          "name": "Quan Độ Tiền Tuyến"
+        },
+        {
+          "stage": 8,
+          "encounterId": "nl-campaign-08",
+          "mapId": "nl-map-08",
+          "name": "Quan Độ"
+        }
+      ],
+      "status": "NEEDS_EXACT_ART; representative fallback retained"
+    },
+    {
+      "asset": "chapter-04-xinye-chibi.webp",
+      "concept": "Tân Dã, đường qua Trường Bản, thủy trại và đại chiến Xích Bích; Trường Giang uốn từ xa, thuyền chiến nhỏ, lửa và khói hạn chế ở hậu cảnh.",
+      "palette": "River blue-gray, warm copper, muted ember red",
+      "positions": [
+        [
+          14,
+          42
+        ],
+        [
+          38,
+          65
+        ],
+        [
+          62,
+          43
+        ],
+        [
+          86,
+          65
+        ]
+      ],
+      "recovery": "nation-wu-jianye.webp may inform water architecture after inspection; not a verified Xich Bich background",
+      "chapterId": "nl-chapter-04",
+      "name": "Tân Dã - Xích Bích",
+      "stages": [
+        {
+          "stage": 9,
+          "encounterId": "nl-campaign-09",
+          "mapId": "nl-map-09",
+          "name": "Tân Dã"
+        },
+        {
+          "stage": 10,
+          "encounterId": "nl-campaign-10",
+          "mapId": "nl-map-10",
+          "name": "Trường Bản"
+        },
+        {
+          "stage": 11,
+          "encounterId": "nl-campaign-11",
+          "mapId": "nl-map-11",
+          "name": "Xích Bích"
+        },
+        {
+          "stage": 12,
+          "encounterId": "nl-campaign-12",
+          "mapId": "nl-map-12",
+          "name": "Xích Bích Đại Chiến"
+        }
+      ],
+      "status": "NEEDS_EXACT_ART; representative fallback retained"
+    },
+    {
+      "asset": "chapter-05-jiangling-hanzhong.webp",
+      "concept": "Bến sông Giang Lăng, lũy Hợp Phì, triền Định Quân Sơn, cửa ải Hán Trung; bố cục cảnh quan tổng hợp theo tuyến native, không khẳng định địa lý chính xác.",
+      "palette": "Pine green, cool stone, brass, muted clay",
+      "positions": [
+        [
+          14,
+          42
+        ],
+        [
+          38,
+          65
+        ],
+        [
+          62,
+          43
+        ],
+        [
+          86,
+          65
+        ]
+      ],
+      "recovery": "nation-shu-chengdu.webp may inform mountain/architecture language; art_gate is representative, not Hanzhong proof",
+      "chapterId": "nl-chapter-05",
+      "name": "Giang Lăng - Hán Trung",
+      "stages": [
+        {
+          "stage": 13,
+          "encounterId": "nl-campaign-13",
+          "mapId": "nl-map-13",
+          "name": "Giang Lăng"
+        },
+        {
+          "stage": 14,
+          "encounterId": "nl-campaign-14",
+          "mapId": "nl-map-14",
+          "name": "Hợp Phì"
+        },
+        {
+          "stage": 15,
+          "encounterId": "nl-campaign-15",
+          "mapId": "nl-map-15",
+          "name": "Định Quân Sơn"
+        },
+        {
+          "stage": 16,
+          "encounterId": "nl-campaign-16",
+          "mapId": "nl-map-16",
+          "name": "Hán Trung"
+        }
+      ],
+      "status": "NEEDS_EXACT_ART; representative fallback retained"
+    },
+    {
+      "asset": "chapter-06-jingzhou-qishan.webp",
+      "concept": "Thành Kinh Châu, sông và rừng Di Lăng, cây rậm Nam Trung, đường đèo sương Kỳ Sơn. Giữ bốn vùng đọc được, không đưa phong cảnh giả lịch sử vào dữ liệu nguồn.",
+      "palette": "Jade green, gray mist, weathered sandstone",
+      "positions": [
+        [
+          14,
+          42
+        ],
+        [
+          38,
+          65
+        ],
+        [
+          62,
+          43
+        ],
+        [
+          86,
+          65
+        ]
+      ],
+      "recovery": "existing campaign scene/architecture references only",
+      "chapterId": "nl-chapter-06",
+      "name": "Kinh Châu - Kỳ Sơn",
+      "stages": [
+        {
+          "stage": 17,
+          "encounterId": "nl-campaign-17",
+          "mapId": "nl-map-17",
+          "name": "Kinh Châu"
+        },
+        {
+          "stage": 18,
+          "encounterId": "nl-campaign-18",
+          "mapId": "nl-map-18",
+          "name": "Di Lăng"
+        },
+        {
+          "stage": 19,
+          "encounterId": "nl-campaign-19",
+          "mapId": "nl-map-19",
+          "name": "Nam Trung"
+        },
+        {
+          "stage": 20,
+          "encounterId": "nl-campaign-20",
+          "mapId": "nl-map-20",
+          "name": "Kỳ Sơn"
+        }
+      ],
+      "status": "NEEDS_EXACT_ART; representative fallback retained"
+    },
+    {
+      "asset": "chapter-07-wuzhang-unification.webp",
+      "concept": "Cao nguyên Ngũ Trượng, lũy Tây Lăng, thành Thành Đô, cửa thành biểu trưng hồi kết Quy Nhất. Hoàng hôn trang trọng, không phô vàng lấp lánh.",
+      "palette": "Muted purple dusk, indigo-gray, old gold",
+      "positions": [
+        [
+          14,
+          42
+        ],
+        [
+          38,
+          65
+        ],
+        [
+          62,
+          43
+        ],
+        [
+          86,
+          65
+        ]
+      ],
+      "recovery": "nation-shu-chengdu.webp is only an existing Chengdu reference candidate; do not assign as entire chapter",
+      "chapterId": "nl-chapter-07",
+      "name": "Ngũ Trượng - Quy Nhất",
+      "stages": [
+        {
+          "stage": 21,
+          "encounterId": "nl-campaign-21",
+          "mapId": "nl-map-21",
+          "name": "Ngũ Trượng Nguyên"
+        },
+        {
+          "stage": 22,
+          "encounterId": "nl-campaign-22",
+          "mapId": "nl-map-22",
+          "name": "Tây Lăng"
+        },
+        {
+          "stage": 23,
+          "encounterId": "nl-campaign-23",
+          "mapId": "nl-map-23",
+          "name": "Thành Đô"
+        },
+        {
+          "stage": 24,
+          "encounterId": "nl-campaign-24",
+          "mapId": "nl-map-24",
+          "name": "Tam Quốc Quy Nhất"
+        }
+      ],
+      "status": "NEEDS_EXACT_ART; representative fallback retained"
+    },
+    {
+      "asset": "chapter-08-military-trials.webp",
+      "concept": "Khu thử luyện quân cơ hư cấu: cổng Thiết Môn, hẻm lò than Hỏa Tinh, đèo kỵ binh Kỵ Phục, đài trống Cổ Hiệu. Four silhouettes on one coherent landscape, no characters or drawn route.",
+      "palette": "Dark basalt, iron, muted ember, blue-black, restrained brass",
+      "positions": [
+        [
+          14,
+          42
+        ],
+        [
+          38,
+          65
+        ],
+        [
+          62,
+          43
+        ],
+        [
+          86,
+          65
+        ]
+      ],
+      "recovery": "scene_barracks and battle_courtyard_b4 may inform training ground geometry; not exact location art",
+      "chapterId": "nl-chapter-08",
+      "name": "Thử luyện Quân Cơ",
+      "stages": [
+        {
+          "stage": 25,
+          "encounterId": "r03-bulwark",
+          "mapId": "nl-map-25",
+          "name": "Thiết Môn Quan"
+        },
+        {
+          "stage": 26,
+          "encounterId": "r03-ember",
+          "mapId": "nl-map-26",
+          "name": "Hẻm Hỏa Tinh"
+        },
+        {
+          "stage": 27,
+          "encounterId": "r03-flank",
+          "mapId": "nl-map-27",
+          "name": "Đèo Kỵ Phục"
+        },
+        {
+          "stage": 28,
+          "encounterId": "r03-drum",
+          "mapId": "nl-map-28",
+          "name": "Đài Cổ Hiệu"
+        }
+      ],
+      "status": "NEEDS_EXACT_ART; representative fallback retained"
+    }
+  ],
+  "portraits": [
+    {
+      "stage": 16,
+      "npcId": "nl-npc-16",
+      "name": "Tào Chân",
+      "encounterId": "nl-campaign-16",
+      "existingHeroId": null,
+      "boss": true,
+      "provenance": {
+        "classification": "SIMULATED",
+        "sourceId": "project-alpha"
+      },
+      "proposedArtId": "campaign-portrait-nl-npc-16",
+      "proposedFile": "nl-npc-16-female-portrait.webp",
+      "motif": "Adult female senior commander; blue-gray and antique silver lamellar, restrained dark blue cloak; commanding expression, distinct mature face, scroll/seal as art motif, not invented weapon or skill",
+      "priority": "P1",
+      "reason": "Name Tào Chân is a simulated NPC in alpha; no matching confirmed catalogue hero ID. Do not substitute Tào Tháo, Tào Nhân, Tào Chương or Tào Hưu.",
+      "status": "UNBOUND; RECOVERY SEARCH FIRST; ORIGINAL NPC ART IF NO EXACT MASTER"
+    },
+    {
+      "stage": 25,
+      "npcId": "nl-npc-25",
+      "name": "Đội trưởng Thiết Môn",
+      "encounterId": "r03-bulwark",
+      "existingHeroId": null,
+      "boss": false,
+      "provenance": {
+        "classification": "SIMULATED",
+        "sourceId": "project-alpha"
+      },
+      "proposedArtId": "campaign-portrait-nl-npc-25",
+      "proposedFile": "nl-npc-25-female-portrait.webp",
+      "motif": "Adult female gate captain; dark iron lamellar, broad shoulder guards, shield emblem, resolute calm face; visual reference to frontline defense",
+      "priority": "P2",
+      "reason": "Native initial guard; no heroId.",
+      "status": "UNBOUND; RECOVERY SEARCH FIRST; ORIGINAL NPC ART IF NO EXACT MASTER"
+    },
+    {
+      "stage": 26,
+      "npcId": "nl-npc-26",
+      "name": "Tư Tế Hỏa Tinh",
+      "encounterId": "r03-ember",
+      "existingHeroId": null,
+      "boss": false,
+      "provenance": {
+        "classification": "SIMULATED",
+        "sourceId": "project-alpha"
+      },
+      "proposedArtId": "campaign-portrait-nl-npc-26",
+      "proposedFile": "nl-npc-26-female-portrait.webp",
+      "motif": "Adult female fire tactician; muted crimson and copper, distinct elegant face, ritual fan or ember talisman as visual motif only, no baked flame VFX",
+      "priority": "P2",
+      "reason": "Native starting morale / Hỏa Kế; no heroId.",
+      "status": "UNBOUND; RECOVERY SEARCH FIRST; ORIGINAL NPC ART IF NO EXACT MASTER"
+    },
+    {
+      "stage": 27,
+      "npcId": "nl-npc-27",
+      "name": "Chỉ Huy Kỵ Phục",
+      "encounterId": "r03-flank",
+      "existingHeroId": null,
+      "boss": false,
+      "provenance": {
+        "classification": "SIMULATED",
+        "sourceId": "project-alpha"
+      },
+      "proposedArtId": "campaign-portrait-nl-npc-27",
+      "proposedFile": "nl-npc-27-female-portrait.webp",
+      "motif": "Adult female cavalry commander; compact riding armor in dark teal and bronze, wind-swept tied hair, equestrian ornament, agile silhouette",
+      "priority": "P2",
+      "reason": "Native cavalry acceleration / rear attack; no heroId.",
+      "status": "UNBOUND; RECOVERY SEARCH FIRST; ORIGINAL NPC ART IF NO EXACT MASTER"
+    },
+    {
+      "stage": 28,
+      "npcId": "nl-npc-28",
+      "name": "Đại Hiệu Úy",
+      "encounterId": "r03-drum",
+      "existingHeroId": null,
+      "boss": true,
+      "provenance": {
+        "classification": "SIMULATED",
+        "sourceId": "project-alpha"
+      },
+      "proposedArtId": "campaign-portrait-nl-npc-28",
+      "proposedFile": "nl-npc-28-female-portrait.webp",
+      "motif": "Adult female grand commandant; imposing dark purple and gold armor, drum and command-banner motif, mature authoritative face; final Boss silhouette",
+      "priority": "P1",
+      "reason": "Native opening Cổ Hiệu / team morale; no heroId.",
+      "status": "UNBOUND; RECOVERY SEARCH FIRST; ORIGINAL NPC ART IF NO EXACT MASTER"
+    }
+  ],
+  "productionContract": {
+    "scope": "7 individual environment masters and 5 individual NPC portrait masters only if no exact recoverable art found; no mockup, no UI baked into scenery, no hero catalogue expansion",
+    "environment": "Match approved R13 painterly semi-realistic Royal Crimson environment. Target 1536x1024 master or equivalent detail; design crop-safe central landscape for actual wide map viewport and native node positions; avoid bright details directly behind 106px portraits. Export one opaque WebP per chapter after visual crop review; keep source masters and SHA256.",
+    "portrait": "Adult women 18+, distinct faces and silhouettes, face-centered 1:1 portrait master proposed 768x768 or 1024x1024, safe circular crop, clean alpha where applicable; no baked lettering, frame, badge, combat effect, or new gameplay ability. Export 384x384 WebP initially; test existing 106px frame and dossier. Do not replace existing 23 portraits.",
+    "budgetProposal": "Target 250-500 KB per new environment and 30-90 KB per portrait; preserve visual quality rather than force a hard cap. Approximate added 1.9-4.0 MB raster before base64. No runtime package measured yet.",
+    "integration": "Dedicated chapter environment registry by existing nl-chapter ID, dedicated NPC portrait override by exact nl-npc ID; retain existing verified catalogue fallback; never add synthetic heroId or new gameplay roster entry. Runtime integration only after art approval and CI gates. No new QA workflow.",
+    "locks": [
+      "ONE GAME",
+      "P2",
+      "Save v5",
+      "economy unchanged",
+      "female identity catalogue unchanged",
+      "chapter II immutable",
+      "no Codex",
+      "no CI cancellation",
+      "no merge main"
+    ]
+  }
+}

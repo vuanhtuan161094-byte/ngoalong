@@ -1,6 +1,7 @@
 """Chromium evidence for the original CL P1 troop battle and P2 province loop."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from nl_browser_navigation import click_game_tab
 import hashlib
 import json
 import re
@@ -47,6 +48,15 @@ def fixture(page):
     return ids
 
 
+def open_world_pane(page, pane, selector):
+    button = page.locator(f'[data-rc-world-pane="{pane}"]')
+    if button.count():
+        button.click()
+    target = page.locator(selector)
+    target.first.wait_for(state="visible")
+    return target
+
+
 def main():
     errors = []
     with sync_playwright() as p:
@@ -68,13 +78,13 @@ def main():
         check("legacy save upgrades to schema v5 in existing key", initial["version"] == 5 and "cltq" in initial and page.evaluate("localStorage.getItem('muu_dinh_tam_quoc_v1')!==null"))
 
         ids = fixture(page)
-        page.locator('[data-tab="world"]').click()
+        click_game_tab(page, "world")
         check("ten original selectable province nodes render", page.locator(".cl-node[data-cl-node]").count() == 10)
         check("five commander slots and active troop squads render", page.locator("select[data-cl-commander]").count() == 5 and page.locator("[data-cl-army]").count() == 5)
         page.screenshot(path=str(OUT / "cl-map-desktop.png"), full_page=True)
 
         # Exercise the normal three-battle arc including its named final commander.
-        page.locator('[data-cl-field="normal"]').click()
+        open_world_pane(page, 'field', '[data-cl-field="normal"]').click()
         battle = page.evaluate("window.__CLTQ_QA__.getBattle()")
         check("first CL battle instantiates five generals with living detachments", battle["mode"] == "cltq" and len(battle["p"]) == 5 and all(u["initialTroops"] >= 30 for u in battle["p"]))
         check("legacy CL combat keeps its canvas roster presentation without the Ngọa Long side roster", page.locator("#battle-mobile-roster").evaluate("node=>getComputedStyle(node).display==='none'&&node.childElementCount===0"))
@@ -105,7 +115,7 @@ def main():
         page.locator('[data-end-battle="1"]').click()
 
         for expected in (2, 3):
-            page.locator('[data-cl-field="normal"]').click()
+            open_world_pane(page, 'field', '[data-cl-field="normal"]').click()
             if expected == 3:
                 title = page.evaluate("window.__CLTQ_QA__.getBattle().cltq.title")
                 check("third battle is the named boss encounter", "Chủ Tướng" in title)
@@ -117,7 +127,7 @@ def main():
         check("three-battle arc records boss completion", progress == 3)
 
         # Force a bounded losing simulation to prove that the loss receipt commits once.
-        page.locator('[data-cl-field="hard"]').click()
+        open_world_pane(page, 'field', '[data-cl-field="hard"]').click()
         page.evaluate("""() => {
           const b=window.__P2_QA__.debugBattle();
           for(const e of b.e){e.hp=e.maxHp=1e9;e.atk=e.catk=e.matk=1e6;}
@@ -133,6 +143,7 @@ def main():
         page.locator('[data-end-battle="1"]').click()
 
         # P2: inspect route, pay provisions, march, fight NPC, capture and harvest.
+        open_world_pane(page, 'march', '.cl-node[data-cl-node="capital"]')
         page.locator('[data-cl-node="capital2"]').click()
         check("unconnected target has no march order", page.locator("[data-cl-march]").count() == 0)
         page.locator('[data-cl-node="outpost"]').click()
@@ -158,7 +169,7 @@ def main():
         page.locator("[data-cl-pause]").click()
         check("march can be paused with remaining time stored", page.evaluate("window.__CLTQ_QA__.getState().marches.at(-1).status==='paused' && window.__CLTQ_QA__.getState().marches.at(-1).remaining>0"))
         page.reload(wait_until="domcontentloaded")
-        page.locator('[data-tab="world"]').click()
+        click_game_tab(page, "world")
         check("paused march survives offline save reload", page.evaluate("window.__CLTQ_QA__.getState().marches.at(-1).status==='paused'") and page.locator("[data-cl-pause]").count() == 1)
         page.locator("[data-cl-pause]").click()
         check("paused march can resume", page.evaluate("window.__CLTQ_QA__.getState().marches.at(-1).status==='marching'"))
@@ -232,9 +243,13 @@ def main():
         mobile.add_init_script("window.__P2_ENABLE_QA__=true;")
         mobile.goto(HTML_PATH.as_uri(), wait_until="domcontentloaded", timeout=30000)
         fixture(mobile)
-        mobile.locator('[data-tab="world"]').click()
+        click_game_tab(mobile, "world")
         mobile.screenshot(path=str(OUT / "cl-map-mobile-390x844.png"), full_page=True)
         check("mobile world map controls remain visible", mobile.locator(".cl-node[data-cl-node]").count() == 10 and mobile.locator("select[data-cl-commander]").count() == 5)
+        open_world_pane(mobile, 'field', '[data-cl-field="normal"]')
+        check("mobile field action is reachable", mobile.locator('[data-cl-field="normal"]').is_visible())
+        open_world_pane(mobile, 'commanders', 'select[data-cl-commander]')
+        check("mobile commander selection is reachable", mobile.locator('select[data-cl-commander]').first.is_visible())
         check("mobile map has no horizontal document overflow", mobile.evaluate("document.documentElement.scrollWidth<=innerWidth+1"))
         check("mobile has no JavaScript exceptions", not mobile_errors)
         mobile.close()

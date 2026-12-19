@@ -10,14 +10,21 @@
   const finiteInt=n=>Number.isSafeInteger(n)&&n>=0;
   const clone=x=>JSON.parse(JSON.stringify(x));
   const error=(code,more)=>Object.assign({ok:false,code},more||{});
-  function createEngine(catalog,researchPack) {
+  function createEngine(catalog,researchPack,options={}) {
     if(!catalog||catalog.schemaVersion!==1||!Array.isArray(catalog.buildings)) throw Error('INVALID_CITY_CATALOG');
     const refs=new Map(catalog.buildings.map(b=>[b.id,b]));
     if(refs.size!==catalog.buildings.length||catalog.buildings.some(b=>!b.id.startsWith('nl_city_'))) throw Error('DUPLICATE_OR_UNSCOPED_CITY_ID');
     const researchById=new Map(((researchPack&&researchPack.catalog)||[]).map(t=>[t.id,t]));
     const rule=researchPack&&researchPack.progression;
     const offlineCap=catalog.policy.maxOfflineMs;
-    const balance=catalog.policy.balance||{};
+    const balance=catalog.policy.balance||{},v2=catalog.policy.cityV2||null;
+    const primary=id=>!v2||v2.primary.includes(id);
+    const retired=id=>!!v2&&!primary(id)&&!v2.compatBuild.includes(id);
+    const blockedOperation=(b,a)=>!!v2&&Object.keys(a.reward||{}).some(k=>catalog.localResources.includes(k))&&!v2.localSpendOnly.includes(a.id);
+    function nativeCost(id,level){
+      const base=v2?.prices[id];if(!base||!Number.isInteger(level)||level<1)return null;
+      return {silver:Math.round(base[0]*Math.pow(v2.legacyExponent,level-1)),grain:Math.round(base[1]*Math.pow(v2.legacyExponent,level-1))};
+    }
     function ensure(game,now) {
       if(!game||typeof game!=='object'||!finiteInt(now)) throw Error('INVALID_GAME_OR_CLOCK');
       if(!game.nlCity) game.nlCity={schemaVersion:1,lastAt:now,levels:{},stock:{},
@@ -37,6 +44,15 @@
         if(!finiteInt(s.levels[b.id])||s.levels[b.id]>b.levelCap||!finiteInt(s.stock[b.id])||
            !finiteInt(s.remainder[b.id])||s.remainder[b.id]>=60000) throw Error('INVALID_CITY_LEVEL_OR_STOCK');
       }
+      // Runtime-only alias: native palace and City Hall are one level.
+      // Never sum levels, refund costs, or invalidate an existing paid job.
+      if(options.unifyHall&&finiteInt(game.buildings?.palace)&&refs.has('nl_city_hall')){
+        const cap=refs.get('nl_city_hall').levelCap;
+        if(s.construction?.id!=='nl_city_hall'){
+          const level=Math.min(cap,Math.max(1,s.levels.nl_city_hall,game.buildings.palace));
+          s.levels.nl_city_hall=level;game.buildings.palace=Math.max(game.buildings.palace,level);
+        }else game.buildings.palace=Math.max(game.buildings.palace,s.levels.nl_city_hall);
+      }
       return s;
     }
     // The escrow always has an explicit two-hour base, extended by storage investments.
@@ -53,7 +69,7 @@
         const level=s.levels[building.id],p=building.production;
         if(!level||!p)continue;
         const cap=productionCapacity(s,building,level);
-        if(s.stock[building.id]>=cap){s.remainder[building.id]=0;continue;}
+        if(s.stock[building.id]>=cap){s.remainder[building.id]=0;s.productionBonusRemainder[building.id]=0;continue;}
         const numerator=s.remainder[building.id]+ms*p.perMinutePerLevel*level;
         const grown=Math.floor(numerator/60000);
         let additional=0;
@@ -65,6 +81,7 @@
         }
         s.stock[building.id]=Math.min(cap,s.stock[building.id]+grown+additional);
         s.remainder[building.id]=s.stock[building.id]===cap?0:numerator%60000;
+        if(s.stock[building.id]===cap)s.productionBonusRemainder[building.id]=0;
       }
     }
     function advance(game,now) {
@@ -74,9 +91,19 @@
       if(job&&job.finishAt<=now) {
         const split=Math.max(start,Math.min(now,job.finishAt));
         accrue(s,start,split);
-        if(s.levels[job.id]!==job.targetLevel-1)throw Error('CITY_BUILD_STATE_MISMATCH');
-        s.levels[job.id]=job.targetLevel;
+        if(job.native===true){
+          if(game.buildings?.[job.id]!==job.targetLevel-1)throw Error('CITY_NATIVE_BUILD_STATE_MISMATCH');
+          game.buildings[job.id]=job.targetLevel;
+          if(job.id==='palace')s.levels.nl_city_hall=Math.max(s.levels.nl_city_hall,job.targetLevel);
+        }else{
+          if(s.levels[job.id]!==job.targetLevel-1)throw Error('CITY_BUILD_STATE_MISMATCH');
+          s.levels[job.id]=job.targetLevel;
+        }
         s.construction=null;
+        if(options.unifyHall&&job.id==='nl_city_hall'&&finiteInt(game.buildings?.palace)){
+          s.levels.nl_city_hall=Math.min(refs.get(job.id).levelCap,Math.max(job.targetLevel,game.buildings.palace));
+          game.buildings.palace=Math.max(game.buildings.palace,s.levels.nl_city_hall);
+        }
         accrue(s,split,now);
       }else accrue(s,start,now);
       for(const operation of Object.values(s.operations)) {
@@ -92,6 +119,9 @@
       return out;
     }
     function constructionSeconds(b,target) {
+      if(v2&&primary(b.id)&&b.id!=='nl_city_hall'){
+        return (b.id.startsWith('nl_city_naval')||b.id==='nl_city_dock'?v2.navalSeconds:v2.scopedSeconds)[target];
+      }
       const t=balance.buildTime;
       if(!t)return b.buildSeconds[target];
       const tier=b.unlock&&b.unlock.hallLevel||1;
@@ -126,6 +156,8 @@
     function build(game,s,input) {
       const b=refs.get(input.id);
       if(!b)return error('UNKNOWN_BUILDING');
+      if(v2&&input.id==='nl_city_hall')return error('USE_NATIVE_PALACE');
+      if(retired(input.id))return error('CONSOLIDATED_BUILDING');
       if(s.construction)return error('CONSTRUCTION_BUSY',{job:clone(s.construction)});
       const target=s.levels[input.id]+1;
       if(target>b.levelCap)return error('MAX_LEVEL');
@@ -135,6 +167,18 @@
       const startedAt=Math.max(s.lastAt,input.now);
       s.construction={id:b.id,targetLevel:target,startedAt,finishAt:startedAt+constructionSeconds(b,target)*1000};
       return record(s,input,'build',{targetLevel:target,debit:cost,job:clone(s.construction)});
+    }
+    function nativeBuild(game,s,input){
+      if(!v2)return error('UNKNOWN_ACTION');
+      const id=input.id,level=game.buildings?.[id],cost=nativeCost(id,level);
+      if(!cost||level>=12)return error('MAX_LEVEL_OR_UNKNOWN');
+      if(s.construction)return error('CONSTRUCTION_BUSY',{job:clone(s.construction)});
+      if(id!=='palace'&&level>=game.buildings.palace+2)return error('LOCKED');
+      if(!debit(game,cost))return error('INSUFFICIENT_RESOURCES',{cost});
+      const target=level+1,seconds=v2.legacySeconds[target-1],startedAt=Math.max(s.lastAt,input.now);
+      if(seconds===0){game.buildings[id]=target;if(id==='palace')s.levels.nl_city_hall=Math.max(s.levels.nl_city_hall,target);}
+      else s.construction={id,targetLevel:target,startedAt,finishAt:startedAt+seconds*1000,native:true};
+      return record(s,input,'build',{targetLevel:target,debit:cost,job:s.construction&&clone(s.construction)});
     }
     function harvest(game,s,input) {
       const b=refs.get(input.id),p=b&&b.production;
@@ -221,12 +265,19 @@
     function dailyCap(game,s,a) {
       const base=(balance.dailyLimits&&balance.dailyLimits[a.id])||balance.defaultDailyLimit||Number.MAX_SAFE_INTEGER;
       const effect=balance.dailyLimitExtras&&balance.dailyLimitExtras[a.id];
-      if(!effect)return base;
-      const extra=bonuses(game,s.lastAt)[effect]||0;
-      return base+extra;
+      const extra=effect?(bonuses(game,s.lastAt)[effect]||0):0;
+      const limit=base+extra;
+      // Preserve the office-specific cap while sharing the native tax budget.
+      // The city receipt/day counter remains authoritative for this route.
+      if(a.id==='tax'&&typeof options.classicTaxUsed==='function'){
+        const used=options.classicTaxUsed(game);
+        return Math.max(0,Math.min(limit,12-used));
+      }
+      return limit;
     }
     function dailyWindow(s,key,now) {
-      const day=Math.floor(now/86400000),previous=s.dailyUsage[key];
+      const previous=s.dailyUsage[key],current=Math.floor(now/86400000);
+      const day=Number.isSafeInteger(previous?.day)?Math.max(current,previous.day):current;
       return {day,used:previous&&previous.day===day?previous.used:0};
     }
     function operate(game,s,input) {
@@ -235,6 +286,7 @@
       if(!b||!level)return error('BUILDING_NOT_CONSTRUCTED');
       const a=(b.actions||[]).find(x=>x.id===input.operationId);
       if(!a)return error('UNKNOWN_OPERATION');
+      if(blockedOperation(b,a))return error('RETIRED_LOCAL_PRODUCTION');
       if(s.operations[input.id])return error('OPERATION_PENDING',{operation:clone(s.operations[input.id])});
       const key=b.id+'|'+a.id;
       const used=dailyWindow(s,key,input.now),limit=dailyCap(game,s,a);
@@ -283,6 +335,7 @@
       if(input.now<s.lastAt)return error('CLOCK_ROLLBACK',{lastAt:s.lastAt});
       advance(game,input.now);
       if(input.kind==='build')return build(game,s,input);
+      if(input.kind==='nativeBuild')return nativeBuild(game,s,input);
       if(input.kind==='harvest')return harvest(game,s,input);
       if(input.kind==='research')return research(game,s,input);
       if(input.kind==='operate')return operate(game,s,input);
@@ -306,32 +359,33 @@
         buildings:catalog.buildings.map(b=>{
           const level=s.levels[b.id],p=b.production;
           return {id:b.id,name:b.name,category:b.category,grid:b.grid,level,
-            maxLevel:b.levelCap,unlocked:unlocked(game,b),nextCost:nextCost(b,level+1),
+            maxLevel:b.levelCap,unlocked:unlocked(game,b),retired:retired(b.id),nextCost:nextCost(b,level+1),
             nextSeconds:level<b.levelCap?constructionSeconds(b,level+1):null,
             stock:p?s.stock[b.id]:null,capacity:p?productionCapacity(s,b,level):null,
             productionPerMinute:p?level*p.perMinutePerLevel:null,
             productionResource:p?p.resource:null,effects:b.effects,
-            operations:(b.actions||[]).map(a=>({id:a.id,label:a.label,
+            operations:(b.actions||[]).filter(a=>!blockedOperation(b,a)).map(a=>({id:a.id,label:a.label,
               cost:scaledAmounts(a.cost,Math.max(1,level)),
               reward:revenueBonus(game,s,b,a,scaledAmounts(a.reward,Math.max(1,level))),
               durationSeconds:operationSeconds(game,s,a),
               availableAt:s.cooldowns[b.id+'|'+a.id]||0,
               dailyLimit:dailyCap(game,s,a),
-              dailyUsed:dailyWindow(s,b.id+'|'+a.id,now).used})),
+              dailyUsed:dailyWindow(s,b.id+'|'+a.id,s.lastAt).used})),
             pendingOperation:s.operations[b.id]&&clone(s.operations[b.id]),
             provenance:b.provenance.classification};
         }),legacy:catalog.legacy.map(b=>({id:b.id,name:b.label,policy:b.owner,
           level:(game.buildings&&game.buildings[b.id])||0,
           operations:(b.actions||[]).map(a=>({id:a.id,label:a.label,
             cost:scaledAmounts(a.cost,Math.max(1,(game.buildings&&game.buildings[b.id])||0)),
-            reward:scaledAmounts(a.reward,Math.max(1,(game.buildings&&game.buildings[b.id])||0)),
+            reward:revenueBonus(game,s,b,a,scaledAmounts(a.reward,Math.max(1,(game.buildings&&game.buildings[b.id])||0))),
+            durationSeconds:operationSeconds(game,s,a),
             availableAt:s.cooldowns[b.id+'|'+a.id]||0,
             dailyLimit:dailyCap(game,s,a),
-            dailyUsed:dailyWindow(s,b.id+'|'+a.id,now).used})),
+            dailyUsed:dailyWindow(s,b.id+'|'+a.id,s.lastAt).used})),
           pendingOperation:s.operations[b.id]&&clone(s.operations[b.id])})),
         bonuses:bonuses(game,now)};
     }
-    return {ensure,advance,act,view,bonuses,nextCost};
+    return {ensure,advance,act,view,bonuses,nextCost,nativeCost};
   }
   return {createEngine};
 });

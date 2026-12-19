@@ -34,7 +34,7 @@
     const counter=new Map(pack.troops.counterCycle.map(c=>[c.attacker+"|"+c.defender,c]));
     function plan(stage){return plans.get(stage)||null;}
     function phase(battle){
-      if(!battle||battle.mode!=="campaign")return "inactive";
+      if(!battle||battle.mode!=="campaign"||battle.nlContentC)return "inactive";
       const alive=(battle.e||[]).filter(u=>u.hp>0);
       if(!alive.length)return "defeated";
       const hp=(battle.e||[]).reduce((s,u)=>s+Math.max(0,u.hp),0);
@@ -44,7 +44,7 @@
       return battle.round<=2?"opening":"pressure";
     }
     function profile(battle,actor){
-      const p=plan(battle?.stage);
+      const p=battle?.nlContentC?null:plan(battle?.stage);
       if(!p)return {phase:"inactive",profile:"balanced",boss:false};
       const ph=phase(battle);
       let role=p.boss?(ph==="opening"?p.opening:ph==="desperate"?p.desperate:p.pressure):p.selectedProfile;
@@ -54,7 +54,7 @@
       return {phase:ph,profile:role,boss:p.boss,bossIdentity:p.bossIdentity};
     }
     function bossSkill(battle,actor,existing){
-      if(!battle||battle.mode!=="campaign"||!actor||actor.team!=="e"||
+      if(!battle||battle.mode!=="campaign"||battle.nlContentC||!actor||actor.team!=="e"||
         actor.hp<=0||actor.troop==="drum"||actor.skillId||actor.skillKey||
         (battle.stage>=25&&battle.r03Encounter))return null;
       const b=director.BOSS_BOOK[battle.stage];
@@ -72,7 +72,7 @@
         previous:existing?.tag||null};
     }
     function pickTarget({battle,attacker,mode,baseline,opponents}={}){
-      if(!battle||battle.mode!=="campaign"||!attacker||
+      if(!battle||battle.mode!=="campaign"||battle.nlContentC||!attacker||
         attacker.team!=="e"||!baseline||!opponents?.length)
         return {target:baseline,profile:"legacy",phase:"inactive",candidates:[]};
       const policy=profile(battle,attacker);
@@ -123,7 +123,7 @@
     // One narrow additive passive through native p2Hit (no extra hit,
     // no damage helper, no second morale gain): first BASIC hit only.
     function bonusForBasicHit({battle,actor,game,action,hitIndex=0}={}){
-      if(!battle||battle.mode!=="campaign"||
+      if(!battle||battle.mode!=="campaign"||battle.nlContentC||
          (battle.stage>=25&&battle.r03Encounter)||!actor||!action||
          action.actorId!==actor.id||action.team!==actor.team||
          !action.normal||actor.actions!==0||hitIndex!==0)return null;

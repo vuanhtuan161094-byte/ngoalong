@@ -1,46 +1,31 @@
-# Mưu Định Tam Quốc — Ngọa Long-first
+# Mưu Định Tam Quốc — ONE GAME
 
-> **Quyết định mới nhất 17/11/2026:** Chủ dự án yêu cầu **làm lại theo gameplay Ngọa Long**, hủy mục tiêu Chiến Loạn/hybrid. Source of truth: [NGOA_LONG_REBUILD_SPEC_V1.md](docs/NGOA_LONG_REBUILD_SPEC_V1.md). Core: bố trận 3×3/5 tướng, sĩ khí, chiến pháp, binh chủng, trang bị, thành trì và phó bản. Sản phẩm độc lập, không thuộc VNG; không sử dụng tài sản độc quyền của game tham chiếu. Phần CL-P6 cũ được giữ để tương thích Save, **không còn là gameplay ưu tiên**.
+An independent, offline-first strategy game inspired by Ngọa Long Mobile. This is one game, one native P2 combat/reward authority, one Save v5 schema and one production HTML. Classic WEB/Chinese reference records are version-scoped; original adaptations are SIMULATED or DERIVED. Not affiliated with VNG.
 
-> **NL-REBUILD-01:** GitHub Actions chạy `tools/build_ngoa_long_mode.py` để lắp ghép một `index.html` offline chơi được từ nguồn gốc + dashboard Quân Cơ Phủ. Nút chức năng đi vào combat/trận hình/phó bản thật. Muốn chơi phiên bản mới phải tải artifact **từ workflow SUCCESS trên đúng SHA**, không mở trực tiếp `index.html` nguồn cũ khi chưa build. Thiết kế mới chưa phải remake hoàn chỉnh.
+**Active delivery branch:** `feature/ngoalong-v1-complete` (Draft PR #1; no main merge). **Status:** technical Beta passed at `dd77a645`, but player-experience recovery and the consolidated production build are pending. V1.0 is not complete.
 
-## Thông tin phiên bản cũ (lịch sử)
+## Play / current delivery
 
+The single live delivery pointer is [production-state.json](tools/luna/final/production-state.json). Its last verified technical Beta is [the exact-SHA CI #677 artifact](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47669057594/artifacts/15996397713); this is a baseline for recovery, not the improved UX build. Do not play the checked-in `index.html` directly as the latest release: it is generator input. Do not substitute old Heoofgaia, WLY2, desktop review, Studio or historical workflow artifacts for the player release.
 
-**QUYẾT ĐỊNH CHÍNH THỨC 17/11/2026:** Game nguyên bản **lai Chiến Loạn (điều quân, chiếm thành, binh lính đánh thật) × Ngọa Long (trận hình 3×3, 24 presets, sĩ khí, chiến pháp)**; đồ họa **Dark Fantasy Sharp-Eyed Chibi 2D hand-painted, mắt sáng năng lượng, không rig**. Xem [Game Design Bible](docs/GAME_DESIGN_BIBLE_HYBRID_V1.md) và [Art Bible](docs/ART_DIRECTION_DARK_CHIBI_V1.md). Trạng thái game hiện tại là CL-P6 baseline, hybrid/art mới chỉ chốt thiết kế, chưa xác nhận code hoàn tất. Không liên quan chính thức CMN/VNG.
+Download the one accepted artifact, extract its `index.html` and open it in current Chrome or Edge. No game server or CDN is required. Browser storage is origin-specific. To transfer progress, export the existing Save JSON from Nhật Ký and import it into the new game; keep a backup. The canonical key remains `muu_dinh_tam_quoc_v1`.
 
-> **LATEST HEAD CI BLOCKED:** bản sprite Bộ binh CL-P5 hiện bị lỗi atlas byte reproducibility; chỉ dùng [bản CL-P6 CI PASS trước đó](https://github.com/vuanhtuan161094-byte/Heoofgaia/actions/runs/43936181038) để chơi thử tới khi sửa. Không xem tài liệu chốt thiết kế là game đã hoàn thành.
+## Canonical build and release
 
-## Bản chơi mới nhất
+Use Python 3.11 and Node.js. Production prepares **both** authorized hash-pinned WLY2 source packs using [the shared asset action](.github/actions/ngoalong-canonical-assets/action.yml), then runs:
 
-CL-P6 là bản chơi mới nhất, mã nguồn game ở SHA `71cf5a6ae35a35f0e470e2f160c2b409557c1224`, vượt toàn bộ GitHub Actions exact-SHA run [43934332430](https://github.com/vuanhtuan161094-byte/Heoofgaia/actions/runs/43934332430). Run xuất bản artifact `muu-dinh-tam-quoc-cl-p6-playable` và `muu-dinh-tam-quoc-cl-qa-evidence`; mở trang run để tải HTML offline. CL-P5 trước đó có tại [43926009183](https://github.com/vuanhtuan161094-byte/Heoofgaia/actions/runs/43926009183), P4 tại [43923305781](https://github.com/vuanhtuan161094-byte/Heoofgaia/actions/runs/43923305781), P3 và P1/P2 tại [43915734348](https://github.com/vuanhtuan161094-byte/Heoofgaia/actions/runs/43915734348) và [43909024419](https://github.com/vuanhtuan161094-byte/Heoofgaia/actions/runs/43909024419).
+```bash
+python tools/luna/final/production.py build
+```
 
-CL-P6 trong `index.html` có ngoại giao NPC, bốn mùa/thời tiết tác động hành quân, đạo quân cánh đánh độc lập, máy công thành, kỳ quan Cửu Đỉnh và chiến dịch PvE tăng tầng. Chromium đạt 30/30; workflow exact-SHA P6 và artifact chơi được đã thành công. P4 bổ sung 49 tướng, 30 chân dung lịch sử minh họa riêng, bảy liên minh, hiệp lực phe, năm chương/15 ải và trận boss 5v5. Sweep 360 trận cho thấy hai ải đầu đạt 100%, boss cuối 25% theo bốn hồ sơ đội quân.
+The generator refuses missing production inputs when `NL_CANONICAL_RELEASE=1`. A local build without both packs is development-only. [Gameplay QA](.github/workflows/ngoalong-qa.yml) is the only player artifact publisher: after its native gameplay and presentation gates on the same HTML, it emits `muu-dinh-tam-quoc-player-<exact-sha>` with the HTML and SHA-256. Desktop/WLY2/Web Review jobs use the same build inputs for evidence, not separate releases. Do not publish a fallback edition or use an old PASS as acceptance of a new SHA.
 
-## Gameplay đã phát hành
+## Active work and boundaries
 
-- Năm tướng chỉ huy các đội lính hiện diện và tham chiến; quân số còn lại ảnh hưởng sát thương, thương vong được lưu và hồi phục bằng tài nguyên.
-- Bản đồ có 10 cứ điểm tương tác: chọn quân, xem đường/ETA/lương, hành quân, công thành NPC, chiếm, đồn trú, phòng thủ và thu hoạch.
-- Thành có chín hạng mục nâng cấp. Tỉnh nối đường tạo bạc, lương, gỗ, sắt; quân đồn trú tiêu hao lương; sản xuất offline có giới hạn và sổ giao dịch chống cộng trùng.
-- Game chạy offline bằng một file `index.html`, dùng Save `muu_dinh_tam_quoc_v1`, schema 5 và giữ migration v1–v4 cùng hệ thống trận hình 3×3 cũ.
-- Chiến dịch CL-P4 có 49 tướng có thể chiêu mộ, 25 kỹ năng riêng, hiệp lực +6% theo phe và 15 trận 5v5 với thưởng lần đầu lưu đúng một lần.
-- P5 phủ bản đồ vùng bằng tranh địa hình riêng; các tỉnh, đường đi, quân hành quân và lệnh đánh vẫn là phần tử tương tác thật.
-- P6 thêm kết minh/thuế thương mại, dự báo mùa và thời tiết, hai đạo quân hành quân đồng thời, máy công thành dùng một lần, Cửu Đỉnh mở chiến dịch PvE lâu dài và đại hiệu lệnh tốn tài nguyên trong trận.
+- [Product authority](docs/PRODUCT_AUTHORITY.md): product/runtime/Save rules.
+- [Current checkpoint](docs/CURRENT_CHECKPOINT.md): live blockers, exact evidence and consolidation decisions.
+- [Next task](docs/luna-final/NEXT_TASK.md): current execution order only.
+- [Mobile feature inventory](docs/NL_MOBILE_FEATURE_INVENTORY.md) and [master checklist](docs/V1_MASTER_CHECKLIST.md): coverage and outstanding acceptance; historical counts are not live status.
+- [Original R11 chibi style lock](assets/ngoalong/chibi_style_r11/STYLE_LOCK.md): restored exact source files, not automatic runtime integration.
 
-## Bắt đầu
-
-Trên GitHub vào workflow run **SUCCESS** của `main-ngoalong`, tải artifact playable tương ứng với mốc cần chơi, giải nén và mở `index.html` bằng Chrome hoặc Edge. Artifact P6 hiện là bản chơi mới nhất.
-
-## Kiểm chứng và tài liệu
-
-- `docs/CHIEN_LOAN_MASTER_SPEC.md` — đặc tả tham chiếu Chiến Loạn Tam Quốc và lộ trình CL-P0 đến CL-P6.
-- `docs/CLTQ_REFERENCE_MATRIX.md` — nguồn tham khảo cùng phân loại OBSERVED / DERIVED / SIMULATED / UNKNOWN.
-- `docs/CLTQ_GAP_AUDIT.md` — kiểm toán hệ thống, bằng chứng và phần còn thiếu.
-- `docs/P6_SYSTEMS_DESIGN.md` — luật ngoại giao, mùa, hai đạo quân, Cửu Đỉnh và Chinh Phạt Vô Tận.
-- `docs/CURRENT_CHECKPOINT.md` — SHA, trạng thái và cổng kiểm thử hiện tại.
-- `docs/REV_PROTOCOL.md` — Research, Engineering, Verification.
-- `docs/P4_ASSET_PROVENANCE.md`, `docs/P5_ASSET_PRODUCTION.md` — nguồn mỹ thuật, PNG, WebP, prompt và hash.
-
-Mỗi mốc cần Chromium thực tế, hồi quy và GitHub Actions trên exact SHA. Mốc Actions không thay QA thiết bị Windows/Android hoặc duyệt mỹ thuật của chủ dự án; hai cổng đó đang **PENDING**.
-
-Nhánh Hero `feature/hog1-research-to-playable-20261102` là dự án riêng, không được sửa hoặc hợp nhất vào nhánh này. Không merge hoặc force-push.
+Legacy modules, migration paths, original art, raw reference data and historical regression remain protected as compatibility/source history. They must not appear as competing player editions. Historical checkpoint documents are available in [the prior Git tree](https://github.com/vuanhtuan161094-byte/ngoalong/tree/dd77a645f040ebeff3e88d055ad9fe3d6415133b).

@@ -1,0 +1,566 @@
+{
+  "codeSha": "b6b632c59df28ae0ad0922a18ae1b89839fa893b",
+  "canonicalHtmlSha256": "3f8f838d39650ed520e261e92f7d580257b9d1d875577184a489849c0a494730",
+  "canonicalHtmlBytes": 84241497,
+  "status": "PASS",
+  "capturedScreens": 15,
+  "allScreensReviewed": 45,
+  "viewports": [
+    "1280x720",
+    "390x844",
+    "844x390"
+  ],
+  "viewport": "844x390",
+  "errors": [],
+  "screens": [
+    {
+      "viewport": "844x390",
+      "screen": "city",
+      "label": "Thành Trì",
+      "image": "844x390_city.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/13",
+      "contentLen": 305,
+      "active": "city",
+      "windowTitle": "Thành Trì",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": true,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "formation",
+      "label": "Bày Trận",
+      "image": "844x390_formation.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/10",
+      "contentLen": 583,
+      "active": "formation",
+      "windowTitle": "Bày Trận",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": true,
+      "formationRosterVisible": true,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "campaign",
+      "label": "Chinh Phạt",
+      "image": "844x390_campaign.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/6",
+      "contentLen": 1429,
+      "active": "campaign",
+      "windowTitle": "Chinh Phạt",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "heroes",
+      "label": "Võ Tướng",
+      "image": "844x390_heroes.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/1",
+      "contentLen": 1194,
+      "active": "heroes",
+      "windowTitle": "Võ Tướng",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "barracks",
+      "label": "Doanh Trại",
+      "image": "844x390_barracks.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/12",
+      "contentLen": 1004,
+      "active": "barracks",
+      "windowTitle": "Doanh Trại",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "tech",
+      "label": "Khoa Kỹ",
+      "image": "844x390_tech.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/2",
+      "contentLen": 169,
+      "active": "tech",
+      "windowTitle": "Khoa Kỹ",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "equipment",
+      "label": "Trang Bị",
+      "image": "844x390_equipment.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/6",
+      "contentLen": 753,
+      "active": "equipment",
+      "windowTitle": "Trang Bị",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "tower",
+      "label": "Thí Luyện Tháp",
+      "image": "844x390_tower.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/2",
+      "contentLen": 382,
+      "active": "tower",
+      "windowTitle": "Thí Luyện Tháp",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "arena",
+      "label": "Lôi Đài",
+      "image": "844x390_arena.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/1",
+      "contentLen": 507,
+      "active": "arena",
+      "windowTitle": "Lôi Đài",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "world",
+      "label": "Bản Đồ",
+      "image": "844x390_world.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/5",
+      "contentLen": 1757,
+      "active": "world",
+      "windowTitle": "Bản Đồ",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "quests",
+      "label": "Nhiệm Vụ",
+      "image": "844x390_quests.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/2",
+      "contentLen": 602,
+      "active": "quests",
+      "windowTitle": "Nhiệm Vụ",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "nation",
+      "label": "Quốc Gia",
+      "image": "844x390_nation.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/2",
+      "contentLen": 300,
+      "active": "nation",
+      "windowTitle": "Quốc Gia",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "replays",
+      "label": "Chiến Báo",
+      "image": "844x390_replays.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/1",
+      "contentLen": 113,
+      "active": "replays",
+      "windowTitle": "Chiến Báo",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "journal",
+      "label": "Nhật Ký",
+      "image": "844x390_journal.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/1",
+      "contentLen": 450,
+      "active": "journal",
+      "windowTitle": "Nhật Ký",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    },
+    {
+      "viewport": "844x390",
+      "screen": "settings",
+      "label": "Cài Đặt",
+      "image": "844x390_settings.png",
+      "bodyScroll": 390,
+      "innerH": 390,
+      "docW": 844,
+      "innerW": 844,
+      "navCount": 15,
+      "navCoverage": {
+        "total": 15,
+        "clipped": [],
+        "textOverflow": []
+      },
+      "resourceCoverage": {
+        "total": 8,
+        "hidden": [],
+        "clipped": [],
+        "textOverflow": []
+      },
+      "pageCounter": "1/1",
+      "contentLen": 172,
+      "active": "settings",
+      "windowTitle": "Cài Đặt",
+      "screenControl": true,
+      "bodyOverflow": "hidden",
+      "cityMapVisible": false,
+      "formationBoardVisible": false,
+      "formationRosterVisible": false,
+      "visiblePaneCount": 1
+    }
+  ],
+  "interactions": [
+    {
+      "viewport": "390x844",
+      "flow": "portrait grid -> development rail -> live recruitment -> hero profile",
+      "result": "PASS"
+    },
+    {
+      "viewport": "390x844",
+      "flow": "equipment slots reach final slot without clipping",
+      "result": "PASS",
+      "metrics": {
+        "present": true,
+        "scroller": "workspace-top",
+        "overflowY": "visible",
+        "scrollHeight": 386,
+        "clientHeight": 386,
+        "scrollTop": 0,
+        "lastSlotVisible": true
+      }
+    },
+    {
+      "viewport": "390x844",
+      "flow": "equipment workspace scroll reaches last owned item",
+      "result": "PASS",
+      "metrics": {
+        "present": true,
+        "scroller": "workspace",
+        "overflowY": "auto",
+        "scrollHeight": 939,
+        "clientHeight": 521,
+        "scrollTop": 418,
+        "lastCardVisible": true
+      }
+    },
+    {
+      "viewport": "390x844",
+      "flow": "hero-pick -> formation-slot -> Save v5 -> reload",
+      "result": "PASS"
+    },
+    {
+      "viewport": "844x390",
+      "flow": "equipment slots reach final slot without clipping",
+      "result": "PASS",
+      "metrics": {
+        "present": true,
+        "scroller": "equipment-slots",
+        "overflowY": "auto",
+        "scrollHeight": 544,
+        "clientHeight": 208,
+        "scrollTop": 336,
+        "lastSlotVisible": true
+      }
+    },
+    {
+      "viewport": "844x390",
+      "flow": "equipment workspace scroll reaches last owned item",
+      "result": "PASS",
+      "metrics": {
+        "present": true,
+        "scroller": "inventory",
+        "overflowY": "auto",
+        "scrollHeight": 386,
+        "clientHeight": 208,
+        "scrollTop": 178,
+        "lastCardVisible": true
+      }
+    }
+  ],
+  "note": "The full 45-screen run produced 15 screenshots per viewport; this folder includes all 15 landscape screenshots. Save v5 formation assignment and reload passed at 390x844."
+}

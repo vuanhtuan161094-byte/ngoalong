@@ -1,0 +1,3365 @@
+{
+  "baseline": "e6e68d29b069236c5f5a393d4897bd4efb3a010c",
+  "detailFilesPresent": 373,
+  "sampled": 9,
+  "scope": "file inventory, not content-level or runtime acceptance",
+  "heroes": [
+    {
+      "sourceId": "1",
+      "name": "Nghiêm Chính",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2",
+      "name": "Triệu Hoằng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3",
+      "name": "Trương Khải",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4",
+      "name": "Cao Thăng",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "6",
+      "name": "Trương Man Thành",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/6.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "10",
+      "name": "Đặng Mậu",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/10.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "12",
+      "name": "Quản Hợi",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/12.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "13",
+      "name": "Hà Nghi",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/13.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "14",
+      "name": "Hàn Trung",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/14.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "15",
+      "name": "Lưu Tích",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/15.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "16",
+      "name": "Cung Đô",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/16.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "19",
+      "name": "Ngưu Phụ",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/19.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "20",
+      "name": "Hồ Chẩn",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/20.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "22",
+      "name": "Trương Tế",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/22.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "23",
+      "name": "Phàn Trù",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/23.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "28",
+      "name": "Đổng Mân",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/28.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "30",
+      "name": "Lý Túc",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/30.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "31",
+      "name": "Quách Tị",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/31.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "32",
+      "name": "Lý Giác",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/32.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "37",
+      "name": "Trần Hoành",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/37.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "39",
+      "name": "Chu Hân",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/39.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "40",
+      "name": "Lưu Dao",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/40.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "41",
+      "name": "Trách Dung",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/41.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "42",
+      "name": "Nghiêm Dư",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/42.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "43",
+      "name": "Nghiêm Bạch Hổ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/43.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "45",
+      "name": "Ngu Tị",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/45.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "46",
+      "name": "Hứa Cống",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/46.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "47",
+      "name": "Vương Túc",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/47.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "49",
+      "name": "Lưu Huân",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/49.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "51",
+      "name": "Dương Hoằng",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/51.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "52",
+      "name": "Du Thiệp",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/52.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "53",
+      "name": "Trần Lan",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/53.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "54",
+      "name": "Trần Kỷ",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/54.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "55",
+      "name": "Trương Huân",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/55.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "56",
+      "name": "Kiều Nhuy",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/56.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "57",
+      "name": "Hàn Dận",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/57.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "59",
+      "name": "Viên Diệu",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/59.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "61",
+      "name": "Viên Dận",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/61.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "63",
+      "name": "Viên Thuật",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/63.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "65",
+      "name": "Điền Khải",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/65.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "66",
+      "name": "Đơn Kinh",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/66.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "67",
+      "name": "Trâu Đan",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/67.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "71",
+      "name": "Nghiêm Cương",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/71.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "72",
+      "name": "Quan Tịnh",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/72.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "73",
+      "name": "Vương Môn",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/73.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "74",
+      "name": "Công Tôn Độ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/74.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "76",
+      "name": "Công Tôn Uyên",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/76.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "78",
+      "name": "Giả Phạm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/78.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "81",
+      "name": "Dương Nhiệm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/81.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "82",
+      "name": "Dương Tùng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/82.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "83",
+      "name": "Dương Ngang",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/83.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "86",
+      "name": "Trương Lỗ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/86.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "88",
+      "name": "Vương Uy",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/88.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "89",
+      "name": "Hàn Tung",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/89.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "92",
+      "name": "Khoái Việt",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/92.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "94",
+      "name": "Thái Hòa",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/94.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "95",
+      "name": "Thái Trung",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/95.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "98",
+      "name": "Lưu Kỳ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/98.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "99",
+      "name": "Hoàng Tổ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/99.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "101",
+      "name": "Lưu Độ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/101.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "102",
+      "name": "Hình Đạo Vinh",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/102.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "103",
+      "name": "Hàn Huyền",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/103.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "104",
+      "name": "Hàn Hạo",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/104.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "109",
+      "name": "Vương Lũy",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/109.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "110",
+      "name": "Ngô Lan",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/110.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "111",
+      "name": "Đổng Hòa",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/111.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "115",
+      "name": "Lưu Tuân",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/115.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "120",
+      "name": "Hoàng Quyền",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/120.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "122",
+      "name": "Bàng Nghĩa",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/122.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "123",
+      "name": "Dương Hoài",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/123.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "125",
+      "name": "Hoàng Sùng",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/125.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "128",
+      "name": "Lưu Nhàn",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/128.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "133",
+      "name": "Lương Hưng",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/133.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "134",
+      "name": "Lý Kham",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/134.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "135",
+      "name": "Dương Thu",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/135.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "137",
+      "name": "Thành Nghi",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/137.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "138",
+      "name": "Hậu Tuyển",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/138.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "141",
+      "name": "Trình Ngân",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/141.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "142",
+      "name": "Trương Hoành",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/142.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "145",
+      "name": "Mã Ngoạn",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/145.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "149",
+      "name": "Lữ Tường",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/149.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "150",
+      "name": "Lữ Khoáng",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/150.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "151",
+      "name": "Lữ Uy Hoàng",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/151.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "152",
+      "name": "Phùng Kỷ",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/152.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "156",
+      "name": "Trần Lâm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/156.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "157",
+      "name": "Trần Chấn",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/157.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "158",
+      "name": "Tô Do",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/158.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "160",
+      "name": "Tưởng Nghĩa Cừ",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/160.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "162",
+      "name": "Thôi Diễm",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/162.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "164",
+      "name": "Cao Nhu",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/164.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "165",
+      "name": "Cao Can",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/165.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "166",
+      "name": "Hứa Du",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/166.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "167",
+      "name": "Cúc Nghĩa",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/167.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "169",
+      "name": "Quách Đồ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/169.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "170",
+      "name": "Viên Đàm",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/170.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "171",
+      "name": "Viên Thượng",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/171.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "172",
+      "name": "Viên Hi",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/172.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "174",
+      "name": "Ung Khải",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/174.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "175",
+      "name": "Mạnh Ưu",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/175.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "178",
+      "name": "Mang Nha Trường",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/178.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "179",
+      "name": "Đổng Trà Na",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/179.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "182",
+      "name": "Chu Bao",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/182.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "184",
+      "name": "Ngột Đột Cốt",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/184.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "185",
+      "name": "Cao Định",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/185.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "188",
+      "name": "A Hội Nam",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/188.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "189",
+      "name": "Dương Sửu",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/189.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "191",
+      "name": "Trương Dương",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/191.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "192",
+      "name": "Trương Mạc",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/192.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "196",
+      "name": "Hầu Thành",
+      "faction": "Trung lập",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/196.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "197",
+      "name": "Ngụy Tục",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/197.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "396",
+      "name": "Văn Khâm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/396.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "413",
+      "name": "Vô Khâu Kiệm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/413.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "533",
+      "name": "Phàn Thị",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/533.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "637",
+      "name": "Kim Hoàn",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/637.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "639",
+      "name": "Triệu Phạm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/639.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "640",
+      "name": "Trần Ưng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/640.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "648",
+      "name": "Nga Hà Thiêu",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/648.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "649",
+      "name": "Phạt Đồng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/649.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "650",
+      "name": "Mang Trung",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/650.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "651",
+      "name": "A Quý",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/651.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "655",
+      "name": "Triệt Lý Cát",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/655.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "656",
+      "name": "Nghị Già Tắc",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/656.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "658",
+      "name": "Phan Lâm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/658.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "661",
+      "name": "Phù Kiện",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/661.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "663",
+      "name": "Thành Luật Quy",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/663.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "664",
+      "name": "Tố Lợi",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/664.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "666",
+      "name": "Kha Tỉ Năng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/666.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "667",
+      "name": "Bộ Độ Căn",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/667.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "669",
+      "name": "Lâu Ban",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/669.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "674",
+      "name": "Vu Phù La",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/674.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "675",
+      "name": "Khứ Ti",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/675.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "741",
+      "name": "Trương Yên",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/741.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "742",
+      "name": "Trương Bảo",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/742.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "743",
+      "name": "Trương Lương",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/743.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "768",
+      "name": "Quản Lộ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/768.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "769",
+      "name": "Hà Tiến",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/769.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "770",
+      "name": "Đinh Nguyên",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/770.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "775",
+      "name": "Trần Đam",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/775.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "779",
+      "name": "Trịnh Thái",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/779.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "853",
+      "name": "Ba Tài",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/853.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "854",
+      "name": "Trình Viễn Chí",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/854.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "855",
+      "name": "Từ Vinh",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/855.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "856",
+      "name": "Cao Thuận",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/856.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "857",
+      "name": "Đổng Thừa",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/857.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "858",
+      "name": "Trương Anh",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/858.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "859",
+      "name": "Ngu Phiên",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/859.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "860",
+      "name": "Vương Lãng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/860.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "861",
+      "name": "Lôi Bạc",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/861.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "862",
+      "name": "Lạc Tựu",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/862.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "863",
+      "name": "Diêm Tượng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/863.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "864",
+      "name": "Kỷ Linh",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/864.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "865",
+      "name": "Điền Dự",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/865.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "868",
+      "name": "Trương Vệ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/868.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "869",
+      "name": "Diêm Phố",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/869.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "871",
+      "name": "Lưu Tông",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/871.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "873",
+      "name": "Thái Mạo",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/873.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "874",
+      "name": "Trương Doãn",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/874.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "875",
+      "name": "Lưu Hiền",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/875.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "876",
+      "name": "Ngô Ban",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/876.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "877",
+      "name": "Lôi Đồng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/877.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "878",
+      "name": "Lý Nghiêm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/878.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "879",
+      "name": "Nghiêm Nhan",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/879.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "882",
+      "name": "Cao Bái",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/882.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "883",
+      "name": "Trương Tùng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/883.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "885",
+      "name": "Lưu Chương",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/885.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "894",
+      "name": "Thuần Vu Quỳnh",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/894.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "899",
+      "name": "Mộc Lộc Vương",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/899.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "900",
+      "name": "Đóa Tư Vương",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/900.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "903",
+      "name": "Trương Hổ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/903.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "904",
+      "name": "Tào Tính",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/904.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "905",
+      "name": "Tống Hiến",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/905.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "906",
+      "name": "Chu Chỉ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/906.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "907",
+      "name": "Ngưu Kim",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/907.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "908",
+      "name": "Tang Bá",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/908.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "910",
+      "name": "Bào Long",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/910.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "920",
+      "name": "Thạp Đốn",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/920.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "921",
+      "name": "Cốt Tiến",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/921.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "924",
+      "name": "Chung Dao",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/924.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "925",
+      "name": "Lưu Diệp",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/925.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "928",
+      "name": "Lý Thông",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/928.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "929",
+      "name": "Đặng Trung",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/929.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "931",
+      "name": "Trần Quần",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/931.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "932",
+      "name": "Vu Cấm",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/932.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "933",
+      "name": "Lạc Tiến",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/933.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "934",
+      "name": "Dương Tu",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/934.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "936",
+      "name": "Hoa Hâm",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/936.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "943",
+      "name": "Hí Chí Tài",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/943.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "944",
+      "name": "Hạ Hầu Bá",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/944.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "962",
+      "name": "Tôn Hưu",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/962.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "963",
+      "name": "Tổ Mậu",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/963.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "965",
+      "name": "Tưởng Khâm",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/965.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "967",
+      "name": "Lăng Tháo",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/967.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "968",
+      "name": "Trần Võ",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/968.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "971",
+      "name": "Đinh Phụng",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/971.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "972",
+      "name": "Trương Chiêu",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/972.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "974",
+      "name": "Lăng Thống",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/974.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "983",
+      "name": "Đổng Tập",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/983.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1002",
+      "name": "Lưu Phong",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1002.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1005",
+      "name": "Triệu Thống",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1005.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1007",
+      "name": "Quan Sách",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1007.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1008",
+      "name": "Phó Thiêm",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1008.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1009",
+      "name": "Phí Huy",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1009.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1014",
+      "name": "Lý Khôi",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1014.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1015",
+      "name": "Trần Đăng",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1015.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1018",
+      "name": "Triệu Quảng",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1018.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1021",
+      "name": "Mạnh Đạt",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1021.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1068",
+      "name": "Vu Độc",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1068.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1138",
+      "name": "Tân Tì",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1138.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1249",
+      "name": "Vương Cơ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1249.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1405",
+      "name": "Ngô Ý",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1405.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1412",
+      "name": "Tữ Thụ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1412.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1418",
+      "name": "Ngạc Hoán",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1418.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1420",
+      "name": "Việt Cát",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1420.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1423",
+      "name": "Hoàng Loạn",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1423.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1427",
+      "name": "Ô Diên",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1427.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1435",
+      "name": "Hách Chiêu",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1435.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1463",
+      "name": "Tôn Hoàn",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1463.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1470",
+      "name": "Liêu Hóa",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1470.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1477",
+      "name": "Sa Ma Kha",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1477.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1502",
+      "name": "Kha Ngô",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1502.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1567",
+      "name": "Dương Nghi",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1567.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1604",
+      "name": "Dương Cổ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1604.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1904",
+      "name": "Vương Song",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1904.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1905",
+      "name": "Trình Phổ",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1905.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1906",
+      "name": "Quan Hưng",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1906.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1909",
+      "name": "Dương Bách",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1909.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1926",
+      "name": "Tào Hưu",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1926.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1927",
+      "name": "Tôn Thiều",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1927.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1928",
+      "name": "Lý Điển",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1928.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1929",
+      "name": "Trương Thừa",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1929.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1930",
+      "name": "Bào Tam Nương",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1930.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1934",
+      "name": "Công Tôn Phạm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1934.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1935",
+      "name": "Lãnh Bao",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1935.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1952",
+      "name": "Hàn Toại",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1952.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1953",
+      "name": "Phí Sạn",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1953.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1954",
+      "name": "Khoái Lương",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1954.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1957",
+      "name": "Mã Thiết",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1957.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1958",
+      "name": "Mã Đằng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1958.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1966",
+      "name": "Xa Trụ",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1966.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1967",
+      "name": "Lữ Đại",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1967.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1968",
+      "name": "Mã Đại",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1968.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1969",
+      "name": "Tưởng Uyển",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1969.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "1970",
+      "name": "Trương Hoành",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/1970.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2013",
+      "name": "Tỏa Nô",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2013.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2015",
+      "name": "Mê Đương",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2015.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2018",
+      "name": "Tiên Vu Phụ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2018.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2075",
+      "name": "Lục Kháng",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2075.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2076",
+      "name": "Nha Đan",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2076.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2200",
+      "name": "Thái Diễm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2200.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2418",
+      "name": "Thẩm Phối",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2418.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2424",
+      "name": "Bùi Nguyên Thiệu",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2424.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2758",
+      "name": "Tào Phi",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2758.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2759",
+      "name": "Chu Thương",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2759.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "2760",
+      "name": "Chu Nhiên",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/2760.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3077",
+      "name": "Phan Phượng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3077.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3488",
+      "name": "Mã Hưu",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3488.json",
+      "detailFilePresent": true,
+      "auditStatus": "SAMPLED_CONTENT_NOT_RUNTIME_VERIFIED",
+      "finding": "source campaign Mã Đằng-Thiên Thủy, Mã Hưu"
+    },
+    {
+      "sourceId": "3531",
+      "name": "Vương Nguyên Cơ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3531.json",
+      "detailFilePresent": true,
+      "auditStatus": "SAMPLED_CONTENT_NOT_RUNTIME_VERIFIED",
+      "finding": "source arena exchange at city 170"
+    },
+    {
+      "sourceId": "3541",
+      "name": "Tào Chương",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3541.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3542",
+      "name": "Ngụy Diên",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3542.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3543",
+      "name": "Tôn Kiên",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3543.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3553",
+      "name": "Gia Cát Đản",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3553.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3557",
+      "name": "Trương Ninh",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3557.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3603",
+      "name": "Văn Ương",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3603.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3604",
+      "name": "Giả Hử",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3604.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3605",
+      "name": "Lỗ Túc",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3605.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3606",
+      "name": "Từ Thứ",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3606.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3694",
+      "name": "Nhan Lương",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3694.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3695",
+      "name": "Văn Sửu",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3695.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3726",
+      "name": "Vương Doãn",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3726.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3729",
+      "name": "Trần Cung",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3729.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3748",
+      "name": "Mã Vân Lộc",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3748.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3749",
+      "name": "Tào Hồng",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3749.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3750",
+      "name": "Từ Thịnh",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3750.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3767",
+      "name": "Trương Nghi",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3767.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3768",
+      "name": "Trần Thái",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3768.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3769",
+      "name": "Hàn Đương",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3769.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3771",
+      "name": "Tư Mã Ý",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3771.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3775",
+      "name": "Tư Mã Huy",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3775.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3786",
+      "name": "Trương Bao",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3786.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3787",
+      "name": "Phan Chương",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3787.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3788",
+      "name": "Tào Nhân",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3788.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3789",
+      "name": "Lư Thực",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3789.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3799",
+      "name": "Hứa Chử",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3799.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3800",
+      "name": "Hoàng Cái",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3800.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3801",
+      "name": "Quan Bình",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3801.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3802",
+      "name": "Vương Dị",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3802.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3808",
+      "name": "Từ Hoảng",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3808.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3816",
+      "name": "Mã Lương",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3816.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3817",
+      "name": "Cố Ung",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3817.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3818",
+      "name": "Tuân Du",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3818.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3824",
+      "name": "Trương Trọng Cảnh",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3824.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3834",
+      "name": "Lưu Bị",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3834.json",
+      "detailFilePresent": true,
+      "auditStatus": "SAMPLED_CONTENT_NOT_RUNTIME_VERIFIED",
+      "finding": "starter alias liu; source initial renown 450000"
+    },
+    {
+      "sourceId": "3835",
+      "name": "Tôn Quyền",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3835.json",
+      "detailFilePresent": true,
+      "auditStatus": "SAMPLED_CONTENT_NOT_RUNTIME_VERIFIED",
+      "finding": "starter alias sunquan; source initial renown 500000"
+    },
+    {
+      "sourceId": "3836",
+      "name": "Tào Tháo",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3836.json",
+      "detailFilePresent": true,
+      "auditStatus": "SAMPLED_CONTENT_NOT_RUNTIME_VERIFIED",
+      "finding": "starter alias cao; source initial renown 580000"
+    },
+    {
+      "sourceId": "3840",
+      "name": "Tư Mã Viêm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3840.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3841",
+      "name": "Tư Mã Chiêu",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3841.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3852",
+      "name": "Pháp Chính",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3852.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3853",
+      "name": "Gia Cát Khác",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3853.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3854",
+      "name": "Trình Dục",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3854.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3855",
+      "name": "Tư Mã Du",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3855.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3943",
+      "name": "Lữ Mông",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3943.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3944",
+      "name": "Khương Duy",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3944.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3945",
+      "name": "Trương Nhiệm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3945.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3957",
+      "name": "Lý Nho",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3957.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3958",
+      "name": "Mao Giới",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3958.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3959",
+      "name": "Y Tịch",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3959.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3960",
+      "name": "Chu Trị",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3960.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3969",
+      "name": "Gia Cát Lượng",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3969.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3970",
+      "name": "Chu Du",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3970.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3971",
+      "name": "Quách Gia",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3971.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3972",
+      "name": "Phục Thọ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3972.json",
+      "detailFilePresent": true,
+      "auditStatus": "SAMPLED_CONTENT_NOT_RUNTIME_VERIFIED",
+      "finding": "source arena exchange at city 220"
+    },
+    {
+      "sourceId": "3973",
+      "name": "Tào Tiết",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3973.json",
+      "detailFilePresent": true,
+      "auditStatus": "SAMPLED_CONTENT_NOT_RUNTIME_VERIFIED",
+      "finding": "source token assembly, starting source rank6"
+    },
+    {
+      "sourceId": "3974",
+      "name": "Trương Tinh Thái",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3974.json",
+      "detailFilePresent": true,
+      "auditStatus": "SAMPLED_CONTENT_NOT_RUNTIME_VERIFIED",
+      "finding": "source token assembly, starting source rank6"
+    },
+    {
+      "sourceId": "3975",
+      "name": "Bộ Luyện Sư",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3975.json",
+      "detailFilePresent": true,
+      "auditStatus": "SAMPLED_CONTENT_NOT_RUNTIME_VERIFIED",
+      "finding": "source token assembly, starting source rank6"
+    },
+    {
+      "sourceId": "3976",
+      "name": "Trương Xuân Hoa",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3976.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3983",
+      "name": "Mã Siêu",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3983.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3984",
+      "name": "Hạ Hầu Uyên",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3984.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3985",
+      "name": "Chu Hoàn",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3985.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3986",
+      "name": "Trương Tú",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3986.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3994",
+      "name": "Công Tôn Toán",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3994.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "3999",
+      "name": "Lưu Biểu",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/3999.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4000",
+      "name": "Công Tôn Tu",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4000.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4001",
+      "name": "Thái Văn Cơ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4001.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4036",
+      "name": "Củng Chí",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4036.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4038",
+      "name": "Đồng Uyên",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4038.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4049",
+      "name": "Điền Phong",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4049.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4063",
+      "name": "Tôn Càn",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4063.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4066",
+      "name": "Mãn Sủng",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4066.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4067",
+      "name": "Gia Cát Cẩn",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4067.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4070",
+      "name": "Lữ Linh Khởi",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4070.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4076",
+      "name": "Trương Phi",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4076.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4077",
+      "name": "Hạ Hầu Đôn",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4077.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4078",
+      "name": "Cam Ninh",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4078.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4079",
+      "name": "Tào Thực",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4079.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4080",
+      "name": "Tiểu Kiều",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4080.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4081",
+      "name": "Giản Ung",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4081.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4083",
+      "name": "Tả Từ",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4083.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4084",
+      "name": "Mạnh Hoạch",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4084.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4085",
+      "name": "Chúc Dung",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4085.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4099",
+      "name": "Hoàng Nguyệt Anh",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4099.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4100",
+      "name": "Đại Kiều",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4100.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4101",
+      "name": "Chân Cơ",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4101.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4102",
+      "name": "Đổng Trác",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4102.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4115",
+      "name": "Bàng Thống",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4115.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4116",
+      "name": "Tuân Vực",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4116.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4117",
+      "name": "Lục Tốn",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4117.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4124",
+      "name": "Triệu Vân",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4124.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4125",
+      "name": "Chu Thái",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4125.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4126",
+      "name": "Trương Hợp",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4126.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4127",
+      "name": "Điêu Thuyền",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4127.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4128",
+      "name": "Lữ Bố",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4128.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4141",
+      "name": "Mã Tốc",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4141.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4142",
+      "name": "Bàng Đức",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4142.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4143",
+      "name": "Thái Sử Từ",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4143.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4149",
+      "name": "Lưu Thiện",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4149.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4152",
+      "name": "Tào Duệ",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4152.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4155",
+      "name": "Tôn Lượng",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4155.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4156",
+      "name": "Trương Giác",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4156.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4157",
+      "name": "Viên Thiệu",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4157.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4170",
+      "name": "Hoàng Trung",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4170.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4171",
+      "name": "Tôn Thượng Hương",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4171.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4172",
+      "name": "Điển Vi",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4172.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4173",
+      "name": "Đặng Ngải",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4173.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4205",
+      "name": "Chung Hội",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4205.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4206",
+      "name": "Cao Lãm",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4206.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4207",
+      "name": "Văn Sính",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4207.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4228",
+      "name": "Trương Liêu",
+      "faction": "Ngụy",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4228.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4229",
+      "name": "Tôn Sách",
+      "faction": "Ngô",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4229.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4230",
+      "name": "Quan Vũ",
+      "faction": "Thục",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4230.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4231",
+      "name": "Văn Phượng Khanh",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4231.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4232",
+      "name": "Vu Cát",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4232.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4248",
+      "name": "Hoa Đà",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4248.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    },
+    {
+      "sourceId": "4249",
+      "name": "Hoa Hùng",
+      "faction": "Quần",
+      "path": "data/ngoalong/research/mobile_wiki_2026-11-26/full_public_raw/data/hero/4249.json",
+      "detailFilePresent": true,
+      "auditStatus": "FILE_PRESENT_CONTENT_PENDING",
+      "finding": null
+    }
+  ]
+}

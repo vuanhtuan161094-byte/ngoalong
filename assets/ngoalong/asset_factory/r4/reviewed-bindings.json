@@ -1,0 +1,1565 @@
+{
+  "schemaVersion": 1,
+  "baseline": "80f3f21cd3bfc1f939695855dd271c3be0a46c2a",
+  "sourcePlayerSha256": "3047b75ec7b3470fa5bcbc47e2f34bd3aaf44999771a47c06c1bc4efb4cdd6cd",
+  "classification": "REVIEWED_ORIGINAL_ILLUSTRATIONS_PRESENTATION_ONLY_NOT_OWNER_RUNTIME_ACCEPTED",
+  "archiveHashes": {
+    "registry-and-processor.zip": "0f0939c52b0a1594b83c64497d8444573fe8ca3343b2d9dadf70eadccde0713c",
+    "candidates-01.zip": "7f70ca37605fefb182954d0f090ac8c764b87d48d626e90bdf8b367a8cfda12d",
+    "candidates-03.zip": "21b22256e17505b7a37c09854ab5b1b1d074f2825a865bd607b50e30d1bbc185",
+    "candidates-04.zip": "7f43b70e30be8367062565322738ab463ccd12f7a0f854305a71cec1a2c446c5",
+    "candidates-05.zip": "53e5a4a6e69031a14d91258a3541d7ad0b50dcaad9e8c5b54a07567cee5ad31b",
+    "candidates-06.zip": "8cd58d78b7676216b9090fc791c7aea482c8ae755ee1cb1089228cf9d6216c20"
+  },
+  "reviewedCropIds": [
+    "I01-01-01",
+    "I01-01-02",
+    "I01-01-03",
+    "I01-01-04",
+    "I01-01-05",
+    "I01-01-06",
+    "I01-02-01",
+    "I01-02-02",
+    "I01-02-03",
+    "I01-02-04",
+    "I01-02-05",
+    "I01-02-06",
+    "I01-03-01",
+    "I01-03-02",
+    "I01-03-03",
+    "I01-03-04",
+    "I01-03-05",
+    "I01-03-06",
+    "I01-04-01",
+    "I01-04-02",
+    "I01-04-03",
+    "I01-04-04",
+    "I01-04-05",
+    "I01-04-06",
+    "I01-05-01",
+    "I01-05-02",
+    "I01-05-03",
+    "I01-05-04",
+    "I01-05-05",
+    "I01-05-06",
+    "I01-06-01",
+    "I01-06-02",
+    "I01-06-03",
+    "I01-06-04",
+    "I01-06-05",
+    "I01-06-06",
+    "I02-01-01",
+    "I02-01-02",
+    "I02-01-03",
+    "I02-01-04",
+    "I02-01-05",
+    "I02-01-06",
+    "I02-02-01",
+    "I02-02-02",
+    "I02-02-03",
+    "I02-02-04",
+    "I02-02-05",
+    "I02-02-06",
+    "I02-03-01",
+    "I02-03-02",
+    "I02-03-03",
+    "I02-03-04",
+    "I02-03-05",
+    "I02-03-06",
+    "I02-04-01",
+    "I02-04-02",
+    "I02-04-03",
+    "I02-04-04",
+    "I02-04-05",
+    "I02-04-06",
+    "I02-05-01",
+    "I02-05-02",
+    "I02-05-03",
+    "I02-05-04",
+    "I02-05-05",
+    "I02-05-06",
+    "I02-06-01",
+    "I02-06-02",
+    "I02-06-03",
+    "I02-06-04",
+    "I02-06-05",
+    "I02-06-06",
+    "S01-01-01",
+    "S01-01-02",
+    "S01-01-03",
+    "S01-01-04",
+    "S01-01-05",
+    "S01-02-01",
+    "S01-03-01",
+    "S01-05-02",
+    "S01-05-04",
+    "S01-05-05",
+    "S01-05-06",
+    "S01-06-01",
+    "S01-06-02",
+    "S01-06-03",
+    "S01-06-04",
+    "S03-01-03",
+    "S03-01-04",
+    "S03-01-05",
+    "S03-01-06",
+    "S03-02-01",
+    "S03-02-02",
+    "S03-02-03",
+    "S03-02-04",
+    "S03-02-05",
+    "S03-02-06",
+    "S03-03-01",
+    "S03-03-02",
+    "S03-03-03",
+    "S03-03-04",
+    "S03-03-05",
+    "S03-03-06",
+    "S03-04-04",
+    "S03-04-05",
+    "S03-05-02",
+    "S03-05-03",
+    "S03-05-04",
+    "S03-05-05",
+    "S03-05-06",
+    "S03-06-01",
+    "S03-06-03",
+    "S03-06-04",
+    "S03-06-06",
+    "T03-01-01",
+    "T03-01-02",
+    "T03-01-04",
+    "T03-01-05",
+    "T03-01-06",
+    "T03-02-01",
+    "T03-02-02",
+    "T03-02-03",
+    "T03-02-04",
+    "T03-02-05",
+    "T03-02-06",
+    "T03-03-01",
+    "T03-03-02",
+    "T03-03-03",
+    "T03-03-04",
+    "T03-03-05",
+    "T03-03-06",
+    "T03-04-01",
+    "T03-04-02",
+    "T03-04-03",
+    "T03-04-04",
+    "T03-04-05",
+    "T03-04-06",
+    "T03-05-01",
+    "T03-05-02",
+    "T03-05-03",
+    "T03-05-04",
+    "T03-05-05",
+    "T03-05-06",
+    "T03-06-01",
+    "T03-06-02",
+    "T03-06-03",
+    "T03-06-04",
+    "T03-06-05",
+    "T03-06-06",
+    "T04-01-01",
+    "T04-01-02",
+    "T04-01-03",
+    "T04-01-04",
+    "T04-01-05",
+    "T04-01-06",
+    "T04-02-02",
+    "T04-02-03",
+    "T04-02-04",
+    "T04-02-05",
+    "T04-02-06",
+    "T04-03-01",
+    "T04-03-02",
+    "T04-03-03",
+    "T04-03-04",
+    "T04-03-05",
+    "T04-03-06",
+    "T04-04-01",
+    "T04-04-02",
+    "T04-04-03",
+    "T04-04-04",
+    "T04-04-05",
+    "T04-04-06",
+    "T04-05-01",
+    "T04-05-02",
+    "T04-05-03",
+    "T04-05-04",
+    "T04-05-05",
+    "T04-05-06",
+    "T04-06-01",
+    "T04-06-02",
+    "T04-06-03",
+    "T04-06-04",
+    "T04-06-05",
+    "T04-06-06",
+    "U01-01-03",
+    "U01-01-04",
+    "U01-01-05",
+    "U01-01-06",
+    "U01-01-07",
+    "U01-01-08",
+    "U01-02-02",
+    "U01-02-03",
+    "U01-02-05",
+    "U01-03-01",
+    "U01-03-03",
+    "U01-03-04",
+    "U01-03-05",
+    "U01-03-06",
+    "U01-03-07",
+    "U01-03-08",
+    "U01-04-01",
+    "U01-04-02",
+    "U01-04-03",
+    "U01-04-05",
+    "U01-05-03",
+    "U01-05-04",
+    "U01-05-05",
+    "U01-05-06",
+    "U01-05-07",
+    "U01-05-08",
+    "U01-06-01",
+    "U01-06-02",
+    "U01-06-03",
+    "U01-06-04",
+    "U01-06-05",
+    "U01-06-07",
+    "U01-07-01",
+    "U01-07-02",
+    "U01-07-03",
+    "U01-08-03",
+    "U02-01-01",
+    "U02-01-02",
+    "U02-01-03",
+    "U02-01-04",
+    "U02-01-05",
+    "U02-01-06",
+    "U02-01-07",
+    "U02-01-08",
+    "U02-02-01",
+    "U02-02-02",
+    "U02-02-03",
+    "U02-02-04",
+    "U02-02-05",
+    "U02-02-06",
+    "U02-02-07",
+    "U02-02-08",
+    "U02-03-01",
+    "U02-03-02",
+    "U02-03-03",
+    "U02-03-04",
+    "U02-03-05",
+    "U02-03-06",
+    "U02-03-07",
+    "U02-03-08",
+    "U02-04-01",
+    "U02-04-02",
+    "U02-04-03",
+    "U02-04-04",
+    "U02-04-05",
+    "U02-04-06",
+    "U02-04-07",
+    "U02-04-08",
+    "U02-05-01",
+    "U02-05-02",
+    "U02-05-03",
+    "U02-05-04",
+    "U02-05-05",
+    "U02-05-06",
+    "U02-05-07",
+    "U02-05-08",
+    "U02-06-01",
+    "U02-06-02",
+    "U02-06-03",
+    "U02-06-04",
+    "U02-06-05",
+    "U02-06-06",
+    "U02-06-07",
+    "U02-06-08",
+    "U02-07-01",
+    "U02-07-02",
+    "U02-07-03",
+    "U02-07-04",
+    "U02-07-05",
+    "U02-07-06",
+    "U02-07-07",
+    "U02-07-08",
+    "U02-08-01",
+    "U02-08-02",
+    "U02-08-03",
+    "U02-08-04",
+    "U02-08-05",
+    "U02-08-06",
+    "U02-08-07",
+    "U02-08-08"
+  ],
+  "bindings": [
+    {
+      "kind": "heroSkill",
+      "key": "Nộ Kiếm",
+      "assetId": "S01-01-01",
+      "archive": "candidates-01.zip",
+      "sha256": "fea03d5513e292e6d9104ac5cbf68f6b61a98bb7b9027485303db2b2de387c62",
+      "bytes": 6494,
+      "motif": "golden sword slash",
+      "sourceKeys": [
+        "hero:1906:q1:s1",
+        "hero:3541:q1:s1"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Xuyên Thích",
+      "assetId": "S01-01-02",
+      "archive": "candidates-01.zip",
+      "sha256": "a035163ead7155d475ca6d03f169b0945ae78a01af7f39cca170d9749a7608aa",
+      "bytes": 5878,
+      "motif": "direct spear thrust",
+      "sourceKeys": [
+        "hero:3557:q3:s1"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Liệt Nhẫn",
+      "assetId": "S01-01-03",
+      "archive": "candidates-01.zip",
+      "sha256": "082c7604200ea09e1207e5e820d6b9527a44c0e80e092cb266c1bb9281197103",
+      "bytes": 6828,
+      "motif": "rotating blades",
+      "sourceKeys": [
+        "hero:4085:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "San Bằng",
+      "assetId": "S01-01-04",
+      "archive": "candidates-01.zip",
+      "sha256": "eff6291be8ddb2ae430d0868b5ee86b296ff223073bfd03901bb2d312fdfff52",
+      "bytes": 7762,
+      "motif": "ground-shattering impact",
+      "sourceKeys": [
+        "hero:3543:q2:s2",
+        "hero:3749:q2:s2",
+        "hero:903:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Bào Hao",
+      "assetId": "S01-01-05",
+      "archive": "candidates-01.zip",
+      "sha256": "d6bcb5fdcda3fc8aad93b89d280d80823795f53cdce8542a8729a7fac8872d20",
+      "bytes": 7996,
+      "motif": "warrior roar",
+      "sourceKeys": [
+        "hero:4076:q2:s2",
+        "hero:4077:q2:s2",
+        "hero:4078:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Càn Quét Bạo Lực",
+      "assetId": "S01-02-01",
+      "archive": "candidates-01.zip",
+      "sha256": "8ed52b6d39273a2a6ed6b32a0c34617a7ad7c67a1378cb7d51d1d2e0d3f79e35",
+      "bytes": 6602,
+      "motif": "sweeping broad weapon strike",
+      "sourceKeys": [
+        "hero:4249:q7:s6"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Nghệ Xạ",
+      "assetId": "S01-03-01",
+      "archive": "candidates-01.zip",
+      "sha256": "d23f9f0f7622729baf06404b1b237a7d8ed117bd79887a3b97dabbb3b968c754",
+      "bytes": 6902,
+      "motif": "archer aiming a luminous arrow",
+      "sourceKeys": [
+        "hero:1435:q3:s3",
+        "hero:4170:q3:s3",
+        "hero:4171:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Nghịch Tập",
+      "assetId": "S01-05-02",
+      "archive": "candidates-01.zip",
+      "sha256": "4c237a2a8a02b73f51f2d2365d52a0ae4df52001504223c065c9de0a082e671f",
+      "bytes": 7526,
+      "motif": "clashing weapons",
+      "sourceKeys": [
+        "hero:4142:q1:s1",
+        "hero:4143:q1:s1"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Phòng Ngự Cẩn Thận",
+      "assetId": "S01-05-04",
+      "archive": "candidates-01.zip",
+      "sha256": "6bff760b0d719e15b1a71848b6745cfd0e519f68efa3a1d68592319d484b665e",
+      "bytes": 7962,
+      "motif": "armored shield defense",
+      "sourceKeys": [
+        "hero:4207:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Thánh Thủ Hồi Xuân",
+      "assetId": "S01-05-05",
+      "archive": "candidates-01.zip",
+      "sha256": "c8a3096063fccc8d9c2d8a3c43bdd511d261e73a1e42912a8c8a280815af476e",
+      "bytes": 6508,
+      "motif": "green restorative lotus",
+      "sourceKeys": [
+        "hero:4248:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Định Quân Cổ",
+      "assetId": "S01-05-06",
+      "archive": "candidates-01.zip",
+      "sha256": "3c6c34a184bad661ff4745bdd6cdbb8d22f9018cb31c42759c088f65c4fff3c2",
+      "bytes": 7308,
+      "motif": "war drum",
+      "sourceKeys": [
+        "hero:2015:q5:s4",
+        "hero:3999:q5:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Âm Dương Diệt",
+      "assetId": "S01-06-01",
+      "archive": "candidates-01.zip",
+      "sha256": "2a4e869ecd83fc5c81b658f5e265aaa3533aa22e06e04360f70c5c6f68a6fee8",
+      "bytes": 7630,
+      "motif": "yin-yang magical seal",
+      "sourceKeys": [
+        "hero:4232:q6:s1"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Huyễn Thuật",
+      "assetId": "S01-06-02",
+      "archive": "candidates-01.zip",
+      "sha256": "7b519cbb8d3fd84deff8ec75389e186805bcaade7957912f2ebad5781bfb711e",
+      "bytes": 6768,
+      "motif": "illusory duplicates",
+      "sourceKeys": [
+        "hero:674:q1:s1",
+        "hero:742:q1:s1"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Hổ Uy",
+      "assetId": "S01-06-03",
+      "archive": "candidates-01.zip",
+      "sha256": "06b16b7961cd46a574603f9b2958fddaa754d91b8b4c970933c6f88a8f9450ff",
+      "bytes": 7742,
+      "motif": "tiger spirit and warrior roar",
+      "sourceKeys": [
+        "hero:4126:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Hủ Thi Độc",
+      "assetId": "S01-06-04",
+      "archive": "candidates-01.zip",
+      "sha256": "7a67aa671754ad9cdb20d00f996f64553274faddd1774096c28d8465a25fc62c",
+      "bytes": 6280,
+      "motif": "poison vessel with skull vapor",
+      "sourceKeys": [
+        "hero:3958:q6:s5",
+        "hero:3959:q6:s5",
+        "hero:3960:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Phượng Vũ Cửu Thiên",
+      "assetId": "S03-01-03",
+      "archive": "candidates-01.zip",
+      "sha256": "32f394528cd7496959187c0384e2587b59a5b75be8878055dac4aae1d5a321f9",
+      "bytes": 8692,
+      "motif": "flaming phoenix motif",
+      "sourceKeys": [
+        "hero:3748:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Hỏa Thiêu Liên Doanh",
+      "assetId": "S03-01-04",
+      "archive": "candidates-01.zip",
+      "sha256": "74ba39199999ba4747b6e372c7e0c8a1e3c7e7f6b3764b76e8e5a21d74585b45",
+      "bytes": 8566,
+      "motif": "burning military camp",
+      "sourceKeys": [
+        "hero:4117:q5:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Hỏa Nham",
+      "assetId": "S03-01-05",
+      "archive": "candidates-01.zip",
+      "sha256": "0b5d8629561e2ead3008f98f5bb45645d9633218192eed24933d52db2961b2e5",
+      "bytes": 8292,
+      "motif": "volcanic fire and lava",
+      "sourceKeys": [
+        "hero:853:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Luyện Ngục Hỏa Hải",
+      "assetId": "S03-01-06",
+      "archive": "candidates-01.zip",
+      "sha256": "164ec38fe8f311629e868bd12c193f1aaa033c890881d290c2834eabc3781e3f",
+      "bytes": 8800,
+      "motif": "sea of fire",
+      "sourceKeys": [
+        "hero:3970:q7:s6"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Cửu Thiên Thần Lôi",
+      "assetId": "S03-02-01",
+      "archive": "candidates-01.zip",
+      "sha256": "93e79ee0c7121ebe4af132211aece607726c8900e9447311e24d268008a1f035",
+      "bytes": 6258,
+      "motif": "descending celestial lightning",
+      "sourceKeys": [
+        "hero:4115:q5:s4",
+        "hero:4116:q5:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Bạo Lôi",
+      "assetId": "S03-02-02",
+      "archive": "candidates-01.zip",
+      "sha256": "75b73cedd1789695bf5b0af3dbf1a9324b6692404415485143bf7b5c3fb8065f",
+      "bytes": 6054,
+      "motif": "violent lightning storm",
+      "sourceKeys": [
+        "hero:3553:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Kinh Lôi",
+      "assetId": "S03-02-03",
+      "archive": "candidates-01.zip",
+      "sha256": "2241331e9e9e6a2039a038acdc0a7093a7cd38383c878bf47e10b9b371d758a1",
+      "bytes": 6214,
+      "motif": "branching thunderbolts",
+      "sourceKeys": [
+        "hero:1412:q1:s1",
+        "hero:3771:q1:s1",
+        "hero:3957:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Diệt Thế Thiên Lôi",
+      "assetId": "S03-02-05",
+      "archive": "candidates-01.zip",
+      "sha256": "11ee0dc9719311e14009e2f28402beb2690b93e14ad70be650e76bdd3a58a9b8",
+      "bytes": 6472,
+      "motif": "destructive heavenly storm",
+      "sourceKeys": [
+        "hero:3975:q6:s1",
+        "hero:4115:q6:s5",
+        "hero:4116:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Tử Điện",
+      "assetId": "S03-02-06",
+      "archive": "candidates-01.zip",
+      "sha256": "c3a562ff44e17faa9ba98c9afa4a682b8d55534979192a9305f2fae330bbde50",
+      "bytes": 7470,
+      "motif": "violet lightning column",
+      "sourceKeys": [
+        "hero:4115:q1:s1",
+        "hero:4116:q1:s1"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Thần Phong",
+      "assetId": "S03-03-01",
+      "archive": "candidates-01.zip",
+      "sha256": "9729a2d76cd585e924bd0066bea2bcbf2086d15552b4edfc5d89cf364499a34c",
+      "bytes": 8156,
+      "motif": "powerful wind tornado",
+      "sourceKeys": [
+        "hero:4124:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Đông Phong",
+      "assetId": "S03-03-02",
+      "archive": "candidates-01.zip",
+      "sha256": "8d5cbc7363da9657e71614167d4c66825b23c96cb21d6bc726014541789077a0",
+      "bytes": 6366,
+      "motif": "sweeping wind",
+      "sourceKeys": [
+        "hero:3969:q1:s1"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Vòng Xoáy",
+      "assetId": "S03-03-03",
+      "archive": "candidates-01.zip",
+      "sha256": "6e72c68a0a95197d10b8ace505d663bb67a17bfc3c6b4475706b409fd87ce76f",
+      "bytes": 7390,
+      "motif": "circular wind vortex",
+      "sourceKeys": [
+        "hero:859:q2:s2",
+        "hero:865:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Địa Trạch Vạn Vật",
+      "assetId": "S03-03-04",
+      "archive": "candidates-01.zip",
+      "sha256": "ddc2a8a3d46bcd991fd53584e4250aa5fd7cb57a6374e398f03edf54eec60d50",
+      "bytes": 8218,
+      "motif": "living green foliage and energy",
+      "sourceKeys": [
+        "hero:3553:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Bảo Vệ Kinh Giang",
+      "assetId": "S03-03-06",
+      "archive": "candidates-01.zip",
+      "sha256": "84ee6e869f62cf7b686fe366485c35620bb0c0c1d1705d6bb4c9d1a912840b8a",
+      "bytes": 7474,
+      "motif": "protective barrier around fortification",
+      "sourceKeys": [
+        "hero:3999:q7:s6"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Dòng Xoáy",
+      "assetId": "S03-04-04",
+      "archive": "candidates-01.zip",
+      "sha256": "1a0899c6856e500ee2a650ef4cf27c09f92d19d8f47b896b5a7bfc5e1a365bb5",
+      "bytes": 8894,
+      "motif": "water vortex",
+      "sourceKeys": [
+        "hero:4142:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Ám Vân",
+      "assetId": "S03-04-05",
+      "archive": "candidates-01.zip",
+      "sha256": "5e582fcfa62f5bdd268ba0111e54bc5cf272815e6681d58a1e7e69418ed388ae",
+      "bytes": 5208,
+      "motif": "dark mist and clouded hills",
+      "sourceKeys": [
+        "hero:3840:q5:s2",
+        "hero:3841:q5:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Sơn Băng",
+      "assetId": "S03-05-03",
+      "archive": "candidates-01.zip",
+      "sha256": "5af891f6eb3cb6413b4ae7f46d79ad2f9ace0026b103b120ced34194ac6f94ab",
+      "bytes": 8614,
+      "motif": "mountain rock collapse",
+      "sourceKeys": [
+        "hero:3852:q1:s1",
+        "hero:3853:q1:s1",
+        "hero:3854:q1:s1"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Trời Long Đất Lở",
+      "assetId": "S03-05-04",
+      "archive": "candidates-01.zip",
+      "sha256": "67f976325348867a48b84658611967ac65e0f6530f30536670d48cd67fd16236",
+      "bytes": 8530,
+      "motif": "ground split by seismic impact",
+      "sourceKeys": [
+        "hero:3808:q7:s6"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Bày Trận Như Núi",
+      "assetId": "S03-05-06",
+      "archive": "candidates-01.zip",
+      "sha256": "b2d114a58f850276c3a11392935c6ba834280d47a1c9032af9aaf75273d740cf",
+      "bytes": 7700,
+      "motif": "mountain-like fortified defense",
+      "sourceKeys": [
+        "hero:4206:q8:s7"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Thiên Hỏa Thiêu",
+      "assetId": "S03-06-01",
+      "archive": "candidates-01.zip",
+      "sha256": "71e24b5fc0066cba1c76790da135a06e5afac16ea6d18be22917f55283b550e3",
+      "bytes": 6134,
+      "motif": "descending celestial fire",
+      "sourceKeys": [
+        "hero:4141:q5:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Giảo Nguyệt Thanh Huy",
+      "assetId": "S03-06-03",
+      "archive": "candidates-01.zip",
+      "sha256": "4528a5352ea8e976b3549482fc529b53708c69d25eb60df513a5bd0ed8797dac",
+      "bytes": 5696,
+      "motif": "moonlight radiance",
+      "sourceKeys": [
+        "hero:3531:q7:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Đại Viêm Đế",
+      "assetId": "S03-06-04",
+      "archive": "candidates-01.zip",
+      "sha256": "79e1e8e98adcae9757a332bbeb55cbff2eb0e1fba4ef15ae6c071fe75ddc234d",
+      "bytes": 7642,
+      "motif": "radiant solar fire",
+      "sourceKeys": [
+        "hero:3970:q5:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Đạo Pháp Thiên Địa",
+      "assetId": "S03-06-06",
+      "archive": "candidates-01.zip",
+      "sha256": "60c2b5146c58bc7db75ea2172783d3b8feb2bfbf2ee92077981f9d4b1d4d96b1",
+      "bytes": 7718,
+      "motif": "magical rings joining sky and earth",
+      "sourceKeys": [
+        "hero:4083:q6:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Rừng Giáo Tua Tủa",
+      "assetId": "T03-01-01",
+      "archive": "candidates-05.zip",
+      "sha256": "aa6232c8305f6aed14e983f1185baeb78d7ea6f6276844e67ddd43f49d5fc89e",
+      "bytes": 7918,
+      "motif": "ranks of raised spears",
+      "sourceKeys": [
+        "hero:3994:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Thương Trận",
+      "assetId": "T03-01-02",
+      "archive": "candidates-05.zip",
+      "sha256": "cf77728ba96fb4647bc0fe2a05d34b8d9ae6c3f9cd34e37c20770c027aa9e871",
+      "bytes": 7626,
+      "motif": "spear assault",
+      "sourceKeys": [
+        "hero:3994:q5:s4",
+        "hero:856:q5:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Thiết Kỵ",
+      "assetId": "T03-01-06",
+      "archive": "candidates-05.zip",
+      "sha256": "c6fe338df474d29eb679c2f52b0f44f9031c5a1616bfe287e05de9c81af97450",
+      "bytes": 8298,
+      "motif": "armored cavalry charge",
+      "sourceKeys": [
+        "hero:3695:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Kỵ Chiến",
+      "assetId": "T03-02-01",
+      "archive": "candidates-05.zip",
+      "sha256": "13dd6dec6f265b5f5acb63827d46f836be3bce6a75d93cc9e454bc62f27622cb",
+      "bytes": 8418,
+      "motif": "mounted sweep attack",
+      "sourceKeys": [
+        "hero:1905:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Nhất Kỵ Đương Thiên",
+      "assetId": "T03-02-02",
+      "archive": "candidates-05.zip",
+      "sha256": "6c2af358dc37e2373c09b15c361c1243085c7135a01764f518a8ef7ddd5d2605",
+      "bytes": 8098,
+      "motif": "leading lone mounted warrior",
+      "sourceKeys": [
+        "hero:3695:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Trung Nghĩa Hộ Chủ",
+      "assetId": "T03-02-03",
+      "archive": "candidates-05.zip",
+      "sha256": "1b6c9ef13b15a4b069916dfd72f6287c5b04049d25ca4ef01b0dbdb9603b1690",
+      "bytes": 7862,
+      "motif": "shield escort protecting commander",
+      "sourceKeys": [
+        "hero:3945:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Bác Sát",
+      "assetId": "T03-02-04",
+      "archive": "candidates-05.zip",
+      "sha256": "a6827c9e64a2512f1efa4a1619511110e2b7b0505a9dfc921b52d02df7d40c54",
+      "bytes": 7220,
+      "motif": "close weapon combat",
+      "sourceKeys": [
+        "hero:3801:q3:s3",
+        "hero:3994:q3:s3",
+        "hero:856:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Đóng Quân Phòng Thủ",
+      "assetId": "T03-02-05",
+      "archive": "candidates-05.zip",
+      "sha256": "34fb1b3819012ab023b9acd82a007375e0ea54b8a526bb233d6b5febcebd7683",
+      "bytes": 7830,
+      "motif": "guarded military ranks before gate",
+      "sourceKeys": [
+        "hero:4157:q5:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Cự Mã",
+      "assetId": "T03-02-06",
+      "archive": "candidates-05.zip",
+      "sha256": "ac689547f32e7dcb22341f6f7ff311244fd1f78b9ca40ff5b1779d1193c44136",
+      "bytes": 8612,
+      "motif": "spears braced against cavalry",
+      "sourceKeys": [
+        "hero:769:q1:s1"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Kỵ Liệp",
+      "assetId": "T03-03-01",
+      "archive": "candidates-05.zip",
+      "sha256": "173c3543be181b0a33d5a688a86128f2fc01cfd1ee690a1192536af87bab6c61",
+      "bytes": 8118,
+      "motif": "mounted pursuit",
+      "sourceKeys": [
+        "hero:1420:q2:s2",
+        "hero:1470:q3:s3",
+        "hero:4070:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Chấn Kích",
+      "assetId": "T03-03-02",
+      "archive": "candidates-05.zip",
+      "sha256": "813178439bfe86890974bf3c7f3df2a9ae2f1e33938c23d2d524fddd060a2ea1",
+      "bytes": 8294,
+      "motif": "shattering weapon impact",
+      "sourceKeys": [
+        "hero:1423:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Kỵ Thần",
+      "assetId": "T03-03-04",
+      "archive": "candidates-05.zip",
+      "sha256": "780c3986e6c2214d1e6c6e838a0660ea282ae4c7614fd39420fbb7e61f0d13b4",
+      "bytes": 7592,
+      "motif": "mounted spear warrior",
+      "sourceKeys": [
+        "hero:1958:q5:s4",
+        "hero:3983:q3:s3",
+        "hero:3984:q3:s3",
+        "hero:3985:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Binh Hình Cửu Độn",
+      "assetId": "T03-04-01",
+      "archive": "candidates-05.zip",
+      "sha256": "68279e3e9e16bdf63f5118026d090f03b5c5ec11adece4dcffb00b0c0a2ab85d",
+      "bytes": 7726,
+      "motif": "rotating shield formation",
+      "sourceKeys": [
+        "hero:4126:q8:s7"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Vững Như Bàn Thạch",
+      "assetId": "T03-04-02",
+      "archive": "candidates-05.zip",
+      "sha256": "76d24d23a3c75565dca2f64f2af2afba3b8b8a1fe59442b3a6550d6da26cc8e4",
+      "bytes": 7348,
+      "motif": "steady defensive ranks",
+      "sourceKeys": [
+        "hero:4063:q7:s6",
+        "hero:4066:q7:s6",
+        "hero:4067:q7:s6"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Hiệu Triệu",
+      "assetId": "T03-04-04",
+      "archive": "candidates-05.zip",
+      "sha256": "3726f7010deee67bde5c8a1cb891d4c78f0ba8dbf0ed13fcf9ec826c5dbe8896",
+      "bytes": 8016,
+      "motif": "commanding call to troops",
+      "sourceKeys": [
+        "hero:2015:q3:s3",
+        "hero:3999:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Thiên Chinh",
+      "assetId": "T03-04-05",
+      "archive": "candidates-05.zip",
+      "sha256": "eb57b4ba3514ab5da9117fded4f67d0813ebbe902d1e5454b0d9ff4b575e9e60",
+      "bytes": 6446,
+      "motif": "army ranks and banners",
+      "sourceKeys": [
+        "hero:3834:q3:s3",
+        "hero:3835:q3:s3",
+        "hero:3836:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Thánh Thủ Tề Thế",
+      "assetId": "T03-05-01",
+      "archive": "candidates-05.zip",
+      "sha256": "2724f3ed2c966e3e2a7d1e98d56821964af0892ba36f7958e8264e0c306a5a2a",
+      "bytes": 7790,
+      "motif": "healing energy over soldiers",
+      "sourceKeys": [
+        "hero:4248:q7:s6"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Lôi Cổ",
+      "assetId": "T03-05-02",
+      "archive": "candidates-05.zip",
+      "sha256": "509449c6336440098cee4f3cda3e0f71370dcd81ebf19f3f86444ac7a4c90d14",
+      "bytes": 7986,
+      "motif": "large war drum being struck",
+      "sourceKeys": [
+        "hero:2015:q2:s2",
+        "hero:3999:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Vang Danh Thiên Hạ",
+      "assetId": "T03-05-03",
+      "archive": "candidates-05.zip",
+      "sha256": "10b46d4c261478db01047af3dbe18d4da30d1e99bfd108b8d311b487c60e1da0",
+      "bytes": 8016,
+      "motif": "triumphant army banner",
+      "sourceKeys": [
+        "hero:4157:q7:s7"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Binh Vô Thường Hình",
+      "assetId": "T03-05-04",
+      "archive": "candidates-05.zip",
+      "sha256": "94326f16ac03ecb7efee955b1a4f1b4d20f0e6a4f7684adbfb1200d30f9f4213",
+      "bytes": 5596,
+      "motif": "formation changes diagram",
+      "sourceKeys": [
+        "hero:4126:q7:s6"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Bốn Bề Bủa Vây",
+      "assetId": "T03-05-05",
+      "archive": "candidates-05.zip",
+      "sha256": "a9c2f8c3626287450bac49596f3c5176b5c4273f2920a1fc433bd281c8c97ac9",
+      "bytes": 9024,
+      "motif": "encircling cavalry",
+      "sourceKeys": [
+        "hero:3729:q7:s6"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Dũng Mãnh Đột Kích",
+      "assetId": "T03-05-06",
+      "archive": "candidates-05.zip",
+      "sha256": "417398d6c5678bb80519dd86d2184d654eb5f7a661744045af6357c117edda82",
+      "bytes": 7558,
+      "motif": "charging infantry",
+      "sourceKeys": [
+        "hero:4249:q5:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Hãm Trận Tiên Đăng",
+      "assetId": "T03-06-02",
+      "archive": "candidates-05.zip",
+      "sha256": "8815b53ecbdd19b33df9d38427cd4934470b5a13562310a07a2901d5bdbd2158",
+      "bytes": 9278,
+      "motif": "breaking through enemy spears",
+      "sourceKeys": [
+        "hero:856:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Tường Đồng Vách Sắt",
+      "assetId": "T03-06-03",
+      "archive": "candidates-05.zip",
+      "sha256": "d60d34b4e8f5a2359e37fb7fd1138b524793ed1bca35922c272a5527eae51ed1",
+      "bytes": 7942,
+      "motif": "enclosed shield wall",
+      "sourceKeys": [
+        "hero:4063:q6:s5",
+        "hero:4066:q6:s5",
+        "hero:4067:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Tự Thủ Giữ Mình",
+      "assetId": "T03-06-04",
+      "archive": "candidates-05.zip",
+      "sha256": "b35416ac5e6d2a36a3a6d01d0ca1e10f13cd111b55a574525a5d149b71fa98b6",
+      "bytes": 7766,
+      "motif": "armored shield defense",
+      "sourceKeys": [
+        "hero:3999:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Vô Song Thượng Tướng",
+      "assetId": "T03-06-06",
+      "archive": "candidates-05.zip",
+      "sha256": "4b703a7ff5322a9da4074143c00ada68cd9aec30c360c2b113ca03e5ed16f168",
+      "bytes": 9350,
+      "motif": "commanding armored general",
+      "sourceKeys": [
+        "hero:3077:q6:s5"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Lạc Nhật Thần Tiễn",
+      "assetId": "T04-01-01",
+      "archive": "candidates-06.zip",
+      "sha256": "37b22ef3662743359cb779ebe56b35c325a0ac8e965ec37856cc2b3ba4446a32",
+      "bytes": 7082,
+      "motif": "luminous aimed arrow",
+      "sourceKeys": [
+        "hero:3973:q7:s2",
+        "hero:4170:q7:s6",
+        "hero:4171:q7:s6"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Tiễn Vũ",
+      "assetId": "T04-01-02",
+      "archive": "candidates-06.zip",
+      "sha256": "d799c5a6ad71c13d84683c4cd8bf179041fb8bfd92d31eb6292cd389575b2fb5",
+      "bytes": 7996,
+      "motif": "rain of arrows",
+      "sourceKeys": [
+        "hero:3945:q1:s1",
+        "hero:667:q1:s1",
+        "hero:95:q1:s1"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Hỏa Tiễn",
+      "assetId": "T04-01-04",
+      "archive": "candidates-06.zip",
+      "sha256": "1523fce7ad44c2171553fe33c1c71d5c83116245b3fcad3d975d34a4c0611b34",
+      "bytes": 8124,
+      "motif": "flaming arrows",
+      "sourceKeys": [
+        "hero:3945:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Độc Tiêu",
+      "assetId": "T04-01-05",
+      "archive": "candidates-06.zip",
+      "sha256": "e5ffe0ea8b829adb96ad0625c822f85c972937e7d946c76a22592c71bb5252de",
+      "bytes": 7430,
+      "motif": "poisoned projectiles",
+      "sourceKeys": [
+        "hero:876:q2:s2",
+        "hero:974:q1:s1"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Kình Nỏ",
+      "assetId": "T04-01-06",
+      "archive": "candidates-06.zip",
+      "sha256": "d0bd9ba9109bda2ab0908381231b72280770d91d5d32d4d46a55e833a0b357da",
+      "bytes": 7842,
+      "motif": "crossbow volley",
+      "sourceKeys": [
+        "hero:2013:q5:s4",
+        "hero:2760:q5:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Bạch Y Độ Giang",
+      "assetId": "T04-04-06",
+      "archive": "candidates-06.zip",
+      "sha256": "fb5e7ad95aacd8815e72c23e8132940627582b1b504df4d516540415716c7592",
+      "bytes": 4652,
+      "motif": "mist-covered fleet crossing water",
+      "sourceKeys": [
+        "hero:3943:q5:s4"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Cứu Viện",
+      "assetId": "T04-05-05",
+      "archive": "candidates-06.zip",
+      "sha256": "f0c2cc56d3207f3ec7c2eb66b7ac3cb51eae51576c77340301634cc235edfb3e",
+      "bytes": 7696,
+      "motif": "healing wounded soldier",
+      "sourceKeys": [
+        "hero:4207:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Viện Binh",
+      "assetId": "T04-05-06",
+      "archive": "candidates-06.zip",
+      "sha256": "e20cbc2908951146be687ac087b984d8e92ca0c9eb35f79a1072101b0a8aaa0d",
+      "bytes": 7850,
+      "motif": "arriving reinforcing troops",
+      "sourceKeys": [
+        "hero:878:q2:s2",
+        "hero:908:q2:s2"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Thần Toán",
+      "assetId": "T04-02-04",
+      "archive": "candidates-06.zip",
+      "sha256": "9db364070c1b57515eea06e0377713fc81b40dba9f5e672c44a0c172cd6e5d8a",
+      "bytes": 8350,
+      "motif": "strategist planning at map",
+      "sourceKeys": [
+        "hero:3969:q3:s3"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Thất Tinh Tiễn Trận",
+      "assetId": "T04-06-05",
+      "archive": "candidates-06.zip",
+      "sha256": "649eee5dd0993453bd647bdbb1d0ed4b5174be799e50d5334aca7a0f0543d4b2",
+      "bytes": 7706,
+      "motif": "coordinated arrow barrage",
+      "sourceKeys": [
+        "hero:3750:q7:s6"
+      ]
+    },
+    {
+      "kind": "heroSkill",
+      "key": "Xuyên Dương",
+      "assetId": "T04-06-06",
+      "archive": "candidates-06.zip",
+      "sha256": "7953cbc4da748f082dd339bd3db50496fcb874c13984bf48d624fa53b5287b0b",
+      "bytes": 6902,
+      "motif": "precise ranged shot toward target",
+      "sourceKeys": [
+        "hero:71:q1:s1"
+      ]
+    },
+    {
+      "kind": "warIcon",
+      "key": "single",
+      "assetId": "U02-03-01",
+      "archive": "candidates-06.zip",
+      "sha256": "39da5d33cbab29c432f701bdb69ddae95fd3073250ef7514c2596e3d13a4f1a6",
+      "bytes": 6354,
+      "motif": "target bullseye"
+    },
+    {
+      "kind": "warIcon",
+      "key": "all",
+      "assetId": "U02-03-02",
+      "archive": "candidates-06.zip",
+      "sha256": "6bc397566cec563275ba72c4e243128c2d0071feccb0439aaaebc5c413daf207",
+      "bytes": 5500,
+      "motif": "multiple formation pieces"
+    },
+    {
+      "kind": "warIcon",
+      "key": "heal",
+      "assetId": "U02-04-05",
+      "archive": "candidates-06.zip",
+      "sha256": "77b6f7cd65af8b8f1e89fe7bce27e849571edadfbd65f5db82f8f5aea8320dca",
+      "bytes": 5364,
+      "motif": "restorative lotus and plus signs"
+    },
+    {
+      "kind": "warIcon",
+      "key": "morale",
+      "assetId": "U02-07-07",
+      "archive": "candidates-06.zip",
+      "sha256": "deaf2d5fd88705ccb89fc229818676a4ef99e83526180ec9029edfb072398aeb",
+      "bytes": 6504,
+      "motif": "war drum"
+    },
+    {
+      "kind": "warIcon",
+      "key": "moraleUp",
+      "assetId": "U01-06-03",
+      "archive": "candidates-04.zip",
+      "sha256": "f9db5eb57f6673a52e761a74fe4aca55d821f7eba2c33ea7e3b9d9d78b0ed8c1",
+      "bytes": 4536,
+      "motif": "ascending arrows"
+    },
+    {
+      "kind": "warIcon",
+      "key": "moraleDown",
+      "assetId": "U01-06-04",
+      "archive": "candidates-04.zip",
+      "sha256": "a5566c33df82ea18e530cfe7e1d44be7c52489397fb62d48c703fa6a156ab516",
+      "bytes": 3802,
+      "motif": "descending red arrows"
+    },
+    {
+      "kind": "warIcon",
+      "key": "moraleGuard",
+      "assetId": "U02-08-07",
+      "archive": "candidates-06.zip",
+      "sha256": "2571213caf81d7c21faa9bbeea7a3401b88f1c2af4afab66153691e8a1468271",
+      "bytes": 5028,
+      "motif": "hands safeguarding allied units"
+    },
+    {
+      "kind": "warIcon",
+      "key": "moraleLock",
+      "assetId": "U02-07-03",
+      "archive": "candidates-06.zip",
+      "sha256": "6cb1723286e8835e9ac26bd511f8a565d803aeb39e3a6b39fc148820341fcc41",
+      "bytes": 4926,
+      "motif": "closed lock"
+    },
+    {
+      "kind": "warIcon",
+      "key": "damage",
+      "assetId": "U02-08-02",
+      "archive": "candidates-06.zip",
+      "sha256": "cc4ca85dc831571713b9023f11c45e9e25fe5011538f94f80ec0054df4c0d778",
+      "bytes": 5246,
+      "motif": "sword strike"
+    },
+    {
+      "kind": "warIcon",
+      "key": "attackUp",
+      "assetId": "U02-04-06",
+      "archive": "candidates-06.zip",
+      "sha256": "c29f7df3ac4dcf01617f7db268796421f48a7962248fb9e01f88b6606e11bb9f",
+      "bytes": 5222,
+      "motif": "swords with ascending arrows"
+    },
+    {
+      "kind": "warIcon",
+      "key": "attackDown",
+      "assetId": "U02-04-07",
+      "archive": "candidates-06.zip",
+      "sha256": "875369c58c920685f665d58b62d695b58d7dbb49a1f293ecc595915025332fe4",
+      "bytes": 4784,
+      "motif": "swords with descending arrows"
+    },
+    {
+      "kind": "warIcon",
+      "key": "shield",
+      "assetId": "U02-04-04",
+      "archive": "candidates-06.zip",
+      "sha256": "e4a0ef557472032a61e24a941255a2d1eddae520158585108f7e2b4c954205dd",
+      "bytes": 7870,
+      "motif": "shield"
+    },
+    {
+      "kind": "warIcon",
+      "key": "break",
+      "assetId": "T04-01-03",
+      "archive": "candidates-06.zip",
+      "sha256": "99661343a590b450928f5e28c0d785ebbfdc25158b86f8d9d19475f9c7092a7d",
+      "bytes": 7420,
+      "motif": "arrow cracking shield"
+    },
+    {
+      "kind": "warIcon",
+      "key": "fire",
+      "assetId": "U02-04-08",
+      "archive": "candidates-06.zip",
+      "sha256": "26a579478846eaee0b8c4208eb1c745570ab2c9a1e2a339a337fe0b4670520d6",
+      "bytes": 5928,
+      "motif": "flame"
+    },
+    {
+      "kind": "warIcon",
+      "key": "poison",
+      "assetId": "U02-05-05",
+      "archive": "candidates-06.zip",
+      "sha256": "689554408ad50c73ef99c7fe91246e58a6ac9c6a705986e0c14c78e349c870a7",
+      "bytes": 5104,
+      "motif": "green poison skull"
+    },
+    {
+      "kind": "warIcon",
+      "key": "crit",
+      "assetId": "U02-07-01",
+      "archive": "candidates-06.zip",
+      "sha256": "3bd8e959a0e231613e5be5aa029efa3c1653a09452461d75ac9a5bb0b2af4b93",
+      "bytes": 5204,
+      "motif": "bright critical-star motif"
+    },
+    {
+      "kind": "warIcon",
+      "key": "troop",
+      "assetId": "U02-01-03",
+      "archive": "candidates-06.zip",
+      "sha256": "6de4910a03751ca4b871dfd003c5e5dad247deb8c377c5720df3585b7dd1daea",
+      "bytes": 6618,
+      "motif": "ranks of soldiers"
+    },
+    {
+      "kind": "warIcon",
+      "key": "info",
+      "assetId": "U02-03-06",
+      "archive": "candidates-06.zip",
+      "sha256": "ddd9e2dd85bd12b95a3a8c78bffca8e47af67e968b7b504c79f05bb634fb45f6",
+      "bytes": 4942,
+      "motif": "information symbol"
+    },
+    {
+      "kind": "warIcon",
+      "key": "unknown",
+      "assetId": "U02-03-05",
+      "archive": "candidates-06.zip",
+      "sha256": "c645e4fbb50d9e577148ddfa715789adbf82c7d6fefd6555f843ce45cf7da910",
+      "bytes": 4092,
+      "motif": "warning symbol"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "axe",
+      "assetId": "U02-08-05",
+      "archive": "candidates-06.zip",
+      "sha256": "64225317faa1fc9f5ce9abfa72b1e8de3b12383e1272b1a873b87142aa02d729",
+      "bytes": 5770,
+      "motif": "double-bladed axe"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "banner",
+      "assetId": "I02-05-05",
+      "archive": "candidates-06.zip",
+      "sha256": "47b404a60dac19581013b49d0b764e219a415df87943e338a87126958f273a78",
+      "bytes": 7480,
+      "motif": "military banner"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "chest",
+      "assetId": "I02-03-05",
+      "archive": "candidates-06.zip",
+      "sha256": "3a995300620ad126380130d293c0e7e4feefeba055e9085825c7cbdb4e372e6e",
+      "bytes": 7770,
+      "motif": "closed treasure chest"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "cloak",
+      "assetId": "I02-02-06",
+      "archive": "candidates-06.zip",
+      "sha256": "19921c6c0d1e59a98a40e5f3eeb3df202943fe042955ccfe19b612dce22ce99c",
+      "bytes": 6842,
+      "motif": "cloth cloak"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "coin",
+      "assetId": "I02-03-06",
+      "archive": "candidates-06.zip",
+      "sha256": "a7c52685178e84fe6867c6152a58685c640601d4d296c816a5091ae97d441539",
+      "bytes": 4894,
+      "motif": "gold ingots"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "grain",
+      "assetId": "I02-05-02",
+      "archive": "candidates-06.zip",
+      "sha256": "155dcbe8996b3dd4b149ad54a4819e9eeed6c868b343386d55b16d5fbc76b2c8",
+      "bytes": 7906,
+      "motif": "grain sack"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "horse",
+      "assetId": "U02-08-01",
+      "archive": "candidates-06.zip",
+      "sha256": "a45667ea6200ddc0a48d815fb0578907ff0d45ba81acc20a3d3d6e862fff243b",
+      "bytes": 6780,
+      "motif": "horse head"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "jade",
+      "assetId": "I01-06-05",
+      "archive": "candidates-03.zip",
+      "sha256": "76441a8e52b9fb39a3618c7d24a04d9884b1c4a9f9b3777914469ccf0e2ec712",
+      "bytes": 5290,
+      "motif": "green gemstone"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "medal",
+      "assetId": "I02-03-02",
+      "archive": "candidates-06.zip",
+      "sha256": "d2848e93da381a53a2e06d4d9125a773e06cbb339d2b1093bc40948b73f3706d",
+      "bytes": 6848,
+      "motif": "gold tiger medallion"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "ore",
+      "assetId": "I01-04-06",
+      "archive": "candidates-03.zip",
+      "sha256": "d6b4d5bee7b8bd8ce923a64b61e7eb5f8fa6c8601b0292b4548563df06176c76",
+      "bytes": 5594,
+      "motif": "unrefined ore"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "pouch",
+      "assetId": "U02-06-08",
+      "archive": "candidates-06.zip",
+      "sha256": "dd9f43478c1d847c8b0860e5f215225073fddbbb1a95d005ab7e7f9eb850aff1",
+      "bytes": 5954,
+      "motif": "red drawstring pouch"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "scroll",
+      "assetId": "U02-06-05",
+      "archive": "candidates-06.zip",
+      "sha256": "7726abd1d072499fd29ad1dea4aa1b350438ae90e02670b7f0cdd66210ca5669",
+      "bytes": 5110,
+      "motif": "rolled scroll"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "seal",
+      "assetId": "I02-03-03",
+      "archive": "candidates-06.zip",
+      "sha256": "88a20ffb5260f62ed9753a97b8fc02348631eb0d54a16c98fbfc9623e9329878",
+      "bytes": 6394,
+      "motif": "imperial seal"
+    },
+    {
+      "kind": "itemFamily",
+      "key": "token",
+      "assetId": "I01-03-02",
+      "archive": "candidates-03.zip",
+      "sha256": "03d710ce907b724f1c3ebd922c3280c972b70d8d033b91997ba4eefe9d4eb6c7",
+      "bytes": 6356,
+      "motif": "tiger badge token"
+    }
+  ],
+  "coverage": {
+    "archiveCrops": 664,
+    "r3SkillNames": 79,
+    "reviewedUnusedCrops": 284,
+    "newBindings": 108,
+    "newHeroSkillSourceRecords": 120,
+    "newSkillNames": 75,
+    "totalSkillNames": 154,
+    "warIconOverrides": 19,
+    "itemFamilyOverrides": 14,
+    "addedWebpBytes": 757534,
+    "remainingArchiveCrops": 477,
+    "unreviewedUnusedCrops": 301,
+    "heldRedundantMotifs": 30
+  },
+  "preserve": [
+    "R3 existing skill identities and hashes",
+    "all exact equipment/item and elite/troop icon bindings",
+    "item fallback key and mace until accurate raster exists",
+    "all nonvisual gameplay and Save v5"
+  ]
+}

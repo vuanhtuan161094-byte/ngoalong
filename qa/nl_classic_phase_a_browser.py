@@ -7,6 +7,7 @@ No test bypass in release code. Tests use a localhost origin and real localStora
 from __future__ import annotations
 import argparse
 import json
+import shutil
 import threading
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -46,16 +47,20 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True, args=["--no-sandbox"])
+            browser = p.chromium.launch(headless=True, executable_path=shutil.which("chromium"), args=["--no-sandbox"])
             try:
                 page = browser.new_page(viewport={"width": 390, "height": 844})
                 page.add_init_script("window.__P2_ENABLE_QA__=true")
                 errors = []
                 page.on("pageerror", lambda e: errors.append(str(e)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/{src.name}", wait_until="domcontentloaded")
+                page.goto(f"http://127.0.0.1:{server.server_port}/{src.name}", wait_until="domcontentloaded", timeout=180_000)
                 page.wait_for_timeout(350)
-                labels = page.locator("#resources .res span").all_text_contents()
+                labels = page.locator("#resources .res:not([data-nlc-wallet]) span").all_text_contents()
                 check(len(labels) == 5, "exactly five Ngọa Long WEB main resources")
+                mobile_wallets = page.locator("#resources .res[data-nlc-wallet] span").all_text_contents()
+                check(len(mobile_wallets) == 3 and all(any(name in x for x in mobile_wallets)
+                      for name in ["Vàng", "Chiến Tích", "Hổ Phù"]),
+                      "Mobile Vàng/Chiến Tích/Hổ Phù wallets remain separately scoped")
                 check(all(any(name in x for x in labels) for name in
                           ["Bạc", "Lương", "Uy danh", "Chiến công", "Quân lệnh"]),
                       "Bạc/Lương/Uy danh/Chiến công/Quân lệnh visible")
@@ -67,7 +72,15 @@ def main():
                       "three starting heroes, initial SIMULATED strategy merit")
                 check(page.locator("[data-nla-tax]").count() == 1, "single Thành Chính tax control")
                 page.locator('.nav[data-tab="heroes"]').click()
-                button = select_visible_pane(page, '[data-nla-recruit="zhao"]')
+                recruit_system = page.locator('[data-nlh-action="system"][data-nlh-target="recruit"]')
+                check(recruit_system.count() == 1, "premium hero screen exposes the Tửu Quán system")
+                recruit_system.click()
+                # The single current tavern replaced the retired legacy panel.
+                page.wait_for_selector('[data-nl-unified-recruit]:visible', timeout=10_000)
+                page.locator('[data-nl-recruit-query]').fill('zhao')
+                page.locator('[data-nl-recruit-search]').click()
+                button = page.locator('[data-nl-unified-recruit-id="zhao"]:visible').first
+                button.wait_for(timeout=10_000)
                 check(button.is_enabled(), "explicit starter recruitment available")
                 check(page.locator('[data-recruit="1"]').count() == 0,
                       "legacy 1800-silver random recruitment button removed")
@@ -78,6 +91,8 @@ def main():
                       "starter Zhaoyun grant exactly once, no random hero draw")
                 check(owned["silver"] == base["silver"] and not owned["freeRecruit"],
                       "one free legacy recruitment voucher consumed without charge")
+                success=page.locator('[data-rc-recruit-success-close]:visible')
+                if success.count(): success.first.click()
                 page.locator('.nav[data-tab="heroes"]').click()
                 check(not page.evaluate("window.__NL_CLASSIC_A_QA__.recruit('zhao')"),
                       "cannot recruit same hero twice")
@@ -99,7 +114,7 @@ def main():
                 # beforeunload overwrites a localStorage-only fixture with old data.
                 page.evaluate("data=>window.__P2_QA__.setGame(data)", seeded)
                 page.evaluate("data=>localStorage.setItem('muu_dinh_tam_quoc_v1',JSON.stringify(data))", seeded)
-                page.reload(wait_until="domcontentloaded")
+                page.reload(wait_until="domcontentloaded", timeout=180_000)
                 page.wait_for_timeout(200)
                 probe = page.evaluate("""() => {
                     const q=window.__NL_CLASSIC_A_QA__,g=window.__P2_QA__.getGame();
@@ -147,7 +162,7 @@ def main():
                 check(post["technology"]["arms"] >= 1 and post["nlClassicA"]["meritSpent"] >= 35,
                       "technology consumes simulated merit and upgrades existing combat consumer")
                 check(post["iron"] == state["iron"], "old iron unaffected by classic technology research")
-                page.reload(wait_until="domcontentloaded")
+                page.reload(wait_until="domcontentloaded", timeout=180_000)
                 page.wait_for_timeout(200)
                 restored = json.loads(page.evaluate("localStorage.getItem('muu_dinh_tam_quoc_v1')"))
                 check(restored["version"] == 5 and restored["nlClassicA"]["taxUsed"] == 12

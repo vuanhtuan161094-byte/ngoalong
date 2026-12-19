@@ -1,0 +1,194 @@
+[
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/awakening.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 746164,
+    "sha256": "9c24f7154a859165464726e05bc14e39e5e053de25c1e36122a86878ccd9aa2c"
+  },
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/commander.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 676816,
+    "sha256": "fb5fcd7c320957cefb9831279c30520d3000d2181d4b8edd1dd9dbc4b6becbb7"
+  },
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/destiny.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 479967,
+    "sha256": "040dfb0c07ee94891d430fed44423be51040a5101bd95bbdc74d8677bcebdf8b"
+  },
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/equipment.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 522962,
+    "sha256": "7ea0a41341f7eb504cd547b745c406ce84b30c8550dc2d19a8c99d5426dfeee6"
+  },
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/formation.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 643826,
+    "sha256": "6bb94f97370a923447cde6dc16a360cb7f41013173ecb637bbc57dc3102201b5"
+  },
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/hero.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 794081,
+    "sha256": "163c5cf19fc9e92602fa6d7d6310e2d78cedda87a958af465c41294d720a4d06"
+  },
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/inheritance.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 472610,
+    "sha256": "e04069c3157e4c3b0442ecda874fa8a8d165f66b1f209dbe5ef5b7d789b7f071"
+  },
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/recruit.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 769931,
+    "sha256": "f2919810956eb181c830a49c01beef9453e335283ec860c588c08cf871cfe705"
+  },
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/rewards.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 748733,
+    "sha256": "07fb26963be5cc845ad0493b9b14f08e4b67b44f61a9fe7bfde11a319e202972"
+  },
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/specialWeapon.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 436352,
+    "sha256": "210d128229cc62f38782b5bd5cdec33ff16a49faf171a90ba319774366a26ecf"
+  },
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/training.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 706088,
+    "sha256": "0249fd15b84fcce8549a9ddc86f431a1a900831a88ba3077420c390801a6775d"
+  },
+  {
+    "file": "qa/finalization-evidence/2026-11-30-d2-hero/hero-systems/troops.png",
+    "size": [
+      1280,
+      720
+    ],
+    "alpha_bbox": [
+      0,
+      0,
+      1280,
+      720
+    ],
+    "frames": 1,
+    "bytes": 632401,
+    "sha256": "dfb724f1a5480cd785b053fbf023b65920accde631367ea498b77dc95c977aa5"
+  }
+]

@@ -66,6 +66,18 @@ PATCHES = [
    description='💃 '+actorName+' dùng Vũ Nữ nhiễu loạn '+target.name+': −45 sĩ khí địch.';
  }
  else if(skill&&descriptor.pattern==='heal'){"""),
+    ("source ordered heal waves and source target modes",
+     """const targets=[...allies].sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp||x.slot-y.slot).slice(0,descriptor.healCount||1);
+  for(const u of targets){hits.push(p2Heal(a,u,descriptor.mult));if(descriptor.cleanseNegative){const removed=p2Cleanse(u,'harmful',descriptor.cleanseNegative);if(removed.length)cleansed.push({team:u.team,slot:u.slot,effects:removed});}if(descriptor.applyAlly)p2Status(u,descriptor.applyAlly,NL_GAME_DATA.statusEffects.effects[descriptor.applyAlly]?.duration||2);}""",
+     """const healWaves=Array.isArray(descriptor.sourceHealWaves)?descriptor.sourceHealWaves:[{targetMode:descriptor.sourceHealTargetMode,count:descriptor.healCount||1,mult:descriptor.mult}];
+  for(const wave of healWaves){
+   const livingAllies=allies.filter(u=>u.hp>0);let targets;
+   if(wave.targetMode==='ALL_ALLIES')targets=livingAllies;
+   else if(wave.targetMode==='RANDOM_ALLY'&&livingAllies.length)targets=[livingAllies[Math.floor(p2Random()*livingAllies.length)]];
+   else if(wave.targetMode==='SELF')targets=[a].filter(u=>u&&u.hp>0);
+   else targets=[...allies].sort((x,y)=>x.hp/x.maxHp-y.hp/y.maxHp||x.slot-y.slot).slice(0,wave.count||descriptor.healCount||1);
+   for(const u of targets){hits.push(p2Heal(a,u,Number.isFinite(wave.mult)?wave.mult:descriptor.mult));if(descriptor.cleanseNegative){const removed=p2Cleanse(u,'harmful',descriptor.cleanseNegative);if(removed.length)cleansed.push({team:u.team,slot:u.slot,effects:removed});}if(descriptor.applyAlly)p2Status(u,descriptor.applyAlly,NL_GAME_DATA.statusEffects.effects[descriptor.applyAlly]?.duration||2);}
+  }"""),
     ("Vũ Nữ actor gains 34 morale",
      "if(a.troop!=='drum'&&!stunned)p2Morale(a,skill?13:(a.type==='strategist'?34:25));",
      "if(a.troop!=='drum'&&!stunned)p2Morale(a,skill?13:(a.troop==='dancer'?34:a.type==='strategist'?34:25));"),

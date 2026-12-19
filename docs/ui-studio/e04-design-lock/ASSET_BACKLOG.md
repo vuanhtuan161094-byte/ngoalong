@@ -1,0 +1,11 @@
+# Asset production backlog (no new image generation in design-lock commit)
+| Priority | Group | Reuse / produce | Completion gate |
+|---|---|---|---|
+| P0 | UI kit | Audit 32 existing Royal Crimson files; reusable window corners/edges, title strip, button states, tab, slot, tooltip, pagination, resource and dock icon sets; export transparent PNG/WebP or SVG as appropriate | No baked labels; native interactive states; 1280x720 readable |
+| P0 | Hero ID gaps | Canonical v5=45, v6=323, union=368; 6 missing IDs: mobile-vng-hero-3488, 3531, 3972, 3973, 3974, 3975 (verify exact names before generation) | 374/374 exact ID; portrait + full-body + required splash variants; visual QA; no reuse across IDs |
+| P0 | Capital | Reuse original capital_courtyard_v1 and existing UI asset pack where suitable; inventory all 31 scoped city records plus 7 legacy facilities; palace, farm, market, mine, academy, barracks and tavern must remain reachable, plus unlocked late/naval facilities | Map anchors to actual IDs; visible architecture, no clipped labels, all functions reachable; avoid duplicating legacy and scoped owners |
+| P1 | Equipment/items | Audit existing item art against actual 411 equipment and item catalog IDs; prioritize owned/early game, seven slot icons, weapon/seal/destiny exact assets; list missing IDs before creating | Exact manifest coverage; no fabricated stats; missing art labelled |
+| P1 | Troop/battle | Reuse assets/ngoalong/troops_r06/units and battle_courtyard_b4; audit branch coverage, generate only missing detachments; clean terrain, unit sprites, event VFX, damage text | Slot and troop ID mapping; independent groups; runtime video; no new combat rules |
+| P2 | Environments | Campaign, tower, arena, world regional map, interior illustrations, archives/quest/settings | Data-bound locations, no fake territories; prioritize existing scene art |
+
+Do not infer production completeness from mockup coverage. Keep source master and runtime derivatives separately; record id, kind, path, provenance, dimensions, hash, missing status, consumer. No additional mockups; allocate image quota only to missing runtime asset production. Exact counts for missing equipment/troop/environment assets pending manifest-level inventory.

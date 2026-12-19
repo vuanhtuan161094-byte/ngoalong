@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "style": "D09 Imperial Armory / Royal Crimson",
+  "provenance": "Original procedural vector art authored for approved second D09 visual concept; no extracted mockup or proprietary raster.",
+  "assets": [
+    {
+      "file": "filigree-frame.svg",
+      "gitBlobSha": "bd60ce73f9b7c67adeb6daef26571f33d9c38d4e"
+    },
+    {
+      "file": "imperial-plaque.svg",
+      "gitBlobSha": "656b8318e317dbce60bf15012d2f217735e52b56"
+    },
+    {
+      "file": "forge-orbit.svg",
+      "gitBlobSha": "5c10dcbc6a80b41c87f71949a2bf1195939b3177"
+    },
+    {
+      "file": "forge-sanctum.svg",
+      "gitBlobSha": "edc4622ed104884f2cef61a7350633c1f5eaf9f3"
+    }
+  ]
+}

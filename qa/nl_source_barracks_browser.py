@@ -1,0 +1,117 @@
+"""Real Chromium: Barracks uses exact Mobile-ID art, preserving original chibi."""
+from pathlib import Path
+import json
+from playwright.sync_api import sync_playwright
+from nl_native_pve_a1_browser import open_page,errors
+ROOT=Path(__file__).resolve().parents[1]
+ORIGINAL_IDS={"1","2","3","4","5","10","11","12","13","14","15","24","25","26","34","64","65","67"}
+def run():
+ with sync_playwright() as p:
+  browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
+  for width in (1280,390):
+   page=open_page(browser,width=width)
+   dock=page.locator('#rc-bottom-dock .nav[data-tab="barracks"]')
+   visible=page.locator('.nav[data-tab="barracks"]:visible')
+   if dock.count() and dock.is_visible():
+    dock.click()
+   elif visible.count():
+    visible.first.click()
+   else:
+    menu=page.locator('#rc-global-menu')
+    if menu.get_attribute('aria-hidden') != 'false':
+     page.locator('#rc-open-menu').click()
+    menu.locator('.nav[data-tab="barracks"]').click()
+   page.wait_for_function("window.__NL_ART_D2_QA__?.sourceReady() && window.__NL_ART_D2_QA__?.originalChibiReady()",timeout=120000)
+   selector='#view .nl-a02-card:visible'
+   page.wait_for_function("""()=>{const cards=[...document.querySelectorAll('#view .nl-a02-card')].filter(c=>c.offsetWidth&&c.offsetHeight);return cards.length>=6&&cards.every(c=>{const a=c.querySelector('canvas');return a?.dataset.a02ArtBinding==='original-source-id'&&a.dataset.a02ArtSourceId===c.dataset.nlcA02Preview&&a.dataset.a02Painted==='1';});}""",timeout=45000)
+   rows=page.locator(selector).evaluate_all("""els=>els.map(card=>{
+    const c=card.querySelector('canvas'),im=card.querySelector('.nl-a02-source-portrait'),id=card.dataset.nlcA02Preview,pack=window.__NL_PREMIUM_ICONS__,f=pack.troopIconRefs[id],ref=pack.sourceIconFileRefs[f],src=(ref&&pack[ref[0]]?.[ref[1]])||pack.sourceIconExtra?.[f];
+    const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let alpha=0,hash=2166136261;
+    for(let i=0;i<data.length;i++){if(i%4===3&&data[i]>24)alpha++;hash=Math.imul(hash^data[i],16777619)>>>0;}
+    return {id,model:c.dataset.a02ArtModel,binding:c.dataset.a02ArtBinding,alpha,hash,portrait:!!im&&im.dataset.sourceIconId===id&&im.dataset.sourceIconFile===f&&im.getAttribute('src')===src&&im.complete&&im.naturalWidth>0};
+   })""")
+   assert len(rows)>=6 and all(r["id"] in ORIGINAL_IDS and r["binding"]=="original-source-id" and r["alpha"]>30 and r["portrait"] for r in rows),rows
+   assert len({r["model"] for r in rows})==len(rows) and len({r["hash"] for r in rows})==len(rows),rows
+   before=page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")
+   for r in rows:
+    sid=r["id"]
+    page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible').click()
+    page.wait_for_function("""id=>{const p=document.querySelector('.nl-a02-stage .nl-a02-parade'),c=p?.querySelector('canvas'),im=p?.querySelector('img');return p?.dataset.a02PreviewId===id&&c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02Painted==='9'&&im?.complete&&im.naturalWidth>0&&(window.__NL_TROOP_DISPLAY_IMAGE__?.(id)?(im.dataset.displayTroopId===id&&im.dataset.troopArtBinding==='master-display-id'&&im.dataset.displayMasterSha256===window.__NL_TROOP_DISPLAY_IMAGE__(id).masterSha256&&im.getAttribute('src')===window.__NL_TROOP_DISPLAY_IMAGE__(id).src&&Math.max(im.naturalWidth,im.naturalHeight)>128):(im.dataset.originalTroopId===id&&im.dataset.troopArtBinding==='original-source-id'&&im.getAttribute('src')===window.__NL_TROOP_ORIGINAL_IMAGE__(id)?.src));}""",arg=sid,timeout=15000)
+    if width==1280:
+     page.screenshot(path=str(ROOT/'qa'/f'A02-original-{sid}.png'),full_page=False)
+   # Preview actions and real state are separate. Clicking art or changing pose cannot transfer troops.
+   page.locator('.nl-a02-pose [data-nlc-a02-pose="attack"]:visible').click()
+   page.wait_for_function("""()=>document.querySelector('.nl-a02-stage canvas[data-nl-a02-pose="attack"]')?.dataset.a02ActualPose==='attack_contact'""",timeout=8000)
+   page.locator('.nl-a02-pose [data-nlc-a02-pose="hit"]:visible').click()
+   page.wait_for_function("""()=>document.querySelector('.nl-a02-stage canvas[data-nl-a02-pose="hit"]')?.dataset.a02Painted==='9'""",timeout=8000)
+   after=page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")
+   assert before==after and after["version"]==5,(before,after)
+   page.screenshot(path=str(ROOT/'qa'/f'wly2-barracks-{width}.png'),full_page=False)
+   print('PASS A02 exact original chibi and portrait',width,json.dumps(rows,ensure_ascii=False),flush=True)
+   if width==1280:
+    # Read-only existing Barracks search: capture the four master-derived displays.
+    search=page.locator('.nl-a02-catalog [data-nlc-mobile-troop-search]')
+    display_receipt=[]
+    for sid,name in (("10","Thương"),("11","Kỵ"),("12","Cung"),("13","Quan văn")):
+     search.fill(name);search.press('Tab')
+     page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible').click(timeout=15000)
+     page.wait_for_function("""id=>{const p=document.querySelector('.nl-a02-stage .nl-a02-parade'),im=p?.querySelector('img[data-display-troop-id]'),c=p?.querySelector('canvas[data-a02-troop-id]'),a=window.__NL_TROOP_DISPLAY_IMAGE__(id);return !!a&&p?.dataset.a02PreviewId===id&&im?.dataset.displayTroopId===id&&im.getAttribute('src')===a.src&&im.dataset.displayMasterSha256===a.masterSha256&&im.complete&&im.naturalWidth===a.dimensions[0]&&im.naturalHeight===a.dimensions[1]&&Math.max(...a.dimensions)>128&&c?.dataset.a02ArtSourceId===id&&c.dataset.a02Painted==='9';}""",arg=sid,timeout=15000)
+     display_receipt.append(page.evaluate("""id=>{const {src,...a}=window.__NL_TROOP_DISPLAY_IMAGE__(id);return a}""",sid))
+     page.screenshot(path=str(ROOT/'qa'/f'A02-display-master-{sid}.png'),full_page=False)
+    (ROOT/'qa'/'B03-display-master-receipt.json').write_text(json.dumps(display_receipt,indent=2),encoding='utf-8')
+    print("PASS B03 four native master displays",json.dumps(display_receipt,ensure_ascii=False),flush=True)
+    # Native search and preview; representative card must keep its exact source portrait.
+    search.fill("Giáp Bộ");search.press('Tab')
+    card=page.locator('#view .nl-a02-card[data-nlc-a02-preview="61"]:visible')
+    card.wait_for(timeout=15000)
+    page.wait_for_function("""id=>{const card=[...document.querySelectorAll('.nl-a02-card')].find(x=>x.dataset.nlcA02Preview===id&&x.offsetWidth);const c=card?.querySelector('canvas'),im=card?.querySelector('img.nl-a02-source-portrait');return c?.dataset.a02ArtBinding==='premium-source-family-tier'&&c.dataset.a02Painted==='1'&&c.offsetWidth>0&&im?.dataset.sourceIconId===id&&im.offsetWidth>0&&im.complete&&im.naturalWidth>0;}""",arg="61",timeout=15000)
+    card.click()
+    page.wait_for_function("""id=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='premium-source-family-tier'&&c.dataset.a02Painted==='9';}""",arg="61",timeout=15000)
+    assert card.locator('canvas').get_attribute('data-a02-art-model')=="INF04"
+    assert page.locator('.nl-a02-stage canvas[data-a02-troop-id="61"]').get_attribute('data-a02-art-model')=="INF04"
+    state=page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")
+    assert state==before,(state,before)
+    page.screenshot(path=str(ROOT/'qa'/'A02-representative-and-exact-portrait.png'),full_page=False)
+    print('PASS A02 representative chibi and exact portrait',"61","INF04",flush=True)
+    for sid,name in (("16","Trùng Thương"),("17","Trùng Kích"),("20","Nỏ Binh")):
+     search.fill(name);search.press("Tab")
+     card=page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible')
+     card.wait_for(timeout=15000)
+     page.wait_for_function("""id=>{const card=[...document.querySelectorAll('.nl-a02-card')].find(x=>x.dataset.nlcA02Preview===id&&x.offsetWidth);const c=card?.querySelector('canvas'),im=card?.querySelector('img.nl-a02-source-portrait');return c?.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02ArtModel==='dta02_'+id&&c.dataset.a02Painted==='1'&&im?.dataset.sourceIconId===id&&im.complete&&im.naturalWidth>0;}""",arg=sid,timeout=15000)
+     card.click()
+     page.wait_for_function("""id=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02ArtModel==='dta02_'+id&&c.dataset.a02Painted==='9';}""",arg=sid,timeout=15000)
+     page.screenshot(path=str(ROOT/'qa'/f'A02-dta02-{sid}.png'),full_page=False)
+    assert page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")==before
+    print("PASS DTA02 native Barracks candidates 16/17/20",flush=True)
+    receipt=json.loads((ROOT/"assets/ngoalong/troops_factory_r6/manifest.json").read_text(encoding="utf-8"))
+    hd_manifest=json.loads((ROOT/"assets/ngoalong/troops_factory_r6/hd-manifest.json").read_text(encoding="utf-8"))
+    hd_rows={}
+    for entry in hd_manifest["files"]:
+     payload=json.loads((ROOT/"assets/ngoalong/troops_factory_r6"/entry["name"]).read_text(encoding="utf-8"))
+     for u in payload["units"]:
+      assert u["id"] not in hd_rows
+      hd_rows[u["id"]]={"id":u["id"],"sha256":u["sha256"]["idle_00"],"tier":u["tier"]}
+    assert len(hd_rows)==76
+    # Read-only resolver identities; reuse existing three HD tier captures.
+    hd_receipt=page.evaluate("""rows=>rows.map(u=>{const a=window.__NL_TROOP_DISPLAY_IMAGE__(u.id),b=window.__NL_TROOP_ORIGINAL_IMAGE__(u.id);if(!a||a.binding!=='hd-derivative-display-id'||a.masterSha256||a.sourceId!==u.id||a.modelId!=='factory_r6_'+u.id||a.sourceDerivativeSha256!==u.sha256||!b||b.sourceId!==u.id||Math.max(...a.dimensions)>192)return null;const {src,...meta}=a;return meta;})""",list(hd_rows.values()))
+    assert len(hd_receipt)==76 and all(hd_receipt),hd_receipt
+    (ROOT/'qa'/'B03-display-hd-receipt.json').write_text(json.dumps(hd_receipt,indent=2),encoding="utf-8")
+    print("PASS B03 existing HD display resolver 76 exact IDs; original master debt unchanged",flush=True)
+    for tier in range(1,8):
+     unit=next(x for x in receipt["eligible"] if x["tier"]==tier and (tier<5 or x["id"] in hd_rows))
+     sid,name=unit["id"],unit["name"]
+     search.fill(name);search.press("Tab")
+     card=page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible')
+     card.wait_for(timeout=15000)
+     page.wait_for_function("""id=>{const card=[...document.querySelectorAll('.nl-a02-card')].find(x=>x.dataset.nlcA02Preview===id&&x.offsetWidth);const c=card?.querySelector('canvas'),im=card?.querySelector('img.nl-a02-source-portrait');return c?.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02ArtModel==='factory_r6_'+id&&c.dataset.a02Painted==='1'&&im?.dataset.sourceIconId===id&&im.complete&&im.naturalWidth>0;}""",arg=sid,timeout=15000)
+     card.click()
+     page.wait_for_function("""id=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtModel==='factory_r6_'+id&&c.dataset.a02Painted==='9';}""",arg=sid,timeout=15000)
+     if tier>=5:
+      page.wait_for_function("""id=>{const a=window.__NL_TROOP_DISPLAY_IMAGE__(id),im=document.querySelector('.nl-a02-stage .nl-a02-parade img[data-display-troop-id]');return !!a&&im?.dataset.displayTroopId===id&&im.dataset.troopArtBinding==='hd-derivative-display-id'&&!im.hasAttribute('data-display-master-sha256')&&im.dataset.displayDerivativeSha256===a.sourceDerivativeSha256&&im.dataset.displaySha256===a.sha256&&im.getAttribute('src')===a.src&&im.complete&&im.naturalWidth===a.dimensions[0]&&im.naturalHeight===a.dimensions[1]&&getComputedStyle(im).objectFit==='scale-down';}""",arg=sid,timeout=15000)
+     page.screenshot(path=str(ROOT/'qa'/f'wly2-barracks-factory-tier{tier}-{sid}.png'),full_page=False)
+    assert page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")==before
+    print("PASS FACTORY_R6 real Barracks sample each tier",flush=True)
+   page.close()
+  assert not errors,errors
+  browser.close()
+if __name__=='__main__':run()

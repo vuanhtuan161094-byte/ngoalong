@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "sourceEdition": "CURRENT_VNG_MOBILE_WIKI",
+  "sourceItemIds": [687, 688, 689, 690, 691, 734, 735, 736, 737],
+  "rewardClassification": "SIMULATED_EVENT_REWARD",
+  "acquisitionClassification": "SIMULATED_EVENT_MERCHANT",
+  "collections": [
+    {
+      "id": "mobile-anniversary-8",
+      "name": "Mừng Sinh Nhật Ngọa Long",
+      "sourceActivity": "Ngọa Long · Sinh Nhật 8 Tuổi",
+      "sourceText": "SN 8 Tuổi",
+      "members": [
+        { "sourceId": "687", "name": "Mừng" },
+        { "sourceId": "688", "name": "Sinh" },
+        { "sourceId": "689", "name": "Nhật" },
+        { "sourceId": "690", "name": "Ngọa" },
+        { "sourceId": "691", "name": "Long" }
+      ],
+      "shopCostSilverEach": 250,
+      "outputs": [
+        { "name": "Bạc", "qty": 2000, "wallet": "silver" },
+        { "name": "Lương", "qty": 500, "wallet": "grain" }
+      ]
+    },
+    {
+      "id": "mobile-anniversary-9",
+      "name": "Cửu Ngũ Chí Tôn",
+      "sourceActivity": "Ngọa Long · Cửu Ngũ Chí Tôn",
+      "sourceText": "Cửu Ngũ Chí Tôn",
+      "members": [
+        { "sourceId": "734", "name": "Cửu" },
+        { "sourceId": "735", "name": "Ngũ" },
+        { "sourceId": "736", "name": "Chí" },
+        { "sourceId": "737", "name": "Tôn" }
+      ],
+      "shopCostSilverEach": 250,
+      "outputs": [
+        { "name": "Bạc", "qty": 1500, "wallet": "silver" },
+        { "name": "Lương", "qty": 300, "wallet": "grain" }
+      ]
+    }
+  ]
+}
