@@ -1366,7 +1366,7 @@ function btBind(root){
   const action=document.createElement('div');action.className='bt-action-receipt';wrap.append(panel);root.append(action);
   s={canvas,panel,body,action,hover:'',pinned:''};btStates.set(root,s);
   close.addEventListener('click',()=>{s.pinned=s.hover='';btSync(root);});
-  const pick=e=>{const r=canvas.getBoundingClientRect(),scale=Math.min(r.width/canvas.width,r.height/canvas.height);if(!scale)return '';return window.__NL_BT_PICK__?.((e.clientX-r.left-(r.width-canvas.width*scale)/2)/scale,(e.clientY-r.top-(r.height-canvas.height*scale)/2)/scale)||'';};
+  const pick=e=>{const r=canvas.getBoundingClientRect(),w=1056,h=480,scale=Math.min(r.width/w,r.height/h);if(!scale)return '';return window.__NL_BT_PICK__?.((e.clientX-r.left-(r.width-w*scale)/2)/scale,(e.clientY-r.top-(r.height-h*scale)/2)/scale)||'';};
   canvas.addEventListener('pointermove',e=>{const key=pick(e);if(s.hover!==key){s.hover=key;canvas.style.cursor=key?'pointer':'';btSync(root);}});
   canvas.addEventListener('pointerleave',()=>{s.hover='';btSync(root);});
   canvas.addEventListener('click',e=>{s.pinned=s.hover=pick(e);btSync(root);});

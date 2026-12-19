@@ -155,17 +155,41 @@ function drawCues(ctx,c,s,now){
   const u=battle[row.team]?.find(x=>x.slot===row.slot);if(!u)continue;
   const p=coords(u),color=row.defeated?'#ef9991':row.block?'#f4d290':row.hostileDrain?'#e4a3f2':row.allyGain?'#86e4c5':'#f1d0a0';
   pulse(ctx,p,color,alpha,t);
-  label(ctx,clamp(p.x,76,c.width-76),clamp(p.y+42-t*8,20,c.height-20),row.tags[0],color,alpha);
+  label(ctx,clamp(p.x,76,BATTLE_LOGICAL_W-76),clamp(p.y+42-t*8,20,BATTLE_LOGICAL_H-20),row.tags[0],color,alpha);
  }
+}
+// HD backing store. Native world/pick/cue coordinates remain 1056 x 480.
+const BATTLE_LOGICAL_W=1056,BATTLE_LOGICAL_H=480;
+function battleHDContext(canvas){
+ if(!canvas)return null;
+ const r=canvas.getBoundingClientRect();
+ if(!(r.width>0&&r.height>0))return null;
+ const dpr=Number(window.devicePixelRatio)||1;
+ // Preserve the exact 11:5 intrinsic aspect to avoid CSS layout feedback.
+ const step=Math.max(1,Math.round(Math.min(r.width/11,r.height/5)*dpr));
+ const w=11*step,h=5*step;
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+ const ctx=canvas.getContext('2d');
+ if(!ctx)return null;
+ canvas.dataset.nlBattleBacking=w+'x'+h;
+ canvas.dataset.nlBattleDpr=String(dpr);
+ ctx.save();
+ ctx.setTransform(w/BATTLE_LOGICAL_W,0,0,h/BATTLE_LOGICAL_H,0,0);
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality='high';
+ return ctx;
 }
 const priorScene=drawScene;
 drawScene=function(now){
- const result=priorScene.apply(this,arguments);
- if(!battle||battle.mode==='cltq')return result;
- const c=document.getElementById('battle-canvas'),summary=getSummary();
- syncHeader(summary);
- if(c&&summary){const ctx=c.getContext('2d');if(ctx)drawCues(ctx,c,summary,now);}
- return result;
+ const c=battle?document.getElementById('battle-canvas'):null,hd=battleHDContext(c);
+ try{
+  const result=priorScene.apply(this,arguments);
+  if(!battle||battle.mode==='cltq')return result;
+  const summary=getSummary();
+  syncHeader(summary);
+  if(c&&summary){const ctx=c.getContext('2d');if(ctx)drawCues(ctx,c,summary,now);}
+  return result;
+ }finally{if(hd)hd.restore();}
 };
 if(window.__P2_ENABLE_QA__)window.__NL_COMBAT_IDENTITY_QA__=Object.freeze({
  state:()=>getSummary(),
