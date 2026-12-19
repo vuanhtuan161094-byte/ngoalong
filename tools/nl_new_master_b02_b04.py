@@ -122,7 +122,7 @@ def sha(raw):
 def load(root, models, source):
     folder = root / "assets/ngoalong/troops_new_master_b02_b04"
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["batch"] == "B03_B05_B07_B08_NATIVE_CANDIDATES"
+    assert manifest["batch"] == "B03_B02_B03_B04_NATIVE_CANDIDATES"
     assert len(manifest["frames"]) == 2 * len(EXPECTED)
     assert {r["id"] for r in manifest["frames"]} == set(EXPECTED)
     assert not set(EXPECTED) & set(models)
