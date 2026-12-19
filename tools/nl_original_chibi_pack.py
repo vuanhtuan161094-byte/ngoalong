@@ -142,8 +142,52 @@ def build_pack(root:Path):
             out[sid]={**prev,"cell":[192,192],"pivot":[96,181.5],"frames":u["frames"],**display}
             hd_seen.add(sid)
     assert hd_seen==hd_expected and len(hd_seen)==76 and len(hd_hashes)==152
-    return out
+    return _direct_combat_masters(root, out)
 
+
+# Direct master source intake. Original PNG bytes stay archived, no raster derivative.
+def _direct_combat_masters(root, models):
+    import zipfile
+    folder = root / "assets/ngoalong/troops_direct_master"
+    receipt = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    assert receipt["pairs"] == 157 and receipt["poses"] == 314
+    ids, count, seen = set(), 0, set()
+    archive_names = {a["name"] for a in receipt["archives"]}
+    assert len(archive_names) == 32 and archive_names == {row["archive"] for row in receipt["frames"]}
+    for archive in receipt["archives"]:
+        name = archive["name"]
+        path = folder / name
+        assert path.parent == folder and path.suffix == ".zip"
+        raw_archive = path.read_bytes()
+        assert len(raw_archive) == archive["size"]
+        assert hashlib.sha256(raw_archive).hexdigest() == archive["sha256"], name
+        rows = [row for row in receipt["frames"] if row["archive"] == name]
+        with zipfile.ZipFile(path) as z:
+            assert len(rows) == archive["count"] == len(z.namelist())
+            assert set(z.namelist()) == {row["masterPath"] for row in rows}
+            for row in rows:
+                sid, pose = row["id"], row["pose"]
+                assert (sid, pose) not in seen and sid not in receipt["holdIds"] and sid in models
+                assert pose in {"idle_00", "attack_contact"}
+                assert row["masterPath"] == f"masters/{sid}/{pose}.png"
+                m = models[sid]
+                assert m["pack"] == "FACTORY_R6" and m["id"] == row["modelId"] and m["sourceId"] == sid
+                assert m.get("cell", [128, 128]) == row["originalCell"]
+                assert m.get("pivot", [64, 121]) == row["previousPivot"]
+                assert hashlib.sha256(base64.b64decode(m["frames"][pose])).hexdigest() == row["previousFrameSha256"]
+                raw = z.read(row["masterPath"])
+                assert hashlib.sha256(raw).hexdigest() == row["sha256"]
+                assert raw[:8] == b"\x89PNG\r\n\x1a\n" and raw[12:16] == b"IHDR" and raw[24:26] == bytes([8, 6])
+                assert [int.from_bytes(raw[16:20],"big"), int.from_bytes(raw[20:24],"big")] == row["sourceSize"]
+                pair = m.setdefault("directCombatMaster", {})
+                assert pose not in pair
+                pair[pose] = {"png":base64.b64encode(raw).decode("ascii"),"rect":row["rect"],"size":row["sourceSize"]}
+                seen.add((sid, pose))
+                ids.add(sid)
+                count += 1
+    assert len(ids) == 157 and count == 314
+    assert all(set(models[sid]["directCombatMaster"]) == {"idle_00","attack_contact"} for sid in ids)
+    return models
 
 
 def build_display_pack(root:Path, original_chibi):

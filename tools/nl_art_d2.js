@@ -86,6 +86,23 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
  // same formation geometry as PREMIUM48; keep all other IDs on existing art.
  const originalChibi=raster.originalChibi||{};
  const originalImages=new Map();
+ const directCombatMasterCache=new Map(),directCombatMasterDraws={};
+ function directCombatMaster(m,pose){
+  if(m.pack!=='FACTORY_R6'||!m.directCombatMaster?.[pose])return null;
+  const sid=String(m.sourceId);
+  if(!directCombatMasterCache.has(sid)){
+   const images={};
+   for(const [key,value] of Object.entries(m.directCombatMaster)){
+    images[key]={...value,im:deferredImage('data:image/png;base64,'+value.png)};
+   }
+   directCombatMasterCache.set(sid,images);
+  }
+  const images=directCombatMasterCache.get(sid);
+  for(const frame of Object.values(images))requestImage(frame.im);
+  if(!Object.values(images).every(frame=>ready(frame.im)&&frame.im.naturalWidth===frame.size[0]&&frame.im.naturalHeight===frame.size[1]))return null;
+  return images[pose];
+ }
+
  function originalImageSet(model){
   const sid=String(model.sourceId);
   if(!originalImages.has(sid)){
@@ -140,7 +157,12 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   if(motion.flash&&!m.frames.hit)ctx.filter='brightness(1.55) saturate(.8)';
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   const [sw,sh]=originalCell(m),[px,py]=m.pivot||[64,121];
-  ctx.drawImage(im,-h*px/sw,-h*py/sh,h,h);ctx.restore();return pose;
+  const master=scaleMode==='battle'?directCombatMaster(m,pose):null;
+  if(master){const [dx,dy,dw,dh]=master.rect;ctx.drawImage(master.im,h*dx,h*dy,h*dw,h*dh);
+   if(window.__P2_ENABLE_QA__){const counts=directCombatMasterDraws[m.sourceId]||=(Object.create(null));counts[pose]=(counts[pose]||0)+1;}
+  }
+  else ctx.drawImage(im,-h*px/sw,-h*py/sh,h,h);
+  ctx.restore();return pose;
  }
 
 const premiumImage=premium48?deferredImage('data:image/webp;base64,'+premium48.webp):null;
@@ -993,6 +1015,9 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
   return states.length===184&&states.every(Boolean);
  },
  originalChibiResolve:u=>originalModel(u)?.sourceId||null,
+ directMasterIds:()=>Object.keys(originalChibi).filter(id=>originalChibi[id].directCombatMaster),
+ directMasterReady:id=>!!directCombatMaster(originalChibi[String(id)]||{},'idle_00'),
+ directMasterDraws:id=>({...directCombatMasterDraws[String(id)]}),
  originalChibiProbe:(u,action=false)=>{
   const m=originalModel(u);if(!originalReady(m))return null;
   const c=document.createElement('canvas');c.width=c.height=160;const ctx=c.getContext('2d');

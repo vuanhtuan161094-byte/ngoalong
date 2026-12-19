@@ -28,6 +28,10 @@ with sync_playwright() as p:
     assert all(r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["pose"]==r["attack"]["pose"]=="idle_00" and r["binding"]["pack"]=="DTA02" and r["binding"]["modelId"]=="dta02_"+r["id"] for r in candidate["rows"]),candidate
     print("DTA02 three isolated idle candidates, native attack fallback and HOLD",json.dumps(candidate),flush=True)
     receipt=json.loads((Path(__file__).resolve().parents[1]/"assets/ngoalong/troops_factory_r6/manifest.json").read_text(encoding="utf-8"))
+    direct=json.loads((Path(__file__).resolve().parents[1]/"assets/ngoalong/troops_direct_master/manifest.json").read_text(encoding="utf-8"))
+    direct_ids={row["id"] for row in direct["frames"]}
+    assert len(direct_ids)==157 and set(page.evaluate("()=>__NL_ART_D2_QA__.directMasterIds()"))==direct_ids and not direct_ids.intersection(direct["holdIds"])
+    print("DIRECT_MASTER_BINDINGS 157 exact IDs / 314 poses; HOLD excluded",flush=True)
     factory=page.evaluate("""manifest=>{
       const d=__NL_ART_D2_QA__,q=__P2_QA__,before=JSON.stringify(q.getGame());
       const rows=manifest.eligible.map(r=>{const u={troop:r.role,nlMobileTroop:{id:r.id},team:'p'};return {id:r.id,idle:d.originalChibiProbe(u),attack:d.originalChibiProbe(u,true),binding:__NL_TROOP_ART_IDENTITY__(u)};});
@@ -181,17 +185,23 @@ with sync_playwright() as p:
         # Keep the native event on-screen during evidence capture. This is a QA
         # clock override only, not gameplay. Do not accept a victory overlay.
         hp.evaluate("()=>{const b=__P2_QA__.debugBattle();b.next=Date.now()+999999}")
+        hp.wait_for_function("id=>__NL_ART_D2_QA__.directMasterReady(id)",arg=chosen["id"],timeout=30000)
         actual_tier=hp.evaluate("""id=>{
           const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle(),u=b.p.find(u=>u.id==='zhao');
           if(!u||String(u.nlMobileTroop?.id)!==id)throw Error('Native deployed ID mismatch');
           const before=JSON.stringify(q.getGame()),units=JSON.stringify([b.p,b.e]),events=b.events.length;
-          const m0=d.metrics().originalById[id]||0;
+          const m0=d.metrics().originalById[id]||0,masterBefore=d.directMasterDraws(id);
           for(const ms of [70,290,520,790]){__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now());}
           return {id:u.nlMobileTroop.id,tier:u.nlMobileTroop.tier,draws:(d.metrics().originalById[id]||0)-m0,
+             masterBefore,masterAfter:d.directMasterDraws(id),
              exact:__NL_TROOP_ART_IDENTITY__(u)?.binding==='original-source-id',
              save:before===JSON.stringify(q.getGame()),units:units===JSON.stringify([b.p,b.e]),events:events===b.events.length};
         }""",chosen["id"])
         assert actual_tier["tier"]==tier and actual_tier["id"]==chosen["id"] and actual_tier["draws"]>0 and all(actual_tier[k] for k in ("exact","save","units","events")),actual_tier
+        assert sum(actual_tier["masterAfter"].values())>sum(actual_tier["masterBefore"].values()),actual_tier
+        for phase,ms in (("idle",70),("attack",520)):
+            hp.evaluate("(ms)=>{__P41_QA__.setVisualElapsed(ms);__P41_QA__.drawScene(performance.now())}",ms)
+            hp.screenshot(path=str(OUT/f"native-tier{tier}-combat-{phase}.png"))
         assert hp.evaluate("()=>!__P2_QA__.debugBattle()?.finished"),"Battle ended before live evidence"
         hp.screenshot(path=str(OUT/f"native-tier{tier}-combat.png"))
         high.append({"retraining":chosen,"combat":actual_tier,"liveFixture":live})

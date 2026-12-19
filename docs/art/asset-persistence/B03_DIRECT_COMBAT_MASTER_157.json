@@ -1,0 +1,712 @@
+{
+  "schema": 1,
+  "batch_id": "b03-direct-combat-master-157",
+  "stage": "admitted",
+  "notes": "Original PNG bytes retained inside ZIP_STORED Git blobs; separate runtime geometry/identity derivative manifest. No resized raster intermediate. Build verifies archive and individual PNG SHA256, exact IDs, legacy frame hashes, and native pivot before binding. Admission is not visual acceptance.",
+  "assets": [
+    {
+      "id": "pack-s01.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s01.zip",
+        "sha256": "2a5a52657c4ea6a6a27f4e52461d9c278bf626bed9e6609864780d5be0d32467",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 9 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s01.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s02.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s02.zip",
+        "sha256": "7489d7ae7abeb4a3949c8a601e8018d47f63b84fb884321274c198bf3c8b7703",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 7 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s02.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s03.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s03.zip",
+        "sha256": "3250f01057ad6bb831df5f61c69cca1498fc737e127bebb05fe0ed97a0a87b71",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 12 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s03.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s04.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s04.zip",
+        "sha256": "aba5beeb34568cf0541c8a0747822c8d4da62131d7800fbb21bf93dcc533ee9c",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 13 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s04.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s05.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s05.zip",
+        "sha256": "8e689880cc1288cc6ce8cf87f89689b1d8d83e496aed15fbbcc0dedecfe14b2d",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 11 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s05.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s06.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s06.zip",
+        "sha256": "343b112e9571fcf7e4cfb98eee98da6c29f8d3451516b98d3211848e68200b3f",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 5 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s06.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s07.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s07.zip",
+        "sha256": "b9bc1419ed0e0b745ba05630da577b626e128b5e1ea8955951ae2dab43bd2eea",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 6 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s07.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s08.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s08.zip",
+        "sha256": "f77496f03525be4a45ab74a01ac78585e32d2c558fa9d6b311f889b796e1b686",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 9 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s08.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s09.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s09.zip",
+        "sha256": "58ede618f81763bcef70fbe517a706a064b72107fae4fefa096d9ba323c261c3",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 12 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s09.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s10.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s10.zip",
+        "sha256": "ec6081620f64b407a5b4b6d64b698d98a846b568455d7eabac40e3ae8d0d97c0",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 11 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s10.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s11.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s11.zip",
+        "sha256": "c12471932f7020acab770524b421eebeb537b1e10c0de4a29bbf8be9aaf834ba",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 10 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s11.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s12.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s12.zip",
+        "sha256": "07ee7fd1dd5da26b58d2b620c863dcad772b8d60cbd046fb9b5c1451b9453fab",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 9 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s12.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s13.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s13.zip",
+        "sha256": "c0dc67d7767117eda3ead6b40e5f28229fa7d53e760a03af223bdc1bed49c782",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 11 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s13.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s14.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s14.zip",
+        "sha256": "fd88bffc19412da4d409c656b77c75b8c0d61af91d2324df6110b9219327b68a",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 8 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s14.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s15.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s15.zip",
+        "sha256": "a82d999dc94b0b2f2376b83b83ba6d9371b833548b13d870d5f5935f3321b50a",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 7 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s15.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s16.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s16.zip",
+        "sha256": "4e369672aaf4035f19e3385d147f4b1b52f4084de3dd1a41d6a93ccb98106751",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 6 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s16.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s17.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s17.zip",
+        "sha256": "90f175864c062e894da01c8235110d0ddc363a56c5f9f7afc6cf9b3fe33344d0",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 7 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s17.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s18.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s18.zip",
+        "sha256": "5882cc2e5ff64039d66de39a29a8fcb0dfa23882c315411c54706b0e8cb51eb5",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 10 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s18.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s19.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s19.zip",
+        "sha256": "abf066ad7cc9f7a5461ad7c30965f0433b9d1d6ec0fe0b6c571ceaf96733bd68",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 12 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s19.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s20.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s20.zip",
+        "sha256": "20bb78f40cbe0ad6979792e948ce7f75fdeb02b70a3c8a1184075650dd6a5dd8",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 13 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s20.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s21.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s21.zip",
+        "sha256": "833a408e9c2b0da1be58a02e132e0d408fb6a73f82ea3e41f127d2f8876a6d56",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 10 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s21.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s22.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s22.zip",
+        "sha256": "7065bea82e4461eb85f66a9c62c7713fe5c7f4c7db0fddf56c04c67710657484",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 6 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s22.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s23.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s23.zip",
+        "sha256": "ba9f5fc12fd8b36724901dc11dfca017e404fd5db27c0a5b238b858a688a19b4",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 7 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s23.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s24.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s24.zip",
+        "sha256": "98254467b6cff62e136f7cdfffc26d2b4e3fd2c20cdbec2af162ba2aaf9423fc",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 6 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s24.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s25.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s25.zip",
+        "sha256": "74cffe83253c173b802a5a4d562c79623a5fcc61d256a2c7faa6e9b51a94a6cb",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 9 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s25.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s26.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s26.zip",
+        "sha256": "d767efd598c29864bf6ecb33643c63803591533bfb405e62c39ac949d2b0969a",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 11 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s26.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s27.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s27.zip",
+        "sha256": "ce93e457e2745c4c9dc418f326303303adcf9561e87bc2295d866c46bf014246",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 11 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s27.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s28.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s28.zip",
+        "sha256": "a5df4c2d49ca491f36f747023fb017405270818d2dc4de546083390f2177235e",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 21 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s28.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s29.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s29.zip",
+        "sha256": "19998c17a5be747c75e893a7770b0403df955af5f9ef7050bc5813c8bea4aef3",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 19 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s29.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s30.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s30.zip",
+        "sha256": "3610db43753c8b1e0829ab26a4e265650f266f8e5bcf20bdca902f65d1d11875",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 8 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s30.zip"
+        }
+      ]
+    },
+    {
+      "id": "pack-s31.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/pack-s31.zip",
+        "sha256": "5ed922f53d8f26376dbb6bfe5dd1fc307b22eea7d3c5f9825dbf8b8ac0f378a2",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 6 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "pack-s31.zip"
+        }
+      ]
+    },
+    {
+      "id": "master-pack-14.zip",
+      "master": {
+        "path": "assets/ngoalong/troops_direct_master/master-pack-14.zip",
+        "sha256": "4dbf2724dea494d48a052dfb9117fc9cee1156f81f93b6dffa57bc0761a10374",
+        "kind": "original",
+        "provenance": "Owner-provided 01_Original_ZIP_Packs.zip; 12 original RGBA PNG members, exact original bytes and per-pose provenance in manifest.json."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_direct_master/manifest.json",
+          "sha256": "a844e9c4e292ef9d93bef5b95d09abe02b2a902f93e4764e11519b87f9630d51",
+          "token": "master-pack-14.zip"
+        }
+      ]
+    }
+  ]
+}
