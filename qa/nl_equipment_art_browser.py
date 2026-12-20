@@ -39,7 +39,7 @@ with sync_playwright() as p:
     print('EQUIPMENT ART MATRIX',json.dumps({'rows':len(result['rows']),'counts':result['counts'],'personalCount':result['personalCount'],'personalLoaded':result['personalLoaded'],'decoded':result['decoded'],'wrong':result['wrong']}),flush=True)
     assert len(result['rows'])==810 and len({r['id'] for r in result['rows']})==810
     assert counts['source-id']==397 and counts['source-crosswalk']==390 and counts['representative']==23,counts
-    assert Counter(r['representativeMode'] for r in result['rows'] if r['binding']=='representative')=={'source-family':17,'local-family':6}
+    assert Counter(r['representativeMode'] for r in result['rows'] if r['binding']=='representative')=={'source-family':1,'project-raster':22}
     assert all(r['hasArt'] for r in result['rows']) and not result['wrong'] and result['decoded']==result['totalImages']
     assert result['personalCount']==121 and result['personalLoaded']==121,(result['personalCount'],result['personalLoaded'])
     assert result['saveVersion']==5 and result['sameState'] and not errors,errors
@@ -83,7 +83,7 @@ with sync_playwright() as p:
       'totalImages':warehouse['totalImages'],'wrong':warehouse['wrong'],'sameState':warehouse['sameState']},ensure_ascii=False),flush=True)
     assert len(warehouse['rows'])==1416 and len({r['id'] for r in warehouse['rows']})==1416
     pill=next(r for r in warehouse['rows'] if r['id']=='nl-v3-rebirth-pill')
-    assert pill['name']=='Chuyển Sinh Đan' and pill['category']=='Vật Liệu' and pill['binding']=='representative' and pill['representativeKey']=='ore' and pill['reason']=='PROJECT_ORIGINAL' and pill['hasArt'],pill
+    assert pill['name']=='Chuyển Sinh Đan' and pill['category']=='Vật Liệu' and pill['binding']=='representative' and pill['representativeKey']=='c6:nl-v3-rebirth-pill' and pill['reason']=='PROJECT_ORIGINAL' and pill['hasArt'],pill
     assert wc=={'source-id':737,'source-crosswalk':663,'source-shared':1,'representative':15},wc
     assert warehouse['loadedSourceIds']==737
     assert warehouse['decoded']==warehouse['totalImages'] and not warehouse['wrong']

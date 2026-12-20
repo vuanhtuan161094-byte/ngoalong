@@ -1,6 +1,8 @@
 /* Offline equipment art: exact Mobile ID or strictly crosswalked project ID; explicit family fallback. */
 (()=>{
  const a=window.__RC_UI_ASSETS__||{},pack=__NL_ITEM_ART_PACK__;
+ const c6=pack.c6;
+ window.__NL_C6__=c6;
  const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/đ/g,'d');
  const vector=k=>pack.icons[k]||null;
  const old=k=>a['gear_'+k]||null;
@@ -63,6 +65,7 @@
  function representativeBinding(row,id=row?.id){
    const rec=equipmentRecords.get(String(id)),choice=representative[String(id)];
    if(!rec||!choice||rec.source?.icon||rec.name!==row?.name||rec.slot!==row?.slot)return null;
+   if(c6.gear[id])return {src:c6.gear[id],binding:'representative',name:rec.name,representativeSourceId:null,representativeKey:'c6:'+id,representativeMode:'project-raster'};
    const [sourceId,key]=choice,[kind,asset]=key.split(':');
    const icons=window.__NL_PREMIUM_ICONS__||{},source=sourceRows.find(x=>x.sourceId===sourceId);
    const meta=icons.gearMeta?.equipment?.[sourceId],src=icons.equipment?.[sourceId];
@@ -161,6 +164,8 @@
     (meta.quality??null)===(source.quality??null)&&(meta.level??null)===(source.level??null)&&meta.icon===source.icon&&
     (!mobile||row.sourceIcon==null||row.sourceIcon===source.icon);
   if(verified)return {src,binding:candidate.kind,sourceId:source.sourceId,sourceCandidateId:source.sourceId,sourceIcon:source.icon,reason:candidate.reason};
+  const artworkId=mobile?String(row.sourceId):id;
+  if(identityOK&&c6.items[artworkId])return {src:c6.items[artworkId],binding:'representative',representativeKey:'c6:'+artworkId,sourceCandidateId:null,sourceIcon:null,reason:candidate?.reason||'PROJECT_ORIGINAL'};
   const representativeKey=missingItemFamilies[mobile?String(row.sourceId):id]||itemFamily(row);
   return {src:vector(representativeKey),binding:'representative',representativeKey,
     sourceCandidateId:source?.sourceId||null,sourceIcon:source?.icon||null,

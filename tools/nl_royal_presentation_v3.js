@@ -6,7 +6,17 @@
  const app=document.getElementById('app'),kit=window.__NL_RC_UI_KIT__;
  if(!app||!kit)return;
  const iconIds=new Set(['palace','hero','formation','campaign','equipment','quests','nation','settings','menu','silver','grain','merit','battle','market','academy','barracks','mine','tavern','inventory','world','tower','weapon','armor','horse','tome','cloak','shield','relic']);
- const icon=(name,cls='')=>iconIds.has(name)?'<svg class="rc-v3-icon '+cls+'" viewBox="0 0 48 48" aria-hidden="true"><use href="#rc-ico-'+name+'" xlink:href="#rc-ico-'+name+'"></use></svg>':'';
+ const c6icons=window.__NL_C6__?.icons||{};
+ const c6style=document.createElement('style');
+ const img=k=>'url("'+c6icons[k]+'")';
+ c6style.textContent='#app#app.nl-rc-v3 #view .rc-v3-hero-dialog-close{background:'+img('CONTROL_close')+' center/contain no-repeat!important;color:transparent!important;text-shadow:none!important}'+
+ '#app#app.nl-rc-v3 #view .rc-v3-hero-quick-button{background:'+img('PLATE_red')+' center/100% 100% no-repeat!important}'+
+ '#app#app.nl-rc-v3 #view .rc-v3-hero-quick-button:hover{background-image:'+img('PLATE_hover')+'!important}'+
+ '#app#app.nl-rc-v3 #view .rc-v3-hero-quick-button:active{background-image:'+img('PLATE_pressed')+'!important}'+
+ '#app#app.nl-rc-v3 #view .rc-v3-hero-quick-button:disabled{background-image:'+img('PLATE_disabled')+'!important}'+
+ '#app.nl-rc-v3 #view .progress>div,#app.nl-rc-v3 #view .nlh-bar i{background-image:'+img('BARS_xp')+'!important;background-size:100% 100%!important}';
+ if(c6icons.CONTROL_close)document.head.appendChild(c6style);
+ const icon=(name,cls='')=>c6icons['HUD_'+name]?'<img class="rc-v3-icon '+cls+'" data-c6="'+name+'" alt="" style="object-fit:contain" src="'+c6icons['HUD_'+name]+'">':iconIds.has(name)?'<svg class="rc-v3-icon '+cls+'" viewBox="0 0 48 48" aria-hidden="true"><use href="#rc-ico-'+name+'" xlink:href="#rc-ico-'+name+'"></use></svg>':'';
  let cityControlHome=null;
  function restoreCityControls(){
   if(!cityControlHome)return;
@@ -49,7 +59,7 @@
   const opener=document.getElementById('rc-open-menu');
   if(opener&&dock){
    opener.classList.add('rc-v3-menu-button');opener.setAttribute('aria-label','Mở tổng menu');
-   if(!opener.querySelector('use[href="#rc-ico-menu"]')){const mark=document.createElement('span');mark.className='ico';mark.innerHTML=icon('menu');mark.setAttribute('aria-hidden','true');opener.replaceChildren(mark,document.createTextNode('Danh mục'));}
+   if(!opener.querySelector('use[href="#rc-ico-menu"],[data-c6="menu"]')){const mark=document.createElement('span');mark.className='ico';mark.innerHTML=icon('menu');mark.setAttribute('aria-hidden','true');opener.replaceChildren(mark,document.createTextNode('Danh mục'));}
    if(dock.firstElementChild!==opener)dock.prepend(opener);
   }
   const title=document.getElementById('nl-screen-toolbar');
@@ -58,7 +68,7 @@
   const tabs={city:'palace',heroes:'hero',formation:'formation',campaign:'campaign',equipment:'equipment',quests:'quests',nation:'nation',settings:'settings'};
   for(const button of dock?.querySelectorAll('.nav[data-tab]')||[]){
    const id=tabs[button.dataset.tab];if(!id)continue;
-   const ico=button.querySelector('.ico');if(ico&&!ico.querySelector('use[href="#rc-ico-'+id+'"]')){ico.innerHTML=icon(id);ico.setAttribute('aria-hidden','true');}
+   const ico=button.querySelector('.ico');if(ico&&!ico.querySelector('use[href="#rc-ico-'+id+'"],[data-c6="'+id+'"]')){ico.innerHTML=icon(id);ico.setAttribute('aria-hidden','true');}
    button.dataset.rcComponent='dock-item';
   }
   for(const node of document.querySelectorAll('#resources .res')){

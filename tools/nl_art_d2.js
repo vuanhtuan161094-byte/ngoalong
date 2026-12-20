@@ -84,7 +84,37 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
 
  // Exact original project-owned Mobile troop assets. Same native event and
  // same formation geometry as PREMIUM48; keep all other IDs on existing art.
- const originalChibi=raster.originalChibi||{};
+ const art6=window.__NL_C6__;
+ const originalChibi={...raster.originalChibi};
+ for(const [sid,row] of Object.entries(art6.models)){
+  const old=originalChibi[sid];
+  if(old&&old.pack!=='DTA02')throw Error('C6 collision '+sid);
+  const base=old||{id:'c6_'+sid,sourceId:sid,pack:'C6',family:sid==='86'?'archer':sid==='199'?'spear':'cavalry',cell:[320,320],pivot:[160,300]};
+  originalChibi[sid]={...base,frames:{...base.frames,...row.frames},nativeRects:row.rects,nativeFrameSizes:Object.fromEntries(Object.keys(row.frames).map(key=>[key,[320,320]]))};
+ }
+ const c6Fx=(ctx,v,k,phase,pos,skill,secondary,profile)=>{
+  if(!v.hit||phase<2||k==='heal'||k==='support'||(secondary&&v.elapsed>=800))return false;
+  const actor=v.ev?.attacker,raw=String(v.ev?.skill||'').split(' · ')[0].toLowerCase();
+  let id=null,offset=0;
+  if(!skill&&k==='physical'&&actor&&!actor.nlMobileElite&&!actor.nlClassicWebUnit&&!actor.branch&&!actor.r03Branch)id=art6.impact[actor.nlMobileTroop?.id??actor.nlMobileSource?.troopId];
+  if(skill){
+   const match=[/thanh long/,/hỏa phượng|phượng hoàng/,/bạch hổ/,/huyền vũ/,/thần thương|thiên thương/,/thiên kiếm|vạn kiếm/,/khôi lỗi/,/thủy long/,/phong ấn/].findIndex(re=>re.test(raw));
+   if(match>=0){id='AURA';offset=match;}
+   else if(/trảo kích|sóng âm|đóng băng|linh thú vồ/.test(raw)){id='FX0';offset=(/trảo kích/.test(raw)?1:/sóng âm/.test(raw)?2:/đóng băng/.test(raw)?3:0)*16;}
+   else if(/phá giáp/.test(raw)){id='FX1';offset=48;}
+   else if(/phản kích/.test(raw)){id='FX2';offset=16;}
+   else if(/linh năng bộc phát/.test(raw)){id='FX3';offset=48;}
+  }
+  if(!id)return false;
+  const a=art6.fx[id],timing=spriteTiming(v.elapsed,phase,secondary),spirit=id==='AURA';
+  const index=offset+(spirit?0:Math.min(15,Math.floor(timing.t*16))),size=(spirit?162:skill?144:102)*timing.scale;
+  ctx.save();ctx.globalAlpha*=timing.alpha;ctx.translate(pos.x,pos.y+28);
+  if(actor?.team==='e')ctx.scale(-1,1);
+  const drawn=atlasCel(ctx,'C6_'+id,a,index,0,0,size,size);
+  ctx.restore();
+  if(drawn&&window.__P2_ENABLE_QA__)metrics.lastC6={id,index,profile};
+  return drawn;
+ };
  const originalImages=new Map();
  const directCombatMasterCache=new Map(),directCombatMasterDraws={};
  function directCombatMaster(m,pose){
@@ -616,8 +646,8 @@ function effects(ctx,u,now,pos,v){
  }
  const actualId=sourceEffects[desired]?desired:sourceEffects[sourceId]?sourceId:null;
  const a=sourceEffects[actualId];
- let painted=false;
- if(a){
+ let painted=c6Fx(ctx,v,k,phase,pos,skill,Boolean(v.cue||statusId),profile);
+ if(a&&!painted){
    const secondary=Boolean(v.hit&&(v.cue||statusId));
    const timing=spriteTiming(v.elapsed,phase,secondary);
    // Single source sprite per unit. Modest glow and a smooth fade, no extra
@@ -1016,7 +1046,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  },count:()=>sheets.size,
  originalChibiReady:()=>{
   const states=Object.values(originalChibi).map(originalReady);
-  return states.length===219&&states.every(Boolean);
+  return states.length===225&&states.every(Boolean);
  },
  originalChibiResolve:u=>originalModel(u)?.sourceId||null,
  directMasterIds:()=>Object.keys(originalChibi).filter(id=>originalChibi[id].directCombatMaster),

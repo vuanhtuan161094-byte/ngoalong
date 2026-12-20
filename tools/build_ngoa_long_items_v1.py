@@ -489,7 +489,10 @@ def payload(private_wly2=None) -> str:
                           "sourceCategory":"Vật Liệu","level":None,"kind":"HERO_REBIRTH_REAGENT"})
     if len(item_source_rows)!=746 or len({row["sourceId"] for row in item_source_rows})!=746:
         raise ValueError("Warehouse source artwork identity drift")
-    art_pack = {"icons":item_art_icons,"registry":item_art_registry,
+    from nl_c6_assets import compile_atlases
+    c6 = compile_atlases(ROOT)
+    item_art_icons.update({k:c6["icons"]["HUD_"+k] for k in ("key","mace")})
+    art_pack = {"c6":c6,"icons":item_art_icons,"registry":item_art_registry,
                 "equipmentRows":art_rows,"mobileEquipment":art_source_rows,
                 "itemRows":item_art_rows,"mobileItems":item_source_rows}
     item_art = item_art.replace("__NL_ITEM_ART_PACK__", js_json(art_pack))

@@ -25,8 +25,8 @@ with sync_playwright() as p:
       return {rows,save:before===JSON.stringify(q.getGame()),superseded:['60','61','62','63','66'].every(id=>d.originalChibiResolve({nlMobileTroop:{id}})===id)};
     }""")
     assert candidate["save"] and candidate["superseded"] and len(candidate["rows"])==3,candidate
-    assert all(r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["pose"]==r["attack"]["pose"]=="idle_00" and r["binding"]["pack"]=="DTA02" and r["binding"]["modelId"]=="dta02_"+r["id"] for r in candidate["rows"]),candidate
-    print("DTA02 three isolated idle candidates, native attack fallback and HOLD",json.dumps(candidate),flush=True)
+    assert all(r["idle"]["sourceId"]==r["attack"]["sourceId"]==r["id"] and r["idle"]["alpha"]>30 and r["attack"]["alpha"]>30 and r["idle"]["pose"]=="idle_00" and r["attack"]["pose"]=="attack_contact" and r["idle"]["hash"]!=r["attack"]["hash"] and r["binding"]["pack"]=="DTA02" and r["binding"]["modelId"]=="dta02_"+r["id"] for r in candidate["rows"]),candidate
+    print("DTA02 three isolated idle candidates, native contact and HOLD",json.dumps(candidate),flush=True)
     receipt=json.loads((Path(__file__).resolve().parents[1]/"assets/ngoalong/troops_factory_r6/manifest.json").read_text(encoding="utf-8"))
     direct=json.loads((Path(__file__).resolve().parents[1]/"assets/ngoalong/troops_direct_master/manifest.json").read_text(encoding="utf-8"))
     direct_ids={row["id"] for row in direct["frames"]}
@@ -85,7 +85,11 @@ with sync_playwright() as p:
     factory=page.evaluate("""manifest=>{
       const d=__NL_ART_D2_QA__,q=__P2_QA__,before=JSON.stringify(q.getGame());
       const rows=manifest.eligible.map(r=>{const u={troop:r.role,nlMobileTroop:{id:r.id},team:'p'};return {id:r.id,idle:d.originalChibiProbe(u),attack:d.originalChibiProbe(u,true),binding:__NL_TROOP_ART_IDENTITY__(u)};});
-      const excluded=manifest.excluded_pairs.filter(r=>!["18","98","99","204","238","239","280","302","303","450","76","77","81","82","85","87","89","90","91","92","93","94","95","96","97","71","72","74","75","83"].includes(String(r.id))).every(r=>d.originalChibiResolve({nlMobileTroop:{id:String(r.id)}})===null);
+      const recovered=manifest.excluded_pairs.filter(r=>!["18","98","99","204","238","239","280","302","303","450","76","77","81","82","85","87","89","90","91","92","93","94","95","96","97","71","72","74","75","83"].includes(String(r.id))); 
+      const excluded=recovered.length===6&&recovered.every(r=>{
+        const u={nlMobileTroop:{id:String(r.id)},team:'p'},a=d.originalChibiProbe(u),b=d.originalChibiProbe(u,true);
+        return d.originalChibiResolve(u)===String(r.id)&&a?.pack==='C6'&&a.pose==='idle_00'&&b?.pose==='attack_contact'&&a.hash!==b.hash&&a.alpha>30&&b.alpha>30;
+      });
       return {rows,excluded,save:before===JSON.stringify(q.getGame())};
     }""",receipt)
     assert factory["excluded"] and factory["save"] and len(factory["rows"])==163,factory
