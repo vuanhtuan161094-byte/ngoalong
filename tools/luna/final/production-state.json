@@ -1,14 +1,14 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "B03_OPEN_CI875_RUNTIME_RECOVERY",
+  "status": "B03_OPEN_CI876_PREFLIGHT_RECOVERY",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "B03 raster roster overlay and exact C6 source mapping",
-  "acceptance": "CI875 exact 60af65ce: canonical build PASS, three prior gates PASS, four focused browser gates FAIL; runtime screenshots reviewed; B03 OPEN",
-  "known_full_regression": "CI875 focused overall FAIL; game/D/publish skipped; historical release pointers unchanged.",
+  "current_screen": "B03 runtime acceptance blocked by execution receipt",
+  "acceptance": "CI876 exact 6d0aa4d2: event-before fetch succeeded; production selftest line 111 failed because atlas receipt omitted required asset_batch. Build/runtime skipped; CI875 remains latest runtime evidence. Existing admitted C1/C3 manifests retained; mapping 225 source-only, not runtime acceptance.",
+  "known_full_regression": "CI876 preflight FAIL; canonical build, browser and publish skipped; CI875 four runtime failures remain unverified after candidate patches.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "Current production evidence is in recovery_20261220; prior economy and release facts are historical, not current visual acceptance.",
   "canonical_candidate": {
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "B03_OPEN_CI875_RUNTIME_RECOVERY"
+    "current_recovery": "B03_OPEN_CI876_PREFLIGHT_RECOVERY"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -124,7 +124,22 @@
       "B03 roll reopen and ID18 parity; full 225 runtime sweep not reached",
       "city-subviews bare assertion"
     ],
-    "source_of_truth": "docs/luna-final/NEXT_TASK.md"
+    "source_of_truth": "docs/luna-final/NEXT_TASK.md",
+    "ci876": {
+      "evidence_sha": "6d0aa4d2e6ddf1c06c92a347f371719b746a4976",
+      "ci_run": 50635541876,
+      "job": 156244195164,
+      "artifact": 17370326273,
+      "preflight": "FAIL_EXECUTION_RECEIPT_MISSING_ASSET_BATCH",
+      "runtime": "SKIPPED",
+      "previous_runtime_sha": "60af65cebbd3458d3fce2652b0955bc3d7f0074b",
+      "asset_batches": [
+        "docs/art/asset-persistence/NL_TOTAL_C1.json",
+        "docs/art/asset-persistence/NL_TOTAL_C3.json"
+      ],
+      "repair": "Supply actual admitted manifest; preserve gate and move existing exact catalogue probe before roll; preserve ID18 timeout capture.",
+      "local_browser": "ERR_BLOCKED_BY_ADMINISTRATOR on local HTTP and file navigation; no new runtime image"
+    }
   },
   "recovery_history_20261220": {
     "evidence_sha": "fc6c56ca61b83bc3acac4b6d22d42ca9e70306bb",

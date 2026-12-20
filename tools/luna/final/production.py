@@ -108,7 +108,8 @@ def selftest():
     assert route('mỹ thuật mockup')['selected']==['ngoalong-luna-final','game-ui-studio']
     assert route('unknown topic')['needs_discovery']
     receipt=load(ROOT/'docs/luna-final/HARNESS_V3_EXECUTION_B03.json')
-    assert execution_gate(receipt)['pass']
+    execution=execution_gate(receipt)
+    assert execution['pass'],execution['errors']
     assert not execution_gate({**receipt,'loaded':[]})['pass']
     assert not execution_gate({**receipt,'outcome':'planned','requested':'execute'})['pass']
     assert not execution_gate({**receipt,'outcome':'blocked','blocker':{'kind':'github','detail':'unsupported claim'}})['pass']
