@@ -529,12 +529,24 @@
   const heading=labels[system]&&(system!=='recruit'&&name?labels[system]+' · '+name:labels[system]);
   if(title&&heading&&title.textContent!==heading)title.textContent=heading;
  }
+ let a02UiLast=null;
  function rebuildBarracksWorkspace(){
   if(app.dataset.nlScreen!=='barracks'||!matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches)return;
   const root=document.querySelector('#view .nl-a02-layout');if(!root||root.dataset.nluxRebuild)return;
   const head=root.querySelector(':scope>.nl-rc-barracks-heading'),catalog=root.querySelector(':scope>.nl-a02-catalog'),stage=root.querySelector(':scope>.nl-a02-stage'),logistics=stage?.querySelector('.nl-a02-logistics');
   if(!head||!catalog||!stage||!logistics)return;
   root.dataset.nluxRebuild='barracks-r2';
+  bindB03Art();
+  const preview=stage.querySelector('.nl-a02-parade')?.dataset.a02PreviewId||'';
+  const pose=stage.querySelector('[data-nlc-a02-pose][aria-pressed="true"]')?.dataset.nlcA02Pose||'';
+  const reserve=Number(logistics.querySelector('.nl-a02-reserve-meter')?.getAttribute('aria-valuenow')||0);
+  const army=Number(logistics.querySelector('.nl-a02-hero-meter')?.getAttribute('aria-valuenow')||0);
+  const hero=catalog.querySelector('[data-nlc-hero]')?.value||'';
+  if(a02UiLast&&a02UiLast.hero===hero){
+   if(preview!==a02UiLast.preview||pose!==a02UiLast.pose)stage.dataset.a02UiTransition='1';
+   if(reserve>a02UiLast.reserve||army>a02UiLast.army)logistics.dataset.a02UiGain='1';
+  }
+  a02UiLast={hero,preview,pose,reserve,army};
   const tray=document.createElement('section');tray.className='nlux-army-logistics';
   const title=document.createElement('header');title.innerHTML='<small>QUÂN NHU</small><h3>Quân số &amp; bổ sung</h3>';tray.append(title,logistics);
   root.insertBefore(catalog,stage);stage.after(tray);

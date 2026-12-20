@@ -957,7 +957,7 @@ function paintWarTroopShowcase(c,ctx,appearance,model){
     original=originalModel(u),model=original?null:premiumModel(u),
     binding=original?'original-source-id':model?'premium-source-family-tier':'unavailable',
     modelId=original?original.id:model?.id||'';
-  // An exact portrait is an identity cue, not a reason to suppress the existing chibi.
+  // Single native canvas owns the Combat-role catalogue card.
   const ctx=c.getContext('2d');if(!ctx)return;
   const note=parade?.querySelector('.nl-a02-art-note');
   if(!original&&!model){
@@ -978,24 +978,29 @@ function paintWarTroopShowcase(c,ctx,appearance,model){
    ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
    ctx.drawImage(im,sx+cx,sy+cy,cw,ch,(c.width-w)/2,(c.height-h)/2,w,h);
    a02StaticPainted.set(c,key);card.dataset.a02ArtBinding=binding;
-   card.title=original?'Chibi gốc · '+original.pack:'Chibi đại diện · '+model.id+' · ảnh nguồn theo ID';
+   card.title=original?'Sprite đúng binh chủng':'Sprite tham chiếu theo loại và bậc';
    c.dataset.a02Painted='1';
   }else{
    const now=performance.now(),pose=c.dataset.nlA02Pose||'idle';
    const family=original?.family||model.family,mounted=family==='cavalry'||model?.mountedVisual;
    // A02: nine presentation-only figures, same selected identity and pose.
-   const h=mounted?78:82,elapsed=pose==='idle'?0:Math.floor(now%950),
+   const detail=c.classList.contains('nl-a02-detail-squad'),elapsed=pose==='idle'?0:Math.floor(now%950),
      v={action:pose,actor:pose==='attack',elapsed,moving:false,family};
-   const points=[.42,.68,.94].flatMap((py,r)=>[.20,.50,.80].map(px=>[px+(mounted?0:(r-1)*.018),py]));
+   // Presentation only: retain nine figures, give the nearer rows a modest perspective scale.
+   const points=(detail?[.42,.68,.94]:[.39,.66,.92]).flatMap((py,r)=>[.19,.50,.81].map(px=>[px+(mounted?0:(r-1)*.024),py,r]));
    ctx.clearRect(0,0,c.width,c.height);let painted=0,actualPose='';
-   for(const [i,[px,py]] of points.entries()){
-    const x=c.width*px,y=c.height*py;
-    ctx.fillStyle='rgba(12,14,20,.48)';ctx.beginPath();ctx.ellipse(x,y+1,mounted?35:26,6,0,0,Math.PI*2);ctx.fill();
+   for(const [i,[px,py,row]] of points.entries()){
+    const x=c.width*px,y=c.height*py,h=detail?(mounted?78:82):(mounted?88:92)*[.91,1,1.10][row];
+    const rx=h*(mounted?.40:.30),ry=h*.072;
+    // Soft outer contact shadow and a darker centre, below each native sprite.
+    const shadow=ctx.createRadialGradient(x,y+2,0,x,y+2,rx);
+    shadow.addColorStop(0,'rgba(10,9,13,.64)');shadow.addColorStop(1,'rgba(10,9,13,0)');
+    ctx.save();ctx.translate(x,y+2);ctx.scale(1,ry/rx);ctx.translate(-x,-y-2);ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(x,y+2,rx,0,Math.PI*2);ctx.fill();ctx.restore();
     if(original){const frame=originalPaint(ctx,original,v,x,y,h,i,now,'p','preview');if(frame){painted++;actualPose=frame;}}
     else if(premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,h,i,now,'p')){painted++;actualPose=String(premiumArt.motion(v,now,i,'p').frame);}
    }
    c.dataset.a02Painted=String(painted);c.dataset.a02ActualPose=actualPose;
-   if(note){const label=original?'Chibi gốc · '+original.pack:'Chibi đại diện theo loại / bậc';if(note.textContent!==label)note.textContent=label;}
+   if(note){const label=original?'Đội hình 3 × 3':'Đội hình tham chiếu';note.title=original?'Nguồn sprite: '+original.pack:'Sprite tham chiếu theo loại và bậc';if(note.textContent!==label)note.textContent=label;}
   }
   c.dataset.a02ArtBinding=binding;c.dataset.a02ArtModel=modelId;
   c.dataset.a02ArtSourceId=id;

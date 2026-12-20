@@ -1,13 +1,13 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "B03_OPEN_A02_UI_OWNER_FEEDBACK",
+  "status": "B03_OPEN_A02_BARRACKS_POLISH",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "A02A Barracks single sprite and rank colors",
-  "acceptance": "CI877 225/225 native mapping PASS, B03 transaction PASS, ID18 list parity FAIL at da59eeb5; later commits preserved. A02A owner feedback source candidate; exact runtime image pending.",
+  "current_screen": "A02A Barracks six-part visual refinement",
+  "acceptance": "CI877 mapping 225/225 and native B03 transactions PASS; subsequent A02 owner UI and polish candidates pending exact native images.",
   "known_full_regression": "CI877 targeted FAIL; other gates not rerun in that run. No new release.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "Current production evidence is in recovery_20261220; prior economy and release facts are historical, not current visual acceptance.",
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "B03_OPEN_A02_UI_OWNER_FEEDBACK"
+    "current_recovery": "B03_OPEN_A02_BARRACKS_POLISH"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -157,6 +157,19 @@
         "distinct S/SS/SSS colors and inline rank",
         "names and statuses simplified"
       ]
+    },
+    "barracks_polish": {
+      "baseline": "1531576823dbb80a3252970081accde1cc24618b",
+      "status": "SOURCE_CANDIDATE_OPEN",
+      "scope": [
+        "single model catalogue and rank colors retained",
+        "preview composition and contact shadows",
+        "semantic stat bands",
+        "native logistics actions and meters",
+        "existing dock raster icons",
+        "finite UI transitions instead of continuous particles"
+      ],
+      "visual": "No post-change screenshot at this SHA yet"
     }
   },
   "recovery_history_20261220": {
