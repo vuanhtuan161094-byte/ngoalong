@@ -1,10 +1,10 @@
 {
-  "task": "A02A Doanh Trại UI owner feedback",
-  "head": "5d149e1972c9c2155595cba1e342034ba01f5fba",
+  "task": "A02A Barracks UI polish and runtime acceptance",
+  "head": "1531576823dbb80a3252970081accde1cc24618b",
   "mode": "connector",
   "requested": "execute",
   "outcome": "changed",
-  "commit": "4272d7f0252d18bb726f0858546491e8d3af4e98",
+  "commit": "78d187e900e1948e84b8287499fc85e6fc7675fc",
   "loaded": [
     "AGENTS.md",
     "docs/luna-final/NEXT_TASK.md",
@@ -17,47 +17,49 @@
   "access": {
     "read": "ok",
     "write": "allowed",
-    "probe": "Current HEAD, owner screenshot, owning source CSS and existing browser test read; optimistic CAS push; no new runtime yet."
+    "probe": "Current HEAD, owner screenshot, owning source CSS and renderer read; optimistic CAS write; CI881 pending initially."
   },
   "changes": [
     "tools/nl_content_c_runtime.js",
-    "tools/nl_imperial_design.css",
+    "tools/nl_art_d2.js",
     "tools/nl_royal_presentation_v3.css",
-    "qa/nl_source_barracks_browser.py",
+    "tools/nl_royal_presentation_v3.js",
+    "tools/nl_imperial_design.css",
     "docs/luna-final/NEXT_TASK.md",
     "tools/luna/final/production-state.json"
   ],
   "reused": [
     "Owner A02A-barracks.webp",
-    "CI877 native mapping and transaction evidence",
-    "Existing Barracks browser probe"
+    "Previous A02 single-sprite implementation and native Barracks probe",
+    "CI877 exact mapping/transaction evidence"
   ],
   "repeated": [],
   "evidence": [
-    "Owner screenshot and source confirm old portrait overlays native model. Removed portrait DOM and obsolete overlay CSS for Combat cards. Existing source bytes retained, single reference image for non-Combat records.",
-    "Distinct blue S, violet SS, gold SSS; labels and rank in flow, no gameplay or ranking threshold changes.",
-    "Existing exact source model, pixel hash, pose and state assertions preserved; now verify single canvas with no extra img.",
-    "CI877 exact native 225/225 and roll/Save PASS; ID18 list parity failed at that SHA. Later commits preserved."
+    "Owner screenshot and actual owning CSS/source inspected; changes scoped to Barracks.",
+    "Retained one native model per land card, 225 mapping and grade thresholds; enlarged art share and clear selection.",
+    "Preview-only 560x280 parade, three perspective rows and soft contact shadows, no combat renderer logic change.",
+    "Semantic stat bands, current resource values and existing controls, native reserve/army progress meters; finite transition based on real view/quantity changes, static aura replaces ambient particles.",
+    "Existing raster dock reused with scoped dimensions; no new files or assets."
   ],
   "visual": "open",
-  "visual_evidence": "Owner before screenshot; no after screenshot yet.",
+  "visual_evidence": "Owner before screenshot, no exact post-change native image yet.",
   "asset_complete": false,
   "remaining": {
     "browser": [
-      "Native A02A 1280x720 post-change image",
-      "B03 and unrelated prior gates remain open until current evidence"
+      "A02A exact native 1280x720 and existing tests",
+      "B03 ID18 and other prior gate statuses need current evidence"
     ],
-    "validation": "connector manual equivalent, no local native runtime or after screenshot"
+    "validation": "connector-only manual equivalent; no post-change local runtime; automatic CI only"
   },
   "options": [
     {
       "id": "A",
-      "action": "Inspect exact SHA A02A runtime image and fix observable visual defects",
+      "action": "Inspect exact native Barracks screenshots and address actual visual defects",
       "recommended": true
     },
     {
       "id": "B",
-      "action": "Review current B03 evidence without further changes",
+      "action": "Review latest B03 runtime evidence separately",
       "recommended": false
     }
   ],
