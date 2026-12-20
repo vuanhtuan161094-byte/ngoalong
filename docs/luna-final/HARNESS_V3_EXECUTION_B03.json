@@ -1,10 +1,10 @@
 {
-  "task": "B03 total runtime recovery and source atlas references",
-  "head": "60af65cebbd3458d3fce2652b0955bc3d7f0074b",
+  "task": "B03 runtime recovery and admitted source atlas receipt correction",
+  "head": "6d0aa4d2e6ddf1c06c92a347f371719b746a4976",
   "mode": "connector",
   "requested": "execute",
   "outcome": "changed",
-  "commit": "b99d1607293a3bcb9c84cb2495c877c06867d339",
+  "commit": "3022b6f4fde919578d9890b2aeb0eb2aefbb2bb0",
   "loaded": [
     "AGENTS.md",
     "docs/luna-final/NEXT_TASK.md",
@@ -17,26 +17,19 @@
   "access": {
     "read": "ok",
     "write": "allowed",
-    "probe": "HEAD branch, exact CI875 jobs, logs and artifacts retrieved; candidate tree and commit created through GitHub; canonical ZIP extracted and SHA256 independently verified; Chromium file navigation blocked by administrator"
+    "probe": "Exact branch, CI876 jobs/logs and current committed C1/C3 manifests read; prior canonical artifact available; local Chromium file and HTTP navigation blocked by administrator."
   },
   "changes": [
-    "tools/nl_royal_presentation_v3.css",
-    "tools/nl_royal_presentation_v3.js",
-    "tools/nl_hero_systems_v1.js",
     "qa/nl_a02a_recruit_browser.py",
-    ".github/workflows/ngoalong-qa.yml",
-    "qa/nl_full_options.py",
-    "qa/nl_player_guide_browser.py",
-    "docs/art/troop_sprite_recovery_20261214.json",
     "tools/luna/final/production-state.json",
     "docs/luna-final/NEXT_TASK.md",
-    "docs/luna-final/JOURNEYS.csv",
-    "docs/V1_MASTER_CHECKLIST.md"
+    "tools/luna/final/production.py"
   ],
   "reused": [
     "CI869 run 50583074988 shallow-checkout failure",
     "CI875 run 50628822854 job 156223184860 artifact 17368727578 canonical artifact 17368061482",
-    "C1/C3 admitted batch manifests and C6 pose ledger"
+    "C1/C3 admitted batch manifests and C6 pose ledger",
+    "CI876 job 156244195164: before SHA fetch succeeded, production.py selftest line 111 AssertionError; no build"
   ],
   "repeated": [],
   "evidence": [
@@ -46,10 +39,13 @@
     "Inspected native FULL-hero-troops and B03 fresh roll settled PNGs 1280x720: oversized raster icon overlays retained slots; constrained icon and reparented trigger into title flow; candidate unverified",
     "Search exact stable-ID precedence candidate; no filters or transactions bypassed",
     "225 source ledger bindings; six C6 source atlas pose references linked to already-admitted original atlas/hash; separate master and runtime identity remain open",
-    "CI869 exact event-before commit missing from shallow checkout; candidate fetch only missing event SHA in existing workflow; no gate disabled"
+    "CI869 exact event-before commit missing from shallow checkout; candidate fetch only missing event SHA in existing workflow; no gate disabled",
+    "Corrected prior atlas receipt missing required asset_batch, C1 admitted schema and C3 admitted reference; no asset bytes changed. Admission still verifies all committed manifests; no owner acceptance.",
+    "Moved existing 225-ID native read-only sweep before roll and write map before assertion; same strict exact mapping and ledger check. ID18 failure retains PNG and dataset diagnostic; no bypass.",
+    "Production selftest now reports execution errors while retaining same assertion."
   ],
   "visual": "open",
-  "visual_evidence": "CI875 original screenshots inspected; uneven sprite fidelity and roster overlay; no post-fix screenshot or owner Beauty Gate",
+  "visual_evidence": "CI875 1280x720 prior screenshots only; CI876 no new build or browser evidence.",
   "asset_complete": false,
   "remaining": {
     "six_ids": [
@@ -62,12 +58,11 @@
     ],
     "classification": "admitted original atlas references; exact runtime sweep and independent per-ID master acceptance pending",
     "browser": [
-      "recruit Enter candidate unverified",
-      "guide Training root unresolved; existing failure diagnostics",
-      "B03 reopen candidate unverified, downstream ID18 parity and full sweep not reached",
-      "city-subviews root unresolved; existing count diagnostic and raster-compatible icon assertion"
+      "CI875 four failures remain unverified after prior candidate repairs",
+      "ID18 parity still unverified",
+      "CI876 preflight receipt correction requires next exact-SHA run"
     ],
-    "validation": "manual equivalent; canonical HTML bytes verified, local Chromium file navigation blocked; no post-fix CI; production.py checkout not executed"
+    "validation": "Connector-only manual equivalent; new CI not yet validated. No post-fix image or 225/225 runtime sweep result. Local browser HTTP/file blocked."
   },
   "options": [
     {
@@ -80,5 +75,10 @@
       "action": "Inspect admitted six C6 atlas cells and exact runtime rendering, no new asset generation",
       "recommended": false
     }
+  ],
+  "asset_batch": "docs/art/asset-persistence/NL_TOTAL_C1.json",
+  "asset_batches": [
+    "docs/art/asset-persistence/NL_TOTAL_C1.json",
+    "docs/art/asset-persistence/NL_TOTAL_C3.json"
   ]
 }
