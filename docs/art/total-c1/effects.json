@@ -1,0 +1,49 @@
+{
+  "groups": {
+    "A05": [
+      "27",
+      "74",
+      "147",
+      "163",
+      "184",
+      "238",
+      "281",
+      "298"
+    ],
+    "A08": [
+      "20",
+      "47",
+      "85",
+      "87",
+      "158",
+      "160",
+      "225",
+      "243",
+      "304",
+      "450"
+    ],
+    "A09": [
+      "42",
+      "44",
+      "86"
+    ],
+    "A10": [
+      "45",
+      "91",
+      "207",
+      "284"
+    ]
+  },
+  "phase": "physical basic attack, contact only; preserve charge, skills and secondary cue. Candidate, not active",
+  "grid": [
+    4,
+    4
+  ],
+  "cell": 512,
+  "frames": 16,
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "reason": "familyPair in tools/nl_art_d2.js has no distinct hammer, bolt, boomerang or cannon impacts. Derived from troop names. Review before activating."
+}
