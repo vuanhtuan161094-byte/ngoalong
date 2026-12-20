@@ -1,46 +1,78 @@
 {
-  "task": "B03 UI runtime audit",
-  "head": "c3f2c5d825470042aa50b83f9401b6503ff378a4",
+  "task": "B03 recovery: project state sync and CI runtime contract repairs",
+  "head": "fc6c56ca61b83bc3acac4b6d22d42ca9e70306bb",
   "mode": "connector",
-  "requested": "review",
-  "outcome": "verified",
+  "requested": "execute",
+  "outcome": "changed",
+  "commit": "e45f5ca5b3bd96e6653f635347c5d6575c6ab1ca",
   "loaded": [
     "AGENTS.md",
     "docs/luna-final/NEXT_TASK.md",
     ".agents/skills/registry.json",
     ".agents/skills/ngoalong-luna-final/SKILL.md",
     ".agents/skills/game-ui-studio/SKILL.md",
-    ".agents/skills/game-production-toolchain/SKILL.md"
+    ".agents/skills/game-production-toolchain/SKILL.md",
+    "docs/art/ASSET_PERSISTENCE_GATE.md"
   ],
   "access": {
     "read": "ok",
     "write": "allowed",
-    "probe": "GitHub get_repo permissions admin/pull/push=true; fetch_commit branch HEAD c3f2c5d8; source reads successful"
+    "probe": "get_repo pull/push/admin true; branch HEAD fc6c56ca; GitHub tree and code commit created; local git ls-remote failed DNS, /mnt/data no checkout"
   },
+  "changes": [
+    "tools/luna/final/production-state.json",
+    "docs/V1_MASTER_CHECKLIST.md",
+    "docs/luna-final/JOURNEYS.csv",
+    "docs/luna-final/NEXT_TASK.md",
+    "qa/nl_source_barracks_browser.py",
+    "qa/nl_premium_browser.py",
+    "qa/nl_hero_ui_routes.py",
+    "tools/build_ngoa_long_items_v1.py",
+    "tools/nl_item_art_family.js",
+    "qa/nl_equipment_art_browser.py"
+  ],
   "reused": [
-    "CI848 run 50222970193; job 154895249031; artifact 17195041248"
+    "CI868 run 50521555578 job 155888150732 artifact 17324771183",
+    "ledger docs/art/troop_sprite_recovery_20261214.json and current runtime/test source"
   ],
   "repeated": [],
   "evidence": [
-    "CI848 overall failure; 11 native B03 assertions PASS; exact ID16 model dta02_16 c03Painted=9, retained slot PASS",
-    "ZIP commit-sha.txt c3f2c5d825470042aa50b83f9401b6503ff378a4; index-sha256 receipt 0a4bc5c130fef30323a8b7bb1ba6b9fb584ffaad27b7e2b3a5b1d37a0d050382; four actual PNG inspected at 1280x720"
+    "CI868 B03 native fee/roll/reveal/switch/reload and exact ID16 PASS; 225 mappings, 219 original-source-id, 6 shared; ID18 display parity timeout",
+    "ID61 ledger master_a01_a02_61 supersedes INF04; exact ID/portrait and painted card/stage tests retained",
+    "NLH_UX_GROUPS six explicit IDs and inheritance owns destiny; fixed obsolete count and route helper",
+    "Warehouse runtime 1416 rows, 15 representative, 488/488 decode, wrong nl-v3-rebirth-pill. Runtime item is project SIMULATED; add matching presentation identity and force project-original existing ore family; strict unique/count/decode/no wrong/Save assertions preserved",
+    "Production-state historical economy/release pointers preserved; checklist overlay and all 11 journey statuses reflect exact evidence"
   ],
   "visual": "open",
-  "visual_evidence": "CI848 exact variant, two slots, quote, pending: color/zero deltas improved; flat panels and repeated small labels remain; no owner acceptance",
+  "visual_evidence": "CI868 artifact metadata known, PNG not inspected; no Beauty Gate",
+  "asset_complete": false,
+  "remaining": {
+    "six_ids": [
+      86,
+      199,
+      203,
+      223,
+      224,
+      281
+    ],
+    "source_search": "prior Downloads/Factory search recorded in NEXT_TASK; current Project/Library search returned old HTML only, no verified replacement masters; no asset changes",
+    "browser": [
+      "recruit Enter",
+      "guide Training",
+      "ID18 display parity",
+      "city-subviews"
+    ],
+    "validation": "manual equivalent only; production.py not executed on checkout, no post-fix CI result; no screenshots inspected"
+  },
   "options": [
     {
       "id": "A",
-      "action": "Resume B03 asset-first composition on current evidence; no repeat CI848 capture",
+      "action": "Inspect next automatic exact-SHA CI and resolve remaining actual B03/runtime defects; only verified source masters",
       "recommended": true
     },
     {
       "id": "B",
-      "action": "Inspect CI848 runtime and mockup only; no source changes",
-      "recommended": false
-    },
-    {
-      "id": "C",
-      "action": "Owner-authorized B03 dedicated art assets under scoped ART HOLD release",
+      "action": "Recover verified six originals from owner existing source archives, no new art",
       "recommended": false
     }
   ]
