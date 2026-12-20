@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C25",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C25_Stages",
+      "master": {
+        "path": "source_archive/ngoalong/total_c25/render.cjs",
+        "sha256": "ef17c1cc0c602d550430546dd212cd7a202f0786bc3712d54f68b9d5874e7d75",
+        "kind": "original",
+        "provenance": "Original Canvas motion source using C23 geometry"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c25/Stage1.webp",
+          "sha256": "b66aa6db72b5f7e9a18cd942cbb7abea7d2af481847c2c8a10bcbd3b24c498f7"
+        },
+        {
+          "path": "assets/ngoalong/total_c25/Stage2.webp",
+          "sha256": "37cc665fed48c74290a0c80c62ba8c67ce9c6fe06181bcf2aaadf5a84cc87727"
+        },
+        {
+          "path": "assets/ngoalong/total_c25/Stage3.webp",
+          "sha256": "69e496fe503b1d444ace380bb5593af45fdb1b82ca98714c7b50f792ceb399d4"
+        },
+        {
+          "path": "assets/ngoalong/total_c25/Stage5.webp",
+          "sha256": "8b42b8ff6ba09b11bb4ae3393dc940de9e4ae1d70f4313de5d35ec41241ede64"
+        },
+        {
+          "path": "assets/ngoalong/total_c25/Stage6.webp",
+          "sha256": "5f5d05277dc2bb3bfc5a74b9db88e4b8092c475bd8dcb36e41aed200954c8c55"
+        },
+        {
+          "path": "assets/ngoalong/total_c25/Stage7.webp",
+          "sha256": "ddb69b604d4150d6cc4d9aed30b58867d5016110227cdadff7815e60666d9d4e"
+        },
+        {
+          "path": "assets/ngoalong/total_c25/Stage8.webp",
+          "sha256": "2e645ff389c9aae9b9471fb75f973c36de0dfbf43c42ef6a59ba445dcf7e55c4"
+        },
+        {
+          "path": "assets/ngoalong/total_c25/StagePURPLE.webp",
+          "sha256": "6395c13dbd97aa8f8dae58e65ddd89cf0a796bab41e50998c316660a5fca93b4"
+        },
+        {
+          "path": "assets/ngoalong/total_c25/StageORANGE.webp",
+          "sha256": "fd8ee2f3045c3c5d4e751647eb8510e5cd6fcd3f5571f9c45552637e80ec768e"
+        },
+        {
+          "path": "assets/ngoalong/total_c25/StageGOLD.webp",
+          "sha256": "eab560a67c8c25ecc6531864b8c56d58b21f330795513348e38e3a34acfebf09"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c25_bindings.json",
+          "sha256": "6f555ae030ee8c331c4c2366ab6e5edb85a4405bbe6d13aacf267d33c7dd10f9",
+          "token": "assets/ngoalong/total_c25/Stage1.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c25_bindings.json",
+          "sha256": "6f555ae030ee8c331c4c2366ab6e5edb85a4405bbe6d13aacf267d33c7dd10f9",
+          "token": "assets/ngoalong/total_c25/Stage2.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c25_bindings.json",
+          "sha256": "6f555ae030ee8c331c4c2366ab6e5edb85a4405bbe6d13aacf267d33c7dd10f9",
+          "token": "assets/ngoalong/total_c25/Stage3.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c25_bindings.json",
+          "sha256": "6f555ae030ee8c331c4c2366ab6e5edb85a4405bbe6d13aacf267d33c7dd10f9",
+          "token": "assets/ngoalong/total_c25/Stage5.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c25_bindings.json",
+          "sha256": "6f555ae030ee8c331c4c2366ab6e5edb85a4405bbe6d13aacf267d33c7dd10f9",
+          "token": "assets/ngoalong/total_c25/Stage6.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c25_bindings.json",
+          "sha256": "6f555ae030ee8c331c4c2366ab6e5edb85a4405bbe6d13aacf267d33c7dd10f9",
+          "token": "assets/ngoalong/total_c25/Stage7.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c25_bindings.json",
+          "sha256": "6f555ae030ee8c331c4c2366ab6e5edb85a4405bbe6d13aacf267d33c7dd10f9",
+          "token": "assets/ngoalong/total_c25/Stage8.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c25_bindings.json",
+          "sha256": "6f555ae030ee8c331c4c2366ab6e5edb85a4405bbe6d13aacf267d33c7dd10f9",
+          "token": "assets/ngoalong/total_c25/StagePURPLE.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c25_bindings.json",
+          "sha256": "6f555ae030ee8c331c4c2366ab6e5edb85a4405bbe6d13aacf267d33c7dd10f9",
+          "token": "assets/ngoalong/total_c25/StageORANGE.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c25_bindings.json",
+          "sha256": "6f555ae030ee8c331c4c2366ab6e5edb85a4405bbe6d13aacf267d33c7dd10f9",
+          "token": "assets/ngoalong/total_c25/StageGOLD.webp"
+        }
+      ]
+    }
+  ]
+}

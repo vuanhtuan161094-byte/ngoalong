@@ -1,0 +1,566 @@
+{
+  "schema": 1,
+  "order": "left to right, normalized time, alpha blend centered on C10. Select only recorded rank and awakening; no timing changes. C23 stills are separate previews.",
+  "sheets": {
+    "1": {
+      "path": "assets/ngoalong/total_c25/Stage1.webp",
+      "columns": 12,
+      "rows": 1,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "sha256": "ff48a8be926e98d14d795346f3e53da53a730fe0efa2e81f9f51126b0af1c432"
+        },
+        {
+          "index": 1,
+          "sha256": "b280822fe6b3acfd6426d83f932b88b31bec0afcb0d94866f944fa5f5918f8b3"
+        },
+        {
+          "index": 2,
+          "sha256": "8c503e482edd59cb806c6ea1d808c679986a047589d0e89c0af44afa2dee3ee9"
+        },
+        {
+          "index": 3,
+          "sha256": "10b3829b1a583c87bfb90991bf13f5a4f599f5bcb1d2db8735187c1b6cd0f61c"
+        },
+        {
+          "index": 4,
+          "sha256": "b7a0423c08b1528a5555fd0866759c4b5b3e0cd6381c2d2c954cd790f89164bd"
+        },
+        {
+          "index": 5,
+          "sha256": "a1d5ab2e8944b5667e8dcd94fa6ed49ce805498b477db8af5f4124fbf6bc835e"
+        },
+        {
+          "index": 6,
+          "sha256": "d671ab8cd573b798d0f93b8ba8cc0a5161a43b8c4494ca16ffcfd43c9a19aadb"
+        },
+        {
+          "index": 7,
+          "sha256": "5b73398138f96833f2c6a6c31e28afba2881cb5e76e21d3cc56a5acc0d5f1e0b"
+        },
+        {
+          "index": 8,
+          "sha256": "6f88d8278b6109a63c03ec8146679328bfa5552cd70857721bf6aeba6af604ea"
+        },
+        {
+          "index": 9,
+          "sha256": "2c030ae54f252238740a31a8db67abac8418fa490a142aee0ba3905766cf869a"
+        },
+        {
+          "index": 10,
+          "sha256": "b6b6228085ed798143f75ac6cf8bb398ea88c29c299dd7e5b098ce1a1648cd9a"
+        },
+        {
+          "index": 11,
+          "sha256": "ebcba3b1890d9e7c61c920b7070416eafbf8a56e8e79498ee91263177885baec"
+        }
+      ]
+    },
+    "2": {
+      "path": "assets/ngoalong/total_c25/Stage2.webp",
+      "columns": 12,
+      "rows": 1,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "sha256": "7b6bfd0ecfe96dd91c7ded102c78941ecae0b101dee36b999aebf9b5652582f1"
+        },
+        {
+          "index": 1,
+          "sha256": "b686e9c3117f799a554d22a2ce424a1611874cfd7e5a1bdc3efdd109392beede"
+        },
+        {
+          "index": 2,
+          "sha256": "c36a0386f69411f72b482f2523feea50ffe58829fa6f9f7985e6adbae63c19db"
+        },
+        {
+          "index": 3,
+          "sha256": "8475b853ea832c5f93bb7bb51692b18ac51aa2abcc61ddcdf74d025d8d8de62c"
+        },
+        {
+          "index": 4,
+          "sha256": "6d6cc59f8b20991619fdfb490fba9887bb750c6e10d140877be9e24fa2b6c2d6"
+        },
+        {
+          "index": 5,
+          "sha256": "a852dab82aa11bbaa0840f0b34757ff1e654fe55f473d2f92c66676d25226f5e"
+        },
+        {
+          "index": 6,
+          "sha256": "e9c3c8c28039a116f8275ea1f14bd0c1e8360a33e7d6146e9efeb64856a7da4a"
+        },
+        {
+          "index": 7,
+          "sha256": "2943f5f2dba7291e9a1e53c1db8a63d750818d5d13cc931b182d0be8813da6d5"
+        },
+        {
+          "index": 8,
+          "sha256": "03a7068bf86a7cc3206a09117b01045797225da10077e04b0377dda386be4b4e"
+        },
+        {
+          "index": 9,
+          "sha256": "5a5d05d9b327720bbfebe4f996a421bf92230f8aee9422eac44c6117b5e4bf07"
+        },
+        {
+          "index": 10,
+          "sha256": "deeb87537d58653e9057df1226e324e2c7f848c4b8721b76bfa89cf1ebcef8db"
+        },
+        {
+          "index": 11,
+          "sha256": "05645eb5662a64a84bdec2f8f3342760168abe25db9f07de0965a016a3a9af93"
+        }
+      ]
+    },
+    "3": {
+      "path": "assets/ngoalong/total_c25/Stage3.webp",
+      "columns": 12,
+      "rows": 1,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "sha256": "9b76f411e3ccbabd65edbe149f6ef95a3b54f9c4769be4a8f9e83728e7b66241"
+        },
+        {
+          "index": 1,
+          "sha256": "b1f07d0b30c1b47be4f3dba9edc1feb7805f0617ee1a1ac6b52212f7a145a893"
+        },
+        {
+          "index": 2,
+          "sha256": "3c774d76ec6ae1e6bcade67e62fcc9b1203ca67b0ffc220481d2cb81d3f6e2c8"
+        },
+        {
+          "index": 3,
+          "sha256": "70776160a19f662cc79eeaed386db7bb403f3110762e19b0471b5dd187a094ea"
+        },
+        {
+          "index": 4,
+          "sha256": "bdf93e43385f8ae08799b41bc85435bd537c5d32124ee376d8cf219fe8c66534"
+        },
+        {
+          "index": 5,
+          "sha256": "1dce13724db2892ea43921910b822c93767c5c4b01b13ed86b16add35fa20802"
+        },
+        {
+          "index": 6,
+          "sha256": "1d09ba0e190a690392dca3ca059c98592d6e290c6e22b5759577459cfd74003a"
+        },
+        {
+          "index": 7,
+          "sha256": "e4a1dd22d2b54eee4f2bc8de4a8adcfc74d870702311ac021f6066ee86ef261b"
+        },
+        {
+          "index": 8,
+          "sha256": "d7d253a6bfa4d85e75596736e65344e5edd5c30419d23dad7e36cfaafc05c5c7"
+        },
+        {
+          "index": 9,
+          "sha256": "3a6fe2f303303a1556cd8709cba268b2fda94f55c7d0821dcd08398f2a6bda0e"
+        },
+        {
+          "index": 10,
+          "sha256": "6a21e12ff2dfeed54e01138b1c352ec02a7641764810d180424f58d00817f1e2"
+        },
+        {
+          "index": 11,
+          "sha256": "5aca4c5da78c7dacca455bb588ad2b325e308667f8821759f486975e4178db8b"
+        }
+      ]
+    },
+    "5": {
+      "path": "assets/ngoalong/total_c25/Stage5.webp",
+      "columns": 12,
+      "rows": 1,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "sha256": "5590d643b1b1418b8d3467153fde0f732c2a3b65ef1dff5b012104a797b6b4d9"
+        },
+        {
+          "index": 1,
+          "sha256": "76ddf596535c1c60b58b00be5233703baaa3a1c02e7037819c9ed38eca0e7f83"
+        },
+        {
+          "index": 2,
+          "sha256": "2fb84ff7ac5205b5d2a20007cc01a5434dc75d4b99f4553161aa6d0caecd4737"
+        },
+        {
+          "index": 3,
+          "sha256": "f8f604f60599bf44e4830fa9002c38a24ad2e84f61604fd28c1ffb3475d0a6af"
+        },
+        {
+          "index": 4,
+          "sha256": "9defb3ad75e839446de0b72ead69c35edbfcf665375cd78387ba1affefa67309"
+        },
+        {
+          "index": 5,
+          "sha256": "15031d0975ca4aa5707d5529c4924320bb685ca3c8a8aaa136d372ac5838ddba"
+        },
+        {
+          "index": 6,
+          "sha256": "c8beef1d15360c0007c41a5d5d9f321269240aa91e84747f4bc1b75d51fa589e"
+        },
+        {
+          "index": 7,
+          "sha256": "26e5ec8e7c984732b5baf703a26c2f399c1be3d6ffcf8686733af02c385224c9"
+        },
+        {
+          "index": 8,
+          "sha256": "3d72172c8c60b5902f0f6cb39103992b53308f956fd31c1c6f5bd1cd20c36d42"
+        },
+        {
+          "index": 9,
+          "sha256": "354e5d36c109d7430fb2b4fea6cbb3136d9c9909891fc962e6d778983aa04b28"
+        },
+        {
+          "index": 10,
+          "sha256": "7be0a9aae3138345c25492c3cb88e79b837f34c4ec3f72da60845555676f93ba"
+        },
+        {
+          "index": 11,
+          "sha256": "0c84a7b9c2ddd70092175f8018216054097b2a0b136c62019d5e060fe39e3683"
+        }
+      ]
+    },
+    "6": {
+      "path": "assets/ngoalong/total_c25/Stage6.webp",
+      "columns": 12,
+      "rows": 1,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "sha256": "a31c3e6b8219b537bda7abfb74c204a60b6497997faa79ebd9cc319a17282e77"
+        },
+        {
+          "index": 1,
+          "sha256": "44b1e238ef9b1c9294772944c8814c44208c23d953fb9c9b77c47d0991a1d0fd"
+        },
+        {
+          "index": 2,
+          "sha256": "07711826425d87d8d4061197acf07ec914e64f4623f1017e52f8a77a83c93e53"
+        },
+        {
+          "index": 3,
+          "sha256": "3b32764c545ecf8b142bd78c0d1b3031dcc5f7f83b838df5bbebb7c723f3549a"
+        },
+        {
+          "index": 4,
+          "sha256": "03aa969839e474189793fb0a24c8a3f039f828826a14abd9a22885dece5be65a"
+        },
+        {
+          "index": 5,
+          "sha256": "1ca1aa24cee7ff44c3f87118bc760e65976dfffe17d5a29fbfce617c4fdcb2a4"
+        },
+        {
+          "index": 6,
+          "sha256": "89c3ed6101f03d88df8a837999435488918294079a13fad9e68a8af7d06b4cbd"
+        },
+        {
+          "index": 7,
+          "sha256": "fc37b354992dc462970d4b10941ac932fc883b61ba504f5302c7912171464f83"
+        },
+        {
+          "index": 8,
+          "sha256": "b1bbfc971cb18963aeef39fb5ce1938e6699ea945f021b392a0bb0b7cf7f9050"
+        },
+        {
+          "index": 9,
+          "sha256": "b3124af848eb687047cb81a2455902e7d7d30be4432783259fcc5bde8b99f61f"
+        },
+        {
+          "index": 10,
+          "sha256": "9a01db1c74e5e1bd0529610f04aa0ea23f2078284e41fb359f5e7ad6b684c303"
+        },
+        {
+          "index": 11,
+          "sha256": "60eb6b4cade46719dc45ea1f4a19fa7967b1e5d660f8344e0a19f047c71c618c"
+        }
+      ]
+    },
+    "7": {
+      "path": "assets/ngoalong/total_c25/Stage7.webp",
+      "columns": 12,
+      "rows": 1,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "sha256": "965eeed1437b2f9a2c76a3d035fd20beb3437e73fde79f5d27ca00c411f3effb"
+        },
+        {
+          "index": 1,
+          "sha256": "6ab666ee752e6dc81238f46707a45e22721e158648d79517efcb6c6a14310c07"
+        },
+        {
+          "index": 2,
+          "sha256": "59193b50f11994ce30d298a7eed5ece68914f1e55c876e7e672fc88793b6c250"
+        },
+        {
+          "index": 3,
+          "sha256": "faf253a17edda4c4682b65f6c7d18da000eb2dc705b47e1d4afdfa7814b879a0"
+        },
+        {
+          "index": 4,
+          "sha256": "15d5bcfd4bcf47c187120245e390c215a4094d13d637d1b5fc6df912cac27d34"
+        },
+        {
+          "index": 5,
+          "sha256": "f85a0a546d5ac4c15eb5ec38fc8e6e7916e72f827b679c43d50758b374c7baf3"
+        },
+        {
+          "index": 6,
+          "sha256": "5e2af4a13782ea871101779153a3b3b7b28fc6ab080be6b5a687032ee6d8ae8b"
+        },
+        {
+          "index": 7,
+          "sha256": "7af8011adbee0d70885de60ae2d59443b145f1b1ef50af203aebf7d8f2778f98"
+        },
+        {
+          "index": 8,
+          "sha256": "215db9e2e4acea51561da7051eef445a698fd41783f6443f0fe0a8ccf0b47a70"
+        },
+        {
+          "index": 9,
+          "sha256": "92d86c684029c67eaafa1f099f2b157320b16e0dfcbec4fdf2a5304f21bc7d32"
+        },
+        {
+          "index": 10,
+          "sha256": "02995dc8bf64aa8b879b385f515651e4f14c1d11a754fc4cd9d8c956b529592d"
+        },
+        {
+          "index": 11,
+          "sha256": "795c05d469d352231194f6beb5d231d6b4d18cdc883fb7f27a83f257cc50d4b8"
+        }
+      ]
+    },
+    "8": {
+      "path": "assets/ngoalong/total_c25/Stage8.webp",
+      "columns": 12,
+      "rows": 1,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "sha256": "162452828bdbe5ed6817aeab2b5b18748ddfad5af178b6f1fc59ed9d8093861b"
+        },
+        {
+          "index": 1,
+          "sha256": "822973a42b057c71984ba894d89ee779df961cbc48d7b80331932f054455959b"
+        },
+        {
+          "index": 2,
+          "sha256": "176d43885c78100f3f652caf27e4dbec0312713a23b25221bcc79ebb1d7a5453"
+        },
+        {
+          "index": 3,
+          "sha256": "8026940fcf1b0611ba9f78d5ca9e111e6a5e1ab4094e54a9bc019f4830242414"
+        },
+        {
+          "index": 4,
+          "sha256": "6234fc7d599edcec2602f8c3f01851022d32b09ac08f9c56fdb46640aa53fdde"
+        },
+        {
+          "index": 5,
+          "sha256": "ebdde6d619dbf137898b6bfd42cf64bbf615729133ae141a16dfa0bf009d8068"
+        },
+        {
+          "index": 6,
+          "sha256": "e8cbec7b6c8d9dc726a976336704b89ecf6f6330d14dc50a662146518726596a"
+        },
+        {
+          "index": 7,
+          "sha256": "4aae74b9d85c154c5372d6bf17ee8bc10dbef51406841f03be7e626fe62b582f"
+        },
+        {
+          "index": 8,
+          "sha256": "7494e46b887a70c1b5a48603517f36e963b635e883d9759f4a1bcdf84c7b8e13"
+        },
+        {
+          "index": 9,
+          "sha256": "1afea1e14c96e3d1df1b866ce21b9afbeefe0cd6656adaa237a7171a26442b65"
+        },
+        {
+          "index": 10,
+          "sha256": "84684d768e580f551a5f1c14e8131424949a59533589ac9ba045296d289c3223"
+        },
+        {
+          "index": 11,
+          "sha256": "6b201327bbcd5cde7b2d937c87e5d09a0859fe8ebdef40ca86d5342bd937302e"
+        }
+      ]
+    },
+    "PURPLE": {
+      "path": "assets/ngoalong/total_c25/StagePURPLE.webp",
+      "columns": 12,
+      "rows": 1,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "sha256": "2d274af4ec29e1203814b60e7c42985e554549a9f399c867385e01c0b23cb4b9"
+        },
+        {
+          "index": 1,
+          "sha256": "08e84e7e1f5a5b048b1599edd7ad081bbdb684305a92c32172ca56ef28049a2f"
+        },
+        {
+          "index": 2,
+          "sha256": "1cca4bf6b7d9a15967aae206deee697fb6312e6232886f584d85a4c97fb5828a"
+        },
+        {
+          "index": 3,
+          "sha256": "3ea10eb5f1448521a3963813d344d1ca8d49b1b6f1075c2722f6695e08156f10"
+        },
+        {
+          "index": 4,
+          "sha256": "11b90faad6f57c1561a3540c37e2941907534dca7473710a3afdeb65d07b7d79"
+        },
+        {
+          "index": 5,
+          "sha256": "f400f76ec86d8ad88ea7ec4a776dc2ed9dd28219d1b1540f20d067b2091994ab"
+        },
+        {
+          "index": 6,
+          "sha256": "d9b5ee04336e5fdf5759ff4856b826b77bc561be4f97a5c18d13e51d509b16c1"
+        },
+        {
+          "index": 7,
+          "sha256": "f2385541250c7a2a4eccae3d8cefbcf6a70106cacf0252ef4b404e101514b961"
+        },
+        {
+          "index": 8,
+          "sha256": "374e382f7c1dba590e8f7efc290210ebc2f95033cafa5f683fb386101a3aa5c9"
+        },
+        {
+          "index": 9,
+          "sha256": "b8ee4c2e905232d6da016a304fc6f2741b6d37eff6db8d149eb23adf70e4e373"
+        },
+        {
+          "index": 10,
+          "sha256": "cbcce9d6000896f3e95b596a8849aa8a6209d39b69c8668c8f93946e7c3e1122"
+        },
+        {
+          "index": 11,
+          "sha256": "4fbddf305295051abb8698ea5dd2f0dd888c4453f53ebed0d7f778346689877f"
+        }
+      ]
+    },
+    "ORANGE": {
+      "path": "assets/ngoalong/total_c25/StageORANGE.webp",
+      "columns": 12,
+      "rows": 1,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "sha256": "87a61f022d0950fddfb1401f246fde644e2e2b6996df828cfda532032ad7146e"
+        },
+        {
+          "index": 1,
+          "sha256": "948e2ea552ce8957fde72b69d3328ed35992de4d2f7d6c646994b91326204f5e"
+        },
+        {
+          "index": 2,
+          "sha256": "b9584f9e8187f68f745236d9387617a2925973b4e7827f72aa3b58c1ee512ebf"
+        },
+        {
+          "index": 3,
+          "sha256": "c37f4df2261eca0226bb833fb9267672214d83ef72de6c898bee4ee1d1e8295b"
+        },
+        {
+          "index": 4,
+          "sha256": "93c5204e07f1e80e4b8beaee2a2ea603d61823c5615a8f62cc2d3b987a0a6b85"
+        },
+        {
+          "index": 5,
+          "sha256": "b645ee30a252bd17fcd9671c02702a2e60799e3406a7d1220648aac6608df9ee"
+        },
+        {
+          "index": 6,
+          "sha256": "2e40b30a536d7f4c99c5b2b9ffb2ab16839915fff408a4698d5c4dcd7ba5a5ea"
+        },
+        {
+          "index": 7,
+          "sha256": "c0a8908adb2619abb128077286b09609817a9c95f4a9e35ea053e4b8e32205e5"
+        },
+        {
+          "index": 8,
+          "sha256": "9ce0edd94166ba9efb63b96a8943cb5d211509f7b0e54c544a7e711bd0dfb941"
+        },
+        {
+          "index": 9,
+          "sha256": "2edaa39c81405a9e9b7cc07d46c7dd6fb3971756c59a0595d5afccfb3b3aeb87"
+        },
+        {
+          "index": 10,
+          "sha256": "32904d60a855c45808ef5577083e7075180df7b00de8d69eba0ac0ccf03fd856"
+        },
+        {
+          "index": 11,
+          "sha256": "f9c4379409e2100359d44cc3dbc6015ae5cc26d67224a068cacd4bbb92611b1c"
+        }
+      ]
+    },
+    "GOLD": {
+      "path": "assets/ngoalong/total_c25/StageGOLD.webp",
+      "columns": 12,
+      "rows": 1,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "sha256": "32d263883e29789b1a495fbb5f3681a039b1bf24e19801f244b488506e4e1880"
+        },
+        {
+          "index": 1,
+          "sha256": "26942a74e4308b203413e391c15a82c86d21da2608a7cdfba7edfd51dc06fad3"
+        },
+        {
+          "index": 2,
+          "sha256": "8da5d14e9db0d80bc552a388a000d813fb435da7dfe6080983969992696528b1"
+        },
+        {
+          "index": 3,
+          "sha256": "75cf08a2af6488c0b557343a9ef76c60339276269cc4b7f5d9a082d40e03d09d"
+        },
+        {
+          "index": 4,
+          "sha256": "c538bb4b3ff3e00db9cdb8858de75de5dd0703d79645b0c221d7d011c1dbd730"
+        },
+        {
+          "index": 5,
+          "sha256": "1aaa5d8058c5e3425e50f38dace97ce865ad78ad61f3a39be2368e0d6fb5eedd"
+        },
+        {
+          "index": 6,
+          "sha256": "a68ab643ef68f7623856f157565927f174a039396b7f11c6e5a9ca0818f28f65"
+        },
+        {
+          "index": 7,
+          "sha256": "68fe93b06ed705a6a5042e1365f2fde6a4fae2b79fd88c5c968848c2cedaa73f"
+        },
+        {
+          "index": 8,
+          "sha256": "c2a90181a2f5ef166ccc3253f09384c04296458f21da3bf8b18d1abb2d32a937"
+        },
+        {
+          "index": 9,
+          "sha256": "80c469caf1bfcbeaf1f08918d0db2b8999cbb8f7d1eda740496c42ef48743ce8"
+        },
+        {
+          "index": 10,
+          "sha256": "4d6be1b99cfc19f96339455994071517c03069c43e9801dfb494ac7af9a21c59"
+        },
+        {
+          "index": 11,
+          "sha256": "b7aa94955916e05974664df49891cd11b027b3dbb405a6db0d89e5f595956c4d"
+        }
+      ]
+    }
+  }
+}

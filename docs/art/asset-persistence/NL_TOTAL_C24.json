@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C24",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C24_MINI",
+      "master": {
+        "path": "source_archive/ngoalong/total_c24/MINI.png",
+        "sha256": "464177e5ef237db6a74668be35ffdce41369c10d68f014a926957dc6e298d796",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c24/MINI.webp",
+          "sha256": "c0af4ccc0177dd8872cb15b0dc6f77bbfce00b0a136385a0ba29b8505449d4a8"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c24_bindings.json",
+          "sha256": "7b0aeeb3bc45e96b24b61b86df3927a471fb7c52c8b7777448d5465d86586840",
+          "token": "assets/ngoalong/total_c24/MINI.webp"
+        }
+      ]
+    }
+  ]
+}

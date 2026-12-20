@@ -1,0 +1,273 @@
+{
+  "schema": 1,
+  "order": "row major zero-based",
+  "sheets": {
+    "STATS": {
+      "path": "assets/ngoalong/total_c21/STATS.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 192,
+      "height": 192,
+      "cells": [
+        {
+          "index": 0,
+          "key": "critChance",
+          "rgbaSha256": "46fc10e6168eeec952d213fa00bf080ff2ce2682bf29831a16cb356862cd2ae7"
+        },
+        {
+          "index": 1,
+          "key": "critDamage",
+          "rgbaSha256": "7b099349bde3f73bfe99f47e0d612ce0aaff7b92b22859b7b839aa09abf0f2ca"
+        },
+        {
+          "index": 2,
+          "key": "critResist",
+          "rgbaSha256": "4d9c71919f828b245a4ee145a32822c23a865166c99c1d4eddec2dfe7e2028c4"
+        },
+        {
+          "index": 3,
+          "key": "damageReduction",
+          "rgbaSha256": "65d33fbd75409221d05791e44bb46b1a1cd1bd847fce98cf259f71a31f188b8f"
+        },
+        {
+          "index": 4,
+          "key": "healing",
+          "rgbaSha256": "d87a969c54fa65018226e3ce1de446358aa9a01bb09a251de1a503babb408a27"
+        },
+        {
+          "index": 5,
+          "key": "healBonus",
+          "rgbaSha256": "da60bc912e6fd1fcc28a07e364947db38c495296be817e7adcac2c6ce92f9271"
+        },
+        {
+          "index": 6,
+          "key": "shieldValue",
+          "rgbaSha256": "5b869001db1c013b9899253733d412b9e906be49d4b1a8016c65f902ab611ccb"
+        },
+        {
+          "index": 7,
+          "key": "trueDamage",
+          "rgbaSha256": "2079cabbf93236b506db173c67ff77b8bd997e5950ec59dbf521002c7dac0e30"
+        },
+        {
+          "index": 8,
+          "key": "initialMorale",
+          "rgbaSha256": "4e29e9a3213f1143850b25ff47068bc69258a9247c3c73eb1e08f40926c378db"
+        },
+        {
+          "index": 9,
+          "key": "moraleCost",
+          "rgbaSha256": "ca07327b7733048370ce59bb6240b0322063dbdee3318a1df767d4ab8854ae80"
+        },
+        {
+          "index": 10,
+          "key": "troopCount",
+          "rgbaSha256": "50b015a35454f0da71441f8b2fc9d2dc7382aa97529cb2fd9204a424f01d65b6"
+        },
+        {
+          "index": 11,
+          "key": "heroLevel",
+          "rgbaSha256": "12357bd84cff6372db9ddcda4c2d1dcbeb7b4f4d6a572839bd4bab8bbeeb91a0"
+        },
+        {
+          "index": 12,
+          "key": "exp",
+          "rgbaSha256": "2f77e640afd0111ac6849e317d7d4e046764ec780efe714c36cec8ba8bcd868b"
+        },
+        {
+          "index": 13,
+          "key": "quality",
+          "rgbaSha256": "71e11d5f2c5166e284e04fb9cb9d85cfaae87d0135e65aebf3683d9868c1ceed"
+        },
+        {
+          "index": 14,
+          "key": "turnCount",
+          "rgbaSha256": "7f36524b40d42f2b07c3f94c25244757a1ed798c845df5de273cdfa59ae6c924"
+        },
+        {
+          "index": 15,
+          "key": "cooldown",
+          "rgbaSha256": "e743b8164e705ef7fc020134298cd5aba64401723cfd46e000765602129da02c"
+        }
+      ]
+    },
+    "ORDERS": {
+      "path": "assets/ngoalong/total_c21/ORDERS.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 192,
+      "height": 192,
+      "cells": [
+        {
+          "index": 0,
+          "key": "move",
+          "rgbaSha256": "0133ae41fb9c42a77f90e180b0127d8f6534f63e771e3ad66d26628767ff3630"
+        },
+        {
+          "index": 1,
+          "key": "preview",
+          "rgbaSha256": "4d396349122729f794e12b96ccfc219f860ab660fe02cd5493170617dee65115"
+        },
+        {
+          "index": 2,
+          "key": "claimMilitia",
+          "rgbaSha256": "029e18100ea4b9544175f08af1fe8a286acfbb8871dcf2c18019185de1e1f0a8"
+        },
+        {
+          "index": 3,
+          "key": "garrison",
+          "rgbaSha256": "64e4cf386b5a74ddfb17158d0de036f589a2d61e511a2fbdb895b6bca1934782"
+        },
+        {
+          "index": 4,
+          "key": "reinforce",
+          "rgbaSha256": "41d2f7650309f81419c7c3886e412017556f70a22cbf8a3838a520e81b7e7887"
+        },
+        {
+          "index": 5,
+          "key": "repeatBattle",
+          "rgbaSha256": "4421a1c41f10ff10e3c7f528772e07a49a3f58fecf9de4eabbc6b64b75725498"
+        },
+        {
+          "index": 6,
+          "key": "recruitTroop",
+          "rgbaSha256": "2c3e7705313d2d86a1713619dfdbb1718369a04bd567e7a8c548d315e7334cc1"
+        },
+        {
+          "index": 7,
+          "key": "reroll",
+          "rgbaSha256": "4fe2761cff84c99ba738fa7deaa71205ea4531a726bd64103644d4651d8d7e3c"
+        },
+        {
+          "index": 8,
+          "key": "swapTroop",
+          "rgbaSha256": "8ca7ab14b6a3aaca2e872f565b38d519a02b2c6552b8037e5f8f573844d821e8"
+        },
+        {
+          "index": 9,
+          "key": "eliteForce",
+          "rgbaSha256": "3ab39426bbea3134470a34a5e6a94ba9abc4860a050ea4d9eec0b271fa93652e"
+        },
+        {
+          "index": 10,
+          "key": "eliteSkill",
+          "rgbaSha256": "fa090ac10ed8cb2a132568e35af0485550eb0ffe5544abf9d2d456fa8df850a9"
+        },
+        {
+          "index": 11,
+          "key": "nextObjective",
+          "rgbaSha256": "0e10d022e57780290d0daf45d5a1f40beffe6fd3367f84c6e1978e310b2c5190"
+        },
+        {
+          "index": 12,
+          "key": "guide",
+          "rgbaSha256": "a148de3ae12added0ae8eeb3fcbcfadf65011593f291a4ca31318a386c32c8ca"
+        },
+        {
+          "index": 13,
+          "key": "roadmap",
+          "rgbaSha256": "086e753aa42554c64dedb82672cb41884b3e1d42e3f9143162adbf048407f194"
+        },
+        {
+          "index": 14,
+          "key": "equip",
+          "rgbaSha256": "ceab3bc7bc09becb6bc9bebe0960578dac55bb1fb9d7c19dda57da32a6335d22"
+        },
+        {
+          "index": 15,
+          "key": "removeGear",
+          "rgbaSha256": "0fee276ab0b1767ad7f7c9f7533aca0bb96c218a6218e66daaa3da743702b1d2"
+        }
+      ]
+    },
+    "SYSTEM": {
+      "path": "assets/ngoalong/total_c21/SYSTEM.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 192,
+      "height": 192,
+      "cells": [
+        {
+          "index": 0,
+          "key": "save",
+          "rgbaSha256": "5f17994dcd6e024f5882368df851f2b7d578bf166b8a40de12a33333ba3de912"
+        },
+        {
+          "index": 1,
+          "key": "load",
+          "rgbaSha256": "84002c4495d21fde74cd2e18a42d613d6b7b422879eab1d32ad88834d0fa1130"
+        },
+        {
+          "index": 2,
+          "key": "export",
+          "rgbaSha256": "02dec07f3c1a0f5c54aeda029b86059346e292d52deb9f40c88d9f417b99bb44"
+        },
+        {
+          "index": 3,
+          "key": "import",
+          "rgbaSha256": "78b0bb707913f1dafedd2a0f5bec2e1998cd3848a54f2a304ca47932370b45a0"
+        },
+        {
+          "index": 4,
+          "key": "musicOn",
+          "rgbaSha256": "0f60f7c48e051248325e5f91a4bb8a8a62123e8d44244d28e2ad526b41b8d934"
+        },
+        {
+          "index": 5,
+          "key": "musicOff",
+          "rgbaSha256": "e5b4f6fd5d7240392c3166b726a7fcffce42a6e5ea317857e7501e35455c2528"
+        },
+        {
+          "index": 6,
+          "key": "soundOn",
+          "rgbaSha256": "e9de540466ec3674b3ae8756bc0eb31ecb9fb019f747582fb61c64145859cae3"
+        },
+        {
+          "index": 7,
+          "key": "soundOff",
+          "rgbaSha256": "5af9d01397aac76d2ba104647764ee8bf112bcbc7e9949ab7d001e261a94a5e7"
+        },
+        {
+          "index": 8,
+          "key": "fullscreen",
+          "rgbaSha256": "e8e32ea7d760fa27e8502f5e6e20210aeefdf577237dc61dffcd0da60e54fbd4"
+        },
+        {
+          "index": 9,
+          "key": "windowed",
+          "rgbaSha256": "69d6e47da42d3bc4ef0bd63bac4ceb9f90326e7642cf2980a19d5fc7d92c2917"
+        },
+        {
+          "index": 10,
+          "key": "language",
+          "rgbaSha256": "c1cac0077214a6885607ea6623caad73caf0069ac971943422a40a60172bed0e"
+        },
+        {
+          "index": 11,
+          "key": "feedback",
+          "rgbaSha256": "e63072c4a20e962e7e1ecbbae61ef981f27421f74f799b70fd937b0e6057715e"
+        },
+        {
+          "index": 12,
+          "key": "skip",
+          "rgbaSha256": "021efd4f23f51fcd62dec1104e79fb36bb9898ed9891eada4b0319831fb7ddf3"
+        },
+        {
+          "index": 13,
+          "key": "replayBack",
+          "rgbaSha256": "d84d27d38ec2be464adc5b1237a922f8dde050318029e46dc2312d29ed0d0fcf"
+        },
+        {
+          "index": 14,
+          "key": "replayForward",
+          "rgbaSha256": "f208ebc97dc00215460c2549864b221acdd509c975f4cd797ec61ce1b3683771"
+        },
+        {
+          "index": 15,
+          "key": "stop",
+          "rgbaSha256": "30b44caffe878f36f473b004fe4c1f15b8f9a2ce28fd6837f74b1f95ad2f101a"
+        }
+      ]
+    }
+  }
+}
