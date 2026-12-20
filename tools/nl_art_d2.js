@@ -93,23 +93,37 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   originalChibi[sid]={...base,frames:{...base.frames,...row.frames},nativeRects:row.rects,nativeFrameSizes:Object.fromEntries(Object.keys(row.frames).map(key=>[key,[320,320]]))};
  }
  const c6Fx=(ctx,v,k,phase,pos,skill,secondary,profile)=>{
-  if(!v.hit||phase<2||k==='heal'||k==='support'||(secondary&&v.elapsed>=800))return false;
-  const actor=v.ev?.attacker,raw=String(v.ev?.skill||'').split(' · ')[0].toLowerCase();
+  const cast=skill&&v.actor&&phase===1&&(k==='heal'||k==='support');
+  if(!cast&&(!v.hit||phase<2||k==='heal'||k==='support'||(secondary&&v.elapsed>=800)))return false;
+  const actor=v.ev?.attacker,raw=String(v.ev?.skill||'').split(' · ')[0].trim().normalize('NFC').toLowerCase();
   let id=null,offset=0;
   if(!skill&&k==='physical'&&actor&&!actor.nlMobileElite&&!actor.nlClassicWebUnit&&!actor.branch&&!actor.r03Branch)id=art6.impact[actor.nlMobileTroop?.id??actor.nlMobileSource?.troopId];
   if(skill){
    const match=[/thanh long/,/hỏa phượng|phượng hoàng/,/bạch hổ/,/huyền vũ/,/thần thương|thiên thương/,/thiên kiếm|vạn kiếm/,/khôi lỗi/,/thủy long/,/phong ấn/].findIndex(re=>re.test(raw));
-   if(match>=0){id='AURA';offset=match;}
+   const sig=art6.signatures?.[raw];
+   if(cast&&!Number.isInteger(sig))return false;
+   if(Number.isInteger(sig)){id='SIG';offset=sig;}
+   else if(match>=0){id='AURA';offset=match;}
    else if(/trảo kích|sóng âm|đóng băng|linh thú vồ/.test(raw)){id='FX0';offset=(/trảo kích/.test(raw)?1:/sóng âm/.test(raw)?2:/đóng băng/.test(raw)?3:0)*16;}
    else if(/phá giáp/.test(raw)){id='FX1';offset=48;}
    else if(/phản kích/.test(raw)){id='FX2';offset=16;}
    else if(/linh năng bộc phát/.test(raw)){id='FX3';offset=48;}
   }
   if(!id)return false;
-  const a=art6.fx[id],timing=spriteTiming(v.elapsed,phase,secondary),spirit=id==='AURA';
+  const a=art6.fx[id],timing=spriteTiming(v.elapsed,phase,secondary),spirit=id==='AURA'||id==='SIG';
   const index=offset+(spirit?0:Math.min(15,Math.floor(timing.t*16))),size=(spirit?162:skill?144:102)*timing.scale;
   ctx.save();ctx.globalAlpha*=timing.alpha;ctx.translate(pos.x,pos.y+28);
   if(actor?.team==='e')ctx.scale(-1,1);
+  if(id==='SIG'){
+   const t=timing.t;
+   // Pivot around the impact centre, leaving unit positions and hit timing alone.
+   ctx.translate(0,-size/2);
+   if(offset===13||offset===14)ctx.rotate((offset===13?-1:1)*t*Math.PI*1.5);
+   if(offset===11||offset===15)ctx.translate(28*(t-0.35),34*(t-0.35));
+   const scale=.72+.28*Math.min(1,t*4)+.08*Math.sin(t*Math.PI);
+   ctx.scale(scale,scale);
+   ctx.translate(0,size/2);
+  }
   const drawn=atlasCel(ctx,'C6_'+id,a,index,0,0,size,size);
   ctx.restore();
   if(drawn&&window.__P2_ENABLE_QA__)metrics.lastC6={id,index,profile};

@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "order": "row-major zero-based",
+  "sheets": {
+    "SIG": {
+      "path": "assets/ngoalong/total_c8/SIG.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "height": 256,
+      "cells": [
+        {
+          "key": "Ngự Giáp",
+          "index": 0,
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 316,
+            "height": 311
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Quỷ Mưu",
+          "index": 1,
+          "source": {
+            "left": 316,
+            "top": 0,
+            "width": 315,
+            "height": 311
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Yêu Giáp",
+          "index": 2,
+          "source": {
+            "left": 631,
+            "top": 0,
+            "width": 316,
+            "height": 311
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Cốt Thích",
+          "index": 3,
+          "source": {
+            "left": 947,
+            "top": 0,
+            "width": 316,
+            "height": 311
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Thực Tâm",
+          "index": 4,
+          "source": {
+            "left": 0,
+            "top": 311,
+            "width": 316,
+            "height": 309
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Quỷ Kế",
+          "index": 5,
+          "source": {
+            "left": 316,
+            "top": 311,
+            "width": 315,
+            "height": 309
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Hỏa Ngưu Đạp",
+          "index": 6,
+          "source": {
+            "left": 631,
+            "top": 311,
+            "width": 316,
+            "height": 309
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Thần Binh Xuất Hiện",
+          "index": 7,
+          "source": {
+            "left": 947,
+            "top": 311,
+            "width": 316,
+            "height": 309
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Trấn Hồn",
+          "index": 8,
+          "source": {
+            "left": 0,
+            "top": 620,
+            "width": 316,
+            "height": 295
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Sinh Sát",
+          "index": 9,
+          "source": {
+            "left": 316,
+            "top": 620,
+            "width": 315,
+            "height": 295
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Dũng Tướng",
+          "index": 10,
+          "source": {
+            "left": 631,
+            "top": 620,
+            "width": 316,
+            "height": 295
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Bách Lý Truy Hồn",
+          "index": 11,
+          "source": {
+            "left": 947,
+            "top": 620,
+            "width": 316,
+            "height": 295
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Độ Chúng Sinh",
+          "index": 12,
+          "source": {
+            "left": 0,
+            "top": 915,
+            "width": 316,
+            "height": 331
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Hắc Động",
+          "index": 13,
+          "source": {
+            "left": 316,
+            "top": 915,
+            "width": 315,
+            "height": 331
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Gió Lốc",
+          "index": 14,
+          "source": {
+            "left": 631,
+            "top": 915,
+            "width": 316,
+            "height": 331
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "Lạc Thạch",
+          "index": 15,
+          "source": {
+            "left": 947,
+            "top": 915,
+            "width": 316,
+            "height": 331
+          },
+          "edgePixels": 0
+        }
+      ]
+    }
+  }
+}

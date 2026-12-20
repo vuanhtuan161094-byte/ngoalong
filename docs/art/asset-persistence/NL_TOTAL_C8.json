@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C8",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C8_SIG",
+      "master": {
+        "path": "source_archive/ngoalong/total_c8/SIG.png",
+        "sha256": "d8e3b578f1add0588b5ea0b4416cca2ba870d51393c60b267a58d7aa4d9f2d81",
+        "kind": "original",
+        "provenance": "Original ImageGen for PR1 SIG"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c8/SIG.webp",
+          "sha256": "603e81c7ffb21c69c62a4fd04890481fd2a9db050d5fd058b1a724e80c4e95dc"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c8_bindings.json",
+          "token": "assets/ngoalong/total_c8/SIG.webp",
+          "sha256": "e2f145be1f876e92dca39e6a410fb32a5db2f58b276281820e0a54e59ea9f247"
+        }
+      ]
+    }
+  ]
+}

@@ -5,9 +5,9 @@ from PIL import Image
 def compile_atlases(root):
     def read(path):
         return json.loads((root/path).read_text(encoding="utf-8"))
-    a,b,c,e=[read('data/ngoalong/total_c%d_bindings.json'%i) for i in (1,2,3,7)]
-    sheets={**a['sheets'],**b['sheets'],**c['sheets'],**e['sheets']}
-    hashes={d['path']:d['sha256'] for i in (1,2,3,7) for m in read('docs/art/asset-persistence/NL_TOTAL_C%d.json'%i)['assets'] for d in m['derivatives']}
+    a,b,c,e,f=[read('data/ngoalong/total_c%d_bindings.json'%i) for i in (1,2,3,7,8)]
+    sheets={**a['sheets'],**b['sheets'],**c['sheets'],**e['sheets'],**f['sheets']}
+    hashes={d['path']:d['sha256'] for i in (1,2,3,7,8) for m in read('docs/art/asset-persistence/NL_TOTAL_C%d.json'%i)['assets'] for d in m['derivatives']}
     cache={}
     def raw(k):
         path=sheets[k]['path']
@@ -68,7 +68,11 @@ def compile_atlases(root):
         for sid in sheets[k]['ordinaryIds']:
             assert sid not in impact
             impact[sid]=k
-    for k in ('A05','A08','A09','A10','AURA','FX0','FX1','FX2','FX3'):
+    for k in ('A05','A08','A09','A10','AURA','FX0','FX1','FX2','FX3','SIG'):
         s=sheets[k]
         fx[k]=dict(webp=encode(raw(k)),cols=s['columns'],cell=s['cell'],frames=s['rows']*s['columns'])
-    return dict(icons=icons,gear=gear,items=items,models=models,fx=fx,impact=impact)
+    signatures={row['key'].lower():row['index'] for row in sheets['SIG']['cells']}
+    assert len(signatures)==16 and set(signatures.values())==set(range(16))
+    for index in signatures.values():
+        cell('SIG',index)
+    return dict(signatures=signatures,icons=icons,gear=gear,items=items,models=models,fx=fx,impact=impact)
