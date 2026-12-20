@@ -1,14 +1,14 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "B03_OPEN_CI876_PREFLIGHT_RECOVERY",
+  "status": "B03_OPEN_A02_UI_OWNER_FEEDBACK",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "B03 runtime acceptance blocked by execution receipt",
-  "acceptance": "CI876 exact 6d0aa4d2: event-before fetch succeeded; production selftest line 111 failed because atlas receipt omitted required asset_batch. Build/runtime skipped; CI875 remains latest runtime evidence. Existing admitted C1/C3 manifests retained; mapping 225 source-only, not runtime acceptance.",
-  "known_full_regression": "CI876 preflight FAIL; canonical build, browser and publish skipped; CI875 four runtime failures remain unverified after candidate patches.",
+  "current_screen": "A02A Barracks single sprite and rank colors",
+  "acceptance": "CI877 225/225 native mapping PASS, B03 transaction PASS, ID18 list parity FAIL at da59eeb5; later commits preserved. A02A owner feedback source candidate; exact runtime image pending.",
+  "known_full_regression": "CI877 targeted FAIL; other gates not rerun in that run. No new release.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "Current production evidence is in recovery_20261220; prior economy and release facts are historical, not current visual acceptance.",
   "canonical_candidate": {
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "B03_OPEN_CI876_PREFLIGHT_RECOVERY"
+    "current_recovery": "B03_OPEN_A02_UI_OWNER_FEEDBACK"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -139,6 +139,24 @@
       ],
       "repair": "Supply actual admitted manifest; preserve gate and move existing exact catalogue probe before roll; preserve ID18 timeout capture.",
       "local_browser": "ERR_BLOCKED_BY_ADMINISTRATOR on local HTTP and file navigation; no new runtime image"
+    },
+    "ci877": {
+      "evidence_sha": "da59eeb51d1e3c98305084b97411834458f650a2",
+      "ci_run": 50637201126,
+      "artifact": 17370852600,
+      "mapping": "225/225 runtime PASS",
+      "transactions": "PASS",
+      "id18": "stage PASS/list parity FAIL at CI877",
+      "full": "NOT_RUN"
+    },
+    "owner_a02_feedback": {
+      "baseline": "5d149e1972c9c2155595cba1e342034ba01f5fba",
+      "visual": "OPEN",
+      "changes": [
+        "single Combat canvas without old corner icon",
+        "distinct S/SS/SSS colors and inline rank",
+        "names and statuses simplified"
+      ]
     }
   },
   "recovery_history_20261220": {

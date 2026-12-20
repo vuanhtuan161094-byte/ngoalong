@@ -3638,8 +3638,8 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card{min-height:50px!important;align-items:center!important;padding:4px!important;gap:4px!important;transform:none!important}
  #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-mini-sprite{height:100%!important;max-height:65px!important;width:36%!important;flex:0 0 36%!important;min-height:0!important;object-fit:contain!important}
  #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card-label{gap:2px!important}
- #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card-label b{font-size:11px!important}
- #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card-label em{font-size:8px!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card-label b{font-size:12px!important;line-height:1.15!important}
+ #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card-label em{font-size:9px!important}
  #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card>.nl-a02-badge{top:2px!important;right:2px!important;font-size:9px!important;padding:1px 3px!important}
  .nlux-army-pages{display:flex;align-items:center;justify-content:center;gap:8px;color:#f1d8ac;font:11px system-ui}
  #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-catalog footer{white-space:normal!important;line-height:1.25!important;font-size:9px!important}
@@ -4418,7 +4418,6 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 @media(min-width:1000px) and (min-aspect-ratio:4/3){
  #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-parade{grid-template-columns:minmax(0,23%) minmax(0,1fr)!important;gap:5px!important}
  #app#app[data-nl-art-direction="royal-crimson"] #view [data-nlux-rebuild="barracks-r2"] .nl-a02-card-art{flex-basis:44%!important;width:44%!important}
- #app#app #view .nl-a02-card-art[data-a02-art-binding="original-source-id"] .nl-a02-source-portrait{width:24px;height:24px}
  #app#app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .e04-stage-troops:before{opacity:.78!important;background:linear-gradient(0deg,#170d14d9,transparent 38%),var(--nlh-stage-bg,none) center/cover!important}
  #app#app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .e04-stage-troops .nlh-stage-troop{inset:1% 0 18%!important;height:81%!important;width:100%!important;transform:none!important;object-fit:contain!important}
  #app#app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .e04-stage-troops .nlh-stage-heading{padding:28px 14px 12px!important}
