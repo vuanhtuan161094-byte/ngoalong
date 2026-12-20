@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C20B_3",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C20B_3",
+      "master": {
+        "path": "source_archive/ngoalong/total_c20b/wide.cjs",
+        "sha256": "4a2ee8966aaaee70b591513d8a8de0d25167abdaf3ed45ebdefca19dd3610db9",
+        "kind": "original",
+        "provenance": "Original offline composition source, page 3. Uses existing repo character illustrations by SHA256 and C17/C18/C20a backgrounds. No replacement of V5/V6 masters."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c20b/Hero15.webp",
+          "sha256": "5a58bf004f7cf3358a3c68a466ee39d0ba5a6b07551b83191ca6c3d7c5bf3b3e"
+        },
+        {
+          "path": "assets/ngoalong/total_c20b/Hero16.webp",
+          "sha256": "7313fa0f22d975ab922a5a931defddae7c73c775c2960f62fbe11e077e74b3bd"
+        },
+        {
+          "path": "assets/ngoalong/total_c20b/Hero17.webp",
+          "sha256": "9c4123704d0215057d2b77bd13a310ee9e17b94f86f9761b85c4aa6b46b6a84b"
+        },
+        {
+          "path": "assets/ngoalong/total_c20b/Hero18.webp",
+          "sha256": "9fa64c06ad5012357cca58663aa9d017ec3f98553adcec44d1cdc7687d4570cd"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c20b_3_bindings.json",
+          "sha256": "06c98e743537bae0f32a26a9b8bf9ea050f3de0aaf95d03f53c5bc1432d0601f",
+          "token": "assets/ngoalong/total_c20b/Hero15.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c20b_3_bindings.json",
+          "sha256": "06c98e743537bae0f32a26a9b8bf9ea050f3de0aaf95d03f53c5bc1432d0601f",
+          "token": "assets/ngoalong/total_c20b/Hero16.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c20b_3_bindings.json",
+          "sha256": "06c98e743537bae0f32a26a9b8bf9ea050f3de0aaf95d03f53c5bc1432d0601f",
+          "token": "assets/ngoalong/total_c20b/Hero17.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c20b_3_bindings.json",
+          "sha256": "06c98e743537bae0f32a26a9b8bf9ea050f3de0aaf95d03f53c5bc1432d0601f",
+          "token": "assets/ngoalong/total_c20b/Hero18.webp"
+        }
+      ]
+    }
+  ]
+}
