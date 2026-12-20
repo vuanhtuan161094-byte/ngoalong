@@ -1,0 +1,561 @@
+{
+  "schema": 1,
+  "order": "row major zero-based",
+  "sheets": {
+    "ELEMENT": {
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "height": 256,
+      "cells": [
+        {
+          "key": "B01",
+          "index": 0,
+          "rgbaSha256": "21796e6fc5ea064d2e5ad60fc244b4c5ec3e346830c84f0512b2ca32783e47b4",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 319,
+            "height": 308
+          }
+        },
+        {
+          "key": "B03",
+          "index": 1,
+          "rgbaSha256": "a582cee4d22b3a41948dcf9dfb6990082c0efc5aa5a57c9ee29667961e27b82f",
+          "source": {
+            "left": 319,
+            "top": 0,
+            "width": 318,
+            "height": 308
+          }
+        },
+        {
+          "key": "B04",
+          "index": 2,
+          "rgbaSha256": "eb331b3647f8c5d09fd573b654909238b9abe61c0af244ecbab9c05d77ff28fa",
+          "source": {
+            "left": 637,
+            "top": 0,
+            "width": 319,
+            "height": 308
+          }
+        },
+        {
+          "key": "B06",
+          "index": 3,
+          "rgbaSha256": "ec6b14a77f52a0d481568fd2499803cd743ccd12e8589e7a066ea84885ebcbfa",
+          "source": {
+            "left": 956,
+            "top": 0,
+            "width": 319,
+            "height": 308
+          }
+        },
+        {
+          "key": "B10",
+          "index": 4,
+          "rgbaSha256": "8ca263362eae7ec46f4d0cf390174a4ac11032c5e18bef5a14363f6beec403c8",
+          "source": {
+            "left": 0,
+            "top": 308,
+            "width": 319,
+            "height": 306
+          }
+        },
+        {
+          "key": "B11",
+          "index": 5,
+          "rgbaSha256": "b93284e755ba67e2f4cd761e4d43e09d61ccfc6074cc837a547ea9b59b77748f",
+          "source": {
+            "left": 319,
+            "top": 308,
+            "width": 318,
+            "height": 306
+          }
+        },
+        {
+          "key": "B12",
+          "index": 6,
+          "rgbaSha256": "27b416960cb1a94242bac7710df20506e037aca61d2677b3e7b535e6f570d39f",
+          "source": {
+            "left": 637,
+            "top": 308,
+            "width": 319,
+            "height": 306
+          }
+        },
+        {
+          "key": "B13",
+          "index": 7,
+          "rgbaSha256": "4b3e77dc33b65eb0d26e7df8167e62b12e76644a691120545cf3d0faea0527a6",
+          "source": {
+            "left": 956,
+            "top": 308,
+            "width": 319,
+            "height": 306
+          }
+        },
+        {
+          "key": "B14",
+          "index": 8,
+          "rgbaSha256": "11cbbf619c5b0ee2fee94b0a5e26ef244e6c2b8046edb476e4d3b34534cf6dbb",
+          "source": {
+            "left": 0,
+            "top": 614,
+            "width": 319,
+            "height": 310
+          }
+        },
+        {
+          "key": "B16",
+          "index": 9,
+          "rgbaSha256": "bb0093b117dfcd11c727f8933326da60b2e3e09e7fa6af20efe80f88f51a5aee",
+          "source": {
+            "left": 319,
+            "top": 614,
+            "width": 318,
+            "height": 310
+          }
+        },
+        {
+          "key": "C02",
+          "index": 10,
+          "rgbaSha256": "bb3484751804c2df8ef3805cb6e53f9cc0ef12e64e87846d76bdd6121856e0c7",
+          "source": {
+            "left": 637,
+            "top": 614,
+            "width": 319,
+            "height": 310
+          }
+        },
+        {
+          "key": "D07",
+          "index": 11,
+          "rgbaSha256": "8f0ff161aac206f6d62bfa2c6341d3289d12569fc72955192044fe96aa8cd7d2",
+          "source": {
+            "left": 956,
+            "top": 614,
+            "width": 319,
+            "height": 310
+          }
+        },
+        {
+          "key": "D08",
+          "index": 12,
+          "rgbaSha256": "90e666580ff9bb7034f6c24ee10fdcaf827577f3f217d6d4f7b444ecd9290c5d",
+          "source": {
+            "left": 0,
+            "top": 924,
+            "width": 319,
+            "height": 310
+          }
+        },
+        {
+          "key": "D12",
+          "index": 13,
+          "rgbaSha256": "a8c651c7a3d9a70c7ea5d5e4fc7421a59ada125865a82e931e770778a409d267",
+          "source": {
+            "left": 319,
+            "top": 924,
+            "width": 310,
+            "height": 310
+          }
+        },
+        {
+          "key": "D13",
+          "index": 14,
+          "rgbaSha256": "ec3eb6c383191e31d598418a612a81213906dd97f57a90530a5ea621ef113d63",
+          "source": {
+            "left": 629,
+            "top": 924,
+            "width": 327,
+            "height": 310
+          }
+        },
+        {
+          "key": "A16",
+          "index": 15,
+          "rgbaSha256": "eb2695638509de02cee7a2c5d8fba8c89aabb8654a6c5bfda9781a92b81b310d",
+          "source": {
+            "left": 956,
+            "top": 924,
+            "width": 319,
+            "height": 310
+          }
+        }
+      ]
+    },
+    "FIELD": {
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "height": 256,
+      "cells": [
+        {
+          "key": "ruinedBarricade",
+          "index": 0,
+          "rgbaSha256": "cb1a83b7954efbe0a63e09ca4d337b0c8bcfe14866c5f4c9daa129afe6b08ee9",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 313,
+            "height": 313
+          }
+        },
+        {
+          "key": "spikes",
+          "index": 1,
+          "rgbaSha256": "21461cf3d8d2a260b1187ec4a8282e700c39a624ab99d213503528ba9260f87e",
+          "source": {
+            "left": 313,
+            "top": 0,
+            "width": 314,
+            "height": 313
+          }
+        },
+        {
+          "key": "supplyCart",
+          "index": 2,
+          "rgbaSha256": "f2f2fdf97ebbac307b39e22629fc508bbe4d01b3e858f7a471d77c284293479b",
+          "source": {
+            "left": 627,
+            "top": 0,
+            "width": 313,
+            "height": 313
+          }
+        },
+        {
+          "key": "drumPost",
+          "index": 3,
+          "rgbaSha256": "3422d048f6e9db2921a01d5ec6e04c064ebee4400c33a06595a057a698479eee",
+          "source": {
+            "left": 940,
+            "top": 0,
+            "width": 314,
+            "height": 313
+          }
+        },
+        {
+          "key": "beacon",
+          "index": 4,
+          "rgbaSha256": "652fcb0354302747f33f5fc467ec0f3e25a078e6783cd249e3207507d555c365",
+          "source": {
+            "left": 0,
+            "top": 313,
+            "width": 313,
+            "height": 314
+          }
+        },
+        {
+          "key": "borderFort",
+          "index": 5,
+          "rgbaSha256": "cfdf989c1a9c0a50eb6852554670cb0ab23d61484ca755df3c4f6ff409500c0c",
+          "source": {
+            "left": 313,
+            "top": 313,
+            "width": 314,
+            "height": 314
+          }
+        },
+        {
+          "key": "watchtower",
+          "index": 6,
+          "rgbaSha256": "683300ebaf2fbc9c8792588abaf900d68f5597f5deb0e45eed1947513a3a2494",
+          "source": {
+            "left": 627,
+            "top": 313,
+            "width": 313,
+            "height": 314
+          }
+        },
+        {
+          "key": "commandTent",
+          "index": 7,
+          "rgbaSha256": "cc470609b4d1a3183ff5939da90b004dcddba748976ebe058588d1894b29e361",
+          "source": {
+            "left": 940,
+            "top": 313,
+            "width": 314,
+            "height": 314
+          }
+        },
+        {
+          "key": "ford",
+          "index": 8,
+          "rgbaSha256": "b2eaea362519423286cfddd539c4b47581aaec4e5c9332b2d72c7b68322a2927",
+          "source": {
+            "left": 0,
+            "top": 627,
+            "width": 312,
+            "height": 313
+          }
+        },
+        {
+          "key": "pass",
+          "index": 9,
+          "rgbaSha256": "3f4bf9b3bd1571422b60c98235aa4a3c4f01224cd2d695670a0f2df0f20c2b49",
+          "source": {
+            "left": 312,
+            "top": 627,
+            "width": 315,
+            "height": 313
+          }
+        },
+        {
+          "key": "harbor",
+          "index": 10,
+          "rgbaSha256": "b8e0027494959fbda568e5bebb199f7707c1e560a903ba289e9a5ac61df2e19e",
+          "source": {
+            "left": 627,
+            "top": 627,
+            "width": 313,
+            "height": 313
+          }
+        },
+        {
+          "key": "shrine",
+          "index": 11,
+          "rgbaSha256": "c8ce8ba3fddc0295c4069fd4a4dd7df443b9edc3e42a01a476fbd9d33c094eeb",
+          "source": {
+            "left": 940,
+            "top": 627,
+            "width": 314,
+            "height": 313
+          }
+        },
+        {
+          "key": "pine",
+          "index": 12,
+          "rgbaSha256": "73489b8fc45101fd28be15afffc863c4075b4f64d04504f5d252fa2c58533741",
+          "source": {
+            "left": 0,
+            "top": 940,
+            "width": 313,
+            "height": 314
+          }
+        },
+        {
+          "key": "mountain",
+          "index": 13,
+          "rgbaSha256": "2808600612405e077324c212fe6c1b5cd047cf3045cb490abdef6c0fe4e3a627",
+          "source": {
+            "left": 313,
+            "top": 940,
+            "width": 314,
+            "height": 314
+          }
+        },
+        {
+          "key": "marsh",
+          "index": 14,
+          "rgbaSha256": "0410e92a1e148e83725efe48250579e4bacee0aa9799fcbad03e542aa6d6bb38",
+          "source": {
+            "left": 627,
+            "top": 940,
+            "width": 313,
+            "height": 314
+          }
+        },
+        {
+          "key": "farmTerrace",
+          "index": 15,
+          "rgbaSha256": "54484d4cf792666d141d509ccca0508c15c0546bddda0d44ac0fb7309bd58f68",
+          "source": {
+            "left": 940,
+            "top": 940,
+            "width": 314,
+            "height": 314
+          }
+        }
+      ]
+    },
+    "FLAIR": {
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "height": 256,
+      "cells": [
+        {
+          "key": "corner",
+          "index": 0,
+          "rgbaSha256": "252291d1d799ee5935b3bb179e0faf7844caf67361171cbf93a8c63599f67951",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 315,
+            "height": 296
+          }
+        },
+        {
+          "key": "divider",
+          "index": 1,
+          "rgbaSha256": "8efe72d14f7ea20ec7e4f276210056a9a67d5a67f98ccdb27bf60d6b0c0af326",
+          "source": {
+            "left": 315,
+            "top": 0,
+            "width": 316,
+            "height": 296
+          }
+        },
+        {
+          "key": "crest",
+          "index": 2,
+          "rgbaSha256": "bf67d3f6146b9f5127e343190870c92558fbfeead01e2b953580755f540717a7",
+          "source": {
+            "left": 631,
+            "top": 0,
+            "width": 315,
+            "height": 296
+          }
+        },
+        {
+          "key": "selected",
+          "index": 3,
+          "rgbaSha256": "fdac39ccbe0bbdd4ef5dbb84a2c0d1760845846e9663998bc05c264893d5c65d",
+          "source": {
+            "left": 946,
+            "top": 0,
+            "width": 316,
+            "height": 296
+          }
+        },
+        {
+          "key": "hornFrame",
+          "index": 4,
+          "rgbaSha256": "583f49181ae8f34a92a610b31de352117e6acb59d2cacba88d84af8a38fd221a",
+          "source": {
+            "left": 0,
+            "top": 296,
+            "width": 315,
+            "height": 327
+          }
+        },
+        {
+          "key": "dragonFrame",
+          "index": 5,
+          "rgbaSha256": "a7e42ef81816f984142380fba6687f62baab70899ea6f2d94007cb42bbce2ce6",
+          "source": {
+            "left": 315,
+            "top": 296,
+            "width": 316,
+            "height": 327
+          }
+        },
+        {
+          "key": "trainingFrame",
+          "index": 6,
+          "rgbaSha256": "3028b52522b8dad2a0f9b681adf0fa01c0c432b581e9bfccfffd7a9e5f82d3f0",
+          "source": {
+            "left": 631,
+            "top": 296,
+            "width": 315,
+            "height": 327
+          }
+        },
+        {
+          "key": "phoenixFrame",
+          "index": 7,
+          "rgbaSha256": "473e66900cfcaf22c33527cf4c44e97408fd1088a901bfbf77d795f8ca0b519a",
+          "source": {
+            "left": 946,
+            "top": 296,
+            "width": 316,
+            "height": 327
+          }
+        },
+        {
+          "key": "questMarker",
+          "index": 8,
+          "rgbaSha256": "112960a24daccd38de15f7a5ac3560d7aa4c0e6916f53b7f5ae2a47d46c502c7",
+          "source": {
+            "left": 0,
+            "top": 623,
+            "width": 315,
+            "height": 311
+          }
+        },
+        {
+          "key": "notification",
+          "index": 9,
+          "rgbaSha256": "6943735afb267befc9c254c277916c070f1d9b5872ad8bc0eb7ee6e7e0b82165",
+          "source": {
+            "left": 315,
+            "top": 623,
+            "width": 316,
+            "height": 311
+          }
+        },
+        {
+          "key": "upgrade",
+          "index": 10,
+          "rgbaSha256": "cc1cf1d9eb7994c97322dda4203110cf14c68a5154dca42b66bffb119966c362",
+          "source": {
+            "left": 631,
+            "top": 623,
+            "width": 315,
+            "height": 311
+          }
+        },
+        {
+          "key": "detail",
+          "index": 11,
+          "rgbaSha256": "c922bb1691379616bf83684c422c39b1c8b3c0ff58dde99ebccb82cca3f401f6",
+          "source": {
+            "left": 946,
+            "top": 623,
+            "width": 316,
+            "height": 311
+          }
+        },
+        {
+          "key": "star",
+          "index": 12,
+          "rgbaSha256": "14ef1fc3b92722c85aca22668fe8456c9dec346c8027131a68b6d97b29f1ad16",
+          "source": {
+            "left": 0,
+            "top": 934,
+            "width": 315,
+            "height": 312
+          }
+        },
+        {
+          "key": "laurels",
+          "index": 13,
+          "rgbaSha256": "d148793fa0430bfb64f488c89844148525462cd93249cfd4dcce67b472527a5e",
+          "source": {
+            "left": 315,
+            "top": 934,
+            "width": 316,
+            "height": 312
+          }
+        },
+        {
+          "key": "ribbon",
+          "index": 14,
+          "rgbaSha256": "d2a77666908fe1eaed200d026d8fe48a30a37f10204d5faaf129c7d28ffb6c68",
+          "source": {
+            "left": 631,
+            "top": 934,
+            "width": 315,
+            "height": 312
+          }
+        },
+        {
+          "key": "turn",
+          "index": 15,
+          "rgbaSha256": "dcabd0fe4889b34b7579127899bd39dc6548baac5d6adbd221ccd554542dadea",
+          "source": {
+            "left": 946,
+            "top": 934,
+            "width": 316,
+            "height": 312
+          }
+        }
+      ]
+    }
+  }
+}
