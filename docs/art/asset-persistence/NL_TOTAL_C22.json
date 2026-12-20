@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C22",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C22_render",
+      "master": {
+        "path": "source_archive/ngoalong/total_c22/render.cjs",
+        "sha256": "6619b2da58486a62863907b773ed1e712ebfcf39df443a93a7460debdcdd11fc",
+        "kind": "original",
+        "provenance": "Original Canvas renderer for NgoaLong. Uses admitted C10 artwork, no third party art. Run from repository root with sharp and @napi-rs/canvas."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c22/Skill0.webp",
+          "sha256": "3821b03ca62c9a89fb2155081ad8988b7d8dbc20fce30344328378825ce1438f"
+        },
+        {
+          "path": "assets/ngoalong/total_c22/Skill1.webp",
+          "sha256": "8d1823f771d91e88d2c204b00730622d8f651616e0935cddc43ab92ade3f8b93"
+        },
+        {
+          "path": "assets/ngoalong/total_c22/Skill2.webp",
+          "sha256": "00611c5dcfb76ec82b2f9def1331bcb3d062089b1ab46532a4062333e1bf64ef"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c22_bindings.json",
+          "sha256": "e259655eb7c2d4d5e322d5e80e3a32daf1c6cc92719622476225967dbd90e5ae",
+          "token": "assets/ngoalong/total_c22/Skill0.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c22_bindings.json",
+          "sha256": "e259655eb7c2d4d5e322d5e80e3a32daf1c6cc92719622476225967dbd90e5ae",
+          "token": "assets/ngoalong/total_c22/Skill1.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c22_bindings.json",
+          "sha256": "e259655eb7c2d4d5e322d5e80e3a32daf1c6cc92719622476225967dbd90e5ae",
+          "token": "assets/ngoalong/total_c22/Skill2.webp"
+        }
+      ]
+    }
+  ]
+}
