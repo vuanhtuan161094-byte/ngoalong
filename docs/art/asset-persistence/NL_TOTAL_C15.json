@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C15",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C15_D0",
+      "master": {
+        "path": "source_archive/ngoalong/total_c15/D0.png",
+        "sha256": "d301d11368ed8645be6c3d930b6aae4bd7cb40ff9c941b8cb681c90929823921",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, D0"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c15/D0.webp",
+          "sha256": "43fc8a816419869168e451215838b88b3c7f3418cb9cf1ae74edd71efd7cc900"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c15_bindings.json",
+          "token": "assets/ngoalong/total_c15/D0.webp",
+          "sha256": "1833abebc3122bf0d79d862e71a2d7dd8d0010548626516ff9b35086f8645939"
+        }
+      ]
+    },
+    {
+      "id": "C15_D1",
+      "master": {
+        "path": "source_archive/ngoalong/total_c15/D1.png",
+        "sha256": "a64c15e3a9980b8a38590fbaa50f24593c41b3ebd1a9dfaf7f101628675c6156",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, D1"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c15/D1.webp",
+          "sha256": "1c88e5bca81661d204c0ab82a0035464436cf207754f960f62db55394aea8a0e"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c15_bindings.json",
+          "token": "assets/ngoalong/total_c15/D1.webp",
+          "sha256": "1833abebc3122bf0d79d862e71a2d7dd8d0010548626516ff9b35086f8645939"
+        }
+      ]
+    },
+    {
+      "id": "C15_D2",
+      "master": {
+        "path": "source_archive/ngoalong/total_c15/D2.png",
+        "sha256": "24ff91041048cf2984ff3e0cd651081a1cc1dbafa91013e3a530ec4f8e522eb0",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, D2"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c15/D2.webp",
+          "sha256": "17c883ce2cfb7404e2ceee29ff944bc79e3a79529eeaeabb3ba791a86213ea46"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c15_bindings.json",
+          "token": "assets/ngoalong/total_c15/D2.webp",
+          "sha256": "1833abebc3122bf0d79d862e71a2d7dd8d0010548626516ff9b35086f8645939"
+        }
+      ]
+    },
+    {
+      "id": "C15_D3",
+      "master": {
+        "path": "source_archive/ngoalong/total_c15/D3.png",
+        "sha256": "41572c54c66b31600f2db7b8847716c247ac4cce6999a232c71048855b7c7e3d",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, D3"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c15/D3.webp",
+          "sha256": "687e5e1740bef97c55ea213e4547549a7017ae010b4111702ddc3b6afd6388cd"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c15_bindings.json",
+          "token": "assets/ngoalong/total_c15/D3.webp",
+          "sha256": "1833abebc3122bf0d79d862e71a2d7dd8d0010548626516ff9b35086f8645939"
+        }
+      ]
+    }
+  ]
+}

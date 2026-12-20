@@ -1,0 +1,922 @@
+{
+  "schema": 1,
+  "order": "row major zero-based",
+  "sheets": {
+    "D0": {
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "columns": 5,
+      "rows": 4,
+      "cell": 192,
+      "height": 192,
+      "cells": [
+        {
+          "key": "Thương Xuất Như Long",
+          "index": 0,
+          "rgbaSha256": "825d02c9aaca60ac2a2ff9f2e2e2b09b536ecdbc8582e0f9001ccc573bdb1f33",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Cầm Thương Đứng Nghiêm",
+          "index": 1,
+          "rgbaSha256": "75fe283583ce43ee51d2883cbdc034bc61d5b5b71bfa44eb6ef063e3496ace20",
+          "source": {
+            "left": 280,
+            "top": 0,
+            "width": 281,
+            "height": 280
+          }
+        },
+        {
+          "key": "Xung Phong Hãm Trận",
+          "index": 2,
+          "rgbaSha256": "be28631e1d34ea29bbe223553fbf4d9fc6f51f3d70b3179dcb3cc7d66f6e17a3",
+          "source": {
+            "left": 561,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Tường Đồng Vách Sắt",
+          "index": 3,
+          "rgbaSha256": "271ba1015d3b4e81e8b78024d93433d1d87c4d937549dcab0a63555153a494a2",
+          "source": {
+            "left": 841,
+            "top": 0,
+            "width": 281,
+            "height": 280
+          }
+        },
+        {
+          "key": "Mã Đạp Thiên Quân",
+          "index": 4,
+          "rgbaSha256": "7c9db44a7adead1300145d8b8793cb4bdd788f1afbe60f55cd399100febb77c1",
+          "source": {
+            "left": 1122,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Kim Qua Thiết Mã",
+          "index": 5,
+          "rgbaSha256": "df4acbc0849073bbfe97de8a5424eec4485c88d66a423bcc439a2aff862bdefc",
+          "source": {
+            "left": 0,
+            "top": 280,
+            "width": 280,
+            "height": 281
+          }
+        },
+        {
+          "key": "Tinh Chuẩn Xạ Kích",
+          "index": 6,
+          "rgbaSha256": "886193cab1b4689f967d5c89baa71d2c7e19bea053713f0c9d182fb83da1dd2d",
+          "source": {
+            "left": 280,
+            "top": 280,
+            "width": 281,
+            "height": 281
+          }
+        },
+        {
+          "key": "Né Tránh Linh Hoạt",
+          "index": 7,
+          "rgbaSha256": "862ae5f0b542bd7a9006ee2817c26555cae2107553b9bcb2c3836931c5f471e8",
+          "source": {
+            "left": 561,
+            "top": 280,
+            "width": 280,
+            "height": 281
+          }
+        },
+        {
+          "key": "Thập Diện Mai Phục",
+          "index": 8,
+          "rgbaSha256": "4f043c61c126d310b779ac91e5d4c98a5ede9f112d9f2e5b101d8d7515fcc266",
+          "source": {
+            "left": 841,
+            "top": 280,
+            "width": 281,
+            "height": 281
+          }
+        },
+        {
+          "key": "Bố Cục Liên Hoàn",
+          "index": 9,
+          "rgbaSha256": "0c46601bfec2252cfede5f18f69de5188b83b73be3e40fa5afd71f0c3868ec6c",
+          "source": {
+            "left": 1122,
+            "top": 280,
+            "width": 280,
+            "height": 281
+          }
+        },
+        {
+          "key": "Tuốt Gươm Giương Nỏ",
+          "index": 10,
+          "rgbaSha256": "3a5686c35c8e683c71b77de1d552512b98facf6c3e23807d544590a64fb22a58",
+          "source": {
+            "left": 0,
+            "top": 561,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Bài Sơn Đảo Hải",
+          "index": 11,
+          "rgbaSha256": "957310d5ab95da24a1c93c6d28154bfb9660e0ca81642e26abaa56de062d6a31",
+          "source": {
+            "left": 280,
+            "top": 561,
+            "width": 281,
+            "height": 280
+          }
+        },
+        {
+          "key": "Phong Hạc",
+          "index": 12,
+          "rgbaSha256": "a6027eaef157c436d8ccec8d08ccf1f0ac2be5e40016f6def14151c87cd35a00",
+          "source": {
+            "left": 561,
+            "top": 561,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Lũy Cao Hào Sâu",
+          "index": 13,
+          "rgbaSha256": "9748f5b8f12af01162b16ad3efee9490e24b10992c0e8cf9ca8a113b52757b79",
+          "source": {
+            "left": 841,
+            "top": 561,
+            "width": 281,
+            "height": 280
+          }
+        },
+        {
+          "key": "Nghiêm chỉnh",
+          "index": 14,
+          "rgbaSha256": "8eeffaf14cafc0240357bdf4cb788bb32932c1c5bdff3eaf31b4a625358ff59c",
+          "source": {
+            "left": 1122,
+            "top": 561,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Không Sơ Hở",
+          "index": 15,
+          "rgbaSha256": "bb7dea97ded1b250ad0d073348c58a3cfb69017f4b39729f57dc40b0645e8894",
+          "source": {
+            "left": 0,
+            "top": 841,
+            "width": 280,
+            "height": 281
+          }
+        },
+        {
+          "key": "Nhất Kỵ Đương Thiên",
+          "index": 16,
+          "rgbaSha256": "050c3cce8f86903656e0d5676b88e09719115ae3250cb100c397a44c3eaf54d2",
+          "source": {
+            "left": 280,
+            "top": 841,
+            "width": 281,
+            "height": 281
+          }
+        },
+        {
+          "key": "Lôi Đình Nhất Kích",
+          "index": 17,
+          "rgbaSha256": "c0d1b3cc3d2894ca046319604802c651a8482c6fe970e7222763edf8d5db77e8",
+          "source": {
+            "left": 561,
+            "top": 841,
+            "width": 272,
+            "height": 281
+          }
+        },
+        {
+          "key": "Xung Kích Thẳng Tiến",
+          "index": 18,
+          "rgbaSha256": "aeb77851881ab060169e0dd3cd9b096cbcd8071f72055b5402c3662b623761a9",
+          "source": {
+            "left": 833,
+            "top": 841,
+            "width": 287,
+            "height": 281
+          }
+        },
+        {
+          "key": "Khô Mộc Phùng Xuân",
+          "index": 19,
+          "rgbaSha256": "5dff78041fb0621df6a70b0463e7dd05ebbec513908a551c3bce13524892189d",
+          "source": {
+            "left": 1120,
+            "top": 841,
+            "width": 282,
+            "height": 281
+          }
+        }
+      ]
+    },
+    "D1": {
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "columns": 5,
+      "rows": 4,
+      "cell": 192,
+      "height": 192,
+      "cells": [
+        {
+          "key": "Thanh Long Bảo Vệ",
+          "index": 0,
+          "rgbaSha256": "225f6652138edbe2e57f7b26b94ba7f8bd91c8907ae727fec0bb31d9b9875017",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Huyền Vũ Che Chở",
+          "index": 1,
+          "rgbaSha256": "421027abe130a8077459cfecda38580e1829e36f055f499d77bd3c10543d9a5b",
+          "source": {
+            "left": 280,
+            "top": 0,
+            "width": 281,
+            "height": 280
+          }
+        },
+        {
+          "key": "Lợi Dụng Thời Cơ",
+          "index": 2,
+          "rgbaSha256": "23b9a43b7cdcc24a3b7709038e7ef27f305f2c6affbced5c01836fb1a894e70d",
+          "source": {
+            "left": 561,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Trám Hở Bổ Khuyết",
+          "index": 3,
+          "rgbaSha256": "4d415b6068458e332b5fede6b9635f8b4d7711bc2417d1e3baa8583a4f1c63e8",
+          "source": {
+            "left": 841,
+            "top": 0,
+            "width": 281,
+            "height": 280
+          }
+        },
+        {
+          "key": "Đương Dương Nộ Hống",
+          "index": 4,
+          "rgbaSha256": "01040d6ffde07aa031e2d5dcba6ebb68295de6afb5478ca30ac8aae14b80ce93",
+          "source": {
+            "left": 1122,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Du Hiệp Ngang Tàng",
+          "index": 5,
+          "rgbaSha256": "2c494b00d82420dfca11d05dd48adf0a0e9d521e0bb57a5f8b4335588b4f01f4",
+          "source": {
+            "left": 0,
+            "top": 280,
+            "width": 280,
+            "height": 281
+          }
+        },
+        {
+          "key": "Kiên Cường Dũng Mãnh",
+          "index": 6,
+          "rgbaSha256": "6d93395298e324759d0e69366de136a9b75a30a0f5542a612c1d58681b8c5ad8",
+          "source": {
+            "left": 280,
+            "top": 280,
+            "width": 280,
+            "height": 281
+          }
+        },
+        {
+          "key": "An Nhiên Tự Đắc",
+          "index": 7,
+          "rgbaSha256": "0fa80384810e306072fdede78be0649c8b8417f62d5c87e455eaced14a676442",
+          "source": {
+            "left": 560,
+            "top": 280,
+            "width": 281,
+            "height": 281
+          }
+        },
+        {
+          "key": "Bảy Bước Thành Thơ",
+          "index": 8,
+          "rgbaSha256": "c95903a2def4fcbdccfc128232eca689add7c439d070693a031f01f1e7f424e6",
+          "source": {
+            "left": 841,
+            "top": 280,
+            "width": 276,
+            "height": 281
+          }
+        },
+        {
+          "key": "Quốc Sắc Thiên Hương",
+          "index": 9,
+          "rgbaSha256": "9fb5a19e52831ab73a69128ae970fb01408280ba5b4828e7c5a4af1edf8e1130",
+          "source": {
+            "left": 1117,
+            "top": 280,
+            "width": 285,
+            "height": 281
+          }
+        },
+        {
+          "key": "Hung Tàng Lục Giáp",
+          "index": 10,
+          "rgbaSha256": "4188c804f32302ddbb4db310ee28e9de34bdcf1249422ca6126093dac99d5faf",
+          "source": {
+            "left": 0,
+            "top": 561,
+            "width": 280,
+            "height": 277
+          }
+        },
+        {
+          "key": "Hùng Binh Tái Khởi",
+          "index": 11,
+          "rgbaSha256": "3e8cd0bf0bca614e5cd64ceaa69ff6b35d3cc2b32da3a4f2d2e49a29db1fba00",
+          "source": {
+            "left": 280,
+            "top": 561,
+            "width": 281,
+            "height": 277
+          }
+        },
+        {
+          "key": "Liệt Hỏa Phi Đao",
+          "index": 12,
+          "rgbaSha256": "2f1017e951e6bf58c7a23bb2e712b962b7e876a03082f0d4fb1c8943073e690a",
+          "source": {
+            "left": 561,
+            "top": 561,
+            "width": 280,
+            "height": 277
+          }
+        },
+        {
+          "key": "Xảo Tư Thiên Công",
+          "index": 13,
+          "rgbaSha256": "a7c16e449d0fee5cd8ce22e64a6a70156ab7bab4546a0861f948eba30731ecb9",
+          "source": {
+            "left": 841,
+            "top": 561,
+            "width": 276,
+            "height": 277
+          }
+        },
+        {
+          "key": "Kinh Hồng Chiếu Ảnh",
+          "index": 14,
+          "rgbaSha256": "56a677a6ad09120aa45e3703ff2fcce75dee489d73c81f4c2697f8b9c3154fca",
+          "source": {
+            "left": 1117,
+            "top": 561,
+            "width": 285,
+            "height": 277
+          }
+        },
+        {
+          "key": "Tuyệt Đại Giai Nhân",
+          "index": 15,
+          "rgbaSha256": "97de356097baf9bd928a624af5b28564a27407fa0c64b0db808b9b5f4028833c",
+          "source": {
+            "left": 0,
+            "top": 838,
+            "width": 280,
+            "height": 284
+          }
+        },
+        {
+          "key": "Hạ Thành Phá Ấp",
+          "index": 16,
+          "rgbaSha256": "8d412fabc657bf537105d756290899eae00a9ee839f61a1e86184c6cff15fc96",
+          "source": {
+            "left": 280,
+            "top": 838,
+            "width": 281,
+            "height": 284
+          }
+        },
+        {
+          "key": "Niết Bàn Trùng Sinh",
+          "index": 17,
+          "rgbaSha256": "3d0676d19be9d8b34e182917b3bfd25848f4b4441695a5537b2a20365e9ac8a7",
+          "source": {
+            "left": 561,
+            "top": 838,
+            "width": 278,
+            "height": 284
+          }
+        },
+        {
+          "key": "Tài Năng Vương Tá",
+          "index": 18,
+          "rgbaSha256": "8b7638b4d4c425db8560a72a84fc5ba8a4862f4a0de7106ef648a80d07e27dc4",
+          "source": {
+            "left": 839,
+            "top": 838,
+            "width": 277,
+            "height": 284
+          }
+        },
+        {
+          "key": "Hỏa Thiêu Liên Doanh",
+          "index": 19,
+          "rgbaSha256": "db45ea45a4a949f192d8685b2091ae0c5e431de0b22e9cbcd0dcde6eac51fc8f",
+          "source": {
+            "left": 1116,
+            "top": 838,
+            "width": 286,
+            "height": 284
+          }
+        }
+      ]
+    },
+    "D2": {
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "columns": 5,
+      "rows": 4,
+      "cell": 192,
+      "height": 192,
+      "cells": [
+        {
+          "key": "Một Mình Cứu Chủ",
+          "index": 0,
+          "rgbaSha256": "c70a5242288ee76fb0c536907bcf0063d68887db8030aa9b6aa3077570a2d57a",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Thương Tích Đầy Mình",
+          "index": 1,
+          "rgbaSha256": "92f8adb4bb8fefba425acf9ee1f876fc8d9f6042e534e81848c7a9d1510e475d",
+          "source": {
+            "left": 280,
+            "top": 0,
+            "width": 281,
+            "height": 280
+          }
+        },
+        {
+          "key": "Cơ Biến Thiện Chiến",
+          "index": 2,
+          "rgbaSha256": "b018642d9fc424893b2b2715c16a9d92b3b878e6cb395fd3727d593b091b4f5d",
+          "source": {
+            "left": 561,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Bế Nguyệt Khuynh Quốc",
+          "index": 3,
+          "rgbaSha256": "17bc8f507bb57d621dce34bb07eb7e4a5e59fdda3e60d38a1e3b83b8acf72bb2",
+          "source": {
+            "left": 841,
+            "top": 0,
+            "width": 281,
+            "height": 280
+          }
+        },
+        {
+          "key": "Nhân Trung Lữ Bố",
+          "index": 4,
+          "rgbaSha256": "ed84e0ee941a7b310386f5d29477d05bb1e8c5a9d269dbf0c2cfb27596146c82",
+          "source": {
+            "left": 1122,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Hiến Kế Phá Địch",
+          "index": 5,
+          "rgbaSha256": "3a26aab4bf51d922c0d16c0708720a7a1f4d5b402350fed026cc7646709e71f4",
+          "source": {
+            "left": 0,
+            "top": 280,
+            "width": 280,
+            "height": 281
+          }
+        },
+        {
+          "key": "Đài Quan Tử Chiến",
+          "index": 6,
+          "rgbaSha256": "59fdd65a2258060d61a413e2bfd352a39e4c63c3b501666ce10fdb2d043a03bf",
+          "source": {
+            "left": 280,
+            "top": 280,
+            "width": 281,
+            "height": 281
+          }
+        },
+        {
+          "key": "Cam Chiến Minh Nghĩa",
+          "index": 7,
+          "rgbaSha256": "85c2b590aceccd7ab7e5679bd98dcdcb55e0d9f38857e72192bfa263c6636758",
+          "source": {
+            "left": 561,
+            "top": 280,
+            "width": 280,
+            "height": 281
+          }
+        },
+        {
+          "key": "Giả Say Cầu An",
+          "index": 8,
+          "rgbaSha256": "8bc412c578555eebec49d8af15d1ed68d96b6772e9cd5bd9566d9911258531a9",
+          "source": {
+            "left": 841,
+            "top": 280,
+            "width": 279,
+            "height": 281
+          }
+        },
+        {
+          "key": "Minh Đoạn Hưng Văn",
+          "index": 9,
+          "rgbaSha256": "bf5a9e9a6897d73eeb9eaa997c38234be551f79cf105b17a04bc22cb89622b84",
+          "source": {
+            "left": 1120,
+            "top": 280,
+            "width": 282,
+            "height": 281
+          }
+        },
+        {
+          "key": "Thông Minh Quyết Đoán",
+          "index": 10,
+          "rgbaSha256": "bd7404a8f2a075a049b7816e45abea876943010be852d7ab72dffaa90de59795",
+          "source": {
+            "left": 0,
+            "top": 561,
+            "width": 280,
+            "height": 275
+          }
+        },
+        {
+          "key": "Tứ Thế Tam Công",
+          "index": 11,
+          "rgbaSha256": "2c71e70b028e7eaeab29e681c402790b9822c7ef7c2de006213956d79ee396b7",
+          "source": {
+            "left": 280,
+            "top": 561,
+            "width": 281,
+            "height": 275
+          }
+        },
+        {
+          "key": "Hoàng Cân Tụ Nghĩa",
+          "index": 12,
+          "rgbaSha256": "325c74d4239105670ff3941290cd98ef15213a1caefe70b59559ecc46363bb8c",
+          "source": {
+            "left": 561,
+            "top": 561,
+            "width": 269,
+            "height": 275
+          }
+        },
+        {
+          "key": "Tiễn Định Quân Sơn",
+          "index": 13,
+          "rgbaSha256": "0075d9c6c1cfa4a7c3fb5a410c105cfd1861a2d14e70bfd31784a5c1ad92842a",
+          "source": {
+            "left": 830,
+            "top": 561,
+            "width": 291,
+            "height": 275
+          }
+        },
+        {
+          "key": "Cân Quốc Kiêu Cơ",
+          "index": 14,
+          "rgbaSha256": "8e2ad976bfaf0fcbe2a7cccba644d9dd0f93d0b6f304b52fb184b763ed5e0d8b",
+          "source": {
+            "left": 1121,
+            "top": 561,
+            "width": 281,
+            "height": 275
+          }
+        },
+        {
+          "key": "Dũng Mãnh Song Kích",
+          "index": 15,
+          "rgbaSha256": "30b01aff2b2100b52762033e0f1221c1c93ef004886f598660302b342f3d88a9",
+          "source": {
+            "left": 0,
+            "top": 836,
+            "width": 280,
+            "height": 286
+          }
+        },
+        {
+          "key": "Điền Khai Cửu Dã",
+          "index": 16,
+          "rgbaSha256": "272639521f1623d039686e2d16d4202d47229592e7c595fe6af3eaa1270e8dc6",
+          "source": {
+            "left": 280,
+            "top": 836,
+            "width": 281,
+            "height": 286
+          }
+        },
+        {
+          "key": "Tài Cao Khí Ngạo",
+          "index": 17,
+          "rgbaSha256": "bcf495b96b23346d3dd26ce510f7c1713fa40833b3a8a1bed96f6d6dc9b23257",
+          "source": {
+            "left": 561,
+            "top": 836,
+            "width": 269,
+            "height": 286
+          }
+        },
+        {
+          "key": "Kỳ Xí Nghiêm Minh",
+          "index": 18,
+          "rgbaSha256": "fb12b9e246fa15b0792a820d7079b730e08653a1abf2fb2571a75f46ca89be01",
+          "source": {
+            "left": 830,
+            "top": 836,
+            "width": 288,
+            "height": 286
+          }
+        },
+        {
+          "key": "Thiết Bích Hoành Giang",
+          "index": 19,
+          "rgbaSha256": "6397e8aaccefad9c3a60c1d71e245afec45a84a788dcf3ecfdf6f1f86b3b2c68",
+          "source": {
+            "left": 1118,
+            "top": 836,
+            "width": 284,
+            "height": 286
+          }
+        }
+      ]
+    },
+    "D3": {
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "columns": 5,
+      "rows": 4,
+      "cell": 192,
+      "height": 192,
+      "cells": [
+        {
+          "key": "Uy Chấn Tiêu Dao",
+          "index": 0,
+          "rgbaSha256": "4fc4b479d4503a888b9f5c4abd995503d3cedb72ce35b01468f2479440b02293",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Bá Vương",
+          "index": 1,
+          "rgbaSha256": "1fb9d7385ffb3e0276abc506c417eb6b421b689592a9bdfbbc5b3ebd55d777d8",
+          "source": {
+            "left": 280,
+            "top": 0,
+            "width": 281,
+            "height": 280
+          }
+        },
+        {
+          "key": "Nước Ngập Đại Quân",
+          "index": 2,
+          "rgbaSha256": "b50b7cec9ddebb727ea6df7fe962fa4e46e5fd1eefe75b543408bc6f6f80e8e1",
+          "source": {
+            "left": 561,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Chỉ Như Sơ Kiến",
+          "index": 3,
+          "rgbaSha256": "d296b5ffc704706fdbe8cbfcd26b7952e3a1b4f61378524a57534e6029ae57f3",
+          "source": {
+            "left": 841,
+            "top": 0,
+            "width": 281,
+            "height": 280
+          }
+        },
+        {
+          "key": "Huyễn Hoặc Chúng Tâm",
+          "index": 4,
+          "rgbaSha256": "dcfa3376829b74f127126ee5094b8414a40915f923cad274df82b2b8e63ff02f",
+          "source": {
+            "left": 1122,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          }
+        },
+        {
+          "key": "Hạnh Lâm Diệu Thủ",
+          "index": 5,
+          "rgbaSha256": "ee0ac2e91317b5de7778d3fe1cf552bb5b8e83d9aafe977fa1844973bc7cb78e",
+          "source": {
+            "left": 0,
+            "top": 280,
+            "width": 280,
+            "height": 275
+          }
+        },
+        {
+          "key": "Hoành Phủ Đoạn Quan",
+          "index": 6,
+          "rgbaSha256": "8b6335af61580de5d29127b4c75122b2c5343227eb6e190d92df6ff241919720",
+          "source": {
+            "left": 280,
+            "top": 280,
+            "width": 281,
+            "height": 275
+          }
+        },
+        {
+          "key": "Mặc Thủ Thần Tiết",
+          "index": 7,
+          "rgbaSha256": "55f16598b4b8ae55ec8bd3a92bfe783be512d1cecebc40fc6303b9f5a0d16039",
+          "source": {
+            "left": 561,
+            "top": 280,
+            "width": 280,
+            "height": 275
+          }
+        },
+        {
+          "key": "Loạn Võ Thiên Hạ",
+          "index": 8,
+          "rgbaSha256": "c7da7dda84393c5433cadd5ff444b7458b740e7a6254ca18f7a56413a0022ea1",
+          "source": {
+            "left": 841,
+            "top": 280,
+            "width": 281,
+            "height": 275
+          }
+        },
+        {
+          "key": "Liên Hoành Hợp Tung",
+          "index": 9,
+          "rgbaSha256": "6bd8cd11bcb51f7ea03c6879cf9fcf5cc7e76748fdfba99567643e5bfbc0458b",
+          "source": {
+            "left": 1122,
+            "top": 280,
+            "width": 280,
+            "height": 275
+          }
+        },
+        {
+          "key": "Bạch Mã Tướng Quân",
+          "index": 10,
+          "rgbaSha256": "22f57101b1c125448c2ee6a1e581c7c9c840bff6d4f8888146913d8635cf7937",
+          "source": {
+            "left": 0,
+            "top": 555,
+            "width": 280,
+            "height": 274
+          }
+        },
+        {
+          "key": "Trung Hồn Vô Nhị",
+          "index": 11,
+          "rgbaSha256": "ff21fe189b62626a686748c5f5fac8ba4f8ebaf90bded37a41e4db3e2e0b3d02",
+          "source": {
+            "left": 280,
+            "top": 555,
+            "width": 281,
+            "height": 274
+          }
+        },
+        {
+          "key": "Tử Ngọ Kỳ Mưu",
+          "index": 12,
+          "rgbaSha256": "5624a7bb3290115c5c97d8718a148a24fa68d3c185b6876f6e58f06c88c62932",
+          "source": {
+            "left": 561,
+            "top": 555,
+            "width": 280,
+            "height": 274
+          }
+        },
+        {
+          "key": "Hoàng Tu Hùng Uy",
+          "index": 13,
+          "rgbaSha256": "7bb1a33c784792810bd635b70189ce412d540071112a78e9abc23718296f7088",
+          "source": {
+            "left": 841,
+            "top": 555,
+            "width": 281,
+            "height": 274
+          }
+        },
+        {
+          "key": "Võ Liệt Lưu Phương",
+          "index": 14,
+          "rgbaSha256": "9d374e4bb5ea00be626221a3bd8c8a94f79c0c260b00bb4c382f22f66018eaeb",
+          "source": {
+            "left": 1122,
+            "top": 555,
+            "width": 280,
+            "height": 274
+          }
+        },
+        {
+          "key": "Cương Trực Tráng Liệt",
+          "index": 15,
+          "rgbaSha256": "18d18fbbcc19e10cb33efdf0c42bee839b23fda933e11dc72cec2b42276b710f",
+          "source": {
+            "left": 0,
+            "top": 829,
+            "width": 280,
+            "height": 293
+          }
+        },
+        {
+          "key": "Thức Thời Tiến Hiền",
+          "index": 16,
+          "rgbaSha256": "fdaf5e295de836c19f9f7213393c68465f6839976c1db458e7f6051ddf0e31d1",
+          "source": {
+            "left": 280,
+            "top": 829,
+            "width": 277,
+            "height": 293
+          }
+        },
+        {
+          "key": "Chiến",
+          "index": 17,
+          "rgbaSha256": "6da792f37243355ccd12b6e2c7b62df372d3c0a97b59e8f8db83e7037bfba4d9",
+          "source": {
+            "left": 557,
+            "top": 829,
+            "width": 281,
+            "height": 293
+          }
+        },
+        {
+          "key": "Thủ",
+          "index": 18,
+          "rgbaSha256": "060a2cde2aebc327ae80717ece1e83134513523b17d2c225e7b6bc818a563fae",
+          "source": {
+            "left": 838,
+            "top": 829,
+            "width": 277,
+            "height": 293
+          }
+        },
+        {
+          "key": "Mưu",
+          "index": 19,
+          "rgbaSha256": "459e2074e77a18113366b4d54cbda689025a579b0a1ec92938c483dcd0417ed3",
+          "source": {
+            "left": 1115,
+            "top": 829,
+            "width": 287,
+            "height": 293
+          }
+        }
+      ]
+    }
+  }
+}
