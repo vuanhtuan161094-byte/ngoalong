@@ -1,0 +1,6631 @@
+{
+  "schema": 1,
+  "order": "zero based row-major",
+  "sheets": {
+    "Evolution0": {
+      "path": "assets/ngoalong/total_c23/Evolution0.webp",
+      "columns": 10,
+      "rows": 10,
+      "cell": 192,
+      "cells": [
+        {
+          "key": "1|hiệu lệnh",
+          "index": 0,
+          "tile": 103,
+          "heroes": [
+            "cao",
+            "liu",
+            "sunquan"
+          ],
+          "sha256": "5572b2b610a71813be74f669d5383de15de60e878037cab8141aeed48ff0664b"
+        },
+        {
+          "key": "2|kiêu hùng",
+          "index": 1,
+          "tile": 179,
+          "heroes": [
+            "cao"
+          ],
+          "sha256": "fca1df83297ecc3da3b87c82b577646f39c489b3a6ab71bac28b8d27a2a7548f"
+        },
+        {
+          "key": "3|thiên chinh",
+          "index": 2,
+          "tile": 375,
+          "heroes": [
+            "cao",
+            "liu",
+            "sunquan"
+          ],
+          "sha256": "2cd8fa3bab26a26f7ce3f78be231a580fcfb334f159ae1b11a78d0121821da37"
+        },
+        {
+          "key": "5|quân lâm",
+          "index": 3,
+          "tile": 337,
+          "heroes": [
+            "cao",
+            "liu",
+            "sunquan"
+          ],
+          "sha256": "fd62a494c0e35e6eea3d5619a9f086aca60261a6da164f0c80f4bc341c0395c1"
+        },
+        {
+          "key": "6|thiên hạ chia ba",
+          "index": 4,
+          "tile": 377,
+          "heroes": [
+            "cao",
+            "liu",
+            "sunquan"
+          ],
+          "sha256": "16c418b616edfe7d8a1b4c434113b259324d33498163aa694cbb5328aed9bf9d"
+        },
+        {
+          "key": "7|thiên hạ chia ba",
+          "index": 5,
+          "tile": 377,
+          "heroes": [
+            "cao",
+            "liu",
+            "sunquan"
+          ],
+          "sha256": "b2cd94ccaf4d51e495f74cfa5cea064721ce24d2b71963befff8a9d9da5261ed"
+        },
+        {
+          "key": "1|ngự giáp",
+          "index": 6,
+          "tile": 280,
+          "heroes": [
+            "dian",
+            "wiki-mobile-hero-053",
+            "wiki-mobile-hero-098",
+            "wiki-mobile-hero-136"
+          ],
+          "sha256": "b046e5826599d34996c3311893b4492c09ce6dc0bae40ae8a2ccf2f08353bf44"
+        },
+        {
+          "key": "2|ngự giáp",
+          "index": 7,
+          "tile": 280,
+          "heroes": [
+            "dian",
+            "wiki-mobile-hero-053",
+            "wiki-mobile-hero-098",
+            "wiki-mobile-hero-136",
+            "wiki-mobile-hero-206"
+          ],
+          "sha256": "6f1204d12cadcb9e8d38561f424e682b6b0282130060e429a9132909bf6a75c0"
+        },
+        {
+          "key": "3|thần ngự",
+          "index": 8,
+          "tile": 422,
+          "heroes": [
+            "dian",
+            "wiki-mobile-hero-053",
+            "wiki-mobile-hero-098",
+            "wiki-mobile-hero-142"
+          ],
+          "sha256": "3749443de0b58ab9bb7c3eff4b2704fbe2168ae44b5bbe1749ca3a3ffd0e0761"
+        },
+        {
+          "key": "5|huyết chiến bát phương",
+          "index": 9,
+          "tile": 112,
+          "heroes": [
+            "dian"
+          ],
+          "sha256": "a17a0c078dca1a84b0abc55053341a4480db69156435e02583d355a1564efa8f"
+        },
+        {
+          "key": "6|ác lai",
+          "index": 10,
+          "tile": 540,
+          "heroes": [
+            "dian"
+          ],
+          "sha256": "0dc322c5bb0947344142489dea4dbfc000081e29a6cb34f594e9d280cff96be0"
+        },
+        {
+          "key": "7|ác quỷ triền thân",
+          "index": 11,
+          "tile": 542,
+          "heroes": [
+            "dian"
+          ],
+          "sha256": "8e63f69b5d2e5d0794a83d139d72f7a2e806dfb2f8ba82c1053084fededf0ba5"
+        },
+        {
+          "key": "8|ác lai liệt phách",
+          "index": 12,
+          "tile": 541,
+          "heroes": [
+            "dian"
+          ],
+          "sha256": "79aec6a4b0d4d56c7426bdfe1f401bb70f25189cd279715ba8870de6abc9ed55"
+        },
+        {
+          "key": "GOLD|uy chấn muôn phương",
+          "index": 13,
+          "tile": 494,
+          "heroes": [
+            "guan"
+          ],
+          "sha256": "46f53701f46635fdc4d8e07fad474038f8a13ab157fa3d779bbd34d2e3a9deb8"
+        },
+        {
+          "key": "ORANGE|thiên lý đơn kỵ",
+          "index": 14,
+          "tile": 383,
+          "heroes": [
+            "guan"
+          ],
+          "sha256": "56bb38cb57f916ac0e9440a750c7afebe535d554c62be90c65172ffc490953cb"
+        },
+        {
+          "key": "1|yển nguyệt",
+          "index": 15,
+          "tile": 539,
+          "heroes": [
+            "guan"
+          ],
+          "sha256": "afaa55e7f68e3521ca5e50a7d4448f0dc864bb16c6bd48fffa6c5db8ec5044b1"
+        },
+        {
+          "key": "2|thanh long",
+          "index": 16,
+          "tile": 362,
+          "heroes": [
+            "guan"
+          ],
+          "sha256": "5540369d371df454fa5df7706415ab45c7c27c4684659637837b4e6a27adbd5e"
+        },
+        {
+          "key": "3|võ thánh",
+          "index": 17,
+          "tile": 511,
+          "heroes": [
+            "guan"
+          ],
+          "sha256": "fd8f138cc5c71d443e253d722f05f55882df307c1a2fb3cecee03d9e5574a9b6"
+        },
+        {
+          "key": "5|võ thánh",
+          "index": 18,
+          "tile": 511,
+          "heroes": [
+            "guan"
+          ],
+          "sha256": "501a3b1d76abb55ac091f6e9a3f4ea1150baecfd7599f0617adf754a9ab2a21f"
+        },
+        {
+          "key": "5|thanh long trảm",
+          "index": 19,
+          "tile": 366,
+          "heroes": [
+            "guan"
+          ],
+          "sha256": "977538878c2b70fd022a350bad66bb1dd2370e1302c92f906608fe25d68a9a16"
+        },
+        {
+          "key": "6|thanh long yển nguyệt",
+          "index": 20,
+          "tile": 367,
+          "heroes": [
+            "guan"
+          ],
+          "sha256": "a765c54000e397e20aa3d798caf3f64c2b29b7d8c31b7e552d06e3ccbe0c7602"
+        },
+        {
+          "key": "7|thiên lý đơn kỵ",
+          "index": 21,
+          "tile": 383,
+          "heroes": [
+            "guan"
+          ],
+          "sha256": "42f09ca7e596faee639f2d795262c13397df904990e195cc0a946acfb9d831cc"
+        },
+        {
+          "key": "8|uy chấn hoa hạ",
+          "index": 22,
+          "tile": 493,
+          "heroes": [
+            "guan"
+          ],
+          "sha256": "7c1b5061f5e139f9a04a7ccb18eb87335a974b15d942ee937f1232f4471e22ba"
+        },
+        {
+          "key": "1|lôi tiễn",
+          "index": 23,
+          "tile": 232,
+          "heroes": [
+            "huang",
+            "sun",
+            "wiki-mobile-hero-025"
+          ],
+          "sha256": "a07951aa4d4be47bae47116895efd53f5944748de746a3abcdae6c0f96634cc3"
+        },
+        {
+          "key": "2|liệt thỉ",
+          "index": 24,
+          "tile": 211,
+          "heroes": [
+            "huang"
+          ],
+          "sha256": "10d8be99fe9c4924eee4c8f38710ecd1fc6d11bb4b0f019a6dfed982e689b8de"
+        },
+        {
+          "key": "3|nghệ xạ",
+          "index": 25,
+          "tile": 265,
+          "heroes": [
+            "huang",
+            "sun",
+            "wiki-mobile-hero-025"
+          ],
+          "sha256": "8bb9680a5ffae3f6091bfaf64150ffabec9ef76b664d766ba3e5ebbc5dbf0698"
+        },
+        {
+          "key": "5|truy nguyệt",
+          "index": 26,
+          "tile": 453,
+          "heroes": [
+            "huang",
+            "sun"
+          ],
+          "sha256": "d9d85056cbb6ddfb91819b1ac52f61fc53aa50f073a67cb57a87d0e89e9da7c5"
+        },
+        {
+          "key": "6|bách lý truy hồn",
+          "index": 27,
+          "tile": 23,
+          "heroes": [
+            "huang",
+            "mobile-vng-hero-3973",
+            "sun"
+          ],
+          "sha256": "67d2ad96f99ce3a65776570ceb530a585184d953f7e6eaac406cdd5680603bc2"
+        },
+        {
+          "key": "7|lạc nhật thần tiễn",
+          "index": 28,
+          "tile": 236,
+          "heroes": [
+            "huang",
+            "mobile-vng-hero-3973",
+            "sun"
+          ],
+          "sha256": "e7a0bf002c9f6bb978bf1719ca83413485cb4b3d5bc46a9852a9eb59676534d9"
+        },
+        {
+          "key": "8|xích vũ quán hồng",
+          "index": 29,
+          "tile": 530,
+          "heroes": [
+            "huang",
+            "sun"
+          ],
+          "sha256": "4a84f4415b1cac36b6a6d4e037fefd5fb80c7dff7e235c9a176eea018ab262d9"
+        },
+        {
+          "key": "2|thiên mệnh",
+          "index": 30,
+          "tile": 384,
+          "heroes": [
+            "liu",
+            "sunquan"
+          ],
+          "sha256": "799d91d3ad9312d1b23f41041cb0f2a1fe0b3e6b15bd4bee5d33ca07dd157f00"
+        },
+        {
+          "key": "GOLD|quỷ thần loạn vũ",
+          "index": 31,
+          "tile": 344,
+          "heroes": [
+            "lu"
+          ],
+          "sha256": "5af40c1d1e4f18e85db321f3c90f5500194863e351011f736626aa940685b246"
+        },
+        {
+          "key": "1|vô song",
+          "index": 32,
+          "tile": 509,
+          "heroes": [
+            "lu"
+          ],
+          "sha256": "04f813750e5193658cc4b1af496eb87071f1dd6cbe7dd05daed606a2d430e42c"
+        },
+        {
+          "key": "2|ma thần",
+          "index": 33,
+          "tile": 243,
+          "heroes": [
+            "lu"
+          ],
+          "sha256": "4a8673adc234d231f08f33197d89353b552833fd938acb7c481951044ff3a765"
+        },
+        {
+          "key": "3|minh vương",
+          "index": 34,
+          "tile": 250,
+          "heroes": [
+            "lu"
+          ],
+          "sha256": "7b5f6338fb818bb69cdf66e99d874e0e197c220d14af6d5b96db2ad392b7d339"
+        },
+        {
+          "key": "5|thiên hạ vô song",
+          "index": 35,
+          "tile": 378,
+          "heroes": [
+            "lu"
+          ],
+          "sha256": "b38282c3c29df9ae466653140a2eb88e46f4df4371f0cb535497202745a2ab30"
+        },
+        {
+          "key": "6|quỷ thần nhất kích",
+          "index": 36,
+          "tile": 345,
+          "heroes": [
+            "lu"
+          ],
+          "sha256": "b52545873c9f9ea5bd1fb1a0f036e25d76996d9cc72d3d249acb024d291851d3"
+        },
+        {
+          "key": "7|ma thần nộ hỏa",
+          "index": 37,
+          "tile": 244,
+          "heroes": [
+            "lu"
+          ],
+          "sha256": "430f8f2de4fc44efda7adf6e916804f3dff532036f1430fc5b1778053e095723"
+        },
+        {
+          "key": "8|quỷ thần loạn vũ",
+          "index": 38,
+          "tile": 344,
+          "heroes": [
+            "lu"
+          ],
+          "sha256": "f326bfb851db15cb61694839ed1ca6c7f7839df0d7b7ce28790589254bc2d904"
+        },
+        {
+          "key": "1|phá quân",
+          "index": 39,
+          "tile": 314,
+          "heroes": [
+            "ma",
+            "wiki-mobile-hero-012",
+            "wiki-mobile-hero-091"
+          ],
+          "sha256": "c5e5a381c9f9a5edae4a3f1b22ffb8308a3623f63e40a4ca4af54ec54fca6e75"
+        },
+        {
+          "key": "2|thí quân",
+          "index": 40,
+          "tile": 407,
+          "heroes": [
+            "ma",
+            "wiki-mobile-hero-012",
+            "wiki-mobile-hero-091"
+          ],
+          "sha256": "8cff18456067e83d6b198af278762147f87f825a0d742aa37d1c8ec307f073a3"
+        },
+        {
+          "key": "3|kỵ thần",
+          "index": 41,
+          "tile": 197,
+          "heroes": [
+            "ma",
+            "wiki-mobile-hero-012",
+            "wiki-mobile-hero-091"
+          ],
+          "sha256": "22aab0ba9789fccef75f8d1b4b4ae9b7e026fb5cb4abf72d1df922cc482261da"
+        },
+        {
+          "key": "5|phong lôi",
+          "index": 42,
+          "tile": 308,
+          "heroes": [
+            "ma",
+            "wiki-mobile-hero-012",
+            "wiki-mobile-hero-091"
+          ],
+          "sha256": "e108485f57765502864e2446f07ee2eec11db36f211b3bc46472992171ea609c"
+        },
+        {
+          "key": "6|bạch hồng quán nhật",
+          "index": 43,
+          "tile": 31,
+          "heroes": [
+            "ma",
+            "wiki-mobile-hero-012",
+            "wiki-mobile-hero-091"
+          ],
+          "sha256": "bb27b6cf06eac56c23be4cf9de94be27790771f0831370783ec0477797357827"
+        },
+        {
+          "key": "7|tế nhật thiên kỵ",
+          "index": 44,
+          "tile": 479,
+          "heroes": [
+            "ma",
+            "wiki-mobile-hero-012",
+            "wiki-mobile-hero-091"
+          ],
+          "sha256": "2011352d6508195a521c89fe96eefd4a57d879d28a5e03e4fd236ec604799b28"
+        },
+        {
+          "key": "1|đột kích",
+          "index": 45,
+          "tile": 580,
+          "heroes": [
+            "mobile-vng-hero-3488",
+            "wiki-mobile-hero-127",
+            "wiki-mobile-hero-248",
+            "wiki-mobile-hero-257",
+            "wiki-mobile-hero-313",
+            "wiki-mobile-hero-321",
+            "wiki-mobile-hero-323",
+            "wiki-mobile-hero-333",
+            "wiki-mobile-hero-350"
+          ],
+          "sha256": "31a74781c7926234826ded12f66f7cc24e8ade41a0a5a409ebd6c19f4fe2f4c4"
+        },
+        {
+          "key": "2|chước giới",
+          "index": 46,
+          "tile": 61,
+          "heroes": [
+            "mobile-vng-hero-3488",
+            "wiki-mobile-hero-187"
+          ],
+          "sha256": "7ebea4335b348987fa5b94125be5f22ad3b762d6bdf931fab91d7d80b3b6f0d6"
+        },
+        {
+          "key": "3|khí giới",
+          "index": 47,
+          "tile": 173,
+          "heroes": [
+            "mobile-vng-hero-3488"
+          ],
+          "sha256": "c512b73fec8fe465a46f69b5f02daa56d17fdc420c93be7542ce295699dc4b8f"
+        },
+        {
+          "key": "5|dương công",
+          "index": 48,
+          "tile": 93,
+          "heroes": [
+            "mobile-vng-hero-3488"
+          ],
+          "sha256": "11a3c2f9030acc2e4273e67d9ad832baa51f0f35bb1de65a5e17f305514c69cd"
+        },
+        {
+          "key": "6|nhiễu loạn đột tập",
+          "index": 49,
+          "tile": 283,
+          "heroes": [
+            "mobile-vng-hero-3488"
+          ],
+          "sha256": "5c621cb1108381603ffae4afef9f61d0f47cc7b89aa331c5eb968a9372ece5ed"
+        },
+        {
+          "key": "3|kích dương",
+          "index": 50,
+          "tile": 184,
+          "heroes": [
+            "mobile-vng-hero-3531"
+          ],
+          "sha256": "9eb9bc766be86792268d083dd3b0b165bda392c38a307e8082c0327947fa3464"
+        },
+        {
+          "key": "5|thanh huy",
+          "index": 51,
+          "tile": 361,
+          "heroes": [
+            "mobile-vng-hero-3531"
+          ],
+          "sha256": "fe45e7e89a76e28947c51702d24e6ad38b16f800dce68d4c2a8402f49f57667b"
+        },
+        {
+          "key": "6|thanh huy",
+          "index": 52,
+          "tile": 361,
+          "heroes": [
+            "mobile-vng-hero-3531"
+          ],
+          "sha256": "5f9e8548fe5c6792c07c0d243dcbc909e7dbaf4e79b2d4f851cee3bb14f3b2b3"
+        },
+        {
+          "key": "7|giảo nguyệt thanh huy",
+          "index": 53,
+          "tile": 101,
+          "heroes": [
+            "mobile-vng-hero-3531"
+          ],
+          "sha256": "4301fa1df9565b70a492ff7f1f20f651a0eb504ae1c8a4f317d45ac84e7287e1"
+        },
+        {
+          "key": "3|xua đuổi",
+          "index": 54,
+          "tile": 518,
+          "heroes": [
+            "mobile-vng-hero-3972",
+            "wiki-mobile-hero-155"
+          ],
+          "sha256": "d5492f51fbe8601817060d7bd82fd8c4a376cecb4ea6120ff0a672ce1e826c38"
+        },
+        {
+          "key": "5|xua đuổi",
+          "index": 55,
+          "tile": 518,
+          "heroes": [
+            "mobile-vng-hero-3972",
+            "wiki-mobile-hero-155"
+          ],
+          "sha256": "74d41da341166e5a9956d97b9c41e3d2b795639223aa2214211c460175e61153"
+        },
+        {
+          "key": "6|thanh u thù tuyệt",
+          "index": 56,
+          "tile": 370,
+          "heroes": [
+            "mobile-vng-hero-3972"
+          ],
+          "sha256": "07f3a5d5987ce2e8123b71f7360a855ca98a17aaff9837ea8ca1e4d5731907f5"
+        },
+        {
+          "key": "7|hiền thục lưu phương",
+          "index": 57,
+          "tile": 102,
+          "heroes": [
+            "mobile-vng-hero-3972"
+          ],
+          "sha256": "c12f38cb46c3882eb6ffbec375d0ad405b60de06eb75b42a02bef6acf46ddb9d"
+        },
+        {
+          "key": "6|thương long xuất hải",
+          "index": 58,
+          "tile": 410,
+          "heroes": [
+            "mobile-vng-hero-3974",
+            "wiki-mobile-hero-001",
+            "wiki-mobile-hero-084"
+          ],
+          "sha256": "649416e52061c7bc3bdef0eca761a1265272e64ed3fa2ae5e8d73b3ba7c3c164"
+        },
+        {
+          "key": "7|lung hoàn táng địch",
+          "index": 59,
+          "tile": 226,
+          "heroes": [
+            "mobile-vng-hero-3974",
+            "wiki-mobile-hero-001",
+            "wiki-mobile-hero-084"
+          ],
+          "sha256": "1f294d22e893a1ce0e369965c0f3ef147656f417f9b176aad667e6dda52bdb0b"
+        },
+        {
+          "key": "6|diệt thế thiên lôi",
+          "index": 60,
+          "tile": 87,
+          "heroes": [
+            "mobile-vng-hero-3975",
+            "wiki-mobile-hero-011",
+            "wiki-mobile-hero-041"
+          ],
+          "sha256": "31f9c11c35a442e1030fa2d7c7507c0d1b58787ad2da527d8e8134ea5f849275"
+        },
+        {
+          "key": "7|kinh thiên bạo lôi",
+          "index": 61,
+          "tile": 178,
+          "heroes": [
+            "mobile-vng-hero-3975",
+            "wiki-mobile-hero-011",
+            "wiki-mobile-hero-041"
+          ],
+          "sha256": "436d6d61ddc19bccd1a0595d5ba9c7cc57e84c8b9eebdda6328e399d18271262"
+        },
+        {
+          "key": "2|lôi tiễn",
+          "index": 62,
+          "tile": 232,
+          "heroes": [
+            "sun",
+            "wiki-mobile-hero-037",
+            "wiki-mobile-hero-070",
+            "wiki-mobile-hero-188"
+          ],
+          "sha256": "8816780f8aaf5654589f0b2b825bf6d2e4a6a0b18244a204e194229e851b9ac9"
+        },
+        {
+          "key": "GOLD|lang tuyền khốn trận",
+          "index": 63,
+          "tile": 200,
+          "heroes": [
+            "wiki-mobile-hero-001",
+            "wiki-mobile-hero-084"
+          ],
+          "sha256": "20296bd1fb5afb5f6b86e32c3649ee11f091cd3b8d40ee82523599f3eb49e23c"
+        },
+        {
+          "key": "1|nghịch tập",
+          "index": 64,
+          "tile": 269,
+          "heroes": [
+            "wiki-mobile-hero-001",
+            "wiki-mobile-hero-084"
+          ],
+          "sha256": "a27d4e0b2b4cb87c70047c00683c3ccc5bec77ef9693cb782319cccb46f51313"
+        },
+        {
+          "key": "2|dòng xoáy",
+          "index": 65,
+          "tile": 88,
+          "heroes": [
+            "wiki-mobile-hero-001"
+          ],
+          "sha256": "89d19ff951f11f81d928da63ffc9f01c53e8619dfa8fedc006b9f952eff9e9c7"
+        },
+        {
+          "key": "3|lang tuyền",
+          "index": 66,
+          "tile": 199,
+          "heroes": [
+            "wiki-mobile-hero-001",
+            "wiki-mobile-hero-084"
+          ],
+          "sha256": "45d5efb340ba2b8f45c6e2181c981998129b2472b2dcc94b352da08b89d6ec97"
+        },
+        {
+          "key": "5|tố lưu nghịch tập",
+          "index": 67,
+          "tile": 483,
+          "heroes": [
+            "wiki-mobile-hero-001",
+            "wiki-mobile-hero-084"
+          ],
+          "sha256": "e410112ec95ffde17edf817c031d2dce3bccb52570475bf86ff748d6e3d3a3e4"
+        },
+        {
+          "key": "8|lang tuyền khốn trận",
+          "index": 68,
+          "tile": 200,
+          "heroes": [
+            "wiki-mobile-hero-001",
+            "wiki-mobile-hero-084"
+          ],
+          "sha256": "7023e054c7ffe5fb506f6af79243482ce42fd55a256802fb10e85de0211f49a1"
+        },
+        {
+          "key": "1|ám tế",
+          "index": 69,
+          "tile": 545,
+          "heroes": [
+            "wiki-mobile-hero-002",
+            "wiki-mobile-hero-043",
+            "wiki-mobile-hero-102",
+            "wiki-mobile-hero-169",
+            "wiki-mobile-hero-195",
+            "wiki-mobile-hero-342",
+            "wiki-mobile-hero-363"
+          ],
+          "sha256": "4659dd9303c4b35cfd1ca24f52a3803e4037b14725f96caad86a755d46ef08c4"
+        },
+        {
+          "key": "2|ám tế",
+          "index": 70,
+          "tile": 545,
+          "heroes": [
+            "wiki-mobile-hero-002",
+            "wiki-mobile-hero-043",
+            "wiki-mobile-hero-102",
+            "wiki-mobile-hero-169"
+          ],
+          "sha256": "8aeee97bdc3e3f43ba45ef7d95b3e2c4d2acd4e195c519aa3f622d471beb26aa"
+        },
+        {
+          "key": "3|ám tế",
+          "index": 71,
+          "tile": 545,
+          "heroes": [
+            "wiki-mobile-hero-002",
+            "wiki-mobile-hero-043",
+            "wiki-mobile-hero-102",
+            "wiki-mobile-hero-169"
+          ],
+          "sha256": "fa3eb80b0d0ca9e3ce9c1c19e5923f42bea19a16e422cd24cf659395c5d98cd7"
+        },
+        {
+          "key": "5|lạc thủy tiên",
+          "index": 72,
+          "tile": 239,
+          "heroes": [
+            "wiki-mobile-hero-002",
+            "wiki-mobile-hero-043",
+            "wiki-mobile-hero-081"
+          ],
+          "sha256": "0c3fc6011f71789f8f6ba0f644777ff32a7603cb87d2c6e6028020e5cbf7f6ea"
+        },
+        {
+          "key": "6|lạc thần mạc",
+          "index": 73,
+          "tile": 238,
+          "heroes": [
+            "wiki-mobile-hero-002",
+            "wiki-mobile-hero-043",
+            "wiki-mobile-hero-081"
+          ],
+          "sha256": "ac159ae773b756ab51f17b450e160a485ef07ffbb218b09d471dfbca0c4043e5"
+        },
+        {
+          "key": "7|khuynh thế giai nhân",
+          "index": 74,
+          "tile": 172,
+          "heroes": [
+            "wiki-mobile-hero-002",
+            "wiki-mobile-hero-043",
+            "wiki-mobile-hero-081"
+          ],
+          "sha256": "859459fe9fb36f6b70a59503d61e5cddb8805a8957194f83e9411b604403c531"
+        },
+        {
+          "key": "8|vũ điệu lạc thần",
+          "index": 75,
+          "tile": 513,
+          "heroes": [
+            "wiki-mobile-hero-002",
+            "wiki-mobile-hero-043",
+            "wiki-mobile-hero-081"
+          ],
+          "sha256": "a093bef6e344257d7aec5573360676edbecf85838da843b0681ffdabf18ea378"
+        },
+        {
+          "key": "GOLD|mưu đoạn càn khôn",
+          "index": 76,
+          "tile": 258,
+          "heroes": [
+            "wiki-mobile-hero-004",
+            "wiki-mobile-hero-051",
+            "wiki-mobile-hero-082"
+          ],
+          "sha256": "8676db897f080cf29759b4ebc19a15d8eb87553a70f88dac277642497e46efdb"
+        },
+        {
+          "key": "1|hư vô",
+          "index": 77,
+          "tile": 136,
+          "heroes": [
+            "wiki-mobile-hero-004",
+            "wiki-mobile-hero-051",
+            "wiki-mobile-hero-082",
+            "wiki-mobile-hero-140"
+          ],
+          "sha256": "c07752626a4e287a10cceea0ae0ee7e7d03c815487a55dcd4ec2ae749971a004"
+        },
+        {
+          "key": "2|hắc động",
+          "index": 78,
+          "tile": 139,
+          "heroes": [
+            "wiki-mobile-hero-004",
+            "wiki-mobile-hero-051",
+            "wiki-mobile-hero-082",
+            "wiki-mobile-hero-140"
+          ],
+          "sha256": "ddac5dbcd5ea433b72e6cd372ca86e48f43b72772c50122d2605f2720d5c1664"
+        },
+        {
+          "key": "3|thâm uyên",
+          "index": 79,
+          "tile": 405,
+          "heroes": [
+            "wiki-mobile-hero-004",
+            "wiki-mobile-hero-051",
+            "wiki-mobile-hero-082"
+          ],
+          "sha256": "d74ee1abfa974d3d4552d3e13cb723b83568364f7b744ee57fe5ded7fae87e5b"
+        },
+        {
+          "key": "5|độc địa",
+          "index": 80,
+          "tile": 579,
+          "heroes": [
+            "wiki-mobile-hero-004",
+            "wiki-mobile-hero-051",
+            "wiki-mobile-hero-082"
+          ],
+          "sha256": "9b95bc72ed6c501329e7994fb03131342d0b91568dbe9e17c0657b2506ddfba8"
+        },
+        {
+          "key": "6|loạn thế kỳ mưu",
+          "index": 81,
+          "tile": 222,
+          "heroes": [
+            "wiki-mobile-hero-004",
+            "wiki-mobile-hero-051",
+            "wiki-mobile-hero-082"
+          ],
+          "sha256": "1510d8aff5f8c27cdb783c5a422d7de6d1c37a7fef15fd7ee706303f17a7700c"
+        },
+        {
+          "key": "7|thao lược tung hoành",
+          "index": 82,
+          "tile": 371,
+          "heroes": [
+            "wiki-mobile-hero-004",
+            "wiki-mobile-hero-051",
+            "wiki-mobile-hero-082"
+          ],
+          "sha256": "c84fb93920dfb6fd2339c5edb19ddf7ef8c7cd5cfdddfb3d43f8da978d540432"
+        },
+        {
+          "key": "8|mưu đoạn càn khôn",
+          "index": 83,
+          "tile": 258,
+          "heroes": [
+            "wiki-mobile-hero-004",
+            "wiki-mobile-hero-051",
+            "wiki-mobile-hero-082"
+          ],
+          "sha256": "fd1c36154c325d2879680d2b7f723a40ae03be82269dce95d66432cfbf1b6c07"
+        },
+        {
+          "key": "1|nộ sát",
+          "index": 84,
+          "tile": 297,
+          "heroes": [
+            "wiki-mobile-hero-005",
+            "wiki-mobile-hero-079",
+            "zhang"
+          ],
+          "sha256": "58434250339e1cf88fe42134db981470c592ab6e5ec2ae57e6f71571c871eda0"
+        },
+        {
+          "key": "2|bào hao",
+          "index": 85,
+          "tile": 12,
+          "heroes": [
+            "wiki-mobile-hero-005",
+            "wiki-mobile-hero-079",
+            "zhang"
+          ],
+          "sha256": "e6cb38e779c2374fb37b206a219e4e09b9c51a196628766abc36993c1647a875"
+        },
+        {
+          "key": "3|mãnh hổ",
+          "index": 86,
+          "tile": 251,
+          "heroes": [
+            "wiki-mobile-hero-005",
+            "wiki-mobile-hero-079",
+            "zhang"
+          ],
+          "sha256": "3e08b4e04c2407d6018134b1d54d63ea8430935642236ad26ccd4c431ba39fb8"
+        },
+        {
+          "key": "5|hổ khiếu",
+          "index": 87,
+          "tile": 157,
+          "heroes": [
+            "wiki-mobile-hero-005",
+            "wiki-mobile-hero-079",
+            "zhang"
+          ],
+          "sha256": "c383d866363922755ab1347a5495dcd335e6c5cd9b14de5f69240c88fc3245f9"
+        },
+        {
+          "key": "6|vạn người khó đỡ",
+          "index": 88,
+          "tile": 516,
+          "heroes": [
+            "wiki-mobile-hero-005",
+            "wiki-mobile-hero-079",
+            "zhang"
+          ],
+          "sha256": "fec2c1531ad9de73c9fe9cd98f3635e5200bbf32523ba58b1ecbc7b77cc1c27a"
+        },
+        {
+          "key": "7|bá vương kích đỉnh",
+          "index": 89,
+          "tile": 16,
+          "heroes": [
+            "wiki-mobile-hero-005",
+            "wiki-mobile-hero-079",
+            "zhang"
+          ],
+          "sha256": "aa7cb574147620346368c9b662b9d4fb70015a4a26a8dc6728339e64379cec70"
+        },
+        {
+          "key": "8|mãnh hổ liệt sơn",
+          "index": 90,
+          "tile": 252,
+          "heroes": [
+            "wiki-mobile-hero-005",
+            "wiki-mobile-hero-079",
+            "zhang"
+          ],
+          "sha256": "e2cf4a52de573a15c658ae685d2ac91f6379491082bae46e986b0b1ef9fe4203"
+        },
+        {
+          "key": "GOLD|tinh vẫn địa liệp",
+          "index": 91,
+          "tile": 440,
+          "heroes": [
+            "wiki-mobile-hero-006",
+            "wiki-mobile-hero-047",
+            "wiki-mobile-hero-086"
+          ],
+          "sha256": "3e3c117c693148169df51d80addf2ad68ea363b7a48a7be1bbb6ee8e7896613a"
+        },
+        {
+          "key": "1|nộ kiếm",
+          "index": 92,
+          "tile": 294,
+          "heroes": [
+            "wiki-mobile-hero-006",
+            "wiki-mobile-hero-068"
+          ],
+          "sha256": "42765dad75617214e6e4b03e6c5b4d2727b32d1c73742479a20c9c0835a28880"
+        },
+        {
+          "key": "2|nộ trảm",
+          "index": 93,
+          "tile": 299,
+          "heroes": [
+            "wiki-mobile-hero-006",
+            "wiki-mobile-hero-068",
+            "wiki-mobile-hero-147"
+          ],
+          "sha256": "6740e70d0e32b2b1e7633f80c9217272e26ff01bbc7270cf1f2aea9aa06f670b"
+        },
+        {
+          "key": "3|đằng long",
+          "index": 94,
+          "tile": 563,
+          "heroes": [
+            "wiki-mobile-hero-006",
+            "wiki-mobile-hero-047",
+            "wiki-mobile-hero-086"
+          ],
+          "sha256": "82ee3b8d478d76ce3d4911f4a03bc42954d992c7f1de3f30daaca6bb327dd288"
+        },
+        {
+          "key": "5|tinh ngự",
+          "index": 95,
+          "tile": 439,
+          "heroes": [
+            "wiki-mobile-hero-006",
+            "wiki-mobile-hero-047",
+            "wiki-mobile-hero-086"
+          ],
+          "sha256": "42102e6c92aa4d072b62abf07ff9947dfef55cbfe04d9958f7c2cec4ceea6138"
+        },
+        {
+          "key": "6|long đằng tứ hải",
+          "index": 96,
+          "tile": 219,
+          "heroes": [
+            "wiki-mobile-hero-006",
+            "wiki-mobile-hero-047",
+            "wiki-mobile-hero-086"
+          ],
+          "sha256": "abf6e4b23ff6145c9b8b7ed15899fa6d202fe10f7b74f8b6d3524a254785667d"
+        },
+        {
+          "key": "7|trời rơi sao sáng",
+          "index": 97,
+          "tile": 465,
+          "heroes": [
+            "wiki-mobile-hero-006",
+            "wiki-mobile-hero-047",
+            "wiki-mobile-hero-086"
+          ],
+          "sha256": "d7244ff38eeda203ff805075a759bcd475ca0547d32e0be48f0af7ec65f35a65"
+        },
+        {
+          "key": "8|tinh vẫn địa liệp",
+          "index": 98,
+          "tile": 440,
+          "heroes": [
+            "wiki-mobile-hero-006",
+            "wiki-mobile-hero-047",
+            "wiki-mobile-hero-086"
+          ],
+          "sha256": "d521c395361011aaec9958cad8970ce0878ef6fb79bbfac1144efffc82291b6f"
+        },
+        {
+          "key": "GOLD|thịnh thế vương quyền",
+          "index": 99,
+          "tile": 431,
+          "heroes": [
+            "wiki-mobile-hero-007",
+            "wiki-mobile-hero-045",
+            "wiki-mobile-hero-087"
+          ],
+          "sha256": "68e1eab49170ee2ceb8caff0243527d4abaef52fd2ed82496a72de6b10a8225c"
+        }
+      ]
+    },
+    "Evolution1": {
+      "path": "assets/ngoalong/total_c23/Evolution1.webp",
+      "columns": 10,
+      "rows": 10,
+      "cell": 192,
+      "cells": [
+        {
+          "key": "6|khai triều thừa vận",
+          "index": 0,
+          "tile": 169,
+          "heroes": [
+            "wiki-mobile-hero-007",
+            "wiki-mobile-hero-045",
+            "wiki-mobile-hero-087"
+          ],
+          "sha256": "62f494b25a1fb0acbae1a1705d50608ac3de0f37552a33427632e17f62228752"
+        },
+        {
+          "key": "7|trấn định sơn hà",
+          "index": 1,
+          "tile": 461,
+          "heroes": [
+            "wiki-mobile-hero-007",
+            "wiki-mobile-hero-045",
+            "wiki-mobile-hero-087"
+          ],
+          "sha256": "b285d0806337c97c64bdd4be7ff993eb5bc5e0b3fb36757cc1fd394a0ef5630b"
+        },
+        {
+          "key": "8|thịnh thế vương quyền",
+          "index": 2,
+          "tile": 431,
+          "heroes": [
+            "wiki-mobile-hero-007",
+            "wiki-mobile-hero-045",
+            "wiki-mobile-hero-087"
+          ],
+          "sha256": "d5edec3e2c17466dbb911c0275c6fba34934dcd180dab83356320028a96c4747"
+        },
+        {
+          "key": "1|phấn chấn",
+          "index": 3,
+          "tile": 325,
+          "heroes": [
+            "wiki-mobile-hero-008",
+            "wiki-mobile-hero-042"
+          ],
+          "sha256": "adf595bbed737ed4d8a1af1302761bc9586c7fb12127ba3f7bfcc111cbeaccb4"
+        },
+        {
+          "key": "2|kích dương",
+          "index": 4,
+          "tile": 184,
+          "heroes": [
+            "wiki-mobile-hero-008",
+            "wiki-mobile-hero-042",
+            "wiki-mobile-hero-085"
+          ],
+          "sha256": "74412f5944fdf16152fd3e75c5ecbff07410c330327bd32dafbabf99238ad9d6"
+        },
+        {
+          "key": "3|ngang dương",
+          "index": 5,
+          "tile": 261,
+          "heroes": [
+            "wiki-mobile-hero-008",
+            "wiki-mobile-hero-042",
+            "wiki-mobile-hero-085"
+          ],
+          "sha256": "6e782ce22d8b95893854f3baac7b945802c99c25cda83c7c5572a35ecf9c4fd2"
+        },
+        {
+          "key": "5|uy dương",
+          "index": 6,
+          "tile": 496,
+          "heroes": [
+            "wiki-mobile-hero-008",
+            "wiki-mobile-hero-042",
+            "wiki-mobile-hero-085"
+          ],
+          "sha256": "275f6653716c908c063c299faa2b91a9fff66e363469e5d58b9c75101c52c30b"
+        },
+        {
+          "key": "5|tụng ca",
+          "index": 7,
+          "tile": 484,
+          "heroes": [
+            "wiki-mobile-hero-008",
+            "wiki-mobile-hero-042",
+            "wiki-mobile-hero-085"
+          ],
+          "sha256": "cfe821d39dbd8a652e22d1ed7b40add52db34114b414709a75c7127da220ed26"
+        },
+        {
+          "key": "6|phấn chấn lòng quân",
+          "index": 8,
+          "tile": 326,
+          "heroes": [
+            "wiki-mobile-hero-008",
+            "wiki-mobile-hero-042",
+            "wiki-mobile-hero-085"
+          ],
+          "sha256": "f38803ac938bb9a3642573ac0661601685b49e3f7fcc45651a738c4567cc5155"
+        },
+        {
+          "key": "7|phấn chấn lòng quân",
+          "index": 9,
+          "tile": 326,
+          "heroes": [
+            "wiki-mobile-hero-008",
+            "wiki-mobile-hero-042",
+            "wiki-mobile-hero-085"
+          ],
+          "sha256": "aae827f20b9209ff6d802321d69f830796345550b82c44aaff6c6d362f66b79a"
+        },
+        {
+          "key": "8|ca tụng công đức",
+          "index": 10,
+          "tile": 52,
+          "heroes": [
+            "wiki-mobile-hero-008",
+            "wiki-mobile-hero-042",
+            "wiki-mobile-hero-085"
+          ],
+          "sha256": "5b8dad6ba7241ed504debb8112a47ced18d8b580eb60fa70a0896800e0378886"
+        },
+        {
+          "key": "GOLD|binh hình cửu độn",
+          "index": 11,
+          "tile": 3,
+          "heroes": [
+            "wiki-mobile-hero-009"
+          ],
+          "sha256": "1eae5038d47a3fe5f105a15ee1976beb71240793b64cfc7c4f82b048b69a36eb"
+        },
+        {
+          "key": "ORANGE|binh pháp ngụy đạo",
+          "index": 12,
+          "tile": 4,
+          "heroes": [
+            "wiki-mobile-hero-009"
+          ],
+          "sha256": "271f6849c76f155480936e4bafbff7a6d1f67deaea008c37a314af64cf8f3228"
+        },
+        {
+          "key": "1|đơn kỵ",
+          "index": 13,
+          "tile": 557,
+          "heroes": [
+            "wiki-mobile-hero-009",
+            "wiki-mobile-hero-080",
+            "wiki-mobile-hero-185",
+            "zhao"
+          ],
+          "sha256": "62f9d5dd8adc772336d6376f295ff1f8186274caa729ed75db111c35dd095697"
+        },
+        {
+          "key": "2|chiến kỵ",
+          "index": 14,
+          "tile": 56,
+          "heroes": [
+            "wiki-mobile-hero-009"
+          ],
+          "sha256": "019841b4f9fd25c795ce6d335d2d49736e7ccf048a229e08d51ef7abdbbf0dad"
+        },
+        {
+          "key": "3|hổ uy",
+          "index": 15,
+          "tile": 160,
+          "heroes": [
+            "wiki-mobile-hero-009"
+          ],
+          "sha256": "cbd17b759b55cfa09b44340056f968f000d42a877ecdb28a1cbde791abf1a5cd"
+        },
+        {
+          "key": "5|thiện biến",
+          "index": 16,
+          "tile": 398,
+          "heroes": [
+            "wiki-mobile-hero-009"
+          ],
+          "sha256": "510558d4b5fc4d43458532408743e7d55d0ab1ce3b663bcb8a06da88fcdec8b2"
+        },
+        {
+          "key": "6|tiên cơ chiến trận",
+          "index": 17,
+          "tile": 441,
+          "heroes": [
+            "wiki-mobile-hero-009"
+          ],
+          "sha256": "4bc9ccf9790dc1aac28214bcf744ba41464569dcf458f17583040e14e7ee342d"
+        },
+        {
+          "key": "7|binh vô thường hình",
+          "index": 18,
+          "tile": 7,
+          "heroes": [
+            "wiki-mobile-hero-009"
+          ],
+          "sha256": "460742c8c87662e1ea71ba9de505f3cb5708a401403cb411c235209bec8f97af"
+        },
+        {
+          "key": "8|binh hình cửu độn",
+          "index": 19,
+          "tile": 3,
+          "heroes": [
+            "wiki-mobile-hero-009"
+          ],
+          "sha256": "c503aabf06237b49b63915210b3433d88b3de94ce2b2561bd062f29e59662d27"
+        },
+        {
+          "key": "GOLD|triệu hổ phá trận",
+          "index": 20,
+          "tile": 449,
+          "heroes": [
+            "wiki-mobile-hero-010"
+          ],
+          "sha256": "a8dcdba83afc6802100697e3c561d8dfea1f7f45ecee81631c894d4308189220"
+        },
+        {
+          "key": "1|hổ xung",
+          "index": 21,
+          "tile": 161,
+          "heroes": [
+            "wiki-mobile-hero-010"
+          ],
+          "sha256": "4d9f3501208c59e976f16f292c5110da130bca07be22c12ce3eb110125fd6ea3"
+        },
+        {
+          "key": "2|hổ sát",
+          "index": 22,
+          "tile": 158,
+          "heroes": [
+            "wiki-mobile-hero-010"
+          ],
+          "sha256": "5e973dc3f9b54158a532f18a93d8f7d8fdd6ce97f4c1d863ccb37ac1d8f58623"
+        },
+        {
+          "key": "3|quỷ sát",
+          "index": 23,
+          "tile": 343,
+          "heroes": [
+            "wiki-mobile-hero-010"
+          ],
+          "sha256": "7eadb80299d7aac188a522df9a9cdc84a39d90462117c3446d07fdb35e75c0cd"
+        },
+        {
+          "key": "5|huyết quỷ nhẫn",
+          "index": 24,
+          "tile": 117,
+          "heroes": [
+            "wiki-mobile-hero-010"
+          ],
+          "sha256": "9a338fd241cc4eb5d13e274b9792cea21d82b21995ebe793219f2c6c45d774b1"
+        },
+        {
+          "key": "6|uy chấn tiêu dao",
+          "index": 25,
+          "tile": 495,
+          "heroes": [
+            "wiki-mobile-hero-010"
+          ],
+          "sha256": "83b36a15e94cedfd8b92711af19f1c0250dd0de6fc64cb0958106fa5087b3df1"
+        },
+        {
+          "key": "7|lướt nhanh như gió",
+          "index": 26,
+          "tile": 234,
+          "heroes": [
+            "wiki-mobile-hero-010"
+          ],
+          "sha256": "acb8e9f9fa1949b1de78e16e4a90c4ace3661bda1de4cc9324821ba6aef6a09b"
+        },
+        {
+          "key": "8|triệu hổ phá trận",
+          "index": 27,
+          "tile": 449,
+          "heroes": [
+            "wiki-mobile-hero-010"
+          ],
+          "sha256": "2488ab031b8499b2875ae6ab589eedc0a1e3485744e30c0eb954a4fec03b1249"
+        },
+        {
+          "key": "1|tử điện",
+          "index": 28,
+          "tile": 488,
+          "heroes": [
+            "wiki-mobile-hero-011",
+            "wiki-mobile-hero-041"
+          ],
+          "sha256": "8d9358925857a25c11b63ec07869fb986e84e8a3f6f8d4170d5664ec8700a178"
+        },
+        {
+          "key": "2|thần lôi",
+          "index": 29,
+          "tile": 421,
+          "heroes": [
+            "wiki-mobile-hero-011",
+            "wiki-mobile-hero-041",
+            "wiki-mobile-hero-157"
+          ],
+          "sha256": "c6e3633cffe0306ccf3c0ad94c9606b54254515ce4b9269c60332e588b101b84"
+        },
+        {
+          "key": "3|lôi oanh",
+          "index": 30,
+          "tile": 231,
+          "heroes": [
+            "wiki-mobile-hero-011",
+            "wiki-mobile-hero-041"
+          ],
+          "sha256": "0f73eaa8e68ef6c9b5dddbf987ab1ac36fae7adc6fc9f03387700a32ca4445b7"
+        },
+        {
+          "key": "5|cửu thiên thần lôi",
+          "index": 31,
+          "tile": 82,
+          "heroes": [
+            "wiki-mobile-hero-011",
+            "wiki-mobile-hero-041"
+          ],
+          "sha256": "71cd89597ab111f4f964ba9458327db1a489e1e53d67c0b7c334087bc6687484"
+        },
+        {
+          "key": "8|cửu tiêu thần lôi",
+          "index": 32,
+          "tile": 83,
+          "heroes": [
+            "wiki-mobile-hero-011",
+            "wiki-mobile-hero-041"
+          ],
+          "sha256": "0b92278ad8e79c91b7e983af7e7e0eea1b16bb8faff241895ff9de77a3b1fee5"
+        },
+        {
+          "key": "ORANGE|lõa y nộ tập",
+          "index": 33,
+          "tile": 233,
+          "heroes": [
+            "wiki-mobile-hero-013"
+          ],
+          "sha256": "c7d29019023924f6d5af43dfd5d844139e60bf7ff932a191498afb4334c5c242"
+        },
+        {
+          "key": "1|cuồng bạo",
+          "index": 34,
+          "tile": 65,
+          "heroes": [
+            "wiki-mobile-hero-013",
+            "wiki-mobile-hero-069",
+            "wiki-mobile-hero-129",
+            "wiki-mobile-hero-181",
+            "wiki-mobile-hero-182"
+          ],
+          "sha256": "3d18470c0e09cfc591c764fd1ec85403c0276a79742288d3be732e4ad93f6186"
+        },
+        {
+          "key": "2|chiến cuồng",
+          "index": 35,
+          "tile": 55,
+          "heroes": [
+            "wiki-mobile-hero-013",
+            "wiki-mobile-hero-069",
+            "wiki-mobile-hero-129",
+            "wiki-mobile-hero-181",
+            "wiki-mobile-hero-182"
+          ],
+          "sha256": "f133fa6f2caa86900e7efb81521c1b691864d84add04496c4b8a99c85b59efff"
+        },
+        {
+          "key": "3|cuồng loạn",
+          "index": 36,
+          "tile": 67,
+          "heroes": [
+            "wiki-mobile-hero-013",
+            "wiki-mobile-hero-069",
+            "wiki-mobile-hero-181"
+          ],
+          "sha256": "0eb7ef0abf8267065a443c7f3b9fedd1679bfb53cb68d12a292a0453cf68badf"
+        },
+        {
+          "key": "5|hổ tri",
+          "index": 37,
+          "tile": 159,
+          "heroes": [
+            "wiki-mobile-hero-013"
+          ],
+          "sha256": "dbb72be69f499b49a09dc0fee9aa2c9e6ce4bdfa6680226c38bd10fed06e5c78"
+        },
+        {
+          "key": "6|hổ hầu sân nộ",
+          "index": 38,
+          "tile": 156,
+          "heroes": [
+            "wiki-mobile-hero-013"
+          ],
+          "sha256": "23a46716f58498ea772fb6e5ebe3b6f004c8197513695a9173e8cc65f5174ad5"
+        },
+        {
+          "key": "7|lõa y nộ tập",
+          "index": 39,
+          "tile": 233,
+          "heroes": [
+            "wiki-mobile-hero-013"
+          ],
+          "sha256": "c0b1b06e259d5eeded8e7527f3c3f043101c264602a114067743cbd0737aa9d3"
+        },
+        {
+          "key": "1|thủ hộ",
+          "index": 40,
+          "tile": 433,
+          "heroes": [
+            "wiki-mobile-hero-014",
+            "wiki-mobile-hero-072",
+            "wiki-mobile-hero-094",
+            "wiki-mobile-hero-134",
+            "wiki-mobile-hero-171",
+            "wiki-mobile-hero-206"
+          ],
+          "sha256": "9d815198086d802b77b924e5af0103546548790b79aa515cfe60f633cd9ee1e6"
+        },
+        {
+          "key": "2|hãn vệ",
+          "index": 41,
+          "tile": 132,
+          "heroes": [
+            "wiki-mobile-hero-014",
+            "wiki-mobile-hero-072",
+            "wiki-mobile-hero-094",
+            "wiki-mobile-hero-171"
+          ],
+          "sha256": "dc8524847d47c245b9224a90ed2d00e6ccf8a2c19889531163df2c5b6e8b6ac4"
+        },
+        {
+          "key": "3|bích lũy",
+          "index": 42,
+          "tile": 26,
+          "heroes": [
+            "wiki-mobile-hero-014",
+            "wiki-mobile-hero-059",
+            "wiki-mobile-hero-094",
+            "wiki-mobile-hero-171"
+          ],
+          "sha256": "b538afb9bd9837c7465383376ca2c94a6f1391845db599461496ddc24fe692c3"
+        },
+        {
+          "key": "5|thuẫn tường",
+          "index": 43,
+          "tile": 401,
+          "heroes": [
+            "wiki-mobile-hero-014",
+            "wiki-mobile-hero-059",
+            "wiki-mobile-hero-094",
+            "wiki-mobile-hero-171"
+          ],
+          "sha256": "091021474cbf5699c4aa968ccc7f9b695d715d688611cefea4bee42b8d6404af"
+        },
+        {
+          "key": "6|tường đồng vách sắt",
+          "index": 44,
+          "tile": 474,
+          "heroes": [
+            "wiki-mobile-hero-014",
+            "wiki-mobile-hero-059",
+            "wiki-mobile-hero-094"
+          ],
+          "sha256": "d6c7d02f8d0dbd4ad3005f846805b5c16472b01768db8d610b255daefed00f5d"
+        },
+        {
+          "key": "7|vững như bàn thạch",
+          "index": 45,
+          "tile": 517,
+          "heroes": [
+            "wiki-mobile-hero-014",
+            "wiki-mobile-hero-059",
+            "wiki-mobile-hero-094"
+          ],
+          "sha256": "58680d59b474525756cf24bcf29ccb4e9f07e1cc884776030af6421b08e977b1"
+        },
+        {
+          "key": "1|khích lệ",
+          "index": 46,
+          "tile": 174,
+          "heroes": [
+            "wiki-mobile-hero-015",
+            "wiki-mobile-hero-062",
+            "wiki-mobile-hero-092"
+          ],
+          "sha256": "2e942de336fd6610d14994068e321706ba208c899449b41639f394a563b63867"
+        },
+        {
+          "key": "2|khích lệ",
+          "index": 47,
+          "tile": 174,
+          "heroes": [
+            "wiki-mobile-hero-015",
+            "wiki-mobile-hero-062",
+            "wiki-mobile-hero-092"
+          ],
+          "sha256": "d168dce27ab306838d40b635a55ddc2425cfa98341a9f6abfa24239f60af08d3"
+        },
+        {
+          "key": "3|thi độc",
+          "index": 48,
+          "tile": 372,
+          "heroes": [
+            "wiki-mobile-hero-015",
+            "wiki-mobile-hero-062",
+            "wiki-mobile-hero-092"
+          ],
+          "sha256": "eaade2b9f047ee77546534a1be142763b9e2d466975edbbfe05369cbeb7e7aa3"
+        },
+        {
+          "key": "5|thực tâm",
+          "index": 49,
+          "tile": 438,
+          "heroes": [
+            "wiki-mobile-hero-015",
+            "wiki-mobile-hero-062",
+            "wiki-mobile-hero-092"
+          ],
+          "sha256": "47c18b927c86ebf355a4585572e5b491acb4d8ce58b85940895e18ad75886573"
+        },
+        {
+          "key": "6|hủ thi độc",
+          "index": 50,
+          "tile": 165,
+          "heroes": [
+            "wiki-mobile-hero-015",
+            "wiki-mobile-hero-062",
+            "wiki-mobile-hero-092"
+          ],
+          "sha256": "52a6b5cb4fe9f2b35f6cbb693f06601d79aa3fb7c9c6bcb6a4258801ae5046e7"
+        },
+        {
+          "key": "7|quỷ môn thi độc",
+          "index": 51,
+          "tile": 341,
+          "heroes": [
+            "wiki-mobile-hero-015",
+            "wiki-mobile-hero-062",
+            "wiki-mobile-hero-092"
+          ],
+          "sha256": "f5825373250dcef52f2d6f80353593f65b66547b080fce50fb1666defbfd8b5f"
+        },
+        {
+          "key": "1|viêm lôi",
+          "index": 52,
+          "tile": 503,
+          "heroes": [
+            "wiki-mobile-hero-016"
+          ],
+          "sha256": "83636a127baca761232e5924bf75156194bfe9b35fb8d10b42de5badc7d31d0b"
+        },
+        {
+          "key": "2|xích lôi",
+          "index": 53,
+          "tile": 528,
+          "heroes": [
+            "wiki-mobile-hero-016"
+          ],
+          "sha256": "240860ff5f22c5d733715f61fbaa8f2d3c0d8d1fe45756a6d516b7c07ce6a4b3"
+        },
+        {
+          "key": "3|quỷ mưu",
+          "index": 54,
+          "tile": 342,
+          "heroes": [
+            "wiki-mobile-hero-016"
+          ],
+          "sha256": "198d0f6d130e9a4446dfc5e678c54c159af1ca888d9e3cbe187d41c09a08204e"
+        },
+        {
+          "key": "5|quỷ kế",
+          "index": 55,
+          "tile": 339,
+          "heroes": [
+            "wiki-mobile-hero-016"
+          ],
+          "sha256": "0319e1f38415566ee621770b168527f784b822d2e18e4874e8c38b5d3ad7bf4f"
+        },
+        {
+          "key": "6|quyết thắng thiên lý",
+          "index": 56,
+          "tile": 333,
+          "heroes": [
+            "wiki-mobile-hero-016"
+          ],
+          "sha256": "196ca9c1bd6c85f48b0f53592d06cbb49871110914df82961b293e0806544be0"
+        },
+        {
+          "key": "7|biển sao lấp lánh",
+          "index": 57,
+          "tile": 8,
+          "heroes": [
+            "wiki-mobile-hero-016"
+          ],
+          "sha256": "e4a8aa17e10a5794fc2570b4fcd77ee529b846a5871cdea66446b66de9d41cb6"
+        },
+        {
+          "key": "1|hoành họa",
+          "index": 58,
+          "tile": 108,
+          "heroes": [
+            "wiki-mobile-hero-017",
+            "wiki-mobile-hero-047",
+            "wiki-mobile-hero-253"
+          ],
+          "sha256": "c4c17f58cb8e2380f80f11ea8e3f893ecec06ef7487e5a8033a62e3669eab322"
+        },
+        {
+          "key": "2|san bằng",
+          "index": 59,
+          "tile": 350,
+          "heroes": [
+            "wiki-mobile-hero-017",
+            "wiki-mobile-hero-086",
+            "wiki-mobile-hero-221"
+          ],
+          "sha256": "4aeeaf1641416755257ce7c4f4d2cc0e166e41e2ad49e7f2c657f60235261213"
+        },
+        {
+          "key": "3|hộ chủ",
+          "index": 60,
+          "tile": 162,
+          "heroes": [
+            "wiki-mobile-hero-017"
+          ],
+          "sha256": "c179e83933f97c0e752411c813d9428803b11979611d3df66c85814438f690e6"
+        },
+        {
+          "key": "5|viện hộ",
+          "index": 61,
+          "tile": 505,
+          "heroes": [
+            "wiki-mobile-hero-017"
+          ],
+          "sha256": "cdbf5b49b4dc798a76e3d12daf16d511b51e42f2aaca73cb437ad71156ecd201"
+        },
+        {
+          "key": "6|sa trường ngự địch",
+          "index": 62,
+          "tile": 349,
+          "heroes": [
+            "wiki-mobile-hero-017"
+          ],
+          "sha256": "dc3638d41f82f8b3c346c25f4b6faf15575457cc27d48042baadc4030139d5fd"
+        },
+        {
+          "key": "7|mục huyết hộ chủ",
+          "index": 63,
+          "tile": 260,
+          "heroes": [
+            "wiki-mobile-hero-017"
+          ],
+          "sha256": "6c2a42ad3bf89fa3044c234e8aa0d3c3ee0fd8b539d6399b58abc143917d0cef"
+        },
+        {
+          "key": "1|hổ khiếu",
+          "index": 64,
+          "tile": 157,
+          "heroes": [
+            "wiki-mobile-hero-018",
+            "wiki-mobile-hero-060",
+            "wiki-mobile-hero-099"
+          ],
+          "sha256": "e56abe74cfa2afa937b56510975932b5bf2609f82015e589e24b08b7919165b2"
+        },
+        {
+          "key": "2|sư hống",
+          "index": 65,
+          "tile": 357,
+          "heroes": [
+            "wiki-mobile-hero-018",
+            "wiki-mobile-hero-060",
+            "wiki-mobile-hero-099"
+          ],
+          "sha256": "94b5b131a624a167b36d185b72147cd2daf63be14898b532ebb7421bdb1a719c"
+        },
+        {
+          "key": "3|cuồng hào",
+          "index": 66,
+          "tile": 66,
+          "heroes": [
+            "wiki-mobile-hero-018",
+            "wiki-mobile-hero-060",
+            "wiki-mobile-hero-099"
+          ],
+          "sha256": "7ee9fbef4eab683f8f5710639800251b740a9bef0e4f6dc388c8a839f12344fb"
+        },
+        {
+          "key": "5|đế hồn",
+          "index": 67,
+          "tile": 564,
+          "heroes": [
+            "wiki-mobile-hero-018",
+            "wiki-mobile-hero-060",
+            "wiki-mobile-hero-099"
+          ],
+          "sha256": "f62fb2ee16830b48f58de52bcd953df3210d7000b651a40df5056445c68ee27d"
+        },
+        {
+          "key": "6|bạo nộ hống",
+          "index": 68,
+          "tile": 40,
+          "heroes": [
+            "wiki-mobile-hero-018",
+            "wiki-mobile-hero-060",
+            "wiki-mobile-hero-099"
+          ],
+          "sha256": "fdd8b411927cd280e7768d3e6f113e7d8eee87659e0a93664dc9168a47de516b"
+        },
+        {
+          "key": "7|phá đảm nộ hống",
+          "index": 69,
+          "tile": 317,
+          "heroes": [
+            "wiki-mobile-hero-018",
+            "wiki-mobile-hero-060",
+            "wiki-mobile-hero-099"
+          ],
+          "sha256": "54fdf3a7a1089c3e2cad70e5a6cc88e33e9bc5909d83d03e3b4dd2c65ce7e664"
+        },
+        {
+          "key": "1|ám sát",
+          "index": 70,
+          "tile": 544,
+          "heroes": [
+            "wiki-mobile-hero-019",
+            "wiki-mobile-hero-061",
+            "wiki-mobile-hero-096",
+            "wiki-mobile-hero-174",
+            "wiki-mobile-hero-179",
+            "wiki-mobile-hero-190",
+            "wiki-mobile-hero-211",
+            "wiki-mobile-hero-269",
+            "wiki-mobile-hero-292",
+            "wiki-mobile-hero-322",
+            "wiki-mobile-hero-328"
+          ],
+          "sha256": "9b97863787ced566b5a30987ae6512ce69bfbc5509c252311ba66bae9c0b1220"
+        },
+        {
+          "key": "2|thích sát",
+          "index": 71,
+          "tile": 408,
+          "heroes": [
+            "wiki-mobile-hero-019",
+            "wiki-mobile-hero-061",
+            "wiki-mobile-hero-096",
+            "wiki-mobile-hero-174",
+            "wiki-mobile-hero-179"
+          ],
+          "sha256": "4a7953e12f07c0ea225fb98a6831536892d876ff7d19c82f7fbf687e73283287"
+        },
+        {
+          "key": "3|hành thích",
+          "index": 72,
+          "tile": 128,
+          "heroes": [
+            "wiki-mobile-hero-019",
+            "wiki-mobile-hero-061",
+            "wiki-mobile-hero-096",
+            "wiki-mobile-hero-174",
+            "wiki-mobile-hero-179"
+          ],
+          "sha256": "ebf6e17c54233fc593a4577e86166381f5d92a7a39b4487edd68512f2584f387"
+        },
+        {
+          "key": "5|hành thích",
+          "index": 73,
+          "tile": 128,
+          "heroes": [
+            "wiki-mobile-hero-019",
+            "wiki-mobile-hero-061",
+            "wiki-mobile-hero-096"
+          ],
+          "sha256": "49c49e483a48c98896663a4c2f3a2258eb81613ee4bdb2d0a6b41f731d084085"
+        },
+        {
+          "key": "6|diệt gọn",
+          "index": 74,
+          "tile": 86,
+          "heroes": [
+            "wiki-mobile-hero-019",
+            "wiki-mobile-hero-061",
+            "wiki-mobile-hero-096"
+          ],
+          "sha256": "14d80c13bf19bb90818895fbba7ac6e5b875baa846c37529a971d1d734bc68d1"
+        },
+        {
+          "key": "7|ám dạ thích sát",
+          "index": 75,
+          "tile": 543,
+          "heroes": [
+            "wiki-mobile-hero-019",
+            "wiki-mobile-hero-061",
+            "wiki-mobile-hero-096"
+          ],
+          "sha256": "c52569995e966b29ec36b1f434876b9bf559fb02cdf331366ae465a8f4ca8cce"
+        },
+        {
+          "key": "ORANGE|trời tru đất diệt",
+          "index": 76,
+          "tile": 466,
+          "heroes": [
+            "wiki-mobile-hero-020",
+            "wiki-mobile-hero-057",
+            "wiki-mobile-hero-095"
+          ],
+          "sha256": "eb59b4aff99670c2bb46e45b1841b58686f8ff82f64d714304f09a530ced7f96"
+        },
+        {
+          "key": "1|sơn băng",
+          "index": 77,
+          "tile": 356,
+          "heroes": [
+            "wiki-mobile-hero-020",
+            "wiki-mobile-hero-057",
+            "wiki-mobile-hero-095"
+          ],
+          "sha256": "2e54a0e027854bfb9718a8081085641a8cd5f0a092281f3ac013392426e03ad6"
+        },
+        {
+          "key": "2|tháp thiên",
+          "index": 78,
+          "tile": 404,
+          "heroes": [
+            "wiki-mobile-hero-020",
+            "wiki-mobile-hero-057",
+            "wiki-mobile-hero-095",
+            "wiki-mobile-hero-184"
+          ],
+          "sha256": "c1020d694928240ccaccbc59629d8a10b885c2c02e4bb1f662c37296c26bd551"
+        },
+        {
+          "key": "3|thiên băng",
+          "index": 79,
+          "tile": 373,
+          "heroes": [
+            "wiki-mobile-hero-020",
+            "wiki-mobile-hero-057",
+            "wiki-mobile-hero-095",
+            "wiki-mobile-hero-132"
+          ],
+          "sha256": "6ddaf3013a8f34162139af1dab8cd2f5e03bf845fd133cd2436945eff6179a0d"
+        },
+        {
+          "key": "5|liệt thiên",
+          "index": 80,
+          "tile": 210,
+          "heroes": [
+            "wiki-mobile-hero-020",
+            "wiki-mobile-hero-057",
+            "wiki-mobile-hero-095"
+          ],
+          "sha256": "12a7927474b820ee42066bc327976facceab0fb804ae3908fe311c4b3225bb6a"
+        },
+        {
+          "key": "6|thiên băng địa liệp",
+          "index": 81,
+          "tile": 374,
+          "heroes": [
+            "wiki-mobile-hero-020",
+            "wiki-mobile-hero-057",
+            "wiki-mobile-hero-095"
+          ],
+          "sha256": "2c9e5b65721492e7033904c1e00d1541d99bd27286d85570495417420376f0ab"
+        },
+        {
+          "key": "7|trời tru đất diệt",
+          "index": 82,
+          "tile": 466,
+          "heroes": [
+            "wiki-mobile-hero-020",
+            "wiki-mobile-hero-057",
+            "wiki-mobile-hero-095"
+          ],
+          "sha256": "484493e76f4e5d7e0dfa2bf12d9cb7583201a672d5526bb3a38411f88dce8dd1"
+        },
+        {
+          "key": "ORANGE|thiên lý băng phong",
+          "index": 83,
+          "tile": 382,
+          "heroes": [
+            "wiki-mobile-hero-021",
+            "wiki-mobile-hero-054",
+            "wiki-mobile-hero-093"
+          ],
+          "sha256": "5142424b2feb934fb662470a3968633899651e856260c505a236fbdec4999949"
+        },
+        {
+          "key": "1|địa liệp",
+          "index": 84,
+          "tile": 565,
+          "heroes": [
+            "wiki-mobile-hero-021",
+            "wiki-mobile-hero-054",
+            "wiki-mobile-hero-093",
+            "wiki-mobile-hero-131"
+          ],
+          "sha256": "9ca649535d7759b8a009edee3bb9f487a2cbd0242f7b709a0cdf91570642acee"
+        },
+        {
+          "key": "2|địa nha",
+          "index": 85,
+          "tile": 568,
+          "heroes": [
+            "wiki-mobile-hero-021",
+            "wiki-mobile-hero-054",
+            "wiki-mobile-hero-093",
+            "wiki-mobile-hero-131"
+          ],
+          "sha256": "920fe0de7c43f67318d5b9d44932833dceb239e516e5901493a8e41f03376328"
+        },
+        {
+          "key": "3|băng chùy",
+          "index": 86,
+          "tile": 28,
+          "heroes": [
+            "wiki-mobile-hero-021",
+            "wiki-mobile-hero-054",
+            "wiki-mobile-hero-093"
+          ],
+          "sha256": "0d8b8638abf9f0225db8170b7267936b1a176af876640e0180f66c73a8c69e65"
+        },
+        {
+          "key": "5|băng phong",
+          "index": 87,
+          "tile": 30,
+          "heroes": [
+            "wiki-mobile-hero-021",
+            "wiki-mobile-hero-054",
+            "wiki-mobile-hero-093"
+          ],
+          "sha256": "7197a1de5b5db308a96a877be1d8d705c9c9b8a6ba4d4fafb4c108a6002a4afc"
+        },
+        {
+          "key": "6|thiên hàn địa băng",
+          "index": 88,
+          "tile": 376,
+          "heroes": [
+            "wiki-mobile-hero-021",
+            "wiki-mobile-hero-054",
+            "wiki-mobile-hero-093"
+          ],
+          "sha256": "a83aaf8929d21831dd7e74c9b965e9b5625c8b77a30eb6031563dd84609d824e"
+        },
+        {
+          "key": "7|thiên lý băng phong",
+          "index": 89,
+          "tile": 382,
+          "heroes": [
+            "wiki-mobile-hero-021",
+            "wiki-mobile-hero-054",
+            "wiki-mobile-hero-093"
+          ],
+          "sha256": "9176de52532e10d8e6aa2fd43ef9b92d3204cf60afb4c8e02725b3567a869dbf"
+        },
+        {
+          "key": "ORANGE|trời long đất lở",
+          "index": 90,
+          "tile": 464,
+          "heroes": [
+            "wiki-mobile-hero-022"
+          ],
+          "sha256": "b8c1bfa3334608678ad17a4ceb94ab9254a8b27bda87b158f4b5b8bd07e0f942"
+        },
+        {
+          "key": "1|man ngưu",
+          "index": 91,
+          "tile": 246,
+          "heroes": [
+            "wiki-mobile-hero-022"
+          ],
+          "sha256": "60b5aad8a8b1d005d8210be3fdd1b0cdbce65e06b84352be425716bcc5c884e2"
+        },
+        {
+          "key": "2|cuồng ngưu",
+          "index": 92,
+          "tile": 68,
+          "heroes": [
+            "wiki-mobile-hero-022"
+          ],
+          "sha256": "1ee5ab426b79df911e9c15b1225028e5ffc5f0493ce0b98930f2f76a145e9cab"
+        },
+        {
+          "key": "3|địa long",
+          "index": 93,
+          "tile": 567,
+          "heroes": [
+            "wiki-mobile-hero-022"
+          ],
+          "sha256": "42fa7b6728b196314971a4ecd8544bcf6e3862910b80d1ed208612391596a161"
+        },
+        {
+          "key": "5|hỏa ngưu đạp",
+          "index": 94,
+          "tile": 143,
+          "heroes": [
+            "wiki-mobile-hero-022"
+          ],
+          "sha256": "81b433e672d9c852e3c1c4edc1deb4349979672230bfbc3f13dce92d9c498d3b"
+        },
+        {
+          "key": "6|man ngưu khai sơn",
+          "index": 95,
+          "tile": 247,
+          "heroes": [
+            "wiki-mobile-hero-022"
+          ],
+          "sha256": "680ceb52938474d7d14d249cd05a0a5e2bc00a47ded60574a06e8acfefab1b73"
+        },
+        {
+          "key": "7|trời long đất lở",
+          "index": 96,
+          "tile": 464,
+          "heroes": [
+            "wiki-mobile-hero-022"
+          ],
+          "sha256": "01d187b7d33ad186c5f731f8016e2434b064894ad1d77051e6ee5d4c6c1b8a07"
+        },
+        {
+          "key": "1|công tâm",
+          "index": 97,
+          "tile": 73,
+          "heroes": [
+            "wiki-mobile-hero-023",
+            "wiki-mobile-hero-196",
+            "wiki-mobile-hero-271",
+            "wiki-mobile-hero-298"
+          ],
+          "sha256": "04dd96d6d2d8972464927a1f267cd2085c587ce0efd4e3b9373e27c61d88f55a"
+        },
+        {
+          "key": "2|tự lập",
+          "index": 98,
+          "tile": 491,
+          "heroes": [
+            "wiki-mobile-hero-023"
+          ],
+          "sha256": "05e4d35c2a0e4b353769c6736028327be3762e8eb2b7b9d1c127f7174cd7408a"
+        },
+        {
+          "key": "3|đăng cơ",
+          "index": 99,
+          "tile": 556,
+          "heroes": [
+            "wiki-mobile-hero-023"
+          ],
+          "sha256": "eaca46df5654abf84c253bf0b02ce8ad84b538594f39198a069b599c3b6001b2"
+        }
+      ]
+    },
+    "Evolution2": {
+      "path": "assets/ngoalong/total_c23/Evolution2.webp",
+      "columns": 10,
+      "rows": 10,
+      "cell": 192,
+      "cells": [
+        {
+          "key": "5|quy tâm",
+          "index": 0,
+          "tile": 332,
+          "heroes": [
+            "wiki-mobile-hero-023"
+          ],
+          "sha256": "cb66d5708c1210f698aa3c1894d26f285d5960ff9c645c8a5cb915f13437ec43"
+        },
+        {
+          "key": "6|uy áp",
+          "index": 1,
+          "tile": 498,
+          "heroes": [
+            "wiki-mobile-hero-023",
+            "wiki-mobile-hero-161"
+          ],
+          "sha256": "9898295f32ac2853f97f5c7c6b86f185c07586958a180fce5790a6e62aa7c7a1"
+        },
+        {
+          "key": "1|uy phong",
+          "index": 2,
+          "tile": 497,
+          "heroes": [
+            "wiki-mobile-hero-024",
+            "wiki-mobile-hero-064",
+            "wiki-mobile-hero-103"
+          ],
+          "sha256": "a8543db36ffaa5728a1ed65cc0ee0b3f9d9b23fdad2bb87fb4fb6bd5feee83f7"
+        },
+        {
+          "key": "2|tang phong",
+          "index": 3,
+          "tile": 359,
+          "heroes": [
+            "wiki-mobile-hero-024",
+            "wiki-mobile-hero-064",
+            "wiki-mobile-hero-103"
+          ],
+          "sha256": "22a6295c815f1a564abb2f231e66eba10814ec84d3b18a383d29d481fa10619d"
+        },
+        {
+          "key": "3|khu trục",
+          "index": 4,
+          "tile": 170,
+          "heroes": [
+            "wiki-mobile-hero-024",
+            "wiki-mobile-hero-064",
+            "wiki-mobile-hero-103"
+          ],
+          "sha256": "74906885f8b19d2f364df36369f2b60d3d762c0a6d2a07100ecf1cf2069a5d34"
+        },
+        {
+          "key": "5|kiềm hãm",
+          "index": 5,
+          "tile": 181,
+          "heroes": [
+            "wiki-mobile-hero-024",
+            "wiki-mobile-hero-064",
+            "wiki-mobile-hero-103"
+          ],
+          "sha256": "d2ee004b5d6aa55b89de207bf93eb3b023a91a95bc03eb865e90f4614fe7b93b"
+        },
+        {
+          "key": "2|mũi nhọn",
+          "index": 6,
+          "tile": 255,
+          "heroes": [
+            "wiki-mobile-hero-025",
+            "wiki-mobile-hero-110"
+          ],
+          "sha256": "26a1aa3f01c14577129c0b7aad106647c0f6c093a7d7c881bd711e7a9abe0db6"
+        },
+        {
+          "key": "1|kích thích",
+          "index": 7,
+          "tile": 186,
+          "heroes": [
+            "wiki-mobile-hero-026",
+            "wiki-mobile-hero-066",
+            "wiki-mobile-hero-108",
+            "wiki-mobile-hero-119",
+            "wiki-mobile-hero-122",
+            "wiki-mobile-hero-152",
+            "wiki-mobile-hero-177",
+            "wiki-mobile-hero-187",
+            "wiki-mobile-hero-198",
+            "wiki-mobile-hero-213",
+            "wiki-mobile-hero-247",
+            "wiki-mobile-hero-252",
+            "wiki-mobile-hero-319",
+            "wiki-mobile-hero-352"
+          ],
+          "sha256": "91bb33002b185bc276830dbdd567a212da2d9e417f59b00bba11e21796c5344a"
+        },
+        {
+          "key": "2|phá kích",
+          "index": 8,
+          "tile": 311,
+          "heroes": [
+            "wiki-mobile-hero-026",
+            "wiki-mobile-hero-108",
+            "wiki-mobile-hero-177",
+            "wiki-mobile-hero-213"
+          ],
+          "sha256": "6c65d10a8c1666bdd217b0e649e0d47c75a2727b1f28594bfd40052897270391"
+        },
+        {
+          "key": "3|hủy diệt",
+          "index": 9,
+          "tile": 166,
+          "heroes": [
+            "wiki-mobile-hero-026",
+            "wiki-mobile-hero-066",
+            "wiki-mobile-hero-108"
+          ],
+          "sha256": "99edeb6d3facb7583383c4581896917a705e42464ba68e4b0c88e418840f17b3"
+        },
+        {
+          "key": "1|liên hoàn",
+          "index": 10,
+          "tile": 203,
+          "heroes": [
+            "wiki-mobile-hero-027",
+            "wiki-mobile-hero-100",
+            "wiki-mobile-hero-209",
+            "wiki-mobile-hero-215",
+            "wiki-mobile-hero-258"
+          ],
+          "sha256": "720af7ee425e93016de07472e5798f8abd5860470e41399120d334aeea75282b"
+        },
+        {
+          "key": "2|tên lạc",
+          "index": 11,
+          "tile": 472,
+          "heroes": [
+            "wiki-mobile-hero-027",
+            "wiki-mobile-hero-100",
+            "wiki-mobile-hero-149"
+          ],
+          "sha256": "a5036682adfaa86bd7534cbc42036d4bad659c9a60c500f3f72089f915a9128d"
+        },
+        {
+          "key": "3|yêu giáp",
+          "index": 12,
+          "tile": 535,
+          "heroes": [
+            "wiki-mobile-hero-027",
+            "wiki-mobile-hero-045",
+            "wiki-mobile-hero-106"
+          ],
+          "sha256": "67d5587fa538252f1e86cab1f1f715cb1e291786225c6914cbece9681df7012b"
+        },
+        {
+          "key": "1|thuẫn kích",
+          "index": 13,
+          "tile": 400,
+          "heroes": [
+            "wiki-mobile-hero-028",
+            "wiki-mobile-hero-074",
+            "wiki-mobile-hero-106",
+            "wiki-mobile-hero-286"
+          ],
+          "sha256": "05765d1a9488522f6629271bd7ef59ad5f1bde2bd942ad506c220c2f9e192537"
+        },
+        {
+          "key": "2|thuẫn kích",
+          "index": 14,
+          "tile": 400,
+          "heroes": [
+            "wiki-mobile-hero-028",
+            "wiki-mobile-hero-074",
+            "wiki-mobile-hero-106",
+            "wiki-mobile-hero-218"
+          ],
+          "sha256": "2092630a0dff55db4a1d04abbc5a1e3fc3e224432c2126f92f628a078cce2029"
+        },
+        {
+          "key": "3|chùy kích",
+          "index": 15,
+          "tile": 60,
+          "heroes": [
+            "wiki-mobile-hero-028"
+          ],
+          "sha256": "b206c28899b25af1e72cb6b4f6156d22d596b9d41ed932e2ab6c0e8cdfc24292"
+        },
+        {
+          "key": "1|gió lốc",
+          "index": 16,
+          "tile": 97,
+          "heroes": [
+            "wiki-mobile-hero-029",
+            "wiki-mobile-hero-249",
+            "wiki-mobile-hero-279",
+            "wiki-mobile-hero-318",
+            "wiki-mobile-hero-346"
+          ],
+          "sha256": "57d58c5246d9ae12e2fa7f126b7a1795063ced54351b403dadaf5a53ede205be"
+        },
+        {
+          "key": "2|gió lốc",
+          "index": 17,
+          "tile": 97,
+          "heroes": [
+            "wiki-mobile-hero-029"
+          ],
+          "sha256": "4d0f109207f2c2f721390965854dbf9b786408ed6098a4138d1cdaea47006b70"
+        },
+        {
+          "key": "1|trị liệu",
+          "index": 18,
+          "tile": 463,
+          "heroes": [
+            "wiki-mobile-hero-030",
+            "wiki-mobile-hero-059",
+            "wiki-mobile-hero-114",
+            "wiki-mobile-hero-160",
+            "wiki-mobile-hero-285",
+            "wiki-mobile-hero-317"
+          ],
+          "sha256": "882f9818cf86ae1cb32caa7c92d9e992dd8f85b3ea4342ae052283f5e1ad5ad8"
+        },
+        {
+          "key": "2|trị liệu",
+          "index": 19,
+          "tile": 463,
+          "heroes": [
+            "wiki-mobile-hero-030",
+            "wiki-mobile-hero-059",
+            "wiki-mobile-hero-114"
+          ],
+          "sha256": "edbfa6cb08fcabddee36573004db3fc1d4e55efa9386fb95097654052f80b412"
+        },
+        {
+          "key": "1|đạp phá",
+          "index": 20,
+          "tile": 562,
+          "heroes": [
+            "wiki-mobile-hero-031",
+            "wiki-mobile-hero-067",
+            "wiki-mobile-hero-166",
+            "wiki-mobile-hero-210",
+            "wiki-mobile-hero-225",
+            "wiki-mobile-hero-274",
+            "wiki-mobile-hero-299",
+            "wiki-mobile-hero-329"
+          ],
+          "sha256": "ffe55a1b69ff60dbdd05a2ae3474a342e6e0bc24c75e1a7279c58b82d22a2fc5"
+        },
+        {
+          "key": "2|đơn kỵ",
+          "index": 21,
+          "tile": 557,
+          "heroes": [
+            "wiki-mobile-hero-031",
+            "wiki-mobile-hero-067",
+            "wiki-mobile-hero-135",
+            "wiki-mobile-hero-189"
+          ],
+          "sha256": "09d14f6df6c16a4f9f3839b4854bdbd87402c3d463887c2e0dba17f6adf201ba"
+        },
+        {
+          "key": "1|tật xung",
+          "index": 22,
+          "tile": 478,
+          "heroes": [
+            "wiki-mobile-hero-032",
+            "wiki-mobile-hero-077",
+            "wiki-mobile-hero-110",
+            "wiki-mobile-hero-159"
+          ],
+          "sha256": "fba2a7318bf15cb9ce01862d09d22151623540da6c47633e4538c53636451eb4"
+        },
+        {
+          "key": "2|tật xung",
+          "index": 23,
+          "tile": 478,
+          "heroes": [
+            "wiki-mobile-hero-032",
+            "wiki-mobile-hero-077",
+            "wiki-mobile-hero-190"
+          ],
+          "sha256": "d41ae6f18e3e0eb974171ef62162eb611a244561538dd2bfdbc4806d5121e8bf"
+        },
+        {
+          "key": "1|hải tiếu",
+          "index": 24,
+          "tile": 137,
+          "heroes": [
+            "wiki-mobile-hero-033",
+            "wiki-mobile-hero-104",
+            "wiki-mobile-hero-165",
+            "wiki-mobile-hero-178"
+          ],
+          "sha256": "a117496d1871d35db6fa3af427c71e63d94790a5a3f1f29e2fb3dba8bd9180df"
+        },
+        {
+          "key": "2|mai lãng",
+          "index": 25,
+          "tile": 245,
+          "heroes": [
+            "wiki-mobile-hero-033",
+            "wiki-mobile-hero-104",
+            "wiki-mobile-hero-165",
+            "wiki-mobile-hero-178"
+          ],
+          "sha256": "75324a347223e7d2cad6947a4f9ab53c36b9ce0d11f11e2a9d1600af6db8bbd8"
+        },
+        {
+          "key": "1|nhục mạ",
+          "index": 26,
+          "tile": 291,
+          "heroes": [
+            "wiki-mobile-hero-034",
+            "wiki-mobile-hero-076",
+            "wiki-mobile-hero-116",
+            "wiki-mobile-hero-155",
+            "wiki-mobile-hero-193",
+            "wiki-mobile-hero-277"
+          ],
+          "sha256": "e34b647f458a333a2d1ae4bd6b4e3e3fc05b39975c3ac23e5a86dff67a06eb70"
+        },
+        {
+          "key": "2|nhục mạ",
+          "index": 27,
+          "tile": 291,
+          "heroes": [
+            "wiki-mobile-hero-034",
+            "wiki-mobile-hero-076",
+            "wiki-mobile-hero-116",
+            "wiki-mobile-hero-155"
+          ],
+          "sha256": "8d72795fd9b6c2e1acc51a293167067585786f892166eae977a365118def7e07"
+        },
+        {
+          "key": "1|phản kích",
+          "index": 28,
+          "tile": 322,
+          "heroes": [
+            "wiki-mobile-hero-035",
+            "wiki-mobile-hero-058",
+            "wiki-mobile-hero-118",
+            "wiki-mobile-hero-224",
+            "wiki-mobile-hero-260",
+            "wiki-mobile-hero-262",
+            "wiki-mobile-hero-312"
+          ],
+          "sha256": "fdb1893d1774b749d00eb6d105a3a5fc6e2e7996d6ea8214696d1a5bea204aeb"
+        },
+        {
+          "key": "2|nghịch chuyển",
+          "index": 29,
+          "tile": 266,
+          "heroes": [
+            "wiki-mobile-hero-035",
+            "wiki-mobile-hero-058",
+            "wiki-mobile-hero-118",
+            "wiki-mobile-hero-224"
+          ],
+          "sha256": "28e9ba0b6cb3781f6b948b2f52487fb61e4bcaa2e097b8e75c63fcfe1a68265e"
+        },
+        {
+          "key": "1|kịch độc",
+          "index": 30,
+          "tile": 189,
+          "heroes": [
+            "wiki-mobile-hero-036",
+            "wiki-mobile-hero-073",
+            "wiki-mobile-hero-207",
+            "wiki-mobile-hero-295",
+            "wiki-mobile-hero-330"
+          ],
+          "sha256": "5a510d8db8e820b682d00b6fb33e3f63751f353cb559e18940802c8503e39c30"
+        },
+        {
+          "key": "2|độc kế",
+          "index": 31,
+          "tile": 575,
+          "heroes": [
+            "wiki-mobile-hero-036"
+          ],
+          "sha256": "5dd822ae42aa831c350fca962c95153d4600d7f4bf440d0fa1cde155a78a61f3"
+        },
+        {
+          "key": "1|thư kích",
+          "index": 32,
+          "tile": 409,
+          "heroes": [
+            "wiki-mobile-hero-037",
+            "wiki-mobile-hero-070",
+            "wiki-mobile-hero-101",
+            "wiki-mobile-hero-188",
+            "wiki-mobile-hero-226",
+            "wiki-mobile-hero-259",
+            "wiki-mobile-hero-340",
+            "wiki-mobile-hero-361"
+          ],
+          "sha256": "d4823ddcbecbf691fcd45581c6b74f658924dd695bbd950ea6c507f57e83da33"
+        },
+        {
+          "key": "1|hỏa long",
+          "index": 33,
+          "tile": 140,
+          "heroes": [
+            "wiki-mobile-hero-038",
+            "wiki-mobile-hero-142",
+            "wiki-mobile-hero-170",
+            "wiki-mobile-hero-223",
+            "wiki-mobile-hero-242",
+            "wiki-mobile-hero-250"
+          ],
+          "sha256": "1c2d96054aa488f8043fd707e077ead93e877f7d313ebecc686d28dbcd50738e"
+        },
+        {
+          "key": "2|địa liệp",
+          "index": 34,
+          "tile": 565,
+          "heroes": [
+            "wiki-mobile-hero-038",
+            "wiki-mobile-hero-223"
+          ],
+          "sha256": "8265674a259a59f41a4d57037bf6972269a6e11efffefac11675c23ada55ea8a"
+        },
+        {
+          "key": "1|thiết bích",
+          "index": 35,
+          "tile": 391,
+          "heroes": [
+            "wiki-mobile-hero-039",
+            "wiki-mobile-hero-063",
+            "wiki-mobile-hero-115",
+            "wiki-mobile-hero-163",
+            "wiki-mobile-hero-220",
+            "wiki-mobile-hero-236",
+            "wiki-mobile-hero-256",
+            "wiki-mobile-hero-275",
+            "wiki-mobile-hero-291",
+            "wiki-mobile-hero-296",
+            "wiki-mobile-hero-300",
+            "wiki-mobile-hero-320",
+            "wiki-mobile-hero-344",
+            "wiki-mobile-hero-364"
+          ],
+          "sha256": "f01ad6bf60222f45cfbc89ce84209039ee2f0ae39ccade7f28bdf2ad0e8f28d3"
+        },
+        {
+          "key": "2|thiết thương",
+          "index": 36,
+          "tile": 395,
+          "heroes": [
+            "wiki-mobile-hero-039",
+            "wiki-mobile-hero-115",
+            "wiki-mobile-hero-163"
+          ],
+          "sha256": "59dcf017c191211ea58dd58d3a760f6fa735d4bf9105d3a2d7882a2c8d8c1f11"
+        },
+        {
+          "key": "1|đột tiến",
+          "index": 37,
+          "tile": 581,
+          "heroes": [
+            "wiki-mobile-hero-040",
+            "wiki-mobile-hero-284",
+            "wiki-mobile-hero-316",
+            "wiki-mobile-hero-351"
+          ],
+          "sha256": "ed053e9b3575fcddd7b0d46622f0297a7d1240dec7b4d7ae06a5de95d4f9f266"
+        },
+        {
+          "key": "1|tử sanh",
+          "index": 38,
+          "tile": 485,
+          "heroes": [
+            "wiki-mobile-hero-045",
+            "wiki-mobile-hero-238",
+            "wiki-mobile-hero-254",
+            "wiki-mobile-hero-288",
+            "wiki-mobile-hero-303",
+            "wiki-mobile-hero-358"
+          ],
+          "sha256": "09e1c3f298a7fcced699a6413c18a6fe3a0442fb319712633ba7cdc9ded9d4b3"
+        },
+        {
+          "key": "2|tử sanh",
+          "index": 39,
+          "tile": 485,
+          "heroes": [
+            "wiki-mobile-hero-045"
+          ],
+          "sha256": "cc5d1c3b9d06e809c94d2c3d23ce1e7e4bc08a8257366fd219d00e7fa8f4e179"
+        },
+        {
+          "key": "GOLD|xích lửa trí tuệ",
+          "index": 40,
+          "tile": 529,
+          "heroes": [
+            "wiki-mobile-hero-046"
+          ],
+          "sha256": "5c1d7a1848c2e15c9c63058a5cfb5a880e0f442e210d89c3ad93558624e9bb10"
+        },
+        {
+          "key": "1|hồng viêm",
+          "index": 41,
+          "tile": 155,
+          "heroes": [
+            "wiki-mobile-hero-046",
+            "wiki-mobile-hero-083",
+            "wiki-mobile-hero-176",
+            "wiki-mobile-hero-192"
+          ],
+          "sha256": "8238d7dc60d43fb8a8658575364fdef2260ec1f457b5744ea8c5c50ca6e22ff4"
+        },
+        {
+          "key": "2|hắc viêm",
+          "index": 42,
+          "tile": 138,
+          "heroes": [
+            "wiki-mobile-hero-046",
+            "wiki-mobile-hero-083"
+          ],
+          "sha256": "4f8756e153f0541315fc23b7bdb23fe3eb40501a49fc36c16ac4c9e519184ae8"
+        },
+        {
+          "key": "3|nhiên tận",
+          "index": 43,
+          "tile": 281,
+          "heroes": [
+            "wiki-mobile-hero-046",
+            "wiki-mobile-hero-083"
+          ],
+          "sha256": "a3cb3509996da24218bd261b26ea6117fd31d3596b63b7cc9d0973316def3a77"
+        },
+        {
+          "key": "5|thiên hỏa thiêu",
+          "index": 44,
+          "tile": 379,
+          "heroes": [
+            "wiki-mobile-hero-046"
+          ],
+          "sha256": "b2d6f905efe2b21d5afbcd17f0847e3b0551aa27dd917c76b81271958bf0e547"
+        },
+        {
+          "key": "6|nghiệp viêm bạo",
+          "index": 45,
+          "tile": 262,
+          "heroes": [
+            "wiki-mobile-hero-046",
+            "wiki-mobile-hero-083"
+          ],
+          "sha256": "7b0ac2410a023bf2868e45f16a863ffae788ace36f3b479532c7a9f6ff3f5fe4"
+        },
+        {
+          "key": "7|hỏa thế ngút trời",
+          "index": 46,
+          "tile": 149,
+          "heroes": [
+            "wiki-mobile-hero-046",
+            "wiki-mobile-hero-083"
+          ],
+          "sha256": "cb5042820573967e6a7034794f7f1f29dfcad659c46a90b840d5fb49d905dbb9"
+        },
+        {
+          "key": "8|xích lửa trí tuệ",
+          "index": 47,
+          "tile": 529,
+          "heroes": [
+            "wiki-mobile-hero-046",
+            "wiki-mobile-hero-083"
+          ],
+          "sha256": "d2337feab05a92051674d1a1eb94a26f2ed3b3f901c5f4c04ae0a390c6067dbd"
+        },
+        {
+          "key": "2|tấu sát",
+          "index": 48,
+          "tile": 475,
+          "heroes": [
+            "wiki-mobile-hero-047",
+            "wiki-mobile-hero-109"
+          ],
+          "sha256": "3c29053bd9e339f434fb702a8de73c4d3c80a5eb5ae722b26c8b5fb3517b093e"
+        },
+        {
+          "key": "5|ân nghĩa",
+          "index": 49,
+          "tile": 550,
+          "heroes": [
+            "wiki-mobile-hero-053",
+            "wiki-mobile-hero-142"
+          ],
+          "sha256": "34f1b5ef9eac827452459c1e1b2abb6117fd760be952b64ade7e17803d6019a6"
+        },
+        {
+          "key": "6|bắc vọng",
+          "index": 50,
+          "tile": 45,
+          "heroes": [
+            "wiki-mobile-hero-053"
+          ],
+          "sha256": "1234d13868b0244cf43b5910d73940b0827dd29d3f5005fe6fa22f2976c9d248"
+        },
+        {
+          "key": "7|nghĩa đảm hùng tâm",
+          "index": 51,
+          "tile": 264,
+          "heroes": [
+            "wiki-mobile-hero-053"
+          ],
+          "sha256": "7d002d755eeaa356ebeb29d80f58fccf49c36347f473379ef5873c3c03b2e30c"
+        },
+        {
+          "key": "1|phi xạ",
+          "index": 52,
+          "tile": 304,
+          "heroes": [
+            "wiki-mobile-hero-056",
+            "wiki-mobile-hero-105",
+            "wiki-mobile-hero-172",
+            "wiki-mobile-hero-173"
+          ],
+          "sha256": "a36015421981e913f5c2849f464b6fcab17d530dbd0db82bb68b4f6eeba8886b"
+        },
+        {
+          "key": "2|liên nỏ",
+          "index": 53,
+          "tile": 205,
+          "heroes": [
+            "wiki-mobile-hero-056",
+            "wiki-mobile-hero-105",
+            "wiki-mobile-hero-172",
+            "wiki-mobile-hero-173"
+          ],
+          "sha256": "33f5bc464cbd1e389910922ea63389843e55b18938c5f2d70e6f60269867a222"
+        },
+        {
+          "key": "3|cung mã",
+          "index": 54,
+          "tile": 64,
+          "heroes": [
+            "wiki-mobile-hero-056"
+          ],
+          "sha256": "d34bc596680614173a31baa4993f32d3a5effc02f8d14531955830f63a190255"
+        },
+        {
+          "key": "5|đoạt tâm tiễn",
+          "index": 55,
+          "tile": 553,
+          "heroes": [
+            "wiki-mobile-hero-056"
+          ],
+          "sha256": "70b9939b5ff3f3bee6e72f4e5d2bda57fe232d470873e829e8af144111701245"
+        },
+        {
+          "key": "6|phượng vũ cửu thiên",
+          "index": 56,
+          "tile": 321,
+          "heroes": [
+            "wiki-mobile-hero-056"
+          ],
+          "sha256": "27872c19053093a3dbc2ae476e97a6d2d732fec3ba94ef0575f66b213e2f15be"
+        },
+        {
+          "key": "7|loan hồi phượng vũ",
+          "index": 57,
+          "tile": 212,
+          "heroes": [
+            "wiki-mobile-hero-056"
+          ],
+          "sha256": "615926e7a3fcae9baf85b349eaa0802d87863d51b60318f2cd47d436e1bb9c76"
+        },
+        {
+          "key": "ORANGE|thanh long khiếu nguyệt",
+          "index": 58,
+          "tile": 364,
+          "heroes": [
+            "wiki-mobile-hero-058"
+          ],
+          "sha256": "327b3b784fddebf38bf66feb79168ba6675ce311fa7ffd2c6f9860f1bb43b5f9"
+        },
+        {
+          "key": "3|bác sát",
+          "index": 59,
+          "tile": 20,
+          "heroes": [
+            "wiki-mobile-hero-058",
+            "wiki-mobile-hero-119",
+            "wiki-mobile-hero-122"
+          ],
+          "sha256": "bfbdbf5058ba26273c630636be1dde4742f7c700b7338118d32552e9a77e7687"
+        },
+        {
+          "key": "5|thanh long hồn",
+          "index": 60,
+          "tile": 363,
+          "heroes": [
+            "wiki-mobile-hero-058"
+          ],
+          "sha256": "e2c6265d7aa8433bd75b465d9a6baa3af152fabac0863c03f48690775378b7e6"
+        },
+        {
+          "key": "6|thanh long nguyện",
+          "index": 61,
+          "tile": 365,
+          "heroes": [
+            "wiki-mobile-hero-058"
+          ],
+          "sha256": "0bad92a85d9f2c4f04b705a3d2b73d98dfc30305a0bd7519ffdeeec041af2e32"
+        },
+        {
+          "key": "7|thanh long khiếu nguyệt",
+          "index": 62,
+          "tile": 364,
+          "heroes": [
+            "wiki-mobile-hero-058"
+          ],
+          "sha256": "0265909189f039dcebfc730ae6ff6e2afe0c7cd6641e45d822eb20f18ce9cbd1"
+        },
+        {
+          "key": "2|nộ thích",
+          "index": 63,
+          "tile": 298,
+          "heroes": [
+            "wiki-mobile-hero-063"
+          ],
+          "sha256": "ff3d667f8d7d6b2d7e624eb146881150fb1b6b77f11912006af9210f3819f4b1"
+        },
+        {
+          "key": "3|đột kích",
+          "index": 64,
+          "tile": 580,
+          "heroes": [
+            "wiki-mobile-hero-063"
+          ],
+          "sha256": "7dd4a2939737a6ba3511a32944ab0251fd354107e821a85c390b9b9b91c8558f"
+        },
+        {
+          "key": "5|liên thích",
+          "index": 65,
+          "tile": 208,
+          "heroes": [
+            "wiki-mobile-hero-063"
+          ],
+          "sha256": "6fc4624a6a2e432b27c877ab83ed05c40eaa7936629b5f6be52163e4150aba97"
+        },
+        {
+          "key": "6|xuyên vân thích",
+          "index": 66,
+          "tile": 523,
+          "heroes": [
+            "wiki-mobile-hero-063"
+          ],
+          "sha256": "6d4f1656bdc713a56728e102e94441bc6e10de9ccfabf2c996f854a4dfec271a"
+        },
+        {
+          "key": "1|cổn thạch",
+          "index": 67,
+          "tile": 80,
+          "heroes": [
+            "wiki-mobile-hero-065",
+            "wiki-mobile-hero-164",
+            "wiki-mobile-hero-203",
+            "wiki-mobile-hero-255"
+          ],
+          "sha256": "b4ed8e3b702d1bd91cf84d2a2648502261020e37b40560c41857b711a485f9c9"
+        },
+        {
+          "key": "2|lạc thạch",
+          "index": 68,
+          "tile": 237,
+          "heroes": [
+            "wiki-mobile-hero-065",
+            "wiki-mobile-hero-164",
+            "wiki-mobile-hero-170",
+            "wiki-mobile-hero-203"
+          ],
+          "sha256": "34216bfbe08edcf618d641a1550d1974fc9ab8292af76013823ed0fe95b82a59"
+        },
+        {
+          "key": "3|quỷ kế",
+          "index": 69,
+          "tile": 339,
+          "heroes": [
+            "wiki-mobile-hero-065",
+            "wiki-mobile-hero-164",
+            "wiki-mobile-hero-170"
+          ],
+          "sha256": "e13e92f1b091014043fbb53c9a39cf09905d4b6fc904842b87cfc2b2478208d8"
+        },
+        {
+          "key": "5|đoạt tâm",
+          "index": 70,
+          "tile": 552,
+          "heroes": [
+            "wiki-mobile-hero-065",
+            "wiki-mobile-hero-164",
+            "wiki-mobile-hero-170"
+          ],
+          "sha256": "e3fd43eec9a313a0403176295270b0a8da11e61be4e2ed3566d9b1f2c9bf1f69"
+        },
+        {
+          "key": "2|bác kích",
+          "index": 71,
+          "tile": 19,
+          "heroes": [
+            "wiki-mobile-hero-066",
+            "wiki-mobile-hero-119",
+            "wiki-mobile-hero-122",
+            "wiki-mobile-hero-152",
+            "wiki-mobile-hero-198"
+          ],
+          "sha256": "a7c66a7b96daf8394fd4d2b060442528179261d2fa168ebca50c5171c9d55cf8"
+        },
+        {
+          "key": "3|kỵ liệp",
+          "index": 72,
+          "tile": 196,
+          "heroes": [
+            "wiki-mobile-hero-067"
+          ],
+          "sha256": "701e5dd152b0b3d77714960245b38d24ec111907643aee4146b5f7c622602f5b"
+        },
+        {
+          "key": "3|nộ tập",
+          "index": 73,
+          "tile": 300,
+          "heroes": [
+            "wiki-mobile-hero-068"
+          ],
+          "sha256": "ed0c3efd8484ffcb24bc47b9ef5a581975b3d412ad0345f247002e4e9c78268c"
+        },
+        {
+          "key": "1|liên kích",
+          "index": 74,
+          "tile": 204,
+          "heroes": [
+            "wiki-mobile-hero-071",
+            "wiki-mobile-hero-109",
+            "wiki-mobile-hero-218",
+            "wiki-mobile-hero-231",
+            "wiki-mobile-hero-234",
+            "wiki-mobile-hero-263",
+            "wiki-mobile-hero-294",
+            "wiki-mobile-hero-349",
+            "wiki-mobile-hero-362"
+          ],
+          "sha256": "b0404bf34d04a27b5377761ad66025d8503cc01e7f059e3259bf71221ed3149e"
+        },
+        {
+          "key": "2|tiễu sát",
+          "index": 75,
+          "tile": 448,
+          "heroes": [
+            "wiki-mobile-hero-071"
+          ],
+          "sha256": "8d5da828553a8da3e176ce768867167bc97bddc2a7967cfd7517da1d1153df40"
+        },
+        {
+          "key": "2|ôn dịch",
+          "index": 76,
+          "tile": 551,
+          "heroes": [
+            "wiki-mobile-hero-073"
+          ],
+          "sha256": "d52a834de97ad0ddf73ee7b2e49e4f098e90492da4e9c8d9b2b593c22e9769f8"
+        },
+        {
+          "key": "1|huyết lộ",
+          "index": 77,
+          "tile": 115,
+          "heroes": [
+            "wiki-mobile-hero-075",
+            "wiki-mobile-hero-202",
+            "wiki-mobile-hero-217",
+            "wiki-mobile-hero-222",
+            "wiki-mobile-hero-251",
+            "wiki-mobile-hero-308"
+          ],
+          "sha256": "320864f6685d898c05f7976bce9a9b84a66abb755f4a080e6805ae9c4e008d32"
+        },
+        {
+          "key": "2|huyết chiến",
+          "index": 78,
+          "tile": 111,
+          "heroes": [
+            "wiki-mobile-hero-075",
+            "wiki-mobile-hero-217"
+          ],
+          "sha256": "5f801f8555715d89d102419f882a32cd55f647134aece8a51d7fffd6f095e0e0"
+        },
+        {
+          "key": "1|liên thành",
+          "index": 79,
+          "tile": 207,
+          "heroes": [
+            "wiki-mobile-hero-078",
+            "wiki-mobile-hero-197",
+            "wiki-mobile-hero-204",
+            "wiki-mobile-hero-227",
+            "wiki-mobile-hero-264",
+            "wiki-mobile-hero-278",
+            "wiki-mobile-hero-325",
+            "wiki-mobile-hero-326",
+            "wiki-mobile-hero-331",
+            "wiki-mobile-hero-332",
+            "wiki-mobile-hero-355"
+          ],
+          "sha256": "cd5115e7efb5b8da3978e3d9f0f32570cbec548f4bf456a79cb4e0b24dc27719"
+        },
+        {
+          "key": "2|binh phạt",
+          "index": 80,
+          "tile": 5,
+          "heroes": [
+            "wiki-mobile-hero-078",
+            "wiki-mobile-hero-197"
+          ],
+          "sha256": "e4da84188183fba14e1990de7d14c2bd826ef1a0507c96a6878107e9414f4d74"
+        },
+        {
+          "key": "GOLD|lấy thân làm giáp",
+          "index": 81,
+          "tile": 240,
+          "heroes": [
+            "wiki-mobile-hero-080"
+          ],
+          "sha256": "584d1f594a61b148c2141e8f13978f9323058f70c74ee9ecfa1dc3522739735d"
+        },
+        {
+          "key": "ORANGE|anh dũng bất khuất",
+          "index": 82,
+          "tile": 2,
+          "heroes": [
+            "wiki-mobile-hero-080"
+          ],
+          "sha256": "15f6a7a93bc57521348fbca07e37ae11b630c9fbc40077aa1806652d603133ad"
+        },
+        {
+          "key": "2|huyết chinh",
+          "index": 83,
+          "tile": 110,
+          "heroes": [
+            "wiki-mobile-hero-080"
+          ],
+          "sha256": "15b391150418d07bcc2932d34a4cec9ad1317eb7135693a7c7ad57490a7999cd"
+        },
+        {
+          "key": "3|dũng mãnh",
+          "index": 84,
+          "tile": 90,
+          "heroes": [
+            "wiki-mobile-hero-080"
+          ],
+          "sha256": "d17864d05c5d8f75afb37d02e652753fc4f3dfbc92707251df56b0c397d7c815"
+        },
+        {
+          "key": "5|phấn chiến",
+          "index": 85,
+          "tile": 324,
+          "heroes": [
+            "wiki-mobile-hero-080"
+          ],
+          "sha256": "66ee936736844a9cf268db7992723dbc4ade8d9d74478b60107b153490fc3f5f"
+        },
+        {
+          "key": "6|chiến thần can đảm",
+          "index": 86,
+          "tile": 58,
+          "heroes": [
+            "wiki-mobile-hero-080"
+          ],
+          "sha256": "3aea807fc894af7134b04f0118ccddcaf9e9a2a672617042ef2ec967eb6ef80a"
+        },
+        {
+          "key": "7|chiến thần bất khuất",
+          "index": 87,
+          "tile": 57,
+          "heroes": [
+            "wiki-mobile-hero-080"
+          ],
+          "sha256": "7be2bb803830b9d817910f257fbdcdcce611a6487d987442d0fcdf429199cbfd"
+        },
+        {
+          "key": "8|lấy thân làm giáp",
+          "index": 88,
+          "tile": 240,
+          "heroes": [
+            "wiki-mobile-hero-080"
+          ],
+          "sha256": "fa040762c7de3102f5a803c159eb06806cbec7a21b0521af931e107cf74ffb5e"
+        },
+        {
+          "key": "1|tường đồng",
+          "index": 89,
+          "tile": 473,
+          "heroes": [
+            "wiki-mobile-hero-081",
+            "wiki-mobile-hero-183"
+          ],
+          "sha256": "e37bd0725a5299ba9a1f0c8921a96ee73a25df7b95ac898a7d5561b9247fe045"
+        },
+        {
+          "key": "2|tường đồng",
+          "index": 90,
+          "tile": 473,
+          "heroes": [
+            "wiki-mobile-hero-081",
+            "wiki-mobile-hero-183"
+          ],
+          "sha256": "0b347e6904ac8f53a1a14076d1dde7b8715a581386a4df694cbfa21b5ce98fec"
+        },
+        {
+          "key": "3|tường đồng",
+          "index": 91,
+          "tile": 473,
+          "heroes": [
+            "wiki-mobile-hero-081"
+          ],
+          "sha256": "328ce58fb2a7c4a206b904e8f484cf1b5675ba3ad9cfc5c09b883e3a1ae27db5"
+        },
+        {
+          "key": "5|hỏa thiêu liên doanh",
+          "index": 92,
+          "tile": 146,
+          "heroes": [
+            "wiki-mobile-hero-083"
+          ],
+          "sha256": "1d5e01c285335ae3d0acf0d23a72e52571495980486a779aa0ccce1e1eca1442"
+        },
+        {
+          "key": "2|nghịch lưu",
+          "index": 93,
+          "tile": 268,
+          "heroes": [
+            "wiki-mobile-hero-084"
+          ],
+          "sha256": "3e9cd24f455eed77e976a7b2b5789b79b727992f8437f9783aa98cb005f48daf"
+        },
+        {
+          "key": "1|cổ vũ",
+          "index": 94,
+          "tile": 79,
+          "heroes": [
+            "wiki-mobile-hero-085",
+            "wiki-mobile-hero-145",
+            "wiki-mobile-hero-168",
+            "wiki-mobile-hero-265",
+            "wiki-mobile-hero-324"
+          ],
+          "sha256": "92215f235f3e6883306b423349d830f42962a9311618774f8e6223966dbfca54"
+        },
+        {
+          "key": "1|hám địa",
+          "index": 95,
+          "tile": 129,
+          "heroes": [
+            "wiki-mobile-hero-086",
+            "wiki-mobile-hero-147"
+          ],
+          "sha256": "a60ed2b38117dbeb82a7d4ecd793b47c0d8463ed5e7b9972cd2a1d58f17cb90c"
+        },
+        {
+          "key": "GOLD|bá vương liệt phách",
+          "index": 96,
+          "tile": 17,
+          "heroes": [
+            "wiki-mobile-hero-088"
+          ],
+          "sha256": "2da441f6364c3a36251bae07846204891dc75f59ffe9ed68c1ea59594cc7a304"
+        },
+        {
+          "key": "ORANGE|thần uy phá trận",
+          "index": 97,
+          "tile": 426,
+          "heroes": [
+            "wiki-mobile-hero-088"
+          ],
+          "sha256": "b82193ba31f8c96a02c067d155dc9e5ebe05991890fba97c470890d47cd2148a"
+        },
+        {
+          "key": "1|xưng bá",
+          "index": 98,
+          "tile": 531,
+          "heroes": [
+            "wiki-mobile-hero-088"
+          ],
+          "sha256": "441226200ef45d268c86073c1844021687fedeb83d4a4062175da00604a76681"
+        },
+        {
+          "key": "2|bá vương",
+          "index": 99,
+          "tile": 15,
+          "heroes": [
+            "wiki-mobile-hero-088"
+          ],
+          "sha256": "cd6744c779534d4754afd490b0b5d4865908a404acf7368a5e9aea5c350e9720"
+        }
+      ]
+    },
+    "Evolution3": {
+      "path": "assets/ngoalong/total_c23/Evolution3.webp",
+      "columns": 10,
+      "rows": 10,
+      "cell": 192,
+      "cells": [
+        {
+          "key": "3|thiên uy",
+          "index": 0,
+          "tile": 386,
+          "heroes": [
+            "wiki-mobile-hero-088"
+          ],
+          "sha256": "a025bf2903e8af95f865629b04db69e7228b5c9b3224858c16dce74bec5e4d2e"
+        },
+        {
+          "key": "5|bá vương thần uy",
+          "index": 1,
+          "tile": 18,
+          "heroes": [
+            "wiki-mobile-hero-088"
+          ],
+          "sha256": "db02c2fb28e97ed1f54bc879f28fcbb3f339da07559b316df4c224e28a8640d0"
+        },
+        {
+          "key": "6|bá vương",
+          "index": 2,
+          "tile": 15,
+          "heroes": [
+            "wiki-mobile-hero-088"
+          ],
+          "sha256": "d177e2e850bad09914399a4014b7dc83dcd6895ac155c2297da3508bb0276971"
+        },
+        {
+          "key": "7|thần uy phá trận",
+          "index": 3,
+          "tile": 426,
+          "heroes": [
+            "wiki-mobile-hero-088"
+          ],
+          "sha256": "c8f55476eda113aa380dde7f2740885ebfb201f672c86223d7dbd50511648b66"
+        },
+        {
+          "key": "8|bá vương liệt phách",
+          "index": 4,
+          "tile": 17,
+          "heroes": [
+            "wiki-mobile-hero-088"
+          ],
+          "sha256": "b1ecadf4fa7956fd9c4a71d9327e42737765b94688d45011440c3c9f0733b149"
+        },
+        {
+          "key": "ORANGE|càng già càng cay",
+          "index": 5,
+          "tile": 72,
+          "heroes": [
+            "wiki-mobile-hero-097"
+          ],
+          "sha256": "7277dfb8e4b85a184475aa31141df0549149ab1fe71ef6e14cec7f1ab5b854e1"
+        },
+        {
+          "key": "1|khổ kế",
+          "index": 6,
+          "tile": 175,
+          "heroes": [
+            "wiki-mobile-hero-097",
+            "wiki-mobile-hero-214"
+          ],
+          "sha256": "576bafc84fa17917cf76a83af01fb9d590f46d2b5d18196f7ffe44f28cb16bd6"
+        },
+        {
+          "key": "2|hy sinh",
+          "index": 7,
+          "tile": 125,
+          "heroes": [
+            "wiki-mobile-hero-097"
+          ],
+          "sha256": "b7b922aa45b6e8f30430a72111068f6c2c2b428e6394affb7c3c8c7a24fc85c7"
+        },
+        {
+          "key": "3|thệ tử",
+          "index": 8,
+          "tile": 429,
+          "heroes": [
+            "wiki-mobile-hero-097"
+          ],
+          "sha256": "c785ad88a84a3f034b8b516ee73d0da2b359b089c3fa6f2538008a833fbfaae9"
+        },
+        {
+          "key": "5|ngọc thạch cụ diệt",
+          "index": 9,
+          "tile": 278,
+          "heroes": [
+            "wiki-mobile-hero-097"
+          ],
+          "sha256": "967b962aae537a2228831a7afe7430d84ce782d7cb23e00338c60088404df960"
+        },
+        {
+          "key": "6|xả thân cường tập",
+          "index": 10,
+          "tile": 534,
+          "heroes": [
+            "wiki-mobile-hero-097"
+          ],
+          "sha256": "f91ad3d61a46b4ed9e258599b492ed5fa1f28e827df9bd8d9c25eaa700c8453c"
+        },
+        {
+          "key": "7|càng già càng cay",
+          "index": 11,
+          "tile": 72,
+          "heroes": [
+            "wiki-mobile-hero-097"
+          ],
+          "sha256": "a0e4843e9606c4ff4375ad7032617573f251e2d47397b73d953237554feb5a27"
+        },
+        {
+          "key": "5|bạch y độ giang",
+          "index": 12,
+          "tile": 36,
+          "heroes": [
+            "wiki-mobile-hero-098"
+          ],
+          "sha256": "d50ac8e50379e4c1ffad27366f0cb16ea114126cc9e2be4fd070bd14e0a702d0"
+        },
+        {
+          "key": "6|thiên nhẫn",
+          "index": 13,
+          "tile": 385,
+          "heroes": [
+            "wiki-mobile-hero-098"
+          ],
+          "sha256": "c7c0431be5b74a993091a3ce1223eb8fbe779c6c179d1b96df6692969f901ead"
+        },
+        {
+          "key": "7|bạch y phá lãng",
+          "index": 14,
+          "tile": 35,
+          "heroes": [
+            "wiki-mobile-hero-098"
+          ],
+          "sha256": "705240fed41c52ba85afdb6db8d832bf2244584ef01c4590290dd53d938592f5"
+        },
+        {
+          "key": "3|tiễn trận",
+          "index": 15,
+          "tile": 445,
+          "heroes": [
+            "wiki-mobile-hero-100"
+          ],
+          "sha256": "cee55ca599414c445fd07ee7cde0116aae8fa3e69216fc50cef15afbaa726431"
+        },
+        {
+          "key": "5|hỏa long tiễn",
+          "index": 16,
+          "tile": 141,
+          "heroes": [
+            "wiki-mobile-hero-100"
+          ],
+          "sha256": "e43c19ba566d9288217531bdc1c4d8b1a8f049654d54c0d163241e8e75bf6064"
+        },
+        {
+          "key": "6|mạn thiên tiễn vũ",
+          "index": 17,
+          "tile": 259,
+          "heroes": [
+            "wiki-mobile-hero-100"
+          ],
+          "sha256": "0dd73f41703cbd0241fb0f9976ca5678228adcaa6f323fd04543cfa0067979f6"
+        },
+        {
+          "key": "7|thất tinh tiễn trận",
+          "index": 18,
+          "tile": 414,
+          "heroes": [
+            "wiki-mobile-hero-100"
+          ],
+          "sha256": "63f55449b1ed8d7c240fe4b20f1c0ba6bb035a3b0e54a1dee9a6d7ce89045d55"
+        },
+        {
+          "key": "2|thiết nõ",
+          "index": 19,
+          "tile": 394,
+          "heroes": [
+            "wiki-mobile-hero-101"
+          ],
+          "sha256": "7a67cc4e7a8696db33b70f0374e590808af3cd99c371d397e3e10675d5cf3fe1"
+        },
+        {
+          "key": "3|hỏa nỏ",
+          "index": 20,
+          "tile": 145,
+          "heroes": [
+            "wiki-mobile-hero-101",
+            "wiki-mobile-hero-105",
+            "wiki-mobile-hero-173"
+          ],
+          "sha256": "360603118c1cb613812a61c12002e6a4fde02f6f1bd5360bca7e0b60b2b8be84"
+        },
+        {
+          "key": "5|kình nỏ",
+          "index": 21,
+          "tile": 183,
+          "heroes": [
+            "wiki-mobile-hero-101",
+            "wiki-mobile-hero-173"
+          ],
+          "sha256": "a19db79d22ff4e8d79bc793df479871f4b934fa6dfe766d61ca7e381a7beae52"
+        },
+        {
+          "key": "6|thần cơ nỏ",
+          "index": 22,
+          "tile": 418,
+          "heroes": [
+            "wiki-mobile-hero-101"
+          ],
+          "sha256": "2495ccfa9631cd6c48298bad36fbadfa77a6491d2d048b9d64f0b43b6cfb876f"
+        },
+        {
+          "key": "5|hư thực",
+          "index": 23,
+          "tile": 135,
+          "heroes": [
+            "wiki-mobile-hero-102",
+            "wiki-mobile-hero-169"
+          ],
+          "sha256": "c065a7f3245546bc45f3536c2a1c65021a354f3b233cdf4ec82aacd24d27151e"
+        },
+        {
+          "key": "3|long đào",
+          "index": 24,
+          "tile": 217,
+          "heroes": [
+            "wiki-mobile-hero-104",
+            "wiki-mobile-hero-165"
+          ],
+          "sha256": "39b09133fd42cb202ad2cfd3e330fec60ceb509a08a26cc5d2a35e7c212c07c7"
+        },
+        {
+          "key": "5|thủy công",
+          "index": 25,
+          "tile": 435,
+          "heroes": [
+            "wiki-mobile-hero-104",
+            "wiki-mobile-hero-165"
+          ],
+          "sha256": "c9aa03c835522efd6a3c305bf342716d7c9ac92ce528837e8c51ff8ef3a88490"
+        },
+        {
+          "key": "1|[npc] trời tru đất diệt",
+          "index": 26,
+          "tile": 0,
+          "heroes": [
+            "wiki-mobile-hero-105"
+          ],
+          "sha256": "b6e8f00c83ef9d670fd35aa4c7ebc6247af8a789dfdd62a8b65b7e15ac38d266"
+        },
+        {
+          "key": "1|kỵ kích",
+          "index": 27,
+          "tile": 195,
+          "heroes": [
+            "wiki-mobile-hero-107",
+            "wiki-mobile-hero-135",
+            "wiki-mobile-hero-143",
+            "wiki-mobile-hero-158",
+            "wiki-mobile-hero-189",
+            "wiki-mobile-hero-334"
+          ],
+          "sha256": "6c0cabd58663058c120f5b77491d70bf98c6cecf02dfaf69e85955702e6580d0"
+        },
+        {
+          "key": "2|kỵ kích",
+          "index": 28,
+          "tile": 195,
+          "heroes": [
+            "wiki-mobile-hero-107",
+            "wiki-mobile-hero-166",
+            "wiki-mobile-hero-225"
+          ],
+          "sha256": "1817e57e94ef312b200cb8b460a83e6e4c4cb1168dae287bfe7ab2638dcc74fd"
+        },
+        {
+          "key": "3|kỵ chiến",
+          "index": 29,
+          "tile": 194,
+          "heroes": [
+            "wiki-mobile-hero-107"
+          ],
+          "sha256": "02c968c0cf12b43c8412e7d2afdeae2af58bb585d0b4ee90545969c53fe062b9"
+        },
+        {
+          "key": "1|giao chiến",
+          "index": 30,
+          "tile": 96,
+          "heroes": [
+            "wiki-mobile-hero-111",
+            "wiki-mobile-hero-230",
+            "wiki-mobile-hero-239",
+            "wiki-mobile-hero-293",
+            "wiki-mobile-hero-309"
+          ],
+          "sha256": "1965214a9654f7a5e449dd9aa0e24891f8ec04efbd5dd9fcb74f8974a52b3ff7"
+        },
+        {
+          "key": "2|giao chiến",
+          "index": 31,
+          "tile": 96,
+          "heroes": [
+            "wiki-mobile-hero-111",
+            "wiki-mobile-hero-127"
+          ],
+          "sha256": "965c56299d190d73786e511d4501fa3b84cbb112e96ef9cfcc24e55cb114f14c"
+        },
+        {
+          "key": "1|độc tiêu",
+          "index": 32,
+          "tile": 578,
+          "heroes": [
+            "wiki-mobile-hero-112"
+          ],
+          "sha256": "036596f2fe4ce1c62aa40d11420d583d681e32eef89eb139cb6e905cd3fd63fd"
+        },
+        {
+          "key": "2|xà độc",
+          "index": 33,
+          "tile": 526,
+          "heroes": [
+            "wiki-mobile-hero-112"
+          ],
+          "sha256": "8a249f81ac53607e3f2aa54bad1ae8337467647a7b2c4a76ca07c280f45965c0"
+        },
+        {
+          "key": "1|đột tập",
+          "index": 34,
+          "tile": 582,
+          "heroes": [
+            "wiki-mobile-hero-113",
+            "wiki-mobile-hero-270"
+          ],
+          "sha256": "6de0148dbe006c32a5d21f9979815343cc7932815fa8d80f9d9de2e1393b5a6e"
+        },
+        {
+          "key": "2|đột tập",
+          "index": 35,
+          "tile": 582,
+          "heroes": [
+            "wiki-mobile-hero-113"
+          ],
+          "sha256": "e14a234db9ef06707d3f7c9135acbfde343f8a35fa3c818fb47462f40fb16367"
+        },
+        {
+          "key": "1|hoành tảo",
+          "index": 36,
+          "tile": 109,
+          "heroes": [
+            "wiki-mobile-hero-117",
+            "wiki-mobile-hero-167",
+            "wiki-mobile-hero-200",
+            "wiki-mobile-hero-221",
+            "wiki-mobile-hero-233",
+            "wiki-mobile-hero-297",
+            "wiki-mobile-hero-311",
+            "wiki-mobile-hero-354",
+            "wiki-mobile-hero-360"
+          ],
+          "sha256": "e97a9437de72279d1b47d5384f2cfacabad132a680f88c8f6223799d056ae504"
+        },
+        {
+          "key": "2|hám địa",
+          "index": 37,
+          "tile": 129,
+          "heroes": [
+            "wiki-mobile-hero-117",
+            "wiki-mobile-hero-200"
+          ],
+          "sha256": "916a3b803e099865d7cf09eb5c7b3a7437cec4b4a6e2e5c0a59dc08ae703b983"
+        },
+        {
+          "key": "3|huyết trảm",
+          "index": 38,
+          "tile": 118,
+          "heroes": [
+            "wiki-mobile-hero-118"
+          ],
+          "sha256": "c9bb24a2f441706593fba8b23fe16f76288681284bca60ed6fff01ab5630dea0"
+        },
+        {
+          "key": "5|phá địch",
+          "index": 39,
+          "tile": 318,
+          "heroes": [
+            "wiki-mobile-hero-118"
+          ],
+          "sha256": "38cf680a9d0bb4b4fbec055b8ceaf62bd3eccbbaf726d7911361206444dcdb56"
+        },
+        {
+          "key": "6|thế phá địch",
+          "index": 40,
+          "tile": 428,
+          "heroes": [
+            "wiki-mobile-hero-118"
+          ],
+          "sha256": "1fb95553abb17878fa12701862fe52a9cfc4fbf0d2dba930691ab8fba5f09898"
+        },
+        {
+          "key": "7|thống quân phá địch",
+          "index": 41,
+          "tile": 432,
+          "heroes": [
+            "wiki-mobile-hero-118"
+          ],
+          "sha256": "5659f2a3cd77924f2ed611853ae024fa7a8e20fad4deb09d64d31bc09d1c28cd"
+        },
+        {
+          "key": "8|bày trận như núi",
+          "index": 42,
+          "tile": 13,
+          "heroes": [
+            "wiki-mobile-hero-118"
+          ],
+          "sha256": "734ab255103de102e6921987e8176b8a36464a489774c1311afa8cc747702dbf"
+        },
+        {
+          "key": "GOLD|tiên đăng tử sĩ",
+          "index": 43,
+          "tile": 443,
+          "heroes": [
+            "wiki-mobile-hero-119"
+          ],
+          "sha256": "c70c7d0473c06448cdbd2af40d75997860d2e16f761b3078d53e3acb43c440c4"
+        },
+        {
+          "key": "5|thương trận",
+          "index": 44,
+          "tile": 413,
+          "heroes": [
+            "wiki-mobile-hero-119",
+            "wiki-mobile-hero-122"
+          ],
+          "sha256": "e0eff148fcc6c48af31eda9483aac9e3ff7e09dd84bf3a5cc314738c583c2802"
+        },
+        {
+          "key": "6|hãm trận tiên đăng",
+          "index": 45,
+          "tile": 131,
+          "heroes": [
+            "wiki-mobile-hero-119"
+          ],
+          "sha256": "f219f093d292de32350b730b4c5d267ddf1f93b5eacc2a83cc54244203c87ee8"
+        },
+        {
+          "key": "7|hãm doanh thôi nhuệ",
+          "index": 46,
+          "tile": 130,
+          "heroes": [
+            "wiki-mobile-hero-119"
+          ],
+          "sha256": "20d32925f6464bbbaac3d3f5f44879961f173dd97ee65f6c72de523bac6fd57d"
+        },
+        {
+          "key": "8|tiên đăng tử sĩ",
+          "index": 47,
+          "tile": 443,
+          "heroes": [
+            "wiki-mobile-hero-119"
+          ],
+          "sha256": "a4c7d4d142a3805a237263e654353c6bdb969e3d586dafaa46c2e2ad20fc9535"
+        },
+        {
+          "key": "1|độc nhẫn",
+          "index": 48,
+          "tile": 577,
+          "heroes": [
+            "wiki-mobile-hero-120"
+          ],
+          "sha256": "c7ad2f47167cb88d0cbe84e15e94a4f539df398c2adc2b73ff5487afe7297f12"
+        },
+        {
+          "key": "2|xà thích",
+          "index": 49,
+          "tile": 525,
+          "heroes": [
+            "wiki-mobile-hero-120"
+          ],
+          "sha256": "a320c31f100d5b32e5a97bd4131f27fa7de151f2d6977a5bfac3cd351e68b1c6"
+        },
+        {
+          "key": "3|liệt nhẫn",
+          "index": 50,
+          "tile": 209,
+          "heroes": [
+            "wiki-mobile-hero-120"
+          ],
+          "sha256": "bc3009da7aad99c531def0b4b9793b0e52b814e7fae7954d5c6ca1b723eba053"
+        },
+        {
+          "key": "5|phần thiên",
+          "index": 51,
+          "tile": 329,
+          "heroes": [
+            "wiki-mobile-hero-120"
+          ],
+          "sha256": "cbb5b3aba1edcde6f93b2cf988ae524939666bc9466e7b37705b7899ddfac59e"
+        },
+        {
+          "key": "6|nộ ngục viêm",
+          "index": 52,
+          "tile": 296,
+          "heroes": [
+            "wiki-mobile-hero-120"
+          ],
+          "sha256": "5c169e1a0ae4ecd0b6cf1f8d8521c3d261aecf1f29d6ebd5bca6323264223a55"
+        },
+        {
+          "key": "7|hồng hoang nộ hỏa",
+          "index": 53,
+          "tile": 153,
+          "heroes": [
+            "wiki-mobile-hero-120"
+          ],
+          "sha256": "6cb7256777a54cb145aaf8602e6d40ee09ed4b7cbf65e3d5b5271327cf9d242c"
+        },
+        {
+          "key": "8|thần hỏa hiện thế",
+          "index": 54,
+          "tile": 419,
+          "heroes": [
+            "wiki-mobile-hero-120"
+          ],
+          "sha256": "69fab3409991070dfc768f90ab20b654fe6a9a29a76ea694c4bfe8715af52b7d"
+        },
+        {
+          "key": "1|ly gián",
+          "index": 55,
+          "tile": 228,
+          "heroes": [
+            "wiki-mobile-hero-121",
+            "wiki-mobile-hero-124",
+            "wiki-mobile-hero-151",
+            "wiki-mobile-hero-161",
+            "wiki-mobile-hero-339"
+          ],
+          "sha256": "e7b14b0544805bd52093b4858afbda4a1d4c3ee1ae9217e7d5b7a36eaf54f30b"
+        },
+        {
+          "key": "2|phiến động",
+          "index": 56,
+          "tile": 305,
+          "heroes": [
+            "wiki-mobile-hero-121",
+            "wiki-mobile-hero-151"
+          ],
+          "sha256": "c4777f68389fbc6e0a48ad674e56f63027c30eac27c6cf0efeaaee626e790c37"
+        },
+        {
+          "key": "3|mưu thủ",
+          "index": 57,
+          "tile": 257,
+          "heroes": [
+            "wiki-mobile-hero-121",
+            "wiki-mobile-hero-151"
+          ],
+          "sha256": "b46fafdf095699e4fe6817e5a6f4cd31676e003beaa520da5281f5ed588dbab9"
+        },
+        {
+          "key": "5|loạn thế mưu",
+          "index": 58,
+          "tile": 223,
+          "heroes": [
+            "wiki-mobile-hero-121"
+          ],
+          "sha256": "cdcdd5b5f548d857d8c1b6fd72e3a1d56ba23e35d3f5204802cfcf9ed215903a"
+        },
+        {
+          "key": "6|ngạo nghễ thiên hạ",
+          "index": 59,
+          "tile": 277,
+          "heroes": [
+            "wiki-mobile-hero-121"
+          ],
+          "sha256": "d3a561d53094121403891f7b085c2e37444d4ab88835b4893efef888eef3f1a2"
+        },
+        {
+          "key": "7|cư công ngạo thượng",
+          "index": 60,
+          "tile": 74,
+          "heroes": [
+            "wiki-mobile-hero-121"
+          ],
+          "sha256": "a52123a07fe009f1e38549b9d10719e751c86181ea99922e93365bc85fa6485a"
+        },
+        {
+          "key": "8|giả chiếu cử binh",
+          "index": 61,
+          "tile": 98,
+          "heroes": [
+            "wiki-mobile-hero-121"
+          ],
+          "sha256": "337c73d28f24ef5c4f3fe27630e6142ad67313478aaaca73eef9befb178f55f7"
+        },
+        {
+          "key": "6|rừng giáo tua tủa",
+          "index": 62,
+          "tile": 348,
+          "heroes": [
+            "wiki-mobile-hero-122"
+          ],
+          "sha256": "c905580d6e60520e31815ae9f1f116c62f8f9bb2ea964c6bbb268b2ea31a94d2"
+        },
+        {
+          "key": "7|bạch mã tướng quân",
+          "index": 63,
+          "tile": 34,
+          "heroes": [
+            "wiki-mobile-hero-122"
+          ],
+          "sha256": "5ad3edad7f5e53eb9993f5fbff645c3eefd3fb77978c819220c09e1647ca6660"
+        },
+        {
+          "key": "8|bạch kỵ dương kỳ",
+          "index": 64,
+          "tile": 32,
+          "heroes": [
+            "wiki-mobile-hero-122"
+          ],
+          "sha256": "46fd8775bddd7bd687bde906ed4eebdf50ceb4ebda91e7d4490c67407f5b1e4b"
+        },
+        {
+          "key": "1|long minh",
+          "index": 65,
+          "tile": 214,
+          "heroes": [
+            "wiki-mobile-hero-123"
+          ],
+          "sha256": "3fa899969df5ea3cda8eff51a073d60cfbfe93ce7b35a613a4ff2e7bbee0f5d4"
+        },
+        {
+          "key": "2|long uy",
+          "index": 66,
+          "tile": 216,
+          "heroes": [
+            "wiki-mobile-hero-123"
+          ],
+          "sha256": "560a4a69bad3eb22b994dfc60902ac5f85e9dd268d71a842f454c5aefaa9e2b9"
+        },
+        {
+          "key": "3|nộ long",
+          "index": 67,
+          "tile": 295,
+          "heroes": [
+            "wiki-mobile-hero-123"
+          ],
+          "sha256": "8fdb29420d0a43a791913e45520678f339aeff5ef90df7c7fc2ad8cde4d391e6"
+        },
+        {
+          "key": "5|thần binh xuất hiện",
+          "index": 68,
+          "tile": 416,
+          "heroes": [
+            "wiki-mobile-hero-123"
+          ],
+          "sha256": "af60a01ded3601b7fd93f0acc7b3870076be5366f47f5960a6f7fbf44093b665"
+        },
+        {
+          "key": "6|hành binh",
+          "index": 69,
+          "tile": 127,
+          "heroes": [
+            "wiki-mobile-hero-123"
+          ],
+          "sha256": "bd3460f230b135f8d84864dd71bb22629f748e85fe193101c5b4b6b110eaeff6"
+        },
+        {
+          "key": "7|thần binh ám độ",
+          "index": 70,
+          "tile": 417,
+          "heroes": [
+            "wiki-mobile-hero-123"
+          ],
+          "sha256": "9f62ae363e383480bcca35c01e87a13e143a62ef3d5c22ff4249af47220c4f31"
+        },
+        {
+          "key": "8|kỳ binh phá thục",
+          "index": 71,
+          "tile": 190,
+          "heroes": [
+            "wiki-mobile-hero-123"
+          ],
+          "sha256": "61346a0acd1abb1698639d9ecd4bb52b9bda1667377389182d7a610adefb6e10"
+        },
+        {
+          "key": "GOLD|nghê thường thiên vũ",
+          "index": 72,
+          "tile": 263,
+          "heroes": [
+            "wiki-mobile-hero-124"
+          ],
+          "sha256": "ba07e3461ec5171433ba1f4fc7b18d4654cb093747ff9be72628dc32dc69606a"
+        },
+        {
+          "key": "2|tán ca",
+          "index": 73,
+          "tile": 471,
+          "heroes": [
+            "wiki-mobile-hero-124"
+          ],
+          "sha256": "65f897e32d27c3a19fb850ce87adfdc83147bd8b716cce8656019af70dc953a0"
+        },
+        {
+          "key": "3|khuynh quốc",
+          "index": 74,
+          "tile": 171,
+          "heroes": [
+            "wiki-mobile-hero-124"
+          ],
+          "sha256": "4110c382b7e7da833573f9e1d9804ea501b0f13b262accd80dcb2cf2ff5ad607"
+        },
+        {
+          "key": "5|bế nguyệt",
+          "index": 75,
+          "tile": 46,
+          "heroes": [
+            "wiki-mobile-hero-124"
+          ],
+          "sha256": "0029b7d251dac43a45062adf4679e44c21a99c11a3b5cef10e091866403f77fd"
+        },
+        {
+          "key": "6|vũ điệu dưới trăng",
+          "index": 76,
+          "tile": 512,
+          "heroes": [
+            "wiki-mobile-hero-124"
+          ],
+          "sha256": "304be47ae42701e64bac8e2b2d6316624332e3e98690a404d298b4be5a0c60c1"
+        },
+        {
+          "key": "7|thiên vũ khuynh thành",
+          "index": 77,
+          "tile": 388,
+          "heroes": [
+            "wiki-mobile-hero-124"
+          ],
+          "sha256": "5fa77287964697dc73778f1c7cca544b095b6653eb61b3a8edc764087f30f6b3"
+        },
+        {
+          "key": "8|nghê thường thiên vũ",
+          "index": 78,
+          "tile": 263,
+          "heroes": [
+            "wiki-mobile-hero-124"
+          ],
+          "sha256": "c1c6f47d05064cd948c771bef71ee86ab884380a3d3c9e909ed9c307e1ada2f0"
+        },
+        {
+          "key": "1|nộ hống",
+          "index": 79,
+          "tile": 293,
+          "heroes": [
+            "wiki-mobile-hero-125",
+            "wiki-mobile-hero-180",
+            "wiki-mobile-hero-280",
+            "wiki-mobile-hero-301",
+            "wiki-mobile-hero-348"
+          ],
+          "sha256": "a248a33c7a4b1134ee1cedbdede243562786565c361bd5f239f87c72c118b4df"
+        },
+        {
+          "key": "3|băng hoại",
+          "index": 80,
+          "tile": 29,
+          "heroes": [
+            "wiki-mobile-hero-125"
+          ],
+          "sha256": "0c26b2e7828cd3e16afef88f0505280db1db955fe3523fe3f9b7a3222092357c"
+        },
+        {
+          "key": "5|bạo lệ",
+          "index": 81,
+          "tile": 39,
+          "heroes": [
+            "wiki-mobile-hero-125"
+          ],
+          "sha256": "ed5a669fb5a4ab62e0f6605c33e454ff8c11c7b8d7e39143f8ddf8be9e27ae3c"
+        },
+        {
+          "key": "6|bạo trấn",
+          "index": 82,
+          "tile": 41,
+          "heroes": [
+            "wiki-mobile-hero-125"
+          ],
+          "sha256": "e91b10ed51158d5be8b39524da1ce2705b06575b4dcc392fb541568284010b3c"
+        },
+        {
+          "key": "7|tửu trì nhục lâm",
+          "index": 83,
+          "tile": 489,
+          "heroes": [
+            "wiki-mobile-hero-125"
+          ],
+          "sha256": "5b5210346fdea37075aa24bdc625824e014006cf28a27838102c1eae07c94bd1"
+        },
+        {
+          "key": "8|thiên uy bạo ngược",
+          "index": 84,
+          "tile": 387,
+          "heroes": [
+            "wiki-mobile-hero-125"
+          ],
+          "sha256": "2e8159674d7c8c5bd265a053f9f2df2d911da010d441e5044a3aaa7f0f398745"
+        },
+        {
+          "key": "GOLD|huyền hồ tế chúng",
+          "index": 85,
+          "tile": 122,
+          "heroes": [
+            "wiki-mobile-hero-126"
+          ],
+          "sha256": "f7c562bbd885be63cc8544867b0c7da32743948f9bc8df65df2235e3a3e29b01"
+        },
+        {
+          "key": "1|cam vũ",
+          "index": 86,
+          "tile": 53,
+          "heroes": [
+            "wiki-mobile-hero-126"
+          ],
+          "sha256": "c9c2d573657088e2d158522f68dfee391f5a4fede49c810d1fe3b4e586b19456"
+        },
+        {
+          "key": "2|cam vũ",
+          "index": 87,
+          "tile": 53,
+          "heroes": [
+            "wiki-mobile-hero-126"
+          ],
+          "sha256": "f7598b793bf7e72829dec0307ddc7cd46fb7adf4abcd3117542bff9934f01f85"
+        },
+        {
+          "key": "3|cam vũ",
+          "index": 88,
+          "tile": 53,
+          "heroes": [
+            "wiki-mobile-hero-126"
+          ],
+          "sha256": "605301a1ac6014e2fc05864fddcb2ee1578a9108b5406f8eeedfd48d21325f82"
+        },
+        {
+          "key": "5|nhân y",
+          "index": 89,
+          "tile": 287,
+          "heroes": [
+            "wiki-mobile-hero-126"
+          ],
+          "sha256": "df3dd3987de37b11cf1a6465d633ca229e43b54e50b862a41271a5b9121881db"
+        },
+        {
+          "key": "6|thánh thủ hồi xuân",
+          "index": 90,
+          "tile": 402,
+          "heroes": [
+            "wiki-mobile-hero-126"
+          ],
+          "sha256": "e8fbed6cc1ff84e70ab95567c8f47d962d2b2e4b69cf310f98239ab58baaf539"
+        },
+        {
+          "key": "7|thánh thủ tề thế",
+          "index": 91,
+          "tile": 403,
+          "heroes": [
+            "wiki-mobile-hero-126"
+          ],
+          "sha256": "d88cb38e4c2eb5b884ff787c8d7aedc0c31940d9d32134ae1237290f91dcfd8b"
+        },
+        {
+          "key": "8|huyền hồ tế chúng",
+          "index": 92,
+          "tile": 122,
+          "heroes": [
+            "wiki-mobile-hero-126"
+          ],
+          "sha256": "952131c046bdaacd92a8fc41092d9dcef5e456900407e874a5b0436e151af6f7"
+        },
+        {
+          "key": "GOLD|tiên phong hùng hổ",
+          "index": 93,
+          "tile": 442,
+          "heroes": [
+            "wiki-mobile-hero-127"
+          ],
+          "sha256": "89d2b88f9b970a65ef936189dfbd2afcb115367a11cfea1a60f7fbb5d0d95747"
+        },
+        {
+          "key": "3|bác kích",
+          "index": 94,
+          "tile": 19,
+          "heroes": [
+            "wiki-mobile-hero-127"
+          ],
+          "sha256": "e49ceb404b89b9efad798d13a848d9974a61fd0421274bd39cd19a8c2399e079"
+        },
+        {
+          "key": "5|dũng mãnh đột kích",
+          "index": 95,
+          "tile": 91,
+          "heroes": [
+            "wiki-mobile-hero-127"
+          ],
+          "sha256": "3536718d4206ca8bf1dbf5a3ad618eba4af32570d066416d40dfda639cd38c0f"
+        },
+        {
+          "key": "6|vô cùng dũng mãnh",
+          "index": 96,
+          "tile": 507,
+          "heroes": [
+            "wiki-mobile-hero-127"
+          ],
+          "sha256": "6d589645cf9a0dd780c710772a634bcac4e5f142897ad25996bfe9bfe2a026b7"
+        },
+        {
+          "key": "7|càn quét bạo lực",
+          "index": 97,
+          "tile": 71,
+          "heroes": [
+            "wiki-mobile-hero-127"
+          ],
+          "sha256": "125271ba8bfbe6a6832cf879cc3a23f77073c6a128585a24f25ac17d9ce3ad85"
+        },
+        {
+          "key": "8|hùng hổ tiên phong",
+          "index": 98,
+          "tile": 134,
+          "heroes": [
+            "wiki-mobile-hero-127"
+          ],
+          "sha256": "a216b057998336fc03fba6590d7ecaacfd147ebe6a8d6f97b66d253dc7d148b1"
+        },
+        {
+          "key": "3|thị huyết",
+          "index": 99,
+          "tile": 430,
+          "heroes": [
+            "wiki-mobile-hero-129",
+            "wiki-mobile-hero-152"
+          ],
+          "sha256": "a6211d81d293e8587aa3be64ae17e4238d1e942a903b62712a80b9a76b7abcc4"
+        }
+      ]
+    },
+    "Evolution4": {
+      "path": "assets/ngoalong/total_c23/Evolution4.webp",
+      "columns": 10,
+      "rows": 10,
+      "cell": 192,
+      "cells": [
+        {
+          "key": "5|cuồng nộ",
+          "index": 0,
+          "tile": 69,
+          "heroes": [
+            "wiki-mobile-hero-129"
+          ],
+          "sha256": "6d4ea93b13df987df4f0bfdbceb9816f8a158c339a19d573cbb21f773c5aa607"
+        },
+        {
+          "key": "6|man nộ hống",
+          "index": 1,
+          "tile": 248,
+          "heroes": [
+            "wiki-mobile-hero-129"
+          ],
+          "sha256": "709a9f170e8fa5b02e7afd00b7a8cfc32fe25a8a8c4b546d706bb3745ac07407"
+        },
+        {
+          "key": "7|dị tộc xâm nhập",
+          "index": 2,
+          "tile": 94,
+          "heroes": [
+            "wiki-mobile-hero-129"
+          ],
+          "sha256": "d6a9c46c9fc9633e8e2cb921c834924045789a7df395d591d3753d265747a7fc"
+        },
+        {
+          "key": "8|đại vương thân chinh",
+          "index": 3,
+          "tile": 559,
+          "heroes": [
+            "wiki-mobile-hero-129"
+          ],
+          "sha256": "91af311cd138dc33e6fbb4312c64c4ab399c289588b934c47a3449b157d0d696"
+        },
+        {
+          "key": "3|tan rã",
+          "index": 4,
+          "tile": 358,
+          "heroes": [
+            "wiki-mobile-hero-130"
+          ],
+          "sha256": "68835ceb49cc88352c53487096ef545df76700b5f14dd7e353ef1dc2769cc1cd"
+        },
+        {
+          "key": "5|phá hoàng sách",
+          "index": 5,
+          "tile": 310,
+          "heroes": [
+            "wiki-mobile-hero-130"
+          ],
+          "sha256": "b89256b3a6db0663dadacbaee66c128bdf01b6288bfa12d85052601b611d91f1"
+        },
+        {
+          "key": "6|đạo pháp thiên địa",
+          "index": 6,
+          "tile": 560,
+          "heroes": [
+            "wiki-mobile-hero-130"
+          ],
+          "sha256": "9623cae0be8d856bd43a7c907a86a23c3d6bdf98825d787b07ed9048b80a815b"
+        },
+        {
+          "key": "7|thiên địa vô cực",
+          "index": 7,
+          "tile": 389,
+          "heroes": [
+            "wiki-mobile-hero-130"
+          ],
+          "sha256": "c452692c256b58315dc7e46d6b717827c1df7faadbd940dc42de6344cf26b736"
+        },
+        {
+          "key": "8|càn khôn tá pháp",
+          "index": 8,
+          "tile": 70,
+          "heroes": [
+            "wiki-mobile-hero-130"
+          ],
+          "sha256": "4dc349d1a603ab33e256d4e0f6901fe70b35d0d38598896392ec54040d5c1f76"
+        },
+        {
+          "key": "GOLD|phong hạc",
+          "index": 9,
+          "tile": 306,
+          "heroes": [
+            "wiki-mobile-hero-131"
+          ],
+          "sha256": "0881ce22e00e0cba89b5b9ecc865ccc29738f3149b3f42e891ef02b12889cae6"
+        },
+        {
+          "key": "3|hàn băng",
+          "index": 10,
+          "tile": 126,
+          "heroes": [
+            "wiki-mobile-hero-131"
+          ],
+          "sha256": "f658e5bfdaf24be25246be74ab5a017c27804353be68d13de83e729a43cea37e"
+        },
+        {
+          "key": "5|bỏng lạnh",
+          "index": 11,
+          "tile": 49,
+          "heroes": [
+            "wiki-mobile-hero-131"
+          ],
+          "sha256": "e8f396b08f9ed35d035e9aadb3826e6558cae5871d7baec283aa09845cab3873"
+        },
+        {
+          "key": "6|nhiễu loạn quân địch",
+          "index": 12,
+          "tile": 282,
+          "heroes": [
+            "wiki-mobile-hero-131"
+          ],
+          "sha256": "cff672837fd1c0b11caaa892569e829b9fbf4cd3ce097b10f19d14104b0b0157"
+        },
+        {
+          "key": "7|bốn bề bủa vây",
+          "index": 13,
+          "tile": 50,
+          "heroes": [
+            "wiki-mobile-hero-131"
+          ],
+          "sha256": "80e05e4282e27dc365a59693022fc1e57f484dbca512c1e0b7b9af69c9bb668c"
+        },
+        {
+          "key": "8|phong hạc",
+          "index": 14,
+          "tile": 306,
+          "heroes": [
+            "wiki-mobile-hero-131"
+          ],
+          "sha256": "8d2f5dbb091c179ddf48ed4d655d430b1947733da18b9ca5c4c310efe7787eca"
+        },
+        {
+          "key": "GOLD|thương thiên dĩ tử",
+          "index": 15,
+          "tile": 412,
+          "heroes": [
+            "wiki-mobile-hero-132"
+          ],
+          "sha256": "8134a72c9833f9b993a13e060511c07c6e1ad9053efe0a483cfe55efcd78796b"
+        },
+        {
+          "key": "1|yêu thuật",
+          "index": 16,
+          "tile": 538,
+          "heroes": [
+            "wiki-mobile-hero-132",
+            "wiki-mobile-hero-205"
+          ],
+          "sha256": "9f89f7d96105c33674c32bdd43e96cbc546d53fd6ecc9a752bf576f4e548a6cd"
+        },
+        {
+          "key": "2|yêu pháp",
+          "index": 17,
+          "tile": 536,
+          "heroes": [
+            "wiki-mobile-hero-132"
+          ],
+          "sha256": "4ff175b49fa4a9f6de63f8688f7ee2f44af923d57c24e350013de902862211a1"
+        },
+        {
+          "key": "5|bình thuật",
+          "index": 18,
+          "tile": 25,
+          "heroes": [
+            "wiki-mobile-hero-132"
+          ],
+          "sha256": "d9df742e5b3acc8580bc32e1a309022d82cc2c38b67a762dfa9b65f6f0ea69c1"
+        },
+        {
+          "key": "6|bình thuật",
+          "index": 19,
+          "tile": 25,
+          "heroes": [
+            "wiki-mobile-hero-132"
+          ],
+          "sha256": "520fa30be8e8a6bd79b920411e12c8c16e2b4594f2f68b34314bc93866b02d71"
+        },
+        {
+          "key": "7|hoàng thiên đương lập",
+          "index": 20,
+          "tile": 107,
+          "heroes": [
+            "wiki-mobile-hero-132"
+          ],
+          "sha256": "c03003c8643343514a61d3f9e807a4e4ac41f0051d6fc873df8176593a2e0204"
+        },
+        {
+          "key": "8|thương thiên dĩ tử",
+          "index": 21,
+          "tile": 412,
+          "heroes": [
+            "wiki-mobile-hero-132"
+          ],
+          "sha256": "81c698b7bb483c91503516f97f254a9ed3700bdd0ca2eade0ca3c487b7c03286"
+        },
+        {
+          "key": "GOLD|kính diễn luân hồi",
+          "index": 22,
+          "tile": 187,
+          "heroes": [
+            "wiki-mobile-hero-133"
+          ],
+          "sha256": "d1fe3f7ea74a4595c0583fd4d1e6c6fa888efcb8a9eb31917ad31d0d2c596d9c"
+        },
+        {
+          "key": "6|độ chúng sinh",
+          "index": 23,
+          "tile": 573,
+          "heroes": [
+            "wiki-mobile-hero-133"
+          ],
+          "sha256": "b87887bf2f8ec0ab752a81f9443982ef4c0f986cde8176753d9282868c157ac3"
+        },
+        {
+          "key": "7|kính ánh sơn hà",
+          "index": 24,
+          "tile": 188,
+          "heroes": [
+            "wiki-mobile-hero-133"
+          ],
+          "sha256": "8443aca2894808f5f195c105bf075d745e061705542b0bda821f9dac106a70bd"
+        },
+        {
+          "key": "8|kính diễn luân hồi",
+          "index": 25,
+          "tile": 187,
+          "heroes": [
+            "wiki-mobile-hero-133"
+          ],
+          "sha256": "349983a4e15903a781248c98c2d265c91b5eb4937fb98615529eda29ab898952"
+        },
+        {
+          "key": "GOLD|bỉ ngạn tinh kiều",
+          "index": 26,
+          "tile": 47,
+          "heroes": [
+            "wiki-mobile-hero-134"
+          ],
+          "sha256": "a50eb3341a23bfffaf7981deabb6ff41c27ba855be6735d9fdfd121942723172"
+        },
+        {
+          "key": "2|bảo hộ",
+          "index": 27,
+          "tile": 42,
+          "heroes": [
+            "wiki-mobile-hero-134"
+          ],
+          "sha256": "32a8069c3341195ae0929936aaf06c7587313cca2ed94ddc0fbbaccd6409ce3f"
+        },
+        {
+          "key": "3|cầu phúc",
+          "index": 28,
+          "tile": 77,
+          "heroes": [
+            "wiki-mobile-hero-134"
+          ],
+          "sha256": "0e2126991384b89384f934bed75ef889dc67a65198109766a0dcea5a24a053dc"
+        },
+        {
+          "key": "5|chiến ca",
+          "index": 29,
+          "tile": 54,
+          "heroes": [
+            "wiki-mobile-hero-134"
+          ],
+          "sha256": "bede77919568061efeaf379ef5b43a00a7b0c168577802da8ff4c616e723efe4"
+        },
+        {
+          "key": "6|nguyệt loạn vũ",
+          "index": 30,
+          "tile": 270,
+          "heroes": [
+            "wiki-mobile-hero-134"
+          ],
+          "sha256": "a08264eb594ef0a6356268c96622614a3c53538311497f3e2be1cf33ae462dad"
+        },
+        {
+          "key": "7|sông sao rực rỡ",
+          "index": 31,
+          "tile": 355,
+          "heroes": [
+            "wiki-mobile-hero-134"
+          ],
+          "sha256": "a3c23c06d72ef98f13f7fd03a061ac75c06642613a54ffed11761ab552d45006"
+        },
+        {
+          "key": "8|bỉ ngạn tinh kiều",
+          "index": 32,
+          "tile": 47,
+          "heroes": [
+            "wiki-mobile-hero-134"
+          ],
+          "sha256": "6d9fa00b337dd4ce604ac5dc2009530778eb63061dfefc7038ce11fd80921441"
+        },
+        {
+          "key": "3|cứu viện",
+          "index": 33,
+          "tile": 81,
+          "heroes": [
+            "wiki-mobile-hero-135"
+          ],
+          "sha256": "b17664c7f5b05dcb86d3058bbc15c1ac057f2d50f6ec61d204d9c1195dd92a1f"
+        },
+        {
+          "key": "5|trấn hồn",
+          "index": 34,
+          "tile": 458,
+          "heroes": [
+            "wiki-mobile-hero-135"
+          ],
+          "sha256": "9ab191b91c29600b1474c5a225148a138630c3d9d13a66b3de92af14b5330613"
+        },
+        {
+          "key": "6|phòng ngự cẩn thận",
+          "index": 35,
+          "tile": 319,
+          "heroes": [
+            "wiki-mobile-hero-135"
+          ],
+          "sha256": "01667a5ff47ce89d43214b1be4df6d74e7d1beab086628e66fba3b861e202200"
+        },
+        {
+          "key": "7|chế ngự quân địch",
+          "index": 36,
+          "tile": 63,
+          "heroes": [
+            "wiki-mobile-hero-135"
+          ],
+          "sha256": "88d0946a8efb11185ed1e417bad9cb7aa6c32ae1d9df8621b26fbdb4baf6f402"
+        },
+        {
+          "key": "8|trấn thủ hán thủy",
+          "index": 37,
+          "tile": 460,
+          "heroes": [
+            "wiki-mobile-hero-135"
+          ],
+          "sha256": "05e393aff6166e3d614c8220a6c9ab4c3f31087cd8201298406673fab90cc4e8"
+        },
+        {
+          "key": "GOLD|thanh chấn hà sóc",
+          "index": 38,
+          "tile": 360,
+          "heroes": [
+            "wiki-mobile-hero-136"
+          ],
+          "sha256": "f102534289a1e1752fb10129392b909ac8ce692b2dca08ed7188d2cfadf6581f"
+        },
+        {
+          "key": "3|yêu thuẫn",
+          "index": 39,
+          "tile": 537,
+          "heroes": [
+            "wiki-mobile-hero-136"
+          ],
+          "sha256": "74c726e05f81c9d6e161f627223c8051a362381604aa961dca274d0f89f7e396"
+        },
+        {
+          "key": "5|đóng quân phòng thủ",
+          "index": 40,
+          "tile": 554,
+          "heroes": [
+            "wiki-mobile-hero-136"
+          ],
+          "sha256": "61c0a860b109db4d0ba01d976742c75fc4c05453025912d378624ca6c61db9a2"
+        },
+        {
+          "key": "5|loạn thế hào kiệt",
+          "index": 41,
+          "tile": 221,
+          "heroes": [
+            "wiki-mobile-hero-136"
+          ],
+          "sha256": "cc1fd41293d9050896d18215e76a471a7053124b7dcf43ba82d93e2853db3876"
+        },
+        {
+          "key": "6|hùng cứ",
+          "index": 42,
+          "tile": 133,
+          "heroes": [
+            "wiki-mobile-hero-136"
+          ],
+          "sha256": "1f3f51ec5efb1885699024e7e1e52e8ca4892f956e5adca3f94895df2f5edcea"
+        },
+        {
+          "key": "7|vang danh thiên hạ",
+          "index": 43,
+          "tile": 499,
+          "heroes": [
+            "wiki-mobile-hero-136"
+          ],
+          "sha256": "3e4a282e871f34cd3e5ce3b1a9af563bea3187748d07a28ff9104ec2d6d18df8"
+        },
+        {
+          "key": "8|môn sinh tứ hải",
+          "index": 44,
+          "tile": 254,
+          "heroes": [
+            "wiki-mobile-hero-136"
+          ],
+          "sha256": "7329454414a2a7c01da0037fcd653b41a7f2522229ce1375fb87fafbbb7ad5a8"
+        },
+        {
+          "key": "GOLD|đạo thuật huyền thông",
+          "index": 45,
+          "tile": 561,
+          "heroes": [
+            "wiki-mobile-hero-137"
+          ],
+          "sha256": "cd4928ca50bfbf51244e4e253d496749bb6564ed33733c086e7d572b67bdc88b"
+        },
+        {
+          "key": "ORANGE|bùa phép trấn tà",
+          "index": 46,
+          "tile": 27,
+          "heroes": [
+            "wiki-mobile-hero-137"
+          ],
+          "sha256": "87d8ed736078664e00a336a3886a6160489974a58074263fe39e4caef0989060"
+        },
+        {
+          "key": "6|âm dương diệt",
+          "index": 47,
+          "tile": 547,
+          "heroes": [
+            "wiki-mobile-hero-137"
+          ],
+          "sha256": "c100bf9bd18730421cb8525feb63b5f066eca5bf4a6b6c61311c48204e835535"
+        },
+        {
+          "key": "7|bùa phép trấn tà",
+          "index": 48,
+          "tile": 27,
+          "heroes": [
+            "wiki-mobile-hero-137"
+          ],
+          "sha256": "1cedd6635bbbba9bfbec1f697db7f16caadcefd7720bd52824b8778ccff4592e"
+        },
+        {
+          "key": "8|đạo thuật huyền thông",
+          "index": 49,
+          "tile": 561,
+          "heroes": [
+            "wiki-mobile-hero-137"
+          ],
+          "sha256": "7b0a1d7eaabbd0c305aad9fe5e50a1f54e4bdfb73aef6105edc7f824a98a2914"
+        },
+        {
+          "key": "1|thiết thương",
+          "index": 50,
+          "tile": 395,
+          "heroes": [
+            "wiki-mobile-hero-138"
+          ],
+          "sha256": "be7ae333f5c0037859350e53bed5487974c7f99d1ede3b4dc7313588e054be6f"
+        },
+        {
+          "key": "2|địa thích",
+          "index": 51,
+          "tile": 569,
+          "heroes": [
+            "wiki-mobile-hero-138"
+          ],
+          "sha256": "1e3e76095a39f59b301089a795821b838c80c848863719bef93958eeff82e9cb"
+        },
+        {
+          "key": "3|cốt thích",
+          "index": 52,
+          "tile": 78,
+          "heroes": [
+            "wiki-mobile-hero-138"
+          ],
+          "sha256": "81b6cbfd1c38d64e8a434725a237579566f52346b565ee0e09305647df93354b"
+        },
+        {
+          "key": "5|diêm la kích",
+          "index": 53,
+          "tile": 85,
+          "heroes": [
+            "wiki-mobile-hero-138"
+          ],
+          "sha256": "13523e4edbeab09aecfc18d978fab6310f248a13d3ae6b578c98f2f46efb17e6"
+        },
+        {
+          "key": "6|thập phương diệt",
+          "index": 54,
+          "tile": 427,
+          "heroes": [
+            "wiki-mobile-hero-138"
+          ],
+          "sha256": "f7e584a602b616c4cdcdd43f0ba5324a5460d47be4ef180184991275f1f3179d"
+        },
+        {
+          "key": "7|nghịch chuyển sinh tử",
+          "index": 55,
+          "tile": 267,
+          "heroes": [
+            "wiki-mobile-hero-138"
+          ],
+          "sha256": "3541d0112e747c8c407a291567529095b63dfc927f3f42f0cbc507eaffc2b0bd"
+        },
+        {
+          "key": "1|huyết chế",
+          "index": 56,
+          "tile": 114,
+          "heroes": [
+            "wiki-mobile-hero-139",
+            "wiki-mobile-hero-175"
+          ],
+          "sha256": "02de7e2127e6318da148aac85ba6c12299158902d82a7bf8e86428c43bb3a35d"
+        },
+        {
+          "key": "2|huyết chế",
+          "index": 57,
+          "tile": 114,
+          "heroes": [
+            "wiki-mobile-hero-139",
+            "wiki-mobile-hero-175"
+          ],
+          "sha256": "a3586cd5e2a3124a33c0d5a99bd41bfe108f87561c8f4ac5b614986ab9d6d548"
+        },
+        {
+          "key": "3|kìm hãm",
+          "index": 58,
+          "tile": 182,
+          "heroes": [
+            "wiki-mobile-hero-139",
+            "wiki-mobile-hero-175"
+          ],
+          "sha256": "e5d95650d8fb75c14ed824eb47551fb505c8d63ea7f9fa9ee7314c1fec5ad58b"
+        },
+        {
+          "key": "5|sách phản",
+          "index": 59,
+          "tile": 352,
+          "heroes": [
+            "wiki-mobile-hero-139"
+          ],
+          "sha256": "7b70224d596507471fdc4e0412ed6169394317812bff501623efa4d6ca97f7ff"
+        },
+        {
+          "key": "6|sách phản",
+          "index": 60,
+          "tile": 352,
+          "heroes": [
+            "wiki-mobile-hero-139"
+          ],
+          "sha256": "154e664817c2d15cecff5ff24001b38b9a4a284c803bb0013dfe98279bf76702"
+        },
+        {
+          "key": "7|bỏ tối theo sáng",
+          "index": 61,
+          "tile": 48,
+          "heroes": [
+            "wiki-mobile-hero-139"
+          ],
+          "sha256": "6faf1e8c1d27b109a54efdc890eb2438e87f3a4594a8f6ec8f00f6f693e6c31b"
+        },
+        {
+          "key": "3|quỷ môn",
+          "index": 62,
+          "tile": 340,
+          "heroes": [
+            "wiki-mobile-hero-140"
+          ],
+          "sha256": "92ff96e211b91497a4f006e14584f63166ab78275c2c491a56626dfe83d12e7d"
+        },
+        {
+          "key": "5|kỳ môn",
+          "index": 63,
+          "tile": 191,
+          "heroes": [
+            "wiki-mobile-hero-140"
+          ],
+          "sha256": "9a331c73d01994854766b331c43a6495ac49b4cff00f07332b6bb64b9bf35175"
+        },
+        {
+          "key": "6|quyền mưu",
+          "index": 64,
+          "tile": 336,
+          "heroes": [
+            "wiki-mobile-hero-140"
+          ],
+          "sha256": "429095d3461eb60f3674ab0bcd5238d6a031c44fe3e90ed7645dda0ab7d81a28"
+        },
+        {
+          "key": "7|quyền biến",
+          "index": 65,
+          "tile": 334,
+          "heroes": [
+            "wiki-mobile-hero-140"
+          ],
+          "sha256": "177bbd5f993421bb7638cc0fb86d2e3c17319aaff40e61d258946f4d73188777"
+        },
+        {
+          "key": "6|long chiến vu dã",
+          "index": 66,
+          "tile": 213,
+          "heroes": [
+            "wiki-mobile-hero-141"
+          ],
+          "sha256": "f7d2d9411826437049fb2e303bdf3fd335874b356b68864deac18f54139597a3"
+        },
+        {
+          "key": "7|phi long tại thiên",
+          "index": 67,
+          "tile": 302,
+          "heroes": [
+            "wiki-mobile-hero-141"
+          ],
+          "sha256": "b5a3182fddc0f11c416754265910d3b927bcc93341ee891ace111b9c379e6654"
+        },
+        {
+          "key": "2|bạo lôi",
+          "index": 68,
+          "tile": 38,
+          "heroes": [
+            "wiki-mobile-hero-142"
+          ],
+          "sha256": "6ff46e4bf7b8ac979caf368f1f857995d0ca6ff4f53e546e1751ef2413877915"
+        },
+        {
+          "key": "6|địa trạch vạn vật",
+          "index": 69,
+          "tile": 570,
+          "heroes": [
+            "wiki-mobile-hero-142"
+          ],
+          "sha256": "de144827404cc5455945f64255dc78a565f50f19f2ae6201ee7b8e538e8a3ceb"
+        },
+        {
+          "key": "7|thần hữu một phương",
+          "index": 70,
+          "tile": 420,
+          "heroes": [
+            "wiki-mobile-hero-142"
+          ],
+          "sha256": "de9208d051e2b6cae46183d0e966908658a4c7dc289110848350a834d4996b5e"
+        },
+        {
+          "key": "2|kỵ liệp",
+          "index": 71,
+          "tile": 196,
+          "heroes": [
+            "wiki-mobile-hero-143",
+            "wiki-mobile-hero-185"
+          ],
+          "sha256": "192ed5e6971d55acee90f65d210e5d8b221e5fc11b21de4763e29e9a9a70d6a8"
+        },
+        {
+          "key": "3|kỵ xạ",
+          "index": 72,
+          "tile": 198,
+          "heroes": [
+            "wiki-mobile-hero-143",
+            "wiki-mobile-hero-185"
+          ],
+          "sha256": "9f9842e01f5ac5d0159e8d21b08d08bf2d53d42723dd3864a74e9a68aa655e5a"
+        },
+        {
+          "key": "5|phi ngựa giương cung",
+          "index": 73,
+          "tile": 303,
+          "heroes": [
+            "wiki-mobile-hero-143"
+          ],
+          "sha256": "4db26d3eb9e6a91ab4e3d6a14b39a16e4326aa409802347f60bfc01dc1a4df0a"
+        },
+        {
+          "key": "6|minh hỏa liêu nguyên",
+          "index": 74,
+          "tile": 249,
+          "heroes": [
+            "wiki-mobile-hero-143"
+          ],
+          "sha256": "85f14dbfdbd334edfb6eb9fab2778a20084ae6ed6fd6451db2af39eb78e07196"
+        },
+        {
+          "key": "7|tru thần diệt ma",
+          "index": 75,
+          "tile": 450,
+          "heroes": [
+            "wiki-mobile-hero-143"
+          ],
+          "sha256": "345ddc66bbf32d3d6f7d8f58097f8e9ea8cae8e0c13aa5f50a3ea5c1da02041d"
+        },
+        {
+          "key": "1|bài nhiễu",
+          "index": 76,
+          "tile": 11,
+          "heroes": [
+            "wiki-mobile-hero-144"
+          ],
+          "sha256": "2d9e529c59795cd8e4442615947f677087e70c838278ab847520fddca83ef27b"
+        },
+        {
+          "key": "2|giải nan",
+          "index": 77,
+          "tile": 99,
+          "heroes": [
+            "wiki-mobile-hero-144"
+          ],
+          "sha256": "fae611bb86c150747da1b5291d97de97ff1854abff26c0d64220ae2ef9044ad7"
+        },
+        {
+          "key": "3|giải trừ",
+          "index": 78,
+          "tile": 100,
+          "heroes": [
+            "wiki-mobile-hero-144"
+          ],
+          "sha256": "4f624d309adc291addae81d14907045112218996dbda392732e33dbc83cf473d"
+        },
+        {
+          "key": "5|phản kế",
+          "index": 79,
+          "tile": 323,
+          "heroes": [
+            "wiki-mobile-hero-144"
+          ],
+          "sha256": "814f82b3d87bffdc148891d9afcdfaf536fc805424a29414256217bf6e958b87"
+        },
+        {
+          "key": "6|phản kế",
+          "index": 80,
+          "tile": 323,
+          "heroes": [
+            "wiki-mobile-hero-144"
+          ],
+          "sha256": "d2a1ee296a6d2aedb83df4d40d3cea9eb96e028c9c900f8769128dbae9d50969"
+        },
+        {
+          "key": "7|nho thánh hộ thể",
+          "index": 81,
+          "tile": 285,
+          "heroes": [
+            "wiki-mobile-hero-144"
+          ],
+          "sha256": "9d7188bd09723e43a99d4cbe37ac62b2d1b1abc6f43074485b37a462998c0854"
+        },
+        {
+          "key": "2|lôi cổ",
+          "index": 82,
+          "tile": 230,
+          "heroes": [
+            "wiki-mobile-hero-145",
+            "wiki-mobile-hero-168"
+          ],
+          "sha256": "176abae762e68670f33ded650ffac59c9fc974e41ee3a11b1de418e5267acf60"
+        },
+        {
+          "key": "3|hiệu triệu",
+          "index": 83,
+          "tile": 105,
+          "heroes": [
+            "wiki-mobile-hero-145",
+            "wiki-mobile-hero-168"
+          ],
+          "sha256": "84d274cdc4703811d15e6767f71e14a68b9630511e94f3752a38276f23ef6627"
+        },
+        {
+          "key": "5|định quân cổ",
+          "index": 84,
+          "tile": 572,
+          "heroes": [
+            "wiki-mobile-hero-145",
+            "wiki-mobile-hero-168"
+          ],
+          "sha256": "37ea3981fd8e3ffa090326c06578630b8b18a65ad4b22bbca808036e6adbc168"
+        },
+        {
+          "key": "6|tự thủ giữ mình",
+          "index": 85,
+          "tile": 492,
+          "heroes": [
+            "wiki-mobile-hero-145"
+          ],
+          "sha256": "1399abe6393b411f821fccda821b57ee81a8ae22b465c97e9332f17156434589"
+        },
+        {
+          "key": "7|bảo vệ kinh giang",
+          "index": 86,
+          "tile": 43,
+          "heroes": [
+            "wiki-mobile-hero-145"
+          ],
+          "sha256": "9c04e89e1948287af9b6657f6dc126917c795198eff7755a1f7cecaa4cf317b3"
+        },
+        {
+          "key": "1|lạc lôi",
+          "index": 87,
+          "tile": 235,
+          "heroes": [
+            "wiki-mobile-hero-146",
+            "wiki-mobile-hero-246",
+            "wiki-mobile-hero-268",
+            "wiki-mobile-hero-306",
+            "wiki-mobile-hero-314",
+            "wiki-mobile-hero-336"
+          ],
+          "sha256": "7299a90d79b13218b23ff7b9e30048d7eb0a3701614cb82953ff4437d1676db3"
+        },
+        {
+          "key": "2|kinh lôi",
+          "index": 88,
+          "tile": 177,
+          "heroes": [
+            "wiki-mobile-hero-146"
+          ],
+          "sha256": "d9fd8cfa1040e11c844f978e3ec77c33c2e87fcf86d1fcdf4e93ecb642cd57af"
+        },
+        {
+          "key": "3|âm lôi",
+          "index": 89,
+          "tile": 548,
+          "heroes": [
+            "wiki-mobile-hero-146"
+          ],
+          "sha256": "04fc8ade84816df4e738b63ac5a4904dc29a45ab782568fbc93d84d43ce07e9e"
+        },
+        {
+          "key": "5|độc lôi",
+          "index": 90,
+          "tile": 576,
+          "heroes": [
+            "wiki-mobile-hero-146"
+          ],
+          "sha256": "231c2fcaf33becdb8b8fff4a731bda496a4d1b1f13b4ba8bac28ead713317bef"
+        },
+        {
+          "key": "6|tuyệt sách độc kế",
+          "index": 91,
+          "tile": 468,
+          "heroes": [
+            "wiki-mobile-hero-146"
+          ],
+          "sha256": "e2fa248ae53a94fdb330a27dc39cb90ec2504bc862f06842f0c55bbb189b5c18"
+        },
+        {
+          "key": "7|náo loạn kinh thành",
+          "index": 92,
+          "tile": 292,
+          "heroes": [
+            "wiki-mobile-hero-146"
+          ],
+          "sha256": "c023e10e251da7e19697d2434632113d6e1c49cbb268cd09e78166a72ce81a5a"
+        },
+        {
+          "key": "3|trảm sát",
+          "index": 93,
+          "tile": 456,
+          "heroes": [
+            "wiki-mobile-hero-147"
+          ],
+          "sha256": "e7cdccd1551f74a13cd050bac6df415c2adeffba5ea1586de37c023f2409fb8d"
+        },
+        {
+          "key": "5|kiêu tướng",
+          "index": 94,
+          "tile": 180,
+          "heroes": [
+            "wiki-mobile-hero-147"
+          ],
+          "sha256": "bc2aa4dfcf4e3ecba89b5d61b09ac7b792a98ce4122dd897c4221282307a6cca"
+        },
+        {
+          "key": "6|nhất kỵ phá thánh",
+          "index": 95,
+          "tile": 289,
+          "heroes": [
+            "wiki-mobile-hero-147"
+          ],
+          "sha256": "9d42c288731fd01f75145a00c96882ca1f2a10e03795f32c29352567dc1983e4"
+        },
+        {
+          "key": "7|quỷ tướng phá thánh",
+          "index": 96,
+          "tile": 346,
+          "heroes": [
+            "wiki-mobile-hero-147"
+          ],
+          "sha256": "56dc7b22dffdd68b6f3f2b401389cdaee617bf8ee7b210b8319a590bb52dfaef"
+        },
+        {
+          "key": "6|ngâm thơ giải sầu",
+          "index": 97,
+          "tile": 271,
+          "heroes": [
+            "wiki-mobile-hero-148"
+          ],
+          "sha256": "6c19024c2ece1302df9f9ab2753d83eeffac83dd643aee847f67c21b302475f5"
+        },
+        {
+          "key": "7|bài ca biên ải",
+          "index": 98,
+          "tile": 9,
+          "heroes": [
+            "wiki-mobile-hero-148"
+          ],
+          "sha256": "32e63933496bca70c8ba952943ca698f1a58fcaff487e5454725f7222a6b2828"
+        },
+        {
+          "key": "1|tiễn vũ",
+          "index": 99,
+          "tile": 446,
+          "heroes": [
+            "wiki-mobile-hero-149",
+            "wiki-mobile-hero-232",
+            "wiki-mobile-hero-273"
+          ],
+          "sha256": "d10f513ed97cbeae6c5cf71a85a00a63506294348757b59e70fe391843643a01"
+        }
+      ]
+    },
+    "Evolution5": {
+      "path": "assets/ngoalong/total_c23/Evolution5.webp",
+      "columns": 10,
+      "rows": 10,
+      "cell": 192,
+      "cells": [
+        {
+          "key": "3|hỏa tiễn",
+          "index": 0,
+          "tile": 150,
+          "heroes": [
+            "wiki-mobile-hero-149"
+          ],
+          "sha256": "7bb1ee6e98ba0b485c6bd05b35fcf9f1741f6ce27c4d48101fc8de99fd0f6217"
+        },
+        {
+          "key": "5|tiễn lam",
+          "index": 1,
+          "tile": 444,
+          "heroes": [
+            "wiki-mobile-hero-149"
+          ],
+          "sha256": "ffe27921806f1865a4c1b186aa25a5a89ef4d5b8c3c2911c297a14f6faaa0d04"
+        },
+        {
+          "key": "6|trung nghĩa hộ chủ",
+          "index": 2,
+          "tile": 452,
+          "heroes": [
+            "wiki-mobile-hero-149"
+          ],
+          "sha256": "a57e9b7ab88b3197853e4f17dd750c9a82609292fc6b0f7037c00fb4c3518a38"
+        },
+        {
+          "key": "7|thần tiễn hộ chủ",
+          "index": 3,
+          "tile": 424,
+          "heroes": [
+            "wiki-mobile-hero-149"
+          ],
+          "sha256": "447195c80c308da1141c5c12b921fc5a11645c96889750bbedcd9198717f1b1d"
+        },
+        {
+          "key": "3|xuyên thích",
+          "index": 4,
+          "tile": 521,
+          "heroes": [
+            "wiki-mobile-hero-150"
+          ],
+          "sha256": "d63af24f804de8d7ce1045890b58dc829116a826c0c090aaf11e0d6867043184"
+        },
+        {
+          "key": "5|hoàng thiên quỷ đạo",
+          "index": 5,
+          "tile": 106,
+          "heroes": [
+            "wiki-mobile-hero-150"
+          ],
+          "sha256": "35f47ff97937ec88f2fc45b80ceac58b351ac209faba4ce52766df0d43f2b86b"
+        },
+        {
+          "key": "6|quỷ cốc sách",
+          "index": 6,
+          "tile": 338,
+          "heroes": [
+            "wiki-mobile-hero-150"
+          ],
+          "sha256": "de97bf1f94579b4babf38e2078cef644facfc45ba9966146a46824c76811ff01"
+        },
+        {
+          "key": "7|ngũ hành phá trận",
+          "index": 7,
+          "tile": 275,
+          "heroes": [
+            "wiki-mobile-hero-150"
+          ],
+          "sha256": "7b86cdb488b4687f3e0352f0a6e51a3b995b91f0a5d1a30adbff7fd64886e261"
+        },
+        {
+          "key": "ORANGE|kim quý yếu lược",
+          "index": 8,
+          "tile": 176,
+          "heroes": [
+            "wiki-mobile-hero-151"
+          ],
+          "sha256": "f9f03d2d4b45bf58db06f92e8c1abb1c74ff4a089384599a7254f83838fda888"
+        },
+        {
+          "key": "5|loạn thế phổ độ",
+          "index": 9,
+          "tile": 224,
+          "heroes": [
+            "wiki-mobile-hero-151"
+          ],
+          "sha256": "882cf5185bad3eb6844dfdc1130a7dd6c8c42f2f505b25fc9a160917ead63081"
+        },
+        {
+          "key": "6|tế thế chỉ qua",
+          "index": 10,
+          "tile": 480,
+          "heroes": [
+            "wiki-mobile-hero-151"
+          ],
+          "sha256": "dccbdaa2b48df553dc91449a4a9a26ad3ba198bab64697c540b1e073883b0493"
+        },
+        {
+          "key": "7|kim quý yếu lược",
+          "index": 11,
+          "tile": 176,
+          "heroes": [
+            "wiki-mobile-hero-151"
+          ],
+          "sha256": "e1bb03e38dafa00d769cc1c9df832b1e2c08d22e7a9c4f73fc43d2528be05e8e"
+        },
+        {
+          "key": "5|ma quân",
+          "index": 12,
+          "tile": 242,
+          "heroes": [
+            "wiki-mobile-hero-152"
+          ],
+          "sha256": "123c11471f84802acecd6c066fb57eb621749b07404e881f3bc6a2db54fd5a58"
+        },
+        {
+          "key": "6|bậc thầy u mịch",
+          "index": 13,
+          "tile": 44,
+          "heroes": [
+            "wiki-mobile-hero-152"
+          ],
+          "sha256": "a4786d9a1192b75c15d3119cd2ccb3f4e5be1af84d6f6e830bc185efb6da02a1"
+        },
+        {
+          "key": "7|huyết ách sư",
+          "index": 14,
+          "tile": 119,
+          "heroes": [
+            "wiki-mobile-hero-152"
+          ],
+          "sha256": "cce080867f75bf5568269227960221ca6a4ccf2bed905edcc68358474235fcd6"
+        },
+        {
+          "key": "2|công tâm",
+          "index": 15,
+          "tile": 73,
+          "heroes": [
+            "wiki-mobile-hero-153"
+          ],
+          "sha256": "908570d8e653afe42e11ef075ee93a3df4d44d88a0c5f56b6bac974114b32e5f"
+        },
+        {
+          "key": "3|công tâm",
+          "index": 16,
+          "tile": 73,
+          "heroes": [
+            "wiki-mobile-hero-153"
+          ],
+          "sha256": "14beb9aa7c2e354181d65fa58a4788bec6e56e28106ca80ae2b67e49c4e85e15"
+        },
+        {
+          "key": "5|ly gián",
+          "index": 17,
+          "tile": 228,
+          "heroes": [
+            "wiki-mobile-hero-153"
+          ],
+          "sha256": "bac49663c22d50efba9f8bc250f3c9d9f5be8695e96dcf7a68fc9ccf794087ff"
+        },
+        {
+          "key": "6|tuyên mục uy nghi",
+          "index": 18,
+          "tile": 467,
+          "heroes": [
+            "wiki-mobile-hero-153"
+          ],
+          "sha256": "bb47c86d9ed7ba177ef9d7e0fa86b901eec1521cac51a78693f610cbc2cec00d"
+        },
+        {
+          "key": "7|tuyệt tình vô hối",
+          "index": 19,
+          "tile": 470,
+          "heroes": [
+            "wiki-mobile-hero-153"
+          ],
+          "sha256": "8919dc44daa83a65077cd95032b544a668da7c6aa97c13fee22c9fd2357da581"
+        },
+        {
+          "key": "ORANGE|vương triều tan rã",
+          "index": 20,
+          "tile": 514,
+          "heroes": [
+            "wiki-mobile-hero-154"
+          ],
+          "sha256": "1c8270d3593d15928053ff051bd6a512e490ed178877cc0c31085d3351b87ff5"
+        },
+        {
+          "key": "1|độc chú",
+          "index": 21,
+          "tile": 574,
+          "heroes": [
+            "wiki-mobile-hero-154",
+            "wiki-mobile-hero-229",
+            "wiki-mobile-hero-245",
+            "wiki-mobile-hero-287"
+          ],
+          "sha256": "2c8dfb45ba3d83815b5bc289e7af48d2180509a219b2b6b29bb9a92f9868d2fc"
+        },
+        {
+          "key": "2|tru tâm",
+          "index": 22,
+          "tile": 451,
+          "heroes": [
+            "wiki-mobile-hero-154"
+          ],
+          "sha256": "1c76c482e7a8e1f0a94fe9df05b333ac89f64a6467e0be0cf10f7b0bca6dde2e"
+        },
+        {
+          "key": "3|tỏa hồn",
+          "index": 23,
+          "tile": 482,
+          "heroes": [
+            "wiki-mobile-hero-154",
+            "wiki-mobile-hero-156"
+          ],
+          "sha256": "986c4c23f8396ce0f18d8ca65dbff0c4f5a4df37f88464b2de1fcd4b89ac931e"
+        },
+        {
+          "key": "5|ám vân",
+          "index": 24,
+          "tile": 546,
+          "heroes": [
+            "wiki-mobile-hero-154",
+            "wiki-mobile-hero-156"
+          ],
+          "sha256": "31103b1ea397ef5499bf8a2dadfe25f4f2518f41b50a11c9672dd7da4919f425"
+        },
+        {
+          "key": "6|quyền hành",
+          "index": 25,
+          "tile": 335,
+          "heroes": [
+            "wiki-mobile-hero-154"
+          ],
+          "sha256": "48ff2fd81924df5fa5dd8885148e770cdcdc661f4b83bdbe14f1db0c80a3e1bd"
+        },
+        {
+          "key": "7|vương triều tan rã",
+          "index": 26,
+          "tile": 514,
+          "heroes": [
+            "wiki-mobile-hero-154"
+          ],
+          "sha256": "7bf30ed243cc5db841628ed429fb116597635ffc227366f4b6f2cc4be0900907"
+        },
+        {
+          "key": "ORANGE|thanh nhã cần chính",
+          "index": 27,
+          "tile": 368,
+          "heroes": [
+            "wiki-mobile-hero-155"
+          ],
+          "sha256": "fbea4193465f5b3f3bd41890fb8efd13fa8237591acf3c9724641a1b226d5ff9"
+        },
+        {
+          "key": "6|thanh tâm",
+          "index": 28,
+          "tile": 369,
+          "heroes": [
+            "wiki-mobile-hero-155"
+          ],
+          "sha256": "26d2d9fd77e45f029f6069f150e9b87c100cf75df121ca2f34086dd0cf7edd40"
+        },
+        {
+          "key": "7|thanh nhã cần chính",
+          "index": 29,
+          "tile": 368,
+          "heroes": [
+            "wiki-mobile-hero-155"
+          ],
+          "sha256": "527d2bc65503bd041c4a7877a7d96f5d137a969a95574e92a41e20abb1942173"
+        },
+        {
+          "key": "ORANGE|thâu tóm thiên hạ",
+          "index": 30,
+          "tile": 406,
+          "heroes": [
+            "wiki-mobile-hero-156"
+          ],
+          "sha256": "e210b43588e81fd7240e6e092e4ce0599dd194cc3d2599787b519835afb27658"
+        },
+        {
+          "key": "6|định kế nhất thống",
+          "index": 31,
+          "tile": 571,
+          "heroes": [
+            "wiki-mobile-hero-156"
+          ],
+          "sha256": "cef539716f1a4ab1acaf129165b32d6c9c0739d9afd339aad0db6bc1318f0aa9"
+        },
+        {
+          "key": "7|thâu tóm thiên hạ",
+          "index": 32,
+          "tile": 406,
+          "heroes": [
+            "wiki-mobile-hero-156"
+          ],
+          "sha256": "5ecc1c91aa0180e1ad5f96015cd757c3e3695fc52c6295b7aa00d7a624151040"
+        },
+        {
+          "key": "1|kinh lôi",
+          "index": 33,
+          "tile": 177,
+          "heroes": [
+            "wiki-mobile-hero-157",
+            "wiki-mobile-hero-184"
+          ],
+          "sha256": "f703de16626085f8c02787abee93b491b1ed4c9ba96a838704dcd74f3ed77e49"
+        },
+        {
+          "key": "3|tử thần",
+          "index": 34,
+          "tile": 486,
+          "heroes": [
+            "wiki-mobile-hero-157"
+          ],
+          "sha256": "8f2b97349f9e0929e341433aff4902eff646f7b4e831571082e0e70d64780ffe"
+        },
+        {
+          "key": "5|sinh sát",
+          "index": 35,
+          "tile": 351,
+          "heroes": [
+            "wiki-mobile-hero-157"
+          ],
+          "sha256": "06cce6ffa47a04d81fcd694c7a8832d3e47df3e3cf6fbd3ad4542313ad7e574f"
+        },
+        {
+          "key": "6|tử thần giáng lâm",
+          "index": 36,
+          "tile": 487,
+          "heroes": [
+            "wiki-mobile-hero-157"
+          ],
+          "sha256": "367f8efbb7f3be4a48de3db8e439c8a57021560c0f20922721babb52b76dda22"
+        },
+        {
+          "key": "7|thu hồn đoạt phách",
+          "index": 37,
+          "tile": 399,
+          "heroes": [
+            "wiki-mobile-hero-157"
+          ],
+          "sha256": "7ed4bcb52ab438445d8e7b9e1593c6157e2b8ded24ef6a48483816bf7b37f2cc"
+        },
+        {
+          "key": "2|thiết kỵ",
+          "index": 38,
+          "tile": 392,
+          "heroes": [
+            "wiki-mobile-hero-158"
+          ],
+          "sha256": "60c6d7372e90c9c2c1dac54484c0f635e747fb19ba5b17bd542bd4336ba9fc96"
+        },
+        {
+          "key": "3|phù đồ",
+          "index": 39,
+          "tile": 320,
+          "heroes": [
+            "wiki-mobile-hero-158"
+          ],
+          "sha256": "34d14080b3a3ee9d3f7eb28a11b25245eb25cd5b980764f8c58703cd018e31c5"
+        },
+        {
+          "key": "5|dũng tướng",
+          "index": 40,
+          "tile": 92,
+          "heroes": [
+            "wiki-mobile-hero-158"
+          ],
+          "sha256": "7f1962e8fe6b47f2ace167212e791047d0931140b574e52b0fe1d4dfa3e09ff4"
+        },
+        {
+          "key": "6|nhất kỵ đương thiên",
+          "index": 41,
+          "tile": 290,
+          "heroes": [
+            "wiki-mobile-hero-158"
+          ],
+          "sha256": "335886201dceda37d9849744b1d28ab7498362b870a8886e08a5ade454446a9a"
+        },
+        {
+          "key": "7|quỷ tướng tru thần",
+          "index": 42,
+          "tile": 347,
+          "heroes": [
+            "wiki-mobile-hero-158"
+          ],
+          "sha256": "3c6d948e76e4fb7c3c2ae48867d4db86d39f8229330b645aa44e468f3bb4f058"
+        },
+        {
+          "key": "2|sát khí",
+          "index": 43,
+          "tile": 353,
+          "heroes": [
+            "wiki-mobile-hero-159"
+          ],
+          "sha256": "b3748e19f7228df1060cdfb07fcfa21ef63313524920db4d526b12998bf0b7ca"
+        },
+        {
+          "key": "3|xích long",
+          "index": 44,
+          "tile": 527,
+          "heroes": [
+            "wiki-mobile-hero-159"
+          ],
+          "sha256": "02079a4ce284ec690f53d600837860577f99cf3cf6a1908061309e0cd34011f3"
+        },
+        {
+          "key": "5|viêm long phá",
+          "index": 45,
+          "tile": 501,
+          "heroes": [
+            "wiki-mobile-hero-159"
+          ],
+          "sha256": "c362a1ede2d028d6c5c1aede6e678044ceec5b44c02619a7eff5c6abe610ec1c"
+        },
+        {
+          "key": "6|viêm long sát",
+          "index": 46,
+          "tile": 502,
+          "heroes": [
+            "wiki-mobile-hero-159"
+          ],
+          "sha256": "b6b30dcd7ed10af445fbc7fa5ad2101ae34bd81a2c2e5cae033fe1334f5098b0"
+        },
+        {
+          "key": "7|viêm long kỳ tập",
+          "index": 47,
+          "tile": 500,
+          "heroes": [
+            "wiki-mobile-hero-159"
+          ],
+          "sha256": "0b5602af93cc0c3428edf56c0924bcdbeda1ea49c0c87acd696841a404f0b7f6"
+        },
+        {
+          "key": "ORANGE|mưa hạn",
+          "index": 48,
+          "tile": 256,
+          "heroes": [
+            "wiki-mobile-hero-160"
+          ],
+          "sha256": "b150d0cdfb47f753d6d7235fe335baf16a6a325043a62b0d22255d4cea499193"
+        },
+        {
+          "key": "2|trị dũ",
+          "index": 49,
+          "tile": 462,
+          "heroes": [
+            "wiki-mobile-hero-160"
+          ],
+          "sha256": "b79a84897bea5276fa7c44452bd81e6ee932e85caf09c0059f263ce37b473d04"
+        },
+        {
+          "key": "3|trị dũ",
+          "index": 50,
+          "tile": 462,
+          "heroes": [
+            "wiki-mobile-hero-160"
+          ],
+          "sha256": "25163eb3bbe2e60ce3210f0797ad481a935f3d02db700aae4dfc7519592a99e1"
+        },
+        {
+          "key": "5|dũ hợp",
+          "index": 51,
+          "tile": 89,
+          "heroes": [
+            "wiki-mobile-hero-160"
+          ],
+          "sha256": "72f7b51d28108a9c7aa28921cf6ceff4f3a0cd27d49ea64c2bad8d0367eb9e41"
+        },
+        {
+          "key": "6|ân huệ chi vũ",
+          "index": 52,
+          "tile": 549,
+          "heroes": [
+            "wiki-mobile-hero-160"
+          ],
+          "sha256": "4bdf8105b6b8d525185d818564f51274ad9d380cb8d729121107e67773bc562b"
+        },
+        {
+          "key": "7|mưa hạn",
+          "index": 53,
+          "tile": 256,
+          "heroes": [
+            "wiki-mobile-hero-160"
+          ],
+          "sha256": "650b5e7956a898084e3d803a1188020801e00a7b2d50710343c21d42f3b9522d"
+        },
+        {
+          "key": "2|ly gián",
+          "index": 54,
+          "tile": 228,
+          "heroes": [
+            "wiki-mobile-hero-161",
+            "wiki-mobile-hero-196"
+          ],
+          "sha256": "4a8606729654b68ce2be727050ae2be9283f7fe0863d91cf2cdd1ca8436a752b"
+        },
+        {
+          "key": "3|bạn ly",
+          "index": 55,
+          "tile": 37,
+          "heroes": [
+            "wiki-mobile-hero-161"
+          ],
+          "sha256": "32960105b8ddb77abfa4434bd9efb3e9f427261c283f677753b1fd17750ce5fc"
+        },
+        {
+          "key": "5|mê trận",
+          "index": 56,
+          "tile": 253,
+          "heroes": [
+            "wiki-mobile-hero-161"
+          ],
+          "sha256": "be9bdde78cf05f28a6dbcd35b9a6c33aad72b2cb392f462790e91076a7b420ab"
+        },
+        {
+          "key": "7|cư ngạo uy áp",
+          "index": 57,
+          "tile": 75,
+          "heroes": [
+            "wiki-mobile-hero-161"
+          ],
+          "sha256": "c070cb7598833a5527e94bc562f4323a048a6de66c1e34ef30da015da9486a77"
+        },
+        {
+          "key": "1|tự hủy",
+          "index": 58,
+          "tile": 490,
+          "heroes": [
+            "wiki-mobile-hero-162",
+            "wiki-mobile-hero-241",
+            "wiki-mobile-hero-244",
+            "wiki-mobile-hero-282"
+          ],
+          "sha256": "844fc77e25fdff497ce60ab768876599ddb3b13d73fd7eca7a12be2053e13a91"
+        },
+        {
+          "key": "2|tự hủy",
+          "index": 59,
+          "tile": 490,
+          "heroes": [
+            "wiki-mobile-hero-162"
+          ],
+          "sha256": "695a566528f17a0591c1867f9c95de2c8c256d8099cf4466f9781575951e100d"
+        },
+        {
+          "key": "3|tuyệt sát",
+          "index": 60,
+          "tile": 469,
+          "heroes": [
+            "wiki-mobile-hero-162"
+          ],
+          "sha256": "bbf9b73e76d610f94934c4ccedacbdf14ff5779ea2d2cd21dd4f1a749a093b69"
+        },
+        {
+          "key": "5|khai sơn huyết phủ",
+          "index": 61,
+          "tile": 168,
+          "heroes": [
+            "wiki-mobile-hero-162"
+          ],
+          "sha256": "8e16c4076e34640fecb527f3d50fa407a4cdab4aeec8955db5524dfd26ac1c7e"
+        },
+        {
+          "key": "6|vô song thượng tướng",
+          "index": 62,
+          "tile": 510,
+          "heroes": [
+            "wiki-mobile-hero-162"
+          ],
+          "sha256": "e431c2828092eab7ed5cda6ce6eefcb83937f091bbc70ddf8d5a7a5efaf04d3d"
+        },
+        {
+          "key": "3|bá thương",
+          "index": 63,
+          "tile": 14,
+          "heroes": [
+            "wiki-mobile-hero-163"
+          ],
+          "sha256": "6d9a92126828ccaf3c213a57070316a50340f44fb0f33aa0a0338385c5d656d6"
+        },
+        {
+          "key": "5|long thương",
+          "index": 64,
+          "tile": 215,
+          "heroes": [
+            "wiki-mobile-hero-163"
+          ],
+          "sha256": "0e5904cfc9f5914be3b893677d4f852fffd75cfd38ea3bef5b2548b2a0d74696"
+        },
+        {
+          "key": "3|tật trì",
+          "index": 65,
+          "tile": 477,
+          "heroes": [
+            "wiki-mobile-hero-166"
+          ],
+          "sha256": "2a3cfcbe65f70b1d27e1ddc9a68cc40dbb050b3c0faa9b94f27e7afdad46e3c3"
+        },
+        {
+          "key": "5|kỵ thần",
+          "index": 66,
+          "tile": 197,
+          "heroes": [
+            "wiki-mobile-hero-166"
+          ],
+          "sha256": "0faf31efcf8ee4ae04f132e2688747323b0ec1a22703eea8fe4f90a6b2a59602"
+        },
+        {
+          "key": "2|hoành họa",
+          "index": 67,
+          "tile": 108,
+          "heroes": [
+            "wiki-mobile-hero-167"
+          ],
+          "sha256": "afbefcd7651ef7e2d3c76ed8816019039d1ddefbb4a5fb85c9284e92e3f2239a"
+        },
+        {
+          "key": "3|tập kích",
+          "index": 68,
+          "tile": 476,
+          "heroes": [
+            "wiki-mobile-hero-167"
+          ],
+          "sha256": "7ce359d7a39227e73d18ffe1df67ece4f7829d3c4f3f557a560d7ebc7c8b0620"
+        },
+        {
+          "key": "5|loạn kích",
+          "index": 69,
+          "tile": 220,
+          "heroes": [
+            "wiki-mobile-hero-167"
+          ],
+          "sha256": "88e43af0850a096266472f6de444128b8d31b732b9a011d06887759c3337eead"
+        },
+        {
+          "key": "3|huyết nhẫn",
+          "index": 70,
+          "tile": 116,
+          "heroes": [
+            "wiki-mobile-hero-172"
+          ],
+          "sha256": "93b5cf1c0888788dd544d832ea605811c2ce9932f29f6772606ac4d655a75f56"
+        },
+        {
+          "key": "5|nhuệ nhẫn",
+          "index": 71,
+          "tile": 286,
+          "heroes": [
+            "wiki-mobile-hero-172"
+          ],
+          "sha256": "f09cd8ee6130799a9ca0328cb5068cfa1d27245020109f5d926c97958460d9a2"
+        },
+        {
+          "key": "3|thiên khải",
+          "index": 72,
+          "tile": 380,
+          "heroes": [
+            "wiki-mobile-hero-176"
+          ],
+          "sha256": "f0760835a77825b6de192ed796bc130f241a12070e20b352174f203fbd34a940"
+        },
+        {
+          "key": "3|chấn kích",
+          "index": 73,
+          "tile": 62,
+          "heroes": [
+            "wiki-mobile-hero-177"
+          ],
+          "sha256": "39a7c25133044b73a4febc9653f76d67b40fd60b620f4e14bf347ea1fb630018"
+        },
+        {
+          "key": "3|ngủ say",
+          "index": 74,
+          "tile": 279,
+          "heroes": [
+            "wiki-mobile-hero-178"
+          ],
+          "sha256": "7a5a831144d75983b0ae75a7ccad3aa99e2089434055dfec9d089fa93c725eaa"
+        },
+        {
+          "key": "2|nộ hống",
+          "index": 75,
+          "tile": 293,
+          "heroes": [
+            "wiki-mobile-hero-180"
+          ],
+          "sha256": "a87ce913e1c2a779dd28568394324e5007d54dff817aa5f5bb855c3d1ede0d47"
+        },
+        {
+          "key": "3|nộ xích",
+          "index": 76,
+          "tile": 301,
+          "heroes": [
+            "wiki-mobile-hero-180"
+          ],
+          "sha256": "22be527f997da1495cf25f5904fb61ad855fecdf4747da6953bbf4da2cd65634"
+        },
+        {
+          "key": "3|phẫn nộ",
+          "index": 77,
+          "tile": 330,
+          "heroes": [
+            "wiki-mobile-hero-182"
+          ],
+          "sha256": "fce525e7e805a1b0db7c6a85fa741189f327c8178d38bfcccb29f594a9971fe6"
+        },
+        {
+          "key": "3|trường ca",
+          "index": 78,
+          "tile": 455,
+          "heroes": [
+            "wiki-mobile-hero-183"
+          ],
+          "sha256": "087a2362ac450ad8a8a00050285493fdaff2fbb1eff66cb6e5b10e32b2612f0a"
+        },
+        {
+          "key": "3|kích nộ",
+          "index": 79,
+          "tile": 185,
+          "heroes": [
+            "wiki-mobile-hero-184"
+          ],
+          "sha256": "4d7567d8eacc01632ba26ec9c926e3a98496537e47e89b0f0456cbc04b56f5cc"
+        },
+        {
+          "key": "1|bộc viêm",
+          "index": 80,
+          "tile": 51,
+          "heroes": [
+            "wiki-mobile-hero-186",
+            "wiki-mobile-hero-290",
+            "wiki-mobile-hero-302",
+            "wiki-mobile-hero-310",
+            "wiki-mobile-hero-345",
+            "wiki-mobile-hero-353",
+            "wiki-mobile-hero-359"
+          ],
+          "sha256": "2c5b88f1c26ed7cae24f66e40023289898301b92192c5b1f032e5de54c398b69"
+        },
+        {
+          "key": "2|hỏa nham",
+          "index": 81,
+          "tile": 144,
+          "heroes": [
+            "wiki-mobile-hero-186"
+          ],
+          "sha256": "26b64bf103bb34296fccae123d433b5ede56c34e1bbb129e62662aedf121a283"
+        },
+        {
+          "key": "1|lãng đào",
+          "index": 82,
+          "tile": 229,
+          "heroes": [
+            "wiki-mobile-hero-191",
+            "wiki-mobile-hero-194",
+            "wiki-mobile-hero-208",
+            "wiki-mobile-hero-212"
+          ],
+          "sha256": "f4157af3f94f5b44c1a7638e6f2a5a0a5ed78bbebbd0c8ea070dc8e9b4f83ce5"
+        },
+        {
+          "key": "2|bài lãng",
+          "index": 83,
+          "tile": 10,
+          "heroes": [
+            "wiki-mobile-hero-191",
+            "wiki-mobile-hero-220"
+          ],
+          "sha256": "2799ebcc4ef7205b90bbbe7868cdfd3791b9333ecda1fba3e09f9b3781bb3511"
+        },
+        {
+          "key": "2|hồng viêm",
+          "index": 84,
+          "tile": 155,
+          "heroes": [
+            "wiki-mobile-hero-192"
+          ],
+          "sha256": "69bf11cfdb131f97983c82e0c614ac7a3281ee9c3447a97d4dbc050b5beb9f92"
+        },
+        {
+          "key": "2|ngủ say",
+          "index": 85,
+          "tile": 279,
+          "heroes": [
+            "wiki-mobile-hero-193"
+          ],
+          "sha256": "5f7b8b2bd70abe7ba4d58fb3faa8dea6fb43cecd812a53f44cfb2aa07babd076"
+        },
+        {
+          "key": "2|vòng xoáy",
+          "index": 86,
+          "tile": 506,
+          "heroes": [
+            "wiki-mobile-hero-194",
+            "wiki-mobile-hero-208"
+          ],
+          "sha256": "7e07f8937d564269c155f84dd4d5d47de90e81e8632c7967bbc28a86da0cbef2"
+        },
+        {
+          "key": "2|phá kế",
+          "index": 87,
+          "tile": 312,
+          "heroes": [
+            "wiki-mobile-hero-195"
+          ],
+          "sha256": "d6c8775f60817b13ccbf29cce126f7377458039175b661ab6e171e2c75330333"
+        },
+        {
+          "key": "1|cường tập",
+          "index": 88,
+          "tile": 76,
+          "heroes": [
+            "wiki-mobile-hero-199",
+            "wiki-mobile-hero-216",
+            "wiki-mobile-hero-267",
+            "wiki-mobile-hero-327",
+            "wiki-mobile-hero-337",
+            "wiki-mobile-hero-343"
+          ],
+          "sha256": "cd0ca43279ded6e04018ffc66852dd49bc9dcb71de22edf16a0a74dc2f6da46f"
+        },
+        {
+          "key": "2|phá phủ",
+          "index": 89,
+          "tile": 313,
+          "heroes": [
+            "wiki-mobile-hero-199"
+          ],
+          "sha256": "73da919c7c14b2b5b9030c22bd80ca802dc394394731a212d60a258f2f35f1a1"
+        },
+        {
+          "key": "1|tề xạ",
+          "index": 90,
+          "tile": 481,
+          "heroes": [
+            "wiki-mobile-hero-201",
+            "wiki-mobile-hero-237",
+            "wiki-mobile-hero-307",
+            "wiki-mobile-hero-357"
+          ],
+          "sha256": "c6e2384b0be2f607ce54e897eb246a5cb99213a1e817889b1d97198bf2162025"
+        },
+        {
+          "key": "2|vô ngại",
+          "index": 91,
+          "tile": 508,
+          "heroes": [
+            "wiki-mobile-hero-201"
+          ],
+          "sha256": "05816eeb1e53a169ce86beb14e105b7d5a4a1916ee5aa6df046aca5942cf2014"
+        },
+        {
+          "key": "2|khổ kế",
+          "index": 92,
+          "tile": 175,
+          "heroes": [
+            "wiki-mobile-hero-202",
+            "wiki-mobile-hero-214",
+            "wiki-mobile-hero-222"
+          ],
+          "sha256": "3784add427653d97deba79a30bea42ac94c97c29c168a2bba3c4fbbdde46638a"
+        },
+        {
+          "key": "2|viện binh",
+          "index": 93,
+          "tile": 504,
+          "heroes": [
+            "wiki-mobile-hero-204",
+            "wiki-mobile-hero-210"
+          ],
+          "sha256": "8b3f1f5a51970dfe161666e5ecdec145d040c557e14277d4ae5740304ed85308"
+        },
+        {
+          "key": "2|phần diệt",
+          "index": 94,
+          "tile": 328,
+          "heroes": [
+            "wiki-mobile-hero-205"
+          ],
+          "sha256": "8afbf2f7d03b673a980a25fba8dfe8938ca40b6acc1e1c757857db9626985ac5"
+        },
+        {
+          "key": "2|độc tiêu",
+          "index": 95,
+          "tile": 578,
+          "heroes": [
+            "wiki-mobile-hero-207"
+          ],
+          "sha256": "fb2ca58157e92daeded8023d31cbb712e4aed9cb647d457caa0d62672d3c041e"
+        },
+        {
+          "key": "2|xạ sát",
+          "index": 96,
+          "tile": 532,
+          "heroes": [
+            "wiki-mobile-hero-209",
+            "wiki-mobile-hero-211"
+          ],
+          "sha256": "93a48ec87971799e2ea6194779ea7ee96eac8ba972f08f512f4c13049015d043"
+        },
+        {
+          "key": "2|huyền băng",
+          "index": 97,
+          "tile": 120,
+          "heroes": [
+            "wiki-mobile-hero-212"
+          ],
+          "sha256": "eb829bb8b0d564d16dec716a359463118ab26d080d65ebf6185488ba4a5296a5"
+        },
+        {
+          "key": "2|liên hoàn",
+          "index": 98,
+          "tile": 203,
+          "heroes": [
+            "wiki-mobile-hero-215"
+          ],
+          "sha256": "161f89be5d0816376095c6cdf523c6c73a5e36039cdee33bd48b3e7026698b9e"
+        },
+        {
+          "key": "2|nhiễu tập",
+          "index": 99,
+          "tile": 284,
+          "heroes": [
+            "wiki-mobile-hero-216"
+          ],
+          "sha256": "c1fc290ba8ff85aab649016789ffb52dc04071aeda7f7b5f24315bce7301714c"
+        }
+      ]
+    },
+    "Evolution6": {
+      "path": "assets/ngoalong/total_c23/Evolution6.webp",
+      "columns": 10,
+      "rows": 7,
+      "cell": 192,
+      "cells": [
+        {
+          "key": "1|huyễn thuật",
+          "index": 0,
+          "tile": 124,
+          "heroes": [
+            "wiki-mobile-hero-219",
+            "wiki-mobile-hero-289"
+          ],
+          "sha256": "09155e418f51ec90c26645745ebebaffe32c50e067da0813d2a7e3f7a6f9cd5f"
+        },
+        {
+          "key": "2|huyễn pháp",
+          "index": 1,
+          "tile": 123,
+          "heroes": [
+            "wiki-mobile-hero-219"
+          ],
+          "sha256": "37c884d8180755185530224900af006a1bbac4044fe8e29837808f2deef5ea34"
+        },
+        {
+          "key": "2|sát ý",
+          "index": 2,
+          "tile": 354,
+          "heroes": [
+            "wiki-mobile-hero-226"
+          ],
+          "sha256": "bd7544b08d340669b97ea87e081e54d8a7110655caca646b8edcf0310e0fc2c4"
+        },
+        {
+          "key": "2|hủy hoại",
+          "index": 3,
+          "tile": 167,
+          "heroes": [
+            "wiki-mobile-hero-227"
+          ],
+          "sha256": "fbf49c7d0ff681029f6cf159f37dfad5685b53f56bca45fe0e33ff44cd5bdeb8"
+        },
+        {
+          "key": "1|chước giới",
+          "index": 4,
+          "tile": 61,
+          "heroes": [
+            "wiki-mobile-hero-228"
+          ],
+          "sha256": "c23e6dd46c9d351ee259f1222a67c4454adfe05dc8aadf3f556f9c248747cbf5"
+        },
+        {
+          "key": "2|tiễn đạp",
+          "index": 5,
+          "tile": 447,
+          "heroes": [
+            "wiki-mobile-hero-228"
+          ],
+          "sha256": "c1aec3ec6850120e44a248bfe3fbbf9cfa45b76b0be351ff768be738c528352f"
+        },
+        {
+          "key": "2|độc chú",
+          "index": 6,
+          "tile": 574,
+          "heroes": [
+            "wiki-mobile-hero-229"
+          ],
+          "sha256": "4db0649691094fcfebf6d31259ab877156b53bd852b002c5d2e680b7a5c7defd"
+        },
+        {
+          "key": "1|phấn tấn",
+          "index": 7,
+          "tile": 327,
+          "heroes": [
+            "wiki-mobile-hero-235",
+            "wiki-mobile-hero-266",
+            "wiki-mobile-hero-304",
+            "wiki-mobile-hero-305",
+            "wiki-mobile-hero-356"
+          ],
+          "sha256": "87e972687d43d102d39340b7902b7a8a4b0a8bda65318ce9c9dec6ce2af7cfc9"
+        },
+        {
+          "key": "1|phá phủ",
+          "index": 8,
+          "tile": 313,
+          "heroes": [
+            "wiki-mobile-hero-240"
+          ],
+          "sha256": "c437833ba3aedda771269bb4b1513bc925b022c55d3e9ecf78fe9fdf64b7bb7d"
+        },
+        {
+          "key": "1|cự mã",
+          "index": 9,
+          "tile": 84,
+          "heroes": [
+            "wiki-mobile-hero-243"
+          ],
+          "sha256": "1c4b75309df0a1059c1d1ee0fb45863882a8f7bce7dd6c16166a5de1ec54d767"
+        },
+        {
+          "key": "1|xuyên dương",
+          "index": 10,
+          "tile": 520,
+          "heroes": [
+            "wiki-mobile-hero-261"
+          ],
+          "sha256": "c487148dd0d6bc6c5fb4460461c084ce278cd34e703cba3830e1ae37522196c3"
+        },
+        {
+          "key": "1|xạ thủ",
+          "index": 11,
+          "tile": 533,
+          "heroes": [
+            "wiki-mobile-hero-272",
+            "wiki-mobile-hero-341"
+          ],
+          "sha256": "deca9b46ea5544ccb4880da105695be46f2e2dc487ac2ad595372aa88f303c5a"
+        },
+        {
+          "key": "1|chuyên chú",
+          "index": 12,
+          "tile": 59,
+          "heroes": [
+            "wiki-mobile-hero-276"
+          ],
+          "sha256": "92b4d9797485aa833cf85cf70d3bf1f1b727591fb1c73ac8127c858329460535"
+        },
+        {
+          "key": "1|phấn chiến",
+          "index": 13,
+          "tile": 324,
+          "heroes": [
+            "wiki-mobile-hero-281",
+            "wiki-mobile-hero-315",
+            "wiki-mobile-hero-335",
+            "wiki-mobile-hero-338",
+            "wiki-mobile-hero-347"
+          ],
+          "sha256": "27bc757da6d62dc3b3e7756d5afcab9d411431f1ce031a013e29e93a293fff2a"
+        },
+        {
+          "key": "1|lợi nhẫn",
+          "index": 14,
+          "tile": 241,
+          "heroes": [
+            "wiki-mobile-hero-283"
+          ],
+          "sha256": "c0978c04b8c823de4d1c2a49a8115163eecbede0db386326f61a4364f53ab459"
+        },
+        {
+          "key": "GOLD|thiên long thức tỉnh",
+          "index": 15,
+          "tile": 381,
+          "heroes": [
+            "zhao"
+          ],
+          "sha256": "b667d2a6c5ab8e043a47d5e898bd5d2420667f80efbe9e02f96c9794a5d2932f"
+        },
+        {
+          "key": "ORANGE|thất tiến thất xuất",
+          "index": 16,
+          "tile": 415,
+          "heroes": [
+            "zhao"
+          ],
+          "sha256": "ca105126f284c1dee4bcd7c550b8968caeb735ac636ad76f4338a484c7a32b46"
+        },
+        {
+          "key": "2|thần phong",
+          "index": 17,
+          "tile": 423,
+          "heroes": [
+            "zhao"
+          ],
+          "sha256": "3ac24a7bd2d2d0717ca48dd6349178e60e3a0f3042f1cb741f836f83f8403c51"
+        },
+        {
+          "key": "3|bạch long",
+          "index": 18,
+          "tile": 33,
+          "heroes": [
+            "zhao"
+          ],
+          "sha256": "f185609ea88ebeb139f45a38c93860d9b871dd8594218b0675f79e12da6fce91"
+        },
+        {
+          "key": "5|ngân long",
+          "index": 19,
+          "tile": 272,
+          "heroes": [
+            "zhao"
+          ],
+          "sha256": "d628c6626eddaf653a25fb2f5fd27ba9896c40bddeb097c48d19052e4340dab9"
+        },
+        {
+          "key": "6|ngân long tường",
+          "index": 20,
+          "tile": 274,
+          "heroes": [
+            "zhao"
+          ],
+          "sha256": "dfce4cc8fb1b362eab8679a012a92541726db721e1892a94b95843d1e84407d3"
+        },
+        {
+          "key": "7|ngân long thất thiểm",
+          "index": 21,
+          "tile": 273,
+          "heroes": [
+            "zhao"
+          ],
+          "sha256": "0cf835834883899bf74d7c8bbffaa039f0b35343205365bcda5b200181d1eb9e"
+        },
+        {
+          "key": "8|thiên long thức tỉnh",
+          "index": 22,
+          "tile": 381,
+          "heroes": [
+            "zhao"
+          ],
+          "sha256": "f85a479cddf1dc3d49d66c37ba19770a030acd545d439540145c03a18a96d05d"
+        },
+        {
+          "key": "1|binh tiển",
+          "index": 23,
+          "tile": 6,
+          "heroes": [
+            "zhou"
+          ],
+          "sha256": "d9056b79a5382d27aaba31cf8d3770f4d85f6bc85b5a8f26d303f70aa12e7a3d"
+        },
+        {
+          "key": "2|phong tiễn",
+          "index": 24,
+          "tile": 309,
+          "heroes": [
+            "zhou"
+          ],
+          "sha256": "38957ad46357fb115f0655487edb49c621a32481b0051de33f51f66ddce0e412"
+        },
+        {
+          "key": "3|hỏa thần",
+          "index": 25,
+          "tile": 148,
+          "heroes": [
+            "zhou"
+          ],
+          "sha256": "c9bc5af9b5920f43fadc67f27ec74e1141fce50c876ca25ec822014a730329fb"
+        },
+        {
+          "key": "5|đại viêm đế",
+          "index": 26,
+          "tile": 558,
+          "heroes": [
+            "zhou"
+          ],
+          "sha256": "eb56cc378eddcd5aa2b2e72c636c557f7bb4d5d864e34737e86720d53a61b47f"
+        },
+        {
+          "key": "6|hồng liên nghiệp hỏa",
+          "index": 27,
+          "tile": 154,
+          "heroes": [
+            "zhou"
+          ],
+          "sha256": "e05942d2363bbcb4934a566d2d6505189d728763f3aa7f68421196a989ff9ae8"
+        },
+        {
+          "key": "7|luyện ngục hỏa hải",
+          "index": 28,
+          "tile": 227,
+          "heroes": [
+            "zhou"
+          ],
+          "sha256": "1c045fc2a282714812f97c283958fe1daa6817cea754e18a0299468b681996fb"
+        },
+        {
+          "key": "1|đông phong",
+          "index": 29,
+          "tile": 555,
+          "heroes": [
+            "zhuge"
+          ],
+          "sha256": "ae335c8a4c3916515b171c1587876020aa4468aebb3f299b3cef83f62b981856"
+        },
+        {
+          "key": "2|phục long",
+          "index": 30,
+          "tile": 331,
+          "heroes": [
+            "zhuge"
+          ],
+          "sha256": "3a57b592bf9341ff88fb20bac8dd781721eef79be87915d44c025dd25e44fae5"
+        },
+        {
+          "key": "3|thần toán",
+          "index": 31,
+          "tile": 425,
+          "heroes": [
+            "zhuge"
+          ],
+          "sha256": "dc7aa2cf1a8a05c22d148c523e9773df55d4c2cc4d406e512adb47687e1bfd83"
+        },
+        {
+          "key": "5|bát trận đồ",
+          "index": 32,
+          "tile": 24,
+          "heroes": [
+            "zhuge"
+          ],
+          "sha256": "408bcc9f52b90c024f48e2480e46f8dc938482248d53b014a71f91ecab4f5aa5"
+        },
+        {
+          "key": "6|thiên địa vạn tượng",
+          "index": 33,
+          "tile": 390,
+          "heroes": [
+            "zhuge"
+          ],
+          "sha256": "09aaf761f05bf58fb0855499b60cabbc8b2e82e6d2f30176b0428ed698348dfc"
+        },
+        {
+          "key": "7|kỳ môn bát trận đồ",
+          "index": 34,
+          "tile": 192,
+          "heroes": [
+            "zhuge"
+          ],
+          "sha256": "96e9b1d47bf6b8e945bfb7b505757b6e0722eaf6705dd14061a49aaf9e064355"
+        },
+        {
+          "key": "1|thiết vệ",
+          "index": 35,
+          "tile": 397,
+          "heroes": [
+            "dian"
+          ],
+          "sha256": "6291d53f37357ac18a0be8865f0fc39fd69ee688db9e75671ce1783b07159396"
+        },
+        {
+          "key": "1|xung phong",
+          "index": 36,
+          "tile": 519,
+          "heroes": [
+            "wiki-mobile-hero-053"
+          ],
+          "sha256": "be08af3122097afe3f3808415aa3cf25a4c1e97bab40a6d6737009d04731e49d"
+        },
+        {
+          "key": "1|xuyên vân",
+          "index": 37,
+          "tile": 522,
+          "heroes": [
+            "wiki-mobile-hero-098"
+          ],
+          "sha256": "f6e90dd738efeac06b0f8abb3e498b3d7a19a24a9222342f089a331f9785b6ae"
+        },
+        {
+          "key": "1|phá trận",
+          "index": 38,
+          "tile": 315,
+          "heroes": [
+            "wiki-mobile-hero-136"
+          ],
+          "sha256": "5fe978141505e3c2a70e128f26c121a175b3cff50b152b998139a1bdc224b5ee"
+        },
+        {
+          "key": "2|thiết vệ",
+          "index": 39,
+          "tile": 397,
+          "heroes": [
+            "dian"
+          ],
+          "sha256": "6028034817d35eac8bd591d64aaef67b2745e3f9f4d812955d3570dfcb61f2d8"
+        },
+        {
+          "key": "2|xung phong",
+          "index": 40,
+          "tile": 519,
+          "heroes": [
+            "wiki-mobile-hero-053"
+          ],
+          "sha256": "abcb44b6fb87168be82e0dce7e1900e7c79387a00e49d6e6bf7089f0f268b933"
+        },
+        {
+          "key": "2|xuyên vân",
+          "index": 41,
+          "tile": 522,
+          "heroes": [
+            "wiki-mobile-hero-098"
+          ],
+          "sha256": "1065d2d299975f62ae80f36716c6bc766588f7f211ab280b82efb7a6510e25e0"
+        },
+        {
+          "key": "2|phá trận",
+          "index": 42,
+          "tile": 315,
+          "heroes": [
+            "wiki-mobile-hero-136"
+          ],
+          "sha256": "e2d90cbe8b6af63f7b8d835fd39442fc9f408348a3bc0acb6a974dd58db6aab9"
+        },
+        {
+          "key": "2|thiết trận trấn quân",
+          "index": 43,
+          "tile": 396,
+          "heroes": [
+            "wiki-mobile-hero-206"
+          ],
+          "sha256": "35a0b0fc4509e7bf8d7816b6509bb4e14a7a620ed4c010cf13b7647b188625fe"
+        },
+        {
+          "key": "3|viêm lôi",
+          "index": 44,
+          "tile": 503,
+          "heroes": [
+            "wiki-mobile-hero-016"
+          ],
+          "sha256": "8a726a6de723c6f254600680e73fc0edfc2871d1d97a166f0e21435261547508"
+        },
+        {
+          "key": "3|loạn trận đoạt khí",
+          "index": 45,
+          "tile": 225,
+          "heroes": [
+            "wiki-mobile-hero-027"
+          ],
+          "sha256": "88e4824d80aa2a0c79c60fdecc6d38757c229fb5becfa53dfff16c33cf42f640"
+        },
+        {
+          "key": "3|phá trận",
+          "index": 46,
+          "tile": 315,
+          "heroes": [
+            "wiki-mobile-hero-045",
+            "wiki-mobile-hero-106",
+            "wiki-mobile-hero-138"
+          ],
+          "sha256": "c6de4a8fe63fda7a9d2602b06f6b7473b81147e59ae5fc97d45613fcd60ef805"
+        },
+        {
+          "key": "5|khích lệ",
+          "index": 47,
+          "tile": 174,
+          "heroes": [
+            "wiki-mobile-hero-015"
+          ],
+          "sha256": "c7cb43d7b0bcaeeb4320187d3a125c14c033edd34130105bb38da265eef76fcf"
+        },
+        {
+          "key": "5|viêm lôi",
+          "index": 48,
+          "tile": 503,
+          "heroes": [
+            "wiki-mobile-hero-016"
+          ],
+          "sha256": "c5197ed17a78b18bb09085720b8d825884369fbed52e3d6ef886aa3202394bac"
+        },
+        {
+          "key": "5|man ngưu",
+          "index": 49,
+          "tile": 246,
+          "heroes": [
+            "wiki-mobile-hero-022"
+          ],
+          "sha256": "569fcc600c0ec8eb5aaf6a54ee889670b997e38a6822449aed58898c1e9af3b0"
+        },
+        {
+          "key": "5|hộ quân",
+          "index": 50,
+          "tile": 164,
+          "heroes": [
+            "wiki-mobile-hero-062"
+          ],
+          "sha256": "7a5dcdf5ca86d020bfd797d88b932dd9856dbcf1fdd515ac1bd9c9b8648e66ae"
+        },
+        {
+          "key": "5|phá trận",
+          "index": 51,
+          "tile": 315,
+          "heroes": [
+            "wiki-mobile-hero-092",
+            "wiki-mobile-hero-157"
+          ],
+          "sha256": "b9db6c8de8bf16b5e99a7599dd0628bfef4f3dee187f9b476a78074e441a9540"
+        },
+        {
+          "key": "5|xung phong",
+          "index": 52,
+          "tile": 519,
+          "heroes": [
+            "wiki-mobile-hero-123"
+          ],
+          "sha256": "d7dde6ed719975f2469e4a8ecd263c5a5e82924e6e6dae8e91f3d82b608b3740"
+        },
+        {
+          "key": "5|xuyên vân",
+          "index": 53,
+          "tile": 522,
+          "heroes": [
+            "wiki-mobile-hero-135"
+          ],
+          "sha256": "dde1bc049f5aa7d4af9eb18bfc5db3376a6795f562ce00bf02e338610296a595"
+        },
+        {
+          "key": "5|hỏa mưu",
+          "index": 54,
+          "tile": 142,
+          "heroes": [
+            "wiki-mobile-hero-158"
+          ],
+          "sha256": "9a8985cf7bdd74113bce8f78c90490e57c84606dbfbc31299b50434bfbf8b985"
+        },
+        {
+          "key": "6|lạc nhật thần tiễn",
+          "index": 55,
+          "tile": 236,
+          "heroes": [
+            "mobile-vng-hero-3973"
+          ],
+          "sha256": "1b07c337d4d566bbfafc065eac9a96877b380b1b8d00e0985c6a6dbe9cc47931"
+        },
+        {
+          "key": "6|phá trận",
+          "index": 56,
+          "tile": 315,
+          "heroes": [
+            "wiki-mobile-hero-133"
+          ],
+          "sha256": "05d16b504eef1b59e0ded8b7494f2c5f5f0158a928040518e7b0430888924122"
+        },
+        {
+          "key": "7|nhiễu loạn đột tập",
+          "index": 57,
+          "tile": 283,
+          "heroes": [
+            "mobile-vng-hero-3488"
+          ],
+          "sha256": "c790569cdb98d0ef8f4e5cdd9fe00aac12db328106bde675de374d289549f5b1"
+        },
+        {
+          "key": "8|thiên hạ chia ba",
+          "index": 58,
+          "tile": 377,
+          "heroes": [
+            "cao",
+            "liu",
+            "sunquan"
+          ],
+          "sha256": "7aca1207aac9d781ae1b1bf2586edbc0fe4dcc357c8abf4e5024e3349323c009"
+        },
+        {
+          "key": "8|nhiễu loạn đột tập",
+          "index": 59,
+          "tile": 283,
+          "heroes": [
+            "mobile-vng-hero-3488"
+          ],
+          "sha256": "6a348c4204419118437e58a9182c3ab48a956432976e5d3a292252664f69da7e"
+        },
+        {
+          "key": "8|giảo nguyệt thanh huy",
+          "index": 60,
+          "tile": 101,
+          "heroes": [
+            "mobile-vng-hero-3531"
+          ],
+          "sha256": "ea5549e52f3a0ac8dad9c59114a8ca2ba94e65b2e50e54fa4a4689b7a105ed0f"
+        },
+        {
+          "key": "8|hiền thục lưu phương",
+          "index": 61,
+          "tile": 102,
+          "heroes": [
+            "mobile-vng-hero-3972"
+          ],
+          "sha256": "baf0e36a5638fb35fab5cbe960af384440fef3257304f1e2a264b32099ab994f"
+        },
+        {
+          "key": "8|lạc nhật thần tiễn",
+          "index": 62,
+          "tile": 236,
+          "heroes": [
+            "mobile-vng-hero-3973"
+          ],
+          "sha256": "d012dc065c95ac712b399d644f3069a5156a6074e7212211316d9e219f1f39bf"
+        },
+        {
+          "key": "8|lung hoàn táng địch",
+          "index": 63,
+          "tile": 226,
+          "heroes": [
+            "mobile-vng-hero-3974"
+          ],
+          "sha256": "4b9b9f8ba4e1110e069f677f2d1b62846acbbd735c0434c94cfaa31e0e4e84a3"
+        },
+        {
+          "key": "8|kinh thiên bạo lôi",
+          "index": 64,
+          "tile": 178,
+          "heroes": [
+            "mobile-vng-hero-3975"
+          ],
+          "sha256": "e60a9998e71ae751db77a217bb977499d7b13cb7ea09d85293bb6d77efa2a6df"
+        }
+      ]
+    }
+  }
+}
