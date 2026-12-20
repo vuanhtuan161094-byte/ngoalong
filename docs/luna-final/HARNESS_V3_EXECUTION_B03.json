@@ -1,10 +1,10 @@
 {
-  "task": "A02A Barracks UI polish and runtime acceptance",
-  "head": "1531576823dbb80a3252970081accde1cc24618b",
+  "task": "A02A Barracks final visual review and observed UI corrections",
+  "head": "21b1441145492f2a7bb8457ccb12ba264556dff9",
   "mode": "connector",
   "requested": "execute",
   "outcome": "changed",
-  "commit": "78d187e900e1948e84b8287499fc85e6fc7675fc",
+  "commit": "0cc4484bbb7218fb6681f8c982f6b37cd920936a",
   "loaded": [
     "AGENTS.md",
     "docs/luna-final/NEXT_TASK.md",
@@ -17,49 +17,45 @@
   "access": {
     "read": "ok",
     "write": "allowed",
-    "probe": "Current HEAD, owner screenshot, owning source CSS and renderer read; optimistic CAS write; CI881 pending initially."
+    "probe": "Read exact CI882 logs and artifact, extracted native PNGs and compared owner image, read current HEAD and owning source; optimistic CAS push."
   },
   "changes": [
     "tools/nl_content_c_runtime.js",
-    "tools/nl_art_d2.js",
     "tools/nl_royal_presentation_v3.css",
-    "tools/nl_royal_presentation_v3.js",
-    "tools/nl_imperial_design.css",
     "docs/luna-final/NEXT_TASK.md",
     "tools/luna/final/production-state.json"
   ],
   "reused": [
+    "CI882 50641530703 artifact 17373473081, exact d484c594",
     "Owner A02A-barracks.webp",
-    "Previous A02 single-sprite implementation and native Barracks probe",
-    "CI877 exact mapping/transaction evidence"
+    "CI882 actual 1280x720 A02A-barracks.png, FULL-main-barracks.png, wly2-barracks-factory-tier7-443.png",
+    "Existing native Barracks probe; no new tests"
   ],
   "repeated": [],
   "evidence": [
-    "Owner screenshot and actual owning CSS/source inspected; changes scoped to Barracks.",
-    "Retained one native model per land card, 225 mapping and grade thresholds; enlarged art share and clear selection.",
-    "Preview-only 560x280 parade, three perspective rows and soft contact shadows, no combat renderer logic change.",
-    "Semantic stat bands, current resource values and existing controls, native reserve/army progress meters; finite transition based on real view/quantity changes, static aura replaces ambient particles.",
-    "Existing raster dock reused with scoped dimensions; no new files or assets."
+    "CI882 Original source Barracks PASS on 1280 and 390, exact ID and distinct pixel checks, native tier1-7 samples PASS.",
+    "CI882 225/225 native mapping PASS; overall focused FAIL (data, guide, ID18 list, city-subviews).",
+    "Observed toast overlay on traits button and zero quantity labels in full-capacity screenshot. Only desktop toast position and visible labels corrected; no state, art payload, action or gameplay changes."
   ],
   "visual": "open",
-  "visual_evidence": "Owner before screenshot, no exact post-change native image yet.",
+  "visual_evidence": "Actual CI882 screenshots inspected; single sprites, distinct rank colors, formation and stat/action palette visually improved. Owner approval and exact post-fix image pending.",
   "asset_complete": false,
   "remaining": {
     "browser": [
-      "A02A exact native 1280x720 and existing tests",
-      "B03 ID18 and other prior gate statuses need current evidence"
+      "Exact post-fix screenshot and owner approval",
+      "B03 ID18 list metadata, guide and city failure remain open"
     ],
-    "validation": "connector-only manual equivalent; no post-change local runtime; automatic CI only"
+    "validation": "Actual CI882 images reviewed; connector-only source patch; no new QA or workflow."
   },
   "options": [
     {
       "id": "A",
-      "action": "Inspect exact native Barracks screenshots and address actual visual defects",
+      "action": "Review post-fix exact native image if needed; owner visual approval",
       "recommended": true
     },
     {
       "id": "B",
-      "action": "Review latest B03 runtime evidence separately",
+      "action": "Resume B03 remaining native UI defect closure",
       "recommended": false
     }
   ],
