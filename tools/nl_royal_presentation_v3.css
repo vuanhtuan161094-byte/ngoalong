@@ -242,6 +242,11 @@ body:has(#app.nl-rc-v3) #battle-result[data-e04-settled=true]{border:2px solid #
    Keep transient status above the 72px dock/82px battle footer, never in the hit path. */
 #toast-mount .toast{pointer-events:none}
 body:has(#app.nl-rc-v3) #toast-mount .toast{bottom:calc(86px + env(safe-area-inset-bottom,0px));right:20px;max-width:min(410px,calc(100vw - 40px))}
+/* A02 visual acceptance: CI882 toast covered the logistics footer.
+   Use the empty middle of the desktop heading, not any army action target. */
+@media(min-width:1200px) and (min-aspect-ratio:4/3){
+ body:has(#app.nl-rc-v3[data-nl-screen="barracks"]) #toast-mount .toast{top:calc(119px + env(safe-area-inset-top,0px));bottom:auto;right:25%;width:max-content;max-width:36vw;box-sizing:border-box;pointer-events:none}
+}
 #app.nl-rc-v3 .rc-v3-layer{position:fixed;inset:0;z-index:100;pointer-events:none}
 #app.nl-rc-v3 .rc-v3-layer[aria-label="Thông báo"]{inset:auto 20px 86px auto;width:min(400px,40vw);height:auto}
 #app.nl-rc-v3 .rc-modal-shade{z-index:110!important;background:#120b0dd9!important;backdrop-filter:blur(3px)}

@@ -1,14 +1,14 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "B03_OPEN_A02_BARRACKS_POLISH",
+  "status": "B03_OPEN_A02_CI882_VISUAL_REVIEW",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "A02A Barracks six-part visual refinement",
-  "acceptance": "CI877 mapping 225/225 and native B03 transactions PASS; subsequent A02 owner UI and polish candidates pending exact native images.",
-  "known_full_regression": "CI877 targeted FAIL; other gates not rerun in that run. No new release.",
+  "current_screen": "A02A runtime images inspected; two observed polish fixes",
+  "acceptance": "CI882 exact d484c594 original source Barracks PASS desktop/mobile; 225/225 native mapping PASS; B03 roll/reload PASS; owner before vs actual after reviewed. Two observed UI issues patched, owner approval and post-patch image pending.",
+  "known_full_regression": "CI882 focused FAIL: data/guide/ID18 list/city-subviews. No release.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "Current production evidence is in recovery_20261220; prior economy and release facts are historical, not current visual acceptance.",
   "canonical_candidate": {
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "B03_OPEN_A02_BARRACKS_POLISH"
+    "current_recovery": "B03_OPEN_A02_CI882_VISUAL_REVIEW"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -170,6 +170,30 @@
         "finite UI transitions instead of continuous particles"
       ],
       "visual": "No post-change screenshot at this SHA yet"
+    },
+    "ci882": {
+      "evidence_sha": "d484c594c4502cef35635a00da622d5c5f0c1acc",
+      "ci_run": 50641530703,
+      "evidence_artifact": 17373473081,
+      "canonical_input_artifact": 17372886376,
+      "barracks": "PASS 1280/390 single native art; tier1-7",
+      "mapping": "225/225 runtime PASS",
+      "visual": "reviewed actual before/after; owner OPEN",
+      "observations": [
+        "toast overlaps traits footer",
+        "full stock +0 and disabled garrison +0 text"
+      ],
+      "candidate_fixes": [
+        "desktop toast moved to unused heading middle; pointer-events unchanged",
+        "full stock and full hero text without zero delta"
+      ],
+      "remaining": [
+        "ID18 list parity FAIL",
+        "guide training blocked after first mobile clear",
+        "city atlas 17 vs expected 38",
+        "other data failure"
+      ],
+      "release": "SKIPPED"
     }
   },
   "recovery_history_20261220": {
