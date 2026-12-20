@@ -1,0 +1,685 @@
+{
+  "schema": 1,
+  "order": "row-major zero-based",
+  "sheets": {
+    "AURA": {
+      "path": "assets/ngoalong/total_c3/AURA.webp",
+      "columns": 3,
+      "rows": 3,
+      "cell": 352,
+      "height": 352,
+      "cells": [
+        {
+          "key": "dragon",
+          "index": 0,
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "phoenix",
+          "index": 1,
+          "source": {
+            "left": 418,
+            "top": 0,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "tiger",
+          "index": 2,
+          "source": {
+            "left": 836,
+            "top": 0,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "tortoise",
+          "index": 3,
+          "source": {
+            "left": 0,
+            "top": 418,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "spear",
+          "index": 4,
+          "source": {
+            "left": 418,
+            "top": 418,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "sword",
+          "index": 5,
+          "source": {
+            "left": 836,
+            "top": 418,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "puppet",
+          "index": 6,
+          "source": {
+            "left": 0,
+            "top": 836,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "water",
+          "index": 7,
+          "source": {
+            "left": 418,
+            "top": 836,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "seal",
+          "index": 8,
+          "source": {
+            "left": 836,
+            "top": 836,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        }
+      ]
+    },
+    "BARS": {
+      "path": "assets/ngoalong/total_c3/BARS.webp",
+      "columns": 2,
+      "rows": 4,
+      "cell": 384,
+      "height": 48,
+      "cells": [
+        {
+          "key": "hp",
+          "index": 0,
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 512,
+            "height": 64
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "health",
+          "index": 1,
+          "source": {
+            "left": 512,
+            "top": 0,
+            "width": 512,
+            "height": 64
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "morale",
+          "index": 2,
+          "source": {
+            "left": 0,
+            "top": 64,
+            "width": 512,
+            "height": 64
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "mana",
+          "index": 3,
+          "source": {
+            "left": 512,
+            "top": 64,
+            "width": 512,
+            "height": 64
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "xp",
+          "index": 4,
+          "source": {
+            "left": 0,
+            "top": 128,
+            "width": 512,
+            "height": 64
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "gold",
+          "index": 5,
+          "source": {
+            "left": 512,
+            "top": 128,
+            "width": 512,
+            "height": 64
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "jade",
+          "index": 6,
+          "source": {
+            "left": 0,
+            "top": 192,
+            "width": 512,
+            "height": 64
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "empty",
+          "index": 7,
+          "source": {
+            "left": 512,
+            "top": 192,
+            "width": 512,
+            "height": 64
+          },
+          "edgePixels": 0
+        }
+      ]
+    },
+    "CONTROL": {
+      "path": "assets/ngoalong/total_c3/CONTROL.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 160,
+      "height": 160,
+      "cells": [
+        {
+          "key": "close",
+          "index": 0,
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 313,
+            "height": 313
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "previous",
+          "index": 1,
+          "source": {
+            "left": 313,
+            "top": 0,
+            "width": 314,
+            "height": 313
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "next",
+          "index": 2,
+          "source": {
+            "left": 627,
+            "top": 0,
+            "width": 313,
+            "height": 313
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "plus",
+          "index": 3,
+          "source": {
+            "left": 940,
+            "top": 0,
+            "width": 314,
+            "height": 313
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "minus",
+          "index": 4,
+          "source": {
+            "left": 0,
+            "top": 313,
+            "width": 313,
+            "height": 314
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "confirm",
+          "index": 5,
+          "source": {
+            "left": 313,
+            "top": 313,
+            "width": 314,
+            "height": 314
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "locked",
+          "index": 6,
+          "source": {
+            "left": 627,
+            "top": 313,
+            "width": 313,
+            "height": 314
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "unlocked",
+          "index": 7,
+          "source": {
+            "left": 940,
+            "top": 313,
+            "width": 314,
+            "height": 314
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "search",
+          "index": 8,
+          "source": {
+            "left": 0,
+            "top": 627,
+            "width": 313,
+            "height": 313
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "refresh",
+          "index": 9,
+          "source": {
+            "left": 313,
+            "top": 627,
+            "width": 314,
+            "height": 313
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "filter",
+          "index": 10,
+          "source": {
+            "left": 627,
+            "top": 627,
+            "width": 313,
+            "height": 313
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "sort",
+          "index": 11,
+          "source": {
+            "left": 940,
+            "top": 627,
+            "width": 314,
+            "height": 313
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "play",
+          "index": 12,
+          "source": {
+            "left": 0,
+            "top": 940,
+            "width": 313,
+            "height": 314
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "pause",
+          "index": 13,
+          "source": {
+            "left": 313,
+            "top": 940,
+            "width": 314,
+            "height": 314
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "fast",
+          "index": 14,
+          "source": {
+            "left": 627,
+            "top": 940,
+            "width": 313,
+            "height": 314
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "help",
+          "index": 15,
+          "source": {
+            "left": 940,
+            "top": 940,
+            "width": 314,
+            "height": 314
+          },
+          "edgePixels": 0
+        }
+      ]
+    },
+    "FIX": {
+      "path": "assets/ngoalong/total_c3/FIX.webp",
+      "columns": 2,
+      "rows": 2,
+      "cell": 192,
+      "height": 192,
+      "cells": [
+        {
+          "key": "b_spear",
+          "index": 0,
+          "id": "b_spear",
+          "pose": "icon",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 627,
+            "height": 627
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "1133",
+          "index": 1,
+          "id": "1133",
+          "pose": "icon",
+          "source": {
+            "left": 627,
+            "top": 0,
+            "width": 627,
+            "height": 627
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "res_77",
+          "index": 2,
+          "id": "res_77",
+          "pose": "icon",
+          "source": {
+            "left": 0,
+            "top": 627,
+            "width": 627,
+            "height": 627
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "mdt-wiki-item-index-126bc831ad1e1f81",
+          "index": 3,
+          "id": "mdt-wiki-item-index-126bc831ad1e1f81",
+          "pose": "icon",
+          "source": {
+            "left": 627,
+            "top": 627,
+            "width": 627,
+            "height": 627
+          },
+          "edgePixels": 0
+        }
+      ]
+    },
+    "PAIR": {
+      "path": "assets/ngoalong/total_c3/PAIR.webp",
+      "columns": 2,
+      "rows": 3,
+      "cell": 320,
+      "height": 320,
+      "cells": [
+        {
+          "key": "199",
+          "index": 0,
+          "id": "199",
+          "pose": "idle_00",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 768,
+            "height": 327
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "199",
+          "index": 1,
+          "id": "199",
+          "pose": "attack_contact",
+          "source": {
+            "left": 768,
+            "top": 0,
+            "width": 768,
+            "height": 327
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "223",
+          "index": 2,
+          "id": "223",
+          "pose": "idle_00",
+          "source": {
+            "left": 0,
+            "top": 327,
+            "width": 768,
+            "height": 345
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "223",
+          "index": 3,
+          "id": "223",
+          "pose": "attack_contact",
+          "source": {
+            "left": 768,
+            "top": 327,
+            "width": 768,
+            "height": 345
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "224",
+          "index": 4,
+          "id": "224",
+          "pose": "idle_00",
+          "source": {
+            "left": 0,
+            "top": 672,
+            "width": 768,
+            "height": 352
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "224",
+          "index": 5,
+          "id": "224",
+          "pose": "attack_contact",
+          "source": {
+            "left": 768,
+            "top": 672,
+            "width": 768,
+            "height": 352
+          },
+          "edgePixels": 0
+        }
+      ]
+    },
+    "PLATE": {
+      "path": "assets/ngoalong/total_c3/PLATE.webp",
+      "columns": 3,
+      "rows": 4,
+      "cell": 512,
+      "height": 128,
+      "cells": [
+        {
+          "key": "red",
+          "index": 0,
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "hover",
+          "index": 1,
+          "source": {
+            "left": 724,
+            "top": 0,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "pressed",
+          "index": 2,
+          "source": {
+            "left": 1448,
+            "top": 0,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "blue",
+          "index": 3,
+          "source": {
+            "left": 0,
+            "top": 181,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "blueHover",
+          "index": 4,
+          "source": {
+            "left": 724,
+            "top": 181,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "bluePressed",
+          "index": 5,
+          "source": {
+            "left": 1448,
+            "top": 181,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "gold",
+          "index": 6,
+          "source": {
+            "left": 0,
+            "top": 362,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "goldHover",
+          "index": 7,
+          "source": {
+            "left": 724,
+            "top": 362,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "disabled",
+          "index": 8,
+          "source": {
+            "left": 1448,
+            "top": 362,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "tooltip",
+          "index": 9,
+          "source": {
+            "left": 0,
+            "top": 543,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "title",
+          "index": 10,
+          "source": {
+            "left": 724,
+            "top": 543,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "info",
+          "index": 11,
+          "source": {
+            "left": 1448,
+            "top": 543,
+            "width": 724,
+            "height": 181
+          },
+          "edgePixels": 0
+        }
+      ]
+    }
+  }
+}
