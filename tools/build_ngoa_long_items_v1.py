@@ -481,6 +481,12 @@ def payload(private_wly2=None) -> str:
                       "sourceCategory":row.get("sourceCategory",""),
                       "level":row.get("displayedLevel"),"kind":(row.get("effectRule") or {}).get("kind")}
                      for row in item_playables]
+    # Runtime-owned project item (nl_item_integration_v1.js); art identity only.
+    # Keep the runtime acquisition/effect/Save authority unchanged.
+    if any(row["id"] == "nl-v3-rebirth-pill" for row in item_art_rows):
+        raise ValueError("Duplicate runtime rebirth pill art identity")
+    item_art_rows.append({"id":"nl-v3-rebirth-pill","name":"Chuyển Sinh Đan","category":"material",
+                          "sourceCategory":"Vật Liệu","level":None,"kind":"HERO_REBIRTH_REAGENT"})
     if len(item_source_rows)!=746 or len({row["sourceId"] for row in item_source_rows})!=746:
         raise ValueError("Warehouse source artwork identity drift")
     art_pack = {"icons":item_art_icons,"registry":item_art_registry,

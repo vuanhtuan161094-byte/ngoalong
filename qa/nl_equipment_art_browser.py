@@ -51,7 +51,7 @@ with sync_playwright() as p:
     page.wait_for_selector('.nlh-root[data-premium-system="equipment"]')
     page.screenshot(path=str(OUT/'hero-equipment-runtime.png'))
     assert not errors,errors
-    # Audit the actual 1,415 playable warehouse IDs, not just the old 669-row
+    # Audit the actual 1,416 playable warehouse IDs, not just the old 669-row
     # project SVG registry. Never grant or spend resources during this audit.
     warehouse=page.evaluate("""async ()=>{
       const q=__P2_QA__,a=__NL_ITEM_ART__,pack=__NL_PREMIUM_ICONS__,before=JSON.stringify(q.getGame());
@@ -81,8 +81,10 @@ with sync_playwright() as p:
       'reasons':dict(Counter(r['reason'] for r in warehouse['rows'])),
       'loadedSourceIds':warehouse['loadedSourceIds'],'decoded':warehouse['decoded'],
       'totalImages':warehouse['totalImages'],'wrong':warehouse['wrong'],'sameState':warehouse['sameState']},ensure_ascii=False),flush=True)
-    assert len(warehouse['rows'])==1415 and len({r['id'] for r in warehouse['rows']})==1415
-    assert wc=={'source-id':737,'source-crosswalk':663,'source-shared':1,'representative':14},wc
+    assert len(warehouse['rows'])==1416 and len({r['id'] for r in warehouse['rows']})==1416
+    pill=next(r for r in warehouse['rows'] if r['id']=='nl-v3-rebirth-pill')
+    assert pill['name']=='Chuyển Sinh Đan' and pill['category']=='Vật Liệu' and pill['binding']=='representative' and pill['representativeKey']=='ore' and pill['reason']=='PROJECT_ORIGINAL' and pill['hasArt'],pill
+    assert wc=={'source-id':737,'source-crosswalk':663,'source-shared':1,'representative':15},wc
     assert warehouse['loadedSourceIds']==737
     assert warehouse['decoded']==warehouse['totalImages'] and not warehouse['wrong']
     assert warehouse['saveVersion']==5 and warehouse['sameState'] and not errors,errors

@@ -14,7 +14,7 @@ with sync_playwright() as p:
         page=open_page(browser,width=width)
         page.set_viewport_size({"width":width,"height":height})
         page.locator('.nav[data-tab="heroes"]').click()
-        page.wait_for_function("document.querySelectorAll('[data-hero-ux-group-button]').length===5",timeout=15000)
+        page.wait_for_function("""()=>{const ids=[...document.querySelectorAll('[data-hero-ux-group-button]')].map(b=>b.dataset.heroUxGroupButton);return ids.length===6&&['recruit','training','development','troops','equipment','inheritance'].every(id=>ids.includes(id));}""",timeout=15000)
         assert page.evaluate("""() => {const ids=['cao','liu','guan','zhang','zhao','huang'];const art=__NL_HERO_ART_TEST__();return ids.every(id=>art[id]?.portrait&&art[id]?.character&&window.__NL_HERO_PORTRAIT__(id)===art[id].portrait&&window.__NL_HERO_SHOWCASE_ART__(id).character===art[id].character)}""")
         for tab in ("hero","training","troops","commander","specialWeapon","inheritance","destiny","equipment","formation","rewards","recruit","awakening"):
             if tab=='recruit':

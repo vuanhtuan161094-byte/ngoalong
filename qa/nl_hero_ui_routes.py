@@ -1,4 +1,4 @@
-"""Actual native player navigation after the Hero R1 five-group UX lock."""
+"""Actual native player navigation after the Hero R1 six-group UX."""
 def open_tavern(page):
     menu = page.locator('#rc-global-menu')
     if menu.get_attribute('aria-hidden') != 'false':
@@ -13,7 +13,7 @@ def leave_tavern(page):
 
 def open_hero_group(page, system):
     leave_tavern(page)
-    parent = {'rewards':'training','specialWeapon':'equipment','commander':'troops','inheritance':'awakening','destiny':'awakening'}.get(system)
+    parent = {'rewards':'training','specialWeapon':'equipment','commander':'troops','destiny':'inheritance'}.get(system)
     button = page.locator(f'.nlh-root .nlh-system-button[data-nlh-target="{system}"]:visible')
     if not button.count() and parent:
         page.locator(f'[data-hero-ux-group-button][data-nlh-target="{parent}"]:visible').click(timeout=10000)

@@ -1,16 +1,16 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "ECONOMY_NATIVE_TARGET_MET_RELEASE_GATE_PENDING",
+  "status": "B03_OPEN_CI868_RECOVERY",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "Exact calibrated economy acceptance and stale timed-production/guide regression oracles",
-  "acceptance": "CI703 90-day native PASS: 587/587 wins, 5/5 Q5+, 2 Q6, zero residuals/errors, 3 reloads; Desktop157 PASS. Combined CI703 FAIL on stale 88/36 oracle; existing regression expectations aligned, final exact-head release still pending.",
-  "known_full_regression": "#693 data/gameplay/Save and guided roadmap/inline/countdown/reload passed before final passive detail FAIL. Desktop #149 PASS. #690 remains last canonical release.",
+  "current_screen": "B03 troop identity and runtime recovery",
+  "acceptance": "CI868 exact evidence fc6c56ca: build and native combat/VFX smoke PASS; seven browser gates FAIL; no current player publication; B03 owner visual acceptance OPEN.",
+  "known_full_regression": "CI868 focused overall FAIL; game/D/publish skipped. Historical release pointers preserved unchanged.",
   "benchmark": "MOBILE_PRIMARY",
-  "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open.",
+  "notes": "Current production evidence is in recovery_20261220; prior economy and release facts are historical, not current visual acceptance.",
   "canonical_candidate": {
     "code_sha": "21e7ab7a4f0d317a3821ed88d35e142f3ffc2784",
     "sha256": "096d4e088b1be18f542c7761b0a17d203d462a67237224b73ca812f5cc2a2cbd",
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "ECONOMY_NATIVE_TARGET_MET_RELEASE_GATE_PENDING"
+    "current_recovery": "B03_OPEN_CI868_RECOVERY"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -85,5 +85,54 @@
     "focused": "CI_693_GAMEPLAY_SAVE_ROADMAP_PASS_PASSIVE_DETAIL_FAIL",
     "classification": "BLOCKED_NOT_PLAYER_DELIVERY",
     "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47781051051/artifacts/16042539756"
+  },
+  "historical_economy_checkpoint": {
+    "status": "ECONOMY_NATIVE_TARGET_MET_RELEASE_GATE_PENDING",
+    "current_screen": "Exact calibrated economy acceptance and stale timed-production/guide regression oracles",
+    "acceptance": "CI703 90-day native PASS: 587/587 wins, 5/5 Q5+, 2 Q6, zero residuals/errors, 3 reloads; Desktop157 PASS. Combined CI703 FAIL on stale 88/36 oracle; existing regression expectations aligned, final exact-head release still pending.",
+    "known_full_regression": "#693 data/gameplay/Save and guided roadmap/inline/countdown/reload passed before final passive detail FAIL. Desktop #149 PASS. #690 remains last canonical release.",
+    "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open."
+  },
+  "recovery_20261220": {
+    "evidence_sha": "fc6c56ca61b83bc3acac4b6d22d42ca9e70306bb",
+    "ci_run": 50521555578,
+    "evidence_artifact": 17324771183,
+    "build": "PASS",
+    "focused": "FAIL",
+    "release": "SKIPPED",
+    "troops": {
+      "catalogue": 225,
+      "exact_runtime_mapping": 219,
+      "shared_ids": [
+        86,
+        199,
+        203,
+        223,
+        224,
+        281
+      ],
+      "asset_acceptance": "OPEN"
+    },
+    "troop_pairs": {
+      "aliases": 373,
+      "resolved": 142,
+      "unresolved": 231,
+      "source_exact": 117,
+      "derived": 25
+    },
+    "visual": "OPEN_NO_CURRENT_PNG_INSPECTION",
+    "repair_candidates": [
+      "ID61 source binding oracle",
+      "six hero group route/oracle",
+      "project rebirth pill art identity and inventory count"
+    ],
+    "remaining": [
+      "recruit Enter focus",
+      "player guide training",
+      "B03 ID18 display parity",
+      "city subviews",
+      "six exact master sources"
+    ],
+    "source_of_truth": "docs/luna-final/NEXT_TASK.md"
   }
 }

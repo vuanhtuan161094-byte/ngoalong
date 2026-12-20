@@ -60,19 +60,19 @@ def run():
      page.screenshot(path=str(ROOT/'qa'/f'A02-display-master-{sid}.png'),full_page=False)
     (ROOT/'qa'/'B03-display-master-receipt.json').write_text(json.dumps(display_receipt,indent=2),encoding='utf-8')
     print("PASS B03 four native master displays",json.dumps(display_receipt,ensure_ascii=False),flush=True)
-    # Native search and preview; representative card must keep its exact source portrait.
+    # ID61 now has a committed exact master; verify both card and stage plus source portrait.
     search.fill("Giáp Bộ");search.press('Tab')
     card=page.locator('#view .nl-a02-card[data-nlc-a02-preview="61"]:visible')
     card.wait_for(timeout=15000)
-    page.wait_for_function("""id=>{const card=[...document.querySelectorAll('.nl-a02-card')].find(x=>x.dataset.nlcA02Preview===id&&x.offsetWidth);const c=card?.querySelector('canvas'),im=card?.querySelector('img.nl-a02-source-portrait');return c?.dataset.a02ArtBinding==='premium-source-family-tier'&&c.dataset.a02Painted==='1'&&c.offsetWidth>0&&im?.dataset.sourceIconId===id&&im.offsetWidth>0&&im.complete&&im.naturalWidth>0;}""",arg="61",timeout=15000)
+    page.wait_for_function("""id=>{const card=[...document.querySelectorAll('.nl-a02-card')].find(x=>x.dataset.nlcA02Preview===id&&x.offsetWidth);const c=card?.querySelector('canvas'),im=card?.querySelector('img.nl-a02-source-portrait');return c?.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02ArtModel==='master_a01_a02_'+id&&c.dataset.a02ArtSourceId===id&&c.dataset.a02Painted==='1'&&c.offsetWidth>0&&im?.dataset.sourceIconId===id&&im.offsetWidth>0&&im.complete&&im.naturalWidth>0;}""",arg="61",timeout=15000)
     card.click()
-    page.wait_for_function("""id=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='premium-source-family-tier'&&c.dataset.a02Painted==='9';}""",arg="61",timeout=15000)
-    assert card.locator('canvas').get_attribute('data-a02-art-model')=="INF04"
-    assert page.locator('.nl-a02-stage canvas[data-a02-troop-id="61"]').get_attribute('data-a02-art-model')=="INF04"
+    page.wait_for_function("""id=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02ArtModel==='master_a01_a02_'+id&&c.dataset.a02Painted==='9';}""",arg="61",timeout=15000)
+    assert card.locator('canvas').get_attribute('data-a02-art-model')=="master_a01_a02_61"
+    assert page.locator('.nl-a02-stage canvas[data-a02-troop-id="61"]').get_attribute('data-a02-art-model')=="master_a01_a02_61"
     state=page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")
     assert state==before,(state,before)
     page.screenshot(path=str(ROOT/'qa'/'A02-representative-and-exact-portrait.png'),full_page=False)
-    print('PASS A02 representative chibi and exact portrait',"61","INF04",flush=True)
+    print("PASS A02 exact master and exact portrait","61","master_a01_a02_61",flush=True)
     for sid,name in (("16","Trùng Thương"),("17","Trùng Kích"),("20","Nỏ Binh")):
      search.fill(name);search.press("Tab")
      card=page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible')

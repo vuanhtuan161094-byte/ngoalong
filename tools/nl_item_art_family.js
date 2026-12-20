@@ -111,6 +111,8 @@
    itemByIdentity.get(key).push(source);
  }
  function projectItemCandidate(rec){
+   // Project-authored rebirth reagent has no asserted Mobile source identity.
+   if(rec.id==='nl-v3-rebirth-pill')return {source:null,kind:null,reason:'PROJECT_ORIGINAL'};
    const matches=itemByIdentity.get(itemIdentity(rec.name,rec.sourceCategory))||[];
    const byLevel=matches.filter(x=>x.level===rec.level);
    const source=matches.length===1?matches[0]:byLevel.length===1?byLevel[0]:null;

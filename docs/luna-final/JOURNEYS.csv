@@ -1,12 +1,12 @@
 id,action,authority,evidence,negative,status
-J01,new save city and upgrade,city engine and shared state,real cost timer output,unaffordable no debit,VERIFY_LIVE
-J02,recruit and train hero,hero catalogue and progression,owned ID and stats,duplicate/locked reject,VERIFY_LIVE
-J03,troop and elite selection,Content C and native P2,real selected hero and combat effect,ineligible blocked,VERIFY_LIVE
-J04,formation and fight,native P2,actual 3x3 battle event clip,invalid sixth or duplicate slot rejected,VERIFY_LIVE
-J05,campaign first clear,reward receipt and Save v5,real cost reward and reload,duplicate reward blocked,VERIFY_LIVE
-J06,shop equip gems and use,inventory engine and item adapter,wallet and P2 stat delta,unknown/invalid not fake,VERIFY_LIVE
-J07,advanced hero book horse child,Content C and P2,actual legal unlock and effects,locked payment denied,VERIFY_LIVE
-J08,weekly quest events world tower,shared Save and settlement,local simulation and receipt,duplicate progress blocked,VERIFY_LIVE
-J09,replay and save transfer,Save v5 native replay,immutable trace and reload,no repeat reward,VERIFY_LIVE
-J10,all semantic screens landscape,fixed window V2,visible actions before after,clipping not acceptable,VERIFY_LIVE
-J11,offline one HTML,canonical generator,exact artifact and browser,unverified not release,VERIFY_LIVE
+J01,new save city and upgrade,city engine and shared state,real cost timer output,unaffordable no debit,PARTIAL_CI868_CITY_SUBVIEWS_FAIL
+J02,recruit and train hero,hero catalogue and progression,owned ID and stats,duplicate/locked reject,PARTIAL_CI868_RECRUIT_ENTER_GUIDE_TRAINING_FAIL
+J03,troop and elite selection,Content C and native P2,real selected hero and combat effect,ineligible blocked,PARTIAL_CI868_ROLL_RELOAD_MAPPING_PASS_ID18_ID61_FAIL
+J04,formation and fight,native P2,actual 3x3 battle event clip,invalid sixth or duplicate slot rejected,PARTIAL_CI868_P2_RENDERER_PASS_FULL_NOT_RUN
+J05,campaign first clear,reward receipt and Save v5,real cost reward and reload,duplicate reward blocked,PARTIAL_CI868_GUIDE_FIRST_CLEAR_PASS_TRAINING_TRANSITION_FAIL
+J06,shop equip gems and use,inventory engine and item adapter,wallet and P2 stat delta,unknown/invalid not fake,PARTIAL_CI868_WAREHOUSE_IDENTITY_FAIL
+J07,advanced hero book horse child,Content C and P2,actual legal unlock and effects,locked payment denied,VERIFY_LIVE_HERO_GROUP_GATE_FAIL
+J08,weekly quest events world tower,shared Save and settlement,local simulation and receipt,duplicate progress blocked,VERIFY_LIVE_NO_NEW_EVIDENCE
+J09,replay and save transfer,Save v5 native replay,immutable trace and reload,no repeat reward,PARTIAL_CI868_ROLL_RELOAD_PASS_FULL_SAVE_TRANSFER_UNVERIFIED
+J10,all semantic screens landscape,fixed window V2,visible actions before after,clipping not acceptable,PARTIAL_CI868_15_CAPTURES_CITY_FAIL_OWNER_OPEN
+J11,offline one HTML,canonical generator,exact artifact and browser,unverified not release,BUILD_PASS_CI868_PUBLISH_SKIPPED

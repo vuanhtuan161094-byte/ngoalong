@@ -2,6 +2,9 @@
 
 **Status: NOT COMPLETE.** [`PRODUCT_AUTHORITY.md`](PRODUCT_AUTHORITY.md) sets Ngọa Long Mobile VNG as the primary product benchmark; classic WEB/China are supplementary, version-scoped references. This checklist describes source/runtime coverage currently present. “Implemented” means only the stated slice exists; it does not mean the game-wide V1 acceptance gate has passed. See [`NL_MOBILE_FEATURE_INVENTORY.md`](NL_MOBILE_FEATURE_INVENTORY.md) for the active Mobile backlog.
 
+## Current evidence overlay — 2026-12-20 (CI868)
+Evidence SHA `fc6c56ca61b83bc3acac4b6d22d42ca9e70306bb`; [run 50521555578](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/50521555578). The table below is historical coverage, not a live release assertion. Current V1 status remains NOT COMPLETE. Build/pinned packs, P2 renderer, original chibi, PREMIUM48 and native four-phase VFX passed; combined focused gate failed, game/D/publish skipped. B03 runtime 225 mapping / 219 exact / 6 shared (86,199,203,223,224,281); 142/373 hero pair aliases resolved, 231 unresolved. Native roll, fee, switch, reload and exact ID16 checks passed; ID18 summary/card/stage parity failed. Warehouse observed 1416 rows, 737 source-ID, 663 crosswalk, 1 shared, 15 representative, all 488 images decode; rebirth pill identity unverified at evidence SHA. City subviews, recruit Enter, guide Training, Barracks ID61, premium hero group, equipment art and native enlist/B03 display gate failed. Current repair changes require a new exact-SHA result. No visual acceptance or new release. See journey ledger and production-state recovery overlay.
+
 ## Status key
 
 - **Verified slice** — exact behavior has focused automated or browser evidence.
