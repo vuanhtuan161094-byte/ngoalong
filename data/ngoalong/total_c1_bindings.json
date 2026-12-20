@@ -1,0 +1,1551 @@
+{
+  "stage": "candidate",
+  "active": false,
+  "order": "row-major zero based",
+  "aliases": {
+    "mobile-vng-equipment-204": "mdt-wiki-index-eq-0197",
+    "mdt-wiki-item-index-55f1eb938f263f33": "1087",
+    "mdt-wiki-item-index-126bc831ad1e1f81-2": "mdt-wiki-item-index-126bc831ad1e1f81",
+    "b_sword": "reuse mobile-vng-equipment-1"
+  },
+  "sheets": {
+    "A05": {
+      "path": "assets/ngoalong/total_c1/A05.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 160,
+      "ordinaryIds": [
+        "27",
+        "74",
+        "147",
+        "163",
+        "184",
+        "238",
+        "281",
+        "298"
+      ],
+      "event": "basic physical contact only",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "frame": 0,
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 1,
+          "frame": 1,
+          "source": {
+            "left": 512,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 2,
+          "frame": 2,
+          "source": {
+            "left": 1024,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 3,
+          "frame": 3,
+          "source": {
+            "left": 1536,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 4,
+          "frame": 4,
+          "source": {
+            "left": 0,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 5,
+          "frame": 5,
+          "source": {
+            "left": 512,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 6,
+          "frame": 6,
+          "source": {
+            "left": 1024,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 7,
+          "frame": 7,
+          "source": {
+            "left": 1536,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 8,
+          "frame": 8,
+          "source": {
+            "left": 0,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 9,
+          "frame": 9,
+          "source": {
+            "left": 512,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 10,
+          "frame": 10,
+          "source": {
+            "left": 1024,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 11,
+          "frame": 11,
+          "source": {
+            "left": 1536,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 12,
+          "frame": 12,
+          "source": {
+            "left": 0,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 13,
+          "frame": 13,
+          "source": {
+            "left": 512,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 14,
+          "frame": 14,
+          "source": {
+            "left": 1024,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 15,
+          "frame": 15,
+          "source": {
+            "left": 1536,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        }
+      ]
+    },
+    "A08": {
+      "path": "assets/ngoalong/total_c1/A08.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 160,
+      "ordinaryIds": [
+        "20",
+        "47",
+        "85",
+        "87",
+        "158",
+        "160",
+        "225",
+        "243",
+        "304",
+        "450"
+      ],
+      "event": "basic physical contact only",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "frame": 0,
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 1,
+          "frame": 1,
+          "source": {
+            "left": 512,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 2,
+          "frame": 2,
+          "source": {
+            "left": 1024,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 3,
+          "frame": 3,
+          "source": {
+            "left": 1536,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 4,
+          "frame": 4,
+          "source": {
+            "left": 0,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 5,
+          "frame": 5,
+          "source": {
+            "left": 512,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 6,
+          "frame": 6,
+          "source": {
+            "left": 1024,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 7,
+          "frame": 7,
+          "source": {
+            "left": 1536,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 8,
+          "frame": 8,
+          "source": {
+            "left": 0,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 9,
+          "frame": 9,
+          "source": {
+            "left": 512,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 10,
+          "frame": 10,
+          "source": {
+            "left": 1024,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 11,
+          "frame": 11,
+          "source": {
+            "left": 1536,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 12,
+          "frame": 12,
+          "source": {
+            "left": 0,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 13,
+          "frame": 13,
+          "source": {
+            "left": 512,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 14,
+          "frame": 14,
+          "source": {
+            "left": 1024,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 15,
+          "frame": 15,
+          "source": {
+            "left": 1536,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        }
+      ]
+    },
+    "A09": {
+      "path": "assets/ngoalong/total_c1/A09.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 160,
+      "ordinaryIds": [
+        "42",
+        "44",
+        "86"
+      ],
+      "event": "basic physical contact only",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "frame": 0,
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 1,
+          "frame": 1,
+          "source": {
+            "left": 512,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 2,
+          "frame": 2,
+          "source": {
+            "left": 1024,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 3,
+          "frame": 3,
+          "source": {
+            "left": 1536,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 4,
+          "frame": 4,
+          "source": {
+            "left": 0,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 5,
+          "frame": 5,
+          "source": {
+            "left": 512,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 6,
+          "frame": 6,
+          "source": {
+            "left": 1024,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 7,
+          "frame": 7,
+          "source": {
+            "left": 1536,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 8,
+          "frame": 8,
+          "source": {
+            "left": 0,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 9,
+          "frame": 9,
+          "source": {
+            "left": 512,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 10,
+          "frame": 10,
+          "source": {
+            "left": 1024,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 11,
+          "frame": 11,
+          "source": {
+            "left": 1536,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 12,
+          "frame": 12,
+          "source": {
+            "left": 0,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 13,
+          "frame": 13,
+          "source": {
+            "left": 512,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 14,
+          "frame": 14,
+          "source": {
+            "left": 1024,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 15,
+          "frame": 15,
+          "source": {
+            "left": 1536,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        }
+      ]
+    },
+    "A10": {
+      "path": "assets/ngoalong/total_c1/A10.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 160,
+      "ordinaryIds": [
+        "45",
+        "91",
+        "207",
+        "284"
+      ],
+      "event": "basic physical contact only",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "cells": [
+        {
+          "index": 0,
+          "frame": 0,
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 1,
+          "frame": 1,
+          "source": {
+            "left": 512,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 2,
+          "frame": 2,
+          "source": {
+            "left": 1024,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 3,
+          "frame": 3,
+          "source": {
+            "left": 1536,
+            "top": 0,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 4,
+          "frame": 4,
+          "source": {
+            "left": 0,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 5,
+          "frame": 5,
+          "source": {
+            "left": 512,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 6,
+          "frame": 6,
+          "source": {
+            "left": 1024,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 7,
+          "frame": 7,
+          "source": {
+            "left": 1536,
+            "top": 512,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 8,
+          "frame": 8,
+          "source": {
+            "left": 0,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 9,
+          "frame": 9,
+          "source": {
+            "left": 512,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 10,
+          "frame": 10,
+          "source": {
+            "left": 1024,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 11,
+          "frame": 11,
+          "source": {
+            "left": 1536,
+            "top": 1024,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 12,
+          "frame": 12,
+          "source": {
+            "left": 0,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 13,
+          "frame": 13,
+          "source": {
+            "left": 512,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 14,
+          "frame": 14,
+          "source": {
+            "left": 1024,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 15,
+          "frame": 15,
+          "source": {
+            "left": 1536,
+            "top": 1536,
+            "width": 512,
+            "height": 512
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        }
+      ]
+    },
+    "AT": {
+      "path": "assets/ngoalong/total_c1/AT.webp",
+      "columns": 3,
+      "rows": 1,
+      "cell": 320,
+      "cells": [
+        {
+          "index": 0,
+          "id": 16,
+          "pose": "attack_contact",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 724,
+            "height": 724
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 1,
+          "id": 17,
+          "pose": "attack_contact",
+          "source": {
+            "left": 724,
+            "top": 0,
+            "width": 724,
+            "height": 724
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 2,
+          "id": 20,
+          "pose": "attack_contact",
+          "source": {
+            "left": 1448,
+            "top": 0,
+            "width": 724,
+            "height": 724
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        }
+      ]
+    },
+    "GEAR": {
+      "path": "assets/ngoalong/total_c1/GEAR.webp",
+      "columns": 5,
+      "rows": 4,
+      "cell": 160,
+      "cells": [
+        {
+          "index": 0,
+          "id": "b_spear",
+          "pose": "icon",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 288,
+            "height": 280
+          },
+          "edgePixels": 2,
+          "status": "HOLD_EDGE"
+        },
+        {
+          "index": 1,
+          "id": "g_sword",
+          "pose": "icon",
+          "source": {
+            "left": 288,
+            "top": 0,
+            "width": 273,
+            "height": 280
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 2,
+          "id": "g_halberd",
+          "pose": "icon",
+          "source": {
+            "left": 561,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 3,
+          "id": "b_armor",
+          "pose": "icon",
+          "source": {
+            "left": 841,
+            "top": 0,
+            "width": 281,
+            "height": 280
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 4,
+          "id": "g_armor",
+          "pose": "icon",
+          "source": {
+            "left": 1122,
+            "top": 0,
+            "width": 280,
+            "height": 280
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 5,
+          "id": "r_armor",
+          "pose": "icon",
+          "source": {
+            "left": 0,
+            "top": 280,
+            "width": 280,
+            "height": 281
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 6,
+          "id": "b_book",
+          "pose": "icon",
+          "source": {
+            "left": 280,
+            "top": 280,
+            "width": 281,
+            "height": 281
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 7,
+          "id": "g_book",
+          "pose": "icon",
+          "source": {
+            "left": 561,
+            "top": 280,
+            "width": 280,
+            "height": 281
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 8,
+          "id": "r_book",
+          "pose": "icon",
+          "source": {
+            "left": 841,
+            "top": 280,
+            "width": 281,
+            "height": 281
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 9,
+          "id": "b_horse",
+          "pose": "icon",
+          "source": {
+            "left": 1122,
+            "top": 280,
+            "width": 280,
+            "height": 281
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 10,
+          "id": "g_horse",
+          "pose": "icon",
+          "source": {
+            "left": 0,
+            "top": 561,
+            "width": 280,
+            "height": 280
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 11,
+          "id": "r_horse",
+          "pose": "icon",
+          "source": {
+            "left": 280,
+            "top": 561,
+            "width": 281,
+            "height": 280
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 12,
+          "id": "b_cloak",
+          "pose": "icon",
+          "source": {
+            "left": 561,
+            "top": 561,
+            "width": 280,
+            "height": 280
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 13,
+          "id": "g_cloak",
+          "pose": "icon",
+          "source": {
+            "left": 841,
+            "top": 561,
+            "width": 281,
+            "height": 280
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 14,
+          "id": "b_shield",
+          "pose": "icon",
+          "source": {
+            "left": 1122,
+            "top": 561,
+            "width": 280,
+            "height": 280
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 15,
+          "id": "g_shield",
+          "pose": "icon",
+          "source": {
+            "left": 0,
+            "top": 841,
+            "width": 280,
+            "height": 281
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 16,
+          "id": "b_banner",
+          "pose": "icon",
+          "source": {
+            "left": 280,
+            "top": 841,
+            "width": 281,
+            "height": 281
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 17,
+          "id": "g_banner",
+          "pose": "icon",
+          "source": {
+            "left": 561,
+            "top": 841,
+            "width": 280,
+            "height": 281
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 18,
+          "id": "mdt-wiki-index-eq-0197",
+          "pose": "icon",
+          "source": {
+            "left": 841,
+            "top": 841,
+            "width": 281,
+            "height": 281
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 19,
+          "id": "mdt-wiki-index-eq-0380",
+          "pose": "icon",
+          "source": {
+            "left": 1122,
+            "top": 841,
+            "width": 280,
+            "height": 281
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        }
+      ]
+    },
+    "OTHER": {
+      "path": "assets/ngoalong/total_c1/OTHER.webp",
+      "columns": 7,
+      "rows": 2,
+      "cell": 160,
+      "cells": [
+        {
+          "index": 0,
+          "id": "mobile-vng-equipment-184",
+          "pose": "icon",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 310,
+            "height": 358
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 1,
+          "id": "1087",
+          "pose": "icon",
+          "source": {
+            "left": 310,
+            "top": 0,
+            "width": 311,
+            "height": 358
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 2,
+          "id": "1133",
+          "pose": "icon",
+          "source": {
+            "left": 621,
+            "top": 0,
+            "width": 320,
+            "height": 358
+          },
+          "edgePixels": 44,
+          "status": "HOLD_EDGE"
+        },
+        {
+          "index": 3,
+          "id": "mat_107",
+          "pose": "icon",
+          "source": {
+            "left": 941,
+            "top": 0,
+            "width": 300,
+            "height": 358
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 4,
+          "id": "res_77",
+          "pose": "icon",
+          "source": {
+            "left": 1241,
+            "top": 0,
+            "width": 312,
+            "height": 358
+          },
+          "edgePixels": 13,
+          "status": "HOLD_EDGE"
+        },
+        {
+          "index": 5,
+          "id": "res_32",
+          "pose": "icon",
+          "source": {
+            "left": 1553,
+            "top": 0,
+            "width": 309,
+            "height": 358
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 6,
+          "id": "res_106",
+          "pose": "icon",
+          "source": {
+            "left": 1862,
+            "top": 0,
+            "width": 310,
+            "height": 358
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 7,
+          "id": "res_103",
+          "pose": "icon",
+          "source": {
+            "left": 0,
+            "top": 358,
+            "width": 284,
+            "height": 366
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 8,
+          "id": "res_90",
+          "pose": "icon",
+          "source": {
+            "left": 284,
+            "top": 358,
+            "width": 324,
+            "height": 366
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 9,
+          "id": "res_78",
+          "pose": "icon",
+          "source": {
+            "left": 608,
+            "top": 358,
+            "width": 323,
+            "height": 366
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 10,
+          "id": "mdt-tem-tiep-te",
+          "pose": "icon",
+          "source": {
+            "left": 931,
+            "top": 358,
+            "width": 310,
+            "height": 366
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 11,
+          "id": "mdt-tinh-khoang",
+          "pose": "icon",
+          "source": {
+            "left": 1241,
+            "top": 358,
+            "width": 310,
+            "height": 366
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 12,
+          "id": "mdt-wiki-item-index-126bc831ad1e1f81",
+          "pose": "icon",
+          "source": {
+            "left": 1551,
+            "top": 358,
+            "width": 313,
+            "height": 366
+          },
+          "edgePixels": 2,
+          "status": "HOLD_EDGE"
+        },
+        {
+          "index": 13,
+          "id": "nl-v3-rebirth-pill",
+          "pose": "icon",
+          "source": {
+            "left": 1864,
+            "top": 358,
+            "width": 308,
+            "height": 366
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        }
+      ]
+    },
+    "SP03": {
+      "path": "assets/ngoalong/total_c1/SP03.webp",
+      "columns": 2,
+      "rows": 1,
+      "cell": 320,
+      "cells": [
+        {
+          "index": 0,
+          "id": 86,
+          "pose": "idle_00",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 887,
+            "height": 887
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 1,
+          "id": 86,
+          "pose": "attack_contact",
+          "source": {
+            "left": 887,
+            "top": 0,
+            "width": 887,
+            "height": 887
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        }
+      ]
+    },
+    "SP05": {
+      "path": "assets/ngoalong/total_c1/SP05.webp",
+      "columns": 4,
+      "rows": 2,
+      "cell": 320,
+      "cells": [
+        {
+          "index": 0,
+          "id": 199,
+          "pose": "idle_00",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 432,
+            "height": 443
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 1,
+          "id": 199,
+          "pose": "attack_contact",
+          "source": {
+            "left": 432,
+            "top": 0,
+            "width": 455,
+            "height": 443
+          },
+          "edgePixels": 2,
+          "status": "HOLD_EDGE"
+        },
+        {
+          "index": 2,
+          "id": 203,
+          "pose": "idle_00",
+          "source": {
+            "left": 887,
+            "top": 0,
+            "width": 441,
+            "height": 443
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 3,
+          "id": 203,
+          "pose": "attack_contact",
+          "source": {
+            "left": 1328,
+            "top": 0,
+            "width": 446,
+            "height": 443
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 4,
+          "id": 223,
+          "pose": "idle_00",
+          "source": {
+            "left": 0,
+            "top": 443,
+            "width": 406,
+            "height": 444
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 5,
+          "id": 223,
+          "pose": "attack_contact",
+          "source": {
+            "left": 406,
+            "top": 443,
+            "width": 467,
+            "height": 444
+          },
+          "edgePixels": 8,
+          "status": "HOLD_EDGE"
+        },
+        {
+          "index": 6,
+          "id": 224,
+          "pose": "idle_00",
+          "source": {
+            "left": 873,
+            "top": 443,
+            "width": 438,
+            "height": 444
+          },
+          "edgePixels": 7,
+          "status": "HOLD_EDGE"
+        },
+        {
+          "index": 7,
+          "id": 224,
+          "pose": "attack_contact",
+          "source": {
+            "left": 1311,
+            "top": 443,
+            "width": 463,
+            "height": 444
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        }
+      ]
+    },
+    "SP06": {
+      "path": "assets/ngoalong/total_c1/SP06.webp",
+      "columns": 2,
+      "rows": 1,
+      "cell": 320,
+      "cells": [
+        {
+          "index": 0,
+          "id": 281,
+          "pose": "idle_00",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 887,
+            "height": 887
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        },
+        {
+          "index": 1,
+          "id": 281,
+          "pose": "attack_contact",
+          "source": {
+            "left": 887,
+            "top": 0,
+            "width": 887,
+            "height": 887
+          },
+          "edgePixels": 0,
+          "status": "CANDIDATE"
+        }
+      ]
+    }
+  }
+}

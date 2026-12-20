@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C1",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "A05",
+      "master": {
+        "path": "source_archive/ngoalong/total_c1/A05.png",
+        "sha256": "88258b545aa80f4f8f7a24ce80611c97ae5cc019dc25f2354ebe0fbeb7472284",
+        "kind": "original",
+        "provenance": "Original deterministic Canvas VFX, C1"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c1/A05.webp",
+          "sha256": "72f81077802fc4a8ae1f571bdd090e9891585f9abc1eb5867907fab40b6adfaf"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c1_bindings.json",
+          "sha256": "5aaffc46f20bf87538a977d8b4878439430d2f0896e4e1ea177eb2377e0fe1fc",
+          "token": "assets/ngoalong/total_c1/A05.webp"
+        }
+      ]
+    },
+    {
+      "id": "A08",
+      "master": {
+        "path": "source_archive/ngoalong/total_c1/A08.png",
+        "sha256": "426bc98c713df66995d175e30c0eb827bca2b9923189a0802cf137e6ee46695d",
+        "kind": "original",
+        "provenance": "Original deterministic Canvas VFX, C1"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c1/A08.webp",
+          "sha256": "b92bdbef19e93f6314df4b231286bc75255a8392970e9bab74914efd447fc5f0"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c1_bindings.json",
+          "sha256": "5aaffc46f20bf87538a977d8b4878439430d2f0896e4e1ea177eb2377e0fe1fc",
+          "token": "assets/ngoalong/total_c1/A08.webp"
+        }
+      ]
+    },
+    {
+      "id": "A09",
+      "master": {
+        "path": "source_archive/ngoalong/total_c1/A09.png",
+        "sha256": "2ed7f305ac25d5a10ed764e8fbf42cf18ce29adcc484b6f0c473d28dd127994d",
+        "kind": "original",
+        "provenance": "Original deterministic Canvas VFX, C1"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c1/A09.webp",
+          "sha256": "a1d4dbf2429e4e134ed6d1e677e636818b35af9d214acb9dbd0f44c91fc35f7d"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c1_bindings.json",
+          "sha256": "5aaffc46f20bf87538a977d8b4878439430d2f0896e4e1ea177eb2377e0fe1fc",
+          "token": "assets/ngoalong/total_c1/A09.webp"
+        }
+      ]
+    },
+    {
+      "id": "A10",
+      "master": {
+        "path": "source_archive/ngoalong/total_c1/A10.png",
+        "sha256": "7daefa8bd3c446413df1e22d2bc49bf0aba0d9cc7c5d42c7878b29dbf927b250",
+        "kind": "original",
+        "provenance": "Original deterministic Canvas VFX, C1"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c1/A10.webp",
+          "sha256": "9f9739a3e5066f0b72f24667692d730954177f9a80b8605bc686e1f508c9e0f9"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c1_bindings.json",
+          "sha256": "5aaffc46f20bf87538a977d8b4878439430d2f0896e4e1ea177eb2377e0fe1fc",
+          "token": "assets/ngoalong/total_c1/A10.webp"
+        }
+      ]
+    },
+    {
+      "id": "AT",
+      "master": {
+        "path": "source_archive/ngoalong/total_c1/AT.png",
+        "sha256": "bc3d7d123e244aa0f65642e0f3e7925f754ee0b6e99c1a4f54e71ab42b7813c0",
+        "kind": "original",
+        "provenance": "Original ImageGen C1. Wide 3 columns one row. Exactly three ATTACK CONTACT poses. Use provided three idle designs in order, preserve every helmet and green plume, scale, face, weapon and clothing. 1 low extended straight spear thrust, 2 two handed sweeping halberd strike, 3 crossbow raised firing horizontally right. No additional soldiers."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c1/AT.webp",
+          "sha256": "812bd460c42237f096d0c68fead20b17af1aa9b1adb54e5bd5f0ba673b3c000b"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c1_bindings.json",
+          "sha256": "5aaffc46f20bf87538a977d8b4878439430d2f0896e4e1ea177eb2377e0fe1fc",
+          "token": "assets/ngoalong/total_c1/AT.webp"
+        }
+      ]
+    },
+    {
+      "id": "GEAR",
+      "master": {
+        "path": "source_archive/ngoalong/total_c1/GEAR.png",
+        "sha256": "53d5123fa122d8758e487a645be52d2a5ca7e4bf0bdfac8a31e2c1bed8078046",
+        "kind": "original",
+        "provenance": "Original ImageGen C1. 5 columns 4 rows exactly 20 separate inventory icons, each centered in equal imaginary cell. Row1 long spear, azure straight sword, ornate crescent halberd, leather cuirass, dark iron cuirass. Row2 dragon scale cuirass, plain bamboo military book, teal silk bound Taoist scripture, midnight seven-star book, chestnut horse head. Row3 black horse white blaze, fiery red horse, simple blue cloak, scarlet flame mantle, small round shield. Row4 ornate heavenly bronze shield, bronze split tiger tally, gold celestial command seal, imperial jade dragon seal, leopard pattern bound book."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c1/GEAR.webp",
+          "sha256": "ca04e22a08cd48b1bfabe482a2f32242ab31d58c7670c9e6b96eae8c59f25a7f"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c1_bindings.json",
+          "sha256": "5aaffc46f20bf87538a977d8b4878439430d2f0896e4e1ea177eb2377e0fe1fc",
+          "token": "assets/ngoalong/total_c1/GEAR.webp"
+        }
+      ]
+    },
+    {
+      "id": "OTHER",
+      "master": {
+        "path": "source_archive/ngoalong/total_c1/OTHER.png",
+        "sha256": "c1aceac273d0194a87648e5a620ddcb890f630eaadeb2e5756d2361560ceba77",
+        "kind": "original",
+        "provenance": "Original ImageGen C1. Exactly 7 columns 2 rows wide sheet of 14 inventory icons. Row1 polished green jade pendant, violet enlightenment gift chest, bronze smithing chest with hammer, fragment of torn bamboo manual, crimson contribution badge, ornate blue merit medal, gold rolled campaign scroll. Row2 mysterious torn blue scroll fragment, imperial golden banner, provision sack, iron supply voucher, faceted blue forging ore, little pile of red grinding sand, radiant red rebirth pill with gold filigree."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c1/OTHER.webp",
+          "sha256": "ee72a2fbb0c65809dd6c46443759e29ff0be439eeade068cc0e2582dd2a4c4d1"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c1_bindings.json",
+          "sha256": "5aaffc46f20bf87538a977d8b4878439430d2f0896e4e1ea177eb2377e0fe1fc",
+          "token": "assets/ngoalong/total_c1/OTHER.webp"
+        }
+      ]
+    },
+    {
+      "id": "SP03",
+      "master": {
+        "path": "source_archive/ngoalong/total_c1/SP03.png",
+        "sha256": "6e7537b9ef4e0d4da07438edcb1f5e020922cb126d7dc7b1cc3b5567d1fcae90",
+        "kind": "original",
+        "provenance": "Original ImageGen C1. Wide 2 columns 1 row. One identical male anthropomorphic red fox scout in both cells, russet muzzle, ears, one bushy white-tipped tail, jade lamellar leather, wielding a sharp silver crescent throwing boomerang. Left idle holding crescent, right dynamic forward throw crescent still at fingertips."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c1/SP03.webp",
+          "sha256": "b20377ebb0b0610fb550d2762180c3118448063a1e686632132062fcbc3aa7bb"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c1_bindings.json",
+          "sha256": "5aaffc46f20bf87538a977d8b4878439430d2f0896e4e1ea177eb2377e0fe1fc",
+          "token": "assets/ngoalong/total_c1/SP03.webp"
+        }
+      ]
+    },
+    {
+      "id": "SP05",
+      "master": {
+        "path": "source_archive/ngoalong/total_c1/SP05.png",
+        "sha256": "37cabcb21230793b4243cab9da1e7336cff5d89ee77806bac3a034c844311d3c",
+        "kind": "original",
+        "provenance": "Original ImageGen C1. Square, exactly 4 columns 2 rows, eight equal cells. Each adjacent pair same design, left idle and right lunging attack contact. Tier 5 living armor with jade spirit cores. Row 1 first pair standing lion-headed fiery red spear infantry with flame mane, spear thrust. Row 1 second pair ember armored woman on red warhorse with curved saber slashing. Row 2 first pair celestial male on white porcelain armored horse with sky blue spear thrust. Row 2 second pair female lancer on six-legged turquoise horned celestial tiger beast, same six legs and chassis both poses."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c1/SP05.webp",
+          "sha256": "771eb9b403426444af8ead9104d51706fc2f6dadaa2b65317382b7308da967f8"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c1_bindings.json",
+          "sha256": "5aaffc46f20bf87538a977d8b4878439430d2f0896e4e1ea177eb2377e0fe1fc",
+          "token": "assets/ngoalong/total_c1/SP05.webp"
+        }
+      ]
+    },
+    {
+      "id": "SP06",
+      "master": {
+        "path": "source_archive/ngoalong/total_c1/SP06.png",
+        "sha256": "0ef8baabed3aec9e0e8a115839a80790436fe286e2d9c80f1bbb34a3153f4f36",
+        "kind": "original",
+        "provenance": "Original ImageGen C1. Wide 2 columns 1 row. Two poses of identical tier 6 granite stone spirit rider wielding giant ornate bronze warhammer mounted on the SAME heavy four-legged armored black rhino with one ivory horn and red harness. Left idle, right smashing hammer forward. Keep full identical rhino anatomy."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c1/SP06.webp",
+          "sha256": "2e75ceed51fbc69ac7621fee0e689ad7f65a724671df92298884ecf315ab7a9f"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c1_bindings.json",
+          "sha256": "5aaffc46f20bf87538a977d8b4878439430d2f0896e4e1ea177eb2377e0fe1fc",
+          "token": "assets/ngoalong/total_c1/SP06.webp"
+        }
+      ]
+    }
+  ]
+}

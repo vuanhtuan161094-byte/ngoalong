@@ -1,0 +1,482 @@
+[
+  {
+    "id": "A01",
+    "name": "Kiếm trảm",
+    "status": "REUSE_REVIEW",
+    "reference": "blade"
+  },
+  {
+    "id": "A02",
+    "name": "Đao trảm",
+    "status": "REUSE_REVIEW",
+    "reference": "blade"
+  },
+  {
+    "id": "A03",
+    "name": "Thương đâm",
+    "status": "REUSE_REVIEW",
+    "reference": "spear"
+  },
+  {
+    "id": "A04",
+    "name": "Phương thiên kích",
+    "status": "REUSE_REVIEW",
+    "reference": "spear"
+  },
+  {
+    "id": "A05",
+    "name": "Chùy đập",
+    "status": "RENDERED_CANDIDATE",
+    "reference": "-"
+  },
+  {
+    "id": "A06",
+    "name": "Song đao",
+    "status": "REUSE_REVIEW",
+    "reference": "blade"
+  },
+  {
+    "id": "A07",
+    "name": "Tên bay",
+    "status": "REUSE_REVIEW",
+    "reference": "arrow"
+  },
+  {
+    "id": "A08",
+    "name": "Nỏ tiễn",
+    "status": "RENDERED_CANDIDATE",
+    "reference": "-"
+  },
+  {
+    "id": "A09",
+    "name": "Phi tiêu",
+    "status": "RENDERED_CANDIDATE",
+    "reference": "-"
+  },
+  {
+    "id": "A10",
+    "name": "Đạn pháo",
+    "status": "RENDERED_CANDIDATE",
+    "reference": "-"
+  },
+  {
+    "id": "A11",
+    "name": "Kỵ binh xung phong",
+    "status": "REUSE_REVIEW",
+    "reference": "charge"
+  },
+  {
+    "id": "A12",
+    "name": "Linh thú vồ",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "A13",
+    "name": "Trảo kích",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "A14",
+    "name": "Thuẫn kích",
+    "status": "REUSE_REVIEW",
+    "reference": "guard"
+  },
+  {
+    "id": "A15",
+    "name": "Sóng âm",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "A16",
+    "name": "Va chạm giáp",
+    "status": "REUSE_REVIEW",
+    "reference": "infantry"
+  },
+  {
+    "id": "B01",
+    "name": "Hỏa cầu",
+    "status": "REUSE_REVIEW",
+    "reference": "fire"
+  },
+  {
+    "id": "B02",
+    "name": "Hỏa long",
+    "status": "REUSE_REVIEW",
+    "reference": "fire"
+  },
+  {
+    "id": "B03",
+    "name": "Hỏa vũ",
+    "status": "REUSE_REVIEW",
+    "reference": "fire"
+  },
+  {
+    "id": "B04",
+    "name": "Biển lửa",
+    "status": "REUSE_REVIEW",
+    "reference": "fire"
+  },
+  {
+    "id": "B05",
+    "name": "Thủy long",
+    "status": "REUSE_REVIEW",
+    "reference": "water"
+  },
+  {
+    "id": "B06",
+    "name": "Băng tiễn",
+    "status": "REUSE_REVIEW",
+    "reference": "water"
+  },
+  {
+    "id": "B07",
+    "name": "Đóng băng",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "B08",
+    "name": "Thủy triều",
+    "status": "REUSE_REVIEW",
+    "reference": "water"
+  },
+  {
+    "id": "B09",
+    "name": "Lôi kích",
+    "status": "REUSE_REVIEW",
+    "reference": "lightning"
+  },
+  {
+    "id": "B10",
+    "name": "Lôi cầu",
+    "status": "REUSE_REVIEW",
+    "reference": "lightning"
+  },
+  {
+    "id": "B11",
+    "name": "Liên hoàn lôi",
+    "status": "REUSE_REVIEW",
+    "reference": "lightning"
+  },
+  {
+    "id": "B12",
+    "name": "Lôi trận",
+    "status": "REUSE_REVIEW",
+    "reference": "lightning"
+  },
+  {
+    "id": "B13",
+    "name": "Độc vụ",
+    "status": "REUSE_REVIEW",
+    "reference": "poison"
+  },
+  {
+    "id": "B14",
+    "name": "Độc bạo",
+    "status": "REUSE_REVIEW",
+    "reference": "poison"
+  },
+  {
+    "id": "B15",
+    "name": "Ám kích",
+    "status": "REUSE_REVIEW",
+    "reference": "curse"
+  },
+  {
+    "id": "B16",
+    "name": "Nguyền rủa",
+    "status": "REUSE_REVIEW",
+    "reference": "curse"
+  },
+  {
+    "id": "C01",
+    "name": "Hồi máu",
+    "status": "REUSE_REVIEW",
+    "reference": "heal"
+  },
+  {
+    "id": "C02",
+    "name": "Hút máu",
+    "status": "REUSE_REVIEW",
+    "reference": "lifesteal"
+  },
+  {
+    "id": "C03",
+    "name": "Khiên bảo hộ",
+    "status": "REUSE_REVIEW",
+    "reference": "guard"
+  },
+  {
+    "id": "C04",
+    "name": "Miễn thương",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "C05",
+    "name": "Tăng sĩ khí",
+    "status": "REUSE_REVIEW",
+    "reference": "TX_shiqi_BUFF"
+  },
+  {
+    "id": "C06",
+    "name": "Giảm sĩ khí",
+    "status": "REUSE_REVIEW",
+    "reference": "TX_yayi_BUFF"
+  },
+  {
+    "id": "C07",
+    "name": "Cường công",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "C08",
+    "name": "Cuồng nộ",
+    "status": "REUSE_REVIEW",
+    "reference": "rage"
+  },
+  {
+    "id": "C09",
+    "name": "Suy yếu",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "C10",
+    "name": "Phá giáp",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "C11",
+    "name": "Thiêu đốt",
+    "status": "REUSE_REVIEW",
+    "reference": "burn"
+  },
+  {
+    "id": "C12",
+    "name": "Trúng độc",
+    "status": "REUSE_REVIEW",
+    "reference": "poison"
+  },
+  {
+    "id": "C13",
+    "name": "Choáng",
+    "status": "REUSE_REVIEW",
+    "reference": "daze"
+  },
+  {
+    "id": "C14",
+    "name": "Hỗn loạn",
+    "status": "REUSE_REVIEW",
+    "reference": "confusion"
+  },
+  {
+    "id": "C15",
+    "name": "Thanh tẩy",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "C16",
+    "name": "Phản kích",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "D01",
+    "name": "Thanh Long",
+    "status": "REUSE_REVIEW",
+    "reference": "dragon"
+  },
+  {
+    "id": "D02",
+    "name": "Hỏa Phượng",
+    "status": "REUSE_REVIEW",
+    "reference": "fire"
+  },
+  {
+    "id": "D03",
+    "name": "Bạch Hổ",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "D04",
+    "name": "Huyền Vũ",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "D05",
+    "name": "Vạn Kiếm",
+    "status": "REUSE_REVIEW",
+    "reference": "blade"
+  },
+  {
+    "id": "D06",
+    "name": "Thần Thương",
+    "status": "REUSE_REVIEW",
+    "reference": "spear"
+  },
+  {
+    "id": "D07",
+    "name": "Thiên Kích",
+    "status": "REUSE_REVIEW",
+    "reference": "blade"
+  },
+  {
+    "id": "D08",
+    "name": "Cự Chùy",
+    "status": "REUSE_REVIEW",
+    "reference": "A05"
+  },
+  {
+    "id": "D09",
+    "name": "Bát Quái",
+    "status": "REUSE_REVIEW",
+    "reference": "strategy"
+  },
+  {
+    "id": "D10",
+    "name": "Phong Ấn",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "D11",
+    "name": "Triệu Hồi",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "D12",
+    "name": "Thiên Trận",
+    "status": "REUSE_REVIEW",
+    "reference": "strategy"
+  },
+  {
+    "id": "D13",
+    "name": "Linh pháo",
+    "status": "REUSE_REVIEW",
+    "reference": "A10"
+  },
+  {
+    "id": "D14",
+    "name": "Khôi lỗi",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "D15",
+    "name": "Thần thú xung kích",
+    "status": "REUSE_REVIEW",
+    "reference": "charge"
+  },
+  {
+    "id": "D16",
+    "name": "Linh năng bộc phát",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E01",
+    "name": "Cường hóa",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E02",
+    "name": "Rèn đúc",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E03",
+    "name": "Giác ngộ",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E04",
+    "name": "Tinh luyện",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E05",
+    "name": "Chuyên vũ",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E06",
+    "name": "Thăng phẩm",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E07",
+    "name": "Tiến hóa",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E08",
+    "name": "Kích hoạt bộ",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E09",
+    "name": "Phẩm thấp",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E10",
+    "name": "Phẩm trung",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E11",
+    "name": "Phẩm cao",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E12",
+    "name": "Thần phẩm",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E13",
+    "name": "Nhận trang bị hiếm",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E14",
+    "name": "Mở rương",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E15",
+    "name": "Tăng cấp",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  },
+  {
+    "id": "E16",
+    "name": "Chuyển sinh",
+    "status": "NEEDS_EVENT_AND_SOURCE_REVIEW",
+    "reference": "-"
+  }
+]
