@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C20a",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C20a_FORMATION",
+      "master": {
+        "path": "source_archive/ngoalong/total_c20a/FORMATION.png",
+        "sha256": "560f2249c2aff8e3c555a93851656fa2ca8d6554889cfeb8af0cff034fdc3dc6",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, FORMATION"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c20a/FORMATION.webp",
+          "sha256": "a905c514f3974be3f2416ab0d700fe76b433c085a24fa77de5a765c03ed9568b"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c20a_bindings.json",
+          "token": "assets/ngoalong/total_c20a/FORMATION.webp",
+          "sha256": "68d371055eab630db7b7abfd67b6de6e5ef9bb046c393a1a4126d58a017acd41"
+        }
+      ]
+    },
+    {
+      "id": "C20a_JOURNAL",
+      "master": {
+        "path": "source_archive/ngoalong/total_c20a/JOURNAL.png",
+        "sha256": "71e20303eb6ed3f971d7a035f81001515b36717ea9722e52b6aa846372d24716",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, JOURNAL"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c20a/JOURNAL.webp",
+          "sha256": "c5ce97b758e7a4152e8c1c88a748fe6f7d06b097e20af03044ea46a9829e78dc"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c20a_bindings.json",
+          "token": "assets/ngoalong/total_c20a/JOURNAL.webp",
+          "sha256": "68d371055eab630db7b7abfd67b6de6e5ef9bb046c393a1a4126d58a017acd41"
+        }
+      ]
+    },
+    {
+      "id": "C20a_QUESTS",
+      "master": {
+        "path": "source_archive/ngoalong/total_c20a/QUESTS.png",
+        "sha256": "1b54eb491ad2b1cf1dcfc50935b59a2bf1304f9a1aa8d5697eecfd01db289a59",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, QUESTS"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c20a/QUESTS.webp",
+          "sha256": "584b397101eb7f7b338013bda77a7d8af4cebe683a12ea70d467a699ca9acb39"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c20a_bindings.json",
+          "token": "assets/ngoalong/total_c20a/QUESTS.webp",
+          "sha256": "68d371055eab630db7b7abfd67b6de6e5ef9bb046c393a1a4126d58a017acd41"
+        }
+      ]
+    },
+    {
+      "id": "C20a_REPLAYS",
+      "master": {
+        "path": "source_archive/ngoalong/total_c20a/REPLAYS.png",
+        "sha256": "38b3e4abffb4adc3001ca2fc1a8cebf5a9f01ea438c3c8f42b03186a0bc14463",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, REPLAYS"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c20a/REPLAYS.webp",
+          "sha256": "9fe38408655164cddf0e890e3c58e93baf8e3edd3c970faa194d5b3b8039a383"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c20a_bindings.json",
+          "token": "assets/ngoalong/total_c20a/REPLAYS.webp",
+          "sha256": "68d371055eab630db7b7abfd67b6de6e5ef9bb046c393a1a4126d58a017acd41"
+        }
+      ]
+    }
+  ]
+}
