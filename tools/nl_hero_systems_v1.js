@@ -1066,9 +1066,11 @@ function nlhB04UnownedPopup(h,hero,labels,status,current,cost){
 function nlhRecruitPanel(){
  const all=nlhRecruitRows(),q=nlhRecruitSearchKey(nlhRecruitQuery);
  const rows=all.filter(h=>(nlhRecruitMethod==='all'||(nlhRecruitMethod==='source'?h.canonicalSource:nlhRecruitMethod==='legacy'?h.legacyRoute:nlhRecruitMethod==='guide'?h.adapter==='guide':h.method===nlhRecruitMethod))&&nlhRecruitMatchesAvailability(h)&&nlhRecruitSearchKey([h.id,h.name,h.faction].join(' ')).includes(q));
+ // Exact stable-ID query has precedence over substring matches within the existing filter.
+ if(q)rows.sort((a,b)=>Number(nlhRecruitSearchKey(b.id)===q)-Number(nlhRecruitSearchKey(a.id)===q));
  const size=3,count=Math.max(1,Math.ceil(rows.length/size));nlhRecruitPage=Math.max(0,Math.min(count-1,nlhRecruitPage));
  const visible=rows.slice(nlhRecruitPage*size,nlhRecruitPage*size+size);
- const focus=visible.find(h=>h.id===nlhRecruitFocus)||visible.find(h=>h.enabled)||visible.find(h=>!h.owned)||visible[0];
+ const focus=visible.find(h=>h.id===nlhRecruitFocus)||visible.find(h=>q&&nlhRecruitSearchKey(h.id)===q)||visible.find(h=>h.enabled)||visible.find(h=>!h.owned)||visible[0];
  nlhRecruitFocus=focus?.id||'';
  const labels={all:'Tất cả',story:'Phó bản',renown:'Uy danh',tavern:'Hội đàm',tower:'Tháp Thí Luyện',voucher:'Tín Vật',arena:'Đấu Trường',guide:'Cẩm nang (chưa có đường nguồn)',source:'Điều kiện nguồn',legacy:'Đường tương thích'};
  const status=h=>h.owned?'Đã sở hữu':h.method==='voucher'?'Cần Tín Vật':game.silver<h.silver?'Thiếu Bạc':!h.ready?'Chưa đủ điều kiện':h.enabled?'Có thể chiêu mộ':'Tạm khóa';

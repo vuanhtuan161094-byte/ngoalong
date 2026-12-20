@@ -4663,7 +4663,39 @@
       "assetLayers": {
         "master": {
           "status": "UNLOCATED",
-          "asset": null
+          "asset": null,
+          "sourceAtlas": {
+            "status": "ADMITTED_ORIGINAL_ATLAS_REFERENCES",
+            "poses": {
+              "idle_00": {
+                "masterPath": "source_archive/ngoalong/total_c1/SP03.png",
+                "masterSha256": "6e7537b9ef4e0d4da07438edcb1f5e020922cb126d7dc7b1cc3b5567d1fcae90",
+                "derivativePath": "assets/ngoalong/total_c1/SP03.webp",
+                "derivativeSha256": "b20377ebb0b0610fb550d2762180c3118448063a1e686632132062fcbc3aa7bb",
+                "index": 0,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c1_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              },
+              "attack_contact": {
+                "masterPath": "source_archive/ngoalong/total_c1/SP03.png",
+                "masterSha256": "6e7537b9ef4e0d4da07438edcb1f5e020922cb126d7dc7b1cc3b5567d1fcae90",
+                "derivativePath": "assets/ngoalong/total_c1/SP03.webp",
+                "derivativeSha256": "b20377ebb0b0610fb550d2762180c3118448063a1e686632132062fcbc3aa7bb",
+                "index": 1,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c1_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              }
+            },
+            "note": "Original atlas registered in existing C1/C3 batches; isolated master and runtime Beauty Gate not accepted. Historical UNLOCATED status refers to separate per-ID master."
+          }
         },
         "display": {
           "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
@@ -9502,7 +9534,39 @@
       "assetLayers": {
         "master": {
           "status": "UNLOCATED",
-          "asset": null
+          "asset": null,
+          "sourceAtlas": {
+            "status": "ADMITTED_ORIGINAL_ATLAS_REFERENCES",
+            "poses": {
+              "idle_00": {
+                "masterPath": "source_archive/ngoalong/total_c3/PAIR.png",
+                "masterSha256": "8e795c7856a5745ee25c4825024269837ae78e4b637542e83e672bee66416c81",
+                "derivativePath": "assets/ngoalong/total_c3/PAIR.webp",
+                "derivativeSha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+                "index": 0,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c3_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              },
+              "attack_contact": {
+                "masterPath": "source_archive/ngoalong/total_c3/PAIR.png",
+                "masterSha256": "8e795c7856a5745ee25c4825024269837ae78e4b637542e83e672bee66416c81",
+                "derivativePath": "assets/ngoalong/total_c3/PAIR.webp",
+                "derivativeSha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+                "index": 1,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c3_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              }
+            },
+            "note": "Original atlas registered in existing C1/C3 batches; isolated master and runtime Beauty Gate not accepted. Historical UNLOCATED status refers to separate per-ID master."
+          }
         },
         "display": {
           "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
@@ -9856,7 +9920,39 @@
       "assetLayers": {
         "master": {
           "status": "UNLOCATED",
-          "asset": null
+          "asset": null,
+          "sourceAtlas": {
+            "status": "ADMITTED_ORIGINAL_ATLAS_REFERENCES",
+            "poses": {
+              "idle_00": {
+                "masterPath": "source_archive/ngoalong/total_c1/SP05.png",
+                "masterSha256": "37cabcb21230793b4243cab9da1e7336cff5d89ee77806bac3a034c844311d3c",
+                "derivativePath": "assets/ngoalong/total_c1/SP05.webp",
+                "derivativeSha256": "771eb9b403426444af8ead9104d51706fc2f6dadaa2b65317382b7308da967f8",
+                "index": 2,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c1_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              },
+              "attack_contact": {
+                "masterPath": "source_archive/ngoalong/total_c1/SP05.png",
+                "masterSha256": "37cabcb21230793b4243cab9da1e7336cff5d89ee77806bac3a034c844311d3c",
+                "derivativePath": "assets/ngoalong/total_c1/SP05.webp",
+                "derivativeSha256": "771eb9b403426444af8ead9104d51706fc2f6dadaa2b65317382b7308da967f8",
+                "index": 3,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c1_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              }
+            },
+            "note": "Original atlas registered in existing C1/C3 batches; isolated master and runtime Beauty Gate not accepted. Historical UNLOCATED status refers to separate per-ID master."
+          }
         },
         "display": {
           "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
@@ -10953,7 +11049,39 @@
       "assetLayers": {
         "master": {
           "status": "UNLOCATED",
-          "asset": null
+          "asset": null,
+          "sourceAtlas": {
+            "status": "ADMITTED_ORIGINAL_ATLAS_REFERENCES",
+            "poses": {
+              "idle_00": {
+                "masterPath": "source_archive/ngoalong/total_c3/PAIR.png",
+                "masterSha256": "8e795c7856a5745ee25c4825024269837ae78e4b637542e83e672bee66416c81",
+                "derivativePath": "assets/ngoalong/total_c3/PAIR.webp",
+                "derivativeSha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+                "index": 2,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c3_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              },
+              "attack_contact": {
+                "masterPath": "source_archive/ngoalong/total_c3/PAIR.png",
+                "masterSha256": "8e795c7856a5745ee25c4825024269837ae78e4b637542e83e672bee66416c81",
+                "derivativePath": "assets/ngoalong/total_c3/PAIR.webp",
+                "derivativeSha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+                "index": 3,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c3_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              }
+            },
+            "note": "Original atlas registered in existing C1/C3 batches; isolated master and runtime Beauty Gate not accepted. Historical UNLOCATED status refers to separate per-ID master."
+          }
         },
         "display": {
           "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
@@ -11019,7 +11147,39 @@
       "assetLayers": {
         "master": {
           "status": "UNLOCATED",
-          "asset": null
+          "asset": null,
+          "sourceAtlas": {
+            "status": "ADMITTED_ORIGINAL_ATLAS_REFERENCES",
+            "poses": {
+              "idle_00": {
+                "masterPath": "source_archive/ngoalong/total_c3/PAIR.png",
+                "masterSha256": "8e795c7856a5745ee25c4825024269837ae78e4b637542e83e672bee66416c81",
+                "derivativePath": "assets/ngoalong/total_c3/PAIR.webp",
+                "derivativeSha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+                "index": 4,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c3_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              },
+              "attack_contact": {
+                "masterPath": "source_archive/ngoalong/total_c3/PAIR.png",
+                "masterSha256": "8e795c7856a5745ee25c4825024269837ae78e4b637542e83e672bee66416c81",
+                "derivativePath": "assets/ngoalong/total_c3/PAIR.webp",
+                "derivativeSha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+                "index": 5,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c3_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              }
+            },
+            "note": "Original atlas registered in existing C1/C3 batches; isolated master and runtime Beauty Gate not accepted. Historical UNLOCATED status refers to separate per-ID master."
+          }
         },
         "display": {
           "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",
@@ -13610,7 +13770,39 @@
       "assetLayers": {
         "master": {
           "status": "UNLOCATED",
-          "asset": null
+          "asset": null,
+          "sourceAtlas": {
+            "status": "ADMITTED_ORIGINAL_ATLAS_REFERENCES",
+            "poses": {
+              "idle_00": {
+                "masterPath": "source_archive/ngoalong/total_c1/SP06.png",
+                "masterSha256": "0ef8baabed3aec9e0e8a115839a80790436fe286e2d9c80f1bbb34a3153f4f36",
+                "derivativePath": "assets/ngoalong/total_c1/SP06.webp",
+                "derivativeSha256": "2e75ceed51fbc69ac7621fee0e689ad7f65a724671df92298884ecf315ab7a9f",
+                "index": 0,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c1_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              },
+              "attack_contact": {
+                "masterPath": "source_archive/ngoalong/total_c1/SP06.png",
+                "masterSha256": "0ef8baabed3aec9e0e8a115839a80790436fe286e2d9c80f1bbb34a3153f4f36",
+                "derivativePath": "assets/ngoalong/total_c1/SP06.webp",
+                "derivativeSha256": "2e75ceed51fbc69ac7621fee0e689ad7f65a724671df92298884ecf315ab7a9f",
+                "index": 1,
+                "cell": [
+                  320,
+                  320
+                ],
+                "manifest": "data/ngoalong/total_c1_bindings.json",
+                "classification": "ADMITTED_ATLAS_CELL_PENDING_IDENTITY_VISUAL"
+              }
+            },
+            "note": "Original atlas registered in existing C1/C3 batches; isolated master and runtime Beauty Gate not accepted. Historical UNLOCATED status refers to separate per-ID master."
+          }
         },
         "display": {
           "status": "NO_VERIFIED_DISPLAY_DERIVATIVE",

@@ -126,7 +126,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                 shot('hero-formation','.formation-board:visible')
                 report['screens'][-1]['route']='native deployment dock; legacy summary separately inspected'
                 return
-            parent={'rewards':'training','specialWeapon':'equipment','commander':'troops','inheritance':'awakening','destiny':'awakening'}.get(system)
+            parent={'rewards':'training','specialWeapon':'equipment','commander':'troops','destiny':'inheritance'}.get(system)
             button=page.locator(f'.nlh-root .nlh-system-button[data-nlh-target="{system}"]:visible')
             if not button.count() and parent:
                 page.locator(f'[data-hero-ux-group-button][data-nlh-target="{parent}"]:visible').click(timeout=10000)
@@ -601,7 +601,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             atlas=page.locator('[data-nlux-city-atlas="1"]:visible')
             atlas.wait_for(timeout=10000)
             page.wait_for_timeout(180)
-            assert atlas.locator('.nlcity-tile').count()==38
+            assert atlas.locator('.nlcity-tile').count()==38, {'actual':atlas.locator('.nlcity-tile').count(),'expected':38,'route':'buildings'}
             pager=atlas.locator('.e04-city-pager:visible').first
             pager.wait_for(state='visible',timeout=5000)
             assert pager.evaluate("""el=>{const r=el.getBoundingClientRect(),p=el.closest('.nlux-atlas-list').getBoundingClientRect(),b=el.querySelector('button:last-child').getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return r.top>=p.top&&r.bottom<=p.bottom+1&&!!hit?.closest('.e04-city-pager')}"""), 'Native pager fits catalogue before grid'
@@ -646,7 +646,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
                         if focus=='academy':
                             link=page.locator('#detail-building .nlux-city-context-more>.rc-v3-building-research-link:visible')
                             link.wait_for(timeout=10000)
-                            academy=link.evaluate("""b=>{const r=b.getBoundingClientRect(),parent=b.parentElement.getBoundingClientRect(),label=b.querySelector('span')?.getBoundingClientRect(),ico=b.querySelector('svg')?.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {height:r.height,iconWidth:ico?.width||0,iconHeight:ico?.height||0,labelFits:!!label&&label.width>0&&label.height>0&&label.left>=r.left-1&&label.right<=r.right+1&&label.top>=r.top-1&&label.bottom<=r.bottom+1,buttonFits:r.left>=parent.left-1&&r.right<=parent.right+1&&r.top>=parent.top-1&&r.bottom<=parent.bottom+1,hit:!!hit&&b.contains(hit),nativeRoute:b.dataset.rcOpenNativeScreen==='tech'};}""")
+                            academy=link.evaluate("""b=>{const r=b.getBoundingClientRect(),parent=b.parentElement.getBoundingClientRect(),label=b.querySelector('span')?.getBoundingClientRect(),ico=b.querySelector('svg,img.rc-v3-icon')?.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {height:r.height,iconWidth:ico?.width||0,iconHeight:ico?.height||0,labelFits:!!label&&label.width>0&&label.height>0&&label.left>=r.left-1&&label.right<=r.right+1&&label.top>=r.top-1&&label.bottom<=r.bottom+1,buttonFits:r.left>=parent.left-1&&r.right<=parent.right+1&&r.top>=parent.top-1&&r.bottom<=parent.bottom+1,hit:!!hit&&b.contains(hit),nativeRoute:b.dataset.rcOpenNativeScreen==='tech'};}""")
                             assert 30<=academy['height']<=56 and 12<=academy['iconWidth']<=24 and 12<=academy['iconHeight']<=24 and academy['labelFits'] and academy['buttonFits'] and academy['hit'] and academy['nativeRoute'],academy
                             report['cityAdaptive']['academyCTA']=academy
                         shot('city-'+focus,'#detail-building')

@@ -38,6 +38,10 @@ jobs:
           RELEASE_CI: ${{ contains(github.event.head_commit.message, '[release-ci]') || contains(github.event.head_commit.message, '[full-ci]') || contains(github.event.head_commit.message, '[d-final]') || contains(github.event.head_commit.message, '[p3-ci]') || contains(github.event.head_commit.message, '[economy-90d]') }}
         run: |
           set -euo pipefail
+          if [ "${{ github.event_name }}" = "push" ] && [[ "$BEFORE" =~ ^[0-9a-f]{40}$ ]] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BEFORE"
+            git cat-file -e "${BEFORE}^{commit}"
+          fi
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$RELEASE_CI" = "true" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
             echo "core=true" >> "$GITHUB_OUTPUT"
             echo "scope=broad" >> "$GITHUB_OUTPUT"
@@ -112,7 +116,15 @@ jobs:
         with:
           python-version: '3.11'
       - name: Production control preflight
-        run: python tools/luna/final/production.py selftest
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "push" ] && [[ "$BEFORE" =~ ^[0-9a-f]{40}$ ]] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$BEFORE"
+            git cat-file -e "${BEFORE}^{commit}"
+          fi
+          python tools/luna/final/production.py selftest
       - name: Prepare identical hash-pinned production assets
         if: needs.changed_sources.outputs.scope != 'control'
         uses: ./.github/actions/ngoalong-canonical-assets

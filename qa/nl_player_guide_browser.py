@@ -149,7 +149,12 @@ with sync_playwright() as p:
     assert result["won"] and result["progress"]["mobileClears"]==1 and result["progress"]["legacyClears"]==0,result
     page.screenshot(path=str(OUT/"06-reward.png"))
     click('[data-end-battle="1"]')
-    step("training")
+    # Keep the same earned-path expectation; include the actual guide blocker if it fails.
+    try:
+        step("training")
+    except Exception:
+        print("GUIDE_TRAINING_BLOCKER",page.evaluate("""()=>{const g=__P2_QA__.getGame(),s=__NL_PLAYER_GUIDE_STATE__();return {active:s.activeMission,training:s.missions.find(m=>m.id===\x27training\x27),ready:__NL_GUIDE_TRAINING_READY__(),silver:g.silver,guide:document.querySelector(\x27#nl-player-guide\x27)?.dataset.step}}"""),flush=True)
+        raise
     click('#nl-player-guide [data-nl-guide="training"]')
     page.wait_for_selector('.nlh-root[data-premium-system="training"]:visible')
     before=state()["silver"]

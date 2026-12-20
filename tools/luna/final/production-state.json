@@ -1,14 +1,14 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "B03_OPEN_CI868_RECOVERY",
+  "status": "B03_OPEN_CI875_RUNTIME_RECOVERY",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
   "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "B03 troop identity and runtime recovery",
-  "acceptance": "CI868 exact evidence fc6c56ca: build and native combat/VFX smoke PASS; seven browser gates FAIL; no current player publication; B03 owner visual acceptance OPEN.",
-  "known_full_regression": "CI868 focused overall FAIL; game/D/publish skipped. Historical release pointers preserved unchanged.",
+  "current_screen": "B03 raster roster overlay and exact C6 source mapping",
+  "acceptance": "CI875 exact 60af65ce: canonical build PASS, three prior gates PASS, four focused browser gates FAIL; runtime screenshots reviewed; B03 OPEN",
+  "known_full_regression": "CI875 focused overall FAIL; game/D/publish skipped; historical release pointers unchanged.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "Current production evidence is in recovery_20261220; prior economy and release facts are historical, not current visual acceptance.",
   "canonical_candidate": {
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "B03_OPEN_CI868_RECOVERY"
+    "current_recovery": "B03_OPEN_CI875_RUNTIME_RECOVERY"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -94,6 +94,39 @@
     "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open."
   },
   "recovery_20261220": {
+    "evidence_sha": "60af65cebbd3458d3fce2652b0955bc3d7f0074b",
+    "ci_run": 50628822854,
+    "evidence_artifact": 17368727578,
+    "canonical_input_artifact": 17368061482,
+    "canonical_sha256": "86c8cabaae316ae40f840f079f5bca9716b170fdf7b1cf4f84b9928a85c51c80",
+    "build": "PASS",
+    "focused": "FAIL",
+    "release": "SKIPPED",
+    "troops": {
+      "catalogue": 225,
+      "exact_source_ledger": 225,
+      "shared_source_ledger": 0,
+      "prior_runtime_mapping": 219,
+      "c6_candidates": [
+        86,
+        199,
+        203,
+        223,
+        224,
+        281
+      ],
+      "asset_acceptance": "OPEN; original atlas references admitted, isolated per-ID masters/runtime visual not accepted"
+    },
+    "visual": "OPEN: actual 1280x720 CI875 fixture troops image shows oversized raster roster button over retained slots; roll image shows uneven old/new sprite fidelity",
+    "remaining": [
+      "recruit Enter candidate priority",
+      "guide Training blocker",
+      "B03 roll reopen and ID18 parity; full 225 runtime sweep not reached",
+      "city-subviews bare assertion"
+    ],
+    "source_of_truth": "docs/luna-final/NEXT_TASK.md"
+  },
+  "recovery_history_20261220": {
     "evidence_sha": "fc6c56ca61b83bc3acac4b6d22d42ca9e70306bb",
     "ci_run": 50521555578,
     "evidence_artifact": 17324771183,

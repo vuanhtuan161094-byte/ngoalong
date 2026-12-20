@@ -1309,7 +1309,7 @@ dialog.e04-r5-read button{padding:8px 16px;background:#84334f;border:1px solid #
  font:600 12px/1.1 "Be Vietnam Pro",sans-serif!important;white-space:nowrap!important;
  box-shadow:0 3px 12px #100810c9,inset 0 1px #ffffff24!important;cursor:pointer!important;
 }
-#app.nl-rc-v3 #view .rc-v3-hero-quick-button svg{width:15px!important;height:15px!important;flex:none!important}
+#app.nl-rc-v3 #view .rc-v3-hero-quick-button :is(svg,img){width:15px!important;height:15px!important;max-width:15px!important;max-height:15px!important;object-fit:contain!important;flex:none!important}
 #app.nl-rc-v3 #view .rc-v3-hero-quick-button:is(:hover,:focus-visible),#app.nl-rc-v3 #view .rc-v3-hero-quick-button[aria-expanded="true"]{
  border-color:#ffe2a2!important;background:linear-gradient(120deg,#884151,#542633)!important;
 }
@@ -3315,7 +3315,8 @@ body>.d08-tooltip .d08-tip-stats{color:#b3dbb6}body>.d08-tooltip .d08-tip-enhanc
  #app#app.nl-rc-v3[data-e04-ui="royal-crimson"]:has(#view .nlh-root[data-premium-system="troops"]) #rc-bottom-dock .nav.active{background:linear-gradient(90deg,#34181c22,#34181c8c 50%,#34181c22),var(--rc-b03-action,var(--rc-v3-title-plaque,none)) center/100% 100% no-repeat,#542b35!important;color:#fff1c9!important}
  /* CI846: reserve the existing title's right-hand space for the roster trigger.
     Keep its native modal owner; it must never cover the retained-slot actions. */
- #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"]>.rc-v3-hero-quick-actions{top:14px!important;right:25px!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-head{display:flex!important;align-items:center!important;gap:8px!important;padding-right:8px!important;min-height:38px!important}
+ #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-c03-head>.rc-v3-hero-quick-actions{position:static!important;flex:0 0 auto!important;margin-left:auto!important;z-index:auto!important}
  #app.nl-rc-v3 #view .nlh-root[data-premium-system="troops"] .rc-v3-hero-quick-button{min-height:30px!important;padding:5px 10px!important;background:var(--rc-b03-nameplate,var(--rc-b03-action,none)) center/100% 100% no-repeat,#48252c!important;border-color:transparent!important;box-shadow:none!important;color:#ffe8b7!important}
  /* B03 art direction: lacquer, bronze, silk and the existing raster nameplate.
     Native controls stay in place; no new image payload or generated mockup. */
