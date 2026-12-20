@@ -5,9 +5,9 @@ from PIL import Image
 def compile_atlases(root):
     def read(path):
         return json.loads((root/path).read_text(encoding="utf-8"))
-    a,b,c=[read('data/ngoalong/total_c%d_bindings.json'%i) for i in (1,2,3)]
-    sheets={**a['sheets'],**b['sheets'],**c['sheets']}
-    hashes={d['path']:d['sha256'] for i in (1,2,3) for m in read('docs/art/asset-persistence/NL_TOTAL_C%d.json'%i)['assets'] for d in m['derivatives']}
+    a,b,c,e=[read('data/ngoalong/total_c%d_bindings.json'%i) for i in (1,2,3,7)]
+    sheets={**a['sheets'],**b['sheets'],**c['sheets'],**e['sheets']}
+    hashes={d['path']:d['sha256'] for i in (1,2,3,7) for m in read('docs/art/asset-persistence/NL_TOTAL_C%d.json'%i)['assets'] for d in m['derivatives']}
     cache={}
     def raw(k):
         path=sheets[k]['path']
@@ -57,7 +57,7 @@ def compile_atlases(root):
             dest=gear if value in gear else items
             dest[key]=dest[value]
     assert len(gear)==22 and len(items)==15 and len(models)==9
-    for k in ('HUD','TIP','STATE','CONTROL','PLATE','BARS'):
+    for k in ('HERO','HUD','TIP','STATE','CONTROL','PLATE','BARS'):
         for row in sheets[k]['cells']:
             key=row['key']
             if k=='CONTROL' and key not in ('close','help'):continue

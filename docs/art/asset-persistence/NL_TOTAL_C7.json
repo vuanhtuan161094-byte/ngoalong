@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C7",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C7_HERO",
+      "master": {
+        "path": "source_archive/ngoalong/total_c7/HERO.png",
+        "sha256": "02c57edcc23d1a2d67a5ada6ebeb00dc73af954962354bbf524477fb6e3ecc57",
+        "kind": "original",
+        "provenance": "Original ImageGen for PR1 HERO"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c7/HERO.webp",
+          "sha256": "a49ec40e869c3038e445c54120aaf9458c58da39427bd65076c3df932298f1bb"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c7_bindings.json",
+          "token": "assets/ngoalong/total_c7/HERO.webp",
+          "sha256": "a36ce7e829ca2b86d001ff453d587acde68c3ae7d6d0a311a43d5723b96dba11"
+        }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,11 @@
  '#app#app.nl-rc-v3 #view .rc-v3-hero-quick-button:disabled{background-image:'+img('PLATE_disabled')+'!important}'+
  '#app.nl-rc-v3 #view .progress>div,#app.nl-rc-v3 #view .nlh-bar i{background-image:'+img('BARS_xp')+'!important;background-size:100% 100%!important}';
  if(c6icons.CONTROL_close)document.head.appendChild(c6style);
- const icon=(name,cls='')=>c6icons['HUD_'+name]?'<img class="rc-v3-icon '+cls+'" data-c6="'+name+'" alt="" style="object-fit:contain" src="'+c6icons['HUD_'+name]+'">':iconIds.has(name)?'<svg class="rc-v3-icon '+cls+'" viewBox="0 0 48 48" aria-hidden="true"><use href="#rc-ico-'+name+'" xlink:href="#rc-ico-'+name+'"></use></svg>':'';
+ const rasterNames={palace:'icon_city',hero:'icon_heroes',campaign:'icon_campaign',equipment:'icon_equipment',silver:'icon_silver',grain:'icon_grain',barracks:'icon_barracks',tavern:'icon_tavern',world:'icon_world',weapon:'gear_weapon_sword',armor:'gear_armor_breastplate',tome:'gear_book_tactics_scroll',shield:'gear_shield_dragon'};
+ const icon=(name,cls='')=>{
+  const src=c6icons['HUD_'+name]||window.__RC_UI_ASSETS__?.[rasterNames[name]]||window.__NL_C6__?.gear?.['b_'+name];
+  return typeof src==='string'&&src.startsWith('data:image/')?'<img class="rc-v3-icon '+cls+'" data-c6="'+name+'" alt="" style="object-fit:contain" src="'+src+'">':iconIds.has(name)?'<svg class="rc-v3-icon '+cls+'" viewBox="0 0 48 48" aria-hidden="true"><use href="#rc-ico-'+name+'" xlink:href="#rc-ico-'+name+'"></use></svg>':'';
+ };
  let cityControlHome=null;
  function restoreCityControls(){
   if(!cityControlHome)return;

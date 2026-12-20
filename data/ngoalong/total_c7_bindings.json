@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "order": "row-major zero-based",
+  "sheets": {
+    "HERO": {
+      "path": "assets/ngoalong/total_c7/HERO.webp",
+      "columns": 3,
+      "rows": 3,
+      "cell": 192,
+      "height": 192,
+      "cells": [
+        {
+          "key": "training",
+          "index": 0,
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "troops",
+          "index": 1,
+          "source": {
+            "left": 418,
+            "top": 0,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "commander",
+          "index": 2,
+          "source": {
+            "left": 836,
+            "top": 0,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "specialWeapon",
+          "index": 3,
+          "source": {
+            "left": 0,
+            "top": 418,
+            "width": 418,
+            "height": 409
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "inheritance",
+          "index": 4,
+          "source": {
+            "left": 418,
+            "top": 418,
+            "width": 418,
+            "height": 409
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "destiny",
+          "index": 5,
+          "source": {
+            "left": 836,
+            "top": 418,
+            "width": 418,
+            "height": 409
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "rewards",
+          "index": 6,
+          "source": {
+            "left": 0,
+            "top": 827,
+            "width": 418,
+            "height": 427
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "recruit",
+          "index": 7,
+          "source": {
+            "left": 418,
+            "top": 827,
+            "width": 418,
+            "height": 427
+          },
+          "edgePixels": 0
+        },
+        {
+          "key": "awakening",
+          "index": 8,
+          "source": {
+            "left": 836,
+            "top": 827,
+            "width": 418,
+            "height": 427
+          },
+          "edgePixels": 0
+        }
+      ]
+    }
+  }
+}
