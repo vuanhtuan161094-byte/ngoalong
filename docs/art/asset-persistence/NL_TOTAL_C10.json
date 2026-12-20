@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C10",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C10_CORE",
+      "master": {
+        "path": "source_archive/ngoalong/total_c10/CORE.png",
+        "sha256": "5f167c2824f9d5a199e772c889e88f8526ae9d0bfac34db74926bac00ecaeeb2",
+        "kind": "original",
+        "provenance": "Original ImageGen fantasy combat motifs for PR1, owner-approved production. Composite sheets use both masters plus prior AURA and SIG."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c10/CORE.webp",
+          "sha256": "6e085af383e2b1fa766ac63e0ae698de955be98c87d46e727c65e5f14d96acdf"
+        },
+        {
+          "path": "assets/ngoalong/total_c10/V0.webp",
+          "sha256": "8c7991b54d2ca57422424455562e0c5e561ee56f4390fdd2405cb61317db501f"
+        },
+        {
+          "path": "assets/ngoalong/total_c10/V1.webp",
+          "sha256": "7b04f596f6d0adfa14abaec805fd61724304e6c6e5a83afd5c7a497414827132"
+        },
+        {
+          "path": "assets/ngoalong/total_c10/V2.webp",
+          "sha256": "422015e708264287379d92560e1a2dec010986fe3ca71e7a901ba9eff387dce0"
+        },
+        {
+          "path": "assets/ngoalong/total_c10/V3.webp",
+          "sha256": "05c76cb82ea6b6084585ddcd98666969c7f1a634fde8de8f428a1d5ebab28719"
+        },
+        {
+          "path": "assets/ngoalong/total_c10/V4.webp",
+          "sha256": "2bf29c09274e504a3d1bff325a0409d78e5e82eb3cb3d7080b386ac48a8bf338"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/CORE.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/V0.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/V1.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/V2.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/V3.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/V4.webp"
+        }
+      ]
+    },
+    {
+      "id": "C10_MYTH",
+      "master": {
+        "path": "source_archive/ngoalong/total_c10/MYTH.png",
+        "sha256": "1adda999ee48ce6c028b26f20ad0fe392a983e39626a55644133f2ca8da60e05",
+        "kind": "original",
+        "provenance": "Original ImageGen fantasy combat motifs for PR1, owner-approved production. Composite sheets use both masters plus prior AURA and SIG."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c10/MYTH.webp",
+          "sha256": "962aaf137858a8561580e84e054677d1538ee9c8ec865c1f8e485df7631a9273"
+        },
+        {
+          "path": "assets/ngoalong/total_c10/V0.webp",
+          "sha256": "8c7991b54d2ca57422424455562e0c5e561ee56f4390fdd2405cb61317db501f"
+        },
+        {
+          "path": "assets/ngoalong/total_c10/V1.webp",
+          "sha256": "7b04f596f6d0adfa14abaec805fd61724304e6c6e5a83afd5c7a497414827132"
+        },
+        {
+          "path": "assets/ngoalong/total_c10/V2.webp",
+          "sha256": "422015e708264287379d92560e1a2dec010986fe3ca71e7a901ba9eff387dce0"
+        },
+        {
+          "path": "assets/ngoalong/total_c10/V3.webp",
+          "sha256": "05c76cb82ea6b6084585ddcd98666969c7f1a634fde8de8f428a1d5ebab28719"
+        },
+        {
+          "path": "assets/ngoalong/total_c10/V4.webp",
+          "sha256": "2bf29c09274e504a3d1bff325a0409d78e5e82eb3cb3d7080b386ac48a8bf338"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/MYTH.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/V0.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/V1.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/V2.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/V3.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c10_bindings.json",
+          "sha256": "1a80c2ed0535763246b33ab0ea24bb5716cf4735623e68740e39cb18eeb3a456",
+          "token": "assets/ngoalong/total_c10/V4.webp"
+        }
+      ]
+    }
+  ]
+}

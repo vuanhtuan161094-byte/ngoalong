@@ -5,9 +5,9 @@ from PIL import Image
 def compile_atlases(root):
     def read(path):
         return json.loads((root/path).read_text(encoding="utf-8"))
-    a,b,c,e,f=[read('data/ngoalong/total_c%d_bindings.json'%i) for i in (1,2,3,7,8)]
-    sheets={**a['sheets'],**b['sheets'],**c['sheets'],**e['sheets'],**f['sheets']}
-    hashes={d['path']:d['sha256'] for i in (1,2,3,7,8) for m in read('docs/art/asset-persistence/NL_TOTAL_C%d.json'%i)['assets'] for d in m['derivatives']}
+    a,b,c,e,f,g=[read('data/ngoalong/total_c%d_bindings.json'%i) for i in (1,2,3,7,8,10)]
+    sheets={**a['sheets'],**b['sheets'],**c['sheets'],**e['sheets'],**f['sheets'],**g['sheets']}
+    hashes={d['path']:d['sha256'] for i in (1,2,3,7,8,10) for m in read('docs/art/asset-persistence/NL_TOTAL_C%d.json'%i)['assets'] for d in m['derivatives']}
     cache={}
     def raw(k):
         path=sheets[k]['path']
@@ -68,11 +68,23 @@ def compile_atlases(root):
         for sid in sheets[k]['ordinaryIds']:
             assert sid not in impact
             impact[sid]=k
-    for k in ('A05','A08','A09','A10','AURA','FX0','FX1','FX2','FX3','SIG'):
+    for k in ('A05','A08','A09','A10','AURA','FX0','FX1','FX2','FX3','SIG','V0','V1','V2','V3','V4'):
         s=sheets[k]
         fx[k]=dict(webp=encode(raw(k)),cols=s['columns'],cell=s['cell'],frames=s['rows']*s['columns'])
     signatures={row['key'].lower():row['index'] for row in sheets['SIG']['cells']}
     assert len(signatures)==16 and set(signatures.values())==set(range(16))
     for index in signatures.values():
         cell('SIG',index)
-    return dict(signatures=signatures,icons=icons,gear=gear,items=items,models=models,fx=fx,impact=impact)
+    registry=read(g['registry'])
+    skills=registry['skills']
+    audit=read(registry['source'])['routes']
+    if len(skills)!=583 or len(audit)!=registry['rows'] or set(skills)!={r[4].split(' · ')[0].strip().lower() for r in audit}:
+        raise ValueError('C9 skill coverage drift')
+    if sorted(v[0] for v in skills.values())!=list(range(583)) or len({tuple(v[1:]) for v in skills.values()})!=583:
+        raise ValueError('C9 duplicate recipe or tile')
+    for k in ('V0','V1','V2','V3','V4'):
+        a=fx[k]
+        with Image.open(io.BytesIO(raw(k))) as im:
+            if im.size!=(a['cols']*160,sheets[k]['rows']*160):
+                raise ValueError(k)
+    return dict(skills=skills,signatures=signatures,icons=icons,gear=gear,items=items,models=models,fx=fx,impact=impact)

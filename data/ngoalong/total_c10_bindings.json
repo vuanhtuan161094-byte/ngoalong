@@ -1,0 +1,307 @@
+{
+  "schema": 1,
+  "sheets": {
+    "CORE": {
+      "path": "assets/ngoalong/total_c10/CORE.webp",
+      "columns": 5,
+      "rows": 5,
+      "cell": 224,
+      "cuts": [
+        {
+          "left": 0,
+          "top": 0,
+          "width": 251,
+          "height": 251
+        },
+        {
+          "left": 251,
+          "top": 0,
+          "width": 251,
+          "height": 251
+        },
+        {
+          "left": 502,
+          "top": 0,
+          "width": 250,
+          "height": 251
+        },
+        {
+          "left": 752,
+          "top": 0,
+          "width": 243,
+          "height": 251
+        },
+        {
+          "left": 995,
+          "top": 0,
+          "width": 259,
+          "height": 251
+        },
+        {
+          "left": 0,
+          "top": 251,
+          "width": 251,
+          "height": 249
+        },
+        {
+          "left": 251,
+          "top": 251,
+          "width": 251,
+          "height": 249
+        },
+        {
+          "left": 502,
+          "top": 251,
+          "width": 250,
+          "height": 249
+        },
+        {
+          "left": 752,
+          "top": 251,
+          "width": 248,
+          "height": 249
+        },
+        {
+          "left": 1000,
+          "top": 251,
+          "width": 254,
+          "height": 249
+        },
+        {
+          "left": 0,
+          "top": 500,
+          "width": 251,
+          "height": 244
+        },
+        {
+          "left": 251,
+          "top": 500,
+          "width": 251,
+          "height": 244
+        },
+        {
+          "left": 502,
+          "top": 500,
+          "width": 250,
+          "height": 244
+        },
+        {
+          "left": 752,
+          "top": 500,
+          "width": 251,
+          "height": 244
+        },
+        {
+          "left": 1003,
+          "top": 500,
+          "width": 251,
+          "height": 244
+        },
+        {
+          "left": 0,
+          "top": 744,
+          "width": 254,
+          "height": 240
+        },
+        {
+          "left": 254,
+          "top": 744,
+          "width": 248,
+          "height": 240
+        },
+        {
+          "left": 502,
+          "top": 744,
+          "width": 250,
+          "height": 240
+        },
+        {
+          "left": 752,
+          "top": 744,
+          "width": 243,
+          "height": 240
+        },
+        {
+          "left": 995,
+          "top": 744,
+          "width": 259,
+          "height": 240
+        },
+        {
+          "left": 0,
+          "top": 984,
+          "width": 261,
+          "height": 270
+        },
+        {
+          "left": 261,
+          "top": 984,
+          "width": 241,
+          "height": 270
+        },
+        {
+          "left": 502,
+          "top": 984,
+          "width": 250,
+          "height": 270
+        },
+        {
+          "left": 752,
+          "top": 984,
+          "width": 241,
+          "height": 270
+        },
+        {
+          "left": 993,
+          "top": 984,
+          "width": 261,
+          "height": 270
+        }
+      ]
+    },
+    "MYTH": {
+      "path": "assets/ngoalong/total_c10/MYTH.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 256,
+      "cuts": [
+        {
+          "left": 0,
+          "top": 0,
+          "width": 313,
+          "height": 313
+        },
+        {
+          "left": 313,
+          "top": 0,
+          "width": 314,
+          "height": 313
+        },
+        {
+          "left": 627,
+          "top": 0,
+          "width": 313,
+          "height": 313
+        },
+        {
+          "left": 940,
+          "top": 0,
+          "width": 314,
+          "height": 313
+        },
+        {
+          "left": 0,
+          "top": 313,
+          "width": 313,
+          "height": 314
+        },
+        {
+          "left": 313,
+          "top": 313,
+          "width": 314,
+          "height": 314
+        },
+        {
+          "left": 627,
+          "top": 313,
+          "width": 313,
+          "height": 314
+        },
+        {
+          "left": 940,
+          "top": 313,
+          "width": 314,
+          "height": 314
+        },
+        {
+          "left": 0,
+          "top": 627,
+          "width": 313,
+          "height": 300
+        },
+        {
+          "left": 313,
+          "top": 627,
+          "width": 314,
+          "height": 300
+        },
+        {
+          "left": 627,
+          "top": 627,
+          "width": 313,
+          "height": 300
+        },
+        {
+          "left": 940,
+          "top": 627,
+          "width": 314,
+          "height": 300
+        },
+        {
+          "left": 0,
+          "top": 927,
+          "width": 313,
+          "height": 327
+        },
+        {
+          "left": 313,
+          "top": 927,
+          "width": 314,
+          "height": 327
+        },
+        {
+          "left": 627,
+          "top": 927,
+          "width": 313,
+          "height": 327
+        },
+        {
+          "left": 940,
+          "top": 927,
+          "width": 314,
+          "height": 327
+        }
+      ]
+    },
+    "V0": {
+      "path": "assets/ngoalong/total_c10/V0.webp",
+      "columns": 11,
+      "rows": 11,
+      "cell": 160,
+      "firstTile": 0
+    },
+    "V1": {
+      "path": "assets/ngoalong/total_c10/V1.webp",
+      "columns": 11,
+      "rows": 11,
+      "cell": 160,
+      "firstTile": 121
+    },
+    "V2": {
+      "path": "assets/ngoalong/total_c10/V2.webp",
+      "columns": 11,
+      "rows": 11,
+      "cell": 160,
+      "firstTile": 242
+    },
+    "V3": {
+      "path": "assets/ngoalong/total_c10/V3.webp",
+      "columns": 11,
+      "rows": 11,
+      "cell": 160,
+      "firstTile": 363
+    },
+    "V4": {
+      "path": "assets/ngoalong/total_c10/V4.webp",
+      "columns": 11,
+      "rows": 9,
+      "cell": 160,
+      "firstTile": 484
+    }
+  },
+  "registry": "data/ngoalong/skill_vfx_c9.json",
+  "priorLayers": [
+    "total_c3/AURA",
+    "total_c8/SIG"
+  ]
+}
