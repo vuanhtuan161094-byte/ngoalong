@@ -1,10 +1,10 @@
 {
-  "task": "B03 runtime recovery and admitted source atlas receipt correction",
-  "head": "6d0aa4d2e6ddf1c06c92a347f371719b746a4976",
+  "task": "A02A Doanh Trại UI owner feedback",
+  "head": "5d149e1972c9c2155595cba1e342034ba01f5fba",
   "mode": "connector",
   "requested": "execute",
   "outcome": "changed",
-  "commit": "3022b6f4fde919578d9890b2aeb0eb2aefbb2bb0",
+  "commit": "4272d7f0252d18bb726f0858546491e8d3af4e98",
   "loaded": [
     "AGENTS.md",
     "docs/luna-final/NEXT_TASK.md",
@@ -17,62 +17,47 @@
   "access": {
     "read": "ok",
     "write": "allowed",
-    "probe": "Exact branch, CI876 jobs/logs and current committed C1/C3 manifests read; prior canonical artifact available; local Chromium file and HTTP navigation blocked by administrator."
+    "probe": "Current HEAD, owner screenshot, owning source CSS and existing browser test read; optimistic CAS push; no new runtime yet."
   },
   "changes": [
-    "qa/nl_a02a_recruit_browser.py",
-    "tools/luna/final/production-state.json",
+    "tools/nl_content_c_runtime.js",
+    "tools/nl_imperial_design.css",
+    "tools/nl_royal_presentation_v3.css",
+    "qa/nl_source_barracks_browser.py",
     "docs/luna-final/NEXT_TASK.md",
-    "tools/luna/final/production.py"
+    "tools/luna/final/production-state.json"
   ],
   "reused": [
-    "CI869 run 50583074988 shallow-checkout failure",
-    "CI875 run 50628822854 job 156223184860 artifact 17368727578 canonical artifact 17368061482",
-    "C1/C3 admitted batch manifests and C6 pose ledger",
-    "CI876 job 156244195164: before SHA fetch succeeded, production.py selftest line 111 AssertionError; no build"
+    "Owner A02A-barracks.webp",
+    "CI877 native mapping and transaction evidence",
+    "Existing Barracks browser probe"
   ],
   "repeated": [],
   "evidence": [
-    "CI875 canonical SHA256 86c8cabaae316ae40f840f079f5bca9716b170fdf7b1cf4f84b9928a85c51c80 verified from HTML bytes",
-    "CI875 warehouse 1416 rows, no wrong IDs, 495/495 decoded; Barracks and Premium hero steps PASS",
-    "CI875 fresh roll, fee/duplicate-debit and pending Save v5 reload PASS; subsequent reopen click intercepted by roster button",
-    "Inspected native FULL-hero-troops and B03 fresh roll settled PNGs 1280x720: oversized raster icon overlays retained slots; constrained icon and reparented trigger into title flow; candidate unverified",
-    "Search exact stable-ID precedence candidate; no filters or transactions bypassed",
-    "225 source ledger bindings; six C6 source atlas pose references linked to already-admitted original atlas/hash; separate master and runtime identity remain open",
-    "CI869 exact event-before commit missing from shallow checkout; candidate fetch only missing event SHA in existing workflow; no gate disabled",
-    "Corrected prior atlas receipt missing required asset_batch, C1 admitted schema and C3 admitted reference; no asset bytes changed. Admission still verifies all committed manifests; no owner acceptance.",
-    "Moved existing 225-ID native read-only sweep before roll and write map before assertion; same strict exact mapping and ledger check. ID18 failure retains PNG and dataset diagnostic; no bypass.",
-    "Production selftest now reports execution errors while retaining same assertion."
+    "Owner screenshot and source confirm old portrait overlays native model. Removed portrait DOM and obsolete overlay CSS for Combat cards. Existing source bytes retained, single reference image for non-Combat records.",
+    "Distinct blue S, violet SS, gold SSS; labels and rank in flow, no gameplay or ranking threshold changes.",
+    "Existing exact source model, pixel hash, pose and state assertions preserved; now verify single canvas with no extra img.",
+    "CI877 exact native 225/225 and roll/Save PASS; ID18 list parity failed at that SHA. Later commits preserved."
   ],
   "visual": "open",
-  "visual_evidence": "CI875 1280x720 prior screenshots only; CI876 no new build or browser evidence.",
+  "visual_evidence": "Owner before screenshot; no after screenshot yet.",
   "asset_complete": false,
   "remaining": {
-    "six_ids": [
-      86,
-      199,
-      203,
-      223,
-      224,
-      281
-    ],
-    "classification": "admitted original atlas references; exact runtime sweep and independent per-ID master acceptance pending",
     "browser": [
-      "CI875 four failures remain unverified after prior candidate repairs",
-      "ID18 parity still unverified",
-      "CI876 preflight receipt correction requires next exact-SHA run"
+      "Native A02A 1280x720 post-change image",
+      "B03 and unrelated prior gates remain open until current evidence"
     ],
-    "validation": "Connector-only manual equivalent; new CI not yet validated. No post-fix image or 225/225 runtime sweep result. Local browser HTTP/file blocked."
+    "validation": "connector manual equivalent, no local native runtime or after screenshot"
   },
   "options": [
     {
       "id": "A",
-      "action": "Inspect next automatic exact-SHA CI; verify B03 click and 225/225 mapping; resolve only remaining actual runtime defects",
+      "action": "Inspect exact SHA A02A runtime image and fix observable visual defects",
       "recommended": true
     },
     {
       "id": "B",
-      "action": "Inspect admitted six C6 atlas cells and exact runtime rendering, no new asset generation",
+      "action": "Review current B03 evidence without further changes",
       "recommended": false
     }
   ],
