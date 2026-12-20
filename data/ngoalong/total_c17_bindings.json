@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "order": "row major zero-based",
+  "sheets": {
+    "ACADEMY": {
+      "path": "assets/ngoalong/total_c17/ACADEMY.webp",
+      "columns": 1,
+      "rows": 1,
+      "cell": 1672,
+      "height": 941,
+      "cells": [
+        {
+          "key": "tech",
+          "index": 0,
+          "rgbaSha256": "a61f9e74c447675332eb1017a515531348a27a7f0725859f5784b60120ce0eef"
+        }
+      ]
+    },
+    "ARENA": {
+      "path": "assets/ngoalong/total_c17/ARENA.webp",
+      "columns": 1,
+      "rows": 1,
+      "cell": 1672,
+      "height": 941,
+      "cells": [
+        {
+          "key": "arena",
+          "index": 0,
+          "rgbaSha256": "59d3b94b8f9f3590a0297edd76db6a47e2df2417feab79652b2b03169c46eabb"
+        }
+      ]
+    },
+    "TOWER": {
+      "path": "assets/ngoalong/total_c17/TOWER.webp",
+      "columns": 1,
+      "rows": 1,
+      "cell": 1672,
+      "height": 941,
+      "cells": [
+        {
+          "key": "tower",
+          "index": 0,
+          "rgbaSha256": "0615d9b4685633795585d2fa4ce2f9e7d5186f053bf8153de6fe47558e5f2306"
+        }
+      ]
+    },
+    "WORKSHOP": {
+      "path": "assets/ngoalong/total_c17/WORKSHOP.webp",
+      "columns": 1,
+      "rows": 1,
+      "cell": 1672,
+      "height": 941,
+      "cells": [
+        {
+          "key": "equipment",
+          "index": 0,
+          "rgbaSha256": "fd692c9b61f179ca66f6d62722b6f94a6947cbdb1d4f6e6c031476db95a3f5df"
+        }
+      ]
+    }
+  }
+}
