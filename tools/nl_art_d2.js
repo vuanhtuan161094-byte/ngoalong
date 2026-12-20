@@ -92,6 +92,86 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   const base=old||{id:'c6_'+sid,sourceId:sid,pack:'C6',family:sid==='86'?'archer':sid==='199'?'spear':'cavalry',cell:[320,320],pivot:[160,300]};
   originalChibi[sid]={...base,frames:{...base.frames,...row.frames},nativeRects:row.rects,nativeFrameSizes:Object.fromEntries(Object.keys(row.frames).map(key=>[key,[320,320]]))};
  }
+ // One bounded visual layer per active unit. Never add events or infer targets.
+ const vfxKey=value=>String(value||'').split(' · ')[0].trim().normalize('NFC').toLowerCase();
+ const castStyles=new WeakMap();
+ function skillStyle(ev){
+  if(!ev?.skill)return null;
+  if(castStyles.has(ev))return castStyles.get(ev);
+  const key=vfxKey(ev.skill),recipe=art6.skills?.[key];
+  if(!Array.isArray(recipe))return null;
+  const actor=ev.attacker||{},hero=actor.id;
+  const live=actor.team==='p'&&!battle?.replay&&!actor.nlClassicWebUnit&&!actor.branch&&!actor.r03Branch;
+  const rank=actor.nlMobileHero?.quality??(live?game.nlContentC?.mobileHeroRanks?.[hero]:null);
+  const q=Number.isInteger(rank)&&rank>=1&&rank<=8?rank:0;
+  const awake=live?game.heroDevelopment?.heroes?.[hero]?.awakening:null;
+  const stage=awake?.gold?3:awake?.orange?2:live&&game.nlClassicAdvanced?.growth?.[hero]?.awakened?1:0;
+  const [tile,motif,path,spread]=recipe,bank='V'+Math.floor(tile/121);
+  const style={key,q,stage,tile,motif,path,spread,bank,index:tile%121};
+  castStyles.set(ev,style);
+  return style;
+ }
+ function drawSkillLayer(ctx,v,phase,pos,kind,secondary){
+  if(phase<0||phase>3||!v.ev?.skill)return false;
+  const casting=phase<2;
+  if(casting?!v.actor:(!v.hit||secondary&&v.elapsed>=800))return false;
+  const style=skillStyle(v.ev);
+  if(!style)return false;
+  const {bank,index,path,spread,q,stage}=style,a=art6.fx[bank],id='skill_'+bank;
+  if(!a||!ready(atlasImage(id,a)))return false;
+  const clock=spriteTiming(v.elapsed,phase,!casting&&secondary);
+  const t=clock.t,pi=Math.PI,tau=pi*2,pulse=Math.sin(t*pi);
+  const calm=kind==='heal'||kind==='support',sign=v.ev.attacker?.team==='e'?-1:1;
+  const crowded=(v.ev.hits?.length||0)>3;
+  const size=(casting?phase===0?75:109:calm?98:127)*(crowded&&!casting?.86:1);
+  ctx.save();ctx.translate(pos.x,pos.y+(casting?-38:-35));ctx.scale(sign,1);
+  ctx.globalAlpha*=clock.alpha*(casting?phase===0?.55:.86:calm?.5:.87);
+  // Stage-specific geometry: focus, split wings, orbit, triple blades,
+  // dual rings, crossing lances, expanding crown, eight-point formation.
+  const radius=size*(.29+.12*(casting?1-t:t));
+  ctx.save();
+  ctx.rotate((casting?-1:1)*t*(.32+spread*.15));ctx.lineWidth=1.4;
+  ctx.strokeStyle=calm?'#aeffda':'#ffe7a0';ctx.fillStyle='#fffbdf';
+  if(q>=2){
+   const count=[0,0,2,3,4,2,3,6,8][q];
+   for(let i=0;i<count;i++){
+    ctx.rotate(tau/count);ctx.beginPath();
+    if(q===3||q===5||q===8)ctx.arc(0,0,radius,-.2,pi/count);
+    if(q===2||q===6||q===7){ctx.moveTo(radius*.58,0);ctx.quadraticCurveTo(radius,-13,radius*1.25,0);ctx.lineTo(radius,-3)}
+    if(q===4||q===5||q===8){ctx.moveTo(radius-7,-5);ctx.lineTo(radius+7,0);ctx.lineTo(radius-7,5)}
+    ctx.stroke();
+    if(q>=5){ctx.beginPath();ctx.arc(radius,0,2+pulse,0,tau);ctx.fill()}
+   }
+  }
+  if(stage){
+   ctx.rotate(-t*pi);ctx.strokeStyle='#fff7cc';
+   for(let i=0;i<stage+2;i++){
+    ctx.rotate(tau/(stage+2));ctx.beginPath();
+    ctx.moveTo(radius*.8,0);ctx.bezierCurveTo(radius,-19,radius*1.45,-6,radius*1.35,0);
+    ctx.quadraticCurveTo(radius,17,radius*.8,0);ctx.stroke();
+   }
+   if(stage===3){ctx.beginPath();ctx.ellipse(0,0,radius*1.34,radius*.62,0,0,tau);ctx.stroke()}
+  }
+  ctx.restore();
+  const travel=casting?1-t:Math.pow(1-t,3),d=travel*size*(.13+.035*spread);
+  if(calm&&!casting)ctx.translate(0,-t*14);
+  else switch(path){
+   case 0:ctx.translate(-d,0);break;
+   case 1:ctx.translate(-d,d);ctx.rotate(-.48*travel);break;
+   case 2:ctx.translate(0,-d);break;
+   case 3:ctx.translate(0,d);break;
+   case 4:ctx.rotate(.84*travel);break;
+   case 5:ctx.translate(d*Math.cos(t*tau),-d*Math.sin(t*tau));break;
+   case 6:ctx.translate(-d,-pulse*13);break;
+   case 7:ctx.rotate(-.65*travel);ctx.translate(d*.4,-d);break;
+  }
+  const scale=(casting?.68+.32*t:.88+.12*pulse)*(1+q*.012+stage*.024);
+  ctx.scale(scale,scale);
+  const drawn=atlasCel(ctx,id,a,index,0,size/2,size,size);
+  ctx.restore();
+  if(drawn&&window.__P2_ENABLE_QA__)metrics.lastSkillLayer={...style,phase};
+  return drawn;
+ }
  const c6Fx=(ctx,v,k,phase,pos,skill,secondary,profile)=>{
   const cast=skill&&v.actor&&phase===1&&(k==='heal'||k==='support');
   if(!cast&&(!v.hit||phase<2||k==='heal'||k==='support'||(secondary&&v.elapsed>=800)))return false;
@@ -660,7 +740,8 @@ function effects(ctx,u,now,pos,v){
  }
  const actualId=sourceEffects[desired]?desired:sourceEffects[sourceId]?sourceId:null;
  const a=sourceEffects[actualId];
- let painted=c6Fx(ctx,v,k,phase,pos,skill,Boolean(v.cue||statusId),profile);
+ const custom=skill&&skillStyle(v.ev);
+ let painted=!custom&&c6Fx(ctx,v,k,phase,pos,skill,Boolean(v.cue||statusId),profile);
  if(a&&!painted){
    const secondary=Boolean(v.hit&&(v.cue||statusId));
    const timing=spriteTiming(v.elapsed,phase,secondary);
@@ -689,6 +770,7 @@ function effects(ctx,u,now,pos,v){
    }else metrics.fx++;
    ctx.restore();
  }
+ if(custom)drawSkillLayer(ctx,v,phase,pos,k,Boolean(v.cue||statusId));
  // Ranged trail is anchored to actual native recorded hit targets.
  if(v.actor&&phase===1&&(['archer','strategist'].includes(f)||k==='magic')){
    const targets=targetRoles(v.ev,v.ev.hits||[]).filter(x=>x.role==='damage'&&!same(x.target,v.ev.attacker)).map(x=>x.target);for(const target of targets){
@@ -1053,6 +1135,7 @@ drawUnit=function(ctx,u,now){
  btDrawIdentity(ctx,u,display||pos);
 };
 if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
+ castSheetReady:()=>{const s=skillStyle(battle?.current);return !!s&&ready(atlasImage("skill_"+s.bank,art6.fx[s.bank]))},
  ready:()=>{
   const images=[premiumImage,...sheets.values(),fx,p41,p5,...[...privateAtlases.values()].map(a=>a.im)].filter(Boolean);
   images.forEach(requestImage);

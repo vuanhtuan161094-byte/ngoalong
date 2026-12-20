@@ -24,10 +24,12 @@ def audit_skill_matrix(page):
    const event={skill:d.tag,kind:support?'morale':heal?'heal':d.kind,attacker:{id:h.id,name:h.name,troop,team:'p',slot:0},
     hits:support?[]:[{target,kind:heal?'heal':d.kind,heal:heal,amount:1}]};
    const profile=a.actionProfile(event),art=r.chooseArt(event);
+   const tile=window.__NL_C6__.skills[d.tag.split(' · ')[0].trim().normalize('NFC').toLowerCase()]?.[0];
+   if(!Number.isInteger(tile))regressions.push({id:h.id,tier,tag:d.tag,reason:'MISSING_C9_TILE'});
    if(!profiles[profile]||!profiles[profile].every(id=>inventory.has(id))||!['fire','dragon','bagua','flame','slash','comet','lotus','glint'].includes(art))
     regressions.push({id:h.id,tier,tag:d.tag,profile,art,reason:'UNMAPPED'});
    if(heal&&(profile!=='heal'||art!=='lotus'))regressions.push({id:h.id,tier,tag:d.tag,profile,art,reason:'HEAL_MOTIF'});
-   rows.push({id:h.id,hero:h.name,tier,origin,declared,skill:d.tag,kind:d.kind,pattern:d.pattern,profile,art,
+   rows.push({id:h.id,hero:h.name,tier,origin,declared,tile,skill:d.tag,kind:d.kind,pattern:d.pattern,profile,art,
      sourceClassification:d.sourceSkillClassification||null,sourceQuality:d.sourceQuality??null});
   };
   // Enumerate every published quality and source stage separately from equipped
@@ -144,6 +146,7 @@ def main():
    return {actor:u.id,skill:b.current?.skill,events:b.events.length,save:q.getGame().version};}""")
   assert initial['skill'] and initial['save']==5,initial
   page.wait_for_function("__NL_R51_QA__?.state()?.skill",timeout=15000)
+  page.wait_for_function("__NL_ART_D2_QA__.castSheetReady()",timeout=15000)
   # One JS task: autonomous clocks cannot interleave the four read-only draws.
   capture=page.evaluate("""()=>{
     const q=__P2_QA__,b=q.debugBattle();
@@ -162,6 +165,10 @@ def main():
   assert not capture['changed'],capture['changed']
   assert records[0]['targets'] and all(f['targets']==records[0]['targets'] for f in records)
   metrics=page.evaluate("__NL_ART_D2_QA__.metrics()")
+  layer=metrics.get('lastSkillLayer')
+  assert layer and layer['key']==initial['skill'].split(' · ')[0].strip().lower(),(initial,layer)
+  assert 0<=layer['tile']<583 and layer['index']==layer['tile']%121,layer
+  (OUT/'skill-layer.json').write_text(json.dumps(layer,ensure_ascii=False,indent=2))
   assert metrics['sourceFx']>0 and metrics['bySourceFx'],metrics
   assert all(metrics['bySourceFx'].get(id,0)>0 for id in ['txf_96_2','TX_sf_0122','TX_hit_0122']),metrics
   profiles=page.evaluate('__NL_ART_D2_QA__.semanticProfiles()')
@@ -193,3 +200,4 @@ def main():
   assert not errors,errors
   browser.close()
 if __name__=='__main__':main()
+
