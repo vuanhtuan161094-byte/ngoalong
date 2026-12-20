@@ -1,0 +1,1102 @@
+{
+  "schema": 1,
+  "stage": "candidate",
+  "active": false,
+  "base": "8f947580eab660721553aae5175ce4597278613a",
+  "layout": "row-major zero-based, top left; no event generation",
+  "sheets": {
+    "HUD": {
+      "path": "assets/ngoalong/total_c2/HUD.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "key": "formation",
+          "label": "Trận hình",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 313,
+            "height": 313
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 1,
+          "key": "quests",
+          "label": "Nhiệm vụ",
+          "source": {
+            "left": 313,
+            "top": 0,
+            "width": 314,
+            "height": 313
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 2,
+          "key": "nation",
+          "label": "Quốc gia",
+          "source": {
+            "left": 627,
+            "top": 0,
+            "width": 313,
+            "height": 313
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 3,
+          "key": "settings",
+          "label": "Cài đặt",
+          "source": {
+            "left": 940,
+            "top": 0,
+            "width": 314,
+            "height": 313
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 4,
+          "key": "menu",
+          "label": "Danh mục",
+          "source": {
+            "left": 0,
+            "top": 313,
+            "width": 313,
+            "height": 307
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 5,
+          "key": "merit",
+          "label": "Chiến công",
+          "source": {
+            "left": 313,
+            "top": 313,
+            "width": 314,
+            "height": 307
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 6,
+          "key": "battle",
+          "label": "Giao chiến",
+          "source": {
+            "left": 627,
+            "top": 313,
+            "width": 313,
+            "height": 307
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 7,
+          "key": "market",
+          "label": "Chợ",
+          "source": {
+            "left": 940,
+            "top": 313,
+            "width": 314,
+            "height": 307
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 8,
+          "key": "academy",
+          "label": "Thư viện",
+          "source": {
+            "left": 0,
+            "top": 620,
+            "width": 313,
+            "height": 320
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 9,
+          "key": "mine",
+          "label": "Mỏ",
+          "source": {
+            "left": 313,
+            "top": 620,
+            "width": 314,
+            "height": 320
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 10,
+          "key": "inventory",
+          "label": "Kho",
+          "source": {
+            "left": 627,
+            "top": 620,
+            "width": 313,
+            "height": 320
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 11,
+          "key": "tower",
+          "label": "Tháp",
+          "source": {
+            "left": 940,
+            "top": 620,
+            "width": 314,
+            "height": 320
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 12,
+          "key": "key",
+          "label": "Chìa khóa",
+          "source": {
+            "left": 0,
+            "top": 940,
+            "width": 313,
+            "height": 314
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 13,
+          "key": "mace",
+          "label": "Chùy",
+          "source": {
+            "left": 313,
+            "top": 940,
+            "width": 314,
+            "height": 314
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 14,
+          "key": "relic",
+          "label": "Bảo vật",
+          "source": {
+            "left": 627,
+            "top": 940,
+            "width": 313,
+            "height": 314
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 15,
+          "key": "commanderOrder",
+          "label": "Quân lệnh",
+          "source": {
+            "left": 940,
+            "top": 940,
+            "width": 314,
+            "height": 314
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        }
+      ]
+    },
+    "TIP": {
+      "path": "assets/ngoalong/total_c2/TIP.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "key": "hp",
+          "label": "Sinh lực",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 317,
+            "height": 310
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 1,
+          "key": "physical",
+          "label": "Vật công",
+          "source": {
+            "left": 317,
+            "top": 0,
+            "width": 317,
+            "height": 310
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 2,
+          "key": "tactic",
+          "label": "Chiến pháp",
+          "source": {
+            "left": 634,
+            "top": 0,
+            "width": 318,
+            "height": 310
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 3,
+          "key": "magic",
+          "label": "Mưu công",
+          "source": {
+            "left": 952,
+            "top": 0,
+            "width": 317,
+            "height": 310
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 4,
+          "key": "physicalDef",
+          "label": "Vật phòng",
+          "source": {
+            "left": 0,
+            "top": 310,
+            "width": 317,
+            "height": 310
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 5,
+          "key": "tacticDef",
+          "label": "Chiến phòng",
+          "source": {
+            "left": 317,
+            "top": 310,
+            "width": 317,
+            "height": 310
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 6,
+          "key": "magicDef",
+          "label": "Mưu phòng",
+          "source": {
+            "left": 634,
+            "top": 310,
+            "width": 318,
+            "height": 310
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 7,
+          "key": "dodge",
+          "label": "Né tránh",
+          "source": {
+            "left": 952,
+            "top": 310,
+            "width": 317,
+            "height": 310
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 8,
+          "key": "counter",
+          "label": "Phản kích",
+          "source": {
+            "left": 0,
+            "top": 620,
+            "width": 317,
+            "height": 287
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 9,
+          "key": "block",
+          "label": "Đỡ đòn",
+          "source": {
+            "left": 317,
+            "top": 620,
+            "width": 317,
+            "height": 287
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 10,
+          "key": "accuracy",
+          "label": "Chính xác",
+          "source": {
+            "left": 634,
+            "top": 620,
+            "width": 318,
+            "height": 287
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 11,
+          "key": "speed",
+          "label": "Tốc độ",
+          "source": {
+            "left": 952,
+            "top": 620,
+            "width": 317,
+            "height": 287
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 12,
+          "key": "strength",
+          "label": "Võ lực",
+          "source": {
+            "left": 0,
+            "top": 907,
+            "width": 312,
+            "height": 333
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 13,
+          "key": "intel",
+          "label": "Trí lực",
+          "source": {
+            "left": 312,
+            "top": 907,
+            "width": 322,
+            "height": 333
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 14,
+          "key": "lead",
+          "label": "Thống lĩnh",
+          "source": {
+            "left": 634,
+            "top": 907,
+            "width": 318,
+            "height": 333
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 15,
+          "key": "range",
+          "label": "Tầm đánh",
+          "source": {
+            "left": 952,
+            "top": 907,
+            "width": 317,
+            "height": 333
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        }
+      ]
+    },
+    "STATE": {
+      "path": "assets/ngoalong/total_c2/STATE.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 192,
+      "cells": [
+        {
+          "index": 0,
+          "key": "stun",
+          "label": "Choáng",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 313,
+            "height": 313
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 1,
+          "key": "confusion",
+          "label": "Hỗn loạn",
+          "source": {
+            "left": 313,
+            "top": 0,
+            "width": 314,
+            "height": 313
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 2,
+          "key": "lifesteal",
+          "label": "Hút máu",
+          "source": {
+            "left": 627,
+            "top": 0,
+            "width": 313,
+            "height": 313
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 3,
+          "key": "purify",
+          "label": "Thanh tẩy",
+          "source": {
+            "left": 940,
+            "top": 0,
+            "width": 314,
+            "height": 313
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 4,
+          "key": "freeze",
+          "label": "Đóng băng",
+          "source": {
+            "left": 0,
+            "top": 313,
+            "width": 313,
+            "height": 305
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 5,
+          "key": "silence",
+          "label": "Câm lặng",
+          "source": {
+            "left": 313,
+            "top": 313,
+            "width": 314,
+            "height": 305
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 6,
+          "key": "immobilize",
+          "label": "Trói",
+          "source": {
+            "left": 627,
+            "top": 313,
+            "width": 313,
+            "height": 305
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 7,
+          "key": "revive",
+          "label": "Hồi sinh",
+          "source": {
+            "left": 940,
+            "top": 313,
+            "width": 314,
+            "height": 305
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 8,
+          "key": "rage",
+          "label": "Cuồng nộ",
+          "source": {
+            "left": 0,
+            "top": 618,
+            "width": 313,
+            "height": 291
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 9,
+          "key": "focus",
+          "label": "Tập trung",
+          "source": {
+            "left": 313,
+            "top": 618,
+            "width": 307,
+            "height": 291
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 10,
+          "key": "invincible",
+          "label": "Miễn thương",
+          "source": {
+            "left": 620,
+            "top": 618,
+            "width": 320,
+            "height": 291
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 11,
+          "key": "weakness",
+          "label": "Suy yếu",
+          "source": {
+            "left": 940,
+            "top": 618,
+            "width": 314,
+            "height": 291
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 12,
+          "key": "reflect",
+          "label": "Phản sát",
+          "source": {
+            "left": 0,
+            "top": 909,
+            "width": 313,
+            "height": 345
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 13,
+          "key": "evade",
+          "label": "Ẩn thân",
+          "source": {
+            "left": 313,
+            "top": 909,
+            "width": 314,
+            "height": 345
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 14,
+          "key": "resist",
+          "label": "Kháng hiệu ứng",
+          "source": {
+            "left": 627,
+            "top": 909,
+            "width": 313,
+            "height": 345
+          },
+          "edgePixels": 1,
+          "review": "CHECK_SOURCE_FRINGE"
+        },
+        {
+          "index": 15,
+          "key": "pierce",
+          "label": "Xuyên giáp",
+          "source": {
+            "left": 940,
+            "top": 909,
+            "width": 314,
+            "height": 345
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        }
+      ]
+    },
+    "FRAME": {
+      "path": "assets/ngoalong/total_c2/FRAME.webp",
+      "columns": 3,
+      "rows": 3,
+      "cell": 320,
+      "cells": [
+        {
+          "index": 0,
+          "key": "portrait",
+          "label": "Chân dung",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 418,
+            "height": 418
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 1,
+          "key": "elite",
+          "label": "Tinh nhuệ",
+          "source": {
+            "left": 418,
+            "top": 0,
+            "width": 416,
+            "height": 418
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 2,
+          "key": "boss",
+          "label": "Thủ lĩnh",
+          "source": {
+            "left": 834,
+            "top": 0,
+            "width": 420,
+            "height": 418
+          },
+          "edgePixels": 1,
+          "review": "CHECK_SOURCE_FRINGE"
+        },
+        {
+          "index": 3,
+          "key": "slot",
+          "label": "Ô trống",
+          "source": {
+            "left": 0,
+            "top": 418,
+            "width": 418,
+            "height": 383
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 4,
+          "key": "fine",
+          "label": "Tốt",
+          "source": {
+            "left": 418,
+            "top": 418,
+            "width": 418,
+            "height": 383
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 5,
+          "key": "rare",
+          "label": "Hiếm",
+          "source": {
+            "left": 836,
+            "top": 418,
+            "width": 418,
+            "height": 383
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 6,
+          "key": "epic",
+          "label": "Sử thi",
+          "source": {
+            "left": 0,
+            "top": 801,
+            "width": 418,
+            "height": 453
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 7,
+          "key": "legend",
+          "label": "Huyền thoại",
+          "source": {
+            "left": 418,
+            "top": 801,
+            "width": 418,
+            "height": 453
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        },
+        {
+          "index": 8,
+          "key": "divine",
+          "label": "Thần",
+          "source": {
+            "left": 836,
+            "top": 801,
+            "width": 418,
+            "height": 453
+          },
+          "edgePixels": 0,
+          "review": "VISUAL_PENDING"
+        }
+      ]
+    },
+    "FX0": {
+      "path": "assets/ngoalong/total_c2/FX0.webp",
+      "columns": 8,
+      "rows": 8,
+      "cell": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "clips": [
+        {
+          "id": "A12",
+          "name": "Linh thú vồ",
+          "firstFrame": 0,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "A13",
+          "name": "Trảo kích",
+          "firstFrame": 16,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "A15",
+          "name": "Sóng âm",
+          "firstFrame": 32,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "B07",
+          "name": "Đóng băng",
+          "firstFrame": 48,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        }
+      ]
+    },
+    "FX1": {
+      "path": "assets/ngoalong/total_c2/FX1.webp",
+      "columns": 8,
+      "rows": 8,
+      "cell": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "clips": [
+        {
+          "id": "C04",
+          "name": "Miễn thương",
+          "firstFrame": 0,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "C07",
+          "name": "Cường công",
+          "firstFrame": 16,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "C09",
+          "name": "Suy yếu",
+          "firstFrame": 32,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "C10",
+          "name": "Phá giáp",
+          "firstFrame": 48,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        }
+      ]
+    },
+    "FX2": {
+      "path": "assets/ngoalong/total_c2/FX2.webp",
+      "columns": 8,
+      "rows": 8,
+      "cell": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "clips": [
+        {
+          "id": "C15",
+          "name": "Thanh tẩy",
+          "firstFrame": 0,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "C16",
+          "name": "Phản kích",
+          "firstFrame": 16,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "D03",
+          "name": "Bạch Hổ",
+          "firstFrame": 32,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "D04",
+          "name": "Huyền Vũ",
+          "firstFrame": 48,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        }
+      ]
+    },
+    "FX3": {
+      "path": "assets/ngoalong/total_c2/FX3.webp",
+      "columns": 8,
+      "rows": 8,
+      "cell": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "clips": [
+        {
+          "id": "D10",
+          "name": "Phong Ấn",
+          "firstFrame": 0,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "D11",
+          "name": "Triệu Hồi",
+          "firstFrame": 16,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "D14",
+          "name": "Khôi lỗi",
+          "firstFrame": 32,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "D16",
+          "name": "Linh năng bộc phát",
+          "firstFrame": 48,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        }
+      ]
+    },
+    "FX4": {
+      "path": "assets/ngoalong/total_c2/FX4.webp",
+      "columns": 8,
+      "rows": 8,
+      "cell": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "clips": [
+        {
+          "id": "E01",
+          "name": "Cường hóa",
+          "firstFrame": 0,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E02",
+          "name": "Rèn đúc",
+          "firstFrame": 16,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E03",
+          "name": "Giác ngộ",
+          "firstFrame": 32,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E04",
+          "name": "Tinh luyện",
+          "firstFrame": 48,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        }
+      ]
+    },
+    "FX5": {
+      "path": "assets/ngoalong/total_c2/FX5.webp",
+      "columns": 8,
+      "rows": 8,
+      "cell": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "clips": [
+        {
+          "id": "E05",
+          "name": "Chuyên vũ",
+          "firstFrame": 0,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E06",
+          "name": "Thăng phẩm",
+          "firstFrame": 16,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E07",
+          "name": "Tiến hóa",
+          "firstFrame": 32,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E08",
+          "name": "Kích hoạt bộ",
+          "firstFrame": 48,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        }
+      ]
+    },
+    "FX6": {
+      "path": "assets/ngoalong/total_c2/FX6.webp",
+      "columns": 8,
+      "rows": 8,
+      "cell": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "clips": [
+        {
+          "id": "E09",
+          "name": "Phẩm thấp",
+          "firstFrame": 0,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E10",
+          "name": "Phẩm trung",
+          "firstFrame": 16,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E11",
+          "name": "Phẩm cao",
+          "firstFrame": 32,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E12",
+          "name": "Thần phẩm",
+          "firstFrame": 48,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        }
+      ]
+    },
+    "FX7": {
+      "path": "assets/ngoalong/total_c2/FX7.webp",
+      "columns": 8,
+      "rows": 8,
+      "cell": 192,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "clips": [
+        {
+          "id": "E13",
+          "name": "Nhận trang bị hiếm",
+          "firstFrame": 0,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E14",
+          "name": "Mở rương",
+          "firstFrame": 16,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E15",
+          "name": "Tăng cấp",
+          "firstFrame": 32,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        },
+        {
+          "id": "E16",
+          "name": "Chuyển sinh",
+          "firstFrame": 48,
+          "frameCount": 16,
+          "review": "EVENT_AND_ART_PENDING"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C2",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C2_HUD",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/HUD.png",
+        "kind": "original",
+        "provenance": "ImageGen original C2 for this project",
+        "sha256": "7b3ab10373acaf19935003f10efa19fa52e13ad988e2eb832bdb4a82ae2c8d96"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/HUD.webp",
+          "sha256": "14866a2573322b378896122cc3848ad7b699157239f05b341a96ef1a46e1d443"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/HUD.webp"
+        }
+      ]
+    },
+    {
+      "id": "C2_TIP",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/TIP.png",
+        "kind": "original",
+        "provenance": "ImageGen original C2 for this project",
+        "sha256": "539047f2227b6c8984f2f557441ade1f2b6dd0725b65aa2419571921d42fcb35"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/TIP.webp",
+          "sha256": "0b83db26fee98f904d0a11d988c8b03e65d6cac1723cb0b1eed1f7c0e69c1e7c"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/TIP.webp"
+        }
+      ]
+    },
+    {
+      "id": "C2_STATE",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/STATE.png",
+        "kind": "original",
+        "provenance": "ImageGen original C2 for this project",
+        "sha256": "ae8af59ab14db79c1c08ffad9db7ca01b6e18c6c02f0afc9bd1112e18ca4001b"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/STATE.webp",
+          "sha256": "d19372925e981aa7df6fdbb534928335faa3864f2278dcd4db81a811493109a9"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/STATE.webp"
+        }
+      ]
+    },
+    {
+      "id": "C2_FRAME",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/FRAME.png",
+        "kind": "original",
+        "provenance": "ImageGen original C2 for this project",
+        "sha256": "a9e16fa99b878450ef2adb08142523825914b6bf1b0435ad7d968111339887ee"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/FRAME.webp",
+          "sha256": "9ad7b980a671d9ec42b7fe99fe4c927d8dae189ea09b5cbe80bbcf621e4d39c5"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/FRAME.webp"
+        }
+      ]
+    },
+    {
+      "id": "C2_FX0",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/FX0.png",
+        "kind": "original",
+        "provenance": "Original C2 procedural Canvas animation. See docs/art/total-c2/render.cjs",
+        "sha256": "4ccd5ee103656174c5e1e717cd92daea809b43f00e2bc5de7ee2670093c6c4bb"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/FX0.webp",
+          "sha256": "372a7e027d78746ee12188d56fe9cb0726dc484c7ce80f02146b217292895b75"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/FX0.webp"
+        }
+      ]
+    },
+    {
+      "id": "C2_FX1",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/FX1.png",
+        "kind": "original",
+        "provenance": "Original C2 procedural Canvas animation. See docs/art/total-c2/render.cjs",
+        "sha256": "eede4a2bd6ac916b7dc79b370779f3d0b0f789f0fa4885413e49f7ee1623c769"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/FX1.webp",
+          "sha256": "fd3087b6ec5903111f44627b5e948445b322554ef111e4f0b19e2436f60c63e5"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/FX1.webp"
+        }
+      ]
+    },
+    {
+      "id": "C2_FX2",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/FX2.png",
+        "kind": "original",
+        "provenance": "Original C2 procedural Canvas animation. See docs/art/total-c2/render.cjs",
+        "sha256": "fbb1abe4bab467eeb11ddfb1007452ae8534f936ab0bc1cd7740d4fb3532a012"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/FX2.webp",
+          "sha256": "6c6b0e9a26b8fe386d347b0675b521af3a65212d821b6c2dff1e4fc07d649762"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/FX2.webp"
+        }
+      ]
+    },
+    {
+      "id": "C2_FX3",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/FX3.png",
+        "kind": "original",
+        "provenance": "Original C2 procedural Canvas animation. See docs/art/total-c2/render.cjs",
+        "sha256": "5fcf835a225b0ec959e572d7c7c0631cb5c8b5259a3608cb16e7f40c73ef3c63"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/FX3.webp",
+          "sha256": "851e4973bc6eee6de3fc008468dbbeb3ff2013c002f90242fd563af6d7af854f"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/FX3.webp"
+        }
+      ]
+    },
+    {
+      "id": "C2_FX4",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/FX4.png",
+        "kind": "original",
+        "provenance": "Original C2 procedural Canvas animation. See docs/art/total-c2/render.cjs",
+        "sha256": "c3e3431e2b20081e43c9e83dd9c0a391a73ab8fe20c3cf985ad709c09daf8133"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/FX4.webp",
+          "sha256": "5d734f8b446789de1e91f62993c586e5a7afb57c437ec12399d4d63d7d453947"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/FX4.webp"
+        }
+      ]
+    },
+    {
+      "id": "C2_FX5",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/FX5.png",
+        "kind": "original",
+        "provenance": "Original C2 procedural Canvas animation. See docs/art/total-c2/render.cjs",
+        "sha256": "858015461b7d0dd5222a1832db89f382ecb91b4b7733c0d964a6de422985edf7"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/FX5.webp",
+          "sha256": "e0433ac0a03e8354ef310bebdffaf16d1cfd799e5e81515d5a4b497ad4344127"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/FX5.webp"
+        }
+      ]
+    },
+    {
+      "id": "C2_FX6",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/FX6.png",
+        "kind": "original",
+        "provenance": "Original C2 procedural Canvas animation. See docs/art/total-c2/render.cjs",
+        "sha256": "d3c87b0b901f91cb9154ed930d6fa970e2acf5179aea99d78413e5e90dbb0d0e"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/FX6.webp",
+          "sha256": "08b3e5ae49db6396124b5bef672710bd9d66cee587672de379d5b9856cf4259a"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/FX6.webp"
+        }
+      ]
+    },
+    {
+      "id": "C2_FX7",
+      "master": {
+        "path": "source_archive/ngoalong/total_c2/FX7.png",
+        "kind": "original",
+        "provenance": "Original C2 procedural Canvas animation. See docs/art/total-c2/render.cjs",
+        "sha256": "86d73db98cb342de0f2f93ae8ac92eed5af2561b34aaa6f5954690c57d4da8ff"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c2/FX7.webp",
+          "sha256": "7df3d13d3f6948e4c4d9b0660ba9588294b1e7e645e4c8377cc277c035582a3e"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c2_bindings.json",
+          "sha256": "427e4eab49a8ee82b0eeb36f2bbd31eec0f95689e256eb88be31bfbc30e2a381",
+          "token": "assets/ngoalong/total_c2/FX7.webp"
+        }
+      ]
+    }
+  ]
+}
