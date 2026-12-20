@@ -1,13 +1,13 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "B03_OPEN_A02_CI882_VISUAL_REVIEW",
+  "status": "B03_OPEN_TARGETED_SIX_RECOVERY",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
-  "art": "RECOVER_EXISTING_SOURCE_ONLY; no new art generation; owner appearance acceptance pending",
-  "current_screen": "A02A runtime images inspected; two observed polish fixes",
-  "acceptance": "CI882 exact d484c594 original source Barracks PASS desktop/mobile; 225/225 native mapping PASS; B03 roll/reload PASS; owner before vs actual after reviewed. Two observed UI issues patched, owner approval and post-patch image pending.",
+  "art": "Existing source first; owner authorized new render for missing IDs 19/21/22 only; native visual acceptance pending",
+  "current_screen": "Targeted six troop native image integration",
+  "acceptance": "Targeted source candidate, not exact runtime accepted. Prior CI882 225/225 mapping PASS historical.",
   "known_full_regression": "CI882 focused FAIL: data/guide/ID18 list/city-subviews. No release.",
   "benchmark": "MOBILE_PRIMARY",
   "notes": "Current production evidence is in recovery_20261220; prior economy and release facts are historical, not current visual acceptance.",
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "B03_OPEN_A02_CI882_VISUAL_REVIEW"
+    "current_recovery": "B03_OPEN_TARGETED_SIX_RECOVERY"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
@@ -194,6 +194,33 @@
         "other data failure"
       ],
       "release": "SKIPPED"
+    },
+    "targeted_six": {
+      "baseline": "f0934c32c2a131ceebe50b855633d3efa85f2150",
+      "ids": [
+        "19",
+        "21",
+        "22",
+        "67",
+        "447",
+        "448"
+      ],
+      "new": [
+        "19",
+        "21",
+        "22"
+      ],
+      "recovered": [
+        "447",
+        "448"
+      ],
+      "cleanup": [
+        "67"
+      ],
+      "batch": "docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json",
+      "visual": "OPEN",
+      "runtime": "NOT_RUN",
+      "unchanged_others": 219
     }
   },
   "recovery_history_20261220": {

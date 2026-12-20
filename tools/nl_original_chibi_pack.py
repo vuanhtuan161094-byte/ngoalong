@@ -147,7 +147,93 @@ def build_pack(root:Path):
     previous = load_native_b05_b08(root, _new_master_candidates(root, _direct_combat_masters(root, out), source), source)
     from nl_new_master_b01_b02 import load as load_native_b01_b02
     previous = load_native_b02_b04(root, previous, source)
-    return load_native_b01_b02(root, previous, source)
+    return _targeted_recovery(root, load_native_b01_b02(root, previous, source), source)
+
+
+# Owner-authorized targeted replacement only; original IDs, layout and events stay unchanged.
+def _targeted_recovery(root, models, source):
+    from io import BytesIO
+    from PIL import Image
+    from math import isclose
+    folder = root / "assets/ngoalong/troops_targeted_recovery"
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    sha = lambda b: hashlib.sha256(b).hexdigest()
+    expected = {"19": ("Trùng Kỵ",1,3), "21": ("Trường Cung",1,4),
+                "22": ("Mưu Sĩ",1,5), "447": ("Tử Tiêu Lôi Kỵ",7,3),
+                "448": ("Ảm Diệt Thần Kỵ",7,3)}
+    poses = {"idle_00", "attack_contact"}
+    assert manifest["batch"] == "TARGETED_SIX_20261220"
+    assert len(manifest["frames"]) == 10
+    assert {(r["id"], r["pose"]) for r in manifest["frames"]} == {(i,p) for i in expected for p in poses}
+    sheets = {}
+    def checked(name, digest):
+        path = folder / name
+        assert path.parent == folder
+        raw = path.read_bytes()
+        assert sha(raw) == digest, name
+        return raw
+    for sid, (name,tier,typ) in expected.items():
+        u = source["units"][sid]
+        assert (u["name"],u["tier"],u["type"]) == (name,tier,typ), sid
+        m = models[sid]
+        assert m["sourceId"] == sid and m["id"] == "factory_r6_"+sid and m["pack"] == "FACTORY_R6"
+        assert m.get("cell",[128,128]) == [128,128] and m.get("pivot",[64,121]) == [64,121]
+        assert not m.get("directCombatMaster") and set(m["frames"]) == poses
+        frames, rects, sizes, hashes = {}, {}, {}, {}
+        for r in (r for r in manifest["frames"] if r["id"] == sid):
+            pose = r["pose"]
+            assert r["path"] == f"{int(sid):03d}_{pose}.png"
+            src_name = "tier1_original_atlas.png" if tier == 1 else "tier7_recovered_atlas.png"
+            assert r["source"] == src_name
+            if src_name not in sheets:
+                raw = checked(src_name,r["source_sha256"])
+                with Image.open(BytesIO(raw)) as im:
+                    assert im.format == "PNG" and im.mode == "RGBA"
+                    sheets[src_name] = (im.copy(),r["source_sha256"])
+            sheet,digest = sheets[src_name]
+            assert digest == r["source_sha256"]
+            old = base64.b64decode(m["frames"][pose],validate=True)
+            assert sha(old) == r["old_sha256"], (sid,pose,"baseline")
+            with Image.open(BytesIO(old)) as im:
+                old_bbox = im.convert("RGBA").getchannel("A").getbbox()
+                assert im.size == (128,128) and list(old_bbox) == r["old_bbox"]
+            raw = checked(r["path"],r["sha256"])
+            with Image.open(BytesIO(raw)) as im:
+                assert im.format == "PNG" and im.mode == "RGBA" and list(im.size) == r["size"]
+                src = sheet.crop(tuple(r["source_crop"]))
+                assert src.size == im.size
+                assert all((a[3]<=8 and b[3]==0) or a==b for a,b in zip(src.getdata(),im.getdata())), (sid,pose,"source crop")
+                bb = im.getchannel("A").getbbox()
+                assert bb and im.getchannel("A").getextrema()[0] == 0
+                scale=min((old_bbox[2]-old_bbox[0])/(bb[2]-bb[0]),(old_bbox[3]-old_bbox[1])/(bb[3]-bb[1]))
+                x=(old_bbox[0]+old_bbox[2])/2-(bb[0]+bb[2])/2*scale
+                y=old_bbox[3]-bb[3]*scale
+                rect=[(x-64)/128,(y-121)/128,im.width*scale/128,im.height*scale/128]
+                assert all(isclose(a,b,abs_tol=1e-8) for a,b in zip(rect,r["rect"]))
+            frames[pose]=base64.b64encode(raw).decode("ascii")
+            rects[pose]=r["rect"]
+            sizes[pose]=r["size"]
+            hashes[pose]={"source":digest,"derivative":r["sha256"]}
+        models[sid]={**m,"frames":frames,"format":"png","nativeRects":rects,
+                     "nativeFrameSizes":sizes,"targetedRecovery":hashes}
+    # Preserve original R11 files byte-for-byte. Only substitute exact cleaned attack.
+    r=manifest["cleanup"]
+    assert r["id"]=="67" and r["path"]=="067_attack_contact_cleaned.png"
+    m=models["67"]
+    assert m["sourceId"]=="67" and m["id"]=="lang_tu_si" and m["pack"]=="R11"
+    old=base64.b64decode(m["frames"]["attack_contact"],validate=True)
+    assert sha(old)==r["old_sha256"] and (root/r["source_path"]).read_bytes()==old
+    raw=checked(r["path"],r["sha256"])
+    with Image.open(BytesIO(old)) as a, Image.open(BytesIO(raw)) as b:
+        assert a.mode==b.mode=="RGBA" and a.size==b.size==(128,128)
+        changed=0
+        for index,(p,q) in enumerate(zip(a.getdata(),b.getdata())):
+            if p!=q:
+                assert index//128<50 and p[3]>0 and q[3]==0, "cleanup touched body"
+                changed+=1
+        assert changed==r["cleared_alpha_pixels"]==243
+    models["67"]={**m,"frames":{**m["frames"],"attack_contact":base64.b64encode(raw).decode("ascii")}}
+    return models
 
 
 # Direct master source intake. Original PNG bytes stay archived, no raster derivative.
@@ -382,4 +468,15 @@ def build_display_pack(root:Path, original_chibi):
                   "binding":"master-display-id","pose":"idle_00","format":"png",
                   "masterSha256":digest,"sha256":digest,"crop":[0,0,w,h],"dimensions":[w,h],
                   "frames":{"idle_00":m["frames"]["idle_00"]}}
+    # Exact-ID native HD presentation for the five targeted poses. Ledger legacy
+    # master counts remain historical; actual source atlas and derivative are pinned.
+    for sid,m in original_chibi.items():
+        if not m.get("targetedRecovery"): continue
+        assert sid not in out and m["sourceId"]==sid
+        w,h=m["nativeFrameSizes"]["idle_00"]
+        row=m["targetedRecovery"]["idle_00"]
+        out[sid]={"sourceId":sid,"modelId":m["id"],"pack":m["pack"],
+                  "binding":"master-display-id","pose":"idle_00","format":"png",
+                  "masterSha256":row["source"],"sha256":row["derivative"],
+                  "crop":[0,0,w,h],"dimensions":[w,h],"frames":{"idle_00":m["frames"]["idle_00"]}}
     return out

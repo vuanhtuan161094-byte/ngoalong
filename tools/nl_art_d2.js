@@ -971,7 +971,7 @@ function paintWarTroopShowcase(c,ctx,appearance,model){
    const key=binding+':'+id+':'+modelId;
    if(a02StaticPainted.get(c)===key)return;
    const im=original?originalImages.get(id).idle_00:premiumImage;
-   const [sw,sh]=original?originalCell(original):premium48.cell;
+   const [sw,sh]=original?(original.targetedRecovery?[im.naturalWidth,im.naturalHeight]:originalCell(original)):premium48.cell;
    const index=original?0:model.frames[0].index,sx=original?0:index%premium48.cols*sw,sy=original?0:Math.floor(index/premium48.cols)*sh;
    const [cx,cy,cw,ch]=raidCrop(im,'a02:'+binding+':'+modelId,sx,sy,sw,sh);
    const scale=Math.min((c.width-4)/cw,(c.height-4)/ch),w=cw*scale,h=ch*scale;
