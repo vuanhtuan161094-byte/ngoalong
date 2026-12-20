@@ -1,0 +1,473 @@
+{
+  "schema": 1,
+  "order": "row major zero-based",
+  "sheets": {
+    "AWARD": {
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "columns": 4,
+      "rows": 3,
+      "cell": 288,
+      "height": 288,
+      "cells": [
+        {
+          "key": "victory",
+          "index": 0,
+          "rgbaSha256": "c8b8040ea694935f676c41fd748cdf39249f4c84e67a83d423d2d2d7a5bc51c7",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 362,
+            "height": 362
+          }
+        },
+        {
+          "key": "defeat",
+          "index": 1,
+          "rgbaSha256": "b8c0ed12ba124ca38124f21a44bc41cdc6ae8ec479b3b2deeb61c153afb4f819",
+          "source": {
+            "left": 362,
+            "top": 0,
+            "width": 362,
+            "height": 362
+          }
+        },
+        {
+          "key": "draw",
+          "index": 2,
+          "rgbaSha256": "5810e98b9e03fa9edaaf4f299b1b02012bfc5c85608e91afd984902dbc79d786",
+          "source": {
+            "left": 724,
+            "top": 0,
+            "width": 362,
+            "height": 362
+          }
+        },
+        {
+          "key": "firstClear",
+          "index": 3,
+          "rgbaSha256": "f45846a1b1251cfe3452664934015f09f5d387fe08a7390a0b27b3a5d8d5105b",
+          "source": {
+            "left": 1086,
+            "top": 0,
+            "width": 362,
+            "height": 362
+          }
+        },
+        {
+          "key": "rareDrop",
+          "index": 4,
+          "rgbaSha256": "9e4b534129f651f74756127772c072a49daf19549906622af6498869ab80b6a9",
+          "source": {
+            "left": 0,
+            "top": 362,
+            "width": 362,
+            "height": 354
+          }
+        },
+        {
+          "key": "levelUp",
+          "index": 5,
+          "rgbaSha256": "da6a74648d1e7f7f624209fc27bc919ac956304a6dcca14367d6d5676655d67d",
+          "source": {
+            "left": 362,
+            "top": 362,
+            "width": 362,
+            "height": 354
+          }
+        },
+        {
+          "key": "recruitSuccess",
+          "index": 6,
+          "rgbaSha256": "958a1d5ddf2fabd677558215e23d5114f0728cd026069267c07e2d33cfe9bb51",
+          "source": {
+            "left": 724,
+            "top": 362,
+            "width": 362,
+            "height": 354
+          }
+        },
+        {
+          "key": "evolution",
+          "index": 7,
+          "rgbaSha256": "ce33f90137b444418d0a9e3199dbed91002cb01f3468036ab3bd33c40029c125",
+          "source": {
+            "left": 1086,
+            "top": 362,
+            "width": 362,
+            "height": 354
+          }
+        },
+        {
+          "key": "forging",
+          "index": 8,
+          "rgbaSha256": "a7602d028b8ef96da53df33069ad6d0d368a064b39dcb77792a0d9975ded5426",
+          "source": {
+            "left": 0,
+            "top": 716,
+            "width": 362,
+            "height": 370
+          }
+        },
+        {
+          "key": "enchant",
+          "index": 9,
+          "rgbaSha256": "a604e5f19b2b024dd72486764ad3377e003e06a244c4d0514b2c6f25f9d41d30",
+          "source": {
+            "left": 362,
+            "top": 716,
+            "width": 362,
+            "height": 370
+          }
+        },
+        {
+          "key": "sealRefine",
+          "index": 10,
+          "rgbaSha256": "9e213c24bccb7efd17179f4c3fcec743935488c4e6155857c07a409b784c9687",
+          "source": {
+            "left": 724,
+            "top": 716,
+            "width": 362,
+            "height": 370
+          }
+        },
+        {
+          "key": "awakeningGold",
+          "index": 11,
+          "rgbaSha256": "f5179747d85606985a3f24ba0b9ea19fff5c1a54982647daa567bfe37f5bbfa8",
+          "source": {
+            "left": 1086,
+            "top": 716,
+            "width": 362,
+            "height": 370
+          }
+        }
+      ]
+    },
+    "STATE2": {
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "columns": 4,
+      "rows": 3,
+      "cell": 224,
+      "height": 224,
+      "cells": [
+        {
+          "key": "break",
+          "index": 0,
+          "rgbaSha256": "bcd21b726fed97db5a22b79afa43bc6544451ba9d21f9f0e9844594c718fde9f",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 362,
+            "height": 362
+          }
+        },
+        {
+          "key": "guard",
+          "index": 1,
+          "rgbaSha256": "4824c910ba62ff60e20a0ccdc69d926781b332a08005cdb98cb77088fdf6999d",
+          "source": {
+            "left": 362,
+            "top": 0,
+            "width": 362,
+            "height": 362
+          }
+        },
+        {
+          "key": "burn",
+          "index": 2,
+          "rgbaSha256": "a7bc514dc60fd8f287dbe65707803d9845566725fbb1722cf104f95b1caa6ed6",
+          "source": {
+            "left": 724,
+            "top": 0,
+            "width": 362,
+            "height": 362
+          }
+        },
+        {
+          "key": "morale-seal",
+          "index": 3,
+          "rgbaSha256": "f5085c0ca5af3e3aaa8adddf73904dd68b573cd883ad2812009683d1907e05d4",
+          "source": {
+            "left": 1086,
+            "top": 0,
+            "width": 362,
+            "height": 362
+          }
+        },
+        {
+          "key": "ward",
+          "index": 4,
+          "rgbaSha256": "a4e07182fed9bacba5bd7c018947e5ca91698299269769555c49804bfad965ac",
+          "source": {
+            "left": 0,
+            "top": 362,
+            "width": 362,
+            "height": 356
+          }
+        },
+        {
+          "key": "sleep",
+          "index": 5,
+          "rgbaSha256": "915cf8d2bcb47bfa20c9033650fb1f3f0824f4992033d2644098c9154cc8c1ea",
+          "source": {
+            "left": 362,
+            "top": 362,
+            "width": 362,
+            "height": 356
+          }
+        },
+        {
+          "key": "fear",
+          "index": 6,
+          "rgbaSha256": "3e509264c9201e024b96a6939b671d5361fd13448b3073b14fc676fbdef97410",
+          "source": {
+            "left": 724,
+            "top": 362,
+            "width": 362,
+            "height": 356
+          }
+        },
+        {
+          "key": "ironwall",
+          "index": 7,
+          "rgbaSha256": "3a507926fd3d55218a38105e9bf6a1e05768a117082160c211f033fccdb5f029",
+          "source": {
+            "left": 1086,
+            "top": 362,
+            "width": 362,
+            "height": 356
+          }
+        },
+        {
+          "key": "repel-blessing",
+          "index": 8,
+          "rgbaSha256": "d17f7f3f3311a2f75b4afa70df162774b163d32ef808512a2025ae7eff80f911",
+          "source": {
+            "left": 0,
+            "top": 718,
+            "width": 362,
+            "height": 368
+          }
+        },
+        {
+          "key": "surge",
+          "index": 9,
+          "rgbaSha256": "ce8cf07626d1ad8fb0b62efe0a0b53b285e08b48b75fbae75bfd93cd2bea8095",
+          "source": {
+            "left": 362,
+            "top": 718,
+            "width": 362,
+            "height": 368
+          }
+        },
+        {
+          "key": "poison",
+          "index": 10,
+          "rgbaSha256": "1281ba5d44d132fec94bed0c666866f3939ff7a0aafc4dca3c125174154c4e7d",
+          "source": {
+            "left": 724,
+            "top": 718,
+            "width": 362,
+            "height": 368
+          }
+        },
+        {
+          "key": "moraleLoss",
+          "index": 11,
+          "rgbaSha256": "d1755be4b7448654151afb54179ed10a9520decb2ae390d1c5e9bed51f15bd6d",
+          "source": {
+            "left": 1086,
+            "top": 718,
+            "width": 362,
+            "height": 368
+          }
+        }
+      ]
+    },
+    "UTIL": {
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 224,
+      "height": 224,
+      "cells": [
+        {
+          "key": "artMode",
+          "index": 0,
+          "rgbaSha256": "c3453b366024d8dd709d6264864d8f6311981dd522026013ecdcd5a3aa92b437",
+          "source": {
+            "left": 0,
+            "top": 0,
+            "width": 313,
+            "height": 313
+          }
+        },
+        {
+          "key": "developmentReset",
+          "index": 1,
+          "rgbaSha256": "e3a0023f5d43415a9548d0757843d24b086f434c6b9a2c35fd04844f736189b3",
+          "source": {
+            "left": 313,
+            "top": 0,
+            "width": 314,
+            "height": 313
+          }
+        },
+        {
+          "key": "growthRoute",
+          "index": 2,
+          "rgbaSha256": "dc4f9e7cd83b1215a33ed138e86b9bd9e9c76f1474fa4628727c29fb2447b04b",
+          "source": {
+            "left": 627,
+            "top": 0,
+            "width": 313,
+            "height": 313
+          }
+        },
+        {
+          "key": "illusion",
+          "index": 3,
+          "rgbaSha256": "c0cc4ff0be28fb4070720d1e172db187bed6b339e7515c4024d39f7635a6cd52",
+          "source": {
+            "left": 940,
+            "top": 0,
+            "width": 314,
+            "height": 313
+          }
+        },
+        {
+          "key": "materialBuy",
+          "index": 4,
+          "rgbaSha256": "67d34bde40cbeaea62050b255b50d9c7325f3a065d636d93b1f0e43a6b42d8e9",
+          "source": {
+            "left": 0,
+            "top": 313,
+            "width": 313,
+            "height": 314
+          }
+        },
+        {
+          "key": "mobileSupply",
+          "index": 5,
+          "rgbaSha256": "8515bcc9b0abd56f5543fb574662193b0c1696cf7d3bde6e29a9bbd76e8ad0ea",
+          "source": {
+            "left": 313,
+            "top": 313,
+            "width": 314,
+            "height": 314
+          }
+        },
+        {
+          "key": "skillUpgrade",
+          "index": 6,
+          "rgbaSha256": "f95d413cc989f9a5e8de5a2248c3e3198bd579db93ad0fadb38113c9407d3812",
+          "source": {
+            "left": 627,
+            "top": 313,
+            "width": 313,
+            "height": 314
+          }
+        },
+        {
+          "key": "sourceEquip",
+          "index": 7,
+          "rgbaSha256": "07d5f6235661e7a2f0543dd3eb4de0c72af4569bde8fbba7f1b8d622807949ba",
+          "source": {
+            "left": 940,
+            "top": 313,
+            "width": 314,
+            "height": 314
+          }
+        },
+        {
+          "key": "sourceUpgrade",
+          "index": 8,
+          "rgbaSha256": "7adffdbdc5f361670aa8cef5f16624765d18f57d78120f4ad8dc0a9a0a3a031f",
+          "source": {
+            "left": 0,
+            "top": 627,
+            "width": 313,
+            "height": 313
+          }
+        },
+        {
+          "key": "trainBatch",
+          "index": 9,
+          "rgbaSha256": "cb91b292d186647897771884180ee897a69cb53d8750a7e3df20c142d650dd4c",
+          "source": {
+            "left": 313,
+            "top": 627,
+            "width": 314,
+            "height": 313
+          }
+        },
+        {
+          "key": "replays",
+          "index": 10,
+          "rgbaSha256": "4495ce0beb5cf8c96bf32cb311f3e79668f52ccec0a8752ff45fc8ababcb2f0b",
+          "source": {
+            "left": 627,
+            "top": 627,
+            "width": 313,
+            "height": 313
+          }
+        },
+        {
+          "key": "battleReport",
+          "index": 11,
+          "rgbaSha256": "d475da926289e0963db8874b80cc8e1c663866cf748fb016af7f1f78e7bce2ce",
+          "source": {
+            "left": 940,
+            "top": 627,
+            "width": 314,
+            "height": 313
+          }
+        },
+        {
+          "key": "autoFarm",
+          "index": 12,
+          "rgbaSha256": "3ca40364ac3d8213aee64c586c6a51414b56b63ff13539803e03ac38ea6f6994",
+          "source": {
+            "left": 0,
+            "top": 940,
+            "width": 313,
+            "height": 314
+          }
+        },
+        {
+          "key": "recall",
+          "index": 13,
+          "rgbaSha256": "cc6a97ddda2589d8dbd0e7e5887bd990204f513787695b812f6fe224bce34cd0",
+          "source": {
+            "left": 313,
+            "top": 940,
+            "width": 314,
+            "height": 314
+          }
+        },
+        {
+          "key": "march",
+          "index": 14,
+          "rgbaSha256": "d86e0bf69a29cc336c309e63541641a3fd3647862d8d59fbce7257764033d12f",
+          "source": {
+            "left": 627,
+            "top": 940,
+            "width": 313,
+            "height": 314
+          }
+        },
+        {
+          "key": "scout",
+          "index": 15,
+          "rgbaSha256": "a5a166aa8722b5eaa727a87fbcad63e5e2bd90e0f5bcfd203ef608bf87b5b421",
+          "source": {
+            "left": 940,
+            "top": 940,
+            "width": 314,
+            "height": 314
+          }
+        }
+      ]
+    }
+  }
+}
