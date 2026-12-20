@@ -1,17 +1,13 @@
 {
   "schema": 1,
   "baseline": "1deb55e7a26f1b1fed98861e4dba26629871684a",
-  "scope": "Factory R6 runtime visual candidates; exact original and representative bindings; owner acceptance pending; ordinary and elite namespaces separate; A01/A02 six owner-approved new native master candidates; historical 35 HOLD unchanged; B02/B03/B04 fifteen native RGBA candidates, remaining eleven share fallback.; B01 four RGB-derived alpha and B02 yak one RGBA source-ID candidates, six shared.",
+  "scope": "Factory R6 runtime visual candidates; exact original and representative bindings; owner acceptance pending; ordinary and elite namespaces separate; A01/A02 six owner-approved new native master candidates; historical 35 HOLD unchanged; B02/B03/B04 fifteen native RGBA candidates, remaining eleven share fallback.; B01 four RGB-derived alpha and B02 yak one RGBA source-ID candidates, six shared. C6 supersedes final six shared combat bindings; approval pending.",
   "sourceTroopSha256": "4651f561e568627472608a60d84e0f0bbb79a424bf1171888699bbcc1761b906",
   "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
   "ordinaryCount": 225,
-  "exactOriginalCount": 219,
-  "representativeCount": 6,
-  "distinctOrdinaryRepresentativeModels": [
-    "ARC04",
-    "CAV04",
-    "SPR04"
-  ],
+  "exactOriginalCount": 225,
+  "representativeCount": 0,
+  "distinctOrdinaryRepresentativeModels": 0,
   "ordinaryModelsNotSelectedInThisScope": [
     "ARC01",
     "ARC02",
@@ -837,6 +833,16 @@
             "idle_00": {
               "path": "assets/ngoalong/troops_dta02/sprites/16_idle.png",
               "sha256": "9d5bbe9330cd52f7e9f146ea838d02c3bea8d0d8636cc5747b645aac4a505644"
+            },
+            "attack_contact": {
+              "path": "assets/ngoalong/total_c1/AT.webp",
+              "sha256": "812bd460c42237f096d0c68fead20b17af1aa9b1adb54e5bd5f0ba673b3c000b",
+              "index": 0,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c1/AT.png"
             }
           }
         },
@@ -881,6 +887,16 @@
             "idle_00": {
               "path": "assets/ngoalong/troops_dta02/sprites/17_idle.png",
               "sha256": "74c1a000f5d0d364d52b4696515b4d1380ac0393e8f083b750b1a8ba76d5b788"
+            },
+            "attack_contact": {
+              "path": "assets/ngoalong/total_c1/AT.webp",
+              "sha256": "812bd460c42237f096d0c68fead20b17af1aa9b1adb54e5bd5f0ba673b3c000b",
+              "index": 1,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c1/AT.png"
             }
           }
         },
@@ -1036,6 +1052,16 @@
             "idle_00": {
               "path": "assets/ngoalong/troops_dta02/sprites/20_idle.png",
               "sha256": "040992ee80dd2f01028bb3e194385e69d6c9fd5e216204f45f4668bef8fdd574"
+            },
+            "attack_contact": {
+              "path": "assets/ngoalong/total_c1/AT.webp",
+              "sha256": "812bd460c42237f096d0c68fead20b17af1aa9b1adb54e5bd5f0ba673b3c000b",
+              "index": 2,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c1/AT.png"
             }
           }
         },
@@ -4624,12 +4650,13 @@
       "role": "archer",
       "tier": 3,
       "iconFilename": "ea9544d9-fed2-4fe7-a3cf-df2afee11077.6a63b.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "ARC04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "c6_86",
+      "pack": "C6",
       "fallbackModel": "ARC04",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "CANDIDATE_RUNTIME_REVIEW",
       "artNotes": [
+        "Previous fallback review retained below.",
         "REDESIGN_REQUIRED",
         "Male fox anatomy missing; humanoid female."
       ],
@@ -4643,13 +4670,39 @@
           "asset": null
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "ARC04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "c6_86",
+          "pack": "C6",
+          "cell": [
+            320,
+            320
+          ],
+          "shared": false,
+          "atlas": "assets/ngoalong/total_c1/SP03.webp",
+          "atlasSha256": "b20377ebb0b0610fb550d2762180c3118448063a1e686632132062fcbc3aa7bb",
+          "manifest": "data/ngoalong/total_c1_bindings.json",
+          "poses": {
+            "idle_00": {
+              "path": "assets/ngoalong/total_c1/SP03.webp",
+              "sha256": "b20377ebb0b0610fb550d2762180c3118448063a1e686632132062fcbc3aa7bb",
+              "index": 0,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c1/SP03.png"
+            },
+            "attack_contact": {
+              "path": "assets/ngoalong/total_c1/SP03.webp",
+              "sha256": "b20377ebb0b0610fb550d2762180c3118448063a1e686632132062fcbc3aa7bb",
+              "index": 1,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c1/SP03.png"
+            }
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
@@ -9436,12 +9489,13 @@
       "role": "spear",
       "tier": 5,
       "iconFilename": "08223988-7b07-4577-b6b5-c365b9ff9953.e334e.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "SPR04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "c6_199",
+      "pack": "C6",
       "fallbackModel": "SPR04",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "CANDIDATE_RUNTIME_REVIEW",
       "artNotes": [
+        "Previous fallback review retained below.",
         "RECOVERED_T5_VISUAL_CANDIDATE SOURCE_EDGE",
         "Source silhouette touches image edge; possible clipping, review before runtime."
       ],
@@ -9455,13 +9509,39 @@
           "asset": null
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "SPR04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "c6_199",
+          "pack": "C6",
+          "cell": [
+            320,
+            320
+          ],
+          "shared": false,
+          "atlas": "assets/ngoalong/total_c3/PAIR.webp",
+          "atlasSha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+          "manifest": "data/ngoalong/total_c3_bindings.json",
+          "poses": {
+            "idle_00": {
+              "path": "assets/ngoalong/total_c3/PAIR.webp",
+              "sha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+              "index": 0,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c3/PAIR.png"
+            },
+            "attack_contact": {
+              "path": "assets/ngoalong/total_c3/PAIR.webp",
+              "sha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+              "index": 1,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c3/PAIR.png"
+            }
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
@@ -9763,12 +9843,13 @@
       "role": "cavalry",
       "tier": 5,
       "iconFilename": "82b11143-4377-4b0a-aa79-e65539bb9b95.eeaa1.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "c6_203",
+      "pack": "C6",
       "fallbackModel": "CAV04",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "CANDIDATE_RUNTIME_REVIEW",
       "artNotes": [
+        "Previous fallback review retained below.",
         "RECOVERED_T5_ALPHA_APPROX_CANDIDATE",
         "Approximate RGB checkerboard recovery; pale edge review pending."
       ],
@@ -9782,13 +9863,39 @@
           "asset": null
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "CAV04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "c6_203",
+          "pack": "C6",
+          "cell": [
+            320,
+            320
+          ],
+          "shared": false,
+          "atlas": "assets/ngoalong/total_c1/SP05.webp",
+          "atlasSha256": "771eb9b403426444af8ead9104d51706fc2f6dadaa2b65317382b7308da967f8",
+          "manifest": "data/ngoalong/total_c1_bindings.json",
+          "poses": {
+            "idle_00": {
+              "path": "assets/ngoalong/total_c1/SP05.webp",
+              "sha256": "771eb9b403426444af8ead9104d51706fc2f6dadaa2b65317382b7308da967f8",
+              "index": 2,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c1/SP05.png"
+            },
+            "attack_contact": {
+              "path": "assets/ngoalong/total_c1/SP05.webp",
+              "sha256": "771eb9b403426444af8ead9104d51706fc2f6dadaa2b65317382b7308da967f8",
+              "index": 3,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c1/SP05.png"
+            }
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
@@ -10833,12 +10940,13 @@
       "role": "cavalry",
       "tier": 5,
       "iconFilename": "8c3f9b8e-5541-4ca2-b559-959a514ba137.222bf.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "c6_223",
+      "pack": "C6",
       "fallbackModel": "CAV04",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "CANDIDATE_RUNTIME_REVIEW",
       "artNotes": [
+        "Previous fallback review retained below.",
         "RECOVERED_T5_ALPHA_APPROX_CANDIDATE",
         "Approximate RGB checkerboard recovery; porcelain edge review pending."
       ],
@@ -10852,13 +10960,39 @@
           "asset": null
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "CAV04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "c6_223",
+          "pack": "C6",
+          "cell": [
+            320,
+            320
+          ],
+          "shared": false,
+          "atlas": "assets/ngoalong/total_c3/PAIR.webp",
+          "atlasSha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+          "manifest": "data/ngoalong/total_c3_bindings.json",
+          "poses": {
+            "idle_00": {
+              "path": "assets/ngoalong/total_c3/PAIR.webp",
+              "sha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+              "index": 2,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c3/PAIR.png"
+            },
+            "attack_contact": {
+              "path": "assets/ngoalong/total_c3/PAIR.webp",
+              "sha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+              "index": 3,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c3/PAIR.png"
+            }
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
@@ -10872,12 +11006,13 @@
       "role": "cavalry",
       "tier": 5,
       "iconFilename": "d5b4e7cc-91c6-4a8b-b0c3-8b4ceade2b8f.2ad33.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "c6_224",
+      "pack": "C6",
       "fallbackModel": "CAV04",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "CANDIDATE_RUNTIME_REVIEW",
       "artNotes": [
+        "Previous fallback review retained below.",
         "RECOVERED_T5_ALPHA_APPROX_CANDIDATE",
         "Approximate RGB checkerboard recovery; six legs not verified."
       ],
@@ -10891,13 +11026,39 @@
           "asset": null
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "CAV04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "c6_224",
+          "pack": "C6",
+          "cell": [
+            320,
+            320
+          ],
+          "shared": false,
+          "atlas": "assets/ngoalong/total_c3/PAIR.webp",
+          "atlasSha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+          "manifest": "data/ngoalong/total_c3_bindings.json",
+          "poses": {
+            "idle_00": {
+              "path": "assets/ngoalong/total_c3/PAIR.webp",
+              "sha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+              "index": 4,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c3/PAIR.png"
+            },
+            "attack_contact": {
+              "path": "assets/ngoalong/total_c3/PAIR.webp",
+              "sha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5",
+              "index": 5,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c3/PAIR.png"
+            }
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
@@ -13436,12 +13597,13 @@
       "role": "cavalry",
       "tier": 6,
       "iconFilename": "60b12600-cd8c-44e1-961c-05eefa92075c.c134a.png",
-      "binding": "premium-source-family-tier",
-      "modelId": "CAV04",
-      "pack": "PREMIUM48",
+      "binding": "original-source-id",
+      "modelId": "c6_281",
+      "pack": "C6",
       "fallbackModel": "CAV04",
-      "artStatus": "REVIEW_REQUIRED_KEEP_FALLBACK",
+      "artStatus": "CANDIDATE_RUNTIME_REVIEW",
       "artNotes": [
+        "Previous fallback review retained below.",
         "RECOVERED_T6_ALPHA_APPROX_CANDIDATE",
         "Pilot appears human rather than stone spirit; alpha reconstruction approximate."
       ],
@@ -13455,13 +13617,39 @@
           "asset": null
         },
         "combat": {
-          "binding": "premium-source-family-tier",
-          "modelId": "CAV04",
-          "pack": "PREMIUM48",
-          "atlas": "assets/ngoalong/premium48/premium48.webp",
-          "manifest": "assets/ngoalong/premium48/manifest.json",
-          "atlasSha256": "0ba70e73a54b19530358e2438eb28204a01e1139c77094189c12b362ce2f4d43",
-          "shared": true
+          "binding": "original-source-id",
+          "modelId": "c6_281",
+          "pack": "C6",
+          "cell": [
+            320,
+            320
+          ],
+          "shared": false,
+          "atlas": "assets/ngoalong/total_c1/SP06.webp",
+          "atlasSha256": "2e75ceed51fbc69ac7621fee0e689ad7f65a724671df92298884ecf315ab7a9f",
+          "manifest": "data/ngoalong/total_c1_bindings.json",
+          "poses": {
+            "idle_00": {
+              "path": "assets/ngoalong/total_c1/SP06.webp",
+              "sha256": "2e75ceed51fbc69ac7621fee0e689ad7f65a724671df92298884ecf315ab7a9f",
+              "index": 0,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c1/SP06.png"
+            },
+            "attack_contact": {
+              "path": "assets/ngoalong/total_c1/SP06.webp",
+              "sha256": "2e75ceed51fbc69ac7621fee0e689ad7f65a724671df92298884ecf315ab7a9f",
+              "index": 1,
+              "cell": [
+                320,
+                320
+              ],
+              "masterSheet": "source_archive/ngoalong/total_c1/SP06.png"
+            }
+          }
         },
         "thumbnail": {
           "status": "CATALOGUE_REFERENCE",
@@ -16042,8 +16230,8 @@
       "masterReceiptReferences": 76,
       "masterUnlocated": 145,
       "displayReady": 4,
-      "combatExact": 184,
-      "combatShared": 41,
+      "combatExact": 225,
+      "combatShared": 0,
       "hdDisplayCandidates": 76,
       "hdResolverVerified": 76
     },
