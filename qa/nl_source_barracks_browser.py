@@ -38,8 +38,7 @@ def capture_targeted_six(page,before):
  targets=(("19","Trùng Kỵ"),("21","Trường Cung"),("22","Mưu Sĩ"),("67","Lang Tử Sĩ"),("447","Tử Tiêu Lôi Kỵ"),("448","Ảm Diệt Thần Kỵ"))
  target_receipt=[]
  missing_only=os.environ.get("NL_B03_TARGET_ONLY")=="1"
- # CI900 already captured the other poses. CI901 failed on 22 idle;
- # recapture that regression and the only incomplete visual, 448 attack.
+ # Reuse all accepted CI900 captures; the sole new viewport capture is ID448 Attack.
  if missing_only:targets=(("448","Ảm Diệt Thần Kỵ"),)
  for sid,name in targets:
   search.fill(name);search.press('Tab')

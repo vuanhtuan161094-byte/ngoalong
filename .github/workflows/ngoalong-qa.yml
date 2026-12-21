@@ -127,7 +127,7 @@ jobs:
     # Owner rule: finish the prior baseline before the new focused run.
     concurrency:
       group: ngoalong-focused-${{ github.ref }}
-      cancel-in-progress: false
+      cancel-in-progress: ${{ contains(github.event.head_commit.message, '[troop-final-lock]') }}
     needs: changed_sources
     if: needs.changed_sources.outputs.core == 'true'
     runs-on: ubuntu-24.04
