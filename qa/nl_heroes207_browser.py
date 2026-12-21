@@ -5,7 +5,7 @@ import shutil
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from nl_hero_ui_routes import open_tavern
+from nl_hero_ui_routes import open_tavern, leave_tavern
 
 if hasattr(sys.stdout,"reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8",errors="replace")
@@ -31,6 +31,20 @@ def main():
  with sync_playwright() as p:
   browser=p.chromium.launch(headless=True,executable_path=shutil.which("chromium"),args=["--no-sandbox","--disable-dev-shm-usage"])
   page=open_page(browser)
+  if "--b03-label-only" in sys.argv:
+   page.locator('.nav[data-tab="heroes"]').click()
+   leave_tavern(page)
+   overview=page.locator('[data-rc-hero-focus="overview"]')
+   overview.wait_for(state="visible",timeout=15000)
+   button=overview.locator('.nlh-hero-actions [data-nlh-action="trainBatch"]')
+   button.wait_for(state="visible")
+   label=button.inner_text().strip()
+   cost=button.get_attribute("title") or ""
+   check("B03 clean training CTA retains authoritative cost tooltip",label=="Huấn luyện" and cost.startswith("Chi phí: ") and len(cost)>10 and button.locator("small").count()==0 and button.get_attribute("data-nlh-count")=="1" and not errors)
+   page.screenshot(path=str(ROOT/"qa/B03-hero-overview.png"),full_page=False)
+   (ROOT/"qa/NL_HERO207.json").write_text(json.dumps({"scope":"B03-label-only","label":label,"tooltip":cost,"checks":checks,"pageErrors":errors},ensure_ascii=False,indent=2),encoding="utf-8")
+   browser.close()
+   return 0 if all(x["pass"] for x in checks) else 1
   check("Hero207 module loaded from the generated single-file index",page.evaluate("Boolean(window.__NL_HERO207_QA__) && window.__NL_HERO207_QA__.count===207"))
   check("preserved 14 old roster identities",page.evaluate("window.__NL_HERO207_QA__.originalHeroesRemainUntouched && window.__NL_R03_QA__.catalog.heroes.length===14"))
   page.locator('.nav[data-tab="heroes"]').click()

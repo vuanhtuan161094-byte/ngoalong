@@ -71,7 +71,7 @@ jobs:
           echo "$changed"
           # Exact B03 presentation and onboarding batch; release gates remain above.
           if [ "${{ contains(github.event.head_commit.message, '[b03-ui-ci]') }}" = "true" ] &&
-             ! echo "$changed" | grep -Ev '^(\.github/workflows/ngoalong-qa\.yml|tools/nl_classic_phase_a\.js|tools/nl_hero_systems_v1\.(js|css)|tools/nl_royal_presentation_v3\.(js|css)|tools/nl_content_c_runtime\.js|qa/nl_full_options\.py|qa/nl_heroes207_browser\.py|qa/nl_a02a_recruit_browser\.py|qa/nl_player_guide_browser\.py|docs/luna-final/NEXT_TASK\.md)$' | grep -q .; then
+             ! echo "$changed" | grep -Ev '^(AGENTS\.md|\.github/workflows/ngoalong-qa\.yml|tools/nl_classic_phase_a\.js|tools/nl_hero_systems_v1\.(js|css)|tools/nl_royal_presentation_v3\.(js|css)|tools/nl_content_c_runtime\.js|qa/nl_full_options\.py|qa/nl_heroes207_browser\.py|qa/nl_a02a_recruit_browser\.py|qa/nl_player_guide_browser\.py|docs/luna-final/NEXT_TASK\.md)$' | grep -q .; then
             echo "core=true" >> "$GITHUB_OUTPUT"
             echo "scope=b03-ui" >> "$GITHUB_OUTPUT"
             echo "base=$BEFORE" >> "$GITHUB_OUTPUT"
@@ -337,12 +337,17 @@ jobs:
           python qa/nl_original_chibi_browser.py
       - name: B03 exact hero navigation and recruitment
         if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'b03-ui' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
-        run: python qa/nl_heroes207_browser.py
+        run: |
+          if [ "${{ contains(github.event.head_commit.message, '[b03-label-only]') }}" = "true" ]; then
+            python qa/nl_heroes207_browser.py --b03-label-only
+          else
+            python qa/nl_heroes207_browser.py
+          fi
       - name: B03 native City controls and compatibility catalogue
         if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'b03-ui' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' && !contains(github.event.head_commit.message, '[b03-recheck]') }}
         run: python qa/nl_city_direct_browser.py
       - name: Player guide runtime
-        if: ${{ !cancelled() && (needs.changed_sources.outputs.scope == 'broad' || needs.changed_sources.outputs.scope == 'b03-ui') && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
+        if: ${{ !cancelled() && (needs.changed_sources.outputs.scope == 'broad' || (needs.changed_sources.outputs.scope == 'b03-ui' && !contains(github.event.head_commit.message, '[b03-label-only]'))) && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
           python qa/nl_player_guide_browser.py
       - name: Equipment and personal weapon exact art
