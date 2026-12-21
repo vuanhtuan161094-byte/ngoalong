@@ -84,9 +84,10 @@ with sync_playwright() as p:
         composition=page.evaluate("""()=>{const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle(),c=document.querySelector('#battle-canvas'),save=JSON.stringify(q.getGame()),slots=JSON.stringify(q.getGame().slots),units=JSON.stringify([b.p,b.e]),events=b.events.length;
           const rows=[...b.p,...b.e].map(u=>{const p=d.battlePosition(u);return {team:u.team,slot:u.slot,x:p.x,y:p.y,size:d.battleUnitSize(u),id:u.id};});
           const p=rows.filter(x=>x.team==='p'),e=rows.filter(x=>x.team==='e'),sizes=rows.map(x=>x.size).filter(Number.isFinite);
-          const gap=p.length&&e.length?Math.min(...e.map(a=>Math.min(...p.map(x=>a.x-x.x)))):null,m=d.metrics();
+          const gap=p.length&&e.length?Math.min(...e.map(a=>Math.min(...p.map(x=>a.x-x.x)))):null,m=d.metrics(),seen=new Set(),scaleProbes=[];
+          for(const u of [...b.p,...b.e]){const id=d.premium48Resolve(u);if(id&&!seen.has(id)){seen.add(id);const probe=d.premium48DesktopScaleProbe(u,false);if(probe)scaleProbes.push(probe);}}
           return {saveVersion:q.getGame().version,saveInvariant:save===JSON.stringify(q.getGame()),slotsInvariant:slots===JSON.stringify(q.getGame().slots),unitInvariant:units===JSON.stringify([b.p,b.e]),eventInvariant:events===b.events.length,
-            canvas:{width:c?.width,height:c?.height},player:p,enemy:e,gap,minSize:Math.min(...sizes),maxSize:Math.max(...sizes),draws:m.premiumTroops+m.originalTroops,groups:m.premiumGroups+m.originalGroups};}""")
+            canvas:{width:c?.width,height:c?.height},player:p,enemy:e,gap,minSize:Math.min(...sizes),maxSize:Math.max(...sizes),scaleProbes,draws:m.premiumTroops+m.originalTroops,groups:m.premiumGroups+m.originalGroups};}""")
         report['battleComposition']=composition
         check('E03 closer formations and larger native troop silhouettes',
               battle_start['save']==5 and battle_start['players']>0 and battle_start['enemies']>0 and
@@ -94,6 +95,7 @@ with sync_playwright() as p:
               composition['unitInvariant'] and composition['eventInvariant'] and
               composition['canvas']=={'width':1056,'height':480} and composition['gap'] is not None and
               100<=composition['gap']<=210 and 52<=composition['minSize']<=56 and
+              len(composition['scaleProbes'])>=3 and all(x['overlap']<=.10 and x['minAlpha']>30 for x in composition['scaleProbes']) and
               composition['draws']>0 and composition['groups']>0,composition)
         page.screenshot(path=str(OUT/'hero-v2-battle-composition.png'),full_page=False)
         page.evaluate("(g)=>{const p=__P2_QA__;p.closeBattle();p.setGame(g)}",base)
