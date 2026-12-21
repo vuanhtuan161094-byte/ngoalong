@@ -74,7 +74,7 @@ with sync_playwright() as p:
           g.cleared=[];g.nlContentC.cleared={};g.nlContentC.mapsCleared={};g.nlContentC.mobileCommanderLevel=10;g.nlContentC.mobileCommanderXp=0;g.nlContentC.progressionV3Commander=true;
           g.nlProgressionV3={version:1,legacyMobileFloor:0,legacyCommanderFloor:10,danMilestones:{},danDaily:{day:null,count:0}};
           delete g.nlItemsV1.stacks['nl-v3-rebirth-pill'];q.setGame(g);__P3_QA__.assign('spear-van');}""",base)
-        # E03 (one-screen visual scope): inspect the actual 1280x720 Native P2 battlefield before the
+        # E03 (one-screen final visual scope): inspect the actual 1280x720 Native P2 battlefield before the
         # progression fixture. Read-only composition probe; never advances combat.
         battle_start=page.evaluate("""()=>{const p=__P2_QA__;p.closeBattle();p.beginBattle(1,'campaign');const b=p.debugBattle();if(!b||b.finished)throw Error('E03_BATTLE_NOT_STARTED');b.next=Date.now()+999999;return {players:b.p.length,enemies:b.e.length,save:p.getGame().version};}""")
         page.wait_for_selector('.nl-premium-battle .battle-canvas-wrap canvas',timeout=15000)
