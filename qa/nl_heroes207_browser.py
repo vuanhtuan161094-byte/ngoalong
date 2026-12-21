@@ -31,6 +31,48 @@ def main():
  with sync_playwright() as p:
   browser=p.chromium.launch(headless=True,executable_path=shutil.which("chromium"),args=["--no-sandbox","--disable-dev-shm-usage"])
   page=open_page(browser)
+  if "--b04-only" in sys.argv:
+   page.locator('.nav[data-tab="heroes"]').click()
+   open_tavern(page)
+   # Choose a real locked source identity, preferring the mockup subject if present.
+   row=page.evaluate("""()=>{const rows=__NL_UNIFIED_RECRUIT_QA__.rows().filter(r=>!r.owned&&!r.enabled&&r.npcGate);return rows.find(r=>r.name==='Đại Kiều')||rows[0];}""")
+   assert row and row["npcGate"],row
+   key=row["id"]
+   def open_candidate():
+    page.locator('[data-nl-recruit-query]').fill(key)
+    page.locator('[data-nl-recruit-query]').press("Enter")
+    page.locator('[data-nl-recruit-focus="'+key+'"]:visible').click()
+    modal=page.locator('.rc-b04-unowned[data-rc-b04-id="'+key+'"]')
+    modal.wait_for(state="visible",timeout=15000)
+    modal.locator('img[data-rc-b04-art]').wait_for(state="visible")
+    page.wait_for_function("()=>{const i=document.querySelector('.rc-b04-unowned img[data-rc-b04-art]');return i?.complete&&i.naturalWidth>0}",timeout=15000)
+    return modal
+   before=page.evaluate("()=>{const g=__P2_QA__.getGame();return {roster:g.roster,silver:g.silver,version:g.version}}")
+   modal=open_candidate()
+   cta=modal.locator('[data-nl-unified-recruit-id="'+key+'"]')
+   gate=modal.locator('[data-rc-b04-gate]').inner_text()
+   price=modal.locator('[data-rc-b04-price]').inner_text()
+   geometry=modal.evaluate("""m=>{const r=m.getBoundingClientRect(),a=m.querySelector('.rc-b04-actions').getBoundingClientRect(),s=m.querySelector('.rc-b04-scroll');return {inside:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,footer:a.bottom<=r.bottom&&a.top>=r.top,collapsed:[...m.querySelectorAll('details')].every(d=>!d.open),corners:m.querySelectorAll('.rc-b04-frame i').length,artFit:getComputedStyle(m.querySelector('[data-rc-b04-art]')).objectFit,scrollHeight:s.scrollHeight,clientHeight:s.clientHeight}}""")
+   check("B04 locked exact identity, source and price visible",cta.is_disabled() and cta.inner_text().strip()=="Chiêu mộ" and row["npcGate"]["npcName"] in gate and bool(price.strip()) and modal.locator('[data-rc-b04-status="locked"]').is_visible())
+   check("B04 native 1280x720 composition and collapsed optional details",geometry["inside"] and geometry["footer"] and geometry["collapsed"] and geometry["corners"]==4 and geometry["artFit"]=="contain")
+   page.screenshot(path=str(ROOT/"qa/B04-locked.png"),full_page=False)
+   modal.locator('.rc-b04-skill summary').click()
+   check("B04 skill disclosure opens on demand",modal.locator('details.rc-b04-skill').get_attribute('open') is not None)
+   modal.locator('.rc-b04-disclosures details').last.locator('summary').click()
+   check("B04 only one optional disclosure open",modal.locator('.rc-b04-disclosures details[open]').count()==1)
+   modal.locator('.rc-b04-x').click()
+   check("B04 close restores candidate focus and does not recruit",page.locator('.rc-b04-unowned').count()==0 and page.evaluate("(id)=>document.activeElement?.dataset.nlRecruitFocus===id",key) and before==page.evaluate("()=>{const g=__P2_QA__.getGame();return {roster:g.roster,silver:g.silver,version:g.version}}"))
+   # Disposable native eligibility fixture; no recruitment or gameplay mutation in production.
+   ready=page.evaluate("""(id)=>{const q=__NL_MOBILE_RECRUIT__.sourceQuote(id),g=__P2_QA__.getGame();g.nlContentC.cleared[q.npcGate.npcId]=true;g.silver=Math.max(g.silver,q.silver);__P2_QA__.setGame(g);return __NL_UNIFIED_RECRUIT_QA__.rows().find(r=>r.id===id);}""",key)
+   modal=open_candidate()
+   check("B04 ready CTA uses same native identity and eligibility",ready["enabled"] and modal.locator('[data-nl-unified-recruit-id="'+key+'"]').is_enabled() and modal.locator('[data-rc-b04-status="ready"]').is_visible())
+   page.screenshot(path=str(ROOT/"qa/B04-ready-fixture.png"),full_page=False)
+   check("B04 no JavaScript exceptions",not errors)
+   report={"scope":"B04","heroId":key,"heroName":row["name"],"geometry":geometry,"gate":gate,"price":price,"readyFixture":True,"checks":checks,"pageErrors":errors}
+   (ROOT/"qa/B04-receipt.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+   print(json.dumps(report,ensure_ascii=False),flush=True)
+   browser.close()
+   return 0 if all(x["pass"] for x in checks) else 1
   if "--b03-label-only" in sys.argv:
    page.locator('.nav[data-tab="heroes"]').click()
    leave_tavern(page)

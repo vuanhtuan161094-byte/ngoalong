@@ -1042,25 +1042,29 @@ function nlhB04UnownedPopup(h,hero,labels,status,current,cost){
   .filter(([key])=>Number.isFinite(hero[key]))
   .map(([key,label])=>'<span class="rc-b04-stat"><small>'+label+'</small><b>'+nlhFmt(hero[key])+'</b></span>').join('');
  const picture=src
-  ?'<img class="rc-b04-back-art" src="'+hsEsc(src)+'" alt="" aria-hidden="true">'+
-   '<img class="rc-b04-primary-art" data-rc-b04-art="1" src="'+hsEsc(src)+'" alt="Tranh gốc '+hsEsc(hero.name)+'">'
+  ?'<img class="rc-b04-primary-art" data-rc-b04-art="1" src="'+hsEsc(src)+'" alt="Tranh '+hsEsc(hero.name)+'">'
   :'<div class="rc-b04-art-missing">Chưa có minh họa đúng ID</div>';
- return '<div class="rc-modal-shade rc-b04-shade"><section role="dialog" aria-modal="true" aria-label="Chi tiết võ tướng" class="rc-modal rc-b04-unowned" data-rc-b04-id="'+hsEsc(h.id)+'" data-rc-b04-owned="false">'+
-  '<button type="button" class="rc-close rc-b04-x" data-rc-tavern-close="1" aria-label="Đóng">×</button>'+
-  '<div class="rc-b04-art-stage">'+picture+'<div class="rc-b04-art-shade"></div><div class="rc-b04-art-tag">'+hsEsc(h.faction||hero.faction||'Danh tướng')+'</div></div>'+
+ const roleLabel=({support:'Hỗ trợ',infantry:'Bộ binh',cavalry:'Kỵ binh',archer:'Cung binh',mage:'Mưu sĩ',tank:'Phòng thủ',warrior:'Võ tướng'})[role]||role;
+ const corners=['tl','tr','bl','br'].map(c=>'<i data-corner="'+c+'"></i>').join('');
+ const state=h.enabled?'Có thể chiêu mộ':status(h);
+ return '<div class="rc-modal-shade rc-b04-shade"><section role="dialog" aria-modal="true" aria-label="Chi tiết '+hsEsc(hero.name)+'" class="rc-modal rc-b04-unowned" data-rc-b04-id="'+hsEsc(h.id)+'" data-rc-b04-owned="false">'+
+  '<div class="rc-b04-frame" aria-hidden="true">'+corners+'</div>'+
+  '<button type="button" class="rc-close rc-b04-x" data-rc-tavern-close="1" aria-label="Đóng hồ sơ">×</button>'+
+  '<div class="rc-b04-art-stage">'+picture+'<div class="rc-b04-art-tag">'+hsEsc(h.faction||hero.faction||'Danh tướng')+'</div></div>'+
   '<div class="rc-b04-info">'+
-   '<header class="rc-b04-header"><small>HỒ SƠ VÕ TƯỚNG · CHƯA SỞ HỮU</small><h2>'+hsEsc(hero.name)+'</h2><div class="rc-b04-role">'+hsEsc(h.faction||hero.faction||'Danh tướng')+' · '+hsEsc(role)+'</div></header>'+
+   '<header class="rc-b04-header"><h2>'+hsEsc(hero.name)+'</h2><div class="rc-b04-role">'+hsEsc(roleLabel)+'</div></header>'+
    '<div class="rc-b04-scroll">'+
-    '<div class="rc-b04-status" data-rc-b04-status="'+(h.enabled?'ready':'locked')+'"><strong>'+hsEsc(h.enabled?'Có thể chiêu mộ':'Chưa sở hữu')+'</strong><span>'+hsEsc(status(h))+'</span></div>'+
-    '<section class="rc-b04-section"><h3>Chỉ số danh tướng</h3><div class="rc-b04-stats">'+stats+'</div></section>'+
-    '<section class="rc-b04-section rc-b04-skill"><h3>Chiến pháp dự kiến khi chiêu mộ</h3>'+nlhUXSkillMarkup(h.id)+'</section>'+
-    '<section class="rc-b04-section rc-b04-source"><h3>Nguồn nhận và điều kiện</h3>'+
-     '<dl><dt>Cách nhận</dt><dd>'+hsEsc(sourceLabel)+'</dd><dt>Yêu cầu</dt><dd data-rc-b04-gate="1">'+hsEsc(gate)+'</dd><dt>Tiến độ</dt><dd>'+hsEsc(now)+'</dd><dt>Chi phí</dt><dd data-rc-b04-price="1">'+hsEsc(price)+'</dd></dl>'+
-     '<p class="rc-b04-provenance">'+hsEsc(sourceComment)+'</p></section>'+
+    '<div class="rc-b04-status" data-rc-b04-status="'+(h.enabled?'ready':'locked')+'"><strong>'+hsEsc(h.enabled?'Có thể chiêu mộ':'Chưa sở hữu')+'</strong>'+(h.enabled?'':'<span>'+hsEsc(state)+'</span>')+'</div>'+
+    '<section class="rc-b04-section rc-b04-source"><h3>Nguồn chiêu mộ</h3>'+
+     '<div class="rc-b04-source-card"><span class="rc-b04-route">'+hsEsc(sourceLabel)+'</span><strong data-rc-b04-gate="1">'+hsEsc(gate)+'</strong><span class="rc-b04-progress">'+hsEsc(now)+'</span></div>'+
+     '<div class="rc-b04-price"><span>Chi phí</span><b data-rc-b04-price="1">'+hsEsc(price)+'</b></div></section>'+
+    '<div class="rc-b04-disclosures">'+
+     '<details name="b04-detail" class="rc-b04-section rc-b04-skill"><summary>Xem chiến pháp</summary><div class="rc-b04-disclosure-body">'+nlhUXSkillMarkup(h.id)+'</div></details>'+
+     '<details name="b04-detail" class="rc-b04-section"><summary>Chỉ số & nguồn dữ liệu</summary><div class="rc-b04-disclosure-body"><div class="rc-b04-stats">'+stats+'</div><p class="rc-b04-provenance">'+hsEsc(sourceComment)+'</p></div></details>'+
+    '</div>'+
    '</div>'+
    '<footer class="rc-b04-actions"><button type="button" class="nlh-button rc-detail-button" data-rc-tavern-close="1">Quay lại</button>'+
-    '<button type="button" class="nlh-button rc-primary" data-nl-unified-recruit-id="'+hsEsc(h.id)+'" '+(h.enabled?'':'disabled')+'>'+
-    hsEsc(h.enabled?'Chiêu mộ · '+price:status(h))+'</button></footer>'+
+    '<button type="button" class="nlh-button rc-primary" title="'+hsEsc(state+' · '+price)+'" data-nl-unified-recruit-id="'+hsEsc(h.id)+'" '+(h.enabled?'':'disabled')+'>Chiêu mộ</button></footer>'+
   '</div></section></div>';
 }
 function nlhRecruitPanel(){
@@ -1130,7 +1134,7 @@ document.addEventListener('click',e=>{
  if(focus){nlhRecruitFocus=focus.dataset.nlRecruitFocus;nlhTavernPopup=true;render();return;}
  if(e.target.closest?.('[data-rc-tavern-menu]')){rcTavernMenu=!rcTavernMenu;render();return;}
  if(e.target.closest?.('[data-rc-tavern-detail]')){nlhTavernPopup=true;render();return;}
- if(e.target.closest?.('[data-rc-tavern-close]')){nlhTavernPopup=false;render();return;}
+ if(e.target.closest?.('[data-rc-tavern-close]')){const id=nlhRecruitFocus;nlhTavernPopup=false;render();[...document.querySelectorAll('[data-nl-recruit-focus]')].find(b=>b.dataset.nlRecruitFocus===id)?.focus({preventScroll:true});return;}
  if(e.target.closest?.('[data-rc-recruit-success-close]')){nlhRecruitSuccessId='';render();return;}
  if(e.target.closest?.('[data-rc-recruit-success-profile]')){const id=nlhRecruitSuccessId;nlhRecruitSuccessId='';if(id){const state=nlhsState();state.selectedHero=id;state.selectedSystem='hero';save();render();}return;}
  const b=e.target.closest?.('[data-nl-unified-recruit-id],[data-nl-recruit-page],[data-nl-recruit-search]');
