@@ -940,7 +940,7 @@ function mobileTroopRollResolve(id,serial,accept){
 function mobileTroopRollOpenButton(id){
  const pending=mobileTroopRollLedger()?.pending;
  if(pending)return '<button type="button" class="nlh-button" data-nl-roll-open="'+esc(pending.heroId)+'" title="'+esc('Kết quả đang chờ của '+(HEROES[pending.heroId]?.name||pending.heroId))+'">Kết quả Trùng tu · '+esc(HEROES[pending.heroId]?.name||pending.heroId)+'</button>';
- return mobileTroopSlotInfo(id)?'<button type="button" class="nlh-button" data-nl-roll-open="'+esc(id)+'" '+(battle?'disabled':'')+'>Trùng tu · Vàng</button>':'';
+ return mobileTroopSlotInfo(id)?'<button type="button" class="nlh-button" data-nl-roll-open="'+esc(id)+'" '+(battle?'disabled':'')+' title="Roll bằng Vàng · xem báo giá trước khi xác nhận">Trùng tu</button>':'';
 }
 function mobileTroopRollDialog(id,type=null,tier=null,fresh=false,focusSelector=null){
  const old=document.getElementById('nl-troop-roll-dialog');if(old){old.close();old.remove();}
@@ -6669,7 +6669,7 @@ function mobileElitePanel(legacyBody=''){
  const forceCards=MOBILE_ELITE.forces.slice(mobileEliteForcePage*pageSize,(mobileEliteForcePage+1)*pageSize).map(f=>{
    const a=f.appearances[0],gate=Math.min(...f.appearances.map(x=>x.openLevel)),active=String(f.id)===mobileEliteForceId;
    const preview=f.name+' · '+f.camp+' · '+f.appearances.length+' ngoại hình · '+mobileEliteGateLabel(gate)+'\n'+f.appearances.map(x=>x.name+' · '+(x.troopType||'')+' · Lv '+mobileEliteLevel(x.id)+'/20').join('\n');
-   return '<button type="button" class="elite-force-card '+(active?'active':'')+'" data-nlc-action="mobile-elite-force" data-nlc-id="'+esc(f.id)+'" aria-pressed="'+active+'" title="'+esc(preview)+'">'+cardIcon(a.name)+'<span><b>'+esc(f.name)+'</b><small>'+esc(f.camp)+' · '+(!mobileEliteGate(gate).ready?mobileEliteGateLabel(gate):'Có thể mở')+'</small><small>'+f.appearances.length+' ngoại hình</small></span></button>';
+   return '<button type="button" class="elite-force-card '+(active?'active':'')+'" data-nlc-action="mobile-elite-force" data-nlc-id="'+esc(f.id)+'" aria-pressed="'+active+'" title="'+esc(preview)+'">'+cardIcon(a.name)+'<span><b>'+esc(f.name)+'</b><small>'+esc(f.camp)+' · '+(!mobileEliteGate(gate).ready?mobileEliteGateLabel(gate):'Có thể mở')+'</small></span></button>';
  }).join('');
  const tabs=[['overview','Tổng quan'],['skills','Kỹ năng'],['materials','Vật liệu'],['command','Chỉ huy']];
  if(!legacyBody&&eliteUiTab==='command')eliteUiTab='overview';
@@ -6682,7 +6682,7 @@ function mobileElitePanel(legacyBody=''){
   return values.every(Number.isFinite)&&values.filter(v=>v===high).length===1?keys[values.indexOf(high)]:null;
  };
  const c04Peaks=[c04Peak(['leaderAtk','strengthAtk','intellectAtk']),c04Peak(['leaderDef','strengthDef','intellectDef'])].filter(Boolean);
- const statsGrid=statFields.map(([k,label])=>'<div class="rc-c04-stat '+(c04Peaks.includes(k)?'is-peak':'')+'" data-c04-stat="'+k+'" data-c04-current="'+(level&&activeStats?activeStats[k]:'')+'" data-c04-next="'+(level<20&&nextStats?nextStats[k]:'')+'" title="'+esc(label+' · hiện tại '+(level&&activeStats?fmt(activeStats[k]):'Chưa mở')+(level<20&&nextStats?' · cấp tiếp '+fmt(nextStats[k]):''))+'"><small>'+label+'</small><b>'+(level&&activeStats?fmt(activeStats[k]):'—')+'</b>'+(level<20&&nextStats?'<em>→ '+fmt(nextStats[k])+'</em>':'')+'</div>').join('');
+ const statsGrid=statFields.map(([k,label])=>'<div class="rc-c04-stat '+(c04Peaks.includes(k)?'is-peak':'')+'" data-c04-stat="'+k+'" data-c04-current="'+(level&&activeStats?activeStats[k]:'')+'" data-c04-next="'+(level<20&&nextStats?nextStats[k]:'')+'" title="'+esc(label+' · hiện tại '+(level&&activeStats?fmt(activeStats[k]):'Chưa mở')+(level<20&&nextStats?' · cấp tiếp '+fmt(nextStats[k]):''))+'"><small>'+label+'</small><b>'+(level&&activeStats?fmt(activeStats[k]):'—')+'</b>'+(level<20&&nextStats&&(!level||!activeStats||nextStats[k]!==activeStats[k])?'<em>→ '+fmt(nextStats[k])+'</em>':'')+'</div>').join('');
  const c04Gate=mobileEliteGate(appearance.openLevel),c04BookCount=mobileEliteInventoryCount('mat_63'),c04BookNeed=quote?.material?.quantity||0;
  const c04GateChip=(key,name,have,need)=>'<span class="rc-c04-gate '+(need!==null&&have>=need?'ready':'locked')+'" data-c04-gate="'+key+'" data-c04-have="'+have+'" data-c04-need="'+(need===null?'unknown':need)+'" data-c04-ready="'+(need!==null&&have>=need?'1':'0')+'">'+name+' · '+(need===null?'Chưa xác định':need===0?'Không yêu cầu':'Lv '+fmt(have)+'/'+fmt(need))+'</span>';
  const c04MaterialLine=quote?.kind==='PENDING'?'Đang nâng cấp · '+fmt(Math.max(0,Math.ceil((quote.readyAt-Date.now())/60000)))+' phút còn lại':quote?'Quỷ Cốc Thư '+fmt(c04BookCount)+'/'+fmt(c04BookNeed)+' · '+fmt(quote.timeMinutes)+' phút · Hệ số ×'+mobileEliteMultiplier():'Đã đạt Lv20';

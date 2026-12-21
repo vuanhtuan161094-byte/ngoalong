@@ -31,24 +31,28 @@ def main():
  with sync_playwright() as p:
   browser=p.chromium.launch(headless=True,executable_path=shutil.which("chromium"),args=["--no-sandbox","--disable-dev-shm-usage"])
   page=open_page(browser)
-  if "--group-b-final" in sys.argv:
+  if "--group-b-final" in sys.argv or "--group-c-final" in sys.argv:
    page.locator('.nav[data-tab="heroes"]').click()
    leave_tavern(page)
    overview=page.locator('[data-rc-hero-focus="overview"]')
    overview.wait_for(state="visible",timeout=15000)
-   picker=overview.locator('.nlux-b03-picker > summary')
-   picker.click()
-   roster=overview.locator('.nlh-roster')
-   roster.wait_for(state="visible")
-   actual_roster=page.evaluate("()=>__P2_QA__.getGame().roster")
-   check("B02 native owned count and unique visible identities",int(roster.locator('[data-nl-roster-total]').get_attribute('data-nl-roster-total'))==len(actual_roster) and roster.locator('.nlh-portrait-card').count()==min(8,len(actual_roster)) and len(set(actual_roster))==len(actual_roster))
-   page.screenshot(path=str(ROOT/"qa/B02-roster.png"),full_page=False,animations="disabled")
-   picker.click()
-   open_tavern(page)
-   rows=page.evaluate("()=>__NL_UNIFIED_RECRUIT_QA__.rows()")
-   check("B01 single native catalogue with 374 unique identities",page.locator('[data-nl-unified-recruit]').count()==1 and len(rows)==374 and len({r["id"] for r in rows})==374)
-   page.locator('[data-nl-recruit-availability]').select_option('owned')
-   check("B01 owned filter uses actual roster",page.evaluate("""()=>[...document.querySelectorAll('[data-nl-recruit-candidate]')].every(c=>__P2_QA__.getGame().roster.includes(c.dataset.nlRecruitCandidate))"""))
+   if "--group-c-final" not in sys.argv:
+    picker=overview.locator('.nlux-b03-picker > summary')
+    picker.click()
+    roster=overview.locator('.nlh-roster')
+    roster.wait_for(state="visible")
+    actual_roster=page.evaluate("()=>__P2_QA__.getGame().roster")
+    check("B02 native owned count and unique visible identities",int(roster.locator('[data-nl-roster-total]').get_attribute('data-nl-roster-total'))==len(actual_roster) and roster.locator('.nlh-portrait-card').count()==min(8,len(actual_roster)) and len(set(actual_roster))==len(actual_roster))
+    page.screenshot(path=str(ROOT/"qa/B02-roster.png"),full_page=False,animations="disabled")
+    picker.click()
+    open_tavern(page)
+    rows=page.evaluate("()=>__NL_UNIFIED_RECRUIT_QA__.rows()")
+    check("B01 single native catalogue with 374 unique identities",page.locator('[data-nl-unified-recruit]').count()==1 and len(rows)==374 and len({r["id"] for r in rows})==374)
+    page.locator('[data-nl-recruit-availability]').select_option('owned')
+    check("B01 owned filter uses actual roster",page.evaluate("""()=>[...document.querySelectorAll('[data-nl-recruit-candidate]')].every(c=>__P2_QA__.getGame().roster.includes(c.dataset.nlRecruitCandidate))"""))
+   else:
+    open_tavern(page)
+    rows=page.evaluate("()=>__NL_UNIFIED_RECRUIT_QA__.rows()")
    row=next((r for r in rows if not r["owned"] and r.get("npcGate") and r.get("adapter")=="source"),None)
    assert row,row
    key=row["id"]
@@ -76,8 +80,8 @@ def main():
    page.wait_for_function("()=>{const i=document.querySelector('.rc-b06-art img');return i?.complete&&i.naturalWidth>0}",timeout=15000)
    check("B06 actual identity, full art and visible footer",modal.evaluate("""m=>{const r=m.getBoundingClientRect(),f=m.querySelector('footer').getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&f.bottom<=r.bottom&&f.top>=r.top&&m.querySelectorAll('.rc-b06-frame i').length===4&&!m.querySelector('details').open&&getComputedStyle(m.querySelector('.rc-b06-art img')).objectFit==='contain'}"""))
    page.screenshot(path=str(ROOT/"qa/B06-success.png"),full_page=False,animations="disabled")
-   modal.locator('details > summary').click()
-   check("B06 optional skill disclosure",modal.locator('details[open]').count()==1)
+   modal.locator('.rc-b06-info > details > summary').click()
+   check("B06 optional skill disclosure",modal.locator('.rc-b06-info > details[open]').count()==1)
    modal.locator('[data-rc-recruit-success-profile]').click()
    overview=page.locator('[data-rc-hero-focus="overview"]')
    overview.wait_for(state="visible",timeout=15000)
@@ -85,6 +89,27 @@ def main():
    report={"scope":"group-B-final","fixture":"NPC eligibility fixture; real native recruit click","heroId":key,"catalogueCount":len(rows),"rosterBefore":len(before["roster"]),"rosterAfter":len(after["roster"]),"silverDebit":before["silver"]-after["silver"],"checks":checks,"pageErrors":errors}
    (ROOT/"qa/B-group-receipt.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
    print(json.dumps(report,ensure_ascii=False),flush=True)
+   if "--group-c-final" in sys.argv:
+    page.evaluate("()=>__NL_HERO_SYSTEMS_QA__.selectHero('liu')")
+    snapshot=page.evaluate("()=>{const g=__P2_QA__.getGame();return {roster:g.roster,hero:g.hero,silver:g.silver,version:g.version}}")
+    for code,system in [('C01','training'),('C02','awakening'),('C03','troops'),('C04','commander'),('C05','rewards')]:
+     page.evaluate("(s)=>__NL_HERO_SYSTEMS_QA__.selectSystem(s)",system)
+     body=page.locator('[data-nlh-system-body="'+system+'"]:visible').first
+     body.wait_for(state="visible",timeout=15000)
+     if code=='C01':
+      check("C01 native batch sizes and actual price projection",body.locator('.rc-c01-choice').count()==3 and body.locator('[data-nlh-count]').evaluate_all("xs=>xs.map(x=>Number(x.dataset.nlhCount))")==[1,5,10] and body.locator('.rc-c01-price').count()==3)
+     elif code=='C02':
+      check("C02 actual awakening card and native material gate",body.locator('.nlh-aw-card').count()==1 and body.locator('.nlh-aw-card .nlh-aw-material').count()>0 and body.locator('[data-nlh-action="mobileAwaken"]').count()==1)
+     elif code=='C03':
+      check("C03 existing native troop owner and exact source ID retained",body.locator('.rc-c03-panel[data-c03-unit-id]').count()==1 and body.locator('[data-vt-troop-card]').count()>0)
+     elif code=='C04':
+      check("C04 existing elite owner and six source attributes",body.locator('[data-c04-appearance-id]').count()==1 and body.locator('[data-c04-stat]').count()==6)
+     else:
+      check("C05 28 campaign milestones and optional material shop",body.locator('[data-c05-milestone]').count()==28 and body.locator('.rc-c-info[open]').count()==0 and body.locator('[data-nlh-action="materialBuy"]').count()>0)
+     page.screenshot(path=str(ROOT/("qa/"+code+"-"+system+".png")),full_page=False,animations="disabled")
+    final=page.evaluate("()=>{const g=__P2_QA__.getGame();return {roster:g.roster,hero:g.hero,silver:g.silver,version:g.version}}")
+    check("Group C read-only navigation retains native hero, roster, silver and Save v5",snapshot==final and not errors)
+    (ROOT/"qa/C-group-receipt.json").write_text(json.dumps({"scope":"group-C","checks":checks,"pageErrors":errors},ensure_ascii=False,indent=2),encoding="utf-8")
    browser.close()
    return 0 if all(x["pass"] for x in checks) else 1
   if "--b04-only" in sys.argv:
