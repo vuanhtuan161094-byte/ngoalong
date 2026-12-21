@@ -1,14 +1,65 @@
 """Real Chromium: Barracks uses exact Mobile-ID art, preserving original chibi."""
 from pathlib import Path
-import json
+import json,io,os
+from PIL import Image
 from playwright.sync_api import sync_playwright
 from nl_native_pve_a1_browser import open_page,errors
 ROOT=Path(__file__).resolve().parents[1]
 ORIGINAL_IDS={"1","2","3","4","5","10","11","12","13","14","15","24","25","26","34","64","65","67"}
+def capture_pose(page,sid,actual,dest):
+ for attempt in range(4):
+  page.wait_for_function("""args=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]'),note=c?.closest('.nl-a02-parade')?.querySelector('.nl-a02-art-note');return c?.dataset.a02ArtSourceId===args[0]&&c.dataset.a02ActualPose===args[1]&&c.dataset.a02Painted==='9'&&note?.textContent==='Đội hình 3 × 3';}""",arg=[sid,actual],timeout=15000)
+  sample=page.evaluate("""args=>{
+   const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]'),note=c?.closest('.nl-a02-parade')?.querySelector('.nl-a02-art-note');
+   if(c?.dataset.a02ArtSourceId!==args[0]||c.dataset.a02ActualPose!==args[1]||c.dataset.a02Painted!=='9'||note?.textContent!=='Đội hình 3 × 3')return null;
+   const r=c.getBoundingClientRect(),w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,points=[];
+   for(let y=2;y<h-2;y+=3)for(let x=2;x<w-2;x+=3){const i=(y*w+x)*4;if(d[i+3]>=250)points.push([Math.round(r.left+(x+.5)*r.width/w),Math.round(r.top+(y+.5)*r.height/h),d[i],d[i+1],d[i+2]]);}
+   if(points.length<12)return null;
+   const stride=Math.max(1,Math.floor(points.length/80));return points.filter((_,i)=>i%stride===0);
+  }""",[sid,actual])
+  if not sample: continue
+  raw=page.screenshot(full_page=False,scale="css")
+  with Image.open(io.BytesIO(raw)) as img:
+   img=img.convert('RGB')
+   matched=total=0
+   for x,y,r,g,b in sample:
+    if not (2<=x<img.width-2 and 2<=y<img.height-2):continue
+    total+=1
+    if any(sum(abs(a-c) for a,c in zip(img.getpixel((x+dx,y+dy)),(r,g,b)))<=105 for dx in (-1,0,1) for dy in (-1,0,1)):matched+=1
+   if total>=12 and matched/total>=.65:
+    dest.write_bytes(raw)
+    return
+ raise AssertionError(f"B03 screenshot not visibly painted: {sid} {actual}")
+def capture_targeted_six(page,before):
+ search=page.locator('.nl-a02-catalog [data-nlc-mobile-troop-search]')
+ # Final six recovery: use the existing read-only Barracks controls and native renderer.
+ targets=(("19","Trùng Kỵ"),("21","Trường Cung"),("22","Mưu Sĩ"),("67","Lang Tử Sĩ"),("447","Tử Tiêu Lôi Kỵ"),("448","Ảm Diệt Thần Kỵ"))
+ target_receipt=[]
+ for sid,name in targets:
+  search.fill(name);search.press('Tab')
+  card=page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible')
+  card.wait_for(timeout=15000)
+  card.click()
+  page.wait_for_function("""id=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02Painted==='9';}""",arg=sid,timeout=15000)
+  row=page.evaluate("""id=>{const d=__NL_ART_D2_QA__,u={nlMobileTroop:{id},team:'p'};return {id,idle:d.originalChibiProbe(u),attack:d.originalChibiProbe(u,true),binding:__NL_TROOP_ART_IDENTITY__(u,{preferOriginal:true})};}""",sid)
+  assert row["idle"] and row["attack"] and row["idle"]["sourceId"]==row["attack"]["sourceId"]==sid and row["idle"]["pose"]=="idle_00" and row["attack"]["pose"]=="attack_contact" and row["idle"]["alpha"]>30 and row["attack"]["alpha"]>30 and row["idle"]["hash"]!=row["attack"]["hash"],row
+  for pose,actual in (("idle","idle_00"),("attack","attack_contact")):
+   page.locator(f'.nl-a02-pose [data-nlc-a02-pose="{pose}"]:visible').click()
+   page.wait_for_function("""args=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===args[0]&&c.dataset.a02ActualPose===args[1]&&c.dataset.a02Painted==='9';}""",arg=[sid,actual],timeout=15000)
+   # Verify that the screenshot actually contains the painted sprite pixels,
+   # not a canvas replaced by a transient loading render between wait and capture.
+   capture_pose(page,sid,actual,ROOT/'qa'/f'A02-targeted-{sid}-{pose}.png')
+  target_receipt.append(row)
+ assert page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")==before
+ (ROOT/'qa'/'B03-targeted-six-runtime.json').write_text(json.dumps(target_receipt,indent=2),encoding='utf-8')
+ print("PASS B03 targeted six native Idle/Attack",flush=True)
+ page.locator('.nl-a02-pose [data-nlc-a02-pose="idle"]:visible').click()
+
 def run():
  with sync_playwright() as p:
   browser=p.chromium.launch(headless=True,args=['--no-sandbox','--disable-dev-shm-usage'])
-  for width in (1280,390):
+  targeted_only=os.environ.get("NL_B03_TARGET_ONLY")=="1"
+  for width in ((1280,) if targeted_only else (1280,390)):
    page=open_page(browser,width=width)
    dock=page.locator('#rc-bottom-dock .nav[data-tab="barracks"]')
    visible=page.locator('.nav[data-tab="barracks"]:visible')
@@ -22,6 +73,12 @@ def run():
      page.locator('#rc-open-menu').click()
     menu.locator('.nav[data-tab="barracks"]').click()
    page.wait_for_function("window.__NL_ART_D2_QA__?.sourceReady() && window.__NL_ART_D2_QA__?.originalChibiReady()",timeout=120000)
+   if targeted_only:
+    before=page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")
+    assert before["version"]==5
+    capture_targeted_six(page,before)
+    page.close()
+    continue
    selector='#view .nl-a02-card:visible'
    page.wait_for_function("""()=>{const cards=[...document.querySelectorAll('#view .nl-a02-card')].filter(c=>c.offsetWidth&&c.offsetHeight);return cards.length>=6&&cards.every(c=>{const a=c.querySelector('canvas');return a?.dataset.a02ArtBinding==='original-source-id'&&a.dataset.a02ArtSourceId===c.dataset.nlcA02Preview&&a.dataset.a02Painted==='1';});}""",timeout=45000)
    rows=page.locator(selector).evaluate_all("""els=>els.map(card=>{
@@ -51,26 +108,7 @@ def run():
    if width==1280:
     # Read-only existing Barracks search: capture the four master-derived displays.
     search=page.locator('.nl-a02-catalog [data-nlc-mobile-troop-search]')
-    # Final six recovery: use the existing read-only Barracks controls and native renderer.
-    targets=(("19","Trùng Kỵ"),("21","Trường Cung"),("22","Mưu Sĩ"),("67","Lang Tử Sĩ"),("447","Tử Tiêu Lôi Kỵ"),("448","Ảm Diệt Thần Kỵ"))
-    target_receipt=[]
-    for sid,name in targets:
-     search.fill(name);search.press('Tab')
-     card=page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible')
-     card.wait_for(timeout=15000)
-     card.click()
-     page.wait_for_function("""id=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02Painted==='9';}""",arg=sid,timeout=15000)
-     row=page.evaluate("""id=>{const d=__NL_ART_D2_QA__,u={nlMobileTroop:{id},team:'p'};return {id,idle:d.originalChibiProbe(u),attack:d.originalChibiProbe(u,true),binding:__NL_TROOP_ART_IDENTITY__(u,{preferOriginal:true})};}""",sid)
-     assert row["idle"] and row["attack"] and row["idle"]["sourceId"]==row["attack"]["sourceId"]==sid and row["idle"]["pose"]=="idle_00" and row["attack"]["pose"]=="attack_contact" and row["idle"]["alpha"]>30 and row["attack"]["alpha"]>30 and row["idle"]["hash"]!=row["attack"]["hash"],row
-     for pose,actual in (("idle","idle_00"),("attack","attack_contact")):
-      page.locator(f'.nl-a02-pose [data-nlc-a02-pose="{pose}"]:visible').click()
-      page.wait_for_function("""args=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===args[0]&&c.dataset.a02ActualPose===args[1]&&c.dataset.a02Painted==='9';}""",arg=[sid,actual],timeout=15000)
-      page.screenshot(path=str(ROOT/'qa'/f'A02-targeted-{sid}-{pose}.png'),full_page=False)
-     target_receipt.append(row)
-    assert page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")==before
-    (ROOT/'qa'/'B03-targeted-six-runtime.json').write_text(json.dumps(target_receipt,indent=2),encoding='utf-8')
-    print("PASS B03 targeted six native Idle/Attack",flush=True)
-    page.locator('.nl-a02-pose [data-nlc-a02-pose="idle"]:visible').click()
+    capture_targeted_six(page,before)
     display_receipt=[]
     for sid,name in (("10","Thương"),("11","Kỵ"),("12","Cung"),("13","Quan văn")):
      search.fill(name);search.press('Tab')

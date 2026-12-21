@@ -37,9 +37,38 @@ def classify(paths):
     return sorted(domains)
 def changed(base,head):
     return git('diff','--name-only',base,head).splitlines()
+# Evidence-only paths are intentionally exact; shared gameplay/render code falls
+# back to broad. A rollout may include these two routing files, but only with
+# a real troop evidence change and the explicit [troop-ci] push marker.
+CI_CONTROL_RECEIPT='docs/luna-final/HARNESS_V3_EXECUTION_B03.json'
+CI_ROLLOUT_FILES={'.github/workflows/ngoalong-qa.yml','tools/luna/final/production.py'}
+CI_TROOP_EVIDENCE={'qa/nl_source_barracks_browser.py'}
+CI_TROOP_FILES=CI_TROOP_EVIDENCE|{'qa/nl_original_chibi_browser.py','tools/nl_original_chibi_pack.py'}
+CI_TROOP_ASSETS=('assets/ngoalong/troops_targeted_recovery/','assets/ngoalong/troops_factory_r6/','assets/ngoalong/troops_direct_master/','assets/ngoalong/infantry_r11/')
+CI_UI_PROBES={
+    'startup':{'qa/nl_player_guide_browser.py'},
+    'nation':{'qa/nl_nation_browser.py'},
+    'city':{'qa/nl_city_direct_browser.py'},
+    'hero-v2':{'qa/nl_hero_v2_browser.py','qa/nl_progression_calibration_browser.py'},
+    'ui':{'qa/nl_ui_runtime_delivery.py','qa/nl_review_screenshots.py'},
+}
+def ci_scope(paths,rollout=False):
+    p={x for x in paths if not x.startswith(('docs/','qa/finalization-evidence/','.agents/')) and x not in ('README.md','AGENTS.md')}
+    if rollout:
+        p=p-CI_ROLLOUT_FILES
+        # An explicit rollout may narrow only the exact troop evidence probe.
+        return 'troop-evidence' if p==CI_TROOP_EVIDENCE else 'broad'
+    if not p: return 'control'
+    if p<=CI_TROOP_EVIDENCE: return 'troop-evidence'
+    if all(x in CI_TROOP_FILES or x.startswith(CI_TROOP_ASSETS) for x in p): return 'troop'
+    for profile,files in CI_UI_PROBES.items():
+        if p<=files: return profile
+    if '.github/workflows/ngoalong-qa.yml' in p: return 'broad'
+    d=set(classify(paths))
+    return 'hero' if 'hero' in d and d<={'hero','control','toolkit'} else 'control' if d<={'control','toolkit'} else 'broad'
 def plan(paths):
     d=classify(paths)
-    return {'paths':paths,'domains':d,'runtime':bool(set(d)&{'hero','combat','item','integration','asset'}),'regressions':[e['id'] for e in load(ERRORS) if e['domain'] in d],'full':'explicit milestone only'}
+    return {'paths':paths,'domains':d,'runtime':bool(set(d)&{'hero','combat','item','integration','asset'}),'regressions':[e['id'] for e in load(ERRORS) if e['domain'] in d],'full':'explicit milestone only','ci_scope':ci_scope(paths),'rollout_ci_scope':ci_scope(paths,rollout=True)}
 def build(check=False):
     result=asset_persistence.admission(ROOT);emit(result)
     if not result['pass']: raise SystemExit(1)
@@ -101,6 +130,18 @@ def selftest():
     assert 'hero' in classify(['qa/cl_p4.py'])
     assert classify(['index.html'])==['integration']
     assert classify(['tools/unknown.py'])==['integration']
+    assert ci_scope(['qa/nl_source_barracks_browser.py'])=='troop-evidence'
+    assert ci_scope(['assets/ngoalong/troops_targeted_recovery/019_idle_00.png'])=='troop'
+    assert ci_scope(['tools/nl_original_chibi_pack.py'])=='troop'
+    assert ci_scope(['qa/nl_source_barracks_browser.py','tools/nl_art_d2.js'])=='broad'
+    assert ci_scope(['qa/nl_ui_runtime_delivery.py'])=='ui'
+    assert ci_scope(['qa/nl_city_direct_browser.py'])=='city'
+    assert ci_scope(['qa/nl_nation_browser.py'])=='nation'
+    assert ci_scope(['qa/nl_hero_v2_browser.py'])=='hero-v2'
+    assert ci_scope([CI_CONTROL_RECEIPT])=='control'
+    assert ci_scope(['.github/workflows/ngoalong-qa.yml','qa/nl_source_barracks_browser.py'])=='broad'
+    assert ci_scope(['.github/workflows/ngoalong-qa.yml','tools/luna/final/production.py','qa/nl_source_barracks_browser.py'],rollout=True)=='troop-evidence'
+    assert ci_scope(['.github/workflows/ngoalong-qa.yml','qa/nl_source_barracks_browser.py','tools/nl_art_d2.js'],rollout=True)=='broad'
     assert len({x['id'] for x in load(ERRORS)})==len(load(ERRORS))
     for e in load(ERRORS): assert Path(e['test']).is_file(),e
     assert route('B03 runtime roll')['selected']==['ngoalong-luna-final','game-ui-studio','game-production-toolchain']

@@ -3,14 +3,23 @@ name: Ngoa Long — canonical CI and release
 on:
   push:
     branches: [feature/ngoalong-v1-complete]
-    paths-ignore:
-      - 'docs/**'
-      - 'qa/finalization-evidence/**'
-      - 'tools/game-production/**'
-      - '.agents/**'
-      - 'README.md'
-      - 'AGENTS.md'
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!qa/finalization-evidence/**'
+      - '!tools/game-production/**'
+      - '!.agents/**'
+      - '!README.md'
+      - '!AGENTS.md'
+      - 'docs/luna-final/HARNESS_V3_EXECUTION_B03.json'
+      - 'docs/art/asset-persistence/**'
   workflow_dispatch:
+    inputs:
+      scope:
+        description: Evidence scope (full keeps every existing release gate)
+        type: choice
+        default: full
+        options: [full, troop-evidence, troop, ui, startup, nation, city, hero-v2, control]
 
 permissions:
   contents: read
@@ -33,6 +42,8 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.sha }}
+          DISPATCH_SCOPE: ${{ inputs.scope }}
+          TROOP_ROLLOUT: ${{ contains(github.event.head_commit.message, '[troop-ci]') }}
           # Explicit release closure must run the combined gates even for a
           # narrow hero/QA-only patch; normal change-based routing is unchanged.
           RELEASE_CI: ${{ contains(github.event.head_commit.message, '[release-ci]') || contains(github.event.head_commit.message, '[full-ci]') || contains(github.event.head_commit.message, '[d-final]') || contains(github.event.head_commit.message, '[p3-ci]') || contains(github.event.head_commit.message, '[economy-90d]') }}
@@ -42,7 +53,16 @@ jobs:
             git fetch --no-tags --depth=1 origin "$BEFORE"
             git cat-file -e "${BEFORE}^{commit}"
           fi
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$RELEASE_CI" = "true" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            case "$DISPATCH_SCOPE" in
+              troop-evidence|troop|ui|startup|nation|city|hero-v2|control) scope="$DISPATCH_SCOPE" ;;
+              *) scope=broad ;;
+            esac
+            echo "core=true" >> "$GITHUB_OUTPUT"
+            echo "scope=$scope" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$RELEASE_CI" = "true" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
             echo "core=true" >> "$GITHUB_OUTPUT"
             echo "scope=broad" >> "$GITHUB_OUTPUT"
             exit 0
@@ -83,16 +103,17 @@ jobs:
             echo "base=$BEFORE" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          if echo "$changed" | grep -Eq '^\.github/workflows/ngoalong-qa\.yml$'; then
-            echo "core=true" >> "$GITHUB_OUTPUT"
-            echo "scope=broad" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
           python tools/luna/final/production.py plan --base "$BEFORE" --head "$AFTER" > "$RUNNER_TEMP/production-plan.json"
-          scope=$(python -c 'import json,sys; d=set(json.load(open(sys.argv[1]))["domains"]); print("hero" if "hero" in d and d <= {"hero","control","toolkit"} else "control" if d <= {"control","toolkit"} else "broad")' "$RUNNER_TEMP/production-plan.json")
+          scope=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["ci_scope"])' "$RUNNER_TEMP/production-plan.json")
+          if [ "$TROOP_ROLLOUT" = "true" ]; then
+            scope=$(python -c 'import json,sys; print(json.load(open(sys.argv[1]))["rollout_ci_scope"])' "$RUNNER_TEMP/production-plan.json")
+          fi
+          echo "Production scope: $scope"
           echo "scope=$scope" >> "$GITHUB_OUTPUT"
           echo "base=$BEFORE" >> "$GITHUB_OUTPUT"
-          if echo "$changed" | grep -Ev '^(docs/|qa/finalization-evidence/|tools/game-production/|\.agents/|README\.md$|AGENTS\.md$)' | grep -Eq '^(index\.html$|data/|tools/|qa/|assets/|\.github/(workflows|actions)/)'; then
+          if echo "$changed" | grep -Eq '^(docs/luna-final/HARNESS_V3_EXECUTION_B03\.json$|docs/art/asset-persistence/)'; then
+            echo "core=true" >> "$GITHUB_OUTPUT"
+          elif echo "$changed" | grep -Ev '^(docs/|qa/finalization-evidence/|tools/game-production/|\.agents/|README\.md$|AGENTS\.md$)' | grep -Eq '^(index\.html$|data/|tools/|qa/|assets/|\.github/(workflows|actions)/)'; then
             echo "core=true" >> "$GITHUB_OUTPUT"
           else
             echo "core=false" >> "$GITHUB_OUTPUT"
@@ -125,18 +146,24 @@ jobs:
             git cat-file -e "${BEFORE}^{commit}"
           fi
           python tools/luna/final/production.py selftest
+      - name: Cache pinned Python package downloads
+        if: needs.changed_sources.outputs.scope != 'control'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ngoalong-pip-v1-${{ runner.os }}-${{ runner.arch }}-py311-pillow11.3.0-playwright1.58.0
       - name: Prepare identical hash-pinned production assets
         if: needs.changed_sources.outputs.scope != 'control'
         uses: ./.github/actions/ngoalong-canonical-assets
       - name: Build canonical single-file game and validate source pack
         id: canonical_build
-        if: needs.changed_sources.outputs.scope == 'broad' || needs.changed_sources.outputs.scope == 'startup' || needs.changed_sources.outputs.scope == 'nation' || needs.changed_sources.outputs.scope == 'city' || needs.changed_sources.outputs.scope == 'hero-v2'
+        if: contains(fromJSON('["broad","startup","nation","city","hero-v2","troop","troop-evidence","ui"]'), needs.changed_sources.outputs.scope)
         run: |
           python tools/luna/final/production.py build
           git rev-parse HEAD | tee qa/commit-sha.txt
           sha256sum index.html | tee qa/index-sha256.txt
       - name: Preserve the immutable canonical input for downstream gates
-        if: steps.canonical_build.outcome == 'success'
+        if: steps.canonical_build.outcome == 'success' && needs.changed_sources.outputs.scope == 'broad'
         uses: actions/upload-artifact@v4
         with:
           name: ngoalong-canonical-input-${{ github.sha }}
@@ -160,6 +187,15 @@ jobs:
           node --test qa/modules/troops/*.test.cjs
           node --test qa/modules/city/*.test.cjs qa/nl_city_*.test.cjs
           node --test qa/modules/campaign/*.test.cjs qa/nl_campaign_*.test.cjs
+      - name: Troop-only source contracts
+        if: needs.changed_sources.outputs.scope == 'troop'
+        run: node --test qa/modules/troops/*.test.cjs
+      - name: Cache pinned Chromium for narrow evidence
+        if: ${{ !cancelled() && steps.canonical_build.outcome == 'success' && contains(fromJSON('["troop","troop-evidence","ui","startup","nation","city","hero-v2"]'), needs.changed_sources.outputs.scope) }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ngoalong-chromium-v1-${{ runner.os }}-${{ runner.arch }}-playwright1.58.0
       - name: Install minimal browser QA dependencies
         id: browser_deps
         if: ${{ !cancelled() && (steps.canonical_build.outcome == 'success' || (success() && needs.changed_sources.outputs.scope == 'hero')) }}
@@ -167,7 +203,7 @@ jobs:
           CI_SCOPE: ${{ needs.changed_sources.outputs.scope }}
         run: |
           python -m pip install playwright==1.58.0
-          if [ "$CI_SCOPE" = "startup" ] || [ "$CI_SCOPE" = "nation" ] || [ "$CI_SCOPE" = "city" ] || [ "$CI_SCOPE" = "hero-v2" ]; then
+          if [ "$CI_SCOPE" = "startup" ] || [ "$CI_SCOPE" = "nation" ] || [ "$CI_SCOPE" = "city" ] || [ "$CI_SCOPE" = "hero-v2" ] || [ "$CI_SCOPE" = "troop" ] || [ "$CI_SCOPE" = "troop-evidence" ] || [ "$CI_SCOPE" = "ui" ]; then
             # The hosted Ubuntu image already ships Chromium runtime libraries.
             # Avoid unrelated apt repositories unless a real launch proves they are needed.
             python -m playwright install chromium
@@ -232,7 +268,7 @@ jobs:
         run: python qa/cl_p4.py
 
       - name: Actual P2 source renderer smoke
-        if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'broad' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
+        if: ${{ !cancelled() && (needs.changed_sources.outputs.scope == 'broad' || needs.changed_sources.outputs.scope == 'troop') && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
           python - <<'PY'
           import json,sys
@@ -259,7 +295,7 @@ jobs:
               browser.close()
           PY
       - name: Verify source troop visual occupancy and animated clip packing
-        if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'broad' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
+        if: ${{ !cancelled() && (needs.changed_sources.outputs.scope == 'broad' || needs.changed_sources.outputs.scope == 'troop') && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
           python - <<'PY'
           import json,base64,io,statistics
@@ -285,7 +321,7 @@ jobs:
         run: |
           python qa/nl_premium48_browser.py
       - name: Exact-ID original chibi art
-        if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'broad' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
+        if: ${{ !cancelled() && (needs.changed_sources.outputs.scope == 'broad' || needs.changed_sources.outputs.scope == 'troop') && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
           python qa/nl_original_chibi_browser.py
       - name: Player guide runtime
@@ -305,7 +341,7 @@ jobs:
         run: |
           python qa/nl_vfx_native_r1.py
       - name: Original source Barracks
-        if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'broad' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
+        if: ${{ !cancelled() && (needs.changed_sources.outputs.scope == 'broad' || needs.changed_sources.outputs.scope == 'troop') && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
           python qa/nl_source_barracks_browser.py
       - name: Premium hero stage and battle shell
@@ -317,9 +353,14 @@ jobs:
         run: |
           python qa/nl_a02a_recruit_browser.py
       - name: Desktop actual runtime screenshots and video (includes 15-screen review)
-        if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'broad' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
+        if: ${{ !cancelled() && (needs.changed_sources.outputs.scope == 'broad' || needs.changed_sources.outputs.scope == 'ui') && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
           python qa/nl_ui_runtime_delivery.py --html index.html --out qa/e-ui-runtime
+      - name: Targeted troop evidence only — final six native poses
+        if: needs.changed_sources.outputs.scope == 'troop-evidence' && success()
+        env:
+          NL_B03_TARGET_ONLY: '1'
+        run: python qa/nl_source_barracks_browser.py
       - name: Startup only — actual offline game
         if: needs.changed_sources.outputs.scope == 'startup' && success()
         env:
@@ -348,8 +389,47 @@ jobs:
           mkdir -p qa/source-pack-receipts
           if test -f "$RUNNER_TEMP/wly2-pack.report.json"; then cp "$RUNNER_TEMP/wly2-pack.report.json" qa/source-pack-receipts/; fi
           if test -f "$RUNNER_TEMP/wly2-environment/mobile-icons/report.json"; then cp "$RUNNER_TEMP/wly2-environment/mobile-icons/report.json" qa/source-pack-receipts/mobile-icons.json; fi
+      - name: Upload troop evidence only (not a release)
+        if: ${{ always() && needs.changed_sources.outputs.scope == 'troop-evidence' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-troop-evidence-${{ github.sha }}
+          path: |
+            qa/A02-targeted-*.png
+            qa/B03-targeted-six-runtime.json
+            qa/commit-sha.txt
+            qa/index-sha256.txt
+            qa/source-pack-receipts/
+          if-no-files-found: warn
+      - name: Upload troop subsystem evidence (not a release)
+        if: ${{ always() && needs.changed_sources.outputs.scope == 'troop' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-troop-system-${{ github.sha }}
+          path: |
+            qa/A02-*.png
+            qa/B03-*.json
+            qa/original-chibi-runtime/
+            qa/wly2-battle-*.png
+            qa/wly2-barracks-*.png
+            qa/wly2-smoke.json
+            qa/commit-sha.txt
+            qa/index-sha256.txt
+            qa/source-pack-receipts/
+          if-no-files-found: warn
+      - name: Upload UI runtime evidence (not a release)
+        if: ${{ always() && needs.changed_sources.outputs.scope == 'ui' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-ui-evidence-${{ github.sha }}
+          path: |
+            qa/e-ui-runtime/
+            qa/commit-sha.txt
+            qa/index-sha256.txt
+            qa/source-pack-receipts/
+          if-no-files-found: warn
       - name: Upload focused exact-SHA QA evidence (not a release)
-        if: always()
+        if: ${{ always() && !contains(fromJSON('["troop-evidence","troop","ui","control"]'), needs.changed_sources.outputs.scope) }}
         uses: actions/upload-artifact@v4
         with:
           name: muu-dinh-tam-quoc-focused-evidence
@@ -377,7 +457,7 @@ jobs:
   d-final-playthrough:
     name: D final gameplay acceptance (offline HTML, no art deployment)
     needs: [changed_sources, quick]
-    if: github.ref == 'refs/heads/feature/ngoalong-v1-complete' && (contains(github.event.head_commit.message, '[d-final]') || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/feature/ngoalong-v1-complete' && (contains(github.event.head_commit.message, '[d-final]') || (github.event_name == 'workflow_dispatch' && needs.changed_sources.outputs.scope == 'broad'))
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     concurrency:
@@ -444,7 +524,7 @@ jobs:
     # main-ngoalong push and on explicit task-branch commits tagged [full-ci].
     # Docs-only or focused feature commits must not republish a fake release.
     needs: [changed_sources, quick]
-    if: github.ref == 'refs/heads/main-ngoalong' || contains(github.event.head_commit.message, '[full-ci]') || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main-ngoalong' || contains(github.event.head_commit.message, '[full-ci]') || (github.event_name == 'workflow_dispatch' && needs.changed_sources.outputs.scope == 'broad')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
