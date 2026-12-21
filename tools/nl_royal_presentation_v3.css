@@ -4649,3 +4649,11 @@ body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="tru
 body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"][data-e-group-presentation="1"] :is([data-end-battle],[data-replay-last]){background:var(--rc-b03-plate-normal,var(--rc-b03-action)) center/100% 100% no-repeat,#702622!important;color:#fff2cc!important}
 body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"][data-e-group-presentation="1"] :is([data-end-battle],[data-replay-last]):not(:disabled):hover{background-image:var(--rc-b03-plate-hover,var(--rc-b03-action))!important}
 body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"][data-e-group-presentation="1"] :is([data-end-battle],[data-replay-last]):disabled{background-image:var(--rc-b03-plate-disabled,var(--rc-b03-action))!important}
+
+/* Group F: original C6 assets, native actions and topology preserved. */
+#app.nl-rc-v3 #view[data-f-group-presentation] .rc-f-native-action{background:var(--rc-b03-plate-normal,var(--rc-b03-action)) center/100% 100% no-repeat,#702622!important;color:#fff1ca!important}
+#app.nl-rc-v3 #view[data-f-group-presentation] .rc-f-native-action:not(:disabled):hover{background-image:var(--rc-b03-plate-hover,var(--rc-b03-action))!important}
+#app.nl-rc-v3 #view[data-f-group-presentation] .rc-f-native-action:disabled{background-image:var(--rc-b03-plate-disabled,var(--rc-b03-action))!important}
+#app.nl-rc-v3 #view[data-f-group-presentation] :is(.rc-f-native-action,[data-cl-node],[data-stage],[data-rc-raid-preview]):focus-visible{outline:2px solid #ffe1a1!important;outline-offset:2px}
+#app.nl-rc-v3 #view[data-f-group-presentation="campaign"] .rc-v3-campaign-map-head small{font-size:11px!important;letter-spacing:0!important}
+#app.nl-rc-v3 #view[data-f-group-presentation="campaign"] .rc-v3-campaign-progress,#app.nl-rc-v3 #view[data-f-group-presentation="tower"] .nlux-trial-overview,#app.nl-rc-v3 #view[data-f-group-presentation="arena"] .nlux-trial-overview{font-variant-numeric:tabular-nums!important}

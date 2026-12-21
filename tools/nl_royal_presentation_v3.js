@@ -721,7 +721,7 @@
   const mapPicker=document.createElement('div');mapPicker.className='rc-v3-campaign-map-picker';mapPicker.append(mapSelect,mapNav);
   tools.append(mapLabel,mapPicker);
   const mapHead=document.createElement('header');mapHead.className='rc-v3-campaign-map-head';
-  const mapCaption=document.createElement('small');mapCaption.textContent='TUYẾN CHIẾN DỊCH ĐANG CHỌN';mapHead.append(mapCaption,mapTitle);
+  const mapCaption=document.createElement('small');mapCaption.textContent='Chiến dịch';mapHead.append(mapCaption,mapTitle);
   const stageBoard=document.createElement('div');stageBoard.className='rc-v3-campaign-stage-board';stageBoard.append(stages);
   const raidSource=window.__NL_RAID_PRESENTATION__;
   const previewRows=[];
@@ -741,7 +741,7 @@
   const intel=document.createElement('aside');intel.className='rc-v3-campaign-intel';intel.dataset.rcComponent='campaign-intel';
   const seal=document.createElement('div');seal.className='rc-v3-campaign-seal';seal.innerHTML=icon('campaign');
   const intelHeading=document.createElement('h4');intelHeading.textContent='Quân lệnh hành trình';
-  const intelCopy=document.createElement('p');intelCopy.textContent='Chọn một cửa ải đang mở để xem đội hình địch và xuất chiến. Tiến độ, phần thưởng và điều kiện lấy từ dữ liệu chiến dịch hiện tại.';
+  const intelCopy=document.createElement('p');intelCopy.textContent='Chọn ải để trinh sát.';
   intel.append(seal,intelHeading,reward,intelCopy);
   const selectPreview=(row,interactive=false)=>{
    if(!row||intel.dataset.raidPreviewNpc===row.npc.id)return;
@@ -1425,8 +1425,8 @@
   const overview=document.createElement('section');overview.className='nlux-trial-overview';
   overview.append(trialMetric('TOÀN TUYẾN',v.completed+'/'+v.maxFloor),trialMetric('LƯỢT CÒN LẠI',v.towerTries+'/3'),trialMetric('TƯỚNG HỒN',v.soul));
   const extension=document.createElement('section');extension.className='nlux-trial-extension';
-  const title=document.createElement('h4');title.textContent='Tuyến mở rộng · tầng '+(v.nativeFloors+1)+'–'+v.maxFloor;
-  const copy=document.createElement('p');copy.textContent=v.completed<v.nativeFloors?'Mở sau khi hoàn thành tuyến gốc.':'Đã mở · xem thử thách, đội hình địch và thưởng hiện hành.';
+  const title=document.createElement('h4');title.textContent='Tầng '+(v.nativeFloors+1)+'–'+v.maxFloor;
+  const copy=document.createElement('p');copy.textContent=v.completed<v.nativeFloors?'Mở sau tầng '+v.nativeFloors+'.':'Đã mở';
   extension.append(title,copy,trialRouteButton('tower-extension','Xem tuyến mở rộng ›'));
   reward.prepend(overview);reward.append(extension);root.dataset.rcTowerComposed='1';root.dataset.rcComponent='trial-tower';return true;
  }
@@ -1446,7 +1446,7 @@
   }
   const foot=document.createElement('footer');foot.append(trialRouteButton('formation','Chỉnh đội hình ›'));showcase.append(head,cards,foot);emblem.replaceChildren(showcase);emblem.removeAttribute('role');emblem.setAttribute('aria-label','Đội hình hiện tại');
   const summary=document.createElement('section');summary.className='nlux-trial-overview';summary.append(trialMetric('THẮNG NPC',v.arenaWins),trialMetric('ĐIỂM ĐỔI TƯỚNG',v.arenaCredits));
-  const exchange=document.createElement('section');exchange.className='nlux-trial-extension';const title=document.createElement('h4');title.textContent='Đổi võ tướng';const desc=document.createElement('p');desc.textContent='Dùng điểm đổi hiện có, không trừ điểm xếp hạng.';exchange.append(title,desc,trialRouteButton('arena-exchange','Mở danh mục đổi tướng ›'));
+  const exchange=document.createElement('section');exchange.className='nlux-trial-extension';const title=document.createElement('h4');title.textContent='Đổi võ tướng';const desc=document.createElement('p');desc.textContent='Không trừ điểm xếp hạng.';exchange.append(title,desc,trialRouteButton('arena-exchange','Mở danh mục đổi tướng ›'));
   right.prepend(summary);right.append(exchange);root.dataset.rcArenaComposed='1';root.dataset.rcComponent='offline-arena';return true;
  }
  document.addEventListener('click',e=>{
@@ -1511,6 +1511,24 @@
    const value=style.getPropertyValue(key).trim();if(value)node.style.setProperty(key,value);
   }
   node.dataset.eRoyalAssets='1';
+ }
+ function polishGroupF(){
+  const screen=app.dataset.nlScreen,view=document.getElementById('view');
+  if(!view||!['campaign','world','tower','arena'].includes(screen))return;
+  view.dataset.fGroupPresentation=screen;
+  if(screen==='campaign'){
+   for(const node of view.querySelectorAll('[data-stage]'))eNativeControlHint(node,node.innerText.trim()||('Ải '+node.dataset.stage));
+   for(const node of view.querySelectorAll('[data-nlc-action="npc"],[data-nlc-action="npc-repeat"],button[data-battle]')){
+    eNativeControlHint(node,node.innerText.trim());node.classList.add('rc-f-native-action');
+   }
+  }
+  if(screen==='world')for(const node of view.querySelectorAll('.cl-map [data-cl-node]'))eNativeControlHint(node,node.innerText.trim());
+  if(screen==='tower'||screen==='arena'){
+   const root=view.querySelector('.grid-2[data-rc-screen="'+screen+'"]');
+   for(const node of root?.querySelectorAll('button[data-battle],button[data-tower],button[data-arena],button[data-nlux-trial-route]')||[]){
+    eNativeControlHint(node,node.innerText.trim());node.classList.add('rc-f-native-action');
+   }
+  }
  }
  function polishGroupE(){
   const root=document.querySelector('#view .nl-command-deployment[data-e01-premium]');
@@ -1837,7 +1855,7 @@
      if(app.dataset.nlScreen==='city')syncCityControls();
      composeMountedHero();syncHeroTitle();rebuildBarracksWorkspace();decorateEquipmentCards();decorateFeatureCards();
      polishGFinal();decorateReplayArchive();decorateBuildingDetail();cityUXContextLinks();decorateTowerArena();
-     composeCampaignChapterMap();decorateWorldLegacy();polishGroupE();polishEPlan();battleLayout();measuredGuide();
+     composeCampaignChapterMap();decorateWorldLegacy();polishGroupF();polishGroupE();polishEPlan();battleLayout();measuredGuide();
     }else{
      // Passive resource updates do not replace the view. Refresh the HUD and
      // native guide quote, not every scene/card/layout/portrait again.

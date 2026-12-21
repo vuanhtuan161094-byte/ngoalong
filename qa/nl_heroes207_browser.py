@@ -26,14 +26,65 @@ def open_page(browser,width=1280,stored=None):
  store={} if stored is None else {SAVE_KEY:stored}
  page.add_init_script(STUB.replace("__NL_STORE__",json.dumps(store,ensure_ascii=False)).removeprefix("<script>").removesuffix("</script>"))
  page.goto((ROOT/"index.html").as_uri(),wait_until="domcontentloaded",timeout=180000)
+ try:
+  page.wait_for_function("()=>document.getElementById('nl-boot-screen')?.hidden && !!window.__P2_QA__ && !!document.querySelector('#rc-bottom-dock')",timeout=180000)
+ except Exception:
+  page.screenshot(path=str(ROOT/"qa/F00-boot-diagnostic.png"),full_page=False)
+  print("BOOT_DIAGNOSTIC",json.dumps({"errors":errors,"state":page.evaluate("()=>({ready:document.readyState,boot:document.getElementById('nl-boot-screen')?.innerText,qa:!!window.__P2_QA__})")},ensure_ascii=False),flush=True)
+  raise
  return page
+def navigate_group(page,tab):
+ dock=page.locator('#rc-bottom-dock .nav[data-tab="'+tab+'"]:visible')
+ if dock.count():
+  dock.first.click()
+ else:
+  menu=page.locator('#rc-global-menu')
+  if menu.get_attribute("aria-hidden")!="false":
+   page.locator('#rc-open-menu').click()
+  menu.locator('.nav[data-tab="'+tab+'"]:visible').first.click()
+ page.wait_for_function("(tab)=>document.getElementById('app')?.dataset.nlScreen===tab",arg=tab,timeout=15000)
 def main():
  with sync_playwright() as p:
   browser=p.chromium.launch(headless=True,executable_path=shutil.which("chromium"),args=["--no-sandbox","--disable-dev-shm-usage"])
   page=open_page(browser)
+  if "--group-f-final" in sys.argv:
+   navigate_group(page,"campaign")
+   atlas=page.locator('[data-nlc-panel="campaign"]:visible').first
+   if not atlas.count():
+    page.wait_for_selector('#view .stage[data-stage]',timeout=15000)
+   check("F01 native campaign route and Save v5",page.evaluate("()=>__P2_QA__.getGame().version===5") and page.locator('#view :is([data-stage],[data-nlc-map])').count()>0)
+   page.screenshot(path=str(ROOT/"qa/F01-campaign.png"),full_page=False,animations="disabled")
+   stage=page.locator('#view .stage[data-stage="1"]:visible')
+   if stage.count():
+    stage.first.click()
+    launch=page.locator('#view button[data-battle]:visible').first
+    check("F02 native selected stage ID",launch.count()>0 and launch.get_attribute('data-battle')=="1")
+   else:
+    preview=page.locator('#view [data-rc-raid-preview]:visible').first
+    preview.wait_for(state="visible",timeout=15000)
+    npc=preview.get_attribute('data-rc-raid-preview')
+    preview.click()
+    check("F02 exact source NPC preview",page.locator('#view [data-raid-preview-npc="'+npc+'"]').count()>0)
+   page.screenshot(path=str(ROOT/"qa/F02-stage.png"),full_page=False,animations="disabled")
+   navigate_group(page,"world")
+   page.wait_for_function("""()=>{const m=document.querySelector('.cl-map[data-f03-exact-assets="1"]');return !!m&&[...m.querySelectorAll('img.f03-native-sprite')].every(i=>i.complete&&i.naturalWidth>0);}""",timeout=30000)
+   graph=page.evaluate("""()=>{const m=document.querySelector('.cl-map'),src=window.__NL_F03_ARCHITECTURE__;return {nodes:[...m.querySelectorAll('[data-cl-node]')].map(n=>[n.dataset.clNode,n.dataset.f03Asset,n.style.left,n.style.top,n.querySelector('img')?.getAttribute('src')===src[n.dataset.f03Asset]]),roads:m.querySelectorAll('svg .cl-road').length};}""")
+   check("F03 exact architecture and unchanged 10 nodes/18 routes",len(graph["nodes"])==10 and graph["roads"]==18 and all(x[4] for x in graph["nodes"]))
+   page.screenshot(path=str(ROOT/"qa/F03-world.png"),full_page=False,animations="disabled")
+   navigate_group(page,"tower")
+   page.locator('[data-nlux-rebuild="tower-r2"]:visible').wait_for(state="visible",timeout=15000)
+   check("F04 native 20 floors and actual trial state",page.locator('[data-tower-floor]').count()==20 and page.evaluate("()=>__NL_TRIAL_HUB_VIEW__().nativeFloors===20"))
+   page.screenshot(path=str(ROOT/"qa/F04-tower.png"),full_page=False,animations="disabled")
+   navigate_group(page,"arena")
+   page.locator('[data-nlux-rebuild="arena-r2"]:visible').wait_for(state="visible",timeout=15000)
+   check("F05 offline arena actual five slot display and native state",page.locator('.nlux-arena-hero').count()==5 and page.evaluate("()=>!!__NL_TRIAL_HUB_VIEW__()&&__P2_QA__.getGame().version===5") and not errors)
+   page.screenshot(path=str(ROOT/"qa/F05-arena.png"),full_page=False,animations="disabled")
+   (ROOT/"qa/F-group-receipt.json").write_text(json.dumps({"scope":"group-F","fixture":"fresh isolated Save v5, navigation and read-only native state","checks":checks,"world":graph,"pageErrors":errors},ensure_ascii=False,indent=2),encoding="utf-8")
+   browser.close()
+   return 0 if all(x["pass"] for x in checks) else 1
   if "--group-e-final" in sys.argv:
    # Existing exact native deployment, plan, combat and recorded replay routes.
-   page.locator('.nav[data-tab="formation"]').click()
+   navigate_group(page,"formation")
    deploy=page.locator('.nl-command-deployment[data-e01-premium]:visible').first
    deploy.wait_for(state="visible",timeout=15000)
    page.wait_for_function("""()=>{const root=document.querySelector('[data-e01-premium]');return !!root&&window.__NL_ART_D2_QA__?.premium48Ready()&&[...root.querySelectorAll('canvas[data-e01-appearance]')].every(c=>{const id=__NL_ART_D2_QA__.premium48Resolve(JSON.parse(c.dataset.e01Appearance));return !id||(c.dataset.e01Model===id&&Number(c.dataset.e01Painted)===(c.dataset.warTroopShowcase==='1'?1:9));});}""",timeout=120000)
@@ -53,7 +104,7 @@ def main():
    dialog.locator('[data-war-apply-plan]').click()
    check("E02 actual apply retains native slot identities",page.evaluate("()=>__P2_QA__.getGame().p3PresetId")==plan and page.evaluate("()=>__P2_QA__.getGame().slots")==before["slots"])
    # Fresh isolated profile, not production Save; actual launch from native campaign.
-   page.locator('.nav[data-tab="campaign"]').click()
+   navigate_group(page,"campaign")
    launch=page.locator('#view button[data-nlc-action="npc"]:visible:not([disabled])').first
    launch.wait_for(state="visible",timeout=15000)
    expected=page.evaluate("()=>__P2_QA__.getGame().slots.map((id,slot)=>id&&__P2_QA__.getGame().hero[id]?.troops>=30?[id,slot]:null).filter(Boolean)")
@@ -84,7 +135,7 @@ def main():
    browser.close()
    return 0 if all(x["pass"] for x in checks) else 1
   if "--group-d-final" in sys.argv:
-   page.locator('.nav[data-tab="heroes"]').click()
+   navigate_group(page,"heroes")
    leave_tavern(page)
    page.evaluate("()=>{const h=__NL_HERO_SYSTEMS_QA__;h.selectHero('liu');h.selectSystem('commander')}")
    commander=page.locator('[data-nlh-system-body="commander"]:visible').first
@@ -101,7 +152,7 @@ def main():
    fixture=page.evaluate("()=>{const f=__NL_ITEM_QA__.d08VisualFixture();f.game.lastTick=Date.now()+86400000;__P2_QA__.setGame(f.game);return {heroId:f.heroId,compareUid:f.compareUid,gear:f.gear,bag:f.bag,occupied:f.occupied}}")
    key=fixture["heroId"]
    snapshot=page.evaluate("()=>{const g=__P2_QA__.getGame();return {items:g.items,gear:g.gear,stacks:g.nlItemsV1.stacks,roster:g.roster,version:g.version}}")
-   page.locator('.nav[data-tab="equipment"]').click()
+   navigate_group(page,"equipment")
    panel=page.locator('#view .nli-panel:visible').first
    panel.wait_for(state="visible",timeout=15000)
    check("D01 native catalogue, filter, paging and true seven slots",panel.locator('.nli-slots .nli-slot').count()==7 and panel.locator('[data-nli-tab]').count()>=8 and panel.locator('[data-nli-page]').count()==2)
@@ -111,7 +162,7 @@ def main():
    warehouse.wait_for(state="visible",timeout=15000)
    check("D02 native warehouse and actual stack quantities",warehouse.locator('[data-d02-select]').count()>0 and warehouse.locator('.d02-qty').count()>0 and warehouse.locator('[data-nli-item-mode]').count()==3)
    page.screenshot(path=str(ROOT/"qa/D02-warehouse.png"),full_page=False,animations="disabled")
-   page.locator('.nav[data-tab="heroes"]').click()
+   navigate_group(page,"heroes")
    page.evaluate("(id)=>{const h=__NL_HERO_SYSTEMS_QA__;h.selectHero(id);h.selectSystem('equipment')}",key)
    loadout=page.locator('[data-nl-hero-equipment] [data-nli-hero-loadout]:visible').first
    loadout.wait_for(state="visible",timeout=15000)
