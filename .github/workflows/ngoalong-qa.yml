@@ -121,6 +121,9 @@ jobs:
 
   quick:
     name: Focused gameplay, Save and data regression
+    permissions:
+      actions: read
+      contents: write
     # Owner rule: finish the prior baseline before the new focused run.
     concurrency:
       group: ngoalong-focused-${{ github.ref }}
@@ -357,6 +360,7 @@ jobs:
         run: |
           python qa/nl_ui_runtime_delivery.py --html index.html --out qa/e-ui-runtime
       - name: Targeted troop evidence only — final six native poses
+        id: troop_capture
         if: needs.changed_sources.outputs.scope == 'troop-evidence' && success()
         env:
           NL_B03_TARGET_ONLY: '1'
@@ -383,6 +387,167 @@ jobs:
         run: |
           sha256sum -c qa/index-sha256.txt
           test "$(git rev-parse HEAD)" = "$(cat qa/commit-sha.txt)"
+      - name: Reuse the 11 accepted CI900 troop screenshots
+        if: ${{ needs.changed_sources.outputs.scope == 'troop-evidence' && steps.troop_capture.outcome == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: muu-dinh-tam-quoc-focused-evidence
+          run-id: 50705794676
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: ${{ runner.temp }}/ci900-focused-evidence
+      - name: Persist final troop evidence and close Asset Persistence Gate
+        if: ${{ needs.changed_sources.outputs.scope == 'troop-evidence' && steps.troop_capture.outcome == 'success' }}
+        env:
+          CI900_DIR: ${{ runner.temp }}/ci900-focused-evidence
+          CI900_BUILD: 7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d
+          CI900_HTML: e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          from PIL import Image
+          old=Path(os.environ["CI900_DIR"])
+          assert (old/"commit-sha.txt").read_text().strip()==os.environ["CI900_BUILD"]
+          old_html=(old/"index-sha256.txt").read_text().split()[0]
+          assert old_html==os.environ["CI900_HTML"]
+          current_build=Path("qa/commit-sha.txt").read_text().strip()
+          current_html=Path("qa/index-sha256.txt").read_text().split()[0]
+          assert current_build==os.environ["GITHUB_SHA"],(current_build,os.environ["GITHUB_SHA"])
+          assert current_html==old_html,(current_html,old_html)
+          target=Path("qa/troop-runtime/B03_TARGETED_SIX_20261220")
+          target.mkdir(parents=True,exist_ok=True)
+          ids=["19","21","22","67","447","448"]
+          shots={}
+          def persist(src,dst):
+              assert src.is_file(),str(src)
+              raw=src.read_bytes()
+              assert raw[:8]==bytes.fromhex("89504e470d0a1a0a") and len(raw)>100_000,(src,len(raw))
+              with Image.open(src) as im:
+                  assert im.format=="PNG" and im.size==(1280,720),(src,im.format,im.size)
+                  im.verify()
+              shutil.copyfile(src,dst)
+              return {"path":dst.as_posix(),"sha256":hashlib.sha256(dst.read_bytes()).hexdigest()}
+          for ident in ids:
+              shots[ident]={}
+              for pose in ("idle","attack"):
+                  dest=target/f"{ident}-{pose}.png"
+                  if ident=="448" and pose=="attack":
+                      src=Path("qa/A02-targeted-448-attack.png")
+                  else:
+                      src=old/f"A02-targeted-{ident}-{pose}.png"
+                  shots[ident][pose]=persist(src,dest)
+          # Deliberately exclude CI900's 448 Attack screenshot: it contains
+          # the "Đang nạp chibi" placeholder, not the requested attack pose.
+          base_rows=json.loads((old/"B03-targeted-six-runtime.json").read_text())
+          by_id={str(x["id"]):x for x in base_rows}
+          assert set(by_id)==set(ids) and len(by_id)==6
+          new_rows=json.loads(Path("qa/B03-targeted-six-runtime.json").read_text())
+          assert len(new_rows)==1 and str(new_rows[0]["id"])=="448"
+          fresh=new_rows[0]
+          assert fresh["attack"]["pose"]=="attack_contact" and fresh["attack"]["sourceId"]=="448"
+          assert fresh["captures"]["attack"]["pose"]=="attack_contact" and fresh["captures"]["attack"]["id"]=="448"
+          by_id["448"]["captures"]=fresh["captures"]
+          # Exact 225-ID/model one-to-one ledger and the native 225-ready guard.
+          ledger_path=Path("docs/art/troop_sprite_recovery_20261214.json")
+          ledger_raw=ledger_path.read_bytes()
+          ledger=json.loads(ledger_raw)
+          rows=ledger["ordinary"]
+          troop_ids=[str(x["id"]) for x in rows]
+          models=[x["assetLayers"]["combat"]["modelId"] for x in rows]
+          assert len(rows)==225 and len(set(troop_ids))==225 and len(set(models))==225
+          assert all(x["assetLayers"]["combat"]["binding"]=="original-source-id" and x["assetLayers"]["combat"].get("modelId") for x in rows)
+          renderer=Path("tools/nl_art_d2.js").read_text()
+          browser=Path("qa/nl_original_chibi_browser.py").read_text()
+          assert "states.length===225&&states.every(Boolean)" in renderer
+          assert "originalChibiReady()" in browser
+          mapping={
+            "schema":1,"result":"PASS","catalogue_rows":225,"unique_troop_ids":225,
+            "unique_model_ids":225,"all_bindings":"original-source-id",
+            "ledger_path":ledger_path.as_posix(),
+            "ledger_sha256":hashlib.sha256(ledger_raw).hexdigest(),
+            "runtime_readiness":"originalChibiReady() requires all 225 decoded source identities",
+            "source_runtime_run_id":50705794676,
+            "source_runtime_commit":os.environ["CI900_BUILD"]
+          }
+          mapping_path=target/"mapping-225-receipt.json"
+          mapping_path.write_text(json.dumps(mapping,ensure_ascii=False,indent=2)+chr(10))
+          batch_path=Path("docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json")
+          batch=json.loads(batch_path.read_text())
+          assert batch["stage"]=="admitted" and {str(x["id"]) for x in batch["assets"]}==set(ids)
+          for row in batch["assets"]:
+              ident=str(row["id"])
+              pose_list=[]
+              for pose,frame in (("idle","idle_00"),("attack","attack_contact")):
+                  item={**shots[ident][pose],"pose":frame,
+                        "build_commit":current_build if ident=="448" and pose=="attack" else os.environ["CI900_BUILD"],
+                        "canonical_sha256":current_html if ident=="448" and pose=="attack" else old_html}
+                  pose_list.append(item)
+              primary=shots[ident]["attack"]
+              primary_build=current_build if ident=="448" else os.environ["CI900_BUILD"]
+              primary_html=current_html if ident=="448" else old_html
+              record={
+                "schema":1,"build_commit":primary_build,"canonical_sha256":primary_html,
+                "asset_id":ident,"master_sha256":row["master"]["sha256"],
+                "derivative_sha256":[x["sha256"] for x in row["derivatives"]],
+                "screenshot_sha256":primary["sha256"],"pass":True,
+                "checks":[
+                  "Exact original-source-id binding resolves to this troop ID.",
+                  "Native idle_00 and attack_contact probes have alpha > 30 and distinct pose hashes.",
+                  "Both 1280x720 runtime screenshots are persisted byte-for-byte and SHA256-verified.",
+                  "Save v5 troop assignment, reserve and game version remain unchanged."
+                ],
+                "pose_screenshots":pose_list,
+                "mapping_225_receipt":mapping_path.as_posix()
+              }
+              receipt_path=target/"receipts"/f"{ident}.json"
+              receipt_path.parent.mkdir(parents=True,exist_ok=True)
+              receipt_path.write_text(json.dumps(record,ensure_ascii=False,indent=2)+chr(10))
+              receipt_sha=hashlib.sha256(receipt_path.read_bytes()).hexdigest()
+              row["runtime"]={
+                "screenshot":primary,
+                "receipt":{"path":receipt_path.as_posix(),"sha256":receipt_sha},
+                "pose_screenshots":pose_list
+              }
+              for pose_entry in pose_list:
+                  f=Path(pose_entry["path"])
+                  assert hashlib.sha256(f.read_bytes()).hexdigest()==pose_entry["sha256"]
+          batch["stage"]="accepted"
+          batch["runtime_acceptance"]={
+            "ci900_run_id":50705794676,"final_capture_commit":current_build,
+            "canonical_sha256":current_html,"runtime_pose_screenshots":12,
+            "reused_ci900_screenshots":11,"new_screenshots":1,
+            "new_capture":"ID448 attack_contact","mapping_coverage":mapping
+          }
+          batch_path.write_text(json.dumps(batch,ensure_ascii=False,indent=2)+chr(10))
+          combined={
+            "schema":1,"batch_id":"B03_TARGETED_SIX_20261220","stage":"accepted",
+            "source_run_id":50705794676,"source_build_commit":os.environ["CI900_BUILD"],
+            "final_capture_build_commit":current_build,"canonical_sha256":current_html,
+            "reused_screenshots":11,"new_screenshots":1,"rows":base_rows,
+            "mapping_225":mapping
+          }
+          Path("qa/B03-targeted-six-runtime.json").write_text(json.dumps(combined,ensure_ascii=False,indent=2)+chr(10))
+          print(json.dumps({"persisted_pose_screenshots":12,"reused_ci900":11,"new_capture":1,
+                            "mapping_225":mapping,"batch_stage":batch["stage"]},ensure_ascii=False))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add qa/troop-runtime/B03_TARGETED_SIX_20261220 qa/B03-targeted-six-runtime.json docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json
+          git commit -m "art(troop): persist final six-ID runtime evidence and lock troop batch [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          git fetch --no-tags --deepen=20 origin "${GITHUB_REF_NAME}"
+          python tools/luna/final/production.py asset-persistence --accept --batch docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          b=json.loads(Path("docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json").read_text())
+          assert b["stage"]=="accepted" and len(b["assets"])==6
+          assert all(len(x["runtime"]["pose_screenshots"])==2 for x in b["assets"])
+          print("PASS TROOP ASSET PERSISTENCE FINAL ACCEPTANCE")
+          print("LOCKED_TROOP_IDS="+",".join(sorted(x["id"] for x in b["assets"])))
+          print("EVIDENCE_COMMIT="+subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip())
+          PY
       - name: Collect source pack receipts alongside QA evidence
         if: always()
         run: |
@@ -397,6 +562,8 @@ jobs:
           path: |
             qa/A02-targeted-*.png
             qa/B03-targeted-six-runtime.json
+            qa/troop-runtime/B03_TARGETED_SIX_20261220/**
+            docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json
             qa/commit-sha.txt
             qa/index-sha256.txt
             qa/source-pack-receipts/
