@@ -338,7 +338,9 @@ jobs:
       - name: B03 exact hero navigation and recruitment
         if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'b03-ui' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
-          if [ "${{ contains(github.event.head_commit.message, '[group-d-final]') }}" = "true" ]; then
+          if [ "${{ contains(github.event.head_commit.message, '[group-e-final]') }}" = "true" ]; then
+            python qa/nl_heroes207_browser.py --group-e-final
+          elif [ "${{ contains(github.event.head_commit.message, '[group-d-final]') }}" = "true" ]; then
             python qa/nl_heroes207_browser.py --group-d-final
           elif [ "${{ contains(github.event.head_commit.message, '[group-c-final]') }}" = "true" ]; then
             python qa/nl_heroes207_browser.py --group-c-final
@@ -636,6 +638,8 @@ jobs:
             qa/C0[1-5]-*.png
             qa/C-group-receipt.json
             qa/D0[1-7]-*.png
+            qa/E0[1-5]-*.png
+            qa/E-group-receipt.json
             qa/D-group-receipt.json
             qa/B04-*.png
             qa/B04-receipt.json

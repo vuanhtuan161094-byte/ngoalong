@@ -1498,8 +1498,60 @@
   const action=document.createElement('button');action.type='button';action.className='gold-button';action.dataset.rcWorldOpenMap='1';action.textContent='Mở bản đồ cương vực';
   panel.prepend(title,copy,action);
  }
+ // Group E presentation: actual native slots, selected plan and battle controls.
+ function eNativeControlHint(node,copy){
+  if(!node||!copy)return;
+  if(!node.title)node.title=copy;
+  if(!node.getAttribute('aria-label'))node.setAttribute('aria-label',node.textContent.trim()||copy);
+ }
+ function eRoyalAssets(node){
+  if(!node||node.dataset.eRoyalAssets==='1')return;
+  const style=getComputedStyle(app);
+  for(const key of ['--rc-v3-corner','--rc-b03-nameplate','--rc-b03-action','--rc-b03-plate-normal','--rc-b03-plate-hover','--rc-b03-plate-pressed','--rc-b03-plate-disabled']){
+   const value=style.getPropertyValue(key).trim();if(value)node.style.setProperty(key,value);
+  }
+  node.dataset.eRoyalAssets='1';
+ }
+ function polishGroupE(){
+  const root=document.querySelector('#view .nl-command-deployment[data-e01-premium]');
+  if(!root)return;
+  root.dataset.eGroupPresentation='1';
+  for(const slot of root.querySelectorAll('.nl-deploy-grid [data-slot]')){
+   const name=slot.querySelector('.nl-deploy-name')?.textContent?.trim();
+   if(!slot.title)slot.title=name||('Vị trí '+(Number(slot.dataset.slot)+1)+' · Chọn võ tướng');
+  }
+  for(const [selector,copy] of [['[data-war-plans]','Xem trận pháp và hiệu lực trước khi áp dụng'],['[data-bux-arrange]','Sắp xếp đội hình theo trận pháp hiện tại'],['[data-bux-remove]','Đưa võ tướng đang chọn về dự bị']])eNativeControlHint(root.querySelector(selector),copy);
+  // Move technical provenance into a disclosure, retaining its exact native text.
+  for(const note of root.querySelectorAll('.e01-provenance')){
+   if(note.closest('details')||note.querySelector('button,input,select,a'))continue;
+   const detail=document.createElement('details');detail.className='rc-e-source';
+   const summary=document.createElement('summary');summary.textContent='Nguồn trận pháp';
+   note.before(detail);detail.append(summary,note);
+  }
+ }
+ function polishEPlan(){
+  const dialog=document.querySelector('.war-plan-dialog[open]');if(!dialog)return;
+  eRoyalAssets(dialog);
+  dialog.dataset.eGroupPresentation='1';
+  eNativeControlHint(dialog.querySelector('[data-war-apply-plan]'),'Áp dụng trận pháp đang xem; không tự di chuyển võ tướng');
+  for(const b of dialog.querySelectorAll('[data-war-plan-id]'))eNativeControlHint(b,b.textContent.trim());
+ }
+ function polishEResult(){
+  const result=document.querySelector('#battle-result[data-e04-settled="true"]');
+  if(!result)return;
+  eRoyalAssets(result);result.dataset.eGroupPresentation='1';
+  eNativeControlHint(result.querySelector('[data-replay-last]'),'Phát lại chiến báo đã ghi; không nhận thưởng lần nữa');
+ }
+ document.addEventListener('click',ev=>{
+  if(ev.target.closest?.('[data-war-plans],[data-war-plan-id]'))requestAnimationFrame(polishEPlan);
+ });
  function battleLayout(){
+  polishEResult();
   const root=document.querySelector('#battle-mount .battle-window');if(!root)return;
+  eRoyalAssets(root);root.dataset.eGroupPresentation='1';
+  for(const b of root.querySelectorAll('[data-speed]'))eNativeControlHint(b,'Tốc độ phát trận ×'+b.dataset.speed);
+  for(const [selector,copy] of [['[data-replay-toggle]','Phát hoặc tạm dừng chiến báo'],['[data-replay-step]','Tiến một bước chiến báo'],['[data-replay-reset]','Về đầu chiến báo'],['[data-end-battle]','Đóng giao diện trận đánh']])eNativeControlHint(root.querySelector(selector),copy);
+  const seek=root.querySelector('#replay-slider');if(seek&&!seek.getAttribute('aria-label'))seek.setAttribute('aria-label','Vị trí trong chiến báo đã ghi');
   root.classList.add('rc-v3-battle');root.dataset.rcComponent='live-battle';
   const pieces=[['.battle-head','rc-v3-battle-command'],['.battle-canvas-wrap','rc-v3-battlefield'],['.battle-footer','rc-v3-battle-log'],['.battle-tools','rc-v3-battle-controls']];
   for(const [selector,cls] of pieces){const node=root.querySelector(selector);if(node)node.classList.add(cls);}
@@ -1785,7 +1837,7 @@
      if(app.dataset.nlScreen==='city')syncCityControls();
      composeMountedHero();syncHeroTitle();rebuildBarracksWorkspace();decorateEquipmentCards();decorateFeatureCards();
      polishGFinal();decorateReplayArchive();decorateBuildingDetail();cityUXContextLinks();decorateTowerArena();
-     composeCampaignChapterMap();decorateWorldLegacy();battleLayout();measuredGuide();
+     composeCampaignChapterMap();decorateWorldLegacy();polishGroupE();polishEPlan();battleLayout();measuredGuide();
     }else{
      // Passive resource updates do not replace the view. Refresh the HUD and
      // native guide quote, not every scene/card/layout/portrait again.

@@ -31,6 +31,58 @@ def main():
  with sync_playwright() as p:
   browser=p.chromium.launch(headless=True,executable_path=shutil.which("chromium"),args=["--no-sandbox","--disable-dev-shm-usage"])
   page=open_page(browser)
+  if "--group-e-final" in sys.argv:
+   # Existing exact native deployment, plan, combat and recorded replay routes.
+   page.locator('.nav[data-tab="formation"]').click()
+   deploy=page.locator('.nl-command-deployment[data-e01-premium]:visible').first
+   deploy.wait_for(state="visible",timeout=15000)
+   page.wait_for_function("""()=>{const root=document.querySelector('[data-e01-premium]');return !!root&&window.__NL_ART_D2_QA__?.premium48Ready()&&[...root.querySelectorAll('canvas[data-e01-appearance]')].every(c=>{const id=__NL_ART_D2_QA__.premium48Resolve(JSON.parse(c.dataset.e01Appearance));return !id||(c.dataset.e01Model===id&&Number(c.dataset.e01Painted)===(c.dataset.warTroopShowcase==='1'?1:9));});}""",timeout=120000)
+   before=page.evaluate("()=>__P2_QA__.getGame()")
+   slots=deploy.locator('.nl-deploy-grid [data-slot]')
+   check("E01 exact nine slots, maximum five deployed and Save v5",slots.count()==9 and sorted(int(x.get_attribute('data-slot')) for x in slots.all())==list(range(9)) and sum(bool(x) for x in before["slots"])<=5 and before["version"]==5)
+   page.screenshot(path=str(ROOT/"qa/E01-deployment.png"),full_page=False,animations="disabled")
+   deploy.locator('[data-war-plans]').click()
+   dialog=page.locator('.war-plan-dialog[open]')
+   dialog.wait_for(state="visible",timeout=15000)
+   cards=dialog.locator('[data-war-plan-id]')
+   assert cards.count()==29
+   plan=cards.first.get_attribute('data-war-plan-id')
+   cards.first.click()
+   check("E02 native plan preview, exact catalogue and no silent slot move",dialog.locator('.war-plan-preview').get_attribute('data-war-preview-id')==plan and page.evaluate("()=>__P2_QA__.getGame().slots")==before["slots"] and page.evaluate("()=>__P2_QA__.getGame().formation")==before["formation"])
+   page.screenshot(path=str(ROOT/"qa/E02-formation-plan.png"),full_page=False,animations="disabled")
+   dialog.locator('[data-war-apply-plan]').click()
+   check("E02 actual apply retains native slot identities",page.evaluate("()=>__P2_QA__.getGame().p3PresetId")==plan and page.evaluate("()=>__P2_QA__.getGame().slots")==before["slots"])
+   # Fresh isolated profile, not production Save; actual launch from native campaign.
+   page.locator('.nav[data-tab="campaign"]').click()
+   launch=page.locator('#view button[data-nlc-action="npc"]:visible:not([disabled])').first
+   launch.wait_for(state="visible",timeout=15000)
+   expected=page.evaluate("()=>__P2_QA__.getGame().slots.map((id,slot)=>id&&__P2_QA__.getGame().hero[id]?.troops>=30?[id,slot]:null).filter(Boolean)")
+   launch.click()
+   battle=page.locator('.nl-premium-battle:visible').first
+   page.locator('#battle-canvas').wait_for(state="visible",timeout=15000)
+   page.wait_for_function("()=>{const d=window.__NL_ART_D2_QA__,m=d?.metrics?.();return !!d?.ready?.()&&!!m&&(m.premiumTroops+m.originalTroops)>0}",timeout=120000)
+   actual=page.evaluate("()=>{const b=__P2_QA__.debugBattle();return {p:b.p.map(u=>[u.id,u.slot]),e:b.e.length,finished:b.finished}}")
+   check("E03 native P2 lineup and visible battle controls",sorted(actual["p"])==sorted(expected) and actual["e"]>0 and battle.locator('.battle-tools [data-speed]').count()==3)
+   page.screenshot(path=str(ROOT/"qa/E03-live.png"),full_page=False,animations="disabled")
+   # Native P2 skip resolves the actual fight and settles once; no grant helper.
+   page.evaluate("()=>{if(!__P2_QA__.debugBattle().finished)__P2_QA__.skipBattle()}")
+   result=page.locator('#battle-result[data-e04-settled="true"]')
+   result.wait_for(state="visible",timeout=30000)
+   rewards=result.evaluate("""root=>{const summary=root.querySelector('.e04-reward-summary'),tiles=[...(summary?.querySelectorAll('.e04-reward-tile')||[])],b=__P2_QA__.debugBattle();return {won:!!b.won,exact:!summary||tiles.map(t=>t.dataset.e04RewardText).join(' · ')===summary.dataset.e04RewardSource,displayed:tiles.every(t=>t.textContent===t.dataset.e04RewardText),count:tiles.length,nativeButtons:root.querySelectorAll('[data-end-battle],[data-replay-last]').length};}""")
+   check("E04 settled outcome and actual reward source",rewards["exact"] and rewards["displayed"] and rewards["nativeButtons"]==3 and (not rewards["won"] or rewards["count"]>0))
+   page.screenshot(path=str(ROOT/"qa/E04-result.png"),full_page=False,animations="disabled")
+   state_expr="()=>{const g=__P2_QA__.getGame();return {silver:g.silver,grain:g.grain,merit:g.merit,reportCount:(g.battleReports||[]).length}}"
+   settled=page.evaluate(state_expr)
+   result.locator('[data-replay-last]').click()
+   page.wait_for_function("()=>__P2_QA__.debugBattle()?.replay===true",timeout=15000)
+   replay=page.locator('.nl-premium-battle[data-e05-replay="1"]')
+   replay.wait_for(state="visible",timeout=15000)
+   check("E05 real recorded replay, native controls and no reward duplication",replay.locator('.battle-tools [data-replay-toggle],.battle-tools [data-replay-step],.battle-tools [data-replay-reset],.battle-tools [data-end-battle]').count()==4 and replay.locator('#replay-slider').is_visible() and settled==page.evaluate(state_expr))
+   page.screenshot(path=str(ROOT/"qa/E05-replay.png"),full_page=False,animations="disabled")
+   check("Group E no JavaScript errors",not errors)
+   (ROOT/"qa/E-group-receipt.json").write_text(json.dumps({"scope":"group-E","fixture":"fresh isolated Save v5; native campaign launch and native P2 skip settlement; actual recorded replay","checks":checks,"reward":rewards,"pageErrors":errors},ensure_ascii=False,indent=2),encoding="utf-8")
+   browser.close()
+   return 0 if all(x["pass"] for x in checks) else 1
   if "--group-d-final" in sys.argv:
    page.locator('.nav[data-tab="heroes"]').click()
    leave_tavern(page)

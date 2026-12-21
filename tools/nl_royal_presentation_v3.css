@@ -4625,3 +4625,27 @@ dialog#nl-troop-roll-dialog[data-roll-mode="compare"]{width:min(740px,94vw);max-
 #app.nl-rc-v3 #view :is(.d09-tile,.d02-select,[data-nli-action]):focus-visible{outline:2px solid #ffe0a1;outline-offset:-2px}
 #app.nl-rc-v3 #view .d09-stat-sheet section>div:has(>b:last-child){grid-template-columns:minmax(0,1fr) auto}
 #app.nl-rc-v3 #view .d09-inspector .d01-reinforce-quote{color:#f2d091;font-size:12px;line-height:1.4;white-space:normal}
+
+/* Group E: reuse original C6 assets; preserve the accepted battlefield coordinates,
+   native slot grid, native reward strings and recorded replay controls. */
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"][data-e-group-presentation="1"] .rc-e-source{font:11px/1.4 "Be Vietnam Pro",sans-serif;color:#e4caa4}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"][data-e-group-presentation="1"] .rc-e-source summary{cursor:pointer;padding:4px 0;color:#eacb96}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"][data-e-group-presentation="1"] .nl-deploy-position:focus-visible{outline:2px solid #ffe0a0!important;outline-offset:-2px!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"][data-e-group-presentation="1"] [data-war-plans],#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"][data-e-group-presentation="1"] .nl-deploy-launch{background:var(--rc-b03-plate-normal,var(--rc-b03-action)) center/100% 100% no-repeat,#702622!important;color:#fff1ce!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"][data-e-group-presentation="1"] :is([data-war-plans],.nl-deploy-launch):not(:disabled):hover{background-image:var(--rc-b03-plate-hover,var(--rc-b03-action))!important}
+#app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"][data-e-group-presentation="1"] .nl-deploy-launch:disabled{background-image:var(--rc-b03-plate-disabled,var(--rc-b03-action))!important}
+.war-plan-dialog[data-e-group-presentation="1"]{border-color:#e0b875!important;box-shadow:0 0 0 3px #58302a,0 12px 30px #140d0ccc!important}
+.war-plan-dialog[data-e-group-presentation="1"] .war-plan-preview h3{font:600 20px/1.2 "Viaoda Libre",Georgia,serif;color:#ffe6a9}
+.war-plan-dialog[data-e-group-presentation="1"] [data-war-apply-plan]{background:var(--rc-b03-plate-normal,var(--rc-b03-action)) center/100% 100% no-repeat,#702622!important;color:#fff0c7!important;min-height:36px!important}
+.war-plan-dialog[data-e-group-presentation="1"] [data-war-apply-plan]:not(:disabled):hover{background-image:var(--rc-b03-plate-hover,var(--rc-b03-action))!important}
+.war-plan-dialog[data-e-group-presentation="1"] [data-war-apply-plan]:disabled{background-image:var(--rc-b03-plate-disabled,var(--rc-b03-action))!important}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle[data-e03-command-bar][data-e-group-presentation="1"] .battle-footer .battle-tools button:focus-visible{outline:2px solid #ffe0a0!important;outline-offset:1px}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle[data-e03-command-bar][data-e-group-presentation="1"] .nl-battle-card-value{font-variant-numeric:tabular-nums!important}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle[data-e03-command-bar][data-e-group-presentation="1"] #battle-round{font-variant-numeric:tabular-nums!important}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle[data-e03-command-bar][data-e-group-presentation="1"] #replay-slider:focus-visible{outline:2px solid #ffe0a0;outline-offset:3px}
+body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"][data-e-group-presentation="1"] .result-box{border-color:#e0bc77!important}
+body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"][data-e-group-presentation="1"] .result-box>h2{background:var(--rc-b03-nameplate) center/100% 100% no-repeat;color:#ffe8ad!important;text-align:center!important}
+body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"][data-e-group-presentation="1"] .e04-reward-tile{font-variant-numeric:tabular-nums!important}
+body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"][data-e-group-presentation="1"] :is([data-end-battle],[data-replay-last]){background:var(--rc-b03-plate-normal,var(--rc-b03-action)) center/100% 100% no-repeat,#702622!important;color:#fff2cc!important}
+body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"][data-e-group-presentation="1"] :is([data-end-battle],[data-replay-last]):not(:disabled):hover{background-image:var(--rc-b03-plate-hover,var(--rc-b03-action))!important}
+body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="true"][data-e-group-presentation="1"] :is([data-end-battle],[data-replay-last]):disabled{background-image:var(--rc-b03-plate-disabled,var(--rc-b03-action))!important}
