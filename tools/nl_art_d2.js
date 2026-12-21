@@ -827,7 +827,7 @@ coords=function(u){
  const center=layout.center+(u.team==='p'?-1:1)*(width/2+layout.edgeGap/2);
  return {x:center+(u.team==='p'?1:-1)*(col-mid)*layout.column,y:layout.top+row*layout.row};
 };
-function battleSize(model,desktop,row){return premiumArt.height(model,desktop,row)*(desktop&&battle?.nlContentC?.kind!=='naval'?1.12:1);}
+function battleSize(model,desktop,row){const f=model?.family||'',land=desktop&&battle?.mode!=='cltq'&&battle?.nlContentC?.kind!=='naval',scale=land?(f==='support'?1.06:1.12):1;return premiumArt.height(model,desktop,row)*scale;}
 // R1: troop silhouette strength follows recorded HP, never changes troops/HP.
 function identityFormation(points,u,v){
  const current=recordedFrames.get(v.ev),timeline=battle?.replay?battle.report?.events:battle?.events;
