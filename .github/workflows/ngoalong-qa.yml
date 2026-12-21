@@ -338,7 +338,9 @@ jobs:
       - name: B03 exact hero navigation and recruitment
         if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'b03-ui' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
-          if [ "${{ contains(github.event.head_commit.message, '[b04-only]') }}" = "true" ]; then
+          if [ "${{ contains(github.event.head_commit.message, '[group-b-final]') }}" = "true" ]; then
+            python qa/nl_heroes207_browser.py --group-b-final
+          elif [ "${{ contains(github.event.head_commit.message, '[b04-only]') }}" = "true" ]; then
             python qa/nl_heroes207_browser.py --b04-only
           elif [ "${{ contains(github.event.head_commit.message, '[b03-label-only]') }}" = "true" ]; then
             python qa/nl_heroes207_browser.py --b03-label-only
@@ -623,6 +625,10 @@ jobs:
           name: ngoalong-b03-ui-evidence-${{ github.sha }}
           path: |
             qa/B03-*.png
+            qa/B01-*.png
+            qa/B02-*.png
+            qa/B06-*.png
+            qa/B-group-receipt.json
             qa/B04-*.png
             qa/B04-receipt.json
             qa/nl-heroes207-desktop.png

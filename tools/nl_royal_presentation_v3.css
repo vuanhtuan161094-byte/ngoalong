@@ -4564,3 +4564,39 @@ dialog#nl-troop-roll-dialog[data-roll-mode="compare"]{width:min(740px,94vw);max-
 #app .rc-b05-content footer button{min-height:43px;background:var(--rc-b03-plate-normal,var(--rc-b03-action)) center/100% 100% no-repeat,#702622;color:#fff0c8;border:1px solid #c49859;border-radius:4px;font:600 19px/1.2 "Viaoda Libre",serif;cursor:pointer}
 #app .rc-b05-content footer button:disabled{background:var(--rc-b03-plate-disabled) center/100% 100% no-repeat,#48332d;color:#c6b5a4;cursor:default}
 @media(max-width:740px){#app .rc-b05-dialog[open]{grid-template-columns:1fr;grid-template-rows:30% minmax(0,1fr);height:calc(100vh - 28px)}#app .rc-b05-content{padding:10px 12px}#app .rc-b05-content h2{font-size:25px}#app .rc-b05-identity{bottom:3px;padding:5px}#app .rc-b05-content footer button{font-size:16px}}
+
+/* B06: native successful recruit confirmation. Original art and C6 plates only. */
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto!important;width:min(960px,calc(100vw - 32px))!important;height:min(520px,calc(100vh - 180px))!important;max-height:95%!important;box-sizing:border-box!important;padding:16px 28px 18px!important;border:3px double #e9c37d!important;background:linear-gradient(130deg,#502822,#2b171d 76%)!important;animation:none!important;overflow:hidden!important}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06:before{animation:none!important}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-frame{position:absolute;inset:0;z-index:4;pointer-events:none}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-frame i{position:absolute;width:66px;height:66px;background:var(--rc-v3-corner) center/contain no-repeat}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-frame [data-corner="tl"]{top:0;left:0}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-frame [data-corner="tr"]{top:0;right:0;transform:rotate(90deg)}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-frame [data-corner="bl"]{bottom:0;left:0;transform:rotate(-90deg)}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-frame [data-corner="br"]{bottom:0;right:0;transform:rotate(180deg)}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06>header{background:var(--rc-b03-nameplate) center/contain no-repeat;text-align:center;border:0!important;padding:4px 12px 14px!important}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06>header h2{font:600 32px/1.2 "Viaoda Libre",serif!important;color:#ffe5a6!important;margin:0!important}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-success-body{display:grid!important;grid-template-columns:minmax(0,42%) minmax(0,1fr)!important;gap:26px!important;padding:7px 12px!important;min-height:0!important;align-items:stretch!important}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-art{position:relative;min-height:0;overflow:hidden;border:1px solid #b98b4f;background:#29181d}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-art>img{width:100%;height:100%;object-fit:contain;display:block;filter:none!important}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-info{align-self:center;min-width:0;min-height:0;max-height:100%;overflow:auto;padding:6px 5px 6px 0}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-info h3{font:600 36px/1.15 "Viaoda Libre",serif!important;color:#ffe3a3!important;margin:0 0 8px!important}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-success-faction{font:13px "Be Vietnam Pro",sans-serif!important;color:#e5caa6!important;letter-spacing:0!important}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-stats{display:flex;flex-wrap:wrap;gap:22px;margin:20px 0 12px;color:#e8cfae;font:14px "Be Vietnam Pro",sans-serif}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-stats b{color:#ffe6aa;font-size:19px}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-confirm{font:14px/1.45 "Be Vietnam Pro",sans-serif!important;color:#d5e5c3!important;margin:10px 0 18px!important}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 details{border-top:1px solid #c1955f66;padding:10px 0}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 summary{cursor:pointer;color:#f6d9ab;font:600 14px "Be Vietnam Pro",sans-serif}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-skill{padding-top:8px;font-size:13px}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06>footer{display:flex!important;justify-content:center!important;gap:20px!important;padding-top:10px!important;border-top:1px solid #b88d5b88!important}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06>footer button{min-width:190px!important;max-width:none!important;min-height:42px!important;background:var(--rc-b03-plate-normal,var(--rc-b03-action)) center/100% 100% no-repeat,#702622!important;color:#fff0c9!important;font:600 18px/1.15 "Viaoda Libre",serif!important}
+#app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06>footer button:hover{background-image:var(--rc-b03-plate-hover,var(--rc-b03-action))!important}
+@media(max-width:740px){
+ #app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06{width:calc(100vw - 16px)!important;height:calc(100vh - 180px)!important;padding:12px!important}
+ #app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06>header h2{font-size:23px!important}
+ #app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-success-body{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:42% minmax(0,1fr)!important;gap:5px!important;padding:3px!important}
+ #app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-info h3{font-size:26px!important}
+ #app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06 .rc-b06-stats{margin:8px 0!important}
+ #app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06>footer{gap:6px!important}
+ #app.nl-rc-v3 #view .rc-modal.rc-recruit-success.rc-b06>footer button{min-width:0!important;flex:1;font-size:15px!important}
+}
