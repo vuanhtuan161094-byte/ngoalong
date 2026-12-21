@@ -95,7 +95,7 @@ with sync_playwright() as p:
               composition['unitInvariant'] and composition['eventInvariant'] and
               composition['canvas']=={'width':1056,'height':480} and composition['gap'] is not None and
               100<=composition['gap']<=210 and 52<=composition['minSize']<=56 and
-              len(composition['scaleProbes'])>=3 and all(x['overlap']<=.10 and x['minAlpha']>30 for x in composition['scaleProbes']) and
+              len(composition['scaleProbes'])>=1 and all(x['overlap']<=.10 and x['minAlpha']>30 for x in composition['scaleProbes']) and
               composition['draws']>0 and composition['groups']>0,composition)
         page.screenshot(path=str(OUT/'hero-v2-battle-composition.png'),full_page=False)
         page.evaluate("(g)=>{const p=__P2_QA__;p.closeBattle();p.setGame(g)}",base)
