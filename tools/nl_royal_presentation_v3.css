@@ -4615,3 +4615,13 @@ dialog#nl-troop-roll-dialog[data-roll-mode="compare"]{width:min(740px,94vw);max-
 #app.nl-rc-v3 #view .rc-c05-milestone{padding:7px 8px;border-bottom:1px solid #b88d5b44}
 #app.nl-rc-v3 #view .rc-c05-milestone>span{margin-left:12px;color:#d9c6ac}
 #app.nl-rc-v3 #view .rc-c05-milestone[data-c05-passed="1"]>span{color:#a9d9b0}
+
+/* Group D: native inventory and progression detail hierarchy; existing art/plates. */
+#app.nl-rc-v3 #view .rc-d-source{font:12px/1.4 "Be Vietnam Pro",sans-serif;color:#e6cfac;min-height:0;overflow:auto}
+#app.nl-rc-v3 #view .rc-d-source summary{cursor:pointer;color:#f5d69e}
+#app.nl-rc-v3 #view .rc-d-source p{margin:5px 0}
+#app.nl-rc-v3 #view :is(.rc-c05-upgrade,.rc-c06-upgrade,.rc-c07-upgrade){background:var(--rc-b03-plate-normal,var(--rc-b03-action)) center/100% 100% no-repeat,#702622!important;min-height:32px;color:#fff0c9!important;font:600 15px/1.2 "Viaoda Libre",serif!important}
+#app.nl-rc-v3 #view :is(.rc-c05-upgrade,.rc-c06-upgrade,.rc-c07-upgrade):disabled{background-image:var(--rc-b03-plate-disabled,var(--rc-b03-action))!important;color:#c9baaa!important}
+#app.nl-rc-v3 #view :is(.d09-tile,.d02-select,[data-nli-action]):focus-visible{outline:2px solid #ffe0a1;outline-offset:-2px}
+#app.nl-rc-v3 #view .d09-stat-sheet section>div:has(>b:last-child){grid-template-columns:minmax(0,1fr) auto}
+#app.nl-rc-v3 #view .d09-inspector .d01-reinforce-quote{color:#f2d091;font-size:12px;line-height:1.4;white-space:normal}

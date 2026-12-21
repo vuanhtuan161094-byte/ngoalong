@@ -119,17 +119,17 @@
      const art=src?'<img class="nli-item-atlas-icon" width="48" height="48" data-art-binding="'+esc(binding.binding)+'" data-art-item-id="'+esc(row.id)+'"'+(binding.sourceId?' data-art-source-id="'+esc(binding.sourceId)+'"':'')+' src="'+esc(src)+'" alt="'+esc(row.name+' · '+artLabel)+'" title="'+esc(artLabel)+'">':'';
      const quality=String(wikiRecord.qualityName||row.rarity||'');
      const picked=row.id===selected;
-     const tile=premium?'<button type="button" class="d02-select" data-d02-select="'+esc(row.id)+'" aria-pressed="'+picked+'" aria-label="Chọn '+esc(row.name)+'"></button><span class="d02-qty" aria-label="Sở hữu '+owned+'">'+esc(owned)+'</span>':'';
+     const tile=premium?'<button type="button" class="d02-select" data-d02-select="'+esc(row.id)+'" aria-pressed="'+picked+'" aria-label="Chọn '+esc(row.name)+'" title="'+esc(row.name+' · Sở hữu '+owned)+'"></button><span class="d02-qty" aria-label="Sở hữu '+owned+'">'+esc(owned)+'</span>':'';
      const detailHead=premium?'<div class="d02-detail-head">'+(picked&&src?'<img src="'+esc(src)+'" alt="">':'')+'<div><strong>'+esc(row.name)+'</strong><small>'+esc(quality||'Chưa xác định phẩm chất')+'</small><small>Sở hữu: '+esc(owned)+'</small></div></div>':'';
      return '<article '+(premium?'data-d02-quality="'+esc(quality)+'" data-d02-selected="'+(picked?'1':'0')+'" ':'')+'class="nli-items-card" data-nl-art-item="'+esc(row.id)+'" data-nl-art-kind="'+esc(row.sourceCategory||row.sourceGroup||rule.kind||'token')+'" data-nl-art-rarity="'+esc(row.rarity||'')+'">'+art+'<b>'+esc(row.name)+'</b>'+tile+(premium?'<div class="d02-item-detail">'+detailHead:'')+'<small>'+
        esc(row.sourceCategory||row.sourceGroup||'Vật phẩm')+' · '+
-       (mode==='wiki'?'Wiki (chỉ đọc)'+wikiMeta:sourceMaterial?'Nguồn Mobile · Sở hữu: '+owned:'Sở hữu: '+owned)+'</small><p>'+effect+
+       (mode==='wiki'?'Wiki (chỉ đọc)'+wikiMeta:sourceMaterial?(premium?'Nguồn Mobile':'Nguồn Mobile · Sở hữu: '+owned):(premium?'':'Sở hữu: '+owned))+'</small><p>'+effect+
        '</p>'+(rule.kind==='CRAFT_REAGENT'&&mode!=='wiki'?
        '<div class="nli-items-cost" data-nli-craft-status="'+(canProcess?'ready':'insufficient')+'">'+
        'Có '+owned+'/'+needs+' · Bạc '+esc(state.silver||0)+'/'+esc(silverCost)+
        (canProcess?' · Đủ điều kiện':' · Chưa đủ điều kiện')+'</div>':'')+
        '<div class="nli-items-actions"><small>'+
-       (row.displayedLevel==null?'Không ghi cấp':'Cấp hiển thị: '+esc(row.displayedLevel))+
+       (row.displayedLevel==null?'':'Cấp '+esc(row.displayedLevel))+
        '</small>'+action+'</div>'+(premium?'</div>':'')+'</article>';
    }).join('');
    const emptyIcon=typeof window!=='undefined'?window.__RC_UI_ASSETS__?.icon_equipment:'';

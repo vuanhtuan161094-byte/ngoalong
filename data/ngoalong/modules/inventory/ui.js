@@ -133,7 +133,7 @@
   }
   function d09Summary(api,state,heroId,row,item){
     const stats=d09ItemStats(api,state,heroId,row,item);
-    const statRows=stats.rows.map(s=>'<div><span>'+escape(s.label)+'</span><b>'+nativeNumber(s.current)+'</b>'+(s.delta?'<em class="'+(s.delta<0?'d09-negative':'')+'">'+(s.delta>0?'+':'')+nativeNumber(s.delta)+'</em>':'<em>—</em>')+'</div>').join('');
+    const statRows=stats.rows.map(s=>'<div><span>'+escape(s.label)+'</span><b>'+nativeNumber(s.current)+'</b>'+(s.delta?'<em class="'+(s.delta<0?'d09-negative':'')+'">'+(s.delta>0?'+':'')+nativeNumber(s.delta)+'</em>':'')+'</div>').join('');
     const refinements=Object.values(item?.mobileRefines||{}).flat().filter(x=>x&&x.name);
     const special=refinements.length?'<section><h4>Phụ ma đã có</h4>'+refinements.map(x=>'<div><span>'+escape(x.name)+'</span><b>'+escape(x.value)+'</b></div>').join('')+'</section>':'';
     const set=row.effectRule?.setId?'<section><h4>Bộ trang bị</h4><p>'+escape(row.sourceGroup||row.effectRule.setId)+'</p></section>':'';
@@ -171,7 +171,7 @@
       const uid=equipped[slot]??(slot==='artifact'?equipped.banner:null);
       const item=owned.find(x=>String(x.uid)===String(uid));
       return '<div class="nli-slot" data-slot="'+slot+'" data-d01-slot="'+slot+'" data-d01-uid="'+escape(item?.uid||'')+'" data-d01-model-id="'+escape(item?.definition?.id||'')+'"'+effectAttrs(item?.definition,item,pack.rules?.reinforcement?.maxLevel)+'>'+ (item?equipmentArt(item.definition):'')+'<span>'+escape(label)+'</span>'+
-        '<strong>'+escape(item?.definition.name||'Chưa trang bị')+'</strong>'+
+        '<strong title="'+escape(item?.definition.name||'Chưa trang bị')+'">'+escape(item?.definition.name||'Trống')+'</strong>'+
         (item?'<small>+'+(item.lv-1)+' · '+escape(item.definition.rarity)+'</small>':'')+'</div>';
     }).join('');
     const reinforcement=pack.rules?.reinforcement||null;
@@ -197,7 +197,7 @@
     const tiles=armory?visible.map(x=>{
       const row=shop?x:x.definition,item=shop?null:x,key=keyOf(x),uid=item?String(item.uid):'';
       const selected=key===activeKey,occupied=uid&&Object.hasOwn(worn,uid),other=uid&&wornByOther[uid];
-      return '<button type="button" class="d09-tile" data-d09-select="'+escape(key)+'" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-d09-selected="'+(selected?'1':'0')+'" aria-pressed="'+(selected?'true':'false')+'" aria-label="'+escape(row.name+(item?' · Lv '+(item.lv||1):''))+'"'+effectAttrs(row,item,pack.rules?.reinforcement?.maxLevel)+'>'+
+      return '<button type="button" class="d09-tile" data-d09-select="'+escape(key)+'" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-d09-selected="'+(selected?'1':'0')+'" aria-pressed="'+(selected?'true':'false')+'" aria-label="'+escape(row.name+(item?' · Lv '+(item.lv||1):''))+'" title="'+escape(row.name+(item?' · Lv '+(item.lv||1):'')+(row.rarity?' · '+row.rarity:''))+'"''+effectAttrs(row,item,pack.rules?.reinforcement?.maxLevel)+'>'+
         equipmentArt(row).replace(/ title="[^"]*"/,'')+(item?'<span class="d09-enhance-badge">+'+Math.max(0,(item.lv||1)-1)+'</span>':'')+(occupied?'<i class="d09-worn-mark" aria-label="Đang mặc">●</i>':other?'<i class="d09-worn-mark d09-other" aria-label="Tướng khác đang mặc">●</i>':'')+
         '<span class="d09-tile-name">'+escape(row.name)+'</span></button>';
     }).join(''):'';
@@ -225,7 +225,7 @@
           '<p>'+byStat(row.stats)+'</p>'+summary(row,item,'uid:'+uid)+'<div class="nli-buttons d01-native-actions">'+
           '<button type="button" data-nli-preview="'+escape(uid)+'" '+(String(previewUid)===uid?'aria-pressed="true"':'')+'>So sánh</button>'+
           (isWorn?'<button type="button" data-nli-action="unequip" data-uid="'+escape(uid)+'" data-slot="'+escape(worn[uid])+'">Tháo</button>':'<button type="button" data-nli-action="equip" data-uid="'+escape(uid)+'" '+(!allowed?'disabled':'')+'>Trang bị</button>')+
-          '<button type="button" data-nli-action="reinforce" data-uid="'+escape(uid)+'" data-target-level="'+(source?next:'')+'" title="'+escape(cost)+'" '+(!paid?'disabled':'')+'>'+(reinforce?'Cường hóa +'+level:'Đã tối đa')+'</button>'+
+          '<button type="button" data-nli-action="reinforce" data-uid="'+escape(uid)+'" data-target-level="'+(source?next:'')+'" title="'+escape(cost)+'" '+(!paid?'disabled':'')+'>'+(reinforce?'Cường hóa':'Đã tối đa')+'</button>'+
           '</div><div class="d01-reinforce-quote">'+(reinforce?'Phí nâng: '+escape(cost):'Đã đạt giới hạn cường hóa')+'</div></article>';
       }
       const r=pack.rules?.reinforcement;
@@ -268,11 +268,11 @@
           '<button data-nli-action="equip" data-uid="'+escape(uid)+'" '+(!allowed?'disabled':'')+'>Trang bị</button>')+
         (row.mobileSale?'<button data-nli-action="sell" data-uid="'+escape(uid)+'" '+(isWorn?'disabled title="Tháo trang bị trước khi bán"':'')+'>Bán · '+money(row.mobileSale.amount)+' Bạc</button>':'')+
         (sourceEnhancement?'<label class="nli-upgrade-target">Đến Lv <input type="number" min="'+(level+1)+'" max="'+maxLevel+'" value="'+targetLevel+'" data-nli-reinforce-target="'+escape(uid)+'"></label>':'')+
-        '<button data-nli-action="reinforce" data-uid="'+escape(uid)+'" data-target-level="'+(sourceEnhancement?targetLevel:'')+'" '+(!canReinforce?'disabled':'')+'>'+
-        (rc?'Cường hóa'+(sourceEnhancement?' đến Lv '+targetLevel:'')+' · '+priceText(rc):'Cường hóa tối đa')+'</button>'+
+        '<button data-nli-action="reinforce" data-uid="'+escape(uid)+'" data-target-level="'+(sourceEnhancement?targetLevel:'')+'" title="'+escape(rc?('Đến cấp '+targetLevel+' · '+priceText(rc)):'Đã tối đa')+'" '+(!canReinforce?'disabled':'')+'>'+
+        (rc?'Cường hóa':'Đã tối đa')+'</button>'+
         (sourceEnhancement?promoteButton+mobileRefineButtons:'<button data-nli-action="refine" data-uid="'+escape(uid)+'" '+(!canRefine?'disabled':'')+'>'+
         (fc!=null?'Tinh luyện · '+money(fc)+' bạc / '+needMat+' tinh khoáng':'Tinh luyện tối đa')+'</button>')+'</div>'+
-        (sourceEnhancement?'<div class="nli-meta">Cường Hóa theo bảng Wiki Lv1–425. Giảm Bạc theo Cấp Chỉ huy mô phỏng: '+(rc?.discount?Math.round(rc.discount*100)+'%':'0%')+'; làm tròn từng cấp là giả định vì Wiki chỉ nêu mức giảm. Không áp dụng giảm giá công trình/khoa kỹ chưa có hệ số nguồn. Đá Tôi Luyện Wiki: '+(state.nlItemsV1?.stacks?.['mobile-vng-resource-res_62']||0)+'</div>':'')+
+        (rc?'<div class="d01-reinforce-quote">Cấp '+level+' → '+targetLevel+' / '+maxLevel+' · '+priceText(rc)+'</div>':'')+(sourceEnhancement?'<details class="nli-meta"><summary>Quy tắc cường hóa</summary>Cường Hóa theo bảng Wiki Lv1–425. Giảm Bạc theo Cấp Chỉ huy mô phỏng: '+(rc?.discount?Math.round(rc.discount*100)+'%':'0%')+'; làm tròn từng cấp là giả định vì Wiki chỉ nêu mức giảm. Không áp dụng giảm giá công trình/khoa kỹ chưa có hệ số nguồn. Đá Tôi Luyện Wiki: '+(state.nlItemsV1?.stacks?.['mobile-vng-resource-res_62']||0)+'</details>':'')+
         (row.mobileSale?'<div class="nli-meta">Giá trị bán theo Wiki; quy đổi thành Bạc là mô phỏng vì nguồn không ghi loại tiền.</div>':'')+
         (sourceRefine?sourceRefineDetail:'<div class="nli-meta">Tinh khoáng: '+haveMat+' · '+(canRefine?'Đủ nguyên liệu':'Chưa đủ điều kiện tinh luyện')+'</div>')+'</article>';
     }).join('');

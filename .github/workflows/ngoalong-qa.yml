@@ -71,7 +71,7 @@ jobs:
           echo "$changed"
           # Exact B03 presentation and onboarding batch; release gates remain above.
           if [ "${{ contains(github.event.head_commit.message, '[b03-ui-ci]') }}" = "true" ] &&
-             ! echo "$changed" | grep -Ev '^(AGENTS\.md|\.github/workflows/ngoalong-qa\.yml|tools/nl_classic_phase_a\.js|tools/nl_hero_systems_v1\.(js|css)|tools/nl_royal_presentation_v3\.(js|css)|tools/nl_content_c_runtime\.js|qa/nl_full_options\.py|qa/nl_heroes207_browser\.py|qa/nl_a02a_recruit_browser\.py|qa/nl_player_guide_browser\.py|docs/luna-final/NEXT_TASK\.md)$' | grep -q .; then
+             ! echo "$changed" | grep -Ev '^(AGENTS\.md|\.github/workflows/ngoalong-qa\.yml|data/ngoalong/modules/inventory/(ui|consumables_ui)\.js|tools/nl_classic_phase_a\.js|tools/nl_hero_systems_v1\.(js|css)|tools/nl_royal_presentation_v3\.(js|css)|tools/nl_content_c_runtime\.js|qa/nl_full_options\.py|qa/nl_heroes207_browser\.py|qa/nl_a02a_recruit_browser\.py|qa/nl_player_guide_browser\.py|docs/luna-final/NEXT_TASK\.md)$' | grep -q .; then
             echo "core=true" >> "$GITHUB_OUTPUT"
             echo "scope=b03-ui" >> "$GITHUB_OUTPUT"
             echo "base=$BEFORE" >> "$GITHUB_OUTPUT"
@@ -338,7 +338,9 @@ jobs:
       - name: B03 exact hero navigation and recruitment
         if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'b03-ui' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
-          if [ "${{ contains(github.event.head_commit.message, '[group-c-final]') }}" = "true" ]; then
+          if [ "${{ contains(github.event.head_commit.message, '[group-d-final]') }}" = "true" ]; then
+            python qa/nl_heroes207_browser.py --group-d-final
+          elif [ "${{ contains(github.event.head_commit.message, '[group-c-final]') }}" = "true" ]; then
             python qa/nl_heroes207_browser.py --group-c-final
           elif [ "${{ contains(github.event.head_commit.message, '[group-b-final]') }}" = "true" ]; then
             python qa/nl_heroes207_browser.py --group-b-final
@@ -633,6 +635,8 @@ jobs:
             qa/B-group-receipt.json
             qa/C0[1-5]-*.png
             qa/C-group-receipt.json
+            qa/D0[1-7]-*.png
+            qa/D-group-receipt.json
             qa/B04-*.png
             qa/B04-receipt.json
             qa/nl-heroes207-desktop.png

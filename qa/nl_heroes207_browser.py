@@ -31,6 +31,56 @@ def main():
  with sync_playwright() as p:
   browser=p.chromium.launch(headless=True,executable_path=shutil.which("chromium"),args=["--no-sandbox","--disable-dev-shm-usage"])
   page=open_page(browser)
+  if "--group-d-final" in sys.argv:
+   page.locator('.nav[data-tab="heroes"]').click()
+   leave_tavern(page)
+   page.evaluate("()=>{const h=__NL_HERO_SYSTEMS_QA__;h.selectHero('liu');h.selectSystem('commander')}")
+   commander=page.locator('[data-nlh-system-body="commander"]:visible').first
+   commander.wait_for(state="visible",timeout=15000)
+   canvas=commander.locator('canvas.rc-c04-squad[data-c04-appearance-id]')
+   check("C04 one exact stage canvas and six source attributes",canvas.count()==1 and commander.locator('.rc-c04-stat[data-c04-stat]').count()==6)
+   try:
+    page.wait_for_function("()=>document.querySelector('canvas.rc-c04-squad')?.dataset.c04Painted==='9'",timeout=20000)
+    check("C04 nine exact preview soldiers painted",True)
+   except Exception:
+    check("C04 nine exact preview soldiers painted",False)
+   page.screenshot(path=str(ROOT/"qa/C04-commander-final.png"),full_page=False,animations="disabled")
+   # Reuse existing isolated D08 fixture and native grant/equip engine; not earned progression.
+   fixture=page.evaluate("()=>{const f=__NL_ITEM_QA__.d08VisualFixture();f.game.lastTick=Date.now()+86400000;__P2_QA__.setGame(f.game);return {heroId:f.heroId,compareUid:f.compareUid,gear:f.gear,bag:f.bag,occupied:f.occupied}}")
+   key=fixture["heroId"]
+   snapshot=page.evaluate("()=>{const g=__P2_QA__.getGame();return {items:g.items,gear:g.gear,stacks:g.nlItemsV1.stacks,roster:g.roster,version:g.version}}")
+   page.locator('.nav[data-tab="equipment"]').click()
+   panel=page.locator('#view .nli-panel:visible').first
+   panel.wait_for(state="visible",timeout=15000)
+   check("D01 native catalogue, filter, paging and true seven slots",panel.locator('.nli-slots .nli-slot').count()==7 and panel.locator('[data-nli-tab]').count()>=8 and panel.locator('[data-nli-page]').count()==2)
+   page.screenshot(path=str(ROOT/"qa/D01-equipment.png"),full_page=False,animations="disabled")
+   page.locator('[data-nlux-item-route="warehouse"]:visible').first.click()
+   warehouse=page.locator('[data-d02-layout]:visible').first
+   warehouse.wait_for(state="visible",timeout=15000)
+   check("D02 native warehouse and actual stack quantities",warehouse.locator('[data-d02-select]').count()>0 and warehouse.locator('.d02-qty').count()>0 and warehouse.locator('[data-nli-item-mode]').count()==3)
+   page.screenshot(path=str(ROOT/"qa/D02-warehouse.png"),full_page=False,animations="disabled")
+   page.locator('.nav[data-tab="heroes"]').click()
+   page.evaluate("(id)=>{const h=__NL_HERO_SYSTEMS_QA__;h.selectHero(id);h.selectSystem('equipment')}",key)
+   loadout=page.locator('[data-nl-hero-equipment] [data-nli-hero-loadout]:visible').first
+   loadout.wait_for(state="visible",timeout=15000)
+   check("D03 seven compatible owned slots and native actions",loadout.locator('.nli-slots .nli-slot').count()==7 and loadout.locator('[data-nli-preview]').count()>0)
+   loadout.locator('[data-nli-preview]:visible').first.click()
+   check("D03 actual comparison",page.locator('.nli-comparison:visible').count()>0)
+   page.screenshot(path=str(ROOT/"qa/D03-loadout.png"),full_page=False,animations="disabled")
+   card=loadout.locator('.nli-loadout-card:visible').first
+   check("D04 actual item-specific cap, target and quote",int(card.get_attribute('data-d01-reinforce-cap'))>=int(card.get_attribute('data-d01-reinforce-level')) and int(card.get_attribute('data-d01-reinforce-target'))<=int(card.get_attribute('data-d01-reinforce-cap')) and card.locator('.d01-reinforce-quote').count()==1)
+   page.screenshot(path=str(ROOT/"qa/D04-reinforce-quote.png"),full_page=False,animations="disabled")
+   for code,system,selector in [('D05','specialWeapon','.rc-c05-shell,.nlh-feature-panel'),('D06','inheritance','.rc-c06-shell'),('D07','destiny','.rc-c07-shell')]:
+    page.evaluate("(s)=>__NL_HERO_SYSTEMS_QA__.selectSystem(s)",system)
+    body=page.locator('[data-nlh-system-body="'+system+'"]:visible').first
+    body.wait_for(state="visible",timeout=15000)
+    check(code+" native progression and source/fallback contract",body.locator(selector).count()>0 and body.locator('.rc-d-source[open]').count()==0)
+    page.screenshot(path=str(ROOT/("qa/"+code+"-"+system+".png")),full_page=False,animations="disabled")
+   after=page.evaluate("()=>{const g=__P2_QA__.getGame();return {items:g.items,gear:g.gear,stacks:g.nlItemsV1.stacks,roster:g.roster,version:g.version}}")
+   check("Group D read-only inspection retains equipment, stacks, roster and Save v5",snapshot==after and not errors)
+   (ROOT/"qa/D-group-receipt.json").write_text(json.dumps({"scope":"group-D","fixture":"existing D08 QA-only populated native inventory; no earned progression","fixtureSummary":fixture,"checks":checks,"pageErrors":errors},ensure_ascii=False,indent=2),encoding="utf-8")
+   browser.close()
+   return 0 if all(x["pass"] for x in checks) else 1
   if "--group-b-final" in sys.argv or "--group-c-final" in sys.argv:
    page.locator('.nav[data-tab="heroes"]').click()
    leave_tavern(page)

@@ -389,7 +389,7 @@ function nlhC05SourceWeapon(id){
  const card=w.stats.map((x,i)=>{
   const ci=lv?x.ranks.indexOf(lv):-1,ni=q?x.ranks.indexOf(q.level):-1;
   const a=lv?(ci<0?'unknown':x.series[ci]):0,b=ni<0?'unknown':x.series[ni];
-  return '<div class="rc-c05-stat" data-c05-stat="'+i+'" data-c05-current="'+hsEsc(a)+'" data-c05-next="'+hsEsc(b)+'"><small>'+hsEsc(x.name)+'</small><b>'+hsEsc(a==='unknown'?'—':a)+'</b><em>'+(b==='unknown'?'—':'→ '+hsEsc(b))+'</em></div>';
+  return '<div class="rc-c05-stat" data-c05-stat="'+i+'" data-c05-current="'+hsEsc(a)+'" data-c05-next="'+hsEsc(b)+'"><small>'+hsEsc(x.name)+'</small><b>'+hsEsc(a==='unknown'?'—':a)+'</b>'+(b==='unknown'||String(a)===String(b)?'':'<em>→ '+hsEsc(b)+'</em>')+'</div>';
  }).join('');
  const steps=Array.from({length:10},(_,i)=>{const n=i+1,state=n<=lv?'done':n===lv+1?'next':'locked';
   return '<span class="rc-c05-step '+state+'" data-c05-rank="'+n+'" data-c05-state="'+state+'">'+n+'</span>';
@@ -397,7 +397,7 @@ function nlhC05SourceWeapon(id){
  const tiers=(w.slots||[]).flatMap(s=>(s.tiers||[]).map(t=>({rank:Math.ceil(Number(t.rank)),source:t.rank,name:t.name||s.name,desc:t.desc||''}))).filter(t=>Number.isFinite(t.rank)).sort((a,b)=>a.rank-b.rank);
  const next=tiers.find(t=>t.rank>lv),on=tiers.filter(t=>t.rank<=lv).length;
  const effects=tiers.map(t=>'<div class="rc-c05-tier '+(lv>=t.rank?'active':'locked')+'"><small>'+hsEsc(t.source)+'★</small><div><b>'+hsEsc(t.name)+'</b><small>'+hsEsc(t.desc)+'</small></div></div>').join('');
- const action=q?'<button type="button" class="nlh-button rc-c05-upgrade" data-nlh-action="sourceUpgrade" data-nlh-kind="weapon" data-nlh-name="'+hsEsc(w.name)+'" '+(!can?'disabled':'')+'>Nâng cấp '+q.level+'/10</button>':'<b class="rc-c05-max">Đã đạt cấp 10/10</b>';
+ const action=q?'<button type="button" class="nlh-button rc-c05-upgrade" data-nlh-action="sourceUpgrade" data-nlh-kind="weapon" data-nlh-name="'+hsEsc(w.name)+'" '+(!can?'disabled':'')+'>Nâng cấp</button>':'<b class="rc-c05-max">Đã đạt cấp 10/10</b>';
  const reason=!open?'Mở sau ải 8':battle?'Đang giao chiến':!q?'Đã tối đa':!payable?'Chưa đủ tài nguyên':'Đủ điều kiện nâng';
  return '<section class="rc-c05-shell" data-c05-hero="'+hsEsc(id)+'" data-c05-source-id="'+hsEsc(r?.id||'')+'" data-c05-name="'+hsEsc(w.name)+'" data-c05-level="'+lv+'" data-c05-silver="'+(q?.currency.silver||0)+'" data-c05-merit="'+(q?.currency.merit||0)+'" data-c05-core="'+(q?.materials.weaponCore||0)+'" data-c05-open="'+(open?'1':'0')+'" data-c05-payable="'+(payable?'1':'0')+'">'+
   '<header class="rc-c05-header"><div><small>VŨ KHÍ BẢN MỆNH · NGUỒN MOBILE</small><h3>'+hsEsc(w.name)+'</h3><p>'+hsEsc(nlhHero(id).name)+' · chỉ số theo cấp nguồn</p></div><strong>'+lv+'<small>/10</small></strong></header>'+
@@ -407,7 +407,7 @@ function nlhC05SourceWeapon(id){
   (next?'<div class="rc-c05-highlight"><small>MỐC TIẾP · '+hsEsc(next.source)+'★</small><b>'+hsEsc(next.name)+'</b><p>'+hsEsc(next.desc)+'</p></div>':'<div class="rc-c05-highlight"><b>'+(tiers.length?'Đã mở hết mốc nguồn':'Không có mốc hiệu ứng nguồn')+'</b></div>')+
   (tiers.length?'<details class="rc-c05-tierlist"><summary>Toàn bộ '+tiers.length+' mốc bậc</summary><div>'+effects+'</div></details>':'')+'<details class="rc-c05-materials"><summary>Nguyên liệu trong kho</summary>'+nlhMaterialsBar()+'</details></section></div>'+
   '<footer class="rc-c05-footer"><div class="rc-c05-fee"><small>PHÍ NÂNG · MÔ PHỎNG</small><b>'+(q?hsEsc(nlhCostText(q.currency,q.materials)):'Đã tối đa')+'</b><span>Tinh Thiết: '+nlhFmt(core)+'/'+nlhFmt(q?.materials.weaponCore||0)+'</span></div><div class="rc-c05-controls">'+action+'<small>'+hsEsc(reason)+'</small></div></footer>'+
-  '<small class="rc-c05-provenance">Tên, chỉ số và bậc: nguồn. Mở khóa, phí, P2: mô phỏng. Mô tả chưa nối P2 không cộng thêm hiệu ứng.</small></section>';
+  '<details class="rc-d-source"><summary>Nguồn &amp; quy tắc</summary><p>Tên, chỉ số và bậc: nguồn. Mở khóa, phí, P2: mô phỏng. Mô tả chưa nối P2 không cộng thêm hiệu ứng.</p></details></section>';
 }
 function nlhC05Audit(id){
  const record=nlhSourceRecord(id),w=nlhSourceWeapon(id),quote=w?nlhSourceQuote(id,'weapon',w.name):null;
@@ -447,7 +447,7 @@ function nlhC06Panel(id){
  const p2Text=sourced?(p2?'Mô tả cấp đã được chuyển đến bộ nội tại P2.':'Chưa kích hoạt nội tại nguồn.'):'Cơ chế mô phỏng đang tăng HP +3,5% và Phòng thủ +1,5% cho mỗi cấp đã nâng.';
  const note=sourced?'SOURCE: tên và mô tả từng cấp. SIMULATED: phí, mốc ải. P2 chỉ xử lý mẫu mô tả có adapter; không tự thêm công thức mới.':'SIMULATED: lộ trình, cấp, chỉ số, phí và mốc ải. Không nhận đây là quy tắc gốc Mobile.';
  const reason=!open?'Mở sau ải '+gate:battle?'Không nâng trong trận':!quote?'Cấp tối đa':!affordable?'Thiếu tài nguyên':'Đủ điều kiện';
- const button=quote?'<button type="button" class="nlh-button rc-c06-upgrade" data-nlh-action="upgrade" data-nlh-system="inheritance" '+(!eligible?'disabled':'')+'>Nâng cấp · '+next+'/'+cap+'</button>':'<b>Đã tối đa</b>';
+ const button=quote?'<button type="button" class="nlh-button rc-c06-upgrade" data-nlh-action="upgrade" data-nlh-system="inheritance" '+(!eligible?'disabled':'')+'>Nâng cấp</button>':'<b>Đã tối đa</b>';
  return '<section class="rc-c06-shell" data-c06-hero="'+hsEsc(id)+'" data-c06-source-id="'+hsEsc(nlhSourceRecord(id)?.id||'')+'" data-c06-name="'+hsEsc(name)+'" data-c06-mode="'+(sourced?'source':'simulated')+'" data-c06-rank="'+rank+'" data-c06-cap="'+cap+'" data-c06-stage="'+stage+'" data-c06-need="'+gate+'" data-c06-open="'+(open?'1':'0')+'" data-c06-pay="'+(affordable?'1':'0')+'" data-c06-silver="'+(quote?.silver||0)+'" data-c06-merit="'+(quote?.merit||0)+'" data-c06-seal="'+(mats?.inheritanceSeal||0)+'">'+
  '<header class="rc-c06-head"><div><small>'+(sourced?'ẤN KẾ THỪA · CHIÊU THỨC NGUỒN':'ẤN KẾ THỪA · MÔ PHỎNG')+'</small><h3>'+hsEsc(name)+'</h3><p>'+hsEsc(nlhHero(id).name)+' · '+(sourced?'Mô tả theo cấp từ Wiki Mobile':'Chưa có mô tả ấn riêng trong nguồn')+'</p></div><strong>'+rank+'<small>/'+cap+'</small></strong></header>'+
  '<div class="rc-c06-track" aria-label="Lộ trình Ấn Kế Thừa">'+steps+'</div>'+
@@ -460,7 +460,7 @@ function nlhC06Panel(id){
  '<details class="rc-c06-levels"><summary>Xem đủ '+cap+' mô tả cấp</summary><div>'+list+'</div></details>'+
  '<details class="rc-c06-materials"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details></aside></div>'+
  '<footer class="rc-c06-foot"><div class="rc-c06-price"><small>CHI PHÍ MÔ PHỎNG</small><b>'+(quote?hsEsc(nlhCostText(quote,mats)):'Đã đạt giới hạn')+'</b><span>Ấn Kế Thừa: '+nlhFmt(nlhsState().materials.inheritanceSeal||0)+' / '+nlhFmt(mats?.inheritanceSeal||0)+'</span></div><div class="rc-c06-action">'+button+'<small>'+hsEsc(reason)+'</small></div></footer>'+
- '<small class="rc-c06-note">'+hsEsc(note)+'</small></section>';
+ '<details class="rc-d-source"><summary>Nguồn &amp; quy tắc</summary><p>'+hsEsc(note)+'</p></details></section>';
 }
 function nlhC06Audit(id){
  const seal=nlhSourceSeal(id),rank=nlhsHero(id).inheritanceLevel,
@@ -493,8 +493,8 @@ function nlhC07Panel(id){
  const can=!!q&&opened&&owned&&!battle&&commander>=q.gate&&payable;
  const choices=opts.map((x,i)=>{const n=nlhSourceRank(id,x.name),on=m.destiny===x.name&&n>0;return '<button type="button" class="rc-c07-choice '+(o.name===x.name?'preview':'')+' '+(on?'equipped':'')+'" data-nlh-action="c07Focus" data-nlh-name="'+hsEsc(x.name)+'" data-c07-choice="'+i+'"><small>'+(on?'ĐANG TRANG BỊ':'MỆNH CÁCH '+(i+1))+'</small><b>'+hsEsc(x.name)+'</b><em>Lv '+n+'/10</em></button>';}).join('');
  const steps=Array.from({length:10},(_,i)=>{const n=i+1,s=n<=rank?'done':n===rank+1?'next':'locked';return '<span class="rc-c07-step '+s+'" data-c07-step="'+n+'" data-c07-state="'+s+'">'+n+'</span>';}).join('');
- const rows=o.effects.map((x,i)=>{const a=rank?(x.series[rank-1]??null):0,b=q?(x.series[q.level-1]??null):null;return '<div class="rc-c07-stat '+(String(b||'').startsWith('-')?'negative':'')+'" data-c07-stat="'+i+'" data-c07-current="'+hsEsc(a===null?'unknown':a)+'" data-c07-next="'+hsEsc(b===null?'unknown':b)+'"><span>'+hsEsc(x.label)+'</span><b>'+hsEsc(a===null?'—':a)+'</b><em>'+(b===null?'—':'→ '+hsEsc(b))+'</em></div>';}).join('');
- const upgrade=q?'<button type="button" class="nlh-button rc-c07-upgrade" data-nlh-action="sourceUpgrade" data-nlh-kind="destiny" data-nlh-name="'+hsEsc(o.name)+'" '+(!can?'disabled':'')+'>Nâng cấp Lv '+q.level+'</button>':'<b class="rc-c07-equipped">Đã đạt 10/10</b>';
+ const rows=o.effects.map((x,i)=>{const a=rank?(x.series[rank-1]??null):0,b=q?(x.series[q.level-1]??null):null;return '<div class="rc-c07-stat '+(String(b||'').startsWith('-')?'negative':'')+'" data-c07-stat="'+i+'" data-c07-current="'+hsEsc(a===null?'unknown':a)+'" data-c07-next="'+hsEsc(b===null?'unknown':b)+'"><span>'+hsEsc(x.label)+'</span><b>'+hsEsc(a===null?'—':a)+'</b>'+(b===null||String(a)===String(b)?'':'<em>→ '+hsEsc(b)+'</em>')+'</div>';}).join('');
+ const upgrade=q?'<button type="button" class="nlh-button rc-c07-upgrade" data-nlh-action="sourceUpgrade" data-nlh-kind="destiny" data-nlh-name="'+hsEsc(o.name)+'" '+(!can?'disabled':'')+'>Nâng cấp</button>':'<b class="rc-c07-equipped">Đã đạt 10/10</b>';
  const equip=rank&&!equipped?'<button type="button" class="nlh-button secondary rc-c07-equip" data-nlh-action="sourceEquip" data-nlh-name="'+hsEsc(o.name)+'" '+(battle||!owned?'disabled':'')+'>Trang bị</button>':'<span class="rc-c07-equipped">'+(equipped?'Đang trang bị':'Chưa sở hữu')+'</span>';
  const reason=!opened?'Cần vượt '+need+' ải':commander<city?'Chỉ huy đại diện chưa đạt '+city:battle?'Đang chiến đấu':!q?'Đã tối đa':!payable?'Thiếu tài nguyên':'Có thể nâng cấp';
  const mat=nlhsState().materials,price=q?nlhCostText(q.currency,q.materials):'Đã tối đa';
@@ -504,10 +504,10 @@ function nlhC07Panel(id){
  '<div class="rc-c07-main"><section class="rc-c07-stats"><header><b>Thuộc tính Mệnh Cách</b><small>Hiện tại / cấp tiếp</small></header><div class="rc-c07-statlist">'+rows+'</div></section>'+
  '<aside class="rc-c07-side"><header><b>Điều kiện & P2</b><small>'+(equipped?'ĐANG TRANG BỊ':'XEM TRƯỚC')+'</small></header>'+
  '<div class="rc-c07-gates"><div class="'+(opened?'met':'')+'"><b>Chiến dịch '+need+'</b><small>Đã vượt '+camp+' ải</small></div><div class="'+(commander>=city?'met':'')+'"><b>Chỉ huy đại diện '+city+'</b><small>Hiện tại '+commander+'</small></div></div>'+
- '<div class="rc-c07-p2"><small>LIÊN KẾT CHIẾN ĐẤU P2</small><b>'+(equipped?'Đang áp dụng chỉ số nguồn':'Chưa áp dụng lựa chọn này')+'</b><p>'+(equipped?'Chỉ số của cấp '+rank+' đi qua adapter nlhSourceModifiers; các nhãn chưa nhận dạng không tạo thêm sát thương.':'Chỉ xem trước không đổi Save hoặc sức mạnh. Nâng cấp sẽ tự trang bị Mệnh Cách này.')+'</p></div>'+
+ '<div class="rc-c07-p2"><small>Hiệu lực chiến đấu</small><b>'+(equipped?'Đang áp dụng chỉ số nguồn':'Chưa áp dụng lựa chọn này')+'</b><p>'+(equipped?'Chỉ số của cấp '+rank+' đi qua adapter nlhSourceModifiers; các nhãn chưa nhận dạng không tạo thêm sát thương.':'Chỉ xem trước không đổi Save hoặc sức mạnh. Nâng cấp sẽ tự trang bị Mệnh Cách này.')+'</p></div>'+
  '<details class="rc-c07-resources"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details></aside></div>'+
  '<footer class="rc-c07-foot"><div class="rc-c07-price"><small>PHÍ NÂNG · MÔ PHỎNG</small><b>'+hsEsc(price)+'</b><span>Đá Tôi Luyện '+nlhFmt(mat.temperingStone||0)+'/'+nlhFmt(q?.materials.temperingStone||0)+' · Ngọc '+nlhFmt(mat.destinyJade||0)+'/'+nlhFmt(q?.materials.destinyJade||0)+'</span></div><div class="rc-c07-actions">'+upgrade+equip+'<small>'+hsEsc(reason)+'</small></div></footer>'+
- '<small class="rc-c07-note">SOURCE: tên, loại và chuỗi chỉ số 10 cấp. SIMULATED: phí/ải 24. Cổng cấp 400 dùng Chỉ huy đại diện offline; chỉ Mệnh Cách trang bị tác động P2.</small></section>';
+ '<details class="rc-d-source"><summary>Nguồn &amp; quy tắc</summary><p>SOURCE: tên, loại và chuỗi chỉ số 10 cấp. SIMULATED: phí/ải 24. Cổng cấp 400 dùng Chỉ huy đại diện offline; chỉ Mệnh Cách trang bị tác động P2.</p></details></section>';
 }
 function nlhC07Fallback(id){
  const d=nlhsHero(id),choices=(SYS.destiny.options||[]).map(x=>'<button class="rc-c07-choice '+(d.destinyId===x.id?'equipped':'')+'" data-nlh-action="destiny" data-nlh-destiny="'+x.id+'" '+(!nlhIsOpen('destiny')||battle?'disabled':'')+'><small>'+(d.destinyId===x.id?'ĐANG CHỌN':'CHỌN HƯỚNG')+'</small><b>'+hsEsc(x.name)+'</b><em>'+hsEsc(x.effect)+'</em></button>').join('');
