@@ -51,6 +51,26 @@ def run():
    if width==1280:
     # Read-only existing Barracks search: capture the four master-derived displays.
     search=page.locator('.nl-a02-catalog [data-nlc-mobile-troop-search]')
+    # Final six recovery: use the existing read-only Barracks controls and native renderer.
+    targets=(("19","Trùng Kỵ"),("21","Trường Cung"),("22","Mưu Sĩ"),("67","Lang Tử Sĩ"),("447","Tử Tiêu Lôi Kỵ"),("448","Ảm Diệt Thần Kỵ"))
+    target_receipt=[]
+    for sid,name in targets:
+     search.fill(name);search.press('Tab')
+     card=page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible')
+     card.wait_for(timeout=15000)
+     card.click()
+     page.wait_for_function("""id=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===id&&c.dataset.a02ArtBinding==='original-source-id'&&c.dataset.a02Painted==='9';}""",arg=sid,timeout=15000)
+     row=page.evaluate("""id=>{const d=__NL_ART_D2_QA__,u={nlMobileTroop:{id},team:'p'};return {id,idle:d.originalChibiProbe(u),attack:d.originalChibiProbe(u,true),binding:__NL_TROOP_ART_IDENTITY__(u,{preferOriginal:true})};}""",sid)
+     assert row["idle"] and row["attack"] and row["idle"]["sourceId"]==row["attack"]["sourceId"]==sid and row["idle"]["pose"]=="idle_00" and row["attack"]["pose"]=="attack_contact" and row["idle"]["alpha"]>30 and row["attack"]["alpha"]>30 and row["idle"]["hash"]!=row["attack"]["hash"],row
+     for pose,actual in (("idle","idle_00"),("attack","attack_contact")):
+      page.locator(f'.nl-a02-pose [data-nlc-a02-pose="{pose}"]:visible').click()
+      page.wait_for_function("""args=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===args[0]&&c.dataset.a02ActualPose===args[1]&&c.dataset.a02Painted==='9';}""",arg=[sid,actual],timeout=15000)
+      page.screenshot(path=str(ROOT/'qa'/f'A02-targeted-{sid}-{pose}.png'),full_page=False)
+     target_receipt.append(row)
+    assert page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")==before
+    (ROOT/'qa'/'B03-targeted-six-runtime.json').write_text(json.dumps(target_receipt,indent=2),encoding='utf-8')
+    print("PASS B03 targeted six native Idle/Attack",flush=True)
+    page.locator('.nl-a02-pose [data-nlc-a02-pose="idle"]:visible').click()
     display_receipt=[]
     for sid,name in (("10","Thương"),("11","Kỵ"),("12","Cung"),("13","Quan văn")):
      search.fill(name);search.press('Tab')
