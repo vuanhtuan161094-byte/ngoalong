@@ -4521,3 +4521,46 @@ dialog#nl-troop-roll-dialog[data-roll-mode="compare"]{width:min(740px,94vw);max-
  #app#app.nl-rc-v3[data-e04-ui="royal-crimson"]:has(#view .nlh-root[data-b03-art-parity="1"]) #rc-bottom-dock .nav.active{background:var(--rc-b03-plate-normal,var(--rc-b03-action)) center bottom/100% 32px no-repeat!important;box-shadow:none!important;border-color:transparent!important}
  #app#app.nl-rc-v3[data-e04-ui="royal-crimson"]:has(#view .nlh-root[data-b03-art-parity="1"]) #rc-bottom-dock .nav{font:600 13px/1.15 "Be Vietnam Pro",sans-serif!important}
 }
+
+/* B04: capture and interaction never inherit an unfinished modal fade. */
+#app #view .rc-modal.rc-b04-unowned{animation:none!important;opacity:1!important}
+#app #view .rc-b04-unowned .rc-b04-actions>button{min-height:43px!important}
+#app .rc-b05-entry{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+#app .rc-b05-entry b{color:#ffe1a1;font:600 16px/1.3 "Viaoda Libre",serif}
+#app .rc-b05-entry button{flex:none;min-height:32px;padding:5px 14px}
+#app .rc-b05-dialog{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(1000px,calc(100vw - 28px));height:min(520px,calc(100vh - 92px));max-width:none;max-height:none;padding:6px;border:2px solid #e3b86d;border-radius:5px;background:linear-gradient(135deg,#4b2428,#29171c 74%);color:#f8e4cc;box-shadow:0 0 0 3px #602c1f,0 16px 40px #13090bd9;overflow:hidden}
+#app .rc-b05-dialog[open]{display:grid;grid-template-columns:minmax(0,36%) minmax(0,1fr)}
+#app .rc-b05-dialog::backdrop{background:#170d13b8;backdrop-filter:blur(2px)}
+#app .rc-b05-frame{position:absolute;inset:0;pointer-events:none;z-index:4}
+#app .rc-b05-frame i{position:absolute;width:56px;height:56px;background:var(--rc-v3-corner) center/contain no-repeat}
+#app .rc-b05-frame [data-corner=tl]{top:0;left:0}
+#app .rc-b05-frame [data-corner=tr]{top:0;right:0;transform:rotate(90deg)}
+#app .rc-b05-frame [data-corner=bl]{bottom:0;left:0;transform:rotate(-90deg)}
+#app .rc-b05-frame [data-corner=br]{bottom:0;right:0;transform:rotate(180deg)}
+#app .rc-b05-close{position:absolute;z-index:5;top:10px;right:10px;width:38px;height:38px;border:1px solid #e2b46e;border-radius:50%;background:#602b29;color:#ffe1a0;font-size:25px;cursor:pointer}
+#app .rc-b05-art{position:relative;min-height:0;background:#24171b;border-right:1px solid #bd9157;overflow:hidden}
+#app .rc-b05-art>img{width:100%;height:100%;object-fit:contain;display:block}
+#app .rc-b05-identity{position:absolute;bottom:12px;left:12px;right:12px;padding:12px;text-align:center;background:var(--rc-b03-nameplate) center/100% 100% no-repeat,#362020;display:grid;gap:4px}
+#app .rc-b05-identity b{font:600 23px/1.15 "Viaoda Libre",serif;color:#ffdb9a}
+#app .rc-b05-identity span{font-size:12px;color:#f1d6b6}
+#app .rc-b05-content{padding:23px 28px 18px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0}
+#app .rc-b05-content header{padding:0 36px 12px 0;border-bottom:1px solid #bd9157}
+#app .rc-b05-content header span{color:#d9ad76;font-size:13px}
+#app .rc-b05-content h2{margin:4px 0 0;color:#ffe0a2;font:600 32px/1.15 "Viaoda Libre",serif}
+#app .rc-b05-main{overflow:auto;min-height:0;padding:14px 5px 8px 0;font:14px/1.5 "Be Vietnam Pro",sans-serif;scrollbar-width:thin}
+#app .rc-b05-skill-head{display:flex;align-items:center;gap:14px}
+#app .rc-b05-skill-head .af-skill-art{width:76px!important;height:76px!important;min-width:76px;background-size:contain!important;background-position:center;background-repeat:no-repeat;border:1px solid #cba05d;border-radius:5px}
+#app .rc-b05-skill-head b{font-size:17px;color:#ffdd9c}
+#app .rc-b05-skill-head p{margin:5px 0;color:#e7cbb0}
+#app .rc-b05-description{margin:14px 0;white-space:normal;overflow-wrap:anywhere}
+#app .rc-b05-main details{border-block:1px solid #a77d4f66;padding:10px 0}
+#app .rc-b05-main summary{cursor:pointer;color:#f3d6a0;font-weight:600}
+#app .rc-b05-development{margin-top:15px}
+#app .rc-b05-development h3{margin:0;color:#ffe0a5;font:600 20px/1.2 "Viaoda Libre",serif}
+#app .rc-b05-development p{margin:6px 0;color:#dfc4aa}
+#app .rc-b05-cost{display:flex;justify-content:space-between;gap:10px;color:#e7cba6}
+#app .rc-b05-cost b{color:#ffdc93;text-align:right}
+#app .rc-b05-content footer{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px;border-top:1px solid #ad8150}
+#app .rc-b05-content footer button{min-height:43px;background:var(--rc-b03-plate-normal,var(--rc-b03-action)) center/100% 100% no-repeat,#702622;color:#fff0c8;border:1px solid #c49859;border-radius:4px;font:600 19px/1.2 "Viaoda Libre",serif;cursor:pointer}
+#app .rc-b05-content footer button:disabled{background:var(--rc-b03-plate-disabled) center/100% 100% no-repeat,#48332d;color:#c6b5a4;cursor:default}
+@media(max-width:740px){#app .rc-b05-dialog[open]{grid-template-columns:1fr;grid-template-rows:30% minmax(0,1fr);height:calc(100vh - 28px)}#app .rc-b05-content{padding:10px 12px}#app .rc-b05-content h2{font-size:25px}#app .rc-b05-identity{bottom:3px;padding:5px}#app .rc-b05-content footer button{font-size:16px}}

@@ -980,6 +980,28 @@ function nlhSkillPanel(id){
  const can=nlhStage()>=3&&(game.hero[id]?.level||0)>=next*4&&next<=SKILL_MAX&&!battle&&nlhCanPay(cost,{});
  return '<div class="nlh-feature-panel"><b>Chiến pháp · Cấp '+level+'/'+SKILL_MAX+'</b><p class="nlh-copy">'+hsEsc(nlhUXSkillReadout(id).name)+' · '+(Number.isFinite(skill?.mult)?'Hệ số '+Math.round(skill.mult*100)+'% · ':'')+'Mỗi cấp +3,5% hệ số gốc, cải thiện hiệu ứng có sẵn. SIMULATED.</p><button class="nlh-button" data-nlh-action="skillUpgrade" '+(can?'':'disabled')+'>'+(next>SKILL_MAX?'Tối đa':'Nâng cấp · '+hsEsc(nlhCostText(cost,{}))+' · cần tướng cấp '+next*4)+'</button></div>';
 }
+// B05: read the same resolved skill and invoke only the existing native upgrade.
+function nlhB05Open(id){
+ if(!nlhOwned(id)||id!==nlhsState().selectedHero||document.getElementById('rc-b05-dialog'))return;
+ const h=nlhHero(id),s=nlhUXSkillReadout(id),art=nlhArt(id),src=art.character||art.splash||art.portrait||'';
+ const exact=typeof nlMobileHeroApi!=='undefined'?nlMobileHeroApi?.skill(id):null;
+ const level=nlhsHero(id).skillLevel,next=level+1,cost=nlhSkillQuote(next);
+ const can=!exact&&nlhStage()>=3&&(game.hero[id]?.level||0)>=next*4&&next<=SKILL_MAX&&!battle&&nlhCanPay(cost,{});
+ const costText=nlhCostText(cost,{}),note=exact?'Phát triển qua Giác ngộ.':next>SKILL_MAX?'Đã đạt tối đa.':'Cần tướng cấp '+next*4+' · mốc chiến dịch 3';
+ const d=document.createElement('dialog');d.id='rc-b05-dialog';d.className='rc-b05-dialog';d.setAttribute('aria-label','Chiến pháp '+h.name);d.dataset.heroId=id;
+ const corners=['tl','tr','bl','br'].map(c=>'<i data-corner="'+c+'"></i>').join('');
+ d.innerHTML='<div class="rc-b05-frame" aria-hidden="true">'+corners+'</div><button type="button" class="rc-b05-close" aria-label="Đóng chiến pháp">×</button>'+
+ '<div class="rc-b05-art">'+(src?'<img src="'+hsEsc(src)+'" alt="'+hsEsc(h.name)+'">':'')+'<div class="rc-b05-identity"><b>'+hsEsc(h.name)+'</b><span>'+hsEsc(h.faction||'')+' · Cấp '+nlhFmt(game.hero[id]?.level||1)+'</span></div></div>'+
+ '<div class="rc-b05-content"><header><span>Chiến pháp</span><h2>'+hsEsc(s.name)+'</h2></header>'+
+ '<div class="rc-b05-main"><div class="rc-b05-skill-head">'+nlhAfSkillArt(s.name)+'<div><b>'+hsEsc(s.quality||(!exact?'Cấp '+level+'/'+SKILL_MAX:'Theo phẩm chất'))+'</b>'+(s.mechanics?'<p data-b05-mechanics>'+hsEsc(s.mechanics)+'</p>':'')+'</div></div>'+
+ (s.sourceDescription?'<p class="rc-b05-description">'+hsEsc(s.sourceDescription)+'</p>':'<p class="rc-b05-description">'+hsEsc(h.skillDesc||s.mechanics||'Chưa có mô tả nguồn.')+'</p>')+
+ '<details><summary>Chi tiết hiệu lực</summary><p>'+hsEsc(s.note)+'</p><p>'+hsEsc(exact?'Chiến pháp theo phẩm chất hiện tại.':'Hệ số và hiệu ứng nâng cấp thuộc mô phỏng hiện hữu.')+'</p></details>'+
+ '<section class="rc-b05-development"><h3>Phát triển</h3><p>'+hsEsc(note)+'</p>'+(!exact&&next<=SKILL_MAX?'<div class="rc-b05-cost"><span>Chi phí</span><b>'+hsEsc(costText)+'</b></div>':'')+'</section></div>'+
+ '<footer><button type="button" data-b05-action="close">Quay lại</button>'+ (exact?'<button type="button" data-b05-action="awaken">Giác ngộ</button>':'<button type="button" data-b05-action="upgrade" title="'+hsEsc(costText)+'" '+(can?'':'disabled')+'>Nâng cấp</button>')+'</footer></div>';
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const action=b.dataset.b05Action;if(b.classList.contains('rc-b05-close')||action==='close')d.close();else if(action==='awaken'){d.close();nlhSelectSystem('awakening');}else if(action==='upgrade'){d.close();nlhSkillUpgrade(id);}});
+ d.addEventListener('close',()=>{d.remove();document.querySelector('[data-nlh-action="skillDetail"]')?.focus({preventScroll:true});},{once:true});
+ document.getElementById('app').append(d);d.showModal();
+}
 // U1.3 one stable-ID candidate registry and one visible route.
 let nlhRecruitQuery='',nlhRecruitMethod='all',nlhRecruitAvailability='all',nlhRecruitPage=0;
 // Presentation-only filters; native readiness and transaction adapters remain authoritative.
@@ -1201,7 +1223,7 @@ function nlhSystemBody(system,id,stats=null){
    '<div class="nlh-hero-power"><div><small>LỰC CHIẾN</small><strong>'+nlhFmt(d.power)+'</strong></div><span>Cấp '+d.level+'/'+levelCap+' · '+hsEsc(troop.name)+'</span></div>'+
    '<div class="nlh-overview-meta"><span>Quân <b>'+nlhFmt(d.troops)+'</b></span><span>Binh lực <b>'+nlhFmt(d.combat.maxHp)+'</b></span><span>Tốc <b>'+nlhFmt(d.combat.speed)+'</b></span><span>KN <b>'+nlhFmt(xp)+'/'+nlhFmt(need)+'</b></span></div>'+
    '<div class="nlh-hero-stat-grid">'+stat('Chỉ Huy',nlhFmt(d.lead),'lead')+stat('Võ Lực',nlhFmt(d.atk),'war')+stat('Trí Lực',nlhFmt(d.int),'int')+stat('Vật Công',nlhFmt(d.combat.atk),'atk')+stat('Pháp Công',nlhFmt(d.combat.catk),'catk')+stat('Mưu Công',nlhFmt(d.combat.matk),'matk')+stat('Vật Phòng',nlhFmt(d.combat.def),'def')+stat('Pháp Phòng',nlhFmt(d.combat.tdef),'tdef')+stat('Mưu Phòng',nlhFmt(d.combat.mdef),'mdef')+'</div>'+
-   '<section class="nlh-overview-skill" aria-label="Chiến pháp '+hsEsc(skillName)+'">'+nlhSkillPanel(id)+'</section>'+gearPreview+
+   '<section class="nlh-overview-skill" aria-label="Chiến pháp '+hsEsc(skillName)+'"><div class="rc-b05-entry"><b>'+hsEsc(skillName)+'</b><button type="button" class="nlh-button" data-nlh-action="skillDetail" title="Xem hiệu lực và điều kiện phát triển">Chi tiết</button></div></section>'+gearPreview+
    '<div class="nlh-hero-actions"><button class="nlh-button" data-nlh-action="trainBatch" data-nlh-count="1" title="'+hsEsc('Chi phí: '+trainCost)+'" aria-label="'+hsEsc('Huấn luyện · '+trainCost)+'" '+(d.level>=levelCap||battle||!nlhCanPay(train.cost,{})?'disabled':'')+'>Huấn luyện</button><button class="nlh-button secondary" data-nlh-action="system" data-nlh-target="troops">Binh chủng</button><button class="nlh-button secondary" data-nlh-action="system" data-nlh-target="awakening">Giác ngộ</button><button class="nlh-button secondary" data-tab="formation">Bày trận</button></div></div>';
  }
  if(system==='training'){
@@ -1252,6 +1274,7 @@ document.addEventListener('click',e=>{
  else if(action==='destiny')nlhPickDestiny(b.dataset.nlhDestiny,nlhsState().selectedHero);
  else if(action==='awakening')nlhUpgrade('awakening',nlhsState().selectedHero,b.dataset.nlhStage);
  else if(action==='trainBatch')nlhTrainBatch(nlhsState().selectedHero,Number(b.dataset.nlhCount));
+ else if(action==='skillDetail')nlhB05Open(nlhsState().selectedHero);
  else if(action==='skillUpgrade')nlhSkillUpgrade(nlhsState().selectedHero);
  else if(action==='ancient')nlhAncientUpgrade(nlhsState().selectedHero);
  else if(action==='illusion')nlhIllusionChoose(nlhsState().selectedHero,b.dataset.nlhMode);
