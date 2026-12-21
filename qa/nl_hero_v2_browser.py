@@ -76,6 +76,7 @@ with sync_playwright() as p:
           delete g.nlItemsV1.stacks['nl-v3-rebirth-pill'];q.setGame(g);__P3_QA__.assign('spear-van');}""",base)
         # E03 (one-screen final visual scope): inspect the actual 1280x720 Native P2 battlefield before the
         # progression fixture. Read-only composition probe; never advances combat.
+        progression_fixture=page.evaluate("()=>structuredClone(__P2_QA__.getGame())")
         battle_start=page.evaluate("""()=>{const p=__P2_QA__;p.closeBattle();p.beginBattle(1,'campaign');const b=p.debugBattle();if(!b||b.finished)throw Error('E03_BATTLE_NOT_STARTED');b.next=Date.now()+999999;return {players:b.p.length,enemies:b.e.length,save:p.getGame().version};}""")
         page.wait_for_selector('#battle-canvas',timeout=15000)
         page.wait_for_function("""()=>{const d=window.__NL_ART_D2_QA__,m=d?.metrics?.();return !!d?.ready?.()&&!!m&&(m.premiumTroops+m.originalTroops)>0;}""",timeout=120000)
@@ -102,7 +103,10 @@ with sync_playwright() as p:
               len(composition['scaleProbes'])>=1 and all(x['overlap']<=.10 and x['minAlpha']>30 for x in composition['scaleProbes']) and
               composition['draws']>0 and composition['groups']>0,composition)
         page.screenshot(path=str(OUT/'hero-v2-battle-composition.png'),full_page=False)
-        page.evaluate("(g)=>{const p=__P2_QA__;p.closeBattle();p.setGame(g)}",base)
+        page.evaluate("(g)=>{const p=__P2_QA__;p.closeBattle();p.setGame(g)}",progression_fixture)
+        # Preserve the seeded five-hero fixture instead of the fresh three-hero Save.
+        restored_fixture=page.evaluate("()=>{const g=__P2_QA__.getGame();return {version:g.version,roster:g.roster,slots:g.slots,levels:g.roster.map(id=>g.hero[id].level)}}")
+        check('E03 visual probe preserves progression fixture',restored_fixture=={"version":5,"roster":progression_fixture["roster"],"slots":progression_fixture["slots"],"levels":[progression_fixture["hero"][id]["level"] for id in progression_fixture["roster"]]},restored_fixture)
         # All rewards below come from actual victories, not calls to the grant helper.
         result=page.evaluate("""()=>{const p=__P2_QA__,c=__NL_CONTENT_C_QA__,item='nl-v3-rebirth-pill',rows=[];
           const snap=()=>{const g=p.getGame(),s=c.state();let xp=s.mobileCommanderXp;for(let i=10;i<s.mobileCommanderLevel;i++)xp+=100+5*i;return {level:s.mobileCommanderLevel,xp,pills:g.nlItemsV1.stacks[item]||0,clears:g.cleared.length,repeat:g.nlProgressionV3?.repeatXp?.count||0,danDaily:g.nlProgressionV3?.danDaily?.count||0};};
