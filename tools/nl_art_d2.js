@@ -813,7 +813,11 @@ p41DrawTrajectory=function(ctx,from,to,t,kind){
 };
 // Source-native squads replace legacy drawing; fallback only if assets are unavailable.
 const legacyCoords=coords;
-coords=function(u){if((!Object.keys(sourceTroops).length&&!premiumReady())||battle?.mode==='cltq')return legacyCoords(u);const row=Math.floor(u.slot/3),col=u.slot%3;const desktop=!!document.querySelector('.nl-side-battle-cards');return {x:u.team==='p'?(desktop?104:176)+col*(desktop?148:112):(desktop?952:880)-col*(desktop?148:112),y:desktop?104+row*140:148+row*110};};
+// E03 composition: close the opposing 3x3 formations and enlarge native land silhouettes.
+// Coordinates remain canvas-space; P2 slots, target selection and Save are untouched.
+const battleLayout=desktop=>desktop?{left:160,right:896,column:140,top:104,row:140}:{left:176,right:880,column:112,top:148,row:110};
+coords=function(u){if((!Object.keys(sourceTroops).length&&!premiumReady())||battle?.mode==='cltq')return legacyCoords(u);const row=Math.floor(u.slot/3),col=u.slot%3;const desktop=!!document.querySelector('.nl-side-battle-cards'),layout=battleLayout(desktop);return {x:u.team==='p'?layout.left+col*layout.column:layout.right-col*layout.column,y:layout.top+row*layout.row};};
+function battleSize(model,desktop,row){return premiumArt.height(model,desktop,row)*(desktop?1.12:1);}
 // R1: troop silhouette strength follows recorded HP, never changes troops/HP.
 function identityFormation(points,u,v){
  const current=recordedFrames.get(v.ev),timeline=battle?.replay?battle.report?.events:battle?.events;
@@ -835,7 +839,7 @@ function sourceSquadPosition(u,pos,v){
 }
 function sourceSquad(ctx,u,now,pos,v){
  const f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id];if(!a||!ready(atlasImage(id,a)))return false;if(u.hp<=0&&!v.hit)return pos;
- const row=Math.floor(u.slot/3),desktop=!!document.querySelector('.nl-side-battle-cards'),model={family:f,mountedVisual:f==='cavalry'},sz=desktop?premiumArt.height(model,true,row):(f==='cavalry'?53:42)*(0.86+row*.07),display=sourceSquadPosition(u,pos,v),{x,y}=display;
+ const row=Math.floor(u.slot/3),desktop=!!document.querySelector('.nl-side-battle-cards'),model={family:f,mountedVisual:f==='cavalry'},sz=desktop?battleSize(model,true,row):(f==='cavalry'?53:42)*(0.86+row*.07),display=sourceSquadPosition(u,pos,v),{x,y}=display;
  const dense=['infantry','spear','archer'].includes(f),dir=u.team==='e'?-1:1;const offsets=desktop?premiumArt.formation(model,u.team,true):(dense?[-1,0,1].flatMap(r=>[-1,0,1].map(c=>[(c*27+r*8)*dir,r*18])):[[0,-13],[-26,2],[26,2],[ -17,20],[17,20]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);ctx.save();if(v.action==='disappear')ctx.globalAlpha=1-v.frame*.23;
  for(const [i,[dx,dy]] of identityFormation(offsets,u,v).entries()){const px=x+dx,py=y+dy+(desktop?8:22);ctx.fillStyle='rgba(12,20,13,.36)';ctx.beginPath();ctx.ellipse(px,py-2,sz*.19,2.7,0,0,Math.PI*2);ctx.fill();if(sourceTroopCel(ctx,u,f,{...v,moving:display.moving},px,py,sz,sz,i)){metrics.soldiers++;metrics.raster++;}}
  ctx.restore();if(!document.querySelector('.nl-side-battle-cards')){const name=String(u.name||u.id||''),bx=x-39,by=y+38,hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp((u.morale||0)/100,0,1);ctx.save();ctx.textAlign='center';ctx.font='600 12px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#14201b';ctx.strokeText(name,x,y-38);ctx.fillStyle='#f7ead3';ctx.fillText(name,x,y-38);ctx.fillStyle='rgba(15,22,20,.84)';ctx.fillRect(x-30,y-31,60,5);ctx.fillStyle=u.team==='e'?'#d87b69':'#7ccce1';ctx.fillRect(x-30,y-31,60*hp,5);ctx.fillStyle='#efce87';ctx.fillRect(x-30,y-24,60*morale,2);ctx.restore();}metrics.groups++;metrics.byAction[v.action]=(metrics.byAction[v.action]||0)+1;metrics.byFamily[f]=(metrics.byFamily[f]||0)+1;return display;
@@ -849,7 +853,7 @@ function premiumSquad(ctx,u,now,pos,v){
  const f=model.family,row=Math.floor(u.slot/3),mounted=model.mountedVisual||f==='cavalry';
  // Tighter chibi silhouettes: enlarge desktop land figures, retain established narrow layout.
  const sideCards=!!document.querySelector('.nl-side-battle-cards');
- const size=premiumArt.height(model,sideCards,row);
+ const size=battleSize(model,sideCards,row);
  const display=sourceSquadPosition(u,pos,v),{x,y}=display,offsets=premiumArt.formation(model,u.team,sideCards);
  const team=u.team==='e'?'#e2816b':'#8ad9ee',cv={...v,moving:display.moving,family:f};
  const figures=identityFormation(offsets,u,v);
@@ -1170,7 +1174,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  premium48DesktopScaleProbe:(u,action=false)=>{
   const model=premiumModel(u);if(!model||!premiumReady())return null;
   const c=document.createElement('canvas');c.width=c.height=180;const ctx=c.getContext('2d',{willReadFrequently:true});
-  const team=u.team||'p',points=premiumArt.formation(model,team,true),height=premiumArt.height(model,true,2);
+  const team=u.team||'p',points=premiumArt.formation(model,team,true),height=battleSize(model,true,2);
   const v={action:action?'attack':'idle',actor:action,elapsed:action?430:0};
   const masks=[],counts=[];
   // Resting/attack silhouette check uses the exact runtime atlas and painter.
@@ -1220,6 +1224,8 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
   return premiumReady()&&images.every(ready);
  },
  raster:()=>({p41:[p41.naturalWidth,p41.naturalHeight],p5:[p5.naturalWidth,p5.naturalHeight]}),
+ battlePosition:u=>({...coords(u)}),
+ battleUnitSize:u=>{const model=premiumModel(u)||{family:family(u),mountedVisual:family(u)==='cavalry'};return battleSize(model,!!document.querySelector('.nl-side-battle-cards'),Math.floor(u.slot/3));},
  sourcePosition:(u,now)=>sourceSquadPosition(u,coords(u),visual(u,now)),
  identityCount:(u,now,n=9)=>identityFormation(Array.from({length:n},(_,i)=>[i%3-1,Math.floor(i/3)-1]),u,visual(u,now)).length,
  layout:(f,team)=>squadLayout(f,team),advance:(elapsed,f,team)=>advance({actor:true,elapsed},f,team),
