@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "build_commit": "c8eb1dbb69e39acbdedcbb4f12feefdb0cf56316",
+  "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44",
+  "asset_id": "448",
+  "master_sha256": "0700e3c68e5af1df2e46eead99e55b1e7a0f7442175d6f3667f13382caddd990",
+  "derivative_sha256": [
+    "a5045f348f9ae9a58b582db788aad3b9a5c8a1dd274ec357cc9ca5d788556363",
+    "a7aaa148a502366037df0997752d0f24540f157827fafe63f2084b10fe2c589a"
+  ],
+  "screenshot_sha256": "89903ce8e911deafae98857a7edb5afa0972300bb6531d513e3814c04f939d4b",
+  "pass": true,
+  "checks": [
+    "Exact original-source-id binding resolves to this troop ID.",
+    "Native idle_00 and attack_contact probes have alpha > 30 and distinct pose hashes.",
+    "Both 1280x720 runtime screenshots are persisted byte-for-byte and SHA256-verified.",
+    "Save v5 troop assignment, reserve and game version remain unchanged."
+  ],
+  "pose_screenshots": [
+    {
+      "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/448-idle.png",
+      "sha256": "4a76c38ca7739065164b0689144c75c19c6ba32100cb88167954a1b853fb7ea3",
+      "pose": "idle_00",
+      "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+      "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+    },
+    {
+      "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/448-attack.png",
+      "sha256": "89903ce8e911deafae98857a7edb5afa0972300bb6531d513e3814c04f939d4b",
+      "pose": "attack_contact",
+      "build_commit": "c8eb1dbb69e39acbdedcbb4f12feefdb0cf56316",
+      "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+    }
+  ],
+  "mapping_225_receipt": "qa/troop-runtime/B03_TARGETED_SIX_20261220/mapping-225-receipt.json"
+}
