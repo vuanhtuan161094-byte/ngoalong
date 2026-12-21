@@ -74,6 +74,29 @@ with sync_playwright() as p:
           g.cleared=[];g.nlContentC.cleared={};g.nlContentC.mapsCleared={};g.nlContentC.mobileCommanderLevel=10;g.nlContentC.mobileCommanderXp=0;g.nlContentC.progressionV3Commander=true;
           g.nlProgressionV3={version:1,legacyMobileFloor:0,legacyCommanderFloor:10,danMilestones:{},danDaily:{day:null,count:0}};
           delete g.nlItemsV1.stacks['nl-v3-rebirth-pill'];q.setGame(g);__P3_QA__.assign('spear-van');}""",base)
+        # E03: inspect the actual 1280x720 Native P2 battlefield before the
+        # progression fixture. Read-only composition probe; never advances combat.
+        battle_start=page.evaluate("""()=>{const p=__P2_QA__;p.closeBattle();p.beginBattle(1,'campaign');const b=p.debugBattle();if(!b||b.finished)throw Error('E03_BATTLE_NOT_STARTED');b.next=Date.now()+999999;return {players:b.p.length,enemies:b.e.length,save:p.getGame().version};}""")
+        page.wait_for_selector('.nl-premium-battle .battle-canvas-wrap canvas',timeout=15000)
+        page.wait_for_function("""()=>{const d=window.__NL_ART_D2_QA__,m=d?.metrics?.();return !!d?.ready?.()&&!!m&&(m.premiumTroops+m.originalTroops)>0;}""",timeout=120000)
+        page.wait_for_function("()=>window.__NL_WEB55_QA__?.terrain?.().ready===true",timeout=120000)
+        page.wait_for_timeout(180)
+        composition=page.evaluate("""()=>{const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle(),c=document.querySelector('#battle-canvas'),save=JSON.stringify(q.getGame()),slots=JSON.stringify(q.getGame().slots),units=JSON.stringify([b.p,b.e]),events=b.events.length;
+          const rows=[...b.p,...b.e].map(u=>{const p=d.battlePosition(u);return {team:u.team,slot:u.slot,x:p.x,y:p.y,size:d.battleUnitSize(u),id:u.id};});
+          const p=rows.filter(x=>x.team==='p'),e=rows.filter(x=>x.team==='e'),sizes=rows.map(x=>x.size).filter(Number.isFinite);
+          const gap=p.length&&e.length?Math.min(...e.map(a=>Math.min(...p.map(x=>a.x-x.x)))):null,m=d.metrics();
+          return {saveVersion:q.getGame().version,saveInvariant:save===JSON.stringify(q.getGame()),slotsInvariant:slots===JSON.stringify(q.getGame().slots),unitInvariant:units===JSON.stringify([b.p,b.e]),eventInvariant:events===b.events.length,
+            canvas:{width:c?.width,height:c?.height},player:p,enemy:e,gap,minSize:Math.min(...sizes),maxSize:Math.max(...sizes),draws:m.premiumTroops+m.originalTroops,groups:m.premiumGroups+m.originalGroups};}""")
+        report['battleComposition']=composition
+        check('E03 closer formations and larger native troop silhouettes',
+              battle_start['save']==5 and battle_start['players']>0 and battle_start['enemies']>0 and
+              composition['saveVersion']==5 and composition['saveInvariant'] and composition['slotsInvariant'] and
+              composition['unitInvariant'] and composition['eventInvariant'] and
+              composition['canvas']=={'width':1056,'height':480} and composition['gap'] is not None and
+              100<=composition['gap']<=210 and 52<=composition['minSize']<=56 and
+              composition['draws']>0 and composition['groups']>0,composition)
+        page.screenshot(path=str(OUT/'hero-v2-battle-composition.png'),full_page=False)
+        page.evaluate("(g)=>{const p=__P2_QA__;p.closeBattle();p.setGame(g)}",base)
         # All rewards below come from actual victories, not calls to the grant helper.
         result=page.evaluate("""()=>{const p=__P2_QA__,c=__NL_CONTENT_C_QA__,item='nl-v3-rebirth-pill',rows=[];
           const snap=()=>{const g=p.getGame(),s=c.state();let xp=s.mobileCommanderXp;for(let i=10;i<s.mobileCommanderLevel;i++)xp+=100+5*i;return {level:s.mobileCommanderLevel,xp,pills:g.nlItemsV1.stacks[item]||0,clears:g.cleared.length,repeat:g.nlProgressionV3?.repeatXp?.count||0,danDaily:g.nlProgressionV3?.danDaily?.count||0};};
