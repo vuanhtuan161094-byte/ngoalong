@@ -51,7 +51,7 @@ def main():
   original=page.evaluate("window.__P2_QA__.getGame()")
   check("new heroes not auto-recruited on new save",page.evaluate("window.__NL_HERO207_QA__.owned()") == 0)
   first=next((x for x in PACK["heroes"]["hero207Roster"] if PACK["heroes"]["hero207Unlocks"][x["id"]]["stage"]==1),None)
-  check("one project candidate unlocks from the first stage",first is not None)
+  check("historical Hero207 first-stage candidate remains in catalogue",first is not None)
   if first is None:
    browser.close()
    return 1
@@ -60,13 +60,21 @@ def main():
   original["cleared"]=[1]
   original["silver"]=50000
   page.evaluate("(g)=>window.__P2_QA__.setGame(g)",original)
+  # Historical stage 1 is no longer sufficient for a canonical NPC-source hero.
+  # This is a disposable fixture, not earned progression or a player grant.
+  source=page.evaluate("(id)=>window.__NL_MOBILE_RECRUIT__.sourceQuote(id)",key)
+  assert source and source["npcGate"] and source["method"]=="story",source
+  check("canonical NPC gate cannot be bypassed with Web stage 1",not source["ready"] and not page.evaluate("(id)=>__NL_HERO207_QA__.recruit(id)",key))
+  eligible=page.evaluate("""(id)=>{const q=__NL_MOBILE_RECRUIT__.sourceQuote(id),g=__P2_QA__.getGame();g.nlContentC.cleared[q.npcGate.npcId]=true;__P2_QA__.setGame(g);return __NL_MOBILE_RECRUIT__.sourceQuote(id);}""",key)
+  assert eligible["ready"],eligible
+  print("B03_SOURCE_ROUTE_FIXTURE",json.dumps({"id":key,"npc":eligible["npcGate"],"silver":eligible["silver"]},ensure_ascii=False),flush=True)
   page.locator('.nav[data-tab="heroes"]').click()
   open_tavern(page)
-  page.locator('[data-nl-recruit-method]').select_option('legacy')
+  page.locator('[data-nl-recruit-method]').select_option('source')
   search=page.locator('[data-nl-recruit-query]')
   search.fill(key);page.locator('[data-nl-recruit-search]').click()
   candidate=page.locator('[data-nl-unified-recruit-id="'+key+'"]')
-  check("after clearing stage 1, live UI lists the eligible candidate",candidate.count()==1 and candidate.is_visible() and candidate.is_enabled())
+  check("after canonical NPC fixture, live UI lists eligible candidate",candidate.count()==1 and candidate.is_visible() and candidate.is_enabled())
   # Regression: a focused dirty search must not re-enter native render when
   # a navigation action removes it. Verify no new page error and actual route.
   page.locator('[data-nl-recruit-query]').fill(key+" draft")
@@ -78,7 +86,7 @@ def main():
   overview=page.locator('[data-rc-hero-focus="overview"]')
   overview.wait_for(state="visible")
   check("dirty focused tavern search can leave without reentrant DOM error",
-        overview.locator('.nlh-roster').is_visible()
+        overview.locator('.nlux-b03-picker > summary').is_visible()
         and overview.locator('.rc-v3-hero-artwell').is_visible()
         and len(errors)==error_count)
   check("native hero attributes remain visible after dirty tavern exit",
@@ -88,10 +96,12 @@ def main():
         and overview.locator('.nlh-overview-skill').is_visible()
         and len(errors)==error_count)
   page.screenshot(path=str(ROOT/'qa/B03-hero-overview.png'),full_page=False)
+  overview.locator('.nlux-b03-picker > summary').click()
   card=overview.locator('.nlh-portrait-card.selected')
   check("selected owned hero remains directly actionable",card.is_visible()
         and card.bounding_box()["height"]>=44
         and card.get_attribute("aria-pressed")=="true")
+  overview.locator('.nlux-b03-picker > summary').click()
   open_tavern(page)
   page.locator('[data-nl-recruit-availability]').select_option('owned')
   page.locator('[data-nl-recruit-query]').fill(key)
@@ -100,13 +110,15 @@ def main():
   exact_candidate.wait_for(state='visible',timeout=15000)
   check("Enter commits exact ID search across stale filters",exact_candidate.is_enabled())
   page.screenshot(path=str(ROOT/'qa/B03-tavern-exact-search.png'),full_page=False)
-  gate=PACK["heroes"]["hero207Unlocks"][key]
+  gate=page.evaluate("(id)=>__NL_MOBILE_RECRUIT__.sourceQuote(id)",key)
   before=page.evaluate("window.__P2_QA__.getGame()")
-  recruited=page.evaluate("(id)=>window.__NL_HERO207_QA__.recruit(id)",key)
+  exact_candidate.click()
   after=page.evaluate("window.__P2_QA__.getGame()")
+  recruited=key in after["roster"]
+  assert recruited,{"id":key,"gate":gate}
   check("real recruit succeeds and persists unique roster ID",recruited and key in after["roster"] and key not in before["roster"] and after["hero"].get(key) is not None)
-  check("real recruit charges silver exactly once",before["silver"]-after["silver"]==gate["silverCost"])
-  check("recruit cannot double-settle",page.evaluate("(id)=>!window.__NL_HERO207_QA__.recruit(id)",key) and page.evaluate("window.__P2_QA__.getGame().silver")==after["silver"])
+  check("real recruit charges silver exactly once",before["silver"]-after["silver"]==gate["silver"])
+  check("recruit cannot double-settle",page.evaluate("(id)=>!window.__NL_UNIFIED_RECRUIT_QA__.recruit(id)",key) and page.evaluate("window.__P2_QA__.getGame().silver")==after["silver"])
   binding=page.evaluate("""(id)=>({hero:!!window.__NL_R03_QA__.catalog.runtimeHeroes[id],skill:!!window.__NL_R03_QA__.catalog.runtimeHeroSkills[id],unit:window.__NL_R03_QA__.unit(id,'p',2,1)})""",key)
   # NL_R03_QA.catalog is a snapshot at module initialization, before additional registration.
   # The authoritative combat check is live unit creation.

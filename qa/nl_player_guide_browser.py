@@ -321,10 +321,14 @@ with sync_playwright() as p:
     reopened.wait_for_selector('[data-e04-build-dock]:visible')
     reopened.wait_for_selector('[data-nl-city-detail="nl_city_residence"] .e04-detail-phase[data-e04-build-seconds]:visible')
     countdown=reopened.evaluate("""()=>{const node=document.querySelector('[data-nl-city-detail="nl_city_residence"] .e04-detail-phase');window.__guideTimerNode=node;return {seconds:Number(node.dataset.e04BuildSeconds),dock:document.querySelector('[data-e04-build-dock]').textContent};}""")
-    assert countdown["seconds"]==30 and countdown["dock"]=="00:30",countdown
+    # City V2 consolidation defines primary residence level 1 as 45 seconds.
+    city_policy=json.loads((ROOT/"data/ngoalong/modules/city/consolidation_v2.json").read_text(encoding="utf-8"))
+    duration=city_policy["scopedSeconds"][1]
+    assert duration==45 and job["finishAt"]-job["startedAt"]==duration*1000,job
+    assert countdown["seconds"]==duration and countdown["dock"]==f"00:{duration:02d}",countdown
     reopened.screenshot(path=str(OUT/"09-native-construction.png"))
     reopened.clock.set_fixed_time(datetime.fromtimestamp((job["startedAt"]+5000)/1000,tz=timezone.utc))
-    reopened.wait_for_function("""()=>document.querySelector('[data-nl-city-detail="nl_city_residence"] .e04-detail-phase')?.dataset.e04BuildSeconds==='25'&&document.querySelector('[data-e04-build-dock]')?.textContent==='00:25'""",timeout=15000)
+    reopened.wait_for_function("""()=>document.querySelector('[data-nl-city-detail="nl_city_residence"] .e04-detail-phase')?.dataset.e04BuildSeconds==='40'&&document.querySelector('[data-e04-build-dock]')?.textContent==='00:40'""",timeout=15000)
     assert reopened.evaluate("""()=>window.__guideTimerNode===document.querySelector('[data-nl-city-detail="nl_city_residence"] .e04-detail-phase')"""),"countdown must update in place"
     assert current_state()["nlCity"]["construction"]==job
     assert current_state()["nlCity"]["receiptIndex"]==build_after["nlCity"]["receiptIndex"]
