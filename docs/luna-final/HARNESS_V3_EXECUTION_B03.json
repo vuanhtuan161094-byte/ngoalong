@@ -2,7 +2,7 @@
   "task": "B03 targeted six troop master integration",
   "head": "f0934c32c2a131ceebe50b855633d3efa85f2150",
   "mode": "connector",
-  "requested": "Owner authorizes render missing 19/21/22 then A direct integration; existing source 447/448, cleaned 67; no gameplay or main merge.",
+  "requested": "execute",
   "outcome": "changed",
   "commit": "2ba1f6130d1cb0a0b112051226b089dc6159372d",
   "loaded": [
@@ -80,5 +80,6 @@
   "asset_batch": "docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json",
   "asset_batches": [
     "docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json"
-  ]
+  ],
+  "request_detail": "Owner authorizes render missing 19/21/22 then A direct integration; existing source 447/448, cleaned 67; no gameplay or main merge."
 }
