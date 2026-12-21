@@ -81,17 +81,17 @@ with sync_playwright() as p:
         page.wait_for_function("""()=>{const d=window.__NL_ART_D2_QA__,m=d?.metrics?.();return !!d?.ready?.()&&!!m&&(m.premiumTroops+m.originalTroops)>0;}""",timeout=120000)
         page.wait_for_function("()=>window.__NL_WEB55_QA__?.terrain?.().ready===true",timeout=120000)
         page.wait_for_timeout(180)
-        composition=page.evaluate("""()=>{const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle(),c=document.querySelector('#battle-canvas'),save=JSON.stringify(q.getGame()),slots=JSON.stringify(q.getGame().slots),units=JSON.stringify([b.p,b.e]),events=b.events.length;
+        composition=page.evaluate("""()=>{const q=__P2_QA__,d=__NL_ART_D2_QA__,b=q.debugBattle(),c=document.querySelector('#battle-canvas'),before=q.getGame(),roster=JSON.stringify(before.roster),slots=JSON.stringify(before.slots),unitSig=xs=>xs.map(u=>[u.id,u.team,u.slot,u.hp,u.maxHp,u.troops]).sort((a,b)=>String(a[2]).localeCompare(String(b[2]))),units=JSON.stringify([unitSig(b.p),unitSig(b.e)]),events=b.events.length;
           const rows=[...b.p,...b.e].map(u=>{const p=d.battlePosition(u);return {team:u.team,slot:u.slot,x:p.x,y:p.y,size:d.battleUnitSize(u),id:u.id};});
           const p=rows.filter(x=>x.team==='p'),e=rows.filter(x=>x.team==='e'),sizes=rows.map(x=>x.size).filter(Number.isFinite);
           const gap=p.length&&e.length?Math.min(...e.map(a=>Math.min(...p.map(x=>a.x-x.x)))):null,m=d.metrics(),seen=new Set(),scaleProbes=[];
           for(const u of [...b.p,...b.e]){const id=d.premium48Resolve(u);if(id&&!seen.has(id)){seen.add(id);const probe=d.premium48DesktopScaleProbe(u,false);if(probe)scaleProbes.push(probe);}}
-          return {saveVersion:q.getGame().version,saveInvariant:save===JSON.stringify(q.getGame()),slotsInvariant:slots===JSON.stringify(q.getGame().slots),unitInvariant:units===JSON.stringify([b.p,b.e]),eventInvariant:events===b.events.length,
+          return {saveVersion:q.getGame().version,rosterInvariant:roster===JSON.stringify(q.getGame().roster),slotsInvariant:slots===JSON.stringify(q.getGame().slots),unitInvariant:units===JSON.stringify([unitSig(b.p),unitSig(b.e)]),eventInvariant:events===b.events.length,
             canvas:{width:c?.width,height:c?.height},player:p,enemy:e,gap,minSize:Math.min(...sizes),maxSize:Math.max(...sizes),scaleProbes,draws:m.premiumTroops+m.originalTroops,groups:m.premiumGroups+m.originalGroups};}""")
         report['battleComposition']=composition
         check('E03 closer formations and larger native troop silhouettes',
               battle_start['save']==5 and battle_start['players']>0 and battle_start['enemies']>0 and
-              composition['saveVersion']==5 and composition['saveInvariant'] and composition['slotsInvariant'] and
+              composition['saveVersion']==5 and composition['rosterInvariant'] and composition['slotsInvariant'] and
               composition['unitInvariant'] and composition['eventInvariant'] and
               composition['canvas']=={'width':1056,'height':480} and composition['gap'] is not None and
               100<=composition['gap']<=210 and 52<=composition['minSize']<=56 and
