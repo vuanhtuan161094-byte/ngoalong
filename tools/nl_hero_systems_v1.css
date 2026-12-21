@@ -781,3 +781,8 @@
  .af-skill-heading>.af-skill-label{font:inherit!important;color:inherit!important;min-width:0;overflow-wrap:anywhere}
  .war-slot-marks .af-skill-art,.war-tooltip-glyph-head .af-skill-art{background-size:cover!important}
 }
+
+/* B03: truthful preview state and visible keyboard focus. */
+#app #view .rc-b03-preview-unavailable{display:none;position:absolute;z-index:3;left:12%;right:12%;top:42%;margin:0;padding:16px 18px;text-align:center;color:#f5e4c3;background:#21131fe0;border:1px solid #c3a06e;border-radius:5px;font:500 14px/1.55 "Be Vietnam Pro",system-ui,sans-serif;pointer-events:none}
+#app #view .e04-stage-troops:has(canvas[data-c03-art-binding="unavailable"]) .rc-b03-preview-unavailable{display:block}
+#app #view .nlh-root :is(.nlh-system-button,.nlh-portrait-card,.rc-b03-retained-slot,.nlh-ux-troop-card,.nlh-roster-page):focus-visible{outline:2px solid #f5d8a0;outline-offset:2px}

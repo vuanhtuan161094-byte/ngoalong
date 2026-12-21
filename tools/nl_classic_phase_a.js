@@ -109,7 +109,8 @@ function nlGuideJourney(g,p,ctx){
  const equipment=Object.values(g.gear||{}).some(x=>Object.values(x||{}).some(Boolean));
  const strengthened=(g.items||[]).some(x=>x.lv>=2)||pastItem('REINFORCE');
  const research=Object.values(g.technology||{}).some(v=>v>0);
- const firstWin=p.milestone>0,experienced=p.legacyClears>0||p.mobileClears>=2;
+ // Onboarding recognizes an earned NPC victory, without changing progression gates.
+ const firstWin=p.milestone>0||p.mobileClears>0||p.legacyClears>0,experienced=p.legacyClears>0||p.mobileClears>=2;
  const town=g.nlCity||{},job=town.construction||null,hall=Math.max(Number(levels.palace)||0,Number(town.levels?.nl_city_hall)||0);
  const missions=[],buildings=[];
  const add=(id,title,desc,route,done=false,blocked='',extra={})=>{

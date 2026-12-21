@@ -601,7 +601,9 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             atlas=page.locator('[data-nlux-city-atlas="1"]:visible')
             atlas.wait_for(timeout=10000)
             page.wait_for_timeout(180)
-            assert atlas.locator('.nlcity-tile').count()==38, {'actual':atlas.locator('.nlcity-tile').count(),'expected':38,'route':'buildings'}
+            assert atlas.locator('.nlcity-tile').count()==17, {'actual':atlas.locator('.nlcity-tile').count(),'expected':17,'route':'buildings'}
+            atlas.locator('[data-nl-city-kind="toggleCompatibility"]:visible').click()
+            page.wait_for_function("()=>document.querySelectorAll('[data-nlux-city-atlas] .nlcity-tile').length===38")
             pager=atlas.locator('.e04-city-pager:visible').first
             pager.wait_for(state='visible',timeout=5000)
             assert pager.evaluate("""el=>{const r=el.getBoundingClientRect(),p=el.closest('.nlux-atlas-list').getBoundingClientRect(),b=el.querySelector('button:last-child').getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return r.top>=p.top&&r.bottom<=p.bottom+1&&!!hit?.closest('.e04-city-pager')}"""), 'Native pager fits catalogue before grid'
@@ -621,7 +623,7 @@ def capture_full_options(browser, url: str, out: Path) -> dict:
             video=out.parent/'video'/'FULL-city-adaptive.gif'
             video.parent.mkdir(parents=True,exist_ok=True)
             frames[0].save(video,save_all=True,append_images=frames[1:],duration=1000,loop=0,optimize=True)
-            report['cityAdaptive']={**geometry,**context,**rail,'nativeTileCount':38,'navigationOnlyReceiptSeq':seq,'gif':'video/'+video.name}
+            report['cityAdaptive']={**geometry,**context,**rail,'primaryTileCount':17,'nativeTileCount':38,'navigationOnlyReceiptSeq':seq,'gif':'video/'+video.name}
             for focus in ('palace','farm','market','mine','academy','barracks','tavern','walls'):
                 def building(focus=focus):
                     if not page.locator('.city-visual:visible').count():

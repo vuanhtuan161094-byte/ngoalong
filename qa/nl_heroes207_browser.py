@@ -87,14 +87,19 @@ def main():
         and overview.locator('[data-gear-slot]').count()==7
         and overview.locator('.nlh-overview-skill').is_visible()
         and len(errors)==error_count)
+  page.screenshot(path=str(ROOT/'qa/B03-hero-overview.png'),full_page=False)
   card=overview.locator('.nlh-portrait-card.selected')
   check("selected owned hero remains directly actionable",card.is_visible()
         and card.bounding_box()["height"]>=44
         and card.get_attribute("aria-pressed")=="true")
   open_tavern(page)
+  page.locator('[data-nl-recruit-availability]').select_option('owned')
   page.locator('[data-nl-recruit-query]').fill(key)
   page.locator('[data-nl-recruit-query]').press("Enter")
-  check("Enter commits the search and restores the eligible candidate",page.locator('[data-nl-unified-recruit-id="'+key+'"]').is_enabled())
+  exact_candidate=page.locator('[data-nl-unified-recruit-id="'+key+'"]:visible')
+  exact_candidate.wait_for(state='visible',timeout=15000)
+  check("Enter commits exact ID search across stale filters",exact_candidate.is_enabled())
+  page.screenshot(path=str(ROOT/'qa/B03-tavern-exact-search.png'),full_page=False)
   gate=PACK["heroes"]["hero207Unlocks"][key]
   before=page.evaluate("window.__P2_QA__.getGame()")
   recruited=page.evaluate("(id)=>window.__NL_HERO207_QA__.recruit(id)",key)
