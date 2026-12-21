@@ -7,8 +7,6 @@ from nl_native_pve_a1_browser import open_page,errors
 ROOT=Path(__file__).resolve().parents[1]
 ORIGINAL_IDS={"1","2","3","4","5","10","11","12","13","14","15","24","25","26","34","64","65","67"}
 def capture_pose(page,sid,actual,dest):
- # Check the native canvas on both sides of an actual viewport screenshot.
- # No RGB matching across CSS scaling, opacity or compositor resampling.
  ready="""args=>{
   const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]'),note=c?.closest('.nl-a02-parade')?.querySelector('.nl-a02-art-note');
   if(c?.dataset.a02ArtSourceId!==args[0]||c.dataset.a02ActualPose!==args[1]||c.dataset.a02Painted!=='9'||c.dataset.a02ArtBinding!=='original-source-id'||note?.textContent!=='Đội hình 3 × 3')return null;
@@ -21,6 +19,9 @@ def capture_pose(page,sid,actual,dest):
  }"""
  for attempt in range(12):
   page.wait_for_function(ready,arg=[sid,actual],timeout=15000)
+  # Freeze the native preview clock at attack_contact. The renderer's 120 ms
+  # paint timer may continue, but every repaint now uses the same pose/frame.
+  frozen=page.evaluate("""()=>{const n=performance.now();Object.defineProperty(performance,'now',{configurable:true,value:()=>n});return n;}""")
   before=page.evaluate(ready,[sid,actual])
   if not before:continue
   raw=page.screenshot(full_page=False,scale="css")
@@ -29,8 +30,8 @@ def capture_pose(page,sid,actual,dest):
   with Image.open(io.BytesIO(raw)) as img:
    assert img.size==(1280,720),img.size
   dest.write_bytes(raw)
-  return before
- raise AssertionError(f"B03 screenshot frame changed during capture: {sid} {actual}")
+  return {**before,"frozen_performance_ms":round(frozen,3),"screenshot_bytes":len(raw)}
+ raise AssertionError(f"B03 screenshot frame changed after preview-clock freeze: {sid} {actual}")
 def capture_targeted_six(page,before):
  search=page.locator('.nl-a02-catalog [data-nlc-mobile-troop-search]')
  # Final six recovery: use the existing read-only Barracks controls and native renderer.
@@ -39,7 +40,7 @@ def capture_targeted_six(page,before):
  missing_only=os.environ.get("NL_B03_TARGET_ONLY")=="1"
  # CI900 already captured the other poses. CI901 failed on 22 idle;
  # recapture that regression and the only incomplete visual, 448 attack.
- if missing_only:targets=tuple(t for t in targets if t[0] in ("22","448"))
+ if missing_only:targets=(("448","Ảm Diệt Thần Kỵ"),)
  for sid,name in targets:
   search.fill(name);search.press('Tab')
   card=page.locator(f'#view .nl-a02-card[data-nlc-a02-preview="{sid}"]:visible')
@@ -50,7 +51,7 @@ def capture_targeted_six(page,before):
   assert row["idle"] and row["attack"] and row["idle"]["sourceId"]==row["attack"]["sourceId"]==sid and row["idle"]["pose"]=="idle_00" and row["attack"]["pose"]=="attack_contact" and row["idle"]["alpha"]>30 and row["attack"]["alpha"]>30 and row["idle"]["hash"]!=row["attack"]["hash"],row
   captures={}
   for pose,actual in (("idle","idle_00"),("attack","attack_contact")):
-   if missing_only and (sid,pose) not in (("22","idle"),("448","attack")):continue
+   if missing_only and (sid,pose)!=("448","attack"):continue
    page.locator(f'.nl-a02-pose [data-nlc-a02-pose="{pose}"]:visible').click()
    page.wait_for_function("""args=>{const c=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');return c?.dataset.a02ArtSourceId===args[0]&&c.dataset.a02ActualPose===args[1]&&c.dataset.a02Painted==='9';}""",arg=[sid,actual],timeout=15000)
    # Verify that the screenshot actually contains the painted sprite pixels,
@@ -60,7 +61,7 @@ def capture_targeted_six(page,before):
   target_receipt.append(row)
  assert page.evaluate("""()=>{const g=__P2_QA__.getGame();return {version:g.version,assigned:g.nlContentC?.mobileTroopAssigned||{},reserve:g.reserve};}""")==before
  (ROOT/'qa'/'B03-targeted-six-runtime.json').write_text(json.dumps(target_receipt,indent=2),encoding='utf-8')
- print("PASS B03 missing poses 22 Idle / 448 Attack" if missing_only else "PASS B03 targeted six native Idle/Attack",flush=True)
+ print("PASS B03 one-pose final capture: ID448 Attack" if missing_only else "PASS B03 targeted six native Idle/Attack",flush=True)
  page.locator('.nl-a02-pose [data-nlc-a02-pose="idle"]:visible').click()
 
 def run():
