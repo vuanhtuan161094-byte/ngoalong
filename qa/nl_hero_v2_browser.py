@@ -77,7 +77,7 @@ with sync_playwright() as p:
         # E03 (one-screen final visual scope): inspect the actual 1280x720 Native P2 battlefield before the
         # progression fixture. Read-only composition probe; never advances combat.
         battle_start=page.evaluate("""()=>{const p=__P2_QA__;p.closeBattle();p.beginBattle(1,'campaign');const b=p.debugBattle();if(!b||b.finished)throw Error('E03_BATTLE_NOT_STARTED');b.next=Date.now()+999999;return {players:b.p.length,enemies:b.e.length,save:p.getGame().version};}""")
-        page.wait_for_selector('.nl-premium-battle .battle-canvas-wrap canvas',timeout=15000)
+        page.wait_for_selector('#battle-canvas',timeout=15000)
         page.wait_for_function("""()=>{const d=window.__NL_ART_D2_QA__,m=d?.metrics?.();return !!d?.ready?.()&&!!m&&(m.premiumTroops+m.originalTroops)>0;}""",timeout=120000)
         page.wait_for_function("()=>window.__NL_WEB55_QA__?.terrain?.().ready===true",timeout=120000)
         page.wait_for_timeout(180)
