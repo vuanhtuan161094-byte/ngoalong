@@ -95,6 +95,9 @@ def main():
         and overview.locator('[data-gear-slot]').count()==7
         and overview.locator('.nlh-overview-skill').is_visible()
         and len(errors)==error_count)
+  art_parity=page.evaluate("""()=>{const root=document.querySelector('[data-rc-hero-focus="overview"]'),frame=root?.querySelector('.rc-b03-ornament-frame'),button=root?.querySelector('.nlh-hero-actions button'),hud=document.querySelector('#resources'),rect=root?.getBoundingClientRect();return {viewport:[innerWidth,innerHeight],corners:frame?.children.length||0,decorative:frame?.getAttribute('aria-hidden')==='true',cornerAsset:frame&&getComputedStyle(frame.firstElementChild).backgroundImage.startsWith('url('),actionAsset:button&&getComputedStyle(button).backgroundImage.startsWith('url('),plateAssets:['normal','hover','pressed','disabled'].every(s=>getComputedStyle(document.getElementById('app')).getPropertyValue('--rc-b03-plate-'+s).includes('url(')),slots:root?.querySelectorAll('[data-gear-slot]').length,stats:root?.querySelectorAll('[data-hero-stat]').length,actions:root?.querySelectorAll('.nlh-hero-actions button').length,resources:hud?.querySelectorAll('.res').length,frameInside:rect&&rect.left>=0&&rect.right<=innerWidth&&rect.top>=0&&rect.bottom<=innerHeight};}""")
+  check("B03 original art frame, plates and unchanged native controls",art_parity["viewport"]==[1280,720] and art_parity["corners"]==4 and art_parity["decorative"] and art_parity["cornerAsset"] and art_parity["actionAsset"] and art_parity["plateAssets"] and art_parity["slots"]==7 and art_parity["stats"]==9 and art_parity["actions"]==4 and art_parity["resources"]==8 and art_parity["frameInside"])
+  print("B03_ART_PARITY",json.dumps(art_parity,ensure_ascii=False),flush=True)
   page.screenshot(path=str(ROOT/'qa/B03-hero-overview.png'),full_page=False)
   overview.locator('.nlux-b03-picker > summary').click()
   card=overview.locator('.nlh-portrait-card.selected')

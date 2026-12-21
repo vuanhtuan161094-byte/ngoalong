@@ -416,6 +416,9 @@
   set(app,'--rc-b03-action',f02['battle-button']);
   set(app,'--rc-b03-nameplate',f02['nameplate']);
   set(app,'--rc-b03-gold',rc.icon_gold);
+  // Existing C6 state plates and original Royal Crimson raster icons.
+  // Presentation only: no new asset payload, no changes to native controls.
+  for(const [state,key] of [['normal','PLATE_red'],['hover','PLATE_hover'],['pressed','PLATE_pressed'],['disabled','PLATE_disabled']])set(app,'--rc-b03-plate-'+state,c6icons[key]);
   const keys={city:'icon_city',heroes:'icon_heroes',formation:'icon_commander',campaign:'icon_campaign',equipment:'icon_equipment',quests:'icon_quests',nation:'icon_nation',settings:'icon_settings'};
   for(const button of app.querySelectorAll('#rc-bottom-dock .nav[data-tab]')){
    const mark=button.querySelector('.ico');
@@ -476,7 +479,10 @@
    const pickerPanel=document.createElement('div');pickerPanel.className='nlux-b03-picker-panel';pickerPanel.append(rail);picker.append(toggle,pickerPanel);
    main.replaceChildren(art,info);systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
    root.classList.add('rc-v3-hero-screen');root.dataset.rcV3Composed='1';root.dataset.rcHeroFocus='overview';root.dataset.rcLayout='profile';root.setAttribute('aria-label','Tổng quan võ tướng');
-   root.replaceChildren(systems,main,picker);rcHeroOverlayMode='';return;
+   const frame=document.createElement('div');frame.className='rc-b03-ornament-frame';frame.setAttribute('aria-hidden','true');
+   for(const side of ['tl','tr','bl','br']){const corner=document.createElement('i');corner.dataset.corner=side;frame.append(corner);}
+   root.replaceChildren(systems,main,picker,frame);
+   root.dataset.b03ArtParity='1';rcHeroOverlayMode='';return;
   }
   if(system==='hero')main.replaceChildren(art);else main.replaceChildren(art,info);
   systems.classList.add('rc-v3-system-dock');systems.dataset.rcComponent='hero-subnavigation';
