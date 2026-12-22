@@ -1,6 +1,6 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "B_G_UI_FOCUSED_CLOSED_TROOP_LOCKED",
+  "status": "FINAL_PLAYABLE_RELEASE_GATES_PENDING",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
@@ -264,5 +264,18 @@
       "six exact master sources"
     ],
     "source_of_truth": "docs/luna-final/NEXT_TASK.md"
+  },
+  "final_playable_milestone": {
+    "baseline": "6309491a7f06e373657a130c5033eccc36f2c58f",
+    "focused_evidence_sha": "fe4c1521d6571082556e20c8dfa055a4dff4ca65",
+    "focused_run": 50945298232,
+    "focused_artifact": 17500502434,
+    "focused_status": "PASS",
+    "ui_scope": "B-G CLOSED 35/35",
+    "troop_scope": "225/225 LOCK",
+    "release": "PENDING",
+    "gate_mode": "full-ci + d-final",
+    "player_html": "NOT_DELIVERED",
+    "note": "Metadata-only trigger of existing exact-SHA release workflow. Prior canonical candidate remains historical, not a new player release."
   }
 }
