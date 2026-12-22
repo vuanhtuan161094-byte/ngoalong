@@ -2176,7 +2176,7 @@ function e04R5InfoButtons(app){
  if(root&&root.dataset.premiumSystem==='hero'){
   const details=Array.from(root.querySelectorAll('details.nlh-hero-skill-details'));
   const skill=root.querySelector('.nlh-overview-skill')||details.find(d=>/Chi tiết chiến pháp/i.test(d.querySelector('summary')?.textContent||''));
-  if(skill)targets.push([skill,'Chiến pháp']);
+  if(skill&&!skill.querySelector('[data-nlh-action=skillDetail]'))targets.push([skill,'Chiến pháp']);
  }
  if(root&&['inheritance','destiny'].includes(root.dataset.premiumSystem)){
   const source=root.querySelector('.nlh-main-body');if(source)targets.push([source,root.dataset.premiumSystem==='inheritance'?'Ấn Kế Thừa':'Mệnh Cách']);

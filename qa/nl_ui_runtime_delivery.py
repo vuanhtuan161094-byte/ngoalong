@@ -432,6 +432,10 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                     return root?.querySelector('.nlh-hero-art img.nlh-character')?.naturalWidth>0
                         && [...root.querySelectorAll('.nlh-portrait-card img')].every(i=>i.complete&&i.naturalWidth>0);
                 }""",timeout=15000)
+                # The owned roster is an on-demand native picker since B03 R2.
+                toggle = focus_screen.locator("details.nlux-b03-picker > summary")
+                toggle.click()
+                focus_screen.locator(".nlh-portrait-card.selected").wait_for(state="visible")
                 portrait_metrics=focus_screen.evaluate("""root => {
                     const g=window.__P2_QA__.getGame(),id=root.dataset.heroId;
                     const img=root.querySelector('.nlh-hero-art img.nlh-character');
@@ -451,7 +455,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         contained:rect.left>=art.left-1&&rect.top>=art.top-1&&rect.right<=art.right+1&&rect.bottom<=art.bottom+1,
                         stats:root.querySelectorAll('[data-hero-stat]').length,
                         gear:root.querySelectorAll('[data-gear-slot]').length,
-                        skill:!!root.querySelector('.nlh-overview-skill .nlh-feature-panel'),
+                        skill:!!root.querySelector('.nlh-overview-skill [data-nlh-action=skillDetail]'),
                         actionFits:actions.length===4&&actions.every(b=>{const r=b.getBoundingClientRect();return r.bottom<=body.bottom+1&&r.top>=body.top-1;})};
                 }""")
                 print("B03_NATIVE_OVERVIEW "+json.dumps(portrait_metrics,ensure_ascii=False),flush=True)
@@ -461,34 +465,36 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         and portrait_metrics["contained"] and portrait_metrics["stats"]==9 and portrait_metrics["gear"]==7
                         and portrait_metrics["skill"] and portrait_metrics["actionFits"]):
                     raise RuntimeError("B03 permanent overview geometry/identity regression: "+str(portrait_metrics))
+                toggle.click()
+                focus_screen.locator(".nlh-portrait-card.selected").wait_for(state="hidden")
                 shot("B03-chan-dung-toan-man", ".nlh-root")
                 shot("B03-cua-so-thuoc-tinh", '[data-nlh-system-body="hero"]')
-                skill_button = page.get_by_role("button",name="Mở thông tin: Chiến pháp",exact=True)
+                before_skill = page.evaluate("()=>__P2_QA__.getGame().hero")
+                skill_button = focus_screen.locator('[data-nlh-action="skillDetail"]')
                 skill_button.wait_for(state="visible",timeout=5000)
                 skill_button.click()
-                skill_dialog=page.locator("dialog.e04-r5-read.e04-b05-skill[open]")
+                skill_dialog=page.locator("dialog#rc-b05-dialog[open]")
                 skill_dialog.wait_for(state="visible",timeout=5000)
+                page.wait_for_function("document.querySelector('#rc-b05-dialog .rc-b05-art img')?.naturalWidth>0")
                 b05_geometry=skill_dialog.evaluate("""dialog => {
                     const root=document.querySelector('#view .nlh-root');
                     const id=root?.dataset.heroId||'';
                     const skill=root?.querySelector('.nlh-overview-skill');
-                    const panel=skill?.querySelector('.nlh-feature-panel');
-                    const nativeName=panel?.querySelector(':scope>b')?.textContent?.trim()||'';
-                    const nativeDesc=panel?.querySelector('.nlh-copy')?.textContent?.trim()||'';
-                    const nativeNotes=[...(panel?.querySelectorAll('p')||[])]
-                      .filter(p=>!p.matches('.nlh-copy')).map(p=>p.textContent.trim()).filter(Boolean);
+                    const readout=__NL_HERO_SYSTEMS_QA__.skillReadout(id);
+                    const nativeName=skill.querySelector('.rc-b05-entry b').textContent.trim();
+                    const nativeDesc=readout.sourceDescription;
                     const art=window.__NL_HERO_SHOWCASE_ART__?.(id)||{};
                     const expected=art.character||art.portrait||art.splash||'';
-                    const image=dialog.querySelector('img[data-e04-b05-art]');
-                    const name=dialog.querySelector('[data-e04-b05-skill-name]')?.textContent?.trim()||'';
-                    const desc=dialog.querySelector('[data-e04-b05-description]')?.textContent?.trim()||'';
-                    const notes=[...dialog.querySelectorAll('.e04-b05-notes p')].map(p=>p.textContent.trim());
-                    const scene=dialog.querySelector('.e04-b05-scene')?.getBoundingClientRect();
+                    const image=dialog.querySelector('.rc-b05-art img');
+                    const name=dialog.querySelector('.rc-b05-content h2')?.textContent?.trim()||'';
+                    const desc=dialog.querySelector('.rc-b05-description')?.textContent?.trim()||'';
+                    const notes=[...dialog.querySelectorAll('.rc-b05-main details p')].map(p=>p.textContent.trim());
+                    const scene=dialog.querySelector('.rc-b05-art')?.getBoundingClientRect();
                     const imgRect=image?.getBoundingClientRect();
                     const rect=dialog.getBoundingClientRect();
                     const g=window.__P2_QA__?.getGame?.();
-                    return {id,dialogId:dialog.dataset.e04B05HeroId,saveVersion:g?.version,
-                        nativeName,nativeDesc,name,desc,notesMatch:JSON.stringify(notes)===JSON.stringify(nativeNotes),
+                    return {id,dialogId:dialog.dataset.heroId,saveVersion:g?.version,
+                        nativeName,nativeDesc,name,desc,notesMatch:notes.length===2 && notes[0]===readout.note && !!notes[1] && !!desc && name===readout.name,
                         artMatches:!!expected&&!!image&&image.src===expected,
                         artLoaded:!!image&&image.complete&&image.naturalWidth>0&&image.naturalHeight>0,
                         objectFit:image?getComputedStyle(image).objectFit:null,
@@ -496,7 +502,8 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             &&imgRect.right<=scene.right+1&&imgRect.bottom<=scene.bottom+1,
                         withinViewport:rect.left>=0&&rect.top>=0
                             &&rect.right<=innerWidth+1&&rect.bottom<=innerHeight+1,
-                        onlyClose:dialog.querySelectorAll('button').length===1
+                        controls:!!dialog.querySelector('.rc-b05-close') && dialog.querySelectorAll('footer button').length===2
+                            && !!dialog.querySelector('[data-b05-action="close"]') && !!dialog.querySelector('[data-b05-action="upgrade"],[data-b05-action="awaken"]')
                             &&dialog.querySelectorAll('[data-nlh-action],[data-nl-unified-recruit-id]').length===0,
                         width:rect.width,height:rect.height};
                 }""")
@@ -508,28 +515,25 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                         and b05_geometry["notesMatch"] and b05_geometry["artMatches"]
                         and b05_geometry["artLoaded"] and b05_geometry["objectFit"]=="contain"
                         and b05_geometry["artContained"] and b05_geometry["withinViewport"]
-                        and b05_geometry["onlyClose"]
+                        and b05_geometry["controls"]
                         and b05_geometry["width"]>=840 and b05_geometry["height"]>=400):
                     raise RuntimeError("B05 skill source/ID-art/read-only regression: "+str(b05_geometry))
-                shot("B05-chien-phap", "dialog.e04-b05-skill[open]")
-                skill_dialog.get_by_role("button",name="Đóng ✕").click()
+                shot("B05-chien-phap", "dialog#rc-b05-dialog[open]")
+                skill_dialog.get_by_role("button",name="Đóng chiến pháp").click()
+                if page.evaluate("()=>__P2_QA__.getGame().hero") != before_skill:
+                    raise RuntimeError("B05 preview mutated heroes")
                 if skill_dialog.is_visible():
                     raise RuntimeError("B05 skill modal did not close")
                 if not focus_screen.locator('[data-nlh-system-body="hero"]').is_visible():
                     raise RuntimeError("B03 native overview must remain visible after closing optional skill details")
                 def open_hero_system(system):
-                    parent = {"rewards":"training","specialWeapon":"equipment","commander":"troops","inheritance":"awakening","destiny":"awakening"}.get(system)
+                    from nl_hero_ui_routes import open_hero_group
                     if system == "formation":
                         # Compatibility view retained; normal deployment uses the dock.
                         page.evaluate("()=>__NL_HERO_SYSTEMS_QA__.selectSystem('formation')")
                         page.wait_for_selector('.nlh-root[data-premium-system="formation"]:visible')
                         return
-                    button = page.locator(f'.nlh-system-button[data-nlh-target="{system}"]:visible')
-                    if not button.count() and parent:
-                        page.locator(f'[data-hero-ux-group-button][data-nlh-target="{parent}"]').click()
-                        button.first.wait_for(state="visible",timeout=10000)
-                    button.first.click()
-                    page.wait_for_selector('.nlh-root[data-premium-system="'+system+'"]:visible')
+                    open_hero_group(page,system)
                 systems = ["hero","training","troops","commander","specialWeapon","inheritance","destiny","equipment","formation","rewards","awakening"]
                 for system in systems:
                     open_hero_system(system)

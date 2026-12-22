@@ -21,7 +21,10 @@ def capture_pose(page,sid,actual,dest):
   page.wait_for_function(ready,arg=[sid,actual],timeout=15000)
   # Freeze the native preview clock at attack_contact. The renderer's 120 ms
   # paint timer may continue, but every repaint now uses the same pose/frame.
-  frozen=page.evaluate("""()=>{const n=performance.now();if(Object.prototype.hasOwnProperty.call(performance,'now'))throw Error('preview clock already overridden');Object.defineProperty(performance,'now',{configurable:true,value:()=>n});return n;}""")
+  frozen=page.evaluate("""()=>{const canvas=document.querySelector('.nl-a02-stage canvas[data-a02-troop-id]');
+   const n=Number(canvas?.dataset.a02PaintTime);
+   if(!Number.isFinite(n))throw Error('Missing native frame timestamp');
+   if(Object.prototype.hasOwnProperty.call(performance,'now'))throw Error('preview clock already overridden');Object.defineProperty(performance,'now',{configurable:true,value:()=>n});return n;}""")
   try:
    before=page.evaluate(ready,[sid,actual])
    if not before:continue

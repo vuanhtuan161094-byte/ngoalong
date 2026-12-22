@@ -1219,7 +1219,7 @@ function nlhSystemBody(system,id,stats=null){
   const troop=nlhCurrentTroop(id),levelCap=nlhHeroCap(id),train=nlhTrainQuote(id);
   const mobile=typeof nlMobileHeroApi!=='undefined'?nlMobileHeroApi?.skill(id):null;
   const quality=typeof nlMobileHeroApi!=='undefined'?nlMobileHeroApi?.quality(id)?.growth?.qn:null;
-  const skillName=nlhUXSkillReadout(id).name;
+  const skill=nlhUXSkillReadout(id),skillName=skill.name;
   const gear=game.gear?.[id]||{};
   const slots=Object.entries(SLOT_NAME||{}).map(([slot,label])=>{const uid=slot==='banner'?(gear.artifact??gear.banner):gear[slot],item=(game.items||[]).find(x=>uid!=null&&String(x.uid)===String(uid)),base=item&&EQUIPMENT[item.base],art=base&&window.__NL_ITEM_ART__?.equipmentBinding(base,item.base),name=base?.name||'Trống',level=item?Math.max(1,Number(item.lv)||1):0;return {slot,label,item,base,art,name,level};});
   const gearCount=slots.filter(x=>x.item&&x.base).length;
@@ -1229,10 +1229,10 @@ function nlhSystemBody(system,id,stats=null){
   const stat=(label,value,key)=>'<div class="nlh-hero-stat" data-hero-stat="'+key+'" title="'+hsEsc(label+' · '+value)+'"><small><img alt="" width="16" height="16" style="vertical-align:middle;margin-right:3px" src="'+window.__NL_C6__.icons['TIP_'+marks[key]]+'">'+label+'</small><b>'+hsEsc(String(value))+'</b></div>';
   const trainCost=nlhCostText(train.cost,{}),need=Math.max(1,d.level*90),xp=Math.max(0,d.xp||0);
   return '<div class="nlh-hero-overview" data-nlh-hero-summary="'+hsEsc(id)+'"><div class="nlh-section-head"><span>'+hsEsc(h.name)+'</span><span class="nlh-status">'+hsEsc(quality||h.rarity||h.grade||'Võ tướng')+'</span></div>'+
-   '<div class="nlh-hero-power"><div><small>LỰC CHIẾN</small><strong>'+nlhFmt(d.power)+'</strong></div><span>Cấp '+d.level+'/'+levelCap+' · '+hsEsc(troop.name)+'</span></div>'+
+   '<div class="nlh-hero-power"><div><small>LỰC CHIẾN</small><strong>'+nlhFmt(d.power)+'</strong></div><span>Cấp '+d.level+'/'+levelCap+' · '+hsEsc(nlhDeployTroopName(id))+'</span></div>'+
    '<div class="nlh-overview-meta"><span>Quân <b>'+nlhFmt(d.troops)+'</b></span><span>Binh lực <b>'+nlhFmt(d.combat.maxHp)+'</b></span><span>Tốc <b>'+nlhFmt(d.combat.speed)+'</b></span><span>KN <b>'+nlhFmt(xp)+'/'+nlhFmt(need)+'</b></span></div>'+
    '<div class="nlh-hero-stat-grid">'+stat('Chỉ Huy',nlhFmt(d.lead),'lead')+stat('Võ Lực',nlhFmt(d.atk),'war')+stat('Trí Lực',nlhFmt(d.int),'int')+stat('Vật Công',nlhFmt(d.combat.atk),'atk')+stat('Pháp Công',nlhFmt(d.combat.catk),'catk')+stat('Mưu Công',nlhFmt(d.combat.matk),'matk')+stat('Vật Phòng',nlhFmt(d.combat.def),'def')+stat('Pháp Phòng',nlhFmt(d.combat.tdef),'tdef')+stat('Mưu Phòng',nlhFmt(d.combat.mdef),'mdef')+'</div>'+
-   '<section class="nlh-overview-skill" aria-label="Chiến pháp '+hsEsc(skillName)+'"><div class="rc-b05-entry"><b>'+hsEsc(skillName)+'</b><button type="button" class="nlh-button" data-nlh-action="skillDetail" title="Xem hiệu lực và điều kiện phát triển">Chi tiết</button></div></section>'+gearPreview+
+   '<section class="nlh-overview-skill" aria-label="Chiến pháp '+hsEsc(skillName)+'"><div class="rc-b05-entry"><div><b>'+hsEsc(skillName)+'</b>'+(skill.mechanics?'<div class="rc-skill-effect">'+hsEsc(skill.mechanics)+'</div>':'')+'</div><button type="button" class="nlh-button" data-nlh-action="skillDetail" title="Xem hiệu lực và điều kiện phát triển">Chi tiết</button></div><div class="rc-training-quote">'+(d.level>=levelCap?'Đã đạt giới hạn cấp':(nlhCanPay(train.cost,{})?'Huấn luyện một lần':'Chưa đủ để huấn luyện')+' · '+hsEsc(trainCost))+'</div></section>'+gearPreview+
    '<div class="nlh-hero-actions"><button class="nlh-button" data-nlh-action="trainBatch" data-nlh-count="1" title="'+hsEsc('Chi phí: '+trainCost)+'" aria-label="'+hsEsc('Huấn luyện · '+trainCost)+'" '+(d.level>=levelCap||battle||!nlhCanPay(train.cost,{})?'disabled':'')+'>Huấn luyện</button><button class="nlh-button secondary" data-nlh-action="system" data-nlh-target="troops">Binh chủng</button><button class="nlh-button secondary" data-nlh-action="system" data-nlh-target="awakening">Giác ngộ</button><button class="nlh-button secondary" data-tab="formation">Bày trận</button></div></div>';
  }
  if(system==='training'){
@@ -1394,13 +1394,30 @@ function btMap(a){
 function btSync(root){
  const s=btStates.get(root);if(!s||!nlhSideBattleCards(root))return;
  const key=s.pinned||s.hover||'',u=btUnit(key),a=window.__NL_BT_ACTION__?.()||null;
- root.querySelectorAll('.nl-battle-hero-tile[data-bt-key]').forEach(x=>{const sel=!!u&&x.dataset.btKey===key;x.classList.toggle('bt-focused',sel);x.setAttribute('aria-pressed',String(sel));});
- s.panel.hidden=!u;if(u){const h=btCard(u);if(s.body.innerHTML!==h)s.body.innerHTML=h;s.panel.dataset.btKey=key;}else delete s.panel.dataset.btKey;
- const line=a?(a.actor+' · '+a.name+' · '+(a.targets.length?a.targets.length+' đạo quân tác động':'Chưa có tác động ghi nhận')):'Rê chuột / nhấp đạo quân hoặc chân dung để xem chi tiết';
- const h='<div class="nlux-action-copy"><small>'+(a?'LƯỢT ĐÁNH VỪA GHI NHẬN':'QUÂN TÌNH')+'</small><b>'+hsEsc(line)+'</b></div>'+btMap(a);if(s.action.innerHTML!==h)s.action.innerHTML=h;
+ if(s.panel.hidden!==!u)s.panel.hidden=!u;
+ if(u){
+  const card=btCard(u);
+  if(card!==s.card){s.body.innerHTML=card;s.card=card;}
+  if(s.panel.dataset.btKey!==key)s.panel.dataset.btKey=key;
+ }else if(s.panel.dataset.btKey)delete s.panel.dataset.btKey;
+
+ const hits=new Map(a?.targets.map(t=>[t.team+':'+t.slot,t.role]));
+ const roles={damage:'Trúng đòn',heal:'Hồi phục',support:'Hỗ trợ'};
+ const names=Array.from(hits,([id,role])=>roles[role]+': '+(btUnit(id)?.name||'Ô '+(Number(id.split(':')[1])+1)));
+ const line=a?[a.actor,a.name,names.length>2?names.length+' đạo quân tác động':names.join(' · ')].filter(Boolean).join(' · '):'Chọn đạo quân hoặc chân dung để xem chi tiết';
+ const receipt='<div class="nlux-action-copy"><small>'+(a?'DIỄN BIẾN':'QUÂN TÌNH')+'</small><b>'+hsEsc(line)+'</b></div>'+btMap(a);
+ if(s.receipt!==receipt){s.action.innerHTML=receipt;s.receipt=receipt;}
  for(const tile of root.querySelectorAll('.nl-battle-hero-tile[data-bt-key]')){
-  const acting=String(!!a&&tile.dataset.btKey===a.actorKey);if(tile.dataset.nluxActing!==acting)tile.dataset.nluxActing=acting;
+  const id=tile.dataset.btKey,selected=!!u&&id===key,acting=String(id===a?.actorKey);
+  if(tile.getAttribute('aria-pressed')!==String(selected)){
+   tile.classList.toggle('bt-focused',selected);
+   tile.setAttribute('aria-pressed',String(selected));
+  }
+  if(tile.dataset.nluxActing!==acting)tile.dataset.nluxActing=acting;
+  const hit=hits.get(id)||'';
+  if(tile.dataset.btHit!==hit)tile.dataset.btHit=hit;
  }
+
 }
 window.__NL_BT_FOCUS__=()=>{const root=document.querySelector('#battle-mount .battle-window'),s=root&&btStates.get(root);return s?.pinned||s?.hover||'';};
 function btBind(root){
@@ -1408,20 +1425,24 @@ function btBind(root){
  const wrap=root.querySelector('.battle-canvas-wrap'),canvas=wrap?.querySelector('canvas');if(!canvas)return;
  let s=btStates.get(root);
  if(!s||s.canvas!==canvas){
+  // A remounted canvas must not leave handlers pinned to the previous frame.
+  if(s){s.listeners.abort();s.panel.remove();s.action.remove();}
+  const listeners=new AbortController();
+  const listen=(node,type,fn)=>node.addEventListener(type,fn,{signal:listeners.signal});
   const panel=document.createElement('aside');panel.className='bt-unit-inspector';panel.hidden=true;panel.setAttribute('aria-label','Chi tiết đạo quân');
   const close=document.createElement('button');close.type='button';close.className='bt-close';close.textContent='×';close.setAttribute('aria-label','Đóng chi tiết đạo quân');
   const body=document.createElement('div');body.className='bt-unit-body';panel.append(close,body);
   const action=document.createElement('div');action.className='bt-action-receipt';wrap.append(panel);root.append(action);
-  s={canvas,panel,body,action,hover:'',pinned:''};btStates.set(root,s);
-  close.addEventListener('click',()=>{s.pinned=s.hover='';btSync(root);});
+  s={listeners,canvas,panel,body,action,hover:'',pinned:''};btStates.set(root,s);
+  listen(close,'click',()=>{s.pinned=s.hover='';btSync(root);});
   const pick=e=>{const r=canvas.getBoundingClientRect(),w=1056,h=480,scale=Math.min(r.width/w,r.height/h);if(!scale)return '';return window.__NL_BT_PICK__?.((e.clientX-r.left-(r.width-w*scale)/2)/scale,(e.clientY-r.top-(r.height-h*scale)/2)/scale)||'';};
-  canvas.addEventListener('pointermove',e=>{const key=pick(e);if(s.hover!==key){s.hover=key;canvas.style.cursor=key?'pointer':'';btSync(root);}});
-  canvas.addEventListener('pointerleave',()=>{s.hover='';btSync(root);});
-  canvas.addEventListener('click',e=>{s.pinned=s.hover=pick(e);btSync(root);});
-  root.addEventListener('pointerover',e=>{const x=e.target.closest?.('.nl-battle-hero-tile[data-bt-key]');if(x){s.hover=x.dataset.btKey;btSync(root);}});
-  root.addEventListener('pointerout',e=>{const x=e.target.closest?.('.nl-battle-hero-tile[data-bt-key]');if(x&&!x.contains(e.relatedTarget)){s.hover='';btSync(root);}});
-  root.addEventListener('click',e=>{const x=e.target.closest?.('.nl-battle-hero-tile[data-bt-key]');if(x){s.pinned=s.pinned===x.dataset.btKey?'':x.dataset.btKey;s.hover='';btSync(root);}});
-  root.addEventListener('keydown',e=>{const x=e.target.closest?.('.nl-battle-hero-tile[data-bt-key]');if(x&&['Enter',' '].includes(e.key)){e.preventDefault();x.click();}else if(e.key==='Escape'){s.pinned=s.hover='';btSync(root);}});
+  listen(canvas,'pointermove',e=>{const key=pick(e);if(s.hover!==key){s.hover=key;canvas.style.cursor=key?'pointer':'';btSync(root);}});
+  listen(canvas,'pointerleave',()=>{s.hover='';btSync(root);});
+  listen(canvas,'click',e=>{s.pinned=s.hover=pick(e);btSync(root);});
+  listen(root,'pointerover',e=>{const x=e.target.closest?.('.nl-battle-hero-tile[data-bt-key]');if(x){s.hover=x.dataset.btKey;btSync(root);}});
+  listen(root,'pointerout',e=>{const x=e.target.closest?.('.nl-battle-hero-tile[data-bt-key]');if(x&&!x.contains(e.relatedTarget)){s.hover='';btSync(root);}});
+  listen(root,'click',e=>{const x=e.target.closest?.('.nl-battle-hero-tile[data-bt-key]');if(x){s.pinned=s.pinned===x.dataset.btKey?'':x.dataset.btKey;s.hover='';btSync(root);}});
+  listen(root,'keydown',e=>{const x=e.target.closest?.('.nl-battle-hero-tile[data-bt-key]');if(x&&['Enter',' '].includes(e.key)){e.preventDefault();x.click();}else if(e.key==='Escape'){s.pinned=s.hover='';btSync(root);}});
  }
  btSync(root);
 }
@@ -1550,6 +1571,20 @@ if(typeof renderSidebar==='function'){
 
 // R1: only the visible semantic page has heavy portrait/army detail.
 const nlhDeployTroopLabels={infantry:'Bộ binh',spear:'Thương binh',cavalry:'Kỵ binh',archer:'Cung binh',strategist:'Mưu sĩ',support:'Hỗ trợ',drum:'Cổ Vũ Sĩ',dancer:'Vũ Nữ'};
+// Preview only. Formation and losses stay with the active Save/P2 resolver.
+function nlhFormationAdvice(slots,heroes,roster){
+ const deployed=slots.filter(id=>id&&heroes[id]);
+ if(!deployed.length)return ['Chưa có quân','Chọn tướng dự bị rồi chọn ô xuất trận.'];
+ const thin=deployed.find(id=>heroes[id].troops<30);
+ if(thin)return ['Thiếu quân',nlhHero(thin).name+' có dưới 30 quân. Bổ sung quân trước khi xuất trận.'];
+ if(deployed.length<5 && roster.some(id=>heroes[id]?.troops>=30&&!deployed.includes(id)))
+  return ['Còn chỗ xuất trận','Có tướng dự bị đủ quân. Chọn tướng rồi chọn ô trống.'];
+ const rows=[0,0,0],cols=[0,0,0];
+ slots.forEach((id,i)=>{if(id&&heroes[id]){rows[Math.floor(i/3)]++;cols[i%3]++;}});
+ if(cols.includes(3))return ['Ba tướng cùng cột','Đòn đánh dọc có thể trúng cả ba. Thử chuyển một tướng sang cột khác.'];
+ if(rows.includes(3))return ['Ba tướng cùng hàng','Đòn đánh ngang có thể trúng cả ba. Thử chuyển một tướng sang hàng khác.'];
+ return ['Xem tầm đánh','Chọn tướng để xem phạm vi đánh thường và chiến pháp.'];
+}
 function nlhDeployTroopName(id){const raw=nlhCurrentTroop(id).name;return nlhDeployTroopLabels[raw]||raw;}
  // Presentation aliases only. Preserve the native profile name for specific troop branches.
  const nlhWarTroopAliases=Object.freeze({'Bộ':'Bộ binh','Kỵ':'Kỵ binh','Cung':'Cung binh','Thương':'Thương binh','Mưu':'Mưu sĩ','Trống':'Cổ Vũ Sĩ','Vũ':'Vũ Nữ'});
@@ -1945,7 +1980,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-war-plan
   }
   if(a.matches('.nlux-intel-skill'))return {heading:txt(a,'b'),meta:'Chiến pháp của tướng đang chọn',rows:[['Phạm vi',txt(a,':scope>span')],['Nguồn',a.querySelector('.war-skill-origin')?.getAttribute('title')||''],['Sĩ khí',txt(a,'.war-skill-origin'),'morale']],note:'Sơ đồ chỉ minh họa phạm vi. P2 xác định mục tiêu và hiệu quả thực tế.'};
   if(a.matches('.war-intel-troop'))return {heading:'Đánh thường',note:txt(a,'span')};
-  if(a.matches('.e01-provenance'))return {heading:'Hệ số P2 hiện hành',note:'Chưa có cấp trận riêng. Trận hình sử dụng các hệ số native đã có.'};
+  if(a.matches('.e01-provenance'))return {heading:'Hiệu quả trận pháp',note:'Đổi trận pháp để so sánh chỉ số. Xếp theo mẫu để thay vị trí các tướng.'};
   const row=help.find(([s])=>a.matches(s));return row?{heading:row[1],note:row[2]+(a.disabled?' Thao tác hiện không khả dụng.':''),tone:a.disabled?'warn':'gold'}:null;
  }
  function hide(){
@@ -2210,7 +2245,7 @@ if(nlhPreviousFormation)renderFormation=function(){
    const compact=document.createElement('div');compact.className='war-plan-strip';compact.append(side.querySelector('.e01-mini-wrap'),side.querySelector('.e01-formation-choice'));sh.after(compact);
    compact.querySelector('.e01-mini-wrap h3').textContent='Vị trí mẫu';
    compact.querySelector('.e01-mini-wrap>p').textContent='Viền: mẫu · nền: quân';
-   const sectionTitle=side.querySelector(':scope>h3.e01-section-title');sectionTitle.textContent='Hiệu quả P2';
+   const sectionTitle=side.querySelector(':scope>h3.e01-section-title');sectionTitle.textContent='Lợi thế và đánh đổi';
    const detail=side.querySelector('.e01-formation-desc');detail.title=detail.textContent;
    // Keep the selected hero's controls in view. Native formation nodes remain
    // available behind a real disclosure, expanded on the unselected board.
@@ -2278,7 +2313,8 @@ if(nlhPreviousFormation)renderFormation=function(){
     shell.dataset.warSelected=id;
    }
   }else{
-   rebuildIntel.innerHTML=warDesktop?'<div class="nlux-intel-empty war-intel-empty-compact">'+nlhWarIcon('troop')+'<b>Chọn võ tướng</b><span>Chạm tướng hoặc trận vị để xem chiến thuật.</span></div>':'<div class="nlux-intel-empty"><b>Chưa chọn tướng</b><span>Chọn một võ tướng hoặc trận vị có quân. Di chuyển, đổi chỗ và rút tướng đều dùng đội hình hiện tại.</span></div>';
+   const [heading,advice]=nlhFormationAdvice(game.slots,game.hero,game.roster);
+   rebuildIntel.innerHTML=warDesktop?'<div class="nlux-intel-empty war-intel-empty-compact" role="status">'+nlhWarIcon('troop')+'<b>'+hsEsc(heading)+'</b><span>'+hsEsc(advice)+'</span></div>':'<div class="nlux-intel-empty"><b>Chưa chọn tướng</b><span>Chọn một võ tướng hoặc trận vị có quân. Di chuyển, đổi chỗ và rút tướng đều dùng đội hình hiện tại.</span></div>';
   }
  }
  const pageSize=innerHeight<700?4:6,defer=e01Desktop&&(buttons.length>pageSize||warDesktop);
@@ -2304,7 +2340,7 @@ if(nlhPreviousFormation)renderFormation=function(){
  if(warDesktop){
   // Secondary facts remain available to keyboard and mouse; no new controls.
   for(const el of shell.querySelectorAll('.e01-modifier,.nlux-deploy-summary>span,.nlux-intel-skill,.war-intel-troop,.e01-provenance'))el.tabIndex=0;
-  const provenance=shell.querySelector('.e01-provenance');if(provenance)provenance.textContent='Hệ số P2 hiện hành';
+  const provenance=shell.querySelector('.e01-provenance');if(provenance)provenance.textContent='Áp dụng cho toàn đội';
  }
  old.replaceWith(shell);
  const serializeStart=performance.now(),composed=t.innerHTML;
@@ -2476,7 +2512,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rcMenuOpen)rcSetMen
 const nlhPriorHeroes=renderHeroes;renderHeroes=function(){return renderNlhHeroScreen();};
 const nlhPriorRender=render;render=function(){nlhSyncBattleResult();const out=nlhPriorRender.apply(this,arguments);nlhSyncBattleResult();return out;};
 const nlhBattleMount=document.getElementById('battle-mount');if(nlhBattleMount&&typeof MutationObserver==='function')new MutationObserver(nlhSyncBattleResult).observe(nlhBattleMount,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
-if(window.__P2_ENABLE_QA__)window.__NL_HERO_SYSTEMS_QA__=Object.freeze({config:NL_HS,v2Groups:()=>NLH_UX_GROUPS.map(g=>({id:g.id,systems:[...g.systems]})),v2RecruitRows:()=>nlhRecruitRows().map(h=>({id:h.id,adapter:h.adapter,method:h.method,ready:h.ready,enabled:h.enabled,legacyRoute:h.legacyRoute})),state:()=>structuredClone(nlhsState()),selectHero:nlhSelectHero,selectSystem:nlhSelectSystem,setArtMode:nlhSetArtMode,upgrade:nlhUpgrade,pickDestiny:nlhPickDestiny,stats:nlhHeroStats,combatGrowth:nlhCombatGrowth,sourceModifiers:nlhSourceModifiers,c05Audit:nlhC05Audit,c05Coverage:nlhC05Coverage,c06Audit:nlhC06Audit,c06Coverage:nlhC06Coverage,c07Audit:nlhC07Audit,c07Coverage:nlhC07Coverage,sourceUpgrade:nlhSourceUpgrade,sourceEquip:nlhSourceEquip,sourceQuote:nlhSourceQuote,trainBatch:nlhTrainBatch,trainQuote:nlhTrainQuote,skillUpgrade:nlhSkillUpgrade,skillDescriptor:nlhSkillDescriptor,ancientUpgrade:nlhAncientUpgrade,illusionChoose:nlhIllusionChoose,materialBuy:nlhMaterialBuy,unit:(id,slot=0,stage=1)=>p2Unit(id,'p',slot,stage),art:id=>({portrait:!!nlhArt(id).portrait,splash:!!nlhArt(id).splash,character:!!nlhArt(id).character}),artCoverage:()=>{const ids=Object.keys(HEROES).sort();return {total:ids.length,missingPortrait:ids.filter(id=>!NL_HS_ART[id]?.portrait).map(id=>({id,name:HEROES[id].name})),missingCharacter:ids.filter(id=>!NL_HS_ART[id]?.character).map(id=>({id,name:HEROES[id].name}))};},render:renderNlhHeroScreen,materials:()=>structuredClone(nlhsState().materials)});
+if(window.__P2_ENABLE_QA__)window.__NL_HERO_SYSTEMS_QA__=Object.freeze({config:NL_HS,skillReadout:nlhUXSkillReadout,v2Groups:()=>NLH_UX_GROUPS.map(g=>({id:g.id,systems:[...g.systems]})),v2RecruitRows:()=>nlhRecruitRows().map(h=>({id:h.id,adapter:h.adapter,method:h.method,ready:h.ready,enabled:h.enabled,legacyRoute:h.legacyRoute})),state:()=>structuredClone(nlhsState()),selectHero:nlhSelectHero,selectSystem:nlhSelectSystem,setArtMode:nlhSetArtMode,upgrade:nlhUpgrade,pickDestiny:nlhPickDestiny,stats:nlhHeroStats,combatGrowth:nlhCombatGrowth,sourceModifiers:nlhSourceModifiers,c05Audit:nlhC05Audit,c05Coverage:nlhC05Coverage,c06Audit:nlhC06Audit,c06Coverage:nlhC06Coverage,c07Audit:nlhC07Audit,c07Coverage:nlhC07Coverage,sourceUpgrade:nlhSourceUpgrade,sourceEquip:nlhSourceEquip,sourceQuote:nlhSourceQuote,trainBatch:nlhTrainBatch,trainQuote:nlhTrainQuote,skillUpgrade:nlhSkillUpgrade,skillDescriptor:nlhSkillDescriptor,ancientUpgrade:nlhAncientUpgrade,illusionChoose:nlhIllusionChoose,materialBuy:nlhMaterialBuy,unit:(id,slot=0,stage=1)=>p2Unit(id,'p',slot,stage),art:id=>({portrait:!!nlhArt(id).portrait,splash:!!nlhArt(id).splash,character:!!nlhArt(id).character}),artCoverage:()=>{const ids=Object.keys(HEROES).sort();return {total:ids.length,missingPortrait:ids.filter(id=>!NL_HS_ART[id]?.portrait).map(id=>({id,name:HEROES[id].name})),missingCharacter:ids.filter(id=>!NL_HS_ART[id]?.character).map(id=>({id,name:HEROES[id].name}))};},render:renderNlhHeroScreen,materials:()=>structuredClone(nlhsState().materials)});
 })();
 // === END NL-HERO-SYSTEMS-V1 ===
 

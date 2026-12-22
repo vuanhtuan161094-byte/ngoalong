@@ -1014,6 +1014,7 @@ function paintWarTroopShowcase(c,ctx,appearance,model){
     else if(premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y,h,i,now,'p')){painted++;actualPose=String(premiumArt.motion(v,now,i,'p').frame);}
    }
    c.dataset.a02Painted=String(painted);c.dataset.a02ActualPose=actualPose;
+   if(window.__P2_ENABLE_QA__)c.dataset.a02PaintTime=String(now);
    if(note){const label=original?'Đội hình 3 × 3':'Đội hình tham chiếu';note.title=original?'Nguồn sprite: '+original.pack:'Sprite tham chiếu theo loại và bậc';if(note.textContent!==label)note.textContent=label;}
   }
   c.dataset.a02ArtBinding=binding;c.dataset.a02ArtModel=modelId;
@@ -1125,9 +1126,10 @@ window.__NL_BT_PICK__=(x,y)=>{
  return best;
 };
 window.__NL_BT_ACTION__=()=>{
- const c=battle?.current;if(!c?.attacker)return null;const event=recordedFrames.get(c),targets=new Map();
- for(const h of displayHits(c)){const u=h.target;if(!u)continue;const key=u.team+':'+u.slot,role=hitRole(h);if(!targets.has(key)||role==='damage')targets.set(key,{team:u.team,slot:u.slot,role});}
- return {actorKey:c.attacker.team+':'+c.attacker.slot,actor:String(c.attacker.name||event?.actor||''),name:String(event?.skill||c.skill||(event?.mode==='drum'?'Cổ vũ':event?.mode==='stunned'?'Mất lượt':'Đánh thường')),targets:[...targets.values()]};
+ const c=battle?.current;if(!c?.attacker)return null;const event=recordedFrames.get(c);
+ // One classification for battlefield, miniature maps and the portrait strip.
+ const targets=targetRoles(c).map(({target,role})=>({team:target.team,slot:target.slot,role}));
+ return {actorKey:c.attacker.team+':'+c.attacker.slot,actor:String(c.attacker.name||event?.actor||''),name:String(event?.skill||c.skill||(event?.mode==='drum'?'Cổ vũ':event?.mode==='stunned'?'Mất lượt':'Đánh thường')),targets};
 };
 function btDrawIdentity(ctx,u,pos){
  if(!document.querySelector('.nl-side-battle-cards')||battle?.nlContentC?.kind==='naval')return;

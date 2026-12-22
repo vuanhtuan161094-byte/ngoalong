@@ -40,8 +40,12 @@
   const dir=team==='e'?-1:1,wide=model.mountedVisual||model.family==='cavalry';
   // R8 desktop: restore nine presentation figures without changing logical slots.
   if(desktop){
-   const step=wide?46:43,depth=38;
-   return [-1,0,1].flatMap(r=>[-1,0,1].map(col=>[(col*step+(wide?0:r*3))*dir,r*depth])).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+   // Tall staffs intersect adjacent ranks. Stagger the central file in depth
+   // without shrinking a figure or exceeding the existing ±46px footprint.
+   const stagger=['STR01','STR02','STR03'].includes(model.id);
+   const step=wide?46:stagger?37:43,depth=38;
+   const shift=r=>wide?0:stagger?(r?-9:9):r*3;
+   return [-1,0,1].flatMap(r=>[-1,0,1].map(col=>[(col*step+shift(r))*dir,r*depth])).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
   }
   // Narrow screen: nine presentation-only figures per squad. Keep the formation
   // footprint inside the native 112 x 110 slot pitch. A smaller cel and

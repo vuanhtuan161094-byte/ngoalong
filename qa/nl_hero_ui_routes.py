@@ -13,7 +13,7 @@ def leave_tavern(page):
 
 def open_hero_group(page, system):
     leave_tavern(page)
-    parent = {'rewards':'training','specialWeapon':'equipment','commander':'troops','destiny':'inheritance'}.get(system)
+    parent = {'hero':'training','rewards':'training','specialWeapon':'equipment','commander':'troops','destiny':'inheritance'}.get(system)
     button = page.locator(f'.nlh-root .nlh-system-button[data-nlh-target="{system}"]:visible')
     if not button.count() and parent:
         page.locator(f'[data-hero-ux-group-button][data-nlh-target="{parent}"]:visible').click(timeout=10000)
