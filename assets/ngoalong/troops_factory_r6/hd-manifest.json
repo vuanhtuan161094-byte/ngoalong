@@ -1,0 +1,91 @@
+{
+  "base": "593310b470962be9b6d11aff11deaa1b356d9b84",
+  "status": "RUNTIME_VISUAL_CANDIDATE",
+  "source_archives": {
+    "tier5": "8797724c7e560f7359be21660fa5ce03c52046f749edbc25cbbbb06c4b87236b",
+    "tier6_7": "1021916c438e0749ffff0a1cd9ae6a5cf1ed9b6a0e687fc00ac362c49bab0494"
+  },
+  "pairs": 76,
+  "files": [
+    {
+      "name": "hd-tier5-00.json",
+      "bytes": 198282,
+      "sha256": "6ebe49476932ec6a146f09efa19f4854c82bb2a31e6854a6947e341c06a398ae"
+    },
+    {
+      "name": "hd-tier5-01.json",
+      "bytes": 164695,
+      "sha256": "1e8adb002ed7580773ff18cf272068cb598e05f0f454aee6c8557734c2f58106"
+    },
+    {
+      "name": "hd-tier5-02.json",
+      "bytes": 154490,
+      "sha256": "a821b667310eb2a7566f01c3aab945db64fd2e4c9c96abeba794b469aa7478a0"
+    },
+    {
+      "name": "hd-tier5-03.json",
+      "bytes": 184645,
+      "sha256": "939924b85de21993a24460ed1577440a29288b2e26f3d0fca285764ae4dc889a"
+    },
+    {
+      "name": "hd-tier5-04.json",
+      "bytes": 169500,
+      "sha256": "06fbd885d6220261a48126bc0936e0c6e28daf477cc430cdeb0e602b97b39723"
+    },
+    {
+      "name": "hd-tier5-05.json",
+      "bytes": 188827,
+      "sha256": "1971ca339f7832f0df5ccc80158911c3540eb857d5ce9a8673062b09a18b86f2"
+    },
+    {
+      "name": "hd-tier5-06.json",
+      "bytes": 164055,
+      "sha256": "34c85072b67ac909052f7b154151d0f6781fd833175337ece281d0f98ed3a767"
+    },
+    {
+      "name": "hd-tier6-00.json",
+      "bytes": 117171,
+      "sha256": "0dc3567a4f92cf0b653f25596295616cf795397412144bdda820436b1abe1167"
+    },
+    {
+      "name": "hd-tier6-01.json",
+      "bytes": 101294,
+      "sha256": "510f915170be24b75bd89255414f9e98370959049da8c405695a4c2e94f3b187"
+    },
+    {
+      "name": "hd-tier6-02.json",
+      "bytes": 133819,
+      "sha256": "8f55abf256b247a1708955326d4ab6feece50a9f10a24fd3b88ebdb5817a04bf"
+    },
+    {
+      "name": "hd-tier6-03.json",
+      "bytes": 115151,
+      "sha256": "5c7d86e27cef4e101ed7a181187efc88fb47c784fb1e8b055b53afe0c9b3a148"
+    },
+    {
+      "name": "hd-tier6-04.json",
+      "bytes": 133539,
+      "sha256": "81ba2d953e413cbdcdad5bf7ee2d6b21878e0ffd259e725e6f10b25478546416"
+    },
+    {
+      "name": "hd-tier6-05.json",
+      "bytes": 134861,
+      "sha256": "f96db1100f52201db8815dc171fc833a32d471739186867b0a13275ed93418c3"
+    },
+    {
+      "name": "hd-tier6-06.json",
+      "bytes": 92148,
+      "sha256": "70e99c36f2ac70bcd4ed0e7e2ba0fe2a077c79906a1e6d1abdb5cbf405a05713"
+    },
+    {
+      "name": "hd-tier7-00.json",
+      "bytes": 147180,
+      "sha256": "a8dee669224ef799c6efcd74c1a83ac13ce8acbd803932567aec8671e20368e2"
+    },
+    {
+      "name": "hd-tier7-01.json",
+      "bytes": 68962,
+      "sha256": "c704d3e16aa7a3ad47691468b342890b9b98d5230fa010d1c8dc072ec6346a24"
+    }
+  ]
+}

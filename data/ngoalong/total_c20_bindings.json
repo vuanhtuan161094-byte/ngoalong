@@ -1,0 +1,681 @@
+{
+  "schema": 1,
+  "order": "zero-based",
+  "sheets": {
+    "Windows": {
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "columns": 4,
+      "rows": 3,
+      "cell": 480,
+      "height": 288,
+      "cells": [
+        {
+          "key": "dialog",
+          "index": 0,
+          "rect": [
+            4,
+            4,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "c1c3b108358ab457eb059d9beda988f2d5c39cc39d116345305b5bbbedd5da21"
+        },
+        {
+          "key": "roster",
+          "index": 1,
+          "rect": [
+            484,
+            4,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "34daa078831db7b30fc6860bb74aecb62a550b01988fbab28160478f7fc73dde"
+        },
+        {
+          "key": "equipment",
+          "index": 2,
+          "rect": [
+            964,
+            4,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "c7cca802d1eaff5ca777e7335ce594a94ba55ba28492722dfbed90ae37884fba"
+        },
+        {
+          "key": "details",
+          "index": 3,
+          "rect": [
+            1444,
+            4,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "56db4cac092b83f33af7792869bb39a322414630e12e42d4ccef451be1a041a3"
+        },
+        {
+          "key": "reward",
+          "index": 4,
+          "rect": [
+            4,
+            292,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "696367dd7912fdb575ae9f72d93bcb6cc26c0c956d5f0a44de11b34c031f5400"
+        },
+        {
+          "key": "combatReport",
+          "index": 5,
+          "rect": [
+            484,
+            292,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "7fcd7ac8214f7733c32c5aaf277cf316aaeb62232d046c07578c227e036259fa"
+        },
+        {
+          "key": "mission",
+          "index": 6,
+          "rect": [
+            964,
+            292,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "e49f196879877d23e4698be486932292753d183cb491b93c5bb01864d4900a7c"
+        },
+        {
+          "key": "mapLegend",
+          "index": 7,
+          "rect": [
+            1444,
+            292,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "b68fde74f8dd4d42b7a3e12e7bd0d4f719f81daef80ce7bb6d863b66d3bfe74b"
+        },
+        {
+          "key": "shop",
+          "index": 8,
+          "rect": [
+            4,
+            580,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "a0ab8fb88442451869d938553de4e9a08b504c0c265285634fa8370d700ed151"
+        },
+        {
+          "key": "skillInfo",
+          "index": 9,
+          "rect": [
+            484,
+            580,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "7812bf37c05ae5fb695abba40cd80cdf267d282c15b8c51abe834d4507d85940"
+        },
+        {
+          "key": "confirmation",
+          "index": 10,
+          "rect": [
+            964,
+            580,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "f7cfa6c81eddfa5c2aa53b784f542208192f57fa795edbdf6b1f86265bb27a47"
+        },
+        {
+          "key": "warning",
+          "index": 11,
+          "rect": [
+            1444,
+            580,
+            472,
+            280
+          ],
+          "slice": [
+            72,
+            72,
+            72,
+            72
+          ],
+          "mode": "fixed-header center-stretch",
+          "rgbaSha256": "7d562388b98727d92c4e7d3c7e34424bbbc5bb4753bb44ed9d17952899b934f2"
+        }
+      ]
+    },
+    "Tabs": {
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "columns": 4,
+      "rows": 3,
+      "cell": 360,
+      "height": 112,
+      "cells": [
+        {
+          "key": "primaryIdle",
+          "index": 0,
+          "rect": [
+            4,
+            4,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "b885335d6880cd56bcde94e488a84bfba03f3340016a54894f6aa52d58c37a20"
+        },
+        {
+          "key": "primaryHover",
+          "index": 1,
+          "rect": [
+            364,
+            4,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "a0a1aa4146ecdd281a4bfb6e14ed5fe431b869e3b9a0f19480aabe571204b070"
+        },
+        {
+          "key": "primarySelected",
+          "index": 2,
+          "rect": [
+            724,
+            4,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "9b39ee4d88090e028a1aa445d43984faf4cb32d56830352d0eac14f05e3ed249"
+        },
+        {
+          "key": "primaryDisabled",
+          "index": 3,
+          "rect": [
+            1084,
+            4,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "20af65a376721c933f42c514d09c67b20d4c7ac403379f0ff951b1ce2a868475"
+        },
+        {
+          "key": "subIdle",
+          "index": 4,
+          "rect": [
+            4,
+            116,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "a0b68c7d73b931b02fdfa84306f31c4436e156e2fe5f6409552eda9eabab6c07"
+        },
+        {
+          "key": "subHover",
+          "index": 5,
+          "rect": [
+            364,
+            116,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "160c1fe7ac3d5d122efce20ed6a9a3a4f90abc50cc545e1c24795b2309bccaca"
+        },
+        {
+          "key": "subSelected",
+          "index": 6,
+          "rect": [
+            724,
+            116,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "e09f64c9600a41bc3e76f9734fdb0b226115951f6a9ae7184cb7b6131cad2f7e"
+        },
+        {
+          "key": "subDisabled",
+          "index": 7,
+          "rect": [
+            1084,
+            116,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "3e4b43d27af1fcb7b84a37ab3678537f8c27d50de400860e462ecd9298f08806"
+        },
+        {
+          "key": "pageIdle",
+          "index": 8,
+          "rect": [
+            4,
+            228,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "213b1ed61b46a03d2938e971b8e35b21425ef7c4692e5e5e3acb5ed9ae7246be"
+        },
+        {
+          "key": "pageHover",
+          "index": 9,
+          "rect": [
+            364,
+            228,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "a8721dd1010d51012aad70178b914fe28f0dcd5b777a573ee6a187b73506f6c5"
+        },
+        {
+          "key": "pageSelected",
+          "index": 10,
+          "rect": [
+            724,
+            228,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "6d4dad03f3db6bf27ad415df39ad3a187b0d5a73d7224d58b478d9f5b2fb8a06"
+        },
+        {
+          "key": "pageDisabled",
+          "index": 11,
+          "rect": [
+            1084,
+            228,
+            352,
+            104
+          ],
+          "slice": [
+            44,
+            44,
+            44,
+            44
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "63244d2a4f5c274f57edba207140b5760d158cd86038e6c76fcd99316828bf38"
+        }
+      ]
+    },
+    "Widgets": {
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "columns": 4,
+      "rows": 3,
+      "cell": 360,
+      "height": 128,
+      "cells": [
+        {
+          "key": "searchInput",
+          "index": 0,
+          "rect": [
+            4,
+            4,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "d39cdbd1985551f8a82a8fe158ec56c03d426e7686fbbb0074a09d06b8c27923"
+        },
+        {
+          "key": "textInput",
+          "index": 1,
+          "rect": [
+            364,
+            4,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "b1f2d157071b20fdd7fe638483aa9a975e02d62e1d759ffd359d2bd6e2e7c7cf"
+        },
+        {
+          "key": "focusedInput",
+          "index": 2,
+          "rect": [
+            724,
+            4,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "1dabe049a459c6536e367d3d739674d0d6ab4d88ec678270434c30a0809fc469"
+        },
+        {
+          "key": "invalidInput",
+          "index": 3,
+          "rect": [
+            1084,
+            4,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "7db0dd82dad4450f16730a7b0c851e6d6012bf41394c3e72e7d5c091001d39e9"
+        },
+        {
+          "key": "dropdown",
+          "index": 4,
+          "rect": [
+            4,
+            132,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "e9acbaff0f356a017b1fa52c9d24c0fa97d5a67041617e3fffd4212999eac593"
+        },
+        {
+          "key": "dropdownOpen",
+          "index": 5,
+          "rect": [
+            364,
+            132,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "8e118d5e5dab71c25af0580ac85c737203a19747bd637d044e86672dd492dcb5"
+        },
+        {
+          "key": "notification",
+          "index": 6,
+          "rect": [
+            724,
+            132,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "1f9a782b9348d038f0d69aef027b85e17f6a473a58ef30201a7ad8b4e63fc280"
+        },
+        {
+          "key": "successToast",
+          "index": 7,
+          "rect": [
+            1084,
+            132,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "c6847bc2f538eecc067cfc4494a906e2ed1ba8251decb27b367165b5207620f5"
+        },
+        {
+          "key": "warningToast",
+          "index": 8,
+          "rect": [
+            4,
+            260,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "a333bfd98d8c811c2cd42a0ba9d2f54564f2808793852559743a06e6769f39ad"
+        },
+        {
+          "key": "emptySlot",
+          "index": 9,
+          "rect": [
+            364,
+            260,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "4f788db3c4faa15cf8237fc3fb43243c1809252375dbee056db940e3983b906b"
+        },
+        {
+          "key": "pendingSlot",
+          "index": 10,
+          "rect": [
+            724,
+            260,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "fb26ee453b97adfb07ac8126abb0908d506c9bdc30e2b495798d2b052fef8229"
+        },
+        {
+          "key": "selectedSlot",
+          "index": 11,
+          "rect": [
+            1084,
+            260,
+            352,
+            120
+          ],
+          "slice": [
+            42,
+            42,
+            42,
+            42
+          ],
+          "mode": "nine-slice",
+          "rgbaSha256": "4458186f9db78b64de6909a3c63022ad4000d536410962d1cad104c5de5034ba"
+        }
+      ]
+    }
+  }
+}

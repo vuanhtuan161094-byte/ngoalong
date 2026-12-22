@@ -1,19 +1,12 @@
 name: Group02 factual dungeon research from VNG Wiki
 on:
-  push:
-    branches: ['codex/nl-wiki-01-r02-20261117']
-    paths:
-      - 'data/ngoalong/group02_wiki/crawl_dungeons.py'
-      - 'data/ngoalong/group02_wiki/build_dungeons.py'
-      - 'data/ngoalong/group02_wiki/reconcile_dungeon_versions.py'
-      - 'data/ngoalong/group02_wiki/dungeon_patch_history.json'
-      - '.github/workflows/ngoalong-group02-crawl.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:
   group: group02-public-wiki-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   parser_test:
     runs-on: ubuntu-24.04

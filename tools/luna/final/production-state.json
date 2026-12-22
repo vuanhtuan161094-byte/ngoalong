@@ -1,0 +1,281 @@
+{
+  "product": "Mưu Định Tam Quốc",
+  "status": "FINAL_PLAYABLE_RELEASE_GATES_PENDING",
+  "branch": "feature/ngoalong-v1-complete",
+  "save": 5,
+  "combat": "P2",
+  "target": "Web 1280x720; one offline HTML",
+  "art": "225 troop master mappings locked; no new asset production or further UI polish absent owner request or concrete regression.",
+  "current_screen": "B–G UI production closed (35/35 focused technical screens)",
+  "acceptance": "CI930 SUCCESS: 25 exact 1280x720 runtime PNGs reviewed; D/E/F/G 35/35 scoped checks including C04; prior B/C evidence inherited. Focused closure only, commercial parity and full release not certified.",
+  "known_full_regression": "CI882 focused FAIL: data/guide/ID18 list/city-subviews. No release.",
+  "benchmark": "MOBILE_PRIMARY",
+  "notes": "CI930 exact code fe4c1521d6571082556e20c8dfa055a4dff4ca65; artifact 17500502434; index SHA256 f569534766b40963039b9f417582beae2e1c53fdc6c292efc4a8f5fd775d44cc. Historical canonical release pointers preserved; focused evidence is not a player release. See NEXT_TASK.",
+  "canonical_candidate": {
+    "code_sha": "21e7ab7a4f0d317a3821ed88d35e142f3ffc2784",
+    "sha256": "096d4e088b1be18f542c7761b0a17d203d462a67237224b73ca812f5cc2a2cbd",
+    "artifact": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47981490197/artifacts/16133209011",
+    "focused": "PASS",
+    "full": "NOT_RUN",
+    "visual": "DESKTOP_156_WLY2_195_PASS_OWNER_FEEDBACK_OPEN",
+    "classification": "LAST_VERIFIED_PLAYER_BUILD_BALANCE_CANDIDATE_PENDING"
+  },
+  "release_policy": {
+    "publisher": ".github/workflows/ngoalong-qa.yml",
+    "artifact_name": "muu-dinh-tam-quoc-player-<exact-sha>",
+    "required_packs": [
+      "NL_WLY2_PACK",
+      "NL_WLY2_ENV_PACK"
+    ],
+    "single_html": "index.html",
+    "history": "not player releases",
+    "current_recovery": "B_G_UI_FOCUSED_CLOSED_TROOP_LOCKED"
+  },
+  "original_chibi": {
+    "source_repo": "vuanhtuan161094-byte/Heoofgaia",
+    "source_sha": "2592eb1226e8604b99e8a24ae817d17ae92b735d",
+    "r11_tree": "e1fdcf9d2e9448cec6b19588bfee65da6951d85d",
+    "style_tree": "9014e0ce4c04ea1447ed9338679f5678d6718173",
+    "r15_tree": "13284be914cbcb476772e563dec38e2a44d7ee61",
+    "r16_tree": "984331c5466aff2f2165ec17eda90239cd4806b2",
+    "r15_r16": "R15_EXACT; R16_EXACT_37_OF_37",
+    "r16_recovered_tree": "984331c5466aff2f2165ec17eda90239cd4806b2",
+    "runtime_bindings": {
+      "status": "18_EXACT_IDS_NATIVE_DRAW_PASS_9ddc07a0_WLY2_185",
+      "mobile_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        24,
+        25,
+        26,
+        34,
+        64,
+        65,
+        67
+      ],
+      "frames": 60,
+      "fallback": "Keep existing for unmapped/elite/WEB/branch IDs"
+    },
+    "additional_source_packs": {
+      "infantry_r12": "626787f1437445cb8938b3ca7390edf60f1f7967",
+      "infantry_r13": "dba3ba7094ec214ae26dee5c93b2f7036bb0a069",
+      "vfx_r01": "ce0d0078fff46f7964770019ebf0de09476c2cf5",
+      "classification": "SOURCE_ONLY_PENDING_ART_APPROVAL"
+    },
+    "historical_source_archive": "source_archive/ngoalong/manifest.json",
+    "recovered_frame": {
+      "path": "assets/ngoalong/troops_r16_core/frames/quan_van/attack_anticipation.png",
+      "source_git_blob": "b334b8173bdd1b2387a84c6aec2a13f117c4a313",
+      "sha256": "880e71814d957b9b5db8f67c0c0d2afda6e310a36a8c63cab7fb7affbb36fee5"
+    }
+  },
+  "latest_reviewed_build": {
+    "code_sha": "8a52bb66ab46867fa97d1e9ac8658ceb661c916c",
+    "sha256": "be2fc01fe26e3480b291315f842e711c6aaa2a3860ade758dd5906cb707341ed",
+    "visual": "DESKTOP_149_PASS",
+    "focused": "CI_693_GAMEPLAY_SAVE_ROADMAP_PASS_PASSIVE_DETAIL_FAIL",
+    "classification": "BLOCKED_NOT_PLAYER_DELIVERY",
+    "evidence": "https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47781051051/artifacts/16042539756"
+  },
+  "historical_economy_checkpoint": {
+    "status": "ECONOMY_NATIVE_TARGET_MET_RELEASE_GATE_PENDING",
+    "current_screen": "Exact calibrated economy acceptance and stale timed-production/guide regression oracles",
+    "acceptance": "CI703 90-day native PASS: 587/587 wins, 5/5 Q5+, 2 Q6, zero residuals/errors, 3 reloads; Desktop157 PASS. Combined CI703 FAIL on stale 88/36 oracle; existing regression expectations aligned, final exact-head release still pending.",
+    "known_full_regression": "#693 data/gameplay/Save and guided roadmap/inline/countdown/reload passed before final passive detail FAIL. Desktop #149 PASS. #690 remains last canonical release.",
+    "notes": "No historical or alternate HTML distribution. Recovered original R12/R13/VFX R01 as source only, archive unique historical art/Studio blobs outside generator inputs. Exact missing Quan Van frame recovered from pinned source; source hash checked, ID 13 uses all eight original poses; full visual acceptance remains pending. Removed obsolete city 207-only text page, combined faction warning with existing controls. Local UI probe confirmed unified 374 IDs covers 207 historical IDs, actual recruit A Quý costs 1180 silver, duplicate blocked. Full original-chibi/VFX/portrait/route replacement and device gates remain open."
+  },
+  "recovery_20261220": {
+    "evidence_sha": "60af65cebbd3458d3fce2652b0955bc3d7f0074b",
+    "ci_run": 50628822854,
+    "evidence_artifact": 17368727578,
+    "canonical_input_artifact": 17368061482,
+    "canonical_sha256": "86c8cabaae316ae40f840f079f5bca9716b170fdf7b1cf4f84b9928a85c51c80",
+    "build": "PASS",
+    "focused": "FAIL",
+    "release": "SKIPPED",
+    "troops": {
+      "catalogue": 225,
+      "exact_source_ledger": 225,
+      "shared_source_ledger": 0,
+      "prior_runtime_mapping": 219,
+      "c6_candidates": [
+        86,
+        199,
+        203,
+        223,
+        224,
+        281
+      ],
+      "asset_acceptance": "OPEN; original atlas references admitted, isolated per-ID masters/runtime visual not accepted"
+    },
+    "visual": "OPEN: actual 1280x720 CI875 fixture troops image shows oversized raster roster button over retained slots; roll image shows uneven old/new sprite fidelity",
+    "remaining": [
+      "recruit Enter candidate priority",
+      "guide Training blocker",
+      "B03 roll reopen and ID18 parity; full 225 runtime sweep not reached",
+      "city-subviews bare assertion"
+    ],
+    "source_of_truth": "docs/luna-final/NEXT_TASK.md",
+    "ci876": {
+      "evidence_sha": "6d0aa4d2e6ddf1c06c92a347f371719b746a4976",
+      "ci_run": 50635541876,
+      "job": 156244195164,
+      "artifact": 17370326273,
+      "preflight": "FAIL_EXECUTION_RECEIPT_MISSING_ASSET_BATCH",
+      "runtime": "SKIPPED",
+      "previous_runtime_sha": "60af65cebbd3458d3fce2652b0955bc3d7f0074b",
+      "asset_batches": [
+        "docs/art/asset-persistence/NL_TOTAL_C1.json",
+        "docs/art/asset-persistence/NL_TOTAL_C3.json"
+      ],
+      "repair": "Supply actual admitted manifest; preserve gate and move existing exact catalogue probe before roll; preserve ID18 timeout capture.",
+      "local_browser": "ERR_BLOCKED_BY_ADMINISTRATOR on local HTTP and file navigation; no new runtime image"
+    },
+    "ci877": {
+      "evidence_sha": "da59eeb51d1e3c98305084b97411834458f650a2",
+      "ci_run": 50637201126,
+      "artifact": 17370852600,
+      "mapping": "225/225 runtime PASS",
+      "transactions": "PASS",
+      "id18": "stage PASS/list parity FAIL at CI877",
+      "full": "NOT_RUN"
+    },
+    "owner_a02_feedback": {
+      "baseline": "5d149e1972c9c2155595cba1e342034ba01f5fba",
+      "visual": "OPEN",
+      "changes": [
+        "single Combat canvas without old corner icon",
+        "distinct S/SS/SSS colors and inline rank",
+        "names and statuses simplified"
+      ]
+    },
+    "barracks_polish": {
+      "baseline": "1531576823dbb80a3252970081accde1cc24618b",
+      "status": "SOURCE_CANDIDATE_OPEN",
+      "scope": [
+        "single model catalogue and rank colors retained",
+        "preview composition and contact shadows",
+        "semantic stat bands",
+        "native logistics actions and meters",
+        "existing dock raster icons",
+        "finite UI transitions instead of continuous particles"
+      ],
+      "visual": "No post-change screenshot at this SHA yet"
+    },
+    "ci882": {
+      "evidence_sha": "d484c594c4502cef35635a00da622d5c5f0c1acc",
+      "ci_run": 50641530703,
+      "evidence_artifact": 17373473081,
+      "canonical_input_artifact": 17372886376,
+      "barracks": "PASS 1280/390 single native art; tier1-7",
+      "mapping": "225/225 runtime PASS",
+      "visual": "reviewed actual before/after; owner OPEN",
+      "observations": [
+        "toast overlaps traits footer",
+        "full stock +0 and disabled garrison +0 text"
+      ],
+      "candidate_fixes": [
+        "desktop toast moved to unused heading middle; pointer-events unchanged",
+        "full stock and full hero text without zero delta"
+      ],
+      "remaining": [
+        "ID18 list parity FAIL",
+        "guide training blocked after first mobile clear",
+        "city atlas 17 vs expected 38",
+        "other data failure"
+      ],
+      "release": "SKIPPED"
+    },
+    "targeted_six": {
+      "baseline": "f0934c32c2a131ceebe50b855633d3efa85f2150",
+      "ids": [
+        "19",
+        "21",
+        "22",
+        "67",
+        "447",
+        "448"
+      ],
+      "new": [
+        "19",
+        "21",
+        "22"
+      ],
+      "recovered": [
+        "447",
+        "448"
+      ],
+      "cleanup": [
+        "67"
+      ],
+      "batch": "docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json",
+      "visual": "OPEN",
+      "runtime": "NOT_RUN",
+      "unchanged_others": 219
+    }
+  },
+  "recovery_history_20261220": {
+    "evidence_sha": "fc6c56ca61b83bc3acac4b6d22d42ca9e70306bb",
+    "ci_run": 50521555578,
+    "evidence_artifact": 17324771183,
+    "build": "PASS",
+    "focused": "FAIL",
+    "release": "SKIPPED",
+    "troops": {
+      "catalogue": 225,
+      "exact_runtime_mapping": 219,
+      "shared_ids": [
+        86,
+        199,
+        203,
+        223,
+        224,
+        281
+      ],
+      "asset_acceptance": "OPEN"
+    },
+    "troop_pairs": {
+      "aliases": 373,
+      "resolved": 142,
+      "unresolved": 231,
+      "source_exact": 117,
+      "derived": 25
+    },
+    "visual": "OPEN_NO_CURRENT_PNG_INSPECTION",
+    "repair_candidates": [
+      "ID61 source binding oracle",
+      "six hero group route/oracle",
+      "project rebirth pill art identity and inventory count"
+    ],
+    "remaining": [
+      "recruit Enter focus",
+      "player guide training",
+      "B03 ID18 display parity",
+      "city subviews",
+      "six exact master sources"
+    ],
+    "source_of_truth": "docs/luna-final/NEXT_TASK.md"
+  },
+  "final_playable_milestone": {
+    "baseline": "6309491a7f06e373657a130c5033eccc36f2c58f",
+    "focused_evidence_sha": "fe4c1521d6571082556e20c8dfa055a4dff4ca65",
+    "focused_run": 50945298232,
+    "focused_artifact": 17500502434,
+    "focused_status": "PASS",
+    "ui_scope": "B-G CLOSED 35/35",
+    "troop_scope": "225/225 LOCK",
+    "release": "PENDING",
+    "gate_mode": "full-ci + d-final",
+    "player_html": "NOT_DELIVERED",
+    "note": "Metadata-only trigger of existing exact-SHA release workflow. Prior canonical candidate remains historical, not a new player release."
+  }
+}

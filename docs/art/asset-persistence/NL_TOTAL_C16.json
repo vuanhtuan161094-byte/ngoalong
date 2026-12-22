@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C16",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C16_AWARD",
+      "master": {
+        "path": "source_archive/ngoalong/total_c16/AWARD.png",
+        "sha256": "b3d5875657dc2133992a25994787752747b016bc335780064f5b3c0c7f1036f7",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, AWARD"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c16/AWARD.webp",
+          "sha256": "bba21abbb00192b0dfe196cb81c9e31ce3818fe3f769bfb2cc3a03a6ebaa7517"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c16_bindings.json",
+          "token": "assets/ngoalong/total_c16/AWARD.webp",
+          "sha256": "be7528dce0ef340881d490c1ff624aa794110717bf9d2486a8146673402045d1"
+        }
+      ]
+    },
+    {
+      "id": "C16_STATE2",
+      "master": {
+        "path": "source_archive/ngoalong/total_c16/STATE2.png",
+        "sha256": "f5c38fce17b984fcd5c76d55ec72864f74a0dcc99ba6b4c713d68db3a3e0e8de",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, STATE2"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c16/STATE2.webp",
+          "sha256": "cd6194cea9274f9343fb027b09cae2e5dc0c015e855c4a03e752ae46804d2ef9"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c16_bindings.json",
+          "token": "assets/ngoalong/total_c16/STATE2.webp",
+          "sha256": "be7528dce0ef340881d490c1ff624aa794110717bf9d2486a8146673402045d1"
+        }
+      ]
+    },
+    {
+      "id": "C16_UTIL",
+      "master": {
+        "path": "source_archive/ngoalong/total_c16/UTIL.png",
+        "sha256": "be1a754672e39252da4b5e4dbbd37903b20de683ec18135b1a6fe019fbb93d19",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, UTIL"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c16/UTIL.webp",
+          "sha256": "09bd61699be61a3c1220249312d12333f0d8fd226662746729a4f2818ffe657b"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c16_bindings.json",
+          "token": "assets/ngoalong/total_c16/UTIL.webp",
+          "sha256": "be7528dce0ef340881d490c1ff624aa794110717bf9d2486a8146673402045d1"
+        }
+      ]
+    }
+  ]
+}

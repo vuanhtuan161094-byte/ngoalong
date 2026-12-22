@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """B3 real Chromium: 25 troop listings, 24 real P3 setups, 221 skills, one P2 hit."""
 from pathlib import Path
+import os
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[1]
 checks=[]
@@ -8,12 +9,16 @@ def check(label,ok):
  ok=bool(ok);checks.append((label,ok));print(("PASS " if ok else "FAIL ")+label,flush=True)
 def main():
  with sync_playwright() as p:
-  browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+  browser=p.chromium.launch(headless=True,
+   executable_path=os.environ.get("PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"),
+   args=["--no-sandbox","--disable-dev-shm-usage"])
   ctx=browser.new_context(viewport={"width":1280,"height":720})
   ctx.add_init_script("window.__P2_ENABLE_QA__=true")
   page=ctx.new_page();errors=[]
   page.on("pageerror",lambda e:errors.append(str(e)))
-  page.goto((ROOT/"index.html").as_uri(),wait_until="domcontentloaded")
+  base_url=os.environ.get("NL_BROWSER_HTTP_BASE")
+  target=f"{base_url.rstrip('/')}/index.html" if base_url else (ROOT/"index.html").as_uri()
+  page.goto(target,wait_until="domcontentloaded",timeout=180000)
   data=page.evaluate("""()=>{
    const b=window.__NL_B3_QA__,g=window.__P2_QA__.getGame();
    return {troops:b.troops.length,base:b.troops.filter(x=>!x.branch).length,
@@ -101,8 +106,21 @@ def main():
   check("6x4 formation summary visible in actual Formation tab",
         page.locator('[data-nlb3-formations]').count()==1)
   page.locator('.nav[data-tab="heroes"]').click()
-  check("hero-skill list actually mounts in Heroes, no phantom 2nd engine",
-        page.locator('[data-nlb3-skills]').count()==1)
+  page.wait_for_function("""() => document.querySelector('.nav.active[data-tab="heroes"]')!==null &&
+    document.querySelector('#nl-screen-select')!==null""",timeout=10000)
+  # The premium hero system owns the visible Heroes screen. The deprecated B3
+  # list is superseded there; verify the selected hero's visible skill matches
+  # the unit's skill returned by native P2 instead of requiring that detached panel.
+  page.wait_for_function("""document.querySelector('[data-nlh-screen] .nlh-skill-strip b')!==null""",timeout=10000)
+  skill_name=page.locator('[data-nlh-screen] .nlh-skill-strip b').inner_text().strip()
+  hero_skill_body=page.locator('[data-nlh-system-body="hero"]').inner_text()
+  combat_skill=page.evaluate("""()=>{
+    const id=window.__NL_HERO_SYSTEMS_QA__.state().selectedHero;
+    return window.__NL_HERO_SYSTEMS_QA__.unit(id)?.skill||null;
+  }""")
+  check("Heroes screen names the skill used by the selected unit in native P2",
+        page.locator('[data-nlh-screen] .nlh-skill-strip b').count()==1 and
+        bool(skill_name) and skill_name==combat_skill and skill_name in hero_skill_body)
   check("no Chromium uncaught errors",not errors)
   browser.close()
  print(f"NL_CLASSIC_B3 {sum(ok for _,ok in checks)}/{len(checks)}",flush=True)

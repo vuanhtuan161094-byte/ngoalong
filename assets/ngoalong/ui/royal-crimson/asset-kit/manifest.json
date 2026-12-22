@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "Royal Crimson Imperial Presentation Kit",
+  "license": "Original project vector assets",
+  "offlineEmbedded": true,
+  "assets": [
+    {
+      "id": "imperial-icons",
+      "file": "imperial-icons.svg",
+      "role": "shared inline SVG sprite for navigation, resources, combat and city architecture",
+      "sha256": "52c455f4103ccdd84201613ab352cd136a0f34afebf7eea75e7b2efb1890ab81"
+    },
+    {
+      "id": "title-plaque",
+      "file": "title-plaque.svg",
+      "role": "screen title and section banners",
+      "sha256": "dba8fb991b6c8c971283f13cf56abe09b5ca71e13c01e83f46244a691db04e4c"
+    },
+    {
+      "id": "corner-filigree",
+      "file": "corner-filigree.svg",
+      "role": "nine-slice ornamental panel corners",
+      "sha256": "1212bcd6bea378068e2a5435d34350cd4325d07b6ab0bcff62a316cfab96411c"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+name: Ngoa Long desktop runtime artwork
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nl-ui-runtime-delivery-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  runtime:
+    name: Build and review canonical game at 1280x720
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact source commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Set up runtime screenshot tools
+        run: |
+          python -m pip install pillow==11.3.0 playwright==1.58.0
+          python -m playwright install --with-deps chromium
+      - name: Prepare identical hash-pinned production assets
+        uses: ./.github/actions/ngoalong-canonical-assets
+      - name: Build the one canonical offline game
+        run: python tools/luna/final/production.py build
+      - name: Verify A02A native enlist preview and Save v5
+        run: python qa/nl_a02a_recruit_browser.py
+      - name: Capture main screens, native subviews, popup and live P2 battle
+        run: python qa/nl_ui_runtime_delivery.py --html index.html --out qa/e-ui-runtime
+      - name: Preserve partial capture evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-e04-partial-${{ github.sha }}
+          path: |
+            qa/e-ui-runtime/
+            qa/e04-a02a/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload 1280x720 runtime PNG/JPG set and exact-build manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-ui-runtime-${{ github.sha }}
+          path: |
+            qa/e-ui-runtime/
+            qa/e04-a02a/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload phone-friendly E04 JPG gallery
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-e04-jpg-gallery-${{ github.sha }}
+          path: |
+            qa/e-ui-runtime/jpg/*-runtime.jpg
+            qa/e-ui-runtime/manifest.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload eleven four-frame runtime acceptance sheets
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-e04-fourup-${{ github.sha }}
+          path: |
+            qa/e-ui-runtime/fourup/
+            qa/e-ui-runtime/manifest.json
+          if-no-files-found: error
+          retention-days: 30

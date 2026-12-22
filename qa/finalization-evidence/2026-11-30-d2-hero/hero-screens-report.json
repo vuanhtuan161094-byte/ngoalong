@@ -1,0 +1,516 @@
+{
+  "viewport": [
+    1280,
+    720
+  ],
+  "html_sha256": "8cc9b091933cf14c8393ad777329364af9331e93eba747ac8a6b205dbc26a7f9",
+  "screens": [
+    {
+      "tab": "hero",
+      "documentOverflow": false,
+      "bodyHeight": 582,
+      "bodyScrollHeight": 582,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    },
+    {
+      "tab": "training",
+      "documentOverflow": false,
+      "bodyHeight": 582,
+      "bodyScrollHeight": 582,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    },
+    {
+      "tab": "troops",
+      "documentOverflow": false,
+      "bodyHeight": 582,
+      "bodyScrollHeight": 582,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    },
+    {
+      "tab": "commander",
+      "documentOverflow": false,
+      "bodyHeight": 549,
+      "bodyScrollHeight": 1644,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    },
+    {
+      "tab": "specialWeapon",
+      "documentOverflow": false,
+      "bodyHeight": 582,
+      "bodyScrollHeight": 582,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    },
+    {
+      "tab": "inheritance",
+      "documentOverflow": false,
+      "bodyHeight": 582,
+      "bodyScrollHeight": 582,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    },
+    {
+      "tab": "destiny",
+      "documentOverflow": false,
+      "bodyHeight": 549,
+      "bodyScrollHeight": 948,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    },
+    {
+      "tab": "equipment",
+      "documentOverflow": false,
+      "bodyHeight": 582,
+      "bodyScrollHeight": 582,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    },
+    {
+      "tab": "formation",
+      "documentOverflow": false,
+      "bodyHeight": 582,
+      "bodyScrollHeight": 582,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    },
+    {
+      "tab": "rewards",
+      "documentOverflow": false,
+      "bodyHeight": 549,
+      "bodyScrollHeight": 814,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    },
+    {
+      "tab": "recruit",
+      "documentOverflow": false,
+      "bodyHeight": 549,
+      "bodyScrollHeight": 2017,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    },
+    {
+      "tab": "awakening",
+      "documentOverflow": false,
+      "bodyHeight": 549,
+      "bodyScrollHeight": 882,
+      "images": [
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        },
+        {
+          "loaded": true,
+          "visible": true
+        }
+      ],
+      "visibleBrokenImages": 0
+    }
+  ],
+  "page_errors": [],
+  "acceptance": "PENDING_OWNER_VISUAL_REVIEW",
+  "runtime": {
+    "saveVersion": 5,
+    "roster": [
+      "liu",
+      "guan",
+      "zhang"
+    ],
+    "sourceCounts": {
+      "maps": 249,
+      "npcs": 5063,
+      "legacyNpcCount": 4903,
+      "wikiHeroes": 364,
+      "mobileHeroDetails": 373,
+      "mobileExtraRosterHeroes": 6,
+      "mobileTroops": 408,
+      "mobileEliteForces": 16,
+      "mobileEliteAppearances": 20,
+      "mobileBuffs": 320,
+      "newHeroes": 153,
+      "datedAwakenings": 44,
+      "runtimeHeroes": 374
+    },
+    "troopCoverage": {
+      "sourceProfiles": 408,
+      "playerSelectableProfiles": 225,
+      "campaignFormationUnits": 23944,
+      "campaignResolvedSourceIds": 346,
+      "campaignUnknownSourceIds": 0,
+      "campaignMaps": 249,
+      "campaignNpcs": 5063,
+      "sourceTraitsBound": 21,
+      "sourceCatalogueOnlyProfiles": 0,
+      "sourceTrialProfiles": 43
+    },
+    "skillAudit": {
+      "totalUnits": 25195,
+      "sourceExactUnits": 23944,
+      "sourceExactWithNameAndDescription": 23944,
+      "withNameAndDescription": 24719,
+      "sourceExactDamageAdapted": 15885,
+      "sourceExactHealAdapted": 2467,
+      "sourceDamageAdapted": 16424,
+      "sourceHealAdapted": 2526,
+      "sourceExactMoraleAdapted": 16606,
+      "sourceMoraleEffectUnits": 17263,
+      "sourceMoraleEffectRows": 23434,
+      "sourceMoraleVariablesSimulated": 8258,
+      "sourceMoraleVariablesUnresolved": 0,
+      "sourceEffectUnits": 18250,
+      "sourceEffectRows": 36480,
+      "sourceEffectIds": 134,
+      "sourceEffectNames": 134,
+      "sourceStatusAdapted": 28782,
+      "sourceStatusAdaptedUnits": 17960,
+      "sourceStatusIds": 103,
+      "sourceStatusOnlyAdapted": 1225,
+      "sourceLeastTroopsTargets": 1894,
+      "sourceLowTroopScaledSkills": 3772,
+      "sourceConditionalMoraleBranches": 977,
+      "simulatedFallback": 4495,
+      "skillNames": 694,
+      "sourceExactSkillNames": 694,
+      "unresolvedSecondaryEffects": 294,
+      "legacySourceStatusIds": 39,
+      "newSourceStatusIds": [
+        "1",
+        "105",
+        "108",
+        "117",
+        "118",
+        "120",
+        "121",
+        "122",
+        "123",
+        "124",
+        "127",
+        "143",
+        "152",
+        "160",
+        "17",
+        "184",
+        "192",
+        "22",
+        "23",
+        "238",
+        "24",
+        "25",
+        "27",
+        "28",
+        "29",
+        "32",
+        "33",
+        "34",
+        "35",
+        "38",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "47",
+        "50",
+        "51",
+        "54",
+        "55",
+        "58",
+        "59",
+        "6",
+        "62",
+        "63",
+        "64",
+        "65",
+        "66",
+        "68",
+        "69",
+        "70",
+        "74",
+        "75",
+        "8",
+        "84",
+        "85",
+        "86",
+        "88",
+        "92",
+        "93",
+        "94",
+        "95",
+        "98",
+        "99"
+      ],
+      "sourceEdition": "CURRENT_VNG_MOBILE_WIKI_VIETNAMESE"
+    },
+    "auditWarning": "Existing unresolved counter is a lower-bound; partial labels may be excluded"
+  },
+  "selectedHero": "guan",
+  "reloadSelectedHero": "guan",
+  "reloadSaveVersion": 5
+}

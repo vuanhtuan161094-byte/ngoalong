@@ -1,0 +1,6898 @@
+{
+  "status": "ART_ONLY_NOT_ACTIVATED",
+  "inventory": "docs/art/NL_C14_inventory.json",
+  "existingChecks": {
+    "cityRegistryMatched": 38,
+    "citySprites": 45,
+    "heroPortraitAndCharacter": 374,
+    "heroSplashExisting": 37,
+    "skillNames": "data/ngoalong/skill_vfx_c9.json",
+    "equipmentAndInventory": "docs/art/NL_C8_audit.json"
+  },
+  "newFiles": 44,
+  "bytes": 36203726,
+  "hero": {
+    "cao": {
+      "name": "Tào Tháo",
+      "path": "assets/ngoalong/nl_v1/portraits/female-cao-cao-v5-splash.webp",
+      "kind": "existing"
+    },
+    "liu": {
+      "name": "Lưu Bị",
+      "path": "assets/ngoalong/nl_v1/portraits/female-liu-bei-v5-splash.webp",
+      "kind": "existing"
+    },
+    "guan": {
+      "name": "Quan Vũ",
+      "path": "assets/ngoalong/nl_v1/portraits/female-guan-yu-v5-splash.webp",
+      "kind": "existing"
+    },
+    "zhang": {
+      "name": "Trương Phi",
+      "path": "assets/ngoalong/nl_v1/portraits/female-zhang-v74-draft-splash.webp",
+      "kind": "existing"
+    },
+    "zhao": {
+      "name": "Triệu Vân",
+      "path": "assets/ngoalong/nl_v1/portraits/female-zhao-yun-v5-splash.webp",
+      "kind": "existing"
+    },
+    "lu": {
+      "name": "Lữ Bố",
+      "path": "assets/ngoalong/nl_v1/portraits/female-lu-bu-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-083": {
+      "name": "Lục Tốn",
+      "path": "assets/ngoalong/nl_v1/portraits/female-lu-xun-v5-splash.webp",
+      "kind": "existing"
+    },
+    "zhuge": {
+      "name": "Gia Cát Lượng",
+      "path": "assets/ngoalong/nl_v1/portraits/female-zhuge-liang-v5-splash.webp",
+      "kind": "existing"
+    },
+    "sun": {
+      "name": "Tôn Thượng Hương",
+      "path": "assets/ngoalong/nl_v1/portraits/female-sun-shangxiang-v5-splash.webp",
+      "kind": "existing"
+    },
+    "ma": {
+      "name": "Mã Siêu",
+      "path": "assets/ngoalong/nl_v1/portraits/female-ma-chao-v5-splash-r3.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-026": {
+      "name": "Lý Điển",
+      "path": "assets/ngoalong/nl_v1/portraits/female-li-dian-v5-splash.webp",
+      "kind": "existing"
+    },
+    "huang": {
+      "name": "Hoàng Trung",
+      "path": "assets/ngoalong/nl_v1/portraits/female-huang-zhong-v5-splash.webp",
+      "kind": "existing"
+    },
+    "sunquan": {
+      "name": "Tôn Quyền",
+      "path": "assets/ngoalong/nl_v1/portraits/female-sun-quan-v5-splash.webp",
+      "kind": "existing"
+    },
+    "zhou": {
+      "name": "Chu Du",
+      "path": "assets/ngoalong/nl_v1/portraits/female-zhou-yu-v5-splash.webp",
+      "kind": "existing"
+    },
+    "dian": {
+      "name": "Điển Vi",
+      "path": "assets/ngoalong/nl_v1/portraits/female-dian-v74-draft-splash.webp",
+      "kind": "existing"
+    },
+    "xun": {
+      "name": "Tuân Úc",
+      "path": "assets/ngoalong/nl_v1/portraits/female-xun-yu-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-025": {
+      "name": "Hách Chiêu",
+      "path": "assets/ngoalong/nl_v1/portraits/female-hao-zhao-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-027": {
+      "name": "Tào Hưu",
+      "path": "assets/ngoalong/nl_v1/portraits/female-cao-xiu-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-033": {
+      "name": "Hí Chí Tài",
+      "path": "assets/ngoalong/nl_v1/portraits/female-xi-zhi-cai-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-164": {
+      "name": "Hàn Toại",
+      "path": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-164-v74-draft-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-168": {
+      "name": "Mê Đương",
+      "path": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-168-v74-draft-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-292": {
+      "name": "Bàng Nghĩa",
+      "path": "assets/ngoalong/nl_v1/portraits/female-pang-yi-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-043": {
+      "name": "Hoàng Nguyệt Anh",
+      "path": "assets/ngoalong/nl_v1/portraits/female-huang-yueying-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-041": {
+      "name": "Bàng Thống",
+      "path": "assets/ngoalong/nl_v1/portraits/female-pang-tong-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-042": {
+      "name": "Giản Ung",
+      "path": "assets/ngoalong/nl_v1/portraits/female-jian-yong-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-045": {
+      "name": "Lưu Thiện",
+      "path": "assets/ngoalong/nl_v1/portraits/female-liu-shan-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-046": {
+      "name": "Mã Tốc",
+      "path": "assets/ngoalong/nl_v1/portraits/female-ma-su-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-047": {
+      "name": "Ngụy Diên",
+      "path": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-047-v74-draft-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-051": {
+      "name": "Từ Thứ",
+      "path": "assets/ngoalong/nl_v1/portraits/female-xu-shu-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-053": {
+      "name": "Khương Duy",
+      "path": "assets/ngoalong/nl_v1/portraits/female-jiang-wei-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-056": {
+      "name": "Mã Vân Lộc",
+      "path": "assets/ngoalong/nl_v1/portraits/female-ma-yunlu-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-057": {
+      "name": "Pháp Chính",
+      "path": "assets/ngoalong/nl_v1/portraits/female-fa-zheng-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-058": {
+      "name": "Quan Bình",
+      "path": "assets/ngoalong/nl_v1/portraits/female-guan-ping-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-060": {
+      "name": "Trương Bao",
+      "path": "assets/ngoalong/nl_v1/portraits/female-zhang-bao-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-001": {
+      "name": "Bàng Đức",
+      "path": "assets/ngoalong/nl_v1/portraits/female-pang-de-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-002": {
+      "name": "Chân Cơ",
+      "path": "assets/ngoalong/nl_v1/portraits/female-zhen-ji-v5-splash.webp",
+      "kind": "existing"
+    },
+    "wiki-mobile-hero-004": {
+      "name": "Giả Hử",
+      "path": "assets/ngoalong/nl_v1/portraits/staging/art-b3/wiki-mobile-hero-004-female-jia-xu-v5-splash.webp",
+      "kind": "existing"
+    },
+    "mobile-vng-hero-3488": {
+      "name": "Mã Hưu",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "mobile-vng-hero-3531": {
+      "name": "Vương Nguyên Cơ",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "mobile-vng-hero-3972": {
+      "name": "Phục Thọ",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "mobile-vng-hero-3973": {
+      "name": "Tào Tiết",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "mobile-vng-hero-3974": {
+      "name": "Trương Tinh Thái",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "mobile-vng-hero-3975": {
+      "name": "Bộ Luyện Sư",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-005": {
+      "name": "Hạ Hầu Đôn",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-006": {
+      "name": "Tào Chương",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-007": {
+      "name": "Tào Duệ",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-008": {
+      "name": "Tào Thực",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-009": {
+      "name": "Trương Hợp",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-010": {
+      "name": "Trương Liêu",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-011": {
+      "name": "Tuân Vực",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-012": {
+      "name": "Hạ Hầu Uyên",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-013": {
+      "name": "Hứa Chử",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-014": {
+      "name": "Mãn Sủng",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-015": {
+      "name": "Mao Giới",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-016": {
+      "name": "Quách Gia",
+      "path": "assets/ngoalong/total_c20b/Hero00.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-017": {
+      "name": "Tào Hồng",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-018": {
+      "name": "Tào Nhân",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-019": {
+      "name": "Trần Thái",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-020": {
+      "name": "Trình Dục",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-021": {
+      "name": "Tuân Du",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-022": {
+      "name": "Từ Hoảng",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-023": {
+      "name": "Tào Phi",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-024": {
+      "name": "Xa Trụ",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-028": {
+      "name": "Vương Song",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-029": {
+      "name": "Chung Dao",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-030": {
+      "name": "Dương Tu",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-031": {
+      "name": "Đặng Trung",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-032": {
+      "name": "Hạ Hầu Bá",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-034": {
+      "name": "Hoa Hâm",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-035": {
+      "name": "Lạc Tiến",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-036": {
+      "name": "Lưu Diệp",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-037": {
+      "name": "Lý Thông",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-038": {
+      "name": "Trần Quần",
+      "path": "assets/ngoalong/total_c20b/Hero01.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-039": {
+      "name": "Vu Cấm",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-040": {
+      "name": "Nghiêm Chính",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-054": {
+      "name": "Mã Lương",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-059": {
+      "name": "Tôn Càn",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-061": {
+      "name": "Trương Nghi",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-062": {
+      "name": "Y Tịch",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-063": {
+      "name": "Chu Thương",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-064": {
+      "name": "Mã Đại",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-065": {
+      "name": "Tưởng Uyển",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-066": {
+      "name": "Bào Tam Nương",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-067": {
+      "name": "Liêu Hóa",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-068": {
+      "name": "Quan Hưng",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-069": {
+      "name": "Sa Ma Kha",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-070": {
+      "name": "Lưu Phong",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-071": {
+      "name": "Lý Khôi",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-072": {
+      "name": "Mạnh Đạt",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-073": {
+      "name": "Phí Huy",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-074": {
+      "name": "Phó Thiêm",
+      "path": "assets/ngoalong/total_c20b/Hero02.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-075": {
+      "name": "Quan Sách",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-076": {
+      "name": "Trần Đăng",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-077": {
+      "name": "Triệu Quảng",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-078": {
+      "name": "Triệu Thống",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-079": {
+      "name": "Cam Ninh",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-080": {
+      "name": "Chu Thái",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-081": {
+      "name": "Đại Kiều",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-082": {
+      "name": "Lỗ Túc",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-084": {
+      "name": "Thái Sử Từ",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-085": {
+      "name": "Tiểu Kiều",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-086": {
+      "name": "Tôn Kiên",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-087": {
+      "name": "Tôn Lượng",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-088": {
+      "name": "Tôn Sách",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-091": {
+      "name": "Chu Hoàn",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-092": {
+      "name": "Chu Trị",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-093": {
+      "name": "Cố Ung",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-094": {
+      "name": "Gia Cát Cẩn",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-095": {
+      "name": "Gia Cát Khác",
+      "path": "assets/ngoalong/total_c20b/Hero03.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-096": {
+      "name": "Hàn Đương",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-097": {
+      "name": "Hoàng Cái",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-098": {
+      "name": "Lữ Mông",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-099": {
+      "name": "Phan Chương",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-100": {
+      "name": "Từ Thịnh",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-101": {
+      "name": "Chu Nhiên",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-102": {
+      "name": "Lục Kháng",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-103": {
+      "name": "Lữ Đại",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-104": {
+      "name": "Trương Hoành",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-105": {
+      "name": "Tôn Hoàn",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-106": {
+      "name": "Tôn Thiều",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-107": {
+      "name": "Trình Phổ",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-108": {
+      "name": "Trương Thừa",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-109": {
+      "name": "Đinh Phụng",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-110": {
+      "name": "Đổng Tập",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-111": {
+      "name": "Lăng Tháo",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-112": {
+      "name": "Lăng Thống",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-113": {
+      "name": "Tổ Mậu",
+      "path": "assets/ngoalong/total_c20b/Hero04.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-114": {
+      "name": "Tôn Hưu",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-115": {
+      "name": "Trần Võ",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-116": {
+      "name": "Trương Chiêu",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-117": {
+      "name": "Tưởng Khâm",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-118": {
+      "name": "Cao Lãm",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-119": {
+      "name": "Cao Thuận",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-120": {
+      "name": "Chúc Dung",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-121": {
+      "name": "Chung Hội",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-122": {
+      "name": "Công Tôn Toản",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-123": {
+      "name": "Đặng Ngải",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-124": {
+      "name": "Điêu Thuyền",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-125": {
+      "name": "Đổng Trác",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-126": {
+      "name": "Hoa Đà",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-127": {
+      "name": "Hoa Hùng",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-129": {
+      "name": "Mạnh Hoạch",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-130": {
+      "name": "Tả Từ",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-131": {
+      "name": "Trần Cung",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-132": {
+      "name": "Trương Giác",
+      "path": "assets/ngoalong/total_c20b/Hero05.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-133": {
+      "name": "Tư Mã Huy",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-134": {
+      "name": "Văn Phượng Khanh",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-135": {
+      "name": "Văn Sính",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-136": {
+      "name": "Viên Thiệu",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-137": {
+      "name": "Vu Cát",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-138": {
+      "name": "Công Tôn Tu",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-139": {
+      "name": "Củng Chí",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-140": {
+      "name": "Điền Phong",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-141": {
+      "name": "Đồng Uyên",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-142": {
+      "name": "Gia Cát Đản",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-143": {
+      "name": "Lữ Linh Khởi",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-144": {
+      "name": "Lư Thực",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-145": {
+      "name": "Lưu Biểu",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-146": {
+      "name": "Lý Nho",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-147": {
+      "name": "Nhan Lương",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-148": {
+      "name": "Thái Văn Cơ",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-149": {
+      "name": "Trương Nhiệm",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-150": {
+      "name": "Trương Ninh",
+      "path": "assets/ngoalong/total_c20b/Hero06.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-151": {
+      "name": "Trương Trọng Cảnh",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-152": {
+      "name": "Trương Tú",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-153": {
+      "name": "Trương Xuân Hoa",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-154": {
+      "name": "Tư Mã Chiêu",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-155": {
+      "name": "Tư Mã Du",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-156": {
+      "name": "Tư Mã Viêm",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-157": {
+      "name": "Tư Mã Ý",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-158": {
+      "name": "Văn Sửu",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-159": {
+      "name": "Văn Ương",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-160": {
+      "name": "Vương Dị",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-161": {
+      "name": "Vương Doãn",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-162": {
+      "name": "Phan Phượng",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-163": {
+      "name": "Bùi Nguyên Thiệu",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-165": {
+      "name": "Khoái Lương",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-166": {
+      "name": "Mã Đằng",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-167": {
+      "name": "Mã Thiết",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-169": {
+      "name": "Nha Đan",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-170": {
+      "name": "Phí Sạn",
+      "path": "assets/ngoalong/total_c20b/Hero07.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-171": {
+      "name": "Thẩm Phối",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-172": {
+      "name": "Tiên Vu Phụ",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-173": {
+      "name": "Tỏa Nô",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-174": {
+      "name": "Công Tôn Phạm",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-175": {
+      "name": "Dương Bách",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-176": {
+      "name": "Dương Cổ",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-177": {
+      "name": "Hoàng Loạn",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-178": {
+      "name": "Kha Ngô",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-179": {
+      "name": "Lãnh Bao",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-180": {
+      "name": "Ngạc Hoán",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-181": {
+      "name": "Ngô Ý",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-182": {
+      "name": "Ô Diên",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-183": {
+      "name": "Thái Diễm",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-184": {
+      "name": "Tữ Thụ",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-185": {
+      "name": "Việt Cát",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-186": {
+      "name": "Ba Tài",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-187": {
+      "name": "Bào Long",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-188": {
+      "name": "Cao Bái",
+      "path": "assets/ngoalong/total_c20b/Hero08.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-189": {
+      "name": "Chu Chỉ",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-190": {
+      "name": "Cốt Tiến",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-191": {
+      "name": "Diêm Phố",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-192": {
+      "name": "Diêm Tượng",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-193": {
+      "name": "Dương Nghi",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-194": {
+      "name": "Điền Dự",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-195": {
+      "name": "Đóa Tư Vương",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-196": {
+      "name": "Đổng Thừa",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-197": {
+      "name": "Kỷ Linh",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-198": {
+      "name": "Lạc Tựu",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-199": {
+      "name": "Lôi Bạc",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-200": {
+      "name": "Lôi Đồng",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-201": {
+      "name": "Lưu Chương",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-202": {
+      "name": "Lưu Hiền",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-203": {
+      "name": "Lưu Tông",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-204": {
+      "name": "Lý Nghiêm",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-205": {
+      "name": "Mộc Lộc Vương",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-206": {
+      "name": "Nghiêm Nhan",
+      "path": "assets/ngoalong/total_c20b/Hero09.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-207": {
+      "name": "Ngô Ban",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-208": {
+      "name": "Ngu Phiên",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-209": {
+      "name": "Ngưu Kim",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-210": {
+      "name": "Tang Bá",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-211": {
+      "name": "Tào Tính",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-212": {
+      "name": "Tân Tì",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-213": {
+      "name": "Thái Mạo",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-214": {
+      "name": "Thạp Đốn",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-215": {
+      "name": "Thuần Vu Quỳnh",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-216": {
+      "name": "Tống Hiến",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-217": {
+      "name": "Trình Viễn Chí",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-218": {
+      "name": "Trương Anh",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-219": {
+      "name": "Trương Bảo",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-220": {
+      "name": "Trương Doãn",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-221": {
+      "name": "Trương Hổ",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-222": {
+      "name": "Trương Lương",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-223": {
+      "name": "Trương Tùng",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-224": {
+      "name": "Trương Vệ",
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-225": {
+      "name": "Trương Yên",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-226": {
+      "name": "Từ Vinh",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-227": {
+      "name": "Vu Độc",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-228": {
+      "name": "Vương Cơ",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-229": {
+      "name": "Vương Lãng",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-230": {
+      "name": "A Hội Nam",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-231": {
+      "name": "A Quý",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-232": {
+      "name": "Bộ Độ Căn",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-233": {
+      "name": "Công Tôn Độ",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-234": {
+      "name": "Công Tôn Uyên",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-235": {
+      "name": "Cung Đô",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-236": {
+      "name": "Dương Ngang",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-237": {
+      "name": "Dương Nhiệm",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-238": {
+      "name": "Dương Tùng",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-239": {
+      "name": "Điền Khải",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-240": {
+      "name": "Đinh Nguyên",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-241": {
+      "name": "Đơn Kinh",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-242": {
+      "name": "Giả Phạm",
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-243": {
+      "name": "Hà Tiến",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-244": {
+      "name": "Hàn Hạo",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-245": {
+      "name": "Hàn Huyền",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-246": {
+      "name": "Hàn Tung",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-247": {
+      "name": "Hình Đạo Vinh",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-248": {
+      "name": "Hoàng Tổ",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-249": {
+      "name": "Kha Tỉ Năng",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-250": {
+      "name": "Khoái Việt",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-251": {
+      "name": "Khứ Ti",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-252": {
+      "name": "Kim Hoàn",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-253": {
+      "name": "Lâu Ban",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-254": {
+      "name": "Lưu Độ",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-255": {
+      "name": "Lưu Kỳ",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-256": {
+      "name": "Lý Giác",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-257": {
+      "name": "Mang Trung",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-258": {
+      "name": "Nga Hà Thiêu",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-259": {
+      "name": "Nghị Già Tắc",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-260": {
+      "name": "Nghiêm Bạch Hổ",
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-261": {
+      "name": "Nghiêm Cương",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-262": {
+      "name": "Ngột Đột Cốt",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-263": {
+      "name": "Ngụy Tục",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-264": {
+      "name": "Phan Lâm",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-265": {
+      "name": "Phàn Thị",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-266": {
+      "name": "Phạt Đồng",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-267": {
+      "name": "Phù Kiện",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-268": {
+      "name": "Quách Đồ",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-269": {
+      "name": "Quách Tị",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-270": {
+      "name": "Quản Lộ",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-271": {
+      "name": "Quan Tịnh",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-272": {
+      "name": "Thái Hòa",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-273": {
+      "name": "Thái Trung",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-274": {
+      "name": "Thành Luật Quy",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-275": {
+      "name": "Tố Lợi",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-276": {
+      "name": "Trần Đam",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-277": {
+      "name": "Trần Lâm",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-278": {
+      "name": "Trần Ưng",
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-279": {
+      "name": "Trâu Đan",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-280": {
+      "name": "Triệt Lý Cát",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-281": {
+      "name": "Triệu Hoằng",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-282": {
+      "name": "Triệu Phạm",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-283": {
+      "name": "Trịnh Thái",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-284": {
+      "name": "Trương Khải",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-285": {
+      "name": "Trương Lỗ",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-286": {
+      "name": "Văn Khâm",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-287": {
+      "name": "Viên Thuật",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-288": {
+      "name": "Vô Khâu Kiệm",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-289": {
+      "name": "Vu Phù La",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-290": {
+      "name": "Vương Lũy",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-291": {
+      "name": "Vương Môn",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-293": {
+      "name": "Cao Can",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-294": {
+      "name": "Cao Định",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-295": {
+      "name": "Cao Nhu",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-296": {
+      "name": "Cao Thăng",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-297": {
+      "name": "Chu Bao",
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-298": {
+      "name": "Chu Hân",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-299": {
+      "name": "Cúc Nghĩa",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-300": {
+      "name": "Du Thiệp",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-301": {
+      "name": "Dương Hoài",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-302": {
+      "name": "Dương Hoằng",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-303": {
+      "name": "Dương Sửu",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-304": {
+      "name": "Dương Thu",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-305": {
+      "name": "Đặng Mậu",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-306": {
+      "name": "Đổng Hòa",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-307": {
+      "name": "Đổng Mân",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-308": {
+      "name": "Đổng Trà Na",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-309": {
+      "name": "Hà Nghi",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-310": {
+      "name": "Hàn Dận",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-311": {
+      "name": "Hàn Trung",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-312": {
+      "name": "Hầu Thành",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-313": {
+      "name": "Hậu Tuyển",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-314": {
+      "name": "Hoàng Quyền",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-315": {
+      "name": "Hoàng Sùng",
+      "path": "assets/ngoalong/total_c20b/Hero15.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-316": {
+      "name": "Hồ Chẩn",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-317": {
+      "name": "Hứa Cống",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-318": {
+      "name": "Hứa Du",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-319": {
+      "name": "Kiều Nhuy",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-320": {
+      "name": "Lữ Khoáng",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-321": {
+      "name": "Lữ Tường",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-322": {
+      "name": "Lữ Uy Hoàng",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-323": {
+      "name": "Lương Hưng",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-324": {
+      "name": "Lưu Dao",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-325": {
+      "name": "Lưu Huân",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-326": {
+      "name": "Lưu Nhàn",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-327": {
+      "name": "Lưu Tích",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-328": {
+      "name": "Lưu Tuân",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-329": {
+      "name": "Lý Kham",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-330": {
+      "name": "Lý Túc",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-331": {
+      "name": "Mã Ngoạn",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-332": {
+      "name": "Mang Nha Trường",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-333": {
+      "name": "Mạnh Ưu",
+      "path": "assets/ngoalong/total_c20b/Hero16.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-334": {
+      "name": "Nghiêm Dư",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-335": {
+      "name": "Ngô Lan",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-336": {
+      "name": "Ngu Tị",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-337": {
+      "name": "Ngưu Phụ",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-338": {
+      "name": "Phàn Trù",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-339": {
+      "name": "Phùng Kỷ",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-340": {
+      "name": "Quản Hợi",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-341": {
+      "name": "Thành Nghi",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-342": {
+      "name": "Thôi Diễm",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-343": {
+      "name": "Tô Do",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-344": {
+      "name": "Trách Dung",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-345": {
+      "name": "Trần Chấn",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-346": {
+      "name": "Trần Hoành",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-347": {
+      "name": "Trần Kỷ",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        780,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-348": {
+      "name": "Trần Lan",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        1556,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-349": {
+      "name": "Trình Ngân",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        4,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-350": {
+      "name": "Trương Dương",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        780,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-351": {
+      "name": "Trương Hoành",
+      "path": "assets/ngoalong/total_c20b/Hero17.webp",
+      "rect": [
+        1556,
+        2204,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-352": {
+      "name": "Trương Huân",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        4,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-353": {
+      "name": "Trương Mạc",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        780,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-354": {
+      "name": "Trương Man Thành",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        1556,
+        4,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-355": {
+      "name": "Trương Tế",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        4,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-356": {
+      "name": "Tưởng Nghĩa Cừ",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        780,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-357": {
+      "name": "Ung Khải",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        1556,
+        444,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-358": {
+      "name": "Viên Dận",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        4,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-359": {
+      "name": "Viên Diệu",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        780,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-360": {
+      "name": "Viên Đàm",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        1556,
+        884,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-361": {
+      "name": "Viên Hi",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        4,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-362": {
+      "name": "Viên Thượng",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        780,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-363": {
+      "name": "Vương Túc",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        1556,
+        1324,
+        768,
+        432
+      ],
+      "kind": "derived"
+    },
+    "wiki-mobile-hero-364": {
+      "name": "Vương Uy",
+      "path": "assets/ngoalong/total_c20b/Hero18.webp",
+      "rect": [
+        4,
+        1764,
+        768,
+        432
+      ],
+      "kind": "derived"
+    }
+  },
+  "art": [
+    {
+      "name": "Thương Xuất Như Long",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        0,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Cầm Thương Đứng Nghiêm",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        192,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Xung Phong Hãm Trận",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        384,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Tường Đồng Vách Sắt",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        576,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Mã Đạp Thiên Quân",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        768,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Kim Qua Thiết Mã",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        0,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Tinh Chuẩn Xạ Kích",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        192,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Né Tránh Linh Hoạt",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        384,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Thập Diện Mai Phục",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        576,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Bố Cục Liên Hoàn",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        768,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Tuốt Gươm Giương Nỏ",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        0,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Bài Sơn Đảo Hải",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        192,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Phong Hạc",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        384,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Lũy Cao Hào Sâu",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        576,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Nghiêm chỉnh",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        768,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Không Sơ Hở",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        0,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Nhất Kỵ Đương Thiên",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        192,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Lôi Đình Nhất Kích",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        384,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Xung Kích Thẳng Tiến",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        576,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Khô Mộc Phùng Xuân",
+      "sheet": "D0",
+      "path": "assets/ngoalong/total_c15/D0.webp",
+      "rect": [
+        768,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Thanh Long Bảo Vệ",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        0,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Huyền Vũ Che Chở",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        192,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Lợi Dụng Thời Cơ",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        384,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Trám Hở Bổ Khuyết",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        576,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Đương Dương Nộ Hống",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        768,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Du Hiệp Ngang Tàng",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        0,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Kiên Cường Dũng Mãnh",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        192,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "An Nhiên Tự Đắc",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        384,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Bảy Bước Thành Thơ",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        576,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Quốc Sắc Thiên Hương",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        768,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Hung Tàng Lục Giáp",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        0,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Hùng Binh Tái Khởi",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        192,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Liệt Hỏa Phi Đao",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        384,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Xảo Tư Thiên Công",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        576,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Kinh Hồng Chiếu Ảnh",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        768,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Tuyệt Đại Giai Nhân",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        0,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Hạ Thành Phá Ấp",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        192,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Niết Bàn Trùng Sinh",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        384,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Tài Năng Vương Tá",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        576,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Hỏa Thiêu Liên Doanh",
+      "sheet": "D1",
+      "path": "assets/ngoalong/total_c15/D1.webp",
+      "rect": [
+        768,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Một Mình Cứu Chủ",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        0,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Thương Tích Đầy Mình",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        192,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Cơ Biến Thiện Chiến",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        384,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Bế Nguyệt Khuynh Quốc",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        576,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Nhân Trung Lữ Bố",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        768,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Hiến Kế Phá Địch",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        0,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Đài Quan Tử Chiến",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        192,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Cam Chiến Minh Nghĩa",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        384,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Giả Say Cầu An",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        576,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Minh Đoạn Hưng Văn",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        768,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Thông Minh Quyết Đoán",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        0,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Tứ Thế Tam Công",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        192,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Hoàng Cân Tụ Nghĩa",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        384,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Tiễn Định Quân Sơn",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        576,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Cân Quốc Kiêu Cơ",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        768,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Dũng Mãnh Song Kích",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        0,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Điền Khai Cửu Dã",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        192,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Tài Cao Khí Ngạo",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        384,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Kỳ Xí Nghiêm Minh",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        576,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Thiết Bích Hoành Giang",
+      "sheet": "D2",
+      "path": "assets/ngoalong/total_c15/D2.webp",
+      "rect": [
+        768,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Uy Chấn Tiêu Dao",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        0,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Bá Vương",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        192,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Nước Ngập Đại Quân",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        384,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Chỉ Như Sơ Kiến",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        576,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Huyễn Hoặc Chúng Tâm",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        768,
+        0,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Hạnh Lâm Diệu Thủ",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        0,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Hoành Phủ Đoạn Quan",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        192,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Mặc Thủ Thần Tiết",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        384,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Loạn Võ Thiên Hạ",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        576,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Liên Hoành Hợp Tung",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        768,
+        192,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Bạch Mã Tướng Quân",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        0,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Trung Hồn Vô Nhị",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        192,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Tử Ngọ Kỳ Mưu",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        384,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Hoàng Tu Hùng Uy",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        576,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Võ Liệt Lưu Phương",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        768,
+        384,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Cương Trực Tráng Liệt",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        0,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Thức Thời Tiến Hiền",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        192,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Chiến",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        384,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Thủ",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        576,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "Mưu",
+      "sheet": "D3",
+      "path": "assets/ngoalong/total_c15/D3.webp",
+      "rect": [
+        768,
+        576,
+        192,
+        192
+      ]
+    },
+    {
+      "name": "victory",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        0,
+        0,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "defeat",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        288,
+        0,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "draw",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        576,
+        0,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "firstClear",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        864,
+        0,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "rareDrop",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        0,
+        288,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "levelUp",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        288,
+        288,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "recruitSuccess",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        576,
+        288,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "evolution",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        864,
+        288,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "forging",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        0,
+        576,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "enchant",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        288,
+        576,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "sealRefine",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        576,
+        576,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "awakeningGold",
+      "sheet": "AWARD",
+      "path": "assets/ngoalong/total_c16/AWARD.webp",
+      "rect": [
+        864,
+        576,
+        288,
+        288
+      ]
+    },
+    {
+      "name": "break",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        0,
+        0,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "guard",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        224,
+        0,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "burn",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        448,
+        0,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "morale-seal",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        672,
+        0,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "ward",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        0,
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "sleep",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        224,
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "fear",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        448,
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "ironwall",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        672,
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "repel-blessing",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        0,
+        448,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "surge",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        224,
+        448,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "poison",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        448,
+        448,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "moraleLoss",
+      "sheet": "STATE2",
+      "path": "assets/ngoalong/total_c16/STATE2.webp",
+      "rect": [
+        672,
+        448,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "artMode",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        0,
+        0,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "developmentReset",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        224,
+        0,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "growthRoute",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        448,
+        0,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "illusion",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        672,
+        0,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "materialBuy",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        0,
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "mobileSupply",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        224,
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "skillUpgrade",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        448,
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "sourceEquip",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        672,
+        224,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "sourceUpgrade",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        0,
+        448,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "trainBatch",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        224,
+        448,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "replays",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        448,
+        448,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "battleReport",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        672,
+        448,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "autoFarm",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        0,
+        672,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "recall",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        224,
+        672,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "march",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        448,
+        672,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "scout",
+      "sheet": "UTIL",
+      "path": "assets/ngoalong/total_c16/UTIL.webp",
+      "rect": [
+        672,
+        672,
+        224,
+        224
+      ]
+    },
+    {
+      "name": "tech",
+      "sheet": "ACADEMY",
+      "path": "assets/ngoalong/total_c17/ACADEMY.webp",
+      "rect": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "name": "arena",
+      "sheet": "ARENA",
+      "path": "assets/ngoalong/total_c17/ARENA.webp",
+      "rect": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "name": "tower",
+      "sheet": "TOWER",
+      "path": "assets/ngoalong/total_c17/TOWER.webp",
+      "rect": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "name": "equipment",
+      "sheet": "WORKSHOP",
+      "path": "assets/ngoalong/total_c17/WORKSHOP.webp",
+      "rect": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "name": "B01",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        0,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "B03",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        256,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "B04",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        512,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "B06",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        768,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "B10",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        0,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "B11",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        256,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "B12",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        512,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "B13",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        768,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "B14",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        0,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "B16",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        256,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "C02",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        512,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "D07",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        768,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "D08",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        0,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "D12",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        256,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "D13",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        512,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "A16",
+      "sheet": "ELEMENT",
+      "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+      "rect": [
+        768,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "ruinedBarricade",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        0,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "spikes",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        256,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "supplyCart",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        512,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "drumPost",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        768,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "beacon",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        0,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "borderFort",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        256,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "watchtower",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        512,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "commandTent",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        768,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "ford",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        0,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "pass",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        256,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "harbor",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        512,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "shrine",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        768,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "pine",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        0,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "mountain",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        256,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "marsh",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        512,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "farmTerrace",
+      "sheet": "FIELD",
+      "path": "assets/ngoalong/total_c18/FIELD.webp",
+      "rect": [
+        768,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "corner",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        0,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "divider",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        256,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "crest",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        512,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "selected",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        768,
+        0,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "hornFrame",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        0,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dragonFrame",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        256,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "trainingFrame",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        512,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "phoenixFrame",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        768,
+        256,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "questMarker",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        0,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "notification",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        256,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "upgrade",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        512,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "detail",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        768,
+        512,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "star",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        0,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "laurels",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        256,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "ribbon",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        512,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "turn",
+      "sheet": "FLAIR",
+      "path": "assets/ngoalong/total_c18/FLAIR.webp",
+      "rect": [
+        768,
+        768,
+        256,
+        256
+      ]
+    },
+    {
+      "name": "dialog",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        4,
+        4,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "roster",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        484,
+        4,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "equipment",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        964,
+        4,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "details",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        1444,
+        4,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "reward",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        4,
+        292,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "combatReport",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        484,
+        292,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "mission",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        964,
+        292,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "mapLegend",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        1444,
+        292,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "shop",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        4,
+        580,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "skillInfo",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        484,
+        580,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "confirmation",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        964,
+        580,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "warning",
+      "sheet": "Windows",
+      "path": "assets/ngoalong/total_c20/Windows.webp",
+      "rect": [
+        1444,
+        580,
+        472,
+        280
+      ]
+    },
+    {
+      "name": "primaryIdle",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        4,
+        4,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "primaryHover",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        364,
+        4,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "primarySelected",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        724,
+        4,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "primaryDisabled",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        1084,
+        4,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "subIdle",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        4,
+        116,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "subHover",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        364,
+        116,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "subSelected",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        724,
+        116,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "subDisabled",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        1084,
+        116,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "pageIdle",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        4,
+        228,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "pageHover",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        364,
+        228,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "pageSelected",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        724,
+        228,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "pageDisabled",
+      "sheet": "Tabs",
+      "path": "assets/ngoalong/total_c20/Tabs.webp",
+      "rect": [
+        1084,
+        228,
+        352,
+        104
+      ]
+    },
+    {
+      "name": "searchInput",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        4,
+        4,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "textInput",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        364,
+        4,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "focusedInput",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        724,
+        4,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "invalidInput",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        1084,
+        4,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "dropdown",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        4,
+        132,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "dropdownOpen",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        364,
+        132,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "notification",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        724,
+        132,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "successToast",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        1084,
+        132,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "warningToast",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        4,
+        260,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "emptySlot",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        364,
+        260,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "pendingSlot",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        724,
+        260,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "selectedSlot",
+      "sheet": "Widgets",
+      "path": "assets/ngoalong/total_c20/Widgets.webp",
+      "rect": [
+        1084,
+        260,
+        352,
+        120
+      ]
+    },
+    {
+      "name": "formation",
+      "sheet": "FORMATION",
+      "path": "assets/ngoalong/total_c20a/FORMATION.webp",
+      "rect": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "name": "journal",
+      "sheet": "JOURNAL",
+      "path": "assets/ngoalong/total_c20a/JOURNAL.webp",
+      "rect": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "name": "quests",
+      "sheet": "QUESTS",
+      "path": "assets/ngoalong/total_c20a/QUESTS.webp",
+      "rect": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    },
+    {
+      "name": "replays",
+      "sheet": "REPLAYS",
+      "path": "assets/ngoalong/total_c20a/REPLAYS.webp",
+      "rect": [
+        0,
+        0,
+        1672,
+        941
+      ]
+    }
+  ],
+  "effectColumns": [
+    "name",
+    "file",
+    "firstFrame",
+    "frames",
+    "columns",
+    "cellSize"
+  ],
+  "effects": {
+    "A01": [
+      "Kiếm trảm",
+      "assets/ngoalong/total_c19/Motion0.webp",
+      0,
+      12,
+      12,
+      160
+    ],
+    "A02": [
+      "Đao trảm",
+      "assets/ngoalong/total_c19/Motion0.webp",
+      12,
+      12,
+      12,
+      160
+    ],
+    "A03": [
+      "Thương đâm",
+      "assets/ngoalong/total_c19/Motion0.webp",
+      24,
+      12,
+      12,
+      160
+    ],
+    "A04": [
+      "Phương thiên kích",
+      "assets/ngoalong/total_c19/Motion0.webp",
+      36,
+      12,
+      12,
+      160
+    ],
+    "A05": [
+      "Chùy đập",
+      "assets/ngoalong/total_c1/A05.webp",
+      0,
+      16,
+      4,
+      160
+    ],
+    "A06": [
+      "Song đao",
+      "assets/ngoalong/total_c19/Motion0.webp",
+      48,
+      12,
+      12,
+      160
+    ],
+    "A07": [
+      "Tên bay",
+      "assets/ngoalong/total_c19/Motion0.webp",
+      60,
+      12,
+      12,
+      160
+    ],
+    "A08": [
+      "Nỏ tiễn",
+      "assets/ngoalong/total_c1/A08.webp",
+      0,
+      16,
+      4,
+      160
+    ],
+    "A09": [
+      "Phi tiêu",
+      "assets/ngoalong/total_c1/A09.webp",
+      0,
+      16,
+      4,
+      160
+    ],
+    "A10": [
+      "Đạn pháo",
+      "assets/ngoalong/total_c1/A10.webp",
+      0,
+      16,
+      4,
+      160
+    ],
+    "A11": [
+      "Kỵ binh xung phong",
+      "assets/ngoalong/total_c19/Motion0.webp",
+      72,
+      12,
+      12,
+      160
+    ],
+    "A12": [
+      "Linh thú vồ",
+      "assets/ngoalong/total_c2/FX0.webp",
+      0,
+      16,
+      8,
+      192
+    ],
+    "A13": [
+      "Trảo kích",
+      "assets/ngoalong/total_c2/FX0.webp",
+      16,
+      16,
+      8,
+      192
+    ],
+    "A14": [
+      "Thuẫn kích",
+      "assets/ngoalong/total_c19/Motion0.webp",
+      84,
+      12,
+      12,
+      160
+    ],
+    "A15": [
+      "Sóng âm",
+      "assets/ngoalong/total_c2/FX0.webp",
+      32,
+      16,
+      8,
+      192
+    ],
+    "A16": [
+      "Va chạm giáp",
+      "assets/ngoalong/total_c19/Motion0.webp",
+      96,
+      12,
+      12,
+      160
+    ],
+    "B01": [
+      "Hỏa cầu",
+      "assets/ngoalong/total_c19/Motion0.webp",
+      108,
+      12,
+      12,
+      160
+    ],
+    "B02": [
+      "Hỏa long",
+      "assets/ngoalong/total_c19/Motion0.webp",
+      120,
+      12,
+      12,
+      160
+    ],
+    "B03": [
+      "Hỏa vũ",
+      "assets/ngoalong/total_c19/Motion1.webp",
+      0,
+      12,
+      12,
+      160
+    ],
+    "B04": [
+      "Biển lửa",
+      "assets/ngoalong/total_c19/Motion1.webp",
+      12,
+      12,
+      12,
+      160
+    ],
+    "B05": [
+      "Thủy long",
+      "assets/ngoalong/total_c19/Motion1.webp",
+      24,
+      12,
+      12,
+      160
+    ],
+    "B06": [
+      "Băng tiễn",
+      "assets/ngoalong/total_c19/Motion1.webp",
+      36,
+      12,
+      12,
+      160
+    ],
+    "B07": [
+      "Đóng băng",
+      "assets/ngoalong/total_c2/FX0.webp",
+      48,
+      16,
+      8,
+      192
+    ],
+    "B08": [
+      "Thủy triều",
+      "assets/ngoalong/total_c19/Motion1.webp",
+      48,
+      12,
+      12,
+      160
+    ],
+    "B09": [
+      "Lôi kích",
+      "assets/ngoalong/total_c19/Motion1.webp",
+      60,
+      12,
+      12,
+      160
+    ],
+    "B10": [
+      "Lôi cầu",
+      "assets/ngoalong/total_c19/Motion1.webp",
+      72,
+      12,
+      12,
+      160
+    ],
+    "B11": [
+      "Liên hoàn lôi",
+      "assets/ngoalong/total_c19/Motion1.webp",
+      84,
+      12,
+      12,
+      160
+    ],
+    "B12": [
+      "Lôi trận",
+      "assets/ngoalong/total_c19/Motion1.webp",
+      96,
+      12,
+      12,
+      160
+    ],
+    "B13": [
+      "Độc vụ",
+      "assets/ngoalong/total_c19/Motion1.webp",
+      108,
+      12,
+      12,
+      160
+    ],
+    "B14": [
+      "Độc bạo",
+      "assets/ngoalong/total_c19/Motion1.webp",
+      120,
+      12,
+      12,
+      160
+    ],
+    "B15": [
+      "Ám kích",
+      "assets/ngoalong/total_c19/Motion2.webp",
+      0,
+      12,
+      12,
+      160
+    ],
+    "B16": [
+      "Nguyền rủa",
+      "assets/ngoalong/total_c19/Motion2.webp",
+      12,
+      12,
+      12,
+      160
+    ],
+    "C01": [
+      "Hồi máu",
+      "assets/ngoalong/total_c19/Motion2.webp",
+      24,
+      12,
+      12,
+      160
+    ],
+    "C02": [
+      "Hút máu",
+      "assets/ngoalong/total_c19/Motion2.webp",
+      36,
+      12,
+      12,
+      160
+    ],
+    "C03": [
+      "Khiên bảo hộ",
+      "assets/ngoalong/total_c19/Motion2.webp",
+      48,
+      12,
+      12,
+      160
+    ],
+    "C04": [
+      "Miễn thương",
+      "assets/ngoalong/total_c2/FX1.webp",
+      0,
+      16,
+      8,
+      192
+    ],
+    "C05": [
+      "Tăng sĩ khí",
+      "assets/ngoalong/total_c19/Motion2.webp",
+      60,
+      12,
+      12,
+      160
+    ],
+    "C06": [
+      "Giảm sĩ khí",
+      "assets/ngoalong/total_c19/Motion2.webp",
+      72,
+      12,
+      12,
+      160
+    ],
+    "C07": [
+      "Cường công",
+      "assets/ngoalong/total_c2/FX1.webp",
+      16,
+      16,
+      8,
+      192
+    ],
+    "C08": [
+      "Cuồng nộ",
+      "assets/ngoalong/total_c19/Motion2.webp",
+      84,
+      12,
+      12,
+      160
+    ],
+    "C09": [
+      "Suy yếu",
+      "assets/ngoalong/total_c2/FX1.webp",
+      32,
+      16,
+      8,
+      192
+    ],
+    "C10": [
+      "Phá giáp",
+      "assets/ngoalong/total_c2/FX1.webp",
+      48,
+      16,
+      8,
+      192
+    ],
+    "C11": [
+      "Thiêu đốt",
+      "assets/ngoalong/total_c19/Motion2.webp",
+      96,
+      12,
+      12,
+      160
+    ],
+    "C12": [
+      "Trúng độc",
+      "assets/ngoalong/total_c19/Motion2.webp",
+      108,
+      12,
+      12,
+      160
+    ],
+    "C13": [
+      "Choáng",
+      "assets/ngoalong/total_c19/Motion2.webp",
+      120,
+      12,
+      12,
+      160
+    ],
+    "C14": [
+      "Hỗn loạn",
+      "assets/ngoalong/total_c19/Motion3.webp",
+      0,
+      12,
+      12,
+      160
+    ],
+    "C15": [
+      "Thanh tẩy",
+      "assets/ngoalong/total_c2/FX2.webp",
+      0,
+      16,
+      8,
+      192
+    ],
+    "C16": [
+      "Phản kích",
+      "assets/ngoalong/total_c2/FX2.webp",
+      16,
+      16,
+      8,
+      192
+    ],
+    "D01": [
+      "Thanh Long",
+      "assets/ngoalong/total_c19/Motion3.webp",
+      12,
+      12,
+      12,
+      160
+    ],
+    "D02": [
+      "Hỏa Phượng",
+      "assets/ngoalong/total_c19/Motion3.webp",
+      24,
+      12,
+      12,
+      160
+    ],
+    "D03": [
+      "Bạch Hổ",
+      "assets/ngoalong/total_c2/FX2.webp",
+      32,
+      16,
+      8,
+      192
+    ],
+    "D04": [
+      "Huyền Vũ",
+      "assets/ngoalong/total_c2/FX2.webp",
+      48,
+      16,
+      8,
+      192
+    ],
+    "D05": [
+      "Vạn Kiếm",
+      "assets/ngoalong/total_c19/Motion3.webp",
+      36,
+      12,
+      12,
+      160
+    ],
+    "D06": [
+      "Thần Thương",
+      "assets/ngoalong/total_c19/Motion3.webp",
+      48,
+      12,
+      12,
+      160
+    ],
+    "D07": [
+      "Thiên Kích",
+      "assets/ngoalong/total_c19/Motion3.webp",
+      60,
+      12,
+      12,
+      160
+    ],
+    "D08": [
+      "Cự Chùy",
+      "assets/ngoalong/total_c19/Motion3.webp",
+      72,
+      12,
+      12,
+      160
+    ],
+    "D09": [
+      "Bát Quái",
+      "assets/ngoalong/total_c19/Motion3.webp",
+      84,
+      12,
+      12,
+      160
+    ],
+    "D10": [
+      "Phong Ấn",
+      "assets/ngoalong/total_c2/FX3.webp",
+      0,
+      16,
+      8,
+      192
+    ],
+    "D11": [
+      "Triệu Hồi",
+      "assets/ngoalong/total_c2/FX3.webp",
+      16,
+      16,
+      8,
+      192
+    ],
+    "D12": [
+      "Thiên Trận",
+      "assets/ngoalong/total_c19/Motion3.webp",
+      96,
+      12,
+      12,
+      160
+    ],
+    "D13": [
+      "Linh pháo",
+      "assets/ngoalong/total_c19/Motion3.webp",
+      108,
+      12,
+      12,
+      160
+    ],
+    "D14": [
+      "Khôi lỗi",
+      "assets/ngoalong/total_c2/FX3.webp",
+      32,
+      16,
+      8,
+      192
+    ],
+    "D15": [
+      "Thần thú xung kích",
+      "assets/ngoalong/total_c19/Motion3.webp",
+      120,
+      12,
+      12,
+      160
+    ],
+    "D16": [
+      "Linh năng bộc phát",
+      "assets/ngoalong/total_c2/FX3.webp",
+      48,
+      16,
+      8,
+      192
+    ],
+    "E01": [
+      "Cường hóa",
+      "assets/ngoalong/total_c2/FX4.webp",
+      0,
+      16,
+      8,
+      192
+    ],
+    "E02": [
+      "Rèn đúc",
+      "assets/ngoalong/total_c2/FX4.webp",
+      16,
+      16,
+      8,
+      192
+    ],
+    "E03": [
+      "Giác ngộ",
+      "assets/ngoalong/total_c2/FX4.webp",
+      32,
+      16,
+      8,
+      192
+    ],
+    "E04": [
+      "Tinh luyện",
+      "assets/ngoalong/total_c2/FX4.webp",
+      48,
+      16,
+      8,
+      192
+    ],
+    "E05": [
+      "Chuyên vũ",
+      "assets/ngoalong/total_c2/FX5.webp",
+      0,
+      16,
+      8,
+      192
+    ],
+    "E06": [
+      "Thăng phẩm",
+      "assets/ngoalong/total_c2/FX5.webp",
+      16,
+      16,
+      8,
+      192
+    ],
+    "E07": [
+      "Tiến hóa",
+      "assets/ngoalong/total_c2/FX5.webp",
+      32,
+      16,
+      8,
+      192
+    ],
+    "E08": [
+      "Kích hoạt bộ",
+      "assets/ngoalong/total_c2/FX5.webp",
+      48,
+      16,
+      8,
+      192
+    ],
+    "E09": [
+      "Phẩm thấp",
+      "assets/ngoalong/total_c2/FX6.webp",
+      0,
+      16,
+      8,
+      192
+    ],
+    "E10": [
+      "Phẩm trung",
+      "assets/ngoalong/total_c2/FX6.webp",
+      16,
+      16,
+      8,
+      192
+    ],
+    "E11": [
+      "Phẩm cao",
+      "assets/ngoalong/total_c2/FX6.webp",
+      32,
+      16,
+      8,
+      192
+    ],
+    "E12": [
+      "Thần phẩm",
+      "assets/ngoalong/total_c2/FX6.webp",
+      48,
+      16,
+      8,
+      192
+    ],
+    "E13": [
+      "Nhận trang bị hiếm",
+      "assets/ngoalong/total_c2/FX7.webp",
+      0,
+      16,
+      8,
+      192
+    ],
+    "E14": [
+      "Mở rương",
+      "assets/ngoalong/total_c2/FX7.webp",
+      16,
+      16,
+      8,
+      192
+    ],
+    "E15": [
+      "Tăng cấp",
+      "assets/ngoalong/total_c2/FX7.webp",
+      32,
+      16,
+      8,
+      192
+    ],
+    "E16": [
+      "Chuyển sinh",
+      "assets/ngoalong/total_c2/FX7.webp",
+      48,
+      16,
+      8,
+      192
+    ]
+  },
+  "notes": [
+    "Zero-based cells. Use explicit hero rects, no grid inference.",
+    "Uses 77 kismet names and 3 legacy categories. No new gameplay definitions.",
+    "Frame sequences cover the C1 concept list only. Native event selection and CI remain separate.",
+    "Legacy archive packs were inventoried by path only. Identity hashes are not a visual comparison."
+  ]
+}

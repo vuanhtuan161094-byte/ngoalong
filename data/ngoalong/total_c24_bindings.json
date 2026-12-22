@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "order": "row major zero-based",
+  "sheets": {
+    "MINI": {
+      "path": "assets/ngoalong/total_c24/MINI.webp",
+      "columns": 4,
+      "rows": 4,
+      "cell": 192,
+      "height": 192,
+      "cells": [
+        {
+          "index": 0,
+          "key": "tavernTalk",
+          "rgbaSha256": "e006a3db2b364c48c42957717974bcf514781099e220380fb692d382d7a7f739"
+        },
+        {
+          "index": 1,
+          "key": "weeklyCampaign",
+          "rgbaSha256": "eb4983191e1720297d2e453a6116a81d900b0d22ffbc8e6b39c3af669d539d80"
+        },
+        {
+          "index": 2,
+          "key": "dancer",
+          "rgbaSha256": "7ecc4d21e082fe227c53f93e135783a96fb75d67e6851bdb2990ab20f1c7364f"
+        },
+        {
+          "index": 3,
+          "key": "strategist",
+          "rgbaSha256": "bd502eeb20e13189decb89db8179f3c9c3f7cc002af0fded71efda2c1003a8f1"
+        },
+        {
+          "index": 4,
+          "key": "spearRole",
+          "rgbaSha256": "4fc8bda9a75742d373e9a600f1a5da3c26ce40e7029a0df0e62625039ec5e5e7"
+        },
+        {
+          "index": 5,
+          "key": "control",
+          "rgbaSha256": "be253229543985f998d5ff108ea2962004d9e6c2ba397aab61e7bd30806221e6"
+        },
+        {
+          "index": 6,
+          "key": "cleanse",
+          "rgbaSha256": "6f1e7454ae43fb7651cd24b70a8def25912a81b86dcde14925733442fee5a2eb"
+        },
+        {
+          "index": 7,
+          "key": "counterattack",
+          "rgbaSha256": "78e0d8013b5c389d2aa13d26beacb4da6c5f8d3118e02d48d35ebc7f9c6619dc"
+        },
+        {
+          "index": 8,
+          "key": "rally",
+          "rgbaSha256": "093e25cff2e2fba2bcd3cc879b7205dd219ed85073884587e00f23a7e4106379"
+        },
+        {
+          "index": 9,
+          "key": "releaseControl",
+          "rgbaSha256": "01d971f64739aa2ccfd8814d717901abd13602b41233dce87f8bb7ff98eda377"
+        },
+        {
+          "index": 10,
+          "key": "formationPawn",
+          "rgbaSha256": "b2cee44fc3e5915d04ed413d711fbec6cf2395060695247d861e1a59b7827c43"
+        },
+        {
+          "index": 11,
+          "key": "doubleHit",
+          "rgbaSha256": "762650babb946d63be4f23461fcd8fed07ddf4f4ad6e9789021237c03e13d769"
+        },
+        {
+          "index": 12,
+          "key": "courier",
+          "rgbaSha256": "54874682f196cf415cde7fdb5063787dc0c47921606fc0a82e6914248ca0c724"
+        },
+        {
+          "index": 13,
+          "key": "timer",
+          "rgbaSha256": "c83e38356f2dbd3c56d6d1c2fd8771b8a32be8a9093d43d3343b50ceeda7d452"
+        },
+        {
+          "index": 14,
+          "key": "expense",
+          "rgbaSha256": "59a2a19b32ddf96a3074095e813c1c5b2eec90ef8dc5315c2fdbb9c48861cca4"
+        },
+        {
+          "index": 15,
+          "key": "recovery",
+          "rgbaSha256": "55d557b472e55ac3e3055b3341acd0d4a854817cc9ca9627c58100f51f57fb00"
+        }
+      ]
+    }
+  }
+}

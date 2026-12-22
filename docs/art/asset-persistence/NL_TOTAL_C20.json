@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C20",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C20_render",
+      "master": {
+        "path": "source_archive/ngoalong/total_c20/chrome.cjs",
+        "sha256": "766edc921b1abf8fab7a2e9c3b861b051e08893cdbecbe8b88fe2f0bc432947d",
+        "kind": "original",
+        "provenance": "Original Canvas renderer for NgoaLong. Uses admitted C2/C3/C10/C16/C18 artwork, no third party art. Run from repository root with sharp and @napi-rs/canvas."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c20/Tabs.webp",
+          "sha256": "980888efc884eef34ca7c7f3e2ee3282d98c5c8074ea385daeda39983f472d28"
+        },
+        {
+          "path": "assets/ngoalong/total_c20/Widgets.webp",
+          "sha256": "2d6bbe303e2e158abdcc37f018fcf172197c0bf284f48dcf4c21e927b62f1f61"
+        },
+        {
+          "path": "assets/ngoalong/total_c20/Windows.webp",
+          "sha256": "4c059548255ecfb8e6ec558250f8f8baa043ea19690936d0c265b75dae98ed85"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c20_bindings.json",
+          "sha256": "7f24a0a7d50101a694ffa30aa12d40b20116af92a7b4dcb63423e9d3d6d16e7a",
+          "token": "assets/ngoalong/total_c20/Tabs.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c20_bindings.json",
+          "sha256": "7f24a0a7d50101a694ffa30aa12d40b20116af92a7b4dcb63423e9d3d6d16e7a",
+          "token": "assets/ngoalong/total_c20/Widgets.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c20_bindings.json",
+          "sha256": "7f24a0a7d50101a694ffa30aa12d40b20116af92a7b4dcb63423e9d3d6d16e7a",
+          "token": "assets/ngoalong/total_c20/Windows.webp"
+        }
+      ]
+    }
+  ]
+}

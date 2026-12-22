@@ -1,0 +1,1301 @@
+{
+  "schema": 1,
+  "mode": "derived 16:9 hero presentation, existing character and scene assets",
+  "sheets": {
+    "Hero10": {
+      "path": "assets/ngoalong/total_c20b/Hero10.webp",
+      "columns": 3,
+      "rows": 6,
+      "cells": [
+        {
+          "id": "wiki-mobile-hero-207",
+          "name": "Ngô Ban",
+          "source": "assets/ngoalong/nl_v1/portraits/female-ngo-ban-v6-b42-character.webp",
+          "sourceSha256": "22aae821e9dbc132c321da54d2e23d23678e24b232219c96d0c5a23c21868498",
+          "scene": "20a/FORMATION",
+          "rect": [
+            4,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "5ed222ea0d662a69c2856890d3075e7f02ac382d77103fe7ca5a8bf70d0b52ff"
+        },
+        {
+          "id": "wiki-mobile-hero-208",
+          "name": "Ngu Phiên",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-208-v74-draft-character.webp",
+          "sourceSha256": "cad28691ca95721c74aec4b13e329f462252043bf9fceffa93c657fa5d7ee62b",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            780,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "d5538511335f70ca2a61b90a4128d1471246d2bc583602a79460c7a317e7f9bb"
+        },
+        {
+          "id": "wiki-mobile-hero-209",
+          "name": "Ngưu Kim",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-209-v74-draft-character.webp",
+          "sourceSha256": "34868ad47d68e004dbacb7353d77640ef77069ea0890584e530618926ae058fc",
+          "scene": "20a/QUESTS",
+          "rect": [
+            1556,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "c20b8214d5c286e769da0cb1a9328dd64da97fd54f87d505550491fb59920923"
+        },
+        {
+          "id": "wiki-mobile-hero-210",
+          "name": "Tang Bá",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-210-v74-draft-character.webp",
+          "sourceSha256": "19adf4e1b45ccc4b712fa10d1e02d4ee094aaab545daa3c87382d2db3be20019",
+          "scene": "20a/REPLAYS",
+          "rect": [
+            4,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "9383e464e5d43a80401dce0f3ee04b8298e8aa0fa383e373a67d2a84ec7c5bc6"
+        },
+        {
+          "id": "wiki-mobile-hero-211",
+          "name": "Tào Tính",
+          "source": "assets/ngoalong/nl_v1/portraits/female-tao-tinh-v6-b43-character.webp",
+          "sourceSha256": "79b8eb6e67f1f74e6147c772042348bb36a7b1a04e35e4acfdaa6166062b57ec",
+          "scene": "17/ARENA",
+          "rect": [
+            780,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "18c0518e5ef5adac618c033222d53f9c8cc083d1484ec2813c0dfcd37f594bc8"
+        },
+        {
+          "id": "wiki-mobile-hero-212",
+          "name": "Tân Tì",
+          "source": "assets/ngoalong/nl_v1/portraits/female-tan-ti-v6-b43-character.webp",
+          "sourceSha256": "e7b619adb5b7abbb54ed6c1a4263ca18f46d60266c1c7f8137086c19b476e408",
+          "scene": "17/ACADEMY",
+          "rect": [
+            1556,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "fda3c053ef65bde1879021555089bc395f964cdf62292a23503dbe6e435d03cf"
+        },
+        {
+          "id": "wiki-mobile-hero-213",
+          "name": "Thái Mạo",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-213-v74-draft-character.webp",
+          "sourceSha256": "49b2acbdec13e957a395193336a9920db6aa6053a2e9f0192d5e15f6e6f9c9cc",
+          "scene": "17/TOWER",
+          "rect": [
+            4,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "a3381fa6c27399ab7888c5cee0ac05ab0ebcac75f0a59d433bad3b2f039dd4e4"
+        },
+        {
+          "id": "wiki-mobile-hero-214",
+          "name": "Thạp Đốn",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-214-v74-draft-character.webp",
+          "sourceSha256": "ede6d642baadd345f81eb5d4d57584709b0ed242d1e40a4c054b00a5380ef610",
+          "scene": "17/WORKSHOP",
+          "rect": [
+            780,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "1d36d36ec823c645b1da31f33ced3324ca9f1f162efc558ca31864e1183f6c9d"
+        },
+        {
+          "id": "wiki-mobile-hero-215",
+          "name": "Thuần Vu Quỳnh",
+          "source": "assets/ngoalong/nl_v1/portraits/female-thuan-vu-quynh-v6-b44-character.webp",
+          "sourceSha256": "7e30212645bf9e5c469b545b87fb6d213d6faa2a4552fb7957a247440eb8c453",
+          "scene": "20a/FORMATION",
+          "rect": [
+            1556,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "c144dcef8277cd8d2e06c39777260266e6145731ba8f586e55f9c2578582d34b"
+        },
+        {
+          "id": "wiki-mobile-hero-216",
+          "name": "Tống Hiến",
+          "source": "assets/ngoalong/nl_v1/portraits/female-tong-hien-v6-b44-character.webp",
+          "sourceSha256": "8ce563659ebf1b7dee38b675fca542d4b09cfbca0b1d4d5d2a62c4e70974f079",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            4,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "6f21c6d378625c74b08ed5e889d6b893fb2f8b427136e050d8e5987f68b09e39"
+        },
+        {
+          "id": "wiki-mobile-hero-217",
+          "name": "Trình Viễn Chí",
+          "source": "assets/ngoalong/nl_v1/portraits/female-trinh-vien-chi-v6-b44-character.webp",
+          "sourceSha256": "d83cb0128605c8a871239d686446cf85800eb7d225e1bc004ba9bcce5ea1e45c",
+          "scene": "20a/QUESTS",
+          "rect": [
+            780,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "2990b00c2f493bdd8d58579071ead286cf09e8d36e53135c13cbac6c4fd7af10"
+        },
+        {
+          "id": "wiki-mobile-hero-218",
+          "name": "Trương Anh",
+          "source": "assets/ngoalong/nl_v1/portraits/female-truong-anh-v6-b45-character.webp",
+          "sourceSha256": "5d8a824a00f3dda589a1d1a9414a1551f1c1ce27caa638c15abdbad6a8376ff3",
+          "scene": "20a/REPLAYS",
+          "rect": [
+            1556,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "cdd0bfaf94db0a14d44a7b600e1f80e8a0aafe8228774346fe1ec6bbdc0a8f03"
+        },
+        {
+          "id": "wiki-mobile-hero-219",
+          "name": "Trương Bảo",
+          "source": "assets/ngoalong/nl_v1/portraits/female-truong-bao-quan-v6-b81-character.webp",
+          "sourceSha256": "a8d116de1de57bd78cebd53dcd1093ae25a2af47c6a177ccbbec02b45c200063",
+          "scene": "17/ARENA",
+          "rect": [
+            4,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "da96fd5cd756773e21669f0494d1224b4f569468c1276dd245c64989e4ed203c"
+        },
+        {
+          "id": "wiki-mobile-hero-220",
+          "name": "Trương Doãn",
+          "source": "assets/ngoalong/nl_v1/portraits/female-truong-doan-v6-b45-character.webp",
+          "sourceSha256": "f4774cb8b2774975ee796b91a7926260d8d6743b76f8d5c896637592b26e3c94",
+          "scene": "17/ACADEMY",
+          "rect": [
+            780,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "b9de87abd55887475c4b9582c3692eca874b7e9742ea939cb77a95159bea37b9"
+        },
+        {
+          "id": "wiki-mobile-hero-221",
+          "name": "Trương Hổ",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-221-v74-draft-character.webp",
+          "sourceSha256": "d0f99dc833cd06a3f119afe719612ba4ffcdab57e5c5e551d6bf6b25ca28143f",
+          "scene": "17/TOWER",
+          "rect": [
+            1556,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "d8944352b9aead30b67f7c0e15fe81957b683b6c8887d870206c1bc644f3d26d"
+        },
+        {
+          "id": "wiki-mobile-hero-222",
+          "name": "Trương Lương",
+          "source": "assets/ngoalong/nl_v1/portraits/female-truong-luong-v6-b45-character.webp",
+          "sourceSha256": "083b49063add1d5d8b38ce46238c14f581bc9bd7a553977fd72a0a990993a230",
+          "scene": "17/WORKSHOP",
+          "rect": [
+            4,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "8078acefc847e57593c60358ca55497ca78db2bb3843ef218aa3dc9486d21d80"
+        },
+        {
+          "id": "wiki-mobile-hero-223",
+          "name": "Trương Tùng",
+          "source": "assets/ngoalong/nl_v1/portraits/female-truong-tung-v6-b46-character.webp",
+          "sourceSha256": "d77259c604795bfed8155c3b48fa08d7c35b23207d9005fe2975675e6d08fcb1",
+          "scene": "20a/FORMATION",
+          "rect": [
+            780,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "c8ff1e83ed465af96d533eb11eae363fd37036225c413470d475b4992bf1e5ab"
+        },
+        {
+          "id": "wiki-mobile-hero-224",
+          "name": "Trương Vệ",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-224-v74-draft-character.webp",
+          "sourceSha256": "adca7259e598cfc5b296494bfe68a4ea4f8ad85de7089b26204cf4f5f647c5e7",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            1556,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "d3cce43b4b182358368609abf51aafdfd38aaa7c34a2a2b28bd10ff23108a79e"
+        }
+      ]
+    },
+    "Hero11": {
+      "path": "assets/ngoalong/total_c20b/Hero11.webp",
+      "columns": 3,
+      "rows": 6,
+      "cells": [
+        {
+          "id": "wiki-mobile-hero-225",
+          "name": "Trương Yên",
+          "source": "assets/ngoalong/nl_v1/portraits/female-truong-yen-v6-b46-character.webp",
+          "sourceSha256": "d272d40ce385a73da4b8ec6f79556b9379f70d1884b09aafe2c42837f0212fe8",
+          "scene": "20a/QUESTS",
+          "rect": [
+            4,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "a5abed19d287350d64bacab65fd81fd53741df5bdca5dba78349f582949a9978"
+        },
+        {
+          "id": "wiki-mobile-hero-226",
+          "name": "Từ Vinh",
+          "source": "assets/ngoalong/nl_v1/portraits/female-tu-vinh-v6-b46-character.webp",
+          "sourceSha256": "88e5602382925813aa95af971a9a0d5224abde3afb528484fd6a5f82620b3f45",
+          "scene": "20a/REPLAYS",
+          "rect": [
+            780,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "c4acb0a135e0807b79caca76e97e5d7efa209cc47191320cab8f14c82672f0f5"
+        },
+        {
+          "id": "wiki-mobile-hero-227",
+          "name": "Vu Độc",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-227-v74-draft-character.webp",
+          "sourceSha256": "fe1e1c4ad149a246ddbfdf448e7aabbd4bd860bb8d63a9938bc50d45abe51a5c",
+          "scene": "17/ARENA",
+          "rect": [
+            1556,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "dfa49d144f304dd28991a772eb697cd58d3dc68302ce1b4af43ff605793cb56a"
+        },
+        {
+          "id": "wiki-mobile-hero-228",
+          "name": "Vương Cơ",
+          "source": "assets/ngoalong/nl_v1/portraits/female-vuong-co-v6-b47-character.webp",
+          "sourceSha256": "a1bacd0f7a0afd781760eae227b98d99a45f86d049482018eb001561a8dcf263",
+          "scene": "17/ACADEMY",
+          "rect": [
+            4,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "5109212c3ec43f6cf1d976feb42d0e4ee70a0898c869a1494381553af97b4982"
+        },
+        {
+          "id": "wiki-mobile-hero-229",
+          "name": "Vương Lãng",
+          "source": "assets/ngoalong/nl_v1/portraits/female-vuong-lang-v6-b47-character.webp",
+          "sourceSha256": "b9532eb9de4a30ed19f9783a865808fc57b6f65383d77fe40d26e4bca190d22a",
+          "scene": "17/TOWER",
+          "rect": [
+            780,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "40a403ace32e48ca7d4ea440712a7ebc988e8aa42e1adea2f0b144bb66a8f0cc"
+        },
+        {
+          "id": "wiki-mobile-hero-230",
+          "name": "A Hội Nam",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-230-v74-draft-character.webp",
+          "sourceSha256": "97fc31744a77b96ad10014ccc60e61450ceac5b26921eef999658ea3837f9a36",
+          "scene": "17/WORKSHOP",
+          "rect": [
+            1556,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "1367e475cbeac255c0300d2fd9b680d36bd0d62ee01869c5de45d4e86548a2d5"
+        },
+        {
+          "id": "wiki-mobile-hero-231",
+          "name": "A Quý",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-231-v74-draft-character.webp",
+          "sourceSha256": "85f32d9d448823c6ab5807cb18fcd43bcf94851f63cfe2cae0e80df827e6a57c",
+          "scene": "20a/FORMATION",
+          "rect": [
+            4,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "7cdf0a5bea6f34e333a322dc150f40998725023197a2ce824a8b263aa7d40626"
+        },
+        {
+          "id": "wiki-mobile-hero-232",
+          "name": "Bộ Độ Căn",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-232-v74-draft-character.webp",
+          "sourceSha256": "9b1f97c3f2f2e462b57d97870ca257ebc692db63b8f1176325f06b7299aa6f4a",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            780,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "b56c0784c9245fda6b93d44ca4009d665e286c738c68b966767dc51dde438aa0"
+        },
+        {
+          "id": "wiki-mobile-hero-233",
+          "name": "Công Tôn Độ",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-233-v74-draft-character.webp",
+          "sourceSha256": "638daed4c4950aa1add805ae9f9ef60e145c70c0e045c5a983066f3f41b7133b",
+          "scene": "20a/QUESTS",
+          "rect": [
+            1556,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "5ef39d19faaf4f797acd1d07d84a0036862c3e5c5c756ba69d44f5831379d7cc"
+        },
+        {
+          "id": "wiki-mobile-hero-234",
+          "name": "Công Tôn Uyên",
+          "source": "assets/ngoalong/nl_v1/portraits/female-cong-ton-uyen-v6-b48-character.webp",
+          "sourceSha256": "7fdaf6a645fb626e8b031b31c28a78949cff66d52a5ddf6a132a51bc675bab05",
+          "scene": "20a/REPLAYS",
+          "rect": [
+            4,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "9fe7e529fabead3eb0fc8f31cf31b054d7b416c1363faba009d83b8775730313"
+        },
+        {
+          "id": "wiki-mobile-hero-235",
+          "name": "Cung Đô",
+          "source": "assets/ngoalong/nl_v1/portraits/female-cung-do-v6-b49-character.webp",
+          "sourceSha256": "a1b2565c32fccd15fef6d8baf6d43a06ddf86516196be814cce18d19c4e7af0a",
+          "scene": "17/ARENA",
+          "rect": [
+            780,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "1fbcc48e26290486295614926faaaeac1ea4040dd81e84872422bb4c6f09bbb0"
+        },
+        {
+          "id": "wiki-mobile-hero-236",
+          "name": "Dương Ngang",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-236-v74-draft-character.webp",
+          "sourceSha256": "5bc2720e1543768332a660e18e9a799639ab8b7c966cc95ea8b5b7013d8fd7e7",
+          "scene": "17/ACADEMY",
+          "rect": [
+            1556,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "01340788b46e368483814571eb495ee2666443a986a0d2be960b2056312bc81f"
+        },
+        {
+          "id": "wiki-mobile-hero-237",
+          "name": "Dương Nhiệm",
+          "source": "assets/ngoalong/nl_v1/portraits/female-duong-niem-v6-b49-character.webp",
+          "sourceSha256": "9021c25604aad9815f6c0da280c7dcb6d52550ed6ca28a5890f80b0d4c444eb1",
+          "scene": "17/TOWER",
+          "rect": [
+            4,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "1e5210a7365eae4fdada67ec8e0abb0c05c794464d6b7cd96f9cd2305fadf7bc"
+        },
+        {
+          "id": "wiki-mobile-hero-238",
+          "name": "Dương Tùng",
+          "source": "assets/ngoalong/nl_v1/portraits/female-duong-tung-v6-b49-character.webp",
+          "sourceSha256": "ae426111c98ef5efd4ff6ff87841722da0293275bab4e7caa6337e216e7689b5",
+          "scene": "17/WORKSHOP",
+          "rect": [
+            780,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "aa2af389bc84912451f1909234154272a15d56bb41a19f87e8322513fa86e0bd"
+        },
+        {
+          "id": "wiki-mobile-hero-239",
+          "name": "Điền Khải",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-239-v74-draft-character.webp",
+          "sourceSha256": "4d7fb492ca9d72f3298cb7acec682e717937f80361f134eaec90b93e8cd30e08",
+          "scene": "20a/FORMATION",
+          "rect": [
+            1556,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "965ef9a2d954e8a59a54d51216b45f728bfc2b05c50019c5a5d412a8f36c0050"
+        },
+        {
+          "id": "wiki-mobile-hero-240",
+          "name": "Đinh Nguyên",
+          "source": "assets/ngoalong/nl_v1/portraits/female-dinh-nguyen-v6-b50-character.webp",
+          "sourceSha256": "60a100b78a88041ac5f590e845e78e4d950f3e80cda13d495bf120842c489729",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            4,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "6cf80412b14d935dfeaed71c1c0204b7a5b5e4d8cede8bacdda1272848b83770"
+        },
+        {
+          "id": "wiki-mobile-hero-241",
+          "name": "Đơn Kinh",
+          "source": "assets/ngoalong/nl_v1/portraits/female-don-kinh-v6-b50-character.webp",
+          "sourceSha256": "633f976332a29bd69b09d2f4ebff5c82e3516784a484d52027fd29c905b56fc1",
+          "scene": "20a/QUESTS",
+          "rect": [
+            780,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "d7901bcf40939f66edbc35d01d23e76786de2c10c0d60f48505d188056b43b12"
+        },
+        {
+          "id": "wiki-mobile-hero-242",
+          "name": "Giả Phạm",
+          "source": "assets/ngoalong/nl_v1/portraits/female-gia-pham-v6-b50-character.webp",
+          "sourceSha256": "862e9c08be29e60e50b46626b9bd4f6dee43a3ab1c9547782f26f2383d46cc73",
+          "scene": "20a/REPLAYS",
+          "rect": [
+            1556,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "c7e646954c1fe5a5a82eafd986ec2ac89fb944823445288ad632b6928a9c6e74"
+        }
+      ]
+    },
+    "Hero12": {
+      "path": "assets/ngoalong/total_c20b/Hero12.webp",
+      "columns": 3,
+      "rows": 6,
+      "cells": [
+        {
+          "id": "wiki-mobile-hero-243",
+          "name": "Hà Tiến",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-243-v74-draft-character.webp",
+          "sourceSha256": "acaf29fbd83a519fb63570631fd6c788c4f9b954b1bb4f99f69e9bc5412c069e",
+          "scene": "17/ARENA",
+          "rect": [
+            4,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "d836f65f91694979c081f465a5eeb8b5087c823415dc99a2c9e437b19cf2796d"
+        },
+        {
+          "id": "wiki-mobile-hero-244",
+          "name": "Hàn Hạo",
+          "source": "assets/ngoalong/nl_v1/portraits/female-han-hao-v6-b51-character.webp",
+          "sourceSha256": "d22a09bdf649e7b8bf98a4095af73bcd7d8a274f0da460511a22ee9bbdcb3580",
+          "scene": "17/ACADEMY",
+          "rect": [
+            780,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "36271dac1cf5be553d444952bf80e7be8947c3b13ec58d60f06775bcf3c36004"
+        },
+        {
+          "id": "wiki-mobile-hero-245",
+          "name": "Hàn Huyền",
+          "source": "assets/ngoalong/nl_v1/portraits/female-han-huyen-v6-b51-character.webp",
+          "sourceSha256": "047f60bbf55d1fcf2fc4d6e08b8fde414111c4058601c251bfd60cc52b2fe808",
+          "scene": "17/TOWER",
+          "rect": [
+            1556,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "c75d38df5380be184d5844548ca52a09297a7b7ded6ced1f172d65b0105f45f5"
+        },
+        {
+          "id": "wiki-mobile-hero-246",
+          "name": "Hàn Tung",
+          "source": "assets/ngoalong/nl_v1/portraits/female-han-tung-v6-b51-character.webp",
+          "sourceSha256": "3ce8b927a251ffe58b492ba7f91b8b7d5a4aa4aacb8af45be9b8bd0c4c61ed26",
+          "scene": "17/WORKSHOP",
+          "rect": [
+            4,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "5b841929c2e9b8d1109876d5017ee40c26fdc4efb595965ac4a145a61fd3a21f"
+        },
+        {
+          "id": "wiki-mobile-hero-247",
+          "name": "Hình Đạo Vinh",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-247-v74-draft-character.webp",
+          "sourceSha256": "75a4c10b316c3dc5cf03df9372687268b8bfffa73d0b5388f970b8376ac648d0",
+          "scene": "20a/FORMATION",
+          "rect": [
+            780,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "a83901205c7d1a1f9b4dbc213a436368c23344baaf918043f6ffe613cfcf9d61"
+        },
+        {
+          "id": "wiki-mobile-hero-248",
+          "name": "Hoàng Tổ",
+          "source": "assets/ngoalong/nl_v1/portraits/female-hoang-to-v6-b52-character.webp",
+          "sourceSha256": "bac8f4496a5a73dad6d406f4c6eaf123418f2e0ddb3c82614589bd310110c3f5",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            1556,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "3d0e3212ff15e74420dd1bc36be81ac51bda12c23319a37d97afef549bb724fd"
+        },
+        {
+          "id": "wiki-mobile-hero-249",
+          "name": "Kha Tỉ Năng",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-249-v74-draft-character.webp",
+          "sourceSha256": "a5ef2e3e71f083a14bdfd30ccd6e91176d09947f16721be4a699891ade688e1f",
+          "scene": "20a/QUESTS",
+          "rect": [
+            4,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "72e1849b753ebea04f17daf158a33779941d7dd0d2409248f5d472f211b85eec"
+        },
+        {
+          "id": "wiki-mobile-hero-250",
+          "name": "Khoái Việt",
+          "source": "assets/ngoalong/nl_v1/portraits/female-khoai-viet-v6-b52-character.webp",
+          "sourceSha256": "52d91a65771ee0f2158c8905a89ca06292970d45ac114aed916d14148cc1ce7f",
+          "scene": "20a/REPLAYS",
+          "rect": [
+            780,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "8ff37e8dba885f5f4f59ab9b6c77233dff26cb2f60f37b625e12045b0c3ae186"
+        },
+        {
+          "id": "wiki-mobile-hero-251",
+          "name": "Khứ Ti",
+          "source": "assets/ngoalong/nl_v1/portraits/female-khu-ti-v6-b53-character.webp",
+          "sourceSha256": "50d573395c4b8d8f7f3b9700a6befab6c2a58fa23cc2b15c676e2a1b74bebbd3",
+          "scene": "17/ARENA",
+          "rect": [
+            1556,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "95e8d36196408099eac83e6ca51811f9b75f49c126ef3be39a0ae141889b83ad"
+        },
+        {
+          "id": "wiki-mobile-hero-252",
+          "name": "Kim Hoàn",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-252-v74-draft-character.webp",
+          "sourceSha256": "73cc34b14d67702a2ab0721f81172f3f7f7e1d4fc7d2dce0ea05c90a241bad12",
+          "scene": "17/ACADEMY",
+          "rect": [
+            4,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "7c2d2bbd11422da5a26add7b60cb6c47964fa8d8a44489ac51c4430e4821c358"
+        },
+        {
+          "id": "wiki-mobile-hero-253",
+          "name": "Lâu Ban",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-253-v74-draft-character.webp",
+          "sourceSha256": "e0c8efb5f213dd7f4fa295ca07db23e7f664044124976b9d374f6e4f3337ea0b",
+          "scene": "17/TOWER",
+          "rect": [
+            780,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "b173eefda8bdcbf1929c69a3184769b46169baf1e757627d505235282217367d"
+        },
+        {
+          "id": "wiki-mobile-hero-254",
+          "name": "Lưu Độ",
+          "source": "assets/ngoalong/nl_v1/portraits/female-luu-do-v6-b53-character.webp",
+          "sourceSha256": "906af08b32b8af60e5bff78a03266cdc88f99cb91e16247fc2762b418ced9521",
+          "scene": "17/WORKSHOP",
+          "rect": [
+            1556,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "3fb528bfb66243199fdd671539fa39e7b57631334db98c64416dcb6dfaac75bf"
+        },
+        {
+          "id": "wiki-mobile-hero-255",
+          "name": "Lưu Kỳ",
+          "source": "assets/ngoalong/nl_v1/portraits/female-luu-ky-v6-b54-character.webp",
+          "sourceSha256": "350d78c802581c6ae5ad10bf9c740a3131eb51ad49b325dcc2ba900a0ea37653",
+          "scene": "20a/FORMATION",
+          "rect": [
+            4,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "345adc3701f1c76714db8a1e1e8c93a4ee4223e43c172323bdc59c59d26ee51c"
+        },
+        {
+          "id": "wiki-mobile-hero-256",
+          "name": "Lý Giác",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-256-v74-draft-character.webp",
+          "sourceSha256": "6a1451463d9bdb9add854239af8f9dd49989e32ca5e910f4897b78bf19bed7ee",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            780,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "f12b00ae2e7135849bbbc2853e76644e6f307b0cd67ac091df7543fd93bd017f"
+        },
+        {
+          "id": "wiki-mobile-hero-257",
+          "name": "Mang Trung",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-257-v74-draft-character.webp",
+          "sourceSha256": "83f8636be90e3c4c2c9395984fbca21dc2357a95ceb49dea72c45347464b403f",
+          "scene": "20a/QUESTS",
+          "rect": [
+            1556,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "836f6c9b95cb814d443ac443b6922b1c1a9f69626b8bea83a0355cb34378c171"
+        },
+        {
+          "id": "wiki-mobile-hero-258",
+          "name": "Nga Hà Thiêu",
+          "source": "assets/ngoalong/nl_v1/portraits/female-nga-ha-thieu-v6-b54-character.webp",
+          "sourceSha256": "cbf9addd79f8a7c14d663ce86dc5ce4eae6de0584dc5dd01228785a9f5c1422a",
+          "scene": "20a/REPLAYS",
+          "rect": [
+            4,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "018700a9f850d0b3a3dea55d001f67ac05996926193410d71cdd6de27bf077dc"
+        },
+        {
+          "id": "wiki-mobile-hero-259",
+          "name": "Nghị Già Tắc",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-259-v74-draft-character.webp",
+          "sourceSha256": "9c7a4cb3f0e1bad62c02572b164f11407f106c5c80f8aefc265314e68e868deb",
+          "scene": "17/ARENA",
+          "rect": [
+            780,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "baf3d7d809cb14e49d5e01b57b260649d0bac7bdaa8e4120e89139cc24128adb"
+        },
+        {
+          "id": "wiki-mobile-hero-260",
+          "name": "Nghiêm Bạch Hổ",
+          "source": "assets/ngoalong/nl_v1/portraits/female-nghiem-bach-ho-v6-b55-character.webp",
+          "sourceSha256": "43c9f33f058fa92159d836808003d9e3c92c798d7c835b05907ecff64a0daa21",
+          "scene": "17/ACADEMY",
+          "rect": [
+            1556,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "8ec06369bd327ee324df54e513b7056846a011f732c1c827e5cd02123a7f73b3"
+        }
+      ]
+    },
+    "Hero13": {
+      "path": "assets/ngoalong/total_c20b/Hero13.webp",
+      "columns": 3,
+      "rows": 6,
+      "cells": [
+        {
+          "id": "wiki-mobile-hero-261",
+          "name": "Nghiêm Cương",
+          "source": "assets/ngoalong/nl_v1/portraits/female-nghiem-cuong-v6-b55-character.webp",
+          "sourceSha256": "7cbdb763c7e7c9c9e1e07ce62c53642cf50b1b5b99180ab48334d384b1fa8dc9",
+          "scene": "17/TOWER",
+          "rect": [
+            4,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "c627ccb33ed61d96a274f22b5678af7ce8e849248d305b0dd322b2045d867649"
+        },
+        {
+          "id": "wiki-mobile-hero-262",
+          "name": "Ngột Đột Cốt",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-262-v74-draft-character.webp",
+          "sourceSha256": "1e4ebf46225c8f9abc14a71c2d002fecd5e09a92239829a477d65374320dfdc3",
+          "scene": "17/WORKSHOP",
+          "rect": [
+            780,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "a0d5176603a5c53ce722d6ec74d81f31457b1586ebce41d677f30ee2bdb83874"
+        },
+        {
+          "id": "wiki-mobile-hero-263",
+          "name": "Ngụy Tục",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-263-v74-draft-character.webp",
+          "sourceSha256": "1fa98a7fef07a062dbb37d24a158d34ca2807daf442aa7e19075f715dd4ad7f9",
+          "scene": "20a/FORMATION",
+          "rect": [
+            1556,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "fde1e6b17c16affaf40f5c19eca2c55d73b6c39aca90f72f31dc256aaf1a73de"
+        },
+        {
+          "id": "wiki-mobile-hero-264",
+          "name": "Phan Lâm",
+          "source": "assets/ngoalong/nl_v1/portraits/female-phan-lam-v6-b56-character.webp",
+          "sourceSha256": "302ded55b05f75ae21c8d87828854047986cebf40e867e100ab94816117ac46c",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            4,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "b28219d37c772781500a9b1efe99d1a6547bfdf61f983049b3d8afd54b884d94"
+        },
+        {
+          "id": "wiki-mobile-hero-265",
+          "name": "Phàn Thị",
+          "source": "assets/ngoalong/nl_v1/portraits/female-phan-thi-v6-b56-character.webp",
+          "sourceSha256": "70fc878c085d2e9cb5d29ca0d887be45c0e3433b4778ff4e9db7dcc4bc727065",
+          "scene": "20a/QUESTS",
+          "rect": [
+            780,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "a4b5d3a8e2c469f4d3e0099129848a726c493a4a0cbf476a33c92855d00e12df"
+        },
+        {
+          "id": "wiki-mobile-hero-266",
+          "name": "Phạt Đồng",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-266-v74-draft-character.webp",
+          "sourceSha256": "ddee9687412385a2f1dcc51d8898b3d65e26e71b66e1b01b74fe5ed23d44526e",
+          "scene": "20a/REPLAYS",
+          "rect": [
+            1556,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "7100ef8d91a29f2cd839d2084c78295602c383d08b04f89f4822e7ff9040d204"
+        },
+        {
+          "id": "wiki-mobile-hero-267",
+          "name": "Phù Kiện",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-267-v74-draft-character.webp",
+          "sourceSha256": "fbf187a9898663737408e3975068c4ea339267b167e15e0c26baeaea7af6e8a0",
+          "scene": "17/ARENA",
+          "rect": [
+            4,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "2b06ebbfd995d2eadb3dfb78e94b2a9db7c873c9f9f3b4c95b90461ce3b300a0"
+        },
+        {
+          "id": "wiki-mobile-hero-268",
+          "name": "Quách Đồ",
+          "source": "assets/ngoalong/nl_v1/portraits/female-quach-do-v6-b57-character.webp",
+          "sourceSha256": "83099465834da5c18a283f9c69312ad21b75220b2eefe3fe845b5b98b4e651e6",
+          "scene": "17/ACADEMY",
+          "rect": [
+            780,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "3a88563cdcd63b74a5f823cfff14dfeb35d92ce0b2a7ff994ad69f5a4680731b"
+        },
+        {
+          "id": "wiki-mobile-hero-269",
+          "name": "Quách Tị",
+          "source": "assets/ngoalong/nl_v1/portraits/female-quach-ti-v6-b57-character.webp",
+          "sourceSha256": "faf7862f27d14b7452f9a8062e316973a4236264a65adc1a4919f8a3b5e773a6",
+          "scene": "17/TOWER",
+          "rect": [
+            1556,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "e4c04c400b552709d7e9b562384aa8d6ea51334de7046a00c06182d8fb1ebfc4"
+        },
+        {
+          "id": "wiki-mobile-hero-270",
+          "name": "Quản Lộ",
+          "source": "assets/ngoalong/nl_v1/portraits/female-quan-lo-v6-b57-character.webp",
+          "sourceSha256": "ba5760eb3bffb22e24a299b4fd81269bd32b7690508486ab788f8f84663a7515",
+          "scene": "17/WORKSHOP",
+          "rect": [
+            4,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "2504b8b83083df2912cddac0bd34b57b8e302e6c3a1890b5eb750a7ab0840705"
+        },
+        {
+          "id": "wiki-mobile-hero-271",
+          "name": "Quan Tịnh",
+          "source": "assets/ngoalong/nl_v1/portraits/female-quan-tinh-v6-b58-character.webp",
+          "sourceSha256": "bf77b6eec0da66efb4a75ae4595aad2543743dbe4e2bf1dfd2c39e8bdffcbb5c",
+          "scene": "20a/FORMATION",
+          "rect": [
+            780,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "943c752cbf923960f4df3fb6fb1a0b08b738784fed109b8bc47b44f2691ede83"
+        },
+        {
+          "id": "wiki-mobile-hero-272",
+          "name": "Thái Hòa",
+          "source": "assets/ngoalong/nl_v1/portraits/female-thai-hoa-v6-b58-character.webp",
+          "sourceSha256": "c92d8b97524e741d6fdaeaf25821fa142669d2cfa4c213f4289b952334d71b40",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            1556,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "0fcfbf685b21dabb3bf3f1f60cd2e5a2d9a3e733ee7355aa50c765abb4de8ac8"
+        },
+        {
+          "id": "wiki-mobile-hero-273",
+          "name": "Thái Trung",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-273-v74-draft-character.webp",
+          "sourceSha256": "33ad88114db0fe357b141e264a3c8dda3bdbbc9cb7109eb832b5d7f22182b3d4",
+          "scene": "20a/QUESTS",
+          "rect": [
+            4,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "81e0316c27795d89efd67fdac400c73fddd76f6a22a85fb7df3c2c6273ce3a03"
+        },
+        {
+          "id": "wiki-mobile-hero-274",
+          "name": "Thành Luật Quy",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-274-v74-draft-character.webp",
+          "sourceSha256": "746189a57d2c721a42627100ec3b1d9293c9dfd57cd7d0649cd343bee1e34e94",
+          "scene": "20a/REPLAYS",
+          "rect": [
+            780,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "519f54e487b8c0f1496761efc7a1cfa54420de9542ed1b1141b2b0acd0f9f284"
+        },
+        {
+          "id": "wiki-mobile-hero-275",
+          "name": "Tố Lợi",
+          "source": "assets/ngoalong/nl_v1/portraits/female-to-loi-v6-b59-character.webp",
+          "sourceSha256": "88aaabdb9400947ff05864c1ccb85c43306aadcadfb5e137b58ead4bac322160",
+          "scene": "17/ARENA",
+          "rect": [
+            1556,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "2a4ffb707cdb8ae63fc1d90e6dabb4d4eb280f748d904d3c4905aa3ad60e516e"
+        },
+        {
+          "id": "wiki-mobile-hero-276",
+          "name": "Trần Đam",
+          "source": "assets/ngoalong/nl_v1/portraits/female-tran-dam-v6-b59-character.webp",
+          "sourceSha256": "15ad54953a9b2dc306c76b84282b281bcbef25ca9866bbc119c5aeebe0304627",
+          "scene": "17/ACADEMY",
+          "rect": [
+            4,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "4602663d6130450d673d9661e33e6bf26d0aa9d1f858d6dcfdc328f0937235ea"
+        },
+        {
+          "id": "wiki-mobile-hero-277",
+          "name": "Trần Lâm",
+          "source": "assets/ngoalong/nl_v1/portraits/female-tran-lam-v6-b59-character.webp",
+          "sourceSha256": "c2f06b47d7608fc405f200c77ac92999fb8ce9965aa39016c63a3ab616c12802",
+          "scene": "17/TOWER",
+          "rect": [
+            780,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "985fab068654ad17a4b9bcc4ede88e3c6fdb7e1d62c5633705905ca92bbd5b3f"
+        },
+        {
+          "id": "wiki-mobile-hero-278",
+          "name": "Trần Ưng",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-278-v74-draft-character.webp",
+          "sourceSha256": "c820f58f1f209f4b03f21c544b9ab8a2a6a828f4ba4ca39189d70845ca71363f",
+          "scene": "17/WORKSHOP",
+          "rect": [
+            1556,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "ac2fef422419f85e17533e0b7959dfda16fd4e89c72aa68f86b8dd5c3f68df15"
+        }
+      ]
+    },
+    "Hero14": {
+      "path": "assets/ngoalong/total_c20b/Hero14.webp",
+      "columns": 3,
+      "rows": 6,
+      "cells": [
+        {
+          "id": "wiki-mobile-hero-279",
+          "name": "Trâu Đan",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-279-v74-draft-character.webp",
+          "sourceSha256": "440b509e1ba4cdb1289a4ad2092f872257888f09efaac27047a94cccfd82f2e3",
+          "scene": "20a/FORMATION",
+          "rect": [
+            4,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "02d0265b3f347bd4071605f6ef600f4d5902eb480012cd8478e2ca95334c894d"
+        },
+        {
+          "id": "wiki-mobile-hero-280",
+          "name": "Triệt Lý Cát",
+          "source": "assets/ngoalong/nl_v1/portraits/female-triet-ly-cat-v6-b60-character.webp",
+          "sourceSha256": "78c0b263196444712750e148778fb3b456093ed20deb91fd7d61e67a0c44dc07",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            780,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "ef4db2637a2bb08f8e9f05eacb215332290668b33015eaa998e22ed2a0a642a0"
+        },
+        {
+          "id": "wiki-mobile-hero-281",
+          "name": "Triệu Hoằng",
+          "source": "assets/ngoalong/nl_v1/portraits/female-trieu-hoang-v6-b60-character.webp",
+          "sourceSha256": "6ba37feb4c3ddb9b674bb6b5b3cafdbd73d028d43e2e0fd4a8062f934255db37",
+          "scene": "20a/QUESTS",
+          "rect": [
+            1556,
+            4,
+            768,
+            432
+          ],
+          "rgbaSha256": "04f54af6843f8ca5ee9a0295e58180731c6bc58f231c35d50eb4ffb8c9fbc230"
+        },
+        {
+          "id": "wiki-mobile-hero-282",
+          "name": "Triệu Phạm",
+          "source": "assets/ngoalong/nl_v1/portraits/female-trieu-pham-v6-b60-character.webp",
+          "sourceSha256": "89106c191d986653881c9c58105632fc4611bd319e1402706e3b6c2aebb47339",
+          "scene": "20a/REPLAYS",
+          "rect": [
+            4,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "b954ad4c12d1972f42772a372fb0df6aa43fdce13f3824fc6a97d0eb7ad7005b"
+        },
+        {
+          "id": "wiki-mobile-hero-283",
+          "name": "Trịnh Thái",
+          "source": "assets/ngoalong/nl_v1/portraits/female-trinh-thai-v6-b61-character.webp",
+          "sourceSha256": "0a74c4a23d276b9cdcc6cef6f8b2f5491f8984c1d34f9007ca795caafad1497e",
+          "scene": "17/ARENA",
+          "rect": [
+            780,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "a47a9044daa82f37d3c39341994f4bcf0b6391146590ea6242eea36e5f9146ea"
+        },
+        {
+          "id": "wiki-mobile-hero-284",
+          "name": "Trương Khải",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-284-v74-draft-character.webp",
+          "sourceSha256": "d4aa72d9b815c0150b880f8a84c8fd02f470d675e2907a35e0f67dcdba9087ff",
+          "scene": "17/ACADEMY",
+          "rect": [
+            1556,
+            444,
+            768,
+            432
+          ],
+          "rgbaSha256": "f4a06e1d6a899c9b5eb075e7e220e5d6379ae0b7f8ed0bb16164dac2541e5a1a"
+        },
+        {
+          "id": "wiki-mobile-hero-285",
+          "name": "Trương Lỗ",
+          "source": "assets/ngoalong/nl_v1/portraits/female-truong-lo-v6-b61-character.webp",
+          "sourceSha256": "57179b3ad755262af50db8ce208deddae2a0ab3f1fedf4a4debac66107417af9",
+          "scene": "17/TOWER",
+          "rect": [
+            4,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "eac282d3e044fc52be837a9dec73a55c5144e4bddb9741ed78c1eecef2ad3db6"
+        },
+        {
+          "id": "wiki-mobile-hero-286",
+          "name": "Văn Khâm",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-286-v74-draft-character.webp",
+          "sourceSha256": "aff98bbf994e015e45477d1647c8e7f6d33fbbdf7fdc18c1d89b5aed8e112581",
+          "scene": "17/WORKSHOP",
+          "rect": [
+            780,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "3ee9d4668facb9f8d7c3762f8d4c6322485944cf85f24e6d120b67878b68d22c"
+        },
+        {
+          "id": "wiki-mobile-hero-287",
+          "name": "Viên Thuật",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-287-v74-draft-character.webp",
+          "sourceSha256": "3b1a1dd005f546547b8e83f90bc9c5f0f0fc9f92653acf1b10c968e6edb9882c",
+          "scene": "20a/FORMATION",
+          "rect": [
+            1556,
+            884,
+            768,
+            432
+          ],
+          "rgbaSha256": "cf2e5775a078f75bb50006f895ab40f59e0519b1a0b333452dbbaa482d9b390e"
+        },
+        {
+          "id": "wiki-mobile-hero-288",
+          "name": "Vô Khâu Kiệm",
+          "source": "assets/ngoalong/nl_v1/portraits/female-vo-khau-kiem-v6-b62-character.webp",
+          "sourceSha256": "83cb4acb39b486c3fc8967db031962346af717966c293b840b797c7174a371d9",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            4,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "75a111d86667304fd77d84b718a83d5565c80422223d1c3ee076ba9c6fcb9937"
+        },
+        {
+          "id": "wiki-mobile-hero-289",
+          "name": "Vu Phù La",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-289-v74-draft-character.webp",
+          "sourceSha256": "60fb5af4b12e4bfaf75f29a33f9f594bf12758c8b6a7d4ac613b7919fbbc16b6",
+          "scene": "20a/QUESTS",
+          "rect": [
+            780,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "2bcf53401fd9b5ad4964d2b37015f727716bc9792238198986aba1b5f253704c"
+        },
+        {
+          "id": "wiki-mobile-hero-290",
+          "name": "Vương Lũy",
+          "source": "assets/ngoalong/nl_v1/portraits/female-vuong-luy-v6-b62-character.webp",
+          "sourceSha256": "5723efa2bbe125e17bbdf6de1f4db587a9c441f4c5c8b3d0547a9431fb250ef7",
+          "scene": "20a/REPLAYS",
+          "rect": [
+            1556,
+            1324,
+            768,
+            432
+          ],
+          "rgbaSha256": "8f1816976b94a9b6abc5f526e1fc14b6357933566b3ad96b574205a2ff6f5236"
+        },
+        {
+          "id": "wiki-mobile-hero-291",
+          "name": "Vương Môn",
+          "source": "assets/ngoalong/nl_v1/portraits/female-vuong-mon-v6-b63-character.webp",
+          "sourceSha256": "7b414317684504078b0b65cd01c564b077a2bf27d5882d6f25020f0aa36b0849",
+          "scene": "17/ARENA",
+          "rect": [
+            4,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "22f1f4d06955594bec1eb3634da89b150e94f4c16738809ccf54c0e1d2fbd8c3"
+        },
+        {
+          "id": "wiki-mobile-hero-293",
+          "name": "Cao Can",
+          "source": "assets/ngoalong/nl_v1/portraits/female-cao-can-v6-b63-character.webp",
+          "sourceSha256": "2fc5b57393b49699c816456f2f179762d730d9ada1047bec9164dd078618b5c2",
+          "scene": "17/ACADEMY",
+          "rect": [
+            780,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "9df7dc4d4dcfe6872f6c7e30fb3126e185c95aabbc41ae815ac95e1e410cf4f2"
+        },
+        {
+          "id": "wiki-mobile-hero-294",
+          "name": "Cao Định",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-294-v74-draft-character.webp",
+          "sourceSha256": "6e3c5747d2799e928fd430e30bbd22efeb6db823af24048c27fc03e7dd637757",
+          "scene": "17/TOWER",
+          "rect": [
+            1556,
+            1764,
+            768,
+            432
+          ],
+          "rgbaSha256": "70e9ce61390a328f31b04cf15013071f91b01dd93d4a7be37e2b23808199be5e"
+        },
+        {
+          "id": "wiki-mobile-hero-295",
+          "name": "Cao Nhu",
+          "source": "assets/ngoalong/nl_v1/portraits/female-cao-nhu-v6-b63-character.webp",
+          "sourceSha256": "fb749302d7fc914cf23c222dce47c1f6ecfa18846d00e2e712aa4a6731f46e4c",
+          "scene": "17/WORKSHOP",
+          "rect": [
+            4,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "08b295042d1b13bd94fe6d91040089e1d04298ce7f2bac060910269bdf2d7067"
+        },
+        {
+          "id": "wiki-mobile-hero-296",
+          "name": "Cao Thăng",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-296-v74-draft-character.webp",
+          "sourceSha256": "c8fa03c8d44293d4219a92015dfe93840c30192e0a1982978bb1087c379f0a64",
+          "scene": "20a/FORMATION",
+          "rect": [
+            780,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "f2b1acddac47f16d24114dc56af6fdf4a58163f50cf6c9db936751adad97d576"
+        },
+        {
+          "id": "wiki-mobile-hero-297",
+          "name": "Chu Bao",
+          "source": "assets/ngoalong/nl_v1/portraits/female-wiki-mobile-hero-297-v74-draft-character.webp",
+          "sourceSha256": "1d84977b99d05e5579484df7259848919ba99eb476e91e316eb57d9428e65f9e",
+          "scene": "20a/JOURNAL",
+          "rect": [
+            1556,
+            2204,
+            768,
+            432
+          ],
+          "rgbaSha256": "680521fd05a330bd869b6ff6fbf2b7bfb5e79eb87014caf134183bc2cfab2407"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "task": "B03 targeted six troop master integration",
+  "head": "f0934c32c2a131ceebe50b855633d3efa85f2150",
+  "mode": "connector",
+  "requested": "execute",
+  "outcome": "changed",
+  "commit": "2ba1f6130d1cb0a0b112051226b089dc6159372d",
+  "loaded": [
+    "AGENTS.md",
+    "docs/luna-final/NEXT_TASK.md",
+    ".agents/skills/registry.json",
+    ".agents/skills/ngoalong-luna-final/SKILL.md",
+    ".agents/skills/game-ui-studio/SKILL.md",
+    ".agents/skills/game-production-toolchain/SKILL.md",
+    "docs/art/ASSET_PERSISTENCE_GATE.md"
+  ],
+  "access": {
+    "read": "ok",
+    "write": "allowed",
+    "probe": "HEAD and owning source checked; authorized transfer through existing Drive staging; binary Git blobs verified locally; optimistic CAS push."
+  },
+  "changes": [
+    "assets/ngoalong/troops_targeted_recovery/019_attack_contact.png",
+    "assets/ngoalong/troops_targeted_recovery/019_idle_00.png",
+    "assets/ngoalong/troops_targeted_recovery/021_attack_contact.png",
+    "assets/ngoalong/troops_targeted_recovery/021_idle_00.png",
+    "assets/ngoalong/troops_targeted_recovery/022_attack_contact.png",
+    "assets/ngoalong/troops_targeted_recovery/022_idle_00.png",
+    "assets/ngoalong/troops_targeted_recovery/067_attack_contact_cleaned.png",
+    "assets/ngoalong/troops_targeted_recovery/447_attack_contact.png",
+    "assets/ngoalong/troops_targeted_recovery/447_idle_00.png",
+    "assets/ngoalong/troops_targeted_recovery/448_attack_contact.png",
+    "assets/ngoalong/troops_targeted_recovery/448_idle_00.png",
+    "assets/ngoalong/troops_targeted_recovery/manifest.json",
+    "assets/ngoalong/troops_targeted_recovery/tier1_original_atlas.png",
+    "assets/ngoalong/troops_targeted_recovery/tier7_recovered_atlas.png",
+    "tools/nl_original_chibi_pack.py",
+    "tools/nl_art_d2.js",
+    "docs/art/troop_sprite_recovery_20261214.json",
+    "docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json",
+    "docs/luna-final/NEXT_TASK.md",
+    "tools/luna/final/production-state.json"
+  ],
+  "reused": [
+    "TOTAL TROOP GALLERY 225",
+    "CI882 exact original mapping",
+    "Drive recovered atlas 447/448",
+    "Existing nativeRects and display resolver",
+    "Asset Persistence Gate"
+  ],
+  "repeated": [],
+  "evidence": [
+    "14 exact Git blob hashes matched local bytes",
+    "Ten PNG RGBA poses, retained source pixels exact; five IDs preserve old pivot/cell and fit old visible bbox uniformly",
+    "ID67 243 alpha pixels removed, original kept, only attack override",
+    "No other mapping or gameplay change."
+  ],
+  "visual": "open",
+  "visual_evidence": "Source atlas and six-ID comparison inspected; native runtime not run at current commit.",
+  "asset_complete": false,
+  "remaining": {
+    "browser": [
+      "Canonical build and exact runtime screenshots for affected IDs",
+      "Owner visual acceptance; pre-existing B03 other defects"
+    ],
+    "validation": "Connector manual equivalent; local source pixel checks done, actual CI pending."
+  },
+  "options": [
+    {
+      "id": "A",
+      "action": "Review exact runtime evidence and close observed art issues",
+      "recommended": true
+    },
+    {
+      "id": "B",
+      "action": "Resume remaining B03 native UI closure",
+      "recommended": false
+    }
+  ],
+  "asset_batch": "docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json",
+  "asset_batches": [
+    "docs/art/asset-persistence/B03_TARGETED_SIX_20261220.json"
+  ],
+  "request_detail": "Owner authorizes render missing 19/21/22 then A direct integration; existing source 447/448, cleaned 67; no gameplay or main merge."
+}

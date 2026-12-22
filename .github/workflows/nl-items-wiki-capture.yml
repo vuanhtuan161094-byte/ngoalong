@@ -1,11 +1,7 @@
 name: NL Item Wiki Public Index Research (Group 08 candidate only)
 on:
-  push:
-    branches: [feature/nl-mcv2-08-items-integration]
-    paths:
-      - '.github/workflows/nl-items-wiki-capture.yml'
-      - 'tools/nl_item_collect_wiki_v1.py'
   workflow_dispatch:
+
 permissions:
   contents: read
 jobs:

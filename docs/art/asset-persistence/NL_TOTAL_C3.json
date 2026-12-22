@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C3",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C3_AURA",
+      "master": {
+        "path": "source_archive/ngoalong/total_c3/AURA.png",
+        "sha256": "111ac8b704eb6ccc3a3b6e86ffd365ee08ac7e1a524883518e5105977525aee6",
+        "kind": "original",
+        "provenance": "Original ImageGen for PR1 AURA"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c3/AURA.webp",
+          "sha256": "2c3a95d22b59ae92e7ee2572ec84289a175dc00f2cc54be6e5b8853becad683b"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c3_bindings.json",
+          "token": "assets/ngoalong/total_c3/AURA.webp",
+          "sha256": "e140267f8b2cda090bc85850a6c42c690946084a7e846a41600bceccd03f9b01"
+        }
+      ]
+    },
+    {
+      "id": "C3_BARS",
+      "master": {
+        "path": "source_archive/ngoalong/total_c3/BARS.png",
+        "sha256": "5a84d63eef929585d2d7b71c9506c93ad02d5203125c37452cdbdf631b4466a7",
+        "kind": "original",
+        "provenance": "Original Canvas bars"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c3/BARS.webp",
+          "sha256": "0beccf3e1085e33731e6be49b8772753b504ae2fae9e118c598dccae0829839b"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c3_bindings.json",
+          "token": "assets/ngoalong/total_c3/BARS.webp",
+          "sha256": "e140267f8b2cda090bc85850a6c42c690946084a7e846a41600bceccd03f9b01"
+        }
+      ]
+    },
+    {
+      "id": "C3_CONTROL",
+      "master": {
+        "path": "source_archive/ngoalong/total_c3/CONTROL.png",
+        "sha256": "97a2c23b8f632f8e9800a0a6a3402c1c86ba7a40ae2186f5855d7e93dfa33c0c",
+        "kind": "original",
+        "provenance": "Original ImageGen for PR1 CONTROL"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c3/CONTROL.webp",
+          "sha256": "4d791b30f2d29dd9aa655179e8a6eca71e5745e73d0c2cb8f99ac3037037a423"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c3_bindings.json",
+          "token": "assets/ngoalong/total_c3/CONTROL.webp",
+          "sha256": "e140267f8b2cda090bc85850a6c42c690946084a7e846a41600bceccd03f9b01"
+        }
+      ]
+    },
+    {
+      "id": "C3_FIX",
+      "master": {
+        "path": "source_archive/ngoalong/total_c3/FIX.png",
+        "sha256": "cb3ba44c13741a634a909e0ccda8f0ad3c61bb0b6985cf5188f402a170641ced",
+        "kind": "original",
+        "provenance": "Original ImageGen for PR1 FIX"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c3/FIX.webp",
+          "sha256": "0033d9b08ae83ad0d3a5d032269914e2d6965d602c072345fd9dc2756d1c47f1"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c3_bindings.json",
+          "token": "assets/ngoalong/total_c3/FIX.webp",
+          "sha256": "e140267f8b2cda090bc85850a6c42c690946084a7e846a41600bceccd03f9b01"
+        }
+      ]
+    },
+    {
+      "id": "C3_PAIR",
+      "master": {
+        "path": "source_archive/ngoalong/total_c3/PAIR.png",
+        "sha256": "8e795c7856a5745ee25c4825024269837ae78e4b637542e83e672bee66416c81",
+        "kind": "original",
+        "provenance": "Original ImageGen for PR1 PAIR"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c3/PAIR.webp",
+          "sha256": "16dbe4eb6f0a0a597146e2d05855820e8ed682d4aa5586608bc533ea68fc5bd5"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c3_bindings.json",
+          "token": "assets/ngoalong/total_c3/PAIR.webp",
+          "sha256": "e140267f8b2cda090bc85850a6c42c690946084a7e846a41600bceccd03f9b01"
+        }
+      ]
+    },
+    {
+      "id": "C3_PLATE",
+      "master": {
+        "path": "source_archive/ngoalong/total_c3/PLATE.png",
+        "sha256": "bbade4a66ded651db8f0c5148181911af8dcff3e86164775793fd48fd3b08bde",
+        "kind": "original",
+        "provenance": "Original ImageGen for PR1 PLATE"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c3/PLATE.webp",
+          "sha256": "24b240c6b52838d6db107b6d8e29da689911e0364ada5b2e2377ad2aaa156564"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c3_bindings.json",
+          "token": "assets/ngoalong/total_c3/PLATE.webp",
+          "sha256": "e140267f8b2cda090bc85850a6c42c690946084a7e846a41600bceccd03f9b01"
+        }
+      ]
+    }
+  ]
+}

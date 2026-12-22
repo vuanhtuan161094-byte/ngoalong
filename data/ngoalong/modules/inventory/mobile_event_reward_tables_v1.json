@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "sourceEdition": "CURRENT_VNG_MOBILE_WIKI",
+  "drawClassification": "SIMULATED_EQUAL_WEIGHT",
+  "merchantClassification": "SIMULATED_EVENT_MERCHANT",
+  "shopCostSilver": 10000,
+  "minimumCommander": 10,
+  "sharedRewards": [
+    { "name": "Sách Vạn Năng", "qty": 288, "sourceQty": 288, "wallet": "book-exp", "mapping": "SIMULATED_BOOK_GROWTH" },
+    { "name": "Vàng", "qty": 588, "sourceQty": 588, "wallet": "gold", "mapping": "SOURCE_ALIGNED" },
+    { "name": "Đan Thư Quyển", "qty": 88, "sourceQty": 88, "wallet": "book-fragment", "mapping": "SIMULATED_BOOK_GROWTH" },
+    { "name": "Chiến Tích", "qty": 10000, "sourceQty": 10000, "wallet": "seal-credit", "mapping": "SOURCE_ALIGNED" },
+    { "name": "Quân Công", "qty": 600, "sourceQty": 600, "wallet": "merit", "mapping": "SIMULATED_MERIT_WALLET" },
+    { "name": "Hồn Tướng", "qty": 40000, "sourceQty": 40000, "wallet": "hero-soul", "mapping": "SOURCE_ALIGNED" },
+    { "name": "Tranh Long Ngọc", "qty": 200, "sourceQty": 200, "wallet": "mobile-ngoc", "itemId": "mobile-vng-resource-res_16", "mapping": "SOURCE_ALIGNED_EQUIPMENT_CURRENCY" }
+  ],
+  "zodiacRewards": [
+    { "name": "Quỷ Cốc Thư", "qty": 20, "sourceQty": 20, "wallet": "stack", "itemId": "mobile-vng-item-mat_63", "mapping": "SOURCE_EXACT_ELITE_MATERIAL" }
+  ],
+  "rewardBoxes": [
+    { "sourceId": "743", "name": "Quà SN 9 Tuổi", "avatarId": "742", "avatarName": "Hình SN 9 Tuổi (Thường)", "set": "anniversary9", "sourceCue": "SN 9 Tuổi" },
+    { "sourceId": "770", "name": "Tiểu Kim Ngưu", "avatarId": "767", "avatarName": "Hình Tân Sửu", "set": "zodiac", "sourceCue": "Hình Tân Sửu" },
+    { "sourceId": "849", "name": "Tiểu Kim Hổ", "avatarId": "847", "avatarName": "Hình Năm Dần (Riêng)", "set": "zodiac", "sourceCue": "Hình Năm Dần (Riêng)" },
+    { "sourceId": "1042", "name": "Thỏ Ngọc", "avatarId": "1041", "avatarName": "Avatar Năm Mão", "set": "zodiac", "sourceCue": "Avatar Năm Mão" },
+    { "sourceId": "1101", "name": "Rồng Vàng Nhỏ", "avatarId": "1098", "avatarName": "Avatar Rồng Vàng", "set": "zodiac", "sourceCue": "Avatar Rồng Vàng" },
+    { "sourceId": "1139", "name": "Tiểu Thanh Xà", "avatarId": "1137", "avatarName": "Avatar Năm Tỵ", "set": "zodiac", "sourceCue": "Avatar Năm Tỵ" },
+    { "sourceId": "1196", "name": "Tiểu Hồng Mã", "avatarId": "1197", "avatarName": "Avatar Năm Ngọ", "set": "zodiac", "sourceCue": "Avatar Năm Ngọ" }
+  ],
+  "avatarBoxes": [
+    { "sourceId": "742", "name": "Hình SN 9 Tuổi (Thường)", "avatarId": "742", "sourceCue": "Hình SN 9 Tuổi (Thường)" },
+    { "sourceId": "767", "name": "Hình Tân Sửu", "avatarId": "767", "sourceCue": "Hình Tân Sửu" },
+    { "sourceId": "847", "name": "Hình Năm Dần (Riêng)", "avatarId": "847", "sourceCue": "Hình Năm Dần (Riêng)" },
+    { "sourceId": "1041", "name": "Avatar Năm Mão", "avatarId": "1041", "sourceCue": "Avatar Năm Mão" },
+    { "sourceId": "1098", "name": "Avatar Rồng Vàng", "avatarId": "1098", "sourceCue": "Avatar Rồng Vàng" },
+    { "sourceId": "1137", "name": "Avatar Năm Tỵ", "avatarId": "1137", "sourceCue": "Avatar Năm Tỵ" },
+    { "sourceId": "1197", "name": "Avatar Năm Ngọ", "avatarId": "1197", "sourceCue": "Avatar Năm Ngọ" }
+  ],
+  "anniversary9Rewards": [
+    { "name": "Thưởng Lệnh", "qty": 60, "sourceQty": 60, "wallet": "orders", "mapping": "SIMULATED_OFFLINE_ORDER_WALLET" }
+  ]
+}

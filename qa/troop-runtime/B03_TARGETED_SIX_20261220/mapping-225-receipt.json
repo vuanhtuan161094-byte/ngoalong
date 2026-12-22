@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "result": "PASS",
+  "catalogue_rows": 225,
+  "unique_troop_ids": 225,
+  "unique_model_ids": 225,
+  "all_bindings": "original-source-id",
+  "ledger_path": "docs/art/troop_sprite_recovery_20261214.json",
+  "ledger_sha256": "35fdd5365ab4a6500c6e03c53c2ba867f01b58cb11a7d0a67405b62676b2d4fd",
+  "runtime_readiness": "originalChibiReady() requires all 225 decoded source identities",
+  "source_runtime_run_id": 50705794676,
+  "source_runtime_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d"
+}

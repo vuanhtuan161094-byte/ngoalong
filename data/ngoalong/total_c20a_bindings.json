@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "order": "row major zero-based",
+  "sheets": {
+    "FORMATION": {
+      "path": "assets/ngoalong/total_c20a/FORMATION.webp",
+      "columns": 1,
+      "rows": 1,
+      "cell": 1672,
+      "height": 941,
+      "cells": [
+        {
+          "key": "formation",
+          "index": 0,
+          "rgbaSha256": "9196920d9701214a3c68631f9ba61d5d76f83b0fbe7e520f2a59d061afa02207"
+        }
+      ]
+    },
+    "JOURNAL": {
+      "path": "assets/ngoalong/total_c20a/JOURNAL.webp",
+      "columns": 1,
+      "rows": 1,
+      "cell": 1672,
+      "height": 941,
+      "cells": [
+        {
+          "key": "journal",
+          "index": 0,
+          "rgbaSha256": "ec092bfa736944bec8bbdf7ae13c4bf6a25b6bf24fae9a1d9dd3600e6437d572"
+        }
+      ]
+    },
+    "QUESTS": {
+      "path": "assets/ngoalong/total_c20a/QUESTS.webp",
+      "columns": 1,
+      "rows": 1,
+      "cell": 1672,
+      "height": 941,
+      "cells": [
+        {
+          "key": "quests",
+          "index": 0,
+          "rgbaSha256": "d4920c3be64af41b7c145a06190e0a8094337a24ab4158a279c4948599e25577"
+        }
+      ]
+    },
+    "REPLAYS": {
+      "path": "assets/ngoalong/total_c20a/REPLAYS.webp",
+      "columns": 1,
+      "rows": 1,
+      "cell": 1672,
+      "height": 941,
+      "cells": [
+        {
+          "key": "replays",
+          "index": 0,
+          "rgbaSha256": "64991d7094569d0041e798bbde317e1d2746834e7dddb31347c9677946ec81c7"
+        }
+      ]
+    }
+  }
+}

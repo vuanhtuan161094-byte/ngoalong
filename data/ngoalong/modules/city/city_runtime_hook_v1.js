@@ -14,7 +14,7 @@
         typeof deps.getGame !== 'function' || typeof deps.save !== 'function' ||
         typeof deps.findRoot !== 'function') throw Error('NL_CITY_INTEGRATION_DEPENDENCIES_REQUIRED');
     const now = deps.now || Date.now;
-    const engine = deps.engineApi.createEngine(deps.catalog, deps.research);
+    const engine = deps.engineApi.createEngine(deps.catalog, deps.research,{unifyHall:true,classicTaxUsed:deps.classicTaxUsed});
     const panel = deps.panelApi.createPanel({
       engine, catalog:deps.catalog, research:deps.research,
       getGame:deps.getGame, save:deps.save, now,
@@ -44,7 +44,12 @@
       mounted=root;
       return true;
     }
-    function advance() {return engine.advance(deps.getGame(),now());}
+    function advance() {
+      const game=deps.getGame(),job=game.nlCity?.construction;
+      const result=engine.advance(game,now());
+      if(job&&!game.nlCity?.construction)deps.save();
+      return result;
+    }
     function wrapRenderCity(renderCity) {
       if (typeof renderCity !== 'function')throw Error('NL_CITY_NATIVE_CITY_RENDERER_REQUIRED');
       return function() {return appendCity(renderCity.apply(this,arguments));};

@@ -1,0 +1,291 @@
+{
+  "schema": 1,
+  "batch_id": "B03_TARGETED_SIX_20261220",
+  "stage": "accepted",
+  "source_run_id": 50705794676,
+  "source_build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+  "final_capture_build_commit": "c8eb1dbb69e39acbdedcbb4f12feefdb0cf56316",
+  "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44",
+  "reused_screenshots": 11,
+  "new_screenshots": 1,
+  "rows": [
+    {
+      "id": "19",
+      "idle": {
+        "sourceId": "19",
+        "pack": "FACTORY_R6",
+        "pose": "idle_00",
+        "alpha": 1164,
+        "hash": 2055619669,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "attack": {
+        "sourceId": "19",
+        "pack": "FACTORY_R6",
+        "pose": "attack_contact",
+        "alpha": 1607,
+        "hash": 2646726792,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "binding": {
+        "binding": "original-source-id",
+        "modelId": "factory_r6_19",
+        "sourceId": "19",
+        "pack": "FACTORY_R6",
+        "ready": true
+      }
+    },
+    {
+      "id": "21",
+      "idle": {
+        "sourceId": "21",
+        "pack": "FACTORY_R6",
+        "pose": "idle_00",
+        "alpha": 3385,
+        "hash": 308122179,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "attack": {
+        "sourceId": "21",
+        "pack": "FACTORY_R6",
+        "pose": "attack_contact",
+        "alpha": 3867,
+        "hash": 2376989065,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "binding": {
+        "binding": "original-source-id",
+        "modelId": "factory_r6_21",
+        "sourceId": "21",
+        "pack": "FACTORY_R6",
+        "ready": true
+      }
+    },
+    {
+      "id": "22",
+      "idle": {
+        "sourceId": "22",
+        "pack": "FACTORY_R6",
+        "pose": "idle_00",
+        "alpha": 1898,
+        "hash": 3590286934,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "attack": {
+        "sourceId": "22",
+        "pack": "FACTORY_R6",
+        "pose": "attack_contact",
+        "alpha": 2569,
+        "hash": 441913127,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "binding": {
+        "binding": "original-source-id",
+        "modelId": "factory_r6_22",
+        "sourceId": "22",
+        "pack": "FACTORY_R6",
+        "ready": true
+      }
+    },
+    {
+      "id": "67",
+      "idle": {
+        "sourceId": "67",
+        "pack": "R11",
+        "pose": "idle_00",
+        "alpha": 5800,
+        "hash": 2246371406,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "attack": {
+        "sourceId": "67",
+        "pack": "R11",
+        "pose": "attack_contact",
+        "alpha": 3498,
+        "hash": 787391363,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "binding": {
+        "binding": "original-source-id",
+        "modelId": "lang_tu_si",
+        "sourceId": "67",
+        "pack": "R11",
+        "ready": true
+      }
+    },
+    {
+      "id": "447",
+      "idle": {
+        "sourceId": "447",
+        "pack": "FACTORY_R6",
+        "pose": "idle_00",
+        "alpha": 3731,
+        "hash": 3213838396,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "attack": {
+        "sourceId": "447",
+        "pack": "FACTORY_R6",
+        "pose": "attack_contact",
+        "alpha": 3936,
+        "hash": 2606410752,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "binding": {
+        "binding": "original-source-id",
+        "modelId": "factory_r6_447",
+        "sourceId": "447",
+        "pack": "FACTORY_R6",
+        "ready": true
+      }
+    },
+    {
+      "id": "448",
+      "idle": {
+        "sourceId": "448",
+        "pack": "FACTORY_R6",
+        "pose": "idle_00",
+        "alpha": 2508,
+        "hash": 3345855661,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "attack": {
+        "sourceId": "448",
+        "pack": "FACTORY_R6",
+        "pose": "attack_contact",
+        "alpha": 2541,
+        "hash": 1644073291,
+        "cell": [
+          128,
+          128
+        ],
+        "displayScale": {
+          "preview": 1,
+          "battle": 1
+        },
+        "scaleReceipt": null
+      },
+      "binding": {
+        "binding": "original-source-id",
+        "modelId": "factory_r6_448",
+        "sourceId": "448",
+        "pack": "FACTORY_R6",
+        "ready": true
+      },
+      "captures": {
+        "attack": {
+          "id": "448",
+          "pose": "attack_contact",
+          "hash": 2023320238,
+          "alpha": 15392,
+          "width": 560,
+          "height": 280,
+          "note": "Đội hình 3 × 3",
+          "frozen_performance_ms": 60363.3,
+          "screenshot_bytes": 688949
+        }
+      }
+    }
+  ],
+  "mapping_225": {
+    "schema": 1,
+    "result": "PASS",
+    "catalogue_rows": 225,
+    "unique_troop_ids": 225,
+    "unique_model_ids": 225,
+    "all_bindings": "original-source-id",
+    "ledger_path": "docs/art/troop_sprite_recovery_20261214.json",
+    "ledger_sha256": "35fdd5365ab4a6500c6e03c53c2ba867f01b58cb11a7d0a67405b62676b2d4fd",
+    "runtime_readiness": "originalChibiReady() requires all 225 decoded source identities",
+    "source_runtime_run_id": 50705794676,
+    "source_runtime_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d"
+  }
+}

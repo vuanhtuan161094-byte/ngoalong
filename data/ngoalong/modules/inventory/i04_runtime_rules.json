@@ -1,0 +1,4699 @@
+{
+  "classification": "SIMULATED_DESIGN_CANDIDATE",
+  "authorityCommit": "23d5cac",
+  "gear": {
+    "mdt-equip02-23": {
+      "commander": 350,
+      "silver": 17500
+    },
+    "mdt-equip02-24": {
+      "commander": 350,
+      "silver": 17500
+    },
+    "mdt-equip02-25": {
+      "commander": 350,
+      "silver": 17500
+    },
+    "mdt-equip02-26": {
+      "commander": 350,
+      "silver": 17500
+    },
+    "mdt-equip02-27": {
+      "commander": 350,
+      "silver": 17500
+    },
+    "mdt-equip02-28": {
+      "commander": 350,
+      "silver": 17500
+    },
+    "mdt-equip02-29": {
+      "commander": 350,
+      "silver": 17500
+    },
+    "mdt-wiki-index-eq-0008": {
+      "commander": 330,
+      "silver": 16500
+    },
+    "mdt-wiki-index-eq-0009": {
+      "commander": 330,
+      "silver": 16500
+    },
+    "mdt-wiki-index-eq-0010": {
+      "commander": 330,
+      "silver": 16500
+    },
+    "mdt-wiki-index-eq-0011": {
+      "commander": 330,
+      "silver": 16500
+    },
+    "mdt-wiki-index-eq-0012": {
+      "commander": 330,
+      "silver": 16500
+    },
+    "mdt-wiki-index-eq-0013": {
+      "commander": 330,
+      "silver": 16500
+    },
+    "mdt-wiki-index-eq-0014": {
+      "commander": 330,
+      "silver": 16500
+    },
+    "mdt-wiki-index-eq-0015": {
+      "commander": 310,
+      "silver": 15500
+    },
+    "mdt-wiki-index-eq-0016": {
+      "commander": 310,
+      "silver": 15500
+    },
+    "mdt-wiki-index-eq-0017": {
+      "commander": 310,
+      "silver": 15500
+    },
+    "mdt-wiki-index-eq-0018": {
+      "commander": 310,
+      "silver": 15500
+    },
+    "mdt-wiki-index-eq-0019": {
+      "commander": 310,
+      "silver": 15500
+    },
+    "mdt-wiki-index-eq-0020": {
+      "commander": 310,
+      "silver": 15500
+    },
+    "mdt-wiki-index-eq-0021": {
+      "commander": 310,
+      "silver": 15500
+    },
+    "mdt-wiki-index-eq-0022": {
+      "commander": 290,
+      "silver": 14500
+    },
+    "mdt-wiki-index-eq-0023": {
+      "commander": 290,
+      "silver": 14500
+    },
+    "mdt-wiki-index-eq-0024": {
+      "commander": 290,
+      "silver": 14500
+    },
+    "mdt-wiki-index-eq-0025": {
+      "commander": 290,
+      "silver": 14500
+    },
+    "mdt-wiki-index-eq-0026": {
+      "commander": 290,
+      "silver": 14500
+    },
+    "mdt-wiki-index-eq-0027": {
+      "commander": 290,
+      "silver": 14500
+    },
+    "mdt-wiki-index-eq-0028": {
+      "commander": 290,
+      "silver": 14500
+    },
+    "mdt-wiki-index-eq-0029": {
+      "commander": 270,
+      "silver": 13500
+    },
+    "mdt-wiki-index-eq-0030": {
+      "commander": 270,
+      "silver": 13500
+    },
+    "mdt-wiki-index-eq-0031": {
+      "commander": 270,
+      "silver": 13500
+    },
+    "mdt-wiki-index-eq-0032": {
+      "commander": 270,
+      "silver": 13500
+    },
+    "mdt-wiki-index-eq-0033": {
+      "commander": 270,
+      "silver": 13500
+    },
+    "mdt-wiki-index-eq-0034": {
+      "commander": 270,
+      "silver": 13500
+    },
+    "mdt-wiki-index-eq-0035": {
+      "commander": 270,
+      "silver": 13500
+    },
+    "mdt-wiki-index-eq-0036": {
+      "commander": 250,
+      "silver": 12500
+    },
+    "mdt-wiki-index-eq-0037": {
+      "commander": 250,
+      "silver": 12500
+    },
+    "mdt-wiki-index-eq-0038": {
+      "commander": 250,
+      "silver": 12500
+    },
+    "mdt-wiki-index-eq-0039": {
+      "commander": 250,
+      "silver": 12500
+    },
+    "mdt-wiki-index-eq-0040": {
+      "commander": 250,
+      "silver": 12500
+    },
+    "mdt-wiki-index-eq-0041": {
+      "commander": 250,
+      "silver": 12500
+    },
+    "mdt-wiki-index-eq-0042": {
+      "commander": 250,
+      "silver": 12500
+    },
+    "mdt-wiki-index-eq-0043": {
+      "commander": 230,
+      "silver": 11500
+    },
+    "mdt-wiki-index-eq-0044": {
+      "commander": 230,
+      "silver": 11500
+    },
+    "mdt-wiki-index-eq-0045": {
+      "commander": 230,
+      "silver": 11500
+    },
+    "mdt-wiki-index-eq-0046": {
+      "commander": 230,
+      "silver": 11500
+    },
+    "mdt-wiki-index-eq-0047": {
+      "commander": 230,
+      "silver": 11500
+    },
+    "mdt-wiki-index-eq-0048": {
+      "commander": 230,
+      "silver": 11500
+    },
+    "mdt-wiki-index-eq-0049": {
+      "commander": 230,
+      "silver": 11500
+    },
+    "mdt-wiki-index-eq-0050": {
+      "commander": 210,
+      "silver": 10500
+    },
+    "mdt-wiki-index-eq-0051": {
+      "commander": 210,
+      "silver": 10500
+    },
+    "mdt-wiki-index-eq-0052": {
+      "commander": 210,
+      "silver": 10500
+    },
+    "mdt-wiki-index-eq-0053": {
+      "commander": 210,
+      "silver": 10500
+    },
+    "mdt-wiki-index-eq-0054": {
+      "commander": 210,
+      "silver": 10500
+    },
+    "mdt-wiki-index-eq-0055": {
+      "commander": 210,
+      "silver": 10500
+    },
+    "mdt-wiki-index-eq-0056": {
+      "commander": 210,
+      "silver": 10500
+    },
+    "mdt-wiki-index-eq-0057": {
+      "commander": 190,
+      "silver": 9500
+    },
+    "mdt-wiki-index-eq-0058": {
+      "commander": 190,
+      "silver": 9500
+    },
+    "mdt-wiki-index-eq-0059": {
+      "commander": 190,
+      "silver": 9500
+    },
+    "mdt-wiki-index-eq-0060": {
+      "commander": 190,
+      "silver": 9500
+    },
+    "mdt-wiki-index-eq-0061": {
+      "commander": 190,
+      "silver": 9500
+    },
+    "mdt-wiki-index-eq-0062": {
+      "commander": 190,
+      "silver": 9500
+    },
+    "mdt-wiki-index-eq-0063": {
+      "commander": 190,
+      "silver": 9500
+    },
+    "mdt-wiki-index-eq-0064": {
+      "commander": 170,
+      "silver": 8500
+    },
+    "mdt-wiki-index-eq-0065": {
+      "commander": 170,
+      "silver": 8500
+    },
+    "mdt-wiki-index-eq-0066": {
+      "commander": 170,
+      "silver": 8500
+    },
+    "mdt-wiki-index-eq-0067": {
+      "commander": 170,
+      "silver": 8500
+    },
+    "mdt-wiki-index-eq-0068": {
+      "commander": 170,
+      "silver": 8500
+    },
+    "mdt-wiki-index-eq-0069": {
+      "commander": 170,
+      "silver": 8500
+    },
+    "mdt-wiki-index-eq-0070": {
+      "commander": 170,
+      "silver": 8500
+    },
+    "mdt-wiki-index-eq-0071": {
+      "commander": 150,
+      "silver": 7500
+    },
+    "mdt-wiki-index-eq-0072": {
+      "commander": 150,
+      "silver": 7500
+    },
+    "mdt-wiki-index-eq-0073": {
+      "commander": 150,
+      "silver": 7500
+    },
+    "mdt-wiki-index-eq-0074": {
+      "commander": 150,
+      "silver": 7500
+    },
+    "mdt-wiki-index-eq-0075": {
+      "commander": 150,
+      "silver": 7500
+    },
+    "mdt-wiki-index-eq-0076": {
+      "commander": 150,
+      "silver": 7500
+    },
+    "mdt-wiki-index-eq-0077": {
+      "commander": 150,
+      "silver": 7500
+    },
+    "mdt-wiki-index-eq-0078": {
+      "commander": 130,
+      "silver": 6500
+    },
+    "mdt-wiki-index-eq-0079": {
+      "commander": 130,
+      "silver": 6500
+    },
+    "mdt-wiki-index-eq-0080": {
+      "commander": 130,
+      "silver": 6500
+    },
+    "mdt-wiki-index-eq-0081": {
+      "commander": 130,
+      "silver": 6500
+    },
+    "mdt-wiki-index-eq-0082": {
+      "commander": 130,
+      "silver": 6500
+    },
+    "mdt-wiki-index-eq-0083": {
+      "commander": 130,
+      "silver": 6500
+    },
+    "mdt-wiki-index-eq-0084": {
+      "commander": 130,
+      "silver": 6500
+    },
+    "mdt-wiki-index-eq-0085": {
+      "commander": 120,
+      "silver": 6000
+    },
+    "mdt-wiki-index-eq-0086": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0087": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0088": {
+      "commander": 90,
+      "silver": 4500
+    },
+    "mdt-wiki-index-eq-0089": {
+      "commander": 110,
+      "silver": 5500
+    },
+    "mdt-wiki-index-eq-0090": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0091": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0092": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0093": {
+      "commander": 120,
+      "silver": 6000
+    },
+    "mdt-wiki-index-eq-0094": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0095": {
+      "commander": 90,
+      "silver": 4500
+    },
+    "mdt-wiki-index-eq-0096": {
+      "commander": 110,
+      "silver": 5500
+    },
+    "mdt-wiki-index-eq-0097": {
+      "commander": 90,
+      "silver": 4500
+    },
+    "mdt-wiki-index-eq-0098": {
+      "commander": 120,
+      "silver": 6000
+    },
+    "mdt-wiki-index-eq-0099": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0100": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0101": {
+      "commander": 110,
+      "silver": 5500
+    },
+    "mdt-wiki-index-eq-0102": {
+      "commander": 120,
+      "silver": 6000
+    },
+    "mdt-wiki-index-eq-0103": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0104": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0105": {
+      "commander": 110,
+      "silver": 5500
+    },
+    "mdt-wiki-index-eq-0106": {
+      "commander": 90,
+      "silver": 4500
+    },
+    "mdt-wiki-index-eq-0107": {
+      "commander": 90,
+      "silver": 4500
+    },
+    "mdt-wiki-index-eq-0108": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0109": {
+      "commander": 120,
+      "silver": 6000
+    },
+    "mdt-wiki-index-eq-0110": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0111": {
+      "commander": 110,
+      "silver": 5500
+    },
+    "mdt-wiki-index-eq-0112": {
+      "commander": 120,
+      "silver": 6000
+    },
+    "mdt-wiki-index-eq-0113": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0114": {
+      "commander": 110,
+      "silver": 5500
+    },
+    "mdt-wiki-index-eq-0115": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0116": {
+      "commander": 90,
+      "silver": 4500
+    },
+    "mdt-wiki-index-eq-0117": {
+      "commander": 120,
+      "silver": 6000
+    },
+    "mdt-wiki-index-eq-0118": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0119": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0120": {
+      "commander": 95,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0121": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0122": {
+      "commander": 72,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0123": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0124": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0125": {
+      "commander": 95,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0126": {
+      "commander": 95,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0127": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0128": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0129": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0130": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0131": {
+      "commander": 95,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0132": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0133": {
+      "commander": 95,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0134": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0135": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0136": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0137": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0138": {
+      "commander": 95,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0139": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0140": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0141": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0142": {
+      "commander": 95,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0143": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0144": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0145": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0146": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0147": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0148": {
+      "commander": 95,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0149": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0150": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0151": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0152": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0153": {
+      "commander": 95,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0154": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0155": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0156": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0157": {
+      "commander": 72,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0158": {
+      "commander": 95,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0159": {
+      "commander": 100,
+      "silver": 5000
+    },
+    "mdt-wiki-index-eq-0160": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0161": {
+      "commander": 64,
+      "silver": 3500
+    },
+    "mdt-wiki-index-eq-0162": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0163": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0164": {
+      "commander": 64,
+      "silver": 3500
+    },
+    "mdt-wiki-index-eq-0165": {
+      "commander": 72,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0166": {
+      "commander": 72,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0167": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0168": {
+      "commander": 64,
+      "silver": 3500
+    },
+    "mdt-wiki-index-eq-0169": {
+      "commander": 64,
+      "silver": 3500
+    },
+    "mdt-wiki-index-eq-0170": {
+      "commander": 72,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0171": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0172": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0173": {
+      "commander": 72,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0174": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0175": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0176": {
+      "commander": 70,
+      "silver": 3500
+    },
+    "mdt-wiki-index-eq-0177": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0178": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0179": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0180": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0181": {
+      "commander": 70,
+      "silver": 3500
+    },
+    "mdt-wiki-index-eq-0182": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0183": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0184": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0185": {
+      "commander": 70,
+      "silver": 3500
+    },
+    "mdt-wiki-index-eq-0186": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0187": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0188": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0189": {
+      "commander": 80,
+      "silver": 4000
+    },
+    "mdt-wiki-index-eq-0190": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0191": {
+      "commander": 70,
+      "silver": 3500
+    },
+    "mdt-wiki-index-eq-0192": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0193": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0194": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0195": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0196": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0197": {
+      "commander": 85,
+      "silver": 4500
+    },
+    "mdt-wiki-index-eq-0198": {
+      "commander": 10,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0199": {
+      "commander": 70,
+      "silver": 3500
+    },
+    "mdt-wiki-index-eq-0200": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0201": {
+      "commander": 64,
+      "silver": 3500
+    },
+    "mdt-wiki-index-eq-0202": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0203": {
+      "commander": 45,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0204": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0205": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0206": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0207": {
+      "commander": 45,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0208": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0209": {
+      "commander": 50,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0210": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0211": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0212": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0213": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0214": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0215": {
+      "commander": 50,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0216": {
+      "commander": 50,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0217": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0218": {
+      "commander": 45,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0219": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0220": {
+      "commander": 50,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0221": {
+      "commander": 45,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0222": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0223": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0224": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0225": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0226": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0227": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0228": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0229": {
+      "commander": 50,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0230": {
+      "commander": 45,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0231": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0232": {
+      "commander": 50,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0233": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0234": {
+      "commander": 45,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0235": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0236": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0237": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0238": {
+      "commander": 50,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0239": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0240": {
+      "commander": 45,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0241": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0242": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0243": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0244": {
+      "commander": 55,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0245": {
+      "commander": 60,
+      "silver": 3000
+    },
+    "mdt-wiki-index-eq-0246": {
+      "commander": 45,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0247": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0248": {
+      "commander": 50,
+      "silver": 2500
+    },
+    "mdt-wiki-index-eq-0249": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0250": {
+      "commander": 36,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0251": {
+      "commander": 36,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0252": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0253": {
+      "commander": 24,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0254": {
+      "commander": 28,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0255": {
+      "commander": 32,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0256": {
+      "commander": 32,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0257": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0258": {
+      "commander": 24,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0259": {
+      "commander": 24,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0260": {
+      "commander": 28,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0261": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0262": {
+      "commander": 36,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0263": {
+      "commander": 32,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0264": {
+      "commander": 36,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0265": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0266": {
+      "commander": 28,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0267": {
+      "commander": 24,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0268": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0269": {
+      "commander": 36,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0270": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0271": {
+      "commander": 32,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0272": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0273": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0274": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0275": {
+      "commander": 28,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0276": {
+      "commander": 32,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0277": {
+      "commander": 36,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0278": {
+      "commander": 24,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0279": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0280": {
+      "commander": 28,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0281": {
+      "commander": 36,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0282": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0283": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0284": {
+      "commander": 32,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0285": {
+      "commander": 24,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0286": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0287": {
+      "commander": 36,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0288": {
+      "commander": 24,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0289": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0290": {
+      "commander": 32,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0291": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0292": {
+      "commander": 28,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0293": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0294": {
+      "commander": 36,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0295": {
+      "commander": 32,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0296": {
+      "commander": 20,
+      "silver": 1000
+    },
+    "mdt-wiki-index-eq-0297": {
+      "commander": 24,
+      "silver": 1500
+    },
+    "mdt-wiki-index-eq-0298": {
+      "commander": 40,
+      "silver": 2000
+    },
+    "mdt-wiki-index-eq-0299": {
+      "commander": 28,
+      "silver": 1500
+    }
+  },
+  "items": {
+    "mdt-wiki-item-index-0030f5e319d85acd": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0173efedd37b9d29": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-042c78c4d37a22c0": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-047bd129d37a1647": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-04c5413234764a94": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0526c036afba7032": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-05d2686726871715": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-068284c79415f699": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-083f77ffce759faf": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0848ebaefd12913a": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-08b37bb154d40d8f": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-09bad8c275b7299e": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0a1b007913cec747": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0bb0ff4b5baeae47": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0bde10e326ec4af9": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0c09e61bccc6c46f": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0c58155635df3b2e": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0e19ed0834653a74": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0e649abdb91209b1": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0f9bc1e347d8c253": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0fdca819db6b841b": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-105a75fc501dca20": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-105e74eabb2c4458": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1193ce78a735efd8": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-11d6a6f1adf45487": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-127bd3fe56ddaa2e": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-135d449aa0f83162": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-138336e27a7e368c": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-138e0bda026b3e32": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-141f3981e2a47bbf": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-144d3a0c72425ff8": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-14b389ae626e5028": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1511f480d37a786e": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1512b37bf6db0d3f": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-15ce111d57e81dd9": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-163ce758f9958f28": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-170fac1e3d3bf826": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1925c2bcce4a7b08": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1a275782cc93bfca": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1a4a3265356d70c3": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1c0e3a8e34e5900e": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1c4a216e278ef89c": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1cbffedbc83e69e7": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1cc93b16d37b190a": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1cfb4a676d56a0eb": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1d125a93d37aa6e7": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1d450c55c72502f5": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1dbaa130e0bf6c74": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-1e8ac8b1918b5741": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-1fffbbca4b537876": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-21887159c9f1d2b7": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-21c5f2fd417a9795": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-21c9b206e0bf6bba": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2357b73c9f15838c": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-23bce939e0bf6c55": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-23ddec316beb3e2f": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-265e2193d37a0dc5": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2748ce59a8c514d3": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-284d15ea56ea3bf0": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-29ca348417a3c324": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2a86a80134bf220f": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2aaef9bcebc8e258": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2b06f48ad37bb2a0": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2b277d2b1fd5a7e9": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2b9afdbdccb16147": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2f6fc372d9080bd8": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2f88d551607a8775": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-310777d76992a06d": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-31faa3c4704296fc": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-325ff420bbc795c4": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-32d6a9131df98347": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-33231c0a438e5f18": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-333e27e90113a807": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-33e56aa9c84f6987": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-34e249bb4e62f0f1": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-35a2ae2dcd1bc287": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-35b50583e3ba3c71": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-38051f754b468fc3": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3823395b1a8f40c1": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-38a1f4531d71b953": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-393e0dff34f220e7": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3c37023d3ad69db3": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3c8ffcf9ce8e6f0f": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3d7f90c548f69765": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3db193de2d092fe6": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3e14f8e5005f8bed": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3f10a31057320930": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4067466acdf6e6a0": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-40a4bd3383e9b359": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-41552667a3cc33e5": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-41568082148e6fc0": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-424555a17ebe53b1": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4535432f78bded81": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4554bfb0cc82b7ea": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-461cc0f92ccd6dab": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-46a698b5d37aaf61": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-474141bd3be2c2ed": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-47df960dccd7c40f": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-494a3d29bd5a2043": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-4d87c3c0348b9cb8": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-4ecf9f53f574a59b": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-4ff25fb5d37a2743": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-504950dea5271370": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-529279cb6e0f0c93": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-52b821fac7e9880e": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-53e52ff9d37bba87": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-55f1eb938f263f33": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-577b77077765e807": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-598730b0580ace18": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-599f30b5cbb713e7": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-59fd866c5a28012e": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5a476ac86ea0dc0e": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5c6cc10e9692b522": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5d1912072676721b": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5d33bb09c87179c7": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5d4f712c1a332340": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5d816eb0ef1ad8a8": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5defb8986e026b78": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5eca0a386e65b714": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6240bfdeab5597e2": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-65767c1e9bcc9f28": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6608cb95fcf0a133": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-671f06c70eef5123": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-67721bf7855992b3": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6977febfd37ab7e3": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-69c475e7bbc711e3": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6a9282a027331e88": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6b13118cd37a00c8": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6c67c5f02379e834": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6dc8f773fcf3ea75": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6ee8c5fd8e1a17f9": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-706f2415bbc83aa1": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-712f4555d37b2607": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-71a737489d952524": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-71fecd96d37bb742": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-7294ac6f5aa46ce3": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-72c3c5bfd37a1ec1": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-7347fd03cf2bc6e7": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-7375bef8548500fa": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-73f4e35ccc5c6626": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-750849215fb55e9d": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7558bb656d838f0d": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-767e6c17355c7123": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-769730eecec5cbe8": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-769c07c7c8607a27": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-78a5d1d0c7d8802e": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-791071cd320b6c73": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-79df8bddb2bb2507": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7b03297cc7fa5d62": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7b4cbb5d09a47fd1": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7c6a694c9a2274a2": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7df42dbc96148d50": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7e1d9b2c4fe11950": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7f33c52aff490c6c": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-80eef408cb11648c": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-811c8377340d4081": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8167f47634104bd8": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8357b4edcf3cbe47": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-83aad47bd37a84ef": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-83eca6b676eacf1c": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-84123edbc0fe0b23": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-846a2f8c14eed446": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8b5b88aed37a91e4": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8debb7cc69bfd65a": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8e09cb81fcf2d1b7": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-90e6849ab5573280": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-90f223c4790128ec": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-912402e7d37b900d": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-9191389f483fefdb": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-922da5416e4676b3": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-926e19346b2915ae": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-92c59cf5fcdf9933": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-932ac1d2d37b90a8": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-948ac774ec61b746": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-94a74faed37a1a46": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-97f9127d35297143": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-9838f922cc6d6e06": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-990b9df9a86ba8ad": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-9aba59594782952d": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-9bf2c516fce0b0f2": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-9bf84893a90fc7dd": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-9ef481d7bbc68de3": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-9efa7c54812f3e9e": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-9f0baba83982badc": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-a01f73f0cd357d88": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-a15b1d2a1d45adc4": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a296e27c512b09e2": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a3af2adedca2e1e8": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a4d04cbbcf4dd727": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a50b744afcdc4ffe": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a98225fa6e865352": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a9e6a6c1a46aa91b": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-aa551c6b6ded1edf": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-aac469f83a5d2c76": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-ab5cd9e56e2025f7": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-ab852c19c82d7b4f": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-abfba2a0fa03b92e": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-acf960d7cca061a7": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-acff96aa4874794c": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-ae7b0d98d37a9a66": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-af203b44703590a0": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b1aff72cf95bbe20": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b1fd059ff4233f19": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b243e5a04baa9c4a": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b24cdffc4baa9cc6": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b2576d584baa9d42": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b2aff8bff95bbe21": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b3affa52f95bbe22": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b45531e74baa9ce5": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b45e2c434baa9d61": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b4d9d7efc81c7baf": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b652f6764baa9c04": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b65bf0d24baa9c80": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b6c98ff014db3bca": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b743266850c78646": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b7c6d498d37a11c4": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b7e6d382bbc47f0e": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b8462da94baa9c2b": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b84f28054baa9ca7": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b878a2737770b033": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b87f30e5d6b37611": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-bad00fe7797cedc5": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-bb66e3a07b4887b6": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-bc6fa78fd37bc7a3": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-bce315a0f99cc84e": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-bd7cb5245938af16": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-bdbe7eb805a92f2c": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-be4f8310c54e47b4": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-bec76e8b8af79217": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-beddd16b7287c533": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-c150c7eb158147cd": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-c2650580112adb96": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c2790bfb64806a33": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c2d0e18b77c31511": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c306abaa6bca32b6": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c37586d0055652c4": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c3e230f734ae226f": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c443dc4edb5ec6ea": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c5d418fc82bee550": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c9c641a5172f2425": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-ca2f895c9b00ec14": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-ca5e7002eec85224": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-cb12a76397522231": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-ce6aa77186c84add": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-cf693af8a464b6de": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-cf694666c6ae239a": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d021200bc2530c51": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d0a8e627983211bf": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d11644c8cef8cac4": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d1ba82b426fcd586": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d20cfdef6f079921": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d2886bfba96cfd47": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d3280988410ca124": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d3a665336dcb0d13": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d52064dfc1d3cac7": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d56a4e4f351871a3": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d7c685b8d37b3280": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d8032411fcee8b83": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d80f4bbad37aa2e0": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d8d056bcddc4b79a": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d9aa5e87d379fcc9": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-da6af09ecee7baa4": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-db9c77f3c2ff37bf": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-dc275579db1007a9": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-dc5a2b2f8e5b7ca1": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-dcd98d7209df8822": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-dd519f836e311d57": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-dedb5f88d473f8b4": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-def2c800458993d8": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-defcb1d8d4a9883a": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-df4f50fffce1c9b1": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-df9065fed37ba1a4": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-dfa2c88a6d871a98": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-e009183aa5c92286": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-e00d936ba6a39f25": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-e07e2a0ed45ae208": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-e0c1dd122b91bc8a": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-e15b12bad37a2b42": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e1cb608d6e502885": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e27e1f23aca2aac7": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e2ef7734c0fe3e36": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e2f87190c0fe3eb2": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e33305f7d256b219": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e4719b0ac80b6542": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e500c37bc0fe3ed1": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e5780c54af7ceda0": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e60f2819700312a7": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e6fcf50ac0fe3ef0": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e8661b2ed099b4e0": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e8f1bf3dc0fe3e17": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e8fab999c0fe3e93": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e9036a6135032087": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e9765576a90c899c": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e9b1c3556ddc277f": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e9e585e4367e90b4": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-ea3af43651b2b048": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-ed15ab0ffeb97db3": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-ed59b7aceacf2500": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-edfb285a458c7f84": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-ee0861615b620527": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-ee3e8be9ced26d87": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-eec2b2f44cfe5ff4": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-eec5fe717bcc9869": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f00f8b08fcde8070": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f3116c4b7a36c485": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f321bdcbcf09d8af": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f52cd1d4ebb0f476": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f5b8e86bf7352c4b": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f6aea033cd0ac2e7": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f6ee8256c009f58c": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f72338bdc29b051d": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f78a9f173a94641f": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f9ac26852babab11": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fabe1220c148eade": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fae0b1c4d37aab62": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fb300a29d37a9e65": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fc516c21d5f0ec0b": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fca4bbb9c028ea9d": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fd94be82014ffdac": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fdc4bdcc391494d4": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fe1c67979e65afb9": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fe34d24fa8dc1e1b": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-ffc658dea640172a": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-044a5942040435e0": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-065f6a633bce477b": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-06a9174a3b3d397c": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-08ff540912d55651": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0addb368a3f4b72e": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0c8402075dd9066b": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-104ec921801b4a41": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-126bc831ad1e1f81": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-126bc831ad1e1f81-2": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-164cf7b1bfc4bceb": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-17df05dee64d6788": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-19b3fcb71f79c661": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1cf0af0937a9cdb5": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1e640712186d2252": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-223a48df834774ff": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-2368e98bfddfc0cb": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-245cc8252ef66121": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-2481acdfb34a43cd": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-29d9082e428e5fda": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-29ed70f1e24d5817": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-2d847ead661652b3": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-2de70325e74b4ec1": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2e3a289e79812e70": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-363dc3f5f01fd4b5": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3834b7b49ff5faf2": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3af9461222d2c82e": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3c2a1511915113a1": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3c57f13d00485403": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4246d569542ada73": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4409d8fa769d35d8": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4425d3a1899971b9": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-498454690f390f7f": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-49f253faddc768d2": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4a04462875203610": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4a163535e0648d45": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4aa2581ff730839f": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4c8338fc303937dc": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4d256ef48354f49c": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4df2aa8163330405": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4fa0509fe65d6ef3": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-51a876aca6d851c2": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-51eaab6757b14741": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-5515011cd3f0d438": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-55a266806b6d5414": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-58e822f8f7b87d6e": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5aaa3c74416090b6": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5c0ab1059dd2221b": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5c3233611fc2d83f": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5d479493e6736069": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5d48e509ebff184d": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5fca92aae626cee2": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-60c80a88207b58cc": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6265d994c6cd86be": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-63ef3690a7395e14": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-640890dd4b1e8959": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6463e58bf3fd391f": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-65145dbad3b904a2": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-66475829ef6aa871": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-69e72b32114de6a2": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6a7c61a4b377fe82": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6b631a13f9984b99": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6d417ce9b98b44a1": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6db6819cc574b368": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6df85798c4fe56d0": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-6f98b8c261af285a": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-703a502f8b366733": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-728cb5def3c3c864": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-732d94f79f99e3f1": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7396bc46d7bdc820": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-75141eec0def17da": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-771decced6aa66ea": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-79115e764e77b50c": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7ceaa015da604751": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7e6f9b723dfee8fa": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-80041e32e33c546c": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-831183bf28b0f525": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8536fa84ca817f8e": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-85f1ea13f955dc97": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-861dd5b7032c7899": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-867a607bdca777e9": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8a33d2ededd406bd": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8b889c4ad5c114c2": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8c477890e33fa2a6": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8d1a20d3663eff63": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-8d291d4ed65dd4f8": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-917a25f8863348dc": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-926b0f0993ef1d39": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-929739a525c3c2a7": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-93033cbc3826ca4e": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-94444c5861a1ef04": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-9827d2752b4da04f": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-9934381a0dc2874c": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-9a2535ab306bd84b": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-9bf3d2a4a5141726": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-9ebdea6c63b9dab0": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a2cf26d85adaf3d4": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-acd7c75183b3574d": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-adcf9594ff7e7f98": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-ae947aa7bdef6151": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-aef6c9a1f14485ef": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-af155153a877a537": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-aff6c223e2094177": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b1a0c632c3268df4": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b2d3e6a3527325ef": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b33d07c5f0cc1465": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-b5411c213eb1f271": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-b5abd524a16c7366": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-ba32f10ea5f36f3e": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-bd8cecf2af0204cc": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-bffd97d3f3c440f3": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c136720a25f5d5c4": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c2aab51737c473bd": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c42751888afa4dd4": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c716a79c9fafb22a": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c7db120d78292b9d": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c8a44163e1dee063": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c8b896add9b2eb0b": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c92fc78b43d0f0ed": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-ca8f8025dcd18aaf": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-cb1c79d6c5052a84": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-cc2e9b005c388716": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-cd566055ce79da31": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-ce0d72f615347c3c": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d6546644bf4c9ec2": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-dabe2ded3a76e2af": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-dabedb6a5b8f3abe": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-dafad36ed839c546": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-db3b158b270457f3": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-dda0e3384a291d8e": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-de5ce0173b2a9c1b": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-dee92f9984282f9d": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-df0e3b1c62720680": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e4024973e638dcdd": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e45c3477b4e1cedd": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e653532268c9b1e6": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e6e444f3998f8617": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e78467b1d61aacdd": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e98d4783197cf271": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-eb60805ab4cb251a": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-ed05d3f4f22980ec": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f4b9b00533611743": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f90ccefa8e0b886e": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f954bb8d3f6f9e4d": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fb253f2a0e37e22a": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fc4228b4cdd2ed54": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-0bdb6b42f5122c6c": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-13f497bdec8917f5": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1605e615f89c7c05": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-161521646f949392": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-28cd80bbb20c4ce9": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-2f379da2215be4f0": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-3311eb7e86d01852": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-3608e7510f682db9": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-3625c0d2a8799170": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-398b7a6b50ea8e41": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-3bb56e200de77bdc": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3c1d40ad0508dc0d": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-45141b22299de880": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4af4441ca9721fec": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4af754adce5c0477": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4ec7406363b01453": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-50e1be68b4d52e7a": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-530ad4b00f6b30f6": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-59bdf807744dbc29": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-5c039ea67ff5b816": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-662faadd1038a93b": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-67706f1a7003c4ec": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-69d83c553f8a73f1": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6f92c97458bcc0b0": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-728b25f708f62a21": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-7a0acc6c24142372": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-7cba6076db37ad2c": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-8379a4d5acd3c471": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-843f96c8eb45ebbc": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8471edb5024e89dd": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-85054ae996b7be5b": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-885fbcedd8b00d57": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8a7e885f7fadc99b": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-95faae7ffb508e27": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-979a8b46a8dddbd4": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-9a949fb1a6aa38f1": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-9a9b2fcf853b0cc7": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-a065910cc8eb21f8": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a571fbaae0ba36b4": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a73ba2e7eb7282f3": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a7ff3afe0282e550": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a9b2a1adde6e574f": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a9c0a0c1bdeb46dd": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-ad79d429753dc1ed": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-af8a8723bb4f1d57": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b03b84997e5d5533": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-bcb82d2fe864910f": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c1a1084de3546659": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-cc2d6a8ee1950e1a": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d1838760c5f589d0": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d2d32dfb0d03b677": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d664e30bd40fc71f": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-da1ff243702e5559": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-daf21f29ae8272e3": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-dd0f032fa7687bf5": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-df921d832c8819ff": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e12c36016b70d53d": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e156a900eeddca76": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e1816e87099e48c1": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e8d17d270e754b8f": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-ecfa98cbc70f5667": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f252b4f196334e91": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-faa2b929a44b14af": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fd96a6360bca4e9c": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-0938fdd5291c723f": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0c599405291c863f": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-106188f3540b41df": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1bb325658094a13f": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1ffd515d291c4d3f": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2b0e02058094913f": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2e317675291c7a3f": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2f56e2bd8094683f": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3d8b07d58094953f": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-42cc2a0b540b39df": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-540d5d9b540b59df": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5fc49613540b51df": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5ff30c1d8094783f": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-72419be3540b45df": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7c57c0b5291c823f": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7de54ca3540b3ddf": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8936e91580949d3f": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-8cee14f58094853f": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-94a9a02b540b49df": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-9891c5b580948d3f": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-9bb53a25291c763f": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c1a4a903540b55df": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-cd4859c3540b4ddf": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d09a443d291c5d3f": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-ed92b045291c663f": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fa71d8a58094813f": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fd954d15291c6a3f": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-0830b009c00086a7": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1b398f1d35c878fb": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-2335553d9e1be1fb": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-2af78f1007defd36": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-39346c7d8f353673": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3c1d66b8397329ba": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-59d8644e243e8d92": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-617d0138343157aa": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6c1aa038a3398564": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-82cb635ab34a9e2e": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-91bbc1d31e7fcbf7": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-95b20ca20de0bb7c": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a7f2de37df84b575": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b3f196e1eba52197": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d0fa953604a53c9e": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-ef7a41957783f0a9": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fea1bb44f2b4bc96": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-09e696817e22a579": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0db4b6d1a136285b": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-41fd81a526ff502b": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-64d9a66dbf79a9ed": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-b90b3dce24b73cd2": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-d8e67f53d6e3a901": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-dadae297ee244827": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-f75659092efdad43": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-fbfa0387fb8ea773": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-02b5f5c6b8b0610a": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-057df0b8f3a8fd26": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0716c12ff21bec3f": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-08012e7d691fe7ab": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0933e7eef1fd389e": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-0da32b7a562153c8": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1085f056f71fcf4a": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-13ef4070295c81de": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-140a324c086818d4": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-195c8b8262a3daf2": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1bfdcfe035619c24": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-1fecdb557be216d7": {
+      "commander": 10,
+      "silver": 750,
+      "tier": 1
+    },
+    "mdt-wiki-item-index-25f0651a54ebd856": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-26a9b4478f8715c5": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-26ea925e14111bf4": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2d28cdcdb4df2fd5": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2f0ffb71a76b1819": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2f6327354d9dd8e1": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-2f63750374e04b41": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-3b9847e69f618e0c": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-45e8325ab8113a24": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4a7ad1fdab8b2f17": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4c508026805421d4": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-4fc9fb8560fe7313": {
+      "commander": 20,
+      "silver": 1000,
+      "tier": 2
+    },
+    "mdt-wiki-item-index-530986d5f259e649": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-5460f28f9581157f": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-64faf43d982ee721": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-67e07cdea690fc74": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-684291aacf63475c": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-68902bd041deaf5e": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-69d591bc6c36b9d4": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6adf5e3036437298": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6bb8e07a67fe990a": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-6c4be80a0c0f9e72": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-76152444cf4e33fe": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-77dca49e0309c41e": {
+      "commander": 30,
+      "silver": 1250,
+      "tier": 3
+    },
+    "mdt-wiki-item-index-7c02da971addba3b": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-7e3a6cfe29024b72": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-81709596ec4e4f92": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8199533bff8e35b7": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-847f827a7fec7f1a": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-84da8e8f2ddfbf13": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8d25be035aaf7bd9": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8e0ed40be8fb882f": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-8e5fbd26788dbaae": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-91f85f8096327d42": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-93755c78ac4ab1e8": {
+      "commander": 40,
+      "silver": 1500,
+      "tier": 4
+    },
+    "mdt-wiki-item-index-96ac61e5c2e275d7": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-992d4d4f3e2ba673": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-9b11b70329516ef1": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-9d403a94746d9cfa": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-a3d963745a5d3bdc": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-aa50f3b846d3c1ca": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-ae71372bb2686f17": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b2732591694906a1": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b275baa299af8fc4": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b6289efa90fe1c20": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-b8f6a48cd9fafe76": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-be29ebda0b1e1c7c": {
+      "commander": 50,
+      "silver": 1750,
+      "tier": 5
+    },
+    "mdt-wiki-item-index-be979a927487259e": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c14763932fd2f571": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c34fccf7b991eb89": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-c3782de0f1d57b90": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-cc381f03026e1d2d": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-cc38fd0c45157e4e": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-cfd62243c37bfaaf": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d4a1e4741b660322": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d4b26e9b54cbb1dd": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-d811a4ec64b6344a": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-db113aae47986c40": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-dd118b52693f3100": {
+      "commander": 60,
+      "silver": 2000,
+      "tier": 6
+    },
+    "mdt-wiki-item-index-df6d06c5d3a19fd1": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-e36abf6d6378069f": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-ee13aa745c6d74a2": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-ef7be385ff4c4d85": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f647e8f0f219dfda": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f67ebdd628b85ab8": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-f8b8a40be306b4a1": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fa72271c27a7f062": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fb344c241c67cab4": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fce91d17326644e5": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    },
+    "mdt-wiki-item-index-fd734761aa810df1": {
+      "commander": 70,
+      "silver": 2250,
+      "tier": 7
+    }
+  },
+  "recipes": [
+    {
+      "id": "i04-ung-long-366",
+      "inputGear": "mobile-vng-equipment-335",
+      "outputGear": "mobile-vng-equipment-366",
+      "materials": [
+        {
+          "id": "mobile-vng-item-361",
+          "quantity": 1
+        }
+      ],
+      "commander": 100,
+      "silver": 1000,
+      "classification": "SIMULATED_NAME_MATCH_LEVEL_CONFLICT"
+    },
+    {
+      "id": "i04-ung-long-368",
+      "inputGear": "mobile-vng-equipment-222",
+      "outputGear": "mobile-vng-equipment-368",
+      "materials": [
+        {
+          "id": "mobile-vng-item-361",
+          "quantity": 1
+        }
+      ],
+      "commander": 100,
+      "silver": 1000,
+      "classification": "SIMULATED_NAME_MATCH_LEVEL_CONFLICT"
+    },
+    {
+      "id": "i04-ung-long-370",
+      "inputGear": "mobile-vng-equipment-90",
+      "outputGear": "mobile-vng-equipment-370",
+      "materials": [
+        {
+          "id": "mobile-vng-item-361",
+          "quantity": 1
+        }
+      ],
+      "commander": 100,
+      "silver": 1000,
+      "classification": "SIMULATED_NAME_MATCH_LEVEL_CONFLICT"
+    },
+    {
+      "id": "i04-ung-long-374",
+      "inputGear": "mobile-vng-equipment-148",
+      "outputGear": "mobile-vng-equipment-374",
+      "materials": [
+        {
+          "id": "mobile-vng-item-361",
+          "quantity": 1
+        }
+      ],
+      "commander": 100,
+      "silver": 1000,
+      "classification": "SIMULATED_NAME_MATCH_LEVEL_CONFLICT"
+    },
+    {
+      "id": "i04-ung-long-372",
+      "inputGear": "mobile-vng-equipment-339",
+      "outputGear": "mobile-vng-equipment-372",
+      "materials": [
+        {
+          "id": "mobile-vng-item-361",
+          "quantity": 1
+        }
+      ],
+      "commander": 100,
+      "silver": 1000,
+      "classification": "SIMULATED_NAME_MATCH_LEVEL_CONFLICT"
+    },
+    {
+      "id": "i04-ung-long-376",
+      "inputGear": "mobile-vng-equipment-176",
+      "outputGear": "mobile-vng-equipment-376",
+      "materials": [
+        {
+          "id": "mobile-vng-item-361",
+          "quantity": 1
+        }
+      ],
+      "commander": 100,
+      "silver": 1000,
+      "classification": "SIMULATED_NAME_MATCH_LEVEL_CONFLICT"
+    },
+    {
+      "id": "i04-ung-long-378",
+      "inputGear": "mobile-vng-equipment-202",
+      "outputGear": "mobile-vng-equipment-378",
+      "materials": [
+        {
+          "id": "mobile-vng-item-361",
+          "quantity": 1
+        }
+      ],
+      "commander": 100,
+      "silver": 1000,
+      "classification": "SIMULATED_NAME_MATCH_LEVEL_CONFLICT"
+    },
+    {
+      "id": "i04-chuc-am-369",
+      "inputGear": "mobile-vng-equipment-65",
+      "outputGear": "mobile-vng-equipment-369",
+      "materials": [
+        {
+          "id": "mobile-vng-item-384",
+          "quantity": 1
+        },
+        {
+          "id": "mobile-vng-item-362",
+          "quantity": 1
+        }
+      ],
+      "commander": 120,
+      "silver": 1000,
+      "classification": "DERIVED_NAMED_DESTINATION_REVERSE_LINK_SIMULATED_COST_QUANTITY"
+    },
+    {
+      "id": "i04-chuc-am-373",
+      "inputGear": "mobile-vng-equipment-346",
+      "outputGear": "mobile-vng-equipment-373",
+      "materials": [
+        {
+          "id": "mobile-vng-item-387",
+          "quantity": 1
+        },
+        {
+          "id": "mobile-vng-item-362",
+          "quantity": 1
+        }
+      ],
+      "commander": 120,
+      "silver": 1000,
+      "classification": "DERIVED_NAMED_DESTINATION_REVERSE_LINK_SIMULATED_COST_QUANTITY"
+    }
+  ],
+  "salvage": [
+    {
+      "id": "mobile-vng-item-694",
+      "silver": 950
+    },
+    {
+      "id": "mobile-vng-item-1089",
+      "silver": 950
+    }
+  ],
+  "existingDailyClaim": {
+    "id": "mobile-vng-resource-res_15",
+    "existingDailyClaim": {
+      "wins": 10,
+      "quantity": 5
+    },
+    "addNewRewards": false
+  },
+  "quota": {
+    "gearWins": 10,
+    "gearWeekly": 1,
+    "itemWins": 3,
+    "itemDaily": 3
+  }
+}

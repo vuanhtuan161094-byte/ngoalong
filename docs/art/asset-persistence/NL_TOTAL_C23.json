@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C23",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C23_render",
+      "master": {
+        "path": "source_archive/ngoalong/total_c23/render.cjs",
+        "sha256": "0357fed72335e4650c6685c0ae4e1ff39e1b211edc211baf0dc67b060b3a23b8",
+        "kind": "original",
+        "provenance": "Original Canvas renderer for NgoaLong. Uses admitted C10 artwork, no third party art. Run from repository root with sharp and @napi-rs/canvas."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c23/Evolution0.webp",
+          "sha256": "e8ead127f0b6c7004d768fdb38a0a5a264b901f1fccd8a8c36219408bc04d829"
+        },
+        {
+          "path": "assets/ngoalong/total_c23/Evolution1.webp",
+          "sha256": "04f105c062ebda30e5f0788f7492d13ceb79da6b4b0a8aa8653cf73f744be12d"
+        },
+        {
+          "path": "assets/ngoalong/total_c23/Evolution2.webp",
+          "sha256": "7a458ff3f65781a597e500f9d7d76d0ab53657a7c0cd4c66b374f464a23318b6"
+        },
+        {
+          "path": "assets/ngoalong/total_c23/Evolution3.webp",
+          "sha256": "9f3be06cd6c2be4c7bc32e89e6255fc12221f940c60f29a488e21c0399133e48"
+        },
+        {
+          "path": "assets/ngoalong/total_c23/Evolution4.webp",
+          "sha256": "eec8e288e4bfd249a84bce03506d46749d0b4e155f4e745bdcc885fb7af67c14"
+        },
+        {
+          "path": "assets/ngoalong/total_c23/Evolution5.webp",
+          "sha256": "94c7c629954629d3291ebad47fd5521531393d7092b0219ea2abc3cbf2bc22af"
+        },
+        {
+          "path": "assets/ngoalong/total_c23/Evolution6.webp",
+          "sha256": "21e92e3fd40f153b4c740ee9723ccee028ddac424377ca3f72d3dcfe6f937cfb"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c23_bindings.json",
+          "sha256": "4614a3782a0f582f543495b91a8d63eab9642c85fab75f4b16a17533cee742ad",
+          "token": "assets/ngoalong/total_c23/Evolution0.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c23_bindings.json",
+          "sha256": "4614a3782a0f582f543495b91a8d63eab9642c85fab75f4b16a17533cee742ad",
+          "token": "assets/ngoalong/total_c23/Evolution1.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c23_bindings.json",
+          "sha256": "4614a3782a0f582f543495b91a8d63eab9642c85fab75f4b16a17533cee742ad",
+          "token": "assets/ngoalong/total_c23/Evolution2.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c23_bindings.json",
+          "sha256": "4614a3782a0f582f543495b91a8d63eab9642c85fab75f4b16a17533cee742ad",
+          "token": "assets/ngoalong/total_c23/Evolution3.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c23_bindings.json",
+          "sha256": "4614a3782a0f582f543495b91a8d63eab9642c85fab75f4b16a17533cee742ad",
+          "token": "assets/ngoalong/total_c23/Evolution4.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c23_bindings.json",
+          "sha256": "4614a3782a0f582f543495b91a8d63eab9642c85fab75f4b16a17533cee742ad",
+          "token": "assets/ngoalong/total_c23/Evolution5.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c23_bindings.json",
+          "sha256": "4614a3782a0f582f543495b91a8d63eab9642c85fab75f4b16a17533cee742ad",
+          "token": "assets/ngoalong/total_c23/Evolution6.webp"
+        }
+      ]
+    }
+  ]
+}

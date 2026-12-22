@@ -1,0 +1,264 @@
+{
+  "schema": 1,
+  "revision": "R14",
+  "chapter": "nl-chapter-02",
+  "artIdentityLock": "Preserve existing female catalogue identities. No new portrait generation; catalogue-reference is presentation only, not verified NPC hero ID.",
+  "assets": [
+    {
+      "id": "environment-chapter-02",
+      "kind": "environment",
+      "path": "chapter-02-hulao-luoyang.webp",
+      "width": 1536,
+      "height": 1024,
+      "sha256": "cbec71f5a9d2828ac44e281e9974d87703602031fb8bf8bd268dfc062488f715",
+      "provenance": "R13 unchanged"
+    },
+    {
+      "id": "portrait-ho-chan",
+      "stage": 3,
+      "npcId": "nl-npc-03",
+      "name": "Hồ Chẩn",
+      "catalogueHeroId": "wiki-mobile-hero-316",
+      "kind": "portrait",
+      "provider": "__NL_HERO_PORTRAIT__",
+      "binding": "catalogue-name; original portrait retained"
+    },
+    {
+      "id": "portrait-hoa-hung",
+      "stage": 4,
+      "npcId": "nl-npc-04",
+      "name": "Hoa Hùng",
+      "catalogueHeroId": "wiki-mobile-hero-127",
+      "kind": "portrait",
+      "provider": "__NL_HERO_PORTRAIT__",
+      "binding": "catalogue-name; original portrait retained"
+    },
+    {
+      "id": "portrait-ly-giac",
+      "stage": 5,
+      "npcId": "nl-npc-05",
+      "name": "Lý Giác",
+      "catalogueHeroId": "wiki-mobile-hero-256",
+      "kind": "portrait",
+      "provider": "__NL_HERO_PORTRAIT__",
+      "binding": "catalogue-name; original portrait retained"
+    },
+    {
+      "id": "nameplate",
+      "path": "nameplate.webp",
+      "width": 280,
+      "height": 64,
+      "source": "three_kingdoms_ui_asset_atlas.png",
+      "sourceSha256": "7cc5bce6ce565eecfe227b6482ac92f8cf92fe5acba9007728dd2a28ee9f9395",
+      "generationId": "6f1925f0-337a-429a-8e11-a7fe5b801d01",
+      "crop": [
+        20,
+        506,
+        486,
+        616
+      ],
+      "sha256": "f8c3c30aa1786410208be46481b47e3c13e984b0e28cab9b71883c6cceb7bbd8",
+      "gitSha": "1a55394e24f7d3282f109508dd11fef9bb9a97f0",
+      "bytes": 4940,
+      "alpha": true,
+      "kind": "ui",
+      "format": "webp",
+      "provenance": "Original generated atlas; cropped, alpha cleaned, resized; no baked text or animated VFX."
+    },
+    {
+      "id": "title-banner",
+      "path": "title-banner.webp",
+      "width": 640,
+      "height": 116,
+      "source": "three_kingdoms_dynasty_ui_asset_atlas.png",
+      "sourceSha256": "369a3104ef7aba1adaf410b023b60bca332f483b29f6a8ebe07e9c1c3ab96e63",
+      "generationId": "2a0a2f3e-4ee3-4fae-b2a2-d8143a843369",
+      "crop": [
+        4,
+        416,
+        948,
+        574
+      ],
+      "sha256": "f767fa30d6732e71bd8b1b34fff13c80f304b545dcb6817826eaecc1976d0456",
+      "gitSha": "cd738e525d3df70697b5ace15eb9176b0bb0d88d",
+      "bytes": 18422,
+      "alpha": true,
+      "kind": "ui",
+      "format": "webp",
+      "provenance": "Original generated atlas; cropped, alpha cleaned, resized; no baked text or animated VFX."
+    },
+    {
+      "id": "badge-cleared",
+      "path": "badge-cleared.webp",
+      "width": 76,
+      "height": 76,
+      "source": "three_kingdoms_ui_asset_atlas.png",
+      "sourceSha256": "7cc5bce6ce565eecfe227b6482ac92f8cf92fe5acba9007728dd2a28ee9f9395",
+      "generationId": "6f1925f0-337a-429a-8e11-a7fe5b801d01",
+      "crop": [
+        424,
+        678,
+        616,
+        862
+      ],
+      "sha256": "892f596ece44712620d64907b4df434daa03fc4d2d727f9d1877a8111fac8587",
+      "gitSha": "2edffccdbed72bdfd0d9711f3de2c98640190cad",
+      "bytes": 3316,
+      "alpha": true,
+      "kind": "ui",
+      "format": "webp",
+      "provenance": "Original generated atlas; cropped, alpha cleaned, resized; no baked text or animated VFX."
+    },
+    {
+      "id": "badge-boss",
+      "path": "badge-boss.webp",
+      "width": 76,
+      "height": 76,
+      "source": "three_kingdoms_dynasty_ui_asset_atlas.png",
+      "sourceSha256": "369a3104ef7aba1adaf410b023b60bca332f483b29f6a8ebe07e9c1c3ab96e63",
+      "generationId": "2a0a2f3e-4ee3-4fae-b2a2-d8143a843369",
+      "crop": [
+        1254,
+        932,
+        1406,
+        1074
+      ],
+      "sha256": "3ba49a5c25633394d3b7a2d49501c009b4654b4189a0815b015d278be68c0b3a",
+      "gitSha": "cbea1f7773d3bde099a4a00986b6f64aa360eefb",
+      "bytes": 2948,
+      "alpha": true,
+      "kind": "ui",
+      "format": "webp",
+      "provenance": "Original generated atlas; cropped, alpha cleaned, resized; no baked text or animated VFX."
+    },
+    {
+      "id": "reward-silver",
+      "path": "reward-silver.webp",
+      "width": 96,
+      "height": 96,
+      "source": "three_kingdoms_strategy_icon_atlas.png",
+      "sourceSha256": "3d600e6358b41cb9c5dd938d66288b136fe020d836bae257579e2cb92ee34f6a",
+      "generationId": "fedd4ccb-0b6d-4ef6-98ca-be6ae5855690",
+      "crop": [
+        30,
+        184,
+        366,
+        496
+      ],
+      "sha256": "daf852d3b5a90dca647a55d74d071f54d5b7cee5ff77ee3afd44c8ee2af9fd2b",
+      "gitSha": "3304e87684d8f345628d1711abea93f253a96e49",
+      "bytes": 5240,
+      "alpha": true,
+      "kind": "ui",
+      "format": "webp",
+      "provenance": "Original generated atlas; cropped, alpha cleaned, resized; no baked text or animated VFX."
+    },
+    {
+      "id": "reward-grain",
+      "path": "reward-grain.webp",
+      "width": 96,
+      "height": 96,
+      "source": "three_kingdoms_strategy_icon_atlas.png",
+      "sourceSha256": "3d600e6358b41cb9c5dd938d66288b136fe020d836bae257579e2cb92ee34f6a",
+      "generationId": "fedd4ccb-0b6d-4ef6-98ca-be6ae5855690",
+      "crop": [
+        376,
+        138,
+        722,
+        498
+      ],
+      "sha256": "25a678250100815d1edbdf8fb02991705914753b045d3416c21bd4fe79e7b7a5",
+      "gitSha": "6d7d39f87c4fb9e5d26a9b0f958d0906cc7157a0",
+      "bytes": 7408,
+      "alpha": true,
+      "kind": "ui",
+      "format": "webp",
+      "provenance": "Original generated atlas; cropped, alpha cleaned, resized; no baked text or animated VFX."
+    },
+    {
+      "id": "reward-merit",
+      "path": "reward-merit.webp",
+      "width": 96,
+      "height": 96,
+      "source": "three_kingdoms_strategy_icon_atlas.png",
+      "sourceSha256": "3d600e6358b41cb9c5dd938d66288b136fe020d836bae257579e2cb92ee34f6a",
+      "generationId": "fedd4ccb-0b6d-4ef6-98ca-be6ae5855690",
+      "crop": [
+        724,
+        130,
+        1058,
+        506
+      ],
+      "sha256": "5e29902ce6c6f4c1744ab2dd27acbad50ee597568fc3746ad2a7c10f000839bc",
+      "gitSha": "a29a4f6325f8c3e2c1b78029bc5161b2102e9ea6",
+      "bytes": 6536,
+      "alpha": true,
+      "kind": "ui",
+      "format": "webp",
+      "provenance": "Original generated atlas; cropped, alpha cleaned, resized; no baked text or animated VFX."
+    },
+    {
+      "id": "portrait-frame",
+      "path": "portrait-frame.svg",
+      "width": 160,
+      "height": 160,
+      "alpha": true,
+      "format": "svg",
+      "kind": "ui",
+      "gitSha": "7a59a64a43a83ce07027724948fea3dc4dbd19a8",
+      "provenance": "Project-authored reusable static vector geometry, R14. No text; no baked animation."
+    },
+    {
+      "id": "badge-locked",
+      "path": "badge-locked.svg",
+      "width": 76,
+      "height": 76,
+      "alpha": true,
+      "format": "svg",
+      "kind": "ui",
+      "gitSha": "de25f5d7ae7b4f301082f83180df1b9dd7ae2339",
+      "provenance": "Project-authored reusable static vector geometry, R14. No text; no baked animation."
+    },
+    {
+      "id": "chapter-tab",
+      "path": "chapter-tab.svg",
+      "width": 150,
+      "height": 84,
+      "alpha": true,
+      "format": "svg",
+      "kind": "ui",
+      "gitSha": "3c759f69de713bad62c0637c34399ffdbe56b28f",
+      "provenance": "Project-authored reusable static vector geometry, R14. No text; no baked animation."
+    },
+    {
+      "id": "battle-button",
+      "path": "battle-button.svg",
+      "width": 520,
+      "height": 76,
+      "alpha": true,
+      "format": "svg",
+      "kind": "ui",
+      "gitSha": "bbb2fb515c9e4334222bb1b07e04171d86ba53a2",
+      "provenance": "Project-authored reusable static vector geometry, R14. No text; no baked animation. R16: viewport stretch correction on the existing vector; no replacement artwork."
+    }
+  ],
+  "consumers": {
+    "portrait-frame": "stage-icon overlay",
+    "nameplate": "native stage name",
+    "badge-cleared": "native done state",
+    "badge-locked": "native disabled state",
+    "badge-boss": "native boss flag",
+    "chapter-tab": "eight native chapter tabs; text remains DOM",
+    "title-banner": "route header",
+    "battle-button": "existing data-battle button",
+    "reward-silver": "native silver amount",
+    "reward-grain": "native grain amount",
+    "reward-merit": "native merit amount"
+  },
+  "rejected": [
+    "Atlas chapter tabs and launch buttons with baked text",
+    "Combined medallions with baked glow/nameplate",
+    "Extra unused reward/item icons"
+  ],
+  "vfx": "CSS/SVG event-driven; no generated VFX images"
+}

@@ -1,0 +1,334 @@
+{
+  "schema": 1,
+  "batch": "TARGETED_SIX_20261220",
+  "frames": [
+    {
+      "id": "19",
+      "pose": "idle_00",
+      "path": "019_idle_00.png",
+      "sha256": "44895fef55a59718ba822a06a37ca5da4b3284aa97712952b67b5e893c124a0c",
+      "size": [
+        354,
+        486
+      ],
+      "old_sha256": "fc72b5f1afd70dbe6ebe9c2a7596db5975fa6648c6f7666b150c337195145c45",
+      "old_bbox": [
+        38,
+        69,
+        90,
+        121
+      ],
+      "source": "tier1_original_atlas.png",
+      "source_sha256": "b06b019ea7794b2940fc7647ec272b9065ea6fc7fdc6c9024e78da287ce566c3",
+      "source_crop": [
+        17,
+        8,
+        371,
+        494
+      ],
+      "provenance": "NEW_OWNER_AUTHORIZED_RENDER_6abade60-21a0-4563-954b-0e8bc529d3c9",
+      "rect": [
+        -0.1491830913,
+        -0.4079356846,
+        0.2983661826,
+        0.4096213693
+      ]
+    },
+    {
+      "id": "19",
+      "pose": "attack_contact",
+      "path": "019_attack_contact.png",
+      "sha256": "4431e8a02658791179ad50123717794aa8ce0a12b12ee6de30f7495a59c42f64",
+      "size": [
+        568,
+        432
+      ],
+      "old_sha256": "47f9defe7eb83fb8b9cf29ea571e4ca985eed3a575d2821b5128684bff93fea9",
+      "old_bbox": [
+        47,
+        70,
+        124,
+        121
+      ],
+      "source": "tier1_original_atlas.png",
+      "source_sha256": "b06b019ea7794b2940fc7647ec272b9065ea6fc7fdc6c9024e78da287ce566c3",
+      "source_crop": [
+        444,
+        57,
+        1012,
+        489
+      ],
+      "provenance": "NEW_OWNER_AUTHORIZED_RENDER_6abade60-21a0-4563-954b-0e8bc529d3c9",
+      "rect": [
+        -0.0964150117,
+        -0.4002993575,
+        0.5287675234,
+        0.402161215
+      ]
+    },
+    {
+      "id": "21",
+      "pose": "idle_00",
+      "path": "021_idle_00.png",
+      "sha256": "fb9505dd4f858d405d7e4679661159495950aaf5bf2b6569dc0e3e4602fed77c",
+      "size": [
+        326,
+        456
+      ],
+      "old_sha256": "f63b0ce7433b2b8e59d2f31612b9372128858f0fdd2fb68fe87b8335b58e2fd3",
+      "old_bbox": [
+        33,
+        33,
+        105,
+        121
+      ],
+      "source": "tier1_original_atlas.png",
+      "source_sha256": "b06b019ea7794b2940fc7647ec272b9065ea6fc7fdc6c9024e78da287ce566c3",
+      "source_crop": [
+        37,
+        539,
+        363,
+        995
+      ],
+      "provenance": "NEW_OWNER_AUTHORIZED_RENDER_6abade60-21a0-4563-954b-0e8bc529d3c9",
+      "rect": [
+        -0.208863385,
+        -0.6905420354,
+        0.4958517699,
+        0.6935840708
+      ]
+    },
+    {
+      "id": "21",
+      "pose": "attack_contact",
+      "path": "021_attack_contact.png",
+      "sha256": "fa682c76c10073c65ec9f04a3625ab9c228059265b37ea9d5e3586d1acca4527",
+      "size": [
+        470,
+        473
+      ],
+      "old_sha256": "a0a39cc433a8e8eaa8d00962fc3a8cfe203e216fb8860414d9bfe31cd1239f7c",
+      "old_bbox": [
+        22,
+        30,
+        124,
+        121
+      ],
+      "source": "tier1_original_atlas.png",
+      "source_sha256": "b06b019ea7794b2940fc7647ec272b9065ea6fc7fdc6c9024e78da287ce566c3",
+      "source_crop": [
+        491,
+        522,
+        961,
+        995
+      ],
+      "provenance": "NEW_OWNER_AUTHORIZED_RENDER_6abade60-21a0-4563-954b-0e8bc529d3c9",
+      "rect": [
+        -0.2859141791,
+        -0.7139692164,
+        0.7124533582,
+        0.7170009328
+      ]
+    },
+    {
+      "id": "22",
+      "pose": "idle_00",
+      "path": "022_idle_00.png",
+      "sha256": "a213bcb878138ca4ecfc92bd6578da167335a481184661836b4c74097ea3c00f",
+      "size": [
+        228,
+        477
+      ],
+      "old_sha256": "d9bca56731c8f5aa25a6645e430b07387e19e1cae40876647f36db620cc04db5",
+      "old_bbox": [
+        31,
+        46,
+        90,
+        121
+      ],
+      "source": "tier1_original_atlas.png",
+      "source_sha256": "b06b019ea7794b2940fc7647ec272b9065ea6fc7fdc6c9024e78da287ce566c3",
+      "source_crop": [
+        74,
+        1023,
+        302,
+        1500
+      ],
+      "provenance": "NEW_OWNER_AUTHORIZED_RENDER_6abade60-21a0-4563-954b-0e8bc529d3c9",
+      "rect": [
+        -0.1685633589,
+        -0.588415037,
+        0.2824392178,
+        0.590892574
+      ]
+    },
+    {
+      "id": "22",
+      "pose": "attack_contact",
+      "path": "022_attack_contact.png",
+      "sha256": "4fd00f432b131cb00e2e8a20f80708e6699b7f83349ee89f7e92d8903e9aa453",
+      "size": [
+        501,
+        471
+      ],
+      "old_sha256": "33fbff3ee4d12c72e14c9921fb75b270b0ea2b1a37bb38e3fac2298d40889d6c",
+      "old_bbox": [
+        30,
+        48,
+        124,
+        121
+      ],
+      "source": "tier1_original_atlas.png",
+      "source_sha256": "b06b019ea7794b2940fc7647ec272b9065ea6fc7fdc6c9024e78da287ce566c3",
+      "source_crop": [
+        457,
+        1027,
+        958,
+        1498
+      ],
+      "provenance": "NEW_OWNER_AUTHORIZED_RENDER_6abade60-21a0-4563-954b-0e8bc529d3c9",
+      "rect": [
+        -0.2043545905,
+        -0.5727549518,
+        0.6118341809,
+        0.5751974036
+      ]
+    },
+    {
+      "id": "447",
+      "pose": "idle_00",
+      "path": "447_idle_00.png",
+      "sha256": "a929a00ac04d868563eb61090d98604420ddd54069b9506126ccb622b5a2bfa8",
+      "size": [
+        631,
+        518
+      ],
+      "old_sha256": "86e5b32fa089dbe6d1a37e3c309413ca50334ac0af2b2111e7c42a78f5d8581e",
+      "old_bbox": [
+        15,
+        50,
+        101,
+        121
+      ],
+      "source": "tier7_recovered_atlas.png",
+      "source_sha256": "0700e3c68e5af1df2e46eead99e55b1e7a0f7442175d6f3667f13382caddd990",
+      "source_crop": [
+        32,
+        0,
+        663,
+        518
+      ],
+      "provenance": "RECOVERED_EXISTING_ATLAS_FROM_Downloads_20261219_original_recovery.zip",
+      "rect": [
+        -0.3849556419,
+        -0.552930622,
+        0.6761612839,
+        0.555073764
+      ]
+    },
+    {
+      "id": "447",
+      "pose": "attack_contact",
+      "path": "447_attack_contact.png",
+      "sha256": "d2e9f3c9aa72668f8d8d3a78dca1e13d73108636b7d25b3c2e2972290824a978",
+      "size": [
+        737,
+        515
+      ],
+      "old_sha256": "8b0ae959e82f3d6e76b7d134626c1094978bc275ef75fde654b795e8d1154b8c",
+      "old_bbox": [
+        4,
+        50,
+        105,
+        121
+      ],
+      "source": "tier7_recovered_atlas.png",
+      "source_sha256": "0700e3c68e5af1df2e46eead99e55b1e7a0f7442175d6f3667f13382caddd990",
+      "source_crop": [
+        679,
+        0,
+        1416,
+        515
+      ],
+      "provenance": "RECOVERED_EXISTING_ATLAS_FROM_Downloads_20261219_original_recovery.zip",
+      "rect": [
+        -0.4709029673,
+        -0.5522361016,
+        0.7933684345,
+        0.5543890689
+      ]
+    },
+    {
+      "id": "448",
+      "pose": "idle_00",
+      "path": "448_idle_00.png",
+      "sha256": "a5045f348f9ae9a58b582db788aad3b9a5c8a1dd274ec357cc9ca5d788556363",
+      "size": [
+        628,
+        555
+      ],
+      "old_sha256": "719caa68986001f7e5199fc521b9a79b7c56a45f6f0cc128972d091c4c8b8f8c",
+      "old_bbox": [
+        19,
+        62,
+        85,
+        121
+      ],
+      "source": "tier7_recovered_atlas.png",
+      "source_sha256": "0700e3c68e5af1df2e46eead99e55b1e7a0f7442175d6f3667f13382caddd990",
+      "source_crop": [
+        21,
+        518,
+        649,
+        1073
+      ],
+      "provenance": "RECOVERED_EXISTING_ATLAS_FROM_Downloads_20261219_original_recovery.zip",
+      "rect": [
+        -0.3532151442,
+        -0.4569561298,
+        0.5189302885,
+        0.458608774
+      ]
+    },
+    {
+      "id": "448",
+      "pose": "attack_contact",
+      "path": "448_attack_contact.png",
+      "sha256": "a7aaa148a502366037df0997752d0f24540f157827fafe63f2084b10fe2c589a",
+      "size": [
+        760,
+        535
+      ],
+      "old_sha256": "517038aa0582b45a1416347918b7b1e084bbcbdaf151947dc210a032cdeb2304",
+      "old_bbox": [
+        4,
+        65,
+        84,
+        121
+      ],
+      "source": "tier7_recovered_atlas.png",
+      "source_sha256": "0700e3c68e5af1df2e46eead99e55b1e7a0f7442175d6f3667f13382caddd990",
+      "source_crop": [
+        665,
+        530,
+        1425,
+        1065
+      ],
+      "provenance": "RECOVERED_EXISTING_ATLAS_FROM_Downloads_20261219_original_recovery.zip",
+      "rect": [
+        -0.4693385122,
+        -0.4391478343,
+        0.6261770245,
+        0.4407956685
+      ]
+    }
+  ],
+  "cleanup": {
+    "id": "67",
+    "path": "067_attack_contact_cleaned.png",
+    "sha256": "961fd5ee5e29d9f1a8f498facf4f760bcde37e097287205489cebbed280a3a5d",
+    "old_sha256": "b59a1391a0efc768de890326d13fcb453288ab547a43ba4ab93a98c85c8816de",
+    "cleared_alpha_pixels": 243,
+    "source_path": "assets/ngoalong/infantry_r11/sprites/attack/lang_tu_si.png"
+  }
+}

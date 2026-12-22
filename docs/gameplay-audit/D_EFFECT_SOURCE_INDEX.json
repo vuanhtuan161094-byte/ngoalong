@@ -1,0 +1,2572 @@
+{
+  "baseline": "d5ce1662fa4332b764be25f1f2e90c25183364c8",
+  "scope": "static table-key candidate scan, not confirmed runtime coverage",
+  "counts": {
+    "reference": 320,
+    "direct": 77,
+    "extra": 191,
+    "union": 268
+  },
+  "records": [
+    {
+      "sourceOrdinal": 1,
+      "referenceId": "nlwe-001-am-te",
+      "label": "Ám Tế",
+      "operation": "block_morale_gain",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 2,
+      "referenceId": "nlwe-002-am-van",
+      "label": "Ám Vân",
+      "operation": "morale_loss_each_round",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 3,
+      "referenceId": "nlwe-003-anh-dung",
+      "label": "Anh Dũng",
+      "operation": "stacking_attack_bonus",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 4,
+      "referenceId": "nlwe-004-anh-dung-2",
+      "label": "Anh Dũng 2",
+      "operation": "stacking_attack_bonus",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 5,
+      "referenceId": "nlwe-005-ap-che",
+      "label": "Áp Chế",
+      "operation": "damage_bonus_against_weaker_troops",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 6,
+      "referenceId": "nlwe-006-ap-che-2",
+      "label": "Áp Chế 2",
+      "operation": "damage_bonus_against_weaker_troops",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 7,
+      "referenceId": "nlwe-007-ap-uc",
+      "label": "Áp Ức",
+      "operation": "halve_morale_gains_from_skills",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 8,
+      "referenceId": "nlwe-008-am-hon",
+      "label": "Âm Hồn",
+      "operation": "damage_taken_increases_over_time",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 9,
+      "referenceId": "nlwe-009-am-hon-2",
+      "label": "Âm Hồn 2",
+      "operation": "damage_taken_scales_with_stacks",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 10,
+      "referenceId": "nlwe-010-an-nap-chuyen-dung-bac-7",
+      "label": "Ẩn Nấp (Chuyên dụng bậc 7)",
+      "operation": "final_damage_reduction_unknown_x",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 11,
+      "referenceId": "nlwe-011-ba-chu",
+      "label": "Bá Chủ",
+      "operation": "stacking_all_attributes_bonus",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 12,
+      "referenceId": "nlwe-012-ba-chu-2",
+      "label": "Bá Chủ 2",
+      "operation": "stacking_all_attributes_bonus",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 13,
+      "referenceId": "nlwe-013-bac-nhuoc",
+      "label": "Bạc Nhược",
+      "operation": "increase_poison_burn_damage_taken",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 14,
+      "referenceId": "nlwe-014-bach-nhan",
+      "label": "Bạch Nhẫn",
+      "operation": "stack_after_basic_or_counter_increase_skill_damage",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 15,
+      "referenceId": "nlwe-015-bai-uu",
+      "label": "Bài Ưu",
+      "operation": "remove_all_target_beneficial_effects",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 16,
+      "referenceId": "nlwe-016-bao",
+      "label": "Bạo",
+      "operation": null,
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 17,
+      "referenceId": "nlwe-017-bao-no",
+      "label": "Bạo Nộ",
+      "operation": "damage_bonus_against_stronger_troops",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 18,
+      "referenceId": "nlwe-018-bao-phat",
+      "label": "Bạo Phát",
+      "operation": "stack_threshold_next_skill_damage_up",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 19,
+      "referenceId": "nlwe-019-bao-thuong",
+      "label": "Bạo Thương",
+      "operation": "critical_damage_bonus",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 20,
+      "referenceId": "nlwe-020-bao-ve",
+      "label": "Bảo Vệ",
+      "operation": "marker_no_direct_effect",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 21,
+      "referenceId": "nlwe-021-bat-quai",
+      "label": "Bát Quái",
+      "operation": "block_one_hit_redirect_damage_to_random_enemy",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 22,
+      "referenceId": "nlwe-022-bat-khuat",
+      "label": "Bất Khuất",
+      "operation": "prevent_death_once_then_restore_troops",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 23,
+      "referenceId": "nlwe-023-bat-khuat-chuyen-dung-bac-7",
+      "label": "Bất Khuất (Chuyên dụng bậc 7)",
+      "operation": "reduce_damage_when_troops_low",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 24,
+      "referenceId": "nlwe-024-bat-khuat-2",
+      "label": "Bất Khuất 2",
+      "operation": "prevent_death_once_restore_troops_and_invulnerability",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 25,
+      "referenceId": "nlwe-025-ben-bi",
+      "label": "Bền Bỉ",
+      "operation": "reduce_chance_of_critical_hit",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 26,
+      "referenceId": "nlwe-026-bong-lanh",
+      "label": "Bỏng Lạnh",
+      "operation": "frozen_stack_trigger_damage_and_clear_stacks",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 27,
+      "referenceId": "nlwe-027-bo-phong-2",
+      "label": "Bộ Phòng 2",
+      "operation": "infantry_defense_up",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 28,
+      "referenceId": "nlwe-028-boi-thuy",
+      "label": "Bối Thủy",
+      "operation": "lower_defense_raise_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 29,
+      "referenceId": "nlwe-029-boi-thuy",
+      "label": "Bối Thủy",
+      "operation": "low_troops_stack_attack_bonus",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 30,
+      "referenceId": "nlwe-030-c-huy",
+      "label": "C.Huy",
+      "operation": "command_attribute_bonus",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 31,
+      "referenceId": "nlwe-031-cam-quan",
+      "label": "Cấm quân",
+      "operation": "attack_defense_scale_with_alive_allies",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 32,
+      "referenceId": "nlwe-032-cap-cuu",
+      "label": "Cấp Cứu",
+      "operation": "direct_healing_effectiveness_up",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 33,
+      "referenceId": "nlwe-033-cap-cuu-2",
+      "label": "Cấp Cứu 2",
+      "operation": "direct_healing_effectiveness_up",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 34,
+      "referenceId": "nlwe-034-cham-ngoi",
+      "label": "Châm Ngòi",
+      "operation": "periodic_magic_damage_and_stack_explosion",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 35,
+      "referenceId": "nlwe-035-chi-huy-2",
+      "label": "Chỉ Huy 2",
+      "operation": "command_attribute_bonus",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 36,
+      "referenceId": "nlwe-036-chien-than",
+      "label": "Chiến Thần",
+      "operation": "damage_scales_with_allied_heroes",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 37,
+      "referenceId": "nlwe-037-chong-do",
+      "label": "Chống Đỡ",
+      "operation": "damage_absorption_shield",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 38,
+      "referenceId": "nlwe-038-chuyen-doi",
+      "label": "Chuyển đổi",
+      "operation": "convert_damage_to_team_healing",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 39,
+      "referenceId": "nlwe-039-chuoc-gioi-chuyen-dung-bac-7",
+      "label": "Chước Giới (Chuyên dụng bậc 7)",
+      "operation": "chance_to_disable_enemy_basic_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 40,
+      "referenceId": "nlwe-040-co-doc",
+      "label": "Cô Độc",
+      "operation": "stacking_attack_defense_by_deaths",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 41,
+      "referenceId": "nlwe-041-cong-tam",
+      "label": "Công Tâm",
+      "operation": "status_combination_creates_new_status",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 42,
+      "referenceId": "nlwe-042-cung-cong-2",
+      "label": "Cung Công 2",
+      "operation": "archer_physical_attack_bonus",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 43,
+      "referenceId": "nlwe-043-cuong-bao",
+      "label": "Cuồng Bạo",
+      "operation": "outgoing_and_incoming_final_damage_up",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 44,
+      "referenceId": "nlwe-044-cuong-chien",
+      "label": "Cuồng Chiến",
+      "operation": "periodic_attack_defense_growth",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 45,
+      "referenceId": "nlwe-045-cuong-tap",
+      "label": "Cường Tập",
+      "operation": "boost_next_n_hits_replaces_prior",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 46,
+      "referenceId": "nlwe-046-cuong-vo-2",
+      "label": "Cường Võ 2",
+      "operation": "martial_attribute_stacking_bonus",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 47,
+      "referenceId": "nlwe-047-deo-dai",
+      "label": "Dẻo Dai",
+      "operation": "reduce_harmful_effect_application_chance",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 48,
+      "referenceId": "nlwe-048-di-ke",
+      "label": "Di Kế",
+      "operation": "stack_on_skill_and_death_area_damage",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 49,
+      "referenceId": "nlwe-049-dieu-ke",
+      "label": "Diệu Kế",
+      "operation": "gain_morale_end_of_action",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 50,
+      "referenceId": "nlwe-050-do-du",
+      "label": "Do Dự",
+      "operation": "reduce_enemy_skill_damage",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 51,
+      "referenceId": "nlwe-051-do-du-2",
+      "label": "Do Dự 2",
+      "operation": "reduce_enemy_skill_damage",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 52,
+      "referenceId": "nlwe-052-du-hop-2",
+      "label": "Dũ Hợp 2",
+      "operation": "heal_when_damaged_at_low_troops",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 53,
+      "referenceId": "nlwe-053-duc-huyet",
+      "label": "Dục Huyết",
+      "operation": "convert_incoming_damage_to_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 54,
+      "referenceId": "nlwe-054-dung-tuyet",
+      "label": "Dũng Tuyệt",
+      "operation": "attack_buff_decays_per_round",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 55,
+      "referenceId": "nlwe-055-dao-binh",
+      "label": "Đào Binh",
+      "operation": "troop_loss_percentage_each_round",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 56,
+      "referenceId": "nlwe-056-dau-tran-tang-si-khi",
+      "label": "Đầu trận tăng sĩ khí",
+      "operation": "start_battle_morale_plus_50",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 57,
+      "referenceId": "nlwe-057-day-si-khi",
+      "label": "Đầy sĩ khí",
+      "operation": null,
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 58,
+      "referenceId": "nlwe-058-de-hon",
+      "label": "Đế Hồn",
+      "operation": "allied_attack_and_defense_buff",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 59,
+      "referenceId": "nlwe-059-de-khang",
+      "label": "Đề Kháng",
+      "operation": "hp_scaled_damage_shield",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 60,
+      "referenceId": "nlwe-060-de-khang-2",
+      "label": "Đề Kháng 2",
+      "operation": "hp_scaled_damage_shield",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 61,
+      "referenceId": "nlwe-061-dien-cuong",
+      "label": "Điên Cuồng",
+      "operation": "damage_scales_with_enemy_debuff_count",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 62,
+      "referenceId": "nlwe-062-dien-cuong-2",
+      "label": "Điên Cuồng 2",
+      "operation": "damage_scales_with_enemy_debuff_count",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 63,
+      "referenceId": "nlwe-063-diep-nhan",
+      "label": "Điệp Nhẫn",
+      "operation": "stacking_defense_ignore_on_hit",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 64,
+      "referenceId": "nlwe-064-dieu-thong",
+      "label": "Điều Thống",
+      "operation": "stacking_command_adjustment",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 65,
+      "referenceId": "nlwe-065-dieu-tri",
+      "label": "Điều Trí",
+      "operation": "stacking_intellect_adjustment",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 66,
+      "referenceId": "nlwe-066-dieu-vo",
+      "label": "Điều Võ",
+      "operation": "stacking_martial_adjustment",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 67,
+      "referenceId": "nlwe-067-doat",
+      "label": "Đoạt",
+      "operation": "steal_enemy_beneficial_status_bypass_weakness",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 68,
+      "referenceId": "nlwe-068-doat-2",
+      "label": "Đoạt 2",
+      "operation": "steal_enemy_beneficial_status_bypass_weakness",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 69,
+      "referenceId": "nlwe-069-doat-khi",
+      "label": "Đoạt Khí",
+      "operation": "steal_enemy_morale",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 70,
+      "referenceId": "nlwe-070-doat-khi-3",
+      "label": "Đoạt Khí 3",
+      "operation": "steal_morale_each_round_capped",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 71,
+      "referenceId": "nlwe-071-dong-bang",
+      "label": "Đóng Băng",
+      "operation": "freeze_disable_actions",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 72,
+      "referenceId": "nlwe-072-dong-do",
+      "label": "Đóng Đô",
+      "operation": "defense_scales_with_beneficial_statuses",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 73,
+      "referenceId": "nlwe-073-dong-do-2",
+      "label": "Đóng Đô 2",
+      "operation": "defense_scales_with_beneficial_statuses",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 74,
+      "referenceId": "nlwe-074-do-hiem",
+      "label": "Độ Hiểm",
+      "operation": "attack_up_if_no_damage_last_round",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 75,
+      "referenceId": "nlwe-075-do-hiem-2",
+      "label": "Độ Hiểm 2",
+      "operation": "attack_up_if_no_damage_last_round",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 76,
+      "referenceId": "nlwe-076-do-luc",
+      "label": "Đồ Lục",
+      "operation": "team_skill_damage_bonus",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 77,
+      "referenceId": "nlwe-077-doc-ke",
+      "label": "Độc Kế",
+      "operation": "outgoing_damage_down_by_own_debuff_count",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 78,
+      "referenceId": "nlwe-078-don-dien",
+      "label": "Đồn Điền",
+      "operation": "marker_no_direct_effect_waits_trigger",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 79,
+      "referenceId": "nlwe-079-e-so",
+      "label": "E Sợ",
+      "operation": "low_troops_apply_attack_down",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 80,
+      "referenceId": "nlwe-080-e-so-2",
+      "label": "E Sợ 2",
+      "operation": "low_troops_apply_attack_down",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 81,
+      "referenceId": "nlwe-081-giai-tru",
+      "label": "Giải Trừ",
+      "operation": "cleanse_all_dispellable_debuffs",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 82,
+      "referenceId": "nlwe-082-giai-tru-bao-ho",
+      "label": "Giải Trừ (Bảo Hộ)",
+      "operation": "cleanse_up_to_n_debuffs",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 83,
+      "referenceId": "nlwe-083-giai-tru-bao-ho",
+      "label": "Giải Trừ (Bảo Hộ)",
+      "operation": "remove_up_to_n_enemy_buffs",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 84,
+      "referenceId": "nlwe-084-giai-tru-0",
+      "label": "Giải Trừ 0",
+      "operation": "remove_one_enemy_beneficial_buff",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 85,
+      "referenceId": "nlwe-085-giai-tru-2",
+      "label": "Giải Trừ 2",
+      "operation": "cleanse_debuffs_and_restore_morale",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 86,
+      "referenceId": "nlwe-086-giai-tru-2-bao-ho",
+      "label": "Giải Trừ 2 (Bảo Hộ)",
+      "operation": "cleanse_up_to_n_debuffs_and_restore_morale",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 87,
+      "referenceId": "nlwe-087-giai-tru-3",
+      "label": "Giải Trừ 3",
+      "operation": "cleanse_n_debuffs_gain_two_morale_per_debuff",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 88,
+      "referenceId": "nlwe-088-giam-chien-phong",
+      "label": "Giảm Chiến Phòng",
+      "operation": "lower_tactic_defense",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 89,
+      "referenceId": "nlwe-089-giam-cong-2",
+      "label": "Giảm Công 2",
+      "operation": "lower_all_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 90,
+      "referenceId": "nlwe-090-giam-muu-cong",
+      "label": "Giảm Mưu Công",
+      "operation": "lower_strategy_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 91,
+      "referenceId": "nlwe-091-giam-muu-cong-2",
+      "label": "Giảm Mưu Công 2",
+      "operation": "lower_strategy_attack",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 92,
+      "referenceId": "nlwe-092-giam-muu-phong",
+      "label": "Giảm Mưu Phòng",
+      "operation": "lower_strategy_defense",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 93,
+      "referenceId": "nlwe-093-giam-muu-phong-2",
+      "label": "Giảm Mưu Phòng 2",
+      "operation": "lower_strategy_defense",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 94,
+      "referenceId": "nlwe-094-giam-phap-cong",
+      "label": "Giảm Pháp Công",
+      "operation": "lower_magic_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 95,
+      "referenceId": "nlwe-095-giam-phap-cong-2",
+      "label": "Giảm Pháp Công 2",
+      "operation": "lower_magic_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 96,
+      "referenceId": "nlwe-096-giam-phap-phong-2",
+      "label": "Giảm Pháp Phòng 2",
+      "operation": "lower_magic_defense",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 97,
+      "referenceId": "nlwe-097-giam-phong-2",
+      "label": "Giảm Phòng 2",
+      "operation": "lower_all_defenses",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 98,
+      "referenceId": "nlwe-098-giam-phong-thu",
+      "label": "Giảm Phòng Thủ",
+      "operation": "lower_all_defenses",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 99,
+      "referenceId": "nlwe-099-giam-sat-thuong",
+      "label": "Giảm Sát Thương",
+      "operation": "lower_self_damage_output",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 100,
+      "referenceId": "nlwe-100-giam-tan-cong",
+      "label": "Giảm Tấn Công",
+      "operation": "lower_all_attack",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 101,
+      "referenceId": "nlwe-101-giam-tri-lieu",
+      "label": "Giảm Trị Liệu",
+      "operation": "lower_healing_effectiveness",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 102,
+      "referenceId": "nlwe-102-giam-vat-cong",
+      "label": "Giảm Vật Công",
+      "operation": "lower_physical_attack",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 103,
+      "referenceId": "nlwe-103-giam-vat-cong-2",
+      "label": "Giảm Vật Công 2",
+      "operation": "lower_physical_attack",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 104,
+      "referenceId": "nlwe-104-giam-vat-phong",
+      "label": "Giảm Vật Phòng",
+      "operation": "lower_physical_defense",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 105,
+      "referenceId": "nlwe-105-giam-vat-phong-2",
+      "label": "Giảm Vật Phòng 2",
+      "operation": "lower_physical_defense",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 106,
+      "referenceId": "nlwe-106-giam-vo-2",
+      "label": "Giảm Võ 2",
+      "operation": "stacking_martial_attribute_down",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 107,
+      "referenceId": "nlwe-107-giam-dap",
+      "label": "Giẫm Đạp",
+      "operation": "three_stacks_trigger_one_turn_stun",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 108,
+      "referenceId": "nlwe-108-giem-pha",
+      "label": "Gièm Pha",
+      "operation": "dispel_beneficial_statuses_before_action",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 109,
+      "referenceId": "nlwe-109-ham-tran-chuyen-dung-bac-7",
+      "label": "Hãm Trận (Chuyên dụng bậc 7)",
+      "operation": "low_troops_increase_outgoing_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 110,
+      "referenceId": "nlwe-110-hap-dan",
+      "label": "Hấp Dẫn",
+      "operation": "redirect_taunted_target_to_attraction",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 111,
+      "referenceId": "nlwe-111-hap-huyet",
+      "label": "Hấp Huyết",
+      "operation": "heal_on_attack",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 112,
+      "referenceId": "nlwe-112-hap-huyet-2",
+      "label": "Hấp Huyết 2",
+      "operation": "heal_on_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 113,
+      "referenceId": "nlwe-113-hoa-than",
+      "label": "Hỏa Thần",
+      "operation": "gain_morale_and_damage_vs_burning_targets",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 114,
+      "referenceId": "nlwe-114-hoa-than",
+      "label": "Hỏa Thần",
+      "operation": "gain_morale_vs_burning_targets",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 115,
+      "referenceId": "nlwe-115-hoat-luc",
+      "label": "Hoạt Lực",
+      "operation": "raise_healing_cap",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 116,
+      "referenceId": "nlwe-116-hoat-luc-2",
+      "label": "Hoạt Lực 2",
+      "operation": "raise_healing_cap",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 117,
+      "referenceId": "nlwe-117-ho-chu",
+      "label": "Hộ Chủ",
+      "operation": "redirect_damage_from_protected_ally",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 118,
+      "referenceId": "nlwe-118-ho-the",
+      "label": "Hộ Thể",
+      "operation": "reduce_aoe_skill_damage_taken",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 119,
+      "referenceId": "nlwe-119-ho-thuan",
+      "label": "Hộ Thuẫn",
+      "operation": "negate_one_damage_event",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 120,
+      "referenceId": "nlwe-120-hoi-phuc",
+      "label": "Hồi Phục",
+      "operation": "heal_based_on_current_troops_each_round",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 121,
+      "referenceId": "nlwe-121-hoi-phuc",
+      "label": "Hồi Phục",
+      "operation": "heal_based_on_max_troops_each_round",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 122,
+      "referenceId": "nlwe-122-hoi-phuc",
+      "label": "Hồi Phục",
+      "operation": "heal_troops_each_round",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 123,
+      "referenceId": "nlwe-123-hoi-tam",
+      "label": "Hội Tâm",
+      "operation": "increase_critical_chance",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 124,
+      "referenceId": "nlwe-124-hoi-tam-2",
+      "label": "Hội Tâm 2",
+      "operation": "increase_critical_chance",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 125,
+      "referenceId": "nlwe-125-hoi-xuan",
+      "label": "Hồi Xuân",
+      "operation": "consume_stack_on_damage_heal",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 126,
+      "referenceId": "nlwe-126-hon-loan",
+      "label": "Hỗn loạn",
+      "operation": "disable_actions",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 127,
+      "referenceId": "nlwe-127-hon-me",
+      "label": "Hôn Mê",
+      "operation": "disable_actions",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 128,
+      "referenceId": "nlwe-128-hu-thuc",
+      "label": "Hủ Thực",
+      "operation": "defense_down_by_debuff_count",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 129,
+      "referenceId": "nlwe-129-hu-thuc-2",
+      "label": "Hủ Thực 2",
+      "operation": "defense_down_by_debuff_count",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 130,
+      "referenceId": "nlwe-130-huyen-giap",
+      "label": "Huyền Giáp",
+      "operation": "cap_each_damage_event",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 131,
+      "referenceId": "nlwe-131-huyet-cuc",
+      "label": "Huyết Cúc",
+      "operation": "healing_triggers_strategy_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 132,
+      "referenceId": "nlwe-132-huyet-nhan-2",
+      "label": "Huyết Nhẫn 2",
+      "operation": "basic_attack_heal_lost_troops",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 133,
+      "referenceId": "nlwe-133-huyet-thuan-2",
+      "label": "Huyết Thuẫn 2",
+      "operation": "stacking_defense_gain_on_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 134,
+      "referenceId": "nlwe-134-hu-nhuoc",
+      "label": "Hư Nhược",
+      "operation": "block_receiving_new_beneficial_statuses",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 135,
+      "referenceId": "nlwe-135-hu-nhuoc-2",
+      "label": "Hư Nhược 2",
+      "operation": "block_receiving_new_beneficial_statuses",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 136,
+      "referenceId": "nlwe-136-khac-bo",
+      "label": "Khắc Bộ",
+      "operation": "reduce_damage_received_from_infantry",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 137,
+      "referenceId": "nlwe-137-khac-cung",
+      "label": "Khắc Cung",
+      "operation": "reduce_damage_received_from_archer",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 138,
+      "referenceId": "nlwe-138-khac-ky",
+      "label": "Khắc Kỵ",
+      "operation": "reduce_damage_received_from_cavalry",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 139,
+      "referenceId": "nlwe-139-khac-thuong",
+      "label": "Khắc Thương",
+      "operation": "reduce_damage_received_from_spear",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 140,
+      "referenceId": "nlwe-140-khieu-khich",
+      "label": "Khiêu Khích",
+      "operation": "reduce_damage_vs_non_taunter_targets",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 141,
+      "referenceId": "nlwe-141-khoa-vay",
+      "label": "Khóa Vây",
+      "operation": "high_morale_cost_causes_next_round_confusion",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 142,
+      "referenceId": "nlwe-142-khong-che",
+      "label": "Khống Chế",
+      "operation": "friendly_fire_random_ally",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 143,
+      "referenceId": "nlwe-143-khong-hoa",
+      "label": "Khống Hỏa",
+      "operation": "reduce_damage_from_targets_with_fire_dot",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 144,
+      "referenceId": "nlwe-144-kich-duong",
+      "label": "Kích Dương",
+      "operation": "increase_morale_recovery_effectiveness",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 145,
+      "referenceId": "nlwe-145-kich-doc",
+      "label": "Kịch Độc",
+      "operation": "strategy_dot_before_action",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 146,
+      "referenceId": "nlwe-146-kich-hoat-kich-doc",
+      "label": "Kích hoạt Kịch Độc",
+      "operation": "trigger_existing_venom_stacks_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 147,
+      "referenceId": "nlwe-147-kich-hoat-thien-hoa",
+      "label": "Kích hoạt Thiên Hỏa",
+      "operation": "trigger_existing_heavenfire_stacks_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 148,
+      "referenceId": "nlwe-148-kich-hoat-thieu-dot",
+      "label": "Kích hoạt Thiêu Đốt",
+      "operation": "trigger_existing_burn_dot_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 149,
+      "referenceId": "nlwe-149-kich-no",
+      "label": "Kích Nộ",
+      "operation": "gain_morale_on_receiving_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 150,
+      "referenceId": "nlwe-150-kich-no-2",
+      "label": "Kích Nộ 2",
+      "operation": "gain_morale_on_receiving_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 151,
+      "referenceId": "nlwe-151-kien-dinh",
+      "label": "Kiên Định",
+      "operation": "resist_charm_chance",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 152,
+      "referenceId": "nlwe-152-kien-nghi-2",
+      "label": "Kiên Nghị 2",
+      "operation": "cleanse_debuffs_and_raise_defense",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 153,
+      "referenceId": "nlwe-153-kien-thu",
+      "label": "Kiên Thủ",
+      "operation": "stacking_all_defense_bonus",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 154,
+      "referenceId": "nlwe-154-kien-thu-2",
+      "label": "Kiên Thủ 2",
+      "operation": "stacking_all_defense_bonus",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 155,
+      "referenceId": "nlwe-155-kieu-binh",
+      "label": "Kiêu Binh",
+      "operation": "more_attack_and_received_damage_at_full_troops",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 156,
+      "referenceId": "nlwe-156-kieu-binh-2",
+      "label": "Kiêu Binh 2",
+      "operation": "stacking_magic_attack_bonus",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 157,
+      "referenceId": "nlwe-157-kieu-binh-2",
+      "label": "Kiêu Binh 2",
+      "operation": "more_attack_and_received_damage_at_full_troops",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 158,
+      "referenceId": "nlwe-158-kinh-cuc",
+      "label": "Kinh Cúc",
+      "operation": "reflect_percentage_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 159,
+      "referenceId": "nlwe-159-kinh-cuc-2",
+      "label": "Kinh Cúc 2",
+      "operation": "reflect_percentage_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 160,
+      "referenceId": "nlwe-160-kinh-hon",
+      "label": "Kinh Hồn",
+      "operation": "skill_damage_stacks_soul_debuff",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 161,
+      "referenceId": "nlwe-161-kinh-hon-2",
+      "label": "Kinh Hồn 2",
+      "operation": "damage_event_increases_final_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 162,
+      "referenceId": "nlwe-162-ky-tap-2",
+      "label": "Kỳ Tập 2",
+      "operation": "damage_bonus_after_inflicting_control",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 163,
+      "referenceId": "nlwe-163-ky-tran",
+      "label": "Kỳ Trận",
+      "operation": "odd_round_attack_even_round_defense",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 164,
+      "referenceId": "nlwe-164-ky-tran-2",
+      "label": "Kỳ Trận 2",
+      "operation": "odd_round_attack_even_round_defense",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 165,
+      "referenceId": "nlwe-165-lac-nguyet",
+      "label": "Lạc Nguyệt",
+      "operation": "kill_gain_morale_else_apply_weakness",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 166,
+      "referenceId": "nlwe-166-lay-dong",
+      "label": "Lay Động",
+      "operation": "reduce_morale_gain_effectiveness",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 167,
+      "referenceId": "nlwe-167-lay-dong-2",
+      "label": "Lay Động 2",
+      "operation": "reduce_morale_gain_effectiveness",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 168,
+      "referenceId": "nlwe-168-li-thuong",
+      "label": "Li Thương",
+      "operation": "conditional_received_damage_plus_or_minus_ten_percent",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 169,
+      "referenceId": "nlwe-169-lien-hoan",
+      "label": "Liên Hoàn",
+      "operation": "share_received_damage_with_team",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 170,
+      "referenceId": "nlwe-170-lien-kich",
+      "label": "Liên Kích",
+      "operation": "designated_ally_team_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 171,
+      "referenceId": "nlwe-171-lien-kich",
+      "label": "Liên Kích",
+      "operation": "allow_multiple_basic_or_skill_hits",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 172,
+      "referenceId": "nlwe-172-lien-tuc",
+      "label": "Liên Tục",
+      "operation": "skill_use_stacking_attack_else_remove_stacks",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 173,
+      "referenceId": "nlwe-173-loai-bo",
+      "label": "Loại Bỏ",
+      "operation": "immune_to_harmful_statuses",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 174,
+      "referenceId": "nlwe-174-loai-bo-may-tinh",
+      "label": "Loại bỏ máy tính",
+      "operation": null,
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 175,
+      "referenceId": "nlwe-175-long-hon",
+      "label": "Long Hồn",
+      "operation": "self_control_triggers_heal_and_random_cleanse",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 176,
+      "referenceId": "nlwe-176-loi-co",
+      "label": "Lôi Cổ",
+      "operation": "basic_or_counterattack_gives_team_morale",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 177,
+      "referenceId": "nlwe-177-loi-co-2",
+      "label": "Lôi Cổ 2",
+      "operation": "basic_or_counterattack_gives_team_morale",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 178,
+      "referenceId": "nlwe-178-loi-don",
+      "label": "Lời Đồn",
+      "operation": "low_target_morale_attack_causes_one_turn_confusion",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 179,
+      "referenceId": "nlwe-179-luc-doan",
+      "label": "Lực Đoạn",
+      "operation": "no_morale_recovery_periodic_enemy_aoe",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 180,
+      "referenceId": "nlwe-180-ma-am",
+      "label": "Ma Ám",
+      "operation": "stacking_max_troops_reduction",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 181,
+      "referenceId": "nlwe-181-me-hoac",
+      "label": "Mê Hoặc",
+      "operation": "friendly_fire_random_ally",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 182,
+      "referenceId": "nlwe-182-met-moi",
+      "label": "Mệt Mỏi",
+      "operation": "negate_death_prevention_status",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 183,
+      "referenceId": "nlwe-183-mien-dich",
+      "label": "Miễn Dịch",
+      "operation": "cleanse_and_immunity_unspecified",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 184,
+      "referenceId": "nlwe-184-mien-dich",
+      "label": "Miễn Dịch",
+      "operation": "immune_to_all_buffs_beneficial_and_harmful",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 185,
+      "referenceId": "nlwe-185-mien-dich-ma-am",
+      "label": "Miễn Dịch Ma Ám",
+      "operation": "immune_to_ma_am",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 186,
+      "referenceId": "nlwe-186-mien-thuong",
+      "label": "Miễn Thương",
+      "operation": "damage_reduction_against_undispellable_status_targets",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 187,
+      "referenceId": "nlwe-187-minh-tam",
+      "label": "Minh Tâm",
+      "operation": "resist_freeze_chance",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 188,
+      "referenceId": "nlwe-188-minh-triet",
+      "label": "Minh Triết",
+      "operation": "attack_and_defense_up_if_no_debuff",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 189,
+      "referenceId": "nlwe-189-muu-cong",
+      "label": "Mưu Công",
+      "operation": "basic_attack_magic_attack_up_morale_blocked",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 190,
+      "referenceId": "nlwe-190-muu-dinh",
+      "label": "Mưu Định",
+      "operation": "no_morale_recovery_periodic_enemy_aoe",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 191,
+      "referenceId": "nlwe-191-nghia-dung",
+      "label": "Nghĩa Dũng",
+      "operation": "attribute_bonus_decays_every_round",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 192,
+      "referenceId": "nlwe-192-nghia-dung-1",
+      "label": "Nghĩa Dũng 1",
+      "operation": "command_bonus_decays_every_round",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 193,
+      "referenceId": "nlwe-193-nghia-dung-2",
+      "label": "Nghĩa Dũng 2",
+      "operation": "martial_bonus_decays_every_round",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 194,
+      "referenceId": "nlwe-194-nghia-dung-3",
+      "label": "Nghĩa Dũng 3",
+      "operation": "intellect_bonus_decays_every_round",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 195,
+      "referenceId": "nlwe-195-nghia-tuyet",
+      "label": "Nghĩa Tuyệt",
+      "operation": "counterattack_heals_morale_stacks_physical_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 196,
+      "referenceId": "nlwe-196-nghich-chien-2",
+      "label": "Nghịch Chiến 2",
+      "operation": "attack_increases_as_troops_drop",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 197,
+      "referenceId": "nlwe-197-nghich-chuyen",
+      "label": "Nghịch Chuyển",
+      "operation": "reflect_received_buff",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 198,
+      "referenceId": "nlwe-198-nghich-chuyen-2",
+      "label": "Nghịch Chuyển 2",
+      "operation": "reflect_received_buff",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 199,
+      "referenceId": "nlwe-199-ngu-say",
+      "label": "Ngủ Say",
+      "operation": "disable_attack_breaks_on_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 200,
+      "referenceId": "nlwe-200-nguyet-hon",
+      "label": "Nguyệt Hồn",
+      "operation": "protect_morale_gains_from_negative_effects",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 201,
+      "referenceId": "nlwe-201-nguyet-hon-2",
+      "label": "Nguyệt Hồn 2",
+      "operation": "protect_morale_gains_from_negative_effects",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 202,
+      "referenceId": "nlwe-202-nguyet-huy",
+      "label": "Nguyệt Huy",
+      "operation": "reduce_effectiveness_of_morale_decrease",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 203,
+      "referenceId": "nlwe-203-nguyet-huy-2",
+      "label": "Nguyệt Huy 2",
+      "operation": "reduce_effectiveness_of_morale_decrease",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 204,
+      "referenceId": "nlwe-204-ngu-hoanh",
+      "label": "Ngự Hoành",
+      "operation": "reduce_row_column_skill_damage_taken",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 205,
+      "referenceId": "nlwe-205-nhan-tam-bo",
+      "label": "Nhân Tâm (Bỏ)",
+      "operation": "final_healing_bonus",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 206,
+      "referenceId": "nlwe-206-nhue-kich",
+      "label": "Nhuệ Kích",
+      "operation": "single_target_skill_damage_bonus",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 207,
+      "referenceId": "nlwe-207-pha-dich",
+      "label": "Phá Địch",
+      "operation": "reduce_troop_desertion_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 208,
+      "referenceId": "nlwe-208-pha-thanh",
+      "label": "Phá Thánh",
+      "operation": "bonus_multi_hit_vs_immunity",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 209,
+      "referenceId": "nlwe-209-phan",
+      "label": "Phản",
+      "operation": "increase_counterattack_chance",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 210,
+      "referenceId": "nlwe-210-phan",
+      "label": "Phản",
+      "operation": "increase_counterattack_chance",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 211,
+      "referenceId": "nlwe-211-phan-chan",
+      "label": "Phấn Chấn",
+      "operation": "morale_gain_per_round",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 212,
+      "referenceId": "nlwe-212-phuc-thu",
+      "label": "Phục Thù",
+      "operation": "counterattack_when_damaged",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 213,
+      "referenceId": "nlwe-213-phuc-thu-3",
+      "label": "Phục Thù 3",
+      "operation": "counterattack_hits_enemy_line",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 214,
+      "referenceId": "nlwe-214-quy-phong",
+      "label": "Quỷ Phong",
+      "operation": "reduce_control_application_chance",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 215,
+      "referenceId": "nlwe-215-sach-thuan",
+      "label": "Sách Thuẫn",
+      "operation": "defense_scales_with_intellect_gap",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 216,
+      "referenceId": "nlwe-216-song-hung",
+      "label": "Song Hùng",
+      "operation": "stacking_attack_bonus_each_round",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 217,
+      "referenceId": "nlwe-217-soi-suc",
+      "label": "Sôi Sục",
+      "operation": "healing_target_also_heals_caster",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 218,
+      "referenceId": "nlwe-218-so-hai",
+      "label": "Sợ Hãi",
+      "operation": "disable_actions",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 219,
+      "referenceId": "nlwe-219-sung-kiem",
+      "label": "Sùng Kiệm",
+      "operation": "cleanse_debuffs_and_heal_each_turn",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 220,
+      "referenceId": "nlwe-220-suy-yeu",
+      "label": "Suy Yếu",
+      "operation": "reduce_all_three_attributes",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 221,
+      "referenceId": "nlwe-221-tai-sinh",
+      "label": "Tái Sinh",
+      "operation": "heal_on_receiving_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 222,
+      "referenceId": "nlwe-222-tan-ta",
+      "label": "Tàn Tạ",
+      "operation": "reduce_all_three_attributes",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 223,
+      "referenceId": "nlwe-223-tan-ta-2",
+      "label": "Tàn Tạ 2",
+      "operation": "reduce_all_three_attributes",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 224,
+      "referenceId": "nlwe-224-tan-vo",
+      "label": "Tan Vỡ",
+      "operation": "low_troops_increase_confusion_chance",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 225,
+      "referenceId": "nlwe-225-tang-cong-2",
+      "label": "Tăng Công 2",
+      "operation": "raise_all_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 226,
+      "referenceId": "nlwe-226-tang-cuong",
+      "label": "Tăng Cường",
+      "operation": "stack_when_special_buff_cast",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 227,
+      "referenceId": "nlwe-227-tang-muu-cong",
+      "label": "Tăng Mưu Công",
+      "operation": "raise_strategy_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 228,
+      "referenceId": "nlwe-228-tang-muu-cong-2",
+      "label": "Tăng Mưu Công 2",
+      "operation": "raise_strategy_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 229,
+      "referenceId": "nlwe-229-tang-muu-phong-2",
+      "label": "Tăng Mưu Phòng 2",
+      "operation": "raise_strategy_defense",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 230,
+      "referenceId": "nlwe-230-tang-phap-cong",
+      "label": "Tăng Pháp Công",
+      "operation": "raise_magic_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 231,
+      "referenceId": "nlwe-231-tang-phap-cong-2",
+      "label": "Tăng Pháp Công 2",
+      "operation": "raise_magic_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 232,
+      "referenceId": "nlwe-232-tang-phap-phong-2",
+      "label": "Tăng Pháp Phòng 2",
+      "operation": "raise_magic_defense",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 233,
+      "referenceId": "nlwe-233-tang-st-chien-phap-2",
+      "label": "Tăng ST Chiến Pháp 2",
+      "operation": "same_damage_type_received_stacking_defense_down",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 234,
+      "referenceId": "nlwe-234-tang-st-ke-sach-2",
+      "label": "Tăng ST Kế Sách 2",
+      "operation": "same_damage_type_received_stacking_defense_down",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 235,
+      "referenceId": "nlwe-235-tang-st-vat-ly-2",
+      "label": "Tăng ST Vật Lý 2",
+      "operation": "same_damage_type_received_stacking_defense_down",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 236,
+      "referenceId": "nlwe-236-tang-tan-cong",
+      "label": "Tăng Tấn Công",
+      "operation": "raise_all_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 237,
+      "referenceId": "nlwe-237-tang-uy",
+      "label": "Tăng Uy",
+      "operation": "awaken_after_round_four_stack_attack_bonus",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 238,
+      "referenceId": "nlwe-238-tang-vat-cong",
+      "label": "Tăng Vật Công",
+      "operation": "raise_physical_attack",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 239,
+      "referenceId": "nlwe-239-tang-vat-cong-2",
+      "label": "Tăng Vật Công 2",
+      "operation": "raise_physical_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 240,
+      "referenceId": "nlwe-240-tang-vat-phong-2",
+      "label": "Tăng Vật Phòng 2",
+      "operation": "raise_physical_defense",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 241,
+      "referenceId": "nlwe-241-tat-hanh-chuyen-dung-bac-7",
+      "label": "Tật Hành (Chuyên dụng bậc 7)",
+      "operation": "increase_final_outgoing_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 242,
+      "referenceId": "nlwe-242-te-liet",
+      "label": "Tê Liệt",
+      "operation": "chance_to_stun",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 243,
+      "referenceId": "nlwe-243-thanh-long-2",
+      "label": "Thanh Long 2",
+      "operation": "raise_attack_and_defense_percentage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 244,
+      "referenceId": "nlwe-244-than-binh",
+      "label": "Thần Binh",
+      "operation": "troop_count_based_attack_bonus_capped",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 245,
+      "referenceId": "nlwe-245-than-loi",
+      "label": "Thần Lôi",
+      "operation": "gain_morale_on_kill",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 246,
+      "referenceId": "nlwe-246-than-toc",
+      "label": "Thần Tốc",
+      "operation": "amplify_damage_vs_controlled_targets",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 247,
+      "referenceId": "nlwe-247-than-toc-2",
+      "label": "Thần Tốc 2",
+      "operation": "amplify_damage_vs_controlled_targets",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 248,
+      "referenceId": "nlwe-248-thau-suot",
+      "label": "Thấu Suốt",
+      "operation": "damage_modification_vs_bounty_status",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 249,
+      "referenceId": "nlwe-249-them-linh",
+      "label": "Thêm Lính",
+      "operation": "increase_troops_percentage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 250,
+      "referenceId": "nlwe-250-thi-doc",
+      "label": "Thi Độc",
+      "operation": "received_damage_spreads_poison_to_allies",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 251,
+      "referenceId": "nlwe-251-thi-huyet",
+      "label": "Thị Huyết",
+      "operation": "troop_threshold_grants_buffs",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 252,
+      "referenceId": "nlwe-252-thi-ky",
+      "label": "Thi Kỹ",
+      "operation": "on_attack_apply_additional_status_to_enemy",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 253,
+      "referenceId": "nlwe-253-thi-ky-2",
+      "label": "Thi Kỹ 2",
+      "operation": "on_attack_deal_extra_damage_and_self_buff",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 254,
+      "referenceId": "nlwe-254-thi-quan",
+      "label": "Thí Quân",
+      "operation": "destroy_iron_wall_and_bonus_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 255,
+      "referenceId": "nlwe-255-thi-quan-2",
+      "label": "Thí Quân 2",
+      "operation": "destroy_iron_wall_and_bonus_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 256,
+      "referenceId": "nlwe-256-thien-cam",
+      "label": "Thiên Cấm",
+      "operation": "reduce_chance_to_receive_shatter",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 257,
+      "referenceId": "nlwe-257-thien-chien-2",
+      "label": "Thiện Chiến 2",
+      "operation": "capped_stacking_attack",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 258,
+      "referenceId": "nlwe-258-thien-hoa",
+      "label": "Thiên Hỏa",
+      "operation": "undispellable_contagious_fire_dot",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 259,
+      "referenceId": "nlwe-259-thien-tuong",
+      "label": "Thiên Tượng",
+      "operation": "morale_above_100_increases_skill_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 260,
+      "referenceId": "nlwe-260-thien-van",
+      "label": "Thiên Vận",
+      "operation": "random_damage_multiplier_each_round",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 261,
+      "referenceId": "nlwe-261-thiet-bich",
+      "label": "Thiết bích",
+      "operation": "no_damage_one_round",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 262,
+      "referenceId": "nlwe-262-thiet-y",
+      "label": "Thiết Ý",
+      "operation": "block_fixed_number_of_control_applications",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 263,
+      "referenceId": "nlwe-263-thiet-y-chuyen-dung-bac-7",
+      "label": "Thiết Ý (Chuyên dụng bậc 7)",
+      "operation": "block_fixed_number_of_control_applications",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 264,
+      "referenceId": "nlwe-264-thieu-dot",
+      "label": "Thiêu Đốt",
+      "operation": "damage_over_time_magic",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 265,
+      "referenceId": "nlwe-265-thieu-thuong",
+      "label": "Thiêu Thương",
+      "operation": "amplify_burn_and_heavenfire_damage",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 266,
+      "referenceId": "nlwe-266-thoi-mien",
+      "label": "Thôi Miên",
+      "operation": "sleep_chance_scales_with_target_health",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 267,
+      "referenceId": "nlwe-267-thong-quan",
+      "label": "Thống Quân",
+      "operation": "stacking_physical_damage_bonus",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 268,
+      "referenceId": "nlwe-268-thu-ho",
+      "label": "Thủ Hộ",
+      "operation": "reduce_incoming_damage",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 269,
+      "referenceId": "nlwe-269-thu-ho-2",
+      "label": "Thủ Hộ 2",
+      "operation": "raise_defense",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 270,
+      "referenceId": "nlwe-270-thu-nghia",
+      "label": "Thủ Nghĩa",
+      "operation": "reduce_damage_outside_own_turn",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 271,
+      "referenceId": "nlwe-271-thu-ngu",
+      "label": "Thủ Ngự",
+      "operation": "reduce_aoe_skill_damage_taken",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 272,
+      "referenceId": "nlwe-272-thuy-kinh-2",
+      "label": "Thủy Kính 2",
+      "operation": "defense_buff_decays_per_round",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 273,
+      "referenceId": "nlwe-273-thuong-tich",
+      "label": "Thương Tích",
+      "operation": "lose_troops_when_damaged",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 274,
+      "referenceId": "nlwe-274-tien-cong",
+      "label": "Tiến Công",
+      "operation": "basic_attack_raise_magic_attack_block_morale",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 275,
+      "referenceId": "nlwe-275-tin-gia",
+      "label": "Tin Giả",
+      "operation": "reduce_corpse_poison_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 276,
+      "referenceId": "nlwe-276-tinh-hoa",
+      "label": "Tịnh Hóa",
+      "operation": "damage_scales_with_target_beneficial_statuses",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 277,
+      "referenceId": "nlwe-277-to-chi",
+      "label": "Tỏ Chí",
+      "operation": "cleanse_debuff_before_each_action",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 278,
+      "referenceId": "nlwe-278-toa-binh",
+      "label": "Tỏa Binh",
+      "operation": "block_troop_healing",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 279,
+      "referenceId": "nlwe-279-toa-binh-2",
+      "label": "Tỏa Binh 2",
+      "operation": "block_troop_healing",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 280,
+      "referenceId": "nlwe-280-toan-nang",
+      "label": "Toàn Năng",
+      "operation": "raise_three_attributes_nonstacking",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 281,
+      "referenceId": "nlwe-281-toan-nang-chuyen-dung-bac-7",
+      "label": "Toàn Năng (Chuyên dụng bậc 7)",
+      "operation": "raise_three_attributes_nonstacking",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 282,
+      "referenceId": "nlwe-282-toan-nang-2",
+      "label": "Toàn Năng 2",
+      "operation": "raise_three_attributes_nonstacking",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 283,
+      "referenceId": "nlwe-283-tong-long",
+      "label": "Tòng Long",
+      "operation": "attack_scales_with_own_beneficial_statuses",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 284,
+      "referenceId": "nlwe-284-tong-long-2",
+      "label": "Tòng Long 2",
+      "operation": "attack_scales_with_own_beneficial_statuses",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 285,
+      "referenceId": "nlwe-285-tram-sat",
+      "label": "Trảm Sát",
+      "operation": "execute_below_health_threshold",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 286,
+      "referenceId": "nlwe-286-tram-tien",
+      "label": "Trảm Tiên",
+      "operation": "remove_moon_soul_effect_and_increase_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 287,
+      "referenceId": "nlwe-287-treo-thuong",
+      "label": "Treo Thưởng",
+      "operation": "bounty_marker_amplifies_penetration_effect",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 288,
+      "referenceId": "nlwe-288-tri",
+      "label": "Trí",
+      "operation": "intellect_attribute_up",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 289,
+      "referenceId": "nlwe-289-tri-luc-2",
+      "label": "Trí Lực 2",
+      "operation": "intellect_attribute_up",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 290,
+      "referenceId": "nlwe-290-tri-tue",
+      "label": "Trí Tuệ",
+      "operation": "stacking_strategy_attack_bonus",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 291,
+      "referenceId": "nlwe-291-tri-tue-2",
+      "label": "Trí Tuệ 2",
+      "operation": "stacking_strategy_attack_bonus",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 292,
+      "referenceId": "nlwe-292-tru-sach-chuyen-dung-bac-7",
+      "label": "Trù Sách (Chuyên dụng bậc 7)",
+      "operation": "increase_final_strategy_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 293,
+      "referenceId": "nlwe-293-tru-than",
+      "label": "Tru Thần",
+      "operation": "remove_all_shields_and_damage_bonus",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 294,
+      "referenceId": "nlwe-294-trung-doc",
+      "label": "Trúng độc",
+      "operation": "troop_loss_each_round_poison",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 295,
+      "referenceId": "nlwe-295-truy-kich-2",
+      "label": "Truy Kích 2",
+      "operation": "bonus_damage_vs_marked_status",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 296,
+      "referenceId": "nlwe-296-tung-hoanh",
+      "label": "Tung Hoành",
+      "operation": "increase_row_column_skill_damage",
+      "registrationCandidate": "DIRECT_RULE_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 297,
+      "referenceId": "nlwe-297-tu-chien",
+      "label": "Tử Chiến",
+      "operation": "boost_basic_attack_block_morale_regen",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 298,
+      "referenceId": "nlwe-298-tu-than",
+      "label": "Tử Thần",
+      "operation": "on_kill_restore_morale_else_confuse",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 299,
+      "referenceId": "nlwe-299-tu-than-2",
+      "label": "Tử Thần 2",
+      "operation": "dispel_beneficial_on_kill_restore_morale_else_confuse",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 300,
+      "referenceId": "nlwe-300-tu-thu",
+      "label": "Tử Thủ",
+      "operation": "defense_increases_as_troops_drop",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 301,
+      "referenceId": "nlwe-301-tu-thu-2",
+      "label": "Tử Thủ 2",
+      "operation": "defense_increases_as_troops_drop",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 302,
+      "referenceId": "nlwe-302-tuoc-doat",
+      "label": "Tước Đoạt",
+      "operation": "bounty_hit_steal_target_morale",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 303,
+      "referenceId": "nlwe-303-vay-khon-2",
+      "label": "Vây Khốn 2",
+      "operation": "block_out_of_turn_healing",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 304,
+      "referenceId": "nlwe-304-vien-muu",
+      "label": "Viễn Mưu",
+      "operation": "delayed_attack_bonus_after_n_rounds",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 305,
+      "referenceId": "nlwe-305-vo-dung",
+      "label": "Võ Dũng",
+      "operation": "increase_tactic_damage",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 306,
+      "referenceId": "nlwe-306-vo-luc",
+      "label": "Võ Lực",
+      "operation": "martial_attribute_bonus",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 307,
+      "referenceId": "nlwe-307-vo-luc-2",
+      "label": "Võ Lực 2",
+      "operation": "martial_attribute_bonus",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 308,
+      "referenceId": "nlwe-308-vong-doan",
+      "label": "Vong Đoạn",
+      "operation": "damage_does_not_break_sleep_or_fear",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 309,
+      "referenceId": "nlwe-309-vo-luc",
+      "label": "Vô Lực",
+      "operation": "stacking_outgoing_damage_reduction",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 310,
+      "referenceId": "nlwe-310-vo-ngon",
+      "label": "Vô Ngôn",
+      "operation": "prevent_skill_only_basic_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 311,
+      "referenceId": "nlwe-311-vo-ngon-2",
+      "label": "Vô Ngôn 2",
+      "operation": "prevent_skill_only_basic_attack",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 312,
+      "referenceId": "nlwe-312-vo-tinh",
+      "label": "Vô Tình",
+      "operation": "ignore_defense_based_on_own_troops",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 313,
+      "referenceId": "nlwe-313-vo-tran",
+      "label": "Vỡ Trận",
+      "operation": "set_damage_and_healing_to_one",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 314,
+      "referenceId": "nlwe-314-vo-tran-2",
+      "label": "Vỡ Trận 2",
+      "operation": "set_damage_and_healing_to_one",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 315,
+      "referenceId": "nlwe-315-xao-bien",
+      "label": "Xảo Biến",
+      "operation": "above_half_troops_attack_else_defense",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 316,
+      "referenceId": "nlwe-316-xua-duoi",
+      "label": "Xua Đuổi",
+      "operation": "remove_one_beneficial_status",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 317,
+      "referenceId": "nlwe-317-xuyen-thau",
+      "label": "Xuyên Thấu",
+      "operation": "ignore_percentage_defense",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 318,
+      "referenceId": "nlwe-318-xuyen-thau-2",
+      "label": "Xuyên Thấu 2",
+      "operation": "ignore_percentage_defense",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 319,
+      "referenceId": "nlwe-319-xuyen-thau-2-chuyen-dung-bac-7",
+      "label": "Xuyên Thấu 2 (Chuyên dụng bậc 7)",
+      "operation": "ignore_percentage_defense",
+      "registrationCandidate": "NOT_IN_TWO_SCANNED_TABLES",
+      "runtimeAcceptance": "PENDING"
+    },
+    {
+      "sourceOrdinal": 320,
+      "referenceId": "nlwe-320-y-chi",
+      "label": "Ý Chí",
+      "operation": "reduce_chance_of_fear",
+      "registrationCandidate": "EXTRA_APPLICATION_TABLE",
+      "runtimeAcceptance": "PENDING"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C18",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C18_ELEMENT",
+      "master": {
+        "path": "source_archive/ngoalong/total_c18/ELEMENT.png",
+        "sha256": "845a0826d9f53a55ca201ce2d4cb20156931464d19169ccabdee90cb0774a601",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, ELEMENT"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c18/ELEMENT.webp",
+          "sha256": "c91189ea2c7a47dab6fe1ed39638ae79189854ce54f729a7b4182415a9475754"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c18_bindings.json",
+          "token": "assets/ngoalong/total_c18/ELEMENT.webp",
+          "sha256": "ff560c867e7e33daafe3bc5ebbf84afc65e27bb340621a8204f759b67782aad0"
+        }
+      ]
+    },
+    {
+      "id": "C18_FIELD",
+      "master": {
+        "path": "source_archive/ngoalong/total_c18/FIELD.png",
+        "sha256": "3165de013f938ceef1fdc05a254a3528542e17d7a5eef825adda37c15e1bdc4d",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, FIELD"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c18/FIELD.webp",
+          "sha256": "eb3479dc105e031a2ca892c87b78aca885be57f83252532f46e1e741e1f97707"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c18_bindings.json",
+          "token": "assets/ngoalong/total_c18/FIELD.webp",
+          "sha256": "ff560c867e7e33daafe3bc5ebbf84afc65e27bb340621a8204f759b67782aad0"
+        }
+      ]
+    },
+    {
+      "id": "C18_FLAIR",
+      "master": {
+        "path": "source_archive/ngoalong/total_c18/FLAIR.png",
+        "sha256": "679a06245d910e48716ad2c2bfc37b72dfcb3ce3c1ed3365574867a4fc399145",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, FLAIR"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c18/FLAIR.webp",
+          "sha256": "5d9a596c508a95006dcc860af2088388a3db9bef51deac9f16188cad97b1947e"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c18_bindings.json",
+          "token": "assets/ngoalong/total_c18/FLAIR.webp",
+          "sha256": "ff560c867e7e33daafe3bc5ebbf84afc65e27bb340621a8204f759b67782aad0"
+        }
+      ]
+    }
+  ]
+}

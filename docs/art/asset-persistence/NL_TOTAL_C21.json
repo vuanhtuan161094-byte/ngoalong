@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C21",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C21_STATS",
+      "master": {
+        "path": "source_archive/ngoalong/total_c21/STATS.png",
+        "sha256": "7c06d09bdcbcc98230218d66064bb903751f57ff4817ce002b1a432d7209c1b2",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c21/STATS.webp",
+          "sha256": "1ef60aee69010257a2dcca65f0691c2dd7ccd3f86f154875dfcc74daa6ab0f85"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c21_bindings.json",
+          "sha256": "dd10316ac2d5624bdca71339b0077fd7f799f62717b84be6a701789c41a079b5",
+          "token": "assets/ngoalong/total_c21/STATS.webp"
+        }
+      ]
+    },
+    {
+      "id": "C21_ORDERS",
+      "master": {
+        "path": "source_archive/ngoalong/total_c21/ORDERS.png",
+        "sha256": "86672a3b306e1af7f7ca374adf82f9c8012770000a0c1174ccb3d42c1ba9a920",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c21/ORDERS.webp",
+          "sha256": "5827991b972a714454470b66fbb9b6d31d55bf1d999ac88cc5ff3615d70fd4c9"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c21_bindings.json",
+          "sha256": "dd10316ac2d5624bdca71339b0077fd7f799f62717b84be6a701789c41a079b5",
+          "token": "assets/ngoalong/total_c21/ORDERS.webp"
+        }
+      ]
+    },
+    {
+      "id": "C21_SYSTEM",
+      "master": {
+        "path": "source_archive/ngoalong/total_c21/SYSTEM.png",
+        "sha256": "3a4afd38f0fa56dd31120810a47b7ccd8cc1ef74201a0b5186c7ddf4df0db92f",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c21/SYSTEM.webp",
+          "sha256": "471fa7bd9b86910267b15e704e4d3c3b6b8511415b7a66e9912d94461c21487b"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c21_bindings.json",
+          "sha256": "dd10316ac2d5624bdca71339b0077fd7f799f62717b84be6a701789c41a079b5",
+          "token": "assets/ngoalong/total_c21/SYSTEM.webp"
+        }
+      ]
+    }
+  ]
+}

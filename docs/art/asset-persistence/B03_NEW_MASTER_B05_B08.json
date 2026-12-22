@@ -1,0 +1,557 @@
+{
+  "schema": 1,
+  "batch_id": "B03_B05_B07_B08_NATIVE_CANDIDATES",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "B05_original.png.part01",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b05_b08/B05_original.png.part01",
+        "sha256": "15c15171019beed00b7c05a0babca59874c9d8519a652ac5e2356e6b85988087",
+        "kind": "original",
+        "provenance": "Owner-authorized ImageGen B05/B07/B08 atlas original byte fragment; full original assembled and verified in native compiler. Commercial acceptance pending."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part01",
+          "sha256": "7c486cb3beb3d156eceb6641314a8377ff1b127037c4ee7791e9d1f5272a6a2e"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part02",
+          "sha256": "8b5d78f95f78b166688e5b419d177d6f8cbb5e34351a6b0d5f6a0c743eea6098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part03",
+          "sha256": "0af4e739fa9a6f547763350e9975038e70f36886925576d29505b789343b5ac0"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part04",
+          "sha256": "003a1e5c0a6d4e9b9e2e0baf9f07625abd1e9327b06e00f1257d637588b03ef2"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part05",
+          "sha256": "9cdb65cc4f97678aa3ba6cd69919d98ab553def3dc3da9369b79073425255098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part06",
+          "sha256": "73ffb2d62a835561a7bd5007cf1f7ca7394b93ce4a6171ab5113bec454b473a7"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part07",
+          "sha256": "474604397bc260242670abffda51b076ba61b378a733c043e3198b3fef9ed746"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part08",
+          "sha256": "fb37d5c91415a78480ae7dee9d3917a8ef356b1fce6e0837c3066d509b5fc2e3"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/manifest.json",
+          "sha256": "52e3945ac5b6ec77b7d5743a13ff1838049f5dcd52110377d5890bfee1627118",
+          "token": "B05_original.png.part01"
+        },
+        {
+          "path": "tools/nl_new_master_b05_b08.py",
+          "sha256": "c349ba9fd59e4317c4bb349c866128b1f85b390445c8bb07abc6e47d0a1de0f5",
+          "token": "MASTER_B05_B08"
+        }
+      ]
+    },
+    {
+      "id": "B05_original.png.part02",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b05_b08/B05_original.png.part02",
+        "sha256": "a1cc764121aafa1de74ae3e3c37fdc6232906e46e13625e272f8b33174425def",
+        "kind": "original",
+        "provenance": "Owner-authorized ImageGen B05/B07/B08 atlas original byte fragment; full original assembled and verified in native compiler. Commercial acceptance pending."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part01",
+          "sha256": "7c486cb3beb3d156eceb6641314a8377ff1b127037c4ee7791e9d1f5272a6a2e"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part02",
+          "sha256": "8b5d78f95f78b166688e5b419d177d6f8cbb5e34351a6b0d5f6a0c743eea6098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part03",
+          "sha256": "0af4e739fa9a6f547763350e9975038e70f36886925576d29505b789343b5ac0"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part04",
+          "sha256": "003a1e5c0a6d4e9b9e2e0baf9f07625abd1e9327b06e00f1257d637588b03ef2"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part05",
+          "sha256": "9cdb65cc4f97678aa3ba6cd69919d98ab553def3dc3da9369b79073425255098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part06",
+          "sha256": "73ffb2d62a835561a7bd5007cf1f7ca7394b93ce4a6171ab5113bec454b473a7"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part07",
+          "sha256": "474604397bc260242670abffda51b076ba61b378a733c043e3198b3fef9ed746"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part08",
+          "sha256": "fb37d5c91415a78480ae7dee9d3917a8ef356b1fce6e0837c3066d509b5fc2e3"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/manifest.json",
+          "sha256": "52e3945ac5b6ec77b7d5743a13ff1838049f5dcd52110377d5890bfee1627118",
+          "token": "B05_original.png.part02"
+        },
+        {
+          "path": "tools/nl_new_master_b05_b08.py",
+          "sha256": "c349ba9fd59e4317c4bb349c866128b1f85b390445c8bb07abc6e47d0a1de0f5",
+          "token": "MASTER_B05_B08"
+        }
+      ]
+    },
+    {
+      "id": "B05_original.png.part03",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b05_b08/B05_original.png.part03",
+        "sha256": "d97847a243ee94078f5c4b29703d46de127d5b45fd8d8733ece181974f3560c5",
+        "kind": "original",
+        "provenance": "Owner-authorized ImageGen B05/B07/B08 atlas original byte fragment; full original assembled and verified in native compiler. Commercial acceptance pending."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part01",
+          "sha256": "7c486cb3beb3d156eceb6641314a8377ff1b127037c4ee7791e9d1f5272a6a2e"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part02",
+          "sha256": "8b5d78f95f78b166688e5b419d177d6f8cbb5e34351a6b0d5f6a0c743eea6098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part03",
+          "sha256": "0af4e739fa9a6f547763350e9975038e70f36886925576d29505b789343b5ac0"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part04",
+          "sha256": "003a1e5c0a6d4e9b9e2e0baf9f07625abd1e9327b06e00f1257d637588b03ef2"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part05",
+          "sha256": "9cdb65cc4f97678aa3ba6cd69919d98ab553def3dc3da9369b79073425255098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part06",
+          "sha256": "73ffb2d62a835561a7bd5007cf1f7ca7394b93ce4a6171ab5113bec454b473a7"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part07",
+          "sha256": "474604397bc260242670abffda51b076ba61b378a733c043e3198b3fef9ed746"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part08",
+          "sha256": "fb37d5c91415a78480ae7dee9d3917a8ef356b1fce6e0837c3066d509b5fc2e3"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/manifest.json",
+          "sha256": "52e3945ac5b6ec77b7d5743a13ff1838049f5dcd52110377d5890bfee1627118",
+          "token": "B05_original.png.part03"
+        },
+        {
+          "path": "tools/nl_new_master_b05_b08.py",
+          "sha256": "c349ba9fd59e4317c4bb349c866128b1f85b390445c8bb07abc6e47d0a1de0f5",
+          "token": "MASTER_B05_B08"
+        }
+      ]
+    },
+    {
+      "id": "B07_original.png.part01",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b05_b08/B07_original.png.part01",
+        "sha256": "cf2258e5f2a33279d19ff116df16b4c8c61647e410f30083a9a9f65c2ad62d5b",
+        "kind": "original",
+        "provenance": "Owner-authorized ImageGen B05/B07/B08 atlas original byte fragment; full original assembled and verified in native compiler. Commercial acceptance pending."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part01",
+          "sha256": "7c486cb3beb3d156eceb6641314a8377ff1b127037c4ee7791e9d1f5272a6a2e"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part02",
+          "sha256": "8b5d78f95f78b166688e5b419d177d6f8cbb5e34351a6b0d5f6a0c743eea6098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part03",
+          "sha256": "0af4e739fa9a6f547763350e9975038e70f36886925576d29505b789343b5ac0"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part04",
+          "sha256": "003a1e5c0a6d4e9b9e2e0baf9f07625abd1e9327b06e00f1257d637588b03ef2"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part05",
+          "sha256": "9cdb65cc4f97678aa3ba6cd69919d98ab553def3dc3da9369b79073425255098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part06",
+          "sha256": "73ffb2d62a835561a7bd5007cf1f7ca7394b93ce4a6171ab5113bec454b473a7"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part07",
+          "sha256": "474604397bc260242670abffda51b076ba61b378a733c043e3198b3fef9ed746"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part08",
+          "sha256": "fb37d5c91415a78480ae7dee9d3917a8ef356b1fce6e0837c3066d509b5fc2e3"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/manifest.json",
+          "sha256": "52e3945ac5b6ec77b7d5743a13ff1838049f5dcd52110377d5890bfee1627118",
+          "token": "B07_original.png.part01"
+        },
+        {
+          "path": "tools/nl_new_master_b05_b08.py",
+          "sha256": "c349ba9fd59e4317c4bb349c866128b1f85b390445c8bb07abc6e47d0a1de0f5",
+          "token": "MASTER_B05_B08"
+        }
+      ]
+    },
+    {
+      "id": "B07_original.png.part02",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b05_b08/B07_original.png.part02",
+        "sha256": "024f08f827a5d8687bd185f4a63cd14c943d884ea03d0fd17cc6a464dc0fb367",
+        "kind": "original",
+        "provenance": "Owner-authorized ImageGen B05/B07/B08 atlas original byte fragment; full original assembled and verified in native compiler. Commercial acceptance pending."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part01",
+          "sha256": "7c486cb3beb3d156eceb6641314a8377ff1b127037c4ee7791e9d1f5272a6a2e"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part02",
+          "sha256": "8b5d78f95f78b166688e5b419d177d6f8cbb5e34351a6b0d5f6a0c743eea6098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part03",
+          "sha256": "0af4e739fa9a6f547763350e9975038e70f36886925576d29505b789343b5ac0"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part04",
+          "sha256": "003a1e5c0a6d4e9b9e2e0baf9f07625abd1e9327b06e00f1257d637588b03ef2"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part05",
+          "sha256": "9cdb65cc4f97678aa3ba6cd69919d98ab553def3dc3da9369b79073425255098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part06",
+          "sha256": "73ffb2d62a835561a7bd5007cf1f7ca7394b93ce4a6171ab5113bec454b473a7"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part07",
+          "sha256": "474604397bc260242670abffda51b076ba61b378a733c043e3198b3fef9ed746"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part08",
+          "sha256": "fb37d5c91415a78480ae7dee9d3917a8ef356b1fce6e0837c3066d509b5fc2e3"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/manifest.json",
+          "sha256": "52e3945ac5b6ec77b7d5743a13ff1838049f5dcd52110377d5890bfee1627118",
+          "token": "B07_original.png.part02"
+        },
+        {
+          "path": "tools/nl_new_master_b05_b08.py",
+          "sha256": "c349ba9fd59e4317c4bb349c866128b1f85b390445c8bb07abc6e47d0a1de0f5",
+          "token": "MASTER_B05_B08"
+        }
+      ]
+    },
+    {
+      "id": "B07_original.png.part03",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b05_b08/B07_original.png.part03",
+        "sha256": "16ee45e57c8990a853db806b5f0e14b5de6f8a5a28c3ce08bfc35c4fdc9b6190",
+        "kind": "original",
+        "provenance": "Owner-authorized ImageGen B05/B07/B08 atlas original byte fragment; full original assembled and verified in native compiler. Commercial acceptance pending."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part01",
+          "sha256": "7c486cb3beb3d156eceb6641314a8377ff1b127037c4ee7791e9d1f5272a6a2e"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part02",
+          "sha256": "8b5d78f95f78b166688e5b419d177d6f8cbb5e34351a6b0d5f6a0c743eea6098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part03",
+          "sha256": "0af4e739fa9a6f547763350e9975038e70f36886925576d29505b789343b5ac0"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part04",
+          "sha256": "003a1e5c0a6d4e9b9e2e0baf9f07625abd1e9327b06e00f1257d637588b03ef2"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part05",
+          "sha256": "9cdb65cc4f97678aa3ba6cd69919d98ab553def3dc3da9369b79073425255098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part06",
+          "sha256": "73ffb2d62a835561a7bd5007cf1f7ca7394b93ce4a6171ab5113bec454b473a7"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part07",
+          "sha256": "474604397bc260242670abffda51b076ba61b378a733c043e3198b3fef9ed746"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part08",
+          "sha256": "fb37d5c91415a78480ae7dee9d3917a8ef356b1fce6e0837c3066d509b5fc2e3"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/manifest.json",
+          "sha256": "52e3945ac5b6ec77b7d5743a13ff1838049f5dcd52110377d5890bfee1627118",
+          "token": "B07_original.png.part03"
+        },
+        {
+          "path": "tools/nl_new_master_b05_b08.py",
+          "sha256": "c349ba9fd59e4317c4bb349c866128b1f85b390445c8bb07abc6e47d0a1de0f5",
+          "token": "MASTER_B05_B08"
+        }
+      ]
+    },
+    {
+      "id": "B07_original.png.part04",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b05_b08/B07_original.png.part04",
+        "sha256": "91c38156f1e4d8939fa1d50cfe922262fd9d42342c627910e92bfee8970d12df",
+        "kind": "original",
+        "provenance": "Owner-authorized ImageGen B05/B07/B08 atlas original byte fragment; full original assembled and verified in native compiler. Commercial acceptance pending."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part01",
+          "sha256": "7c486cb3beb3d156eceb6641314a8377ff1b127037c4ee7791e9d1f5272a6a2e"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part02",
+          "sha256": "8b5d78f95f78b166688e5b419d177d6f8cbb5e34351a6b0d5f6a0c743eea6098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part03",
+          "sha256": "0af4e739fa9a6f547763350e9975038e70f36886925576d29505b789343b5ac0"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part04",
+          "sha256": "003a1e5c0a6d4e9b9e2e0baf9f07625abd1e9327b06e00f1257d637588b03ef2"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part05",
+          "sha256": "9cdb65cc4f97678aa3ba6cd69919d98ab553def3dc3da9369b79073425255098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part06",
+          "sha256": "73ffb2d62a835561a7bd5007cf1f7ca7394b93ce4a6171ab5113bec454b473a7"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part07",
+          "sha256": "474604397bc260242670abffda51b076ba61b378a733c043e3198b3fef9ed746"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part08",
+          "sha256": "fb37d5c91415a78480ae7dee9d3917a8ef356b1fce6e0837c3066d509b5fc2e3"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/manifest.json",
+          "sha256": "52e3945ac5b6ec77b7d5743a13ff1838049f5dcd52110377d5890bfee1627118",
+          "token": "B07_original.png.part04"
+        },
+        {
+          "path": "tools/nl_new_master_b05_b08.py",
+          "sha256": "c349ba9fd59e4317c4bb349c866128b1f85b390445c8bb07abc6e47d0a1de0f5",
+          "token": "MASTER_B05_B08"
+        }
+      ]
+    },
+    {
+      "id": "B08_original.png.part01",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b05_b08/B08_original.png.part01",
+        "sha256": "07e86a6e60205feb935647f623e272cb368c9386e10cc846baaf10526026d2c8",
+        "kind": "original",
+        "provenance": "Owner-authorized ImageGen B05/B07/B08 atlas original byte fragment; full original assembled and verified in native compiler. Commercial acceptance pending."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part01",
+          "sha256": "7c486cb3beb3d156eceb6641314a8377ff1b127037c4ee7791e9d1f5272a6a2e"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part02",
+          "sha256": "8b5d78f95f78b166688e5b419d177d6f8cbb5e34351a6b0d5f6a0c743eea6098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part03",
+          "sha256": "0af4e739fa9a6f547763350e9975038e70f36886925576d29505b789343b5ac0"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part04",
+          "sha256": "003a1e5c0a6d4e9b9e2e0baf9f07625abd1e9327b06e00f1257d637588b03ef2"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part05",
+          "sha256": "9cdb65cc4f97678aa3ba6cd69919d98ab553def3dc3da9369b79073425255098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part06",
+          "sha256": "73ffb2d62a835561a7bd5007cf1f7ca7394b93ce4a6171ab5113bec454b473a7"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part07",
+          "sha256": "474604397bc260242670abffda51b076ba61b378a733c043e3198b3fef9ed746"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part08",
+          "sha256": "fb37d5c91415a78480ae7dee9d3917a8ef356b1fce6e0837c3066d509b5fc2e3"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/manifest.json",
+          "sha256": "52e3945ac5b6ec77b7d5743a13ff1838049f5dcd52110377d5890bfee1627118",
+          "token": "B08_original.png.part01"
+        },
+        {
+          "path": "tools/nl_new_master_b05_b08.py",
+          "sha256": "c349ba9fd59e4317c4bb349c866128b1f85b390445c8bb07abc6e47d0a1de0f5",
+          "token": "MASTER_B05_B08"
+        }
+      ]
+    },
+    {
+      "id": "B08_original.png.part02",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b05_b08/B08_original.png.part02",
+        "sha256": "333f5713036cfe89971b13faa0009dcd61474e497d4595afed3a23af1d46c479",
+        "kind": "original",
+        "provenance": "Owner-authorized ImageGen B05/B07/B08 atlas original byte fragment; full original assembled and verified in native compiler. Commercial acceptance pending."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part01",
+          "sha256": "7c486cb3beb3d156eceb6641314a8377ff1b127037c4ee7791e9d1f5272a6a2e"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part02",
+          "sha256": "8b5d78f95f78b166688e5b419d177d6f8cbb5e34351a6b0d5f6a0c743eea6098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part03",
+          "sha256": "0af4e739fa9a6f547763350e9975038e70f36886925576d29505b789343b5ac0"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part04",
+          "sha256": "003a1e5c0a6d4e9b9e2e0baf9f07625abd1e9327b06e00f1257d637588b03ef2"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part05",
+          "sha256": "9cdb65cc4f97678aa3ba6cd69919d98ab553def3dc3da9369b79073425255098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part06",
+          "sha256": "73ffb2d62a835561a7bd5007cf1f7ca7394b93ce4a6171ab5113bec454b473a7"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part07",
+          "sha256": "474604397bc260242670abffda51b076ba61b378a733c043e3198b3fef9ed746"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part08",
+          "sha256": "fb37d5c91415a78480ae7dee9d3917a8ef356b1fce6e0837c3066d509b5fc2e3"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/manifest.json",
+          "sha256": "52e3945ac5b6ec77b7d5743a13ff1838049f5dcd52110377d5890bfee1627118",
+          "token": "B08_original.png.part02"
+        },
+        {
+          "path": "tools/nl_new_master_b05_b08.py",
+          "sha256": "c349ba9fd59e4317c4bb349c866128b1f85b390445c8bb07abc6e47d0a1de0f5",
+          "token": "MASTER_B05_B08"
+        }
+      ]
+    },
+    {
+      "id": "B08_original.png.part03",
+      "master": {
+        "path": "assets/ngoalong/troops_new_master_b05_b08/B08_original.png.part03",
+        "sha256": "9e0a34057fc061bfb2c1a71a4bf4c4bb829e6008f05f2400a470c81db68a2f4e",
+        "kind": "original",
+        "provenance": "Owner-authorized ImageGen B05/B07/B08 atlas original byte fragment; full original assembled and verified in native compiler. Commercial acceptance pending."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part01",
+          "sha256": "7c486cb3beb3d156eceb6641314a8377ff1b127037c4ee7791e9d1f5272a6a2e"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part02",
+          "sha256": "8b5d78f95f78b166688e5b419d177d6f8cbb5e34351a6b0d5f6a0c743eea6098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part03",
+          "sha256": "0af4e739fa9a6f547763350e9975038e70f36886925576d29505b789343b5ac0"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part04",
+          "sha256": "003a1e5c0a6d4e9b9e2e0baf9f07625abd1e9327b06e00f1257d637588b03ef2"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part05",
+          "sha256": "9cdb65cc4f97678aa3ba6cd69919d98ab553def3dc3da9369b79073425255098"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part06",
+          "sha256": "73ffb2d62a835561a7bd5007cf1f7ca7394b93ce4a6171ab5113bec454b473a7"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part07",
+          "sha256": "474604397bc260242670abffda51b076ba61b378a733c043e3198b3fef9ed746"
+        },
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/native_poses.zip.part08",
+          "sha256": "fb37d5c91415a78480ae7dee9d3917a8ef356b1fce6e0837c3066d509b5fc2e3"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_new_master_b05_b08/manifest.json",
+          "sha256": "52e3945ac5b6ec77b7d5743a13ff1838049f5dcd52110377d5890bfee1627118",
+          "token": "B08_original.png.part03"
+        },
+        {
+          "path": "tools/nl_new_master_b05_b08.py",
+          "sha256": "c349ba9fd59e4317c4bb349c866128b1f85b390445c8bb07abc6e47d0a1de0f5",
+          "token": "MASTER_B05_B08"
+        }
+      ]
+    }
+  ]
+}

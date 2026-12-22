@@ -1,0 +1,115 @@
+{
+  "baseline": "8f2d786f99e223cfd962874c52730aed3187d2b4",
+  "status": "PARTIAL_VISUAL_CANDIDATE_NOT_IN_GAME",
+  "cell": [
+    128,
+    128
+  ],
+  "cols": 2,
+  "rows": 2,
+  "atlas_sha256": "fb08cb5f0574a4b9df51990d4e8a0840a4d4bbfdc525125bf85aed33cd33d010",
+  "models": [
+    {
+      "id": "16",
+      "name": "Trung Thuong",
+      "role": "spear",
+      "tier": 1,
+      "status": "VISUAL_CANDIDATE",
+      "pose": "idle",
+      "source": "ImageGen isolated original",
+      "generation_id": "084f8ced-e802-467e-930d-1db2a179ed95",
+      "master_sha256": "c85535f3050a0aa254b16b5f73575c85c9852f8578b27b88721e41daceaf7aa9",
+      "sprite_sha256": "9d5bbe9330cd52f7e9f146ea838d02c3bea8d0d8636cc5747b645aac4a505644",
+      "source_bbox": [
+        53,
+        69,
+        1292,
+        1154
+      ],
+      "sprite_bbox": [
+        6,
+        19,
+        122,
+        121
+      ],
+      "cell": 0,
+      "pivot": [
+        64,
+        121
+      ]
+    },
+    {
+      "id": "17",
+      "name": "Trung Kich",
+      "role": "spear",
+      "tier": 1,
+      "status": "VISUAL_CANDIDATE",
+      "pose": "idle",
+      "source": "ImageGen isolated original",
+      "generation_id": "9bf41b49-656e-45af-ae8d-81e2edfa8de5",
+      "master_sha256": "fff856beda9516b3cd2f4cdacf4938777f40b85953706cf1aa91cbe945f1af40",
+      "sprite_sha256": "74c1a000f5d0d364d52b4696515b4d1380ac0393e8f083b750b1a8ba76d5b788",
+      "source_bbox": [
+        140,
+        97,
+        1280,
+        1144
+      ],
+      "sprite_bbox": [
+        6,
+        14,
+        122,
+        121
+      ],
+      "cell": 1,
+      "pivot": [
+        64,
+        121
+      ]
+    },
+    {
+      "id": "20",
+      "name": "No Binh",
+      "role": "archer",
+      "tier": 1,
+      "status": "VISUAL_CANDIDATE",
+      "pose": "idle",
+      "source": "ImageGen isolated original",
+      "generation_id": "d22549e9-2940-4a0b-a018-fd0b30a51096",
+      "master_sha256": "e5787a2e09253f96504e592cdb7ef5a9bf4a46f03a83476155f27511d7f493fd",
+      "sprite_sha256": "040992ee80dd2f01028bb3e194385e69d6c9fd5e216204f45f4668bef8fdd574",
+      "source_bbox": [
+        177,
+        21,
+        1153,
+        1173
+      ],
+      "sprite_bbox": [
+        15,
+        5,
+        113,
+        121
+      ],
+      "cell": 2,
+      "pivot": [
+        64,
+        121
+      ]
+    }
+  ],
+  "pending_ids": [
+    "18",
+    "19",
+    "21",
+    "22",
+    "23"
+  ],
+  "hold_ids": [
+    "60",
+    "61",
+    "62",
+    "63",
+    "66"
+  ],
+  "rejected": "Multi-character sheets and clipped spear candidate excluded; no fabricated poses."
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 110">
+  <defs>
+    <linearGradient id="plaque" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#9a393c"/><stop offset=".45" stop-color="#681c27"/><stop offset="1" stop-color="#36141d"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bf"/><stop offset=".32" stop-color="#d5a857"/><stop offset=".68" stop-color="#87512b"/><stop offset="1" stop-color="#f8dc91"/></linearGradient>
+    <filter id="shadow" x="-.1" y="-.3" width="1.2" height="1.7"><feGaussianBlur in="SourceAlpha" stdDeviation="4"/><feOffset dy="4"/><feComponentTransfer><feFuncA type="linear" slope=".55"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <path d="M92 14h816l57 41-57 41H92L35 55l57-41Z" fill="url(#plaque)" stroke="url(#gold)" stroke-width="6"/>
+    <path d="M110 24h780l36 31-36 31H110L74 55l36-31Z" fill="none" stroke="#f3d78f" stroke-opacity=".62" stroke-width="1.6"/>
+    <path d="m28 55 30-31 53 4-20 27 20 27-53 4L28 55Zm944 0-30-31-53 4 20 27-20 27 53 4 30-31Z" fill="#6d2530" stroke="url(#gold)" stroke-width="5"/>
+    <path d="M48 55h39m826 0h39M116 17l12-11 12 11m704 0 12-11 12 11M116 93l12 11 12-11m704 0 12 11 12-11" fill="none" stroke="#f8dc91" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="93" cy="55" r="7" fill="#f8dc91"/><circle cx="907" cy="55" r="7" fill="#f8dc91"/>
+  </g>
+</svg>

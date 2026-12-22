@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C20B_1",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C20B_1",
+      "master": {
+        "path": "source_archive/ngoalong/total_c20b/wide.cjs",
+        "sha256": "4a2ee8966aaaee70b591513d8a8de0d25167abdaf3ed45ebdefca19dd3610db9",
+        "kind": "original",
+        "provenance": "Original offline composition source, page 1. Uses existing repo character illustrations by SHA256 and C17/C18/C20a backgrounds. No replacement of V5/V6 masters."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c20b/Hero05.webp",
+          "sha256": "2a4dad611814fc547d33917bb923153b8cb9c590bdf29186f7268c5b2b2ccd82"
+        },
+        {
+          "path": "assets/ngoalong/total_c20b/Hero06.webp",
+          "sha256": "dcc49d5e2ab0075a11787d99a6e811f1483fa3ba58ca5dd9d0bbc0135b2d5478"
+        },
+        {
+          "path": "assets/ngoalong/total_c20b/Hero07.webp",
+          "sha256": "cd4a4235bb66084664f4756eccbc4b5d4a0b0b77c63d345cec1eb94e83dd2d80"
+        },
+        {
+          "path": "assets/ngoalong/total_c20b/Hero08.webp",
+          "sha256": "4275cdd52e614486d23a8165f887f5105a2bfdd3d97dac6ed91712efc65c949b"
+        },
+        {
+          "path": "assets/ngoalong/total_c20b/Hero09.webp",
+          "sha256": "97189196824bdc9d5f63745729e94199a247ff58757dbf6eaa05eff5a1ba6b1e"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c20b_1_bindings.json",
+          "sha256": "b0452817034a18b2c8f7f0bdde30a9f8f7a5b36c2d25025f5399c89347483653",
+          "token": "assets/ngoalong/total_c20b/Hero05.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c20b_1_bindings.json",
+          "sha256": "b0452817034a18b2c8f7f0bdde30a9f8f7a5b36c2d25025f5399c89347483653",
+          "token": "assets/ngoalong/total_c20b/Hero06.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c20b_1_bindings.json",
+          "sha256": "b0452817034a18b2c8f7f0bdde30a9f8f7a5b36c2d25025f5399c89347483653",
+          "token": "assets/ngoalong/total_c20b/Hero07.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c20b_1_bindings.json",
+          "sha256": "b0452817034a18b2c8f7f0bdde30a9f8f7a5b36c2d25025f5399c89347483653",
+          "token": "assets/ngoalong/total_c20b/Hero08.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c20b_1_bindings.json",
+          "sha256": "b0452817034a18b2c8f7f0bdde30a9f8f7a5b36c2d25025f5399c89347483653",
+          "token": "assets/ngoalong/total_c20b/Hero09.webp"
+        }
+      ]
+    }
+  ]
+}

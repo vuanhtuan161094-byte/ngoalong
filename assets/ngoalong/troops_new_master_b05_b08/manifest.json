@@ -1,0 +1,728 @@
+{
+  "schema": 1,
+  "batch": "B03_B05_B07_B08_NATIVE_CANDIDATES",
+  "status": "candidate_pending_native_runtime",
+  "base": "cdd2d17a7f322a0d89f51f63514f430f61142004",
+  "frames": [
+    {
+      "id": "98",
+      "batch": "B05",
+      "pose": "idle_00",
+      "member": "masters/98/idle_00.png",
+      "size": [
+        510,
+        493
+      ],
+      "core_bbox": [
+        4,
+        4,
+        506,
+        489
+      ],
+      "sha256": "4a81d60b682a729113b5709baeef520e51016bfd378f44c9e0dd04de5af15eea",
+      "source_crop": [
+        0,
+        16,
+        611,
+        699
+      ],
+      "native_crop_after_orientation": [
+        59,
+        64,
+        569,
+        557
+      ],
+      "mirror": true,
+      "source_sha256": "cf582283074ad1b829e2ab72c8e86a403b83d093859629776df25da9d7d3e8e3"
+    },
+    {
+      "id": "98",
+      "batch": "B05",
+      "pose": "attack_contact",
+      "member": "masters/98/attack_contact.png",
+      "size": [
+        573,
+        496
+      ],
+      "core_bbox": [
+        4,
+        4,
+        569,
+        492
+      ],
+      "sha256": "14bc49711bf27ba3dcc26f7ee8d88a021b29d15833af2edf82d242758dd67d49",
+      "source_crop": [
+        610,
+        16,
+        1242,
+        691
+      ],
+      "native_crop_after_orientation": [
+        0,
+        64,
+        573,
+        560
+      ],
+      "mirror": true,
+      "source_sha256": "57660dabfab8dc5ebfddd8ac9012c1b5fd4362dc91df5ea5fb52cc7b8026b244"
+    },
+    {
+      "id": "99",
+      "batch": "B05",
+      "pose": "idle_00",
+      "member": "masters/99/idle_00.png",
+      "size": [
+        429,
+        496
+      ],
+      "core_bbox": [
+        5,
+        4,
+        424,
+        492
+      ],
+      "sha256": "ecc5819c7c29fa636d78b22bcbf353234de7211df83969cf22b830772d8ff083",
+      "source_crop": [
+        0,
+        634,
+        627,
+        1254
+      ],
+      "native_crop_after_orientation": [
+        80,
+        55,
+        509,
+        551
+      ],
+      "mirror": false,
+      "source_sha256": "0506f46852c60b151f2e2b9671ce7f594ff92fca9d3a31bad3de3603b4ba5db0"
+    },
+    {
+      "id": "99",
+      "batch": "B05",
+      "pose": "attack_contact",
+      "member": "masters/99/attack_contact.png",
+      "size": [
+        543,
+        473
+      ],
+      "core_bbox": [
+        4,
+        6,
+        539,
+        469
+      ],
+      "sha256": "09167c99ac9bbb6d26f31fc11b2e1858dfa3b2be63ee0e60c3ae85a1d03ef60a",
+      "source_crop": [
+        590,
+        644,
+        1221,
+        1254
+      ],
+      "native_crop_after_orientation": [
+        87,
+        65,
+        630,
+        538
+      ],
+      "mirror": false,
+      "source_sha256": "92c53585001e1168898574c2d8a59793b59f96ea611aa78d8e0ed0ef153626ae"
+    },
+    {
+      "id": "238",
+      "batch": "B07",
+      "pose": "idle_00",
+      "member": "masters/238/idle_00.png",
+      "size": [
+        609,
+        484
+      ],
+      "core_bbox": [
+        4,
+        6,
+        605,
+        480
+      ],
+      "sha256": "0a4bfd3565a3c5e82516acae5995362dc8e1488ee890176cf2377b8c7391ff07",
+      "source_crop": [
+        23,
+        0,
+        720,
+        620
+      ],
+      "native_crop_after_orientation": [
+        57,
+        2,
+        666,
+        486
+      ],
+      "mirror": false,
+      "source_sha256": "0f13e8f3b4b7cff01c3fdac5db04ff87ada2aa16e702a719f250d60d1c91a548"
+    },
+    {
+      "id": "238",
+      "batch": "B07",
+      "pose": "attack_contact",
+      "member": "masters/238/attack_contact.png",
+      "size": [
+        795,
+        457
+      ],
+      "core_bbox": [
+        4,
+        4,
+        791,
+        453
+      ],
+      "sha256": "f7cd8481c1be28c49f2c535026de107b72491a5d6db69302a1696fb8fafed089",
+      "source_crop": [
+        639,
+        0,
+        1536,
+        569
+      ],
+      "native_crop_after_orientation": [
+        101,
+        27,
+        896,
+        484
+      ],
+      "mirror": false,
+      "source_sha256": "7ab38021f274a3dbe588f69320a6b0578d535427ed574544cf51042c349c07aa"
+    },
+    {
+      "id": "239",
+      "batch": "B07",
+      "pose": "idle_00",
+      "member": "masters/239/idle_00.png",
+      "size": [
+        512,
+        471
+      ],
+      "core_bbox": [
+        4,
+        5,
+        508,
+        466
+      ],
+      "sha256": "be4cdd5bd92f558f96f3469abceaef0253000dd06969d2a09fc47018ff0f1642",
+      "source_crop": [
+        0,
+        467,
+        678,
+        1024
+      ],
+      "native_crop_after_orientation": [
+        82,
+        28,
+        594,
+        499
+      ],
+      "mirror": false,
+      "source_sha256": "401bc0475990163228410bb6e3638c2ed291baeb280ae3aeb64ceed0576a034f"
+    },
+    {
+      "id": "239",
+      "batch": "B07",
+      "pose": "attack_contact",
+      "member": "masters/239/attack_contact.png",
+      "size": [
+        779,
+        465
+      ],
+      "core_bbox": [
+        4,
+        4,
+        775,
+        462
+      ],
+      "sha256": "b00b7f480e6c29389daded3ca7fded35bf17ff734098f52249ccd5e5fa447f2d",
+      "source_crop": [
+        626,
+        461,
+        1530,
+        1024
+      ],
+      "native_crop_after_orientation": [
+        61,
+        39,
+        840,
+        504
+      ],
+      "mirror": false,
+      "source_sha256": "d42972d14067ee2d6ee865b03ab7cc5ace8e94ddf203669234e34d2e6212b2e6"
+    },
+    {
+      "id": "204",
+      "batch": "B08",
+      "pose": "idle_00",
+      "member": "masters/204/idle_00.png",
+      "size": [
+        324,
+        295
+      ],
+      "core_bbox": [
+        4,
+        4,
+        319,
+        291
+      ],
+      "sha256": "24b835dced2635be37564df81701c3720737a44e7b37378268af7541cae2aca6",
+      "source_crop": [
+        0,
+        25,
+        366,
+        400
+      ],
+      "native_crop_after_orientation": [
+        26,
+        14,
+        350,
+        309
+      ],
+      "mirror": false,
+      "source_sha256": "c77165cc8bbba6ef20a22f2e848cc9016711c35f6202954f209f6460f281d183"
+    },
+    {
+      "id": "204",
+      "batch": "B08",
+      "pose": "attack_contact",
+      "member": "masters/204/attack_contact.png",
+      "size": [
+        344,
+        240
+      ],
+      "core_bbox": [
+        4,
+        4,
+        341,
+        236
+      ],
+      "sha256": "3dfdb2955d0182c3755f7babb96790380353e94319ca5e3deec1ef0d60f0d2fb",
+      "source_crop": [
+        339,
+        19,
+        724,
+        408
+      ],
+      "native_crop_after_orientation": [
+        41,
+        59,
+        385,
+        299
+      ],
+      "mirror": false,
+      "source_sha256": "3d1fcd1ef4cc91f3ce718415cc281850e99f16b4b74e6d019603119e87b9a245"
+    },
+    {
+      "id": "280",
+      "batch": "B08",
+      "pose": "idle_00",
+      "member": "masters/280/idle_00.png",
+      "size": [
+        330,
+        256
+      ],
+      "core_bbox": [
+        5,
+        6,
+        326,
+        252
+      ],
+      "sha256": "6a3a4cbd030e0aab5e874cb558885aaf1aacc099b322fe0475d10f61d78aac81",
+      "source_crop": [
+        0,
+        361,
+        380,
+        723
+      ],
+      "native_crop_after_orientation": [
+        47,
+        33,
+        377,
+        289
+      ],
+      "mirror": true,
+      "source_sha256": "cbad8d84fa3f11c390170293e09a7640bece1060b7975349cd28ee70a9472f9c"
+    },
+    {
+      "id": "280",
+      "batch": "B08",
+      "pose": "attack_contact",
+      "member": "masters/280/attack_contact.png",
+      "size": [
+        348,
+        258
+      ],
+      "core_bbox": [
+        4,
+        4,
+        344,
+        255
+      ],
+      "sha256": "9ccd418b50cf8e6b21802e3f5d73ff38cc2db1a4390c39113ae174731c7dc465",
+      "source_crop": [
+        337,
+        350,
+        722,
+        718
+      ],
+      "native_crop_after_orientation": [
+        22,
+        43,
+        370,
+        301
+      ],
+      "mirror": true,
+      "source_sha256": "837712b065cca0c4882147dd7cbbfa5b066321fcd2b787067a192cbe9ff879b2"
+    },
+    {
+      "id": "302",
+      "batch": "B08",
+      "pose": "idle_00",
+      "member": "masters/302/idle_00.png",
+      "size": [
+        280,
+        247
+      ],
+      "core_bbox": [
+        4,
+        5,
+        276,
+        243
+      ],
+      "sha256": "76b89f134a0d06b45aea1b07b39fd1cce8ffaa11af5c2463c65d5ee4ae047923",
+      "source_crop": [
+        0,
+        1058,
+        372,
+        1421
+      ],
+      "native_crop_after_orientation": [
+        63,
+        37,
+        343,
+        284
+      ],
+      "mirror": true,
+      "source_sha256": "d2d20c17aeaa10964f67ba3d7a84bd31ec3db3c1d558f27b57d87a91bd4724fc"
+    },
+    {
+      "id": "302",
+      "batch": "B08",
+      "pose": "attack_contact",
+      "member": "masters/302/attack_contact.png",
+      "size": [
+        336,
+        233
+      ],
+      "core_bbox": [
+        4,
+        4,
+        332,
+        229
+      ],
+      "sha256": "5ef66b63b2a681f61d3dac7c580a0ec86ec7ccdc8abe4521f348692829676728",
+      "source_crop": [
+        338,
+        1063,
+        718,
+        1429
+      ],
+      "native_crop_after_orientation": [
+        30,
+        40,
+        366,
+        273
+      ],
+      "mirror": false,
+      "source_sha256": "56357073cf2df44d6bcaee192471a0ce74b9ed1d7298d5436aa474cb65392f24"
+    },
+    {
+      "id": "303",
+      "batch": "B08",
+      "pose": "idle_00",
+      "member": "masters/303/idle_00.png",
+      "size": [
+        311,
+        278
+      ],
+      "core_bbox": [
+        5,
+        4,
+        307,
+        274
+      ],
+      "sha256": "5a780d6e64b1601fa77f586b678c82ac0b5d868e370e832e12cda649a4ba1f13",
+      "source_crop": [
+        0,
+        1375,
+        368,
+        1757
+      ],
+      "native_crop_after_orientation": [
+        33,
+        36,
+        344,
+        314
+      ],
+      "mirror": true,
+      "source_sha256": "f614c3fa1c22b3c272c40ddd8843949f89fa748d6c557bebdd2b5c4f0a09d71e"
+    },
+    {
+      "id": "303",
+      "batch": "B08",
+      "pose": "attack_contact",
+      "member": "masters/303/attack_contact.png",
+      "size": [
+        331,
+        262
+      ],
+      "core_bbox": [
+        4,
+        4,
+        327,
+        258
+      ],
+      "sha256": "c5f14c86b7d7b01fc14b9bc686f8ff486a548c21782d6b648d4cc641554cd3c0",
+      "source_crop": [
+        347,
+        1377,
+        721,
+        1772
+      ],
+      "native_crop_after_orientation": [
+        30,
+        48,
+        361,
+        310
+      ],
+      "mirror": false,
+      "source_sha256": "6a0083c3fe6b5f5c17e884da9e56c42d82ae4ccfa604f248c1a2a20fc342b297"
+    },
+    {
+      "id": "450",
+      "batch": "B08",
+      "pose": "idle_00",
+      "member": "masters/450/idle_00.png",
+      "size": [
+        295,
+        255
+      ],
+      "core_bbox": [
+        4,
+        6,
+        291,
+        251
+      ],
+      "sha256": "2424fef88d408673d66f5aa1962e950d2055e6ddd6266778c0471f31f3745f54",
+      "source_crop": [
+        0,
+        1749,
+        348,
+        2172
+      ],
+      "native_crop_after_orientation": [
+        16,
+        50,
+        311,
+        305
+      ],
+      "mirror": false,
+      "source_sha256": "533aec3d139fd6a1a95c56afb9b8fa822435983cfb40ed79180af962d68d03a3"
+    },
+    {
+      "id": "450",
+      "batch": "B08",
+      "pose": "attack_contact",
+      "member": "masters/450/attack_contact.png",
+      "size": [
+        370,
+        253
+      ],
+      "core_bbox": [
+        4,
+        5,
+        364,
+        250
+      ],
+      "sha256": "6eee4518a69cc1225b35b665b9624183731f15167d76412ee20304c6dca4716e",
+      "source_crop": [
+        328,
+        1739,
+        724,
+        2172
+      ],
+      "native_crop_after_orientation": [
+        22,
+        57,
+        392,
+        310
+      ],
+      "mirror": false,
+      "source_sha256": "30daf98543a7c6a6dcc19131e03b92749b2bfdb4dfaa9945e802fb36a5fe920f"
+    }
+  ],
+  "originals": [
+    {
+      "batch": "B05",
+      "sha256": "d327b82f58d84804543dd49c00d401da7e5a6d662e6220086199e7d066c707bf",
+      "size": [
+        1254,
+        1254
+      ],
+      "ids": [
+        98,
+        99
+      ],
+      "parts": [
+        "B05_original.png.part01",
+        "B05_original.png.part02",
+        "B05_original.png.part03"
+      ]
+    },
+    {
+      "batch": "B07",
+      "sha256": "b0dc710f0ecdd0ea84da76c346b690d0d0a13a410700f77d1359ffd8b09033d0",
+      "size": [
+        1536,
+        1024
+      ],
+      "ids": [
+        238,
+        239
+      ],
+      "parts": [
+        "B07_original.png.part01",
+        "B07_original.png.part02",
+        "B07_original.png.part03",
+        "B07_original.png.part04"
+      ]
+    },
+    {
+      "batch": "B08",
+      "sha256": "fa75fe644d9a0a13f47f8f7a635572b4bab969f843daab052359be30457a481d",
+      "size": [
+        724,
+        2172
+      ],
+      "ids": [
+        204,
+        280,
+        302,
+        303,
+        450
+      ],
+      "parts": [
+        "B08_original.png.part01",
+        "B08_original.png.part02",
+        "B08_original.png.part03"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "B05_original.png.part01",
+      "bytes": 700000,
+      "sha256": "15c15171019beed00b7c05a0babca59874c9d8519a652ac5e2356e6b85988087"
+    },
+    {
+      "path": "B05_original.png.part02",
+      "bytes": 700000,
+      "sha256": "a1cc764121aafa1de74ae3e3c37fdc6232906e46e13625e272f8b33174425def"
+    },
+    {
+      "path": "B05_original.png.part03",
+      "bytes": 426273,
+      "sha256": "d97847a243ee94078f5c4b29703d46de127d5b45fd8d8733ece181974f3560c5"
+    },
+    {
+      "path": "B07_original.png.part01",
+      "bytes": 700000,
+      "sha256": "cf2258e5f2a33279d19ff116df16b4c8c61647e410f30083a9a9f65c2ad62d5b"
+    },
+    {
+      "path": "B07_original.png.part02",
+      "bytes": 700000,
+      "sha256": "024f08f827a5d8687bd185f4a63cd14c943d884ea03d0fd17cc6a464dc0fb367"
+    },
+    {
+      "path": "B07_original.png.part03",
+      "bytes": 700000,
+      "sha256": "16ee45e57c8990a853db806b5f0e14b5de6f8a5a28c3ce08bfc35c4fdc9b6190"
+    },
+    {
+      "path": "B07_original.png.part04",
+      "bytes": 428754,
+      "sha256": "91c38156f1e4d8939fa1d50cfe922262fd9d42342c627910e92bfee8970d12df"
+    },
+    {
+      "path": "B08_original.png.part01",
+      "bytes": 700000,
+      "sha256": "07e86a6e60205feb935647f623e272cb368c9386e10cc846baaf10526026d2c8"
+    },
+    {
+      "path": "B08_original.png.part02",
+      "bytes": 700000,
+      "sha256": "333f5713036cfe89971b13faa0009dcd61474e497d4595afed3a23af1d46c479"
+    },
+    {
+      "path": "B08_original.png.part03",
+      "bytes": 680023,
+      "sha256": "9e0a34057fc061bfb2c1a71a4bf4c4bb829e6008f05f2400a470c81db68a2f4e"
+    },
+    {
+      "path": "native_poses.zip.part01",
+      "bytes": 700000,
+      "sha256": "7c486cb3beb3d156eceb6641314a8377ff1b127037c4ee7791e9d1f5272a6a2e"
+    },
+    {
+      "path": "native_poses.zip.part02",
+      "bytes": 700000,
+      "sha256": "8b5d78f95f78b166688e5b419d177d6f8cbb5e34351a6b0d5f6a0c743eea6098"
+    },
+    {
+      "path": "native_poses.zip.part03",
+      "bytes": 700000,
+      "sha256": "0af4e739fa9a6f547763350e9975038e70f36886925576d29505b789343b5ac0"
+    },
+    {
+      "path": "native_poses.zip.part04",
+      "bytes": 700000,
+      "sha256": "003a1e5c0a6d4e9b9e2e0baf9f07625abd1e9327b06e00f1257d637588b03ef2"
+    },
+    {
+      "path": "native_poses.zip.part05",
+      "bytes": 700000,
+      "sha256": "9cdb65cc4f97678aa3ba6cd69919d98ab553def3dc3da9369b79073425255098"
+    },
+    {
+      "path": "native_poses.zip.part06",
+      "bytes": 700000,
+      "sha256": "73ffb2d62a835561a7bd5007cf1f7ca7394b93ce4a6171ab5113bec454b473a7"
+    },
+    {
+      "path": "native_poses.zip.part07",
+      "bytes": 700000,
+      "sha256": "474604397bc260242670abffda51b076ba61b378a733c043e3198b3fef9ed746"
+    },
+    {
+      "path": "native_poses.zip.part08",
+      "bytes": 334557,
+      "sha256": "fb37d5c91415a78480ae7dee9d3917a8ef356b1fce6e0837c3066d509b5fc2e3"
+    }
+  ],
+  "pose_archive": {
+    "sha256": "c9f217d561db3c7ca1487bbfe96dcf5d7566b9c7e9350a353f578faea46c957c",
+    "parts": [
+      "native_poses.zip.part01",
+      "native_poses.zip.part02",
+      "native_poses.zip.part03",
+      "native_poses.zip.part04",
+      "native_poses.zip.part05",
+      "native_poses.zip.part06",
+      "native_poses.zip.part07",
+      "native_poses.zip.part08"
+    ]
+  }
+}

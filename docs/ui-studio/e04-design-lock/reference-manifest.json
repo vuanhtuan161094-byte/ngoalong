@@ -1,0 +1,653 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Owner-provided E04 design reference images. Visual content is reference material; repository contracts and native gameplay data remain behavioral authority.",
+  "expectedCount": 43,
+  "verifiedCount": 42,
+  "corruptCount": 1,
+  "screens": [
+    {
+      "id": "A01",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "0ed8cf1d2371519241e200884e0786b99c59e7022e0fe90ba217931c079acdd3",
+      "sourceBytes": 2038844,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/A01.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "0ed8cf1d2371519241e200884e0786b99c59e7022e0fe90ba217931c079acdd3",
+      "bytes": 2038844
+    },
+    {
+      "id": "A02",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "ca393c80eb1b388909a32fd34a0f5ac3e5b62254d81e2665e4c2a358feaf6dbe",
+      "sourceBytes": 1656874,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/A02.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "ca393c80eb1b388909a32fd34a0f5ac3e5b62254d81e2665e4c2a358feaf6dbe",
+      "bytes": 1656874
+    },
+    {
+      "id": "A03",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "62ea28ad0ea3f6419d65342b269b855238e6b7f0810eed8ba931fc6073a27cd6",
+      "sourceBytes": 1658297,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/A03.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "62ea28ad0ea3f6419d65342b269b855238e6b7f0810eed8ba931fc6073a27cd6",
+      "bytes": 1658297
+    },
+    {
+      "id": "A04",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "54d34a6c330a53791c689cf7de3cb24ac935b77e23f7db9c30d55168ed38ae6d",
+      "sourceBytes": 1661297,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/A04.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "54d34a6c330a53791c689cf7de3cb24ac935b77e23f7db9c30d55168ed38ae6d",
+      "bytes": 1661297
+    },
+    {
+      "id": "A05",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "09ff4ad4922cce9721a29edc8bb753b9548bb24a88471cba6ad94fd0068d0da7",
+      "sourceBytes": 1695642,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/A05.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "09ff4ad4922cce9721a29edc8bb753b9548bb24a88471cba6ad94fd0068d0da7",
+      "bytes": 1695642
+    },
+    {
+      "id": "A06",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "8004f97b00ec56c16d9d0611731c66cc70a18ea08fd30d3acdcce2b3d0246b2f",
+      "sourceBytes": 1688586,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/A06.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "8004f97b00ec56c16d9d0611731c66cc70a18ea08fd30d3acdcce2b3d0246b2f",
+      "bytes": 1688586
+    },
+    {
+      "id": "A07",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "ad332015d4549d8724c540d8b6810cfb5915ee123d1390b63f9bfd3d034bc6ff",
+      "sourceBytes": 1684502,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/A07.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "ad332015d4549d8724c540d8b6810cfb5915ee123d1390b63f9bfd3d034bc6ff",
+      "bytes": 1684502
+    },
+    {
+      "id": "A08",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "55067394f854d30362e1249c3aed0db965762cb93fe8fdee0e8b4c376fdf66e0",
+      "sourceBytes": 1682462,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/A08.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "55067394f854d30362e1249c3aed0db965762cb93fe8fdee0e8b4c376fdf66e0",
+      "bytes": 1682462
+    },
+    {
+      "id": "B01",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "d02b279c1eb22b94f496687ec12f9a861cfa09d1205b96b3bac787cef0487896",
+      "sourceBytes": 1659204,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/B01.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "d02b279c1eb22b94f496687ec12f9a861cfa09d1205b96b3bac787cef0487896",
+      "bytes": 1659204
+    },
+    {
+      "id": "B02",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "cc94a53f749c7e9f4caf6a0e98a62b40b8bebd175c9543de11a52f30e3e60c73",
+      "sourceBytes": 1658823,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/B02.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "cc94a53f749c7e9f4caf6a0e98a62b40b8bebd175c9543de11a52f30e3e60c73",
+      "bytes": 1658823
+    },
+    {
+      "id": "B03",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "180aa0e92e5aa47df12ce8d4d5ab6ff985c9317335b18010a3904c2675330ca0",
+      "sourceBytes": 1637207,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/B03.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "180aa0e92e5aa47df12ce8d4d5ab6ff985c9317335b18010a3904c2675330ca0",
+      "bytes": 1637207
+    },
+    {
+      "id": "B04",
+      "sourceArchive": "mockups.rar",
+      "sourceSha256": "b73095bc95470e21623435a16a2063a8adf90995946ac8521922d1594945c6d6",
+      "sourceBytes": 1670932,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/B04.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "b73095bc95470e21623435a16a2063a8adf90995946ac8521922d1594945c6d6",
+      "bytes": 1670932
+    },
+    {
+      "id": "B05",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "22b083201dedfd23afd062d7edfec8397220161b034be8e43c70a1e8997cc4b6",
+      "sourceBytes": 1563126,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/B05.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "22b083201dedfd23afd062d7edfec8397220161b034be8e43c70a1e8997cc4b6",
+      "bytes": 1563126
+    },
+    {
+      "id": "B06",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "a292519e1afb26ef293eb054031d3bddcf3b2b7b93628d4a3a2b2966d40bde0c",
+      "sourceBytes": 1703035,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/B06.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "a292519e1afb26ef293eb054031d3bddcf3b2b7b93628d4a3a2b2966d40bde0c",
+      "bytes": 1703035
+    },
+    {
+      "id": "C01",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "8211ce63f8c944690a1cc710849873ae38ae05a40913e3f1cbd79d213b26e70b",
+      "sourceBytes": 1532626,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/C01.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "8211ce63f8c944690a1cc710849873ae38ae05a40913e3f1cbd79d213b26e70b",
+      "bytes": 1532626
+    },
+    {
+      "id": "C02",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "59b468dc5476fc27e6dfd12520e92aa915d8111931e8a5dd82a152d4f4c0661b",
+      "sourceBytes": 1344367,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/C02.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "59b468dc5476fc27e6dfd12520e92aa915d8111931e8a5dd82a152d4f4c0661b",
+      "bytes": 1344367
+    },
+    {
+      "id": "C03",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "9fa477219a27012f9c7de272c1df2b2f4b72302fa533f4c351f786fbb22d1e3f",
+      "sourceBytes": 1361974,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/C03.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "9fa477219a27012f9c7de272c1df2b2f4b72302fa533f4c351f786fbb22d1e3f",
+      "bytes": 1361974
+    },
+    {
+      "id": "C04",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "732216994d54d6e30a3c26969e4fa02dc49573c1cf4c2cbb5f3712eb96edaec5",
+      "sourceBytes": 1434429,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/C04.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "732216994d54d6e30a3c26969e4fa02dc49573c1cf4c2cbb5f3712eb96edaec5",
+      "bytes": 1434429
+    },
+    {
+      "id": "C05",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "923c7e49f5a25add0d9305f9233f504761d2bdd6a64efeb1bb1361438f4612bc",
+      "sourceBytes": 1431944,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/C05.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "923c7e49f5a25add0d9305f9233f504761d2bdd6a64efeb1bb1361438f4612bc",
+      "bytes": 1431944
+    },
+    {
+      "id": "D01",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "8c108cc2248e440021f3ca29085fdb76c776cb4b8f619d2b5d55cb2ca8f81cf7",
+      "sourceBytes": 1342379,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/D01.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "8c108cc2248e440021f3ca29085fdb76c776cb4b8f619d2b5d55cb2ca8f81cf7",
+      "bytes": 1342379
+    },
+    {
+      "id": "D02",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "fc1f9c19715ed87f0a4727ed8ac21978c18a8064b2a1e41f7be8dba5abc0f923",
+      "sourceBytes": 1228603,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/D02.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "fc1f9c19715ed87f0a4727ed8ac21978c18a8064b2a1e41f7be8dba5abc0f923",
+      "bytes": 1228603
+    },
+    {
+      "id": "D03",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "f9760cc748af7ffcd6b4fb0e51e6f86309d36670e9415e721ee1c22849d77b00",
+      "sourceBytes": 1490090,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/D03.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "f9760cc748af7ffcd6b4fb0e51e6f86309d36670e9415e721ee1c22849d77b00",
+      "bytes": 1490090
+    },
+    {
+      "id": "D04",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "a9751ccb28f293fcd67efd27d2c8ac1ea460cbf4027038041a23df363e13b85c",
+      "sourceBytes": 1165170,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/D04.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "a9751ccb28f293fcd67efd27d2c8ac1ea460cbf4027038041a23df363e13b85c",
+      "bytes": 1165170
+    },
+    {
+      "id": "D05",
+      "sourceArchive": "mockups2.rar",
+      "sourceSha256": "43669c6e73d0ccd65c45549e61ccd4a0c9ba47641bc39b7fbe72620411903b1e",
+      "sourceBytes": 1327904,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/D05.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "43669c6e73d0ccd65c45549e61ccd4a0c9ba47641bc39b7fbe72620411903b1e",
+      "bytes": 1327904
+    },
+    {
+      "id": "D06",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "a99ff17a654b5ecdbfe4565bdd59cb344bc26ca314fcb8635da55b7acdd42088",
+      "sourceBytes": 1269943,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/D06.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "a99ff17a654b5ecdbfe4565bdd59cb344bc26ca314fcb8635da55b7acdd42088",
+      "bytes": 1269943
+    },
+    {
+      "id": "D07",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "c877e942d257522f358ba6fb03257b4f0f9084fb2659e28ad0a0a422eb9489fd",
+      "sourceBytes": 1415929,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/D07.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "c877e942d257522f358ba6fb03257b4f0f9084fb2659e28ad0a0a422eb9489fd",
+      "bytes": 1415929
+    },
+    {
+      "id": "E01",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "5757892d155acbe36786a55525afbd99040f96ec7e2f2a2aab1e84129fcd8210",
+      "sourceBytes": 1590645,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/E01.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "5757892d155acbe36786a55525afbd99040f96ec7e2f2a2aab1e84129fcd8210",
+      "bytes": 1590645
+    },
+    {
+      "id": "E02",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "265c13ce83b47db2afb1fee1e4fcfef0400a48ff86ee9821f1e920661cbe5619",
+      "sourceBytes": 1274310,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/E02.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "265c13ce83b47db2afb1fee1e4fcfef0400a48ff86ee9821f1e920661cbe5619",
+      "bytes": 1274310
+    },
+    {
+      "id": "E03",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "1fe5f2e7dde6f92d9b0c128d6499422522714ca19e2810142fbae2f707d58330",
+      "sourceBytes": 1640122,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/E03.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "1fe5f2e7dde6f92d9b0c128d6499422522714ca19e2810142fbae2f707d58330",
+      "bytes": 1640122
+    },
+    {
+      "id": "E04",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "d4435c96998acc00aea895bbf0d4efb3cb633cda0029368526ca546bbc4fff6a",
+      "sourceBytes": 1289978,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/E04.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "d4435c96998acc00aea895bbf0d4efb3cb633cda0029368526ca546bbc4fff6a",
+      "bytes": 1289978
+    },
+    {
+      "id": "E05",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "a2c5d767dbbd804bad51dbff967911d0d8bfa232dae8fc384facca7bd103e4af",
+      "sourceBytes": 1520662,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/E05.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "a2c5d767dbbd804bad51dbff967911d0d8bfa232dae8fc384facca7bd103e4af",
+      "bytes": 1520662
+    },
+    {
+      "id": "F01",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "84afd96b8338d522a982c5a972d60f186367cc9d7823c4eda4c1cf626e64a63c",
+      "sourceBytes": 1434393,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/F01.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "84afd96b8338d522a982c5a972d60f186367cc9d7823c4eda4c1cf626e64a63c",
+      "bytes": 1434393
+    },
+    {
+      "id": "F02",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "fbd924e4dd84a1e31be4067cfbe42ca416143d574376d204b574044c5060ea84",
+      "sourceBytes": 1522551,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/F02.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "fbd924e4dd84a1e31be4067cfbe42ca416143d574376d204b574044c5060ea84",
+      "bytes": 1522551
+    },
+    {
+      "id": "F03",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "ba2ebf65f38646c01c344747c35cf5833f23c92f1a9c8cf58b19b81f6837de6b",
+      "sourceBytes": 1697458,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/F03.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "ba2ebf65f38646c01c344747c35cf5833f23c92f1a9c8cf58b19b81f6837de6b",
+      "bytes": 1697458
+    },
+    {
+      "id": "F04",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "92f9975e5a1b64fd4d491d9fac14904ce2aa82ad4685838e6e7d85e3c93fd117",
+      "sourceBytes": 1394231,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/F04.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "92f9975e5a1b64fd4d491d9fac14904ce2aa82ad4685838e6e7d85e3c93fd117",
+      "bytes": 1394231
+    },
+    {
+      "id": "F05",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "4a20a989a4bba2d1cc8ac620ce845f76892d0bbea851b030dd2ee18c87a3c42d",
+      "sourceBytes": 1465547,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/F05.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "4a20a989a4bba2d1cc8ac620ce845f76892d0bbea851b030dd2ee18c87a3c42d",
+      "bytes": 1465547
+    },
+    {
+      "id": "G01",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "5171db5ce9e3eef0d1d191a36766763c9dec68df3ffe3715788c6f3df7870a8a",
+      "sourceBytes": 524413,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": null,
+      "status": "CORRUPT_SOURCE",
+      "integrityIssue": "broken PNG file (incomplete checksum in b'IDAT')"
+    },
+    {
+      "id": "G02",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "630dd24fac18fe6ec4762d6110e07bdc8437f46fa4fc2de8303d900c7f3eecd1",
+      "sourceBytes": 1608217,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/G02.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "630dd24fac18fe6ec4762d6110e07bdc8437f46fa4fc2de8303d900c7f3eecd1",
+      "bytes": 1608217
+    },
+    {
+      "id": "G03",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "95df1cde318bba0736a3de36286b358ac0fb76dd3b1921494cd33319fe6cd814",
+      "sourceBytes": 1190132,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/G03.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "95df1cde318bba0736a3de36286b358ac0fb76dd3b1921494cd33319fe6cd814",
+      "bytes": 1190132
+    },
+    {
+      "id": "G04",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "c6340d2e2fc447311a9ed392350bf90e347576ea806794bc3dab15eb91390ff7",
+      "sourceBytes": 1150481,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/G04.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "c6340d2e2fc447311a9ed392350bf90e347576ea806794bc3dab15eb91390ff7",
+      "bytes": 1150481
+    },
+    {
+      "id": "G05",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "9e77df82ff0de7e4b498ebd92ad942a6417a9b1cee7354900d7b1f786a38d09e",
+      "sourceBytes": 1155132,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/G05.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "9e77df82ff0de7e4b498ebd92ad942a6417a9b1cee7354900d7b1f786a38d09e",
+      "bytes": 1155132
+    },
+    {
+      "id": "G06",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "fb0de0bd919bc9a48a21542104ce6f5637603fa3de0194cfe5906a74f58e363a",
+      "sourceBytes": 1048404,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/G06.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "fb0de0bd919bc9a48a21542104ce6f5637603fa3de0194cfe5906a74f58e363a",
+      "bytes": 1048404
+    },
+    {
+      "id": "G07",
+      "sourceArchive": "mockup.rar",
+      "sourceSha256": "c7176516d8125d67844fb37e9be659a454267fd27214f6219d59b99f33566862",
+      "sourceBytes": 602376,
+      "dimensions": [
+        1280,
+        720
+      ],
+      "format": "PNG",
+      "file": "mockups/G07.png",
+      "status": "VERIFIED_REFERENCE",
+      "sha256": "c7176516d8125d67844fb37e9be659a454267fd27214f6219d59b99f33566862",
+      "bytes": 602376
+    }
+  ]
+}

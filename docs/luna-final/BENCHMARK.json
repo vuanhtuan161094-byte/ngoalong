@@ -1,0 +1,13 @@
+{
+  "task": null,
+  "model": "Luna",
+  "effort": "Max",
+  "baseline_sha": null,
+  "environment": null,
+  "elapsed_seconds": null,
+  "usage_delta": null,
+  "usage_unit": null,
+  "rework_rounds": null,
+  "acceptance": null,
+  "notes": "Compare isolated same-base/task/model/effort/environment runs, same tests and visual rubric. Actual usage only. Unknown remains null."
+}

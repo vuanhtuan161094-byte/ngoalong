@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C19",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C19_render",
+      "master": {
+        "path": "source_archive/ngoalong/total_c19/motion.cjs",
+        "sha256": "d6deaa1bfc2427684f174205ba63f549aa7d390b23cf7785afd191879e7dcda5",
+        "kind": "original",
+        "provenance": "Original Canvas renderer for NgoaLong. Uses admitted C2/C3/C10/C16/C18 artwork, no third party art. Run from repository root with sharp and @napi-rs/canvas."
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c19/Motion0.webp",
+          "sha256": "bebba6a5ab71d0ebc0999ff1d7a3f03bb6205532395387ce0f3ec82d4d9ef809"
+        },
+        {
+          "path": "assets/ngoalong/total_c19/Motion1.webp",
+          "sha256": "c4f0004b2be95cf8aea504d2c79cb6256ca3ad9f33543066aea3c5cc0536ebc1"
+        },
+        {
+          "path": "assets/ngoalong/total_c19/Motion2.webp",
+          "sha256": "02aa41edab3fef34c8fb04fae1472788bb87e69e96ae992cf50904c9861ae031"
+        },
+        {
+          "path": "assets/ngoalong/total_c19/Motion3.webp",
+          "sha256": "767c72f8c391f0bc3815928d3aa96004f9203a94f759e64321ce6dbce05d0799"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c19_bindings.json",
+          "sha256": "73aa23fb854390de6698479f5e954c95aea2ef3c2beab32ad896c572e8d59f8e",
+          "token": "assets/ngoalong/total_c19/Motion0.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c19_bindings.json",
+          "sha256": "73aa23fb854390de6698479f5e954c95aea2ef3c2beab32ad896c572e8d59f8e",
+          "token": "assets/ngoalong/total_c19/Motion1.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c19_bindings.json",
+          "sha256": "73aa23fb854390de6698479f5e954c95aea2ef3c2beab32ad896c572e8d59f8e",
+          "token": "assets/ngoalong/total_c19/Motion2.webp"
+        },
+        {
+          "path": "data/ngoalong/total_c19_bindings.json",
+          "sha256": "73aa23fb854390de6698479f5e954c95aea2ef3c2beab32ad896c572e8d59f8e",
+          "token": "assets/ngoalong/total_c19/Motion3.webp"
+        }
+      ]
+    }
+  ]
+}

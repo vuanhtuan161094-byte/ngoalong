@@ -1,0 +1,337 @@
+{
+  "schema": 1,
+  "batch_id": "B03_TARGETED_SIX_20261220",
+  "stage": "accepted",
+  "assets": [
+    {
+      "id": "19",
+      "master": {
+        "path": "assets/ngoalong/troops_targeted_recovery/tier1_original_atlas.png",
+        "sha256": "b06b019ea7794b2940fc7647ec272b9065ea6fc7fdc6c9024e78da287ce566c3",
+        "kind": "original",
+        "provenance": "NEW_OWNER_AUTHORIZED_RENDER_6abade60-21a0-4563-954b-0e8bc529d3c9"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/019_idle_00.png",
+          "sha256": "44895fef55a59718ba822a06a37ca5da4b3284aa97712952b67b5e893c124a0c"
+        },
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/019_attack_contact.png",
+          "sha256": "4431e8a02658791179ad50123717794aa8ce0a12b12ee6de30f7495a59c42f64"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/manifest.json",
+          "sha256": "97fc58328288f6367ce9958950ae940d6af92664f015c59ccaa65740523bbf1f",
+          "token": "\"id\": \"19\""
+        }
+      ],
+      "runtime": {
+        "screenshot": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/19-attack.png",
+          "sha256": "9444bcc81e77bb0b1745d36d9f087cda78955bfdfb0e170624d6a05466c937ce"
+        },
+        "receipt": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/receipts/19.json",
+          "sha256": "ae8864cfccf0156f645bc18d569d8d86aab9195654378b3d3c7c0f3df9e384c8"
+        },
+        "pose_screenshots": [
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/19-idle.png",
+            "sha256": "0e98ab4bad0b8ef7755348cc789efdb0d24f7c3268c7bcfeb18dff461e1db0ff",
+            "pose": "idle_00",
+            "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          },
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/19-attack.png",
+            "sha256": "9444bcc81e77bb0b1745d36d9f087cda78955bfdfb0e170624d6a05466c937ce",
+            "pose": "attack_contact",
+            "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          }
+        ]
+      }
+    },
+    {
+      "id": "21",
+      "master": {
+        "path": "assets/ngoalong/troops_targeted_recovery/tier1_original_atlas.png",
+        "sha256": "b06b019ea7794b2940fc7647ec272b9065ea6fc7fdc6c9024e78da287ce566c3",
+        "kind": "original",
+        "provenance": "NEW_OWNER_AUTHORIZED_RENDER_6abade60-21a0-4563-954b-0e8bc529d3c9"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/021_idle_00.png",
+          "sha256": "fb9505dd4f858d405d7e4679661159495950aaf5bf2b6569dc0e3e4602fed77c"
+        },
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/021_attack_contact.png",
+          "sha256": "fa682c76c10073c65ec9f04a3625ab9c228059265b37ea9d5e3586d1acca4527"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/manifest.json",
+          "sha256": "97fc58328288f6367ce9958950ae940d6af92664f015c59ccaa65740523bbf1f",
+          "token": "\"id\": \"21\""
+        }
+      ],
+      "runtime": {
+        "screenshot": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/21-attack.png",
+          "sha256": "67d88a88bba642189d011668f333a2b44748e8b2fad43c23a1ad94773def2e35"
+        },
+        "receipt": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/receipts/21.json",
+          "sha256": "6043d79c5bd8128d615de37f612866acf0ab08e9568fd76519fe9f25af928426"
+        },
+        "pose_screenshots": [
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/21-idle.png",
+            "sha256": "6c2b11463251998aae3dd7065c27ec23a97b6ca764a84d8ca9005cf4ba3d173f",
+            "pose": "idle_00",
+            "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          },
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/21-attack.png",
+            "sha256": "67d88a88bba642189d011668f333a2b44748e8b2fad43c23a1ad94773def2e35",
+            "pose": "attack_contact",
+            "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          }
+        ]
+      }
+    },
+    {
+      "id": "22",
+      "master": {
+        "path": "assets/ngoalong/troops_targeted_recovery/tier1_original_atlas.png",
+        "sha256": "b06b019ea7794b2940fc7647ec272b9065ea6fc7fdc6c9024e78da287ce566c3",
+        "kind": "original",
+        "provenance": "NEW_OWNER_AUTHORIZED_RENDER_6abade60-21a0-4563-954b-0e8bc529d3c9"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/022_idle_00.png",
+          "sha256": "a213bcb878138ca4ecfc92bd6578da167335a481184661836b4c74097ea3c00f"
+        },
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/022_attack_contact.png",
+          "sha256": "4fd00f432b131cb00e2e8a20f80708e6699b7f83349ee89f7e92d8903e9aa453"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/manifest.json",
+          "sha256": "97fc58328288f6367ce9958950ae940d6af92664f015c59ccaa65740523bbf1f",
+          "token": "\"id\": \"22\""
+        }
+      ],
+      "runtime": {
+        "screenshot": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/22-attack.png",
+          "sha256": "db0a76b78eed660fbee55ee2e0c3da0d90f267281b6c67d2889b8eada204ca13"
+        },
+        "receipt": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/receipts/22.json",
+          "sha256": "f2840c58633d351031866524443a61bff17a6a746e662a2a5dbcdd905175f3a0"
+        },
+        "pose_screenshots": [
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/22-idle.png",
+            "sha256": "4cc3c1baea6b46757a1c5690461bcb5deb75b1de9daac3a0e5305645c4e732d1",
+            "pose": "idle_00",
+            "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          },
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/22-attack.png",
+            "sha256": "db0a76b78eed660fbee55ee2e0c3da0d90f267281b6c67d2889b8eada204ca13",
+            "pose": "attack_contact",
+            "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          }
+        ]
+      }
+    },
+    {
+      "id": "447",
+      "master": {
+        "path": "assets/ngoalong/troops_targeted_recovery/tier7_recovered_atlas.png",
+        "sha256": "0700e3c68e5af1df2e46eead99e55b1e7a0f7442175d6f3667f13382caddd990",
+        "kind": "original",
+        "provenance": "RECOVERED_EXISTING_ATLAS_FROM_Downloads_20261219_original_recovery.zip"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/447_idle_00.png",
+          "sha256": "a929a00ac04d868563eb61090d98604420ddd54069b9506126ccb622b5a2bfa8"
+        },
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/447_attack_contact.png",
+          "sha256": "d2e9f3c9aa72668f8d8d3a78dca1e13d73108636b7d25b3c2e2972290824a978"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/manifest.json",
+          "sha256": "97fc58328288f6367ce9958950ae940d6af92664f015c59ccaa65740523bbf1f",
+          "token": "\"id\": \"447\""
+        }
+      ],
+      "runtime": {
+        "screenshot": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/447-attack.png",
+          "sha256": "69bd1b1a3572a81ed1ef2f5f6a16a90b5bec3a197c51e3a1b9d1669feac01484"
+        },
+        "receipt": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/receipts/447.json",
+          "sha256": "bf30e8becb589e75721c4500390ae69e922e8cd775405bc203830a3753ebfeeb"
+        },
+        "pose_screenshots": [
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/447-idle.png",
+            "sha256": "9f944975ba39bd35920e17b8d37500d03d04056f90f298b0950ea2df6c00fbda",
+            "pose": "idle_00",
+            "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          },
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/447-attack.png",
+            "sha256": "69bd1b1a3572a81ed1ef2f5f6a16a90b5bec3a197c51e3a1b9d1669feac01484",
+            "pose": "attack_contact",
+            "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          }
+        ]
+      }
+    },
+    {
+      "id": "448",
+      "master": {
+        "path": "assets/ngoalong/troops_targeted_recovery/tier7_recovered_atlas.png",
+        "sha256": "0700e3c68e5af1df2e46eead99e55b1e7a0f7442175d6f3667f13382caddd990",
+        "kind": "original",
+        "provenance": "RECOVERED_EXISTING_ATLAS_FROM_Downloads_20261219_original_recovery.zip"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/448_idle_00.png",
+          "sha256": "a5045f348f9ae9a58b582db788aad3b9a5c8a1dd274ec357cc9ca5d788556363"
+        },
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/448_attack_contact.png",
+          "sha256": "a7aaa148a502366037df0997752d0f24540f157827fafe63f2084b10fe2c589a"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/manifest.json",
+          "sha256": "97fc58328288f6367ce9958950ae940d6af92664f015c59ccaa65740523bbf1f",
+          "token": "\"id\": \"448\""
+        }
+      ],
+      "runtime": {
+        "screenshot": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/448-attack.png",
+          "sha256": "89903ce8e911deafae98857a7edb5afa0972300bb6531d513e3814c04f939d4b"
+        },
+        "receipt": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/receipts/448.json",
+          "sha256": "138c738e1a0353cbae462a8bae2fc22fe0800d554b498a8cf363d6fc3b6d4884"
+        },
+        "pose_screenshots": [
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/448-idle.png",
+            "sha256": "4a76c38ca7739065164b0689144c75c19c6ba32100cb88167954a1b853fb7ea3",
+            "pose": "idle_00",
+            "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          },
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/448-attack.png",
+            "sha256": "89903ce8e911deafae98857a7edb5afa0972300bb6531d513e3814c04f939d4b",
+            "pose": "attack_contact",
+            "build_commit": "c8eb1dbb69e39acbdedcbb4f12feefdb0cf56316",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          }
+        ]
+      }
+    },
+    {
+      "id": "67",
+      "master": {
+        "path": "assets/ngoalong/infantry_r11/sprites/attack/lang_tu_si.png",
+        "sha256": "b59a1391a0efc768de890326d13fcb453288ab547a43ba4ab93a98c85c8816de",
+        "kind": "original",
+        "provenance": "R11 project original source PNG preserved unchanged; exact detached-region cleanup only"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/067_attack_contact_cleaned.png",
+          "sha256": "961fd5ee5e29d9f1a8f498facf4f760bcde37e097287205489cebbed280a3a5d"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "assets/ngoalong/troops_targeted_recovery/manifest.json",
+          "sha256": "97fc58328288f6367ce9958950ae940d6af92664f015c59ccaa65740523bbf1f",
+          "token": "\"id\": \"67\""
+        }
+      ],
+      "runtime": {
+        "screenshot": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/67-attack.png",
+          "sha256": "28a36034ead8adfac8541676f2daa18c84e0e05edb26293199360875baf72f9a"
+        },
+        "receipt": {
+          "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/receipts/67.json",
+          "sha256": "f752b9666ed86a8058a7611f03cc7663f07a947610acbffccff6c6231ec01f32"
+        },
+        "pose_screenshots": [
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/67-idle.png",
+            "sha256": "efdcde95e4dadc26e3e38d1966a0fcf6e7e712a7578e6e0b3e173be18c7300b3",
+            "pose": "idle_00",
+            "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          },
+          {
+            "path": "qa/troop-runtime/B03_TARGETED_SIX_20261220/67-attack.png",
+            "sha256": "28a36034ead8adfac8541676f2daa18c84e0e05edb26293199360875baf72f9a",
+            "pose": "attack_contact",
+            "build_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d",
+            "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44"
+          }
+        ]
+      }
+    }
+  ],
+  "runtime_acceptance": {
+    "ci900_run_id": 50705794676,
+    "final_capture_commit": "c8eb1dbb69e39acbdedcbb4f12feefdb0cf56316",
+    "canonical_sha256": "e7f4e7165683265b61b06dbe7c9cd1d5a1250b99ae88c43a42e583128a014f44",
+    "runtime_pose_screenshots": 12,
+    "reused_ci900_screenshots": 11,
+    "new_screenshots": 1,
+    "new_capture": "ID448 attack_contact",
+    "mapping_coverage": {
+      "schema": 1,
+      "result": "PASS",
+      "catalogue_rows": 225,
+      "unique_troop_ids": 225,
+      "unique_model_ids": 225,
+      "all_bindings": "original-source-id",
+      "ledger_path": "docs/art/troop_sprite_recovery_20261214.json",
+      "ledger_sha256": "35fdd5365ab4a6500c6e03c53c2ba867f01b58cb11a7d0a67405b62676b2d4fd",
+      "runtime_readiness": "originalChibiReady() requires all 225 decoded source identities",
+      "source_runtime_run_id": 50705794676,
+      "source_runtime_commit": "7e8d9dccfd828c44ca5fc97f108cba8d9a532a4d"
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "batch_id": "NL_TOTAL_C17",
+  "stage": "admitted",
+  "assets": [
+    {
+      "id": "C17_ACADEMY",
+      "master": {
+        "path": "source_archive/ngoalong/total_c17/ACADEMY.png",
+        "sha256": "20a79b63b7ac8794fb3b2d51d1b0c25ba95ed7c2e4ad59482475a92ccd7b0951",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, ACADEMY"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c17/ACADEMY.webp",
+          "sha256": "2fd9792fc6920317a9fac0fbf53505a5771a6e4ba096902c1e45156c5131d49c"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c17_bindings.json",
+          "token": "assets/ngoalong/total_c17/ACADEMY.webp",
+          "sha256": "a6d0a5278459230284f723ff457717c4859d7944cf5bcc59211057766edc59d9"
+        }
+      ]
+    },
+    {
+      "id": "C17_ARENA",
+      "master": {
+        "path": "source_archive/ngoalong/total_c17/ARENA.png",
+        "sha256": "649f7115c534e157e9b0e8b9a36c963cb8963614fa77fb73d12552ae0be68fbd",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, ARENA"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c17/ARENA.webp",
+          "sha256": "623834feacb5c728dfec8b18f0ebe2ccd6908abd8fa500756e3c21eff3d634be"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c17_bindings.json",
+          "token": "assets/ngoalong/total_c17/ARENA.webp",
+          "sha256": "a6d0a5278459230284f723ff457717c4859d7944cf5bcc59211057766edc59d9"
+        }
+      ]
+    },
+    {
+      "id": "C17_TOWER",
+      "master": {
+        "path": "source_archive/ngoalong/total_c17/TOWER.png",
+        "sha256": "c8b74c5d2283a60f60f754d57faad79ba9b1c835782b09065a3d7c3e6a1e03a4",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, TOWER"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c17/TOWER.webp",
+          "sha256": "e8bb6671067240c8111ac19918c3c4f0dca627ce24a054b3ee755048b687121d"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c17_bindings.json",
+          "token": "assets/ngoalong/total_c17/TOWER.webp",
+          "sha256": "a6d0a5278459230284f723ff457717c4859d7944cf5bcc59211057766edc59d9"
+        }
+      ]
+    },
+    {
+      "id": "C17_WORKSHOP",
+      "master": {
+        "path": "source_archive/ngoalong/total_c17/WORKSHOP.png",
+        "sha256": "2897b4968c3cbb4bd32356c5b95c90ce51fa25024e4140a4d97be7c7b6a7316b",
+        "kind": "original",
+        "provenance": "Original ImageGen for NgoaLong PR1, WORKSHOP"
+      },
+      "derivatives": [
+        {
+          "path": "assets/ngoalong/total_c17/WORKSHOP.webp",
+          "sha256": "c12e602963fed13cb98a974a597f77ac32a8f2b73055cd528f86dbd32266d895"
+        }
+      ],
+      "bindings": [
+        {
+          "path": "data/ngoalong/total_c17_bindings.json",
+          "token": "assets/ngoalong/total_c17/WORKSHOP.webp",
+          "sha256": "a6d0a5278459230284f723ff457717c4859d7944cf5bcc59211057766edc59d9"
+        }
+      ]
+    }
+  ]
+}

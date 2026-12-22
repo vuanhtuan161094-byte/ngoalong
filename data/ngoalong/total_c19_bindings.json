@@ -1,0 +1,404 @@
+{
+  "schema": 1,
+  "stage": "rendered",
+  "columns": 12,
+  "cell": 160,
+  "clips": [
+    {
+      "id": "A01",
+      "name": "Kiếm trảm",
+      "file": "assets/ngoalong/total_c19/Motion0.webp",
+      "firstFrame": 0,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 0
+    },
+    {
+      "id": "A02",
+      "name": "Đao trảm",
+      "file": "assets/ngoalong/total_c19/Motion0.webp",
+      "firstFrame": 12,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 7
+    },
+    {
+      "id": "A03",
+      "name": "Thương đâm",
+      "file": "assets/ngoalong/total_c19/Motion0.webp",
+      "firstFrame": 24,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 2
+    },
+    {
+      "id": "A04",
+      "name": "Phương thiên kích",
+      "file": "assets/ngoalong/total_c19/Motion0.webp",
+      "firstFrame": 36,
+      "frames": 12,
+      "source": "10/MYTH",
+      "index": 4
+    },
+    {
+      "id": "A06",
+      "name": "Song đao",
+      "file": "assets/ngoalong/total_c19/Motion0.webp",
+      "firstFrame": 48,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 1
+    },
+    {
+      "id": "A07",
+      "name": "Tên bay",
+      "file": "assets/ngoalong/total_c19/Motion0.webp",
+      "firstFrame": 60,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 5
+    },
+    {
+      "id": "A11",
+      "name": "Kỵ binh xung phong",
+      "file": "assets/ngoalong/total_c19/Motion0.webp",
+      "firstFrame": 72,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 6
+    },
+    {
+      "id": "A14",
+      "name": "Thuẫn kích",
+      "file": "assets/ngoalong/total_c19/Motion0.webp",
+      "firstFrame": 84,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 20
+    },
+    {
+      "id": "A16",
+      "name": "Va chạm giáp",
+      "file": "assets/ngoalong/total_c19/Motion0.webp",
+      "firstFrame": 96,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 15
+    },
+    {
+      "id": "B01",
+      "name": "Hỏa cầu",
+      "file": "assets/ngoalong/total_c19/Motion0.webp",
+      "firstFrame": 108,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 0
+    },
+    {
+      "id": "B02",
+      "name": "Hỏa long",
+      "file": "assets/ngoalong/total_c19/Motion0.webp",
+      "firstFrame": 120,
+      "frames": 12,
+      "source": "10/MYTH",
+      "index": 1
+    },
+    {
+      "id": "B03",
+      "name": "Hỏa vũ",
+      "file": "assets/ngoalong/total_c19/Motion1.webp",
+      "firstFrame": 0,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 1
+    },
+    {
+      "id": "B04",
+      "name": "Biển lửa",
+      "file": "assets/ngoalong/total_c19/Motion1.webp",
+      "firstFrame": 12,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 2
+    },
+    {
+      "id": "B05",
+      "name": "Thủy long",
+      "file": "assets/ngoalong/total_c19/Motion1.webp",
+      "firstFrame": 24,
+      "frames": 12,
+      "source": "3/AURA",
+      "index": 7
+    },
+    {
+      "id": "B06",
+      "name": "Băng tiễn",
+      "file": "assets/ngoalong/total_c19/Motion1.webp",
+      "firstFrame": 36,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 3
+    },
+    {
+      "id": "B08",
+      "name": "Thủy triều",
+      "file": "assets/ngoalong/total_c19/Motion1.webp",
+      "firstFrame": 48,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 12
+    },
+    {
+      "id": "B09",
+      "name": "Lôi kích",
+      "file": "assets/ngoalong/total_c19/Motion1.webp",
+      "firstFrame": 60,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 8
+    },
+    {
+      "id": "B10",
+      "name": "Lôi cầu",
+      "file": "assets/ngoalong/total_c19/Motion1.webp",
+      "firstFrame": 72,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 4
+    },
+    {
+      "id": "B11",
+      "name": "Liên hoàn lôi",
+      "file": "assets/ngoalong/total_c19/Motion1.webp",
+      "firstFrame": 84,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 5
+    },
+    {
+      "id": "B12",
+      "name": "Lôi trận",
+      "file": "assets/ngoalong/total_c19/Motion1.webp",
+      "firstFrame": 96,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 6
+    },
+    {
+      "id": "B13",
+      "name": "Độc vụ",
+      "file": "assets/ngoalong/total_c19/Motion1.webp",
+      "firstFrame": 108,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 7
+    },
+    {
+      "id": "B14",
+      "name": "Độc bạo",
+      "file": "assets/ngoalong/total_c19/Motion1.webp",
+      "firstFrame": 120,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 8
+    },
+    {
+      "id": "B15",
+      "name": "Ám kích",
+      "file": "assets/ngoalong/total_c19/Motion2.webp",
+      "firstFrame": 0,
+      "frames": 12,
+      "source": "10/MYTH",
+      "index": 7
+    },
+    {
+      "id": "B16",
+      "name": "Nguyền rủa",
+      "file": "assets/ngoalong/total_c19/Motion2.webp",
+      "firstFrame": 12,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 9
+    },
+    {
+      "id": "C01",
+      "name": "Hồi máu",
+      "file": "assets/ngoalong/total_c19/Motion2.webp",
+      "firstFrame": 24,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 21
+    },
+    {
+      "id": "C02",
+      "name": "Hút máu",
+      "file": "assets/ngoalong/total_c19/Motion2.webp",
+      "firstFrame": 36,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 10
+    },
+    {
+      "id": "C03",
+      "name": "Khiên bảo hộ",
+      "file": "assets/ngoalong/total_c19/Motion2.webp",
+      "firstFrame": 48,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 20
+    },
+    {
+      "id": "C05",
+      "name": "Tăng sĩ khí",
+      "file": "assets/ngoalong/total_c19/Motion2.webp",
+      "firstFrame": 60,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 19
+    },
+    {
+      "id": "C06",
+      "name": "Giảm sĩ khí",
+      "file": "assets/ngoalong/total_c19/Motion2.webp",
+      "firstFrame": 72,
+      "frames": 12,
+      "source": "16/STATE2",
+      "index": 11
+    },
+    {
+      "id": "C08",
+      "name": "Cuồng nộ",
+      "file": "assets/ngoalong/total_c19/Motion2.webp",
+      "firstFrame": 84,
+      "frames": 12,
+      "source": "2/STATE",
+      "index": 8
+    },
+    {
+      "id": "C11",
+      "name": "Thiêu đốt",
+      "file": "assets/ngoalong/total_c19/Motion2.webp",
+      "firstFrame": 96,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 10
+    },
+    {
+      "id": "C12",
+      "name": "Trúng độc",
+      "file": "assets/ngoalong/total_c19/Motion2.webp",
+      "firstFrame": 108,
+      "frames": 12,
+      "source": "16/STATE2",
+      "index": 10
+    },
+    {
+      "id": "C13",
+      "name": "Choáng",
+      "file": "assets/ngoalong/total_c19/Motion2.webp",
+      "firstFrame": 120,
+      "frames": 12,
+      "source": "2/STATE",
+      "index": 0
+    },
+    {
+      "id": "C14",
+      "name": "Hỗn loạn",
+      "file": "assets/ngoalong/total_c19/Motion3.webp",
+      "firstFrame": 0,
+      "frames": 12,
+      "source": "2/STATE",
+      "index": 1
+    },
+    {
+      "id": "D01",
+      "name": "Thanh Long",
+      "file": "assets/ngoalong/total_c19/Motion3.webp",
+      "firstFrame": 12,
+      "frames": 12,
+      "source": "3/AURA",
+      "index": 0
+    },
+    {
+      "id": "D02",
+      "name": "Hỏa Phượng",
+      "file": "assets/ngoalong/total_c19/Motion3.webp",
+      "firstFrame": 24,
+      "frames": 12,
+      "source": "3/AURA",
+      "index": 1
+    },
+    {
+      "id": "D05",
+      "name": "Vạn Kiếm",
+      "file": "assets/ngoalong/total_c19/Motion3.webp",
+      "firstFrame": 36,
+      "frames": 12,
+      "source": "3/AURA",
+      "index": 5
+    },
+    {
+      "id": "D06",
+      "name": "Thần Thương",
+      "file": "assets/ngoalong/total_c19/Motion3.webp",
+      "firstFrame": 48,
+      "frames": 12,
+      "source": "3/AURA",
+      "index": 4
+    },
+    {
+      "id": "D07",
+      "name": "Thiên Kích",
+      "file": "assets/ngoalong/total_c19/Motion3.webp",
+      "firstFrame": 60,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 11
+    },
+    {
+      "id": "D08",
+      "name": "Cự Chùy",
+      "file": "assets/ngoalong/total_c19/Motion3.webp",
+      "firstFrame": 72,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 12
+    },
+    {
+      "id": "D09",
+      "name": "Bát Quái",
+      "file": "assets/ngoalong/total_c19/Motion3.webp",
+      "firstFrame": 84,
+      "frames": 12,
+      "source": "10/CORE",
+      "index": 15
+    },
+    {
+      "id": "D12",
+      "name": "Thiên Trận",
+      "file": "assets/ngoalong/total_c19/Motion3.webp",
+      "firstFrame": 96,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 13
+    },
+    {
+      "id": "D13",
+      "name": "Linh pháo",
+      "file": "assets/ngoalong/total_c19/Motion3.webp",
+      "firstFrame": 108,
+      "frames": 12,
+      "source": "18/ELEMENT",
+      "index": 14
+    },
+    {
+      "id": "D15",
+      "name": "Thần thú xung kích",
+      "file": "assets/ngoalong/total_c19/Motion3.webp",
+      "firstFrame": 120,
+      "frames": 12,
+      "source": "3/AURA",
+      "index": 2
+    }
+  ]
+}
