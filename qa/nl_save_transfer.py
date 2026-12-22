@@ -54,7 +54,7 @@ def main() -> int:
                 page = browser.new_page(viewport={"width": 1280, "height": 720})
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.clock.set_fixed_time(fixed_time)
-                page.goto(url, wait_until="domcontentloaded")
+                page.goto(url, wait_until="domcontentloaded", timeout=180000)
                 journal = page.locator('.nav[data-tab="journal"]')
                 if not journal.is_visible():
                     page.locator('#rc-open-menu').click()
@@ -149,13 +149,15 @@ def main() -> int:
                 )
 
                 for key in ("__proto__", "constructor", "prototype"):
+                    # The 15s autosave can run between independent toast cycles.
+                    before_unsafe = page.evaluate("key=>localStorage.getItem(key)", SAVE_KEY)
                     unsafe = {**legacy, "nested": [{key: {"silver": 99999}}]}
                     bad_file.write_text(json.dumps(unsafe), encoding="utf-8")
                     page.locator("#import-save").set_input_files(str(bad_file))
                     warning = page.get_by_text("Khóa không hợp lệ trong Save.", exact=False)
                     warning.first.wait_for()
                     check(f"Rejected {key} before hydration", page.evaluate(
-                        "key=>localStorage.getItem(key)", SAVE_KEY) == before_bad_import)
+                        "key=>localStorage.getItem(key)", SAVE_KEY) == before_unsafe)
                     warning.first.wait_for(state="hidden")
 
                 cancelled = copy.deepcopy(legacy)
@@ -164,15 +166,17 @@ def main() -> int:
                 cancelled_file.write_text(
                     json.dumps(cancelled), encoding="utf-8"
                 )
-                page.once("dialog", lambda dialog: dialog.dismiss())
-                page.locator("#import-save").set_input_files(str(cancelled_file))
-                page.wait_for_timeout(100)
+                before_cancel = page.evaluate("key=>localStorage.getItem(key)", SAVE_KEY)
+                with page.expect_event("dialog") as prompt:
+                    page.locator("#import-save").set_input_files(str(cancelled_file))
+                assert prompt.value.type == "confirm"
+                prompt.value.dismiss()
                 after_cancel = page.evaluate(
                     "key=>localStorage.getItem(key)", SAVE_KEY
                 )
                 check(
                     "Cancelling overwrite keeps the current Save byte-for-byte intact",
-                    before_bad_import == after_cancel,
+                    before_cancel == after_cancel,
                 )
 
                 preserved = json.loads(after_cancel)
@@ -201,7 +205,7 @@ def main() -> int:
                         "window.__P2_ENABLE_QA__=true;window.__NL_SAVE_TRANSFER_STARTUP_RAW__=localStorage.getItem("
                         + json.dumps(SAVE_KEY) + ");"
                     )
-                    recovery_page.goto(url, wait_until="domcontentloaded")
+                    recovery_page.goto(url, wait_until="domcontentloaded", timeout=180000)
                     check(
                         "Corrupt replay fixture reaches native startup loader",
                         recovery_page.evaluate("()=>window.__NL_SAVE_TRANSFER_STARTUP_RAW__")

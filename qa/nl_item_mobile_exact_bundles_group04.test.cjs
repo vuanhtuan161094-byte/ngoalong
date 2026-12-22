@@ -67,8 +67,10 @@ test('source-exact bundles buy and settle into awakening and commander progressi
   state=ok(engine.use(state,row.id,'qa:exact-source-use:'+row.sourceId));
   if(row.sourceId==='458')assert.deepEqual(state.nlContentC.mobileHeroMaterials,{'Trân Châu':20,'Ngọc Bôi':10,'Kim Lô':3});
   else{
-   assert.equal(state.nlContentC.mobileCommanderLevel,11);
-   assert.equal(state.nlContentC.mobileCommanderXp,800);
+   // The starting 800 XP also rolls over. Levels 10..19 cost 150..195.
+   const spent=Array.from({length:10},(_,i)=>150+5*i).reduce((a,b)=>a+b,0);
+   assert.equal(state.nlContentC.mobileCommanderLevel,20);
+   assert.equal(state.nlContentC.mobileCommanderXp,800+1000-spent);
   }
   assert.equal(state.nlItemsV1.stacks[row.id],undefined);
   assert.equal(state.version,5);

@@ -49,7 +49,8 @@ test('C upgrade display accurately reports costs and affordability',()=>{
   let state=fresh();
   state=inv.buy(state,'mdt-equip02-1','buy:test').state;
   const markup=ui.makeView({...pack,rules},inv,state,'liu');
-  assert.match(markup,/Cường hóa · 350 bạc \/ 105 sắt/);
+  assert.match(markup,/<button data-nli-action="reinforce"[^>]*title="Đến cấp 2 · 350 bạc \/ 105 sắt"[^>]*>Cường hóa<\/button>/);
+  assert.match(markup,/<div class="d01-reinforce-quote">Cấp 1 → 2 \/ 12 · 350 bạc \/ 105 sắt/);
   assert.match(markup,/Tinh luyện · 600 bạc \/ 2 tinh khoáng/);
   assert.match(markup,/Chưa đủ điều kiện tinh luyện/);
   assert.match(markup,/data-nli-action="refine"[^>]*disabled/);
