@@ -1,16 +1,16 @@
 {
   "product": "Mưu Định Tam Quốc",
-  "status": "B03_OPEN_TARGETED_SIX_RECOVERY",
+  "status": "B_G_UI_FOCUSED_CLOSED_TROOP_LOCKED",
   "branch": "feature/ngoalong-v1-complete",
   "save": 5,
   "combat": "P2",
   "target": "Web 1280x720; one offline HTML",
-  "art": "Existing source first; owner authorized new render for missing IDs 19/21/22 only; native visual acceptance pending",
-  "current_screen": "Targeted six troop native image integration",
-  "acceptance": "Targeted source candidate, not exact runtime accepted. Prior CI882 225/225 mapping PASS historical.",
+  "art": "225 troop master mappings locked; no new asset production or further UI polish absent owner request or concrete regression.",
+  "current_screen": "B–G UI production closed (35/35 focused technical screens)",
+  "acceptance": "CI930 SUCCESS: 25 exact 1280x720 runtime PNGs reviewed; D/E/F/G 35/35 scoped checks including C04; prior B/C evidence inherited. Focused closure only, commercial parity and full release not certified.",
   "known_full_regression": "CI882 focused FAIL: data/guide/ID18 list/city-subviews. No release.",
   "benchmark": "MOBILE_PRIMARY",
-  "notes": "Current production evidence is in recovery_20261220; prior economy and release facts are historical, not current visual acceptance.",
+  "notes": "CI930 exact code fe4c1521d6571082556e20c8dfa055a4dff4ca65; artifact 17500502434; index SHA256 f569534766b40963039b9f417582beae2e1c53fdc6c292efc4a8f5fd775d44cc. Historical canonical release pointers preserved; focused evidence is not a player release. See NEXT_TASK.",
   "canonical_candidate": {
     "code_sha": "21e7ab7a4f0d317a3821ed88d35e142f3ffc2784",
     "sha256": "096d4e088b1be18f542c7761b0a17d203d462a67237224b73ca812f5cc2a2cbd",
@@ -29,7 +29,7 @@
     ],
     "single_html": "index.html",
     "history": "not player releases",
-    "current_recovery": "B03_OPEN_TARGETED_SIX_RECOVERY"
+    "current_recovery": "B_G_UI_FOCUSED_CLOSED_TROOP_LOCKED"
   },
   "original_chibi": {
     "source_repo": "vuanhtuan161094-byte/Heoofgaia",
