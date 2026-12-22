@@ -21,16 +21,20 @@ def capture_pose(page,sid,actual,dest):
   page.wait_for_function(ready,arg=[sid,actual],timeout=15000)
   # Freeze the native preview clock at attack_contact. The renderer's 120 ms
   # paint timer may continue, but every repaint now uses the same pose/frame.
-  frozen=page.evaluate("""()=>{const n=performance.now();Object.defineProperty(performance,'now',{configurable:true,value:()=>n});return n;}""")
-  before=page.evaluate(ready,[sid,actual])
-  if not before:continue
-  raw=page.screenshot(full_page=False,scale="css")
-  after=page.evaluate(ready,[sid,actual])
-  if before!=after:continue
-  with Image.open(io.BytesIO(raw)) as img:
-   assert img.size==(1280,720),img.size
-  dest.write_bytes(raw)
-  return {**before,"frozen_performance_ms":round(frozen,3),"screenshot_bytes":len(raw)}
+  frozen=page.evaluate("""()=>{const n=performance.now();if(Object.prototype.hasOwnProperty.call(performance,'now'))throw Error('preview clock already overridden');Object.defineProperty(performance,'now',{configurable:true,value:()=>n});return n;}""")
+  try:
+   before=page.evaluate(ready,[sid,actual])
+   if not before:continue
+   raw=page.screenshot(full_page=False,scale="css")
+   after=page.evaluate(ready,[sid,actual])
+   if before!=after:continue
+   with Image.open(io.BytesIO(raw)) as img:
+    assert img.size==(1280,720),img.size
+   dest.write_bytes(raw)
+   return {**before,"frozen_performance_ms":round(frozen,3),"screenshot_bytes":len(raw)}
+  finally:
+   # A freeze is local to one capture, never to the subsequent native pose.
+   page.evaluate("()=>{delete performance.now;}")
  raise AssertionError(f"B03 screenshot frame changed after preview-clock freeze: {sid} {actual}")
 def capture_targeted_six(page,before):
  search=page.locator('.nl-a02-catalog [data-nlc-mobile-troop-search]')

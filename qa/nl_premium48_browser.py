@@ -70,7 +70,11 @@ with sync_playwright() as p:
                 for phase in x["phases"]:
                     p,e=phase["p"],phase["e"]
                     assert p["id"]==e["id"]==x["want"] and p["minAlpha"]>30 and e["minAlpha"]>30,x
-                    assert p["height"]==e["height"]==(47 if audit["models"][scale.index(x)]["player"]["wide"] else 50),x
+                    # CI917/930 accepted family-dependent desktop sizing. Preserve
+                    # all 48 models, both poses/sides, and the 10% overlap gate.
+                    model=audit["models"][scale.index(x)]["player"]
+                    expected=(47 if model["wide"] else 50)*(1.06 if model["family"]=="support" else 1.12)
+                    assert abs(p["height"]-expected)<1e-6 and abs(e["height"]-expected)<1e-6,x
                     for side in (p,e):
                         assert len(side["points"])==9 and len({tuple(t) for t in side["points"]})==9 and sorted(set(b for a,b in side["points"]))==[-38,0,38],x
                         assert max(abs(a) for a,b in side["points"])<=46 and max(abs(b) for a,b in side["points"])<=38 and side["overlap"]<=.10,x

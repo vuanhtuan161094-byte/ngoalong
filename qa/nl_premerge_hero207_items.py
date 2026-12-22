@@ -47,18 +47,27 @@ def run():
   page.evaluate("g=>window.__P2_QA__.setGame(g)",game)
   page.locator('.nav[data-tab="heroes"]').click()
   open_tavern(page)
-  # This fixture uses the established stage-1 project route, not the source NPC route.
-  page.locator('[data-nl-recruit-method]').select_option('legacy')
+  # Historical stage 1 alone cannot unlock a canonical NPC-source recruit.
+  # Reuse the isolated eligibility fixture from the accepted Hero207 gate.
+  quote=page.evaluate("(id)=>window.__NL_MOBILE_RECRUIT__.sourceQuote(id)",key)
+  assert quote and quote["npcGate"] and quote["method"]=="story",quote
+  check("legacy stage 1 cannot bypass the canonical source NPC gate",not quote["ready"] and not page.evaluate("(id)=>window.__NL_HERO207_QA__.recruit(id)",key))
+  quote=page.evaluate("""id=>{const q=__NL_MOBILE_RECRUIT__.sourceQuote(id),g=__P2_QA__.getGame();g.nlContentC.cleared[q.npcGate.npcId]=true;g.lastTick=Date.now()+86400000;__P2_QA__.setGame(g);return __NL_MOBILE_RECRUIT__.sourceQuote(id);}""",key)
+  assert quote["ready"],quote
+  open_tavern(page)
+  page.locator('[data-nl-recruit-method]').select_option('source')
   search=page.locator('[data-nl-recruit-query]')
   search.fill(key);page.locator('[data-nl-recruit-search]').click()
   candidate=page.locator('[data-nl-unified-recruit-id="'+key+'"]')
+  candidate.wait_for(state="visible",timeout=15000)
   check("candidate appears in real Heroes UI",candidate.count()==1 and candidate.is_enabled())
+  assert candidate.is_enabled(),quote
   before=state(page)
   candidate.click()
   confirmation=page.locator('[data-rc-recruit-success-close]:visible')
   if confirmation.count():confirmation.first.click()
   hired=state(page)
-  check("real Heroes UI recruits exactly one new hero and charges once",key in hired["roster"] and key not in before["roster"] and before["silver"]-hired["silver"]==PACK["heroes"]["hero207Unlocks"][key]["silverCost"])
+  check("real Heroes UI recruits exactly one new hero and charges once",key in hired["roster"] and key not in before["roster"] and before["silver"]-hired["silver"]==quote["silver"])
   page.locator('.nav[data-tab="equipment"]').click()
   owner=visible_window(page,"[data-nli-hero]")
   check("new Hero207 is available in Group04 equipment owner selector",owner.count()==1 and key in owner.locator("option").evaluate_all("(opts)=>opts.map(o=>o.value)"))
