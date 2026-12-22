@@ -28,6 +28,7 @@ def apply_save_storage(source):
         anchor="function nlDecodeSavedReports(record){"
         if source.count(anchor)!=1:raise ValueError("R10 decode anchor drift")
         source=source.replace(anchor,codec+"\n"+anchor,1)
+    source=source.replace("value=nlParseSave(raw);","value=JSON.parse(raw);",1)
     # Also accept an HTML already assembled by the previous R10 builder.
     source=source.replace("try{return nlDecodeSavedReports(value);}catch(e){\n  // Keep the original raw archive", "try{return nlLeanSaveRecord(nlDecodeSavedReports(value));}catch(e){\n  // Keep the original raw archive",1)
     source=source.replace("nlSaveBlockedRaw:JSON.stringify(game,null,2);let blob", "nlSaveBlockedRaw:JSON.stringify(nlLeanSaveRecord(game),null,2);let blob",1)
@@ -107,4 +108,7 @@ def apply_save_storage(source):
         raise ValueError("R10.1 report renderer anchor drift")
     a=source.index(start);b=source.index(end,a)
     source=source[:a]+"function renderReplays(){return nlLeanRenderReports();}\n"+source[b:]
+    source=change(source,"value=JSON.parse(raw);","value=nlParseSave(raw);","guard local save")
+    source=change(source,"validateSaveImport(JSON.parse(reader.result))","validateSaveImport(nlParseSave(reader.result))","guard portable save")
+    source=change(source,"if(data.slots.some(id=>","if(data.slots.filter(id=>id!==null).length>5||data.slots.some(id=>","import army capacity")
     return source

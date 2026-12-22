@@ -148,6 +148,16 @@ def main() -> int:
                     before_bad_import == after_bad_import,
                 )
 
+                for key in ("__proto__", "constructor", "prototype"):
+                    unsafe = {**legacy, "nested": [{key: {"silver": 99999}}]}
+                    bad_file.write_text(json.dumps(unsafe), encoding="utf-8")
+                    page.locator("#import-save").set_input_files(str(bad_file))
+                    warning = page.get_by_text("Khóa không hợp lệ trong Save.", exact=False)
+                    warning.first.wait_for()
+                    check(f"Rejected {key} before hydration", page.evaluate(
+                        "key=>localStorage.getItem(key)", SAVE_KEY) == before_bad_import)
+                    warning.first.wait_for(state="hidden")
+
                 cancelled = copy.deepcopy(legacy)
                 cancelled["silver"] = 99999
                 cancelled_file = work / "cancelled-save.json"

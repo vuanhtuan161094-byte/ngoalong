@@ -62,8 +62,24 @@ function nlSaveCompactReports(record,reports){
  const result={...record,battleReportsEncoding:'nl-lz1',battleReports:packed};
  delete result.battleReportKeyTable;return result;
 }
+// Validate before hydration or any copy into a live dictionary. JSON.parse alone
+// accepts inherited-property names, excessive nesting and overflowing numbers.
+function nlParseSave(raw){
+ const root=JSON.parse(raw);
+ function inspect(value,depth){
+  if(depth>96)throw Error('Cấu trúc Save quá sâu.');
+  if(typeof value==='number'&&!Number.isFinite(value))throw Error('Số trong Save không hợp lệ.');
+  if(value===null||typeof value!=='object')return;
+  for(const key of Object.keys(value)){
+   if(key==='__proto__'||key==='constructor'||key==='prototype')throw Error('Khóa không hợp lệ trong Save.');
+   inspect(value[key],depth+1);
+  }
+ }
+ inspect(root,0);
+ return root;
+}
 function nlSaveDecodeCompact(record){
- const reports=JSON.parse(NL_SAVE_CODEC.decode(record.battleReports));
+ const reports=nlParseSave(NL_SAVE_CODEC.decode(record.battleReports));
  if(!Array.isArray(reports))throw Error('Invalid replay archive');
  record.battleReports=reports;delete record.battleReportsEncoding;delete record.battleReportKeyTable;return record;
 }
