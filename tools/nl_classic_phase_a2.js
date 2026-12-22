@@ -41,7 +41,16 @@ upgrade=function(id){
  if(level>=12)return toast('Công trình đã đạt cấp tối đa.');
  if(NL_CITY_CATALOG.policy.cityV2?.prices[id]){
    const result=nlCityHook.engine.act(game,{kind:'nativeBuild',id,actionId:'city-v2-native:'+((game.nlCity?.seq||0)+1)+':'+id,now:Date.now()});
-   if(!result.ok)return toast('Không thể nâng cấp: '+result.code);
+   if(!result.ok){
+    if(result.code==='CONSTRUCTION_BUSY'){
+     const job=game.nlCity?.construction;
+     const remaining=Math.max(0,Math.ceil(((job?.finishAt||0)-Date.now())/1000));
+     return toast('Đang xây công trình khác.'+(remaining?' Thử lại sau '+remaining+' giây.':''));
+    }
+    if(result.code==='INSUFFICIENT_RESOURCES')return toast('Không đủ tài nguyên để nâng cấp.');
+    if(result.code==='LOCKED')return toast('Cần nâng cấp Thành Chính trước.');
+    return toast('Không thể nâng cấp công trình này.');
+   }
    countTask('upgrade');save();render();toast(result.job?'Đã bắt đầu xây dựng.':'Nâng cấp hoàn tất.');return;
  }
  if(id==='palace'&&game.nlCity?.construction?.id==='nl_city_hall')return toast('Thành Chính đang được nâng cấp.');

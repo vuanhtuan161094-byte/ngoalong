@@ -496,9 +496,10 @@
   shade.className='rc-v3-hero-modal-shade';shade.dataset.rcHeroClose='1';
   shade.setAttribute('aria-label','Đóng cửa sổ võ tướng');shade.tabIndex=-1;
   // B03: put the real roster trigger in the title flow; never overlay the roll CTA.
-  const troopHead=system==='troops'?info.querySelector('.rc-c03-head'):null;
-  if(troopHead)troopHead.append(buttons);
-  const pieces=[systems,main,...(troopHead?[]:[buttons]),shade,heroDialog('roster','Danh sách võ tướng',rail,'Chọn tướng theo chân dung V5/V6')];
+  const actionHead=system==='troops'?info.querySelector('.rc-c03-head'):
+   system==='training'?info.querySelector('.nlh-section-head'):null;
+  if(actionHead)actionHead.append(buttons);
+  const pieces=[systems,main,...(actionHead?[]:[buttons]),shade,heroDialog('roster','Danh sách võ tướng',rail,'Chọn tướng theo chân dung V5/V6')];
   if(system==='hero')pieces.push(heroDialog('stats','Thuộc tính chiến đấu',info,'Chỉ số hiện hành'));
   root.replaceChildren(...pieces);
   setRcHeroOverlay(root,rcHeroOverlayMode,false);
