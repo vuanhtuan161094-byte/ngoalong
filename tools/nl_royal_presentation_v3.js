@@ -872,11 +872,11 @@
    const actions=chunks.find(x=>/hành động/.test(x))||'— hành động';
    for(const [label,value] of [['Kết quả',outcome],['Vòng đấu',rounds],['Diễn biến',eventCount||actions]]){const cell=document.createElement('div');cell.className='rc-v3-replay-metric';const small=document.createElement('small');small.textContent=label;const strong=document.createElement('b');strong.textContent=value;cell.append(small,strong);metrics.append(cell);}
    showcase.append(metrics);
-   const hint=document.createElement('div');hint.className='rc-v3-replay-hint';hint.textContent='Chọn “Xem trận” trên bản ghi để phát lại đúng từng khung đã lưu.';showcase.append(hint);
+   const hint=document.createElement('div');hint.className='rc-v3-replay-hint';hint.textContent='Chọn “Xem trận” để phát lại.';showcase.append(hint);
   }else{
    const title=document.createElement('h2');title.className='rc-v3-replay-title';title.textContent='Chưa có chiến báo';showcase.append(title);
    const empty=cards.find(x=>x.querySelector('[data-tab="campaign"]'));
-   const message=document.createElement('p');message.className='rc-v3-replay-summary';message.textContent='Các trận đánh đã hoàn tất sẽ được lưu tại đây để xem lại diễn biến Native P2.';showcase.append(message);
+   const message=document.createElement('p');message.className='rc-v3-replay-summary';message.textContent='Hoàn thành một trận để lưu chiến báo.';showcase.append(message);
    const action=empty?.querySelector('[data-tab="campaign"]');if(action){action.classList.add('rc-v3-replay-empty-action');showcase.append(action);}
   }
   list.append(listHead,rows);
@@ -1591,6 +1591,37 @@
   composeMountedCity();battleLayout();
  }
  /* G01/G03/G05/G06 only: player-facing copy and presentation. Native controls remain intact. */
+ // Group G keeps all native actions and data owners, including destructive confirmations.
+ function polishGroupG(){
+  const view=document.getElementById('view'),screen=app.dataset.nlScreen;
+  if(!view)return;
+  const active=['tech','nation','quests','replays','journal','settings'].includes(screen);
+  if(active){
+   view.dataset.gGroupPresentation=screen;
+   for(const b of view.querySelectorAll('button')){
+    const label=b.textContent.trim();if(!label)continue;
+    eNativeControlHint(b,label);
+    if(b.matches('[data-research],[data-claim],[data-replay],[data-replay-id],.gold-button,.rc-primary'))b.classList.add('rc-g-native-action');
+   }
+   if(screen==='tech'){
+    for(const node of view.querySelectorAll('[data-rc-tech-node]'))eNativeControlHint(node,node.textContent.trim());
+   }
+   if(screen==='settings'){
+    for(const input of view.querySelectorAll('[data-nl-audio-settings] input')){
+     const label=input.closest('label')?.querySelector('b')?.textContent?.trim();
+     if(label&&!input.getAttribute('aria-label'))input.setAttribute('aria-label',label);
+    }
+   }
+   if(screen==='journal'){
+    for(const b of view.querySelectorAll('button')){
+     const label=b.textContent.trim();
+     if(/^(Xuất dữ liệu|Nhập dữ liệu)$/.test(label))eNativeControlHint(b,label==='Xuất dữ liệu'?'Sao lưu Save v5 (JSON)':'Khôi phục từ tệp JSON; xem cảnh báo thay thế');
+    }
+   }
+  }else delete view.dataset.gGroupPresentation;
+  const menu=document.getElementById('rc-global-menu');
+  if(menu){menu.dataset.gGroupPresentation='menu';for(const b of menu.querySelectorAll('.nav[data-tab]'))eNativeControlHint(b,b.textContent.trim());}
+ }
  function polishGFinal(){
   const view=document.getElementById('view'),screen=app.dataset.nlScreen;
   if(!view)return;
@@ -1854,7 +1885,7 @@
      const cityAt=performance.now();composeMountedCity();if(app.dataset.nlScreen==='city')lastCityComposeMs=performance.now()-cityAt;
      if(app.dataset.nlScreen==='city')syncCityControls();
      composeMountedHero();syncHeroTitle();rebuildBarracksWorkspace();decorateEquipmentCards();decorateFeatureCards();
-     polishGFinal();decorateReplayArchive();decorateBuildingDetail();cityUXContextLinks();decorateTowerArena();
+     polishGFinal();decorateReplayArchive();polishGroupG();decorateBuildingDetail();cityUXContextLinks();decorateTowerArena();
      composeCampaignChapterMap();decorateWorldLegacy();polishGroupF();polishGroupE();polishEPlan();battleLayout();measuredGuide();
     }else{
      // Passive resource updates do not replace the view. Refresh the HUD and

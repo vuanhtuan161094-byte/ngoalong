@@ -27,7 +27,7 @@ def open_page(browser,width=1280,stored=None):
  page.add_init_script(STUB.replace("__NL_STORE__",json.dumps(store,ensure_ascii=False)).removeprefix("<script>").removesuffix("</script>"))
  page.goto((ROOT/"index.html").as_uri(),wait_until="domcontentloaded",timeout=180000)
  try:
-  page.wait_for_function("()=>document.getElementById('nl-boot-screen')?.hidden && !!window.__P2_QA__ && !!document.querySelector('#rc-bottom-dock')",timeout=180000)
+  page.wait_for_function("()=>!!window.__P2_QA__ && !!document.querySelector('#rc-bottom-dock') && !document.querySelector('#nl-boot-screen:not([hidden])')?.getClientRects().length",timeout=45000)
  except Exception:
   page.screenshot(path=str(ROOT/"qa/F00-boot-diagnostic.png"),full_page=False)
   print("BOOT_DIAGNOSTIC",json.dumps({"errors":errors,"state":page.evaluate("()=>({ready:document.readyState,boot:document.getElementById('nl-boot-screen')?.innerText,qa:!!window.__P2_QA__})")},ensure_ascii=False),flush=True)
@@ -47,6 +47,33 @@ def main():
  with sync_playwright() as p:
   browser=p.chromium.launch(headless=True,executable_path=shutil.which("chromium"),args=["--no-sandbox","--disable-dev-shm-usage"])
   page=open_page(browser)
+  if "--group-g-final" in sys.argv:
+   # Native read-only navigation. No destructive reset, import or claim in this fixture.
+   routes=[("G01","tech","[data-rc-tech-root]"),("G02","nation","#view"),("G03","quests","#view"),("G04","replays",".rc-v3-replay-archive"),("G05","journal","#view"),("G06","settings","[data-nl-audio-settings]")]
+   for code,tab,selector in routes:
+    navigate_group(page,tab)
+    root=page.locator(selector).first
+    root.wait_for(state="visible",timeout=15000)
+    check(code+" native route and Save v5",page.evaluate("(tab)=>document.getElementById('app').dataset.nlScreen===tab&&__P2_QA__.getGame().version===5",tab))
+    if code=="G01":
+     check("G01 native technology tracks",root.locator('[data-rc-tech-node]').count()>0)
+    if code=="G04":
+     check("G04 native archive or genuine empty state",root.locator('.rc-v3-replay-list').count()==1 and root.locator('.rc-v3-replay-showcase').count()==1)
+    if code=="G05":
+     check("G05 native backup controls",root.get_by_text("Xuất dữ liệu",exact=True).count()>0 and root.get_by_text("Nhập dữ liệu",exact=True).count()>0)
+    if code=="G06":
+     check("G06 native sound controls",root.locator('input[data-nlaudio-mute]').count()==1 and root.locator('input[data-nlaudio-music]').count()==1)
+    page.screenshot(path=str(ROOT/("qa/"+code+"-"+tab+".png")),full_page=False,animations="disabled")
+   page.locator('#rc-open-menu').click()
+   menu=page.locator('#rc-global-menu[aria-hidden="false"]')
+   menu.wait_for(state="visible",timeout=15000)
+   check("G07 existing native menu destinations and dock",menu.locator('.nav[data-tab]').count()>0 and page.locator('#rc-bottom-dock').count()==1)
+   page.screenshot(path=str(ROOT/"qa/G07-menu.png"),full_page=False,animations="disabled")
+   menu.locator('[data-rc-menu-close]').click()
+   check("G07 closes without changing native route",page.evaluate("()=>document.getElementById('app').dataset.nlScreen==='settings'") and not errors)
+   (ROOT/"qa/G-group-receipt.json").write_text(json.dumps({"scope":"group-G","fixture":"isolated Save v5; read-only navigation, archive may be empty; no destructive action or fabricated rewards","checks":checks,"pageErrors":errors},ensure_ascii=False,indent=2),encoding="utf-8")
+   browser.close()
+   return 0 if all(x["pass"] for x in checks) else 1
   if "--group-f-final" in sys.argv:
    navigate_group(page,"campaign")
    atlas=page.locator('[data-nlc-panel="campaign"]:visible').first

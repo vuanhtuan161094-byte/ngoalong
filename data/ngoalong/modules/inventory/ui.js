@@ -197,7 +197,7 @@
     const tiles=armory?visible.map(x=>{
       const row=shop?x:x.definition,item=shop?null:x,key=keyOf(x),uid=item?String(item.uid):'';
       const selected=key===activeKey,occupied=uid&&Object.hasOwn(worn,uid),other=uid&&wornByOther[uid];
-      return '<button type="button" class="d09-tile" data-d09-select="'+escape(key)+'" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-d09-selected="'+(selected?'1':'0')+'" aria-pressed="'+(selected?'true':'false')+'" aria-label="'+escape(row.name+(item?' · Lv '+(item.lv||1):''))+'" title="'+escape(row.name+(item?' · Lv '+(item.lv||1):'')+(row.rarity?' · '+row.rarity:''))+'"''+effectAttrs(row,item,pack.rules?.reinforcement?.maxLevel)+'>'+
+      return '<button type="button" class="d09-tile" data-d09-select="'+escape(key)+'" data-uid="'+escape(uid)+'" data-nl-art-item="'+escape(row.id)+'" data-nl-art-kind="'+escape(row.slot)+'" data-d09-selected="'+(selected?'1':'0')+'" aria-pressed="'+(selected?'true':'false')+'" aria-label="'+escape(row.name+(item?' · Lv '+(item.lv||1):''))+'" title="'+escape(row.name+(item?' · Lv '+(item.lv||1):'')+(row.rarity?' · '+row.rarity:''))+'"'+effectAttrs(row,item,pack.rules?.reinforcement?.maxLevel)+'>'+
         equipmentArt(row).replace(/ title="[^"]*"/,'')+(item?'<span class="d09-enhance-badge">+'+Math.max(0,(item.lv||1)-1)+'</span>':'')+(occupied?'<i class="d09-worn-mark" aria-label="Đang mặc">●</i>':other?'<i class="d09-worn-mark d09-other" aria-label="Tướng khác đang mặc">●</i>':'')+
         '<span class="d09-tile-name">'+escape(row.name)+'</span></button>';
     }).join(''):'';
