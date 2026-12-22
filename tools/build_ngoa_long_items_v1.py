@@ -21,7 +21,7 @@ END = "// === END-NL-ITEMS-INJECTED-BY-BUILDER ==="
 BOOT = "setInterval(tick,1000);setInterval(save,15000);window.addEventListener('beforeunload',save);tick();render();"
 
 
-def payload(private_wly2=None) -> str:
+def payload(private_wly2=None, *, media=None) -> str:
     catalogue = json.loads((DATA / "catalogue.json").read_text(encoding="utf-8"))
     rules = json.loads((DATA / "rules.json").read_text(encoding="utf-8"))
     from nl_classic_phase_a3_items import project_a3
@@ -151,7 +151,8 @@ def payload(private_wly2=None) -> str:
             raise ValueError(f"Unresolved reference: {model['id']}")
 
     def js_json(value: object) -> str:
-        return json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        text = json.dumps(value, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        return media.encode(text) if media is not None else text
 
     engine = (DATA / "engine.js").read_text(encoding="utf-8")
     ui = (DATA / "ui.js").read_text(encoding="utf-8")
@@ -623,7 +624,8 @@ def payload(private_wly2=None) -> str:
 def render(html: str, insertion: str) -> str:
     from nl_content_c_native import apply_c_native
     from nl_fixed_window_v2 import apply_fixed_window
-    html = apply_c_native(html)
+    from nl_offline_media import strip_bank
+    html = apply_c_native(strip_bank(html))
     # CIR3: strengthen authoritative native damage numbers without duplicating
     # a hit, modifying its amount or adding a second floating-number owner.
     number_old = "ctx.fillText(h.number,to.x,to.y-67-p*32);ctx.restore();"
@@ -663,7 +665,9 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     before = INDEX.read_text(encoding="utf-8")
-    after = render(before, payload())
+    from nl_offline_media import MediaBank
+    media = MediaBank()
+    after = media.install(render(before, payload(media=media)))
     changed = before != after
     if changed and args.check:
         raise SystemExit("NL Items canonical HTML is missing or differs from source")
