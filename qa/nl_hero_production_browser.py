@@ -80,6 +80,28 @@ def select_equipment_tile(bridge, key):
     tile.wait_for(state='visible',timeout=10000)
     tile.click()
 
+def verify_campaign_boundary(page):
+    """An exhausted Mobile map offers an earned path without a silent transaction."""
+    page.locator('.nav[data-tab="campaign"]').click()
+    action=page.locator('[data-nlc-action="legacy-campaign"]:visible')
+    page.locator('.stage-grid').first.wait_for(state='hidden',timeout=15000)
+    action.wait_for(state='visible',timeout=15000)
+    snapshot="""()=>{
+      const g=__P2_QA__.getGame(),s=g.nlContentC;
+      return {level:s.mobileCommanderLevel,xp:s.mobileCommanderXp,orders:g.nlClassicA.orders,
+        gold:g.gold,legacy:g.cleared,clears:s.cleared,reports:g.battleReports.length};
+    }"""
+    before=page.evaluate(snapshot)
+    label=action.locator('xpath=ancestor::div[contains(@class,"nlc-row")]').inner_text()
+    gap=sum(100+5*level for level in range(before['level'],20))-before['xp']
+    assert gap>0 and 'Cấp 20' in label and str(gap)+' EXP' in label.replace('.','').replace(',',''),label
+    page.screenshot(path=str(OUT/'campaign-boundary.png'))
+    action.click()
+    page.locator('.stage-grid:visible').first.wait_for(timeout=15000)
+    assert page.evaluate(snapshot)==before
+    page.screenshot(path=str(OUT/'campaign-legacy.png'))
+    return label
+
 def main():
     OUT.mkdir(parents=True,exist_ok=True)
     report={'viewport':[1280,720],'html_sha256':hashlib.sha256((ROOT/'index.html').read_bytes()).hexdigest(),'screens':[],'page_errors':[],'acceptance':'PENDING_OWNER_VISUAL_REVIEW'}
@@ -225,11 +247,13 @@ def main():
         assert result['launched'] and result['isNpc'],result
         taunt=result['taunt']
         assert taunt['applied'] and taunt['owner']==taunt['expected'] and taunt['own'] is None and taunt['other']['multiplier']==0.7,taunt
-        assert result['before']['milestone']==0 and result['after']['milestone']==1,result
+        # Progression V3 counts complete Mobile maps, never individual NPCs.
+        assert result['before']['milestone']==result['after']['milestone']==0,result
+        assert result['after']['mobileClears']==1 and result['after']['mobileMaps']==0,result
         assert result['legacyUnchanged'] and result['orderOnce'] and result['settled'],result
-        assert result['gate1'] and not result['gate2'] and result['duplicateSafe'] and result['saveVersion']==5,result
+        assert not result['gate1'] and not result['gate2'] and result['duplicateSafe'] and result['saveVersion']==5,result
         fresh.reload(wait_until='domcontentloaded',timeout=180000)
-        assert fresh.evaluate("window.__NL_PROGRESS_QA__.snapshot().milestone")==1
+        assert fresh.evaluate("window.__NL_PROGRESS_QA__.snapshot()")==result["after"]
         # Isolated corrupt-save regression; never used by the earned journey.
         invalid_clear=fresh.evaluate("""()=>{
           const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,p=window.__NL_PROGRESS_QA__;
@@ -247,8 +271,23 @@ def main():
         }""")
         report['d_invalid_clear_fixture']=invalid_clear
         assert invalid_clear['next'] and invalid_clear['next']==invalid_clear['actual'],invalid_clear
-        assert invalid_clear['before']==invalid_clear['after']==invalid_clear['validCount']==1,invalid_clear
+        assert invalid_clear['before']==invalid_clear['after']==0 and invalid_clear['validCount']==1,invalid_clear
         assert invalid_clear['commanderBefore']==invalid_clear['commanderAfter'] and invalid_clear['saveVersion']==5,invalid_clear
+        # Separate controlled boundary fixture. Complete exactly the current map,
+        # check the positive gate and persistence independently of the paid journey.
+        boundary=fresh.evaluate("""()=>{
+          const q=__P2_QA__,c=__NL_CONTENT_C_QA__,p=__NL_PROGRESS_QA__;
+          const map=c.nextNpc().map,g=structuredClone(q.getGame());
+          for(const n of map.npcs)g.nlContentC.cleared[n.id]=true;
+          q.setGame(g);
+          return {snapshot:p.snapshot(),gate1:p.gate(1),gate2:p.gate(2)};
+        }""")
+        assert boundary['snapshot']['mobileMaps']==boundary['snapshot']['milestone']==1,boundary
+        assert boundary['gate1'] and not boundary['gate2'] and not boundary['snapshot']['legacyClears'],boundary
+        fresh.reload(wait_until='domcontentloaded',timeout=180000)
+        assert fresh.evaluate("window.__NL_PROGRESS_QA__.snapshot()")==boundary['snapshot']
+        boundary['route']=verify_campaign_boundary(fresh)
+        report['controlled_first_map']=boundary
         # Check all three adapters against one real catalogue and one debit.
         fresh.close()
         recruits=browser.new_page(viewport={'width':1280,'height':720})
@@ -260,18 +299,23 @@ def main():
         }""")
         open_nav(recruits,'heroes')
         select_hero_system(recruits,'recruit')
-        # Source-first default rows may hide the old Hero207 adapter.
-        # Test the real explicit legacy selector without changing any unlock gate.
+        # Hero207 is an identity cohort. Selecting the legacy filter must
+        # never bypass its canonical NPC requirement (see nl_heroes207_browser).
         recruit_result=recruits.evaluate("""()=>{
           const q=window.__P2_QA__,a=window.__NL_UNIFIED_RECRUIT_QA__;
           const rows=a.rows(),unique=new Set(rows.map(x=>x.id)).size===rows.length;
           const results=[];
-          for(const adapter of ['classic','hero207','mobile']){
+          const story=rows.find(x=>x.originalAdapter==='hero207'&&x.adapter==='source'&&x.npcGate?.npcId&&!x.owned);
+          if(!story||story.enabled||a.recruit(story.id))throw Error('Expected a locked Hero207 NPC route');
+          const fixture=structuredClone(q.getGame());
+          fixture.nlContentC.cleared[story.npcGate.npcId]=true;
+          q.setGame(fixture);
+          for(const adapter of ['classic','source','mobile']){
             const filter=document.querySelector('[data-nl-recruit-method]');
             if(!filter)throw Error('Missing native recruitment method selector');
-            filter.value=adapter==='hero207'?'legacy':'all';
+            filter.value=adapter==='source'?'source':'all';
             filter.dispatchEvent(new Event('change',{bubbles:true}));
-            const h=a.rows().find(x=>x.adapter===adapter&&x.enabled);
+            const h=a.rows().find(x=>x.adapter===adapter&&x.enabled&&(adapter!=='source'||x.id===story.id));
             if(!h){results.push({adapter,ok:false,reason:'no eligible row',available:a.rows().filter(x=>x.originalAdapter===adapter).slice(0,5).map(x=>({id:x.id,adapter:x.adapter,stage:x.stage,ready:x.ready,owned:x.owned}))});continue;}
             const before=q.getGame(),balance=before.silver,roster=before.roster.length;
             const ok=a.recruit(h.id),after=q.getGame(),duplicate=a.recruit(h.id);
@@ -350,6 +394,9 @@ def main():
         open_nav(journey,'barracks')
         # Native paid upgrade and native troop selection, using QA interfaces
         # for deterministic cross-module action sequencing.
+        # Residence and barracks share one construction queue. Let the
+        # actual 45-second job settle before requesting a second debit.
+        journey.wait_for_function("()=>{__NL_CITY_QA__.view();return !__NL_CITY_QA__.snapshot().construction}",timeout=75000,polling=500)
         army_result=journey.evaluate("""()=>{
           const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,h=window.__NL_HERO_SYSTEMS_QA__,a=window.__NL_CLASSIC_A2_QA__;
           const g=q.getGame(),before=g.buildings.barracks;
@@ -497,8 +544,15 @@ def main():
         report['u17_earned_journey']['reload']=persisted
         # Continue the same fresh save; real paid actions and P2 only.
         sequence=[]
-        for n in range(1,5):
+        # V3 awards variable XP. Play at least five NPCs and reach the
+        # actual tier-one commander gate, without granting levels or Gold.
+        for n in range(1,28):
+            if n>=5 and earned.evaluate("__NL_CONTENT_C_QA__.state().mobileCommanderLevel>=20"):
+                break
             target=earned.evaluate("window.__NL_CONTENT_C_QA__.nextNpc()?.n.id||null")
+            if not target and n==5:
+                label=verify_campaign_boundary(earned)
+                raise AssertionError('Mobile-only tier 1 route blocked after five victories: '+label)
             assert target and target!=earned_target and target not in {row['id'] for row in sequence},target
             record={'id':target,'attempts':[]}
             for retry in range(3):
@@ -535,6 +589,7 @@ def main():
             report['d_mobile_chain']=sequence
             (OUT/'d-mobile-chain.json').write_text(json.dumps(sequence,indent=2))
             assert record['attempts'][-1]['won'] and record['attempts'][-1]['clear'],record
+        earned.wait_for_function("()=>{__NL_CITY_QA__.view();return !__NL_CITY_QA__.snapshot().construction}",timeout=75000,polling=500)
         promotion=earned.evaluate("""()=>{
           const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,a=window.__NL_CLASSIC_A2_QA__,tax=window.__NL_CLASSIC_A_QA__,p=window.__NL_PROGRESS_QA__;
           for(let n=0;n<12&&tax.taxRemaining()>0&&q.getGame().silver<3500;n++){if(!tax.tax())break;}
@@ -542,15 +597,16 @@ def main():
           const r=window.__NL_TROOP_ROLL_QA__,info=r.slots('zhao'),quote=info?r.quote('zhao',info.activeType,1):null;
           const balance=q.getGame().gold,started=!!quote?.allowed&&r.start('zhao',quote.type,quote.tier,quote.serial,quote.day,quote.fee);
           const receipt=r.ledger().pending,chosen=started&&r.resolve('zhao',receipt.serial,true),after=q.getGame();
-          return {quote,receipt,chosen,unit:c.p2Unit('zhao','p',0,1).nlArmyProfile,price:balance-after.gold,commander:c.state().mobileCommanderLevel,milestone:p.snapshot().milestone,legacy:after.cleared,barracks:after.buildings.barracks,saveVersion:after.version};
+          return {quote,receipt,chosen,unit:c.p2Unit('zhao','p',0,1).nlArmyProfile,price:balance-after.gold,commander:c.state().mobileCommanderLevel,progress:p.snapshot(),legacy:after.cleared,barracks:after.buildings.barracks,saveVersion:after.version};
         }""")
         report['d_earned_tier1']=promotion
         print('D earned mobile chain:',json.dumps({'sequence':sequence,'promotion':promotion}),flush=True)
         assert promotion['chosen'] and promotion['receipt']['tier']==1 and promotion['price']==promotion['quote']['fee'] and promotion['unit']['id']==promotion['receipt']['result'],promotion
-        assert promotion['commander']>=20 and promotion['milestone']>=5 and not promotion['legacy'] and promotion['saveVersion']==5,promotion
+        assert promotion['progress']['mobileClears']>=5 and promotion['progress']['milestone']==min(3,promotion['progress']['mobileMaps']),promotion
+        assert promotion['commander']>=20 and not promotion['legacy'] and promotion['saveVersion']==5,promotion
         earned.reload(wait_until='domcontentloaded',timeout=180000)
         final_save=earned.evaluate("""()=>{const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,g=q.getGame(),s=c.state();return {troop:c.mobileTroopAssigned('zhao')?.id,clears:Object.keys(s.cleared).filter(id=>s.cleared[id]===true),gear:g.gear.liu.weapon,version:g.version,legacy:g.cleared}}""")
-        assert final_save['troop']==promotion['receipt']['result'] and len(final_save['clears'])==5 and final_save['gear']==earned_uid and final_save['version']==5 and not final_save['legacy'],final_save
+        assert final_save['troop']==promotion['receipt']['result'] and set(final_save['clears'])=={earned_target,*(row['id'] for row in sequence)} and final_save['gear']==earned_uid and final_save['version']==5 and not final_save['legacy'],final_save
         report['d_earned_reload']=final_save
         earned.close()
         browser.close()

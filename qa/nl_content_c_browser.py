@@ -34,7 +34,7 @@ def main():
           const exactXpFixture=structuredClone(exactAwakeningState);exactXpFixture.nlItemsV1.stacks['mobile-vng-item-1105']=1;q.setGame(exactXpFixture);
           const exactXpUse=itemQa.useItem('mobile-vng-item-1105'),exactXpState=structuredClone(q.getGame());q.setGame(exactXpState);
           const exactSourceItemPass=exactAwakeningUse?.ok===true&&exactAwakening['Trân Châu']===20&&exactAwakening['Ngọc Bôi']===10&&exactAwakening['Kim Lô']===3&&
-            exactXpUse?.ok===true&&exactXpState.nlContentC.mobileCommanderLevel===11&&exactXpState.nlContentC.mobileCommanderXp===800&&
+            exactXpUse?.ok===true&&exactXpState.nlContentC.mobileCommanderLevel===20&&exactXpState.nlContentC.mobileCommanderXp===75&&
             exactXpState.version===5&&!exactXpState.nlItemsV1.stacks['mobile-vng-item-458']&&!exactXpState.nlItemsV1.stacks['mobile-vng-item-1105']&&Object.keys(exactXpState.nlItemsV1.receipts).length===2;
           q.setGame(exactItemBase);
           // D03: fixture supplies owned crates only; the live transaction must
@@ -267,7 +267,20 @@ def main():
           const eliteHigh=c.mobileEliteConditionalBonuses(eliteProbe);eliteProbe.hp=50;const eliteLow=c.mobileEliteConditionalBonuses(eliteProbe);
           checks.mobileEliteConditionalCombat=eliteProbe.nlMobileElite?.plans?.some(p=>p.pos===2&&p.conditionalAttack===.2&&p.conditionalDefense===.2)&&eliteHigh.attack===.2&&eliteHigh.defense===0&&eliteLow.attack===0&&eliteLow.defense===.2;
           q.setGame(eliteBefore);
-          const noBuffFixture=structuredClone(eliteBefore),noBuffOwner=noBuffFixture.roster[0];
+          // Select an eligible archer. The starter roster may have no
+          // verified archer pair, so use the controlled owner in that case.
+          function archerFixture(){
+            const g=structuredClone(eliteBefore);
+            const owner=[...g.roster,'huang'].find(h=>c.mobileHeroTroopAllowed(h,4));
+            if(!owner)throw Error('Missing compatible archer for elite probes');
+            if(!g.roster.includes(owner)){
+              g.roster.push(owner);
+              g.hero[owner]=structuredClone(g.hero[g.slots.find(Boolean)]);
+            }
+            g.slots=[owner,...g.slots.filter(h=>h&&h!==owner).slice(0,4),...Array(9).fill(null)].slice(0,9);
+            return [g,owner];
+          }
+          const [noBuffFixture,noBuffOwner]=archerFixture();
           noBuffFixture.slots=[noBuffOwner,...noBuffFixture.slots.slice(1)];noBuffFixture.troopModes={...(noBuffFixture.troopModes||{}),[noBuffOwner]:'archer'};
           if(noBuffFixture.hero[noBuffOwner]){noBuffFixture.hero[noBuffOwner].troops=3000;noBuffFixture.hero[noBuffOwner].level=60;}
           noBuffFixture.nlContentC={...(noBuffFixture.nlContentC||{}),mobileTroopAssigned:{...(noBuffFixture.nlContentC?.mobileTroopAssigned||{}),[noBuffOwner]:'12'},mobileEliteUnlocked:{'8':true},mobileEliteLevels:{'8':1},mobileElitePending:{},mobileEliteSkills:{'8':[1,1,0]},mobileEliteAssigned:{[noBuffOwner]:'8'}};
@@ -411,7 +424,7 @@ def main():
           const cleanseEvent=cleanseBattle?.events?.[cleanseBeforeEvents];
           checks.mobileEliteToshiPreAction=!!cleanseActor&&cleanseActor.nlMobileElite?.plans?.some(p=>p.pos===2&&p.cleanseBeforeAction===1&&p.first===15)&&!cleanseActor.effects?.some(e=>e.kind==='mobile-source-control')&&!!cleanseEvent&&cleanseEvent.mode!=='stunned'&&String(cleanseEvent.description||'').includes('trước hành động');
           q.closeBattle('city');q.setGame(eliteBefore);
-          const baiFixture=structuredClone(eliteBefore),baiOwner=baiFixture.roster.find(h=>c.mobileHeroTroopAllowed(h,4))||baiFixture.roster[0];
+          const [baiFixture,baiOwner]=archerFixture();
           baiFixture.slots=[baiOwner,...baiFixture.slots.filter(h=>h!==baiOwner)];
           baiFixture.troopModes={...(baiFixture.troopModes||{}),[baiOwner]:'archer'};
           baiFixture.nlContentC={...(baiFixture.nlContentC||{}),mobileTroopAssigned:{...(baiFixture.nlContentC?.mobileTroopAssigned||{}),[baiOwner]:'12'},mobileEliteUnlocked:{'27':true},mobileEliteLevels:{'27':5},mobileElitePending:{},mobileEliteSkills:{'27':[0,1,0]},mobileEliteAssigned:{[baiOwner]:'27'}};
@@ -423,7 +436,7 @@ def main():
           const baiEvent=baiBattle?.events?.[baiEventStart],baiPreHits=(baiEvent?.hits||[]).filter(h=>h.mobileSourceElitePreAction),baiAttribute=baiActor?.effects?.find(e=>String(e.kind).startsWith('mobile-wiki-elite-'+baiOwner+'-1-attr-'));
           checks.mobileElitePhaoXaBeforeAction=!!baiActor?.nlMobileElite?.plans?.some(p=>p.pos===1&&p.allHitBeforeAction===.6&&p.attributeBeforeAction===6&&p.attributeStackCap===5)&&baiEnemySlots.length>0&&baiPreHits.length===baiEnemySlots.length&&baiPreHits.every((h,i)=>h.team==='e'&&h.slot===baiEnemySlots[i])&&(baiEvent?.hits||[]).slice(0,baiPreHits.length).every(h=>h.mobileSourceElitePreAction)&&baiEvent?.mobileSourceElitePreAction===true&&String(baiEvent?.description||'').includes('Pháo Xạ trước hành động')&&Number(baiAttribute?.mobileSourceValues?.['wiki-atk'])===.06&&baiAttribute?.mobileSource?.dispelPolicy==='removable';
           q.closeBattle('city');q.setGame(eliteBefore);
-          const baiWipeFixture=structuredClone(eliteBefore),baiWipeOwner=baiWipeFixture.roster.find(h=>c.mobileHeroTroopAllowed(h,4))||baiWipeFixture.roster[0];
+          const [baiWipeFixture,baiWipeOwner]=archerFixture();
           baiWipeFixture.slots=[baiWipeOwner,...baiWipeFixture.slots.filter(h=>h!==baiWipeOwner)];baiWipeFixture.troopModes={...(baiWipeFixture.troopModes||{}),[baiWipeOwner]:'archer'};
           baiWipeFixture.nlContentC={...(baiWipeFixture.nlContentC||{}),mobileTroopAssigned:{...(baiWipeFixture.nlContentC?.mobileTroopAssigned||{}),[baiWipeOwner]:'12'},mobileEliteUnlocked:{'27':true},mobileEliteLevels:{'27':5},mobileElitePending:{},mobileEliteSkills:{'27':[0,1,0]},mobileEliteAssigned:{[baiWipeOwner]:'27'}};
           q.setGame(baiWipeFixture);q.beginBattle(1,'campaign');
@@ -534,10 +547,26 @@ def main():
           troopFixture.nlContentC.mobileCommanderLevel=440;q.setGame(troopFixture);
           const selectBefore=q.getGame(),mobileOwner=selectBefore.roster.find(h=>c.mobileHeroTroopAllowed(h,1))||id;
           checks.mobileSelectableCoverage=c.mobileTroopPlayable().length===225&&!c.mobileTroopPlayable().includes('112');
-          checks.mobileChoose=c.mobileTroopChoose(mobileOwner,'2')&&c.mobileTroopAssigned(mobileOwner)?.id==='2'&&q.getGame().silver===selectBefore.silver-1000&&!c.mobileTroopChoose(mobileOwner,'2');
-          checks.mobileSelectionP2=c.p2Unit(mobileOwner,'p',0,1)?.nlMobileTroop?.id==='2'&&c.p2Unit(mobileOwner,'p',0,1)?.troop==='infantry';
-          q.setGame(JSON.parse(JSON.stringify(q.getGame())));
-          checks.mobileTroopSave=c.mobileTroopAssigned(mobileOwner)?.id==='2'&&q.getGame().version===5;
+          // B03 only allows free switches to a retained family slot.
+          // A directly purchased exact variant must stay unavailable.
+          const families=window.__NL_TROOP_ROLL_QA__;
+          const switchOwner=selectBefore.roster.find(h=>Object.keys(families.slots(h)?.slots||{}).length===2);
+          const pair=families.slots(switchOwner),other=pair?.types.find(t=>t!==pair.activeType);
+          const alternate=pair?.slots[other],roles={1:'infantry',2:'spear',3:'cavalry',4:'archer',5:'strategist'};
+          checks.mobileChoose=!!alternate&&!c.mobileTroopChoose(mobileOwner,'2')&&c.mobileTroopChoose(switchOwner,alternate)&&
+            c.mobileTroopAssigned(switchOwner)?.id===alternate&&!c.mobileTroopChoose(switchOwner,alternate)&&
+            q.getGame().silver===selectBefore.silver&&q.getGame().gold===selectBefore.gold;
+          const switched=alternate&&c.p2Unit(switchOwner,'p',0,1);
+          checks.mobileSelectionP2=!!switched&&switched.nlMobileTroop?.id===alternate&&switched.troop===roles[other];
+          q.setGame(structuredClone(q.getGame()));
+          checks.mobileTroopSave=!!alternate&&c.mobileTroopAssigned(switchOwner)?.id===alternate&&q.getGame().version===5;
+          // Test migration of a previously earned tier-2 infantry variant
+          // separately, retaining the historical trait rank and P2 assertions.
+          const veteran=structuredClone(selectBefore);
+          veteran.nlContentC.mobileTroopAssigned[mobileOwner]='2';
+          q.setGame(veteran);
+          const veteranUnit=c.p2Unit(mobileOwner,'p',0,1);
+          checks.mobileVeteranP2=veteranUnit?.nlMobileTroop?.id==='2'&&veteranUnit.troop==='infantry';
           checks.mobileExcludeNpcShip=!c.mobileTroopChoose(id,'112')&&!c.mobileTroopChoose(id,'103');
           checks.mobileTraitCatalog=c.mobileTraitSupported().length===21;
           const multiDesc=c.describeSkill({name:'Kiểm tra liên kích',desc:'[C.Pháp] Địch trên hàng dọc chịu 2 lần 12800% Pháp Công.'},'spear',false,[]);
@@ -1390,7 +1419,12 @@ def main():
           q.closeBattle('city');q.setGame(beforeStatusProbe);
           const fearPvpBattle=launchStatusProbe(fearProbe,true),fearPvpCaster=fearPvpBattle?.e?.find(unit=>unit.slot===fearProbe?.slot);
           if(fearPvpBattle&&fearPvpCaster){
-            fearPvpBattle.mode='cltq';fearPvpCaster.morale=100;q.perform(fearPvpCaster);
+            // Isolate the PvP chance override. A lethal hit on this NPC fixture
+            // would enter the siege settlement path without a march or target.
+            for(const u of [...fearPvpBattle.p,...fearPvpBattle.e])u.hp=u.maxHp=1e12;
+            const previousMode=fearPvpBattle.mode;
+            try{fearPvpBattle.mode='cltq';fearPvpCaster.morale=100;q.perform(fearPvpCaster);}
+            finally{fearPvpBattle.mode=previousMode;}
             const fearPvpEvent=fearPvpBattle.events.at(-1),fearPvpChecks=(fearPvpEvent?.mobileSourceEffectChecks||[]).filter(row=>row.sourceEffectId==='85');
             checks.mobileSourceFearPvpChance=fearPvpEvent?.actor===fearPvpCaster.name&&fearPvpChecks.length>0&&
               fearPvpChecks.every(row=>row.mode==='cltq'&&row.chance===.045&&row.pvpChanceClassification==='SOURCE_EXACT_PVP_CHANCE_OVERRIDE');
@@ -2422,9 +2456,16 @@ def main():
           checks.ancientLocked=!hs.ancientUpgrade(id)&&!hs.illusionChoose(id,'assault');
           const eg=q.getGame();eg.heroDevelopment.heroes[id].awakening.gold=true;q.setGame(eg);
           const oldUnit=hs.unit(id),oldSilver=q.getGame().silver;
-          checks.ancient=hs.ancientUpgrade(id)&&hs.state().heroes[id].ancientLevel===1&&q.getGame().silver===oldSilver-5000&&hs.unit(id).atk>oldUnit.atk;
+          // Ancient levels and forms are retained only for old saves.
+          // A newly awakened hero must never be charged for these routes.
+          checks.legacyPurchaseBlocked=!hs.ancientUpgrade(id)&&!hs.illusionChoose(id,'assault')&&
+            q.getGame().silver===oldSilver&&hs.state().heroes[id].ancientLevel===0;
+          const inherited=structuredClone(eg);
+          Object.assign(inherited.heroDevelopment.heroes[id],{ancientLevel:1,illusionUnlocked:['assault','guardian'],illusionMode:null});
+          q.setGame(inherited);
+          checks.ancient=!hs.ancientUpgrade(id)&&hs.state().heroes[id].ancientLevel===1&&q.getGame().silver===oldSilver&&hs.unit(id).atk>oldUnit.atk;
           const ancient=hs.unit(id),beforeMode=q.getGame().silver;
-          checks.illusion=hs.illusionChoose(id,'assault')&&hs.unit(id).atk>ancient.atk&&hs.unit(id).def<ancient.def&&q.getGame().silver===beforeMode-8000;
+          checks.illusion=hs.illusionChoose(id,'assault')&&hs.unit(id).atk>ancient.atk&&hs.unit(id).def<ancient.def&&q.getGame().silver===beforeMode;
           checks.illusionSwitch=hs.illusionChoose(id,'guardian')&&hs.unit(id).def>ancient.def&&hs.illusionChoose(id,'none');
           const beforeFree=q.getGame().silver;
           checks.illusionReuse=hs.illusionChoose(id,'assault')&&q.getGame().silver===beforeFree&&!hs.illusionChoose(id,'assault');
@@ -2439,7 +2480,13 @@ def main():
           const exactSkill=c.mobileHeroSkill(id),afterSkill=q.getGame(),paidRank=hs.state().heroes[id].skillLevel;
           const paidDescriptor=hs.skillDescriptor(id,base);
           const scaleFixture=structuredClone(afterSkill);scaleFixture.heroDevelopment.heroes[id].skillLevel=2;q.setGame(scaleFixture);
-          const scaled=hs.skillDescriptor(id,base),unscaled=hs.skillDescriptor(id,{...base,nlMobileHeroSkill:true});
+          // The exact skill of the hero also pins its rank, even when the
+          // descriptor lacks a marker. Exercise both paths separately.
+          checks.skillIdentityPin=!exactSkill||hs.skillDescriptor(id,base).mult===1;
+          const legacyId=window.__NL_UNIFIED_RECRUIT_QA__.rows().map(h=>h.id).find(key=>!c.mobileHeroSkill(key));
+          if(!legacyId)throw Error('Legacy scaling needs a non-Mobile identity');
+          scaleFixture.heroDevelopment.heroes[legacyId]={skillLevel:2};q.setGame(scaleFixture);
+          const scaled=hs.skillDescriptor(legacyId,base),unscaled=hs.skillDescriptor(legacyId,{...base,nlMobileHeroSkill:true});
           checks.skillScaling=paidRank===(exactSkill?1:2)&&paidDescriptor.mult===(exactSkill?1:1.035)&&scaled.mult===1.035&&scaled.drainMorale===21&&unscaled.mult===1&&unscaled.drainMorale===20&&base.mult===1;
           q.setGame(afterSkill);
           const train=q.getGame();train.hero[id].level=1;train.hero[id].xp=0;train.silver=100000;q.setGame(train);
@@ -2474,6 +2521,7 @@ def main():
           checks.i05CanonicalCrosswalk=crosswalk.legacyNpcCount===4903&&crosswalk.projectedNpcCount===5063&&
             crosswalk.maps.length===249&&crosswalk.maps.reduce((n,m)=>n+m.added.length,0)===160&&
             npcIds.length===5063&&new Set(npcIds).size===5063;
+          checks.gateDiagnostics={...gateAudit,blocked:gateAudit.blocked.slice(0,4)};
           checks.i05CanonicalGateGraph=gateAudit.maps===249&&gateAudit.reachable===249&&gateAudit.npcCount===5063&&gateAudit.blocked.length===0;
           // I05 final-map checkpoint: seed only prior legal clears in an isolated
           // QA fixture, then exercise native failure/retry and settlement. This
@@ -2581,9 +2629,14 @@ def main():
             afterSeason.nlContentC.season.wins===0&&afterSeason.nlContentC.season.totalWins===10&&
             afterSeason.nlContentC.season.bestWins>=10&&afterSeason.nlContentC.season.attempts===3&&
             permanent(oldSeason)===permanent(afterSeason)&&!c.seasonQuote().ready;
+          // Compare permanent state against actual persisted R10 summaries.
+          const persistedSeason=q.persist()&&JSON.parse(localStorage.getItem('muu_dinh_tam_quoc_v1'));
+          const archivedSeason={...afterSeason,battleReports:persistedSeason.battleReports};
+          checks.seasonReports=persistedSeason.battleReports.length===Math.min(10,afterSeason.battleReports.length)&&
+            persistedSeason.battleReports.every((r,i)=>r.won===afterSeason.battleReports[i].won&&r.created===afterSeason.battleReports[i].created&&r.stage===afterSeason.battleReports[i].stage);
           q.setGame(JSON.parse(JSON.stringify(afterSeason)));
           checks.i06NewSeasonSave=q.getGame().version===5&&c.seasonQuote().state.number===2&&
-            c.seasonQuote().state.attempts===3&&permanent(q.getGame())===permanent(afterSeason);
+            c.seasonQuote().state.attempts===3&&permanent(q.getGame())===permanent(archivedSeason);
           q.setGame(seasonBase);
           // G03: finite campaign science is insufficient for all 14 research
           // tracks. Existing repeatable source bundles, not invented grants,
@@ -2646,6 +2699,7 @@ def main():
         if "mobileSourceFortuneInNativeCombat" in failed:
             summary["mobileSourceFortuneDiagnostics"]=out.get("mobileSourceFortuneDiagnostics")
         summary["orderedSourcePhaseUnits"]=audit.get("orderedSourcePhaseUnits")
+        summary["gateDiagnostics"]=out.get("gateDiagnostics")
         summary["orderedSourcePhaseGroups"]=audit.get("orderedSourcePhaseGroups")
         summary["retainedTextReview"]=audit.get("retainedTextReview")
         summary["r5SourcePhasesDiagnostics"]=out.get("r5SourcePhasesDiagnostics")

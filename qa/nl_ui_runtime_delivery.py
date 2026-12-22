@@ -552,42 +552,46 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             const pillRect=levelPill?.getBoundingClientRect(),switchRect=rosterSwitch?.getBoundingClientRect();
                             const headerClear=!!pillRect&&!!switchRect&&pillRect.width>0
                               &&pillRect.right+8<=switchRect.left;
-                            const numbers=value=>[...(value||'').matchAll(/\d[\d.,]*/g)]
+                            const quote=window.__NL_HERO_SYSTEMS_QA__.trainQuote(root.dataset.heroId);
+                            const hero=game.hero[root.dataset.heroId];
+                            const budget={silver:game.silver,merit:game.nlClassicA?.merit||0};
+                            const numbers=value=>[...value.matchAll(/\d[\d.,]*/g)]
                               .map(m=>Number(m[0].replace(/[.,]/g,'')));
                             const records=buttons.map(b=>{
-                                const labels=[...b.querySelectorAll('small')];
-                                const r=coords(b);
-                                return {batch:Number(b.dataset.nlhCount),action:b.dataset.nlhAction,
-                                    text:b.innerText,exp:numbers(labels[0]?.textContent||''),
-                                    cost:numbers(labels[1]?.textContent||''),
-                                    font:Math.min(...labels.map(x=>parseFloat(getComputedStyle(x).fontSize))),
+                                const card=b.closest('.rc-c01-choice');
+                                const price=card.querySelector('.rc-c01-price'),result=card.querySelector('.rc-c01-result');
+                                const r=coords(card),batch=Number(b.dataset.nlhCount);
+                                let level=hero.level,xp=hero.xp||0,count=0;
+                                while(count<batch&&level<quote.cap&&Object.entries(quote.cost).every(([k,v])=>budget[k]>=v*(count+1))){
+                                    count++;xp+=quote.xp;
+                                    while(level<quote.cap&&xp>=level*90){xp-=level*90;level++;}
+                                }
+                                const exp=numbers(result.innerText),cost=numbers(price.innerText);
+                                const amounts=Object.values(quote.cost);
+                                const matches=count>0
+                                  ? cost.length===amounts.length&&amounts.every((v,i)=>cost[i]===v*count)
+                                    &&exp.at(-1)===count*quote.xp&&exp.at(-2)===level&&result.innerText.includes('EXP')&&!b.disabled
+                                  : b.disabled&&price.innerText.includes('Không đủ điều kiện')&&result.innerText==='—';
+                                return {batch,action:b.dataset.nlhAction,count,level,exp,cost,matches,
+                                    font:Math.min(...[price,result].map(x=>parseFloat(getComputedStyle(x).fontSize))),
                                     height:r.height,
-                                    readable:labels.length===2&&labels[0].textContent.includes('EXP')
-                                      &&labels[1].textContent.trim().length>0,
+                                    readable:[price,result].every(x=>x.innerText.trim()&&x.offsetHeight&&x.scrollWidth<=x.clientWidth+1),
                                     within:!!base&&r.left>=base.left-1&&r.right<=base.right+1
-                                      &&r.top>=base.top-1&&r.bottom<=base.bottom+1,
-                                    bg:getComputedStyle(b).backgroundImage};
+                                      &&r.top>=base.top-1&&r.bottom<=base.bottom+1};
                             });
-                            const baseline=records[0];
-                            const quoteMatches=records.length===3&&records.every((b,i)=>{
-                                const n=[1,5,10][i];
-                                return b.batch===n&&b.action==='trainBatch'&&
-                                  b.exp.length===1&&baseline.exp.length===1&&
-                                  b.exp[0]===baseline.exp[0]*n&&
-                                  b.cost.length===baseline.cost.length&&b.cost.length>0&&
-                                  b.cost.every((amount,k)=>amount===baseline.cost[k]*n);
-                            });
+                            const quoteMatches=records.length===3&&records.every((b,i)=>
+                                b.batch===[1,5,10][i]&&b.action==='trainBatch'&&b.matches);
                             return {saveVersion:game?.version,heroId:root.dataset.heroId,
                                 quoteMatches,headerClear,records,allReadable:records.every(x=>x.readable&&x.font>=11),
                                 allVisible:records.every(x=>x.height>=90&&x.within),
-                                note:root.querySelector('.nlh-copy')?.textContent?.trim(),
-                                cap:root.querySelector('.nlh-action-row>span')?.textContent?.trim()};
+                                note:root.querySelector('.rc-c-info')?.textContent||'',
+                                cap:levelPill?.textContent?.includes('/'+quote.cap)};
                         }""")
                         print("C01_R1_NATIVE_TRAINING_VISUAL "+json.dumps(metrics,ensure_ascii=False),flush=True)
                         if not (metrics["saveVersion"] == 5 and metrics["heroId"]
                                 and metrics["quoteMatches"] and metrics["headerClear"] and metrics["allReadable"]
                                 and metrics["allVisible"] and "tối đa" in metrics["note"].lower()
-                                and "giới hạn cấp" in metrics["cap"].lower()):
+                                and "giới hạn cấp" in metrics["note"].lower() and metrics["cap"]):
                             raise RuntimeError("C01 native quote/visual/batch acceptance failed: "+str(metrics))
                     if system == "awakening":
                         # Source-locked display only: never transact or rewrite the current Save.

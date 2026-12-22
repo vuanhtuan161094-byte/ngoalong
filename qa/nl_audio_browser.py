@@ -15,6 +15,8 @@ AUDIO_KEY = "muu_dinh_tam_quoc_audio_v1"
 
 def open_audio_page(browser, local_store: dict[str, str], width: int):
     page = browser.new_page(viewport={"width": width, "height": 720 if width > 600 else 844})
+    # Isolate settings from the independent ten-second city production tick.
+    page.clock.set_fixed_time(1796558400000)
     page.on("pageerror", lambda error: errors.append(str(error)))
     stub = STUB.replace("__NL_STORE__", json.dumps(local_store, ensure_ascii=False))
     page.add_init_script(stub.removeprefix('<script>').removesuffix('</script>'))

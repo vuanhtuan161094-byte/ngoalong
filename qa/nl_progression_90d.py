@@ -46,9 +46,15 @@ DRIVER = r"""day=>{
               for(const b of city.view().buildings.filter(x=>x.level&&x.stock>0))
                 run('city-harvest',()=>city.act({kind:'harvest',id:b.id,actionId:'progression:'+day+':harvest:'+b.id}));
               for(let i=0;i<3&&a.taxRemaining()>0;i++)run('tax',()=>a.tax());
-              for(const id of ['zhao','huang'])if(!game.roster.includes(id)&&a.canRecruit(id)){
-                const ok=run('recruit',()=>a.recruit(id));
-                if(ok)run('formation',()=>{window.__P3_QA__.assign('spear-van');return true;});
+              // Use the same source-aware route as the Tavern. Huang Zhong
+              // requires 700,000 prestige. Sun Liang is an early paid recruit.
+              const tavern=window.__NL_UNIFIED_RECRUIT_QA__;
+              for(const id of ['zhao','wiki-mobile-hero-087'])if(!game.roster.includes(id)){
+                const row=tavern.rows().find(x=>x.id===id);
+                if(!row?.enabled)continue;
+                const before=game.silver,ok=run('recruit',()=>tavern.recruit(id));
+                if(!ok||!game.roster.includes(id)||before-game.silver!==row.silver)throw Error('Recruit debit mismatch: '+id);
+                run('formation',()=>{window.__P3_QA__.assign('spear-van');return game.slots.includes(id);});
               }
               if(day===1)run('formation',()=>{window.__P3_QA__.assign('spear-van');return true;});
               // One existing timed city job per day. Front-load hall and real

@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import sys
 import argparse
+from nl_hero_ui_routes import open_tavern
 import shutil
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -52,11 +53,6 @@ def visible_window(page, selector: str):
     return visible.first
 
 
-def open_hero_system(page, system: str) -> None:
-    page.locator('.nav[data-tab="heroes"]').click()
-    visible_window(page, f'[data-nlh-action="system"][data-nlh-target="{system}"]').click()
-
-
 def acknowledge_recruit(page):
     confirmation = page.locator('[data-rc-recruit-success-close]:visible')
     if confirmation.count():
@@ -93,12 +89,12 @@ def run(duration_minutes: int = 30) -> int:
             context = browser.new_context(viewport={"width": 1280, "height": 720})
             context.add_init_script("window.__P2_ENABLE_QA__=true;let __nlRandom=8675309;Math.random=()=>{__nlRandom=(Math.imul(__nlRandom,1664525)+1013904223)>>>0;return __nlRandom/4294967296}")
             page = context.new_page()
+            page.clock.set_fixed_time(1796558400000)
             page.on("pageerror", lambda error: page_errors.append(str(error)))
-            page.goto(f"http://127.0.0.1:{server.server_port}/{HTML.name}", wait_until="domcontentloaded")
+            page.goto(f"http://127.0.0.1:{server.server_port}/{HTML.name}", wait_until="domcontentloaded", timeout=180000)
             page.wait_for_timeout(50)
             state = page.evaluate("window.__P2_QA__.getGame()")
-            page.locator('.nav[data-tab="heroes"]').click()
-            visible_window(page, '[data-nlh-action="system"][data-nlh-target="recruit"]').click()
+            open_tavern(page)
             recruit_button = named_recruit_button(page, "zhao")
             if not recruit_button.is_enabled():
                 raise AssertionError("The named free Zhao Yun recruit is not enabled in the live hero screen")
@@ -175,18 +171,26 @@ def run(duration_minutes: int = 30) -> int:
                 # native training and the real recommended formation.
                 if stage >= 5 and not recruited_fifth:
                     before_silver = g["silver"]
-                    open_hero_system(page, "recruit")
-                    recruit_button = named_recruit_button(page, "huang")
+                    open_tavern(page)
+                    # Tôn Lượng has an early paid tavern route. The previous
+                    # Hoàng Trung fixture now needs 700,000 Uy danh.
+                    candidate = "wiki-mobile-hero-087"
+                    quote = page.evaluate("id=>__NL_UNIFIED_RECRUIT_QA__.rows().find(r=>r.id===id).silver", candidate)
+                    recruit_button = named_recruit_button(page, candidate)
                     if recruit_button.is_enabled():
                         recruit_button.click()
                         acknowledge_recruit(page)
                         recruited_state = page.evaluate("window.__P2_QA__.getGame()")
                         fifth = next((hero for hero in recruited_state["roster"] if hero not in heroes), None)
+                        assert fifth == candidate and quote > 0 and before_silver - recruited_state["silver"] == quote
                         if fifth:
                             page.locator('.nav[data-tab="formation"]').click()
                             visible_window(page, f'[data-choose-hero="{fifth}"]').click()
                             slot = next(i for i,hero in enumerate(recruited_state["slots"]) if hero is None)
                             visible_window(page, f'[data-slot="{slot}"]').click()
+                            # Assignment replaces the formation DOM before the pager
+                            # composes the next frame. Ignore temporarily exposed pages.
+                            page.evaluate("()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done(true))))")
                             visible_window(page, '[data-p3-preset="spear-van"]').click()
                             recruited_fifth = True
                             heroes = recruited_state["roster"]
@@ -279,9 +283,22 @@ def run(duration_minutes: int = 30) -> int:
                 const ak=Object.keys(a).sort(),bk=Object.keys(b).sort();
                 return ak.length===bk.length&&ak.every((k,i)=>k===bk[i]&&equal(a[k],b[k]));
               };
-              return {cleared:equal(saved.cleared,runtime.cleared),reports:equal(saved.battleReports,runtime.battleReports),heroes:equal(saved.hero,runtime.hero)};
+              // Only the in-session report retains events. Compare every
+              // persisted field to its live value, then the complete archive
+              // to the reloaded one, including derived casualty summaries.
+              const reports=saved.battleReports,live=runtime.battleReports;
+              const same=reports.length===Math.min(10,live.length)&&reports.every((r,i)=>{
+                const source=live[i];
+                if(!source.events)return equal(r,source);
+                const keys=['won','mode','seed','stage','created','turns','rounds','rewards','loot','formation'];
+                return r.summaryVersion===1&&keys.every(k=>equal(r[k],source[k]))&&
+                  r.enemyCount===source.final.e.length&&r.enemyDefeated===source.final.e.filter(u=>u.hp<=0).length&&
+                  r.heroStats.length===source.opening.p.length&&
+                  (r.troopLosses||[]).length===(source.troopLosses||[]).length;
+              });
+              return {cleared:equal(saved.cleared,runtime.cleared),reports:same,heroes:equal(saved.hero,runtime.hero)};
             }""", SAVE_KEY) if serialized else {}
-            page.reload(wait_until="domcontentloaded")
+            page.reload(wait_until="domcontentloaded", timeout=180000)
             restored = page.evaluate("window.__P2_QA__.getGame()")
             reload_diagnostics = {
                 "saveChars": len(serialized or ""),
@@ -296,22 +313,40 @@ def run(duration_minutes: int = 30) -> int:
                 "savedSameHeroes": saved_match.get("heroes") is True,
                 "sameVersion": restored.get("version") == 5,
                 "sameCleared": restored.get("cleared") == final.get("cleared"),
-                "sameReports": restored.get("battleReports") == final.get("battleReports"),
+                "sameReports": restored.get("battleReports") == serialized_state.get("battleReports"),
                 "sameHeroes": restored.get("hero") == final.get("hero"),
             }
             summaries[profile]["reloadDiagnostics"] = reload_diagnostics
             check(f"{profile}: reload preserves unlocks, troop casualties, reports and v5 Save", all(
                 reload_diagnostics[key] for key in ("savePresent", "saveSucceeded", "savedSameCleared", "savedSameReports", "savedSameHeroes", "sameVersion", "sameCleared", "sameReports", "sameHeroes")
             ))
+            # This controlled preset probe is separate from the completed Save check.
+            page.evaluate("()=>{const g=window.__P2_QA__.getGame();g.p3PresetId='shield-van';window.__P2_QA__.setGame(g)}")
             page.locator('.nav[data-tab="campaign"]').click()
+            page.locator('[data-nlc-panel="campaign"]').wait_for(state="visible", timeout=15000)
+            chooser = page.locator("#nl-screen-select")
+            chooser.locator("option",has_text="Di sản · 28 ải").first.wait_for(state="attached",timeout=15000)
+            legacy = chooser.locator("option").evaluate_all("opts=>opts.find(o=>o.textContent.includes('Di sản · 28 ải'))?.value")
+            assert legacy is not None
+            chooser.select_option(legacy)
+            chapter = page.locator('[data-rc-chapter-tab="nl-chapter-02"]:visible')
+            if chapter.count() and chapter.get_attribute("aria-current") != "page":
+                chapter.click()
             stage_five = visible_window(page, '[data-stage="5"]')
             if not stage_five.is_disabled():
                 stage_five.click()
+            def open_preparation():
+                tab = page.locator('[data-rc-cinematic-page="prepare"]:visible')
+                if tab.count():
+                    tab.click()
+                extra = page.locator('details.rc-raid-extra:not([open]) > summary:visible')
+                if extra.count():
+                    extra.click()
+            open_preparation()
             preparation = visible_window(page, '[data-nl-preparation="5"]')
             recommendation = visible_window(page, '[data-nl-recommended-preset="spear-van"]')
             recommendation_visible = "cấp trung bình khoảng 5" in preparation.inner_text() and "Tiên Phong" in recommendation.inner_text()
             check(f"{profile}: stage 5 shows its simulated preparation hint in the live campaign UI", recommendation_visible)
-            page.evaluate("()=>{const g=window.__P2_QA__.getGame();g.p3PresetId='shield-van';window.__P2_QA__.setGame(g)}")
             apply_recommendation = visible_window(page, '[data-nl-apply-recommended="spear-van"]')
             apply_recommendation.click()
             applied_game = page.evaluate("window.__P2_QA__.getGame()")
