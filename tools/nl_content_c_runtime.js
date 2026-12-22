@@ -6409,6 +6409,26 @@ function seasonPanel(){
   (z.number?'<p><b>Xếp hạng mùa · AI offline</b> · '+q.leaderboard.map(x=>esc(x.rank+'. '+x.name+' '+x.score)).join(' / ')+'</p>':'')+
   '<p>Chỉ mở mùa sau khi hoàn thành chiến dịch chính. Mùa sau yêu cầu ít nhất 10 ải của mùa hiện tại; tối đa 3 lần xuất chiến/ngày, dùng quân lệnh và lương theo luật hiện hành.</p>');
 }
+function campaignLevelObjective(s){
+ // Reaching a level boundary is different from clearing the campaign.
+ // Use the nearest unfinished source gate, even with out-of-order old saves.
+ const level=s.mobileCommanderLevel;
+ let gate=null;
+ for(const m of MAPS){
+  if(campaignMapReady(m,level)||m.sourceUnlockLevel>440||
+    (gate&&m.sourceUnlockLevel>=gate.sourceUnlockLevel)||!m.npcs.some(n=>s.cleared[n.id]!==true))continue;
+  gate=m;
+ }
+ if(!gate)return '<p>Chưa có mục tiêu mới. Kiểm tra điều kiện mở bản đồ.</p>';
+ // Project the same threshold shown on the commander bar. Never credit XP here.
+ let remaining=-s.mobileCommanderXp;
+ for(let n=level;n<gate.sourceUnlockLevel;n++)remaining+=100+5*n;
+ const title=gate.name+' · Cấp '+gate.sourceUnlockLevel;
+ const gap='Còn '+fmt(remaining)+' EXP Chỉ huy';
+ const hasLegacy=game.cleared.length<STAGES.length;
+ return row(title,gap+(hasLegacy?' · Thắng ải Di sản để tiến cấp':' · Tái chiến để luyện cấp'),
+  hasLegacy?btn('legacy-campaign','','Di sản',!!battle):'');
+}
 function campaignPanel(){const s=state(),list=MAPS.filter(x=>x.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));
  if(list.length&&!list.some(x=>x.id===mapId)){mapId=list[0].id;npcPage=0;}
  const m=MAP.get(mapId)||MAPS[0];
@@ -6418,7 +6438,7 @@ function campaignPanel(){const s=state(),list=MAPS.filter(x=>x.name.toLocaleLowe
  const progress=m.npcs.filter(n=>s.cleared[n.id]===true).length,bonus=mapBonus(m),actual=mobileCampaignProgress(game);
  // All NPCs cleared means campaignNpcReady cannot return an eligible NPC.
  const next=actual.campaignComplete?null:nextNpc();
- return pane('campaign','Chinh Phạt · Thiên Hạ','<p>Đã vượt '+actual.npcCleared+'/'+actual.npcTotal+' NPC · '+actual.mapsCompleted+'/'+actual.mapTotal+' bản đồ · Cấp Chỉ huy '+s.mobileCommanderLevel+' · EXP '+s.mobileCommanderXp+'/'+(s.mobileCommanderLevel===440?'MAX':100+5*s.mobileCommanderLevel)+' · '+s.soul+' Tướng Hồn. EXP Chỉ huy V3; ngưỡng mở bản đồ giữ Cấp mở Wiki.</p>'+weeklyCampaignPanel()+(next?row('Mục tiêu tiếp theo',next.map.name+' · '+next.n.name,btn('next-objective','','Đi tới',!!battle)):actual.campaignComplete?'<p>Đã hoàn thành chiến dịch chính.</p>':'<p>Không còn NPC đang mở. Kiểm tra cấp Chỉ huy và điều kiện mở bản đồ.</p>')+'<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><select data-nlc-map>'+options+'</select><div class="nlc-nav">'+btn('map-page','prev','Bản đồ trước',mapPage===0)+btn('map-page','next','Bản đồ sau',mapPage>=Math.ceil(list.length/20)-1)+'</div><b>'+esc(m.name)+' · '+progress+'/'+m.npcs.length+' · Cấp mở '+esc(campaignGateLabel(m))+'</b><p>Thành tựu Wiki: '+fmt(bonus.silver)+' Bạc · '+fmt(bonus.gold)+' Vàng · '+fmt(bonus.soul)+' Tướng Hồn '+(bonus.sourceExact?'(Bạc/Vàng theo nguồn; Tướng Hồn mô phỏng)':'(mô phỏng)')+'</p>'+pages(m.npcs,npcPage,n=>row(n.name,(n.boss?'Boss · ':'')+n.units.length+' đội · Wiki Lv '+fmt(n.source?.level||n.level)+' · '+fmt(n.source?.troops||0)+' quân · lực '+fmt(n.source?.power||0)+' · '+fmt(npcReward(NPC.get(n.id),s.cleared[n.id]===true).silver)+' Bạc mô phỏng · '+npcMerit(NPC.get(n.id),s.cleared[n.id]===true)+' Chiến công Wiki · '+(n.sourceFormationIncomplete?'ngoại suy đội hình':'đội hình nguồn 3×3'),s.cleared[n.id]===true?btn('npc-repeat',n.id,'Tái chiến '+npcRepeatCount(n.id)+'/'+REPEAT_LIMIT,!!battle||!canReplayNpc(n.id)):btn('npc',n.id,'Xuất chiến',!readyNpc(n.id)||!!battle)),'npc-page'));
+ return pane('campaign','Chinh Phạt · Thiên Hạ','<p>Đã vượt '+actual.npcCleared+'/'+actual.npcTotal+' NPC · '+actual.mapsCompleted+'/'+actual.mapTotal+' bản đồ · Cấp Chỉ huy '+s.mobileCommanderLevel+' · EXP '+s.mobileCommanderXp+'/'+(s.mobileCommanderLevel===440?'MAX':100+5*s.mobileCommanderLevel)+' · '+s.soul+' Tướng Hồn. EXP Chỉ huy V3; ngưỡng mở bản đồ giữ Cấp mở Wiki.</p>'+weeklyCampaignPanel()+(next?row('Mục tiêu tiếp theo',next.map.name+' · '+next.n.name,btn('next-objective','','Đi tới',!!battle)):actual.campaignComplete?'<p>Đã hoàn thành chiến dịch chính.</p>':campaignLevelObjective(s))+'<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><select data-nlc-map>'+options+'</select><div class="nlc-nav">'+btn('map-page','prev','Bản đồ trước',mapPage===0)+btn('map-page','next','Bản đồ sau',mapPage>=Math.ceil(list.length/20)-1)+'</div><b>'+esc(m.name)+' · '+progress+'/'+m.npcs.length+' · Cấp mở '+esc(campaignGateLabel(m))+'</b><p>Thành tựu Wiki: '+fmt(bonus.silver)+' Bạc · '+fmt(bonus.gold)+' Vàng · '+fmt(bonus.soul)+' Tướng Hồn '+(bonus.sourceExact?'(Bạc/Vàng theo nguồn; Tướng Hồn mô phỏng)':'(mô phỏng)')+'</p>'+pages(m.npcs,npcPage,n=>row(n.name,(n.boss?'Boss · ':'')+n.units.length+' đội · Wiki Lv '+fmt(n.source?.level||n.level)+' · '+fmt(n.source?.troops||0)+' quân · lực '+fmt(n.source?.power||0)+' · '+fmt(npcReward(NPC.get(n.id),s.cleared[n.id]===true).silver)+' Bạc mô phỏng · '+npcMerit(NPC.get(n.id),s.cleared[n.id]===true)+' Chiến công Wiki · '+(n.sourceFormationIncomplete?'ngoại suy đội hình':'đội hình nguồn 3×3'),s.cleared[n.id]===true?btn('npc-repeat',n.id,'Tái chiến '+npcRepeatCount(n.id)+'/'+REPEAT_LIMIT,!!battle||!canReplayNpc(n.id)):btn('npc',n.id,'Xuất chiến',!readyNpc(n.id)||!!battle)),'npc-page'));
 }
 function heroPanel(){const s=state(),query=heroSearch.trim().toLocaleLowerCase('vi'),rows=[...HERO.values()].filter(h=>[h.name,h.faction,h.skill].some(v=>String(v||'').toLocaleLowerCase('vi').includes(query)));heroPage=Math.max(0,Math.min(heroPage,Math.ceil(rows.length/4)-1));return pane('heroes','Danh tướng mở rộng · '+HERO.size,'<p>Wiki index 364 danh tính; nguồn client có 373 hồ sơ. Ba ID Lưu Bị/Tôn Quyền/Tào Tháo nối vào tướng nền, sáu võ tướng ngoài index đã thêm theo ID detail. Điều kiện NPC và Tín Vật đã nối nguồn cho các ID tương ứng; những đường chiêu mộ còn lại và hệ số P2 có thể là mô phỏng. Chỉ số, phe và mô tả kỹ năng lấy từ nguồn.</p><input data-nlc-hero-search placeholder="Tìm tên, phe hoặc kỹ năng" value="'+esc(heroSearch)+'"><p>Kết quả: '+rows.length+' · '+NL_CONTENT_C.counts.runtimeHeroes+' danh tính runtime</p>'+pages(rows,heroPage,h=>row(h.name,(h.faction||'')+' · '+h.skill+' · '+(mobileHeroAcquisition(h)?.method==='voucher'?'Ghép Tín Vật':mobileHeroNpcRecruitGate(h)?'Thắng '+mobileHeroNpcRecruitGate(h).npcName+' · '+mobileHeroNpcRecruitGate(h).mapName:h.towerGate?'Tháp '+h.towerGate+' · '+h.soulCost+' Tướng Hồn':'ải '+h.gate)+(mobileHeroAcquisition(h)?.method==='voucher'?'':' · '+h.silver+' Bạc'),btn('recruit',h.id,owned(h.id)?'Đã có':'Chiêu mộ',owned(h.id)||!!battle||!heroReady(h)||game.silver<h.silver)),'hero-page'));}
 let mobileTroopSearch='',mobileTroopType='all',mobileTroopPage=0;
@@ -6937,6 +6957,10 @@ document.addEventListener('change',e=>{if(e.target.matches?.('[data-nlc-map]')&&
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nlA02Modal&&document.querySelector('.nl-a02-overlay')){nlA02Modal='';render();}});
  document.addEventListener('click',e=>{const p=e.target.closest?.('[data-nlc-a02-preview]');if(p){nlA02Preview=p.dataset.nlcA02Preview;nlA02Modal='';nlA02Pose='idle';render();return;}const pose=e.target.closest?.('[data-nlc-a02-pose]');if(pose&&!pose.disabled){nlA02Pose=pose.dataset.nlcA02Pose;render();return;}const modal=e.target.closest?.('[data-nlc-a02-modal]');if(modal){nlA02Modal=modal.dataset.nlcA02Modal;render();return;}if(e.target.closest?.('[data-nlc-a02-close]')){nlA02Modal='';render();return;}const b=e.target.closest?.('[data-nlc-action]');if(!b||b.disabled)return;const a=b.dataset.nlcAction,id=b.dataset.nlcId,delta=id==='next'?1:-1;
  if(a==='next-objective'){jumpNextNpc();return;}
+ if(a==='legacy-campaign'){
+  if(!battle&&!window.__NL_PLAYER_GUIDE_REVEAL__?.('campaign','.stage-grid'))toast('Chọn Di sản · 28 ải trong Chinh Phạt.');
+  return;
+ }
  if(a==='season-new'){if(!startSeason())toast('Chưa đủ điều kiện mở mùa.');return;}
  if(a==='season-fight'){if(!startSeasonEncounter(id))toast('Chưa đủ điều kiện hoặc tài nguyên.');return;}
  if(a==='claim-weekly-task'){
