@@ -80,8 +80,17 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             clip.wait_for_function("""()=>{const d=document.querySelector('dialog.bt-ce-preview[open]');return d?.dataset.btDemoUnits?.split(',').length>=2&&d.dataset.btDemoUnits.split(',').includes(d.dataset.btDemoActor)}""")
             receipt["demoUnits"]=dlg.get_attribute("data-bt-demo-units").split(",")
             receipt["demoMode"]=dlg.get_attribute("data-bt-demo-mode")
-            if receipt["demoMode"]=="unresolved-preview":
+            if receipt["demoMode"] in ("unresolved-preview","descriptor-example"):
                 assert dlg.get_attribute("data-bt-demo-targets")==""
+                assert dlg.get_attribute("data-bt-preview-index") is None
+                example=dlg.get_attribute("data-bt-demo-example")
+                if receipt["demoMode"]=="descriptor-example":
+                    assert example.startswith("e:") and example in receipt["demoUnits"]
+                    assert "Mục tiêu mẫu" in dlg.inner_text()
+                    assert dlg.locator("[data-bt-target]").count()==0
+                else:
+                    assert not example
+                receipt["exampleSlot"]=example
             phase=dlg.get_attribute("data-bt-preview-phase")
             clip.wait_for_function("p=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewPhase!==p",arg=phase)
             clip.wait_for_function("()=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewPhase==='1'")
