@@ -1713,7 +1713,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                 bt_panel=page.locator('.bt-unit-inspector')
                 bt_panel.wait_for(state='visible',timeout=3000)
                 bt_copy=bt_panel.inner_text()
-                if bt_panel.get_attribute('data-bt-key')!=bt_key or not all(x in bt_copy for x in ('HP','Sĩ khí','Đánh thường','Kỹ năng')):
+                if bt_panel.get_attribute('data-bt-key')!=bt_key or not all(x in bt_copy for x in ('HP','Sĩ khí','Đánh thường','Chiến pháp')):
                     raise RuntimeError('BT inspector did not bind actual unit: '+bt_copy)
                 bt_scope_fits=bt_panel.evaluate("""root=>{const el=root.querySelector('.bt-scope-preview');if(!el)return true;const a=root.getBoundingClientRect(),b=el.getBoundingClientRect();return b.top>=a.top&&b.bottom<=a.bottom+1&&b.left>=a.left&&b.right<=a.right+1;}""")
                 if not bt_scope_fits:
