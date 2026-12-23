@@ -4681,3 +4681,28 @@ body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="tru
 /* Respect native campaign page visibility even after Royal Crimson composition. */
 #app.nl-rc-v3[data-nl-screen="campaign"] #view>.grid-2.rc-v3-campaign-chapter-map.nl-pane-hidden,
 #app.nl-rc-v3[data-nl-screen="campaign"] #view>.rc-v3-campaign-atlas.nl-pane-hidden{display:none!important}
+
+/* CE01/02/06/07/11/12 — retain the native BT surfaces; detail on demand. */
+.nl-side-battle-cards .bt-unit-inspector[data-bt-pinned="false"]{max-height:148px;pointer-events:none}
+.nl-side-battle-cards .bt-unit-inspector[data-bt-pinned="false"] .bt-ce-description,
+.nl-side-battle-cards .bt-unit-inspector[data-bt-pinned="false"] .bt-ce-facts{display:none}
+.nl-side-battle-cards .bt-unit-inspector[data-bt-pinned="true"]{max-height:min(260px,65%);pointer-events:auto}
+.nl-side-battle-cards .bt-unit-inspector .bt-close{pointer-events:auto}
+.bt-unit-body .bt-ce-skill{font-size:13px;color:#f6d69d}
+.bt-unit-body .bt-ce-facts{color:#e5cf9e;font-size:12px}
+.bt-unit-body .bt-ce-description{color:#d8d0c3;font-size:12px;line-height:1.5}
+.nl-side-battle-cards .bt-action-receipt .bt-ce-history-button{pointer-events:auto;flex:none;align-self:center;min-height:24px;padding:2px 8px!important;font-size:12px!important;color:#f4dfb0;background:#35292a;border:1px solid #a88a58;border-radius:4px;cursor:pointer}
+.bt-ce-history{width:min(820px,92vw);max-height:80vh;box-sizing:border-box;padding:18px;color:#f4e5ca;background:linear-gradient(145deg,#34262c,#1d2524);border:1px solid #c6a16c;border-radius:8px;box-shadow:0 12px 45px #000a;overflow:auto;font:14px/1.45 system-ui,sans-serif}
+.bt-ce-history::backdrop{background:#0c0e12aa}
+.bt-ce-history header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px solid #806648}
+.bt-ce-history header>b{font-size:18px;color:#f6d89c}
+.bt-ce-history button{background:#49362a;border:1px solid #a88a58;border-radius:4px;color:#ffe7bd;padding:6px 12px;cursor:pointer}
+.bt-ce-note{font-size:12px;color:#cfc1aa}
+.bt-ce-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:6px;margin:12px 0}
+.bt-ce-totals>div{display:grid;gap:4px;padding:8px;background:#201a1c;border:1px solid #625142;border-radius:4px}
+.bt-ce-totals span{font-size:12px;color:#cdd7bf}
+.bt-ce-timeline details{margin:5px 0;border-bottom:1px solid #5e4d43;padding:5px 0}
+.bt-ce-timeline summary{cursor:pointer;color:#f4d69d;padding:5px}
+.bt-ce-target{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:8px;padding:6px 10px;background:#272321;border-bottom:1px solid #443832}
+.bt-ce-target small{font-weight:400;color:#c9b79a}
+.bt-ce-target span{color:#e1dfcf;overflow-wrap:anywhere}
