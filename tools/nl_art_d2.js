@@ -96,6 +96,25 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
  }
  // One bounded visual layer per active unit. Never add events or infer targets.
  const vfxKey=value=>String(value||'').split(' · ')[0].trim().normalize('NFC').toLowerCase();
+ // Catalogue coverage is separate from the 583 authored C9 cells.
+ // Lazy build only when a catalogue/inspection is requested, not at boot.
+ let npcVfxCatalogue=null;
+ function npcVfxCoverage(){
+  if(npcVfxCatalogue)return npcVfxCatalogue;
+  const names=new Map();
+  function scan(o,where){
+   if(!o||typeof o!=='object')return;
+   if(Array.isArray(o)){for(const x of o)scan(x,where);return;}
+   for(const [k,v] of Object.entries(o)){
+    if(k==='skill'&&v){const name=typeof v==='string'?v:v.name||v.tag,key=vfxKey(name);
+     if(key){let row=names.get(key);if(!row){row={key,name,count:0,source:'campaign-catalogue',exactCell:!!art6.skills?.[key],first:where};names.set(key,row);}row.count++;}
+    }
+    if(v&&typeof v==='object')scan(v,where);
+   }
+  }
+  for(const m of NL_CONTENT_C.maps||[])for(const n of m.npcs||[])scan(n,{mapId:m.id,npcId:n.id});
+  npcVfxCatalogue=names;return names;
+ }
  const castStyles=new WeakMap();
  function skillStyle(ev){
   if(!ev?.skill)return null;
@@ -756,13 +775,13 @@ function makeSkillPreview(name,unit,descriptor,record){
   let drawn=false;
   ctx.save();ctx.translate(pos.x,pos.y-10);ctx.scale(.66,.66);
   if(l&&ready(l.im)){
-   drawn=paintSkillSourceFrame(ctx,l.id,l.a,profile,heroSpriteSignature(unit.id),timing,{x:0,y:14},phase===0?126:152)>=0;
+   drawn=paintSkillSourceFrame(ctx,l.id,l.a,profile,heroSpriteSignature(unit.id),timing,{x:0,y:14},phase===0?126:152,true,style,phase,unit.team==='e'?-1:1)>=0;
   }
   if(style&&ready(im))drawn=drawSkillLayer(ctx,{ev,elapsed,actor:phase<2,hit:phase>=2},phase,{x:0,y:30},role,false)||drawn;
   ctx.restore();return drawn;
  }
  return Object.freeze({
-  source:style?'registered-skill':'semantic-family',profile,atlas:style?style.bank:null,index:style?.index??null,
+  source:style?'registered-skill':npcVfxCoverage().has(vfxKey(name))?'npc-source-family':'semantic-family',profile,atlas:style?style.bank:null,index:style?.index??null,
   phases:layers.map(l=>l?.id||null),mode:observed?'recorded-event':example?'descriptor-example':'unresolved-preview',actorKey,targetKeys,exampleKey:example?.key||'',
   ready:()=>!!(usable(actor)&&(style?ready(im):layers.some(l=>l&&ready(l.im)))),
   paint(ctx,ms,w,h){
@@ -822,16 +841,17 @@ window.__NL_ART_D2_PRESENTATION__=Object.freeze({actionProfile,targetRoles,makeS
 // QA-only render adapter. It has no battle scheduler or invented targets.
 // Inputs come from the checked source audit, not from a guessed name classifier.
 function gallerySkill(row){
- const [id,tier,origin,declared,skill,profile]=row;
- const actor={id,team:'p',nlMobileHero:{quality:Number.isInteger(tier)?tier:0},nlClassicWebUnit:true};
+ const [id,tier,origin,declared,skill,profile,sourceMeta]=row;
+ const actor={id,team:'p',troop:sourceMeta?.role,nlMobileHero:{quality:Number.isInteger(tier)?tier:0},nlClassicWebUnit:true};
  const ev={skill,attacker:actor,hits:[]},style=skillStyle(ev),ids=semanticProfiles[profile]||[];
  const layers=ids.map(id=>({id,a:sourceEffects[id]}));
  const cell=style?art6.fx[style.bank]:null;
  const kind=profile==='heal'?'heal':profile==='morale'||profile==='guard'?'support':['strategy','fire','water','lightning','poison','curse'].includes(profile)?'magic':'physical';
- return {style,profile,ready:()=>!!cell&&ready(atlasImage('skill_'+style.bank,cell))&&layers.length===3&&layers.every(l=>l.a&&ready(atlasImage(l.id,l.a))),
+ const familyOnly=origin==='npc-source'&&!style;
+ return {style,profile,key:vfxKey(skill),binding:style?'exact-c9-cell':familyOnly?'npc-source-family':'unresolved',ready:()=>((!!cell&&ready(atlasImage('skill_'+style.bank,cell)))||familyOnly)&&layers.length===3&&layers.every(l=>l.a&&ready(atlasImage(l.id,l.a))),
   paint(ctx,elapsed,pos){
    const phase=elapsed<220?0:elapsed<430?1:elapsed<650?2:3,l=layers[Math.min(phase,2)],timing=spriteTiming(elapsed,phase,false);
-   const sprite=l?paintSkillSourceFrame(ctx,l.id,l.a,profile,heroSpriteSignature(id),timing,pos,phase===0?126:152)>=0:false;
+   const sprite=l?paintSkillSourceFrame(ctx,l.id,l.a,profile,heroSpriteSignature(id),timing,pos,phase===0?126:152,true,style,phase,1)>=0:false;
    const exact=drawSkillLayer(ctx,{ev,elapsed,actor:phase<2,hit:phase>=2},phase,pos,kind,false);
    return {sprite,exact};
   }};
@@ -917,14 +937,36 @@ function spriteTiming(elapsed,phase,secondary){
 }
 // Shared source frame painter: popup, native combat and QA gallery use the
 // same decoded frame, phase clock, signature and scale. Return exact index.
-function paintSkillSourceFrame(ctx,id,a,profile,signature,timing,pos,baseSize,allowHue=true){
+// Authored route choreography is independent of the source clip clock.
+ // Repeated blade crescents and ritual pillars are deliberately subordinate
+ // to the exact C9 identity. No additional textures or per-skill RGB swaps.
+ function paintSkillSourceFrame(ctx,id,a,profile,signature,timing,pos,baseSize,allowHue=true,route=null,phase=-1,side=1){
  if(!a)return -1;
  const size=baseSize*timing.scale*(signature?.scale||1);
  const index=Math.floor(Math.pow(timing.t,signature?.curve||1)*(a.frames-1));
  ctx.save();ctx.globalAlpha*=timing.alpha;
  ctx.shadowColor=spriteTints[profile]||'#efd6a2';ctx.shadowBlur=signature?.glow||5;
  if(allowHue&&signature?.hue)ctx.filter='hue-rotate('+signature.hue+'deg)';
- const painted=atlasCel(ctx,id,a,index,pos.x,pos.y+28,size,size);
+ let painted=false;
+ if(route&&['blade','strategy'].includes(profile)&&phase>=0){
+  const t=timing.t,e=t*t*(3-2*t),path=Number(route.path)||0,spread=Number(route.spread)||0;
+  // Eight geometry families: thrust, rising cut, descending cut, cross,
+  // turning sweep, orbit, split advance, plunging strike. Strategy uses
+  // convergence / translation / orbit of the source seal, not sword slashes.
+  ctx.translate(pos.x,pos.y+28-size/2);ctx.scale(side,1);
+  let dx=0,dy=0,angle=0,scale=1;
+  if(profile==='blade'){
+   const d=size*.24*(phase===0?1-e:phase===1?e:1-e);
+   const arcs=[[d,0,0],[d,-d,-.55],[d,d,.58],[d*.65,-d*.45,.72],[0,0,.95*(e-.5)],[d*Math.cos(e*Math.PI*2),d*.45*Math.sin(e*Math.PI*2),e*.8],[d*.9,-d*.4,.22],[-d*.25,-d,.95]];
+   [dx,dy,angle]=arcs[path%8];scale=phase===1?.76+.12*e:phase===2?.82+.18*e:.7;
+  }else{
+   const d=size*.16*(phase===0?1-e:phase===1?e:1-e);
+   const arcs=[[0,d,0],[d,-d,0],[0,-d,0],[-d,d,0],[0,0,.12*(e-.5)],[d*Math.cos(e*Math.PI*2),d*.5*Math.sin(e*Math.PI*2),.12*e],[d,0,0],[0,-d*1.4,0]];
+   [dx,dy,angle]=arcs[path%8];scale=(phase===1?.57+.11*e:phase===2?.70+.18*e:.65)*(1+Math.min(3,spread)*.035);
+  }
+  ctx.translate(dx,dy);ctx.rotate(angle);ctx.scale(scale,scale);
+  painted=atlasCel(ctx,id,a,index,0,size/2,size,size);
+ }else painted=atlasCel(ctx,id,a,index,pos.x,pos.y+28,size,size);
  ctx.restore();return painted?index:-1;
 }
 function effects(ctx,u,now,pos,v){
@@ -962,7 +1004,7 @@ function effects(ctx,u,now,pos,v){
    const timing=spriteTiming(v.elapsed,phase,secondary);
    // Single source sprite per unit. Modest glow and a smooth fade, no extra
    // full-screen layers; use actual atlas frames in chronological order.
-   const index=paintSkillSourceFrame(ctx,actualId,a,profile,signature,timing,pos,skill?(phase===0?126:152):98,!(v.cue||statusId));
+   const index=paintSkillSourceFrame(ctx,actualId,a,profile,signature,timing,pos,skill?(phase===0?126:152):98,!(v.cue||statusId),v.cue||statusId?null:custom,phase,v.ev?.attacker?.team==='e'?-1:1);
    painted=index>=0;
    if(painted&&timing.alpha>.01){
      metrics.sourceFx++;metrics.bySourceFx[actualId]=(metrics.bySourceFx[actualId]||0)+1;metrics.byPhase[v.phase]=(metrics.byPhase[v.phase]||0)+1;
@@ -1446,7 +1488,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  barracksCumulative:()=>barracksDrawn,
  sourceEffectCount:()=>Object.keys(sourceEffects).length,
  sourceInventory:()=>fxInventory.map(x=>({...x})),
- gallerySkill,
+ gallerySkill,npcVfxCoverage:()=>[...npcVfxCoverage().values()],
  semanticProfiles:()=>JSON.parse(JSON.stringify(semanticProfiles)),
  heroSpriteSignatures:()=>Object.keys(heroSpriteRegistry).map(heroSpriteSignature),
  heroSpriteSignature:id=>heroSpriteSignature(id),
