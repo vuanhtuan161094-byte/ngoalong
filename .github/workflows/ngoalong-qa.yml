@@ -264,7 +264,7 @@ jobs:
       - name: CE native 5v5 battle intelligence and Golden Master candidate
         if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'commercial-ce' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         env:
-          NL_COMBAT_EXPERIENCE: ${{ contains(github.event.head_commit.message, '[skill-preview]') && '0' || '1' }}
+          NL_COMBAT_EXPERIENCE: ${{ (contains(github.event.head_commit.message, '[skill-preview]') || contains(github.event.head_commit.message, '[total-vfx-gallery]')) && '0' || '1' }}
           NL_SKILL_PREVIEW: ${{ contains(github.event.head_commit.message, '[skill-preview]') && '1' || '0' }}
           NL_TOTAL_VFX_GALLERY: ${{ contains(github.event.head_commit.message, '[total-vfx-gallery]') && '1' || '0' }}
         run: python qa/nl_player_guide_browser.py
