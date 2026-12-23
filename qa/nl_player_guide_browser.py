@@ -10,6 +10,59 @@ from nl_runtime_perf import RuntimeProfile
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"qa/player-guide-runtime"
 OUT.mkdir(parents=True,exist_ok=True)
+def sample_combat_5v5(browser,profile):
+    combat=open_page(browser,width=1280)
+    opening=combat.evaluate("""()=>{
+      const q=__P2_QA__,base=structuredClone(q.getGame());
+      for(const stage of [28,24,20,16,12]){
+        q.closeBattle('city');
+        const g=structuredClone(base);
+        g.roster=['liu','guan','zhang','zhao','huang'];
+        g.slots=['guan','zhang','liu','zhao','huang',null,null,null,null];
+        g.hero=g.hero||{};g.nlClassicAdvanced.growth=g.nlClassicAdvanced.growth||{};
+        g.nlClassicWorldA4.rebirth=g.nlClassicWorldA4.rebirth||{};
+        for(const id of g.roster){
+          g.hero[id]={...(g.hero[id]||{}),level:60,xp:0,troops:1600};
+          g.nlClassicAdvanced.growth[id]={advanced:true};g.nlClassicWorldA4.rebirth[id]=0;
+        }
+        g.buildings.palace=12;g.nlCity.levels.nl_city_hall=12;
+        g.silver=1000000;g.grain=1000000;g.nlClassicA.orders=60;
+        g.cleared=Array.from({length:stage-1},(_,i)=>i+1);
+        q.setGame(g);q.beginBattle(stage,'campaign');
+        const battle=q.debugBattle();
+        if(battle&&!battle.finished&&battle.p.filter(u=>u.hp>0).length===5&&battle.e.filter(u=>u.hp>0).length===5)
+          return {stage,players:battle.p.length,enemies:battle.e.length,playerIds:battle.p.map(u=>u.id),enemyIds:battle.e.map(u=>u.id),classification:'ISOLATED_NATIVE_COMBAT_PERFORMANCE_FIXTURE'};
+      }
+      return null;
+    }""")
+    assert opening and opening["players"]==opening["enemies"]==5,opening
+    combat.wait_for_selector("canvas:visible")
+    profile.sample(combat,"native-combat-5v5",duration_ms=10000)
+    sample=profile.report["samples"][-1]
+    sample["opening"]=opening
+    sample["end"]=combat.evaluate("""()=>{const b=__P2_QA__.debugBattle();return {finished:!!b?.finished,events:b?.events?.length||0,aliveP:b?.p?.filter(u=>u.hp>0).length,aliveE:b?.e?.filter(u=>u.hp>0).length};}""")
+    sample["hardware"]=Path("/proc/cpuinfo").read_text().split("model name",1)[-1].splitlines()[0].strip(" :\t") if Path("/proc/cpuinfo").exists() else "not available"
+    profile.write()
+    print("COMBAT 5V5 PERF "+json.dumps(sample,ensure_ascii=False),flush=True)
+    assert sample["battleAtStart"],sample
+    combat.screenshot(path=str(OUT/"combat-5v5.png"))
+    combat.context.close()
+    return sample
+
+if os.environ.get("NL_COMBAT_ONLY") == "1":
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+        profile=RuntimeProfile(ROOT,OUT/"combat-only-performance.json",browser)
+        sample=sample_combat_5v5(browser,profile)
+        assert not errors,errors
+        assert sample["battleAtEnd"] and sample["end"]["aliveP"]==sample["end"]["aliveE"]==5,sample
+        # Do not convert measured 53 FPS into a PASS. Preserve the observed target.
+        profile.report["status"]="PASS" if sample["rafFps"]>=60 and sample["frameP95Ms"]<=20 and sample["longTaskCount"]==0 else "PERFORMANCE_TARGET_NOT_MET"
+        profile.write()
+        print("COMBAT TARGET "+profile.report["status"],flush=True)
+        browser.close()
+    raise SystemExit(0 if profile.report["status"]=="PASS" else 1)
+
 if os.environ.get("NL_STARTUP_ONLY") == "1":
     # Real player entrypoint, no storage stub, no QA mode, no gameplay replay.
     with sync_playwright() as p:
@@ -411,42 +464,7 @@ with sync_playwright() as p:
     # wall clock and RAF, no video, no forced outcome. Not earned progression.
     for existing in list(browser.contexts):
         existing.close()
-    combat=open_page(browser,width=1280)
-    opening=combat.evaluate("""()=>{
-      const q=__P2_QA__,base=structuredClone(q.getGame());
-      for(const stage of [28,24,20,16,12]){
-        q.closeBattle('city');
-        const g=structuredClone(base);
-        g.roster=['liu','guan','zhang','zhao','huang'];
-        g.slots=['guan','zhang','liu','zhao','huang',null,null,null,null];
-        g.hero=g.hero||{};g.nlClassicAdvanced.growth=g.nlClassicAdvanced.growth||{};
-        g.nlClassicWorldA4.rebirth=g.nlClassicWorldA4.rebirth||{};
-        for(const id of g.roster){
-          g.hero[id]={...(g.hero[id]||{}),level:60,xp:0,troops:1600};
-          g.nlClassicAdvanced.growth[id]={advanced:true};g.nlClassicWorldA4.rebirth[id]=0;
-        }
-        g.buildings.palace=12;g.nlCity.levels.nl_city_hall=12;
-        g.silver=1000000;g.grain=1000000;g.nlClassicA.orders=60;
-        g.cleared=Array.from({length:stage-1},(_,i)=>i+1);
-        q.setGame(g);q.beginBattle(stage,'campaign');
-        const battle=q.debugBattle();
-        if(battle&&!battle.finished&&battle.p.filter(u=>u.hp>0).length===5&&battle.e.filter(u=>u.hp>0).length===5)
-          return {stage,players:battle.p.length,enemies:battle.e.length,playerIds:battle.p.map(u=>u.id),enemyIds:battle.e.map(u=>u.id),classification:'ISOLATED_NATIVE_COMBAT_PERFORMANCE_FIXTURE'};
-      }
-      return null;
-    }""")
-    assert opening and opening["players"]==opening["enemies"]==5,opening
-    combat.wait_for_selector("canvas:visible")
-    profile.sample(combat,"native-combat-5v5",duration_ms=10000)
-    sample=profile.report["samples"][-1]
-    sample["opening"]=opening
-    sample["end"]=combat.evaluate("""()=>{const b=__P2_QA__.debugBattle();return {finished:!!b?.finished,events:b?.events?.length||0,aliveP:b?.p?.filter(u=>u.hp>0).length,aliveE:b?.e?.filter(u=>u.hp>0).length};}""")
-    sample["hardware"]=Path("/proc/cpuinfo").read_text().split("model name",1)[-1].splitlines()[0].strip(" :\t") if Path("/proc/cpuinfo").exists() else "not available"
-    profile.write()
-    print("COMBAT 5V5 PERF "+json.dumps(sample,ensure_ascii=False),flush=True)
-    assert sample["battleAtStart"],sample
-    combat.screenshot(path=str(OUT/"combat-5v5.png"))
-    combat.context.close()
+    sample_combat_5v5(browser,profile)
     # Only the two outstanding visual/navigation assertions. Reuse the
     # existing boundary helper; this isolated save is NOT earned evidence.
     from nl_hero_production_browser import verify_campaign_boundary, select_hero_system, OUT as boundary_out
