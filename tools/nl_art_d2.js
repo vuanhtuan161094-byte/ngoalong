@@ -982,13 +982,49 @@ function spriteTiming(elapsed,phase,secondary){
    ctx.strokeStyle=g;ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,radius,from,to);ctx.stroke();ctx.restore();
   }
   const turn=variant===1?-.55:variant===2?.55:variant===7?1.05:variant===4?.55*e:variant===5?.9*e:0;
-  if(profile==='blade'||profile==='rage'){
-   ctx.rotate(turn+(profile==='rage'?.28:0));
+  // R2: a continuous action clock through charge, release and impact.
+  const aTime=phase===0?t*.22:phase===1?.22+t*.21:.43+t*.57;
+  const advance=Math.max(0,Math.min(1,(aTime-.16)/.32));
+  const swing=advance*advance*(3-2*advance);
+  const decay=Math.max(0,1-Math.max(0,aTime-.48)/.52);
+  function strokePath(points,color,width,alpha=1){
+   if(points.length<2)return;
+   ctx.save();ctx.globalAlpha*=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;
+   ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(...points[0]);
+   for(let i=1;i<points.length;i++)ctx.lineTo(...points[i]);ctx.stroke();ctx.restore();
+  }
+  function fillShape(points,fill,alpha=1){
+   ctx.save();ctx.globalAlpha*=alpha;ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(...points[0]);
+   for(let i=1;i<points.length;i++)ctx.lineTo(...points[i]);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  if(profile==='blade'){
+   // Crescent with inner and outer edge, drawn from a moving swept arc.
+   // The tip advances continuously instead of rotating a complete static cel.
+   ctx.rotate(turn-.52+.83*swing);
+   const front=-2.55+3.2*swing,span=.65+1.75*swing;
+   const outer=[],inner=[],spine=[];
+   for(let i=0;i<=28;i++){
+    const u=i/28,a=front-span+span*u,r=62+7*u;
+    const thickness=(4+13*Math.sin(Math.PI*u)**.8)*decay;
+    outer.push([Math.cos(a)*r,Math.sin(a)*r*.78]);
+    inner.push([Math.cos(a)*(r-thickness),Math.sin(a)*(r-thickness)*.78]);
+    spine.push([Math.cos(a)*(r-thickness*.21),Math.sin(a)*(r-thickness*.21)*.78]);
+   }
+   const g=ctx.createLinearGradient(-62,32,62,-26);
+   g.addColorStop(0,pal[2]+'00');g.addColorStop(.35,pal[2]+'99');g.addColorStop(.72,pal[1]);g.addColorStop(1,pal[0]);
+   fillShape([...outer,...inner.reverse()],g,.92);
+   strokePath(outer,pal[1],6,.18);strokePath(spine,pal[0],1.9,.95);
+   if(variant===3||variant===6){
+    ctx.save();ctx.rotate(-1.12);ctx.scale(.76,.76);strokePath(spine,pal[1],5,.36);strokePath(spine,pal[0],1.2,.7);ctx.restore();
+   }
+   for(let i=0;i<9;i++){const a=front-i*.17,r=58+(i%3)*5,dx=Math.cos(a),dy=Math.sin(a);spark(dx*r,dy*r*.78,-dy*8,dx*7,1.2,.64*decay);}
+  }else if(profile==='rage'){
+   ctx.rotate(turn+.28);
    const shift=phase===0?-20*(1-e):release?-18+30*e:10*e;
    ctx.translate(shift,0);
-   ribbon(-66,29,-31,-67,43,-56,59,4,profile==='rage'?14:11);
+   ribbon(-66,29,-31,-67,43,-56,59,4,14);
    ribbon(-51,31,-20,-39,29,-35,50,9,4,.65);
-   if(profile==='rage'||variant===3||variant===6){ctx.rotate(-1.05);ribbon(-58,29,-16,-49,34,-40,53,6,9,.78);}
+   ctx.rotate(-1.05);ribbon(-58,29,-16,-49,34,-40,53,6,9,.78);
   }else if(profile==='charge'){
    const shift=cast?-28+45*e:24*e;ctx.translate(shift,0);
    for(let i=-1;i<=1;i++)ribbon(-76,i*19+8,-33,i*15-3,28,i*9-6,63,i*6,8-Math.abs(i)*2,.82);
@@ -997,11 +1033,45 @@ function spriteTiming(elapsed,phase,secondary){
    const shift=cast?-35+60*e:15*e;ctx.translate(shift,0);
    for(let i=-1;i<=1;i++){let y=i*21;ribbon(-62,y+13,-32,y+5,5,y-6,57,y-19,3.6,.92);spark(59,y-19,13,-5,2.4,1);}
   }else if(profile==='dragon'){
-   const a=-26+54*e;
-   ribbon(-72,26,-45,-55,11,54,a+32,-34,13,1);
-   ribbon(-65,17,-25,-38,16,36,a+27,-30,5,.86);
-   volume(a+25,-32,23,17,.95);
-   for(let i=0;i<5;i++){let x=-46+i*19,y=Math.sin(i*1.3+e*4)*21; spark(x,y,8,-10,2,.7);}
+   // A segmented, tapered spectral serpent, with a coherent spine, depth
+   // shading, scaled belly, horned head, jaw, mane and trailing whiskers.
+   // All body stations follow one continuous wave; no random frame jumps.
+   const travel=-10+27*swing,coil=1.2+aTime*3.9;
+   const spine=[],left=[],right=[];
+   for(let i=0;i<=32;i++){
+    const u=i/32,x=-68+u*112+travel*.43;
+    const y=24-44*u+Math.sin(u*8.3-coil)*23*(.45+.55*u);
+    spine.push([x,y]);
+   }
+   for(let i=0;i<spine.length;i++){
+    const u=i/32,p=spine[i],prev=spine[Math.max(0,i-1)],next=spine[Math.min(32,i+1)];
+    const dx=next[0]-prev[0],dy=next[1]-prev[1],l=Math.hypot(dx,dy)||1,w=(1+Math.pow(u,.68)*10)*(.8+.2*Math.cos(u*5));
+    left.push([p[0]-dy/l*w,p[1]+dx/l*w]);right.push([p[0]+dy/l*w,p[1]-dx/l*w]);
+   }
+   strokePath(spine,pal[2],22,.18);
+   const skin=ctx.createLinearGradient(-64,28,62,-24);skin.addColorStop(0,pal[2]+'22');skin.addColorStop(.40,pal[2]+'b0');skin.addColorStop(.78,pal[1]+'e0');skin.addColorStop(1,pal[0]);
+   fillShape([...left,...right.slice().reverse()],skin,.86);
+   strokePath(left,pal[1],1.8,.85);strokePath(right,pal[0],1.25,.78);
+   for(let i=7;i<32;i+=3){
+    const p=spine[i],l=left[i],r=right[i],q=spine[i-2];
+    strokePath([l,[(p[0]+q[0])*.5,(p[1]+q[1])*.5],r],pal[0],.75,.47);
+    if(i%2===1)ribbon(l[0],l[1],l[0]-7,l[1]-10,l[0]-13,l[1]-15,l[0]-19,l[1]-9,3,.6);
+   }
+   const h=spine[32],p=spine[29],ang=Math.atan2(h[1]-p[1],h[0]-p[0]);
+   ctx.save();ctx.translate(...h);ctx.rotate(ang);ctx.scale(.95,.95);
+   volume(-3,-1,21,17,.25);
+   const head=ctx.createLinearGradient(-16,12,21,-10);head.addColorStop(0,pal[2]);head.addColorStop(.65,pal[1]);head.addColorStop(1,pal[0]);
+   fillShape([[-17,0],[-10,-12],[0,-14],[8,-8],[22,-6],[24,1],[15,4],[5,5],[-4,12],[-14,9]],head,.97);
+   fillShape([[-9,5],[7,8],[20,6],[10,15],[-3,13]],pal[1],.78);
+   strokePath([[-8,-9],[-16,-22],[-25,-28]],pal[0],2.7,.94);
+   strokePath([[1,-11],[-2,-23],[3,-32]],pal[0],2.1,.92);
+   fillShape([[3,-7],[12,-4],[4,-2]],'#fffbe4',1);
+   fillShape([[20,-3],[23,-1],[19,0]],pal[2],.85);
+   ribbon(13,6,1,19,-20,9,-35,23,1.8,.82);
+   ribbon(13,1,1,-11,-18,3,-32,-15,1.6,.78);
+   for(let i=0;i<4;i++)ribbon(-9,-8+i*4,-23,-25+i*11,-30,-14+i*9,-40,-20+i*10,4,.75);
+   ctx.restore();
+   if(impact)volume(h[0]+9,h[1]+12,26,17,.65);
   }else if(profile==='fire'){
    for(let i=-2;i<=2;i++){const x=i*16,drift=Math.sin(i*2.2+e*4)*10;
     ribbon(x,39,x-17+drift,-7,x+26+drift,-27,x+drift,-65+Math.abs(i)*9,12-Math.abs(i)*2,.85);
@@ -1010,12 +1080,33 @@ function spriteTiming(elapsed,phase,secondary){
    for(let i=0;i<3;i++){const x=-48+i*17,y=28-i*17; ribbon(x,y,x+10,-57+i*14,x+73,36-i*13,x+99,-23-i*9,10-i*2,.8);}
    for(let i=0;i<7;i++){const a=i*2.4;volume(Math.cos(a)*48,Math.sin(a)*31-12,4,7,.6);}
   }else if(profile==='lightning'){
-   for(let j=-1;j<=1;j++){
-    const x=j*27,yy=-72;let px=x-9,py=yy;
-    for(let i=0;i<5;i++){const xx=x+Math.sin(i*4.7+j+Math.floor(e*5))*15,ny=yy+(i+1)*25;ribbon(px,py,px,py,xx,ny,xx,ny,3.5,.98);px=xx;py=ny;}
-    ribbon(x,-26,x-17,-7,x-25,-17,x-44,11,2.3,.66);
+   // One connected leader and branches with fixed topology, smooth
+   // displacement, bright ionized core and separate blue corona.
+   const reveal=Math.max(.12,Math.min(1,(aTime-.15)/.31));
+   const trunk=[];
+   for(let i=0;i<=10;i++){
+    const u=i/10,dx=Math.sin(i*3.7+1.3)*13*Math.sin(Math.PI*u)+Math.sin(aTime*18+i*1.8)*3;
+    trunk.push([dx+10*(1-u),-70+116*u]);
    }
-   volume(0,40,33,14,.8);
+   function bolt(points,alpha,width){
+    strokePath(points,pal[2],width*5,.21*alpha);
+    strokePath(points,pal[1],width*2.6,.53*alpha);
+    strokePath(points,pal[0],width,.97*alpha);
+   }
+   const visible=trunk.slice(0,Math.max(2,Math.ceil(reveal*10)+1));
+   bolt(visible,1,2.4);
+   for(let j=2;j<=8;j+=2){
+    if(j>=visible.length-1)continue;
+    const p=trunk[j],sign=j%4===0?-1:1,points=[p];
+    for(let k=1;k<=4;k++)points.push([p[0]+sign*k*11+Math.sin(j*2+k*4+aTime*12)*5,p[1]+k*9-3*Math.sin(k*2)]);
+    bolt(points,.72*decay,1.05);
+    if(j===4||j===8){const q=points[2];bolt([q,[q[0]+sign*8,q[1]-9],[q[0]+sign*17,q[1]-12]],.44, .7);}
+   }
+   const tip=visible[visible.length-1];
+   volume(tip[0],tip[1],17,12,.46);
+   if(aTime>.43){
+    for(let i=0;i<5;i++){const a=i*tau/5+.2,d=16+28*(1-decay);bolt([[0,44],[Math.cos(a)*d*.6,44+Math.sin(a)*d*.2],[Math.cos(a)*d,44+Math.sin(a)*d*.45]],.6*decay,.85);}
+   }
   }else if(profile==='poison'||profile==='curse'){
    for(let i=0;i<6;i++){const a=i*tau/6+e*1.3,x=Math.cos(a)*(19+e*33),y=Math.sin(a)*17+18-e*22;
     volume(x,y,22+8*e,13+14*e,.56);
@@ -1033,19 +1124,46 @@ function spriteTiming(elapsed,phase,secondary){
     ribbon(x,y,x,y,xx,yy,xx,yy,3.4,.84);}
    ctx.restore();volume(0,1,35,46,.27);arc(51,-2.5,.75,.9,0,.75);
   }else if(profile==='strategy'){
-   const r=36+e*17;ctx.rotate((variant%2?1:-1)*e*.46);
-   for(let j=0;j<2;j++){ctx.save();ctx.rotate(j*Math.PI/4);ctx.scale(1,.74);
-    for(let i=0;i<4;i++){const a=i*tau/4+Math.PI/4,b=a+Math.PI/2;
-     const x=Math.cos(a)*r,y=Math.sin(a)*r,xx=Math.cos(b)*r,yy=Math.sin(b)*r;
-     ribbon(x,y,x,y,xx,yy,xx,yy,2.5,.8);}
-    ctx.restore();}
-   for(let i=0;i<4;i++){const a=i*tau/4+e*.6,x=Math.cos(a)*r,y=Math.sin(a)*r*.7;
-    ribbon(x,y+13,x-7,y-3,x+6,y-19,x,y-37,3,.78);}
-   volume(0,0,29,24,.55);
+   // Articulated formation: projected outer ring, eight trigram gates,
+   // inward-flowing energy channels, central raised seal. Separate ground
+   // plane and hovering elements give the formation readable depth.
+   const radius=35+16*swing,rotation=aTime*.86*(variant%2?-1:1);
+   ctx.save();ctx.translate(0,24);ctx.scale(1,.52);ctx.rotate(rotation);
+   for(const [r,w,alpha] of [[radius+12,1.5,.85],[radius+7,.8,.64],[radius-5,1.5,.78],[radius-17,.9,.65]]){
+    ctx.save();ctx.globalAlpha*=alpha;ctx.strokeStyle=pal[1];ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.stroke();ctx.restore();
+   }
+   for(let i=0;i<8;i++){
+    ctx.save();ctx.rotate(i*tau/8);ctx.translate(0,-radius);
+    const mask=[7,3,5,1,6,2,4,0][i];
+    for(let bit=0;bit<3;bit++){const y=bit*4-3;const segments=mask&(1<<bit)?[[-8,8]]:[[-8,-2],[2,8]];
+     for(const [l,r] of segments)strokePath([[l,y],[r,y]],pal[0],1.9,.95);}
+    strokePath([[-10,8],[0,13],[10,8]],pal[1],1,.65);ctx.restore();
+   }
+   for(let j=0;j<2;j++){
+    const pts=[];for(let i=0;i<=4;i++){const a=i*tau/4+j*Math.PI/4;pts.push([Math.cos(a)*(radius-7),Math.sin(a)*(radius-7)]);}
+    strokePath(pts,pal[1],1.15,.72);
+   }
+   ctx.restore();
+   for(let i=0;i<8;i++){
+    const a=i*tau/8+rotation,x=Math.cos(a)*radius,y=24+Math.sin(a)*radius*.52;
+    ribbon(x,y,x*.8,y-17,x*.3,-18,0,-24,2.8,.68);
+    volume(x,y,5,4,.55);
+   }
+   ctx.save();ctx.translate(0,-24);ctx.rotate(-rotation*.7);
+   const seal=[[0,-23],[17,0],[0,23],[-17,0]];
+   fillShape(seal,pal[2],.48);strokePath([...seal,seal[0]],pal[0],1.6,.94);
+   strokePath([[-8,0],[8,0]],pal[0],1.8,.9);strokePath([[0,-12],[0,12]],pal[1],1.8,.9);
+   volume(0,0,19,23,.3);ctx.restore();
   }
   // Bounded local light and debris at the real visual impact, not a second hit.
   if(impact||release){
    volume(0,25,42,11,impact?.62:.23);
+   if(impact&&['blade','dragon','lightning','strategy'].includes(profile)){
+    ctx.save();ctx.translate(0,31);ctx.scale(1,.30);
+    const r=16+41*swing+8*t;
+    arc(r,0,tau,1,0,.45*decay);arc(r*.68,0,tau,1,0,.25*decay);
+    ctx.restore();
+   }
    if(impact)for(let i=0;i<8;i++){const a=i*2.39996+variant*.21,d=12+e*(27+(i%3)*12),x=Math.cos(a)*d,y=Math.sin(a)*d*.7;
     spark(x,y,Math.cos(a)*13,Math.sin(a)*10,1.6,.74*(1-e*.6));}
   }
