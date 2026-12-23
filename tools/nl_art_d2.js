@@ -1051,12 +1051,34 @@ function spriteTiming(elapsed,phase,secondary){
   }
   ctx.restore();return true;
  }
- function paintSkillSourceFrame(ctx,id,a,profile,signature,timing,pos,baseSize,allowHue=true,route=null,phase=-1,side=1){
+ // Cache geometry only. Exact source cels keep their original frame timing.
+ // LRU cap: 32 x 256 x 256 RGBA, at most 8 MiB of pixel payload.
+ const premiumMasterFrames=new Map();
+ function compositePremiumMaster(ctx,profile,timing,pos,size,phase,side,route){
+  if(!masterPalette[profile]||phase<0||timing.alpha<.015)return;
+  const step=Math.round(timing.t*60),variant=(route?.path||0)%8,
+   alpha=Math.round(timing.alpha*32)/32,key=profile+':'+phase+':'+step+':'+variant+':'+alpha;
+  let c=premiumMasterFrames.get(key);
+  if(c){premiumMasterFrames.delete(key);premiumMasterFrames.set(key,c);}
+  else{
+   if(premiumMasterFrames.size>=32){
+    const first=premiumMasterFrames.keys().next().value;c=premiumMasterFrames.get(first);premiumMasterFrames.delete(first);
+    c.getContext('2d').clearRect(0,0,256,256);
+   }else{c=document.createElement('canvas');c.width=c.height=256;}
+   // Paint a positive-facing normalized cell, then mirror at the destination.
+   paintPremiumMaster(c.getContext('2d'),profile,{t:step/60,alpha},{x:128,y:175},150,phase,1,{path:variant});
+   premiumMasterFrames.set(key,c);
+  }
+  const w=256*size/150;
+  ctx.save();ctx.translate(pos.x,pos.y+28-size*.5);ctx.scale(side,1);
+  ctx.globalCompositeOperation='screen';ctx.drawImage(c,-w/2,-w/2,w,w);ctx.restore();
+ }
+ function paintSkillSourceFrame(ctx,id,a,profile,signature,timing,pos,baseSize,allowHue=true,route=null,phase=-1,side=1,premium=true){
  if(!a)return -1;
  const size=baseSize*timing.scale*(signature?.scale||1);
  const index=Math.floor(Math.pow(timing.t,signature?.curve||1)*(a.frames-1));
  // Keep normal attacks and secondary status clips on their existing path.
- if(baseSize>=126&&allowHue)paintPremiumMaster(ctx,profile,timing,pos,size,phase,side,route);
+ if(baseSize>=126&&premium)compositePremiumMaster(ctx,profile,timing,pos,size,phase,side,route);
  ctx.save();ctx.globalAlpha*=timing.alpha;
  ctx.shadowColor=spriteTints[profile]||'#efd6a2';ctx.shadowBlur=signature?.glow||5;
  if(allowHue&&signature?.hue)ctx.filter='hue-rotate('+signature.hue+'deg)';
@@ -1117,7 +1139,7 @@ function effects(ctx,u,now,pos,v){
    const timing=spriteTiming(v.elapsed,phase,secondary);
    // Single source sprite per unit. Modest glow and a smooth fade, no extra
    // full-screen layers; use actual atlas frames in chronological order.
-   const index=paintSkillSourceFrame(ctx,actualId,a,profile,signature,timing,pos,skill?(phase===0?126:152):98,!(v.cue||statusId),v.cue||statusId?null:custom,phase,v.ev?.attacker?.team==='e'?-1:1);
+   const index=paintSkillSourceFrame(ctx,actualId,a,profile,signature,timing,pos,skill?(phase===0?126:152):98,!(v.cue||statusId),v.cue||statusId?null:custom,phase,v.ev?.attacker?.team==='e'?-1:1,!!skill&&(phase<2||!!v.hit&&v.elapsed<800||!(v.cue||statusId)));
    painted=index>=0;
    if(painted&&timing.alpha>.01){
      metrics.sourceFx++;metrics.bySourceFx[actualId]=(metrics.bySourceFx[actualId]||0)+1;metrics.byPhase[v.phase]=(metrics.byPhase[v.phase]||0)+1;
@@ -1602,6 +1624,14 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  sourceEffectCount:()=>Object.keys(sourceEffects).length,
  sourceInventory:()=>fxInventory.map(x=>({...x})),
  gallerySkill,npcVfxCoverage:()=>[...npcVfxCoverage().values()],
+ premiumMaster:profile=>{
+  const ids=semanticProfiles[profile]||[],layers=ids.map(id=>({id,a:sourceEffects[id]}));
+  return {profile,sourceIds:ids.slice(),ready:()=>layers.length===3&&layers.every(l=>l.a&&ready(atlasImage(l.id,l.a))),
+   paint(ctx,elapsed,pos,premium=true){
+    const phase=elapsed<220?0:elapsed<430?1:elapsed<650?2:3,l=layers[Math.min(phase,2)],timing=spriteTiming(elapsed,phase,false);
+    return !!l&&paintSkillSourceFrame(ctx,l.id,l.a,profile,null,timing,pos,phase===0?126:152,true,null,phase,1,premium)>=0;
+   }};
+ },
  semanticProfiles:()=>JSON.parse(JSON.stringify(semanticProfiles)),
  heroSpriteSignatures:()=>Object.keys(heroSpriteRegistry).map(heroSpriteSignature),
  heroSpriteSignature:id=>heroSpriteSignature(id),
