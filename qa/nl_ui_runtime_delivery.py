@@ -594,72 +594,57 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and "giới hạn cấp" in metrics["note"].lower() and metrics["cap"]):
                             raise RuntimeError("C01 native quote/visual/batch acceptance failed: "+str(metrics))
                     if system == "awakening":
-                        # Source-locked display only: never transact or rewrite the current Save.
+                        # Commercial rank-led card: preserve exact quote, native CTA,
+                        # original material icon and visible layout checks on the new DOM.
                         metrics = page.locator('.nlh-root[data-premium-system="awakening"]').evaluate("""async root => {
-                            const id=root.dataset.heroId;
-                            // Mobile quality is owned by Content C's private runtime closure.
-                            // Read through its existing read-only Chromium QA bridge.
-                            const api=window.__NL_CONTENT_C_QA__;
-                            const current=api?.mobileHeroQuality?.(id),next=api?.mobileHeroNext?.(id);
-                            const game=window.__P2_QA__?.getGame?.();
-                            const currentPanel=root.querySelector('.rc-c02-current');
-                            const nextPanel=root.querySelector('.rc-c02-next');
-                            const grade=root.querySelector('.rc-c02-head .nlh-status');
-                            const currentName=currentPanel?.querySelector(':scope>b')?.textContent?.trim()||'';
-                            const nextName=nextPanel?.querySelector(':scope>b')?.textContent?.trim()||'';
-                            const items=[...root.querySelectorAll('.rc-c02-material-row')];
-                            const stock=api?.state?.()?.mobileHeroMaterials||{};
-                            const expected=next?.valid?Object.entries(next.material||{}):[];
+                            const id=root.dataset.heroId,api=window.__NL_CONTENT_C_QA__,game=window.__P2_QA__.getGame();
+                            const current=api.mobileHeroQuality(id),next=api.mobileHeroNext(id);
+                            const card=root.querySelector('.nlh-aw-card'),grade=card?.querySelector('.nlh-aw-tier.current');
+                            const names=[...card?.querySelectorAll('.nlh-aw-transition strong')||[]].map(n=>n.textContent.trim());
+                            const items=[...card?.querySelectorAll('.nlh-aw-material')||[]],expected=next?.valid?Object.entries(next.material||{}):[];
+                            const fmt=n=>Number(n).toLocaleString('vi-VN');
+                            const num=s=>Number(String(s||'').replace(/[^0-9]/g,''));
                             await Promise.all(items.flatMap(row=>[...row.querySelectorAll('img.nl-source-material-icon')]).map(i=>i.decode().catch(()=>{})));
                             const rows=items.map((row,i)=>{
-                                const pair=expected[i],have=Number(api.mobileHeroMaterialAvailable(pair?.[0]));
-                                const missing=Math.max(0,Number(pair?.[1]||0)-have);
-                                const button=row.querySelector('button[data-nlh-action="mobileMaterial"]');
-                                const label=row.querySelector('.rc-c02-material-label');
+                                const pair=expected[i],have=pair?Number(api.mobileHeroMaterialAvailable(pair[0])):null;
+                                const amounts=(row.querySelector('b')?.textContent||'').split('/').map(num);
                                 const sourceId=({'Bánh Bao':'res_26','Bánh bao':'res_26','Thịt':'res_27','Rượu':'res_28'})[pair?.[0]];
                                 const icon=row.querySelector('img.nl-source-material-icon');
-                                const artExact=!sourceId||!!icon&&icon.dataset.sourceItemId===sourceId&&
-                                  icon.getAttribute('src')===window.__NL_PREMIUM_ICONS__?.item?.[sourceId]&&
-                                  icon.complete&&icon.naturalWidth>0;
-                                return {name:pair?.[0],have,missing,artExact,
-                                    sourceLabel:!!pair&&label?.textContent.startsWith(pair[0]+' · '),
-                                    nativeAction:!button&&row.querySelector('.nlh-awaken-source')?.textContent.includes(missing?'Thiếu':'Đủ nguyên liệu'),
-                                    height:row.getBoundingClientRect().height};
+                                const rect=row.getBoundingClientRect();
+                                return {name:pair?.[0],have,required:pair?.[1],height:rect.height,width:rect.width,
+                                    sourceLabel:!!pair&&row.querySelector('small')?.textContent.trim()===pair[0],
+                                    quantityExact:!!pair&&amounts.length===2&&amounts[0]===have&&amounts[1]===Number(pair[1]),
+                                    readinessExact:!!pair&&row.classList.contains(have>=pair[1]?'enough':'missing'),
+                                    artExact:!sourceId||!!icon&&icon.dataset.sourceItemId===sourceId&&
+                                      icon.getAttribute('src')===window.__NL_PREMIUM_ICONS__?.item?.[sourceId]&&icon.complete&&icon.naturalWidth>0,
+                                    noPurchase:!row.querySelector('button,input,select')};
                             });
-                            const action=nextPanel?.querySelector('button[data-nlh-action="mobileAwaken"]');
-                            const gateBadge=nextPanel?.querySelector('.rc-c02-gate');
-                            const commander=Number(api?.state?.()?.mobileCommanderLevel||0);
+                            const action=card?.querySelector('[data-nlh-action="mobileAwaken"]'),gate=card?.querySelector('.nlh-aw-gate');
+                            const commander=Number(api.state().mobileCommanderLevel),track=card?.querySelector('.nlh-aw-track');
                             const rect=action?.getBoundingClientRect(),well=root.querySelector('.rc-v3-hero-infowell')?.getBoundingClientRect();
-                            const status=grade?.getBoundingClientRect();
-                            const switchRect=root.querySelector('[data-rc-hero-open="roster"]')?.getBoundingClientRect();
+                            const rankRect=track?.getBoundingClientRect(),switchRect=root.querySelector('[data-rc-hero-open="roster"]')?.getBoundingClientRect();
                             const img=root.querySelector('.nlh-profile img.nlh-character');
-                            return {heroId:id,saveVersion:game?.version,native:!!api&&!!current,
-                                gradeSource:current?.growth?.qn||'',gradeShown:grade?.textContent?.trim()||'',
-                                currentName,nextName,nextSource:next?.name||'',
-                                nextValid:!!next?.valid,materialCount:items.length,sourceCount:expected.length,
-                                rows,artLoaded:!!img&&img.complete&&img.naturalWidth>0,
-                                gateBadgeExact:!next?.valid||!!gateBadge&&
-                                  Number(gateBadge.dataset.rcC02Current)===commander
-                                  &&Number(gateBadge.dataset.rcC02Required)===Number(next.gate),
-                                gateExact:!next?.valid||!!action&&action.disabled===!api.mobileHeroCanAwaken(id)
-                                  &&action.textContent.includes(String(next.gate)),
-                                onlyNativeAwaken:(nextPanel?.querySelectorAll('[data-nlh-action="mobileAwaken"]').length||0) <= 1,
-                                actionFits:!action||!!rect&&!!well&&rect.left>=well.left-1&&rect.right<=well.right+1,
-                                headerClear:!!status&&!!switchRect&&status.width>0
-                                  &&status.right+8<=switchRect.left};
+                            const nonoverlap=(a,b)=>!!a&&!!b&&(a.right<=b.left+1||b.right<=a.left+1||a.bottom<=b.top+1||b.bottom<=a.top+1);
+                            return {heroId:id,saveVersion:game.version,native:!!current&&!!card,gradeSource:current?.growth?.qn||'',
+                                gradeShown:grade?.getAttribute('aria-label')||'',currentName:names[0]||'',nextName:names[1]||'',nextSource:next?.name||'',
+                                materialCount:items.length,sourceCount:expected.length,rows,
+                                artLoaded:!!img&&img.complete&&img.naturalWidth>0,
+                                gateBadgeExact:!next?.valid||!!gate&&Number(gate.dataset.rcC02Current)===commander&&Number(gate.dataset.rcC02Required)===Number(next.gate),
+                                gateExact:!next?.valid||!!action&&action.disabled===!api.mobileHeroCanAwaken(id),
+                                onlyNativeAwaken:(card?.querySelectorAll('[data-nlh-action="mobileAwaken"]').length||0)===(next?1:0),
+                                actionFits:!action||!!rect&&!!well&&rect.width>0&&rect.left>=well.left-1&&rect.right<=well.right+1,
+                                headerClear:!!rankRect&&rankRect.width>0&&nonoverlap(rankRect,switchRect)};
                         }""")
-                        print("C02_R1_NATIVE_AWAKENING_VISUAL "+json.dumps(metrics,ensure_ascii=False),flush=True)
+                        print("C02_COMMERCIAL_NATIVE_AWAKENING_VISUAL "+json.dumps(metrics,ensure_ascii=False),flush=True)
                         if not (metrics["heroId"] and metrics["saveVersion"] == 5
                                 and metrics["native"] and metrics["artLoaded"]
-                                and metrics["gradeShown"] == metrics["gradeSource"]
-                                and metrics["gradeSource"] in metrics["currentName"]
-                                and (not metrics["nextSource"] or metrics["nextSource"] in metrics["nextName"])
+                                and metrics["gradeShown"] == metrics["gradeSource"] == metrics["currentName"]
+                                and (not metrics["nextSource"] or metrics["nextSource"] == metrics["nextName"])
                                 and metrics["materialCount"] == metrics["sourceCount"]
-                                and all(x["sourceLabel"] and x["nativeAction"] and x["artExact"] and x["height"] >= 32 for x in metrics["rows"])
+                                and all(x["sourceLabel"] and x["quantityExact"] and x["readinessExact"] and x["artExact"] and x["noPurchase"] and x["height"] >= 32 and x["width"]>0 for x in metrics["rows"])
                                 and metrics["gateBadgeExact"] and metrics["gateExact"]
-                                and metrics["onlyNativeAwaken"]
-                                and metrics["actionFits"] and metrics["headerClear"]):
-                            raise RuntimeError("C02 source quality/material/action/layout regression: "+str(metrics))
+                                and metrics["onlyNativeAwaken"] and metrics["actionFits"] and metrics["headerClear"]):
+                            raise RuntimeError("C02 commercial source quality/material/action/layout regression: "+str(metrics))
                     if system == "troops":
                         # C03: verify source exact six attributes, single transaction
                         # and real sprite-atlas presentation without choosing or buying.
