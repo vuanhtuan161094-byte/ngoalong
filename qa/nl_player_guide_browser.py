@@ -80,14 +80,20 @@ if os.environ.get("NL_COMBAT_EXPERIENCE") == "1":
         panel.locator(".bt-close").click()
         clip.mouse.move(0,0)
         panel.wait_for(state="hidden")
-        # Pick a real on-screen enemy squad using the existing logical hit test.
-        pt=clip.evaluate("""()=>{const canvas=document.querySelector('#battle-canvas'),r=canvas.getBoundingClientRect(),scale=Math.min(r.width/1056,r.height/480);for(let y=240;y<460;y+=10)for(let x=580;x<1000;x+=10){const key=window.__NL_BT_PICK__(x,y);if(key.startsWith('e:'))return {key,x:r.left+(r.width-1056*scale)/2+x*scale,y:r.top+(r.height-480*scale)/2+y*scale};}return null;}""")
-        assert pt, "No visible enemy squad in native picker"
-        clip.mouse.move(pt["x"],pt["y"])
-        panel.wait_for(state="visible")
-        assert panel.get_attribute("data-bt-key")==pt["key"]
+        # Use the centers of actual painted squads, not the unstable edge
+        # of a moving ellipse. Confirm DOM hit and the native picker agree.
+        pt=None
+        for attempt in range(6):
+            pt=clip.evaluate("""()=>{const canvas=document.querySelector('#battle-canvas'),r=canvas.getBoundingClientRect(),scale=Math.min(r.width/1056,r.height/480);const points=window.__NL_BT_PICK_POINTS__().filter(p=>p.key.startsWith('e:')&&p.x>=580).sort((a,b)=>b.x-a.x);for(const p of points){const x=r.left+(r.width-1056*scale)/2+p.x*scale,y=r.top+(r.height-480*scale)/2+p.y*scale;if(window.__NL_BT_PICK__(p.x,p.y)===p.key&&document.elementFromPoint(x,y)===canvas)return {key:p.key,x,y};}return null;}""")
+            if pt:
+                clip.mouse.move(pt["x"],pt["y"])
+                if panel.is_visible() and panel.get_attribute("data-bt-key")==pt["key"]:
+                    break
+            clip.mouse.move(0,0)
+            clip.wait_for_timeout(150)
+        assert pt and panel.is_visible() and panel.get_attribute("data-bt-key")==pt["key"],(pt,clip.evaluate("()=>({points:__NL_BT_PICK_POINTS__(),panel:document.querySelector('.bt-unit-inspector')?.outerHTML.slice(0,300)})"))
         clip.mouse.click(pt["x"],pt["y"])
-        assert panel.get_attribute("data-bt-pinned")=="true"
+        assert panel.get_attribute("data-bt-pinned")=="true" and panel.get_attribute("data-bt-key")==pt["key"]
         clip.screenshot(path=str(OUT/"CE-enemy-inspector.png"))
         panel.locator(".bt-close").click()
         clip.mouse.move(0,0)
