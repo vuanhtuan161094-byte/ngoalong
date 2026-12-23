@@ -6346,7 +6346,7 @@ const priorSealHeal=p2Heal;
 p2Heal=function(a,t,mult){return priorSealHeal(a,t,mult*(a?.nlSealHealingMultiplier||1));};
 let mapPage=0,npcPage=0,heroPage=0,unitPage=0,sealPage=0,mapId=MAPS[0].id,heroId='',search='',heroSearch='',sealId='1002',sealSearch='',sealFrom=1,sealTo=2;
 const btn=(a,id,label,disabled=false)=>'<button class="gold-button" data-nlc-action="'+a+'" data-nlc-id="'+esc(id)+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';
-const row=(title,desc,action='')=>'<div class="nlc-row"><div><b>'+esc(title)+'</b><small>'+esc(desc)+'</small></div><div class="nlc-actions">'+action+'</div></div>';
+const row=(title,desc,action='',campaignObjective=false)=>'<div class="nlc-row"'+(campaignObjective?' data-nlc-campaign-objective="1"':'')+'><div><b>'+esc(title)+'</b><small>'+esc(desc)+'</small></div><div class="nlc-actions">'+action+'</div></div>';
 const pane=(name,title,body)=>'<section class="panel mini-box nlc-pane" data-nlc-panel="'+name+'"><h3>'+title+'</h3>'+body+'</section>';
 const pages=(a,n,cb,action)=>a.slice(n*4,n*4+4).map(cb).join('')+'<div class="nlc-nav">'+btn(action,'prev','Trước',n===0)+' <span>'+(n+1)+'/'+Math.max(1,Math.ceil(a.length/4))+'</span> '+btn(action,'next','Sau',n>=Math.ceil(a.length/4)-1)+'</div>';
 function nextNpc(){
@@ -6443,7 +6443,7 @@ function campaignLevelObjective(s){
  const detail=left?' · Còn '+left+'/10 lượt nhận EXP tái chiến hôm nay':' · Đã hết lượt EXP tái chiến hôm nay';
  const repeatAction=repeat?btn('npc-repeat',repeat.id,'Tái chiến '+repeat.name+' · +'+repeat.xp+' EXP nếu thắng',!!battle):'';
  return row(title,gap+detail,
-  repeatAction+(hasLegacy?btn('legacy-campaign','','Di sản',!!battle):''));
+  repeatAction+(hasLegacy?btn('legacy-campaign','','Di sản',!!battle):''),true);
 }
 function campaignPanel(){const s=state(),list=MAPS.filter(x=>x.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));
  if(list.length&&!list.some(x=>x.id===mapId)){mapId=list[0].id;npcPage=0;}
