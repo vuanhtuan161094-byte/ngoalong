@@ -4785,7 +4785,11 @@ function mobileRepeatHit(single,attacker,target,kind,mult,opts,count,perHitMulti
      multiplier=Number.isFinite(dynamic)?dynamic:Array.isArray(perHitMultipliers)&&Number.isFinite(perHitMultipliers[i])?perHitMultipliers[i]:
        Number.isFinite(dynamic?.multiplier)?dynamic.multiplier:1;
    const lane=Array.isArray(perHitKinds)&&['physical','tactic','magic'].includes(perHitKinds[i])?perHitKinds[i]:kind;
-   const h=single(attacker,target,lane,mult*multiplier,opts);if(!h)break;
+   const appliedCoefficient=mult*multiplier;
+   const h=single(attacker,target,lane,appliedCoefficient,opts);if(!h)break;
+   // Record the ordered input before per-strike P2 modifiers; raw damage
+   // is not a coefficient oracle (crit, defence and effects can differ).
+   if(window.__P2_ENABLE_QA__===true)h.mobileSourceHitCoefficient={index:i,relative:multiplier,input:appliedCoefficient};
    if(Array.isArray(perHitKinds)&&i<perHitKinds.length)h.mobileSourceHitAxis=lane;
    if(dynamic&&typeof dynamic==='object')h.mobileSourceMoraleDamageScaling=dynamic;
    hits.push({...h});amount+=Math.max(0,Number(h.amount)||0);
