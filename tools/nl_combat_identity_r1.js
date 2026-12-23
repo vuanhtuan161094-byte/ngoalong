@@ -91,7 +91,7 @@ function summarize(event,previous){
   if(allyGain||hostileDrain)tags.push((delta>0?'+':'')+delta+' KHÍ');
   if(crossing)tags.push('ĐỦ 100 KHÍ');
   if(gainedNames.length)tags.push(...gainedNames.slice(0,1));
-  if(tags.length||damage||heal||gained.length)rows.push({team,slot:u.slot,name:u.name||u.id,delta,allyGain,hostileDrain,crossing,block,counter,heal,damage,defeated,gained:gained.map(e=>String(e.kind)),tags:tags.slice(0,2)});
+  if(tags.length||damage||heal||gained.length)rows.push({team,slot:u.slot,name:u.name||u.id,delta,allyGain,hostileDrain,crossing,block,counter,heal,damage,defeated,gained:gained.map(e=>String(e.kind)),effects:gained.map(e=>({kind:String(e.kind),name:String(e.mobileSource?.sourceName||e.name||names[e.kind]||e.kind),turns:Number.isFinite(e.turns)?e.turns:null,stacks:Number.isFinite(e.stacks)?e.stacks:null})),tags:tags.slice(0,2)});
  }
  const actor=after.get(actorKey)||before.get(actorKey),identity=classifyAction(event,rows,actor);
  return {actor:actor?.name||String(event.actor||''),actorId:actor?.id||null,team:event.actorTeam,slot:event.actorSlot,skill:event.skill||null,mode:event.mode,kind:event.kind,
@@ -110,6 +110,18 @@ function getSummary(){
  lastSummary=summarize(event,previous);
  return lastSummary;
 }
+// CE02/06/07/11/12: read the same native event snapshots, including replay.
+ // Deliberately report morale as a net event change, not inferred causality.
+ window.__NL_BATTLE_INTELLIGENCE__=Object.freeze({
+  current:()=>getSummary(),
+  history:()=>{
+   if(!battle||battle.mode==='cltq')return [];
+   const replay=!!battle.replay,events=replay?(battle.report?.events||[]):(battle.events||[]);
+   const end=replay?Math.max(0,Math.min(events.length,Number(battle.replayIndex)||0)):events.length;
+   const opening=replay?battle.report?.opening:battle.opening;
+   return events.slice(0,end).flatMap((event,i)=>event?.state?[{...summarize(event,i?events[i-1]?.state:opening),index:i+1}]:[]);
+  }
+ });
 function compactText(s){
  const action=s.skill||({drum:'Cổ vũ',dancer:'Nhiễu loạn',stunned:'Bị khống chế',dot:'Hiệu ứng duy trì',normal:'Đánh thường'}[s.mode]||'Giao tranh');
  const changed=s.rows.filter(r=>r.allyGain||r.hostileDrain||r.block||r.counter||r.defeated);
