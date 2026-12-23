@@ -167,8 +167,18 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
    case 6:ctx.translate(-d,-pulse*13);break;
    case 7:ctx.rotate(-.65*travel);ctx.translate(d*.4,-d);break;
   }
-  const scale=(casting?.68+.32*t:.88+.12*pulse)*(1+q*.012+stage*.024);
+  // Shared C9 motion envelope for every registered cell: anticipation,
+  // release acceleration, contact expansion and a soft dissipating echo.
+  // One extra source-cel draw at release/contact only; no new atlas bytes.
+  const ease=t*t*(3-2*t),burst=1-Math.pow(1-t,3);
+  const scale=(phase===0?.58+.42*ease:phase===1?.78+.22*burst:phase===2?.82+.25*burst:1.07+.16*ease)*(1+q*.012+stage*.024);
   ctx.scale(scale,scale);
+  if((phase===1||phase===2)&&clock.alpha>.12){
+   ctx.save();ctx.globalAlpha*=.22*(1-t);ctx.globalCompositeOperation='screen';
+   const halo=size*(1.14+.14*burst);
+   ctx.translate(-Math.min(12,d*.55),calm?-4:-3);
+   atlasCel(ctx,id,a,index,0,halo/2,halo,halo);ctx.restore();
+  }
   const drawn=atlasCel(ctx,id,a,index,0,size/2,size,size);
   ctx.restore();
   if(drawn&&window.__P2_ENABLE_QA__)metrics.lastSkillLayer={...style,phase};
@@ -746,8 +756,7 @@ function makeSkillPreview(name,unit,descriptor,record){
   let drawn=false;
   ctx.save();ctx.translate(pos.x,pos.y-10);ctx.scale(.66,.66);
   if(l&&ready(l.im)){
-   ctx.save();ctx.globalAlpha=timing.alpha;const size=145*timing.scale;
-   drawn=atlasCel(ctx,l.id,l.a,Math.floor(timing.t*(l.a.frames-1)),0,42,size,size);ctx.restore();
+   drawn=paintSkillSourceFrame(ctx,l.id,l.a,profile,heroSpriteSignature(unit.id),timing,{x:0,y:14},phase===0?126:152)>=0;
   }
   if(style&&ready(im))drawn=drawSkillLayer(ctx,{ev,elapsed,actor:phase<2,hit:phase>=2},phase,{x:0,y:30},role,false)||drawn;
   ctx.restore();return drawn;
@@ -810,6 +819,23 @@ function makeSkillPreview(name,unit,descriptor,record){
  });
 }
 window.__NL_ART_D2_PRESENTATION__=Object.freeze({actionProfile,targetRoles,makeSkillPreview});
+// QA-only render adapter. It has no battle scheduler or invented targets.
+// Inputs come from the checked source audit, not from a guessed name classifier.
+function gallerySkill(row){
+ const [id,tier,origin,declared,skill,profile]=row;
+ const actor={id,team:'p',nlMobileHero:{quality:Number.isInteger(tier)?tier:0},nlClassicWebUnit:true};
+ const ev={skill,attacker:actor,hits:[]},style=skillStyle(ev),ids=semanticProfiles[profile]||[];
+ const layers=ids.map(id=>({id,a:sourceEffects[id]}));
+ const cell=style?art6.fx[style.bank]:null;
+ const kind=profile==='heal'?'heal':profile==='morale'||profile==='guard'?'support':['strategy','fire','water','lightning','poison','curse'].includes(profile)?'magic':'physical';
+ return {style,profile,ready:()=>!!cell&&ready(atlasImage('skill_'+style.bank,cell))&&layers.length===3&&layers.every(l=>l.a&&ready(atlasImage(l.id,l.a))),
+  paint(ctx,elapsed,pos){
+   const phase=elapsed<220?0:elapsed<430?1:elapsed<650?2:3,l=layers[Math.min(phase,2)],timing=spriteTiming(elapsed,phase,false);
+   const sprite=l?paintSkillSourceFrame(ctx,l.id,l.a,profile,heroSpriteSignature(id),timing,pos,phase===0?126:152)>=0:false;
+   const exact=drawSkillLayer(ctx,{ev,elapsed,actor:phase<2,hit:phase>=2},phase,pos,kind,false);
+   return {sprite,exact};
+  }};
+}
 function polishedFx(ctx,u,pos,v,f){
  const k=effectKind(v,f),profile=semanticProfile(v.ev,f,k);
  const lane={physical:['#fff0bb','#d4944f'],tactic:['#ffe3a4','#f39852'],magic:['#d6f1ff','#6ba8da'],heal:['#d5f7b8','#75ca99'],support:['#ffefb3','#d2b86d']}[k];
@@ -889,6 +915,18 @@ function spriteTiming(elapsed,phase,secondary){
  const alpha=clamp(t/.10,0,1)*clamp((1-t)/.24,0,1);
  return {t,alpha:alpha*.97,scale:1+.10*Math.sin(Math.PI*t)};
 }
+// Shared source frame painter: popup, native combat and QA gallery use the
+// same decoded frame, phase clock, signature and scale. Return exact index.
+function paintSkillSourceFrame(ctx,id,a,profile,signature,timing,pos,baseSize,allowHue=true){
+ if(!a)return -1;
+ const size=baseSize*timing.scale*(signature?.scale||1);
+ const index=Math.floor(Math.pow(timing.t,signature?.curve||1)*(a.frames-1));
+ ctx.save();ctx.globalAlpha*=timing.alpha;
+ ctx.shadowColor=spriteTints[profile]||'#efd6a2';ctx.shadowBlur=signature?.glow||5;
+ if(allowHue&&signature?.hue)ctx.filter='hue-rotate('+signature.hue+'deg)';
+ const painted=atlasCel(ctx,id,a,index,pos.x,pos.y+28,size,size);
+ ctx.restore();return painted?index:-1;
+}
 function effects(ctx,u,now,pos,v){
  if(!v.active||(!v.actor&&!v.hit&&!v.cue))return;
  const f=family(u),af=family(v.ev?.attacker),row=families.indexOf(af),phase=['charge','release','contact','fade'].indexOf(v.phase);
@@ -924,18 +962,12 @@ function effects(ctx,u,now,pos,v){
    const timing=spriteTiming(v.elapsed,phase,secondary);
    // Single source sprite per unit. Modest glow and a smooth fade, no extra
    // full-screen layers; use actual atlas frames in chronological order.
-   const size=(skill?(phase===0?126:152):98)*timing.scale*(signature?.scale||1);
-   const index=Math.floor(Math.pow(timing.t,signature?.curve||1)*(a.frames-1));
-   ctx.save();ctx.globalAlpha=timing.alpha;
-   ctx.shadowColor=spriteTints[profile]||'#efd6a2';ctx.shadowBlur=skill?(signature?.glow||5):2;
-   // Filter the source cel only; never alter troop, cinematic or status colors.
-   if(signature&&!(v.cue||statusId)&&signature.hue)ctx.filter='hue-rotate('+signature.hue+'deg)';
-   painted=atlasCel(ctx,actualId,a,index,pos.x,pos.y+28,size,size);
+   const index=paintSkillSourceFrame(ctx,actualId,a,profile,signature,timing,pos,skill?(phase===0?126:152):98,!(v.cue||statusId));
+   painted=index>=0;
    if(painted&&timing.alpha>.01){
      metrics.sourceFx++;metrics.bySourceFx[actualId]=(metrics.bySourceFx[actualId]||0)+1;metrics.byPhase[v.phase]=(metrics.byPhase[v.phase]||0)+1;
      metrics.lastSprite={id:actualId,index,frames:a.frames,elapsed:v.elapsed,alpha:timing.alpha,phase:v.phase,hero:signature?.id||null,style:signature?.style??null,profile};
    }
-   ctx.restore();
  }
  const show=v.actor&&phase<2||(v.hit||v.cue)&&phase>=2;
  if(show&&ready(fx)){
@@ -1414,6 +1446,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  barracksCumulative:()=>barracksDrawn,
  sourceEffectCount:()=>Object.keys(sourceEffects).length,
  sourceInventory:()=>fxInventory.map(x=>({...x})),
+ gallerySkill,
  semanticProfiles:()=>JSON.parse(JSON.stringify(semanticProfiles)),
  heroSpriteSignatures:()=>Object.keys(heroSpriteRegistry).map(heroSpriteSignature),
  heroSpriteSignature:id=>heroSpriteSignature(id),
