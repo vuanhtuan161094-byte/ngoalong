@@ -697,33 +697,107 @@ function actionProfile(cur){
 // Both sprite and R4 cut-in read the same action classification.
 // Standalone visual sample. Reuse the registered native VFX cel renderer
 // and the source phase atlases. No scheduler, resolver, HP or Save mutations.
-function makeSkillPreview(name,unit,descriptor){
- const ev={skill:String(name||''),attacker:unit||{},hits:[],kind:descriptor?.kind||''};
- if(!ev.skill)return null;
- const f=family(unit),kind=descriptor?.pattern==='heal'?'heal':/magic/i.test(ev.kind)?'magic':/tactic/i.test(ev.kind)?'tactic':/support|morale|buff/i.test(ev.kind)||['support','drum'].includes(f)?'support':'physical';
+function makeSkillPreview(name,unit,descriptor,record){
+ const ev={skill:String(name||''),attacker:unit||{},hits:[],kind:record?.kind||descriptor?.kind||''};
+ if(!ev.skill||!unit)return null;
+ const f=family(unit),kind=record?.healing>0&&!record.damage?'heal':descriptor?.pattern==='heal'?'heal':/magic/i.test(ev.kind)?'magic':/tactic/i.test(ev.kind)?'tactic':/support|morale|buff|drum/i.test(ev.kind)||['support','drum'].includes(f)?'support':'physical';
  const profile=semanticProfile(ev,f,kind),motif=semanticProfiles[profile]||[],style=skillStyle(ev);
  const layers=motif.map(id=>{const a=sourceEffects[id];return a?{id,a,im:atlasImage(id,a)}:null;});
- const cell=style?art6.fx[style.bank]:null;
- const im=cell?atlasImage('skill_'+style.bank,cell):null;
- if(!style&&!layers.some(Boolean))return null;
+ const cell=style?art6.fx[style.bank]:null,im=cell?atlasImage('skill_'+style.bank,cell):null;
+ const actorKey=unit.team+':'+unit.slot,observed=record?.team===unit.team&&record?.slot===unit.slot;
+ const rows=new Map(observed?record.rows.map(r=>[r.team+':'+r.slot,r]):[]);
+ // Freeze the visual roster when the popup opens. The mini field shows
+ // current native troop artwork, not a claim of exact historical sprite poses.
+ // Only a matching recorded event supplies target changes; never run the AI.
+ const roster=[...(battle?.p||[]),...(battle?.e||[])].filter(u=>u.hp>0||rows.has(u.team+':'+u.slot)||u.team+':'+u.slot===actorKey);
+ const models=roster.map(u=>{
+  const key=u.team+':'+u.slot,original=originalModel(u),model=premiumModel(u),familyId=family(u);
+  const sourceId=sourceTroopId(u,familyId),source=sourceTroops[sourceId];
+  const offsets=model?premiumArt.formation(model,u.team,true):squadLayout(familyId,u.team);
+  // A readable, representative three-figure squad; never infer troop count.
+  const figures=offsets.slice(0,3).map(([x,y])=>[x*.42,y*.38]);
+  if(original)originalReady(original);
+  if(model)requestImage(premiumImage);
+  if(!model&&source)atlasImage(sourceId,source);
+  const col=u.slot%3,row=Math.floor(u.slot/3);
+  return {u:{...u},key,original,model,familyId,source,sourceId,figures,x:u.team==='p'?72+col*76:488-col*76,y:103+row*98};
+ });
+ const actor=models.find(m=>m.key===actorKey);
+ if(!actor||(!style&&!layers.some(Boolean)))return null;
+ const usable=m=>originalReady(m.original)||!!(m.model&&premiumReady())||!!(!m.model&&m.source&&ready(atlasImage(m.sourceId,m.source)));
+ const targetKeys=[...rows.keys()].filter(k=>models.some(m=>m.key===k));
+ const target=observed?models.find(m=>m.key!==actorKey&&rows.get(m.key)?.damage>0):null;
+ const approach=!!target&&['infantry','spear','cavalry'].includes(f);
+ const ease=x=>x*x*(3-2*x);
+ const font=(ctx,text,x,y,color,size=11,maxWidth=72)=>{ctx.font='600 '+size+'px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#11191b';ctx.strokeText(text,x,y,maxWidth);ctx.fillStyle=color;ctx.fillText(text,x,y,maxWidth);};
+ function point(m,elapsed){
+  if(m!==actor||!approach)return {x:m.x,y:m.y,moving:false};
+  const dx=target.x-m.x,dy=target.y-m.y,dist=Math.hypot(dx,dy)||1,travel=Math.max(0,dist-78);
+  const t=elapsed<430?ease(clamp((elapsed-170)/260,0,1)):elapsed<650?1:ease(clamp((940-elapsed)/290,0,1));
+  return {x:m.x+dx/dist*travel*t,y:m.y+dy/dist*travel*t,moving:elapsed>=170&&elapsed<430||elapsed>=650&&elapsed<940};
+ }
+ function paintLayer(ctx,elapsed,phase,pos,role){
+  const l=layers[Math.min(phase,2)],timing=spriteTiming(elapsed,phase,false);
+  let drawn=false;
+  ctx.save();ctx.translate(pos.x,pos.y-10);ctx.scale(.66,.66);
+  if(l&&ready(l.im)){
+   ctx.save();ctx.globalAlpha=timing.alpha;const size=145*timing.scale;
+   drawn=atlasCel(ctx,l.id,l.a,Math.floor(timing.t*(l.a.frames-1)),0,42,size,size);ctx.restore();
+  }
+  if(style&&ready(im))drawn=drawSkillLayer(ctx,{ev,elapsed,actor:phase<2,hit:phase>=2},phase,{x:0,y:30},role,false)||drawn;
+  ctx.restore();return drawn;
+ }
  return Object.freeze({
   source:style?'registered-skill':'semantic-family',profile,atlas:style?style.bank:null,index:style?.index??null,
-  phases:layers.map(l=>l?.id||null),
-  ready:()=>!!(style?ready(im):layers.some(l=>l&&ready(l.im))),
+  phases:layers.map(l=>l?.id||null),mode:observed?'recorded-event':'unresolved-preview',actorKey,targetKeys,
+  ready:()=>!!(usable(actor)&&(style?ready(im):layers.some(l=>l&&ready(l.im)))),
   paint(ctx,ms,w,h){
    const elapsed=clamp(ms,0,999),phase=elapsed<220?0:elapsed<430?1:elapsed<650?2:3;
-   const l=layers[Math.min(phase,2)],timing=spriteTiming(elapsed,phase,false);
-   ctx.clearRect(0,0,w,h);
-   ctx.save();const scale=Math.min(w/205,h/142);ctx.translate(w/2,h/2);ctx.scale(scale,scale);
-   let drawn=false;
-   // Same source atlas and native phase clock, with the exact skill layer
-   // on top when registered. The centered sample is not a combat replay.
-   if(l&&ready(l.im)){
-    ctx.save();ctx.globalAlpha=timing.alpha;const size=145*timing.scale;
-    drawn=atlasCel(ctx,l.id,l.a,Math.floor(timing.t*(l.a.frames-1)),0,42,size,size);ctx.restore();
+   ctx.clearRect(0,0,w,h);ctx.save();ctx.scale(w/560,h/380);
+   // Restrained field surface; no substitute soldier graphics.
+   const g=ctx.createLinearGradient(0,0,0,380);g.addColorStop(0,'#202a29');g.addColorStop(.55,'#485043');g.addColorStop(1,'#292e2a');ctx.fillStyle=g;ctx.fillRect(0,0,560,380);
+   ctx.strokeStyle='#b8a16c28';ctx.lineWidth=1;
+   for(const team of ['p','e'])for(let n=0;n<9;n++){const col=n%3,row=Math.floor(n/3),x=team==='p'?72+col*76:488-col*76,y=103+row*98;ctx.strokeRect(x-35,y-44,70,84);}
+   font(ctx,'QUÂN TA',147,22,'#b9e3e1',13,150);font(ctx,'QUÂN ĐỊCH',413,22,'#f1b5a7',13,150);
+   ctx.strokeStyle='#ccb58566';ctx.setLineDash([4,7]);ctx.beginPath();ctx.moveTo(280,35);ctx.lineTo(280,360);ctx.stroke();ctx.setLineDash([]);
+   const positions=new Map(models.map(m=>[m.key,point(m,elapsed)])),drawnKeys=[];
+   for(const m of [...models].sort((a,b)=>positions.get(a.key).y-positions.get(b.key).y)){
+    const pos=positions.get(m.key),r=rows.get(m.key),isActor=m===actor,hit=phase>=2&&!!r?.damage;
+    const v={actor:isActor,elapsed,active:true,moving:pos.moving,action:hit?'hit':isActor?'skill':'idle',frame:Math.min(3,Math.floor(elapsed/180)),family:m.familyId};
+    const color=m.u.team==='p'?'#9dd9d9':'#eb9b89';
+    ctx.fillStyle='#151a17aa';ctx.beginPath();ctx.ellipse(pos.x,pos.y+9,31,8,0,0,Math.PI*2);ctx.fill();
+    if(isActor||phase>=2&&r){ctx.strokeStyle=isActor?'#f2d38b':r.damage?'#ee8275':r.heal?'#92e8a8':r.delta<0?'#d2a1ed':r.delta>0?'#9ddcfa':'#e9cc87';ctx.lineWidth=isActor?2:1.5;ctx.beginPath();ctx.ellipse(pos.x,pos.y+9,32,9,0,0,Math.PI*2);ctx.stroke();}
+    let painted=0;
+    for(const [i,[dx,dy]] of m.figures.entries()){
+     const x=pos.x+dx,y=pos.y+dy+5,size=m.familyId==='cavalry'?62:54;
+     if(m.original&&originalPaint(ctx,m.original,v,x,y,size,i,elapsed,m.u.team))painted++;
+     else if(m.model&&premiumReady()&&premiumArt.paint(ctx,premiumImage,premium48,m.model,v,x,y,size,i,elapsed,m.u.team))painted++;
+     else if(!m.model&&m.source&&sourceTroopCel(ctx,m.u,m.familyId,v,x,y,size,size,i))painted++;
+    }
+    if(painted)drawnKeys.push(m.key);
+    font(ctx,String(m.u.name||m.u.id),pos.x,pos.y+24,isActor?'#ffe0a1':color,11,75);
+    if(!painted)font(ctx,'Chưa tải hình',pos.x,pos.y-18,'#c6b5a0',10);
    }
-   if(style&&ready(im))drawn=drawSkillLayer(ctx,{ev,elapsed,actor:phase<2,hit:phase>=2},phase,{x:0,y:30},kind,false)||drawn;
-   ctx.restore();return {drawn,phase};
+   let drawn=false;
+   const ap=positions.get(actorKey);
+   if(phase<2)drawn=paintLayer(ctx,elapsed,phase,ap,kind);
+   else if(observed){
+    for(const m of models){const r=rows.get(m.key);if(!r)continue;const p=positions.get(m.key);
+     // Actual damage/heal may trigger contact art. Net morale is displayed
+     // as an observed number, never as a fabricated projectile or hit.
+     if(r.damage||r.heal)drawn=paintLayer(ctx,elapsed,phase,p,r.damage?kind:'heal')||drawn;
+     const values=[r.damage?'−'+Math.round(r.damage)+' ST':'',r.heal?'+'+Math.round(r.heal)+' HP':'',r.delta?(r.delta>0?'+':'')+r.delta+' SK':''].filter(Boolean);
+     if(values.length)font(ctx,values.join(' · '),p.x,p.y-54,r.damage?'#ffc0aa':r.heal?'#b0ffbf':r.delta<0?'#e1b8ff':'#b0e8ff',12,92);
+    }
+    if(!targetKeys.some(k=>rows.get(k)?.damage||rows.get(k)?.heal))drawn=paintLayer(ctx,elapsed,phase,ap,kind)||drawn;
+   }else drawn=paintLayer(ctx,elapsed,phase,ap,kind);
+   // Only actual recorded damage recipients receive illustrative ranged paths.
+   if(phase===1&&observed&&(['archer','strategist'].includes(f)||kind==='magic')){
+    const t=clamp((elapsed-220)/210,0,1);
+    for(const m of models){if(m===actor||!rows.get(m.key)?.damage)continue;const p=positions.get(m.key),x=ap.x+(p.x-ap.x)*t,y=ap.y+(p.y-ap.y)*t-25-Math.sin(Math.PI*t)*18;
+     ctx.strokeStyle='#ffe0a5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-(p.x-ap.x)*.05,y-(p.y-ap.y)*.05);ctx.lineTo(x,y);ctx.stroke();}
+   }
+   ctx.restore();return {drawn,phase,drawnKeys,targetKeys};
   }
  });
 }
