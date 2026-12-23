@@ -155,7 +155,7 @@
    if(panel&&['campaign','mobile-troops'].includes(panel.dataset.nlcPanel)){
      const military=panel.dataset.nlcPanel==='mobile-troops',parts=[...panel.children];
      const rows=parts.filter(x=>x.classList.contains('nlc-row'));
-     const cards=military?rows:rows.filter(x=>x.querySelector('[data-nlc-action="npc"],[data-nlc-action="npc-repeat"]'));
+     const cards=military?rows:rows.filter(x=>!x.hasAttribute('data-nlc-campaign-objective')&&x.querySelector('[data-nlc-action="npc"],[data-nlc-action="npc-repeat"]'));
      if(cards.length){
        const grid=wrap(cards,'nl-imperial-card-grid',panel);
        for(const card of cards){
