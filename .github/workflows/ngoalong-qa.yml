@@ -2,7 +2,7 @@ name: Ngoa Long — canonical CI and release
 
 on:
   push:
-    branches: [feature/ngoalong-v1-complete]
+    branches: [feature/ngoalong-v1-complete, commercial/total-overhaul-v1]
     paths:
       - '**'
       - '!docs/**'
@@ -705,7 +705,7 @@ jobs:
   d-final-playthrough:
     name: D final gameplay acceptance (offline HTML, no art deployment)
     needs: [changed_sources, quick]
-    if: github.ref == 'refs/heads/feature/ngoalong-v1-complete' && (contains(github.event.head_commit.message, '[d-final]') || (github.event_name == 'workflow_dispatch' && needs.changed_sources.outputs.scope == 'broad'))
+    if: (github.ref == 'refs/heads/feature/ngoalong-v1-complete' || github.ref == 'refs/heads/commercial/total-overhaul-v1') && (contains(github.event.head_commit.message, '[d-final]') || (github.event_name == 'workflow_dispatch' && needs.changed_sources.outputs.scope == 'broad'))
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     concurrency:
