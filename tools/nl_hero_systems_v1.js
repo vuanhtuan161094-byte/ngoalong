@@ -1416,8 +1416,8 @@ function btHistoryDialog(){
  const totals=new Map();
  for(const e of rows){if(!e.actorId||!['p','e'].includes(e.team))continue;const k=e.team+':'+e.slot,t=totals.get(k)||{name:e.actor,team:e.team,damage:0,heal:0,actions:0};t.damage+=e.damage;t.heal+=e.healing;t.actions++;totals.set(k,t);}
  const dlg=document.createElement('dialog');dlg.className='bt-ce-history';dlg.setAttribute('aria-label','Chiến báo chi tiết');
- dlg.innerHTML='<header><b>Chiến báo · '+rows.length+' hành động</b><button type="button" data-bt-ce-close>Đóng</button></header><p class="bt-ce-note">Tổng theo sự kiện ghi nhận, có thể gồm hiệu ứng phụ và phản kích; không phải xếp hạng sức mạnh cá nhân.</p><div class="bt-ce-totals">'+[...totals.values()].map(t=>'<div><b>'+hsEsc(t.name)+' · '+(t.team==='p'?'Ta':'Địch')+'</b><span>'+nlhFmt(t.damage)+' ST · '+nlhFmt(t.heal)+' hồi · '+t.actions+' hành động</span></div>').join('')+'</div><div class="bt-ce-timeline">'+rows.slice().reverse().map(e=>'<details data-bt-event="'+e.index+'"><summary>'+btSkillArt(e.skill)+hsEsc('#'+e.index+' · '+e.actor+' · '+(e.skill||'Hành động '+(e.mode==='drum'?'cổ vũ':e.mode==='stunned'?'bị khống chế':e.mode==='dot'?'hiệu ứng duy trì':'thường'))+' · '+e.rows.length+' đạo quân thay đổi')+'</summary>'+btEventRows(e)+'</details>').join('')+'</div>';
- dlg.querySelector('[data-bt-ce-close]').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal();
+ dlg.innerHTML='<header><b>Chiến báo · '+rows.length+' hành động</b><button type="button" data-bt-ce-close>Đóng</button></header><p class="bt-ce-note">Tổng theo sự kiện ghi nhận, có thể gồm hiệu ứng phụ và phản kích; không phải xếp hạng sức mạnh cá nhân.</p><div class="bt-ce-totals">'+[...totals.values()].map(t=>'<div><b>'+hsEsc(t.name)+' · '+(t.team==='p'?'Ta':'Địch')+'</b><span>'+nlhFmt(t.damage)+' ST · '+nlhFmt(t.heal)+' hồi · '+t.actions+' hành động</span></div>').join('')+'</div><div class="bt-ce-timeline">'+rows.slice().reverse().map(e=>'<details data-bt-event="'+e.index+'"><summary>'+btSkillArt(e.skill)+hsEsc('#'+e.index+' · '+e.actor+' · '+(e.skill||'Hành động '+(e.mode==='drum'?'cổ vũ':e.mode==='stunned'?'bị khống chế':e.mode==='dot'?'hiệu ứng duy trì':'thường'))+' · '+e.rows.length+' đạo quân thay đổi')+'</summary>'+btPreviewButton(e.skill,e.index)+btEventRows(e)+'</details>').join('')+'</div>';
+ dlg.querySelector('[data-bt-ce-close]').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{const b=e.target.closest?.('[data-bt-preview-event]');if(!b)return;const event=rows.find(r=>r.index===Number(b.dataset.btPreviewEvent));if(event)btOpenSkillPreview(null,event.skill,event);});dlg.addEventListener('close',()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal();
 }
 // CE skill illustration: exact named source art first, then the same
 // registered atlas cell that the native skill renderer uses. No guessed icon.
@@ -1441,10 +1441,51 @@ function btSkillArt(name){
  const cols=a.cols,rows=Math.ceil(a.frames/cols),x=index%cols,y=Math.floor(index/cols);
  return '<span class="bt-ce-skill-art bt-ce-atlas-cell" data-bt-art-source="native-vfx-cell" data-bt-bank="'+bank+'" data-bt-index="'+index+'" title="Minh họa VFX đã ánh xạ theo tên chiến pháp" role="img" aria-label="'+hsEsc(name)+'" style="background-size:'+cols*100+'% '+rows*100+'%;background-position:'+(cols>1?x/(cols-1)*100:0)+'% '+(rows>1?y/(rows-1)*100:0)+'%"></span>';
 }
+function btPreviewKey(name){return String(name||'').split(' · ')[0].trim().normalize('NFC').toLowerCase();}
+function btPreviewButton(name,eventIndex=null){
+ const art=btSkillArt(name);if(!name||!art)return '';
+ return '<button type="button" class="bt-ce-preview-button" data-bt-preview="'+hsEsc(name)+'"'+(eventIndex==null?'':' data-bt-preview-event="'+Number(eventIndex)+'"')+' aria-label="Xem hoạt ảnh '+hsEsc(name)+'">'+art+'</button>';
+}
+function btPreviewActual(event){
+ if(!event)return '<p>Chưa có lần thi triển ghi nhận trong trận này. Không dự đoán mục tiêu hoặc sát thương.</p>';
+ const rows=new Map(event.rows.map(r=>[r.team+':'+r.slot,r]));
+ const grid=['p','e'].map(team=>'<section><b>'+(team==='p'?'Quân ta':'Quân địch')+'</b><div class="bt-hit-grid">'+Array.from({length:9},(_,n)=>{
+  const slot=team==='e'?Math.floor(n/3)*3+2-n%3:n,r=rows.get(team+':'+slot),role=r?(r.damage?'damage':r.heal?'heal':'support'):'none';
+  return '<i data-bt-preview-slot="'+team+':'+slot+'" data-bt-hit="'+role+'" data-bt-actor="'+String(team===event.team&&slot===event.slot)+'" title="'+hsEsc(r?.name||'Ô '+(slot+1))+'">'+(slot+1)+'</i>';
+ }).join('')+'</div></section>').join('');
+ return '<p class="bt-ce-preview-event">#'+event.index+' · '+hsEsc(event.actor)+' · '+hsEsc(event.skill||'')+'</p><div class="bt-ce-preview-grids">'+grid+'</div><small>Ô màu: có thay đổi ghi nhận; viền sáng: người thi triển. Bao gồm hiệu ứng phụ và sĩ khí ròng.</small>'+btEventRows(event);
+}
+function btOpenSkillPreview(unit,name,explicitEvent=null){
+ const owner=battle,history=window.__NL_BATTLE_INTELLIGENCE__?.history()||[];
+ const event=explicitEvent||history.slice().reverse().find(e=>e.team===unit?.team&&e.slot===unit?.slot&&btPreviewKey(e.skill)===btPreviewKey(name))||null;
+ const live=unit||btUnit(event?event.team+':'+event.slot:'');
+ const current=live?btSkill(live):null,d=current&&btPreviewKey(current.name)===btPreviewKey(name)?current:null;
+ const player=window.__NL_ART_D2_PRESENTATION__?.makeSkillPreview(name,live,d);
+ const dlg=document.createElement('dialog');dlg.className='bt-ce-preview';dlg.setAttribute('aria-label','Minh họa chiến pháp');
+ dlg.innerHTML='<header><div><small>'+hsEsc(event?.actor||live?.name||'Chiến pháp')+'</small><b>'+hsEsc(name)+'</b></div><button type="button" data-bt-preview-close>Đóng</button></header><div class="bt-ce-preview-layout"><section class="bt-ce-preview-visual">'+btSkillArt(name)+'<canvas width="560" height="380" aria-label="Hoạt ảnh VFX từ atlas game"></canvas><div class="bt-ce-preview-controls"><button type="button" data-bt-preview-play>Phát lại</button><span data-bt-preview-phase>Đang tải VFX</span></div><small>'+(player?.source==='registered-skill'?'VFX đã ánh xạ theo tên chiến pháp; mẫu hiển thị độc lập.':player?'Mẫu VFX theo nhóm cơ chế, không phải hiệu ứng riêng của kỹ năng.':'Chưa có hoạt ảnh đã ánh xạ.')+'</small></section><section class="bt-ce-preview-info"><h3>Phạm vi & cơ chế dự kiến</h3>'+(d?'<p>'+hsEsc(btSkillFacts(d)||btLane(d.kind))+'</p>'+(d.description?'<p>'+hsEsc(d.description)+'</p>':'')+(btScope(d)||'<p>Chưa có mẫu phạm vi xác nhận.</p>')+'<small>'+hsEsc(d.origin||'')+'</small>':'<p>Không có descriptor khớp với chiến pháp trong bản ghi.</p>')+'<h3>Tác động thực tế</h3>'+btPreviewActual(event)+'</section></div>';
+ dlg.dataset.btPreviewSource=player?.source||'none';if(event)dlg.dataset.btPreviewIndex=String(event.index);
+ const canvas=dlg.querySelector('canvas'),ctx=canvas.getContext('2d'),phase=dlg.querySelector('[data-bt-preview-phase]'),play=dlg.querySelector('[data-bt-preview-play]');
+ let raf=0,start=null,loadedAt=performance.now(),lastPhase=-1;
+ const labels=['Tụ lực','Thi triển','Va chạm','Dư âm'];
+ function tick(now){
+  if(!dlg.open||battle!==owner){if(dlg.open)dlg.close();return;}
+  if(!player){phase.textContent='Chưa có VFX';play.disabled=true;return;}
+  if(!player.ready()){if(now-loadedAt>10000){phase.textContent='VFX chưa tải được';return;}raf=requestAnimationFrame(tick);return;}
+  if(start===null)start=now;
+  const t=(now-start)%1400,result=player.paint(ctx,Math.min(t,999),canvas.width,canvas.height);
+  if(result.drawn)dlg.dataset.btPreviewDrawn='1';
+  if(lastPhase!==result.phase){lastPhase=result.phase;phase.textContent=labels[result.phase];dlg.dataset.btPreviewPhase=String(result.phase);}
+  raf=requestAnimationFrame(tick);
+ }
+ play.onclick=()=>{cancelAnimationFrame(raf);start=null;loadedAt=performance.now();raf=requestAnimationFrame(tick);};
+ dlg.querySelector('[data-bt-preview-close]').onclick=()=>dlg.close();
+ dlg.addEventListener('close',()=>{cancelAnimationFrame(raf);dlg.remove();},{once:true});
+ document.body.append(dlg);dlg.showModal();raf=requestAnimationFrame(tick);
+}
 function btCard(u){
  const d=btSkill(u),hp=Math.max(0,Number(u.hp)||0),max=Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),m=Math.max(0,Number(u.morale)||0);
  const status=(u.effects||[]).filter(e=>Number(e.turns)>0).map(e=>String(e.mobileSource?.sourceName||e.name||NL_GAME_DATA.statusEffects?.effects?.[e.kind]?.name||e.kind)+' · '+e.turns+' lượt'+(Number(e.stacks)>1?' · '+e.stacks+' tầng':'')).join(' | ')||'Không có';
- return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span title="'+hsEsc(btArtLabel(window.__NL_TROOP_ART_IDENTITY__?.(u)))+'">'+hsEsc(btTroop(u))+' · '+(u.team==='p'?'Quân ta':'Quân địch')+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-facts">HP '+nlhFmt(hp)+'/'+nlhFmt(max)+' · Sĩ khí '+nlhFmt(m)+' · Quân '+nlhFmt(Math.max(0,Number(u.troops)||0))+'</div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div class="bt-ce-skill">'+btSkillArt(d?.name)+'<span><b>Chiến pháp:</b> '+hsEsc(btText(u))+'</span></div><div class="bt-ce-facts">'+hsEsc(btSkillFacts(d))+'</div>'+(d?.description?'<div class="bt-ce-description">'+hsEsc(d.description)+'</div>':'')+'<div><b>Trạng thái:</b> '+hsEsc(status)+'</div><small>'+hsEsc(d?.origin||'Theo dữ liệu trận đang xem')+'</small>'+btScope(d);
+ return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span title="'+hsEsc(btArtLabel(window.__NL_TROOP_ART_IDENTITY__?.(u)))+'">'+hsEsc(btTroop(u))+' · '+(u.team==='p'?'Quân ta':'Quân địch')+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-facts">HP '+nlhFmt(hp)+'/'+nlhFmt(max)+' · Sĩ khí '+nlhFmt(m)+' · Quân '+nlhFmt(Math.max(0,Number(u.troops)||0))+'</div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div class="bt-ce-skill">'+btPreviewButton(d?.name)+'<span><b>Chiến pháp:</b> '+hsEsc(btText(u))+'</span></div><div class="bt-ce-facts">'+hsEsc(btSkillFacts(d))+'</div>'+(d?.description?'<div class="bt-ce-description">'+hsEsc(d.description)+'</div>':'')+'<div><b>Trạng thái:</b> '+hsEsc(status)+'</div><small>'+hsEsc(d?.origin||'Theo dữ liệu trận đang xem')+'</small>'+btScope(d);
 }
 function btMap(a){
  if(!a?.targets?.length)return '';
@@ -1499,6 +1540,7 @@ function btBind(root){
   const action=document.createElement('div');action.className='bt-action-receipt';wrap.append(panel);root.append(action);
   s={listeners,canvas,panel,body,action,hover:'',pinned:''};btStates.set(root,s);
   listen(close,'click',()=>{s.pinned=s.hover='';canvas.style.cursor='';btSync(root);});
+  listen(panel,'click',e=>{const b=e.target.closest?.('[data-bt-preview]');if(!b)return;const u=btUnit(s.pinned||s.hover);if(u)btOpenSkillPreview(u,b.dataset.btPreview);});
   listen(action,'click',e=>{if(e.target.closest?.('[data-bt-ce-history]'))btHistoryDialog();});
   const pick=e=>{const r=canvas.getBoundingClientRect(),w=1056,h=480,scale=Math.min(r.width/w,r.height/h);if(!scale)return '';return window.__NL_BT_PICK__?.((e.clientX-r.left-(r.width-w*scale)/2)/scale,(e.clientY-r.top-(r.height-h*scale)/2)/scale)||'';};
   // Entering a different squad directly after closing an inspector must
