@@ -69,6 +69,18 @@ jobs:
           fi
           changed="$(git diff --name-only "$BEFORE" "$AFTER")"
           echo "$changed"
+          # CE native presentation pilot: scope is pinned to the accepted playable baseline.
+          if [ "${{ github.ref }}" = "refs/heads/commercial/total-overhaul-v1" ] && [ "${{ contains(github.event.head_commit.message, '[commercial-ce]') }}" = "true" ]; then
+            git fetch --no-tags --depth=1 origin 5f4c67f783833b13b949f6d6389233330f6d4a26
+            if git diff --name-only 5f4c67f783833b13b949f6d6389233330f6d4a26 "$AFTER" | grep -Ev '^(\.github/workflows/ngoalong-qa\.yml|tools/nl_(hero_systems_v1\.js|combat_identity_r1\.js|royal_presentation_v3\.css|art_d2\.js|audio_v1\.js)|qa/nl_(player_guide_browser|ui_runtime_delivery)\.py|docs/luna-final/NEXT_TASK\.md)$' | grep -q .; then
+              echo "Unexpected change outside native combat presentation" >&2
+              exit 1
+            fi
+            echo "core=true" >> "$GITHUB_OUTPUT"
+            echo "scope=commercial-ce" >> "$GITHUB_OUTPUT"
+            echo "base=$BEFORE" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Explicit narrow commercial closure. Reject unrelated changes.
           if [ "${{ github.ref }}" = "refs/heads/commercial/total-overhaul-v1" ] && [ "${{ contains(github.event.head_commit.message, '[commercial-targeted]') }}" = "true" ]; then
             git fetch --no-tags --depth=1 origin 22e0426797b142c50754daf379d8067222ecc918
@@ -182,14 +194,14 @@ jobs:
         uses: ./.github/actions/ngoalong-canonical-assets
       - name: Build canonical single-file game and validate source pack
         id: canonical_build
-        if: contains(fromJSON('["broad","startup","nation","city","hero-v2","troop","troop-evidence","ui","b03-ui","commercial-targeted"]'), needs.changed_sources.outputs.scope)
+        if: contains(fromJSON('["broad","startup","nation","city","hero-v2","troop","troop-evidence","ui","b03-ui","commercial-targeted","commercial-ce"]'), needs.changed_sources.outputs.scope)
         run: |
           python tools/luna/final/production.py build
           git rev-parse HEAD | tee qa/commit-sha.txt
           sha256sum index.html | tee qa/index-sha256.txt
       - name: Preserve the immutable canonical input for downstream gates
         id: canonical_input
-        if: steps.canonical_build.outcome == 'success' && contains(fromJSON('["broad","commercial-targeted"]'), needs.changed_sources.outputs.scope)
+        if: steps.canonical_build.outcome == 'success' && contains(fromJSON('["broad","commercial-targeted","commercial-ce"]'), needs.changed_sources.outputs.scope)
         uses: actions/upload-artifact@v4
         with:
           name: ngoalong-canonical-input-${{ github.sha }}
@@ -217,7 +229,7 @@ jobs:
         if: needs.changed_sources.outputs.scope == 'troop'
         run: node --test qa/modules/troops/*.test.cjs
       - name: Cache pinned Chromium for narrow evidence
-        if: ${{ !cancelled() && steps.canonical_build.outcome == 'success' && contains(fromJSON('["troop","troop-evidence","ui","startup","nation","city","hero-v2","b03-ui"]'), needs.changed_sources.outputs.scope) }}
+        if: ${{ !cancelled() && steps.canonical_build.outcome == 'success' && contains(fromJSON('["troop","troop-evidence","ui","startup","nation","city","hero-v2","b03-ui","commercial-ce"]'), needs.changed_sources.outputs.scope) }}
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
@@ -229,7 +241,7 @@ jobs:
           CI_SCOPE: ${{ needs.changed_sources.outputs.scope }}
         run: |
           python -m pip install playwright==1.58.0
-          if [ "$CI_SCOPE" = "startup" ] || [ "$CI_SCOPE" = "nation" ] || [ "$CI_SCOPE" = "city" ] || [ "$CI_SCOPE" = "hero-v2" ] || [ "$CI_SCOPE" = "troop" ] || [ "$CI_SCOPE" = "troop-evidence" ] || [ "$CI_SCOPE" = "ui" ] || [ "$CI_SCOPE" = "b03-ui" ]; then
+          if [ "$CI_SCOPE" = "startup" ] || [ "$CI_SCOPE" = "nation" ] || [ "$CI_SCOPE" = "city" ] || [ "$CI_SCOPE" = "hero-v2" ] || [ "$CI_SCOPE" = "troop" ] || [ "$CI_SCOPE" = "troop-evidence" ] || [ "$CI_SCOPE" = "ui" ] || [ "$CI_SCOPE" = "b03-ui" ] || [ "$CI_SCOPE" = "commercial-ce" ]; then
             # The hosted Ubuntu image already ships Chromium runtime libraries.
             # Avoid unrelated apt repositories unless a real launch proves they are needed.
             python -m playwright install chromium
@@ -249,6 +261,24 @@ jobs:
           else
             python -m playwright install --with-deps chromium
           fi
+      - name: CE native 5v5 battle intelligence and Golden Master candidate
+        if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'commercial-ce' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
+        env:
+          NL_COMBAT_EXPERIENCE: '1'
+        run: python qa/nl_player_guide_browser.py
+      - name: Retain CE exact-SHA visual and performance evidence
+        if: ${{ always() && needs.changed_sources.outputs.scope == 'commercial-ce' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-ce-golden-candidate-${{ github.sha }}
+          path: |
+            qa/player-guide-runtime/CE-*.png
+            qa/player-guide-runtime/ce-*.json
+            qa/player-guide-runtime/ce-video/
+            qa/player-guide-runtime/combat-5v5.png
+            qa/commit-sha.txt
+            qa/index-sha256.txt
+          if-no-files-found: warn
       - name: Commercial targeted native demotion
         if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'commercial-targeted' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: python qa/nl_hero_demotion_browser.py
@@ -717,7 +747,7 @@ jobs:
             qa/index-sha256.txt
           if-no-files-found: warn
       - name: Upload focused exact-SHA QA evidence (not a release)
-        if: ${{ always() && !contains(fromJSON('["troop-evidence","troop","ui","control","b03-ui","commercial-targeted"]'), needs.changed_sources.outputs.scope) }}
+        if: ${{ always() && !contains(fromJSON('["troop-evidence","troop","ui","control","b03-ui","commercial-targeted","commercial-ce"]'), needs.changed_sources.outputs.scope) }}
         uses: actions/upload-artifact@v4
         with:
           name: muu-dinh-tam-quoc-focused-evidence
