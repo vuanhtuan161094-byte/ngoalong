@@ -1460,10 +1460,10 @@ function btOpenSkillPreview(unit,name,explicitEvent=null){
  const event=explicitEvent||history.slice().reverse().find(e=>e.team===unit?.team&&e.slot===unit?.slot&&btPreviewKey(e.skill)===btPreviewKey(name))||null;
  const live=unit||btUnit(event?event.team+':'+event.slot:'');
  const current=live?btSkill(live):null,d=current&&btPreviewKey(current.name)===btPreviewKey(name)?current:null;
- const player=window.__NL_ART_D2_PRESENTATION__?.makeSkillPreview(name,live,d);
+ const player=window.__NL_ART_D2_PRESENTATION__?.makeSkillPreview(name,live,d,event);
  const dlg=document.createElement('dialog');dlg.className='bt-ce-preview';dlg.setAttribute('aria-label','Minh họa chiến pháp');
- dlg.innerHTML='<header><div><small>'+hsEsc(event?.actor||live?.name||'Chiến pháp')+'</small><b>'+hsEsc(name)+'</b></div><button type="button" data-bt-preview-close>Đóng</button></header><div class="bt-ce-preview-layout"><section class="bt-ce-preview-visual">'+btSkillArt(name)+'<canvas width="560" height="380" aria-label="Hoạt ảnh VFX từ atlas game"></canvas><div class="bt-ce-preview-controls"><button type="button" data-bt-preview-play>Phát lại</button><span data-bt-preview-phase>Đang tải VFX</span></div><small>'+(player?.source==='registered-skill'?'Mẫu VFX theo tên chiến pháp · không phải phát lại trận đánh.':player?'Mẫu VFX theo nhóm cơ chế, không phải hiệu ứng riêng của kỹ năng.':'Chưa có hoạt ảnh đã ánh xạ.')+'</small></section><section class="bt-ce-preview-info"><h3>Phạm vi & cơ chế dự kiến</h3>'+(d?'<p>'+hsEsc(btSkillFacts(d)||btLane(d.kind))+'</p>'+(d.description?'<p>'+hsEsc(d.description)+'</p>':'')+(btScope(d)||'<p>Chưa có mẫu phạm vi xác nhận.</p>')+'<small>'+hsEsc(d.origin||'')+'</small>':'<p>Chưa có mô tả kỹ năng khớp bản ghi. Xem kết quả thực tế bên dưới.</p>')+'<h3>Tác động thực tế</h3>'+btPreviewActual(event)+'</section></div>';
- dlg.dataset.btPreviewSource=player?.source||'none';if(event)dlg.dataset.btPreviewIndex=String(event.index);
+ dlg.innerHTML='<header><div><small>'+hsEsc(event?.actor||live?.name||'Chiến pháp')+'</small><b>'+hsEsc(name)+'</b></div><button type="button" data-bt-preview-close>Đóng</button></header><div class="bt-ce-preview-layout"><section class="bt-ce-preview-visual">'+btSkillArt(name)+'<canvas width="560" height="380" aria-label="Chiến trường minh họa bằng sprite và VFX thật"></canvas><div class="bt-ce-preview-controls"><button type="button" data-bt-preview-play>Phát lại</button><span data-bt-preview-phase>Đang tải VFX</span></div><small>'+(player?.source==='registered-skill'?(event?'Minh họa theo sự kiện đã ghi nhận · dùng hình binh chủng hiện tại, không phải replay nguyên gốc.':'Minh họa động tác · chưa xác nhận mục tiêu hoặc sát thương.') :player?'Mẫu VFX theo nhóm cơ chế, không phải hiệu ứng riêng của kỹ năng.':'Chưa có hoạt ảnh đã ánh xạ.')+'</small></section><section class="bt-ce-preview-info"><h3>Phạm vi & cơ chế dự kiến</h3>'+(d?'<p>'+hsEsc(btSkillFacts(d)||btLane(d.kind))+'</p>'+(d.description?'<p>'+hsEsc(d.description)+'</p>':'')+(btScope(d)||'<p>Chưa có mẫu phạm vi xác nhận.</p>')+'<small>'+hsEsc(d.origin||'')+'</small>':'<p>Chưa có mô tả kỹ năng khớp bản ghi. Xem kết quả thực tế bên dưới.</p>')+'<h3>Tác động thực tế</h3>'+btPreviewActual(event)+'</section></div>';
+ dlg.dataset.btPreviewSource=player?.source||'none';dlg.dataset.btDemoMode=player?.mode||'none';dlg.dataset.btDemoActor=player?.actorKey||'';if(event)dlg.dataset.btPreviewIndex=String(event.index);
  const canvas=dlg.querySelector('canvas'),ctx=canvas.getContext('2d'),phase=dlg.querySelector('[data-bt-preview-phase]'),play=dlg.querySelector('[data-bt-preview-play]');
  let raf=0,start=null,loadedAt=performance.now(),lastPhase=-1;
  const labels=['Tụ lực','Thi triển','Va chạm','Dư âm'];
@@ -1472,8 +1472,11 @@ function btOpenSkillPreview(unit,name,explicitEvent=null){
   if(!player){phase.textContent='Chưa có VFX';play.disabled=true;return;}
   if(!player.ready()){if(now-loadedAt>10000){phase.textContent='VFX chưa tải được';return;}raf=requestAnimationFrame(tick);return;}
   if(start===null)start=now;
-  const t=(now-start)%1200,result=player.paint(ctx,Math.min(t,999),canvas.width,canvas.height);
+  const t=(now-start)%1400,result=player.paint(ctx,Math.min(t,999),canvas.width,canvas.height);
   if(result.drawn)dlg.dataset.btPreviewDrawn='1';
+  const keys=result.drawnKeys?.join(',')||'',targets=result.targetKeys?.join(',')||'';
+  if(dlg.dataset.btDemoUnits!==keys)dlg.dataset.btDemoUnits=keys;
+  if(dlg.dataset.btDemoTargets!==targets)dlg.dataset.btDemoTargets=targets;
   if(lastPhase!==result.phase){lastPhase=result.phase;phase.textContent=labels[result.phase];dlg.dataset.btPreviewPhase=String(result.phase);}
   raf=requestAnimationFrame(tick);
  }
