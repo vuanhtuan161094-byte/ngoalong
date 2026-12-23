@@ -264,7 +264,8 @@ jobs:
       - name: CE native 5v5 battle intelligence and Golden Master candidate
         if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'commercial-ce' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         env:
-          NL_COMBAT_EXPERIENCE: '1'
+          NL_COMBAT_EXPERIENCE: ${{ contains(github.event.head_commit.message, '[skill-preview]') && '0' || '1' }}
+          NL_SKILL_PREVIEW: ${{ contains(github.event.head_commit.message, '[skill-preview]') && '1' || '0' }}
         run: python qa/nl_player_guide_browser.py
       - name: Retain CE exact-SHA visual and performance evidence
         if: ${{ always() && needs.changed_sources.outputs.scope == 'commercial-ce' }}
