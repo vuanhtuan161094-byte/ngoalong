@@ -714,7 +714,7 @@ function makeSkillPreview(name,unit,descriptor){
    const elapsed=clamp(ms,0,999),phase=elapsed<220?0:elapsed<430?1:elapsed<650?2:3;
    const l=layers[Math.min(phase,2)],timing=spriteTiming(elapsed,phase,false);
    ctx.clearRect(0,0,w,h);
-   ctx.save();const scale=Math.min(w/245,h/182);ctx.translate(w/2,h/2);ctx.scale(scale,scale);
+   ctx.save();const scale=Math.min(w/205,h/142);ctx.translate(w/2,h/2);ctx.scale(scale,scale);
    let drawn=false;
    // Same source atlas and native phase clock, with the exact skill layer
    // on top when registered. The centered sample is not a combat replay.
