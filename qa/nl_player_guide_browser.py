@@ -53,6 +53,140 @@ def sample_combat_5v5(browser,profile):
     combat.context.close()
     return sample
 
+def render_total_vfx_gallery(page):
+    """Render all 583 registered names using the exact shared browser painter.
+    One representative audited route per name; other route variants retained
+    in the manifest. This is art evidence, not a simulated native P2 cast."""
+    import base64
+    from collections import Counter, defaultdict
+    registry=json.loads((ROOT/"data/ngoalong/skill_vfx_c9.json").read_text(encoding="utf-8"))
+    audit=json.loads((ROOT/registry["source"]).read_text(encoding="utf-8"))
+    icons=json.loads((ROOT/"assets/ngoalong/asset_factory/r3/skill-art-runtime.json").read_text(encoding="utf-8"))["art"]
+    def key(s):
+        import unicodedata
+        return unicodedata.normalize("NFC",s.split(" · ")[0].strip()).lower()
+    routes=defaultdict(list)
+    for row in audit["routes"]:
+        routes[key(row[4])].append(row)
+    assert set(routes)==set(registry["skills"]) and len(routes)==583
+    assert len(icons)==79 and set(map(key,icons))<=set(routes)
+    priority={"equipped-mobile":0,"source-descriptor":1,"native-base":2,"awakening-fallback":3,"fallback-candidate":4}
+    groups=defaultdict(list)
+    entries=[]
+    for name,rows in sorted(routes.items()):
+        representative=min(rows,key=lambda r:priority.get(r[2],9))
+        profiles=sorted({r[5] for r in rows})
+        groups[representative[5]].append(representative)
+        entries.append({"key":name,"tile":registry["skills"][name][0],"recipe":registry["skills"][name],"primaryProfile":representative[5],"profiles":profiles,"representative":representative,"routeCount":len(rows)})
+    page.evaluate("()=>__P2_QA__.closeBattle('city')")
+    inventory=page.evaluate("""()=>{const q=__NL_ART_D2_QA__,p=__NL_C6__;return {names:Object.keys(p.skills),effects:q.sourceInventory(),profiles:q.semanticProfiles(),icons:Object.keys(window.__NL_AF_SKILL_ART__||{})}}""")
+    assert set(inventory["names"])==set(routes)
+    assert len(inventory["icons"])==79
+    # Inventory NPC catalogue separately. Only explicit skill fields count:
+    # do not infer labels from NPC names or raw prose.
+    npc=page.evaluate("""()=>{
+      const c=__NL_CONTENT_C_QA__,names=new Map(),ids=new Set();
+      function scan(o){
+       if(!o||typeof o!=='object')return;
+       if(Array.isArray(o)){o.forEach(scan);return;}
+       for(const [k,v] of Object.entries(o)){
+        if(k==='skill'&&v){const name=typeof v==='string'?v:v.name||v.tag;if(typeof name==='string'&&name.trim())names.set(name,(names.get(name)||0)+1);}
+        if(v&&typeof v==='object')scan(v);
+       }
+      }
+      for(let i=1;i<=400;i++){const m=c.map('wiki-map-'+i);for(const n of m?.npcs||[]){if(ids.has(n.id))continue;ids.add(n.id);scan(n);}}
+      return {npcRecords:ids.size,expectedNpcIds:c.campaignNpcIds().length,explicitLabels:[...names].map(([name,count])=>({name,count,key:name.split(' · ')[0].trim().normalize('NFC').toLowerCase()}))};
+    }""")
+    npc["notInC9"]=[r for r in npc["explicitLabels"] if r["key"] not in routes]
+    sheet_records=[]
+    for group,rows in sorted(groups.items()):
+        for offset in range(0,len(rows),20):
+            batch=rows[offset:offset+20]
+            result=page.evaluate("""async ({batch,group,offset,total})=>{
+              const players=batch.map(r=>__NL_ART_D2_QA__.gallerySkill(r));
+              const deadline=performance.now()+30000;
+              while(!players.every(p=>p.ready())){if(performance.now()>deadline)throw Error('gallery atlas decode '+group);await new Promise(r=>setTimeout(r,50));}
+              const w=1200,rowH=145,h=64+Math.ceil(batch.length/2)*rowH;
+              const c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');
+              const tile=document.createElement('canvas');tile.width=138;tile.height=108;
+              const tc=tile.getContext('2d',{willReadFrequently:true});
+              ctx.fillStyle='#141c23';ctx.fillRect(0,0,w,h);
+              ctx.fillStyle='#f1d2a0';ctx.font='bold 23px system-ui';ctx.fillText('NGOA LONG · '+group.toUpperCase(),18,30);
+              ctx.fillStyle='#b2bec5';ctx.font='13px system-ui';ctx.fillText('Native VFX source sample · '+(offset+1)+'–'+(offset+batch.length)+' / '+total+' · không phải bản ghi trận',18,52);
+              const phases=['Tụ lực','Thi triển','Va chạm','Dư âm'],times=[110,325,530,790],checks=[];
+              batch.forEach((r,i)=>{
+               const x=12+(i%2)*600,y=64+Math.floor(i/2)*rowH;
+               ctx.fillStyle='#253139';ctx.fillRect(x,y,576,rowH-5);
+               ctx.fillStyle='#f3e8d5';ctx.font='bold 15px system-ui';ctx.fillText(r[4],x+8,y+19,548);
+               const p=players[i],frames=[];
+               times.forEach((ms,j)=>{
+                tc.clearRect(0,0,138,108);tc.save();tc.translate(69,83);tc.scale(.68,.68);
+                const a=p.paint(tc,ms,{x:0,y:0});tc.restore();
+                const data=tc.getImageData(0,0,138,108).data;
+                let alpha=0;for(let k=3;k<data.length;k+=4)if(data[k]>16)alpha++;
+                frames.push({ms,exact:a.exact,sprite:a.sprite,alpha});
+                const xx=x+5+j*142;ctx.fillStyle='#152027';ctx.fillRect(xx,y+24,138,108);ctx.drawImage(tile,xx,y+24);
+                ctx.fillStyle='#c7d1d3';ctx.font='11px system-ui';ctx.fillText(phases[j],xx+5,y+141-5,130);
+               });
+               checks.push({key:p.style?.key,tile:p.style?.tile,profile:p.profile,frames});
+              });
+              return {png:c.toDataURL('image/png').split(',')[1],checks};
+            }""",{"batch":batch,"group":group,"offset":offset,"total":len(rows)})
+            file="CE-vfx-"+group+"-"+str(offset//20+1).zfill(2)+".png"
+            (OUT/file).write_bytes(base64.b64decode(result["png"]))
+            for row,check in zip(batch,result["checks"]):
+                assert check["key"]==key(row[4]) and check["tile"]==registry["skills"][key(row[4])][0],check
+                assert all(f["exact"] and f["sprite"] and f["alpha"]>0 for f in check["frames"]),check
+            sheet_records.append({"file":file,"profile":group,"checks":result["checks"]})
+    # All original exact named icons, decoded directly from the runtime registry.
+    icon_rows=list(icons.items())
+    for offset in range(0,len(icon_rows),40):
+        batch=icon_rows[offset:offset+40]
+        png=page.evaluate("""async rows=>{
+          const c=document.createElement('canvas');c.width=1200;c.height=70+Math.ceil(rows.length/8)*132;
+          const ctx=c.getContext('2d');ctx.fillStyle='#172027';ctx.fillRect(0,0,c.width,c.height);
+          ctx.font='bold 24px system-ui';ctx.fillStyle='#f1d2a0';ctx.fillText('NGOA LONG · ICON CHIẾN PHÁP GỐC',18,36);
+          for(let i=0;i<rows.length;i++){
+           const [name,a]=rows[i],im=new Image();im.src=a.uri;await im.decode();
+           const x=15+(i%8)*148,y=63+Math.floor(i/8)*132;
+           ctx.fillStyle='#253139';ctx.fillRect(x,y,140,124);
+           const scale=Math.min(86/im.width,86/im.height);ctx.drawImage(im,x+70-im.width*scale/2,y+5,im.width*scale,im.height*scale);
+           ctx.font='13px system-ui';ctx.fillStyle='#e9dcc7';ctx.textAlign='center';ctx.fillText(name,x+70,y+110,134);ctx.textAlign='left';
+          }
+          return c.toDataURL('image/png').split(',')[1];
+        }""",batch)
+        (OUT/("CE-vfx-icons-"+str(offset//40+1)+".png")).write_bytes(base64.b64decode(png))
+    # Motion wall uses the same source painter and actual browser clock;
+    # captured by the existing Playwright video, not a new Studio or fake battle.
+    reps=[rows[0] for _,rows in sorted(groups.items())]
+    page.evaluate("""async rows=>{
+      const players=rows.map(r=>__NL_ART_D2_QA__.gallerySkill(r));
+      const deadline=performance.now()+30000;
+      while(!players.every(p=>p.ready())){if(performance.now()>deadline)throw Error('motion wall decode');await new Promise(r=>setTimeout(r,50));}
+      const c=document.createElement('canvas');c.width=1280;c.height=720;
+      Object.assign(c.style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',zIndex:'2147483647',background:'#172027'});
+      document.body.append(c);const ctx=c.getContext('2d'),start=performance.now();
+      function draw(now){
+       const t=Math.min(999,(now-start)%1400);
+       ctx.fillStyle='#141c23';ctx.fillRect(0,0,1280,720);
+       ctx.font='bold 25px system-ui';ctx.fillStyle='#f1d2a0';ctx.fillText('NGOA LONG · VFX THEO NHÓM CƠ CHẾ',20,35);
+       ctx.font='13px system-ui';ctx.fillStyle='#b2bec5';ctx.fillText('Mẫu hoạt ảnh atlas thật · '+(t<220?'Tụ lực':t<430?'Thi triển':t<650?'Va chạm':'Dư âm'),20,55);
+       players.forEach((p,i)=>{const x=12+i%4*316,y=66+Math.floor(i/4)*160;
+        ctx.fillStyle='#253139';ctx.fillRect(x,y,308,152);
+        ctx.save();ctx.beginPath();ctx.rect(x,y,308,123);ctx.clip();ctx.translate(x+154,y+104);ctx.scale(.8,.8);p.paint(ctx,t,{x:0,y:0});ctx.restore();
+        ctx.font='bold 14px system-ui';ctx.fillStyle='#f5e4cb';ctx.fillText(rows[i][4]+' · '+p.profile,x+8,y+143,292);
+       });
+       if(c.isConnected)requestAnimationFrame(draw);
+      }requestAnimationFrame(draw);
+    }""",reps)
+    page.wait_for_timeout(4300)
+    page.screenshot(path=str(OUT/"CE-vfx-motion-wall.png"))
+    manifest={"classification":"ACTUAL_SOURCE_RENDERER_SAMPLES_NOT_CASTS","auditRows":len(audit["routes"]),"rawLabels":len({r[4] for r in audit["routes"]}),"registeredNames":len(routes),"iconCount":len(icons),"profiles":inventory["profiles"],"sourceEffects":inventory["effects"],"primaryGroups":{k:len(v) for k,v in groups.items()},"entries":entries,"sheets":sheet_records,"npcInventory":npc,"exceptionRecords":audit["exceptions"],"sampledVariants":"one audited route per normalized name, four phases; rank/awakening combinations retained in source audit, not independently reviewed"}
+    (OUT/"ce-total-vfx-gallery.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
+    print("CE_TOTAL_VFX "+json.dumps({"registeredNames":len(routes),"fourPhaseDraws":sum(len(s["checks"])*4 for s in sheet_records),"sheets":len(sheet_records),"iconCount":len(icons),"primaryGroups":manifest["primaryGroups"],"npcRecords":npc["npcRecords"],"npcExpected":npc["expectedNpcIds"],"npcExplicitLabels":len(npc["explicitLabels"]),"npcNotInC9":len(npc["notInC9"])},ensure_ascii=False),flush=True)
+    return manifest
+
+
 if os.environ.get("NL_SKILL_PREVIEW") == "1":
     # Focused product acceptance: visible native controls, real source atlas
     # and an observed P2 cast. No additional progression/performance suite.
@@ -139,6 +273,10 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             assert not errors,errors
             receipt.update({"completed":True,"event":recorded,"exactTargetKeys":actual,"pageErrors":errors,"videoAudio":"not captured"})
             print("CE_SKILL_PREVIEW "+json.dumps(receipt,ensure_ascii=False),flush=True)
+            if os.environ.get("NL_TOTAL_VFX_GALLERY")=="1":
+                gallery=render_total_vfx_gallery(clip)
+                assert not errors,errors
+                receipt["gallery"]={"names":gallery["registeredNames"],"sheets":len(gallery["sheets"]),"icons":gallery["iconCount"]}
         finally:
             (OUT/"ce-skill-preview-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
             clip.context.close()
