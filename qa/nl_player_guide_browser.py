@@ -53,6 +53,107 @@ def sample_combat_5v5(browser,profile):
     combat.context.close()
     return sample
 
+def render_premium_vfx_masters(page):
+    """Export reusable source-backed RGBA master sheets; no synthetic P2 casts."""
+    import base64, hashlib, shutil, subprocess
+    from PIL import Image, ImageDraw
+    master=OUT/"ce-vfx-masters"
+    master.mkdir(exist_ok=True)
+    page.evaluate("()=>__P2_QA__.closeBattle('city')")
+    profiles=page.evaluate("()=>Object.keys(__NL_ART_D2_QA__.semanticProfiles()).sort()")
+    assert len(profiles)==14
+    cell=320; fps=60; frame_count=60
+    records=[]; sheets={}; baseline={}
+    for profile in profiles:
+        result=page.evaluate("""async profile=>{
+          const p=__NL_ART_D2_QA__.premiumMaster(profile),deadline=performance.now()+30000;
+          while(!p.ready()){if(performance.now()>deadline)throw Error('master decode '+profile);await new Promise(r=>setTimeout(r,50));}
+          const cell=320,c=document.createElement('canvas');c.width=c.height=cell*8;const x=c.getContext('2d');
+          const b=document.createElement('canvas');b.width=cell*4;b.height=cell;const y=b.getContext('2d');
+          const times=[110,325,530,790];
+          function draw(ctx,i,ms,premium){
+            const xx=(i%8)*cell,yy=Math.floor(i/8)*cell;
+            ctx.save();ctx.beginPath();ctx.rect(xx,yy,cell,cell);ctx.clip();ctx.translate(xx+cell/2,yy+cell/2);
+            ctx.scale(1.55,1.55);const ok=p.paint(ctx,ms,{x:0,y:47},premium);ctx.restore();return ok;
+          }
+          let painted=0;
+          for(let i=0;i<60;i++)if(draw(x,i,i*1000/60,true))painted++;
+          times.forEach((ms,i)=>draw(y,i,ms,false));
+          return {sourceIds:p.sourceIds,painted,rgba:c.toDataURL('image/png').split(',')[1],baseline:b.toDataURL('image/png').split(',')[1]};
+        }""",profile)
+        assert result["painted"]==60,(profile,result["painted"])
+        name="MASTER-"+profile+".png"
+        raw=base64.b64decode(result["rgba"])
+        (master/name).write_bytes(raw)
+        from io import BytesIO
+        im=Image.open(BytesIO(raw)).convert("RGBA")
+        assert im.size==(2560,2560)
+        counts=[]
+        for i in range(frame_count):
+            x=(i%8)*cell;y=(i//8)*cell
+            a=im.crop((x,y,x+cell,y+cell)).getchannel("A")
+            counts.append(a.point(lambda p:255 if p>16 else 0).histogram()[255])
+        assert max(counts)>0,profile
+        sheets[profile]=im
+        baseline[profile]=Image.open(BytesIO(base64.b64decode(result["baseline"]))).convert("RGBA")
+        records.append({"profile":profile,"file":name,"sourceIds":result["sourceIds"],"sha256":hashlib.sha256(raw).hexdigest(),"cell":cell,"columns":8,"rows":8,"frameCount":frame_count,"fps":fps,"durationMs":1000,"visibleFrames":sum(n>0 for n in counts)})
+    # Side-by-side actual master frames: old source painter / new source + master.
+    # Dark field, no extra post-processing, same position and scale.
+    try:
+        from PIL import ImageFont
+        titlefont=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",24)
+        font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",15)
+    except OSError:
+        titlefont=font=ImageFont.load_default()
+    def frame(profile,i):
+        x=(i%8)*cell;y=(i//8)*cell
+        return sheets[profile].crop((x,y,x+cell,y+cell))
+    for offset in range(0,len(profiles),4):
+        batch=profiles[offset:offset+4]
+        board=Image.new("RGB",(1280,720),"#151d26");d=ImageDraw.Draw(board)
+        d.text((25,18),"NGOA LONG  /  PREMIUM MASTER R1   •   SOURCE VS LAYERED",font=titlefont,fill="#f0d4a6")
+        d.text((25,49),"Same source atlas and contact phase (530 ms). No simulated damage.",font=font,fill="#b0c1c7")
+        for j,profile in enumerate(batch):
+            x=16+(j%2)*632;y=78+(j//2)*310
+            d.rounded_rectangle((x,y,x+616,y+298),radius=10,fill="#202e36")
+            d.text((x+15,y+9),profile.upper(),font=titlefont,fill="#f0d4a6")
+            old=baseline[profile].crop((2*cell,0,3*cell,cell)).resize((236,236),Image.Resampling.LANCZOS)
+            new=frame(profile,32).resize((236,236),Image.Resampling.LANCZOS)
+            board.paste(old,(x+34,y+35),old);board.paste(new,(x+344,y+35),new)
+            d.text((x+58,y+275),"SOURCE ONLY",font=font,fill="#b0c1c7");d.text((x+361,y+275),"PREMIUM R1",font=font,fill="#f0d4a6")
+        board.save(OUT/("CE-vfx-master-before-after-"+str(offset//4+1).zfill(2)+".png"))
+    # Native master render frames, not a browser recording with variable fps.
+    ffmpeg=shutil.which("ffmpeg")
+    assert ffmpeg,"ffmpeg missing from existing hosted runner"
+    video_dir=OUT/"ce-video";video_dir.mkdir(exist_ok=True)
+    video=video_dir/"CE-premium-masters-60fps.mp4"
+    proc=subprocess.Popen([ffmpeg,"-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","1280x720","-r","60","-i","-","-c:v","libx264","-threads","2","-preset","fast","-crf","18","-pix_fmt","yuv420p","-movflags","+faststart",str(video)],stdin=subprocess.PIPE)
+    for offset in range(0,len(profiles),4):
+        batch=profiles[offset:offset+4]
+        for i in range(84):
+            board=Image.new("RGB",(1280,720),"#151d26");d=ImageDraw.Draw(board)
+            d.text((25,18),"NGOA LONG  /  PREMIUM VFX MASTERS R1",font=titlefont,fill="#f0d4a6")
+            d.text((25,48),"60 FPS • reusable RGBA source-backed masters • no gameplay simulation",font=font,fill="#b0c1c7")
+            for j,profile in enumerate(batch):
+                x=16+(j%2)*632;y=78+(j//2)*310
+                d.rounded_rectangle((x,y,x+616,y+298),radius=10,fill="#202e36")
+                if i<60:
+                    im=frame(profile,i)
+                    board.paste(im,(x+148,y-3),im)
+                d.text((x+15,y+12),profile.upper(),font=titlefont,fill="#f0d4a6")
+                phase="charge" if i<14 else "release" if i<26 else "impact" if i<39 else "afterglow" if i<60 else "rest"
+                d.text((x+15,y+273),phase.upper(),font=font,fill="#c2d1d6")
+            proc.stdin.write(board.tobytes())
+    proc.stdin.close()
+    assert proc.wait()==0
+    shutil.copyfile(ROOT/"tools/nl_art_d2.js",master/"nl_art_d2.js")
+    manifest={"classification":"REUSABLE_SOURCE_BACKED_FAMILY_MASTERS_NOT_INDIVIDUAL_CASTS","revision":"PREMIUM-R1","baseCoverage":970,"registeredC9":583,"npcFamilyOnly":387,"profileCount":len(profiles),"frames":len(profiles)*frame_count,"frameCountPerProfile":frame_count,"fps":fps,"sourceFile":"nl_art_d2.js","sourceSha256":hashlib.sha256((master/"nl_art_d2.js").read_bytes()).hexdigest(),"masters":records,"video":video.name,"videoSha256":hashlib.sha256(video.read_bytes()).hexdigest(),"scope":"art-only; native P2 uses the same painter; curse included as available family, not an invented registered name; no independent acceptance of 970 casts"}
+    (master/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+    (OUT/"ce-premium-vfx-master-receipt.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+    print("CE_PREMIUM_VFX_MASTERS "+json.dumps({k:manifest[k] for k in ["profileCount","frames","fps","sourceSha256","videoSha256"]}),flush=True)
+    return manifest
+
+
 def render_total_vfx_gallery(page):
     """Render all 583 registered names using the exact shared browser painter.
     One representative audited route per name; other route variants retained
@@ -346,6 +447,10 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             assert not errors,errors
             receipt.update({"completed":True,"event":recorded,"exactTargetKeys":actual,"pageErrors":errors,"videoAudio":"not captured"})
             print("CE_SKILL_PREVIEW "+json.dumps(receipt,ensure_ascii=False),flush=True)
+            if os.environ.get("NL_PREMIUM_VFX_MASTER")=="1":
+                master=render_premium_vfx_masters(clip)
+                receipt["premiumMaster"]={"profiles":master["profileCount"],"frames":master["frames"],"fps":master["fps"]}
+                assert not errors,errors
             if os.environ.get("NL_TOTAL_VFX_GALLERY")=="1":
                 gallery=render_total_vfx_gallery(clip)
                 assert not errors,errors
