@@ -73,6 +73,8 @@ function summarize(event,previous){
   const team=k.split(':')[0],delta=Math.round(num(u.morale)-num(old.morale));
   const gained=(u.effects||[]).filter(e=>!(old.effects||[]).some(o=>o.kind===e.kind&&num(o.turns)>=num(e.turns)&&num(o.stacks)>=num(e.stacks)));
   const gainedNames=gained.map(e=>names[e.kind]).filter(Boolean);
+  const ended=(old.effects||[]).filter(e=>!(u.effects||[]).some(n=>n.kind===e.kind)).map(e=>String(e.mobileSource?.sourceName||e.name||names[e.kind]||e.kind));
+  const hpDelta=num(u.hp)-num(old.hp);
   const hits=(event.hits||[]).filter(h=>(h.team??h.target?.team)===team&&(h.slot??h.target?.slot)===u.slot);
   const block=hits.some(h=>h.nlEffectBlock||h.blocked===true);
   const counter=hits.some(h=>h.mobileCounter||h.counter===true);
@@ -91,7 +93,7 @@ function summarize(event,previous){
   if(allyGain||hostileDrain)tags.push((delta>0?'+':'')+delta+' KHÍ');
   if(crossing)tags.push('ĐỦ 100 KHÍ');
   if(gainedNames.length)tags.push(...gainedNames.slice(0,1));
-  if(tags.length||damage||heal||gained.length)rows.push({team,slot:u.slot,name:u.name||u.id,delta,allyGain,hostileDrain,crossing,block,counter,heal,damage,defeated,gained:gained.map(e=>String(e.kind)),effects:gained.map(e=>({kind:String(e.kind),name:String(e.mobileSource?.sourceName||e.name||names[e.kind]||e.kind),turns:Number.isFinite(e.turns)?e.turns:null,stacks:Number.isFinite(e.stacks)?e.stacks:null})),tags:tags.slice(0,2)});
+  if(tags.length||damage||heal||gained.length||ended.length||delta||hpDelta)rows.push({team,slot:u.slot,name:u.name||u.id,delta,hpDelta,ended,allyGain,hostileDrain,crossing,block,counter,heal,damage,defeated,gained:gained.map(e=>String(e.kind)),effects:gained.map(e=>({kind:String(e.kind),name:String(e.mobileSource?.sourceName||e.name||names[e.kind]||e.kind),turns:Number.isFinite(e.turns)?e.turns:null,stacks:Number.isFinite(e.stacks)?e.stacks:null})),tags:tags.slice(0,2)});
  }
  const actor=after.get(actorKey)||before.get(actorKey),identity=classifyAction(event,rows,actor);
  return {actor:actor?.name||String(event.actor||''),actorId:actor?.id||null,team:event.actorTeam,slot:event.actorSlot,skill:event.skill||null,mode:event.mode,kind:event.kind,
