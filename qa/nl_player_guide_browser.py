@@ -367,6 +367,50 @@ if os.environ.get("NL_TOTAL_VFX_GALLERY")=="1" and os.environ.get("NL_SKILL_PREV
             browser.close()
     raise SystemExit(0)
 
+def render_simple_vfx_summary(page):
+    """One compact native family board, not a new gallery or 970 forced casts."""
+    import base64
+    page.evaluate("()=>__P2_QA__.closeBattle('city')")
+    result=page.evaluate("""async ()=>{
+      const q=__NL_ART_D2_QA__,profiles=q.semanticProfiles(),names=Object.keys(profiles).sort();
+      const registry=new Set(Object.keys(__NL_C6__.skills)),npc=q.npcVfxCoverage(),missing=npc.filter(r=>!registry.has(r.key));
+      const all=new Set([...registry,...npc.map(r=>r.key)]);
+      const sources=Object.fromEntries(q.sourceInventory().map(r=>[r.id,r]));
+      const samples=names.map(name=>q.simpleFamilySample(name)),deadline=performance.now()+30000;
+      while(!samples.every(p=>p.ready())){if(performance.now()>deadline)throw Error('simple family source decode');await new Promise(r=>setTimeout(r,50));}
+      const c=document.createElement('canvas');c.width=1280;c.height=66+7*149;
+      const ctx=c.getContext('2d'),tile=document.createElement('canvas');tile.width=148;tile.height=112;
+      const tctx=tile.getContext('2d',{willReadFrequently:true});
+      ctx.fillStyle='#152027';ctx.fillRect(0,0,c.width,c.height);
+      ctx.fillStyle='#e9d1a8';ctx.font='bold 24px system-ui';ctx.fillText('NGOA LONG / SIMPLE VFX · 14 SOURCE FAMILIES',18,31);
+      ctx.font='13px system-ui';ctx.fillStyle='#b9c6c9';ctx.fillText('Native renderer samples · source animation · one compact effect per recipient · 940 ms',18,52);
+      const times=[110,325,540,790],labels=['Tụ lực','Thi triển','Va chạm','Dư âm'],checks=[];
+      names.forEach((name,i)=>{
+       const x=12+i%2*634,y=66+Math.floor(i/2)*149;
+       ctx.fillStyle='#26343b';ctx.fillRect(x,y,622,143);
+       ctx.font='bold 15px system-ui';ctx.fillStyle='#eddbb9';ctx.fillText(name.toUpperCase(),x+9,y+17);
+       const frames=[];
+       times.forEach((ms,j)=>{
+        tctx.clearRect(0,0,148,112);tctx.save();tctx.translate(74,87);tctx.scale(.76,.76);
+        const p=samples[i].paint(tctx,ms,{x:0,y:0},1);tctx.restore();
+        const d=tctx.getImageData(0,0,148,112).data;let alpha=0;for(let k=3;k<d.length;k+=4)if(d[k]>16)alpha++;
+        const xx=x+5+j*154;ctx.fillStyle='#172329';ctx.fillRect(xx,y+22,148,112);ctx.drawImage(tile,xx,y+22);
+        ctx.fillStyle='#c5d0d1';ctx.font='11px system-ui';ctx.fillText(labels[j],xx+6,y+139);
+        frames.push({ms,...p,alpha});
+       });
+       checks.push({name,ids:profiles[name],validSources:profiles[name].every(id=>!!sources[id]),frames});
+      });
+      return {policy:q.simpleVfxPolicy(),registered:registry.size,npcNames:npc.length,npcFamilyOnly:missing.length,total:all.size,checks,png:c.toDataURL('image/png').split(',')[1]};
+    }""")
+    (OUT/"CE-vfx-simple-families.png").write_bytes(base64.b64decode(result.pop("png")))
+    assert result["registered"]==583 and result["npcFamilyOnly"]==387 and result["total"]==970,result
+    assert len(result["checks"])==14 and all(c["validSources"] for c in result["checks"]),result
+    assert all(f["drawn"] and f["source"] for c in result["checks"] for f in c["frames"]),result
+    (OUT/"ce-simple-vfx-receipt.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+    print("CE_SIMPLE_VFX "+json.dumps({k:v for k,v in result.items() if k!="checks"},ensure_ascii=False),flush=True)
+    return result
+
+
 if os.environ.get("NL_SKILL_PREVIEW") == "1":
     # Focused product acceptance: visible native controls, real source atlas
     # and an observed P2 cast. No additional progression/performance suite.
@@ -418,6 +462,10 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             # Select an actually executed, registered skill. No forced
             # cooldown, injected event or manufactured damage.
             clip.wait_for_function("""()=>__NL_BATTLE_INTELLIGENCE__.history().some(e=>e.skill&&__NL_C6__.skills[String(e.skill).split(' · ')[0].trim().normalize('NFC').toLowerCase()])""",timeout=60000)
+            if os.environ.get("NL_SIMPLE_VFX_CLOSURE")=="1":
+                # Existing native battle; no new battle, injected skill or synthetic targets.
+                clip.screenshot(path=str(OUT/"CE-combat-live.png"))
+                receipt["liveNative"]=clip.evaluate("""()=>{const b=__P2_QA__.debugBattle();const q=__NL_ART_D2_QA__;return {events:b?.events?.length||0,players:b?.p?.length,enemies:b?.e?.length,skill:b?.current?.skill||null,metrics:q.metrics()}}""")
             clip.locator("[data-bt-ce-history]:visible").click()
             hist=clip.locator("dialog.bt-ce-history[open]")
             hist.wait_for(state="visible")
@@ -453,6 +501,10 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             assert not errors,errors
             receipt.update({"completed":True,"event":recorded,"exactTargetKeys":actual,"pageErrors":errors,"videoAudio":"not captured"})
             print("CE_SKILL_PREVIEW "+json.dumps(receipt,ensure_ascii=False),flush=True)
+            if os.environ.get("NL_SIMPLE_VFX_CLOSURE")=="1":
+                simple=render_simple_vfx_summary(clip)
+                receipt["simpleVfx"]={"coverage":simple["total"],"profiles":len(simple["checks"])}
+                assert not errors,errors
             if os.environ.get("NL_PREMIUM_VFX_MASTER")=="1":
                 master=render_premium_vfx_masters(clip)
                 receipt["premiumMaster"]={"profiles":master["profileCount"],"frames":master["frames"],"fps":master["fps"]}
