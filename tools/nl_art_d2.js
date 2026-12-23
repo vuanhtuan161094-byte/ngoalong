@@ -726,8 +726,13 @@ function makeSkillPreview(name,unit,descriptor,record){
  if(!actor||(!style&&!layers.some(Boolean)))return null;
  const usable=m=>originalReady(m.original)||!!(m.model&&premiumReady())||!!(!m.model&&m.source&&ready(atlasImage(m.sourceId,m.source)));
  const targetKeys=[...rows.keys()].filter(k=>models.some(m=>m.key===k));
- const target=observed?models.find(m=>m.key!==actorKey&&rows.get(m.key)?.damage>0):null;
- const approach=!!target&&['infantry','spear','cavalry'].includes(f);
+ // A single-target offensive descriptor may illustrate one opponent from
+ // the visible roster. This is an example slot, never a P2 prediction or receipt.
+ const example=!observed&&descriptor?.pattern==='single'&&Number.isFinite(descriptor?.warImpact?.mult)&&descriptor.warImpact.mult>0&&['physical','tactic','magic'].includes(kind)
+  ?models.filter(m=>m.u.team!==unit.team&&m.u.hp>0).sort((a,b)=>Math.hypot(a.x-actor.x,a.y-actor.y)-Math.hypot(b.x-actor.x,b.y-actor.y)||a.u.slot-b.u.slot)[0]||null:null;
+ const target=observed?models.find(m=>m.key!==actorKey&&rows.get(m.key)?.damage>0):example;
+ const approach=!!target&&kind!=='magic'&&['infantry','spear','cavalry'].includes(f);
+ const moraleClips=Object.fromEntries([['gain','TX_shiqi_BUFF'],['loss','TX_yayi_BUFF']].map(([key,id])=>{const a=sourceEffects[id];return [key,a?{id,a,im:atlasImage(id,a)}:null];}));
  const ease=x=>x*x*(3-2*x);
  const font=(ctx,text,x,y,color,size=11,maxWidth=72)=>{ctx.font='600 '+size+'px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#11191b';ctx.strokeText(text,x,y,maxWidth);ctx.fillStyle=color;ctx.fillText(text,x,y,maxWidth);};
  function point(m,elapsed){
@@ -749,23 +754,23 @@ function makeSkillPreview(name,unit,descriptor,record){
  }
  return Object.freeze({
   source:style?'registered-skill':'semantic-family',profile,atlas:style?style.bank:null,index:style?.index??null,
-  phases:layers.map(l=>l?.id||null),mode:observed?'recorded-event':'unresolved-preview',actorKey,targetKeys,
+  phases:layers.map(l=>l?.id||null),mode:observed?'recorded-event':example?'descriptor-example':'unresolved-preview',actorKey,targetKeys,exampleKey:example?.key||'',
   ready:()=>!!(usable(actor)&&(style?ready(im):layers.some(l=>l&&ready(l.im)))),
   paint(ctx,ms,w,h){
    const elapsed=clamp(ms,0,999),phase=elapsed<220?0:elapsed<430?1:elapsed<650?2:3;
    ctx.clearRect(0,0,w,h);ctx.save();ctx.scale(w/560,h/380);
    // Restrained field surface; no substitute soldier graphics.
    const g=ctx.createLinearGradient(0,0,0,380);g.addColorStop(0,'#202a29');g.addColorStop(.55,'#485043');g.addColorStop(1,'#292e2a');ctx.fillStyle=g;ctx.fillRect(0,0,560,380);
-   ctx.strokeStyle='#b8a16c28';ctx.lineWidth=1;
+   ctx.strokeStyle='#b8a16c1b';ctx.lineWidth=1;
    for(const team of ['p','e'])for(let n=0;n<9;n++){const col=n%3,row=Math.floor(n/3),x=team==='p'?72+col*76:488-col*76,y=103+row*98;ctx.strokeRect(x-35,y-44,70,84);}
    font(ctx,'QUÂN TA',147,22,'#b9e3e1',13,150);font(ctx,'QUÂN ĐỊCH',413,22,'#f1b5a7',13,150);
    ctx.strokeStyle='#ccb58566';ctx.setLineDash([4,7]);ctx.beginPath();ctx.moveTo(280,35);ctx.lineTo(280,360);ctx.stroke();ctx.setLineDash([]);
    const positions=new Map(models.map(m=>[m.key,point(m,elapsed)])),drawnKeys=[];
    for(const m of [...models].sort((a,b)=>positions.get(a.key).y-positions.get(b.key).y)){
-    const pos=positions.get(m.key),r=rows.get(m.key),isActor=m===actor,hit=phase>=2&&!!r?.damage;
+    const pos=positions.get(m.key),r=rows.get(m.key),isActor=m===actor,hit=phase>=2&&(!!r?.damage||m===example);
     const v={actor:isActor,elapsed,active:true,moving:pos.moving,action:hit?'hit':isActor?'skill':'idle',frame:Math.min(3,Math.floor(elapsed/180)),family:m.familyId};
     const color=m.u.team==='p'?'#9dd9d9':'#eb9b89';
-    ctx.fillStyle='#151a17aa';ctx.beginPath();ctx.ellipse(pos.x,pos.y+9,31,8,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#151a1770';ctx.beginPath();ctx.ellipse(pos.x,pos.y+9,29,6,0,0,Math.PI*2);ctx.fill();
     if(isActor||phase>=2&&r){ctx.strokeStyle=isActor?'#f2d38b':r.damage?'#ee8275':r.heal?'#92e8a8':r.delta<0?'#d2a1ed':r.delta>0?'#9ddcfa':'#e9cc87';ctx.lineWidth=isActor?2:1.5;ctx.beginPath();ctx.ellipse(pos.x,pos.y+9,32,9,0,0,Math.PI*2);ctx.stroke();}
     let painted=0;
     for(const [i,[dx,dy]] of m.figures.entries()){
@@ -776,6 +781,7 @@ function makeSkillPreview(name,unit,descriptor,record){
     }
     if(painted)drawnKeys.push(m.key);
     font(ctx,String(m.u.name||m.u.id),pos.x,pos.y+24,isActor?'#ffe0a1':color,11,75);
+    if(m===example){ctx.strokeStyle='#f1d79d';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.strokeRect(pos.x-34,pos.y-47,68,65);ctx.setLineDash([]);font(ctx,'MỤC TIÊU MẪU',pos.x,pos.y-55,'#ffe0a1',10,88);}
     if(!painted)font(ctx,'Chưa tải hình',pos.x,pos.y-18,'#c6b5a0',10);
    }
    let drawn=false;
@@ -786,15 +792,17 @@ function makeSkillPreview(name,unit,descriptor,record){
      // Actual damage/heal may trigger contact art. Net morale is displayed
      // as an observed number, never as a fabricated projectile or hit.
      if(r.damage||r.heal)drawn=paintLayer(ctx,elapsed,phase,p,r.damage?kind:'heal')||drawn;
+     else if(r.delta){const clip=moraleClips[r.delta>0?'gain':'loss'],timing=spriteTiming(elapsed,phase,false);if(clip&&ready(clip.im)){ctx.save();ctx.globalAlpha=timing.alpha*.76;drawn=atlasCel(ctx,clip.id,clip.a,Math.floor(timing.t*(clip.a.frames-1)),p.x,p.y+12,70,70)||drawn;ctx.restore();}}
      const values=[r.damage?'−'+Math.round(r.damage)+' ST':'',r.heal?'+'+Math.round(r.heal)+' HP':'',r.delta?(r.delta>0?'+':'')+r.delta+' SK':''].filter(Boolean);
      if(values.length)font(ctx,values.join(' · '),p.x,p.y-54,r.damage?'#ffc0aa':r.heal?'#b0ffbf':r.delta<0?'#e1b8ff':'#b0e8ff',12,92);
     }
-    if(!targetKeys.some(k=>rows.get(k)?.damage||rows.get(k)?.heal))drawn=paintLayer(ctx,elapsed,phase,ap,kind)||drawn;
-   }else drawn=paintLayer(ctx,elapsed,phase,ap,kind);
-   // Only actual recorded damage recipients receive illustrative ranged paths.
-   if(phase===1&&observed&&(['archer','strategist'].includes(f)||kind==='magic')){
+    if(!drawn)drawn=paintLayer(ctx,elapsed,phase,ap,kind)||drawn;
+   }else if(example)drawn=paintLayer(ctx,elapsed,phase,positions.get(example.key),kind);
+   else drawn=paintLayer(ctx,elapsed,phase,ap,kind);
+   // Observed damage recipients or the explicitly labelled example slot only.
+   if(phase===1&&(observed||example)&&!approach){
     const t=clamp((elapsed-220)/210,0,1);
-    for(const m of models){if(m===actor||!rows.get(m.key)?.damage)continue;const p=positions.get(m.key),x=ap.x+(p.x-ap.x)*t,y=ap.y+(p.y-ap.y)*t-25-Math.sin(Math.PI*t)*18;
+    for(const m of models){if(m===actor||!(observed?rows.get(m.key)?.damage:m===example))continue;const p=positions.get(m.key),x=ap.x+(p.x-ap.x)*t,y=ap.y+(p.y-ap.y)*t-25-Math.sin(Math.PI*t)*18;
      ctx.strokeStyle='#ffe0a5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-(p.x-ap.x)*.05,y-(p.y-ap.y)*.05);ctx.lineTo(x,y);ctx.stroke();}
    }
    ctx.restore();return {drawn,phase,drawnKeys,targetKeys};
