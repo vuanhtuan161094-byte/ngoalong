@@ -83,6 +83,14 @@ def select_equipment_tile(bridge, key):
 def verify_campaign_boundary(page):
     """An exhausted Mobile map offers an earned path without a silent transaction."""
     page.locator('.nav[data-tab="campaign"]').click()
+    # The fixed-window router remembers the last page of each tab, including
+    # Di sản. Explicitly enter the Mobile page through the real screen selector.
+    chooser=page.locator('#nl-screen-select')
+    chooser.wait_for(state='visible',timeout=15000)
+    page.wait_for_function("""()=>[...document.querySelectorAll('#nl-screen-select option')].some(o=>o.textContent.includes('Thiên Hạ'))""",timeout=15000)
+    mobile=chooser.locator('option').evaluate_all("(opts)=>opts.find(o=>o.textContent.includes('Thiên Hạ'))?.value")
+    assert mobile is not None,'Missing native Mobile campaign route'
+    chooser.select_option(mobile)
     action=page.locator('[data-nlc-action="legacy-campaign"]:visible')
     page.locator('.stage-grid').first.wait_for(state='hidden',timeout=15000)
     action.wait_for(state='visible',timeout=15000)
