@@ -53,6 +53,76 @@ def sample_combat_5v5(browser,profile):
     combat.context.close()
     return sample
 
+if os.environ.get("NL_SKILL_PREVIEW") == "1":
+    # Focused product acceptance: visible native controls, real source atlas
+    # and an observed P2 cast. No additional progression/performance suite.
+    receipt={"classification":"NATIVE_SKILL_PREVIEW_FIXTURE","completed":False}
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+        clip,opening=open_combat_5v5(browser,record_video_dir=OUT/"ce-video")
+        receipt["opening"]=opening
+        try:
+            panel=clip.locator(".bt-unit-inspector")
+            ally=clip.locator('.nl-battle-hero-side.ally .nl-battle-hero-tile[data-bt-key]').first
+            ally.click()
+            panel.wait_for(state="visible")
+            icon=panel.locator('[data-bt-preview]').first
+            name=icon.get_attribute("data-bt-preview")
+            assert name and icon.locator('[data-bt-art-source]').count()==1
+            clip.screenshot(path=str(OUT/"CE-skill-icon.png"))
+            icon.click()
+            dlg=clip.locator('dialog.bt-ce-preview[open]')
+            dlg.wait_for(state="visible")
+            clip.wait_for_function("()=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewDrawn==='1'",timeout=15000)
+            assert name in dlg.inner_text()
+            assert dlg.get_attribute("data-bt-preview-source") in ("registered-skill","semantic-family")
+            assert dlg.locator(".bt-scope-preview .bt-hit-grid i").count()==9
+            phase=dlg.get_attribute("data-bt-preview-phase")
+            clip.wait_for_function("p=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewPhase!==p",arg=phase)
+            clip.wait_for_function("()=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewPhase==='1'")
+            clip.screenshot(path=str(OUT/"CE-skill-preview-cast.png"))
+            clip.wait_for_function("()=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewPhase==='2'")
+            clip.screenshot(path=str(OUT/"CE-skill-preview-impact.png"))
+            receipt["inspector"]={"name":name,"source":dlg.get_attribute("data-bt-preview-source"),"animated":True}
+            dlg.locator("[data-bt-preview-close]").click()
+            panel.locator(".bt-close").click()
+            clip.mouse.move(0,0)
+            # Select an actually executed, registered skill. No forced
+            # cooldown, injected event or manufactured damage.
+            clip.wait_for_function("""()=>__NL_BATTLE_INTELLIGENCE__.history().some(e=>e.skill&&__NL_C6__.skills[String(e.skill).split(' · ')[0].trim().normalize('NFC').toLowerCase()])""",timeout=60000)
+            clip.locator("[data-bt-ce-history]:visible").click()
+            hist=clip.locator("dialog.bt-ce-history[open]")
+            hist.wait_for(state="visible")
+            recorded=clip.evaluate("""()=>__NL_BATTLE_INTELLIGENCE__.history().filter(e=>e.skill&&__NL_C6__.skills[String(e.skill).split(' · ')[0].trim().normalize('NFC').toLowerCase()]).find(e=>document.querySelector('dialog.bt-ce-history details[data-bt-event="'+e.index+'"]'))""")
+            assert recorded and recorded["rows"],recorded
+            event=hist.locator('details[data-bt-event="%s"]'%recorded["index"])
+            event.locator("summary").click()
+            event.locator("[data-bt-preview-event]").click()
+            dlg.wait_for(state="visible")
+            assert dlg.get_attribute("data-bt-preview-index")==str(recorded["index"])
+            expected=[r["team"]+":"+str(r["slot"]) for r in recorded["rows"]]
+            actual=dlg.locator("[data-bt-target]").evaluate_all("els=>els.map(e=>e.dataset.btTarget)")
+            assert actual==expected,(actual,expected)
+            assert dlg.locator("[data-bt-preview-slot]").count()==18
+            assert dlg.locator('[data-bt-preview-slot][data-bt-actor="true"]').count()==1
+            marked=dlg.locator('[data-bt-preview-slot]:not([data-bt-hit="none"])').evaluate_all("els=>els.map(e=>e.dataset.btPreviewSlot)")
+            assert sorted(marked)==sorted(expected),(marked,expected)
+            clip.wait_for_function("()=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewDrawn==='1'")
+            clip.screenshot(path=str(OUT/"CE-skill-preview-actual.png"))
+            clip.wait_for_timeout(3000)
+            dlg.locator("[data-bt-preview-close]").click()
+            hist.locator("[data-bt-ce-close]").click()
+            assert clip.locator("dialog.bt-ce-preview").count()==0
+            assert clip.evaluate("()=>__P2_QA__.getGame().version")==5
+            assert not errors,errors
+            receipt.update({"completed":True,"event":recorded,"exactTargetKeys":actual,"pageErrors":errors,"videoAudio":"not captured"})
+            print("CE_SKILL_PREVIEW "+json.dumps(receipt,ensure_ascii=False),flush=True)
+        finally:
+            (OUT/"ce-skill-preview-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+            clip.context.close()
+            browser.close()
+    raise SystemExit(0)
+
 if os.environ.get("NL_COMBAT_EXPERIENCE") == "1":
     # One native 5v5 fixture: record visual evidence separately from timing.
     # No forced action or test-only effects; the native scheduler owns the fight.
