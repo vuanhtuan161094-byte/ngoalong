@@ -1300,13 +1300,13 @@ function effects(ctx,u,now,pos,v){
   const profile=semanticProfile(v.ev,af,kind);
   const actualDamage=direct.some(h=>hitRole(h)==='damage'),actualHeal=direct.some(h=>hitRole(h)==='heal');
   const cue=phase>=2&&(!actualDamage&&!actualHeal||v.elapsed>=800)?v.cue:null;
-  const count=phase>=2?Math.max(1,targetRoles(v.ev,paintHits(v.ev,now)).length):1;
+  const count=phase>=2?Math.max(1,targetRoles(v.ev,paintHits(v.ev,now)).length,new Set((recordedFrames.get(v.ev)?.mobileSourceMoraleChanges||[]).filter(x=>x.appliedDelta!==0).map(x=>x.targetId)).size):1;
   const result=paintSimpleSkill(ctx,v.ev,v.elapsed,phase,pos,profile,kind,{cue,targets:count,native:true});
   if(result.drawn)metrics.fx++;
   else if(v.elapsed<920&&ready(fx)){
    // Last resort: existing family atlas, never add a second hit or cue.
    const timing=simpleTiming(v.elapsed,phase);
-   if(!cue){ctx.save();ctx.globalAlpha=timing.alpha;ctx.globalCompositeOperation='screen';if(cel(ctx,fx,row,phase,pos.x,pos.y+22,98,100,u.team==='e'))metrics.fx++;ctx.restore();}
+   if(!cue&&!['heal','support'].includes(kind)){ctx.save();ctx.globalAlpha=timing.alpha;ctx.globalCompositeOperation='screen';if(cel(ctx,fx,row,phase,pos.x,pos.y+22,98,100,u.team==='e'))metrics.fx++;ctx.restore();}
   }
   // Retain a single small projectile on the true damage path, no duplicates.
   if(v.actor&&phase===1&&(['archer','strategist'].includes(af)||kind==='magic')){
