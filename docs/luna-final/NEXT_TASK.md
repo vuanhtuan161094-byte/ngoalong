@@ -1,11 +1,9 @@
-# Commercial overhaul · M6 HOLD
+# Commercial M6 · technical acceptance pending
 
-Nhánh commercial/total-overhaul-v1; kế thừa bản Codex 463e13d (runtime 0334d03), không merge main, không publish. Giữ Save v5, ECONOMY LOCK, 225 master và P2.
+Branch commercial/total-overhaul-v1. Owner approved exact chapter XP deficit correction on 2026-12-23. No public deployment or main merge. Save v5, 225 troop masters, P2 single settlement, all currency/fee/roll locks preserved.
 
-CI 51216641624 tại 3934cec: dữ liệu 38/38, city 22/22, Hero207 26/26, premerge 17/17; quick FAIL do verify_campaign_boundary giữ trang Di sản, C03 dùng oracle ảnh/cơ chế mua cũ. Canonical SHA256 2c98f5f3258462d41e972dbf401cf9c5ce8eb8531e62b2721c6d403d17cec273, không phải release. Native combat RAF 62.5 FPS/p95 18 ms trong mẫu 1.8s trên runner, chưa chứng minh 5v5 ổn định.
+CI 51221659371 (f922012): 325/326 native content checks, no page errors, sole i05 static gate failure. CI 51226746978 (db5689a): focused PASS, campaign visibility and C03 36px stat rows verified. Actual stage 28 native 5v5, 10.005s, 53.30 RAF FPS / p95 33.3 ms / 7 long tasks, 10/10 alive, 9 events on AMD EPYC 9V74 hosted runner. 60 FPS not proven. Evidence artifact 17618639625.
 
-Đã sửa route campaign e67d850, C03 kiểm tra HD/retained slots/quote thật 9706239, cache positive validation sprite 3846c42, receipt hệ số đòn QA 75f70c9, beauty route và kiểm thử Loạn Vũ 2ba2885. Đã kế thừa sửa kho 746 và mua bán tại 9ddfa3f. Chưa có PASS runtime cho các thay đổi mới.
+8ae1d28: chapter bridge grants only exact XP deficit after all currently unlocked source maps have canonical clears and native map receipts; no repeat award; one-time old-save migration. Direct extracted function checks confirmed +1009 EXP at L14/86 -> L20/0, no grant on partial/missing receipt/above gate/cap/second call. 5b0d0d0: migration and actual five-NPC earned journey assertions. 7250527: remove per-coordinate registry/array allocations, no raster degradation. All need exact-HEAD runtime verification.
 
-Mobile: e5fc895 hiển thị lối tái chiến XP có thật, nhưng first-clear-only dừng Lv14 thiếu 1009 XP tới Lv20. Không sửa ngưỡng hoặc XP/giá/roll; giữ gate i05 và earned Mobile đỏ cho đến khi kiểm chứng đường tiến trình hợp lệ hoặc chủ dự án duyệt thay đổi cân bằng. Ưu tiên đo tái chiến/nhiệm vụ/EXP kiếm được; phân biệt reachability và pacing thương mại.
-
-CI kế tiếp chạy D-final trên canonical input đúng SHA dù quick fail trên nhánh thương mại; không thay publish guard, không bỏ gate. Đọc lỗi thực tế, kiểm tra 43 UI, 221 chứng từ master nguồn còn thiếu và quyền phân phối; M6 chỉ khóa với toàn bộ gate bắt buộc PASS, hash đã xác minh và duyệt chủ dự án.
+Run one final existing full-ci + d-final batch. Verify all gates, canonical receipt, 249 maps/5063 NPC graph, actual earned chapter transition, migration, 5v5 performance, all 43 visual contracts, 221 missing original archive provenance/rights. Internal candidate artifact only if all CI gates pass; never label technical CI as rights clearance. No public publish. Owner review/rights signoff and stable 60 target still unresolved until evidence. If gate fails, keep HOLD and report exact cause.
