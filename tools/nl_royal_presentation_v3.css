@@ -4706,3 +4706,11 @@ body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="tru
 .bt-ce-target{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:8px;padding:6px 10px;background:#272321;border-bottom:1px solid #443832}
 .bt-ce-target small{font-weight:400;color:#c9b79a}
 .bt-ce-target span{color:#e1dfcf;overflow-wrap:anywhere}
+
+/* CE — exact skill picture in compact battle HUD and on-demand detail. */
+.bt-ce-skill{display:flex;align-items:center;gap:8px}
+.bt-ce-skill-art{display:inline-block;box-sizing:border-box;width:48px;height:48px;flex:none;vertical-align:middle;border:1px solid #ac9066;border-radius:5px;background-color:#28242a;background-repeat:no-repeat;overflow:hidden;pointer-events:none}
+.bt-ce-skill-art>.af-skill-art{display:block!important;width:100%!important;height:100%!important;border:0!important}
+.bt-unit-inspector[data-bt-pinned="false"] .bt-ce-skill-art{width:36px;height:36px}
+.bt-action-receipt .bt-ce-skill-art{width:24px;height:24px;margin-right:6px}
+.bt-ce-timeline summary .bt-ce-skill-art{width:34px;height:34px;margin-right:8px}
