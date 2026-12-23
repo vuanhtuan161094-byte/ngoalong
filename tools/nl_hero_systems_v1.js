@@ -1450,10 +1450,10 @@ function btPreviewActual(event){
  if(!event)return '<p>Chưa có lần thi triển ghi nhận trong trận này. Không dự đoán mục tiêu hoặc sát thương.</p>';
  const rows=new Map(event.rows.map(r=>[r.team+':'+r.slot,r]));
  const grid=['p','e'].map(team=>'<section><b>'+(team==='p'?'Quân ta':'Quân địch')+'</b><div class="bt-hit-grid">'+Array.from({length:9},(_,n)=>{
-  const slot=team==='e'?Math.floor(n/3)*3+2-n%3:n,r=rows.get(team+':'+slot),role=r?(r.damage?'damage':r.heal?'heal':'support'):'none';
+  const slot=team==='e'?Math.floor(n/3)*3+2-n%3:n,r=rows.get(team+':'+slot),role=r?(r.damage?'damage':r.heal?'heal':r.delta<0?'morale-loss':r.delta>0?'morale-gain':'support'):'none';
   return '<i data-bt-preview-slot="'+team+':'+slot+'" data-bt-hit="'+role+'" data-bt-actor="'+String(team===event.team&&slot===event.slot)+'" title="'+hsEsc(r?.name||'Ô '+(slot+1))+'">'+(slot+1)+'</i>';
  }).join('')+'</div></section>').join('');
- return '<p class="bt-ce-preview-event">#'+event.index+' · '+hsEsc(event.actor)+' · '+hsEsc(event.skill||'')+'</p><div class="bt-ce-preview-grids">'+grid+'</div><small>Ô màu: có thay đổi ghi nhận; viền sáng: người thi triển. Bao gồm hiệu ứng phụ và sĩ khí ròng.</small>'+btEventRows(event);
+ return '<p class="bt-ce-preview-event">#'+event.index+' · '+hsEsc(event.actor)+' · '+hsEsc(event.skill||'')+'</p><div class="bt-ce-preview-grids">'+grid+'</div><div class="bt-ce-preview-legend"><span data-role="damage">Sát thương</span><span data-role="heal">Hồi phục</span><span data-role="morale-gain">+ Sĩ khí</span><span data-role="morale-loss">− Sĩ khí</span><span data-role="support">Hiệu ứng khác</span></div><small>Viền sáng: người thi triển. Sĩ khí là thay đổi ròng, không mặc định là tác động trực tiếp.</small><div class="bt-ce-preview-rows" tabindex="0" aria-label="Chi tiết từng đạo quân">'+btEventRows(event)+'</div>';
 }
 function btOpenSkillPreview(unit,name,explicitEvent=null){
  const owner=battle,history=window.__NL_BATTLE_INTELLIGENCE__?.history()||[];
@@ -1462,7 +1462,7 @@ function btOpenSkillPreview(unit,name,explicitEvent=null){
  const current=live?btSkill(live):null,d=current&&btPreviewKey(current.name)===btPreviewKey(name)?current:null;
  const player=window.__NL_ART_D2_PRESENTATION__?.makeSkillPreview(name,live,d);
  const dlg=document.createElement('dialog');dlg.className='bt-ce-preview';dlg.setAttribute('aria-label','Minh họa chiến pháp');
- dlg.innerHTML='<header><div><small>'+hsEsc(event?.actor||live?.name||'Chiến pháp')+'</small><b>'+hsEsc(name)+'</b></div><button type="button" data-bt-preview-close>Đóng</button></header><div class="bt-ce-preview-layout"><section class="bt-ce-preview-visual">'+btSkillArt(name)+'<canvas width="560" height="380" aria-label="Hoạt ảnh VFX từ atlas game"></canvas><div class="bt-ce-preview-controls"><button type="button" data-bt-preview-play>Phát lại</button><span data-bt-preview-phase>Đang tải VFX</span></div><small>'+(player?.source==='registered-skill'?'VFX đã ánh xạ theo tên chiến pháp; mẫu hiển thị độc lập.':player?'Mẫu VFX theo nhóm cơ chế, không phải hiệu ứng riêng của kỹ năng.':'Chưa có hoạt ảnh đã ánh xạ.')+'</small></section><section class="bt-ce-preview-info"><h3>Phạm vi & cơ chế dự kiến</h3>'+(d?'<p>'+hsEsc(btSkillFacts(d)||btLane(d.kind))+'</p>'+(d.description?'<p>'+hsEsc(d.description)+'</p>':'')+(btScope(d)||'<p>Chưa có mẫu phạm vi xác nhận.</p>')+'<small>'+hsEsc(d.origin||'')+'</small>':'<p>Không có descriptor khớp với chiến pháp trong bản ghi.</p>')+'<h3>Tác động thực tế</h3>'+btPreviewActual(event)+'</section></div>';
+ dlg.innerHTML='<header><div><small>'+hsEsc(event?.actor||live?.name||'Chiến pháp')+'</small><b>'+hsEsc(name)+'</b></div><button type="button" data-bt-preview-close>Đóng</button></header><div class="bt-ce-preview-layout"><section class="bt-ce-preview-visual">'+btSkillArt(name)+'<canvas width="560" height="380" aria-label="Hoạt ảnh VFX từ atlas game"></canvas><div class="bt-ce-preview-controls"><button type="button" data-bt-preview-play>Phát lại</button><span data-bt-preview-phase>Đang tải VFX</span></div><small>'+(player?.source==='registered-skill'?'Mẫu VFX theo tên chiến pháp · không phải phát lại trận đánh.':player?'Mẫu VFX theo nhóm cơ chế, không phải hiệu ứng riêng của kỹ năng.':'Chưa có hoạt ảnh đã ánh xạ.')+'</small></section><section class="bt-ce-preview-info"><h3>Phạm vi & cơ chế dự kiến</h3>'+(d?'<p>'+hsEsc(btSkillFacts(d)||btLane(d.kind))+'</p>'+(d.description?'<p>'+hsEsc(d.description)+'</p>':'')+(btScope(d)||'<p>Chưa có mẫu phạm vi xác nhận.</p>')+'<small>'+hsEsc(d.origin||'')+'</small>':'<p>Chưa có mô tả kỹ năng khớp bản ghi. Xem kết quả thực tế bên dưới.</p>')+'<h3>Tác động thực tế</h3>'+btPreviewActual(event)+'</section></div>';
  dlg.dataset.btPreviewSource=player?.source||'none';if(event)dlg.dataset.btPreviewIndex=String(event.index);
  const canvas=dlg.querySelector('canvas'),ctx=canvas.getContext('2d'),phase=dlg.querySelector('[data-bt-preview-phase]'),play=dlg.querySelector('[data-bt-preview-play]');
  let raf=0,start=null,loadedAt=performance.now(),lastPhase=-1;
@@ -1472,7 +1472,7 @@ function btOpenSkillPreview(unit,name,explicitEvent=null){
   if(!player){phase.textContent='Chưa có VFX';play.disabled=true;return;}
   if(!player.ready()){if(now-loadedAt>10000){phase.textContent='VFX chưa tải được';return;}raf=requestAnimationFrame(tick);return;}
   if(start===null)start=now;
-  const t=(now-start)%1400,result=player.paint(ctx,Math.min(t,999),canvas.width,canvas.height);
+  const t=(now-start)%1200,result=player.paint(ctx,Math.min(t,999),canvas.width,canvas.height);
   if(result.drawn)dlg.dataset.btPreviewDrawn='1';
   if(lastPhase!==result.phase){lastPhase=result.phase;phase.textContent=labels[result.phase];dlg.dataset.btPreviewPhase=String(result.phase);}
   raf=requestAnimationFrame(tick);
