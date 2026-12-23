@@ -268,6 +268,7 @@ jobs:
           NL_SKILL_PREVIEW: ${{ contains(github.event.head_commit.message, '[skill-preview]') && '1' || '0' }}
           NL_TOTAL_VFX_GALLERY: ${{ contains(github.event.head_commit.message, '[total-vfx-gallery]') && '1' || '0' }}
           NL_VFX_OVERHAUL: ${{ contains(github.event.head_commit.message, '[vfx-overhaul]') && '1' || '0' }}
+          NL_PREMIUM_VFX_MASTER: ${{ contains(github.event.head_commit.message, '[premium-vfx-master]') && '1' || '0' }}
         run: python qa/nl_player_guide_browser.py
       - name: Retain CE exact-SHA visual and performance evidence
         if: ${{ always() && needs.changed_sources.outputs.scope == 'commercial-ce' }}
@@ -278,6 +279,7 @@ jobs:
             qa/player-guide-runtime/CE-*.png
             qa/player-guide-runtime/ce-*.json
             qa/player-guide-runtime/ce-video/
+            qa/player-guide-runtime/ce-vfx-masters/
             qa/player-guide-runtime/combat-5v5.png
             qa/commit-sha.txt
             qa/index-sha256.txt
