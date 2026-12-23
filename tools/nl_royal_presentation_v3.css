@@ -4744,3 +4744,18 @@ body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="tru
 .bt-ce-preview [data-bt-hit="support"]{background:#80703a!important}
 .bt-ce-preview [data-bt-actor="true"]{outline:2px solid #ffe0a2;outline-offset:1px}
 @media(max-width:680px){.bt-ce-preview-layout{grid-template-columns:1fr}}
+
+/* CE preview acceptance: distinguish net morale direction; long event receipts
+   scroll within the detail column instead of hiding the bottom of the dialog. */
+.bt-ce-preview [data-bt-hit="morale-gain"]{background:#356a83!important;color:#f0f9ff}
+.bt-ce-preview [data-bt-hit="morale-loss"]{background:#7a4b89!important;color:#fff1ff}
+.bt-ce-preview-legend{display:flex;flex-wrap:wrap;gap:5px 10px;margin:8px 0;font-size:11px;color:#e8dccb}
+.bt-ce-preview-legend span{display:inline-flex;align-items:center;gap:4px}
+.bt-ce-preview-legend span::before{content:"";width:10px;height:10px;border-radius:2px;background:#80703a;border:1px solid #b9a786}
+.bt-ce-preview-legend [data-role="damage"]::before{background:#943e39}
+.bt-ce-preview-legend [data-role="heal"]::before{background:#42775a}
+.bt-ce-preview-legend [data-role="morale-gain"]::before{background:#356a83}
+.bt-ce-preview-legend [data-role="morale-loss"]::before{background:#7a4b89}
+.bt-ce-preview-rows{max-height:clamp(96px,22vh,180px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9e8059 #28242a;margin-top:8px;border:1px solid #655744;border-radius:4px}
+.bt-ce-preview-rows .bt-ce-target{grid-template-columns:minmax(125px,1fr) minmax(0,1.5fr);padding:6px 8px;font-size:12px}
+.bt-ce-preview-rows .bt-ce-target b small{display:block;font-size:10px}
