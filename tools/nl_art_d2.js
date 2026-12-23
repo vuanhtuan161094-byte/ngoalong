@@ -683,8 +683,11 @@ function actionProfile(cur){
 // Both sprite and R4 cut-in read the same action classification.
 window.__NL_ART_D2_PRESENTATION__=Object.freeze({actionProfile,targetRoles});
 function polishedFx(ctx,u,pos,v,f){
- const k=effectKind(v,f),palette={physical:['#fff0bb','#d4944f'],tactic:['#ffe3a4','#f39852'],magic:['#d6f1ff','#6ba8da'],heal:['#d5f7b8','#75ca99'],support:['#ffefb3','#d2b86d']}[k];
- const profile=semanticProfile(v.ev,f,k),phase=v.phase,at=phase==='charge'?v.elapsed/220:phase==='release'?(v.elapsed-220)/210:phase==='contact'?(v.elapsed-430)/220:(v.elapsed-650)/350;
+ const k=effectKind(v,f),profile=semanticProfile(v.ev,f,k);
+ const lane={physical:['#fff0bb','#d4944f'],tactic:['#ffe3a4','#f39852'],magic:['#d6f1ff','#6ba8da'],heal:['#d5f7b8','#75ca99'],support:['#ffefb3','#d2b86d']}[k];
+ const motif={dragon:['#b2ffde','#37b98a'],rage:['#ffe0a4','#e05835'],arrow:['#fff4d4','#d3ad61'],charge:['#d4edff','#70aacf'],fire:['#fff0ac','#ff7035'],water:['#d3faff','#63b9df'],lightning:['#e4d8ff','#a18af3'],poison:['#d6ff9a','#7ca74b'],curse:['#f0d5ff','#a66cce'],strategy:['#f9e1ad','#ac8bd1'],guard:['#fff1c1','#b7a46b'],morale:['#ffe3a0','#d3a64a']};
+ const palette=k==='heal'||k==='support'?lane:(motif[profile]||lane);
+ const phase=v.phase,at=phase==='charge'?v.elapsed/220:phase==='release'?(v.elapsed-220)/210:phase==='contact'?(v.elapsed-430)/220:(v.elapsed-650)/350;
  const t=clamp(at,0,1),x=pos.x,y=pos.y+7,side=u.team==='e'?-1:1;
  ctx.save();ctx.globalCompositeOperation='screen';
  const ring=(rx,ry,alpha,w)=>{ctx.globalAlpha=alpha;ctx.strokeStyle=palette[0];ctx.lineWidth=w;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke();};
@@ -709,8 +712,13 @@ function polishedFx(ctx,u,pos,v,f){
  }else if(v.hit&&(phase==='contact'||phase==='fade')){
    const a=phase==='contact'?1-t*.55:.45*(1-t);
    // Match contact accent to the native hit lane/profile; no additional hit.
-   if(k==='heal'||k==='support'){ring(16+20*t,7+10*t,.6*a,2);ring(9+15*t,4+8*t,.35*a,1.2);}
-   else if(profile==='guard'){ctx.globalAlpha=.62*a;ctx.strokeStyle=palette[0];ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(x,y-12,21+8*t,25,0,-Math.PI*.82,Math.PI*.82);ctx.stroke();}
+   if(k==='heal'||k==='support'){
+     ring(16+20*t,7+10*t,.6*a,2);ring(9+15*t,4+8*t,.35*a,1.2);
+     // Positive outcomes rise from the actual recipient; no damage sparks.
+     if(phase==='contact'){ctx.globalAlpha=.72*a;ctx.strokeStyle=palette[0];ctx.lineWidth=1.6;
+      for(let i=0;i<3;i++){const dx=(i-1)*13,yy=y-12-24*t-i*3;ctx.beginPath();ctx.moveTo(x+dx-3,yy+4);ctx.lineTo(x+dx,yy);ctx.lineTo(x+dx+3,yy+4);ctx.stroke();}}
+   }
+   else if((v.rows||[]).some(h=>h.nlEffectBlock||h.blocked===true)){ctx.globalAlpha=.62*a;ctx.strokeStyle=palette[0];ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(x,y-12,21+8*t,25,0,-Math.PI*.82,Math.PI*.82);ctx.stroke();}
    else if(k==='magic'||['fire','water','lightning','strategy','curse','poison'].includes(profile)){
      ring(17+23*t,8+12*t,.45*a,1.7);
      ctx.globalAlpha=.75*a;ctx.strokeStyle=palette[0];ctx.lineWidth=1.5;
@@ -718,6 +726,9 @@ function polishedFx(ctx,u,pos,v,f){
    }else{
      ctx.globalAlpha=.8*a;ctx.strokeStyle=palette[0];ctx.lineWidth=profile==='rage'?2.6:1.7;
      const dir=v.ev?.attacker?.team==='e'?-1:1;
+     // Compact contact footprint, anchored to the struck unit. The existing
+     // raster atlas remains the main effect; this accent is phase-local.
+     if(phase==='contact'&&v.damage){ring(14+23*t,5+8*t,.38*a,1.4);ctx.globalAlpha=.8*a;}
      for(let i=0;i<5;i++){const dx=(7+i*4)*(1+t);ctx.beginPath();ctx.moveTo(x+dir*dx*.3,y-13+(i-2)*5);ctx.lineTo(x+dir*(dx+15*t),y-25+(i-2)*10);ctx.stroke();}
    }
  }else{ctx.restore();return;}
@@ -811,7 +822,7 @@ function effects(ctx,u,now,pos,v){
  if(custom)drawSkillLayer(ctx,v,phase,pos,k,Boolean(v.cue||statusId));
  // Ranged trail is anchored to actual native recorded hit targets.
  if(v.actor&&phase===1&&(['archer','strategist'].includes(f)||k==='magic')){
-   const targets=targetRoles(v.ev,v.ev.hits||[]).filter(x=>x.role==='damage'&&!same(x.target,v.ev.attacker)).map(x=>x.target);for(const target of targets){
+   const targets=targetRoles(v.ev,paintHits(v.ev,now)).filter(x=>x.role==='damage'&&!same(x.target,v.ev.attacker)).map(x=>x.target);for(const target of targets){
    const end=coords(target);if(!end||!Number.isFinite(end.x))continue;
    const t=clamp((v.elapsed-220)/210,0,1),x=pos.x+(end.x-pos.x)*t,y=pos.y+(end.y-pos.y)*t-18-Math.sin(t*Math.PI)*22;
    const dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;
@@ -882,7 +893,7 @@ function identityFormation(points,u,v){
  return [...points].sort((a,b)=>Math.hypot(...a)-Math.hypot(...b)||a[1]-b[1]||a[0]-b[0]).slice(0,count).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
 }
 function sourceSquadPosition(u,pos,v){
- const f=family(u),target=(v.ev?.hits||[]).find(h=>h.target&&hitRole(h)==='damage'&&!same(h.target,u))?.target;let mx=0,my=0;
+ const f=family(u),target=v.active&&v.actor?(v.rows&&insideCombatPaint?paintHits(v.ev,combatPaintFrame.now):displayHits(v.ev)).find(h=>h.target&&hitRole(h)==='damage'&&!same(h.target,u))?.target:null;let mx=0,my=0;
  const moving=v.actor&&['infantry','spear','cavalry'].includes(f)&&target&&v.elapsed>=170&&v.elapsed<940;
  if(moving){const end=coords(target),dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;const gap=paintDesktop()?(f==='spear'?132:f==='cavalry'?104:112):(f==='spear'?112:f==='cavalry'?76:94);const distance=Math.max(0,dist-gap);const q=clamp((v.elapsed-170)/260,0,1),back=clamp((940-v.elapsed)/290,0,1);// CE04: preserve the exact contact/return phases and travel distance;
  // use zero-velocity endpoints rather than snapping into the contact hold.
