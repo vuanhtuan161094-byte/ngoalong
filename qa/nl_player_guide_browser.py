@@ -62,6 +62,9 @@ def render_premium_vfx_masters(page):
     page.evaluate("()=>__P2_QA__.closeBattle('city')")
     profiles=page.evaluate("()=>Object.keys(__NL_ART_D2_QA__.semanticProfiles()).sort()")
     assert len(profiles)==14
+    # R2 modifies only these four master profiles. Reuse ten accepted R1 sheets.
+    profiles=[name for name in profiles if name in {"blade","dragon","lightning","strategy"}]
+    assert len(profiles)==4
     cell=320; fps=60; frame_count=60
     records=[]; sheets={}; baseline={}
     for profile in profiles:
@@ -70,7 +73,7 @@ def render_premium_vfx_masters(page):
           while(!p.ready()){if(performance.now()>deadline)throw Error('master decode '+profile);await new Promise(r=>setTimeout(r,50));}
           const cell=320,c=document.createElement('canvas');c.width=c.height=cell*8;const x=c.getContext('2d');
           const b=document.createElement('canvas');b.width=cell*4;b.height=cell;const y=b.getContext('2d');
-          const times=[110,325,530,790];
+          const times=[110,325,32*1000/60,790];
           function draw(ctx,i,ms,premium){
             const xx=(i%8)*cell,yy=Math.floor(i/8)*cell;
             ctx.save();ctx.beginPath();ctx.rect(xx,yy,cell,cell);ctx.clip();ctx.translate(xx+cell/2,yy+cell/2);
@@ -111,8 +114,8 @@ def render_premium_vfx_masters(page):
     for offset in range(0,len(profiles),4):
         batch=profiles[offset:offset+4]
         board=Image.new("RGB",(1280,720),"#151d26");d=ImageDraw.Draw(board)
-        d.text((25,18),"NGOA LONG  /  PREMIUM MASTER R1   •   SOURCE VS LAYERED",font=titlefont,fill="#f0d4a6")
-        d.text((25,49),"Same source atlas and contact phase (530 ms). No simulated damage.",font=font,fill="#b0c1c7")
+        d.text((25,18),"NGOA LONG  /  PREMIUM MASTER R2   •   SOURCE VS LAYERED",font=titlefont,fill="#f0d4a6")
+        d.text((25,49),"Source-only vs R2 contact (~533 ms). No simulated damage.",font=font,fill="#b0c1c7")
         for j,profile in enumerate(batch):
             x=16+(j%2)*632;y=78+(j//2)*310
             d.rounded_rectangle((x,y,x+616,y+298),radius=10,fill="#202e36")
@@ -120,19 +123,22 @@ def render_premium_vfx_masters(page):
             old=baseline[profile].crop((2*cell,0,3*cell,cell)).resize((236,236),Image.Resampling.LANCZOS)
             new=frame(profile,32).resize((236,236),Image.Resampling.LANCZOS)
             board.paste(old,(x+34,y+35),old);board.paste(new,(x+344,y+35),new)
-            d.text((x+58,y+275),"SOURCE ONLY",font=font,fill="#b0c1c7");d.text((x+361,y+275),"PREMIUM R1",font=font,fill="#f0d4a6")
+            d.text((x+58,y+275),"SOURCE ONLY",font=font,fill="#b0c1c7");d.text((x+361,y+275),"PREMIUM R2",font=font,fill="#f0d4a6")
         board.save(OUT/("CE-vfx-master-before-after-"+str(offset//4+1).zfill(2)+".png"))
     # Native master render frames, not a browser recording with variable fps.
     ffmpeg=shutil.which("ffmpeg")
-    assert ffmpeg,"ffmpeg missing from existing hosted runner"
+    if not ffmpeg:
+        import imageio_ffmpeg
+        ffmpeg=imageio_ffmpeg.get_ffmpeg_exe()
+    assert ffmpeg and Path(ffmpeg).is_file(),"FFmpeg dependency unavailable"
     video_dir=OUT/"ce-video";video_dir.mkdir(exist_ok=True)
-    video=video_dir/"CE-premium-masters-60fps.mp4"
+    video=video_dir/"CE-premium-masters-R2-60fps.mp4"
     proc=subprocess.Popen([ffmpeg,"-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24","-s","1280x720","-r","60","-i","-","-c:v","libx264","-threads","2","-preset","fast","-crf","18","-pix_fmt","yuv420p","-movflags","+faststart",str(video)],stdin=subprocess.PIPE)
     for offset in range(0,len(profiles),4):
         batch=profiles[offset:offset+4]
         for i in range(84):
             board=Image.new("RGB",(1280,720),"#151d26");d=ImageDraw.Draw(board)
-            d.text((25,18),"NGOA LONG  /  PREMIUM VFX MASTERS R1",font=titlefont,fill="#f0d4a6")
+            d.text((25,18),"NGOA LONG  /  PREMIUM VFX MASTERS R2",font=titlefont,fill="#f0d4a6")
             d.text((25,48),"60 FPS • reusable RGBA source-backed masters • no gameplay simulation",font=font,fill="#b0c1c7")
             for j,profile in enumerate(batch):
                 x=16+(j%2)*632;y=78+(j//2)*310
@@ -147,7 +153,7 @@ def render_premium_vfx_masters(page):
     proc.stdin.close()
     assert proc.wait()==0
     shutil.copyfile(ROOT/"tools/nl_art_d2.js",master/"nl_art_d2.js")
-    manifest={"classification":"REUSABLE_SOURCE_BACKED_FAMILY_MASTERS_NOT_INDIVIDUAL_CASTS","revision":"PREMIUM-R1","baseCoverage":970,"registeredC9":583,"npcFamilyOnly":387,"profileCount":len(profiles),"frames":len(profiles)*frame_count,"frameCountPerProfile":frame_count,"fps":fps,"sourceFile":"nl_art_d2.js","sourceSha256":hashlib.sha256((master/"nl_art_d2.js").read_bytes()).hexdigest(),"masters":records,"video":video.name,"videoSha256":hashlib.sha256(video.read_bytes()).hexdigest(),"scope":"art-only; native P2 uses the same painter; curse included as available family, not an invented registered name; no independent acceptance of 970 casts"}
+    manifest={"classification":"REUSABLE_SOURCE_BACKED_FAMILY_MASTERS_NOT_INDIVIDUAL_CASTS","revision":"PREMIUM-R2","retainedR1Profiles":10,"baselineCommit":"b01896f99b8a76c8ba044693d25a6ba3d6426e19","baseCoverage":970,"registeredC9":583,"npcFamilyOnly":387,"profileCount":len(profiles),"frames":len(profiles)*frame_count,"frameCountPerProfile":frame_count,"fps":fps,"sourceFile":"nl_art_d2.js","sourceSha256":hashlib.sha256((master/"nl_art_d2.js").read_bytes()).hexdigest(),"masters":records,"video":video.name,"videoSha256":hashlib.sha256(video.read_bytes()).hexdigest(),"scope":"art-only; four revised families; ten R1 families retained; no independent acceptance of 970 casts"}
     (master/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
     (OUT/"ce-premium-vfx-master-receipt.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
     print("CE_PREMIUM_VFX_MASTERS "+json.dumps({k:manifest[k] for k in ["profileCount","frames","fps","sourceSha256","videoSha256"]}),flush=True)
