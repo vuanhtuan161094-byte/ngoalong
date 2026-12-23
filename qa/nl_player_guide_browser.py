@@ -61,7 +61,14 @@ def render_total_vfx_gallery(page):
     from collections import Counter, defaultdict
     registry=json.loads((ROOT/"data/ngoalong/skill_vfx_c9.json").read_text(encoding="utf-8"))
     audit=json.loads((ROOT/registry["source"]).read_text(encoding="utf-8"))
-    icons=json.loads((ROOT/"assets/ngoalong/asset_factory/r3/skill-art-runtime.json").read_text(encoding="utf-8"))["art"]
+    r3_icons=json.loads((ROOT/"assets/ngoalong/asset_factory/r3/skill-art-runtime.json").read_text(encoding="utf-8"))["art"]
+    r4_plan=json.loads((ROOT/"assets/ngoalong/asset_factory/r4/reviewed-bindings.json").read_text(encoding="utf-8"))
+    expected_icons={name:{"id":row["id"],"sha256":row["sha256"]} for name,row in r3_icons.items()}
+    for row in r4_plan["bindings"]:
+        if row["kind"]=="heroSkill":
+            assert row["key"] not in expected_icons,row["key"]
+            expected_icons[row["key"]]={"id":row["assetId"],"sha256":row["sha256"]}
+    assert len(r3_icons)==79 and len(expected_icons)==79+r4_plan["coverage"]["newSkillNames"]
     def key(s):
         import unicodedata
         return unicodedata.normalize("NFC",s.split(" · ")[0].strip()).lower()
@@ -69,7 +76,7 @@ def render_total_vfx_gallery(page):
     for row in audit["routes"]:
         routes[key(row[4])].append(row)
     assert set(routes)==set(registry["skills"]) and len(routes)==583
-    assert len(icons)==79 and set(map(key,icons))<=set(routes)
+    assert set(map(key,r3_icons))<=set(routes)
     priority={"equipped-mobile":0,"source-descriptor":1,"native-base":2,"awakening-fallback":3,"fallback-candidate":4}
     groups=defaultdict(list)
     entries=[]
@@ -79,9 +86,9 @@ def render_total_vfx_gallery(page):
         groups[representative[5]].append(representative)
         entries.append({"key":name,"tile":registry["skills"][name][0],"recipe":registry["skills"][name],"primaryProfile":representative[5],"profiles":profiles,"representative":representative,"routeCount":len(rows)})
     page.evaluate("()=>__P2_QA__.closeBattle('city')")
-    inventory=page.evaluate("""()=>{const q=__NL_ART_D2_QA__,p=__NL_C6__;return {names:Object.keys(p.skills),effects:q.sourceInventory(),profiles:q.semanticProfiles(),icons:Object.keys(window.__NL_AF_SKILL_ART__||{})}}""")
+    inventory=page.evaluate("""()=>{const q=__NL_ART_D2_QA__,p=__NL_C6__;return {names:Object.keys(p.skills),effects:q.sourceInventory(),profiles:q.semanticProfiles(),icons:Object.fromEntries(Object.entries(window.__NL_AF_SKILL_ART__||{}).map(([name,a])=>[name,{id:a.id,sha256:a.sha256}]))}}""")
     assert set(inventory["names"])==set(routes)
-    assert len(inventory["icons"])==79
+    assert inventory["icons"]==expected_icons,{"expected":len(expected_icons),"actual":len(inventory["icons"]),"missing":sorted(set(expected_icons)-set(inventory["icons"])),"extra":sorted(set(inventory["icons"])-set(expected_icons))}
     # Inventory NPC catalogue separately. Only explicit skill fields count:
     # do not infer labels from NPC names or raw prose.
     npc=page.evaluate("""()=>{
@@ -139,7 +146,7 @@ def render_total_vfx_gallery(page):
                 assert all(f["exact"] and f["sprite"] and f["alpha"]>0 for f in check["frames"]),check
             sheet_records.append({"file":file,"profile":group,"checks":result["checks"]})
     # All original exact named icons, decoded directly from the runtime registry.
-    icon_rows=list(icons.items())
+    icon_rows=list(expected_icons)
     for offset in range(0,len(icon_rows),40):
         batch=icon_rows[offset:offset+40]
         png=page.evaluate("""async rows=>{
@@ -147,7 +154,7 @@ def render_total_vfx_gallery(page):
           const ctx=c.getContext('2d');ctx.fillStyle='#172027';ctx.fillRect(0,0,c.width,c.height);
           ctx.font='bold 24px system-ui';ctx.fillStyle='#f1d2a0';ctx.fillText('NGOA LONG · ICON CHIẾN PHÁP GỐC',18,36);
           for(let i=0;i<rows.length;i++){
-           const [name,a]=rows[i],im=new Image();im.src=a.uri;await im.decode();
+           const name=rows[i],a=window.__NL_AF_SKILL_ART__[name],im=new Image();im.src=a.uri;await im.decode();
            const x=15+(i%8)*148,y=63+Math.floor(i/8)*132;
            ctx.fillStyle='#253139';ctx.fillRect(x,y,140,124);
            const scale=Math.min(86/im.width,86/im.height);ctx.drawImage(im,x+70-im.width*scale/2,y+5,im.width*scale,im.height*scale);
@@ -181,11 +188,25 @@ def render_total_vfx_gallery(page):
     }""",reps)
     page.wait_for_timeout(4300)
     page.screenshot(path=str(OUT/"CE-vfx-motion-wall.png"))
-    manifest={"classification":"ACTUAL_SOURCE_RENDERER_SAMPLES_NOT_CASTS","auditRows":len(audit["routes"]),"rawLabels":len({r[4] for r in audit["routes"]}),"registeredNames":len(routes),"iconCount":len(icons),"profiles":inventory["profiles"],"sourceEffects":inventory["effects"],"primaryGroups":{k:len(v) for k,v in groups.items()},"entries":entries,"sheets":sheet_records,"npcInventory":npc,"exceptionRecords":audit["exceptions"],"sampledVariants":"one audited route per normalized name, four phases; rank/awakening combinations retained in source audit, not independently reviewed"}
+    manifest={"classification":"ACTUAL_SOURCE_RENDERER_SAMPLES_NOT_CASTS","auditRows":len(audit["routes"]),"rawLabels":len({r[4] for r in audit["routes"]}),"registeredNames":len(routes),"iconCount":len(expected_icons),"iconR3":len(r3_icons),"iconR4":len(expected_icons)-len(r3_icons),"iconsOutsideC9":sorted(name for name in expected_icons if key(name) not in routes),"profiles":inventory["profiles"],"sourceEffects":inventory["effects"],"primaryGroups":{k:len(v) for k,v in groups.items()},"entries":entries,"sheets":sheet_records,"npcInventory":npc,"exceptionRecords":audit["exceptions"],"sampledVariants":"one audited route per normalized name, four phases; rank/awakening combinations retained in source audit, not independently reviewed"}
     (OUT/"ce-total-vfx-gallery.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
-    print("CE_TOTAL_VFX "+json.dumps({"registeredNames":len(routes),"fourPhaseDraws":sum(len(s["checks"])*4 for s in sheet_records),"sheets":len(sheet_records),"iconCount":len(icons),"primaryGroups":manifest["primaryGroups"],"npcRecords":npc["npcRecords"],"npcExpected":npc["expectedNpcIds"],"npcExplicitLabels":len(npc["explicitLabels"]),"npcNotInC9":len(npc["notInC9"])},ensure_ascii=False),flush=True)
+    print("CE_TOTAL_VFX "+json.dumps({"registeredNames":len(routes),"fourPhaseDraws":sum(len(s["checks"])*4 for s in sheet_records),"sheets":len(sheet_records),"iconCount":len(expected_icons),"primaryGroups":manifest["primaryGroups"],"npcRecords":npc["npcRecords"],"npcExpected":npc["expectedNpcIds"],"npcExplicitLabels":len(npc["explicitLabels"]),"npcNotInC9":len(npc["notInC9"])},ensure_ascii=False),flush=True)
     return manifest
 
+
+if os.environ.get("NL_TOTAL_VFX_GALLERY")=="1" and os.environ.get("NL_SKILL_PREVIEW")!="1":
+    # Gallery-only recovery. Do not repeat the accepted popup interaction gate.
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+        page=open_page(browser,width=1280,record_video_dir=OUT/"ce-video")
+        try:
+            page.wait_for_function("()=>!!window.__NL_ART_D2_QA__?.gallerySkill && !!window.__NL_C6__ && !!window.__NL_AF_SKILL_ART__",timeout=120000)
+            gallery=render_total_vfx_gallery(page)
+            assert not errors,errors
+        finally:
+            page.context.close()
+            browser.close()
+    raise SystemExit(0)
 
 if os.environ.get("NL_SKILL_PREVIEW") == "1":
     # Focused product acceptance: visible native controls, real source atlas
