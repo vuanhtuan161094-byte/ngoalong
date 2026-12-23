@@ -884,7 +884,10 @@ function identityFormation(points,u,v){
 function sourceSquadPosition(u,pos,v){
  const f=family(u),target=(v.ev?.hits||[]).find(h=>h.target&&hitRole(h)==='damage'&&!same(h.target,u))?.target;let mx=0,my=0;
  const moving=v.actor&&['infantry','spear','cavalry'].includes(f)&&target&&v.elapsed>=170&&v.elapsed<940;
- if(moving){const end=coords(target),dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;const gap=document.querySelector('.nl-side-battle-cards')?(f==='spear'?132:f==='cavalry'?104:112):(f==='spear'?112:f==='cavalry'?76:94);const distance=Math.max(0,dist-gap);const q=clamp((v.elapsed-170)/260,0,1),back=clamp((940-v.elapsed)/290,0,1);const t=v.elapsed<430?(f==='cavalry'?q*q*(3-2*q):f==='spear'?Math.sin(q*Math.PI/2):q):v.elapsed<650?1:back*back*(3-2*back);mx=dx/dist*distance*t;my=dy/dist*distance*t;}
+ if(moving){const end=coords(target),dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;const gap=paintDesktop()?(f==='spear'?132:f==='cavalry'?104:112):(f==='spear'?112:f==='cavalry'?76:94);const distance=Math.max(0,dist-gap);const q=clamp((v.elapsed-170)/260,0,1),back=clamp((940-v.elapsed)/290,0,1);// CE04: preserve the exact contact/return phases and travel distance;
+ // use zero-velocity endpoints rather than snapping into the contact hold.
+ const ease=x=>x*x*(3-2*x),approach=f==='spear'?ease(q):f==='cavalry'?ease(q):ease(q);
+ const t=v.elapsed<430?approach:v.elapsed<650?1:ease(back);mx=dx/dist*distance*t;my=dy/dist*distance*t;}
  return {x:pos.x+mx,y:pos.y+my,moving:Boolean(moving&&v.elapsed<430)};
 }
 function sourceSquad(ctx,u,now,pos,v){
@@ -1176,9 +1179,12 @@ function btDrawIdentity(ctx,u,pos){
  let rows=btPositions.get(battle);if(!rows){rows=new Map();btPositions.set(battle,rows);}
  const key=u.team+':'+u.slot;if(u.hp<=0){rows.delete(key);return;}rows.set(key,{x:pos.x,y:pos.y});
  const focused=(insideCombatPaint?combatPaintFrame.focus:window.__NL_BT_FOCUS__?.())===key;
- if(!focused)return;
+ const cur=battle.current,elapsed=(combatPaintFrame?.now??0)-Number(cur?.time);
+ const casting=!!cur?.skill&&cur.attacker?.team===u.team&&cur.attacker?.slot===u.slot&&elapsed>=0&&elapsed<430;
+ if(!focused&&!casting)return;
  const x=pos.x,y=pos.y-78,team=u.team==='e'?'#f5a095':'#a9e9eb',hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp(Number(u.morale||0)/Math.max(100,Number(u.nlSourceMoraleCap)||100),0,1);
- ctx.save();ctx.strokeStyle='#ffe4a1';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,pos.y+40,65,15,0,0,Math.PI*2);ctx.stroke();
+ ctx.save();ctx.strokeStyle=casting?'#f6d07f':'#ffe4a1';ctx.lineWidth=casting?2.5:2;ctx.beginPath();ctx.ellipse(x,pos.y+40,65,15,0,0,Math.PI*2);ctx.stroke();
+ if(casting&&!focused){ctx.font='700 13px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#211914';const label=String(cur.skill);ctx.strokeText(label,x,y,148);ctx.fillStyle='#ffe4a1';ctx.fillText(label,x,y,148);ctx.restore();return;}
  ctx.font='700 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(18,19,22,.92)';ctx.fillRect(x-48,y-12,96,23);ctx.strokeStyle=focused?'#ffe4a1':team;ctx.lineWidth=.8;ctx.strokeRect(x-48,y-12,96,23);
  ctx.fillStyle='#fff5df';ctx.fillText(String(u.name||u.id||''),x,y-2,91);
  ctx.fillStyle='#515054';ctx.fillRect(x-44,y+1,88,4);ctx.fillRect(x-44,y+7,88,2);
