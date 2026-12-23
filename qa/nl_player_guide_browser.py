@@ -77,6 +77,11 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             assert name in dlg.inner_text()
             assert dlg.get_attribute("data-bt-preview-source") in ("registered-skill","semantic-family")
             assert dlg.locator(".bt-scope-preview .bt-hit-grid i").count()==9
+            clip.wait_for_function("""()=>{const d=document.querySelector('dialog.bt-ce-preview[open]');return d?.dataset.btDemoUnits?.split(',').length>=2&&d.dataset.btDemoUnits.split(',').includes(d.dataset.btDemoActor)}""")
+            receipt["demoUnits"]=dlg.get_attribute("data-bt-demo-units").split(",")
+            receipt["demoMode"]=dlg.get_attribute("data-bt-demo-mode")
+            if receipt["demoMode"]=="unresolved-preview":
+                assert dlg.get_attribute("data-bt-demo-targets")==""
             phase=dlg.get_attribute("data-bt-preview-phase")
             clip.wait_for_function("p=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewPhase!==p",arg=phase)
             clip.wait_for_function("()=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewPhase==='1'")
@@ -111,7 +116,12 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             expected_roles={r["team"]+":"+str(r["slot"]):("damage" if r["damage"] else "heal" if r["heal"] else "morale-loss" if r["delta"]<0 else "morale-gain" if r["delta"]>0 else "support") for r in recorded["rows"]}
             assert roles==expected_roles,(roles,expected_roles)
             clip.wait_for_function("()=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewDrawn==='1'")
+            assert dlg.get_attribute("data-bt-demo-mode")=="recorded-event"
+            assert sorted(dlg.get_attribute("data-bt-demo-targets").split(","))==sorted(expected)
+            clip.wait_for_function("""()=>{const d=document.querySelector('dialog.bt-ce-preview[open]');return d?.dataset.btDemoUnits?.split(',').includes(d.dataset.btDemoActor)&&d.dataset.btDemoUnits.split(',').length>=2&&d.dataset.btPreviewPhase==='2'}""")
             clip.screenshot(path=str(OUT/"CE-skill-preview-actual.png"))
+            receipt["actualDemoUnits"]=dlg.get_attribute("data-bt-demo-units").split(",")
+            receipt["actualDemoTargets"]=dlg.get_attribute("data-bt-demo-targets").split(",")
             clip.wait_for_timeout(3000)
             dlg.locator("[data-bt-preview-close]").click()
             hist.locator("[data-bt-ce-close]").click()
