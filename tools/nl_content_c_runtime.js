@@ -6426,8 +6426,20 @@ function campaignLevelObjective(s){
  const title=gate.name+' · Cấp '+gate.sourceUnlockLevel;
  const gap='Còn '+fmt(remaining)+' EXP Chỉ huy';
  const hasLegacy=game.cleared.length<STAGES.length;
- return row(title,gap+(hasLegacy?' · Thắng ải Di sản để tiến cấp':' · Tái chiến để luyện cấp'),
-  hasLegacy?btn('legacy-campaign','','Di sản',!!battle):'');
+ // Preview the existing V3 repeat budget; this route never grants XP itself.
+ const prior=game.nlProgressionV3?.repeatXp,today=dayId();
+ const used=prior?.day!=null&&prior.day>=today&&Number.isSafeInteger(prior.count)?Math.max(0,prior.count):0;
+ const left=Math.max(0,10-used);
+ let repeat=null;
+ if(left)for(const id of Object.keys(s.cleared)){
+  if(!campaignRepeatReady(id,s))continue;
+  const target=NPC.get(id),xp=Math.floor((30+2*npcDifficulty(target))*(target.n.boss?3:1)*.1);
+  if(xp>0&&(!repeat||xp>repeat.xp))repeat={id,xp,name:target.n.name};
+ }
+ const detail=left?' · Còn '+left+'/10 lượt nhận EXP tái chiến hôm nay':' · Đã hết lượt EXP tái chiến hôm nay';
+ const repeatAction=repeat?btn('npc-repeat',repeat.id,'Tái chiến '+repeat.name+' · +'+repeat.xp+' EXP nếu thắng',!!battle):'';
+ return row(title,gap+detail,
+  repeatAction+(hasLegacy?btn('legacy-campaign','','Di sản',!!battle):''));
 }
 function campaignPanel(){const s=state(),list=MAPS.filter(x=>x.name.toLocaleLowerCase('vi').includes(search.toLocaleLowerCase('vi')));
  if(list.length&&!list.some(x=>x.id===mapId)){mapId=list[0].id;npcPage=0;}
