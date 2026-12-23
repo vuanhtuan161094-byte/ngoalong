@@ -935,3 +935,34 @@ jobs:
             qa/commit-sha.txt
             qa/index-sha256.txt
           if-no-files-found: error
+
+  commercial-candidate:
+    name: Internal commercial exact-SHA candidate (technical gates only)
+    needs: [changed_sources, quick, d-final-playthrough, game]
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/commercial/total-overhaul-v1' &&
+          needs.changed_sources.outputs.scope == 'broad' &&
+          needs.quick.result == 'success' &&
+          needs.d-final-playthrough.result == 'success' &&
+          needs.game.result == 'success' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download exact tested HTML (never rebuild)
+        uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-canonical-input-${{ github.sha }}
+          path: .
+      - name: Verify tested bytes and commit
+        run: |
+          sha256sum -c qa/index-sha256.txt
+          test "$GITHUB_SHA" = "$(cat qa/commit-sha.txt)"
+      - name: Retain internal technical candidate for owner review
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-commercial-technical-candidate-${{ github.sha }}
+          path: |
+            index.html
+            qa/commit-sha.txt
+            qa/index-sha256.txt
+          retention-days: 30
+          if-no-files-found: error
