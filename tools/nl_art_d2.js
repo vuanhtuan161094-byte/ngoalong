@@ -211,6 +211,10 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
  };
  const originalImages=new Map();
  const directCombatMasterCache=new Map(),directCombatMasterDraws={};
+ // Sources and decoded Image objects are immutable after initialization.
+ // Cache only successful full-pose dimension validation. An incomplete decode
+ // remains eligible for retry; no fallback or frame substitution is introduced.
+ const validatedDirectMasterSets=new WeakSet();
  function directCombatMaster(m,pose){
   if(m.pack!=='FACTORY_R6'||!m.directCombatMaster?.[pose])return null;
   const sid=String(m.sourceId);
@@ -222,8 +226,12 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
    directCombatMasterCache.set(sid,images);
   }
   const images=directCombatMasterCache.get(sid);
-  for(const frame of Object.values(images))requestImage(frame.im);
-  if(!Object.values(images).every(frame=>ready(frame.im)&&frame.im.naturalWidth===frame.size[0]&&frame.im.naturalHeight===frame.size[1]))return null;
+  if(!validatedDirectMasterSets.has(images)){
+   const frames=Object.values(images);
+   for(const frame of frames)requestImage(frame.im);
+   if(!frames.every(frame=>ready(frame.im)&&frame.im.naturalWidth===frame.size[0]&&frame.im.naturalHeight===frame.size[1]))return null;
+   validatedDirectMasterSets.add(images);
+  }
   return images[pose];
  }
 
@@ -255,14 +263,21 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   return m&&m.frames.idle_00?{src:'data:image/'+(m.format==='webp'?'webp':'png')+';base64,'+m.frames.idle_00,sourceId:String(m.sourceId),pack:m.pack,binding:'original-source-id'}:null;
  };
  const originalCell=m=>m.cell||[128,128];
+ const validatedOriginalModels=new WeakSet();
  function originalReady(m){
   if(!m)return false;
+  // At 5v5, the same complete pose bank was revalidated for each of the
+  // 90 soldiers on every frame. Keep exact source/dimension checks on first
+  // successful decode, then reuse the positive receipt for this model.
+  if(validatedOriginalModels.has(m))return true;
   const entries=Object.entries(originalImageSet(m));
   entries.forEach(([,im])=>requestImage(im));
-  return entries.length===Object.keys(m.frames).length&&entries.every(([pose,im])=>{
+  const valid=entries.length===Object.keys(m.frames).length&&entries.every(([pose,im])=>{
    const [w,h]=m.nativeFrameSizes?.[pose]||originalCell(m);
    return ready(im)&&im.naturalWidth===w&&im.naturalHeight===h;
   });
+  if(valid)validatedOriginalModels.add(m);
+  return valid;
  }
  function originalPose(m,v,now,offset){
   const frames=m.frames,t=Number.isFinite(v.elapsed)?v.elapsed:0;
