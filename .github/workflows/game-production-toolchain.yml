@@ -1,6 +1,10 @@
 name: Game production toolchain - on demand
 on:
   workflow_dispatch:
+  push:
+    branches: [commercial/total-overhaul-v1]
+    paths:
+      - tools/game-production/nl_vfx_craft_r3.py
 
 permissions:
   contents: read
@@ -9,6 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -28,3 +33,59 @@ jobs:
           path: ${{ runner.temp }}/game-toolchain-evidence
           retention-days: 3
           if-no-files-found: warn
+
+  vfx_craft:
+    if: github.event_name == 'push'
+    name: Offline VFX craft - ${{ matrix.profile }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [blade, dragon, lightning, strategy]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install only Blender and FFmpeg from the existing toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender ffmpeg python3-venv
+          python3 -m venv "$RUNNER_TEMP/vfx-python"
+          "$RUNNER_TEMP/vfx-python/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0
+          blender --version
+          ffmpeg -version | head -n 1
+      - name: Render true 3D source master at 60 FPS
+        run: |
+          mkdir -p "$RUNNER_TEMP/vfx-output/${{ matrix.profile }}"
+          blender -b --factory-startup -t 4 --python-exit-code 1 --python tools/game-production/nl_vfx_craft_r3.py -- render "${{ matrix.profile }}" "$RUNNER_TEMP/vfx-output/${{ matrix.profile }}"
+          "$RUNNER_TEMP/vfx-python/bin/python" tools/game-production/nl_vfx_craft_r3.py pack "${{ matrix.profile }}" "$RUNNER_TEMP/vfx-output/${{ matrix.profile }}"
+      - name: Retain source and rendered frames even on encode failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-vfx-craft-R3-${{ matrix.profile }}-${{ github.sha }}
+          path: ${{ runner.temp }}/vfx-output/
+          retention-days: 14
+          if-no-files-found: warn
+  vfx_craft_delivery:
+    if: github.event_name == 'push' && success()
+    needs: vfx_craft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ngoalong-vfx-craft-R3-*-${{ github.sha }}
+          path: vfx-output
+          merge-multiple: true
+      - name: Assemble offline master package
+        run: |
+          python3 -m venv "$RUNNER_TEMP/vfx-python"
+          "$RUNNER_TEMP/vfx-python/bin/python" -m pip install --disable-pip-version-check Pillow==11.3.0 imageio-ffmpeg==0.6.0
+          "$RUNNER_TEMP/vfx-python/bin/python" tools/game-production/nl_vfx_craft_r3.py delivery vfx-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-vfx-craft-R3-master-${{ github.sha }}
+          path: vfx-output/
+          retention-days: 14
+          if-no-files-found: error
