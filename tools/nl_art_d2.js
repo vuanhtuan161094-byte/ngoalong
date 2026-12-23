@@ -695,7 +695,39 @@ function actionProfile(cur){
  return semanticProfile(cur,f,k);
 }
 // Both sprite and R4 cut-in read the same action classification.
-window.__NL_ART_D2_PRESENTATION__=Object.freeze({actionProfile,targetRoles});
+// Standalone visual sample. Reuse the registered native VFX cel renderer
+// and the source phase atlases. No scheduler, resolver, HP or Save mutations.
+function makeSkillPreview(name,unit,descriptor){
+ const ev={skill:String(name||''),attacker:unit||{},hits:[],kind:descriptor?.kind||''};
+ if(!ev.skill)return null;
+ const f=family(unit),kind=descriptor?.pattern==='heal'?'heal':/magic/i.test(ev.kind)?'magic':/tactic/i.test(ev.kind)?'tactic':/support|morale|buff/i.test(ev.kind)||['support','drum'].includes(f)?'support':'physical';
+ const profile=semanticProfile(ev,f,kind),motif=semanticProfiles[profile]||[],style=skillStyle(ev);
+ const layers=motif.map(id=>{const a=sourceEffects[id];return a?{id,a,im:atlasImage(id,a)}:null;});
+ const cell=style?art6.fx[style.bank]:null;
+ const im=cell?atlasImage('skill_'+style.bank,cell):null;
+ if(!style&&!layers.some(Boolean))return null;
+ return Object.freeze({
+  source:style?'registered-skill':'semantic-family',profile,atlas:style?style.bank:null,index:style?.index??null,
+  phases:layers.map(l=>l?.id||null),
+  ready:()=>!!(style?ready(im):layers.some(l=>l&&ready(l.im))),
+  paint(ctx,ms,w,h){
+   const elapsed=clamp(ms,0,999),phase=elapsed<220?0:elapsed<430?1:elapsed<650?2:3;
+   const l=layers[Math.min(phase,2)],timing=spriteTiming(elapsed,phase,false);
+   ctx.clearRect(0,0,w,h);
+   ctx.save();const scale=Math.min(w/245,h/182);ctx.translate(w/2,h/2);ctx.scale(scale,scale);
+   let drawn=false;
+   // Same source atlas and native phase clock, with the exact skill layer
+   // on top when registered. The centered sample is not a combat replay.
+   if(l&&ready(l.im)){
+    ctx.save();ctx.globalAlpha=timing.alpha;const size=145*timing.scale;
+    drawn=atlasCel(ctx,l.id,l.a,Math.floor(timing.t*(l.a.frames-1)),0,42,size,size);ctx.restore();
+   }
+   if(style&&ready(im))drawn=drawSkillLayer(ctx,{ev,elapsed,actor:phase<2,hit:phase>=2},phase,{x:0,y:30},kind,false)||drawn;
+   ctx.restore();return {drawn,phase};
+  }
+ });
+}
+window.__NL_ART_D2_PRESENTATION__=Object.freeze({actionProfile,targetRoles,makeSkillPreview});
 function polishedFx(ctx,u,pos,v,f){
  const k=effectKind(v,f),profile=semanticProfile(v.ev,f,k);
  const lane={physical:['#fff0bb','#d4944f'],tactic:['#ffe3a4','#f39852'],magic:['#d6f1ff','#6ba8da'],heal:['#d5f7b8','#75ca99'],support:['#ffefb3','#d2b86d']}[k];
