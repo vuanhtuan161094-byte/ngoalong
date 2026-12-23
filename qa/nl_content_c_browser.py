@@ -658,8 +658,14 @@ def main():
           preDivorce.nlItemsV1.stacks[divorceToken]=1;q.setGame(preDivorce);
           const quote=beautyRefund&&itemQa.quoteBeautyDivorce(divorceToken,mobileOwner,'55',beautyRefund.expSpent,beautyRefund.pendantsSpent);
           document.querySelector('.nav[data-tab="city"]')?.click();
-          const divorceButton=[...document.querySelectorAll('[data-nlc-action="beauty-divorce"]')].find(button=>button.dataset.nlcId==='55');
-          const divorceButtonReady=!!divorceButton&&!divorceButton.disabled;
+          // Reveal the actual deferred panel; the fixed window remembers pages.
+          const beautyRoute=window.__NL_PLAYER_GUIDE_REVEAL__?.('city','[data-nlc-panel="mobile-beauties"]');
+          const beautyOwner=document.querySelector('[data-nlc-panel="mobile-beauties"] [data-nlc-beauty-hero]');
+          if(beautyOwner&&beautyOwner.value!==mobileOwner){
+            beautyOwner.value=mobileOwner;beautyOwner.dispatchEvent(new Event('change',{bubbles:true}));
+          }
+          const divorceButton=[...document.querySelectorAll('[data-nlc-panel="mobile-beauties"] [data-nlc-action="beauty-divorce"]')].find(button=>button.dataset.nlcId==='55');
+          const divorceButtonReady=!!beautyRoute&&!!divorceButton&&!divorceButton.disabled;
           divorceButton?.click();
           const divorced=q.getGame(),refunded=divorced.nlContentC?.mobileBeautyGiftRefundedReceipts?.['55']||{};
           checks.mobileBeautyDivorceQuote=quote?.ok===true&&quote.silverRefund>0&&quote.pendantRefund===beautyRefund.pendantsSpent;
@@ -1543,9 +1549,19 @@ def main():
           const orderedHitBattle=launchNativeSkillFixture(orderedHitProbe),orderedHitCaster=orderedHitBattle?.e?.[0];
           if(orderedHitBattle&&orderedHitCaster){for(const unit of orderedHitBattle.p){unit.maxHp=1000000000;unit.hp=unit.maxHp;unit.alive=true;}orderedHitCaster.morale=100;orderedHitBattle.seed=123456789;q.perform(orderedHitCaster);}
           const orderedHitEvent=orderedHitBattle?.events?.at(-1),orderedHit=orderedHitEvent?.hits?.find(hit=>hit.team==='p'&&!hit.heal),orderedHitParts=orderedHit?.mobileSourceHits||[];
+          // The ordered coefficients are source-exact; final damage also
+          // depends on P2 per-strike modifiers and seeded rolls.
+          const orderedScale=orderedHit?.nlR5ScaleCandidate,orderedBase=orderedHitParts[0]?.mobileSourceHitCoefficient?.input;
+          const orderedRatios=(orderedHitDescriptor?.sourceHitMultipliers||[]).map(ratio=>
+            orderedScale?window.__NL_R5_SCALE_QA__.coefficient(orderedScale.sourceMultiplier*ratio,orderedScale.profile)/orderedScale.projectMultiplier:ratio);
+          const orderedExactInputs=orderedRatios.length===5&&Number.isFinite(orderedBase)&&orderedBase>0&&
+            orderedHitParts.every((hit,index)=>hit.mobileSourceHitCoefficient?.index===index&&
+              Math.abs(hit.mobileSourceHitCoefficient.relative-orderedRatios[index])<1e-9&&
+              Math.abs(hit.mobileSourceHitCoefficient.input/orderedBase-orderedRatios[index])<1e-9);
           checks.mobileSourceOrderedHitNative=!!orderedHitBattle&&!!orderedHitCaster&&orderedHitEvent?.actor===orderedHitCaster.name&&
-            orderedHit?.mobileSourceHitCount===5&&orderedHitParts.length===5&&new Set(orderedHitParts.map(hit=>hit.slot)).size===1&&
-            orderedHitParts.every((hit,index)=>hit.amount>0&&(!index||hit.amount>=orderedHitParts[index-1].amount));
+            orderedHit?.mobileSourceHitCount===5&&orderedHitParts.length===5&&new Set(orderedHitParts.map(hit=>hit.team+':'+hit.slot)).size===1&&
+            orderedHitParts.every(hit=>hit.team==='p'&&hit.amount>0)&&orderedExactInputs&&
+            orderedHit.amount===orderedHitParts.reduce((sum,hit)=>sum+hit.amount,0);
           checks.mobileSourceOrderedHitDiagnostics={probe:orderedHitProbe?.skill,descriptor:orderedHitDescriptor,battle:!!orderedHitBattle,caster:orderedHitCaster?.name,
             event:orderedHitEvent&&{mode:orderedHitEvent.mode,skill:orderedHitEvent.skill,description:orderedHitEvent.description,hits:orderedHitEvent.hits}};
           q.closeBattle('city');q.setGame(beforeStatusProbe);
