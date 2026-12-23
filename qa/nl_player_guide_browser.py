@@ -407,5 +407,45 @@ with sync_playwright() as p:
     assert not errors,errors
     (OUT/"report.json").write_text(json.dumps({"status":"PASS","source":"fresh Save visible native controls","save":5,"progress":result["progress"],"trainingDebit":700,"constructionCompleted":True,"paidEnlist":True,"garrison":True,"equipmentAndResearch":True,"nativeDailyClaim":True,"nextNpc":next_target,"errors":errors},indent=2))
     print("PASS guided nation, native opening upgrades, free recruit, deployment, battle, training, militia, garrison, gear, reinforcement, research, timed city settlement, roadmap, reload")
+    # Separate isolated performance fixture: five native squads per side, real
+    # wall clock and RAF, no video, no forced outcome. Not earned progression.
+    for existing in list(browser.contexts):
+        existing.close()
+    combat=open_page(browser,width=1280)
+    opening=combat.evaluate("""()=>{
+      const q=__P2_QA__,base=structuredClone(q.getGame());
+      for(const stage of [28,24,20,16,12]){
+        q.closeBattle('city');
+        const g=structuredClone(base);
+        g.roster=['liu','guan','zhang','zhao','huang'];
+        g.slots=['guan','zhang','liu','zhao','huang',null,null,null,null];
+        g.hero=g.hero||{};g.nlClassicAdvanced.growth=g.nlClassicAdvanced.growth||{};
+        g.nlClassicWorldA4.rebirth=g.nlClassicWorldA4.rebirth||{};
+        for(const id of g.roster){
+          g.hero[id]={...(g.hero[id]||{}),level:60,xp:0,troops:1600};
+          g.nlClassicAdvanced.growth[id]={advanced:true};g.nlClassicWorldA4.rebirth[id]=0;
+        }
+        g.buildings.palace=12;g.nlCity.levels.nl_city_hall=12;
+        g.silver=1000000;g.grain=1000000;g.nlClassicA.orders=60;
+        g.cleared=Array.from({length:stage-1},(_,i)=>i+1);
+        q.setGame(g);q.beginBattle(stage,'campaign');
+        const battle=q.debugBattle();
+        if(battle&&!battle.finished&&battle.p.filter(u=>u.hp>0).length===5&&battle.e.filter(u=>u.hp>0).length===5)
+          return {stage,players:battle.p.length,enemies:battle.e.length,playerIds:battle.p.map(u=>u.id),enemyIds:battle.e.map(u=>u.id),classification:'ISOLATED_NATIVE_COMBAT_PERFORMANCE_FIXTURE'};
+      }
+      return null;
+    }""")
+    assert opening and opening["players"]==opening["enemies"]==5,opening
+    combat.wait_for_selector("canvas:visible")
+    profile.sample(combat,"native-combat-5v5",duration_ms=10000)
+    sample=profile.report["samples"][-1]
+    sample["opening"]=opening
+    sample["end"]=combat.evaluate("""()=>{const b=__P2_QA__.debugBattle();return {finished:!!b?.finished,events:b?.events?.length||0,aliveP:b?.p?.filter(u=>u.hp>0).length,aliveE:b?.e?.filter(u=>u.hp>0).length};}""")
+    sample["hardware"]=Path("/proc/cpuinfo").read_text().split("model name",1)[-1].splitlines()[0].strip(" :\t") if Path("/proc/cpuinfo").exists() else "not available"
+    profile.write()
+    print("COMBAT 5V5 PERF "+json.dumps(sample,ensure_ascii=False),flush=True)
+    assert sample["battleAtStart"],sample
+    combat.screenshot(path=str(OUT/"combat-5v5.png"))
+    assert not errors,errors
     profile.complete()
     browser.close()
