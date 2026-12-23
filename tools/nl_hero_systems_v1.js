@@ -1415,7 +1415,7 @@ function btHistoryDialog(){
 function btCard(u){
  const d=btSkill(u),hp=Math.max(0,Number(u.hp)||0),max=Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),m=Math.max(0,Number(u.morale)||0);
  const status=(u.effects||[]).filter(e=>Number(e.turns)>0).map(e=>String(e.mobileSource?.sourceName||e.name||NL_GAME_DATA.statusEffects?.effects?.[e.kind]?.name||e.kind)+' · '+e.turns+' lượt'+(Number(e.stacks)>1?' · '+e.stacks+' tầng':'')).join(' | ')||'Không có';
- return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span title="'+hsEsc(btArtLabel(window.__NL_TROOP_ART_IDENTITY__?.(u)))+'">'+hsEsc(btTroop(u))+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-facts">HP '+nlhFmt(hp)+'/'+nlhFmt(max)+' · Sĩ khí '+nlhFmt(m)+' · Quân '+nlhFmt(Math.max(0,Number(u.troops)||0))+'</div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div class="bt-ce-skill"><b>Chiến pháp:</b> '+hsEsc(btText(u))+'</div><div class="bt-ce-facts">'+hsEsc(btSkillFacts(d))+'</div>'+(d?.description?'<div class="bt-ce-description">'+hsEsc(d.description)+'</div>':'')+'<div><b>Trạng thái:</b> '+hsEsc(status)+'</div><small>'+hsEsc(d?.origin||'Theo dữ liệu trận đang xem')+'</small>'+btScope(d);
+ return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span title="'+hsEsc(btArtLabel(window.__NL_TROOP_ART_IDENTITY__?.(u)))+'">'+hsEsc(btTroop(u))+' · '+(u.team==='p'?'Quân ta':'Quân địch')+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-facts">HP '+nlhFmt(hp)+'/'+nlhFmt(max)+' · Sĩ khí '+nlhFmt(m)+' · Quân '+nlhFmt(Math.max(0,Number(u.troops)||0))+'</div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div class="bt-ce-skill"><b>Chiến pháp:</b> '+hsEsc(btText(u))+'</div><div class="bt-ce-facts">'+hsEsc(btSkillFacts(d))+'</div>'+(d?.description?'<div class="bt-ce-description">'+hsEsc(d.description)+'</div>':'')+'<div><b>Trạng thái:</b> '+hsEsc(status)+'</div><small>'+hsEsc(d?.origin||'Theo dữ liệu trận đang xem')+'</small>'+btScope(d);
 }
 function btMap(a){
  if(!a?.targets?.length)return '';
@@ -1426,6 +1426,7 @@ function btSync(root){
  const s=btStates.get(root);if(!s||!nlhSideBattleCards(root))return;
  const key=s.pinned||s.hover||'',u=btUnit(key),a=window.__NL_BT_ACTION__?.()||null;
  if(s.panel.hidden!==!u)s.panel.hidden=!u;
+ if(s.panel.dataset.btPinned!==String(!!s.pinned))s.panel.dataset.btPinned=String(!!s.pinned);
  if(u){
   const card=btCard(u);
   if(card!==s.card){s.body.innerHTML=card;s.card=card;}
@@ -1507,7 +1508,7 @@ function nlhSyncBattleCardStats(root){
    tile.classList.toggle('nl-battle-card-fallen',current<=0);
    const art=window.__NL_TROOP_ART_IDENTITY__?.(u);
    if(art){tile.dataset.troopArtBinding=art.binding;tile.dataset.troopArtModel=art.modelId;tile.dataset.troopArtSourceId=art.sourceId;}
-   tile.title=String(u.name||u.id||'')+' · '+btTroop(u)+(art?' · '+btArtLabel(art):'')+' · HP '+current+'/'+maximum+' · Sĩ khí '+morale+' · Quân '+Math.max(0,Number(u.troops)||0);
+   tile.title=String(u.name||u.id||'')+' · '+btTroop(u)+' · '+btText(u)+(art?' · '+btArtLabel(art):'')+' · HP '+current+'/'+maximum+' · Sĩ khí '+morale+' · Quân '+Math.max(0,Number(u.troops)||0);
   });
  });
 }
