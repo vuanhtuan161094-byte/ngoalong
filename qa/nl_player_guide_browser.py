@@ -107,6 +107,9 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             assert dlg.locator('[data-bt-preview-slot][data-bt-actor="true"]').count()==1
             marked=dlg.locator('[data-bt-preview-slot]:not([data-bt-hit="none"])').evaluate_all("els=>els.map(e=>e.dataset.btPreviewSlot)")
             assert sorted(marked)==sorted(expected),(marked,expected)
+            roles=dlg.locator('[data-bt-preview-slot]:not([data-bt-hit="none"])').evaluate_all("els=>Object.fromEntries(els.map(e=>[e.dataset.btPreviewSlot,e.dataset.btHit]))")
+            expected_roles={r["team"]+":"+str(r["slot"]):("damage" if r["damage"] else "heal" if r["heal"] else "morale-loss" if r["delta"]<0 else "morale-gain" if r["delta"]>0 else "support") for r in recorded["rows"]}
+            assert roles==expected_roles,(roles,expected_roles)
             clip.wait_for_function("()=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewDrawn==='1'")
             clip.screenshot(path=str(OUT/"CE-skill-preview-actual.png"))
             clip.wait_for_timeout(3000)
