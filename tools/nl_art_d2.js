@@ -79,6 +79,8 @@ const raster=__NL_D4_RASTER__;
 const privateAtlases=new Map();
 for(const [id,a] of Object.entries(raster.privateWly2||{}))privateAtlases.set(id,{...a,im:deferredImage('data:image/png;base64,'+a.png)});
 const wly2=raster.wly2||{},sourceTroops=wly2.soldiers||{},sourceEffects=wly2.effects||{};
+// Canonical source registry is immutable; avoid allocating its key array per coordinate.
+const sourceTroopCount=Object.keys(sourceTroops).length;
 const atlasImages=new Map();
 const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
 
@@ -832,13 +834,15 @@ const legacyCoords=coords;
 // Coordinates remain canvas-space; P2 slots, target selection and Save are untouched.
 const battleLayout=desktop=>desktop?{center:528,column:148,edgeGap:60,top:104,row:140}:{left:176,right:880,column:112,top:148,row:110};
 coords=function(u){
- if((!Object.keys(sourceTroops).length&&!premiumReady())||battle?.mode==='cltq'||battle?.nlContentC?.kind==='naval')return legacyCoords(u);
+ if((!sourceTroopCount&&!premiumReady())||battle?.mode==='cltq'||battle?.nlContentC?.kind==='naval')return legacyCoords(u);
  const row=Math.floor(u.slot/3),col=u.slot%3,desktop=!!document.querySelector('.nl-side-battle-cards'),layout=battleLayout(desktop);
  if(!desktop)return {x:u.team==='p'?layout.left+col*layout.column:layout.right-col*layout.column,y:layout.top+row*layout.row};
  // Center the occupied slot columns around the battlefield midpoint with a
  // constant 60px formation-edge gap, for both 1v1 and full 5v5 lineups.
- const side=Array.isArray(battle?.[u.team])?battle[u.team]:[],cols=side.map(v=>Math.max(0,Math.min(2,Number(v.slot)%3)));
- const minCol=cols.length?Math.min(...cols):0,maxCol=cols.length?Math.max(...cols):2,width=(maxCol-minCol)*layout.column+layout.column,mid=(minCol+maxCol)/2;
+ const side=Array.isArray(battle?.[u.team])?battle[u.team]:[];
+ let minCol=side.length?2:0,maxCol=side.length?0:2;
+ for(const v of side){const col=Math.max(0,Math.min(2,Number(v.slot)%3));minCol=Math.min(minCol,col);maxCol=Math.max(maxCol,col);}
+ const width=(maxCol-minCol)*layout.column+layout.column,mid=(minCol+maxCol)/2;
  const center=layout.center+(u.team==='p'?-1:1)*(width/2+layout.edgeGap/2);
  return {x:center+(u.team==='p'?1:-1)*(col-mid)*layout.column,y:layout.top+row*layout.row};
 };
@@ -904,7 +908,7 @@ function premiumSquad(ctx,u,now,pos,v){
  ctx.restore();
  // Read the native HP and morale values; team identity remains unambiguous
  // even if a historical elite uniform or tier-IV armor has the enemy color.
- if(!document.querySelector('.nl-side-battle-cards')){
+ if(!sideCards){
  const name=String(u.name||u.id||''),top=y-53,hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp((u.morale||0)/100,0,1);
  ctx.save();ctx.textAlign='center';ctx.font='600 12px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#121e20';ctx.strokeText(name,x,top);ctx.fillStyle='#fff2d7';ctx.fillText(name,x,top);
  ctx.fillStyle='rgba(11,20,20,.92)';ctx.fillRect(x-33,top+5,66,6);ctx.fillStyle=team;ctx.fillRect(x-33,top+5,66*hp,6);
