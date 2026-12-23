@@ -637,7 +637,9 @@ function nlhSyncBattleResult(){
  if(box&&!box.querySelector('.bux-result-summary')){
   const summary=document.createElement('section');summary.className='bux-result-summary';
   const units=document.createElement('span');units.textContent='Quân ta '+(battle.p||[]).filter(u=>u.hp>0).length+'/'+(battle.p||[]).length+' tướng còn chiến đấu · Quân địch '+(battle.e||[]).filter(u=>u.hp>0).length+'/'+(battle.e||[]).length;
-  summary.append(units);box.prepend(summary);
+  summary.append(units);
+  if(battle.mode!=='cltq'){const detail=document.createElement('button');detail.type='button';detail.className='bt-ce-result-button';detail.textContent='Phân tích trận đánh';detail.addEventListener('click',btHistoryDialog);summary.append(detail);}
+  box.prepend(summary);
  }
  // A settled native result owns interaction; no live battlefield click may intercept it.
  if(mount&&!mount.contains(node))mount.setAttribute('inert','');
@@ -1362,11 +1364,16 @@ window.__NL_BT_CAPTURE_SKILL__=(actor,d)=>{if(actor&&d)btSkills.set(actor,btDesc
 window.__NL_BT_CAPTURE_PREVIEW__=(actor,d)=>{if(actor&&d)btPreviews.set(actor,btDesc(d,'Mobile · dự kiến trước lượt đánh'));};
 function btSkill(u,preview=true){
  if(btSkills.has(u))return btSkills.get(u);
- if(battle?.replay)return null;
+ if(battle?.replay){
+  const events=battle.report?.events||[],end=Math.min(events.length,Math.max(0,Number(battle.replayIndex)||0));
+  for(let i=end-1;i>=0;i--){const e=events[i];if(e.actorTeam===u.team&&e.actorSlot===u.slot&&e.skill)return {name:String(e.skill),origin:'Chiến pháp đã ghi nhận trong replay'};}
+  return null;
+ }
  if(u.team==='e')return btDesc(u.nlCDescriptor,'Descriptor NPC');
  let d=null;const special=u.r03Branch||(['drum','dancer'].includes(u.troop)&&game.troopModes?.[u.id]===u.troop);
  if(!special&&btPreviews.has(u))return btPreviews.get(u);
  if(!special)d=btDesc(P2_SKILLS[u.id],'Descriptor nền · adapter có thể đổi');
+ if(special&&!d&&['drum','dancer'].includes(u.troop))d={name:u.troop==='drum'?'Cổ vũ':'Vũ nữ / hỗ trợ',origin:'Vai trò binh chủng hiện tại · chờ hành động P2'};
  if(!d)d={name:String(u.skill||nlhHero(u.id).skill||'Chưa rõ'),origin:'Chờ P2 phân giải'};
  if(preview)btPreviews.set(u,d);return d;
 }
@@ -1400,7 +1407,7 @@ function btSkillFacts(d){
 function btEventRows(s){
  if(!s?.rows?.length)return '<p>Không có tác động ghi nhận.</p>';
  return s.rows.map(r=>{
-  const values=[r.damage?'−'+nlhFmt(r.damage)+' sát thương':'',r.heal?'+'+nlhFmt(r.heal)+' hồi phục':'',r.delta?(r.delta>0?'+':'')+r.delta+' sĩ khí (thay đổi ròng)':'',r.block?'Chặn đòn':'',r.counter?'Phản kích':'',r.defeated?'Bại trận':'',...(r.effects||[]).map(e=>e.name+(e.turns!=null?' · '+e.turns+' lượt':'')+(e.stacks!=null?' · '+e.stacks+' tầng':''))].filter(Boolean);
+  const values=[r.damage?'−'+nlhFmt(r.damage)+' sát thương':'',r.heal?'+'+nlhFmt(r.heal)+' hồi phục':'',r.delta?(r.delta>0?'+':'')+r.delta+' sĩ khí (thay đổi ròng)':'',r.hpDelta?(r.hpDelta>0?'+':'')+nlhFmt(r.hpDelta)+' HP ròng':'',...(r.ended||[]).map(n=>'Hết '+n),r.block?'Chặn đòn':'',r.counter?'Phản kích':'',r.defeated?'Bại trận':'',...(r.effects||[]).map(e=>e.name+(e.turns!=null?' · '+e.turns+' lượt':'')+(e.stacks!=null?' · '+e.stacks+' tầng':''))].filter(Boolean);
   return '<div class="bt-ce-target" data-bt-target="'+hsEsc(r.team+':'+r.slot)+'"><b>'+hsEsc(r.name)+' <small>'+(r.team==='p'?'Ta':'Địch')+' · Ô '+(r.slot+1)+'</small></b><span>'+hsEsc(values.join(' · ')||'Hiệu ứng ghi nhận')+'</span></div>';
  }).join('');
 }
@@ -1409,7 +1416,7 @@ function btHistoryDialog(){
  const totals=new Map();
  for(const e of rows){if(!e.actorId||!['p','e'].includes(e.team))continue;const k=e.team+':'+e.slot,t=totals.get(k)||{name:e.actor,team:e.team,damage:0,heal:0,actions:0};t.damage+=e.damage;t.heal+=e.healing;t.actions++;totals.set(k,t);}
  const dlg=document.createElement('dialog');dlg.className='bt-ce-history';dlg.setAttribute('aria-label','Chiến báo chi tiết');
- dlg.innerHTML='<header><b>Chiến báo · '+rows.length+' hành động</b><button type="button" data-bt-ce-close>Đóng</button></header><p class="bt-ce-note">Tổng theo sự kiện ghi nhận, có thể gồm hiệu ứng phụ và phản kích; không phải xếp hạng sức mạnh cá nhân.</p><div class="bt-ce-totals">'+[...totals.values()].map(t=>'<div><b>'+hsEsc(t.name)+' · '+(t.team==='p'?'Ta':'Địch')+'</b><span>'+nlhFmt(t.damage)+' ST · '+nlhFmt(t.heal)+' hồi · '+t.actions+' hành động</span></div>').join('')+'</div><div class="bt-ce-timeline">'+rows.slice().reverse().map(e=>'<details><summary>'+hsEsc('#'+e.index+' · '+e.actor+' · '+(e.skill||'Đánh thường')+' · '+e.rows.length+' mục tiêu')+'</summary>'+btEventRows(e)+'</details>').join('')+'</div>';
+ dlg.innerHTML='<header><b>Chiến báo · '+rows.length+' hành động</b><button type="button" data-bt-ce-close>Đóng</button></header><p class="bt-ce-note">Tổng theo sự kiện ghi nhận, có thể gồm hiệu ứng phụ và phản kích; không phải xếp hạng sức mạnh cá nhân.</p><div class="bt-ce-totals">'+[...totals.values()].map(t=>'<div><b>'+hsEsc(t.name)+' · '+(t.team==='p'?'Ta':'Địch')+'</b><span>'+nlhFmt(t.damage)+' ST · '+nlhFmt(t.heal)+' hồi · '+t.actions+' hành động</span></div>').join('')+'</div><div class="bt-ce-timeline">'+rows.slice().reverse().map(e=>'<details data-bt-event="'+e.index+'"><summary>'+hsEsc('#'+e.index+' · '+e.actor+' · '+(e.skill||'Hành động '+(e.mode==='drum'?'cổ vũ':e.mode==='stunned'?'bị khống chế':e.mode==='dot'?'hiệu ứng duy trì':'thường'))+' · '+e.rows.length+' đạo quân thay đổi')+'</summary>'+btEventRows(e)+'</details>').join('')+'</div>';
  dlg.querySelector('[data-bt-ce-close]').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal();
 }
 function btCard(u){
@@ -1438,7 +1445,7 @@ function btSync(root){
  const names=Array.from(hits,([id,role])=>roles[role]+': '+(btUnit(id)?.name||'Ô '+(Number(id.split(':')[1])+1)));
  const native=window.__NL_BATTLE_INTELLIGENCE__?.current();
  const matching=native&&a&&native.team+':'+native.slot===a.actorKey?native:null;
- const actual=matching?[matching.damage?nlhFmt(matching.damage)+' ST':'',matching.healing?nlhFmt(matching.healing)+' hồi':'',matching.rows.length?matching.rows.length+' đạo quân':''].filter(Boolean).join(' · '):'';
+ const actual=matching?[matching.damage?nlhFmt(matching.damage)+' ST':'',matching.healing?nlhFmt(matching.healing)+' hồi':'',matching.rows.length?matching.rows.length+' đạo quân thay đổi':''].filter(Boolean).join(' · '):'';
  const line=a?[a.actor,a.name,actual||names.join(' · ')].filter(Boolean).join(' · '):'Chọn đạo quân hoặc chân dung để xem chi tiết';
  const receipt='<div class="nlux-action-copy"><small>'+(a?'DIỄN BIẾN':'QUÂN TÌNH')+'</small><b>'+hsEsc(line)+'</b></div>'+btMap(a)+'<button type="button" class="bt-ce-history-button" data-bt-ce-history title="Xem từng mục tiêu và tác động thực tế">Chiến báo</button>';
  if(s.receipt!==receipt){s.action.innerHTML=receipt;s.receipt=receipt;}
