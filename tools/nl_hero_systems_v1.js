@@ -1443,8 +1443,8 @@ function btSkillArt(name){
 }
 function btPreviewKey(name){return String(name||'').split(' · ')[0].trim().normalize('NFC').toLowerCase();}
 function btPreviewButton(name,eventIndex=null){
- const art=btSkillArt(name);if(!name||!art)return '';
- return '<button type="button" class="bt-ce-preview-button" data-bt-preview="'+hsEsc(name)+'"'+(eventIndex==null?'':' data-bt-preview-event="'+Number(eventIndex)+'"')+' aria-label="Xem hoạt ảnh '+hsEsc(name)+'">'+art+'</button>';
+ const art=btSkillArt(name);if(!name)return '';
+ return '<button type="button" class="bt-ce-preview-button" data-bt-preview="'+hsEsc(name)+'"'+(eventIndex==null?'':' data-bt-preview-event="'+Number(eventIndex)+'"')+' aria-label="Xem hoạt ảnh '+hsEsc(name)+'">'+(art||'<span class="bt-ce-family-preview-label">Xem VFX</span>')+'</button>';
 }
 function btPreviewActual(event){
  if(!event)return '<p>Chưa có lần thi triển ghi nhận trong trận này. Không dự đoán mục tiêu hoặc sát thương.</p>';
