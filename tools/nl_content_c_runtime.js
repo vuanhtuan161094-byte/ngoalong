@@ -1598,17 +1598,46 @@ function campaignMapReady(map,level){
 function campaignGateLabel(map){
  return Number.isFinite(map.sourceUnlockLevel)?String(map.sourceUnlockLevel):'Chưa xác nhận (mô phỏng mở)';
 }
+// Owner-approved commercial progression correction (2026-12-23).
+// Preserve source gates, normal victory XP, all wallets and the shared XP curve.
+// Only after EVERY currently accessible map is completed and its native reward
+// settled, cover the exact deficit to the nearest unfinished locked map.
+function campaignChapterBridgeQuote(s,maps=MAPS){
+ const level=s.mobileCommanderLevel,xp=s.mobileCommanderXp;
+ if(!Number.isSafeInteger(level)||level<10||level>=440||!Number.isSafeInteger(xp)||xp<0)return null;
+ let completed=0,next=null;
+ for(const m of maps){
+  if(!m.npcs.length)continue;
+  const done=m.npcs.every(n=>s.cleared?.[n.id]===true);
+  if(campaignMapReady(m,level)){
+   if(!done||s.mapsCleared?.[m.id]!==true)return null;
+   completed++;
+  }else if(!done&&Number.isInteger(m.sourceUnlockLevel)&&m.sourceUnlockLevel<=440&&
+    (!next||m.sourceUnlockLevel<next.sourceUnlockLevel))next=m;
+ }
+ if(!completed||!next)return null;
+ let amount=-xp;
+ for(let n=level;n<next.sourceUnlockLevel;n++)amount+=100+5*n;
+ return amount>0?{amount,fromLevel:level,fromXp:xp,toLevel:next.sourceUnlockLevel,mapId:next.id,classification:'OWNER_APPROVED_CHAPTER_XP_FLOOR'}:null;
+}
+function campaignChapterBridge(s,maps=MAPS){
+ const quote=campaignChapterBridgeQuote(s,maps);
+ if(!quote)return null;
+ nlItemConsumableApi.advanceCommanderXp(s,quote.amount);
+ return {...quote,level:s.mobileCommanderLevel,xp:s.mobileCommanderXp};
+}
 function campaignGateAudit(maps){
  const pending=maps.slice(),unknown=maps.filter(m=>!Number.isFinite(m.sourceUnlockLevel)).map(m=>m.id);
- let level=10,clears=0,rounds=0;const sim={mobileCommanderLevel:10,mobileCommanderXp:0};
+ let level=10,clears=0,rounds=0,bridgeXp=0;const bridges=[],sim={mobileCommanderLevel:10,mobileCommanderXp:0,cleared:{},mapsCleared:{}};
  while(pending.length){
   const ready=pending.filter(m=>campaignMapReady(m,level)&&m.npcs.length>0);
   if(!ready.length)break;
-  for(const m of ready){clears+=m.npcs.length;for(const n of m.npcs){const scale=npcDifficulty(NPC.get(n.id));nlItemConsumableApi.advanceCommanderXp(sim,(30+2*scale)*(n.boss?3:1));}nlItemConsumableApi.advanceCommanderXp(sim,300+10*npcDifficulty(NPC.get(m.npcs.at(-1).id)));pending.splice(pending.indexOf(m),1);}
+  for(const m of ready){clears+=m.npcs.length;for(const n of m.npcs){const scale=npcDifficulty(NPC.get(n.id));nlItemConsumableApi.advanceCommanderXp(sim,(30+2*scale)*(n.boss?3:1));sim.cleared[n.id]=true;}nlItemConsumableApi.advanceCommanderXp(sim,300+10*npcDifficulty(NPC.get(m.npcs.at(-1).id)));sim.mapsCleared[m.id]=true;pending.splice(pending.indexOf(m),1);}
+  const bridge=campaignChapterBridge(sim,maps);if(bridge){bridges.push(bridge);bridgeXp+=bridge.amount;}
   level=sim.mobileCommanderLevel;rounds++;
  }
  return {classification:'STATIC_GATE_REACHABILITY_NOT_COMBAT_ACCEPTANCE',maps:maps.length,reachable:maps.length-pending.length,
-  npcCount:clears,commanderLevel:level,rounds,unknown,blocked:pending.map(m=>({id:m.id,required:m.sourceUnlockLevel}))};
+  npcCount:clears,commanderLevel:level,rounds,unknown,bridgeXp,bridges,blocked:pending.map(m=>({id:m.id,required:m.sourceUnlockLevel}))};
 }
 function contentBudgetDay(previous,current){
  const iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
@@ -1791,6 +1820,14 @@ function state(){
   s.progressionV3Commander=true;
  }
  nlItemConsumableApi.advanceCommanderXp(s,0);
+ // One-time migration for a legitimately exhausted pre-commercial Save.
+ // The quote checks canonical NPC clears AND existing map settlement receipts.
+ // No repeat reward or currency is issued; existing excess XP is untouched.
+ if(s.mobileChapterBridgeV1!==true){
+  const migrated=campaignChapterBridge(s);
+  if(migrated)s.mobileChapterBridgeMigration=migrated;
+  s.mobileChapterBridgeV1=true;
+ }
  migrateMobileSeals(s);
  s.version=2;
  const repeatDay=contentBudgetDay(s.repeatDay,dayId());
@@ -4214,6 +4251,10 @@ nlContentCSettle=function(o){
    reward.chienTich+=1000+r.map.gate*150;
    if(Object.entries(s.mapsCleared).filter(([id,won])=>won===true&&MAP.has(id)).length%25===0)reward.hoPhu+=1;
   }
+  // This path is reached only by a native first victory; duplicate/repeat
+  // settlement returns above. Normal XP and map reward have already settled.
+  const chapterBridge=campaignChapterBridge(s);
+  if(chapterBridge)o.mobileChapterBridge=chapterBridge;
   awardMerit(o,merit);return reward;
  }
  if(o.kind==='tower'&&o.floor===floor()+1&&o.floor<=NL_CONTENT_C_TOWER.maxFloor){
@@ -6454,7 +6495,7 @@ function campaignPanel(){const s=state(),list=MAPS.filter(x=>x.name.toLocaleLowe
  const progress=m.npcs.filter(n=>s.cleared[n.id]===true).length,bonus=mapBonus(m),actual=mobileCampaignProgress(game);
  // All NPCs cleared means campaignNpcReady cannot return an eligible NPC.
  const next=actual.campaignComplete?null:nextNpc();
- return pane('campaign','Chinh Phạt · Thiên Hạ','<p>Đã vượt '+actual.npcCleared+'/'+actual.npcTotal+' NPC · '+actual.mapsCompleted+'/'+actual.mapTotal+' bản đồ · Cấp Chỉ huy '+s.mobileCommanderLevel+' · EXP '+s.mobileCommanderXp+'/'+(s.mobileCommanderLevel===440?'MAX':100+5*s.mobileCommanderLevel)+' · '+s.soul+' Tướng Hồn. EXP Chỉ huy V3; ngưỡng mở bản đồ giữ Cấp mở Wiki.</p>'+weeklyCampaignPanel()+(next?row('Mục tiêu tiếp theo',next.map.name+' · '+next.n.name,btn('next-objective','','Đi tới',!!battle)):actual.campaignComplete?'<p>Đã hoàn thành chiến dịch chính.</p>':campaignLevelObjective(s))+'<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><select data-nlc-map>'+options+'</select><div class="nlc-nav">'+btn('map-page','prev','Bản đồ trước',mapPage===0)+btn('map-page','next','Bản đồ sau',mapPage>=Math.ceil(list.length/20)-1)+'</div><b>'+esc(m.name)+' · '+progress+'/'+m.npcs.length+' · Cấp mở '+esc(campaignGateLabel(m))+'</b><p>Thành tựu Wiki: '+fmt(bonus.silver)+' Bạc · '+fmt(bonus.gold)+' Vàng · '+fmt(bonus.soul)+' Tướng Hồn '+(bonus.sourceExact?'(Bạc/Vàng theo nguồn; Tướng Hồn mô phỏng)':'(mô phỏng)')+'</p>'+pages(m.npcs,npcPage,n=>row(n.name,(n.boss?'Boss · ':'')+n.units.length+' đội · Wiki Lv '+fmt(n.source?.level||n.level)+' · '+fmt(n.source?.troops||0)+' quân · lực '+fmt(n.source?.power||0)+' · '+fmt(npcReward(NPC.get(n.id),s.cleared[n.id]===true).silver)+' Bạc mô phỏng · '+npcMerit(NPC.get(n.id),s.cleared[n.id]===true)+' Chiến công Wiki · '+(n.sourceFormationIncomplete?'ngoại suy đội hình':'đội hình nguồn 3×3'),s.cleared[n.id]===true?btn('npc-repeat',n.id,'Tái chiến '+npcRepeatCount(n.id)+'/'+REPEAT_LIMIT,!!battle||!canReplayNpc(n.id)):btn('npc',n.id,'Xuất chiến',!readyNpc(n.id)||!!battle)),'npc-page'));
+ return pane('campaign','Chinh Phạt · Thiên Hạ','<p>Đã vượt '+actual.npcCleared+'/'+actual.npcTotal+' NPC · '+actual.mapsCompleted+'/'+actual.mapTotal+' bản đồ · Cấp Chỉ huy '+s.mobileCommanderLevel+' · EXP '+s.mobileCommanderXp+'/'+(s.mobileCommanderLevel===440?'MAX':100+5*s.mobileCommanderLevel)+' · '+s.soul+' Tướng Hồn. EXP Chỉ huy V3; hoàn thành toàn bộ bản đồ đang mở sẽ bù EXP còn thiếu tới mốc kế tiếp.</p>'+weeklyCampaignPanel()+(next?row('Mục tiêu tiếp theo',next.map.name+' · '+next.n.name,btn('next-objective','','Đi tới',!!battle)):actual.campaignComplete?'<p>Đã hoàn thành chiến dịch chính.</p>':campaignLevelObjective(s))+'<input data-nlc-search placeholder="Tìm phó bản" value="'+esc(search)+'"><select data-nlc-map>'+options+'</select><div class="nlc-nav">'+btn('map-page','prev','Bản đồ trước',mapPage===0)+btn('map-page','next','Bản đồ sau',mapPage>=Math.ceil(list.length/20)-1)+'</div><b>'+esc(m.name)+' · '+progress+'/'+m.npcs.length+' · Cấp mở '+esc(campaignGateLabel(m))+'</b><p>Thành tựu Wiki: '+fmt(bonus.silver)+' Bạc · '+fmt(bonus.gold)+' Vàng · '+fmt(bonus.soul)+' Tướng Hồn '+(bonus.sourceExact?'(Bạc/Vàng theo nguồn; Tướng Hồn mô phỏng)':'(mô phỏng)')+'</p>'+pages(m.npcs,npcPage,n=>row(n.name,(n.boss?'Boss · ':'')+n.units.length+' đội · Wiki Lv '+fmt(n.source?.level||n.level)+' · '+fmt(n.source?.troops||0)+' quân · lực '+fmt(n.source?.power||0)+' · '+fmt(npcReward(NPC.get(n.id),s.cleared[n.id]===true).silver)+' Bạc mô phỏng · '+npcMerit(NPC.get(n.id),s.cleared[n.id]===true)+' Chiến công Wiki · '+(n.sourceFormationIncomplete?'ngoại suy đội hình':'đội hình nguồn 3×3'),s.cleared[n.id]===true?btn('npc-repeat',n.id,'Tái chiến '+npcRepeatCount(n.id)+'/'+REPEAT_LIMIT,!!battle||!canReplayNpc(n.id)):btn('npc',n.id,'Xuất chiến',!readyNpc(n.id)||!!battle)),'npc-page'));
 }
 function heroPanel(){const s=state(),query=heroSearch.trim().toLocaleLowerCase('vi'),rows=[...HERO.values()].filter(h=>[h.name,h.faction,h.skill].some(v=>String(v||'').toLocaleLowerCase('vi').includes(query)));heroPage=Math.max(0,Math.min(heroPage,Math.ceil(rows.length/4)-1));return pane('heroes','Danh tướng mở rộng · '+HERO.size,'<p>Wiki index 364 danh tính; nguồn client có 373 hồ sơ. Ba ID Lưu Bị/Tôn Quyền/Tào Tháo nối vào tướng nền, sáu võ tướng ngoài index đã thêm theo ID detail. Điều kiện NPC và Tín Vật đã nối nguồn cho các ID tương ứng; những đường chiêu mộ còn lại và hệ số P2 có thể là mô phỏng. Chỉ số, phe và mô tả kỹ năng lấy từ nguồn.</p><input data-nlc-hero-search placeholder="Tìm tên, phe hoặc kỹ năng" value="'+esc(heroSearch)+'"><p>Kết quả: '+rows.length+' · '+NL_CONTENT_C.counts.runtimeHeroes+' danh tính runtime</p>'+pages(rows,heroPage,h=>row(h.name,(h.faction||'')+' · '+h.skill+' · '+(mobileHeroAcquisition(h)?.method==='voucher'?'Ghép Tín Vật':mobileHeroNpcRecruitGate(h)?'Thắng '+mobileHeroNpcRecruitGate(h).npcName+' · '+mobileHeroNpcRecruitGate(h).mapName:h.towerGate?'Tháp '+h.towerGate+' · '+h.soulCost+' Tướng Hồn':'ải '+h.gate)+(mobileHeroAcquisition(h)?.method==='voucher'?'':' · '+h.silver+' Bạc'),btn('recruit',h.id,owned(h.id)?'Đã có':'Chiêu mộ',owned(h.id)||!!battle||!heroReady(h)||game.silver<h.silver)),'hero-page'));}
 let mobileTroopSearch='',mobileTroopType='all',mobileTroopPage=0;
