@@ -10,8 +10,8 @@ from nl_runtime_perf import RuntimeProfile
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"qa/player-guide-runtime"
 OUT.mkdir(parents=True,exist_ok=True)
-def sample_combat_5v5(browser,profile):
-    combat=open_page(browser,width=1280)
+def open_combat_5v5(browser,record_video_dir=None):
+    combat=open_page(browser,width=1280,record_video_dir=record_video_dir)
     opening=combat.evaluate("""()=>{
       const q=__P2_QA__,base=structuredClone(q.getGame());
       for(const stage of [28,24,20,16,12]){
@@ -36,7 +36,11 @@ def sample_combat_5v5(browser,profile):
       return null;
     }""")
     assert opening and opening["players"]==opening["enemies"]==5,opening
-    combat.wait_for_selector("canvas:visible")
+    combat.wait_for_selector("#battle-canvas:visible")
+    return combat,opening
+
+def sample_combat_5v5(browser,profile):
+    combat,opening=open_combat_5v5(browser)
     profile.sample(combat,"native-combat-5v5",duration_ms=10000)
     sample=profile.report["samples"][-1]
     sample["opening"]=opening
@@ -48,6 +52,66 @@ def sample_combat_5v5(browser,profile):
     combat.screenshot(path=str(OUT/"combat-5v5.png"))
     combat.context.close()
     return sample
+
+if os.environ.get("NL_COMBAT_EXPERIENCE") == "1":
+    # One native 5v5 fixture: record visual evidence separately from timing.
+    # No forced action or test-only effects; the native scheduler owns the fight.
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+        profile=RuntimeProfile(ROOT,OUT/"ce-performance.json",browser)
+        sample=sample_combat_5v5(browser,profile)
+        profile.report["status"]="MEASURED"
+        profile.write()
+        clip,opening=open_combat_5v5(browser,record_video_dir=OUT/"ce-video")
+        clip.wait_for_function("()=>__P2_QA__.debugBattle()?.events?.length>=3",timeout=30000)
+        clip.screenshot(path=str(OUT/"CE-combat-live.png"))
+        panel=clip.locator(".bt-unit-inspector")
+        ally=clip.locator(".nl-battle-hero-side.ally .nl-battle-hero-tile[data-bt-key]").first
+        ally.wait_for(state="visible")
+        key=ally.get_attribute("data-bt-key")
+        unit=clip.evaluate("""key=>{const [side,slot]=key.split(':');const u=__P2_QA__.debugBattle()[side].find(x=>String(x.slot)===slot);return {name:u.name||u.id,slot:u.slot}}""",key)
+        ally.hover()
+        panel.wait_for(state="visible")
+        assert panel.get_attribute("data-bt-key")==key and panel.get_attribute("data-bt-pinned")=="false"
+        ally.click()
+        assert panel.get_attribute("data-bt-key")==key and panel.get_attribute("data-bt-pinned")=="true"
+        assert unit["name"] in panel.inner_text() and all(t in panel.inner_text() for t in ("Chiến pháp","Sĩ khí","Đánh thường")),panel.inner_text()
+        clip.screenshot(path=str(OUT/"CE-ally-inspector.png"))
+        panel.locator(".bt-close").click()
+        clip.mouse.move(0,0)
+        panel.wait_for(state="hidden")
+        # Pick a real on-screen enemy squad using the existing logical hit test.
+        pt=clip.evaluate("""()=>{const canvas=document.querySelector('#battle-canvas'),r=canvas.getBoundingClientRect(),scale=Math.min(r.width/1056,r.height/480);for(let y=240;y<460;y+=10)for(let x=580;x<1000;x+=10){const key=window.__NL_BT_PICK__(x,y);if(key.startsWith('e:'))return {key,x:r.left+(r.width-1056*scale)/2+x*scale,y:r.top+(r.height-480*scale)/2+y*scale};}return null;}""")
+        assert pt, "No visible enemy squad in native picker"
+        clip.mouse.move(pt["x"],pt["y"])
+        panel.wait_for(state="visible")
+        assert panel.get_attribute("data-bt-key")==pt["key"]
+        clip.mouse.click(pt["x"],pt["y"])
+        assert panel.get_attribute("data-bt-pinned")=="true"
+        clip.screenshot(path=str(OUT/"CE-enemy-inspector.png"))
+        panel.locator(".bt-close").click()
+        clip.mouse.move(0,0)
+        panel.wait_for(state="hidden")
+        clip.locator("[data-bt-ce-history]:visible").click()
+        history=clip.locator("dialog.bt-ce-history[open]")
+        history.wait_for(state="visible")
+        event=history.locator("details[data-bt-event]").first
+        event.locator("summary").click()
+        idx=int(event.get_attribute("data-bt-event"))
+        expected=clip.evaluate("""i=>__NL_BATTLE_INTELLIGENCE__.history().find(e=>e.index===i)?.rows.map(r=>r.team+':'+r.slot)||[]""",idx)
+        actual=event.locator("[data-bt-target]").evaluate_all("els=>els.map(e=>e.dataset.btTarget)")
+        assert actual==expected,(actual,expected)
+        clip.screenshot(path=str(OUT/"CE-event-timeline.png"))
+        history.locator("[data-bt-ce-close]").click()
+        clip.wait_for_timeout(4500)
+        native=clip.evaluate("""()=>({save:__P2_QA__.getGame().version,events:__NL_BATTLE_INTELLIGENCE__.history().length,audio:__NL_AUDIO_QA__?.settings(),sourceAudio:__NL_AUDIO_QA__?.sourceCount()})""")
+        assert native["save"]==5 and native["events"]>=3 and not errors,(native,errors)
+        clip.context.close()
+        receipt={"classification":"NATIVE_5V5_PRESENTATION_FIXTURE_NOT_EARNED_PROGRESSION","opening":opening,"native":native,"ally":key,"enemy":pt["key"],"event":idx,"exactTargetKeys":actual,"performance":sample,"pageErrors":errors,"videoAudio":"not captured by Playwright"}
+        (OUT/"ce-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+        print("CE_NATIVE_5V5 "+json.dumps(receipt,ensure_ascii=False),flush=True)
+        browser.close()
+    raise SystemExit(0)
 
 if os.environ.get("NL_COMBAT_ONLY") == "1":
     with sync_playwright() as p:
