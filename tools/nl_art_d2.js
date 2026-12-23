@@ -132,7 +132,7 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   castStyles.set(ev,style);
   return style;
  }
- function drawSkillLayer(ctx,v,phase,pos,kind,secondary){
+ function drawSkillLayer(ctx,v,phase,pos,kind,secondary,compact=false){
   if(phase<0||phase>3||!v.ev?.skill)return false;
   const casting=phase<2;
   if(casting?!v.actor:(!v.hit||secondary&&v.elapsed>=800))return false;
@@ -141,6 +141,17 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   const {bank,index,path,spread,q,stage}=style,a=art6.fx[bank],id='skill_'+bank;
   if(!a||!ready(atlasImage(id,a)))return false;
   const clock=spriteTiming(v.elapsed,phase,!casting&&secondary);
+  if(compact){
+   // Exact C9 mark during the short release only. No ritual lines, extra
+   // geometric master, or added glow. Rank/awakening varies the mark subtly.
+   const calm=kind==='heal'||kind==='support',t=clock.t,base=calm?48:62;
+   const size=base*(.88+.12*Math.sin(Math.PI*t))*(1+q*.012+stage*.025);
+   ctx.save();ctx.translate(pos.x,pos.y-23);ctx.scale(v.ev.attacker?.team==='e'?-1:1,1);
+   ctx.globalAlpha*=clock.alpha*.70;
+   const drawn=atlasCel(ctx,id,a,index,0,size*.5,size,size);ctx.restore();
+   if(drawn&&window.__P2_ENABLE_QA__)metrics.lastSkillLayer={...style,phase,compact:true};
+   return drawn;
+  }
   const t=clock.t,pi=Math.PI,tau=pi*2,pulse=Math.sin(t*pi);
   const calm=kind==='heal'||kind==='support',sign=v.ev.attacker?.team==='e'?-1:1;
   const crowded=(v.ev.hits?.length||0)>3;
@@ -771,14 +782,9 @@ function makeSkillPreview(name,unit,descriptor,record){
   return {x:m.x+dx/dist*travel*t,y:m.y+dy/dist*travel*t,moving:elapsed>=170&&elapsed<430||elapsed>=650&&elapsed<940};
  }
  function paintLayer(ctx,elapsed,phase,pos,role){
-  const l=layers[Math.min(phase,2)],timing=spriteTiming(elapsed,phase,false);
-  let drawn=false;
   ctx.save();ctx.translate(pos.x,pos.y-10);ctx.scale(.66,.66);
-  if(l&&ready(l.im)){
-   drawn=paintSkillSourceFrame(ctx,l.id,l.a,profile,heroSpriteSignature(unit.id),timing,{x:0,y:14},phase===0?126:152,true,style,phase,unit.team==='e'?-1:1)>=0;
-  }
-  if(style&&ready(im))drawn=drawSkillLayer(ctx,{ev,elapsed,actor:phase<2,hit:phase>=2},phase,{x:0,y:30},role,false)||drawn;
-  ctx.restore();return drawn;
+  const result=paintSimpleSkill(ctx,ev,elapsed,phase,{x:0,y:14},profile,role,{targets:phase>=2?(observed?targetKeys.length:example?1:0):1});
+  ctx.restore();return result.drawn;
  }
  return Object.freeze({
   source:style?'registered-skill':npcVfxCoverage().has(vfxKey(name))?'npc-source-family':'semantic-family',profile,atlas:style?style.bank:null,index:style?.index??null,
@@ -1222,9 +1228,100 @@ function spriteTiming(elapsed,phase,secondary){
  }else painted=atlasCel(ctx,id,a,index,pos.x,pos.y+28,size,size);
  ctx.restore();return painted?index:-1;
 }
+// SIMPLE VFX CLOSURE: native animated source is the primary master for
+// all 14 families. R1/R2 geometry and R3 offline Blender sources remain
+// available for production review, not stacked over every battle action.
+// Nothing here selects targets, changes P2 time, or changes damage/Save.
+const simpleVfxSizes=Object.freeze({blade:124,rage:132,charge:128,arrow:112,dragon:140,fire:130,water:126,lightning:130,poison:116,heal:108,guard:110,morale:100,strategy:132,curse:114});
+const simpleVfxPolicy=Object.freeze({revision:'SIMPLE_SOURCE_LOCK_CANDIDATE',profiles:14,source:'native-animated-atlas',releaseMark:'registered C9 compact or exact SIG',visualEndMs:940,geometryOverlay:false,offlineR3:'retained, not deployed'});
+function simpleRoleProfile(profile,kind){
+ if(kind==='heal')return 'heal';
+ if(kind==='support')return ['guard','curse','poison'].includes(profile)?profile:'morale';
+ return semanticProfiles[profile]?profile:'blade';
+}
+function simpleTiming(elapsed,phase){
+ const start=phase===0?0:phase===1?220:430,end=phase===0?220:phase===1?430:940;
+ const t=clamp((elapsed-start)/(end-start),0,1),rise=clamp(t/.10,0,1),fall=clamp((1-t)/.26,0,1);
+ return {t,alpha:rise*fall*.96,scale:1+.055*Math.sin(Math.PI*t)};
+}
+function paintSimpleSkill(ctx,ev,elapsed,phase,pos,profile,kind,opts={}){
+ if(phase<0||elapsed<0||elapsed>=940)return {drawn:false,source:false,mark:false,id:null};
+ profile=simpleRoleProfile(profile,kind);
+ const cue=phase>=2&&sourceEffects[opts.cue]?opts.cue:null;
+ const id=cue||semanticProfiles[profile][Math.min(phase,2)],a=sourceEffects[id];
+ const timing=simpleTiming(elapsed,phase),signature=heroSpriteSignature(ev?.attacker?.id);
+ const crowd=opts.targets>=4?.80:opts.targets>=2?.91:1,base=simpleVfxSizes[profile],size=Math.round((phase===0?Math.min(92,base):base)*crowd);
+ let drawn=false,source=false,mark=false,index=-1;
+ if(a){
+  const curve=signature?.curve||1;
+  index=Math.min(a.frames-1,Math.max(0,Math.floor(Math.pow(timing.t,curve)*(a.frames-1))));
+  ctx.save();ctx.globalAlpha*=timing.alpha;ctx.translate(pos.x,pos.y+25);
+  if(!cue&&['blade','rage','arrow','charge','dragon'].includes(profile)&&ev?.attacker?.team==='e')ctx.scale(-1,1);
+  const w=size*timing.scale;
+  source=atlasCel(ctx,id,a,index,0,0,w,w);ctx.restore();drawn=source;
+  if(source&&timing.alpha>.01&&window.__P2_ENABLE_QA__&&opts.native){
+   metrics.sourceFx++;metrics.bySourceFx[id]=(metrics.bySourceFx[id]||0)+1;
+   const label=['charge','release','contact','fade'][phase];
+   metrics.byPhase[label]=(metrics.byPhase[label]||0)+1;
+   metrics.lastSprite={id,index,frames:a.frames,elapsed,alpha:timing.alpha,phase:label,hero:signature?.id||null,style:signature?.style??null,profile};
+  }
+ }
+ // Preserve exact registered-name identity, but only as a compact release
+ // mark. Existing named signature art is preferred over generic geometry.
+ // Do not paint an attack mark over a pure heal or morale recipient.
+ const style=ev&&skillStyle(ev);
+ if(phase===1&&opts.mark!==false&&style&&!['heal','support'].includes(kind)){
+  const sig=art6.signatures?.[style.key],v={ev,elapsed,actor:true,hit:false};
+  if(Number.isInteger(sig)){
+   const a=art6.fx.SIG,w=68*timing.scale;
+   ctx.save();ctx.globalAlpha*=timing.alpha*.76;ctx.translate(pos.x,pos.y-22);
+   if(ev?.attacker?.team==='e')ctx.scale(-1,1);
+   mark=atlasCel(ctx,'C6_SIG',a,sig,0,w*.5,w,w);ctx.restore();
+   if(mark&&window.__P2_ENABLE_QA__){metrics.lastC6={id:'SIG',index:sig,profile};metrics.lastSkillLayer={...style,phase,compact:true};}
+  }
+  if(!mark)mark=drawSkillLayer(ctx,v,phase,pos,kind,false,true);
+  drawn=drawn||mark;
+ }
+ // A missing/late-decoding source may use its exact cell, not another
+ // skill's sprite. No fallback art on explicit morale/status outcomes.
+ if(!drawn&&!cue&&style&&!['heal','support'].includes(kind)){
+  drawn=drawSkillLayer(ctx,{ev,elapsed,actor:phase<2,hit:phase>=2},phase,pos,kind,false,true);
+  mark=drawn;
+ }
+ return {drawn,source,mark,id,profile,index,size};
+}
 function effects(ctx,u,now,pos,v){
  if(!v.active||(!v.actor&&!v.hit&&!v.cue))return;
  const f=family(u),af=family(v.ev?.attacker),row=families.indexOf(af),phase=['charge','release','contact','fade'].indexOf(v.phase);
+ if(v.ev?.skill){
+  const direct=v.rows||[],k=effectKind(v,af),kind=phase>=2&&direct.length?effectKind({...v,actor:false},af):k;
+  // Charge/release are actor-only; contact/fade only actual native recipients.
+  if(phase<0||v.elapsed>=940||(phase<2?!v.actor:!v.hit&&!v.cue))return;
+  const profile=semanticProfile(v.ev,af,kind);
+  const actualDamage=direct.some(h=>hitRole(h)==='damage'),actualHeal=direct.some(h=>hitRole(h)==='heal');
+  const cue=phase>=2&&(!actualDamage&&!actualHeal||v.elapsed>=800)?v.cue:null;
+  const count=phase>=2?Math.max(1,targetRoles(v.ev,paintHits(v.ev,now)).length):1;
+  const result=paintSimpleSkill(ctx,v.ev,v.elapsed,phase,pos,profile,kind,{cue,targets:count,native:true});
+  if(result.drawn)metrics.fx++;
+  else if(v.elapsed<920&&ready(fx)){
+   // Last resort: existing family atlas, never add a second hit or cue.
+   const timing=simpleTiming(v.elapsed,phase);
+   if(!cue){ctx.save();ctx.globalAlpha=timing.alpha;ctx.globalCompositeOperation='screen';if(cel(ctx,fx,row,phase,pos.x,pos.y+22,98,100,u.team==='e'))metrics.fx++;ctx.restore();}
+  }
+  // Retain a single small projectile on the true damage path, no duplicates.
+  if(v.actor&&phase===1&&(['archer','strategist'].includes(af)||kind==='magic')){
+   const t=clamp((v.elapsed-220)/210,0,1);
+   for(const {target,role} of targetRoles(v.ev,paintHits(v.ev,now))){
+    if(role!=='damage'||same(target,v.ev.attacker))continue;
+    const end=coords(target);if(!end||!Number.isFinite(end.x))continue;
+    const dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;
+    const x=pos.x+dx*t,y=pos.y+dy*t-18-Math.sin(t*Math.PI)*18;
+    ctx.save();ctx.strokeStyle=kind==='magic'?'#c5e4ff':'#f5dfa0';ctx.lineWidth=1.8;ctx.globalAlpha=.8;
+    ctx.beginPath();ctx.moveTo(x-dx/dist*18,y-dy/dist*18);ctx.lineTo(x,y);ctx.stroke();ctx.restore();metrics.projectiles++;
+   }
+  }
+  return;
+ }
  polishedFx(ctx,u,pos,v,af);
  // Explicit presentation mappings; do not equate WLY2 IDs with Mobile skill IDs.
  const direct=v.rows||[];
@@ -1742,6 +1839,12 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  sourceEffectCount:()=>Object.keys(sourceEffects).length,
  sourceInventory:()=>fxInventory.map(x=>({...x})),
  gallerySkill,npcVfxCoverage:()=>[...npcVfxCoverage().values()],
+ simpleVfxPolicy:()=>({...simpleVfxPolicy,sizes:{...simpleVfxSizes}}),
+ simpleFamilySample:profile=>{
+  const ids=semanticProfiles[profile]||[],kind=profile==='heal'?'heal':['guard','morale','curse','poison'].includes(profile)?'support':['strategy','fire','water','lightning'].includes(profile)?'magic':'physical';
+  return {ready:()=>ids.length===3&&ids.every(id=>sourceEffects[id]&&ready(atlasImage(id,sourceEffects[id]))),
+   paint:(ctx,ms,pos,targets=1)=>paintSimpleSkill(ctx,null,ms,ms<220?0:ms<430?1:ms<650?2:3,pos,profile,kind,{targets,mark:false})};
+ },
  premiumMaster:profile=>{
   const ids=semanticProfiles[profile]||[],layers=ids.map(id=>({id,a:sourceEffects[id]}));
   return {profile,sourceIds:ids.slice(),ready:()=>layers.length===3&&layers.every(l=>l.a&&ready(atlasImage(l.id,l.a))),
