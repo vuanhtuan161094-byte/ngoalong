@@ -1,9 +1,11 @@
-# Commercial overhaul · bản nội bộ, chưa phát hành
+# Commercial overhaul · M6 HOLD
 
-Đọc AGENTS.md, docs/commercial/CODEX_MASTER_MISSION.md và docs/commercial/COMMERCIAL_LEDGER.md. Nhánh commercial/total-overhaul-v1. Giữ mốc gốc 3ee37b15, CI931 và dữ liệu người chơi. Không gộp main, công khai hay mua tài nguyên.
+Nhánh commercial/total-overhaul-v1; kế thừa bản Codex 463e13d (runtime 0334d03), không merge main, không publish. Giữ Save v5, ECONOMY LOCK, 225 master và P2.
 
-Runtime 0334d0382eecf8cafdbae001b0b3115792ab2ad2. HTML 8fc266a91362aa7f2ac29a30cd164ca1a01e0d7312bf8d4273bb893e733c56c8. Tạo lại bằng production.py build với WLY2 theo sổ quyết định. Trong phiên này bản đã kiểm tra ở /workspace/commercial/candidate. Không dùng index.html đầu vào trong checkout làm bản phát hành.
+CI 51216641624 tại 3934cec: dữ liệu 38/38, city 22/22, Hero207 26/26, premerge 17/17; quick FAIL do verify_campaign_boundary giữ trang Di sản, C03 dùng oracle ảnh/cơ chế mua cũ. Canonical SHA256 2c98f5f3258462d41e972dbf401cf9c5ce8eb8531e62b2721c6d403d17cec273, không phải release. Native combat RAF 62.5 FPS/p95 18 ms trong mẫu 1.8s trên runner, chưa chứng minh 5v5 ổn định.
 
-Đã xử lý media, bày trận, chiến đấu, chiêu mộ, huấn luyện, cảnh báo xây dựng, kiểm soát Save và chỉ đường sang Di sản. Save v5, chủ quyết toán P2, giá và roll giữ nguyên. Đã đi qua 5 NPC bằng chi phí thật, có ảnh và video. Mô phỏng kết hợp 90 ngày đủ 5 tướng và tải lại 30/60/90.
+Đã sửa route campaign e67d850, C03 kiểm tra HD/retained slots/quote thật 9706239, cache positive validation sprite 3846c42, receipt hệ số đòn QA 75f70c9, beauty route và kiểm thử Loạn Vũ 2ba2885. Đã kế thừa sửa kho 746 và mua bán tại 9ddfa3f. Chưa có PASS runtime cho các thay đổi mới.
 
-Tiếp theo ưu tiên đường Mobile sau 5 NPC cấp 14, còn thiếu 1009 EXP tới Quảng Tông. Nút Di sản mở được, bài Mobile độc lập vẫn lỗi. Kiểm tra 6 mục đỏ nl_content_c_browser.py trong qa/content.json của bản thử, nhất là giao dịch kho và Loạn Vũ. Đo lại giật khung hình 5v5, đối chiếu 43 hợp đồng A–G, hoàn tất kiểm tra nguồn, quyền và Save. Chỉ chốt M6 khi toàn bộ cổng bắt buộc cùng SHA đạt và chủ dự án duyệt.
+Mobile: e5fc895 hiển thị lối tái chiến XP có thật, nhưng first-clear-only dừng Lv14 thiếu 1009 XP tới Lv20. Không sửa ngưỡng hoặc XP/giá/roll; giữ gate i05 và earned Mobile đỏ cho đến khi kiểm chứng đường tiến trình hợp lệ hoặc chủ dự án duyệt thay đổi cân bằng. Ưu tiên đo tái chiến/nhiệm vụ/EXP kiếm được; phân biệt reachability và pacing thương mại.
+
+CI kế tiếp chạy D-final trên canonical input đúng SHA dù quick fail trên nhánh thương mại; không thay publish guard, không bỏ gate. Đọc lỗi thực tế, kiểm tra 43 UI, 221 chứng từ master nguồn còn thiếu và quyền phân phối; M6 chỉ khóa với toàn bộ gate bắt buộc PASS, hash đã xác minh và duyệt chủ dự án.
