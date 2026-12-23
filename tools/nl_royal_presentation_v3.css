@@ -4714,3 +4714,33 @@ body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="tru
 .bt-unit-inspector[data-bt-pinned="false"] .bt-ce-skill-art{width:36px;height:36px}
 .bt-action-receipt .bt-ce-skill-art{width:24px;height:24px;margin-right:6px}
 .bt-ce-timeline summary .bt-ce-skill-art{width:34px;height:34px;margin-right:8px}
+
+/* Skill preview: same native art and phase clock; isolated from live combat. */
+.bt-ce-preview-button{display:inline-flex;flex:none;align-items:center;padding:0!important;border:0!important;background:none!important;border-radius:6px;cursor:pointer;vertical-align:middle}
+.bt-ce-preview-button:hover,.bt-ce-preview-button:focus-visible{outline:2px solid #e7bc78;outline-offset:2px}
+.bt-ce-preview{box-sizing:border-box;width:min(860px,94vw);max-height:86vh;overflow:auto;background:linear-gradient(145deg,#34282c,#202322);color:#f3e4c9;border:1px solid #c5a16d;border-radius:8px;padding:18px;box-shadow:0 20px 60px #000b;font:14px/1.45 system-ui,sans-serif}
+.bt-ce-preview::backdrop{background:#080b10b0}
+.bt-ce-preview header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #766248;padding-bottom:12px;margin-bottom:14px}
+.bt-ce-preview header>div{display:grid;gap:3px}
+.bt-ce-preview header b{font-size:23px;color:#ffdd9d}
+.bt-ce-preview small{color:#cfbca3;font-size:12px}
+.bt-ce-preview-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.bt-ce-preview-visual{position:relative;align-self:start;background:#141c20;border:1px solid #655744;border-radius:6px;padding:10px}
+.bt-ce-preview-visual>.bt-ce-skill-art{position:absolute;left:12px;top:12px;width:58px;height:58px}
+.bt-ce-preview-visual canvas{display:block;width:100%;height:auto;aspect-ratio:560/380;background:radial-gradient(ellipse at 50% 60%,#3f4540 0%,#172024 58%,#10161b 100%);border-radius:4px}
+.bt-ce-preview-controls{display:flex;align-items:center;justify-content:space-between;margin:8px 0;gap:8px}
+.bt-ce-preview button:not(.bt-ce-preview-button){color:#ffe5b8;background:#47352a;border:1px solid #9f8255;padding:6px 12px;border-radius:4px;cursor:pointer}
+.bt-ce-preview-info{min-width:0}
+.bt-ce-preview-info h3{font-size:15px;color:#edc991;margin:0 0 8px;border-bottom:1px solid #665241;padding-bottom:5px}
+.bt-ce-preview-info h3:not(:first-child){margin-top:16px}
+.bt-ce-preview-info p{margin:5px 0;overflow-wrap:anywhere}
+.bt-ce-preview .bt-scope-preview{display:flex;align-items:center;gap:10px;margin:8px 0}
+.bt-ce-preview-grids{display:flex;gap:16px;margin:10px 0}
+.bt-ce-preview-grids section{display:grid;gap:5px}
+.bt-ce-preview .bt-hit-grid{display:grid;grid-template-columns:repeat(3,24px);gap:3px}
+.bt-ce-preview .bt-hit-grid i{display:grid;place-items:center;height:24px;font:11px/1 system-ui;background:#393b39;border:1px solid #756656;color:#f1e6d0}
+.bt-ce-preview [data-bt-hit="damage"]{background:#943e39!important}
+.bt-ce-preview [data-bt-hit="heal"]{background:#42775a!important}
+.bt-ce-preview [data-bt-hit="support"]{background:#80703a!important}
+.bt-ce-preview [data-bt-actor="true"]{outline:2px solid #ffe0a2;outline-offset:1px}
+@media(max-width:680px){.bt-ce-preview-layout{grid-template-columns:1fr}}
