@@ -446,6 +446,29 @@ with sync_playwright() as p:
     print("COMBAT 5V5 PERF "+json.dumps(sample,ensure_ascii=False),flush=True)
     assert sample["battleAtStart"],sample
     combat.screenshot(path=str(OUT/"combat-5v5.png"))
+    combat.context.close()
+    # Only the two outstanding visual/navigation assertions. Reuse the
+    # existing boundary helper; this isolated save is NOT earned evidence.
+    from nl_hero_production_browser import verify_campaign_boundary, select_hero_system, OUT as boundary_out
+    boundary_out.mkdir(parents=True,exist_ok=True)
+    boundary=open_page(browser,width=1280)
+    boundary.evaluate("""()=>{
+      const q=__P2_QA__,c=__NL_CONTENT_C_QA__,g=structuredClone(q.getGame()),map=c.nextNpc().map;
+      for(const n of map.npcs)g.nlContentC.cleared[n.id]=true;
+      g.nlContentC.mapsCleared[map.id]=true;
+      g.nlContentC.mobileCommanderLevel=14;g.nlContentC.mobileCommanderXp=86;
+      q.setGame(g);
+    }""")
+    label=verify_campaign_boundary(boundary)
+    print("PASS campaign boundary real page visibility and unchanged Save "+label,flush=True)
+    boundary.locator('.nav[data-tab="heroes"]').click()
+    select_hero_system(boundary,'troops')
+    cards=boundary.locator('.rc-c03-panel .rc-c03-stat:visible')
+    cards.first.wait_for(state="visible")
+    metrics=cards.evaluate_all("""rows=>rows.map(r=>({height:r.getBoundingClientRect().height,font:parseFloat(getComputedStyle(r.querySelector('b')).fontSize)}))""")
+    assert len(metrics)==6 and all(x["height"]>=36 and x["font"]>=15 for x in metrics),metrics
+    print("PASS C03 readable stat rows "+json.dumps(metrics),flush=True)
+    boundary.screenshot(path=str(OUT/"c03-stat-geometry.png"))
     assert not errors,errors
     profile.complete()
     browser.close()
