@@ -8,6 +8,7 @@ const artUris=__NL_R51_ART__, palette={fire:['#ff6936','#3c140f'],dragon:['#55e8
 window.__NL_WAR_R51_ART__=Object.freeze({r4_fire:artUris.r4_fire,r4_bagua:artUris.r4_bagua,r4_dragon:artUris.r4_dragon});
 const originals={scene:drawScene,battle:drawBattle};
 const cache=new Map(), featherCache=new WeakMap();
+let rosterArt=new WeakMap(),preloadedOwner=null;
 let owner=null, flow=null, mode='adaptive',seenCasts=new Set(),skipped=null;
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
 function image(src){if(!src)return null;if(!cache.has(src)){const im=new Image();im.src=src;cache.set(src,im);}return cache.get(src);}
@@ -19,8 +20,17 @@ function artIdentity(u){
  const live=group?.find(x=>x.id===u?.id&&x.slot===u?.slot&&x.team===u?.team);
  return window.__NL_BATTLE_HERO_ART_ID__?.(live||u)||String(u?.id||'');
 }
-function artFor(u){return window.__NL_HERO_SHOWCASE_ART__?.(artIdentity(u))?.character||null;}
-function prepare(){if(!battle)return;if(owner!==battle){owner=battle;flow=null;seenCasts.clear();skipped=null;cache.clear();}for(const u of [...battle.p,...battle.e])image(artFor(u));for(const uri of Object.values(artUris))image(uri);}
+function artFor(u){
+ if(!u)return null;
+ // Actual live identity and recorded actor snapshots may be different objects;
+ // retain the same resolver, cache only the immutable art URI.
+ if(rosterArt.has(u))return rosterArt.get(u);
+ const src=window.__NL_HERO_SHOWCASE_ART__?.(artIdentity(u))?.character||null;
+ if(src)rosterArt.set(u,src);return src;
+}
+function prepare(){if(!battle)return;if(owner!==battle){owner=battle;flow=null;seenCasts.clear();skipped=null;cache.clear();rosterArt=new WeakMap();preloadedOwner=null;}
+ if(preloadedOwner!==battle){preloadedOwner=battle;for(const u of [...battle.p,...battle.e])image(artFor(u));for(const uri of Object.values(artUris))image(uri);}
+}
 function choose(cur){
  const kind=String(cur.kind||'').toLowerCase(),troop=String(cur.attacker?.troop||'');
  const p=window.__NL_ART_D2_PRESENTATION__?.actionProfile(cur);
