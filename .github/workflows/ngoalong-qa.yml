@@ -129,6 +129,8 @@ jobs:
 
   quick:
     name: Focused gameplay, Save and data regression
+    outputs:
+      canonical_input: ${{ steps.canonical_input.outputs.artifact-id }}
     permissions:
       actions: read
       contents: write
@@ -174,6 +176,7 @@ jobs:
           git rev-parse HEAD | tee qa/commit-sha.txt
           sha256sum index.html | tee qa/index-sha256.txt
       - name: Preserve the immutable canonical input for downstream gates
+        id: canonical_input
         if: steps.canonical_build.outcome == 'success' && needs.changed_sources.outputs.scope == 'broad'
         uses: actions/upload-artifact@v4
         with:
@@ -705,7 +708,16 @@ jobs:
   d-final-playthrough:
     name: D final gameplay acceptance (offline HTML, no art deployment)
     needs: [changed_sources, quick]
-    if: (github.ref == 'refs/heads/feature/ngoalong-v1-complete' || github.ref == 'refs/heads/commercial/total-overhaul-v1') && (contains(github.event.head_commit.message, '[d-final]') || (github.event_name == 'workflow_dispatch' && needs.changed_sources.outputs.scope == 'broad'))
+    # Commercial closure needs independent diagnostics if quick fails after
+    # the immutable build was uploaded. This does not relax either release gate.
+    if: >-
+      ${{ !cancelled() && needs.changed_sources.result == 'success' &&
+          needs.quick.outputs.canonical_input != '' &&
+          ((github.ref == 'refs/heads/feature/ngoalong-v1-complete' && needs.quick.result == 'success') ||
+           (github.ref == 'refs/heads/commercial/total-overhaul-v1' &&
+            (needs.quick.result == 'success' || needs.quick.result == 'failure'))) &&
+          (contains(github.event.head_commit.message, '[d-final]') ||
+           (github.event_name == 'workflow_dispatch' && needs.changed_sources.outputs.scope == 'broad')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     concurrency:
