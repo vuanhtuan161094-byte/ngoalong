@@ -53,8 +53,13 @@ def main():
         check('verified commander investment changes the actual P2 unit',fixture.get('unit',{}).get('nlhDevelopment',{}).get('commanderLevel')==1)
         page.locator('.nav[data-tab="heroes"]').click()
         page.locator('.nlh-system-button[data-nlh-target="awakening"]').click()
+        # Commercial UI keeps destructive development actions behind a native disclosure.
         button=page.locator('[data-nlh-action="developmentReset"][data-nlh-mode="562"]')
-        check('Hạ Chức Lệnh-Cao is reachable and enabled for the owned hero',button.count()==1 and button.is_enabled() and '100%' in button.locator('xpath=..').inner_text())
+        disclosure=button.locator('xpath=ancestor::details[1]')
+        if disclosure.count() and not disclosure.evaluate('(el)=>el.open'):
+            disclosure.locator(':scope > summary').click()
+        button.wait_for(state='visible')
+        check('Hạ Chức Lệnh-Cao is reachable and enabled for the owned hero',button.count()==1 and button.is_visible() and button.is_enabled() and '100%' in button.locator('xpath=..').inner_text())
         page.on('dialog',lambda dialog:dialog.accept())
         button.click();page.wait_for_timeout(150)
         after=page.evaluate('''()=>{
