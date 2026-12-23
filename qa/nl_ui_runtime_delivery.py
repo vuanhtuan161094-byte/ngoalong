@@ -674,7 +674,18 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             const ref=pack.sourceIconFileRefs?.[source?.icon];
                             const exactIcon=(ref&&pack[ref[0]]?.[ref[1]])||pack.sourceIconExtra?.[source?.icon];
                             const original=window.__NL_TROOP_ORIGINAL_IMAGE__?.(selected);
-                            if(original){
+                            const display=window.__NL_TROOP_DISPLAY_IMAGE__?.(selected);
+                            if(display){
+                                const provenance=display.masterSha256
+                                    ?icon?.dataset.displayMasterSha256===display.masterSha256
+                                    :!!display.sourceDerivativeSha256&&icon?.dataset.displayDerivativeSha256===display.sourceDerivativeSha256;
+                                if(!icon||display.sourceId!==selected||icon.dataset.displayTroopId!==selected||
+                                    icon.dataset.troopArtBinding!==display.binding||icon.dataset.troopArtPack!==display.pack||
+                                    icon.dataset.troopArtModel!==display.modelId||icon.dataset.displaySha256!==display.sha256||
+                                    !provenance||icon.getAttribute('src')!==display.src||!icon.complete||
+                                    icon.naturalWidth!==display.dimensions[0]||icon.naturalHeight!==display.dimensions[1])
+                                    throw Error('C03 exact display master/derivative mismatch: '+selected);
+                            }else if(original){
                                 if(!icon||original.sourceId!==selected||icon.dataset.originalTroopId!==selected||
                                    icon.dataset.troopArtBinding!=='original-source-id'||icon.dataset.troopArtPack!==original.pack||
                                    icon.getAttribute('src')!==original.src||!icon.complete||icon.naturalWidth===0)
@@ -690,20 +701,15 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 source:source?.stats?.[order[i]],font:parseFloat(getComputedStyle(card.querySelector('b')).fontSize),
                                 rect:card.getBoundingClientRect().height,
                                 peak:card.dataset.c03Peak}));
-                            const gates=[...(picker?.querySelectorAll('.rc-c03-gate')||[])];
-                            const have={hall:Number(g?.nlCity?.levels?.nl_city_hall||0),
-                                barracks:Number(g?.buildings?.barracks||0),
-                                commander:Number(api?.state?.()?.mobileCommanderLevel||0)};
-                            const need=quote?.quote||{};
-                            const gatesMatch=gates.length===3&&gates.every((el,i)=>{
-                                const key=['hall','barracks','commander'][i],current=have[key],required=need[key];
-                                return el.dataset.c03Gate===key&&Number(el.dataset.c03Have)===current
-                                  &&Number(el.dataset.c03Need)===required
-                                  &&el.dataset.c03Ready===(current>=required?'1':'0');
-                            });
-                            const zeroGateReadable=gates.filter(el=>Number(el.dataset.c03Need)===0)
-                                .every(el=>el.textContent.includes('Không yêu cầu'));
-                            const cta=picker?.querySelector('[data-hero-troop-confirm]'),
+                            // The locked two-line design moved the paid quote/gates into
+                            // the Trùng tu dialog. The inspector itself is a free switch or preview.
+                            const roll=window.__NL_TROOP_ROLL_QA__,slots=roll?.slots(id);
+                            const retained=[...(picker?.querySelectorAll('.rc-b03-retained-slot')||[])];
+                            const retainedExact=slots?retained.length===2&&slots.types.every(t=>
+                                retained.some(b=>b.dataset.heroTroopId===slots.slots[t]&&
+                                b.dataset.heroTroopConfirm===id&&b.disabled===!api.mobileTroopCanSelect(id,slots.slots[t])&&
+                                (b.getAttribute('aria-pressed')==='true')===(slots.activeType===t))):retained.length===0;
+                            const cta=picker?.querySelector('.rc-c03-switch[data-hero-troop-confirm]'),
                                 canv=root.querySelector('.e04-stage-troops canvas.nlh-stage-troop');
                             if(original&&(!canv||canv.dataset.troopArtSourceId!==selected||
                                canv.dataset.troopArtBinding!=='original-source-id'||canv.dataset.c03Painted!=='9'))
@@ -722,13 +728,18 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 sourceTier:source?.tier,optionCount:sel?.options?.length||0,
                                 exactStats:stats.length===6&&stats.every((card,i)=>card.key===order[i]&&
                                   Number.isFinite(card.source)&&card.value===card.source&&card.font>=15&&card.rect>=36),
-                                stats,quoteSilver:pay?.dataset.c03Silver,quoteMerit:pay?.dataset.c03Merit,
-                                gateStatus:gatesMatch,zeroGateReadable,gateCount:gates.length,
-                                sourceQuote:need,sourceReasons:expectedReasons,actualReasons,
+                                stats,retainedExact,retainedCount:retained.length,hasSlots:!!slots,
+                                hasRollButton:!!picker?.querySelector('[data-nl-roll-open]'),
+                                quoteExact:quote?.quote?.operation==='switch'
+                                    ?quote.quote.gold===0&&pay?.querySelector('strong')?.textContent.trim()==='Miễn phí'
+                                    :quote?.quote?.operation==='retrain'&&quote.quote.currency==='gold'&&quote.quote.gold===null&&
+                                      pay?.querySelector('strong')?.textContent.trim()===(slots?'5–20 Vàng/lượt':'Chưa đủ dữ liệu hai dòng'),
+                                sourceReasons:expectedReasons,actualReasons,
                                 correctAction:!!cta&&cta.dataset.heroTroopId===selected
                                     &&cta.dataset.heroTroopConfirm===id&&
                                     cta.disabled===!api.mobileTroopCanSelect(id,selected),
-                                onlyAction:(picker?.querySelectorAll('[data-hero-troop-confirm]').length||0)===1,
+                                onlyAction:(picker?.querySelectorAll('.rc-c03-switch[data-hero-troop-confirm]').length||0)===1&&
+                                  (picker?.querySelectorAll('[data-hero-troop-confirm]').length||0)===retained.length+1,
                                 artSourceId:canv?.dataset.c03PreviewId,
                                 artRole:canv?.dataset.premiumTroop,
                                 previewId:preview?.id,previewRole:preview?.role,paintedPixels:alpha,
@@ -741,15 +752,42 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                                 and metrics["name"] == metrics["sourceName"]
                                 and str(metrics["sourceTier"]) in metrics["tier"]
                                 and metrics["optionCount"] > 0
-                                and metrics["exactStats"] and metrics["gateStatus"] and metrics["zeroGateReadable"]
-                                and int(metrics["quoteSilver"]) == metrics["sourceQuote"]["silver"]
-                                and int(metrics["quoteMerit"]) == metrics["sourceQuote"]["merit"]
+                                and metrics["exactStats"] and metrics["retainedExact"] and metrics["quoteExact"]
+                                and metrics["hasRollButton"] == metrics["hasSlots"]
                                 and metrics["sourceReasons"] == metrics["actualReasons"]
                                 and metrics["correctAction"] and metrics["onlyAction"]
                                 and metrics["artRole"] == metrics["previewRole"]
                                 and metrics["paintedPixels"] > 4500
                                 and metrics["titleClear"] and metrics["originalArt"]):
                             raise RuntimeError("C03 source/stat/sprite/gate/transaction acceptance failed: "+str(metrics))
+                        # Check the actual paid quote in its current native dialog, not
+                        # obsolete direct-purchase attributes; opening/closing must not debit.
+                        if metrics["hasSlots"]:
+                            snapshot = """()=>{const g=__P2_QA__.getGame();return JSON.stringify({
+                                gold:g.gold,assigned:g.nlContentC.mobileTroopAssigned,
+                                slots:g.nlContentC.mobileTroopSlots,roll:g.nlContentC.mobileTroopRoll});}"""
+                            before_roll = page.evaluate(snapshot)
+                            page.locator('.rc-c03-panel [data-nl-roll-open]').click()
+                            dialog = page.locator('#nl-troop-roll-dialog[open]')
+                            dialog.wait_for(state='visible',timeout=15000)
+                            for tier in ('1','7'):
+                                dialog.locator('[data-nl-roll-tier]').select_option(tier)
+                                quote = dialog.evaluate("""d=>{
+                                    const type=Number(d.querySelector('[data-nl-roll-type]').value),
+                                        tier=Number(d.querySelector('[data-nl-roll-tier]').value),
+                                        id=document.querySelector('.nlh-root[data-premium-system="troops"]').dataset.heroId,
+                                        q=__NL_TROOP_ROLL_QA__.quote(id,type,tier),
+                                        start=d.querySelector('[data-nl-roll-start]'),
+                                        fee=d.querySelector('.rc-b03-roll-fee b')?.textContent.trim();
+                                    return {ok:!!q&&!!start&&fee===q.fee+' Vàng'&&
+                                        start.textContent.trim()==='Trùng tu · '+q.fee+' Vàng'&&
+                                        start.disabled===!q.allowed&&q.reasons.every(reason=>d.textContent.includes(reason))&&
+                                        d.textContent.includes(q.pool.length+' biến thể khác'),tier,fee,gate:q?.gate};
+                                }""")
+                                assert quote["ok"],quote
+                            dialog.locator('[data-nl-roll-close]').click()
+                            dialog.wait_for(state='hidden',timeout=15000)
+                            assert page.evaluate(snapshot)==before_roll,"C03 quote preview changed Save"
                     if system == "commander":
                         # C04: native source quantities, exact elite chibi and layout; read-only.
                         page.wait_for_function("""()=>{const w=document.querySelector('.nlh-root[data-premium-system="commander"] .elite-workspace'),c=w?.querySelector('canvas.rc-c04-squad');return c?.dataset.c04Painted==='9'&&c.dataset.troopArtBinding==='elite-source-id'&&c.dataset.troopArtSourceId===w.dataset.c04AppearanceId;}""",timeout=15000)
@@ -1076,7 +1114,7 @@ def capture_extras(html: Path, output: Path, executable: str | None) -> list[dic
                             const stage=root.querySelector('.e04-stage-troops');
                             const canvas=stage?.querySelector('canvas.nlh-stage-troop');
                             const detail=window.__NL_HERO_TROOP_PREVIEW__?.(id);
-                            const button=root.querySelector('[data-hero-troop-confirm]');
+                            const button=root.querySelector('.rc-c03-switch[data-hero-troop-confirm]');
                             return {id,selected:select.value,sourceName:source?.name,
                                 sourceType:source?.type,assigned:JSON.stringify(api.state().mobileTroopAssigned||{}),
                                 stageId:canvas?.dataset.c03PreviewId,stageRole:canvas?.dataset.premiumTroop,
