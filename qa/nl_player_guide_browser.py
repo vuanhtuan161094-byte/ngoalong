@@ -105,6 +105,53 @@ def render_total_vfx_gallery(page):
       return {npcRecords:ids.size,expectedNpcIds:c.campaignNpcIds().length,explicitLabels:[...names].map(([name,count])=>({name,count,key:name.split(' · ')[0].trim().normalize('NFC').toLowerCase()}))};
     }""")
     npc["notInC9"]=[r for r in npc["explicitLabels"] if r["key"] not in routes]
+    overhaul=os.environ.get("NL_VFX_OVERHAUL")=="1"
+    npc_rows=[]
+    if overhaul:
+        # Source catalogue names are not necessarily the effective P2 cast.
+        coverage=page.evaluate("""()=>{
+          const a=__NL_ART_D2_QA__,c=__NL_CONTENT_C_QA__,keys=new Map(a.npcVfxCoverage().map(r=>[r.key,r]));
+          const candidates=new Map();
+          const normalize=s=>String(s||'').split(' · ')[0].trim().normalize('NFC').toLowerCase();
+          for(let i=1;i<=400;i++){
+           const m=c.map('wiki-map-'+i);
+           for(const npc of m?.npcs||[])for(const [index,u] of (npc.units||[]).entries()){
+            const name=typeof u.skill==='string'?u.skill:u.skill?.name||u.skill?.tag,key=normalize(name);
+            if(!key||!keys.has(key)||keys.get(key).exactCell)continue;
+            const old=candidates.get(key),score=(typeof u.skill==='object'&&u.skill?.desc?2:0)+(u.provenance==='SOURCE_EXACT_WITH_P2_ADAPTER'?1:0);
+            if(old&&old.score>=score)continue;
+            candidates.set(key,{score,u,npc,m,index,name});
+           }
+          }
+          const rows=[],unresolved=[],profiles=a.semanticProfiles();
+          for(const [key,r] of keys){
+           if(r.exactCell)continue;
+           const candidate=candidates.get(key);
+           if(!candidate){unresolved.push({...r,reason:'NO_EXPLICIT_UNIT_SKILL'});continue;}
+           const {u,npc,m,index,name}=candidate;
+           const role=u.role||c.family(u.label),f=role==='dancer'?'support':role;
+           const skill=typeof u.skill==='string'?{name:u.skill}:u.skill;
+           const d=c.describeSkill(skill,role,!!npc.boss&&index===(npc.units||[]).length-1,u.effects||[]);
+           if(!d){unresolved.push({...r,reason:'NO_SOURCE_DESCRIPTOR'});continue;}
+           const k=d.sourceMoraleOnly||d.sourceNoHealing||d.pattern==='morale'?'support':d.pattern==='heal'?'heal':d.kind;
+           const ev={skill:name,kind:k,attacker:{name:u.name||'',team:'e',troop:role}};
+           const profile=a.semanticProfile(ev,f,k);
+           if(!profiles[profile]){unresolved.push({...r,reason:'NO_FAMILY'});continue;}
+           rows.push({key,route:[npc.id,'npc','npc-source',name,name,profile,{role,kind:d.kind,pattern:d.pattern,sourceClassification:d.sourceSkillClassification||null,replacementRequired:c.mobileNpcSkillNeedsReplacement(d),mapId:m.id,npcId:npc.id,slot:u.slot,unitIndex:index}],count:r.count});
+          }
+          return {catalogue:[...keys.values()],rows,unresolved};
+        }""")
+        assert {r["key"] for r in coverage["catalogue"]}=={r["key"] for r in npc["explicitLabels"]}
+        assert len({r["key"] for r in npc["notInC9"]})==387
+        assert len(set(routes)|{r["key"] for r in coverage["catalogue"]})==970
+        assert {r["key"] for r in coverage["rows"]}|{r["key"] for r in coverage["unresolved"]}=={r["key"] for r in npc["notInC9"]}
+        npc["coverage"]=coverage
+        npc_rows=coverage["rows"]
+        # Preserve unaffected representative names and accepted icons.
+        groups=defaultdict(list,{k:v for k,v in groups.items() if k in ("blade","strategy")})
+        assert sum(map(len,groups.values()))==291
+        for entry in npc_rows:
+            groups["npc-"+entry["route"][5]].append(entry["route"])
     sheet_records=[]
     for group,rows in sorted(groups.items()):
         for offset in range(0,len(rows),20):
@@ -135,18 +182,23 @@ def render_total_vfx_gallery(page):
                 const xx=x+5+j*142;ctx.fillStyle='#152027';ctx.fillRect(xx,y+24,138,108);ctx.drawImage(tile,xx,y+24);
                 ctx.fillStyle='#c7d1d3';ctx.font='11px system-ui';ctx.fillText(phases[j],xx+5,y+141-5,130);
                });
-               checks.push({key:p.style?.key,tile:p.style?.tile,profile:p.profile,frames});
+               checks.push({key:p.key,tile:p.style?.tile??null,binding:p.binding,profile:p.profile,frames});
               });
               return {png:c.toDataURL('image/png').split(',')[1],checks};
             }""",{"batch":batch,"group":group,"offset":offset,"total":len(rows)})
             file="CE-vfx-"+group+"-"+str(offset//20+1).zfill(2)+".png"
             (OUT/file).write_bytes(base64.b64decode(result["png"]))
             for row,check in zip(batch,result["checks"]):
-                assert check["key"]==key(row[4]) and check["tile"]==registry["skills"][key(row[4])][0],check
-                assert all(f["exact"] and f["sprite"] and f["alpha"]>0 for f in check["frames"]),check
+                assert check["key"]==key(row[4]),check
+                if row[2]=="npc-source":
+                    assert check["tile"] is None and check["binding"]=="npc-source-family",check
+                    assert all(not f["exact"] and f["sprite"] and f["alpha"]>0 for f in check["frames"]),check
+                else:
+                    assert check["tile"]==registry["skills"][key(row[4])][0] and check["binding"]=="exact-c9-cell",check
+                    assert all(f["exact"] and f["sprite"] and f["alpha"]>0 for f in check["frames"]),check
             sheet_records.append({"file":file,"profile":group,"checks":result["checks"]})
     # All original exact named icons, decoded directly from the runtime registry.
-    icon_rows=list(expected_icons)
+    icon_rows=[] if overhaul else list(expected_icons)
     for offset in range(0,len(icon_rows),40):
         batch=icon_rows[offset:offset+40]
         png=page.evaluate("""async rows=>{
@@ -165,7 +217,7 @@ def render_total_vfx_gallery(page):
         (OUT/("CE-vfx-icons-"+str(offset//40+1)+".png")).write_bytes(base64.b64decode(png))
     # Motion wall uses the same source painter and actual browser clock;
     # captured by the existing Playwright video, not a new Studio or fake battle.
-    reps=[rows[0] for _,rows in sorted(groups.items())]
+    reps=[rows[0] for _,rows in sorted(groups.items())][:16]
     page.evaluate("""async rows=>{
       const players=rows.map(r=>__NL_ART_D2_QA__.gallerySkill(r));
       const deadline=performance.now()+30000;
@@ -188,9 +240,9 @@ def render_total_vfx_gallery(page):
     }""",reps)
     page.wait_for_timeout(4300)
     page.screenshot(path=str(OUT/"CE-vfx-motion-wall.png"))
-    manifest={"classification":"ACTUAL_SOURCE_RENDERER_SAMPLES_NOT_CASTS","auditRows":len(audit["routes"]),"rawLabels":len({r[4] for r in audit["routes"]}),"registeredNames":len(routes),"iconCount":len(expected_icons),"iconR3":len(r3_icons),"iconR4":len(expected_icons)-len(r3_icons),"iconsOutsideC9":sorted(name for name in expected_icons if key(name) not in routes),"profiles":inventory["profiles"],"sourceEffects":inventory["effects"],"primaryGroups":{k:len(v) for k,v in groups.items()},"entries":entries,"sheets":sheet_records,"npcInventory":npc,"exceptionRecords":audit["exceptions"],"sampledVariants":"one audited route per normalized name, four phases; rank/awakening combinations retained in source audit, not independently reviewed"}
+    manifest={"classification":"ACTUAL_SOURCE_RENDERER_SAMPLES_NOT_CASTS","auditRows":len(audit["routes"]),"rawLabels":len({r[4] for r in audit["routes"]}),"registeredNames":len(routes),"iconCount":len(expected_icons),"iconR3":len(r3_icons),"iconR4":len(expected_icons)-len(r3_icons),"iconsOutsideC9":sorted(name for name in expected_icons if key(name) not in routes),"profiles":inventory["profiles"],"sourceEffects":inventory["effects"],"primaryGroups":{k:len(v) for k,v in groups.items()},"entries":entries,"sheets":sheet_records,"npcInventory":npc,"exceptionRecords":audit["exceptions"],"sampledVariants":"one audited route per normalized name, four phases; rank/awakening combinations retained in source audit, not independently reviewed","overhaul":overhaul,"coverageNames":len(set(routes)|{r["key"] for r in npc["explicitLabels"]}),"renderedNpcFamilies":len(npc_rows),"renderedNames":sum(len(s["checks"]) for s in sheet_records),"baselineRetained":"6fb8314: non-blade/strategy C9 representatives and original icons" if overhaul else None}
     (OUT/"ce-total-vfx-gallery.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding="utf-8")
-    print("CE_TOTAL_VFX "+json.dumps({"registeredNames":len(routes),"fourPhaseDraws":sum(len(s["checks"])*4 for s in sheet_records),"sheets":len(sheet_records),"iconCount":len(expected_icons),"primaryGroups":manifest["primaryGroups"],"npcRecords":npc["npcRecords"],"npcExpected":npc["expectedNpcIds"],"npcExplicitLabels":len(npc["explicitLabels"]),"npcNotInC9":len(npc["notInC9"])},ensure_ascii=False),flush=True)
+    print("CE_TOTAL_VFX "+json.dumps({"registeredNames":len(routes),"fourPhaseDraws":sum(len(s["checks"])*4 for s in sheet_records),"sheets":len(sheet_records),"iconCount":len(expected_icons),"primaryGroups":manifest["primaryGroups"],"npcRecords":npc["npcRecords"],"npcExpected":npc["expectedNpcIds"],"npcExplicitLabels":len(npc["explicitLabels"]),"npcNotInC9":len({r["key"] for r in npc["notInC9"]}),"coverageNames":manifest["coverageNames"],"renderedNpcFamilies":len(npc_rows),"renderedNames":manifest["renderedNames"]},ensure_ascii=False),flush=True)
     return manifest
 
 
