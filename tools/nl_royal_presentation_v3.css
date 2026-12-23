@@ -4759,3 +4759,11 @@ body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="tru
 .bt-ce-preview-rows{max-height:clamp(96px,22vh,180px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9e8059 #28242a;margin-top:8px;border:1px solid #655744;border-radius:4px}
 .bt-ce-preview-rows .bt-ce-target{grid-template-columns:minmax(125px,1fr) minmax(0,1.5fr);padding:6px 8px;font-size:12px}
 .bt-ce-preview-rows .bt-ce-target b small{display:block;font-size:10px}
+
+/* Native demonstration field: prioritize visible squads over a large icon. */
+.bt-ce-preview{width:min(1080px,95vw)}
+.bt-ce-preview-layout{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.bt-ce-preview-visual>.bt-ce-skill-art{width:36px;height:36px;left:14px;top:42px;z-index:1}
+.bt-ce-preview-visual canvas{background:#202a29;border:1px solid #776b4c;box-sizing:border-box}
+.bt-ce-preview-controls span{color:#f0cf95;font-weight:600}
+@media(max-width:760px){.bt-ce-preview-layout{grid-template-columns:1fr}}
