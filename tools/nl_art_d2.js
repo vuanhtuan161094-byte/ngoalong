@@ -432,8 +432,15 @@ const extraFxIds=['TX_shifa_BUFF','TX_yayi_BUFF'];
 // These are original project presentation adaptations, not source skill-ID equivalences.
 const semanticProfiles=Object.freeze({"rage":["txf_96_2","TX_sf_0122","TX_hit_0122"],"fire":["txf_72_1","TX_skill_0027","TX_hit_1052"],"water":["txf_26_3","TX_skill_0019","TX_hit_0019"],"lightning":["txf_17_2","TX_sf_0138","TX_hit_1082"],"poison":["TX_sf_0147","txf_3_8","TX_hit_0147"],"heal":["txf_96_4","TX_hit_0107","TX_hit_0129"],"guard":["txf_0_10","TX_sf_0130","TX_hit_0130"],"strategy":["txf_6_3","TX_sf_0146","TX_hit_0146"],"curse":["TX_anji_BUFF","TX_sf_0020","TX_hit_0020"],"dragon":["txf_14_1","TX_skill_0015","TX_hit_0154"],"blade":["txf_0_1","TX_sf_0122","TX_hit_0152"],"arrow":["txf_16_9","TX_sf_0152","TX_hit_0157"],"charge":["txf_36_3","TX_sf_0108","TX_hit_0108"],"morale":["txf_0_0","TX_shiqi_BUFF","TX_shiqi_BUFF"]});
 const liveFxIds=new Set([...mappedFxIds,...extraFxIds,...Object.values(semanticProfiles).flat()]);
+const semanticCache=new WeakMap();
 function semanticProfile(ev,f,k){
  if(!ev?.skill)return null;
+ let cache=semanticCache.get(ev);if(!cache){cache=new Map();semanticCache.set(ev,cache);}
+ const key=f+':'+k+':'+ev.skill;
+ if(!cache.has(key))cache.set(key,semanticProfileRaw(ev,f,k));
+ return cache.get(key);
+}
+function semanticProfileRaw(ev,f,k){
  // Project fallback descriptors append " · Hero name"; that is not the skill.
  const raw=String(ev.skill).trim().normalize('NFC'),suffix=' · '+String(ev.attacker?.name||'').trim().normalize('NFC');
  const name=(suffix.length>3&&raw.endsWith(suffix)?raw.slice(0,-suffix.length):raw).toLowerCase();
@@ -557,10 +564,17 @@ function statusFx(kind){
  return fxStatus[key]||fxStatus[key.replace(/^mobile-source-/,'')]||
    (key==='mobile-source-heavenly-fire'?fxStatus.burn:null);
 }
+let cePrevious=null;
+function previousState(current){
+ const event=recordedFrames.get(current),timeline=battle?.replay?battle.report?.events:battle?.events;
+ if(!event||!timeline)return null;
+ if(cePrevious?.owner===battle&&cePrevious.event===event&&cePrevious.timeline===timeline)return cePrevious.state;
+ const idx=timeline.indexOf(event),state=idx>0?timeline[idx-1]?.state:idx===0?(battle.replay?battle.report?.opening:battle.opening):null;
+ cePrevious={owner:battle,event,timeline,state};return state;
+}
 function recordedCue(current,u){
  const e=recordedFrames.get(current);if(!e||!u)return null;
- const idx=battle.events?.indexOf(e)??-1;
- const prev=idx>0?battle.events[idx-1]?.state:idx===0?battle.opening:null;
+ const prev=previousState(current);
  const old=prev?.[u.team]?.find(x=>x.slot===u.slot);
  const next=e.state?.[u.team]?.find(x=>x.slot===u.slot);
  const newEffects=(next?.effects||[]).filter(x=>!(old?.effects||[]).some(y=>y.kind===x.kind&&Number(y.turns||0)>=Number(x.turns||0)&&Number(y.stacks||0)>=Number(x.stacks||0)));
@@ -660,7 +674,7 @@ function companions(ctx,u,now,pos,v){
  metrics.groups++;metrics.byAction[v.action]=(metrics.byAction[v.action]||0)+1;metrics.byFamily[f]=(metrics.byFamily[f]||0)+1;
 }
 function effectKind(v,f){
- const e=v.ev||{},rows=v.actor?displayHits(e):(v.rows||displayHits(e));
+ const e=v.ev||{},all=()=>insideCombatPaint&&combatPaintFrame?.current===e?paintHits(e,combatPaintFrame.now):displayHits(e),rows=v.actor?all():(v.rows||all());
  const damage=rows.filter(h=>hitRole(h)==='damage');
  if(rows.length&&!damage.length)return rows.some(h=>hitRole(h)==='heal')?'heal':'support';
  if(!rows.length&&!v.actor&&v.cue)return 'support';
@@ -881,9 +895,7 @@ coords=function(u){
 function battleSize(model,desktop,row){const f=model?.family||'',land=desktop&&battle?.mode!=='cltq'&&battle?.nlContentC?.kind!=='naval',scale=land?(f==='support'?1.06:1.12):1;return premiumArt.height(model,desktop,row)*scale;}
 // R1: troop silhouette strength follows recorded HP, never changes troops/HP.
 function identityFormation(points,u,v){
- const current=recordedFrames.get(v.ev),timeline=battle?.replay?battle.report?.events:battle?.events;
- const idx=current&&Array.isArray(timeline)?timeline.indexOf(current):-1;
- const before=idx>0?timeline[idx-1]?.state:idx===0?(battle?.replay?battle.report?.opening:battle?.opening):null;
+ const before=v.active?previousState(v.ev):null;
  const old=before?.[u.team]?.find(x=>x.slot===u.slot);
  // Do not remove figures before the actual contact. Preserve death poses.
  const hp=(v.active&&(v.elapsed<430||v.action==='disappear')&&old)?old.hp:u.hp;
@@ -897,7 +909,7 @@ function sourceSquadPosition(u,pos,v){
  const moving=v.actor&&['infantry','spear','cavalry'].includes(f)&&target&&v.elapsed>=170&&v.elapsed<940;
  if(moving){const end=coords(target),dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;const gap=paintDesktop()?(f==='spear'?132:f==='cavalry'?104:112):(f==='spear'?112:f==='cavalry'?76:94);const distance=Math.max(0,dist-gap);const q=clamp((v.elapsed-170)/260,0,1),back=clamp((940-v.elapsed)/290,0,1);// CE04: preserve the exact contact/return phases and travel distance;
  // use zero-velocity endpoints rather than snapping into the contact hold.
- const ease=x=>x*x*(3-2*x),approach=f==='spear'?ease(q):f==='cavalry'?ease(q):ease(q);
+ const ease=x=>x*x*(3-2*x),approach=f==='cavalry'?q*q*q*(10+q*(-15+6*q)):f==='spear'?ease(q):ease(q);
  const t=v.elapsed<430?approach:v.elapsed<650?1:ease(back);mx=dx/dist*distance*t;my=dy/dist*distance*t;}
  return {x:pos.x+mx,y:pos.y+my,moving:Boolean(moving&&v.elapsed<430)};
 }
@@ -1173,6 +1185,9 @@ premiumPreviewTimer=setInterval(premiumPaintHeroTroops,120);
 
 /* BT04–07: rendered troop coordinates and native hit receipt. */
 const btPositions=new WeakMap();
+// Read-only render coordinates used by native pointer acceptance. No unit
+// construction, target prediction or battle clock changes.
+window.__NL_BT_PICK_POINTS__=()=>[...(btPositions.get(battle)||[])].map(([key,p])=>({key,x:p.x,y:p.y-18}));
 window.__NL_BT_PICK__=(x,y)=>{
  if(!battle)return '';const rows=btPositions.get(battle);if(!rows)return '';
  let best='',distance=Infinity;
