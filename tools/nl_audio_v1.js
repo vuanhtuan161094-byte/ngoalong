@@ -48,6 +48,9 @@ const CUES={
  click:[{f:659,d:.055,a:.11,w:'sine'}],
  preview:[{f:392,d:.24,a:.22,w:'triangle'},{f:523,d:.3,a:.18,w:'sine',delay:.12},{f:784,d:.38,a:.12,w:'sine',delay:.25}],
  strike:[{f:196,d:.09,a:.17,w:'triangle',end:115},{f:392,d:.07,a:.06,w:'sine',delay:.025,end:290}],
+ ranged:[{f:950,d:.075,a:.07,w:'triangle',end:360},{f:270,d:.065,a:.08,w:'sine',delay:.025,end:155}],
+ skill:[{f:220,d:.12,a:.10,w:'triangle',end:440},{f:330,d:.19,a:.12,w:'sine',delay:.04,end:165}],
+ magic:[{f:392,d:.20,a:.08,w:'sine',end:660},{f:587,d:.21,a:.07,w:'triangle',delay:.045,end:330}],
  drum:[{f:92,d:.19,a:.32,w:'sine',end:48},{f:180,d:.08,a:.10,w:'triangle',end:85,delay:.075},{f:85,d:.14,a:.23,w:'sine',end:42,delay:.14}],
  shield:[{f:720,d:.16,a:.10,w:'triangle',end:460},{f:1120,d:.09,a:.065,w:'sine',delay:.015,end:840}],
  heal:[{f:523,d:.16,a:.12,w:'sine'},{f:659,d:.2,a:.1,w:'sine',delay:.09}],
@@ -57,7 +60,8 @@ const CUES={
 function play(kind='click'){
  if(settings.muted||settings.effects<=0||!ensure())return false;
  if(sourcePlay(kind))return true;
- try{const now=context.currentTime+.012,notes=CUES[kind]||CUES.click;
+ try{const fallback=/^hit\d+$/.test(kind)?'strike':({melee:'strike',ranged:'ranged',skill:'skill',magic:'magic'})[kind]||kind;
+ const now=context.currentTime+.012,notes=CUES[kind]||CUES[fallback]||CUES.click;
   for(const n of notes)tone(n.f,now+(n.delay||0),n.d,n.a,effectsBus,n.w,n.end||0);
   return true;
  }catch{return false;}
@@ -151,7 +155,8 @@ p2Perform=function(actor){
  if(!current||current!==battle||current.replay)return;
  const event=current.events?.[count];if(event&&current.current){
  const t=String(actor?.troop||actor?.type||''),k=String(event.kind||''),hits=event.hits||[];
- const cue=event.mode==='drum'||event.mode==='dancer'?'drum':hits.some(h=>h.heal||h.kind==='heal')?'heal':
+ const hasDamage=hits.some(h=>!h.heal&&h.kind!=='heal'&&Number(h.amount)>0),hasHeal=hits.some(h=>h.heal||h.kind==='heal');
+ const cue=event.mode==='drum'||event.mode==='dancer'?'drum':hasHeal&&!hasDamage?'heal':
   /magic|spell/i.test(k)||t==='strategist'?'magic':event.skill?'skill':t==='archer'?'ranged':'melee';
  // Synchronous skip/auto-resolution must not create a storm of sounds.
  const now=performance.now();if(now-lastEffectAt>=75){play(cue);lastEffectAt=now;}
