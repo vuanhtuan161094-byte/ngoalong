@@ -269,7 +269,12 @@ jobs:
           NL_TOTAL_VFX_GALLERY: ${{ contains(github.event.head_commit.message, '[total-vfx-gallery]') && '1' || '0' }}
           NL_VFX_OVERHAUL: ${{ contains(github.event.head_commit.message, '[vfx-overhaul]') && '1' || '0' }}
           NL_PREMIUM_VFX_MASTER: ${{ contains(github.event.head_commit.message, '[premium-vfx-master]') && '1' || '0' }}
-        run: python qa/nl_player_guide_browser.py
+        run: |
+          if [ "$NL_PREMIUM_VFX_MASTER" = "1" ] && ! command -v ffmpeg >/dev/null 2>&1; then
+            python -m pip install --disable-pip-version-check imageio-ffmpeg==0.6.0
+            python -c "import imageio_ffmpeg, subprocess; subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-version'], check=True)"
+          fi
+          python qa/nl_player_guide_browser.py
       - name: Retain CE exact-SHA visual and performance evidence
         if: ${{ always() && needs.changed_sources.outputs.scope == 'commercial-ce' }}
         uses: actions/upload-artifact@v4
