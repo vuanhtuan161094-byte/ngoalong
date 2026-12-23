@@ -157,8 +157,10 @@ def main():
           const extraSave=structuredClone(q.getGame());q.setGame(extraSave);
           const extraSaveOk=extraIds.every(id=>q.getGame().roster.includes(id)&&c.mobileHeroRecord(id)?.id===id.split('-').at(-1))&&q.getGame().version===5;
           q.setGame(heroBase);
-          [...document.querySelectorAll('.nav')].find(x=>x.textContent.includes('Trang Bị'))?.click();
-          document.querySelector('[data-nli-item-mode="wiki"]')?.click();
+          document.querySelector('.nav[data-tab="equipment"]')?.click();
+          // Enter the actual deferred warehouse before selecting its read-only Wiki.
+          document.querySelector('[data-nlux-item-route="warehouse"]')?.click();
+          document.querySelector('[data-nl-consumables-bridge] [data-nli-item-mode="wiki"]')?.click();
           const wikiResults=Number(document.querySelector('[data-nli-items-results]')?.getAttribute('data-nli-items-results'));
           const wikiPageCards=document.querySelectorAll('[data-nl-consumables-bridge] [data-nl-art-item]').length;
           document.querySelector('[data-nli-item-mode="bag"]')?.click();
@@ -200,7 +202,7 @@ def main():
             mobileItemGenericFallback:itemFallbackProbe?.ok&&itemFallbackProbe?.duplicateOpen&&itemFallbackProbe?.processed,
             mobileItemSourceExactBundlesRuntime:exactSourceItemPass,
             d03VoucherRuntime:!!d03VoucherRuntime,d03OwnedVoucherFloor,d03VoucherDiagnostics,
-            mobileItemCatalogueUI:wikiResults===746&&wikiPageCards===25,
+            mobileItemCatalogueUI:wikiResults===746&&wikiPageCards===24,
             towerPlanCoverage:planCoverage&&new Set(keys).size===480&&arcs.size===48&&styles.size===4&&planCounts&&planDiversity>=400,
             towerPlanDiversity:planDiversity>=400,
             towerBossRewards:plans.filter(p=>p.chapterBoss).length===48&&reward30.silver-reward29.silver>420&&reward30.soul>reward21.soul,
@@ -1041,7 +1043,9 @@ def main():
           document.querySelector('[data-nl-item-bridge] [data-nli-shop="1"]')?.click();
           const shopSearch=document.querySelector('[data-nl-item-bridge] [data-nli-search]');
           if(shopSearch){shopSearch.value='Thiết Kiếm';shopSearch.dispatchEvent(new InputEvent('input',{bubbles:true}));}
-          const shopItem=document.querySelector('[data-nl-item-bridge] [data-nl-art-item="mobile-vng-equipment-1"]');
+          // D09 renders an icon tile before the selected native transactional card.
+          document.querySelector('[data-nl-item-bridge] [data-d09-select="id:mobile-vng-equipment-1"]')?.click();
+          const shopItem=document.querySelector('[data-nl-item-bridge] article.nli-gear[data-nl-art-item="mobile-vng-equipment-1"]');
           const shopBalance=q.getGame().silver,shopCount=q.getGame().items.length;
           const shopPrice=shopItem?.innerText.includes('400 bạc');
           shopItem?.querySelector('[data-nli-action="buy"]')?.click();
@@ -1049,7 +1053,9 @@ def main():
           checks.mobileShopPurchase=!!shopPrice&&afterShop.silver===shopBalance-400&&
             afterShop.items.length===shopCount+1&&afterShop.items.some(x=>x.base==='mobile-vng-equipment-1')&&afterShop.version===5;
           document.querySelector('[data-nl-item-bridge] [data-nli-shop="0"]')?.click();
-          const ownedShopItem=document.querySelector('[data-nl-item-bridge] [data-nl-art-item="mobile-vng-equipment-1"]');
+          const purchased=afterShop.items.find(x=>x.base==='mobile-vng-equipment-1'&&!shopState.items.some(y=>String(y.uid)===String(x.uid)));
+          if(purchased)document.querySelector('[data-nl-item-bridge] [data-d09-select="uid:'+CSS.escape(String(purchased.uid))+'"]')?.click();
+          const ownedShopItem=purchased&&document.querySelector('[data-nl-item-bridge] article.nli-gear [data-nli-action="sell"][data-uid="'+CSS.escape(String(purchased.uid))+'"]')?.closest('article.nli-gear');
           const sellPrice=ownedShopItem?.innerText.includes('13 Bạc');
           ownedShopItem?.querySelector('[data-nli-action="sell"]')?.click();
           const afterSale=q.getGame();
