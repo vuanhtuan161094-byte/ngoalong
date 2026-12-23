@@ -296,6 +296,34 @@ def main():
         assert fresh.evaluate("window.__NL_PROGRESS_QA__.snapshot()")==boundary['snapshot']
         boundary['route']=verify_campaign_boundary(fresh)
         report['controlled_first_map']=boundary
+        # Explicit old-save migration: all five canonical clears AND the map's
+        # original settlement receipt must exist. Only XP may change.
+        migration=fresh.evaluate("""()=>{
+          const q=__P2_QA__,c=__NL_CONTENT_C_QA__,base=structuredClone(q.getGame()),map=c.map('wiki-map-1');
+          const wallet=g=>JSON.stringify({silver:g.silver,gold:g.gold,grain:g.grain,iron:g.iron,
+            merit:g.nlClassicA.merit,orders:g.nlClassicA.orders,clears:g.nlContentC.cleared,maps:g.nlContentC.mapsCleared,legacy:g.cleared});
+          const old=structuredClone(base),s=old.nlContentC;
+          s.cleared=Object.fromEntries(map.npcs.map(n=>[n.id,true]));s.mapsCleared={[map.id]:true};
+          s.mobileCommanderLevel=14;s.mobileCommanderXp=86;delete s.mobileChapterBridgeV1;delete s.mobileChapterBridgeMigration;
+          const partial=structuredClone(old);delete partial.nlContentC.cleared[map.npcs.at(-1).id];
+          q.setGame(partial);const partialState=c.state();
+          const high=structuredClone(old);high.nlContentC.mobileCommanderLevel=23;high.nlContentC.mobileCommanderXp=47;
+          q.setGame(high);const highState=c.state();
+          const before=wallet(old);q.setGame(old);const first=c.state(),after=q.getGame();
+          const next=c.nextNpc();q.persist();
+          return {partial:[partialState.mobileCommanderLevel,partialState.mobileCommanderXp],
+            high:[highState.mobileCommanderLevel,highState.mobileCommanderXp],
+            level:first.mobileCommanderLevel,xp:first.mobileCommanderXp,receipt:first.mobileChapterBridgeMigration,
+            walletUnchanged:before===wallet(after),next:next?.map.id,version:after.version};
+        }""")
+        assert migration['partial']==[14,86] and migration['high']==[23,47],migration
+        assert migration['level']==20 and migration['xp']==0 and migration['receipt']['amount']==1009,migration
+        assert migration['walletUnchanged'] and migration['next']=='wiki-map-2' and migration['version']==5,migration
+        fresh.reload(wait_until='domcontentloaded',timeout=180000)
+        reloaded=fresh.evaluate("""()=>{const s=__NL_CONTENT_C_QA__.state();return {level:s.mobileCommanderLevel,xp:s.mobileCommanderXp,receipt:s.mobileChapterBridgeMigration,next:__NL_CONTENT_C_QA__.nextNpc()?.map.id}}""")
+        assert reloaded=={k:migration[k] for k in ('level','xp','receipt','next')},reloaded
+        report['commercial_chapter_migration']=migration
+        print('PASS old Save exact chapter XP migration and reload',json.dumps(migration),flush=True)
         # Check all three adapters against one real catalogue and one debit.
         fresh.close()
         recruits=browser.new_page(viewport={'width':1280,'height':720})
@@ -584,9 +612,10 @@ def main():
                   const units=b.p.map(u=>({id:u.id,troop:u.nlArmyProfile?.id||null})),enemy=b.e.length,boss=!!b.nlContentC?.boss;
                   for(let i=0;i<1200&&!b.finished;i++)q.stepBattle();
                   const g=q.getGame(),silver=g.silver,grain=g.grain,merit=g.nlClassicA.merit,events=b.events?.length||0;
+                  const xpBefore=c.state(),nextBefore=c.nextNpc();
                   if(b.finished)q.finishBattle();
-                  const a=q.getGame();
-                  return {finished:!!b.finished,won:!!b.won,clear:c.state().cleared[id]===true,events,enemy,boss,units,orders:a.nlClassicA.orders,silver,grain,merit,duplicateSafe:a.silver===silver&&a.grain===grain&&a.nlClassicA.merit===merit,commander:c.state().mobileCommanderLevel,next:c.nextNpc()?.n.id||null};
+                  const a=q.getGame(),xpAfter=c.state();
+                  return {finished:!!b.finished,won:!!b.won,clear:xpAfter.cleared[id]===true,events,enemy,boss,units,orders:a.nlClassicA.orders,silver,grain,merit,duplicateSafe:a.silver===silver&&a.grain===grain&&a.nlClassicA.merit===merit&&xpBefore.mobileCommanderLevel===xpAfter.mobileCommanderLevel&&xpBefore.mobileCommanderXp===xpAfter.mobileCommanderXp,commander:xpAfter.mobileCommanderLevel,commanderXp:xpAfter.mobileCommanderXp,next:c.nextNpc()?.n.id||null,nextMap:c.nextNpc()?.map.id||null,chapterBridge:b.nlContentC?.mobileChapterBridge||null};
                 }""",target)
                 record['attempts'].append(out)
                 assert out['finished'] and out['events']>0 and out['duplicateSafe'],out
@@ -597,6 +626,7 @@ def main():
             report['d_mobile_chain']=sequence
             (OUT/'d-mobile-chain.json').write_text(json.dumps(sequence,indent=2))
             assert record['attempts'][-1]['won'] and record['attempts'][-1]['clear'],record
+        assert len(sequence)==4 and sequence[-1]['attempts'][-1]['commander']>=20 and sequence[-1]['attempts'][-1]['nextMap']=='wiki-map-2',sequence
         earned.wait_for_function("()=>{__NL_CITY_QA__.view();return !__NL_CITY_QA__.snapshot().construction}",timeout=75000,polling=500)
         promotion=earned.evaluate("""()=>{
           const q=window.__P2_QA__,c=window.__NL_CONTENT_C_QA__,a=window.__NL_CLASSIC_A2_QA__,tax=window.__NL_CLASSIC_A_QA__,p=window.__NL_PROGRESS_QA__;
