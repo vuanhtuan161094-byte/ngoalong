@@ -1476,10 +1476,14 @@ function btBind(root){
   const body=document.createElement('div');body.className='bt-unit-body';panel.append(close,body);
   const action=document.createElement('div');action.className='bt-action-receipt';wrap.append(panel);root.append(action);
   s={listeners,canvas,panel,body,action,hover:'',pinned:''};btStates.set(root,s);
-  listen(close,'click',()=>{s.pinned=s.hover='';btSync(root);});
+  listen(close,'click',()=>{s.pinned=s.hover='';canvas.style.cursor='';btSync(root);});
   listen(action,'click',e=>{if(e.target.closest?.('[data-bt-ce-history]'))btHistoryDialog();});
   const pick=e=>{const r=canvas.getBoundingClientRect(),w=1056,h=480,scale=Math.min(r.width/w,r.height/h);if(!scale)return '';return window.__NL_BT_PICK__?.((e.clientX-r.left-(r.width-w*scale)/2)/scale,(e.clientY-r.top-(r.height-h*scale)/2)/scale)||'';};
-  listen(canvas,'pointermove',e=>{const key=pick(e);if(s.hover!==key){s.hover=key;canvas.style.cursor=key?'pointer':'';btSync(root);}});
+  // Entering a different squad directly after closing an inspector must
+  // refresh selection even if the previous pointer was on an overlay.
+  const hoverCanvas=e=>{const key=pick(e);if(s.hover!==key||s.panel.hidden&&key){s.hover=key;canvas.style.cursor=key?'pointer':'';btSync(root);}};
+  listen(canvas,'pointerenter',hoverCanvas);
+  listen(canvas,'pointermove',hoverCanvas);
   listen(canvas,'pointerleave',()=>{s.hover='';btSync(root);});
   listen(canvas,'click',e=>{const k=pick(e);s.pinned=s.pinned===k?'':k;s.hover='';btSync(root);});
   listen(root,'pointerover',e=>{const x=e.target.closest?.('.nl-battle-hero-tile[data-bt-key]');if(x){s.hover=x.dataset.btKey;btSync(root);}});
