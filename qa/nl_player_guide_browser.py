@@ -545,6 +545,80 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             browser.close()
     raise SystemExit(0)
 
+if os.environ.get("NL_COMBAT_FINALE") == "1":
+    # Focused owner-playtest closure: real Canvas pointer events, then a
+    # naturally resolved battle. No production formula or saved fixture change.
+    from time import monotonic
+    receipt={"status":"FAIL","picks":{},"pageErrors":[]}
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+        clip=None
+        try:
+            clip,opening=open_combat_5v5(browser,record_video_dir=OUT/"ce-video")
+            receipt["opening"]=opening
+            clip.wait_for_function("()=>__NL_BT_PICK_POINTS__().length>=10",timeout=30000)
+            panel=clip.locator(".bt-unit-inspector")
+            for team in ("p","e"):
+                match=None
+                for attempt in range(12):
+                    points=clip.evaluate("""team=>{const c=document.querySelector('#battle-canvas'),r=c.getBoundingClientRect(),s=Math.min(r.width/1056,r.height/480);return __NL_BT_PICK_POINTS__().filter(p=>p.key.startsWith(team+':')).map(p=>{const x=r.left+(r.width-1056*s)/2+p.x*s,y=r.top+(r.height-480*s)/2+p.y*s;return {...p,x,y,onCanvas:document.elementFromPoint(x,y)===c,hit:__NL_BT_PICK__(p.x,p.y)}})}""",team)
+                    for pt in points:
+                        if not pt["onCanvas"] or pt["hit"]!=pt["key"]:continue
+                        clip.mouse.move(pt["x"],pt["y"])
+                        if not panel.is_visible() or panel.get_attribute("data-bt-key")!=pt["key"]:continue
+                        clip.mouse.click(pt["x"],pt["y"])
+                        if panel.get_attribute("data-bt-pinned")=="true" and panel.get_attribute("data-bt-key")==pt["key"]:
+                            match=pt;break
+                        if panel.is_visible() and panel.get_attribute("data-bt-pinned")=="true":panel.locator(".bt-close").click()
+                    if match:break
+                    clip.mouse.move(0,0);clip.wait_for_timeout(100)
+                assert match,(team,"actual canvas pointer did not select",points)
+                name=panel.locator("[data-bt-troop-name]").get_attribute("data-bt-troop-name")
+                identity=clip.evaluate("""key=>{const [t,s]=key.split(':'),u=__P2_QA__.debugBattle()[t].find(x=>String(x.slot)===s);return {hero:u.name||u.id,nativeName:u.nlMobileElite?.name||u.nlMobileTroop?.name||u.nlClassicWebName||null,family:u.troop,display:__NL_BT_TROOP_NAME__(u)}}""",match["key"])
+                assert name and name!="Chưa rõ" and name==identity["display"],(name,identity)
+                aliases={"Bộ":"Bộ binh","Kỵ":"Kỵ binh","Cung":"Cung binh","Thương":"Thương binh","Mưu":"Mưu sĩ","Trống":"Cổ Vũ Sĩ","Vũ":"Vũ Nữ"}
+                if identity["nativeName"]:assert name==aliases.get(identity["nativeName"],identity["nativeName"]),(name,identity)
+                assert identity["hero"] in panel.inner_text()
+                receipt["picks"][team]={"key":match["key"],"troop":name,"identity":identity}
+                clip.screenshot(path=str(OUT/("CE-troop-"+team+".png")))
+                panel.locator(".bt-close").click();clip.mouse.move(0,0)
+            # Begin a separate short native encounter with the earned-power
+            # fixture roster. The actual scheduler resolves every action.
+            # Do not call finishBattle, skipBattle, stepBattle or modify HP.
+            ending=clip.evaluate("""()=>{const q=__P2_QA__;q.closeBattle('city');q.beginBattle(1,'campaign');const b=q.debugBattle();return b?{stage:b.stage,p:b.p.length,e:b.e.length}:null}""")
+            assert ending and ending["stage"]==1 and ending["p"]>0 and ending["e"]>0,ending
+            receipt["endingFixture"]=ending
+            clip.wait_for_function("()=>__P2_QA__.debugBattle()?.finished && __NL_BATTLE_FINAL_PRESENTING__()",timeout=120000)
+            settled=clip.evaluate("""()=>{const b=__P2_QA__.debugBattle(),r=document.querySelector('#battle-result');return {won:b.won,aliveP:b.p.filter(u=>u.hp>0).length,aliveE:b.e.filter(u=>u.hp>0).length,events:b.events.length,reportId:b.report?.id,save:__P2_QA__.getGame().version,hidden:!!r&&getComputedStyle(r).display==='none',at:performance.now(),actionTime:b.current?.time,lastHits:b.events.at(-1)?.hits?.length||0}}""")
+            assert settled["won"] and settled["aliveE"]==0 and settled["aliveP"]>0 and settled["hidden"] and settled["lastHits"]>0 and settled["reportId"] and settled["save"]==5,settled
+            receipt["settled"]=settled
+            clip.wait_for_function("""()=>{const b=__P2_QA__.debugBattle();return __NL_BATTLE_FINAL_PRESENTING__()&&performance.now()-b.current.time>=Math.max(1000,__NL_R51_FINAL_DURATION__?.()||0)+100}""",timeout=5000)
+            clip.screenshot(path=str(OUT/"CE-final-defeated.png"))
+            banner=clip.locator(".nlh-battle-finale[data-result=win] strong")
+            banner.wait_for(state="visible",timeout=5000)
+            assert banner.inner_text()=="CHIẾN THẮNG"
+            receipt["banner"]=clip.evaluate("""()=>({at:performance.now(),hidden:getComputedStyle(document.querySelector('#battle-result')).display==='none',events:__P2_QA__.debugBattle().events.length})""")
+            assert receipt["banner"]["hidden"] and receipt["banner"]["events"]==settled["events"]
+            clip.screenshot(path=str(OUT/"CE-final-victory.png"))
+            clip.locator("#battle-result .result-box").wait_for(state="visible",timeout=5000)
+            revealed=clip.evaluate("""()=>{const b=__P2_QA__.debugBattle();return {at:performance.now(),events:b.events.length,reportId:b.report?.id,save:__P2_QA__.getGame().version,holds:__NL_BATTLE_FINAL_PRESENTING__(),title:document.querySelector('#battle-result .win')?.textContent}}""")
+            assert revealed["events"]==settled["events"] and revealed["reportId"]==settled["reportId"] and revealed["save"]==5 and not revealed["holds"] and revealed["title"]=="CHIẾN THẮNG",revealed
+            receipt["revealed"]=revealed
+            clip.screenshot(path=str(OUT/"CE-final-rewards.png"))
+            assert not errors,errors
+            receipt["status"]="PASS"
+        finally:
+            receipt["pageErrors"]=errors[:]
+            if clip:
+                if receipt["status"]!="PASS":
+                    try:clip.screenshot(path=str(OUT/"CE-finale-failure.png"))
+                    except Exception as e:receipt["screenshotError"]=str(e)
+                clip.context.close()
+            (OUT/"ce-finale-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+            print("CE_OWNER_COMBAT "+json.dumps(receipt,ensure_ascii=False),flush=True)
+            browser.close()
+    raise SystemExit(0)
+
 if os.environ.get("NL_RELEASE_PICK_ONLY") == "1":
     # Recheck the unresolved CE pointer gate using the existing native fixture.
     # No extra performance recording or forced actions.
