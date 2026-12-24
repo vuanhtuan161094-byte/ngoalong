@@ -514,6 +514,11 @@ jobs:
         if: ${{ !cancelled() && (needs.changed_sources.outputs.scope == 'broad' || (needs.changed_sources.outputs.scope == 'b03-ui' && !contains(github.event.head_commit.message, '[b03-label-only]'))) && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
           python qa/nl_player_guide_browser.py
+      - name: Commercial release native two-side selection and final blow
+        if: ${{ !cancelled() && github.ref == 'refs/heads/commercial/total-overhaul-v1' && needs.changed_sources.outputs.scope == 'broad' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
+        env:
+          NL_COMBAT_FINALE: '1'
+        run: python qa/nl_player_guide_browser.py
       - name: Equipment and personal weapon exact art
         if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'broad' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         run: |
