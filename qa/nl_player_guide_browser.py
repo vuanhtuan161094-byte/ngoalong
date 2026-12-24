@@ -545,6 +545,50 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             browser.close()
     raise SystemExit(0)
 
+if os.environ.get("NL_RELEASE_PICK_ONLY") == "1":
+    # Recheck the unresolved CE pointer gate using the existing native fixture.
+    # No extra performance recording or forced actions.
+    out=ROOT/"qa/commercial-targeted";out.mkdir(parents=True,exist_ok=True)
+    receipt={"status":"FAIL","attempts":[],"pageErrors":[]}
+    with sync_playwright() as p:
+        browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+        clip=None
+        try:
+            clip,opening=open_combat_5v5(browser)
+            receipt["opening"]=opening
+            clip.wait_for_function("()=>__P2_QA__.debugBattle()?.events?.length>=3",timeout=30000)
+            panel=clip.locator(".bt-unit-inspector")
+            for attempt in range(12):
+                # Record all actual rendered enemy centres, including what
+                # element receives the pointer; do not bypass overlays.
+                trial=clip.evaluate("""()=>{const c=document.querySelector('#battle-canvas'),r=c.getBoundingClientRect(),scale=Math.min(r.width/1056,r.height/480);return {rect:{x:r.x,y:r.y,w:r.width,h:r.height},backing:[c.width,c.height],fit:getComputedStyle(c).objectFit,points:window.__NL_BT_PICK_POINTS__().filter(p=>p.key.startsWith('e:')&&p.x>=580).sort((a,b)=>b.x-a.x).map(p=>{const x=r.left+(r.width-1056*scale)/2+p.x*scale,y=r.top+(r.height-480*scale)/2+p.y*scale,el=document.elementFromPoint(x,y);return {key:p.key,x,y,pick:window.__NL_BT_PICK__(p.x,p.y),target:el?.tagName,elementId:el?.id,elementClass:String(el?.className||''),onCanvas:el===c}})}}""")
+                receipt["attempts"].append(trial)
+                for pt in trial["points"]:
+                    if pt["pick"]!=pt["key"] or not pt["onCanvas"]:continue
+                    clip.mouse.move(pt["x"],pt["y"])
+                    if not panel.is_visible() or panel.get_attribute("data-bt-key")!=pt["key"]:continue
+                    clip.mouse.click(pt["x"],pt["y"])
+                    if panel.get_attribute("data-bt-pinned")=="true" and panel.get_attribute("data-bt-key")==pt["key"]:
+                        receipt["enemy"]=pt["key"]
+                        break
+                    if panel.is_visible():panel.locator(".bt-close").click()
+                if receipt.get("enemy"):break
+                clip.mouse.move(0,0)
+                clip.wait_for_timeout(150)
+            assert receipt.get("enemy"),"No actual enemy canvas pointer selection; see retained point and hit diagnostics"
+            assert not errors,errors
+            receipt["status"]="PASS"
+        finally:
+            receipt["pageErrors"]=errors[:]
+            if clip:
+                try:clip.screenshot(path=str(out/"CE-enemy-pick.png"))
+                except Exception as e:receipt["screenshotError"]=str(e)
+                clip.context.close()
+            (out/"CE-enemy-pick-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
+            print("CE_ENEMY_PICK "+json.dumps(receipt,ensure_ascii=False),flush=True)
+            browser.close()
+    raise SystemExit(0)
+
 if os.environ.get("NL_COMBAT_EXPERIENCE") == "1":
     # One native 5v5 fixture: record visual evidence separately from timing.
     # No forced action or test-only effects; the native scheduler owns the fight.
