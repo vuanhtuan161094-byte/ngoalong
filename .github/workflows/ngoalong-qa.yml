@@ -262,7 +262,7 @@ jobs:
             python -m playwright install --with-deps chromium
           fi
       - name: CE native 5v5 battle intelligence and Golden Master candidate
-        if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'commercial-ce' && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
+        if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'commercial-ce' && !contains(github.event.head_commit.message, '[commercial-ui-art]') && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
         env:
           NL_COMBAT_EXPERIENCE: ${{ (contains(github.event.head_commit.message, '[skill-preview]') || contains(github.event.head_commit.message, '[total-vfx-gallery]')) && '0' || '1' }}
           NL_SKILL_PREVIEW: ${{ contains(github.event.head_commit.message, '[skill-preview]') && '1' || '0' }}
@@ -278,6 +278,17 @@ jobs:
             python -c "import imageio_ffmpeg, subprocess; subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), '-version'], check=True)"
           fi
           python qa/nl_player_guide_browser.py
+      - name: Retrieve immutable accepted management-art baseline
+        if: ${{ !cancelled() && needs.changed_sources.outputs.scope == 'commercial-ce' && contains(github.event.head_commit.message, '[commercial-ui-art]') && steps.canonical_build.outcome == 'success' && steps.browser_deps.outcome == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-canonical-input-74d358b4e6291347b50821d40a66a96ee44aaf15
+          run-id: 51499047701
+          github-token: ${{ github.token }}
+          path: qa/management-baseline
+      - name: Management art exact before-after native screenshots
+        if: ${{ success() && needs.changed_sources.outputs.scope == 'commercial-ce' && contains(github.event.head_commit.message, '[commercial-ui-art]') }}
+        run: python qa/nl_ui_runtime_delivery.py --html index.html --management-baseline qa/management-baseline/index.html --out qa/player-guide-runtime/ce-management-art
       - name: Retain CE exact-SHA visual and performance evidence
         if: ${{ always() && needs.changed_sources.outputs.scope == 'commercial-ce' }}
         uses: actions/upload-artifact@v4
@@ -288,6 +299,7 @@ jobs:
             qa/player-guide-runtime/ce-*.json
             qa/player-guide-runtime/ce-video/
             qa/player-guide-runtime/ce-vfx-masters/
+            qa/player-guide-runtime/ce-management-art/
             qa/player-guide-runtime/combat-5v5.png
             qa/commit-sha.txt
             qa/index-sha256.txt
