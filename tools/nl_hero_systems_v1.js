@@ -406,8 +406,8 @@ function nlhC05SourceWeapon(id){
   '<section class="rc-c05-passives"><header><b>Hiệu ứng theo bậc</b><small>'+on+'/'+tiers.length+' mở</small></header>'+
   (next?'<div class="rc-c05-highlight"><small>MỐC TIẾP · '+hsEsc(next.source)+'★</small><b>'+hsEsc(next.name)+'</b><p>'+hsEsc(next.desc)+'</p></div>':'<div class="rc-c05-highlight"><b>'+(tiers.length?'Đã mở hết mốc nguồn':'Không có mốc hiệu ứng nguồn')+'</b></div>')+
   (tiers.length?'<details class="rc-c05-tierlist"><summary>Toàn bộ '+tiers.length+' mốc bậc</summary><div>'+effects+'</div></details>':'')+'<details class="rc-c05-materials"><summary>Nguyên liệu trong kho</summary>'+nlhMaterialsBar()+'</details></section></div>'+
-  '<footer class="rc-c05-footer"><div class="rc-c05-fee"><small>PHÍ NÂNG · MÔ PHỎNG</small><b>'+(q?hsEsc(nlhCostText(q.currency,q.materials)):'Đã tối đa')+'</b><span>Tinh Thiết: '+nlhFmt(core)+'/'+nlhFmt(q?.materials.weaponCore||0)+'</span></div><div class="rc-c05-controls">'+action+'<small>'+hsEsc(reason)+'</small></div></footer>'+
-  '<details class="rc-d-source"><summary>Nguồn &amp; quy tắc</summary><p>Tên, chỉ số và bậc: nguồn. Mở khóa, phí, P2: mô phỏng. Mô tả chưa nối P2 không cộng thêm hiệu ứng.</p></details></section>';
+  '<footer class="rc-c05-footer"><div class="rc-c05-fee"><small>PHÍ NÂNG CẤP</small><b>'+(q?hsEsc(nlhCostText(q.currency,q.materials)):'Đã tối đa')+'</b><span>Tinh Thiết: '+nlhFmt(core)+'/'+nlhFmt(q?.materials.weaponCore||0)+'</span></div><div class="rc-c05-controls">'+action+'<small>'+hsEsc(reason)+'</small></div></footer>'+
+  '</section>';
 }
 function nlhC05Audit(id){
  const record=nlhSourceRecord(id),w=nlhSourceWeapon(id),quote=w?nlhSourceQuote(id,'weapon',w.name):null;
@@ -449,17 +449,17 @@ function nlhC06Panel(id){
  const reason=!open?'Mở sau ải '+gate:battle?'Không nâng trong trận':!quote?'Cấp tối đa':!affordable?'Thiếu tài nguyên':'Đủ điều kiện';
  const button=quote?'<button type="button" class="nlh-button rc-c06-upgrade" data-nlh-action="upgrade" data-nlh-system="inheritance" '+(!eligible?'disabled':'')+'>Nâng cấp</button>':'<b>Đã tối đa</b>';
  return '<section class="rc-c06-shell" data-c06-hero="'+hsEsc(id)+'" data-c06-source-id="'+hsEsc(nlhSourceRecord(id)?.id||'')+'" data-c06-name="'+hsEsc(name)+'" data-c06-mode="'+(sourced?'source':'simulated')+'" data-c06-rank="'+rank+'" data-c06-cap="'+cap+'" data-c06-stage="'+stage+'" data-c06-need="'+gate+'" data-c06-open="'+(open?'1':'0')+'" data-c06-pay="'+(affordable?'1':'0')+'" data-c06-silver="'+(quote?.silver||0)+'" data-c06-merit="'+(quote?.merit||0)+'" data-c06-seal="'+(mats?.inheritanceSeal||0)+'">'+
- '<header class="rc-c06-head"><div><small>'+(sourced?'ẤN KẾ THỪA · CHIÊU THỨC NGUỒN':'ẤN KẾ THỪA · MÔ PHỎNG')+'</small><h3>'+hsEsc(name)+'</h3><p>'+hsEsc(nlhHero(id).name)+' · '+(sourced?'Mô tả theo cấp từ Wiki Mobile':'Chưa có mô tả ấn riêng trong nguồn')+'</p></div><strong>'+rank+'<small>/'+cap+'</small></strong></header>'+
+ '<header class="rc-c06-head"><div><small>'+(sourced?'ẤN KẾ THỪA':'ẤN KẾ THỪA')+'</small><h3>'+hsEsc(name)+'</h3><p>'+hsEsc(nlhHero(id).name)+' · '+(sourced?'Hiệu lực theo cấp':'Hiệu lực ấn')+'</p></div><strong>'+rank+'<small>/'+cap+'</small></strong></header>'+
  '<div class="rc-c06-track" aria-label="Lộ trình Ấn Kế Thừa">'+steps+'</div>'+
  '<div class="rc-c06-columns"><section class="rc-c06-skills"><header><b>Nội tại đang dùng</b><small>'+(rank?'Lv '+rank:'Chưa kích hoạt')+'</small></header>'+
  '<article class="rc-c06-current"><small>HIỆU ỨNG HIỆN TẠI</small><p>'+hsEsc(current)+'</p></article>'+
  '<article class="rc-c06-next"><small>'+(quote?'CẤP KẾ · LV '+next:'TRẠNG THÁI')+'</small><p>'+hsEsc(nextDesc)+'</p></article></section>'+
- '<aside class="rc-c06-side"><header><b>Điều kiện & P2</b><small>'+(sourced?'NGUỒN + ADAPTER':'MÔ PHỎNG')+'</small></header>'+
+ '<aside class="rc-c06-side"><header><b>Điều kiện</b><small>'+(sourced?'NỘI TẠI':'MÔ PHỎNG')+'</small></header>'+
  '<div class="rc-c06-gate" data-c06-gate="'+(stage>=gate?'open':'locked')+'"><b>Mốc chiến dịch '+gate+'</b><span>Đang ở ải '+stage+' · '+(open?'Đã mở':'Chưa mở')+'</span></div>'+
  '<div class="rc-c06-p2"><small>NỘI TẠI P2</small><b>'+(sourced?(p2?'Có mô tả nội tại':'Chưa kích hoạt'):(rank?'Cộng chỉ số':'Chưa nâng'))+'</b><p>'+hsEsc(p2Text)+'</p></div>'+
  '<details class="rc-c06-levels"><summary>Xem đủ '+cap+' mô tả cấp</summary><div>'+list+'</div></details>'+
  '<details class="rc-c06-materials"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details></aside></div>'+
- '<footer class="rc-c06-foot"><div class="rc-c06-price"><small>CHI PHÍ MÔ PHỎNG</small><b>'+(quote?hsEsc(nlhCostText(quote,mats)):'Đã đạt giới hạn')+'</b><span>Ấn Kế Thừa: '+nlhFmt(nlhsState().materials.inheritanceSeal||0)+' / '+nlhFmt(mats?.inheritanceSeal||0)+'</span></div><div class="rc-c06-action">'+button+'<small>'+hsEsc(reason)+'</small></div></footer>'+
+ '<footer class="rc-c06-foot"><div class="rc-c06-price"><small>CHI PHÍ NÂNG CẤP</small><b>'+(quote?hsEsc(nlhCostText(quote,mats)):'Đã đạt giới hạn')+'</b><span>Ấn Kế Thừa: '+nlhFmt(nlhsState().materials.inheritanceSeal||0)+' / '+nlhFmt(mats?.inheritanceSeal||0)+'</span></div><div class="rc-c06-action">'+button+'<small>'+hsEsc(reason)+'</small></div></footer>'+
  '<details class="rc-d-source"><summary>Nguồn &amp; quy tắc</summary><p>'+hsEsc(note)+'</p></details></section>';
 }
 function nlhC06Audit(id){
@@ -502,11 +502,11 @@ function nlhC07Panel(id){
  '<header class="rc-c07-head"><div><small>MỆNH CÁCH · CHỈ SỐ MOBILE NGUỒN</small><h3>'+hsEsc(o.name)+'</h3><p>'+hsEsc(nlhHero(id).name)+' · '+opts.length+' lựa chọn theo ID tướng</p></div><strong>'+rank+'<small>/10</small></strong></header>'+
  '<div class="rc-c07-choices">'+choices+'</div><div class="rc-c07-track" aria-label="Mười bậc Mệnh Cách">'+steps+'</div>'+
  '<div class="rc-c07-main"><section class="rc-c07-stats"><header><b>Thuộc tính Mệnh Cách</b><small>Hiện tại / cấp tiếp</small></header><div class="rc-c07-statlist">'+rows+'</div></section>'+
- '<aside class="rc-c07-side"><header><b>Điều kiện & P2</b><small>'+(equipped?'ĐANG TRANG BỊ':'XEM TRƯỚC')+'</small></header>'+
+ '<aside class="rc-c07-side"><header><b>Điều kiện</b><small>'+(equipped?'ĐANG TRANG BỊ':'XEM TRƯỚC')+'</small></header>'+
  '<div class="rc-c07-gates"><div class="'+(opened?'met':'')+'"><b>Chiến dịch '+need+'</b><small>Đã vượt '+camp+' ải</small></div><div class="'+(commander>=city?'met':'')+'"><b>Chỉ huy đại diện '+city+'</b><small>Hiện tại '+commander+'</small></div></div>'+
  '<div class="rc-c07-p2"><small>Hiệu lực chiến đấu</small><b>'+(equipped?'Đang áp dụng chỉ số nguồn':'Chưa áp dụng lựa chọn này')+'</b><p>'+(equipped?'Chỉ số của cấp '+rank+' đi qua adapter nlhSourceModifiers; các nhãn chưa nhận dạng không tạo thêm sát thương.':'Chỉ xem trước không đổi Save hoặc sức mạnh. Nâng cấp sẽ tự trang bị Mệnh Cách này.')+'</p></div>'+
  '<details class="rc-c07-resources"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details></aside></div>'+
- '<footer class="rc-c07-foot"><div class="rc-c07-price"><small>PHÍ NÂNG · MÔ PHỎNG</small><b>'+hsEsc(price)+'</b><span>Đá Tôi Luyện '+nlhFmt(mat.temperingStone||0)+'/'+nlhFmt(q?.materials.temperingStone||0)+' · Ngọc '+nlhFmt(mat.destinyJade||0)+'/'+nlhFmt(q?.materials.destinyJade||0)+'</span></div><div class="rc-c07-actions">'+upgrade+equip+'<small>'+hsEsc(reason)+'</small></div></footer>'+
+ '<footer class="rc-c07-foot"><div class="rc-c07-price"><small>PHÍ NÂNG CẤP</small><b>'+hsEsc(price)+'</b><span>Đá Tôi Luyện '+nlhFmt(mat.temperingStone||0)+'/'+nlhFmt(q?.materials.temperingStone||0)+' · Ngọc '+nlhFmt(mat.destinyJade||0)+'/'+nlhFmt(q?.materials.destinyJade||0)+'</span></div><div class="rc-c07-actions">'+upgrade+equip+'<small>'+hsEsc(reason)+'</small></div></footer>'+
  '<details class="rc-d-source"><summary>Nguồn &amp; quy tắc</summary><p>SOURCE: tên, loại và chuỗi chỉ số 10 cấp. SIMULATED: phí/ải 24. Cổng cấp 400 dùng Chỉ huy đại diện offline; chỉ Mệnh Cách trang bị tác động P2.</p></details></section>';
 }
 function nlhC07Fallback(id){
@@ -515,7 +515,7 @@ function nlhC07Fallback(id){
  const steps=Array.from({length:cap},(_,i)=>'<span class="rc-c07-step '+(i+1<=level?'done':i+1===next?'next':'locked')+'">'+(i+1)+'</span>').join('');
  const eligible=!!d.destinyId&&nlhIsOpen('destiny')&&!battle&&next<=cap&&nlhCanPay(nlhCurrency(next,'destiny'),nlhMaterialCost(next,'destiny'));
  const action=d.destinyId&&next<=cap?'<button class="nlh-button rc-c07-upgrade" data-nlh-action="upgrade" data-nlh-system="destiny" '+(!eligible?'disabled':'')+'>Nâng cấp Lv '+next+'</button>':'<span class="rc-c07-equipped">'+(d.destinyId?'Đã tối đa':'Chưa chọn hướng')+'</span>';
- return '<section class="rc-c07-shell rc-c07-fallback" data-c07-mode="simulated" data-c07-hero="'+hsEsc(id)+'"><header class="rc-c07-head"><div><small>MỆNH CÁCH · MÔ PHỎNG</small><h3>Ba hướng Thiên Mệnh</h3><p>'+hsEsc(nlhHero(id).name)+' · không có Mệnh Cách nguồn theo ID</p></div><strong>'+level+'<small>/'+cap+'</small></strong></header><div class="rc-c07-choices">'+choices+'</div><div class="rc-c07-track">'+steps+'</div><div class="rc-c07-fallback-copy"><b>Lộ trình mô phỏng của dự án</b><p>Chọn một trong ba hướng Chiến · Thủ · Mưu. Chỉ hướng đang trang bị có hiệu lực, không cộng dồn ba hướng.</p><p>Điều kiện sau ải 24, mọi cấp, giá và công thức +Công/+HP/+Thủ là mô phỏng; không phải dữ liệu gốc Mobile.</p></div><footer class="rc-c07-foot"><div class="rc-c07-price"><small>PHÍ NÂNG · MÔ PHỎNG</small><b>'+hsEsc(quote)+'</b></div><div class="rc-c07-actions">'+action+'</div></footer><details class="rc-c07-resources"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details><small class="rc-c07-note">Không gán ảnh hoặc chỉ số Mệnh Cách Mobile khi nguồn không có hồ sơ.</small></section>';
+ return '<section class="rc-c07-shell rc-c07-fallback" data-c07-mode="simulated" data-c07-hero="'+hsEsc(id)+'"><header class="rc-c07-head"><div><small>MỆNH CÁCH</small><h3>Ba hướng Thiên Mệnh</h3><p>'+hsEsc(nlhHero(id).name)+'</p></div><strong>'+level+'<small>/'+cap+'</small></strong></header><div class="rc-c07-choices">'+choices+'</div><div class="rc-c07-track">'+steps+'</div><div class="rc-c07-fallback-copy"><b>Lộ trình mô phỏng của dự án</b><p>Chọn một trong ba hướng Chiến · Thủ · Mưu. Chỉ hướng đang trang bị có hiệu lực, không cộng dồn ba hướng.</p><p>Điều kiện sau ải 24, mọi cấp, giá và công thức +Công/+HP/+Thủ là mô phỏng; không phải dữ liệu gốc Mobile.</p></div><footer class="rc-c07-foot"><div class="rc-c07-price"><small>PHÍ NÂNG CẤP</small><b>'+hsEsc(quote)+'</b></div><div class="rc-c07-actions">'+action+'</div></footer><details class="rc-c07-resources"><summary>Nguyên liệu đang có</summary>'+nlhMaterialsBar()+'</details><small class="rc-c07-note">Không gán ảnh hoặc chỉ số Mệnh Cách Mobile khi nguồn không có hồ sơ.</small></section>';
 }
 function nlhC07Audit(id){
  const opts=nlhSourceOptions(id),s=opts.length?(opts.find(x=>x.name===nlhC07Preview.get(id))||opts.find(x=>x.name===nlhSourceProgress(id).destiny)||opts[0]):null;
@@ -750,7 +750,7 @@ function nlhPremiumStage(system,id,stats=null){
  const h=nlhHero(id),a=nlhArt(id),troop=nlhCurrentTroop(id);
  const previewTroop=system==='troops'&&typeof window.__NL_HERO_TROOP_PREVIEW__==='function'?window.__NL_HERO_TROOP_PREVIEW__(id):null;
  const names={troops:previewTroop?.name||troop.name,commander:'Chỉ huy cá nhân',specialWeapon:nlhSourceWeapon(id)?.name||'Bảo binh bản mệnh',inheritance:nlhSourceSeal(id)?.name||'Dấu ấn truyền thừa',destiny:nlhSourceProgress(id).destiny||'Thiên mệnh',equipment:'Bộ trang bị',formation:'Trận đồ',rewards:'Chiến công',recruit:'Tửu quán'};
- const subtitles={troops:'Đội hình và chủng quân',commander:'Chỉ huy · mô phỏng',specialWeapon:'Vũ khí đặc biệt',inheritance:'Ấn Kế Thừa',destiny:'Mệnh Cách',equipment:'Trang bị võ tướng',formation:'Bày trận',rewards:'Thưởng phát triển',recruit:'Chiêu mộ võ tướng'};
+ const subtitles={troops:'Đội hình và chủng quân',commander:'Chỉ huy',specialWeapon:'Vũ khí đặc biệt',inheritance:'Ấn Kế Thừa',destiny:'Mệnh Cách',equipment:'Trang bị võ tướng',formation:'Bày trận',rewards:'Thưởng phát triển',recruit:'Chiêu mộ võ tướng'};
  const name=names[system]||SYS[system]?.label||h.name;
  const level=system==='specialWeapon'&&nlhSourceWeapon(id)?nlhSourceProgress(id).weapon:system==='destiny'&&nlhSourceProgress(id).destiny?nlhSourceRank(id,nlhSourceProgress(id).destiny):nlhLevel(system,id);
  const fast=nlhFastArt(system,id,name);
@@ -1084,7 +1084,7 @@ function nlhB04UnownedPopup(h,hero,labels,status,current,cost){
      '<div class="rc-b04-price"><span>Chi phí</span><b data-rc-b04-price="1">'+hsEsc(price)+'</b></div></section>'+
     '<div class="rc-b04-disclosures">'+
      '<details name="b04-detail" class="rc-b04-section rc-b04-skill"><summary>Xem chiến pháp</summary><div class="rc-b04-disclosure-body">'+nlhUXSkillMarkup(h.id)+'</div></details>'+
-     '<details name="b04-detail" class="rc-b04-section"><summary>Chỉ số & nguồn dữ liệu</summary><div class="rc-b04-disclosure-body"><div class="rc-b04-stats">'+stats+'</div><p class="rc-b04-provenance">'+hsEsc(sourceComment)+'</p></div></details>'+
+     '<details name="b04-detail" class="rc-b04-section"><summary>Chỉ số</summary><div class="rc-b04-disclosure-body"><div class="rc-b04-stats">'+stats+'</div></div></details>'+
     '</div>'+
    '</div>'+
    '<footer class="rc-b04-actions"><button type="button" class="nlh-button rc-detail-button" data-rc-tavern-close="1">Quay lại</button>'+
@@ -1356,25 +1356,25 @@ window.__NL_BATTLE_HERO_ART_ID__=u=>nlhBattlePortraitId(u,u?.team==='e');
    RNG, Save transaction or action clock. Cast descriptors observed in P2. */
 const btSkills=new WeakMap(),btPreviews=new WeakMap(),btStates=new WeakMap();
 const btKey=u=>u?u.team+':'+u.slot:'';
-const btPattern=p=>({single:'Đơn mục tiêu',double:'Hai đòn (P2)',row:'Cùng hàng màn hình',column:'Cùng cột màn hình',all:'Toàn phe',back:'Hậu quân (adapter)',heal:'Hồi phục đồng minh',morale:'Hỗ trợ sĩ khí'})[p]||'Chưa xác minh';
+const btPattern=p=>({single:'Đơn mục tiêu',double:'Hai đòn',row:'Theo hàng ngang',column:'Theo hàng dọc',all:'Toàn phe',back:'Hậu quân',heal:'Hồi phục đồng minh',morale:'Hỗ trợ sĩ khí'})[p]||'Chưa xác minh';
 const btLane=k=>({physical:'Vật lý',tactic:'Chiến pháp',magic:'Mưu thuật'})[k]||'';
 function btDesc(d,origin){return d?{name:String(d.tag||d.name||'Chưa rõ'),pattern:d.pattern,kind:d.kind,description:String(d.sourceDescription||d.description||''),cost:Number.isFinite(Number(d.sourceMoraleCost))?Math.max(100,Math.min(200,Number(d.sourceMoraleCost))):null,target:d.sourceTargetMode||d.sourceHealTargetMode||'',origin,
  warImpact:{target:d.sourceTargetMode||'',healTarget:d.sourceHealTargetMode||'',moraleScope:d.sourceMoraleScope||'',mult:Number.isFinite(d.mult)?d.mult:null,hits:d.sourceHitCount||null,apply:d.apply||'',applyChance:d.applyChance,drainMorale:d.drainMorale,bonusMorale:d.bonusMorale,enemyMorale:d.sourceEnemyMorale,noHealing:!!d.sourceNoHealing,classification:d.sourceSkillClassification||'',applications:(d.sourceApplications||[]).map(a=>({name:a.sourceName,kind:a.kind,mechanic:a.mechanic,scope:a.scope,turns:a.turns,chance:a.chance}))}}:null;}
-window.__NL_BT_CAPTURE_SKILL__=(actor,d)=>{if(actor&&d)btSkills.set(actor,btDesc(d,'P2 đã phân giải'));};
-window.__NL_BT_CAPTURE_PREVIEW__=(actor,d)=>{if(actor&&d)btPreviews.set(actor,btDesc(d,'Mobile · dự kiến trước lượt đánh'));};
+window.__NL_BT_CAPTURE_SKILL__=(actor,d)=>{if(actor&&d)btSkills.set(actor,btDesc(d,'Đã thi triển'));};
+window.__NL_BT_CAPTURE_PREVIEW__=(actor,d)=>{if(actor&&d)btPreviews.set(actor,btDesc(d,'Chiến pháp trang bị'));};
 function btSkill(u,preview=true){
  if(btSkills.has(u))return btSkills.get(u);
  if(battle?.replay){
   const events=battle.report?.events||[],end=Math.min(events.length,Math.max(0,Number(battle.replayIndex)||0));
-  for(let i=end-1;i>=0;i--){const e=events[i];if(e.actorTeam===u.team&&e.actorSlot===u.slot&&e.skill)return {name:String(e.skill),origin:'Chiến pháp đã ghi nhận trong replay'};}
+  for(let i=end-1;i>=0;i--){const e=events[i];if(e.actorTeam===u.team&&e.actorSlot===u.slot&&e.skill)return {name:String(e.skill),origin:'Chiến pháp đã dùng'};}
   return null;
  }
- if(u.team==='e')return btDesc(u.nlCDescriptor,'Descriptor NPC');
+ if(u.team==='e')return btDesc(u.nlCDescriptor,'Chiến pháp địch');
  let d=null;const special=u.r03Branch||(['drum','dancer'].includes(u.troop)&&game.troopModes?.[u.id]===u.troop);
  if(!special&&btPreviews.has(u))return btPreviews.get(u);
- if(!special)d=btDesc(P2_SKILLS[u.id],'Descriptor nền · adapter có thể đổi');
- if(special&&!d&&['drum','dancer'].includes(u.troop))d={name:u.troop==='drum'?'Cổ vũ':'Vũ nữ / hỗ trợ',origin:'Vai trò binh chủng hiện tại · chờ hành động P2'};
- if(!d)d={name:String(u.skill||nlhHero(u.id).skill||'Chưa rõ'),origin:'Chờ P2 phân giải'};
+ if(!special)d=btDesc(P2_SKILLS[u.id],'Chiến pháp trang bị');
+ if(special&&!d&&['drum','dancer'].includes(u.troop))d={name:u.troop==='drum'?'Cổ vũ':'Vũ nữ / hỗ trợ',origin:'Binh chủng hỗ trợ'};
+ if(!d)d={name:String(u.skill||nlhHero(u.id).skill||'Chưa rõ'),origin:'Chưa thi triển'};
  if(preview)btPreviews.set(u,d);return d;
 }
 function btNormal(u){
@@ -1383,7 +1383,7 @@ function btNormal(u){
  if(u.troop==='dancer')return 'Vũ nữ / hỗ trợ';
  const p=u.nlMobileTroop?.plan;
  if(p){const a=[btPattern(p.pattern)];if(p.selfMorale)a.push('Bản thân +'+p.selfMorale+' SK');if(p.teamMorale)a.push('Đồng đội +'+p.teamMorale+' SK');if(p.drain)a.push('Giảm '+p.drain+' SK');if(p.noMorale)a.push('Không tăng SK địch');if(p.oneMorale)a.push('Chỉ tăng SK một mục tiêu');return a.join(' · ');}
- return u.nlClassicWebPattern?btPattern(u.nlClassicWebPattern)+' · legacy':'Theo đòn thường P2 · chưa xác minh phạm vi riêng';
+ return u.nlClassicWebPattern?btPattern(u.nlClassicWebPattern)+'':'Đòn đánh cơ bản';
 }
 function btTroop(u){return u.nlMobileElite?.name||u.nlMobileTroop?.name||(u.team==='p'&&!battle?.replay?nlhDeployTroopName(u.id):nlhDeployTroopLabels[u.troop]||u.troop||'Chưa rõ');}
 function btArtLabel(a){return !a?'':a.binding==='original-source-id'?'Chibi gốc · '+a.pack:a.binding==='elite-source-id'?'Chibi tinh nhuệ · '+a.modelId:'Chibi đại diện · '+a.modelId;}
@@ -1392,10 +1392,10 @@ function btText(u,preview=true){const d=btSkill(u,preview);return (d?.name||'Ch�
 function btScope(d){
  const mask=({single:[4],double:[4],row:[3,4,5],column:[1,4,7],all:[0,1,2,3,4,5,6,7,8]})[d?.pattern];
  if(!mask)return '';
- return '<div class="bt-scope-preview"><div class="bt-hit-grid" aria-label="Minh họa phạm vi P2">'+Array.from({length:9},(_,i)=>'<i data-bt-hit="'+(mask.includes(i)?'damage':'none')+'">'+(i+1)+'</i>').join('')+'</div><small>Minh họa phạm vi, không dự đoán mục tiêu</small></div>';
+ return '<div class="bt-scope-preview"><div class="bt-hit-grid" aria-label="Phạm vi chiến pháp">'+Array.from({length:9},(_,i)=>'<i data-bt-hit="'+(mask.includes(i)?'damage':'none')+'">'+(i+1)+'</i>').join('')+'</div><small>Phạm vi minh họa</small></div>';
 }
 function btSkillFacts(d){
- if(!d)return 'Chưa có chiến pháp được xác nhận trong bản ghi.';
+ if(!d)return 'Chưa thi triển chiến pháp.';
  const w=d.warImpact||{},v=[];
  if(w.mult!=null)v.push('Hệ số '+Math.round(w.mult*10000)/100+'%');
  if(w.hits!=null)v.push(w.hits+' đòn');
@@ -1407,8 +1407,8 @@ function btSkillFacts(d){
 function btEventRows(s){
  if(!s?.rows?.length)return '<p>Không có tác động ghi nhận.</p>';
  return s.rows.map(r=>{
-  const values=[r.damage?'−'+nlhFmt(r.damage)+' sát thương':'',r.heal?'+'+nlhFmt(r.heal)+' hồi phục':'',r.delta?(r.delta>0?'+':'')+r.delta+' sĩ khí (thay đổi ròng)':'',r.hpDelta?(r.hpDelta>0?'+':'')+nlhFmt(r.hpDelta)+' HP ròng':'',...(r.ended||[]).map(n=>'Hết '+n),r.block?'Chặn đòn':'',r.counter?'Phản kích':'',r.defeated?'Bại trận':'',...(r.effects||[]).map(e=>e.name+(e.turns!=null?' · '+e.turns+' lượt':'')+(e.stacks!=null?' · '+e.stacks+' tầng':''))].filter(Boolean);
-  return '<div class="bt-ce-target" data-bt-target="'+hsEsc(r.team+':'+r.slot)+'"><b>'+hsEsc(r.name)+' <small>'+(r.team==='p'?'Ta':'Địch')+' · Ô '+(r.slot+1)+'</small></b><span>'+hsEsc(values.join(' · ')||'Hiệu ứng ghi nhận')+'</span></div>';
+  const values=[r.damage?'−'+nlhFmt(r.damage)+' sát thương':'',r.heal?'+'+nlhFmt(r.heal)+' hồi phục':'',r.delta?(r.delta>0?'+':'')+r.delta+' sĩ khí':'',r.hpDelta?(r.hpDelta>0?'+':'')+nlhFmt(r.hpDelta)+' HP':'',...(r.ended||[]).map(n=>'Hết '+n),r.block?'Chặn đòn':'',r.counter?'Phản kích':'',r.defeated?'Bại trận':'',...(r.effects||[]).map(e=>e.name+(e.turns!=null?' · '+e.turns+' lượt':'')+(e.stacks!=null?' · '+e.stacks+' tầng':''))].filter(Boolean);
+  return '<div class="bt-ce-target" data-bt-target="'+hsEsc(r.team+':'+r.slot)+'"><b>'+hsEsc(r.name)+' <small>'+(r.team==='p'?'Ta':'Địch')+' · Ô '+(r.slot+1)+'</small></b><span>'+hsEsc(values.join(' · ')||'Hiệu ứng')+'</span></div>';
  }).join('');
 }
 function btHistoryDialog(){
@@ -1416,7 +1416,7 @@ function btHistoryDialog(){
  const totals=new Map();
  for(const e of rows){if(!e.actorId||!['p','e'].includes(e.team))continue;const k=e.team+':'+e.slot,t=totals.get(k)||{name:e.actor,team:e.team,damage:0,heal:0,actions:0};t.damage+=e.damage;t.heal+=e.healing;t.actions++;totals.set(k,t);}
  const dlg=document.createElement('dialog');dlg.className='bt-ce-history';dlg.setAttribute('aria-label','Chiến báo chi tiết');
- dlg.innerHTML='<header><b>Chiến báo · '+rows.length+' hành động</b><button type="button" data-bt-ce-close>Đóng</button></header><p class="bt-ce-note">Tổng theo sự kiện ghi nhận, có thể gồm hiệu ứng phụ và phản kích; không phải xếp hạng sức mạnh cá nhân.</p><div class="bt-ce-totals">'+[...totals.values()].map(t=>'<div><b>'+hsEsc(t.name)+' · '+(t.team==='p'?'Ta':'Địch')+'</b><span>'+nlhFmt(t.damage)+' ST · '+nlhFmt(t.heal)+' hồi · '+t.actions+' hành động</span></div>').join('')+'</div><div class="bt-ce-timeline">'+rows.slice().reverse().map(e=>'<details data-bt-event="'+e.index+'"><summary>'+btSkillArt(e.skill)+hsEsc('#'+e.index+' · '+e.actor+' · '+(e.skill||'Hành động '+(e.mode==='drum'?'cổ vũ':e.mode==='stunned'?'bị khống chế':e.mode==='dot'?'hiệu ứng duy trì':'thường'))+' · '+e.rows.length+' đạo quân thay đổi')+'</summary>'+btPreviewButton(e.skill,e.index)+btEventRows(e)+'</details>').join('')+'</div>';
+ dlg.innerHTML='<header><b>Chiến báo · '+rows.length+' hành động</b><button type="button" data-bt-ce-close>Đóng</button></header><p class="bt-ce-note">Tổng sát thương và hồi phục trong trận, gồm cả phản kích.</p><div class="bt-ce-totals">'+[...totals.values()].map(t=>'<div><b>'+hsEsc(t.name)+' · '+(t.team==='p'?'Ta':'Địch')+'</b><span>'+nlhFmt(t.damage)+' ST · '+nlhFmt(t.heal)+' hồi · '+t.actions+' hành động</span></div>').join('')+'</div><div class="bt-ce-timeline">'+rows.slice().reverse().map(e=>'<details data-bt-event="'+e.index+'"><summary>'+btSkillArt(e.skill)+hsEsc('#'+e.index+' · '+e.actor+' · '+(e.skill||'Hành động '+(e.mode==='drum'?'cổ vũ':e.mode==='stunned'?'bị khống chế':e.mode==='dot'?'hiệu ứng duy trì':'thường'))+' · '+e.rows.length+' đạo quân thay đổi')+'</summary>'+btPreviewButton(e.skill,e.index)+btEventRows(e)+'</details>').join('')+'</div>';
  dlg.querySelector('[data-bt-ce-close]').onclick=()=>dlg.close();dlg.addEventListener('click',e=>{const b=e.target.closest?.('[data-bt-preview-event]');if(!b)return;const event=rows.find(r=>r.index===Number(b.dataset.btPreviewEvent));if(event)btOpenSkillPreview(null,event.skill,event);});dlg.addEventListener('close',()=>dlg.remove(),{once:true});document.body.append(dlg);dlg.showModal();
 }
 // CE skill illustration: exact named source art first, then the same
@@ -1439,21 +1439,21 @@ function btSkillArt(name){
   btSkillArtBanks.add(bank);
  }
  const cols=a.cols,rows=Math.ceil(a.frames/cols),x=index%cols,y=Math.floor(index/cols);
- return '<span class="bt-ce-skill-art bt-ce-atlas-cell" data-bt-art-source="native-vfx-cell" data-bt-bank="'+bank+'" data-bt-index="'+index+'" title="Minh họa VFX đã ánh xạ theo tên chiến pháp" role="img" aria-label="'+hsEsc(name)+'" style="background-size:'+cols*100+'% '+rows*100+'%;background-position:'+(cols>1?x/(cols-1)*100:0)+'% '+(rows>1?y/(rows-1)*100:0)+'%"></span>';
+ return '<span class="bt-ce-skill-art bt-ce-atlas-cell" data-bt-art-source="native-vfx-cell" data-bt-bank="'+bank+'" data-bt-index="'+index+'" title="Hình chiến pháp" role="img" aria-label="'+hsEsc(name)+'" style="background-size:'+cols*100+'% '+rows*100+'%;background-position:'+(cols>1?x/(cols-1)*100:0)+'% '+(rows>1?y/(rows-1)*100:0)+'%"></span>';
 }
 function btPreviewKey(name){return String(name||'').split(' · ')[0].trim().normalize('NFC').toLowerCase();}
 function btPreviewButton(name,eventIndex=null){
  const art=btSkillArt(name);if(!name)return '';
- return '<button type="button" class="bt-ce-preview-button" data-bt-preview="'+hsEsc(name)+'"'+(eventIndex==null?'':' data-bt-preview-event="'+Number(eventIndex)+'"')+' aria-label="Xem hoạt ảnh '+hsEsc(name)+'">'+(art||'<span class="bt-ce-family-preview-label">Xem VFX</span>')+'</button>';
+ return '<button type="button" class="bt-ce-preview-button" data-bt-preview="'+hsEsc(name)+'"'+(eventIndex==null?'':' data-bt-preview-event="'+Number(eventIndex)+'"')+' aria-label="Xem hoạt ảnh '+hsEsc(name)+'">'+(art||'<span class="bt-ce-family-preview-label">Xem chiêu</span>')+'</button>';
 }
 function btPreviewActual(event){
- if(!event)return '<p>Chưa có lần thi triển ghi nhận trong trận này. Không dự đoán mục tiêu hoặc sát thương.</p>';
+ if(!event)return '<p>Chưa thi triển trong trận này.</p>';
  const rows=new Map(event.rows.map(r=>[r.team+':'+r.slot,r]));
  const grid=['p','e'].map(team=>'<section><b>'+(team==='p'?'Quân ta':'Quân địch')+'</b><div class="bt-hit-grid">'+Array.from({length:9},(_,n)=>{
   const slot=team==='e'?Math.floor(n/3)*3+2-n%3:n,r=rows.get(team+':'+slot),role=r?(r.damage?'damage':r.heal?'heal':r.delta<0?'morale-loss':r.delta>0?'morale-gain':'support'):'none';
   return '<i data-bt-preview-slot="'+team+':'+slot+'" data-bt-hit="'+role+'" data-bt-actor="'+String(team===event.team&&slot===event.slot)+'" title="'+hsEsc(r?.name||'Ô '+(slot+1))+'">'+(slot+1)+'</i>';
  }).join('')+'</div></section>').join('');
- return '<p class="bt-ce-preview-event">#'+event.index+' · '+hsEsc(event.actor)+' · '+hsEsc(event.skill||'')+'</p><div class="bt-ce-preview-grids">'+grid+'</div><div class="bt-ce-preview-legend"><span data-role="damage">Sát thương</span><span data-role="heal">Hồi phục</span><span data-role="morale-gain">+ Sĩ khí</span><span data-role="morale-loss">− Sĩ khí</span><span data-role="support">Hiệu ứng khác</span></div><small>Viền sáng: người thi triển. Sĩ khí là thay đổi ròng, không mặc định là tác động trực tiếp.</small><div class="bt-ce-preview-rows" tabindex="0" aria-label="Chi tiết từng đạo quân">'+btEventRows(event)+'</div>';
+ return '<p class="bt-ce-preview-event">#'+event.index+' · '+hsEsc(event.actor)+' · '+hsEsc(event.skill||'')+'</p><div class="bt-ce-preview-grids">'+grid+'</div><div class="bt-ce-preview-legend"><span data-role="damage">Sát thương</span><span data-role="heal">Hồi phục</span><span data-role="morale-gain">+ Sĩ khí</span><span data-role="morale-loss">− Sĩ khí</span><span data-role="support">Hiệu ứng khác</span></div><small>Viền vàng: người thi triển.</small><div class="bt-ce-preview-rows" tabindex="0" aria-label="Chi tiết từng đạo quân">'+btEventRows(event)+'</div>';
 }
 function btOpenSkillPreview(unit,name,explicitEvent=null){
  const owner=battle,history=window.__NL_BATTLE_INTELLIGENCE__?.history()||[];
@@ -1462,15 +1462,15 @@ function btOpenSkillPreview(unit,name,explicitEvent=null){
  const current=live?btSkill(live):null,d=current&&btPreviewKey(current.name)===btPreviewKey(name)?current:null;
  const player=window.__NL_ART_D2_PRESENTATION__?.makeSkillPreview(name,live,d,event);
  const dlg=document.createElement('dialog');dlg.className='bt-ce-preview';dlg.setAttribute('aria-label','Minh họa chiến pháp');
- dlg.innerHTML='<header><div><small>'+hsEsc(event?.actor||live?.name||'Chiến pháp')+'</small><b>'+hsEsc(name)+'</b></div><button type="button" data-bt-preview-close>Đóng</button></header><div class="bt-ce-preview-layout"><section class="bt-ce-preview-visual">'+btSkillArt(name)+'<canvas width="560" height="380" aria-label="Chiến trường minh họa bằng sprite và VFX thật"></canvas><div class="bt-ce-preview-controls"><button type="button" data-bt-preview-play>Phát lại</button><span data-bt-preview-phase>Đang tải VFX</span></div><small>'+(player?.source==='registered-skill'?(event?'Minh họa sự kiện đã ghi nhận · hình binh chủng hiện tại, không phải replay nguyên gốc.':player.mode==='descriptor-example'?'Mục tiêu mẫu theo phạm vi kỹ năng · không dự đoán kết quả P2.':'Minh họa động tác · chưa xác nhận mục tiêu hoặc sát thương.') :player?'Mẫu VFX theo nhóm cơ chế, không phải hiệu ứng riêng của kỹ năng.':'Chưa có hoạt ảnh đã ánh xạ.')+'</small></section><section class="bt-ce-preview-info"><h3>Phạm vi & cơ chế dự kiến</h3>'+(d?'<p>'+hsEsc(btSkillFacts(d)||btLane(d.kind))+'</p>'+(d.description?'<p>'+hsEsc(d.description)+'</p>':'')+(btScope(d)||'<p>Chưa có mẫu phạm vi xác nhận.</p>')+'<small>'+hsEsc(d.origin||'')+'</small>':'<p>Chưa có mô tả kỹ năng khớp bản ghi. Xem kết quả thực tế bên dưới.</p>')+'<h3>Tác động thực tế</h3>'+btPreviewActual(event)+'</section></div>';
+ dlg.innerHTML='<header><div><small>'+hsEsc(event?.actor||live?.name||'Chiến pháp')+'</small><b>'+hsEsc(name)+'</b></div><button type="button" data-bt-preview-close>Đóng</button></header><div class="bt-ce-preview-layout"><section class="bt-ce-preview-visual">'+btSkillArt(name)+'<canvas width="560" height="380" aria-label="Minh họa chiến pháp"></canvas><div class="bt-ce-preview-controls"><button type="button" data-bt-preview-play>Phát lại</button><span data-bt-preview-phase>Đang tải</span></div><small>'+(player?.source==='registered-skill'?(event?'Minh họa lần thi triển':player.mode==='descriptor-example'?'Mục tiêu mẫu · minh họa phạm vi':'Minh họa động tác') :player?'Minh họa chiến pháp':'Chưa có hoạt ảnh')+'</small></section><section class="bt-ce-preview-info"><h3>Hiệu lực chiến pháp</h3>'+(d?'<p>'+hsEsc(btSkillFacts(d)||btLane(d.kind))+'</p>'+(d.description?'<p>'+hsEsc(d.description)+'</p>':'')+(btScope(d)||'<p>Chưa rõ phạm vi.</p>'):'<p>Xem tác động trong trận bên dưới.</p>')+'<h3>Tác động thực tế</h3>'+btPreviewActual(event)+'</section></div>';
  dlg.dataset.btPreviewSource=player?.source||'none';dlg.dataset.btDemoMode=player?.mode||'none';dlg.dataset.btDemoActor=player?.actorKey||'';dlg.dataset.btDemoExample=player?.exampleKey||'';if(event)dlg.dataset.btPreviewIndex=String(event.index);
  const canvas=dlg.querySelector('canvas'),ctx=canvas.getContext('2d'),phase=dlg.querySelector('[data-bt-preview-phase]'),play=dlg.querySelector('[data-bt-preview-play]');
  let raf=0,start=null,loadedAt=performance.now(),lastPhase=-1;
- const labels=player?.mode==='unresolved-preview'?['Tụ lực','Thi triển','Hiệu ứng tại nguồn','Dư âm']:['Tụ lực','Thi triển',player?.mode==='descriptor-example'?'Va chạm minh họa':'Tác động','Dư âm'];
+ const labels=player?.mode==='unresolved-preview'?['Tụ lực','Thi triển','Hiệu ứng','Dư âm']:['Tụ lực','Thi triển',player?.mode==='descriptor-example'?'Va chạm':'Tác động','Dư âm'];
  function tick(now){
   if(!dlg.open||battle!==owner){if(dlg.open)dlg.close();return;}
-  if(!player){phase.textContent='Chưa có VFX';play.disabled=true;return;}
-  if(!player.ready()){if(now-loadedAt>10000){phase.textContent='VFX chưa tải được';return;}raf=requestAnimationFrame(tick);return;}
+  if(!player){phase.textContent='Chưa có hoạt ảnh';play.disabled=true;return;}
+  if(!player.ready()){if(now-loadedAt>10000){phase.textContent='Chưa tải được hoạt ảnh';return;}raf=requestAnimationFrame(tick);return;}
   if(start===null)start=now;
   const t=(now-start)%1400,result=player.paint(ctx,Math.min(t,999),canvas.width,canvas.height);
   if(result.drawn)dlg.dataset.btPreviewDrawn='1';
@@ -1488,7 +1488,7 @@ function btOpenSkillPreview(unit,name,explicitEvent=null){
 function btCard(u){
  const d=btSkill(u),hp=Math.max(0,Number(u.hp)||0),max=Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),m=Math.max(0,Number(u.morale)||0);
  const status=(u.effects||[]).filter(e=>Number(e.turns)>0).map(e=>String(e.mobileSource?.sourceName||e.name||NL_GAME_DATA.statusEffects?.effects?.[e.kind]?.name||e.kind)+' · '+e.turns+' lượt'+(Number(e.stacks)>1?' · '+e.stacks+' tầng':'')).join(' | ')||'Không có';
- return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span title="'+hsEsc(btArtLabel(window.__NL_TROOP_ART_IDENTITY__?.(u)))+'">'+hsEsc(btTroop(u))+' · '+(u.team==='p'?'Quân ta':'Quân địch')+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-facts">HP '+nlhFmt(hp)+'/'+nlhFmt(max)+' · Sĩ khí '+nlhFmt(m)+' · Quân '+nlhFmt(Math.max(0,Number(u.troops)||0))+'</div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div class="bt-ce-skill">'+btPreviewButton(d?.name)+'<span><b>Chiến pháp:</b> '+hsEsc(btText(u))+'</span></div><div class="bt-ce-facts">'+hsEsc(btSkillFacts(d))+'</div>'+(d?.description?'<div class="bt-ce-description">'+hsEsc(d.description)+'</div>':'')+'<div><b>Trạng thái:</b> '+hsEsc(status)+'</div><small>'+hsEsc(d?.origin||'Theo dữ liệu trận đang xem')+'</small>'+btScope(d);
+ return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span>'+hsEsc(btTroop(u))+' · '+(u.team==='p'?'Quân ta':'Quân địch')+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-facts">HP '+nlhFmt(hp)+'/'+nlhFmt(max)+' · Sĩ khí '+nlhFmt(m)+' · Quân '+nlhFmt(Math.max(0,Number(u.troops)||0))+'</div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div class="bt-ce-skill">'+btPreviewButton(d?.name)+'<span><b>Chiến pháp:</b> '+hsEsc(btText(u))+'</span></div><div class="bt-ce-facts">'+hsEsc(btSkillFacts(d))+'</div>'+(d?.description?'<div class="bt-ce-description">'+hsEsc(d.description)+'</div>':'')+'<div><b>Trạng thái:</b> '+hsEsc(status)+'</div><small>'+hsEsc(d?.origin||'Theo dữ liệu trận đang xem')+'</small>'+btScope(d);
 }
 function btMap(a){
  if(!a?.targets?.length)return '';
@@ -1586,7 +1586,7 @@ function nlhSyncBattleCardStats(root){
    tile.classList.toggle('nl-battle-card-fallen',current<=0);
    const art=window.__NL_TROOP_ART_IDENTITY__?.(u);
    if(art){tile.dataset.troopArtBinding=art.binding;tile.dataset.troopArtModel=art.modelId;tile.dataset.troopArtSourceId=art.sourceId;}
-   tile.title=String(u.name||u.id||'')+' · '+btTroop(u)+' · '+btText(u)+(art?' · '+btArtLabel(art):'')+' · HP '+current+'/'+maximum+' · Sĩ khí '+morale+' · Quân '+Math.max(0,Number(u.troops)||0);
+   tile.title=String(u.name||u.id||'')+' · '+btTroop(u)+' · '+btText(u)+' · HP '+current+'/'+maximum+' · Sĩ khí '+morale+' · Quân '+Math.max(0,Number(u.troops)||0);
   });
  });
 }
@@ -1866,7 +1866,7 @@ function nlhWarSkillDescriptor(u){
    d.pattern=u.nlClassicWebPattern;
    if(Number.isFinite(d.mult))d.mult*=.75;
   }
-  return btDesc(d,readout.provenance==='quality'?'Mobile · phẩm chất hiện tại':readout.provenance==='awakening'?'Thức tỉnh · adapter có thể đổi':'Descriptor nền · adapter có thể đổi');
+  return btDesc(d,readout.provenance==='quality'?'Theo phẩm chất':readout.provenance==='awakening'?'Chiến pháp thức tỉnh':'Chiến pháp trang bị');
  }
  return btSkill(u,false);
 }
@@ -1875,8 +1875,8 @@ function nlhWarImpactModels(u,skill,slot){
  const add=(list,icon,label,value,detail)=>list.push(nlhWarToken(icon,label,value,detail));
  const field=(list,icon,label,v,unit='')=>{if(Number.isFinite(v)&&v!==0)add(list,icon,label,nlhFmt(v)+unit,label+' '+nlhFmt(v)+unit);};
  const turn=n=>Number.isFinite(n)&&n>0?n+'L':'';
- if(Number.isFinite(raw.mult)&&raw.mult>0){const v='×'+Number(raw.mult.toFixed(4)).toLocaleString('vi-VN');add(tokens,'damage','Hệ số',v,'Hệ số descriptor: '+v+' (chưa gồm phòng thủ / buff / sĩ khí)');}
- if(raw.hits>1)add(tokens,'double','Nhiều đòn','×'+raw.hits,raw.hits+' đòn theo descriptor; số đòn thực tế còn phụ thuộc trận.');
+ if(Number.isFinite(raw.mult)&&raw.mult>0){const v='×'+Number(raw.mult.toFixed(4)).toLocaleString('vi-VN');add(tokens,'damage','Hệ số',v,'Hệ số: '+v+' (chưa gồm phòng thủ / buff / sĩ khí)');}
+ if(raw.hits>1)add(tokens,'double','Nhiều đòn','×'+raw.hits,raw.hits+' đòn theo hiệu lực chiến pháp.');
  field(tokens,'moraleDown','Giảm sĩ khí địch',raw.drainMorale,' SK');field(tokens,'moraleUp','Hỗ trợ sĩ khí',raw.bonusMorale,' SK');field(tokens,'moraleDown','Giảm sĩ khí địch',raw.enemyMorale,' SK');
  if(raw.apply){const name=NL_GAME_DATA.statusEffects?.effects?.[raw.apply]?.name||raw.apply,v=Number.isFinite(raw.applyChance)?warImpactPct(raw.applyChance):'';add(tokens,warLegacyIcons[raw.apply]||'effect',name,v,'Hiệu ứng: '+name+(v?' · '+v:''));}
  for(const a of raw.applications||[]){
@@ -1888,7 +1888,7 @@ function nlhWarImpactModels(u,skill,slot){
  let side=['heal','morale'].includes(pattern)?'ally':pattern==='unknown'?'unknown':'enemy';
  if(raw.target==='ALL_UNITS_EXCEPT_SELF')side='both';
  const mode=raw.healTarget||raw.target||raw.moraleScope||'',skillTokens=unique(tokens);
- const skillModel={title:'Chiến pháp',name:skill?.name||'Chưa xác minh',pattern,side,mode,slot,kind:btLane(skill?.kind),cost:skill?.cost??null,origin:skill?.origin||'Chờ P2 phân giải',classification:raw.classification||'',effects:skillTokens.map(t=>t.detail),icons:skillTokens,noHealing:!!raw.noHealing};
+ const skillModel={title:'Chiến pháp',name:skill?.name||'Chưa xác minh',pattern,side,mode,slot,kind:btLane(skill?.kind),cost:skill?.cost??null,origin:skill?.origin||'Chưa thi triển',classification:raw.classification||'',effects:skillTokens.map(t=>t.detail),icons:skillTokens,noHealing:!!raw.noHealing};
  const elite=u?.nlMobileElite?.plans?.find(p=>p.pos===0),ordinary=u?.nlMobileTroop?.plan,p=elite||ordinary;
  const normalTokens=[],support=['drum','dancer'].includes(u?.troop),np=nlhWarNormalPattern(u),ns=support?'ally':np==='unknown'?'unknown':'enemy',nm=np==='back'?'REAR_DEPTH_LINE':'';
  const n=(icon,label,value,detail)=>add(normalTokens,icon,label,value,detail);
@@ -1913,12 +1913,12 @@ function nlhWarImpactModels(u,skill,slot){
   if(p.healChance)n('heal','Có thể hồi phục',warImpactPct(p.healChance),'Có thể hồi phục · '+warImpactPct(p.healChance));
   if(p.cleanse)n('cleanse','Giải bất lợi','','Giải hiệu ứng bất lợi bản thân');
   if(p.lifeSteal)n('leech','Hút HP',warImpactPct(p.lifeSteal),'Hút HP · '+warImpactPct(p.lifeSteal));
-  if(p.teamShield)n('shield','Hộ thuẫn','','Hộ thuẫn đồng đội theo adapter');
+  if(p.teamShield)n('shield','Hộ thuẫn','','Hộ thuẫn đồng đội');
  }
- if(u&&!support&&np==='single')normalTokens.unshift(nlhWarToken('single','Đòn chính','','Đòn chính P2: một mục tiêu; đòn phụ và chuyển hướng còn tùy điều kiện.'));
+ if(u&&!support&&np==='single')normalTokens.unshift(nlhWarToken('single','Đòn chính','','Đòn chính: một mục tiêu. Đòn phụ tùy điều kiện.'));
  if(support)normalTokens.unshift(nlhWarToken('morale','Hỗ trợ','',u.troop==='drum'?'Cổ vũ / hỗ trợ sĩ khí':'Vũ nữ / hỗ trợ'));
  const nt=unique(normalTokens);
- const normal={title:'Binh chủng · đánh thường',name:u?btTroop(u):'Chưa xác minh',pattern:np,side:ns,mode:nm,slot,kind:p?.kind?btLane(p.kind):'',origin:elite?'Kế hoạch đánh thường Tinh Nhuệ':ordinary?'Adapter đánh thường Mobile':support?'Vai trò hỗ trợ native':'Legacy / chưa xác minh phạm vi riêng',classification:p?.classification||'',effects:nt.map(t=>t.detail),icons:nt};
+ const normal={title:'Binh chủng · đánh thường',name:u?btTroop(u):'Chưa xác minh',pattern:np,side:ns,mode:nm,slot,kind:p?.kind?btLane(p.kind):'',origin:elite?'Kế hoạch đánh thường Tinh Nhuệ':ordinary?'Đòn đánh thường':support?'Hỗ trợ':'Đòn đánh cơ bản',classification:p?.classification||'',effects:nt.map(t=>t.detail),icons:nt};
  return [skillModel,normal];
 }
 function nlhWarImpactCells(m,anchor,side){
@@ -1984,7 +1984,7 @@ function nlhWarImpactOpen(models,name){
   const boards=m.side==='both'?['enemy','ally']:[m.side==='ally'?'ally':'enemy'];
   const target=warImpactTargets[m.mode]|| (m.pattern==='unknown'||m.pattern==='double'||m.side==='ally'?'Theo điều kiện P2 · chưa xác minh ô cụ thể':'Xung quanh mục tiêu chính do P2 chọn');
   const expanded=!!card.querySelector('.war-impact-detail[open]');
-  const notes=m.effects?.length?nlhWarChipStrip(m.icons||[])+'<details class="war-impact-detail"'+(expanded?' open':'')+'><summary>Thông số & nguồn</summary><ul>'+m.effects.map(s=>'<li>'+hsEsc(s)+'</li>').join('')+'</ul><small class="war-impact-source">'+hsEsc(m.origin)+(m.classification?' · '+hsEsc(m.classification):'')+'</small></details>':'<p>Chưa xác minh hiệu ứng phụ.</p><small class="war-impact-source">'+hsEsc(m.origin)+'</small>';
+  const notes=m.effects?.length?nlhWarChipStrip(m.icons||[])+'<details class="war-impact-detail"'+(expanded?' open':'')+'><summary>Hiệu lực</summary><ul>'+m.effects.map(s=>'<li>'+hsEsc(s)+'</li>').join('')+'</ul></details>':'<p>Chưa xác minh hiệu ứng phụ.</p>';
   card.innerHTML='<div class="war-impact-title"><small>'+hsEsc(m.title)+'</small><h3 class="af-skill-heading af-skill-heading-detail">'+(i===0?nlhAfSkillArt(m.name):'')+'<span class="af-skill-label">'+hsEsc(m.name)+'</span></h3><strong class="war-pattern-title">'+nlhWarIcon(nlhWarPatternToken(m).icon)+hsEsc(nlhWarImpactShort(m))+'</strong><span>'+hsEsc([m.kind,m.cost!=null?m.cost+' SK':'',m.noHealing?'Không trực tiếp hồi HP':''].filter(Boolean).join(' · '))+'</span></div><div class="war-impact-boards">'+boards.map(side=>nlhWarImpactGrid(m,a,side,true)).join('')+'</div><p class="war-impact-target">'+hsEsc(target)+'</p><section class="war-impact-effects"><b>Hiệu ứng</b>'+notes+'</section>';
   if(animate){card.classList.add('war-impact-animate');setTimeout(()=>card.classList.remove('war-impact-animate'),450);}
  }
@@ -2324,7 +2324,7 @@ if(nlhPreviousFormation)renderFormation=function(){
   shell.dataset.e01Premium='1';shell.dataset.nluxRebuild='formation-r2';
   const f=FORMATIONS[game.formation]||{},side=document.createElement('aside');
   side.className='e01-formation-info';
-  side.innerHTML='<header><small>QUÂN CƠ PHỦ</small><h3>Trận hình</h3></header><div class="e01-formation-choice"></div><h3 class="e01-section-title">Hiệu quả trận pháp</h3><p class="e01-formation-desc">'+hsEsc(f.desc||'Trận hình hiện tại')+'</p><div class="e01-modifiers"></div><small class="e01-provenance">Hệ số mô phỏng dự án · Native P2</small><div class="e01-mini-wrap"><h3 class="e01-section-title">Sơ đồ triển khai</h3><div class="e01-mini-lanes"><span>Hậu</span><span>Trung</span><span>Tiền</span></div><div class="e01-mini-grid" aria-label="Chín vị trí trận hình"></div><p>Tiền quân ở bên phải</p></div>';
+  side.innerHTML='<header><small>QUÂN CƠ PHỦ</small><h3>Trận hình</h3></header><div class="e01-formation-choice"></div><h3 class="e01-section-title">Hiệu quả trận pháp</h3><p class="e01-formation-desc">'+hsEsc(f.desc||'Trận hình hiện tại')+'</p><div class="e01-modifiers"></div><small class="e01-provenance">Hiệu lực trận hình</small><div class="e01-mini-wrap"><h3 class="e01-section-title">Sơ đồ triển khai</h3><div class="e01-mini-lanes"><span>Hậu</span><span>Trung</span><span>Tiền</span></div><div class="e01-mini-grid" aria-label="Chín vị trí trận hình"></div><p>Tiền quân ở bên phải</p></div>';
   const label=choice.closest('label');side.querySelector('.e01-formation-choice').append(label,planLabel,arrange);
   side.querySelector('.e01-mini-wrap>p').textContent='Ô sáng: quân thật · viền: mẫu gợi ý';
   side.querySelector('.e01-provenance').textContent='P2 hiện hành · chưa có cấp trận riêng';
@@ -2414,7 +2414,7 @@ if(nlhPreviousFormation)renderFormation=function(){
   const id=selectedHero&&game.roster.includes(selectedHero)&&game.hero[selectedHero]?selectedHero:null;
   if(id){
    const slot=game.slots.indexOf(id),d=game.hero[id],unit=selectedUnit||p2Unit(id,'p',Math.max(0,slot),previewStage),skill=unit?(warDesktop?nlhWarSkillDescriptor(unit):btSkill(unit,false)):null;
-   rebuildIntel.innerHTML='<div class="nlux-intel-name"><b>'+hsEsc(nlhHero(id).name)+'</b><span>'+(slot>=0?'Ô '+(slot+1)+' · '+['Hậu','Trung','Tiền'][slot%3]+' quân':'Dự bị')+'</span></div><div class="nlux-intel-facts"><span>QUÂN <b>'+nlhFmt(d.troops||0)+'</b></span><span>CẤP <b>'+nlhFmt(d.level||1)+'</b></span></div><p>'+hsEsc(deployTroopName(id))+' · '+(Number(d.troops)>=30?'Sẵn sàng':'Thiếu quân')+'</p><div class="nlux-intel-skill"><small>CHIẾN PHÁP</small><b>'+hsEsc(skill?.name||'Chờ P2 phân giải')+'</b><span>'+hsEsc(skill?(warDesktop?warImpactLabels[skill.pattern]||'Chưa xác minh':btPattern(skill.pattern)):'Chưa xác minh')+'</span></div>';
+   rebuildIntel.innerHTML='<div class="nlux-intel-name"><b>'+hsEsc(nlhHero(id).name)+'</b><span>'+(slot>=0?'Ô '+(slot+1)+' · '+['Hậu','Trung','Tiền'][slot%3]+' quân':'Dự bị')+'</span></div><div class="nlux-intel-facts"><span>QUÂN <b>'+nlhFmt(d.troops||0)+'</b></span><span>CẤP <b>'+nlhFmt(d.level||1)+'</b></span></div><p>'+hsEsc(deployTroopName(id))+' · '+(Number(d.troops)>=30?'Sẵn sàng':'Thiếu quân')+'</p><div class="nlux-intel-skill"><small>CHIẾN PHÁP</small><b>'+hsEsc(skill?.name||'Chưa thi triển')+'</b><span>'+hsEsc(skill?(warDesktop?warImpactLabels[skill.pattern]||'Chưa xác minh':btPattern(skill.pattern)):'Chưa xác minh')+'</span></div>';
    if(warDesktop){
     const models=nlhWarImpactModels(unit,skill,slot);
     rebuildIntel.querySelector(':scope>.nlux-intel-skill')?.remove();
