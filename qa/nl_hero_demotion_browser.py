@@ -5,28 +5,16 @@ import json
 import shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-from nl_browser_navigation import navigate_markup
+from nl_native_pve_a1_browser import open_page, errors
+from nl_hero_ui_routes import open_hero_group
 
 ROOT=Path(__file__).resolve().parents[1]
-HTML=(ROOT/'index.html').read_text(encoding='utf-8')
-SAVE_KEY='muu_dinh_tam_quoc_v1'
 TOKEN='mobile-vng-item-562'
-STUB='''<script>window.__P2_ENABLE_QA__=true;const __store=__NL_STORE__;Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>Object.prototype.hasOwnProperty.call(__store,k)?__store[k]:null,setItem:(k,v)=>__store[k]=String(v),removeItem:k=>delete __store[k],clear:()=>Object.keys(__store).forEach(k=>delete __store[k])}});</script>'''
 checks=[]
-errors=[]
-
 def check(name,value):
     ok=bool(value)
     checks.append({'name':name,'pass':ok})
     print(('PASS ' if ok else 'FAIL ')+name,flush=True)
-
-def open_page(browser,stored=None):
-    page=browser.new_page(viewport={'width':1280,'height':720})
-    page.on('pageerror',lambda err:errors.append(str(err)))
-    data={} if stored is None else {SAVE_KEY:stored}
-    navigate_markup(page, HTML.replace('<script>',STUB.replace('__NL_STORE__',json.dumps(data,ensure_ascii=False))+'<script>',1),wait_until='domcontentloaded')
-    page.wait_for_timeout(200)
-    return page
 
 def main():
     records=[
@@ -51,14 +39,16 @@ def main():
         }''',records)
         check('live fixture persisted with Save v5 and source reset token',fixture.get('saved') and fixture.get('version')==5 and fixture.get('token')==1)
         check('verified commander investment changes the actual P2 unit',fixture.get('unit',{}).get('nlhDevelopment',{}).get('commanderLevel')==1)
-        page.locator('.nav[data-tab="heroes"]').click()
-        page.locator('.nlh-system-button[data-nlh-target="awakening"]').click()
+        page.locator('.nav[data-tab="heroes"]:visible').first.click()
+        open_hero_group(page,"awakening")
         # Commercial UI keeps destructive development actions behind a native disclosure.
         button=page.locator('[data-nlh-action="developmentReset"][data-nlh-mode="562"]')
         disclosure=button.locator('xpath=ancestor::details[1]')
         if disclosure.count() and not disclosure.evaluate('(el)=>el.open'):
             disclosure.locator(':scope > summary').click()
-        button.wait_for(state='visible')
+        button.wait_for(state='visible',timeout=15000)
+        out=ROOT/'qa/commercial-targeted';out.mkdir(parents=True,exist_ok=True)
+        page.screenshot(path=str(out/'G02-demotion-before.png'))
         check('Hạ Chức Lệnh-Cao is reachable and enabled for the owned hero',button.count()==1 and button.is_visible() and button.is_enabled() and '100%' in button.locator('xpath=..').inner_text())
         page.on('dialog',lambda dialog:dialog.accept())
         button.click();page.wait_for_timeout(150)
@@ -74,6 +64,8 @@ def main():
         check('reset token and all refunded receipts settle once',after['token']==0 and after['receipts']==0 and after['receiptCount']>=1)
         check('demotion removes its bonus from the actual P2 unit',after['unit'].get('nlhDevelopment',{}).get('commanderLevel')==0 and after['unit']['atk']<fixture['unit']['atk'])
         check('post-reset Save remains schema v5',after['saved'] and json.loads(after['saved'])['version']==5)
+        page.screenshot(path=str(out/'G02-demotion-after.png'))
+        page.context.close()
         restored=open_page(browser,after['saved'])
         row=restored.evaluate('''()=>{
           const g=window.__P2_QA__.getGame(),h=g.heroDevelopment.heroes.cao;
@@ -86,6 +78,7 @@ def main():
         check('no runtime exceptions during demotion and reload',not errors)
         browser.close()
     report={'milestone':'NL_G02_HERO_DEMOTION','total':len(checks),'passed':sum(x['pass'] for x in checks),'failed':[x['name'] for x in checks if not x['pass']],'pageErrors':errors}
+    (ROOT/'qa/commercial-targeted'/'G02-demotion-receipt.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(report,ensure_ascii=False),flush=True)
     return 0 if not report['failed'] else 1
 
