@@ -1466,6 +1466,19 @@ function btOpenSkillPreview(unit,name,explicitEvent=null){
  dlg.innerHTML='<header><div><small>'+hsEsc(event?.actor||live?.name||'Chiến pháp')+'</small><b>'+hsEsc(name)+'</b></div><button type="button" data-bt-preview-close>Đóng</button></header><div class="bt-ce-preview-layout"><section class="bt-ce-preview-visual">'+btSkillArt(name)+'<canvas width="560" height="380" aria-label="Minh họa chiến pháp"></canvas><div class="bt-ce-preview-controls"><button type="button" data-bt-preview-play>Phát lại</button><span data-bt-preview-phase>Đang tải</span></div><small>'+(player?.source==='registered-skill'?(event?'Minh họa lần thi triển':player.mode==='descriptor-example'?'Mục tiêu mẫu · minh họa phạm vi':'Minh họa động tác') :player?'Minh họa chiến pháp':'Chưa có hoạt ảnh')+'</small></section><section class="bt-ce-preview-info"><h3>Hiệu lực chiến pháp</h3>'+(d?'<p>'+hsEsc(btSkillFacts(d)||btLane(d.kind))+'</p>'+(d.description?'<p>'+hsEsc(d.description)+'</p>':'')+(btScope(d)||'<p>Chưa rõ phạm vi.</p>'):'<p>Xem tác động trong trận bên dưới.</p>')+'<h3>Tác động thực tế</h3>'+btPreviewActual(event)+'</section></div>';
  dlg.dataset.btPreviewSource=player?.source||'none';dlg.dataset.btDemoMode=player?.mode||'none';dlg.dataset.btDemoActor=player?.actorKey||'';dlg.dataset.btDemoExample=player?.exampleKey||'';if(event)dlg.dataset.btPreviewIndex=String(event.index);
  const canvas=dlg.querySelector('canvas'),ctx=canvas.getContext('2d'),phase=dlg.querySelector('[data-bt-preview-phase]'),play=dlg.querySelector('[data-bt-preview-play]');
+ // Backing store follows the displayed CSS box and device pixel ratio.
+ // Logical preview geometry remains 560x380 inside the existing painter.
+ function syncPreviewResolution(){
+  const rect=canvas.getBoundingClientRect(),dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+  if(rect.width<=0)return;
+  const w=Math.min(1680,Math.max(560,Math.round(rect.width*dpr))),h=Math.round(w*380/560);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+ }
+ const previewResize=typeof ResizeObserver==='function'?new ResizeObserver(syncPreviewResolution):null;
+ previewResize?.observe(canvas);
+ dlg.addEventListener('close',()=>previewResize?.disconnect(),{once:true});
+ requestAnimationFrame(syncPreviewResolution);
+
  let raf=0,start=null,loadedAt=performance.now(),lastPhase=-1;
  const labels=player?.mode==='unresolved-preview'?['Tụ lực','Thi triển','Hiệu ứng','Dư âm']:['Tụ lực','Thi triển',player?.mode==='descriptor-example'?'Va chạm':'Tác động','Dư âm'];
  function tick(now){
