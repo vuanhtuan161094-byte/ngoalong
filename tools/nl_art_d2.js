@@ -256,22 +256,27 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
  // Sources and decoded Image objects are immutable after initialization.
  // Cache only successful full-pose dimension validation. An incomplete decode
  // remains eligible for retry; no fallback or frame substitution is introduced.
- const validatedDirectMasterSets=new WeakSet();
+ // Instantiate just the requested master pose; retain every encoded source.
+ // Positive validation applies to the immutable decoded frame object.
+ const validatedDirectFrames=new WeakSet();
  function directCombatMaster(m,pose){
-  const bank=m.verifiedCoreMaster||m.directCombatMaster;
-  if(!bank?.[pose])return null;
+  const bank=m.verifiedCoreMaster||m.directCombatMaster,value=bank?.[pose];
+  if(!value)return null;
   const sid=String(m.sourceId);
-  if(!directCombatMasterCache.has(sid)){
-   const images={};
-   for(const [key,value] of Object.entries(bank)){
-    images[key]={...value,im:deferredImage('data:image/png;base64,'+value.png)};
-   }
-   directCombatMasterCache.set(sid,images);
-  }
-  const images=directCombatMasterCache.get(sid);
-  const frame=images[pose];requestImage(frame.im);
+  let images=directCombatMasterCache.get(sid);
+  if(!images){images=Object.create(null);directCombatMasterCache.set(sid,images);}
+  let frame=images[pose];
+  if(!frame){frame={...value,im:deferredImage('data:image/png;base64,'+value.png)};images[pose]=frame;}
+  if(validatedDirectFrames.has(frame))return frame;
   if(!ready(frame.im)||frame.im.naturalWidth!==frame.size[0]||frame.im.naturalHeight!==frame.size[1])return null;
-  return frame;
+  validatedDirectFrames.add(frame);return frame;
+ }
+ // Release references to inactive HD decode banks only on a new native
+ // battle; never evict a pose in the active fight. Browser owns reclamation.
+ function trimInactiveDirectMasters(next){
+  if(!next||!Array.isArray(next.p)||!Array.isArray(next.e))return;
+  const active=new Set([...next.p,...next.e].map(u=>originalModel(u)?.sourceId).filter(id=>id!=null).map(String));
+  for(const id of directCombatMasterCache.keys())if(!active.has(id))directCombatMasterCache.delete(id);
  }
 
  function originalImageSet(model){
@@ -329,10 +334,10 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   }
   return frames.idle_01&&Math.floor(now/330+offset)%2?'idle_01':'idle_00';
  }
- function originalPaint(ctx,m,v,x,y,h,offset,now,team,scaleMode='battle'){
+ function originalPaint(ctx,m,v,x,y,h,offset,now,team,scaleMode='battle',sharedMotion=null){
   h*=m.displayScale?.[scaleMode]||1;
   if(!originalReady(m))return null;
-  const pose=originalPose(m,v,now,offset),im=originalImages.get(m.sourceId)[pose],motion=premiumArt.motion(v,now,offset,team),dir=team==='e'?-1:1;
+  const pose=originalPose(m,v,now,offset),im=originalImages.get(m.sourceId)[pose],motion=sharedMotion||premiumArt.motion(v,now,offset,team),dir=team==='e'?-1:1;
   ctx.save();ctx.translate(x+motion.x,y+motion.y);ctx.scale(dir,1);
   if(v.action==='disappear'&&!m.frames.death){ctx.rotate(motion.angle);ctx.globalAlpha*=motion.alpha;}
   if(motion.flash&&!m.frames.hit)ctx.filter='brightness(1.55) saturate(.8)';
@@ -551,6 +556,7 @@ const recordedFrames=new WeakMap(),baseFrame=p2ApplyFrame;
 let combatPaintFrame=null;
 function paintFrame(now){
  if(!combatPaintFrame||combatPaintFrame.now!==now||combatPaintFrame.battle!==battle||combatPaintFrame.current!==battle?.current){
+  if(combatPaintFrame?.battle!==battle)trimInactiveDirectMasters(battle);
   combatPaintFrame={now,battle,current:battle?.current,desktop:!!document.querySelector('.nl-side-battle-cards'),
    focus:window.__NL_BT_FOCUS__?.()||'',hits:null,positions:new Map()};
  }
@@ -1493,16 +1499,17 @@ function premiumSquad(ctx,u,now,pos,v){
  for(const [i,[dx,dy]] of figures.entries()){
   const px=x+dx,py=y+dy+8,celSize=size*(1+dy/1500);
   ctx.save();ctx.globalAlpha=v.action==='disappear'?Math.max(.1,1-v.frame*.23):1;
-  troopGroundContact(ctx,px,py,celSize,mounted,team,premiumArt.motion(cv,now,i,u.team));ctx.restore();
-  const pose=useOriginal?originalPaint(ctx,original,cv,px,py,celSize,i,now,u.team):null;
+  const motion=premiumArt.motion(cv,now,i,u.team);
+  troopGroundContact(ctx,px,py,celSize,mounted,team,motion);ctx.restore();
+  const pose=useOriginal?originalPaint(ctx,original,cv,px,py,celSize,i,now,u.team,'battle',motion):null;
   if(pose){
    metrics.originalTroops++;metrics.soldiers++;metrics.raster++;
    metrics.originalById[original.sourceId]=(metrics.originalById[original.sourceId]||0)+1;
    metrics.originalByPose[pose]=(metrics.originalByPose[pose]||0)+1;
-  }else if(premiumArt.paint(ctx,premiumImage,premium48,model,cv,px,py,celSize,i,now,u.team)){
+  }else if(premiumArt.paint(ctx,premiumImage,premium48,model,cv,px,py,celSize,i,now,u.team,motion)){
    metrics.premiumTroops++;metrics.soldiers++;metrics.raster++;
    metrics.premiumByModel[model.id]=(metrics.premiumByModel[model.id]||0)+1;
-   const frame=premiumArt.motion(cv,now,i,u.team).frame;
+   const frame=motion.frame;
    metrics.premiumByFrame[frame]=(metrics.premiumByFrame[frame]||0)+1;
   }
  }
@@ -1801,6 +1808,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  verifiedCoreMasterIds:()=>Object.keys(originalChibi).filter(id=>originalChibi[id].verifiedCoreMaster),
  directMasterReady:id=>!!directCombatMaster(originalChibi[String(id)]||{},'idle_00'),
  directMasterDraws:id=>({...directCombatMasterDraws[String(id)]}),
+ directMasterCacheStats:()=>({models:directCombatMasterCache.size,poses:[...directCombatMasterCache.values()].reduce((n,b)=>n+Object.keys(b).length,0),requests:imageRequests}),
  originalChibiProbe:(u,action=false)=>{
   const m=originalModel(u);if(!originalReady(m))return null;
   const c=document.createElement('canvas');c.width=c.height=160;const ctx=c.getContext('2d');
