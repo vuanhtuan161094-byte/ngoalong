@@ -4946,3 +4946,17 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 #app#app.nl-rc-v3 #view :is(.rc-b04-stat,.nlh-aw-stat,.rc-c05-stat,.rc-c07-stat) :is(b,em){font-variant-numeric:tabular-nums}
 #app#app.nl-rc-v3 #view img:is(.nlh-character,[data-art-binding="exact"],[data-source-item-id]){image-rendering:auto}
 #app#app.nl-rc-v3 #view :is([data-rc-disclosure="simulated"],details.rc-e-source)[hidden]{display:none!important}
+
+/* Owner playtest: restore real battlefield pointer input; preserve all HUD
+   geometry and art. Native result is hidden only during its closing animation. */
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle.nl-side-battle-cards .battle-canvas-wrap #battle-canvas{pointer-events:auto!important}
+body #battle-result[data-nlh-finale-hidden="true"]{display:none!important;pointer-events:none!important}
+.nl-side-battle-cards .bt-unit-troop{display:flex;align-items:center;gap:7px;padding:4px 7px;margin:3px 0;background:#243d40;border:1px solid #93b9aa;border-radius:4px;line-height:1.2}
+.nl-side-battle-cards .bt-unit-troop small{color:#c1d4cd;font-size:11px}
+.nl-side-battle-cards .bt-unit-troop strong{color:#ffe2a0;font-size:15px;font-weight:700}
+.nl-side-battle-cards .bt-unit-troop span{margin-left:auto;color:#e9d5ae;font-size:11px}
+.nl-side-battle-cards .bt-unit-inspector[data-bt-pinned="false"]{max-height:174px}
+.nlh-battle-finale{position:absolute;inset:0;display:grid;place-items:center;z-index:15;pointer-events:none}
+.nlh-battle-finale strong{display:block;padding:18px 72px;font:700 clamp(32px,5vw,64px)/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:.06em;text-align:center;color:#fff0bc;text-shadow:0 3px #4f301d,0 0 22px #ffc96a88;background:linear-gradient(90deg,transparent,#221b16ed 20%,#3b2920fa 50%,#221b16ed 80%,transparent);animation:nlh-finale-enter .24s ease-out both}
+.nlh-battle-finale[data-result="lose"] strong{color:#ffb8a6;text-shadow:0 3px #421b1a,0 0 20px #c76c5c66}
+@keyframes nlh-finale-enter{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
