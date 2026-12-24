@@ -4809,7 +4809,7 @@ body .bt-ce-target[data-bt-team="e"]>b{color:#ffc1ac}
 body .bt-ce-target>span{color:var(--bt-effect)!important;font-weight:600}
 body .bt-ce-target small{color:#b4c3cb!important}
 body .bt-ce-totals>div{background:linear-gradient(150deg,#304249,#25303c)!important;border-color:#56747b!important}
-body .bt-ce-totals span{color:#b6dfca!important}
+body .bt-ce-totals span:not(.bt-hud-chip){color:#b6dfca!important}
 body .bt-ce-timeline summary{color:#f8d99c!important;font-weight:600}
 body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-side.ally .nl-battle-hero-tile{
  background:linear-gradient(135deg,#286267,#20353e 70%)!important;border-color:#71afa9!important
