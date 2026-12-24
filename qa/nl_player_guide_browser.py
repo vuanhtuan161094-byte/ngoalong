@@ -440,6 +440,11 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
                 assert receipt["premiumTroop"]["terrain"]["last"]=="golden-battlefield-r2",receipt["premiumTroop"]
             receipt["hdBattle"]=clip.evaluate("""()=>{const c=document.querySelector('#battle-canvas'),r=c.getBoundingClientRect(),b=__P2_QA__.debugBattle(),q=__NL_ART_D2_QA__;return {backing:[c.width,c.height],css:[r.width,r.height],dpr:devicePixelRatio,terrainSource:c.dataset.nlTerrainSource||null,terrainCrop:c.dataset.nlTerrainCrop||null,font:document.fonts.check('600 14px "Be Vietnam Pro"'),troops:[...b.p,...b.e].map(u=>({id:u.id,source:q.originalChibiResolve(u),directMaster:!!q.directMasterReady(q.originalChibiResolve(u))})),portraits:[...document.querySelectorAll('.nl-battle-hero-tile img')].map(i=>({native:[i.naturalWidth,i.naturalHeight],css:[i.clientWidth,i.clientHeight]}))}}""")
             clip.screenshot(path=str(OUT/"CE-skill-icon.png"))
+            if os.environ.get("NL_PREMIUM_COMBAT_HUD")=="1":
+                receipt["premiumHud"]=clip.evaluate("""()=>{const tiles=[...document.querySelectorAll('.nl-battle-hero-tile[data-bt-key]')];return {count:tiles.length,cards:tiles.map(t=>({id:t.dataset.btKey,hp:t.dataset.hp,morale:t.dataset.morale,hpText:t.querySelector('.nl-battle-card-value')?.textContent,moraleText:t.querySelector('.nl-battle-card-morale-value')?.textContent,portraitWidth:t.querySelector('img')?.getBoundingClientRect().width||0})),font:document.fonts.check('600 11px "Be Vietnam Pro"')}}""")
+                assert receipt["premiumHud"]["count"]==10,receipt["premiumHud"]
+                assert all(c["hpText"] and c["moraleText"] for c in receipt["premiumHud"]["cards"]),receipt["premiumHud"]
+
             icon.click()
             dlg=clip.locator('dialog.bt-ce-preview[open]')
             dlg.wait_for(state="visible")
@@ -487,6 +492,10 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             assert recorded and recorded["rows"],recorded
             event=hist.locator('details[data-bt-event="%s"]'%recorded["index"])
             event.locator("summary").click()
+            if os.environ.get("NL_PREMIUM_COMBAT_HUD")=="1":
+                clip.screenshot(path=str(OUT/"CE-premium-combat-history.png"))
+                receipt["premiumHud"]["historyChips"]=event.locator(".bt-hud-chip").count()
+                assert receipt["premiumHud"]["historyChips"]>0
             event.locator("[data-bt-preview-event]").click()
             dlg.wait_for(state="visible")
             assert dlg.get_attribute("data-bt-preview-index")==str(recorded["index"])
