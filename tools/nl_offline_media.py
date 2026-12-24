@@ -16,28 +16,6 @@ def strip_bank(html):
     return html[:html.index(START)] + html[html.index(END)+len(END):]
 
 
-# One immutable group read. Keep the string for later/repeated consumers,
-# release only the DOM container; never invalidate data URLs or asset bytes.
-# This is inside the removable media-bank boundary, so rebuilding is idempotent.
-READER = """<script>
-(()=>{'use strict';
- const groups=new Map();let reads=0,bytes=0;
- window.__NL_MEDIA_SLICE__=(id,start,end)=>{
-   let value=groups.get(id);
-   if(value===undefined){
-     const el=document.getElementById('nl-media-'+id);
-     if(!el)throw Error('Missing offline media group '+id);
-     value=el.textContent;groups.set(id,value);bytes+=value.length;el.remove();
-   }
-   if(start<0||end<start||end>value.length)throw Error('Invalid offline media slice '+id);
-   reads++;
-   return value.slice(start,end);
- };
- window.__NL_MEDIA_BANK_STATS__=()=>({groups:groups.size,reads,logicalBytes:bytes,remainingNodes:document.querySelectorAll('script[id^="nl-media-"]').length});
-})();
-</script>"""
-
-
 class MediaBank:
     """Intern duplicate strings. Limit tokenizer runs and DOM nodes by grouping."""
     def __init__(self):
@@ -58,7 +36,7 @@ class MediaBank:
         self.groups[-1].append(value)
         start = self.size
         self.size += len(value)
-        ref = f'window.__NL_MEDIA_SLICE__({len(self.groups)},{start},{self.size})'
+        ref = f'document.getElementById("nl-media-{len(self.groups)}").textContent.slice({start},{self.size})'
         self.refs[value] = ref
         return ref
 
@@ -67,4 +45,4 @@ class MediaBank:
             raise ValueError("Offline media installation anchor drift")
         blocks = [f'<script id="nl-media-{i}" type="application/octet-stream">{"".join(group)}</script>'
                   for i, group in enumerate(self.groups, 1)]
-        return html.replace(MODULE, START + '\n'.join(blocks) + READER + END + MODULE, 1)
+        return html.replace(MODULE, START + '\n'.join(blocks) + END + MODULE, 1)
