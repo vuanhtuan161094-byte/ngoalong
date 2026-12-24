@@ -432,6 +432,12 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             name=icon.get_attribute("data-bt-preview")
             assert name and icon.locator('[data-bt-art-source]').count()==1
             # Measure actual pixels, source binding and CSS size on the same native 5v5 fixture.
+            if os.environ.get("NL_PREMIUM_TROOP_DISPLAY")=="1":
+                clip.wait_for_function("""()=>{const q=__NL_ART_D2_QA__;return [11,12].every(id=>(q.directMasterDraws(id).idle_00||0)+(q.directMasterDraws(id).idle_01||0)+(q.directMasterDraws(id).attack_contact||0)>0)}""",timeout=30000)
+                receipt["premiumTroop"]=clip.evaluate("""()=>{const q=__NL_ART_D2_QA__;return {directIds:q.directMasterIds(),coreIds:q.verifiedCoreMasterIds(),draws:Object.fromEntries([10,11,12,13].map(id=>[id,q.directMasterDraws(id)])),terrain:__NL_WEB55_QA__.terrain()}}""")
+                assert set(receipt["premiumTroop"]["coreIds"])=={"10","11","12","13"},receipt["premiumTroop"]
+                assert len(receipt["premiumTroop"]["directIds"])==157,receipt["premiumTroop"]
+                assert receipt["premiumTroop"]["terrain"]["last"]=="golden-battlefield-r2",receipt["premiumTroop"]
             receipt["hdBattle"]=clip.evaluate("""()=>{const c=document.querySelector('#battle-canvas'),r=c.getBoundingClientRect(),b=__P2_QA__.debugBattle(),q=__NL_ART_D2_QA__;return {backing:[c.width,c.height],css:[r.width,r.height],dpr:devicePixelRatio,terrainSource:c.dataset.nlTerrainSource||null,terrainCrop:c.dataset.nlTerrainCrop||null,font:document.fonts.check('600 14px "Be Vietnam Pro"'),troops:[...b.p,...b.e].map(u=>({id:u.id,source:q.originalChibiResolve(u),directMaster:!!q.directMasterReady(q.originalChibiResolve(u))})),portraits:[...document.querySelectorAll('.nl-battle-hero-tile img')].map(i=>({native:[i.naturalWidth,i.naturalHeight],css:[i.clientWidth,i.clientHeight]}))}}""")
             clip.screenshot(path=str(OUT/"CE-skill-icon.png"))
             icon.click()
