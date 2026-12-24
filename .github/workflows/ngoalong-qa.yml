@@ -271,6 +271,7 @@ jobs:
           NL_PREMIUM_VFX_MASTER: ${{ contains(github.event.head_commit.message, '[premium-vfx-master]') && '1' || '0' }}
           NL_SIMPLE_VFX_CLOSURE: ${{ contains(github.event.head_commit.message, '[simple-vfx-closure]') && '1' || '0' }}
           NL_PREMIUM_TROOP_DISPLAY: ${{ contains(github.event.head_commit.message, '[premium-troop-display]') && '1' || '0' }}
+          NL_PREMIUM_COMBAT_HUD: ${{ contains(github.event.head_commit.message, '[premium-combat-hud]') && '1' || '0' }}
         run: |
           if [ "$NL_PREMIUM_VFX_MASTER" = "1" ] && ! command -v ffmpeg >/dev/null 2>&1; then
             python -m pip install --disable-pip-version-check imageio-ffmpeg==0.6.0
