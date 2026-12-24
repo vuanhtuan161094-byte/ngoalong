@@ -1890,6 +1890,17 @@ def capture_management_art(html: Path, baseline: Path, output: Path, executable:
     origin = f"http://127.0.0.1:{server.server_port}"
     now = datetime(2026,12,24,2,0,tzinfo=timezone.utc)
     captures={}
+    import os
+    fix_only=os.environ.get("NL_UI_ART_FINAL_FIX")=="1"
+    targets={"06-doanh-trai","12-menh-cach","14-thap-thi-luyen","15-dau-truong","18-khoa-ky","21-quoc-gia","22-chien-bao","24-cai-dat","25-tran-phap-tuong"} if fix_only else None
+    if fix_only:
+        prior=json.loads((output/"prior-manifest.json").read_text(encoding="utf-8"))
+        assert prior["sourceCommit"]=="b2116244ac75c92d1170aed6c04082bddb919a1e"
+        assert prior["baselineCommit"]==receipt.read_text().strip()
+        captures["before"]={name:prior["screens"]["before"][name] for name in targets}
+        for name,row in captures["before"].items():
+            assert sha256(output/"before"/(name+".png"))==row["sha256"]
+            row["reusedBaseline"]=True
     technical=r"\b(?:Wiki|SIMULATED|PROJECT_SIMULATED|descriptor|adapter|Native P2|runtime)\b|AI offline"
     errors.clear()
     try:
@@ -1898,7 +1909,7 @@ def capture_management_art(html: Path, baseline: Path, output: Path, executable:
             if executable: options["executable_path"]=executable
             browser=pw.chromium.launch(**options)
             try:
-                for label,build in [("after",html),("before",baseline)]:
+                for label,build in ([("after",html)] if fix_only else [("after",html),("before",baseline)]):
                     rel=build.parent.relative_to(root).as_posix()
                     page=open_page(browser,base_url=origin+("/"+rel if rel!="." else ""),fixed_time=now)
                     page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!document.querySelector('#app.nl-rc-v3')",timeout=180000)
@@ -1942,9 +1953,11 @@ def capture_management_art(html: Path, baseline: Path, output: Path, executable:
                     # All primary screens, including locked city and nation as
                     # context checks. Hero systems reuse the native group router.
                     for tab in MAIN_NAMES:
-                        navigate(tab);shot(MAIN_NAMES[tab])
+                        if targets is None or MAIN_NAMES[tab] in targets:
+                            navigate(tab);shot(MAIN_NAMES[tab])
                     navigate("heroes")
                     for system,name in HERO_NAMES.items():
+                        if targets is not None and name not in targets: continue
                         navigate("heroes")
                         if system=="formation":
                             # Retained native compatibility route, already used
@@ -1954,8 +1967,9 @@ def capture_management_art(html: Path, baseline: Path, output: Path, executable:
                         else:
                             open_hero_group(page,system)
                         shot(name)
-                    navigate("heroes")
-                    open_tavern(page);shot("02-tuu-quan")
+                    if targets is None:
+                        navigate("heroes")
+                        open_tavern(page);shot("02-tuu-quan")
                     captures[label]=rows
                     page.context.close()
             finally:
@@ -1986,7 +2000,7 @@ def capture_management_art(html: Path, baseline: Path, output: Path, executable:
       "sourceCommit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
       "viewport":[1280,720],"captured":len(captures["before"]),
       "pixelChanged":changed,"screens":captures,"pageErrors":errors,
-      "scope":"native primary routes, hero systems, tavern; no transactions; visual review pending"}
+      "scope":"targeted visual corrections only; prior 26-screen receipt retained" if fix_only else "native primary routes, hero systems, tavern; no transactions; visual review pending"}
     (output/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print("MANAGEMENT_ART "+json.dumps({k:v for k,v in report.items() if k!="screens"},ensure_ascii=False),flush=True)
     assert not errors,errors
