@@ -171,15 +171,19 @@ const audioScene=drawScene;
 drawScene=function(now){
  const result=audioScene.apply(this,arguments),p=pendingImpact;
  if(p&&(!battle||p.owner!==battle||p.cur!==battle.current)){pendingImpact=null;return result;}
- if(p&&now>=p.cur.time&&((now-p.cur.time)*(battle.speed||1)>=430||battle.finished)){
-   pendingImpact=null;if(p.cue&&!battle.finished)play(p.cue);
+ const finale=!!window.__NL_BATTLE_FINAL_PRESENTING__?.();
+ if(p&&now>=p.cur.time&&((now-p.cur.time)*(finale?1:(battle.speed||1))>=430||(battle.finished&&!finale))){
+   pendingImpact=null;if(p.cue&&(!battle.finished||finale))play(p.cue);
  }
  return result;
 };
 const oldFinish=finishBattle;
 finishBattle=function(){
  const active=!!battle&&!battle.finished&&!battle.replay;oldFinish();
- if(active&&battle?.finished){play(battle.won?'victory':'defeat');if(settings.music&&!settings.muted)startMusic();}
+ if(active&&battle?.finished){
+  const owner=battle,announce=()=>{if(battle!==owner)return;play(owner.won?'victory':'defeat');if(settings.music&&!settings.muted)startMusic();};
+  if(!window.__NL_DEFER_RESULT_AUDIO__?.(owner,announce))announce();
+ }
 };
 if(window.__P2_ENABLE_QA__){
  if(window.__P2_QA__){window.__P2_QA__.perform=p2Perform;window.__P2_QA__.finishBattle=finishBattle;}
