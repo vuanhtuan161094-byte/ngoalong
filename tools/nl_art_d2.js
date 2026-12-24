@@ -258,23 +258,20 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
  // remains eligible for retry; no fallback or frame substitution is introduced.
  const validatedDirectMasterSets=new WeakSet();
  function directCombatMaster(m,pose){
-  if(m.pack!=='FACTORY_R6'||!m.directCombatMaster?.[pose])return null;
+  const bank=m.verifiedCoreMaster||m.directCombatMaster;
+  if(!bank?.[pose])return null;
   const sid=String(m.sourceId);
   if(!directCombatMasterCache.has(sid)){
    const images={};
-   for(const [key,value] of Object.entries(m.directCombatMaster)){
+   for(const [key,value] of Object.entries(bank)){
     images[key]={...value,im:deferredImage('data:image/png;base64,'+value.png)};
    }
    directCombatMasterCache.set(sid,images);
   }
   const images=directCombatMasterCache.get(sid);
-  if(!validatedDirectMasterSets.has(images)){
-   const frames=Object.values(images);
-   for(const frame of frames)requestImage(frame.im);
-   if(!frames.every(frame=>ready(frame.im)&&frame.im.naturalWidth===frame.size[0]&&frame.im.naturalHeight===frame.size[1]))return null;
-   validatedDirectMasterSets.add(images);
-  }
-  return images[pose];
+  const frame=images[pose];requestImage(frame.im);
+  if(!ready(frame.im)||frame.im.naturalWidth!==frame.size[0]||frame.im.naturalHeight!==frame.size[1])return null;
+  return frame;
  }
 
  function originalImageSet(model){
@@ -341,7 +338,7 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   if(motion.flash&&!m.frames.hit)ctx.filter='brightness(1.55) saturate(.8)';
   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   const [sw,sh]=originalCell(m),[px,py]=m.pivot||[64,121];
-  const master=scaleMode==='battle'?directCombatMaster(m,pose):null;
+  const master=directCombatMaster(m,pose);
   if(master){const [dx,dy,dw,dh]=master.rect;ctx.drawImage(master.im,h*dx,h*dy,h*dw,h*dh);
    if(window.__P2_ENABLE_QA__){const counts=directCombatMasterDraws[m.sourceId]||=(Object.create(null));counts[pose]=(counts[pose]||0)+1;}
   }
@@ -1449,13 +1446,33 @@ function sourceSquadPosition(u,pos,v){
  // use zero-velocity endpoints rather than snapping into the contact hold.
  const ease=x=>x*x*(3-2*x),approach=f==='cavalry'?q*q*q*(10+q*(-15+6*q)):f==='spear'?ease(q):ease(q);
  const t=v.elapsed<430?approach:v.elapsed<650?1:ease(back);mx=dx/dist*distance*t;my=dy/dist*distance*t;}
- return {x:pos.x+mx,y:pos.y+my,moving:Boolean(moving&&v.elapsed<430)};
+ return {x:pos.x+mx,y:pos.y+my,moving:Boolean(moving&&(v.elapsed<430||v.elapsed>=650))};
+}
+// Soft ground contact, cached once per silhouette footprint. Keep team rim
+// small and opaque enough to identify factions; no blur/filter on soldiers.
+const troopContactShadows=new Map();
+function troopGroundContact(ctx,px,py,size,mounted,team,motion=null){
+ const wide=mounted?1:0,key=wide;
+ let im=troopContactShadows.get(key);
+ if(!im){
+  im=document.createElement('canvas');im.width=96;im.height=48;
+  const g=im.getContext('2d');g.translate(48,24);g.scale(1,.48);
+  const shadow=g.createRadialGradient(0,0,0,0,0,44);
+  shadow.addColorStop(0,'rgba(13,20,18,.64)');shadow.addColorStop(.42,'rgba(13,20,18,.40)');shadow.addColorStop(1,'rgba(13,20,18,0)');
+  g.fillStyle=shadow;g.fillRect(-48,-50,96,100);troopContactShadows.set(key,im);
+ }
+ const w=size*(mounted?.75:.57),h=size*(mounted?.27:.22);
+ const x=px+(motion?.x||0),y=py+Math.min(1,motion?.y||0)*.15;
+ ctx.save();ctx.drawImage(im,x-w*.5,y-h*.5+1,w,h);
+ ctx.fillStyle='rgba(14,22,17,.42)';ctx.beginPath();ctx.ellipse(x,y,w*.27,h*.17,0,0,Math.PI*2);ctx.fill();
+ if(team){ctx.strokeStyle=team;ctx.globalAlpha*=.78;ctx.lineWidth=1.05;ctx.beginPath();ctx.ellipse(x,y+1,w*.29,h*.19,0,.12,Math.PI-.12);ctx.stroke();}
+ ctx.restore();
 }
 function sourceSquad(ctx,u,now,pos,v){
  const f=family(u),id=sourceTroopId(u,f),a=sourceTroops[id];if(!a||!ready(atlasImage(id,a)))return false;if(u.hp<=0&&!v.hit)return pos;
  const row=Math.floor(u.slot/3),desktop=!!document.querySelector('.nl-side-battle-cards'),model={family:f,mountedVisual:f==='cavalry'},sz=desktop?battleSize(model,true,row):(f==='cavalry'?53:42)*(0.86+row*.07),display=sourceSquadPosition(u,pos,v),{x,y}=display;
  const dense=['infantry','spear','archer'].includes(f),dir=u.team==='e'?-1:1;const offsets=desktop?premiumArt.formation(model,u.team,true):(dense?[-1,0,1].flatMap(r=>[-1,0,1].map(c=>[(c*27+r*8)*dir,r*18])):[[0,-13],[-26,2],[26,2],[ -17,20],[17,20]]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);ctx.save();if(v.action==='disappear')ctx.globalAlpha=1-v.frame*.23;
- for(const [i,[dx,dy]] of identityFormation(offsets,u,v).entries()){const px=x+dx,py=y+dy+(desktop?8:22);ctx.fillStyle='rgba(12,20,13,.36)';ctx.beginPath();ctx.ellipse(px,py-2,sz*.19,2.7,0,0,Math.PI*2);ctx.fill();if(sourceTroopCel(ctx,u,f,{...v,moving:display.moving},px,py,sz,sz,i)){metrics.soldiers++;metrics.raster++;}}
+ for(const [i,[dx,dy]] of identityFormation(offsets,u,v).entries()){const px=x+dx,py=y+dy+(desktop?8:22);troopGroundContact(ctx,px,py,sz,f==='cavalry',u.team==='e'?'#e2816b':'#8ad9ee');if(sourceTroopCel(ctx,u,f,{...v,moving:display.moving},px,py,sz,sz,i)){metrics.soldiers++;metrics.raster++;}}
  ctx.restore();if(!document.querySelector('.nl-side-battle-cards')){const name=String(u.name||u.id||''),bx=x-39,by=y+38,hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp((u.morale||0)/100,0,1);ctx.save();ctx.textAlign='center';ctx.font='600 12px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='#14201b';ctx.strokeText(name,x,y-38);ctx.fillStyle='#f7ead3';ctx.fillText(name,x,y-38);ctx.fillStyle='rgba(15,22,20,.84)';ctx.fillRect(x-30,y-31,60,5);ctx.fillStyle=u.team==='e'?'#d87b69':'#7ccce1';ctx.fillRect(x-30,y-31,60*hp,5);ctx.fillStyle='#efce87';ctx.fillRect(x-30,y-24,60*morale,2);ctx.restore();}metrics.groups++;metrics.byAction[v.action]=(metrics.byAction[v.action]||0)+1;metrics.byFamily[f]=(metrics.byFamily[f]||0)+1;return display;
 }
 // PREMIUM48 presentation consumes the native event and exact assigned appearance.
@@ -1476,8 +1493,7 @@ function premiumSquad(ctx,u,now,pos,v){
  for(const [i,[dx,dy]] of figures.entries()){
   const px=x+dx,py=y+dy+8,celSize=size*(1+dy/1500);
   ctx.save();ctx.globalAlpha=v.action==='disappear'?Math.max(.1,1-v.frame*.23):1;
-  ctx.fillStyle='rgba(8,13,15,.60)';ctx.beginPath();ctx.ellipse(px,py-1,mounted?12:8,2.5,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle=team;ctx.globalAlpha*=.90;ctx.lineWidth=1.25;ctx.beginPath();ctx.ellipse(px,py+1,mounted?11:7.5,2.6,0,0,Math.PI);ctx.stroke();ctx.restore();
+  troopGroundContact(ctx,px,py,celSize,mounted,team,premiumArt.motion(cv,now,i,u.team));ctx.restore();
   const pose=useOriginal?originalPaint(ctx,original,cv,px,py,celSize,i,now,u.team):null;
   if(pose){
    metrics.originalTroops++;metrics.soldiers++;metrics.raster++;
@@ -1782,6 +1798,7 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  },
  originalChibiResolve:u=>originalModel(u)?.sourceId||null,
  directMasterIds:()=>Object.keys(originalChibi).filter(id=>originalChibi[id].directCombatMaster),
+ verifiedCoreMasterIds:()=>Object.keys(originalChibi).filter(id=>originalChibi[id].verifiedCoreMaster),
  directMasterReady:id=>!!directCombatMaster(originalChibi[String(id)]||{},'idle_00'),
  directMasterDraws:id=>({...directCombatMasterDraws[String(id)]}),
  originalChibiProbe:(u,action=false)=>{
