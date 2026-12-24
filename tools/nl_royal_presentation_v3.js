@@ -1923,14 +1923,27 @@
    [/Giao tranh NPC offline\./g,'Giao tranh với địch quân.'],
    [/Đối thủ là NPC được tạo theo dữ liệu đội hình, không kết nối người chơi thật\./g,'Thử chiến với đối thủ máy.'],
    [/Binh chủng · Mobile/g,'Binh chủng'],
-   [/Lưu cục bộ/g,'Lưu trên thiết bị']
+   [/Lưu cục bộ/g,'Lưu trên thiết bị'],
+   [/Các mức âm lượng được lưu riêng trên trình duyệt này, không làm thay đổi Save v5\./gi,'Âm lượng được lưu riêng trên thiết bị này.'],
+   [/Đối thủ là NPC được tạo theo điểm lôi đài; không kết nối người chơi thật\./gi,'Đối thủ máy được chọn theo điểm lôi đài.'],
+   [/TRẬN PHÁP NỀN ĐANG CHẠY/g,'TRẬN PHÁP'],[/10 ID tương thích/g,'10 trận pháp'],
+   [/PRESET CHIẾN THUẬT DỰ ÁN/g,'PHƯƠNG ÁN CHIẾN THUẬT'],
+   [/Đây là hệ thống nền được giữ tương thích Save; chưa khẳng định cùng cơ chế Mobile\. Giao diện không nhân đôi hiệu ứng\./g,''],
+   [/Ảnh gốc · Idle/g,'Đứng chờ'],[/Ảnh gốc · Attack/g,'Tấn công'],
+   [/Biểu trưng theo loại/g,''],[/Ảnh đại diện cùng loại/g,'']
   ];
+  // Include the visible screen selector label, without changing option values.
+  for(const el of document.querySelectorAll('#nl-screen-toolbar option,#nl-screen-toolbar #nl-screen-caption')){
+   if(el.tagName==='OPTION'&&!el.hasAttribute('value'))continue;
+   const copy=el.textContent;let next=copy;for(const [re,label] of phrases)next=next.replace(re,label);
+   if(next!==copy)el.textContent=next;
+  }
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
   while((node=walker.nextNode())){
    const parent=node.parentElement;
    if(!parent||parent.closest('script,style,textarea,code,pre,[contenteditable]'))continue;
    let next=node.nodeValue;
-   if(!/wiki|simulated|mô phỏng|AI offline|nguồn|runtime|Vũ khí AI|Phòng cụ AI|EXP Chỉ huy V3|adapter|native p2|asset theo ID|Save v5|ảnh đại diện cùng nhóm|chibi đại diện|chiến pháp nền|thuộc tính p2|matrixhan|NPC offline|Mobile|đối thủ là NPC|Lưu cục bộ/i.test(next))continue;
+   if(!/wiki|simulated|mô phỏng|AI offline|nguồn|runtime|Vũ khí AI|Phòng cụ AI|EXP Chỉ huy V3|adapter|native p2|asset theo ID|Save v5|ảnh đại diện cùng nhóm|chibi đại diện|chiến pháp nền|thuộc tính p2|matrixhan|NPC offline|Mobile|đối thủ là NPC|Lưu cục bộ|TRẬN PHÁP NỀN|ID tương thích|PRESET CHIẾN THUẬT|Ảnh gốc ·|Biểu trưng theo loại|Ảnh đại diện cùng loại/i.test(next))continue;
    for(const [re,label] of phrases)next=next.replace(re,label);
    if(next!==node.nodeValue)node.nodeValue=next;
   }
