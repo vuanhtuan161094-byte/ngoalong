@@ -420,6 +420,10 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
         clip,opening=open_combat_5v5(browser,record_video_dir=OUT/"ce-video")
         receipt["opening"]=opening
         try:
+            # Same native 5v5 fixture, new HD terrain only. Ensure the
+            # displayed texture is the full master, not the R1 fallback.
+            clip.wait_for_function("""()=>{const c=document.querySelector('#battle-canvas');return c?.dataset.nlTerrainSource==='1859x846'&&c.dataset.nlTerrainCrop==='1859x846'}""",timeout=15000)
+            clip.screenshot(path=str(OUT/"CE-golden-r2-battle.png"))
             panel=clip.locator(".bt-unit-inspector")
             ally=clip.locator('.nl-battle-hero-side.ally .nl-battle-hero-tile[data-bt-key]').first
             ally.click()
