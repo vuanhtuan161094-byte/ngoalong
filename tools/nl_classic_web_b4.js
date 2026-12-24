@@ -108,6 +108,11 @@ const NLW_B4_ALTERNATES=__NL_WLY2_BATTLE_ALTERNATES__.map(src=>{const im=new Ima
 // Approved original R1 art: campaign land only; other modes retain their terrain.
 const nlwB4AncientPve=new Image();
 nlwB4AncientPve.src='data:image/webp;base64,__NL_B4_ANCIENT_PVE_BASE64__';
+// Golden R2 trial: original HD artwork, no crop or blur. The R1
+// source remains embedded for recovery and prior artwork acceptance.
+const nlwB4GoldenR2=new Image();
+nlwB4GoldenR2.src='data:image/png;base64,__NL_B4_GOLDEN_R2_BASE64__';
+const nlwB4GoldenReady=()=>nlwB4GoldenR2.complete&&nlwB4GoldenR2.naturalWidth===1859&&nlwB4GoldenR2.naturalHeight===846;
 const nlwB4AncientEligible=b=>b?.mode==='campaign'&&b?.nlContentC?.kind!=='naval';
 const nlwB4AncientReady=()=>nlwB4AncientPve.complete&&nlwB4AncientPve.naturalWidth===1056&&nlwB4AncientPve.naturalHeight===480;
 let nlwB4LastTerrain='none';
@@ -167,7 +172,8 @@ function nlwB4GradeTerrain(image){
  }
 drawBackground=function(ctx,now){
  const ancient=nlwB4AncientEligible(battle)&&nlwB4AncientReady();
- if(!ancient&&(!NLW_B4_BACKGROUND.complete||NLW_B4_BACKGROUND.naturalWidth<1)){
+ const golden=nlwB4AncientEligible(battle)&&nlwB4GoldenReady();
+ if(!golden&&!ancient&&(!NLW_B4_BACKGROUND.complete||NLW_B4_BACKGROUND.naturalWidth<1)){
    if(window.__P2_ENABLE_QA__)nlwB4LastTerrain='fallback';
    return nlwB4PriorBackground(ctx,now);
  }
@@ -175,18 +181,18 @@ drawBackground=function(ctx,now){
  const bg=backgrounds[(Math.max(1,stage)-1)%backgrounds.length];const selected=bg.complete&&bg.naturalWidth?bg:NLW_B4_BACKGROUND;
  const land=battle?.mode!=='cltq'&&battle?.nlContentC?.kind!=='naval';
  const desktop=land&&!!document.querySelector('.nl-side-battle-cards');
- const terrain=ancient?nlwB4GradeTerrain(nlwB4AncientPve):land?(desktop?nlwB4GradeTerrain(selected):nlwB4StageTerrain(selected)):nlwB4GradeTerrain(selected);
+ const terrain=golden?nlwB4GoldenR2:ancient?nlwB4GradeTerrain(nlwB4AncientPve):land?(desktop?nlwB4GradeTerrain(selected):nlwB4StageTerrain(selected)):nlwB4GradeTerrain(selected);
  ctx.save();
  // Ground-biased, 11:5 native-aspect crop. The previous ancient region
  // was only 572x260 texels; magnification softened even on a HiDPI canvas.
  // Use 880x400 equivalent texels, keeping the camp framing and all gameplay
  // coordinates. Normalize the crop to the actual source dimensions.
- const crop=desktop?(ancient?[88,80,880,400]:[55,50,946,430]):[0,0,1056,480];
+ const crop=golden?[0,0,1056,480]:desktop?(ancient?[88,80,880,400]:[55,50,946,430]):[0,0,1056,480];
  const sx=terrain.width/1056,sy=terrain.height/480;
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.drawImage(terrain,crop[0]*sx,crop[1]*sy,crop[2]*sx,crop[3]*sy,0,0,1056,480);
  if(window.__P2_ENABLE_QA__){const c=ctx.canvas;c.dataset.nlTerrainSource=terrain.width+'x'+terrain.height;c.dataset.nlTerrainCrop=Math.round(crop[2]*sx)+'x'+Math.round(crop[3]*sy);}
- if(window.__P2_ENABLE_QA__)nlwB4LastTerrain=ancient?'ancient-pve-r1':land?'land-r3':'legacy-r2';
+ if(window.__P2_ENABLE_QA__)nlwB4LastTerrain=golden?'golden-battlefield-r2':ancient?'ancient-pve-r1':land?'land-r3':'legacy-r2';
  const sideCards=!!document.querySelector('.nl-side-battle-cards'),shadeH=sideCards?54:125;
  let shade=ctx.createLinearGradient(0,0,0,shadeH);shade.addColorStop(0,sideCards?'rgba(4,17,19,.32)':'rgba(4,17,19,.75)');shade.addColorStop(1,'rgba(4,17,19,0)');
  ctx.fillStyle=shade;ctx.fillRect(0,0,1056,shadeH);
@@ -363,7 +369,7 @@ nlwB4Style.textContent=__NL_B4_CSS__;document.head.appendChild(nlwB4Style);
 if(window.__P2_ENABLE_QA__)window.__NL_WEB55_QA__=Object.freeze({
  troops:NLW_B4.troops,formations:NLW_B4.formations,choose:nlwB4Select,
  state:()=>structuredClone(nlwB4State()),active:nlwB4Active,
- terrain:()=>({ready:nlwB4AncientReady(),width:nlwB4AncientPve.naturalWidth,height:nlwB4AncientPve.naturalHeight,last:nlwB4LastTerrain,eligible:nlwB4AncientEligible(battle),scope:['campaign','arena','cltq','naval'].map(mode=>nlwB4AncientEligible(mode==='naval'?{mode:'campaign',nlContentC:{kind:'naval'}}:{mode}))}),
+ terrain:()=>({goldenReady:nlwB4GoldenReady(),goldenWidth:nlwB4GoldenR2.naturalWidth,goldenHeight:nlwB4GoldenR2.naturalHeight,ready:nlwB4AncientReady(),width:nlwB4AncientPve.naturalWidth,height:nlwB4AncientPve.naturalHeight,last:nlwB4LastTerrain,eligible:nlwB4AncientEligible(battle),scope:['campaign','arena','cltq','naval'].map(mode=>nlwB4AncientEligible(mode==='naval'?{mode:'campaign',nlContentC:{kind:'naval'}}:{mode}))}),
  unit:p2Unit,panel:nlwB4Panel,formationPanel:nlwB4FormationPanel,
  oldPresets:NLW_B4_OLD_P3_COUNT,newPresets:P3_PRESETS.length,
  source:'2018_DETAILS_2011_STRUCTURE',effectCoefficients:'PROJECT_SIMULATED',nativeAuthority:'P2_ONLY'});
