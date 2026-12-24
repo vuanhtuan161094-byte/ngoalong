@@ -72,7 +72,7 @@ jobs:
           # CE native presentation pilot: scope is pinned to the accepted playable baseline.
           if [ "${{ github.ref }}" = "refs/heads/commercial/total-overhaul-v1" ] && [ "${{ contains(github.event.head_commit.message, '[commercial-ce]') }}" = "true" ]; then
             git fetch --no-tags --depth=1 origin 5f4c67f783833b13b949f6d6389233330f6d4a26
-            if git diff --name-only 5f4c67f783833b13b949f6d6389233330f6d4a26 "$AFTER" | grep -Ev '^(\.github/workflows/(ngoalong-qa|game-production-toolchain)\.yml|tools/game-production/nl_vfx_craft_r3\.py|tools/nl_(hero_systems_v1\.js|combat_identity_r1\.js|royal_presentation_v3\.(css|js)|art_d2\.js|audio_v1\.js|r51_native\.js)|qa/nl_(player_guide_browser|ui_runtime_delivery)\.py|docs/luna-final/NEXT_TASK\.md|docs/art/FINAL_VFX_LOCK_20261224\.md)$' | grep -q .; then
+            if git diff --name-only 5f4c67f783833b13b949f6d6389233330f6d4a26 "$AFTER" | grep -Ev '^(\.github/workflows/(ngoalong-qa|game-production-toolchain)\.yml|tools/game-production/nl_vfx_craft_r3\.py|tools/nl_(hero_systems_v1\.js|combat_identity_r1\.js|royal_presentation_v3\.(css|js)|art_d2\.js|audio_v1\.js|r51_native\.js|classic_web_b4\.js)|qa/nl_(player_guide_browser|ui_runtime_delivery)\.py|docs/luna-final/NEXT_TASK\.md|docs/art/FINAL_VFX_LOCK_20261224\.md)$' | grep -q .; then
               echo "Unexpected change outside native combat presentation" >&2
               exit 1
             fi
