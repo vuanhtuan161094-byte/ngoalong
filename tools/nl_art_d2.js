@@ -774,7 +774,7 @@ function makeSkillPreview(name,unit,descriptor,record){
  const approach=!!target&&kind!=='magic'&&['infantry','spear','cavalry'].includes(f);
  const moraleClips=Object.fromEntries([['gain','TX_shiqi_BUFF'],['loss','TX_yayi_BUFF']].map(([key,id])=>{const a=sourceEffects[id];return [key,a?{id,a,im:atlasImage(id,a)}:null];}));
  const ease=x=>x*x*(3-2*x);
- const font=(ctx,text,x,y,color,size=11,maxWidth=72)=>{ctx.font='600 '+size+'px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#11191b';ctx.strokeText(text,x,y,maxWidth);ctx.fillStyle=color;ctx.fillText(text,x,y,maxWidth);};
+ const font=(ctx,text,x,y,color,size=11,maxWidth=72)=>{ctx.font='600 '+size+'px "Be Vietnam Pro",system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#11191b';ctx.strokeText(text,x,y,maxWidth);ctx.fillStyle=color;ctx.fillText(text,x,y,maxWidth);};
  function point(m,elapsed){
   if(m!==actor||!approach)return {x:m.x,y:m.y,moving:false};
   const dx=target.x-m.x,dy=target.y-m.y,dist=Math.hypot(dx,dy)||1,travel=Math.max(0,dist-78);
