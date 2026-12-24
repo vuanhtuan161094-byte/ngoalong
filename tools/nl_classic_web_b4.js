@@ -116,9 +116,13 @@ const nlwB4PriorBackground=drawBackground;
 const nlwB4GradedTerrain=new WeakMap();
 function nlwB4GradeTerrain(image){
  let layer=nlwB4GradedTerrain.get(image);if(layer)return layer;
- layer=document.createElement('canvas');layer.width=1056;layer.height=480;
+ // Preserve source texels in the cached graded layer. Only the draw
+ // transform maps to the logical 1056x480 battlefield; never pre-resample HD.
+ layer=document.createElement('canvas');layer.width=image.naturalWidth;layer.height=image.naturalHeight;
  const g=layer.getContext('2d');
- g.filter='saturate(0.72) brightness(0.88) contrast(0.96)';
+ g.setTransform(layer.width/1056,0,0,layer.height/480,0,0);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ g.filter='saturate(0.92) brightness(0.91) contrast(1.02)';
  g.drawImage(image,0,0,1056,480);g.filter='none';
  g.fillStyle='rgba(44,35,28,0.08)';g.fillRect(0,0,1056,480);
  const light=g.createRadialGradient(528,258,100,528,258,560);
@@ -140,9 +144,11 @@ function nlwB4GradeTerrain(image){
  const nlwB4QuietTerrain=new WeakMap();
  function nlwB4StageTerrain(image){
   let layer=nlwB4QuietTerrain.get(image);if(layer)return layer;
-  layer=document.createElement('canvas');layer.width=1056;layer.height=480;
+  layer=document.createElement('canvas');layer.width=image.naturalWidth;layer.height=image.naturalHeight;
   const g=layer.getContext('2d');
-  g.filter='saturate(0.42) brightness(0.72) contrast(0.80) blur(2px)';
+  g.setTransform(layer.width/1056,0,0,layer.height/480,0,0);
+  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.filter='saturate(0.70) brightness(0.84) contrast(0.94)';
   g.drawImage(image,0,0,1056,480);g.filter='none';
   const earth=g.createLinearGradient(0,0,0,480);
   earth.addColorStop(0,'rgba(27,35,35,0.05)');
@@ -171,12 +177,15 @@ drawBackground=function(ctx,now){
  const desktop=land&&!!document.querySelector('.nl-side-battle-cards');
  const terrain=ancient?nlwB4GradeTerrain(nlwB4AncientPve):land?(desktop?nlwB4GradeTerrain(selected):nlwB4StageTerrain(selected)):nlwB4GradeTerrain(selected);
  ctx.save();
- // Ground-biased crop of the same raster, unchanged aspect and effect coordinates.
- // Ancient courtyard has painted rocks below y~385 and distant scenery
- // above y~180. Frame the actual ground; keep the other maps' existing crop.
- if(desktop&&ancient)ctx.drawImage(terrain,242,142,572,260,0,0,1056,480);
- else if(desktop)ctx.drawImage(terrain,110,100,836,380,0,0,1056,480);
- else ctx.drawImage(terrain,0,0,1056,480);
+ // Ground-biased, 11:5 native-aspect crop. The previous ancient region
+ // was only 572x260 texels; magnification softened even on a HiDPI canvas.
+ // Use 880x400 equivalent texels, keeping the camp framing and all gameplay
+ // coordinates. Normalize the crop to the actual source dimensions.
+ const crop=desktop?(ancient?[88,80,880,400]:[55,50,946,430]):[0,0,1056,480];
+ const sx=terrain.width/1056,sy=terrain.height/480;
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ ctx.drawImage(terrain,crop[0]*sx,crop[1]*sy,crop[2]*sx,crop[3]*sy,0,0,1056,480);
+ if(window.__P2_ENABLE_QA__){const c=ctx.canvas;c.dataset.nlTerrainSource=terrain.width+'x'+terrain.height;c.dataset.nlTerrainCrop=Math.round(crop[2]*sx)+'x'+Math.round(crop[3]*sy);}
  if(window.__P2_ENABLE_QA__)nlwB4LastTerrain=ancient?'ancient-pve-r1':land?'land-r3':'legacy-r2';
  const sideCards=!!document.querySelector('.nl-side-battle-cards'),shadeH=sideCards?54:125;
  let shade=ctx.createLinearGradient(0,0,0,shadeH);shade.addColorStop(0,sideCards?'rgba(4,17,19,.32)':'rgba(4,17,19,.75)');shade.addColorStop(1,'rgba(4,17,19,0)');
