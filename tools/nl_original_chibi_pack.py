@@ -169,12 +169,17 @@ def _native_verified_core_sheets(root, models):
         with Image.open(BytesIO(raw)) as im:
             assert im.size==(1774,887) and "A" in im.getbands()
             sheet=im.convert("RGBA")
-        frames={}
+        frames={}; retained={}
         for i,pose in enumerate(actions):
             c,r=i%4,i//4
             tile=sheet.crop((round(c*sheet.width/4),round(r*sheet.height/2),round((c+1)*sheet.width/4),round((r+1)*sheet.height/2)))
             bb=tile.getchannel("A").point(lambda a:255 if a>=12 else 0).getbbox()
-            assert bb and 0<bb[0]<bb[2]<tile.width and 0<bb[1]<bb[3]<tile.height,(sid,pose,bb)
+            # A source pose touching the cell boundary has no verified
+            # transparent margin. Keep the existing approved combat pose
+            # rather than admit a possibly clipped native HD replacement.
+            if not bb or not (0<bb[0]<bb[2]<tile.width and 0<bb[1]<bb[3]<tile.height):
+                retained[pose]={"reason":"source-cell-edge-or-empty","bbox":list(bb) if bb else None}
+                continue
             crop=(max(0,bb[0]-2),max(0,bb[1]-2),min(tile.width,bb[2]+2),min(tile.height,bb[3]+2))
             native=tile.crop(crop)
             # Use actual old silhouette as the registration reference. Uniform
@@ -193,7 +198,11 @@ def _native_verified_core_sheets(root, models):
                 assert check.convert("RGBA").tobytes()==native.tobytes()
             frames[pose]={"png":base64.b64encode(data).decode("ascii"),
                           "size":list(native.size),"rect":[(x-64)/128,(y-121)/128,native.width*scale/128,native.height*scale/128]}
-        models[sid]={**m,"verifiedCoreMaster":frames,"verifiedCoreSourceSha256":asset["sha256"]}
+        assert "idle_00" in frames,(sid,"no verified idle master")
+        assert len(frames)+len(retained)==len(actions)
+        models[sid]={**m,"verifiedCoreMaster":frames,"verifiedCoreSourceSha256":asset["sha256"],
+                     "verifiedCoreRetainedLegacy":retained}
+        print("CORE_HD_POSES",sid,"native",sorted(frames),"retained",json.dumps(retained,sort_keys=True),flush=True)
     return models
 
 
