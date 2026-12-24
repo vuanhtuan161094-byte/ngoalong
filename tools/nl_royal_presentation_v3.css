@@ -4831,3 +4831,55 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 body[data-nl-art-direction="royal-crimson"] #combat-log{color:#ffe6b7!important;font-weight:500;line-height:1.4}
 body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .battle-tools button.active{background:linear-gradient(180deg,#ffe7a0,#dbaf63)!important;color:#382b28!important}
 #app.nl-rc-v3 #view :is(.rc-b04-provenance,.war-impact-source,.rc-d-source,.rc-b03-source-help,.e01-provenance){display:none!important}
+
+/* PREMIUM COMBAT HUD — presentation only. Keep the existing 90px header,
+   canvas bounds, native event selection, five cards per side and controls. */
+.bt-hud-effects{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+.bt-hud-chip{--tone:#dcc89d;display:inline-flex;align-items:center;max-width:100%;border:1px solid color-mix(in srgb,var(--tone) 35%,transparent);background:color-mix(in srgb,var(--tone) 11%,#17212b);color:var(--tone)!important;font:600 11px/1.3 "Be Vietnam Pro",sans-serif;padding:2px 5px;border-radius:3px;white-space:normal;font-variant-numeric:tabular-nums}
+.bt-hud-chip[data-tone="damage"]{--tone:#ff9d89}
+.bt-hud-chip[data-tone="heal"]{--tone:#9fe6ac}
+.bt-hud-chip[data-tone="morale-gain"]{--tone:#94d9ff}
+.bt-hud-chip[data-tone="morale-loss"]{--tone:#d8b0ff}
+.bt-hud-chip[data-tone="support"]{--tone:#ffda8d}
+.bt-hud-chip[data-tone="neutral"]{--tone:#d4d9df}
+.nl-battle-card-numbers{display:flex;align-items:center;justify-content:space-between;gap:2px;min-width:0}
+.nl-battle-card-morale-value{font:600 9px/1.15 "Be Vietnam Pro",sans-serif;color:#f4d184;white-space:nowrap;font-variant-numeric:tabular-nums}
+body .bt-ce-target{display:grid!important;grid-template-columns:minmax(95px,1fr) minmax(0,2fr)!important;gap:8px!important;padding:7px 8px!important;align-items:center}
+body .bt-ce-target .bt-hud-effects{justify-content:flex-start}
+body .bt-ce-totals>div[data-bt-team="p"]{border-top:2px solid #65b8b2!important}
+body .bt-ce-totals>div[data-bt-team="e"]{border-top:2px solid #d58c76!important}
+body .bt-ce-timeline details{background:#202b35;border:1px solid #4b5960;border-radius:5px;padding:5px 8px;margin:6px 0}
+body .bt-ce-timeline summary{font-family:"Be Vietnam Pro",sans-serif!important;font-size:13px!important;line-height:1.5}
+body .bt-ce-timeline details[open]{border-color:#b69b65;background:#26323d}
+body .bt-ce-history .bt-ce-note{color:#b8c7d0;font-size:12px}
+body .bt-unit-inspector .bt-ce-skill{background:linear-gradient(110deg,#384b4a,#2f303f);border:1px solid #92825a;border-radius:4px;padding:4px 6px}
+body .bt-unit-inspector .bt-unit-title{border-bottom:1px solid #9a85585e;padding-bottom:4px}
+body .bt-unit-inspector .bt-unit-title b{font-size:17px}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .battle-head{background:linear-gradient(90deg,#172b31,#273039 47%,#492b31)!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-side.ally .nl-battle-hero-tile{background:linear-gradient(140deg,#345a62,#1a313c 76%)!important;border-color:#82b7b3!important;box-shadow:inset 0 1px #d6e9dd35,0 2px 3px #090f17a0!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-side.enemy .nl-battle-hero-tile{background:linear-gradient(140deg,#804b40,#412b35 76%)!important;border-color:#d9a17d!important;box-shadow:inset 0 1px #f1d2a53a,0 2px 3px #090f17a0!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-tile{grid-template-columns:36px minmax(0,1fr)!important;gap:3px!important;padding:2px!important;border-radius:5px!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-tile>img,body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-fallback{width:36px!important;height:44px!important;object-fit:cover!important;object-position:center 24%!important;border:1px solid #c3a675!important;border-radius:3px!important;filter:none!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-card-details small{font:600 11px/1.16 "Be Vietnam Pro",sans-serif!important;color:#fff0d4!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-card-stats{gap:2px!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-card-track{height:5px!important;min-height:5px!important;background:#10202c!important;border-radius:2px!important;box-shadow:inset 0 1px 1px #0009}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-card-track.morale{height:3px!important;min-height:3px!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .ally .nl-battle-card-hp{background:linear-gradient(90deg,#3f9c96,#a5e9b9)!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .enemy .nl-battle-card-hp{background:linear-gradient(90deg,#b94c4f,#ffc09a)!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-card-morale{background:linear-gradient(90deg,#b78b3b,#ffdd8c)!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-card-value{font:600 10px/1.05 "Be Vietnam Pro",sans-serif!important;letter-spacing:-.3px!important;color:#e8f3ef!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-card-morale-value{font-size:9px!important;letter-spacing:-.25px}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-tile[data-nlux-acting="true"]{outline:2px solid #ffe3a0!important;outline-offset:-2px!important;box-shadow:inset 0 0 14px #ffd16a33,0 0 7px #ffce5966!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-tile[data-bt-hit="damage"]{border-color:#ff9d89!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-tile[data-bt-hit="heal"]{border-color:#9fe6ac!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-tile[data-bt-hit="support"]{border-color:#94d9ff!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nlux-versus-side strong{font:700 13px/1 "Be Vietnam Pro",sans-serif!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nlux-versus-side small{font:500 10px/1 "Be Vietnam Pro",sans-serif!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nlux-action-copy{gap:7px!important;min-width:0!important}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nlux-action-copy b{font:600 12px/1.2 "Be Vietnam Pro",sans-serif!important;display:flex;align-items:center;min-width:0;max-width:50%;overflow:hidden;text-overflow:ellipsis}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nlux-action-copy .bt-hud-effects{flex-wrap:nowrap;overflow:hidden}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nlux-action-copy .bt-hud-chip{white-space:nowrap;font-size:11px;padding:1px 5px}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nlux-action-copy .bt-ce-skill-art{width:23px;height:23px;flex:none;margin-right:5px}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .bt-action-receipt .bt-ce-history-button{background:linear-gradient(#765d3f,#3d3431);color:#ffe6b0;border-color:#d9b777;font-weight:600}
+}
