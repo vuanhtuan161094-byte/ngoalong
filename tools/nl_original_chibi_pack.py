@@ -147,7 +147,54 @@ def build_pack(root:Path):
     previous = load_native_b05_b08(root, _new_master_candidates(root, _direct_combat_masters(root, out), source), source)
     from nl_new_master_b01_b02 import load as load_native_b01_b02
     previous = load_native_b02_b04(root, previous, source)
-    return _targeted_recovery(root, load_native_b01_b02(root, previous, source), source)
+    return _native_verified_core_sheets(root, _targeted_recovery(root, load_native_b01_b02(root, previous, source), source))
+
+
+# HD combat adapter: exact source sheet crops, no resize of stored pixels.
+# Keep legacy frames, model IDs, and registration for all existing consumers.
+def _native_verified_core_sheets(root, models):
+    from io import BytesIO
+    from PIL import Image
+    ledger=json.loads((root/"docs/art/troop_sprite_recovery_20261214.json").read_text(encoding="utf-8"))
+    rows={u["id"]:u for u in ledger["ordinary"]}
+    actions=("idle_00","idle_01","attack_anticipation","attack_contact","attack_recovery","hit","skill","death")
+    for sid in ("10","11","12","13"):
+        m=models[sid]; row=rows[sid]; asset=row["assetLayers"]["master"]["asset"]
+        assert row["assetLayers"]["master"]["status"]=="VERIFIED_SOURCE_BYTES" and row["binding"]=="original-source-id"
+        assert m["sourceId"]==sid and m["pack"] in ("R15","R16") and set(m["frames"])==set(actions)
+        assert asset["layout"]=="sheet-4x2" and asset["dimensions"]==[1774,887]
+        raw=(root/asset["path"]).read_bytes()
+        assert hashlib.sha256(raw).hexdigest()==asset["sha256"]
+        assert raw[:4]==b"RIFF" and raw[8:16]==b"WEBPVP8L"
+        with Image.open(BytesIO(raw)) as im:
+            assert im.size==(1774,887) and "A" in im.getbands()
+            sheet=im.convert("RGBA")
+        frames={}
+        for i,pose in enumerate(actions):
+            c,r=i%4,i//4
+            tile=sheet.crop((round(c*sheet.width/4),round(r*sheet.height/2),round((c+1)*sheet.width/4),round((r+1)*sheet.height/2)))
+            bb=tile.getchannel("A").point(lambda a:255 if a>=12 else 0).getbbox()
+            assert bb and 0<bb[0]<bb[2]<tile.width and 0<bb[1]<bb[3]<tile.height,(sid,pose,bb)
+            crop=(max(0,bb[0]-2),max(0,bb[1]-2),min(tile.width,bb[2]+2),min(tile.height,bb[3]+2))
+            native=tile.crop(crop)
+            # Use actual old silhouette as the registration reference. Uniform
+            # fit and bottom anchor keep the established footprint and pivot.
+            with Image.open(BytesIO(base64.b64decode(m["frames"][pose]))) as old:
+                assert old.size==(128,128)
+                oldbb=old.convert("RGBA").getchannel("A").point(lambda a:255 if a>=12 else 0).getbbox()
+            bx,by,bX,bY=bb[0]-crop[0],bb[1]-crop[1],bb[2]-crop[0],bb[3]-crop[1]
+            scale=min((oldbb[2]-oldbb[0])/(bX-bx),(oldbb[3]-oldbb[1])/(bY-by))
+            assert 0<scale<1
+            x=(oldbb[0]+oldbb[2])/2-(bx+bX)/2*scale
+            y=oldbb[3]-bY*scale
+            buf=BytesIO();native.save(buf,format="PNG",compress_level=6)
+            data=buf.getvalue()
+            with Image.open(BytesIO(data)) as check:
+                assert check.convert("RGBA").tobytes()==native.tobytes()
+            frames[pose]={"png":base64.b64encode(data).decode("ascii"),
+                          "size":list(native.size),"rect":[(x-64)/128,(y-121)/128,native.width*scale/128,native.height*scale/128]}
+        models[sid]={**m,"verifiedCoreMaster":frames,"verifiedCoreSourceSha256":asset["sha256"]}
+    return models
 
 
 # Owner-authorized targeted replacement only; original IDs, layout and events stay unchanged.
