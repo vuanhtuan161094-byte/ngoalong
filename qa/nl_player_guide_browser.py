@@ -10,8 +10,8 @@ from nl_runtime_perf import RuntimeProfile
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"qa/player-guide-runtime"
 OUT.mkdir(parents=True,exist_ok=True)
-def open_combat_5v5(browser,record_video_dir=None):
-    combat=open_page(browser,width=1280,record_video_dir=record_video_dir)
+def open_combat_5v5(browser,record_video_dir=None,build=None):
+    combat=open_page(browser,width=1280,record_video_dir=record_video_dir,base_url=build.as_uri() if build else None)
     opening=combat.evaluate("""()=>{
       const q=__P2_QA__,base=structuredClone(q.getGame());
       for(const stage of [28,24,20,16,12]){
@@ -39,8 +39,8 @@ def open_combat_5v5(browser,record_video_dir=None):
     combat.wait_for_selector("#battle-canvas:visible")
     return combat,opening
 
-def sample_combat_5v5(browser,profile):
-    combat,opening=open_combat_5v5(browser)
+def sample_combat_5v5(browser,profile,build=None,screenshot=None):
+    combat,opening=open_combat_5v5(browser,build=build)
     profile.sample(combat,"native-combat-5v5",duration_ms=10000)
     sample=profile.report["samples"][-1]
     sample["opening"]=opening
@@ -49,7 +49,10 @@ def sample_combat_5v5(browser,profile):
     profile.write()
     print("COMBAT 5V5 PERF "+json.dumps(sample,ensure_ascii=False),flush=True)
     assert sample["battleAtStart"],sample
-    combat.screenshot(path=str(OUT/"combat-5v5.png"))
+    if build is not None:
+        sample["masterCache"]=combat.evaluate("()=>window.__NL_ART_D2_QA__?.directMasterCacheStats?.()||null")
+        profile.write()
+    combat.screenshot(path=str(screenshot or OUT/"combat-5v5.png"))
     combat.context.close()
     return sample
 
@@ -606,6 +609,60 @@ if os.environ.get("NL_COMBAT_EXPERIENCE") == "1":
         (OUT/"ce-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
         print("CE_NATIVE_5V5 "+json.dumps(receipt,ensure_ascii=False),flush=True)
         browser.close()
+    raise SystemExit(0)
+
+if os.environ.get("NL_PERFORMANCE_COMPARE") == "1":
+    # Existing exact RuntimeProfile, native 5v5 fixture and real fresh entry.
+    # No gameplay mutation in production, no extra studio or UI test suite.
+    import hashlib, subprocess, platform
+    baseline=(ROOT/"qa/perf-baseline").resolve()
+    expected="9f79602a964cb4a33827d4304bdd0adcfade52f8"
+    expected_html="c69be8e09b5a6376988301a777e239ae04c15e333ea410a8be53062fafcc98db"
+    assert (baseline/"qa/commit-sha.txt").read_text().strip()==expected
+    with (baseline/"index.html").open("rb") as f:
+        assert hashlib.file_digest(f,"sha256").hexdigest()==expected_html
+    current=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+    result={"baselineCommit":expected,"candidateCommit":current,
+            "environment":platform.platform(),"method":"one paired fresh-browser sample per build, same runner, 1280x720, 10s native battle, no video capture during measurement",
+            "builds":{}}
+    def retain():
+        (OUT/"ce-performance-comparison.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
+    with sync_playwright() as p:
+        for label,build,commit in [("before",baseline,expected),("after",ROOT,current)]:
+            errors.clear()
+            browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
+            try:
+                profile=RuntimeProfile(build,OUT/("ce-perf-"+label+".json"),browser)
+                profile.report["sourceCommit"]=commit
+                context=browser.new_context(viewport={"width":1280,"height":720},offline=True)
+                page=context.new_page()
+                page_errors=[]
+                page.on("pageerror",lambda e:page_errors.append(str(e)))
+                try:
+                    page.goto((build/"index.html").as_uri(),wait_until="domcontentloaded",timeout=180000)
+                    page.wait_for_function("()=>document.getElementById('nl-boot-screen')?.hidden===true && typeof window.__NL_BOOT_TIMING__?.readyMs==='number'",timeout=30000)
+                    page.wait_for_function("()=>performance.getEntriesByName('first-contentful-paint').length>0",timeout=10000)
+                    page.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step==='nation' && document.querySelector('#app')?.dataset.nlScreen==='city'",timeout=30000)
+                    profile.report["startup"]=page.evaluate("""()=>({...window.__NL_BOOT_TIMING__,firstContentfulPaintMs:performance.getEntriesByName('first-contentful-paint')[0].startTime,screen:document.querySelector('#app').dataset.nlScreen})""")
+                    profile.sample(page,"fresh-city-idle",duration_ms=1800)
+                    page.screenshot(path=str(OUT/("CE-perf-"+label+"-startup.png")))
+                    assert not page_errors,page_errors
+                finally:
+                    context.close()
+                sample=sample_combat_5v5(browser,profile,build=build,screenshot=OUT/("CE-perf-"+label+"-combat.png"))
+                assert not errors,errors
+                assert sample["battleAtStart"] and sample["battleAtEnd"],sample
+                profile.report["status"]="MEASURED"
+                profile.write()
+                result["builds"][label]=profile.report
+                retain()
+            finally:
+                browser.close()
+        before,after=result["builds"]["before"],result["builds"]["after"]
+        assert before["samples"][-1]["opening"]==after["samples"][-1]["opening"],"different battle fixture"
+        result["status"]="PAIRED_MEASUREMENT_COMPLETE"
+        retain()
+        print("PERF COMPARISON "+json.dumps({k:v for k,v in result.items() if k!="builds"}),flush=True)
     raise SystemExit(0)
 
 if os.environ.get("NL_COMBAT_ONLY") == "1":
