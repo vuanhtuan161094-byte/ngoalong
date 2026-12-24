@@ -4935,13 +4935,7 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 #app#app.nl-rc-v3 #view :is(.rc-v3-quest-card,.rc-v3-replay-row,.rc-v3-campaign-intel,.rc-v3-world-command-deck) :is(h2,h3,h4){
  color:var(--commercial-gold)!important;font-family:"Be Vietnam Pro",sans-serif!important;font-weight:600!important;
 }
-#app#app.nl-rc-v3 #view :is(.rc-g-native-action,.rc-f-native-action):not(:disabled){
- color:#fff1d1!important;background:linear-gradient(180deg,#8f653e,#664233)!important;
- border-color:#d7b36b!important;box-shadow:inset 0 1px #fff0ba33,0 2px 5px #1c111a66!important;
-}
-#app#app.nl-rc-v3 #view :is(.rc-g-native-action,.rc-f-native-action):not(:disabled):hover{
- background:linear-gradient(180deg,#aa7c47,#805539)!important;
-}
+/* Preserve the original E04 raster action plates and their native hover states. */
 #app#app.nl-rc-v3 #view :is(.nlh-system-button,.nlh-ux-group,.rc-g-native-action,.rc-f-native-action):focus-visible{
  outline:2px solid #ffe1a0!important;outline-offset:-2px!important;
 }
