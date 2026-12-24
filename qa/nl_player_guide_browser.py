@@ -616,8 +616,8 @@ if os.environ.get("NL_PERFORMANCE_COMPARE") == "1":
     # No gameplay mutation in production, no extra studio or UI test suite.
     import hashlib, subprocess, platform
     baseline=(ROOT/"qa/perf-baseline").resolve()
-    expected="c73e372beac076a65960767b6d1ad8c86b1f2276"
-    expected_html="2a3e6cf6112af76bc82313bc5f9ed6a044ff90fd7984c0352f82c12f11ac83f3"
+    expected="9f79602a964cb4a33827d4304bdd0adcfade52f8"
+    expected_html="c69be8e09b5a6376988301a777e239ae04c15e333ea410a8be53062fafcc98db"
     assert (baseline/"qa/commit-sha.txt").read_text().strip()==expected
     with (baseline/"index.html").open("rb") as f:
         assert hashlib.file_digest(f,"sha256").hexdigest()==expected_html
@@ -645,7 +645,6 @@ if os.environ.get("NL_PERFORMANCE_COMPARE") == "1":
                     page.wait_for_function("()=>document.querySelector('#nl-player-guide')?.dataset.step==='nation' && document.querySelector('#app')?.dataset.nlScreen==='city'",timeout=30000)
                     profile.report["startup"]=page.evaluate("""()=>({...window.__NL_BOOT_TIMING__,firstContentfulPaintMs:performance.getEntriesByName('first-contentful-paint')[0].startTime,screen:document.querySelector('#app').dataset.nlScreen})""")
                     profile.sample(page,"fresh-city-idle",duration_ms=1800)
-                    profile.report["mediaBank"]=page.evaluate("""()=>window.__NL_MEDIA_BANK_STATS__?.()||{remainingNodes:document.querySelectorAll('script[id^="nl-media-"]').length}""")
                     page.screenshot(path=str(OUT/("CE-perf-"+label+"-startup.png")))
                     assert not page_errors,page_errors
                 finally:
