@@ -4883,3 +4883,72 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nlux-action-copy .bt-ce-skill-art{width:23px;height:23px;flex:none;margin-right:5px}
 body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .bt-action-receipt .bt-ce-history-button{background:linear-gradient(#765d3f,#3d3431);color:#ffe6b0;border-color:#d9b777;font-weight:600}
 }
+
+/* COMMERCIAL MANAGEMENT ART — reuse the existing E04 / B03 master kit.
+   No city scenery, combat DOM, slot geometry, transaction or asset mapping
+   changes. Artwork backgrounds and locked layout measurements stay intact. */
+#app#app.nl-rc-v3 #view{
+ --commercial-ink:#f2e5cf;--commercial-secondary:#d0c3af;
+ --commercial-gold:#e2be79;--commercial-accent:#b9d6ce;
+ --commercial-surface:linear-gradient(140deg,#344649,#222d34 74%);
+ --commercial-edge:#788c83;
+}
+#app#app.nl-rc-v3[data-nl-screen="heroes"] #view{--commercial-surface:linear-gradient(145deg,#57323b,#2f202e 75%);--commercial-accent:#e2b9d1;--commercial-edge:#aa7b80}
+#app#app.nl-rc-v3[data-nl-screen="barracks"] #view{--commercial-surface:linear-gradient(135deg,#4b4f3a,#29382f);--commercial-accent:#c9d5a6;--commercial-edge:#949b67}
+#app#app.nl-rc-v3[data-nl-screen="equipment"] #view{--commercial-surface:linear-gradient(140deg,#3c3f58,#292b3d);--commercial-accent:#c9bdeb;--commercial-edge:#9184a4}
+#app#app.nl-rc-v3:is([data-nl-screen="formation"],[data-nl-screen="tech"]) #view{--commercial-surface:linear-gradient(145deg,#304e5b,#263641);--commercial-accent:#b8dce5;--commercial-edge:#779ca8}
+#app#app.nl-rc-v3:is([data-nl-screen="campaign"],[data-nl-screen="world"]) #view{--commercial-surface:linear-gradient(145deg,#3e5146,#293b38);--commercial-accent:#c5dcad;--commercial-edge:#9aa781}
+#app#app.nl-rc-v3:is([data-nl-screen="tower"],[data-nl-screen="arena"]) #view{--commercial-surface:linear-gradient(145deg,#4b394f,#312838);--commercial-accent:#dcc2ee;--commercial-edge:#a58ab4}
+#app#app.nl-rc-v3:is([data-nl-screen="quests"],[data-nl-screen="replays"],[data-nl-screen="journal"],[data-nl-screen="settings"]) #view{--commercial-surface:linear-gradient(145deg,#354652,#292e3d);--commercial-accent:#c0d9e9;--commercial-edge:#8194a8}
+/* Preserve the locked city scene and nation artwork, and keep these styles
+   on native management content only, never the battle mount. */
+#app#app.nl-rc-v3:not([data-nl-screen="city"]):not([data-nl-screen="nation"]) #view :is(
+ [data-rc-component="quest-card"],[data-rc-component="saved-battle-report"],
+ [data-rc-component="campaign-intel"],[data-rc-component="world-command-deck"],
+ .rc-c05-stats,.rc-c06-skills,.rc-c07-stats,.nlh-aw-card,.nlh-ux-skill-preview,.nlh-feature-panel){
+ color:var(--commercial-ink)!important;
+ background:var(--commercial-surface)!important;
+ border-color:var(--commercial-edge)!important;
+ box-shadow:inset 0 1px #f4e8cb1e,0 3px 10px #12151d55!important;
+}
+#app#app.nl-rc-v3:not([data-nl-screen="city"]):not([data-nl-screen="nation"]) #view :is(
+ .rc-c05-stat,.rc-c07-stat,.nlh-aw-stat,.rc-b04-stat,.nlh-stat-compare>div){
+ background:linear-gradient(140deg,#1d2c3580,#141b2480)!important;
+ border-color:var(--commercial-edge)!important;
+ color:var(--commercial-ink)!important;
+ font-variant-numeric:tabular-nums!important;
+}
+#app#app.nl-rc-v3 #view :is(.rc-c05-stat,.rc-c07-stat,.nlh-aw-stat,.rc-b04-stat) small{
+ color:var(--commercial-accent)!important;font-family:"Be Vietnam Pro",sans-serif!important;
+}
+#app#app.nl-rc-v3 #view :is(.rc-c05-stat,.rc-c07-stat,.nlh-aw-stat,.rc-b04-stat) b{
+ color:#ffe5ae!important;font-family:"Be Vietnam Pro",sans-serif!important;font-variant-numeric:tabular-nums!important;
+}
+#app#app.nl-rc-v3 #view :is(.rc-c05-stat,.rc-c07-stat) em,#app#app.nl-rc-v3 #view .nlh-aw-delta:not(.down){color:#a4e1b0!important}
+#app#app.nl-rc-v3 #view :is(.rc-c07-stat.negative em,.nlh-aw-delta.down){color:#efaa99!important}
+#app#app.nl-rc-v3 #view .nlh-aw-material.enough{border-color:#86b999!important;background-color:#254236!important}
+#app#app.nl-rc-v3 #view .nlh-aw-material.missing{border-color:#b77d72!important;background-color:#4b3134!important}
+#app#app.nl-rc-v3 #view .nlh-aw-tier.current{box-shadow:0 0 0 1px var(--tier),0 0 9px color-mix(in srgb,var(--tier) 35%,transparent)!important}
+#app#app.nl-rc-v3 #view :is(.rc-c05-step.active,.rc-c06-step.active,.nlh-ux-quality.current){border-color:#e4bd77!important;color:#ffe6ae!important}
+#app#app.nl-rc-v3 #view :is(.rc-c05-step.locked,.rc-c06-step.locked,.nlh-ux-quality.locked){opacity:.70}
+#app#app.nl-rc-v3 #view :is(.rc-b05-main,.nlh-ux-skill-preview) .af-skill-label{color:#ffe1a4!important;font-weight:600!important}
+#app#app.nl-rc-v3 #view :is(.rc-v3-quest-card,.rc-v3-replay-row,.rc-v3-campaign-intel,.rc-v3-world-command-deck) :is(h2,h3,h4){
+ color:var(--commercial-gold)!important;font-family:"Be Vietnam Pro",sans-serif!important;font-weight:600!important;
+}
+#app#app.nl-rc-v3 #view :is(.rc-g-native-action,.rc-f-native-action):not(:disabled){
+ color:#fff1d1!important;background:linear-gradient(180deg,#8f653e,#664233)!important;
+ border-color:#d7b36b!important;box-shadow:inset 0 1px #fff0ba33,0 2px 5px #1c111a66!important;
+}
+#app#app.nl-rc-v3 #view :is(.rc-g-native-action,.rc-f-native-action):not(:disabled):hover{
+ background:linear-gradient(180deg,#aa7c47,#805539)!important;
+}
+#app#app.nl-rc-v3 #view :is(.nlh-system-button,.nlh-ux-group,.rc-g-native-action,.rc-f-native-action):focus-visible{
+ outline:2px solid #ffe1a0!important;outline-offset:-2px!important;
+}
+#app#app.nl-rc-v3 #view :is(.rc-v3-system-dock,.rc-v3-world-command-tabs) button{
+ font-family:"Be Vietnam Pro",sans-serif!important;font-weight:600!important;
+}
+#app#app.nl-rc-v3 #view :is(.rc-v3-quest-card,.rc-v3-replay-row,.rc-v3-campaign-intel,.rc-v3-world-command-deck) :is(small,.tiny){color:var(--commercial-secondary)!important}
+#app#app.nl-rc-v3 #view :is(.rc-b04-stat,.nlh-aw-stat,.rc-c05-stat,.rc-c07-stat) :is(b,em){font-variant-numeric:tabular-nums}
+#app#app.nl-rc-v3 #view img:is(.nlh-character,[data-art-binding="exact"],[data-source-item-id]){image-rendering:auto}
+#app#app.nl-rc-v3 #view :is([data-rc-disclosure="simulated"],details.rc-e-source)[hidden]{display:none!important}
