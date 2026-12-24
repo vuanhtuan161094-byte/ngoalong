@@ -69,6 +69,18 @@ jobs:
           fi
           changed="$(git diff --name-only "$BEFORE" "$AFTER")"
           echo "$changed"
+          # Reuse the immutable accepted build when only the three unresolved
+          # release checks and documentation change. Do not run another build.
+          if [ "${{ github.ref }}" = "refs/heads/commercial/total-overhaul-v1" ] && [ "${{ contains(github.event.head_commit.message, '[release-blockers-only]') }}" = "true" ]; then
+            git fetch --no-tags --depth=1 origin c73e372beac076a65960767b6d1ad8c86b1f2276
+            if git diff --name-only c73e372beac076a65960767b6d1ad8c86b1f2276 "$AFTER" | grep -Ev '^(\.github/workflows/ngoalong-qa\.yml|qa/nl_(hero_demotion_browser|player_guide_browser)\.py|docs/luna-final/NEXT_TASK\.md)$' | grep -q .; then
+              echo "Unexpected production change: exact canonical reuse forbidden" >&2
+              exit 1
+            fi
+            echo "core=false" >> "$GITHUB_OUTPUT"
+            echo "scope=commercial-blockers" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # CE native presentation pilot: scope is pinned to the accepted playable baseline.
           if [ "${{ github.ref }}" = "refs/heads/commercial/total-overhaul-v1" ] && [ "${{ contains(github.event.head_commit.message, '[commercial-ce]') }}" = "true" ]; then
             git fetch --no-tags --depth=1 origin 5f4c67f783833b13b949f6d6389233330f6d4a26
@@ -1088,3 +1100,64 @@ jobs:
             qa/index-sha256.txt
           retention-days: 30
           if-no-files-found: error
+
+
+  commercial-blockers:
+    name: Exact R1 unresolved release checks only
+    needs: changed_sources
+    if: needs.changed_sources.outputs.scope == 'commercial-blockers'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Retrieve already accepted canonical R1 (no rebuild)
+        uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-canonical-input-c73e372beac076a65960767b6d1ad8c86b1f2276
+          run-id: 51529059402
+          github-token: ${{ github.token }}
+          path: .
+      - name: Verify exact runtime bytes
+        run: |
+          test "$(cat qa/commit-sha.txt)" = "c73e372beac076a65960767b6d1ad8c86b1f2276"
+          echo "2a3e6cf6112af76bc82313bc5f9ed6a044ff90fd7984c0352f82c12f11ac83f3  index.html" | sha256sum -c -
+          git rev-parse HEAD > qa/recheck-commit.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ngoalong-chromium-v1-${{ runner.os }}-${{ runner.arch }}-playwright1.58.0
+      - name: Install existing browser dependencies
+        run: |
+          python -m pip install playwright==1.58.0 Pillow==11.3.0
+          python -m playwright install chromium
+          python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.chromium.launch(headless=True); b.close(); p.stop()"
+      - name: Recheck G02, C02 and enemy pointer only
+        shell: bash
+        run: |
+          mkdir -p qa/commercial-targeted
+          set +e
+          python qa/nl_hero_demotion_browser.py 2>&1 | tee qa/commercial-targeted/G02.log
+          g02=${PIPESTATUS[0]}
+          python qa/nl_ui_runtime_delivery.py --c02-only --out qa/commercial-targeted 2>&1 | tee qa/commercial-targeted/C02.log
+          c02=${PIPESTATUS[0]}
+          NL_RELEASE_PICK_ONLY=1 python qa/nl_player_guide_browser.py 2>&1 | tee qa/commercial-targeted/CE-pick.log
+          pick=${PIPESTATUS[0]}
+          printf '{"G02":%s,"C02":%s,"enemyPick":%s,"scope":"exact R1 functional recheck only"}\n' "$g02" "$c02" "$pick" > qa/commercial-targeted/exit-codes.json
+          test "$g02" = 0 && test "$c02" = 0 && test "$pick" = 0
+      - name: Retain exact R1 targeted release receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-commercial-blockers-${{ github.sha }}
+          path: |
+            qa/commercial-targeted/
+            qa/commit-sha.txt
+            qa/index-sha256.txt
+            qa/recheck-commit.txt
+          if-no-files-found: warn
