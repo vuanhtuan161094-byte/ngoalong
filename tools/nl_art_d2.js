@@ -1772,10 +1772,16 @@ function btDrawIdentity(ctx,u,pos){
  const x=pos.x,y=pos.y-78,team=u.team==='e'?'#f5a095':'#a9e9eb',hp=clamp(Number(u.hp||0)/Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),0,1),morale=clamp(Number(u.morale||0)/Math.max(100,Number(u.nlSourceMoraleCap)||100),0,1);
  ctx.save();ctx.strokeStyle=casting?'#f6d07f':'#ffe4a1';ctx.lineWidth=casting?2.5:2;ctx.beginPath();ctx.ellipse(x,pos.y+40,65,15,0,0,Math.PI*2);ctx.stroke();
  if(casting&&!focused){ctx.font='700 13px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#211914';const label=String(cur.skill);ctx.strokeText(label,x,y,148);ctx.fillStyle='#ffe4a1';ctx.fillText(label,x,y,148);ctx.restore();return;}
- ctx.font='700 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(18,19,22,.92)';ctx.fillRect(x-48,y-12,96,23);ctx.strokeStyle=focused?'#ffe4a1':team;ctx.lineWidth=.8;ctx.strokeRect(x-48,y-12,96,23);
- ctx.fillStyle='#fff5df';ctx.fillText(String(u.name||u.id||''),x,y-2,91);
- ctx.fillStyle='#515054';ctx.fillRect(x-44,y+1,88,4);ctx.fillRect(x-44,y+7,88,2);
- ctx.fillStyle=team;ctx.fillRect(x-44,y+1,88*hp,4);ctx.fillStyle='#f5ca65';ctx.fillRect(x-44,y+7,88*morale,2);
+ // The highlighted squad carries its actual troop name, not its sprite ID.
+ const troop=window.__NL_BT_TROOP_NAME__?.(u)||String(u.troop||'');
+ const labelX=Math.max(78,Math.min(978,x)),labelY=Math.max(34,y);
+ ctx.font='700 11px "Be Vietnam Pro",sans-serif';ctx.textAlign='center';
+ ctx.fillStyle='rgba(18,25,27,.95)';ctx.fillRect(labelX-74,labelY-26,148,39);
+ ctx.strokeStyle='#ffe4a1';ctx.lineWidth=.8;ctx.strokeRect(labelX-74,labelY-26,148,39);
+ ctx.fillStyle='#fff5df';ctx.fillText(String(u.name||u.id||''),labelX,labelY-14,140);
+ ctx.font='700 12px "Be Vietnam Pro",sans-serif';ctx.fillStyle='#ffe2a0';ctx.fillText(troop,labelX,labelY-1,140);
+ ctx.fillStyle='#515054';ctx.fillRect(labelX-70,labelY+3,140,4);ctx.fillRect(labelX-70,labelY+9,140,2);
+ ctx.fillStyle=team;ctx.fillRect(labelX-70,labelY+3,140*hp,4);ctx.fillStyle='#f5ca65';ctx.fillRect(labelX-70,labelY+9,140*morale,2);
  ctx.restore();
 }
 
