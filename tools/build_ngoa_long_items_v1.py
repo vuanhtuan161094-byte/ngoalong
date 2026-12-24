@@ -195,6 +195,15 @@ def payload(private_wly2=None, *, media=None) -> str:
     if b4.count("__NL_B4_ANCIENT_PVE_BASE64__")!=1:
         raise ValueError("Ancient PvE R1 source marker drift")
     b4 = b4.replace("__NL_B4_ANCIENT_PVE_BASE64__", b64encode(ancient_pve).decode("ascii"))
+    # Exact PNG master, text transport for GitHub connector; retain original
+    # pixels and keep the canonical game fully offline.
+    from base64 import b64decode
+    from hashlib import sha256
+    golden_r2 = (ROOT / "assets/ngoalong/original/golden_battlefield_r2.png.b64").read_text(encoding="ascii").strip()
+    assert sha256(b64decode(golden_r2, validate=True)).hexdigest() == "0b921c07dfe62abb7e2ea2dcc0d17c3808e965d8678beabb83b4da28513333c2"
+    assert b4.count("__NL_B4_GOLDEN_R2_BASE64__") == 1
+    b4 = b4.replace("__NL_B4_GOLDEN_R2_BASE64__", golden_r2)
+
     if len(web_b4["troops"])!=55 or len(web_b4["formations"])!=10:
         raise ValueError("B4 historic content drift")
     if b4.count("// === NL-CLASSIC-WEB-B4-V1:")!=1 or b4.count("__NL_B4_DATA__")!=1 or b4.count("__NL_B4_IMAGE_BASE64__")!=1 or b4.count("__NL_B4_CSS__")!=1:
