@@ -1872,10 +1872,17 @@
  // No observer, no repeated scan on animation frames, no data mutations.
  function cleanPlayerCopy(){
   const root=document.getElementById('view');if(!root)return;
-  const diagnostic=/^(?:Wiki index \d+ danh tính;|Nguồn: Wiki Xuất Sư|Chỉ số, giá và cấp mở lấy nguyên bảng Wiki|Giữ bảng EXP, vật liệu, quà và tăng trưởng nguồn|Bảng chỉ số theo cấp lấy nguyên nguồn|Tên, chỉ số và bậc: nguồn\.)/i;
-  for(const el of root.querySelectorAll('p,small')){
+  // Pure provenance notes are not player guidance. Preserve costs, gates,
+  // descriptions, native actions and acquisition sources. No data mutation.
+  const diagnostic=/^(?:Wiki index \d+ danh tính;|Nguồn: Wiki Xuất Sư|Chỉ số, giá và cấp mở lấy nguyên bảng Wiki|Giữ bảng EXP, vật liệu, quà và tăng trưởng nguồn|Bảng chỉ số theo cấp lấy nguyên nguồn|Tên, chỉ số và bậc: nguồn\.|Dự kiến từ descriptor xuất chiến; đòn đánh thực tế theo trạng thái P2\.|SIMULATED · Native P2 xử lý chiến đấu và thưởng|SIMULATED · Wiki chưa xác nhận)$/i;
+  const intro=/^(?:Wiki index \d+ danh tính;|Nguồn: Wiki Xuất Sư|Chỉ số, giá và cấp mở lấy nguyên bảng Wiki|Giữ bảng EXP, vật liệu, quà và tăng trưởng nguồn|Bảng chỉ số theo cấp lấy nguyên nguồn|Tên, chỉ số và bậc: nguồn\.)/i;
+  for(const el of root.querySelectorAll('p,small,[data-rc-disclosure="simulated"]')){
    if(el.closest('button,label,select,summary')||el.querySelector('button,input,select,a'))continue;
-   if(diagnostic.test(el.textContent.trim()))el.hidden=true;
+   const copy=el.textContent.trim();
+   if(diagnostic.test(copy)||intro.test(copy))el.hidden=true;
+  }
+  for(const el of root.querySelectorAll('details.rc-e-source')){
+   if(!el.querySelector('button,input,select,a'))el.hidden=true;
   }
   // Exact visible labels; do not touch Wiki IDs, URLs, source fields, or
   // action attributes. Keep all prices, effects and requirements.
@@ -1896,16 +1903,33 @@
    [/Giá mua mô phỏng/g,'Giá mua'],[/Sáu chỉ số nguồn/g,'Sáu chỉ số'],
    [/Chưa xác nhận \(mô phỏng mở\)/g,'Chưa rõ'],
    [/ · PROJECT_SIMULATED/g,''],[/ · mô phỏng(?=\s|$)/gi,''],
-   [/MÔ PHỎNG · /g,''],[/ · MÔ PHỎNG/g,'']
+   [/MÔ PHỎNG · /g,''],[/ · MÔ PHỎNG/g,''],
+   [/Chiến pháp nguồn:/g,'Chiến pháp:'],[/tăng trưởng nguồn/gi,'tăng trưởng'],
+   [/Mô tả nguồn/g,'Mô tả chi tiết'],[/Chiến pháp nền \/ dự kiến/g,'Chiến pháp hiện tại'],
+   [/Theo dữ liệu nguồn/g,''],[/theo dữ liệu nguồn/g,''],
+   [/Ảnh đại diện cùng nhóm/g,'Hình minh họa'],[/Chibi đại diện/g,'Binh chủng minh họa'],
+   [/ · adapter có thể đổi/g,''],[/ · Native P2/g,''],
+   [/SIMULATED · Wiki chưa xác nhận/g,''],[/SIMULATED · Native P2 xử lý chiến đấu và thưởng/g,''],
+   [/Nguồn trận pháp/g,'Trận pháp'],[/Save v5 \(JSON\)/g,'tiến độ (JSON)'],
+   [/Chân dung chưa có asset theo ID/g,'Chưa có chân dung'],
+   [/Mùa giải AI offline/g,'Mùa giải'],[/Đối thủ AI offline/g,'Đối thủ máy']
   ];
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
   while((node=walker.nextNode())){
    const parent=node.parentElement;
    if(!parent||parent.closest('script,style,textarea,code,pre,[contenteditable]'))continue;
    let next=node.nodeValue;
-   if(!/wiki|simulated|mô phỏng|AI offline|nguồn|runtime|Vũ khí AI|Phòng cụ AI|EXP Chỉ huy V3/i.test(next))continue;
+   if(!/wiki|simulated|mô phỏng|AI offline|nguồn|runtime|Vũ khí AI|Phòng cụ AI|EXP Chỉ huy V3|adapter|native p2|asset theo ID|Save v5|ảnh đại diện cùng nhóm|chibi đại diện|chiến pháp nền/i.test(next))continue;
    for(const [re,label] of phrases)next=next.replace(re,label);
    if(next!==node.nodeValue)node.nodeValue=next;
+  }
+  for(const el of root.querySelectorAll('[title],[aria-label]')){
+   for(const attr of ['title','aria-label']){
+    const copy=el.getAttribute(attr);if(!copy)continue;
+    if(/^SIMULATED · (?:Wiki chưa xác nhận|Native P2 xử lý chiến đấu và thưởng)$/.test(copy)){el.removeAttribute(attr);continue;}
+    let next=copy;for(const [re,label] of phrases)next=next.replace(re,label);
+    if(next!==copy)el.setAttribute(attr,next.trim());
+   }
   }
  }
  function measuredGuide(){const start=performance.now();syncPlayerGuide();lastGuideMs=performance.now()-start;}
