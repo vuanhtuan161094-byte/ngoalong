@@ -1866,17 +1866,133 @@ def verify_commercial_awakening(page):
     return metrics
 
 
+def capture_management_art(html: Path, baseline: Path, output: Path, executable: str | None):
+    """One read-only desktop walk per exact build; report only changed views.
+    Preserve original pixel evidence, with no synthetic assets or gameplay QA.
+    """
+    from datetime import datetime, timezone
+    from nl_native_pve_a1_browser import open_page, errors
+    from nl_hero_ui_routes import open_hero_group, open_tavern
+    assert html.name == baseline.name == "index.html"
+    receipt = baseline.parent / "qa" / "commit-sha.txt"
+    assert receipt.read_text().strip() == "74d358b4e6291347b50821d40a66a96ee44aaf15"
+    assert (baseline.parent/"qa"/"index-sha256.txt").read_text().split()[0] == sha256(baseline)
+    # Serve both immutable builds locally without serializing the large HTML
+    # over the browser protocol. Contexts and storage are independent.
+    root = html.parent
+    assert baseline.is_relative_to(root)
+    class Handler(SimpleHTTPRequestHandler):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(root), **kwargs)
+        def log_message(self, *args): pass
+    server = ThreadingHTTPServer(("127.0.0.1",0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    origin = f"http://127.0.0.1:{server.server_port}"
+    now = datetime(2026,12,24,2,0,tzinfo=timezone.utc)
+    captures={}
+    technical=r"\b(?:Wiki|SIMULATED|PROJECT_SIMULATED|descriptor|adapter|Native P2|runtime)\b|AI offline"
+    errors.clear()
+    try:
+        with sync_playwright() as pw:
+            options={"headless":True,"args":["--no-sandbox","--disable-dev-shm-usage"]}
+            if executable: options["executable_path"]=executable
+            browser=pw.chromium.launch(**options)
+            try:
+                for label,build in [("before",baseline),("after",html)]:
+                    rel=build.parent.relative_to(root).as_posix()
+                    page=open_page(browser,base_url=origin+("/"+rel if rel!="." else ""),fixed_time=now)
+                    page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!document.querySelector('#app.nl-rc-v3')",timeout=180000)
+                    rows={}
+                    def settle():
+                        page.wait_for_function("()=>!window.__NL_UI_PERF_QA__?.metrics()?.pending",timeout=15000)
+                        page.evaluate("()=>document.fonts.ready")
+                        page.wait_for_timeout(300)
+                    def navigate(tab):
+                        dock=page.locator(f'#rc-bottom-dock .nav[data-tab="{tab}"]')
+                        if dock.count() and dock.is_visible(): dock.click(timeout=10000)
+                        else:
+                            menu=page.locator('#rc-global-menu')
+                            if menu.get_attribute('aria-hidden')!='false': page.locator('#rc-open-menu:visible').click(timeout=10000)
+                            menu.locator(f'.nav[data-tab="{tab}"]').click(timeout=10000)
+                        settle()
+                    def shot(name):
+                        settle()
+                        dest=output/label/(name+".png")
+                        dest.parent.mkdir(parents=True,exist_ok=True)
+                        page.screenshot(path=str(dest),animations="disabled")
+                        rows[name]=page.evaluate("""pattern=>{
+                          const v=document.querySelector('#view'),box=v.getBoundingClientRect();
+                          const re=new RegExp(pattern,'i');
+                          return {screen:document.querySelector('#app').dataset.nlScreen,
+                            system:v.querySelector('.nlh-root:not(.nl-pane-hidden)')?.dataset.premiumSystem||null,
+                            font:document.fonts.check('600 12px "Be Vietnam Pro"'),
+                            visibleTechnical:v.innerText.split('\\n').filter(t=>re.test(t)).slice(0,30),
+                            bounds:[box.x,box.y,box.width,box.height],
+                            save:__P2_QA__.getGame().version};
+                        }""",technical)
+                        rows[name]["sha256"]=sha256(dest)
+                    # All primary screens, including locked city and nation as
+                    # context checks. Hero systems reuse the native group router.
+                    for tab in MAIN_NAMES:
+                        navigate(tab);shot(MAIN_NAMES[tab])
+                    navigate("heroes")
+                    for system,name in HERO_NAMES.items():
+                        navigate("heroes")
+                        open_hero_group(page,system)
+                        shot(name)
+                    navigate("heroes")
+                    open_tavern(page);shot("02-tuu-quan")
+                    captures[label]=rows
+                    page.context.close()
+            finally:
+                browser.close()
+    finally:
+        server.shutdown();server.server_close()
+    from PIL import ImageChops
+    changed=[]
+    for name,b in captures["before"].items():
+        a=captures["after"][name]
+        assert a["save"]==b["save"]==5,(name,a,b)
+        with Image.open(output/"before"/(name+".png")) as old,Image.open(output/"after"/(name+".png")) as new:
+            assert old.size==new.size==(1280,720)
+            diff=ImageChops.difference(old.convert("RGB"),new.convert("RGB"))
+            box=diff.getbbox()
+            if box:
+                changed.append(name)
+                board=Image.new("RGB",(1280,1496),"#17232a")
+                draw=ImageDraw.Draw(board);font=ImageFont.truetype("DejaVuSans.ttf",18)
+                draw.text((12,4),"BEFORE / 74d358b / "+name,font=font,fill="#ead4ab")
+                board.paste(old.convert("RGB"),(0,28))
+                draw.text((12,752),"AFTER / "+name,font=font,fill="#ead4ab")
+                board.paste(new.convert("RGB"),(0,776))
+                folder=output/"comparison";folder.mkdir(exist_ok=True)
+                board.save(folder/(name+".png"))
+    report={"baselineCommit":receipt.read_text().strip(),
+      "beforeHtmlSha256":sha256(baseline),"afterHtmlSha256":sha256(html),
+      "sourceCommit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+      "viewport":[1280,720],"captured":len(captures["before"]),
+      "pixelChanged":changed,"screens":captures,"pageErrors":errors,
+      "scope":"native primary routes, hero systems, tavern; no transactions; visual review pending"}
+    (output/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    print("MANAGEMENT_ART "+json.dumps({k:v for k,v in report.items() if k!="screens"},ensure_ascii=False),flush=True)
+    assert not errors,errors
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--html", type=Path, default=Path("index.html"))
     parser.add_argument("--out", type=Path, default=Path("qa/e-ui-runtime"))
     parser.add_argument("--executable", default=None)
     parser.add_argument("--c02-only", action="store_true")
+    parser.add_argument("--management-baseline", type=Path, default=None)
     args = parser.parse_args()
     html = args.html.resolve()
     if not html.is_file():
         raise SystemExit(f"Canonical game HTML not found: {html}")
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.management_baseline:
+        capture_management_art(html,args.management_baseline.resolve(),args.out,args.executable)
+        return 0
     if args.c02_only:
         from nl_native_pve_a1_browser import open_page, errors
         from nl_hero_ui_routes import open_hero_group
