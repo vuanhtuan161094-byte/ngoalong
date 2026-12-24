@@ -1898,7 +1898,7 @@ def capture_management_art(html: Path, baseline: Path, output: Path, executable:
             if executable: options["executable_path"]=executable
             browser=pw.chromium.launch(**options)
             try:
-                for label,build in [("before",baseline),("after",html)]:
+                for label,build in [("after",html),("before",baseline)]:
                     rel=build.parent.relative_to(root).as_posix()
                     page=open_page(browser,base_url=origin+("/"+rel if rel!="." else ""),fixed_time=now)
                     page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!document.querySelector('#app.nl-rc-v3')",timeout=180000)
@@ -1919,7 +1919,13 @@ def capture_management_art(html: Path, baseline: Path, output: Path, executable:
                         settle()
                         dest=output/label/(name+".png")
                         dest.parent.mkdir(parents=True,exist_ok=True)
-                        page.screenshot(path=str(dest),animations="disabled")
+                        # Reuse the 23 exact baseline screenshots retained
+                        # by the failed run, never recapture if already present.
+                        reused=label=="before" and dest.is_file()
+                        if not reused:
+                            page.screenshot(path=str(dest),animations="disabled")
+                        else:
+                            with Image.open(dest) as im: assert im.size==(1280,720)
                         rows[name]=page.evaluate("""pattern=>{
                           const v=document.querySelector('#view'),box=v.getBoundingClientRect();
                           const re=new RegExp(pattern,'i');
@@ -1931,6 +1937,8 @@ def capture_management_art(html: Path, baseline: Path, output: Path, executable:
                             save:__P2_QA__.getGame().version};
                         }""",technical)
                         rows[name]["sha256"]=sha256(dest)
+                        rows[name]["reusedBaseline"]=reused
+                        (output/(label+"-partial.json")).write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
                     # All primary screens, including locked city and nation as
                     # context checks. Hero systems reuse the native group router.
                     for tab in MAIN_NAMES:
@@ -1938,7 +1946,13 @@ def capture_management_art(html: Path, baseline: Path, output: Path, executable:
                     navigate("heroes")
                     for system,name in HERO_NAMES.items():
                         navigate("heroes")
-                        open_hero_group(page,system)
+                        if system=="formation":
+                            # Retained native compatibility route, already used
+                            # by capture_extras; no obsolete button or mutation.
+                            page.evaluate("()=>__NL_HERO_SYSTEMS_QA__.selectSystem('formation')")
+                            page.wait_for_selector('.nlh-root[data-premium-system="formation"]:visible')
+                        else:
+                            open_hero_group(page,system)
                         shot(name)
                     navigate("heroes")
                     open_tavern(page);shot("02-tuu-quan")
