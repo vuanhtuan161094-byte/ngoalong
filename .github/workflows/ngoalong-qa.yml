@@ -286,6 +286,20 @@ jobs:
           run-id: 51499047701
           github-token: ${{ github.token }}
           path: qa/management-baseline
+      - name: Reuse 23 exact prior baseline PNGs
+        if: ${{ success() && needs.changed_sources.outputs.scope == 'commercial-ce' && contains(github.event.head_commit.message, '[commercial-ui-art]') }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-ce-golden-candidate-a1518363cf220aa2dbf91418815ca6d25bdd320a
+          run-id: 51502174620
+          github-token: ${{ github.token }}
+          path: qa/management-baseline-evidence
+      - name: Verify and stage prior baseline PNGs
+        if: ${{ success() && needs.changed_sources.outputs.scope == 'commercial-ce' && contains(github.event.head_commit.message, '[commercial-ui-art]') }}
+        run: |
+          test "$(cat qa/management-baseline-evidence/commit-sha.txt)" = "a1518363cf220aa2dbf91418815ca6d25bdd320a"
+          mkdir -p qa/player-guide-runtime/ce-management-art/before
+          cp qa/management-baseline-evidence/player-guide-runtime/ce-management-art/before/*.png qa/player-guide-runtime/ce-management-art/before/
       - name: Management art exact before-after native screenshots
         if: ${{ success() && needs.changed_sources.outputs.scope == 'commercial-ce' && contains(github.event.head_commit.message, '[commercial-ui-art]') }}
         run: python qa/nl_ui_runtime_delivery.py --html index.html --management-baseline qa/management-baseline/index.html --out qa/player-guide-runtime/ce-management-art
