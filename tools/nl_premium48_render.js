@@ -73,9 +73,9 @@
   const bob=moving?-Math.abs(Math.sin(now/(f==='cavalry'?48:78)+offset*.85))*stride:dead?fall*3:idle*.65;
   return {frame:strike?1:0,x:dir*((strike?Math.sin(Math.PI*phase)*thrust:0)-recoil*(f==='cavalry'?8:5)),y:bob,angle:dead?dir*fall*.92:dir*recoil*-.12,alpha:dead?1-fall*.94:1,flash:hit&&t>=430&&t<510};
  }
- function paint(ctx,im,pack,model,v,x,y,height,offset,now,team){
+ function paint(ctx,im,pack,model,v,x,y,height,offset,now,team,sharedMotion=null){
   if(!im?.complete||!im.naturalWidth||!model)return false;
-  const m=motion({...v,family:model.family},now,offset,team),index=model.frames[m.frame].index;
+  const m=sharedMotion||motion({...v,family:model.family},now,offset,team),index=model.frames[m.frame].index;
   const [cw,ch]=pack.cell,[ax,ay]=pack.anchor,s=height/ch,dir=team==='e'?-1:1;
   ctx.save();ctx.translate(x+m.x,y+m.y);ctx.rotate(m.angle);ctx.scale(dir,1);ctx.globalAlpha*=m.alpha;
   // Preserve faction palette on elites; visually distinguish sides via team footing/HP bars.
