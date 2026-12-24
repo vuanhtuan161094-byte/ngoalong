@@ -647,7 +647,7 @@
   if(!raidRoleIcons[role]&&!sourceId)return mark;
   const canvas=document.createElement('canvas');canvas.width=96;canvas.height=64;
   const result=window.__NL_RAID_TROOP_PREVIEW__?.(canvas,{role,sourceId});
-  if(result){mark.dataset.raidTroopArt=result.id;mark.dataset.raidTroopBinding=result.binding;mark.title=result.binding==='original-source-id'?'Ảnh nguyên bản theo ID binh chủng':'Ảnh PREMIUM48 đại diện họ/bậc';mark.append(canvas);}
+  if(result){mark.dataset.raidTroopArt=result.id;mark.dataset.raidTroopBinding=result.binding;mark.title=result.binding==='original-source-id'?'Hình binh chủng':'Hình binh chủng';mark.append(canvas);}
   return mark;
  }
  function raidMobileIntel(intel,npc,reward,action){
@@ -657,22 +657,22 @@
   const copy=document.createElement('div');copy.className='rc-raid-mobile-identity';
   const title=document.createElement('h4');title.textContent=name;
   copy.append(raidBadge(npc.boss?'THỦ LĨNH BOSS':'ĐỊCH QUÂN',npc.boss?'boss':''),title);
-  const unitCount=document.createElement('small');unitCount.textContent=(npc.units||[]).length+' đội tham chiến · '+(npc.sourceFormationIncomplete?'ngoại suy đội hình':'đội hình nguồn');copy.append(unitCount);
-  if(!art.src){const missing=document.createElement('small');missing.textContent='Chưa có chân dung xác nhận';copy.append(missing);}
+  const unitCount=document.createElement('small');unitCount.textContent=(npc.units||[]).length+' đội tham chiến';copy.append(unitCount);
+  if(!art.src){const missing=document.createElement('small');missing.textContent='Chưa có chân dung';copy.append(missing);}
   top.append(copy);
   const stats=document.createElement('div');stats.className='rc-raid-mobile-stats';
-  const values=[['Cấp Wiki',npc.source?.level??npc.level],['Quân số Wiki',npc.source?.troops],['Lực Wiki',npc.source?.power]];
+  const values=[['Cấp',npc.source?.level??npc.level],['Quân số',npc.source?.troops],['Chiến lực',npc.source?.power]];
   for(const [label,value] of values){const stat=document.createElement('div'),key=document.createElement('small'),v=document.createElement('b');key.textContent=label;v.textContent=value==null?'—':Number(value).toLocaleString('vi-VN');stat.append(key,v);stats.append(stat);}
   const board=document.createElement('section');board.className='rc-raid-mobile-formation';
   const boardTitle=document.createElement('h5');boardTitle.textContent='Đội hình địch 3×3';board.append(boardTitle);
-  const grid=document.createElement('div');grid.className='rc-raid-mobile-grid';grid.setAttribute('aria-label','Đội hình địch theo ô nguồn');
+  const grid=document.createElement('div');grid.className='rc-raid-mobile-grid';grid.setAttribute('aria-label','Đội hình địch');
   const units=new Map((npc.units||[]).filter(u=>Number.isInteger(u.slot)&&u.slot>=0&&u.slot<9).map(u=>[u.slot,u]));
   for(let i=0;i<9;i++){
    const u=units.get(i),slot=document.createElement('div');slot.className='rc-raid-mobile-slot'+(u?'':' empty');slot.dataset.raidSlot=String(i);
    if(u){
     const label=u.sourceTroopType||raidRoleNames[u.role]||u.role||'Đơn vị';
     const b=document.createElement('b');b.textContent=label;
-    slot.title=(u.name||label)+(u.sourceHp!=null?' · Quân nguồn '+u.sourceHp:'');slot.append(raidTroopMark(u.role,u.sourceTroopId),b);slot.dataset.raidTroop=u.role||'unknown';
+    slot.title=(u.name||label)+(u.sourceHp!=null?' · Quân '+u.sourceHp:'');slot.append(raidTroopMark(u.role,u.sourceTroopId),b);slot.dataset.raidTroop=u.role||'unknown';
    }else slot.textContent='—';
    grid.append(slot);
   }
@@ -903,7 +903,7 @@
   const root=document.createElement('section');root.className='rc-v3-market-desk';root.dataset.rcComponent='native-market-operations';
   const head=document.createElement('header');head.className='rc-v3-market-heading';
   const copy=document.createElement('div'),eyebrow=document.createElement('small'),title=document.createElement('h3');
-  eyebrow.textContent='CHỢ THÀNH TRÌ · GIÁ THAM CHIẾU MÔ PHỎNG';title.textContent='Mua bán lương thực';copy.append(eyebrow,title);
+  eyebrow.textContent='CHỢ THÀNH TRÌ';title.textContent='Mua bán lương thực';copy.append(eyebrow,title);
   const balances=document.createElement('div');balances.className='rc-v3-market-balances';
   for(const [key,label] of [['silver','Bạc'],['grain','Lương']]){const chip=document.createElement('span');chip.className='rc-v3-market-balance';chip.innerHTML=icon(key);const value=document.createElement('b');value.dataset.rcMarketBalance=key;value.textContent=new Intl.NumberFormat('vi-VN').format(model.resources[key]);chip.append(value,document.createTextNode(label));balances.append(chip);}
   head.append(copy,balances);root.append(head);
@@ -962,7 +962,7 @@
   const harvest=document.createElement('button');harvest.type='button';harvest.className='dark-button';harvest.dataset.rcMineAction='harvest-forge';harvest.textContent=Number(iron.stock)>0?'Thu hoạch sắt':'Đang tích trữ';harvest.disabled=!(Number(iron.stock)>0);forgeActions.append(harvest);forge.append(forgeActions);
   const lease=document.createElement('article');lease.className='rc-v3-mine-source exterior';const leaseTitle=document.createElement('h4');leaseTitle.innerHTML=icon('world')+'<span>Mỏ bạc ngoại thành</span>';const plot=world.plot,leaseLevel=document.createElement('small');let leaseText,action,actionLabel,disabled;
   if(plot){const remaining=Math.max(0,Number(plot.until)-Date.now());leaseText=remaining>0?'Đang khai thác tại '+(world.plotCity||world.city)+' · còn '+Math.ceil(remaining/60000)+' phút':'Sẵn sàng · '+new Intl.NumberFormat('vi-VN').format(plot.amount||0)+' Bạc';action='harvest';actionLabel=remaining>0?'Chờ thu hoạch':'Thu hoạch';disabled=remaining>0||world.inBattle;}
-  else{leaseText=!world.unlocked?'Chưa mở · cần thắng ải 2':world.orders<1?'Thiếu 1 Quân lệnh':world.inBattle?'Không khả dụng trong trận':'Thuê 3 giờ · 1 Quân lệnh · mô phỏng';action='lease';actionLabel='Thuê điểm mỏ';disabled=!world.unlocked||world.orders<1||world.inBattle;}
+  else{leaseText=!world.unlocked?'Chưa mở · cần thắng ải 2':world.orders<1?'Thiếu 1 Quân lệnh':world.inBattle?'Không khả dụng trong trận':'Thuê 3 giờ · 1 Quân lệnh';action='lease';actionLabel='Thuê điểm mỏ';disabled=!world.unlocked||world.orders<1||world.inBattle;}
   leaseLevel.textContent=leaseText;const leaseDesc=document.createElement('p');leaseDesc.textContent='Nguồn thế giới riêng biệt với mỏ cũ và kho Sắt của Lò Luyện Thiết.';lease.append(leaseTitle,leaseLevel,leaseDesc);const leaseButton=document.createElement('button');leaseButton.type='button';leaseButton.className='dark-button';leaseButton.dataset.rcMineAction='exterior-'+action;leaseButton.textContent=actionLabel;leaseButton.disabled=disabled;lease.append(leaseButton);
   root.append(old,forge,lease);return root;
  }
@@ -1334,7 +1334,7 @@
    leader.append(raidPortraitNode(npc.name,art,encounter?.boss));
    const copy=document.createElement('div'),name=document.createElement('b');name.textContent=npc.name;
    copy.append(raidBadge(encounter?.boss?'BOSS · THỦ LĨNH':'THỦ LĨNH ĐỊCH',encounter?.boss?'boss':''),name);
-   const note=document.createElement('small');note.textContent=art.binding==='native-npc-art'?'Chân dung NPC':art.binding==='catalogue-name'?'Chân dung đối chiếu theo tên':!art.src?'Chưa có chân dung xác nhận':'Chân dung theo hero ID';
+   const note=document.createElement('small');note.textContent=art.binding==='native-npc-art'?'Chân dung NPC':art.binding==='catalogue-name'?'Chân dung đối chiếu theo tên':!art.src?'Chưa có chân dung':'Chân dung theo hero ID';
    copy.append(note);leader.append(copy);header.append(leader);
   }
   const body=document.createElement('div');body.className='rc-raid-dossier-body';body.setAttribute('aria-label','Thông tin chuẩn bị xuất chiến, lộ trình chương và chiến thuật');body.tabIndex=0;
@@ -1868,6 +1868,46 @@
  // mutations so this observer cannot start an endless decoration loop.
  let compositionPending=false,compositionRunning=false,compositionObserver=null,compositionCount=0,passiveCount=0,fullCompositionRequested=false;
  let lastRenderMs=0,lastCityComposeMs=0,lastCompositionMs=0,lastGuideMs=0;
+ // Player-facing copy normalization on existing full composition only.
+ // No observer, no repeated scan on animation frames, no data mutations.
+ function cleanPlayerCopy(){
+  const root=document.getElementById('view');if(!root)return;
+  const diagnostic=/^(?:Wiki index \d+ danh tính;|Nguồn: Wiki Xuất Sư|Chỉ số, giá và cấp mở lấy nguyên bảng Wiki|Giữ bảng EXP, vật liệu, quà và tăng trưởng nguồn|Bảng chỉ số theo cấp lấy nguyên nguồn|Tên, chỉ số và bậc: nguồn\.)/i;
+  for(const el of root.querySelectorAll('p,small')){
+   if(el.closest('button,label,select,summary')||el.querySelector('button,input,select,a'))continue;
+   if(diagnostic.test(el.textContent.trim()))el.hidden=true;
+  }
+  // Exact visible labels; do not touch Wiki IDs, URLs, source fields, or
+  // action attributes. Keep all prices, effects and requirements.
+  const phrases=[
+   [/Thiên Hạ Wiki/g,'Thiên Hạ'],[/Cấp mở Wiki/g,'Cấp mở'],[/Wiki Lv /g,'Cấp '],
+   [/Thành tựu Wiki:/g,'Thưởng hoàn thành:'],[/Chiến công Wiki/g,'Chiến công'],
+   [/theo Wiki Mobile/g,''],[/từ Wiki Mobile/g,''],[/theo Wiki:/g,':'],
+   [/ · \d+ danh tính runtime/g,''],[/ · (?:PROJECT_SIMULATED|SIMULATED)(?![\w_])/g,''],
+   [/Mùa giải AI offline/g,'Mùa giải'],[/Đối thủ AI offline/g,'Đối thủ'],
+   [/Xếp hạng mùa · AI offline/g,'Xếp hạng mùa'],[/Vũ khí AI/g,'Vũ khí'],[/Phòng cụ AI/g,'Phòng cụ'],
+   [/Đối thủ mô phỏng/g,'Đối thủ'],[/NPC mô phỏng/g,'Địch quân'],
+   [/ · (?:ngoại suy đội hình|đội hình nguồn 3×3|đội hình nguồn)/g,''],
+   [/\s*\(Bạc\/Vàng theo nguồn; Tướng Hồn mô phỏng\)/g,''],
+   [/\s*\(mô phỏng\)/gi,''],[/Bạc mô phỏng/g,'Bạc'],[/Thưởng mô phỏng:/g,'Thưởng:'],
+   [/Chinh Chiến tuần · SIMULATED/g,'Chinh Chiến tuần'],
+   [/ Nhiệm vụ và thưởng tuần chưa có bảng công khai trong nguồn Wiki\./g,''],
+   [/EXP Chỉ huy V3;/g,'EXP Chỉ huy:'],[/Nguồn thu mô phỏng:/g,'Cách nhận:'],
+   [/Giá mua mô phỏng/g,'Giá mua'],[/Sáu chỉ số nguồn/g,'Sáu chỉ số'],
+   [/Chưa xác nhận \(mô phỏng mở\)/g,'Chưa rõ'],
+   [/ · PROJECT_SIMULATED/g,''],[/ · mô phỏng(?=\s|$)/gi,''],
+   [/MÔ PHỎNG · /g,''],[/ · MÔ PHỎNG/g,'']
+  ];
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
+  while((node=walker.nextNode())){
+   const parent=node.parentElement;
+   if(!parent||parent.closest('script,style,textarea,code,pre,[contenteditable]'))continue;
+   let next=node.nodeValue;
+   if(!/wiki|simulated|mô phỏng|AI offline|nguồn|runtime|Vũ khí AI|Phòng cụ AI|EXP Chỉ huy V3/i.test(next))continue;
+   for(const [re,label] of phrases)next=next.replace(re,label);
+   if(next!==node.nodeValue)node.nodeValue=next;
+  }
+ }
  function measuredGuide(){const start=performance.now();syncPlayerGuide();lastGuideMs=performance.now()-start;}
  function scheduleComposition(mode){
   // Coalesce queued requests, but consume synchronous self-decoration just
@@ -1887,7 +1927,7 @@
      if(app.dataset.nlScreen==='city')syncCityControls();
      composeMountedHero();syncHeroTitle();rebuildBarracksWorkspace();decorateEquipmentCards();decorateFeatureCards();
      polishGFinal();decorateReplayArchive();polishGroupG();decorateBuildingDetail();cityUXContextLinks();decorateTowerArena();
-     composeCampaignChapterMap();decorateWorldLegacy();polishGroupF();polishGroupE();polishEPlan();battleLayout();measuredGuide();
+     composeCampaignChapterMap();decorateWorldLegacy();polishGroupF();polishGroupE();polishEPlan();battleLayout();measuredGuide();cleanPlayerCopy();
     }else{
      // Passive resource updates do not replace the view. Refresh the HUD and
      // native guide quote, not every scene/card/layout/portrait again.
