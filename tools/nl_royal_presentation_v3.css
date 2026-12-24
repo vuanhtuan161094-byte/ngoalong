@@ -4767,3 +4767,67 @@ body[data-nl-art-direction="royal-crimson"] #battle-result[data-e04-settled="tru
 .bt-ce-preview-visual canvas{background:#202a29;border:1px solid #776b4c;box-sizing:border-box}
 .bt-ce-preview-controls span{color:#f0cf95;font-weight:600}
 @media(max-width:760px){.bt-ce-preview-layout{grid-template-columns:1fr}}
+
+/* Player-facing combat readability — same layout, controls and assets.
+   Existing embedded Be Vietnam Pro handles Vietnamese marks without fallback. */
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle,
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle :is(button,select,.combat-text,.bt-action-receipt,.nl-battle-hero-tile,.bt-unit-inspector),
+body .bt-ce-preview,body .bt-ce-history,body .bt-ce-preview :is(button,small,i),body .bt-ce-history :is(button,small){
+ font-family:"Be Vietnam Pro",system-ui,sans-serif!important;letter-spacing:0!important;
+}
+body .bt-ce-preview,body .bt-ce-history{
+ color:#f4ead8!important;background:radial-gradient(ellipse at 8% 0%,#4a283e 0%,transparent 44%),linear-gradient(145deg,#24273b,#182c33 58%,#1c2433)!important;
+ border:1px solid #d6ad72!important;box-shadow:0 0 0 2px #50344a,0 18px 55px #040a12bf!important;
+ font-size:14px!important;line-height:1.52!important;
+}
+body .bt-ce-preview>header,body .bt-ce-history>header{border-bottom-color:#b18b54!important;background:linear-gradient(90deg,#7b44322e,transparent);padding-inline:10px;border-radius:5px 5px 0 0}
+body .bt-ce-preview header b,body .bt-ce-history header>b{font-size:22px!important;font-weight:600;color:#ffe5ac!important;text-shadow:0 2px 6px #140b1b}
+body .bt-ce-preview header small{color:#efbb88!important;font-weight:600}
+body .bt-ce-preview-info h3{color:#ffd583!important;font-size:15px!important;font-weight:600;padding:6px 9px;background:linear-gradient(90deg,#9d65352c,transparent);border-left:3px solid #d6ae66;border-bottom:1px solid #9970496b}
+body .bt-ce-preview-info p{color:#ede8dc!important}
+body .bt-ce-preview small{color:#c6d0ce!important}
+body .bt-ce-preview-visual{background:#12282e!important;border:1px solid #57898b!important;box-shadow:inset 0 0 16px #0b151c80}
+body .bt-ce-preview-visual canvas{border-color:#4a777b!important}
+body .bt-ce-preview button:not(.bt-ce-preview-button),body .bt-ce-history button{color:#fff0cb!important;background:linear-gradient(180deg,#86603b,#503a2b)!important;border-color:#d8af71!important;font-weight:600}
+body .bt-ce-preview button:not(.bt-ce-preview-button):hover,body .bt-ce-history button:hover{background:linear-gradient(180deg,#ae7a43,#70482f)!important}
+body .bt-ce-preview-controls span{color:#8fe0d4!important}
+body .bt-ce-preview .bt-hit-grid i{background:#263b45;border-color:#577077;border-radius:3px;font-weight:600!important;font-style:normal;font-size:12px!important}
+body .bt-ce-preview [data-bt-hit="damage"]{background:#993c45!important;color:#fff0e2!important;border-color:#e97b76!important}
+body .bt-ce-preview [data-bt-hit="heal"]{background:#23795c!important;color:#dcffda!important;border-color:#75d6a1!important}
+body .bt-ce-preview [data-bt-hit="morale-gain"]{background:#236b8d!important;color:#dcf9ff!important;border-color:#79cce8!important}
+body .bt-ce-preview [data-bt-hit="morale-loss"]{background:#74439a!important;color:#f9e6ff!important;border-color:#c99ae8!important}
+body .bt-ce-preview [data-bt-hit="support"]{background:#84632b!important;color:#fff1cc!important;border-color:#e0bb75!important}
+body .bt-ce-preview-grids section:first-child>b{color:#8ee1d3}
+body .bt-ce-preview-grids section:last-child>b{color:#ffad9e}
+body .bt-ce-target{--bt-effect:#e4c68e;background:linear-gradient(90deg,#29343c,#202c35)!important;border-bottom-color:#41515a!important;border-left:3px solid var(--bt-effect)}
+body .bt-ce-target[data-bt-role="damage"]{--bt-effect:#ff9287}
+body .bt-ce-target[data-bt-role="heal"]{--bt-effect:#93e5a5}
+body .bt-ce-target[data-bt-role="morale-gain"]{--bt-effect:#8cd7ff}
+body .bt-ce-target[data-bt-role="morale-loss"]{--bt-effect:#d4a4fa}
+body .bt-ce-target[data-bt-team="p"]>b{color:#a1e6da}
+body .bt-ce-target[data-bt-team="e"]>b{color:#ffc1ac}
+body .bt-ce-target>span{color:var(--bt-effect)!important;font-weight:600}
+body .bt-ce-target small{color:#b4c3cb!important}
+body .bt-ce-totals>div{background:linear-gradient(150deg,#304249,#25303c)!important;border-color:#56747b!important}
+body .bt-ce-totals span{color:#b6dfca!important}
+body .bt-ce-timeline summary{color:#f8d99c!important;font-weight:600}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-side.ally .nl-battle-hero-tile{
+ background:linear-gradient(135deg,#286267,#20353e 70%)!important;border-color:#71afa9!important
+}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"] .nl-battle-hero-side.enemy .nl-battle-hero-tile{
+ background:linear-gradient(135deg,#83483d,#442b39 70%)!important;border-color:#d9916c!important
+}
+body[data-nl-art-direction="royal-crimson"] .nl-side-battle-cards .bt-unit-inspector{
+ background:linear-gradient(135deg,#213c44f8,#283043f8 58%,#442d3af8)!important;border-color:#a4c5b3!important
+}
+body .bt-unit-facts{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0!important;font-size:12px}
+body .bt-unit-facts span{padding:3px 6px;border:1px solid #56777e;border-radius:4px;background:#18272e;color:#dce8e4}
+body .bt-unit-facts [data-stat="hp"]{color:#a2eaa9;border-color:#5d9977}
+body .bt-unit-facts [data-stat="morale"]{color:#f6d27e;border-color:#a89151}
+body .bt-unit-facts [data-stat="troops"]{color:#a1d7f1;border-color:#5488a5}
+body .bt-unit-title b{color:#ffe1a1!important;font-weight:600}
+body .bt-unit-body .bt-ce-description{color:#e5e7db!important;line-height:1.55}
+body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battle.rc-v3-battle.nl-side-battle-cards[data-nlux-rebuild="combat-r2"]>.bt-action-receipt{background:linear-gradient(90deg,#25484a,#35414b 48%,#653a38)!important;border-color:#b79562!important}
+body[data-nl-art-direction="royal-crimson"] #combat-log{color:#ffe6b7!important;font-weight:500;line-height:1.4}
+body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .battle-tools button.active{background:linear-gradient(180deg,#ffe7a0,#dbaf63)!important;color:#382b28!important}
+#app.nl-rc-v3 #view :is(.rc-b04-provenance,.war-impact-source,.rc-d-source,.rc-b03-source-help,.e01-provenance){display:none!important}
