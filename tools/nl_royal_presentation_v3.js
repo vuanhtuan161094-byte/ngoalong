@@ -1647,7 +1647,7 @@
   // Match the existing backup guidance, not a global screen or item-name rewrite.
   const journal=[...view.querySelectorAll('p')].find(p=>p.textContent.includes('Heoofgaia')&&p.textContent.includes('JSON'));
   if(journal){
-   journal.textContent='Xuất dữ liệu để sao lưu tiến độ dưới dạng tệp JSON. Nếu chuyển từ Heoofgaia cũ, hãy xuất tệp JSON tại Nhật Ký của trang cũ rồi chọn Nhập dữ liệu tại đây. Hãy sao lưu tiến độ hiện tại trước khi thay thế.';
+   journal.textContent='Xuất dữ liệu để sao lưu tiến độ dưới dạng tệp JSON. Dùng Nhập dữ liệu để khôi phục bản sao lưu. Hãy sao lưu tiến độ hiện tại trước khi thay thế.';
   }
   if(journal||[...view.querySelectorAll('p')].some(p=>p.textContent.startsWith('Xuất dữ liệu để sao lưu tiến độ dưới dạng tệp JSON.'))){
    const exportButton=[...view.querySelectorAll('button')].find(b=>b.textContent.trim()==='Xuất dữ liệu');
@@ -1912,14 +1912,25 @@
    [/SIMULATED · Wiki chưa xác nhận/g,''],[/SIMULATED · Native P2 xử lý chiến đấu và thưởng/g,''],
    [/Nguồn trận pháp/g,'Trận pháp'],[/Save v5 \(JSON\)/g,'tiến độ (JSON)'],
    [/Chân dung chưa có asset theo ID/g,'Chưa có chân dung'],
-   [/Mùa giải AI offline/g,'Mùa giải'],[/Đối thủ AI offline/g,'Đối thủ máy']
+   [/Mùa giải AI offline/g,'Mùa giải'],[/Đối thủ AI offline/g,'Đối thủ máy'],
+   [/Thuộc tính P2/g,'Thuộc tính'],[/VŨ KHÍ BẢN MỆNH · NGUỒN MOBILE/g,'VŨ KHÍ BẢN MỆNH'],
+   [/chỉ số theo cấp nguồn/gi,'chỉ số theo cấp'],[/Lộ trình mô phỏng của dự án/g,'Hướng phát triển Mệnh Cách'],
+   [/Điều kiện sau ải 24, mọi cấp, giá và công thức \+Công\/\+HP\/\+Thủ là mô phỏng; không phải dữ liệu gốc Mobile\./g,'Mở sau ải 24. Xem thuộc tính và chi phí tại từng cấp.'],
+   [/Không gán ảnh hoặc chỉ số Mệnh Cách Mobile khi nguồn không có hồ sơ\./g,''],
+   [/Các mức âm lượng được lưu riêng trên trình duyệt này, không thay đổi Save v5\./g,'Âm lượng được lưu trên thiết bị này.'],
+   [/không thay đổi Save v5\./g,'không ảnh hưởng tiến độ.'],
+   [/Nhạc nền và hiệu ứng MatrixHan đã sẵn sàng phát offline\./g,'Nhạc nền và hiệu ứng âm thanh Tam Quốc.'],
+   [/Giao tranh NPC offline\./g,'Giao tranh với địch quân.'],
+   [/Đối thủ là NPC được tạo theo dữ liệu đội hình, không kết nối người chơi thật\./g,'Thử chiến với đối thủ máy.'],
+   [/Binh chủng · Mobile/g,'Binh chủng'],
+   [/Lưu cục bộ/g,'Lưu trên thiết bị']
   ];
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
   while((node=walker.nextNode())){
    const parent=node.parentElement;
    if(!parent||parent.closest('script,style,textarea,code,pre,[contenteditable]'))continue;
    let next=node.nodeValue;
-   if(!/wiki|simulated|mô phỏng|AI offline|nguồn|runtime|Vũ khí AI|Phòng cụ AI|EXP Chỉ huy V3|adapter|native p2|asset theo ID|Save v5|ảnh đại diện cùng nhóm|chibi đại diện|chiến pháp nền/i.test(next))continue;
+   if(!/wiki|simulated|mô phỏng|AI offline|nguồn|runtime|Vũ khí AI|Phòng cụ AI|EXP Chỉ huy V3|adapter|native p2|asset theo ID|Save v5|ảnh đại diện cùng nhóm|chibi đại diện|chiến pháp nền|thuộc tính p2|matrixhan|NPC offline|Mobile|đối thủ là NPC|Lưu cục bộ/i.test(next))continue;
    for(const [re,label] of phrases)next=next.replace(re,label);
    if(next!==node.nodeValue)node.nodeValue=next;
   }
