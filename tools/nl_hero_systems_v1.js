@@ -1408,7 +1408,8 @@ function btEventRows(s){
  if(!s?.rows?.length)return '<p>Không có tác động ghi nhận.</p>';
  return s.rows.map(r=>{
   const values=[r.damage?'−'+nlhFmt(r.damage)+' sát thương':'',r.heal?'+'+nlhFmt(r.heal)+' hồi phục':'',r.delta?(r.delta>0?'+':'')+r.delta+' sĩ khí':'',r.hpDelta?(r.hpDelta>0?'+':'')+nlhFmt(r.hpDelta)+' HP':'',...(r.ended||[]).map(n=>'Hết '+n),r.block?'Chặn đòn':'',r.counter?'Phản kích':'',r.defeated?'Bại trận':'',...(r.effects||[]).map(e=>e.name+(e.turns!=null?' · '+e.turns+' lượt':'')+(e.stacks!=null?' · '+e.stacks+' tầng':''))].filter(Boolean);
-  return '<div class="bt-ce-target" data-bt-target="'+hsEsc(r.team+':'+r.slot)+'"><b>'+hsEsc(r.name)+' <small>'+(r.team==='p'?'Ta':'Địch')+' · Ô '+(r.slot+1)+'</small></b><span>'+hsEsc(values.join(' · ')||'Hiệu ứng')+'</span></div>';
+  const role=r.damage?'damage':r.heal?'heal':r.delta>0?'morale-gain':r.delta<0?'morale-loss':'support';
+  return '<div class="bt-ce-target" data-bt-target="'+hsEsc(r.team+':'+r.slot)+'" data-bt-role="'+role+'" data-bt-team="'+(r.team==='p'?'p':'e')+'"><b>'+hsEsc(r.name)+' <small>'+(r.team==='p'?'Ta':'Địch')+' · Ô '+(r.slot+1)+'</small></b><span>'+hsEsc(values.join(' · ')||'Hiệu ứng')+'</span></div>';
  }).join('');
 }
 function btHistoryDialog(){
@@ -1488,7 +1489,7 @@ function btOpenSkillPreview(unit,name,explicitEvent=null){
 function btCard(u){
  const d=btSkill(u),hp=Math.max(0,Number(u.hp)||0),max=Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),m=Math.max(0,Number(u.morale)||0);
  const status=(u.effects||[]).filter(e=>Number(e.turns)>0).map(e=>String(e.mobileSource?.sourceName||e.name||NL_GAME_DATA.statusEffects?.effects?.[e.kind]?.name||e.kind)+' · '+e.turns+' lượt'+(Number(e.stacks)>1?' · '+e.stacks+' tầng':'')).join(' | ')||'Không có';
- return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span>'+hsEsc(btTroop(u))+' · '+(u.team==='p'?'Quân ta':'Quân địch')+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-facts">HP '+nlhFmt(hp)+'/'+nlhFmt(max)+' · Sĩ khí '+nlhFmt(m)+' · Quân '+nlhFmt(Math.max(0,Number(u.troops)||0))+'</div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div class="bt-ce-skill">'+btPreviewButton(d?.name)+'<span><b>Chiến pháp:</b> '+hsEsc(btText(u))+'</span></div><div class="bt-ce-facts">'+hsEsc(btSkillFacts(d))+'</div>'+(d?.description?'<div class="bt-ce-description">'+hsEsc(d.description)+'</div>':'')+'<div><b>Trạng thái:</b> '+hsEsc(status)+'</div><small>'+hsEsc(d?.origin||'Theo dữ liệu trận đang xem')+'</small>'+btScope(d);
+ return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span>'+hsEsc(btTroop(u))+' · '+(u.team==='p'?'Quân ta':'Quân địch')+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-facts"><span data-stat="hp">HP <b>'+nlhFmt(hp)+'/'+nlhFmt(max)+'</b></span><span data-stat="morale">Sĩ khí <b>'+nlhFmt(m)+'</b></span><span data-stat="troops">Quân <b>'+nlhFmt(Math.max(0,Number(u.troops)||0))+'</b></span></div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div class="bt-ce-skill">'+btPreviewButton(d?.name)+'<span><b>Chiến pháp:</b> '+hsEsc(btText(u))+'</span></div><div class="bt-ce-facts">'+hsEsc(btSkillFacts(d))+'</div>'+(d?.description?'<div class="bt-ce-description">'+hsEsc(d.description)+'</div>':'')+'<div><b>Trạng thái:</b> '+hsEsc(status)+'</div>'+btScope(d);
 }
 function btMap(a){
  if(!a?.targets?.length)return '';
