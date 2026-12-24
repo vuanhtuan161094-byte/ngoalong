@@ -1,0 +1,71 @@
+name: NGOA LONG V2 — source-derived GPU pilot
+on:
+  push:
+    branches: [engine-v2/open-source-mastery]
+    paths: ['engine-v2/**', '.github/workflows/ngoalong-engine-v2-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preserve exact commercial input, no rebuild
+        uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-canonical-input-d85a43eab084828ffa445e2abe496e9814aa9775
+          run-id: 51557597595
+          github-token: ${{ github.token }}
+          path: .
+      - name: Verify native input receipt
+        run: |
+          sha256sum -c qa/index-sha256.txt
+          test "$(cat qa/commit-sha.txt)" = d85a43eab084828ffa445e2abe496e9814aa9775
+          mkdir -p v2-evidence
+          cp qa/commit-sha.txt qa/index-sha256.txt v2-evidence/
+          git rev-parse HEAD > v2-evidence/pilot-commit.txt
+          lscpu > v2-evidence/cpu.txt
+      - name: Install pilot tools
+        run: |
+          python -m pip install playwright==1.58.0 Pillow==11.3.0
+          python -m playwright install --with-deps chromium
+          npm install --prefix engine-v2/pilot --ignore-scripts --no-audit --no-fund --save-exact pixi.js@8.24.0
+          cp engine-v2/pilot/package-lock.json v2-evidence/
+          cp engine-v2/pilot/node_modules/pixi.js/dist/pixi.min.js v2-evidence/
+          cp engine-v2/pilot/{browser.html,replay.js} v2-evidence/
+      - name: Capture native battle source image commands
+        run: python engine-v2/pilot/capture.py v2-evidence
+      - name: Canvas2D and Pixi WebGL replay benchmark
+        run: python engine-v2/pilot/run_browser.py v2-evidence
+      - name: Rust Macroquad replay benchmark
+        if: ${{ !cancelled() && hashFiles('v2-evidence/trace.json') != '' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth mesa-utils libgl1-mesa-dev libx11-dev libxi-dev libgl1-mesa-dri
+          rustc --version > v2-evidence/rust-version.txt
+          cargo build --release --manifest-path engine-v2/pilot/rust/Cargo.toml
+          cp engine-v2/pilot/rust/Cargo.lock v2-evidence/
+          xvfb-run -a -s '-screen 0 1600x900x24' sh -c 'glxinfo -B > v2-evidence/glxinfo.txt; LIBGL_ALWAYS_SOFTWARE=1 engine-v2/pilot/rust/target/release/ngoalong-v2-replay v2-evidence'
+      - name: Compare renderer image layers (not full game acceptance)
+        if: ${{ !cancelled() && hashFiles('v2-evidence/canvas-layer.png') != '' }}
+        run: python engine-v2/pilot/compare.py v2-evidence
+      - name: Retain pilot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-v2-source-replay-${{ github.sha }}
+          path: |
+            v2-evidence/
+            !v2-evidence/pixi.min.js
+          retention-days: 7
+          if-no-files-found: warn
