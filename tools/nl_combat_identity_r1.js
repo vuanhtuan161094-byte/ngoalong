@@ -128,11 +128,8 @@ function compactText(s){
  const action=s.skill||({drum:'Cổ vũ',dancer:'Nhiễu loạn',stunned:'Bị khống chế',dot:'Hiệu ứng duy trì',normal:'Đánh thường'}[s.mode]||'Giao tranh');
  const changed=s.rows.filter(r=>r.allyGain||r.hostileDrain||r.block||r.counter||r.defeated);
  const extras=changed.slice(0,2).map(r=>r.name+' '+r.tags[0]).filter(Boolean);
- const styleNames={pressure:'dồn ép',counter:'khắc chế',finish:'kết liễu',protect:'bảo vệ'};
- const troops={infantry:'Bộ',spear:'Thương',cavalry:'Kỵ',archer:'Cung',strategist:'Mưu sĩ',drum:'Trống',support:'Hỗ trợ'};
- const reason=s.ai?.reason.split(';')[0].replace(/\b(infantry|spear|cavalry|archer|strategist|drum|support|pressure|counter|finish|protect)\b/g,k=>troops[k]||styleNames[k]||k).trim();
- const ai=s.ai&&reason?'AI: '+reason:'';
- return [s.actor+' · '+action,s.identity.role!=='normal'?roleNames[s.identity.role]:'',s.damage?fmt(s.damage)+' ST':'',s.healing?'Hồi '+fmt(s.healing):'',ai,...extras].filter(Boolean).join('  |  ');
+ // AI decision remains in the internal receipt, not in player-facing combat copy.
+ return [s.actor+' · '+action,s.identity.role!=='normal'?roleNames[s.identity.role]:'',s.damage?fmt(s.damage)+' sát thương':'',s.healing?'Hồi '+fmt(s.healing)+' HP':'',...extras].filter(Boolean).join('  |  ');
 }
 function setText(node,value){if(node&&node.textContent!==value)node.textContent=value;}
 function syncHeader(s){
@@ -144,10 +141,10 @@ function syncHeader(s){
   banner.title='Gợi ý đối sách: '+(counterplay[battle.nlA1.identity]||'Quan sát đội hình và vai trò chiến pháp thực tế.');
  }
  const log=document.getElementById('combat-log');
- if(log&&s){setText(log,compactText(s));log.dataset.nlCombatIdentity='1';log.title=String(findEvent(battle.current)?.description||'');}
+ if(log&&s){setText(log,compactText(s));log.dataset.nlCombatIdentity='1';log.title=compactText(s);}
 }
 function label(ctx,x,y,t,color,alpha){
- ctx.save();ctx.globalAlpha=alpha;ctx.font='bold 13px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.save();ctx.globalAlpha=alpha;ctx.font='600 13px "Be Vietnam Pro",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
  const w=Math.min(146,ctx.measureText(t).width+16);
  ctx.lineJoin='round';ctx.strokeStyle='#181514';ctx.lineWidth=3.5;
  ctx.strokeText(t,x,y,w-8);ctx.fillStyle=color;ctx.fillText(t,x,y,w-8);ctx.restore();
