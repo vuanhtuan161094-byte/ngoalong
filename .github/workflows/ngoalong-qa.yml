@@ -286,22 +286,25 @@ jobs:
           run-id: 51499047701
           github-token: ${{ github.token }}
           path: qa/management-baseline
-      - name: Reuse 23 exact prior baseline PNGs
+      - name: Reuse exact 26-screen visual receipt
         if: ${{ success() && needs.changed_sources.outputs.scope == 'commercial-ce' && contains(github.event.head_commit.message, '[commercial-ui-art]') }}
         uses: actions/download-artifact@v4
         with:
-          name: ngoalong-ce-golden-candidate-a1518363cf220aa2dbf91418815ca6d25bdd320a
-          run-id: 51502174620
+          name: ngoalong-ce-golden-candidate-b2116244ac75c92d1170aed6c04082bddb919a1e
+          run-id: 51506735008
           github-token: ${{ github.token }}
           path: qa/management-baseline-evidence
-      - name: Verify and stage prior baseline PNGs
+      - name: Verify and stage existing baseline images
         if: ${{ success() && needs.changed_sources.outputs.scope == 'commercial-ce' && contains(github.event.head_commit.message, '[commercial-ui-art]') }}
         run: |
-          test "$(cat qa/management-baseline-evidence/commit-sha.txt)" = "a1518363cf220aa2dbf91418815ca6d25bdd320a"
+          test "$(cat qa/management-baseline-evidence/commit-sha.txt)" = "b2116244ac75c92d1170aed6c04082bddb919a1e"
           mkdir -p qa/player-guide-runtime/ce-management-art/before
           cp qa/management-baseline-evidence/player-guide-runtime/ce-management-art/before/*.png qa/player-guide-runtime/ce-management-art/before/
-      - name: Management art exact before-after native screenshots
+          cp qa/management-baseline-evidence/player-guide-runtime/ce-management-art/manifest.json qa/player-guide-runtime/ce-management-art/prior-manifest.json
+      - name: Management art targeted final correction screenshots
         if: ${{ success() && needs.changed_sources.outputs.scope == 'commercial-ce' && contains(github.event.head_commit.message, '[commercial-ui-art]') }}
+        env:
+          NL_UI_ART_FINAL_FIX: "1"
         run: python qa/nl_ui_runtime_delivery.py --html index.html --management-baseline qa/management-baseline/index.html --out qa/player-guide-runtime/ce-management-art
       - name: Retain CE exact-SHA visual and performance evidence
         if: ${{ always() && needs.changed_sources.outputs.scope == 'commercial-ce' }}
