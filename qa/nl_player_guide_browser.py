@@ -427,6 +427,8 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             icon=panel.locator('[data-bt-preview]').first
             name=icon.get_attribute("data-bt-preview")
             assert name and icon.locator('[data-bt-art-source]').count()==1
+            # Measure actual pixels, source binding and CSS size on the same native 5v5 fixture.
+            receipt["hdBattle"]=clip.evaluate("""()=>{const c=document.querySelector('#battle-canvas'),r=c.getBoundingClientRect(),b=__P2_QA__.debugBattle(),q=__NL_ART_D2_QA__;return {backing:[c.width,c.height],css:[r.width,r.height],dpr:devicePixelRatio,terrainSource:c.dataset.nlTerrainSource||null,terrainCrop:c.dataset.nlTerrainCrop||null,font:document.fonts.check('600 14px "Be Vietnam Pro"'),troops:[...b.p,...b.e].map(u=>({id:u.id,source:q.originalChibiResolve(u),directMaster:!!q.directMasterReady(q.originalChibiResolve(u))})),portraits:[...document.querySelectorAll('.nl-battle-hero-tile img')].map(i=>({native:[i.naturalWidth,i.naturalHeight],css:[i.clientWidth,i.clientHeight]}))}}""")
             clip.screenshot(path=str(OUT/"CE-skill-icon.png"))
             icon.click()
             dlg=clip.locator('dialog.bt-ce-preview[open]')
@@ -454,6 +456,7 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
             clip.wait_for_function("()=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewPhase==='1'")
             clip.screenshot(path=str(OUT/"CE-skill-preview-cast.png"))
             clip.wait_for_function("()=>document.querySelector('dialog.bt-ce-preview[open]')?.dataset.btPreviewPhase==='2'")
+            receipt["hdPreview"]=dlg.locator("canvas").evaluate("""c=>({backing:[c.width,c.height],css:[c.clientWidth,c.clientHeight],dpr:devicePixelRatio,font:getComputedStyle(c).fontFamily})""")
             clip.screenshot(path=str(OUT/"CE-skill-preview-impact.png"))
             receipt["inspector"]={"name":name,"source":dlg.get_attribute("data-bt-preview-source"),"animated":True}
             dlg.locator("[data-bt-preview-close]").click()
@@ -466,6 +469,7 @@ if os.environ.get("NL_SKILL_PREVIEW") == "1":
                 # Existing native battle; no new battle, injected skill or synthetic targets.
                 clip.screenshot(path=str(OUT/"CE-combat-live.png"))
                 receipt["liveNative"]=clip.evaluate("""()=>{const b=__P2_QA__.debugBattle();const q=__NL_ART_D2_QA__;return {events:b?.events?.length||0,players:b?.p?.length,enemies:b?.e?.length,skill:b?.current?.skill||null,metrics:q.metrics()}}""")
+            clip.screenshot(path=str(OUT/"CE-hd-combat-live.png"))
             clip.locator("[data-bt-ce-history]:visible").click()
             hist=clip.locator("dialog.bt-ce-history[open]")
             hist.wait_for(state="visible")
