@@ -593,6 +593,57 @@ function nlhGrantStageMaterials(stage,mobile=false){
 // The E04 settlement modal is a temporary portal, not a second battle owner.
 // Restore the native result node when leaving/restarting a battle.
 let e04ResultPortal=null;
+// Preserve native settlement immediately. Only the live presentation is held
+// until the actual final action and its death poses have been painted.
+let nlhFinale=null,nlhNaturalBattleFrame=false;
+const nlhPriorBattleFrame=drawBattle;
+drawBattle=function(now){
+ const prior=nlhNaturalBattleFrame;nlhNaturalBattleFrame=true;
+ try{return nlhPriorBattleFrame.apply(this,arguments);}finally{nlhNaturalBattleFrame=prior;}
+};
+window.__NL_BATTLE_FINAL_PRESENTING__=()=>!!nlhFinale&&nlhFinale.owner===battle;
+window.__NL_DEFER_RESULT_AUDIO__=(owner,callback)=>{
+ if(nlhFinale?.owner!==owner)return false;
+ nlhFinale.audio.push(callback);return true;
+};
+function nlhClearFinale(f){
+ if(!f)return;
+ cancelAnimationFrame(f.raf||0);f.banner?.remove();
+ for(const n of f.hiddenNodes)n.removeAttribute('data-nlh-finale-hidden');
+ if(nlhFinale===f)nlhFinale=null;
+}
+function nlhHoldResult(f){
+ const n=document.querySelector('#battle-mount #battle-result');
+ if(n&&!n.hasAttribute('data-nlh-finale-hidden')){
+  n.dataset.nlhFinaleHidden='true';f.hiddenNodes.add(n);
+ }
+}
+function nlhRunFinale(f){
+ if(nlhFinale!==f||battle!==f.owner||battle.replay){nlhClearFinale(f);return;}
+ const end=now=>{
+  if(nlhFinale!==f||battle!==f.owner||battle.replay){nlhClearFinale(f);return;}
+  nlhHoldResult(f);
+  // Draw only; never perform an action, settle a second time or change HP.
+  drawScene(now);
+  const duration=f.action?Math.max(1000,window.__NL_R51_FINAL_DURATION__?.()||0):0;
+  f.duration=Math.max(f.duration,duration);
+  const elapsed=now-f.start;
+  if(elapsed>=f.duration+550&&!f.banner){
+   const host=document.querySelector('#battle-mount .battle-canvas-wrap');
+   if(host){const banner=document.createElement('div');banner.className='nlh-battle-finale';
+    banner.dataset.result=f.owner.won?'win':'lose';banner.setAttribute('role','status');
+    const label=document.createElement('strong');label.textContent=f.owner.won?'CHIẾN THẮNG':'THẤT BẠI';
+    banner.append(label);host.append(banner);f.banner=banner;f.bannerAt=now;}
+   for(const callback of f.audio.splice(0))callback();
+  }
+  if(elapsed>=f.duration+1350&&(!f.bannerAt||now-f.bannerAt>=650)){
+   for(const callback of f.audio.splice(0))callback();
+   nlhClearFinale(f);nlhSyncBattleResult();return;
+  }
+  f.raf=requestAnimationFrame(end);
+ };
+ f.raf=requestAnimationFrame(end);
+}
 function nlhReleaseBattleResult(){
  const portal=e04ResultPortal;if(!portal)return;
  e04ResultPortal=null;
@@ -622,6 +673,10 @@ function nlhDressSettledRewards(node){
  }
 }
 function nlhSyncBattleResult(){
+ if(nlhFinale){
+  if(nlhFinale.owner!==battle||battle?.replay)nlhClearFinale(nlhFinale);
+  else{nlhHoldResult(nlhFinale);return;}
+ }
  if(e04ResultPortal&&(!battle||battle.replay||!battle.finished||e04ResultPortal.battle!==battle))nlhReleaseBattleResult();
  if(!battle||battle.replay||!battle.finished||e04ResultPortal)return;
  const mount=document.getElementById('battle-mount');
@@ -649,7 +704,18 @@ const hsPriorFinish=finishBattle;finishBattle=function(){
  const first=live&&!b.nlContentC&&!b.nlAdvancedObjective&&!game.cleared?.includes(stage);
  const mobile=live&&b.nlContentC?.kind==='npc'&&!b.nlContentC.repeat;
  const before=mobile?nlhStage():0;
- const result=hsPriorFinish.apply(this,arguments);
+ // Explicit skip and direct QA settlement retain the original immediate path.
+ const hold=!!b&&!b.finished&&!b.replay&&b.mode!=='cltq'&&nlhNaturalBattleFrame;
+ let finale=null;
+ if(hold){
+  const cur=b.current,now=performance.now(),fresh=!!cur&&Number.isFinite(cur.time)&&now-cur.time<1000;
+  finale={owner:b,start:fresh?cur.time:now,action:fresh,duration:fresh?1000:0,audio:[],hiddenNodes:new Set(),raf:0,banner:null};
+  nlhFinale=finale;nlhHoldResult(finale);
+ }
+ let result;
+ try{result=hsPriorFinish.apply(this,arguments);}
+ catch(error){if(finale)nlhClearFinale(finale);throw error;}
+ if(finale){if(battle===b&&b.finished)nlhRunFinale(finale);else nlhClearFinale(finale);}
  nlhSyncBattleResult();
  if(battle===b&&b?.finished&&b.won){
   if(first)nlhGrantStageMaterials(stage);
@@ -1385,7 +1451,15 @@ function btNormal(u){
  if(p){const a=[btPattern(p.pattern)];if(p.selfMorale)a.push('Bản thân +'+p.selfMorale+' SK');if(p.teamMorale)a.push('Đồng đội +'+p.teamMorale+' SK');if(p.drain)a.push('Giảm '+p.drain+' SK');if(p.noMorale)a.push('Không tăng SK địch');if(p.oneMorale)a.push('Chỉ tăng SK một mục tiêu');return a.join(' · ');}
  return u.nlClassicWebPattern?btPattern(u.nlClassicWebPattern)+'':'Đòn đánh cơ bản';
 }
-function btTroop(u){return u.nlMobileElite?.name||u.nlMobileTroop?.name||(u.team==='p'&&!battle?.replay?nlhDeployTroopName(u.id):nlhDeployTroopLabels[u.troop]||u.troop||'Chưa rõ');}
+function btTroop(u){
+ // Prefer the recorded combat unit, not a current hero loadout or its art ID.
+ const sourceId=u.nlMobileSource?.troopId;
+ const source=sourceId!=null&&typeof NL_CONTENT_C!=='undefined'?NL_CONTENT_C.mobileTroops?.units?.[String(sourceId)]:null;
+ const raw=u.nlMobileElite?.name||u.nlMobileTroop?.name||u.nlClassicWebName||source?.name||
+  u.r03BranchName||u.branchName||(u.team==='p'&&!battle?.replay?nlhDeployTroopName(u.id):'')||u.troop;
+ return nlhWarTroopAliases[raw]||nlhDeployTroopLabels[raw]||raw||'Chưa rõ';
+}
+window.__NL_BT_TROOP_NAME__=btTroop;
 function btArtLabel(a){return !a?'':a.binding==='original-source-id'?'Chibi gốc · '+a.pack:a.binding==='elite-source-id'?'Chibi tinh nhuệ · '+a.modelId:'Chibi đại diện · '+a.modelId;}
 function btUnit(key){const [team,slot]=String(key||'').split(':');return ['p','e'].includes(team)?battle?.[team]?.find(u=>String(u.slot)===slot):null;}
 function btText(u,preview=true){const d=btSkill(u,preview);return (d?.name||'Chưa xác minh')+' · '+[btLane(d?.kind),btPattern(d?.pattern),d?.cost!=null?d.cost+' SK':'',d?.target||''].filter(Boolean).join(' · ');}
@@ -1504,7 +1578,8 @@ function btOpenSkillPreview(unit,name,explicitEvent=null){
 function btCard(u){
  const d=btSkill(u),hp=Math.max(0,Number(u.hp)||0),max=Math.max(1,Number(u.maxHp||u.maxHP||u.hpMax||u.max||u.hp||1)),m=Math.max(0,Number(u.morale)||0);
  const status=(u.effects||[]).filter(e=>Number(e.turns)>0).map(e=>String(e.mobileSource?.sourceName||e.name||NL_GAME_DATA.statusEffects?.effects?.[e.kind]?.name||e.kind)+' · '+e.turns+' lượt'+(Number(e.stacks)>1?' · '+e.stacks+' tầng':'')).join(' | ')||'Không có';
- return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span>'+hsEsc(btTroop(u))+' · '+(u.team==='p'?'Quân ta':'Quân địch')+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-facts"><span data-stat="hp">HP <b>'+nlhFmt(hp)+'/'+nlhFmt(max)+'</b></span><span data-stat="morale">Sĩ khí <b>'+nlhFmt(m)+'</b></span><span data-stat="troops">Quân <b>'+nlhFmt(Math.max(0,Number(u.troops)||0))+'</b></span></div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div class="bt-ce-skill">'+btPreviewButton(d?.name)+'<span><b>Chiến pháp:</b> '+hsEsc(btText(u))+'</span></div><div class="bt-ce-facts">'+hsEsc(btSkillFacts(d))+'</div>'+(d?.description?'<div class="bt-ce-description">'+hsEsc(d.description)+'</div>':'')+'<div><b>Trạng thái:</b> '+hsEsc(status)+'</div>'+btScope(d);
+ const tier=u.nlMobileTroop?.tier??u.nlClassicWebTier;
+ return '<div class="bt-unit-title"><b>'+hsEsc(u.name||u.id)+'</b><span>'+(u.team==='p'?'Quân ta':'Quân địch')+' · Ô '+(Number(u.slot)+1)+'</span></div><div class="bt-unit-troop" data-bt-troop-name="'+hsEsc(btTroop(u))+'"><small>Binh chủng</small><strong>'+hsEsc(btTroop(u))+'</strong>'+(Number.isFinite(Number(tier))&&Number(tier)>0?'<span>Bậc '+Number(tier)+'</span>':'')+'</div><div class="bt-unit-facts"><span data-stat="hp">HP <b>'+nlhFmt(hp)+'/'+nlhFmt(max)+'</b></span><span data-stat="morale">Sĩ khí <b>'+nlhFmt(m)+'</b></span><span data-stat="troops">Quân <b>'+nlhFmt(Math.max(0,Number(u.troops)||0))+'</b></span></div><div><b>Đánh thường:</b> '+hsEsc(btNormal(u))+'</div><div class="bt-ce-skill">'+btPreviewButton(d?.name)+'<span><b>Chiến pháp:</b> '+hsEsc(btText(u))+'</span></div><div class="bt-ce-facts">'+hsEsc(btSkillFacts(d))+'</div>'+(d?.description?'<div class="bt-ce-description">'+hsEsc(d.description)+'</div>':'')+'<div><b>Trạng thái:</b> '+hsEsc(status)+'</div>'+btScope(d);
 }
 function btMap(a){
  if(!a?.targets?.length)return '';
