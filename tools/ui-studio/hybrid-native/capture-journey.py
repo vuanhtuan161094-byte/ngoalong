@@ -27,49 +27,83 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
   ctx=b.new_context(viewport={"width":1600,"height":900},record_video_dir=str(OUT),record_video_size={"width":1600,"height":900})
-  page=ctx.new_page();page.on("pageerror",lambda e:errors.append(str(e)))
-  page.goto(url+"/tools/ui-studio/hybrid-native/index.html?journey=1",wait_until="domcontentloaded",timeout=180000)
-  def ready():page.wait_for_function("window.__JOURNEY_READY__===true",timeout=180000)
-  def shot(name):
-   page.evaluate("document.fonts.ready");page.wait_for_timeout(350)
-   page.locator(".jy-stage").screenshot(path=str(OUT/(name+".png")))
-   page.wait_for_timeout(900)
-  ready();fr=page.frame_locator(".jy-native")
-  native=page.frames[1]
-  before=native.evaluate("()=>{let g=__P2_QA__.getGame();return {version:g.version,roster:g.roster,hero:g.hero,gear:g.gear,items:g.items}}")
-  assert page.locator("[data-jy-building]").count()==11
-  page.locator("[data-jy-building='palace']").click()
-  assert page.locator("[data-jy-building-open]").is_visible()
-  receipt["screens"]["city"]={"hotspots":11,"selected":"palace","actualArt":True}
-  shot("golden-city")
-  page.locator(".jy-bottom [data-jy-route='heroes']").click()
-  page.wait_for_function("window.__JY_HERO__?.stats>=9")
-  receipt["screens"]["heroes"]=page.evaluate("window.__JY_HERO__")
-  page.locator(".jy-profile details").first.locator("summary").click()
-  shot("golden-hero")
-  page.locator(".jy-bottom [data-jy-route='equipment']").click()
-  page.wait_for_function("window.__JY_GEAR__!==undefined")
-  page.locator("[data-jy-shop='1']").click()
-  page.wait_for_function("window.__JY_GEAR__?.cards>0",timeout=15000)
-  page.locator("[data-jy-item]").first.click()
-  page.wait_for_function("!!window.__JY_GEAR__?.selected")
-  receipt["screens"]["equipment"]=page.evaluate("window.__JY_GEAR__")
-  shot("golden-equipment")
-  after=native.evaluate("()=>{let g=__P2_QA__.getGame();return {version:g.version,roster:g.roster,hero:g.hero,gear:g.gear,items:g.items}}")
-  assert before==after,"read-only journey changed inventory/roster/hero"
-  receipt["readOnlyJourneyPreserved"]=True
-  page.locator(".jy-bottom [data-jy-route='battle']").click()
-  page.wait_for_function("document.querySelector('.jy-native').dataset.active==='true'")
-  # Explicit isolated CI scenario; not a player-facing shortcut or fabricated combat.
-  opening=native.evaluate(fixture);assert opening and opening["players"]==opening["enemies"]==5,opening
-  fr.locator("#battle-canvas:visible").wait_for(timeout=30000)
-  shot("golden-battle-native")
-  fr.locator(".nl-battle-hero-side.ally .nl-battle-hero-tile[data-bt-key]").first.click()
-  fr.locator(".bt-unit-inspector:visible").wait_for(timeout=15000)
-  shot("golden-battle-inspector")
-  receipt["screens"]["battle"]={"nativeHUDRetained":True,"fixture":opening,"inspector":True,"newBattleLayout":False}
-  receipt["pageErrors"]=errors;assert not errors,errors
-  ctx.close();b.close()
+  page=None
+  try:
+   page=ctx.new_page();page.on("pageerror",lambda e:errors.append(str(e)))
+   page.goto(url+"/tools/ui-studio/hybrid-native/index.html?journey=1",wait_until="domcontentloaded",timeout=180000)
+   def ready():page.wait_for_function("window.__JOURNEY_READY__===true",timeout=180000)
+   def shot(name):
+    page.evaluate("document.fonts.ready");page.wait_for_timeout(350)
+    page.locator(".jy-stage").screenshot(path=str(OUT/(name+".png")))
+    page.wait_for_timeout(900)
+   ready();fr=page.frame_locator(".jy-native")
+   # Legacy Studio also contains iframes. Resolve the actual journey element,
+   # never rely on order in page.frames.
+   native=page.locator(".jy-native").element_handle().content_frame()
+   assert native is not None and native.url.endswith("/retained-r2/web/journey.html"),[(f.name,f.url) for f in page.frames]
+   native.wait_for_function("()=>!!window.__P2_QA__?.getGame && __P2_QA__.getGame().version===5",timeout=30000)
+   receipt["nativeFrame"]={"url":native.url,"save":native.evaluate("()=>__P2_QA__.getGame().version")}
+   before=native.evaluate("()=>{let g=__P2_QA__.getGame();return {version:g.version,roster:g.roster,hero:g.hero,gear:g.gear,items:g.items}}")
+   assert page.locator("[data-jy-building]").count()==11
+   page.locator("[data-jy-building='palace']").click()
+   assert page.locator("[data-jy-building-open]").is_visible()
+   receipt["screens"]["city"]={"hotspots":11,"selected":"palace","actualArt":True}
+   shot("golden-city")
+   # Actual context handoff and return, without purchasing or upgrading.
+   page.locator("[data-jy-building-open]").click()
+   page.wait_for_function("document.querySelector('.jy-native').dataset.active==='true'")
+   receipt["cityHandoff"]={"nativeVisible":True,"nativeContext":native.evaluate("()=>document.querySelector('#view')?.innerText?.slice(0,400)||''")}
+   shot("golden-city-native")
+   page.locator("#jy-return").click()
+   page.wait_for_function("document.querySelector('.jy-native').dataset.active==='false'")
+   receipt["cityHandoff"]["returnVisible"]=True
+   page.locator(".jy-bottom [data-jy-route='heroes']").click()
+   page.wait_for_function("window.__JY_HERO__?.stats>=9")
+   receipt["screens"]["heroes"]=page.evaluate("window.__JY_HERO__")
+   page.locator(".jy-profile details").first.locator("summary").click()
+   shot("golden-hero")
+   page.locator(".jy-bottom [data-jy-route='equipment']").click()
+   page.wait_for_function("window.__JY_GEAR__!==undefined")
+   page.locator("[data-jy-shop='1']").click()
+   page.wait_for_function("window.__JY_GEAR__?.cards>0",timeout=15000)
+   page.locator("[data-jy-item]").first.click()
+   page.wait_for_function("!!window.__JY_GEAR__?.selected")
+   receipt["screens"]["equipment"]=page.evaluate("window.__JY_GEAR__")
+   shot("golden-equipment")
+   page.locator(".jy-itemdetail [data-jy-native-route='equipment']").click()
+   page.wait_for_function("document.querySelector('.jy-native').dataset.active==='true'")
+   fr.locator("[data-nl-item-bridge]:visible").wait_for(timeout=15000)
+   receipt["equipmentHandoff"]={"nativeVisible":True,"selectedBefore":receipt["screens"]["equipment"]["selected"],"selectedNative":native.evaluate("()=>document.querySelector('[data-d09-selected=\"1\"]')?.dataset.d09Select||null")}
+   assert receipt["equipmentHandoff"]["selectedNative"]==receipt["equipmentHandoff"]["selectedBefore"],receipt["equipmentHandoff"]
+   shot("golden-equipment-native")
+   page.locator("#jy-return").click()
+   page.wait_for_function("document.querySelector('.jy-native').dataset.active==='false'")
+   receipt["equipmentHandoff"]["returnVisible"]=True
+   after=native.evaluate("()=>{let g=__P2_QA__.getGame();return {version:g.version,roster:g.roster,hero:g.hero,gear:g.gear,items:g.items}}")
+   assert before==after,"read-only journey changed inventory/roster/hero"
+   receipt["readOnlyJourneyPreserved"]=True
+   page.locator(".jy-bottom [data-jy-route='battle']").click()
+   page.wait_for_function("document.querySelector('.jy-native').dataset.active==='true'")
+   # Explicit isolated CI scenario; not a player-facing shortcut or fabricated combat.
+   opening=native.evaluate(fixture);assert opening and opening["players"]==opening["enemies"]==5,opening
+   fr.locator("#battle-canvas:visible").wait_for(timeout=30000)
+   shot("golden-battle-native")
+   fr.locator(".nl-battle-hero-side.ally .nl-battle-hero-tile[data-bt-key]").first.click()
+   fr.locator(".bt-unit-inspector:visible").wait_for(timeout=15000)
+   shot("golden-battle-inspector")
+   receipt["screens"]["battle"]={"nativeHUDRetained":True,"fixture":opening,"inspector":True,"newBattleLayout":False}
+   receipt["pageErrors"]=errors;assert not errors,errors
+  except Exception as err:
+   receipt["status"]="FAIL";receipt["error"]=str(err);receipt["pageErrors"]=errors
+   if page is not None:
+    try:
+     receipt["frames"]=[{"name":f.name,"url":f.url} for f in page.frames]
+     receipt["studioStatus"]=page.locator("#jy-status").inner_text(timeout=2000)
+     page.screenshot(path=str(OUT/"journey-diagnostic.png"),timeout=5000)
+    except Exception as diag:receipt["diagnosticError"]=str(diag)
+   raise
+  finally:
+   ctx.close();b.close()
  receipt["status"]="PROTOTYPE_INTERACTION_PASS"
 finally:
  (OUT/"journey-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2))
