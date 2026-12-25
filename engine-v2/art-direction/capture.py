@@ -16,7 +16,7 @@ def inspect(page,sel):
  return page.locator(sel).evaluate("e=>({box:e.getBoundingClientRect().toJSON(),overflow:getComputedStyle(e).overflow,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth})")
 results={}
 with sync_playwright() as p:
- for label in ["baseline","ink","jade","iron"]:
+ for label in ["professional"]:
   browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
   row={};errs=[];bad=[]
   try:
@@ -27,9 +27,9 @@ with sync_playwright() as p:
    page.add_init_script(STUB.replace("__NL_STORE__","{}").removeprefix("<script>").removesuffix("</script>"))
    page.goto(f"http://127.0.0.1:{server.server_port}/"+("index.html" if label=="baseline" else label+".html"),wait_until="domcontentloaded",timeout=180000)
    page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs",timeout=180000)
-   if label!="baseline":assert page.evaluate("document.documentElement.dataset.nlAd")==label
    page.locator(".city-visual[data-e04-modular-city='1']").wait_for(state="visible",timeout=30000)
    page.wait_for_function("()=>document.querySelectorAll('.city-visual [data-e04-hotspot]').length===11",timeout=30000)
+   page.locator('[data-nl-v3-role="city"]:visible').wait_for(timeout=15000)
    row["city"]={"map":inspect(page,".city-visual"),"hotspots":page.locator(".city-visual [data-e04-hotspot]").count(),"hitTargets":page.evaluate("""()=>[...document.querySelectorAll('.city-visual [data-e04-hotspot]')].map(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {id:n.dataset.focusBuilding,clickable:hit?.closest('[data-focus-building]')===n}})""")}
    row["before"]=state(page)
    shot(page,OUT/(label+"-city.png"))
@@ -37,6 +37,7 @@ with sync_playwright() as p:
    hero=page.locator('.nlh-root[data-premium-system="hero"]:visible');hero.wait_for(timeout=30000)
    hero.locator('.rc-v3-hero-artwell .nlh-hero-art img.nlh-character:visible').first.wait_for(timeout=30000)
    page.wait_for_function("()=>[...document.querySelectorAll('.rc-v3-hero-artwell .nlh-hero-art img.nlh-character')].some(i=>i.complete&&i.naturalWidth>0)",timeout=30000)
+   page.locator('[data-nl-v3-role="hero"]:visible').wait_for(timeout=15000)
    row["hero"]={"id":hero.get_attribute("data-hero-id"),"picker":inspect(page,".nlux-b03-picker summary"),"stage":inspect(page,".rc-v3-hero-artwell"),"detail":inspect(page,".rc-v3-hero-infowell"),"toolbar":inspect(page,".rc-v3-system-dock"),"controls":hero.locator("button").count(),
     "visibleActions":page.evaluate("""()=>[...document.querySelectorAll('.nlh-hero-actions button')].map(n=>{const r=n.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {text:n.textContent.trim(),enabled:!n.disabled,visible:r.width>0&&r.height>0,hit:n.contains(h)}})"""),
     "computed":page.evaluate("""()=>{let e=document.querySelector('.nlh-root[data-nlux-rebuild=heroes-r2]');let m=e.querySelector('.rc-v3-hero-main');return {background:getComputedStyle(e).backgroundColor,columns:getComputedStyle(m).gridTemplateColumns,dock:getComputedStyle(e.querySelector('.rc-v3-system-dock')).gridArea}}""")}
@@ -60,6 +61,8 @@ with sync_playwright() as p:
    hero.locator(".nlux-b03-picker[open] .nlh-portrait-card:visible").first.wait_for(timeout=8000)
    picker.click(timeout=8000)
    row["pickerOpened"]=True
+   row["ownership"] = page.evaluate("""()=>({owned:document.querySelectorAll('[data-nl-v3-own]').length,oldOrnamentHidden:getComputedStyle(document.querySelector('.rc-b03-ornament-frame')).display==='none',grid:getComputedStyle(document.querySelector('[data-nl-v3-role=hero-main]')).gridTemplateColumns})""")
+   assert row["ownership"]["owned"]>20 and row["ownership"]["oldOrnamentHidden"],row["ownership"]
    row["status"]="CAPTURED"
   except Exception as e:
    row.update(status="FAIL",error=str(e),trace=traceback.format_exc(),pageErrors=errs,assetErrors=bad)

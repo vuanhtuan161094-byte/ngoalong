@@ -1,4 +1,4 @@
-name: NGOA LONG V2 — Master art direction native audition
+name: NGOA LONG V2 — Professional native UI reconstruction
 on:
   push:
     branches: [engine-v2/open-source-mastery]
@@ -42,7 +42,8 @@ jobs:
           PY
       - name: Existing controller — package retained R2 and capture native screens
         run: |
-          python -m pip install playwright==1.66.1
+          python -m pip install playwright==1.66.1 tinycss2==1.4.0
+          python engine-v2/art-direction/professional/ownership.py
           python -m playwright install --with-deps chromium
           python tools/luna/final/production.py v2-art retained-r2/web ad-web ad-evidence
       - name: Retain only actual screenshots, receipts and small reproducible presentation sources
@@ -54,7 +55,7 @@ jobs:
             ad-web/direction-receipt.json
             ad-web/ad-art/
             ad-evidence/
-            engine-v2/art-direction/*.css
+            engine-v2/art-direction/professional/
             engine-v2/art-direction/directions.json
           retention-days: 14
           if-no-files-found: error

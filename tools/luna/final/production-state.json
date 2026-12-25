@@ -298,10 +298,11 @@
       "runtime": "combat screenshot verified; emulator full-system meminfo timeout; physical device unverified"
     },
     "art": {
-      "baselineCommit": "bd56664e118b16af9721ebad629d8547ae0c8e66",
-      "priorRun": 51742942130,
-      "priorArtifact": 17832041845,
-      "status": "AD1 rejected visual; AD2 native audition pending owner"
+      "baselineCommit": "bc04f359b88651875ef5196dff421b6ed6106692",
+      "priorRun": 51748033246,
+      "priorArtifact": 17833014431,
+      "priorEvidenceBytes": 8676591,
+      "status": "AD2 native CAPTURED; professional Ngoc An ownership reset OPEN"
     },
     "locks": [
       "Save v5",
