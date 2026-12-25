@@ -8,7 +8,7 @@ on:
         default: professional
   push:
     branches: [engine-v2/open-source-mastery]
-    paths: ['tools/ui-studio/hybrid-native/professional.*','tools/ui-studio/hybrid-native/capture-professional.py','tools/ui-studio/hybrid-native/index.html','.github/workflows/hybrid-native-studio.yml']
+    paths: ['tools/ui-studio/hybrid-native/professional.*','tools/ui-studio/hybrid-native/capture-professional.py','tools/ui-studio/hybrid-native/prepare-font-audition.py','tools/ui-studio/hybrid-native/index.html','.github/workflows/hybrid-native-studio.yml']
 
 permissions:
   contents: read
@@ -61,6 +61,8 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -74,9 +76,10 @@ jobs:
         run: |
           python tools/luna/final/production.py route --task "V2-R2 UI Studio art direction runtime evidence"
           python tools/luna/final/production.py context --task "V2-R2 UI Studio art direction runtime evidence"
-          python -m pip install playwright==1.66.1
+          python -m pip install playwright==1.66.1 'fonttools[woff]==4.56.0'
           python -m playwright install --with-deps chromium
           python tools/luna/final/production.py plan
+          python tools/ui-studio/hybrid-native/prepare-font-audition.py
           python tools/luna/final/production.py v2-studio
       - uses: actions/upload-artifact@v4
         if: always()

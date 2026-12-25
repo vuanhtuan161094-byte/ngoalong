@@ -44,7 +44,16 @@ with sync_playwright() as p:
     page.locator(f"[data-module='{i}']").click()
     assert page.locator("#pl-title").inner_text().startswith("UI"+str(i+1).zfill(2))
     if i==3:
-      page.select_option("#pl-font","Playfair");page.evaluate("document.fonts.ready");page.screenshot(path=str(OUT/"studio-typography.png"))
+      page.select_option("#pl-font","Playfair")
+      page.evaluate("document.fonts.ready")
+      page.screenshot(path=str(OUT/"studio-typography.png"))
+      page.locator(".pl-font-grid").screenshot(path=str(OUT/"studio-font-comparison.png"))
+      font_rows=json.loads((STUDIO/"font-audition/receipt.json").read_text())["fonts"]
+      for row in font_rows:
+       if row["status"]=="COVERAGE_PASS":
+        page.select_option("#pl-font",row["family"])
+        result=page.evaluate("(f)=>document.fonts.load('600 30px '+f).then(a=>a.length>0)",row["family"])
+        assert result,row["family"]
     if i==4:
       assert page.locator(".pl-icon-grid use").count()==12
       page.screenshot(path=str(OUT/"studio-iconography.png"))
