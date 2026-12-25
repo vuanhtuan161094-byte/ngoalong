@@ -1,0 +1,19 @@
+# Generated V2 workspaces, never authoritative source or evidence receipts.
+/v2-evidence/
+/modern-evidence/
+/memory-evidence/
+/android-evidence/
+/wasm-evidence/
+/wasm-build/
+/retained-web/
+/retained-atlas/
+/atlas-build/
+/engine-v2/pilot/node_modules/
+/engine-v2/pilot/rust/target/
+/engine-v2/modern/android/node_modules/
+/engine-v2/modern/android/www/
+/engine-v2/modern/android/android/
+/engine-v2/modern/wasm/target/
+__pycache__/
+*.pyc
+# Do not ignore package-lock.json, Cargo.lock, masters, manifests or tracked QA.

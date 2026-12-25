@@ -1,31 +1,39 @@
-# Mưu Định Tam Quốc — ONE GAME
+# Ngọa Long — Mưu Định Tam Quốc
+One offline-first strategy game. Native P2 combat and reward authority; Save v5; Economy and art masters locked. Independent project; not affiliated with VNG.
 
-An independent, offline-first strategy game inspired by Ngọa Long Mobile. This is one game, one native P2 combat/reward authority, one Save v5 schema and one production HTML. Classic WEB/Chinese reference records are version-scoped; original adaptations are SIMULATED or DERIVED. Not affiliated with VNG.
+## Current work
+| Branch | Role |
+|---|---|
+| [engine-v2/open-source-mastery](https://github.com/vuanhtuan161094-byte/ngoalong/tree/engine-v2/open-source-mastery) | Active Web/Android performance development |
+| [commercial/total-overhaul-v1](https://github.com/vuanhtuan161094-byte/ngoalong/tree/commercial/total-overhaul-v1) | Preserved commercial baseline |
+| feature/ngoalong-v1-complete | Historical V1 reference; retain |
+| main | Unchanged; no merge |
 
-**Active delivery branch:** `feature/ngoalong-v1-complete` (Draft PR #1; no main merge). **Status:** technical Beta passed at `dd77a645`, but player-experience recovery and the consolidated production build are pending. V1.0 is not complete.
+## Play / evidence
+- [V2 streaming Web candidate — CI 51697884012](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/51697884012/artifacts/17814540123), 5v5 runtime PASS at `49e70d14`. Extract and run `python serve.py` inside the web directory, then visit the local URL. Keep the accompanying assets. This is an internal tested candidate, not a commercial release.
+- [Original offline ONE HTML — CI 51694254838](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/51694254838/artifacts/17812331568). Preserve as fallback.
+- [V2 performance and cleanup ledger](docs/repository/V2_MAINTENANCE.md) — measured results, retained evidence and archive rules.
+- Android APK and Rust WASM runtime are not yet accepted. No iOS or Windows EXE work in current scope.
 
-## Play / current delivery
+Save remains v5, key `muu_dinh_tam_quoc_v1`. Browser origins differ: export Save JSON from Nhật Ký and import on the new origin; retain a backup. The checked-in index.html is generator input, not a current player release.
 
-The single live delivery pointer is [production-state.json](tools/luna/final/production-state.json). Its last verified technical Beta is [the exact-SHA CI #677 artifact](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/47669057594/artifacts/15996397713); this is a baseline for recovery, not the improved UX build. Do not play the checked-in `index.html` directly as the latest release: it is generator input. Do not substitute old Heoofgaia, WLY2, desktop review, Studio or historical workflow artifacts for the player release.
+## Repository map
+| Path | Purpose |
+|---|---|
+| engine-v2/ | Isolated engine candidates, source pins, streaming and texture pipeline |
+| tools/ | Canonical generators, production Harness |
+| data/ | Authoritative gameplay data and historical source research |
+| assets/ | Runtime assets and original masters |
+| source_archive/ | Protected source history |
+| qa/ | Existing regression and evidence harness |
+| docs/ | Product authority, acceptance, references and archive ledger |
+| .github/ | Build/release and targeted evidence workflows |
 
-Download the one accepted artifact, extract its `index.html` and open it in current Chrome or Edge. No game server or CDN is required. Browser storage is origin-specific. To transfer progress, export the existing Save JSON from Nhật Ký and import it into the new game; keep a backup. The canonical key remains `muu_dinh_tam_quoc_v1`.
+[Engine V2](engine-v2/README.md) · [Memory pipeline](engine-v2/memory/README.md) · [Pinned sources](engine-v2/research/SOURCE_REGISTRY.md) · [Toolchain](engine-v2/modern/SOURCE_TOOLCHAIN.md)
 
-## Canonical build and release
-
-Use Python 3.11 and Node.js. Production prepares **both** authorized hash-pinned WLY2 source packs using [the shared asset action](.github/actions/ngoalong-canonical-assets/action.yml), then runs:
-
+## Build and safeguards
+Use Python 3.11, Node.js and the existing [production Harness](tools/luna/final/PRODUCTION.md). Canonical release requires both authorized hash-pinned WLY2 source packs via [canonical asset action](.github/actions/ngoalong-canonical-assets/action.yml).
 ```bash
 python tools/luna/final/production.py build
 ```
-
-The generator refuses missing production inputs when `NL_CANONICAL_RELEASE=1`. A local build without both packs is development-only. [Gameplay QA](.github/workflows/ngoalong-qa.yml) is the only player artifact publisher: after its native gameplay and presentation gates on the same HTML, it emits `muu-dinh-tam-quoc-player-<exact-sha>` with the HTML and SHA-256. Desktop/WLY2/Web Review jobs use the same build inputs for evidence, not separate releases. Do not publish a fallback edition or use an old PASS as acceptance of a new SHA.
-
-## Active work and boundaries
-
-- [Product authority](docs/PRODUCT_AUTHORITY.md): product/runtime/Save rules.
-- [Current checkpoint](docs/CURRENT_CHECKPOINT.md): live blockers, exact evidence and consolidation decisions.
-- [Next task](docs/luna-final/NEXT_TASK.md): current execution order only.
-- [Mobile feature inventory](docs/NL_MOBILE_FEATURE_INVENTORY.md) and [master checklist](docs/V1_MASTER_CHECKLIST.md): coverage and outstanding acceptance; historical counts are not live status.
-- [Original R11 chibi style lock](assets/ngoalong/chibi_style_r11/STYLE_LOCK.md): restored exact source files, not automatic runtime integration.
-
-Legacy modules, migration paths, original art, raw reference data and historical regression remain protected as compatibility/source history. They must not appear as competing player editions. Historical checkpoint documents are available in [the prior Git tree](https://github.com/vuanhtuan161094-byte/ngoalong/tree/dd77a645f040ebeff3e88d055ad9fe3d6415133b).
+Read [product authority](docs/PRODUCT_AUTHORITY.md) and [AGENTS.md](AGENTS.md). Production release remains gated by exact-SHA native QA and asset rights. Do not delete masters, rewrite history, change P2/Save/Economy or merge main. Historical README is preserved at [the pre-cleanup commit](https://github.com/vuanhtuan161094-byte/ngoalong/blob/49e70d14c7e64d3734e90fdb5da07f398924cb5a/README.md).
