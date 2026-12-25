@@ -23,7 +23,7 @@ function mount(host,stage,view){
  dialog.innerHTML='<h2 id="nl-ui-dialog-title"></h2><p></p><div class="nl-ui-dialog-actions"><button data-ui-cancel>Hủy</button><button class="jy-primary" data-ui-confirm>Xác nhận</button></div>';host.append(dialog);
  function hideTip(){if(tipTarget)tipTarget.removeAttribute("aria-describedby");tipTarget=null;tip.hidden=true}
  function showTip(target){
-  const content=target?.dataset.uiTip;if(!content||dialog.open)return;
+  const content=target?.dataset.uiTip;if(!content||dialog.open||busy||!target.isConnected)return;
   hideTip();tipTarget=target;tip.textContent=content;tip.hidden=false;target.setAttribute("aria-describedby",tip.id);
   const r=target.getBoundingClientRect(),t=tip.getBoundingClientRect(),w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
   const above=r.top-t.height-9;tip.style.left=Math.max(8,Math.min(r.left,w-t.width-8))+"px";tip.style.top=Math.max(8,Math.min(above>=8?above:r.bottom+9,h-t.height-8))+"px";
@@ -33,13 +33,17 @@ function mount(host,stage,view){
  host.addEventListener("focusin",ev=>{const el=ev.target.closest("[data-ui-tip]");if(el)showTip(el);else hideTip()});
  host.addEventListener("focusout",ev=>{if(tipTarget===ev.target)hideTip()});
  host.addEventListener("keydown",ev=>{if(ev.key==="Escape")hideTip()});
+ host.addEventListener("pointerdown",hideTip,true);
+ // The projection replaces DOM nodes after native selection; never keep a
+ // floating label for a detached or superseded item.
+ new MutationObserver(()=>{if(tipTarget&&!tipTarget.isConnected)hideTip()}).observe(stage,{childList:true,subtree:true});
  function resize(){hideTip();const w=Math.min(1280,view.clientWidth);view.style.height=w*720/1280+"px";stage.style.transform="scale("+w/1280+")";stage.style.left=Math.max(0,(view.clientWidth-w)/2)+"px"}
  new ResizeObserver(resize).observe(view);resize();
  function setRoute(r){hideTip();stage.dataset.uiFamily=screenFamily[routeIds[r]]||"progression-first";stage.dataset.uiScreen=routeIds[r]||"";push("route",{route:r,family:stage.dataset.uiFamily})}
  function tone(kind){if(!sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type="sine";o.frequency.setValueAtTime(kind==="confirm"?660:440,t);v.gain.setValueAtTime(.035,t);v.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+.13)}catch(_){}}
- async function exclusive(fn,onError){if(busy)return false;busy=true;host.setAttribute("aria-busy","true");hideTip();try{await fn();return true}catch(err){onError(err);return false}finally{busy=false;host.setAttribute("aria-busy","false")}}
+ async function exclusive(fn,onError){if(busy)return false;busy=true;host.setAttribute("aria-busy","true");hideTip();try{await fn();return true}catch(err){onError(err);return false}finally{hideTip();busy=false;host.setAttribute("aria-busy","false")}}
  function handoff(value){context=value?Object.freeze({...value}):null;push(value?"handoff":"return",value||{});hideTip()}
- function confirm(title,description){hideTip();opener=document.activeElement;dialog.querySelector("h2").textContent=title;dialog.querySelector("p").textContent=description;dialog.showModal();push("dialog-open");return new Promise(resolve=>{const ac=new AbortController();const finish=v=>{if(!dialog.open)return;ac.abort();dialog.close();opener?.focus();push("dialog-close",{confirmed:v});resolve(v)};dialog.querySelector("[data-ui-confirm]").addEventListener("click",()=>finish(true),{signal:ac.signal});dialog.querySelector("[data-ui-cancel]").addEventListener("click",()=>finish(false),{signal:ac.signal});dialog.addEventListener("cancel",e=>{e.preventDefault();finish(false)},{signal:ac.signal})})}
+ function confirm(title,description){hideTip();opener=document.activeElement;dialog.querySelector("h2").textContent=title;dialog.querySelector("p").textContent=description;dialog.showModal();push("dialog-open");return new Promise(resolve=>{const ac=new AbortController();const finish=v=>{if(!dialog.open)return;ac.abort();dialog.close();opener?.focus({preventScroll:true});hideTip();push("dialog-close",{confirmed:v});resolve(v)};dialog.querySelector("[data-ui-confirm]").addEventListener("click",()=>finish(true),{signal:ac.signal});dialog.querySelector("[data-ui-cancel]").addEventListener("click",()=>finish(false),{signal:ac.signal});dialog.addEventListener("cancel",e=>{e.preventDefault();finish(false)},{signal:ac.signal})})}
  return {setRoute,resize,hideTip,confirm,exclusive,handoff,tone,setSound:v=>sound=!!v,get context(){return context},get busy(){return busy},receipt:()=>({screen:stage.dataset.uiScreen,family:stage.dataset.uiFamily,events:events.slice(),context})};
 }
 window.NLUI=Object.freeze({families,screenFamily,routeIds,assets,icon,escape,mount});

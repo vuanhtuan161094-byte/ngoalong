@@ -20,7 +20,9 @@
 #professional-lab[data-journey][aria-busy=true] .jy-shell{cursor:progress}
 #professional-lab[data-journey][aria-busy=true] .jy-shell button{pointer-events:none}
 #professional-lab[data-journey] .jy-stage[data-ui-family=character-first] .jy-profile{display:flex;flex-direction:column;overflow:hidden}
-#professional-lab[data-journey] .jy-profile-scroll{min-height:0;flex:1;overflow:auto;scrollbar-width:thin}
+#professional-lab[data-journey] .jy-profile-identity{flex:0 0 auto;min-width:0}
+#professional-lab[data-journey] .jy-profile-scroll{min-height:0;flex:1;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#professional-lab[data-journey] .jy-slot-empty{margin-left:auto;flex:none;color:var(--ui-muted);font-size:11px;opacity:.8}
 #professional-lab[data-journey] .jy-profile .jy-actions{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--ui-edge)}
 #professional-lab[data-journey] .jy-profile .jy-actions button{padding:8px;min-height:35px;font-size:13px}
 #professional-lab[data-journey] .jy-profile .jy-power{font:600 34px var(--ui-number)}

@@ -347,7 +347,7 @@
       "journeyR2Run": 51772093606,
       "journeyR2Artifact": 17843207299,
       "journeyR2Status": "FAIL stale equipment selection/zero visible slots; three actual screens and city handoff captured",
-      "unifiedUIStatus": "PILOT_OPEN",
+      "unifiedUIStatus": "VERTICAL_SLICE_TECHNICAL_PASS_VISUAL_OPEN",
       "unifiedUISources": [
         {
           "repo": "fairygui/FairyGUI-threejs",
@@ -394,7 +394,11 @@
           "sha": "ae5d2bd310844f9a75e3130c2055ea0f805caa86",
           "license": "MIT"
         }
-      ]
+      ],
+      "unifiedUIRun": 51805621291,
+      "unifiedUIArtifact": 17856906383,
+      "unifiedUIArtifactSha256": "697a5edec417f14555b23a0f3431ab3a67dcfb3aab38cc58fa5c2549e5e97e41",
+      "unifiedUIReceipt": "43 contracts mapped, 4 screens, 7 slots, 24 shop cards, context preserved, tooltip and canceled native quote, stage28 5v5 inspector, no page errors; visual polish pending"
     },
     "locks": [
       "Save v5",
