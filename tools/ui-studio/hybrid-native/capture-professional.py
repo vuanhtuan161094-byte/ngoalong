@@ -54,7 +54,7 @@ with sync_playwright() as p:
  page.screenshot(path=str(OUT/"studio-art-direction.png"))
  page.locator("#pl-stage").screenshot(path=str(OUT/"studio-stage-1280x720.png"))
  # Capture all module routes; four representative evidence frames + real video.
- modules=[3,4,6,7,8,9,10,11,12,13,14] if review else list(range(15))
+ modules=[4,5,6,7,8,9] if review else list(range(15))
  for i in modules:
     page.locator(f"[data-module='{i}']").click()
     assert page.locator("#pl-title").inner_text().startswith("UI"+str(i+1).zfill(2))
@@ -72,14 +72,41 @@ with sync_playwright() as p:
         result=page.evaluate("(f)=>document.fonts.load('600 30px '+f).then(a=>a.length>0)",row["family"])
         assert result,row["family"]
     if i==4:
-      assert page.locator(".pl-icon-grid use").count()==12
+      assert page.locator(".kit-icon-sizes img").count()==48
+      page.wait_for_function("()=>[...document.querySelectorAll('.kit-icon-sizes img')].every(i=>i.complete&&i.naturalWidth>0)")
       still("studio-iconography.png")
+    if i==5:
+      still("studio-material.png")
     if i==6:
-      page.locator("#pl-range").fill("82");assert page.locator("#pl-progress").evaluate("e=>e.style.width")=="82%"
+      page.locator("[data-kit-tab='1']").click()
+      assert page.locator("[data-kit-tab='1']").get_attribute("aria-pressed")=="true"
+      assert "Hiệu Lệnh" in page.locator("#kit-tab-content").inner_text()
+      for val in (0,82,100):
+       page.locator("#pl-range").fill(str(val))
+       assert page.locator("#pl-progress").evaluate("e=>e.style.width")==str(val)+"%"
+       assert page.locator(".kit-track").evaluate_all("ns=>ns.map(n=>n.getAttribute('aria-valuenow'))")==[str(val)]*2
+       if val==82:
+        page.wait_for_timeout(250)
+        still("studio-components.png")
+      page.locator("#pl-range").fill("65")
+    if i==7:
+      assert page.locator(".kit-state-row button").count()==6
+      assert page.locator(".kit-state-row button:disabled").count()==1
+      still("studio-states.png")
     if i==8:
-      page.locator("[data-tip]").focus();assert page.locator("#pl-tip").is_visible();still("studio-tooltip.png");page.wait_for_timeout(1600 if review else 0);page.keyboard.press("Escape");assert not page.locator("#pl-tip").is_visible()
+      page.locator("[data-tip]").first.focus()
+      assert page.locator("#pl-tip").is_visible() and "700 Bạc" in page.locator("#pl-tip").inner_text()
+      still("studio-tooltip.png");page.wait_for_timeout(1600 if review else 0)
+      page.keyboard.press("Escape");assert not page.locator("#pl-tip").is_visible()
+      page.locator("[data-tip]").last.focus();assert page.locator("#kit-equip-tip").is_visible()
+      still("studio-equipment-empty-tooltip.png")
+      page.keyboard.press("Escape");assert not page.locator("#kit-equip-tip").is_visible()
     if i==9:
-      page.locator("[data-modal]").click();assert page.locator("#pl-dialog").is_visible();still("studio-modal.png");page.wait_for_timeout(1600 if review else 0);page.keyboard.press("Escape");assert not page.locator("#pl-dialog").is_visible()
+      page.locator("[data-modal]").click()
+      assert page.locator("#pl-dialog").is_visible() and "700 Bạc" in page.locator("#pl-modal-body").inner_text()
+      still("studio-modal.png");page.wait_for_timeout(1600 if review else 0)
+      page.keyboard.press("Escape");assert not page.locator("#pl-dialog").is_visible()
+      assert page.locator("[data-modal]").evaluate("e=>document.activeElement===e")
     if i==11:
       page.locator("[data-play]").click();page.wait_for_timeout(420);page.screenshot(path=str(OUT/"studio-vfx.png"));page.wait_for_timeout(900)
     if i==12:
@@ -91,6 +118,6 @@ with sync_playwright() as p:
  font_status=page.evaluate("""async()=>{await Promise.all(['16px Viaoda','16px Playfair','16px BeVietnam'].map(x=>document.fonts.load(x)));return [...document.fonts].map(x=>({family:x.family,status:x.status}))}""")
  assert not errors,errors
  ctx.close();b.close()
-(OUT/"studio-receipt.json").write_text(json.dumps({"sourceSha":source,"modulesExercised":len(modules),"priorFullModuleEvidence":17838673376 if review else None,"nativeSnapshot":True,"nativeSnapshotReused":review,"audioTrackRecorded":False,"gameplayWrites":False,"fontStatus":font_status,"pageErrors":errors,"visualStatus":"OWNER_REVIEW_OPEN","scope":"component preview only; not canonical runtime acceptance"},ensure_ascii=False,indent=2))
+(OUT/"studio-receipt.json").write_text(json.dumps({"sourceSha":source,"modulesExercised":len(modules),"componentKitSha256":"7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d","componentMasterCount":72,"runtimeAssetCount":63,"priorFullModuleEvidence":17838673376 if review else None,"priorSettledEvidence":17840380288,"nativeSnapshot":True,"nativeSnapshotReused":review,"audioTrackRecorded":False,"gameplayWrites":False,"fontStatus":font_status,"pageErrors":errors,"visualStatus":"OWNER_REVIEW_OPEN","scope":"component preview only; not canonical runtime acceptance"},ensure_ascii=False,indent=2))
 server.shutdown()
 print("UI_STUDIO_15_PREVIEW_PASS")

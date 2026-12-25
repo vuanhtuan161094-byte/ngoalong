@@ -8,7 +8,7 @@ on:
         default: professional
   push:
     branches: [engine-v2/open-source-mastery]
-    paths: ['tools/ui-studio/hybrid-native/professional.*','tools/ui-studio/hybrid-native/capture-professional.py','tools/ui-studio/hybrid-native/prepare-font-audition.py','tools/ui-studio/hybrid-native/index.html','.github/workflows/hybrid-native-studio.yml']
+    paths: ['tools/ui-studio/hybrid-native/professional.*','tools/ui-studio/hybrid-native/capture-professional.py','tools/ui-studio/hybrid-native/prepare-font-audition.py','tools/ui-studio/hybrid-native/prepare-component-kit.py','tools/ui-studio/hybrid-native/component-source/**','tools/ui-studio/hybrid-native/index.html','.github/workflows/hybrid-native-studio.yml']
 
 permissions:
   contents: read
@@ -77,8 +77,8 @@ jobs:
       - uses: actions/download-artifact@v4
         if: github.event_name == 'push'
         with:
-          name: ngoalong-professional-ui-studio-4f59e978274b8d122b561fa1eddb3aa2f7b15eb2
-          run-id: 51762174074
+          name: ngoalong-professional-ui-studio-a0f165fa729dea2e3c0a5c0633fb413a4f97da83
+          run-id: 51762971158
           github-token: ${{ github.token }}
           path: retained-studio
       - name: Existing V3 route and scoped Studio evidence
@@ -90,6 +90,7 @@ jobs:
           python -m pip install playwright==1.66.1 'fonttools[woff]==4.56.0'
           python -m playwright install --with-deps chromium
           python tools/luna/final/production.py plan
+          python tools/ui-studio/hybrid-native/prepare-component-kit.py
           python tools/ui-studio/hybrid-native/prepare-font-audition.py
           python tools/luna/final/production.py v2-studio
       - uses: actions/upload-artifact@v4

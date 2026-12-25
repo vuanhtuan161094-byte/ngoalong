@@ -319,6 +319,21 @@
         "body": "Be Vietnam Pro",
         "numeric": "Bricolage Grotesque 600",
         "status": "Studio candidate; no game font change"
+      },
+      "studioSettledRun": 51762971158,
+      "studioSettledArtifact": 17840380288,
+      "studioSettledStatus": "PASS; 25.64s recorded video; 11 routes; snapshot unchanged",
+      "componentKit": {
+        "status": "CANDIDATE_STUDIO_ONLY",
+        "masters": 72,
+        "runtime": 63,
+        "referenceOnly": 9,
+        "masterDriveId": "1CBxsoYU-mceqx1YRTdP7AQ8VQXn3uVdR",
+        "masterSha256": "1402aa5ab8a81d181738803e03c764990090f2f81bfa09d6cc35fb04b666ea8b",
+        "runtimeDriveId": "1EblCix8XulahxeByB7iGTtR7L-yn8l_5",
+        "runtimeSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
+        "runtimeBytes": 3646288,
+        "visualStatus": "OPEN"
       }
     },
     "locks": [
