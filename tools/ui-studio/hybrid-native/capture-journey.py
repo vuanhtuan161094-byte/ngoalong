@@ -61,24 +61,40 @@ try:
    page.wait_for_function("window.__JY_HERO__?.stats>=9")
    receipt["screens"]["heroes"]=page.evaluate("window.__JY_HERO__")
    page.locator(".jy-profile details").first.locator("summary").click()
+   assert page.locator(".jy-profile .jy-actions button").first.is_visible()
+   page.locator(".jy-profile [data-jy-hero-action='0']").focus()
+   assert page.locator("#nl-ui-shared-tip").is_visible()
+   page.keyboard.press("Escape")
+   assert not page.locator("#nl-ui-shared-tip").is_visible()
+   if page.locator(".jy-profile [data-jy-hero-action='0']").is_enabled():
+    page.locator(".jy-profile [data-jy-hero-action='0']").click()
+    page.locator(".nl-ui-dialog[open]").wait_for(timeout=5000)
+    shot("golden-hero-confirmation")
+    page.locator("[data-ui-cancel]").click()
+    page.wait_for_function("document.querySelector('#professional-lab').getAttribute('aria-busy')==='false'")
    shot("golden-hero")
    page.locator(".jy-bottom [data-jy-route='equipment']").click()
    page.wait_for_function("window.__JY_GEAR__!==undefined")
    page.locator("[data-jy-shop='1']").click()
-   page.wait_for_function("window.__JY_GEAR__?.cards>0",timeout=15000)
+   page.wait_for_function("window.__JY_GEAR__?.shop===true && window.__JY_GEAR__.cards>0 && document.querySelector('#professional-lab').getAttribute('aria-busy')==='false'",timeout=15000)
+   assert page.evaluate("window.__JY_GEAR__.slots")==7
+   item=page.locator("[data-jy-item]").first.get_attribute("data-jy-item")
+   assert item.startswith("id:"),item
    page.locator("[data-jy-item]").first.click()
-   page.wait_for_function("!!window.__JY_GEAR__?.selected")
+   page.wait_for_function("key=>window.__JY_GEAR__?.selected===key && document.querySelector('#professional-lab').getAttribute('aria-busy')==='false'",arg=item)
    receipt["screens"]["equipment"]=page.evaluate("window.__JY_GEAR__")
    shot("golden-equipment")
    page.locator(".jy-itemdetail [data-jy-native-route='equipment']").click()
    page.wait_for_function("document.querySelector('.jy-native').dataset.active==='true'")
    fr.locator("[data-nl-item-bridge]:visible").wait_for(timeout=15000)
-   receipt["equipmentHandoff"]={"nativeVisible":True,"selectedBefore":receipt["screens"]["equipment"]["selected"],"selectedNative":native.evaluate("()=>document.querySelector('[data-d09-selected=\"1\"]')?.dataset.d09Select||null")}
+   receipt["equipmentHandoff"]={"nativeVisible":True,"selectedBefore":receipt["screens"]["equipment"]["selected"],"selectedNative":native.evaluate("""()=>[...document.querySelectorAll('#view .nli-panel[data-d09-armory]')].find(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0)?.querySelector('.d09-tile[data-d09-selected="1"]')?.dataset.d09Select||null""")}
    assert receipt["equipmentHandoff"]["selectedNative"]==receipt["equipmentHandoff"]["selectedBefore"],receipt["equipmentHandoff"]
    shot("golden-equipment-native")
    page.locator("#jy-return").click()
    page.wait_for_function("document.querySelector('.jy-native').dataset.active==='false'")
+   page.wait_for_function("key=>window.__JY_GEAR__?.selected===key && window.__JY_GEAR__?.shop===true",arg=item)
    receipt["equipmentHandoff"]["returnVisible"]=True
+   receipt["equipmentHandoff"]["returnSelection"]=item
    after=native.evaluate("()=>{let g=__P2_QA__.getGame();return {version:g.version,roster:g.roster,hero:g.hero,gear:g.gear,items:g.items}}")
    assert before==after,"read-only journey changed inventory/roster/hero"
    receipt["readOnlyJourneyPreserved"]=True
@@ -92,6 +108,9 @@ try:
    fr.locator(".bt-unit-inspector:visible").wait_for(timeout=15000)
    shot("golden-battle-inspector")
    receipt["screens"]["battle"]={"nativeHUDRetained":True,"fixture":opening,"inspector":True,"newBattleLayout":False}
+   receipt["sharedUI"]=page.evaluate("window.__JY_UI_RECEIPT__()")
+   receipt["contractCount"]=page.evaluate("Object.keys(NLUI.screenFamily).length")
+   assert receipt["contractCount"]==43
    receipt["pageErrors"]=errors;assert not errors,errors
   except Exception as err:
    receipt["status"]="FAIL";receipt["error"]=str(err);receipt["pageErrors"]=errors

@@ -343,7 +343,58 @@
       "journeyScope": "A01/B03/D01-D03 projected native data, E03 native HUD retained",
       "journeyFailedRun": 51771269973,
       "journeyFailedArtifact": 17842882221,
-      "journeyFailedCause": "Frame.evaluate selected legacy iframe by index after ready; no screenshots; zero-byte video"
+      "journeyFailedCause": "Frame.evaluate selected legacy iframe by index after ready; no screenshots; zero-byte video",
+      "journeyR2Run": 51772093606,
+      "journeyR2Artifact": 17843207299,
+      "journeyR2Status": "FAIL stale equipment selection/zero visible slots; three actual screens and city handoff captured",
+      "unifiedUIStatus": "PILOT_OPEN",
+      "unifiedUISources": [
+        {
+          "repo": "fairygui/FairyGUI-threejs",
+          "sha": "3ea188c1a7b49557fdf413277df3702798303d10",
+          "license": "MIT"
+        },
+        {
+          "repo": "penpot/penpot",
+          "sha": "7a27d5e1ab79636a59c01a9169dc4074d000a46a",
+          "license": "MPL-2.0"
+        },
+        {
+          "repo": "wesnoth/wesnoth",
+          "sha": "a57a92f81c018871f16e26c1ab1528a42e99abb0",
+          "license": "GPL-2.0-or-later (file header)"
+        },
+        {
+          "repo": "0ad/0ad",
+          "sha": "61a3b9507d974084e6badb88a0826bd89a6d5b8b",
+          "license": "NOASSERTION (archived; per-file review)"
+        },
+        {
+          "repo": "mikke89/RmlUi",
+          "sha": "c77e89e5b3e82f9eba7586b53787645da3493916",
+          "license": "MIT"
+        },
+        {
+          "repo": "style-dictionary/style-dictionary",
+          "sha": "539ed7f8f28d01fede11122966646a3d6011f1fe",
+          "license": "Apache-2.0"
+        },
+        {
+          "repo": "floating-ui/floating-ui",
+          "sha": "799dfa3c01a50f6e777ea5bf543e5d9865f4cc9c",
+          "license": "MIT"
+        },
+        {
+          "repo": "pixijs/ui",
+          "sha": "ea0b66672e59abf1d087edcd0bbcdcbea28501fc",
+          "license": "MIT"
+        },
+        {
+          "repo": "YunYouJun/ak-ui",
+          "sha": "ae5d2bd310844f9a75e3130c2055ea0f805caa86",
+          "license": "MIT"
+        }
+      ]
     },
     "locks": [
       "Save v5",

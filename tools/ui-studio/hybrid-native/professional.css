@@ -1,8 +1,8 @@
 @font-face{font-family:Viaoda;src:url(../../../assets/ngoalong/ui/royal-crimson/fonts/ViaodaLibre-Regular.ttf)}@font-face{font-family:Playfair;src:url(../../../assets/ngoalong/ui/royal-crimson/fonts/PlayfairDisplay%5Bwght%5D.ttf);font-weight:100 900}@font-face{font-family:BeVietnam;src:url(../../../assets/ngoalong/ui/royal-crimson/fonts/BeVietnamPro-Regular.ttf);font-weight:400}@font-face{font-family:BeVietnam;src:url(../../../assets/ngoalong/ui/royal-crimson/fonts/BeVietnamPro-SemiBold.ttf);font-weight:600}
 #legacy-studio[hidden],#professional-lab[hidden]{display:none}
-#professional-lab{--bg:#111e1d;--surface:#20312d;--panel:#192824;--ink:#f2ead4;--muted:#bbc8ba;--edge:#63776a;--metal:#d6b97e;--primary:#934029;--display:Viaoda,Georgia,serif;--body:BeVietnam,system-ui,sans-serif;--scale:1;background:var(--bg);color:var(--ink);min-height:100vh;font:14px var(--body)}
-#professional-lab[data-theme=crimson]{--bg:#241820;--surface:#422b38;--panel:#32232d;--edge:#9a7773;--metal:#e6bba4;--primary:#84334f}
-#professional-lab[data-contrast=true]{--muted:#fff;--ink:#fff;--edge:#d2d2c8;--metal:#ffe4a0}
+#professional-lab{--bg:var(--ui-bg);--surface:var(--ui-surface);--panel:var(--ui-panel);--ink:var(--ui-text);--muted:var(--ui-muted);--edge:var(--ui-edge);--metal:var(--ui-accent);--primary:var(--ui-primary);--display:var(--ui-display);--body:var(--ui-body);--scale:1;background:var(--bg);color:var(--ink);min-height:100vh;font:14px var(--body)}
+#professional-lab[data-theme=crimson]{--bg:var(--ui-bg);--surface:var(--ui-surface);--panel:var(--ui-panel);--edge:var(--ui-edge);--metal:var(--ui-accent);--primary:var(--ui-primary)}
+#professional-lab[data-contrast=true]{--muted:var(--ui-muted);--ink:var(--ui-text);--edge:var(--ui-edge);--metal:var(--ui-accent)}
 #professional-lab *{box-sizing:border-box}
 #professional-lab .pl-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px;border-bottom:1px solid var(--edge);background:var(--panel)}
 #professional-lab h1,#professional-lab h2,#professional-lab h3{font-family:var(--display);font-weight:400;margin:0;color:var(--metal)}

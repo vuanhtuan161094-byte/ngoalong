@@ -1,5 +1,5 @@
 /* Screen-first experiment. No native CSS overrides; no compulsory kit ornament. */
-#professional-lab[data-journey]{--ink:#f2e8d5;--muted:#bbc4bf;--gold:#d2b78b;--bg:#17201f;--display:NotoDisplay,Viaoda,Georgia,serif;--body:BeVietnam,system-ui,sans-serif;background:#101918;color:var(--ink);font:14px var(--body);min-height:100vh}
+#professional-lab[data-journey]{--ink:var(--ui-text);--muted:var(--ui-muted);--gold:var(--ui-accent);--bg:var(--ui-bg);--display:var(--ui-display);--body:var(--ui-body);background:#101918;color:var(--ink);font:14px var(--body);min-height:100vh}
 #professional-lab[data-journey] *{box-sizing:border-box}
 #professional-lab[data-journey] .jy-studio{max-width:1500px;margin:auto;padding:16px 24px}
 #professional-lab[data-journey] .jy-studiohead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:16px}
@@ -8,21 +8,21 @@
 #professional-lab[data-journey] small{color:var(--muted)}
 #professional-lab[data-journey] .jy-view{position:relative;width:100%;overflow:hidden;background:#0c1413;border:1px solid #6c756640}
 #professional-lab[data-journey] .jy-stage{position:absolute;top:0;left:0;width:1280px;height:720px;transform-origin:top left;overflow:hidden;background:radial-gradient(ellipse at 28% 38%,#32463e,#14201f 75%);isolation:isolate}
-#professional-lab[data-journey] .jy-top{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-bottom:1px solid #d2b78b55;background:#14201ff2;position:relative;z-index:4}
+#professional-lab[data-journey] .jy-top{height:var(--ui-header);display:flex;align-items:center;justify-content:space-between;padding:0 30px;border-bottom:1px solid #d2b78b55;background:#14201ff2;position:relative;z-index:4}
 #professional-lab[data-journey] .jy-top h2{font:600 29px var(--display);color:var(--ink);margin:0}
 #professional-lab[data-journey] .jy-res{display:flex;gap:24px;align-items:center;font-variant-numeric:tabular-nums}
 #professional-lab[data-journey] .jy-res span{color:var(--muted);font-size:13px}
 #professional-lab[data-journey] .jy-res b{color:var(--gold);font:600 19px Bricolage,BeVietnam,sans-serif;margin-left:8px}
-#professional-lab[data-journey] .jy-main{position:absolute;inset:68px 0 64px;overflow:hidden}
-#professional-lab[data-journey] .jy-bottom{position:absolute;bottom:0;left:0;right:0;height:64px;display:flex;justify-content:center;align-items:stretch;background:#101b1af5;border-top:1px solid #d2b78b55;z-index:4}
+#professional-lab[data-journey] .jy-main{position:absolute;inset:var(--ui-header) 0 var(--ui-footer);overflow:hidden}
+#professional-lab[data-journey] .jy-bottom{position:absolute;bottom:0;left:0;right:0;height:var(--ui-footer);display:flex;justify-content:center;align-items:stretch;background:#101b1af5;border-top:1px solid #d2b78b55;z-index:4}
 #professional-lab[data-journey] button{font:600 14px var(--body);color:var(--ink);background:transparent;border:1px solid #8b9a8850;padding:10px 16px;border-radius:2px;cursor:pointer}
 #professional-lab[data-journey] button:hover:not(:disabled){color:#fff4dc;background:#d2b78b13;border-color:var(--gold)}
-#professional-lab[data-journey] button:focus-visible{outline:2px solid #eacb98;outline-offset:2px}
+#professional-lab[data-journey] button:focus-visible{outline:var(--ui-focus);outline-offset:2px}
 #professional-lab[data-journey] button:disabled{opacity:.5;cursor:default}
 #professional-lab[data-journey] .jy-bottom button{display:flex;align-items:center;justify-content:center;gap:9px;width:195px;border:0;border-radius:0;border-bottom:3px solid transparent}
 #professional-lab[data-journey] .jy-bottom button[aria-current=page]{color:var(--gold);border-bottom-color:var(--gold);background:#d2b78b0d}
 #professional-lab[data-journey] .jy-icon{width:28px;height:28px;object-fit:contain}
-#professional-lab[data-journey] .jy-primary{background:#b89b6a;color:#17201f;border-color:#d3ba87}
+#professional-lab[data-journey] .jy-primary{background:var(--ui-primary);color:var(--ui-primary-ink);border-color:#d3ba87}
 #professional-lab[data-journey] .jy-primary:hover:not(:disabled){background:#d8bd89;color:#17201f}
 #professional-lab[data-journey] .jy-main h3{font:600 33px/1.2 var(--display);color:var(--gold);margin:0 0 12px}
 #professional-lab[data-journey] .jy-main p{line-height:1.55;margin:8px 0}
@@ -69,4 +69,4 @@
 #professional-lab[data-journey] .jy-status{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;color:var(--muted);font-size:12px}
 #professional-lab[data-journey] .jy-native-tools{display:flex;gap:8px}
 #professional-lab[data-journey] .jy-error{color:#ffd5a8;padding:24px;white-space:pre-wrap}
-@media(prefers-reduced-motion:no-preference){#professional-lab[data-journey] .jy-main>section:not(.jy-map){animation:jy-in .18s ease-out}@keyframes jy-in{from{opacity:.5;transform:translateX(5px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:no-preference){#professional-lab[data-journey] .jy-main>section:not(.jy-map){animation:jy-in var(--ui-enter) var(--ui-ease)}@keyframes jy-in{from{opacity:.5;transform:translateX(5px)}to{opacity:1;transform:none}}}

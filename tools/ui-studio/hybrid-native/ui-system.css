@@ -1,0 +1,38 @@
+/* Existing Studio: canonical semantic candidate tokens, not final art LOCK.
+   One definition shared by component lab and golden screens. Native R2 is untouched. */
+#professional-lab {
+ --ui-bg:#17201f;--ui-surface:#243630;--ui-panel:#192824;
+ --ui-text:#f2e8d5;--ui-muted:#bbc8ba;--ui-accent:#d2b78b;--ui-edge:#63776a;
+ --ui-primary:#b89b6a;--ui-primary-ink:#17201f;--ui-danger:#e9a18a;--ui-success:#9ac6a4;
+ --ui-display:NotoDisplay,Viaoda,Georgia,serif;--ui-body:BeVietnam,system-ui,sans-serif;--ui-number:Bricolage,BeVietnam,sans-serif;
+ --ui-header:68px;--ui-footer:64px;--ui-gap:12px;--ui-pad:24px;--ui-radius:3px;
+ --ui-focus:2px solid var(--ui-accent);--ui-fast:120ms;--ui-enter:180ms;--ui-ease:cubic-bezier(.2,.7,.2,1);
+}
+#professional-lab[data-theme=crimson]{--ui-bg:#241820;--ui-surface:#422b38;--ui-panel:#32232d;--ui-edge:#9a7773;--ui-accent:#e6bba4;--ui-primary:#84334f;--ui-primary-ink:#fff5dd}
+#professional-lab[data-contrast=true]{--ui-muted:#fff;--ui-text:#fff;--ui-edge:#d2d2c8;--ui-accent:#ffe4a0}
+#professional-lab .nl-ui-tip{position:fixed;z-index:100000;max-width:min(340px,calc(100vw - 16px));padding:12px 15px;background:var(--ui-panel);color:var(--ui-text);border:1px solid var(--ui-accent);box-shadow:0 7px 22px #0008;border-radius:var(--ui-radius);font:13px/1.45 var(--ui-body);white-space:pre-line;pointer-events:none}
+#professional-lab .nl-ui-tip[hidden]{display:none}
+#professional-lab .nl-ui-dialog{width:min(460px,calc(100vw - 32px));padding:24px;background:var(--ui-panel);color:var(--ui-text);border:1px solid var(--ui-accent);border-radius:var(--ui-radius);font:15px/1.55 var(--ui-body)}
+#professional-lab .nl-ui-dialog h2{font:600 25px var(--ui-display);color:var(--ui-accent);margin:0 0 12px}
+#professional-lab .nl-ui-dialog p{white-space:pre-line}
+#professional-lab .nl-ui-dialog::backdrop{background:#0008}
+#professional-lab .nl-ui-dialog .nl-ui-dialog-actions{display:flex;justify-content:flex-end;gap:12px}
+#professional-lab[data-journey][aria-busy=true] .jy-shell{cursor:progress}
+#professional-lab[data-journey][aria-busy=true] .jy-shell button{pointer-events:none}
+#professional-lab[data-journey] .jy-stage[data-ui-family=character-first] .jy-profile{display:flex;flex-direction:column;overflow:hidden}
+#professional-lab[data-journey] .jy-profile-scroll{min-height:0;flex:1;overflow:auto;scrollbar-width:thin}
+#professional-lab[data-journey] .jy-profile .jy-actions{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 0;padding-top:8px;border-top:1px solid var(--ui-edge)}
+#professional-lab[data-journey] .jy-profile .jy-actions button{padding:8px;min-height:35px;font-size:13px}
+#professional-lab[data-journey] .jy-profile .jy-power{font:600 34px var(--ui-number)}
+#professional-lab[data-journey] .jy-profile .jy-hero-meta{font:14px var(--ui-body);color:var(--ui-muted);margin:2px 0 8px}
+#professional-lab[data-journey] .jy-profile .jy-eyebrow{font-size:11px}
+#professional-lab[data-journey] .jy-profile h3{margin:3px 0 4px}
+#professional-lab[data-journey] .jy-profile .jy-rule{margin:9px 0}
+#professional-lab[data-journey] .jy-slot[data-ui-empty=true]{color:var(--ui-muted)}
+#professional-lab[data-journey] .jy-slot{min-height:44px;width:100%;text-align:left;padding:6px 8px}
+#professional-lab[data-journey] .jy-slot span{overflow-wrap:anywhere}
+#professional-lab[data-journey] .jy-native-tools label{font:12px var(--ui-body);color:var(--ui-muted);display:flex;align-items:center;gap:6px}
+#professional-lab[data-journey] .jy-res{gap:13px}
+#professional-lab[data-journey] .jy-res span{font-size:11px}
+#professional-lab[data-journey] .jy-res b{font-size:16px;margin-left:4px}
+@media(prefers-reduced-motion:reduce){#professional-lab .nl-ui-tip,#professional-lab .nl-ui-dialog{animation:none!important;transition:none!important}}
