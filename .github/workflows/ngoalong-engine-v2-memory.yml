@@ -1,8 +1,5 @@
 name: NGOA LONG V2 — memory and texture B
 on:
-  push:
-    branches: [engine-v2/open-source-mastery]
-    paths: ['engine-v2/memory/**','.github/workflows/ngoalong-engine-v2-memory.yml']
   workflow_dispatch:
 permissions:
   contents: read

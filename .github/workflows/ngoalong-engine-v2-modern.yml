@@ -1,8 +1,5 @@
 name: NGOA LONG V2 — Android and WASM targeted runtime closure
 on:
-  push:
-    branches: [engine-v2/open-source-mastery]
-    paths: ['engine-v2/modern/**','.github/workflows/ngoalong-engine-v2-modern.yml']
   workflow_dispatch:
     inputs:
       target:

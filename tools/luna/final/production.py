@@ -66,7 +66,23 @@ def ci_scope(paths,rollout=False):
     if '.github/workflows/ngoalong-qa.yml' in p: return 'broad'
     d=set(classify(paths))
     return 'hero' if 'hero' in d and d<={'hero','control','toolkit'} else 'control' if d<={'control','toolkit'} else 'broad'
+V2_ART_PREFIX='engine-v2/art-direction/'
+V2_ART_WORKFLOW='.github/workflows/ngoalong-art-direction.yml'
+V2_BRANCH='engine-v2/open-source-mastery'
+def v2_scope(paths):
+    # Existing V3 controller routes V2 without invoking V1 generators.
+    active=[x for x in paths if not x.startswith(('docs/','.agents/','tools/luna/final/')) and x not in ('AGENTS.md','README.md')]
+    if not active:return 'control'
+    if all(x.startswith(V2_ART_PREFIX) or x==V2_ART_WORKFLOW for x in active):return 'v2-art'
+    return 'v2-explicit'
+def current_branch():
+    return os.getenv('GITHUB_REF_NAME') or git('rev-parse','--abbrev-ref','HEAD')
 def plan(paths):
+    if current_branch()==V2_BRANCH:
+        scope=v2_scope(paths)
+        return {'paths':paths,'domains':[scope],'runtime':scope=='v2-art','ci_scope':scope,
+                'full':'explicit milestone only','retained_input':'R2 artifact 17819198141',
+                'workflow':V2_ART_WORKFLOW if scope=='v2-art' else None}
     d=classify(paths)
     return {'paths':paths,'domains':d,'runtime':bool(set(d)&{'hero','combat','item','integration','asset'}),'regressions':[e['id'] for e in load(ERRORS) if e['domain'] in d],'full':'explicit milestone only','ci_scope':ci_scope(paths),'rollout_ci_scope':ci_scope(paths,rollout=True)}
 def build(check=False):
@@ -122,8 +138,17 @@ def doctor(logs):
         result.append({'log':p,'known_errors':hits,'error_lines':lines[-25:]})
     return result
 def state():
-    return {**load(STATE),'head':git('rev-parse','HEAD'),'dirty':bool(git('status','--porcelain')),'html_sha256':digest('index.html'),'errors':load(ERRORS)}
+    stored=load(STATE)
+    active=stored['v2'] if current_branch()==V2_BRANCH and 'v2' in stored else stored
+    return {**active,'head':git('rev-parse','HEAD'),'dirty':bool(git('status','--porcelain')),
+            'checkout_html_sha256':digest('index.html') if Path('index.html').is_file() else None,'errors':load(ERRORS)}
+def run_v2_art(source,out,evidence):
+    if current_branch()!=V2_BRANCH:raise SystemExit('V2 art scope requires the V2 branch')
+    run([sys.executable,'engine-v2/art-direction/package.py',source,out])
+    run([sys.executable,'engine-v2/art-direction/capture.py',out,evidence])
 def selftest():
+    assert v2_scope(['engine-v2/art-direction/common.css','tools/luna/final/production.py'])=='v2-art'
+    assert v2_scope(['engine-v2/art-direction/common.css','tools/nl_art_d2.js'])=='v2-explicit'
     assert classify(['docs/a.md','qa/finalization-evidence/a.png'])==[]
     assert classify(['tools/game-production/assets.py'])==['toolkit']
     assert classify(['tools/nl_content_c_runtime.js','index.html'])==['combat','integration']
@@ -256,6 +281,7 @@ def execution_gate(receipt):
 def main():
     p=argparse.ArgumentParser(); sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('state');sub.add_parser('selftest')
+    q=sub.add_parser('v2-art');q.add_argument('source');q.add_argument('out');q.add_argument('evidence')
     q=sub.add_parser('execution');q.add_argument('receipt')
     q=sub.add_parser('asset-persistence');q.add_argument('--base');q.add_argument('--batch');q.add_argument('--accept',action='store_true')
     q=sub.add_parser('context');q.add_argument('--task')
@@ -270,6 +296,7 @@ def main():
     if a.cmd=='context': context_budget(a.task)
     elif a.cmd=='route': emit(route(a.task))
     elif a.cmd=='selftest': selftest()
+    elif a.cmd=='v2-art': run_v2_art(a.source,a.out,a.evidence)
     elif a.cmd=='execution':
         result=execution_gate(load(a.receipt));emit(result)
         if not result['pass']: raise SystemExit(1)
@@ -284,6 +311,7 @@ def main():
     elif a.cmd in ['plan','run']:
         info=plan(changed(a.base,a.head));emit(info)
         if a.cmd=='run':
+            if current_branch()==V2_BRANCH:raise SystemExit('Use the V2 scoped command from plan; never run V1 generators implicitly')
             start=time.monotonic()
             if info['runtime']:
                 build()

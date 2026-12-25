@@ -1,8 +1,5 @@
 name: NGOA LONG V2 — R2 memory lifecycle
 on:
-  push:
-    branches: [engine-v2/open-source-mastery]
-    paths: ['engine-v2/memory-r2/**','.github/workflows/ngoalong-engine-v2-memory-r2.yml']
   workflow_dispatch:
 permissions:
   contents: read

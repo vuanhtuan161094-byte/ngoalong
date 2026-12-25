@@ -1,19 +1,8 @@
-/* B: imperial jade hall, large character and bottom portrait collection */
-html[data-nl-ad=jade] #app{
- --ad-bg:#182f2c;--ad-surface:#f0e6d1;--ad-inset:#e6dbc4;--ad-chrome:#173b34;
- --ad-chrome-ink:#f6e8c4;--ad-line:#b49d70;--ad-text:#273b33;--ad-muted:#615f4c;
- --ad-accent:#236954;--ad-accent-text:#235942;--ad-on-accent:#fff9e7;--ad-radius:5px;--ad-stage:#16372f;
-}
+/* AD2 jade */
+html[data-nl-ad=jade] #app{--ad-bg:#203d36;--ad-surface:#f2e9d4;--ad-inset:#e7ddc5;--ad-chrome:#1e453b;--ad-chrome-ink:#fff3d1;--ad-line:#b49a65;--ad-dock-line:#657966;--ad-text:#243c31;--ad-muted:#5a5949;--ad-accent:#287258;--ad-accent-text:#245e47;--ad-on-accent:#fff8e4;--ad-radius:5px;--ad-stage:#1c3930;--ad-pattern:url('./ad-art/jade-border.svg');--ad-paper:url('./ad-art/jade-surface.svg');}
 @media(min-width:1000px) and (min-aspect-ratio:4/3){
-html[data-nl-ad=jade] #app #view .nlh-root[data-premium-system=hero]{
- grid-template-columns:minmax(0,1fr) 142px!important;grid-template-rows:minmax(0,1fr) 116px!important;grid-template-areas:"main commands" "roster commands"!important;
+html[data-nl-ad=jade] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2]{grid-template-columns:minmax(0,1fr) 134px!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:'main commands'!important;}
+html[data-nl-ad=jade] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] >.rc-v3-system-dock{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;overflow:auto!important;}
+html[data-nl-ad=jade] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] >.rc-v3-hero-main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;}
+html[data-nl-ad=jade] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlux-b03-picker{bottom:20px!important;}
 }
-html[data-nl-ad=jade] #app #view .nlh-root[data-premium-system=hero]>.nlh-main{grid-area:main!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important}
-html[data-nl-ad=jade] #app #view .nlh-root[data-premium-system=hero]>.nlh-toolbar{grid-area:commands!important}
-html[data-nl-ad=jade] #app #view .nlh-root[data-premium-system=hero]>.nlh-roster{grid-area:roster!important;display:grid!important;grid-template-columns:96px minmax(0,1fr) 86px!important;grid-template-rows:minmax(0,1fr)!important;align-items:center!important}
-html[data-nl-ad=jade] #app #view .nlh-root[data-premium-system=hero] .nlh-roster-grid{display:flex!important;overflow-x:auto!important;overflow-y:hidden!important;align-items:center!important;gap:7px!important}
-html[data-nl-ad=jade] #app #view .nlh-root[data-premium-system=hero] .nlh-portrait-card{flex:0 0 74px!important;height:92px!important}
-html[data-nl-ad=jade] #app #view .nlh-root[data-premium-system=hero] .nlh-roster-pages{flex-wrap:wrap!important;height:auto!important}
-html[data-nl-ad=jade] #app #view .nlh-root[data-premium-system=hero] .nlh-showcase{border:2px solid #b49d70!important}
-}
-html[data-nl-ad=jade] #app[data-nl-screen=city] #view .nl-city-map-root{padding:5px!important;border:2px solid #b49d70!important;background-image:url('./ad-art/jade-border.svg')!important;background-size:64px 64px!important}

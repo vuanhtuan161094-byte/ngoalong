@@ -1,16 +1,8 @@
-/* C: dark war chronicle, left command rail and right officer archive */
-html[data-nl-ad=iron] #app{
- --ad-bg:#151a1c;--ad-surface:#222b2d;--ad-inset:#2b3535;--ad-chrome:#171d1e;
- --ad-chrome-ink:#e4ddcb;--ad-line:#525b55;--ad-text:#f1e9d6;--ad-muted:#c2bcae;
- --ad-accent:#ad7448;--ad-accent-text:#e3b98a;--ad-on-accent:#191c1b;--ad-radius:1px;--ad-stage:#151e1e;
-}
+/* AD2 iron */
+html[data-nl-ad=iron] #app{--ad-bg:#171d20;--ad-surface:#273237;--ad-inset:#20292d;--ad-chrome:#192226;--ad-chrome-ink:#eee4ce;--ad-line:#65706b;--ad-dock-line:#455252;--ad-text:#f1e8d6;--ad-muted:#c3c7bd;--ad-accent:#bd8856;--ad-accent-text:#e5bf89;--ad-on-accent:#172025;--ad-radius:1px;--ad-stage:#172326;--ad-pattern:url('./ad-art/iron-border.svg');--ad-paper:url('./ad-art/iron-surface.svg');}
 @media(min-width:1000px) and (min-aspect-ratio:4/3){
-html[data-nl-ad=iron] #app #view .nlh-root[data-premium-system=hero]{
- grid-template-columns:136px minmax(0,1fr) 172px!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"commands main roster"!important;
+html[data-nl-ad=iron] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2]{grid-template-columns:134px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:'commands main'!important;}
+html[data-nl-ad=iron] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] >.rc-v3-system-dock{flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;overflow:auto!important;}
+html[data-nl-ad=iron] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] >.rc-v3-hero-main{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;}
+html[data-nl-ad=iron] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlux-b03-picker{left:162px!important;bottom:20px!important;}
 }
-html[data-nl-ad=iron] #app #view .nlh-root[data-premium-system=hero]>.nlh-main{grid-area:main!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important}
-html[data-nl-ad=iron] #app #view .nlh-root[data-premium-system=hero]>.nlh-toolbar{grid-area:commands!important;border-top:3px solid #ad7448!important}
-html[data-nl-ad=iron] #app #view .nlh-root[data-premium-system=hero]>.nlh-roster{grid-area:roster!important}
-html[data-nl-ad=iron] #app #view .nlh-root[data-premium-system=hero] .nlh-showcase{border-bottom:3px solid #ad7448!important}
-}
-html[data-nl-ad=iron] #app[data-nl-screen=city] #view .nl-city-map-root{padding:3px!important;border-top:3px solid #ad7448!important;background-image:url('./ad-art/iron-border.svg')!important;background-size:64px 64px!important}

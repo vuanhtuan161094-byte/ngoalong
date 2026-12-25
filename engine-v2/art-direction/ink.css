@@ -1,19 +1,8 @@
-/* A: ink album, asymmetric hero stage and horizontal command rail */
-html[data-nl-ad=ink] #app{
- --ad-bg:#e8e0d0;--ad-surface:#f5efe1;--ad-inset:#eae1d0;--ad-chrome:#292c2b;
- --ad-chrome-ink:#f6ebd6;--ad-line:#c4b6a1;--ad-text:#262a27;--ad-muted:#655d51;
- --ad-accent:#963d32;--ad-accent-text:#8b382e;--ad-on-accent:#fff8e9;--ad-radius:2px;--ad-stage:#343e3b;
-}
+/* AD2 ink */
+html[data-nl-ad=ink] #app{--ad-bg:#ded6c5;--ad-surface:#f6f0e3;--ad-inset:#eee6d6;--ad-chrome:#2c3330;--ad-chrome-ink:#f8eed8;--ad-line:#bbaf99;--ad-dock-line:#69746b;--ad-text:#242d28;--ad-muted:#655e51;--ad-accent:#9c3e32;--ad-accent-text:#8c372c;--ad-on-accent:#fff8e9;--ad-radius:2px;--ad-stage:#27352e;--ad-pattern:url('./ad-art/ink-border.svg');--ad-paper:url('./ad-art/ink-surface.svg');}
 @media(min-width:1000px) and (min-aspect-ratio:4/3){
-html[data-nl-ad=ink] #app #view .nlh-root[data-premium-system=hero]{
- grid-template-columns:172px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 76px!important;grid-template-areas:"roster main" "commands commands"!important;
+html[data-nl-ad=ink] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2]{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 48px!important;grid-template-areas:'main' 'commands'!important;}
+html[data-nl-ad=ink] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] >.rc-v3-system-dock{flex-direction:row!important;align-items:center!important;justify-content:center!important;}
+html[data-nl-ad=ink] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] >.rc-v3-hero-main{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)!important;}
+html[data-nl-ad=ink] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlux-b03-picker{bottom:65px!important;}
 }
-html[data-nl-ad=ink] #app #view .nlh-root[data-premium-system=hero]>.nlh-roster{grid-area:roster!important}
-html[data-nl-ad=ink] #app #view .nlh-root[data-premium-system=hero]>.nlh-main{grid-area:main!important;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)!important}
-html[data-nl-ad=ink] #app #view .nlh-root[data-premium-system=hero]>.nlh-toolbar{
- grid-area:commands!important;display:flex!important;flex-flow:row wrap!important;align-content:center!important;align-items:center!important;padding:7px!important;gap:5px!important;overflow:auto!important;max-width:none!important
-}
-html[data-nl-ad=ink] #app #view .nlh-root[data-premium-system=hero]>.nlh-toolbar .nlh-system-button{flex:1 1 94px!important;min-height:36px!important}
-html[data-nl-ad=ink] #app #view .nlh-root[data-premium-system=hero] .nlh-stage-heading{border-left:4px solid #963d32}
-}
-html[data-nl-ad=ink] #app[data-nl-screen=city] #view .nl-city-map-root{padding:8px!important;background-image:url('./ad-art/ink-border.svg')!important;background-size:80px 80px!important}

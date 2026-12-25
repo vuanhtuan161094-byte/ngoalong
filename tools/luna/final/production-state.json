@@ -277,5 +277,42 @@
     "gate_mode": "full-ci + d-final",
     "player_html": "NOT_DELIVERED",
     "note": "Metadata-only trigger of existing exact-SHA release workflow. Prior canonical candidate remains historical, not a new player release."
+  },
+  "v2": {
+    "product": "Mưu Định Tam Quốc",
+    "branch": "engine-v2/open-source-mastery",
+    "save": 5,
+    "combat": "P2",
+    "target": "Web 1280x720 / Android internal",
+    "status": "R2_WEB_ACCEPTED_ANDROID_PLAYTEST_ART_DIRECTION_OPEN",
+    "accepted": {
+      "head": "b62ce3ea6fbb8693ce97cb0efa41f324c890ebf0",
+      "run": 51711913443,
+      "artifact": 17819198141,
+      "indexSha256": "81dd707ed989ecee43d5d63e0011ffd0ced6fc161943c3df3ae11074803d930a",
+      "assets": 4445
+    },
+    "android": {
+      "head": "6dd12e87330ae9d4f216476cbb7840bde728dc89",
+      "apkArtifact": 17822750857,
+      "runtime": "combat screenshot verified; emulator full-system meminfo timeout; physical device unverified"
+    },
+    "art": {
+      "baselineCommit": "bd56664e118b16af9721ebad629d8547ae0c8e66",
+      "priorRun": 51742942130,
+      "priorArtifact": 17832041845,
+      "status": "AD1 rejected visual; AD2 native audition pending owner"
+    },
+    "locks": [
+      "Save v5",
+      "P2",
+      "Economy",
+      "225 troops",
+      "Golden Battlefield R2",
+      "VFX",
+      "city art and 11 hotspots",
+      "no main merge",
+      "no public distribution"
+    ]
   }
 }

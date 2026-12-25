@@ -1,134 +1,78 @@
-/* Native presentation audition. No gameplay handlers or new state engine.
- * Cascade intentionally scoped to the six audited screens. Existing artwork retained. */
-html[data-nl-ad] #app {
- --ad-serif:"Viaoda Libre","Playfair Display",Georgia,serif;
- --ad-sans:"Be Vietnam Pro",system-ui,sans-serif;
+/* AD2: current native DOM, scoped ownership for hero overview and city map.
+   No cloned actions, no data changes, no broad reset. Five ID specificity deliberately
+   wins existing 3-ID Royal Crimson rules only within the audition. */
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3:is([data-nl-screen=city],:has(.nlh-root[data-nlux-rebuild=heroes-r2])){background:var(--ad-bg)!important;color:var(--ad-text)!important;font-family:"Be Vietnam Pro",system-ui,sans-serif!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3:is([data-nl-screen=city],:has(.nlh-root[data-nlux-rebuild=heroes-r2])) #view{background:transparent!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3:is([data-nl-screen=city],:has(.nlh-root[data-nlux-rebuild=heroes-r2])) :is(.topbar,#rc-bottom-dock,#nl-screen-toolbar){background:var(--ad-chrome)!important;border-color:var(--ad-line)!important;box-shadow:none!important;border-image:none!important;color:var(--ad-chrome-ink)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3:is([data-nl-screen=city],:has(.nlh-root[data-nlux-rebuild=heroes-r2])) #nl-screen-toolbar:after{content:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3:is([data-nl-screen=city],:has(.nlh-root[data-nlux-rebuild=heroes-r2])) #nl-screen-title{color:var(--ad-chrome-ink)!important;font:400 28px/1.1 "Viaoda Libre",Georgia,serif!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3:is([data-nl-screen=city],:has(.nlh-root[data-nlux-rebuild=heroes-r2])) :is(.topbar .res,.topbar .res b,#rc-bottom-dock .nav,#rc-bottom-dock .nav b){color:var(--ad-chrome-ink)!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3:is([data-nl-screen=city],:has(.nlh-root[data-nlux-rebuild=heroes-r2])) #rc-bottom-dock .nav{background:transparent!important;border:0!important;border-radius:2px!important;box-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3:is([data-nl-screen=city],:has(.nlh-root[data-nlux-rebuild=heroes-r2])) #rc-bottom-dock .nav.active{background:var(--ad-accent)!important;color:var(--ad-on-accent)!important;box-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3:is([data-nl-screen=city],:has(.nlh-root[data-nlux-rebuild=heroes-r2])) #rc-bottom-dock .nav:before,html[data-nl-ad] #app#app#app#app#app.nl-rc-v3:is([data-nl-screen=city],:has(.nlh-root[data-nlux-rebuild=heroes-r2])) #rc-bottom-dock .nav:after{content:none!important}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2]{width:100%!important;max-width:none!important;display:grid!important;min-height:0!important;height:100%!important;padding:8px!important;gap:8px!important;border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;box-shadow:none!important;background:var(--ad-bg)!important;color:var(--ad-text)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2]:before,html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2]:after{content:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .rc-b03-ornament-frame{display:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] >.rc-v3-system-dock{grid-area:commands!important;display:flex!important;min-height:0!important;max-height:none!important;max-width:none!important;overflow:visible!important;padding:6px!important;gap:5px!important;background:var(--ad-chrome) var(--ad-pattern) center/auto 100% repeat-x!important;border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;box-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .rc-v3-system-dock :is(.nlh-ux-group,.nlh-system-button){background:transparent!important;border:1px solid var(--ad-dock-line)!important;border-image:none!important;border-radius:var(--ad-radius)!important;box-shadow:none!important;color:var(--ad-chrome-ink)!important;text-shadow:none!important;font:600 12px/1.2 "Be Vietnam Pro",system-ui,sans-serif!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .rc-v3-system-dock :is(.nlh-ux-group,.nlh-system-button):is(.selected,[aria-pressed=true]){background:var(--ad-accent)!important;color:var(--ad-on-accent)!important;border-color:var(--ad-accent)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] >.rc-v3-hero-main{grid-area:main!important;display:grid!important;grid-template-rows:minmax(0,1fr)!important;gap:10px!important;min-height:0!important;background:transparent!important;overflow:hidden!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .rc-v3-hero-artwell{grid-area:1/1/2/2!important;position:relative!important;border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;background:var(--ad-stage)!important;box-shadow:none!important;overflow:hidden!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .rc-v3-hero-artwell :is(.nlh-profile,.nlh-hero-art){background-color:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .rc-v3-hero-artwell .nlh-character{filter:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .rc-v3-art-tabs-bar,html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-art-tabs{background:var(--ad-chrome)!important;border-color:var(--ad-line)!important;box-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-art-tab{background:transparent!important;color:var(--ad-chrome-ink)!important;border-color:var(--ad-dock-line)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-art-tab.selected{background:var(--ad-accent)!important;color:var(--ad-on-accent)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-art-identity{background:linear-gradient(transparent,#0a1518ed 74%)!important;color:#fff4dc!important;text-shadow:0 1px 3px #000!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-art-identity h2{font:400 38px/1.05 "Viaoda Libre",Georgia,serif!important;color:#fff5df!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .rc-v3-hero-infowell{grid-area:1/2/2/3!important;background:var(--ad-surface) var(--ad-paper) center/200px auto repeat!important;border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;box-shadow:none!important;padding:0!important;overflow:hidden!important;color:var(--ad-text)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-detail,html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-main-body[data-nlh-system-body=hero]{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ad-text)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-main-body[data-nlh-system-body=hero]{padding:12px 16px!important;overflow:auto!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-overview{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto minmax(110px,1fr) auto auto!important;gap:9px 12px!important;height:100%!important;min-height:0!important;align-content:stretch!important;color:var(--ad-text)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlux-hero-summary{grid-column:1/-1!important;grid-row:1!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px 10px!important;border-bottom:1px solid var(--ad-line)!important;padding:0 0 7px!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-section-head{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--ad-text)!important;font:600 21px/1.15 "Viaoda Libre",Georgia,serif!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-section-head :is(b,strong,span){color:var(--ad-text)!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-status{background:var(--ad-inset)!important;border:1px solid var(--ad-line)!important;color:var(--ad-text)!important;font:600 10px/1.1 "Be Vietnam Pro",sans-serif!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-power{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--ad-text)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-power strong{font:600 30px/1 "Viaoda Libre",Georgia,serif!important;color:var(--ad-accent-text)!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-overview-meta{grid-column:1/-1!important;border:0!important;background:transparent!important;padding:3px 0!important;color:var(--ad-muted)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-overview-meta :is(span,b),html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-power :is(span,small){color:var(--ad-muted)!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlux-hero-readout{display:contents!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlux-hero-combat-sheet{grid-row:2!important;grid-column:1!important;padding:8px 10px!important;background:var(--ad-inset)!important;border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;box-shadow:none!important;overflow:auto!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-gear-preview{grid-row:2!important;grid-column:2!important;min-width:0!important;min-height:0!important;padding:7px!important;background:var(--ad-inset)!important;border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;box-shadow:none!important;overflow:auto!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] :is(.nlux-hero-combat-sheet h4,.nlux-hero-skill-title,.nlh-hero-gear-preview header b){color:var(--ad-accent-text)!important;font:600 16px/1.2 "Viaoda Libre",Georgia,serif!important;text-shadow:none!important;margin:0 0 4px!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px 6px!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-stat{background:none!important;border:0!important;border-bottom:1px solid var(--ad-line)!important;border-radius:0!important;box-shadow:none!important;padding:3px 0!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-stat small{color:var(--ad-muted)!important;font-size:11px!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-stat b{color:var(--ad-text)!important;font:600 17px/1.15 "Be Vietnam Pro",sans-serif!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-gear-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-gear-slot{background:var(--ad-surface)!important;border:1px solid var(--ad-line)!important;box-shadow:none!important;border-radius:var(--ad-radius)!important;color:var(--ad-text)!important;min-width:0!important;padding:4px!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-gear-slot :is(b,small,em),html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-gear-preview header span{color:var(--ad-muted)!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-gear-mark{color:var(--ad-accent-text)!important;opacity:.9!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-overview-skill{grid-row:3!important;grid-column:1/-1!important;min-height:78px!important;max-height:108px!important;overflow:auto!important;background:var(--ad-inset)!important;border:0!important;border-left:3px solid var(--ad-accent)!important;border-radius:0!important;box-shadow:none!important;color:var(--ad-text)!important;padding:7px 12px!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-overview-skill :is(p,b,span,.rc-skill-effect,.rc-training-quote){color:var(--ad-text)!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-actions{grid-row:4!important;grid-column:1/-1!important;position:static!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;background:transparent!important;border:0!important;padding:0!important;min-height:40px!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] :is(.nlh-hero-actions button,.nlh-hero-gear-preview header button,.rc-b05-entry button){background:var(--ad-accent)!important;color:var(--ad-on-accent)!important;border:1px solid var(--ad-accent)!important;border-radius:var(--ad-radius)!important;box-shadow:none!important;text-shadow:none!important;font:600 13px/1.15 "Be Vietnam Pro",sans-serif!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-actions button{min-height:42px!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-actions button:not(:first-child){background:var(--ad-surface)!important;color:var(--ad-text)!important;border:1px solid var(--ad-line)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-actions button small{color:inherit!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlh-hero-actions button:disabled{opacity:.55!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlux-b03-picker{position:absolute!important;top:auto!important;left:20px!important;bottom:20px!important;right:auto!important;z-index:20!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlux-b03-picker>summary{background:var(--ad-chrome)!important;border:1px solid var(--ad-line)!important;color:var(--ad-chrome-ink)!important;border-radius:var(--ad-radius)!important;text-shadow:none!important;box-shadow:none!important;font:600 12px/1.2 "Be Vietnam Pro",sans-serif!important;padding:8px 12px!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] .nlux-b03-picker-panel{position:absolute!important;top:auto!important;bottom:42px!important;left:0!important;right:auto!important;max-height:390px!important;background:var(--ad-chrome)!important;border-color:var(--ad-line)!important;box-shadow:0 10px 24px #0005!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3 #view .nlh-root.e04-hero-screen.rc-v3-hero-screen[data-premium-system=hero][data-nlux-rebuild=heroes-r2] :is(button,summary):focus-visible{outline:2px solid var(--ad-accent-text)!important;outline-offset:2px}
 }
-html[data-nl-ad] #app[data-nl-screen=city],
-html[data-nl-ad] #app:has(.nlh-root[data-premium-system=hero]) {
- color:var(--ad-text)!important;background:var(--ad-bg)!important;
- font-family:var(--ad-sans)!important;
-}
-html[data-nl-ad] #app[data-nl-screen=city] >.topbar,
-html[data-nl-ad] #app:has(.nlh-root[data-premium-system=hero]) >.topbar,
-html[data-nl-ad] #app[data-nl-screen=city] >.shell>.sidebar,
-html[data-nl-ad] #app:has(.nlh-root[data-premium-system=hero]) >.shell>.sidebar {
- background:var(--ad-chrome)!important;border-color:var(--ad-line)!important;
- color:var(--ad-text)!important;box-shadow:none!important;
-}
-html[data-nl-ad] #app:is([data-nl-screen=city],:has(.nlh-root[data-premium-system=hero])) :is(.nav,.res) {
- color:var(--ad-chrome-ink)!important;border:0!important;box-shadow:none!important;
- background:transparent!important;border-radius:2px!important;
-}
-html[data-nl-ad] #app:is([data-nl-screen=city],:has(.nlh-root[data-premium-system=hero])) .nav.active {
- color:var(--ad-on-accent)!important;background:var(--ad-accent)!important;box-shadow:none!important;
-}
-html[data-nl-ad] #app:is([data-nl-screen=city],:has(.nlh-root[data-premium-system=hero])) .res b {color:var(--ad-chrome-ink)!important}
-html[data-nl-ad] #app[data-nl-screen=city] #view .nl-city-map-root {
- background:var(--ad-surface)!important;border:1px solid var(--ad-line)!important;
- box-shadow:none!important;border-radius:var(--ad-radius)!important;
-}
-html[data-nl-ad] #app[data-nl-screen=city] #view .city-visual {
- outline:1px solid var(--ad-line)!important;outline-offset:-1px;
- box-shadow:none!important;border-radius:0!important;
- /* Retain exact aspect, crop, image and all 11 native hitboxes. */
-}
-html[data-nl-ad] #app[data-nl-screen=city] #view :is(.city-visual .p4-tag,.nl-city-map-root>.head) {
- background:var(--ad-chrome)!important;color:var(--ad-chrome-ink)!important;
- font-family:var(--ad-serif)!important;border-color:var(--ad-line)!important;
-}
-html[data-nl-ad] #app[data-nl-screen=city] #view :is([data-city-ux-route],#nl-player-guide footer button) {
- background:var(--ad-accent)!important;color:var(--ad-on-accent)!important;
- border:1px solid var(--ad-accent)!important;border-radius:var(--ad-radius)!important;
- box-shadow:none!important;min-height:34px;
-}
-html[data-nl-ad] #app[data-nl-screen=city] #view :is(#nl-player-guide,.nlcity-tile,#detail-building,[data-nl-city-panel]) {
- background:var(--ad-surface)!important;color:var(--ad-text)!important;
- border-color:var(--ad-line)!important;box-shadow:none!important;
-}
-html[data-nl-ad] #app[data-nl-screen=city] #view :is(#nl-player-guide,.nlcity-tile,#detail-building) :is(b,h2,h3,h4,strong){color:var(--ad-text)!important;text-shadow:none!important}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero]{
- background:var(--ad-bg)!important;color:var(--ad-text)!important;gap:12px!important;
- border:0!important;box-shadow:none!important;font-family:var(--ad-sans)!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] :is(.nlh-roster,.nlh-toolbar,.nlh-detail){
- background:var(--ad-surface)!important;color:var(--ad-text)!important;
- border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;box-shadow:none!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-main{
- background:transparent!important;box-shadow:none!important;border:0!important;gap:12px!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-showcase{
- border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;
- background:var(--ad-stage)!important;box-shadow:none!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-showcase:before{
- opacity:1!important;background-image:linear-gradient(0deg,#0b1418a0,transparent 48%),var(--nlh-stage-bg)!important;
- background-position:center!important;background-size:cover!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-stage-character{
- object-fit:contain!important;object-position:center bottom!important;filter:none!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-stage-heading{
- color:#fff5df!important;background:linear-gradient(transparent,#081417eb 78%)!important;
- padding:36px 18px 16px!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-stage-heading h2{
- font:400 clamp(28px,3vw,43px)/1.08 var(--ad-serif)!important;letter-spacing:0!important;
- color:#fff5df!important;text-shadow:0 1px 4px #000!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-stage-heading :is(small,span){color:#fff0d7!important}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-stage-glow{opacity:.16!important}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-main-body{
- padding:14px!important;overflow:auto!important;background:var(--ad-surface)!important;
- color:var(--ad-text)!important;scrollbar-color:var(--ad-line) transparent;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] :is(.nlh-roster-head,.nlh-section-head,.nlh-toolbar-title){
- background:transparent!important;border-bottom:1px solid var(--ad-line)!important;
- color:var(--ad-text)!important;text-shadow:none!important;box-shadow:none!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] :is(.nlh-roster-head strong,.nlh-section-head>span:first-child){
- color:var(--ad-accent-text)!important;font:600 15px/1.15 var(--ad-serif)!important;letter-spacing:.02em!important
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-hero-power{
- padding:12px 4px!important;background:none!important;border:0!important;border-bottom:1px solid var(--ad-line)!important;
- border-radius:0!important;box-shadow:none!important
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-hero-power strong{
- font:700 30px/1.05 var(--ad-serif)!important;color:var(--ad-accent-text)!important;text-shadow:none!important
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] :is(.nlh-hero-power small,.nlh-hero-power>span,.nlh-hero-stat small,.nlh-overview-meta,.nlh-roster-head small,.nlh-roster-pages,.rc-training-quote,.nlh-hero-gear-preview small,.nlh-hero-gear-preview em){
- color:var(--ad-muted)!important;text-shadow:none!important;font-family:var(--ad-sans)!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] :is(.nlh-hero-stat b,.nlh-overview-meta b,.nlh-overview-skill b,.nlh-hero-gear-preview b,.rc-skill-effect,.nlh-hero-gear-slot b){
- color:var(--ad-text)!important;text-shadow:none!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-hero-stat-grid{gap:0!important}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-hero-stat{
- padding:8px 7px!important;background:none!important;border:0!important;border-bottom:1px solid var(--ad-line)!important;border-radius:0!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] :is(.nlh-overview-skill,.nlh-hero-gear-preview,.nlh-overview-meta){
- background:var(--ad-inset)!important;border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;box-shadow:none!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-hero-gear-slot{
- background:var(--ad-inset)!important;border:1px solid var(--ad-line)!important;border-radius:2px!important;box-shadow:none!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] :is(.nlh-system-button,.nlh-button,.nlh-roster-page,.nlh-detail-pager button){
- color:var(--ad-text)!important;background:var(--ad-inset)!important;border:1px solid var(--ad-line)!important;
- border-radius:var(--ad-radius)!important;box-shadow:none!important;text-shadow:none!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] :is(.nlh-system-button.selected,.nlh-hero-actions>.nlh-button:first-child){
- background:var(--ad-accent)!important;color:var(--ad-on-accent)!important;border-color:var(--ad-accent)!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-status{
- background:var(--ad-inset)!important;border:1px solid var(--ad-line)!important;color:var(--ad-text)!important
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-portrait-card{
- border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;box-shadow:none!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-portrait-card.selected{
- border-color:var(--ad-accent)!important;outline:2px solid var(--ad-accent)!important;outline-offset:-2px!important;box-shadow:none!important;
-}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] .nlh-detail-pager{background:var(--ad-surface)!important;color:var(--ad-muted)!important}
-html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] :is(button,[tabindex]):focus-visible{outline:2px solid var(--ad-accent)!important;outline-offset:2px}
-@media(prefers-reduced-motion:reduce){html[data-nl-ad] #app #view .nlh-root[data-premium-system=hero] *{transition:none!important}}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view [data-nlux-rebuild=city-r3]{background:var(--ad-bg)!important;border:0!important;box-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view [data-nlux-rebuild=city-r3] :is(.rc-v3-city-command,.nlux-city-edge){background:var(--ad-surface) var(--ad-paper) center/180px auto repeat!important;border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;box-shadow:none!important;color:var(--ad-text)!important;padding:9px!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view [data-nlux-rebuild=city-r3] :is(.rc-v3-city-resources,.nlux-city-tasks,.city-ux-services,.nlux-city-crest,.nlux-city-daily,.nlux-city-income-more){background:transparent!important;border-color:var(--ad-line)!important;box-shadow:none!important;color:var(--ad-text)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view [data-nlux-rebuild=city-r3] :is(.rc-v3-city-command,.nlux-city-edge) :is(h3,h4,b,strong,small,p,span,summary){color:var(--ad-text)!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view [data-nlux-rebuild=city-r3] :is(.rc-v3-city-command,.nlux-city-edge) button:not([data-focus-building]){background:var(--ad-inset)!important;color:var(--ad-text)!important;border:1px solid var(--ad-line)!important;border-radius:var(--ad-radius)!important;box-shadow:none!important;text-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view [data-nlux-rebuild=city-r3] :is(.nlux-city-manage,button[data-city-ux-tax]){background:var(--ad-accent)!important;color:var(--ad-on-accent)!important;border-color:var(--ad-accent)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view [data-nlux-rebuild=city-r3] .nlux-city-crest{border-bottom:1px solid var(--ad-line)!important;padding-bottom:8px!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view [data-nlux-rebuild=city-r3] .nlux-city-crest b{font:600 20px/1.15 "Viaoda Libre",Georgia,serif!important;color:var(--ad-accent-text)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view [data-nlux-rebuild=city-r3] .rc-v3-city-panorama{background:var(--ad-chrome)!important;border:1px solid var(--ad-line)!important;box-shadow:none!important;border-radius:var(--ad-radius)!important;padding:0!important}
+/* City map itself and hotspot geometry are untouched. */
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view #nl-player-guide{background:var(--ad-chrome)!important;color:var(--ad-chrome-ink)!important;border-color:var(--ad-line)!important;box-shadow:none!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view #nl-player-guide :is(b,h3,p,small,span){color:var(--ad-chrome-ink)!important}
+html[data-nl-ad] #app#app#app#app#app.nl-rc-v3[data-nl-screen=city][data-nlux-city-mode=map] #view #nl-player-guide footer button{background:var(--ad-accent)!important;color:var(--ad-on-accent)!important;box-shadow:none!important}
