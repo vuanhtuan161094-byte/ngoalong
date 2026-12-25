@@ -2,6 +2,8 @@
 set -u
 out=android-evidence/runtime
 mkdir -p "$out"
+adb shell getprop > "$out/device-before.txt" || true
+adb shell dumpsys webviewupdate > "$out/webview-provider.txt" || true
 adb logcat -c || true
 adb logcat -v threadtime > "$out/logcat-live.txt" 2>&1 &
 logpid=$!

@@ -115,6 +115,7 @@ jobs:
           PY
           mkdir -p android-evidence/runtime
           free -m > android-evidence/runtime/host-before.txt
+          cat /proc/meminfo > android-evidence/runtime/host-meminfo-before.txt
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
@@ -127,7 +128,7 @@ jobs:
           target: google_apis
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader -no-snapshot -noaudio -no-boot-anim
           script: adb shell wm size 720x1280 && adb shell wm density 160 && adb install -r android-evidence/build/ngoalong-v2-internal.apk && bash engine-v2/modern/android/runtime_diagnostics.sh
       - name: Preserve host failure diagnostics even if emulator died
         if: always()
@@ -136,6 +137,8 @@ jobs:
           free -m > android-evidence/runtime/host-after.txt
           sudo dmesg -T | tail -n 150 > android-evidence/runtime/host-kernel.txt || true
           cat /sys/fs/cgroup/memory.events > android-evidence/runtime/host-cgroup-memory.txt || true
+          find /tmp/android-runner -maxdepth 3 -type f -printf '%p %s bytes\n' > android-evidence/runtime/emulator-crash-files.txt 2>/dev/null || true
+          if command -v coredumpctl >/dev/null; then coredumpctl --no-pager list qemu-system-x86_64 > android-evidence/runtime/qemu-coredumps.txt 2>&1 || true; fi
       - name: Retain incremental runtime evidence
         if: always()
         uses: actions/upload-artifact@v4

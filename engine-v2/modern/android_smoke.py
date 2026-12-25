@@ -40,7 +40,14 @@ def evaluate(expr):
     if "exceptionDetails" in r:raise RuntimeError(r["exceptionDetails"])
     return r.get("result",{}).get("value")
 def shot(name):
-    (OUT/name).write_bytes(base64.b64decode(rpc("Page.captureScreenshot",{"format":"png"})["data"]))
+    raw=subprocess.check_output(["adb","exec-out","screencap","-p"],timeout=25)
+    assert raw.startswith(b"\x89PNG\r\n\x1a\n"),"ADB screencap did not return PNG"
+    (OUT/name).write_bytes(raw)
+def memory_snapshot(label):
+    (OUT/("meminfo-"+label+".txt")).write_text(adb("shell","dumpsys","meminfo",APP))
+    (OUT/("all-process-meminfo-"+label+".txt")).write_text(adb("shell","dumpsys","meminfo"))
+    (OUT/("processes-"+label+".txt")).write_text(adb("shell","ps","-A","-o","USER,PID,PPID,RSS,NAME,ARGS"))
+
 rpc("Page.enable");rpc("Runtime.enable")
 rpc("Page.addScriptToEvaluateOnNewDocument",{"source":"window.__P2_ENABLE_QA__=true;"})
 rpc("Page.reload",{"ignoreCache":True})
@@ -49,20 +56,20 @@ startup=evaluate("({...window.__NL_BOOT_TIMING__})")
 (OUT/"startup.json").write_text(json.dumps(startup,indent=2))
 print("ANDROID_STARTUP",json.dumps(startup),flush=True)
 shot("android-startup.png")
-(OUT/"meminfo-startup.txt").write_text(adb("shell","dumpsys","meminfo",APP))
+memory_snapshot("startup")
 fixture=(OUT.parent/"fixture.js").read_text()
 opening=evaluate("("+fixture+")()")
 assert opening and opening["players"]==opening["enemies"]==5,opening
 (OUT/"opening.json").write_text(json.dumps(opening,indent=2))
 print("ANDROID_OPENING",json.dumps(opening),flush=True)
-shot("android-battle-opening.png")
-(OUT/"meminfo-opening.txt").write_text(adb("shell","dumpsys","meminfo",APP))
+(OUT/"opening-render-state.txt").write_text("Native P2 fixture opened. Capture only after full artwork readiness, not during texture decode.\n")
 def readiness():
     value=evaluate("(()=>({canvas:!!document.querySelector('#battle-canvas'),ready:!!window.__NL_ART_D2_QA__?.ready(),sourceReady:!!window.__NL_ART_D2_QA__?.sourceReady(),points:window.__NL_BT_PICK_POINTS__?.().length||0,battle:!!window.__P2_QA__?.debugBattle()}))()")
     with (OUT/"readiness.jsonl").open("a") as f:f.write(json.dumps(value)+"\n")
     return value and value["canvas"] and value["ready"] and value["sourceReady"] and value["points"]>=10 and value["battle"]
 wait(readiness)
 shot("android-battle.png")
+memory_snapshot("combat-ready")
 trace=subprocess.Popen(["adb","shell","perfetto","-o","/data/misc/perfetto-traces/ngoalong-v2.pftrace","-t","20s","sched","freq","idle","am","wm","gfx","view"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
 try:
     sample=evaluate("""new Promise(resolve=>{const t=[],start=performance.now();function tick(now){t.push(now);if(now-start<12000)return requestAnimationFrame(tick);const d=t.slice(1).map((x,i)=>x-t[i]).sort((a,b)=>a-b);resolve({frames:t.length,fps:(t.length-1)*1000/(t.at(-1)-t[0]),p95:d[Math.ceil(d.length*.95)-1],max:d.at(-1),userAgent:navigator.userAgent,devicePixelRatio,viewport:[innerWidth,innerHeight]})}requestAnimationFrame(tick)})""")
@@ -71,12 +78,13 @@ try:
     end=evaluate("(()=>{const b=__P2_QA__.debugBattle();return {events:b.events.length,save:__P2_QA__.getGame().version,finished:b.finished}})()")
     shot("android-battle-end.png")
     (OUT/"meminfo.txt").write_text(adb("shell","dumpsys","meminfo",APP))
+    memory_snapshot("combat-end")
     (OUT/"cpuinfo.txt").write_text(adb("shell","dumpsys","cpuinfo"))
     (OUT/"gfxinfo.txt").write_text(adb("shell","dumpsys","gfxinfo",APP,"framestats"))
     (OUT/"device.txt").write_text(adb("shell","getprop"))
 finally:
     log,_=trace.communicate(timeout=45);(OUT/"perfetto.log").write_text(log)
-    if trace.returncode==0:subprocess.run(["adb","pull","/data/misc/perfetto-traces/ngoalong-v2.pftrace",str(OUT)],check=False)
+    if trace.returncode==0:subprocess.run(["adb","pull","/data/misc/perfetto-traces/ngoalong-v2.pftrace",str(OUT)],check=False,timeout=45)
     ws.close()
 receipt={"classification":"ANDROID_EMULATOR_WEBVIEW_NATIVE_P2_NOT_NATIVE_RUST","opening":opening,"startup":startup,"sample":sample,"end":end,"exceptions":exceptions}
 (OUT/"android-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2));print(json.dumps(receipt,ensure_ascii=False))
