@@ -1,0 +1,23 @@
+{
+  "baseCommit": "6dd12e87330ae9d4f216476cbb7840bde728dc89",
+  "sourceArtifact": 17819198141,
+  "sourceRun": 51711913443,
+  "indexSha256": "81dd707ed989ecee43d5d63e0011ffd0ced6fc161943c3df3ae11074803d930a",
+  "directions": [
+    {
+      "id": "ink",
+      "name": "Thiên Hạ Thủy Mặc",
+      "intent": "Cổ thư võ tướng, mực tàu trên giấy ngà, chu sa có tiết chế. Roster dọc bên trái, nhân vật lớn bên giữa, hồ sơ chiến pháp bên phải, hệ thống ngang dưới."
+    },
+    {
+      "id": "jade",
+      "name": "Kim Ngọc Đế Đình",
+      "intent": "Ngọc bích, men ngà, đồng hun. Roster ngang dưới, võ tướng chiếm nửa màn, thanh chức năng dọc phải."
+    },
+    {
+      "id": "iron",
+      "name": "Huyền Thiết Chiến Kỷ",
+      "intent": "Đen than, sắt hun, đồng đỏ. Hồ sơ quân sự, thanh điều lệnh bên trái, nhân vật trung tâm, roster bên phải."
+    }
+  ]
+}

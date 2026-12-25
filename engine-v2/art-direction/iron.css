@@ -1,0 +1,16 @@
+/* C: dark war chronicle, left command rail and right officer archive */
+html[data-nl-ad=iron] #app{
+ --ad-bg:#151a1c;--ad-surface:#222b2d;--ad-inset:#2b3535;--ad-chrome:#171d1e;
+ --ad-chrome-ink:#e4ddcb;--ad-line:#525b55;--ad-text:#f1e9d6;--ad-muted:#c2bcae;
+ --ad-accent:#ad7448;--ad-accent-text:#e3b98a;--ad-on-accent:#191c1b;--ad-radius:1px;--ad-stage:#151e1e;
+}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+html[data-nl-ad=iron] #app #view .nlh-root[data-premium-system=hero]{
+ grid-template-columns:136px minmax(0,1fr) 172px!important;grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"commands main roster"!important;
+}
+html[data-nl-ad=iron] #app #view .nlh-root[data-premium-system=hero]>.nlh-main{grid-area:main!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important}
+html[data-nl-ad=iron] #app #view .nlh-root[data-premium-system=hero]>.nlh-toolbar{grid-area:commands!important;border-top:3px solid #ad7448!important}
+html[data-nl-ad=iron] #app #view .nlh-root[data-premium-system=hero]>.nlh-roster{grid-area:roster!important}
+html[data-nl-ad=iron] #app #view .nlh-root[data-premium-system=hero] .nlh-showcase{border-bottom:3px solid #ad7448!important}
+}
+html[data-nl-ad=iron] #app[data-nl-screen=city] #view .nl-city-map-root{padding:3px!important;border-top:3px solid #ad7448!important;background-image:url('./ad-art/iron-border.svg')!important;background-size:64px 64px!important}

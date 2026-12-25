@@ -1,0 +1,42 @@
+name: NGOA LONG V2 — Master art direction native audition
+on:
+  push:
+    branches: [engine-v2/open-source-mastery]
+    paths: ['engine-v2/art-direction/**','.github/workflows/ngoalong-art-direction.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  native-art-direction:
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-v2-memory-r2-b62ce3ea6fbb8693ce97cb0efa41f324c890ebf0
+          run-id: 51711913443
+          github-token: ${{ github.token }}
+          path: retained-r2
+      - name: Verify R2 and prepare three reversible native directions
+        run: python engine-v2/art-direction/package.py retained-r2/web ad-web
+      - name: Capture six real screens and two baseline images
+        run: |
+          python -m pip install playwright==1.66.1
+          python -m playwright install --with-deps chromium
+          python engine-v2/art-direction/capture.py ad-web ad-evidence
+      - name: Retain actual runtime screenshots and native candidate package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-art-direction-${{ github.sha }}
+          path: |
+            ad-web/
+            ad-evidence/
+          retention-days: 14
+          if-no-files-found: error
