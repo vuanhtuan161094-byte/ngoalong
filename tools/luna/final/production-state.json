@@ -402,8 +402,12 @@
       "polishFailedRun": 51810434626,
       "polishFailedArtifact": 17857858107,
       "polishFailedCause": "stationary pointer reopens tooltip after DOM projection; prior item selection correct",
-      "presentationStatus": "NATIVE_FOUR_SCREEN_PILOT_OPEN",
-      "presentationAuthority": "existing native V3 ownership compiler + shared UI tokens; R2 engine byte inverse; no VFX change"
+      "presentationStatus": "R1_PACK_PASS_TOOLTIP_ESCAPE_FAIL_R2_RECOVERY_OPEN",
+      "presentationAuthority": "existing native V3 ownership compiler + shared UI tokens; R2 engine byte inverse; no VFX change",
+      "presentationRun": 51815492169,
+      "presentationArtifact": 17859218941,
+      "presentationCandidateSha256": "4406327818e5547d7027c8cd01e94a6260e6357171b572ce893e13e9b97cda43",
+      "presentationBlocker": "Escape after cloned target removed focus; no native screenshot"
     },
     "locks": [
       "Save v5",

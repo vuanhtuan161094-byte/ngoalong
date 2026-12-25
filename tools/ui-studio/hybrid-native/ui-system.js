@@ -46,7 +46,13 @@ function mount(host,stage,view){
  host.addEventListener("pointerout",ev=>{if(tipTarget&&!tipTarget.contains(ev.relatedTarget)&&document.activeElement!==tipTarget)hideTip()});
  host.addEventListener("focusin",ev=>{const el=ev.target.closest("[data-ui-tip]");if(el&&(!pointerBlocked||!el.matches(":hover")||el.matches(":focus-visible")))showTip(el);else hideTip()});
  host.addEventListener("focusout",ev=>{if(tipTarget===ev.target)hideTip()});
- host.addEventListener("keydown",ev=>{if(ev.key==="Escape")blockHover();else if(ev.key==="Tab")pointerBlocked=false});
+ // Removing a focused item sends focus to body. Escape must still
+ // dismiss our visible tooltip, even when the event bypasses the host.
+ document.addEventListener("keydown",ev=>{
+  if(!host.isConnected)return;
+  if(ev.key==="Escape"&&(!tip.hidden||host.contains(ev.target)))blockHover();
+  else if(ev.key==="Tab"&&host.contains(ev.target))pointerBlocked=false;
+ },true);
  host.addEventListener("pointerdown",ev=>{notePoint(ev);blockHover()},true);
  // The projection replaces DOM nodes after native selection; never keep a
  // floating label for a detached or superseded item.

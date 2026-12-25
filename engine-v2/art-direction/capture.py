@@ -21,22 +21,28 @@ with sync_playwright() as p:
   row={};errs=[];bad=[]
   try:
    smoke=browser.new_page(viewport={"width":640,"height":420})
-   smoke.set_content('<main id="professional-lab"><div id="view"><div id="stage"><button id="target" data-ui-tip="Native item">Item</button></div></div></main>')
-   smoke.add_style_tag(path=str(ROOT/"tools/ui-studio/hybrid-native/ui-system.css"))
-   smoke.add_script_tag(path=str(ROOT/"tools/ui-studio/hybrid-native/ui-system.js"))
-   smoke.evaluate("""()=>{const h=document.querySelector('#professional-lab'),s=document.querySelector('#stage'),v=document.querySelector('#view');window.controller=NLUI.mount(h,s,v);const b=document.querySelector('#target');b.style.position='fixed';b.style.left='30px';b.style.top='20px';b.onclick=()=>controller.exclusive(async()=>{const x=b.cloneNode(true);b.replaceWith(x);},e=>{throw e})}""")
-   smoke.locator("#target").hover()
-   assert smoke.locator("#nl-ui-shared-tip").is_visible()
-   smoke.locator("#target").click()
-   smoke.wait_for_function("document.querySelector('#professional-lab').getAttribute('aria-busy')==='false'")
-   smoke.wait_for_timeout(100)
-   assert not smoke.locator("#nl-ui-shared-tip").is_visible(),"tooltip reappeared under stationary pointer"
-   smoke.mouse.move(600,300);smoke.locator("#target").hover()
-   assert smoke.locator("#nl-ui-shared-tip").is_visible(),"hover did not rearm"
-   smoke.keyboard.press("Escape")
-   assert not smoke.locator("#nl-ui-shared-tip").is_visible()
-   row["sharedTooltipRegression"]="PASS"
-   smoke.close()
+   try:
+    smoke.set_content('<main id="professional-lab"><div id="view"><div id="stage"><button id="target" data-ui-tip="Native item">Item</button></div></div></main>')
+    smoke.add_style_tag(path=str(ROOT/"tools/ui-studio/hybrid-native/ui-system.css"))
+    smoke.add_script_tag(path=str(ROOT/"tools/ui-studio/hybrid-native/ui-system.js"))
+    smoke.evaluate("""()=>{const h=document.querySelector('#professional-lab'),s=document.querySelector('#stage'),v=document.querySelector('#view');window.controller=NLUI.mount(h,s,v);const b=document.querySelector('#target');b.style.position='fixed';b.style.left='30px';b.style.top='20px';b.onclick=()=>controller.exclusive(async()=>{const x=b.cloneNode(true);b.replaceWith(x);},e=>{throw e})}""")
+    smoke.locator("#target").hover()
+    assert smoke.locator("#nl-ui-shared-tip").is_visible()
+    smoke.locator("#target").click()
+    smoke.wait_for_function("document.querySelector('#professional-lab').getAttribute('aria-busy')==='false'")
+    smoke.wait_for_timeout(100)
+    assert not smoke.locator("#nl-ui-shared-tip").is_visible(),"tooltip reappeared under stationary pointer"
+    smoke.mouse.move(600,300);smoke.locator("#target").hover()
+    assert smoke.locator("#nl-ui-shared-tip").is_visible(),"hover did not rearm"
+    row["tooltipEscapeFocus"]=smoke.evaluate("document.activeElement.tagName")
+    smoke.keyboard.press("Escape")
+    assert not smoke.locator("#nl-ui-shared-tip").is_visible(),"Escape failed after native projection replaced focus"
+    row["sharedTooltipRegression"]="PASS"
+   except Exception as err:
+    row['sharedTooltipRegression']='FAIL';row['sharedTooltipError']=str(err);row['sharedTooltipTrace']=traceback.format_exc()
+    smoke.screenshot(path=str(OUT/'tooltip-diagnostic.png'))
+   finally:
+    smoke.close()
    ctx=browser.new_context(viewport={"width":1280,"height":720},record_video_dir=str(OUT),record_video_size={"width":1280,"height":720})
    page=ctx.new_page()
    page.on("pageerror",lambda e:errs.append(str(e)))
@@ -122,6 +128,7 @@ with sync_playwright() as p:
    row["status"]="CAPTURED"
   except Exception as e:
    row.update(status="FAIL",error=str(e),trace=traceback.format_exc(),pageErrors=errs,assetErrors=bad)
+   print(row["trace"],flush=True)
    try:page.screenshot(path=str(OUT/(label+"-diagnostic.png")))
    except Exception:pass
   finally:
@@ -129,3 +136,4 @@ with sync_playwright() as p:
    browser.close();results[label]=row;(OUT/"runtime-receipt.json").write_text(json.dumps(results,ensure_ascii=False,indent=2));print("AD_CAPTURE",label,row["status"],flush=True)
 server.shutdown()
 assert all(x["status"]=="CAPTURED" for x in results.values()),"Native capture gate failed"
+assert all(x.get("sharedTooltipRegression")=="PASS" for x in results.values()),"Shared tooltip gate failed; native evidence retained"
