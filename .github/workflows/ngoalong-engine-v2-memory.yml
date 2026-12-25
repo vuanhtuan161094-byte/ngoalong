@@ -1,0 +1,108 @@
+name: NGOA LONG V2 — memory and texture B
+on:
+  push:
+    branches: [engine-v2/open-source-mastery]
+    paths: ['engine-v2/memory/**','.github/workflows/ngoalong-engine-v2-memory.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  streaming:
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-v2-modern-web-5bdc0bbc1bcdc92a8ba0a21f0adbcde58820cffd
+          run-id: 51694254838
+          github-token: ${{ github.token }}
+          path: retained-web
+      - name: Verify exact baseline and generate source-derived stream package
+        run: |
+          echo '9b56fec8c86a6761e86d14c099c1f88fc983f3709df0e718bb662ce7773c1957  retained-web/web/index.html' | sha256sum -c -
+          mkdir -p memory-evidence/baseline
+          cp retained-web/web/index.html index.html
+          cp index.html memory-evidence/baseline/index.html
+          python engine-v2/memory/stream_media.py index.html memory-evidence/web
+          echo '1121176ab42c3c93b7b212d5a31b5d9775638ee4c5e135d462c36ba83f58839c  memory-evidence/web/index.html' | sha256sum -c -
+          cp engine-v2/modern/serve.py memory-evidence/web/
+      - name: Existing actual native P2 5v5 paired benchmark only
+        run: |
+          python -m pip install playwright==1.66.1
+          python -m playwright install --with-deps chromium
+          python engine-v2/modern/full_web.py memory-evidence
+      - name: Retain measured output and candidate (not commercial)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-v2-memory-web-${{ github.sha }}
+          path: |
+            memory-evidence/*.json
+            memory-evidence/*.png
+            memory-evidence/web/
+          retention-days: 7
+          if-no-files-found: warn
+  texture:
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.15.1'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-v2-source-replay-e57c9b47b06925442a1325aa61f8bd245363cdb4
+          run-id: 51567890210
+          github-token: ${{ github.token }}
+          path: retained-atlas
+      - name: Pinned KTX encoder and original source atlas only
+        run: |
+          curl -fLsS https://github.com/KhronosGroup/KTX-Software/releases/download/v4.4.2/KTX-Software-4.4.2-Linux-x86_64.deb -o /tmp/ktx.deb
+          echo 'ca635ed489d8bf54fac8d7687056c651193de0740830a7738cc034adc63e3027  /tmp/ktx.deb' | sha256sum -c -
+          sudo apt-get install -y /tmp/ktx.deb
+          mkdir -p atlas-build/public/transcoders
+          cp retained-atlas/trace.json retained-atlas/atlas-*.png atlas-build/public/
+          for f in atlas-build/public/atlas-*.png; do
+            toktx --t2 --encode uastc --uastc_quality 4 --zcmp 3 "${f%.png}.ktx2" "$f"
+            ktx validate "${f%.png}.ktx2"
+          done
+          sha256sum atlas-build/public/atlas-* > atlas-build/public/atlas-sha256.txt
+      - name: Bundle pinned Pixi with local KTX transcoder
+        run: |
+          cp engine-v2/memory/atlas.html atlas-build/index.html
+          cp engine-v2/memory/atlas.js atlas-build/
+          cd atlas-build
+          npm init -y
+          npm install --save-exact --ignore-scripts --no-audit --no-fund pixi.js@8.24.0 vite@8.4.6
+          cp node_modules/pixi.js/transcoders/ktx/{libktx.js,libktx.wasm} public/transcoders/
+          npx --no-install vite build --base ./
+          cp package-lock.json dist/
+      - name: Actual PNG vs KTX2 shared atlas replay and lifecycle
+        run: |
+          python -m pip install playwright==1.66.1 Pillow==11.3.0
+          python -m playwright install --with-deps chromium
+          python engine-v2/memory/atlas_probe.py atlas-build/dist
+      - name: Retain texture evidence and compressed derivatives
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-v2-memory-texture-${{ github.sha }}
+          path: |
+            atlas-build/public/atlas-*.ktx2
+            atlas-build/public/atlas-sha256.txt
+            atlas-build/dist/atlas-metrics.json
+            atlas-build/dist/*-layer.png
+            atlas-build/dist/package-lock.json
+          retention-days: 7
+          if-no-files-found: warn
