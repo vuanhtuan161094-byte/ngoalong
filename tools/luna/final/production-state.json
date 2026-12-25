@@ -302,10 +302,14 @@
       "priorRun": 51748033246,
       "priorArtifact": 17833014431,
       "priorEvidenceBytes": 8676591,
-      "status": "NGOC_AN_R2_DYNAMIC_OWNERSHIP_RECOVERY_OPEN",
+      "status": "PROFESSIONAL_STUDIO_15_PREVIEW_OPEN",
       "failedRun": 51752448497,
       "failedArtifact": 17834729158,
-      "failedEvidence": "city invisible, dynamic legacy layout still active; no hero evidence"
+      "failedEvidence": "city invisible, dynamic legacy layout still active; no hero evidence",
+      "ngocAnR2Run": 51756985740,
+      "ngocAnR2Technical": "PASS",
+      "conceptDriveId": "1rTd6FwMvei3x8qAJeCj968hswLck1hTE",
+      "conceptSha256": "7cdcddf0b84193a8186be10868b1298b4f5c4d30b38004adf956b94ba9668e31"
     },
     "locks": [
       "Save v5",

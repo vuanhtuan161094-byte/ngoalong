@@ -5,3 +5,5 @@ metadata:
   version: "3.0"
 ---
 S04/08. Input prior/candidate 1280x720 exact build and actual DOM. V2 creative reset authorized: original artwork, distinctive layout, typography, icon semantics, intentional composition; no blind Royal Crimson inheritance, no copied third-party pixels or screenshot-as-UI. Use native heroes-r2/city-r3/r4 controls, preserve data/actions, focus, disabled/selected, picker, full gear/skill details and 11 city hitboxes. Use scoped owning presentation, not uncontrolled global overrides. Real screenshots, hierarchy, readability, contrast and hit-target review; CI not beauty. User-approved direction before scale-out. Keep source and art provenance. No new Studio. Old V1 locked mockup rules apply on V1 branch.
+
+V2 professional preview: use existing tools/ui-studio/hybrid-native/index.html, UI01–15, native read-only fixture, component interaction evidence and motion/audio audition. Existing hybrid-native-studio workflow only. Concept master Drive SHA verified. No art production before specific asset need/owner review. Do not confuse Studio preview with game acceptance.
