@@ -1,0 +1,17 @@
+// Only replace the official Central HTTPS endpoint; no new dependency version.
+def centralUrl = System.getenv("NL_CENTRAL_URL") ?: "https://repo.maven.apache.org/maven2"
+assert centralUrl in ["https://repo.maven.apache.org/maven2", "https://repo1.maven.org/maven2"]
+def applyCentral = { repositories ->
+    repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repo ->
+        def u = repo.url.toString().replaceAll('/+$','')
+        if (u in ["https://repo.maven.apache.org/maven2","https://repo1.maven.org/maven2"]) repo.setUrl(centralUrl)
+    }
+}
+gradle.beforeSettings { settings ->
+    applyCentral(settings.pluginManagement.repositories)
+    applyCentral(settings.dependencyResolutionManagement.repositories)
+}
+gradle.beforeProject { project ->
+    applyCentral(project.buildscript.repositories)
+    applyCentral(project.repositories)
+}

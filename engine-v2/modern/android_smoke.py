@@ -18,9 +18,6 @@ adb("shell","am","force-stop",APP);adb("shell","pm","clear",APP)
 adb("shell","am","start","-n",APP+"/.MainActivity")
 pid=wait(lambda:adb("shell","pidof",APP).split()[0] if adb("shell","pidof",APP) else None)
 def get_target():
-    sockets=adb("shell","cat","/proc/net/unix")
-    names=re.findall(r"@?(webview_devtools_remote_\d+)",sockets)
-    if f"webview_devtools_remote_{pid}" not in names:return None
     adb("forward","tcp:9223","localabstract:webview_devtools_remote_"+pid)
     with urllib.request.urlopen("http://127.0.0.1:9223/json",timeout=4) as r:
         targets=json.load(r)
@@ -46,11 +43,12 @@ def shot(name):
 rpc("Page.enable");rpc("Runtime.enable")
 rpc("Page.addScriptToEvaluateOnNewDocument",{"source":"window.__P2_ENABLE_QA__=true;"})
 rpc("Page.reload",{"ignoreCache":True})
-wait(lambda:evaluate("!!window.__P2_QA__?.getGame && !!document.querySelector('#app')"),240)
+wait(lambda:evaluate("!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs && !!document.querySelector('#app')"),240)
+startup=evaluate("({...window.__NL_BOOT_TIMING__})")
 fixture=(OUT.parent/"fixture.js").read_text()
 opening=evaluate("("+fixture+")()")
 assert opening and opening["players"]==opening["enemies"]==5,opening
-wait(lambda:evaluate("!!document.querySelector('#battle-canvas') && (window.__NL_BT_PICK_POINTS__?.().length||0)>=10"))
+wait(lambda:evaluate("!!document.querySelector('#battle-canvas') && window.__NL_ART_D2_QA__?.ready() && window.__NL_ART_D2_QA__?.sourceReady() && (window.__NL_BT_PICK_POINTS__?.().length||0)>=10"))
 shot("android-battle.png")
 trace=subprocess.Popen(["adb","shell","perfetto","-o","/data/misc/perfetto-traces/ngoalong-v2.pftrace","-t","20s","sched","freq","idle","am","wm","gfx","view"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
 try:
@@ -58,12 +56,13 @@ try:
     end=evaluate("(()=>{const b=__P2_QA__.debugBattle();return {events:b.events.length,save:__P2_QA__.getGame().version,finished:b.finished}})()")
     shot("android-battle-end.png")
     (OUT/"meminfo.txt").write_text(adb("shell","dumpsys","meminfo",APP))
+    (OUT/"cpuinfo.txt").write_text(adb("shell","dumpsys","cpuinfo"))
     (OUT/"gfxinfo.txt").write_text(adb("shell","dumpsys","gfxinfo",APP,"framestats"))
     (OUT/"device.txt").write_text(adb("shell","getprop"))
 finally:
     log,_=trace.communicate(timeout=45);(OUT/"perfetto.log").write_text(log)
     if trace.returncode==0:subprocess.run(["adb","pull","/data/misc/perfetto-traces/ngoalong-v2.pftrace",str(OUT)],check=False)
     ws.close()
-receipt={"classification":"ANDROID_EMULATOR_WEBVIEW_NATIVE_P2_NOT_NATIVE_RUST","opening":opening,"sample":sample,"end":end,"exceptions":exceptions}
+receipt={"classification":"ANDROID_EMULATOR_WEBVIEW_NATIVE_P2_NOT_NATIVE_RUST","opening":opening,"startup":startup,"sample":sample,"end":end,"exceptions":exceptions}
 (OUT/"android-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2));print(json.dumps(receipt,ensure_ascii=False))
 assert end["events"]>0 and end["save"]==5 and not exceptions,receipt

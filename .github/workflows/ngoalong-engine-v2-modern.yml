@@ -4,12 +4,17 @@ on:
     branches: [engine-v2/open-source-mastery]
     paths: ['engine-v2/modern/**','.github/workflows/ngoalong-engine-v2-modern.yml']
   workflow_dispatch:
+    inputs:
+      target:
+        type: choice
+        options: [android, wasm]
+        default: android
 permissions:
   contents: read
   actions: read
 jobs:
   android:
-    if: ${{ !cancelled() && github.ref == 'refs/heads/engine-v2/open-source-mastery' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/engine-v2/open-source-mastery' && (github.event_name == 'push' || inputs.target == 'android') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -26,41 +31,32 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          name: ngoalong-v2-android-input-5bdc0bbc1bcdc92a8ba0a21f0adbcde58820cffd
-          run-id: 51694254838
+          name: ngoalong-v2-memory-web-49e70d14c7e64d3734e90fdb5da07f398924cb5a
+          run-id: 51697884012
           github-token: ${{ github.token }}
           path: android-evidence
       - name: Install Android SDK command-line tools
         uses: android-actions/setup-android@v4.0.4
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
-      - name: Verify exact retained Web input
-        run: |
-          echo '9b56fec8c86a6761e86d14c099c1f88fc983f3709df0e718bb662ce7773c1957  android-evidence/android-input/index.html' | sha256sum -c -
-          command -v sdkmanager
-          sdkmanager --version
-      - name: Capacitor offline debug APK
-        run: |
-          set -euo pipefail
-          cd engine-v2/modern/android
-          mkdir -p www
-          cp -a ../../../android-evidence/android-input/. www/
-          npm install --no-audit --no-fund
-          npx cap add android
-          npx cap sync android
-          python - <<'PY'
-          from pathlib import Path
-          p=Path('android/app/src/main/AndroidManifest.xml')
-          s=p.read_text();s=s.replace('android:name=".MainActivity"','android:name=".MainActivity" android:screenOrientation="landscape"')
-          p.write_text(s)
-          PY
-          cd android
-          ./gradlew assembleDebug --no-daemon
-          cd ../../../..
-          mkdir -p android-evidence/build
-          cp engine-v2/modern/android/android/app/build/outputs/apk/debug/app-debug.apk android-evidence/build/ngoalong-v2-internal.apk
-          cp engine-v2/modern/android/package-lock.json android-evidence/build/
-          sha256sum android-evidence/build/ngoalong-v2-internal.apk | tee android-evidence/build/apk.sha256
+      - name: Verify exact accepted B Web bytes and 1237 assets
+        run: python engine-v2/modern/android/prepare_stream.py
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ngoalong-android-gradle-8.14.3-agp-8.13.0-cap-8.7.2-jdk21-v1
+      - name: Build Capacitor debug APK with bounded Central recovery
+        run: bash engine-v2/modern/android/build_apk.sh
+      - name: Retain build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-v2-android-build-failure-${{ github.sha }}
+          path: android-evidence/build/*.log
+          retention-days: 3
+          if-no-files-found: warn
       - name: Retain debug APK independently of emulator outcome
         uses: actions/upload-artifact@v4
         with:
@@ -79,9 +75,10 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
+          ram-size: 4096M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: adb install -r android-evidence/build/ngoalong-v2-internal.apk && python engine-v2/modern/android_smoke.py android-evidence/runtime
+          script: adb shell wm size 720x1280 && adb shell wm density 160 && adb install -r android-evidence/build/ngoalong-v2-internal.apk && python engine-v2/modern/android_smoke.py android-evidence/runtime
       - name: Retain Android runtime evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -91,7 +88,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
   wasm:
-    if: github.ref == 'refs/heads/engine-v2/open-source-mastery'
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && github.event_name == 'workflow_dispatch' && inputs.target == 'wasm'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
