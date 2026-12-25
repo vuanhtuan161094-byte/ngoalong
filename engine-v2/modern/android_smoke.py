@@ -50,7 +50,7 @@ def memory_snapshot(label):
 
 rpc("Page.enable");rpc("Runtime.enable")
 rpc("Page.addScriptToEvaluateOnNewDocument",{"source":"window.__P2_ENABLE_QA__=true;"})
-rpc("Page.reload",{"ignoreCache":True})
+rpc("Page.reload",{"ignoreCache":False})
 wait(lambda:evaluate("!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs && !!document.querySelector('#app')"),240)
 startup=evaluate("({...window.__NL_BOOT_TIMING__})")
 (OUT/"startup.json").write_text(json.dumps(startup,indent=2))
@@ -62,20 +62,21 @@ opening=evaluate("("+fixture+")()")
 assert opening and opening["players"]==opening["enemies"]==5,opening
 (OUT/"opening.json").write_text(json.dumps(opening,indent=2))
 print("ANDROID_OPENING",json.dumps(opening),flush=True)
-(OUT/"opening-render-state.txt").write_text("Native P2 fixture opened. Capture only after full artwork readiness, not during texture decode.\n")
+(OUT/"opening-render-state.txt").write_text("Native P2 fixture opened. R2 active-battle readiness matches accepted Web fixture; no catalogue-wide preload.\n")
 def readiness():
-    value=evaluate("(()=>({canvas:!!document.querySelector('#battle-canvas'),ready:!!window.__NL_ART_D2_QA__?.ready(),sourceReady:!!window.__NL_ART_D2_QA__?.sourceReady(),points:window.__NL_BT_PICK_POINTS__?.().length||0,battle:!!window.__P2_QA__?.debugBattle()}))()")
+    value=evaluate("(()=>({canvas:!!document.querySelector('#battle-canvas'),premium:!!window.__NL_ART_D2_QA__?.premium48Ready(),soldiers:window.__NL_ART_D2_QA__?.metrics()?.soldiers||0,points:window.__NL_BT_PICK_POINTS__?.().length||0,battle:!!window.__P2_QA__?.debugBattle(),cache:window.__NL_R2_CACHE_STATS__?.()||null}))()")
     with (OUT/"readiness.jsonl").open("a") as f:f.write(json.dumps(value)+"\n")
-    return value and value["canvas"] and value["ready"] and value["sourceReady"] and value["points"]>=10 and value["battle"]
+    return value and value["canvas"] and value["premium"] and value["soldiers"]>0 and value["points"]>=10 and value["battle"] and value["cache"] and value["cache"]["activeBattle"]
 wait(readiness)
 shot("android-battle.png")
 memory_snapshot("combat-ready")
 trace=subprocess.Popen(["adb","shell","perfetto","-o","/data/misc/perfetto-traces/ngoalong-v2.pftrace","-t","20s","sched","freq","idle","am","wm","gfx","view"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
 try:
-    sample=evaluate("""new Promise(resolve=>{const t=[],start=performance.now();function tick(now){t.push(now);if(now-start<12000)return requestAnimationFrame(tick);const d=t.slice(1).map((x,i)=>x-t[i]).sort((a,b)=>a-b);resolve({frames:t.length,fps:(t.length-1)*1000/(t.at(-1)-t[0]),p95:d[Math.ceil(d.length*.95)-1],max:d.at(-1),userAgent:navigator.userAgent,devicePixelRatio,viewport:[innerWidth,innerHeight]})}requestAnimationFrame(tick)})""")
+    sample=evaluate("""new Promise(resolve=>{const t=[],start=performance.now(),active=()=>!!(__P2_QA__.debugBattle()&&!__P2_QA__.debugBattle().finished),battleAtStart=active();function tick(now){t.push(now);if(now-start<12000)return requestAnimationFrame(tick);const d=t.slice(1).map((x,i)=>x-t[i]).sort((a,b)=>a-b);resolve({frames:t.length,sampleMs:performance.now()-start,fps:(t.length-1)*1000/(t.at(-1)-t[0]),p95:d[Math.ceil(d.length*.95)-1],max:d.at(-1),battleAtStart,battleAtEnd:active(),userAgent:navigator.userAgent,devicePixelRatio,viewport:[innerWidth,innerHeight]})}requestAnimationFrame(tick)})""")
     (OUT/"sample.json").write_text(json.dumps(sample,indent=2))
     print("ANDROID_SAMPLE",json.dumps(sample),flush=True)
-    end=evaluate("(()=>{const b=__P2_QA__.debugBattle();return {events:b.events.length,save:__P2_QA__.getGame().version,finished:b.finished}})()")
+    end=evaluate("(()=>{const b=__P2_QA__.debugBattle();return {events:b.events.length,save:__P2_QA__.getGame().version,finished:b.finished,aliveP:b.p.filter(x=>x.hp>0).length,aliveE:b.e.filter(x=>x.hp>0).length,cache:__NL_R2_CACHE_STATS__(),metrics:__NL_ART_D2_QA__.metrics()}})()")
+    (OUT/"combat-end.json").write_text(json.dumps(end,indent=2))
     shot("android-battle-end.png")
     (OUT/"meminfo.txt").write_text(adb("shell","dumpsys","meminfo",APP))
     memory_snapshot("combat-end")
@@ -88,4 +89,6 @@ finally:
     ws.close()
 receipt={"classification":"ANDROID_EMULATOR_WEBVIEW_NATIVE_P2_NOT_NATIVE_RUST","opening":opening,"startup":startup,"sample":sample,"end":end,"exceptions":exceptions}
 (OUT/"android-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2));print(json.dumps(receipt,ensure_ascii=False))
-assert end["events"]>0 and end["save"]==5 and not exceptions,receipt
+assert end["events"]>0 and end["save"]==5 and sample["battleAtStart"] and sample["frames"]>1 and end["metrics"]["soldiers"]>0 and not exceptions,receipt
+trace_file=OUT/"ngoalong-v2.pftrace"
+assert trace.returncode==0 and trace_file.is_file() and trace_file.stat().st_size>0,"Perfetto evidence missing"

@@ -14,7 +14,7 @@ permissions:
   actions: read
 jobs:
   android:
-    if: ${{ !cancelled() && github.ref == 'refs/heads/engine-v2/open-source-mastery' && github.event_name == 'workflow_dispatch' && inputs.target == 'android-build' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/engine-v2/open-source-mastery' && (github.event_name == 'push' || inputs.target == 'android' || inputs.target == 'android-build') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -31,15 +31,15 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          name: ngoalong-v2-memory-web-49e70d14c7e64d3734e90fdb5da07f398924cb5a
-          run-id: 51697884012
+          name: ngoalong-v2-memory-r2-b62ce3ea6fbb8693ce97cb0efa41f324c890ebf0
+          run-id: 51711913443
           github-token: ${{ github.token }}
           path: android-evidence
       - name: Install Android SDK command-line tools
         uses: android-actions/setup-android@v4.0.4
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
-      - name: Verify exact accepted B Web bytes and 1237 assets
+      - name: Verify exact accepted R2 Web bytes and 4445 assets
         run: python engine-v2/modern/android/prepare_stream.py
       - uses: actions/cache@v4
         with:
@@ -60,34 +60,11 @@ jobs:
       - name: Retain debug APK independently of emulator outcome
         uses: actions/upload-artifact@v4
         with:
-          name: ngoalong-v2-android-debug-${{ github.sha }}
+          name: ngoalong-v2-r2-android-debug-${{ github.sha }}
           path: android-evidence/build/
           retention-days: 7
-      - name: Enable runner KVM and CDP client
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          python -m pip install websocket-client==1.8.0
-      - name: Actual Android emulator WebView native battle and Perfetto
-        uses: reactivecircus/android-emulator-runner@v2.38.0
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          ram-size: 4096M
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: adb shell wm size 720x1280 && adb shell wm density 160 && adb install -r android-evidence/build/ngoalong-v2-internal.apk && python engine-v2/modern/android_smoke.py android-evidence/runtime
-      - name: Retain Android runtime evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ngoalong-v2-android-runtime-${{ github.sha }}
-          path: android-evidence/runtime/
-          retention-days: 7
-          if-no-files-found: warn
-  android-retained:
+  android-r2-runtime:
+    needs: android
     if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && (github.event_name == 'push' || inputs.target == 'android')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -98,14 +75,12 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          name: ngoalong-v2-android-debug-5b6378a8ddcd3b5267b4bd6fa5ba815bff995806
-          run-id: 51704174852
-          github-token: ${{ github.token }}
+          name: ngoalong-v2-r2-android-debug-${{ github.sha }}
           path: android-evidence/build
-      - name: Verify previously accepted APK and extract native fixture
+      - name: Verify exact R2 APK built by preceding job and extract native fixture
         run: |
           set -euo pipefail
-          echo 'a2aade99cc9a8077a264f72a98a5883305f7d96bf5b9af3db2598a57163a1924  android-evidence/build/ngoalong-v2-internal.apk' | sha256sum -c -
+          sha256sum -c android-evidence/build/apk.sha256
           python - <<'PY'
           import ast
           from pathlib import Path
@@ -120,7 +95,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           python -m pip install websocket-client==1.8.0
-      - name: Retained APK Android runtime only
+      - name: Actual R2 APK Android runtime only
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: 35
@@ -143,7 +118,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ngoalong-v2-android-retained-runtime-${{ github.sha }}
+          name: ngoalong-v2-r2-android-runtime-${{ github.sha }}
           path: android-evidence/runtime/
           retention-days: 7
           if-no-files-found: error
