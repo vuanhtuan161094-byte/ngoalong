@@ -27,12 +27,21 @@ with sync_playwright() as p:
    page.add_init_script(STUB.replace("__NL_STORE__","{}").removeprefix("<script>").removesuffix("</script>"))
    page.goto(f"http://127.0.0.1:{server.server_port}/"+("index.html" if label=="baseline" else label+".html"),wait_until="domcontentloaded",timeout=180000)
    page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs",timeout=180000)
-   page.locator(".city-visual[data-e04-modular-city='1']").wait_for(state="visible",timeout=30000)
+   # Collect computed evidence before asserting visibility. A layout regression
+   # must not prevent the independent hero route from being captured.
+   page.locator('[data-nl-v3-role="city"]').wait_for(state="attached",timeout=15000)
+   row["cityLayout"]=page.evaluate("""()=>Object.fromEntries(['city','panorama','treasury','city-command','guide-host'].map(k=>{let e=document.querySelector('[data-nl-v3-role='+k+']');if(!e)return [k,null];let c=getComputedStyle(e);return [k,{display:c.display,columns:c.gridTemplateColumns,rows:c.gridTemplateRows,area:c.gridArea,box:e.getBoundingClientRect().toJSON()}]}))""")
+   city_ok=True
+   try:
+    page.locator(".city-visual[data-e04-modular-city='1']").wait_for(state="visible",timeout=8000)
+   except Exception as e:
+    city_ok=False;row["cityVisibilityError"]=str(e)
+    shot(page,OUT/(label+"-city-diagnostic.png"))
    page.wait_for_function("()=>document.querySelectorAll('.city-visual [data-e04-hotspot]').length===11",timeout=30000)
    page.locator('[data-nl-v3-role="city"]:visible').wait_for(timeout=15000)
    row["city"]={"map":inspect(page,".city-visual"),"hotspots":page.locator(".city-visual [data-e04-hotspot]").count(),"hitTargets":page.evaluate("""()=>[...document.querySelectorAll('.city-visual [data-e04-hotspot]')].map(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {id:n.dataset.focusBuilding,clickable:hit?.closest('[data-focus-building]')===n}})""")}
    row["before"]=state(page)
-   shot(page,OUT/(label+"-city.png"))
+   if city_ok:shot(page,OUT/(label+"-city.png"))
    page.locator('.nav[data-tab="heroes"]:visible').first.click(timeout=15000)
    hero=page.locator('.nlh-root[data-premium-system="hero"]:visible');hero.wait_for(timeout=30000)
    hero.locator('.rc-v3-hero-artwell .nlh-hero-art img.nlh-character:visible').first.wait_for(timeout=30000)
@@ -52,7 +61,7 @@ with sync_playwright() as p:
    assert all(v>=0 for v in row["passiveResourceDelta"].values()),"unexpected spend during navigation"
    assert row["hero"]["visibleActions"] and all(x["visible"] and (x["hit"] or not x["enabled"]) for x in row["hero"]["visibleActions"]),row["hero"]["visibleActions"]
    assert row["after"]["version"]==5 and not errs and not bad
-   assert all(x["clickable"] for x in row["city"]["hitTargets"]),row["city"]
+   assert city_ok and all(x["clickable"] for x in row["city"]["hitTargets"]),row["city"]
    for k in ("picker","stage","detail","toolbar"):
     b=row["hero"][k]["box"];assert b["width"]>0 and b["height"]>0 and b["left"]>=-1 and b["right"]<=1281 and b["top"]>=-1 and b["bottom"]<=721,(k,b)
    # Confirm the native picker still opens and is usable, without changing selected hero.

@@ -18,15 +18,16 @@ const nlPremiumSkin=(()=>{
   if(!hero&&!city)return;
   tag(app,'paint text','shell');
   tag(document.getElementById('view'),'paint','view');
-  all(app,':scope>.topbar,#rc-bottom-dock,#nl-screen-toolbar','paint text','chrome');
-  all(app,'.topbar .res,#rc-bottom-dock .nav,#nl-screen-toolbar button,#nl-screen-toolbar select','paint text','chrome-action');
+  all(app,'.topbar,#rc-bottom-dock,#nl-screen-toolbar','paint text','chrome');
+  all(app,'.topbar .res,.topbar #save,#rc-bottom-dock .nav,#nl-screen-toolbar button,#nl-screen-toolbar select','paint text','chrome-action');
   all(app,'.topbar .res b,#rc-bottom-dock .nav b,#nl-screen-title,#nl-screen-caption','text paint','chrome-label');
   if(hero){
    tag(hero,'paint geometry text','hero');
    all(hero,':scope>.rc-v3-system-dock','paint geometry text','hero-nav');
    all(hero,':scope>.rc-v3-hero-main','paint geometry','hero-main');
-   all(hero,'.rc-v3-hero-artwell','paint','artwell');
-   all(hero,'.rc-v3-hero-infowell,.nlh-detail,.nlh-main-body','paint text','infowell');
+   all(hero,'.rc-v3-hero-artwell','paint geometry','artwell');
+   all(hero,'.rc-v3-hero-infowell','paint geometry text','infowell');
+   all(hero,'.nlh-detail,.nlh-main-body','paint text','infowell');
    all(hero,'.nlh-hero-overview','paint geometry text','overview');
    all(hero,'.nlux-hero-summary','paint geometry text','summary');
    all(hero,'.nlh-section-head,.nlh-hero-power,.nlh-overview-meta','paint text','readout');

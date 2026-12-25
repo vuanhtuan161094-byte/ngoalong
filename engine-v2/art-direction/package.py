@@ -29,7 +29,34 @@ def edit_style(m):
 head=re.sub(rb'(<style\b[^>]*>)(.*?)</style>',edit_style,head,flags=re.S)
 css=(HERE/"professional/system.css").read_bytes()
 style=b'<style id="nl-professional-style">'+css+b'</style>'
+# R1 diagnosis: the main module also injects an extensive native stylesheet.
+# Compile that exact JSON string, not the enclosing gameplay module. The
+# dynamic city-art template has two geometry declarations for this root.
+# Keep every unowned rule and prove the original complete HTML by inversion.
+def compile_literal(blob, style_id):
+    marker=("style.id='"+style_id+"';style.textContent=").encode()
+    assert blob.count(marker)==1,style_id
+    at=blob.index(marker)+len(marker)
+    assert blob[at:at+1]==b'"',style_id
+    value,length=json.JSONDecoder().raw_decode(blob[at:].decode("utf-8"))
+    old=blob[at:at+len(blob[at:].decode("utf-8")[:length].encode("utf-8"))]
+    rebuilt,counts=rewrite_css(value)
+    new=json.dumps(rebuilt,ensure_ascii=True).encode("ascii")
+    edits.append((old,new))
+    metrics.append({"style":style_id,"origin":"native dynamic literal","originalSha":sha(old),"newSha":sha(new),**counts})
+    return blob[:at]+new+blob[at+len(old):]
 result=head+style+sep+body
+result=compile_literal(result,"nlh-system-style")
+result=compile_literal(result,"nl-player-guide-style")
+for old,new in (
+    (b'#app #view .nl-city-map-root{grid-template-columns:minmax(0,1fr)!important}',
+     b'#app #view .nl-city-map-root:not(:where([data-nl-v3-own~="geometry"])){grid-template-columns:minmax(0,1fr)!important}'),
+    (b'#app #view>.grid-2:has(.city-visual){grid-template-columns:minmax(0,1fr)!important;align-items:start}',
+     b'#app #view>.grid-2:has(.city-visual):not(:where([data-nl-v3-own~="geometry"])){grid-template-columns:minmax(0,1fr)!important;align-items:start}'),
+):
+    assert result.count(old)==1,old
+    result=result.replace(old,new,1);edits.append((old,new))
+metrics.append({"style":"native city-art template","geometry":2,"origin":"exact scoped selectors"})
 # Hook into native composition, not a new UI observer. Patch only the
 # existing presentation module and no gameplay script.
 start=result.index(b'<script id="nl-royal-presentation-v3-script"')

@@ -302,7 +302,10 @@
       "priorRun": 51748033246,
       "priorArtifact": 17833014431,
       "priorEvidenceBytes": 8676591,
-      "status": "AD2 native CAPTURED; professional Ngoc An ownership reset OPEN"
+      "status": "NGOC_AN_R2_DYNAMIC_OWNERSHIP_RECOVERY_OPEN",
+      "failedRun": 51752448497,
+      "failedArtifact": 17834729158,
+      "failedEvidence": "city invisible, dynamic legacy layout still active; no hero evidence"
     },
     "locks": [
       "Save v5",
