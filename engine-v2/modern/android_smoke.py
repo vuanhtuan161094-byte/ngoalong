@@ -4,13 +4,14 @@ from pathlib import Path
 import websocket
 OUT=Path(sys.argv[1]);OUT.mkdir(parents=True,exist_ok=True)
 APP="vn.ngoalong.v2internal"
-def adb(*args):return subprocess.check_output(["adb",*args],text=True).strip()
+def adb(*args):return subprocess.check_output(["adb",*args],text=True,timeout=20).strip()
 def wait(fn,sec=180):
     end=time.monotonic()+sec;err=None
     while time.monotonic()<end:
         try:
             v=fn()
             if v:return v
+        except websocket.WebSocketConnectionClosedException:raise
         except Exception as e:err=e
         time.sleep(1)
     raise RuntimeError(f"timeout: {err}")
@@ -24,7 +25,7 @@ def get_target():
     return next((x for x in targets if x.get("type")=="page" and x.get("webSocketDebuggerUrl")),None)
 target=wait(get_target)
 url=target["webSocketDebuggerUrl"].replace("localhost","127.0.0.1")
-ws=websocket.create_connection(url,timeout=180,suppress_origin=True);seq=0;exceptions=[]
+ws=websocket.create_connection(url,timeout=90,suppress_origin=True);seq=0;exceptions=[]
 def rpc(method,params=None):
     global seq
     seq+=1;ident=seq;ws.send(json.dumps({"id":ident,"method":method,"params":params or {}}))
@@ -45,14 +46,28 @@ rpc("Page.addScriptToEvaluateOnNewDocument",{"source":"window.__P2_ENABLE_QA__=t
 rpc("Page.reload",{"ignoreCache":True})
 wait(lambda:evaluate("!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs && !!document.querySelector('#app')"),240)
 startup=evaluate("({...window.__NL_BOOT_TIMING__})")
+(OUT/"startup.json").write_text(json.dumps(startup,indent=2))
+print("ANDROID_STARTUP",json.dumps(startup),flush=True)
+shot("android-startup.png")
+(OUT/"meminfo-startup.txt").write_text(adb("shell","dumpsys","meminfo",APP))
 fixture=(OUT.parent/"fixture.js").read_text()
 opening=evaluate("("+fixture+")()")
 assert opening and opening["players"]==opening["enemies"]==5,opening
-wait(lambda:evaluate("!!document.querySelector('#battle-canvas') && window.__NL_ART_D2_QA__?.ready() && window.__NL_ART_D2_QA__?.sourceReady() && (window.__NL_BT_PICK_POINTS__?.().length||0)>=10"))
+(OUT/"opening.json").write_text(json.dumps(opening,indent=2))
+print("ANDROID_OPENING",json.dumps(opening),flush=True)
+shot("android-battle-opening.png")
+(OUT/"meminfo-opening.txt").write_text(adb("shell","dumpsys","meminfo",APP))
+def readiness():
+    value=evaluate("(()=>({canvas:!!document.querySelector('#battle-canvas'),ready:!!window.__NL_ART_D2_QA__?.ready(),sourceReady:!!window.__NL_ART_D2_QA__?.sourceReady(),points:window.__NL_BT_PICK_POINTS__?.().length||0,battle:!!window.__P2_QA__?.debugBattle()}))()")
+    with (OUT/"readiness.jsonl").open("a") as f:f.write(json.dumps(value)+"\n")
+    return value and value["canvas"] and value["ready"] and value["sourceReady"] and value["points"]>=10 and value["battle"]
+wait(readiness)
 shot("android-battle.png")
 trace=subprocess.Popen(["adb","shell","perfetto","-o","/data/misc/perfetto-traces/ngoalong-v2.pftrace","-t","20s","sched","freq","idle","am","wm","gfx","view"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
 try:
     sample=evaluate("""new Promise(resolve=>{const t=[],start=performance.now();function tick(now){t.push(now);if(now-start<12000)return requestAnimationFrame(tick);const d=t.slice(1).map((x,i)=>x-t[i]).sort((a,b)=>a-b);resolve({frames:t.length,fps:(t.length-1)*1000/(t.at(-1)-t[0]),p95:d[Math.ceil(d.length*.95)-1],max:d.at(-1),userAgent:navigator.userAgent,devicePixelRatio,viewport:[innerWidth,innerHeight]})}requestAnimationFrame(tick)})""")
+    (OUT/"sample.json").write_text(json.dumps(sample,indent=2))
+    print("ANDROID_SAMPLE",json.dumps(sample),flush=True)
     end=evaluate("(()=>{const b=__P2_QA__.debugBattle();return {events:b.events.length,save:__P2_QA__.getGame().version,finished:b.finished}})()")
     shot("android-battle-end.png")
     (OUT/"meminfo.txt").write_text(adb("shell","dumpsys","meminfo",APP))

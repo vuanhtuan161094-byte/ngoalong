@@ -7,14 +7,14 @@ on:
     inputs:
       target:
         type: choice
-        options: [android, wasm]
+        options: [android, android-build, wasm]
         default: android
 permissions:
   contents: read
   actions: read
 jobs:
   android:
-    if: ${{ !cancelled() && github.ref == 'refs/heads/engine-v2/open-source-mastery' && (github.event_name == 'push' || inputs.target == 'android') }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/engine-v2/open-source-mastery' && github.event_name == 'workflow_dispatch' && inputs.target == 'android-build' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
@@ -87,6 +87,63 @@ jobs:
           path: android-evidence/runtime/
           retention-days: 7
           if-no-files-found: warn
+  android-retained:
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && (github.event_name == 'push' || inputs.target == 'android')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-v2-android-debug-5b6378a8ddcd3b5267b4bd6fa5ba815bff995806
+          run-id: 51704174852
+          github-token: ${{ github.token }}
+          path: android-evidence/build
+      - name: Verify previously accepted APK and extract native fixture
+        run: |
+          set -euo pipefail
+          echo 'a2aade99cc9a8077a264f72a98a5883305f7d96bf5b9af3db2598a57163a1924  android-evidence/build/ngoalong-v2-internal.apk' | sha256sum -c -
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+          f=next(n for n in ast.parse(Path('qa/nl_player_guide_browser.py').read_text()).body if isinstance(n,ast.FunctionDef) and n.name=='open_combat_5v5')
+          fixture=next(n.args[0].value for n in ast.walk(f) if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=='evaluate' and n.args and isinstance(n.args[0],ast.Constant))
+          Path('android-evidence/fixture.js').write_text(fixture)
+          PY
+          mkdir -p android-evidence/runtime
+          free -m > android-evidence/runtime/host-before.txt
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          python -m pip install websocket-client==1.8.0
+      - name: Retained APK Android runtime only
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: adb shell wm size 720x1280 && adb shell wm density 160 && adb install -r android-evidence/build/ngoalong-v2-internal.apk && bash engine-v2/modern/android/runtime_diagnostics.sh
+      - name: Preserve host failure diagnostics even if emulator died
+        if: always()
+        run: |
+          mkdir -p android-evidence/runtime
+          free -m > android-evidence/runtime/host-after.txt
+          sudo dmesg -T | tail -n 150 > android-evidence/runtime/host-kernel.txt || true
+          cat /sys/fs/cgroup/memory.events > android-evidence/runtime/host-cgroup-memory.txt || true
+      - name: Retain incremental runtime evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-v2-android-retained-runtime-${{ github.sha }}
+          path: android-evidence/runtime/
+          retention-days: 7
+          if-no-files-found: error
   wasm:
     if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && github.event_name == 'workflow_dispatch' && inputs.target == 'wasm'
     runs-on: ubuntu-24.04
