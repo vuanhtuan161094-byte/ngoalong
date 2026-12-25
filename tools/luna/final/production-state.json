@@ -334,7 +334,13 @@
         "runtimeSha256": "7d187bb004d0dd37d9597ed4497b40c1e54964dc773ed25c9df03d50b07b3d8d",
         "runtimeBytes": 3646288,
         "visualStatus": "OPEN"
-      }
+      },
+      "componentTechnicalRun": 51765379042,
+      "componentTechnicalArtifact": 17840922079,
+      "componentTechnicalStatus": "PASS",
+      "journeyStatus": "SCREEN_FIRST_PROTOTYPE_OPEN",
+      "journeyMode": "tools/ui-studio/hybrid-native/index.html?journey=1",
+      "journeyScope": "A01/B03/D01-D03 projected native data, E03 native HUD retained"
     },
     "locks": [
       "Save v5",

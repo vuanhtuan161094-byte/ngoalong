@@ -151,7 +151,8 @@ def run_v2_art(source,out,evidence):
     run([sys.executable,'engine-v2/art-direction/capture.py',out,evidence])
 def run_v2_studio():
     if current_branch()!=V2_BRANCH:raise SystemExit('V2 Studio scope requires the V2 branch')
-    run([sys.executable,'tools/ui-studio/hybrid-native/capture-professional.py'])
+    target='capture-journey.py' if os.getenv('NL_STUDIO_JOURNEY')=='1' else 'capture-professional.py'
+    run([sys.executable,'tools/ui-studio/hybrid-native/'+target])
 def selftest():
     assert v2_scope(['tools/ui-studio/hybrid-native/professional.js','.github/workflows/hybrid-native-studio.yml'])=='v2-studio'
     assert v2_scope(['engine-v2/art-direction/common.css','tools/luna/final/production.py'])=='v2-art'

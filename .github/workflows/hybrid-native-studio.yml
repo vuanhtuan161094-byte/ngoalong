@@ -4,11 +4,11 @@ on:
     inputs:
       target:
         type: choice
-        options: [professional, legacy]
-        default: professional
+        options: [journey, professional, legacy]
+        default: journey
   push:
     branches: [engine-v2/open-source-mastery]
-    paths: ['tools/ui-studio/hybrid-native/professional.*','tools/ui-studio/hybrid-native/capture-professional.py','tools/ui-studio/hybrid-native/prepare-font-audition.py','tools/ui-studio/hybrid-native/prepare-component-kit.py','tools/ui-studio/hybrid-native/component-source/**','tools/ui-studio/hybrid-native/index.html','.github/workflows/hybrid-native-studio.yml']
+    paths: ['tools/ui-studio/hybrid-native/professional.*','tools/ui-studio/hybrid-native/journey.*','tools/ui-studio/hybrid-native/capture-journey.py','tools/ui-studio/hybrid-native/capture-professional.py','tools/ui-studio/hybrid-native/prepare-font-audition.py','tools/ui-studio/hybrid-native/prepare-component-kit.py','tools/ui-studio/hybrid-native/component-source/**','tools/ui-studio/hybrid-native/index.html','.github/workflows/hybrid-native-studio.yml']
 
 permissions:
   contents: read
@@ -54,7 +54,7 @@ jobs:
           path: hybrid-evidence/
 
   professional:
-    if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && (github.event_name == 'push' || inputs.target == 'professional')
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && (github.event_name == 'push' || inputs.target == 'professional' || inputs.target == 'journey')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     concurrency:
@@ -68,29 +68,22 @@ jobs:
         with:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
-        if: github.event_name == 'workflow_dispatch'
         with:
           name: ngoalong-v2-memory-r2-b62ce3ea6fbb8693ce97cb0efa41f324c890ebf0
           run-id: 51711913443
           github-token: ${{ github.token }}
           path: retained-r2
-      - uses: actions/download-artifact@v4
-        if: github.event_name == 'push'
-        with:
-          name: ngoalong-professional-ui-studio-a0f165fa729dea2e3c0a5c0633fb413a4f97da83
-          run-id: 51762971158
-          github-token: ${{ github.token }}
-          path: retained-studio
       - name: Existing V3 route and scoped Studio evidence
         env:
-          NL_STUDIO_REVIEW_ONLY: ${{ github.event_name == 'push' && '1' || '0' }}
+          NL_STUDIO_REVIEW_ONLY: '0'
+          NL_STUDIO_JOURNEY: ${{ (github.event_name == 'push' || inputs.target == 'journey') && '1' || '0' }}
         run: |
           python tools/luna/final/production.py route --task "V2-R2 UI Studio art direction runtime evidence"
           python tools/luna/final/production.py context --task "V2-R2 UI Studio art direction runtime evidence"
           python -m pip install playwright==1.66.1 'fonttools[woff]==4.56.0'
           python -m playwright install --with-deps chromium
           python tools/luna/final/production.py plan
-          python tools/ui-studio/hybrid-native/prepare-component-kit.py
+          if [ "$NL_STUDIO_JOURNEY" != "1" ]; then python tools/ui-studio/hybrid-native/prepare-component-kit.py; fi
           python tools/ui-studio/hybrid-native/prepare-font-audition.py
           python tools/luna/final/production.py v2-studio
       - uses: actions/upload-artifact@v4
