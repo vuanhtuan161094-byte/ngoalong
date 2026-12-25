@@ -309,7 +309,17 @@
       "ngocAnR2Run": 51756985740,
       "ngocAnR2Technical": "PASS",
       "conceptDriveId": "1rTd6FwMvei3x8qAJeCj968hswLck1hTE",
-      "conceptSha256": "7cdcddf0b84193a8186be10868b1298b4f5c4d30b38004adf956b94ba9668e31"
+      "conceptSha256": "7cdcddf0b84193a8186be10868b1298b4f5c4d30b38004adf956b94ba9668e31",
+      "studioTechnicalRun": 51762174074,
+      "studioTechnicalArtifact": 17838673376,
+      "studioTechnicalStatus": "15 module routes / six fonts loaded / no page errors",
+      "studioVisualStatus": "OPEN; evidence timing correction",
+      "fontRecommendation": {
+        "display": "Noto Serif Display 600",
+        "body": "Be Vietnam Pro",
+        "numeric": "Bricolage Grotesque 600",
+        "status": "Studio candidate; no game font change"
+      }
     },
     "locks": [
       "Save v5",

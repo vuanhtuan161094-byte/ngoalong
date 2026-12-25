@@ -68,3 +68,8 @@
 #professional-lab .pl-font-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #professional-lab .pl-font-grid>div{padding:9px 12px;border:1px solid var(--edge);background:var(--surface)}
 #professional-lab .pl-font-grid small{display:block;margin-bottom:4px}
+
+/* Studio candidate typography only. Preserve ordinary-text readability. */
+#professional-lab[data-font-ready=true]{--display:NotoDisplay,Viaoda,Georgia,serif}
+#professional-lab[data-font-ready=true] :is(h1,h2,h3){font-weight:600}
+#professional-lab[data-font-ready=true] .pl-num{font-family:Bricolage,BeVietnam,sans-serif;font-weight:600}
