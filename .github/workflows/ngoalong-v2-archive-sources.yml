@@ -1,0 +1,30 @@
+name: NGOA LONG V2 — historical source archive transfer
+on:
+  push:
+    branches: [engine-v2/open-source-mastery]
+    paths: ['engine-v2/maintenance/archive_sources.py','.github/workflows/ngoalong-v2-archive-sources.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ngoalong-v2-source-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Package exact historical source and verify every member
+        run: python engine-v2/maintenance/archive_sources.py source-transfer
+      - name: Temporary transfer package (not player delivery)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-v2-historical-source-transfer-${{ github.sha }}
+          path: source-transfer/
+          retention-days: 3
+          if-no-files-found: error

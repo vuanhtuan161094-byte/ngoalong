@@ -12,7 +12,7 @@ One offline-first strategy game. Native P2 combat and reward authority; Save v5;
 ## Play / evidence
 - [V2 streaming Web candidate — CI 51697884012](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/51697884012/artifacts/17814540123), 5v5 runtime PASS at `49e70d14`. Extract and run `python serve.py` inside the web directory, then visit the local URL. Keep the accompanying assets. This is an internal tested candidate, not a commercial release.
 - [Original offline ONE HTML — CI 51694254838](https://github.com/vuanhtuan161094-byte/ngoalong/actions/runs/51694254838/artifacts/17812331568). Preserve as fallback.
-- [V2 performance and cleanup ledger](docs/repository/V2_MAINTENANCE.md) — measured results, retained evidence and archive rules.
+- [V2 performance and cleanup ledger](docs/repository/V2_MAINTENANCE.md) · [Complete cleanup inventory and Drive restore](docs/repository/CLEANUP_20261225.md) — measured results, retained evidence and archive rules.
 - Android APK and Rust WASM runtime are not yet accepted. No iOS or Windows EXE work in current scope.
 
 Save remains v5, key `muu_dinh_tam_quoc_v1`. Browser origins differ: export Save JSON from Nhật Ký and import on the new origin; retain a backup. The checked-in index.html is generator input, not a current player release.

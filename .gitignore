@@ -17,3 +17,5 @@
 __pycache__/
 *.pyc
 # Do not ignore package-lock.json, Cargo.lock, masters, manifests or tracked QA.
+
+/source-transfer/

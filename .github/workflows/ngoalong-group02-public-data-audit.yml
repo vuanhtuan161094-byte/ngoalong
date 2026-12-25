@@ -80,4 +80,5 @@ jobs:
         with:
           name: group02-public-data-access-audit
           path: group02-public-data-audit.json
+          retention-days: 14
           if-no-files-found: warn

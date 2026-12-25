@@ -24,4 +24,5 @@ jobs:
         with:
           name: group02-wiki-three-map-qa
           path: group02-critical-qa.json
+          retention-days: 14
           if-no-files-found: warn

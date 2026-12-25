@@ -59,4 +59,5 @@ jobs:
         with:
           name: group02-fast-campaign-schema
           path: campaign-schema-inspection.json
+          retention-days: 14
           if-no-files-found: warn
