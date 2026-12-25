@@ -1,0 +1,8 @@
+[package]
+name="ngoalong-wasm-layer"
+version="0.1.0"
+edition="2021"
+[dependencies]
+macroquad={git="https://github.com/not-fl3/macroquad",rev="8d602d3f8ebb8a3a582ee15d92983bbb81ee3ef6"}
+serde={version="1",features=["derive"]}
+serde_json="1"

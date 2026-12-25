@@ -1,0 +1,69 @@
+"""ADB/CDP smoke against actual packaged WebView. No fixture injected in APK."""
+import ast,base64,json,re,subprocess,sys,time,urllib.request
+from pathlib import Path
+import websocket
+OUT=Path(sys.argv[1]);OUT.mkdir(parents=True,exist_ok=True)
+APP="vn.ngoalong.v2internal"
+def adb(*args):return subprocess.check_output(["adb",*args],text=True).strip()
+def wait(fn,sec=180):
+    end=time.monotonic()+sec;err=None
+    while time.monotonic()<end:
+        try:
+            v=fn()
+            if v:return v
+        except Exception as e:err=e
+        time.sleep(1)
+    raise RuntimeError(f"timeout: {err}")
+adb("shell","am","force-stop",APP);adb("shell","pm","clear",APP)
+adb("shell","am","start","-n",APP+"/.MainActivity")
+pid=wait(lambda:adb("shell","pidof",APP).split()[0] if adb("shell","pidof",APP) else None)
+def get_target():
+    sockets=adb("shell","cat","/proc/net/unix")
+    names=re.findall(r"@?(webview_devtools_remote_\d+)",sockets)
+    if f"webview_devtools_remote_{pid}" not in names:return None
+    adb("forward","tcp:9223","localabstract:webview_devtools_remote_"+pid)
+    with urllib.request.urlopen("http://127.0.0.1:9223/json",timeout=4) as r:
+        targets=json.load(r)
+    return next((x for x in targets if x.get("type")=="page" and x.get("webSocketDebuggerUrl")),None)
+target=wait(get_target)
+url=target["webSocketDebuggerUrl"].replace("localhost","127.0.0.1")
+ws=websocket.create_connection(url,timeout=180,suppress_origin=True);seq=0;exceptions=[]
+def rpc(method,params=None):
+    global seq
+    seq+=1;ident=seq;ws.send(json.dumps({"id":ident,"method":method,"params":params or {}}))
+    while True:
+        msg=json.loads(ws.recv())
+        if msg.get("method")=="Runtime.exceptionThrown":exceptions.append(msg.get("params"))
+        if msg.get("id")==ident:
+            if "error" in msg:raise RuntimeError(msg["error"])
+            return msg.get("result",{})
+def evaluate(expr):
+    r=rpc("Runtime.evaluate",{"expression":expr,"awaitPromise":True,"returnByValue":True})
+    if "exceptionDetails" in r:raise RuntimeError(r["exceptionDetails"])
+    return r.get("result",{}).get("value")
+def shot(name):
+    (OUT/name).write_bytes(base64.b64decode(rpc("Page.captureScreenshot",{"format":"png"})["data"]))
+rpc("Page.enable");rpc("Runtime.enable")
+rpc("Page.addScriptToEvaluateOnNewDocument",{"source":"window.__P2_ENABLE_QA__=true;"})
+rpc("Page.reload",{"ignoreCache":True})
+wait(lambda:evaluate("!!window.__P2_QA__?.getGame && !!document.querySelector('#app')"),240)
+fixture=(OUT.parent/"fixture.js").read_text()
+opening=evaluate("("+fixture+")()")
+assert opening and opening["players"]==opening["enemies"]==5,opening
+wait(lambda:evaluate("!!document.querySelector('#battle-canvas') && (window.__NL_BT_PICK_POINTS__?.().length||0)>=10"))
+shot("android-battle.png")
+trace=subprocess.Popen(["adb","shell","perfetto","-o","/data/misc/perfetto-traces/ngoalong-v2.pftrace","-t","20s","sched","freq","idle","am","wm","gfx","view"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+try:
+    sample=evaluate("""new Promise(resolve=>{const t=[],start=performance.now();function tick(now){t.push(now);if(now-start<12000)return requestAnimationFrame(tick);const d=t.slice(1).map((x,i)=>x-t[i]).sort((a,b)=>a-b);resolve({frames:t.length,fps:(t.length-1)*1000/(t.at(-1)-t[0]),p95:d[Math.ceil(d.length*.95)-1],max:d.at(-1),userAgent:navigator.userAgent,devicePixelRatio,viewport:[innerWidth,innerHeight]})}requestAnimationFrame(tick)})""")
+    end=evaluate("(()=>{const b=__P2_QA__.debugBattle();return {events:b.events.length,save:__P2_QA__.getGame().version,finished:b.finished}})()")
+    shot("android-battle-end.png")
+    (OUT/"meminfo.txt").write_text(adb("shell","dumpsys","meminfo",APP))
+    (OUT/"gfxinfo.txt").write_text(adb("shell","dumpsys","gfxinfo",APP,"framestats"))
+    (OUT/"device.txt").write_text(adb("shell","getprop"))
+finally:
+    log,_=trace.communicate(timeout=45);(OUT/"perfetto.log").write_text(log)
+    if trace.returncode==0:subprocess.run(["adb","pull","/data/misc/perfetto-traces/ngoalong-v2.pftrace",str(OUT)],check=False)
+    ws.close()
+receipt={"classification":"ANDROID_EMULATOR_WEBVIEW_NATIVE_P2_NOT_NATIVE_RUST","opening":opening,"sample":sample,"end":end,"exceptions":exceptions}
+(OUT/"android-receipt.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2));print(json.dumps(receipt,ensure_ascii=False))
+assert end["events"]>0 and end["save"]==5 and not exceptions,receipt
