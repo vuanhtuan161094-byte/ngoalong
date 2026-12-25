@@ -59,3 +59,5 @@
 #professional-lab[data-reduced=true] *,#professional-lab[data-reduced=true] *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){#professional-lab *,#professional-lab *::after{animation:none!important;transition:none!important}}
 @media(max-width:780px){#professional-lab .pl-layout{grid-template-columns:1fr}#professional-lab .pl-rail{flex-direction:row;overflow:auto}#professional-lab .pl-rail button{flex:none}#professional-lab .pl-head{flex-wrap:wrap}}
+
+#professional-lab .pl-icon-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}#professional-lab .pl-icon-grid>div{display:grid;place-items:center;gap:6px;text-align:center;padding:8px;border:1px solid var(--edge);background:var(--surface);font-size:13px}#professional-lab .pl-icon-grid svg{width:48px;height:48px}

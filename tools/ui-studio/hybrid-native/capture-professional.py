@@ -32,18 +32,22 @@ with sync_playwright() as p:
  (OUT/"native-data.json").write_text(json.dumps(snapshot,ensure_ascii=False,indent=2))
  page.close()
  # Record only the existing Studio, not R2 startup.
- ctx=b.new_context(viewport={"width":1280,"height":720},record_video_dir=str(OUT),record_video_size={"width":1280,"height":720})
+ ctx=b.new_context(viewport={"width":1600,"height":900},record_video_dir=str(OUT),record_video_size={"width":1600,"height":900})
  page=ctx.new_page();page.on("pageerror",lambda e:errors.append(str(e)))
  page.goto(url+"/tools/ui-studio/hybrid-native/index.html")
  page.wait_for_function("window.__PROFESSIONAL_READY__===true",timeout=20000)
  page.evaluate("document.fonts.ready")
  page.screenshot(path=str(OUT/"studio-art-direction.png"))
+ page.locator("#pl-stage").screenshot(path=str(OUT/"studio-stage-1280x720.png"))
  # Capture all module routes; four representative evidence frames + real video.
  for i in range(15):
     page.locator(f"[data-module='{i}']").click()
     assert page.locator("#pl-title").inner_text().startswith("UI"+str(i+1).zfill(2))
     if i==3:
       page.select_option("#pl-font","Playfair");page.evaluate("document.fonts.ready");page.screenshot(path=str(OUT/"studio-typography.png"))
+    if i==4:
+      assert page.locator(".pl-icon-grid use").count()==12
+      page.screenshot(path=str(OUT/"studio-iconography.png"))
     if i==6:
       page.locator("#pl-range").fill("82");assert page.locator("#pl-progress").evaluate("e=>e.style.width")=="82%"
     if i==8:

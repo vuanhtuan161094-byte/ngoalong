@@ -76,7 +76,8 @@ jobs:
           python tools/luna/final/production.py context --task "V2-R2 UI Studio art direction runtime evidence"
           python -m pip install playwright==1.66.1
           python -m playwright install --with-deps chromium
-          python tools/ui-studio/hybrid-native/capture-professional.py
+          python tools/luna/final/production.py plan
+          python tools/luna/final/production.py v2-studio
       - uses: actions/upload-artifact@v4
         if: always()
         with:

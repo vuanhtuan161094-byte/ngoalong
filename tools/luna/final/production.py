@@ -69,20 +69,23 @@ def ci_scope(paths,rollout=False):
 V2_ART_PREFIX='engine-v2/art-direction/'
 V2_ART_WORKFLOW='.github/workflows/ngoalong-art-direction.yml'
 V2_BRANCH='engine-v2/open-source-mastery'
+V2_STUDIO_PREFIX='tools/ui-studio/hybrid-native/'
+V2_STUDIO_WORKFLOW='.github/workflows/hybrid-native-studio.yml'
 def v2_scope(paths):
     # Existing V3 controller routes V2 without invoking V1 generators.
     active=[x for x in paths if not x.startswith(('docs/','.agents/','tools/luna/final/')) and x not in ('AGENTS.md','README.md')]
     if not active:return 'control'
     if all(x.startswith(V2_ART_PREFIX) or x==V2_ART_WORKFLOW for x in active):return 'v2-art'
+    if all(x.startswith(V2_STUDIO_PREFIX) or x==V2_STUDIO_WORKFLOW for x in active):return 'v2-studio'
     return 'v2-explicit'
 def current_branch():
     return os.getenv('GITHUB_REF_NAME') or git('rev-parse','--abbrev-ref','HEAD')
 def plan(paths):
     if current_branch()==V2_BRANCH:
         scope=v2_scope(paths)
-        return {'paths':paths,'domains':[scope],'runtime':scope=='v2-art','ci_scope':scope,
+        return {'paths':paths,'domains':[scope],'runtime':scope in ('v2-art','v2-studio'),'ci_scope':scope,
                 'full':'explicit milestone only','retained_input':'R2 artifact 17819198141',
-                'workflow':V2_ART_WORKFLOW if scope=='v2-art' else None}
+                'workflow':V2_ART_WORKFLOW if scope=='v2-art' else V2_STUDIO_WORKFLOW if scope=='v2-studio' else None}
     d=classify(paths)
     return {'paths':paths,'domains':d,'runtime':bool(set(d)&{'hero','combat','item','integration','asset'}),'regressions':[e['id'] for e in load(ERRORS) if e['domain'] in d],'full':'explicit milestone only','ci_scope':ci_scope(paths),'rollout_ci_scope':ci_scope(paths,rollout=True)}
 def build(check=False):
@@ -146,7 +149,11 @@ def run_v2_art(source,out,evidence):
     if current_branch()!=V2_BRANCH:raise SystemExit('V2 art scope requires the V2 branch')
     run([sys.executable,'engine-v2/art-direction/package.py',source,out])
     run([sys.executable,'engine-v2/art-direction/capture.py',out,evidence])
+def run_v2_studio():
+    if current_branch()!=V2_BRANCH:raise SystemExit('V2 Studio scope requires the V2 branch')
+    run([sys.executable,'tools/ui-studio/hybrid-native/capture-professional.py'])
 def selftest():
+    assert v2_scope(['tools/ui-studio/hybrid-native/professional.js','.github/workflows/hybrid-native-studio.yml'])=='v2-studio'
     assert v2_scope(['engine-v2/art-direction/common.css','tools/luna/final/production.py'])=='v2-art'
     assert v2_scope(['engine-v2/art-direction/common.css','tools/nl_art_d2.js'])=='v2-explicit'
     assert classify(['docs/a.md','qa/finalization-evidence/a.png'])==[]
@@ -281,6 +288,7 @@ def execution_gate(receipt):
 def main():
     p=argparse.ArgumentParser(); sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('state');sub.add_parser('selftest')
+    sub.add_parser('v2-studio')
     q=sub.add_parser('v2-art');q.add_argument('source');q.add_argument('out');q.add_argument('evidence')
     q=sub.add_parser('execution');q.add_argument('receipt')
     q=sub.add_parser('asset-persistence');q.add_argument('--base');q.add_argument('--batch');q.add_argument('--accept',action='store_true')
@@ -297,6 +305,7 @@ def main():
     elif a.cmd=='route': emit(route(a.task))
     elif a.cmd=='selftest': selftest()
     elif a.cmd=='v2-art': run_v2_art(a.source,a.out,a.evidence)
+    elif a.cmd=='v2-studio': run_v2_studio()
     elif a.cmd=='execution':
         result=execution_gate(load(a.receipt));emit(result)
         if not result['pass']: raise SystemExit(1)
