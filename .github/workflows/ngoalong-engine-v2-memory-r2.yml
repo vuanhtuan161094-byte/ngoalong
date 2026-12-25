@@ -1,0 +1,49 @@
+name: NGOA LONG V2 — R2 memory lifecycle
+on:
+  push:
+    branches: [engine-v2/open-source-mastery]
+    paths: ['engine-v2/memory-r2/**','.github/workflows/ngoalong-engine-v2-memory-r2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  paired-native:
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-v2-memory-web-49e70d14c7e64d3734e90fdb5da07f398924cb5a
+          run-id: 51697884012
+          github-token: ${{ github.token }}
+          path: retained-r1
+      - name: Exact byte-preserving R2 packaging
+        run: |
+          set -euo pipefail
+          mkdir -p r2-evidence
+          mv retained-r1/web r2-evidence/baseline
+          python engine-v2/memory-r2/pack_r2.py r2-evidence/baseline r2-evidence/web
+          echo '81dd707ed989ecee43d5d63e0011ffd0ced6fc161943c3df3ae11074803d930a  r2-evidence/web/index.html' | sha256sum -c -
+          cp r2-evidence/baseline/index.html index.html
+      - name: Paired actual native runtime city battle release reopen
+        run: |
+          python -m pip install playwright==1.66.1
+          python -m playwright install --with-deps chromium
+          python engine-v2/memory-r2/benchmark.py r2-evidence
+      - name: R2 candidate and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-v2-memory-r2-${{ github.sha }}
+          path: |
+            r2-evidence/web/
+            r2-evidence/*.json
+            r2-evidence/*.png
+          retention-days: 7
+          if-no-files-found: warn
