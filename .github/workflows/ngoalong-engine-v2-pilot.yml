@@ -1,8 +1,5 @@
 name: NGOA LONG V2 — source-derived GPU pilot
 on:
-  push:
-    branches: [engine-v2/open-source-mastery]
-    paths: ['engine-v2/**', '.github/workflows/ngoalong-engine-v2-pilot.yml']
   workflow_dispatch:
 permissions:
   contents: read

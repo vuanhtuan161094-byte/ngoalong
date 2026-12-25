@@ -1,4 +1,4 @@
-name: NGOA LONG V2 — full Web and Android internal pilot
+name: NGOA LONG V2 — Android and WASM targeted runtime closure
 on:
   push:
     branches: [engine-v2/open-source-mastery]
@@ -8,75 +8,7 @@ permissions:
   contents: read
   actions: read
 jobs:
-  web:
-    if: github.ref == 'refs/heads/engine-v2/open-source-mastery'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - name: Exact accepted input (no rebuild)
-        uses: actions/download-artifact@v4
-        with:
-          name: ngoalong-canonical-input-d85a43eab084828ffa445e2abe496e9814aa9775
-          run-id: 51557597595
-          github-token: ${{ github.token }}
-          path: .
-      - name: Verify input and route existing Harness
-        run: |
-          sha256sum -c qa/index-sha256.txt
-          echo '9b56fec8c86a6761e86d14c099c1f88fc983f3709df0e718bb662ce7773c1957  index.html' | sha256sum -c -
-          mkdir -p modern-evidence/baseline
-          cp index.html modern-evidence/baseline/
-          git rev-parse HEAD > modern-evidence/pilot-commit.txt
-          python tools/luna/final/production.py route --task 'engine android performance' > modern-evidence/harness-route.json
-      - name: Reversible static Web package
-        run: |
-          python engine-v2/modern/bundle.py index.html modern-evidence/web
-          cp engine-v2/modern/serve.py modern-evidence/web/
-          python -m pip install playwright==1.66.1 Pillow==11.3.0
-          python -m playwright install --with-deps chromium
-      - name: Actual full P2 battle A/B
-        id: full
-        run: python engine-v2/modern/full_web.py modern-evidence
-      - name: Select internal APK input, no performance winner inferred
-        if: ${{ !cancelled() && hashFiles('modern-evidence/full-web-results.json') != '' }}
-        run: |
-          python - <<'PY'
-          import json,shutil,pathlib
-          p=pathlib.Path('modern-evidence');r=json.loads((p/'full-web-results.json').read_text())
-          assert r['baseline']['status']=='PASS'
-          candidate=r['bundle']['status']=='PASS'
-          choice='web' if candidate else 'baseline'
-          shutil.copytree(p/choice,p/'android-input')
-          (p/'android-input'/'internal-build.json').write_text(json.dumps({'source':'d85a43e','variant':choice,'classification':'INTERNAL_EXPERIMENT_NOT_RELEASE'}))
-          PY
-      - name: Web candidate evidence and package
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ngoalong-v2-modern-web-${{ github.sha }}
-          path: |
-            modern-evidence/web/
-            modern-evidence/*.json
-            modern-evidence/*.png
-            modern-evidence/fixture.js
-            modern-evidence/pilot-commit.txt
-          retention-days: 7
-      - name: Exact Android input
-        if: ${{ !cancelled() && hashFiles('modern-evidence/android-input/internal-build.json') != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: ngoalong-v2-android-input-${{ github.sha }}
-          path: |
-            modern-evidence/android-input/
-            modern-evidence/fixture.js
-          retention-days: 3
-          if-no-files-found: error
   android:
-    needs: web
     if: ${{ !cancelled() && github.ref == 'refs/heads/engine-v2/open-source-mastery' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
@@ -94,12 +26,22 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          name: ngoalong-v2-android-input-${{ github.sha }}
+          name: ngoalong-v2-android-input-5bdc0bbc1bcdc92a8ba0a21f0adbcde58820cffd
+          run-id: 51694254838
+          github-token: ${{ github.token }}
           path: android-evidence
+      - name: Install Android SDK command-line tools
+        uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+      - name: Verify exact retained Web input
+        run: |
+          echo '9b56fec8c86a6761e86d14c099c1f88fc983f3709df0e718bb662ce7773c1957  android-evidence/android-input/index.html' | sha256sum -c -
+          command -v sdkmanager
+          sdkmanager --version
       - name: Capacitor offline debug APK
         run: |
           set -euo pipefail
-          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
           cd engine-v2/modern/android
           mkdir -p www
           cp -a ../../../android-evidence/android-input/. www/
@@ -163,15 +105,29 @@ jobs:
           run-id: 51567890210
           github-token: ${{ github.token }}
           path: wasm-evidence
-      - name: Build pinned Macroquad WASM on latest stable Rust
+      - name: Reuse successfully compiled WASM from failed runtime job
+        uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-v2-wasm-5bdc0bbc1bcdc92a8ba0a21f0adbcde58820cffd
+          run-id: 51694254838
+          github-token: ${{ github.token }}
+          path: wasm-build
+      - name: Fix exact upstream loader strict-mode declaration
         run: |
-          rustup toolchain install 1.101.0 --profile minimal --target wasm32-unknown-unknown
-          cargo +1.101.0 build --release --target wasm32-unknown-unknown --manifest-path engine-v2/modern/wasm/Cargo.toml
-          cp engine-v2/modern/wasm/target/wasm32-unknown-unknown/release/ngoalong-wasm-layer.wasm wasm-evidence/
-          cp engine-v2/modern/wasm/Cargo.lock wasm-evidence/wasm-Cargo.lock
+          cp wasm-build/ngoalong-wasm-layer.wasm wasm-evidence/
+          cp wasm-build/wasm-Cargo.lock wasm-evidence/
           cp engine-v2/modern/wasm/index.html wasm-evidence/
           curl -fsSL https://raw.githubusercontent.com/not-fl3/macroquad/8d602d3f8ebb8a3a582ee15d92983bbb81ee3ef6/js/mq_js_bundle.js -o wasm-evidence/mq_js_bundle.js
           test "$(git hash-object wasm-evidence/mq_js_bundle.js)" = b48bfc741cbf0c69298ea9e4964ef55b1ae4e508
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('wasm-evidence/mq_js_bundle.js')
+          s=p.read_text()
+          old='function i(){}register_plugin=function(e)'
+          assert s.count(old)==1
+          p.write_text(s.replace(old,'function i(){}const register_plugin=function(e)'))
+          PY
+          sha256sum wasm-evidence/ngoalong-wasm-layer.wasm wasm-evidence/mq_js_bundle.js | tee wasm-evidence/wasm-input-sha256.txt
           python -m pip install playwright==1.66.1
           python -m playwright install --with-deps chromium
       - name: Real browser WASM render counter
@@ -186,4 +142,5 @@ jobs:
             wasm-evidence/wasm-*.png
             wasm-evidence/wasm-Cargo.lock
             wasm-evidence/*.wasm
+            wasm-evidence/wasm-input-sha256.txt
           retention-days: 7
