@@ -398,7 +398,12 @@
       "unifiedUIRun": 51805621291,
       "unifiedUIArtifact": 17856906383,
       "unifiedUIArtifactSha256": "697a5edec417f14555b23a0f3431ab3a67dcfb3aab38cc58fa5c2549e5e97e41",
-      "unifiedUIReceipt": "43 contracts mapped, 4 screens, 7 slots, 24 shop cards, context preserved, tooltip and canceled native quote, stage28 5v5 inspector, no page errors; visual polish pending"
+      "unifiedUIReceipt": "43 contracts mapped, 4 screens, 7 slots, 24 shop cards, context preserved, tooltip and canceled native quote, stage28 5v5 inspector, no page errors; visual polish pending",
+      "polishFailedRun": 51810434626,
+      "polishFailedArtifact": 17857858107,
+      "polishFailedCause": "stationary pointer reopens tooltip after DOM projection; prior item selection correct",
+      "presentationStatus": "NATIVE_FOUR_SCREEN_PILOT_OPEN",
+      "presentationAuthority": "existing native V3 ownership compiler + shared UI tokens; R2 engine byte inverse; no VFX change"
     },
     "locks": [
       "Save v5",

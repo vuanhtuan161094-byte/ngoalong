@@ -8,7 +8,7 @@ on:
         default: journey
   push:
     branches: [engine-v2/open-source-mastery]
-    paths: ['tools/ui-studio/hybrid-native/professional.*','tools/ui-studio/hybrid-native/journey.*','tools/ui-studio/hybrid-native/ui-system.*','tools/ui-studio/hybrid-native/capture-journey.py','tools/ui-studio/hybrid-native/capture-professional.py','tools/ui-studio/hybrid-native/prepare-font-audition.py','tools/ui-studio/hybrid-native/prepare-component-kit.py','tools/ui-studio/hybrid-native/component-source/**','tools/ui-studio/hybrid-native/index.html','.github/workflows/hybrid-native-studio.yml']
+    paths: ['tools/ui-studio/hybrid-native/professional.*','tools/ui-studio/hybrid-native/journey.*','tools/ui-studio/hybrid-native/capture-journey.py','tools/ui-studio/hybrid-native/capture-professional.py','tools/ui-studio/hybrid-native/prepare-font-audition.py','tools/ui-studio/hybrid-native/prepare-component-kit.py','tools/ui-studio/hybrid-native/component-source/**','tools/ui-studio/hybrid-native/index.html' ]
 
 permissions:
   contents: read

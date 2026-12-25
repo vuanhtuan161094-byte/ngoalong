@@ -4,7 +4,7 @@
  --ui-bg:#17201f;--ui-surface:#243630;--ui-panel:#192824;
  --ui-text:#f2e8d5;--ui-muted:#bbc8ba;--ui-accent:#d2b78b;--ui-edge:#63776a;
  --ui-primary:#b89b6a;--ui-primary-ink:#17201f;--ui-danger:#e9a18a;--ui-success:#9ac6a4;
- --ui-display:NotoDisplay,Viaoda,Georgia,serif;--ui-body:BeVietnam,system-ui,sans-serif;--ui-number:Bricolage,BeVietnam,sans-serif;
+ --ui-display:NotoDisplay,Viaoda,"Viaoda Libre",Georgia,serif;--ui-body:BeVietnam,"Be Vietnam Pro",system-ui,sans-serif;--ui-number:Bricolage,BeVietnam,"Be Vietnam Pro",sans-serif;
  --ui-header:68px;--ui-footer:64px;--ui-gap:12px;--ui-pad:24px;--ui-radius:3px;
  --ui-focus:2px solid var(--ui-accent);--ui-fast:120ms;--ui-enter:180ms;--ui-ease:cubic-bezier(.2,.7,.2,1);
 }

@@ -20,7 +20,25 @@ with sync_playwright() as p:
   browser=p.chromium.launch(headless=True,args=["--no-sandbox","--disable-dev-shm-usage"])
   row={};errs=[];bad=[]
   try:
-   page=browser.new_page(viewport={"width":1280,"height":720})
+   smoke=browser.new_page(viewport={"width":640,"height":420})
+   smoke.set_content('<main id="professional-lab"><div id="view"><div id="stage"><button id="target" data-ui-tip="Native item">Item</button></div></div></main>')
+   smoke.add_style_tag(path=str(ROOT/"tools/ui-studio/hybrid-native/ui-system.css"))
+   smoke.add_script_tag(path=str(ROOT/"tools/ui-studio/hybrid-native/ui-system.js"))
+   smoke.evaluate("""()=>{const h=document.querySelector('#professional-lab'),s=document.querySelector('#stage'),v=document.querySelector('#view');window.controller=NLUI.mount(h,s,v);const b=document.querySelector('#target');b.style.position='fixed';b.style.left='30px';b.style.top='20px';b.onclick=()=>controller.exclusive(async()=>{const x=b.cloneNode(true);b.replaceWith(x);},e=>{throw e})}""")
+   smoke.locator("#target").hover()
+   assert smoke.locator("#nl-ui-shared-tip").is_visible()
+   smoke.locator("#target").click()
+   smoke.wait_for_function("document.querySelector('#professional-lab').getAttribute('aria-busy')==='false'")
+   smoke.wait_for_timeout(100)
+   assert not smoke.locator("#nl-ui-shared-tip").is_visible(),"tooltip reappeared under stationary pointer"
+   smoke.mouse.move(600,300);smoke.locator("#target").hover()
+   assert smoke.locator("#nl-ui-shared-tip").is_visible(),"hover did not rearm"
+   smoke.keyboard.press("Escape")
+   assert not smoke.locator("#nl-ui-shared-tip").is_visible()
+   row["sharedTooltipRegression"]="PASS"
+   smoke.close()
+   ctx=browser.new_context(viewport={"width":1280,"height":720},record_video_dir=str(OUT),record_video_size={"width":1280,"height":720})
+   page=ctx.new_page()
    page.on("pageerror",lambda e:errs.append(str(e)))
    page.on("response",lambda r:bad.append({"url":r.url,"status":r.status}) if r.status>=400 else None)
    page.on("requestfailed",lambda r:bad.append({"url":r.url,"failure":r.failure}) if "/nl-assets/" in r.url else None)
@@ -72,12 +90,42 @@ with sync_playwright() as p:
    row["pickerOpened"]=True
    row["ownership"] = page.evaluate("""()=>({owned:document.querySelectorAll('[data-nl-v3-own]').length,oldOrnamentHidden:getComputedStyle(document.querySelector('.rc-b03-ornament-frame')).display==='none',grid:getComputedStyle(document.querySelector('[data-nl-v3-role=hero-main]')).gridTemplateColumns})""")
    assert row["ownership"]["owned"]>20 and row["ownership"]["oldOrnamentHidden"],row["ownership"]
+   page.wait_for_timeout(750)
+   page.locator('.nav[data-tab="equipment"]:visible').first.click()
+   gear=page.locator('#view .nli-panel[data-d09-armory]:visible').first
+   gear.wait_for(timeout=30000)
+   gear.locator('[data-nli-shop="1"]').click()
+   page.wait_for_function("""()=>{const p=[...document.querySelectorAll('#view .nli-panel[data-d09-armory]')].find(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0);return p?.querySelector('[data-nli-shop="1"]')?.getAttribute('aria-pressed')==='true'&&p.querySelector('.d09-tile[data-d09-select^="id:"]')}""",timeout=15000)
+   tile=gear.locator('.d09-tile[data-d09-select^="id:"]').first
+   key=tile.get_attribute("data-d09-select");tile.click()
+   page.wait_for_function("""key=>[...document.querySelectorAll('#view .nli-panel[data-d09-armory]')].find(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0)?.querySelector('.d09-tile[data-d09-selected="1"]')?.dataset.d09Select===key""",arg=key)
+   page.mouse.move(1270,690)
+   row["equipment"]={"slots":gear.locator(".d09-native-loadout .nli-slot").count(),"selected":key,"tiles":gear.locator(".d09-tile").count(),"owned":gear.get_attribute("data-nl-v3-role")}
+   assert row["equipment"]["slots"]==7 and row["equipment"]["owned"]=="inventory",row["equipment"]
+   shot(page,OUT/"professional-equipment.png")
+   page.wait_for_timeout(750)
+   page.locator('.nav[data-tab="campaign"]:visible').first.click()
+   fixture=(ROOT/"qa/nl_player_guide_browser.py").read_text().split('opening=combat.evaluate("""',1)[1].split('""")',1)[0]
+   opening=page.evaluate(fixture)
+   assert opening and opening["players"]==opening["enemies"]==5,opening
+   page.locator("#battle-canvas:visible").wait_for(timeout=30000)
+   page.locator('[data-nl-v3-role="hud-commander"]:visible').first.wait_for(timeout=15000)
+   shot(page,OUT/"professional-battle.png")
+   page.locator(".nl-battle-hero-side.ally .nl-battle-hero-tile[data-bt-key]").first.click()
+   page.locator(".bt-unit-inspector:visible").wait_for(timeout=15000)
+   row["battle"]={"fixture":opening,"inspector":page.locator(".bt-unit-inspector").inner_text(),"receipt":page.locator(".bt-action-receipt").inner_text(),"nativeCards":page.locator(".nl-battle-hero-tile").count(),"canvas":inspect(page,"#battle-canvas"),"ownedCanvas":page.locator("#battle-canvas").get_attribute("data-nl-v3-own")}
+   assert row["battle"]["nativeCards"]==10 and row["battle"]["ownedCanvas"] is None
+   assert "Binh chủng" in row["battle"]["inspector"] and "Chiến pháp" in row["battle"]["inspector"]
+   shot(page,OUT/"professional-battle-inspector.png")
+   page.wait_for_timeout(1200)
+   row["pageErrors"]=errs;row["assetErrors"]=bad;assert not errs and not bad,(errs,bad)
    row["status"]="CAPTURED"
   except Exception as e:
    row.update(status="FAIL",error=str(e),trace=traceback.format_exc(),pageErrors=errs,assetErrors=bad)
    try:page.screenshot(path=str(OUT/(label+"-diagnostic.png")))
    except Exception:pass
   finally:
+   if 'ctx' in locals():ctx.close()
    browser.close();results[label]=row;(OUT/"runtime-receipt.json").write_text(json.dumps(results,ensure_ascii=False,indent=2));print("AD_CAPTURE",label,row["status"],flush=True)
 server.shutdown()
 assert all(x["status"]=="CAPTURED" for x in results.values()),"Native capture gate failed"

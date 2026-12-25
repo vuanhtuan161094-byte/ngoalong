@@ -3,10 +3,10 @@ No repeated IDs, no blanket !important overrides. Legacy paint/geometry/text
 are retired only from the elements this system explicitly owns.
 */
 [data-nl-v3-role=shell]{
- --ink:#eae2ce;--muted:#b1b9aa;--dim:#83928a;--ground:#121d1d;
- --surface:#1d2c2a;--raised:#263a34;--inset:#172521;--line:#526254;
- --gold:#d8bb81;--jade:#8ebca2;--accent:#365e4d;--accent-ink:#f5ecd6;
- --display:"Viaoda Libre","Playfair Display",Georgia,serif;--body:"Be Vietnam Pro",system-ui,sans-serif;
+ --ink:var(--ui-text);--muted:var(--ui-muted);--dim:#83928a;--ground:var(--ui-bg);
+ --surface:var(--ui-panel);--raised:var(--ui-surface);--inset:#172521;--line:var(--ui-edge);
+ --gold:var(--ui-accent);--jade:var(--ui-success);--accent:#365e4d;--accent-ink:var(--ui-primary-ink);
+ --display:var(--ui-display);--body:var(--ui-body);
  background:#121d1d url('./ad-art/professional-fabric.svg') center/180px; color:var(--ink);font-family:var(--body);
 }
 [data-nl-v3-role=view]{background:transparent}
@@ -50,7 +50,7 @@ are retired only from the elements this system explicitly owns.
 [data-nl-v3-role=readout]{background:transparent;border:0;box-shadow:none;color:var(--ink);font:600 13px/1.25 var(--body)}
 [data-nl-v3-role=readout-text]{color:var(--ink);text-shadow:none;background:transparent;border:0;font:600 12px/1.25 var(--body)}
 .nlh-section-head [data-nl-v3-role=readout-text]:first-child{font:400 25px/1.1 var(--display);color:var(--gold)}
-.nlh-hero-power strong[data-nl-v3-role=readout-text]{font:700 30px/1.05 var(--display);color:var(--gold)}
+.nlh-hero-power strong[data-nl-v3-role=readout-text]{font:600 30px/1.05 var(--ui-number);color:var(--gold)}
 .nlh-overview-meta[data-nl-v3-role=readout]{grid-column:1/-1;color:var(--muted);font:12px/1.3 var(--body)}
 [data-nl-v3-role=readout-grid]{display:contents}
 [data-nl-v3-role=stats],[data-nl-v3-role=gear]{
@@ -61,7 +61,7 @@ are retired only from the elements this system explicitly owns.
 [data-nl-v3-role=gear]{grid-area:2/2/3/3}
 [data-nl-v3-role=body-copy]{font:12px/1.3 var(--body);color:var(--muted);text-shadow:none;background:transparent;border:0}
 :is(.nlux-hero-combat-sheet h4,.nlux-hero-skill-title,.nlh-hero-gear-preview header b)[data-nl-v3-role=body-copy]{font:600 17px/1.15 var(--display);color:var(--gold)}
-.nlh-hero-stat b[data-nl-v3-role=body-copy]{font:600 18px/1.12 var(--body);color:var(--ink)}
+.nlh-hero-stat b[data-nl-v3-role=body-copy]{font:600 18px/1.12 var(--ui-number);color:var(--ink)}
 .nlh-hero-gear-slot :is(b,small,em)[data-nl-v3-role=body-copy]{font:10px/1.15 var(--body);color:var(--muted)}
 [data-nl-v3-role=cell]{color:var(--ink);border:0;border-bottom:1px solid #50615170;background:transparent;box-shadow:none}
 .nlh-hero-gear-slot[data-nl-v3-role=cell]{border:1px solid #687661;border-radius:4px;background:linear-gradient(#314337,#1d2e25);color:var(--gold)}
@@ -78,7 +78,7 @@ are retired only from the elements this system explicitly owns.
 [data-nl-v3-role=control]{
  box-sizing:border-box;color:var(--ink);font:600 13px/1.2 var(--body);text-shadow:none;border:1px solid #62725c;
  background:linear-gradient(#344b3b,#263b31);border-radius:4px;box-shadow:inset 0 1px #e2d5ad15;cursor:pointer;
- transition:background-color .12s ease,border-color .12s ease,color .12s ease;
+ transition:background-color var(--ui-fast) var(--ui-ease),border-color var(--ui-fast) var(--ui-ease),color var(--ui-fast) var(--ui-ease);
 }
 [data-nl-v3-role=control]:is(.selected,[aria-pressed=true]),.nlh-hero-actions button[data-nl-v3-role=control]:first-child,.nlux-city-manage[data-nl-v3-role=control]{
  color:#14231c;border-color:#e0c68a;background:linear-gradient(#e1c88d,#b49860);box-shadow:inset 0 1px #ffeed2aa;
@@ -115,3 +115,26 @@ are retired only from the elements this system explicitly owns.
 [data-nl-v3-role=guide-host]{grid-area:3/1/4/3;display:flex;align-items:stretch;min-height:0;min-width:0;position:relative;z-index:16;background:#20352a;border:1px solid var(--line);padding:0;color:var(--ink)}
 [data-nl-v3-role=guide]{background:#20352a;border:0;color:var(--ink);box-shadow:none}
 @media(prefers-reduced-motion:reduce){[data-nl-v3-role=control]{transition:none}}
+
+/* Native inventory: preserve tier art and actual layout; retire duplicate
+   chrome paint rather than overlay the existing controls. */
+[data-nl-v3-role=inventory]{background:linear-gradient(135deg,var(--ui-panel),var(--ui-bg));color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:var(--ui-radius);font:13px/1.35 var(--ui-body)}
+[data-nl-v3-role=inventory-surface]{background:var(--ui-panel);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:var(--ui-radius)}
+[data-nl-v3-role=inventory-detail]{background:linear-gradient(120deg,var(--ui-surface),var(--ui-panel));color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:var(--ui-radius)}
+[data-nl-v3-role=inventory-heading]{font:600 23px/1.12 var(--ui-display);color:var(--ui-accent);text-shadow:none}
+[data-nl-v3-role=inventory-control],[data-nl-v3-role=hud-control]{background:linear-gradient(var(--ui-surface),var(--ui-panel));color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:var(--ui-radius);font:600 12px/1.2 var(--ui-body);text-shadow:none;box-shadow:none}
+[data-nl-v3-role=inventory-control]:is([aria-pressed=true],[data-nli-action=buy],[data-nli-action=equip]),[data-nl-v3-role=hud-control]:is(.active,[aria-pressed=true]){background:var(--ui-primary);color:var(--ui-primary-ink);border-color:var(--ui-accent)}
+[data-nl-v3-role=inventory-control]:disabled,[data-nl-v3-role=hud-control]:disabled{opacity:.5}
+[data-nl-v3-role=inventory-control]:focus-visible,[data-nl-v3-role=hud-control]:focus-visible,[data-nl-v3-role=hud-commander]:focus-visible{outline:var(--ui-focus);outline-offset:-2px}
+[data-nl-v3-role=inventory-tile],[data-nl-v3-role=inventory-label]{font:600 11px/1.15 var(--ui-body)}
+/* Battle geometry and renderer untouched. A low-contrast common chrome and
+   meaningful faction accents keep portraits, bars, targets and VFX readable. */
+[data-nl-v3-role=hud-chrome]{background:var(--ui-bg);border:1px solid var(--ui-edge);color:var(--ui-text);box-shadow:none}
+[data-nl-v3-role=hud-commander]{background:linear-gradient(135deg,#253e36,#142822);border:1px solid #6e9c82;border-radius:3px;color:var(--ui-text);font:600 11px/1.12 var(--ui-body);box-shadow:none}
+.enemy [data-nl-v3-role=hud-commander]{background:linear-gradient(135deg,#492e2c,#2d201f);border-color:#b78070}
+[data-nl-v3-role=hud-commander][aria-pressed=true],[data-nl-v3-role=hud-commander][data-nlux-acting=true]{outline:2px solid var(--ui-accent);outline-offset:-2px}
+[data-nl-v3-role=hud-commander].nl-battle-card-fallen{opacity:.48}
+[data-nl-v3-role=hud-name]{font:600 11px/1.1 var(--ui-body)}
+[data-nl-v3-role=hud-round]{background:var(--ui-panel);color:var(--ui-accent);border:1px solid var(--ui-accent);border-radius:3px;font:600 15px/1.1 var(--ui-number)}
+[data-nl-v3-role=hud-inspector]{background:linear-gradient(115deg,#1b302bed,#162421fa);color:var(--ui-text);border:1px solid var(--ui-accent);border-radius:4px;box-shadow:0 5px 16px #0009;font:13px/1.35 var(--ui-body)}
+[data-nl-v3-role=hud-receipt]{background:var(--ui-panel);color:var(--ui-text);border:1px solid var(--ui-edge);font:12px/1.25 var(--ui-body);box-shadow:none}

@@ -2,7 +2,7 @@ name: NGOA LONG V2 — Professional native UI reconstruction
 on:
   push:
     branches: [engine-v2/open-source-mastery]
-    paths: ['engine-v2/art-direction/**','.github/workflows/ngoalong-art-direction.yml']
+    paths: ['engine-v2/art-direction/**','tools/ui-studio/hybrid-native/ui-system.*','.github/workflows/ngoalong-art-direction.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,7 +42,8 @@ jobs:
           PY
       - name: Existing controller — package retained R2 and capture native screens
         run: |
-          python -m pip install playwright==1.66.1 tinycss2==1.4.0
+          python -m pip install playwright==1.66.1 tinycss2==1.4.0 'fonttools[woff]==4.56.0'
+          python tools/ui-studio/hybrid-native/prepare-font-audition.py
           python engine-v2/art-direction/professional/ownership.py
           python -m playwright install --with-deps chromium
           python tools/luna/final/production.py v2-art retained-r2/web ad-web ad-evidence

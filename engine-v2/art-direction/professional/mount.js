@@ -10,17 +10,42 @@ const nlPremiumSkin=(()=>{
  };
  const all=(root,selector,groups,role)=>root.querySelectorAll(selector).forEach(n=>tag(n,groups,role));
  const clear=()=>{for(const node of owned){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}owned.clear();};
+ function paintBattle(root){
+  if(!root||!root.classList.contains('nl-side-battle-cards'))return;
+  // Only existing HUD containers: NEVER own canvas, its wrapper geometry,
+  // portrait images, team health tracks, native hit cells or effect chips.
+  all(root,'.battle-head,.battle-footer','paint','hud-chrome');
+  all(root,'.bt-unit-inspector','paint text','hud-inspector');
+  all(root,'.bt-action-receipt','paint text','hud-receipt');
+  all(root,'.battle-tools button,.bt-close,.bt-ce-history-button','paint text','hud-control');
+  all(root,'.nl-battle-hero-tile','paint text','hud-commander');
+  all(root,'.nl-battle-hero-tile small','text','hud-name');
+  all(root,'.nlux-round','paint text','hud-round');
+ }
  function mount(){
   clear();
   if(!matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches)return;
   const hero=document.querySelector('#view .nlh-root[data-premium-system="hero"][data-nlux-rebuild="heroes-r2"]:not(.nl-pane-hidden)');
   const city=app.dataset.nlScreen==='city'&&app.dataset.nluxCityMode==='map'?document.querySelector('#view .rc-v3-city[data-nlux-city-design="r4"]:not(.nl-pane-hidden)'):null;
-  if(!hero&&!city)return;
+  const equipment=Array.from(document.querySelectorAll('#view .nli-panel[data-d09-armory]')).find(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0);
+  const battleRoot=document.querySelector('#battle-mount .battle-window.nl-side-battle-cards');
+  if(!hero&&!city&&!equipment&&!battleRoot)return;
   tag(app,'paint text','shell');
   tag(document.getElementById('view'),'paint','view');
   all(app,'.topbar,#rc-bottom-dock,#nl-screen-toolbar','paint text','chrome');
   all(app,'.topbar .res,.topbar #save,#rc-bottom-dock .nav,#nl-screen-toolbar button,#nl-screen-toolbar select','paint text','chrome-action');
   all(app,'.topbar .res b,#rc-bottom-dock .nav b,#nl-screen-title,#nl-screen-caption','text paint','chrome-label');
+  if(equipment){
+   // Retain D09 geometry, rarity textures, seven native slots, filter and actions.
+   tag(equipment,'paint text','inventory');
+   all(equipment,'.d09-inspector,.d09-filter-rail,.d09-roster,.nli-switch','paint','inventory-surface');
+   all(equipment,'.d09-inspector .nli-gear[data-d09-selected="1"]','paint','inventory-detail');
+   all(equipment,'.nli-heading h2','paint text','inventory-heading');
+   all(equipment,'.nli-tabs button,.nli-switch button,.nli-buttons button,[data-nli-action="buy"],[data-nli-action="equip"],[data-nli-action="unequip"]','paint text','inventory-control');
+   all(equipment,'.d09-tile[data-d09-select]','text','inventory-tile');
+   all(equipment,'.d09-tile small,.d09-tile b','text','inventory-label');
+  }
+  if(battleRoot)paintBattle(battleRoot);
   if(hero){
    tag(hero,'paint geometry text','hero');
    all(hero,':scope>.rc-v3-system-dock','paint geometry text','hero-nav');
@@ -58,5 +83,5 @@ const nlPremiumSkin=(()=>{
    const guide=city.querySelector('#nl-player-guide');tag(guide,'paint text','guide');
   }
  }
- return {mount,clear};
+ return {mount,clear,paintBattle};
 })();

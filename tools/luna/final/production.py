@@ -75,7 +75,8 @@ def v2_scope(paths):
     # Existing V3 controller routes V2 without invoking V1 generators.
     active=[x for x in paths if not x.startswith(('docs/','.agents/','tools/luna/final/')) and x not in ('AGENTS.md','README.md')]
     if not active:return 'control'
-    if all(x.startswith(V2_ART_PREFIX) or x==V2_ART_WORKFLOW for x in active):return 'v2-art'
+    shared={'tools/ui-studio/hybrid-native/ui-system.css','tools/ui-studio/hybrid-native/ui-system.js','.github/workflows/hybrid-native-studio.yml'}
+    if all(x.startswith(V2_ART_PREFIX) or x==V2_ART_WORKFLOW or x in shared for x in active) and any(x.startswith(V2_ART_PREFIX) or x==V2_ART_WORKFLOW or x.endswith(('ui-system.css','ui-system.js')) for x in active):return 'v2-art'
     if all(x.startswith(V2_STUDIO_PREFIX) or x==V2_STUDIO_WORKFLOW for x in active):return 'v2-studio'
     return 'v2-explicit'
 def current_branch():

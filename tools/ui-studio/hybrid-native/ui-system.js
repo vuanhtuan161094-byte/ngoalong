@@ -16,7 +16,7 @@ const assets=Object.freeze({iconSource:"../../../assets/ngoalong/ui/royal-crimso
 const icon=id=>'<svg class="jy-icon" aria-hidden="true" viewBox="0 0 48 48"><use href="'+assets.iconSource+'#rc-ico-'+id+'"></use></svg>';
 const escape=s=>String(s??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function mount(host,stage,view){
- let sound=false,audio=null,busy=false,context=null,tipTarget=null,opener=null;
+ let sound=false,audio=null,busy=false,context=null,tipTarget=null,opener=null,pointerBlocked=false,lastPoint=null,blockedPoint=null;
  const events=[],push=(type,data={})=>{events.push({type,...data});if(events.length>80)events.shift()};
  const tip=document.createElement("div");tip.id="nl-ui-shared-tip";tip.className="nl-ui-tip";tip.hidden=true;tip.role="tooltip";host.append(tip);
  const dialog=document.createElement("dialog");dialog.className="nl-ui-dialog";dialog.dataset.uiFamily="decision-first";dialog.setAttribute("aria-labelledby","nl-ui-dialog-title");
@@ -28,12 +28,26 @@ function mount(host,stage,view){
   const r=target.getBoundingClientRect(),t=tip.getBoundingClientRect(),w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
   const above=r.top-t.height-9;tip.style.left=Math.max(8,Math.min(r.left,w-t.width-8))+"px";tip.style.top=Math.max(8,Math.min(above>=8?above:r.bottom+9,h-t.height-8))+"px";
  }
- host.addEventListener("pointerover",ev=>{const el=ev.target.closest("[data-ui-tip]");if(el&&el!==tipTarget)showTip(el)});
+ // A DOM replacement can synthesize pointerover without a user's movement.
+ // After a click/navigation only a new physical pointer position re-arms hover.
+ const blockHover=()=>{pointerBlocked=true;blockedPoint=lastPoint&&{...lastPoint};hideTip()};
+ const notePoint=ev=>{lastPoint={x:ev.clientX,y:ev.clientY}};
+ function hover(ev){
+  notePoint(ev);
+  if(pointerBlocked){
+   if(!blockedPoint){blockedPoint={...lastPoint};return}
+   if(ev.type!=="pointermove"||Math.abs(lastPoint.x-blockedPoint.x)+Math.abs(lastPoint.y-blockedPoint.y)<2)return;
+   pointerBlocked=false;
+  }
+  const el=ev.target.closest("[data-ui-tip]");if(el&&el!==tipTarget)showTip(el);
+ }
+ host.addEventListener("pointerover",hover);
+ host.addEventListener("pointermove",hover);
  host.addEventListener("pointerout",ev=>{if(tipTarget&&!tipTarget.contains(ev.relatedTarget)&&document.activeElement!==tipTarget)hideTip()});
- host.addEventListener("focusin",ev=>{const el=ev.target.closest("[data-ui-tip]");if(el)showTip(el);else hideTip()});
+ host.addEventListener("focusin",ev=>{const el=ev.target.closest("[data-ui-tip]");if(el&&(!pointerBlocked||!el.matches(":hover")||el.matches(":focus-visible")))showTip(el);else hideTip()});
  host.addEventListener("focusout",ev=>{if(tipTarget===ev.target)hideTip()});
- host.addEventListener("keydown",ev=>{if(ev.key==="Escape")hideTip()});
- host.addEventListener("pointerdown",hideTip,true);
+ host.addEventListener("keydown",ev=>{if(ev.key==="Escape")blockHover();else if(ev.key==="Tab")pointerBlocked=false});
+ host.addEventListener("pointerdown",ev=>{notePoint(ev);blockHover()},true);
  // The projection replaces DOM nodes after native selection; never keep a
  // floating label for a detached or superseded item.
  new MutationObserver(()=>{if(tipTarget&&!tipTarget.isConnected)hideTip()}).observe(stage,{childList:true,subtree:true});
@@ -41,7 +55,7 @@ function mount(host,stage,view){
  new ResizeObserver(resize).observe(view);resize();
  function setRoute(r){hideTip();stage.dataset.uiFamily=screenFamily[routeIds[r]]||"progression-first";stage.dataset.uiScreen=routeIds[r]||"";push("route",{route:r,family:stage.dataset.uiFamily})}
  function tone(kind){if(!sound)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type="sine";o.frequency.setValueAtTime(kind==="confirm"?660:440,t);v.gain.setValueAtTime(.035,t);v.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+.13)}catch(_){}}
- async function exclusive(fn,onError){if(busy)return false;busy=true;host.setAttribute("aria-busy","true");hideTip();try{await fn();return true}catch(err){onError(err);return false}finally{hideTip();busy=false;host.setAttribute("aria-busy","false")}}
+ async function exclusive(fn,onError){if(busy)return false;busy=true;host.setAttribute("aria-busy","true");blockHover();try{await fn();return true}catch(err){onError(err);return false}finally{blockHover();busy=false;host.setAttribute("aria-busy","false")}}
  function handoff(value){context=value?Object.freeze({...value}):null;push(value?"handoff":"return",value||{});hideTip()}
  function confirm(title,description){hideTip();opener=document.activeElement;dialog.querySelector("h2").textContent=title;dialog.querySelector("p").textContent=description;dialog.showModal();push("dialog-open");return new Promise(resolve=>{const ac=new AbortController();const finish=v=>{if(!dialog.open)return;ac.abort();dialog.close();opener?.focus({preventScroll:true});hideTip();push("dialog-close",{confirmed:v});resolve(v)};dialog.querySelector("[data-ui-confirm]").addEventListener("click",()=>finish(true),{signal:ac.signal});dialog.querySelector("[data-ui-cancel]").addEventListener("click",()=>finish(false),{signal:ac.signal});dialog.addEventListener("cancel",e=>{e.preventDefault();finish(false)},{signal:ac.signal})})}
  return {setRoute,resize,hideTip,confirm,exclusive,handoff,tone,setSound:v=>sound=!!v,get context(){return context},get busy(){return busy},receipt:()=>({screen:stage.dataset.uiScreen,family:stage.dataset.uiFamily,events:events.slice(),context})};
