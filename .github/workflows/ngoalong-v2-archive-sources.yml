@@ -1,8 +1,8 @@
-name: NGOA LONG V2 — historical source archive transfer
+name: NGOA LONG V2 — repository maintenance
 on:
   push:
     branches: [engine-v2/open-source-mastery]
-    paths: ['engine-v2/maintenance/archive_sources.py','.github/workflows/ngoalong-v2-archive-sources.yml']
+    paths: ['engine-v2/maintenance/dedupe_artifacts.py']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   archive:
-    if: github.ref == 'refs/heads/engine-v2/open-source-mastery'
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -28,3 +28,29 @@ jobs:
           path: source-transfer/
           retention-days: 3
           if-no-files-found: error
+  exact-duplicate-cleanup:
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && github.event_name == 'push'
+    permissions:
+      contents: read
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check branch consumers and exact duplicate sibling; remove only redundant candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python engine-v2/maintenance/dedupe_artifacts.py duplicate-cleanup-receipt.json
+      - name: Retain maintenance receipt only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-v2-exact-duplicate-cleanup-${{ github.sha }}
+          path: duplicate-cleanup-receipt.json
+          retention-days: 14
+          if-no-files-found: warn

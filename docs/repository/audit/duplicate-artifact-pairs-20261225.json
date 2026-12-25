@@ -1,0 +1,272 @@
+{
+  "classification": "EXACT_DUPLICATE_CANDIDATES_ONLY",
+  "sourceInventory": "artifacts-20261225.csv",
+  "pairs": [
+    {
+      "digest": "sha256:95c2a51659ef2065eac78744a0aef6bffd25816a99838384dba3de213c3d3ce5",
+      "keep": {
+        "id": 15807231912,
+        "name": "d-final-one-game-fb446ed8f029dcc1a86e005b15decda4d4653cca",
+        "bytes": 43575978,
+        "expires": "2027-03-04T03:40:06Z",
+        "run": 47260879076,
+        "head": "fb446ed8f029dcc1a86e005b15decda4d4653cca"
+      },
+      "candidate": {
+        "id": 15807140422,
+        "name": "d-final-playable-candidate-fb446ed8f029dcc1a86e005b15decda4d4653cca",
+        "bytes": 43575978,
+        "expires": "2027-03-04T03:40:06Z",
+        "run": 47260879076,
+        "head": "fb446ed8f029dcc1a86e005b15decda4d4653cca"
+      }
+    },
+    {
+      "digest": "sha256:770cfd432a0693fb34478366d94b7ace17fb27dca0852e6ba3cea003e8ce4760",
+      "keep": {
+        "id": 15805978008,
+        "name": "d-final-one-game-a988bdc2c4f5c78e087f74bb6a7f0f970f7460db",
+        "bytes": 43574784,
+        "expires": "2027-03-04T03:20:21Z",
+        "run": 47258419154,
+        "head": "a988bdc2c4f5c78e087f74bb6a7f0f970f7460db"
+      },
+      "candidate": {
+        "id": 15805529959,
+        "name": "d-final-playable-candidate-a988bdc2c4f5c78e087f74bb6a7f0f970f7460db",
+        "bytes": 43574784,
+        "expires": "2027-03-04T03:20:21Z",
+        "run": 47258419154,
+        "head": "a988bdc2c4f5c78e087f74bb6a7f0f970f7460db"
+      }
+    },
+    {
+      "digest": "sha256:608381548b234bdcf8340e4b94296e784250b0b376049fbe2cd8dd3d379f4495",
+      "keep": {
+        "id": 15803844349,
+        "name": "d-final-one-game-2a219eeaafb3245b709a1d1589bd6d59036e14db",
+        "bytes": 43573931,
+        "expires": "2027-03-04T02:50:26Z",
+        "run": 47254667291,
+        "head": "2a219eeaafb3245b709a1d1589bd6d59036e14db"
+      },
+      "candidate": {
+        "id": 15802673725,
+        "name": "d-final-playable-candidate-2a219eeaafb3245b709a1d1589bd6d59036e14db",
+        "bytes": 43573931,
+        "expires": "2027-03-04T02:50:26Z",
+        "run": 47254667291,
+        "head": "2a219eeaafb3245b709a1d1589bd6d59036e14db"
+      }
+    },
+    {
+      "digest": "sha256:2c9b9aa6f63a4f43ebca50970d492de104aad1dbc4219bebb63745fdb3305210",
+      "keep": {
+        "id": 15802496657,
+        "name": "d-final-one-game-cd06c0c3dc68421494c5edfe6ed4a5c25a1809cc",
+        "bytes": 43573931,
+        "expires": "2027-03-04T02:21:53Z",
+        "run": 47250996674,
+        "head": "cd06c0c3dc68421494c5edfe6ed4a5c25a1809cc"
+      },
+      "candidate": {
+        "id": 15802550278,
+        "name": "d-final-playable-candidate-cd06c0c3dc68421494c5edfe6ed4a5c25a1809cc",
+        "bytes": 43573931,
+        "expires": "2027-03-04T02:21:53Z",
+        "run": 47250996674,
+        "head": "cd06c0c3dc68421494c5edfe6ed4a5c25a1809cc"
+      }
+    },
+    {
+      "digest": "sha256:6a12a19d9191ecac1c976bc817f3bea45a9c9407b00171b9ccb8c4bbbcfc7e9d",
+      "keep": {
+        "id": 15798151868,
+        "name": "d-final-one-game-6aeb1c49a7a2b2bffd0daaffa9730ce166fe21f1",
+        "bytes": 43573720,
+        "expires": "2027-03-04T01:56:09Z",
+        "run": 47247642346,
+        "head": "6aeb1c49a7a2b2bffd0daaffa9730ce166fe21f1"
+      },
+      "candidate": {
+        "id": 15793892998,
+        "name": "d-final-playable-candidate-6aeb1c49a7a2b2bffd0daaffa9730ce166fe21f1",
+        "bytes": 43573720,
+        "expires": "2027-03-04T01:56:09Z",
+        "run": 47247642346,
+        "head": "6aeb1c49a7a2b2bffd0daaffa9730ce166fe21f1"
+      }
+    },
+    {
+      "digest": "sha256:369bd276eebec2709347b22fc143c4427f43ba8e20035cfc070fbbbd046147aa",
+      "keep": {
+        "id": 15792054272,
+        "name": "d-final-one-game-1036044b40d30351adda721b01885043a5beaeaa",
+        "bytes": 43573318,
+        "expires": "2027-03-04T01:28:37Z",
+        "run": 47243785019,
+        "head": "1036044b40d30351adda721b01885043a5beaeaa"
+      },
+      "candidate": {
+        "id": 15793735652,
+        "name": "d-final-playable-candidate-1036044b40d30351adda721b01885043a5beaeaa",
+        "bytes": 43573318,
+        "expires": "2027-03-04T01:28:37Z",
+        "run": 47243785019,
+        "head": "1036044b40d30351adda721b01885043a5beaeaa"
+      }
+    },
+    {
+      "digest": "sha256:3c54f8b073823ad0aba2da3c78e0cdc1c1b3733292fdd7490c15198ac155513b",
+      "keep": {
+        "id": 15785639883,
+        "name": "d-final-one-game-7887c54f468a8af509350abd3f79d6107488c306",
+        "bytes": 43572976,
+        "expires": "2027-03-03T23:29:39Z",
+        "run": 47227822537,
+        "head": "7887c54f468a8af509350abd3f79d6107488c306"
+      },
+      "candidate": {
+        "id": 15785841004,
+        "name": "d-final-playable-candidate-7887c54f468a8af509350abd3f79d6107488c306",
+        "bytes": 43572976,
+        "expires": "2027-03-03T23:29:39Z",
+        "run": 47227822537,
+        "head": "7887c54f468a8af509350abd3f79d6107488c306"
+      }
+    },
+    {
+      "digest": "sha256:921156977c262c0431f9cfe80ac1fc513f0295ded33add7176edda4069929279",
+      "keep": {
+        "id": 15758358993,
+        "name": "d-final-one-game-07e3b48c93b48167e3908bbf99a0c1058983691c",
+        "bytes": 43554417,
+        "expires": "2027-03-03T18:03:33Z",
+        "run": 47169448534,
+        "head": "07e3b48c93b48167e3908bbf99a0c1058983691c"
+      },
+      "candidate": {
+        "id": 15756972752,
+        "name": "d-final-playable-candidate-07e3b48c93b48167e3908bbf99a0c1058983691c",
+        "bytes": 43554417,
+        "expires": "2027-03-03T18:03:33Z",
+        "run": 47169448534,
+        "head": "07e3b48c93b48167e3908bbf99a0c1058983691c"
+      }
+    },
+    {
+      "digest": "sha256:7ff894ab06560735b9ce786a75d7c6f5701c460aaa1f925b11a403b1150715a4",
+      "keep": {
+        "id": 15757645463,
+        "name": "d-final-one-game-be479c5154ef038af05721d0ba075493d9b4bd68",
+        "bytes": 43554417,
+        "expires": "2027-03-03T17:44:43Z",
+        "run": 47165882010,
+        "head": "be479c5154ef038af05721d0ba075493d9b4bd68"
+      },
+      "candidate": {
+        "id": 15755742536,
+        "name": "d-final-playable-candidate-be479c5154ef038af05721d0ba075493d9b4bd68",
+        "bytes": 43554417,
+        "expires": "2027-03-03T17:44:43Z",
+        "run": 47165882010,
+        "head": "be479c5154ef038af05721d0ba075493d9b4bd68"
+      }
+    },
+    {
+      "digest": "sha256:c277fff9da329293a236f3f32b86950720328cbe68f3dd1cea3c03435cd5ecf8",
+      "keep": {
+        "id": 15754356635,
+        "name": "d-final-one-game-b3858ba2215bcf578339c6be45187bf38377d1c2",
+        "bytes": 43554417,
+        "expires": "2027-03-03T17:14:50Z",
+        "run": 47160156244,
+        "head": "b3858ba2215bcf578339c6be45187bf38377d1c2"
+      },
+      "candidate": {
+        "id": 15754220447,
+        "name": "d-final-playable-candidate-b3858ba2215bcf578339c6be45187bf38377d1c2",
+        "bytes": 43554417,
+        "expires": "2027-03-03T17:14:50Z",
+        "run": 47160156244,
+        "head": "b3858ba2215bcf578339c6be45187bf38377d1c2"
+      }
+    },
+    {
+      "digest": "sha256:c4b29e2b264da162553786cb98558c700541d3ad07a754072e0b0156ed3f56c0",
+      "keep": {
+        "id": 15748472935,
+        "name": "d-final-one-game-c4789b4775cbb4530622c35f422e02d8e52abd52",
+        "bytes": 42647400,
+        "expires": "2027-03-03T16:02:26Z",
+        "run": 47145803554,
+        "head": "c4789b4775cbb4530622c35f422e02d8e52abd52"
+      },
+      "candidate": {
+        "id": 15745948574,
+        "name": "d-final-playable-candidate-c4789b4775cbb4530622c35f422e02d8e52abd52",
+        "bytes": 42647400,
+        "expires": "2027-03-03T16:02:26Z",
+        "run": 47145803554,
+        "head": "c4789b4775cbb4530622c35f422e02d8e52abd52"
+      }
+    },
+    {
+      "digest": "sha256:e1817d1d2a466e075865915f280dd6584985e490c450893dc034d9e2db64e147",
+      "keep": {
+        "id": 15713603227,
+        "name": "d-final-one-game-7388f09816d74ce52b9e281fa48c0d7217c04f6f",
+        "bytes": 41692163,
+        "expires": "2027-03-03T11:28:07Z",
+        "run": 47096209018,
+        "head": "7388f09816d74ce52b9e281fa48c0d7217c04f6f"
+      },
+      "candidate": {
+        "id": 15712418627,
+        "name": "d-final-playable-candidate-7388f09816d74ce52b9e281fa48c0d7217c04f6f",
+        "bytes": 41692163,
+        "expires": "2027-03-03T11:28:07Z",
+        "run": 47096209018,
+        "head": "7388f09816d74ce52b9e281fa48c0d7217c04f6f"
+      }
+    },
+    {
+      "digest": "sha256:b99b9981a1b5effb00c6d39fc09fdb6c65070711afee37e3e8cebaabfbdc72d4",
+      "keep": {
+        "id": 15713045880,
+        "name": "d-final-one-game-5fca2ddf3a29947d14224aef02d45a5989093d67",
+        "bytes": 41692163,
+        "expires": "2027-03-03T10:56:33Z",
+        "run": 47091045779,
+        "head": "5fca2ddf3a29947d14224aef02d45a5989093d67"
+      },
+      "candidate": {
+        "id": 15710763966,
+        "name": "d-final-playable-candidate-5fca2ddf3a29947d14224aef02d45a5989093d67",
+        "bytes": 41692163,
+        "expires": "2027-03-03T10:56:33Z",
+        "run": 47091045779,
+        "head": "5fca2ddf3a29947d14224aef02d45a5989093d67"
+      }
+    },
+    {
+      "digest": "sha256:be6b1a31f394a2f61392907b1eebe9e5e44bf3fc456935d83ae4c9f713d36f2a",
+      "keep": {
+        "id": 15706394907,
+        "name": "d-final-one-game-f6c8df5c4b8b839c3bb95fda11e4ea0824e7b906",
+        "bytes": 41667834,
+        "expires": "2027-03-03T10:03:21Z",
+        "run": 47082199381,
+        "head": "f6c8df5c4b8b839c3bb95fda11e4ea0824e7b906"
+      },
+      "candidate": {
+        "id": 15707496320,
+        "name": "d-final-playable-candidate-f6c8df5c4b8b839c3bb95fda11e4ea0824e7b906",
+        "bytes": 41667834,
+        "expires": "2027-03-03T10:03:21Z",
+        "run": 47082199381,
+        "head": "f6c8df5c4b8b839c3bb95fda11e4ea0824e7b906"
+      }
+    }
+  ]
+}
