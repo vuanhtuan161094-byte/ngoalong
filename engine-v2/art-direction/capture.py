@@ -37,6 +37,8 @@ def leaf_readout(page, selector):
      for(let t=walker.nextNode();t;t=walker.nextNode()){
        if(!t.textContent.trim())continue;
        const e=t.parentElement,c=getComputedStyle(e);
+       const closed=e.closest('details:not([open])');
+       if(closed&&!e.closest('summary')?.isSameNode(closed.querySelector(':scope>summary')) )continue;
        if(c.display==='none'||c.visibility==='hidden')continue;
        const range=document.createRange();range.selectNodeContents(t);
        const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
@@ -120,6 +122,14 @@ with sync_playwright() as p:
    row["before"]=state(page)
    if city_ok:shot(page,OUT/(label+"-city.png"))
    row["cityLeafText"]=leaf_readout(page,'[data-nl-v3-role=treasury],[data-nl-v3-role=city-command]')
+   more=page.locator('.nlux-city-income-more>summary:visible').first
+   if more.count():
+    more.click(timeout=8000)
+    page.locator('[data-nl-v3-role=treasury]').evaluate("e=>e.scrollTop=e.scrollHeight")
+    shot(page,OUT/"professional-city-income-detail.png")
+    row["cityExpandedLeafText"]=leaf_readout(page,'[data-nl-v3-role=treasury]')
+    more.click(timeout=8000)
+    page.locator('[data-nl-v3-role=treasury]').evaluate("e=>e.scrollTop=0")
    page.locator('.nav[data-tab="heroes"]:visible').first.click(timeout=15000)
    hero=page.locator('.nlh-root[data-premium-system="hero"]:visible');hero.wait_for(timeout=30000)
    hero.locator('.rc-v3-hero-artwell .nlh-hero-art img.nlh-character:visible').first.wait_for(timeout=30000)
@@ -171,6 +181,11 @@ with sync_playwright() as p:
    row["ownedInventory"]={"tiles":gear.locator(".d09-tile").count(),"selected":owned_key,"detail":gear.locator(".d09-inspector").inner_text()}
    shot(page,OUT/"professional-equipment-owned.png")
    row["inventoryLeafText"]=leaf_readout(page,'.d09-inspector .nli-gear[data-d09-selected="1"]')
+   inspector=gear.locator('.d09-inspector')
+   inspector.evaluate("e=>e.scrollTop=e.scrollHeight")
+   shot(page,OUT/"professional-equipment-owned-actions.png")
+   row["inventoryScrolledLeafText"]=leaf_readout(page,'.d09-inspector .nli-gear[data-d09-selected="1"]')
+   inspector.evaluate("e=>e.scrollTop=0")
    gear.locator('[data-nli-shop="1"]').click()
    page.wait_for_function("""()=>{const p=[...document.querySelectorAll('#view .nli-panel[data-d09-armory]')].find(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0);return p?.querySelector('[data-nli-shop="1"]')?.getAttribute('aria-pressed')==='true'&&p.querySelector('.d09-tile[data-d09-select^="id:"]')}""",timeout=15000)
    tile=gear.locator('.d09-tile[data-d09-select^="id:"]').first
