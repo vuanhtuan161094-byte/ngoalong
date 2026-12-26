@@ -326,6 +326,43 @@ for before,after in [
     assert result.count(old)==1,"native presentation binding anchor "+before[:100]
     result=result.replace(old,new,1);edits.append((old,new))
 
+
+# Native forge receipt: a render can create the replacement dialog before
+# e04EquipmentSettled has populated motion. Reuse its existing presentation
+# path for both opening and already-open dialogs. No additional transaction.
+for before,after in [
+    ("e04ItemMotion={key:'uid:'+uid,title,detail,action,level:after.lv,route,inline:!openedDetail,until:performance.now()+3000};",
+     "e04ItemMotion={key:'uid:'+uid,title,detail,action,level:after.lv,route,inline:!openedDetail,receiptId:String(performance.now()),until:performance.now()+(openedDetail?15000:3000),presented:false};"),
+    (" if(dialog?.open)return;\n const key=e04ItemWindow.key;",
+     " if(dialog?.open){e04PresentNativeReceipt(dialog,e04ItemWindow.key);return;}\n const key=e04ItemWindow.key;"),
+    (" if(e04ItemMotion?.key===key&&performance.now()<e04ItemMotion.until){\n  dialog.dataset.e04ItemSettled='1';dialog.dataset.nlR4Receipt=String(e04ItemMotion.until);dialog.dataset.nlR4Action=e04ItemMotion.action||'';\n  if(key!=='comparison'){const sparks=document.createElement('div');sparks.className='e04-forge-sparks';sparks.setAttribute('aria-hidden','true');const n=12+3*Number(dialog.dataset.e04EnhanceBand||0);for(let i=0;i<n;i++){const p=document.createElement('i');p.style.setProperty('--a',i*360/n+'deg');p.style.setProperty('--d',i%3*65+'ms');sparks.append(p);}visual.append(sparks);}\n  const banner=document.createElement('div');banner.className='e04-item-settled';banner.setAttribute('role','status');banner.textContent=e04ItemMotion.title+' · '+e04ItemMotion.detail;head.after(banner);\n }",
+     " e04PresentNativeReceipt(dialog,key);"),
+    ("function e04ItemSync(){",
+     """function e04PresentNativeReceipt(dialog,key){
+ const m=e04ItemMotion,now=performance.now();
+ if(!m||m.inline||m.key!==key||now>=m.until)return;
+ if(dialog.dataset.nlR4Receipt===m.receiptId)return;
+ // Only decorate a real refreshed card with the committed resulting level.
+ const card=dialog.querySelector('.nli-gear[data-uid]');
+ if(!card||'uid:'+card.dataset.uid!==key||Number(card.dataset.e04Level)!==Number(m.level))return;
+ const head=dialog.querySelector('.e04-item-dialog-head'),visual=dialog.querySelector('.e04-item-visual');
+ if(!head||!visual)return;
+ dialog.dataset.e04ItemSettled='1';dialog.dataset.nlR4Receipt=m.receiptId;dialog.dataset.nlR4Action=m.action||'';
+ dialog.querySelector('.e04-item-settled')?.remove();visual.querySelector('.e04-forge-sparks')?.remove();
+ if(!m.presented){
+   m.presented=true;m.until=now+3000;
+   const sparks=document.createElement('div');sparks.className='e04-forge-sparks';sparks.setAttribute('aria-hidden','true');
+   const n=12+3*Number(dialog.dataset.e04EnhanceBand||0);for(let i=0;i<n;i++){const p=document.createElement('i');p.style.setProperty('--a',i*360/n+'deg');p.style.setProperty('--d',i%3*65+'ms');sparks.append(p);}visual.append(sparks);
+ }
+ const banner=document.createElement('div');banner.className='e04-item-settled';banner.setAttribute('role','status');banner.textContent=m.title+' · '+m.detail;head.after(banner);
+ if(dialog.open)window.__NL_R4_ATTACH__?.(dialog);
+}
+function e04ItemSync(){""")
+]:
+    old=before.encode();new=after.encode()
+    assert result.count(old)==1,"native forge receipt owner anchor "+before[:100]
+    result=result.replace(old,new,1);edits.append((old,new))
+
 # Exact inverse proves scoped CSS and native presentation-only changes.
 # Original gameplay logic and asset bytes intact.
 restored=result.replace(new_module,module,1).replace(style,b'',1)

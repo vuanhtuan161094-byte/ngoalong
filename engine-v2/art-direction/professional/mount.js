@@ -160,6 +160,10 @@ const nlPremiumSkin=(()=>{
    // retain shared paint. Release the redundant inner surfaces to D09.
    tag(equipment,'paint text','inventory');
    all(equipment,'.d09-inspector','paint','inventory-surface');
+   if(app.dataset.nlScreen==='equipment'){
+    all(equipment,'.d09-shelf','paint','inventory-shelf');
+    all(equipment,'.d09-icon-grid','paint geometry','inventory-grid');
+   }
    all(equipment,'.d09-inspector .nli-gear[data-d09-selected="1"]','paint geometry','inventory-detail');
    all(equipment,'.nli-heading h2','paint text','inventory-heading');
    all(equipment,'.nli-tabs button,.nli-switch button,.nli-buttons button,.nli-pages button,.d09-roster-pager button,[data-nli-action="buy"],[data-nli-action="equip"],[data-nli-action="unequip"]','paint text','inventory-control');
