@@ -16,52 +16,25 @@ def inspect(page,sel):
  return page.locator(sel).evaluate("e=>({box:e.getBoundingClientRect().toJSON(),overflow:getComputedStyle(e).overflow,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth})")
 
 def full_fixture(page):
- # Disposable Save v5, catalog-valid gear and actual native stat calculation.
- # Wallet values are deliberate long-number UI stress inputs, not earned progression.
- return page.evaluate("""()=>{
-   const q=__P2_QA__,g=q.getGame(),ids=['liu','guan','zhang','zhao','huang'];
-   g.roster=ids;g.slots=['guan','zhang','liu','zhao','huang',null,null,null,null];
-   g.cleared=Array.from({length:28},(_,i)=>i+1);
-   g.silver=1234567890;g.grain=987654321;g.iron=123456789;g.reserve=1234567;g.gems=12345678;g.prestige=1234567;
-   g.nlClassicA.merit=123456789;g.nlClassicA.orders=60;
-   g.buildings.palace=12;g.nlCity.levels.nl_city_hall=12;
-   g.nlClassicAdvanced.growth=g.nlClassicAdvanced.growth||{};
-   g.nlClassicWorldA4.rebirth=g.nlClassicWorldA4.rebirth||{};
-   g.heroDevelopment=g.heroDevelopment||{schemaVersion:1,heroes:{},materials:{}};
-   g.heroDevelopment.heroes=g.heroDevelopment.heroes||{};
-   g.heroDevelopment.selectedHero='liu';g.heroDevelopment.selectedSystem='hero';
-   g.items=[];g.gear={};g.itemSeq=1;
-   const equipment=NL_ITEM_CATALOGUE.equipment;
-   const score=r=>Object.values(r.stats||{}).reduce((a,b)=>a+(Number.isFinite(b)?Math.abs(b):0),0);
-   const maxLv=r=>Math.max(1,Number(r.mobileEnhancement?.maxLevel||NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel||1));
-   const slots=['weapon','armor','book','horse','cloak','shield','artifact'];
-   for(const id of ids){
-     g.hero[id]={...(g.hero[id]||{}),level:110,xp:0,troops:1600};
-     g.nlClassicAdvanced.growth[id]={advanced:true};g.nlClassicWorldA4.rebirth[id]=10;
-     g.heroDevelopment.heroes[id]={...(g.heroDevelopment.heroes[id]||{}),skillLevel:10,ancientLevel:5,awakening:{orange:true,gold:true}};
-     g.gear[id]={};
-     for(const slot of slots){
-       const rows=equipment.filter(r=>(r.slot===slot||(slot==='artifact'&&r.slot==='banner'))&&Number(r.requiredLevel||1)<=110).sort((a,b)=>score(b)-score(a));
-       if(!rows.length)throw Error('No catalogue entry for '+slot);
-       const row=rows[0],uid=g.itemSeq++;
-       g.items.push({uid,base:row.id,lv:maxLv(row)});g.gear[id][row.slot]=uid;
-     }
-   }
-   // Stock a real paginated bag using catalogue IDs; no invented item names or effects.
-   for(const row of equipment.filter(r=>Number(r.requiredLevel||1)<=110).slice(0,72)){
-     g.items.push({uid:g.itemSeq++,base:row.id,lv:maxLv(row)});
-   }
-   q.setGame(g);
-   const s=q.getGame();
-   return {classification:'DISPOSABLE_CATALOGUE_FULL_LOADOUT_AND_LONG_WALLET_UI_FIXTURE_NOT_EARNED',version:s.version,roster:s.roster,heroLevels:Object.fromEntries(ids.map(id=>[id,s.hero[id].level])),loadouts:Object.fromEntries(ids.map(id=>[id,Object.entries(s.gear[id]||{}).map(([slot,uid])=>({slot,...s.items.find(x=>x.uid===uid)}))])),itemCount:s.items.length,wallet:{silver:s.silver,grain:s.grain,iron:s.iron,gems:s.gems,reserve:s.reserve}};
+ # Reuse canonical FULL_OPTIONS_V1 builder and audit, never reference module-local
+ # catalogue globals from Playwright. Same disposable Save v5 API as qa/nl_full_options.py.
+ page.wait_for_function("()=>typeof window.__NL_ITEM_QA__?.fullOptionsFixture==='function'&&!!window.__NL_CONTENT_C_QA__",timeout=60000)
+ source=page.evaluate("""()=>{
+   const q=__P2_QA__,f=__NL_ITEM_QA__.fullOptionsFixture();
+   q.setGame(f.game);const troop=__NL_ITEM_QA__.fullOptionsTroops();q.setGame(troop.game);
+   q.setGame(__NL_ITEM_QA__.fullOptionsArmyCaps());
+   return {contract:f.contract,troopProfiles:Object.keys(troop.selected).length,eliteAssignments:troop.eliteAssignments};
  }""")
+ audit=page.evaluate("(c)=>__NL_ITEM_QA__.fullOptionsAudit(c)",source["contract"])
+ return {"contract":source["contract"],"audit":audit,"troopProfiles":source["troopProfiles"],"expectedEliteAssignments":source["eliteAssignments"],
+         "wallet":page.evaluate("()=>{const g=__P2_QA__.getGame();return Object.fromEntries(['silver','grain','iron','gold','reserve','gems'].filter(k=>Object.hasOwn(g,k)).map(k=>[k,g[k]]))}")}
 def full_readout(page):
  return page.evaluate("""()=>{
-  const nodes=[...document.querySelectorAll('.nlh-hero-stat[data-hero-stat],.nlh-hero-gear-slot[data-gear-slot]')];
+  const nodes=[...document.querySelectorAll('.nlh-root[data-premium-system="hero"] .nlh-hero-stat,.nlh-root[data-premium-system="hero"] .nlh-hero-gear-slot')].filter(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0);
   return nodes.map(n=>{
     const r=n.getBoundingClientRect();let clip={left:0,top:0,right:innerWidth,bottom:innerHeight};
     for(let a=n.parentElement;a;a=a.parentElement){const c=getComputedStyle(a),b=a.getBoundingClientRect();if(/hidden|clip|auto|scroll/.test(c.overflowX)){clip.left=Math.max(clip.left,b.left);clip.right=Math.min(clip.right,b.right)}if(/hidden|clip|auto|scroll/.test(c.overflowY)){clip.top=Math.max(clip.top,b.top);clip.bottom=Math.min(clip.bottom,b.bottom)}}
-    return {key:n.dataset.heroStat||n.dataset.gearSlot,text:n.innerText,title:n.title,art:!!n.querySelector('img[data-art-item-id]'),fullyInInitialViewport:r.width>0&&r.height>0&&r.left>=clip.left-1&&r.right<=clip.right+1&&r.top>=clip.top-1&&r.bottom<=clip.bottom+1,ownOverflow:n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1};
+    return {kind:n.classList.contains('nlh-hero-stat')?'stat':'gear',key:n.dataset.heroStat||n.dataset.gearSlot||null,text:n.innerText,title:n.title,art:!!n.querySelector('img'),fullyInInitialViewport:r.width>0&&r.height>0&&r.left>=clip.left-1&&r.right<=clip.right+1&&r.top>=clip.top-1&&r.bottom<=clip.bottom+1,ownOverflow:n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1};
   });
  }""")
 
@@ -103,7 +76,8 @@ with sync_playwright() as p:
    page.goto(f"http://127.0.0.1:{server.server_port}/"+("index.html" if label=="baseline" else label+".html"),wait_until="domcontentloaded",timeout=180000)
    page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs",timeout=180000)
    row["fullFixture"]=full_fixture(page)
-   assert row["fullFixture"]["version"]==5 and all(len(v)==7 for v in row["fullFixture"]["loadouts"].values()),row["fullFixture"]
+   assert row["fullFixture"]["audit"]["valid"],row["fullFixture"]["audit"]
+   print("FULL_OPTIONS_FIXTURE "+json.dumps(row["fullFixture"]["audit"],ensure_ascii=False),flush=True)
    # Collect computed evidence before asserting visibility. A layout regression
    # must not prevent the independent hero route from being captured.
    page.locator('[data-nl-v3-role="city"]').wait_for(state="attached",timeout=15000)
@@ -159,11 +133,13 @@ with sync_playwright() as p:
    gear=page.locator('#view .nli-panel[data-d09-armory]:visible').first
    gear.wait_for(timeout=30000)
    gear.locator('[data-nli-shop="0"]').click()
-   owned=gear.locator('.d09-tile[data-d09-select^="uid:"]').first
+   owned=gear.locator('.d09-tile[data-d09-select^="uid:"]:visible').first
    owned.wait_for(timeout=15000)
+   owned_key=owned.get_attribute("data-d09-select")
    owned.click()
+   page.wait_for_function("""key=>!!document.querySelector('.d09-tile[data-d09-selected="1"][data-d09-select="'+key+'"]')""",arg=owned_key)
    page.mouse.move(1270,690)
-   row["ownedInventory"]={"tiles":gear.locator(".d09-tile").count(),"selected":owned.get_attribute("data-d09-select"),"detail":gear.locator(".d09-inspector").inner_text()}
+   row["ownedInventory"]={"tiles":gear.locator(".d09-tile").count(),"selected":owned_key,"detail":gear.locator(".d09-inspector").inner_text()}
    shot(page,OUT/"professional-equipment-owned.png")
    gear.locator('[data-nli-shop="1"]').click()
    page.wait_for_function("""()=>{const p=[...document.querySelectorAll('#view .nli-panel[data-d09-armory]')].find(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0);return p?.querySelector('[data-nli-shop="1"]')?.getAttribute('aria-pressed')==='true'&&p.querySelector('.d09-tile[data-d09-select^="id:"]')}""",timeout=15000)
@@ -176,22 +152,27 @@ with sync_playwright() as p:
    shot(page,OUT/"professional-equipment.png")
    page.wait_for_timeout(750)
    page.locator('.nav[data-tab="campaign"]:visible').first.click()
-   fixture=(ROOT/"qa/nl_player_guide_browser.py").read_text().split('opening=combat.evaluate("""',1)[1].split('""")',1)[0]
-   # Reuse native boss opening without discarding the populated hero build.
-   fixture=fixture.replace("level:60,xp:0,troops:1600","level:g.hero[id].level,xp:g.hero[id].xp,troops:g.hero[id].troops").replace("g.nlClassicWorldA4.rebirth[id]=0","g.nlClassicWorldA4.rebirth[id]=base.nlClassicWorldA4.rebirth[id]").replace("g.silver=1000000;g.grain=1000000;","")
-   opening=page.evaluate(fixture)
-   assert opening and opening["players"]==opening["enemies"]==5,opening
+   # Native boss with the SAME populated full-options build; no replacement roster,
+   # no troop-count override and no invented event. Do not claim a cleared battle.
+   opening=page.evaluate("""()=>{
+     const q=__P2_QA__,g=q.getGame();q.beginBattle(28,'campaign');
+     const b=q.debugBattle();return b?{stage:28,players:b.p.length,enemies:b.e.length,playerIds:b.p.map(u=>u.id),enemyIds:b.e.map(u=>u.id),team:g.slots.filter(Boolean),classification:'FULL_OPTIONS_NATIVE_BOSS_OPENING_QA_ONLY'}:null;
+   }""")
+   assert opening and opening["players"]==5 and opening["enemies"]>0,opening
    page.locator("#battle-canvas:visible").wait_for(timeout=30000)
    page.locator('[data-nl-v3-role="hud-commander"]:visible').first.wait_for(timeout=15000)
    shot(page,OUT/"professional-battle.png")
    page.locator(".nl-battle-hero-side.ally .nl-battle-hero-tile[data-bt-key]").first.click()
    page.locator(".bt-unit-inspector:visible").wait_for(timeout=15000)
    row["battle"]={"fixture":opening,"inspector":page.locator(".bt-unit-inspector").inner_text(),"receipt":page.locator(".bt-action-receipt").inner_text(),"nativeCards":page.locator(".nl-battle-hero-tile").count(),"canvas":inspect(page,"#battle-canvas"),"ownedCanvas":page.locator("#battle-canvas").get_attribute("data-nl-v3-own")}
-   assert row["battle"]["nativeCards"]==10 and row["battle"]["ownedCanvas"] is None
+   assert row["battle"]["nativeCards"]==opening["players"]+opening["enemies"] and row["battle"]["ownedCanvas"] is None
    assert "Binh chủng" in row["battle"]["inspector"] and "Chiến pháp" in row["battle"]["inspector"]
    shot(page,OUT/"professional-battle-inspector.png")
    page.wait_for_timeout(1200)
    row["pageErrors"]=errs;row["assetErrors"]=bad;assert not errs and not bad,(errs,bad)
+   stats=[x for x in row["fullHeroReadout"] if x["kind"]=="stat"]
+   slots=[x for x in row["fullHeroReadout"] if x["kind"]=="gear"]
+   row["fullVisualGeometry"]={"stats":len(stats),"slots":len(slots),"initialClipped":[x for x in stats+slots if not x["fullyInInitialViewport"] or x["ownOverflow"]],"afterScrollClipped":[x for x in row["scrolledHeroReadout"] if not x["fullyInInitialViewport"] or x["ownOverflow"]]}
    row["fullVisualStatus"]="OPEN_OWNER_REVIEW"
    row["status"]="CAPTURED"
   except Exception as e:
