@@ -1,9 +1,10 @@
 /* Existing Studio: canonical semantic candidate tokens, not final art LOCK.
-   One definition shared by component lab and golden screens. Native R2 is untouched. */
+   One definition shared by the lab and native presentation. Retained R2 source is untouched. */
 #professional-lab {
- --ui-bg:#17201f;--ui-surface:#243630;--ui-panel:#192824;
- --ui-text:#f2e8d5;--ui-muted:#bbc8ba;--ui-accent:#d2b78b;--ui-edge:#63776a;
- --ui-primary:#b89b6a;--ui-primary-ink:#17201f;--ui-danger:#e9a18a;--ui-success:#9ac6a4;
+ --ui-bg:#161417;--ui-surface:#39292a;--ui-panel:#282023;
+ --ui-text:#f5e8cf;--ui-muted:#cfbda0;--ui-accent:#e5c487;--ui-edge:#9c7954;
+ --ui-primary:#d6b474;--ui-primary-ink:#211715;--ui-danger:#e9a18a;--ui-success:#9ac6a4;
+ --ui-inset:#211a19;--ui-line:#b798624f;--ui-shadow:0 8px 20px #0008;--ui-disabled:.52;--ui-number-variant:tabular-nums;
  --ui-display:NotoDisplay,Viaoda,"Viaoda Libre",Georgia,serif;--ui-body:BeVietnam,"Be Vietnam Pro",system-ui,sans-serif;--ui-number:Bricolage,BeVietnam,"Be Vietnam Pro",sans-serif;
  --ui-header:68px;--ui-footer:64px;--ui-gap:12px;--ui-pad:24px;--ui-radius:3px;
  --ui-focus:2px solid var(--ui-accent);--ui-fast:120ms;--ui-enter:180ms;--ui-ease:cubic-bezier(.2,.7,.2,1);

@@ -31,11 +31,19 @@ const nlPremiumSkin=(()=>{
   const city=app.dataset.nlScreen==='city'&&app.dataset.nluxCityMode==='map'?document.querySelector('#view .rc-v3-city[data-nlux-city-design="r4"]:not(.nl-pane-hidden)'):null;
   const equipment=Array.from(document.querySelectorAll('#view .nli-panel[data-d09-armory]')).find(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0);
   const battleRoot=document.querySelector('#battle-mount .battle-window.nl-side-battle-cards');
-  if(!hero&&!city&&!equipment&&!battleRoot)return;
+  // Native shell is persistent across all routes, not only four pilots.
+  // Leave non-pilot view backgrounds and scene geometry to native composers.
+  if(!app.classList.contains('nl-rc-v3'))return;
   tag(app,'paint text','shell');
-  tag(document.getElementById('view'),'paint','view');
-  all(app,'.topbar,#rc-bottom-dock,#nl-screen-toolbar','paint text','chrome');
-  all(app,'.topbar .res,.topbar #save,#rc-bottom-dock .nav,#nl-screen-toolbar button,#nl-screen-toolbar select','paint text','chrome-action');
+  const view=document.getElementById('view');
+  if(hero||city||equipment||battleRoot)tag(view,'paint','view');
+  // Existing RC component IDs already identify these non-scene surfaces.
+  // Share material only, never replace art-led stages or target maps.
+  if(view){
+   all(view,'[data-rc-component="campaign-intel"],[data-rc-component="world-command-deck"],[data-rc-component="quest-lane"],[data-rc-component="saved-reports"],[data-rc-component="building-detail-card"],[data-rc-component="native-market-operations"],[data-rc-component="separate-mining-sources"]','paint','management-surface');
+  }
+  all(app,'.topbar,#rc-bottom-dock,#nl-screen-toolbar,#rc-global-menu','paint text','chrome');
+  all(app,'.topbar .res,.topbar #save,#rc-bottom-dock .nav,#rc-global-menu .nav,#nl-screen-toolbar button,#nl-screen-toolbar select','paint text','chrome-action');
   all(app,'.topbar .res b,#rc-bottom-dock .nav b,#nl-screen-title,#nl-screen-caption','text paint','chrome-label');
   for(const el of app.querySelectorAll('.topbar .res'))if(!el.matches('button,a,[tabindex]'))el.tabIndex=0;
   if(hero)for(const el of hero.querySelectorAll('.nlh-hero-stat'))if(!el.hasAttribute('tabindex'))el.tabIndex=0;

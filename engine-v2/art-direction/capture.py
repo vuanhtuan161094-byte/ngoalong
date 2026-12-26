@@ -142,6 +142,13 @@ with sync_playwright() as p:
    page.add_init_script(STUB.replace("__NL_STORE__","{}").removeprefix("<script>").removesuffix("</script>"))
    page.goto(f"http://127.0.0.1:{server.server_port}/"+("index.html" if label=="baseline" else label+".html"),wait_until="domcontentloaded",timeout=180000)
    page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs",timeout=180000)
+   row["freshState"]=state(page)
+   shot(page,OUT/"professional-fresh-city.png")
+   page.locator('.nav[data-tab="heroes"]:visible').first.click(timeout=15000)
+   page.locator('.nlh-root[data-premium-system="hero"]:visible').first.wait_for(timeout=15000)
+   shot(page,OUT/"professional-fresh-hero.png")
+   row["freshGear"] = page.evaluate("""()=>[...document.querySelectorAll('.nlh-hero-gear-slot')].filter(e=>e.getClientRects().length).map(e=>({slot:e.dataset.gearSlot,empty:!!e.querySelector('.nlh-hero-gear-mark'),disabled:e.disabled,name:e.getAttribute('aria-label')}))""")
+   page.locator('.nav[data-tab="city"]:visible').first.click(timeout=15000)
    row["fullFixture"]=full_fixture(page)
    assert row["fullFixture"]["audit"]["valid"],row["fullFixture"]["audit"]
    print("FULL_OPTIONS_FIXTURE "+json.dumps(row["fullFixture"]["audit"],ensure_ascii=False),flush=True)
@@ -293,6 +300,26 @@ with sync_playwright() as p:
    assert row["equipment"]["slots"]==7 and row["equipment"]["owned"]=="inventory",row["equipment"]
    shot(page,OUT/"professional-equipment.png")
    page.wait_for_timeout(750)
+   # Additional actual native routes, in the same full-options journey.
+   # These are representative surfaces, not a claim of 43 contract closure.
+   row["commercialRoutes"]={}
+   for route in ("formation","quests","nation","settings"):
+    nav=page.locator('.nav[data-tab="'+route+'"]:visible').first
+    if not nav.count():
+     row["commercialRoutes"][route]={"status":"OPEN","reason":"no visible native route in current dock"}
+     continue
+    try:
+     nav.click(timeout=10000)
+     page.wait_for_function("r=>document.getElementById('app')?.dataset.nlScreen===r",arg=route,timeout=12000)
+     shot(page,OUT/("professional-route-"+route+".png"))
+     row["commercialRoutes"][route]=page.evaluate("""()=>{
+      const a=document.getElementById('app'),v=document.getElementById('view');
+      const visible=e=>e.getClientRects().length>0;
+      const controls=[...v.querySelectorAll('button,select,input,summary')].filter(visible);
+      return {status:'CAPTURED_REVIEW_OPEN',screen:a.dataset.nlScreen,shell:a.dataset.nlV3Role,ownedChrome:a.querySelectorAll('[data-nl-v3-role=chrome]').length,managementSurfaces:v.querySelectorAll('[data-nl-v3-role=management-surface]').length,controls:controls.length,disabled:controls.filter(e=>e.disabled||e.getAttribute('aria-disabled')==='true').length};
+     }""")
+    except Exception as e:
+     row["commercialRoutes"][route]={"status":"OPEN","error":str(e)}
    page.locator('.nav[data-tab="campaign"]:visible').first.click()
    # Native boss with the SAME populated full-options build; no replacement roster,
    # no troop-count override and no invented event. Do not claim a cleared battle.

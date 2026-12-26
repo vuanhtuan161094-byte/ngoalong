@@ -142,7 +142,7 @@ are retired only from the elements this system explicitly owns.
 
 /* Royal Crimson / lacquer, antique bronze and warm parchment. Art dominates,
    labels are subordinate, exact numeric values remain readable. No new assets. */
-[data-nl-v3-role=shell]{--ink:#f5e8cf;--muted:#cfbda0;--gold:#e5c487;--line:#b798624f;--inset:#211a19;--surface:#352321;--raised:#442928;--ground:#151315;--ui-bg:#161417;--ui-panel:#282023;--ui-surface:#39292a;--ui-text:#f5e8cf;--ui-muted:#cfbda0;--ui-edge:#9c7954;--ui-accent:#e5c487;--ui-primary:#d6b474;--ui-primary-ink:#211715;background:#181418;color:var(--ink)}
+[data-nl-v3-role=shell]{--line:var(--ui-line);--inset:var(--ui-inset);background:var(--ui-bg);color:var(--ink)}
 [data-nl-v3-role=chrome]{background:linear-gradient(180deg,#321d21,#161418 87%);border-bottom:1px solid #b69860;box-shadow:0 4px 12px #0009}
 [data-nl-v3-role=chrome-action]{min-width:0;max-width:100%;background:transparent;color:#e4d3ba;border-radius:0}
 [data-nl-v3-role=chrome-action].active{background:linear-gradient(0deg,#67292b,#2c1b20);border-bottom:2px solid #e5c487;color:#ffe6b6}
@@ -201,7 +201,7 @@ are retired only from the elements this system explicitly owns.
 [data-nl-v3-role=city-command] .nlux-city-tasks h4{grid-column:1/-1}
 [data-nl-v3-role=city-command] .nlux-city-tasks button{min-width:0!important;padding:4px 2px!important;min-height:42px!important;font-size:11px;white-space:normal;overflow-wrap:anywhere}
 [data-nl-v3-role=guide-host],[data-nl-v3-role=guide]{background:#342025;color:#f4e0b8;border-color:#9c7954}
-[data-nl-v3-role=inventory]{--ui-bg:#191518;--ui-panel:#282023;--ui-surface:#40292b;--ui-edge:#a58151;--ui-accent:#e7c78d;background:linear-gradient(130deg,#322023,#171519);border-radius:0}
+[data-nl-v3-role=inventory]{background:linear-gradient(130deg,var(--ui-surface),var(--ui-bg));border-radius:0}
 [data-nl-v3-role=inventory-surface]{background:#221b1e;border-radius:0}
 [data-nl-v3-role=inventory-detail]{display:grid;grid-template-columns:minmax(82px,.42fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr auto;align-items:start;gap:6px 10px;min-height:100%;height:auto;max-height:none;overflow:visible;padding:8px;background:radial-gradient(ellipse at 15% 12%,#c18c5440,transparent 45%),linear-gradient(135deg,#382528,#1c171b);border:0;border-radius:0}
 [data-nl-v3-role=inventory-detail]>.nli-icon{grid-column:1;grid-row:1/4;width:100%;height:auto;max-height:132px;min-height:90px;object-fit:contain;align-self:center;filter:drop-shadow(0 5px 10px #0008)}
@@ -537,3 +537,36 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
 #app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=gear-slot]:is([data-d09-tier="3"],[data-d09-tier="4"]){box-shadow:inset 0 0 12px color-mix(in srgb,var(--e04-quality-color,#eab65f) 35%,transparent)!important}
 #app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=gear-slot]:is([data-e04-enhance-band="3"],[data-e04-enhance-band="4"])>img{filter:drop-shadow(0 0 5px var(--e04-quality-color,#ffce70)) drop-shadow(0 3px 4px #0009)!important}
 #app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=gear-slot]:is(:hover,:focus-visible){outline:2px solid var(--e04-quality-color,#e9c88b)!important;outline-offset:-2px!important}
+
+/* Commercial shared family components. Existing native composition owns
+   layout and state. This is the same shell/material on all native routes. */
+[data-nl-v3-role=management-surface]{
+ color:var(--ui-text);background:var(--imperial-lacquer) center/100% 100% no-repeat;
+ border:1px solid var(--ui-edge);border-radius:var(--ui-radius);
+ box-shadow:var(--ui-shadow);
+}
+[data-nl-v3-role=management-surface] :is(h2,h3,h4){
+ font-family:var(--ui-display);color:var(--ui-accent);
+}
+[data-nl-v3-role=management-surface] :is(output,input[type=number]){
+ font-variant-numeric:var(--ui-number-variant);color:var(--ui-text);
+}
+#app[data-nl-v3-role=shell] #rc-global-menu [data-nl-v3-role=chrome-action]{
+ background:var(--imperial-plaque) center/100% 100% no-repeat;
+ color:var(--ui-text);border:1px solid transparent;
+}
+#app[data-nl-v3-role=shell] #rc-global-menu [data-nl-v3-role=chrome-action]:is(.active,[aria-current=page]){
+ color:var(--ui-primary-ink);background:var(--ui-primary);
+}
+#app[data-nl-v3-role=shell] :is(button,select,input,summary,[tabindex]):focus-visible{
+ outline:var(--ui-focus);outline-offset:-2px;
+}
+#app[data-nl-v3-role=shell] :is([data-nl-v3-role=control],[data-nl-v3-role=chrome-action],[data-nl-v3-role=inventory-control]):is(:disabled,[aria-disabled=true]){
+ opacity:var(--ui-disabled);cursor:default;
+}
+#app[data-nl-v3-role=shell] :is([data-nl-v3-role=control],[data-nl-v3-role=chrome-action],[data-nl-v3-role=inventory-control]):not(:disabled):not([aria-disabled=true]){
+ transition:color var(--ui-fast) var(--ui-ease),border-color var(--ui-fast) var(--ui-ease),box-shadow var(--ui-fast) var(--ui-ease);
+}
+@media(prefers-reduced-motion:reduce){
+ #app[data-nl-v3-role=shell] :is([data-nl-v3-role=control],[data-nl-v3-role=chrome-action],[data-nl-v3-role=inventory-control]){transition:none}
+}
