@@ -143,6 +143,37 @@ for before,after in native_tooltip_patches:
     old=before.encode("utf-8");new=after.encode("utf-8")
     assert result.count(old)==1,"native tooltip source anchor "+before[:120]
     result=result.replace(old,new,1);edits.append((old,new))
+# Native SYS09/11/12/13: existing modal focus, D09 selection feedback,
+# and native audio owner only. Reversible, no new controller or transactions.
+for before,after in [
+  [
+    "    ev.preventDefault();ev.stopPropagation();nlItemSelected.d09Key=tile.dataset.d09Select;\n    nlItemSelected.previewUid=tile.dataset.uid||null;d08Close();nlItemRefreshEquipmentPanel();return;",
+    "    ev.preventDefault();ev.stopPropagation();const previous=nlItemSelected.d09Key;\n    nlItemSelected.d09Key=tile.dataset.d09Select;\n    nlItemSelected.previewUid=tile.dataset.uid||null;d08Close();nlItemRefreshEquipmentPanel();\n    // Presentation feedback follows the actual selection owner, not a fake grant.\n    const selected=[...document.querySelectorAll('#view .d09-tile[data-d09-selected=\"1\"]')].find(n=>n.dataset.d09Select===nlItemSelected.d09Key&&n.getClientRects().length);\n    if(selected&&previous!==nlItemSelected.d09Key){\n      selected.dataset.nlSelectionFeedback='committed-selection';\n      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)selected.animate([{boxShadow:'inset 0 0 0 2px #ffe3a8,0 0 14px #d9ae6c99'},{boxShadow:'inset 0 0 0 1px #d1a66c,0 0 0 #d9ae6c00'}],{duration:320,easing:'ease-out'});\n    }\n    return;"
+  ],
+  [
+    "let sourceMusic=null,sourceMusicId='',sourcePlays=0;",
+    "let sourceMusic=null,sourceMusicId='',sourcePlays=0,uiSelectionCues=0;"
+  ],
+  [
+    "document.addEventListener('click',ev=>{\n const audioAction=ev.target.closest?.('[data-nlaudio-action]');",
+    "// D09 owns selection in document capture and stops bubbling. Reuse its\n// native audio engine; this is a selection cue, never a transaction success.\ndocument.addEventListener('click',ev=>{\n const tile=ev.target.closest?.('#view .d09-tile[data-d09-select]');\n if(tile&&!tile.disabled&&tile.dataset.d09Selected!=='1'&&play('click'))uiSelectionCues++;\n},true);\ndocument.addEventListener('click',ev=>{\n const audioAction=ev.target.closest?.('[data-nlaudio-action]');"
+  ],
+  [
+    " if(!target)return;\n const tag=String([target.dataset?.action,target.dataset?.nliAction,target.dataset?.nlaAction,target.textContent].join(' ')).toLowerCase();",
+    " if(!target||target.disabled||target.getAttribute('aria-disabled')==='true'||target.matches('.d09-tile[data-d09-select]'))return;\n const tag=String([target.dataset?.action,target.dataset?.nliAction,target.dataset?.nlaAction,target.textContent].join(' ')).toLowerCase();"
+  ],
+  [
+    "sourcePlays:()=>sourcePlays});",
+    "sourcePlays:()=>sourcePlays,uiSelectionCues:()=>uiSelectionCues});"
+  ],
+  [
+    " d.addEventListener('close',()=>{d.remove();document.querySelector('[data-nlh-action=\"skillDetail\"]')?.focus({preventScroll:true});},{once:true});\n document.getElementById('app').append(d);d.showModal();",
+    " const opener=document.activeElement;\n d.addEventListener('close',()=>{d.remove();if(opener?.isConnected)opener.focus({preventScroll:true});else [...document.querySelectorAll('[data-nlh-action=\"skillDetail\"]')].find(e=>e.getClientRects().length)?.focus({preventScroll:true});},{once:true});\n document.getElementById('app').append(d);d.showModal();\n d.querySelector('.rc-b05-close')?.focus({preventScroll:true});"
+  ]
+]:
+    old=before.encode("utf-8");new=after.encode("utf-8")
+    assert result.count(old)==1,"native presentation source anchor "+before[:120]
+    result=result.replace(old,new,1);edits.append((old,new))
 # Exact inverse proves scoped CSS and native presentation-only changes.
 # Original gameplay logic and asset bytes intact.
 restored=result.replace(new_module,module,1).replace(style,b'',1)

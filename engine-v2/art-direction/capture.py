@@ -67,6 +67,9 @@ def native_tip(page,row,key,target,tip_selector,required=(),keyboard=False):
   text=tip.inner_text();rect=tip.bounding_box()
   record.update(text=text,rect=rect,target=target.get_attribute("aria-describedby"))
   assert rect and rect["x"]>=0 and rect["y"]>=0 and rect["x"]+rect["width"]<=1281 and rect["y"]+rect["height"]<=721,rect
+  assert rect["width"]<=341,(key,"tooltip too wide",rect)
+  record["leafText"]=leaf_readout(page,tip_selector)
+  assert not any(x["clipped"] for x in record["leafText"]),(key,"tooltip text clipped")
   assert all(s in text for s in required),(key,required,text)
   assert record["target"] and tip.get_attribute("id") in record["target"],record
   shot(page,OUT/("professional-tooltip-"+key+".png"))
@@ -205,6 +208,21 @@ with sync_playwright() as p:
    entry=hero.locator('.rc-b05-entry:visible').first
    native_tip(page,row,"hero-skill",entry,"#nl-war-ui-tooltip",(entry.locator('b').first.inner_text(),))
    page.locator('.nlh-main-body[data-nlh-system-body="hero"]').evaluate("e=>e.scrollTop=0")
+   # Existing B05 dialog: actual native action, exact descriptor, Escape/focus return.
+   opener=hero.locator('[data-nlh-action="skillDetail"]:visible').first
+   skill_name=entry.locator('b').first.inner_text()
+   opener.click()
+   dlg=page.locator('#rc-b05-dialog[open]')
+   dlg.wait_for(timeout=8000)
+   row["nativeWindow"]={"name":dlg.locator('h2').inner_text(),"description":dlg.locator('.rc-b05-description').inner_text(),"focusInside":dlg.evaluate("e=>e.contains(document.activeElement)"),"box":dlg.bounding_box(),"animation":dlg.evaluate("e=>getComputedStyle(e).animationName")}
+   assert row["nativeWindow"]["name"]==skill_name and row["nativeWindow"]["description"] and row["nativeWindow"]["focusInside"]
+   shot(page,OUT/"professional-native-skill-window.png")
+   dlg.locator('.rc-b05-main summary').click()
+   shot(page,OUT/"professional-native-skill-window-expanded.png")
+   page.keyboard.press("Escape");dlg.wait_for(state="detached",timeout=5000)
+   row["nativeWindow"]["focusReturned"]=opener.evaluate("e=>document.activeElement===e")
+   assert row["nativeWindow"]["focusReturned"],row["nativeWindow"]
+   row["nativeWindow"]["status"]="PASS"
    row["after"]=state(page);row["pageErrors"]=errs;row["assetErrors"]=bad
    # Native passive city production advances while opening the hero page.
    # Compare invariant progression and record actual resource deltas, rather than
@@ -240,6 +258,25 @@ with sync_playwright() as p:
    row["ownedInventory"]={"tiles":gear.locator(".d09-tile").count(),"selected":owned_key,"detail":gear.locator(".d09-inspector").inner_text()}
    shot(page,OUT/"professional-equipment-owned.png")
    row["inventoryLeafText"]=leaf_readout(page,'.d09-inspector .nli-gear[data-d09-selected="1"]')
+   # Select a DIFFERENT real item; verify native selection and the existing
+   # audio engine's cue counter, then check mute without granting/spending.
+   audio_before=page.evaluate("()=>({settings:__NL_AUDIO_QA__.settings(),count:__NL_AUDIO_QA__.uiSelectionCues()})")
+   page.evaluate("()=>__NL_AUDIO_QA__.update({muted:false,effects:.18,music:false})")
+   different=gear.locator('.d09-tile[data-d09-select^="uid:"]:not([data-d09-selected="1"]):visible').first
+   different_key=different.get_attribute("data-d09-select")
+   different.click()
+   picked=gear.locator('.d09-tile[data-d09-selected="1"]:visible').first
+   page.wait_for_function("""key=>[...document.querySelectorAll('.d09-tile[data-d09-selected="1"]')].some(e=>e.dataset.d09Select===key&&e.getClientRects().length)""",arg=different_key)
+   row["nativeSelectionFeedback"]={"key":picked.get_attribute("data-d09-select"),"marker":picked.get_attribute("data-nl-selection-feedback"),"audio":page.evaluate("()=>({count:__NL_AUDIO_QA__.uiSelectionCues(),context:__NL_AUDIO_QA__.contextState()})")}
+   shot(page,OUT/"professional-native-selection.png")
+   assert row["nativeSelectionFeedback"]["key"]==different_key and row["nativeSelectionFeedback"]["marker"]=="committed-selection"
+   assert row["nativeSelectionFeedback"]["audio"]["count"]==audio_before["count"]+1,row["nativeSelectionFeedback"]
+   page.evaluate("()=>__NL_AUDIO_QA__.update({muted:true})")
+   gear.locator('.d09-tile[data-d09-select="'+owned_key+'"]:visible').first.click()
+   row["nativeSelectionFeedback"]["mutedCount"]=page.evaluate("()=>__NL_AUDIO_QA__.uiSelectionCues()")
+   assert row["nativeSelectionFeedback"]["mutedCount"]==row["nativeSelectionFeedback"]["audio"]["count"]
+   page.evaluate("s=>__NL_AUDIO_QA__.update(s)",audio_before["settings"])
+   row["nativeSelectionFeedback"]["status"]="PASS"
    native_tip(page,row,"inventory-item",gear.locator('.d09-tile[data-d09-selected="1"]:visible').first,"#d08-item-tooltip",("Cường hóa",),True)
    inspector=gear.locator('.d09-inspector')
    inspector.evaluate("e=>e.scrollTop=e.scrollHeight")

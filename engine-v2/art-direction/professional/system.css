@@ -484,7 +484,7 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 body:has(#app[data-nl-v3-role=shell])>#d08-item-tooltip,
 body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip{
  position:fixed!important;box-sizing:border-box!important;z-index:100000!important;
- max-width:calc(100vw - 16px)!important;max-height:calc(100vh - 16px)!important;
+ max-width:min(340px,calc(100vw - 16px))!important;max-height:calc(100vh - 16px)!important;
  background:linear-gradient(145deg,#40272a,#20191f 72%)!important;
  border:1px solid #c8a26b!important;box-shadow:0 10px 30px #000c,inset 0 0 0 2px #ab80422e!important;
  border-radius:3px!important;color:#f1e1c5!important;font:12px/1.35 var(--ui-body,system-ui)!important;
@@ -497,3 +497,22 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip header small{color:#d8c
 body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,p){color:#eddbbb!important}
 body:has(#app[data-nl-v3-role=shell])>#d08-item-tooltip .d09-tip-group>div{font-size:11px!important;gap:8px!important}
 #app [data-nl-imperial-layout="1"] .nlh-hero-stat:focus-visible,#app>.topbar .res:focus-visible{outline:1px solid #e9c88b!important;outline-offset:-1px!important}
+
+/* SYS09/10/11: contextual tip width and the existing B05 native modal.
+   No new window stack or event owner; animation respects reduced motion. */
+body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip{width:max-content!important;max-width:min(310px,calc(100vw - 16px))!important;white-space:normal!important;overflow-wrap:anywhere!important}
+body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip dl{grid-template-columns:minmax(0,auto) minmax(0,1fr)!important}
+body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#app[data-nl-v3-role=shell] #rc-b05-dialog[open]{
+ background:var(--imperial-lacquer) center/100% 100% no-repeat!important;border:6px solid transparent!important;border-image:var(--imperial-edge) 40 stretch!important;
+ box-shadow:0 16px 48px #000b!important;animation:nl-native-window-in 160ms ease-out both
+}
+#app[data-nl-v3-role=shell] #rc-b05-dialog .rc-b05-frame{display:none!important}
+#app[data-nl-v3-role=shell] #rc-b05-dialog .rc-b05-art{background:var(--imperial-lacquer) center/100% 100% no-repeat!important}
+#app[data-nl-v3-role=shell] #rc-b05-dialog .rc-b05-identity{background:var(--imperial-plaque) center/100% 100% no-repeat!important}
+#app[data-nl-v3-role=shell] #rc-b05-dialog .rc-b05-description{font:14px/1.55 var(--ui-body,system-ui)!important;color:#f3e2c8!important}
+#app[data-nl-v3-role=shell] #rc-b05-dialog .rc-b05-content footer button{background:var(--imperial-plaque) center/100% 100% no-repeat!important;border:0!important;color:#f9e4bf!important}
+#app[data-nl-v3-role=shell] #rc-b05-dialog .rc-b05-content footer button:disabled{opacity:.5!important}
+#app[data-nl-v3-role=shell] #rc-b05-dialog :focus-visible{outline:2px solid #f4d7a1!important;outline-offset:-2px!important}
+@keyframes nl-native-window-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#app[data-nl-v3-role=shell] #rc-b05-dialog[open]{animation:none!important}}
