@@ -1,3 +1,68 @@
+/* Recovery adapter: exact R4 renderer injected by existing packer.
+   The original Studio's preview controls, fake data and grant actions are
+   intentionally excluded. Native quality and actual receipt drive visuals. */
+const nlR4Gear=(()=>{
+ const C=['#c9cbd0','#77c9ff','#d6a0ff','#ffcf75','#ff9b9b'];
+ const active=Object.fromEntries(['metal','mirror','beam','rainbow','foil','spark','corner','aura','trail','particles','gem','dragon','hover','upgrade','loot','myth'].map(k=>[k,true]));
+ let power=.85,eventTime=-100,eventKind='';
+ /*__R4_EXACT_CANVAS__*/
+ const stages=new Set(),known=new WeakMap(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ let raf=0,last=0,serial=0;
+ const selector='.d09-tile[data-e04-quality],.nlh-hero-gear-slot[data-e04-owned="1"],.nlh-gear-art-slot[data-e04-owned="1"],.nli-slot[data-e04-owned="1"],.d09-inspector .nli-gear[data-d09-selected="1"][data-e04-quality],dialog[data-d09-forge][data-e04-quality] .e04-item-visual';
+ function attach(root){
+  for(const el of root.querySelectorAll(selector)){
+   if(!el.getClientRects().length)continue;
+   const owner=el.closest('[data-e04-quality]'),art=el.querySelector(':scope>img.nli-icon,:scope>img.nli-item-atlas-icon,:scope>img');
+   if(!owner||!art)continue;
+   const tier=Math.max(0,Math.min(4,Number(owner.dataset.d09Tier??0)||0));
+   const band=Math.max(0,Math.min(4,Number(owner.dataset.e04EnhanceBand)||0));
+   let record=known.get(el);
+   if(!record||!record.stage.isConnected){
+    const stage=document.createElement('span');stage.className='nl-r4-gear-stage';stage.setAttribute('aria-hidden','true');
+    for(const cls of ['nl-r4-frame','nl-r4-metal','nl-r4-foil','nl-r4-glare','nl-r4-mirror']){
+     const layer=document.createElement('i');layer.className=cls;stage.append(layer);
+    }
+    stage.append(document.createElement('canvas'));
+    el.append(stage);el.classList.add('nl-r4-gear-host');
+    record={stage,el,art,owner,id:serial++,settled:false,started:-100};
+    known.set(el,record);stages.add(record);
+   }
+   record.art=art;record.owner=owner;
+   record.stage.dataset.tier=String(tier);record.stage.dataset.band=String(band);
+   record.stage.dataset.big=el.matches('.nli-gear,.e04-item-visual')?'1':'0';
+   record.stage.style.setProperty('--r4-frame','var(--nl-r4-frame-'+tier+')');
+   record.stage.style.setProperty('--r4-q',C[tier]);
+   const settled=!!el.closest('dialog[data-e04-item-settled="1"]');
+   if(settled&&!record.settled){record.started=performance.now()/1000;}
+   record.settled=settled;
+  }
+  if(stages.size&&!raf)raf=requestAnimationFrame(tick);
+ }
+ function tick(now){
+  raf=0;if(now-last<50){if(stages.size)raf=requestAnimationFrame(tick);return;}last=now;
+  for(const r of stages){
+   if(!r.el.isConnected||!r.stage.isConnected){stages.delete(r);continue;}
+   if(!r.el.getClientRects().length)continue;
+   const h=r.el.getBoundingClientRect(),a=r.art.getBoundingClientRect();
+   const big=r.stage.dataset.big==='1';
+   const size=Math.max(0,Math.min(big?Math.max(a.width,a.height)+12:h.width-2,big?Math.max(a.width,a.height)+12:h.height-2));
+   if(size<4)continue;
+   const x=big?a.left-h.left+(a.width-size)/2:(h.width-size)/2;
+   const y=big?a.top-h.top+(a.height-size)/2:(h.height-size)/2;
+   Object.assign(r.stage.style,{left:x+'px',top:y+'px',width:size+'px',height:size+'px'});
+   if(r.art.currentSrc||r.art.src)r.stage.style.setProperty('--r4-art','url('+JSON.stringify(r.art.currentSrc||r.art.src)+')');
+   const activeView=big||r.el.matches(':hover,:focus-visible,[data-d09-selected="1"]')||r.el.closest('dialog[open]');
+   r.stage.dataset.live=activeView&&!reduced.matches?'1':'0';
+   const cv=r.stage.querySelector('canvas');
+   if(!activeView||reduced.matches){if(cv.width>1){cv.width=1;cv.height=1;}continue;}
+   power=.48+.15*Number(r.stage.dataset.band||0);
+   eventTime=r.started;eventKind='upgrade';
+   fx(r.stage,now/1000,r.id);
+  }
+  if(stages.size)raf=requestAnimationFrame(tick);
+ }
+ return {attach};
+})();
 /* Attached to existing native full-composition cycle. No observers, timers,
    replicated buttons, transactions, fixture data, save writes or input handlers. */
 const nlPremiumSkin=(()=>{
@@ -48,9 +113,10 @@ const nlPremiumSkin=(()=>{
   for(const el of app.querySelectorAll('.topbar .res'))if(!el.matches('button,a,[tabindex]'))el.tabIndex=0;
   if(hero)for(const el of hero.querySelectorAll('.nlh-hero-stat'))if(!el.hasAttribute('tabindex'))el.tabIndex=0;
   if(equipment){
-   // Retain D09 geometry, rarity textures, seven native slots, filter and actions.
+   // Native D09 owns layout/actions; only top-level shell and inspector
+   // retain shared paint. Release the redundant inner surfaces to D09.
    tag(equipment,'paint text','inventory');
-   all(equipment,'.d09-inspector,.d09-filter-rail,.d09-roster,.nli-switch,.d09-shelf,.d09-workbench,.nli-heading,.nli-tools,.nli-meta,.d09-icon-grid,.nli-tabs,.nli-pages','paint','inventory-surface');
+   all(equipment,'.d09-inspector','paint','inventory-surface');
    all(equipment,'.d09-inspector .nli-gear[data-d09-selected="1"]','paint geometry','inventory-detail');
    all(equipment,'.nli-heading h2','paint text','inventory-heading');
    all(equipment,'.nli-tabs button,.nli-switch button,.nli-buttons button,.nli-pages button,.d09-roster-pager button,[data-nli-action="buy"],[data-nli-action="equip"],[data-nli-action="unequip"]','paint text','inventory-control');
@@ -122,6 +188,7 @@ const nlPremiumSkin=(()=>{
    all(city,'.rc-v3-city-command button:not([data-focus-building]),.nlux-city-edge button:not([data-focus-building])','paint text','control');
    const guide=city.querySelector('#nl-player-guide');tag(guide,'paint text','guide');
   }
+  nlR4Gear.attach(document);
  }
  return {mount,clear,paintBattle};
 })();

@@ -35,13 +35,32 @@ assert match and "--ui-number:" in match.group(1)
 font_rows=json.loads((studio/"font-audition/receipt.json").read_text())["fonts"]
 font_css=[]
 selected_fonts=[]
-for family in ("NotoDisplay","Bricolage"):
-    row=next(r for r in font_rows if r["family"]==family and r["status"]=="COVERAGE_PASS")
+for family in ("NotoDisplay","Cormorant"):
+    row=next((r for r in font_rows if r["family"]==family and r["status"]=="COVERAGE_PASS"),None)
+    if row is None:
+        if family=="NotoDisplay":raise ValueError("Missing verified display font")
+        continue
     data=(studio/"font-audition"/(family+".woff2")).read_bytes()
     assert sha(data)==row["woff2Sha256"]
     font_css.append('@font-face{font-family:'+family+';src:url(data:font/woff2;base64,'+base64.b64encode(data).decode()+') format("woff2");font-weight:600;font-display:swap}')
     selected_fonts.append(row)
-css=("\n".join(font_css)+":root{"+match.group(1)+"}\n").encode()+(HERE/"professional/system.css").read_bytes()
+# Restore exact premium frame masters and the original R4 canvas algorithm
+# from the retained nested Studio source, never its mock DATA/Save or controls.
+r4=(studio/"r4-source.html").read_text()
+a=r4.index("const AS=")+len("const AS=")
+b=r4.index("const DATA",a)
+raw=r4[a:b].strip()
+assert raw.endswith(";")
+frames=json.loads(json.loads('"'+raw[:-1]+'"'))["premiumFrames"]
+assert len(frames)==5 and all(f.startswith("data:image/webp;base64,") for f in frames)
+r4_frame_hashes=[sha(base64.b64decode(f.split(",",1)[1],validate=True)) for f in frames]
+a=r4.index("function pathPoint(u)")
+b=r4.index("let lastDraw",a)
+r4_fx=json.loads('"'+r4[a:b].replace("\r","\\r").replace("\n","\\n")+'"')
+assert "function fx(el,t,idx)" in r4_fx and "active.dragon" in r4_fx
+r4_tokens=":root{"+"".join("--nl-r4-frame-"+str(i)+":url('"+f+"');" for i,f in enumerate(frames))+"}\n"
+css=("\n".join(font_css)+":root{"+match.group(1)+"}\n"+r4_tokens).encode()+(HERE/"professional/system.css").read_bytes()
+print("R4_RESTORATION_SOURCE",json.dumps({"frameSha256":r4_frame_hashes,"canvasSourceSha256":sha(r4_fx.encode()),"fontCandidates":[f["family"] for f in selected_fonts]}),flush=True)
 style=b'<style id="nl-professional-style">'+css+b'</style>'
 # R1 diagnosis: the main module also injects an extensive native stylesheet.
 # Compile that exact JSON string, not the enclosing gameplay module. The
@@ -78,7 +97,10 @@ end=result.index(b'</script>',start)
 module=result[start:end]
 anchor=b' function measuredGuide(){'
 assert module.count(anchor)==1
-new_module=module.replace(anchor,(HERE/"professional/mount.js").read_bytes()+b'\n'+anchor,1)
+mount_source=(HERE/"professional/mount.js").read_bytes()
+assert mount_source.count(b"/*__R4_EXACT_CANVAS__*/")==1
+mount_source=mount_source.replace(b"/*__R4_EXACT_CANVAS__*/",r4_fx.encode(),1)
+new_module=module.replace(anchor,mount_source+b'\n'+anchor,1)
 anchor2=b'battleLayout();measuredGuide();cleanPlayerCopy();'
 assert new_module.count(anchor2)==1
 new_module=new_module.replace(anchor2,anchor2+b'nlPremiumSkin.mount();',1)

@@ -275,6 +275,13 @@ with sync_playwright() as p:
    page.mouse.move(1270,690)
    row["ownedInventory"]={"tiles":gear.locator(".d09-tile").count(),"selected":owned_key,"detail":gear.locator(".d09-inspector").inner_text()}
    shot(page,OUT/"professional-equipment-owned.png")
+   row["r4Restoration"]=page.evaluate("""()=>{
+     const p=[...document.querySelectorAll('.nli-panel[data-d09-armory]')].find(e=>e.getClientRects().length);
+     const tiles=[...p.querySelectorAll('.d09-tile')],selected=p.querySelector('.d09-tile[data-d09-selected="1"]'),stage=selected?.querySelector('.nl-r4-gear-stage');
+     const family=getComputedStyle(document.documentElement).getPropertyValue('--ui-display');
+     return {tiles:tiles.length,frames:tiles.filter(e=>e.querySelector('.nl-r4-frame')).length,selectedTier:stage?.dataset.tier,selectedBand:stage?.dataset.band,selectedCanvas:stage?.querySelector('canvas')?.width||0,visibleRoster:!!p.querySelector('.d09-roster')?.getClientRects().length,displayFamily:family,loadedFonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family)};
+   }""")
+   assert row["r4Restoration"]["frames"]==row["r4Restoration"]["tiles"] and row["r4Restoration"]["selectedCanvas"]>1,row["r4Restoration"]
    row["inventoryLeafText"]=leaf_readout(page,'.d09-inspector .nli-gear[data-d09-selected="1"]')
    # Select a DIFFERENT real item; verify native selection and the existing
    # audio engine's cue counter, then check mute without granting/spending.
