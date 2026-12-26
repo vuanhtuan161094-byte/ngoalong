@@ -39,7 +39,7 @@ const nlPremiumSkin=(()=>{
    // Retain D09 geometry, rarity textures, seven native slots, filter and actions.
    tag(equipment,'paint text','inventory');
    all(equipment,'.d09-inspector,.d09-filter-rail,.d09-roster,.nli-switch','paint','inventory-surface');
-   all(equipment,'.d09-inspector .nli-gear[data-d09-selected="1"]','paint','inventory-detail');
+   all(equipment,'.d09-inspector .nli-gear[data-d09-selected="1"]','paint geometry','inventory-detail');
    all(equipment,'.nli-heading h2','paint text','inventory-heading');
    all(equipment,'.nli-tabs button,.nli-switch button,.nli-buttons button,[data-nli-action="buy"],[data-nli-action="equip"],[data-nli-action="unequip"]','paint text','inventory-control');
    all(equipment,'.d09-tile[data-d09-select]','text','inventory-tile');
@@ -62,7 +62,10 @@ const nlPremiumSkin=(()=>{
    all(hero,'.nlh-hero-gear-preview','paint geometry text','gear');
    all(hero,'.nlh-overview-skill','paint geometry text','skill');
    all(hero,'.nlh-hero-actions','paint geometry text','actions');
-   all(hero,'.nlh-hero-stat,.nlh-hero-gear-slot','paint text','cell');
+   all(hero,'.nlh-hero-stat-grid','geometry','stat-grid');
+   all(hero,'.nlh-hero-stat','paint geometry text','stat-cell');
+   all(hero,'.nlh-hero-gear-grid','geometry','gear-grid');
+   all(hero,'.nlh-hero-gear-slot','paint geometry text','gear-slot');
    all(hero,'.nlh-hero-stat :is(b,small),.nlh-hero-gear-slot :is(b,small,em),.nlh-hero-gear-preview header :is(b,span),.nlux-hero-combat-sheet h4,.nlux-hero-skill-title,.nlh-overview-skill :is(b,p,span,small,.rc-skill-effect,.rc-training-quote)','paint text','body-copy');
    all(hero,'.rc-v3-system-dock :is(.nlh-ux-group,.nlh-system-button),.nlh-hero-actions button,.nlh-hero-gear-preview header button,.rc-b05-entry button,.nlux-b03-picker>summary,.nlh-art-tab','paint text','control');
    all(hero,'.rc-v3-art-tabs-bar,.nlh-art-tabs,.nlux-b03-picker-panel,.nlh-roster','paint text','secondary-surface');
