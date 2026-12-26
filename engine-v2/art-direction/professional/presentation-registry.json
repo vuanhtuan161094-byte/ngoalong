@@ -1433,5 +1433,18 @@
   "observedNonActionAttributes": {
     "nl-imperial-actions": "layout marker",
     "rc-faction": "native faction identity, not action"
+  },
+  "commercialHierarchy": {
+    "status": "NATIVE_CANDIDATE_VISUAL_OPEN",
+    "sourceCheckpoint": "6764ee0a3b16f7be0f1a855c6be4ad3f90a52d1f",
+    "families": {
+      "world-first": "art-first panorama and map; quiet contextual decision surfaces",
+      "character-first": "full-height native art; restrained split info and stable actions",
+      "collection-first": "eight-by-three native inventory; distinct quality frames; quiet inspector",
+      "decision-window": "native modal, one thin quality edge, original forge sanctum, source explanation disclosure",
+      "formation-first": "native terrain and deployment positions; quiet unit and command panels",
+      "progression-first": "native progression view and world command / tech inspector; same quiet materials; remaining task/tower review OPEN"
+    },
+    "scope": "Consolidated existing role styles, added explicit native formation, decision and window paint ownership; no scene or gameplay ownership."
   }
 }

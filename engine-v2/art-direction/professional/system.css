@@ -334,7 +334,7 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 #app#app#app #view [data-nl-v3-role=hero]{padding:3px 10px 7px!important;gap:5px!important;background:linear-gradient(100deg,#17141be8,#20171dea)!important}
 #app#app#app #view [data-nl-v3-role=hero-nav]{background:var(--imperial-lacquer) center/100% 100% no-repeat!important;gap:2px!important;padding:2px 6px!important;border-bottom:1px solid #a47e50!important}
 #app#app#app #view [data-nl-v3-role=hero-main]{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;gap:10px!important}
-#app#app#app #view [data-nl-v3-role=artwell]{background:#21191d!important;border:9px solid transparent!important;border-image:var(--imperial-edge) 40 stretch!important;box-shadow:0 8px 20px #0008!important;border-radius:0!important;padding:0!important}
+#app#app#app #view [data-nl-v3-role=artwell]{background:var(--ui-stage-mat)!important;border:1px solid var(--ui-scene-edge)!important;border-image:none!important;box-shadow:none!important;border-radius:2px!important;padding:0!important}
 #app#app#app #view [data-nl-v3-role=artwell]::after{display:none!important}
 #app#app#app #view [data-nl-v3-role=portrait-profile]{background:#21191d!important;isolation:isolate}
 #app#app#app #view [data-nl-v3-role=portrait-stage]{background:#21191d!important;isolation:isolate}
@@ -346,7 +346,7 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 #app#app#app #view [data-nl-v3-role=portrait-caption]{position:absolute!important;left:8px!important;bottom:8px!important;right:auto!important;width:auto!important;max-width:calc(100% - 16px)!important;padding:7px 18px!important;background:var(--imperial-plaque) center/100% 100% no-repeat!important;z-index:4!important}
 #app#app#app #view [data-nl-v3-role=portrait-caption] .nlh-kicker{font:600 12px/1.15 var(--body)!important;color:#f3d39b!important;background:none!important;padding:0!important}
 #app#app#app #view [data-nl-v3-role=duplicate-identity]{display:none!important}
-#app#app#app #view .rc-v3-hero-infowell[data-nl-v3-role=infowell]{background:var(--imperial-lacquer) center/100% 100% no-repeat!important;border:8px solid transparent!important;border-image:var(--imperial-edge) 40 stretch!important;box-shadow:0 8px 20px #0005!important}
+#app#app#app #view .rc-v3-hero-infowell[data-nl-v3-role=infowell]{background:var(--ui-panel-mat)!important;border:1px solid var(--ui-quiet-edge)!important;border-image:none!important;box-shadow:none!important}
 #app#app#app #view .nlh-main-body[data-nl-v3-role=infowell]{padding:3px 7px!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important}
 #app#app#app#app #view [data-nl-v3-role=overview][data-nl-imperial-layout="1"]{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:6px!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;padding:0!important}
 #app#app#app#app #view [data-nl-imperial-layout="1"]>:is([data-nl-v3-role=summary],[data-nl-v3-role=readout-grid],[data-nl-v3-role=gear],[data-nl-v3-role=skill],[data-nl-v3-role=actions]){flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;position:relative!important;inset:auto!important;transform:none!important;margin:0!important;box-sizing:border-box!important;align-self:stretch!important}
@@ -375,13 +375,13 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 #app#app#app#app #view [data-nl-imperial-layout="1"] .rc-b05-entry button{flex:0 0 auto!important}
 #app#app#app #view [data-nl-v3-role=actions] button,#app#app#app #view [data-nl-v3-role=city-command] .nlux-city-manage{background:var(--imperial-plaque) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;min-height:32px!important;color:#f9e4bf!important}
 #app#app#app #view [data-nl-v3-role=actions] button:disabled{opacity:.5!important}
-#app#app#app #view [data-nl-v3-role=panorama]{border:8px solid transparent!important;border-image:var(--imperial-edge) 40 stretch!important;border-radius:0!important}
-#app#app#app #view :is([data-nl-v3-role=treasury],[data-nl-v3-role=city-command]){background:var(--imperial-lacquer) center/100% 100% no-repeat!important;border:5px solid transparent!important;border-image:var(--imperial-edge) 40 stretch!important;padding:4px 6px!important}
+#app#app#app #view [data-nl-v3-role=panorama]{border:1px solid var(--ui-scene-edge)!important;border-image:none!important;border-radius:2px!important}
+#app#app#app #view :is([data-nl-v3-role=treasury],[data-nl-v3-role=city-command]){background:var(--ui-panel-mat)!important;border:1px solid var(--ui-quiet-edge)!important;border-image:none!important;padding:6px 8px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"][data-nl-v3-role=city]{grid-template-rows:202px minmax(0,1fr) 42px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] [data-nl-v3-role=city-command] .nlux-city-crest{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:4px!important;min-height:23px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] [data-nl-v3-role=city-command] .nlux-city-crest b{font:600 15px/1.15 var(--display)!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] [data-nl-v3-role=city-command] .nlux-city-daily>summary{min-height:24px!important;padding:2px 4px!important;font-size:11px!important}
-#app#app#app#app #view [data-nl-v3-role=inventory]{background:var(--imperial-lacquer) center/100% 100% no-repeat!important;border:6px solid transparent!important;border-image:var(--imperial-edge) 40 stretch!important}
+#app#app#app#app #view [data-nl-v3-role=inventory]{background:var(--ui-panel-mat)!important;border:1px solid var(--ui-quiet-edge)!important;border-image:none!important}
 #app#app#app#app #view [data-nl-v3-role=inventory] [data-nl-v3-role=inventory-surface]{background:#251c21!important;color:#ecd4b1!important;border-color:#ae845350!important;box-shadow:none!important}
 #app#app#app#app #view [data-nl-v3-role=inventory] :is(.nli-heading,.nli-meta,.nli-tools,.nli-tabs,.nli-pages,.d09-workbench,.d09-shelf,.d09-icon-grid){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--ui-text)!important}
 #app#app#app#app #view [data-nl-v3-role=inventory] .nli-tools{border-bottom:1px solid var(--ui-line)!important}
@@ -427,17 +427,17 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 #app#app#app#app #view [data-nl-imperial-layout="1"] .rc-b05-entry button{min-height:24px!important;padding:3px 7px!important}
 #app#app#app#app #view [data-nl-imperial-layout="1"] .rc-training-quote{font:11px/1.15 var(--body)!important;margin:1px 0 0!important;padding:1px 0 0!important}
 #app#app#app #view [data-nl-v3-role=portrait-stage]::before{background:linear-gradient(90deg,#17131b99,#241b2022 45%,#17131b99),var(--nlh-splash,none) center/cover no-repeat!important;filter:blur(3px) saturate(.82)!important}
-#app#app#app #view [data-nl-v3-role=artwell],#app#app#app #view .rc-v3-hero-infowell[data-nl-v3-role=infowell]{border-width:6px!important}
+#app#app#app #view [data-nl-v3-role=artwell],#app#app#app #view .rc-v3-hero-infowell[data-nl-v3-role=infowell]{border-width:1px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"][data-nl-v3-role=city]{grid-template-rows:220px minmax(0,1fr) 42px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] [data-nl-v3-role=treasury] .city-ux-actions>button{background:var(--imperial-plaque) center/100% 100% no-repeat!important;color:#f4e1bc!important;border:0!important}
 
 /* R10: use the verified R9 surplus height for actual artwork and legibility.
    A single complete hero painting on an intentional lacquer mount, not
    repeated blurred faces. Existing artwork and modes are untouched. */
-#app#app#app #view [data-nl-v3-role=hero-main]{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)!important}
+#app#app#app #view [data-nl-v3-role=hero-main]{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr)!important;gap:14px!important}
 #app#app#app #view [data-nl-v3-role=portrait-stage]::before{
- background:radial-gradient(ellipse at 50% 36%,#72513d25,transparent 66%),var(--imperial-lacquer) center/100% 100% no-repeat!important;
- filter:none!important;inset:0!important;opacity:1!important
+ background:linear-gradient(90deg,#17131982,transparent 42%,#17131982),radial-gradient(ellipse at 50% 30%,#91745540,transparent 72%),var(--nlh-splash,var(--ui-stage-mat)) center/cover no-repeat!important;
+ filter:blur(5px) saturate(.75)!important;inset:-8px!important;opacity:.8!important
 }
 #app#app#app #view [data-nl-v3-role=portrait-stage]>.rc-v3-hero-softback{display:none!important}
 #app#app#app #view [data-nl-v3-role=portrait-stage] img.nlh-character-character{
@@ -704,3 +704,57 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
  border:1px solid var(--ui-line)!important;box-shadow:none!important;
 }
 #app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task[data-nl-v3-role=quest-task] .cost{color:var(--ui-muted)!important}
+
+/* Commercial hierarchy: shared material vocabulary. Gold decoration belongs
+   to focal objects/primary actions; work surfaces use quiet edges.
+   No changes to scene hit targets, native controls or combat geometry. */
+:root{
+ --ui-stage-mat:radial-gradient(ellipse at 50% 16%,#59433b,#211920 67%,#171419);
+ --ui-panel-mat:linear-gradient(145deg,#38272c,#231b21 63%,#1b171c);
+ --ui-quiet-edge:#ab8a5e65;
+ --ui-scene-edge:#bd9c64a6;
+ --ui-section-mat:linear-gradient(105deg,#5d3940a6,#2d2028a6 65%,transparent);
+}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app#app#app#app #view [data-nl-v3-role=decision-panel],
+ #app#app#app#app #view [data-nl-v3-role=archive-panel]{
+  background:var(--ui-panel-mat)!important;border:1px solid var(--ui-quiet-edge)!important;border-image:none!important;box-shadow:none!important;color:var(--ui-text)
+ }
+ #app#app#app#app #view [data-nl-v3-role=family-heading]{
+  background:var(--ui-section-mat)!important;border:0!important;border-bottom:1px solid var(--ui-quiet-edge)!important;color:var(--ui-accent)!important
+ }
+ #app#app#app#app[data-nl-screen=formation] #view [data-nl-v3-role=formation-position]{
+  background:linear-gradient(110deg,#30232ce8,#1e181fe8)!important;
+  border:1px solid var(--ui-scene-edge)!important;border-image:none!important;box-shadow:0 2px 6px #100d1499!important;color:var(--ui-text)
+ }
+ #app#app#app#app[data-nl-screen=formation] #view [data-nl-v3-role=formation-position]:is(.selected,[aria-pressed=true],[data-selected="1"]){
+  outline:2px solid var(--ui-accent)!important;outline-offset:-2px!important
+ }
+ #app#app#app#app[data-nl-screen=formation] #view [data-nl-v3-role=formation-position]:focus-visible{outline:var(--ui-focus)!important;outline-offset:-2px!important}
+ #app#app#app#app[data-nl-screen=nation] #view [data-nl-v3-role=faction-stage]{
+  background:linear-gradient(180deg,#21131f15 0%,#21131f25 30%,#2a1c24d9 70%,#1c161df9 100%),var(--rc-faction-scene) center/cover no-repeat!important;
+  border:1px solid var(--ui-scene-edge)!important;border-image:none!important;box-shadow:0 6px 16px #0006!important;color:var(--ui-text)
+ }
+ #app#app#app#app #view dialog[data-nl-v3-role=item-window][open]{
+  background:var(--ui-panel-mat)!important;border:1px solid var(--e04-quality-color,var(--ui-scene-edge))!important;border-image:none!important;
+  border-radius:4px!important;box-shadow:0 18px 80px #050307bf!important;color:var(--ui-text)
+ }
+ #app#app#app#app #view dialog[data-nl-v3-role=item-window] [data-nl-v3-role=window-heading]{
+  background:transparent!important;border:0!important;border-bottom:1px solid var(--ui-quiet-edge)!important;box-shadow:none!important;padding:5px 0 9px!important;margin-bottom:10px!important
+ }
+ #app#app#app#app #view dialog[data-nl-v3-role=item-window] .e04-item-dialog-head h2{
+  font:600 27px/1.18 var(--ui-display)!important;color:var(--e04-quality-color,var(--ui-accent))!important;letter-spacing:0!important
+ }
+ #app#app#app#app #view dialog[data-nl-v3-role=item-window] .nli-gear{
+  background:linear-gradient(145deg,#2b2027,#21191f)!important;border:1px solid var(--ui-quiet-edge)!important;border-image:none!important;box-shadow:none!important
+ }
+ #app#app#app#app #view dialog[data-nl-v3-role=item-window] .e04-item-settled{
+  background:linear-gradient(100deg,#5b442b82,#33232c)!important;border:0!important;border-left:3px solid var(--e04-quality-color,var(--ui-accent))!important;color:#f5e1b9!important;font:600 14px/1.4 var(--ui-body)!important
+ }
+ #app#app#app#app #view dialog[data-nl-v3-role=item-window] .nl-native-source-detail{
+  border-top:1px solid var(--ui-quiet-edge);padding:5px 0;font:12px/1.45 var(--ui-body);color:var(--ui-muted)
+ }
+ #app#app#app#app #view dialog[data-nl-v3-role=item-window] .nl-native-source-detail>summary{
+  cursor:pointer;color:var(--ui-accent);font:600 13px/1.4 var(--ui-body)
+ }
+}

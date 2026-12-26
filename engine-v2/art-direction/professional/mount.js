@@ -82,7 +82,7 @@ const nlR4Gear=(()=>{
  }
  return {attach};
 })();
-window.__NL_R4_ATTACH__=nlR4Gear.attach;
+window.__NL_R4_ATTACH__=root=>{nlR4Gear.attach(root);if(root.matches?.('dialog.e04-item-dialog'))nlPremiumSkin.paintItemWindow(root);};
 /* Attached to existing native full-composition cycle. No observers, timers,
    replicated buttons, transactions, fixture data, save writes or input handlers. */
 const nlPremiumSkin=(()=>{
@@ -110,6 +110,24 @@ const nlPremiumSkin=(()=>{
   all(root,'.nl-battle-card-value,.nl-battle-card-morale-value','geometry text','hud-number');
   all(root,'.nlux-round','paint text','hud-round');
  }
+ function paintItemWindow(dialog){
+  if(!dialog?.matches('dialog.e04-item-dialog'))return;
+  tag(dialog,'paint','item-window');
+  all(dialog,'.e04-item-dialog-head','paint','window-heading');
+  // Keep the transaction controls and source facts. Collapse only the
+  // existing explanatory Wiki paragraphs into an accessible disclosure.
+  if(dialog.matches('[data-d09-forge]')){
+   const card=dialog.querySelector('.nli-gear[data-uid]');
+   if(card&&!card.querySelector(':scope>.nl-native-source-detail')){
+    const notes=[...card.querySelectorAll(':scope>p')].filter(e=>/^(Chỉ số gốc Wiki|Wiki · cấp trang bị)/.test(e.textContent.trim())&&!e.querySelector('button,input,select,a'));
+    if(notes.length){
+     const detail=document.createElement('details');detail.className='nl-native-source-detail';
+     const summary=document.createElement('summary');summary.textContent='Thông số nguồn';detail.append(summary);
+     notes[0].before(detail);notes.forEach(e=>detail.append(e));
+    }
+   }
+  }
+ }
  function mount(){
   clear();
   if(!matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches)return;
@@ -134,7 +152,9 @@ const nlPremiumSkin=(()=>{
    // deployment and task views. Keep terrain, map and faction art as
    // native scenes; only claim known non-art containers and leaf cards.
    if(app.dataset.nlScreen==='formation'){
-    all(view,'.nl-command-deployment .nl-deploy-head,.nl-command-deployment .nl-deploy-command,.nl-command-deployment .nl-deploy-roster,.nl-command-deployment .nl-deploy-foot,.nl-command-deployment .nlux-selected-intel','paint','formation-panel');
+    all(view,'.nl-command-deployment .nl-deploy-head,.nl-command-deployment .nl-deploy-command,.nl-command-deployment .nl-deploy-roster,.nl-command-deployment .nl-deploy-foot,.nl-command-deployment .nlux-selected-intel,.nl-command-deployment>.e01-formation-info','paint','formation-panel');
+    all(view,'.nl-command-deployment .nl-deploy-grid .nl-deploy-position.occupied','paint','formation-position');
+    all(view,'.nl-command-deployment .e01-formation-info>header','paint','family-heading');
     all(view,'.nl-command-deployment .nl-deploy-card','paint','formation-card');
     all(view,'.nl-command-deployment .nl-deploy-lanes','paint','formation-lanes');
     all(view,'.nl-command-deployment .nl-deploy-card-copy','paint text','formation-caption');
@@ -148,7 +168,22 @@ const nlPremiumSkin=(()=>{
    }
    if(app.dataset.nlScreen==='nation'){
     all(view,'.rc-v3-faction-card :is(h2,h3)','text','faction-title');
+    // Scene URL is already authored by the native faction component.
+    // Claim only paint where that URL is actually present.
+    for(const node of view.querySelectorAll('.rc-v3-faction-card[data-rc-faction]')){
+      if(node.style.getPropertyValue('--rc-faction-scene'))tag(node,'paint','faction-stage');
+    }
    }
+   if(app.dataset.nlScreen==='world'){
+    all(view,'.rc-v3-world-command-deck','paint','decision-panel');
+   }
+   if(app.dataset.nlScreen==='tech'){
+    all(view,'.rc-tech-inspector','paint','decision-panel');
+   }
+   if(app.dataset.nlScreen==='replays'){
+    all(view,'.rc-v3-replay-archive','paint','archive-panel');
+   }
+   for(const dialog of view.querySelectorAll('dialog.e04-item-dialog[open]'))paintItemWindow(dialog);
   }
   all(app,'.topbar,#rc-bottom-dock,#nl-screen-toolbar,#rc-global-menu','paint text','chrome');
   all(app,'.topbar .res,.topbar #save,#rc-bottom-dock .nav,#rc-global-menu .nav,#nl-screen-toolbar button,#nl-screen-toolbar select','paint text','chrome-action');
@@ -237,5 +272,5 @@ const nlPremiumSkin=(()=>{
   }
   nlR4Gear.attach(document);
  }
- return {mount,clear,paintBattle};
+ return {mount,clear,paintBattle,paintItemWindow};
 })();
