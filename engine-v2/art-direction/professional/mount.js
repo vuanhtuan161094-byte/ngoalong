@@ -67,7 +67,7 @@ const nlR4Gear=(()=>{
    if(r.geometry!==geometry){Object.assign(r.stage.style,{left:x+'px',top:y+'px',width:size+'px',height:size+'px'});r.geometry=geometry;}
    const src=r.art.currentSrc||r.art.src;
    if(src&&src!==r.src){r.stage.style.setProperty('--r4-art','url('+JSON.stringify(src)+')');r.src=src;}
-   const activeView=r.stage.dataset.tooltip!=='1'&&(big||r.el.matches(':hover,:focus-visible,[data-d09-selected="1"]')||r.el.closest('dialog[open]'));
+   const activeView=!document.hidden&&r.stage.dataset.tooltip!=='1'&&(big||r.el.matches(':hover,:focus-visible,[data-d09-selected="1"]')||r.el.closest('dialog[open]'));
    r.stage.dataset.live=activeView&&!reduced.matches?'1':'0';
    const cv=r.stage.querySelector('canvas');
    if(!activeView||reduced.matches){if(cv.width>1){cv.width=1;cv.height=1;}continue;}
@@ -85,6 +85,7 @@ window.__NL_R4_ATTACH__=nlR4Gear.attach;
    replicated buttons, transactions, fixture data, save writes or input handlers. */
 const nlPremiumSkin=(()=>{
  const owned=new Set();
+ const componentOwners=/*__GOLDEN_COMPONENT_OWNERS__*/;
  const tag=(node,groups,role)=>{
   if(!node)return;
   node.dataset.nlV3Own=groups;
@@ -123,7 +124,10 @@ const nlPremiumSkin=(()=>{
   // Existing RC component IDs already identify these non-scene surfaces.
   // Share material only, never replace art-led stages or target maps.
   if(view){
-   all(view,'[data-rc-component="campaign-intel"],[data-rc-component="world-command-deck"],[data-rc-component="quest-lane"],[data-rc-component="saved-reports"],[data-rc-component="building-detail-card"],[data-rc-component="native-market-operations"],[data-rc-component="separate-mining-sources"]','paint','management-surface');
+   for(const node of view.querySelectorAll('[data-rc-component]')){
+    const owner=componentOwners[node.dataset.rcComponent];
+    if(owner==='shared-panel'&&!node.querySelector('[data-rc-component="native-p2-battle-canvas"],canvas'))tag(node,'paint','management-surface');
+   }
   }
   all(app,'.topbar,#rc-bottom-dock,#nl-screen-toolbar,#rc-global-menu','paint text','chrome');
   all(app,'.topbar .res,.topbar #save,#rc-bottom-dock .nav,#rc-global-menu .nav,#nl-screen-toolbar button,#nl-screen-toolbar select','paint text','chrome-action');

@@ -70,6 +70,14 @@ for path in sorted(set((ROOT/"assets").rglob("*manifest.json"))|set((ROOT/"asset
 source_census={"status":"SOURCE_CENSUS_OPEN_DYNAMIC_REACHABILITY_AND_BEAUTY","sourceSha256":sha(original),"sourceArtifact":17819198141,"sourceScripts":[{"attributes":m.group(1),"bytes":len(m.group(2).encode()),"sha256":sha(m.group(2).encode())} for m in re.finditer(r'<script\b([^>]*)>(.*?)</script\s*>',source,re.S|re.I)],"sourceLiteralAttributes":literal_census(source),"sourceLiteralEvents":event_census(source),"catalogueCounts":{"legacyEquipmentRows":len(catalogue["equipment"]),"legacyItemRows":len(catalogue["items"]),"mobileRuntimeEquipmentSourceRows":len(mobile["runtimeEquipment"]),"mobileAllEquipmentSourceRows":len(mobile["equipment"]),"mobileRuntimeCounts":mobile["runtimeCounts"],"embeddedAssets":len(receipt["assets"])},"constants":constants,"qualityTable":quality_table,"sourceFiles":files,"assetManifests":asset_manifests,"screenContractCount":len(registry["screens"]),"variantRows":len(registry["extensions"]),"limitations":registry["gaps"]}
 (OUT/"presentation-source-census.json").write_text(json.dumps(source_census,ensure_ascii=False,indent=2))
 print("PRESENTATION_SOURCE_CENSUS",json.dumps({"files":len(files),"assetManifests":len(asset_manifests),"mobileQuality":len(quality_table["mobile"]),"legacyQuality":len(quality_table["legacy"]),"contracts":len(registry["screens"]),"variantRows":len(registry["extensions"])}),flush=True)
+# RC identities are discovered from the exact executable, not guessed from the
+# screen count. Unknown identities remain explicitly unclassified.
+rc_ids=sorted(set(re.findall(r'dataset\.rcComponent\s*=\s*["\x27]([a-z0-9-]+)["\x27]',source)+re.findall(r'data-rc-component\s*=\s*["\x27]([a-z0-9-]+)["\x27]',source)))
+component_owners={row["id"]:row["owner"] for row in registry["componentOwnership"]}
+source_census["componentClassification"]={key:component_owners.get(key,"OPEN_UNKNOWN_COMPONENT") for key in rc_ids}
+source_census["actionClassification"]={key:{"owner":registry["actionAttributeOwners"].get(key,"OPEN_UNKNOWN_ACTION_OWNER"),"literalValues":values,"status":"OPEN_DYNAMIC_VALUES_OR_REACHABILITY" if not values else "SOURCE_LITERAL_REACHABILITY_OPEN"} for key,values in source_census["sourceLiteralAttributes"].items() if "action" in key}
+(OUT/"presentation-source-census.json").write_text(json.dumps(source_census,ensure_ascii=False,indent=2))
+print("PRESENTATION_COMPONENT_CLASSIFICATION",json.dumps({"identities":len(rc_ids),"classified":sum(k in component_owners for k in rc_ids),"unknown":[k for k in rc_ids if k not in component_owners],"actionAttributes":len(source_census["actionClassification"])}),flush=True)
 
 head,sep,body=original.partition(b"</head>");assert sep
 edits=[];metrics=[]
@@ -157,6 +165,8 @@ assert mount_source.count(b"/*__R4_EXACT_CANVAS__*/")==1
 mount_source=mount_source.replace(b"/*__R4_EXACT_CANVAS__*/",r4_fx.encode(),1)
 assert mount_source.count(b"/*__R4_QUALITY_TABLE__*/")==1
 mount_source=mount_source.replace(b"/*__R4_QUALITY_TABLE__*/",json.dumps(quality_table,ensure_ascii=False,separators=(",",":")).encode(),1)
+assert mount_source.count(b"/*__GOLDEN_COMPONENT_OWNERS__*/")==1
+mount_source=mount_source.replace(b"/*__GOLDEN_COMPONENT_OWNERS__*/",json.dumps(component_owners,separators=(",",":")).encode(),1)
 new_module=module.replace(anchor,mount_source+b'\n'+anchor,1)
 anchor2=b'battleLayout();measuredGuide();cleanPlayerCopy();'
 assert new_module.count(anchor2)==1
@@ -265,8 +275,12 @@ for before,after in [
      " dialog.showModal();\n window.__NL_R4_ATTACH__?.(dialog);\n}\ndocument.addEventListener('click',ev=>{\n const button=ev.target.closest?.('[data-e04-item-open]')"),
     ("  dialog.dataset.e04ItemSettled='1';",
      "  dialog.dataset.e04ItemSettled='1';dialog.dataset.nlR4Receipt=String(e04ItemMotion.until);"),
-    (" document.body.append(tooltip);d08Tip=tooltip;d08Anchor=card;card.setAttribute('aria-describedby',tooltip.id);d08Position();",
-     " if(isGear){const attrs=window.NLItemEquipmentUI.effectAttrs(row,item,NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel);for(const m of attrs.matchAll(/data-([a-z0-9-]+)=\"([^\"]*)\"/g))tooltip.setAttribute('data-'+m[1],m[2]);}\n document.body.append(tooltip);d08Tip=tooltip;d08Anchor=card;card.setAttribute('aria-describedby',tooltip.id);d08Position();window.__NL_R4_ATTACH__?.(tooltip);")
+    (" tooltip.style.setProperty('--d08-accent',color);tooltip.dataset.d09Tier=card.dataset.d09Tier||'0';",
+     " tooltip.style.setProperty('--d08-accent',color);tooltip.dataset.d09Tier=card.dataset.d09Tier||'0';\n if(isGear){const attrs=window.NLItemEquipmentUI.effectAttrs(row,item,NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel);for(const m of attrs.matchAll(/data-([a-z0-9-]+)=\"([^\"]*)\"/g))tooltip.setAttribute('data-'+m[1],m[2]);}"),
+    ("ids.add(tooltip.id);card.setAttribute('aria-describedby',[...ids].join(' '));d08Position();",
+     "ids.add(tooltip.id);card.setAttribute('aria-describedby',[...ids].join(' '));d08Position();window.__NL_R4_ATTACH__?.(tooltip);"),
+    ("const special=refinements.length?'<section><h4>Phụ ma đã có</h4>'+refinements.map(x=>'<div><span>'+escape(x.name)+'</span><b>'+escape(x.value)+'</b></div>').join('')+'</section>':'';",
+     "const special=refinements.length?'<details class=\"d09-advanced-detail\"><summary>Phụ ma · '+refinements.length+'</summary>'+refinements.map(x=>'<div><span>'+escape(x.name)+'</span><b>'+escape(x.value)+'</b></div>').join('')+'</details>':'';")
 ]:
     old=before.encode();new=after.encode()
     assert result.count(old)==1,"native presentation binding anchor "+before[:100]

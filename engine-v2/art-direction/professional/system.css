@@ -524,13 +524,17 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
 /* Commercial shared family components. Existing native composition owns
    layout and state. This is the same shell/material on all native routes. */
 [data-nl-v3-role=management-surface]{
- color:var(--ui-text);background:var(--imperial-lacquer) center/100% 100% no-repeat;
- border:1px solid var(--ui-edge);border-radius:var(--ui-radius);
- box-shadow:var(--ui-shadow);
+ color:var(--ui-text);background:linear-gradient(145deg,#38272b,#211a1e);
+ border:1px solid var(--ui-line);border-radius:var(--ui-radius);
+ box-shadow:0 3px 12px #0005;
 }
-[data-nl-v3-role=management-surface] :is(h2,h3,h4){
- font-family:var(--ui-display);color:var(--ui-accent);
+[data-nl-v3-role=management-surface] :is(h2,h3){
+ font-family:var(--ui-display);color:var(--ui-accent);letter-spacing:0;
 }
+[data-nl-v3-role=management-surface] h4{font-family:var(--ui-body);color:var(--ui-accent);letter-spacing:0}
+[data-nl-v3-role=management-surface] :is(button,select,input){font-family:var(--ui-body)}
+[data-nl-v3-role=management-surface] :is(b,strong,output){font-variant-numeric:tabular-nums}
+[data-nl-v3-role=management-surface] :is(button,select):is(:disabled,[aria-disabled=true]){opacity:var(--ui-disabled)}
 [data-nl-v3-role=management-surface] :is(output,input[type=number]){
  font-variant-numeric:var(--ui-number-variant);color:var(--ui-text);
 }
@@ -587,7 +591,11 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail]>img{
  width:116px!important;height:116px!important;grid-area:1/1/3/2!important;object-fit:contain!important
 }
-#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail]>header strong{font:600 23px/1.1 var(--ui-display)!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail]>header strong{font:600 22px/1.15 var(--ui-display)!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .d09-stat-sheet details>summary{font:600 12px/1.5 var(--ui-body);cursor:pointer;color:var(--ui-accent)}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .d09-inspector-title{background:none!important;border-bottom:1px solid var(--ui-line);font:600 14px/1.2 var(--ui-display)!important;letter-spacing:0!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector>.nli-list>.nli-gear[data-nl-v3-role=inventory-detail]>.e04-item-open{position:sticky!important;bottom:0;z-index:8;min-height:32px!important;margin:3px 0!important;box-shadow:0 -2px 8px #0005}
+
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-icon-grid .d09-tile>img{
  inset:4px!important;width:calc(100% - 8px)!important;height:calc(100% - 8px)!important;object-fit:contain!important
 }
@@ -603,9 +611,13 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
    never artwork. Five frame families cover 19 distinct source identities. */
 .nl-r4-gear-stage>.nl-r4-frame::after{content:"";position:absolute;inset:0;background:var(--r4-q);mask-image:var(--r4-frame);mask-size:100% 100%;mask-repeat:no-repeat;mix-blend-mode:color;opacity:.88}
 #app#app#app#app #view .d09-tile.nl-r4-gear-host{
- background-image:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--e04-quality-color,#907347) 18%,#20151b),#110f14 76%)!important;
- border-color:transparent!important;box-shadow:none!important
+ background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--e04-quality-color,#907347) 18%,#20151b),#110f14 76%)!important;
+ border:1px solid transparent!important;border-image:none!important;box-shadow:none!important;border-radius:3px!important
 }
+#app#app#app#app #view .d09-tile.nl-r4-gear-host::before,
+#app#app#app#app #view .d09-tile.nl-r4-gear-host::after{content:none!important;animation:none!important}
+#app#app#app#app #view .d09-tile.nl-r4-gear-host>img{filter:drop-shadow(0 2px 3px #0008)!important}
+#app#app#app#app #view .d09-tile.nl-r4-gear-host .d09-enhance-badge{background:#100e14df!important;border:0!important;border-radius:2px!important;padding:1px 4px!important;font-variant-numeric:tabular-nums}
 #app#app#app#app #view .d09-tile.nl-r4-gear-host:is(:hover,:focus-visible,[data-d09-selected="1"]){outline:2px solid var(--ui-accent)!important;outline-offset:-2px!important}
 #app#app#app#app #view [data-nl-imperial-layout="1"] .nlh-hero-gear-slot.nl-r4-gear-host{border-image:none!important;border-color:transparent!important;box-shadow:none!important}
 #d08-item-tooltip .nl-r4-gear-stage{z-index:2}

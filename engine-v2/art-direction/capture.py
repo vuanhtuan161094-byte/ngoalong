@@ -399,7 +399,13 @@ with sync_playwright() as p:
    slots=[x for x in row["fullHeroReadout"] if x["kind"]=="gear"]
    row["fullVisualGeometry"]={"stats":len(stats),"slots":len(slots),"initialClipped":[x for x in stats+slots if not x["fullyInInitialViewport"] or x["ownOverflow"]],"afterScrollClipped":[x for x in row["scrolledHeroReadout"] if not x["fullyInInitialViewport"] or x["ownOverflow"]]}
    assert len(row["enhancementLabels"])==7 and all(x["match"] and x["quality"] and x["art"] and x["accessibleName"] for x in row["enhancementLabels"]),row["enhancementLabels"]
-   row["presentationCoverage"]={"status":"OPEN_ACTION_AND_BEAUTY","views":presentation_views,"sourceCensus":"presentation-source-census.json"}
+   census=json.loads((WEB/"presentation-source-census.json").read_text())
+   observed={}
+   for name,view in presentation_views.items():
+    for attr,values in view["attributes"].items():
+     if "action" not in attr:continue
+     for value,count in values.items():observed.setdefault(attr.removeprefix("data-"),{}).setdefault(value,[]).append(name)
+   row["presentationCoverage"]={"status":"OPEN_ACTION_AND_BEAUTY","views":presentation_views,"sourceCensus":"presentation-source-census.json","actionTrace":{attr:{"owner":data["owner"],"declared":data["literalValues"],"seen":observed.get(attr,{}),"notSeen":sorted(set(data["literalValues"])-set(observed.get(attr,{})))} for attr,data in census["actionClassification"].items()},"unclassifiedObservedAttributes":sorted(set(observed)-set(census["actionClassification"])),"componentClassification":census["componentClassification"]}
    (OUT/"presentation-views.json").write_text(json.dumps(row["presentationCoverage"],ensure_ascii=False,indent=2))
    row["fullVisualStatus"]="OPEN_OWNER_REVIEW"
    row["status"]="CAPTURED"

@@ -1073,5 +1073,329 @@
     "R4 loot and successful transaction visuals still need real receipt evidence.",
     "Existing component ownership remains partial; do not mark all 20 systems or all runtime UI complete.",
     "Current Cormorant/Be Vietnam typography is candidate; no new visual selection without actual render."
-  ]
+  ],
+  "componentOwnership": [
+    {
+      "id": "art-variant-picker",
+      "owner": "native-control",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "battle-commander",
+      "owner": "native-hud",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "battle-control",
+      "owner": "native-hud",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "building-detail-card",
+      "owner": "shared-panel",
+      "scope": "paint only; retain geometry/native actions",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "building-showcase",
+      "owner": "native-art",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "campaign-atlas",
+      "owner": "native-scene",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "campaign-intel",
+      "owner": "shared-panel",
+      "scope": "paint only; retain geometry/native actions",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "campaign-route",
+      "owner": "native-control",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "campaign-stage-node",
+      "owner": "native-control",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "campaign-stage-select",
+      "owner": "native-scene",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "city-building",
+      "owner": "native-control",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "city-command",
+      "owner": "native-scene",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "city-scene",
+      "owner": "native-scene",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "city-stat-strip",
+      "owner": "native-hud",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "combat-archive",
+      "owner": "native-layout",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "context-action",
+      "owner": "native-control",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "dock-item",
+      "owner": "native-control",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "equipment-item",
+      "owner": "native-item",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "faction-card",
+      "owner": "shared-panel",
+      "scope": "paint only; retain geometry/native actions",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "hero-artwell",
+      "owner": "native-art",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "hero-picker",
+      "owner": "native-control",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "hero-subnavigation",
+      "owner": "native-control",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "legacy-world-activity",
+      "owner": "native-layout",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "live-battle",
+      "owner": "native-scene",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "native-market-operations",
+      "owner": "shared-panel",
+      "scope": "paint only; retain geometry/native actions",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "native-p2-battle-canvas",
+      "owner": "native-scene",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "offline-arena",
+      "owner": "native-layout",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "quest-board",
+      "owner": "native-layout",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "quest-card",
+      "owner": "shared-panel",
+      "scope": "paint only; retain geometry/native actions",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "quest-lane",
+      "owner": "native-layout",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "replay-archive",
+      "owner": "native-layout",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "replay-showcase",
+      "owner": "native-art",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "resource",
+      "owner": "native-hud",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "saved-battle-report",
+      "owner": "shared-panel",
+      "scope": "paint only; retain geometry/native actions",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "saved-reports",
+      "owner": "native-layout",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "screen-canvas",
+      "owner": "native-scene",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "screen-title",
+      "owner": "native-shell",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "screen-title-text",
+      "owner": "native-shell",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "separate-mining-sources",
+      "owner": "shared-panel",
+      "scope": "paint only; retain geometry/native actions",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "trial-tower",
+      "owner": "native-layout",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "world-atlas",
+      "owner": "native-scene",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "world-command-deck",
+      "owner": "native-layout",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "world-command-pane",
+      "owner": "shared-panel",
+      "scope": "paint only; retain geometry/native actions",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "world-map",
+      "owner": "native-scene",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "world-map-legend",
+      "owner": "native-hud",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "world-map-node",
+      "owner": "native-control",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    },
+    {
+      "id": "world-map-stage",
+      "owner": "native-scene",
+      "scope": "retain native owner; common semantic tokens where already applied",
+      "status": "SOURCE_CLASSIFIED_VISUAL_OPEN"
+    }
+  ],
+  "actionAttributeOwners": {
+    "b05-action": "native hero skill",
+    "i04-action": "native consumables/i04",
+    "nl-city-action-id": "native city engine",
+    "nla4-action": "native world/classic A4",
+    "nla59-action": "native classic advanced A5-A9",
+    "nlaudio-action": "native audio",
+    "nlc-action": "native content C",
+    "nlh-action": "native hero",
+    "nli-action": "native item",
+    "nli-item-action": "native consumables",
+    "rc-mine-action": "native exterior mine"
+  },
+  "knownDynamicCandidates": [
+    {
+      "attribute": "nli-item-action",
+      "values": [
+        "buy-source-material",
+        "buy-source-bundle"
+      ],
+      "status": "SOURCE_EXPRESSION_REACHABILITY_OPEN"
+    },
+    {
+      "attribute": "rc-mine-action",
+      "values": [
+        "exterior-lease",
+        "exterior-harvest"
+      ],
+      "status": "HANDLER_BRANCH_REACHABILITY_OPEN"
+    }
+  ],
+  "sourceCensusCheckpoint": {
+    "ci": 51919671490,
+    "artifact": 17901137000,
+    "files": 100,
+    "assetManifests": 32,
+    "mobileQuality": 19,
+    "legacyQuality": 5,
+    "packaging": "FAIL_STALE_TOOLTIP_ANCHOR_BEFORE_RUNTIME"
+  }
 }
