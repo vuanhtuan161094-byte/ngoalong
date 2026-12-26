@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "classification": "ORIGINAL_VECTOR_PRESENTATION_ONLY",
+  "source": "R8 hand-authored vector, Royal Crimson material language; no replacement of locked master artwork",
+  "assets": [
+    {
+      "file": "imperial-edge.svg",
+      "usage": "native portrait and panel border"
+    },
+    {
+      "file": "imperial-lacquer.svg",
+      "usage": "native chrome and panel material"
+    },
+    {
+      "file": "imperial-plaque.svg",
+      "usage": "native button and dock treatment"
+    },
+    {
+      "file": "imperial-divider.svg",
+      "usage": "hero section hierarchy"
+    }
+  ]
+}

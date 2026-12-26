@@ -40,10 +40,10 @@ const nlPremiumSkin=(()=>{
   if(equipment){
    // Retain D09 geometry, rarity textures, seven native slots, filter and actions.
    tag(equipment,'paint text','inventory');
-   all(equipment,'.d09-inspector,.d09-filter-rail,.d09-roster,.nli-switch','paint','inventory-surface');
+   all(equipment,'.d09-inspector,.d09-filter-rail,.d09-roster,.nli-switch,.d09-shelf,.d09-workbench,.nli-heading,.nli-tools,.nli-meta,.d09-icon-grid,.nli-tabs,.nli-pages','paint','inventory-surface');
    all(equipment,'.d09-inspector .nli-gear[data-d09-selected="1"]','paint geometry','inventory-detail');
    all(equipment,'.nli-heading h2','paint text','inventory-heading');
-   all(equipment,'.nli-tabs button,.nli-switch button,.nli-buttons button,[data-nli-action="buy"],[data-nli-action="equip"],[data-nli-action="unequip"]','paint text','inventory-control');
+   all(equipment,'.nli-tabs button,.nli-switch button,.nli-buttons button,.nli-pages button,.d09-roster-pager button,[data-nli-action="buy"],[data-nli-action="equip"],[data-nli-action="unequip"]','paint text','inventory-control');
    all(equipment,'.d09-tile[data-d09-select]','text','inventory-tile');
    all(equipment,'.d09-tile small,.d09-tile b','text','inventory-label');
   }
@@ -56,6 +56,26 @@ const nlPremiumSkin=(()=>{
    all(hero,'.rc-v3-hero-infowell','paint geometry text','infowell');
    all(hero,'.nlh-detail,.nlh-main-body','paint text','infowell');
    all(hero,'.nlh-hero-overview','paint geometry text','overview');
+   // Compose the existing live sections in natural document flow. The legacy
+   // two-dimensional grid reserved rows for nodes that live in a nested grid.
+   // Reparent only existing presentation nodes, no clone or replacement action.
+   const overview=hero.querySelector('.nlh-hero-overview');
+   if(overview&&!overview.dataset.nlImperialLayout){
+     const summary=overview.querySelector('.nlux-hero-summary'),readout=overview.querySelector('.nlux-hero-readout'),stats=overview.querySelector('.nlux-hero-combat-sheet'),gear=overview.querySelector('.nlh-hero-gear-preview'),skill=overview.querySelector('.nlh-overview-skill'),actions=overview.querySelector('.nlh-hero-actions');
+     if(summary&&readout&&stats&&gear&&skill&&actions){
+       readout.append(stats);readout.setAttribute('aria-label','Năng lực chiến đấu');
+       overview.append(summary,readout,gear,skill,actions);
+       overview.dataset.nlImperialLayout='1';
+     }
+   }
+   all(hero,'.nlh-profile','paint','portrait-profile');
+   all(hero,'.nlh-hero-art','paint','portrait-stage');
+   all(hero,'.nlh-art-identity','paint geometry text','portrait-caption');
+   all(hero,'.nlh-art-identity h2,.nlh-art-identity .nlh-rank-ribbon,.nlh-grade-badge','paint text','duplicate-identity');
+   const skill=overview?.querySelector('.nlh-overview-skill'),entry=skill?.querySelector('.rc-b05-entry'),name=entry?.querySelector('b')?.textContent?.trim(),source=name&&window.__NL_AF_SKILL_ART__?.[name];
+   if(entry&&source?.uri&&!entry.querySelector('[data-nl-imperial-skill-art]')){
+     const icon=document.createElement('img');icon.src=source.uri;icon.alt='';icon.dataset.nlImperialSkillArt=source.id||name;entry.prepend(icon);
+   }
    all(hero,'.nlux-hero-summary','paint geometry text','summary');
    all(hero,'.nlh-section-head,.nlh-hero-power,.nlh-overview-meta','paint text','readout');
    all(hero,'.nlh-section-head :is(strong,span,b),.nlh-hero-power :is(strong,span,small),.nlh-overview-meta :is(span,b)','paint text','readout-text');
