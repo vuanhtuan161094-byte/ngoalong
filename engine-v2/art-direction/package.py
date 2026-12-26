@@ -148,7 +148,7 @@ for before,after in native_tooltip_patches:
 for before,after in [
   [
     "    ev.preventDefault();ev.stopPropagation();nlItemSelected.d09Key=tile.dataset.d09Select;\n    nlItemSelected.previewUid=tile.dataset.uid||null;d08Close();nlItemRefreshEquipmentPanel();return;",
-    "    ev.preventDefault();ev.stopPropagation();const previous=nlItemSelected.d09Key;\n    nlItemSelected.d09Key=tile.dataset.d09Select;\n    nlItemSelected.previewUid=tile.dataset.uid||null;d08Close();nlItemRefreshEquipmentPanel();\n    // Presentation feedback follows the actual selection owner, not a fake grant.\n    const selected=[...document.querySelectorAll('#view .d09-tile[data-d09-selected=\"1\"]')].find(n=>n.dataset.d09Select===nlItemSelected.d09Key&&n.getClientRects().length);\n    if(selected&&previous!==nlItemSelected.d09Key){\n      selected.dataset.nlSelectionFeedback='committed-selection';\n      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)selected.animate([{boxShadow:'inset 0 0 0 2px #ffe3a8,0 0 14px #d9ae6c99'},{boxShadow:'inset 0 0 0 1px #d1a66c,0 0 0 #d9ae6c00'}],{duration:320,easing:'ease-out'});\n    }\n    return;"
+    "    ev.preventDefault();ev.stopPropagation();const previous=nlItemSelected.d09Key;\n    nlItemSelected.d09Key=tile.dataset.d09Select;\n    nlItemSelected.previewUid=tile.dataset.uid||null;d08Close();nlItemRefreshEquipmentPanel();\n    // Presentation feedback follows the actual selection owner, not a fake grant.\n    const selected=[...document.querySelectorAll('#view .d09-tile[data-d09-selected=\"1\"]')].find(n=>n.dataset.d09Select===nlItemSelected.d09Key&&n.getClientRects().length);\n    if(selected&&previous!==nlItemSelected.d09Key){\n      selected.dataset.nlSelectionFeedback='committed-selection';\n      document.dispatchEvent(new CustomEvent('nl:ui-item-selection',{detail:{key:nlItemSelected.d09Key}}));\n      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)selected.animate([{boxShadow:'inset 0 0 0 2px #ffe3a8,0 0 14px #d9ae6c99'},{boxShadow:'inset 0 0 0 1px #d1a66c,0 0 0 #d9ae6c00'}],{duration:320,easing:'ease-out'});\n    }\n    return;"
   ],
   [
     "let sourceMusic=null,sourceMusicId='',sourcePlays=0;",
@@ -156,7 +156,7 @@ for before,after in [
   ],
   [
     "document.addEventListener('click',ev=>{\n const audioAction=ev.target.closest?.('[data-nlaudio-action]');",
-    "// D09 owns selection in document capture and stops bubbling. Reuse its\n// native audio engine; this is a selection cue, never a transaction success.\ndocument.addEventListener('click',ev=>{\n const tile=ev.target.closest?.('#view .d09-tile[data-d09-select]');\n if(tile&&!tile.disabled&&tile.dataset.d09Selected!=='1'&&play('click'))uiSelectionCues++;\n},true);\ndocument.addEventListener('click',ev=>{\n const audioAction=ev.target.closest?.('[data-nlaudio-action]');"
+    "// D09 emits only after its real selection is resolved.\ndocument.addEventListener('nl:ui-item-selection',()=>{if(play('click'))uiSelectionCues++;});\ndocument.addEventListener('click',ev=>{\n const audioAction=ev.target.closest?.('[data-nlaudio-action]');"
   ],
   [
     " if(!target)return;\n const tag=String([target.dataset?.action,target.dataset?.nliAction,target.dataset?.nlaAction,target.textContent].join(' ')).toLowerCase();",
@@ -169,6 +169,10 @@ for before,after in [
   [
     " d.addEventListener('close',()=>{d.remove();document.querySelector('[data-nlh-action=\"skillDetail\"]')?.focus({preventScroll:true});},{once:true});\n document.getElementById('app').append(d);d.showModal();",
     " const opener=document.activeElement;\n d.addEventListener('close',()=>{d.remove();if(opener?.isConnected)opener.focus({preventScroll:true});else [...document.querySelectorAll('[data-nlh-action=\"skillDetail\"]')].find(e=>e.getClientRects().length)?.focus({preventScroll:true});},{once:true});\n document.getElementById('app').append(d);d.showModal();\n d.querySelector('.rc-b05-close')?.focus({preventScroll:true});"
+  ],
+  [
+    "  const gearSlots=slots.map(({slot,label,item,base,art,name,level})=>'<button type=\"button\" class=\"nlh-hero-gear-slot\" data-gear-slot=\"'+hsEsc(slot)+'\" data-nlh-action=\"system\" data-nlh-target=\"equipment\" aria-label=\"'+hsEsc(label+': '+name)+'\" title=\"'+hsEsc(label+': '+name+(item?' · Cường hóa '+level+' · '+(base.rarity||''):'') )+'\">'+(art?.src?'<img src=\"'+art.src+'\" alt=\"'+hsEsc(name)+'\" data-art-item-id=\"'+hsEsc(item.base)+'\" data-art-binding=\"'+hsEsc(art.binding)+'\">':'<span class=\"nlh-hero-gear-mark\" aria-hidden=\"true\">'+nlhGlyph('equipment')+'</span>')+'<small>'+hsEsc(label)+'</small><b>'+hsEsc(name)+'</b><em>'+hsEsc(item?('+'+level+' · '+(base.rarity||'Trang bị')):'Chưa mặc')+'</em></button>').join('');",
+    "  const gearSlots=slots.map(({slot,label,item,base,art,name,level})=>'<button type=\"button\" class=\"nlh-hero-gear-slot\" data-gear-slot=\"'+hsEsc(slot)+'\" data-nlh-action=\"system\" data-nlh-target=\"equipment\" aria-label=\"'+hsEsc(label+': '+name+(item?' · Cường hóa +'+level+' · '+(base.rarity||''):'') )+'\" title=\"'+hsEsc(label+': '+name+(item?' · Cường hóa '+level+' · '+(base.rarity||''):'') )+'\"'+(item?window.__NL_D08_GEAR_ATTRS__?.(item)||'':'')+'>'+(art?.src?'<img src=\"'+art.src+'\" alt=\"'+hsEsc(name)+'\" data-art-item-id=\"'+hsEsc(item.base)+'\" data-art-binding=\"'+hsEsc(art.binding)+'\">':'<span class=\"nlh-hero-gear-mark\" aria-hidden=\"true\">'+nlhGlyph('equipment')+'</span>')+'<small>'+hsEsc(label)+'</small><b>'+hsEsc(name)+'</b><em>'+hsEsc(item?('+'+level):'Chưa mặc')+(item?'<span class=\"nl-imperial-rarity-text\">'+hsEsc(' · '+(base.rarity||'Trang bị'))+'</span>':'')+'</em></button>').join('');"
   ]
 ]:
     old=before.encode("utf-8");new=after.encode("utf-8")

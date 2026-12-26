@@ -185,7 +185,7 @@ with sync_playwright() as p:
     const root=document.querySelector('.nlh-root[data-premium-system="hero"]:not(.nl-pane-hidden)'),id=root?.querySelector('[data-nlh-hero-summary]')?.dataset.nlhHeroSummary||root?.dataset.heroId,g=__P2_QA__.getGame(),gear=g.gear[id]||{};
     return [...root.querySelectorAll('.nlh-hero-gear-slot[data-gear-slot]')].map(e=>{
       const k=e.dataset.gearSlot,uid=k==='banner'?(gear.artifact??gear.banner):gear[k],item=g.items.find(x=>String(x.uid)===String(uid)),expected=item?Math.max(0,item.lv-1):null,text=e.querySelector('em')?.textContent||'';
-      return {key:k,expected,text,match:expected!==null&&text.startsWith('+'+expected+' ·')};
+      return {key:k,expected,text,match:expected!==null&&text.startsWith('+'+expected+' ·'),quality:e.dataset.e04Quality||null,band:e.dataset.e04EnhanceBand||null,art:!!e.querySelector('img'),accessibleName:e.getAttribute('aria-label')};
     })
    }""")
    row["topbarLeafText"]=leaf_readout(page,'.topbar .res')
@@ -202,7 +202,7 @@ with sync_playwright() as p:
    row["scrolledHeroReadout"]=full_readout(page)
    row["scrolledHeroLeafText"]=leaf_readout(page,'[data-nl-v3-role=summary],[data-nl-v3-role=stats],[data-nl-v3-role=gear],[data-nl-v3-role=skill]')
    slot=hero.locator('.nlh-hero-gear-slot:visible').first
-   native_tip(page,row,"hero-gear",slot,"#d08-item-tooltip",(slot.locator('b').inner_text(),"+424"),True)
+   native_tip(page,row,"hero-gear",slot,"#d08-item-tooltip",(slot.locator('b').text_content(),"+424"),True)
    stat=hero.locator('.nlh-hero-stat:visible').first
    native_tip(page,row,"hero-stat",stat,"#nl-war-ui-tooltip",(stat.locator('b').inner_text(),"Giá trị hiện tại"),True)
    entry=hero.locator('.rc-b05-entry:visible').first
@@ -316,7 +316,7 @@ with sync_playwright() as p:
    stats=[x for x in row["fullHeroReadout"] if x["kind"]=="stat"]
    slots=[x for x in row["fullHeroReadout"] if x["kind"]=="gear"]
    row["fullVisualGeometry"]={"stats":len(stats),"slots":len(slots),"initialClipped":[x for x in stats+slots if not x["fullyInInitialViewport"] or x["ownOverflow"]],"afterScrollClipped":[x for x in row["scrolledHeroReadout"] if not x["fullyInInitialViewport"] or x["ownOverflow"]]}
-   assert len(row["enhancementLabels"])==7 and all(x["match"] for x in row["enhancementLabels"]),row["enhancementLabels"]
+   assert len(row["enhancementLabels"])==7 and all(x["match"] and x["quality"] and x["art"] and x["accessibleName"] for x in row["enhancementLabels"]),row["enhancementLabels"]
    row["fullVisualStatus"]="OPEN_OWNER_REVIEW"
    row["status"]="CAPTURED"
   except Exception as e:
