@@ -31,19 +31,19 @@ are retired only from the elements this system explicitly owns.
  grid-area:1/1/2/2;background:#263a31 url('./ad-art/professional-band.svg') center/auto 100% repeat-x;
  border:1px solid #a28b5e;border-radius:5px;box-shadow:0 3px 12px #0b151088;color:var(--ink);
 }
-[data-nl-v3-role=hero-main]{display:grid;grid-area:2/1/3/2;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);grid-template-rows:minmax(0,1fr);gap:10px;min-width:0;min-height:0;overflow:hidden;background:transparent}
+[data-nl-v3-role=hero-main]{display:grid;grid-area:2/1/3/2;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);grid-template-rows:minmax(0,1fr);gap:10px;min-width:0;min-height:0;overflow:hidden;background:transparent}
 [data-nl-v3-role=artwell]{grid-area:1/1/2/2;position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;width:100%;height:100%;box-sizing:border-box;background:#181c19;border:1px solid #a88d58;border-radius:2px;box-shadow:inset 0 0 0 2px #231e17,inset 0 0 0 3px #967b4140,0 5px 15px #050807aa;overflow:hidden}
 [data-nl-v3-role=infowell]{background:radial-gradient(ellipse at 10% 0%,#33382c 0%,#202722 48%,#171e1b 100%);color:var(--ink);border:1px solid #9a8152;border-radius:2px;box-shadow:inset 0 0 0 2px #151c17,inset 0 0 0 3px #a58c5144,0 5px 15px #080d0a88}
 .rc-v3-hero-infowell[data-nl-v3-role=infowell]{grid-area:1/2/2/3;display:flex;flex-direction:column;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;box-sizing:border-box}
 .nlh-detail[data-nl-v3-role=infowell],.nlh-main-body[data-nl-v3-role=infowell]{background:transparent;border:0;border-radius:0}
 .nlh-main-body[data-nl-v3-role=infowell]{padding:10px 12px!important;overflow:auto!important;scrollbar-width:thin;scrollbar-color:#8e794b #202722}
 [data-nl-v3-role=overview]{
- display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
- grid-template-rows:auto minmax(166px,1fr) minmax(76px,auto) 40px;
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto minmax(112px,1fr) auto minmax(72px,auto) 40px;
  gap:7px;min-width:0;min-height:0;height:100%;box-sizing:border-box;overflow:visible;color:var(--ink);background:transparent;font-family:var(--body);
 }
 [data-nl-v3-role=summary]{
- grid-area:1/1/2/3;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 10px;
+ grid-area:1/1/2/2;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px 10px;
  min-width:0;padding:8px 10px 9px;border-bottom:1px solid #a48a58;
  background:linear-gradient(95deg,#b39c6420,transparent 78%);border-radius:0;color:var(--ink)
 }
@@ -58,7 +58,7 @@ are retired only from the elements this system explicitly owns.
  border:0;border-top:1px solid #a78b56;border-radius:0;background:linear-gradient(180deg,#12191480,#151b1840);color:var(--ink);box-sizing:border-box;
 }
 [data-nl-v3-role=stats]{grid-area:2/1/3/2}
-[data-nl-v3-role=gear]{grid-area:2/2/3/3}
+[data-nl-v3-role=gear]{grid-area:3/1/4/2}
 [data-nl-v3-role=body-copy]{font:12px/1.3 var(--body);color:var(--muted);text-shadow:none;background:transparent;border:0}
 :is(.nlux-hero-combat-sheet h4,.nlux-hero-skill-title,.nlh-hero-gear-preview header b)[data-nl-v3-role=body-copy]{font:600 18px/1.15 var(--display);color:#e4cc96}
 .nlh-hero-stat b[data-nl-v3-role=body-copy]{font:600 18px/1.12 var(--ui-number);color:var(--ink)}
@@ -67,12 +67,12 @@ are retired only from the elements this system explicitly owns.
 .nlh-hero-gear-slot[data-nl-v3-role=cell]{border:1px solid #687661;border-radius:4px;background:linear-gradient(#314337,#1d2e25);color:var(--gold)}
 .nlh-hero-gear-slot[data-nl-v3-role=cell]:has(.nlh-hero-gear-mark){border-style:dashed;background:#22322b}
 [data-nl-v3-role=skill]{
- grid-area:3/1/4/3;min-width:0;min-height:76px;max-height:108px;overflow:auto;padding:6px 10px;
+ grid-area:4/1/5/2;min-width:0;min-height:72px;max-height:96px;overflow:auto;padding:6px 10px;
  border:0;border-top:1px solid #a78b56;border-left:2px solid #8b9c74;background:linear-gradient(90deg,#35433199,#151c1840);border-radius:0;color:var(--ink);
 }
 [data-nl-v3-role=skill] [data-nl-v3-role=body-copy]{color:var(--ink)}
 [data-nl-v3-role=actions]{
- grid-area:4/1/5/3;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:6px;min-width:0;min-height:40px;
+ grid-area:5/1/6/2;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:6px;min-width:0;min-height:40px;
  background:transparent;padding:0;
 }
 [data-nl-v3-role=control]{
@@ -160,7 +160,7 @@ are retired only from the elements this system explicitly owns.
 [data-nl-v3-role=hero] .nlh-hero-gear-preview header b{flex:1;min-width:0;font-size:15px;line-height:1.05}
 [data-nl-v3-role=hero] .nlh-hero-gear-preview header span{white-space:nowrap}
 [data-nl-v3-role=hero] .nlh-hero-gear-preview header button{padding:3px 6px;font-size:11px}
-[data-nl-v3-role=hero] .nlh-hero-gear-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+[data-nl-v3-role=hero] .nlh-hero-gear-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:4px!important}
 [data-nl-v3-role=hero] .nlh-hero-gear-slot{height:56px!important;min-height:56px!important;max-height:56px!important;grid-template-rows:25px 11px 11px!important;padding:2px 3px!important}
 [data-nl-v3-role=hero] .nlh-hero-gear-slot:has(.nlh-hero-gear-mark){grid-template-rows:26px 20px!important;border-style:solid;background:linear-gradient(145deg,#b9a16a13,#121914a0)}
 [data-nl-v3-role=hero] .nlh-hero-gear-slot:has(.nlh-hero-gear-mark) :is(b,em){display:none}
@@ -169,7 +169,7 @@ are retired only from the elements this system explicitly owns.
 [data-nl-v3-role=hero] .nlh-hero-gear-slot:hover{border-color:#dfbe7b;box-shadow:inset 0 0 12px #b39b5730}
 [data-nl-v3-role=hero] .nlh-hero-actions [data-nl-v3-role=control]{border-radius:2px;border-color:#92794d;background:linear-gradient(#343b30,#202720)}
 [data-nl-v3-role=hero] .nlh-hero-actions [data-nl-v3-role=control]:first-child{background:linear-gradient(#e6cb89,#a98b49);color:#1d231b;border-color:#f1d49b}
-[data-nl-v3-role=treasury] .rc-v3-city-resources{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important}
+[data-nl-v3-role=treasury] .rc-v3-city-resources{display:flex!important;flex-direction:column!important;gap:4px!important}
 [data-nl-v3-role=treasury] .rc-v3-city-resources :is(h3,h4){grid-column:1/-1}
 [data-nl-v3-role=treasury] .city-ux-resource{min-width:0!important;padding:5px!important;line-height:1.15}
 [data-nl-v3-role=city-command] .nlux-city-crest{grid-template-columns:24px 1fr!important;justify-items:start!important;text-align:left!important;align-items:center!important;padding:2px 4px 5px!important}
@@ -185,4 +185,53 @@ are retired only from the elements this system explicitly owns.
 [data-nl-v3-role=hud-round] em{font:700 21px/1 var(--ui-number)!important;color:#fff0c0;font-style:normal}
 [data-nl-v3-role=hud-commander]{border-radius:2px;border-color:#a38c5b;box-shadow:inset 0 0 0 1px #bca26c24}
 .enemy [data-nl-v3-role=hud-commander]{border-color:#a76f63}
-[data-nl-v3-role=hud-inspector]{width:min(510px,90%)!important;max-height:174px!important;scrollbar-width:thin;scrollbar-color:#947d50 #202621}
+[data-nl-v3-role=hud-inspector]{width:min(590px,90%)!important;max-height:270px!important;overflow:auto!important;scrollbar-width:thin;scrollbar-color:#947d50 #202621}
+
+/* R3 visual composition: native item and hero data retain their real handlers.
+   The single-row loadout and display-led inspector are not new UI replicas. */
+[data-nl-v3-role=overview] [data-nl-v3-role=stats],
+[data-nl-v3-role=overview] [data-nl-v3-role=gear]{padding:4px 5px;gap:4px;background:transparent}
+[data-nl-v3-role=overview] .nlh-hero-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:minmax(26px,auto)!important;gap:2px 12px!important}
+[data-nl-v3-role=overview] .nlh-hero-stat{padding:2px 0!important}
+[data-nl-v3-role=overview] .nlh-hero-stat small{font-size:12px;line-height:1.15}
+[data-nl-v3-role=overview] .nlh-hero-stat b[data-nl-v3-role=body-copy]{font-size:19px;color:#f3e1ae}
+[data-nl-v3-role=hero] .nlh-hero-gear-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+[data-nl-v3-role=hero] .nlh-hero-gear-slot{height:60px!important;min-height:60px!important;max-height:60px!important;grid-template-rows:26px 12px 12px!important}
+[data-nl-v3-role=hero] .nlh-hero-gear-slot:has(.nlh-hero-gear-mark){grid-template-rows:30px 19px!important}
+[data-nl-v3-role=hero] .nlh-hero-gear-slot .nlh-hero-gear-mark{opacity:.65}
+[data-nl-v3-role=hero] .nlh-hero-gear-slot[data-nl-v3-role=cell]{border-radius:2px;border-color:#aa905c66;background:linear-gradient(140deg,#a68b4c1a,transparent 50%),#151e1a}
+[data-nl-v3-role=hero] .nlh-hero-gear-slot:not(:has(.nlh-hero-gear-mark)){border-color:#b89c60}
+[data-nl-v3-role=artwell]{border:1px solid #bb9b5b;box-shadow:inset 0 0 0 3px #261e16,inset 0 0 0 4px #b99b5b66,0 5px 15px #050807aa}
+[data-nl-v3-role=artwell]::after{content:"";position:absolute;inset:3px;pointer-events:none;z-index:20;border:1px solid #c6a76b40;background:linear-gradient(#d0b476,#d0b476) left top/22px 2px no-repeat,linear-gradient(#d0b476,#d0b476) left top/2px 22px no-repeat,linear-gradient(#d0b476,#d0b476) right top/22px 2px no-repeat,linear-gradient(#d0b476,#d0b476) right top/2px 22px no-repeat,linear-gradient(#d0b476,#d0b476) left bottom/22px 2px no-repeat,linear-gradient(#d0b476,#d0b476) left bottom/2px 22px no-repeat,linear-gradient(#d0b476,#d0b476) right bottom/22px 2px no-repeat,linear-gradient(#d0b476,#d0b476) right bottom/2px 22px no-repeat;box-shadow:none}
+[data-nl-v3-role=hero-nav]{border-radius:0;border:0;border-bottom:1px solid #a88d58;background:linear-gradient(90deg,transparent,#26382b,transparent);box-shadow:none}
+[data-nl-v3-role=hero] [data-nl-v3-role=summary]{background:linear-gradient(90deg,#9e834c22,transparent);padding:6px 10px}
+[data-nl-v3-role=hero] [data-nl-v3-role=skill]{padding:5px 8px}
+#app#app#app #view [data-nl-v3-role=treasury] .rc-v3-city-resources>header{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:5px!important}
+#app#app#app #view [data-nl-v3-role=treasury] .rc-v3-city-resources h3{margin:0!important;font-size:15px!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] [data-nl-v3-role=treasury] .city-ux-income{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] [data-nl-v3-role=treasury] .city-ux-income>div{padding:4px!important;gap:1px!important;background:#171f1a!important;border:0!important;border-bottom:1px solid #b49b634d!important}
+#app#app#app #view [data-nl-v3-role=treasury] .city-ux-income>div>span{font-size:11px!important;white-space:normal!important}
+#app#app#app #view [data-nl-v3-role=treasury] .city-ux-income b{font:600 19px/1.15 var(--ui-number)!important;color:#f4dca4!important}
+[data-nl-v3-role=city]{grid-template-rows:166px minmax(0,1fr) 42px}
+[data-nl-v3-role=city-command] .nlux-city-tasks button{border-radius:2px;background:linear-gradient(#303d30,#1b261e)}
+/* Existing D09 native article: the large artwork, title, stats and purchase
+   actions are laid out as a display pedestal rather than a tiny row thumbnail.
+   Scroll only the existing list for unusually long item data. */
+#app#app#app #view [data-nl-v3-role=inventory][data-d09-armory] .d09-inspector>.nli-list{overflow:auto!important;min-height:0!important;scrollbar-width:thin}
+#app#app#app #view [data-nl-v3-role=inventory][data-d09-armory] .d09-inspector .nli-list>.nli-gear[data-d09-selected="1"]{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;overflow:visible!important;padding:9px 12px!important;height:auto!important;max-height:none!important;min-height:100%!important;
+ background:radial-gradient(ellipse at 50% 18%,#bca16422,transparent 49%),linear-gradient(150deg,#222b24,#121b18)!important;
+}
+#app#app#app #view [data-nl-v3-role=inventory][data-d09-armory] .d09-inspector .nli-list>.nli-gear>img{
+ width:clamp(90px,11vw,140px)!important;height:clamp(90px,11vw,140px)!important;object-fit:contain!important;align-self:center!important;flex-shrink:0!important;
+ padding:8px!important;box-sizing:border-box!important;border-radius:50%!important;background:radial-gradient(circle,#bca16428,transparent 70%)!important;filter:drop-shadow(0 5px 8px #0009)!important;
+}
+#app#app#app #view [data-nl-v3-role=inventory][data-d09-armory] .d09-inspector .nli-list>.nli-gear>header{text-align:center!important}
+#app#app#app #view [data-nl-v3-role=inventory][data-d09-armory] .d09-inspector .nli-list>.nli-gear>header strong{font:600 22px/1.15 var(--ui-display)!important;color:#f2d9a1!important}
+#app#app#app #view [data-nl-v3-role=inventory][data-d09-armory] .d09-inspector .nli-list>.nli-gear>small{text-align:center!important;font-size:12px!important}
+#app#app#app #view [data-nl-v3-role=inventory][data-d09-armory] .d09-inspector .nli-list>.nli-gear>.nli-buttons{margin-top:auto!important}
+[data-nl-v3-role=hud-inspector] .bt-unit-body{font-size:12px;line-height:1.35}
+[data-nl-v3-role=hud-inspector] .bt-unit-facts{gap:4px;margin:3px 0!important}
+[data-nl-v3-role=hud-inspector] .bt-unit-facts span{padding:2px 5px}
+[data-nl-v3-role=hud-inspector] .bt-ce-description{line-height:1.35!important}
+[data-nl-v3-role=hud-round]{min-width:54px;text-align:center}
