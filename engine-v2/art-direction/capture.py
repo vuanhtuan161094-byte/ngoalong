@@ -29,8 +29,8 @@ def shot(page,path):
    if(role)components[role]=(components[role]||0)+1;
    if(e.matches('.nl-r4-gear-stage')){
     const key=e.dataset.qualitySystem+':'+e.dataset.quality;
-    quality[key]??={count:0,tiers:[],colors:[]};quality[key].count++;
-    for(const [k,v] of [['tiers',e.dataset.tier],['colors',e.style.getPropertyValue('--r4-q')]])if(!quality[key][k].includes(v))quality[key][k].push(v);
+    quality[key]??={count:0,tiers:[],colors:[],frameTokens:[]};quality[key].count++;
+    for(const [k,v] of [['tiers',e.dataset.tier],['colors',e.style.getPropertyValue('--r4-q')],['frameTokens',e.dataset.frameToken]])if(!quality[key][k].includes(v))quality[key][k].push(v);
    }
   }
   return {route:app?.dataset.nlScreen||null,dialog:document.querySelector('dialog[open]')?.getAttribute('aria-label')||null,attributes,components,quality,visibleControls:roots.reduce((n,r)=>n+[...r.querySelectorAll('button,input,select,summary')].filter(visible).length,0)};
@@ -333,6 +333,49 @@ with sync_playwright() as p:
    shot(page,OUT/"professional-equipment-owned-actions.png")
    row["inventoryScrolledLeafText"]=leaf_readout(page,'.d09-inspector .nli-gear[data-d09-selected="1"]')
    inspector.evaluate("e=>e.scrollTop=0")
+   # One actual native forge opening in the existing journey; a max-item
+   # fixture must expose the real disabled action, not a fabricated success.
+   forge=gear.locator('.d09-inspector .nli-gear[data-d09-selected="1"]>.e04-item-open')
+   forge.click(timeout=10000)
+   dialog=page.locator('dialog[data-d09-forge]:visible')
+   dialog.wait_for(timeout=10000)
+   page.wait_for_function("()=>!!document.querySelector('dialog[data-d09-forge] .e04-item-visual .nl-r4-gear-stage[data-frame-token]')",timeout=10000)
+   row["nativeForgeWindow"]=dialog.evaluate("""e=>{const stage=e.querySelector('.e04-item-visual .nl-r4-gear-stage'),button=e.querySelector('[data-nli-action="reinforce"]');return {quality:e.dataset.e04Quality,qualitySystem:e.dataset.e04QualitySystem,level:e.dataset.e04Level,cap:e.dataset.e04Cap,frame:stage?.dataset.frameToken,reinforceDisabled:button?.disabled??null,settled:!!e.dataset.e04ItemSettled}}""")
+   assert row["nativeForgeWindow"]["frame"]=="--nl-r4-frame-"+row["nativeForgeWindow"]["qualitySystem"]+"-"+row["nativeForgeWindow"]["quality"],row["nativeForgeWindow"]
+   shot(page,OUT/"professional-forge-max-locked.png")
+   dialog.locator('.e04-item-close').click()
+   dialog.wait_for(state="hidden",timeout=5000)
+   # Exercise an actual paid native reinforcement on a disposable clone,
+   # not on the player's save. Lower only the selected item's fixture level
+   # by one, then restore the original full-options save after the receipt.
+   snapshot=page.evaluate("()=>JSON.stringify(__P2_QA__.getGame())")
+   probe={"status":"OPEN","classification":"QA_ONLY_DISPOSABLE_NATIVE_TRANSACTION"}
+   row["nativeForgeReceipt"]=probe
+   try:
+    uid=owned_key.removeprefix("uid:")
+    level=int(row["nativeForgeWindow"]["cap"])
+    if level<=1:raise ValueError("No eligible enhancement level")
+    page.evaluate("""({uid,level})=>{const q=__P2_QA__,g=JSON.parse(JSON.stringify(q.getGame())),item=g.items.find(i=>String(i.uid)===uid);if(!item)throw Error('missing selected item');item.lv=level-1;q.setGame(g)}""",{"uid":uid,"level":level})
+    gear.locator('[data-nli-shop="0"]').click()
+    gear.locator('.d09-tile[data-d09-select="'+owned_key+'"]:visible').first.click()
+    gear.locator('.d09-inspector .nli-gear[data-d09-selected="1"]>.e04-item-open').click(timeout=10000)
+    dialog.wait_for(timeout=10000)
+    control=dialog.locator('[data-nli-action="reinforce"]').first
+    shot(page,OUT/"professional-forge-before.png")
+    if not control.count() or not control.is_enabled():raise ValueError("Native reinforce disabled in disposable fixture")
+    probe["before"]=page.evaluate("""uid=>{const g=__P2_QA__.getGame(),i=g.items.find(x=>String(x.uid)===uid);return {lv:i.lv,silver:g.silver,iron:g.iron,gold:g.gold}}""",uid)
+    control.click(timeout=8000)
+    page.wait_for_function("""({uid,level})=>__P2_QA__.getGame().items.find(x=>String(x.uid)===uid)?.lv===level""",arg={"uid":uid,"level":level},timeout=10000)
+    page.locator('dialog[data-d09-forge][data-e04-item-settled="1"]:visible').wait_for(timeout=6000)
+    shot(page,OUT/"professional-forge-native-settled.png")
+    probe["after"]=page.evaluate("""uid=>{const g=__P2_QA__.getGame(),i=g.items.find(x=>String(x.uid)===uid),d=document.querySelector('dialog[data-d09-forge][data-e04-item-settled="1"]');return {lv:i.lv,silver:g.silver,iron:g.iron,gold:g.gold,receipt:d?.querySelector('.e04-item-settled')?.innerText,frame:d?.querySelector('.nl-r4-gear-stage')?.dataset.frameToken}}""",uid)
+    assert probe["after"]["lv"]==probe["before"]["lv"]+1 and probe["after"]["receipt"],probe
+    probe["status"]="NATIVE_RECEIPT_OBSERVED_VISUAL_OPEN"
+   except Exception as e:
+    probe.update(status="OPEN",error=str(e))
+   finally:
+    if dialog.is_visible():dialog.locator('.e04-item-close').click(timeout=5000)
+    page.evaluate("s=>__P2_QA__.setGame(JSON.parse(s))",snapshot)
    gear.locator('[data-nli-shop="1"]').click()
    page.wait_for_function("""()=>{const p=[...document.querySelectorAll('#view .nli-panel[data-d09-armory]')].find(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0);return p?.querySelector('[data-nli-shop="1"]')?.getAttribute('aria-pressed')==='true'&&p.querySelector('.d09-tile[data-d09-select^="id:"]')}""",timeout=15000)
    tile=gear.locator('.d09-tile[data-d09-select^="id:"]').first

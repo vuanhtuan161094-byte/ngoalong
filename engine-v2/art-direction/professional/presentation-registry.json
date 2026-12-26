@@ -1390,12 +1390,48 @@
     }
   ],
   "sourceCensusCheckpoint": {
-    "ci": 51919671490,
-    "artifact": 17901137000,
+    "ci": 51923235182,
+    "artifact": 17902217305,
+    "oneHtmlArtifact": 17902855305,
     "files": 100,
     "assetManifests": 32,
+    "classifiedRc": 47,
+    "actionAttributes": 11,
     "mobileQuality": 19,
     "legacyQuality": 5,
-    "packaging": "FAIL_STALE_TOOLTIP_ANCHOR_BEFORE_RUNTIME"
+    "packaging": "PASS_NATIVE_OFFLINE_CAPTURE",
+    "visual": "OPEN"
+  },
+  "qualityVariants": {
+    "owner": "R4 native item presentation",
+    "source": "tools/ui-studio/hybrid-native/r4-source.html",
+    "derivatives": "pack-time 24 native variants, lossless WebP, master alpha parity",
+    "receipt": "r4-quality-variants.json",
+    "status": "CANDIDATE_NATIVE_VISUAL_OPEN"
+  },
+  "familyOwnership": {
+    "formation": {
+      "selectors": [
+        ".nl-deploy-head",
+        ".nl-deploy-command",
+        ".nl-deploy-roster",
+        ".nl-deploy-foot",
+        ".nlux-selected-intel",
+        ".nl-deploy-card"
+      ],
+      "scope": "paint on non-scene surfaces; no geometry or native state changes"
+    },
+    "quests": {
+      "selectors": [
+        ".rc-v3-quest-lane",
+        ".rc-v3-quest-lane-head",
+        ".rc-v3-quest-task"
+      ],
+      "scope": "paint on actual task cards; native actions and locks retained"
+    }
+  },
+  "observedNonActionAttributes": {
+    "nl-imperial-actions": "layout marker",
+    "rc-faction": "native faction identity, not action"
   }
 }

@@ -39,7 +39,8 @@ const nlR4Gear=(()=>{
    record.stage.dataset.quality=owner.dataset.e04Quality;
    record.stage.dataset.qualitySystem=owner.dataset.e04QualitySystem;
    record.stage.dataset.tooltip=el.closest('#d08-item-tooltip')?'1':'0';
-   record.stage.style.setProperty('--r4-frame','var(--nl-r4-frame-'+tier+')');
+   record.stage.style.setProperty('--r4-frame','var('+quality.frameToken+')');
+   record.stage.dataset.frameToken=quality.frameToken;
    record.stage.style.setProperty('--r4-q',quality.presentationColor);
    record.color=quality.presentationColor;
    const settled=el.closest('dialog[data-e04-item-settled="1"]');
@@ -127,6 +128,19 @@ const nlPremiumSkin=(()=>{
    for(const node of view.querySelectorAll('[data-rc-component]')){
     const owner=componentOwners[node.dataset.rcComponent];
     if(owner==='shared-panel'&&!node.querySelector('[data-rc-component="native-p2-battle-canvas"],canvas'))tag(node,'paint','management-surface');
+   }
+   // Restore the same Royal Crimson surface hierarchy on the native
+   // deployment and task views. Keep terrain, map and faction art as
+   // native scenes; only claim known non-art containers and leaf cards.
+   if(app.dataset.nlScreen==='formation'){
+    all(view,'.nl-command-deployment .nl-deploy-head,.nl-command-deployment .nl-deploy-command,.nl-command-deployment .nl-deploy-roster,.nl-command-deployment .nl-deploy-foot,.nl-command-deployment .nlux-selected-intel','paint','formation-panel');
+    all(view,'.nl-command-deployment .nl-deploy-card','paint','formation-card');
+    all(view,'.nl-command-deployment .nl-deploy-name','text','formation-name');
+   }
+   if(app.dataset.nlScreen==='quests'){
+    all(view,'.rc-v3-quest-lane','paint','quest-lane');
+    all(view,'.rc-v3-quest-lane-head','paint','quest-heading');
+    all(view,'.rc-v3-quest-task','paint','quest-task');
    }
   }
   all(app,'.topbar,#rc-bottom-dock,#nl-screen-toolbar,#rc-global-menu','paint text','chrome');
