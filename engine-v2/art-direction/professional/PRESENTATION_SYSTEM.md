@@ -68,3 +68,54 @@ Pinned reference review (independent methods only, no imported code/assets, no d
 - [Ironictw2st/TWUIEditor](https://github.com/Ironictw2st/TWUIEditor/tree/160fa13a977b35fec95fc73974265f71ac5bd0c9): README and initial layout implementation read, hierarchy/docking/state/nine-slice. No clear repo license metadata; no code or extracted commercial art imported.
 Public sources: [Anna Jasinski portfolio](https://annajasinski.artstation.com/projects/q9w5Pz) confirms wireframes, shared identity and animated ink concepts; [Fey Vercuiel showreel](https://vimeo.com/425796234) metadata confirms Creative Assembly lead UI artist attribution; [Tencent GDC](https://www.gdcvault.com/play/1021690/A-Guide-to-Game-Interface) session metadata only; [Steph Chow GDC](https://www.gdcvault.com/play/1025162/Immersing-a-Creative-World-into) abstract on world identity and usability; [Unity UI article](https://unity.com/blog/games/how-to-immerse-your-players-through-effective-ui-and-game-design); [XAG112](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112) consistent navigation and focus. Full video transcripts and commercial screenshot anatomy not yet verified; do not claim full viewing. Portfolio/third-party game art reference only. Repository license metadata is not full per-file legal clearance.
 Applied in this commit: single existing UI token source now uses current Imperial palette instead of dormant jade root; remove conflicting per-inventory semantic palette; persistent native shell/global-menu material across routes; shared management surface paint on existing RC component identities, preserve native world/art/canvas/geometry; shared focus/disabled and reduced-motion control policy. Existing capture additionally records fresh city/hero, empty slot state if present and representative formation/quests/nation/settings routes in same journey. No new UI state owner or framework. Source integration only, actual new CI/visual acceptance pending. Six families/43 contracts remain canonical; do not claim all 43 completed or all legacy override debt removed. Existing V2 R2 package requires 4445 external assets; no verified one-file export for this candidate. Retain exact inverse and protected gameplay. ONE HTML remains release requirement, not achieved by renaming professional.html.
+
+## Harness V3 on-demand skill archive (47bbae4e)
+Startup CI failed at 10373/8000 bytes before packaging. Preserve detailed instructions here; use compact routed summaries without raising budget.
+
+### game-ui-studio
+---
+name: game-ui-studio
+description: Native premium game UI and visual acceptance.
+metadata:
+  version: "3.0"
+---
+S04/08. Input prior/candidate 1280x720 exact build and actual DOM. V2 creative reset authorized: original artwork, distinctive layout, typography, icon semantics, intentional composition; no blind Royal Crimson inheritance, no copied third-party pixels or screenshot-as-UI. Use native heroes-r2/city-r3/r4 controls, preserve data/actions, focus, disabled/selected, picker, full gear/skill details and 11 city hitboxes. Use scoped owning presentation, not uncontrolled global overrides. Real screenshots, hierarchy, readability, contrast and hit-target review; CI not beauty. User-approved direction before scale-out. Keep source and art provenance. No new Studio. Old V1 locked mockup rules apply on V1 branch.
+
+V2 professional preview: use existing tools/ui-studio/hybrid-native/index.html, UI01–15, native read-only fixture, component interaction evidence and motion/audio audition. Existing hybrid-native-studio workflow only. Concept master Drive SHA verified. No art production before specific asset need/owner review. Do not confuse Studio preview with game acceptance.
+
+Native Game Presentation gate: apply SYS01–15/43 contracts to the active scope, not art-only CSS. SYS10: existing D08 item tooltip, native contextual tooltip and battle inspector must use exact current native identity, stats, effect and quote; capture real hover/focus/Escape/re-arm on FULL_OPTIONS_V1 (plus native dialogs/feedback where affected). Isolated Studio/controller smoke is not native acceptance. Do not duplicate controllers. Report actual SYS coverage vs OPEN, verify no hidden/clipped data and no duplicate overlays before Beauty LOCK.
+
+Visual First / progressive disclosure: use exact native icon/art, rarity frame, enhancement glow and short numeric badge for equipped items; do not repeat item name, set and rarity in every compact slot. Keep full identity, stats, set effects, costs and comparison accessible via native tooltip/detail and keyboard. Reuse D09 native quality/band mapping, never invent active set bonuses or encode meaning by color alone. FULL OPTIONS must prove both compact view and access to complete data.
+
+Commercial closure mode (active V2): follow the canonical Commercial production closure section of PRESENTATION_SYSTEM.md. Apply SYS01–15, existing six families and all 43 contracts as one integrated production batch. One semantic token/component authority; reuse native event owners; visual-first immediate data, full details accessible; consolidate conflicting legacy overrides instead of stacking patches. No repeated owner micro-approvals, no new system/harness, no per-minor-fix CI. Review representative native family journeys on FULL_OPTIONS plus fresh/empty/locked states; track genuine contract gaps and final exact-SHA evidence. CI is not Beauty; final owner approval only after integrated candidate. No fake completion or unsupported gameplay.
+
+Professional transfer: use the pinned reference review in PRESENTATION_SYSTEM.md. Define the immediate player decision before layout; group by visual rhythm not redundant headings; choose one shipped-screen anchor per layout family and compare actual runtime anatomy (proportions, focal art, type roles, density, material). Translate structure, not commercial artwork. Operate/HUD prioritizes playfield and glance data; Manage prioritizes scanning, selecting and comparing; Experience emphasizes reward/result identity. Use consistent component states and exact native details/ARIA, do not equate color with set activation. Review full and fresh/empty/locked actual screens, not just static mockups. Reference pins are method inputs, not installed skills.
+
+
+### game-production-toolchain
+---
+name: game-production-toolchain
+description: Asset, animation, web performance, browser and build evidence.
+metadata:
+  version: "3.0"
+---
+S05/06/08/09. Use production.py and existing tools/Pillow/FFmpeg/Playwright. Exact artifact/ID/path/hash/alpha/provenance, selected ZIP members; preserve original art/pivots/timing. V2 reuse verified R2 assets (4445), package reversible presentation only, capture via native DOM. No repeat build or broad QA for visual-only change; upload PNG/video/JSON and small source delta, not full media. Performance claims require measurements; Android physical device not inferred from emulator. New master durable source/derivative/manifest+checksum, asset persistence and owner acceptance; Drive backup if unintegrated. No fake runtime. V1 ONE HTML remains on old branches. V2 engine references engine-v2/modern/SOURCE_TOOLCHAIN.md.
+
+Professional transfer: use existing shared semantic tokens and authored art; keep original asset bytes and native ownership. Capture one representative native journey plus real fresh/empty/locked variants, same-fixture comparison, exact SHA and visible outcomes. Avoid per-small-fix workflows; use real runtime to validate consolidated changes. V2 external-media package is not ONE HTML; don't label it as such without verified offline export.
+
+
+### ngoalong-luna-final
+---
+name: ngoalong-luna-final
+description: Recovery, code and native transactions, CI, discovery and handoff.
+metadata:
+  version: "3.0"
+---
+S01/02/03/07/10/11/12. Input HEAD/NEXT_TASK/locks and registry route. Use scoped source/dependency evidence before removal. Native path: stable ID -> quote -> validated command -> P2/state -> once-only receipt -> Save v5/reload -> UI. No fake grants or parity. Reproduce root cause; distinguish runtime defect, stale oracle, environment or unrelated gate. Preserve regressions. Unknown skill: inspect existing tools, pin source/license, bounded experiment vs baseline, no auto-install. Output exact-SHA evidence or blocker, fixture vs earned; pending/skipped never PASS. One scope, overwrite NEXT_TASK <=2500 bytes. Methods reference on demand; prior V2 at 0b1142bc.
+Apply execution contract at handoff. Distinguish evidence SHA vs control HEAD, source vs runtime. No reselection of authorized task.
+
+Professional transfer: implement player task → visible information → native input → authoritative state/receipt → proportionate motion/VFX/audio. Distinguish source implementation, reachable route, actual tested interaction and owner visual acceptance. Report unsupported and unvisited contracts OPEN; no invented success or evidence. Follow the integrated commercial batch, not micro-version approvals.
+
+
+## Commercial integrated delivery — context and ONE HTML
+CI51900549325 job160462754815 failed in existing Harness context gate 10373/8000 before runtime, artifact17893656987 contains sources only. No CSS/runtime verdict inferred. Local exact R2 retained artifact17819198141 inspected: 4445 unique assets, 4811 quoted media references, 218318203 source media bytes. Lossless prototype generated 330438856-byte file, but local Chromium refused file:// (ERR_BLOCKED_BY_ADMINISTRATOR), and large local artifact upload failed; not certified or deliverable. Existing package.py emits candidate ONE HTML with exact verified assets, stable Blob URLs, scoped existing raw-image normalization and embedded Imperial SVGs; no master alteration. Reuse existing capture.py for the single disconnected file:// native journey, real dock/global-menu route catalogue, zero external requests and visible broken-image gate. Existing workflow uploads exact single file only on passing capture, separate from evidence. R2 decoded cache policies retained, compressed Blob memory/boot time must be measured; no RAM parity assertion. Skill details moved to on-demand archive; context limit unchanged. No claims of 43-contract completion or new art quality until actual integrated evidence.

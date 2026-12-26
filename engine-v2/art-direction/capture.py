@@ -140,8 +140,19 @@ with sync_playwright() as p:
    page.on("response",lambda r:bad.append({"url":r.url,"status":r.status}) if r.status>=400 else None)
    page.on("requestfailed",lambda r:bad.append({"url":r.url,"failure":r.failure}) if "/nl-assets/" in r.url else None)
    page.add_init_script(STUB.replace("__NL_STORE__","{}").removeprefix("<script>").removesuffix("</script>"))
-   page.goto(f"http://127.0.0.1:{server.server_port}/"+("index.html" if label=="baseline" else label+".html"),wait_until="domcontentloaded",timeout=180000)
+   # Run the existing native journey on the delivered single file offline.
+   offline_path=(WEB/"NGOALONG-ONE.html").resolve()
+   offline_uri=offline_path.as_uri()
+   external=[]
+   def offline_request(req):
+    u=req.url
+    if not u.startswith(("blob:","data:")) and u!=offline_uri:external.append(u)
+   page.on("request",offline_request)
+   ctx.set_offline(True)
+   page.goto(offline_uri,wait_until="domcontentloaded",timeout=180000)
    page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs",timeout=180000)
+   row["offlineDelivery"]={"file":offline_path.name,"embedded":page.evaluate("()=>__NL_OFFLINE_COUNT__()"),"sourceReceipt":json.loads((WEB/"one-html-receipt.json").read_text()),"offline":True}
+   assert row["offlineDelivery"]["embedded"]==4445,row["offlineDelivery"]
    row["freshState"]=state(page)
    shot(page,OUT/"professional-fresh-city.png")
    page.locator('.nav[data-tab="heroes"]:visible').first.click(timeout=15000)
@@ -303,12 +314,15 @@ with sync_playwright() as p:
    # Additional actual native routes, in the same full-options journey.
    # These are representative surfaces, not a claim of 43 contract closure.
    row["commercialRoutes"]={}
-   for route in ("formation","quests","nation","settings"):
-    nav=page.locator('.nav[data-tab="'+route+'"]:visible').first
-    if not nav.count():
-     row["commercialRoutes"][route]={"status":"OPEN","reason":"no visible native route in current dock"}
-     continue
+   routes=page.evaluate("""()=>[...new Set([...document.querySelectorAll('#rc-bottom-dock .nav[data-tab],#rc-global-menu .nav[data-tab]')].map(e=>e.dataset.tab))]""")
+   row["nativeRouteCatalogue"]=routes
+   for route in [r for r in routes if r not in ("city","heroes","equipment","campaign")]:
     try:
+     nav=page.locator('#rc-bottom-dock .nav[data-tab="'+route+'"]').first
+     if not nav.count() or not nav.is_visible():
+      if page.locator('#rc-global-menu').get_attribute("aria-hidden")!="false":
+       page.locator('#rc-open-menu').click(timeout=10000)
+      nav=page.locator('#rc-global-menu .nav[data-tab="'+route+'"]').first
      nav.click(timeout=10000)
      page.wait_for_function("r=>document.getElementById('app')?.dataset.nlScreen===r",arg=route,timeout=12000)
      shot(page,OUT/("professional-route-"+route+".png"))
@@ -320,7 +334,12 @@ with sync_playwright() as p:
      }""")
     except Exception as e:
      row["commercialRoutes"][route]={"status":"OPEN","error":str(e)}
-   page.locator('.nav[data-tab="campaign"]:visible').first.click()
+   campaign=page.locator('#rc-bottom-dock .nav[data-tab="campaign"]').first
+   if not campaign.count() or not campaign.is_visible():
+    if page.locator('#rc-global-menu').get_attribute("aria-hidden")!="false":
+     page.locator('#rc-open-menu').click(timeout=10000)
+    campaign=page.locator('#rc-global-menu .nav[data-tab="campaign"]').first
+   campaign.click(timeout=10000)
    # Native boss with the SAME populated full-options build; no replacement roster,
    # no troop-count override and no invented event. Do not claim a cleared battle.
    opening=page.evaluate("""()=>{
@@ -339,7 +358,11 @@ with sync_playwright() as p:
    shot(page,OUT/"professional-battle-inspector.png")
    row["battleLeafText"]=leaf_readout(page,'.nl-battle-hero-tile .nl-battle-card-value,.bt-unit-inspector[data-bt-pinned="true"]')
    page.wait_for_timeout(1200)
-   row["pageErrors"]=errs;row["assetErrors"]=bad;assert not errs and not bad,(errs,bad)
+   row["pageErrors"]=errs;row["assetErrors"]=bad
+   row["offlineDelivery"]["externalRequests"]=external
+   row["offlineDelivery"]["brokenVisibleImages"]=page.evaluate("""()=>[...document.images].filter(i=>i.getClientRects().length&&i.complete&&!i.naturalWidth&&i.getAttribute('src')).map(i=>i.src.slice(0,120))""")
+   assert not errs and not bad and not external and not row["offlineDelivery"]["brokenVisibleImages"],(errs,bad,external,row["offlineDelivery"]["brokenVisibleImages"])
+   row["offlineDelivery"]["runtimeStatus"]="PASS_CAPTURED_OFFLINE_JOURNEY"
    stats=[x for x in row["fullHeroReadout"] if x["kind"]=="stat"]
    slots=[x for x in row["fullHeroReadout"] if x["kind"]=="gear"]
    row["fullVisualGeometry"]={"stats":len(stats),"slots":len(slots),"initialClipped":[x for x in stats+slots if not x["fullyInInitialViewport"] or x["ownOverflow"]],"afterScrollClipped":[x for x in row["scrolledHeroReadout"] if not x["fullyInInitialViewport"] or x["ownOverflow"]]}

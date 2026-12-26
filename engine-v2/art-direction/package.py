@@ -188,3 +188,71 @@ assert restored==original
 (OUT/"professional.html").write_bytes(result)
 (OUT/"direction-receipt.json").write_text(json.dumps({"sourceArtifact":17819198141,"priorAD2Artifact":17833014431,"nativeSourceSha256":sha(original),"candidateSha256":sha(result),"presentationBytesDelta":len(result)-len(original),"legacyPropertyExclusions":metrics,"assetCount":4445,"semanticTokenSourceSha256":sha(token_source.encode()),"fontAudition":selected_fonts,"exactInverse":True,"gameplayChanged":False,"visualStatus":"OPEN"},ensure_ascii=False,indent=2))
 print("PROFESSIONAL_OWNERSHIP_PACK",len(result)-len(original),metrics)
+
+# ONE HTML delivery transform, separate from the proven presentation inverse.
+def export_one_html(candidate, rows):
+    mime={"webp":"image/webp","png":"image/png","svg":"image/svg+xml","jpeg":"image/jpeg",
+          "mp3":"audio/mpeg","ogg":"audio/ogg","wav":"audio/wav"}
+    keys=list(rows);indices={k.encode():i for i,k in enumerate(keys)}
+    seen=set();counts={}
+    pattern=re.compile(rb'(["\x27])(\./nl-assets/[0-9a-f]{64}\.[a-z0-9]+)\1')
+    def media_ref(m):
+        key=m[2];assert key in indices,key
+        seen.add(key);counts[key]=counts.get(key,0)+1
+        return b"window.__NL_OFFLINE_URL__("+str(indices[key]).encode()+b")"
+    marker=b'<script type="module">'
+    start=candidate.index(marker);end=candidate.index(b"</script>",start)
+    assert not pattern.search(candidate[:start]) and not pattern.search(candidate[end:])
+    script=pattern.sub(media_ref,candidate[start:end])
+    assert seen==set(indices) and sum(counts.values())==4811,(len(seen),sum(counts.values()))
+    # Preserve the existing media normalization boundary.
+    old=b"function nlV2MediaURI(src){"
+    new=b"function nlV2MediaURI(src){const i=src.indexOf('blob:');if(i>0&&window.__NL_R2_LOCAL_IMAGE__(src.slice(i)))return src.slice(i);"
+    assert script.count(old)==1
+    script=script.replace(old,new,1)
+    transformed=candidate[:start]+script+candidate[end:]
+    art_hashes={}
+    def art_ref(m):
+        name=m[1].decode();raw=(OUT/"ad-art"/name).read_bytes()
+        art_hashes[name]=sha(raw)
+        return b"data:image/svg+xml;base64,"+base64.b64encode(raw)
+    transformed=re.sub(rb"\./ad-art/([A-Za-z0-9_-]+\.svg)",art_ref,transformed)
+    assert not re.search(rb"\./nl-assets/[0-9a-f]{64}\.",transformed)
+    assert b"./ad-art/" not in transformed
+    pos=transformed.index(marker)
+    # Decode bounded media banks, then discard base64 nodes. Stable Blob URLs
+    # retain existing deferred image/cache ownership, not claimed RAM parity.
+    loader=b"""<script>(()=>{const urls=[],types=new Map();window.__NL_OFFLINE_ADD__=(node,rows)=>{const text=node.textContent;for(const [id,start,end,mime] of rows){const s=text.slice(start,end),raw=typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(s):Uint8Array.from(atob(s),c=>c.charCodeAt(0));const u=URL.createObjectURL(new Blob([raw],{type:mime}));urls[id]=u;types.set(u,mime);}node.remove();};window.__NL_OFFLINE_URL__=id=>{const u=urls[id];if(!u)throw Error('Missing embedded asset '+id);return u;};window.__NL_R2_LOCAL_IMAGE__=(s,p='data:image/')=>{const t=types.get(s);return !!t&&t.startsWith('image/')&&(p==='data:image/'||p.startsWith('data:'+t+';'));};window.__NL_OFFLINE_COUNT__=()=>urls.length;})();</script>"""
+    dest=OUT/"NGOALONG-ONE.html"
+    digest=hashlib.sha256()
+    with dest.open("wb") as fp:
+        def write(data):
+            fp.write(data);digest.update(data)
+        write(transformed[:pos]);write(loader)
+        group=[];meta=[];length=0
+        def flush():
+            if not meta:return
+            write(b'<script type="application/octet-stream" data-nl-offline-bank>')
+            for data in group:write(data)
+            write(b'</script><script>window.__NL_OFFLINE_ADD__(document.currentScript.previousElementSibling,')
+            write(json.dumps(meta,separators=(",",":")).encode())
+            write(b');</script>\n')
+        for i,key in enumerate(keys):
+            row=rows[key];raw=(OUT/key).read_bytes()
+            assert len(raw)==row["bytes"] and sha(raw)==row["sha256"],key
+            encoded=base64.b64encode(raw)
+            if length+len(encoded)>1024*1024 and meta:
+                flush();group=[];meta=[];length=0
+            meta.append([i,length,length+len(encoded),mime[row["format"]]])
+            group.append(encoded);length+=len(encoded)
+        flush();write(transformed[pos:])
+    result={"classification":"LOSSLESS_ONE_HTML_CANDIDATE","sourceSha256":sha(candidate),
+            "oneHtmlSha256":digest.hexdigest(),"bytes":dest.stat().st_size,
+            "embeddedAssets":len(keys),"mediaReferences":sum(counts.values()),
+            "sourceAssetBytes":sum(row["bytes"] for row in rows.values()),
+            "artSha256":art_hashes,"runtimeStatus":"OPEN_UNTIL_OFFLINE_CAPTURE"}
+    (OUT/"one-html-receipt.json").write_text(json.dumps(result,indent=2))
+    print("ONE_HTML_PACK",json.dumps(result),flush=True)
+
+export_one_html(result,receipt["assets"])
+

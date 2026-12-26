@@ -1,10 +1,7 @@
 ---
 name: ngoalong-luna-final
-description: Recovery, code and native transactions, CI, discovery and handoff.
+description: Recovery, native transactions, CI and handoff.
 metadata:
   version: "3.0"
 ---
-S01/02/03/07/10/11/12. Input HEAD/NEXT_TASK/locks and registry route. Use scoped source/dependency evidence before removal. Native path: stable ID -> quote -> validated command -> P2/state -> once-only receipt -> Save v5/reload -> UI. No fake grants or parity. Reproduce root cause; distinguish runtime defect, stale oracle, environment or unrelated gate. Preserve regressions. Unknown skill: inspect existing tools, pin source/license, bounded experiment vs baseline, no auto-install. Output exact-SHA evidence or blocker, fixture vs earned; pending/skipped never PASS. One scope, overwrite NEXT_TASK <=2500 bytes. Methods reference on demand; prior V2 at 0b1142bc.
-Apply execution contract at handoff. Distinguish evidence SHA vs control HEAD, source vs runtime. No reselection of authorized task.
-
-Professional transfer: implement player task → visible information → native input → authoritative state/receipt → proportionate motion/VFX/audio. Distinguish source implementation, reachable route, actual tested interaction and owner visual acceptance. Report unsupported and unvisited contracts OPEN; no invented success or evidence. Follow the integrated commercial batch, not micro-version approvals.
+S01/02/03/07/10/11/12. Read HEAD/NEXT_TASK/locks and routed references. Native ID -> quote -> validated command -> P2/state -> once-only receipt -> Save v5/reload -> UI. Distinguish fixture/earned, source/runtime, evidence SHA/control HEAD, reachable/tested/accepted. Fix root cause; preserve regressions; no invented results. Pin/license sources, no auto-install. Preserve gameplay, Economy/P2, camera, troops/VFX/master. One integrated batch; no owner micro-reselection. Exact SHA evidence or explicit blocker, pending/skipped never PASS. On-demand methods in PRESENTATION_SYSTEM.md archive. Overwrite NEXT_TASK <=2500 bytes.
