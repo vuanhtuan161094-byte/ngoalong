@@ -106,6 +106,9 @@ for family in ("NotoDisplay","Cormorant"):
         continue
     data=(studio/"font-audition"/(family+".woff2")).read_bytes()
     assert sha(data)==row["woff2Sha256"]
+    notice=(studio/"font-audition"/(family+"-OFL.txt")).read_bytes()
+    assert sha(notice)==row["licenseSha256"] and b"*/" not in notice
+    font_css.append("/* "+notice.decode("utf-8")+" */")
     font_css.append('@font-face{font-family:'+family+';src:url(data:font/woff2;base64,'+base64.b64encode(data).decode()+') format("woff2");font-weight:600;font-display:swap}')
     selected_fonts.append(row)
 # Restore exact premium frame masters and the original R4 canvas algorithm
@@ -289,13 +292,18 @@ for before,after in [
     assert result.count(old)==1,"native presentation source anchor "+before[:120]
     result=result.replace(old,new,1);edits.append((old,new))
 
+# Carry the exact settled native action through the existing visual receipt.
+before=b"e04ItemMotion={key:'uid:'+uid,title,detail,level:after.lv,route,inline:!openedDetail,until:performance.now()+3000};"
+after=b"e04ItemMotion={key:'uid:'+uid,title,detail,action,level:after.lv,route,inline:!openedDetail,until:performance.now()+3000};"
+assert result.count(before)==1
+result=result.replace(before,after,1);edits.append((before,after))
 # Hook the same appearance component into the existing native window and
 # read-only tooltip lifecycle. No extra action handlers or transactions.
 for before,after in [
     (" dialog.showModal();\n}\ndocument.addEventListener('click',ev=>{\n const button=ev.target.closest?.('[data-e04-item-open]')",
      " dialog.showModal();\n window.__NL_R4_ATTACH__?.(dialog);\n}\ndocument.addEventListener('click',ev=>{\n const button=ev.target.closest?.('[data-e04-item-open]')"),
     ("  dialog.dataset.e04ItemSettled='1';",
-     "  dialog.dataset.e04ItemSettled='1';dialog.dataset.nlR4Receipt=String(e04ItemMotion.until);"),
+     "  dialog.dataset.e04ItemSettled='1';dialog.dataset.nlR4Receipt=String(e04ItemMotion.until);dialog.dataset.nlR4Action=e04ItemMotion.action||'';"),
     (" tooltip.style.setProperty('--d08-accent',color);tooltip.dataset.d09Tier=card.dataset.d09Tier||'0';",
      " tooltip.style.setProperty('--d08-accent',color);tooltip.dataset.d09Tier=card.dataset.d09Tier||'0';\n if(isGear){const attrs=window.NLItemEquipmentUI.effectAttrs(row,item,NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel);for(const m of attrs.matchAll(/data-([a-z0-9-]+)=\"([^\"]*)\"/g))tooltip.setAttribute('data-'+m[1],m[2]);}"),
     ("ids.add(tooltip.id);card.setAttribute('aria-describedby',[...ids].join(' '));d08Position();",

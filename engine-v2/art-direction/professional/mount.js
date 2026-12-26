@@ -48,8 +48,9 @@ const nlR4Gear=(()=>{
    if(receipt){
     if(!receiptStarts.has(receipt))receiptStarts.set(receipt,performance.now()/1000);
     record.started=receiptStarts.get(receipt);
+    record.stage.dataset.receiptAction=settled.dataset.nlR4Action||'';
     if(receiptStarts.size>32)receiptStarts.delete(receiptStarts.keys().next().value);
-   }
+   }else{record.started=-100;delete record.stage.dataset.receiptAction;}
   }
   if(stages.size&&!raf)raf=requestAnimationFrame(tick);
  }
