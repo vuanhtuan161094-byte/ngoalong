@@ -383,7 +383,9 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] [data-nl-v3-role=city-command] .nlux-city-daily>summary{min-height:24px!important;padding:2px 4px!important;font-size:11px!important}
 #app#app#app#app #view [data-nl-v3-role=inventory]{background:var(--imperial-lacquer) center/100% 100% no-repeat!important;border:6px solid transparent!important;border-image:var(--imperial-edge) 40 stretch!important}
 #app#app#app#app #view [data-nl-v3-role=inventory] [data-nl-v3-role=inventory-surface]{background:#251c21!important;color:#ecd4b1!important;border-color:#ae845350!important;box-shadow:none!important}
-#app#app#app#app #view [data-nl-v3-role=inventory] :is(.nli-heading,.nli-meta,.nli-tools,.nli-tabs,.nli-pages,.d09-workbench,.d09-shelf,.d09-icon-grid){background:#21191f!important;border-color:#a57e504d!important;color:#e9d5b7!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] :is(.nli-heading,.nli-meta,.nli-tools,.nli-tabs,.nli-pages,.d09-workbench,.d09-shelf,.d09-icon-grid){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--ui-text)!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] .nli-tools{border-bottom:1px solid var(--ui-line)!important}
+
 #app#app#app#app #view [data-nl-v3-role=inventory] [data-nl-v3-role=inventory-control]{background:var(--imperial-plaque) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;color:#f6dfb8!important}
 #app#app#app#app #view [data-nl-v3-role=inventory] [data-nl-v3-role=inventory-control][aria-pressed=true]{background:linear-gradient(#f0cf91,#b18148)!important;color:#251817!important}
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector{background:var(--imperial-lacquer) center/100% 100% no-repeat!important}
@@ -582,7 +584,12 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
 #app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"] .d09-shelf{
  background:transparent!important;box-shadow:none!important;border:0!important;padding:2px!important
 }
-#app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"] .d09-icon-grid{gap:6px!important}
+#app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"] .d09-icon-grid{
+ grid-template-columns:repeat(8,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr))!important;
+ align-content:stretch!important;gap:6px!important;padding:4px!important;background:transparent!important;border:0!important;
+}
+#app#app#app#app[data-nl-screen="equipment"] #view [data-nlux-rebuild="equipment-r2"] .d09-icon-grid .d09-tile{min-width:0!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important}
+
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector{border:1px solid var(--ui-edge)!important;box-shadow:none!important}
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail]{
  grid-template-columns:126px minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto auto auto!important;gap:4px 10px!important;
@@ -591,13 +598,21 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail]>img{
  width:116px!important;height:116px!important;grid-area:1/1/3/2!important;object-fit:contain!important
 }
-#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail]>header strong{font:600 22px/1.15 var(--ui-display)!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail]>header strong{font:600 23px/1.13 var(--ui-display)!important;color:var(--e04-quality-color,var(--ui-accent))!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail]{
+ grid-template-columns:148px minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto auto auto!important;gap:7px 12px!important;
+ background:radial-gradient(ellipse at 12% 12%,color-mix(in srgb,var(--e04-quality-color,#b79967) 15%,transparent),transparent 48%),linear-gradient(145deg,#342529,#21191d)!important;
+}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail]>img{
+ width:140px!important;height:140px!important;max-height:140px!important;grid-area:1/1/3/2!important;object-fit:contain!important;
+}
+
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .d09-stat-sheet details>summary{font:600 12px/1.5 var(--ui-body);cursor:pointer;color:var(--ui-accent)}
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .d09-inspector-title{background:none!important;border-bottom:1px solid var(--ui-line);font:600 14px/1.2 var(--ui-display)!important;letter-spacing:0!important}
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector>.nli-list>.nli-gear[data-nl-v3-role=inventory-detail]>.e04-item-open{position:sticky!important;bottom:0;z-index:8;min-height:32px!important;margin:3px 0!important;box-shadow:0 -2px 8px #0005}
 
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-icon-grid .d09-tile>img{
- inset:4px!important;width:calc(100% - 8px)!important;height:calc(100% - 8px)!important;object-fit:contain!important
+ inset:5px!important;width:calc(100% - 10px)!important;height:calc(100% - 10px)!important;object-fit:contain!important
 }
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-icon-grid .d09-tile-name{
  position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;padding:0!important
@@ -667,3 +682,21 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
    decision controls without suppressing the native artwork layer. */
 #app[data-nl-v3-role=shell][data-nl-screen=nation] .rc-v3-faction-card :is(h2,h3){font-family:var(--ui-display);letter-spacing:0}
 #app[data-nl-v3-role=shell][data-nl-screen=formation] .nlux-deploy-summary b{font-family:var(--ui-number);font-variant-numeric:tabular-nums}
+
+/* Commercial composition: retain each faction's emblem and battlefield art.
+   Shared material is used on decision chrome only, not map/terrain. */
+[data-nl-v3-role=formation-lanes]{
+ color:var(--ui-accent);background:linear-gradient(90deg,#2c2027e8,#50313ae0,#2c2027e8);border:0;border-bottom:1px solid var(--ui-line);
+}
+[data-nl-v3-role=formation-caption]{
+ background:linear-gradient(transparent,#21151bdc 36%,#1c141af5);color:var(--ui-text);font:12px/1.3 var(--ui-body);
+}
+[data-nl-v3-role=formation-status]{
+ background:#241a20e8;color:var(--ui-accent);border:1px solid var(--ui-line);font:600 10px/1.2 var(--ui-body);
+}
+[data-nl-v3-role=faction-title]{font:600 25px/1.16 var(--ui-display);letter-spacing:0}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task[data-nl-v3-role=quest-task]{
+ background:radial-gradient(ellipse at 0 0,#68413d24,transparent 60%),linear-gradient(145deg,#38262b,#21191d)!important;
+ border:1px solid var(--ui-line)!important;box-shadow:none!important;
+}
+#app.nl-rc-v3[data-nl-screen="quests"] #view .rc-v3-quest-task[data-nl-v3-role=quest-task] .cost{color:var(--ui-muted)!important}

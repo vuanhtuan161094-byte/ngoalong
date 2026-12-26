@@ -136,12 +136,18 @@ const nlPremiumSkin=(()=>{
    if(app.dataset.nlScreen==='formation'){
     all(view,'.nl-command-deployment .nl-deploy-head,.nl-command-deployment .nl-deploy-command,.nl-command-deployment .nl-deploy-roster,.nl-command-deployment .nl-deploy-foot,.nl-command-deployment .nlux-selected-intel','paint','formation-panel');
     all(view,'.nl-command-deployment .nl-deploy-card','paint','formation-card');
+    all(view,'.nl-command-deployment .nl-deploy-lanes','paint','formation-lanes');
+    all(view,'.nl-command-deployment .nl-deploy-card-copy','paint text','formation-caption');
+    all(view,'.nl-command-deployment .nl-deploy-card-state','paint text','formation-status');
     all(view,'.nl-command-deployment .nl-deploy-name','text','formation-name');
    }
    if(app.dataset.nlScreen==='quests'){
     all(view,'.rc-v3-quest-lane','paint','quest-lane');
     all(view,'.rc-v3-quest-lane-head','paint','quest-heading');
     all(view,'.rc-v3-quest-task','paint','quest-task');
+   }
+   if(app.dataset.nlScreen==='nation'){
+    all(view,'.rc-v3-faction-card :is(h2,h3)','text','faction-title');
    }
   }
   all(app,'.topbar,#rc-bottom-dock,#nl-screen-toolbar,#rc-global-menu','paint text','chrome');

@@ -129,7 +129,7 @@ assert "function fx(el,t,idx)" in r4_fx and "active.dragon" in r4_fx
 # Preserve geometry, luminance detail, and every alpha pixel; no artwork tint,
 # no modified master, and no CSS blend dependent on the parent stacking context.
 masters=[Image.open(io.BytesIO(base64.b64decode(f.split(",",1)[1]))).convert("RGBA") for f in frames]
-variant_tokens=[];variant_receipts=[]
+variant_tokens=[];variant_receipts=[];variant_cache={}
 for system,rows in quality_table.items():
     for key,entry in rows.items():
         family=entry["frameFamily"];master=masters[family];col=tuple(bytes.fromhex(entry["presentationColor"][1:]))
@@ -140,12 +140,23 @@ for system,rows in quality_table.items():
         assert check.size==master.size and check.getchannel("A").tobytes()==alpha.tobytes(),(system,key)
         token="--nl-r4-frame-"+system+"-"+key
         entry["frameToken"]=token
-        variant_tokens.append(token+":url('data:image/webp;base64,"+base64.b64encode(data).decode()+"');")
+        identity=(family,entry["presentationColor"])
+        digest=sha(data)
+        if identity in variant_cache:
+            canonical,expected=variant_cache[identity]
+            assert digest==expected,(system,key,"same master and palette must be identical")
+            variant_tokens.append(token+":var("+canonical+");")
+        else:
+            variant_cache[identity]=(token,digest)
+            variant_tokens.append(token+":url('data:image/webp;base64,"+base64.b64encode(data).decode()+"');")
         variant_receipts.append({"system":system,"quality":key,"name":entry["name"],"color":entry["presentationColor"],"family":family,"masterSha256":r4_frame_hashes[family],"derivativeSha256":sha(data),"alphaSha256":sha(alpha.tobytes()),"dimensions":list(check.size),"bytes":len(data)})
-assert len(variant_receipts)==24 and len({r["derivativeSha256"] for r in variant_receipts})==24
+assert len(variant_receipts)==24
+assert len({r["derivativeSha256"] for r in variant_receipts})==len(variant_cache)==23
+# Native mobile/legacy Common share the exact original master and palette.
+# Two identity bindings intentionally refer to one physical image.
 (OUT/"r4-quality-variants.json").write_text(json.dumps({"status":"SOURCE_DERIVATIVES_ALPHA_VERIFIED_VISUAL_OPEN","variants":variant_receipts},ensure_ascii=False,indent=2))
 r4_tokens=":root{"+"".join(variant_tokens)+"}\n"
-print("R4_QUALITY_VARIANTS",json.dumps({"variants":len(variant_receipts),"bytes":sum(r["bytes"] for r in variant_receipts),"alphaParity":True}),flush=True)
+print("R4_QUALITY_VARIANTS",json.dumps({"variants":len(variant_receipts),"uniqueFrames":len(variant_cache),"bytes":sum(next(r["bytes"] for r in variant_receipts if r["derivativeSha256"]==digest) for _,digest in variant_cache.values()),"alphaParity":True}),flush=True)
 css=("\n".join(font_css)+":root{"+match.group(1)+"}\n"+r4_tokens).encode()+(HERE/"professional/system.css").read_bytes()
 print("R4_RESTORATION_SOURCE",json.dumps({"frameSha256":r4_frame_hashes,"canvasSourceSha256":sha(r4_fx.encode()),"fontCandidates":[f["family"] for f in selected_fonts]}),flush=True)
 style=b'<style id="nl-professional-style">'+css+b'</style>'
