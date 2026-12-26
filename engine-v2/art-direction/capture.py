@@ -140,6 +140,14 @@ with sync_playwright() as p:
     "computed":page.evaluate("""()=>{let e=document.querySelector('.nlh-root[data-nlux-rebuild=heroes-r2]');let m=e.querySelector('.rc-v3-hero-main');return {background:getComputedStyle(e).backgroundColor,columns:getComputedStyle(m).gridTemplateColumns,dock:getComputedStyle(e.querySelector('.rc-v3-system-dock')).gridArea}}""")}
    shot(page,OUT/(label+"-hero.png"))
    row["fullHeroReadout"]=full_readout(page)
+   row["enhancementLabels"]=page.evaluate("""()=>{
+    const root=document.querySelector('.nlh-root[data-premium-system="hero"]:not(.nl-pane-hidden)'),id=root?.querySelector('[data-nlh-hero-summary]')?.dataset.nlhHeroSummary||root?.dataset.heroId,g=__P2_QA__.getGame(),gear=g.gear[id]||{};
+    return [...root.querySelectorAll('.nlh-hero-gear-slot[data-gear-slot]')].map(e=>{
+      const k=e.dataset.gearSlot,uid=k==='banner'?(gear.artifact??gear.banner):gear[k],item=g.items.find(x=>String(x.uid)===String(uid)),expected=item?Math.max(0,item.lv-1):null,text=e.querySelector('em')?.textContent||'';
+      return {key:k,expected,text,match:expected!==null&&text.startsWith('+'+expected+' ·')};
+    })
+   }""")
+   row["topbarLeafText"]=leaf_readout(page,'.topbar .res')
    row["heroLeafText"]=leaf_readout(page,'[data-nl-v3-role=summary],[data-nl-v3-role=stats],[data-nl-v3-role=gear],[data-nl-v3-role=skill]')
    # Preserve screenshots even if a long-value row needs scrolling.
    hero.locator('.nlh-hero-gear-grid').scroll_into_view_if_needed()
@@ -219,6 +227,7 @@ with sync_playwright() as p:
    stats=[x for x in row["fullHeroReadout"] if x["kind"]=="stat"]
    slots=[x for x in row["fullHeroReadout"] if x["kind"]=="gear"]
    row["fullVisualGeometry"]={"stats":len(stats),"slots":len(slots),"initialClipped":[x for x in stats+slots if not x["fullyInInitialViewport"] or x["ownOverflow"]],"afterScrollClipped":[x for x in row["scrolledHeroReadout"] if not x["fullyInInitialViewport"] or x["ownOverflow"]]}
+   assert len(row["enhancementLabels"])==7 and all(x["match"] for x in row["enhancementLabels"]),row["enhancementLabels"]
    row["fullVisualStatus"]="OPEN_OWNER_REVIEW"
    row["status"]="CAPTURED"
   except Exception as e:

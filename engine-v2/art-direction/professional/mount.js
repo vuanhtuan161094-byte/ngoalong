@@ -73,19 +73,6 @@ const nlPremiumSkin=(()=>{
    all(hero,'.rc-v3-art-tabs-bar,.nlh-art-tabs,.nlux-b03-picker-panel,.nlh-roster','paint text','secondary-surface');
    all(hero,'.nlux-b03-picker','geometry','picker');
    all(hero,'.rc-b03-ornament-frame','paint geometry','retired-ornament');
-   // Inventory and forge use zero-based enhancement labels (stored lv starts at 1).
-   // Read the existing equipped UID; never write game state or change the bonus.
-   const heroId=hero.dataset.heroId||hero.querySelector('[data-nlh-hero-summary]')?.dataset.nlhHeroSummary;
-   const equipped=game.gear?.[heroId]||{};
-   for(const slot of hero.querySelectorAll('.nlh-hero-gear-slot[data-gear-slot]')){
-     const key=slot.dataset.gearSlot,uid=key==='banner'?(equipped.artifact??equipped.banner):equipped[key];
-     const item=(game.items||[]).find(x=>uid!=null&&String(x.uid)===String(uid));
-     const label=slot.querySelector('em');
-     if(!item||!label)continue;
-     const level=Math.max(0,(Number(item.lv)||1)-1);
-     label.textContent=label.textContent.replace(/^\+\d+/, '+'+level);
-     slot.title=slot.title.replace(/Cường hóa \+?\d+/, 'Cường hóa +'+level);
-   }
    // Native portrait, splash, cropping, art variants and original icon sources stay untouched.
   }
   if(city){

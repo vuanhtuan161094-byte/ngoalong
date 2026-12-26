@@ -88,8 +88,15 @@ battle_anchor=b"root.querySelectorAll('.nl-battle-hero-tile').forEach(b=>b.datas
 assert new_module.count(battle_anchor)==1
 new_module=new_module.replace(battle_anchor,battle_anchor+b"nlPremiumSkin.paintBattle(root);",1)
 result=result[:start]+new_module+result[end:]
-# Exact inverse proves only scoped CSS compilation and presentation module
-# hook were modified. Original gameplay scripts and 4445 asset bytes intact.
+# R7: repair the native hero overview's display-only enhancement offset.
+# Inventory labels use lv-1. Exact guarded replacement, reversible with the
+# existing edits ledger; no item state, costs, bonus or transaction changes.
+old=b"level=item?Math.max(1,Number(item.lv)||1):0;return {slot,label,item,base,art,name,level};"
+new=b"level=item?Math.max(0,(Number(item.lv)||1)-1):0;return {slot,label,item,base,art,name,level};"
+assert result.count(old)==1,"native hero enhancement label anchor"
+result=result.replace(old,new,1);edits.append((old,new))
+# Exact inverse proves only scoped CSS, presentation hooks and the one display
+# expression were modified. Original gameplay logic and asset bytes intact.
 restored=result.replace(new_module,module,1).replace(style,b'',1)
 for old,new in reversed(edits):
     assert restored.count(new)==1
