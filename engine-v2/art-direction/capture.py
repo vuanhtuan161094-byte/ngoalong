@@ -56,6 +56,42 @@ def leaf_readout(page, selector):
    })
  }""",selector)
 
+def native_tip(page,row,key,target,tip_selector,required=(),keyboard=False):
+ # Exercise actual native elements, not a synthetic controller page.
+ record={};row.setdefault("nativeTooltip",{})[key]=record
+ try:
+  page.mouse.move(1275,715)
+  target.hover(timeout=8000)
+  tip=page.locator(tip_selector)
+  tip.wait_for(state="visible",timeout=5000)
+  text=tip.inner_text();rect=tip.bounding_box()
+  record.update(text=text,rect=rect,target=target.get_attribute("aria-describedby"))
+  assert rect and rect["x"]>=0 and rect["y"]>=0 and rect["x"]+rect["width"]<=1281 and rect["y"]+rect["height"]<=721,rect
+  assert all(s in text for s in required),(key,required,text)
+  assert record["target"] and tip.get_attribute("id") in record["target"],record
+  shot(page,OUT/("professional-tooltip-"+key+".png"))
+  page.keyboard.press("Escape")
+  tip.wait_for(state="hidden",timeout=2000)
+  page.wait_for_timeout(250)
+  assert not tip.is_visible(),"tooltip returned under stationary pointer"
+  page.mouse.move(1275,715);target.hover(timeout=8000)
+  tip.wait_for(state="visible",timeout=5000)
+  page.mouse.move(1275,715)
+  tip.wait_for(state="hidden",timeout=2000)
+  if keyboard:
+   target.focus(timeout=3000)
+   tip.wait_for(state="visible",timeout=5000)
+   page.keyboard.press("Escape")
+   tip.wait_for(state="hidden",timeout=2000)
+   target.evaluate("e=>e.blur()")
+  record.update(status="PASS",escape=True,rearm=True,keyboard=keyboard)
+ except Exception as e:
+  record.update(status="FAIL",error=str(e),trace=traceback.format_exc())
+  try:shot(page,OUT/("professional-tooltip-"+key+"-diagnostic.png"))
+  except Exception:pass
+ finally:
+  page.keyboard.press("Escape");page.mouse.move(1275,715)
+
 def full_readout(page):
  return page.evaluate("""()=>{
   const nodes=[...document.querySelectorAll('.nlh-root[data-premium-system="hero"] .nlh-hero-stat,.nlh-root[data-premium-system="hero"] .nlh-hero-gear-slot')].filter(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0);
@@ -122,6 +158,8 @@ with sync_playwright() as p:
    row["before"]=state(page)
    if city_ok:shot(page,OUT/(label+"-city.png"))
    row["cityLeafText"]=leaf_readout(page,'[data-nl-v3-role=treasury],[data-nl-v3-role=city-command]')
+   native_tip(page,row,"city-building",page.locator('.city-visual [data-e04-hotspot]:visible').first,"#nl-war-ui-tooltip",())
+   native_tip(page,row,"resource",page.locator('#app>.topbar .res:visible').first,"#nl-war-ui-tooltip",("Hiện có",),True)
    more=page.locator('.nlux-city-income-more>summary:visible').first
    if more.count():
     more.click(timeout=8000)
@@ -160,6 +198,13 @@ with sync_playwright() as p:
    shot(page,OUT/(label+"-hero-loadout.png"))
    row["scrolledHeroReadout"]=full_readout(page)
    row["scrolledHeroLeafText"]=leaf_readout(page,'[data-nl-v3-role=summary],[data-nl-v3-role=stats],[data-nl-v3-role=gear],[data-nl-v3-role=skill]')
+   slot=hero.locator('.nlh-hero-gear-slot:visible').first
+   native_tip(page,row,"hero-gear",slot,"#d08-item-tooltip",(slot.locator('b').inner_text(),"+424"),True)
+   stat=hero.locator('.nlh-hero-stat:visible').first
+   native_tip(page,row,"hero-stat",stat,"#nl-war-ui-tooltip",(stat.locator('b').inner_text(),"Giá trị hiện tại"),True)
+   entry=hero.locator('.rc-b05-entry:visible').first
+   native_tip(page,row,"hero-skill",entry,"#nl-war-ui-tooltip",(entry.locator('b').first.inner_text(),))
+   page.locator('.nlh-main-body[data-nlh-system-body="hero"]').evaluate("e=>e.scrollTop=0")
    row["after"]=state(page);row["pageErrors"]=errs;row["assetErrors"]=bad
    # Native passive city production advances while opening the hero page.
    # Compare invariant progression and record actual resource deltas, rather than
@@ -195,6 +240,7 @@ with sync_playwright() as p:
    row["ownedInventory"]={"tiles":gear.locator(".d09-tile").count(),"selected":owned_key,"detail":gear.locator(".d09-inspector").inner_text()}
    shot(page,OUT/"professional-equipment-owned.png")
    row["inventoryLeafText"]=leaf_readout(page,'.d09-inspector .nli-gear[data-d09-selected="1"]')
+   native_tip(page,row,"inventory-item",gear.locator('.d09-tile[data-d09-selected="1"]:visible').first,"#d08-item-tooltip",("Cường hóa",),True)
    inspector=gear.locator('.d09-inspector')
    inspector.evaluate("e=>e.scrollTop=e.scrollHeight")
    shot(page,OUT/"professional-equipment-owned-actions.png")
@@ -247,3 +293,4 @@ with sync_playwright() as p:
 server.shutdown()
 assert all(x["status"]=="CAPTURED" for x in results.values()),"Native capture gate failed"
 assert all(x.get("sharedTooltipRegression")=="PASS" for x in results.values()),"Shared tooltip gate failed; native evidence retained"
+assert all(len(x.get("nativeTooltip",{}))==6 and all(t.get("status")=="PASS" for t in x["nativeTooltip"].values()) for x in results.values()),"Native SYS10 tooltip gate failed; actual evidence retained"

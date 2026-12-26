@@ -37,6 +37,8 @@ const nlPremiumSkin=(()=>{
   all(app,'.topbar,#rc-bottom-dock,#nl-screen-toolbar','paint text','chrome');
   all(app,'.topbar .res,.topbar #save,#rc-bottom-dock .nav,#nl-screen-toolbar button,#nl-screen-toolbar select','paint text','chrome-action');
   all(app,'.topbar .res b,#rc-bottom-dock .nav b,#nl-screen-title,#nl-screen-caption','text paint','chrome-label');
+  for(const el of app.querySelectorAll('.topbar .res'))if(!el.matches('button,a,[tabindex]'))el.tabIndex=0;
+  if(hero)for(const el of hero.querySelectorAll('.nlh-hero-stat'))if(!el.hasAttribute('tabindex'))el.tabIndex=0;
   if(equipment){
    // Retain D09 geometry, rarity textures, seven native slots, filter and actions.
    tag(equipment,'paint text','inventory');

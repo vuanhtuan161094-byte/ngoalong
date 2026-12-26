@@ -478,3 +478,22 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 .nl-premium-battle [data-nl-v3-role=hud-control]:not(:disabled):not(.active):not([aria-pressed=true]){
  background:var(--imperial-plaque,url('./ad-art/imperial-plaque.svg')) center/100% 100% no-repeat!important;color:#f7e3bd!important;border-color:#a9865a!important
 }
+
+/* SYS10 — native tooltip art uses existing Imperial material; same native
+   controllers, no competing popup, no artwork substitution. */
+body:has(#app[data-nl-v3-role=shell])>#d08-item-tooltip,
+body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip{
+ position:fixed!important;box-sizing:border-box!important;z-index:100000!important;
+ max-width:calc(100vw - 16px)!important;max-height:calc(100vh - 16px)!important;
+ background:linear-gradient(145deg,#40272a,#20191f 72%)!important;
+ border:1px solid #c8a26b!important;box-shadow:0 10px 30px #000c,inset 0 0 0 2px #ab80422e!important;
+ border-radius:3px!important;color:#f1e1c5!important;font:12px/1.35 var(--ui-body,system-ui)!important;
+ pointer-events:none!important
+}
+body:has(#app[data-nl-v3-role=shell])>#d08-item-tooltip{width:340px!important;padding:8px 11px!important}
+body:has(#app[data-nl-v3-role=shell])>#d08-item-tooltip header,
+body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip header{border-bottom:1px solid #b98f5a66!important}
+body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip header small{color:#d8c4a4!important}
+body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,p){color:#eddbbb!important}
+body:has(#app[data-nl-v3-role=shell])>#d08-item-tooltip .d09-tip-group>div{font-size:11px!important;gap:8px!important}
+#app [data-nl-imperial-layout="1"] .nlh-hero-stat:focus-visible,#app>.topbar .res:focus-visible{outline:1px solid #e9c88b!important;outline-offset:-1px!important}

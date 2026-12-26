@@ -95,8 +95,56 @@ old=b"level=item?Math.max(1,Number(item.lv)||1):0;return {slot,label,item,base,a
 new=b"level=item?Math.max(0,(Number(item.lv)||1)-1):0;return {slot,label,item,base,art,name,level};"
 assert result.count(old)==1,"native hero enhancement label anchor"
 result=result.replace(old,new,1);edits.append((old,new))
-# Exact inverse proves only scoped CSS, presentation hooks and the one display
-# expression were modified. Original gameplay logic and asset bytes intact.
+# SYS10 native restoration: extend the existing D08 item and contextual
+# formation tooltip providers. Exact, reversible presentation-only patches.
+native_tooltip_patches = [
+  [
+    "let d08Tip=null,d08Anchor=null;\nconst d08Selector='#view .d09-tile,#view .nli-list>.nli-gear,#view .nli-items-list>.nli-items-card,#view .nlh-gear-art-slot[data-d01-uid]:not([data-d01-uid=\"\"]),#view .nli-slot[data-d01-uid]:not([data-d01-uid=\"\"])';",
+    "let d08Tip=null,d08Anchor=null,d08Title=null,d08Point=null,d08Blocked=false,d08BlockedPoint=null;\nconst d08Selector='#view .d09-tile,#view .nli-list>.nli-gear,#view .nli-items-list>.nli-items-card,#view .nlh-gear-art-slot[data-d01-uid]:not([data-d01-uid=\"\"]),#view .nli-slot[data-d01-uid]:not([data-d01-uid=\"\"]),#view [data-nl-imperial-layout=\"1\"] .nlh-hero-gear-slot[data-gear-slot]';"
+  ],
+  [
+    " if(d08Anchor?.getAttribute('aria-describedby')==='d08-item-tooltip')d08Anchor.removeAttribute('aria-describedby');\n d08Tip?.remove();d08Tip=null;d08Anchor=null;",
+    " if(d08Anchor){\n  const ids=(d08Anchor.getAttribute('aria-describedby')||'').split(/\\s+/).filter(x=>x&&x!=='d08-item-tooltip');\n  if(ids.length)d08Anchor.setAttribute('aria-describedby',ids.join(' '));else d08Anchor.removeAttribute('aria-describedby');\n  if(d08Title!==null&&!d08Anchor.hasAttribute('title'))d08Anchor.setAttribute('title',d08Title);\n }\n d08Tip?.remove();d08Tip=null;d08Anchor=null;d08Title=null;"
+  ],
+  [
+    " const uid=card.dataset.uid||card.dataset.d01Uid;\n const item=uid&&game.items?.find(x=>String(x.uid)===String(uid));",
+    " const owner=card.closest('.nlh-root[data-hero-id]')?.dataset.heroId||nlItemHeroId();\n const equipped=game.gear?.[owner]||{},slot=card.dataset.gearSlot;\n const uid=card.dataset.uid||card.dataset.d01Uid||(slot==='banner'?(equipped.artifact??equipped.banner):equipped[slot]);\n const item=uid!=null&&game.items?.find(x=>String(x.uid)===String(uid));"
+  ],
+  [
+    "const heroId=nlItemHeroId(),stats=api.d09ItemStats(nlItemApi,game,heroId,row,item);",
+    "const heroId=owner,stats=api.d09ItemStats(nlItemApi,game,heroId,row,item);"
+  ],
+  [
+    "add(card.matches('.d09-tile')?'Bấm icon để chọn · So sánh và rèn luyện ngay tại kho':card.matches('.nlh-gear-art-slot,.nli-slot')?'Bấm ô để lọc trang bị cùng loại':'Chi tiết và thao tác trong cửa sổ vật phẩm','d08-tip-source');\n document.body.append(tooltip);d08Tip=tooltip;d08Anchor=card;card.setAttribute('aria-describedby',tooltip.id);d08Position();",
+    "add(card.matches('.d09-tile')?'Bấm icon để chọn · So sánh và rèn luyện ngay tại kho':card.matches('.nlh-hero-gear-slot')?'Bấm để mở trang bị của võ tướng':card.matches('.nlh-gear-art-slot,.nli-slot')?'Bấm ô để lọc trang bị cùng loại':'Chi tiết và thao tác trong cửa sổ vật phẩm','d08-tip-source');\n document.body.append(tooltip);d08Tip=tooltip;d08Anchor=card;d08Title=card.getAttribute('title');card.removeAttribute('title');\n const ids=new Set((card.getAttribute('aria-describedby')||'').split(/\\s+/).filter(Boolean));ids.add(tooltip.id);card.setAttribute('aria-describedby',[...ids].join(' '));d08Position();"
+  ],
+  [
+    "document.addEventListener('pointerover',e=>{const card=e.target.closest?.(d08Selector);if(card)d08Show(card);},true);\ndocument.addEventListener('pointerout',e=>{if(d08Anchor&&d08Anchor.contains(e.target)&&!d08Anchor.contains(e.relatedTarget))d08Close();},true);\ndocument.addEventListener('focusin',e=>{const card=e.target.closest?.(d08Selector);if(card)d08Show(card);else d08Close();},true);\ndocument.addEventListener('focusout',e=>{if(d08Anchor&&d08Anchor.contains(e.target)&&!d08Anchor.contains(e.relatedTarget))d08Close();},true);\ndocument.addEventListener('click',d08Close,true);\ndocument.addEventListener('keydown',e=>{if(e.key==='Escape')d08Close();},true);\nwindow.addEventListener('resize',d08Close);document.addEventListener('scroll',d08Close,true);\n\n",
+    "// Same physical-pointer re-arm policy as the proven NLUI SYS10 controller.\nfunction d08Block(){d08Blocked=true;d08BlockedPoint=d08Point&&{...d08Point};d08Close();}\nfunction d08Hover(e){\n if(e.pointerType&&e.pointerType!=='mouse'&&e.pointerType!=='pen')return;\n d08Point={x:e.clientX,y:e.clientY};\n if(d08Blocked){\n  if(!d08BlockedPoint){d08BlockedPoint={...d08Point};return;}\n  if(e.type!=='pointermove'||Math.abs(d08Point.x-d08BlockedPoint.x)+Math.abs(d08Point.y-d08BlockedPoint.y)<2)return;\n  d08Blocked=false;\n }\n const card=e.target.closest?.(d08Selector);if(card)d08Show(card);else if(d08Anchor)d08Close();\n}\ndocument.addEventListener('pointerover',d08Hover,true);\ndocument.addEventListener('pointermove',d08Hover,true);\ndocument.addEventListener('pointerout',e=>{if(d08Anchor&&d08Anchor.contains(e.target)&&!d08Anchor.contains(e.relatedTarget))d08Close();},true);\ndocument.addEventListener('focusin',e=>{const card=e.target.closest?.(d08Selector);if(card&&(!d08Blocked||card.matches(':focus-visible')))d08Show(card);else d08Close();},true);\ndocument.addEventListener('focusout',e=>{if(d08Anchor&&d08Anchor.contains(e.target)&&!d08Anchor.contains(e.relatedTarget))d08Close();},true);\ndocument.addEventListener('pointerdown',e=>{d08Point={x:e.clientX,y:e.clientY};d08Block();},true);\ndocument.addEventListener('click',d08Block,true);\ndocument.addEventListener('keydown',e=>{if(e.key==='Escape')d08Block();else if(e.key==='Tab')d08Blocked=false;},true);\nwindow.addEventListener('resize',d08Block);document.addEventListener('scroll',d08Block,true);\ndocument.addEventListener('nl:screen-page-changed',d08Block);\n\n"
+  ],
+  [
+    " let target=null,tip=null,timer=0,oldTitle=null,mutedUntil=0;\n function anchor(el){if(!desktop.matches)return null;const a=el?.closest?.(selector);return a&&(a.closest(rootSelector)||a.closest(dialogSelector))?a:null;}",
+    " let target=null,tip=null,timer=0,oldTitle=null,mutedUntil=0,tipPoint=null,tipBlocked=false,tipBlockedPoint=null;\n const nativeSelector='[data-nl-imperial-layout=\"1\"] .nlh-hero-stat,[data-nl-imperial-layout=\"1\"] .rc-b05-entry,#app[data-nl-v3-role=\"shell\"]>.topbar .res,#view [data-nl-v3-role=\"city\"] .city-visual [data-e04-hotspot]';\n function anchor(el){if(!desktop.matches)return null;const n=el?.closest?.(nativeSelector);if(n&&!n.closest('.nl-pane-hidden')&&!document.querySelector('dialog[open]')&&n.getClientRects().length)return n;const a=el?.closest?.(selector);return a&&(a.closest(rootSelector)||a.closest(dialogSelector))?a:null;}"
+  ],
+  [
+    " function payload(a,title){\n  if(a.matches('[data-war-icon-label]'))",
+    " function payload(a,title){\n  if(a.matches('.nlh-hero-stat')){\n   return {heading:txt(a,'small'),meta:a.closest('.nlh-root')?.dataset.heroName||'',rows:[['Giá trị hiện tại',txt(a,'b')]]};\n  }\n  if(a.matches('.rc-b05-entry')){\n   const id=a.closest('.nlh-root')?.dataset.heroId;if(!id||!game.hero?.[id])return null;\n   const s=nlhUXSkillReadout(id),description=s.sourceDescription||'';\n   return {heading:s.name,meta:s.quality||'Chiến pháp hiện tại',rows:s.mechanics?[['Hiệu lực',s.mechanics]]:[],note:description&&description.length<=320?description+' · Mở Chi tiết để xem toàn bộ.':(s.note||'')+' Mở Chi tiết để xem mô tả nguồn và hiệu ứng.'};\n  }\n  if(a.matches('.topbar .res')){\n   const heading=txt(a,':scope>span')||a.getAttribute('aria-label')||title||'Tài nguyên',value=txt(a,'b');\n   return {heading,rows:value?[['Hiện có',value]]:[],note:title&&title!==heading?title:''};\n  }\n  if(a.matches('[data-e04-hotspot]')){\n   return {heading:txt(a,'b')||a.getAttribute('aria-label')||title||'Công trình',meta:txt(a,'small'),note:'Bấm để mở quản lý công trình native.'};\n  }\n  if(a.matches('[data-war-icon-label]'))"
+  ],
+  [
+    " document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')enter(anchor(e.target),180);});\n document.addEventListener('pointerout',e=>{if(target&&target.contains(e.target)&&!target.contains(e.relatedTarget))hide();});\n document.addEventListener('focusin',e=>enter(anchor(e.target),100));\n document.addEventListener('focusout',e=>{if(target&&target.contains(e.target)&&!target.contains(e.relatedTarget))hide();});\n window.addEventListener('pointerdown',()=>{if(target){mutedUntil=performance.now()+350;hide();}},true);\n window.addEventListener('keydown',e=>{if(e.key==='Escape')hide();},true);\n window.addEventListener('resize',hide);\n document.addEventListener('scroll',()=>{if(target)hide();},true);\n document.addEventListener('nl:screen-page-changed',()=>{if(target)hide();});",
+    " function blockTip(){tipBlocked=true;tipBlockedPoint=tipPoint&&{...tipPoint};hide();}\n function hoverTip(e){\n  if(e.pointerType!=='mouse'&&e.pointerType!=='pen')return;\n  tipPoint={x:e.clientX,y:e.clientY};\n  if(tipBlocked){if(!tipBlockedPoint){tipBlockedPoint={...tipPoint};return;}if(e.type!=='pointermove'||Math.abs(tipPoint.x-tipBlockedPoint.x)+Math.abs(tipPoint.y-tipBlockedPoint.y)<2)return;tipBlocked=false;}\n  const a=anchor(e.target);if(a)enter(a,180);else if(target)hide();\n }\n document.addEventListener('pointerover',hoverTip);\n document.addEventListener('pointermove',hoverTip);\n document.addEventListener('pointerout',e=>{if(target&&target.contains(e.target)&&!target.contains(e.relatedTarget))hide();});\n document.addEventListener('focusin',e=>{const a=anchor(e.target);if(a&&(!tipBlocked||a.matches(':focus-visible')||e.target.matches(':focus-visible')))enter(a,100);else if(target)hide();});\n document.addEventListener('focusout',e=>{if(target&&target.contains(e.target)&&!target.contains(e.relatedTarget))hide();});\n window.addEventListener('pointerdown',e=>{tipPoint={x:e.clientX,y:e.clientY};if(target)mutedUntil=performance.now()+350;blockTip();},true);\n window.addEventListener('keydown',e=>{if(e.key==='Escape')blockTip();else if(e.key==='Tab')tipBlocked=false;},true);\n window.addEventListener('resize',blockTip);\n document.addEventListener('scroll',()=>{if(target)blockTip();},true);\n document.addEventListener('nl:screen-page-changed',blockTip);"
+  ],
+  [
+    "const hit=anchor(e.target),a=hit?.closest('[data-slot],[data-choose-hero],[data-bux-arrange]')||hit;if(target)hide();if(!a)return;mutedUntil=performance.now()+350;",
+    "const hit=anchor(e.target),a=hit?.closest('[data-slot],[data-choose-hero],[data-bux-arrange]')||hit;blockTip();if(!a||!(a.closest(rootSelector)||a.closest(dialogSelector)))return;mutedUntil=performance.now()+350;"
+  ]
+]
+for before,after in native_tooltip_patches:
+    old=before.encode("utf-8");new=after.encode("utf-8")
+    assert result.count(old)==1,"native tooltip source anchor "+before[:120]
+    result=result.replace(old,new,1);edits.append((old,new))
+# Exact inverse proves scoped CSS and native presentation-only changes.
+# Original gameplay logic and asset bytes intact.
 restored=result.replace(new_module,module,1).replace(style,b'',1)
 for old,new in reversed(edits):
     assert restored.count(new)==1
