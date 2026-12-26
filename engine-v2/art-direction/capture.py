@@ -28,6 +28,32 @@ def full_fixture(page):
  audit=page.evaluate("(c)=>__NL_ITEM_QA__.fullOptionsAudit(c)",source["contract"])
  return {"contract":source["contract"],"audit":audit,"troopProfiles":source["troopProfiles"],"expectedEliteAssignments":source["eliteAssignments"],
          "wallet":page.evaluate("()=>{const g=__P2_QA__.getGame();return Object.fromEntries(['silver','grain','iron','gold','reserve','gems'].filter(k=>Object.hasOwn(g,k)).map(k=>[k,g[k]]))}")}
+def leaf_readout(page, selector):
+ # Text ranges detect truncated descendants missed by parent box measurements.
+ return page.evaluate("""selector=>{
+   const roots=[...document.querySelectorAll(selector)].filter(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0);
+   return roots.flatMap(root=>{
+     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),rows=[];
+     for(let t=walker.nextNode();t;t=walker.nextNode()){
+       if(!t.textContent.trim())continue;
+       const e=t.parentElement,c=getComputedStyle(e);
+       if(c.display==='none'||c.visibility==='hidden')continue;
+       const range=document.createRange();range.selectNodeContents(t);
+       const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+       if(!rects.length)continue;
+       let clip={left:0,top:0,right:innerWidth,bottom:innerHeight};
+       for(let a=e;a;a=a.parentElement){const s=getComputedStyle(a),b=a.getBoundingClientRect();
+         if(/hidden|clip|auto|scroll/.test(s.overflowX)){clip.left=Math.max(clip.left,b.left);clip.right=Math.min(clip.right,b.right)}
+         if(/hidden|clip|auto|scroll/.test(s.overflowY)){clip.top=Math.max(clip.top,b.top);clip.bottom=Math.min(clip.bottom,b.bottom)}
+       }
+       const clipped=rects.some(r=>r.left<clip.left-1||r.right>clip.right+1||r.top<clip.top-1||r.bottom>clip.bottom+1);
+       const covered=rects.some(r=>{const x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;if(x<clip.left||x>clip.right||y<clip.top||y>clip.bottom)return false;const h=document.elementFromPoint(x,y);return h&&!e.contains(h)&&!h.contains(e)&&getComputedStyle(e).pointerEvents!=='none'});
+       rows.push({text:t.textContent.trim(),clipped,covered,lines:rects.length});
+     }
+     return rows;
+   })
+ }""",selector)
+
 def full_readout(page):
  return page.evaluate("""()=>{
   const nodes=[...document.querySelectorAll('.nlh-root[data-premium-system="hero"] .nlh-hero-stat,.nlh-root[data-premium-system="hero"] .nlh-hero-gear-slot')].filter(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0);
@@ -93,6 +119,7 @@ with sync_playwright() as p:
    row["city"]={"map":inspect(page,".city-visual"),"hotspots":page.locator(".city-visual [data-e04-hotspot]").count(),"hitTargets":page.evaluate("""()=>[...document.querySelectorAll('.city-visual [data-e04-hotspot]')].map(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {id:n.dataset.focusBuilding,clickable:hit?.closest('[data-focus-building]')===n}})""")}
    row["before"]=state(page)
    if city_ok:shot(page,OUT/(label+"-city.png"))
+   row["cityLeafText"]=leaf_readout(page,'[data-nl-v3-role=treasury],[data-nl-v3-role=city-command]')
    page.locator('.nav[data-tab="heroes"]:visible').first.click(timeout=15000)
    hero=page.locator('.nlh-root[data-premium-system="hero"]:visible');hero.wait_for(timeout=30000)
    hero.locator('.rc-v3-hero-artwell .nlh-hero-art img.nlh-character:visible').first.wait_for(timeout=30000)
@@ -103,10 +130,12 @@ with sync_playwright() as p:
     "computed":page.evaluate("""()=>{let e=document.querySelector('.nlh-root[data-nlux-rebuild=heroes-r2]');let m=e.querySelector('.rc-v3-hero-main');return {background:getComputedStyle(e).backgroundColor,columns:getComputedStyle(m).gridTemplateColumns,dock:getComputedStyle(e.querySelector('.rc-v3-system-dock')).gridArea}}""")}
    shot(page,OUT/(label+"-hero.png"))
    row["fullHeroReadout"]=full_readout(page)
+   row["heroLeafText"]=leaf_readout(page,'[data-nl-v3-role=summary],[data-nl-v3-role=stats],[data-nl-v3-role=gear],[data-nl-v3-role=skill]')
    # Preserve screenshots even if a long-value row needs scrolling.
    hero.locator('.nlh-hero-gear-grid').scroll_into_view_if_needed()
    shot(page,OUT/(label+"-hero-loadout.png"))
    row["scrolledHeroReadout"]=full_readout(page)
+   row["scrolledHeroLeafText"]=leaf_readout(page,'[data-nl-v3-role=summary],[data-nl-v3-role=stats],[data-nl-v3-role=gear],[data-nl-v3-role=skill]')
    row["after"]=state(page);row["pageErrors"]=errs;row["assetErrors"]=bad
    # Native passive city production advances while opening the hero page.
    # Compare invariant progression and record actual resource deltas, rather than
@@ -141,6 +170,7 @@ with sync_playwright() as p:
    page.mouse.move(1270,690)
    row["ownedInventory"]={"tiles":gear.locator(".d09-tile").count(),"selected":owned_key,"detail":gear.locator(".d09-inspector").inner_text()}
    shot(page,OUT/"professional-equipment-owned.png")
+   row["inventoryLeafText"]=leaf_readout(page,'.d09-inspector .nli-gear[data-d09-selected="1"]')
    gear.locator('[data-nli-shop="1"]').click()
    page.wait_for_function("""()=>{const p=[...document.querySelectorAll('#view .nli-panel[data-d09-armory]')].find(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0);return p?.querySelector('[data-nli-shop="1"]')?.getAttribute('aria-pressed')==='true'&&p.querySelector('.d09-tile[data-d09-select^="id:"]')}""",timeout=15000)
    tile=gear.locator('.d09-tile[data-d09-select^="id:"]').first
@@ -168,6 +198,7 @@ with sync_playwright() as p:
    assert row["battle"]["nativeCards"]==opening["players"]+opening["enemies"] and row["battle"]["ownedCanvas"] is None
    assert "Binh chủng" in row["battle"]["inspector"] and "Chiến pháp" in row["battle"]["inspector"]
    shot(page,OUT/"professional-battle-inspector.png")
+   row["battleLeafText"]=leaf_readout(page,'.nl-battle-hero-tile .nl-battle-card-value,.bt-unit-inspector[data-bt-pinned="true"]')
    page.wait_for_timeout(1200)
    row["pageErrors"]=errs;row["assetErrors"]=bad;assert not errs and not bad,(errs,bad)
    stats=[x for x in row["fullHeroReadout"] if x["kind"]=="stat"]
