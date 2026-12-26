@@ -428,3 +428,53 @@ body[data-nl-art-direction="royal-crimson"]:has(#app.nl-rc-v3) .nl-premium-battl
 #app#app#app #view [data-nl-v3-role=artwell],#app#app#app #view .rc-v3-hero-infowell[data-nl-v3-role=infowell]{border-width:6px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"][data-nl-v3-role=city]{grid-template-rows:220px minmax(0,1fr) 42px!important}
 #app#app#app.nl-rc-v3[data-nl-screen="city"] #view [data-nlux-city-design="r4"] [data-nl-v3-role=treasury] .city-ux-actions>button{background:var(--imperial-plaque) center/100% 100% no-repeat!important;color:#f4e1bc!important;border:0!important}
+
+/* R10: use the verified R9 surplus height for actual artwork and legibility.
+   A single complete hero painting on an intentional lacquer mount, not
+   repeated blurred faces. Existing artwork and modes are untouched. */
+#app#app#app #view [data-nl-v3-role=hero-main]{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)!important}
+#app#app#app #view [data-nl-v3-role=portrait-stage]::before{
+ background:radial-gradient(ellipse at 50% 36%,#72513d25,transparent 66%),var(--imperial-lacquer) center/100% 100% no-repeat!important;
+ filter:none!important;inset:0!important;opacity:1!important
+}
+#app#app#app #view [data-nl-v3-role=portrait-stage]>.rc-v3-hero-softback{display:none!important}
+#app#app#app #view [data-nl-v3-role=portrait-stage] img.nlh-character-character{
+ mask-image:none!important;filter:drop-shadow(0 4px 8px #0009)!important
+}
+#app#app#app #view [data-nl-v3-role=portrait-stage]::after{
+ background:linear-gradient(0deg,#18121955,transparent 13%,transparent 96%,#18121944)!important
+}
+#app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=gear-slot]{
+ background:radial-gradient(ellipse at 50% 24%,#bf93473b,#22191c 72%)!important;gap:2px!important;padding:3px 3px!important
+}
+#app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=gear-slot] img{
+ width:46px!important;height:46px!important;flex:0 0 46px!important
+}
+#app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=gear-slot] :is(small,b,em){
+ font-size:11px!important;line-height:1.15!important
+}
+#app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=gear-slot] em{color:#e7bf78!important}
+#app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=stat-cell] small{font-size:12px!important}
+#app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=stat-cell] b{font-size:18px!important}
+#app#app#app#app #view [data-nl-imperial-layout="1"] .rc-b05-entry>div>b{font-size:16px!important}
+#app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-imperial-skill-art]{height:36px!important;width:36px!important;flex-basis:36px!important}
+/* Full shelf names: dedicate two text lines instead of one ellipsis. Native
+   title, aria-label, selected inspector and rarity art remain authoritative. */
+#app#app#app#app[data-nl-screen="equipment"] #view [data-nl-v3-role=inventory] .d09-icon-grid .d09-tile>img{
+ inset:3px 6px 26px!important;width:calc(100% - 12px)!important;height:calc(100% - 29px)!important;
+ object-fit:contain!important
+}
+#app#app#app#app[data-nl-screen="equipment"] #view [data-nl-v3-role=inventory] .d09-icon-grid .d09-tile-name{
+ position:absolute!important;left:2px!important;right:2px!important;bottom:2px!important;box-sizing:border-box!important;
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+ white-space:normal!important;overflow:hidden!important;overflow-wrap:break-word!important;
+ max-height:24px!important;min-height:22px!important;font:10px/1.1 var(--body)!important;
+ padding:1px 2px!important;background:linear-gradient(0deg,#21181df5,#21181de8)!important;color:#f3e2c5!important;text-align:center!important
+}
+#app#app#app#app[data-nl-screen="equipment"] #view [data-nl-v3-role=inventory] .d09-icon-grid .d09-tile:is(:hover,:focus-visible,[data-d09-selected="1"]) .d09-tile-name{
+ color:#fff1c9!important;background:#3b2723!important
+}
+#app#app#app#app[data-nl-screen="equipment"] #view [data-nl-v3-role=inventory] .d09-inspector .d09-inspector-title{color:#f1d29c!important}
+.nl-premium-battle [data-nl-v3-role=hud-control]:not(:disabled):not(.active):not([aria-pressed=true]){
+ background:var(--imperial-plaque,url('./ad-art/imperial-plaque.svg')) center/100% 100% no-repeat!important;color:#f7e3bd!important;border-color:#a9865a!important
+}
