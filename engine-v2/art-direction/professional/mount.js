@@ -64,7 +64,12 @@ const nlPremiumSkin=(()=>{
      const summary=overview.querySelector('.nlux-hero-summary'),readout=overview.querySelector('.nlux-hero-readout'),stats=overview.querySelector('.nlux-hero-combat-sheet'),gear=overview.querySelector('.nlh-hero-gear-preview'),skill=overview.querySelector('.nlh-overview-skill'),actions=overview.querySelector('.nlh-hero-actions');
      if(summary&&readout&&stats&&gear&&skill&&actions){
        readout.append(stats);readout.setAttribute('aria-label','Năng lực chiến đấu');
-       overview.append(summary,readout,gear,skill,actions);
+       overview.append(summary,readout,gear,skill);
+       // Reserve a permanent action strip outside the scrollable detail.
+       // Move the real buttons, preserving handlers and disabled state.
+       const body=overview.closest('.nlh-main-body'),detail=body?.closest('.nlh-detail');
+       if(body&&detail){body.after(actions);detail.dataset.nlImperialActions='1';}
+       else overview.append(actions);
        overview.dataset.nlImperialLayout='1';
      }
    }

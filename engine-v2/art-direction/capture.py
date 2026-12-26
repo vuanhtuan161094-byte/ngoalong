@@ -150,7 +150,7 @@ with sync_playwright() as p:
    row["topbarLeafText"]=leaf_readout(page,'.topbar .res')
    row["imperialComposition"]=page.evaluate("""()=>{
     const o=document.querySelector('[data-nl-imperial-layout="1"]'),a=document.querySelector('[data-nl-v3-role=portrait-stage]'),roles=['summary','readout-grid','gear','skill','actions'];
-    const sections=roles.map(role=>{const e=o?.querySelector(':scope > [data-nl-v3-role="'+role+'"]'),b=e?.getBoundingClientRect();return {role,rect:b?{top:b.top,bottom:b.bottom,height:b.height}:null}});
+    const sections=roles.map(role=>{const e=role==='actions'?o?.closest('.nlh-detail')?.querySelector('[data-nl-v3-role=actions]'):o?.querySelector(':scope > [data-nl-v3-role="'+role+'"]'),b=e?.getBoundingClientRect();return {role,rect:b?{top:b.top,bottom:b.bottom,height:b.height}:null}});
     const gear=[...o?.querySelectorAll('[data-nl-v3-role=gear-slot]')||[]].map(e=>({slot:e.dataset.gearSlot,height:e.clientHeight,scrollHeight:e.scrollHeight}));
     return {flow:o?getComputedStyle(o).display:null,sections,gear,adjacent:sections.slice(1).map((s,i)=>({a:sections[i].role,b:s.role,gap:s.rect&&sections[i].rect?s.rect.top-sections[i].rect.bottom:null})),portraitBackdrop:a?getComputedStyle(a,'::before').backgroundImage:null,skillArt:o?.querySelector('[data-nl-imperial-skill-art]')?.dataset.nlImperialSkillArt||null}
    }""")
