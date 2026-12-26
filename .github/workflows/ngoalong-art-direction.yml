@@ -55,6 +55,7 @@ jobs:
           path: |
             ad-web/direction-receipt.json
             ad-web/one-html-receipt.json
+            ad-web/presentation-source-census.json
             ad-web/ad-art/
             ad-evidence/
             engine-v2/art-direction/professional/

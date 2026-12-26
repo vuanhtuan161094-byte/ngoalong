@@ -16,6 +16,61 @@ OUT.mkdir(parents=True,exist_ok=True)
 shutil.copytree(SRC/"nl-assets",OUT/"nl-assets",dirs_exist_ok=True)
 shutil.copytree(HERE/"professional/art",OUT/"ad-art",dirs_exist_ok=True)
 (OUT/"index.html").write_bytes(original)
+
+# Source-driven registry: the retained build is the actual executable authority.
+# Preserve raw source identity and record uncertain/computed bindings as OPEN.
+ROOT=HERE.parents[1]
+registry=json.loads((HERE/"professional/presentation-registry.json").read_text())
+assert len(registry["screens"])==43 and len(registry["ps"])==20
+source=original.decode("utf-8")
+quality_palette={"mobile":{},"legacy":{}}
+for system,level,color in re.findall(r'\[data-e04-quality-system="(mobile|legacy)"\]\[data-e04-quality="(\d+)"\]\{--e04-quality-color:(#[0-9a-fA-F]{6})\}',source):
+    quality_palette[system][level]=color
+assert set(quality_palette["mobile"])=={str(n) for n in range(1,20)}
+assert set(quality_palette["legacy"])=={str(n) for n in range(1,6)}
+def source_json(name,wrapper=False):
+    marker=re.search(r'\bconst\s+'+name+r'\s*=\s*',source)
+    if not marker:return None
+    start=source.index("{",marker.end()) if wrapper else marker.end()
+    try:return json.JSONDecoder().raw_decode(source,start)[0]
+    except (ValueError,TypeError):return None
+catalogue=source_json("NL_ITEM_CATALOGUE",True)
+assert isinstance(catalogue,dict)
+mobile=catalogue["mobileSource"]
+quality_table={"mobile":{},"legacy":{}}
+for n in range(1,20):
+    key=str(n);row=mobile["equipTiers"][key]
+    family=4 if n>=16 else 3 if n>=11 else 2 if n>=7 else 1 if n>=3 else 0
+    quality_table["mobile"][key]={"name":row["name"],"sourceColor":row["color"],"presentationColor":quality_palette["mobile"][key],"frameFamily":family}
+for n,name in enumerate(("Thường","Hiếm","Sử thi","Truyền kỳ","Thần thoại"),1):
+    quality_table["legacy"][str(n)]={"name":name,"presentationColor":quality_palette["legacy"][str(n)],"frameFamily":n-1}
+def literal_census(text):
+    attrs=sorted(set(re.findall(r'data-([\w-]*(?:action|route|tab|screen|component)[\w-]*)',text)))
+    return {key:sorted(set(re.findall(r'data-'+re.escape(key)+r'\s*=\s*["\x27]([a-zA-Z0-9_-]{1,60})["\x27]',text))) for key in attrs}
+def event_census(text):
+    return sorted(set(re.findall(r'CustomEvent\s*\(\s*["\x27]([^"\x27]+)["\x27]',text)))
+constants={}
+for name in ("NL_GAME_DATA","NL_CITY_CATALOG","NL_ITEM_RULES","NL_PROJECT_TROOPS_V2","NL_TROOP_EVOLUTIONS_V2","NL_CONTENT_C","NL_HS","NL_MOBILE_EVENT_COLLECTIONS","NL_MOBILE_EVENT_REWARD_TABLES"):
+    value=source_json(name)
+    constants[name]={k:len(v) for k,v in value.items() if isinstance(v,(dict,list))} if isinstance(value,dict) else {"status":"OPEN_NON_JSON_OR_MISSING"}
+files={}
+for path in sorted({ROOT/x for d in registry["domains"].values() for x in d["sources"]}|{ROOT/m["path"] for m in registry["masters"]}|set((ROOT/"data/ngoalong/modules").rglob("*.js"))|set((ROOT/"tools").glob("nl_*.js"))|set((ROOT/"tools").glob("nl_*.css"))):
+    rel=path.relative_to(ROOT).as_posix()
+    if not path.is_file():files[rel]={"status":"OPEN_MISSING_SOURCE"};continue
+    # Large historical index is not the executed build; hash it, do not parse it again.
+    raw=path.read_bytes();entry={"bytes":len(raw),"sha256":sha(raw)}
+    if path.suffix==".js":
+        txt=raw.decode("utf-8",errors="replace")
+        entry["literalAttributes"]=literal_census(txt);entry["literalEvents"]=event_census(txt)
+    files[rel]=entry
+asset_manifests={}
+for path in sorted(set((ROOT/"assets").rglob("*manifest.json"))|set((ROOT/"assets").rglob("*registry.json"))):
+    raw=path.read_bytes()
+    asset_manifests[path.relative_to(ROOT).as_posix()]={"bytes":len(raw),"sha256":sha(raw)}
+source_census={"status":"SOURCE_CENSUS_OPEN_DYNAMIC_REACHABILITY_AND_BEAUTY","sourceSha256":sha(original),"sourceArtifact":17819198141,"sourceScripts":[{"attributes":m.group(1),"bytes":len(m.group(2).encode()),"sha256":sha(m.group(2).encode())} for m in re.finditer(r'<script\b([^>]*)>(.*?)</script\s*>',source,re.S|re.I)],"sourceLiteralAttributes":literal_census(source),"sourceLiteralEvents":event_census(source),"catalogueCounts":{"legacyEquipmentRows":len(catalogue["equipment"]),"legacyItemRows":len(catalogue["items"]),"mobileRuntimeEquipmentSourceRows":len(mobile["runtimeEquipment"]),"mobileAllEquipmentSourceRows":len(mobile["equipment"]),"mobileRuntimeCounts":mobile["runtimeCounts"],"embeddedAssets":len(receipt["assets"])},"constants":constants,"qualityTable":quality_table,"sourceFiles":files,"assetManifests":asset_manifests,"screenContractCount":len(registry["screens"]),"variantRows":len(registry["extensions"]),"limitations":registry["gaps"]}
+(OUT/"presentation-source-census.json").write_text(json.dumps(source_census,ensure_ascii=False,indent=2))
+print("PRESENTATION_SOURCE_CENSUS",json.dumps({"files":len(files),"assetManifests":len(asset_manifests),"mobileQuality":len(quality_table["mobile"]),"legacyQuality":len(quality_table["legacy"]),"contracts":len(registry["screens"]),"variantRows":len(registry["extensions"])}),flush=True)
+
 head,sep,body=original.partition(b"</head>");assert sep
 edits=[];metrics=[]
 def edit_style(m):
@@ -100,6 +155,8 @@ assert module.count(anchor)==1
 mount_source=(HERE/"professional/mount.js").read_bytes()
 assert mount_source.count(b"/*__R4_EXACT_CANVAS__*/")==1
 mount_source=mount_source.replace(b"/*__R4_EXACT_CANVAS__*/",r4_fx.encode(),1)
+assert mount_source.count(b"/*__R4_QUALITY_TABLE__*/")==1
+mount_source=mount_source.replace(b"/*__R4_QUALITY_TABLE__*/",json.dumps(quality_table,ensure_ascii=False,separators=(",",":")).encode(),1)
 new_module=module.replace(anchor,mount_source+b'\n'+anchor,1)
 anchor2=b'battleLayout();measuredGuide();cleanPlayerCopy();'
 assert new_module.count(anchor2)==1
@@ -200,6 +257,21 @@ for before,after in [
     old=before.encode("utf-8");new=after.encode("utf-8")
     assert result.count(old)==1,"native presentation source anchor "+before[:120]
     result=result.replace(old,new,1);edits.append((old,new))
+
+# Hook the same appearance component into the existing native window and
+# read-only tooltip lifecycle. No extra action handlers or transactions.
+for before,after in [
+    (" dialog.showModal();\n}\ndocument.addEventListener('click',ev=>{\n const button=ev.target.closest?.('[data-e04-item-open]')",
+     " dialog.showModal();\n window.__NL_R4_ATTACH__?.(dialog);\n}\ndocument.addEventListener('click',ev=>{\n const button=ev.target.closest?.('[data-e04-item-open]')"),
+    ("  dialog.dataset.e04ItemSettled='1';",
+     "  dialog.dataset.e04ItemSettled='1';dialog.dataset.nlR4Receipt=String(e04ItemMotion.until);"),
+    (" document.body.append(tooltip);d08Tip=tooltip;d08Anchor=card;card.setAttribute('aria-describedby',tooltip.id);d08Position();",
+     " if(isGear){const attrs=window.NLItemEquipmentUI.effectAttrs(row,item,NL_ITEM_CATALOGUE.rules?.reinforcement?.maxLevel);for(const m of attrs.matchAll(/data-([a-z0-9-]+)=\"([^\"]*)\"/g))tooltip.setAttribute('data-'+m[1],m[2]);}\n document.body.append(tooltip);d08Tip=tooltip;d08Anchor=card;card.setAttribute('aria-describedby',tooltip.id);d08Position();window.__NL_R4_ATTACH__?.(tooltip);")
+]:
+    old=before.encode();new=after.encode()
+    assert result.count(old)==1,"native presentation binding anchor "+before[:100]
+    result=result.replace(old,new,1);edits.append((old,new))
+
 # Exact inverse proves scoped CSS and native presentation-only changes.
 # Original gameplay logic and asset bytes intact.
 restored=result.replace(new_module,module,1).replace(style,b'',1)

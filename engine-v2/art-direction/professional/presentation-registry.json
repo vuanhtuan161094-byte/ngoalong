@@ -1,0 +1,1077 @@
+{
+  "schema": 1,
+  "baseline": "abff67249859eee1c446d120051eeb391defb9fb",
+  "sourceArtifact": 17819198141,
+  "priorRuntimeArtifact": 17899825663,
+  "scope": "Source-linked coverage ledger, not acceptance or new runtime authority. Lexical candidate discovery is not proof of reachable commands. Actual states and receipts remain native.",
+  "treeBlobCountAtBaseline": 5590,
+  "ps": [
+    {
+      "id": "PS01",
+      "name": "Art Direction",
+      "sys": [
+        "SYS01"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS02",
+      "name": "Typography",
+      "sys": [
+        "SYS02"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS03",
+      "name": "Color",
+      "sys": [
+        "SYS03"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS04",
+      "name": "Layout",
+      "sys": [
+        "SYS05"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS05",
+      "name": "Iconography",
+      "sys": [
+        "SYS04"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS06",
+      "name": "Ornament",
+      "sys": [
+        "SYS01",
+        "SYS04"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS07",
+      "name": "Material",
+      "sys": [
+        "SYS01",
+        "SYS03"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS08",
+      "name": "Item",
+      "sys": [
+        "SYS04",
+        "SYS06",
+        "SYS10",
+        "SYS12",
+        "SYS14"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS09",
+      "name": "Character",
+      "sys": [
+        "SYS04",
+        "SYS06",
+        "SYS10",
+        "SYS14"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS10",
+      "name": "Component",
+      "sys": [
+        "SYS06",
+        "SYS07"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS11",
+      "name": "Navigation",
+      "sys": [
+        "SYS08"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS12",
+      "name": "Window",
+      "sys": [
+        "SYS09"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS13",
+      "name": "Tooltip",
+      "sys": [
+        "SYS10"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS14",
+      "name": "HUD",
+      "sys": [
+        "SYS05",
+        "SYS06",
+        "SYS14"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS15",
+      "name": "Motion",
+      "sys": [
+        "SYS11"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS16",
+      "name": "UI VFX",
+      "sys": [
+        "SYS12"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS17",
+      "name": "Combat VFX",
+      "sys": [
+        "SYS12",
+        "SYS14"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS18",
+      "name": "Audio",
+      "sys": [
+        "SYS13"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS19",
+      "name": "UX/accessibility",
+      "sys": [
+        "SYS07",
+        "SYS08",
+        "SYS09",
+        "SYS10",
+        "SYS15"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    },
+    {
+      "id": "PS20",
+      "name": "Native binding",
+      "sys": [
+        "SYS14",
+        "SYS15"
+      ],
+      "status": "OPEN_FULL_COVERAGE"
+    }
+  ],
+  "families": {
+    "world-first": [
+      "A01",
+      "F01",
+      "F02",
+      "F03"
+    ],
+    "decision-window": [
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07",
+      "A08",
+      "B06",
+      "D04",
+      "E04",
+      "G02",
+      "G06",
+      "G07"
+    ],
+    "character-first": [
+      "B03",
+      "B04",
+      "B05",
+      "D03",
+      "D05",
+      "D06",
+      "D07"
+    ],
+    "collection-first": [
+      "B01",
+      "B02",
+      "D01",
+      "D02",
+      "E05",
+      "G04",
+      "G05"
+    ],
+    "formation-first": [
+      "E01",
+      "E02",
+      "E03"
+    ],
+    "progression-first": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "F04",
+      "F05",
+      "G01",
+      "G03"
+    ]
+  },
+  "domains": {
+    "city": {
+      "routes": [
+        "city"
+      ],
+      "sources": [
+        "data/ngoalong/modules/city/catalog_v1.json",
+        "data/ngoalong/modules/city/city_panel_v1.js",
+        "tools/nl_city_engine.js",
+        "tools/nl_e04_city_modular.js"
+      ],
+      "owner": "native city engine + RC city",
+      "component": "city building/quote/production/route",
+      "states": [
+        "locked",
+        "building",
+        "ready",
+        "upgrade",
+        "cooldown",
+        "insufficient"
+      ]
+    },
+    "hero": {
+      "routes": [
+        "heroes"
+      ],
+      "sources": [
+        "tools/nl_hero_systems_v1.js",
+        "data/ngoalong/modules/heroes/hero_systems_v1.json",
+        "data/ngoalong/modules/heroes/hero_development_contract_v1.json"
+      ],
+      "owner": "nlh native hero controller",
+      "component": "hero portrait/roster/skill/gate/development",
+      "states": [
+        "owned",
+        "unowned",
+        "locked",
+        "selected",
+        "max",
+        "eligible",
+        "insufficient"
+      ]
+    },
+    "army": {
+      "routes": [
+        "barracks",
+        "formation"
+      ],
+      "sources": [
+        "data/ngoalong/modules/troops/troop_live_bridge_v2.js",
+        "data/ngoalong/modules/troops/live_integration_contract_v2.json",
+        "tools/nl_hero_systems_v1.js"
+      ],
+      "owner": "native troop/formation controller",
+      "component": "troop tile/slot/eligibility/quote",
+      "states": [
+        "empty",
+        "selected",
+        "eligible",
+        "locked",
+        "max"
+      ]
+    },
+    "item": {
+      "routes": [
+        "equipment",
+        "heroes"
+      ],
+      "sources": [
+        "data/ngoalong/modules/inventory/ui.js",
+        "data/ngoalong/modules/inventory/engine.js",
+        "data/ngoalong/modules/inventory/rules.json",
+        "tools/nl_item_integration_v1.js",
+        "tools/nl_d09_armory.css",
+        "data/ngoalong/modules/seals/mobile_seal_v2.json"
+      ],
+      "owner": "D09/E04 native item controller; R4 appearance only",
+      "component": "item artwork/frame/quality/slot/tooltip/forge/receipt",
+      "states": [
+        "shop",
+        "owned",
+        "worn",
+        "other-owner",
+        "empty",
+        "selected",
+        "locked",
+        "max",
+        "insufficient",
+        "settled"
+      ]
+    },
+    "warehouse": {
+      "routes": [
+        "equipment"
+      ],
+      "sources": [
+        "data/ngoalong/modules/inventory/consumables_ui.js",
+        "data/ngoalong/modules/inventory/consumables_engine.js",
+        "tools/nl_i04_runtime_bridge.js",
+        "tools/nl_item_integration_v1.js"
+      ],
+      "owner": "native consumables/i04",
+      "component": "stack/quantity/use/exchange/recipe/receipt",
+      "states": [
+        "empty",
+        "owned",
+        "locked",
+        "insufficient",
+        "settled"
+      ]
+    },
+    "battle": {
+      "routes": [
+        "formation",
+        "campaign",
+        "replays",
+        "arena",
+        "tower"
+      ],
+      "sources": [
+        "data/ngoalong/modules/combat/resolver_v2.js",
+        "data/ngoalong/modules/combat/effects_v1.json",
+        "data/ngoalong/modules/combat/formation_adapter_v2.js",
+        "tools/nl_combat_identity_r1.js",
+        "tools/nl_combat_effect_wiring_v1.js"
+      ],
+      "owner": "native combat/formation/replay",
+      "component": "battle HUD/target/status/receipt/result/replay",
+      "states": [
+        "empty-slot",
+        "ready",
+        "live",
+        "fallen",
+        "settled",
+        "replay"
+      ]
+    },
+    "campaign": {
+      "routes": [
+        "campaign",
+        "world",
+        "tower",
+        "arena"
+      ],
+      "sources": [
+        "data/ngoalong/modules/campaign/nl_campaign_core_v1.js",
+        "data/ngoalong/modules/campaign/trial_tower_v1.json",
+        "tools/nl_campaign_route_v1.js",
+        "tools/nl_classic_world_a4.js",
+        "tools/nl_classic_web_b4.js"
+      ],
+      "owner": "native campaign/world/trial controllers",
+      "component": "stage/map/gate/loot/launch",
+      "states": [
+        "locked",
+        "available",
+        "cleared",
+        "daily-limit",
+        "cooldown",
+        "settled"
+      ]
+    },
+    "tech": {
+      "routes": [
+        "tech"
+      ],
+      "sources": [
+        "tools/nl_classic_advanced_a5_a9.js",
+        "data/ngoalong/modules/city/catalog_v1.json"
+      ],
+      "owner": "native research controller",
+      "component": "research node/level/quote",
+      "states": [
+        "locked",
+        "available",
+        "max",
+        "insufficient"
+      ]
+    },
+    "shell": {
+      "routes": [
+        "nation",
+        "quests",
+        "journal",
+        "settings",
+        "replays",
+        "city"
+      ],
+      "sources": [
+        "index.html",
+        "tools/nl_royal_presentation_v3.js",
+        "tools/nl_fixed_window_v2.js",
+        "tools/nl_audio_v1.js",
+        "tools/nl_save_storage_v1.js"
+      ],
+      "owner": "native shell/routes/settings/save",
+      "component": "navigation/window/task/log/settings",
+      "states": [
+        "empty",
+        "disabled",
+        "active",
+        "confirmed",
+        "settled"
+      ]
+    }
+  },
+  "screens": [
+    {
+      "id": "A01",
+      "title": "Thành trì",
+      "family": "world-first",
+      "domain": "city",
+      "routes": [
+        "city"
+      ],
+      "sourceContract": "City catalogue + legacy; retain all routes, architecture hit targets and native gates. Do not hardcode seven buildings.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "A02",
+      "title": "Doanh trại",
+      "family": "decision-window",
+      "domain": "army",
+      "routes": [
+        "barracks",
+        "city"
+      ],
+      "sourceContract": "Native reserve/evolution and troop controls; central window; no duplicate army state.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "A03",
+      "title": "Thành chính",
+      "family": "decision-window",
+      "domain": "city",
+      "routes": [
+        "city"
+      ],
+      "sourceContract": "Unify hall level with native palace; actual upgrade quote, prerequisites and construction state.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "A04",
+      "title": "Nông trại",
+      "family": "decision-window",
+      "domain": "city",
+      "routes": [
+        "city"
+      ],
+      "sourceContract": "Legacy auto tick; separate mill escrow/manual harvest. Never duplicate income.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "A05",
+      "title": "Chợ",
+      "family": "decision-window",
+      "domain": "city",
+      "routes": [
+        "city"
+      ],
+      "sourceContract": "Legacy market plus actual buy_grain/sell_grain actions; use engine quote/cooldown; no auction.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "A06",
+      "title": "Mỏ",
+      "family": "decision-window",
+      "domain": "city",
+      "routes": [
+        "city",
+        "world"
+      ],
+      "sourceContract": "Legacy mine, ironworks and exterior silver lease are different owners; do not conflate.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "A07",
+      "title": "Học viện",
+      "family": "decision-window",
+      "domain": "tech",
+      "routes": [
+        "tech",
+        "city"
+      ],
+      "sourceContract": "Native academy gate and research route; no second research economy.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "A08",
+      "title": "Tửu quán",
+      "family": "decision-window",
+      "domain": "hero",
+      "routes": [
+        "city",
+        "heroes"
+      ],
+      "sourceContract": "One recruitment owner shared with B01; no duplicate catalog.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "B01",
+      "title": "Chiêu mộ",
+      "family": "collection-first",
+      "domain": "hero",
+      "routes": [
+        "heroes",
+        "city"
+      ],
+      "sourceContract": "374 IDs; name/faction/source filter, page, actual gate/cost/owned state; no gacha.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "B02",
+      "title": "Danh mục",
+      "family": "collection-first",
+      "domain": "hero",
+      "routes": [
+        "heroes"
+      ],
+      "sourceContract": "True roster count and pagination; real faction/quality; no unsupported SSR/SR.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "B03",
+      "title": "Hồ sơ sở hữu",
+      "family": "character-first",
+      "domain": "hero",
+      "routes": [
+        "heroes"
+      ],
+      "sourceContract": "ID-specific art/stats/skills; seven gear slots; routes C/D; no invented talents.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "B04",
+      "title": "Chưa sở hữu",
+      "family": "character-first",
+      "domain": "hero",
+      "routes": [
+        "heroes"
+      ],
+      "sourceContract": "nlhRecruitGate; actual source/requirements/cost; no fabricated shard system.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "B05",
+      "title": "Chiến pháp",
+      "family": "character-first",
+      "domain": "hero",
+      "routes": [
+        "heroes"
+      ],
+      "sourceContract": "Exact source descriptions/effects; no upgrade or change unless native supports.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "B06",
+      "title": "Kết quả chiêu mộ",
+      "family": "decision-window",
+      "domain": "hero",
+      "routes": [
+        "heroes",
+        "city"
+      ],
+      "sourceContract": "Display only successful native transaction; no duplicate grant or automatic shards.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "C01",
+      "title": "Huấn luyện",
+      "family": "progression-first",
+      "domain": "hero",
+      "routes": [
+        "heroes"
+      ],
+      "sourceContract": "nlhTrainQuote/Batch; actual cap and batch sizes; no invented EXP books.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "C02",
+      "title": "Giác ngộ",
+      "family": "progression-first",
+      "domain": "hero",
+      "routes": [
+        "heroes"
+      ],
+      "sourceContract": "Native awakening states, material gate, source effect; no fabricated purple ranks.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "C03",
+      "title": "Binh chủng",
+      "family": "progression-first",
+      "domain": "army",
+      "routes": [
+        "heroes",
+        "barracks"
+      ],
+      "sourceContract": "Eligible troops/tier/six native attributes, exact quote and change action.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "C04",
+      "title": "Thống soái",
+      "family": "progression-first",
+      "domain": "hero",
+      "routes": [
+        "heroes"
+      ],
+      "sourceContract": "Actual personal commander and elite functions; no fake army-wide modifiers.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "C05",
+      "title": "Thưởng phát triển",
+      "family": "progression-first",
+      "domain": "hero",
+      "routes": [
+        "heroes",
+        "campaign"
+      ],
+      "sourceContract": "28 campaign milestones and existing material shop; no extra achievements.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "D01",
+      "title": "Trang bị",
+      "family": "collection-first",
+      "domain": "item",
+      "routes": [
+        "equipment"
+      ],
+      "sourceContract": "Native catalogue filters, paging and existing item actions; no unverified dismantle.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "D02",
+      "title": "Kho đồ",
+      "family": "collection-first",
+      "domain": "warehouse",
+      "routes": [
+        "equipment"
+      ],
+      "sourceContract": "Actual stack quantities/capacity/use; no fake 500 cap.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "D03",
+      "title": "Trang bị tướng",
+      "family": "character-first",
+      "domain": "item",
+      "routes": [
+        "heroes",
+        "equipment"
+      ],
+      "sourceContract": "R3 art only; mandatory seven slots, compatible owned inventory, current vs replacement comparison, native equip/unequip in same window.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "D04",
+      "title": "Cường hóa",
+      "family": "decision-window",
+      "domain": "item",
+      "routes": [
+        "equipment",
+        "heroes"
+      ],
+      "sourceContract": "Actual item-specific cap/cost/effect; source max 425 where rule applies; no invented failure chance.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "D05",
+      "title": "Vũ khí đặc biệt",
+      "family": "character-first",
+      "domain": "hero",
+      "routes": [
+        "heroes"
+      ],
+      "sourceContract": "Per-ID source weapon or fallback; separate from normal slots.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "D06",
+      "title": "Ấn kế thừa",
+      "family": "character-first",
+      "domain": "item",
+      "routes": [
+        "heroes"
+      ],
+      "sourceContract": "Per-ID source seal and effect level; no faction-wide seal substitution.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "D07",
+      "title": "Mệnh cách",
+      "family": "character-first",
+      "domain": "hero",
+      "routes": [
+        "heroes"
+      ],
+      "sourceContract": "Source options take precedence; fallback three choices, only one equipped; actual gate.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "E01",
+      "title": "Bày trận",
+      "family": "formation-first",
+      "domain": "army",
+      "routes": [
+        "formation"
+      ],
+      "sourceContract": "R2 art; exactly nine positions, at most five generals; rear left, front right; reserve roster; native placement.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "E02",
+      "title": "Trận pháp",
+      "family": "formation-first",
+      "domain": "army",
+      "routes": [
+        "formation"
+      ],
+      "sourceContract": "10 base IDs and 24 presets are not 34 independent formations; use actual selector and effects.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "E03",
+      "title": "Chiến đấu",
+      "family": "formation-first",
+      "domain": "battle",
+      "routes": [
+        "campaign",
+        "arena",
+        "tower"
+      ],
+      "sourceContract": "R2 art; full battlefield, discrete slot-bound detachments, readable troop counts and event-driven damage; preserve native turn/target/speed; no RTS/manual skills.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "E04",
+      "title": "Kết quả trận",
+      "family": "decision-window",
+      "domain": "battle",
+      "routes": [
+        "campaign",
+        "arena",
+        "tower"
+      ],
+      "sourceContract": "Use settled reward and actual outcome; no invented rating or duplicate reward.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "E05",
+      "title": "Replay",
+      "family": "collection-first",
+      "domain": "battle",
+      "routes": [
+        "replays"
+      ],
+      "sourceContract": "Native recorded replay only; no reward on playback; no fake seek if unsupported.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "F01",
+      "title": "Chinh phạt",
+      "family": "world-first",
+      "domain": "campaign",
+      "routes": [
+        "campaign"
+      ],
+      "sourceContract": "Route chapter/stage from source and Save; no fabricated chapter rewards.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "F02",
+      "title": "Chọn ải",
+      "family": "world-first",
+      "domain": "campaign",
+      "routes": [
+        "campaign"
+      ],
+      "sourceContract": "Exact stage ID, enemy, gate, loot; native launch, no fictitious stars/attempts.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "F03",
+      "title": "Thế giới",
+      "family": "world-first",
+      "domain": "campaign",
+      "routes": [
+        "world"
+      ],
+      "sourceContract": "Actual CITY topology, move/lease/harvest, fees; no invented territorial multiplayer.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "F04",
+      "title": "Tháp",
+      "family": "progression-first",
+      "domain": "campaign",
+      "routes": [
+        "tower"
+      ],
+      "sourceContract": "Actual 20 floors and native daily limit, milestone rewards; not 50 floors.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "F05",
+      "title": "Đấu trường",
+      "family": "progression-first",
+      "domain": "campaign",
+      "routes": [
+        "arena"
+      ],
+      "sourceContract": "Offline NPC opponents, actual score and limits; no online matchmaking/shop assumptions.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "G01",
+      "title": "Khoa kỹ",
+      "family": "progression-first",
+      "domain": "tech",
+      "routes": [
+        "tech"
+      ],
+      "sourceContract": "TECHNOLOGY/R03 and academy gate; silver and merit costs; no fake tech dependencies.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "G02",
+      "title": "Quốc gia",
+      "family": "decision-window",
+      "domain": "shell",
+      "routes": [
+        "nation"
+      ],
+      "sourceContract": "Actual faction/start flow; preserve neutral state where supported, no invented alliance; confirm destructive restart.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "G03",
+      "title": "Nhiệm vụ",
+      "family": "progression-first",
+      "domain": "shell",
+      "routes": [
+        "quests"
+      ],
+      "sourceContract": "Native tasks, progress, claim and routing; no fake objectives.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "G04",
+      "title": "Chiến báo",
+      "family": "collection-first",
+      "domain": "shell",
+      "routes": [
+        "replays"
+      ],
+      "sourceContract": "Recorded list, empty state, native replay access.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "G05",
+      "title": "Nhật ký",
+      "family": "collection-first",
+      "domain": "shell",
+      "routes": [
+        "journal"
+      ],
+      "sourceContract": "Native log, export/import/reset Save v5; destructive confirmation.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "G06",
+      "title": "Thiết lập",
+      "family": "decision-window",
+      "domain": "shell",
+      "routes": [
+        "settings"
+      ],
+      "sourceContract": "Actual sound settings and preview only; no invented account/graphics.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    },
+    {
+      "id": "G07",
+      "title": "Menu tổng",
+      "family": "decision-window",
+      "domain": "shell",
+      "routes": [
+        "city"
+      ],
+      "sourceContract": "Concept only: central compact menu of existing destinations; preserve dock; no unsupported mail/events/friends.",
+      "status": "OPEN_VISUAL_AND_ACTION_REVIEW"
+    }
+  ],
+  "extensions": [
+    {
+      "id": "X01",
+      "title": "Native reinforce/refine/promote/mobile-refine",
+      "domain": "item",
+      "contracts": "D04",
+      "attribute": "nli-action",
+      "actions": [
+        "reinforce",
+        "refine",
+        "mobile-promote",
+        "mobile-refine"
+      ],
+      "status": "OPEN_VARIANT_COVERAGE"
+    },
+    {
+      "id": "X02",
+      "title": "Consumable use, weekly tasks, source choice, processing",
+      "domain": "warehouse",
+      "contracts": "D02",
+      "attribute": "nli-item-action",
+      "actions": [
+        "use",
+        "complete-weekly-task",
+        "exchange-source-choice",
+        "process"
+      ],
+      "status": "OPEN_VARIANT_COVERAGE"
+    },
+    {
+      "id": "X03",
+      "title": "Awakening, mobile supply/reset, source upgrade, destiny",
+      "domain": "hero",
+      "contracts": "C02/D05/D07",
+      "attribute": "nlh-action",
+      "actions": [
+        "mobileAwaken",
+        "mobileSupply",
+        "mobileReset",
+        "developmentReset",
+        "sourceUpgrade",
+        "sourceEquip",
+        "destiny"
+      ],
+      "status": "OPEN_VARIANT_COVERAGE"
+    },
+    {
+      "id": "X04",
+      "title": "Militia, elite force/skills, garrison, repeated NPC",
+      "domain": "army",
+      "contracts": "A02/C03/C04",
+      "attribute": "nlc-action",
+      "actions": [
+        "claim-militia",
+        "mobile-elite-force",
+        "mobile-elite-skill-tab",
+        "prepare-garrison",
+        "npc-repeat"
+      ],
+      "status": "OPEN_VARIANT_COVERAGE"
+    },
+    {
+      "id": "X05",
+      "title": "World mine/lease and raid/trial routes",
+      "domain": "campaign",
+      "contracts": "F03/F04/F05",
+      "attribute": "rc-mine-action",
+      "actions": [],
+      "status": "OPEN_VARIANT_COVERAGE"
+    },
+    {
+      "id": "X06",
+      "title": "Audio preview, save/import/export/reset and destructive confirmation",
+      "domain": "shell",
+      "contracts": "G05/G06",
+      "attribute": "nlaudio-action",
+      "actions": [
+        "preview"
+      ],
+      "status": "OPEN_VARIANT_COVERAGE"
+    }
+  ],
+  "masters": [
+    {
+      "path": "tools/ui-studio/hybrid-native/r4-source.html",
+      "role": "five premium frame masters, original equipment canvas algorithm, 16 effect names; preview data excluded",
+      "status": "RECOVERED_PARTIAL_NATIVE"
+    },
+    {
+      "path": "tools/ui-studio/hybrid-native/ui-system.css",
+      "role": "semantic token source",
+      "status": "NATIVE_CANDIDATE"
+    },
+    {
+      "path": "tools/ui-studio/hybrid-native/professional.js",
+      "role": "15-module existing component audition",
+      "status": "STUDIO_NOT_RUNTIME"
+    },
+    {
+      "path": "assets/ngoalong/ui/royal-crimson/asset-kit/manifest.json",
+      "role": "asset kit",
+      "status": "SOURCE_REFERENCE"
+    },
+    {
+      "path": "assets/ngoalong/ui/royal-crimson/d09/manifest.json",
+      "role": "D09 armory ornaments",
+      "status": "SOURCE_REFERENCE"
+    },
+    {
+      "path": "assets/ngoalong/ui/royal-crimson/item-art/registry.json",
+      "role": "411 equipment/669 item/25 seal source art bindings",
+      "status": "SOURCE_REFERENCE"
+    },
+    {
+      "path": "assets/ngoalong/ui/royal-crimson/runtime.json",
+      "role": "native art registry",
+      "status": "SOURCE_REFERENCE"
+    },
+    {
+      "path": "assets/ngoalong/vfx_r01/manifest.json",
+      "role": "retained VFX source",
+      "status": "MASTER_LOCK"
+    },
+    {
+      "path": "tools/nl_audio_v1.js",
+      "role": "native audio",
+      "status": "DISPATCH_NOT_ACOUSTIC_ACCEPTANCE"
+    }
+  ],
+  "gaps": [
+    "Source discovery is lexical and cannot resolve computed action values or prove reachability.",
+    "All 43 contracts need real full/fresh/empty/locked route/action and aesthetic review; 15 main routes are not 43 contract passes.",
+    "19 mobile source quality rows and 5 legacy rows need visual distinction; five frame masters are families, not 19 independently authored masters.",
+    "R4 loot and successful transaction visuals still need real receipt evidence.",
+    "Existing component ownership remains partial; do not mark all 20 systems or all runtime UI complete.",
+    "Current Cormorant/Be Vietnam typography is candidate; no new visual selection without actual render."
+  ]
+}

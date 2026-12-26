@@ -3,18 +3,23 @@
    intentionally excluded. Native quality and actual receipt drive visuals. */
 const nlR4Gear=(()=>{
  const C=['#c9cbd0','#77c9ff','#d6a0ff','#ffcf75','#ff9b9b'];
+ const qualities=/*__R4_QUALITY_TABLE__*/;
+ const receiptStarts=new Map();
  const active=Object.fromEntries(['metal','mirror','beam','rainbow','foil','spark','corner','aura','trail','particles','gem','dragon','hover','upgrade','loot','myth'].map(k=>[k,true]));
  let power=.85,eventTime=-100,eventKind='';
  /*__R4_EXACT_CANVAS__*/
  const stages=new Set(),known=new WeakMap(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let raf=0,last=0,serial=0;
- const selector='.d09-tile[data-e04-quality],.nlh-hero-gear-slot[data-e04-owned="1"],.nlh-gear-art-slot[data-e04-owned="1"],.nli-slot[data-e04-owned="1"],.d09-inspector .nli-gear[data-d09-selected="1"][data-e04-quality],dialog[data-d09-forge][data-e04-quality] .e04-item-visual';
+ const selector='.d09-tile[data-e04-quality],.nlh-hero-gear-slot[data-e04-owned="1"],.nlh-gear-art-slot[data-e04-owned="1"],.nli-slot[data-e04-owned="1"],.d09-inspector .nli-gear[data-d09-selected="1"][data-e04-quality],dialog[data-e04-quality] .e04-item-visual,#d08-item-tooltip[data-e04-quality] header';
  function attach(root){
   for(const el of root.querySelectorAll(selector)){
    if(!el.getClientRects().length)continue;
    const owner=el.closest('[data-e04-quality]'),art=el.querySelector(':scope>img.nli-icon,:scope>img.nli-item-atlas-icon,:scope>img');
    if(!owner||!art)continue;
-   const tier=Math.max(0,Math.min(4,Number(owner.dataset.d09Tier??0)||0));
+   // Use exact native source quality, not a default tier 0 for dialog/tooltip.
+   const quality=qualities[owner.dataset.e04QualitySystem]?.[owner.dataset.e04Quality];
+   if(!quality)continue;
+   const tier=quality.frameFamily;
    const band=Math.max(0,Math.min(4,Number(owner.dataset.e04EnhanceBand)||0));
    let record=known.get(el);
    if(!record||!record.stage.isConnected){
@@ -30,11 +35,20 @@ const nlR4Gear=(()=>{
    record.art=art;record.owner=owner;
    record.stage.dataset.tier=String(tier);record.stage.dataset.band=String(band);
    record.stage.dataset.big=el.matches('.nli-gear,.e04-item-visual')?'1':'0';
+   record.stage.dataset.anchor=el.matches('.d09-tile')?'tile':'art';
+   record.stage.dataset.quality=owner.dataset.e04Quality;
+   record.stage.dataset.qualitySystem=owner.dataset.e04QualitySystem;
+   record.stage.dataset.tooltip=el.closest('#d08-item-tooltip')?'1':'0';
    record.stage.style.setProperty('--r4-frame','var(--nl-r4-frame-'+tier+')');
-   record.stage.style.setProperty('--r4-q',C[tier]);
-   const settled=!!el.closest('dialog[data-e04-item-settled="1"]');
-   if(settled&&!record.settled){record.started=performance.now()/1000;}
-   record.settled=settled;
+   record.stage.style.setProperty('--r4-q',quality.presentationColor);
+   record.color=quality.presentationColor;
+   const settled=el.closest('dialog[data-e04-item-settled="1"]');
+   const receipt=settled?.dataset.nlR4Receipt;
+   if(receipt){
+    if(!receiptStarts.has(receipt))receiptStarts.set(receipt,performance.now()/1000);
+    record.started=receiptStarts.get(receipt);
+    if(receiptStarts.size>32)receiptStarts.delete(receiptStarts.keys().next().value);
+   }
   }
   if(stages.size&&!raf)raf=requestAnimationFrame(tick);
  }
@@ -44,17 +58,20 @@ const nlR4Gear=(()=>{
    if(!r.el.isConnected||!r.stage.isConnected){stages.delete(r);continue;}
    if(!r.el.getClientRects().length)continue;
    const h=r.el.getBoundingClientRect(),a=r.art.getBoundingClientRect();
-   const big=r.stage.dataset.big==='1';
-   const size=Math.max(0,Math.min(big?Math.max(a.width,a.height)+12:h.width-2,big?Math.max(a.width,a.height)+12:h.height-2));
+   const big=r.stage.dataset.big==='1',artAnchor=r.stage.dataset.anchor==='art';
+   const size=Math.max(0,Math.min(artAnchor?Math.max(a.width,a.height)+(big?12:4):h.width-2,artAnchor?Math.max(a.width,a.height)+(big?12:4):h.height-2));
    if(size<4)continue;
-   const x=big?a.left-h.left+(a.width-size)/2:(h.width-size)/2;
-   const y=big?a.top-h.top+(a.height-size)/2:(h.height-size)/2;
-   Object.assign(r.stage.style,{left:x+'px',top:y+'px',width:size+'px',height:size+'px'});
-   if(r.art.currentSrc||r.art.src)r.stage.style.setProperty('--r4-art','url('+JSON.stringify(r.art.currentSrc||r.art.src)+')');
-   const activeView=big||r.el.matches(':hover,:focus-visible,[data-d09-selected="1"]')||r.el.closest('dialog[open]');
+   const x=artAnchor?a.left-h.left+(a.width-size)/2:(h.width-size)/2;
+   const y=artAnchor?a.top-h.top+(a.height-size)/2:(h.height-size)/2;
+   const geometry=[x,y,size].join(',');
+   if(r.geometry!==geometry){Object.assign(r.stage.style,{left:x+'px',top:y+'px',width:size+'px',height:size+'px'});r.geometry=geometry;}
+   const src=r.art.currentSrc||r.art.src;
+   if(src&&src!==r.src){r.stage.style.setProperty('--r4-art','url('+JSON.stringify(src)+')');r.src=src;}
+   const activeView=r.stage.dataset.tooltip!=='1'&&(big||r.el.matches(':hover,:focus-visible,[data-d09-selected="1"]')||r.el.closest('dialog[open]'));
    r.stage.dataset.live=activeView&&!reduced.matches?'1':'0';
    const cv=r.stage.querySelector('canvas');
    if(!activeView||reduced.matches){if(cv.width>1){cv.width=1;cv.height=1;}continue;}
+   C[Number(r.stage.dataset.tier)]=r.color;
    power=.48+.15*Number(r.stage.dataset.band||0);
    eventTime=r.started;eventKind='upgrade';
    fx(r.stage,now/1000,r.id);
@@ -63,6 +80,7 @@ const nlR4Gear=(()=>{
  }
  return {attach};
 })();
+window.__NL_R4_ATTACH__=nlR4Gear.attach;
 /* Attached to existing native full-composition cycle. No observers, timers,
    replicated buttons, transactions, fixture data, save writes or input handlers. */
 const nlPremiumSkin=(()=>{

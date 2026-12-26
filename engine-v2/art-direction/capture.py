@@ -7,9 +7,34 @@ sys.path.insert(0,str(ROOT/"qa"))
 from nl_native_pve_a1_browser import STUB
 server=http.server.ThreadingHTTPServer(("127.0.0.1",0),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(WEB)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
+# Capture source-to-view evidence during the existing image journey, not an
+# additional QA pass. Attribute values are observations, not action receipts.
+presentation_views={}
 def shot(page,path):
  page.evaluate("async()=>{await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.getBoundingClientRect().width>0).map(i=>i.decode().catch(()=>null)));await new Promise(requestAnimationFrame);await new Promise(requestAnimationFrame)}")
  page.screenshot(path=str(path),timeout=30000)
+ presentation_views[path.name]=page.evaluate("""()=>{
+  const app=document.getElementById('app'),view=document.getElementById('view');
+  const visible=e=>!!e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
+  const attributes={},components={},quality={};
+  const roots=[view,document.querySelector('dialog[open]'),document.querySelector('#battle-mount'),document.querySelector('#d08-item-tooltip')].filter(Boolean);
+  for(const e of new Set(roots.flatMap(r=>[r,...r.querySelectorAll('*')]).filter(visible))){
+   for(const a of e.attributes){
+    if(/^data-.*(?:action|route|tab|screen|component)/.test(a.name)){
+     const key=a.name;attributes[key]??={};
+     const value=a.value||'(empty)';attributes[key][value]=(attributes[key][value]||0)+1;
+    }
+   }
+   const role=e.dataset.nlV3Role||e.dataset.rcComponent;
+   if(role)components[role]=(components[role]||0)+1;
+   if(e.matches('.nl-r4-gear-stage')){
+    const key=e.dataset.qualitySystem+':'+e.dataset.quality;
+    quality[key]??={count:0,tiers:[],colors:[]};quality[key].count++;
+    for(const [k,v] of [['tiers',e.dataset.tier],['colors',e.style.getPropertyValue('--r4-q')]])if(!quality[key][k].includes(v))quality[key][k].push(v);
+   }
+  }
+  return {route:app?.dataset.nlScreen||null,dialog:document.querySelector('dialog[open]')?.getAttribute('aria-label')||null,attributes,components,quality,visibleControls:roots.reduce((n,r)=>n+[...r.querySelectorAll('button,input,select,summary')].filter(visible).length,0)};
+ }""")
 def state(page):
  return page.evaluate("()=>{const g=__P2_QA__.getGame();return {version:g.version,silver:g.silver,grain:g.grain,iron:g.iron,roster:g.roster.slice(),heroLevels:Object.fromEntries(g.roster.map(id=>[id,g.hero[id]?.level]))}}")
 def inspect(page,sel):
@@ -374,6 +399,8 @@ with sync_playwright() as p:
    slots=[x for x in row["fullHeroReadout"] if x["kind"]=="gear"]
    row["fullVisualGeometry"]={"stats":len(stats),"slots":len(slots),"initialClipped":[x for x in stats+slots if not x["fullyInInitialViewport"] or x["ownOverflow"]],"afterScrollClipped":[x for x in row["scrolledHeroReadout"] if not x["fullyInInitialViewport"] or x["ownOverflow"]]}
    assert len(row["enhancementLabels"])==7 and all(x["match"] and x["quality"] and x["art"] and x["accessibleName"] for x in row["enhancementLabels"]),row["enhancementLabels"]
+   row["presentationCoverage"]={"status":"OPEN_ACTION_AND_BEAUTY","views":presentation_views,"sourceCensus":"presentation-source-census.json"}
+   (OUT/"presentation-views.json").write_text(json.dumps(row["presentationCoverage"],ensure_ascii=False,indent=2))
    row["fullVisualStatus"]="OPEN_OWNER_REVIEW"
    row["status"]="CAPTURED"
   except Exception as e:
