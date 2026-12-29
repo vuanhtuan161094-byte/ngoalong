@@ -758,3 +758,81 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
   cursor:pointer;color:var(--ui-accent);font:600 13px/1.4 var(--ui-body)
  }
 }
+
+/* Native objective and progression hierarchy. The existing route compositor
+   owns cards, buttons, progress values, floor flags and all transactions.
+   These role rules replace geometry/paint of only the explicitly tagged
+   elements; no new interactive nodes, no artificial progress. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=quest-task-list]{
+  display:grid!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;align-content:stretch!important;
+  min-width:0!important;min-height:0!important;gap:10px!important;padding:10px!important;overflow:auto!important;box-sizing:border-box!important
+ }
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=quest-task]{
+  position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(28px,1fr) 8px auto!important;align-content:stretch!important;gap:10px!important;
+  min-width:0!important;min-height:0!important;margin:0!important;padding:15px 14px 12px!important;overflow:auto!important;box-sizing:border-box!important;
+  border:1px solid var(--ui-quiet-edge)!important;border-radius:3px!important;
+  background:radial-gradient(ellipse at 0 0,#99734625,transparent 65%),linear-gradient(155deg,#37262d,#221b22)!important;box-shadow:none!important
+ }
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=quest-task]::after{content:none!important}
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=objective-name]{font:600 20px/1.18 var(--ui-display)!important;letter-spacing:0!important;color:var(--ui-accent)!important}
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=objective-copy]{font:13px/1.45 var(--ui-body)!important;align-self:start!important;color:var(--ui-text)!important}
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=quest-task]>.progress{height:8px!important;border:0!important;background:#100c12!important;border-radius:3px!important}
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=objective-footer]{
+  background:transparent!important;border:0!important;border-top:1px solid var(--ui-quiet-edge)!important;box-shadow:none!important;color:var(--ui-muted)!important;
+ }
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=objective-footer] .tiny{font:600 13px/1.3 var(--ui-number)!important}
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=objective-footer] .cost{font:11px/1.35 var(--ui-body)!important}
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=quest-task][data-nl-v3-action=available]{
+  border-color:var(--ui-accent)!important;background:radial-gradient(ellipse at 5% 0,#ad854a38,transparent 78%),linear-gradient(155deg,#45302d,#241a22)!important;
+ }
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=quest-task][data-nl-v3-progress=complete] .tiny{color:var(--ui-success)!important}
+ #app#app#app#app[data-nl-screen=formation] #view [data-nl-v3-role=formation-decision]{
+  background:linear-gradient(145deg,#38282e,#251d24)!important;border:1px solid var(--ui-quiet-edge)!important;border-image:none!important;box-shadow:none!important;color:var(--ui-text)!important
+ }
+ #app#app#app#app[data-nl-screen=formation] #view [data-nl-v3-role=formation-modifiers]{
+  background:#21191e!important;border:1px solid var(--ui-quiet-edge)!important;box-shadow:none!important;color:var(--ui-text)!important
+ }
+ #app#app#app#app[data-nl-screen=formation] #view [data-nl-v3-role=native-choice]{
+  background:#1b161d!important;color:var(--ui-text)!important;border:1px solid var(--ui-scene-edge)!important;border-image:none!important;border-radius:3px!important;box-shadow:none!important
+ }
+ #app#app#app#app[data-nl-screen=formation] #view [data-nl-v3-role=native-choice]:focus-visible{outline:var(--ui-focus)!important;outline-offset:-2px!important}
+ #app#app#app#app[data-nl-screen=formation] #view .nl-deploy-position.occupied .nl-deploy-index{font:600 11px/1 var(--ui-number)!important;color:var(--ui-accent)!important}
+ #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-node]{
+  background:linear-gradient(145deg,#33242c,#1d171f)!important;border:1px solid var(--ui-scene-edge)!important;border-radius:3px!important;box-shadow:none!important;color:var(--ui-text)!important
+ }
+ #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-node][aria-pressed=true]{
+  background:radial-gradient(ellipse at 0 50%,#92663a42,transparent 80%),linear-gradient(145deg,#4b3036,#261c24)!important;
+  border-color:var(--ui-accent)!important;box-shadow:inset 3px 0 var(--ui-accent)!important
+ }
+ #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-name]{font:600 17px/1.25 var(--ui-display)!important;color:var(--ui-text)!important}
+ #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-level]{font:600 12px/1.2 var(--ui-number)!important;color:var(--ui-accent)!important}
+ #app#app#app#app #view [data-nl-v3-role=decision-title]{font:600 27px/1.14 var(--ui-display)!important;color:var(--ui-accent)!important}
+ #app#app#app#app[data-nl-screen=world] #view [data-nl-v3-role=native-tab]{
+  background:#271d25!important;border:1px solid var(--ui-quiet-edge)!important;border-radius:2px!important;box-shadow:none!important;color:var(--ui-muted)!important
+ }
+ #app#app#app#app[data-nl-screen=world] #view [data-nl-v3-role=native-tab][aria-pressed=true]{
+  background:linear-gradient(145deg,#68453c,#39242e)!important;border-color:var(--ui-accent)!important;color:var(--ui-text)!important
+ }
+ #app#app#app#app[data-nl-screen=tower] #view [data-nl-v3-role=progress-track]{
+  background:#19141be8!important;border:1px solid var(--ui-quiet-edge)!important;box-shadow:none!important;border-radius:3px!important
+ }
+ #app#app#app#app[data-nl-screen=tower] #view [data-nl-v3-role=progress-node]{
+  background:#30232d!important;border:1px solid var(--ui-quiet-edge)!important;border-radius:2px!important;color:var(--ui-muted)!important;
+  font:600 11px/1 var(--ui-number)!important;box-shadow:none!important
+ }
+ #app#app#app#app[data-nl-screen=tower] #view [data-nl-v3-role=progress-node].is-cleared{
+  background:linear-gradient(160deg,#ba9657,#715032)!important;border-color:#d3b276!important;color:#211716!important
+ }
+ #app#app#app#app[data-nl-screen=tower] #view [data-nl-v3-role=progress-node].is-next{
+  outline:2px solid var(--ui-accent)!important;outline-offset:-2px!important;background:#55363c!important;color:var(--ui-text)!important
+ }
+ #app#app#app#app[data-nl-screen=tower] #view [data-nl-v3-role=progress-node].is-milestone{border-bottom:3px solid var(--ui-accent)!important}
+ #app#app#app#app[data-nl-screen=tower] #view [data-nl-v3-role=progress-milestone]{
+  background:linear-gradient(145deg,#34272d,#231a22)!important;border:1px solid var(--ui-quiet-edge)!important;border-radius:3px!important;box-shadow:none!important;color:var(--ui-muted)!important
+ }
+ #app#app#app#app[data-nl-screen=tower] #view [data-nl-v3-role=progress-milestone].is-earned{
+  background:radial-gradient(ellipse at 0 0,#a27d4238,transparent 75%),#35252a!important;border-color:var(--ui-accent)!important;color:var(--ui-text)!important
+ }
+}

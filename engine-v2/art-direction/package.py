@@ -280,7 +280,7 @@ for before,after in [
   ],
   [
     "document.addEventListener('click',ev=>{\n const audioAction=ev.target.closest?.('[data-nlaudio-action]');",
-    "// D09 emits only after its real selection is resolved.\ndocument.addEventListener('nl:ui-item-selection',()=>{if(play('click'))uiSelectionCues++;});\ndocument.addEventListener('click',ev=>{\n const audioAction=ev.target.closest?.('[data-nlaudio-action]');"
+    "// D09 emits only after its real selection is resolved.\ndocument.addEventListener('nl:ui-item-selection',()=>{if(play('click'))uiSelectionCues++;});\ndocument.addEventListener('nl:ui-forge-settled',ev=>{if(['reinforce','refine','mobile-promote','mobile-refine'].includes(ev.detail?.action))play('upgrade');});\ndocument.addEventListener('click',ev=>{\n const audioAction=ev.target.closest?.('[data-nlaudio-action]');"
   ],
   [
     " if(!target)return;\n const tag=String([target.dataset?.action,target.dataset?.nliAction,target.dataset?.nlaAction,target.textContent].join(' ')).toLowerCase();",
@@ -351,6 +351,7 @@ for before,after in [
  dialog.querySelector('.e04-item-settled')?.remove();visual.querySelector('.e04-forge-sparks')?.remove();
  if(!m.presented){
    m.presented=true;m.until=now+3000;
+   document.dispatchEvent(new CustomEvent('nl:ui-forge-settled',{detail:{key,action:m.action,receiptId:m.receiptId}}));
    const sparks=document.createElement('div');sparks.className='e04-forge-sparks';sparks.setAttribute('aria-hidden','true');
    const n=12+3*Number(dialog.dataset.e04EnhanceBand||0);for(let i=0;i<n;i++){const p=document.createElement('i');p.style.setProperty('--a',i*360/n+'deg');p.style.setProperty('--d',i%3*65+'ms');sparks.append(p);}visual.append(sparks);
  }

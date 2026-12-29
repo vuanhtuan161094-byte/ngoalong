@@ -155,6 +155,10 @@ const nlPremiumSkin=(()=>{
     all(view,'.nl-command-deployment .nl-deploy-head,.nl-command-deployment .nl-deploy-command,.nl-command-deployment .nl-deploy-roster,.nl-command-deployment .nl-deploy-foot,.nl-command-deployment .nlux-selected-intel,.nl-command-deployment>.e01-formation-info','paint','formation-panel');
     all(view,'.nl-command-deployment .nl-deploy-grid .nl-deploy-position.occupied','paint','formation-position');
     all(view,'.nl-command-deployment .e01-formation-info>header','paint','family-heading');
+    all(view,'.nl-command-deployment .e01-formation-info details,.nl-command-deployment .e01-formation-choice','paint','formation-decision');
+    all(view,'.nl-command-deployment .e01-formation-info select,.nl-command-deployment .nl-deploy-roster select,.nl-command-deployment .nl-deploy-roster input','paint','native-choice');
+    all(view,'.nl-command-deployment .e01-modifiers','paint','formation-modifiers');
+    all(view,'.nl-command-deployment .nlux-selected-intel','paint','decision-panel');
     all(view,'.nl-command-deployment .nl-deploy-card','paint','formation-card');
     all(view,'.nl-command-deployment .nl-deploy-lanes','paint','formation-lanes');
     all(view,'.nl-command-deployment .nl-deploy-card-copy','paint text','formation-caption');
@@ -164,7 +168,20 @@ const nlPremiumSkin=(()=>{
    if(app.dataset.nlScreen==='quests'){
     all(view,'.rc-v3-quest-lane','paint','quest-lane');
     all(view,'.rc-v3-quest-lane-head','paint','quest-heading');
-    all(view,'.rc-v3-quest-task','paint','quest-task');
+    all(view,'.rc-v3-quest-lane-tasks','geometry','quest-task-list');
+    for(const task of view.querySelectorAll('.rc-v3-quest-task')){
+     tag(task,'paint geometry','quest-task');
+     const progress=task.querySelector('.tiny')?.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+     const action=task.querySelector('.feature-footer button');
+     if(progress&&Number(progress[2])>0){
+      const n=Number(progress[1]),total=Number(progress[2]);
+      task.dataset.nlV3Progress=n>=total?'complete':n>0?'active':'empty';
+     }else delete task.dataset.nlV3Progress;
+     task.dataset.nlV3Action=action&&!action.disabled&&action.getAttribute('aria-disabled')!=='true'?'available':'unavailable';
+     all(task,':scope>h3','text','objective-name');
+     all(task,':scope>p','text','objective-copy');
+     all(task,':scope>.feature-footer','paint','objective-footer');
+    }
    }
    if(app.dataset.nlScreen==='nation'){
     all(view,'.rc-v3-faction-card :is(h2,h3)','text','faction-title');
@@ -176,12 +193,23 @@ const nlPremiumSkin=(()=>{
    }
    if(app.dataset.nlScreen==='world'){
     all(view,'.rc-v3-world-command-deck','paint','decision-panel');
+    all(view,'.rc-v3-world-command-tabs .rc-v3-world-tab','paint','native-tab');
    }
    if(app.dataset.nlScreen==='tech'){
     all(view,'.rc-tech-inspector','paint','decision-panel');
+    all(view,'.rc-tech-node','paint','research-node');
+    all(view,'.rc-tech-node-copy strong','text','research-name');
+    all(view,'.rc-tech-node-copy>span','text','research-level');
+    all(view,'.rc-tech-inspector h2','text','decision-title');
+   }
+   if(app.dataset.nlScreen==='tower'){
+    all(view,'.rc-v3-tower-track','paint','progress-track');
+    all(view,'.rc-v3-tower-floor','paint text','progress-node');
+    all(view,'.rc-v3-tower-milestone','paint','progress-milestone');
    }
    if(app.dataset.nlScreen==='replays'){
     all(view,'.rc-v3-replay-archive','paint','archive-panel');
+    all(view,'.rc-v3-replay-list-head','paint','family-heading');
    }
    for(const dialog of view.querySelectorAll('dialog.e04-item-dialog[open]'))paintItemWindow(dialog);
   }
