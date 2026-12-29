@@ -349,14 +349,20 @@ for before,after in [
  if(!head||!visual)return;
  dialog.dataset.e04ItemSettled='1';dialog.dataset.nlR4Receipt=m.receiptId;dialog.dataset.nlR4Action=m.action||'';
  dialog.querySelector('.e04-item-settled')?.remove();visual.querySelector('.e04-forge-sparks')?.remove();
- if(!m.presented){
+ const firstPresentation=!m.presented;
+ if(firstPresentation){
    m.presented=true;m.until=now+3000;
-   document.dispatchEvent(new CustomEvent('nl:ui-forge-settled',{detail:{key,action:m.action,receiptId:m.receiptId}}));
    const sparks=document.createElement('div');sparks.className='e04-forge-sparks';sparks.setAttribute('aria-hidden','true');
    const n=12+3*Number(dialog.dataset.e04EnhanceBand||0);for(let i=0;i<n;i++){const p=document.createElement('i');p.style.setProperty('--a',i*360/n+'deg');p.style.setProperty('--d',i%3*65+'ms');sparks.append(p);}visual.append(sparks);
  }
  const banner=document.createElement('div');banner.className='e04-item-settled';banner.setAttribute('role','status');banner.textContent=m.title+' · '+m.detail;head.after(banner);
  if(dialog.open)window.__NL_R4_ATTACH__?.(dialog);
+ // Publish after the native banner is present, outside the synchronous
+ // transaction/render stack. Recheck visibility and receipt identity.
+ if(firstPresentation)requestAnimationFrame(()=>setTimeout(()=>{
+  if(dialog.isConnected&&dialog.open&&dialog.dataset.nlR4Receipt===m.receiptId)
+   document.dispatchEvent(new CustomEvent('nl:ui-forge-settled',{detail:{key,action:m.action,receiptId:m.receiptId}}));
+ },0));
 }
 function e04ItemSync(){""")
 ]:

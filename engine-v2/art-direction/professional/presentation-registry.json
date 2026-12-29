@@ -1436,7 +1436,7 @@
   },
   "commercialHierarchy": {
     "status": "NATIVE_CANDIDATE_VISUAL_OPEN",
-    "sourceCheckpoint": "8dc77f8422a8f2ff2804e34d83a57207a385b544",
+    "sourceCheckpoint": "8b871641990b6943f84a84c1662a3461d8b98668",
     "families": {
       "world-first": "art-first panorama and map; quiet contextual decision surfaces",
       "character-first": "full-height native art; restrained split info and stable actions",
@@ -1454,6 +1454,15 @@
       "world": "native pane pressed state",
       "replay": "archive header and original empty state",
       "forgeAudio": "first presentation of committed uid/level receipt; existing upgrade cue and mute policy"
+    },
+    "finalExperience": {
+      "r4": "same master/render algorithm; idempotent frame properties, bounded static geometry refresh",
+      "receipt": "native banner first, guarded post-presentation audio through existing mute owner",
+      "quest": "compact native objective card, no new progression state",
+      "research": "single column of existing nodes, original artwork retained",
+      "formation": "exact war-room decision material selectors; terrain/position untouched",
+      "tower": "readable floor numbers and native flags",
+      "status": "OPEN_RUNTIME_AND_ART_REVIEW"
     }
   }
 }

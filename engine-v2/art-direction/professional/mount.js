@@ -10,6 +10,8 @@ const nlR4Gear=(()=>{
  /*__R4_EXACT_CANVAS__*/
  const stages=new Set(),known=new WeakMap(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let raf=0,last=0,serial=0;
+ const data=(node,key,value)=>{if(node.dataset[key]!==value)node.dataset[key]=value;};
+ const prop=(node,key,value)=>{if(node.style.getPropertyValue(key)!==value)node.style.setProperty(key,value);};
  const selector='.d09-tile[data-e04-quality],.nlh-hero-gear-slot[data-e04-owned="1"],.nlh-gear-art-slot[data-e04-owned="1"],.nli-slot[data-e04-owned="1"],.d09-inspector .nli-gear[data-d09-selected="1"][data-e04-quality],dialog[data-e04-quality] .e04-item-visual,#d08-item-tooltip[data-e04-quality] header';
  function attach(root){
   for(const el of root.querySelectorAll(selector)){
@@ -32,16 +34,16 @@ const nlR4Gear=(()=>{
     record={stage,el,art,owner,id:serial++,settled:false,started:-100};
     known.set(el,record);stages.add(record);
    }
-   record.art=art;record.owner=owner;
-   record.stage.dataset.tier=String(tier);record.stage.dataset.band=String(band);
-   record.stage.dataset.big=el.matches('.nli-gear,.e04-item-visual')?'1':'0';
-   record.stage.dataset.anchor=el.matches('.d09-tile')?'tile':'art';
-   record.stage.dataset.quality=owner.dataset.e04Quality;
-   record.stage.dataset.qualitySystem=owner.dataset.e04QualitySystem;
-   record.stage.dataset.tooltip=el.closest('#d08-item-tooltip')?'1':'0';
-   record.stage.style.setProperty('--r4-frame','var('+quality.frameToken+')');
-   record.stage.dataset.frameToken=quality.frameToken;
-   record.stage.style.setProperty('--r4-q',quality.presentationColor);
+   record.art=art;record.owner=owner;record.measureAt=0;
+   data(record.stage,'tier',String(tier));data(record.stage,'band',String(band));
+   data(record.stage,'big',el.matches('.nli-gear,.e04-item-visual')?'1':'0');
+   data(record.stage,'anchor',el.matches('.d09-tile')?'tile':'art');
+   data(record.stage,'quality',owner.dataset.e04Quality);
+   data(record.stage,'qualitySystem',owner.dataset.e04QualitySystem);
+   data(record.stage,'tooltip',el.closest('#d08-item-tooltip')?'1':'0');
+   prop(record.stage,'--r4-frame','var('+quality.frameToken+')');
+   data(record.stage,'frameToken',quality.frameToken);
+   prop(record.stage,'--r4-q',quality.presentationColor);
    record.color=quality.presentationColor;
    const settled=el.closest('dialog[data-e04-item-settled="1"]');
    const receipt=settled?.dataset.nlR4Receipt;
@@ -58,19 +60,27 @@ const nlR4Gear=(()=>{
   raf=0;if(now-last<50){if(stages.size)raf=requestAnimationFrame(tick);return;}last=now;
   for(const r of stages){
    if(!r.el.isConnected||!r.stage.isConnected){stages.delete(r);continue;}
-   if(!r.el.getClientRects().length)continue;
-   const h=r.el.getBoundingClientRect(),a=r.art.getBoundingClientRect();
    const big=r.stage.dataset.big==='1',artAnchor=r.stage.dataset.anchor==='art';
-   const size=Math.max(0,Math.min(artAnchor?Math.max(a.width,a.height)+(big?12:4):h.width-2,artAnchor?Math.max(a.width,a.height)+(big?12:4):h.height-2));
-   if(size<4)continue;
-   const x=artAnchor?a.left-h.left+(a.width-size)/2:(h.width-size)/2;
-   const y=artAnchor?a.top-h.top+(a.height-size)/2:(h.height-size)/2;
-   const geometry=[x,y,size].join(',');
-   if(r.geometry!==geometry){Object.assign(r.stage.style,{left:x+'px',top:y+'px',width:size+'px',height:size+'px'});r.geometry=geometry;}
-   const src=r.art.currentSrc||r.art.src;
-   if(src&&src!==r.src){r.stage.style.setProperty('--r4-art','url('+JSON.stringify(src)+')');r.src=src;}
    const activeView=!document.hidden&&r.stage.dataset.tooltip!=='1'&&(big||r.el.matches(':hover,:focus-visible,[data-d09-selected="1"]')||r.el.closest('dialog[open]'));
-   r.stage.dataset.live=activeView&&!reduced.matches?'1':'0';
+   // Static shelf cells have stable relative geometry. Recheck only on
+   // attach, activation, or a bounded 250ms refresh; do not force layout
+   // and style recalculation for all 24 tiles on every animation tick.
+   if(!r.geometry||now>=(r.measureAt||0)||activeView!==r.wasActive){
+    const h=r.el.getBoundingClientRect(),a=r.art.getBoundingClientRect();
+    const size=Math.max(0,Math.min(artAnchor?Math.max(a.width,a.height)+(big?12:4):h.width-2,artAnchor?Math.max(a.width,a.height)+(big?12:4):h.height-2));
+    r.measureAt=now+250;r.visible=h.width>0&&h.height>0&&size>=4;
+    if(r.visible){
+     const x=artAnchor?a.left-h.left+(a.width-size)/2:(h.width-size)/2;
+     const y=artAnchor?a.top-h.top+(a.height-size)/2:(h.height-size)/2;
+     const geometry=[x,y,size].join(',');
+     if(r.geometry!==geometry){Object.assign(r.stage.style,{left:x+'px',top:y+'px',width:size+'px',height:size+'px'});r.geometry=geometry;}
+     const src=r.art.currentSrc||r.art.src;
+     if(src&&src!==r.src){prop(r.stage,'--r4-art','url('+JSON.stringify(src)+')');r.src=src;}
+    }
+   }
+   r.wasActive=activeView;
+   if(!r.visible){data(r.stage,'live','0');continue;}
+   data(r.stage,'live',activeView&&!reduced.matches?'1':'0');
    const cv=r.stage.querySelector('canvas');
    if(!activeView||reduced.matches){if(cv.width>1){cv.width=1;cv.height=1;}continue;}
    C[Number(r.stage.dataset.tier)]=r.color;
@@ -90,8 +100,8 @@ const nlPremiumSkin=(()=>{
  const componentOwners=/*__GOLDEN_COMPONENT_OWNERS__*/;
  const tag=(node,groups,role)=>{
   if(!node)return;
-  node.dataset.nlV3Own=groups;
-  if(role)node.dataset.nlV3Role=role;
+  if(node.dataset.nlV3Own!==groups)node.dataset.nlV3Own=groups;
+  if(role&&node.dataset.nlV3Role!==role)node.dataset.nlV3Role=role;
   owned.add(node);
  };
  const all=(root,selector,groups,role)=>root.querySelectorAll(selector).forEach(n=>tag(n,groups,role));
@@ -129,15 +139,15 @@ const nlPremiumSkin=(()=>{
   }
  }
  function mount(){
-  clear();
-  if(!matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches)return;
+  if(!matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){clear();return;}
+  const previous=new Set(owned);owned.clear();
   const hero=document.querySelector('#view .nlh-root[data-premium-system="hero"][data-nlux-rebuild="heroes-r2"]:not(.nl-pane-hidden)');
   const city=app.dataset.nlScreen==='city'&&app.dataset.nluxCityMode==='map'?document.querySelector('#view .rc-v3-city[data-nlux-city-design="r4"]:not(.nl-pane-hidden)'):null;
   const equipment=Array.from(document.querySelectorAll('#view .nli-panel[data-d09-armory]')).find(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0);
   const battleRoot=document.querySelector('#battle-mount .battle-window.nl-side-battle-cards');
   // Native shell is persistent across all routes, not only four pilots.
   // Leave non-pilot view backgrounds and scene geometry to native composers.
-  if(!app.classList.contains('nl-rc-v3'))return;
+  if(!app.classList.contains('nl-rc-v3')){for(const node of previous){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}return;}
   tag(app,'paint text','shell');
   const view=document.getElementById('view');
   if(hero||city||equipment||battleRoot)tag(view,'paint','view');
@@ -158,6 +168,8 @@ const nlPremiumSkin=(()=>{
     all(view,'.nl-command-deployment .e01-formation-info details,.nl-command-deployment .e01-formation-choice','paint','formation-decision');
     all(view,'.nl-command-deployment .e01-formation-info select,.nl-command-deployment .nl-deploy-roster select,.nl-command-deployment .nl-deploy-roster input','paint','native-choice');
     all(view,'.nl-command-deployment .e01-modifiers','paint','formation-modifiers');
+    all(view,'.nl-command-deployment[data-war-room="1"] .e01-section-title','paint text','formation-subtitle');
+    all(view,'.nl-command-deployment[data-war-room="1"] .war-plan-details','paint','formation-decision');
     all(view,'.nl-command-deployment .nlux-selected-intel','paint','decision-panel');
     all(view,'.nl-command-deployment .nl-deploy-card','paint','formation-card');
     all(view,'.nl-command-deployment .nl-deploy-lanes','paint','formation-lanes');
@@ -197,7 +209,9 @@ const nlPremiumSkin=(()=>{
    }
    if(app.dataset.nlScreen==='tech'){
     all(view,'.rc-tech-inspector','paint','decision-panel');
-    all(view,'.rc-tech-node','paint','research-node');
+    all(view,'.rc-tech-node-grid','geometry','research-grid');
+    all(view,'.rc-tech-node','paint geometry','research-node');
+    all(view,'.rc-tech-node-icon','paint geometry','research-icon');
     all(view,'.rc-tech-node-copy strong','text','research-name');
     all(view,'.rc-tech-node-copy>span','text','research-level');
     all(view,'.rc-tech-inspector h2','text','decision-title');
@@ -298,6 +312,7 @@ const nlPremiumSkin=(()=>{
    all(city,'.rc-v3-city-command button:not([data-focus-building]),.nlux-city-edge button:not([data-focus-building])','paint text','control');
    const guide=city.querySelector('#nl-player-guide');tag(guide,'paint text','guide');
   }
+  for(const node of previous)if(!owned.has(node)&&node.isConnected){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}
   nlR4Gear.attach(document);
  }
  return {mount,clear,paintBattle,paintItemWindow};

@@ -765,12 +765,12 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
    elements; no new interactive nodes, no artificial progress. */
 @media(min-width:1000px) and (min-aspect-ratio:4/3){
  #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=quest-task-list]{
-  display:grid!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;align-content:stretch!important;
-  min-width:0!important;min-height:0!important;gap:10px!important;padding:10px!important;overflow:auto!important;box-sizing:border-box!important
+  display:grid!important;grid-template-rows:repeat(2,minmax(166px,max-content))!important;align-content:start!important;
+  min-width:0!important;min-height:0!important;gap:14px!important;padding:14px!important;overflow:auto!important;box-sizing:border-box!important
  }
  #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=quest-task]{
   position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:auto minmax(28px,1fr) 8px auto!important;align-content:stretch!important;gap:10px!important;
+  grid-template-rows:auto auto 8px auto!important;align-content:start!important;gap:10px!important;
   min-width:0!important;min-height:0!important;margin:0!important;padding:15px 14px 12px!important;overflow:auto!important;box-sizing:border-box!important;
   border:1px solid var(--ui-quiet-edge)!important;border-radius:3px!important;
   background:radial-gradient(ellipse at 0 0,#99734625,transparent 65%),linear-gradient(155deg,#37262d,#221b22)!important;box-shadow:none!important
@@ -799,14 +799,21 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
  }
  #app#app#app#app[data-nl-screen=formation] #view [data-nl-v3-role=native-choice]:focus-visible{outline:var(--ui-focus)!important;outline-offset:-2px!important}
  #app#app#app#app[data-nl-screen=formation] #view .nl-deploy-position.occupied .nl-deploy-index{font:600 11px/1 var(--ui-number)!important;color:var(--ui-accent)!important}
+ #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-grid]{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-rows:minmax(82px,auto)!important;align-content:start!important;
+  margin:20px 0 0 35%!important;gap:10px!important;max-height:calc(100% - 94px)!important;overflow:auto!important
+ }
  #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-node]{
+  min-height:82px!important;padding:12px!important;gap:10px!important;
   background:linear-gradient(145deg,#33242c,#1d171f)!important;border:1px solid var(--ui-scene-edge)!important;border-radius:3px!important;box-shadow:none!important;color:var(--ui-text)!important
  }
  #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-node][aria-pressed=true]{
   background:radial-gradient(ellipse at 0 50%,#92663a42,transparent 80%),linear-gradient(145deg,#4b3036,#261c24)!important;
   border-color:var(--ui-accent)!important;box-shadow:inset 3px 0 var(--ui-accent)!important
  }
- #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-name]{font:600 17px/1.25 var(--ui-display)!important;color:var(--ui-text)!important}
+ #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-icon]{width:46px!important;height:46px!important;flex:0 0 46px!important}
+ #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-name]{font:600 21px/1.25 var(--ui-display)!important;color:var(--ui-text)!important}
  #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-level]{font:600 12px/1.2 var(--ui-number)!important;color:var(--ui-accent)!important}
  #app#app#app#app #view [data-nl-v3-role=decision-title]{font:600 27px/1.14 var(--ui-display)!important;color:var(--ui-accent)!important}
  #app#app#app#app[data-nl-screen=world] #view [data-nl-v3-role=native-tab]{
@@ -820,7 +827,7 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
  }
  #app#app#app#app[data-nl-screen=tower] #view [data-nl-v3-role=progress-node]{
   background:#30232d!important;border:1px solid var(--ui-quiet-edge)!important;border-radius:2px!important;color:var(--ui-muted)!important;
-  font:600 11px/1 var(--ui-number)!important;box-shadow:none!important
+  font:600 16px/1 var(--ui-number)!important;box-shadow:none!important
  }
  #app#app#app#app[data-nl-screen=tower] #view [data-nl-v3-role=progress-node].is-cleared{
   background:linear-gradient(160deg,#ba9657,#715032)!important;border-color:#d3b276!important;color:#211716!important
@@ -834,5 +841,29 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
  }
  #app#app#app#app[data-nl-screen=tower] #view [data-nl-v3-role=progress-milestone].is-earned{
   background:radial-gradient(ellipse at 0 0,#a27d4238,transparent 75%),#35252a!important;border-color:var(--ui-accent)!important;color:var(--ui-text)!important
+ }
+}
+
+/* Exact native war-room rules use an extra [data-war-room] selector.
+   Keep terrain and all slot positions; apply the shared decision material
+   at that actual ownership boundary, not on the entire battlefield. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"]>.e01-formation-info[data-nl-v3-role=formation-panel]{
+  background:var(--ui-panel-mat)!important;border:1px solid var(--ui-quiet-edge)!important;border-radius:3px!important;box-shadow:none!important
+ }
+ #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] [data-nl-v3-role=formation-decision]{
+  background:linear-gradient(145deg,#37262d,#21191e)!important;border:1px solid var(--ui-quiet-edge)!important;border-image:none!important;box-shadow:none!important
+ }
+ #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] [data-nl-v3-role=formation-subtitle]{
+  color:var(--ui-accent)!important;font:600 15px/1.2 var(--ui-display)!important
+ }
+ #app#app#app#app[data-nl-screen="formation"] #view .nl-command-deployment[data-war-room="1"] [data-nl-v3-role=native-choice]{
+  background:#221921!important;color:var(--ui-text)!important;border:1px solid var(--ui-quiet-edge)!important
+ }
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=quest-task] h3{
+  padding:3px 0!important;line-height:1.25!important
+ }
+ #app#app#app#app[data-nl-screen=quests] #view [data-nl-v3-role=quest-task] .feature-footer button:not(:disabled){
+  background:linear-gradient(180deg,#edd19a,#ad7748)!important;color:#281c1e!important;border-color:#e5b878!important
  }
 }

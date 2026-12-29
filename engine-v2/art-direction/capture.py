@@ -364,7 +364,11 @@ with sync_playwright() as p:
     shot(page,OUT/"professional-forge-before.png")
     if not control.count() or not control.is_enabled():raise ValueError("Native reinforce disabled in disposable fixture")
     probe["before"]=page.evaluate("""uid=>{const g=__P2_QA__.getGame(),i=g.items.find(x=>String(x.uid)===uid);return {lv:i.lv,silver:g.silver,iron:g.iron,gold:g.gold}}""",uid)
-    control.click(timeout=8000)
+    try:
+     control.click(timeout=10000,no_wait_after=True)
+    except Exception as click_error:
+     probe["clickWarning"]=str(click_error)
+     # The click may already have committed; no retry or duplicate debit.
     page.wait_for_function("""({uid,level})=>__P2_QA__.getGame().items.find(x=>String(x.uid)===uid)?.lv===level""",arg={"uid":uid,"level":level},timeout=10000)
     page.locator('dialog[data-d09-forge][data-e04-item-settled="1"]:visible').wait_for(timeout=6000)
     shot(page,OUT/"professional-forge-native-settled.png")
