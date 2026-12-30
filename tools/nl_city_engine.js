@@ -275,10 +275,40 @@
       }
       return limit;
     }
+    // Shared tax allowance uses the same local calendar as classic dayId().
+    // Legacy UTC rows are reconstructed from original city receipts; retain
+    // any unverifiable remainder conservatively if its UTC day overlaps today.
+    const TAX_KEY='nl_city_tax_office|tax';
+    const DAY_MS=86400000;
+    function taxLocalDay(now){
+      const d=new Date(now);
+      return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY_MS);
+    }
+    function taxWindow(s,now){
+      const current=taxLocalDay(now),previous=s?.dailyUsage?.[TAX_KEY];
+      if(previous?.calendar==='local-tax-v1'&&Number.isSafeInteger(previous.day)){
+        const day=Math.max(current,previous.day);
+        return {day,used:day===previous.day&&finiteInt(previous.used)?previous.used:0,calendar:'local-tax-v1'};
+      }
+      const receipts=Object.values(s?.receiptIndex||{}).filter(r=>r?.ok&&r.kind==='operate'&&r.id==='nl_city_tax_office'&&r.operationId==='tax'&&finiteInt(r.at));
+      let day=current;
+      for(const r of receipts)day=Math.max(day,taxLocalDay(r.at));
+      if(Number.isSafeInteger(previous?.day)&&previous.day>Math.floor(now/DAY_MS))day=Math.max(day,taxLocalDay(previous.day*DAY_MS));
+      const known=receipts.filter(r=>taxLocalDay(r.at)===day).length;
+      const oldKnown=receipts.filter(r=>Math.floor(r.at/DAY_MS)===previous?.day).length;
+      const d=new Date(day*DAY_MS),localStart=new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()).getTime();
+      const missing=Number.isSafeInteger(previous?.day)&&finiteInt(previous.used)&&previous.day>=Math.floor(localStart/DAY_MS)?Math.max(0,previous.used-oldKnown):0;
+      return {day,used:known+missing,calendar:'local-tax-v1'};
+    }
     function dailyWindow(s,key,now) {
+      if(key===TAX_KEY)return taxWindow(s,now);
       const previous=s.dailyUsage[key],current=Math.floor(now/86400000);
       const day=Number.isSafeInteger(previous?.day)?Math.max(current,previous.day):current;
       return {day,used:previous&&previous.day===day?previous.used:0};
+    }
+    function dailyResetAt(key,day){
+      if(key!==TAX_KEY)return (day+1)*DAY_MS;
+      const d=new Date(day*DAY_MS);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()+1).getTime();
     }
     function operate(game,s,input) {
       const b=refs.get(input.id)||catalog.legacy.find(x=>x.id===input.id&&Array.isArray(x.actions));
@@ -290,7 +320,7 @@
       if(s.operations[input.id])return error('OPERATION_PENDING',{operation:clone(s.operations[input.id])});
       const key=b.id+'|'+a.id;
       const used=dailyWindow(s,key,input.now),limit=dailyCap(game,s,a);
-      if(used.used>=limit)return error('DAILY_LIMIT',{used:used.used,limit,resetAt:(used.day+1)*86400000});
+      if(used.used>=limit)return error('DAILY_LIMIT',{used:used.used,limit,resetAt:dailyResetAt(key,used.day)});
       if((s.cooldowns[key]||0)>input.now)return error('OPERATION_COOLDOWN',{availableAt:s.cooldowns[key]});
       const lv=level,cost=scaledAmounts(a.cost,lv);
       const reward=revenueBonus(game,s,b,a,scaledAmounts(a.reward,lv));
@@ -305,7 +335,7 @@
       }
       if(!transfer(game,s,cost,instant?reward:{}))return error('TRANSFER_FAILED');
       s.cooldowns[key]=input.now+a.cooldownSeconds*1000;
-      s.dailyUsage[key]={day:used.day,used:used.used+1};
+      s.dailyUsage[key]={...used,used:used.used+1};
       if(!instant)s.operations[input.id]={
         operationId:a.id,startedAt:input.now,
         finishAt:input.now+operationSeconds(game,s,a)*1000,
@@ -385,7 +415,7 @@
           pendingOperation:s.operations[b.id]&&clone(s.operations[b.id])})),
         bonuses:bonuses(game,now)};
     }
-    return {ensure,advance,act,view,bonuses,nextCost,nativeCost};
+    return {ensure,advance,act,view,bonuses,nextCost,nativeCost,taxUsage:(game,now)=>taxWindow(game?.nlCity,now)};
   }
   return {createEngine};
 });

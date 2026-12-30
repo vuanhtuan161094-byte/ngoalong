@@ -40,6 +40,7 @@ jobs:
           assert production.state()['accepted']['artifact']==17819198141
           print('V2_V3_SCOPE_PASS')
           PY
+          TZ=Asia/Ho_Chi_Minh node qa/nl_city_operations.test.cjs
       - name: Restore exact production font cache
         id: font-cache
         uses: actions/cache@v4

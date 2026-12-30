@@ -224,12 +224,13 @@ with sync_playwright() as p:
          q.setGame(next);const before=structuredClone(q.getGame()),quote=api.sourceQuote(id);
          const bought=quote?.ready===true&&api.sourceRecruit(id)===true,after=structuredClone(q.getGame());
          const receipts=after.nlClassicA.recruitReceipts.filter(x=>x.id===id);
-         const unit=bought?c.p2Unit(id,'p',0,1):null,skill=bought?c.mobileHeroSkill(id):null;
+         const unit=bought?c.p2Unit(id,'p',0,1):null,sourceSkill=bought?c.mobileHeroSkill(id):null,skill=unit?p2Skill(unit):null;
+         const descriptorValid=!!skill&&typeof skill.pattern==='string'&&typeof skill.kind==='string'&&Number.isFinite(skill.mult)&&skill.mult>=0;
          const duplicate=!api.sourceRecruit(id),exact=bought&&after.roster.includes(id)&&after.silver===before.silver-quote.silver&&receipts.length===1&&after.nlContentC.mobileHeroGrantFloors[id]>=6;
          const entitlement=!gate.voucherKey||after.nlContentC.mobileHeroVoucherClaims?.[gate.voucherKey]?.heroId===id;
-         results.push({id,blocked,bought,duplicate,exact,entitlement,skill:skill?.tag||null,pattern:skill?.pattern||null,coefficient:skill?.mult??null,nativeSkill:unit?.skill||null,sourceId:unit?.nlMobileHero?.sourceId||null});
+         results.push({id,blocked,bought,duplicate,exact,entitlement,skill:skill?.tag||skill?.name||unit?.skill||null,pattern:skill?.pattern||null,coefficient:skill?.mult??null,nativeSkill:unit?.skill||null,sourceId:unit?.nlMobileHero?.sourceId||null,descriptorValid,sourceAdapter:!!sourceSkill});
        }
-       return {pass:ids.length===8&&results.every(r=>r.blocked&&r.bought&&r.duplicate&&r.exact&&r.entitlement&&r.skill&&r.nativeSkill&&r.sourceId),rows:results};
+       return {pass:ids.length===8&&results.every(r=>r.blocked&&r.bought&&r.duplicate&&r.exact&&r.entitlement&&r.descriptorValid&&r.skill&&r.nativeSkill&&r.sourceId),rows:results};
      }finally{q.setGame(base);}
    }""")
    print("R10_LEGENDARY_NATIVE "+json.dumps(row["r10Legendary"],ensure_ascii=False),flush=True)

@@ -418,8 +418,7 @@ payment=function(cost){
 // functions after all R03 definitions; never run two research resolvers.
 // U1.6: both tax entry points share the same total daily allowance.
 function nlACityTaxUsed(){
- const row=game.nlCity?.dailyUsage?.['nl_city_tax_office|tax'];
- return Number.isSafeInteger(row?.day)&&row.day>=Math.floor(Date.now()/86400000)&&Number.isSafeInteger(row.used)&&row.used>=0?row.used:0;
+ return typeof nlCityHook!=='undefined'&&typeof nlCityHook.engine.taxUsage==='function'?nlCityHook.engine.taxUsage(game,Date.now()).used:0;
 }
 function nlCityTaxSilver(){
  const base=100+(game.buildings.palace||1)*125+(game.buildings.market||1)*35;

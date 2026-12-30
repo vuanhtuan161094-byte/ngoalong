@@ -128,3 +128,19 @@ check('clock rollback cannot change the displayed tax quota',()=>{
  assert.equal(a.dailyUsed,1);assert.equal(b.dailyUsed,1);
 });
 console.log('NL CITY OPERATIONS '+tests+'/'+tests+' PASS; exercised '+levels+' paid level upgrades and '+operations+' operation variants');
+
+check('R11 local tax rollover, old UTC receipts, shared quota and rollback',()=>{
+ const g=game(),s=g.nlCity,key='nl_city_tax_office|tax';
+ const first=Date.parse('2026-12-29T16:59:00Z'),midnight=first+60000,later=midnight+7*3600000;
+ s.dailyUsage[key]={day:Math.floor(first/86400000),used:2};
+ s.receiptIndex={a:{ok:true,kind:'operate',id:'nl_city_tax_office',operationId:'tax',at:first-60000},b:{ok:true,kind:'operate',id:'nl_city_tax_office',operationId:'tax',at:first}};
+ assert.equal(e.taxUsage(g,first).used,2);
+ assert.equal(e.taxUsage(g,midnight).used,0);
+ s.receiptIndex.c={ok:true,kind:'operate',id:'nl_city_tax_office',operationId:'tax',at:midnight+60000};
+ s.dailyUsage[key].used=3;
+ assert.equal(e.taxUsage(g,midnight+60000).used,1);
+ assert.equal(e.taxUsage(g,later).used,1,'UTC midnight does not reopen local quota');
+ const migrated=e.taxUsage(g,later);s.dailyUsage[key]=migrated;
+ assert.equal(e.taxUsage(g,first).used,1,'clock rollback does not reopen quota');
+ assert.equal(e.taxUsage(JSON.parse(JSON.stringify(g)),later).used,1,'Save v5 preserves tax usage');
+});
