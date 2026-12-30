@@ -867,3 +867,47 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
   background:linear-gradient(180deg,#edd19a,#ad7748)!important;color:#281c1e!important;border-color:#e5b878!important
  }
 }
+
+/* R8 equipment/forge: quiet shelf, one selected showcase, actual settled receipt.
+   R4 source masters and native quality tokens stay intact. */
+#app#app#app#app[data-nl-screen="equipment"] #view .d09-tile.nl-r4-gear-host:not([data-d09-selected="1"]):not(:hover):not(:focus-visible) .nl-r4-frame{
+ opacity:.48;filter:saturate(.72) brightness(.86);
+}
+#app#app#app#app[data-nl-screen="equipment"] #view .d09-tile.nl-r4-gear-host[data-d09-selected="1"]{
+ outline:2px solid #ffe2a6!important;outline-offset:-2px!important;
+ background:radial-gradient(ellipse at 50% 35%,#654837,#171116 78%)!important;
+ box-shadow:0 0 12px #e6b97438!important;
+}
+#app#app#app#app[data-nl-screen="equipment"] #view .d09-tile.nl-r4-gear-host .d09-enhance-badge{
+ background:#15131be8!important;color:#e9d7ba!important;font-weight:600!important;
+}
+#app#app#app#app[data-nl-screen="equipment"] #view [data-nl-v3-role=inventory] .d09-inspector{
+ background:linear-gradient(150deg,#30252d,#19161c 80%)!important;border-color:#8d6c4d!important;
+}
+#app#app#app#app[data-nl-screen="equipment"] #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail]{
+ background:radial-gradient(ellipse at 19% 14%,#76583b45,transparent 47%),linear-gradient(155deg,#30242b,#1c1920)!important;
+}
+#app#app#app#app[data-nl-screen="equipment"] #view .d09-inspector .d09-stat-sheet{
+ background:#15141acc!important;border:1px solid #a4865a45!important;border-radius:3px!important;padding:6px 8px!important;
+ font-variant-numeric:tabular-nums;
+}
+#app#app#app#app #view dialog[data-d09-forge][open] .e04-item-visual{
+ isolation:isolate;background-color:#17141b!important;
+}
+#app#app#app#app #view dialog[data-d09-forge][open] .nli-gear{
+ background:linear-gradient(150deg,#2d242b,#1a181e)!important;font-variant-numeric:tabular-nums;
+}
+#app#app#app#app #view dialog[data-d09-forge][data-e04-item-settled="1"] .e04-item-settled{
+ background:linear-gradient(100deg,#68502e,#35282b 62%,#231d24)!important;
+ border-left:3px solid #f0cf89!important;color:#fff0cd!important;
+ font-variant-numeric:tabular-nums;
+}
+@media(prefers-reduced-motion:no-preference){
+ #app#app#app#app #view dialog[data-d09-forge][data-e04-item-settled="1"] .e04-item-settled{
+  animation:nl-r8-receipt-reveal .65s ease-out both;
+ }
+ @keyframes nl-r8-receipt-reveal{
+  0%{opacity:.35;box-shadow:inset 0 0 24px #ffdb8277}
+  100%{opacity:1;box-shadow:inset 0 0 0 transparent}
+ }
+}
