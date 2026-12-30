@@ -12,6 +12,9 @@ ROOT=Path(__file__).resolve().parents[1]
 SOURCE=Path(os.environ.get('NL_PROGRESSION_HTML',str(ROOT/'index.html'))).resolve()
 REPORT=Path(os.environ.get('NL_PROGRESSION_REPORT',str(ROOT/'qa'/'NL_PROGRESSION_90D.json'))).resolve()
 assert SOURCE.is_relative_to(ROOT), 'QA source must remain within repository'
+ADVANCED=os.environ.get('NL_PROGRESSION_ADVANCED')=='1'
+DAYS=180 if ADVANCED else 90
+CHECKPOINTS=(30,60,90,120,150,180) if ADVANCED else (30,60,90)
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT)))
@@ -22,6 +25,7 @@ rows=[];errors=[];reloads=[]
 # that same lexical scope. No production API, reward injection or second game.
 DRIVER = r"""day=>{
               const q=window.__P2_QA__,a=window.__NL_CLASSIC_A_QA__,h=window.__NL_HERO_SYSTEMS_QA__,r=window.__NL_R03_QA__,c=window.__NL_CONTENT_C_QA__,city=window.__NL_CITY_QA__;
+              const advanced=window.__NL_ADVANCED_QA__,world=window.__NL_WORLD_A4_QA__,auditAdvanced=window.__NL_PROGRESSION_ADVANCED__===true;
               const ledger={},blocked={},events={},battles=[],wallet=()=>{
                 const z=game.nlContentC||{},v=game.nlClassicA||{};
                 const out={};for(const k of ['silver','grain','iron','wood','prestige','gold','chienTich','hoPhu','reserve'])out[k]=Number(game[k])||0;
@@ -68,14 +72,22 @@ DRIVER = r"""day=>{
               if(day===1)run('formation',()=>{window.__P3_QA__.assign('spear-van');return true;});
               // One existing timed city job per day. Front-load hall and real
               // production, then the manor and other development consumers.
-              const wanted=[['nl_city_hall',4],['nl_city_residence',3],['nl_city_mill',3],['nl_city_tax_office',2],['nl_city_drillground',2],['nl_city_manor',1],['nl_city_stable',1],['nl_city_general_altar',1],['nl_city_warehouse',2],['nl_city_hall',6],['nl_city_naval_port',1],['nl_city_naval_drill',1],['nl_city_dock',1],['nl_city_hall',8],['nl_city_residence',6],['nl_city_mill',5],['nl_city_warehouse',4]];
+              const wanted=auditAdvanced?[
+                ['nl_city_residence',3],['nl_city_drillground',3],['nl_city_manor',2],['nl_city_warehouse',3],['nl_city_workshop',2],['nl_city_trade_society',2],['nl_city_naval_port',1],['nl_city_dock',1],['nl_city_naval_drill',1],['nl_city_residence',6],['nl_city_drillground',6],['nl_city_warehouse',4]
+              ]:[['nl_city_hall',4],['nl_city_residence',3],['nl_city_mill',3],['nl_city_tax_office',2],['nl_city_drillground',2],['nl_city_manor',1],['nl_city_stable',1],['nl_city_general_altar',1],['nl_city_warehouse',2],['nl_city_hall',6],['nl_city_naval_port',1],['nl_city_naval_drill',1],['nl_city_dock',1],['nl_city_hall',8],['nl_city_residence',6],['nl_city_mill',5],['nl_city_warehouse',4]];
+              if(auditAdvanced&&!city.snapshot().construction){
+                const target=day<15?3:day<30?4:day<60?6:day<90?8:12;
+                const cost=nlCityHook.engine.nativeCost('palace',game.buildings.palace);
+                if(game.buildings.palace<target&&cost&&affordable(cost,buffer()))run('native-palace',()=>city.act({kind:'nativeBuild',id:'palace',actionId:'progression:'+day+':palace'}));
+              }
               for(const [id,target] of wanted){const b=city.view().buildings.find(x=>x.id===id);if(b&&b.level<target&&build(id))break;}
-              if(day%2===1){
+              if(day%2===1&&(!auditAdvanced||!city.snapshot().construction)){
                 const target=day<15?3:day<45?5:8;
-                for(const id of ['palace','market','farm','mine','academy','barracks']){
+                for(const id of auditAdvanced?['market','farm','mine','academy','barracks']:['palace','market','farm','mine','academy','barracks']){
                   const lv=game.buildings[id],cost=buildingCost(id);
                   if(lv<target&&(id==='palace'||lv<game.buildings.palace+2)&&affordable(cost,buffer())){
-                    run('legacy-build',()=>{upgrade(id);return game.buildings[id]>lv;});break;
+                    if(auditAdvanced)run('legacy-build',()=>city.act({kind:'nativeBuild',id,actionId:'progression:'+day+':legacy:'+id}));
+                    else run('legacy-build',()=>{upgrade(id);return game.buildings[id]>lv;});break;
                   }
                 }
               }
@@ -91,7 +103,18 @@ DRIVER = r"""day=>{
               const canon=s=>s==='banner'?'artifact':s;
               const equip=(id,uid)=>run('equip',()=>{h.selectHero(id);return nlItemAction('equip',{uid});});
               for(const id of team){
-                const quote=h.trainQuote(id),batch=day<31?5:1;
+                if(auditAdvanced){
+                  if(game.hero[id].level>=40&&!game.nlClassicAdvanced?.growth?.[id]?.advanced&&affordable({silver:3000,merit:300},buffer()))run('breakthrough',()=>advanced.breakthrough(id));
+                  const rb=world.rebirthQuote(id);
+                  if(rb.ready&&game.hero[id].level>=rb.gate&&affordable({silver:rb.silver,merit:rb.merit},buffer())){
+                    const before={level:game.hero[id].level,xp:game.hero[id].xp,dan:rb.ownedDan,rank:(game.nlClassicWorldA4?.rebirth?.[id]||0)};
+                    if(run('rebirth',()=>world.rebirth(id))){
+                      const after=world.rebirthQuote(id);
+                      if(game.hero[id].level!==before.level||game.hero[id].xp!==before.xp||after.ownedDan!==before.dan-rb.dan||after.rank!==before.rank+2)throw Error('Rebirth receipt mismatch '+id);
+                    }
+                  }
+                }
+                const quote=h.trainQuote(id),batch=auditAdvanced?5:day<31?5:1;
                 const maxCost=Object.fromEntries(Object.entries(quote.cost).map(([k,n])=>[k,n*batch]));
                 if(quote.level<quote.cap&&affordable(maxCost,buffer()))run('train',()=>h.trainBatch(id,batch));
                 else note('train','CAP_OR_BUDGET');
@@ -135,6 +158,7 @@ DRIVER = r"""day=>{
                 });
               }
               if(game.cleared.length<28)fight('legacy',()=>q.beginBattle(game.cleared.length+1,'campaign'),0);
+              else if(auditAdvanced&&team.some(id=>{const rb=world.rebirthQuote(id);return rb.rank<=10&&rb.ownedDan<rb.dan;}))fight('legacy-repeat',()=>q.beginBattle(12,'campaign'),0);
               // The previous fixed five eligible fights made Q5+ unattainable in
               // this policy, regardless of resources. Use native gates and
               // capped attempts; stop at the current earned supply milestone.
@@ -142,7 +166,8 @@ DRIVER = r"""day=>{
               const eligibleAttempts=Math.min(10,Math.max(5,targetWins));
               for(let attempt=1;attempt<=eligibleAttempts;attempt++){
                 const next=c.nextNpc();let ok=false;
-                if(next?.n?.id&&next.n.id!==lastNpc){
+                if(auditAdvanced&&attempt%3===1&&c.floor()<500){const floor=c.floor();ok=fight('tower',()=>floor<20?q.beginBattle(floor+1,'tower'):c.startTower(),attempt);}
+                if(!ok&&next?.n?.id&&next.n.id!==lastNpc){
                   lastNpc=next.n.id;ok=fight('npc',()=>c.startNpc(lastNpc),attempt);
                 }
                 if(!ok){
@@ -274,7 +299,7 @@ DRIVER = r"""day=>{
               for(const row of Object.values(ledger))for(const key of Object.keys(initial))totals[key]=(totals[key]||0)+(row.income[key]||0)-(row.expense[key]||0);
               const residual=Object.fromEntries(Object.keys(initial).map(k=>[k,end[k]-initial[k]-(totals[k]||0)]));
               const g=q.getGame(),supplyRows=team.map(id=>{const p=c.mobileHeroSupplyPlan(id),n=c.mobileHeroNext(id);return {id,rank:c.mobileHeroQuality(id)?.growth?.q||0,next:n?.to||null,gate:n?.gate||null,missing:n?.valid?Object.fromEntries(Object.entries(n.material).map(([name,qty])=>[name,Math.max(0,qty-c.mobileHeroMaterialAvailable(name))])):{},ready:!!p?.ready};});
-              return {day,stage:g.cleared.length+1,npc:lastNpc,won:battles.some(x=>x.won),valid,train:ledger.train?.success||0,cleared:g.cleared.length,mobile:Object.keys(cd.cleared||{}).length,silver:g.silver,grain:g.grain,reserve:g.reserve,orders:end.orders,levels:team.map(id=>g.hero[id].level),troops:team.map(id=>g.hero[id].troops),version:g.version,initial,closing:end,ledger,residual,blocked,battles,commander:cd.mobileCommanderLevel,tower:c.floor(),team,heroDevelopment:team.map(id=>({id,commander:hd.heroes[id]?.commanderLevel||0,weapon:hd.heroes[id]?.mobileBuild?.weapon||0,inheritance:hd.heroes[id]?.inheritanceLevel||0,destiny:hd.heroes[id]?.mobileBuild?.destiny||null,gear:Object.entries(g.gear[id]||{}).map(([slot,uid])=>({slot,uid,level:g.items.find(x=>String(x.uid)===String(uid))?.lv||0})),power:h.stats(id).power})),city:{legacy:g.buildings,scoped:Object.fromEntries(cv.buildings.map(x=>[x.id,x.level])),production:cv.buildings.filter(x=>x.productionResource).map(x=>({id:x.id,stock:x.stock,capacity:x.capacity,perMinute:x.productionPerMinute})),construction:cv.construction},supply:supplyRows,awakeningMaterials:cd.mobileHeroMaterials,elite:cd.mobileEliteLevels,books:cd.bookGrades,bookLevels:cd.bookLevels,horses:cd.horseTiers,horseStars:cd.horseStars,beauty:c.mobileBeautyLevel(beauty),child:c.childState().stage,trainingWins:c.trainingDaily().wins,events};
+              return {day,breakthroughs:auditAdvanced?team.filter(id=>g.nlClassicAdvanced?.growth?.[id]?.advanced):[],rebirths:auditAdvanced?Object.fromEntries(team.map(id=>[id,g.nlClassicWorldA4?.rebirth?.[id]||0])):{},dan:auditAdvanced?(g.nlItemsV1?.stacks?.['nl-v3-rebirth-pill']||0):null,stage:g.cleared.length+1,npc:lastNpc,won:battles.some(x=>x.won),valid,train:ledger.train?.success||0,cleared:g.cleared.length,mobile:Object.keys(cd.cleared||{}).length,silver:g.silver,grain:g.grain,reserve:g.reserve,orders:end.orders,levels:team.map(id=>g.hero[id].level),troops:team.map(id=>g.hero[id].troops),version:g.version,initial,closing:end,ledger,residual,blocked,battles,commander:cd.mobileCommanderLevel,tower:c.floor(),team,heroDevelopment:team.map(id=>({id,commander:hd.heroes[id]?.commanderLevel||0,weapon:hd.heroes[id]?.mobileBuild?.weapon||0,inheritance:hd.heroes[id]?.inheritanceLevel||0,destiny:hd.heroes[id]?.mobileBuild?.destiny||null,gear:Object.entries(g.gear[id]||{}).map(([slot,uid])=>({slot,uid,level:g.items.find(x=>String(x.uid)===String(uid))?.lv||0})),power:h.stats(id).power})),city:{legacy:g.buildings,scoped:Object.fromEntries(cv.buildings.map(x=>[x.id,x.level])),production:cv.buildings.filter(x=>x.productionResource).map(x=>({id:x.id,stock:x.stock,capacity:x.capacity,perMinute:x.productionPerMinute})),construction:cv.construction},supply:supplyRows,awakeningMaterials:cd.mobileHeroMaterials,elite:cd.mobileEliteLevels,books:cd.bookGrades,bookLevels:cd.bookLevels,horses:cd.horseTiers,horseStars:cd.horseStars,beauty:c.mobileBeautyLevel(beauty),child:c.childState().stage,trainingWins:c.trainingDaily().wins,events};
             }"""
 ANCHOR = "setInterval(tick,1000);setInterval(save,15000);window.addEventListener('beforeunload',save);tick();render();\n})();"
 fixture_path = None
@@ -291,18 +316,18 @@ try:
         launch={'headless':True,'args':['--no-sandbox','--disable-dev-shm-usage']}
         if shutil.which('chromium'): launch['executable_path']=shutil.which('chromium')
         browser=p.chromium.launch(**launch);ctx=browser.new_context(viewport={'width':1280,'height':720})
-        ctx.add_init_script(CLOCK);page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+        ctx.add_init_script(CLOCK+'window.__NL_PROGRESSION_ADVANCED__='+('true' if ADVANCED else 'false')+';');page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(f'http://127.0.0.1:{server.server_port}/{fixture_path.relative_to(ROOT).as_posix()}',wait_until='domcontentloaded',timeout=120000)
         assert page.evaluate("!!window.__NL_CONTENT_C_QA__ && !!window.__NL_HERO_SYSTEMS_QA__ && typeof window.__NL_PROGRESSION_DAY__==='function'")
         # The same native handlers used by the actual game. No setGame,
         # injected grants, forced victories, shortened build jobs or extra orders.
         # An opening snapshot includes actual initial resources; recruitment is
         # performed inside day 1 so all expenditure is reconciled.
-        for day in range(1,91):
+        for day in range(1,DAYS+1):
             row=page.evaluate("day=>window.__NL_PROGRESSION_DAY__(day)",day)
             rows.append(row)
-            if day in (30,60,90):
-                snapshot="""()=>{const g=window.__P2_QA__.getGame();return {version:g.version,roster:g.roster,slots:g.slots,cleared:g.cleared,mobile:g.nlContentC.cleared,hero:g.hero,reports:g.battleReports.length,items:g.nlItemsV1?.stacks||{},gear:g.gear,ownedEquipment:g.items,mapsCleared:g.nlContentC.mapsCleared,merit:g.nlClassicA.merit,recruitReceipts:g.nlClassicA.recruitReceipts||[],itemReceipts:g.nlItemsV1?.receipts||{},mobileTroops:g.nlContentC.mobileTroopAssigned||{},eliteAssignments:g.nlContentC.mobileEliteAssigned||{}}}"""
+            if day in CHECKPOINTS:
+                snapshot="""()=>{const g=window.__P2_QA__.getGame();return {version:g.version,roster:g.roster,slots:g.slots,cleared:g.cleared,mobile:g.nlContentC.cleared,hero:g.hero,reports:g.battleReports.length,items:g.nlItemsV1?.stacks||{},gear:g.gear,ownedEquipment:g.items,mapsCleared:g.nlContentC.mapsCleared,merit:g.nlClassicA.merit,recruitReceipts:g.nlClassicA.recruitReceipts||[],itemReceipts:g.nlItemsV1?.receipts||{},mobileTroops:g.nlContentC.mobileTroopAssigned||{},eliteAssignments:g.nlContentC.mobileEliteAssigned||{},rebirth:g.nlClassicWorldA4?.rebirth||{},growth:g.nlClassicAdvanced?.growth||{},dan:g.nlItemsV1?.stacks?.['nl-v3-rebirth-pill']||0}}"""
                 before=page.evaluate(snapshot)
                 persisted=page.evaluate("""()=>{sessionStorage.setItem('nl-qa-virtual-clock',String(window.__NL_VIRTUAL_NOW__));return !!window.__P2_QA__.persist()&&!!localStorage.getItem('muu_dinh_tam_quoc_v1')}""")
                 page.reload(wait_until='domcontentloaded',timeout=180000)
@@ -311,20 +336,25 @@ try:
                 reloads.append({'day':day,'persisted':persisted,'changed':changed,'passed':persisted and not changed})
                 print('Save checkpoint '+json.dumps(reloads[-1]),flush=True)
                 assert reloads[-1]['passed'],reloads[-1]
-            if day in (1,7,30,60,90):
-                print('ECONOMY_CHECKPOINT '+json.dumps({k:row[k] for k in ('day','silver','grain','orders','commander','cleared','mobile','tower','levels','team','trainingWins','beauty','child','ledger','residual','blocked','supply','heroDevelopment')},ensure_ascii=False),flush=True)
+            if day in (1,7,*CHECKPOINTS):
+                print('ECONOMY_CHECKPOINT '+json.dumps({k:row[k] for k in ('day','silver','grain','orders','commander','cleared','mobile','tower','levels','team','trainingWins','beauty','child','ledger','residual','blocked','supply','heroDevelopment','breakthroughs','rebirths','dan')},ensure_ascii=False),flush=True)
         assert all(r['version']==5 and r['valid'] and min(r['silver'],r['grain'],r['reserve'],*r['troops'])>=0 for r in rows)
         assert all(all(v==0 for v in r['residual'].values()) for r in rows),[(r['day'],r['residual']) for r in rows if any(r['residual'].values())]
         assert all(len(r['battles'])<=11 for r in rows)
         assert len(rows[-1]['team'])==5 and sum(r['ledger'].get('city-build',{}).get('success',0) for r in rows)>0
         assert sum(r['ledger'].get('gear-enhance',{}).get('success',0) for r in rows)>0
         assert rows[-1]['cleared']==28 and rows[-1]['mobile']>0,rows[-1]
-        assert len(reloads)==3 and all(r['passed'] for r in reloads),reloads
+        assert len(reloads)==len(CHECKPOINTS) and all(r['passed'] for r in reloads),reloads
+        if ADVANCED:
+            final=rows[-1]
+            assert all(x<=110 for r in rows for x in r['levels']), 'Hero cap exceeded'
+            print('R13_ADVANCED_COVERAGE '+json.dumps({'days':len(rows),'palace':final['city']['legacy'].get('palace'),'levels':final['levels'],'breakthroughs':final['breakthroughs'],'rebirths':final['rebirths'],'dan':final['dan'],'tower':final['tower'],'commander':final['commander'],'mobile':final['mobile'],'silver':final['silver'],'grain':final['grain'],'hero110':sum(x==110 for x in final['levels'])},ensure_ascii=False),flush=True)
+            assert final['breakthroughs'] and max(final['levels'])>40 and final['tower']>0, 'Advanced earned route did not reach required coverage'
         assert not errors,errors
         browser.close()
 finally:
     REPORT.parent.mkdir(parents=True,exist_ok=True)
-    REPORT.write_text(json.dumps({'method':'earned-only native Chromium, 5-10 eligible battles plus at most 1 legacy battle/day; actual five-hero, city and advanced transactions; action-boundary wallet delta ledger (net per action)','rows':rows,'saveCheckpoints':reloads,'pageErrors':errors,'completedDays':len(rows),'checkpoints':[r for r in rows if r['day'] in (1,7,30,90)]},ensure_ascii=False,indent=2))
+    REPORT.write_text(json.dumps({'method':'earned-only native Chromium, 5-10 eligible battles plus at most 1 legacy battle/day; actual five-hero, city and advanced transactions; action-boundary wallet delta ledger (net per action)','rows':rows,'saveCheckpoints':reloads,'pageErrors':errors,'completedDays':len(rows),'advancedRoute':ADVANCED,'sourceHtml':str(SOURCE.relative_to(ROOT)),'checkpoints':[r for r in rows if r['day'] in (1,7,*CHECKPOINTS)]},ensure_ascii=False,indent=2))
     server.shutdown()
     server.server_close()
     if fixture_path is not None: fixture_path.unlink(missing_ok=True)

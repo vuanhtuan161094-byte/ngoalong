@@ -9,7 +9,7 @@ permissions:
   actions: read
 jobs:
   native-art-direction:
-    if: github.ref == 'refs/heads/engine-v2/open-source-mastery'
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && !contains(github.event.head_commit.message, '[r13-progression]')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     concurrency:
@@ -103,5 +103,46 @@ jobs:
         with:
           name: ngoalong-r12-earned-only-${{ github.sha }}
           path: ad-evidence/R12-earned-only-90d.json
+          retention-days: 14
+          if-no-files-found: warn
+
+  earned-advanced-acceptance:
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && contains(github.event.head_commit.message, '[r13-progression]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-one-html-c6db70d26cfcc904aca234d0b40c28afc1af86f3
+          run-id: 52736038013
+          github-token: ${{ github.token }}
+          path: retained-r12
+      - name: Existing Harness V3 — exact R12 Web provenance
+        run: |
+          python tools/luna/final/production.py route --task "R13 earned advanced progression audit"
+          python tools/luna/final/production.py context --task "R13 earned advanced progression audit"
+          python -m py_compile qa/nl_progression_90d.py
+          f=$(find retained-r12 -name NGOALONG-ONE.html -type f)
+          test -f "$f"
+          echo "6865b5e8d6ccadbd28a75c556528aef5407a85d7d409e00ca10456b1fee70f7a  $f" | sha256sum -c -
+          echo "NL_PROGRESSION_HTML=$f" >> "$GITHUB_ENV"
+      - name: Reuse earned-only driver for advanced progression, no rebuild
+        env:
+          NL_PROGRESSION_ADVANCED: '1'
+          NL_PROGRESSION_REPORT: r13-evidence/R13-earned-advanced.json
+          TZ: Asia/Ho_Chi_Minh
+        run: |
+          python -m pip install playwright==1.66.1
+          python -m playwright install --with-deps chromium
+          python qa/nl_progression_90d.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ngoalong-r13-earned-advanced-${{ github.sha }}
+          path: r13-evidence/
           retention-days: 14
           if-no-files-found: warn
