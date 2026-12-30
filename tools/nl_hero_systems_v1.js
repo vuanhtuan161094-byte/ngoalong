@@ -1104,7 +1104,8 @@ function nlhRecruitRows(){
   return {...row,canonicalSource,originalAdapter:h.adapter,legacyRoute:!useSource&&!useGuide&&(h.adapter==='classic'||h.adapter==='hero207'),acquisition:row.acquisition||window.__NL_MOBILE_RECRUIT__?.acquisition?.(h.id)||null,owned,enabled:!battle&&!owned&&row.ready&&game.silver>=row.silver};
  });
 }
-function nlhRecruitGate(h){
+function nlhRecruitGate(h){return nlhRecruitGateBase(h)+(h.legendary?' · '+h.legendary.title:'');}
+function nlhRecruitGateBase(h){
  if(h.mapGate)return 'Hoàn thành '+h.mapGate.mapName+' · thay thế NPC nguồn '+h.mapGate.sourceNpcName+(h.method==='tavern'?' · Tửu Quán · lượt hội đàm':'');
  if(h.arenaGate)return 'Đấu Trường · Chỉ huy '+h.arenaGate.commanderRequired+' · Thành Chính '+h.arenaGate.hallRequired;
  if(h.method==='voucher')return 'Ghép Tín Vật · nhận qua túi đồ';
@@ -1173,7 +1174,7 @@ function nlhRecruitPanel(){
  const focus=visible.find(h=>h.id===nlhRecruitFocus)||visible.find(h=>q&&nlhRecruitSearchKey(h.id)===q)||visible.find(h=>h.enabled)||visible.find(h=>!h.owned)||visible[0];
  nlhRecruitFocus=focus?.id||'';
  const labels={all:'Tất cả',story:'Phó bản',renown:'Uy danh',tavern:'Hội đàm',tower:'Tháp Thí Luyện',voucher:'Tín Vật',arena:'Đấu Trường',guide:'Cẩm nang (chưa có đường nguồn)',source:'Điều kiện nguồn',legacy:'Đường tương thích'};
- const status=h=>h.owned?'Đã sở hữu':h.method==='voucher'?'Cần Tín Vật':game.silver<h.silver?'Thiếu Bạc':!h.ready?'Chưa đủ điều kiện':h.enabled?'Có thể chiêu mộ':'Tạm khóa';
+ const status=h=>h.owned?'Đã sở hữu':h.method==='voucher'&&!h.voucherReady?'Cần Tín Vật':game.silver<h.silver?'Thiếu Bạc':!h.ready?'Chưa đủ điều kiện':h.enabled?'Có thể chiêu mộ':'Tạm khóa';
  const art=h=>{const a=nlhArt(h.id);return a.portrait||a.character||a.splash||''};
  const portrait=h=>{const src=art(h);if(src)return '<img src="'+src+'" alt="'+hsEsc(h.name)+'">';return '<span class="rc-no-portrait">Chân dung đang bổ sung</span>';};
  const scene=window.__RC_UI_ASSETS__?.tavern_interior||window.__NL_PREMIUM_SCENES__?.city||'';
@@ -1181,7 +1182,8 @@ function nlhRecruitPanel(){
  const host=window.__RC_UI_ASSETS__?.tavern_hostess||hostessArt.character||hostessArt.splash||hostessArt.portrait||'';
  const resources=window.__NL_MOBILE_RECRUIT__?.resources?.()||{floor:0,soul:0};
  const tavernProgress=h=>h.method==='tavern'?' · '+((game.buildings.tavern||0)<1?'Cần Tửu Quán Lv 1':'Hội đàm còn '+Math.max(0,NL_A_TALK_DAILY-nlAState().talkUsed)+'/'+NL_A_TALK_DAILY):'';
- const current=h=>h.mapGate?((h.sourceProgression?.ready?'Đã hoàn thành phó bản':'Chưa hoàn thành phó bản')+tavernProgress(h)):h.arenaGate?'Chỉ huy '+h.arenaGate.commander+' · Điểm đổi '+nlhFmt(h.arenaGate.credits):h.method==='voucher'?'Dùng Tín Vật trong túi đồ':h.npcGate?((h.npcGate.ready?'Đã thắng NPC':'Chưa thắng NPC')+tavernProgress(h)):h.method==='renown'&&h.realm&&String(game.nation).toUpperCase()!==h.realm?'Cần quốc gia '+(h.realm==='THUC'?'Thục':'Ngô'):h.method==='tower'?'Tầng '+nlhFmt(resources.floor)+' · Hồn tướng '+nlhFmt(resources.soul):h.method==='renown'?'Uy danh '+nlhFmt(game.prestige):h.method==='tavern'?'Hội đàm còn '+Math.max(0,NL_A_TALK_DAILY-nlAState().talkUsed)+'/'+NL_A_TALK_DAILY:'Mốc chiến dịch '+nlhStage();
+ const currentBase=h=>h.mapGate?((h.sourceProgression?.ready?'Đã hoàn thành phó bản':'Chưa hoàn thành phó bản')+tavernProgress(h)):h.arenaGate?'Chỉ huy '+h.arenaGate.commander+' · Điểm đổi '+nlhFmt(h.arenaGate.credits):h.method==='voucher'?'Dùng Tín Vật trong túi đồ':h.npcGate?((h.npcGate.ready?'Đã thắng NPC':'Chưa thắng NPC')+tavernProgress(h)):h.method==='renown'&&h.realm&&String(game.nation).toUpperCase()!==h.realm?'Cần quốc gia '+(h.realm==='THUC'?'Thục':'Ngô'):h.method==='tower'?'Tầng '+nlhFmt(resources.floor)+' · Hồn tướng '+nlhFmt(resources.soul):h.method==='renown'?'Uy danh '+nlhFmt(game.prestige):h.method==='tavern'?'Hội đàm còn '+Math.max(0,NL_A_TALK_DAILY-nlAState().talkUsed)+'/'+NL_A_TALK_DAILY:'Mốc chiến dịch '+nlhStage();
+ const current=h=>currentBase(h)+(h.legendary?' · '+h.legendary.steps.map(x=>(x.done?'✓ ':'○ ')+x.label).join(' · '):'');
  const cost=h=>h.arenaGate?nlhFmt(h.arenaGate.cost)+' điểm đổi Đấu Trường':h.method==='voucher'?'Tín Vật tương ứng':[h.silver?nlhFmt(h.silver)+' Bạc':null,h.soul?nlhFmt(h.soul)+' Hồn tướng':null].filter(Boolean).join(' + ')||'Miễn phí';
  const cards=visible.map(h=>{return '<button type="button" class="rc-hero-card '+(h.id===nlhRecruitFocus?'selected':'')+'" data-nl-recruit-focus="'+hsEsc(h.id)+'" data-nl-recruit-candidate="'+hsEsc(h.id)+'" title="'+hsEsc(h.name+' · '+nlhRecruitGate(h)+' · '+status(h))+'" aria-pressed="'+(h.id===nlhRecruitFocus)+'">'+'<span class="rc-card-art"><span class="rc-portrait-window">'+portrait(h)+'<span class="rc-card-faction">'+hsEsc(h.faction||'Danh tướng')+'</span></span></span><span class="rc-card-label" data-rc-hero-state="'+(h.owned?'owned':h.enabled?'ready':'locked')+'"><b>'+hsEsc(h.name)+'</b><small>'+hsEsc(status(h))+'</small></span><span class="rc-card-requirement"><b>'+hsEsc(labels[h.method]||'Chiêu mộ')+'</b><small class="rc-card-cost">'+hsEsc(cost(h))+'</small></span><span class="rc-frame-crown" aria-hidden="true"></span></button>';}).join('');
  const hero=focus?nlhHero(focus.id):null;

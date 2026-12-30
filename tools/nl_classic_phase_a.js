@@ -284,6 +284,8 @@ if(window.__P2_ENABLE_QA__)window.__NL_PROGRESS_QA__=Object.freeze({snapshot:()=
 function nlRecruitGrant(target,q){
  if(!target||!q||typeof q.id!=='string'||!q.id||['__proto__','constructor','prototype'].includes(q.id)||!Array.isArray(target.roster)||!target.hero||typeof target.hero!=='object'||Array.isArray(target.hero)||target.roster.includes(q.id)||Object.hasOwn(target.hero,q.id))return false;
  if(!Number.isSafeInteger(q.silver??0)||(q.silver??0)<0||!Number.isSafeInteger(q.soul??0)||(q.soul??0)<0)return false;
+ const legendary=typeof window!=='undefined'?window.__NL_MOBILE_RECRUIT__?.legendaryGate?.(target,q.id):null;
+ if(legendary&&(!legendary.ready||(legendary.voucherKey?(q.method!=='source-box'||target.nlContentC?.mobileAvatarUnlocks?.[legendary.voucherKey]!==true||!!target.nlContentC?.mobileHeroVoucherClaims?.[legendary.voucherKey]):(q.silver||0)<legendary.silver)))return false;
  const a=target.nlClassicA||(target.nlClassicA={});
  if(!Array.isArray(a.recruitReceipts))a.recruitReceipts=[];
  if(a.recruitReceipts.some(x=>x.id===q.id))return false;

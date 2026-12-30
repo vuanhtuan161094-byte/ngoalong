@@ -1964,7 +1964,17 @@ const D03_VOUCHERS=Object.freeze({
   "classification": "SOURCE_SKIN_IDENTITY_WITH_SIMULATED_GRANT"
  }
 });
-function mobileSettleRecruitVouchers(target,aliases,details,profiles,grant){
+// R10: owner-requested local legendary recruitment; no new currency or combat formula.
+const NL_R10_LEGENDARY=Object.freeze({"wiki-mobile-hero-007":{"title":"Khai triều Ngụy quốc","commander":240,"tower":120,"maps":["wiki-map-152"],"silver":180000},"wiki-mobile-hero-087":{"title":"Hưng nghiệp Đông Ngô","commander":250,"tower":125,"maps":["wiki-map-95","wiki-map-163"],"silver":180000},"wiki-mobile-hero-133":{"title":"Thủy Kính luận đạo","commander":280,"tower":150,"maps":["wiki-map-184"],"silver":250000},"wiki-mobile-hero-137":{"title":"Âm dương trấn ma","commander":300,"tower":200,"maps":["wiki-map-91","wiki-map-156"],"silver":400000},"wiki-mobile-hero-148":{"title":"Khúc cầm hồi hương","commander":250,"tower":120,"maps":["wiki-map-162"],"silver":120000},"mobile-vng-hero-3973":{"title":"Bách lý truy hồn","commander":280,"tower":175,"maps":["wiki-map-159","wiki-map-168"],"silver":0,"voucherKey":"mobile-hero-voucher-tao-tiet"},"mobile-vng-hero-3974":{"title":"Thương long xuất hải","commander":290,"tower":180,"maps":["wiki-map-164","wiki-map-174"],"silver":0,"voucherKey":"mobile-hero-voucher-truong-tinh-thai"},"mobile-vng-hero-3975":{"title":"Thiên lôi phá trận","commander":320,"tower":220,"maps":["wiki-map-207","wiki-map-208"],"silver":0,"voucherKey":"mobile-hero-voucher-bo-luyen-su"}});
+function mobileLegendaryGate(target,id){
+ const rule=NL_R10_LEGENDARY[id];if(!rule||!Object.hasOwn(NL_R10_LEGENDARY,id))return null;
+ const c=target?.nlContentC||{},commander=nat(c.mobileCommanderLevel),tower=Math.max(0,Math.min(NL_CONTENT_C_TOWER.nativeFloors,nat(target?.towerFloor)))+nat(c.extraFloor);
+ const steps=[{label:'Chỉ huy '+rule.commander,done:commander>=rule.commander},
+  ...rule.maps.map(mid=>{const map=MAP.get(mid);return {label:'Thắng toàn bộ '+(map?.name||mid),done:!!map&&map.npcs.length>0&&map.npcs.every(n=>c.cleared?.[n.id]===true)};}),
+  {label:'Tháp tầng '+rule.tower,done:tower>=rule.tower}];
+ return {...rule,steps,ready:steps.every(x=>x.done),classification:'PROJECT_SIMULATED_OWNER_REQUESTED_LEGENDARY_QUEST'};
+}
+function mobileSettleRecruitVouchers(target,aliases,details,profiles,grant,onlyId=null){
  const c=target?.nlContentC,unlocks=c?.mobileAvatarUnlocks;
  if(!unlocks||!Array.isArray(target.roster)||!target.hero)return [];
  const claims=c.mobileHeroVoucherClaims||(c.mobileHeroVoucherClaims={});
@@ -1975,6 +1985,9 @@ function mobileSettleRecruitVouchers(target,aliases,details,profiles,grant){
   const ids=Object.keys(aliases||{}).filter(id=>String(aliases[id])===v.sourceId&&profiles[id]);
   if(ids.length!==1)continue;
   const id=ids[0],record=details?.[v.sourceId],profile=profiles[id];
+  if(onlyId!==null&&id!==onlyId)continue;
+  const legendary=mobileLegendaryGate(target,id);
+  if(!target.roster.includes(id)&&legendary&&!legendary.ready)continue;
   const available=(record?.growth||[]).map(g=>g.q).filter(Number.isInteger).sort((a,b)=>a-b);
   if(!available.length)continue;
   const rank=available.filter(q=>q<=v.q).at(-1)||available[0],owned=target.roster.includes(id)&&!!target.hero[id];
@@ -2157,9 +2170,10 @@ function mobileHeroRecruitQuote(h){
  const acquisition=mobileHeroAcquisition(h),npcGate=mobileHeroNpcRecruitGate(h),arenaGate=mobileHeroArenaGate(h),progress=mobileHeroSourceProgressionGate(h);
  const requiresTavern=!!(npcGate||progress?.mapGate)&&/chiêu mộ trong Tửu Quán/i.test(acquisition?.access||'');
  const method=arenaGate?'arena':acquisition?.method==='voucher'?'voucher':requiresTavern?'tavern':npcGate?'story':progress?.method||(h.towerGate?'tower':'story');
+ const legendary=mobileLegendaryGate(game,h.id),voucherReady=!!(legendary?.voucherKey&&game.nlContentC?.mobileAvatarUnlocks?.[legendary.voucherKey]===true&&!game.nlContentC?.mobileHeroVoucherClaims?.[legendary.voucherKey]);
  return {id:h.id,name:h.name,faction:h.faction||'',method,stage:npcGate?.npcId||(progress?progress.stage||0:h.gate),
-  silver:['voucher','arena'].includes(method)?0:progress?.silver??h.silver,soul:method==='tower'?(progress?.soul??h.soulCost):0,tower:method==='tower'?(progress?.tower??h.towerGate):0,
-  prestige:progress?.prestige||0,realm:progress?.realm||null,mapGate:progress?.mapGate||null,sourceProgression:progress,npcGate,arenaGate,acquisition,ready:heroReady(h)&&(!requiresTavern||((game.buildings.tavern||0)>=1&&nlAState().talkUsed<NL_A_TALK_DAILY)),source:arenaGate?.classification||npcGate?.classification||progress?.classification||h.provenance};
+  silver:['voucher','arena'].includes(method)?0:Math.max(progress?.silver??h.silver,legendary?.silver||0),soul:method==='tower'?(progress?.soul??h.soulCost):0,tower:method==='tower'?(progress?.tower??h.towerGate):0,
+  prestige:progress?.prestige||0,realm:progress?.realm||null,mapGate:progress?.mapGate||null,sourceProgression:progress,npcGate,arenaGate,acquisition,legendary,voucherReady,ready:(!legendary||legendary.ready)&&(method==='voucher'?voucherReady:heroReady(h)&&(!requiresTavern||((game.buildings.tavern||0)>=1&&nlAState().talkUsed<NL_A_TALK_DAILY))),source:arenaGate?.classification||npcGate?.classification||progress?.classification||h.provenance};
 }
 // Expose verified Mobile gates on canonical classic/Hero207 identities too.
 function mobileCanonicalSourceQuote(id){
@@ -2211,6 +2225,11 @@ function mobileRecruitRouteRegistry(){
 function mobileCanonicalSourceRecruit(id){
  const q=mobileCanonicalSourceQuote(id),h=HERO.get(id)||HEROES[id]||(typeof NL_HERO207_BY_ID!=='undefined'?NL_HERO207_BY_ID.get(id):null);
  if(!q?.ready||!h||battle||owned(id)||typeof nlRecruitCommit!=='function')return false;
+ if(q.method==='voucher'){
+  const next=structuredClone(game),result=mobileSettleRecruitVouchers(next,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant,id);
+  if(!result.some(x=>x.heroId===id&&x.recruited))return false;
+  Object.assign(game,next);countTask('recruit');log('Chiêu mộ '+h.name+' · Tín Vật đã đủ thử thách.');save();render();return true;
+ }
  const profile=mobileSourceRecruitProfile(h,q);
  return nlRecruitCommit({...q,canonicalSource:true,type:profile.type,ready:()=>!!mobileCanonicalSourceQuote(id)?.ready&&!owned(id),after:()=>mobileSourceRecruitFinalize(q,profile)});
 }
@@ -2218,6 +2237,7 @@ function recruit(id){
  const h=HERO.get(id),s=state();
  if(battle||!h||owned(id))return false;
  const q=mobileHeroRecruitQuote(h);if(!q.ready)return false;
+ if(q.method==='voucher')return mobileCanonicalSourceRecruit(id);
  if(typeof nlRecruitCommit==='function'){
    const hasSource=!!(q.npcGate||q.arenaGate||q.sourceProgression),profile=hasSource?mobileSourceRecruitProfile(h,q):{type:h.type};
    return nlRecruitCommit({...q,canonicalSource:!!mobileCanonicalSourceQuote(id),type:profile.type,ready:()=>mobileHeroRecruitQuote(h).ready&&!owned(id),after:()=>mobileSourceRecruitFinalize(q,profile)});
@@ -6928,7 +6948,7 @@ window.__NL_HERO_V2_ROUTE__=Object.freeze({
  requiresSource:id=>heroV2CanonicalIds.has(id)&&!heroV2Tutorial(id)&&!!mobileCanonicalSourceQuote(id),
  allows:q=>heroV2CanonicalIds.has(q.id)&&(heroV2Tutorial(q.id)||!mobileCanonicalSourceQuote(q.id)||q.canonicalSource===true)
 });
-window.__NL_MOBILE_RECRUIT__=Object.freeze({guideQuote,guideRecruit,sourceQuote:mobileCanonicalSourceQuote,sourceRecruit:mobileCanonicalSourceRecruit,routeRegistry:mobileRecruitRouteRegistry,acquisition:id=>mobileHeroAcquisition({id}),resources:()=>({floor:floor(),soul:state().soul,arenaCredits:mobileArenaCredits()}),acquisitionRows:()=>Object.entries(MOBILE_HERO_SOURCE.runtimeAliases).map(([id,sourceId])=>({id,sourceId,acquisition:mobileHeroAcquisition({id})})),rows:()=>[...HERO.values()].map(mobileHeroRecruitQuote),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
+window.__NL_MOBILE_RECRUIT__=Object.freeze({guideQuote,guideRecruit,sourceQuote:mobileCanonicalSourceQuote,sourceRecruit:mobileCanonicalSourceRecruit,legendaryGate:(target,id)=>mobileLegendaryGate(target,id),routeRegistry:mobileRecruitRouteRegistry,acquisition:id=>mobileHeroAcquisition({id}),resources:()=>({floor:floor(),soul:state().soul,arenaCredits:mobileArenaCredits()}),acquisitionRows:()=>Object.entries(MOBILE_HERO_SOURCE.runtimeAliases).map(([id,sourceId])=>({id,sourceId,acquisition:mobileHeroAcquisition({id})})),rows:()=>[...HERO.values()].map(mobileHeroRecruitQuote),recruit,settleVouchers:target=>mobileSettleRecruitVouchers(target,MOBILE_HERO_SOURCE.runtimeAliases,MOBILE_HERO_SOURCE.details,HEROES,nlRecruitGrant)});
 let beautyPage=0,beautyHero='',beautyGiftId='fam_9';
 function mobileBeautyPanel(){
  if(!owned(beautyHero))beautyHero=game.roster[0]||'';

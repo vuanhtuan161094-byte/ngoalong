@@ -205,6 +205,35 @@ with sync_playwright() as p:
    }""")
    print("R9_TAVERN_GATE "+json.dumps(row["r9Tavern"],ensure_ascii=False),flush=True)
    assert row["r9Tavern"]["pass"],row["r9Tavern"]
+   # R10: use actual quotes, common grant, and native skill consumer. Disposable QA Save only.
+   row["r10Legendary"]=page.evaluate("""()=>{
+     const q=__P2_QA__,api=__NL_MOBILE_RECRUIT__,c=__NL_CONTENT_C_QA__,base=structuredClone(q.getGame()),results=[];
+     const ids=api.routeRegistry().map(r=>r.id).filter(id=>api.legendaryGate(base,id));
+     try{
+       for(const id of ids){
+         q.setGame(structuredClone(base));const gate=api.legendaryGate(q.getGame(),id);
+         const blocked=api.sourceQuote(id)?.ready===false&&!api.sourceRecruit(id);
+         const next=structuredClone(base);next.cleared=Array.from({length:28},(_,i)=>i+1);
+         next.silver=100000000;next.buildings.tavern=Math.max(1,next.buildings.tavern||0);next.nlClassicA.talkUsed=0;
+         next.nlContentC.mobileCommanderLevel=gate.commander;next.towerFloor=20;next.nlContentC.extraFloor=gate.tower-20;
+         for(const mid of gate.maps)for(const n of c.map(mid).npcs)next.nlContentC.cleared[n.id]=true;
+         if(gate.voucherKey){next.nlContentC.mobileAvatarUnlocks={...(next.nlContentC.mobileAvatarUnlocks||{}),[gate.voucherKey]:true};
+           const early=structuredClone(next);early.nlContentC.mobileCommanderLevel=10;
+           if(api.settleVouchers(early).some(x=>x.heroId===id)||early.roster.includes(id))throw Error('Early voucher grant '+id);
+         }
+         q.setGame(next);const before=structuredClone(q.getGame()),quote=api.sourceQuote(id);
+         const bought=quote?.ready===true&&api.sourceRecruit(id)===true,after=structuredClone(q.getGame());
+         const receipts=after.nlClassicA.recruitReceipts.filter(x=>x.id===id);
+         const unit=bought?c.p2Unit(id,'p',0,1):null,skill=bought?c.mobileHeroSkill(id):null;
+         const duplicate=!api.sourceRecruit(id),exact=bought&&after.roster.includes(id)&&after.silver===before.silver-quote.silver&&receipts.length===1&&after.nlContentC.mobileHeroGrantFloors[id]>=6;
+         const entitlement=!gate.voucherKey||after.nlContentC.mobileHeroVoucherClaims?.[gate.voucherKey]?.heroId===id;
+         results.push({id,blocked,bought,duplicate,exact,entitlement,skill:skill?.tag||null,pattern:skill?.pattern||null,coefficient:skill?.mult??null,nativeSkill:unit?.skill||null,sourceId:unit?.nlMobileHero?.sourceId||null});
+       }
+       return {pass:ids.length===8&&results.every(r=>r.blocked&&r.bought&&r.duplicate&&r.exact&&r.entitlement&&r.skill&&r.nativeSkill&&r.sourceId),rows:results};
+     }finally{q.setGame(base);}
+   }""")
+   print("R10_LEGENDARY_NATIVE "+json.dumps(row["r10Legendary"],ensure_ascii=False),flush=True)
+   assert row["r10Legendary"]["pass"],row["r10Legendary"]
    row["freshState"]=state(page)
    shot(page,OUT/"professional-fresh-city.png")
    page.locator('.nav[data-tab="heroes"]:visible').first.click(timeout=15000)
