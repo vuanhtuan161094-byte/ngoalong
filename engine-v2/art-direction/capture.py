@@ -263,6 +263,38 @@ with sync_playwright() as p:
    row["r13SkillCensus"]={"heroes":len({x["id"] for x in census}),"qualities":len(census),"fallback":sum(x["classification"]=="NATIVE_COMPATIBILITY" for x in census),"target":target}
    print("R13_HERO_CENSUS "+json.dumps(row["r13SkillCensus"],ensure_ascii=False),flush=True)
    assert len(target)>=5 and all(x["adapter"] for x in target),target
+   elite=page.evaluate("()=>__NL_CONTENT_C_QA__.r14EliteCensus()")
+   traits=page.evaluate("()=>__NL_CONTENT_C_QA__.r14TraitCensus()")
+   (OUT/"R14-elite-skill-census.json").write_text(json.dumps(elite,ensure_ascii=False))
+   (OUT/"R14-troop-trait-census.json").write_text(json.dumps(traits,ensure_ascii=False))
+   focus=next(x for x in elite if x["id"]=="20" and x["pos"]==2)
+   assert len(elite)==60 and all(r["plan"] for x in elite for r in x["ranks"]),len(elite)
+   assert len(traits)==21,len(traits)
+   assert [r["plan"]["shieldChance"] for r in focus["ranks"]]==[.25,.5,.75,1],focus
+   assert focus["ranks"][-1]["plan"]["defenseStack"]==.04 and focus["ranks"][-1]["plan"]["defenseStackTurns"]==3,focus
+   row["r14EliteCensus"]={"tracks":len(elite),"ranks":sum(len(x["ranks"]) for x in elite),"traits":len(traits),"coTran":focus}
+   print("R14_ELITE_CENSUS "+json.dumps(row["r14EliteCensus"],ensure_ascii=False),flush=True)
+   row["r14EliteNative"]=page.evaluate("""()=>{
+     const q=__P2_QA__,c=__NL_CONTENT_C_QA__,base=structuredClone(q.getGame());
+     try{
+       const fixture=structuredClone(base);fixture.cleared=Array.from({length:28},(_,i)=>i+1);
+       const id=fixture.roster[0];fixture.slots=[id,...Array(8).fill(null)];
+       q.setGame(fixture);q.beginBattle(28,'campaign');const b=q.debugBattle();
+       if(!b||b.finished||b.replay)throw Error('R14 native battle unavailable');
+       b.next=Date.now()+999999;const a=b.p.find(u=>u.id===id);
+       const track=c.r14EliteCensus().find(x=>x.id==='20'&&x.pos===2);
+       a.nlMobileElite={id:'20',level:20,plans:[track.ranks.at(-1).plan]};
+       a.morale=0;
+       const before=b.events.length;c.perform(a);
+       const events=b.events.slice(before);
+       const start=events.find(e=>e.mobileSourceEliteOwnerTurnStart);
+       const shield=a.effects.find(e=>e.kind==='mobile-source-one-hit-shield');
+       const layers=a.effects.filter(e=>String(e.kind).includes('-def-stack-'));
+       return {pass:!!start&&!!shield&&layers.length===1&&layers[0].mobileSourceValues?.['wiki-def']===.04&&layers[0].mobileSourceValues?.['wiki-tdef']===.04&&layers[0].mobileSourceValues?.['wiki-mdef']===.04,events:events.map(e=>({mode:e.mode,description:e.description})),shield:shield||null,layers};
+     }finally{q.closeBattle('city');q.setGame(base);}
+   }""")
+   print("R14_ELITE_NATIVE "+json.dumps(row["r14EliteNative"],ensure_ascii=False),flush=True)
+   assert row["r14EliteNative"]["pass"],row["r14EliteNative"]
    row["freshState"]=state(page)
    shot(page,OUT/"professional-fresh-city.png")
    page.locator('.nav[data-tab="heroes"]:visible').first.click(timeout=15000)

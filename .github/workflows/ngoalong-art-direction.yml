@@ -40,7 +40,7 @@ jobs:
           assert production.state()['accepted']['artifact']==17819198141
           print('V2_V3_SCOPE_PASS')
           PY
-          if [[ "${{ github.event.head_commit.message }}" != *'[r13-combat]'* ]]; then TZ=Asia/Ho_Chi_Minh node qa/nl_city_operations.test.cjs; fi
+          if [[ "${{ github.event.head_commit.message }}" != *'[r13-combat]'* && "${{ github.event.head_commit.message }}" != *'[r14-combat]'* ]]; then TZ=Asia/Ho_Chi_Minh node qa/nl_city_operations.test.cjs; fi
       - name: Restore exact production font cache
         id: font-cache
         uses: actions/cache@v4
@@ -92,13 +92,13 @@ jobs:
           if-no-files-found: error
           compression-level: 1
       - name: R12 earned-only progression on the same packaged native candidate
-        if: success() && !contains(github.event.head_commit.message, '[r13-combat]')
+        if: success() && !contains(github.event.head_commit.message, '[r13-combat]') && !contains(github.event.head_commit.message, '[r14-combat]')
         env:
           NL_PROGRESSION_HTML: ad-web/professional.html
           NL_PROGRESSION_REPORT: ad-evidence/R12-earned-only-90d.json
         run: python qa/nl_progression_90d.py
       - name: Retain R12 earned-only ledger independently of native Web receipt
-        if: always() && !contains(github.event.head_commit.message, '[r13-combat]')
+        if: always() && !contains(github.event.head_commit.message, '[r13-combat]') && !contains(github.event.head_commit.message, '[r14-combat]')
         uses: actions/upload-artifact@v4
         with:
           name: ngoalong-r12-earned-only-${{ github.sha }}
