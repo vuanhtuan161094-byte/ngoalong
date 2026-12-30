@@ -178,6 +178,33 @@ with sync_playwright() as p:
    page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs",timeout=180000)
    row["offlineDelivery"]={"file":offline_path.name,"embedded":page.evaluate("()=>__NL_OFFLINE_COUNT__()"),"sourceReceipt":json.loads((WEB/"one-html-receipt.json").read_text()),"offline":True}
    assert row["offlineDelivery"]["embedded"]==4445,row["offlineDelivery"]
+   # R9 source-gated tavern: use the real native quote and transaction, not a mock.
+   row["r9Tavern"]=page.evaluate("""()=>{
+     const q=__P2_QA__,api=__NL_MOBILE_RECRUIT__,base=structuredClone(q.getGame());
+     const rows=api.routeRegistry().filter(r=>/chiêu mộ trong Tửu Quán/i.test(r.access||'')&&
+       (r.source?.npcGate||r.source?.mapGate));
+     const classified=rows.every(r=>r.source.method==='tavern');
+     const pick=rows.find(r=>r.source.npcGate&&!base.roster.includes(r.id)&&!window.__NL_HERO_V2_ROUTE__?.tutorial(r.id));
+     if(!pick)return {pass:false,classified,count:rows.length,reason:'NO_NON_TUTORIAL_NPC_TAVERN'};
+     try{
+       const g=structuredClone(base),id=pick.id,npc=pick.source.npcGate.npcId;
+       g.silver=100000000;g.buildings.tavern=Math.max(1,g.buildings.tavern||0);
+       g.nlClassicA.talkUsed=0;g.nlContentC.cleared={...g.nlContentC.cleared};delete g.nlContentC.cleared[npc];q.setGame(g);
+       const beforeNpc=api.sourceQuote(id)?.ready===false;
+       const done=structuredClone(q.getGame());done.nlContentC.cleared[npc]=true;done.nlClassicA.talkUsed=3;q.setGame(done);
+       const quotaBlocked=api.sourceQuote(id)?.ready===false&&!api.sourceRecruit(id);
+       const ready=structuredClone(q.getGame());ready.nlClassicA.talkUsed=0;q.setGame(ready);
+       const quote=api.sourceQuote(id),before=structuredClone(q.getGame());
+       const bought=quote?.ready===true&&api.sourceRecruit(id)===true,after=structuredClone(q.getGame());
+       const duplicateBlocked=!api.sourceRecruit(id);
+       const receipts=after.nlClassicA.recruitReceipts.filter(x=>x.id===id);
+       const exact=bought&&after.roster.includes(id)&&after.silver===before.silver-quote.silver&&
+         after.nlClassicA.talkUsed===before.nlClassicA.talkUsed+1&&receipts.length===1&&receipts[0].method==='tavern';
+       return {pass:classified&&beforeNpc&&quotaBlocked&&exact&&duplicateBlocked,count:rows.length,classified,id,npc,beforeNpc,quotaBlocked,exact,duplicateBlocked};
+     }finally{q.setGame(base);}
+   }""")
+   print("R9_TAVERN_GATE "+json.dumps(row["r9Tavern"],ensure_ascii=False),flush=True)
+   assert row["r9Tavern"]["pass"],row["r9Tavern"]
    row["freshState"]=state(page)
    shot(page,OUT/"professional-fresh-city.png")
    page.locator('.nav[data-tab="heroes"]:visible').first.click(timeout=15000)

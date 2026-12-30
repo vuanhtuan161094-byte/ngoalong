@@ -1105,10 +1105,10 @@ function nlhRecruitRows(){
  });
 }
 function nlhRecruitGate(h){
- if(h.mapGate)return 'Hoàn thành '+h.mapGate.mapName+' · thay thế NPC nguồn '+h.mapGate.sourceNpcName;
+ if(h.mapGate)return 'Hoàn thành '+h.mapGate.mapName+' · thay thế NPC nguồn '+h.mapGate.sourceNpcName+(h.method==='tavern'?' · Tửu Quán · lượt hội đàm':'');
  if(h.arenaGate)return 'Đấu Trường · Chỉ huy '+h.arenaGate.commanderRequired+' · Thành Chính '+h.arenaGate.hallRequired;
  if(h.method==='voucher')return 'Ghép Tín Vật · nhận qua túi đồ';
- if(h.npcGate)return 'Thắng '+h.npcGate.npcName+' · '+h.npcGate.mapName;
+ if(h.npcGate)return 'Thắng '+h.npcGate.npcName+' · '+h.npcGate.mapName+(h.method==='tavern'?' · Tửu Quán · lượt hội đàm':'');
  return h.method==='renown'?(h.stage?'Mốc '+h.stage+' · ':'')+'Uy danh '+h.prestige:h.method==='tower'?'Tháp '+h.tower+' · '+h.soul+' Tướng Hồn':h.method==='tavern'?'Mốc '+h.stage+' · Tửu Quán · lượt hội đàm':h.stage?'Mốc chiến dịch '+h.stage:'Tân thủ';
 }
 // Presentation-only candidate focus. Never write candidate preview to Save.
@@ -1180,7 +1180,8 @@ function nlhRecruitPanel(){
  const hostessArt=nlhArt('sun');
  const host=window.__RC_UI_ASSETS__?.tavern_hostess||hostessArt.character||hostessArt.splash||hostessArt.portrait||'';
  const resources=window.__NL_MOBILE_RECRUIT__?.resources?.()||{floor:0,soul:0};
- const current=h=>h.mapGate?(h.ready?'Đã hoàn thành phó bản':'Chưa hoàn thành phó bản'):h.arenaGate?'Chỉ huy '+h.arenaGate.commander+' · Điểm đổi '+nlhFmt(h.arenaGate.credits):h.method==='voucher'?'Dùng Tín Vật trong túi đồ':h.npcGate?(h.npcGate.ready?'Đã thắng NPC':'Chưa thắng NPC'):h.method==='renown'&&h.realm&&String(game.nation).toUpperCase()!==h.realm?'Cần quốc gia '+(h.realm==='THUC'?'Thục':'Ngô'):h.method==='tower'?'Tầng '+nlhFmt(resources.floor)+' · Hồn tướng '+nlhFmt(resources.soul):h.method==='renown'?'Uy danh '+nlhFmt(game.prestige):h.method==='tavern'?'Hội đàm còn '+Math.max(0,NL_A_TALK_DAILY-nlAState().talkUsed)+'/'+NL_A_TALK_DAILY:'Mốc chiến dịch '+nlhStage();
+ const tavernProgress=h=>h.method==='tavern'?' · '+((game.buildings.tavern||0)<1?'Cần Tửu Quán Lv 1':'Hội đàm còn '+Math.max(0,NL_A_TALK_DAILY-nlAState().talkUsed)+'/'+NL_A_TALK_DAILY):'';
+ const current=h=>h.mapGate?((h.sourceProgression?.ready?'Đã hoàn thành phó bản':'Chưa hoàn thành phó bản')+tavernProgress(h)):h.arenaGate?'Chỉ huy '+h.arenaGate.commander+' · Điểm đổi '+nlhFmt(h.arenaGate.credits):h.method==='voucher'?'Dùng Tín Vật trong túi đồ':h.npcGate?((h.npcGate.ready?'Đã thắng NPC':'Chưa thắng NPC')+tavernProgress(h)):h.method==='renown'&&h.realm&&String(game.nation).toUpperCase()!==h.realm?'Cần quốc gia '+(h.realm==='THUC'?'Thục':'Ngô'):h.method==='tower'?'Tầng '+nlhFmt(resources.floor)+' · Hồn tướng '+nlhFmt(resources.soul):h.method==='renown'?'Uy danh '+nlhFmt(game.prestige):h.method==='tavern'?'Hội đàm còn '+Math.max(0,NL_A_TALK_DAILY-nlAState().talkUsed)+'/'+NL_A_TALK_DAILY:'Mốc chiến dịch '+nlhStage();
  const cost=h=>h.arenaGate?nlhFmt(h.arenaGate.cost)+' điểm đổi Đấu Trường':h.method==='voucher'?'Tín Vật tương ứng':[h.silver?nlhFmt(h.silver)+' Bạc':null,h.soul?nlhFmt(h.soul)+' Hồn tướng':null].filter(Boolean).join(' + ')||'Miễn phí';
  const cards=visible.map(h=>{return '<button type="button" class="rc-hero-card '+(h.id===nlhRecruitFocus?'selected':'')+'" data-nl-recruit-focus="'+hsEsc(h.id)+'" data-nl-recruit-candidate="'+hsEsc(h.id)+'" title="'+hsEsc(h.name+' · '+nlhRecruitGate(h)+' · '+status(h))+'" aria-pressed="'+(h.id===nlhRecruitFocus)+'">'+'<span class="rc-card-art"><span class="rc-portrait-window">'+portrait(h)+'<span class="rc-card-faction">'+hsEsc(h.faction||'Danh tướng')+'</span></span></span><span class="rc-card-label" data-rc-hero-state="'+(h.owned?'owned':h.enabled?'ready':'locked')+'"><b>'+hsEsc(h.name)+'</b><small>'+hsEsc(status(h))+'</small></span><span class="rc-card-requirement"><b>'+hsEsc(labels[h.method]||'Chiêu mộ')+'</b><small class="rc-card-cost">'+hsEsc(cost(h))+'</small></span><span class="rc-frame-crown" aria-hidden="true"></span></button>';}).join('');
  const hero=focus?nlhHero(focus.id):null;

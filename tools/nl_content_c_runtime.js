@@ -2155,11 +2155,11 @@ function mobileHeroSourceProgressionGate(h){
 function heroReady(h){if(mobileHeroAcquisition(h)?.method==='voucher')return false;const arena=mobileHeroArenaGate(h);if(arena)return arena.ready;const npcGate=mobileHeroNpcRecruitGate(h);if(npcGate)return npcGate.ready;const progress=mobileHeroSourceProgressionGate(h);if(progress)return progress.ready;return h.towerGate?floor()>=h.towerGate&&state().soul>=h.soulCost:(typeof nlProgressionGate==='function'?nlProgressionGate(h.gate):game.cleared.includes(h.gate));}
 function mobileHeroRecruitQuote(h){
  const acquisition=mobileHeroAcquisition(h),npcGate=mobileHeroNpcRecruitGate(h),arenaGate=mobileHeroArenaGate(h),progress=mobileHeroSourceProgressionGate(h);
- const migratedTavern=!!(npcGate||progress?.mapGate)&&/SIMULATED_RETIRED_MAP_/.test(npcGate?.classification||progress?.classification||'')&&/chiêu mộ trong Tửu Quán/i.test(acquisition?.access||'');
- const method=arenaGate?'arena':acquisition?.method==='voucher'?'voucher':migratedTavern?'tavern':npcGate?'story':progress?.method||(h.towerGate?'tower':'story');
+ const requiresTavern=!!(npcGate||progress?.mapGate)&&/chiêu mộ trong Tửu Quán/i.test(acquisition?.access||'');
+ const method=arenaGate?'arena':acquisition?.method==='voucher'?'voucher':requiresTavern?'tavern':npcGate?'story':progress?.method||(h.towerGate?'tower':'story');
  return {id:h.id,name:h.name,faction:h.faction||'',method,stage:npcGate?.npcId||(progress?progress.stage||0:h.gate),
   silver:['voucher','arena'].includes(method)?0:progress?.silver??h.silver,soul:method==='tower'?(progress?.soul??h.soulCost):0,tower:method==='tower'?(progress?.tower??h.towerGate):0,
-  prestige:progress?.prestige||0,realm:progress?.realm||null,mapGate:progress?.mapGate||null,sourceProgression:progress,npcGate,arenaGate,acquisition,ready:heroReady(h)&&(!migratedTavern||((game.buildings.tavern||0)>=1&&nlAState().talkUsed<NL_A_TALK_DAILY)),source:arenaGate?.classification||npcGate?.classification||progress?.classification||h.provenance};
+  prestige:progress?.prestige||0,realm:progress?.realm||null,mapGate:progress?.mapGate||null,sourceProgression:progress,npcGate,arenaGate,acquisition,ready:heroReady(h)&&(!requiresTavern||((game.buildings.tavern||0)>=1&&nlAState().talkUsed<NL_A_TALK_DAILY)),source:arenaGate?.classification||npcGate?.classification||progress?.classification||h.provenance};
 }
 // Expose verified Mobile gates on canonical classic/Hero207 identities too.
 function mobileCanonicalSourceQuote(id){
