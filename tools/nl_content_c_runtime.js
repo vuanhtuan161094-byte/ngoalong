@@ -4359,7 +4359,13 @@ function mobileLegendarySkillAdapter(d,skill,quality){
    d.sourceMoraleEffects=[{scope:'self',delta:Number(kill[1]),amount:Number(kill[1]),condition:'TARGET_KILLED',classification:'SOURCE_EXACT'},{scope:'self',delta:Number(survival[1]),amount:Number(survival[1]),condition:'TARGET_SURVIVES',classification:'SOURCE_EXACT'}];
    d.sourceApplications=(d.sourceApplications||[]).filter(x=>!['48','77'].includes(String(x.sourceId)));
    d.sourceApplications.push(app('77','primary-survivors',Number(weak[1]),{},{sourceName:'Hư Nhược',kind:MOBILE_NO_BUFFS_STATUS,mechanic:'reject-new-beneficial-effects',dispelPolicy:/khong the giai tru/.test(f)?'undispellable':'removable',condition:'TARGET_SURVIVES',formulaClassification:'SOURCE_WEAKNESS_TEXT_WITH_EXISTING_NO_BUFFS_ADAPTER'}));
-   d.sourceR13Unresolved=['Hội Tâm / Anh Dũng: preserve any mapped values; source rank magnitude not published','Low troop damage curve and morale cap remain approved project adapters'];
+   // Owner-approved independent game design: explicit missing magnitudes use
+   // modest project defaults rather than dropping the named mechanics.
+   const selfTurns=3;
+   const buffScope=q===6?'self-on-primary-survival':'self';
+   if(!d.sourceApplications.some(x=>String(x.sourceId)==='5'))d.sourceApplications.push(app('5',buffScope,selfTurns,{criticalChanceAdd:.15},{kind:MOBILE_CRIT_UP_STATUS,mechanic:'critical-increase',formulaClassification:'PROJECT_DEFAULT_15_PERCENT_CRITICAL_CHANCE'}));
+   if(!d.sourceApplications.some(x=>String(x.sourceId)==='49'))d.sourceApplications.push(app('49',buffScope,selfTurns,{outgoingDamageMultiplier:1.10},{kind:MOBILE_ATTACK_STACK_STATUS,mechanic:'stackable-attack-increase',formulaClassification:'PROJECT_DEFAULT_10_PERCENT_ATTACK_PER_STACK'}));
+   d.sourceR13Unresolved=[];
    d.sourceR13Adapter='CAO_JIE_LOWEST_TROOP_CONDITIONAL';return true;
  }
  return false;
@@ -4369,6 +4375,10 @@ function mobileHeroSkill(id){
  const quality=mobileHeroQuality(id),record=mobileHeroRecord(id),skill=quality?.stage?.skill?.desc?quality.stage.skill:(record?.stages||[]).filter(t=>Number.isInteger(t.q)&&t.q<=quality?.growth?.q&&t.skill?.name&&t.skill?.desc).sort((a,b)=>a.q-b.q).at(-1)?.skill;
  if(!skill?.name||!skill.desc)return null;
  const effects=(skill.buffs||[]).map(id=>({id:String(id),name:MOBILE_BUFFS.records[String(id)]?.name})).filter(x=>x.name);
+ // Missing magnitudes are explicit project design, not new source facts.
+ // Only recover named, recognised effects not already handled by the source adapter.
+ const projectDefaultEffectMagnitude=Object.freeze({'5':15,'49':10,'9':15,'10':15,'11':15,'12':15,'13':15,'14':15,'15':15,'18':15,'19':15,'20':15,'21':15,'30':25,'31':10});
+
  const d=descriptor(skill,HEROES[id]?.type||'infantry',false,effects),fold=mobileTextKey(skill.desc);
  const supplementary=mobileHeroExplicitTagApps(skill,d.sourceApplications||[]);if(supplementary.length)d.sourceApplications=[...(d.sourceApplications||[]),...supplementary];
  // Only literal, unambiguous support amounts. A variable in braces is deliberately not invented.
@@ -4382,11 +4392,33 @@ function mobileHeroSkill(id){
    if(/\+\{/.test(ally[0]))d.sourceVariableMoraleUnresolved=true;
  }
  mobileLegendarySkillAdapter(d,skill,quality);
+ for(const e of effects){
+   if(!Object.hasOwn(projectDefaultEffectMagnitude,e.id)||(d.sourceApplications||[]).some(x=>String(x.sourceId)===e.id))continue;
+   const name=mobileTextKey(e.name),at=fold.indexOf('['+name+']');
+   if(at<0)continue; // explicit named application only, never infer an unmentioned effect
+   const prefix=fold.slice(Math.max(0,at-100),at),tail=fold.slice(at,at+100);
+   if(!/(?:nhan|duoc|bi|tang|giam|hieu qua)\s*(?:\[[^\]]+\]\s*,?\s*)*$/.test(prefix))continue;
+   const duration=Number(tail.match(/duy tri\s*(\d+)\s*luot/)?.[1])||2;
+   const n=projectDefaultEffectMagnitude[e.id];
+   const recovered=mobileSourceApplications(skill,[{...e,detail:n+'% · '+duration+' lượt'}]);
+   for(const app of recovered)if(!(d.sourceApplications||[]).some(x=>String(x.sourceId)===String(app.sourceId))){
+     (d.sourceApplications||(d.sourceApplications=[])).push({...app,formulaClassification:'PROJECT_DEFAULT_UNPUBLISHED_EFFECT_MAGNITUDE',valueEvidence:{classification:'PROJECT_DESIGN_DEFAULT',percent:n,turns:duration}});
+   }
+ }
  if(d.sourceSkillClassification?.startsWith('SIMULATED_FALLBACK')&&!d.sourceMoraleOnly){
    // Preserve the validated native/awakening skill at initial quality. The
    // simulated source fallback is restricted to earned higher-quality builds.
    const record=mobileHeroRecord(id),initialQuality=Number.isInteger(HEROES[id]?.mobileStartingQuality)?HEROES[id].mobileStartingQuality:Math.min(...(record?.growth||[]).map(row=>row.q).filter(Number.isInteger));
-   if(quality.growth.q<6||quality.growth.q<=initialQuality)return null;
+   if(quality.growth.q<6||quality.growth.q<=initialQuality){
+     const base=awakeningDescriptor(id)?.descriptor||P2_SKILLS[id];
+     if(base&&Number.isFinite(base.mult)&&typeof base.pattern==='string'&&typeof base.kind==='string'){
+       d.pattern=base.pattern;d.kind=base.kind;d.mult=base.mult;
+       for(const key of ['healCount','bonusMorale','applyAlly','applyEnemy','applyAllyDuration','applyEnemyDuration'])if(base[key]!==undefined&&d[key]===undefined)d[key]=base[key];
+       d.sourceSkillClassification='PROJECT_NATIVE_BASELINE_WITH_SOURCE_IDENTITY';
+       d.skillFieldProvenance={...d.skillFieldProvenance,coefficient:'PROJECT_RETAINED_NATIVE_BASELINE',target:'PROJECT_RETAINED_NATIVE_BASELINE'};
+       d.nlMobileHeroSkill=true;d.sourceHeroId=quality.sourceId;d.sourceQuality=quality.growth.q;return d;
+     }
+   }
    // Keep the player's own skill identity. Missing coefficients use a bounded
    // native role template; explicit healing/support and known applications win.
    const support=/^\s*\[ho tro\]/.test(fold),healing=/tri lieu|hoi phuc (?:linh|binh luc)|hoi (?:linh|binh luc)/.test(fold);
@@ -5269,6 +5301,7 @@ function mobileSourceApplicationTargets(actor,event,app,descriptor){
  const same=event.actorTeam==='e'?battle.e:battle.p,opposite=event.actorTeam==='e'?battle.p:battle.e;
  if(app.scope==='self')return [actor];
  if(app.scope==='primary-survivors')return mobileSourcePrimaryHitUnits(actor,event).filter(u=>u.hp>0);
+ if(app.scope==='self-on-primary-survival'){const hit=mobileSourcePrimaryHitUnits(actor,event);return hit.length&&hit.every(u=>u.hp>0)?[actor]:[];}
  if(app.scope==='lowest-troops-and-highest-morale-allies'){const living=same.filter(u=>u.hp>0);return [...new Set([living.slice().sort((a,b)=>a.hp-b.hp||a.slot-b.slot)[0],living.slice().sort((a,b)=>b.morale-a.morale||a.slot-b.slot)[0]].filter(Boolean))];}
  if(app.scope==='other-allies')return same.filter(unit=>unit!==actor&&unit.hp>0);
  if(app.scope==='allies-except-self-and-highest'){const living=same.filter(u=>u!==actor&&u.hp>0).sort((a,b)=>b.hp-a.hp||a.slot-b.slot);return living.slice(1);}

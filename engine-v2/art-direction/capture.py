@@ -417,6 +417,15 @@ with sync_playwright() as p:
    page.mouse.move(1270,690)
    row["ownedInventory"]={"tiles":gear.locator(".d09-tile").count(),"selected":owned_key,"detail":gear.locator(".d09-inspector").inner_text()}
    shot(page,OUT/"professional-equipment-owned.png")
+   row["r15Hierarchy"]=page.evaluate("""()=>{
+     const p=[...document.querySelectorAll('.nli-panel[data-d09-armory]')].find(e=>e.getClientRects().length);
+     const tiles=[...p.querySelectorAll('.d09-tile[data-e04-quality]')];
+     const labels=tiles.map(t=>t.querySelector('.d09-tile-name')).filter(Boolean);
+     const selected=p.querySelector('.d09-tile[data-d09-selected="1"]');
+     return {tiles:tiles.length,qualityMarked:tiles.filter(t=>t.dataset.nlSemanticQuality==='1').length,visibleNames:labels.filter(n=>n.getBoundingClientRect().width>2&&getComputedStyle(n).clipPath==='none').length,labels:labels.length,selected:selected?.dataset.d09Select,qualityColor:selected&&getComputedStyle(selected).getPropertyValue('--e04-quality-color'),actions:[...p.querySelectorAll('button[data-nl-semantic-action]')].map(b=>({text:b.textContent.trim(),role:b.dataset.nlSemanticAction,disabled:b.disabled})).slice(0,20)};
+   }""")
+   print("R15_UI_HIERARCHY "+json.dumps(row["r15Hierarchy"],ensure_ascii=False),flush=True)
+
    row["r4Restoration"]=page.evaluate("""()=>{
      const p=[...document.querySelectorAll('.nli-panel[data-d09-armory]')].find(e=>e.getClientRects().length);
      const tiles=[...p.querySelectorAll('.d09-tile')],selected=p.querySelector('.d09-tile[data-d09-selected="1"]'),stage=selected?.querySelector('.nl-r4-gear-stage');

@@ -120,9 +120,28 @@ const nlPremiumSkin=(()=>{
   all(root,'.nl-battle-card-value,.nl-battle-card-morale-value','geometry text','hud-number');
   all(root,'.nlux-round','paint text','hud-round');
  }
+ // R15: presentation semantics on actual native controls. Never add fake
+ // values, duplicate buttons, grant actions or change native disabled state.
+ function semanticHierarchy(root){
+  if(!root)return;
+  for(const b of root.querySelectorAll('button[data-nli-action],button.e04-item-open,button[data-nlc-action],button[data-nlh-action],button[data-city-action],button[data-nli-shop]')){
+    const action=(b.dataset.nliAction||b.dataset.nlcAction||b.dataset.nlhAction||b.dataset.cityAction||'').toLowerCase();
+    const role=b.matches('.e04-item-open')?'primary':/^(sell|discard|reset|divorce|unequip|remove)$/.test(action)?'destructive':/^(equip|buy|reinforce|upgrade|train|recruit|claim|build|collect|start|awaken|promote|refine|mobile-promote|mobile-refine)$/.test(action)?'primary':'secondary';
+    b.dataset.nlSemanticAction=role;
+  }
+  for(const card of root.querySelectorAll('.d09-tile[data-e04-quality]')){
+    card.dataset.nlSemanticQuality='1';
+  }
+  for(const v of root.querySelectorAll('.d09-stat-sheet em,.nli-compare-grid em,.nli-compare-grid b,.nli-compare-grid span')){
+    const t=v.textContent.trim().replace(/\u2212/g,'-');
+    if(/^\s*\+\s*[\d.,]/.test(t))v.dataset.nlSemanticDelta='up';
+    else if(/^\s*-\s*[\d.,]/.test(t))v.dataset.nlSemanticDelta='down';
+    else if(v.hasAttribute('data-nl-semantic-delta'))delete v.dataset.nlSemanticDelta;
+  }
+ }
  function paintItemWindow(dialog){
   if(!dialog?.matches('dialog.e04-item-dialog'))return;
-  tag(dialog,'paint','item-window');
+  tag(dialog,'paint','item-window');semanticHierarchy(dialog);
   all(dialog,'.e04-item-dialog-head','paint','window-heading');
   // Keep the transaction controls and source facts. Collapse only the
   // existing explanatory Wiki paragraphs into an accessible disclosure.
@@ -149,7 +168,7 @@ const nlPremiumSkin=(()=>{
   // Leave non-pilot view backgrounds and scene geometry to native composers.
   if(!app.classList.contains('nl-rc-v3')){for(const node of previous){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}return;}
   tag(app,'paint text','shell');
-  const view=document.getElementById('view');
+  const view=document.getElementById('view');semanticHierarchy(view);
   if(hero||city||equipment||battleRoot)tag(view,'paint','view');
   // Existing RC component IDs already identify these non-scene surfaces.
   // Share material only, never replace art-led stages or target maps.
