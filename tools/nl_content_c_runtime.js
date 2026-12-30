@@ -4308,6 +4308,50 @@ function mobileHeroExplicitTagApps(skill,existing=[]){
  }
  return rows;
 }
+// R13 combat: narrowly adapt source-identified legendary skills, without
+// changing legacy role fallbacks or the approved R5.1 damage scaling.
+function mobileLegendarySkillAdapter(d,skill,quality){
+ const f=mobileTextKey(skill.desc),sid=String(quality.sourceId),q=quality.growth.q;
+ const app=(sourceId,scope,turns,values,extra={})=>({sourceId,sourceName:MOBILE_BUFFS.records[sourceId]?.name,sourceDescription:MOBILE_BUFFS.records[sourceId]?.ing||'',scope,turns,values,chance:1,trigger:'ONCE_PER_TARGET',formulaClassification:'SOURCE_EXACT_TEXT_WITH_NATIVE_STATUS_ADAPTER',...extra});
+ if(sid==='3775'){
+   const heal=f.match(/(?:nhan tri lieu bang|muc tri lieu bang)\s*(\d+(?:[.,]\d+)?)\s*%\s*muu cong/);
+   const attack=f.match(/(?:tat ca (?:tan|tan) cong cua don vi linh nhieu nhat phe ta tang|dong doi linh nhieu nhat tang)\s*(\d+(?:[.,]\d+)?)\s*%/);
+   const protect=f.match(/linh it nhat(?: phe ta)? nhan \[(ho thuan|bat quai)\]/);
+   if(!heal||!protect||!/toan phe ta/.test(f))return false;
+   d.pattern='heal';d.kind='magic';d.mult=Number(heal[1].replace(',','.'))/100;d.healCount=5;d.sourceHealTargetMode='ALL_ALLIES';
+   delete d.sourceNoHealing;delete d.sourceHealWaves;
+   d.sourceSkillClassification='SOURCE_HEAL_COEFFICIENT_ADAPTED';
+   d.skillFieldProvenance={...d.skillFieldProvenance,coefficient:'SOURCE_EXACT',target:'SOURCE_EXACT_ALL_ALLIES',secondaryEffects:'SOURCE_EXACT_SELECTOR_AND_DURATION_WITH_NATIVE_ADAPTER'};
+   const atk=attack||f.match(/linh nhieu nhat[^,.]{0,45}(?:tang)\s*(\d+(?:[.,]\d+)?)\s*%/);
+   const attackDuration=f.match(/khong the giai tru,?\s*duy tri\s*(\d+)\s*luot/);
+   const shield=protect[1]==='ho thuan'?'37':'123',shieldDuration=f.match(/\[(?:ho thuan|bat quai)\],?\s*duy tri\s*(\d+)\s*luot/);
+   const retained=(d.sourceApplications||[]).filter(x=>!['80','12','37','123'].includes(String(x.sourceId))&&x.kind!==MOBILE_ATTACK_UP_STATUS);
+   if(atk&&attackDuration)retained.push(app('80','highest-ally',Number(attackDuration[1]),{outgoingDamageMultiplier:1+Number(atk[1].replace(',','.'))/100},{kind:MOBILE_ATTACK_UP_STATUS,mechanic:'attack-increase',dispelPolicy:'undispellable'}));
+   if(shieldDuration)retained.push(app(shield,'lowest-ally',Number(shieldDuration[1]),{damageBlockCharges:1},{kind:shield==='37'?MOBILE_ONE_HIT_SHIELD_STATUS:MOBILE_SOURCE_OCTAGRAM,mechanic:shield==='37'?'one-hit-shield':'one-hit-random-redirect',dispelPolicy:shield==='37'?'removable':'unknown'}));
+   d.sourceApplications=retained;
+   const waves=f.match(/tri lieu them\s*(\d+)\s*lan cho hang truoc phe ta/);
+   if(waves)d.sourcePostDamageHeal={count:Number(waves[1]),mult:d.mult,kind:'magic',targetMode:'FRONT_ALLIES',classification:'SOURCE_EXTRA_FRONT_HEAL_COUNT_WITH_PRIMARY_HEAL_COEFFICIENT'};
+   d.sourceR13Adapter='SIMA_HUI_SOURCE_HEAL_AND_PROTECTION';return true;
+ }
+ if(sid==='3973'&&/linh it nhat/.test(f)&&/neu (?:diet duoc|danh bai) muc tieu/.test(f)){
+   const raw=f.match(/chiu\s*(\d+(?:[.,]\d+)?)\s*%\s*sat thuong vat ly/);
+   const kill=f.match(/neu (?:diet duoc|danh bai) muc tieu[^.;]{0,100}?hoi\s*(\d+)\s*si khi/);
+   const survival=f.match(/neu khong[\s\S]{0,180}?ban than hoi\s*(\d+)\s*si khi/);
+   const weak=f.match(/hu nhuoc[^.]{0,90}?duy tri\s*(\d+)\s*luot/)||f.match(/hu nhuoc trong\s*(\d+)\s*luot/);
+   if(!kill||!survival||!weak)return false;
+   d.pattern='single';d.kind='physical';d.mult=raw?Number(raw[1].replace(',','.'))/100:2;
+   d.sourceTargetMode='LEAST_TROOPS';d.sourceLowTroopScaling='SIMULATED_LINEAR_50_PERCENT_AT_ZERO_CURRENT_HP';
+   d.sourceSkillClassification=raw?'SOURCE_DAMAGE_COEFFICIENT_AND_TARGET_ADAPTED':'SOURCE_TARGET_WITH_RETAINED_NATIVE_COEFFICIENT';
+   d.skillFieldProvenance={...d.skillFieldProvenance,coefficient:raw?'SOURCE_EXACT':'RETAINED_NATIVE_2_UNPUBLISHED_SOURCE',target:'SOURCE_EXACT_LEAST_TROOPS',secondaryEffects:'SOURCE_CONDITIONAL_MORALE_AND_WEAKNESS_ADAPTED'};
+   delete d.sourceNoHealing;delete d.sourceConditionalMorale;
+   d.sourceMoraleEffects=[{scope:'self',delta:Number(kill[1]),amount:Number(kill[1]),condition:'TARGET_KILLED',classification:'SOURCE_EXACT'},{scope:'self',delta:Number(survival[1]),amount:Number(survival[1]),condition:'TARGET_SURVIVES',classification:'SOURCE_EXACT'}];
+   d.sourceApplications=(d.sourceApplications||[]).filter(x=>!['48','77'].includes(String(x.sourceId)));
+   d.sourceApplications.push(app('77','primary-survivors',Number(weak[1]),{},{sourceName:'Hư Nhược',kind:MOBILE_NO_BUFFS_STATUS,mechanic:'reject-new-beneficial-effects',dispelPolicy:/khong the giai tru/.test(f)?'undispellable':'removable',condition:'TARGET_SURVIVES',formulaClassification:'SOURCE_WEAKNESS_TEXT_WITH_EXISTING_NO_BUFFS_ADAPTER'}));
+   d.sourceR13Unresolved=['Hội Tâm / Anh Dũng: preserve any mapped values; source rank magnitude not published','Low troop damage curve and morale cap remain approved project adapters'];
+   d.sourceR13Adapter='CAO_JIE_LOWEST_TROOP_CONDITIONAL';return true;
+ }
+ return false;
+}
 function mobileHeroSkill(id){
  if(id===MOBILE_CHILD_ID){const d=childSkillDescriptor(childState());return d?.nlMobileHeroSkill?d:null;}
  const quality=mobileHeroQuality(id),record=mobileHeroRecord(id),skill=quality?.stage?.skill?.desc?quality.stage.skill:(record?.stages||[]).filter(t=>Number.isInteger(t.q)&&t.q<=quality?.growth?.q&&t.skill?.name&&t.skill?.desc).sort((a,b)=>a.q-b.q).at(-1)?.skill;
@@ -4325,6 +4369,7 @@ function mobileHeroSkill(id){
    d.sourceEnemyMorale=enemy?Number(enemy[1]):0;d.sourceSkillClassification='SOURCE_HERO_MORALE_ADAPTER';
    if(/\+\{/.test(ally[0]))d.sourceVariableMoraleUnresolved=true;
  }
+ mobileLegendarySkillAdapter(d,skill,quality);
  if(d.sourceSkillClassification?.startsWith('SIMULATED_FALLBACK')&&!d.sourceMoraleOnly){
    // Preserve the validated native/awakening skill at initial quality. The
    // simulated source fallback is restricted to earned higher-quality builds.
@@ -5211,6 +5256,7 @@ function mobileTransferMorale(actor,target,requested,cap=Infinity){
 function mobileSourceApplicationTargets(actor,event,app,descriptor){
  const same=event.actorTeam==='e'?battle.e:battle.p,opposite=event.actorTeam==='e'?battle.p:battle.e;
  if(app.scope==='self')return [actor];
+ if(app.scope==='primary-survivors')return mobileSourcePrimaryHitUnits(actor,event).filter(u=>u.hp>0);
  if(app.scope==='lowest-troops-and-highest-morale-allies'){const living=same.filter(u=>u.hp>0);return [...new Set([living.slice().sort((a,b)=>a.hp-b.hp||a.slot-b.slot)[0],living.slice().sort((a,b)=>b.morale-a.morale||a.slot-b.slot)[0]].filter(Boolean))];}
  if(app.scope==='other-allies')return same.filter(unit=>unit!==actor&&unit.hp>0);
  if(app.scope==='allies-except-self-and-highest'){const living=same.filter(u=>u!==actor&&u.hp>0).sort((a,b)=>b.hp-a.hp||a.slot-b.slot);return living.slice(1);}
@@ -5415,7 +5461,7 @@ function applyMobileSourcePostDamageHeal(actor,event,d){
  const same=actor.team==='e'?battle.e:battle.p,receipts=[];
  const waves=plan.maxCount>plan.count?plan.count+Math.floor(p2Random()*(plan.maxCount-plan.count+1)):plan.count;
  for(let wave=0;wave<waves&&actor.hp>0;wave++){
-   const living=same.filter(u=>u.hp>0),targets=plan.targetMode==='SELF'?[actor]:plan.targetMode==='LOWEST_TROOPS_ALLY'?living.sort((a,b)=>a.hp-b.hp||a.slot-b.slot).slice(0,1):living;
+   const living=same.filter(u=>u.hp>0),front=living.length?Math.min(...living.map(p2FrontDistance)):0,targets=plan.targetMode==='SELF'?[actor]:plan.targetMode==='LOWEST_TROOPS_ALLY'?living.sort((a,b)=>a.hp-b.hp||a.slot-b.slot).slice(0,1):plan.targetMode==='FRONT_ALLIES'?living.filter(u=>p2FrontDistance(u)===front):living;
    for(const target of targets){
      if(actor.hp<=0)break;
      const lane=plan.kind==='tactic'?'catk':plan.kind==='physical'?'atk':'matk',base=Math.max(1,(Number(actor.matk)||0)*.85+45),factor=((Number(actor[lane])||0)*.85+45)/base;
@@ -5424,7 +5470,7 @@ function applyMobileSourcePostDamageHeal(actor,event,d){
    }
  }
  event.mobileSourcePostDamageHeal={...plan,receipts};
- event.description+=' · Trị liệu sau sát thương: '+receipts.reduce((sum,row)=>sum+(Number(row.amount)||0),0)+' quân.';
+ event.description+=' · '+(plan.targetMode==='FRONT_ALLIES'?'Trị liệu thêm hàng trước':'Trị liệu sau sát thương')+': '+receipts.reduce((sum,row)=>sum+(Number(row.amount)||0),0)+' quân.';
  event.state=p2Snapshot();battle.log=event.description;
  return true;
 }
@@ -7067,5 +7113,19 @@ const style=document.createElement('style');style.textContent='.nlc-row{display:
 nlMobileHeroApi=Object.freeze({quality:mobileHeroQuality,record:mobileHeroRecord,next:mobileHeroNext,materialQuote:mobileHeroMaterialQuote,buyMaterial:mobileHeroBuyMaterial,materialAvailable:mobileHeroMaterialAvailable,supplyPlan:mobileHeroSupplyPlan,claimSupply:mobileHeroClaimSupply,canAwaken:mobileHeroCanAwaken,awaken:mobileHeroAwaken,resetQuote:mobileHeroResetQuote,reset:mobileHeroReset,skill:mobileHeroSkill});
 if(window.__P2_ENABLE_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({counts:NL_CONTENT_C.counts,enlistQuote:nlA02EnlistQuote,state:()=>structuredClone(state()),map:id=>MAP.get(id),npc:id=>NPC.get(id)?.n,readyNpc,startNpc,nextNpc:()=>structuredClone(nextNpc()),skillProbe,startNpcSourceProbe:(id,repeat=false)=>startNpc(id,repeat,true),mobileNpcPlayableSkill,mobileNpcSkillNeedsReplacement,awakeningDescriptor:id=>structuredClone(awakeningDescriptor(id)),canReplayNpc,npcRepeatCount,npcDifficulty:id=>NPC.has(id)?npcDifficulty(NPC.get(id)):null,npcBaseStage,enemyScale,npcMerit:id=>NPC.has(id)?npcMerit(NPC.get(id)):null,npcReward:id=>{const r=NPC.get(id);return r?npcReward(r,true):null;},mapBonus:id=>MAP.has(id)?mapBonus(MAP.get(id)):null,startTower,towerPlan,towerRewards,seasonQuote,seasonPlan,startSeason,startSeasonEncounter,seasonRivalProfile,seasonApplyGear,seasonLeaderboard,campaignGateAudit:()=>campaignGateAudit(MAPS),campaignIdCrosswalk:()=>structuredClone(NL_CONTENT_C.campaignIdCrosswalk),campaignNpcIds:()=>[...NPC.keys()],navalQuote,startNaval,navalState:()=>structuredClone(navalState()),towerTarget:p2Target,recruit,choose4,upgradeSeal,activateSeal,sealReady:id=>sealReady(SEAL_BY_ID.get(sealKey(id))),sealActive:id=>sealActive(SEAL_BY_ID.get(sealKey(id))),sealActivation:id=>sealActivation(state(),id),sealActivationValue:(id,rank)=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealActivationValue(r,rank):0;},sealActivationCost,sealLevel:id=>sealLevel(state(),id),sealValue:id=>{const r=SEAL_BY_ID.get(sealKey(id));return r?sealValue(r,state()):null;},sealStatsForRuntime,sealQuote,gdr08DeckCapacity:()=>gdr08DeckCapacity(state()),gdr08DeckConfig:()=>structuredClone(gdr08DeckConfig(state())),gdr08ActiveSealIds:()=>gdr08ActiveSeals(state(),FORMATIONS[game.formation]?.name||'').map(r=>r.id),gdr08CommitDeck,gdr08SealComparators:()=>gdrSealComparators(state(),FORMATIONS[game.formation]?.name||''),sealMigration:legacySealStats,p2Unit,p2Hit,p2Heal,p2Morale,p2Status,p2StatusValue,p2StatusFactor,mobileSourceApplications,applyMobileSourceApplications,applyMobileSourceStatus,mobileRefreshSourceMaxTroops,mobileAppendSourceDeathHits,mobileSourceApplicationTargets,mobileSourceHitAttempts,mobileApplyPoisonTransmission,mobileBookCleanse,mobileBookDispel,mobileTechLevel,mobileTechValue,mobileTechQuote,mobileTechUpgrade,mobileTechCombat,mobileTechDamage,mobileTechCount:()=>MOBILE_TECH.length,mobileBeautyLevel,mobileBeautyQuote,mobileBeautyGift,mobileBeautyGiftOwned,mobileBeautyBuyPendants,mobileBeautyUpgrade,mobileBeautyAssign,mobileBeautyBonus,mobileBeautyRefundQuote,mobileBeautyDivorce,mobileBeautyCount:()=>Object.keys(MOBILE_BEAUTIES.beauties).length,bookGrade,bookLevel,bookQuote,bookStepQuote,bookStep,bookUpgrade,horseTier,horseStar,horseGate,horseQuote,horseStepQuote,horseStep,horseUpgrade,trainingAssign,trainingBuy,etchCount,etchBuy,etchQuote,etchChange,etchEquip,etchRemove,trainingModifiers,trainingCombat,trainingDaily:()=>structuredClone(trainingDaily()),trainingClaim,trainingCounts:()=>[MOBILE_BOOKS.length,MOBILE_HORSES.length,MOBILE_ETCH.length],childStart,childBirth,childCards,childGrowthBonus,childTrain,childReroll,childSecond,childGraduate,childNextPhase,childPromote,childSyncRoster,childSkillDescriptor,childAllowance,childSkills,childState:()=>structuredClone(childState()),mobileHeroRecord,mobileHeroQuality,mobileHeroNext,mobileHeroMaterialQuote,mobileHeroBuyMaterial,mobileHeroMaterialAvailable,mobileHeroSupplyPlan,mobileHeroClaimSupply,mobileHeroCanAwaken,mobileHeroAwaken,mobileHeroSkill,mobileHeroTroopAllowed,applyMobileTroopProfile,mobileTroopSourceId,mobileTroopProfile,mobileTroopRuntimeCoverage:()=>({...MOBILE_TROOP_RUNTIME_COVERAGE}),mobileTroopRuntimeProfileAudit,mobileEliteRuntimeAudit,mobileEliteForceCount:()=>MOBILE_ELITE_FORCES.size,mobileEliteRecord:id=>{const entry=MOBILE_ELITE_APPEARANCES.get(String(id));return entry?structuredClone({force:{id:entry.force.id,name:entry.force.name},appearance:entry.appearance,levelStats:MOBILE_ELITE.levelStats[String(id)],role:MOBILE_ELITE.runtimeAdapter.roleByAppearanceId[String(id)]}):null;},mobileEliteGate,mobileEliteConditionalBonuses,mobileElitePlan,wikiEliteApply,mobileEliteUpgradeQuote,mobileEliteLevel,mobileEliteSkillLevels,mobileEliteSkillQuote,mobileEliteUpgrade,mobileEliteSkillUpgrade,mobileEliteBuyMaterial,mobileEliteAssign,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteUnassign,mobileEliteAssigned,mobileEliteCanAssign,mobileEliteForceRole,mobileEliteAppearanceCount:()=>MOBILE_ELITE_APPEARANCES.size,mobileEliteInventoryCount,mobileTroopAssigned,mobileTraitChoose,mobileTraitChoice,mobileTraitFactors,mobileTraitSupported:()=>[...MOBILE_TRAIT_SUPPORTED],mobileTroopChoose,mobileTroopCanSelect,mobileTroopChoice,mobileTroopQuote,mobileTroopRecord:id=>structuredClone(MOBILE_TROOP_SELECTABLE.get(String(id))||null),mobileTroopCoefficients,mobileTroopPlayable:()=>MOBILE_TROOP_PLAYABLE.map(r=>r.id),mobileTroopCount:()=>Object.keys(MOBILE_TROOPS.units).length,mobileBuffCount:()=>Object.keys(MOBILE_BUFFS.records).length,mobileBuffSourceInfo:id=>({rule:MOBILE_SOURCE_STATUS_RULES[String(id)]||null,catalog:MOBILE_BUFFS.records?.[String(id)]||null}),credit,days:()=>dayId(),floor,descriptor,describeSkill:descriptor,skillAudit:mobileSkillAudit,mobileRepeatHit,mobilePassivePlan,mobilePassiveTargets,mobileHeroPassivePhase,mobileHeroPhasePassives,mobileHeroThreshold,mobileHeroThresholdCrosses,mobileHeroPassiveStackCount,mobileHeroReactiveDispatch,mobileApplyTurnPassives,mobileBookAction,mobileCampaignDrops:rollMobileCampaignDrops,family,tiers:()=>NL_C_TIER4.length,seals:()=>SEALS.length,sealCatalog:()=>structuredClone(SEALS),panels:()=>[campaignPanel(),heroPanel(),mobileTroopPanel(),mobileElitePanel(),troopPanel(),towerPanel(),sealPanel()]});
 })();
-if(window.__P2_ENABLE_QA__&&window.__NL_CONTENT_C_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({...window.__NL_CONTENT_C_QA__,nativeSkill:actor=>p2Skill(actor),perform:(...args)=>p2Perform(...args)});
+if(window.__P2_ENABLE_QA__&&window.__NL_CONTENT_C_QA__)window.__NL_CONTENT_C_QA__=Object.freeze({...window.__NL_CONTENT_C_QA__,nativeSkill:actor=>p2Skill(actor),perform:(...args)=>p2Perform(...args),r13SkillCensus:()=>{
+ const s=state(),ranks=s.mobileHeroRanks,floors=s.mobileHeroGrantFloors,rows=[];
+ try{
+  s.mobileHeroRanks={...ranks};s.mobileHeroGrantFloors={};
+  for(const id of Object.keys(HEROES)){
+   const rec=mobileHeroRecord(id),levels=(rec?.growth||[]).filter(r=>Number.isInteger(r.q)&&[r.lead,r.war,r.int].every(Number.isFinite));
+   if(!levels.length){rows.push({id,q:null,classification:'NO_SOURCE_GROWTH'});continue;}
+   for(const rank of levels){
+    s.mobileHeroRanks[id]=rank.q;const quality=mobileHeroQuality(id),d=mobileHeroSkill(id);
+    rows.push({id,sourceId:rec.id,q:rank.q,actual:quality?.growth?.q,sourceName:quality?.stage?.skill?.name||null,skill:d?.tag||null,kind:d?.kind||null,pattern:d?.pattern||null,mult:d?.mult??null,classification:d?.sourceSkillClassification||'NATIVE_COMPATIBILITY',adapter:d?.sourceR13Adapter||null,unresolved:d?.sourceR13Unresolved||[],applications:d?.sourceApplications?.map(x=>({id:x.sourceId,scope:x.scope,turns:x.turns}))||[],morale:d?.sourceMoraleEffects||[]});
+   }
+  }
+ }finally{s.mobileHeroRanks=ranks;s.mobileHeroGrantFloors=floors;}
+ return rows;
+}});
 // === end NL-CONTENT-C-V1 ===

@@ -229,12 +229,40 @@ with sync_playwright() as p:
          const duplicate=!api.sourceRecruit(id),exact=bought&&after.roster.includes(id)&&after.silver===before.silver-quote.silver&&receipts.length===1&&after.nlContentC.mobileHeroGrantFloors[id]>=6;
          const entitlement=!gate.voucherKey||after.nlContentC.mobileHeroVoucherClaims?.[gate.voucherKey]?.heroId===id;
          results.push({id,blocked,bought,duplicate,exact,entitlement,skill:skill?.tag||skill?.name||unit?.skill||null,pattern:skill?.pattern||null,coefficient:skill?.mult??null,nativeSkill:unit?.skill||null,sourceId:unit?.nlMobileHero?.sourceId||null,descriptorValid,sourceAdapter:!!sourceSkill});
+         if(['wiki-mobile-hero-133','mobile-vng-hero-3973'].includes(id)&&bought){
+           const fixture=structuredClone(after),lineup=[id,...fixture.roster.filter(x=>x!==id).slice(0,2)];
+           fixture.slots=[...lineup,...Array(9-lineup.length).fill(null)];
+           q.setGame(fixture);q.beginBattle(28,'campaign');const live=q.debugBattle();
+           if(!live||live.replay||live.finished)throw Error('R13 actual battle not started '+id);
+           live.next=Date.now()+999999;
+           const actor=live.p.find(u=>u.id===id);if(!actor)throw Error('R13 actor missing '+id);
+           actor.morale=100;
+           const allies=live.p.filter(u=>u.hp>0),enemies=live.e.filter(u=>u.hp>0);
+           allies.forEach((u,i)=>{u.hp=Math.max(1,Math.floor(u.maxHp*(.25+.15*i)));});
+           const weak=enemies.slice().sort((a,b)=>a.hp-b.hp||a.slot-b.slot).at(-1);
+           weak.hp=1;
+           const minSlot=enemies.slice().sort((a,b)=>a.hp-b.hp||a.slot-b.slot)[0].slot;
+           const before=live.events.length; c.perform(actor);const ev=live.events.at(-1);
+           const heals=(ev?.hits||[]).filter(h=>h.heal&&h.team==='p'&&h.amount>0);
+           const damage=(ev?.hits||[]).filter(h=>!h.heal&&h.team==='e'&&!h.mobileSourceReflected);
+           const actual=id==='wiki-mobile-hero-133'?heals.length>=2:damage[0]?.slot===minSlot;
+           results.at(-1).r13Battle={pass:!!actual&&live.events.length>before,mode:ev?.mode,heals:heals.map(h=>({slot:h.slot,amount:h.amount})),damage:damage.map(h=>({slot:h.slot,amount:h.amount})),morale:ev?.mobileSourceMoraleChanges||[],expectedEnemySlot:minSlot};
+           q.closeBattle('city');
+         }
+
        }
-       return {pass:ids.length===8&&results.every(r=>r.blocked&&r.bought&&r.duplicate&&r.exact&&r.entitlement&&r.descriptorValid&&r.skill&&r.nativeSkill&&r.sourceId),rows:results};
+       return {pass:ids.length===8&&results.every(r=>r.blocked&&r.bought&&r.duplicate&&r.exact&&r.entitlement&&r.descriptorValid&&r.skill&&r.nativeSkill&&r.sourceId&&(!['wiki-mobile-hero-133','mobile-vng-hero-3973'].includes(r.id)||r.r13Battle?.pass)),rows:results};
      }finally{q.setGame(base);}
    }""")
    print("R10_LEGENDARY_NATIVE "+json.dumps(row["r10Legendary"],ensure_ascii=False),flush=True)
    assert row["r10Legendary"]["pass"],row["r10Legendary"]
+   # R13: census every retained source quality, not just max-hero fixtures.
+   census=page.evaluate("()=>__NL_CONTENT_C_QA__.r13SkillCensus()")
+   (OUT/"R13-hero-skill-census.json").write_text(json.dumps(census,ensure_ascii=False))
+   target=[x for x in census if x.get("sourceId") in ("3775","3973")]
+   row["r13SkillCensus"]={"heroes":len({x["id"] for x in census}),"qualities":len(census),"fallback":sum(x["classification"]=="NATIVE_COMPATIBILITY" for x in census),"target":target}
+   print("R13_HERO_CENSUS "+json.dumps(row["r13SkillCensus"],ensure_ascii=False),flush=True)
+   assert len(target)>=5 and all(x["adapter"] for x in target),target
    row["freshState"]=state(page)
    shot(page,OUT/"professional-fresh-city.png")
    page.locator('.nav[data-tab="heroes"]:visible').first.click(timeout=15000)
