@@ -224,7 +224,7 @@ with sync_playwright() as p:
          q.setGame(next);const before=structuredClone(q.getGame()),quote=api.sourceQuote(id);
          const bought=quote?.ready===true&&api.sourceRecruit(id)===true,after=structuredClone(q.getGame());
          const receipts=after.nlClassicA.recruitReceipts.filter(x=>x.id===id);
-         const unit=bought?c.p2Unit(id,'p',0,1):null,sourceSkill=bought?c.mobileHeroSkill(id):null,skill=unit?p2Skill(unit):null;
+         const unit=bought?c.p2Unit(id,'p',0,1):null,sourceSkill=bought?c.mobileHeroSkill(id):null,skill=unit?c.nativeSkill(unit):null;
          const descriptorValid=!!skill&&typeof skill.pattern==='string'&&typeof skill.kind==='string'&&Number.isFinite(skill.mult)&&skill.mult>=0;
          const duplicate=!api.sourceRecruit(id),exact=bought&&after.roster.includes(id)&&after.silver===before.silver-quote.silver&&receipts.length===1&&after.nlContentC.mobileHeroGrantFloors[id]>=6;
          const entitlement=!gate.voucherKey||after.nlContentC.mobileHeroVoucherClaims?.[gate.voucherKey]?.heroId===id;

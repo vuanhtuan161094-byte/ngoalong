@@ -6,9 +6,12 @@ from playwright.sync_api import sync_playwright
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from functools import partial
-import json, shutil, tempfile
+import json, shutil, tempfile, os
 
 ROOT=Path(__file__).resolve().parents[1]
+SOURCE=Path(os.environ.get('NL_PROGRESSION_HTML',str(ROOT/'index.html'))).resolve()
+REPORT=Path(os.environ.get('NL_PROGRESSION_REPORT',str(ROOT/'qa'/'NL_PROGRESSION_90D.json'))).resolve()
+assert SOURCE.is_relative_to(ROOT), 'QA source must remain within repository'
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*args): pass
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT)))
@@ -46,12 +49,18 @@ DRIVER = r"""day=>{
               for(const b of city.view().buildings.filter(x=>x.level&&x.stock>0))
                 run('city-harvest',()=>city.act({kind:'harvest',id:b.id,actionId:'progression:'+day+':harvest:'+b.id}));
               for(let i=0;i<3&&a.taxRemaining()>0;i++)run('tax',()=>a.tax());
-              // Use the same source-aware route as the Tavern. Huang Zhong
-              // requires 700,000 prestige. Sun Liang is an early paid recruit.
+              // Preserve tutorial recruits, but do not depend on an early
+              // legendary hero now gated by R10. Choose legal affordable
+              // ordinary recruits until the existing five-slot team is filled.
               const tavern=window.__NL_UNIFIED_RECRUIT_QA__;
-              for(const id of ['zhao','wiki-mobile-hero-087'])if(!game.roster.includes(id)){
-                const row=tavern.rows().find(x=>x.id===id);
-                if(!row?.enabled)continue;
+              const available=tavern.rows().filter(x=>x.enabled&&!x.legendary&&
+                !window.__NL_MOBILE_RECRUIT__?.legendaryGate?.(game,x.id)&&
+                ['story','tavern','renown'].includes(x.method)&&
+                Number.isSafeInteger(x.silver)&&x.silver>=0&&affordable({silver:x.silver},buffer()));
+              available.sort((x,y)=>Number(y.id==='zhao')-Number(x.id==='zhao')||x.silver-y.silver||x.id.localeCompare(y.id));
+              for(const row of available){
+                if(game.slots.filter(Boolean).length>=5||game.roster.length>=5)break;
+                const id=row.id;if(game.roster.includes(id))continue;
                 const before=game.silver,ok=run('recruit',()=>tavern.recruit(id));
                 if(!ok||!game.roster.includes(id)||before-game.silver!==row.silver)throw Error('Recruit debit mismatch: '+id);
                 run('formation',()=>{window.__P3_QA__.assign('spear-van');return game.slots.includes(id);});
@@ -271,10 +280,10 @@ ANCHOR = "setInterval(tick,1000);setInterval(save,15000);window.addEventListener
 fixture_path = None
 CLOCK="""window.__P2_ENABLE_QA__=true;window.__NL_VIRTUAL_NOW__=Number(sessionStorage.getItem('nl-qa-virtual-clock'))||Date.now();const NativeDate=Date;window.Date=class extends NativeDate{constructor(...a){super(...(a.length?a:[window.__NL_VIRTUAL_NOW__]))}static now(){return window.__NL_VIRTUAL_NOW__}};"""
 try:
-    markup=(ROOT/'index.html').read_text(encoding='utf-8')
+    markup=SOURCE.read_text(encoding='utf-8')
     assert markup.count(ANCHOR)==1,'canonical outer runtime injection anchor drift'
     fixture=markup.replace(ANCHOR,'if(window.__P2_ENABLE_QA__)window.__NL_PROGRESSION_DAY__=('+DRIVER+');\n'+ANCHOR,1)
-    with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',suffix='.html',prefix='.nl-economy-90d-',dir=ROOT,delete=False) as stream:
+    with tempfile.NamedTemporaryFile(mode='w',encoding='utf-8',suffix='.html',prefix='.nl-economy-90d-',dir=SOURCE.parent,delete=False) as stream:
         stream.write(fixture)
         fixture_path=Path(stream.name)
     del fixture,markup
@@ -283,7 +292,7 @@ try:
         if shutil.which('chromium'): launch['executable_path']=shutil.which('chromium')
         browser=p.chromium.launch(**launch);ctx=browser.new_context(viewport={'width':1280,'height':720})
         ctx.add_init_script(CLOCK);page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
-        page.goto(f'http://127.0.0.1:{server.server_port}/{fixture_path.name}',wait_until='domcontentloaded',timeout=120000)
+        page.goto(f'http://127.0.0.1:{server.server_port}/{fixture_path.relative_to(ROOT).as_posix()}',wait_until='domcontentloaded',timeout=120000)
         assert page.evaluate("!!window.__NL_CONTENT_C_QA__ && !!window.__NL_HERO_SYSTEMS_QA__ && typeof window.__NL_PROGRESSION_DAY__==='function'")
         # The same native handlers used by the actual game. No setGame,
         # injected grants, forced victories, shortened build jobs or extra orders.
@@ -314,7 +323,8 @@ try:
         assert not errors,errors
         browser.close()
 finally:
-    (ROOT/'qa'/'NL_PROGRESSION_90D.json').write_text(json.dumps({'method':'earned-only native Chromium, 5-10 eligible battles plus at most 1 legacy battle/day; actual five-hero, city and advanced transactions; action-boundary wallet delta ledger (net per action)','rows':rows,'saveCheckpoints':reloads,'pageErrors':errors,'completedDays':len(rows),'checkpoints':[r for r in rows if r['day'] in (1,7,30,90)]},ensure_ascii=False,indent=2))
+    REPORT.parent.mkdir(parents=True,exist_ok=True)
+    REPORT.write_text(json.dumps({'method':'earned-only native Chromium, 5-10 eligible battles plus at most 1 legacy battle/day; actual five-hero, city and advanced transactions; action-boundary wallet delta ledger (net per action)','rows':rows,'saveCheckpoints':reloads,'pageErrors':errors,'completedDays':len(rows),'checkpoints':[r for r in rows if r['day'] in (1,7,30,90)]},ensure_ascii=False,indent=2))
     server.shutdown()
     server.server_close()
     if fixture_path is not None: fixture_path.unlink(missing_ok=True)

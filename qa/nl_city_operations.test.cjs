@@ -144,3 +144,24 @@ check('R11 local tax rollover, old UTC receipts, shared quota and rollback',()=>
  assert.equal(e.taxUsage(g,first).used,1,'clock rollback does not reopen quota');
  assert.equal(e.taxUsage(JSON.parse(JSON.stringify(g)),later).used,1,'Save v5 preserves tax usage');
 });
+
+check('R12 conflicting city receipt cannot report a different operation as paid',()=>{
+ const g=game(),s=g.nlCity,now=1000000;
+ s.levels.nl_city_residence=1;e.advance(g,now+3600000);
+ const id='r12-harvest',intent={kind:'harvest',id:'nl_city_residence',actionId:id,now:now+3600000};
+ assert.equal(e.act(g,intent).ok,true);
+ const after=JSON.stringify(g);
+ assert.equal(e.act(g,{...intent,now:intent.now+1}).duplicate,true);
+ assert.equal(e.act(g,{...intent,id:'nl_city_mill'}).code,'RECEIPT_CONFLICT');
+ assert.equal(e.act(g,{...intent,kind:'build'}).code,'RECEIPT_CONFLICT');
+ assert.equal(JSON.stringify(g),after);
+ const migrated=JSON.parse(after);delete migrated.nlCity.receiptIndex[id].intentKind;
+ assert.equal(e.act(migrated,intent).duplicate,true);
+ assert.equal(e.act(migrated,{...intent,id:'nl_city_mill'}).code,'RECEIPT_CONFLICT');
+ const h=game();h.nlCity.levels.nl_city_hunting=1;
+ const op={kind:'operate',id:'nl_city_hunting',operationId:'hunt',actionId:'r12-hunt',now};
+ assert.equal(e.act(h,op).ok,true);
+ const settled=JSON.stringify(h);
+ assert.equal(e.act(h,{...op,operationId:'different'}).code,'RECEIPT_CONFLICT');
+ assert.equal(JSON.stringify(h),settled);
+});

@@ -138,7 +138,7 @@
       return true;
     }
     function record(s,input,kind,details) {
-      const r=Object.assign({ok:true,kind,id:input.id,actionId:input.actionId,
+      const r=Object.assign({ok:true,kind,intentKind:input.kind,id:input.id,actionId:input.actionId,
         at:input.now,seq:++s.seq},details||{});
       s.receiptIndex[input.actionId]=clone(r); // Keep all IDs across Save roundtrips.
       s.receipts.push(r);
@@ -360,8 +360,17 @@
         ['__proto__','prototype','constructor'].includes(input.actionId)||!finiteInt(input.now))
         return error('INVALID_INTENT');
       const s=ensure(game,input.now);
-      if(Object.prototype.hasOwnProperty.call(s.receiptIndex,input.actionId))
-        return Object.assign({duplicate:true},clone(s.receiptIndex[input.actionId]));
+      if(Object.prototype.hasOwnProperty.call(s.receiptIndex,input.actionId)){
+        const prior=s.receiptIndex[input.actionId];
+        // Existing Save v5 nativeBuild receipts used kind=build. Infer their
+        // original intent without rewriting or discarding any paid receipt.
+        const priorKind=prior.intentKind||(prior.kind==='build'&&!refs.has(prior.id)?'nativeBuild':prior.kind);
+        const sameOperation=input.kind==='operate'?prior.operationId===input.operationId:
+          input.kind==='collect'?(!input.operationId||prior.operationId===input.operationId):true;
+        if(priorKind!==input.kind||prior.id!==input.id||!sameOperation)
+          return error('RECEIPT_CONFLICT');
+        return Object.assign({duplicate:true},clone(prior));
+      }
       if(input.now<s.lastAt)return error('CLOCK_ROLLBACK',{lastAt:s.lastAt});
       advance(game,input.now);
       if(input.kind==='build')return build(game,s,input);
