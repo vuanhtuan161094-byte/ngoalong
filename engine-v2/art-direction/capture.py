@@ -390,19 +390,26 @@ with sync_playwright() as p:
     assert toggle.get_attribute("aria-expanded")=="true" and page.locator(".city-visual").bounding_box()==map_box,key
     row["cityMapFirst"]["popups"][key]={"box":panel.bounding_box(),"mapUnchanged":True,"leafText":leaf_readout(page,'[data-nl-v3-role="'+role+'"]')}
     shot(page,OUT/("professional-city-popup-"+key+".png"))
+    assert panel.is_visible() and toggle.get_attribute("aria-expanded")=="true",("popup lost after capture",key)
     if key=="command":
      toggle.click(timeout=8000);panel.wait_for(state="hidden",timeout=8000)
    row["cityLeafText"]=leaf_readout(page,'[data-nl-v3-role=treasury]')
    more=page.locator('.nlux-city-income-more>summary:visible').first
-   if more.count():
-    more.click(timeout=8000)
-    page.locator('[data-nl-v3-role=treasury]').evaluate("e=>e.scrollTop=e.scrollHeight")
-    shot(page,OUT/"professional-city-income-detail.png")
-    row["cityExpandedLeafText"]=leaf_readout(page,'[data-nl-v3-role=treasury]')
-    more.click(timeout=8000)
-    page.locator('[data-nl-v3-role=treasury]').evaluate("e=>e.scrollTop=0")
+   more.wait_for(state="visible",timeout=8000)
+   more.click(timeout=8000)
+   page.locator('.nlux-city-income-more[open]').wait_for(state="visible",timeout=8000)
+   page.locator('[data-nl-v3-role=treasury]').evaluate("e=>e.scrollTop=e.scrollHeight")
+   shot(page,OUT/"professional-city-income-detail.png")
+   assert page.locator('.nlux-city-income-more[open]').is_visible()
+   row["cityExpandedLeafText"]=leaf_readout(page,'[data-nl-v3-role=treasury]')
+   more.click(timeout=8000)
+   page.locator('.nlux-city-income-more[open]').wait_for(state="hidden",timeout=8000)
+   page.locator('[data-nl-v3-role=treasury]').evaluate("e=>e.scrollTop=0")
    page.locator('[data-nl-city-popup-toggle="treasury"]').click(timeout=8000)
    page.locator('[data-nl-v3-role=treasury]').wait_for(state="hidden",timeout=8000)
+   assert page.locator('[data-nl-city-popup-toggle="treasury"]').get_attribute("aria-expanded")=="false"
+   assert page.locator(".city-visual").bounding_box()==map_box
+   row["cityMapFirst"]["treasuryClosure"]={"detailsOpened":True,"detailsClosed":True,"popupClosed":True,"mapUnchanged":True}
    page.locator('.city-visual [data-focus-building="palace"]').click(timeout=8000)
    detail=page.locator('[data-nl-v3-role="city-building-popup"]')
    detail.wait_for(state="visible",timeout=12000)

@@ -105,7 +105,54 @@ const nlPremiumSkin=(()=>{
   owned.add(node);
  };
  const all=(root,selector,groups,role)=>root.querySelectorAll(selector).forEach(n=>tag(n,groups,role));
- const clear=()=>{for(const node of owned){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}owned.clear();};
+ // Popup state belongs to the existing native presentation controller, not
+ // to a transient city DOM node. The native renderer can replace that node.
+ let cityPopup='',cityIncomeOpen=false,cityPopupEventsBound=false;
+ const cityMapRoot=()=>app.dataset.nlScreen==='city'&&app.dataset.nluxCityMode==='map'?document.querySelector('#view .rc-v3-city[data-nlux-city-design="r4"]:not(.nl-pane-hidden)'):null;
+ function syncCityPopup(root){
+  if(!root)return;
+  root.dataset.nlCityPopup=cityPopup;
+  for(const b of root.querySelectorAll(':scope>.nl-city-popup-dock button[data-nl-city-popup-toggle]')){
+   b.setAttribute('aria-expanded',String(b.dataset.nlCityPopupToggle===cityPopup));
+  }
+  const more=root.querySelector('.nlux-city-income-more');
+  if(more&&more.open!==cityIncomeOpen)more.open=cityIncomeOpen;
+ }
+ function setCityPopup(key,root){
+  cityPopup=key;
+  if(key!=='treasury')cityIncomeOpen=false;
+  syncCityPopup(root);
+ }
+ function bindCityPopupEvents(){
+  if(cityPopupEventsBound)return;
+  cityPopupEventsBound=true;
+  // Capture only our presentation controls on the persistent document.
+  // Native gameplay buttons and building hitboxes keep their existing handlers.
+  document.addEventListener('click',e=>{
+   const root=cityMapRoot();if(!root||!root.contains(e.target))return;
+   const toggle=e.target.closest('button[data-nl-city-popup-toggle]');
+   if(toggle&&root.contains(toggle)){
+    e.preventDefault();e.stopPropagation();
+    setCityPopup(cityPopup===toggle.dataset.nlCityPopupToggle?'':toggle.dataset.nlCityPopupToggle,root);
+    return;
+   }
+   const summary=e.target.closest('.nlux-city-income-more>summary');
+   if(summary&&cityPopup==='treasury'){
+    e.preventDefault();e.stopPropagation();
+    cityIncomeOpen=!cityIncomeOpen;syncCityPopup(root);
+    return;
+   }
+   if(e.target.closest('.city-visual'))setCityPopup('',root);
+  },true);
+  document.addEventListener('keydown',e=>{
+   const root=cityMapRoot();
+   if(e.key!=='Escape'||!root||!cityPopup)return;
+   const key=cityPopup;setCityPopup('',root);
+   root.querySelector('[data-nl-city-popup-toggle="'+key+'"]')?.focus();
+   e.preventDefault();e.stopPropagation();
+  },true);
+ }
+ const clear=()=>{cityPopup='';cityIncomeOpen=false;for(const node of owned){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}owned.clear();};
  function paintBattle(root){
   if(!root||!root.classList.contains('nl-side-battle-cards'))return;
   // Only existing HUD containers: NEVER own canvas, its wrapper geometry,
@@ -278,6 +325,7 @@ const nlPremiumSkin=(()=>{
   const previous=new Set(owned);owned.clear();
   const hero=document.querySelector('#view .nlh-root[data-premium-system="hero"][data-nlux-rebuild="heroes-r2"]:not(.nl-pane-hidden)');
   const city=app.dataset.nlScreen==='city'&&['map','context'].includes(app.dataset.nluxCityMode)?document.querySelector('#view .rc-v3-city[data-nlux-city-design="r4"]:not(.nl-pane-hidden)'):null;
+  if(app.dataset.nlScreen!=='city'||app.dataset.nluxCityMode!=='map'){cityPopup='';cityIncomeOpen=false;}
   const equipment=Array.from(document.querySelectorAll('#view .nli-panel[data-d09-armory]')).find(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0);
   const battleRoot=document.querySelector('#battle-mount .battle-window.nl-side-battle-cards');
   // Native shell is persistent across all routes, not only four pilots.
@@ -482,21 +530,12 @@ const nlPremiumSkin=(()=>{
      button.setAttribute('aria-controls','nl-city-popup-'+key);button.setAttribute('aria-expanded','false');dock.append(button);
     }
     city.append(dock);
-    const sync=key=>{
-     city.dataset.nlCityPopup=key;
-     for(const b of dock.querySelectorAll('button[data-nl-city-popup-toggle]'))b.setAttribute('aria-expanded',String(b.dataset.nlCityPopupToggle===key));
-    };
-    dock.addEventListener('click',e=>{
-     const b=e.target.closest('button[data-nl-city-popup-toggle]');if(!b)return;
-     sync(city.dataset.nlCityPopup===b.dataset.nlCityPopupToggle?'':b.dataset.nlCityPopupToggle);
-    });
-    city.addEventListener('click',e=>{if(e.target.closest('.city-visual'))sync('');},true);
-    city.addEventListener('keydown',e=>{if(e.key==='Escape'&&city.dataset.nlCityPopup){const key=city.dataset.nlCityPopup;sync('');dock.querySelector('[data-nl-city-popup-toggle="'+key+'"]')?.focus();e.stopPropagation();}});
    }
+   bindCityPopupEvents();
    tag(dock,'paint geometry text','city-popup-dock');
    all(dock,'button','paint geometry text','city-popup-toggle');
    for(const [key,panel] of Object.entries(panels))if(panel)panel.id='nl-city-popup-'+key;
-   if(app.dataset.nluxCityMode==='context'){city.dataset.nlCityPopup='';for(const b of dock.querySelectorAll('button'))b.setAttribute('aria-expanded','false');}
+   syncCityPopup(city);
   }
   for(const node of previous)if(!owned.has(node)&&node.isConnected){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}
   nlR4Gear.attach(document);
