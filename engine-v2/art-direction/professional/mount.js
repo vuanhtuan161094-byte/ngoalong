@@ -330,7 +330,7 @@ const nlPremiumSkin=(()=>{
   }
   if(battleRoot)paintBattle(battleRoot);
   if(hero){
-   tag(hero,'paint geometry text','hero');window.__NL_SPINE_HERO__?.mount(hero);
+   tag(hero,'paint geometry text','hero');
    all(hero,':scope>.rc-v3-system-dock','paint geometry text','hero-nav');
    all(hero,':scope>.rc-v3-hero-main','paint geometry','hero-main');
    all(hero,'.rc-v3-hero-artwell','paint geometry','artwell');

@@ -89,7 +89,7 @@ def pack_image(raw,meta,cell,normalize_soldier=False):
 # The source texture may contain rotated rectangles. Retain source logical
 # canvas and offsets, while reproducing the existing 128px layout normalized
 # to the actual drawing rectangle. No pixel resampling or new art in this pack.
-HD_EFFECT_IDS = ["TX_sf_0152","TX_hit_0152","TX_sf_0165","TX_hit_0165","TX_hit_0371","TX_hit_0129","TX_sf_0130","TX_tiebi_BUFF","TX_zhongdu_BUFF","TX_shiqi_BUFF","TX_juqi_BUFF","TX_sf_0122","TX_hit_0122","TX_skill_0015"]
+HD_EFFECT_IDS = ["TX_sf_0152","TX_hit_0152","TX_sf_0165","TX_hit_0165","TX_hit_0371","TX_hit_0129","TX_sf_0130","TX_tiebi_BUFF","TX_zhongdu_BUFF","TX_shiqi_BUFF","TX_juqi_BUFF","TX_sf_0122","TX_hit_0122","TX_skill_0015","TX_sf_0104","TX_sf_0106","TX_sf_0108","TX_sf_0111","TX_sf_0125","TX_sf_0138","TX_sf_0147","TX_sf_0154","TX_sf_0159","TX_sf_0371","TX_hit_0104","TX_hit_0106","TX_hit_0108","TX_hit_0109","TX_hit_0115","TX_hit_0118","TX_hit_0125","TX_hit_0138","TX_hit_0145","TX_hit_0146","TX_hit_0154","TX_hit_0157","TX_hit_0201","TX_hit_1082","TX_hit_1052","TX_hit1_0111","TX_hit_0057","TX_skill_0027"]
 def native_hd_effects(cache, registry, ids=HD_EFFECT_IDS):
     result={}
     for name in ids:

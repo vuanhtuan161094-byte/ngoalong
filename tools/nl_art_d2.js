@@ -81,7 +81,7 @@ for(const [id,a] of Object.entries(raster.privateWly2||{}))privateAtlases.set(id
 const wly2=raster.wly2||{},sourceTroops=wly2.soldiers||{},sourceEffects=wly2.effects||{};
 const nativeSourceVfx=/*NL_WLY2_VFX_MAPPING*/null;
 const nativeVfxFullscreen=new WeakMap();
-function nativeVfxPlan(ev){return nativeSourceVfx?.crosswalk?.[vfxKey(ev?.skill)]||null;}
+function nativeVfxPlan(ev){const key=vfxKey(ev?.skill);return nativeSourceVfx?.combatOnly?.adaptations?.[key]||nativeSourceVfx?.crosswalk?.[key]||null;}
 function nativeVfxPhase(ev,phase,kind,opts,timing){
  if(opts.cue)return null;const plan=nativeVfxPlan(ev);if(!plan||plan.review==='HOLD_VISUAL_MISMATCH')return null;
  const role=['heal','support'].includes(kind)?kind:'damage';
@@ -92,7 +92,7 @@ function nativeVfxPhase(ev,phase,kind,opts,timing){
  if(phase===1&&plan.cast&&sourceEffects[plan.cast.tx])return {...plan.cast,skillId:plan.id,clipT:timing.t};
  if(phase>=2){
   const impacts=plan.impacts.filter(x=>sourceEffects[x.tx]);
-  if(impacts.length){const t=timing.t*impacts.length,i=Math.min(impacts.length-1,Math.floor(t)),clip=impacts[i];return {...clip,skillId:plan.id,clipT:clamp(t-i,0,1)};}
+  if(impacts.length){const t=timing.t*impacts.length,i=Math.min(impacts.length-1,Math.floor(t)),clip=impacts[i];const full=!!clip.full&&(!clip.minTargets||opts.targets>=clip.minTargets);return {...clip,tx:!full&&clip.singleTx?clip.singleTx:clip.tx,full,skillId:plan.id,clipT:clamp(t-i,0,1)};}
  }
  return null;
 }
@@ -490,8 +490,8 @@ const fxStatus=Object.freeze({
 const extraFxIds=['TX_shifa_BUFF','TX_yayi_BUFF'];
 // R3: visually reviewed source motifs (nine sheets, CI #137).
 // These are original project presentation adaptations, not source skill-ID equivalences.
-const semanticProfiles=Object.freeze({"rage":["txf_96_2","TX_sf_0122","TX_hit_0122"],"fire":["txf_72_1","TX_skill_0027","TX_hit_1052"],"water":["txf_26_3","TX_skill_0019","TX_hit_0019"],"lightning":["txf_17_2","TX_sf_0138","TX_hit_1082"],"poison":["TX_sf_0147","txf_3_8","TX_hit_0147"],"heal":["txf_96_4","TX_hit_0107","TX_hit_0129"],"guard":["txf_0_10","TX_sf_0130","TX_hit_0130"],"strategy":["txf_6_3","TX_sf_0146","TX_hit_0146"],"curse":["TX_anji_BUFF","TX_sf_0020","TX_hit_0020"],"dragon":["txf_14_1","TX_skill_0015","TX_hit_0154"],"blade":["txf_0_1","TX_sf_0122","TX_hit_0152"],"arrow":["txf_16_9","TX_sf_0152","TX_hit_0157"],"charge":["txf_36_3","TX_sf_0108","TX_hit_0108"],"morale":["txf_0_0","TX_shiqi_BUFF","TX_shiqi_BUFF"]});
-const liveFxIds=new Set([...mappedFxIds,...extraFxIds,...Object.values(semanticProfiles).flat(),...Object.values(nativeSourceVfx?.crosswalk||{}).filter(x=>x.review!=='HOLD_VISUAL_MISMATCH').flatMap(r=>[r.cast,...r.impacts].filter(Boolean).map(x=>x.tx))]);
+const semanticProfiles=Object.freeze(nativeSourceVfx?.combatOnly?.profiles||{"rage":["txf_96_2","TX_sf_0122","TX_hit_0122"],"fire":["txf_72_1","TX_skill_0027","TX_hit_1052"],"water":["txf_26_3","TX_skill_0019","TX_hit_0019"],"lightning":["txf_17_2","TX_sf_0138","TX_hit_1082"],"poison":["TX_sf_0147","txf_3_8","TX_hit_0147"],"heal":["txf_96_4","TX_hit_0107","TX_hit_0129"],"guard":["txf_0_10","TX_sf_0130","TX_hit_0130"],"strategy":["txf_6_3","TX_sf_0146","TX_hit_0146"],"curse":["TX_anji_BUFF","TX_sf_0020","TX_hit_0020"],"dragon":["txf_14_1","TX_skill_0015","TX_hit_0154"],"blade":["txf_0_1","TX_sf_0122","TX_hit_0152"],"arrow":["txf_16_9","TX_sf_0152","TX_hit_0157"],"charge":["txf_36_3","TX_sf_0108","TX_hit_0108"],"morale":["txf_0_0","TX_shiqi_BUFF","TX_shiqi_BUFF"]});
+const liveFxIds=new Set([...mappedFxIds,...extraFxIds,...Object.values(semanticProfiles).flat(),...(nativeSourceVfx?.combatOnly?.selectedIds||[]),...Object.values(nativeSourceVfx?.crosswalk||{}).filter(x=>x.review!=='HOLD_VISUAL_MISMATCH').flatMap(r=>[r.cast,...r.impacts].filter(Boolean).map(x=>x.tx))]);
 const semanticCache=new WeakMap();
 function semanticProfile(ev,f,k){
  if(!ev?.skill)return null;
@@ -512,11 +512,12 @@ function semanticProfileRaw(ev,f,k){
  if(token('lôi|sấm|sét'))return 'lightning';
  if(token('băng|hàn|thủy|sóng'))return 'water';
  if(token('kịch độc|độc tố|độc công|độc khí|độc vụ|độc vũ|trúng độc|nhiễm độc|ôn dịch')||name==='độc')return 'poison';
- if(/thanh long|thiên long|ngân long|long ngâm|long kích/.test(name))return 'dragon';
- if(/thiết bích|hộ thể|hộ chủ|kim cương|phòng ngự/.test(name))return 'guard';
+ if(/thanh long|thiên long|ngân long|bạch long|đằng long|xích long|long ngâm|long kích|long uy/.test(name))return 'dragon';
+ if(/thiết bích|hộ thể|hộ chủ|thủ hộ|bảo hộ|kim cương|phòng ngự/.test(name))return 'guard';
  if(/hỗn loạn|nguyền|mê hoặc|ám chú/.test(name))return 'curse';
  if(/bát quái|kỳ môn|thiên cơ|mưu|trận pháp/.test(name))return 'strategy';
  if(k==='support'||(!k&&token('sĩ khí|cổ vũ|hiệu lệnh')))return 'morale';
+ if(token('tiễn|nỏ|xạ|thư kích|truy hồn'))return 'arrow';
  if(k==='magic')return 'strategy';
  if(f==='archer')return 'arrow';
  if(f==='cavalry')return 'charge';
@@ -539,8 +540,15 @@ const fxInventory=Object.freeze(Object.keys(sourceEffects).sort().map(id=>Object
 const nativeHdImages=new Map();
 function nativeHdImage(id){
  const hd=nativeSourceVfx?.hd?.[id];if(!hd)return null;
- if(!nativeHdImages.has(id))nativeHdImages.set(id,deferredImage('data:image/png;base64,'+hd.png));
- return requestImage(nativeHdImages.get(id));
+ let entry=nativeHdImages.get(id);
+ if(entry){nativeHdImages.delete(id);nativeHdImages.set(id,entry);return requestImage(entry.im);}
+ const bytes=(hd.sourceTexture?.[0]||2048)*(hd.sourceTexture?.[1]||2048)*4;
+ let held=[...nativeHdImages.values()].reduce((n,v)=>n+v.bytes,0);
+ while(nativeHdImages.size&&(nativeHdImages.size>=8||held+bytes>128*1024*1024)){
+   const key=nativeHdImages.keys().next().value;held-=nativeHdImages.get(key).bytes;nativeHdImages.delete(key);
+ }
+ entry={im:deferredImage('data:image/png;base64,'+hd.png),bytes};nativeHdImages.set(id,entry);
+ return requestImage(entry.im);
 }
 function atlasCel(ctx,id,a,i,x,y,w,h){
  if(!a||!Number.isInteger(i)||i<0||i>=a.frames)return false;
@@ -1294,6 +1302,7 @@ function paintSimpleSkill(ctx,ev,elapsed,phase,pos,profile,kind,opts={}){
  const timing=simpleTiming(elapsed,phase),signature=heroSpriteSignature(ev?.attacker?.id);
  const recovered=nativeVfxPhase(ev,phase,kind,opts,timing);
  const id=recovered?.tx||cue||semanticProfiles[profile][Math.min(phase,2)],a=sourceEffects[id];
+ if(phase===0&&opts.native&&!recovered){for(const next of semanticProfiles[profile].slice(1))if(sourceEffects[next]){atlasImage(next,sourceEffects[next]);nativeHdImage(next);}}
  const crowd=opts.targets>=4?.80:opts.targets>=2?.91:1,base=simpleVfxSizes[profile],size=Math.round((phase===0?Math.min(92,base):base)*crowd);
  let drawn=false,source=false,mark=false,index=-1;
  if(a){
@@ -1378,8 +1387,16 @@ function effects(ctx,u,now,pos,v){
     const end=coords(target);if(!end||!Number.isFinite(end.x))continue;
     const dx=end.x-pos.x,dy=end.y-pos.y,dist=Math.hypot(dx,dy)||1;
     const x=pos.x+dx*t,y=pos.y+dy*t-18-Math.sin(t*Math.PI)*18;
-    ctx.save();ctx.strokeStyle=kind==='magic'?'#c5e4ff':'#f5dfa0';ctx.lineWidth=1.8;ctx.globalAlpha=.8;
-    ctx.beginPath();ctx.moveTo(x-dx/dist*18,y-dy/dist*18);ctx.lineTo(x,y);ctx.stroke();ctx.restore();metrics.projectiles++;
+    const projectile=profile==='poison'?'txf_3_8':kind==='magic'?'TX_sf_0125':'TX_hit1_0111',atlas=sourceEffects[projectile];
+    let drawn=false;
+    if(atlas){const n=Math.min(atlas.frames-1,Math.floor(t*atlas.frames)),size=kind==='magic'?42:58;
+     ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(dy,dx)+(projectile==='TX_hit1_0111'?.35:0));ctx.globalAlpha=.88;
+     drawn=atlasCel(ctx,projectile,atlas,n,0,size*.5,size,size);ctx.restore();
+     if(drawn&&window.__P2_ENABLE_QA__){metrics.nativeProjectileDraws=(metrics.nativeProjectileDraws||0)+1;metrics.lastNativeProjectile={id:projectile,team:target.team,slot:target.slot};}
+    }
+    if(!drawn){ctx.save();ctx.strokeStyle=kind==='magic'?'#c5e4ff':'#f5dfa0';ctx.lineWidth=1.8;ctx.globalAlpha=.8;
+     ctx.beginPath();ctx.moveTo(x-dx/dist*18,y-dy/dist*18);ctx.lineTo(x,y);ctx.stroke();ctx.restore();}
+    metrics.projectiles++;
    }
   }
   return;
@@ -1859,8 +1876,8 @@ drawUnit=function(ctx,u,now){
 };
 if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
  nativeHdReady:ids=>ids.every(id=>ready(nativeHdImage(id))),
- nativeHdReceipt:()=>({assets:Object.keys(nativeSourceVfx?.hd||{}),draws:metrics.hdDraws||0,byId:{...metrics.hdById},last:metrics.lastHd||null}),
- nativeSourceVfx:()=>({counts:nativeSourceVfx?.counts||null,available:Object.values(nativeSourceVfx?.crosswalk||{}).flatMap(r=>[r.cast,...r.impacts]).filter(x=>x&&sourceEffects[x.tx]).length,draws:metrics.nativeSourceDraws||0,last:metrics.lastNativeSource||null,reviewed:Object.values(nativeSourceVfx?.crosswalk||{}).filter(x=>x.review!=='HOLD_VISUAL_MISMATCH').length,held:Object.values(nativeSourceVfx?.crosswalk||{}).filter(x=>x.review==='HOLD_VISUAL_MISMATCH').length}),
+ nativeHdReceipt:()=>({assets:Object.keys(nativeSourceVfx?.hd||{}),cacheEntries:nativeHdImages.size,cacheEstimatedBytes:[...nativeHdImages.values()].reduce((n,v)=>n+v.bytes,0),draws:metrics.hdDraws||0,byId:{...metrics.hdById},last:metrics.lastHd||null}),
+ nativeSourceVfx:()=>({counts:nativeSourceVfx?.counts||null,combatOnly:nativeSourceVfx?.combatOnly?.counts||null,projectileDraws:metrics.nativeProjectileDraws||0,lastProjectile:metrics.lastNativeProjectile||null,available:Object.values(nativeSourceVfx?.crosswalk||{}).flatMap(r=>[r.cast,...r.impacts]).filter(x=>x&&sourceEffects[x.tx]).length,draws:metrics.nativeSourceDraws||0,last:metrics.lastNativeSource||null,reviewed:Object.values(nativeSourceVfx?.crosswalk||{}).filter(x=>x.review!=='HOLD_VISUAL_MISMATCH').length,held:Object.values(nativeSourceVfx?.crosswalk||{}).filter(x=>x.review==='HOLD_VISUAL_MISMATCH').length}),
  castSheetReady:()=>{const s=skillStyle(battle?.current);return !!s&&ready(atlasImage("skill_"+s.bank,art6.fx[s.bank]))},
  ready:()=>{
   const images=[premiumImage,...sheets.values(),fx,p41,p5,...[...privateAtlases.values()].map(a=>a.im)].filter(Boolean);
