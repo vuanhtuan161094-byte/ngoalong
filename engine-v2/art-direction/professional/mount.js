@@ -336,7 +336,14 @@ const nlPremiumSkin=(()=>{
   if(hero||city||equipment||battleRoot)tag(view,'paint','view');
   if(city&&app.dataset.nluxCityMode==='context'){
    tag(view,'paint geometry','city-context-view');
-   tag(view.querySelector(':scope>#detail-building[data-nlux-city-context="1"]:not(.nl-pane-hidden)'),'paint geometry','city-building-popup');
+   const detail=view.querySelector(':scope>#detail-building[data-nlux-city-context="1"]:not(.nl-pane-hidden)');
+   tag(detail,'paint geometry','city-building-popup');
+   if(detail){
+    all(detail,'.nlux-city-context-head','paint','city-popup-head');
+    all(detail,'.nlux-city-context-layout>.rc-v3-building-detail','paint','city-popup-body');
+    all(detail,'.rc-v3-building-level-track,.rc-v3-building-resource','paint','city-popup-track');
+    all(detail,'.nlux-city-context-head .rc-v3-building-back','paint text','city-popup-back');
+   }
   }
   // Existing RC component IDs already identify these non-scene surfaces.
   // Share material only, never replace art-led stages or target maps.
@@ -511,6 +518,19 @@ const nlPremiumSkin=(()=>{
   if(city){
    tag(city,'paint geometry text','city');
    all(city,':scope>.rc-v3-city-panorama','paint geometry','panorama');
+   // Reuse the existing project chapter-02 landscape binding.
+   // Decorative layers do not participate in native gameplay or hit-testing.
+   const scene=city.querySelector('.city-visual');
+   const outskirts=window.__NL_F02_CHAPTER_ART__?.['chapter-02'];
+   if(scene&&outskirts){
+    const value='url("'+outskirts+'")';
+    if(scene.style.getPropertyValue('--nl-city-outskirts-art')!==value)scene.style.setProperty('--nl-city-outskirts-art',value);
+    for(const side of ['left','right']){
+     if(scene.querySelector(':scope>.nl-city-outskirts[data-side="'+side+'"]'))continue;
+     const wing=document.createElement('div');wing.className='nl-city-outskirts';wing.dataset.side=side;
+     wing.setAttribute('aria-hidden','true');scene.prepend(wing);
+    }
+   }
    all(city,':scope>.rc-v3-city-command','paint geometry text','treasury');
    all(city,':scope>.nlux-city-edge','paint geometry text','city-command');
    all(city,':scope>.nlux-city-guide-host','paint geometry text','guide-host');
