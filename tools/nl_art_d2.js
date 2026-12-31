@@ -88,7 +88,7 @@ function nativeVfxPhase(ev,phase,kind,opts,timing){
  if(plan.role&&plan.role!==role)return null;
  // Decode the selected native source clips during charge, before they are visible.
  // Keep every other atlas lazy and retain existing fallback on absent/late images.
- if(phase===0){for(const clip of [plan.cast,...plan.impacts])if(clip&&sourceEffects[clip.tx])atlasImage(clip.tx,sourceEffects[clip.tx]);return null;}
+ if(phase===0){for(const clip of [plan.cast,...plan.impacts])if(clip&&sourceEffects[clip.tx]){atlasImage(clip.tx,sourceEffects[clip.tx]);nativeHdImage(clip.tx);}return null;}
  if(phase===1&&plan.cast&&sourceEffects[plan.cast.tx])return {...plan.cast,skillId:plan.id,clipT:timing.t};
  if(phase>=2){
   const impacts=plan.impacts.filter(x=>sourceEffects[x.tx]);
@@ -536,7 +536,29 @@ const fxInventory=Object.freeze(Object.keys(sourceEffects).sort().map(id=>Object
  id,category:sourceClass(id),frames:sourceEffects[id].frames,cell:sourceEffects[id].cell
 })));
 // Mapped VFX atlases are requested by the existing phase renderer on demand.
-function atlasCel(ctx,id,a,i,x,y,w,h){if(!a||!Number.isInteger(i)||i<0||i>=a.frames)return false;const im=atlasImage(id,a);if(!ready(im))return false;ctx.drawImage(im,(i%a.cols)*a.cell,Math.floor(i/a.cols)*a.cell,a.cell,a.cell,x-w/2,y-h,w,h);return true;}
+const nativeHdImages=new Map();
+function nativeHdImage(id){
+ const hd=nativeSourceVfx?.hd?.[id];if(!hd)return null;
+ if(!nativeHdImages.has(id))nativeHdImages.set(id,deferredImage('data:image/png;base64,'+hd.png));
+ return requestImage(nativeHdImages.get(id));
+}
+function atlasCel(ctx,id,a,i,x,y,w,h){
+ if(!a||!Number.isInteger(i)||i<0||i>=a.frames)return false;
+ const hd=nativeSourceVfx?.hd?.[id],f=hd?.frames?.[i];
+ if(f&&hd.frames.length===a.frames){
+   const im=nativeHdImage(id);
+   if(ready(im)){
+     const [sx,sy,sw,sh]=f.rect,[dx,dy,dw,dh]=f.dst;
+     const left=x-w/2+dx*w,top=y-h+dy*h,width=dw*w,height=dh*h;
+     if(f.rotated){ctx.save();ctx.translate(left,top+height);ctx.rotate(-Math.PI/2);ctx.drawImage(im,sx,sy,sw,sh,0,0,height,width);ctx.restore();}
+     else ctx.drawImage(im,sx,sy,sw,sh,left,top,width,height);
+     if(window.__P2_ENABLE_QA__){metrics.hdDraws=(metrics.hdDraws||0)+1;(metrics.hdById??={})[id]=(metrics.hdById[id]||0)+1;metrics.lastHd={id,index:i,source:f.source,rect:f.rect};}
+     return true;
+   }
+ }
+ const im=atlasImage(id,a);if(!ready(im))return false;
+ ctx.drawImage(im,(i%a.cols)*a.cell,Math.floor(i/a.cols)*a.cell,a.cell,a.cell,x-w/2,y-h,w,h);return true;
+}
 const p41=deferredImage('data:image/webp;base64,'+raster.p41),p5=deferredImage('data:image/webp;base64,'+raster.p5);
 const families=['infantry','spear','cavalry','archer','strategist','support','drum'];
 const actions=['idle','attack','hit','skill','disappear'];
@@ -1836,6 +1858,8 @@ drawUnit=function(ctx,u,now){
  }finally{insideCombatPaint=false;}
 };
 if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
+ nativeHdReady:ids=>ids.every(id=>ready(nativeHdImage(id))),
+ nativeHdReceipt:()=>({assets:Object.keys(nativeSourceVfx?.hd||{}),draws:metrics.hdDraws||0,byId:{...metrics.hdById},last:metrics.lastHd||null}),
  nativeSourceVfx:()=>({counts:nativeSourceVfx?.counts||null,available:Object.values(nativeSourceVfx?.crosswalk||{}).flatMap(r=>[r.cast,...r.impacts]).filter(x=>x&&sourceEffects[x.tx]).length,draws:metrics.nativeSourceDraws||0,last:metrics.lastNativeSource||null,reviewed:Object.values(nativeSourceVfx?.crosswalk||{}).filter(x=>x.review!=='HOLD_VISUAL_MISMATCH').length,held:Object.values(nativeSourceVfx?.crosswalk||{}).filter(x=>x.review==='HOLD_VISUAL_MISMATCH').length}),
  castSheetReady:()=>{const s=skillStyle(battle?.current);return !!s&&ready(atlasImage("skill_"+s.bank,art6.fx[s.bank]))},
  ready:()=>{

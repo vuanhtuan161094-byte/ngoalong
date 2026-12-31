@@ -594,6 +594,8 @@ with sync_playwright() as p:
    # R19: use the already established native NPC Vô Song probe from
    # qa/nl_vfx_native_r1.py. No fabricated event, target or skill override.
    page.wait_for_function("__NL_ART_D2_QA__?.sourceReady()",timeout=30000)
+   page.wait_for_function("()=>__NL_ART_D2_QA__.nativeHdReady(['TX_sf_0152','TX_hit_0152'])",timeout=30000)
+   row["r20HdBefore"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeHdReceipt()")
    page.evaluate("""()=>{const q=__P2_QA__;q.closeBattle('city');}""")
    row["r19NativeAction"]=page.evaluate("""()=>{
      const q=__P2_QA__,c=__NL_CONTENT_C_QA__,a=__NL_ART_D2_QA__,probe=c.skillProbe('Vô Song');
@@ -620,6 +622,12 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT/"r19-native-vo-song.png"),timeout=30000)
     row["r19NativeDraw"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeSourceVfx()")
     print("R19_NATIVE_DRAW "+json.dumps(row["r19NativeDraw"],ensure_ascii=False),flush=True)
+    row["r20HdAfter"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeHdReceipt()")
+    print("R20_HD_NATIVE_DRAW "+json.dumps(row["r20HdAfter"],ensure_ascii=False),flush=True)
+    before=row["r20HdBefore"]["byId"].get("TX_hit_0152",0)
+    after=row["r20HdAfter"]["byId"].get("TX_hit_0152",0)
+    assert after>before,(before,after,row["r20HdAfter"])
+   assert not row["r19NativeAction"].get("error"),row["r19NativeAction"]
    # Receipt remains truthful if the optional source probe is unavailable;
    # the release gate continues to be the existing offline native journey.
 

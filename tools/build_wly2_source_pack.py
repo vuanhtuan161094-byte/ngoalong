@@ -84,6 +84,58 @@ def pack_image(raw,meta,cell,normalize_soldier=False):
     sheet.save(buf,format="WEBP",quality=85,method=4)
     return {"webp":base64.b64encode(buf.getvalue()).decode(),"cell":cell,"cols":cols,"frames":len(entries)},index
 
+
+# R20: read the exact retained source PNG, not a resized derivative.
+# The source texture may contain rotated rectangles. Retain source logical
+# canvas and offsets, while reproducing the existing 128px layout normalized
+# to the actual drawing rectangle. No pixel resampling or new art in this pack.
+HD_EFFECT_IDS = ["TX_sf_0152","TX_hit_0152","TX_sf_0165","TX_hit_0165","TX_hit_0371","TX_hit_0129","TX_sf_0130","TX_tiebi_BUFF","TX_zhongdu_BUFF","TX_shiqi_BUFF","TX_juqi_BUFF","TX_sf_0122","TX_hit_0122","TX_skill_0015"]
+def native_hd_effects(cache, registry, ids=HD_EFFECT_IDS):
+    result={}
+    for name in ids:
+        rel="project_wly2_lua_client/res/animation/effect/"+name
+        png=(cache/(rel+".png")).read_bytes()
+        plist=(cache/(rel+".plist")).read_bytes()
+        manifest=registry["assets"][name]
+        for raw,key in ((png,"png"),(plist,"plist")):
+            got=hashlib.sha1(("blob "+str(len(raw))+"\0").encode()+raw).hexdigest()
+            if got!=manifest[key]:raise ValueError("R20 source blob mismatch "+name+" "+key)
+        with Image.open(io.BytesIO(png)) as im:
+            width,height=im.size
+            im.verify()
+        meta=plistlib.loads(plist)["frames"]
+        frames=[]
+        for key in sorted(meta,key=natural):
+            m=meta[key]
+            x,y,_,_=nums(m["textureRect"])
+            tw,th=nums(m["spriteSize"])
+            fw,fh=nums(m["spriteSourceSize"])
+            ox,oy=nums(m["spriteOffset"])
+            rotated=bool(m["textureRotated"])
+            sw,sh=(th,tw) if rotated else (tw,th)
+            if min(tw,th,fw,fh)<=0 or x<0 or y<0 or x+sw>width or y+sh>height:
+                raise ValueError("R20 invalid source frame "+name+" "+key)
+            px=round((fw-tw)/2+ox);py=round((fh-th)/2-oy)
+            # Source packer aligned its thumbnail at bottom-center. Compute
+            # the same integer thumbnail size and placement using Pillow,
+            # without sampling any original pixels.
+            with Image.new("L",(fw,fh)) as logical:
+                logical.thumbnail((128,128),Image.Resampling.NEAREST)
+                lw,lh=logical.size
+            sx,sy=lw/fw,lh/fh
+            dx=((128-lw)//2+px*sx)/128;dy=(128-lh+py*sy)/128
+            dw=tw*sx/128;dh=th*sy/128
+            # Clip at original logical canvas exactly as the old paste did.
+            # All selected source cels should be contained; fail rather than
+            # silently change the authored geometry.
+            if px<0 or py<0 or px+tw>fw or py+th>fh:
+                raise ValueError("R20 source logical clipping requires explicit adapter "+name+" "+key)
+            frames.append({"key":key,"rect":[x,y,sw,sh],"rotated":rotated,"dst":[dx,dy,dw,dh],"source":[fw,fh,ox,oy,tw,th]})
+        result[name]={"png":base64.b64encode(png).decode(),"sha256":hashlib.sha256(png).hexdigest(),
+                      "sourceTexture":[width,height],"frames":frames,"sourceFrameMs":1000/12,
+                      "bytes":len(png),"classification":"EXACT_SOURCE_PNG_RECTANGLES"}
+    return result
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--cache",type=Path,required=True)
