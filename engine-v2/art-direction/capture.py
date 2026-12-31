@@ -611,6 +611,9 @@ with sync_playwright() as p:
    page.locator("#battle-canvas:visible").wait_for(timeout=30000)
    page.locator('[data-nl-v3-role="hud-commander"]:visible').first.wait_for(timeout=15000)
    shot(page,OUT/"professional-battle.png")
+   row["troopScaleOpening"]=page.evaluate("()=>__NL_ART_D2_QA__.troopScaleLockReceipt()")
+   assert row["troopScaleOpening"]["summary"]["selectable"]==225 and row["troopScaleOpening"]["summary"]["eliteAppearances"]==20,row["troopScaleOpening"]["summary"]
+
    row["nativeVfxSource"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeSourceVfx()")
    print("R18_VFX_RUNTIME_INDEX "+json.dumps(row["nativeVfxSource"],ensure_ascii=False),flush=True)
    assert row["nativeVfxSource"]["counts"]["skills"]==678 and row["nativeVfxSource"]["available"]>0,row["nativeVfxSource"]
@@ -697,6 +700,11 @@ with sync_playwright() as p:
 
    assert row["combatOnlyFinal"]["cacheEntries"]<=8,row["combatOnlyFinal"]
    assert not page.evaluate("()=>!!window.__NL_SPINE_HERO__"),"Spine must be excluded"
+   row["troopScaleRuntime"]=page.evaluate("()=>__NL_ART_D2_QA__.troopScaleLockReceipt()")
+   (OUT/"troop-scale-runtime.json").write_text(json.dumps(row["troopScaleRuntime"],ensure_ascii=False,indent=2))
+   print("TROOP_SCALE_LOCK_RUNTIME "+json.dumps({"summary":row["troopScaleRuntime"]["summary"],"draws":row["troopScaleRuntime"]["draws"],"poses":row["troopScaleRuntime"]["poses"]},ensure_ascii=False),flush=True)
+   assert row["troopScaleRuntime"]["draws"]["original"]+row["troopScaleRuntime"]["draws"]["premium"]+row["troopScaleRuntime"]["draws"]["source"]>0,row["troopScaleRuntime"]
+
 
    # Receipt remains truthful if the optional source probe is unavailable;
    # the release gate continues to be the existing offline native journey.
