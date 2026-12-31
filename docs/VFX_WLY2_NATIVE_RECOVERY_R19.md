@@ -1,0 +1,7 @@
+# R19 native source visual review
+
+Inherit R18 PASS CI 52890133593. All 265 packed effects / 4077 cels reviewed at their existing 128px (96px for one soldier) derivative resolution. Full original source is retained separately (Actions 45993026627 artifact 15195420383, 614 files). No asset regeneration or gameplay changes.
+
+{"skills":678,"tx":371,"buffs":97,"atlasPairs":264,"referencedEffectIds":255,"missingEffectIds":96,"matchedNames":204,"runtimeMapped":26,"exactIdImpact":1,"numberedCandidates":25,"reviewedCompatible":20,"heldVisual":6,"packedFrames":4077}
+
+GeneralEffectList and ItemEffectList are attribute UI tables. GeneralsModule consumes Spine idle hero portrait and effect IDs 900005/900006. GeneralExtractResult uses 900179/900180/900181 for card reveal; GeneralsUpAction uses 900077. SkillPopFull consumes Spine portrait idle, not combat damage. These are not proof of TXF-to-skill links. All TXF remains archived; no arbitrary combat bindings. Six visually inconsistent or ambiguous name adapters held; existing semantic fallback retained. Healing and morale use role-matched reviewed source atlas only. Exact source ID links stay archived-client scoped; source mapping candidates are not claimed modern exact mappings. The existing native P2 timeline is unchanged; multi-clip normalized frame ordering and lazy prefetch improved. Runtime capture uses existing Vô Song native NPC probe and same offline player delivery workflow. New Spine decode, audio integration, and full resolution repack not claimed.

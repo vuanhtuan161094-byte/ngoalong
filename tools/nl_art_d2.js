@@ -83,11 +83,16 @@ const nativeSourceVfx=/*NL_WLY2_VFX_MAPPING*/null;
 const nativeVfxFullscreen=new WeakMap();
 function nativeVfxPlan(ev){return nativeSourceVfx?.crosswalk?.[vfxKey(ev?.skill)]||null;}
 function nativeVfxPhase(ev,phase,kind,opts,timing){
- if(opts.cue)return null;const plan=nativeVfxPlan(ev);if(!plan)return null;
- if(phase===1&&plan.cast&&sourceEffects[plan.cast.tx])return {...plan.cast,skillId:plan.id};
- if(phase>=2&&!['heal','support'].includes(kind)){
+ if(opts.cue)return null;const plan=nativeVfxPlan(ev);if(!plan||plan.review==='HOLD_VISUAL_MISMATCH')return null;
+ const role=['heal','support'].includes(kind)?kind:'damage';
+ if(plan.role&&plan.role!==role)return null;
+ // Decode the selected native source clips during charge, before they are visible.
+ // Keep every other atlas lazy and retain existing fallback on absent/late images.
+ if(phase===0){for(const clip of [plan.cast,...plan.impacts])if(clip&&sourceEffects[clip.tx])atlasImage(clip.tx,sourceEffects[clip.tx]);return null;}
+ if(phase===1&&plan.cast&&sourceEffects[plan.cast.tx])return {...plan.cast,skillId:plan.id,clipT:timing.t};
+ if(phase>=2){
   const impacts=plan.impacts.filter(x=>sourceEffects[x.tx]);
-  if(impacts.length){const clip=impacts[Math.min(impacts.length-1,Math.floor(timing.t*impacts.length))];return {...clip,skillId:plan.id};}
+  if(impacts.length){const t=timing.t*impacts.length,i=Math.min(impacts.length-1,Math.floor(t)),clip=impacts[i];return {...clip,skillId:plan.id,clipT:clamp(t-i,0,1)};}
  }
  return null;
 }
@@ -486,7 +491,7 @@ const extraFxIds=['TX_shifa_BUFF','TX_yayi_BUFF'];
 // R3: visually reviewed source motifs (nine sheets, CI #137).
 // These are original project presentation adaptations, not source skill-ID equivalences.
 const semanticProfiles=Object.freeze({"rage":["txf_96_2","TX_sf_0122","TX_hit_0122"],"fire":["txf_72_1","TX_skill_0027","TX_hit_1052"],"water":["txf_26_3","TX_skill_0019","TX_hit_0019"],"lightning":["txf_17_2","TX_sf_0138","TX_hit_1082"],"poison":["TX_sf_0147","txf_3_8","TX_hit_0147"],"heal":["txf_96_4","TX_hit_0107","TX_hit_0129"],"guard":["txf_0_10","TX_sf_0130","TX_hit_0130"],"strategy":["txf_6_3","TX_sf_0146","TX_hit_0146"],"curse":["TX_anji_BUFF","TX_sf_0020","TX_hit_0020"],"dragon":["txf_14_1","TX_skill_0015","TX_hit_0154"],"blade":["txf_0_1","TX_sf_0122","TX_hit_0152"],"arrow":["txf_16_9","TX_sf_0152","TX_hit_0157"],"charge":["txf_36_3","TX_sf_0108","TX_hit_0108"],"morale":["txf_0_0","TX_shiqi_BUFF","TX_shiqi_BUFF"]});
-const liveFxIds=new Set([...mappedFxIds,...extraFxIds,...Object.values(semanticProfiles).flat()]);
+const liveFxIds=new Set([...mappedFxIds,...extraFxIds,...Object.values(semanticProfiles).flat(),...Object.values(nativeSourceVfx?.crosswalk||{}).filter(x=>x.review!=='HOLD_VISUAL_MISMATCH').flatMap(r=>[r.cast,...r.impacts].filter(Boolean).map(x=>x.tx))]);
 const semanticCache=new WeakMap();
 function semanticProfile(ev,f,k){
  if(!ev?.skill)return null;
@@ -1283,7 +1288,7 @@ function paintSimpleSkill(ctx,ev,elapsed,phase,pos,profile,kind,opts={}){
     const flip=ev?.attacker?.team==='e';
     ctx.translate(clamp(Number(flip?recovered.X2:recovered.X1)||0,-120,120)*.35,-clamp(Number(flip?recovered.Y2:recovered.Y1)||0,-160,160)*.35);
     if(recovered.isAdd===1)ctx.globalCompositeOperation='lighter';
-    index=Math.min(a.frames-1,Math.max(0,Math.floor(timing.t*(a.frames-1))));
+    index=Math.min(a.frames-1,Math.max(0,Math.floor((recovered.clipT??timing.t)*(a.frames-1))));
     if(recovered.full&&opts.native){
       if(nativeVfxFullscreen.get(ev)===elapsed){ctx.restore();return {drawn:true,source:false,mark:false,id,profile,index,size};}
       nativeVfxFullscreen.set(ev,elapsed);
@@ -1831,7 +1836,7 @@ drawUnit=function(ctx,u,now){
  }finally{insideCombatPaint=false;}
 };
 if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
- nativeSourceVfx:()=>({counts:nativeSourceVfx?.counts||null,available:Object.values(nativeSourceVfx?.crosswalk||{}).flatMap(r=>[r.cast,...r.impacts]).filter(x=>x&&sourceEffects[x.tx]).length,draws:metrics.nativeSourceDraws||0,last:metrics.lastNativeSource||null}),
+ nativeSourceVfx:()=>({counts:nativeSourceVfx?.counts||null,available:Object.values(nativeSourceVfx?.crosswalk||{}).flatMap(r=>[r.cast,...r.impacts]).filter(x=>x&&sourceEffects[x.tx]).length,draws:metrics.nativeSourceDraws||0,last:metrics.lastNativeSource||null,reviewed:Object.values(nativeSourceVfx?.crosswalk||{}).filter(x=>x.review!=='HOLD_VISUAL_MISMATCH').length,held:Object.values(nativeSourceVfx?.crosswalk||{}).filter(x=>x.review==='HOLD_VISUAL_MISMATCH').length}),
  castSheetReady:()=>{const s=skillStyle(battle?.current);return !!s&&ready(atlasImage("skill_"+s.bank,art6.fx[s.bank]))},
  ready:()=>{
   const images=[premiumImage,...sheets.values(),fx,p41,p5,...[...privateAtlases.values()].map(a=>a.im)].filter(Boolean);

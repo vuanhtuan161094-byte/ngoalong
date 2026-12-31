@@ -591,6 +591,38 @@ with sync_playwright() as p:
    page.wait_for_timeout(1200)
    row["nativeVfxDrawReceipt"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeSourceVfx()")
    print("R18_VFX_DRAW_RECEIPT "+json.dumps(row["nativeVfxDrawReceipt"],ensure_ascii=False),flush=True)
+   # R19: use the already established native NPC Vô Song probe from
+   # qa/nl_vfx_native_r1.py. No fabricated event, target or skill override.
+   page.wait_for_function("__NL_ART_D2_QA__?.sourceReady()",timeout=30000)
+   page.evaluate("""()=>{const q=__P2_QA__;q.closeBattle('city');}""")
+   row["r19NativeAction"]=page.evaluate("""()=>{
+     const q=__P2_QA__,c=__NL_CONTENT_C_QA__,a=__NL_ART_D2_QA__,probe=c.skillProbe('Vô Song');
+     if(!probe)return {error:'NO_SOURCE_PROBE'};
+     const g=structuredClone(q.getGame()),cleared={};
+     for(let i=1;i<=400;i++)for(const npc of c.map('wiki-map-'+i)?.npcs||[])if(npc.id!==probe.npcId)cleared[npc.id]=true;
+     g.nlContentC={...(g.nlContentC||{}),mobileCommanderLevel:1000,cleared};
+     g.cleared=[...new Set([...(g.cleared||[]),1])];g.nlClassicA={...(g.nlClassicA||{}),orders:10};
+     const lineup=(g.roster||[]).filter(id=>g.hero?.[id]).slice(0,3);
+     for(const id of lineup)g.hero[id].troops=Math.max(30,g.hero[id].troops||0);
+     g.slots=[...lineup,...Array(9-lineup.length).fill(null)];q.setGame(g);
+     if(!c.startNpc(probe.npcId))return {error:'NPC_START',npcId:probe.npcId};
+     const b=q.debugBattle(),actor=b?.e.find(u=>u.hp>0&&(u.skill==='Vô Song'||u.nlCDescriptor?.tag==='Vô Song'));
+     if(!actor)return {error:'MISSING_ACTOR',npcId:probe.npcId};
+     b.next=Date.now()+999999;b.speed=1;actor.morale=130;
+     const before=a.nativeSourceVfx().draws,n=b.events.length;c.perform(actor);b.next=Date.now()+999999;
+     const event=b.events.at(-1);
+     return {npcId:probe.npcId,actor:actor.id,skill:event?.skill||b.current?.skill,eventsBefore:n,eventsAfter:b.events.length,drawsBefore:before,targets:(event?.hits||[]).map(h=>({team:h.team,slot:h.slot,kind:h.kind,amount:h.amount})),save:q.getGame().version};
+   }""")
+   print("R19_NATIVE_ACTION "+json.dumps(row["r19NativeAction"],ensure_ascii=False),flush=True)
+   if not row["r19NativeAction"].get("error"):
+    page.locator("#battle-canvas:visible").wait_for(timeout=15000)
+    page.wait_for_timeout(650)
+    page.screenshot(path=str(OUT/"r19-native-vo-song.png"),timeout=30000)
+    row["r19NativeDraw"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeSourceVfx()")
+    print("R19_NATIVE_DRAW "+json.dumps(row["r19NativeDraw"],ensure_ascii=False),flush=True)
+   # Receipt remains truthful if the optional source probe is unavailable;
+   # the release gate continues to be the existing offline native journey.
+
    row["pageErrors"]=errs;row["assetErrors"]=bad
    row["offlineDelivery"]["externalRequests"]=external
    row["offlineDelivery"]["brokenVisibleImages"]=page.evaluate("""()=>[...document.images].filter(i=>i.getClientRects().length&&i.complete&&!i.naturalWidth&&i.getAttribute('src')).map(i=>i.src.slice(0,120))""")
