@@ -541,6 +541,26 @@ with sync_playwright() as p:
    assert row["equipment"]["slots"]==7 and row["equipment"]["owned"]=="inventory",row["equipment"]
    shot(page,OUT/"professional-equipment.png")
    page.wait_for_timeout(750)
+   # Actual native warehouse and three gem categories. No spending, no
+   # fake socket state. If the route is unavailable, report the blocker.
+   row["visualGemPreview"]={"status":"OPEN"}
+   try:
+    page.locator('[data-nlux-item-route="warehouse"]:visible').first.click(timeout=10000)
+    warehouse=page.locator('.nli-items-panel:visible').first
+    warehouse.wait_for(timeout=15000)
+    warehouse.locator('[data-nli-item-mode="shop"]').first.click(timeout=10000)
+    warehouse.locator('[data-nli-item-search]').first.fill("stone_1")
+    page.wait_for_function("()=>[...document.querySelectorAll('.nl-gem-visual')].some(e=>e.getClientRects().length)",timeout=15000)
+    row["visualGemPreview"]=page.evaluate("""()=>{
+     const panels=[...document.querySelectorAll('.nl-gem-visual')].filter(e=>e.getClientRects().length);
+     return {status:'CAPTURED',cards:panels.map(p=>({family:p.dataset.nlGem,text:p.innerText,icons:p.querySelectorAll('svg.nl-sem-icon').length,pips:p.querySelectorAll('.nl-gem-pips i').length,slots:p.querySelectorAll('.nl-gem-slot').length}))};
+    }""")
+    shot(page,OUT/"professional-gem-preview.png")
+   except Exception as e:
+    row["visualGemPreview"]={"status":"OPEN","error":str(e)}
+   print("VISUAL_GEM_PREVIEW "+json.dumps(row["visualGemPreview"],ensure_ascii=False),flush=True)
+   page.locator('.nav[data-tab="equipment"]:visible').first.click(timeout=10000)
+
    # Additional actual native routes, in the same full-options journey.
    # These are representative surfaces, not a claim of 43 contract closure.
    row["commercialRoutes"]={}

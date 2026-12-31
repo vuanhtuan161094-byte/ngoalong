@@ -1103,3 +1103,22 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .nl-battle-card-m
 #app#app#app#app .nl-gem-pips{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-top:7px}
 #app#app#app#app .nl-gem-pips i{height:4px;background:#4a424c;border-radius:2px}
 #app#app#app#app .nl-gem-pips i[data-filled="1"]{background:var(--gem)}
+
+/* Visual-equipment polish from actual 1280x720 evidence. Avoid narrow
+   vertical role strips and show currency/slot pictograms at reading size. */
+#app#app#app#app #view .nl-commercial-item-meta .nl-gear-role-strip,
+#app#app#app#app dialog .nl-commercial-item-meta .nl-gear-role-strip{
+ display:flex!important;flex:1 0 100%!important;width:100%!important;max-width:100%!important;
+ flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:4px!important;
+ padding:0!important;border:0!important;background:transparent!important;
+}
+#app#app#app#app .nl-gear-role-strip>span{
+ display:inline-flex!important;align-items:center!important;gap:3px!important;white-space:nowrap!important;
+ width:auto!important;max-width:none!important;flex:0 0 auto!important;font-size:10px!important;line-height:1.15!important;
+ padding:3px 5px!important;background:#1b1720!important;
+}
+#app#app#app#app .nl-gear-role-strip .nl-sem-icon{width:16px!important;height:16px!important;flex:0 0 16px!important;margin:0!important}
+#app#app#app#app .nli-tabs button[data-nli-tab]>.nl-sem-icon{width:15px;height:15px;flex-basis:15px;margin-right:3px}
+#app#app#app#app .d09-tile .nl-gear-sem{bottom:32px!important;padding:2px 3px!important}
+#app#app#app#app .d09-tile .nl-gear-sem .nl-sem-icon{width:15px!important;height:15px!important;flex-basis:15px!important}
+#app#app#app#app .d09-forge-lines [data-nl-visual-icon=jade]>.nl-sem-icon{width:22px;height:22px;flex-basis:22px}

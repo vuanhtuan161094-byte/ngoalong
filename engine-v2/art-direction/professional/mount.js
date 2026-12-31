@@ -168,6 +168,7 @@ const nlPremiumSkin=(()=>{
  artifact:['#c4e4aa','M12 2l8 7-8 13-8-13zM4 9h16M8 9l4 13 4-13'],
  silver:['#c4cfdf','M3 14l4-6h10l4 6-4 4H7zM3 14h18M9 8l3-3 3 3'],
  gold:['#f7ce72','M3 14l4-6h10l4 6-4 4H7zM3 14h18M9 8l3-3 3 3'],
+ jade:['#8de1b0','M12 2l8 6v8l-8 6-8-6V8zM4 8h16M8 8l4 14 4-14M12 2l-4 6 4 5 4-5z'],
  iron:['#b9c6cc','M3 8h18v8H3zM3 8l4-4h10l4 4M6 16v4h12v-4'],
  grain:['#e2ce92','M12 22V3M12 8C4 8 4 2 4 2c8 0 8 6 8 6M12 13c8 0 8-6 8-6-8 0-8 6-8 6M12 18c-8 0-8-6-8-6 8 0 8 6 8 6'],
  arrow:['#d6c7af','M3 12h18m-6-6 6 6-6 6'],
@@ -180,7 +181,7 @@ const nlPremiumSkin=(()=>{
  equip:['#e8c78b','M12 2l8 4v8l-8 8-8-8V6zM7 12l3 3 7-7']
  };
  const semKey={atk:'physical',catk:'tactic',matk:'strategy',int:'strategy',def:'tank',tdef:'tdef',mdef:'mdef',hp:'hp',crit:'critical',counter:'counter',dodge:'dodge',speed:'speed',accuracy:'accuracy',lifesteal:'lifesteal',heal:'heal',morale:'morale',weaponAtk:'weapon',horseAtk:'horse'};
- const semLabels={'Vật công':'physical','Pháp công':'tactic','Mưu công':'strategy','Vật phòng':'tank','Chiến phòng':'tdef','Mưu phòng':'mdef','Dẫn binh':'hp','Sinh lực':'hp','Bạo kích':'critical','Phản kích':'counter','Né tránh':'dodge','Tốc độ':'speed','Chính xác':'accuracy','Hút máu':'lifesteal','Sĩ khí':'morale','Trị liệu':'heal','Bạc':'silver','Vàng':'gold','Sắt':'iron','Lương':'grain','Vũ khí':'weapon','Giáp':'armor','Ngựa':'horse','Binh thư':'book','Áo choàng':'cloak','Thuẫn':'shield','Bảo vật':'artifact'};
+ const semLabels={'Vật công':'physical','Pháp công':'tactic','Mưu công':'strategy','Vật phòng':'tank','Chiến phòng':'tdef','Mưu phòng':'mdef','Dẫn binh':'hp','Sinh lực':'hp','Bạo kích':'critical','Phản kích':'counter','Né tránh':'dodge','Tốc độ':'speed','Chính xác':'accuracy','Hút máu':'lifesteal','Sĩ khí':'morale','Trị liệu':'heal','Bạc':'silver','Vàng':'gold','Tranh Ngọc':'jade','Tranh Long Ngọc':'jade','Ngọc':'jade','Sắt':'iron','Lương':'grain','Vũ khí':'weapon','Giáp':'armor','Ngựa':'horse','Binh thư':'book','Áo choàng':'cloak','Thuẫn':'shield','Bảo vật':'artifact'};
  const semAction={equip:'equip',unequip:'equip',reinforce:'forge',refine:'refine','mobile-refine':'refine','mobile-promote':'up',buy:'silver',sell:'silver',use:'equip'};
  function semIcon(key){
    const def=semPaths[key];if(!def)return null;
@@ -193,6 +194,7 @@ const nlPremiumSkin=(()=>{
    for(const el of root.querySelectorAll('[data-nl-stat-key]'))markIcon(el,semKey[el.dataset.nlStatKey]);
    for(const el of root.querySelectorAll('.d09-stat-sheet :is(section,details)>div>span:first-child,.d09-forge-lines>div>span:first-child,.nli-compare-grid>span,.nli-slot>span:first-of-type'))markIcon(el,semLabels[el.textContent.trim()]);
    for(const el of root.querySelectorAll('[data-nl-sem-key]'))markIcon(el,el.dataset.nlSemKey);
+   for(const b of root.querySelectorAll('button[data-nli-tab]'))markIcon(b,b.dataset.nliTab);
    for(const tile of root.querySelectorAll('.d09-tile[data-nl-visual-roles]')){
      const key=tile.dataset.nlArtKind,roles=tile.dataset.nlVisualRoles.split(' ').filter(Boolean);
      let tag=tile.querySelector(':scope>.nl-gear-sem');if(!tag){tag=document.createElement('span');tag.className='nl-gear-sem';tile.append(tag);}
@@ -200,10 +202,10 @@ const nlPremiumSkin=(()=>{
    }
    for(const card of root.querySelectorAll('.nli-gear[data-nl-visual-roles]')){
      const head=card.querySelector('.nl-commercial-item-meta');if(!head)continue;
-     const roles=card.dataset.nlVisualRoles.split(' ').filter(Boolean),key=card.dataset.nlArtKind;
-     const signature=[key,...roles].join('|');let group=head.querySelector('.nl-gear-role-strip');
+     const roles=card.dataset.nlVisualRoles.split(' ').filter(Boolean);
+     const signature=roles.join('|');let group=head.querySelector('.nl-gear-role-strip');
      if(!group){group=document.createElement('span');group.className='nl-gear-role-strip';head.append(group);}
-     if(group.dataset.signature!==signature){group.replaceChildren();for(const r of [key,...roles]){const icon=semIcon(r);if(icon){const wrap=document.createElement('span');wrap.title=Object.keys(semLabels).find(k=>semLabels[k]===r)||r;wrap.append(icon);group.append(wrap);}}group.dataset.signature=signature;}
+     if(group.dataset.signature!==signature){group.replaceChildren();for(const r of roles){const icon=semIcon(r);if(icon){const wrap=document.createElement('span');const label=({physical:'Vật công',tactic:'Pháp công',strategy:'Mưu công',tank:'Phòng thủ / Dẫn binh'})[r]||Object.keys(semLabels).find(k=>semLabels[k]===r)||r;wrap.title=label;wrap.append(icon,document.createTextNode(label));group.append(wrap);}}group.dataset.signature=signature;}
      for(const v of head.querySelectorAll('[data-kind=state]'))markIcon(v,head.dataset.state==='equipped'?'check':head.dataset.state==='locked'?'lock':'equip');
      for(const v of head.querySelectorAll('[data-kind=enhance]'))markIcon(v,'forge');
    }
