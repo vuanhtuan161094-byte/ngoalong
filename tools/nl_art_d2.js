@@ -79,6 +79,19 @@ const raster=__NL_D4_RASTER__;
 const privateAtlases=new Map();
 for(const [id,a] of Object.entries(raster.privateWly2||{}))privateAtlases.set(id,{...a,im:deferredImage('data:image/png;base64,'+a.png)});
 const wly2=raster.wly2||{},sourceTroops=wly2.soldiers||{},sourceEffects=wly2.effects||{};
+const nativeSourceVfx=/*NL_WLY2_VFX_MAPPING*/null;
+const nativeVfxFullscreen=new WeakMap();
+function nativeVfxPlan(ev){return nativeSourceVfx?.crosswalk?.[vfxKey(ev?.skill)]||null;}
+function nativeVfxPhase(ev,phase,kind,opts,timing){
+ if(opts.cue)return null;const plan=nativeVfxPlan(ev);if(!plan)return null;
+ if(phase===1&&plan.cast&&sourceEffects[plan.cast.tx])return {...plan.cast,skillId:plan.id};
+ if(phase>=2&&!['heal','support'].includes(kind)){
+  const impacts=plan.impacts.filter(x=>sourceEffects[x.tx]);
+  if(impacts.length){const clip=impacts[Math.min(impacts.length-1,Math.floor(timing.t*impacts.length))];return {...clip,skillId:plan.id};}
+ }
+ return null;
+}
+
 // Canonical source registry is immutable; avoid allocating its key array per coordinate.
 const sourceTroopCount=Object.keys(sourceTroops).length;
 const atlasImages=new Map();
@@ -1251,8 +1264,9 @@ function paintSimpleSkill(ctx,ev,elapsed,phase,pos,profile,kind,opts={}){
  if(phase<0||elapsed<0||elapsed>=940)return {drawn:false,source:false,mark:false,id:null};
  profile=simpleRoleProfile(profile,kind);
  const cue=phase>=2&&sourceEffects[opts.cue]?opts.cue:null;
- const id=cue||semanticProfiles[profile][Math.min(phase,2)],a=sourceEffects[id];
  const timing=simpleTiming(elapsed,phase),signature=heroSpriteSignature(ev?.attacker?.id);
+ const recovered=nativeVfxPhase(ev,phase,kind,opts,timing);
+ const id=recovered?.tx||cue||semanticProfiles[profile][Math.min(phase,2)],a=sourceEffects[id];
  const crowd=opts.targets>=4?.80:opts.targets>=2?.91:1,base=simpleVfxSizes[profile],size=Math.round((phase===0?Math.min(92,base):base)*crowd);
  let drawn=false,source=false,mark=false,index=-1;
  if(a){
@@ -1260,8 +1274,26 @@ function paintSimpleSkill(ctx,ev,elapsed,phase,pos,profile,kind,opts={}){
   index=Math.min(a.frames-1,Math.max(0,Math.floor(Math.pow(timing.t,curve)*(a.frames-1))));
   ctx.save();ctx.globalAlpha*=timing.alpha;ctx.translate(pos.x,pos.y+25);
   if(!cue&&['blade','rage','arrow','charge','dragon'].includes(profile)&&ev?.attacker?.team==='e')ctx.scale(-1,1);
-  const w=size*timing.scale;
-  source=atlasCel(ctx,id,a,index,0,0,w,w);ctx.restore();drawn=source;
+  let w=size*timing.scale;
+  if(recovered){
+    // Packed atlas uses normalized 128px cels. Translate original offsets
+    // to native squad scale; compress the original 12fps order into the
+    // existing P2 presentation window, not the combat clock.
+    w*=clamp(Number(recovered.scale)||1,.65,1.65);
+    const flip=ev?.attacker?.team==='e';
+    ctx.translate(clamp(Number(flip?recovered.X2:recovered.X1)||0,-120,120)*.35,-clamp(Number(flip?recovered.Y2:recovered.Y1)||0,-160,160)*.35);
+    if(recovered.isAdd===1)ctx.globalCompositeOperation='lighter';
+    index=Math.min(a.frames-1,Math.max(0,Math.floor(timing.t*(a.frames-1))));
+    if(recovered.full&&opts.native){
+      if(nativeVfxFullscreen.get(ev)===elapsed){ctx.restore();return {drawn:true,source:false,mark:false,id,profile,index,size};}
+      nativeVfxFullscreen.set(ev,elapsed);
+      ctx.restore();ctx.save();ctx.globalAlpha*=timing.alpha;
+      w=Math.min(ctx.canvas.width*.65,ctx.canvas.height*.86)*timing.scale;
+      source=atlasCel(ctx,id,a,index,ctx.canvas.width*.5,ctx.canvas.height*.5+w*.5,w,w);
+    }else source=atlasCel(ctx,id,a,index,0,0,w,w);
+  }else source=atlasCel(ctx,id,a,index,0,0,w,w);
+  ctx.restore();drawn=source;
+  if(source&&recovered&&opts.native&&window.__P2_ENABLE_QA__){metrics.nativeSourceDraws=(metrics.nativeSourceDraws||0)+1;metrics.lastNativeSource={skill:ev.skill,skillId:recovered.skillId,tx:id,classification:recovered.classification||'SOURCE_ID_LINK',phase,index};}
   if(source&&timing.alpha>.01&&window.__P2_ENABLE_QA__&&opts.native){
    metrics.sourceFx++;metrics.bySourceFx[id]=(metrics.bySourceFx[id]||0)+1;
    const label=['charge','release','contact','fade'][phase];
@@ -1273,7 +1305,7 @@ function paintSimpleSkill(ctx,ev,elapsed,phase,pos,profile,kind,opts={}){
  // mark. Existing named signature art is preferred over generic geometry.
  // Do not paint an attack mark over a pure heal or morale recipient.
  const style=ev&&skillStyle(ev);
- if(phase===1&&opts.mark!==false&&style&&!['heal','support'].includes(kind)){
+ if(phase===1&&!recovered&&opts.mark!==false&&style&&!['heal','support'].includes(kind)){
   const sig=art6.signatures?.[style.key],v={ev,elapsed,actor:true,hit:false};
   if(Number.isInteger(sig)){
    const a=art6.fx.SIG,w=68*timing.scale;
@@ -1799,6 +1831,7 @@ drawUnit=function(ctx,u,now){
  }finally{insideCombatPaint=false;}
 };
 if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
+ nativeSourceVfx:()=>({counts:nativeSourceVfx?.counts||null,available:Object.values(nativeSourceVfx?.crosswalk||{}).flatMap(r=>[r.cast,...r.impacts]).filter(x=>x&&sourceEffects[x.tx]).length,draws:metrics.nativeSourceDraws||0,last:metrics.lastNativeSource||null}),
  castSheetReady:()=>{const s=skillStyle(battle?.current);return !!s&&ready(atlasImage("skill_"+s.bank,art6.fx[s.bank]))},
  ready:()=>{
   const images=[premiumImage,...sheets.values(),fx,p41,p5,...[...privateAtlases.values()].map(a=>a.im)].filter(Boolean);

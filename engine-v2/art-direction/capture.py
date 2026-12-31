@@ -577,6 +577,10 @@ with sync_playwright() as p:
    page.locator("#battle-canvas:visible").wait_for(timeout=30000)
    page.locator('[data-nl-v3-role="hud-commander"]:visible').first.wait_for(timeout=15000)
    shot(page,OUT/"professional-battle.png")
+   row["nativeVfxSource"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeSourceVfx()")
+   print("R18_VFX_RUNTIME_INDEX "+json.dumps(row["nativeVfxSource"],ensure_ascii=False),flush=True)
+   assert row["nativeVfxSource"]["counts"]["skills"]==678 and row["nativeVfxSource"]["available"]>0,row["nativeVfxSource"]
+
    page.locator(".nl-battle-hero-side.ally .nl-battle-hero-tile[data-bt-key]").first.click()
    page.locator(".bt-unit-inspector:visible").wait_for(timeout=15000)
    row["battle"]={"fixture":opening,"inspector":page.locator(".bt-unit-inspector").inner_text(),"receipt":page.locator(".bt-action-receipt").inner_text(),"nativeCards":page.locator(".nl-battle-hero-tile").count(),"canvas":inspect(page,"#battle-canvas"),"ownedCanvas":page.locator("#battle-canvas").get_attribute("data-nl-v3-own")}
@@ -585,6 +589,8 @@ with sync_playwright() as p:
    shot(page,OUT/"professional-battle-inspector.png")
    row["battleLeafText"]=leaf_readout(page,'.nl-battle-hero-tile .nl-battle-card-value,.bt-unit-inspector[data-bt-pinned="true"]')
    page.wait_for_timeout(1200)
+   row["nativeVfxDrawReceipt"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeSourceVfx()")
+   print("R18_VFX_DRAW_RECEIPT "+json.dumps(row["nativeVfxDrawReceipt"],ensure_ascii=False),flush=True)
    row["pageErrors"]=errs;row["assetErrors"]=bad
    row["offlineDelivery"]["externalRequests"]=external
    row["offlineDelivery"]["brokenVisibleImages"]=page.evaluate("""()=>[...document.images].filter(i=>i.getClientRects().length&&i.complete&&!i.naturalWidth&&i.getAttribute('src')).map(i=>i.src.slice(0,120))""")
