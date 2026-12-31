@@ -277,7 +277,7 @@ const nlPremiumSkin=(()=>{
   if(!matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){clear();return;}
   const previous=new Set(owned);owned.clear();
   const hero=document.querySelector('#view .nlh-root[data-premium-system="hero"][data-nlux-rebuild="heroes-r2"]:not(.nl-pane-hidden)');
-  const city=app.dataset.nlScreen==='city'&&app.dataset.nluxCityMode==='map'?document.querySelector('#view .rc-v3-city[data-nlux-city-design="r4"]:not(.nl-pane-hidden)'):null;
+  const city=app.dataset.nlScreen==='city'&&['map','context'].includes(app.dataset.nluxCityMode)?document.querySelector('#view .rc-v3-city[data-nlux-city-design="r4"]:not(.nl-pane-hidden)'):null;
   const equipment=Array.from(document.querySelectorAll('#view .nli-panel[data-d09-armory]')).find(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0);
   const battleRoot=document.querySelector('#battle-mount .battle-window.nl-side-battle-cards');
   // Native shell is persistent across all routes, not only four pilots.
@@ -286,6 +286,10 @@ const nlPremiumSkin=(()=>{
   tag(app,'paint text','shell');
   const view=document.getElementById('view');semanticHierarchy(view);if(view)for(const panel of view.querySelectorAll('.nli-items-panel'))visualEquipment(panel);
   if(hero||city||equipment||battleRoot)tag(view,'paint','view');
+  if(city&&app.dataset.nluxCityMode==='context'){
+   tag(view,'paint geometry','city-context-view');
+   tag(view.querySelector(':scope>#detail-building[data-nlux-city-context="1"]:not(.nl-pane-hidden)'),'paint geometry','city-building-popup');
+  }
   // Existing RC component IDs already identify these non-scene surfaces.
   // Share material only, never replace art-led stages or target maps.
   if(view){
@@ -468,6 +472,31 @@ const nlPremiumSkin=(()=>{
    all(city,'.rc-v3-city-resources>header,.city-ux-income>div,.city-ux-tax>div,.city-ux-actions,.nlux-city-crest svg,.nlux-city-crest b,.nlux-city-crest small,.nlux-city-tasks>h4,.city-ux-services>h4,.nlux-city-income-more>summary,.nlux-city-daily>summary','paint geometry text','city-detail');
    all(city,'.rc-v3-city-command button:not([data-focus-building]),.nlux-city-edge button:not([data-focus-building])','paint geometry text','city-action');
    const guide=city.querySelector('#nl-player-guide');tag(guide,'paint text','guide');
+   // Popups reuse original action elements; opening them never reflows the map.
+   const panels={treasury:city.querySelector(':scope>.rc-v3-city-command'),command:city.querySelector(':scope>.nlux-city-edge')};
+   let dock=city.querySelector(':scope>.nl-city-popup-dock');
+   if(!dock){
+    dock=document.createElement('nav');dock.className='nl-city-popup-dock';dock.setAttribute('aria-label','Điều khiển thành trì');
+    for(const [key,label] of [['treasury','Ngân khố'],['command','Điều hành']]){
+     const button=document.createElement('button');button.type='button';button.dataset.nlCityPopupToggle=key;button.textContent=label;
+     button.setAttribute('aria-controls','nl-city-popup-'+key);button.setAttribute('aria-expanded','false');dock.append(button);
+    }
+    city.append(dock);
+    const sync=key=>{
+     city.dataset.nlCityPopup=key;
+     for(const b of dock.querySelectorAll('button[data-nl-city-popup-toggle]'))b.setAttribute('aria-expanded',String(b.dataset.nlCityPopupToggle===key));
+    };
+    dock.addEventListener('click',e=>{
+     const b=e.target.closest('button[data-nl-city-popup-toggle]');if(!b)return;
+     sync(city.dataset.nlCityPopup===b.dataset.nlCityPopupToggle?'':b.dataset.nlCityPopupToggle);
+    });
+    city.addEventListener('click',e=>{if(e.target.closest('.city-visual'))sync('');},true);
+    city.addEventListener('keydown',e=>{if(e.key==='Escape'&&city.dataset.nlCityPopup){const key=city.dataset.nlCityPopup;sync('');dock.querySelector('[data-nl-city-popup-toggle="'+key+'"]')?.focus();e.stopPropagation();}});
+   }
+   tag(dock,'paint geometry text','city-popup-dock');
+   all(dock,'button','paint geometry text','city-popup-toggle');
+   for(const [key,panel] of Object.entries(panels))if(panel)panel.id='nl-city-popup-'+key;
+   if(app.dataset.nluxCityMode==='context'){city.dataset.nlCityPopup='';for(const b of dock.querySelectorAll('button'))b.setAttribute('aria-expanded','false');}
   }
   for(const node of previous)if(!owned.has(node)&&node.isConnected){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}
   nlR4Gear.attach(document);

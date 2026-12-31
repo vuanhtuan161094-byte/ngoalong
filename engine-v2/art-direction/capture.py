@@ -377,9 +377,22 @@ with sync_playwright() as p:
    row["city"]={"map":inspect(page,".city-visual"),"hotspots":page.locator(".city-visual [data-e04-hotspot]").count(),"hitTargets":page.evaluate("""()=>[...document.querySelectorAll('.city-visual [data-e04-hotspot]')].map(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {id:n.dataset.focusBuilding,clickable:hit?.closest('[data-focus-building]')===n}})""")}
    row["before"]=state(page)
    if city_ok:shot(page,OUT/(label+"-city.png"))
-   row["cityLeafText"]=leaf_readout(page,'[data-nl-v3-role=treasury],[data-nl-v3-role=city-command]')
    native_tip(page,row,"city-building",page.locator('.city-visual [data-e04-hotspot]:visible').first,"#nl-war-ui-tooltip",())
    native_tip(page,row,"resource",page.locator('#app>.topbar .res:visible').first,"#nl-war-ui-tooltip",("Hiện có",),True)
+   map_box=page.locator(".city-visual").bounding_box()
+   assert map_box["width"]>=1100,map_box
+   row["cityMapFirst"]={"map":map_box,"popups":{}}
+   for key,role in (("command","city-command"),("treasury","treasury")):
+    panel=page.locator('[data-nl-v3-role="'+role+'"]')
+    toggle=page.locator('[data-nl-city-popup-toggle="'+key+'"]')
+    assert not panel.is_visible(),key
+    toggle.click(timeout=8000);panel.wait_for(state="visible",timeout=8000)
+    assert toggle.get_attribute("aria-expanded")=="true" and page.locator(".city-visual").bounding_box()==map_box,key
+    row["cityMapFirst"]["popups"][key]={"box":panel.bounding_box(),"mapUnchanged":True,"leafText":leaf_readout(page,'[data-nl-v3-role="'+role+'"]')}
+    shot(page,OUT/("professional-city-popup-"+key+".png"))
+    if key=="command":
+     toggle.click(timeout=8000);panel.wait_for(state="hidden",timeout=8000)
+   row["cityLeafText"]=leaf_readout(page,'[data-nl-v3-role=treasury]')
    more=page.locator('.nlux-city-income-more>summary:visible').first
    if more.count():
     more.click(timeout=8000)
@@ -388,6 +401,18 @@ with sync_playwright() as p:
     row["cityExpandedLeafText"]=leaf_readout(page,'[data-nl-v3-role=treasury]')
     more.click(timeout=8000)
     page.locator('[data-nl-v3-role=treasury]').evaluate("e=>e.scrollTop=0")
+   page.locator('[data-nl-city-popup-toggle="treasury"]').click(timeout=8000)
+   page.locator('[data-nl-v3-role=treasury]').wait_for(state="hidden",timeout=8000)
+   page.locator('.city-visual [data-focus-building="palace"]').click(timeout=8000)
+   detail=page.locator('[data-nl-v3-role="city-building-popup"]')
+   detail.wait_for(state="visible",timeout=12000)
+   context_map=page.locator(".city-visual").bounding_box()
+   assert context_map["width"]>=map_box["width"]-2,context_map
+   row["cityMapFirst"]["building"]={"map":context_map,"popup":detail.bounding_box(),"nativeAction":True}
+   shot(page,OUT/"professional-city-popup-building.png")
+   detail.locator('.rc-v3-building-back:visible').first.click(timeout=8000)
+   page.wait_for_function("()=>document.getElementById('app')?.dataset.nluxCityMode==='map'",timeout=12000)
+   assert page.locator(".city-visual").bounding_box()["width"]>=map_box["width"]-2
    page.locator('.nav[data-tab="heroes"]:visible').first.click(timeout=15000)
    hero=page.locator('.nlh-root[data-premium-system="hero"]:visible');hero.wait_for(timeout=30000)
    hero.locator('.rc-v3-hero-artwell .nlh-hero-art img.nlh-character:visible').first.wait_for(timeout=30000)

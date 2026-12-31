@@ -3,10 +3,10 @@
    No specificity escalation; the existing ownership compiler excludes retired
    geometry, paint and typography only on the exact owned subjects. */
 [data-nl-v3-role=city] {
-  display:grid; grid-template-areas:"scene treasury" "scene command" "guide guide";
-  grid-template-columns:minmax(0,1fr) 304px;
-  grid-template-rows:216px minmax(0,1fr) 42px;
-  gap:0 8px; padding:5px 8px; width:100%; height:100%;
+  position:relative; display:grid; grid-template-areas:"scene scene" "guide controls";
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:minmax(0,1fr) 42px;
+  gap:0 6px; padding:5px 8px; width:100%; height:100%;
   min-width:0; min-height:0; box-sizing:border-box; overflow:hidden;
   background:transparent; border:0; color:var(--ui-text); font:13px/1.35 var(--ui-body);
 }
@@ -21,14 +21,47 @@
   border-image:var(--imperial-edge) 40 stretch; pointer-events:none; z-index:15;
 }
 [data-nl-v3-role=city] :is([data-nl-v3-role=treasury],[data-nl-v3-role=city-command]) {
-  display:flex; flex-direction:column; gap:5px; padding:7px 10px;
-  width:100%; height:100%; min-width:0; min-height:0; box-sizing:border-box;
+  position:absolute; right:12px; bottom:49px; z-index:25;
+  display:none; flex-direction:column; gap:5px; padding:10px 12px;
+  width:320px; height:auto; max-height:calc(100% - 65px); min-width:0; min-height:0; box-sizing:border-box;
   overflow:auto; scrollbar-width:thin; scrollbar-color:#9c754a #25191d;
   background:linear-gradient(100deg,#1a10146b,#22181bb8),var(--imperial-lacquer) center/100% 100% no-repeat,#2c1c20;
   color:#f0dec0; border:1px solid #9f794d;
 }
-[data-nl-v3-role=city] [data-nl-v3-role=treasury]{grid-area:treasury;border-bottom:0;border-radius:3px 3px 0 0}
-[data-nl-v3-role=city] [data-nl-v3-role=city-command]{grid-area:command;border-top:1px solid #ae885b;border-radius:0 0 3px 3px}
+[data-nl-v3-role=city] :is([data-nl-v3-role=treasury],[data-nl-v3-role=city-command]){
+ border-radius:4px;border:1px solid #c3985e;box-shadow:0 8px 24px #11070bcc;
+}
+[data-nl-v3-role=city][data-nl-city-popup=treasury] [data-nl-v3-role=treasury],
+[data-nl-v3-role=city][data-nl-city-popup=command] [data-nl-v3-role=city-command]{display:flex}
+.nl-city-popup-dock{display:none}
+[data-nl-v3-role=city]>.nl-city-popup-dock{
+ grid-area:controls;display:flex;align-items:stretch;gap:4px;margin-top:4px;
+ position:relative;z-index:16;min-width:0;
+}
+[data-nl-v3-role=city]>.nl-city-popup-dock>button{
+ min-height:34px;min-width:100px;padding:4px 10px;box-sizing:border-box;
+ background:var(--imperial-plaque) center/100% 100% no-repeat,#4c2a27;
+ border:1px solid #a98555;border-radius:3px;color:#f6dfb1;
+ font:600 12px/1.2 var(--ui-body);cursor:pointer;
+}
+[data-nl-v3-role=city]>.nl-city-popup-dock>button[aria-expanded=true]{outline:1px solid #f5d69b;filter:brightness(1.2)}
+[data-nl-v3-role=city]>.nl-city-popup-dock>button:focus-visible{outline:2px solid #f5d69b;outline-offset:-2px}
+[data-nl-v3-role=city-context-view]{
+ position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);
+ flex:1 1 auto;height:0;min-height:0;min-width:0;max-height:none;
+ overflow:hidden;padding:2px 4px;margin:0;box-sizing:border-box;
+}
+[data-nl-v3-role=city-context-view]>[data-nl-v3-role=city]{grid-area:1/1}
+[data-nl-v3-role=city-context-view]>[data-nl-v3-role=city-building-popup]{
+ position:absolute;inset:8px 14px 48px auto;z-index:35;
+ display:flex;flex-direction:column;width:min(400px,36%);height:auto;
+ min-width:0;min-height:0;max-height:calc(100% - 56px);overflow:hidden;
+ margin:0;transform:none;box-sizing:border-box;
+ background:#2c2024;border:1px solid #c3985e;border-radius:4px;
+ box-shadow:0 8px 24px #11070bcc;
+}
+[data-nl-v3-role=city-context-view] .nl-city-popup-dock{visibility:hidden}
+
 [data-nl-v3-role=city] [data-nl-v3-role=city-block]{background:transparent;border:0;box-shadow:none;color:#f0dec0;min-width:0}
 [data-nl-v3-role=city] :is(.rc-v3-city-resources,.city-ux-services){display:flex;flex-direction:column;gap:4px;margin:0;padding:0;min-width:0;min-height:0}
 [data-nl-v3-role=city] :is(.rc-v3-city-resources>header,.nlux-city-tasks>h4,.city-ux-services>h4){
