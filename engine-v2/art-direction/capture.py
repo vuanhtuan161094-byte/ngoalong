@@ -301,8 +301,13 @@ with sync_playwright() as p:
    }""")
    print("R14_ELITE_NATIVE "+json.dumps(row["r14EliteNative"],ensure_ascii=False),flush=True)
    assert row["r14EliteNative"]["pass"],row["r14EliteNative"]
+   page.locator('.nav[data-tab="city"]:visible').first.click(timeout=15000)
+   page.wait_for_function("()=>document.getElementById('app')?.dataset.nlScreen==='city' && document.querySelectorAll('.city-visual [data-e04-hotspot]').length===11",timeout=30000)
+   page.locator('[data-nl-v3-role="city"]:visible').wait_for(timeout=15000)
    row["freshState"]=state(page)
    shot(page,OUT/"professional-fresh-city.png")
+   row["freshCity"]= {"route":page.locator("#app").get_attribute("data-nl-screen"),"map":inspect(page,".city-visual"),"hotspots":page.locator(".city-visual [data-e04-hotspot]").count(),"hitTargets":page.evaluate("""()=>[...document.querySelectorAll('.city-visual [data-e04-hotspot]')].map(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {id:n.dataset.focusBuilding,clickable:hit?.closest('[data-focus-building]')===n}})""")}
+   assert row["freshCity"]["route"]=="city" and row["freshCity"]["hotspots"]==11 and all(x["clickable"] for x in row["freshCity"]["hitTargets"]),row["freshCity"]
    page.locator('.nav[data-tab="heroes"]:visible').first.click(timeout=15000)
    page.locator('.nlh-root[data-premium-system="hero"]:visible').first.wait_for(timeout=15000)
    shot(page,OUT/"professional-fresh-hero.png")
