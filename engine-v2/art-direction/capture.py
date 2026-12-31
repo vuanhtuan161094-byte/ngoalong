@@ -316,9 +316,18 @@ with sync_playwright() as p:
    })"""
    page.locator('#rc-bottom-dock .nav[data-tab="quests"]:visible').first.click(timeout=15000)
    page.wait_for_function("()=>document.querySelectorAll('.rc-v3-quest-task [data-claim]').length===6 && !!document.querySelector('.nl-commercial-quest-go')",timeout=12000)
-   row["freshQuestGeometry"]=page.evaluate(quest_geometry)
    shot(page,OUT/"professional-fresh-quests.png")
+   row["freshQuestGeometry"]=page.evaluate(quest_geometry)
    assert len(row["freshQuestGeometry"])==6 and all(t["buttons"] and all(b["inside"] for b in t["buttons"]) for t in row["freshQuestGeometry"]),row["freshQuestGeometry"]
+   row["freshQuestNavigation"]=[]
+   for task_id,dest in (("upgrade","city"),("research","tech"),("train","heroes"),("enlist","barracks"),("battle","campaign"),("patrol","world")):
+    task=page.locator('.rc-v3-quest-task[data-rc-quest-task="'+task_id+'"]')
+    assert task.locator('[data-claim]').is_disabled(),task_id
+    task.locator('.nl-commercial-quest-go').click(timeout=10000)
+    page.wait_for_function("r=>document.getElementById('app')?.dataset.nlScreen===r",arg=dest,timeout=12000)
+    row["freshQuestNavigation"].append({"task":task_id,"route":dest,"claimDisabled":True})
+    page.locator('#rc-bottom-dock .nav[data-tab="quests"]:visible').first.click(timeout=10000)
+    page.wait_for_function("()=>document.getElementById('app')?.dataset.nlScreen==='quests' && document.querySelectorAll('.nl-commercial-quest-go').length===6",timeout=12000)
    page.locator('.nav[data-tab="city"]:visible').first.click(timeout=15000)
    row["fullFixture"]=full_fixture(page)
    assert row["fullFixture"]["audit"]["valid"],row["fullFixture"]["audit"]
@@ -598,8 +607,8 @@ with sync_playwright() as p:
      if route=="quests":
       row["finalQuestGuides"]=page.evaluate("""()=>[...document.querySelectorAll('.rc-v3-quest-task')].map(t=>({id:t.dataset.rcQuestTask,guide:t.querySelector('.nl-commercial-quest-go')?.textContent||null,route:t.querySelector('.nl-commercial-quest-go')?.dataset.route||null,claim:!!t.querySelector('[data-claim]')}))""")
       print("FINAL_QUEST_GUIDANCE "+json.dumps(row["finalQuestGuides"],ensure_ascii=False),flush=True)
-      row["fullQuestGeometry"]=page.evaluate(quest_geometry)
       shot(page,OUT/"professional-route-quests.png")
+      row["fullQuestGeometry"]=page.evaluate(quest_geometry)
       assert len(row["fullQuestGeometry"])==6 and all(t["buttons"] and all(b["inside"] for b in t["buttons"]) for t in row["fullQuestGeometry"]),row["fullQuestGeometry"]
      shot(page,OUT/("professional-route-"+route+".png"))
      row["commercialRoutes"][route]=page.evaluate("""()=>{
