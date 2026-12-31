@@ -433,6 +433,7 @@ with sync_playwright() as p:
      return {tiles:tiles.length,qualityLabels:tiles.filter(t=>t.querySelector('.nl-commercial-quality')?.textContent).length,ownerMarkers:tiles.filter(t=>t.dataset.nlCommercialOwner).length,meta:card?.querySelector('.nl-commercial-item-meta')?.innerText,actionPosition:open?getComputedStyle(open).position:null,statHeading:card?.querySelector('.d09-stat-sheet h4')?.innerText};
    }""")
    print("R16_COMMERCIAL_EQUIPMENT "+json.dumps(row["r16CommercialEquipment"],ensure_ascii=False),flush=True)
+   assert row["r16CommercialEquipment"]["actionPosition"]=="static",row["r16CommercialEquipment"]
    assert row["r16CommercialEquipment"]["tiles"]==row["r16CommercialEquipment"]["qualityLabels"]==row["r16CommercialEquipment"]["ownerMarkers"] and row["r16CommercialEquipment"]["meta"],row["r16CommercialEquipment"]
 
 
@@ -540,6 +541,17 @@ with sync_playwright() as p:
       nav=page.locator('#rc-global-menu .nav[data-tab="'+route+'"]').first
      nav.click(timeout=10000)
      page.wait_for_function("r=>document.getElementById('app')?.dataset.nlScreen===r",arg=route,timeout=12000)
+     if route=="tech":
+      techLayout=page.evaluate("""()=>{
+       const r=document.querySelector('[data-rc-tech-root]'),nodes=[...r.querySelectorAll('.rc-tech-node:not([hidden])')],hidden=[...r.querySelectorAll('.rc-tech-node[hidden]')];
+       return {visible:nodes.length,hidden:hidden.length,hiddenCorrect:hidden.every(n=>getComputedStyle(n).display==='none'),nodes:nodes.map(n=>({id:n.dataset.rcTechNode,box:n.getBoundingClientRect().toJSON(),icon:n.querySelector('svg').getBoundingClientRect().toJSON(),name:n.querySelector('.rc-tech-node-copy strong').innerText}))};
+      }""")
+      print("FINAL_TECH_LAYOUT "+json.dumps(techLayout,ensure_ascii=False),flush=True)
+      row["finalTechLayout"]=techLayout
+      assert techLayout["visible"]==3 and techLayout["hiddenCorrect"] and all(n["box"]["height"]<=90 and n["box"]["height"]>0 and n["icon"]["width"]<=32 and n["icon"]["height"]<=32 and n["name"] for n in techLayout["nodes"]),techLayout
+     if route=="quests":
+      row["finalQuestGuides"]=page.evaluate("""()=>[...document.querySelectorAll('.rc-v3-quest-task')].map(t=>({id:t.dataset.rcQuestTask,guide:t.querySelector('.nl-commercial-quest-go')?.textContent||null,route:t.querySelector('.nl-commercial-quest-go')?.dataset.route||null,claim:!!t.querySelector('[data-claim]')}))""")
+      print("FINAL_QUEST_GUIDANCE "+json.dumps(row["finalQuestGuides"],ensure_ascii=False),flush=True)
      shot(page,OUT/("professional-route-"+route+".png"))
      row["commercialRoutes"][route]=page.evaluate("""()=>{
       const a=document.getElementById('app'),v=document.getElementById('view');

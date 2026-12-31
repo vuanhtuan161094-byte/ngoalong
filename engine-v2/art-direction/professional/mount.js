@@ -250,6 +250,21 @@ const nlPremiumSkin=(()=>{
       task.dataset.nlV3Progress=n>=total?'complete':n>0?'active':'empty';
      }else delete task.dataset.nlV3Progress;
      task.dataset.nlV3Action=action&&!action.disabled&&action.getAttribute('aria-disabled')!=='true'?'available':'unavailable';
+     const footer=task.querySelector(':scope>.feature-footer');
+     const destination={upgrade:['city','Đến Thành trì'],research:['tech','Đến Khoa kỹ'],train:['heroes','Đến Võ tướng'],enlist:['barracks','Đến Doanh trại'],battle:['campaign','Đến Chinh phạt'],patrol:['world','Đến Bản đồ']}[task.dataset.rcQuestTask];
+     if(footer&&destination&&progress&&Number(progress[1])<Number(progress[2])){
+       const nativeNav=app.querySelector('.nav[data-tab="'+destination[0]+'"]');
+       if(nativeNav&&!footer.querySelector('.nl-commercial-quest-go')){
+         const go=document.createElement('button');go.type='button';go.className='nl-commercial-quest-go';go.textContent=destination[1];go.dataset.route=destination[0];
+         go.addEventListener('click',event=>{
+           event.preventDefault();event.stopPropagation();
+           const candidates=[...app.querySelectorAll('.nav[data-tab="'+destination[0]+'"]')];
+           const target=candidates.find(n=>n.getClientRects().length)||candidates[0];
+           target?.click();
+         });
+         footer.append(go);
+       }
+     }else footer?.querySelector('.nl-commercial-quest-go')?.remove();
      const title=task.querySelector(':scope>h3');
      if(title&&progress&&Number(progress[2])>0){
        let chip=task.querySelector(':scope>.nl-commercial-quest-status');

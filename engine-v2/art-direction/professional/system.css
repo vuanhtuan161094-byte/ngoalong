@@ -613,7 +613,7 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
 
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .d09-stat-sheet details>summary{font:600 12px/1.5 var(--ui-body);cursor:pointer;color:var(--ui-accent)}
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .d09-inspector-title{background:none!important;border-bottom:1px solid var(--ui-line);font:600 14px/1.2 var(--ui-display)!important;letter-spacing:0!important}
-#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector>.nli-list>.nli-gear[data-nl-v3-role=inventory-detail]>.e04-item-open{position:sticky!important;bottom:0;z-index:8;min-height:32px!important;margin:3px 0!important;box-shadow:0 -2px 8px #0005}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector>.nli-list>.nli-gear[data-nl-v3-role=inventory-detail]>.e04-item-open{position:static!important;bottom:auto!important;z-index:auto!important;min-height:30px!important;margin:3px 0!important;box-shadow:none!important}
 
 #app#app#app#app #view [data-nl-v3-role=inventory] .d09-icon-grid .d09-tile>img{
  inset:5px!important;width:calc(100% - 10px)!important;height:calc(100% - 10px)!important;object-fit:contain!important
@@ -801,11 +801,12 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
  #app#app#app#app[data-nl-screen=formation] #view .nl-deploy-position.occupied .nl-deploy-index{font:600 11px/1 var(--ui-number)!important;color:var(--ui-accent)!important}
  #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-grid]{
   display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-  grid-auto-rows:minmax(82px,auto)!important;align-content:start!important;
-  margin:20px 0 0 35%!important;gap:10px!important;max-height:calc(100% - 94px)!important;overflow:auto!important
+  grid-auto-rows:86px!important;align-content:start!important;
+  position:relative!important;z-index:1!important;margin:16px 0 0 34%!important;gap:9px!important;max-height:calc(100% - 100px)!important;overflow:auto!important
  }
  #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-node]{
-  min-height:82px!important;padding:12px!important;gap:10px!important;
+  position:relative!important;display:grid!important;grid-template-columns:48px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 5px!important;
+  min-width:0!important;min-height:0!important;height:86px!important;max-height:86px!important;padding:9px 12px!important;gap:5px 12px!important;align-items:center!important;text-align:left!important;overflow:hidden!important;
   background:linear-gradient(145deg,#33242c,#1d171f)!important;border:1px solid var(--ui-scene-edge)!important;border-radius:3px!important;box-shadow:none!important;color:var(--ui-text)!important
  }
  #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-node][aria-pressed=true]{
@@ -813,6 +814,16 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
   border-color:var(--ui-accent)!important;box-shadow:inset 3px 0 var(--ui-accent)!important
  }
  #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-icon]{width:46px!important;height:46px!important;flex:0 0 46px!important}
+ #app#app#app#app[data-nl-screen=tech] #view .rc-tech-node[hidden]{display:none!important}
+ #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-icon]{display:grid!important;place-items:center!important;box-sizing:border-box!important;padding:8px!important;grid-area:1/1/2/2!important;overflow:hidden!important;border:1px solid #92764f!important;background:#282029!important;color:#e7bd79!important;border-radius:4px!important}
+ #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-icon]>svg{display:block!important;width:28px!important;height:28px!important;max-width:100%!important;max-height:100%!important}
+ #app#app#app#app[data-nl-screen=tech] #view .rc-tech-node-copy{grid-area:1/2/2/3!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;gap:5px!important;min-width:0!important}
+ #app#app#app#app[data-nl-screen=tech] #view .rc-tech-node-copy small{display:none!important}
+ #app#app#app#app[data-nl-screen=tech] #view .rc-tech-node-copy strong{font-size:18px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+ #app#app#app#app[data-nl-screen=tech] #view .rc-tech-node-copy>span{color:#a8c9e5!important;white-space:nowrap!important}
+ #app#app#app#app[data-nl-screen=tech] #view .rc-tech-node-progress{grid-area:2/1/3/3!important;display:block!important;height:5px!important;background:#141018!important;overflow:hidden!important;border-radius:2px!important}
+ #app#app#app#app[data-nl-screen=tech] #view .rc-tech-node-progress>i{display:block!important;height:100%!important;background:#d5b576!important}
+
  #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-name]{font:600 21px/1.25 var(--ui-display)!important;color:var(--ui-text)!important}
  #app#app#app#app[data-nl-screen=tech] #view [data-nl-v3-role=research-level]{font:600 12px/1.2 var(--ui-number)!important;color:var(--ui-accent)!important}
  #app#app#app#app #view [data-nl-v3-role=decision-title]{font:600 27px/1.14 var(--ui-display)!important;color:var(--ui-accent)!important}
@@ -1026,3 +1037,38 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
 #app#app#app#app #view [data-nl-v3-role=city-block] :is(b,strong)[data-nl-v3-role=body-copy]{color:var(--nl-sem-body)!important}
 #app#app#app#app #view [data-nl-v3-role=stat-cell] b{color:var(--nl-sem-body)!important;font-variant-numeric:tabular-nums}
 body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .nl-battle-card-morale-value[data-nl-v3-role=hud-number]{color:#a7ccff!important}
+
+/* FINAL COMMERCIAL BEAUTY — screenshot-confirmed R16 corrections.
+   Native nodes, native quality, existing transaction handlers. */
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail][data-nl-commercial-armory]{
+ grid-template-columns:100px minmax(0,1fr)!important;grid-template-rows:auto auto auto auto auto auto!important;
+ min-height:0!important;height:auto!important;align-content:start!important;gap:5px 10px!important;padding:8px!important;
+}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail][data-nl-commercial-armory]>img{
+ width:94px!important;height:94px!important;min-height:0!important;max-height:94px!important;grid-area:1/1/3/2!important;align-self:start!important;
+}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail][data-nl-commercial-armory]>header strong{font:700 21px/1.15 var(--ui-display)!important;color:var(--nl-item-quality,var(--nl-sem-body))!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector .nli-list>.nli-gear[data-nl-v3-role=inventory-detail][data-nl-commercial-armory]>small{font:500 11px/1.4 var(--ui-body)!important;align-self:start!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-inspector>.nli-list>.nli-gear[data-nl-v3-role=inventory-detail][data-nl-commercial-armory]>.e04-item-open{position:static!important;bottom:auto!important;z-index:auto!important;box-shadow:none!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-stat-sheet h4{font:700 14px/1.25 var(--ui-body)!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-stat-sheet :is(section,details)>div{font-size:13px!important;line-height:1.25!important}
+#app#app#app#app #view [data-nl-v3-role=inventory] .d09-stat-sheet b{font-size:15px!important}
+#app#app#app#app #view .rc-v3-quest-task[data-nl-v3-role=quest-task]{
+ grid-template-rows:auto auto 1fr 6px auto!important;gap:5px!important;align-content:start!important;overflow:auto!important;
+}
+#app#app#app#app #view .rc-v3-quest-task>.nl-commercial-quest-status{grid-row:2!important;justify-self:start!important}
+#app#app#app#app #view .rc-v3-quest-task>p{grid-row:3!important;margin:0!important;align-self:start!important;font-size:13px!important}
+#app#app#app#app #view .rc-v3-quest-task>.progress{grid-row:4!important;align-self:end!important}
+#app#app#app#app #view .rc-v3-quest-task>.feature-footer{grid-row:5!important;display:flex!important;gap:5px 8px!important;flex-wrap:wrap!important;align-content:end!important}
+#app#app#app#app #view .rc-v3-quest-task .feature-footer .nl-commercial-quest-go{
+ flex:0 0 auto!important;min-height:30px!important;padding:5px 10px!important;
+ border:1px solid #9f835b!important;border-radius:4px!important;background:linear-gradient(#edcf93,#b48a50)!important;
+ color:#25190f!important;font:700 12px/1.25 var(--ui-body)!important;box-shadow:none!important
+}
+#app#app#app#app #view .rc-v3-quest-task .feature-footer .nl-commercial-quest-go:focus-visible{outline:2px solid #a8c9e5!important;outline-offset:1px!important}
+#app#app#app#app #view .rc-v3-quest-task .feature-footer button[data-claim]:disabled{font-size:11px!important;opacity:.55!important}
+#app#app#app#app #view .rc-v3-quest-task[data-nl-v3-progress=complete]{border-color:#729275!important}
+#app#app#app#app #view [data-nl-v3-role=formation-status]{font-weight:600!important;color:#bad6ec!important}
+#app#app#app#app #view .nlh-hero-stat-grid .nlh-hero-stat b{font-variant-numeric:tabular-nums!important}
+#app#app#app#app #view dialog[data-d09-forge] .d09-forge-quote h3{font-size:24px!important;letter-spacing:0!important}
+#app#app#app#app #view dialog[data-d09-forge] .d09-forge-lines strong{font:700 13px/1.4 var(--ui-number)!important;font-variant-numeric:tabular-nums!important}
