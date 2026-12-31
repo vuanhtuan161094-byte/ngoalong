@@ -407,7 +407,7 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   // Use the exact assigned troop's target even on a temporary family atlas.
   // Motion is not scaled, and the shared 3x3 points remain unchanged.
   const exact=original&&lockedOriginalPose(original,v,now,offset);
-  const desired=exact?.target??f.target,k=desired/f.raw,adjusted=height*k;
+  const desired=exact?.bodyTarget??f.bodyTarget??f.target,k=desired/(f.bodyRaw||f.raw),adjusted=height*k;
   const drawn=premiumArt.paint(ctx,premiumImage,premium48,model,v,x,y-adjusted*f.bottom,adjusted,offset,now,team,m);
   if(drawn)scaleReceipt(original||model,m.frame?'attack_contact':'idle_00','premium',desired);
   return drawn;
@@ -434,9 +434,9 @@ const premium48=raster.premium48||null,premiumArt=window.NLPremium48Art;
   const master=directCombatMaster(m,pose);
   const geometry=locked?troopScaleLock.original?.[String(m.sourceId)]?.poses?.[pose]:null;
   if(master){const [dx,dy,dw,dh]=geometry?.hd||master.rect;ctx.drawImage(master.im,h*dx,h*dy,h*dw,h*dh);
-   if(window.__P2_ENABLE_QA__){const counts=directCombatMasterDraws[m.sourceId]||=(Object.create(null));counts[pose]=(counts[pose]||0)+1;if(geometry){troopScaleStats.hd++;scaleReceipt(m,pose,'original',geometry.target);}}
+   if(window.__P2_ENABLE_QA__){const counts=directCombatMasterDraws[m.sourceId]||=(Object.create(null));counts[pose]=(counts[pose]||0)+1;if(geometry){troopScaleStats.hd++;scaleReceipt(m,pose,'original',geometry.bodyTarget??geometry.target);}}
   }
-  else if(geometry){const [dx,dy,dw,dh]=geometry.base;ctx.drawImage(im,h*dx,h*dy,h*dw,h*dh);if(window.__P2_ENABLE_QA__){troopScaleStats.derivative++;scaleReceipt(m,pose,'original',geometry.target);}}
+  else if(geometry){const [dx,dy,dw,dh]=geometry.base;ctx.drawImage(im,h*dx,h*dy,h*dw,h*dh);if(window.__P2_ENABLE_QA__){troopScaleStats.derivative++;scaleReceipt(m,pose,'original',geometry.bodyTarget??geometry.target);}}
   else if(m.nativeRects?.[pose]){const [dx,dy,dw,dh]=m.nativeRects[pose];ctx.drawImage(im,h*dx,h*dy,h*dw,h*dh);}
   else ctx.drawImage(im,-h*px/sw,-h*py/sh,h,h);
   ctx.restore();return pose;
@@ -798,7 +798,7 @@ function sourceTroopCel(ctx,u,f,v,x,y,w,h,offset){
  const index=clip[t%clip.length],geometry=insideCombatPaint&&troopScaleLock?.source?.[id],g=geometry?.frames?.[index];
  if(g&&g.raw>0){
   const m=originalModel(u),exact=m&&lockedOriginalPose(m,v,combatPaintFrame?.now||0,offset),pm=premiumModel(u),motion=pm&&premiumArt.motion(v,combatPaintFrame?.now||0,offset,u.team),pg=pm&&troopScaleLock.premium?.[pm.id]?.frames?.[motion.frame];
-  const target=exact?.target??pg?.target??g.target,k=target/g.raw,im=atlasImage(id,a);
+  const target=action==='death'?(g.bodyTarget??g.target):(exact?.bodyTarget??pg?.bodyTarget??g.bodyTarget??g.target),k=target/(g.bodyRaw||g.raw),im=atlasImage(id,a);
   if(ready(im)){
    const cel=a.cell;ctx.drawImage(im,index%a.cols*cel,Math.floor(index/a.cols)*cel,cel,cel,x-w*k/2,y-h*k-h*k*g.bottom,w*k,h*k);
    metrics.sourceTroops++;scaleReceipt(m||pm||{id},action,'source',target);return true;

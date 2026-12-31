@@ -612,6 +612,10 @@ with sync_playwright() as p:
    page.locator('[data-nl-v3-role="hud-commander"]:visible').first.wait_for(timeout=15000)
    shot(page,OUT/"professional-battle.png")
    row["troopScaleOpening"]=page.evaluate("()=>__NL_ART_D2_QA__.troopScaleLockReceipt()")
+   row["anatomicalOpening"]=page.evaluate("""()=>{const b=__P2_QA__.debugBattle();return [...b.p,...b.e].map(u=>({id:u.id,team:u.team,slot:u.slot,troop:u.nlMobileTroop?.id??u.nlMobileSource?.troopId??null,tier:u.nlMobileTroop?.tier??null,elite:u.nlMobileElite?.id??null}));}""")
+   print("TROOP_ANATOMICAL_OPENING "+json.dumps(row["anatomicalOpening"],ensure_ascii=False),flush=True)
+   assert row["troopScaleOpening"]["summary"]["humanoidIdleMax"]-row["troopScaleOpening"]["summary"]["humanoidIdleMin"]<=.069,row["troopScaleOpening"]["summary"]
+
    assert row["troopScaleOpening"]["summary"]["selectable"]==225 and row["troopScaleOpening"]["summary"]["eliteAppearances"]==20,row["troopScaleOpening"]["summary"]
 
    row["nativeVfxSource"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeSourceVfx()")
