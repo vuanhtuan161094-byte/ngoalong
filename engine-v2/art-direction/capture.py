@@ -307,6 +307,18 @@ with sync_playwright() as p:
    page.locator('.nlh-root[data-premium-system="hero"]:visible').first.wait_for(timeout=15000)
    shot(page,OUT/"professional-fresh-hero.png")
    row["freshGear"] = page.evaluate("""()=>[...document.querySelectorAll('.nlh-hero-gear-slot')].filter(e=>e.getClientRects().length).map(e=>({slot:e.dataset.gearSlot,empty:!!e.querySelector('.nlh-hero-gear-mark'),disabled:e.disabled,name:e.getAttribute('aria-label')}))""")
+   # Reuse the native route capture; check actual visible action geometry, not just node presence.
+   quest_geometry = """()=>[...document.querySelectorAll('.rc-v3-quest-task')].map(t=>{
+    const card=t.getBoundingClientRect(),lane=t.closest('.rc-v3-quest-lane-tasks').getBoundingClientRect();
+    const buttons=[...t.querySelectorAll('.feature-footer button')].map(b=>{
+     const r=b.getBoundingClientRect();return {label:b.textContent.trim(),disabled:b.disabled,box:r.toJSON(),inside:r.width>0&&r.height>=28&&r.top>=Math.max(card.top,lane.top)-1&&r.bottom<=Math.min(card.bottom,lane.bottom)+1&&r.left>=card.left-1&&r.right<=card.right+1};
+    });return {id:t.dataset.rcQuestTask,buttons};
+   })"""
+   page.locator('#rc-bottom-dock .nav[data-tab="quests"]:visible').first.click(timeout=15000)
+   page.wait_for_function("()=>document.querySelectorAll('.rc-v3-quest-task [data-claim]').length===6 && !!document.querySelector('.nl-commercial-quest-go')",timeout=12000)
+   row["freshQuestGeometry"]=page.evaluate(quest_geometry)
+   shot(page,OUT/"professional-fresh-quests.png")
+   assert len(row["freshQuestGeometry"])==6 and all(t["buttons"] and all(b["inside"] for b in t["buttons"]) for t in row["freshQuestGeometry"]),row["freshQuestGeometry"]
    page.locator('.nav[data-tab="city"]:visible').first.click(timeout=15000)
    row["fullFixture"]=full_fixture(page)
    assert row["fullFixture"]["audit"]["valid"],row["fullFixture"]["audit"]
@@ -586,6 +598,9 @@ with sync_playwright() as p:
      if route=="quests":
       row["finalQuestGuides"]=page.evaluate("""()=>[...document.querySelectorAll('.rc-v3-quest-task')].map(t=>({id:t.dataset.rcQuestTask,guide:t.querySelector('.nl-commercial-quest-go')?.textContent||null,route:t.querySelector('.nl-commercial-quest-go')?.dataset.route||null,claim:!!t.querySelector('[data-claim]')}))""")
       print("FINAL_QUEST_GUIDANCE "+json.dumps(row["finalQuestGuides"],ensure_ascii=False),flush=True)
+      row["fullQuestGeometry"]=page.evaluate(quest_geometry)
+      shot(page,OUT/"professional-route-quests.png")
+      assert len(row["fullQuestGeometry"])==6 and all(t["buttons"] and all(b["inside"] for b in t["buttons"]) for t in row["fullQuestGeometry"]),row["fullQuestGeometry"]
      shot(page,OUT/("professional-route-"+route+".png"))
      row["commercialRoutes"][route]=page.evaluate("""()=>{
       const a=document.getElementById('app'),v=document.getElementById('view');
