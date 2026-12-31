@@ -1853,11 +1853,11 @@ function d09ForgeQuote(card){
  if(level>=cap)return section;
  const api=window.NLItemEquipmentUI,heroId=nlItemHeroId();
  const a=api.d09ItemStats(nlItemApi,game,heroId,row,item),b=api.d09ItemStats(nlItemApi,game,heroId,row,{...item,lv:target});
- const group=(name,rows)=>{if(!rows.length)return;const box=document.createElement('div');box.className='d09-forge-lines';const h=document.createElement('b');h.textContent=name;box.append(h);for(const [label,val,delta] of rows){const line=document.createElement('div'),l=document.createElement('span'),v=document.createElement('strong');l.textContent=label;v.textContent=val;if(delta)v.className='d09-positive';line.append(l,v);box.append(line);}section.append(box);};
+ const group=(name,rows)=>{if(!rows.length)return;const box=document.createElement('div');box.className='d09-forge-lines';const h=document.createElement('b');h.textContent=name;box.append(h);for(const [label,val,delta] of rows){const line=document.createElement('div'),l=document.createElement('span'),v=document.createElement('strong');l.textContent=label;v.textContent=val;if(delta===true)v.className='d09-positive';else if(delta==='enough'||delta==='short'){v.dataset.nlAffordability=delta;v.setAttribute('aria-label',val+(delta==='enough'?' · Đủ':' · Thiếu'));}line.append(l,v);box.append(line);}section.append(box);};
  group('Thuộc tính P2 sau nâng',b.rows.filter(s=>s.current!==(a.current[s.key]||0)).map(s=>[s.label,api.nativeNumber(a.current[s.key]||0)+' → '+api.nativeNumber(s.current)+' ('+(s.current>(a.current[s.key]||0)?'+':'')+api.nativeNumber(s.current-(a.current[s.key]||0))+')',true]));
  const quote=nlItemApi.reinforcementCost(level,game,row.mobileEnhancement?row.id:undefined,row.mobileEnhancement?target:undefined);
  const names={silver:'Bạc',gold:'Vàng',grain:'Lương',iron:'Sắt',prestige:'Uy danh'};
- group('Chi phí native · Cần / Đang có',Object.entries(quote||{}).filter(([k,v])=>names[k]&&Number.isFinite(v)).map(([k,v])=>[names[k],api.nativeNumber(v)+' / '+api.nativeNumber(game[k]||0)]).concat((quote?.materials||[]).map(m=>[m.name,api.nativeNumber(m.quantity)+' / '+api.nativeNumber(game.nlItemsV1?.stacks?.[m.id]||0)])));
+ group('Chi phí nâng cấp · Cần / Đang có',Object.entries(quote||{}).filter(([k,v])=>names[k]&&Number.isFinite(v)).map(([k,v])=>[names[k],api.nativeNumber(v)+' / '+api.nativeNumber(game[k]||0),Number(game[k]||0)>=v?'enough':'short']).concat((quote?.materials||[]).map(m=>[m.name,api.nativeNumber(m.quantity)+' / '+api.nativeNumber(game.nlItemsV1?.stacks?.[m.id]||0),Number(game.nlItemsV1?.stacks?.[m.id]||0)>=m.quantity?'enough':'short'])));
  return section;
 }
 function e04ItemSync(){

@@ -90,7 +90,7 @@ const nlR4Gear=(()=>{
   }
   if(stages.size)raf=requestAnimationFrame(tick);
  }
- return {attach};
+ return {attach,qualityInfo:el=>qualities[el.dataset.e04QualitySystem]?.[el.dataset.e04Quality]||null};
 })();
 window.__NL_R4_ATTACH__=root=>{nlR4Gear.attach(root);if(root.matches?.('dialog.e04-item-dialog'))nlPremiumSkin.paintItemWindow(root);};
 /* Attached to existing native full-composition cycle. No observers, timers,
@@ -139,9 +139,50 @@ const nlPremiumSkin=(()=>{
     else if(v.hasAttribute('data-nl-semantic-delta'))delete v.dataset.nlSemanticDelta;
   }
  }
+ // Commercial hierarchy: enrich the existing native selection, do not
+ // substitute an inventory renderer. DOM annotations survive only this view.
+ function composeArmory(root){
+  if(!root)return;
+  for(const tile of root.querySelectorAll('.d09-tile[data-e04-quality]')){
+   const q=nlR4Gear.qualityInfo(tile);if(!q)continue;
+   tile.style.setProperty('--nl-item-quality',q.presentationColor);
+   let label=tile.querySelector(':scope>.nl-commercial-quality');
+   if(!label){label=document.createElement('span');label.className='nl-commercial-quality';tile.append(label);}
+   const mark=tile.querySelector('.d09-worn-mark'),status=mark?(mark.classList.contains('d09-other')?'Tướng khác':'Đang dùng'):'';
+   label.textContent=q.name;label.title=q.name+(status?' · '+status:'');
+   tile.dataset.nlCommercialOwner=mark?(mark.classList.contains('d09-other')?'other':'current'):'bag';
+  }
+  for(const card of root.querySelectorAll('.nli-gear[data-e04-quality]')){
+   const q=nlR4Gear.qualityInfo(card),head=card.querySelector(':scope>header');if(!head||!q)continue;
+   card.style.setProperty('--nl-item-quality',q.presentationColor);
+   let meta=head.querySelector('.nl-commercial-item-meta');
+   if(!meta){meta=document.createElement('div');meta.className='nl-commercial-item-meta';head.append(meta);}
+   const owned=card.dataset.e04Owned==='1',level=Number(card.dataset.e04Level)||1,cap=Number(card.dataset.e04Cap)||1;
+   const existing=card.querySelector('[data-nli-action="unequip"]'),buy=card.querySelector('[data-nli-action="buy"]'),equip=card.querySelector('[data-nli-action="equip"]');
+   const state=existing?'Đang trang bị':buy?(buy.disabled?'Chưa thể mua':'Có thể mua'):owned?(equip?.disabled?'Chưa thể trang bị':'Trong kho'):'';
+   const parts=[['quality',q.name],...(owned?[['enhance','+'+Math.max(0,level-1)+' / +'+Math.max(0,cap-1)]]:[]),...(state?[['state',state]]:[])];
+   const key=JSON.stringify(parts);if(meta.dataset.key!==key){meta.replaceChildren();for(const [kind,text] of parts){const span=document.createElement('span');span.dataset.kind=kind;span.textContent=text;meta.append(span);}meta.dataset.key=key;}
+   meta.dataset.state=existing?'equipped':(buy?.disabled||equip?.disabled)?'locked':'ready';
+   card.dataset.nlCommercialArmory='1';
+   const h4=card.querySelector('.d09-stat-sheet>section:first-child>h4');
+   if(h4&&!h4.dataset.nlCommercialTitle){h4.replaceChildren(document.createTextNode('Chỉ số thực chiến'));const small=document.createElement('small');small.textContent='Hiện tại · tăng do nâng cấp';h4.append(small);h4.dataset.nlCommercialTitle='1';}
+   const actions=card.querySelector(':scope>.nli-buttons');
+   if(actions){
+    const primary=existing||equip||buy;
+    for(const b of actions.querySelectorAll('button')){
+     const destructive=b.dataset.nliAction==='sell'||b.dataset.nliAction==='unequip';
+     b.dataset.nlCommercialAction=b===primary?(existing?'secondary':'primary'):destructive?'danger':'secondary';
+    }
+   }
+   const open=card.querySelector(':scope>.e04-item-open');if(open)open.dataset.nlCommercialAction='secondary';
+  }
+  for(const v of root.querySelectorAll('.nli-compare-grid strong.up,.nli-compare-grid strong.down')){
+   v.dataset.nlSemanticDelta=v.classList.contains('up')?'up':'down';
+  }
+ }
  function paintItemWindow(dialog){
   if(!dialog?.matches('dialog.e04-item-dialog'))return;
-  tag(dialog,'paint','item-window');semanticHierarchy(dialog);
+  tag(dialog,'paint','item-window');semanticHierarchy(dialog);composeArmory(dialog);
   all(dialog,'.e04-item-dialog-head','paint','window-heading');
   // Keep the transaction controls and source facts. Collapse only the
   // existing explanatory Wiki paragraphs into an accessible disclosure.
@@ -209,6 +250,12 @@ const nlPremiumSkin=(()=>{
       task.dataset.nlV3Progress=n>=total?'complete':n>0?'active':'empty';
      }else delete task.dataset.nlV3Progress;
      task.dataset.nlV3Action=action&&!action.disabled&&action.getAttribute('aria-disabled')!=='true'?'available':'unavailable';
+     const title=task.querySelector(':scope>h3');
+     if(title&&progress&&Number(progress[2])>0){
+       let chip=task.querySelector(':scope>.nl-commercial-quest-status');
+       if(!chip){chip=document.createElement('span');chip.className='nl-commercial-quest-status';title.after(chip);}
+       chip.textContent=Number(progress[1])>=Number(progress[2])?'Đủ mục tiêu':Number(progress[1])>0?'Đang thực hiện':'Chưa thực hiện';
+     }
      all(task,':scope>h3','text','objective-name');
      all(task,':scope>p','text','objective-copy');
      all(task,':scope>.feature-footer','paint','objective-footer');
@@ -254,7 +301,7 @@ const nlPremiumSkin=(()=>{
   if(equipment){
    // Native D09 owns layout/actions; only top-level shell and inspector
    // retain shared paint. Release the redundant inner surfaces to D09.
-   tag(equipment,'paint text','inventory');
+   tag(equipment,'paint text','inventory');composeArmory(equipment);
    all(equipment,'.d09-inspector','paint','inventory-surface');
    if(app.dataset.nlScreen==='equipment'){
     all(equipment,'.d09-shelf','paint','inventory-shelf');

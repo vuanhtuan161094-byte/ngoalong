@@ -425,6 +425,16 @@ with sync_playwright() as p:
      return {tiles:tiles.length,qualityMarked:tiles.filter(t=>t.dataset.nlSemanticQuality==='1').length,visibleNames:labels.filter(n=>n.getBoundingClientRect().width>2&&getComputedStyle(n).clipPath==='none').length,labels:labels.length,selected:selected?.dataset.d09Select,qualityColor:selected&&getComputedStyle(selected).getPropertyValue('--e04-quality-color'),actions:[...p.querySelectorAll('button[data-nl-semantic-action]')].map(b=>({text:b.textContent.trim(),role:b.dataset.nlSemanticAction,disabled:b.disabled})).slice(0,20)};
    }""")
    print("R15_UI_HIERARCHY "+json.dumps(row["r15Hierarchy"],ensure_ascii=False),flush=True)
+   row["r16CommercialEquipment"]=page.evaluate("""()=>{
+     const p=[...document.querySelectorAll('.nli-panel[data-d09-armory]')].find(e=>e.getClientRects().length);
+     const tiles=[...p.querySelectorAll('.d09-tile[data-e04-quality]')];
+     const card=p.querySelector('.d09-inspector .nli-gear[data-d09-selected="1"]');
+     const open=card?.querySelector(':scope>.e04-item-open');
+     return {tiles:tiles.length,qualityLabels:tiles.filter(t=>t.querySelector('.nl-commercial-quality')?.textContent).length,ownerMarkers:tiles.filter(t=>t.dataset.nlCommercialOwner).length,meta:card?.querySelector('.nl-commercial-item-meta')?.innerText,actionPosition:open?getComputedStyle(open).position:null,statHeading:card?.querySelector('.d09-stat-sheet h4')?.innerText};
+   }""")
+   print("R16_COMMERCIAL_EQUIPMENT "+json.dumps(row["r16CommercialEquipment"],ensure_ascii=False),flush=True)
+   assert row["r16CommercialEquipment"]["tiles"]==row["r16CommercialEquipment"]["qualityLabels"]==row["r16CommercialEquipment"]["ownerMarkers"] and row["r16CommercialEquipment"]["meta"],row["r16CommercialEquipment"]
+
 
    row["r4Restoration"]=page.evaluate("""()=>{
      const p=[...document.querySelectorAll('.nli-panel[data-d09-armory]')].find(e=>e.getClientRects().length);
