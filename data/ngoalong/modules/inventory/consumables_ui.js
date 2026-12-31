@@ -110,6 +110,13 @@
        rule.kind==='TRAIN_HERO_XP'?'EXP tướng +'+esc(rule.amount):
        rule.kind==='CRAFT_REAGENT'?'Cần '+needs+' nguyên liệu và '+esc(silverCost)+' bạc → '+esc(rule.outputQuantity||1)+' tinh khoáng':
        'Nguyên liệu rèn luyện';
+     // Three existing hero gem slots only. Values describe uncapped
+     // contributions of the existing P2 adapter, not guaranteed final stats.
+     const gemType=gemReward&&({bao:['Bạo kích','critical',1.5],ne:['Né tránh','dodge',1.2],phan:['Phản kích','counter',1.5]}[gemReward.gem]);
+     const pct=n=>Number(n.toFixed(2)).toLocaleString('vi-VN')+'%';
+     const gemVisual=gemType?'<section class="nl-gem-visual" data-nl-gem="'+esc(gemReward.gem)+'" aria-label="Ô ngọc '+esc(gemSlotName)+'"><div class="nl-gem-head"><span data-nl-sem-key="'+gemType[1]+'"></span><b>'+esc(gemType[0])+'</b><small>Cấp '+esc(gemReward.qty)+'/9</small></div>'+
+       (options.heroId&&mode!=='wiki'?'<div class="nl-gem-flow"><div class="nl-gem-slot" data-filled="'+(gemLevel>0?'1':'0')+'"><span class="nl-gem-stone"></span><b>'+(gemLevel?'Lv '+gemLevel:'Trống')+'</b><small>Hiện tại</small></div><span data-nl-sem-key="arrow"></span><div class="nl-gem-slot" data-filled="1"><span class="nl-gem-stone"></span><b>Lv '+esc(Math.max(gemLevel,gemReward.qty))+'</b><small>Sau khi gắn</small></div></div><div class="nl-gem-gain"><span data-nl-sem-key="'+gemType[1]+'"></span><strong>+'+pct(Math.max(0,gemReward.qty-gemLevel)*gemType[2])+'</strong><small>đóng góp trước giới hạn</small></div>':'<div class="nl-gem-gain"><strong>+'+pct(gemReward.qty*gemType[2])+'</strong><small>đóng góp trước giới hạn</small></div>')+
+       '<div class="nl-gem-pips" aria-label="Cấp '+esc(gemReward.qty)+' trên 9">'+Array.from({length:9},(_,i)=>'<i data-filled="'+(i<gemReward.qty?'1':'0')+'"></i>').join('')+'</div>'+(gemReward.gem==='phan'?'<small>Áp dụng binh chủng có phản kích.</small>':'')+'</section>':'';
      const wikiMeta=mode==='wiki'?' · ID '+esc(row.sourceId||wikiRecord.id||'')+
        (wikiRecord.qualityName?' · '+esc(wikiRecord.qualityName):'')+
        (wikiRecord.level!=null?' · Lv'+esc(wikiRecord.level):'')+
@@ -124,7 +131,7 @@
      return '<article '+(premium?'data-d02-quality="'+esc(quality)+'" data-d02-selected="'+(picked?'1':'0')+'" ':'')+'class="nli-items-card" data-nl-art-item="'+esc(row.id)+'" data-nl-art-kind="'+esc(row.sourceCategory||row.sourceGroup||rule.kind||'token')+'" data-nl-art-rarity="'+esc(row.rarity||'')+'">'+art+'<b>'+esc(row.name)+'</b>'+tile+(premium?'<div class="d02-item-detail">'+detailHead:'')+'<small>'+
        esc(row.sourceCategory||row.sourceGroup||'Vật phẩm')+' · '+
        (mode==='wiki'?'Wiki (chỉ đọc)'+wikiMeta:sourceMaterial?(premium?'Nguồn Mobile':'Nguồn Mobile · Sở hữu: '+owned):(premium?'':'Sở hữu: '+owned))+'</small><p>'+effect+
-       '</p>'+(rule.kind==='CRAFT_REAGENT'&&mode!=='wiki'?
+       '</p>'+gemVisual+(rule.kind==='CRAFT_REAGENT'&&mode!=='wiki'?
        '<div class="nli-items-cost" data-nli-craft-status="'+(canProcess?'ready':'insufficient')+'">'+
        'Có '+owned+'/'+needs+' · Bạc '+esc(state.silver||0)+'/'+esc(silverCost)+
        (canProcess?' · Đủ điều kiện':' · Chưa đủ điều kiện')+'</div>':'')+

@@ -1,0 +1,3 @@
+# Visual equipment and forge
+
+Baseline c2f492e1d173077a88cc13447c85ee75b7cbe1d2 CI52919666799 PASS. Semantic vector glyphs are presentation-only, same native values, rarity, actions and comparison. All 7 slot families and actual positive item stat roles marked. Gem cards display three existing hero gem families Bạo/Né/Phản, 9 levels, empty/occupied and uncapped contribution preview from existing P2 coefficients (1.5/1.2/1.5 percentage points per level). No new sockets, no invented effects or guaranteed final stat delta. No gameplay engine, Save, VFX, hero art or troop changes. Existing captured native equipment/forge journey reused. Gem runtime screenshot and aesthetic acceptance pending. No main merge or Codex Cloud.

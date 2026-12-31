@@ -117,7 +117,7 @@
     const progress=item&&cap>1?Math.max(0,Math.min(1,(level-1)/(cap-1))):0;
     const band=progress>=1?4:progress>=.75?3:progress>=.4?2:progress>0?1:0;
     const tier=mobile?(quality>=16?4:quality>=11?3:quality>=7?2:quality>=3?1:0):Math.max(0,quality-1);
-    return ' data-e04-quality="'+quality+'" data-e04-quality-system="'+(mobile?'mobile':'legacy')+'" data-e04-enhance-band="'+band+'" data-e04-level="'+level+'" data-e04-cap="'+cap+'" data-e04-owned="'+(item?'1':'0')+'" data-d09-tier="'+tier+'"';
+    return ' data-nl-visual-roles="'+escape(visualRoles(row).join(' '))+'" data-e04-quality="'+quality+'" data-e04-quality-system="'+(mobile?'mobile':'legacy')+'" data-e04-enhance-band="'+band+'" data-e04-level="'+level+'" data-e04-cap="'+cap+'" data-e04-owned="'+(item?'1':'0')+'" data-d09-tier="'+tier+'"';
   }
 
   const nativeNumber=n=>Number.isFinite(Number(n))?Number(n).toLocaleString('vi-VN',{maximumFractionDigits:3}):'—';
@@ -131,9 +131,15 @@
     const base=calculate(1,0),current=calculate(sample.lv||1,sample.refineLv||0);
     return {base,current,rows:Object.keys(statNames).filter(k=>!['weaponAtk','horseAtk'].includes(k)&&((base[k]||0)!==0||(current[k]||0)!==0)).map(k=>({key:k,label:statNames[k],base:base[k]||0,current:current[k]||0,delta:(current[k]||0)-(base[k]||0)}))};
   }
+  // Role is a descriptive grouping of actual positive stats, not a
+  // recommendation score or a change to equipment strength.
+  function visualRoles(row){
+    const keys=Object.entries(row.stats||{}).filter(([k,v])=>Number(v)>0).map(([k])=>k);
+    return [...new Set(keys.map(k=>({atk:'physical',weaponAtk:'physical',horseAtk:'physical',catk:'tactic',matk:'strategy',int:'strategy',def:'tank',tdef:'tank',mdef:'tank',hp:'tank',crit:'critical',counter:'counter',dodge:'dodge',speed:'speed',accuracy:'accuracy',lifesteal:'lifesteal',heal:'heal',morale:'morale'})[k]).filter(Boolean))];
+  }
   function d09Summary(api,state,heroId,row,item){
     const stats=d09ItemStats(api,state,heroId,row,item);
-    const statRows=stats.rows.map(s=>'<div><span>'+escape(s.label)+'</span><b>'+nativeNumber(s.current)+'</b>'+(s.delta?'<em class="'+(s.delta<0?'d09-negative':'')+'">'+(s.delta>0?'+':'')+nativeNumber(s.delta)+'</em>':'')+'</div>').join('');
+    const statRows=stats.rows.map(s=>'<div data-nl-stat-row="'+escape(s.key)+'"><span data-nl-stat-key="'+escape(s.key)+'">'+escape(s.label)+'</span><b>'+nativeNumber(s.current)+'</b>'+(s.delta?'<em class="'+(s.delta<0?'d09-negative':'')+'">'+(s.delta>0?'+':'')+nativeNumber(s.delta)+'</em>':'')+'</div>').join('');
     const refinements=Object.values(item?.mobileRefines||{}).flat().filter(x=>x&&x.name);
     const special=refinements.length?'<section><h4>Phụ ma đã có</h4>'+refinements.map(x=>'<div><span>'+escape(x.name)+'</span><b>'+escape(x.value)+'</b></div>').join('')+'</section>':'';
     const set=row.effectRule?.setId?'<section><h4>Bộ trang bị</h4><p>'+escape(row.sourceGroup||row.effectRule.setId)+'</p></section>':'';
@@ -165,7 +171,7 @@
     const currentItem=previewItem&&owned.find(item=>String(item.uid)===String(equipped[previewItem.definition.slot]??(previewItem.definition.slot==='artifact'?equipped.banner:null)));
     const comparisonArt=(item,label)=>'<b class="d08-compare-label">'+label+'</b>'+(item?equipmentArt(item.definition)+'<strong>'+escape(item.definition.name)+'</strong><small>'+escape(item.definition.rarity)+' · Cường hóa +'+Math.max(0,(item.lv||1)-1)+'</small>':'<small>Chưa trang bị</small>');
     const comparison=previewBonuses?'<section class="nli-comparison" aria-label="So sánh chỉ số trang bị"><header><strong>So sánh sau khi trang bị</strong><span>'+escape(previewItem.definition.name)+'</span></header><div class="nli-compare-art" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:5px 0"><div>'+comparisonArt(currentItem,'Đang mặc')+'</div><div>'+comparisonArt(previewItem,'Xem trước')+'</div></div>'+
-      (compareRows.length?'<div class="nli-compare-grid"><b>Thuộc tính</b><b>Hiện tại</b><b>Sau trang bị</b>'+compareRows.map(row=>'<span>'+escape(row.label)+'</span><span>'+nativeNumber(row.before)+'</span><strong class="'+(row.after>row.before?'up':row.after<row.before?'down':'')+'">'+nativeNumber(row.after)+(row.after>row.before?' (+'+nativeNumber(row.after-row.before)+')':row.after<row.before?' (−'+nativeNumber(row.before-row.after)+')':'')+'</strong>').join('')+'</div>':'<p>Không thay đổi chỉ số đang hiển thị.</p>')+'</section>':'';
+      (compareRows.length?'<div class="nli-compare-grid"><b>Thuộc tính</b><b>Hiện tại</b><b>Sau trang bị</b>'+compareRows.map(row=>'<span data-nl-stat-key="'+escape(row.key)+'">'+escape(row.label)+'</span><span>'+nativeNumber(row.before)+'</span><strong class="'+(row.after>row.before?'up':row.after<row.before?'down':'')+'">'+nativeNumber(row.after)+(row.after>row.before?' (+'+nativeNumber(row.after-row.before)+')':row.after<row.before?' (−'+nativeNumber(row.before-row.after)+')':'')+'</strong>').join('')+'</div>':'<p>Không thay đổi chỉ số đang hiển thị.</p>')+'</section>':'';
     const setActivations=api.sets(state,heroId);
     const slotCards=SLOTS.slice(1).map(([slot,label])=>{
       const uid=equipped[slot]??(slot==='artifact'?equipped.banner:null);

@@ -141,6 +141,79 @@ const nlPremiumSkin=(()=>{
  }
  // Commercial hierarchy: enrich the existing native selection, do not
  // substitute an inventory renderer. DOM annotations survive only this view.
+ // Shared vector pictograms, purpose-designed for semantic readability.
+ // Existing item paintings and rarity borders retain their native owners.
+ const semPaths={
+ physical:['#f3bd7b','M5 19L19 5M14 5h5v5M3 17l4 4M6 16l2 2M4 20l-1 1'],
+ tactic:['#e9aaef','M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3zM12 8v8M8 12h8'],
+ strategy:['#99d6fa','M4 20C5 10 9 4 20 3 20 14 14 19 4 20zM4 20L17 7M8 16l1-6M12 12l6-1'],
+ tank:['#a6c5ea','M12 3l8 3v7c0 4-4 7-8 9-4-2-8-5-8-9V6zM12 6v12M7 11h10'],
+ tdef:['#c6a8ed','M12 2l9 5v7l-9 8-9-8V7zM7 10l5-4 5 4-5 7z'],
+ mdef:['#7fdce0','M12 2l9 5v10l-9 5-9-5V7zM12 6l5 6-5 6-5-6z'],
+ hp:['#e9a19a','M12 21S2 15 2 8c0-5 7-7 10-1 3-6 10-4 10 1 0 7-10 13-10 13z'],
+ critical:['#ffad83','M12 2l2.5 7.5L22 7l-5 6 5 5-8-1-2 5-2-5-8 1 5-5-5-6 7.5 2.5z'],
+ dodge:['#8be3c7','M3 18l6-6-3-3 9-5-3 6 5 3-6 7M2 11h4M17 7h5M16 20h5'],
+ counter:['#efcf83','M19 9a8 8 0 10 0 8M19 3v6h-6M15 15l-6 6M9 15v6h6'],
+ speed:['#a5e5eb','M13 2L5 14h7l-1 8 8-12h-7z'],
+ accuracy:['#f2d58c','M12 3a9 9 0 100 18 9 9 0 000-18zM12 7a5 5 0 100 10 5 5 0 000-10zM12 1v6M12 17v6M1 12h6M17 12h6'],
+ lifesteal:['#dc8eac','M12 2C9 7 5 12 5 15a7 7 0 0014 0c0-3-4-8-7-13zM9 15h6M12 12v6'],
+ morale:['#f2d18a','M5 5v17M5 6c5-4 9 3 15-1v11c-6 4-10-3-15 1'],
+ heal:['#8ce5a0','M9 3h6v6h6v6h-6v6H9v-6H3V9h6z'],
+ weapon:['#e0c494','M5 19L19 5M14 4l6 0v6M3 17l4 4'],
+ armor:['#c4d3e0','M7 3l-5 4 3 5 2-2v11h10V10l2 2 3-5-5-4-5 4z'],
+ horse:['#dbbe8c','M7 20l-2-7 8-10 5 4 3 8-6 2-2-3-2 6zM15 9h1'],
+ book:['#a6d4eb','M3 5c4-2 7-2 9 1 2-3 5-3 9-1v15c-4-2-7-2-9 1-2-3-5-3-9-1zM12 6v15'],
+ cloak:['#ccb0ed','M8 3h8l5 18H3zM8 3l4 7 4-7'],
+ shield:['#a6c5ea','M12 3l8 3v7c0 4-4 7-8 9-4-2-8-5-8-9V6zM12 7v10'],
+ artifact:['#c4e4aa','M12 2l8 7-8 13-8-13zM4 9h16M8 9l4 13 4-13'],
+ silver:['#c4cfdf','M3 14l4-6h10l4 6-4 4H7zM3 14h18M9 8l3-3 3 3'],
+ gold:['#f7ce72','M3 14l4-6h10l4 6-4 4H7zM3 14h18M9 8l3-3 3 3'],
+ iron:['#b9c6cc','M3 8h18v8H3zM3 8l4-4h10l4 4M6 16v4h12v-4'],
+ grain:['#e2ce92','M12 22V3M12 8C4 8 4 2 4 2c8 0 8 6 8 6M12 13c8 0 8-6 8-6-8 0-8 6-8 6M12 18c-8 0-8-6-8-6 8 0 8 6 8 6'],
+ arrow:['#d6c7af','M3 12h18m-6-6 6 6-6 6'],
+ up:['#8ce5a0','M12 3l-7 8h4v10h6V11h4z'],
+ down:['#ff9a97','M12 21l-7-8h4V3h6v10h4z'],
+ check:['#8ce5a0','M3 12l6 6L21 6'],
+ lock:['#c9b8ac','M6 10V7a6 6 0 0112 0v3M4 10h16v11H4z'],
+ forge:['#e9ba77','M4 21l9-9M9 5l5-3 7 7-3 5-9-9z'],
+ refine:['#c6a8ed','M12 2l8 8-8 12-8-12zM4 10h16M8 10l4 12 4-12'],
+ equip:['#e8c78b','M12 2l8 4v8l-8 8-8-8V6zM7 12l3 3 7-7']
+ };
+ const semKey={atk:'physical',catk:'tactic',matk:'strategy',int:'strategy',def:'tank',tdef:'tdef',mdef:'mdef',hp:'hp',crit:'critical',counter:'counter',dodge:'dodge',speed:'speed',accuracy:'accuracy',lifesteal:'lifesteal',heal:'heal',morale:'morale',weaponAtk:'weapon',horseAtk:'horse'};
+ const semLabels={'Vật công':'physical','Pháp công':'tactic','Mưu công':'strategy','Vật phòng':'tank','Chiến phòng':'tdef','Mưu phòng':'mdef','Dẫn binh':'hp','Sinh lực':'hp','Bạo kích':'critical','Phản kích':'counter','Né tránh':'dodge','Tốc độ':'speed','Chính xác':'accuracy','Hút máu':'lifesteal','Sĩ khí':'morale','Trị liệu':'heal','Bạc':'silver','Vàng':'gold','Sắt':'iron','Lương':'grain','Vũ khí':'weapon','Giáp':'armor','Ngựa':'horse','Binh thư':'book','Áo choàng':'cloak','Thuẫn':'shield','Bảo vật':'artifact'};
+ const semAction={equip:'equip',unequip:'equip',reinforce:'forge',refine:'refine','mobile-refine':'refine','mobile-promote':'up',buy:'silver',sell:'silver',use:'equip'};
+ function semIcon(key){
+   const def=semPaths[key];if(!def)return null;
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.classList.add('nl-sem-icon');svg.style.color=def[0];
+   const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',def[1]);path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.65');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');svg.append(path);return svg;
+ }
+ function markIcon(el,key){if(!el||!semPaths[key])return;if(el.dataset.nlVisualIcon===key&&el.querySelector(':scope>.nl-sem-icon'))return;el.querySelector(':scope>.nl-sem-icon')?.remove();el.dataset.nlVisualIcon=key;el.prepend(semIcon(key));}
+ function visualEquipment(root){
+   if(!root)return;
+   for(const el of root.querySelectorAll('[data-nl-stat-key]'))markIcon(el,semKey[el.dataset.nlStatKey]);
+   for(const el of root.querySelectorAll('.d09-stat-sheet :is(section,details)>div>span:first-child,.d09-forge-lines>div>span:first-child,.nli-compare-grid>span,.nli-slot>span:first-of-type'))markIcon(el,semLabels[el.textContent.trim()]);
+   for(const el of root.querySelectorAll('[data-nl-sem-key]'))markIcon(el,el.dataset.nlSemKey);
+   for(const tile of root.querySelectorAll('.d09-tile[data-nl-visual-roles]')){
+     const key=tile.dataset.nlArtKind,roles=tile.dataset.nlVisualRoles.split(' ').filter(Boolean);
+     let tag=tile.querySelector(':scope>.nl-gear-sem');if(!tag){tag=document.createElement('span');tag.className='nl-gear-sem';tile.append(tag);}
+     const signature=[key,...roles].join('|');if(tag.dataset.signature!==signature){tag.replaceChildren();const slot=semIcon(key);if(slot)tag.append(slot);for(const r of roles.slice(0,2)){const icon=semIcon(r);if(icon)tag.append(icon);}tag.dataset.signature=signature;tag.title=[Object.keys(semLabels).find(k=>semLabels[k]===key)||key,...roles.map(r=>Object.keys(semLabels).find(k=>semLabels[k]===r)||r)].join(' · ');}
+   }
+   for(const card of root.querySelectorAll('.nli-gear[data-nl-visual-roles]')){
+     const head=card.querySelector('.nl-commercial-item-meta');if(!head)continue;
+     const roles=card.dataset.nlVisualRoles.split(' ').filter(Boolean),key=card.dataset.nlArtKind;
+     const signature=[key,...roles].join('|');let group=head.querySelector('.nl-gear-role-strip');
+     if(!group){group=document.createElement('span');group.className='nl-gear-role-strip';head.append(group);}
+     if(group.dataset.signature!==signature){group.replaceChildren();for(const r of [key,...roles]){const icon=semIcon(r);if(icon){const wrap=document.createElement('span');wrap.title=Object.keys(semLabels).find(k=>semLabels[k]===r)||r;wrap.append(icon);group.append(wrap);}}group.dataset.signature=signature;}
+     for(const v of head.querySelectorAll('[data-kind=state]'))markIcon(v,head.dataset.state==='equipped'?'check':head.dataset.state==='locked'?'lock':'equip');
+     for(const v of head.querySelectorAll('[data-kind=enhance]'))markIcon(v,'forge');
+   }
+   for(const b of root.querySelectorAll('button[data-nli-action],button[data-nli-item-action],button.e04-item-open,button[data-nli-preview]')){
+     const key=b.matches('[data-nli-preview]')?'accuracy':b.matches('.e04-item-open')?'forge':semAction[b.dataset.nliAction||b.dataset.nliItemAction];
+     markIcon(b,key);
+   }
+   for(const v of root.querySelectorAll('.nli-compare-grid strong.up,.nli-compare-grid strong.down'))markIcon(v,v.classList.contains('up')?'up':'down');
+   for(const v of root.querySelectorAll('.d09-forge-lines [data-nl-affordability]'))markIcon(v,v.dataset.nlAffordability==='enough'?'check':'lock');
+ }
  function composeArmory(root){
   if(!root)return;
   for(const tile of root.querySelectorAll('.d09-tile[data-e04-quality]')){
@@ -182,7 +255,7 @@ const nlPremiumSkin=(()=>{
  }
  function paintItemWindow(dialog){
   if(!dialog?.matches('dialog.e04-item-dialog'))return;
-  tag(dialog,'paint','item-window');semanticHierarchy(dialog);composeArmory(dialog);
+  tag(dialog,'paint','item-window');semanticHierarchy(dialog);composeArmory(dialog);visualEquipment(dialog);
   all(dialog,'.e04-item-dialog-head','paint','window-heading');
   // Keep the transaction controls and source facts. Collapse only the
   // existing explanatory Wiki paragraphs into an accessible disclosure.
@@ -209,7 +282,7 @@ const nlPremiumSkin=(()=>{
   // Leave non-pilot view backgrounds and scene geometry to native composers.
   if(!app.classList.contains('nl-rc-v3')){for(const node of previous){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}return;}
   tag(app,'paint text','shell');
-  const view=document.getElementById('view');semanticHierarchy(view);
+  const view=document.getElementById('view');semanticHierarchy(view);if(view)for(const panel of view.querySelectorAll('.nli-items-panel'))visualEquipment(panel);
   if(hero||city||equipment||battleRoot)tag(view,'paint','view');
   // Existing RC component IDs already identify these non-scene surfaces.
   // Share material only, never replace art-led stages or target maps.
@@ -316,7 +389,7 @@ const nlPremiumSkin=(()=>{
   if(equipment){
    // Native D09 owns layout/actions; only top-level shell and inspector
    // retain shared paint. Release the redundant inner surfaces to D09.
-   tag(equipment,'paint text','inventory');composeArmory(equipment);
+   tag(equipment,'paint text','inventory');composeArmory(equipment);visualEquipment(equipment);
    all(equipment,'.d09-inspector','paint','inventory-surface');
    if(app.dataset.nlScreen==='equipment'){
     all(equipment,'.d09-shelf','paint','inventory-shelf');
