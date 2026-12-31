@@ -82,17 +82,50 @@ const wly2=raster.wly2||{},sourceTroops=wly2.soldiers||{},sourceEffects=wly2.eff
 const nativeSourceVfx=/*NL_WLY2_VFX_MAPPING*/null;
 const nativeVfxFullscreen=new WeakMap();
 function nativeVfxPlan(ev){const key=vfxKey(ev?.skill);return nativeSourceVfx?.combatOnly?.adaptations?.[key]||nativeSourceVfx?.crosswalk?.[key]||null;}
-function nativeVfxPhase(ev,phase,kind,opts,timing){
- if(opts.cue)return null;const plan=nativeVfxPlan(ev);if(!plan||plan.review==='HOLD_VISUAL_MISMATCH')return null;
- const role=['heal','support'].includes(kind)?kind:'damage';
- if(plan.role&&plan.role!==role)return null;
- // Decode the selected native source clips during charge, before they are visible.
- // Keep every other atlas lazy and retain existing fallback on absent/late images.
- if(phase===0){for(const clip of [plan.cast,...plan.impacts])if(clip&&sourceEffects[clip.tx]){atlasImage(clip.tx,sourceEffects[clip.tx]);nativeHdImage(clip.tx);}return null;}
- if(phase===1&&plan.cast&&sourceEffects[plan.cast.tx])return {...plan.cast,skillId:plan.id,clipT:timing.t};
+const heroVfxPlanCache=new WeakMap();
+function heroVfxQuality(ev){
+ const u=ev?.attacker||{},live=u.team==='p'&&!battle?.replay&&!u.nlClassicWebUnit&&!u.branch&&!u.r03Branch;
+ const rank=u.nlMobileHero?.quality??(live?game.nlContentC?.mobileHeroRanks?.[u.id]:null);
+ return Number.isInteger(rank)&&rank>=1&&rank<=8?rank:0;
+}
+function heroVfxPlan(ev,profile,kind){
+ if(!ev?.skill)return null;
+ const role=['heal','support'].includes(kind)?kind:'damage',cfg=nativeSourceVfx?.heroSkillVisual;
+ if(!cfg)return null;
+ profile=simpleRoleProfile(profile,kind);
+ const key=vfxKey(ev.skill),q=heroVfxQuality(ev),cache=heroVfxPlanCache.get(ev)||new Map(),ck=profile+':'+role+':'+q;
+ if(cache.has(ck))return cache.get(ck);
+ heroVfxPlanCache.set(ev,cache);
+ const pool=cfg.pools[profile]||cfg.pools[role==='heal'?'heal':role==='support'?'morale':'blade'];
+ const authored=cfg.recipes[key],existing=nativeVfxPlan(ev);
+ const old=existing&&existing.review!=='HOLD_VISUAL_MISMATCH'&&(!existing.role||existing.role===role)?existing:null;
+ const pick=(xs,n)=>xs[((n%xs.length)+xs.length)%xs.length];
+ const cell=art6.skills?.[key],seed=Array.isArray(cell)?cell[0]:Array.from(key).reduce((n,ch)=>(Math.imul(n,31)+ch.codePointAt(0))>>>0,0),match=authored?.profile===profile;
+ const charge=match?authored.charge:pick(pool.charge,seed),cast=match?authored.cast:pick(pool.cast,seed+(authored?.path||0)),impact=match?authored.impact:pick(pool.impact,Math.floor(seed/pool.cast.length)+(authored?.spread||0));
+ const clip=tx=>({tx,classification:'PROJECT_COMPOSED_SKILL'});
+ let plan=old?{...old,charge:clip(charge)}:{id:null,role,classification:'PROJECT_COMPOSED_SKILL',charge:clip(charge),cast:clip(cast),impacts:[clip(impact)]};
+ const area=cfg.area[key];
+ if(!old&&area&&role==='damage'&&area[0]===profile)plan={...plan,cast:clip(area[1]),impacts:[{...clip(area[2]),full:true,minTargets:3,singleTx:area[3]}]};
+ plan={...plan,key,profile,quality:q,visualScale:cfg.quality.scale[q]||1,authored:!!authored,identityMark:!old};
+ cache.set(ck,plan);return plan;
+}
+function nativeVfxPhase(ev,phase,kind,opts,timing,profile){
+ if(opts.cue)return null;
+ const plan=heroVfxPlan(ev,profile,kind);if(!plan)return null;
+ const present=clip=>clip&&sourceEffects[clip.tx];
+ const info={skillId:plan.id,quality:plan.quality,visualScale:plan.visualScale,identityMark:plan.identityMark,planKey:plan.key};
+ if(phase===0){
+  for(const clip of [plan.charge,plan.cast,...plan.impacts])if(present(clip)){atlasImage(clip.tx,sourceEffects[clip.tx]);nativeHdImage(clip.tx);}
+  return present(plan.charge)?{...plan.charge,...info,clipT:timing.t}:null;
+ }
+ if(phase===1&&present(plan.cast))return {...plan.cast,...info,clipT:timing.t};
  if(phase>=2){
-  const impacts=plan.impacts.filter(x=>sourceEffects[x.tx]);
-  if(impacts.length){const t=timing.t*impacts.length,i=Math.min(impacts.length-1,Math.floor(t)),clip=impacts[i];const full=!!clip.full&&(!clip.minTargets||opts.targets>=clip.minTargets);return {...clip,tx:!full&&clip.singleTx?clip.singleTx:clip.tx,full,skillId:plan.id,clipT:clamp(t-i,0,1)};}
+  const impacts=plan.impacts.filter(present);
+  if(impacts.length){
+   const t=timing.t*impacts.length,i=Math.min(impacts.length-1,Math.floor(t)),clip=impacts[i];
+   const full=!!clip.full&&(!clip.minTargets||opts.damageTargets>=clip.minTargets)&&kind!=='heal'&&kind!=='support';
+   return {...clip,...info,tx:!full&&clip.singleTx?clip.singleTx:clip.tx,full,clipT:clamp(t-i,0,1)};
+  }
  }
  return null;
 }
@@ -516,8 +549,10 @@ function semanticProfileRaw(ev,f,k){
  if(/thiết bích|hộ thể|hộ chủ|thủ hộ|bảo hộ|kim cương|phòng ngự/.test(name))return 'guard';
  if(/hỗn loạn|nguyền|mê hoặc|ám chú/.test(name))return 'curse';
  if(/bát quái|kỳ môn|thiên cơ|mưu|trận pháp/.test(name))return 'strategy';
- if(k==='support'||(!k&&token('sĩ khí|cổ vũ|hiệu lệnh')))return 'morale';
+ const authored=nativeSourceVfx?.heroSkillVisual?.recipes?.[vfxKey(ev.skill)]?.profile;
+ if(k==='support'||(!k&&token('sĩ khí|cổ vũ|hiệu lệnh')))return authored==='guard'?'guard':authored==='curse'?'curse':'morale';
  if(token('tiễn|nỏ|xạ|thư kích|truy hồn'))return 'arrow';
+ if(authored&&!['heal','guard','morale'].includes(authored))return authored;
  if(k==='magic')return 'strategy';
  if(f==='archer')return 'arrow';
  if(f==='cavalry')return 'charge';
@@ -1300,7 +1335,7 @@ function paintSimpleSkill(ctx,ev,elapsed,phase,pos,profile,kind,opts={}){
  profile=simpleRoleProfile(profile,kind);
  const cue=phase>=2&&sourceEffects[opts.cue]?opts.cue:null;
  const timing=simpleTiming(elapsed,phase),signature=heroSpriteSignature(ev?.attacker?.id);
- const recovered=nativeVfxPhase(ev,phase,kind,opts,timing);
+ const recovered=nativeVfxPhase(ev,phase,kind,opts,timing,profile);
  const id=recovered?.tx||cue||semanticProfiles[profile][Math.min(phase,2)],a=sourceEffects[id];
  if(phase===0&&opts.native&&!recovered){for(const next of semanticProfiles[profile].slice(1))if(sourceEffects[next]){atlasImage(next,sourceEffects[next]);nativeHdImage(next);}}
  const crowd=opts.targets>=4?.80:opts.targets>=2?.91:1,base=simpleVfxSizes[profile],size=Math.round((phase===0?Math.min(92,base):base)*crowd);
@@ -1315,7 +1350,7 @@ function paintSimpleSkill(ctx,ev,elapsed,phase,pos,profile,kind,opts={}){
     // Packed atlas uses normalized 128px cels. Translate original offsets
     // to native squad scale; compress the original 12fps order into the
     // existing P2 presentation window, not the combat clock.
-    w*=clamp(Number(recovered.scale)||1,.65,1.65);
+    w*=clamp(Number(recovered.scale)||1,.65,1.65)*(phase===0?Math.min(1.08,recovered.visualScale||1):recovered.visualScale||1);
     const flip=ev?.attacker?.team==='e';
     ctx.translate(clamp(Number(flip?recovered.X2:recovered.X1)||0,-120,120)*.35,-clamp(Number(flip?recovered.Y2:recovered.Y1)||0,-160,160)*.35);
     if(recovered.isAdd===1)ctx.globalCompositeOperation='lighter';
@@ -1324,12 +1359,12 @@ function paintSimpleSkill(ctx,ev,elapsed,phase,pos,profile,kind,opts={}){
       if(nativeVfxFullscreen.get(ev)===elapsed){ctx.restore();return {drawn:true,source:false,mark:false,id,profile,index,size};}
       nativeVfxFullscreen.set(ev,elapsed);
       ctx.restore();ctx.save();ctx.globalAlpha*=timing.alpha;
-      w=Math.min(ctx.canvas.width*.65,ctx.canvas.height*.86)*timing.scale;
+      w=Math.min(ctx.canvas.width*.65,ctx.canvas.height*.86)*timing.scale*Math.min(1.10,recovered.visualScale||1);
       source=atlasCel(ctx,id,a,index,ctx.canvas.width*.5,ctx.canvas.height*.5+w*.5,w,w);
     }else source=atlasCel(ctx,id,a,index,0,0,w,w);
   }else source=atlasCel(ctx,id,a,index,0,0,w,w);
   ctx.restore();drawn=source;
-  if(source&&recovered&&opts.native&&window.__P2_ENABLE_QA__){metrics.nativeSourceDraws=(metrics.nativeSourceDraws||0)+1;metrics.lastNativeSource={skill:ev.skill,skillId:recovered.skillId,tx:id,classification:recovered.classification||'SOURCE_ID_LINK',phase,index};}
+  if(source&&recovered&&opts.native&&window.__P2_ENABLE_QA__){metrics.nativeSourceDraws=(metrics.nativeSourceDraws||0)+1;metrics.lastNativeSource={skill:ev.skill,skillId:recovered.skillId,tx:id,classification:recovered.classification||'SOURCE_ID_LINK',phase,index,quality:recovered.quality,key:recovered.planKey};}
   if(source&&timing.alpha>.01&&window.__P2_ENABLE_QA__&&opts.native){
    metrics.sourceFx++;metrics.bySourceFx[id]=(metrics.bySourceFx[id]||0)+1;
    const label=['charge','release','contact','fade'][phase];
@@ -1341,7 +1376,7 @@ function paintSimpleSkill(ctx,ev,elapsed,phase,pos,profile,kind,opts={}){
  // mark. Existing named signature art is preferred over generic geometry.
  // Do not paint an attack mark over a pure heal or morale recipient.
  const style=ev&&skillStyle(ev);
- if(phase===1&&!recovered&&opts.mark!==false&&style&&!['heal','support'].includes(kind)){
+ if(phase===1&&(!recovered||recovered.identityMark)&&opts.mark!==false&&style&&!['heal','support'].includes(kind)){
   const sig=art6.signatures?.[style.key],v={ev,elapsed,actor:true,hit:false};
   if(Number.isInteger(sig)){
    const a=art6.fx.SIG,w=68*timing.scale;
@@ -1372,7 +1407,8 @@ function effects(ctx,u,now,pos,v){
   const actualDamage=direct.some(h=>hitRole(h)==='damage'),actualHeal=direct.some(h=>hitRole(h)==='heal');
   const cue=phase>=2&&(!actualDamage&&!actualHeal||v.elapsed>=800)?v.cue:null;
   const count=phase>=2?Math.max(1,targetRoles(v.ev,paintHits(v.ev,now)).length,new Set((recordedFrames.get(v.ev)?.mobileSourceMoraleChanges||[]).filter(x=>x.appliedDelta!==0).map(x=>x.targetId)).size):1;
-  const result=paintSimpleSkill(ctx,v.ev,v.elapsed,phase,pos,profile,kind,{cue,targets:count,native:true});
+  const damageTargets=phase>=2?targetRoles(v.ev,paintHits(v.ev,now)).filter(x=>x.role==='damage').length:0;
+  const result=paintSimpleSkill(ctx,v.ev,v.elapsed,phase,pos,profile,kind,{cue,targets:count,damageTargets,native:true});
   if(result.drawn)metrics.fx++;
   else if(v.elapsed<920&&ready(fx)){
    // Last resort: existing family atlas, never add a second hit or cue.
@@ -1964,6 +2000,44 @@ if(window.__P2_ENABLE_QA__)window.__NL_ART_D2_QA__=Object.freeze({
    }};
  },
  semanticProfiles:()=>JSON.parse(JSON.stringify(semanticProfiles)),
+ heroSkillVfxCensus:existingRows=>{
+ const catalogue=NL_CONTENT_C.mobileHeroSource||{},rows=[],nativeById=new Map();
+ for(const r of existingRows||[]){if(!nativeById.has(r.id))nativeById.set(r.id,[]);nativeById.get(r.id).push(r);}
+ const names=Object.keys(heroSpriteRegistry),nativeName=d=>typeof d==='string'?d:d?.tag||d?.name||d?.skill?.name||null;
+ const sourceRole=(d,desc)=>{
+  if(d?.pattern==='heal'||d?.kind==='heal')return 'heal';
+  if(d?.pattern==='support'||d?.kind==='support'||d?.kind==='morale')return 'support';
+  if(d?.kind)return d.kind;
+  const t=String(desc||'');
+  if(/trị liệu|hồi phục/i.test(t)&&!/sát thương|tấn công mục tiêu địch|tấn công địch/i.test(t))return 'heal';
+  if(/sĩ khí|hộ thuẫn|bảo hộ/i.test(t)&&!/sát thương|tấn công mục tiêu địch|tấn công địch/i.test(t))return 'support';
+  return /mưu công|kế sách/i.test(t)?'magic':/pháp công|chiến pháp/i.test(t)?'tactic':'physical';
+ };
+ function row(id,q,name,d,desc,classification){
+  if(!name){rows.push({id,q,classification,skill:null,plan:null});return;}
+  const kind=sourceRole(d,desc),troop=kind==='magic'?'strategist':kind==='heal'?'support':kind==='support'?'drum':'infantry';
+  const ev={skill:name,attacker:{id,name:heroSpriteRegistry[id]?.n,team:'p',troop,nlMobileHero:{quality:q||0}},kind,hits:[]};
+  const profile=simpleRoleProfile(semanticProfile(ev,family(ev.attacker),kind),kind),plan=heroVfxPlan(ev,profile,kind);
+  const assets=plan?[plan.charge?.tx,plan.cast?.tx,...plan.impacts.flatMap(x=>[x.tx,x.singleTx])].filter(Boolean):[];
+  rows.push({id,q,skill:name,kind,profile,classification,plan:plan?{charge:plan.charge?.tx||null,cast:plan.cast?.tx||null,impacts:plan.impacts.map(x=>x.tx),quality:plan.quality,visualScale:plan.visualScale,classification:plan.classification||'RETAINED_SOURCE_MAPPING',identityMark:plan.identityMark,authored:plan.authored}:null,missing:assets.filter(x=>!sourceEffects[x])});
+ }
+ for(const id of names){
+  const rec=catalogue.details?.[catalogue.runtimeAliases?.[id]],native=nativeById.get(id)||[],base=P2_SKILLS[id]||NL_GAME_DATA.skills.heroById?.[id]||NL_GAME_DATA.skills.hero207ById?.[id]||NL_CONTENT_C.heroes.find(h=>h.id===id)?.descriptor||null;
+  const levels=(rec?.growth||[]).filter(x=>Number.isInteger(x.q)&&[x.lead,x.war,x.int].every(Number.isFinite));
+  if(levels.length){
+   for(const x of levels){
+    const n=native.find(y=>y.q===x.q),stage=(rec.stages||[]).filter(y=>Number.isInteger(y.q)&&y.q<=x.q&&y.skill?.name).sort((a,b)=>a.q-b.q).at(-1);
+    const name=n?.skill||stage?.skill?.name||nativeName(base);
+    row(id,x.q,name,n?.skill?n:!stage?.skill?.name?base:null,stage?.skill?.desc,n?.skill?'NATIVE_DESCRIPTOR':stage?.skill?.name?'SOURCE_QUALITY_PREVIEW':name?'NATIVE_BASE_COMPATIBILITY':'UNRESOLVED_DESCRIPTOR');
+   }
+  }else{
+   const n=native.find(y=>y.skill),name=n?.skill||nativeName(base);
+   row(id,n?.q??null,name,n?.skill?n:base,null,name?'NATIVE_BASE_COMPATIBILITY':'UNRESOLVED_DESCRIPTOR');
+  }
+ }
+ const unique=new Set(rows.filter(x=>x.plan).map(x=>[x.skill,x.profile,x.plan.charge,x.plan.cast,x.plan.impacts.join(','),x.plan.visualScale].join('|')));
+ return {summary:{heroes:names.length,qualityRows:rows.length,heroesWithPlans:new Set(rows.filter(x=>x.plan).map(x=>x.id)).size,plannedRows:rows.filter(x=>x.plan).length,nativeDescriptorRows:rows.filter(x=>x.classification==='NATIVE_DESCRIPTOR').length,sourcePreviewRows:rows.filter(x=>x.classification==='SOURCE_QUALITY_PREVIEW').length,baseRows:rows.filter(x=>x.classification==='NATIVE_BASE_COMPATIBILITY').length,unresolvedRows:rows.filter(x=>!x.plan).length,missingAssetRows:rows.filter(x=>x.missing?.length).length,distinctNamedGradePlans:unique.size},rows};
+ },
  heroSpriteSignatures:()=>Object.keys(heroSpriteRegistry).map(heroSpriteSignature),
  heroSpriteSignature:id=>heroSpriteSignature(id),
  semanticProfile:(ev,f,k)=>semanticProfile(ev,f,k),

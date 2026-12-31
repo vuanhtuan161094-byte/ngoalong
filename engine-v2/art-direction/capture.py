@@ -263,6 +263,12 @@ with sync_playwright() as p:
    row["r13SkillCensus"]={"heroes":len({x["id"] for x in census}),"qualities":len(census),"fallback":sum(x["classification"]=="NATIVE_COMPATIBILITY" for x in census),"target":target}
    print("R13_HERO_CENSUS "+json.dumps(row["r13SkillCensus"],ensure_ascii=False),flush=True)
    assert len(target)>=5 and all(x["adapter"] for x in target),target
+   hero_vfx=page.evaluate("rows=>__NL_ART_D2_QA__.heroSkillVfxCensus(rows)",census)
+   (OUT/"hero-skill-vfx-census.json").write_text(json.dumps(hero_vfx,ensure_ascii=False))
+   row["heroSkillVfxCensus"]=hero_vfx["summary"]
+   print("HERO_SKILL_VFX_CENSUS "+json.dumps(hero_vfx["summary"],ensure_ascii=False),flush=True)
+   assert hero_vfx["summary"]["heroes"]==374 and hero_vfx["summary"]["missingAssetRows"]==0,hero_vfx["summary"]
+
    elite=page.evaluate("()=>__NL_CONTENT_C_QA__.r14EliteCensus()")
    traits=page.evaluate("()=>__NL_CONTENT_C_QA__.r14TraitCensus()")
    (OUT/"R14-elite-skill-census.json").write_text(json.dumps(elite,ensure_ascii=False))
@@ -659,6 +665,8 @@ with sync_playwright() as p:
    print("COMBAT_ONLY_NATIVE_SAMPLES "+json.dumps(row["combatOnlySamples"],ensure_ascii=False),flush=True)
    row["combatOnlyFinal"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeHdReceipt()")
    print("COMBAT_ONLY_HD_RECEIPT "+json.dumps(row["combatOnlyFinal"],ensure_ascii=False),flush=True)
+   print("HERO_SKILL_VFX_NATIVE "+json.dumps([{"skill":x.get("skill"),"error":x.get("error"),"last":(x.get("after") or {}).get("last"),"events":x.get("events")} for x in row["combatOnlySamples"]],ensure_ascii=False),flush=True)
+
    assert row["combatOnlyFinal"]["cacheEntries"]<=8,row["combatOnlyFinal"]
    assert not page.evaluate("()=>!!window.__NL_SPINE_HERO__"),"Spine must be excluded"
 
