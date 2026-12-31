@@ -462,10 +462,11 @@ const nlPremiumSkin=(()=>{
    all(city,':scope>.rc-v3-city-command','paint geometry text','treasury');
    all(city,':scope>.nlux-city-edge','paint geometry text','city-command');
    all(city,':scope>.nlux-city-guide-host','paint geometry text','guide-host');
-   all(city,'.rc-v3-city-resources,.nlux-city-tasks,.city-ux-services,.nlux-city-crest,.nlux-city-daily,.nlux-city-income-more,.city-ux-tax,.city-ux-resource,.city-ux-income','paint text','city-block');
-   // Native map, building labels, hitboxes and their generated CSS are excluded.
+   // Own the exact rail nodes, never the native map, sprite or building hitboxes.
    all(city,'.rc-v3-city-command :is(h3,h4,b,strong,small,p,span,summary),.nlux-city-edge :is(h3,h4,b,strong,small,p,span,summary)','paint text','body-copy');
-   all(city,'.rc-v3-city-command button:not([data-focus-building]),.nlux-city-edge button:not([data-focus-building])','paint text','control');
+   all(city,'.rc-v3-city-resources,.nlux-city-tasks,.city-ux-services,.nlux-city-crest,.nlux-city-daily,.nlux-city-income-more,.city-ux-tax,.city-ux-income','paint geometry text','city-block');
+   all(city,'.rc-v3-city-resources>header,.city-ux-income>div,.city-ux-tax>div,.city-ux-actions,.nlux-city-crest svg,.nlux-city-crest b,.nlux-city-crest small,.nlux-city-tasks>h4,.city-ux-services>h4,.nlux-city-income-more>summary,.nlux-city-daily>summary','paint geometry text','city-detail');
+   all(city,'.rc-v3-city-command button:not([data-focus-building]),.nlux-city-edge button:not([data-focus-building])','paint geometry text','city-action');
    const guide=city.querySelector('#nl-player-guide');tag(guide,'paint text','guide');
   }
   for(const node of previous)if(!owned.has(node)&&node.isConnected){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}

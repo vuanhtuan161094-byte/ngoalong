@@ -1,5 +1,5 @@
 """Capture real native city and hero on identical disposable saves for each direction."""
-import functools,http.server,json,sys,threading,time,traceback,hashlib
+import functools,http.server,json,sys,threading,time,traceback,hashlib,os,subprocess,atexit,urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[2]; WEB=Path(sys.argv[1]).resolve(); OUT=Path(sys.argv[2]).resolve();OUT.mkdir(parents=True,exist_ok=True)
@@ -165,19 +165,44 @@ with sync_playwright() as p:
    page.on("response",lambda r:bad.append({"url":r.url,"status":r.status}) if r.status>=400 else None)
    page.on("requestfailed",lambda r:bad.append({"url":r.url,"failure":r.failure}) if "/nl-assets/" in r.url else None)
    page.add_init_script(STUB.replace("__NL_STORE__","{}").removeprefix("<script>").removesuffix("</script>"))
-   # Run the existing native journey on the delivered single file offline.
-   offline_path=(WEB/"NGOALONG-ONE.html").resolve()
-   offline_uri=offline_path.as_uri()
+   # Same native journey, now through the actual streaming launcher. Block
+   # all non-loopback requests without disabling required local asset reads.
+   launcher=os.getenv("NL_WEB_LAUNCHER")
    external=[]
-   def offline_request(req):
-    u=req.url
-    if not u.startswith(("blob:","data:")) and u!=offline_uri:external.append(u)
-   page.on("request",offline_request)
-   ctx.set_offline(True)
-   page.goto(offline_uri,wait_until="domcontentloaded",timeout=180000)
-   page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs",timeout=180000)
-   row["offlineDelivery"]={"file":offline_path.name,"embedded":page.evaluate("()=>__NL_OFFLINE_COUNT__()"),"sourceReceipt":json.loads((WEB/"one-html-receipt.json").read_text()),"offline":True}
-   assert row["offlineDelivery"]["embedded"]==4445,row["offlineDelivery"]
+   if launcher:
+    origin="http://127.0.0.1:18765"
+    proc=subprocess.Popen([launcher,"--serve-only","--root",str(WEB),"--entry","professional.html"])
+    atexit.register(lambda:proc.terminate() if proc.poll() is None else None)
+    source=json.loads((WEB/"direction-receipt.json").read_text())
+    for _ in range(150):
+     if proc.poll() is not None:raise RuntimeError("launcher exited before readiness")
+     try:
+      with urllib.request.urlopen(origin+"/__ngoalong/health",timeout=1) as response:
+       assert response.read().decode().strip()==source["candidateSha256"]
+      break
+     except (OSError,ValueError):time.sleep(.1)
+    else:raise RuntimeError("launcher did not become ready")
+    def local_only(route):
+     u=route.request.url
+     if u.startswith((origin+"/","blob:","data:")):route.continue_()
+     else:external.append(u);route.abort()
+    ctx.route("**/*",local_only)
+    page.goto(origin+"/index.html",wait_until="domcontentloaded",timeout=180000)
+    page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs",timeout=180000)
+    row["offlineDelivery"]={"file":"index.html","mode":"STREAMING_LOCAL_LAUNCHER","sourceReceipt":source,"origin":origin,"offline":True,"offlineDefinition":"external network blocked; loopback allowed","externalAssetFiles":len(list((WEB/"nl-assets").glob("*")))}
+    assert row["offlineDelivery"]["externalAssetFiles"]==4445,row["offlineDelivery"]
+   else:
+    offline_path=(WEB/"NGOALONG-ONE.html").resolve()
+    offline_uri=offline_path.as_uri()
+    def offline_request(req):
+     u=req.url
+     if not u.startswith(("blob:","data:")) and u!=offline_uri:external.append(u)
+    page.on("request",offline_request)
+    ctx.set_offline(True)
+    page.goto(offline_uri,wait_until="domcontentloaded",timeout=180000)
+    page.wait_for_function("()=>!!window.__P2_QA__?.getGame && !!window.__NL_BOOT_TIMING__?.readyMs",timeout=180000)
+    row["offlineDelivery"]={"file":offline_path.name,"embedded":page.evaluate("()=>__NL_OFFLINE_COUNT__()"),"sourceReceipt":json.loads((WEB/"one-html-receipt.json").read_text()),"offline":True}
+    assert row["offlineDelivery"]["embedded"]==4445,row["offlineDelivery"]
    # R9 source-gated tavern: use the real native quote and transaction, not a mock.
    row["r9Tavern"]=page.evaluate("""()=>{
      const q=__P2_QA__,api=__NL_MOBILE_RECRUIT__,base=structuredClone(q.getGame());

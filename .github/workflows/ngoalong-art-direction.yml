@@ -63,7 +63,18 @@ jobs:
           run-id: 51923235182
           github-token: ${{ github.token }}
           path: retained-font-source
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.2'
+          cache: false
+      - name: Build standalone loopback launcher for native capture
+        run: |
+          mkdir -p launcher-build
+          GO111MODULE=off CGO_ENABLED=0 go build -trimpath -o "$PWD/launcher-build/ngoalong-linux" ./engine-v2/art-direction/launcher
+          GO111MODULE=off CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H=windowsgui" -o "$PWD/launcher-build/CHƠI GAME.exe" ./engine-v2/art-direction/launcher
       - name: Existing controller — package retained R2 and capture native screens
+        env:
+          NL_WEB_LAUNCHER: ${{ github.workspace }}/launcher-build/ngoalong-linux
         run: |
           python -m pip install playwright==1.66.1 tinycss2==1.4.0 'fonttools[woff]==4.56.0' Pillow==11.3.0
           python tools/ui-studio/hybrid-native/prepare-font-audition.py --production
@@ -77,7 +88,6 @@ jobs:
           name: ngoalong-art-direction-${{ github.sha }}
           path: |
             ad-web/direction-receipt.json
-            ad-web/one-html-receipt.json
             ad-web/R20-native-hd-receipt.json
             ad-web/troop-scale-receipt.json
             ad-web/presentation-source-census.json
@@ -88,15 +98,31 @@ jobs:
             engine-v2/art-direction/directions.json
           retention-days: 14
           if-no-files-found: error
-      - name: Retain exact playable ONE HTML only after native offline capture passes
+      - name: Package exact streaming player after native capture passes
+        if: success()
+        run: |
+          mkdir -p player/runtime
+          cp ad-web/professional.html player/index.html
+          cp -a ad-web/nl-assets ad-web/ad-art player/
+          cp "launcher-build/CHƠI GAME.exe" player/
+          cp ad-web/direction-receipt.json ad-evidence/runtime-receipt.json player/runtime/
+          cp engine-v2/art-direction/launcher/README.txt player/
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          p=Path('player')
+          h=hashlib.sha256((p/'index.html').read_bytes()).hexdigest()
+          assert h==json.loads((p/'runtime/direction-receipt.json').read_text())['candidateSha256']
+          files=list((p/'nl-assets').glob('*'))
+          assert len(files)==4445
+          (p/'runtime/delivery.json').write_text(json.dumps({'htmlSha256':h,'htmlBytes':(p/'index.html').stat().st_size,'assetFiles':len(files),'launcherSha256':hashlib.sha256((p/'CHƠI GAME.exe').read_bytes()).hexdigest(),'origin':'http://127.0.0.1:18765'},indent=2))
+          PY
+      - name: Upload exact streaming player candidate
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ngoalong-one-html-${{ github.sha }}
-          path: |
-            ad-web/NGOALONG-ONE.html
-            ad-web/one-html-receipt.json
-            ad-evidence/runtime-receipt.json
+          name: ngoalong-streaming-windows-${{ github.sha }}
+          path: player/
           retention-days: 14
           if-no-files-found: error
           compression-level: 1
@@ -114,6 +140,49 @@ jobs:
           path: ad-evidence/R12-earned-only-90d.json
           retention-days: 14
           if-no-files-found: warn
+
+  windows-launcher:
+    needs: native-art-direction
+    if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && needs.native-art-direction.result == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-streaming-windows-${{ github.sha }}
+          path: player
+      - name: Execute exact Windows launcher and verify local byte delivery
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = (Resolve-Path player).Path
+          $receipt = Get-Content "$root/runtime/delivery.json" -Raw | ConvertFrom-Json
+          $exe = Join-Path $root 'CHƠI GAME.exe'
+          if ((Get-FileHash $exe -Algorithm SHA256).Hash.ToLower() -ne $receipt.launcherSha256) { throw 'Launcher checksum mismatch' }
+          $proc = Start-Process -FilePath $exe -ArgumentList '--serve-only' -PassThru -WorkingDirectory $root
+          try {
+            $ok = $false
+            for ($i=0; $i -lt 80; $i++) {
+              if ($proc.HasExited) { throw "Launcher exited: $($proc.ExitCode)" }
+              try {
+                $r = Invoke-WebRequest -Uri 'http://127.0.0.1:18765/__ngoalong/health' -TimeoutSec 2
+                if ($r.Content.Trim() -eq $receipt.htmlSha256) { $ok = $true; break }
+              } catch { Start-Sleep -Milliseconds 250 }
+            }
+            if (-not $ok) { throw 'Windows readiness failed' }
+            Invoke-WebRequest -Uri 'http://127.0.0.1:18765/index.html' -OutFile "$env:RUNNER_TEMP/ngoalong-index.html"
+            if ((Get-FileHash "$env:RUNNER_TEMP/ngoalong-index.html").Hash.ToLower() -ne $receipt.htmlSha256) { throw 'HTML checksum mismatch' }
+            $asset = Get-ChildItem "$root/nl-assets" -File | Select-Object -First 1
+            Invoke-WebRequest -Uri ("http://127.0.0.1:18765/nl-assets/"+$asset.Name) -OutFile "$env:RUNNER_TEMP/nl-asset.bin"
+            if ((Get-FileHash "$env:RUNNER_TEMP/nl-asset.bin").Hash -ne (Get-FileHash $asset.FullName).Hash) { throw 'Asset checksum mismatch' }
+            @{ status='PASS'; origin=$receipt.origin; launcherSha256=$receipt.launcherSha256; htmlSha256=$receipt.htmlSha256; asset=$asset.Name; browserOpen='not exercised on headless runner' } | ConvertTo-Json | Set-Content windows-launcher-receipt.json
+          } finally { if (-not $proc.HasExited) { Stop-Process -Id $proc.Id -Force } }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-windows-launcher-receipt-${{ github.sha }}
+          path: windows-launcher-receipt.json
+          retention-days: 14
+          if-no-files-found: error
 
   earned-advanced-acceptance:
     if: github.ref == 'refs/heads/engine-v2/open-source-mastery' && contains(github.event.head_commit.message, '[r13-progression]')

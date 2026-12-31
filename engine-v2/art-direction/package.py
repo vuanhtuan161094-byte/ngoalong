@@ -347,7 +347,7 @@ assert len({r["derivativeSha256"] for r in variant_receipts})==len(variant_cache
 (OUT/"r4-quality-variants.json").write_text(json.dumps({"status":"SOURCE_DERIVATIVES_ALPHA_VERIFIED_VISUAL_OPEN","variants":variant_receipts},ensure_ascii=False,indent=2))
 r4_tokens=":root{"+"".join(variant_tokens)+"}\n"
 print("R4_QUALITY_VARIANTS",json.dumps({"variants":len(variant_receipts),"uniqueFrames":len(variant_cache),"bytes":sum(next(r["bytes"] for r in variant_receipts if r["derivativeSha256"]==digest) for _,digest in variant_cache.values()),"alphaParity":True}),flush=True)
-css=("\n".join(font_css)+":root{"+match.group(1)+"}\n"+r4_tokens).encode()+(HERE/"professional/system.css").read_bytes()
+css=("\n".join(font_css)+":root{"+match.group(1)+"}\n"+r4_tokens).encode()+(HERE/"professional/system.css").read_bytes()+b"\n"+(HERE/"professional/city.css").read_bytes()
 print("R4_RESTORATION_SOURCE",json.dumps({"frameSha256":r4_frame_hashes,"canvasSourceSha256":sha(r4_fx.encode()),"fontCandidates":[f["family"] for f in selected_fonts]}),flush=True)
 style=b'<style id="nl-professional-style">'+css+b'</style>'
 # R1 diagnosis: the main module also injects an extensive native stylesheet.
@@ -636,5 +636,7 @@ def export_one_html(candidate, rows):
     (OUT/"one-html-receipt.json").write_text(json.dumps(result,indent=2))
     print("ONE_HTML_PACK",json.dumps(result),flush=True)
 
-export_one_html(result,receipt["assets"])
+# The previous accepted ONE HTML remains the fallback. Streaming delivery does not re-embed the media bank.
+if not __import__("os").getenv("NL_WEB_LAUNCHER"):
+    export_one_html(result,receipt["assets"])
 
