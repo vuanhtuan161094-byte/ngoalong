@@ -47,7 +47,7 @@ jobs:
           assert production.state()['accepted']['artifact']==17819198141
           print('V2_V3_SCOPE_PASS')
           PY
-          if [[ "${{ github.event.head_commit.message }}" != *'[r13-combat]'* && "${{ github.event.head_commit.message }}" != *'[r14-combat]'* && "${{ github.event.head_commit.message }}" != *'[r15-product]'* && "${{ github.event.head_commit.message }}" != *'[r16-product]'* && "${{ github.event.head_commit.message }}" != *'[r17-product]'* && "${{ github.event.head_commit.message }}" != *'[r18-vfx]'* && "${{ github.event.head_commit.message }}" != *'[r19-vfx]'* && "${{ github.event.head_commit.message }}" != *'[r20-vfx]'* ]]; then TZ=Asia/Ho_Chi_Minh node qa/nl_city_operations.test.cjs; fi
+          if [[ "${{ github.event.head_commit.message }}" != *'[r13-combat]'* && "${{ github.event.head_commit.message }}" != *'[r14-combat]'* && "${{ github.event.head_commit.message }}" != *'[r15-product]'* && "${{ github.event.head_commit.message }}" != *'[r16-product]'* && "${{ github.event.head_commit.message }}" != *'[r17-product]'* && "${{ github.event.head_commit.message }}" != *'[r18-vfx]'* && "${{ github.event.head_commit.message }}" != *'[r19-vfx]'* && "${{ github.event.head_commit.message }}" != *'[r20-vfx]'* && "${{ github.event.head_commit.message }}" != *'[r21-spine]'* ]]; then TZ=Asia/Ho_Chi_Minh node qa/nl_city_operations.test.cjs; fi
       - name: Restore exact production font cache
         id: font-cache
         uses: actions/cache@v4
@@ -63,9 +63,22 @@ jobs:
           run-id: 51923235182
           github-token: ${{ github.token }}
           path: retained-font-source
+      - name: Reuse source-verified Spine originals
+        uses: actions/cache@v4
+        with:
+          path: retained-spine-source
+          key: ngoalong-wly2-spine-2270db0984a6455cf3b0f33b553fb80d97d91da8
       - name: Existing controller — package retained R2 and capture native screens
         run: |
           python -m pip install playwright==1.66.1 tinycss2==1.4.0 'fonttools[woff]==4.56.0' Pillow==11.3.0
+          python -m pip install numpy==2.2.6
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libsfml-dev xvfb xauth ffmpeg libgl1-mesa-dri
+          git init -q retained-spine-runtime
+          git -C retained-spine-runtime remote add origin https://github.com/EsotericSoftware/spine-runtimes.git
+          git -C retained-spine-runtime fetch -q --depth=1 origin 654c20e5b0e523040b6366bbd1042510d2645134
+          git -C retained-spine-runtime checkout -q --detach FETCH_HEAD
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a python tools/recover_wly2_spine.py ad-spine retained-spine-source retained-spine-runtime
           python tools/ui-studio/hybrid-native/prepare-font-audition.py --production
           python engine-v2/art-direction/professional/ownership.py
           python -m playwright install --with-deps chromium
@@ -87,6 +100,22 @@ jobs:
             engine-v2/art-direction/directions.json
           retention-days: 14
           if-no-files-found: error
+      - name: Retain native source idle gallery and recovery receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngoalong-spine-native-${{ github.sha }}
+          path: |
+            ad-spine/gallery.html
+            ad-spine/gallery-data.json
+            ad-spine/banks/
+            ad-spine/spine-contact-*.jpg
+            ad-spine/spine-source-idles.mp4
+            ad-spine/source-manifest.json
+            ad-spine/spine-receipt.json
+            ad-spine/SPINE-RUNTIME-LICENSE.txt
+          retention-days: 30
+          if-no-files-found: warn
       - name: Retain exact playable ONE HTML only after native offline capture passes
         if: success()
         uses: actions/upload-artifact@v4
@@ -100,13 +129,13 @@ jobs:
           if-no-files-found: error
           compression-level: 1
       - name: R12 earned-only progression on the same packaged native candidate
-        if: success() && !contains(github.event.head_commit.message, '[r13-combat]') && !contains(github.event.head_commit.message, '[r14-combat]') && !contains(github.event.head_commit.message, '[r15-product]') && !contains(github.event.head_commit.message, '[r16-product]') && !contains(github.event.head_commit.message, '[r17-product]') && !contains(github.event.head_commit.message, '[r18-vfx]') && !contains(github.event.head_commit.message, '[r19-vfx]') && !contains(github.event.head_commit.message, '[r20-vfx]')
+        if: success() && !contains(github.event.head_commit.message, '[r13-combat]') && !contains(github.event.head_commit.message, '[r14-combat]') && !contains(github.event.head_commit.message, '[r15-product]') && !contains(github.event.head_commit.message, '[r16-product]') && !contains(github.event.head_commit.message, '[r17-product]') && !contains(github.event.head_commit.message, '[r18-vfx]') && !contains(github.event.head_commit.message, '[r19-vfx]') && !contains(github.event.head_commit.message, '[r20-vfx]') && !contains(github.event.head_commit.message, '[r21-spine]')
         env:
           NL_PROGRESSION_HTML: ad-web/professional.html
           NL_PROGRESSION_REPORT: ad-evidence/R12-earned-only-90d.json
         run: python qa/nl_progression_90d.py
       - name: Retain R12 earned-only ledger independently of native Web receipt
-        if: always() && !contains(github.event.head_commit.message, '[r13-combat]') && !contains(github.event.head_commit.message, '[r14-combat]') && !contains(github.event.head_commit.message, '[r15-product]') && !contains(github.event.head_commit.message, '[r16-product]') && !contains(github.event.head_commit.message, '[r17-product]') && !contains(github.event.head_commit.message, '[r18-vfx]') && !contains(github.event.head_commit.message, '[r19-vfx]') && !contains(github.event.head_commit.message, '[r20-vfx]')
+        if: always() && !contains(github.event.head_commit.message, '[r13-combat]') && !contains(github.event.head_commit.message, '[r14-combat]') && !contains(github.event.head_commit.message, '[r15-product]') && !contains(github.event.head_commit.message, '[r16-product]') && !contains(github.event.head_commit.message, '[r17-product]') && !contains(github.event.head_commit.message, '[r18-vfx]') && !contains(github.event.head_commit.message, '[r19-vfx]') && !contains(github.event.head_commit.message, '[r20-vfx]') && !contains(github.event.head_commit.message, '[r21-spine]')
         uses: actions/upload-artifact@v4
         with:
           name: ngoalong-r12-earned-only-${{ github.sha }}

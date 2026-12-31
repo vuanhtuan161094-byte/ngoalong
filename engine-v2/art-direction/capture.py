@@ -340,6 +340,20 @@ with sync_playwright() as p:
     "visibleActions":page.evaluate("""()=>[...document.querySelectorAll('.nlh-hero-actions button')].map(n=>{const r=n.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {text:n.textContent.trim(),enabled:!n.disabled,visible:r.width>0&&r.height>0,hit:n.contains(h)}})"""),
     "computed":page.evaluate("""()=>{let e=document.querySelector('.nlh-root[data-nlux-rebuild=heroes-r2]');let m=e.querySelector('.rc-v3-hero-main');return {background:getComputedStyle(e).backgroundColor,columns:getComputedStyle(m).gridTemplateColumns,dock:getComputedStyle(e.querySelector('.rc-v3-system-dock')).gridArea}}""")}
    shot(page,OUT/(label+"-hero.png"))
+   # Private source animation, actual full-options native route.
+   if page.evaluate("()=>window.__NL_SPINE_HERO__?.has('Tào Tháo')"):
+    spine_base=page.evaluate("()=>structuredClone(__P2_QA__.getGame())")
+    page.evaluate("""()=>{const q=__P2_QA__,g=structuredClone(q.getGame());g.heroDevelopment.selectedHero='cao';g.heroDevelopment.selectedSystem='hero';q.setGame(g);}""")
+    page.locator('.nlh-root[data-premium-system="hero"][data-hero-id="cao"]:visible').wait_for(timeout=15000)
+    page.locator('.nlh-profile[data-hero-id="cao"] .nl-spine-toggle:visible').first.click(timeout=15000)
+    page.locator('.nlh-profile[data-hero-id="cao"] .nlh-hero-art[data-nl-spine-active="1"]').wait_for(timeout=30000)
+    page.wait_for_timeout(1100)
+    row["spinePortrait"]=page.evaluate("()=>__NL_SPINE_HERO__.receipt()")
+    assert row["spinePortrait"]["portraitDraws"]>0 and row["spinePortrait"]["last"]["id"]=="caocao",row["spinePortrait"]
+    page.screenshot(path=str(OUT/"spine-native-cao-portrait.png"),timeout=30000)
+    print("SPINE_NATIVE_PORTRAIT "+json.dumps(row["spinePortrait"],ensure_ascii=False),flush=True)
+    page.evaluate("(g)=>__P2_QA__.setGame(g)",spine_base)
+
    row["fullHeroReadout"]=full_readout(page)
    row["enhancementLabels"]=page.evaluate("""()=>{
     const root=document.querySelector('.nlh-root[data-premium-system="hero"]:not(.nl-pane-hidden)'),id=root?.querySelector('[data-nlh-hero-summary]')?.dataset.nlhHeroSummary||root?.dataset.heroId,g=__P2_QA__.getGame(),gear=g.gear[id]||{};
@@ -589,6 +603,19 @@ with sync_playwright() as p:
    shot(page,OUT/"professional-battle-inspector.png")
    row["battleLeafText"]=leaf_readout(page,'.nl-battle-hero-tile .nl-battle-card-value,.bt-unit-inspector[data-bt-pinned="true"]')
    page.wait_for_timeout(1200)
+   if page.evaluate("()=>window.__NL_SPINE_HERO__?.has('Tào Tháo')"):
+    spine_cast=page.evaluate("""()=>{
+      const q=__P2_QA__,c=__NL_CONTENT_C_QA__,b=q.debugBattle(),actor=b?.p.find(u=>u.id==='cao'&&u.hp>0);
+      if(!actor||b.finished)return null;
+      b.next=Date.now()+999999;b.speed=1;actor.morale=130;
+      const before=b.events.length;c.perform(actor);b.next=Date.now()+999999;
+      return {id:actor.id,skill:b.current?.skill,events:b.events.length-before};
+    }""")
+    if spine_cast and spine_cast.get("skill"):
+     page.wait_for_timeout(380)
+     row["spineCutin"]={"action":spine_cast,"receipt":page.evaluate("()=>__NL_SPINE_HERO__.receipt()")}
+     print("SPINE_NATIVE_CUTIN "+json.dumps(row["spineCutin"],ensure_ascii=False),flush=True)
+     page.screenshot(path=str(OUT/"spine-native-cao-cutin.png"),timeout=30000)
    row["nativeVfxDrawReceipt"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeSourceVfx()")
    print("R18_VFX_DRAW_RECEIPT "+json.dumps(row["nativeVfxDrawReceipt"],ensure_ascii=False),flush=True)
    # R19: use the already established native NPC Vô Song probe from
