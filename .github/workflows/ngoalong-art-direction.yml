@@ -17,16 +17,44 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Recover exact accepted R3 player for world-only delta
+        if: contains(github.event.head_commit.message, '[world-r1-recovery]')
+        uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-streaming-windows-7b0ddf031bc79d85882b7158f03650517c0e534b
+          run-id: 52960994951
+          github-token: ${{ github.token }}
+          path: retained-r3
+      - name: Recover accepted R3 source census
+        if: contains(github.event.head_commit.message, '[world-r1-recovery]')
+        uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-art-direction-7b0ddf031bc79d85882b7158f03650517c0e534b
+          run-id: 52960994951
+          github-token: ${{ github.token }}
+          path: retained-r3-evidence
+      - name: Recover accepted R3 Windows receipt
+        if: contains(github.event.head_commit.message, '[world-r1-recovery]')
+        uses: actions/download-artifact@v4
+        with:
+          name: ngoalong-windows-launcher-receipt-7b0ddf031bc79d85882b7158f03650517c0e534b
+          run-id: 52960994951
+          github-token: ${{ github.token }}
+          path: retained-r3-windows
       - uses: actions/download-artifact@v4
+        if: ${{ !contains(github.event.head_commit.message, '[world-r1-recovery]') }}
         with:
           name: ngoalong-v2-memory-r2-b62ce3ea6fbb8693ce97cb0efa41f324c890ebf0
           run-id: 51711913443
           github-token: ${{ github.token }}
           path: retained-r2
       - name: Restore hash-pinned WLY2 original combat source archive
+        if: ${{ !contains(github.event.head_commit.message, '[world-r1-recovery]') }}
         uses: actions/download-artifact@v4
         with:
           name: wly2-all-soldier-and-vfx-original-assets
@@ -49,13 +77,14 @@ jobs:
           PY
           if [[ "${{ github.event.head_commit.message }}" != *'[r13-combat]'* && "${{ github.event.head_commit.message }}" != *'[r14-combat]'* && "${{ github.event.head_commit.message }}" != *'[r15-product]'* && "${{ github.event.head_commit.message }}" != *'[r16-product]'* && "${{ github.event.head_commit.message }}" != *'[r17-product]'* && "${{ github.event.head_commit.message }}" != *'[r18-vfx]'* && "${{ github.event.head_commit.message }}" != *'[r19-vfx]'* && "${{ github.event.head_commit.message }}" != *'[r20-vfx]'* && "${{ github.event.head_commit.message }}" != *'[combat-vfx-only]'* && "${{ github.event.head_commit.message }}" != *'[hero-skill-vfx]'* && "${{ github.event.head_commit.message }}" != *'[visual-equipment]'* && "${{ github.event.head_commit.message }}" != *'[troop-scale-lock]'* && "${{ github.event.head_commit.message }}" != *'[troop-anatomical-scale]'* ]]; then TZ=Asia/Ho_Chi_Minh node qa/nl_city_operations.test.cjs; fi
       - name: Restore exact production font cache
+        if: ${{ !contains(github.event.head_commit.message, '[world-r1-recovery]') }}
         id: font-cache
         uses: actions/cache@v4
         with:
           path: tools/ui-studio/hybrid-native/font-audition
           key: ngoalong-font-production-dec5aeb7-0eeda526
       - name: Recover approved technical font bytes from retained ONE HTML
-        if: steps.font-cache.outputs.cache-hit != 'true'
+        if: ${{ !contains(github.event.head_commit.message, '[world-r1-recovery]') && steps.font-cache.outputs.cache-hit != 'true' }}
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
@@ -71,16 +100,25 @@ jobs:
         run: |
           mkdir -p launcher-build
           GO111MODULE=off CGO_ENABLED=0 go build -trimpath -o "$PWD/launcher-build/ngoalong-linux" ./engine-v2/art-direction/launcher
-          GO111MODULE=off CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H=windowsgui" -o "$PWD/launcher-build/CHƠI GAME.exe" ./engine-v2/art-direction/launcher
+          if [[ "${{ github.event.head_commit.message }}" == *'[world-r1-recovery]'* ]]; then
+            cp "retained-r3/CHƠI GAME.exe" launcher-build/
+          else
+            GO111MODULE=off CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H=windowsgui" -o "$PWD/launcher-build/CHƠI GAME.exe" ./engine-v2/art-direction/launcher
+          fi
       - name: Existing controller — package retained R2 and capture native screens
         env:
           NL_WEB_LAUNCHER: ${{ github.workspace }}/launcher-build/ngoalong-linux
         run: |
           python -m pip install playwright==1.66.1 tinycss2==1.4.0 'fonttools[woff]==4.56.0' Pillow==11.3.0
-          python tools/ui-studio/hybrid-native/prepare-font-audition.py --production
-          python engine-v2/art-direction/professional/ownership.py
           python -m playwright install --with-deps chromium
-          python tools/luna/final/production.py v2-art retained-r2/web ad-web ad-evidence
+          if [[ "${{ github.event.head_commit.message }}" == *'[world-r1-recovery]'* ]]; then
+            python engine-v2/art-direction/recover_world_r1.py
+            python engine-v2/art-direction/capture.py ad-web ad-evidence
+          else
+            python tools/ui-studio/hybrid-native/prepare-font-audition.py --production
+            python engine-v2/art-direction/professional/ownership.py
+            python tools/luna/final/production.py v2-art retained-r2/web ad-web ad-evidence
+          fi
       - name: Retain only actual screenshots, receipts and small reproducible presentation sources
         if: always()
         uses: actions/upload-artifact@v4
