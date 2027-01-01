@@ -320,9 +320,45 @@ const nlPremiumSkin=(()=>{
    }
   }
  }
+ // World popup visibility is presentation-only and survives native rerenders.
+ let worldPopupOpen=false,worldPopupBound=false;
+ const worldRoot=()=>app.dataset.nlScreen==='world'?document.querySelector('#view .rc-v3-world-atlas:not(.nl-pane-hidden)'):null;
+ function syncWorldPopup(root){
+  if(!root)return;
+  const value=worldPopupOpen?'1':'0';
+  if(root.dataset.nlWorldPopup!==value)root.dataset.nlWorldPopup=value;
+  for(const b of root.querySelectorAll('[data-rc-world-pane]')){
+   const expanded=String(worldPopupOpen&&b.dataset.rcWorldPane===worldPane);
+   if(b.getAttribute('aria-expanded')!==expanded)b.setAttribute('aria-expanded',expanded);
+  }
+ }
+ function bindWorldPopup(){
+  if(worldPopupBound)return;
+  worldPopupBound=true;
+  document.addEventListener('click',e=>{
+   const root=worldRoot();if(!root||!matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches)return;
+   const target=e.target;
+   if(!root.contains(target))return;
+   if(target.closest('[data-nl-world-close]')){
+    e.preventDefault();e.stopPropagation();worldPopupOpen=false;syncWorldPopup(root);
+    root.querySelector('[data-rc-world-pane="'+worldPane+'"]')?.focus();return;
+   }
+   // Do not intercept native node selection or native tab/lazy-panel handlers.
+   if(target.closest('[data-cl-node],[data-rc-world-pane]')){
+    worldPopupOpen=true;syncWorldPopup(root);
+   }
+  },true);
+  document.addEventListener('keydown',e=>{
+   const root=worldRoot();if(!root||!worldPopupOpen||e.key!=='Escape')return;
+   worldPopupOpen=false;syncWorldPopup(root);
+   root.querySelector('[data-rc-world-pane="'+worldPane+'"]')?.focus();
+   e.preventDefault();e.stopPropagation();
+  },true);
+ }
  function mount(){
   if(!matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches){clear();return;}
   const previous=new Set(owned);owned.clear();
+  if(app.dataset.nlScreen!=='world')worldPopupOpen=false;
   const hero=document.querySelector('#view .nlh-root[data-premium-system="hero"][data-nlux-rebuild="heroes-r2"]:not(.nl-pane-hidden)');
   const city=app.dataset.nlScreen==='city'&&['map','context'].includes(app.dataset.nluxCityMode)?document.querySelector('#view .rc-v3-city[data-nlux-city-design="r4"]:not(.nl-pane-hidden)'):null;
   if(app.dataset.nlScreen!=='city'||app.dataset.nluxCityMode!=='map'){cityPopup='';cityIncomeOpen=false;}
@@ -419,8 +455,26 @@ const nlPremiumSkin=(()=>{
     }
    }
    if(app.dataset.nlScreen==='world'){
-    all(view,'.rc-v3-world-command-deck','paint','decision-panel');
-    all(view,'.rc-v3-world-command-tabs .rc-v3-world-tab','paint','native-tab');
+    const root=worldRoot();
+    if(root){
+     tag(root,'geometry','world-atlas');
+     all(root,':scope>.rc-v3-world-map-stage','paint geometry','world-stage');
+     all(root,'.cl-map','paint geometry','world-scene');
+     all(root,'.cl-map-legend','paint geometry text','world-legend');
+     all(root,':scope>.rc-v3-world-command-deck','paint geometry','world-deck');
+     all(root,'.rc-v3-world-command-tabs','geometry','world-tabs');
+     all(root,'.rc-v3-world-command-tabs .rc-v3-world-tab','paint geometry text','world-tab');
+     all(root,'.rc-v3-world-command-panes','paint geometry','world-panes');
+     all(root,'.rc-v3-world-pane','geometry','world-pane');
+     all(root,'.rc-v3-world-pane>.cl-map-panel,.rc-v3-world-pane>.cl-field-panel','geometry','world-native-panel');
+     all(root,'.cl-node[data-f03-asset] strong,.cl-node[data-f03-asset] small','text','world-marker-label');
+     const panes=root.querySelector('.rc-v3-world-command-panes');
+     if(panes&&!panes.querySelector(':scope>[data-nl-world-close]')){
+      const close=document.createElement('button');close.type='button';close.dataset.nlWorldClose='1';
+      close.setAttribute('aria-label','Đóng bảng bản đồ');close.textContent='Đóng ×';panes.prepend(close);
+     }
+     bindWorldPopup();syncWorldPopup(root);
+    }
    }
    if(app.dataset.nlScreen==='tech'){
     all(view,'.rc-tech-inspector','paint','decision-panel');

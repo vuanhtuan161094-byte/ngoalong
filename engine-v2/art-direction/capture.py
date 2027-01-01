@@ -354,6 +354,35 @@ with sync_playwright() as p:
    shot(page,OUT/"professional-fresh-quests.png")
    row["freshQuestGeometry"]=page.evaluate(quest_geometry)
    assert len(row["freshQuestGeometry"])==6 and all(t["buttons"] and all(b["inside"] for b in t["buttons"]) for t in row["freshQuestGeometry"]),row["freshQuestGeometry"]
+   def world_map_geometry():
+    return page.evaluate("""()=>{const root=document.querySelector('.rc-v3-world-atlas'),map=root.querySelector('.cl-map'),deck=root.querySelector('.rc-v3-world-command-deck'),box=e=>e.getBoundingClientRect().toJSON();return {map:box(map),root:box(root),deck:box(deck),popup:root.dataset.nlWorldPopup,markers:[...map.querySelectorAll('[data-cl-node]')].map(n=>{const r=box(n),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {id:n.dataset.clNode,asset:n.dataset.f03Asset,box:r,hit:n.contains(hit),label:n.querySelector('strong')?.textContent||''}})}}""")
+   def world_map_acceptance(prefix):
+    page.locator('[data-nl-v3-role="world-atlas"]:visible').wait_for(timeout=15000)
+    page.wait_for_function("()=>document.querySelector('.cl-map')?.dataset.f03ExactAssets==='1'",timeout=12000)
+    base=world_map_geometry()
+    assert base["popup"]=="0" and base["map"]["width"]>=1100 and len(base["markers"])==10 and all(x["hit"] and x["asset"] and x["label"] for x in base["markers"]),base
+    shot(page,OUT/("professional-"+prefix+"-world.png"))
+    result={"closed":base,"panes":{}}
+    page.locator('.cl-map [data-cl-node="outpost"]').click(timeout=10000)
+    page.locator('[data-rc-world-panel="march"]:visible').wait_for(timeout=12000)
+    opened=world_map_geometry()
+    assert opened["popup"]=="1" and opened["map"]==base["map"] and page.locator('.cl-map [data-cl-node="outpost"].selected').count()==1,opened
+    result["location"]={"id":"outpost","mapUnchanged":True,"nativePanel":True,"actions":page.locator('[data-rc-world-panel="march"] button').count()}
+    shot(page,OUT/("professional-"+prefix+"-world-location.png"))
+    page.locator('[data-nl-world-close]:visible').click(timeout=8000)
+    page.wait_for_function("()=>document.querySelector('.rc-v3-world-atlas')?.dataset.nlWorldPopup==='0'",timeout=8000)
+    for key in ("march","commanders","field"):
+     page.locator('[data-rc-world-pane="'+key+'"]').click(timeout=8000)
+     pane=page.locator('[data-rc-world-panel="'+key+'"]:visible')
+     pane.wait_for(timeout=10000)
+     g=world_map_geometry()
+     assert g["map"]==base["map"] and g["popup"]=="1",g
+     result["panes"][key]={"mapUnchanged":True,"controls":pane.locator('button,select').count()}
+     shot(page,OUT/("professional-"+prefix+"-world-"+key+".png"))
+     page.keyboard.press("Escape")
+     page.wait_for_function("()=>document.querySelector('.rc-v3-world-atlas')?.dataset.nlWorldPopup==='0'",timeout=8000)
+     assert world_map_geometry()["map"]==base["map"]
+    return result
    row["freshQuestNavigation"]=[]
    for task_id,dest in (("upgrade","city"),("research","tech"),("train","heroes"),("enlist","barracks"),("battle","campaign"),("patrol","world")):
     task=page.locator('.rc-v3-quest-task[data-rc-quest-task="'+task_id+'"]')
@@ -361,6 +390,7 @@ with sync_playwright() as p:
     task.locator('.nl-commercial-quest-go').click(timeout=10000)
     page.wait_for_function("r=>document.getElementById('app')?.dataset.nlScreen===r",arg=dest,timeout=12000)
     row["freshQuestNavigation"].append({"task":task_id,"route":dest,"claimDisabled":True})
+    if dest=="world":row["freshWorldMapFirst"]=world_map_acceptance("fresh")
     page.locator('#rc-bottom-dock .nav[data-tab="quests"]:visible').first.click(timeout=10000)
     page.wait_for_function("()=>document.getElementById('app')?.dataset.nlScreen==='quests' && document.querySelectorAll('.nl-commercial-quest-go').length===6",timeout=12000)
    page.locator('.nav[data-tab="city"]:visible').first.click(timeout=15000)
@@ -665,6 +695,8 @@ with sync_playwright() as p:
       nav=page.locator('#rc-global-menu .nav[data-tab="'+route+'"]').first
      nav.click(timeout=10000)
      page.wait_for_function("r=>document.getElementById('app')?.dataset.nlScreen===r",arg=route,timeout=12000)
+     if route=="world":
+      row["fullWorldMapFirst"]=world_map_acceptance("full")
      if route=="tech":
       techLayout=page.evaluate("""()=>{
        const r=document.querySelector('[data-rc-tech-root]'),nodes=[...r.querySelectorAll('.rc-tech-node:not([hidden])')],hidden=[...r.querySelectorAll('.rc-tech-node[hidden]')];
@@ -688,6 +720,7 @@ with sync_playwright() as p:
      }""")
     except Exception as e:
      row["commercialRoutes"][route]={"status":"OPEN","error":str(e)}
+   assert row.get("fullWorldMapFirst") and row.get("freshWorldMapFirst"),row.get("commercialRoutes",{}).get("world")
    campaign=page.locator('#rc-bottom-dock .nav[data-tab="campaign"]').first
    if not campaign.count() or not campaign.is_visible():
     if page.locator('#rc-global-menu').get_attribute("aria-hidden")!="false":
