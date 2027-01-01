@@ -360,8 +360,8 @@ with sync_playwright() as p:
     page.locator('[data-nl-v3-role="world-atlas"]:visible').wait_for(timeout=15000)
     page.wait_for_function("()=>document.querySelector('.cl-map')?.dataset.f03ExactAssets==='1'",timeout=12000)
     base=world_map_geometry()
-    assert base["popup"]=="0" and base["map"]["width"]>=1100 and len(base["markers"])==10 and all(x["hit"] and x["asset"] and x["label"] for x in base["markers"]),base
     shot(page,OUT/("professional-"+prefix+"-world.png"))
+    assert base["popup"]=="0" and base["map"]["width"]>=1100 and base["map"]["height"]>=450 and len(base["markers"])==10 and all(x["hit"] and x["asset"] and x["label"] for x in base["markers"]),base
     result={"closed":base,"panes":{}}
     page.locator('.cl-map [data-cl-node="outpost"]').click(timeout=10000)
     page.locator('[data-rc-world-panel="march"]:visible').wait_for(timeout=12000)

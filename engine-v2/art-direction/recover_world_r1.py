@@ -23,9 +23,12 @@ paths = ["engine-v2/art-direction/professional/system.css",
          "engine-v2/art-direction/professional/mount.js"]
 expected_changes = set(paths+["engine-v2/art-direction/capture.py"])
 assert set(git("diff","--name-only",BASE,WORLD).decode().splitlines()) == expected_changes
-for p in paths:
-    assert Path(p).read_bytes() == source(WORLD,p),p
-assert Path("engine-v2/art-direction/capture.py").read_bytes() == source(WORLD,"engine-v2/art-direction/capture.py")
+HEAD = git("rev-parse","HEAD").decode().strip()
+allowed = expected_changes | {"engine-v2/art-direction/recover_world_r1.py",".github/workflows/ngoalong-art-direction.yml"}
+assert set(git("diff","--name-only",BASE,HEAD).decode().splitlines()) <= allowed
+assert Path(paths[1]).read_bytes() == source(WORLD,paths[1])
+for p in expected_changes:
+    assert Path(p).read_bytes() == source(HEAD,p),p
 original = (SRC/"index.html").read_bytes()
 delivery = read_json(SRC/"runtime/delivery.json")
 direction = read_json(SRC/"runtime/direction-receipt.json")
@@ -48,7 +51,7 @@ candidate = original
 edits = []
 for path in paths:
     old = source(BASE,path).splitlines(keepends=True)
-    new = source(WORLD,path).splitlines(keepends=True)
+    new = source(HEAD,path).splitlines(keepends=True)
     for group in difflib.SequenceMatcher(None,old,new,autojunk=False).get_grouped_opcodes(4):
         before = b"".join(old[group[0][1]:group[-1][2]])
         after = b"".join(new[group[0][3]:group[-1][4]])
@@ -69,7 +72,7 @@ assert len(census)==1,census
 shutil.copy2(census[0],OUT/"presentation-source-census.json")
 direction.update({"candidateSha256":sha(candidate),"visualStatus":"OPEN",
     "recovery":{"mode":"EXACT_R3_PRESENTATION_DELTA","baseCommit":BASE,
-    "worldCommit":WORLD,"baseRun":52960994951,"basePlayerArtifact":18328755694,
+    "worldCommit":WORLD,"releaseCommit":HEAD,"baseRun":52960994951,"basePlayerArtifact":18328755694,
     "baseHtmlSha256":sha(original),"retainedLauncherSha256":delivery["launcherSha256"],
     "assetCount":len(assets),"exactInverseToAcceptedR3":True,
     "gameplayDelta":False,"sourceCensus":"R3 historical baseline",

@@ -760,20 +760,21 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
   gap:0;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;box-sizing:border-box;overflow:hidden;
  }
  [data-nl-v3-role=world-stage]{
-  grid-area:1/1;position:relative;isolation:isolate;display:grid;grid-template-rows:minmax(0,1fr) 40px;
-  gap:4px;width:100%;height:100%;min-width:0;min-height:0;padding:4px;box-sizing:border-box;
+  grid-area:1/1;position:relative;isolation:isolate;display:block;
+  width:100%;height:100%;min-width:0;min-height:0;padding:4px;box-sizing:border-box;
   overflow:hidden;background:#251a1e;border:1px solid #c09b65;border-radius:3px;
  }
- [data-nl-v3-role=world-scene]{
-  position:relative;width:100%;height:100%;min-width:0;min-height:0;max-height:none;overflow:hidden;box-sizing:border-box;
+ [data-nl-v3-role=world-stage]>[data-nl-v3-role=world-scene]{
+  /* Explicit scene bounds: no legacy grid order can assign the map to the legend row. */
+  position:absolute;inset:4px 4px 48px;width:auto;height:auto;min-width:0;min-height:0;max-width:none;max-height:none;margin:0;overflow:hidden;box-sizing:border-box;
   border:1px solid #c29b5e;border-radius:3px;
   background:linear-gradient(145deg,#251a201a,#32242b12),var(--rc-v3-world-art,none) center/cover;
   box-shadow:inset 0 0 24px #100a133b;
  }
  [data-nl-v3-role=world-scene]::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 65%,#150e1635)}
- [data-nl-v3-role=world-legend]{
-  display:flex;align-items:center;justify-content:flex-start;gap:12px;
-  width:100%;min-width:0;height:40px;margin:0;padding:4px 420px 4px 8px;box-sizing:border-box;overflow:hidden;
+ [data-nl-v3-role=world-stage]>[data-nl-v3-role=world-legend]{
+  position:absolute;inset:auto 4px 4px;display:flex;align-items:center;justify-content:flex-start;gap:12px;
+  width:auto;min-width:0;height:40px;margin:0;padding:4px 420px 4px 8px;box-sizing:border-box;overflow:hidden;
   background:var(--imperial-lacquer) center/100% 100% no-repeat,#302126;color:#efd8ac;
   border:1px solid #9f784c;font:11px/1.2 var(--ui-body);
  }
