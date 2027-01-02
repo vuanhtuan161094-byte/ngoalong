@@ -884,12 +884,19 @@ with sync_playwright() as p:
    auto.click()
    assert auto.get_attribute("aria-pressed")=="true"
    assert page.evaluate("()=>__P2_QA__.debugBattle().autoSkills===false")
+   page.wait_for_function("()=>window.__NL_R4_BATTLE_PAINT__?.()?.sharedDraws>0",timeout=15000)
+   row["tacticalR4Renderer"]=page.evaluate("""()=>{const c=document.getElementById('battle-canvas'),r=c.getBoundingClientRect(),b=__P2_QA__.debugBattle();return {paint:window.__NL_R4_BATTLE_PAINT__(),kind:b.cltq?.kind,canvas:r.toJSON(),terrain:c.dataset.nlTerrainMaster,crop:c.dataset.nlTerrainCrop,liveUnits:[...b.p,...b.e].filter(u=>u.hp>0).map(u=>({id:u.id,team:u.team,slot:u.slot,troop:u.troop}))}}""")
+   assert row["tacticalR4Renderer"]["paint"]["mode"]=="cltq" and row["tacticalR4Renderer"]["paint"]["sharedDraws"]>0,row["tacticalR4Renderer"]
+   # Report fallback identities explicitly; a transient decode is not counted as a successful shared draw.
+   shot(page,OUT/"professional-battle-cltq-unified.png")
    before=page.evaluate("()=>{const q=__P2_QA__,g=q.getGame(),b=q.debugBattle();return {grain:g.grain,iron:g.iron,events:b.events.length,mode:b.mode}}")
    assert before["mode"]=="cltq"
    page.locator('[data-p6-super]:visible').click()
    after=page.evaluate("""()=>{const q=__P2_QA__,g=q.getGame(),b=q.debugBattle(),e=b.events.at(-1);return {grain:g.grain,iron:g.iron,events:b.events.length,used:b.p6SuperUsed,skill:e?.skill,mode:e?.mode}}""")
    assert after["used"] and after["mode"]=="command" and before["grain"]-after["grain"]==600 and before["iron"]-after["iron"]==220 and after["events"]==before["events"]+1,(before,after)
    assert page.locator('[data-p6-super]:visible').is_disabled()
+   row["tacticalR4ControlGeometry"]=page.evaluate("""()=>{const tools=document.querySelector('#battle-mount .battle-tools'),visible=e=>!!e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden',toasts=[...document.querySelectorAll('#toast-mount .toast')].filter(visible).map(e=>e.getBoundingClientRect()),buttons=[...tools.querySelectorAll('button')].filter(visible),overlap=(a,b)=>Math.min(a.right,b.right)>Math.max(a.left,b.left)&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top);return {toastCount:toasts.length,controls:buttons.map(e=>{const r=e.getBoundingClientRect();return {name:e.innerText,inside:r.left>=-1&&r.right<=innerWidth+1&&r.top>=-1&&r.bottom<=innerHeight+1,covered:toasts.some(t=>overlap(r,t))}})}}""")
+   assert all(x["inside"] and not x["covered"] for x in row["tacticalR4ControlGeometry"]["controls"]),row["tacticalR4ControlGeometry"]
    ready=page.locator('[data-cl-skill][data-nl-r3-ready="true"]:visible')
    fixtureMorale=False
    if not ready.count():
@@ -912,6 +919,8 @@ with sync_playwright() as p:
    except Exception:pass
    row["tacticalR3CLTQ"]["resolved"]=page.evaluate("""id=>{const b=__P2_QA__.debugBattle(),u=b?.p.find(x=>x.id===id),e=b?.events.find(e=>e.actorTeam==='p'&&e.actorSlot===u?.slot&&e.skill);return e?{skill:e.skill,mode:e.mode,actor:e.actor,round:e.round}:null}""",chosen)
    shot(page,OUT/"professional-battle-manual-resolved.png")
+   row["tacticalR4RendererFinal"]=page.evaluate("()=>window.__NL_R4_BATTLE_PAINT__?.()")
+   print("TACTICAL_R4_NATIVE "+json.dumps({"renderer":row["tacticalR4Renderer"],"final":row["tacticalR4RendererFinal"],"controls":row["tacticalR4ControlGeometry"],"command":row["tacticalR3CLTQ"]},ensure_ascii=False),flush=True)
    page.evaluate("()=>{const q=__P2_QA__;q.closeBattle('city');q.setGame(window.__r3Restore);delete window.__r3Restore;}")
    # Receipt remains truthful if the optional source probe is unavailable;
    # the release gate continues to be the existing offline native journey.

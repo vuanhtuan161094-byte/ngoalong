@@ -154,7 +154,7 @@ const nlPremiumSkin=(()=>{
  }
  const clear=()=>{cityPopup='';cityIncomeOpen=false;for(const node of owned){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}owned.clear();};
  function paintBattle(root){
-  if(!root||!root.classList.contains('nl-side-battle-cards'))return;
+  if(!root||(!root.classList.contains('nl-side-battle-cards')&&root.dataset.nlR3Clover!=='1'))return;
   // Only existing HUD containers: NEVER own canvas, its wrapper geometry,
   // portrait images, team health tracks, native hit cells or effect chips.
   all(root,'.battle-head,.battle-footer','paint','hud-chrome');
@@ -363,7 +363,7 @@ const nlPremiumSkin=(()=>{
   const city=app.dataset.nlScreen==='city'&&['map','context'].includes(app.dataset.nluxCityMode)?document.querySelector('#view .rc-v3-city[data-nlux-city-design="r4"]:not(.nl-pane-hidden)'):null;
   if(app.dataset.nlScreen!=='city'||app.dataset.nluxCityMode!=='map'){cityPopup='';cityIncomeOpen=false;}
   const equipment=Array.from(document.querySelectorAll('#view .nli-panel[data-d09-armory]')).find(n=>n.getBoundingClientRect().width>0&&n.getBoundingClientRect().height>0);
-  const battleRoot=document.querySelector('#battle-mount .battle-window.nl-side-battle-cards');
+  const battleRoot=document.querySelector('#battle-mount .battle-window:is(.nl-side-battle-cards,[data-nl-r3-clover="1"])');
   // Native shell is persistent across all routes, not only four pilots.
   // Leave non-pilot view backgrounds and scene geometry to native composers.
   if(!app.classList.contains('nl-rc-v3')){for(const node of previous){delete node.dataset.nlV3Own;delete node.dataset.nlV3Role;}return;}

@@ -1317,3 +1317,37 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .nl-battle-card-m
  body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-inspector]{width:min(440px,90%)!important;max-height:min(250px,62%)!important;overflow:auto!important}
  body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-inspector][data-bt-pinned=true]{max-height:min(265px,66%)!important}
 }
+
+/* R4 shared command material and compact live notifications. Keep native
+   canvas projection, CLTQ squad geometry and actual action controls. */
+body:has(#battle-mount .battle-window [data-nl-r3-controls]) #toast-mount .toast{
+ top:104px!important;bottom:auto!important;right:16px!important;left:auto!important;
+ max-width:min(360px,40vw)!important;width:max-content!important;pointer-events:none!important;
+ font:12px/1.3 var(--ui-body,system-ui)!important;
+ padding:6px 10px!important;border-radius:3px!important;box-shadow:0 4px 12px #111a15a0!important;
+}
+#battle-mount .battle-window[data-nl-r3-clover="1"] :is(.battle-head,.battle-footer){
+ background:#1a2822ed!important;border:0!important;border-color:#75857065!important;
+ box-shadow:none!important;color:#f0ead9!important;
+}
+#battle-mount .battle-window[data-nl-r3-clover="1"] .battle-head h2{
+ color:#e7ca8c!important;font:600 21px/1.18 var(--ui-display,serif)!important;
+}
+#battle-mount .battle-window[data-nl-r3-clover="1"] .battle-canvas-wrap{
+ background:#172321!important;border:0!important;box-shadow:none!important;
+}
+#battle-mount .battle-window[data-nl-r3-clover="1"] .battle-canvas-wrap canvas{
+ object-fit:contain!important;filter:none!important;
+}
+#battle-mount .battle-window[data-nl-r3-clover="1"] .battle-tools{
+ gap:4px!important;align-items:center!important;flex-wrap:wrap!important;min-width:0!important;
+}
+#battle-mount .battle-window[data-nl-r3-clover="1"] .battle-tools button{
+ box-shadow:none!important;border-radius:3px!important;max-width:100%!important;
+}
+#battle-mount .battle-window[data-nl-r3-clover="1"] [data-nl-r3-controls]{
+ flex:0 0 auto;gap:4px;
+}
+#battle-mount .battle-window[data-nl-r3-clover="1"] [data-nl-v3-role=hud-inspector]{
+ width:min(440px,90%)!important;max-height:min(265px,66%)!important;overflow:auto!important;
+}
