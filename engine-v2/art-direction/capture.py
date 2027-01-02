@@ -499,6 +499,10 @@ with sync_playwright() as p:
    stat=hero.locator('.nlh-hero-stat:visible').first
    native_tip(page,row,"hero-stat",stat,"#nl-war-ui-tooltip",(stat.locator('b').inner_text(),"Giá trị hiện tại"),True)
    entry=hero.locator('.rc-b05-entry:visible').first
+   entry.scroll_into_view_if_needed()
+   row["skillHierarchy"]=entry.evaluate("""e=>{const o=e.closest('.nlh-hero-overview'),s=e.closest('.nlh-overview-skill'),g=o.querySelector('.nlh-hero-gear-preview'),r=o.querySelector('.nlux-hero-readout'),m=e.querySelector('.rc-skill-effect');return {name:e.querySelector('b')?.textContent,icon:!!e.querySelector('[data-nl-imperial-skill-art]'),facts:[...e.querySelectorAll('.nl-skill-fact')].map(x=>x.textContent),mechanics:m?.textContent||'',mechanicsDisclosed:m?getComputedStyle(m).clipPath!=='none':true,skillBeforeStats:!!(s.compareDocumentPosition(r)&Node.DOCUMENT_POSITION_FOLLOWING),skillBeforeGear:!!(s.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING),trainingCollapsed:!o.querySelector('.nl-skill-training-disclosure')?.open}}""")
+   assert row["skillHierarchy"]["facts"] and row["skillHierarchy"]["mechanicsDisclosed"] and row["skillHierarchy"]["skillBeforeStats"] and row["skillHierarchy"]["skillBeforeGear"] and row["skillHierarchy"]["trainingCollapsed"],row["skillHierarchy"]
+   shot(page,OUT/"professional-hero-skill-hierarchy.png")
    native_tip(page,row,"hero-skill",entry,"#nl-war-ui-tooltip",(entry.locator('b').first.inner_text(),))
    page.locator('.nlh-main-body[data-nlh-system-body="hero"]').evaluate("e=>e.scrollTop=0")
    # Existing B05 dialog: actual native action, exact descriptor, Escape/focus return.

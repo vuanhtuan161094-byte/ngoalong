@@ -533,7 +533,15 @@ const nlPremiumSkin=(()=>{
      const summary=overview.querySelector('.nlux-hero-summary'),readout=overview.querySelector('.nlux-hero-readout'),stats=overview.querySelector('.nlux-hero-combat-sheet'),gear=overview.querySelector('.nlh-hero-gear-preview'),skill=overview.querySelector('.nlh-overview-skill'),actions=overview.querySelector('.nlh-hero-actions');
      if(summary&&readout&&stats&&gear&&skill&&actions){
        readout.append(stats);readout.setAttribute('aria-label','Năng lực chiến đấu');
-       overview.append(summary,readout,gear,skill);
+       // Put the actual current skill immediately below identity. Keep stats
+       // and equipment in the same native scrollable sheet, not over the art.
+       overview.append(summary,skill,readout,gear);
+       const quote=skill.querySelector('.rc-training-quote');
+       if(quote){
+         const details=document.createElement('details');details.className='nl-skill-training-disclosure';
+         const title=document.createElement('summary');title.textContent='Chi phí huấn luyện';
+         details.append(title,quote);overview.append(details);
+       }
        // Reserve a permanent action strip outside the scrollable detail.
        // Move the real buttons, preserving handlers and disabled state.
        const body=overview.closest('.nlh-main-body'),detail=body?.closest('.nlh-detail');
@@ -549,6 +557,29 @@ const nlPremiumSkin=(()=>{
    const skill=overview?.querySelector('.nlh-overview-skill'),entry=skill?.querySelector('.rc-b05-entry'),name=entry?.querySelector('b')?.textContent?.trim(),source=name&&window.__NL_AF_SKILL_ART__?.[name];
    if(entry&&source?.uri&&!entry.querySelector('[data-nl-imperial-skill-art]')){
      const icon=document.createElement('img');icon.src=source.uri;icon.alt='';icon.dataset.nlImperialSkillArt=source.id||name;entry.prepend(icon);
+   }
+   // Native skill readout already supplies verified pattern, axis, multiplier
+   // and source morale cost. Present only known categories in the overview.
+   // Keep original mechanics text in DOM for existing tooltip and B05 detail.
+   if(entry&&!entry.dataset.nlSkillHierarchy){
+     const mechanics=entry.querySelector('.rc-skill-effect'),copy=entry.querySelector(':scope>div'),button=entry.querySelector('[data-nlh-action="skillDetail"]');
+     if(copy){
+       const values=(mechanics?.textContent||'').split(' · ').map(x=>x.trim()).filter(Boolean);
+       const patterns=new Set(['Một mục tiêu','Hai đòn','Hàng ngang','Hàng dọc','Toàn phe','Hậu quân','Hồi phục','Hỗ trợ sĩ khí']);
+       const axes=new Set(['Vật công','Chiến công','Mưu công']);
+       const summary=document.createElement('div');summary.className='nl-skill-facts';
+       const add=(key,value)=>{const fact=document.createElement('span');fact.className='nl-skill-fact';fact.dataset.kind=key;fact.textContent=value;summary.append(fact);};
+       const scope=values.find(x=>patterns.has(x)),axis=values.find(x=>axes.has(x));
+       const cost=values.find(x=>/^Tiêu hao\s+\d+(?:[.,]\d+)?\s+sĩ khí$/i.test(x));
+       if(axis)add('axis',axis);
+       if(scope)add('scope',scope);
+       if(cost)add('morale',cost.replace(/^Tiêu hao\s+/i,''));
+       if(!summary.children.length)add('unknown','Xem hiệu lực');
+       if(mechanics){mechanics.classList.add('nl-skill-tooltip-source');mechanics.after(summary);}else copy.append(summary);
+       // The same native button opens the existing full detail dialog.
+       if(button){button.textContent='Chi tiết';button.setAttribute('aria-label','Chi tiết chiến pháp '+(name||''));}
+       entry.dataset.nlSkillHierarchy='1';
+     }
    }
    all(hero,'.nlux-hero-summary','paint geometry text','summary');
    all(hero,'.nlh-section-head,.nlh-hero-power,.nlh-overview-meta','paint text','readout');

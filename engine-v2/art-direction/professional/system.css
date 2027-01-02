@@ -1351,3 +1351,48 @@ body:has(#battle-mount .battle-window [data-nl-r3-controls]) #toast-mount .toast
 #battle-mount .battle-window[data-nl-r3-clover="1"] [data-nl-v3-role=hud-inspector]{
  width:min(440px,90%)!important;max-height:min(265px,66%)!important;overflow:auto!important;
 }
+
+/* HERO SKILL: progressive disclosure. Existing native tooltip/B05 dialog own
+   full mechanics, source description, level and costs. No new skill formulas. */
+#app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=skill]{
+ background:#24362c!important;border:0!important;border-left:2px solid #bba16a!important;
+ border-radius:4px!important;padding:7px 9px!important;box-shadow:none!important;
+}
+#app#app#app#app #view [data-nl-imperial-layout="1"] .nlux-hero-skill-title{
+ font:600 10px/1.2 var(--ui-body,system-ui)!important;letter-spacing:.06em;text-transform:uppercase;
+ color:#c0cbb8!important;background:none!important;border:0!important;padding:0!important;margin:0 0 5px!important;
+}
+#app#app#app#app #view [data-nl-imperial-layout="1"] .rc-b05-entry{
+ display:flex!important;align-items:center!important;gap:9px!important;min-height:52px!important;
+}
+#app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-imperial-skill-art]{
+ width:52px!important;height:52px!important;flex:0 0 52px!important;object-fit:contain!important;
+ border:1px solid #bca46b!important;border-radius:5px!important;
+}
+#app#app#app#app #view [data-nl-imperial-layout="1"] .rc-b05-entry>div>b{
+ display:block!important;font:700 17px/1.18 var(--ui-body,system-ui)!important;color:#fff1cf!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;max-height:none!important;
+}
+#app#app#app#app #view .rc-b05-entry .nl-skill-tooltip-source{
+ position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;max-height:1px!important;
+ overflow:hidden!important;clip-path:inset(50%)!important;margin:0!important;padding:0!important;
+ white-space:nowrap!important;pointer-events:none!important;
+}
+#app#app#app#app #view .nl-skill-facts{display:flex!important;align-items:center;flex-wrap:wrap;gap:4px;margin-top:5px;min-width:0}
+#app#app#app#app #view .nl-skill-fact{
+ display:inline-flex!important;align-items:center;gap:3px;padding:2px 6px!important;border:0!important;border-radius:3px;
+ font:600 11px/1.25 var(--ui-body,system-ui)!important;color:#dfe5d6!important;background:#3a5042!important;
+ white-space:normal!important;overflow-wrap:anywhere;
+}
+#app#app#app#app #view .nl-skill-fact[data-kind=morale]{color:#f1db9f!important;background:#524932!important}
+#app#app#app#app #view .nl-skill-fact[data-kind=axis]{color:#f0ead5!important;background:#445449!important}
+#app#app#app#app #view .rc-b05-entry [data-nlh-action=skillDetail]{
+ flex:0 0 auto!important;min-height:32px!important;padding:5px 9px!important;background:#374d40!important;
+ color:#f3e5bd!important;border:1px solid #87937b!important;border-radius:4px!important;
+}
+#app#app#app#app #view .nl-skill-training-disclosure{
+ flex:0 0 auto!important;padding:4px 8px!important;background:transparent!important;color:#bfc7b7!important;
+ border:0!important;border-top:1px solid #82917b40!important;font:12px/1.4 var(--ui-body,system-ui)!important;
+}
+#app#app#app#app #view .nl-skill-training-disclosure>summary{cursor:pointer;color:#d6d0b7!important}
+#app#app#app#app #view .nl-skill-training-disclosure .rc-training-quote{white-space:normal!important;overflow-wrap:anywhere!important}
