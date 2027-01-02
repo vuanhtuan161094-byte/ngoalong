@@ -743,6 +743,9 @@ with sync_playwright() as p:
    assert opening and opening["players"]==5 and opening["enemies"]>0,opening
    page.locator("#battle-canvas:visible").wait_for(timeout=30000)
    page.locator('[data-nl-v3-role="hud-commander"]:visible').first.wait_for(timeout=15000)
+   page.wait_for_function("()=>document.querySelector('#battle-canvas')?.dataset.nlTerrainMaster==='ancient-pve-r1'",timeout=10000)
+   row["battleTerrainR2"]=page.locator("#battle-canvas").evaluate("""e=>({master:e.dataset.nlTerrainMaster,source:e.dataset.nlTerrainSource,crop:e.dataset.nlTerrainCrop})""")
+   assert row["battleTerrainR2"]["source"]=="1056x480" and row["battleTerrainR2"]["crop"]=="880x400",row["battleTerrainR2"]
    shot(page,OUT/"professional-battle.png")
    row["troopScaleOpening"]=page.evaluate("()=>__NL_ART_D2_QA__.troopScaleLockReceipt()")
    row["anatomicalOpening"]=page.evaluate("""()=>{const b=__P2_QA__.debugBattle();return [...b.p,...b.e].map(u=>({id:u.id,team:u.team,slot:u.slot,troop:u.nlMobileTroop?.id??u.nlMobileSource?.troopId??null,tier:u.nlMobileTroop?.tier??null,elite:u.nlMobileElite?.id??null}));}""")
@@ -761,6 +764,16 @@ with sync_playwright() as p:
    assert row["battle"]["nativeCards"]==opening["players"]+opening["enemies"] and row["battle"]["ownedCanvas"] is None
    assert "Binh chủng" in row["battle"]["inspector"] and "Chiến pháp" in row["battle"]["inspector"]
    shot(page,OUT/"professional-battle-inspector.png")
+   # Native battlefield pointer selection, not a synthetic action or card-only click.
+   page.locator(".bt-unit-inspector .bt-close").click()
+   point=page.evaluate("""()=>{const c=document.getElementById('battle-canvas'),r=c.getBoundingClientRect(),s=Math.min(r.width/1056,r.height/480);for(const p of window.__NL_BT_PICK_POINTS__?.()||[]){if(!p.key.startsWith('e:')||window.__NL_BT_PICK__(p.x,p.y)!==p.key)continue;const x=r.left+(r.width-1056*s)/2+p.x*s,y=r.top+(r.height-480*s)/2+p.y*s;if(document.elementFromPoint(x,y)===c)return {key:p.key,x,y};}return null;}""")
+   assert point,"no clickable enemy squad on actual rendered battlefield"
+   page.mouse.click(point["x"],point["y"])
+   page.wait_for_function("k=>document.querySelector('.bt-unit-inspector[data-bt-pinned=true]')?.dataset.btKey===k",arg=point["key"],timeout=3000)
+   row["battleCanvasSelection"]={"key":point["key"],"nativeInspector":page.locator(".bt-unit-inspector").inner_text()}
+   shot(page,OUT/"professional-battle-enemy-selection.png")
+   page.locator(".bt-unit-inspector .bt-close").click()
+   page.locator(".nl-battle-hero-side.ally .nl-battle-hero-tile[data-bt-key]").first.click()
    row["battleLeafText"]=leaf_readout(page,'.nl-battle-hero-tile .nl-battle-card-value,.bt-unit-inspector[data-bt-pinned="true"]')
    page.wait_for_timeout(1200)
    row["nativeVfxDrawReceipt"]=page.evaluate("()=>__NL_ART_D2_QA__.nativeSourceVfx()")
