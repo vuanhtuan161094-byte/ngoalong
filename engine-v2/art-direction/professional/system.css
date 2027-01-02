@@ -768,7 +768,7 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
   /* Explicit scene bounds: no legacy grid order can assign the map to the legend row. */
   position:absolute;inset:4px 4px 48px;width:auto;height:auto;min-width:0;min-height:0;max-width:none;max-height:none;margin:0;overflow:hidden;box-sizing:border-box;
   border:1px solid #c29b5e;border-radius:3px;
-  background: url('./ad-art/reset-region.webp') center 55%/cover no-repeat;
+  background: var(--rc-v3-world-art,none) center/cover no-repeat;
   box-shadow:none;
  }
  [data-nl-v3-role=world-scene]::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#15271e24,transparent 22%,transparent 88%,#25302622)}
@@ -1130,7 +1130,7 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .nl-battle-card-m
  }
  #app#app#app#app[data-nl-screen=world] #view [data-nl-v3-role=world-scene]{
   border:0!important;box-shadow:none!important;
-  background:url('./ad-art/reset-region.webp') center 55%/cover no-repeat!important;
+  background:var(--rc-v3-world-art,none) center/cover no-repeat!important;
  }
  #app#app#app#app[data-nl-screen=world] #view .cl-map>svg{
   opacity:.55;pointer-events:none;
@@ -1189,7 +1189,9 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .nl-battle-card-m
   background:#203128!important;
  }
  #app#app#app#app #view [data-nl-v3-role=portrait-stage]::before{
-  inset:0!important;background:linear-gradient(90deg,#15281f55,#15281f12,#15281f55),url('./ad-art/reset-region.webp') center/cover no-repeat!important;
+  /* Native full-body art already contains its own environment. Use an
+     intentional quiet matte outside its bounds, never a second landscape. */
+  inset:0!important;background:linear-gradient(145deg,#303b3b,#171f25 66%)!important;
   filter:none!important;opacity:1!important;
  }
  #app#app#app#app #view [data-nl-v3-role=portrait-stage]::after{
@@ -1257,5 +1259,33 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .nl-battle-card-m
  }
  body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-control]:is(.active,[aria-pressed=true]){
   background:#d5b878!important;color:#17251d!important;
+ }
+}
+
+/* R1 visual acceptance: source mismatch and visible legacy controls only.
+   Do not alter map projection, hero hit targets or battle canvas dimensions. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app#app#app#app[data-nl-v3-role=shell] #nl-screen-toolbar[data-nl-v3-role=chrome]{
+  background:#213129!important;border:0!important;border-bottom:1px solid #75857070!important;
+  box-shadow:none!important;
+ }
+ #app#app#app#app[data-nl-screen=heroes] #view{
+  background:#1b2926!important;
+ }
+ #app#app#app#app[data-nl-screen=heroes] #view :is(.rc-v3-art-tabs-bar,.nlh-art-tabs,[data-nl-v3-role=secondary-surface]){
+  background:#263632!important;border-color:#81917c55!important;box-shadow:none!important;
+ }
+ #app#app#app#app[data-nl-screen=heroes] #view :is(.nlh-art-tab,.nlux-b03-picker>summary,.rc-b05-entry button):not(:disabled){
+  background:#35483e!important;color:#f0e8d3!important;border:1px solid #75857088!important;box-shadow:none!important;
+ }
+ #app#app#app#app[data-nl-screen=heroes] #view .nlh-art-tab:is(.active,.selected,[aria-pressed=true]){
+  background:#455b4a!important;border-bottom:2px solid #d5b878!important;color:#fff0c9!important;
+ }
+ body .nl-premium-battle.nl-side-battle-cards :is(.battle-footer button,.battle-head button):not(:disabled){
+  background:#34483d!important;color:#f4ebd7!important;border:1px solid #71816a!important;
+  border-radius:3px!important;box-shadow:none!important;
+ }
+ body .nl-premium-battle.nl-side-battle-cards :is(.battle-footer button,.battle-head button):is(.active,.selected,[aria-pressed=true]):not(:disabled){
+  background:#d5b878!important;color:#19271f!important;
  }
 }

@@ -174,3 +174,13 @@
  font:600 11px/1.15 var(--ui-body)!important;color:#fff3d6!important;
  box-shadow:0 1px 3px #101b1477!important;
 }
+
+/* Native context buttons visible in the endgame palace receipt. No new actions. */
+#app#app#app#app[data-nl-screen=city] #view [data-nl-v3-role=city-building-popup] button:not(:disabled),
+#app#app#app#app[data-nl-screen=city] #view [data-nl-v3-role=guide-host] button:not(:disabled){
+ background:#34483d!important;color:#f4ecd5!important;border:1px solid #758570!important;
+ box-shadow:none!important;border-radius:3px!important;
+}
+#app#app#app#app[data-nl-screen=city] #view [data-nl-v3-role=city-building-popup] button:disabled{
+ background:#35413b!important;color:#bac2b5!important;border-color:#75857060!important;box-shadow:none!important;
+}

@@ -359,8 +359,8 @@ with sync_playwright() as p:
     page.locator('[data-nl-v3-role="world-atlas"]:visible').wait_for(timeout=15000)
     page.wait_for_function("()=>document.querySelector('.cl-map')?.dataset.f03ExactAssets==='1'",timeout=12000)
     base=world_map_geometry()
-    base["landscape"]=page.locator(".cl-map").evaluate("e=>getComputedStyle(e).backgroundImage")
-    assert "reset-region.webp" in base["landscape"],base["landscape"]
+    base["landscape"]=page.locator(".cl-map").evaluate("""e=>{const c=getComputedStyle(e),native=c.getPropertyValue('--rc-v3-world-art').trim(),image=c.backgroundImage;return {nativeSource:!!native&&native!=='none',usesNativeMap:image!=='none'&&!image.includes('reset-region.webp'),sourceToken:native.slice(0,160),computed:image.slice(0,160)}}""")
+    assert base["landscape"]["nativeSource"] and base["landscape"]["usesNativeMap"],base["landscape"]
     shot(page,OUT/("professional-"+prefix+"-world.png"))
     assert base["popup"]=="0" and base["map"]["width"]>=1100 and base["map"]["height"]>=450 and len(base["markers"])==10 and all(x["hit"] and x["asset"] and x["label"] for x in base["markers"]),base
     result={"closed":base,"panes":{}}
