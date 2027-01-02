@@ -747,6 +747,21 @@ with sync_playwright() as p:
    row["battleTerrainR2"]=page.locator("#battle-canvas").evaluate("""e=>({master:e.dataset.nlTerrainMaster,source:e.dataset.nlTerrainSource,crop:e.dataset.nlTerrainCrop})""")
    assert row["battleTerrainR2"]["source"]=="1056x480" and row["battleTerrainR2"]["crop"]=="880x400",row["battleTerrainR2"]
    shot(page,OUT/"professional-battle.png")
+   pause=page.locator('[data-nl-r3-pace="pause"]:visible')
+   pause.wait_for(timeout=10000);pause.click()
+   assert pause.get_attribute("aria-pressed")=="true"
+   n=page.evaluate("()=>__P2_QA__.debugBattle().events.length")
+   page.wait_for_timeout(1250)
+   assert page.evaluate("()=>__P2_QA__.debugBattle().events.length")==n,"paused native scheduler advanced"
+   step=page.locator('[data-nl-r3-pace="step"]:visible')
+   step.click()
+   page.wait_for_function("n=>__P2_QA__.debugBattle().events.length>n",arg=n,timeout=15000)
+   n2=page.evaluate("()=>__P2_QA__.debugBattle().events.length")
+   page.wait_for_timeout(1200)
+   assert n2==n+1 and page.evaluate("()=>__P2_QA__.debugBattle().events.length")==n2,"single step did not retain pause"
+   row["tacticalR3Pacing"]={"before":n,"after":n2,"pausedStable":True,"nativeEvent":page.evaluate("()=>{const e=__P2_QA__.debugBattle().events.at(-1);return {actor:e.actor,mode:e.mode,skill:e.skill,description:e.description}}")}
+   shot(page,OUT/"professional-battle-tactical-pause.png")
+   pause.click()
    row["troopScaleOpening"]=page.evaluate("()=>__NL_ART_D2_QA__.troopScaleLockReceipt()")
    row["anatomicalOpening"]=page.evaluate("""()=>{const b=__P2_QA__.debugBattle();return [...b.p,...b.e].map(u=>({id:u.id,team:u.team,slot:u.slot,troop:u.nlMobileTroop?.id??u.nlMobileSource?.troopId??null,tier:u.nlMobileTroop?.tier??null,elite:u.nlMobileElite?.id??null}));}""")
    print("TROOP_ANATOMICAL_OPENING "+json.dumps(row["anatomicalOpening"],ensure_ascii=False),flush=True)
@@ -856,6 +871,48 @@ with sync_playwright() as p:
    assert row["troopScaleRuntime"]["draws"]["original"]+row["troopScaleRuntime"]["draws"]["premium"]+row["troopScaleRuntime"]["draws"]["source"]>0,row["troopScaleRuntime"]
 
 
+   # R3: exercise the actual CLTQ mode and its existing paid command.
+   # The full-options test roster is a QA fixture, not earned progression.
+   page.evaluate("""()=>{const q=__P2_QA__;q.closeBattle('city');window.__r3Restore=structuredClone(q.getGame());}""")
+   full_fixture(page)
+   page.evaluate("""()=>{const q=__P2_QA__,g=structuredClone(q.getGame());const ids=g.slots.filter(Boolean).slice(0,3);g.cltq.commanders=[...ids,null,null];g.cltq.selectedArmy=ids;g.cltq.marches=[];g.cltq.activeMarchId=null;q.setGame(g);q.selectTab('world');}""")
+   page.locator('[data-rc-world-pane="field"]:visible').click(timeout=10000)
+   page.locator('[data-cl-field="hard"]:visible').click(timeout=10000)
+   page.locator('[data-nl-r3-pace="pause"]:visible').wait_for(timeout=15000)
+   page.locator('[data-nl-r3-pace="pause"]:visible').click()
+   auto=page.locator('[data-cl-auto]:visible')
+   auto.click()
+   assert auto.get_attribute("aria-pressed")=="true"
+   assert page.evaluate("()=>__P2_QA__.debugBattle().autoSkills===false")
+   before=page.evaluate("()=>{const q=__P2_QA__,g=q.getGame(),b=q.debugBattle();return {grain:g.grain,iron:g.iron,events:b.events.length,mode:b.mode}}")
+   assert before["mode"]=="cltq"
+   page.locator('[data-p6-super]:visible').click()
+   after=page.evaluate("""()=>{const q=__P2_QA__,g=q.getGame(),b=q.debugBattle(),e=b.events.at(-1);return {grain:g.grain,iron:g.iron,events:b.events.length,used:b.p6SuperUsed,skill:e?.skill,mode:e?.mode}}""")
+   assert after["used"] and after["mode"]=="command" and before["grain"]-after["grain"]==600 and before["iron"]-after["iron"]==220 and after["events"]==before["events"]+1,(before,after)
+   assert page.locator('[data-p6-super]:visible').is_disabled()
+   ready=page.locator('[data-cl-skill][data-nl-r3-ready="true"]:visible')
+   fixtureMorale=False
+   if not ready.count():
+    # Controlled readiness fixture only, explicitly disclosed. No fake events,
+    # no direct damage, no changes to the resolver or the released Save.
+    fixtureMorale=True
+    page.evaluate("()=>{const b=__P2_QA__.debugBattle();const u=b.p.find(x=>x.hp>0);if(u)u.morale=100;}")
+    ready.first.wait_for(timeout=5000)
+   chosen=ready.first.get_attribute("data-cl-skill")
+   ready.first.click()
+   page.wait_for_function("id=>__P2_QA__.debugBattle().skillQueue.includes(id)",arg=chosen,timeout=5000)
+   page.wait_for_function("id=>document.querySelector('[data-cl-skill=\"'+id+'\"]')?.disabled",arg=chosen,timeout=5000)
+   row["tacticalR3CLTQ"]={"mode":"cltq","autoOff":True,"command":after,"commandCost":{"grain":600,"iron":220},"queuedHero":chosen,"controlledReadinessFixture":fixtureMorale,"nativeQueue":True}
+   shot(page,OUT/"professional-battle-manual-command.png")
+   # Resume the exact existing scheduler. If the selected actor survives
+   # until its native action, capture the actual skill receipt, never inject one.
+   page.locator('[data-nl-r3-pace="pause"]:visible').click()
+   try:
+    page.wait_for_function("""id=>{const b=__P2_QA__.debugBattle(),u=b?.p.find(x=>x.id===id);return !!b&&(b.finished||b.events.some(e=>e.actorTeam==='p'&&e.actorSlot===u?.slot&&e.skill))}""",arg=chosen,timeout=18000)
+   except Exception:pass
+   row["tacticalR3CLTQ"]["resolved"]=page.evaluate("""id=>{const b=__P2_QA__.debugBattle(),u=b?.p.find(x=>x.id===id),e=b?.events.find(e=>e.actorTeam==='p'&&e.actorSlot===u?.slot&&e.skill);return e?{skill:e.skill,mode:e.mode,actor:e.actor,round:e.round}:null}""",chosen)
+   shot(page,OUT/"professional-battle-manual-resolved.png")
+   page.evaluate("()=>{const q=__P2_QA__;q.closeBattle('city');q.setGame(window.__r3Restore);delete window.__r3Restore;}")
    # Receipt remains truthful if the optional source probe is unavailable;
    # the release gate continues to be the existing offline native journey.
 

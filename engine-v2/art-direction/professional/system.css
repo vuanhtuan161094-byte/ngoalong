@@ -1300,3 +1300,20 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .nl-battle-card-m
  font:600 11px/1.25 var(--ui-body)!important;white-space:normal!important;overflow-wrap:anywhere!important;
  word-break:normal!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;color:#f1e8cf!important;
 }
+
+/* Tactical R3: compact existing control strip; no fixed management sidebar. */
+#battle-mount .battle-window .nl-r3-controls{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;min-width:0}
+#battle-mount .battle-window .nl-r3-controls button{min-height:28px;padding:3px 8px;color:#f2ead8;background:#34483d;border:1px solid #71816a;border-radius:3px;box-shadow:none;font:600 12px/1.2 var(--ui-body,system-ui)}
+#battle-mount .battle-window .nl-r3-controls button[aria-pressed=true]{background:#d5b878;color:#19271f}
+#battle-mount .battle-window .nl-r3-controls button:disabled{opacity:.5}
+#battle-mount .battle-window .nl-r3-controls small{font:11px/1.2 var(--ui-body,system-ui);color:#e7dcbf;white-space:nowrap}
+#battle-mount .battle-window[data-nl-r3-clover="1"] .battle-tools{display:flex;align-items:center;justify-content:flex-start;gap:5px;flex-wrap:wrap}
+#battle-mount .battle-window[data-nl-r3-clover="1"] .cl-battle-tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#battle-mount .battle-window[data-nl-r3-clover="1"] :is([data-cl-auto],[data-cl-skill],[data-p6-super]){min-height:29px;max-width:100%;padding:4px 7px;font:600 11px/1.2 var(--ui-body,system-ui);white-space:normal;box-shadow:none;border:1px solid #71816a;border-radius:3px;background:#34483d;color:#f4ebd7}
+#battle-mount .battle-window[data-nl-r3-clover="1"] [data-cl-skill][data-nl-r3-ready=true]{border-color:#d5b878;background:#d5b878;color:#19271f}
+#battle-mount .battle-window[data-nl-r3-clover="1"] [data-cl-auto][aria-pressed=true]{border-color:#d5b878;color:#ffe9a9}
+#battle-mount .battle-window[data-nl-r3-clover="1"] :is([data-cl-skill],[data-p6-super]):disabled{opacity:.55}
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-inspector]{width:min(440px,90%)!important;max-height:min(250px,62%)!important;overflow:auto!important}
+ body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-inspector][data-bt-pinned=true]{max-height:min(265px,66%)!important}
+}
