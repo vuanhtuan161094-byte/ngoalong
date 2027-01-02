@@ -116,7 +116,7 @@ art["tacticalR3"]={"livePause":"between native actions","singleStep":"native sch
 
 # R4: unify supported CLTQ troop presentation; no changes to native commands or settlement.
 replace("  if(!b||b.mode==='cltq')return;".encode("utf-8"),"  if(!b)return;".encode("utf-8"),"CLTQ warm exact troop models")
-replace(" const nlwB4AncientEligible=b=>b?.mode==='campaign'&&b?.nlContentC?.kind!=='naval';".encode("utf-8")," const nlwB4AncientEligible=b=>(b?.mode==='campaign'||(b?.mode==='cltq'&&b?.cltq?.kind==='field'))&&b?.nlContentC?.kind!=='naval';".encode("utf-8"),"CLTQ field landscape eligibility")
+replace("const nlwB4AncientEligible=b=>b?.mode==='campaign'&&b?.nlContentC?.kind!=='naval';".encode("utf-8"),"const nlwB4AncientEligible=b=>(b?.mode==='campaign'||(b?.mode==='cltq'&&b?.cltq?.kind==='field'))&&b?.nlContentC?.kind!=='naval';".encode("utf-8"),"CLTQ field landscape eligibility")
 replace(" const desktop=land&&!!document.querySelector('.nl-side-battle-cards');".encode("utf-8")," const desktop=(land&&!!document.querySelector('.nl-side-battle-cards'))||(ancient&&battle?.mode==='cltq'&&matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches);".encode("utf-8"),"CLTQ field crop uses existing camera")
 replace(" const sceneDesktop=!!document.querySelector('.nl-side-battle-cards');".encode("utf-8")," const sceneDesktop=!!document.querySelector('.nl-side-battle-cards')||(battle?.mode==='cltq'&&matchMedia('(min-width:1000px) and (min-aspect-ratio:4/3)').matches);".encode("utf-8"),"CLTQ field prefers ancient source")
 replace("if(paintDesktop()&&battle?.mode!=='cltq'&&battle?.nlContentC?.kind!=='naval'){".encode("utf-8"),"if((paintDesktop()||battle?.mode==='cltq')&&battle?.nlContentC?.kind!=='naval'){".encode("utf-8"),"CLTQ contact shadow")
