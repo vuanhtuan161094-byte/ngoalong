@@ -89,6 +89,10 @@ def native_tip(page,row,key,target,tip_selector,required=(),keyboard=False):
   target.hover(timeout=8000)
   tip=page.locator(tip_selector)
   tip.wait_for(state="visible",timeout=5000)
+  if key=="resource":
+   # Exercise the native HUD update while the pointer remains stationary.
+   page.wait_for_timeout(1100)
+   assert tip.is_visible(),"resource tooltip lost across native HUD update"
   text=tip.inner_text();rect=tip.bounding_box()
   record.update(text=text,rect=rect,target=target.get_attribute("aria-describedby"))
   assert rect and rect["x"]>=0 and rect["y"]>=0 and rect["x"]+rect["width"]<=1281 and rect["y"]+rect["height"]<=721,rect
@@ -331,9 +335,9 @@ with sync_playwright() as p:
    page.locator('[data-nl-v3-role="city"]:visible').wait_for(timeout=15000)
    row["freshState"]=state(page)
    city_plate_geometry="""()=>{const e=document.querySelector('.city-visual');return {mode:e.dataset.nlResetCity,image:getComputedStyle(e).backgroundImage,size:getComputedStyle(e).backgroundSize,box:e.getBoundingClientRect().toJSON(),separateWings:e.querySelectorAll(':scope>.nl-city-outskirts').length}}"""
-   page.wait_for_function("()=>document.querySelector('.city-visual')?.dataset.nlResetCity==='wide'",timeout=12000)
+   page.wait_for_function("()=>document.querySelector('.city-visual')?.dataset.nlResetCity==='camera-cover'",timeout=12000)
    row["freshCityPanorama"]=page.evaluate(city_plate_geometry)
-   assert row["freshCityPanorama"]["mode"]=="wide" and "reset-city-panorama.webp" in row["freshCityPanorama"]["image"] and row["freshCityPanorama"]["size"]=="auto 100%" and row["freshCityPanorama"]["separateWings"]==0,row["freshCityPanorama"]
+   assert row["freshCityPanorama"]["mode"]=="camera-cover" and "5ae8fd7960b71c14cd9920250248df328348da9140c2e55dc22789aa3de448dc" in row["freshCityPanorama"]["image"] and row["freshCityPanorama"]["size"]=="cover" and row["freshCityPanorama"]["separateWings"]==0,row["freshCityPanorama"]
    shot(page,OUT/"professional-fresh-city.png")
    row["freshCity"]= {"route":page.locator("#app").get_attribute("data-nl-screen"),"map":inspect(page,".city-visual"),"hotspots":page.locator(".city-visual [data-e04-hotspot]").count(),"hitTargets":page.evaluate("""()=>[...document.querySelectorAll('.city-visual [data-e04-hotspot]')].map(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {id:n.dataset.focusBuilding,clickable:hit?.closest('[data-focus-building]')===n}})""")}
    assert row["freshCity"]["route"]=="city" and row["freshCity"]["hotspots"]==11 and all(x["clickable"] for x in row["freshCity"]["hitTargets"]),row["freshCity"]
@@ -419,7 +423,7 @@ with sync_playwright() as p:
    assert map_box["width"]>=1100,map_box
    row["cityMapFirst"]={"map":map_box,"popups":{}}
    row["cityPanorama"]=page.evaluate(city_plate_geometry)
-   assert row["cityPanorama"]["mode"]=="wide" and "reset-city-panorama.webp" in row["cityPanorama"]["image"] and row["cityPanorama"]["size"]=="auto 100%" and row["cityPanorama"]["separateWings"]==0,row["cityPanorama"]
+   assert row["cityPanorama"]["mode"]=="camera-cover" and "5ae8fd7960b71c14cd9920250248df328348da9140c2e55dc22789aa3de448dc" in row["cityPanorama"]["image"] and row["cityPanorama"]["size"]=="cover" and row["cityPanorama"]["separateWings"]==0,row["cityPanorama"]
    for key,role in (("command","city-command"),("treasury","treasury")):
     panel=page.locator('[data-nl-v3-role="'+role+'"]')
     toggle=page.locator('[data-nl-city-popup-toggle="'+key+'"]')
@@ -487,6 +491,8 @@ with sync_playwright() as p:
    hero.locator('.nlh-hero-gear-grid').scroll_into_view_if_needed()
    shot(page,OUT/(label+"-hero-loadout.png"))
    row["scrolledHeroReadout"]=full_readout(page)
+   row["equipmentNames"]=hero.locator('.nlh-hero-gear-slot[data-e04-owned="1"]>b').evaluate_all("""nodes=>nodes.map(e=>{const r=e.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(e);const rects=[...range.getClientRects()];return {name:e.textContent,visible:r.width>1&&r.height>1&&getComputedStyle(e).clipPath==='none',fits:rects.length>0&&rects.every(t=>t.left>=r.left-1&&t.right<=r.right+1&&t.top>=r.top-1&&t.bottom<=r.bottom+1)}})""")
+   assert len(row["equipmentNames"])==7 and all(x["visible"] and x["fits"] for x in row["equipmentNames"]),row["equipmentNames"]
    row["scrolledHeroLeafText"]=leaf_readout(page,'[data-nl-v3-role=summary],[data-nl-v3-role=stats],[data-nl-v3-role=gear],[data-nl-v3-role=skill]')
    slot=hero.locator('.nlh-hero-gear-slot:visible').first
    native_tip(page,row,"hero-gear",slot,"#d08-item-tooltip",(slot.locator('b').text_content(),"+424"),True)

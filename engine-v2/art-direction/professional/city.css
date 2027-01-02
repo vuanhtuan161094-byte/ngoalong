@@ -184,3 +184,9 @@
 #app#app#app#app[data-nl-screen=city] #view [data-nl-v3-role=city-building-popup] button:disabled{
  background:#35413b!important;color:#bac2b5!important;border-color:#75857060!important;box-shadow:none!important;
 }
+
+/* Source-space camera: no side scenery, no distortion, no secondary art.
+   Labels of the palace must stay within the cropped image's visible region. */
+[data-nl-v3-role=city] .city-visual[data-nl-reset-city="camera-cover"] .building[data-focus-building="palace"]>.nlux-city-level{
+ top:48%!important;
+}

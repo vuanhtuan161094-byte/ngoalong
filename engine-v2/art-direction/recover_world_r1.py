@@ -31,63 +31,14 @@ for p in assets:
     assert p.is_file() and sha(p.read_bytes())==p.stem,p
 OUT.mkdir(exist_ok=True)
 for name in ("nl-assets","ad-art"): shutil.copytree(SRC/name,OUT/name,dirs_exist_ok=True)
-# The previous region painting is an existing authorized project asset, not
-# recovered client art. Use the original image without any generated replacement.
-land_raw=Path("assets/p5/cl-p5-region-map.webp").read_bytes()
-assert sha(land_raw)=="84e366e644078bc53f7b2def7ed4f8ec3035f0a5197728d5dbbfca713ebe7fc5"
-(OUT/"ad-art/reset-region.webp").write_bytes(land_raw)
-# Identify the actual native E04 background from the retained player.
-# The hash-pinned known source is used only when it is referenced by that HTML.
+# One existing E04 source painting, no composite, no new image.
 known="5ae8fd7960b71c14cd9920250248df328348da9140c2e55dc22789aa3de448dc.webp"
-center_raw=None
-match=re.search(rb"__NL_E04_CITY_PACK__\s*=\s*(\{)",original)
-if match:
-    try:
-        pack=json.JSONDecoder().raw_decode(original[match.start(1):].decode("utf-8"))[0]
-        bg=pack["background"]
-        if bg.startswith("data:image/"):
-            center_raw=base64.b64decode(bg.split(",",1)[1],validate=True)
-        else:
-            key=re.search(r"[0-9a-f]{64}\.webp",bg)
-            if key:
-                p=SRC/"nl-assets"/key.group(0)
-                center_raw=p.read_bytes();assert sha(center_raw)==p.stem
-    except (ValueError,KeyError,AttributeError): pass
-if center_raw is None:
-    assert known.encode() in original and (SRC/"nl-assets"/known).is_file(),"native city master not proven"
-    center_raw=(SRC/"nl-assets"/known).read_bytes()
-    assert sha(center_raw)==Path(known).stem
-center=Image.open(io.BytesIO(center_raw)).convert("RGB")
-assert abs(center.width/center.height-1672/941)<.02,center.size
-height=center.height;width=round(height*2.48)
-pad=(width-center.width)//2;overlap=round(height*.065)
-land=Image.open(io.BytesIO(land_raw)).convert("RGB")
-land=land.resize((round(land.width*height/land.height),height),Image.Resampling.LANCZOS)
-canvas=Image.new("RGB",(width,height))
-# A single physical composition from sharp source pixels; only outer terrain
-# is color-matched. A narrow irregular seam preserves the main painting.
-def grade(tile,edge):
-    ref=ImageStat.Stat(edge).mean
-    avg=ImageStat.Stat(tile.crop((max(0,tile.width-overlap),0,tile.width,height))).mean
-    factors=[min(1.22,max(.72,r/max(1,a))) for r,a in zip(ref,avg)]
-    channels=tile.split()
-    return Image.merge("RGB",tuple(ch.point(lambda v,k=k:min(255,round(v*k))) for ch,k in zip(channels,factors)))
-span=pad+overlap
-left=grade(land.crop((0,0,span,height)),center.crop((0,0,overlap,height)))
-rightwidth=width-pad-center.width+overlap
-right=grade(land.crop((land.width-rightwidth,0,land.width,height)),center.crop((center.width-overlap,0,center.width,height)))
-canvas.paste(left,(0,0));canvas.paste(right,(pad+center.width-overlap,0))
-mask=Image.new("L",center.size,255);px=mask.load()
-for y in range(height):
-    n=max(2,min(overlap,round(overlap*(.8+.13*math.sin(y/41)+.06*math.sin(y/83)))))
-    for x in range(n):
-        t=x/(n-1);value=round(255*t*t*(3-2*t))
-        px[x,y]=px[center.width-1-x,y]=value
-canvas.paste(center,(pad,0),mask)
-assert canvas.crop((pad+overlap,0,pad+center.width-overlap,height)).tobytes()==center.crop((overlap,0,center.width-overlap,height)).tobytes()
-plate=OUT/"ad-art/reset-city-panorama.webp"
-canvas.save(plate,"WEBP",lossless=True,method=6)
-art={"status":"CANDIDATE_VISUAL_REVIEW_REQUIRED","citySourceSha256":sha(center_raw),"citySourceDimensions":list(center.size),"regionSourceSha256":sha(land_raw),"panoramaDimensions":[width,height],"centerOffset":[pad,0],"centerUnscaled":True,"centerCorePixelParity":True,"maxSeamOverlapPixels":overlap,"panoramaSha256":sha(plate.read_bytes()),"newImageGeneration":False}
+assert known.encode() in original and (SRC/"nl-assets"/known).is_file()
+center_raw=(SRC/"nl-assets"/known).read_bytes()
+assert sha(center_raw)==Path(known).stem
+center=Image.open(io.BytesIO(center_raw))
+assert center.size==(1672,941),center.size
+art={"status":"CANDIDATE_VISUAL_REVIEW_REQUIRED","citySourceSha256":sha(center_raw),"citySourceDimensions":list(center.size),"projection":"native single source, aspect preserving cover at compatible desktop ratio; same projection for hit targets","composited":False,"newImageGeneration":False}
 (OUT/"ad-art/reset-art-receipt.json").write_text(json.dumps(art,indent=2))
 candidate=original;edits=[]
 def replace(before,after,label):
@@ -105,8 +56,47 @@ for path in paths:
 # Narrow native presentation binding only. Preserve the original shared
 # background for every building selection mask and hotspot projection.
 old=b"prop(scene,'background-image','var(--e04-shared-background)','important');prop(scene,'background-size','contain','important');"
-new=b"prop(scene,'background-image','var(--nl-reset-city-composite,var(--e04-shared-background))','important');prop(scene,'background-size','var(--nl-reset-city-fit,contain)','important');"
-replace(old,new,"native E04 display binding only")
+new=b"prop(scene,'background-image','var(--e04-shared-background)','important');const sceneBox=scene.getBoundingClientRect(),sceneRatio=sceneBox.width/Math.max(1,sceneBox.height),cameraCover=sceneRatio>=1672/941&&sceneRatio<=2.48;prop(scene,'background-size',cameraCover?'cover':'contain','important');"
+replace(old,new,"native E04 single-source camera")
+old=b"const dim=(p,hor)=>'min('+p+(hor?'cqw':'cqh')+', '+p*(hor?aspect:1/aspect)+(hor?'cqh':'cqw')+')';"
+new=b"const dim=(p,hor)=>(cameraCover?'max(':'min(')+p+(hor?'cqw':'cqh')+', '+p*(hor?aspect:1/aspect)+(hor?'cqh':'cqw')+')';"
+replace(old,new,"native E04 shared camera projection")
+# Repair the existing native tooltip controller in place. Resource identity is
+# derived from the actual native heading, never a cached/invented value.
+old=b"function enter(a,delay){if(!a||target===a||performance.now()<mutedUntil)return;hide();target=a;oldTitle=a.getAttribute('title');if(oldTitle!==null)a.removeAttribute('title');timer=setTimeout(()=>show(a),delay);}"
+new=b"""function resourceKey(a){return a?.matches?.('.topbar .res')?txt(a,':scope>span')||a.getAttribute('aria-label')||'':null;}
+ let resourceFrame=0,resourceRoute='',resourceValue='';
+ function adoptResource(a){
+  if(!target||!resourceKey(target)||resourceKey(a)!==resourceKey(target)||tipBlocked)return false;
+  if(a===target)return true;
+  const visible=!!tip?.isConnected;
+  hide();target=a;oldTitle=a.getAttribute('title');if(oldTitle!==null)a.removeAttribute('title');
+  resourceValue=txt(a,'b');
+  if(visible)show(a);else timer=setTimeout(()=>show(a),100);
+  return true;
+ }
+ function refreshResourceTip(){
+  if(resourceFrame||tipBlocked||!resourceKey(target))return;
+  resourceFrame=requestAnimationFrame(()=>{
+   resourceFrame=0;if(tipBlocked||!resourceKey(target))return;
+   const under=tipPoint?anchor(document.elementFromPoint(tipPoint.x,tipPoint.y)):null;
+   const focused=anchor(document.activeElement);
+   const next=resourceKey(under)===resourceKey(target)?under:resourceKey(focused)===resourceKey(target)?focused:null;
+   if(!next){hide();return;}
+   if(next!==target){adoptResource(next);return;}
+   const value=txt(next,'b');if(tip?.isConnected&&value!==resourceValue){resourceValue=value;show(next);}
+  });
+ }
+ const resourceApp=document.getElementById('app');
+ if(resourceApp)new MutationObserver(()=>{if(resourceKey(target))refreshResourceTip();}).observe(resourceApp,{childList:true,subtree:true,characterData:true});
+ function enter(a,delay){if(!a||target===a||performance.now()<mutedUntil)return;if(adoptResource(a))return;hide();target=a;oldTitle=a.getAttribute('title');if(oldTitle!==null)a.removeAttribute('title');resourceRoute=resourceApp?.dataset.nlScreen||'';resourceValue=txt(a,'b');timer=setTimeout(()=>show(a),delay);}"""
+replace(old,new,"native resource tooltip stable identity")
+old=b"document.addEventListener('pointerout',e=>{if(target&&target.contains(e.target)&&!target.contains(e.relatedTarget))hide();});"
+new=b"document.addEventListener('pointerout',e=>{if(target&&target.contains(e.target)&&!target.contains(e.relatedTarget)){if(resourceKey(target))refreshResourceTip();else hide();}});"
+replace(old,new,"native resource tooltip rebind on DOM replacement")
+old=b"document.addEventListener('nl:screen-page-changed',blockTip);"
+new=b"document.addEventListener('nl:screen-page-changed',()=>{if(resourceKey(target)&&resourceRoute===(resourceApp?.dataset.nlScreen||''))refreshResourceTip();else blockTip();});"
+replace(old,new,"native resource tooltip route-aware invalidation")
 inverse=candidate
 for label,before,after in reversed(edits):
     assert inverse.count(after)==1,label

@@ -572,17 +572,12 @@ const nlPremiumSkin=(()=>{
   if(city){
    tag(city,'paint geometry text','city');
    all(city,':scope>.rc-v3-city-panorama','paint geometry','panorama');
-   // Native city action projection remains centered. A source-backed single
-   // panoramic plate is selected only at compatible aspect ratios.
+   // One original city painting. The native E04 controller uses the same
+   // cover projection for the picture, masks, and eleven hit targets.
    const scene=city.querySelector('.city-visual');
    if(scene){
     const box=scene.getBoundingClientRect(),ratio=box.width/Math.max(1,box.height);
-    const wide=ratio>=1672/941&&ratio<=2.48;
-    const art=wide?'url("./ad-art/reset-city-panorama.webp")':'var(--e04-shared-background)';
-    if(scene.style.getPropertyValue('--nl-reset-city-composite')!==art)scene.style.setProperty('--nl-reset-city-composite',art);
-    const fit=wide?'auto 100%':'contain';
-    if(scene.style.getPropertyValue('--nl-reset-city-fit')!==fit)scene.style.setProperty('--nl-reset-city-fit',fit);
-    const mode=wide?'wide':'native';
+    const mode=ratio>=1672/941&&ratio<=2.48?'camera-cover':'native';
     if(scene.dataset.nlResetCity!==mode)scene.dataset.nlResetCity=mode;
    }
    all(city,':scope>.rc-v3-city-command','paint geometry text','treasury');
