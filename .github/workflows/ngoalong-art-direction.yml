@@ -22,28 +22,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Recover exact accepted R3 player for world-only delta
+      - name: Recover verified R1.1 player for art reset
         if: contains(github.event.head_commit.message, '[world-r1-recovery]')
         uses: actions/download-artifact@v4
         with:
-          name: ngoalong-streaming-windows-7b0ddf031bc79d85882b7158f03650517c0e534b
-          run-id: 52960994951
+          name: ngoalong-streaming-windows-b22f73efb50be49c978c08fb9f2a063eb5d82d25
+          run-id: 53163310397
           github-token: ${{ github.token }}
           path: retained-r3
-      - name: Recover accepted R3 source census
+      - name: Recover R1.1 source census
         if: contains(github.event.head_commit.message, '[world-r1-recovery]')
         uses: actions/download-artifact@v4
         with:
-          name: ngoalong-art-direction-7b0ddf031bc79d85882b7158f03650517c0e534b
-          run-id: 52960994951
+          name: ngoalong-art-direction-b22f73efb50be49c978c08fb9f2a063eb5d82d25
+          run-id: 53163310397
           github-token: ${{ github.token }}
           path: retained-r3-evidence
-      - name: Recover accepted R3 Windows receipt
+      - name: Recover R1.1 Windows receipt
         if: contains(github.event.head_commit.message, '[world-r1-recovery]')
         uses: actions/download-artifact@v4
         with:
-          name: ngoalong-windows-launcher-receipt-7b0ddf031bc79d85882b7158f03650517c0e534b
-          run-id: 52960994951
+          name: ngoalong-windows-launcher-receipt-b22f73efb50be49c978c08fb9f2a063eb5d82d25
+          run-id: 53163310397
           github-token: ${{ github.token }}
           path: retained-r3-windows
       - uses: actions/download-artifact@v4

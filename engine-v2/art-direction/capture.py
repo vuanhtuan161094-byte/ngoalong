@@ -330,11 +330,10 @@ with sync_playwright() as p:
    page.wait_for_function("()=>document.getElementById('app')?.dataset.nlScreen==='city' && document.querySelectorAll('.city-visual [data-e04-hotspot]').length===11",timeout=30000)
    page.locator('[data-nl-v3-role="city"]:visible').wait_for(timeout=15000)
    row["freshState"]=state(page)
-   page.locator('.city-visual>.nl-city-outskirts[data-side="left"]').wait_for(state="visible",timeout=8000)
-   page.locator('.city-visual>.nl-city-outskirts[data-side="right"]').wait_for(state="visible",timeout=8000)
-   outskirts_geometry="""()=>[...document.querySelectorAll('.city-visual>.nl-city-outskirts')].map(e=>({side:e.dataset.side,box:e.getBoundingClientRect().toJSON(),source:getComputedStyle(e).backgroundImage,hitTransparent:getComputedStyle(e).pointerEvents==='none'}))"""
-   row["freshCityOutskirts"]=page.evaluate(outskirts_geometry)
-   assert len(row["freshCityOutskirts"])==2 and all(x["box"]["width"]>=100 and x["hitTransparent"] and "cbec71f5a9d2828ac44e281e9974d87703602031fb8bf8bd268dfc062488f715" in x["source"] for x in row["freshCityOutskirts"]),row["freshCityOutskirts"]
+   city_plate_geometry="""()=>{const e=document.querySelector('.city-visual');return {mode:e.dataset.nlResetCity,image:getComputedStyle(e).backgroundImage,size:getComputedStyle(e).backgroundSize,box:e.getBoundingClientRect().toJSON(),separateWings:e.querySelectorAll(':scope>.nl-city-outskirts').length}}"""
+   page.wait_for_function("()=>document.querySelector('.city-visual')?.dataset.nlResetCity==='wide'",timeout=12000)
+   row["freshCityPanorama"]=page.evaluate(city_plate_geometry)
+   assert row["freshCityPanorama"]["mode"]=="wide" and "reset-city-panorama.webp" in row["freshCityPanorama"]["image"] and row["freshCityPanorama"]["size"]=="auto 100%" and row["freshCityPanorama"]["separateWings"]==0,row["freshCityPanorama"]
    shot(page,OUT/"professional-fresh-city.png")
    row["freshCity"]= {"route":page.locator("#app").get_attribute("data-nl-screen"),"map":inspect(page,".city-visual"),"hotspots":page.locator(".city-visual [data-e04-hotspot]").count(),"hitTargets":page.evaluate("""()=>[...document.querySelectorAll('.city-visual [data-e04-hotspot]')].map(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {id:n.dataset.focusBuilding,clickable:hit?.closest('[data-focus-building]')===n}})""")}
    assert row["freshCity"]["route"]=="city" and row["freshCity"]["hotspots"]==11 and all(x["clickable"] for x in row["freshCity"]["hitTargets"]),row["freshCity"]
@@ -360,6 +359,8 @@ with sync_playwright() as p:
     page.locator('[data-nl-v3-role="world-atlas"]:visible').wait_for(timeout=15000)
     page.wait_for_function("()=>document.querySelector('.cl-map')?.dataset.f03ExactAssets==='1'",timeout=12000)
     base=world_map_geometry()
+    base["landscape"]=page.locator(".cl-map").evaluate("e=>getComputedStyle(e).backgroundImage")
+    assert "reset-region.webp" in base["landscape"],base["landscape"]
     shot(page,OUT/("professional-"+prefix+"-world.png"))
     assert base["popup"]=="0" and base["map"]["width"]>=1100 and base["map"]["height"]>=450 and len(base["markers"])==10 and all(x["hit"] and x["asset"] and x["label"] for x in base["markers"]),base
     result={"closed":base,"panes":{}}
@@ -417,8 +418,8 @@ with sync_playwright() as p:
    map_box=page.locator(".city-visual").bounding_box()
    assert map_box["width"]>=1100,map_box
    row["cityMapFirst"]={"map":map_box,"popups":{}}
-   row["cityOutskirts"]=page.evaluate(outskirts_geometry)
-   assert len(row["cityOutskirts"])==2 and all(x["box"]["width"]>=100 and x["hitTransparent"] and "cbec71f5a9d2828ac44e281e9974d87703602031fb8bf8bd268dfc062488f715" in x["source"] for x in row["cityOutskirts"]),row["cityOutskirts"]
+   row["cityPanorama"]=page.evaluate(city_plate_geometry)
+   assert row["cityPanorama"]["mode"]=="wide" and "reset-city-panorama.webp" in row["cityPanorama"]["image"] and row["cityPanorama"]["size"]=="auto 100%" and row["cityPanorama"]["separateWings"]==0,row["cityPanorama"]
    for key,role in (("command","city-command"),("treasury","treasury")):
     panel=page.locator('[data-nl-v3-role="'+role+'"]')
     toggle=page.locator('[data-nl-city-popup-toggle="'+key+'"]')

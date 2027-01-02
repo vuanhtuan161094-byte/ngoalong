@@ -762,21 +762,21 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
  [data-nl-v3-role=world-stage]{
   grid-area:1/1;position:relative;isolation:isolate;display:block;
   width:100%;height:100%;min-width:0;min-height:0;padding:4px;box-sizing:border-box;
-  overflow:hidden;background:#251a1e;border:1px solid #c09b65;border-radius:3px;
+  overflow:hidden;background:#202d26;border:1px solid #777e68;border-radius:3px;
  }
  [data-nl-v3-role=world-stage]>[data-nl-v3-role=world-scene]{
   /* Explicit scene bounds: no legacy grid order can assign the map to the legend row. */
   position:absolute;inset:4px 4px 48px;width:auto;height:auto;min-width:0;min-height:0;max-width:none;max-height:none;margin:0;overflow:hidden;box-sizing:border-box;
   border:1px solid #c29b5e;border-radius:3px;
-  background:linear-gradient(145deg,#251a201a,#32242b12),var(--rc-v3-world-art,none) center/cover;
-  box-shadow:inset 0 0 24px #100a133b;
+  background: url('./ad-art/reset-region.webp') center 55%/cover no-repeat;
+  box-shadow:none;
  }
- [data-nl-v3-role=world-scene]::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 65%,#150e1635)}
+ [data-nl-v3-role=world-scene]::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#15271e24,transparent 22%,transparent 88%,#25302622)}
  [data-nl-v3-role=world-stage]>[data-nl-v3-role=world-legend]{
   position:absolute;inset:auto 4px 4px;display:flex;align-items:center;justify-content:flex-start;gap:12px;
   width:auto;min-width:0;height:40px;margin:0;padding:4px 420px 4px 8px;box-sizing:border-box;overflow:hidden;
-  background:var(--imperial-lacquer) center/100% 100% no-repeat,#302126;color:#efd8ac;
-  border:1px solid #9f784c;font:11px/1.2 var(--ui-body);
+  background:#22332a;color:#e7e3d0;
+  border:0;border-top:1px solid #8b96754f;font:12px/1.2 var(--ui-body);
  }
  [data-nl-v3-role=world-deck]{
   position:absolute;bottom:5px;right:5px;z-index:25;display:grid;
@@ -784,21 +784,21 @@ body:has(#app[data-nl-v3-role=shell])>#nl-war-ui-tooltip :is(dt,dd,p){min-width:
   min-width:0;min-height:0;padding:0;box-sizing:border-box;background:transparent;border:0;overflow:visible;
  }
  [data-nl-v3-role=world-atlas][data-nl-world-popup="1"]>[data-nl-v3-role=world-deck]{
-  height:min(480px,calc(100% - 10px));grid-template-rows:minmax(0,1fr) 36px;
+  height:min(438px,calc(100% - 10px));grid-template-rows:minmax(0,1fr) 36px;
  }
  [data-nl-v3-role=world-tabs]{grid-row:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0;min-height:0}
  [data-nl-v3-role=world-atlas]:not([data-nl-world-popup="1"]) [data-nl-v3-role=world-tabs]{grid-row:1}
  [data-nl-v3-role=world-tab]{
   display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:34px;padding:4px;
-  background:var(--imperial-plaque) center/100% 100% no-repeat,#40272a;border:1px solid #a78150;border-radius:3px;
-  color:#f4dfb4;font:600 12px/1.15 var(--ui-body);cursor:pointer;
+  background:#34483d;border:1px solid #74846d;border-radius:4px;
+  color:#f0ebd9;font:600 12px/1.15 var(--ui-body);cursor:pointer;
  }
- [data-nl-v3-role=world-tab][aria-expanded=true]{outline:1px solid #f0ce7e;filter:brightness(1.2)}
+ [data-nl-v3-role=world-tab][aria-expanded=true]{background:#d5b878;color:#19261e;outline:0;filter:none}
  [data-nl-v3-role=world-tab]:focus-visible,[data-nl-world-close]:focus-visible{outline:2px solid #f0ce7e;outline-offset:-2px}
  [data-nl-v3-role=world-panes]{
   grid-row:1;display:none;position:relative;min-width:0;min-height:0;
-  background:var(--imperial-lacquer) center/100% 100% no-repeat,#2a1c23;
-  border:1px solid #c3985e;border-radius:4px;padding:5px;box-sizing:border-box;box-shadow:0 8px 24px #11070bcc;overflow:hidden;
+  background:#18251ff7;
+  border:1px solid #8b8c72;border-radius:5px;padding:5px;box-sizing:border-box;box-shadow:0 12px 28px #0b120cb0;overflow:hidden;
  }
  [data-nl-v3-role=world-atlas][data-nl-world-popup="1"] [data-nl-v3-role=world-panes]{display:grid;grid-template-rows:28px minmax(0,1fr)}
  [data-nl-world-close]{grid-row:1;justify-self:end;min-width:70px;background:#42272c;color:#ffe1b0;border:1px solid #b78f59;border-radius:3px;font:600 11px/1.2 var(--ui-body);cursor:pointer}
@@ -1103,3 +1103,159 @@ body[data-nl-art-direction="royal-crimson"] .nl-premium-battle .nl-battle-card-m
 #app#app#app#app .d09-tile .nl-gear-sem{bottom:32px!important;padding:2px 3px!important}
 #app#app#app#app .d09-tile .nl-gear-sem .nl-sem-icon{width:15px!important;height:15px!important;flex-basis:15px!important}
 #app#app#app#app .d09-forge-lines [data-nl-visual-icon=jade]>.nl-sem-icon{width:22px;height:22px;flex-basis:22px}
+
+/* TOTAL ART DIRECTION RESET — FIELD COMMAND.
+   Existing artwork only. Remove the competing ornament hierarchy, retain native
+   data access, target geometry, quality colors, battle canvas and transactions.
+   Desktop scope follows the existing professional presentation controller. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+ #app#app#app#app[data-nl-v3-role=shell]{
+  --nl-reset-dark:#18251f;--nl-reset-panel:#24362e;--nl-reset-muted:#bcc4ad;
+  --nl-reset-edge:#778772;--nl-reset-gold:#d5b878;--nl-reset-text:#f0ead9;
+ }
+ #app#app#app#app[data-nl-v3-role=shell]>[data-nl-v3-role=chrome],
+ #app#app#app#app[data-nl-v3-role=shell] #rc-bottom-dock[data-nl-v3-role=chrome]{
+  background:#1c2b24!important;border-color:#75857070!important;border-image:none!important;
+  box-shadow:none!important;
+ }
+ #app#app#app#app[data-nl-v3-role=shell]>.topbar .res[data-nl-v3-role=chrome-action]{
+  background:transparent!important;border:0!important;border-right:1px solid #84917b33!important;
+  color:#f0ead9!important;box-shadow:none!important;
+ }
+ #app#app#app#app[data-nl-v3-role=shell] #rc-bottom-dock [data-nl-v3-role=chrome-action]{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+ }
+ #app#app#app#app[data-nl-v3-role=shell] #rc-bottom-dock [data-nl-v3-role=chrome-action].active{
+  background:#415849!important;border-bottom:2px solid #d5b878!important;color:#fff2ce!important;
+ }
+ #app#app#app#app[data-nl-screen=world] #view [data-nl-v3-role=world-scene]{
+  border:0!important;box-shadow:none!important;
+  background:url('./ad-art/reset-region.webp') center 55%/cover no-repeat!important;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .cl-map>svg{
+  opacity:.55;pointer-events:none;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .cl-map>svg :is(line,path,polyline){
+  stroke-width:1.6px!important;stroke-linecap:round!important;vector-effect:non-scaling-stroke;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .cl-node[data-f03-asset] .f03-native-sprite{
+  filter:drop-shadow(0 4px 2px #202e2570)!important;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .cl-node[data-f03-asset] strong{
+  font:700 12px/15px var(--ui-body)!important;color:#fff6dc!important;
+  background:#1c2d24e8!important;border:0!important;padding:1px 5px!important;border-radius:3px!important;
+  text-shadow:none!important;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .cl-node[data-f03-asset] small{
+  top:calc(100% + 18px)!important;font:600 10px/12px var(--ui-body)!important;
+  color:#ffefc9!important;text-shadow:0 1px 3px #14231b,0 0 3px #14231b!important;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .cl-node[data-f03-asset].selected strong{
+  background:#d5b878!important;color:#1b2b21!important;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .rc-v3-world-pane :is(.cl-map-panel,.cl-field-panel,.cl-node-detail){
+  background:transparent!important;box-shadow:none!important;border:0!important;color:#eee9d7!important;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .rc-v3-world-pane :is(h3,.cl-node-detail h3){
+  font:600 18px/1.2 var(--ui-display)!important;color:#e5c98c!important;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .rc-v3-world-pane :is(p.tiny,.tiny,.cl-node-detail p,.cl-map-status){
+  font:12px/1.35 var(--ui-body)!important;max-height:none!important;color:#e4dfca!important;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .rc-v3-world-pane :is(.cl-army-toggle,.cl-map-panel>.line,.small-data>.box,.cl-commander-slot){
+  background:#293d32!important;border:0!important;border-bottom:1px solid #87987a55!important;
+  color:#efe8d4!important;box-shadow:none!important;font-size:11px!important;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .rc-v3-world-pane .cl-army-toggle.selected{
+  background:#405b45!important;color:#f8e6ad!important;border-left:3px solid #d5b878!important;
+ }
+ #app#app#app#app[data-nl-screen=world] #view .rc-v3-world-pane :is(.cl-map-actions button,.cl-node-detail>button,.quick-actions button){
+  background:#d5b878!important;color:#18251f!important;border:0!important;box-shadow:none!important;
+  font:600 12px/1.25 var(--ui-body)!important;
+ }
+ #app#app#app#app #view [data-nl-v3-role=hero]{
+  background:#1b2b24!important;padding:4px 8px 6px!important;gap:5px!important;
+ }
+ #app#app#app#app #view [data-nl-v3-role=hero-main]{
+  grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)!important;gap:10px!important;
+ }
+ #app#app#app#app #view [data-nl-v3-role=hero-nav]{
+  background:#26392e!important;border:0!important;border-bottom:1px solid #75857075!important;
+ }
+ #app#app#app#app #view :is([data-nl-v3-role=artwell],[data-nl-v3-role=infowell]){
+  background:#203128!important;border:0!important;box-shadow:none!important;border-image:none!important;
+ }
+ #app#app#app#app #view :is([data-nl-v3-role=portrait-profile],[data-nl-v3-role=portrait-stage]){
+  background:#203128!important;
+ }
+ #app#app#app#app #view [data-nl-v3-role=portrait-stage]::before{
+  inset:0!important;background:linear-gradient(90deg,#15281f55,#15281f12,#15281f55),url('./ad-art/reset-region.webp') center/cover no-repeat!important;
+  filter:none!important;opacity:1!important;
+ }
+ #app#app#app#app #view [data-nl-v3-role=portrait-stage]::after{
+  background:linear-gradient(0deg,#14241cc4,transparent 25%,transparent 90%,#15271d20)!important;
+ }
+ #app#app#app#app #view [data-nl-v3-role=portrait-caption]{
+  background:#18251fdd!important;border:0!important;border-left:2px solid #d5b878!important;
+  padding:6px 12px!important;
+ }
+ #app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=summary]{
+  border-bottom:1px solid #87977b70!important;
+ }
+ #app#app#app#app #view [data-nl-imperial-layout="1"] .nlh-section-head>span:first-child{
+  font:600 32px/1.1 var(--ui-display)!important;color:#f0e2b9!important;
+ }
+ #app#app#app#app #view [data-nl-imperial-layout="1"] :is(.nlux-hero-combat-sheet h4,.nlh-hero-gear-preview>header,.nlux-hero-skill-title){
+  background:none!important;border-bottom:1px solid #84977b55!important;color:#dbc797!important;
+ }
+ #app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=stat-cell]{
+  background:transparent!important;border-bottom:1px solid #85927a22!important;
+ }
+ #app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=gear-slot]{
+  background:#172820!important;border:1px solid #74846d65!important;border-image:none!important;
+  border-radius:3px!important;box-shadow:none!important;
+ }
+ #app#app#app#app #view [data-nl-imperial-layout="1"] [data-nl-v3-role=skill]{
+  background:#293b30!important;border:0!important;border-left:2px solid #d5b878!important;
+ }
+ #app#app#app#app #view [data-nl-imperial-actions="1"]>[data-nl-v3-role=actions]{
+  background:#25372d!important;border:0!important;border-top:1px solid #84957a77!important;
+ }
+ #app#app#app#app #view [data-nl-v3-role=actions] button{
+  background:#34483d!important;color:#f2ead6!important;border:1px solid #71806a!important;
+  box-shadow:none!important;border-radius:4px!important;
+ }
+ #app#app#app#app #view [data-nl-v3-role=actions] button:first-child:not(:disabled){
+  background:#d5b878!important;color:#19271f!important;border:0!important;
+ }
+ body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-chrome]{
+  background:#1a2822ed!important;border:0!important;border-bottom:1px solid #75857065!important;
+  box-shadow:none!important;
+ }
+ body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-commander]{
+  background:#233a35ee!important;border:0!important;border-left:2px solid #89b3ad!important;border-radius:3px!important;box-shadow:none!important;
+ }
+ body .nl-premium-battle.nl-side-battle-cards .enemy [data-nl-v3-role=hud-commander]{
+  background:#452e29ee!important;border-left-color:#c67e6c!important;
+ }
+ body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-commander][data-nlux-acting=true]{
+  outline:1px solid #e4c886!important;outline-offset:-1px!important;
+ }
+ body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-round]{
+  background:#1b2c24!important;color:#e7ca8c!important;border:0!important;
+  box-shadow:none!important;
+ }
+ body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-inspector]{
+  background:#17271ff7!important;border:1px solid #84947c!important;box-shadow:0 10px 24px #101b1490!important;
+ }
+ body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-receipt]{
+  background:#1b2c24e8!important;color:#f1e8d1!important;border:0!important;border-left:2px solid #d5b878!important;
+ }
+ body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-control]{
+  background:#34483d!important;color:#f4ebd7!important;border:1px solid #71816a!important;
+  border-radius:4px!important;box-shadow:none!important;
+ }
+ body .nl-premium-battle.nl-side-battle-cards [data-nl-v3-role=hud-control]:is(.active,[aria-pressed=true]){
+  background:#d5b878!important;color:#17251d!important;
+ }
+}

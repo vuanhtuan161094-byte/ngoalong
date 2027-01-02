@@ -13,34 +13,18 @@
 [data-nl-v3-role=city] [data-nl-v3-role=panorama] {
   grid-area:scene; position:relative; display:grid; grid-template: minmax(0,1fr)/minmax(0,1fr);
   width:100%; height:100%; min-width:0; min-height:0; box-sizing:border-box;
-  overflow:hidden; padding:0; background:#21181b; border:1px solid #bf985f;
+  overflow:hidden; padding:0; background:#202b27; border:1px solid #807b65;
 }
 [data-nl-v3-role=city] [data-nl-v3-role=panorama]>.city-visual {grid-area:1/1;min-width:0;min-height:0}
-/* R3: compose real outskirts artwork into the unused margins of the authored
-   city painting. The original 1672x941 map, scale, coordinates and masks
-   stay intact. The 32px alpha seam uses sharp source pixels, never blur,
-   stretching, duplicated city buildings or a background-cover crop. */
+/* Reset: a single landscape plate keeps the native action image unscaled.
+   The central map is not stretched; no separate scenery cards or side panels. */
 .nl-city-outskirts{display:none}
-@container (min-aspect-ratio:19/10){
- [data-nl-v3-role=city] .city-visual[data-e04-modular-city="1"]>.nl-city-outskirts{
-  display:block;position:absolute;top:0;bottom:0;
-  width:calc((100cqw - 177.6833cqh)/2 + 32px);
-  z-index:1;pointer-events:none;user-select:none;
-  background-image:var(--nl-city-outskirts-art);background-size:auto 100%;
-  background-repeat:no-repeat;filter:saturate(.75) brightness(.88);
- }
- [data-nl-v3-role=city] .city-visual>.nl-city-outskirts[data-side=left]{
-  left:0;background-position:left center;
-  mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);
- }
- [data-nl-v3-role=city] .city-visual>.nl-city-outskirts[data-side=right]{
-  right:0;background-position:right center;
-  mask-image:linear-gradient(to left,#000 calc(100% - 32px),transparent);
- }
+[data-nl-v3-role=city] [data-nl-v3-role=panorama]>.city-visual{
+ background-color:#222d29!important;
 }
 [data-nl-v3-role=city] [data-nl-v3-role=panorama]::after {
-  content:""; position:absolute; inset:0; border:5px solid transparent;
-  border-image:var(--imperial-edge) 40 stretch; pointer-events:none; z-index:15;
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:15;
+  box-shadow:inset 0 0 0 1px #e0d2ae38;
 }
 [data-nl-v3-role=city] :is([data-nl-v3-role=treasury],[data-nl-v3-role=city-command]) {
   position:absolute; right:12px; bottom:49px; z-index:25;
@@ -79,9 +63,9 @@
  display:flex;flex-direction:column;width:min(400px,36%);height:auto;
  min-width:0;min-height:0;max-height:calc(100% - 56px);overflow:hidden;
  margin:0;transform:none;box-sizing:border-box;
- background:linear-gradient(120deg,#25191dc9,#25191deb),var(--imperial-lacquer) center/100% 100% no-repeat,#2c2024;
- border:1px solid #c3985e;border-radius:4px;
- box-shadow:inset 0 0 0 2px #c3985e22,0 8px 24px #11070bcc;
+ background:#182420f5;
+ border:1px solid #8b8c72;border-radius:5px;
+ box-shadow:0 12px 30px #0a100bb0;
 }
 [data-nl-v3-role=city-context-view] .nl-city-popup-dock{visibility:hidden}
 [data-nl-v3-role=city-building-popup] [data-nl-v3-role=city-popup-head]{
@@ -151,3 +135,42 @@
 [data-nl-v3-role=city] [data-nl-v3-role=guide-host]{grid-area:guide;display:flex;align-items:stretch;min-width:0;min-height:0;position:relative;z-index:16;margin-top:4px;padding:0;background:var(--imperial-lacquer) center/100% 100% no-repeat,#342025;border:1px solid #9c7954;color:#f4e0b8}
 [data-nl-v3-role=city] [data-nl-v3-role=guide]{background:transparent;border:0;color:#f4e0b8;box-shadow:none}
 @media(prefers-reduced-motion:reduce){[data-nl-v3-role=city] [data-nl-v3-role=city-action]{transition:none}}
+
+/* Shared Field Command art direction: restrained surfaces and real scene first. */
+[data-nl-v3-role=city] :is([data-nl-v3-role=treasury],[data-nl-v3-role=city-command]){
+ background:#182420f7;color:#f1ead5;border-color:#8b8c72;
+ box-shadow:0 10px 28px #0a100b99;border-radius:5px;
+}
+[data-nl-v3-role=city]>.nl-city-popup-dock>button,
+[data-nl-v3-role=city-building-popup] [data-nl-v3-role=city-popup-back]{
+ background:#34483d;color:#f4ecd5;border:1px solid #758570;border-radius:4px;box-shadow:none;
+}
+[data-nl-v3-role=city]>.nl-city-popup-dock>button[aria-expanded=true]{
+ background:#d5b878;color:#202923;outline:0;filter:none;
+}
+[data-nl-v3-role=city] [data-nl-v3-role=guide-host]{
+ background:#25362e;border:0;border-top:1px solid #85927a55;
+}
+[data-nl-v3-role=city-building-popup] [data-nl-v3-role=city-popup-head]{
+ background:#26392f;color:#f0e7cf;border:0;border-bottom:1px solid #86917a;
+}
+[data-nl-v3-role=city-building-popup] [data-nl-v3-role=city-popup-body]{
+ background:transparent;border:0;border-top:1px solid #75857055;color:#e9e2cf;
+}
+[data-nl-v3-role=city-building-popup] [data-nl-v3-role=city-popup-track]{
+ background:#304139;border:0;color:#f2e0b1;
+}
+[data-nl-v3-role=city] [data-nl-v3-role=city-action]{
+ background:#34483d;border:1px solid #758570;color:#f4ecd5;border-radius:4px;
+}
+[data-nl-v3-role=city] :is(.nlux-city-manage,.city-ux-tax button){
+ background:#d5b878;color:#1b2820;border:0;
+}
+[data-nl-v3-role=city] :is(.rc-v3-city-resources>header,.nlux-city-tasks>h4,.city-ux-services>h4){
+ background:none;border-bottom:1px solid #85927a70;color:#e6d4a8;
+}
+#app#app#app.nl-rc-v3[data-nl-screen="city"] #view .city-visual .building[data-e04-hotspot]>.nlux-city-level{
+ background:#182820dc!important;border:0!important;border-radius:2px!important;
+ font:600 11px/1.15 var(--ui-body)!important;color:#fff3d6!important;
+ box-shadow:0 1px 3px #101b1477!important;
+}

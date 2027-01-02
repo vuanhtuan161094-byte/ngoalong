@@ -572,18 +572,18 @@ const nlPremiumSkin=(()=>{
   if(city){
    tag(city,'paint geometry text','city');
    all(city,':scope>.rc-v3-city-panorama','paint geometry','panorama');
-   // Reuse the existing project chapter-02 landscape binding.
-   // Decorative layers do not participate in native gameplay or hit-testing.
+   // Native city action projection remains centered. A source-backed single
+   // panoramic plate is selected only at compatible aspect ratios.
    const scene=city.querySelector('.city-visual');
-   const outskirts=window.__NL_F02_CHAPTER_ART__?.['chapter-02'];
-   if(scene&&outskirts){
-    const value='url("'+outskirts+'")';
-    if(scene.style.getPropertyValue('--nl-city-outskirts-art')!==value)scene.style.setProperty('--nl-city-outskirts-art',value);
-    for(const side of ['left','right']){
-     if(scene.querySelector(':scope>.nl-city-outskirts[data-side="'+side+'"]'))continue;
-     const wing=document.createElement('div');wing.className='nl-city-outskirts';wing.dataset.side=side;
-     wing.setAttribute('aria-hidden','true');scene.prepend(wing);
-    }
+   if(scene){
+    const box=scene.getBoundingClientRect(),ratio=box.width/Math.max(1,box.height);
+    const wide=ratio>=1672/941&&ratio<=2.48;
+    const art=wide?'url("./ad-art/reset-city-panorama.webp")':'var(--e04-shared-background)';
+    if(scene.style.getPropertyValue('--nl-reset-city-composite')!==art)scene.style.setProperty('--nl-reset-city-composite',art);
+    const fit=wide?'auto 100%':'contain';
+    if(scene.style.getPropertyValue('--nl-reset-city-fit')!==fit)scene.style.setProperty('--nl-reset-city-fit',fit);
+    const mode=wide?'wide':'native';
+    if(scene.dataset.nlResetCity!==mode)scene.dataset.nlResetCity=mode;
    }
    all(city,':scope>.rc-v3-city-command','paint geometry text','treasury');
    all(city,':scope>.nlux-city-edge','paint geometry text','city-command');
